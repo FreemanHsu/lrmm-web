@@ -75,7 +75,11 @@ MAP114_VERIFIED={
  418:(522,'a9947349f173db863d3c970f78b4fd269ae77b6d637fec8aff61bed892cd2462','14568404d7aa95cbaa4b8929418976a7891cdc5fe0fb4e75c261f192583c8180'),
  423:(538,'e14af6314f97841c59e9fa2819e15cb1c3cfa327f60a50dc5a7bde10574f0f6f','334caf77d5f27049b7ca529e517eeb907e7168021df08880aa79ddf202aceb0e'),
 }
-DEFAULT_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS+QUEST_ROUTE_ACTORS+QUEST2_ROUTE_ACTORS+MAP023_ACTORS+SYNTHESIS_PARTNER_ACTORS+SYNTHESIS_RESULT_ACTORS+MAP114_ACTORS+FOREST_ACTORS
+# T904 fixed pet208 base art; presentation/live acceptance remain separate.
+PET_TARGET_ACTORS=(208,)
+PET_TARGET_SOURCE='docs/evidence/t904-pet20-presentation/source.json (original pet208 AN/INA; not live playback)'
+PET_TARGET_VERIFIED={208:(67,'ffe7c0dc486c01d70be4e418a09541897f5b5063b795250f045af4d74704ec11','9d533ded9eaf5b58ae872dfc13e83b9de45f0277039736dd646f2ce50202bf8c')}
+DEFAULT_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS+QUEST_ROUTE_ACTORS+QUEST2_ROUTE_ACTORS+MAP023_ACTORS+SYNTHESIS_PARTNER_ACTORS+SYNTHESIS_RESULT_ACTORS+MAP114_ACTORS+FOREST_ACTORS+PET_TARGET_ACTORS
 
 
 def rows(name):
@@ -102,7 +106,7 @@ def positive_id(value):
 
 def load_actor(resource,meta):
  name=f"mh{meta['sprite']:03d}"
- verified=QUEST_ROUTE_VERIFIED | MAP023_VERIFIED | SYNTHESIS_PARTNER_VERIFIED | SYNTHESIS_RESULT_VERIFIED | FOREST_VERIFIED | MAP114_VERIFIED
+ verified=QUEST_ROUTE_VERIFIED | MAP023_VERIFIED | SYNTHESIS_PARTNER_VERIFIED | SYNTHESIS_RESULT_VERIFIED | FOREST_VERIFIED | MAP114_VERIFIED | PET_TARGET_VERIFIED
  if resource in verified:
   sprite,ina_sha,an_sha=verified[resource]
   if meta['sprite']!=sprite or sha256(ROOT/'script/monster.sct')!=QUEST_MONSTER_SCT_SHA256:
@@ -215,6 +219,8 @@ def build(actors=None,output_dir=None):
   report['synthesis_partner_selection_sources']={str(r):SYNTHESIS_PARTNER_SOURCE for r in selected if r in SYNTHESIS_PARTNER_ACTORS}
  if any(r in SYNTHESIS_RESULT_ACTORS for r in selected):
   report['synthesis_result_selection_sources']={str(r):SYNTHESIS_RESULT_SOURCE for r in selected if r in SYNTHESIS_RESULT_ACTORS}
+ if any(r in PET_TARGET_ACTORS for r in selected):
+  report['pet_target_selection_sources']={str(r):PET_TARGET_SOURCE for r in selected if r in PET_TARGET_ACTORS}
  if any(r in FOREST_ACTORS for r in selected):
   report['forest_selection_sources']={str(r):FOREST_SOURCE for r in selected if r in FOREST_ACTORS}
  if any(r in MAP114_ACTORS for r in selected):
