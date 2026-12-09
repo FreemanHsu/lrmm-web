@@ -1,4 +1,4 @@
-"""T935 original NPC256/skill9 candidate; never a trusted permission provider.
+"""Original NPC256/skill9/10 candidates; never a trusted permission provider.
 
 Current skill9 learning fields AND prerequisite upgradeType/maxLevel rows need
 independent deployment verification. The original path has three choices and
@@ -60,12 +60,16 @@ class AdvancedLearningProfile:
                      if learned.get(skill) == level)
 
 
-_PROFILE = AdvancedLearningProfile(9, '虚弱术', 256, (1, 3, 22), 202, 203,
-                                   70000, 0, 2, ((1, 7), (2, 7), (5, 7), (7, 5)))
+_PREREQUISITES = ((1, 7), (2, 7), (3, 5), (5, 7), (7, 5), (27, 3))
+_PROFILES = {
+    9: AdvancedLearningProfile(9, '虚弱术', 256, (1, 3, 22), 202, 203, 70000, 0, 2, _PREREQUISITES),
+    10: AdvancedLearningProfile(10, '束缚术', 256, (1, 3, 23), 202, 203, 70000, 0, 2, _PREREQUISITES),
+}
+_PROFILE = _PROFILES[9]  # Existing original9 classifier compatibility.
 
 
 def original_profile(skill):
-    return _PROFILE if type(skill) is int and skill == 9 else None
+    return _PROFILES.get(skill) if type(skill) is int else None
 
 
 def _exact_row(row, expected):
@@ -75,14 +79,15 @@ def _exact_row(row, expected):
 
 def classify_configuration(row, *, row_count):
     """Exact four-column candidate match, not proof of deployment provenance."""
-    if type(row_count) is int and row_count == 1 and _exact_row(row, _PROFILE.configuration()):
-        return _PROFILE
+    p = original_profile(row.get('skillIndex')) if type(row) is dict else None
+    if p and type(row_count) is int and row_count == 1 and _exact_row(row, p.configuration()):
+        return p
     return None
 
 
 def classify_prerequisites(rows, *, row_count):
-    """Require all four unique named group/max-level rows; order is irrelevant."""
-    if type(row_count) is not int or row_count != 4 or type(rows) is not list or len(rows) != 4:
+    """Require the complete six unique group/max-level rows; order is irrelevant."""
+    if type(row_count) is not int or row_count != 6 or type(rows) is not list or len(rows) != 6:
         return None
     remaining = {row['skillIndex']: row for row in _PROFILE.prerequisite_configuration()}
     for row in rows:
@@ -96,16 +101,14 @@ def classify_prerequisites(rows, *, row_count):
 
 def matching_paths(prefix):
     """Contiguous original prefix only; entity/revision ownership is external."""
-    if (type(prefix) is tuple and len(prefix) <= len(_PROFILE.path)
-            and all(type(choice) is int for choice in prefix)
-            and _PROFILE.path[:len(prefix)] == prefix):
-        return (_PROFILE,)
+    if type(prefix) is tuple and all(type(choice) is int for choice in prefix):
+        return tuple(p for p in _PROFILES.values() if p.path[:len(prefix)] == prefix)
     return ()
 
 
 def profile_for_path(path):
     matches = matching_paths(path)
-    return _PROFILE if matches and path == _PROFILE.path else None
+    return next((p for p in matches if path == p.path), None)
 
 
 def service(skill):
@@ -117,6 +120,7 @@ def service(skill):
                 confirm_choice=p.confirm_choice, cancel_choice=p.cancel_choice)
 
 
-def prerequisite_ready(skills, *, complete):
+def prerequisite_ready(skills, *, complete, skill=9):
     """Explicit completeness is mandatory; caller still verifies current config."""
-    return bool(_PROFILE.matching_prerequisites(skills, snapshot_complete=complete))
+    p = original_profile(skill)
+    return bool(p and p.matching_prerequisites(skills, snapshot_complete=complete))

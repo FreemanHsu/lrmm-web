@@ -1,0 +1,85 @@
+{
+  "read_only": true,
+  "actual_game_server": false,
+  "query": "SELECT COALESCE(skillIndex,-1),COALESCE(upgradeType,-1),COALESCE(maxLevel,-1),(SELECT COUNT(*) FROM S_Data.s_SkillProperty pc WHERE pc.upgradeType=2) FROM S_Data.s_SkillProperty WHERE upgradeType=2 ORDER BY skillIndex LIMIT 7;",
+  "expected": [
+    [
+      1,
+      2,
+      7,
+      6
+    ],
+    [
+      2,
+      2,
+      7,
+      6
+    ],
+    [
+      3,
+      2,
+      5,
+      6
+    ],
+    [
+      5,
+      2,
+      7,
+      6
+    ],
+    [
+      7,
+      2,
+      5,
+      6
+    ],
+    [
+      27,
+      2,
+      3,
+      6
+    ]
+  ],
+  "complete": true,
+  "observed_at_utc": "2026-12-09T07:56:21.397370+00:00",
+  "query_spec_sha256": "b52136a531703593ad7e23e695ce5afa64d6ff9b86b35d088c3f059b698bc702",
+  "actual": [
+    [
+      1,
+      2,
+      7,
+      6
+    ],
+    [
+      2,
+      2,
+      7,
+      6
+    ],
+    [
+      3,
+      2,
+      5,
+      6
+    ],
+    [
+      5,
+      2,
+      7,
+      6
+    ],
+    [
+      7,
+      2,
+      5,
+      6
+    ],
+    [
+      27,
+      2,
+      3,
+      6
+    ]
+  ],
+  "console_logged_out": true
+}

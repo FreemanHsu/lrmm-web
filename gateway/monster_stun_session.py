@@ -1,4 +1,4 @@
-"""Fixed owner4/lv1..6 and owner9/lv1..5 shared skill lifecycle.
+"""Fixed owner4/lv1..6 and owner9/10 lv1..5 shared skill lifecycle.
 
 Host routes entry/removal/phase/45 and checks continuity after reduction.
 Only controlled current own99 starts observations; no timer or damage writes.
@@ -10,6 +10,8 @@ import re
 from client import ProtocolError
 from monster_stun_intent import MonsterStun
 from owner_weaken_intent import OwnerWeaken
+from owner_bind_intent import OwnerBind
+from owner_bind_profiles import profile as bind_profile, validated_profile as validated_bind_profile
 from owner_weaken_profiles import profile as weaken_profile, validated_profile as validated_weaken_profile
 from fireball_session import FireballSession
 from pet_summon_session import SAFE_INTEGER, strict_equal
@@ -20,6 +22,12 @@ from monster_skill_observations import MonsterSkillObservations
 
 SEND_TIMEOUT = REPLY_TIMEOUT = 3
 PROFILE = family_profile()  # Compatibility for existing fixed-level callers.
+_FAMILIES = {
+    4: ('monster_stun', family_profile, validated_profile, MonsterStun),
+    9: ('owner_weaken', weaken_profile, validated_weaken_profile, OwnerWeaken),
+    10: ('owner_bind', bind_profile, validated_bind_profile, OwnerBind),
+}
+_KINDS = tuple(row[0] for row in _FAMILIES.values())
 
 
 class MonsterStunSession(FireballSession):
@@ -42,15 +50,24 @@ class MonsterStunSession(FireballSession):
         """Trusted current deployment only; original candidates do not enable it."""
         return None
 
+    def _owner_bind_profile(self):
+        """Disabled unless the host verifies deployment and fresh learned level."""
+        return None
+
     def monster_stun_capability_view(self):
         return self._monster_target_capability(4)
 
     def owner_weaken_capability_view(self):
         return self._monster_target_capability(9)
 
+    def owner_bind_capability_view(self):
+        return self._monster_target_capability(10)
+
     def _monster_target_capability(self, skill):
-        value = self._monster_stun_profile() if skill == 4 else self._owner_weaken_profile()
-        validate = validated_profile if skill == 4 else validated_weaken_profile
+        if type(skill) is not int or skill not in _FAMILIES:
+            return None
+        kind, _, validate, _ = _FAMILIES[skill]
+        value = getattr(self, '_' + kind + '_profile')()
         try:
             value = validate(value)
         except ValueError:
@@ -75,7 +92,7 @@ class MonsterStunSession(FireballSession):
         for entity in self.world.get('entities', {}).values():
             self.reset_monster_observation(entity)
         previous = self.world.get('skill_operation')
-        if (previous and previous.get('kind') in ('monster_stun', 'owner_weaken')
+        if (previous and previous.get('kind') in _KINDS
                 and self._evasion_character() != self._monster_stun_history_character):
             self.world['skill_operation'] = None
 
@@ -88,7 +105,7 @@ class MonsterStunSession(FireballSession):
         if type(obj) is dict and type(obj.get('request_id')) is str:
             request_id = obj['request_id']
             cached = self.skill_requests.get(request_id)
-            if (cached and cached.get('kind') in ('monster_stun', 'owner_weaken')
+            if (cached and cached.get('kind') in _KINDS
                     or self._monster_stun_history and self._monster_stun_history['request_id'] == request_id):
                 raise ValueError('技能编号已用于不同确认或历史操作')
 
@@ -249,11 +266,14 @@ class MonsterStunSession(FireballSession):
     async def cast_owner_weaken(self, obj):
         return await self._cast_monster_target(obj, 9)
 
+    async def cast_owner_bind(self, obj):
+        return await self._cast_monster_target(obj, 10)
+
     async def _cast_monster_target(self, obj, skill):
-        # Only the two fixed public routes choose this internal family.
-        family = family_profile if skill == 4 else weaken_profile
-        intent_type = MonsterStun if skill == 4 else OwnerWeaken
-        kind = 'monster_stun' if skill == 4 else 'owner_weaken'
+        # Only explicitly registered public routes choose this internal family.
+        if type(skill) is not int or skill not in _FAMILIES:
+            raise ValueError('Unsupported owner monster skill')
+        kind, family, _, intent_type = _FAMILIES[skill]
         async with self.request_lock:
             if (type(obj) is not dict or set(obj) != {'epoch', 'request_id', 'expected', 'target'}
                     or type(obj['epoch']) is not int or not 0 <= obj['epoch'] <= SAFE_INTEGER
@@ -318,8 +338,7 @@ class MonsterStunSession(FireballSession):
                 return True
 
             try:
-                send = (context[1].send_monster_stun_guarded if skill == 4
-                        else context[1].send_owner_weaken_guarded)
+                send = getattr(context[1], 'send_' + kind + '_guarded')
                 await asyncio.wait_for(send(int(obj['target']['key'][2:]), guard), SEND_TIMEOUT)
             except (OSError, ProtocolError, TimeoutError, asyncio.CancelledError) as error:
                 if self._monster_stun_active() is operation:

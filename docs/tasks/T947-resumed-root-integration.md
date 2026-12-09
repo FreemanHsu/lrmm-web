@@ -25,3 +25,11 @@ actual02在8fec7599完成fresh023→014内侧移动/刷新/恢复→023，18move
 T948只读复核T039：到达Stop可跳过75，同目标72已到达时返回不发75，/api/stop不是静止确认。因此不再重复接近→恢复循环，不伪造stationary或用动画/tick替代。root在同一driver加prepared限定--stationary-only：fresh不动至多30秒等待合法当前静止怪物，若无则退出；零接近和施放前resync，后续施放/资产/恢复原守卫不变。新行为测试及owner driver23项通过。普通移动后施法可用性缺口独立保留，需原证范围/连续性模型，不能直接套NPC近距公式。
 
 下一批T949（gpt-6-astra/high）独占a5ac2993/codex/t949-owner-bind-contract，限角色10原学习/Data/Property/结果合同及固定查询字段，无产品/实服权限。T950（同配置）独占a5ac2993/codex/t950-map014-visible-actors，限实际014kind4资源199/202/219/220/225/226/228原普通actor构建与检查，独占var，不改公共网页/网关/cache。两任务先落自身task，root顺序集成及验收。
+
+## 首次9与014原图收束
+
+actual07仅一次真实9，40MP+匹配99(1)+同目标死亡；原脚本XP守卫停止保留，root按三条B6各+300和独立572/573 fresh67/全保护资产作有限验收。活动宠MP回退仍未解；没有重新学习、分点、卷轴或补施法。归档t937-weaken-actual07和t937-cast-observe01。
+
+T950原七种014怪物已顺序集成、root独立重建与agent输出hash一致，旧44演员/47输出完全不变。共享清单237→248，包含七新图与四个旧114图此前遗漏项；正常页实际快照八检查通过、七截图归档，root目视原图。T951纯10模型ed48da82已主审并112相关测试通过，未重载运行网关。
+
+默认7118/3skip、Node segfault139及单项/余项重跑0分别归档，不能写默认整命令通过。初次root定向T951命令误列不存在的test_owner_weaken_profiles，属于命令模块名错误；核实际文件后112项通过，无产品修复。缓存初审路径items.png误写导致发布前停止，纠正为原gameplay/items.png后完整核对再发布。

@@ -1,0 +1,26 @@
+{
+  "task": "T937 first9 post-cast observation",
+  "holder": "root",
+  "character": {
+    "slot": 0,
+    "name": "arlen1707"
+  },
+  "status": "released",
+  "purpose": "zero-business independent relog and one owned recovery after confirmed unique9; never recast/learn/allocate/return",
+  "gateway": {
+    "pid": 69422,
+    "ssh_pid": 69421,
+    "epoch": 571,
+    "origin": "http://127.0.0.1:18800"
+  },
+  "pre_state": "actual07 confirmed9 epoch570/unique98/915→875; XP300 wireB6 review pending; originalfailed preserved",
+  "end_condition": "fresh entry, one resync snapshot, normal logout or first failure",
+  "evidence": "var/t937-cast-observe01",
+  "exit_code": 0,
+  "released_state": {
+    "phase": "offline",
+    "epoch": 574,
+    "world_present": false,
+    "zone_connections": 0
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "actual_game_server": false,
+  "backend_related_tests": 240,
+  "result": "passed",
+  "learning_ui_groups": 26,
+  "initial_failures": [
+    "Learning tests pinned old four-member prerequisite subset and expected10 unsupported; updated against complete original/current six-member evidence.",
+    "New47 event test initially sent unowned allocation result; production correctly refused. Fixed fixture to issue real allocation intent and46/47 before checking capability.",
+    "Initial test imported nonexistent response fixture; corrected to existing success helper."
+  ],
+  "limits": [
+    "No real skill10 learning/allocation/cast yet.",
+    "No original skill10 audiovisual or Windows comparison.",
+    "Gateway has not reloaded disk changes."
+  ]
+}

@@ -23,29 +23,29 @@ class AdvancedLearningFamilyTests(unittest.TestCase):
         self.assertEqual((p.name,p.npc_resource,p.path,p.confirm_choice,p.cancel_choice),
                          ('虚弱术',256,(1,3,22),202,203))
         for length in range(3):
-            self.assertEqual(matching_paths(p.path[:length]),(p,))
+            self.assertEqual(matching_paths(p.path[:length]),(p,original_profile(10)))
             self.assertIsNone(profile_for_path(p.path[:length]))
         self.assertEqual(profile_for_path(p.path),p)
-        for path in ((1,3,23),(3,22),(1,22),(1,3,22,202),(1,3,22,203),
+        for path in ((1,3,24),(3,22),(1,22),(1,3,22,202),(1,3,22,203),
                      (1,3,22,3),(1,53,74,90,121),(1,53,73,90,121),
                      [1,3,22],(True,3,22),(1,3.0,22),None,'1'):
             self.assertEqual(matching_paths(path),())
             self.assertIsNone(profile_for_path(path))
-        for skill in (True,False,'9',9.0,None,1,10,23):
+        for skill in (True,False,'9',9.0,None,1,11,23):
             self.assertIsNone(original_profile(skill))
         self.assertIsNone(ordinary_profile(9))
         expected_service=dict(resource=256,map='057',path=(1,3,22),confirm_choice=202,cancel_choice=203)
         self.assertEqual(service(9),expected_service)
         service(9)['resource']=267
         self.assertEqual(service(9),expected_service)
-        for skill in (True,9.0,'9',10,None):self.assertIsNone(service(skill))
+        for skill in (True,9.0,'9',11,None):self.assertIsNone(service(skill))
 
     def test_configuration_is_exact_and_never_downgrades_group_two(self):
         p=original_profile(9);row=p.configuration()
         self.assertEqual(row,dict(skillIndex=9,rquireUpdateType=2,learningGold=70000,learningSP=0))
         self.assertEqual(classify_configuration(row,row_count=1),p)
         for key in row:
-            for bad in (None,True,False,str(row[key]),float(row[key]),row[key]+1,-1):
+            for bad in (None,True,False,str(row[key]),float(row[key]),row[key]+2,-1):
                 self.assertIsNone(classify_configuration(dict(row,**{key:bad}),row_count=1))
             missing=dict(row);del missing[key]
             self.assertIsNone(classify_configuration(missing,row_count=1))
@@ -61,19 +61,19 @@ class AdvancedLearningFamilyTests(unittest.TestCase):
 
     def test_prerequisite_configuration_requires_unique_full_named_rows(self):
         p=original_profile(9);rows=list(p.prerequisite_configuration())
-        self.assertEqual(classify_prerequisites(rows[::-1],row_count=4),p)
+        self.assertEqual(classify_prerequisites(rows[::-1],row_count=6),p)
         for i,row in enumerate(rows):
             for key in row:
                 for bad in (True,str(row[key]),float(row[key]),-1,row[key]+1):
                     changed=deepcopy(rows);changed[i][key]=bad
-                    self.assertIsNone(classify_prerequisites(changed,row_count=4))
+                    self.assertIsNone(classify_prerequisites(changed,row_count=6))
                 changed=deepcopy(rows);del changed[i][key]
-                self.assertIsNone(classify_prerequisites(changed,row_count=4))
+                self.assertIsNone(classify_prerequisites(changed,row_count=6))
             changed=deepcopy(rows);changed[i]['extra']=0
-            self.assertIsNone(classify_prerequisites(changed,row_count=4))
-        for invalid in (rows[:3],rows+[rows[0]],[rows[0]]*4,None,tuple(rows)):
-            self.assertIsNone(classify_prerequisites(invalid,row_count=4))
-        for count in (3,5,True,4.0,'4',None):
+            self.assertIsNone(classify_prerequisites(changed,row_count=6))
+        for invalid in (rows[:5],rows+[rows[0]],[rows[0]]*6,None,tuple(rows)):
+            self.assertIsNone(classify_prerequisites(invalid,row_count=6))
+        for count in (5,7,True,6.0,'6',None):
             self.assertIsNone(classify_prerequisites(rows,row_count=count))
         rows[0]['maxLevel']=0
         self.assertEqual(p.prerequisite_configuration()[0]['maxLevel'],7)
@@ -93,7 +93,7 @@ class AdvancedLearningFamilyTests(unittest.TestCase):
         self.assertEqual(p.matching_prerequisites([low,high],snapshot_complete=True),(7,))
         for complete in (False,None,1,'true'):
             self.assertEqual(p.matching_prerequisites([high],snapshot_complete=complete),())
-        for invalid in ([],[row(3,5)],[high,high],[high,row(9,0)],
+        for invalid in ([],[row(3,4)],[high,high],[high,row(9,0)],
                         [dict(high,level=True)],[dict(high,allocated_sp=-1)],
                         [dict(high,extra=1)],[dict(skill=7,level=5)],
                         [dict(high,skill=7.0)],None,(high,)):
@@ -102,7 +102,7 @@ class AdvancedLearningFamilyTests(unittest.TestCase):
         prior=json.loads((ROOT/'tests/fixtures/owner_poison_contract.json').read_text())
         for history in prior['history']:
             self.assertEqual(p.matching_prerequisites(history['skills'],
-                snapshot_complete=history['complete']),(1,2,5,7))
+                snapshot_complete=history['complete']),(1,2,3,5,7,27))
 
     def test_pinned_original_advanced_menu_and_property_rows(self):
         a=json.loads((ROOT/'tests/fixtures/advanced_skill_learning_family.json').read_text())
@@ -137,6 +137,10 @@ class AdvancedLearningFamilyTests(unittest.TestCase):
             b=bytes.fromhex(row['hex']);self.assertEqual(sha(b),row['sha256'])
             self.assertEqual(parse(b),row['decoded']);decoded[row['skill']]=parse(b)
         self.assertEqual({k:decoded[9][k] for k in p.configuration()},p.configuration())
+        full=json.loads((ROOT/'docs/evidence/t949-owner-bind/source.json').read_text())['prerequisite_group']
+        for row in full['rows']:
+            raw=bytes.fromhex(row['hex']);self.assertEqual(sha(raw),row['sha256'])
+            decoded[row['data']['skillIndex']]=parse(raw)
         self.assertEqual(tuple({k:decoded[row['skillIndex']][k] for k in row}
                               for row in p.prerequisite_configuration()),p.prerequisite_configuration())
         ordinary=top['children'][0];ids=[]

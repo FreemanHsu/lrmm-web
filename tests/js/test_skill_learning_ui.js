@@ -17,17 +17,17 @@ function setup(s=state()){
  return {ui,live,view,root,calls,node:id=>nodes.get('skill-learning-'+id),preview:()=>ui.preview(dialog()),event:(op,patch={},c=null)=>ui.event({type:'skill_learning',epoch:live.epoch,id:++eventId,state:{candidate:c,operation:op},...patch}),get refreshes(){return refreshes},set shared(x){shared=x}};
 }
 const tests=[];const test=(name,fn)=>tests.push([name,fn]);
-test('advanced9 uses256 paid202 with full prerequisite, cancel zero writes and old267 isolation',async()=>{
- const s=state(),c=s.skill_learning.candidate;c.skill=9;c.expected_resource=256;c.cost.gold=70000;c.expected.gold=s.world.player.gold=200000;
- c.expected.skills=[{skill:1,level:7,allocated_sp:60}];s.world.skills=copy(c.expected.skills);s.world.entities['5:7'].resource=256;
+for(const [skill,name,pre,level] of [[9,'虚弱术',1,7],[9,'虚弱术',3,5],[10,'束缚术',3,5],[10,'束缚术',27,3]])test('advanced'+skill+' prerequisite'+pre+' uses256 paid202 with full prerequisite, cancel zero writes and old267 isolation',async()=>{
+ const s=state(),c=s.skill_learning.candidate;c.skill=skill;c.expected_resource=256;c.cost.gold=70000;c.expected.gold=s.world.player.gold=200000;
+ c.expected.skills=[{skill:pre,level,allocated_sp:0}];s.world.skills=copy(c.expected.skills);s.world.entities['5:7'].resource=256;
  s.npc_session.dialog={npc:7,resource:256,revision:6,options:[{id:202,text:'是'},{id:203,text:'否'}]};
  const x=setup(s),d=s.npc_session.dialog;assert.equal(x.ui.preview(dialog()),false);assert.equal(x.ui.preview(d),true);
- assert.match(x.node('details').textContent,/虚弱术.*70000 GP/);x.ui.cancel();await x.ui.confirm();assert.equal(x.calls.length,0);
+ assert.match(x.node('details').textContent,new RegExp(name+'.*70000 GP'));x.ui.cancel();await x.ui.confirm();assert.equal(x.calls.length,0);
  assert.equal(x.ui.preview(d),true);const pending=x.ui.confirm();assert.equal(x.calls.length,1);const q=x.calls[0];
- assert.equal(q.body.skill,9);assert.equal(q.body.expected_resource,256);assert.equal(Object.hasOwn(q.body,'choice'),false);
+ assert.equal(q.body.skill,skill);assert.equal(q.body.expected_resource,256);assert.equal(Object.hasOwn(q.body,'choice'),false);
  const before=copy(x.ui.world);x.event(receipt(q.body,'confirmed',{gold:70000,skill_points:0}));q.resolve({});await pending;
  assert.equal(x.ui.operation.status,'confirmed');assert.deepEqual(copy(x.ui.world),before);
- for(const mutate of [z=>z.world.entities['5:7'].resource=267,z=>z.npc_session.dialog.options=[{id:201}],z=>{z.skill_learning.candidate.expected.skills[0].level=6;z.world.skills=copy(z.skill_learning.candidate.expected.skills)}]){
+ for(const mutate of [z=>z.world.entities['5:7'].resource=267,z=>z.npc_session.dialog.options=[{id:201}],z=>{z.skill_learning.candidate.expected.skills[0].level=level-1;z.world.skills=copy(z.skill_learning.candidate.expected.skills)}]){
   const bad=copy(s);mutate(bad);assert.equal(setup(bad).ui.preview(bad.npc_session.dialog),false);
  }
 });

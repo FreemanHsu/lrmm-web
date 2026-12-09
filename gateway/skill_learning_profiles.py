@@ -9,14 +9,15 @@ or an economic receipt. Adding a candidate never grants provider permission.
 from types import MappingProxyType
 from skill_learning_family import classify_configuration
 from advanced_skill_learning_family import original_profile as advanced_original_profile
+from owner_bind_verified import CONFIGURATION_EVIDENCE as BIND_CONFIGURATION_EVIDENCE, CONFIGURATION_SHA256 as BIND_CONFIGURATION_SHA256
 
 CONFIGURATION_SHA256 = 'f8adfa68efde5c4fbae11c90f0ca126dbdb08110af771868b523c53722fc9fc2'
 TARGET_CONFIGURATION_SHA256 = '4562774c949c9f510968df08e6156688350248862a36c30897c17d56cec6fd0c'
 
 ADVANCED_CONFIGURATION_EVIDENCE = 'docs/evidence/t937-weaken-configuration/profiles.json'
 ADVANCED_CONFIGURATION_SHA256 = '52ff2b9d62ba84837cc7ac0d106738900cb442a412522350ef41484a6667d8f6'
-ADVANCED_PREREQUISITES_EVIDENCE = 'docs/evidence/t937-weaken-configuration/prerequisites.json'
-ADVANCED_PREREQUISITES_SHA256 = 'afff3592220c93ce35ff3565d5b97ae4fe99813dac440718ffa7bdfb1e8a407d'
+ADVANCED_PREREQUISITES_EVIDENCE = 'docs/evidence/t949-bind-configuration/t949-bind-configuration-02.json'
+ADVANCED_PREREQUISITES_SHA256 = 'd690d53faddb03408262208942a85b32d5e7534bf4ce5d68718367edba902f75'
 
 # Exact observed group/GP/SP rows, separate from the candidate directory.
 _CONFIGURATIONS = MappingProxyType({
@@ -27,16 +28,16 @@ _CONFIGURATIONS = MappingProxyType({
 
 # Independent deployment allowlist; original-candidate edits must fail closed.
 _ADVANCED_CONFIGURATION = (2, 70000, 0)
-_ADVANCED_PREREQUISITES = ((1, 7), (2, 7), (5, 7), (7, 5))
+_ADVANCED_PREREQUISITES = ((1, 7), (2, 7), (3, 5), (5, 7), (7, 5), (27, 3))
 
 def _verified_candidate(skill):
-    if type(skill) is int and skill == 9:
-        candidate = advanced_original_profile(9)
+    if type(skill) is int and skill in (9, 10):
+        candidate = advanced_original_profile(skill)
         if (candidate is None or
                 (candidate.prerequisite_group, candidate.learning_gold, candidate.learning_sp)
                 != _ADVANCED_CONFIGURATION or candidate.prerequisite_levels != _ADVANCED_PREREQUISITES or
                 (candidate.skill, candidate.npc_resource, candidate.path,
-                 candidate.confirm_choice, candidate.cancel_choice) != (9, 256, (1, 3, 22), 202, 203)):
+                 candidate.confirm_choice, candidate.cancel_choice) != (skill, 256, (1, 3, {9:22,10:23}[skill]), 202, 203)):
             return None
         return candidate
     if type(skill) is not int or skill not in _CONFIGURATIONS:
@@ -53,5 +54,5 @@ def profile(skill):
 
 def paths():
     """Detached trusted directory; callers still prove observed menu history."""
-    return {skill: candidate.path for skill in (*_CONFIGURATIONS, 9)
+    return {skill: candidate.path for skill in (*_CONFIGURATIONS, 9, 10)
             if (candidate := _verified_candidate(skill)) is not None}

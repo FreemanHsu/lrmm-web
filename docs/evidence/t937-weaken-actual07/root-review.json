@@ -1,0 +1,2097 @@
+{
+  "status": "accepted_first_real9_success_and_selected_zero_business_reentry",
+  "source_commit": "7f3fc0d836fac00ddc652c9ed35d7e6e6117eaa4",
+  "epoch": 570,
+  "normal_offline_epoch": 571,
+  "one_send98": true,
+  "zero_move_before_cast": true,
+  "no_repeat_return_learning_allocation": true,
+  "normal_ui_cancel_zero_POST": [
+    "weaken-preview"
+  ],
+  "cast_proof": {
+    "receipt": {
+      "kind": "owner_weaken",
+      "request_id": "adaf8cae-f906-4356-b1e2-0e123e717528",
+      "skill": 9,
+      "level": 1,
+      "target": {
+        "key": "4:1",
+        "resource": 1,
+        "entry_generation": 3
+      },
+      "expected": {
+        "mp": 915,
+        "cost": 40
+      },
+      "status": "confirmed",
+      "mp_observed": true,
+      "success_observed": true,
+      "death_observed": true,
+      "raw_result": 1,
+      "epoch": 570,
+      "started_ms": 2227851532.061166
+    },
+    "alarms99": [
+      {
+        "caster_kind": 3,
+        "target_kind": 4,
+        "target_id": 1,
+        "raw_result": 1,
+        "skill": 9
+      }
+    ],
+    "adjacent_mp_debits": [
+      {
+        "before": 915,
+        "after": 875,
+        "packet": "bd030b6b03"
+      }
+    ],
+    "owner_mp_updates": [
+      {
+        "before": 915,
+        "after": 875,
+        "packet": "bd030b6b03"
+      },
+      {
+        "before": 875,
+        "after": 897,
+        "packet": "bd030b8103"
+      },
+      {
+        "before": 897,
+        "after": 915,
+        "packet": "bd030b9303"
+      }
+    ],
+    "exact_initial_debit": true
+  },
+  "server_experience_B6": {
+    "3": "1965490030345900",
+    "1": "1965491745603908",
+    "2": "1965491745603908"
+  },
+  "experience_differences": [
+    {
+      "path": "/pets/0:1/experience",
+      "before": "1965491745603608",
+      "after": "1965491745603908"
+    },
+    {
+      "path": "/pets/0:2/experience",
+      "before": "1965491745603608",
+      "after": "1965491745603908"
+    },
+    {
+      "path": "/player/experience",
+      "before": "1965490030345600",
+      "after": "1965490030345900"
+    }
+  ],
+  "original_driver_status": "stopped_requires_root_review",
+  "original_failure": {
+    "type": "AssertionError",
+    "message": "Protected assets changed; root review required"
+  },
+  "failure_classification": "Strict expected-assets model excludes real B6 experience gains. Confirmed cast preserved, not repeated.",
+  "observation": {
+    "epochs": {
+      "fresh_entry": 572,
+      "recovered": 573,
+      "final_assets": 573
+    },
+    "zero_business_intents": true,
+    "normal_offline": 574,
+    "asset_reviews": {
+      "fresh_entry": {
+        "safe": false,
+        "differences": [
+          {
+            "path": "/active_origin_stable/0:1",
+            "before": [
+              "c80018404eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ],
+            "after": [
+              "c80044414eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ]
+          },
+          {
+            "path": "/active_origin_stable/0:2",
+            "before": [
+              "c80018404eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ],
+            "after": [
+              "c80044414eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ]
+          },
+          {
+            "path": "/inventory/equipment/1/duration",
+            "before": 2577568,
+            "after": 2577554
+          },
+          {
+            "path": "/inventory/equipment/11/duration",
+            "before": 31478,
+            "after": 31464
+          },
+          {
+            "path": "/inventory/equipment/3/duration",
+            "before": 2577642,
+            "after": 2577628
+          },
+          {
+            "path": "/inventory/pocket/0/duration",
+            "before": 2190649,
+            "after": 2190561
+          },
+          {
+            "path": "/inventory/pocket/12/duration",
+            "before": 2190650,
+            "after": 2190562
+          },
+          {
+            "path": "/inventory/pocket/3/duration",
+            "before": 894650,
+            "after": 894562
+          },
+          {
+            "path": "/inventory/pocket/4/duration",
+            "before": 894650,
+            "after": 894562
+          },
+          {
+            "path": "/inventory/pocket/7/duration",
+            "before": 2190650,
+            "after": 2190562
+          },
+          {
+            "path": "/inventory/pocket/8/duration",
+            "before": 808250,
+            "after": 808162
+          },
+          {
+            "path": "/pets/0:0/equipment_durations",
+            "before": [
+              35770,
+              35770,
+              35770
+            ],
+            "after": [
+              35756,
+              35756,
+              35756
+            ]
+          },
+          {
+            "path": "/pets/0:0/stats",
+            "before": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              10446,
+              295,
+              65535,
+              295
+            ],
+            "after": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              10496,
+              295,
+              65535,
+              295
+            ]
+          },
+          {
+            "path": "/pets/0:1/experience",
+            "before": "1965491745603608",
+            "after": "1965491745603908"
+          },
+          {
+            "path": "/pets/0:2/experience",
+            "before": "1965491745603608",
+            "after": "1965491745603908"
+          },
+          {
+            "path": "/player/experience",
+            "before": "1965490030345600",
+            "after": "1965490030345900"
+          }
+        ],
+        "previous_differences": [
+          {
+            "path": "/active_origin_stable/0:1",
+            "before": [
+              "c80018404eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ],
+            "after": [
+              "c80044414eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ]
+          },
+          {
+            "path": "/active_origin_stable/0:2",
+            "before": [
+              "c80018404eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ],
+            "after": [
+              "c80044414eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ]
+          },
+          {
+            "path": "/inventory/equipment/1/duration",
+            "before": 2577568,
+            "after": 2577554
+          },
+          {
+            "path": "/inventory/equipment/11/duration",
+            "before": 31478,
+            "after": 31464
+          },
+          {
+            "path": "/inventory/equipment/3/duration",
+            "before": 2577642,
+            "after": 2577628
+          },
+          {
+            "path": "/inventory/pocket/0/duration",
+            "before": 2190649,
+            "after": 2190561
+          },
+          {
+            "path": "/inventory/pocket/12/duration",
+            "before": 2190650,
+            "after": 2190562
+          },
+          {
+            "path": "/inventory/pocket/3/duration",
+            "before": 894650,
+            "after": 894562
+          },
+          {
+            "path": "/inventory/pocket/4/duration",
+            "before": 894650,
+            "after": 894562
+          },
+          {
+            "path": "/inventory/pocket/7/duration",
+            "before": 2190650,
+            "after": 2190562
+          },
+          {
+            "path": "/inventory/pocket/8/duration",
+            "before": 808250,
+            "after": 808162
+          },
+          {
+            "path": "/pets/0:0/equipment_durations",
+            "before": [
+              35770,
+              35770,
+              35770
+            ],
+            "after": [
+              35756,
+              35756,
+              35756
+            ]
+          },
+          {
+            "path": "/pets/0:0/stats",
+            "before": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              10466,
+              295,
+              65535,
+              295
+            ],
+            "after": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              10496,
+              295,
+              65535,
+              295
+            ]
+          },
+          {
+            "path": "/pets/0:1/stats",
+            "before": [
+              0,
+              649,
+              414,
+              737,
+              564,
+              192,
+              122,
+              369,
+              1313,
+              849,
+              65535,
+              769,
+              65535,
+              1083
+            ],
+            "after": [
+              0,
+              649,
+              414,
+              737,
+              564,
+              192,
+              122,
+              369,
+              1313,
+              849,
+              65535,
+              731,
+              65535,
+              1083
+            ]
+          },
+          {
+            "path": "/pets/0:2/stats",
+            "before": [
+              0,
+              649,
+              414,
+              737,
+              564,
+              192,
+              122,
+              369,
+              1313,
+              849,
+              65535,
+              769,
+              65535,
+              1083
+            ],
+            "after": [
+              0,
+              649,
+              414,
+              737,
+              564,
+              192,
+              122,
+              369,
+              1313,
+              849,
+              65535,
+              731,
+              65535,
+              1083
+            ]
+          },
+          {
+            "path": "/player/stats",
+            "before": [
+              0,
+              1116,
+              907,
+              716,
+              705,
+              153,
+              83,
+              235,
+              239,
+              0,
+              39543,
+              875,
+              39543,
+              915
+            ],
+            "after": [
+              0,
+              1116,
+              907,
+              716,
+              705,
+              153,
+              83,
+              235,
+              239,
+              0,
+              39543,
+              915,
+              39543,
+              915
+            ]
+          }
+        ],
+        "protected_differences": [
+          {
+            "path": "/active_origin_stable/0:1",
+            "before": [
+              "c80018404eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ],
+            "after": [
+              "c80044414eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ]
+          },
+          {
+            "path": "/active_origin_stable/0:2",
+            "before": [
+              "c80018404eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ],
+            "after": [
+              "c80044414eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ]
+          },
+          {
+            "path": "/pets/0:1/experience",
+            "before": "1965491745603608",
+            "after": "1965491745603908"
+          },
+          {
+            "path": "/pets/0:2/experience",
+            "before": "1965491745603608",
+            "after": "1965491745603908"
+          },
+          {
+            "path": "/player/experience",
+            "before": "1965490030345600",
+            "after": "1965490030345900"
+          }
+        ],
+        "crossed_epoch": true,
+        "elapsed_seconds": 88.43601733398438,
+        "observation_limit_seconds": 600,
+        "stages": {
+          "returned": false,
+          "learned": false,
+          "allocated": false,
+          "cast": true
+        },
+        "timers": [
+          {
+            "group": "pocket",
+            "slot": "0",
+            "before": 2190649,
+            "previous": 2190649,
+            "after": 2190561
+          },
+          {
+            "group": "pocket",
+            "slot": "3",
+            "before": 894650,
+            "previous": 894650,
+            "after": 894562
+          },
+          {
+            "group": "pocket",
+            "slot": "4",
+            "before": 894650,
+            "previous": 894650,
+            "after": 894562
+          },
+          {
+            "group": "pocket",
+            "slot": "7",
+            "before": 2190650,
+            "previous": 2190650,
+            "after": 2190562
+          },
+          {
+            "group": "pocket",
+            "slot": "8",
+            "before": 808250,
+            "previous": 808250,
+            "after": 808162
+          },
+          {
+            "group": "pocket",
+            "slot": "12",
+            "before": 2190650,
+            "previous": 2190650,
+            "after": 2190562
+          },
+          {
+            "group": "equipment",
+            "slot": "1",
+            "before": 2577568,
+            "previous": 2577568,
+            "after": 2577554
+          },
+          {
+            "group": "equipment",
+            "slot": "3",
+            "before": 2577642,
+            "previous": 2577642,
+            "after": 2577628
+          },
+          {
+            "group": "equipment",
+            "slot": "11",
+            "before": 31478,
+            "previous": 31478,
+            "after": 31464
+          }
+        ],
+        "pet_equipment_timers": [
+          {
+            "actor": "0:0",
+            "slot": 0,
+            "item": 3709,
+            "before": 35770,
+            "previous": 35770,
+            "after": 35756,
+            "raw_hash": "2bccd0e152dd5ddceccfe759e770f786bb3359a497c0798c9abe49358e72e633"
+          },
+          {
+            "actor": "0:0",
+            "slot": 1,
+            "item": 3709,
+            "before": 35770,
+            "previous": 35770,
+            "after": 35756,
+            "raw_hash": "2bccd0e152dd5ddceccfe759e770f786bb3359a497c0798c9abe49358e72e633"
+          },
+          {
+            "actor": "0:0",
+            "slot": 2,
+            "item": 3709,
+            "before": 35770,
+            "previous": 35770,
+            "after": 35756,
+            "raw_hash": "2bccd0e152dd5ddceccfe759e770f786bb3359a497c0798c9abe49358e72e633"
+          }
+        ],
+        "vitals": [
+          {
+            "actor": "owner",
+            "index": 11,
+            "before": 875,
+            "after": 915,
+            "category": "cross_entry_vitals_requires_root_review"
+          },
+          {
+            "actor": "0:0",
+            "index": 10,
+            "before": 10466,
+            "after": 10496,
+            "category": "cross_entry_vitals_requires_root_review"
+          },
+          {
+            "actor": "0:1",
+            "index": 11,
+            "before": 769,
+            "after": 731,
+            "category": "cross_entry_vitals_requires_root_review"
+          },
+          {
+            "actor": "0:2",
+            "index": 11,
+            "before": 769,
+            "after": 731,
+            "category": "cross_entry_vitals_requires_root_review"
+          }
+        ],
+        "experience": [
+          {
+            "actor": "owner",
+            "before": "1965490030345600",
+            "after": "1965490030345900"
+          },
+          {
+            "actor": "0:1",
+            "before": "1965491745603608",
+            "after": "1965491745603908"
+          },
+          {
+            "actor": "0:2",
+            "before": "1965491745603608",
+            "after": "1965491745603908"
+          }
+        ],
+        "requires_root_review": [
+          "cross_entry_pet_equipment_seconds",
+          "owner:cross_entry_vitals_requires_root_review",
+          "0:0:cross_entry_vitals_requires_root_review",
+          "0:1:cross_entry_vitals_requires_root_review",
+          "0:2:cross_entry_vitals_requires_root_review"
+        ],
+        "pet_origin_differences": [
+          {
+            "path": "/0:0/raw_hash",
+            "before": "99afbe6557b223287a66bf3e1ec10214889766f86031d740372dd2a148b55d1d",
+            "after": "2bccd0e152dd5ddceccfe759e770f786bb3359a497c0798c9abe49358e72e633"
+          },
+          {
+            "path": "/0:0/record_hex",
+            "before": "00001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00000000c900c800ca00c9002a002a00870037049201c4282701ffff27010500000000002c64650200037d0eba8b00007d0eba8b00007d0eba8b0000",
+            "after": "00001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00000000c900c800ca00c9002a002a00870037049201f6282701ffff27010500000000002c64650200037d0eac8b00007d0eac8b00007d0eac8b0000"
+          },
+          {
+            "path": "/0:1/raw_hash",
+            "before": "fdd29b4ecce4007c1f2625d02774882ac6597d4c4d18213d85dbca2fafc053c2",
+            "after": "4d8df4ad0c54d1a026ea9c74a20ba251a79805eb1b27dd0bf4ef0d91247283f4"
+          },
+          {
+            "path": "/0:1/record_hex",
+            "before": "0001f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a0000000089029e01e1023402c0007a00710121055103ffffc802ffff3b040500000000002c6465020103000000000000000000000000000000000000",
+            "after": "0001f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80044414eb59afb06000074424d9afb060000b43a0522350a0000000089029e01e1023402c0007a00710121055103ffffc802ffff3b040500000000002c6465020103000000000000000000000000000000000000"
+          },
+          {
+            "path": "/0:2/raw_hash",
+            "before": "8973d8db3448b3b9bdada210607770bb1271306cd04a0ff1502067989fd1a4fe",
+            "after": "dc147886e28f42f9d1669c82fd122a2c240cdeace22a513d1d15edd2900b11ef"
+          },
+          {
+            "path": "/0:2/record_hex",
+            "before": "0002f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a0000000089029e01e1023402c0007a00710121055103ffffc802ffff3b040500000000002c6465020103000000000000000000000000000000000000",
+            "after": "0002f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80044414eb59afb06000074424d9afb060000b43a0522350a0000000089029e01e1023402c0007a00710121055103ffffc802ffff3b040500000000002c6465020103000000000000000000000000000000000000"
+          }
+        ],
+        "root_reviewed_experience_fields_match_same_cast_B6": true,
+        "root_vital_recovery_accepted": false
+      },
+      "recovered": {
+        "safe": false,
+        "differences": [
+          {
+            "path": "/active_origin_stable/0:1",
+            "before": [
+              "c80018404eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ],
+            "after": [
+              "c80044414eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ]
+          },
+          {
+            "path": "/active_origin_stable/0:2",
+            "before": [
+              "c80018404eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ],
+            "after": [
+              "c80044414eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ]
+          },
+          {
+            "path": "/inventory/equipment/1/duration",
+            "before": 2577568,
+            "after": 2577552
+          },
+          {
+            "path": "/inventory/equipment/11/duration",
+            "before": 31478,
+            "after": 31462
+          },
+          {
+            "path": "/inventory/equipment/3/duration",
+            "before": 2577642,
+            "after": 2577626
+          },
+          {
+            "path": "/inventory/pocket/0/duration",
+            "before": 2190649,
+            "after": 2190557
+          },
+          {
+            "path": "/inventory/pocket/12/duration",
+            "before": 2190650,
+            "after": 2190558
+          },
+          {
+            "path": "/inventory/pocket/3/duration",
+            "before": 894650,
+            "after": 894558
+          },
+          {
+            "path": "/inventory/pocket/4/duration",
+            "before": 894650,
+            "after": 894558
+          },
+          {
+            "path": "/inventory/pocket/7/duration",
+            "before": 2190650,
+            "after": 2190558
+          },
+          {
+            "path": "/inventory/pocket/8/duration",
+            "before": 808250,
+            "after": 808158
+          },
+          {
+            "path": "/pets/0:0/equipment_durations",
+            "before": [
+              35770,
+              35770,
+              35770
+            ],
+            "after": [
+              35754,
+              35754,
+              35754
+            ]
+          },
+          {
+            "path": "/pets/0:0/stats",
+            "before": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              10446,
+              295,
+              65535,
+              295
+            ],
+            "after": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              10496,
+              295,
+              65535,
+              295
+            ]
+          },
+          {
+            "path": "/pets/0:1/experience",
+            "before": "1965491745603608",
+            "after": "1965491745603908"
+          },
+          {
+            "path": "/pets/0:1/stats",
+            "before": [
+              0,
+              649,
+              414,
+              737,
+              564,
+              192,
+              122,
+              369,
+              1313,
+              849,
+              65535,
+              731,
+              65535,
+              1083
+            ],
+            "after": [
+              0,
+              649,
+              414,
+              737,
+              564,
+              192,
+              122,
+              369,
+              1313,
+              849,
+              65535,
+              712,
+              65535,
+              1083
+            ]
+          },
+          {
+            "path": "/pets/0:2/experience",
+            "before": "1965491745603608",
+            "after": "1965491745603908"
+          },
+          {
+            "path": "/pets/0:2/stats",
+            "before": [
+              0,
+              649,
+              414,
+              737,
+              564,
+              192,
+              122,
+              369,
+              1313,
+              849,
+              65535,
+              731,
+              65535,
+              1083
+            ],
+            "after": [
+              0,
+              649,
+              414,
+              737,
+              564,
+              192,
+              122,
+              369,
+              1313,
+              849,
+              65535,
+              712,
+              65535,
+              1083
+            ]
+          },
+          {
+            "path": "/player/experience",
+            "before": "1965490030345600",
+            "after": "1965490030345900"
+          }
+        ],
+        "previous_differences": [
+          {
+            "path": "/active_origin_stable/0:1",
+            "before": [
+              "c80018404eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ],
+            "after": [
+              "c80044414eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ]
+          },
+          {
+            "path": "/active_origin_stable/0:2",
+            "before": [
+              "c80018404eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ],
+            "after": [
+              "c80044414eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ]
+          },
+          {
+            "path": "/inventory/equipment/1/duration",
+            "before": 2577568,
+            "after": 2577552
+          },
+          {
+            "path": "/inventory/equipment/11/duration",
+            "before": 31478,
+            "after": 31462
+          },
+          {
+            "path": "/inventory/equipment/3/duration",
+            "before": 2577642,
+            "after": 2577626
+          },
+          {
+            "path": "/inventory/pocket/0/duration",
+            "before": 2190649,
+            "after": 2190557
+          },
+          {
+            "path": "/inventory/pocket/12/duration",
+            "before": 2190650,
+            "after": 2190558
+          },
+          {
+            "path": "/inventory/pocket/3/duration",
+            "before": 894650,
+            "after": 894558
+          },
+          {
+            "path": "/inventory/pocket/4/duration",
+            "before": 894650,
+            "after": 894558
+          },
+          {
+            "path": "/inventory/pocket/7/duration",
+            "before": 2190650,
+            "after": 2190558
+          },
+          {
+            "path": "/inventory/pocket/8/duration",
+            "before": 808250,
+            "after": 808158
+          },
+          {
+            "path": "/pets/0:0/equipment_durations",
+            "before": [
+              35770,
+              35770,
+              35770
+            ],
+            "after": [
+              35754,
+              35754,
+              35754
+            ]
+          },
+          {
+            "path": "/pets/0:0/stats",
+            "before": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              10466,
+              295,
+              65535,
+              295
+            ],
+            "after": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              10496,
+              295,
+              65535,
+              295
+            ]
+          },
+          {
+            "path": "/pets/0:1/stats",
+            "before": [
+              0,
+              649,
+              414,
+              737,
+              564,
+              192,
+              122,
+              369,
+              1313,
+              849,
+              65535,
+              769,
+              65535,
+              1083
+            ],
+            "after": [
+              0,
+              649,
+              414,
+              737,
+              564,
+              192,
+              122,
+              369,
+              1313,
+              849,
+              65535,
+              712,
+              65535,
+              1083
+            ]
+          },
+          {
+            "path": "/pets/0:2/stats",
+            "before": [
+              0,
+              649,
+              414,
+              737,
+              564,
+              192,
+              122,
+              369,
+              1313,
+              849,
+              65535,
+              769,
+              65535,
+              1083
+            ],
+            "after": [
+              0,
+              649,
+              414,
+              737,
+              564,
+              192,
+              122,
+              369,
+              1313,
+              849,
+              65535,
+              712,
+              65535,
+              1083
+            ]
+          },
+          {
+            "path": "/player/stats",
+            "before": [
+              0,
+              1116,
+              907,
+              716,
+              705,
+              153,
+              83,
+              235,
+              239,
+              0,
+              39543,
+              875,
+              39543,
+              915
+            ],
+            "after": [
+              0,
+              1116,
+              907,
+              716,
+              705,
+              153,
+              83,
+              235,
+              239,
+              0,
+              39543,
+              915,
+              39543,
+              915
+            ]
+          }
+        ],
+        "protected_differences": [
+          {
+            "path": "/active_origin_stable/0:1",
+            "before": [
+              "c80018404eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ],
+            "after": [
+              "c80044414eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ]
+          },
+          {
+            "path": "/active_origin_stable/0:2",
+            "before": [
+              "c80018404eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ],
+            "after": [
+              "c80044414eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ]
+          },
+          {
+            "path": "/pets/0:1/experience",
+            "before": "1965491745603608",
+            "after": "1965491745603908"
+          },
+          {
+            "path": "/pets/0:2/experience",
+            "before": "1965491745603608",
+            "after": "1965491745603908"
+          },
+          {
+            "path": "/player/experience",
+            "before": "1965490030345600",
+            "after": "1965490030345900"
+          }
+        ],
+        "crossed_epoch": true,
+        "elapsed_seconds": 90.94126475000381,
+        "observation_limit_seconds": 600,
+        "stages": {
+          "returned": false,
+          "learned": false,
+          "allocated": false,
+          "cast": true
+        },
+        "timers": [
+          {
+            "group": "pocket",
+            "slot": "0",
+            "before": 2190649,
+            "previous": 2190649,
+            "after": 2190557
+          },
+          {
+            "group": "pocket",
+            "slot": "3",
+            "before": 894650,
+            "previous": 894650,
+            "after": 894558
+          },
+          {
+            "group": "pocket",
+            "slot": "4",
+            "before": 894650,
+            "previous": 894650,
+            "after": 894558
+          },
+          {
+            "group": "pocket",
+            "slot": "7",
+            "before": 2190650,
+            "previous": 2190650,
+            "after": 2190558
+          },
+          {
+            "group": "pocket",
+            "slot": "8",
+            "before": 808250,
+            "previous": 808250,
+            "after": 808158
+          },
+          {
+            "group": "pocket",
+            "slot": "12",
+            "before": 2190650,
+            "previous": 2190650,
+            "after": 2190558
+          },
+          {
+            "group": "equipment",
+            "slot": "1",
+            "before": 2577568,
+            "previous": 2577568,
+            "after": 2577552
+          },
+          {
+            "group": "equipment",
+            "slot": "3",
+            "before": 2577642,
+            "previous": 2577642,
+            "after": 2577626
+          },
+          {
+            "group": "equipment",
+            "slot": "11",
+            "before": 31478,
+            "previous": 31478,
+            "after": 31462
+          }
+        ],
+        "pet_equipment_timers": [
+          {
+            "actor": "0:0",
+            "slot": 0,
+            "item": 3709,
+            "before": 35770,
+            "previous": 35770,
+            "after": 35754,
+            "raw_hash": "4bef9bdcc72c3c26952d027336c3694f5ed0fba149c9c5bda0acb8baef938bc8"
+          },
+          {
+            "actor": "0:0",
+            "slot": 1,
+            "item": 3709,
+            "before": 35770,
+            "previous": 35770,
+            "after": 35754,
+            "raw_hash": "4bef9bdcc72c3c26952d027336c3694f5ed0fba149c9c5bda0acb8baef938bc8"
+          },
+          {
+            "actor": "0:0",
+            "slot": 2,
+            "item": 3709,
+            "before": 35770,
+            "previous": 35770,
+            "after": 35754,
+            "raw_hash": "4bef9bdcc72c3c26952d027336c3694f5ed0fba149c9c5bda0acb8baef938bc8"
+          }
+        ],
+        "vitals": [
+          {
+            "actor": "owner",
+            "index": 11,
+            "before": 875,
+            "after": 915,
+            "category": "cross_entry_vitals_requires_root_review"
+          },
+          {
+            "actor": "0:0",
+            "index": 10,
+            "before": 10466,
+            "after": 10496,
+            "category": "cross_entry_vitals_requires_root_review"
+          },
+          {
+            "actor": "0:1",
+            "index": 11,
+            "before": 769,
+            "after": 712,
+            "category": "cross_entry_vitals_requires_root_review"
+          },
+          {
+            "actor": "0:2",
+            "index": 11,
+            "before": 769,
+            "after": 712,
+            "category": "cross_entry_vitals_requires_root_review"
+          }
+        ],
+        "experience": [
+          {
+            "actor": "owner",
+            "before": "1965490030345600",
+            "after": "1965490030345900"
+          },
+          {
+            "actor": "0:1",
+            "before": "1965491745603608",
+            "after": "1965491745603908"
+          },
+          {
+            "actor": "0:2",
+            "before": "1965491745603608",
+            "after": "1965491745603908"
+          }
+        ],
+        "requires_root_review": [
+          "cross_entry_pet_equipment_seconds",
+          "owner:cross_entry_vitals_requires_root_review",
+          "0:0:cross_entry_vitals_requires_root_review",
+          "0:1:cross_entry_vitals_requires_root_review",
+          "0:2:cross_entry_vitals_requires_root_review"
+        ],
+        "pet_origin_differences": [
+          {
+            "path": "/0:0/raw_hash",
+            "before": "99afbe6557b223287a66bf3e1ec10214889766f86031d740372dd2a148b55d1d",
+            "after": "4bef9bdcc72c3c26952d027336c3694f5ed0fba149c9c5bda0acb8baef938bc8"
+          },
+          {
+            "path": "/0:0/record_hex",
+            "before": "00001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00000000c900c800ca00c9002a002a00870037049201c4282701ffff27010500000000002c64650200037d0eba8b00007d0eba8b00007d0eba8b0000",
+            "after": "00001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00000000c900c800ca00c9002a002a0087003704920100292701ffff27010500000000002c64650200037d0eaa8b00007d0eaa8b00007d0eaa8b0000"
+          },
+          {
+            "path": "/0:1/raw_hash",
+            "before": "fdd29b4ecce4007c1f2625d02774882ac6597d4c4d18213d85dbca2fafc053c2",
+            "after": "4d8df4ad0c54d1a026ea9c74a20ba251a79805eb1b27dd0bf4ef0d91247283f4"
+          },
+          {
+            "path": "/0:1/record_hex",
+            "before": "0001f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a0000000089029e01e1023402c0007a00710121055103ffffc802ffff3b040500000000002c6465020103000000000000000000000000000000000000",
+            "after": "0001f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80044414eb59afb06000074424d9afb060000b43a0522350a0000000089029e01e1023402c0007a00710121055103ffffc802ffff3b040500000000002c6465020103000000000000000000000000000000000000"
+          },
+          {
+            "path": "/0:2/raw_hash",
+            "before": "8973d8db3448b3b9bdada210607770bb1271306cd04a0ff1502067989fd1a4fe",
+            "after": "dc147886e28f42f9d1669c82fd122a2c240cdeace22a513d1d15edd2900b11ef"
+          },
+          {
+            "path": "/0:2/record_hex",
+            "before": "0002f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a0000000089029e01e1023402c0007a00710121055103ffffc802ffff3b040500000000002c6465020103000000000000000000000000000000000000",
+            "after": "0002f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80044414eb59afb06000074424d9afb060000b43a0522350a0000000089029e01e1023402c0007a00710121055103ffffc802ffff3b040500000000002c6465020103000000000000000000000000000000000000"
+          }
+        ],
+        "root_reviewed_experience_fields_match_same_cast_B6": true,
+        "root_vital_recovery_accepted": false
+      },
+      "final_assets": {
+        "safe": false,
+        "differences": [
+          {
+            "path": "/active_origin_stable/0:1",
+            "before": [
+              "c80018404eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ],
+            "after": [
+              "c80044414eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ]
+          },
+          {
+            "path": "/active_origin_stable/0:2",
+            "before": [
+              "c80018404eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ],
+            "after": [
+              "c80044414eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ]
+          },
+          {
+            "path": "/inventory/equipment/1/duration",
+            "before": 2577568,
+            "after": 2577552
+          },
+          {
+            "path": "/inventory/equipment/11/duration",
+            "before": 31478,
+            "after": 31462
+          },
+          {
+            "path": "/inventory/equipment/3/duration",
+            "before": 2577642,
+            "after": 2577626
+          },
+          {
+            "path": "/inventory/pocket/0/duration",
+            "before": 2190649,
+            "after": 2190557
+          },
+          {
+            "path": "/inventory/pocket/12/duration",
+            "before": 2190650,
+            "after": 2190558
+          },
+          {
+            "path": "/inventory/pocket/3/duration",
+            "before": 894650,
+            "after": 894558
+          },
+          {
+            "path": "/inventory/pocket/4/duration",
+            "before": 894650,
+            "after": 894558
+          },
+          {
+            "path": "/inventory/pocket/7/duration",
+            "before": 2190650,
+            "after": 2190558
+          },
+          {
+            "path": "/inventory/pocket/8/duration",
+            "before": 808250,
+            "after": 808158
+          },
+          {
+            "path": "/pets/0:0/equipment_durations",
+            "before": [
+              35770,
+              35770,
+              35770
+            ],
+            "after": [
+              35754,
+              35754,
+              35754
+            ]
+          },
+          {
+            "path": "/pets/0:0/stats",
+            "before": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              10446,
+              295,
+              65535,
+              295
+            ],
+            "after": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              10506,
+              295,
+              65535,
+              295
+            ]
+          },
+          {
+            "path": "/pets/0:1/experience",
+            "before": "1965491745603608",
+            "after": "1965491745603908"
+          },
+          {
+            "path": "/pets/0:2/experience",
+            "before": "1965491745603608",
+            "after": "1965491745603908"
+          },
+          {
+            "path": "/player/experience",
+            "before": "1965490030345600",
+            "after": "1965490030345900"
+          }
+        ],
+        "previous_differences": [
+          {
+            "path": "/active_origin_stable/0:1",
+            "before": [
+              "c80018404eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ],
+            "after": [
+              "c80044414eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ]
+          },
+          {
+            "path": "/active_origin_stable/0:2",
+            "before": [
+              "c80018404eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ],
+            "after": [
+              "c80044414eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ]
+          },
+          {
+            "path": "/inventory/equipment/1/duration",
+            "before": 2577568,
+            "after": 2577552
+          },
+          {
+            "path": "/inventory/equipment/11/duration",
+            "before": 31478,
+            "after": 31462
+          },
+          {
+            "path": "/inventory/equipment/3/duration",
+            "before": 2577642,
+            "after": 2577626
+          },
+          {
+            "path": "/inventory/pocket/0/duration",
+            "before": 2190649,
+            "after": 2190557
+          },
+          {
+            "path": "/inventory/pocket/12/duration",
+            "before": 2190650,
+            "after": 2190558
+          },
+          {
+            "path": "/inventory/pocket/3/duration",
+            "before": 894650,
+            "after": 894558
+          },
+          {
+            "path": "/inventory/pocket/4/duration",
+            "before": 894650,
+            "after": 894558
+          },
+          {
+            "path": "/inventory/pocket/7/duration",
+            "before": 2190650,
+            "after": 2190558
+          },
+          {
+            "path": "/inventory/pocket/8/duration",
+            "before": 808250,
+            "after": 808158
+          },
+          {
+            "path": "/pets/0:0/equipment_durations",
+            "before": [
+              35770,
+              35770,
+              35770
+            ],
+            "after": [
+              35754,
+              35754,
+              35754
+            ]
+          },
+          {
+            "path": "/pets/0:0/stats",
+            "before": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              10466,
+              295,
+              65535,
+              295
+            ],
+            "after": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              10506,
+              295,
+              65535,
+              295
+            ]
+          },
+          {
+            "path": "/pets/0:1/stats",
+            "before": [
+              0,
+              649,
+              414,
+              737,
+              564,
+              192,
+              122,
+              369,
+              1313,
+              849,
+              65535,
+              769,
+              65535,
+              1083
+            ],
+            "after": [
+              0,
+              649,
+              414,
+              737,
+              564,
+              192,
+              122,
+              369,
+              1313,
+              849,
+              65535,
+              731,
+              65535,
+              1083
+            ]
+          },
+          {
+            "path": "/pets/0:2/stats",
+            "before": [
+              0,
+              649,
+              414,
+              737,
+              564,
+              192,
+              122,
+              369,
+              1313,
+              849,
+              65535,
+              769,
+              65535,
+              1083
+            ],
+            "after": [
+              0,
+              649,
+              414,
+              737,
+              564,
+              192,
+              122,
+              369,
+              1313,
+              849,
+              65535,
+              731,
+              65535,
+              1083
+            ]
+          },
+          {
+            "path": "/player/stats",
+            "before": [
+              0,
+              1116,
+              907,
+              716,
+              705,
+              153,
+              83,
+              235,
+              239,
+              0,
+              39543,
+              875,
+              39543,
+              915
+            ],
+            "after": [
+              0,
+              1116,
+              907,
+              716,
+              705,
+              153,
+              83,
+              235,
+              239,
+              0,
+              39543,
+              915,
+              39543,
+              915
+            ]
+          }
+        ],
+        "protected_differences": [
+          {
+            "path": "/active_origin_stable/0:1",
+            "before": [
+              "c80018404eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ],
+            "after": [
+              "c80044414eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ]
+          },
+          {
+            "path": "/active_origin_stable/0:2",
+            "before": [
+              "c80018404eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ],
+            "after": [
+              "c80044414eb59afb06000074424d9afb060000b43a0522350a00",
+              "000089029e01e1023402c0007a00710121055103",
+              "ffff3b040500",
+              "01030000",
+              "0000",
+              "0000"
+            ]
+          },
+          {
+            "path": "/pets/0:1/experience",
+            "before": "1965491745603608",
+            "after": "1965491745603908"
+          },
+          {
+            "path": "/pets/0:2/experience",
+            "before": "1965491745603608",
+            "after": "1965491745603908"
+          },
+          {
+            "path": "/player/experience",
+            "before": "1965490030345600",
+            "after": "1965490030345900"
+          }
+        ],
+        "crossed_epoch": true,
+        "elapsed_seconds": 91.897054459095,
+        "observation_limit_seconds": 600,
+        "stages": {
+          "returned": false,
+          "learned": false,
+          "allocated": false,
+          "cast": true
+        },
+        "timers": [
+          {
+            "group": "pocket",
+            "slot": "0",
+            "before": 2190649,
+            "previous": 2190649,
+            "after": 2190557
+          },
+          {
+            "group": "pocket",
+            "slot": "3",
+            "before": 894650,
+            "previous": 894650,
+            "after": 894558
+          },
+          {
+            "group": "pocket",
+            "slot": "4",
+            "before": 894650,
+            "previous": 894650,
+            "after": 894558
+          },
+          {
+            "group": "pocket",
+            "slot": "7",
+            "before": 2190650,
+            "previous": 2190650,
+            "after": 2190558
+          },
+          {
+            "group": "pocket",
+            "slot": "8",
+            "before": 808250,
+            "previous": 808250,
+            "after": 808158
+          },
+          {
+            "group": "pocket",
+            "slot": "12",
+            "before": 2190650,
+            "previous": 2190650,
+            "after": 2190558
+          },
+          {
+            "group": "equipment",
+            "slot": "1",
+            "before": 2577568,
+            "previous": 2577568,
+            "after": 2577552
+          },
+          {
+            "group": "equipment",
+            "slot": "3",
+            "before": 2577642,
+            "previous": 2577642,
+            "after": 2577626
+          },
+          {
+            "group": "equipment",
+            "slot": "11",
+            "before": 31478,
+            "previous": 31478,
+            "after": 31462
+          }
+        ],
+        "pet_equipment_timers": [
+          {
+            "actor": "0:0",
+            "slot": 0,
+            "item": 3709,
+            "before": 35770,
+            "previous": 35770,
+            "after": 35754,
+            "raw_hash": "4bef9bdcc72c3c26952d027336c3694f5ed0fba149c9c5bda0acb8baef938bc8"
+          },
+          {
+            "actor": "0:0",
+            "slot": 1,
+            "item": 3709,
+            "before": 35770,
+            "previous": 35770,
+            "after": 35754,
+            "raw_hash": "4bef9bdcc72c3c26952d027336c3694f5ed0fba149c9c5bda0acb8baef938bc8"
+          },
+          {
+            "actor": "0:0",
+            "slot": 2,
+            "item": 3709,
+            "before": 35770,
+            "previous": 35770,
+            "after": 35754,
+            "raw_hash": "4bef9bdcc72c3c26952d027336c3694f5ed0fba149c9c5bda0acb8baef938bc8"
+          }
+        ],
+        "vitals": [
+          {
+            "actor": "owner",
+            "index": 11,
+            "before": 875,
+            "after": 915,
+            "category": "cross_entry_vitals_requires_root_review"
+          },
+          {
+            "actor": "0:0",
+            "index": 10,
+            "before": 10466,
+            "after": 10506,
+            "category": "cross_entry_vitals_requires_root_review"
+          },
+          {
+            "actor": "0:1",
+            "index": 11,
+            "before": 769,
+            "after": 731,
+            "category": "cross_entry_vitals_requires_root_review"
+          },
+          {
+            "actor": "0:2",
+            "index": 11,
+            "before": 769,
+            "after": 731,
+            "category": "cross_entry_vitals_requires_root_review"
+          }
+        ],
+        "experience": [
+          {
+            "actor": "owner",
+            "before": "1965490030345600",
+            "after": "1965490030345900"
+          },
+          {
+            "actor": "0:1",
+            "before": "1965491745603608",
+            "after": "1965491745603908"
+          },
+          {
+            "actor": "0:2",
+            "before": "1965491745603608",
+            "after": "1965491745603908"
+          }
+        ],
+        "requires_root_review": [
+          "cross_entry_pet_equipment_seconds",
+          "owner:cross_entry_vitals_requires_root_review",
+          "0:0:cross_entry_vitals_requires_root_review",
+          "0:1:cross_entry_vitals_requires_root_review",
+          "0:2:cross_entry_vitals_requires_root_review"
+        ],
+        "pet_origin_differences": [
+          {
+            "path": "/0:0/raw_hash",
+            "before": "99afbe6557b223287a66bf3e1ec10214889766f86031d740372dd2a148b55d1d",
+            "after": "4bef9bdcc72c3c26952d027336c3694f5ed0fba149c9c5bda0acb8baef938bc8"
+          },
+          {
+            "path": "/0:0/record_hex",
+            "before": "00001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00000000c900c800ca00c9002a002a00870037049201c4282701ffff27010500000000002c64650200037d0eba8b00007d0eba8b00007d0eba8b0000",
+            "after": "00001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00000000c900c800ca00c9002a002a0087003704920100292701ffff27010500000000002c64650200037d0eaa8b00007d0eaa8b00007d0eaa8b0000"
+          },
+          {
+            "path": "/0:1/raw_hash",
+            "before": "fdd29b4ecce4007c1f2625d02774882ac6597d4c4d18213d85dbca2fafc053c2",
+            "after": "4d8df4ad0c54d1a026ea9c74a20ba251a79805eb1b27dd0bf4ef0d91247283f4"
+          },
+          {
+            "path": "/0:1/record_hex",
+            "before": "0001f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a0000000089029e01e1023402c0007a00710121055103ffffc802ffff3b040500000000002c6465020103000000000000000000000000000000000000",
+            "after": "0001f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80044414eb59afb06000074424d9afb060000b43a0522350a0000000089029e01e1023402c0007a00710121055103ffffc802ffff3b040500000000002c6465020103000000000000000000000000000000000000"
+          },
+          {
+            "path": "/0:2/raw_hash",
+            "before": "8973d8db3448b3b9bdada210607770bb1271306cd04a0ff1502067989fd1a4fe",
+            "after": "dc147886e28f42f9d1669c82fd122a2c240cdeace22a513d1d15edd2900b11ef"
+          },
+          {
+            "path": "/0:2/record_hex",
+            "before": "0002f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a0000000089029e01e1023402c0007a00710121055103ffffc802ffff3b040500000000002c6465020103000000000000000000000000000000000000",
+            "after": "0002f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80044414eb59afb06000074424d9afb060000b43a0522350a0000000089029e01e1023402c0007a00710121055103ffffc802ffff3b040500000000002c6465020103000000000000000000000000000000000000"
+          }
+        ],
+        "root_reviewed_experience_fields_match_same_cast_B6": true,
+        "root_vital_recovery_accepted": false
+      }
+    },
+    "timer_review": "Original fresh entry is timer preimage; cast-result snapshot carries unchanged older duration fields. Using cast time as initial incorrectly shortened elapsed window; actual fresh-entry bounds pass without widening."
+  },
+  "accepted": [
+    "Unique normal UI owner9/lv1/40MP; actual matching99(1) and adjacent915→875",
+    "Exact same-target death observed; no numeric damage inferred",
+    "Three exactB6 gains each+300; no other protected delta",
+    "Independent572/573 preserves full inventory quantities/options, GP/SP/19skills, pet identity/ownership, all stat fields outside reviewed HPMP, and B6 experience including fresh67 bytes. Timers remain within original fresh-entry bounds."
+  ],
+  "limits": [
+    "Original run remains stopped; its recovery/relogin stage did not execute",
+    "Active-pet HPMP recovery remains unresolved:2035/2034 MP769→731→712 observed; later731 is not a fix",
+    "No new SQL; selected loading persistence only",
+    "No surviving-target45 ending, numeric damage,0/14/refusal/pending-cut/original9 audiovisual or Windows acceptance"
+  ]
+}

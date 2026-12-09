@@ -1,0 +1,19 @@
+{
+  "holder": "root",
+  "task": "T949 fixed current skill10 configuration",
+  "status": "released",
+  "purpose": "two fixed SELECT only; fresh owned private console login/logout; no gameplay/DB change",
+  "gateway_pid": 69422,
+  "offline_epoch": 574,
+  "query_spec_sha256": "b921ee920643b8cf7ae1a12f3bb60c636c30026e1adb26984edbafdbeda93632",
+  "console_logged_out": true,
+  "after": {
+    "phase": "offline",
+    "epoch": 574,
+    "pending": null,
+    "zone_connections": 0,
+    "world_empty": true
+  },
+  "released_at_utc": "2026-12-09T07:51:44.602477+00:00",
+  "review": "Both fixed SELECT console sessions logged out. Query2 mismatch retained for source review; no gameplay or DB mutation."
+}

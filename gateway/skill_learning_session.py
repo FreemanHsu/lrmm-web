@@ -131,7 +131,7 @@ class SkillLearningSession(SkillAllocationSession):
                     or type(path) is not tuple or len(path) < 2
                     or any(type(choice) is not int or not 1 <= choice <= 65535
                            or choice == self._learning_service(skill)['confirm'] for choice in path)
-                    or path[0] != 1 or (path != advanced_service(skill)['path'] if skill == 9 else path[-1] != 121)):
+                    or path[0] != 1 or (path != advanced_service(skill)['path'] if skill in (9, 10) else path[-1] != 121)):
                 raise ValueError('Invalid trusted learning path')
         return deepcopy(paths)
 

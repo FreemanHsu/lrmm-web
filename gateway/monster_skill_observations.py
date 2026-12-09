@@ -1,4 +1,4 @@
-"""Partial skill4/9 observations for one monster generation; never a snapshot.
+"""Partial skill4/9/10 observations for one monster generation; never a snapshot.
 
 The host routes trusted matching success99/9A and current-generation 45 once,
 under its epoch/client/world/zone and receive barrier. A new entry (including
@@ -55,14 +55,14 @@ class MonsterSkillObservations:
         return sequence > self._sequence
 
     def observe_success(self, level, sequence, *, skill=4):
-        """Host must first match successful current monster skill4/9 99/9A.
+        """Host must first match successful current monster skill4/9/10 99/9A.
 
         This projection requires no MP or 45 start; it does not confirm the
         owner's pending request or claim a refreshed full duration.
         """
         if not self._new_event(sequence):
             return self.public()
-        if (type(skill) is not int or skill not in (4, 9)
+        if (type(skill) is not int or skill not in (4, 9, 10)
                 or type(level) is not int or not 1 <= level <= (6 if skill == 4 else 5)):
             raise ValueError('Invalid monster skill level')
         self._sequence = sequence
@@ -85,7 +85,7 @@ class MonsterSkillObservations:
         self._sequence = sequence
         if matches:
             for effect, skill in rows:
-                if skill in (4, 9):
+                if skill in (4, 9, 10):
                     self._active.discard(skill)
                     self._ended.add(skill)
         return self.public()

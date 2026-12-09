@@ -1,0 +1,32 @@
+{
+  "task": "T937/T948",
+  "holder": "root chat01a259ad-c332-7881-be8e-004ff8c1ea50",
+  "account": "existing configured owned test account",
+  "character": {
+    "slot": 0,
+    "name": "arlen1707"
+  },
+  "status": "released",
+  "purpose": "One fresh stationary-only prepared observation max30s; no movement/pre-cast resync; at most one9; no economy/relogin loop",
+  "gateway": {
+    "pid": 69422,
+    "ssh_pid": 69421,
+    "cwd": "/Users/jun/Repos/lrmm-web",
+    "phase": "offline",
+    "epoch": 569,
+    "zone_connections": 0
+  },
+  "source_commit": "7f3fc0d836fac00ddc652c9ed35d7e6e6117eaa4",
+  "source_digest": "7725f7653683547cb98ad50f4753f88fce99e74ac41c6c9c1e203c3bc46cead2",
+  "acquired_at": "2026-12-09T15:42:27.272588+08:00",
+  "pre_state": "Fresh9lv1/assets and current monster required;05/06 zero cast, rollback retained",
+  "end_condition": "one cast or first unknown/unsafe; preserve review and normal logout, no blind retry",
+  "evidence": "var/t937-weaken-actual07",
+  "exit_code": 1,
+  "released_state": {
+    "phase": "offline",
+    "epoch": 571,
+    "world_present": false,
+    "zone_connections": 0
+  }
+}

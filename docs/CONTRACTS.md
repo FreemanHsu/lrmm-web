@@ -1,4 +1,11 @@
 <a id="current-contract-index"></a>
+
+## 2026-12-09本批覆盖说明
+
+T937 actual07已取得角色9唯一真实施放：匹配99(1)+相邻40MP、同目标死亡；独立观察572/573核加载经验与所选资产。原driver的XP守卫停止保留，不能称全脚本通过；宠HPMP恢复仍未解决，移动后施法仍受原静止守卫限制。此前“尚无真实9”是历史范围。见[evidence/t937-weaken-actual07/root-review.json](evidence/t937-weaken-actual07/root-review.json)。
+
+T949原完整group2研究遗漏3/27；当前五级skill10 Data/Property已只读核同，完整前置已以LIMIT7+COUNT6只读核同，见t949-bind-configuration。旧1/2/5/7只是充分子集，不得声明完整原规则。T951纯10模型不授予部署许可；T953独立verified provider绑定当前配置，公共session仅明确4/9/10、固定owner_bind/10及/api/skill/owner-bind；完整唯一fresh等级仍必须核对。正常NPC256学习10路径1/3/23、确认202/取消203，六项满级group2前置与9共用。尚无真实10业务结果。
+
 # 当前有效约定索引 · 2026-12-09恢复推进
 
 本文件下面保留分阶段合同，包含已过时的“当前/待实施”措辞；运行/任务状态只认[CURRENT](CURRENT.md)，接续顺序认[HANDOFF](HANDOFF.md)。先用以下索引判定适用修正，再读原合同；不能把旧分支或旧角色状态直接当现态。用户在本聊天明确恢复持续推进；HANDOFF暂停仅为历史交接，不再限制当前执行。

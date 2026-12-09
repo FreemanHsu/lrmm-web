@@ -1,0 +1,9 @@
+{
+  "holder": "root",
+  "task": "T949 corrected complete group2 SELECT",
+  "status": "released",
+  "purpose": "one fixed SELECT, no gameplay/DB mutation",
+  "gateway_pid": 69422,
+  "offline_epoch": 574,
+  "query_spec_sha256": "b52136a531703593ad7e23e695ce5afa64d6ff9b86b35d088c3f059b698bc702"
+}

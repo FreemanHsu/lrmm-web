@@ -72,10 +72,10 @@ class SkillLearningIntent:
             raise ValueError('Invalid skill learning profile fields')
         _integer(profile['skill'], 1, 31, 'profile skill')
         if type(profile['prerequisite_group']) is not int or (profile['prerequisite_group'] != 0
-                and not (skill == 9 and profile['prerequisite_group'] == 2
-                         and prerequisite_ready(rows, complete=True))):
+                and not (skill in (9, 10) and profile['prerequisite_group'] == 2
+                         and prerequisite_ready(rows, complete=True, skill=skill))):
             raise ValueError('Unsupported or unmet skill learning prerequisite')
-        if skill == 9 and profile['prerequisite_group'] != 2:
+        if skill in (9, 10) and profile['prerequisite_group'] != 2:
             raise ValueError('Advanced prerequisite cannot be bypassed')
         _integer(profile['learning_gold'], 0, 0xffffffff, 'learning gold')
         _integer(profile['learning_sp'], 0, 65535, 'learning SP')
