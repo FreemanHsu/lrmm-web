@@ -1,0 +1,143 @@
+{
+  "status": "accepted_real_move_then9_cast_and_selected_loading",
+  "source_commit": "1c13a2a6f3e2d80fd59077cba2202d144b79c713",
+  "epoch": 605,
+  "normal_offline_epoch": 606,
+  "actual_owner_motion": {
+    "slot": 0,
+    "cell": [
+      39,
+      180
+    ],
+    "target": [
+      40,
+      180
+    ],
+    "deadline": 400416339,
+    "budget": 5,
+    "generation": 0,
+    "motion_revision": 2,
+    "position_valid": true,
+    "position_requires_resync": false,
+    "received_ms": 2236543351.431291,
+    "delay_ms": 0,
+    "request_id": 303,
+    "rtt_ms": 35.1548752784729
+  },
+  "command": {
+    "epoch": 605,
+    "entry_generation": 9,
+    "generation": 6,
+    "kind": "move",
+    "confirmed": true,
+    "target": [
+      40,
+      180
+    ],
+    "motion_revision": 2
+  },
+  "target": {
+    "key": "4:50",
+    "resource": 2,
+    "entry_generation": 8
+  },
+  "normal_moves": 2,
+  "one98": true,
+  "cast_proof": {
+    "receipt": {
+      "kind": "owner_weaken",
+      "request_id": "c9e8d97f-d05c-49ed-a8c9-9c6609bcf4f5",
+      "skill": 9,
+      "level": 1,
+      "target": {
+        "key": "4:50",
+        "resource": 2,
+        "entry_generation": 8
+      },
+      "expected": {
+        "mp": 915,
+        "cost": 40
+      },
+      "status": "confirmed",
+      "mp_observed": true,
+      "success_observed": true,
+      "death_observed": true,
+      "raw_result": 1,
+      "epoch": 605,
+      "started_ms": 2236545363.548166
+    },
+    "alarms99": [
+      {
+        "caster_kind": 3,
+        "target_kind": 4,
+        "target_id": 50,
+        "raw_result": 1,
+        "skill": 9
+      }
+    ],
+    "adjacent_mp_debits": [
+      {
+        "before": 915,
+        "after": 875,
+        "packet": "bd030b6b03"
+      }
+    ],
+    "owner_mp_updates": [
+      {
+        "before": 915,
+        "after": 875,
+        "packet": "bd030b6b03"
+      },
+      {
+        "before": 875,
+        "after": 897,
+        "packet": "bd030b8103"
+      },
+      {
+        "before": 897,
+        "after": 915,
+        "packet": "bd030b9303"
+      }
+    ],
+    "exact_initial_debit": true
+  },
+  "target_deaths6E": [
+    "6e32800126b00000000000"
+  ],
+  "server_experience_B6": {
+    "3": "1965490030346500",
+    "1": "1965491745604508",
+    "2": "1965491745604508"
+  },
+  "experience_delta": 300,
+  "protected_assets_match": true,
+  "root_asset_reviews": 11,
+  "original_driver_failure": {
+    "type": "AssertionError",
+    "message": "Protected assets changed; root review required"
+  },
+  "limits": [
+    "Original driver stopped on actual XP and post-debit recovery; never rewrite it as passed",
+    "No numeric damage, surviving45end,0/14,Windows or pet vital persistence acceptance",
+    "Selected fresh607/recover608 loading accepted only; pet MP845→731 remains unresolved; no new SQL"
+  ],
+  "observation": {
+    "status": "accepted_zero_business_loading_and_motion_revocation",
+    "epochs": [
+      607,
+      608,
+      608
+    ],
+    "normal_offline": 609,
+    "protected_assets_match": true,
+    "exact_B6_saved_experience": true,
+    "fresh67_experience_bytes_match": true,
+    "old_motion_revoked": true,
+    "zero_business_intents": true,
+    "pet_vitals_persistence": false,
+    "limits": [
+      "Pet1/2 MP845→731 rollback remains unresolved",
+      "No SQL/full-save/Windows/numeric-damage/random-outcome acceptance"
+    ]
+  }
+}

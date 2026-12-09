@@ -6,7 +6,7 @@
 
 公开只读`world.owner_motion_eligibility`/同名SSE `{epoch,entry_generation,generation,kind,confirmed,target,motion_revision}`，仅内部上下文计算，不接受HTTP自带证明。4/9/10选择冻结当前proof、owner revision/实际C/T、目标完整前像、当前碰撞对象，98最后write gate全部重验；新意图或旧entry/实体/碰撞不能授权。已写98的MP/99归属不被后续被拒移动抹掉。其它技能分支不扩。
 
-正常UI额外要求本次普通command的整队local reached、相同目标与新revision，刷新不可恢复历史local move；移动完成首次刷新动作面板，资格/位置/碰撞/目标变化取消预览。UI只送既有epoch/request_id/expected/target。T970已集成df13f75e，相关187后端/9组JS套件/正常Chrome27及root目视通过，写后代次竞争另验；默认检查各段完成（原139、单项/余段0分别保留）；实服移动后施放尚待，不借合成成功冒充实服。见`evidence/t970-root`。
+正常UI额外要求本次普通command的整队local reached、相同目标与新revision，刷新不可恢复历史local move；移动完成首次刷新动作面板，资格/位置/碰撞/目标变化取消预览。UI只送既有epoch/request_id/expected/target。T970已集成df13f75e，相关187后端/9组JS套件/正常Chrome27及root目视通过，写后代次竞争另验；默认检查各段完成（原139、单项/余段0分别保留）；T974 actual09/605已验静止目标9的新移动路径及607/608零业务加载、旧资格清除。4/10新移动路径、运动怪和完整异常仍欠，不借9代表全部技能。见`evidence/t970-root`。
 
 ## T961 当前速攻术28本人接口
 
@@ -1006,3 +1006,7 @@ T877–T879 value澄清：公开数值仅总1下kind4行1的u16与kind4行14原�
 # T889 · 固定附加810资源映射增量
 
 经T888固定monster.sct与T860通用resource查表窗口确认，385与422均引用effect810。新包profile=`forest-ef810-rgb565-v2`、schema_version=2、resources=[385,422]替代单resource；类`ForestAttachedEffect`及全局`LRMM_FOREST_ATTACHED_EFFECT`保持。新增实例`supportsResource(resource)`，gameplay绑定/自有宠/绘制共用此判断，不复制第二套附加层。旧`forest422-ef810-rgb565-v1`/schema1严格仅支持422，不凭新代码给旧源包声明385。源monster.sct固定SHA和两个实际资源映射由构建器核明，像素/6帧/25ms/混色/前景主体前层级与代际清理保持。root独占主缓存重建与正常页验证；不包含385完整战斗时序或INA声音。
+
+## T975 有限原证补充：移动怪请求语义
+
+见evidence/t975-moving-monster-contract。原客户端已核选择→98链无怪物静止或8格门，服务器按处理时current/射线/关系判定；6C/78没有AI queued目标/代次。此结论不修改T970当前静止怪产品接口，不构成执行时范围保证；待后续独立实现和实服。

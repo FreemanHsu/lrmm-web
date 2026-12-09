@@ -1,0 +1,169 @@
+{
+  "scope": "finite read-only extraction, no live operations",
+  "source": "/private/tmp/lrmm-growth.eTFN7n/ZoneServer.asm",
+  "source_sha256": "dbe1821a4583aade4e683a6f4bb54a0e67f5abb2d42d6472a5305c8b7d524dea",
+  "functions": {
+    "0807a460": {
+      "symbol": "CSkillDriver::GetCreatureInfo(unsigned short, unsigned char, unsigned char, unsigned short, unsigned char, st_SkillVariables*)",
+      "path": "/private/tmp/t975-exclusive/0807a460.asm",
+      "sha256": "74d778f4eafcc0b5ec1fe2566e9c4cbed63fb17fa879200f3edfe67c10a55b43",
+      "source_line": 53823
+    },
+    "0807a7c0": {
+      "symbol": "CSkillDriver::CheckSkillEnabledMap(unsigned short, unsigned char, unsigned char, unsigned short, _POINT, _POINT)",
+      "path": "/private/tmp/t975-exclusive/0807a7c0.asm",
+      "sha256": "51f281c909e277a0328fe9d736a46d8626f4229b4a6c54154664eed0c7237992",
+      "source_line": 54042
+    },
+    "0807bb70": {
+      "symbol": "CSkillDriver::CallSkill(unsigned char, unsigned short*, st_CreatureBaseInfo, st_CreatureBaseInfo, bool)",
+      "path": "/private/tmp/t975-exclusive/0807bb70.asm",
+      "sha256": "140c885e0fa2eec53f18a8efcfd225460c252b5211f29d6322697d21608a4bc2",
+      "source_line": 55304
+    },
+    "080a27d0": {
+      "symbol": "XHERO::ComPathFinder()",
+      "path": "/private/tmp/t975-exclusive/080a27d0.asm",
+      "sha256": "a51ac34a34323ab236e53adc4e11bf85f93c39592631626a3d9ec297aeee8198",
+      "source_line": 95379
+    },
+    "080b39a0": {
+      "symbol": "XHERO::UseSkill(unsigned char, unsigned char, unsigned short)",
+      "path": "/private/tmp/t975-exclusive/080b39a0.asm",
+      "sha256": "120089901a11e2f30387a5ead40aef68108ab335a764bfeac54a625f131240a0",
+      "source_line": 112143
+    },
+    "080bf730": {
+      "symbol": "XMAP::GetBlock(int, int, CREATURE_MOVE_CHECK_TYPE)",
+      "path": "/private/tmp/t975-exclusive/080bf730.asm",
+      "sha256": "c3e61322a99b901609c1aeef7c5a00ced8a34d3e893c49b65aa04b7ba61f3b74",
+      "source_line": 123357
+    },
+    "080bf800": {
+      "symbol": "XMAP::SetAttribute(unsigned char, unsigned char, short)",
+      "path": "/private/tmp/t975-exclusive/080bf800.asm",
+      "sha256": "68d6692c1002994923b5e48643b6c8f65f47a57671523216ac7c8121c94ccd95",
+      "source_line": 123429
+    },
+    "080bfad0": {
+      "symbol": "XMAP::IsPossibilityAttack(unsigned char, unsigned char, unsigned char, unsigned char)",
+      "path": "/private/tmp/t975-exclusive/080bfad0.asm",
+      "sha256": "f5b982893b1895eb125889295c8e81e29dd8403a2a1f8cf8c69f784b270b73a9",
+      "source_line": 123712
+    },
+    "080c10c0": {
+      "symbol": "XMOB::chkPrecondSkillToBeApplied()",
+      "path": "/private/tmp/t975-exclusive/080c10c0.asm",
+      "sha256": "a8a16ea401904f8909b0d797566fcc76e36aef340f2e319a261c2cc0e285efa1",
+      "source_line": 125454
+    },
+    "080c2b70": {
+      "symbol": "XMOB::Move(unsigned char, unsigned char)",
+      "path": "/private/tmp/t975-exclusive/080c2b70.asm",
+      "sha256": "aead96e305131aa051eb5f65c5bbe4a7f6c2e0c9327cf9b96edc3454a4363d03",
+      "source_line": 127255
+    },
+    "080c2ca0": {
+      "symbol": "XMOB::Stop()",
+      "path": "/private/tmp/t975-exclusive/080c2ca0.asm",
+      "sha256": "77969b2eef107016fe3a1254cfd8fa6ac281983c39b99455613c26241b461d5c",
+      "source_line": 127325
+    },
+    "080c3db0": {
+      "symbol": "XMOB::ComAttack()",
+      "path": "/private/tmp/t975-exclusive/080c3db0.asm",
+      "sha256": "b83ce966e685c8b0ba33922252a0e9da18282e3c4cae3871de4d89534101327b",
+      "source_line": 128541
+    },
+    "080c4730": {
+      "symbol": "XMOB::ComRandomMove()",
+      "path": "/private/tmp/t975-exclusive/080c4730.asm",
+      "sha256": "f90737ce949544693c16e6a45b979a60d17272e9fd0f72e3ef7fa27cfa41b1b2",
+      "source_line": 129099
+    },
+    "080c4b60": {
+      "symbol": "XMOB::ComPathMover()",
+      "path": "/private/tmp/t975-exclusive/080c4b60.asm",
+      "sha256": "7c0e49aa9bc4e1c7b85a22d33f249510d71f4905f86a79b8209ad0988b49d6b4",
+      "source_line": 129324
+    },
+    "080c4e40": {
+      "symbol": "XMOB::ComPathFinder()",
+      "path": "/private/tmp/t975-exclusive/080c4e40.asm",
+      "sha256": "d9e44e9017df3391c59bc94aaf014e0a8f0d9258958d4e6b7de981eab0d9778e",
+      "source_line": 129468
+    },
+    "080c7100": {
+      "symbol": "XMOB::Com()",
+      "path": "/private/tmp/t975-exclusive/080c7100.asm",
+      "sha256": "38c11ae072dfa8ff0772c75b586208453e9582e9e0fec1eedfd087303a4b6d3b",
+      "source_line": 131596
+    },
+    "080ce5e0": {
+      "symbol": "MakeCreatureMovePacket(XPACKET*, unsigned char, unsigned short, unsigned char, unsigned char, unsigned char, unsigned char, unsigned char, unsigned int)",
+      "path": "/private/tmp/t975-exclusive/080ce5e0.asm",
+      "sha256": "aff4ed0ffd94d8f09fd5a178610bd32ac4db67ce9d809da510025f51be3db746",
+      "source_line": 139985
+    },
+    "080ce890": {
+      "symbol": "MakeMovingMobPacket(XPACKET*, XMOB*)",
+      "path": "/private/tmp/t975-exclusive/080ce890.asm",
+      "sha256": "f1ace5e8d2cdc11b52cb3b358ae5958b9b8d95156f93011e7a59aa334f29863c",
+      "source_line": 140186
+    }
+  },
+  "client_asm": {
+    "path": "/Users/jun/Documents/lrmm/resource-lab/research/client-disassembly.txt",
+    "sha256": "baf6da4632682219be218b9c93bc0eec3509d4d57eb50c6ababb8c4647518f0e"
+  },
+  "client_excerpts": [
+    {
+      "start": "0x41cbc0",
+      "end_exclusive": "0x41cd35",
+      "path": "/private/tmp/t975-exclusive/client-0041cbc0-skill_send.asm",
+      "sha256": "9f7eb47eb8795255b55ca3de56b91d959dfe3faef89302a2f9e497fb1c301ec2"
+    },
+    {
+      "start": "0x424e90",
+      "end_exclusive": "0x42505c",
+      "path": "/private/tmp/t975-exclusive/client-00424e90-target_relation.asm",
+      "sha256": "12c39a63cbed0a13cd2418049bfce92e4ac9d6f0fe3a7bacd3a15325105a8412"
+    },
+    {
+      "start": "0x433340",
+      "end_exclusive": "0x4335b2",
+      "path": "/private/tmp/t975-exclusive/client-00433340-selected_skill_dispatch.asm",
+      "sha256": "c1783ff6765bbfe50f07ec1274eee991545158510d30a7024d415e29b9fea651"
+    },
+    {
+      "start": "0x434ba0",
+      "end_exclusive": "0x434c55",
+      "path": "/private/tmp/t975-exclusive/client-00434ba0-monster_hit_selection.asm",
+      "sha256": "f53236ffa9cd0f0a727c46cf8b2eba3dec483f7c64566f50aa56e38635c42b3f"
+    },
+    {
+      "start": "0x434ee0",
+      "end_exclusive": "0x435032",
+      "path": "/private/tmp/t975-exclusive/client-00434ee0-input_tick.asm",
+      "sha256": "3b07b870cfdcf1d7ddbe8579dd6870cf503b02c26b31301e42504cc6ef7ad5e9"
+    },
+    {
+      "start": "0x451180",
+      "end_exclusive": "0x4511f9",
+      "path": "/private/tmp/t975-exclusive/client-00451180-sprite_hit_test.asm",
+      "sha256": "14acf261b47fe4b20a9e6987e0ecbc185157506685c074ab69e5fa8321586710"
+    },
+    {
+      "start": "0x45a570",
+      "end_exclusive": "0x45a730",
+      "path": "/private/tmp/t975-exclusive/client-0045a570-sprite_hit_inner.asm",
+      "sha256": "c060dcf87652987c13b045bbdcb3d30b2b6baafe1dcf48d98f18c5e1df2d1be7"
+    },
+    {
+      "start": "0x41aae0",
+      "end_exclusive": "0x41ab56",
+      "path": "/private/tmp/t975-exclusive/client-0041aae0-monster_container_identity.asm",
+      "sha256": "2f164d25fc5b6e40ac3ab84171f514a3c99348347dbea03ea3c1460a361ea71d"
+    }
+  ]
+}
