@@ -1,0 +1,30 @@
+{
+  "fresh-entry.png": {
+    "bytes": 1541990,
+    "sha256": "fe824b0247f28384e53652d030790ca615156c6b5593e6d5ac890f6ad0b3dae1"
+  },
+  "growth-baseline-proof.json.gz": {
+    "bytes": 466,
+    "sha256": "df8205f3d73447bffc6bd6040de5d677d709daf824e4be98287c33ba18677b68"
+  },
+  "lease.json": {
+    "bytes": 921,
+    "sha256": "fde75378f37d77f2117f5ab75abaf0bc6637584f18a5722c563aeb2a7cea34ff"
+  },
+  "packets.ndjson.gz": {
+    "bytes": 1122,
+    "sha256": "a545d66417497fbed0f446262652548a3bf9158821c6d97bf14fcd33111b43ad"
+  },
+  "report.json.gz": {
+    "bytes": 64797,
+    "sha256": "bf1ab5eb377db0c30ccdce2cee2f05fa92b78ca011267a85ec760b31885fc76f"
+  },
+  "root-review-script.py": {
+    "bytes": 2982,
+    "sha256": "95f760d273afe9acecb0cb9728917624a08101d6968813b4c5e815b9ff1fcd4d"
+  },
+  "root-review.json.gz": {
+    "bytes": 458,
+    "sha256": "2c0742b138fda64b8dfcc231fffef21d958dec55e251acfa0a69fac1e53699b7"
+  }
+}

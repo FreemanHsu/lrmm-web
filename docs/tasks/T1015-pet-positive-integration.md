@@ -13,3 +13,7 @@ T1016只负责新gateway/pet_positive_skill.py及窄unit/task：profile(caster)�
 T1017只核slot2成长与原召唤依赖的可执行有限方案，复用现有登录/导航/战斗/原B6/B8/资产比较；不得执行游戏或改公共源码。所有子agent使用GPT-6-Astra/high、明确短期停止点，离线交付待root顺序验收。后端/session/UI在纯接口收束后分派，不让多个agent覆盖公共代码。
 
 Root当前配置：c3d037e4固定只读27列SELECT已核完整18lv3 Data8/Property13字节条件与唯一计数、278 race5均等于原T923；console退出/源稳定，前后同offline663/zone0，配置lease released。证据evidence/t1015-pet18-config01.json。它不证明runtime内存或宠物fresh资格，未进行复活/召唤/成长/18施放。
+
+当前locale窄读已核两Zone磁盘korea/原召唤差15；loaded_global_verified=false，不以磁盘代替真实召唤。slot2零业务664→offline665核完整资产与562同、六原67逐字同，Lv15/XP23100/023[166,39]，满血208 pocket1/2可作正常成长前件；原表Lv20门槛65136。证据evidence/t1015-summon-locale01.json、t1015-slot2-observe01，三份lease均released。
+
+T1016 72d5ba1b→a8356dd6经root代码审查及24新测通过；T1017 0c8926dd→a19f02cc正常成长有限方案已读并集成。后继T1018新session、T1019现驱动growth-only模式、T1020新UI仅离线独占；root公共接线、当前配置许可、实服权和验收。slot2首批只一次197宠战，再按真实结算决定下一小批，不能预报收益。

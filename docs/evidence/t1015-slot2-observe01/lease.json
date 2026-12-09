@@ -1,0 +1,24 @@
+{
+  "holder": "root",
+  "character": {
+    "slot": 2,
+    "name": "1707120702"
+  },
+  "purpose": "Fresh zero-business slot2 ownership/level/278 pocket/inventory/map preimage for normal growth and pet18; no revival/summon/cast/move",
+  "status": "released",
+  "gateway_pid": 4338,
+  "ssh_pid": 4337,
+  "session": 99059,
+  "before": {
+    "phase": "offline",
+    "epoch": 663,
+    "zone_connections": 0
+  },
+  "source_commit": "f1428539d6d97ccb625d0443a862a02b57e721bf",
+  "report": "var/t1015-slot2-observe01",
+  "started_at_utc": "2026-12-09T13:47:08.921267+00:00",
+  "end_condition": "login/select exactownedslot2/read complete original66/67/logout only, then root asset review/release",
+  "ended_offline_epoch": 665,
+  "released_at_utc": "2026-12-09T13:48:24.408259+00:00",
+  "review": "fresh664 slot2 lv15/XP23100/023166,39/sixpockets protected assets match historical562 and six original67 byte exact; no gameplay"
+}
