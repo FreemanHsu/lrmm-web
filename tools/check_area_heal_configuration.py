@@ -1,4 +1,4 @@
-"""Two bounded read-only rows: original skill12 levels1/2 and target masks."""
+"""Bounded read-only original area12/heal or area13/damage level1/2 rows."""
 import argparse
 from datetime import datetime, timezone
 import hashlib
@@ -12,20 +12,32 @@ QUERY="SELECT COALESCE(d.skill_index,-1),COALESCE(d.level,-1),COALESCE(d.consume
 EXPECTED=[[12,1,70,8,4,15,0,6000,12,1,1,0,10,2,8,1,8,1,1,1],
           [12,2,100,8,4,45,0,5000,12,1,1,0,10,2,8,1,8,1,1,1]]
 
-def classify(rows):
+# Two explicit reviewed families only; no user-controlled SQL identifiers/values.
+DAMAGE_QUERY=QUERY.replace('=12','=13').replace("'t1111000'","'t0000001'").replace("'t1111010'","'t0000111'")
+DAMAGE_EXPECTED=[[13,1,70,8,4,15,0,6000,13,1,0,0,10,2,8,1,8,1,1,1],
+                 [13,2,100,8,4,45,0,4500,13,1,0,0,10,2,8,1,8,1,1,1]]
+
+def family_spec(family):
+    if family=='heal':return QUERY,EXPECTED,'docs/tasks/T859-area-heal-scope.md'
+    if family=='damage':return DAMAGE_QUERY,DAMAGE_EXPECTED,'docs/tasks/T875-area-damage-scope.md'
+    raise ValueError('Unsupported fixed area family')
+
+def classify(rows, family="heal"):
+    _,expected,_=family_spec(family)
     return (type(rows) is list and len(rows)==2 and all(type(r) is list and len(r)==20
-            and all(type(v) is int for v in r) for r in rows) and rows==EXPECTED)
+            and all(type(v) is int for v in r) for r in rows) and rows==expected)
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--setup-doc',required=True,type=Path);p.add_argument('--output',required=True,type=Path);a=p.parse_args();out=a.output.resolve()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--family',choices=('heal','damage'),default='heal');p.add_argument('--setup-doc',required=True,type=Path);p.add_argument('--output',required=True,type=Path);a=p.parse_args();out=a.output.resolve()
     if not out.is_relative_to(ROOT/'var')or out.exists():p.error('Fresh var output required')
-    paths=('tools/check_area_heal_configuration.py','tools/owned_console_query.py','tools/check_starter_reward_save.py','tools/check_inventory_save.py','docs/tasks/T859-area-heal-scope.md')
+    query,expected,task=family_spec(a.family)
+    paths=('tools/check_area_heal_configuration.py','tools/owned_console_query.py','tools/check_starter_reward_save.py','tools/check_inventory_save.py',task)
     hashes={n:hashlib.sha256((ROOT/n).read_bytes()).hexdigest()for n in paths}
-    r={'read_only':True,'actual_game_server':False,'query':QUERY,'expected_original':EXPECTED,'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),'source_sha256':hashes,'observed_at_utc':datetime.now(timezone.utc).isoformat(),'complete':False,'console_logged_out':False,'limits':['Current DB observation, not runtime memory or a successful cast.','Area membership, relationship and recovery remain server-authoritative; no actual cast claim.']}
+    r={'read_only':True,'actual_game_server':False,'family':a.family,'query':query,'expected_original':expected,'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),'source_sha256':hashes,'observed_at_utc':datetime.now(timezone.utc).isoformat(),'complete':False,'console_logged_out':False,'limits':['Current DB observation, not runtime memory or a successful cast.','Area membership, relationship and recovery remain server-authoritative; no actual cast claim.']}
     try:
-        result=run_fixed_query(load_credentials(a.setup_doc),QUERY,allowed_queries=(QUERY,))
+        result=run_fixed_query(load_credentials(a.setup_doc),query,allowed_queries=(query,))
         r.update(rows=result.get('tabular_rows',[]),console_logged_out=result['console_logged_out'],diagnostic=result.get('diagnostic'))
-        r['complete']=r['console_logged_out']is True and classify(r['rows'])
+        r['complete']=r['console_logged_out']is True and classify(r['rows'],a.family)
     except Exception as e:r['error_type']=type(e).__name__
     r['source_hashes_stable']=hashes=={n:hashlib.sha256((ROOT/n).read_bytes()).hexdigest()for n in paths}
     r['complete']=r['complete']and r['source_hashes_stable'];out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(r,ensure_ascii=False,indent=2)+'\n')

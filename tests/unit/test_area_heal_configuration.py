@@ -4,7 +4,7 @@ from copy import deepcopy
 import sys
 import unittest
 sys.path.insert(0, str(_paths.ROOT / 'tools'))
-from check_area_heal_configuration import EXPECTED, classify
+from check_area_heal_configuration import EXPECTED, DAMAGE_EXPECTED, QUERY, DAMAGE_QUERY, classify, family_spec
 
 
 class AreaHealConfigurationTests(unittest.TestCase):
@@ -18,6 +18,24 @@ class AreaHealConfigurationTests(unittest.TestCase):
         for bad in ([], EXPECTED[:1], EXPECTED[::-1], EXPECTED + [EXPECTED[0]],
                     [EXPECTED[0], EXPECTED[0]], tuple(EXPECTED)):
             self.assertFalse(classify(bad))
+
+    def test_damage_family_all_fields_types_and_no_cross_family_acceptance(self):
+        self.assertTrue(classify(DAMAGE_EXPECTED,'damage'))
+        self.assertFalse(classify(EXPECTED,'damage'))
+        self.assertFalse(classify(DAMAGE_EXPECTED))
+        for row in range(2):
+            for field in range(20):
+                for value in (DAMAGE_EXPECTED[row][field]+1,True,None):
+                    bad=deepcopy(DAMAGE_EXPECTED);bad[row][field]=value
+                    self.assertFalse(classify(bad,'damage'))
+        for bad in ([],DAMAGE_EXPECTED[:1],DAMAGE_EXPECTED[::-1],DAMAGE_EXPECTED+[DAMAGE_EXPECTED[0]],tuple(DAMAGE_EXPECTED)):
+            self.assertFalse(classify(bad,'damage'))
+        for bad in (None,True,'13','heal OR damage'):
+            with self.assertRaises(ValueError):family_spec(bad)
+        self.assertNotIn('=12',DAMAGE_QUERY)
+        self.assertIn('=12',QUERY)
+        for token in ('t0000001','t0000111','LIMIT 3','COUNT(*)'):
+            self.assertIn(token,DAMAGE_QUERY)
 
 
 if __name__ == '__main__': unittest.main()
