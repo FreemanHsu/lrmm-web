@@ -1,0 +1,240 @@
+{
+  "extra_debit_receipt": {
+    "kind": "pet_positive_other",
+    "request_id": "rid",
+    "skill": 18,
+    "level": 3,
+    "caster": {
+      "slot": 0,
+      "generation": 7,
+      "resource": 278,
+      "level": 35
+    },
+    "target": {
+      "kind": 1,
+      "id": 22,
+      "entry_generation": 71,
+      "generation": 8,
+      "resource": 208,
+      "level": 20
+    },
+    "expected": {
+      "mp": 50,
+      "cost": 16,
+      "effect": 5
+    },
+    "status": "result_observed",
+    "mp_observed": true,
+    "result_observed": true,
+    "effect_observed": false,
+    "raw_result": 1,
+    "epoch": 664,
+    "started_ms": 2249726876.794916,
+    "write_started_ms": 2249726877.794916,
+    "cooldown_until": 2249731877.794916
+  },
+  "extra_debit_assets": {
+    "full_differences": [
+      {
+        "path": "/pets/0:0/stats",
+        "before": [
+          0,
+          92,
+          29,
+          83,
+          55,
+          7,
+          7,
+          8,
+          32,
+          14,
+          50,
+          50,
+          610,
+          65
+        ],
+        "after": [
+          0,
+          92,
+          29,
+          83,
+          55,
+          7,
+          7,
+          8,
+          32,
+          14,
+          50,
+          0,
+          610,
+          65
+        ]
+      }
+    ],
+    "pet_wire_changes": [],
+    "vitals": {
+      "caster": {
+        "before": [
+          50,
+          50,
+          610,
+          65
+        ],
+        "after": [
+          50,
+          0,
+          610,
+          65
+        ]
+      },
+      "target": {
+        "before": [
+          131,
+          50,
+          131,
+          50
+        ],
+        "after": [
+          131,
+          50,
+          131,
+          50
+        ]
+      },
+      "1:0": {
+        "before": [
+          6,
+          26,
+          116,
+          33
+        ],
+        "after": [
+          6,
+          26,
+          116,
+          33
+        ]
+      },
+      "1:2": {
+        "before": [
+          121,
+          35,
+          121,
+          35
+        ],
+        "after": [
+          121,
+          35,
+          121,
+          35
+        ]
+      },
+      "1:3": {
+        "before": [
+          606,
+          74,
+          606,
+          74
+        ],
+        "after": [
+          606,
+          74,
+          606,
+          74
+        ]
+      },
+      "1:4": {
+        "before": [
+          699,
+          68,
+          699,
+          68
+        ],
+        "after": [
+          699,
+          68,
+          699,
+          68
+        ]
+      },
+      "owner": {
+        "before": [
+          59,
+          15,
+          59,
+          15
+        ],
+        "after": [
+          59,
+          15,
+          59,
+          15
+        ]
+      }
+    },
+    "timers": [],
+    "elapsed_seconds": 0.007,
+    "protected_differences": []
+  },
+  "death_replay": {
+    "replayed": {
+      "kind": "pet_positive_other",
+      "request_id": "rid",
+      "skill": 18,
+      "level": 3,
+      "caster": {
+        "slot": 0,
+        "generation": 7,
+        "resource": 278,
+        "level": 35
+      },
+      "target": {
+        "kind": 1,
+        "id": 22,
+        "entry_generation": 71,
+        "generation": 8,
+        "resource": 208,
+        "level": 20
+      },
+      "expected": {
+        "mp": 50,
+        "cost": 16,
+        "effect": 5
+      },
+      "status": "result_observed",
+      "mp_observed": true,
+      "result_observed": true,
+      "effect_observed": false,
+      "raw_result": 1
+    },
+    "evidence": {
+      "mp": [
+        {
+          "epoch": 664,
+          "data": "bd000b2200",
+          "direction": "receive",
+          "role": "zone",
+          "received_ms": 0
+        }
+      ],
+      "alarms": [
+        {
+          "epoch": 664,
+          "data": "9916040112000000",
+          "direction": "receive",
+          "role": "zone",
+          "received_ms": 0,
+          "redactions": [
+            {
+              "offset": 6,
+              "length": 2,
+              "reason": "uninterpreted_skill_value"
+            }
+          ]
+        }
+      ],
+      "effects": [],
+      "combat_before_closure": []
+    }
+  }
+}

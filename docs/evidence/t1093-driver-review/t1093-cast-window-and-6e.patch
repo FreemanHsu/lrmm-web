@@ -1,0 +1,163 @@
+--- a/tests/browser/test_pet_target_live.py
++++ b/tests/browser/test_pet_target_live.py
+@@ -1486,7 +1486,53 @@
+     return positive_scope(s,active='0:0' in pets,other_pet=True,target_active='0:1' in pets)
+ 
+ 
+-def positive_other_compare(x, reference, current, label, *, lifecycle=None, cast=False):
++def positive_other_mp_window(before, current, rows, receipt):
++    """Audit every adjacent caster MP update through the frozen asset snapshot.
++
++    The product receipt stays frozen. Later debits are asset anomalies, never
++    retroactive evidence for it; a terminal success cannot hide another loss.
++    """
++    require(type(rows) is list and type(receipt) is dict, 'Complete cast MP window required')
++    require(before['epoch'] == current['epoch'] == receipt.get('epoch'), 'Cast MP window entry changed')
++    from pet_control import parse_pet_control
++    pet=before['world']['pets']['0:0']; current_pet=current['world']['pets']['0:0']
++    require(receipt.get('caster') == {k:pet[k] for k in ('slot','generation','resource','level')}
++            and current_pet['generation'] == pet['generation'], 'Cast MP window caster changed')
++    write=receipt.get('write_started_ms')
++    require(type(write) in (int,float) and math.isfinite(write)
++            and before['bridge_ms'] <= write <= current['bridge_ms'], 'Cast MP window write clock required')
++    last=write_mp=pet['stats'][11]; maximum=pet['stats'][13]
++    audit=dict(snapshot_mp=last,write_mp=last,final_mp=last,updates=[],debits=[],anomalies=[])
++    for row in snapshot_rx_prefix(current,rows):
++        if row['received_ms'] <= before['bridge_ms']: continue
++        packet=bytes.fromhex(row['data'])
++        if packet[0] not in (0xbc,0xbd) or len(packet)<2 or packet[1] != pet['slot']: continue
++        event=parse_pet_control(packet)
++        values=dict(enumerate(event['stats'])) if event['kind']=='active_stats' else {event['index']:event['value']}
++        if 13 in values and values[13] != maximum:
++            audit['anomalies'].append(dict(reason='caster_max_mp_changed',raw=row))
++        if 11 not in values: continue
++        value=values[11]; update=dict(before=last,after=value,raw=row)
++        audit['updates'].append(update)
++        if value > maximum: audit['anomalies'].append(dict(reason='caster_mp_above_maximum',**update))
++        if value < last:
++            if row['received_ms'] <= write or last-value != 16 or audit['debits']:
++                audit['anomalies'].append(dict(reason='unexplained_caster_mp_debit',**update))
++            audit['debits'].append(update)
++        last=value
++        if row['received_ms'] <= write: write_mp=value
++    audit.update(write_mp=write_mp,final_mp=last)
++    if write_mp != (receipt.get('expected') or {}).get('mp'):
++        audit['anomalies'].append(dict(reason='write_mp_differs_from_receipt'))
++    if (receipt.get('mp_observed') is True) != bool(audit['debits']):
++        audit['anomalies'].append(dict(reason='debit_not_observed_by_frozen_receipt'))
++    if last != current_pet['stats'][11]:
++        audit['anomalies'].append(dict(reason='final_mp_differs_from_snapshot'))
++    return audit
++
++
++def positive_other_compare(x, reference, current, label, *, lifecycle=None, cast=False,
++                           cast_rows=None, cast_receipt=None):
+     """Two fixed participants; only actual conversion proofs permit stat recalculation."""
+     from storage_pet import matches_transfer_record
+     positive_other_scope(reference); positive_other_scope(current)
+@@ -1499,6 +1545,10 @@
+     record=dict(full_differences=differences(full_assets(reference['world']),full_assets(current['world'])),
+                 pet_wire_changes=[],vitals={},timers=[],elapsed_seconds=elapsed)
+     x.report.setdefault('positive_asset_observations',{})[label]=record; x.save()
++    if cast:
++        record['caster_mp_window']=positive_other_mp_window(reference,current,cast_rows,cast_receipt)
++        x.save()
++        require(not record['caster_mp_window']['anomalies'], 'Unexplained caster MP change in complete cast window')
+     if lifecycle is not None:
+         require(lifecycle.get('before_pets_sha256') == positive_digest(reference['world']['pets'])
+                 and lifecycle.get('after_pets_sha256') == positive_digest(current['world']['pets']),
+@@ -1733,6 +1783,13 @@
+                 or b[0] in (0x8e,0x8f) and parse_pet_control(b)['active_slot'] in tracked_slots
+                 or other_pet and b[0] == 0x67 and len(b)>2 and b[1] == 0 and b[2] in tracked_slots):
+             tracker.finish()
++        if other_pet and b[0] == 0x6e:
++            # Same exact 11B layout/owner split as OwnerPetSession's reducer.
++            require(len(b) == 11, 'Malformed original6E in other-pet proof')
++            identity=int.from_bytes(b[1:3],'little')
++            if (identity & 8191 == body['target']['id'] and identity >> 13 in tracked_slots
++                    and b[3] == 1):
++                tracker.finish()
+         if b[0] in (0x7b,0x7c) and tracker.public()['status'] == 'pending':
+             evidence['combat_before_closure'].append(row); tracker.finish()
+         if b[0] in (0xbc,0xbd) and len(b) > 1 and b[1] < 3:
+@@ -1947,8 +2004,10 @@
+     x.report['observation_stage']='hard_refresh_verified';x.save()
+     if other_pet:
+         # No new ACK from a recovery or other target can repair this cast.
+-        preparation_lifecycle(s,read_rows(raw,capture))
+-        positive_other_compare(x,before,s,'cast_assets',cast=True)
++        cast_rows=read_rows(raw,capture)
++        preparation_lifecycle(s,cast_rows)
++        positive_other_compare(x,before,s,'cast_assets',cast=True,cast_rows=cast_rows,
++                               cast_receipt=x.report['cast_receipt'])
+         if outcome == 'unconfirmed':x.snapshot('final_assets',s);x.close();return
+     else:
+         positive_scope(s,active=True,self_pet=self_pet);positive_compare(x,baseline,s,'hard_refreshed',after_key='0:0',self_pet=self_pet)
+--- a/tests/unit/test_pet_positive_other_live_driver.py
++++ b/tests/unit/test_pet_positive_other_live_driver.py
+@@ -240,4 +240,65 @@
+         x=self.run_flow(3);self.assertEqual(x.report['actual_outcome'],'unconfirmed')
+         self.assertEqual([q['path'] for q in x.report['requests']],['/api/pets/summon']*2+[d.POSITIVE_PATH]);x.close.assert_called_once()
+ 
++
++class OtherLiveReviewTests(unittest.TestCase):
++    def window(self, values, *, receipt_mp=True, snapshot_index=None):
++        initial,prefix,first,a,before,b,_=prepared();body=d.positive_intent(before,other_pet=True)
++        stamp=before['bridge_ms']; packets=[]
++        for value in values: packets.append(struct.pack('<BBBH',0xbd,0,11,value))
++        rows=[dict(r,received_ms=stamp+3+i) for i,r in enumerate(old.rows(*packets,epoch=before['epoch']))]
++        receipt=dict(epoch=before['epoch'],caster=body['caster'],write_started_ms=stamp+2,
++                     expected=dict(mp=50),mp_observed=receipt_mp,status='result_observed' if receipt_mp else 'failed')
++        life=d.preparation_lifecycle(before,prefix+a+b)
++        count=len(packets) if snapshot_index is None else snapshot_index
++        for packet in packets[:count]: life.apply(packet,before['epoch'],life.snapshot()['last_sequence']+1)
++        after=deepcopy(before);after['bridge_ms']=stamp+2+count
++        after['world']['pets']=d._rows(life.snapshot()['records']);after['world']['pet_roster_revision']=life.snapshot()['revision']
++        return before,after,rows,receipt
++
++    def test_post_terminal_extra_debit_survives_regen_and_stops_asset_comparison(self):
++        # The success receipt is frozen at50->34; later drops are separate loss.
++        for values in ([34,0],[34,50,34],[34,0,34]):
++            before,after,rows,receipt=self.window(values)
++            x=old.session()
++            with self.assertRaisesRegex(AssertionError,'Unexplained caster MP'):
++                d.positive_other_compare(x,before,after,'late',cast=True,cast_rows=rows,cast_receipt=receipt)
++            audit=x.report['positive_asset_observations']['late']['caster_mp_window']
++            self.assertTrue(any(z['reason']=='unexplained_caster_mp_debit' for z in audit['anomalies']))
++            self.assertEqual(receipt['status'],'result_observed')
++
++    def test_natural_mp_growth_and_unique_cost_remain_allowed_with_snapshot_bound(self):
++        before,after,rows,receipt=self.window([55,39,42])
++        receipt['write_started_ms']=before['bridge_ms']+3;receipt['expected']['mp']=55
++        x=old.session();d.positive_other_compare(x,before,after,'natural',cast=True,cast_rows=rows,cast_receipt=receipt)
++        self.assertEqual(x.report['positive_asset_observations']['natural']['caster_mp_window']['anomalies'],[])
++        # RX read after snapshot is retained but does not belong to that snapshot.
++        before,after,rows,receipt=self.window([34,0],snapshot_index=1)
++        self.assertEqual(d.positive_other_mp_window(before,after,rows,receipt)['anomalies'],[])
++
++    def test_missing_packet_prewrite_drop_and_unobserved_terminal_cost_are_anomalies(self):
++        before,after,rows,receipt=self.window([34])
++        self.assertTrue(d.positive_other_mp_window(before,after,[],receipt)['anomalies'])
++        receipt['write_started_ms']=rows[0]['received_ms'];receipt['expected']['mp']=34
++        self.assertTrue(d.positive_other_mp_window(before,after,rows,receipt)['anomalies'])
++        before,after,rows,receipt=self.window([34],receipt_mp=False)
++        audit=d.positive_other_mp_window(before,after,rows,receipt)
++        self.assertTrue(any(z['reason']=='debit_not_observed_by_frozen_receipt' for z in audit['anomalies']))
++        with self.assertRaisesRegex(AssertionError,'Complete cast MP window'):
++            d.positive_other_compare(old.session(),before,after,'missing',cast=True)
++
++    def test_exact_owner_tracked_6e_death_invalidates_pending_but_not_terminal(self):
++        *_,s,_,_=prepared();body=d.positive_intent(s,other_pet=True);mp,ack=channels(s)
++        owner=body['target']['id']
++        def state(slot,entity=owner,status=1):
++            return bytes((0x6e,))+struct.pack('<H',slot<<13|entity)+bytes((status,88,113,0,0,0,0,0))
++        def replay(packets):return d.positive_proof(s,body,'rid',old.rows(*packets,epoch=s['epoch']),other_pet=True)['replayed']
++        for slot in (0,1):
++            self.assertEqual(replay([state(slot),mp,ack])['status'],'unconfirmed')
++            self.assertEqual(replay([mp,ack,state(slot)])['status'],'result_observed')
++        for packet in (state(2),state(4),state(1,entity=owner+1),state(1,status=0)):
++            self.assertEqual(replay([packet,mp,ack])['status'],'result_observed')
++        with self.assertRaisesRegex(AssertionError,'Malformed original6E'):
++            replay([b'\x6e',mp,ack])
++
+ if __name__=='__main__':unittest.main()

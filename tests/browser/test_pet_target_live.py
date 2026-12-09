@@ -1486,7 +1486,53 @@ def positive_other_scope(s):
     return positive_scope(s,active='0:0' in pets,other_pet=True,target_active='0:1' in pets)
 
 
-def positive_other_compare(x, reference, current, label, *, lifecycle=None, cast=False):
+def positive_other_mp_window(before, current, rows, receipt):
+    """Audit every adjacent caster MP update through the frozen asset snapshot.
+
+    The product receipt stays frozen. Later debits are asset anomalies, never
+    retroactive evidence for it; a terminal success cannot hide another loss.
+    """
+    require(type(rows) is list and type(receipt) is dict, 'Complete cast MP window required')
+    require(before['epoch'] == current['epoch'] == receipt.get('epoch'), 'Cast MP window entry changed')
+    from pet_control import parse_pet_control
+    pet=before['world']['pets']['0:0']; current_pet=current['world']['pets']['0:0']
+    require(receipt.get('caster') == {k:pet[k] for k in ('slot','generation','resource','level')}
+            and current_pet['generation'] == pet['generation'], 'Cast MP window caster changed')
+    write=receipt.get('write_started_ms')
+    require(type(write) in (int,float) and math.isfinite(write)
+            and before['bridge_ms'] <= write <= current['bridge_ms'], 'Cast MP window write clock required')
+    last=write_mp=pet['stats'][11]; maximum=pet['stats'][13]
+    audit=dict(snapshot_mp=last,write_mp=last,final_mp=last,updates=[],debits=[],anomalies=[])
+    for row in snapshot_rx_prefix(current,rows):
+        if row['received_ms'] <= before['bridge_ms']: continue
+        packet=bytes.fromhex(row['data'])
+        if packet[0] not in (0xbc,0xbd) or len(packet)<2 or packet[1] != pet['slot']: continue
+        event=parse_pet_control(packet)
+        values=dict(enumerate(event['stats'])) if event['kind']=='active_stats' else {event['index']:event['value']}
+        if 13 in values and values[13] != maximum:
+            audit['anomalies'].append(dict(reason='caster_max_mp_changed',raw=row))
+        if 11 not in values: continue
+        value=values[11]; update=dict(before=last,after=value,raw=row)
+        audit['updates'].append(update)
+        if value > maximum: audit['anomalies'].append(dict(reason='caster_mp_above_maximum',**update))
+        if value < last:
+            if row['received_ms'] <= write or last-value != 16 or audit['debits']:
+                audit['anomalies'].append(dict(reason='unexplained_caster_mp_debit',**update))
+            audit['debits'].append(update)
+        last=value
+        if row['received_ms'] <= write: write_mp=value
+    audit.update(write_mp=write_mp,final_mp=last)
+    if write_mp != (receipt.get('expected') or {}).get('mp'):
+        audit['anomalies'].append(dict(reason='write_mp_differs_from_receipt'))
+    if (receipt.get('mp_observed') is True) != bool(audit['debits']):
+        audit['anomalies'].append(dict(reason='debit_not_observed_by_frozen_receipt'))
+    if last != current_pet['stats'][11]:
+        audit['anomalies'].append(dict(reason='final_mp_differs_from_snapshot'))
+    return audit
+
+
+def positive_other_compare(x, reference, current, label, *, lifecycle=None, cast=False,
+                           cast_rows=None, cast_receipt=None):
     """Two fixed participants; only actual conversion proofs permit stat recalculation."""
     from storage_pet import matches_transfer_record
     positive_other_scope(reference); positive_other_scope(current)
@@ -1499,6 +1545,10 @@ def positive_other_compare(x, reference, current, label, *, lifecycle=None, cast
     record=dict(full_differences=differences(full_assets(reference['world']),full_assets(current['world'])),
                 pet_wire_changes=[],vitals={},timers=[],elapsed_seconds=elapsed)
     x.report.setdefault('positive_asset_observations',{})[label]=record; x.save()
+    if cast:
+        record['caster_mp_window']=positive_other_mp_window(reference,current,cast_rows,cast_receipt)
+        x.save()
+        require(not record['caster_mp_window']['anomalies'], 'Unexplained caster MP change in complete cast window')
     if lifecycle is not None:
         require(lifecycle.get('before_pets_sha256') == positive_digest(reference['world']['pets'])
                 and lifecycle.get('after_pets_sha256') == positive_digest(current['world']['pets']),
@@ -1733,6 +1783,13 @@ def positive_proof(before, body, rid, rows, receipt=None, *, self_pet=False, oth
                 or b[0] in (0x8e,0x8f) and parse_pet_control(b)['active_slot'] in tracked_slots
                 or other_pet and b[0] == 0x67 and len(b)>2 and b[1] == 0 and b[2] in tracked_slots):
             tracker.finish()
+        if other_pet and b[0] == 0x6e:
+            # Same exact 11B layout/owner split as OwnerPetSession's reducer.
+            require(len(b) == 11, 'Malformed original6E in other-pet proof')
+            identity=int.from_bytes(b[1:3],'little')
+            if (identity & 8191 == body['target']['id'] and identity >> 13 in tracked_slots
+                    and b[3] == 1):
+                tracker.finish()
         if b[0] in (0x7b,0x7c) and tracker.public()['status'] == 'pending':
             evidence['combat_before_closure'].append(row); tracker.finish()
         if b[0] in (0xbc,0xbd) and len(b) > 1 and b[1] < 3:
@@ -1947,8 +2004,10 @@ def positive_run(x, raw, reference, *, revive=False, self_pet=False, other_pet=F
     x.report['observation_stage']='hard_refresh_verified';x.save()
     if other_pet:
         # No new ACK from a recovery or other target can repair this cast.
-        preparation_lifecycle(s,read_rows(raw,capture))
-        positive_other_compare(x,before,s,'cast_assets',cast=True)
+        cast_rows=read_rows(raw,capture)
+        preparation_lifecycle(s,cast_rows)
+        positive_other_compare(x,before,s,'cast_assets',cast=True,cast_rows=cast_rows,
+                               cast_receipt=x.report['cast_receipt'])
         if outcome == 'unconfirmed':x.snapshot('final_assets',s);x.close();return
     else:
         positive_scope(s,active=True,self_pet=self_pet);positive_compare(x,baseline,s,'hard_refreshed',after_key='0:0',self_pet=self_pet)

@@ -1,0 +1,62 @@
+{
+  "head": "72e4c67de5f5be85c3f862439828a7c3f8e4f203",
+  "scope": "read-only local screening, no live evidence added",
+  "candidate_count": 1,
+  "recommended": "F-key single-current-member delayed ordinary HP/MP consumption",
+  "source_rows": 56,
+  "all_original_target_column8_equal_1": true,
+  "machine_windows_hash_verified": 10,
+  "current_config_archive_sha_pinned": true,
+  "current_config_complete": true,
+  "current_config_console_logged_out": true,
+  "representative": {
+    "item": 4376,
+    "client_name": "强力魔法药水",
+    "client_delay_ms": 231,
+    "configuration": {
+      "idx": 4376,
+      "type": 2,
+      "maxCnt": 999,
+      "require_level": 0,
+      "require_type": 0,
+      "require_value": 0,
+      "equip_type": 0,
+      "duration_type": 0,
+      "restrict_type": 0
+    },
+    "effect": [
+      1,
+      11,
+      20
+    ]
+  },
+  "input_sha256": {
+    "docs/evidence/t846-delayed-source/delayed-consumables-source.json": "25de3aeeb281be6736efc7c9989632184c6430ee59730a8082b353876dfa2c79",
+    "docs/evidence/t849-current-config-01.json": "dacee8afe73d1a5125163ac0bf6838170f77a4cabf4bbcc5226a990f05923902",
+    "docs/tasks/T1085-next-pet-contract-review.md": "31283575329ed553ffd196144008d7554c60033d738e0145988672299dbc8567",
+    "docs/tasks/T708-shortcut-behavior.md": "94bd5a89e5017cffeaaedd28d1555fd1ab14b5b22648ebf761095e5c49b18747",
+    "docs/tasks/T1047-next-mechanism.md": "73de1998312102cbdb5b2266b7445cc932284725853df186f0edaa675f5d0eed",
+    "docs/FEATURES.md": "277592b34fc1e5ff1aba8014082afcefd73b4688f2bdda1f88f87562b76732fb",
+    "docs/CONTRACTS.md": "a79627af0470ea7d981fb21bcbb01d18e144649f5fa33ac4e2cabc903c890b15",
+    "web/quickbar-integration.js": "48fc143595d1b79de122956f5ae5103bda841124093e60f760ce03716bf5e24e",
+    "web/gameplay-ui.js": "8082af8b798ebf4e505b0d658785ac844392bae7d8a79fd81fa23416f3719e8d",
+    "web/pet-stat-item-ui.js": "7dc4c9b82a215f7135d7648739e114e3f71b706dd9097804c5bcbe9b86c44f2c",
+    "gateway/consumable_delay.py": "10204d2dc3b66ca3cbe548f66f2fed265b9fe81e8eb3e065cf0b6d2d66fb03b4",
+    "gateway/stat_item_delay_session.py": "72b1ed03e73f456509b76e372ed1d05a80d0d4ba7021d1c05826edc5eb24c5f0",
+    "gateway/stat_item_session.py": "95a2fdab851b077b3e912da394ce9963b47bd4cfa5cb88b5eaebd7b1a3cd5864",
+    "gateway/pet_stat_session.py": "b10af8f4b0cccff6e7e2ee0d17469c674dedc76551cc19265f2a0436b302b424",
+    "gateway/delayed_consumable_provider.py": "8dc8c3e01153e1773dff361f573ad74c28279082bdd879e0f803c82d19201dae",
+    "gateway/delayed_consumable_profiles.py": "d362eef3391465a4db3092960560b090d51fdf24e79e07d0fc6ca988c2f52735",
+    "tests/browser/quickbar_member_item_flow.py": "61adbf0d490d43abe2d73926c29b8d631ac39c123b1e0180e63c57cf3bd94cb7",
+    "tests/browser/test_delayed_consumable_recovery_live.py": "ecafc5ae25976d424ba620ecc5991282fb480d52d771cc85adc65a6bd209118f",
+    "tests/browser/test_pet_stat_item_live.py": "efb0ee728426737f98c0db80ec7a1e35c302d53b79ff7cf773db9b818dcc571c",
+    "docs/evidence/t852-root-acceptance.json": "f07dffb61262c356e10ecc711abe1b4c17ee1607bb956f10e47bc57d58629710",
+    "docs/evidence/t857-root-acceptance.json": "a81153a1c993c831109e49f6e1716c0ff89951593b17c5a341334e97a5f1867b"
+  },
+  "limits": [
+    "Archive machine hex hash verified; original external ELF/EXE not reread",
+    "Historical approved configuration is not fresh loaded-server attestation",
+    "No current inventory or future success claim; root fresh capability/source required",
+    "No other18 active reports read"
+  ]
+}
