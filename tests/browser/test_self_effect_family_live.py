@@ -502,5 +502,273 @@ def existing_main():
     return 0 if report['status'] == 'passed' else 1
 
 
+# T964 is a separate, root-only prepared scenario; earlier modes stay intact.
+SPEED_PROFILE = dict(skill=28, level=3, target='self', mp_cost=70, effect=13,
+                     cooldown_ms=25000, duration_ms=480000)
+SPEED_POSTS = ('/api/login', '/api/characters/select', '/api/skill/self-effect', '/api/logout')
+SPEED_EXTRA = (__file__, 'tests/unit/test_owner_speed_live_driver.py',
+    'tests/browser/owner_weaken_assets.py', 'tests/browser/test_pet_target_live.py',
+    'tests/browser/test_fireball_live.py', 'tests/browser/test_pet_heal_live.py',
+    'docs/tasks/T964-owner-speed-live.md', 'docs/evidence/t959-owner-speed-contract/source.json',
+    'docs/evidence/t961-speed-configuration/profiles.json')
+
+
+def speed_http_budget(requests, *, final=False):
+    paths = tuple(r['path'] for r in requests)
+    require(paths == SPEED_POSTS[:len(paths)] and len(paths) <= 4
+            and (not final or len(paths) == 4), 'Unexpected prepared HTTP order/count')
+
+
+def speed_scope(s, *, vacant=False):
+    # Reuse the full prepared-party structural checks, NOT the 9/10 economic flow.
+    sys.path.insert(0, str(ROOT / 'gateway'))
+    try:
+        from owner_weaken_assets import _scope
+        from owner_speed_profiles import original_profile, effect_slot_available
+        from test_pet_target_live import stationary
+        _scope(s)
+    finally: sys.path.pop(0)
+    w = s['world']; p = w['player']; effects = w['skill_effects']
+    require(w['map'] == '003' and len(w['skills']) == 20
+            and [r for r in w['skills'] if r['skill'] == 28] == [dict(skill=28, level=3, allocated_sp=63)]
+            and SPEED_PROFILE in s.get('self_effect_capabilities', {}).get('profiles', []),
+            'Fresh prepared map003/20skills/28lv3 allocated63/profile required')
+    require(type(p['entity_id']) is int and 0 <= p['entity_id'] <= 1023
+            and effects['epoch'] == s['epoch'] and effects['kind'] == 3
+            and effects['entity'] == p['entity_id'] and effects['complete'] is True,
+            'Complete current owner66 effects required')
+    require(type(effects['effects']) is list and all(type(r) is dict and set(r) == {'skill','effect'}
+            and all(type(r[k]) is int and 0 <= r[k] <= 255 for k in ('skill','effect'))
+            for r in effects['effects']), 'Invalid complete owner effect rows')
+    stripped = deepcopy(effects)
+    if not vacant:
+        stripped['effects'] = [r for r in effects['effects'] if r != dict(skill=28, effect=13)]
+    require(effect_slot_available(original_profile(28, 3), stripped)
+            and len({r['effect'] for r in effects['effects']}) == len(effects['effects'])
+            and not set(effects['known_absent']) & {r['effect'] for r in effects['effects']}
+            and p['effects'] == [dict(kind=r['skill'], slot=r['effect']) for r in effects['effects']],
+            'Invalid/occupied owner12/13 effects')
+    require(s['pending'] is None and not w['pickup_pending'] and not w['combat']['target'], 'Peaceful idle required')
+    for slot in (0, 1, 2, 3): stationary(s, slot)
+    if vacant: require(p['stats'][11] >= 70, 'Fresh MP insufficient; zero cast')
+
+
+def speed_assets(initial, previous, state, *, proof=None, spent=False, rows=()):
+    from math import isfinite
+    sys.path.insert(0, str(ROOT / 'gateway'))
+    try:
+        from owner_weaken_assets import _assets
+        from test_fireball_live import differences
+    finally: sys.path.pop(0)
+    for s in (initial, previous, state): speed_scope(s)
+    require(all(type(s['epoch']) is int and s['epoch'] == initial['epoch']
+                and type(s['bridge_ms']) in (int, float) and isfinite(s['bridge_ms'])
+                for s in (initial, previous, state))
+            and initial['bridge_ms'] <= previous['bridge_ms'] <= state['bridge_ms'],
+            'Same-entry ordered observations required; no recovery normalization')
+    elapsed = (state['bridge_ms'] - initial['bridge_ms']) / 1000
+    require(0 <= elapsed <= 360 and type(spent) is bool and (not spent or proof), 'Finite fresh asset/proof budget required')
+    w = state['world']; before = initial['world']; prior = previous['world']
+    require(w['player']['entity_id'] == before['player']['entity_id'] == prior['player']['entity_id']
+            and w['player']['cell'] == before['player']['cell'] == prior['player']['cell'], 'Owner moved/rebound')
+    for s in (previous, state):
+        require({m['slot']: (m['cell'], m.get('generation')) for m in s['latest']}
+                == {m['slot']: (m['cell'], m.get('generation')) for m in initial['latest']}
+                and {k: p['generation'] for k, p in s['world']['pets'].items()}
+                == {k: p['generation'] for k, p in before['pets'].items()}, 'Party moved/rebound')
+    a, last, b = (_assets(s['world']) for s in (initial, previous, state))
+    record = dict(elapsed_seconds=elapsed, differences=differences(a, b), timers=[], vitals=[])
+    # Only matching current-owner45 may change the new slot; preserve every other slot.
+    expected_effects = deepcopy(before['skill_effects']['effects'])
+    if proof:
+        actor = w['player']['entity_id']
+        for packet in rows:
+            if not packet or packet[0] != 0x45: continue
+            event = skill_effects(packet)
+            if event['kind'] != 3 or event['entity'] != actor: continue
+            require(event['action'] in (0, 1) and event['effects'] == [dict(skill=28, effect=13)],
+                    'Unreviewed current-owner effect delta')
+            expected_effects = [r for r in expected_effects if r['effect'] != 13]
+            if event['action'] == 0: expected_effects.append(dict(skill=28, effect=13))
+    require(sorted(w['skill_effects']['effects'], key=lambda r:r['effect'])
+            == sorted(expected_effects, key=lambda r:r['effect']), 'Owner effects lack matching current45')
+    a['player'].pop('effects'); b['player'].pop('effects')
+    for group, items in b['inventory'].items():
+        for slot, item in items.items():
+            old = a['inventory'].get(group, {}).get(slot); prev = last['inventory'].get(group, {}).get(slot)
+            if old is None or prev is None: continue  # retained in full protected differences
+            start, recent, value = old['duration'], prev['duration'], item['duration']
+            if value == recent == start: continue
+            require((group, old['item']) in EXISTING_TIMERS and all(type(v) is int for v in (start,recent,value))
+                    and 0 < value <= recent <= start and start-value <= elapsed+5, 'Unreviewed item timer')
+            record['timers'].append(dict(group=group, slot=slot, before=start, previous=recent, after=value))
+            item['duration'] = start
+    actors = [('owner', a['player'], last['player'], b['player'])] + [
+        (key, a['pets'][key], last['pets'][key], b['pets'][key]) for key in a['pets']
+        if key.startswith('0:') and key in b['pets'] and key in last['pets']]
+    for key, old, prev, now in actors:
+        for index in (10, 11):
+            value, recent = now['stats'][index], prev['stats'][index]
+            floor = recent
+            if spent and key == 'owner' and index == 11:
+                require(proof['owner_mp'] and proof['owner_mp'][0]['before'] == recent,
+                        'MP raw preimage differs from last protected state')
+                floor = proof['owner_mp'][-1]['after']
+            require(type(value) is int and floor <= value <= now['stats'][index+2],
+                    'Unproved vital decrease/out-of-bounds increase')
+            record['vitals'].append(dict(actor=key,index=index,before=recent,after=value))
+            now['stats'][index] = old['stats'][index]
+        if key == 'owner': now['hp'] = old['hp']
+    record['protected_differences'] = differences(a, b)
+    record['safe'] = not record['protected_differences']
+    return record
+
+
+def speed_receipt(state, request_id, mp, rows, epoch):
+    current(state, epoch); actor = state['world']['player']['entity_id']
+    op = state['world'].get('skill_operation') or {}
+    require(op.get('status') == 'confirmed' and op.get('epoch') == epoch and op.get('request_id') == request_id
+            and op.get('kind') == 'self_effect' and op.get('target') == 'self'
+            and op.get('skill') == 28 and op.get('level') == 3
+            and op.get('expected') == dict(mp=mp, cost=70, effect=13) and op.get('raw_result') == 1
+            and all(op.get(k) is True for k in ('mp_observed','success_observed','effect_observed')),
+            'Matching current28 MP/99/45 receipt missing')
+    proof = existing_proofs(rows, actor, SPEED_PROFILE, mp)
+    require(len(proof['success99']) == 1 and len(proof['start45']) == 1,
+            'Exactly one matching99 and owner45 start required')
+    return proof
+
+
+def run_speed(x, raw):
+    for path, digest in (
+        ('docs/evidence/t959-owner-speed-contract/source.json', '3e4d947069ea9e366dd2a56ed72ff457a5497c5f733b09e0069c33371fcc3ac0'),
+        ('docs/evidence/t961-speed-configuration/profiles.json', '5e69c34a2573b74f4d7895e7950dc46946e3bba7dd458540b004e4721dcb2083')):
+        require(hashlib.sha256((ROOT/path).read_bytes()).hexdigest() == digest, 'Reviewed speed evidence changed')
+    p = x.page
+    p.goto(ORIGIN + '/', wait_until='domcontentloaded')
+    p.wait_for_function('() => window.worldPreview?.live && window.gameplay && window.selfEvasionUI && window.quickbarIntegration')
+    require(raw.exists(), 'Non-authentication packet capture required')
+    entry_offset = raw.stat().st_size
+    x.select_owned_character(0, 'arlen1707')
+    s = x.wait(existing_ready); x.snapshot('fresh_entry', s); speed_scope(s, vacant=True)
+    initial = deepcopy(s); previous = deepcopy(s); entry = s['epoch']; counts = deepcopy(s['packet_counts'])
+    send_budget({}, s, recovered=True)
+    # Full66 proof is deliberately stricter than merely seeing a public empty slot.
+    x.report['fresh66'] = existing_entry_proof(packets(raw, entry_offset, entry), s)
+    cast_rows = []; proof = None; casts = 0
+
+    def check(s, label, *, spent=False):
+        nonlocal previous
+        current(s, entry); speed_http_budget(x.report['requests'])
+        require(not x.report['errors'], 'Browser/guard errors; stop')
+        record = speed_assets(initial, previous, s, proof=proof, spent=spent, rows=cast_rows)
+        x.report.setdefault('asset_checks', []).append(dict(step=label, report=record)); x.save()
+        require(record['safe'], 'Protected asset difference; preserve report and stop without retry')
+        send_budget(counts, s, cast=casts); previous = deepcopy(s)
+        return s
+
+    check(s, 'fresh_assets')
+    p.wait_for_function('() => worldPreview.live.ready && selfEvasionUI.bound()')
+    require(p.locator('#skills-panel').is_hidden(), 'Fresh skills panel must be closed')
+    p.locator('#skills-toggle').focus(); p.keyboard.press('i')
+    require(p.locator('#skills-panel').is_visible(), 'Normal I skills panel did not open')
+    before = len(x.report['requests'])
+    p.locator('#quickbar-source').select_option('skill:28:0')
+    p.locator('#quickbar-target').select_option('0'); p.locator('#quickbar-bind').click()
+    p.locator('#quickbar-bind').blur(); p.keyboard.press('F1')
+    require(p.evaluate('selfEvasionUI.preview?.profile.skill === 28 && selfEvasionUI.preview?.profile.level === 3'), 'Normal F1本人28 preview missing')
+    x.shot('owner-speed-preview'); p.locator('#self-evasion-cancel').click()
+    require(len(x.report['requests']) == before, 'Preview/cancel sent POST')
+    check(x.snapshot('cancelled'), 'cancelled'); speed_scope(previous, vacant=True)
+    x.report['cancel_zero_POST'] = True; x.save()
+    p.locator('#self-evasion-cancel').blur(); p.keyboard.press('F1')
+    s = check(x.snapshot('before_cast'), 'before_cast'); speed_scope(s, vacant=True)
+    mp = s['world']['player']['stats'][11]
+    require(p.evaluate('selfEvasionUI.preview?.mp') == mp, 'Fresh preview MP changed; no retry')
+    cast_offset = raw.stat().st_size
+    x.click('#self-evasion-cast', '/api/skill/self-effect', dict(epoch=entry,
+        expected=dict(skill=28,level=3,mp=mp)), fresh=True)
+    casts = 1; request_id = x.report['requests'][-1]['body']['request_id']
+    s = x.wait(lambda s: s['epoch'] != entry or terminal(s, 'skill_operation', world=True)
+        and s['world']['skill_operation'].get('request_id') == request_id)
+    x.snapshot('cast_result', s)
+    cast_rows = packets(raw, cast_offset, entry)
+    # Preserve the original receipt/raw evidence BEFORE any post-ACK asset failure.
+    x.report['cast_receipt'] = deepcopy((s.get('world') or {}).get('skill_operation')); x.save()
+    proof = speed_receipt(s, request_id, mp, cast_rows, entry)
+    x.report['raw_proofs'] = proof; x.save(); check(s, 'after_cast', spent=True)
+    p.wait_for_function('id => selfEvasionUI.operation?.request_id === id && selfEvasionUI.operation.status === "confirmed" && !selfEvasionUI.busy', arg=request_id)
+    x.shot('owner-speed-confirmed')
+    posted = len(x.report['requests'])
+    p.reload(wait_until='domcontentloaded')
+    p.wait_for_function('() => window.worldPreview?.live?.ready && window.selfEvasionUI?.bound()')
+    s = x.snapshot('hard_refreshed'); cast_rows = packets(raw, cast_offset, entry)
+    require(len(x.report['requests']) == posted, 'Hard refresh replayed POST')
+    speed_receipt(s, request_id, mp, cast_rows, entry); check(s, 'hard_refreshed')
+    require(p.evaluate('id => !selfEvasionUI.preview && !selfEvasionUI.flight && !selfEvasionUI.busy && (selfEvasionUI.operation?.request_id === id || selfEvasionUI.previousOperation?.request_id === id)', request_id),
+            'Refresh must display receipt only, without a pending or new intent')
+    x.shot('owner-speed-hard-refreshed')
+    s = x.snapshot('before_close'); cast_rows = packets(raw, cast_offset, entry); check(s, 'before_close')
+    x.close(); speed_http_budget(x.report['requests'], final=True)
+    require(not x.report['errors'] and source_hashes(x.extra_sources) == x.source, 'Browser errors/source drift')
+    x.report.update(status='passed', source_hashes_stable=True, protected_assets_verified=True,
+                    hard_refresh_zero_POST=True, recovery_verified=False, persistence_verified=False)
+    x.save()
+
+
+def speed_arguments(argv):
+    parser = argparse.ArgumentParser(description='T964: explicit prepared28lv3 single self cast; root execution only')
+    parser.add_argument('--owner-speed-prepared', action='store_true')
+    parser.add_argument('--self-check', action='store_true'); parser.add_argument('--execute', action='store_true')
+    parser.add_argument('--output'); parser.add_argument('--gateway-pid', type=int)
+    args = parser.parse_args(argv)
+    require(args.owner_speed_prepared, 'Explicit prepared mode required')
+    if args.self_check:
+        require(not args.execute and args.output is None and args.gateway_pid is None, 'Self-check is offline only')
+    else:
+        require(args.execute and args.output and args.gateway_pid and args.gateway_pid > 0, 'Explicit root-owned execution and PID required')
+        out = (ROOT / args.output).resolve()
+        require(out.parent == ROOT / 'var/t964' and out.name.startswith('actual'), 'Fresh dedicated var/t964/actual output required')
+    return args
+
+
+def speed_main():
+    args = speed_arguments(sys.argv[1:])
+    if args.self_check:
+        import unittest
+        suite = unittest.defaultTestLoader.discover(str(ROOT / 'tests/unit'), pattern='test_owner_speed_live_driver.py')
+        return 0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1
+    out = (ROOT / args.output).resolve(); out.parent.mkdir(exist_ok=True); out.mkdir(exist_ok=False)
+    report = dict(status='running', mode='owner-speed-prepared', actual_game_server=True, synthetic_events=False,
+        gateway_pid_attested=args.gateway_pid, ended_offline=False,
+        source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+        capture_note='Non-authentication RX only; no private outgoing98 identity captured',
+        limits=['One prepared28lv3/70MP self cast only; no learning/allocation/item/move/attack/retry',
+                'No recovery/save, natural eight-minute end, attack benefit, original audiovisual or Windows claim'])
+    raw = ROOT / 'var/transition-packets.ndjson'; offset = raw.stat().st_size if raw.exists() else 0
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless=True)
+        report['browser'] = browser.version
+        x = OwnedSession(browser.new_page(viewport={'width':1440,'height':1050}),out,report,extra_sources=SPEED_EXTRA)
+        try: run_speed(x, raw)
+        except Exception as e:
+            report.update(status='failed', failure={'type':type(e).__name__,'message':str(e)[:200] if type(e) is AssertionError else ''})
+            try: x.snapshot('failed_current')
+            except Exception: pass
+        finally:
+            try:
+                if x.owned and report['requests'] and report['requests'][-1]['path'] == '/api/logout':
+                    report['cleanup_error'] = 'SentLogoutUnverifiedNoRetry'
+                else: x.close()
+            except Exception as e: report['cleanup_error'] = type(e).__name__
+            if raw.exists():
+                with raw.open('rb') as f: f.seek(offset); data = f.read()
+                (out/'packets.ndjson').write_bytes(data); report['raw_sha256'] = hashlib.sha256(data).hexdigest()
+            x.save(); browser.close()
+    print(json.dumps({k:report.get(k) for k in ('status','failure','ended_offline','cleanup_error')},ensure_ascii=False))
+    return 0 if report['status'] == 'passed' else 1
+
+
 if __name__ == '__main__':
-    raise SystemExit(existing_main() if '--existing-self-family' in sys.argv or '--self-check' in sys.argv else main())
+    raise SystemExit(speed_main() if '--owner-speed-prepared' in sys.argv else existing_main() if '--existing-self-family' in sys.argv or '--self-check' in sys.argv else main())
