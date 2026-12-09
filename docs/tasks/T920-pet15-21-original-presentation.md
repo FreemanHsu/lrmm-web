@@ -7,3 +7,9 @@
 仅允许 docs/research/t920-pet15-21-presentation.md、docs/evidence/t920-pet15-21-presentation/可复现有限探针与机器可读原证、本任务交付段。禁止产品/tests公共文件/缓存/配置/原资料写、网络/API/SQL/SSH/Chrome/游戏/进程。所有源只读，无图片生成替代原图。给明确可实施最小资源合同和未核边界；不为了全动作/Windows深挖无限延期。不创建builder或生产模块，root随后派发；任何具体阻碍立即报位置。
 
 交付提交、原源hash/最小复现、正常和拒绝差异、未验边界及独有var，完成即停止待root验收。只静态证据不算实服/Windows验证。
+
+## 交付 · 2026-12-09
+
+有限静态研究完成，见 `docs/research/t920-pet15-21-presentation.md` 与 `docs/evidence/t920-pet15-21-presentation/`。53原源/26有限PE窗口；默认archive/synthetic及--sources逐字重放均通过。15lv3/7分别160→161、170→171，14禁后继并308；21lv3基础070加随机071/072/073，lv7基础080却加随机061/062/063，14仍上述两层再308。所有层pass1/目标后；21附加隐藏40tick但音98立即请求，两创建各一次。四宠327/341/2034/2035原action3分别10/12/20/17步，只有327 step6音189。最小资源合同/原hash/完整动作与像素元数据/0、1、14差异已归档。
+
+source.json SHA256 `c77037c91ac30c24dca24e50716570f44500ed8ba6c9dbeb191fa7dc7c1ade7b`。未改产品/builder/共享记录/缓存/配置/原源；无网络/API/SQL/SSH/Chrome/游戏/进程操作。15状态与45独立于动画，无本地倒计时；21未知数值不解。原Windows播放/混音、目标物种action2及音轨、正常页/真实结果与恢复仍欠，不作完整验收声明。无独有var或必要未跟踪材料，全部本目录随提交；完成即停待root验收、集成与里程碑清理。
