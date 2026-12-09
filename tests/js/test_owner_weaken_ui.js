@@ -5,7 +5,7 @@ const copy=x=>JSON.parse(JSON.stringify(x));
 const original=require('../fixtures/owner_weaken_contract.json');
 const profile=level=>{const r=original.rows.find(x=>x.data.level===level).data;return {skill:9,level,target:'monster',mp_cost:r.consumedMp,max_distance:r.maxTargetDistance,cooldown_ms:r.coolTime,duration_ms:r.continuityTime}};
 const identity={key:'4:17',resource:208,entry_generation:7};
-const state=()=>({epoch:3,last_event_id:5,owner_weaken_capability:profile(1),monster_stun_capability:{skill:4,level:1,target:'monster',mp_cost:40,max_distance:8,cooldown_ms:6000,duration_ms:4000},world:{map:'057',player:{entity_id:22,hp:50,max_hp:60,status:0,stats:[1,2,3,4,5,6,7,8,9,10,50,140,60,200]},skills_snapshot_complete:true,skills:[{skill:4,level:1},{skill:9,level:1}],entities:{'4:17':{...identity,kind:4,id:17,name:'怪物 <img onerror=x>',hp:40,max_hp:120,status:0,cell:[101,100]}},combat:{target:null},skill_operation:null}});
+const state=()=>({epoch:3,last_event_id:5,owner_weaken_capability:profile(1),monster_stun_capability:{skill:4,level:1,target:'monster',mp_cost:40,max_distance:8,cooldown_ms:6000,duration_ms:4000},world:{map:'057',player:{entity_id:22,hp:50,max_hp:60,status:0,stats:[1,2,3,4,5,6,7,8,9,10,50,140,60,200]},skills_snapshot_complete:true,skills:[{skill:4,level:1},{skill:9,level:1}],entities:{'4:17':{...identity,kind:4,id:17,name:'怪物 <img onerror=x>',hp:40,max_hp:120,status:0,motion_revision:0,cell:[101,100]}},combat:{target:null},skill_operation:null}});
 const receipt=(body,status='pending')=>({kind:body.expected.skill===9?'owner_weaken':'monster_stun',epoch:body.epoch,request_id:body.request_id,skill:body.expected.skill,level:body.expected.level,target:copy(body.target),expected:{mp:body.expected.mp,cost:40},status,mp_observed:status==='confirmed',success_observed:status==='confirmed',death_observed:false,...(status==='confirmed'?{raw_result:1}:status==='rejected'?{raw_result:4}:{})});
 const observation=(active=[],ended=[])=>({epoch:3,target:copy(identity),complete:false,active_skills:active,ended_skills:ended,sequence:6});
 function setup(s=state()){
@@ -35,8 +35,8 @@ test('fresh full unique learned9 is mandatory; absent, 0-level and incomplete sk
   const s=state();edit(s);const x=setup(s);assert.equal(x.weaken.getProfile(),null);assert.equal(x.weaken.select(),false);await x.weaken.confirm();assert.equal(x.calls.length,0);assert.equal(x.stun.getProfile()?.skill,s.world.skills_snapshot_complete?4:undefined);
  }
 });
-test('owner/monster identity, HP, authoritative stationary position, distance and shared gate are required',async()=>{
- const edits=[x=>x.live.ready=false,x=>x.weaken.world.player.status=1,x=>x.weaken.world.player.stats[11]=39,x=>x.weaken.world.player.hp=49,x=>x.live.motion.delete(0),x=>x.live.motion.get(0).position_valid=false,x=>x.live.motion.get(0).position_requires_resync=true,x=>x.live.motion.get(0).target=[101,100],x=>x.live.pending.add(1),x=>x.weaken.selected().target=[102,100],x=>x.weaken.selected().deadline=123,x=>x.weaken.selected().cell=[109,109],x=>x.weaken.selected().kind=3,x=>x.weaken.selected().id=18,x=>x.weaken.selected().entry_generation=0,x=>x.weaken.selected().hp=0,x=>x.weaken.selected().status=1,x=>x.weaken.world.combat.target='4:17',x=>delete x.view.ownerWeakenGate,x=>x.view.ownerWeakenGate=()=>undefined,x=>x.view.ownerWeakenGate=()=> '共享冷却中'];
+test('owner/monster identity, HP, authoritative position, distance and shared gate are required',async()=>{
+ const edits=[x=>x.live.ready=false,x=>x.weaken.world.player.status=1,x=>x.weaken.world.player.stats[11]=39,x=>x.weaken.world.player.hp=49,x=>x.live.motion.delete(0),x=>x.live.motion.get(0).position_valid=false,x=>x.live.motion.get(0).position_requires_resync=true,x=>x.live.motion.get(0).target=[101,100],x=>x.live.pending.add(1),x=>x.weaken.selected().target=[256,100],x=>x.weaken.selected().deadline=123,x=>x.weaken.selected().cell=[109,109],x=>x.weaken.selected().kind=3,x=>x.weaken.selected().id=18,x=>x.weaken.selected().entry_generation=0,x=>x.weaken.selected().hp=0,x=>x.weaken.selected().status=1,x=>x.weaken.world.combat.target='4:17',x=>delete x.view.ownerWeakenGate,x=>x.view.ownerWeakenGate=()=>undefined,x=>x.view.ownerWeakenGate=()=> '共享冷却中'];
  for(const edit of edits){const x=setup();edit(x);assert.equal(x.weaken.select(),false);await x.weaken.confirm();assert.equal(x.calls.length,0)}
  const x=setup();x.weaken.selected().cell=[108,108];assert.equal(x.weaken.select(),true);x.weaken.cancel();assert.equal(x.calls.length,0);
 });
@@ -110,5 +110,75 @@ test('prior_session history is skill-specific and old-context HTTP does not trig
  const x=setup();x.weaken.select();const pending=x.weaken.confirm(),r=x.calls[0];x.live.epoch=4;const s=state();s.epoch=4;s.last_event_id=20;s.world.skill_operation={...receipt(r.body,'unconfirmed'),prior_session:true};x.sync(s);
  assert.equal(x.weaken.operation,null);assert.equal(x.weaken.busy,false);assert.match(x.node('status').textContent,/上次虚弱术.*不确认当前/);assert.equal(x.stun.previousOperation,null);assert.doesNotMatch(x.node('status',4).textContent,/虚弱/);
  x.emit({type:'skill_operation',epoch:3,id:21,operation:receipt(r.body,'confirmed')});r.reject(Error('old'));await pending;assert.equal(x.refreshes,0);assert.equal(x.weaken.operation,null);assert.equal(x.calls.length,1);
+});
+test('skill9 accepts moving monster from its reported C only; selection/cancel stay local and controls do not supply a target group',async()=>{
+ const x=setup(),m=x.weaken.selected();m.cell=[108,108];m.target=[200,200];m.deadline=123;m.motion_revision=7;
+ x.context.window.memberSelectionUI={snapshot(){throw Error('ordinary member groups are not skill targets')}};
+ assert.equal(x.stun.select(),false);assert.equal(x.weaken.select(),true);assert.match(x.node('preview').textContent,/按当前报告位置.*服务器最终判定/);
+ assert.equal(x.weaken.preview.targetMotionRevision,7);x.weaken.cancel();assert.equal(x.calls.length,0);
+ m.cell=[109,100];m.target=[100,100];assert.equal(x.weaken.select(),false); // Near T cannot authorize distant C.
+ m.cell=[108,108];assert.equal(x.weaken.select(),true);const pending=x.weaken.confirm(),r=x.calls[0];
+ assert.deepEqual(r.body,{epoch:3,request_id:'cast-1',expected:{skill:9,level:1,mp:140,target_motion_revision:7},target:identity});
+ assert.deepEqual(Object.keys(r.body.target).sort(),['entry_generation','key','resource']);
+ x.emit({type:'skill_operation',operation:receipt(r.body,'confirmed')});r.resolve({});await pending;assert.equal(x.calls.length,1);
+});
+test('skill9 requires exact safe revision for both stationary and moving monsters',async()=>{
+ for(const moving of [false,true]){
+  for(const revision of [undefined,null,true,false,'0',-1,.5,NaN,Infinity,Number.MAX_SAFE_INTEGER+1]){
+   const x=setup(),m=x.weaken.selected();if(moving)m.target=[102,100];m.motion_revision=revision;
+   assert.equal(x.weaken.select(),false);await x.weaken.confirm();assert.equal(x.calls.length,0);
+  }
+  for(const revision of [0,Number.MAX_SAFE_INTEGER]){
+   const x=setup(),m=x.weaken.selected();if(moving)m.target=[102,100];m.motion_revision=revision;
+   assert.equal(x.weaken.select(),true);assert.equal(x.weaken.preview.targetMotionRevision,revision);x.weaken.cancel();
+  }
+ }
+ const x=setup();delete x.weaken.selected().motion_revision;assert.equal(x.weaken.select(),false);
+ assert.equal(x.stun.select(),true,'skill4 keeps its previous revision-free request contract');x.stun.cancel();
+});
+test('malformed moving position and deadline without T fail closed; reported T never grants owner motion',async()=>{
+ for(const edit of [m=>m.cell=[true,100],m=>m.cell=[-1,100],m=>m.cell=[256,100],m=>m.cell=[101],m=>m.target=null,m=>m.target=[101,'100'],m=>m.target=[101,256],m=>m.target=[101],m=>{delete m.target;m.deadline=123}]){
+  const x=setup(),m=x.weaken.selected();m.target=[102,100];edit(m);assert.equal(x.weaken.select(),false);await x.weaken.confirm();assert.equal(x.calls.length,0);
+ }
+ const x=setup();x.weaken.selected().target=[102,100];x.live.motion.get(0).target=[101,100];
+ let envelopes=0;x.view.ownerMotionEnvelope=()=>{envelopes++;return {mode:'reported_motion_envelope'}};
+ assert.equal(x.weaken.select(),false);assert.equal(envelopes,0,'moving targets must not enter the owner envelope branch');
+ x.live.motion.get(0).target=[100,100];assert.equal(x.weaken.select(),true);x.weaken.cancel();
+});
+test('same-value78, ABA and same-value6E revisions revoke unsent preview even when position stamp otherwise matches',async()=>{
+ for(const event of ['same-value78','ABA','same-value6E']){
+  const x=setup(),m=x.weaken.selected();m.target=[102,100];m.deadline=123;m.motion_revision=7;
+  assert.equal(x.weaken.select(),true);const before=copy({cell:m.cell,target:m.target,deadline:m.deadline});
+  if(event==='ABA'){m.cell=[102,100];m.motion_revision++;m.cell=before.cell.slice()}
+  m.motion_revision++;x.emit({type:'entity',entity:copy(m)});
+  assert.deepEqual({cell:m.cell,target:m.target,deadline:m.deadline},before);assert.equal(x.weaken.preview,null,event);
+  await x.weaken.confirm();assert.equal(x.calls.length,0,event);
+  assert.equal(x.weaken.select(),true);assert.equal(x.weaken.preview.targetMotionRevision,m.motion_revision);x.weaken.cancel();
+ }
+ const x=setup();x.weaken.select();x.weaken.selected().motion_revision++;await x.weaken.confirm();assert.equal(x.weaken.preview,null);assert.equal(x.calls.length,0,'confirmation cannot refresh an obsolete preview revision');
+});
+test('same revision ancillary observation changes preserve preview; actual position/revision changes cancel it',()=>{
+ const x=setup(),m=x.weaken.selected();m.target=[102,100];m.deadline=123;assert.equal(x.weaken.select(),true);
+ m.received_ms=999.5;m.skill_observations=observation([],[4]);x.emit({type:'entity'});assert.ok(x.weaken.preview);
+ m.cell=[102,100];x.emit({type:'entity'});assert.equal(x.weaken.preview,null);assert.equal(x.calls.length,0);
+});
+test('written moving-target flight survives later motion and exact terminal SSE wins over late HTTP',async()=>{
+ for(const changed of [m=>{m.cell=[102,100];m.target=[110,100];m.motion_revision++},m=>m.motion_revision++,m=>{m.hp=0;m.status=1;m.motion_revision++}]){
+  const x=setup(),m=x.weaken.selected();m.target=[102,100];m.deadline=123;m.motion_revision=7;x.weaken.select();
+  const pending=x.weaken.confirm(),r=x.calls[0];changed(m);x.emit({type:'entity'});
+  assert.equal(x.weaken.flight.request_id,r.body.request_id);assert.equal(x.weaken.busy,true);assert.equal(x.calls.length,1);
+  const op={...receipt(r.body,'confirmed'),death_observed:m.hp===0};x.emit({type:'skill_operation',operation:op});
+  assert.equal(x.weaken.flight,null);assert.equal(x.weaken.operation.status,'confirmed');
+  r.resolve({status:'unconfirmed'});await pending;assert.equal(x.weaken.operation.status,'confirmed');assert.equal(x.refreshes,0);
+  assert.equal(r.body.expected.target_motion_revision,7,'posted revision stays frozen after later motion');
+ }
+});
+test('moving-target pending survives new stream; old events and HTTP cannot complete or refresh it',async()=>{
+ const x=setup(),m=x.weaken.selected();m.target=[102,100];m.motion_revision=7;x.weaken.select();const pending=x.weaken.confirm(),r=x.calls[0];
+ x.emit({type:'skill_operation',operation:receipt(r.body)});x.live.generation++;x.weaken.clear();x.stun.clear();
+ const s=state();s.last_event_id=20;s.world.entities['4:17'].target=[105,100];s.world.entities['4:17'].motion_revision=12;s.world.skill_operation=receipt(r.body);x.sync(s);
+ x.emit({type:'skill_operation',id:21,operation:receipt(r.body,'confirmed')},1);r.reject(Error('old-stream HTTP'));await pending;
+ assert.equal(x.weaken.operation.status,'pending');assert.equal(x.weaken.busy,true);assert.equal(x.refreshes,0);
+ s.last_event_id=22;s.world.skill_operation=receipt(r.body,'confirmed');x.sync(s);assert.equal(x.weaken.operation.status,'confirmed');assert.equal(x.weaken.busy,false);assert.equal(x.calls.length,1);
 });
 (async()=>{for(const [name,fn] of tests){await fn();console.log('ok - '+name)}console.log(`${tests.length} owner weaken UI tests passed (offline only)`)})().catch(e=>{console.error(e);process.exitCode=1});

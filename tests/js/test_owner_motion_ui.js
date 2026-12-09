@@ -2,8 +2,13 @@
 // Synthetic state/transport: UI revocation only; normal navigation is covered by T973.
 const assert=require('node:assert/strict');
 const {setup,state,copy}=require('./test_monster_stun_integration');
-function moving(){
- const x=setup(),ui=x.w.monsterStunUI,o=x.live.motion.get(0);
+function moving(skill=4){
+ const x=setup();
+ if(skill!==4){
+  x.s[skill===9?'owner_weaken_capability':'owner_bind_capability']={skill,level:1,target:'monster',mp_cost:40,max_distance:8,cooldown_ms:6000,duration_ms:5500};
+  x.s.world.skills.push({skill,level:1});x.sync(x.s);x.choose();
+ }
+ const ui=x.w[skill===4?'monsterStunUI':skill===9?'ownerWeakenUI':'ownerBindUI'],o=x.live.motion.get(0);
  o.target=[102,100];o.motion_revision=1;
  const proof={epoch:3,entry_generation:1,generation:2,kind:'move',confirmed:true,target:[102,100],motion_revision:1};
  x.s.world.owner_motion_eligibility=copy(proof);
@@ -28,6 +33,25 @@ function moving(){
  }
  {
   const x=moving();x.ui.v.ownerMotionEnvelope=()=>null;assert.equal(x.ui.select(),false);assert.equal(x.calls.length,0);x.o.target=x.o.cell.slice();assert.equal(x.ui.select(),true);x.ui.cancel();groups++;
+ }
+ for(const skill of [4,9,10]){
+  const x=moving(skill);assert.equal(x.ui.select(),true,'stationary target preserves T970 owner envelope for '+skill);
+  const pending=x.ui.confirm(),r=x.calls[0];
+  assert.deepEqual(r.body.expected,{skill,level:skill===4?6:1,mp:140,...(skill===9?{target_motion_revision:0}:{})});
+  assert.equal(Object.hasOwn(r.body,'owner_motion_eligibility'),false);r.resolve({});await pending;groups++;
+ }
+ for(const skill of [4,9,10]){
+  const x=moving(skill),m=x.ui.selected();m.target=[102,100];m.deadline=123;m.motion_revision=3;
+  assert.equal(x.ui.select(),false,'both actors moving remains blocked for '+skill);
+  x.o.target=x.o.cell.slice();assert.equal(x.ui.select(),skill===9,'stationary owner + moving target is skill9 only');
+  if(skill===9)x.ui.cancel();assert.equal(x.calls.length,0);groups++;
+ }
+ for(const type of ['same78','ABA','same6E']){
+  const x=moving(9);x.o.target=x.o.cell.slice();const m=x.ui.selected();m.target=[102,100];m.deadline=123;m.motion_revision=3;
+  assert.equal(x.ui.select(),true);
+  const revision=m.motion_revision+(type==='ABA'?2:1);
+  await x.emit('entity',{entity:{...copy(m),motion_revision:revision}});
+  assert.equal(x.ui.selected().motion_revision,revision);assert.equal(x.ui.preview,null,type);await x.ui.confirm();assert.equal(x.calls.length,0);groups++;
  }
  console.log(`${groups} owner motion UI groups passed (synthetic; no real navigation/cast)`);
 })().catch(e=>{console.error(e);process.exitCode=1});

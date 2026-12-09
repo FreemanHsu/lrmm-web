@@ -20,7 +20,7 @@ families.push({skill:10,name:'束缚术',kind:'owner_bind',prefix:'owner-bind',c
 const identity={key:'4:17',resource:208,entry_generation:7};
 function state(f,p=f.profiles[0]){return {epoch:3,last_event_id:5,[f.kind+'_capability']:copy(p),world:{map:'057',
  player:{entity_id:22,hp:50,max_hp:60,status:0,stats:[1,2,3,4,5,6,7,8,9,10,50,140,60,200]},
- skills_snapshot_complete:true,skills:[{skill:f.skill,level:p.level}],entities:{'4:17':{...identity,kind:4,id:17,hp:40,max_hp:120,status:0,cell:[101,100]}},combat:{target:null},skill_operation:null}}}
+ skills_snapshot_complete:true,skills:[{skill:f.skill,level:p.level}],entities:{'4:17':{...identity,kind:4,id:17,hp:40,max_hp:120,status:0,motion_revision:0,cell:[101,100]}},combat:{target:null},skill_operation:null}}}
 function receipt(f,body,status='pending'){
  const p=f.profiles.find(x=>x.level===body.expected.level);
  return {kind:f.kind,epoch:body.epoch,request_id:body.request_id,skill:f.skill,level:p.level,target:copy(body.target),expected:{mp:body.expected.mp,cost:p.mp_cost},status,
@@ -52,7 +52,7 @@ for(const f of families){
   x.ui.cancel();await x.ui.confirm();assert.equal(x.calls.length,0);
   assert.equal(x.ui.select(),true);const pending=x.ui.confirm(),r=x.calls[0];await x.ui.confirm();
   assert.equal(r.path,'/api/skill/'+f.prefix);
-  assert.deepEqual(r.body,{epoch:3,request_id:'cast-1',expected:{skill:f.skill,level:p.level,mp:p.mp_cost},target:identity});
+  assert.deepEqual(r.body,{epoch:3,request_id:'cast-1',expected:{skill:f.skill,level:p.level,mp:p.mp_cost,...(f.skill===9?{target_motion_revision:0}:{})},target:identity});
   x.event(receipt(f,r.body));r.resolve({status:'pending'});await pending;assert.equal(x.ui.busy,true);
   x.event(receipt(f,r.body,'confirmed'));assert.equal(x.ui.busy,false);assert.equal(x.ui.operation.level,p.level);
   assert.match(x.node('status').textContent,new RegExp(p.level+' 级'+f.name+'记录.*'+p.mp_cost+' MP.*服务器已确认'));

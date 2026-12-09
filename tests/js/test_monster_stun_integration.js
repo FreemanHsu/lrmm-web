@@ -9,7 +9,7 @@ class Element {
  setAttribute(k,v){this[k]=v} addEventListener(k,fn){this.listeners[k]=fn} removeEventListener(){} querySelector(){return null} querySelectorAll(selector){return selector==='[data-slot]'?this.children.filter(n=>n.dataset?.slot!==undefined):[]} closest(){return null}
  set innerHTML(_){throw Error('Unsafe HTML')}
 }
-const monster=(id=17)=>({kind:4,id,key:'4:'+id,resource:208,entry_generation:7,name:'测试怪物',hp:40,max_hp:120,status:0,cell:[101,100],target:[101,100],received_ms:1234.5678});
+const monster=(id=17)=>({kind:4,id,key:'4:'+id,resource:208,entry_generation:7,name:'测试怪物',hp:40,max_hp:120,status:0,motion_revision:0,cell:[101,100],target:[101,100],received_ms:1234.5678});
 const state=()=>({epoch:3,last_event_id:5,monster_stun_capability:{skill:4,level:6,target:'monster',mp_cost:90,max_distance:8,cooldown_ms:6500,duration_ms:5500},fireball_capability:{skill:8,level:5,target:'monster',mp_cost:65,max_distance:8,cooldown_ms:3500},world:{map:'057',player:{entity_id:22,name:'TEST',type:0,level:200,hp:50,max_hp:60,status:0,stats:[1,2,3,4,5,6,7,8,9,10,50,140,60,200]},skills_snapshot_complete:true,skills:[{skill:4,level:6},{skill:6,level:5},{skill:8,level:5}],entities:{'4:17':monster(),'4:18':monster(18)},combat:{target:null},pets:{},pets_snapshot_complete:true,inventory:{pocket:{},equipment:{}},drops:{},pickup_pending:{},skill_operation:null}});
 const receipt=(body,status='pending')=>({kind:'monster_stun',epoch:body.epoch,request_id:body.request_id,skill:4,level:6,target:copy(body.target),expected:{mp:body.expected.mp,cost:90},status,mp_observed:status==='confirmed',success_observed:status==='confirmed',death_observed:false,...(status==='confirmed'?{raw_result:1}:{})});
 function setup(){

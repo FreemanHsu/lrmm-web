@@ -27,6 +27,8 @@ const cell=x=>Array.isArray(x)&&x.length===2&&x.every(n=>int(n,255));
 const stationary=x=>cell(x?.cell)&&cell(x?.target)&&x.cell.every((n,i)=>n===x.target[i]);
 // Static 6A/6B entries carry cell only; moving 6C/78 carry target/deadline.
 const stationaryMonster=x=>stationary(x)||cell(x?.cell)&&!Object.hasOwn(x,'target')&&!Object.hasOwn(x,'deadline');
+// Only skill9 accepts moving targets; revision is required even for static entries.
+const reportedMonster=x=>cell(x?.cell)&&int(x.motion_revision,Number.MAX_SAFE_INTEGER)&&(!Object.hasOwn(x,'target')||cell(x.target))&&(!Object.hasOwn(x,'deadline')||Object.hasOwn(x,'target'));
 const unresolved=op=>op&&!['confirmed','rejected'].includes(op.status);
 const labels={pending:`${name}已提交，等待服务器确认；发送后不能撤销。`,confirmed:`服务器已确认${name}：主人 MP 扣费与施放成功回复均已观察。`,rejected:`服务器拒绝了此次${name}，请核对状态后重新选择。`,unconfirmed:`${name}结果未完整确认，请同步当前连接；不会自动重发。`,conflict:`${name}结果存在差异，请同步当前连接；不会自动重发。`};
 const refusals={2:'主人 MP 不足。',3:'目标距离不满足要求。',4:'共享冷却尚未结束。',5:'关系或目标条件不满足。',6:'当前禁止施放。',7:'目标不可用。',8:'地图或射线条件不满足。',9:'技能不可用，需恢复技能状态。'};
@@ -77,7 +79,7 @@ class MonsterTargetUI {
  positionStamp(){
   const o=this.v.live.motion?.get(0),m=this.selected();
   return JSON.stringify([o?.cell,o?.target,o?.motion_revision,this.world?.owner_motion_eligibility,
-   [this.world?.map_collision?.epoch,this.world?.map_collision?.entry_generation,this.world?.map_collision?.revision,this.world?.map_collision?.map_sha256],m?.cell,m?.target,m?.deadline,stationary(o)?null:this.motionEnvelope(o,m)]);
+   [this.world?.map_collision?.epoch,this.world?.map_collision?.entry_generation,this.world?.map_collision?.revision,this.world?.map_collision?.map_sha256],m?.cell,m?.target,m?.deadline,skill===9?m?.motion_revision:null,stationary(o)?null:this.motionEnvelope(o,m)]);
  }
  gate(){
   const w=this.world,p=w?.player,m=this.selected();
@@ -90,7 +92,8 @@ class MonsterTargetUI {
   if(!m||!int(m.hp)||m.hp===0||!int(m.max_hp)||m.hp>m.max_hp||m.status===1)return '请在地图或怪物列表选择当前存活的怪物。';
   if(this.observation(m)?.active_skills.includes(skill))return `已观察目标${effect}活动，等待服务器结束后再选择。`;
   const owner=this.v.live.motion?.get(0);
-  if(owner?.slot!==0||owner.generation!==0||owner.position_valid!==true||owner.position_requires_resync===true||!stationaryMonster(m)||this.v.live.pending?.size)return '等待当前主人位置与静止目标确认。';
+  if(owner?.slot!==0||owner.generation!==0||owner.position_valid!==true||owner.position_requires_resync===true||(skill===9?!reportedMonster(m):!stationaryMonster(m))||this.v.live.pending?.size)return skill===9?'等待当前主人位置和完整目标位置记录。':'等待当前主人位置与静止目标确认。';
+  if(skill===9&&!stationaryMonster(m)&&!stationary(owner))return '目标正在移动，请等待主人权威静止位置确认。';
   if(!stationary(owner)&&!this.motionEnvelope(owner,m))return '请完成当前移动，等待技能范围确认。';
   if(Math.max(...owner.cell.map((n,i)=>Math.abs(n-m.cell[i])))>8)return '目标怪物距离超过 8 格；请正常移动后重新选择。';
   if(w.combat?.target)return `请先停止普通攻击，再选择${name}。`;
@@ -99,9 +102,9 @@ class MonsterTargetUI {
  }
  select(){
   if(this.gate())return false;const p=this.selected();
-  this.preview={...this.context(),target:identity(p),position:this.positionStamp(),mp:this.world.player.stats[11],level:this.capability.level,cost:this.capability.mp_cost,name:this.name(p)};this.note='';this.paint();return true;
+  this.preview={...this.context(),target:identity(p),position:this.positionStamp(),...(skill===9?{targetMotionRevision:p.motion_revision}:{}),mp:this.world.player.stats[11],level:this.capability.level,cost:this.capability.mp_cost,name:this.name(p)};this.note='';this.paint();return true;
  }
- previewValid(){const s=this.preview,p=this.selected();return !!s&&this.current(s)&&s.position===this.positionStamp()&&capability(this.capability)&&s.level===this.capability.level&&s.cost===this.capability.mp_cost&&sameTarget(s.target,p)&&s.mp===this.world.player?.stats?.[11]&&this.learned()&&p.hp>0&&p.status!==1}
+ previewValid(){const s=this.preview,p=this.selected();return !!s&&this.current(s)&&s.position===this.positionStamp()&&capability(this.capability)&&s.level===this.capability.level&&s.cost===this.capability.mp_cost&&sameTarget(s.target,p)&&(skill!==9||reportedMonster(p)&&s.targetMotionRevision===p.motion_revision)&&s.mp===this.world.player?.stats?.[11]&&this.learned()&&p.hp>0&&p.status!==1}
  cancel(){this.preview=null;this.note=this.flight?`已收起预览；已发送的${name}不能撤销。`:'已取消预览，未发送技能请求。';this.paint()}
  sameIntent(a,b){return a.epoch===b.epoch&&a.request_id===b.request_id&&sameTarget(a.target,b.target)&&a.mp===b.expected.mp&&a.level===b.level&&a.cost===b.expected.cost}
  applyOperation(op){
@@ -136,7 +139,7 @@ class MonsterTargetUI {
  }
  async confirm(){
   this.paint();if(this.gate()||!this.previewValid())return;
-  const token={...this.preview,request_id:crypto.randomUUID()},body={epoch:token.epoch,request_id:token.request_id,expected:{skill,level:token.level,mp:token.mp},target:copy(token.target)};
+  const token={...this.preview,request_id:crypto.randomUUID()},body={epoch:token.epoch,request_id:token.request_id,expected:{skill,level:token.level,mp:token.mp,...(skill===9?{target_motion_revision:token.targetMotionRevision}:{})},target:copy(token.target)};
   if(this.operation)this.retired.add(this.operation.epoch+':'+this.operation.request_id);
   this.operation=null;this.flight=token;this.preview=null;this.note=`${name}请求发送中，等待服务器确认；不会预扣 HP 或 MP。`;this.paint();let refresh=false;
   try{
@@ -184,7 +187,7 @@ class MonsterTargetUI {
    seen?.active_skills.includes(skill)?`已观察${effect}活动，等待服务器结束；其他效果状态未知。`:
    seen?.ended_skills.includes(skill)?`已观察${effect}结束；其他效果状态未知。`:`尚未观察当前怪物的${effect}状态；效果状态未知。`;
   this.$('select').disabled=!!gate;this.$('confirm').disabled=!!gate||!p;this.$('cancel').disabled=!p;
-  this.$('preview').textContent=p?`已选择 ${p.name}（${p.target.key}），当前 HP ${m.hp}/${m.max_hp}。${p.level} 级${name}消耗主人 ${p.cost} MP（当前 ${p.mp}）；施放结果与扣费以服务器为准。`:'选择目标后预览，再确认施放；取消不会发送请求。';
+  this.$('preview').textContent=p?`已选择 ${p.name}（${p.target.key}），当前 HP ${m.hp}/${m.max_hp}。${p.level} 级${name}消耗主人 ${p.cost} MP（当前 ${p.mp}）；${skill===9?'按当前报告位置发起请求，服务器最终判定距离、施放结果与扣费。':'施放结果与扣费以服务器为准。'}`:'选择目标后预览，再确认施放；取消不会发送请求。';
   const oldTarget=op&&!sameTarget(op.target,this.world?.entities?.[op.target.key]);
   const history=this.bound()&&this.previousOperation?`上次${name}记录：`+this.describe(this.previousOperation)+' 此记录不确认当前施放。':'';
   const current=this.getProfile();
