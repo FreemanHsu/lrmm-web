@@ -1,0 +1,43 @@
+{
+  "owner": "root",
+  "status": "active",
+  "character": "1707120702",
+  "slot": 2,
+  "purpose": "Second independent pet18 observation after resolved0 and full recall/recovery; zero revival",
+  "source_commit": "5524fa30938d0aa80dd031eac0981a3d4ad257f5",
+  "gateway_pid": 70750,
+  "ssh_pid": 70749,
+  "session": 61457,
+  "before_offline_epoch": 703,
+  "before_owned_close": {
+    "epoch": 702,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "offline_state_sha256": "95e3613927a2c917b75e1c292fce8681af2341a99457bba84c5014c0a1da6e3f",
+  "baseline_report_sha256": "b66615f04f7dc8f31aa9378575e8620659ce8cccea54cf2a5054ec8393fd04c7",
+  "baseline_proof_sha256": "ab6cbdbb769eb3a2b2fe5496201e0ef5bf4f513539d06b5527b73ef8fa006e9b",
+  "account_ref": "configured test account (not emitted)",
+  "started_at_utc": "2026-12-09T15:43:06.089788+00:00",
+  "before": {
+    "owner_level": 20,
+    "owner_xp": "67300",
+    "gold": 8004676,
+    "map": "023",
+    "pets": 6,
+    "active": 0,
+    "pocket5": {
+      "resource": 278,
+      "level": 35,
+      "variant": 0,
+      "hp": 610,
+      "mp": 65
+    },
+    "revive_scroll_count": 7
+  },
+  "expected_end": "No revive; one summon, one independent18 after preview/cancel, hardrefresh0POST, one recall/resync then logout; no unresolved retry, no other actions"
+}
