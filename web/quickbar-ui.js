@@ -54,7 +54,7 @@ class QuickbarUI {
   this.clearButton=this.button('清除此格',()=>{if(this.guard())this.clearSlot(this.selected)});
   for(const [name,n] of Object.entries({page:this.pageLabel,flip:this.pageButton,source:this.sourceSelect,target:this.targetSelect,bind:this.bindButton,clear:this.clearButton}))n.id='quickbar-'+name;
   this.status=this.node('p',null,'quickbar-status');this.status.id='quickbar-status';this.status.setAttribute('role','status');this.status.setAttribute('aria-live','polite');
-  const help=this.node('p','F1–F10 选择当前页快捷项；Tab 翻页。点击仅打开目标选择或预览，确认后才使用。右键清除。本机按角色保存。');
+  const help=this.node('p','F1–F10 激活当前页快捷项：普通 HP/MP 药对当前唯一成员使用1件，满值仍消耗；技能只进入选择。鼠标或按钮点击进入目标选择或预览，确认后才使用。Tab 翻页，右键清除。本机按角色保存。');
   this.element.replaceChildren(this.pageLabel,this.pageButton,bar,this.sourceSelect,this.targetSelect,this.bindButton,this.clearButton,this.status,help);
  }
  read(){
@@ -104,14 +104,15 @@ class QuickbarUI {
   this.bindings=this.bindings.map(b=>{if(b?.kind==='skill'&&(ids===null||ids.includes(b.id))){changed=true;return null}return b});
   if(changed){this.save();this.paint()}return changed;
  }
- activate(index){
-  if(!this.guard())return false;
+ // Input origin is transient; bindings, storage and drag payloads stay unchanged.
+ activate(index,source='pointer'){
+  if(source!=='pointer'&&source!=='function-key'||!this.guard())return false;
   const b=this.bindings[index];
   if(!b){this.note='已选择空格，可从来源列表绑定。';this.paint();return false}
   if(!this.source(b)){this.note='此快捷项当前不可用，绑定已保留。';this.paint();return false}
-  let result;try{result=this.onActivate(binding(b))}catch{result=null}
+  let result;try{result=this.onActivate(binding(b),source)}catch{result=null}
   const good=exact(result,['ok','message'])&&typeof result.ok==='boolean'&&typeof result.message==='string';
-  this.note=good?result.message:'未能打开目标选择，请从原面板重新选择。';this.paint();return good&&result.ok;
+  this.note=good?result.message:'未能处理快捷操作，请从原面板核对当前状态。';this.paint();return good&&result.ok;
  }
  flip(){this.page=1-this.page;this.selected=this.page*10+this.selected%10;this.paint()}
  keydown(e){
@@ -122,7 +123,7 @@ class QuickbarUI {
   if(e.key==='Tab'&&!['BODY','CANVAS'].includes(e.target?.tagName)&&!this.slots.includes(e.target)&&e.target!==this.pageButton)return;
   const match=/^F([1-9]|10)$/.exec(e.key);
   if(!match&&e.key!=='Tab'||!this.guard())return;
-  e.preventDefault();if(e.key==='Tab')this.flip();else{this.selected=this.page*10+Number(match[1])-1;this.activate(this.selected)}
+  e.preventDefault();if(e.key==='Tab')this.flip();else{this.selected=this.page*10+Number(match[1])-1;this.activate(this.selected,'function-key')}
  }
  dragPayload(b){
   if(!this.guard()||!this.source(b))return null;
