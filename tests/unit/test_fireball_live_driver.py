@@ -90,4 +90,38 @@ class FireballLiveDriverTests(unittest.TestCase):
         result=driver.differences(a,b)
         self.assertEqual([x['path'] for x in result],['/inventory/pocket/1/count','/inventory/pocket/1/duration','/stats'])
         self.assertEqual(a['inventory']['pocket']['1']['duration'],50)
+    def test_shared_approach_retains_distance_path_and_every_party_native_gate(self):
+        import json
+        import subprocess
+        from unittest.mock import Mock
+        x=Mock();x.report={};x.page.evaluate.return_value=None
+        s=self.state()
+        with self.assertRaisesRegex(AssertionError,'No bounded approach'):
+            driver.approach_visible_monster(x,s)
+        script,entities=x.page.evaluate.call_args.args
+        # Execute the actual planner expression against a tiny navigation fixture.
+        harness=r'''const planner=eval('('+process.argv[1]+')');
+        const results=[];
+        for(const mode of ['ok','distance24','distance25','path18','ownerGate','petGate','local18','reported50','generation']){
+          const bytes=Buffer.alloc(131072);bytes.writeUInt16LE(152,2*(5*256+5));
+          const actors=Array.from({length:4},(_,slot)=>({serverSlot:slot,generation:1,cell:{x:10,y:10,local:true}}));
+          let nativeCalls=0;
+          global.worldPreview={sim:{player:actors[0],pets:actors.slice(1)},liveWorld:{map_collision:{metadata_b64:bytes.toString('base64')}},
+            live:{motion:new Map(actors.map(a=>[a.serverSlot,{generation:mode==='generation'&&a.serverSlot===3?2:1,cell:[10,10]}]))},
+            nav:{find:()=>({status:'ok',path:Array( mode==='path18'?18:17).fill({x:10,y:10})}),
+              findNative:(from,to,pet)=>{const slot=Math.floor(nativeCalls++/2)%4;
+                const gate=mode==='ownerGate'&&slot===0||mode==='petGate'&&slot===3;
+                const length=mode==='local18'&&from.local?18:mode==='reported50'&&!from.local?50:2;
+                return {status:'ok',path:Array(length).fill(gate?{x:5,y:5}:{x:10,y:10})}}},
+            planMove:()=>({status:'ok',actors:actors.map(a=>({slot:a.serverSlot,generation:1,target:[12,10]}))})};
+          const distance=mode==='distance24'?24:mode==='distance25'?25:9;
+          results.push([mode,planner([{key:'4:23',cell:[10+distance,10]}])!==null]);
+        }process.stdout.write(JSON.stringify(results));'''
+        result=subprocess.run(['node','-e',harness,script],capture_output=True,text=True,check=True)
+        self.assertEqual(dict(json.loads(result.stdout)),dict(ok=True,distance24=True,distance25=False,
+            path18=False,ownerGate=False,petGate=False,local18=False,reported50=False,generation=False))
+        walker=Mock(return_value=s);x.page.evaluate.return_value=dict(cell=[12,10],key='4:23',length=17)
+        self.assertIs(driver.approach_visible_monster(x,s,walker=walker),s)
+        walker.assert_called_once_with(x,[12,10],limit=4)
+
 if __name__=='__main__':unittest.main()

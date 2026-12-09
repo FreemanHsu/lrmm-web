@@ -188,6 +188,25 @@ def ensure_monster_visibility(x, state):
             state=x.state()
     raise AssertionError('Survey exhausted')
 
+def approach_visible_monster(x, s, *, walker=None):
+    """One bounded current-entity approach; callers retain recovery/asset policy."""
+    p=x.page
+    entities=[e for e in s['world']['entities'].values() if e.get('kind')==4 and e.get('status')!=1 and e.get('hp',0)>0]
+    goal=p.evaluate('''entities=>{
+      const w=worldPreview,from=w.sim.player.cell,options=[];
+      for(const e of entities){const [tx,ty]=e.cell;
+        if(Math.max(Math.abs(tx-from.x),Math.abs(ty-from.y))>24)continue;
+        for(let x=tx-4;x<=tx+4;x++)for(let y=ty-4;y<=ty+4;y++){
+          const r=w.nav.find(from,{x,y});
+          if(r.status==='ok'&&r.path.length>1&&r.path.length<=17){const plan=w.planMove({x,y},{route:'astar',maxSteps:8,maxNativeSteps:9});if(plan.status==='ok'&&(__INTERIOR__)(w,plan))options.push({cell:[x,y],length:r.path.length,key:e.key})}
+        }
+      }
+      options.sort((a,b)=>a.length-b.length||a.key.localeCompare(b.key));return options[0]||null;
+    }'''.replace('__INTERIOR__',INTERIOR_PARTY),entities)
+    require(goal is not None,'No bounded approach to a current visible monster; no cast')
+    x.report['approach_hint']=goal;x.save()
+    return (walk if walker is None else walker)(x,goal['cell'],limit=4)
+
 def prepare_monster_target(x,selector=choose,*,recoverable_selection=None,allowed_start_maps=('111','112'),visibility_strategy=ensure_monster_visibility):
     p=x.page;p.goto(ORIGIN+'/',wait_until='domcontentloaded');p.wait_for_function('!!window.fireballUI && !!window.gameplay')
     s=x.snapshot('fresh_gateway');require(s['phase']=='offline' and not s['connected'] and s['world'] is None,'Gateway occupied')
@@ -210,21 +229,7 @@ def prepare_monster_target(x,selector=choose,*,recoverable_selection=None,allowe
     try:selector(s)
     except AssertionError as error:
         if recoverable_selection is not None and not recoverable_selection(error):raise
-        entities=[e for e in s['world']['entities'].values() if e.get('kind')==4 and e.get('status')!=1 and e.get('hp',0)>0]
-        goal=p.evaluate('''entities=>{
-          const w=worldPreview,from=w.sim.player.cell,options=[];
-          for(const e of entities){const [tx,ty]=e.cell;
-            if(Math.max(Math.abs(tx-from.x),Math.abs(ty-from.y))>24)continue;
-            for(let x=tx-4;x<=tx+4;x++)for(let y=ty-4;y<=ty+4;y++){
-              const r=w.nav.find(from,{x,y});
-              if(r.status==='ok'&&r.path.length>1&&r.path.length<=17){const plan=w.planMove({x,y},{route:'astar',maxSteps:8,maxNativeSteps:9});if(plan.status==='ok'&&(__INTERIOR__)(w,plan))options.push({cell:[x,y],length:r.path.length,key:e.key})}
-            }
-          }
-          options.sort((a,b)=>a.length-b.length||a.key.localeCompare(b.key));return options[0]||null;
-        }'''.replace('__INTERIOR__',INTERIOR_PARTY),entities)
-        require(goal is not None,'No bounded approach to a current visible monster; no cast')
-        x.report['approach_hint']=goal;x.save()
-        s=walk(x,goal['cell'],limit=4)
+        s=approach_visible_monster(x,s)
         epoch=s['epoch'];x.write('/api/resync',dict(epoch=epoch),lambda:p.evaluate('e=>worldPreview.live.post("/api/resync",{epoch:e})',epoch))
         s=x.wait(lambda s:complete(s) and s['epoch']>epoch,timeout=60);x.snapshot('stationary_hunting_entry',s)
         def ready(s):

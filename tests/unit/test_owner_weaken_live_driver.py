@@ -170,4 +170,130 @@ class OwnerWeakenLiveTests(unittest.TestCase):
         x.write.assert_not_called()
 
 
+    def test_each_approach_segment_rechecks_assets_before_the_next_write(self):
+        s=state();x=Mock();x.snapshot.return_value=s
+        flow=Mock();flow.check.side_effect=[s,AssertionError('second segment asset review')]
+        def two_segments(proxy,*args,**kwargs):
+            proxy.write('/api/move',{},lambda:None)
+            proxy.write('/api/move',{},lambda:None)
+        with patch.object(d,'walk',side_effect=two_segments):
+            with self.assertRaisesRegex(AssertionError,'second segment asset review'):
+                d.checked_walk(x,flow,[25,30],limit=4)
+        self.assertEqual(x.write.call_count,1)
+        flow.budget.assert_called_once_with(s)
+
+    def target_transport(self, s):
+        x=Mock();x.report={'requests':[], 'errors':[]};x.snapshot.return_value=s
+        flow=Mock();flow.epoch=s['epoch'];flow.check.side_effect=lambda state,*a,**k:state
+        x.wait.side_effect=lambda predicate,**k: s if predicate(s) else self.fail('Not selectable')
+        return x,flow
+
+    def test_near_current_target_needs_no_movement_or_recovery(self):
+        s=state();s['world']['map']='003';x,flow=self.target_transport(s)
+        with patch.object(d,'checked_walk') as walk, patch.object(d,'recover_target_position') as recover:
+            self.assertIs(d.prepare_cast_target(x,flow),s)
+        walk.assert_not_called();recover.assert_not_called();x.write.assert_not_called()
+
+    def test_current003_uses_bounded_visible_approach_and_reselects_recovery_generation(self):
+        far=state();far['world']['map']='003'
+        far['world']['entities']['4:22'].update(cell=[29,30],target=[29,30])
+        moved=deepcopy(far);moved['latest'][0]['target']=[25,30]
+        fresh=deepcopy(moved);fresh['epoch']=11;fresh['latest'][0]['cell']=[25,30]
+        fresh['world']['entities']['4:22']['entry_generation']=99
+        x,flow=self.target_transport(far);x.page.evaluate.return_value={'cell':[25,30],'key':'4:22','length':6}
+        x.wait.side_effect=lambda predicate,**k:fresh if predicate(fresh) else self.fail('Not selectable')
+        with patch.object(d,'checked_walk',return_value=moved) as walk, patch.object(d,'recover_target_position',return_value=fresh) as recover:
+            selected=d.prepare_cast_target(x,flow)
+        walk.assert_called_once_with(x,flow,[25,30],limit=4)
+        recover.assert_called_once_with(x,flow)
+        self.assertEqual(d.cast_intent(selected)['target']['entry_generation'],99)
+        self.assertEqual(d.cast_intent(selected)['epoch'],11)
+        x.write.assert_not_called()
+
+    def test_only_fresh057_may_take_verified_east_exit(self):
+        town=state();town['world']['entities']={};near=state();near['world']['map']='003'
+        x,flow=self.target_transport(town)
+        with patch.object(d,'checked_walk',return_value=near) as walk:
+            self.assertIs(d.prepare_cast_target(x,flow),near)
+        walk.assert_called_once_with(x,flow,[180,84],transition='003',limit=32,
+                                    allow_collision_replan=True,collision_replan_limit=16)
+
+    def test_no_legal_approach_or_bad_skill_stops_without_resync_or_economy(self):
+        for bad_skill in (False,True):
+            s=state();s['world']['map']='003'
+            s['world']['entities']['4:22'].update(cell=[29,30],target=[29,30])
+            if bad_skill:
+                s['world']['skills']=[];s['latest'][0]['target']=[21,30]
+            x,flow=self.target_transport(s);x.page.evaluate.return_value=None
+            with patch.object(d,'checked_walk') as walk, patch.object(d,'recover_target_position') as recover:
+                with self.assertRaisesRegex(AssertionError,'learned9lv1' if bad_skill else 'No bounded approach'):
+                    d.prepare_cast_target(x,flow)
+            walk.assert_not_called();recover.assert_not_called();x.write.assert_not_called()
+
+    def test_stale_near_owner_gets_one_recovery_without_arbitrary_walk(self):
+        stale=state();stale['world']['map']='003';stale['latest'][0]['target']=[21,30]
+        fresh=deepcopy(stale);fresh['latest'][0]['cell']=[21,30];fresh['epoch']=11
+        x,flow=self.target_transport(stale)
+        with patch.object(d,'recover_target_position',return_value=fresh) as recover, patch.object(d,'checked_walk') as walk:
+            self.assertIs(d.prepare_cast_target(x,flow),fresh)
+        recover.assert_called_once_with(x,flow);walk.assert_not_called()
+
+    def test_late_current_entry_monster_is_waited_for_without_historical_walk(self):
+        empty=state();empty['world']['map']='003';empty['world']['entities']={}
+        near=state();near['world']['map']='003';near['world']['entities']['4:22']['entry_generation']=77
+        x,flow=self.target_transport(empty)
+        def late(predicate,timeout):
+            self.assertEqual(timeout,3);self.assertFalse(predicate(empty));self.assertTrue(predicate(near));return near
+        x.wait.side_effect=late
+        with patch.object(d,'checked_walk') as walk:
+            self.assertIs(d.prepare_cast_target(x,flow),near)
+        walk.assert_not_called();x.write.assert_not_called()
+        x.wait.side_effect=AssertionError('Timed out; result unknown; no resend')
+        with self.assertRaisesRegex(AssertionError,'Timed out'):d.prepare_cast_target(x,flow)
+        x.write.assert_not_called()
+
+    def test_preexisting_cast_count_blocks_even_near_target(self):
+        s=state();s['packet_counts']['zone:send:152']=1;x,flow=self.target_transport(s)
+        with self.assertRaisesRegex(AssertionError,'Unexpected cast before target'):d.prepare_cast_target(x,flow)
+        x.write.assert_not_called()
+
+    def test_target_recovery_retains_pet_vital_review_and_never_reanchors(self):
+        import test_owner_weaken_assets as assets
+        for index in (10,11):
+            before=assets.initial();before['world']['skills'].append(dict(skill=9,level=1,allocated_sp=5))
+            after=deepcopy(before);after['epoch']+=1;after['bridge_ms']+=1000
+            after['world']['map_collision']['epoch']=after['epoch']
+            after['packet_counts']={'zone:send:100':1,'zone:send:105':1}
+            pet=after['world']['pets']['0:1'];pet['stats'][index]-=1
+            if index==10:pet['hp']-=1
+            x=Mock();x.report={'requests':[],'errors':[]};x.snapshot.return_value=before
+            x.write.side_effect=lambda path,body,action:x.report['requests'].append(dict(path=path,body=body))
+            x.wait.side_effect=lambda predicate,**k:after if predicate(after) else self.fail('Not ready')
+            flow=d.Flow(x,before,prepared=True)
+            with self.assertRaisesRegex(AssertionError,'cross_entry_vitals_requires_root_review'):
+                d.recover_target_position(x,flow)
+            self.assertEqual(flow.epoch,before['epoch'])
+            record=x.report['asset_checks'][-1]
+            self.assertEqual(record['step'],'target_recovery_assets')
+            self.assertIn('0:1:cross_entry_vitals_requires_root_review',record['report']['requires_root_review'])
+            self.assertEqual(record['auto_review'],[])
+            self.assertEqual([row['path'] for row in x.report['requests']],['/api/resync'])
+
+    def test_target_recovery_checks_new_entry_send_budget_and_map_before_anchor(self):
+        for drift in ('none','map','write'):
+            before=state();before['world']['map']='003';after=deepcopy(before);after['epoch']+=1
+            if drift=='map':after['world']['map']='057'
+            if drift=='write':after['packet_counts']['zone:send:152']=1
+            x,flow=self.target_transport(before)
+            x.write.side_effect=lambda path,body,action:x.report['requests'].append(dict(path=path,body=body))
+            x.wait.side_effect=lambda predicate,**k:after if predicate(after) else self.fail('Not ready')
+            if drift=='none':
+                self.assertIs(d.recover_target_position(x,flow),after)
+                flow.check.assert_called_with(after,'target_recovery_assets',cross_entry=True)
+                flow.anchor.assert_called_once_with(after)
+            else:
+                with self.assertRaisesRegex(AssertionError,'changed map or replayed'):d.recover_target_position(x,flow)
+                flow.anchor.assert_not_called()
+
+
 if __name__=='__main__':unittest.main()

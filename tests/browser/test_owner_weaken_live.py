@@ -14,7 +14,7 @@ from live_owned_session import ROOT, ORIGIN, OwnedSession, require, source_hashe
 from test_return_scroll_live import after_source, check_counts, owner_motion, proofs as return_proofs
 from test_pet_target_live import read_rows, safe_rows
 from test_pet_heal_live import complete, writes
-from test_fireball_live import walk
+from test_fireball_live import walk, approach_visible_monster, monster_visible
 
 sys.path.insert(0, str(ROOT / 'gateway'))
 from return_scroll_profiles import ordinary_return_scroll
@@ -136,10 +136,11 @@ def allocation_receipt(s, body, rid, rows):
 
 
 def cast_intent(s):
-    current(s); owner = owner_motion(s)
+    current(s)
     require(s.get('owner_weaken_capability') == profile(1)
             and [v for v in s['world']['skills'] if v['skill'] == 9] == [dict(skill=9, level=1, allocated_sp=5)]
             and s['world']['player']['stats'][11] >= 40, 'Fresh learned9lv1/capability/MP required')
+    owner = owner_motion(s)
     candidates = []
     for e in s['world']['entities'].values():
         if (e.get('kind') != 4 or e.get('key') != '4:'+str(e.get('id')) or not 0 <= e['id'] <= 1023
@@ -352,22 +353,79 @@ def run(x, raw, *, stop_after='cast', prepared=False):
         recover_and_relogin(x,flow); x.report['status']='learning_allocation_verified_cast_not_attempted'; x.save(); return
     return cast_and_recover(x,flow,s,raw)
 
+NO_TARGET = 'No fresh stationary monster in range; no cast'
+NO_STATIONARY_OWNER = 'Fresh stationary owner required'
+
+
+def target_selection_error(s):
+    try: cast_intent(s)
+    except AssertionError as error:
+        if str(error) not in (NO_TARGET, NO_STATIONARY_OWNER): raise
+        return str(error)
+    return None
+
+
+def recover_target_position(x, flow):
+    """One normal recovery, with complete protected assets before re-anchoring."""
+    s=flow.check(x.snapshot('before_target_recovery'),'before_target_recovery'); flow.budget(s)
+    epoch=s['epoch']; map_id=s['world']['map']; count=len(x.report['requests'])
+    x.write('/api/resync',dict(epoch=epoch),lambda:x.page.evaluate('e=>worldPreview.live.post("/api/resync",{epoch:e})',epoch))
+    s=x.wait(lambda s:ready(s) and s['epoch']>epoch,timeout=60)
+    x.snapshot('stationary_target_entry',s)
+    require(s['world']['map']==map_id and writes(s)=={'zone:send:100':1,'zone:send:105':1}
+            and len(x.report['requests'])==count+1,'Target recovery changed map or replayed business')
+    flow.check(s,'target_recovery_assets',cross_entry=True)
+    flow.anchor(s)
+    return s
+
+
+def prepare_cast_target(x, flow):
+    """Fresh selection, optional town exit, one current-entity approach; no cast."""
+    s=flow.check(x.snapshot('fresh_cast_target'),'fresh_cast_target'); flow.budget(s)
+    require(writes(s).get('zone:send:152',0)==0,'Unexpected cast before target')
+    error=target_selection_error(s)
+    if error is None: return s
+    if s['world']['map']=='057':
+        # This verified exit belongs only to fresh057, never to current003.
+        s=checked_walk(x,flow,[180,84],transition='003',limit=32,
+                       allow_collision_replan=True,collision_replan_limit=16)
+        error=target_selection_error(s)
+    if error==NO_STATIONARY_OWNER:
+        s=recover_target_position(x,flow)
+        error=target_selection_error(s)
+    if error is None: return s
+    require(error==NO_TARGET,'Fresh stationary owner required')
+    if not monster_visible(s):
+        # Entry readiness can precede current entity packets; wait, never survey
+        # historical coordinates or accept an entity from the previous epoch.
+        def visible(state):
+            if not ready(state): return False
+            flow.check(state,'target_visibility_assets'); flow.budget(state)
+            return monster_visible(state)
+        s=x.wait(visible,timeout=3)
+        error=target_selection_error(s)
+        if error is None: return s
+        require(error==NO_TARGET,'Fresh stationary owner required')
+    s=approach_visible_monster(x,s,walker=lambda session,goal,**options:checked_walk(session,flow,goal,**options))
+    # The normal movement may retain the reported start; never rewrite it.
+    error=target_selection_error(s)
+    if error==NO_STATIONARY_OWNER:
+        s=recover_target_position(x,flow)
+    def selectable(state):
+        if not ready(state): return False
+        flow.check(state,'target_wait_assets'); flow.budget(state)
+        return target_selection_error(state) is None
+    s=x.wait(selectable,timeout=10)
+    flow.check(s,'current_target_assets'); flow.budget(s)
+    cast_intent(s)  # Re-select only the current entry; approach_hint is not an identity.
+    return s
+
+
 def cast_and_recover(x,flow,s,raw):
     p=x.page;x.panel('skills')
     p.wait_for_function('!skillAllocationUI.busy && !!worldPreview.live')
-    try: body=cast_intent(s)
-    except AssertionError as error:
-        # A completed walking segment can retain its old reported start cell.
-        # Normal 003 entry supplies a fresh stationary report; never rewrite it.
-        if str(error) not in ('No fresh stationary monster in range; no cast','Fresh stationary owner required'): raise
-        # Previously verified normal east exit; never force a map or teleport.
-        s=checked_walk(x,flow,[180,84],transition='003',limit=32,allow_collision_replan=True,collision_replan_limit=16)
-        require(writes(s).get('zone:send:152',0)==0,'Unexpected cast before target')
-        try: body=cast_intent(s)
-        except AssertionError as error:
-            if str(error)!='No fresh stationary monster in range; no cast': raise
-            recover_and_relogin(x,flow)
-            x.report['status']='learning_allocation_verified_no_current_target'; x.save(); return
+    s=prepare_cast_target(x,flow)
+    body=cast_intent(s)
     flow.check(s,'before_cast_selection'); flow.budget(s)
     p.locator('#monster-list').select_option(body['target']['key'])
     open_cast=lambda:p.locator('#owner-weaken-select').click()
