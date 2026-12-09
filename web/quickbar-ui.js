@@ -4,8 +4,8 @@
 const MIME='application/x-lrmm-quickslot',PREFIX='lrmm.quickbar.v1:';
 const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const exact=(x,keys)=>object(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
-const valid=x=>exact(x,['kind','id','caster'])&&['skill','item'].includes(x.kind)&&Number.isInteger(x.id)&&x.id>0&&x.id<=65535&&x.caster===0;
-const binding=x=>({kind:x.kind,id:x.id,caster:0});
+const valid=x=>exact(x,['kind','id','caster'])&&Number.isInteger(x.id)&&x.id>0&&x.id<=65535&&(x.kind==='pet-skill'?x.id===20&&Number.isInteger(x.caster)&&x.caster>=0&&x.caster<=2:['skill','item'].includes(x.kind)&&x.caster===0);
+const binding=x=>({kind:x.kind,id:x.id,caster:x.caster});
 const key=x=>x.kind+':'+x.id+':'+x.caster;
 const empty=()=>Array(20).fill(null);
 // JSON.parse alone accepts duplicate fields. Tokenize already-valid JSON to reject
@@ -145,7 +145,7 @@ class QuickbarUI {
   this.pageButton.disabled=!ready;this.targetSelect.disabled=!ready;
   for(let offset=0;offset<10;offset++){
    const index=this.page*10+offset,b=this.bindings[index],s=b?this.sources.find(s=>key(s)===key(b)):null,n=this.slots[offset];
-   const text=`F${offset+1} · ${b?(s?.label||(b.kind==='skill'?'技能 ':'物品 ')+b.id)+(s?.available?'':'（暂不可用）'):'空格'}`;
+   const text=`F${offset+1} · ${b?(s?.label||(b.kind==='pet-skill'?`出战槽 ${b.caster+1} · 宠技 `:b.kind==='skill'?'技能 ':'物品 ')+b.id)+(s?.available?'':'（暂不可用）'):'空格'}`;
    if(n.textContent!==text)n.textContent=text;
    n.className='quickbar-slot';n.setAttribute('data-quickbar-slot',String(index));n.disabled=!ready;n.draggable=ready&&!!this.source(b);n.setAttribute('aria-pressed',String(index===this.selected));n.setAttribute('aria-label',`第 ${this.page+1} 页 · ${text}`);
   }

@@ -22,6 +22,10 @@ class QuickbarIntegration {
   const w=this.v.liveWorld,p=w?.player,valid=p&&typeof p.name==='string'&&p.name.length>0&&p.name.length<=64&&Number.isInteger(p.type);
   return {ready:!!(valid&&this.v.live.ready&&root.gameplay?.world===w),identity:valid?JSON.stringify([location.origin,p.type,p.name]):'',token:JSON.stringify([this.v.live.epoch,this.v.live.generation,valid?[location.origin,p.type,p.name]:null])};
  }
+ petRows(){
+  const ui=root.petTargetUI;
+  return this.context().ready&&ui?.world===this.v.liveWorld&&ui.snapshotReady===true&&ui.bound()?ui.available():[];
+ }
  sources(){
   const w=this.v.liveWorld;if(!this.context().ready)return [];
   const result=[],skills=w.skills_snapshot_complete===true&&Array.isArray(w.skills)?w.skills:[];
@@ -31,6 +35,10 @@ class QuickbarIntegration {
    if(!profile&&!(row.skill===6&&row.level===5)&&!targetProfiles.some(p=>p&&p.skill===row.skill&&p.level===row.level))continue;
    result.push({kind:'skill',id:row.skill,caster:0,label:(root.SkillCatalog?.entries?.[row.skill]?.name||'技能 '+row.skill)+' · '+row.level+'级',available:row.level>0});
   }
+  for(const row of this.petRows()){
+   const slot=row.caster.slot,p=w.pets['0:'+slot];
+   result.push({kind:'pet-skill',id:20,caster:slot,label:`出战槽 ${slot+1} · ${typeof p.name==='string'?p.name:'宠物 '+p.resource} · 虚弱术2级`,available:true});
+  }
   for(const p of w.consumable_capabilities?.profiles||[]){
    if(p.target!==3||p.quantity!==1||!['hp','mp'].includes(p.stat)||!Number.isInteger(p.item)||result.some(r=>r.kind==='item'&&r.id===p.item))continue;
    result.push({kind:'item',id:p.item,caster:0,label:root.GAME_CATALOG?.items?.[p.item]?.name||'物品 '+p.item,available:(()=>{const first=firstItem(w,p.item);return !!first&&String(first[1].slot)===first[0]&&ordinary(first[1],p.item)})()});
@@ -39,12 +47,25 @@ class QuickbarIntegration {
  }
  gate(){
   if(!this.context().ready)return '请等待当前角色完整同步。';
-  if((root.monsterStunUI?.busy||root.areaStunUI?.busy||root.areaHealUI?.busy||root.areaDamageUI?.busy)||root.fireballUI?.busy||root.petHealUI?.busy||root.selfEvasionUI?.busy||root.gameplay?.skillPanel?.selected)return '请先确认或取消当前技能选择。';
+  root.petTargetUI?.paint(); // Drop a stale generation preview before checking the shared lock.
+  if(root.petTargetUI?.busy||(root.monsterStunUI?.busy||root.areaStunUI?.busy||root.areaHealUI?.busy||root.areaDamageUI?.busy)||root.fireballUI?.busy||root.petHealUI?.busy||root.selfEvasionUI?.busy||root.gameplay?.skillPanel?.selected)return '请先确认或取消当前技能选择。';
   return this.v.selfEvasionGate?.()??'等待操作状态同步。';
  }
  activate(binding){
+  if(!binding||Array.isArray(binding)||Object.keys(binding).length!==3||!['kind','id','caster'].every(k=>Object.hasOwn(binding,k))||!Number.isInteger(binding.id)||binding.id<1||binding.id>65535||!(binding.kind==='pet-skill'?binding.id===20&&Number.isInteger(binding.caster)&&binding.caster>=0&&binding.caster<=2:['skill','item'].includes(binding.kind)&&binding.caster===0))return {ok:false,message:'快捷项格式无效，请重新绑定。'};
   const reason=this.gate();if(reason)return {ok:false,message:reason};
   if(!this.sources().some(s=>s.kind===binding.kind&&s.id===binding.id&&s.caster===binding.caster&&s.available))return {ok:false,message:'当前技能或物品不可用，请核对服务器状态。'};
+  if(binding.kind==='pet-skill'){
+   const ui=root.petTargetUI,token=this.context().token,w=this.v.liveWorld;
+   const row=JSON.stringify(this.petRows().find(r=>r.caster.slot===binding.caster));
+   root.gameplay.skillPanel.open(true);
+   const current=()=>this.context().token===token&&this.v.liveWorld===w&&JSON.stringify(this.petRows().find(r=>r.caster.slot===binding.caster))===row;
+   if(!current()||ui.selectCaster(binding.caster)!==true)return {ok:false,message:'当前出战宠已变化，请重新选择。'};
+   const blocked=ui.gate();if(blocked)return {ok:false,message:blocked};
+   if(!current())return {ok:false,message:'当前出战宠或连接已变化，请重新选择。'};
+   const selected=ui.select()===true;
+   return {ok:selected,message:selected?'已选择此出战宠施放虚弱术；请在技能面板确认或取消。':'未能预览此宠技能，请核对当前宠物和目标。'};
+  }
   if(binding.kind==='skill'){
    const panel=root.gameplay.skillPanel;
    if(binding.id===13){
