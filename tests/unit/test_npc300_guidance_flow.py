@@ -1,0 +1,291 @@
+"""T1060 synthetic wire/state proofs and one-way driver failures; no live I/O."""
+from copy import deepcopy
+import itertools
+import json
+from pathlib import Path
+import struct
+import sys
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT/'tests/browser'), str(ROOT/'gateway')]
+import npc300_guidance_flow as d
+from test_tree_handoff_flow import asset_state, gate_pair
+
+TEXT = {'no_pass': [(0,'你没有废墟通行证或者友谊的信物'),(12,'友谊的信物？')],
+        'pass': [(0,'这个地方是很危险的，要小心。'),(22,'立即出发')],
+        'guidance': [(0,'你可以问沃普，他会告诉你的')]}
+
+
+def dialog(branch, npc=3):
+    items = TEXT[branch]
+    return struct.pack('<BHB',0xa7,npc,len(items))+b''.join(
+        struct.pack('<H',i)+t.encode('gb18030')+b'\0' for i,t in items)
+
+
+def update(q,s):
+    return struct.pack('<BHB',0x42,int(q),s)
+
+
+def quests_packet(q):
+    return struct.pack('<BH',0x43,len(q))+b''.join(struct.pack('<HB',int(k),v) for k,v in q.items())
+
+
+def receipt_pair(action='check_passage', branch='no_pass', quests=None, order=None):
+    expected = dict(quests={} if quests is None else quests, gold=10, inventory={'pocket':{},'equipment':{}})
+    body = dict(epoch=4, request_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', npc_key='5:3',
+                expected_resource=300, revision=2, action=action, expected=deepcopy(expected))
+    targets = ({k:2 for k in ('165','167') if expected['quests'].get(k)==1} if branch=='pass' else
+               ({'165':1} if branch=='guidance' and expected['quests'].get('165')!=1 else {}))
+    packets = [*(update(k,v) for k,v in targets.items()),dialog(branch)] if order is None else order
+    pure = d.GuidanceIntent(body['request_id'],action,expected,npc=3,sequence=10)
+    pure.mark_write_started(sequence=11)
+    for i,p in enumerate(packets,12):pure.observe(p,sequence=i)
+    before = dict(epoch=4, entry_generation=8, bridge_ms=1000, packet_counts={'zone:send:105':1},
+        world=dict(quests=deepcopy(expected['quests']),player={'gold':10},inventory=deepcopy(expected['inventory'])))
+    op = dict(pure.public(),epoch=4,npc_key='5:3',revision=2,write_started=True)
+    after = deepcopy(before);after.update(bridge_ms=1200,packet_counts={'zone:send:105':1,'zone:send:166':1},
+                                         npc300_guidance={'operation':op})
+    after['world']['quests'] = d.expected_quests(action,expected,branch)
+    raw = [dict(epoch=4,received_ms=1100+i,data=p.hex()) for i,p in enumerate(packets)]
+    return before,after,body,raw
+
+
+def full_entry():
+    record = bytearray(106);record[:13] = b'1707120702\0\0\0';record[14:16]=(113).to_bytes(2,'little')
+    record[16:18] = bytes([120,226]);record[18:20]=(20).to_bytes(2,'little')
+    struct.pack_into('<14H',record,51,*([0]*10+[20,10,30,20]))
+    wire = b'\x66'+struct.pack('<IH',10,1)+record+struct.pack('<HH',0,0)+b'\0\0\0'
+    parsed = d.map_entry(wire,0)
+    pets=[]
+    for slot in range(6):
+        raw=bytearray(120);raw[0]=1;raw[1]=slot;raw[2:4]=(208+slot).to_bytes(2,'little');pets.append(b'\x67'+raw)
+    packets=[wire,*pets,b'\x68\0\0',quests_packet({'2':2,'165':255})]
+    state=dict(epoch=4,bridge_ms=1200,world=dict(map='113',player=deepcopy(parsed['player']),
+        inventory={'pocket':{},'equipment':{}},quests={'2':2,'165':255},
+        pets={f'1:{i}':{'record_hex':p[1:].hex()} for i,p in enumerate(pets)}))
+    return [dict(epoch=4,received_ms=1100+i,data=p.hex()) for i,p in enumerate(packets)],state
+
+
+def flow_mock(raw='unused', **kwargs):
+    x=Mock(spec=d.OwnedSession);x.page=Mock();x.report={'requests':[]};x.save=Mock()
+    flow=d.Npc300GuidanceFlow(x.page,x,x.report,raw_path=raw,**({'entry_offset':0}|kwargs))
+    return flow,x
+
+
+class Npc300FlowTests(unittest.TestCase):
+    def test_full66_67_68_43_and_exact_nonvital_fields(self):
+        rows,s=full_entry();proof=d.entry_proof(rows,s)
+        self.assertEqual(proof['pets67'],6);self.assertEqual(proof['quests43'],s['world']['quests'])
+        for key in ('gold','experience','free_points','nickname','appearance','guild','effects','cell','entity_id'):
+            with self.subTest(key=key):
+                bad=deepcopy(s);bad['world']['player'][key]='different'
+                with self.assertRaises(AssertionError):d.entry_proof(rows,bad)
+
+    def test_missing_duplicate_truncated_entry_packets_rejected(self):
+        rows,s=full_entry()
+        for opcode in ('66','67','68','43'):
+            with self.subTest(opcode=opcode):
+                row=next(r for r in rows if r['data'].startswith(opcode))
+                for bad in ([r for r in rows if r is not row], rows+[row],
+                            [dict(r,data=r['data'][:-2]) if r is row else r for r in rows]):
+                    with self.assertRaises((AssertionError,ValueError,IndexError)):d.entry_proof(bad,s)
+        bad=deepcopy(rows);bad[0]['epoch']=3
+        with self.assertRaises(AssertionError):d.entry_proof(bad,s)
+
+    def test_original66_only_bounded_passive_vitals_may_increase(self):
+        rows,s=full_entry();s['world']['player']['stats'][10:12]=[25,15];d.entry_proof(rows,s)
+        for index,value in ((10,19),(10,31),(11,9),(11,21),(0,1)):
+            bad=deepcopy(s);bad['world']['player']['stats'][index]=value
+            with self.assertRaises(AssertionError):d.entry_proof(rows,bad)
+
+    def test_choice2_all_independent_states_and_every_evidence_order(self):
+        for a,b in itertools.product((None,0,1,2,255),repeat=2):
+            q={'7':255}|{k:v for k,v in [('165',a),('167',b)] if v is not None}
+            for branch in ('pass','no_pass'):
+                packets=[*(update(k,2) for k in ('165','167') if q.get(k)==1 and branch=='pass'),dialog(branch)]
+                for order in itertools.permutations(packets):
+                    before,after,body,raw=receipt_pair(branch=branch,quests=q,order=order)
+                    self.assertEqual(d.receipt_proof(before,after,body,raw)['branch'],branch)
+
+    def test_choice32_missing_active_restart_raw_states(self):
+        for value in (None,*range(256)):
+            q={} if value is None else {'165':value}
+            packets=[] if value==1 else [update(165,1)]
+            for order in itertools.permutations([*packets,dialog('guidance')]):
+                a,b,c,r=receipt_pair('ask_guidance','guidance',q,order)
+                op=d.receipt_proof(a,b,c,r)
+                self.assertEqual(op['result'],'already_active' if value==1 else 'started' if value is None else 'restarted')
+
+    def test_late_conflict_other_task_fake_branch_or_missing_evidence_fails(self):
+        for case in ('missing42','missingA7','wrongnpc','late42','otherquest','43','old','future','doubleA7','extraSend','prior','fake','gold','item','extraQuest'):
+            with self.subTest(case=case):
+                a,b,c,r=receipt_pair(branch='pass',quests={'165':1,'167':1})
+                if case=='missing42':r=r[1:]
+                if case=='missingA7':r=r[:-1]
+                if case=='wrongnpc':r[-1]['data']=dialog('pass',4).hex()
+                if case=='late42':r.append(dict(epoch=4,received_ms=1199,data=update(165,1).hex()))
+                if case=='otherquest':r.append(dict(epoch=4,received_ms=1199,data=update(170,2).hex()))
+                if case=='43':r.append(dict(epoch=4,received_ms=1199,data=quests_packet(b['world']['quests']).hex()))
+                if case=='old':r[0]['epoch']=3
+                if case=='future':r[0]['received_ms']=1201
+                if case=='doubleA7':r.append(r[-1])
+                if case=='extraSend':b['packet_counts']['zone:send:166']=2
+                if case=='prior':b['npc300_guidance']['operation']['prior_session']=True
+                if case=='fake':b['npc300_guidance']['operation']['result']='started'
+                if case=='gold':b['world']['player']['gold']=9
+                if case=='item':b['world']['inventory']['pocket']['0']={}
+                if case=='extraQuest':b['world']['quests']['200']=1
+                with self.assertRaises((AssertionError,ValueError)):d.receipt_proof(a,b,c,r)
+
+    def test_no_pass_and_already_active_never_accept_target42(self):
+        for action,branch,q in [('check_passage','no_pass',{'165':1}),('ask_guidance','guidance',{'165':1})]:
+            a,b,c,r=receipt_pair(action,branch,q)
+            r.append(dict(epoch=4,received_ms=1199,data=update(165,2 if action=='check_passage' else 1).hex()))
+            with self.assertRaises(AssertionError):d.receipt_proof(a,b,c,r)
+
+    def test_history_exact_and_never_converted_to_current_ack(self):
+        _,s,_,_=receipt_pair();op=deepcopy(s['npc300_guidance']['operation'])
+        s['npc300_guidance']['operation']['prior_session']=True;d.historical_receipt(op,s)
+        for key,value in [('status','confirmed'),('epoch',5),('persistence_verified',True)]:
+            bad=deepcopy(s);bad['npc300_guidance']['operation'][key]=value
+            with self.assertRaises(AssertionError):d.historical_receipt(op,bad)
+
+    def test_all_route_gate_complete_chain_counts_arrival(self):
+        for source in d.ROUTE:
+            a,b=gate_pair(6);target=d.GATES[source][2];arrival=d.GATES[source][3]
+            a['world']['map']=source;b['world']['map']=target;b['world']['player']['cell']=[arrival[0],arrival[2]]
+            b['transitions'][0].update(from_map=source,to_map=target)
+            self.assertEqual(d.transition_proof(a,b,arrival)['target'],target)
+            for case in ('pet','43','b0','epoch','port','cell','entry'):
+                bad=deepcopy(b)
+                if case=='pet':bad['packet_counts']['zone:receive:103']=5
+                if case=='43':bad['packet_counts']['zone:receive:67']=0
+                if case=='b0':bad['packet_counts']['zone:receive:176']=0
+                if case=='epoch':bad['epoch']+=1
+                if case=='port':bad['transport']['zone_port']=20168
+                if case=='cell':bad['world']['player']['cell']=[0,0]
+                if case=='entry':bad['entry_generation']=a['entry_generation']
+                with self.assertRaises(AssertionError):d.transition_proof(a,bad,arrival)
+
+    def test_reuses_existing_navigation_and_raw_capture(self):
+        self.assertIs(d.Npc300GuidanceFlow.walk,d.Flow.walk)
+        self.assertIs(d.Npc300GuidanceFlow.raw_rows,d.HandoffFlow.raw_rows)
+        self.assertEqual((d.MAX_MOVES,d.MAX_SECONDS),(140,1800))
+
+    def test_constructor_requires_identical_owned_context(self):
+        f,x=flow_mock();self.assertIs(f.x,x)
+        with self.assertRaises(AssertionError):d.Npc300GuidanceFlow(Mock(),x,x.report,raw_path='unused',entry_offset=0)
+        with self.assertRaises(AssertionError):d.Npc300GuidanceFlow(x.page,x,{},raw_path='unused',entry_offset=0)
+        for kwargs in ({'entry_offset':-1},{'entry_offset':True},{'allow_pre_write_resync':1}):
+            with self.assertRaises(AssertionError):flow_mock(**kwargs)
+
+    def test_second_run_rejected_without_read_or_write(self):
+        f,x=flow_mock();f.ran=True
+        with self.assertRaisesRegex(AssertionError,'rerun'):f.run()
+        x.state.assert_not_called();x.write.assert_not_called();x.close.assert_not_called()
+
+    def test_missing_visible_npc_stops_without_historical_hint(self):
+        f,x=flow_mock();f.idle=lambda:{'world':{'entities':{}}}
+        with self.assertRaises(AssertionError):f.approach(300,32)
+        x.page.evaluate.assert_not_called();x.write.assert_not_called()
+
+    def test_pre_resync_authorization_map_stationary_and_attempt_guards(self):
+        for case in ('default','map','stationary','attempted','menu'):
+            f,x=flow_mock(allow_pre_write_resync=case!='default')
+            s={'world':{'map':'113'},'latest':[dict(cell=[1,1],target=[2,1])], 'npc_session':{'dialog':None}}
+            if case=='map':s['world']['map']='017'
+            if case=='stationary':s['latest'][0]['target']=[1,1]
+            if case=='attempted':f.used['check_passage']=True
+            if case=='menu':s['npc_session']['dialog']={}
+            f.check=lambda s:s;x.snapshot.return_value=s
+            with self.assertRaises(AssertionError):f.recover('pre_resync')
+            x.write.assert_not_called()
+
+    def test_protected_assets_only_proven_quests_normalized(self):
+        f,x=flow_mock();a=asset_state();f.initial=f.previous=deepcopy(a);f.quest_expected={'2':2,'165':1}
+        s=deepcopy(a);s['world']['quests']['165']=1
+        # Isolate preflight shape from the actual complete asset comparator.
+        def ready(s):
+            s['npc_session']={'pending':None,'uncertain':False};s['packet_counts']={};s['latest']=[{}]
+            s['world']['map_collision']={'flags_b64':__import__('base64').b64encode(bytes(65536)).decode()}
+            s['world']['combat']={'events':[]};s['world']['pets']={}
+            from pet_view import PetView
+            import hashlib
+            for i in range(6):
+                raw=bytearray.fromhex(next(iter(a['world']['pets'].values()))['record_hex']);raw[1]=i
+                parsed=PetView.from_packet(b'\x67'+raw).public()
+                s['world']['pets'][f'1:{i}']=dict(parsed['view'],generation=1,origin=parsed['origin'],
+                    projection_revision=parsed['revision'],provenance=parsed['provenance'],stats_current=parsed['stats_current'],
+                    record_hex=raw.hex(),raw_hash=hashlib.sha256(raw).hexdigest())
+            return s
+        for q in (f.initial,f.previous,s):ready(q)
+        with patch.object(d,'current'):
+            f.check(s)
+            bad=deepcopy(s);bad['world']['quests']['999']=1
+            with self.assertRaisesRegex(AssertionError,'Unobserved'):f.check(bad)
+            bad=deepcopy(s);bad['world']['player']['gold']=11
+            with self.assertRaisesRegex(AssertionError,'Unclassified'):f.check(bad)
+        self.assertNotIn('165',f.initial['world']['quests'])
+        self.assertEqual(f.initial['world']['player']['gold'],10)
+
+    def test_single_uncertain_confirm_attempt_persisted_no_retry_or_cleanup(self):
+        with tempfile.TemporaryDirectory() as out:
+            raw=Path(out)/'raw';raw.write_text('')
+            f,x=flow_mock(raw);x.page.evaluate.return_value=True
+            s={'world':{'map':'113'},'packet_counts':{}};x.snapshot.return_value=s
+            f.check=lambda s:s;f.candidate=lambda s,a:{'action':a};f.preview=lambda c:None
+            def fail(*args,**kwargs):
+                self.assertTrue(f.used['check_passage']);self.assertTrue(x.report['npc300_attempts'][0]['attempted'])
+                raise RuntimeError('confirmation uncertain')
+            x.click.side_effect=fail
+            with self.assertRaisesRegex(RuntimeError,'uncertain'):f.transact('check_passage')
+            with self.assertRaisesRegex(AssertionError,'only once'):f.transact('check_passage')
+            x.click.assert_called_once();x.close.assert_not_called();x.write.assert_not_called()
+
+    def test_run_pass_stops_service_writes_and_returns111(self):
+        with tempfile.TemporaryDirectory() as out:
+            raw=Path(out)/'raw';raw.write_text('');f,x=flow_mock(raw)
+            s={'world':{'map':'113'},'latest':[dict(cell=[1,1],target=[1,1])],'npc_session':{'dialog':None}}
+            f.initialize=Mock(return_value=s);f.approach=Mock(return_value=s);f.read_menu=Mock()
+            f.transact=Mock(side_effect=lambda action:f.receipts.append({'branch':'pass'}))
+            f.refresh=Mock();f.recover=Mock();f.cross_gate=Mock(return_value={'world':{'map':'111'}})
+            self.assertEqual(f.run()['world']['map'],'111')
+            f.read_menu.assert_called_once_with(300,1);f.transact.assert_called_once_with('check_passage')
+            f.recover.assert_called_once_with('post_resync');x.close.assert_not_called()
+
+    def test_context_and_total_budgets_stop_before_business(self):
+        f,x=flow_mock();f.context=(4,'113')
+        with patch.object(d,'current'):
+            with self.assertRaisesRegex(AssertionError,'Unplanned'):
+                f.check({'epoch':5,'world':{'map':'113'}})
+        f.started-=1801
+        with self.assertRaisesRegex(AssertionError,'budget'):f.check({})
+        f.started=__import__('time').monotonic();f.moves=141
+        with self.assertRaisesRegex(AssertionError,'budget'):f.check({})
+        x.write.assert_not_called();x.click.assert_not_called()
+
+    def test_run_without_pre_recovery_authorization_stops_before_read(self):
+        with tempfile.TemporaryDirectory() as out:
+            raw=Path(out)/'raw';raw.write_text('');f,x=flow_mock(raw)
+            s={'world':{'map':'113'},'latest':[dict(cell=[1,1],target=[2,1])],'npc_session':{'dialog':None}}
+            f.initialize=Mock(return_value=s);f.approach=Mock(return_value=s);f.read_menu=Mock();f.recover=Mock()
+            with self.assertRaisesRegex(AssertionError,'explicitly authorized'):f.run()
+            f.read_menu.assert_not_called();f.recover.assert_not_called();x.close.assert_not_called()
+            self.assertEqual(x.report['npc300_status'],'root_review_required')
+
+    def test_run_no_pass_only_real_branch_permits12_and32(self):
+        with tempfile.TemporaryDirectory() as out:
+            raw=Path(out)/'raw';raw.write_text('');f,x=flow_mock(raw,allow_pre_write_resync=True)
+            s={'world':{'map':'113'},'latest':[dict(cell=[1,1],target=[2,1])],'npc_session':{'dialog':None}}
+            f.initialize=Mock(return_value=s);f.approach=Mock(return_value=s);f.read_menu=Mock()
+            f.transact=Mock(side_effect=lambda action:f.receipts.append({'branch':'no_pass' if action=='check_passage' else 'guidance'}))
+            f.refresh=Mock();f.recover=Mock();f.cross_gate=Mock(return_value={'world':{'map':'111'}})
+            f.run();self.assertEqual(f.read_menu.call_args_list,[((300,1),),((300,12),)])
+            self.assertEqual([c.args[0] for c in f.transact.call_args_list],['check_passage','ask_guidance'])
+            self.assertEqual([c.args[0] for c in f.recover.call_args_list],['pre_resync','post_resync'])
+
+
+if __name__=='__main__':unittest.main()
