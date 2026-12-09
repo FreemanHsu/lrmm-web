@@ -17,3 +17,11 @@ root先验证235缓存全量大小/SHA，再独占var/t943-root-assets全36构�
 T94886627824→d14e04de已主审集成，复用shared当前怪接近，不重造登录；fresh057才走东门，003直接有界当前实体。root53项Python+party导航JS通过。准备路线02与后续prepared技能9，均fresh单权。
 
 actual02在8fec7599完成fresh023→014内侧移动/刷新/恢复→023，18move，完整资产/恢复差异为空，源指纹/原包已核，正常offline563/released；root目视内侧及恢复截图。014全实体/其他出口/Windows/SQL仍待。下一arlen prepared-cast，绝不重放经济前置。
+
+## 技能9实际05/06与静止位置限制
+
+两次prepared均完成有限当前怪接近，但必要resync触发活动宠vital审核；2035/2034 MP750→731复现，543HP增长亦按原规则须审核。保护物品/GP/SP/技能/归属无差异，均零98/回城/学习/分配，分别normaloffline566/569。原失败及完整回退证据独立归档actual05/06，未把自然回复当修复。
+
+T948只读复核T039：到达Stop可跳过75，同目标72已到达时返回不发75，/api/stop不是静止确认。因此不再重复接近→恢复循环，不伪造stationary或用动画/tick替代。root在同一driver加prepared限定--stationary-only：fresh不动至多30秒等待合法当前静止怪物，若无则退出；零接近和施放前resync，后续施放/资产/恢复原守卫不变。新行为测试及owner driver23项通过。普通移动后施法可用性缺口独立保留，需原证范围/连续性模型，不能直接套NPC近距公式。
+
+下一批T949（gpt-6-astra/high）独占a5ac2993/codex/t949-owner-bind-contract，限角色10原学习/Data/Property/结果合同及固定查询字段，无产品/实服权限。T950（同配置）独占a5ac2993/codex/t950-map014-visible-actors，限实际014kind4资源199/202/219/220/225/226/228原普通actor构建与检查，独占var，不改公共网页/网关/cache。两任务先落自身task，root顺序集成及验收。

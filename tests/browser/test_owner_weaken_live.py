@@ -299,7 +299,7 @@ def recover_and_relogin(x, flow):
     x.report['completed_recovery_no_replay']=True; x.save()
 
 
-def run(x, raw, *, stop_after='cast', prepared=False):
+def run(x, raw, *, stop_after='cast', prepared=False, stationary_only=False):
     p=x.page; require(raw.exists(),'Existing sanitized RX capture required')
     p.goto(ORIGIN+'/',wait_until='domcontentloaded')
     p.wait_for_function('!!window.returnScrollUI && !!window.skillLearningUI && !!window.skillAllocationUI && !!window.ownerWeakenUI')
@@ -307,7 +307,7 @@ def run(x, raw, *, stop_after='cast', prepared=False):
     flow=Flow(x,s,prepared=prepared); flow.check(s,'fresh_assets'); owner_motion(s)
     if prepared:
         x.report['prepared_cast_only']=True;x.save()
-        return cast_and_recover(x,flow,s,raw)
+        return cast_and_recover(x,flow,s,raw,stationary_only=stationary_only)
     if s['world']['map'] != '057':
         item=deepcopy(s['world']['inventory']['pocket']['1']); cap=ordinary_return_scroll(item,1)
         require(cap is not None and s['return_scroll_capabilities']=={'profiles':[cap]},'Fresh ordinary8593 slot1 capability required')
@@ -379,12 +379,21 @@ def recover_target_position(x, flow):
     return s
 
 
-def prepare_cast_target(x, flow):
+def prepare_cast_target(x, flow, *, stationary_only=False):
     """Fresh selection, optional town exit, one current-entity approach; no cast."""
     s=flow.check(x.snapshot('fresh_cast_target'),'fresh_cast_target'); flow.budget(s)
     require(writes(s).get('zone:send:152',0)==0,'Unexpected cast before target')
     error=target_selection_error(s)
     if error is None: return s
+    if stationary_only:
+        # A normal arrival need not emit a final stationary75 (T039).
+        # One fresh observation window avoids repeating approach/resync when
+        # recovery has an unresolved pet-vital difference. No fabricated stop.
+        def stationary_target(state):
+            if not ready(state): return False
+            flow.check(state,'stationary_wait_assets'); flow.budget(state)
+            return target_selection_error(state) is None
+        return x.wait(stationary_target,timeout=30)
     if s['world']['map']=='057':
         # This verified exit belongs only to fresh057, never to current003.
         s=checked_walk(x,flow,[180,84],transition='003',limit=32,
@@ -421,10 +430,10 @@ def prepare_cast_target(x, flow):
     return s
 
 
-def cast_and_recover(x,flow,s,raw):
+def cast_and_recover(x,flow,s,raw,*,stationary_only=False):
     p=x.page;x.panel('skills')
     p.wait_for_function('!skillAllocationUI.busy && !!worldPreview.live')
-    s=prepare_cast_target(x,flow)
+    s=prepare_cast_target(x,flow,stationary_only=stationary_only)
     body=cast_intent(s)
     flow.check(s,'before_cast_selection'); flow.budget(s)
     p.locator('#monster-list').select_option(body['target']['key'])
@@ -451,7 +460,9 @@ def main(argv=None):
     parser.add_argument('--gateway-pid',type=int,required=True)
     parser.add_argument('--stop-after',choices=('allocation','cast'),default='cast')
     parser.add_argument('--prepared-cast',action='store_true',help='Fresh learned9lv1 only; forbids return/learning/allocation')
+    parser.add_argument('--stationary-only',action='store_true',help='Prepared only: wait at most30s for current in-range target; no approach or pre-cast resync')
     a=parser.parse_args(argv); require(a.execute and a.gateway_pid>0,'Explicit root-owned execution required')
+    require(not a.stationary_only or a.prepared_cast,'Stationary observation requires prepared mode')
     out=(ROOT/a.output).resolve()
     require(out.parent==ROOT/'var' and out.name.startswith('t937-weaken-actual'),'Fresh dedicated output required')
     out.mkdir(exist_ok=False)
@@ -467,7 +478,7 @@ def main(argv=None):
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless=True)
         x=OwnedSession(browser.new_page(viewport={'width':1440,'height':1100}),out,report,extra_sources=EXTRA)
-        try: run(x,raw,stop_after=a.stop_after,prepared=a.prepared_cast)
+        try: run(x,raw,stop_after=a.stop_after,prepared=a.prepared_cast,stationary_only=a.stationary_only)
         except Exception as error:
             report.update(status='stopped_requires_root_review',failure=dict(type=type(error).__name__,
                           message=str(error)[:1400] if type(error) is AssertionError else ''))

@@ -194,6 +194,20 @@ class OwnerWeakenLiveTests(unittest.TestCase):
             self.assertIs(d.prepare_cast_target(x,flow),s)
         walk.assert_not_called();recover.assert_not_called();x.write.assert_not_called()
 
+    def test_stationary_window_waits_without_approach_or_recovery(self):
+        empty=state();empty['world']['map']='003';empty['world']['entities']={}
+        near=state();near['world']['map']='003'
+        x,flow=self.target_transport(empty)
+        def late(predicate,timeout):
+            self.assertEqual(timeout,30);self.assertFalse(predicate(empty));self.assertTrue(predicate(near));return near
+        x.wait.side_effect=late
+        with patch.object(d,'checked_walk') as walk, patch.object(d,'recover_target_position') as recover, patch.object(d,'approach_visible_monster') as approach:
+            self.assertIs(d.prepare_cast_target(x,flow,stationary_only=True),near)
+            x.wait.side_effect=AssertionError('Timed out; result unknown; no resend')
+            with self.assertRaisesRegex(AssertionError,'Timed out'):
+                d.prepare_cast_target(x,flow,stationary_only=True)
+        walk.assert_not_called();recover.assert_not_called();approach.assert_not_called();x.write.assert_not_called()
+
     def test_current003_uses_bounded_visible_approach_and_reselects_recovery_generation(self):
         far=state();far['world']['map']='003'
         far['world']['entities']['4:22'].update(cell=[29,30],target=[29,30])

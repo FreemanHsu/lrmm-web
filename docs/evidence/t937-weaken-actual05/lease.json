@@ -1,0 +1,32 @@
+{
+  "task": "T937/T948",
+  "holder": "root chat01a259ad-c332-7881-be8e-004ff8c1ea50",
+  "account": "existing configured owned test account",
+  "character": {
+    "slot": 0,
+    "name": "arlen1707"
+  },
+  "status": "released",
+  "purpose": "prepared cast only: fresh9lv1/allocated5, current monster bounded approach if needed, at most one9/40MP; no return/learn/SP; complete assets and necessary recovery/relogin",
+  "gateway": {
+    "pid": 69422,
+    "ssh_pid": 69421,
+    "cwd": "/Users/jun/Repos/lrmm-web",
+    "phase": "offline",
+    "epoch": 563,
+    "zone_connections": 0
+  },
+  "source_commit": "a5ac29937743bba78d827e52774aa1891b524163",
+  "source_digest": "27849898dd1f21261b175b98ef70ba4d29e9b12af7e57b09e15e28e8e87cbe0d",
+  "acquired_at": "2026-12-09T15:34:46.779355+08:00",
+  "pre_state": "fresh role0 ready/9lv1 and full assets in report before business; historical learning and8593 not replayed",
+  "end_condition": "one cast or first unknown/unsafe; preserve review and normal logout, no blind retry",
+  "evidence": "var/t937-weaken-actual05",
+  "exit_code": 1,
+  "released_state": {
+    "phase": "offline",
+    "epoch": 566,
+    "world_present": false,
+    "zone_connections": 0
+  }
+}

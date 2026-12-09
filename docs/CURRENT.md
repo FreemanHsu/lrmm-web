@@ -6,7 +6,7 @@
 
 - 主库 `/Users/jun/Repos/lrmm-web`，集成分支 `codex/1707-complete-client`；当前代码里程碑8fec7599（T944集成2556b8a3，T943集成f4362c19）。main保留，原始Documents/lrmm只读研究，不维护第二实现。
 - 网关69422/SSH69421均属jun，cwd主库，启动2026-12-09 14:09:01；仅loopback18800。175网关源与a395a457加载记录逐字节相同，无需为仅工具/原NPC缓存改动重启。网页live-connection.js与9290bbcb相同。
-- **当前操作权已释放**：T944 actual02正常offline563、world空、zone_connections0，lease02 released。下一由root独占arlen prepared-cast，其他agent无实服权限。
+- **当前操作权已释放**：技能9actual06零施法/零经济，正常offline569，lease06 released。两次当前怪接近后恢复触发活动宠vital审核，root保留回退，暂不重复接近/恢复循环；T948有限诊断其前置与stationary门禁。
 - 接管先校验235缓存大小/SHA全部一致；T943独占重建36NPC后发布237项共享缓存，旧34演员对象/PNG保持完全相同。config.local.json仍0600，不输出凭据。第二账号未发现新可用配置，旧询问继续待答。
 
 ## 本批已经完成与实际边界
