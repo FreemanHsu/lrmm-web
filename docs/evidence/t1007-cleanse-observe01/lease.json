@@ -1,0 +1,25 @@
+{
+  "holder": "root",
+  "character": {
+    "slot": 0,
+    "name": "arlen1707"
+  },
+  "purpose": "Independent zero-business fresh/resync after ownpet25; no movement/cast/economy",
+  "status": "released",
+  "gateway_pid": 4338,
+  "ssh_pid": 4337,
+  "session": 99059,
+  "before": {
+    "phase": "offline",
+    "epoch": 651,
+    "zone_connections": 0
+  },
+  "preimage": "actual02 beforeclose full protected assets; ownerMP861, pet HPMP separate unaccepted persistence; old650 pet25 confirmed receipt must remain historical only",
+  "source_commit": "4a65c2392c37306ddce23355bf641f79fee49db5",
+  "loaded_runtime": "var/t1007-loaded-runtime.json",
+  "started_at_utc": "2026-12-09T13:13:07.586882+00:00",
+  "end_condition": "One fresh and one own resync; original66/67,full assets/history; zero business then normal logout/release",
+  "released_at_utc": "2026-12-09T13:16:16.081796+00:00",
+  "ended_offline_epoch": 654,
+  "review": "Independent652fresh/653resync protected original66/8pet67 loading and old650 history accepted; zero business; HPMP persistence/rollback unresolved"
+}
