@@ -255,6 +255,8 @@ class LowFireballPresentation {
  }
  destroy(){this.destroyed=true;this.reset(null);this.seen.clear();this.seenContext=null}
 }
+// Pure presentation primitives shared by skill13; the skill8 entry gate is unchanged.
+LowFireballPresentation.helpers=Object.freeze({validPack,blend,drawFrame,uint,sameArray,exactKeys,cell,foot,direction,projected,offsetFoot,move});
 root.LowFireballPresentation=LowFireballPresentation;
 if(typeof module==='object'&&module.exports)module.exports=LowFireballPresentation;
 })(typeof window==='object'?window:globalThis);
