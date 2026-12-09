@@ -66,8 +66,8 @@ class MemberSelectionUI {
    this._mode='none';this._selected=null;
   }
   if(next.ready)this._entry={epoch:next.epoch,entry_generation:next.entry_generation};
-  if(contextChanged)this._revision++;
-  this._paint();if(contextChanged)this._notify();return this._snapshot();
+  if(contextChanged){this._revision++;this._paint();this._notify()}
+  return this._snapshot();
  }
  snapshot(){return this.sync()}
  choose(choice){

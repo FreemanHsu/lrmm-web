@@ -5,10 +5,15 @@ const source=fs.readFileSync(__dirname+'/../../web/member-selection-ui.js','utf8
 const clone=value=>JSON.parse(JSON.stringify(value));
 class Element {
  constructor(tag,document){this.tagName=tag.toUpperCase();this.ownerDocument=document;this.children=[];this.attributes={};this.textContent='';this.disabled=false;this.parentElement=null}
+ write(){this.ownerDocument.writes=(this.ownerDocument.writes||0)+1}
+ set textContent(value){this.write();this._textContent=value}
+ get textContent(){return this._textContent}
+ set disabled(value){this.write();this._disabled=value}
+ get disabled(){return this._disabled}
  set innerHTML(value){throw Error('HTML parsing forbidden')}
- appendChild(node){node.parentElement=this;this.children.push(node);return node}
- replaceChildren(...nodes){this.children=[];nodes.forEach(node=>this.appendChild(node))}
- setAttribute(name,value){this.attributes[name]=String(value)}
+ appendChild(node){this.write();node.parentElement=this;this.children.push(node);return node}
+ replaceChildren(...nodes){this.write();this.children=[];nodes.forEach(node=>this.appendChild(node))}
+ setAttribute(name,value){this.write();this.attributes[name]=String(value)}
  getAttribute(name){return this.attributes[name]??null}
 }
 const actor=(slot,generation=slot+10)=>({slot,generation,label:`成员${slot}`});
@@ -86,6 +91,20 @@ check('context input and every snapshot/callback/return are isolated',()=>{
  const returned=f.ui.choose(1);returned.actors[0].slot=3;returned.epoch=999;
  assert.deepEqual(f.ui.snapshot().actors,[{slot:1,generation:11}]);assert.equal(f.ui.snapshot().epoch,5);
  input.actors[1].generation=22;assert.equal(f.ui.snapshot().mode,'none');
+});
+check('unchanged sync/snapshot/selection write no DOM; initial and real changes still paint',()=>{
+ const f=fixture();assert.ok(f.document.writes>0);assert.match(f.ui.status.textContent,/全选/);
+ const unchanged=()=>{
+  const writes=f.document.writes,notifications=f.changes.length;
+  for(let frame=0;frame<60;frame++){f.ui.sync();f.ui.snapshot()}
+  assert.equal(f.document.writes,writes);assert.equal(f.changes.length,notifications);
+ };
+ unchanged();f.current=clone(f.current);f.current.actors.reverse();unchanged();
+ let writes=f.document.writes;f.ui.choose('all');assert.equal(f.document.writes,writes);
+ f.ui.choose(1);assert.ok(f.document.writes>writes);assert.match(f.ui.status.textContent,/宠物1/);unchanged();
+ writes=f.document.writes;f.ui.choose(1);assert.equal(f.document.writes,writes);
+ f.current.actors.find(row=>row.slot===1).label='新标签';f.ui.sync();assert.ok(f.document.writes>writes);assert.match(f.ui.status.textContent,/新标签/);unchanged();
+ writes=f.document.writes;f.current.ready=false;f.ui.sync();assert.ok(f.document.writes>writes);assert.ok(f.ui.buttons.every(button=>button.disabled));unchanged();
 });
 check('focus guards include form controls, editing ancestors, active element and composed path',()=>{
  const f=fixture(),document=f.document;
