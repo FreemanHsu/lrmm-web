@@ -1,3 +1,21 @@
+# T895/T896 · 8593普通回城卷轴跨入图契约
+
+依据T893固定原字节及T895当前17列配置相同；仅普通8593，无目标map/坐标参数。root已根复跑T893 probe与result字节一致。
+
+POST /api/inventory/use-return-scroll严格{epoch,request_id,source_slot,expected}；expected为八字段fresh普通8593/count1..999，量固定1，写84 slot03一次。profile由gateway/return_scroll_profiles.py提供，不改已有普通药物清单；客户端不接目的地、不虚构返回057。root独占HTTP/client/standalone/UI主接线。
+
+纯ReturnScrollUse(request_id,epoch,source_slot,item,character,from_map,from_cell)在gateway/return_scroll.py；public返回独立clone：kind='use_return_scroll',request_id,epoch,source_slot,item,profile_id,status,character,from={map,cell},expected_after={source:record或null},observed={source85:bool,transition:bool,entry_inventory:bool},to=null或{epoch,map,cell},consumption_evidence=null/'source85'/'normal_entry_inventory'/'source85_and_entry_inventory'。status pending/transitioning/confirmed/unconfirmed/conflict；epoch是请求代，不随换图伪改。纯模型observe_source(record)、transition()、ready(epoch,map,cell,record)、finish(status)，严格类型原子失败，不含I/O。精确85消费后才source85 true；其它源记录冲突（原样不是成功）。transition只标观察，不凭单B0成功。ready由adapter仅正常同client B0→新66→完整68/69链调用；精确消费后态可confirmed，即使旧socket85未可见，但必须entry_inventory true并标证据normal_entry_inventory，绝不声称补到85。单85或单B0不confirm。新登录/真实reconnect只finish unconfirmed，永不调用ready补旧ACK。terminal不再升级；冲突/超时仅同步，不退款/重发。
+
+独立ReturnScrollSession在gateway/return_scroll_session.py（不继承其它session、不复制登录/传送），root调用init_return_scroll；use_return_scroll(obj)；return_scroll_capability_view()={profiles:[profile]}；return_scroll_operation_view()；check_return_scroll_idle()；return_scroll_phase(phase)；return_scroll_transition(opcode)（在begin_transition前）；observe_return_scroll_packet(body)（skill_rx_seq递增后、通用world门禁前）；return_scroll_entry()（新66投影后）；return_scroll_ready()（69完整屏障通过后）。事件return_scroll_operation(operation=clone)，顶层snapshot return_scroll_operation/capabilities。root把check_return_scroll_idle接到共享互斥；没有public新低层发送接口，使用client.send_guarded。
+
+发送前/写锁内复核epoch/client/zone/world/entry_generation、名字、存活、普通源全记录、完整pets/skills/68、stationary、无战斗/NPC不明/其它经济动作；request_lock、check_skill_idle/check_shop_idle已有门禁复用。不得将自己的刚创建pending卡死自己的guard；rid同语义返回原收据，异义拒绝，旧请求不重用。预先保留操作再写，RX floor/write_started隔离排队前包。使用独立pending字段，勿塞inventory_intent使begin_transition销毁。root协调共享门禁覆盖。
+
+B0严格单字节，只有当前原client/world/zone且write_started的本次请求允许转换为transitioning；可选B1沿原client身份正常换zone，不等旧85延迟握手。源85可在world=None期间收集，但只能原zone、write后、尚未新66的来源；不可把旧85投影新world。新66须新generation、同原client同角色、已观察B0，建立新entrycontext；ready需同context/完整inventory/loaded/online。普通new-entry68仅这条合法链可确认后态；真正断线phase/replacementclient/不同角色/重复不明B0/第二无关entry标unconfirmed。状态history只按同角色展示；prior_session标记后不得倒填。超时与write异常最多恢复自有当前连接，沿既有reconcile方式，无blind重发。
+
+root最小接线包括top state、on_packet早期85观察/B0钩子/66钩子/ready钩子、set_phase、初始化/重置以及公共锁和API；子任务不得直接修改这些公共文件。属性/金币/pet/其它物品一律不做本地预扣。F3/CC沿现诊断反馈，不推定未消费或伪造特定拒绝；静默超时unconfirmed。UI提示失败可能消费、目的地由服务器决定，正常背包选择/预览/取消/一次确认，操作后读取真实消费/地图，禁自动重发。
+
+必要验证：count1/99、fullrecord/boolean/错源/slot边界；85/B0/新entry不同顺序、B0同map、丢85正常entry后态、单证、新登录不补ACK、取消零写、唯一写/迟结果/RXfloor、动态源/死亡/宠变/其它操作锁、写挂起/超时、不相关client/generation；真实测试由root专属另立有限用1流程。无生产能力接线前不得称可操作已实现。
+
 ## T871–T873 · 群体治疗12原表现
 
 T869已由root复跑原源并归档evidence/t869-area-heal-visual-source/source.json；固定SHA b7b0f04c80692c0e6521f61a75bac1438f16eca05ac2f6135ab8f2752823303c。纠正旧索引：220/221仅lv1/lv2逐目标，中心222。T870保存边界原证复跑相等；不改变既有HP恢复欠项。共同基线由本条提交确定。
