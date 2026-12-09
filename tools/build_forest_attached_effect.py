@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build pinned 422/ef810 assets; explicit source/output, no local configuration."""
+"""Build pinned 385,422/ef810 assets; explicit source/output, no local configuration."""
 import argparse
 import hashlib
 import json
@@ -20,7 +20,7 @@ def javascript(pack):
     payload = json.dumps(pack, ensure_ascii=True, separators=(',', ':'))
     for char, escaped in (('<', '\\u003c'), ('>', '\\u003e'), ('&', '\\u0026')):
         payload = payload.replace(char, escaped)
-    return ('/* Fixed 422/ef810 sparse RGB565 pixels; generated from pinned sources. */\n'
+    return ('/* Fixed 385,422/ef810 sparse RGB565 pixels; generated from pinned sources. */\n'
             '(function(root){"use strict";const pack=' + payload + ';\n'
             'root.LRMM_FOREST_ATTACHED_EFFECT=pack;\n'
             'if(typeof module!=="undefined"&&module.exports)module.exports=pack;\n'

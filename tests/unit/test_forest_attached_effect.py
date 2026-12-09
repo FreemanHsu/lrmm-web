@@ -8,12 +8,12 @@ import tempfile
 import unittest
 
 from build_forest_attached_effect import build_pack, build_forest_attached_effect, javascript
-from forest_attached_effect import PROFILE, SOURCE_SHA256, pack_from_sources, blend_rgb565
+from forest_attached_effect import PROFILE, RESOURCES, SOURCE_SHA256, pack_from_sources, blend_rgb565
 from ina import FormatError
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT/'docs/evidence/t860-forest-effect-source/ef810-pack.json'
-CLIENT = Path(os.environ.get('LRMM_CLIENT_ROOT', '/Users/jun/Documents/lrmm/client-test/猎人mm客户端'))
+CLIENT = Path(os.environ['LRMM_CLIENT_ROOT']) if os.environ.get('LRMM_CLIENT_ROOT') else None
 
 
 class ForestPixelTests(unittest.TestCase):
@@ -39,19 +39,23 @@ class ForestPixelTests(unittest.TestCase):
 class ForestBuildTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        if not CLIENT.is_dir():
-            raise unittest.SkipTest('Original assets absent; fixture pixel test still runs')
+        if CLIENT is None or not CLIENT.is_dir():
+            raise unittest.SkipTest('Explicit LRMM_CLIENT_ROOT absent; fixture pixel test still runs')
         cls.sources = {name: (CLIENT/name).read_bytes() for name in SOURCE_SHA256}
         cls.pack = pack_from_sources(cls.sources)
-        cls.base = ROOT/'var/t864/tests'
+        cls.base = Path(os.environ.get('LRMM_FOREST_TEST_TMP', ROOT/'var/t889/tests'))
         cls.base.mkdir(parents=True, exist_ok=True)
 
     def test_original_export_matches_t860_pixels_anchors_and_timeline(self):
         fixture = json.loads(FIXTURE.read_text())
         for key in ('frames', 'steps', 'offset', 'tick_ms', 'period_ms', 'action', 'direction',
-                    'resource', 'effect', 'source', 'draw_order', 'clock', 'pixel_fields', 'source_sha256'):
+                    'effect', 'source', 'draw_order', 'clock', 'pixel_fields', 'source_sha256'):
             self.assertEqual(self.pack[key], fixture[key], key)
         self.assertEqual(self.pack['profile'], PROFILE)
+        self.assertEqual(self.pack['schema_version'], 2)
+        self.assertEqual(self.pack['resources'], [385, 422])
+        self.assertEqual(RESOURCES, (385, 422))
+        self.assertNotIn('resource', self.pack)
         self.assertEqual(self.pack['metadata']['bounds'], [-46, -32, 47, 22])
         for frame, digest in zip(self.pack['frames'], self.pack['metadata']['decoded_frame_sha256']):
             import struct

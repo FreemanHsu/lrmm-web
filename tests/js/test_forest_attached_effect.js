@@ -3,7 +3,7 @@ const scope={window:{}};
 vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/forest-attached-effect.js','utf8'),scope);
 const Layer=scope.window.ForestAttachedEffect,copy=v=>JSON.parse(JSON.stringify(v));
 const fixture=JSON.parse(fs.readFileSync(__dirname+'/../../docs/evidence/t860-forest-effect-source/ef810-pack.json','utf8'));
-fixture.profile='forest422-ef810-rgb565-v1';
+fixture.profile='forest-ef810-rgb565-v2';fixture.schema_version=2;delete fixture.resource;fixture.resources=[385,422];
 const asset=process.argv[2]?require(require('node:path').resolve(process.argv[2])):fixture;
 const point={x:64,y:45},camera={x:0,y:0};
 const bind=(extra={})=>({epoch:4,map:'057',generation:3,key:'entity:4:123',entity_generation:1,resource:422,...extra});
@@ -99,7 +99,7 @@ test('binding requires full own fields, namespaced key and positive entity gener
  drawFrame(layer,bind({key:'remote:4:1'}),0);drawFrame(layer,bind({key:'pet:4:1'}),0);assert.equal(layer.instances.size,2);
 });
 test('fixed profile/timeline and malformed pixels fail closed without modifying other assets',()=>{
- for(const mutate of [p=>p.profile='counter3lv5-ef270-rgb565-or-v1',p=>p.resource=423,p=>p.effect=811,p=>p.action=0,p=>p.direction=1,p=>p.tick_ms=50,p=>p.period_ms=300,p=>p.offset[0]=85,p=>p.steps.push(6),p=>p.frames.pop(),p=>p.frames[0].pixels[0][2]=30,p=>p.frames[0].pixels[0][3]=32768,p=>p.frames[0].pixels[0][0]=-1,p=>p.frames[0].pixels.push(p.frames[0].pixels[0]),p=>p.frames[0].x=Infinity]){
+ for(const mutate of [p=>p.profile='counter3lv5-ef270-rgb565-or-v1',p=>p.resources=[385,423],p=>p.resources=[422,385],p=>p.resources=[385,422,423],p=>p.resources=[422],p=>p.resource=422,p=>p.schema_version=1,p=>p.effect=811,p=>p.action=0,p=>p.direction=1,p=>p.tick_ms=50,p=>p.period_ms=300,p=>p.offset[0]=85,p=>p.steps.push(6),p=>p.frames.pop(),p=>p.frames[0].pixels[0][2]=30,p=>p.frames[0].pixels[0][3]=32768,p=>p.frames[0].pixels[0][0]=-1,p=>p.frames[0].pixels.push(p.frames[0].pixels[0]),p=>p.frames[0].x=Infinity]){
   const bad=copy(asset);mutate(bad);const layer=new Layer(bad);assert.equal(layer.draw(canvas(),bind(),point,camera),false);
  }
  const local=copy(asset),layer=new Layer(local);local.frames[0].pixels[0][3]=0;drawFrame(layer,bind(),0);
@@ -111,4 +111,63 @@ test('recorded black remains a blend write; only skipped pixels keep original by
  assert.deepEqual([...c.data],[239,235,239,17,12,34,56,78]);
  const clipped=new Layer(local);assert.equal(clipped.draw(canvas(1,1),bind(),{x:-1,y:0},camera),false);assert.equal(clipped.instances.size,0);
 });
+
+test('385 and 422 share pixels but retain independent resource identities and legacy scope',()=>{
+ const local=copy(asset),layer=new Layer(local);
+ assert.equal(layer.supportsResource(385),true);assert.equal(layer.supportsResource(422),true);
+ for(const resource of [386,418,423,'385',null])assert.equal(layer.supportsResource(resource),false);
+ local.resources.splice(0,2,423);assert.equal(layer.supportsResource(385),true);
+ const old=bind(),fresh=bind({resource:385});drawFrame(layer,old,0);layer.step25ms();
+ drawFrame(layer,fresh,0);drawFrame(layer,old,1);assert.equal(layer.instances.size,2);
+ layer.retain([fresh]);layer.step25ms();drawFrame(layer,fresh,1);assert.equal(layer.instances.size,1);
+ const legacy=copy(fixture);legacy.profile='forest422-ef810-rgb565-v1';legacy.schema_version=1;legacy.resource=422;delete legacy.resources;
+ const previous=new Layer(legacy);assert.equal(previous.supportsResource(385),false);assert.equal(previous.supportsResource(422),true);
+ drawFrame(previous,old,0);previous.step25ms();drawFrame(previous,old,1);
+ assert.equal(previous.draw(canvas(),fresh,point,camera),false);
+ for(const change of [{resources:[385,422]},{resource:385},{schema_version:2}])assert.equal(new Layer({...legacy,...change}).supportsResource(422),false);
+});
+// Exercise normal GameplayUI methods with a finite canvas and loaded base sprite.
+// No DOM, network, browser, timers or authoritative state mutations are needed.
+scope.performance={now:()=>10000};
+vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/gameplay-ui.js','utf8'),scope);
+function gameplay(resource){
+ const ui=Object.create(scope.window.GameplayUI.prototype),ctx=canvas(),order=[];
+ const put=ctx.putImageData.bind(ctx);ctx.putImageData=(...args)=>{order.push('effect');put(...args)};
+ ctx.drawImage=()=>order.push('body');
+ const texture={sx:0,sy:0,w:1,h:1,dx:0,dy:0};
+ const clip={duration:50,steps:[{ms:50,texture:0}]};
+ const pack={textures:[texture],clips:Object.fromEntries([0,2,5].flatMap(action=>[0,7].map(dir=>[`${action}:${dir}`,clip])))};
+ Object.assign(ui,{ctx,v:{live:{ready:true,epoch:4},camera},world:{map:'114',player:{entity_id:22},entities:{'4:27':{key:'4:27',kind:4,resource,entry_generation:1}},pets:{}},
+  forestLayer:new Layer(asset),forestGeneration:3,forestSuspended:false,actorAssets:{[resource]:pack,['npc:'+resource]:pack},markedNpcAssets:{},
+  images:{[resource]:{complete:true,naturalWidth:1},['npc:'+resource]:{complete:true,naturalWidth:1}},attacks:new Map(),fighting:new Set(),generation:0,
+  paint(){},note(){},inventoryNote(){},resetConsumableDelay(){},receiveConsumableDelay(){}});
+ return {ui,order,pose:{pos:point,action:0,direction:0,elapsed:0}};
+}
+for(const resource of [385,422])test(`normal UI ${resource}: movement/death, generation, pet and NPC namespaces, recovery`,()=>{
+ const {ui,order,pose}=gameplay(resource),draw=(key='4:27',status=0,kind=4)=>ui.sprite(resource,pose,status,key,kind);
+ assert.equal(draw(),true);assert.deepEqual(order,['effect','body']);ui.stepForest();
+ const initial=ui.forestBindings()[0],instance=()=>[...ui.forestLayer.instances.values()];
+ pose.pos={x:61,y:40};pose.action=2;pose.direction=7;ui.generation++;
+ draw();assert.deepEqual(instance(),[1]);draw('4:27',1);assert.deepEqual(instance(),[1]);
+ ui.stepForest();assert.deepEqual(instance(),[2]);
+ pose.pos={x:9999,y:9999};draw();ui.stepForest();assert.deepEqual(instance(),[3]);pose.pos=point;
+ ui.world.entities['4:27'].entry_generation=2;ui.retainForest();assert.equal(ui.forestLayer.instances.size,0);
+ draw();assert.deepEqual(instance(),[0]);
+ ui.world.pets['0:0']={resource,generation:8};
+ ui.world.entities['0:22']={key:'0:22',kind:0,resource,entry_generation:44};
+ ui.world.entities['5:27']={key:'5:27',kind:5,resource,entry_generation:1};
+ const bindings=ui.forestBindings();assert.equal(bindings.length,2);
+ assert.equal(bindings.find(b=>b.key==='0:22').entity_generation,8);
+ ui.stepForest();draw('0:22',0,0);assert.deepEqual(instance(),[1,0]);
+ order.length=0;draw('5:27',0,5);assert.deepEqual(order,['body']);assert.equal(ui.forestLayer.instances.size,2);
+ delete ui.world.pets['0:0'];delete ui.world.entities['0:22'];ui.retainForest();assert.equal(ui.forestLayer.instances.size,1);
+ ui.world.pets['0:0']={resource,generation:9};draw('0:22',0,0);assert.deepEqual(instance(),[1,0]);
+ ui.world.pets['0:0'].generation=10;ui.retainForest();assert.equal(ui.forestLayer.instances.size,1);draw('0:22',0,0);assert.deepEqual(instance(),[1,0]);
+ ui.suspendForest();assert.equal(ui.forestLayer.instances.size,0);assert.equal(ui.forestBindings().length,0);
+ ui.sync(ui.world);assert.equal(ui.forestGeneration,initial.generation+1);draw();assert.deepEqual(instance(),[0]);
+ ui.v.live.epoch++;ui.world.map='113';ui.retainForest();assert.equal(ui.forestLayer.instances.size,0);draw();assert.deepEqual(instance(),[0]);
+ delete ui.world.entities['4:27'];ui.retainForest();assert.equal(ui.forestLayer.instances.size,0);
+ ui.clear();assert.equal(ui.world,null);assert.equal(ui.forestBindings().length,0);
+});
+
 console.log(`Forest attached effect: ${groups} groups passed`);

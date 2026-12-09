@@ -398,8 +398,8 @@ class GameplayUI {
   const w=this.world;if(this.forestSuspended||!w||!this.v.live.ready)return [];
   const bind=(key,e,generation)=>({epoch:this.v.live.epoch,map:w.map,generation:this.forestGeneration,key,entity_generation:generation,resource:e.resource});
   const rows=new Map();
-  for(const e of Object.values(w.entities||{}))if([0,1,2,4].includes(e.kind)&&e.resource===422&&Number.isSafeInteger(e.entry_generation)&&e.entry_generation>0)rows.set(e.key,bind(e.key,e,e.entry_generation));
-  for(let slot=0;slot<3;slot++){const p=w.pets?.['0:'+slot];if(p?.resource===422&&Number.isSafeInteger(p.generation)&&p.generation>0){const key=slot+':'+w.player.entity_id;rows.set(key,bind(key,p,p.generation))}}
+  for(const e of Object.values(w.entities||{}))if([0,1,2,4].includes(e.kind)&&this.forestLayer?.supportsResource(e.resource)&&Number.isSafeInteger(e.entry_generation)&&e.entry_generation>0)rows.set(e.key,bind(e.key,e,e.entry_generation));
+  for(let slot=0;slot<3;slot++){const p=w.pets?.['0:'+slot];if(this.forestLayer?.supportsResource(p?.resource)&&Number.isSafeInteger(p.generation)&&p.generation>0){const key=slot+':'+w.player.entity_id;rows.set(key,bind(key,p,p.generation))}}
   return [...rows.values()];
  }
  suspendForest(){this.forestSuspended=true;this.forestLayer?.clear()}
@@ -414,7 +414,7 @@ class GameplayUI {
   let t=(Number.isFinite(a?.elapsed)?a.elapsed:performance.now())%clip.duration,frame=clip.steps.at(-1);for(const f of clip.steps){if(t<f.ms){frame=f;break}t-=f.ms}if(override)frame=clip.steps[override.step];
   if(marked)return window.NpcMarkedRenderer?.draw(this.ctx,pack,frame.texture,a.pos,this.v.camera)===true;
   const f=pack.textures[frame.texture],p=a.pos,c=this.v.camera;
-  if(kind!==5&&resource===422){const binding=this.forestBindings().find(b=>b.key===key);if(binding)this.forestLayer?.draw(this.ctx,binding,p,c)}
+  if(kind!==5&&this.forestLayer?.supportsResource(resource)){const binding=this.forestBindings().find(b=>b.key===key);if(binding)this.forestLayer?.draw(this.ctx,binding,p,c)}
   this.ctx.drawImage(im,f.sx,f.sy,f.w,f.h,Math.round(p.x+f.dx-c.x),Math.round(p.y+f.dy-c.y),f.w,f.h);return true;
  }
  pet(a,index,pose=null){

@@ -1,17 +1,22 @@
-/* Fixed 422/ef810. Pixel/crop core copied from counter-presentation.js (T864).
+/* Fixed 385,422/ef810; legacy v1 remains 422 only. Pixel/crop core copied from counter-presentation.js (T864).
  * Lifetime is per authoritative entity binding, advanced only by scene 25ms ticks. */
 (function(root){
 'use strict';
-const PROFILE='forest422-ef810-rgb565-v1';
+const PROFILE='forest-ef810-rgb565-v2',RESOURCES=Object.freeze([385,422]);
+function packResources(pack){
+ if(pack?.profile===PROFILE&&pack.schema_version===2&&!Object.hasOwn(pack,'resource')&&Array.isArray(pack.resources)&&pack.resources.length===RESOURCES.length&&pack.resources.every((v,i)=>v===RESOURCES[i]))return RESOURCES;
+ if(pack?.profile==='forest422-ef810-rgb565-v1'&&pack.schema_version===1&&pack.resource===422&&!Object.hasOwn(pack,'resources'))return [422];
+ return null;
+}
 const FIELDS=['epoch','map','generation','key','entity_generation','resource'];
-function bindingKey(binding){
+function bindingKey(binding,resources){
  if(!binding||typeof binding!=='object'||Array.isArray(binding)||Object.keys(binding).length!==FIELDS.length||!FIELDS.every(k=>Object.hasOwn(binding,k)))return null;
- if(binding.resource!==422||typeof binding.map!=='string'||!binding.map.length||typeof binding.key!=='string'||!binding.key.length)return null;
+ if(!resources.includes(binding.resource)||typeof binding.map!=='string'||!binding.map.length||typeof binding.key!=='string'||!binding.key.length)return null;
  if(!['epoch','generation','entity_generation'].every(k=>Number.isSafeInteger(binding[k])&&binding[k]>=(k==='entity_generation'?1:0)))return null;
  return JSON.stringify(FIELDS.map(k=>binding[k]));
 }
 function validPack(pack){
- if(!pack||pack.profile!==PROFILE||pack.schema_version!==1||pack.resource!==422||pack.effect!==810||pack.source!=='ef810'||pack.action!==1||pack.direction!==0||pack.tick_ms!==25||pack.period_ms!==150||pack.draw_order!=='before_actor_body')return false;
+ if(!pack||!packResources(pack)||pack.effect!==810||pack.source!=='ef810'||pack.action!==1||pack.direction!==0||pack.tick_ms!==25||pack.period_ms!==150||pack.draw_order!=='before_actor_body')return false;
  if(!Array.isArray(pack.steps)||pack.steps.length!==6||pack.steps.some((v,i)=>v!==i)||!Array.isArray(pack.offset)||pack.offset.length!==2||pack.offset.some(v=>v!==0))return false;
  if(!Array.isArray(pack.pixel_fields)||pack.pixel_fields.join(',')!=='x,y,keep,rgb555')return false;
  return Array.isArray(pack.frames)&&pack.frames.length===6&&pack.frames.every((frame,index)=>{
@@ -35,11 +40,12 @@ function blend(source,keep,destination){
 class ForestAttachedEffect {
  constructor(pack){
   // Snapshot the finite validated data; external asset mutation cannot change instances.
-  this.pack=validPack(pack)?{frames:pack.frames.map(f=>({...f,pixels:f.pixels.map(p=>p.slice())}))}:null;
+  this.pack=validPack(pack)?{resources:[...packResources(pack)],frames:pack.frames.map(f=>({...f,pixels:f.pixels.map(p=>p.slice())}))}:null;
   this.instances=new Map();
  }
+ supportsResource(resource){return this.pack?.resources.includes(resource)===true}
  draw(ctx,binding,pos,camera){
-  const key=bindingKey(binding);
+  const key=bindingKey(binding,this.pack?.resources||[]);
   if(!this.pack||key===null||!ctx||typeof ctx.getImageData!=='function'||typeof ctx.putImageData!=='function'||!ctx.canvas||!Number.isSafeInteger(ctx.canvas.width)||!Number.isSafeInteger(ctx.canvas.height)||ctx.canvas.width<=0||ctx.canvas.height<=0)return false;
   if(!pos||!camera||![pos.x,pos.y,camera.x,camera.y].every(Number.isFinite))return false;
   const step=this.instances.get(key)??0,frame=this.pack.frames[step];
@@ -66,7 +72,7 @@ class ForestAttachedEffect {
  }
  step25ms(){for(const [key,step] of this.instances)this.instances.set(key,(step+1)%6)}
  retain(bindings){
-  const keep=new Set(Array.isArray(bindings)?bindings.map(bindingKey).filter(key=>key!==null):[]);
+  const keep=new Set(Array.isArray(bindings)?bindings.map(binding=>bindingKey(binding,this.pack?.resources||[])).filter(key=>key!==null):[]);
   for(const key of this.instances.keys())if(!keep.has(key))this.instances.delete(key);
  }
  clear(){this.instances.clear()}

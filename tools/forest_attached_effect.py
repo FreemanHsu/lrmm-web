@@ -1,10 +1,11 @@
-"""Fixed 422/ef810 export from T860 evidence; no client execution or config IO."""
+"""Fixed 385,422/ef810 export from T860 evidence; no client execution or config IO."""
 import hashlib
 
 from ina import FormatError, parse_ina_bytes
 from fireball_effect import decode_marked_an, blend_rgb565
 
-PROFILE = 'forest422-ef810-rgb565-v1'
+PROFILE = 'forest-ef810-rgb565-v2'
+RESOURCES = (385, 422)
 SOURCE_SHA256 = {
     'MixMaster.exe': '666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a',
     'data/script/monster.sct': 'accda570e641c49c31c520dc2965e8d2e5bb0f60cb4b913b0aeee68085ea2820',
@@ -24,7 +25,7 @@ def pack_from_sources(sources):
     for name, expected in SOURCE_SHA256.items():
         require(isinstance(sources[name], bytes), name + ' must be bytes')
         require(hashlib.sha256(sources[name]).hexdigest() == expected, name + ' SHA256 differs')
-    # EXE/SCT semantics reuse the byte-pinned T860 call-chain and 422 row.
+    # EXE/SCT semantics reuse the byte-pinned T860 generic call-chain and T888 same-column 385/422 mapping.
     # No PE disassembler is needed for this deterministic asset build.
     ina = parse_ina_bytes(sources['data/sprite/ef810.ina'])
     require(ina['directions'] == 1 and ina['enabled'] == [1] + [0]*7
@@ -50,7 +51,7 @@ def pack_from_sources(sources):
                 for shift in (10, 5, 0)), 'Unexpected ef810 channel overflow')
     frames = [{key: frame[key] for key in ('index', 'x', 'y', 'width', 'height', 'pixels')}
               for frame in decoded['frames'][:6]]
-    return dict(schema_version=1, profile=PROFILE, resource=422, effect=810,
+    return dict(schema_version=2, profile=PROFILE, resources=list(RESOURCES), effect=810,
                 source='ef810', action=1, direction=0, draw_order='before_actor_body',
                 offset=[0, 0], tick_ms=25, steps=list(range(6)), period_ms=150,
                 clock='per_entity_from_first_effect_draw; persists_across_body_action_changes',
