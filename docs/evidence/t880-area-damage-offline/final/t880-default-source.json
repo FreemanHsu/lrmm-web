@@ -1,0 +1,7 @@
+{
+  "observed_during_run": true,
+  "source_commit": "b0ad8738cdc8dcd729d3d7c3692245826d3434eb",
+  "tracked_diff_sha256": "efbe4f3d80c61aa62aa8eed404715eeec988d1fc6eeaf18c70a4ee92ee71aba2",
+  "scope": "Default test; driver BC33 fix is current uncommitted. UI13 13bit-row fix not yet integrated.",
+  "time": "2026-12-09T00:33:32.450460+00:00"
+}

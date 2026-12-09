@@ -862,3 +862,16 @@ POST `/api/skill/area-damage` 精确沿11的epoch/request_id/expected{skill:13,l
 任务隔离：T877仅新profiles/codec/intent及独立单测；T878仅新UI与JS测试；T879仅新session及独立harness测试。root独占client/standalone/capture/index/world-player/live/quickbar/.gitignore/scripts和总记录/实服/共享缓存。代理不读取凭据、不联网、不Chrome、不运行真实游戏、无共享产物构建；以本提交共同基线工作，提交后待root审查。原表现/PK/完整各分支仍欠，不借本契约称实服验收。
 
 T877–T879 value澄清：公开数值仅总1下kind4行1的u16与kind4行14原值0；kind0..3所有行value=null（含14）。kind4行14原值非0则value=null并令意图unconfirmed，不能制造0。非怪物语义未支持仍可保留已知结果指示，但不投影其HP。
+# T885/T886 · 原13表现冻结增量（2026-12-09）
+
+基于T883已根复跑证据；13真实机制不改。共同基线为本契约提交，root拥有正常页/入口/缓存/接口集成；T885只新builder和资源专项，T886只新表现及低火球纯函数导出/专项。无子agent实服、公共缓存、配置或原资料写入权限。
+
+资源profile `area-damage13-low-fireball-ef296-original-v1`，`schema_version:1,tick_ms:25,pixel_fields:['x','y','keep','rgb555']`。输出`web/area-damage/area-damage-assets.js`全局`LRMM_AREA_DAMAGE_ASSETS`、manifest；无219 WAV输出。pack `source_sha256`为T883的22源pins，`evidence_sha256`为62f8f04740ab3d79c33f11cca93a672ba7f33702728de0d4e0ef662560e66839。`target_families:{'1':{script:230,low_family:'1-2'},'2':{script:231,low_family:'3-4'}}`引用旧低火球资源，不复制33帧。
+
+`effects:[center]`仅ef296，沿area-heal effect结构：resource:'ef296',script:'spl232',slot:0,trigger:1,active:1,attach:2,pass:4,direction:0,action:0,offset:[0,0],ticks_per_step:2,timer_calls_per_tick:2,completion_step:55,completion_frame:0,successor_trigger:null,creation_sound:219,cleanup_rule:'target_completed_check'，新增motion:0,posture:1,loaded_by_sound_sct:false,playable_sound:null。完整13稀疏帧/56 steps，step18 events219保留，其余−1；metadata沿builder原frame hashes/keep/bounds。`sounds:[]`，旧85/86/87由lowPack引用，绝不按0219文件存在播放。构建必须核全部源/INA/AN对原证，拒绝漂移；新输出只本worktree var或root明确发布路径。
+
+`AreaDamagePresentation(lowPack,areaPack,options)`，options沿LowFireball的now/audioFactory/baseUrl(low-fireball目录)/soundEnabled/volume。公共API：reset(context), observe(operation,context,bindings[]), retainActors(bindings[]), step25ms(bindings[]), drawBackground(ctx,bindings[],camera), drawCasterAfterBody(ctx,bindings[],camera), drawTargetAfterBody(ctx,binding,camera), casterPose(), targetPose(binding), cancelPose(), setSoundEnabled(), setVolume(), destroy()。binding沿低火球actor/caster/ownerCell/targetCell/mapWidth/mapHeight/logicTick/targetDirection/dead/targetAction/targetAction4Steps，但副目标id≤8191；operation中心仍≤1023。
+
+只接live完整confirmed13/mp+95/raw1/非prior，按context+request一次消费，空或未绑定也消费避免后补；results按真实顺序，kind4/result1且身份同代才建独立链。不可伪装skill8收据/等级；纯混色/移动/方向/pack验证可从低火球导出静态helpers，保留旧8入口与验证不变。N个lv1目标各有蓄势/声音，caster方向取最后有效行；中心必须在实际绑定成功行内，立即独立创建232，不等投射命中。每条链独立目标Y排序，中心地图后实体前。死亡同代保留粒子、死亡姿态优先；移除/换代清理。25ms单调逻辑阶段同/旧号忽略、跳号不补帧，draw不推进。
+
+首批中心posture1/state2动作明确部分支持：不伪造idle/action2时长，不无条件在中心建action4；中心目标整条有限链抑制新增action4并记录局限。非中心只复用已核419 idle/action4 12步24tick；不推广其它怪。行14仅文字，原抵挡视觉欠项。reset/epoch/map/连接/pagehide清理，历史快照不补播；不改变HP/MP/请求/冷却。Windows混音、中心完整动作与同tick相位不冒充通过。

@@ -1,0 +1,91 @@
+{
+  "milestone": "T880/T881 finite skill13 normal UI, actual lv2 single target and recovery acceptance",
+  "rows": [
+    {
+      "task": "t877",
+      "branch": "codex/t877-area-damage-core",
+      "base": "4af66f6fdbaba2084415070a58484bb738355aba",
+      "head": "0e7542e5ee669a39f00b868491f82086ae4fc537",
+      "worktree": "/Users/jun/.codex/worktrees/t877/lrmm-web",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "0e7542e5ee669a39f00b868491f82086ae4fc537",
+          "integrated": "39a4e29545d786f572830b45cd886e43c7e908be",
+          "exact_patch_sha256": "9e1555dbc035446b6bd7e5b193b8ba6b69bb0cbd5df6eac9a8773d6c89d9f165"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t878",
+      "branch": "codex/t878-area-damage-ui",
+      "base": "4af66f6fdbaba2084415070a58484bb738355aba",
+      "head": "b87cb971d11922c973a5e127650b6fc278ff4719",
+      "worktree": "/Users/jun/.codex/worktrees/t878/lrmm-web",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "ac653d533b90cbad8896e2755c63f5c3c80473f0",
+          "integrated": "9e00f9bf48f7a897d4b148e11d2fa9405f35b3c7",
+          "exact_patch_sha256": "b66dd1c2e74c984003265e055ffeee6fa6b183ed2c3d417cc118ba78cae6383b"
+        },
+        {
+          "original": "390570c422fe13054a3966032bceb570848b03d3",
+          "integrated": "00bd82a369af3f14108417d4c53d40998bcd4dc6",
+          "exact_patch_sha256": "d6e09d308c55a3a7d8dc9a689cc544ee0e4a0c25c5cee84a2a0e0ba99328e9fb"
+        },
+        {
+          "original": "b87cb971d11922c973a5e127650b6fc278ff4719",
+          "integrated": "d9644d0cbb36b2ec5ef57cd9e540d16fff461869",
+          "exact_patch_sha256": "13bd5334193bbb76f36b1432d2e5eba727a773e38cac59d94c5d4280170af9da"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t879",
+      "branch": "codex/t879-area-damage-session",
+      "base": "4af66f6fdbaba2084415070a58484bb738355aba",
+      "head": "7ccba99d3e8a55b95cd0bcd8112439fe6846ffbc",
+      "worktree": "/Users/jun/.codex/worktrees/t879/lrmm-web",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "069245983b783c99d27e92fa0ee73da8c2e2f405",
+          "integrated": "489745f1e4a731513a6cadc77fd418403c5780db",
+          "exact_patch_sha256": "94b8fa3dc989afbaccfeed188a1733e695eb7ac21c4b069fae05c36c25fedca8"
+        },
+        {
+          "original": "77303104bddecff5d2873612d71675bf61207886",
+          "integrated": "39a4e29545d786f572830b45cd886e43c7e908be",
+          "exact_patch_sha256": "9e1555dbc035446b6bd7e5b193b8ba6b69bb0cbd5df6eac9a8773d6c89d9f165"
+        },
+        {
+          "original": "7ccba99d3e8a55b95cd0bcd8112439fe6846ffbc",
+          "integrated": "b0ad8738cdc8dcd729d3d7c3692245826d3434eb",
+          "exact_patch_sha256": "30729231eb8d216f389ae5bb975ed29652324fe4a8ab3f6cfbb35edd4023fcce"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "plan_sha256": "17b8827c5e568c1556477a6daa342761e3a23f2aecbb3a3fae929f72a4c08746",
+  "tool_sha256": "064306421f90a7f4c033a68cd6a84f01c0aa7f913ba19d1b3180f819e6eec61f",
+  "bundle": "var/milestone-archives/t880/accepted-task-branches.bundle",
+  "bundle_sha256": "aaaf68cb8b6dc17f97c1ccc651ff459f3d4abd1bb7a090a4f5c2d9404437df5c",
+  "bundle_verified": true,
+  "complete": true,
+  "attachments_removed": true,
+  "retained": [
+    "main",
+    "codex/1707-complete-client"
+  ],
+  "retained_reasons": "Main/current integration and any task not named in reviewed plan."
+}
