@@ -1,0 +1,37 @@
+{
+  "head": "bad77dfc1111fab4768ac2a4e82973d9006d131f",
+  "applicable_AGENTS_found": [],
+  "AGENTS_paths_checked": [
+    "/AGENTS.md",
+    "/Users/AGENTS.md",
+    "/Users/jun/AGENTS.md",
+    "/Users/jun/Repos/AGENTS.md",
+    "/Users/jun/Repos/lrmm-web/AGENTS.md",
+    "/Users/jun/Repos/lrmm-web/docs/AGENTS.md",
+    "/Users/jun/Repos/lrmm-web/docs/evidence/AGENTS.md",
+    "/Users/jun/Repos/lrmm-web/docs/evidence/t983-haste-motion01/AGENTS.md",
+    "/Users/jun/Repos/lrmm-web/docs/evidence/t983-haste-motion02/AGENTS.md",
+    "/Users/jun/Repos/lrmm-web/docs/tasks/AGENTS.md",
+    "/Users/jun/Repos/lrmm-web/tests/AGENTS.md",
+    "/Users/jun/Repos/lrmm-web/tests/browser/AGENTS.md",
+    "/Users/jun/Repos/lrmm-web/web/AGENTS.md"
+  ],
+  "sha256": {
+    "docs/tasks/T978-owner-haste-integration.md": "935746680335a957de406cd9c408b38b0f4c3699e934247eb84e0b38cc616531",
+    "docs/evidence/t983-haste-motion01/run.py": "0995eacad547fe92817119ed4f8e5e5496116202195243b5a53f0dabf8adc3bc",
+    "docs/evidence/t983-haste-motion01/report.json": "2392d10d4cbf5922ee0b0961e2b94420e5d1972b5a96ec992036aba8776bab7a",
+    "docs/evidence/t983-haste-motion01/root-review.json": "01a05b331360a772e20bd9169c252ac6be8c664958fbdd6aa0202e6ee9ed5fd6",
+    "docs/evidence/t983-haste-motion02/run.py": "1806c62ee8cf07df0b60b691c20740eb4db5c966f256a9668b79fcd0d08ac366",
+    "docs/evidence/t983-haste-motion02/report.json.gz": "7e760f7f42e7f07020efda8e1805698740618cab190223b76c890be5c3ef9011",
+    "docs/evidence/t983-haste-motion02/root-review.json": "18bfc5dcc9ae5d46b7637684d639766018cb94d346fc94a212e7230343b81bb1",
+    "docs/evidence/t983-haste-motion02/root-review-script.py": "a8177dfe7c289064524c8a2c3709dfd19d266540c7b27cb458505b5755b4afc7",
+    "web/world-player.js": "adb744a062ab01b57adda655f46428d088b9f112ee55ae189632fa32217e7137",
+    "web/navigation.js": "7b8a24a5ef43f3d9c5bc6e4c008801a528e6c58db82ec95a2499766415ba9f13",
+    "web/map-collision.js": "551a13779b153e5e5f6120a8ff93d7b2c469ca7524dcd2a2dcb1ced0a7470258",
+    "web/live-connection.js": "5879d7bd8ea170e0e79f32835b45a40090b6c72b95ae41e0b7d9d01f4584e1d3",
+    "tests/browser/test_fireball_live.py": "7182b5780d62ded1d1cc8862d02db8922f1b93b5b2be7af7415cde1df046cd6f",
+    "tests/browser/test_owner_weaken_live.py": "a839be48758859cafa05bef8b11f4a9cd3fb646f5b3751e9920a64d6904b22d1",
+    "tests/browser/test_pet_target_live.py": "440973884cf3aec975de48130725b0a1b52ef3e7d9c8bb646002efe786bd55b0",
+    "tests/browser/live_owned_session.py": "3cc129ce0fcbb5c39c17ed45f5b5dad55272168bca3fb0e6fe74f961845b22fd"
+  }
+}

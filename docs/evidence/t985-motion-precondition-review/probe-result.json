@@ -1,0 +1,2937 @@
+{
+  "node": "v24.15.0",
+  "assumptions": [
+    "Browser state is reconstructed from saved /api/state, not captured live state",
+    "Stationary cells/targets and initial repeated history follow world-player.js setup",
+    "Empty local pending set is a reconstruction assumption",
+    "Collision resource header comes from recorded projection; independent resource identity is not re-attested",
+    "16 offsets cover geometry only, excluding SHORT_MOTION_GOAL monster/OwnerMotionEnvelope gates"
+  ],
+  "scope": "offline snapshot reconstruction; not a capture of original browser planning instant",
+  "sources": {
+    "web/navigation.js": "7b8a24a5ef43f3d9c5bc6e4c008801a528e6c58db82ec95a2499766415ba9f13",
+    "web/world-player.js": "adb744a062ab01b57adda655f46428d088b9f112ee55ae189632fa32217e7137",
+    "web/map-collision.js": "551a13779b153e5e5f6120a8ff93d7b2c469ca7524dcd2a2dcb1ced0a7470258",
+    "web/live-connection.js": "5879d7bd8ea170e0e79f32835b45a40090b6c72b95ae41e0b7d9d01f4584e1d3",
+    "tests/browser/test_fireball_live.py": "7182b5780d62ded1d1cc8862d02db8922f1b93b5b2be7af7415cde1df046cd6f",
+    "tests/browser/test_owner_weaken_live.py": "a839be48758859cafa05bef8b11f4a9cd3fb646f5b3751e9920a64d6904b22d1",
+    "tests/browser/live_owned_session.py": "3cc129ce0fcbb5c39c17ed45f5b5dad55272168bca3fb0e6fe74f961845b22fd",
+    "tests/browser/test_pet_target_live.py": "440973884cf3aec975de48130725b0a1b52ef3e7d9c8bb646002efe786bd55b0"
+  },
+  "reports": [
+    {
+      "recordedSourceMatches": {
+        "web/navigation.js": true,
+        "web/world-player.js": true,
+        "web/map-collision.js": true,
+        "web/live-connection.js": true,
+        "tests/browser/test_fireball_live.py": true,
+        "tests/browser/test_owner_weaken_live.py": true,
+        "tests/browser/live_owned_session.py": true,
+        "tests/browser/test_pet_target_live.py": "not_recorded"
+      },
+      "file": "docs/evidence/t983-haste-motion01/report.json",
+      "sha256": "2392d10d4cbf5922ee0b0961e2b94420e5d1972b5a96ec992036aba8776bab7a",
+      "source_commit": "bad77dfc1111fab4768ac2a4e82973d9006d131f",
+      "failure": {
+        "type": "AssertionError",
+        "message": "No current safe adjacent segment; no move"
+      },
+      "snapshots": [
+        {
+          "step": "fresh_entry",
+          "epoch": 616,
+          "collisionRevision": 0,
+          "collisionFlagsSha256": "06ce1b8f3f3a51fc7bd48eaec9143ecf333b21a4110e29673574444ebbb686da",
+          "collisionMetadataSha256": "72eae77f1ed5a122a4892de16eae5208318eab941f8561582a8ca24bd59acdcc",
+          "storeKeys": [
+            "projection",
+            "flags",
+            "metadata"
+          ],
+          "wrongEpochGate": false,
+          "correctEpochGate": true,
+          "ownerCell": [
+            40,
+            180
+          ],
+          "ownerMeta": 0,
+          "ownerRosterRevision": 8,
+          "slots": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "four": [
+            {
+              "goal": [
+                41,
+                180
+              ],
+              "status": "ok",
+              "path": [
+                {
+                  "x": 40,
+                  "y": 180
+                },
+                {
+                  "x": 41,
+                  "y": 180
+                }
+              ],
+              "target": {
+                "x": 41,
+                "y": 180
+              },
+              "shortened": false,
+              "interior": true,
+              "accepted01": true,
+              "traces": [
+                {
+                  "slot": 0,
+                  "generation": 0,
+                  "target": [
+                    41,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      41,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      41,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 1,
+                  "generation": 1,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 2,
+                  "generation": 2,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 3,
+                  "generation": 3,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "goal": [
+                40,
+                181
+              ],
+              "status": "ok",
+              "path": [
+                {
+                  "x": 40,
+                  "y": 180
+                },
+                {
+                  "x": 40,
+                  "y": 181
+                }
+              ],
+              "target": {
+                "x": 40,
+                "y": 181
+              },
+              "shortened": false,
+              "interior": true,
+              "accepted01": true,
+              "traces": [
+                {
+                  "slot": 0,
+                  "generation": 0,
+                  "target": [
+                    40,
+                    181
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      40,
+                      181,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      40,
+                      181,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 1,
+                  "generation": 1,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 2,
+                  "generation": 2,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 3,
+                  "generation": 3,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "goal": [
+                39,
+                180
+              ],
+              "status": "ok",
+              "path": [
+                {
+                  "x": 40,
+                  "y": 180
+                },
+                {
+                  "x": 39,
+                  "y": 180
+                }
+              ],
+              "target": {
+                "x": 39,
+                "y": 180
+              },
+              "shortened": false,
+              "interior": true,
+              "accepted01": true,
+              "traces": [
+                {
+                  "slot": 0,
+                  "generation": 0,
+                  "target": [
+                    39,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      39,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      39,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 1,
+                  "generation": 1,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 2,
+                  "generation": 2,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 3,
+                  "generation": 3,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "goal": [
+                40,
+                179
+              ],
+              "status": "ok",
+              "path": [
+                {
+                  "x": 40,
+                  "y": 180
+                },
+                {
+                  "x": 40,
+                  "y": 179
+                }
+              ],
+              "target": {
+                "x": 40,
+                "y": 179
+              },
+              "shortened": false,
+              "interior": true,
+              "accepted01": true,
+              "traces": [
+                {
+                  "slot": 0,
+                  "generation": 0,
+                  "target": [
+                    40,
+                    179
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      40,
+                      179,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      40,
+                      179,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 1,
+                  "generation": 1,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 2,
+                  "generation": 2,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 3,
+                  "generation": 3,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                }
+              ]
+            }
+          ],
+          "shortMotionGeometryOnly": [
+            {
+              "goal": [
+                41,
+                180
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                39,
+                180
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                40,
+                181
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                40,
+                179
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                41,
+                181
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                39,
+                181
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                41,
+                179
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                39,
+                179
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                42,
+                180
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                38,
+                180
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                40,
+                182
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                40,
+                178
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                42,
+                182
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                38,
+                182
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                42,
+                178
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                38,
+                178
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            }
+          ]
+        },
+        {
+          "step": "failed_current",
+          "epoch": 616,
+          "collisionRevision": 2,
+          "collisionFlagsSha256": "b3cc92ca0d2cb08b1ef9e9661491b05c03917f911fae10fbedf7a65fc4f8c6c5",
+          "collisionMetadataSha256": "72eae77f1ed5a122a4892de16eae5208318eab941f8561582a8ca24bd59acdcc",
+          "storeKeys": [
+            "projection",
+            "flags",
+            "metadata"
+          ],
+          "wrongEpochGate": false,
+          "correctEpochGate": true,
+          "ownerCell": [
+            40,
+            180
+          ],
+          "ownerMeta": 0,
+          "ownerRosterRevision": 11,
+          "slots": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "four": [
+            {
+              "goal": [
+                41,
+                180
+              ],
+              "status": "ok",
+              "path": [
+                {
+                  "x": 40,
+                  "y": 180
+                },
+                {
+                  "x": 41,
+                  "y": 180
+                }
+              ],
+              "target": {
+                "x": 41,
+                "y": 180
+              },
+              "shortened": false,
+              "interior": true,
+              "accepted01": true,
+              "traces": [
+                {
+                  "slot": 0,
+                  "generation": 0,
+                  "target": [
+                    41,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      41,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      41,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 1,
+                  "generation": 1,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 2,
+                  "generation": 2,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 3,
+                  "generation": 3,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "goal": [
+                40,
+                181
+              ],
+              "status": "ok",
+              "path": [
+                {
+                  "x": 40,
+                  "y": 180
+                },
+                {
+                  "x": 40,
+                  "y": 181
+                }
+              ],
+              "target": {
+                "x": 40,
+                "y": 181
+              },
+              "shortened": false,
+              "interior": true,
+              "accepted01": true,
+              "traces": [
+                {
+                  "slot": 0,
+                  "generation": 0,
+                  "target": [
+                    40,
+                    181
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      40,
+                      181,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      40,
+                      181,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 1,
+                  "generation": 1,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 2,
+                  "generation": 2,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 3,
+                  "generation": 3,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "goal": [
+                39,
+                180
+              ],
+              "status": "ok",
+              "path": [
+                {
+                  "x": 40,
+                  "y": 180
+                },
+                {
+                  "x": 39,
+                  "y": 180
+                }
+              ],
+              "target": {
+                "x": 39,
+                "y": 180
+              },
+              "shortened": false,
+              "interior": true,
+              "accepted01": true,
+              "traces": [
+                {
+                  "slot": 0,
+                  "generation": 0,
+                  "target": [
+                    39,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      39,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      39,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 1,
+                  "generation": 1,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 2,
+                  "generation": 2,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 3,
+                  "generation": 3,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "goal": [
+                40,
+                179
+              ],
+              "status": "ok",
+              "path": [
+                {
+                  "x": 40,
+                  "y": 180
+                },
+                {
+                  "x": 40,
+                  "y": 179
+                }
+              ],
+              "target": {
+                "x": 40,
+                "y": 179
+              },
+              "shortened": false,
+              "interior": true,
+              "accepted01": true,
+              "traces": [
+                {
+                  "slot": 0,
+                  "generation": 0,
+                  "target": [
+                    40,
+                    179
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      40,
+                      179,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      40,
+                      179,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 1,
+                  "generation": 1,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 2,
+                  "generation": 2,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 3,
+                  "generation": 3,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                }
+              ]
+            }
+          ],
+          "shortMotionGeometryOnly": [
+            {
+              "goal": [
+                41,
+                180
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                39,
+                180
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                40,
+                181
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                40,
+                179
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                41,
+                181
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                39,
+                181
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                41,
+                179
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                39,
+                179
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                42,
+                180
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                38,
+                180
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                40,
+                182
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                40,
+                178
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                42,
+                182
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                38,
+                182
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                42,
+                178
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                38,
+                178
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "recordedSourceMatches": {
+        "web/navigation.js": true,
+        "web/world-player.js": true,
+        "web/map-collision.js": true,
+        "web/live-connection.js": true,
+        "tests/browser/test_fireball_live.py": true,
+        "tests/browser/test_owner_weaken_live.py": true,
+        "tests/browser/live_owned_session.py": true,
+        "tests/browser/test_pet_target_live.py": "not_recorded"
+      },
+      "file": "docs/evidence/t983-haste-motion02/report.json.gz",
+      "sha256": "7e760f7f42e7f07020efda8e1805698740618cab190223b76c890be5c3ef9011",
+      "source_commit": "bad77dfc1111fab4768ac2a4e82973d9006d131f",
+      "failure": {
+        "type": "TimeoutError",
+        "message": ""
+      },
+      "snapshots": [
+        {
+          "step": "fresh_entry",
+          "epoch": 618,
+          "collisionRevision": 2,
+          "collisionFlagsSha256": "b3cc92ca0d2cb08b1ef9e9661491b05c03917f911fae10fbedf7a65fc4f8c6c5",
+          "collisionMetadataSha256": "72eae77f1ed5a122a4892de16eae5208318eab941f8561582a8ca24bd59acdcc",
+          "storeKeys": [
+            "projection",
+            "flags",
+            "metadata"
+          ],
+          "wrongEpochGate": false,
+          "correctEpochGate": true,
+          "ownerCell": [
+            40,
+            180
+          ],
+          "ownerMeta": 0,
+          "ownerRosterRevision": 11,
+          "slots": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "four": [
+            {
+              "goal": [
+                41,
+                180
+              ],
+              "status": "ok",
+              "path": [
+                {
+                  "x": 40,
+                  "y": 180
+                },
+                {
+                  "x": 41,
+                  "y": 180
+                }
+              ],
+              "target": {
+                "x": 41,
+                "y": 180
+              },
+              "shortened": false,
+              "interior": true,
+              "accepted01": true,
+              "traces": [
+                {
+                  "slot": 0,
+                  "generation": 0,
+                  "target": [
+                    41,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      41,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      41,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 1,
+                  "generation": 1,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 2,
+                  "generation": 2,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 3,
+                  "generation": 3,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "goal": [
+                40,
+                181
+              ],
+              "status": "ok",
+              "path": [
+                {
+                  "x": 40,
+                  "y": 180
+                },
+                {
+                  "x": 40,
+                  "y": 181
+                }
+              ],
+              "target": {
+                "x": 40,
+                "y": 181
+              },
+              "shortened": false,
+              "interior": true,
+              "accepted01": true,
+              "traces": [
+                {
+                  "slot": 0,
+                  "generation": 0,
+                  "target": [
+                    40,
+                    181
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      40,
+                      181,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      40,
+                      181,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 1,
+                  "generation": 1,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 2,
+                  "generation": 2,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 3,
+                  "generation": 3,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "goal": [
+                39,
+                180
+              ],
+              "status": "ok",
+              "path": [
+                {
+                  "x": 40,
+                  "y": 180
+                },
+                {
+                  "x": 39,
+                  "y": 180
+                }
+              ],
+              "target": {
+                "x": 39,
+                "y": 180
+              },
+              "shortened": false,
+              "interior": true,
+              "accepted01": true,
+              "traces": [
+                {
+                  "slot": 0,
+                  "generation": 0,
+                  "target": [
+                    39,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      39,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      39,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 1,
+                  "generation": 1,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 2,
+                  "generation": 2,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 3,
+                  "generation": 3,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "goal": [
+                40,
+                179
+              ],
+              "status": "ok",
+              "path": [
+                {
+                  "x": 40,
+                  "y": 180
+                },
+                {
+                  "x": 40,
+                  "y": 179
+                }
+              ],
+              "target": {
+                "x": 40,
+                "y": 179
+              },
+              "shortened": false,
+              "interior": true,
+              "accepted01": true,
+              "traces": [
+                {
+                  "slot": 0,
+                  "generation": 0,
+                  "target": [
+                    40,
+                    179
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      40,
+                      179,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      40,
+                      179,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 1,
+                  "generation": 1,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 2,
+                  "generation": 2,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 3,
+                  "generation": 3,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                }
+              ]
+            }
+          ],
+          "shortMotionGeometryOnly": [
+            {
+              "goal": [
+                41,
+                180
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                39,
+                180
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                40,
+                181
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                40,
+                179
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                41,
+                181
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                39,
+                181
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                41,
+                179
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                39,
+                179
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                42,
+                180
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                38,
+                180
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                40,
+                182
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                40,
+                178
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                42,
+                182
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                38,
+                182
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                42,
+                178
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                38,
+                178
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            }
+          ]
+        },
+        {
+          "step": "failed_current",
+          "epoch": 618,
+          "collisionRevision": 2,
+          "collisionFlagsSha256": "b3cc92ca0d2cb08b1ef9e9661491b05c03917f911fae10fbedf7a65fc4f8c6c5",
+          "collisionMetadataSha256": "72eae77f1ed5a122a4892de16eae5208318eab941f8561582a8ca24bd59acdcc",
+          "storeKeys": [
+            "projection",
+            "flags",
+            "metadata"
+          ],
+          "wrongEpochGate": false,
+          "correctEpochGate": true,
+          "ownerCell": [
+            40,
+            180
+          ],
+          "ownerMeta": 0,
+          "ownerRosterRevision": 29,
+          "slots": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "four": [
+            {
+              "goal": [
+                41,
+                180
+              ],
+              "status": "ok",
+              "path": [
+                {
+                  "x": 40,
+                  "y": 180
+                },
+                {
+                  "x": 41,
+                  "y": 180
+                }
+              ],
+              "target": {
+                "x": 41,
+                "y": 180
+              },
+              "shortened": false,
+              "interior": true,
+              "accepted01": true,
+              "traces": [
+                {
+                  "slot": 0,
+                  "generation": 0,
+                  "target": [
+                    41,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      41,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      41,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 1,
+                  "generation": 1,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 2,
+                  "generation": 2,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 3,
+                  "generation": 3,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "goal": [
+                40,
+                181
+              ],
+              "status": "ok",
+              "path": [
+                {
+                  "x": 40,
+                  "y": 180
+                },
+                {
+                  "x": 40,
+                  "y": 181
+                }
+              ],
+              "target": {
+                "x": 40,
+                "y": 181
+              },
+              "shortened": false,
+              "interior": true,
+              "accepted01": true,
+              "traces": [
+                {
+                  "slot": 0,
+                  "generation": 0,
+                  "target": [
+                    40,
+                    181
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      40,
+                      181,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      40,
+                      181,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 1,
+                  "generation": 1,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 2,
+                  "generation": 2,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 3,
+                  "generation": 3,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "goal": [
+                39,
+                180
+              ],
+              "status": "ok",
+              "path": [
+                {
+                  "x": 40,
+                  "y": 180
+                },
+                {
+                  "x": 39,
+                  "y": 180
+                }
+              ],
+              "target": {
+                "x": 39,
+                "y": 180
+              },
+              "shortened": false,
+              "interior": true,
+              "accepted01": true,
+              "traces": [
+                {
+                  "slot": 0,
+                  "generation": 0,
+                  "target": [
+                    39,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      39,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      39,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 1,
+                  "generation": 1,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 2,
+                  "generation": 2,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 3,
+                  "generation": 3,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "goal": [
+                40,
+                179
+              ],
+              "status": "ok",
+              "path": [
+                {
+                  "x": 40,
+                  "y": 180
+                },
+                {
+                  "x": 40,
+                  "y": 179
+                }
+              ],
+              "target": {
+                "x": 40,
+                "y": 179
+              },
+              "shortened": false,
+              "interior": true,
+              "accepted01": true,
+              "traces": [
+                {
+                  "slot": 0,
+                  "generation": 0,
+                  "target": [
+                    40,
+                    179
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      40,
+                      179,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ],
+                    [
+                      40,
+                      179,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 1,
+                  "generation": 1,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 2,
+                  "generation": 2,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "slot": 3,
+                  "generation": 3,
+                  "target": [
+                    40,
+                    180
+                  ],
+                  "localStatus": "ok",
+                  "reportedStatus": "ok",
+                  "localPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ],
+                  "reportedPath": [
+                    [
+                      40,
+                      180,
+                      0
+                    ]
+                  ]
+                }
+              ]
+            }
+          ],
+          "shortMotionGeometryOnly": [
+            {
+              "goal": [
+                41,
+                180
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                39,
+                180
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                40,
+                181
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                40,
+                179
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                41,
+                181
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                39,
+                181
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                41,
+                179
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                39,
+                179
+              ],
+              "status": "ok",
+              "pathLength": 2,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                42,
+                180
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                38,
+                180
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                40,
+                182
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                40,
+                178
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                42,
+                182
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                38,
+                182
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                42,
+                178
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            },
+            {
+              "goal": [
+                38,
+                178
+              ],
+              "status": "ok",
+              "pathLength": 3,
+              "interior": true,
+              "acceptedGeometry": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
