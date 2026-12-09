@@ -85,3 +85,7 @@ HTTP顺序仅login、选角、一次area-heal、resync、logout。正常offline4
 |ZoneServer.asm|dbe1821a4583aade4e683a6f4bb54a0e67f5abb2d42d6472a5305c8b7d524dea|
 
 独有var仅 `var/t870/replay.py`（5864字节，02fde6c9a4d270dc91a78c94ef4f810454f485ec8d923001782d394a209c3b99）和 `var/t870/replay.json`（87225字节，fd9413e7344228fdcdc7c53d43846b75265be5b1d92b04ddbe7288dfc3f46f1e）。root归档后方可清理。
+
+## root补充历史覆盖边界 · T874起点
+
+本文有限输入为actual01与T867；仓库另有较新的T747 actual02及root-verification-02、selected-save-01，应一并复用：374治疗后直接正常offline375、376首67仍41289/334、377后SQL41301/346。普通退出也回退已经实测，不能再以“普通退出是否回退”重复立项。仍缺第一次正常退出后且首次重登前的SQL/加载边界。root下一有限调查T874核已有证据和加载基础上限夹值假设，不重复消费。原报告保持其输入范围，新增证据索引不伪称本文当时已读。
