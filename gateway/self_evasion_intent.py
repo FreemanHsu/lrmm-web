@@ -14,7 +14,7 @@ def integer(value, low, high):
 class SelfEffect:
     def __init__(self, request_id, entity_id, barrier, *, mp, cost, effect, max_mp,
                  skill, level, kind='self_effect'):
-        from skill_family_profiles import original_profile
+        from self_effect_candidates import original_profile
         if (original_profile(skill, level) is None
                 or kind not in ('self_effect', 'self_evasion')
                 or kind == 'self_evasion' and (skill, level) != (1, 1)):

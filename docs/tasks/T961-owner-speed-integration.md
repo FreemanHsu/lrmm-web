@@ -15,3 +15,7 @@ T962短期任务只独立28纯候选profile/配置校验/双槽前置与窄单�
 三级candidate.session_parameters与既有接口同七字段：skill/level/target=self/mp_cost/effect/cooldown_ms/duration_ms；不由HTTP指定目标或配置。28profile配置包括positive2完整原Property，与旧positive1分离。双槽前置检查当前完整effect snapshot，并拒绝任意skill占用12或13、重复/非法结构。
 
 首次实服必须fresh完整唯一28行核等级、活着且MP足够、完整66中双槽空、完整资产和动作/连接守卫。无学习/分配/道具/攻击。8分钟是名义值，不能本地移除效果；先验三证、正常刷新零重发，必要恢复只核新66状态与资产，不用恢复补旧ACK。45自然结束、互斥/覆盖、失败/14、攻击节奏、完整原视听、Windows及存档长期性分别保留欠项。复用已有有限self-effect工具，不另造整套驱动。
+
+## root公共集成与离线验收
+
+T962 b1410d36、T963 1142355d顺序集成。root新增独立candidate selector与verified provider，公共session/client/standalone只显式28分支，旧provider保持。123相关后端通过；正常Chrome25检查、三级F1/取消/双槽/三证/结束与迟到/历史以及移动视口通过，root目视3级面板。前两次测试夹具/断言错误原日志保留；45结束后历史确认与当前效果严格分离。证据evidence/t961-root；当前尚未重载、无真实28施放。

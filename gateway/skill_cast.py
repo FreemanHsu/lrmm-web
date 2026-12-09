@@ -32,8 +32,8 @@ def self_evasion_request(entity: int, identity: bytes) -> bytes:
 
 
 def self_effect_request(entity: int, identity: bytes, skill: int) -> bytes:
-    """Bounded family1/2/3/7, self only; encoding never grants permission."""
-    if type(skill) is not int or skill not in (1, 2, 3, 7):
+    """Bounded family1/2/3/7/28, self only; encoding never grants permission."""
+    if type(skill) is not int or skill not in (1, 2, 3, 7, 28):
         raise ValueError('Invalid self-effect skill')
     if type(entity) is not int or not 0 <= entity <= 1023:
         raise ValueError('Invalid self-effect entity')

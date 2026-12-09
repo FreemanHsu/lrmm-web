@@ -1,0 +1,20 @@
+{
+  "status": "offline_acceptance_passed",
+  "actual_game_server": false,
+  "backend_tests": 123,
+  "browser_checks": 25,
+  "browser_status": "passed",
+  "visual_review": "root inspected level3 active screenshot:70MP,8min nominal,25s cooldown,server-owned state,no local speed estimate",
+  "failures_preserved": [
+    "01:fixture async setup alias and legacy capability count assumptions",
+    "02:incorrect expectation that45end prevents historical receipt confirmation; corrected assertion retains empty current effect"
+  ],
+  "runtime": "old gateway not yet reloaded; no28cast",
+  "limits": [
+    "no real28cast",
+    "no natural45end",
+    "no attack interval measurement",
+    "no original28 visuals/Windows",
+    "pet vital persistence remains unresolved"
+  ]
+}

@@ -10,7 +10,7 @@ from skill_cast import self_effect_request
 
 class SelfEffectCodecTests(unittest.TestCase):
     def test_bounded_private_wire_shape_and_invalid_arguments(self):
-        for skill in (1, 2, 3, 7):
+        for skill in (1, 2, 3, 7, 28):
             self.assertEqual(self_effect_request(22, b'FAKE!', skill),
                              bytes([0x98, 3, skill, 3, 22, 0])+b'FAKE!')
         for skill in (True, 1.0, None, 0, 4, 5, 6, 8, 31, 256):
@@ -35,11 +35,11 @@ class SelfEffectClientTests(unittest.IsolatedAsyncioTestCase):
     async def test_each_skill_uses_only_current_client_private_identity(self):
         first, one, _, _ = await self.launch(uid=b'ONE!', slot=2)
         second, two, _, _ = await self.launch(uid=b'TWO!', slot=1)
-        for skill in (1, 2, 3, 7):
+        for skill in (1, 2, 3, 7, 28):
             await first.send_self_effect_guarded(22, skill, lambda: True)
             await second.send_self_effect_guarded(23, skill, lambda: True)
-        self.assertEqual(self.heals(one), [self_effect_request(22, b'ONE!\x02', skill) for skill in (1, 2, 3, 7)])
-        self.assertEqual(self.heals(two), [self_effect_request(23, b'TWO!\x01', skill) for skill in (1, 2, 3, 7)])
+        self.assertEqual(self.heals(one), [self_effect_request(22, b'ONE!\x02', skill) for skill in (1, 2, 3, 7, 28)])
+        self.assertEqual(self.heals(two), [self_effect_request(23, b'TWO!\x01', skill) for skill in (1, 2, 3, 7, 28)])
         self.assertNotIn('ONE!', repr(self.trace))
         self.assertNotIn('TWO!', repr(self.trace))
 

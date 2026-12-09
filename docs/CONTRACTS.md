@@ -1,3 +1,7 @@
+## T961 当前速攻术28本人接口
+
+独立owner_speed_profiles与owner_speed_verified绑定t961-speed-configuration三等级当前配置，旧T697 provider不扩许可。显式self_effect_candidates仅1/2/3/7/28，复用self_effect、/api/skill/self-effect和原私有本人身份/共享锁/冷却。28仅1..3级，MP50/60/70、效果13、名义持续240000/360000/480000、CD15000/20000/25000；fresh完整效果12和13同时为空才准发。任意skill占任一槽均拒绝；等级/MP/当前身份仍重新核对。MP+匹配99(1)+45开始三证确认；45结束先到不禁止迟到MP确认历史收据，但不能重开状态。新66不补旧ACK，刷新不补发。离线检查不等于实服，攻击间隔/完整表现另验。
+
 <a id="current-contract-index"></a>
 
 ## 2026-12-09本批覆盖说明

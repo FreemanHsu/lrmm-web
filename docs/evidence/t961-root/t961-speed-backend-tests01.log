@@ -1,0 +1,140 @@
+...........EEEEEEE................................Executing <Task finished name='Task-154' coro=<SelfHealSessionTests.test_invalid_vitals_death_and_mp_gate() done, defined at /Users/jun/Repos/lrmm-web/tests/unit/test_selfheal_session.py:241> result=None created at /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:109> took 0.148 seconds
+......................................................................F.
+======================================================================
+ERROR: test_both_opposition_slots_block_any_skill_and_empty_after45_allows (test_owner_speed_session.OwnerSpeedSessionTests.test_both_opposition_slots_block_any_skill_and_empty_after45_allows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_owner_speed_session.py", line 44, in asyncSetUp
+    await fixture.SelfEffectSessionTests.asyncSetUp(self)
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_self_effect_session.py", line 56, in asyncSetUp
+    await self.asyncSetUpBase()
+          ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'OwnerSpeedSessionTests' object has no attribute 'asyncSetUpBase'. Did you mean: 'asyncSetUp'?
+
+======================================================================
+ERROR: test_config_unknown_duplicate_skill_and_http_target_are_zero_writes (test_owner_speed_session.OwnerSpeedSessionTests.test_config_unknown_duplicate_skill_and_http_target_are_zero_writes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_owner_speed_session.py", line 44, in asyncSetUp
+    await fixture.SelfEffectSessionTests.asyncSetUp(self)
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_self_effect_session.py", line 56, in asyncSetUp
+    await self.asyncSetUpBase()
+          ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'OwnerSpeedSessionTests' object has no attribute 'asyncSetUpBase'. Did you mean: 'asyncSetUp'?
+
+======================================================================
+ERROR: test_missing45_and_recovery66_never_complete_old_receipt (test_owner_speed_session.OwnerSpeedSessionTests.test_missing45_and_recovery66_never_complete_old_receipt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_owner_speed_session.py", line 44, in asyncSetUp
+    await fixture.SelfEffectSessionTests.asyncSetUp(self)
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_self_effect_session.py", line 56, in asyncSetUp
+    await self.asyncSetUpBase()
+          ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'OwnerSpeedSessionTests' object has no attribute 'asyncSetUpBase'. Did you mean: 'asyncSetUp'?
+
+======================================================================
+ERROR: test_opposition_start_during_real_write_lock_is_zero98 (test_owner_speed_session.OwnerSpeedSessionTests.test_opposition_start_during_real_write_lock_is_zero98)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_owner_speed_session.py", line 44, in asyncSetUp
+    await fixture.SelfEffectSessionTests.asyncSetUp(self)
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_self_effect_session.py", line 56, in asyncSetUp
+    await self.asyncSetUpBase()
+          ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'OwnerSpeedSessionTests' object has no attribute 'asyncSetUpBase'. Did you mean: 'asyncSetUp'?
+
+======================================================================
+ERROR: test_shared_pending_blocks_existing_self_and_target_families (test_owner_speed_session.OwnerSpeedSessionTests.test_shared_pending_blocks_existing_self_and_target_families)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_owner_speed_session.py", line 44, in asyncSetUp
+    await fixture.SelfEffectSessionTests.asyncSetUp(self)
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_self_effect_session.py", line 56, in asyncSetUp
+    await self.asyncSetUpBase()
+          ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'OwnerSpeedSessionTests' object has no attribute 'asyncSetUpBase'. Did you mean: 'asyncSetUp'?
+
+======================================================================
+ERROR: test_three_levels_all_orders_require_triple_evidence_and_cache_one_write (test_owner_speed_session.OwnerSpeedSessionTests.test_three_levels_all_orders_require_triple_evidence_and_cache_one_write)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_owner_speed_session.py", line 44, in asyncSetUp
+    await fixture.SelfEffectSessionTests.asyncSetUp(self)
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_self_effect_session.py", line 56, in asyncSetUp
+    await self.asyncSetUpBase()
+          ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'OwnerSpeedSessionTests' object has no attribute 'asyncSetUpBase'. Did you mean: 'asyncSetUp'?
+
+======================================================================
+ERROR: test_wrong_alarm_and_end_before_late_mp_cannot_reopen (test_owner_speed_session.OwnerSpeedSessionTests.test_wrong_alarm_and_end_before_late_mp_cannot_reopen)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_owner_speed_session.py", line 44, in asyncSetUp
+    await fixture.SelfEffectSessionTests.asyncSetUp(self)
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_self_effect_session.py", line 56, in asyncSetUp
+    await self.asyncSetUpBase()
+          ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'OwnerSpeedSessionTests' object has no attribute 'asyncSetUpBase'. Did you mean: 'asyncSetUp'?
+
+======================================================================
+FAIL: test_production_provider_snapshot_api_and_triple_receipt (test_self_effect_integration.SelfEffectIntegrationTests.test_production_provider_snapshot_api_and_triple_receipt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_self_effect_integration.py", line 18, in test_production_provider_snapshot_api_and_triple_receipt
+    self.assertEqual(len(self.b.state()['self_effect_capabilities']['profiles']),24)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 27 != 24
+
+----------------------------------------------------------------------
+Ran 122 tests in 2.448s
+
+FAILED (failures=1, errors=7)

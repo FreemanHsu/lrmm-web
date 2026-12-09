@@ -23,6 +23,7 @@ from area_stun_profiles import profile as area_stun_profile
 from area_heal_profiles import profile as area_heal_profile
 from area_damage_profiles import profile as area_damage_profile
 from self_effect_profiles import profile as self_effect_profile
+from owner_speed_verified import profile as owner_speed_profile
 from evasion_profile import profile as evasion_profile
 from skill_effect_session import SkillEffectSession
 from shop_session import ShopSession,shop_capabilities
@@ -233,6 +234,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
  def _pet_heal_profile(self):
   return pet_heal_profile()
  def _self_effect_profile(self,skill,level):
+  if type(skill) is int and skill==28:return owner_speed_profile(skill,level)
   return self_effect_profile(skill,level)
  def _skill_learning_profile(self,skill):
   return skill_learning_profile(skill)

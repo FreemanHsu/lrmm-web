@@ -54,7 +54,7 @@ class SelfEffectSessionTests(unittest.IsolatedAsyncioTestCase):
 
     async def asyncSetUp(self):
         await self.asyncSetUpBase()
-        self.b._self_effect_profile = lambda skill, level: original_profile(skill, level).session_parameters()
+        self.b._self_effect_profile = lambda skill, level: (p.session_parameters() if (p:=original_profile(skill, level)) is not None else None)
         async def send(entity, skill, guard):
             def recorded():
                 if not guard():

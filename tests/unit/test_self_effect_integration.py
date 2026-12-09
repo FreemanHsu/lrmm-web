@@ -15,7 +15,7 @@ class SelfEffectIntegrationTests(unittest.IsolatedAsyncioTestCase):
     confirm=fixture.SelfEffectSessionTests.confirm
     async def test_production_provider_snapshot_api_and_triple_receipt(self):
         del self.b._self_effect_profile
-        self.assertEqual(len(self.b.state()['self_effect_capabilities']['profiles']),24)
+        self.assertEqual(len(self.b.state()['self_effect_capabilities']['profiles']),27)
         result=await self.b.api_post('/api/skill/self-effect',self.obj)
         self.assertEqual(result['kind'],'self_effect');self.assertEqual(result['status'],'pending')
         await self.confirm();self.assertEqual(self.b.world['skill_operation']['status'],'confirmed')

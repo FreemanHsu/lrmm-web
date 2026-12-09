@@ -10,7 +10,7 @@ import re
 from client import ProtocolError
 from pet_summon_session import SAFE_INTEGER, strict_equal
 from self_evasion_intent import SelfEffect, SelfEvasion
-from skill_family_profiles import original_profile, effect_slot_available
+from self_effect_candidates import original_profile, effect_slot_available, SKILLS
 from skill_cast import skill_alarm
 from skill_effects import reduce_skill_effects
 from skill_session import SkillSession
@@ -47,7 +47,7 @@ class SelfEvasionSession(SkillSession):
     def self_effect_capability_view(self):
         # Configuration availability is not permission or proof of learning.
         profiles = []
-        for skill in (1, 2, 3, 7):
+        for skill in SKILLS:
             for level in range(1, 8):
                 value = self._self_effect_verified_profile(skill, level)
                 if value is not None:
