@@ -103,3 +103,4 @@ web/*
 !web/area-damage-presentation.js
 
 !web/pet543-renderer.js
+!web/owner-weaken-presentation.js
