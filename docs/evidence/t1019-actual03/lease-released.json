@@ -1,0 +1,46 @@
+{
+  "owner": "root",
+  "status": "released",
+  "character": "1707120702",
+  "slot": 2,
+  "purpose": "T1019 recall-only recovery of current active208; optional120 seconds authority-only natural wait",
+  "source_commit": "8f2bd8abc297f867e316f94e54660a7784844714",
+  "loaded_gateway_commit": "8f2bd8abc297f867e316f94e54660a7784844714",
+  "gateway_pid": 70750,
+  "ssh_pid": 70749,
+  "session": 61457,
+  "before_offline_epoch": 670,
+  "offline_state_sha256": "a19b9dc134babb2cd58838c9896fa26bd25e9be02feed594feaa79ec956703f3",
+  "account_ref": "configured test account (not emitted)",
+  "expected_end": "Zero attack/move/summon/consumption; up to120 seconds read-only natural wait, one recall and one resync then normal logout; vitals differences recorded without complete-save claim",
+  "started_at_utc": "2026-12-09T14:44:09.823644+00:00",
+  "before": {
+    "level": 16,
+    "experience": "25700",
+    "map": "023",
+    "gold": 771112,
+    "active0": {
+      "resource": 208,
+      "level": 17,
+      "experience": "31869",
+      "hp": 71,
+      "max_hp": 143,
+      "mp": 21,
+      "max_mp": 52
+    },
+    "pockets": 5
+  },
+  "before_owned_close": {
+    "epoch": 669,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "ended_offline_epoch": 672,
+  "released_at_utc": "2026-12-09T14:45:50.212583+00:00",
+  "root_review": "var/t1019-actual03/root-review.json",
+  "outcome": "Zero business. Exact growth/currentHPMP loaded. Known pocketorigin3 to active67budget0 guarded stop; normaloffline672. New fresh baseline signed without rewriting original records."
+}

@@ -1,0 +1,26 @@
+{
+  "status": "verified_slot2_recall_baseline",
+  "report_sha256": "b7514e57e7284b19923b789095fa1664488e33a72c30963fa9eea456b6d30300",
+  "source_commit": "4b8aa1cb355e3e22067db84057900ad312dc34a0",
+  "baseline_step": "before_owned_cleanup",
+  "baseline_state_sha256": "ffca6f70ffc3a7a28965f439c09def6a71901f57234baddc2239468f738f04b4",
+  "terminal_state_sha256": "412de199258fecdc77875c28b463a7cdc63d104ab0e1db3534d2a88f437765a2",
+  "full_other_assets_verified": true,
+  "raw_replay_verified": true,
+  "normal_close_verified": true,
+  "allow_current_vitals_for_recall_only": true,
+  "allowed_vital_fields": {
+    "owner": [
+      "hp",
+      "stats[10]",
+      "stats[11]"
+    ],
+    "active0_208": [
+      "hp",
+      "stats[10]",
+      "stats[11]"
+    ]
+  },
+  "forbidden": "No attack/move/summon/pickup/skill/consumption; max stats and all other assets exact; differences retained and no complete-save claim",
+  "root_review_sha256": "cd76cf781d8d40cf94ee60b5886b986ed425a863dabc8842316ca7be083cc57a"
+}

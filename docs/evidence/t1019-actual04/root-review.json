@@ -1,0 +1,41 @@
+{
+  "status": "verified_slot2_growth_baseline",
+  "report_sha256": "5f87f4dc1567ab67d763e65e978023c5553649815b8379d88900a5f0da5ca66d",
+  "source_commit": "8f2bd8abc297f867e316f94e54660a7784844714",
+  "baseline_step": "before_normal_close",
+  "baseline_state_sha256": "c255ecc7883a25a560fef60ba5b15a160d5bfb1a68e0e177777dee88277704f2",
+  "full_other_assets_verified": true,
+  "raw_replay_verified": true,
+  "normal_close_verified": true,
+  "recall_confirmed": true,
+  "owned_recovery_verified": true,
+  "natural_wait": {
+    "elapsed": 102.10902624996379,
+    "zero_POST": true,
+    "actual_final_stats": [
+      143,
+      52,
+      143,
+      52
+    ]
+  },
+  "raw_sha256": "aef6a219a6941aed193ea8a33780eef3984c648944eafd0fb2d10c1bda90ed66",
+  "owner_level": 16,
+  "owner_xp": "25700",
+  "pet_level": 17,
+  "pet_xp": "31869",
+  "pet_stats": [
+    143,
+    52,
+    143,
+    52
+  ],
+  "owner_cell": [
+    180,
+    122
+  ],
+  "fresh_epoch": 673,
+  "recovery_epoch": 674,
+  "offline_epoch": 675,
+  "save_claim": "Only these actual full assets/current208 HPMP at this recall and owned recovery; prior cross-entry vitals debt remains unresolved"
+}
