@@ -1,0 +1,17 @@
+fatal: path 'web/npc-assets.js' exists on disk, but not in '7571b8a4f184a896af58a295e8f340a495fcec32'
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1103_deployment.py", line 41, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1103_deployment.py", line 29, in main
+    assert hashlib.sha256(subprocess.check_output(['git','show',head+':web/'+p],cwd=ROOT)).hexdigest()==disk
+                          ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 473, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               **kwargs).stdout
+               ^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['git', 'show', '7571b8a4f184a896af58a295e8f340a495fcec32:web/npc-assets.js']' returned non-zero exit status 128.

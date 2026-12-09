@@ -1,0 +1,666 @@
+{
+  "authentication_zone_send_metadata": {
+    "774:100": 1,
+    "774:105": 1,
+    "775:100": 1,
+    "775:105": 1
+  },
+  "unique_rx_tuples": 53,
+  "duplicate_capture_rows": [
+    {
+      "epoch": 774,
+      "received_ms": 2284249462.178625,
+      "data": "460800",
+      "count": 2
+    },
+    {
+      "epoch": 775,
+      "received_ms": 2284261110.361,
+      "data": "460800",
+      "count": 2
+    }
+  ],
+  "prior772_to_fresh774_complete_assets_and_120B_equal": true,
+  "status": "verified_finite_delayed_F_purchase_use_recovery_close",
+  "original_status": "observed_delayed_F_item_recovery_requires_root_review",
+  "source_audit": {
+    "driver_commit": "b51ce52e7655168b9c79600f0336f777f1d0307c",
+    "backend_commit": "22b9927d626a81e1ca567eb329c80365268f6f71",
+    "source_count": 537,
+    "tracked": 523,
+    "frozen_untracked": 14,
+    "current_changes": [],
+    "backend_count": 205
+  },
+  "snapshot_checks": [
+    {
+      "step": "quick_item_fresh",
+      "epoch": 774,
+      "bridge_ms": 2284250759.951125,
+      "raw_count": 25,
+      "pet_revision": 6,
+      "gold": 8004676,
+      "owner_vitals": [
+        73,
+        15,
+        73,
+        15
+      ],
+      "pocket_items": 18
+    },
+    {
+      "step": "quick_item_approach_0",
+      "epoch": 774,
+      "bridge_ms": 2284250897.284291,
+      "raw_count": 25,
+      "pet_revision": 6,
+      "gold": 8004676,
+      "owner_vitals": [
+        73,
+        15,
+        73,
+        15
+      ],
+      "pocket_items": 18
+    },
+    {
+      "step": "quick_item_before_open",
+      "epoch": 774,
+      "bridge_ms": 2284251030.5905,
+      "raw_count": 25,
+      "pet_revision": 6,
+      "gold": 8004676,
+      "owner_vitals": [
+        73,
+        15,
+        73,
+        15
+      ],
+      "pocket_items": 18
+    },
+    {
+      "step": "quick_item_catalog",
+      "epoch": 774,
+      "bridge_ms": 2284251382.745958,
+      "raw_count": 26,
+      "pet_revision": 6,
+      "gold": 8004676,
+      "owner_vitals": [
+        73,
+        15,
+        73,
+        15
+      ],
+      "pocket_items": 18
+    },
+    {
+      "step": "quick_item_before_buy",
+      "epoch": 774,
+      "bridge_ms": 2284251919.834958,
+      "raw_count": 26,
+      "pet_revision": 6,
+      "gold": 8004676,
+      "owner_vitals": [
+        73,
+        15,
+        73,
+        15
+      ],
+      "pocket_items": 18
+    },
+    {
+      "step": "quick_item_purchase_result",
+      "epoch": 774,
+      "bridge_ms": 2284252436.030541,
+      "raw_count": 28,
+      "pet_revision": 6,
+      "gold": 8004626,
+      "owner_vitals": [
+        73,
+        15,
+        73,
+        15
+      ],
+      "pocket_items": 19
+    },
+    {
+      "step": "quick_item_purchased_assets",
+      "epoch": 774,
+      "bridge_ms": 2284252436.030541,
+      "raw_count": 28,
+      "pet_revision": 6,
+      "gold": 8004626,
+      "owner_vitals": [
+        73,
+        15,
+        73,
+        15
+      ],
+      "pocket_items": 19
+    },
+    {
+      "step": "quick_item_shop_closed",
+      "epoch": 774,
+      "bridge_ms": 2284252860.04,
+      "raw_count": 28,
+      "pet_revision": 6,
+      "gold": 8004626,
+      "owner_vitals": [
+        73,
+        15,
+        73,
+        15
+      ],
+      "pocket_items": 19
+    },
+    {
+      "step": "quick_item_selected_assets",
+      "epoch": 774,
+      "bridge_ms": 2284253033.405958,
+      "raw_count": 28,
+      "pet_revision": 6,
+      "gold": 8004626,
+      "owner_vitals": [
+        73,
+        15,
+        73,
+        15
+      ],
+      "pocket_items": 19
+    },
+    {
+      "step": "quick_item_before_use",
+      "epoch": 774,
+      "bridge_ms": 2284253553.797708,
+      "raw_count": 28,
+      "pet_revision": 6,
+      "gold": 8004626,
+      "owner_vitals": [
+        73,
+        15,
+        73,
+        15
+      ],
+      "pocket_items": 19
+    },
+    {
+      "step": "quick_item_result",
+      "epoch": 774,
+      "bridge_ms": 2284254319.167166,
+      "raw_count": 30,
+      "pet_revision": 6,
+      "gold": 8004626,
+      "owner_vitals": [
+        73,
+        15,
+        73,
+        15
+      ],
+      "pocket_items": 18
+    },
+    {
+      "step": "quick_item_confirmed_assets",
+      "epoch": 774,
+      "bridge_ms": 2284254319.167166,
+      "raw_count": 30,
+      "pet_revision": 6,
+      "gold": 8004626,
+      "owner_vitals": [
+        73,
+        15,
+        73,
+        15
+      ],
+      "pocket_items": 18
+    },
+    {
+      "step": "quick_item_hard_reload",
+      "epoch": 774,
+      "bridge_ms": 2284258777.586916,
+      "raw_count": 30,
+      "pet_revision": 6,
+      "gold": 8004626,
+      "owner_vitals": [
+        73,
+        15,
+        73,
+        15
+      ],
+      "pocket_items": 18
+    },
+    {
+      "step": "quick_item_before_resync",
+      "epoch": 774,
+      "bridge_ms": 2284258955.93925,
+      "raw_count": 30,
+      "pet_revision": 6,
+      "gold": 8004626,
+      "owner_vitals": [
+        73,
+        15,
+        73,
+        15
+      ],
+      "pocket_items": 18
+    },
+    {
+      "step": "quick_item_recovered",
+      "epoch": 775,
+      "bridge_ms": 2284261414.218416,
+      "raw_count": 25,
+      "pet_revision": 6,
+      "gold": 8004626,
+      "owner_vitals": [
+        73,
+        15,
+        73,
+        15
+      ],
+      "pocket_items": 18
+    },
+    {
+      "step": "quick_item_recovered_assets",
+      "epoch": 775,
+      "bridge_ms": 2284261414.218416,
+      "raw_count": 25,
+      "pet_revision": 6,
+      "gold": 8004626,
+      "owner_vitals": [
+        73,
+        15,
+        73,
+        15
+      ],
+      "pocket_items": 18
+    },
+    {
+      "step": "quick_item_before_close",
+      "epoch": 775,
+      "bridge_ms": 2284262535.325166,
+      "raw_count": 25,
+      "pet_revision": 6,
+      "gold": 8004626,
+      "owner_vitals": [
+        73,
+        15,
+        73,
+        15
+      ],
+      "pocket_items": 18
+    }
+  ],
+  "packet_count": 55,
+  "packet_counts": {
+    "774:66": 1,
+    "774:43": 1,
+    "774:67": 6,
+    "774:68": 1,
+    "774:4a": 1,
+    "774:46": 2,
+    "774:44": 1,
+    "774:6a": 12,
+    "774:9c": 1,
+    "774:85": 2,
+    "774:be": 1,
+    "774:bd": 1,
+    "775:66": 1,
+    "775:43": 1,
+    "775:67": 6,
+    "775:68": 1,
+    "775:4a": 1,
+    "775:46": 2,
+    "775:44": 1,
+    "775:6a": 12
+  },
+  "purchase": {
+    "receipt": {
+      "kind": "shop_purchase",
+      "request_id": "83a9daeb-c9f3-418c-b931-07a372782216",
+      "item": 4376,
+      "quantity": 1,
+      "unit_price": 50,
+      "total_price": 50,
+      "profile_id": "ordinary-4376-v1",
+      "gold_before": 8004676,
+      "expected_gold_after": 8004626,
+      "inventory_observed": true,
+      "gold_observed": true,
+      "gold_received": true,
+      "slot": 13,
+      "status": "confirmed",
+      "epoch": 774,
+      "npc_key": "5:16",
+      "npc_resource": 90,
+      "catalog_revision": 1,
+      "catalog_slot": 10
+    },
+    "source85": [
+      "850d01181101000000000000000000"
+    ],
+    "goldBE": [
+      "be12247a00"
+    ],
+    "raw9D_captured": false
+  },
+  "use": {
+    "receipt": {
+      "kind": "use_stat",
+      "request_id": "77853840-917f-4ca8-9732-fb92814a0534",
+      "source_slot": 13,
+      "item": {
+        "slot": 13,
+        "item": 4376,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "profile_id": "ordinary-character-stat-delayed-v1",
+      "stat": "mp",
+      "stat_index": 11,
+      "state_before": {
+        "before": 15,
+        "maximum": 15,
+        "expected_after": 15
+      },
+      "observed": {
+        "source": true,
+        "stat": true,
+        "value": 15
+      },
+      "status": "confirmed"
+    },
+    "source85": [
+      "850d00"
+    ],
+    "owner_bd": [
+      "bd030b0f00"
+    ],
+    "send84": {
+      "evidence": "guarded exact HTTP intent plus zone:send:132 count delta=1",
+      "raw84_captured": false,
+      "source_slot": 13,
+      "target": 3
+    },
+    "causal_transaction_id_on_wire": false
+  },
+  "capability": {
+    "profile_id": "ordinary-character-stat-delayed-v1",
+    "item": 4376,
+    "name": "强力魔法药水",
+    "target": 3,
+    "quantity": 1,
+    "stat_index": 11,
+    "stat": "mp",
+    "maximum_stat": "max_mp",
+    "amount": 20,
+    "client_delay_ms": 231
+  },
+  "delay_events": [
+    {
+      "id": 467,
+      "type": "consumable_delay_state",
+      "epoch": 774,
+      "bridge_ms": 2284253917.805583,
+      "state": {
+        "profile_id": "same-item-client-delay-v1",
+        "epoch": 774,
+        "blocked_ms": 0,
+        "remaining_ms": {
+          "4376": 232
+        },
+        "capacity_remaining_ms": 0
+      }
+    },
+    {
+      "id": 468,
+      "type": "consumable_delay_state",
+      "epoch": 774,
+      "bridge_ms": 2284253917.966958,
+      "state": {
+        "profile_id": "same-item-client-delay-v1",
+        "epoch": 774,
+        "blocked_ms": 0,
+        "remaining_ms": {
+          "4376": 232
+        },
+        "capacity_remaining_ms": 0
+      }
+    }
+  ],
+  "pet_raw_changes": [],
+  "within_run_inventory_timers_changed": false,
+  "initial_auth": {
+    "context": {
+      "epoch": 774,
+      "retry": 1,
+      "last_close": {
+        "epoch": 772,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      }
+    },
+    "selection_id": 5,
+    "cleanup_only": false,
+    "manager_rejections": 0,
+    "authentication_timeouts": 0,
+    "events": [
+      {
+        "id": 367,
+        "type": "phase",
+        "epoch": 774,
+        "bridge_ms": 2284248901.950833,
+        "phase": "login",
+        "retry": 1
+      },
+      {
+        "id": 368,
+        "type": "protocol",
+        "epoch": 774,
+        "bridge_ms": 2284248905.541208,
+        "direction": "send",
+        "role": "login",
+        "opcode": 10,
+        "bytes": 5
+      },
+      {
+        "id": 369,
+        "type": "protocol",
+        "epoch": 774,
+        "bridge_ms": 2284248913.967541,
+        "direction": "receive",
+        "role": "login",
+        "opcode": 11,
+        "bytes": 1
+      },
+      {
+        "id": 370,
+        "type": "protocol",
+        "epoch": 774,
+        "bridge_ms": 2284248914.236125,
+        "direction": "send",
+        "role": "login",
+        "opcode": 21,
+        "bytes": 55
+      },
+      {
+        "id": 371,
+        "type": "protocol",
+        "epoch": 774,
+        "bridge_ms": 2284248942.115416,
+        "direction": "receive",
+        "role": "login",
+        "opcode": 22,
+        "bytes": 41
+      },
+      {
+        "id": 372,
+        "type": "protocol",
+        "epoch": 774,
+        "bridge_ms": 2284248942.404,
+        "direction": "send",
+        "role": "login",
+        "opcode": 27,
+        "bytes": 2
+      },
+      {
+        "id": 373,
+        "type": "protocol",
+        "epoch": 774,
+        "bridge_ms": 2284248946.058125,
+        "direction": "receive",
+        "role": "login",
+        "opcode": 28,
+        "bytes": 9
+      },
+      {
+        "id": 378,
+        "type": "phase",
+        "epoch": 774,
+        "bridge_ms": 2284248947.058,
+        "phase": "characters",
+        "retry": 1
+      },
+      {
+        "id": 379,
+        "type": "protocol",
+        "epoch": 774,
+        "bridge_ms": 2284248947.80675,
+        "direction": "send",
+        "role": "manager",
+        "opcode": 0,
+        "bytes": 45
+      },
+      {
+        "id": 380,
+        "type": "protocol",
+        "epoch": 774,
+        "bridge_ms": 2284248987.091708,
+        "direction": "receive",
+        "role": "manager",
+        "opcode": 7,
+        "bytes": 7
+      },
+      {
+        "id": 381,
+        "type": "protocol",
+        "epoch": 774,
+        "bridge_ms": 2284249005.059458,
+        "direction": "receive",
+        "role": "manager",
+        "opcode": 0,
+        "bytes": 2
+      },
+      {
+        "id": 382,
+        "type": "login_status",
+        "epoch": 774,
+        "bridge_ms": 2284249005.324083,
+        "stage": "manager_auth",
+        "shape": "valid",
+        "result": 1
+      },
+      {
+        "id": 383,
+        "type": "protocol",
+        "epoch": 774,
+        "bridge_ms": 2284249005.452458,
+        "direction": "send",
+        "role": "manager",
+        "opcode": 2,
+        "bytes": 1
+      },
+      {
+        "id": 384,
+        "type": "protocol",
+        "epoch": 774,
+        "bridge_ms": 2284249031.332791,
+        "direction": "receive",
+        "role": "manager",
+        "opcode": 2,
+        "bytes": 82
+      },
+      {
+        "id": 389,
+        "type": "phase",
+        "epoch": 774,
+        "bridge_ms": 2284249032.506666,
+        "phase": "selecting",
+        "retry": 1
+      },
+      {
+        "id": 390,
+        "type": "character_selection",
+        "epoch": 774,
+        "bridge_ms": 2284249032.868958,
+        "selection": {
+          "epoch": 774,
+          "selection_id": 5,
+          "status": "waiting"
+        }
+      }
+    ]
+  },
+  "recovery_auth": {
+    "accepted": true,
+    "epoch": 775,
+    "retry": 2,
+    "extra_used": false,
+    "actual_closes": {
+      "774": {
+        "epoch": 774,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      }
+    },
+    "manager_results": [
+      {
+        "epoch": 775,
+        "id": 507,
+        "result": 1
+      }
+    ],
+    "predecessor_close": {
+      "epoch": 774,
+      "complete": true,
+      "roles": [
+        "login",
+        "manager",
+        "zone"
+      ]
+    },
+    "goal": "online"
+  },
+  "normal_close": {
+    "epoch": 775,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "lease_status": "released",
+  "tail": {
+    "archive_equals_local_rx_through_terminal": true,
+    "last_rx_ms": 2284261295.586291,
+    "last_snapshot_ms": 2284262535.325166,
+    "terminal_ms": 2284263112.299958
+  },
+  "limits": [
+    "MP remained full15; not evidence of actual +20 recovery.",
+    "RX contains no outbound84/9D; exact requests and send counters prove unique sends.",
+    "No SQL/global save/general vitality persistence claim.",
+    "Pointer cancel and hard reload zeroPOST supported by guarded request list, counters and stored observations; no independent browser rerun."
+  ]
+}

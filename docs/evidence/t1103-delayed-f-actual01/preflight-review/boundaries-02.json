@@ -1,0 +1,72 @@
+[
+  {
+    "case": "normal600 lease positive",
+    "preflight_accepted": true,
+    "reason": "passed all execution preflight; stopped before creating output/browser"
+  },
+  {
+    "case": "issued attestation mismatch",
+    "preflight_accepted": false,
+    "reason": "Fresh exact600-second runtime"
+  },
+  {
+    "case": "boolean gateway pid",
+    "preflight_accepted": false,
+    "reason": "Fresh owned lease"
+  },
+  {
+    "case": "wrong lease gateway_pid",
+    "preflight_accepted": false,
+    "reason": "Fresh owned lease"
+  },
+  {
+    "case": "expiry one day despite600 budget",
+    "preflight_accepted": false,
+    "reason": "Fresh exact600-second runtime"
+  },
+  {
+    "case": "guard inherited_abort",
+    "events": [
+      "abort"
+    ],
+    "recovery_retained": false,
+    "resync_stages": [],
+    "resync_recorded": 0,
+    "errors": [
+      {
+        "type": "AssertionError",
+        "guard": "Intent differs from reviewed one-shot intent"
+      }
+    ]
+  },
+  {
+    "case": "guard continue_raises",
+    "events": [
+      "continue",
+      "abort"
+    ],
+    "recovery_retained": true,
+    "resync_stages": [
+      "post_resync"
+    ],
+    "resync_recorded": 1,
+    "errors": [
+      {
+        "type": "OSError",
+        "guard": ""
+      }
+    ]
+  },
+  {
+    "case": "guard normal_continue",
+    "events": [
+      "continue"
+    ],
+    "recovery_retained": true,
+    "resync_stages": [
+      "post_resync"
+    ],
+    "resync_recorded": 1,
+    "errors": []
+  }
+]

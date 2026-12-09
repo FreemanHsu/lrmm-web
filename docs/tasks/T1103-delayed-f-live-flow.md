@@ -91,3 +91,14 @@ root boundary新增阶段：`before_move(fresh,s)` / `after_move(s,after)`，`be
 - `var/t1103/unit-03.log`：`740a41264630d8d5f2158b5737656d98cf0186ff4bdfa4abd5c50104bc3e729b`
 
 仅四个授权文件交付；var/t1103指纹与全部原始日志保留。无HTTP/Chrome/SQL/实服/进程/共享缓存写，无主库或旧树改动。root集成/封装/运行前独审，子任务有限commit后停止。
+
+
+## root集成与首次实际（原包独审已完成）
+
+660e1f0已顺序集成为b51ce52e，root主库29项相关离线通过，未重复整套8035默认回归。T1105有限15例审查发现并在实服前修正：普通move没有UI UUID；历史六宠必须全120B核；业务资产失败不能阻断已证明自有连接的正常cleanup adopt；lease须精确600秒及gateway PID绑定。原反例与修后probe保留，不当作产品实服失败。静态验收两次工具假设错误（虚构文件名/把生成缓存当git blob）原件保留；修后205backend/274cache/26HTTP核同，零游戏写。
+
+root封装SHA f29eb6309155d9b09423895a3f77b6b3519f903835ab95793c712aef61895175。源b51ce52e，后端22b9927d、网关53029/SSH53028。774正常选slot2，在原有位置(88,113)完整reported-near允许NPC90，零移动。当前9C slot10真实单价50；正常预览取消后唯一9D买1到首空13、GP8004676→8004626、原85+BE双证。正常F1绑定4376、Digit1单选主人，pointer预览取消零POST；唯一F1原85=850d00与BD=bd030b0f00，当前收据confirmed。主人当时满MP15，只确认消费，不称回复20。
+
+观察到两个真实同epoch delay_state事件remaining4376=232（配置231；不声明严格计时误差或容量边界通过）。硬刷新零POST/原收据保持；775一次完整恢复仅64/69认证，无药/购物/移动重放；776正常退出last_close775三角色complete。八HTTP全部200，完整55原RX、17在线快照、537执行源稳定。root独立逐原生命周期/采购/消费与全资产核对通过，实际截图已目视；T1107独审通过：55行原RX中两条SP记录为同时间重复捕获，共53个唯一包事件，17快照逐原重建相符。
+
+操作权已released，记录var/t1103-lease01.json；原报告SHA b8b2228c235e571184912a37fd6b1195d16a3a468d3b8f8a7a8c4db9c1868714，原报告保留observed_delayed_F_item_recovery_requires_root_review不改写。证据归档docs/evidence/t1103-delayed-f-actual01。无SQL/Windows/其它55项/宠F/一般活动宠vital保存结论。

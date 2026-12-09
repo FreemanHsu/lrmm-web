@@ -1,0 +1,44 @@
+[
+  {
+    "case": "fresh historical opaque raw drift",
+    "accepted": true,
+    "error": null,
+    "raw_offset": 100,
+    "expected": "reject unknown historical raw delta"
+  },
+  {
+    "case": "fresh unchanged positive",
+    "accepted": true,
+    "context_adopted": true
+  },
+  {
+    "case": "Base.close adoption then historical asset failure",
+    "error": "Fresh assets differ from reviewed prior state",
+    "context_adopted": true,
+    "logout_calls": [],
+    "expected": "owned auth proved; preserve asset failure and still logout once"
+  },
+  {
+    "case": "flow fresh asset failure then separate close positive",
+    "logout_calls": [
+      "/api/logout"
+    ],
+    "normal_close": true
+  },
+  {
+    "case": "post-buy state updated before root asset gate",
+    "bought": 1,
+    "spent": 50,
+    "item": {
+      "slot": 13,
+      "item": 4376,
+      "count": 1,
+      "option": 0,
+      "option_level": 0,
+      "duration": 0,
+      "synergy": 0,
+      "synergy_level": 0
+    },
+    "accepted": true
+  }
+]

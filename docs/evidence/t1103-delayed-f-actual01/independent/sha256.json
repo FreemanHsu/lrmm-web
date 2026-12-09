@@ -1,0 +1,11 @@
+{
+  "REVIEW.md": "548c4ab7d7893cf9e9ff1e6be42ce4dd6349234d075394c15b93408b22e5d8df",
+  "verify.py": "15c69f46fd33cd044fae5484ea236edd51d09d85dbffec94c8d4bba1302210bc",
+  "freeze_sources.py": "9460f764fc85bddfdaf79452a07e19adaacb0b177f4c33119786da385957c247",
+  "verify-08.log": "c9cea9bc58cf39135337634d5aad7eea0fda4e9254a9d43b37df70e2eceac663",
+  "report.json": "2be2a569b4463b76e1e60a9bc3c19fbc40cb207713c46ec81e6cae23088662be",
+  "source-audit.json": "ed37d6450665095305499d96fe7582ebb495f0251ce1eb59fafec6ccb6fa7ecf",
+  "input-sha256.json": "01b859a1bdf08bab655259bd45220bac6220c96ab82962f75c72e972c4b1774e",
+  "metadata.json": "7afcfc5af80d5b74d1dde7a103df6789378775555def1fa2d51dadc3adcd53b4",
+  "offline-support.json": "2a8fcaffba17d296a9c50df96ed704940236c8c0c5c4f0cdb4df5e5be0f069f0"
+}

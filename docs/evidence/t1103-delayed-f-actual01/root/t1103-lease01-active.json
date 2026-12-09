@@ -1,0 +1,32 @@
+{
+  "owner": "root",
+  "status": "active",
+  "character": "1707120702",
+  "slot": 2,
+  "purpose": "T1103 one owner F4376; absent source buy1 <=500GP; max12 moves; one completed recovery",
+  "max_logins": 1,
+  "max_use": 1,
+  "max_moves": 12,
+  "max_buy": 1,
+  "max_gp": 500,
+  "max_resync": 1,
+  "max_seconds": 600,
+  "source_commit": "b51ce52e7655168b9c79600f0336f777f1d0307c",
+  "script_sha256": "185eb1d1ad275badf48b4c3fd3c5490ed9168ac75d4b656a53dae95bcd7d589b",
+  "wrapper_sha256": "f29eb6309155d9b09423895a3f77b6b3519f903835ab95793c712aef61895175",
+  "runtime_sha256": "005a4602d25d71d807b00e299144d2bf411f10d54a8b2f32c91807734a05090f",
+  "issued_at_utc": "2026-12-09T23:22:17.761222+00:00",
+  "expires_at_utc": "2026-12-09T23:32:17.761222+00:00",
+  "before_offline_epoch": 773,
+  "before_last_close": {
+    "epoch": 772,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "gateway_pid": 53029,
+  "expected_end": "Confirmed single F use, one completed recovery, exact own normal close; no ambiguous retries"
+}

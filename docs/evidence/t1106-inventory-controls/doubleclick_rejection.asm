@@ -1,0 +1,7 @@
+00483c1c cmp ebx, 0x3da
+00483c22 jg 0x484531
+00483c28 je 0x48423d
+00483c2e cmp ebx, 0xac
+00483c34 je 0x483eca
+00483c3a cmp ebx, 0x3d9
+00483c40 jne 0x484640

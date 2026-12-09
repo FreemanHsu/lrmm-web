@@ -1,0 +1,317 @@
+test_buy_use_asset_window_does_not_reset_time_or_ignore_pet_raw (test_quickbar_delayed_member_item_flow.Boundaries.test_buy_use_asset_window_does_not_reset_time_or_ignore_pet_raw) ... FAIL
+test_delay_unknown_positive_capacity_and_old_epoch_reject (test_quickbar_delayed_member_item_flow.Boundaries.test_delay_unknown_positive_capacity_and_old_epoch_reject) ... FAIL
+test_explicit_mode_identity_actor0_and_old_default (test_quickbar_delayed_member_item_flow.Boundaries.test_explicit_mode_identity_actor0_and_old_default) ... FAIL
+test_first_stack_does_not_skip_bad_first_or_coerce (test_quickbar_delayed_member_item_flow.Boundaries.test_first_stack_does_not_skip_bad_first_or_coerce) ... FAIL
+test_member_revision_target_generation_and_profile_not_coerced (test_quickbar_delayed_member_item_flow.Boundaries.test_member_revision_target_generation_and_profile_not_coerced) ... FAIL
+test_purchase_one_first_empty_current_price_and_no_existing (test_quickbar_delayed_member_item_flow.Boundaries.test_purchase_one_first_empty_current_price_and_no_existing) ... FAIL
+test_purchase_receipt_raw85_BE_both_orders_and_wrong_or_duplicate (test_quickbar_delayed_member_item_flow.Boundaries.test_purchase_receipt_raw85_BE_both_orders_and_wrong_or_duplicate) ... FAIL
+test_success_receipt_does_not_hide_later_mp_drop_then_rise (test_quickbar_delayed_member_item_flow.Boundaries.test_success_receipt_does_not_hide_later_mp_drop_then_rise) ... FAIL
+test_use_last_source_clear_and_many_both_orders (test_quickbar_delayed_member_item_flow.Boundaries.test_use_last_source_clear_and_many_both_orders) ... FAIL
+test_use_missing_old_epoch_or_duplicate_never_confirms (test_quickbar_delayed_member_item_flow.Boundaries.test_use_missing_old_epoch_or_duplicate_never_confirms) ... FAIL
+test_existing_source_one_F_one_recovery_missing_delay_is_debt (test_quickbar_delayed_member_item_flow.FlowExecution.test_existing_source_one_F_one_recovery_missing_delay_is_debt) ... FAIL
+test_twelfth_move_arrival_rechecks_near_and_never_sends_thirteenth (test_quickbar_delayed_member_item_flow.FlowExecution.test_twelfth_move_arrival_rechecks_near_and_never_sends_thirteenth) ... FAIL
+test_unknown_use_stops_before_reload_resync_and_never_retries (test_quickbar_delayed_member_item_flow.FlowExecution.test_unknown_use_stops_before_reload_resync_and_never_retries) ... FAIL
+test_active_pet_vital_regression_retained_without_save_pass (test_quickbar_member_item_flow.FiniteFlow.test_active_pet_vital_regression_retained_without_save_pass) ... ok
+test_all_protected_asset_differences_recorded (test_quickbar_member_item_flow.FiniteFlow.test_all_protected_asset_differences_recorded) ... ok
+test_entry_proof_requires_every_original66_67_68_and_zero_business (test_quickbar_member_item_flow.FiniteFlow.test_entry_proof_requires_every_original66_67_68_and_zero_business) ... ok
+test_exact_source_consumption_for_many_and_last_item (test_quickbar_member_item_flow.FiniteFlow.test_exact_source_consumption_for_many_and_last_item) ... ok
+test_expired_window_and_capture_sampling_are_not_silent_pass (test_quickbar_member_item_flow.FiniteFlow.test_expired_window_and_capture_sampling_are_not_silent_pass) ... ok
+test_explicit_readonly_observation_window_keeps_default_and_bound (test_quickbar_member_item_flow.FiniteFlow.test_explicit_readonly_observation_window_keeps_default_and_bound) ... ok
+test_first_stack_full_fields_and_no_skip_or_substitute (test_quickbar_member_item_flow.FiniteFlow.test_first_stack_full_fields_and_no_skip_or_substitute) ... ok
+test_flow_requires_root_hook_before_any_action (test_quickbar_member_item_flow.FiniteFlow.test_flow_requires_root_hook_before_any_action) ... ok
+test_import_and_flow_have_no_new_driver_or_login_retry (test_quickbar_member_item_flow.FiniteFlow.test_import_and_flow_have_no_new_driver_or_login_retry) ... ok
+test_missing_source_stops_after_preserving_fresh_snapshot_with_no_ui_action (test_quickbar_member_item_flow.FiniteFlow.test_missing_source_stops_after_preserving_fresh_snapshot_with_no_ui_action) ... ok
+test_no68_bc_wrong_owner_wrong_epoch_or_duplicate85_ack (test_quickbar_member_item_flow.FiniteFlow.test_no68_bc_wrong_owner_wrong_epoch_or_duplicate85_ack) ... ok
+test_pocket_vitals_opaque_pet_bytes_and_roster_cannot_be_hidden (test_quickbar_member_item_flow.FiniteFlow.test_pocket_vitals_opaque_pet_bytes_and_roster_cannot_be_hidden) ... ok
+test_profile_and_identity_cannot_coerce_or_reuse_historical (test_quickbar_member_item_flow.FiniteFlow.test_profile_and_identity_cannot_coerce_or_reuse_historical) ... ok
+
+======================================================================
+FAIL: test_buy_use_asset_window_does_not_reset_time_or_ignore_pet_raw (test_quickbar_delayed_member_item_flow.Boundaries.test_buy_use_asset_window_does_not_reset_time_or_ignore_pet_raw)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/unit/test_quickbar_delayed_member_item_flow.py", line 170, in test_buy_use_asset_window_does_not_reset_time_or_ignore_pet_raw
+    s=state(source=False);after,_,_,v=purchase(s);used,_,_=use(after,v)
+                                      ~~~~~~~~^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/unit/test_quickbar_delayed_member_item_flow.py", line 71, in purchase
+    row, v, expected = f.purchase_plan(before); s = deepcopy(before); s['bridge_ms'] += 1
+                       ~~~~~~~~~~~~~~~^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/quickbar_member_item_flow.py", line 291, in purchase_plan
+    current(s, mode=DELAYED_MODE)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/quickbar_member_item_flow.py", line 51, in current
+    require(len(s['latest']) == 1 and type(rows[0]['slot']) is int
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and type(rows[0]['generation']) is int and rows[0]['generation'] > 0
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and len(w['pets']) == 6 and all(type(p['storage']) is int and p['storage'] == 1 for p in w['pets'].values()),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            'Only current owner actor0 and six pocket pets allowed')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Only current owner actor0 and six pocket pets allowed
+
+======================================================================
+FAIL: test_delay_unknown_positive_capacity_and_old_epoch_reject (test_quickbar_delayed_member_item_flow.Boundaries.test_delay_unknown_positive_capacity_and_old_epoch_reject)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/unit/test_quickbar_delayed_member_item_flow.py", line 114, in test_delay_unknown_positive_capacity_and_old_epoch_reject
+    s=state();f.delayed_ready(s)
+              ~~~~~~~~~~~~~~~^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/quickbar_member_item_flow.py", line 260, in delayed_ready
+    current(s, mode=DELAYED_MODE)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/quickbar_member_item_flow.py", line 51, in current
+    require(len(s['latest']) == 1 and type(rows[0]['slot']) is int
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and type(rows[0]['generation']) is int and rows[0]['generation'] > 0
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and len(w['pets']) == 6 and all(type(p['storage']) is int and p['storage'] == 1 for p in w['pets'].values()),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            'Only current owner actor0 and six pocket pets allowed')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Only current owner actor0 and six pocket pets allowed
+
+======================================================================
+FAIL: test_explicit_mode_identity_actor0_and_old_default (test_quickbar_delayed_member_item_flow.Boundaries.test_explicit_mode_identity_actor0_and_old_default)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/unit/test_quickbar_delayed_member_item_flow.py", line 93, in test_explicit_mode_identity_actor0_and_old_default
+    s = state(); f.current(s,mode=MODE); self.assertEqual(f.choose(s,mode=MODE),item())
+                 ~~~~~~~~~^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/quickbar_member_item_flow.py", line 51, in current
+    require(len(s['latest']) == 1 and type(rows[0]['slot']) is int
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and type(rows[0]['generation']) is int and rows[0]['generation'] > 0
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and len(w['pets']) == 6 and all(type(p['storage']) is int and p['storage'] == 1 for p in w['pets'].values()),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            'Only current owner actor0 and six pocket pets allowed')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Only current owner actor0 and six pocket pets allowed
+
+======================================================================
+FAIL: test_first_stack_does_not_skip_bad_first_or_coerce (test_quickbar_delayed_member_item_flow.Boundaries.test_first_stack_does_not_skip_bad_first_or_coerce)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/unit/test_quickbar_delayed_member_item_flow.py", line 111, in test_first_stack_does_not_skip_bad_first_or_coerce
+    self.assertEqual(f.choose(s,mode=MODE)['count'],999)
+                     ~~~~~~~~^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/quickbar_member_item_flow.py", line 69, in choose
+    current(s, mode=mode)
+    ~~~~~~~^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/quickbar_member_item_flow.py", line 51, in current
+    require(len(s['latest']) == 1 and type(rows[0]['slot']) is int
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and type(rows[0]['generation']) is int and rows[0]['generation'] > 0
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and len(w['pets']) == 6 and all(type(p['storage']) is int and p['storage'] == 1 for p in w['pets'].values()),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            'Only current owner actor0 and six pocket pets allowed')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Only current owner actor0 and six pocket pets allowed
+
+======================================================================
+FAIL: test_member_revision_target_generation_and_profile_not_coerced (test_quickbar_delayed_member_item_flow.Boundaries.test_member_revision_target_generation_and_profile_not_coerced)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/unit/test_quickbar_delayed_member_item_flow.py", line 195, in test_member_revision_target_generation_and_profile_not_coerced
+    s=state();frozen=selection(s);f.check_selection(frozen,s,mode=MODE,frozen=frozen)
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/quickbar_member_item_flow.py", line 359, in check_selection
+    owner = current(s, mode=mode)
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/quickbar_member_item_flow.py", line 51, in current
+    require(len(s['latest']) == 1 and type(rows[0]['slot']) is int
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and type(rows[0]['generation']) is int and rows[0]['generation'] > 0
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and len(w['pets']) == 6 and all(type(p['storage']) is int and p['storage'] == 1 for p in w['pets'].values()),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            'Only current owner actor0 and six pocket pets allowed')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Only current owner actor0 and six pocket pets allowed
+
+======================================================================
+FAIL: test_purchase_one_first_empty_current_price_and_no_existing (test_quickbar_delayed_member_item_flow.Boundaries.test_purchase_one_first_empty_current_price_and_no_existing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/unit/test_quickbar_delayed_member_item_flow.py", line 127, in test_purchase_one_first_empty_current_price_and_no_existing
+    _,v,e=f.purchase_plan(s); self.assertEqual((v['slot'],v['count'],e['quantity'],e['total']),(3,1,1,73))
+          ~~~~~~~~~~~~~~~^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/quickbar_member_item_flow.py", line 291, in purchase_plan
+    current(s, mode=DELAYED_MODE)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/quickbar_member_item_flow.py", line 51, in current
+    require(len(s['latest']) == 1 and type(rows[0]['slot']) is int
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and type(rows[0]['generation']) is int and rows[0]['generation'] > 0
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and len(w['pets']) == 6 and all(type(p['storage']) is int and p['storage'] == 1 for p in w['pets'].values()),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            'Only current owner actor0 and six pocket pets allowed')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Only current owner actor0 and six pocket pets allowed
+
+======================================================================
+FAIL: test_purchase_receipt_raw85_BE_both_orders_and_wrong_or_duplicate (test_quickbar_delayed_member_item_flow.Boundaries.test_purchase_receipt_raw85_BE_both_orders_and_wrong_or_duplicate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/unit/test_quickbar_delayed_member_item_flow.py", line 138, in test_purchase_receipt_raw85_BE_both_orders_and_wrong_or_duplicate
+    s=state(source=False);after,body,raw,v=purchase(s)
+                                           ~~~~~~~~^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/unit/test_quickbar_delayed_member_item_flow.py", line 71, in purchase
+    row, v, expected = f.purchase_plan(before); s = deepcopy(before); s['bridge_ms'] += 1
+                       ~~~~~~~~~~~~~~~^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/quickbar_member_item_flow.py", line 291, in purchase_plan
+    current(s, mode=DELAYED_MODE)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/quickbar_member_item_flow.py", line 51, in current
+    require(len(s['latest']) == 1 and type(rows[0]['slot']) is int
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and type(rows[0]['generation']) is int and rows[0]['generation'] > 0
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and len(w['pets']) == 6 and all(type(p['storage']) is int and p['storage'] == 1 for p in w['pets'].values()),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            'Only current owner actor0 and six pocket pets allowed')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Only current owner actor0 and six pocket pets allowed
+
+======================================================================
+FAIL: test_success_receipt_does_not_hide_later_mp_drop_then_rise (test_quickbar_delayed_member_item_flow.Boundaries.test_success_receipt_does_not_hide_later_mp_drop_then_rise)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/unit/test_quickbar_delayed_member_item_flow.py", line 186, in test_success_receipt_does_not_hide_later_mp_drop_then_rise
+    s=state();after,_,raw=use(s);final=deepcopy(after);final['bridge_ms']+=3
+                          ~~~^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/unit/test_quickbar_delayed_member_item_flow.py", line 55, in use
+    v = v or f.choose(before, mode=MODE); s = deepcopy(before); s['bridge_ms'] += 1
+             ~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/quickbar_member_item_flow.py", line 69, in choose
+    current(s, mode=mode)
+    ~~~~~~~^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/quickbar_member_item_flow.py", line 51, in current
+    require(len(s['latest']) == 1 and type(rows[0]['slot']) is int
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and type(rows[0]['generation']) is int and rows[0]['generation'] > 0
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and len(w['pets']) == 6 and all(type(p['storage']) is int and p['storage'] == 1 for p in w['pets'].values()),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            'Only current owner actor0 and six pocket pets allowed')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Only current owner actor0 and six pocket pets allowed
+
+======================================================================
+FAIL: test_use_last_source_clear_and_many_both_orders (test_quickbar_delayed_member_item_flow.Boundaries.test_use_last_source_clear_and_many_both_orders)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/unit/test_quickbar_delayed_member_item_flow.py", line 156, in test_use_last_source_clear_and_many_both_orders
+    audit=f.asset_observation(s,s,after,v,consumed=True,mode=MODE,max_seconds=600)
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/quickbar_member_item_flow.py", line 132, in asset_observation
+    current(s, mode=mode)
+    ~~~~~~~^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/quickbar_member_item_flow.py", line 51, in current
+    require(len(s['latest']) == 1 and type(rows[0]['slot']) is int
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and type(rows[0]['generation']) is int and rows[0]['generation'] > 0
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and len(w['pets']) == 6 and all(type(p['storage']) is int and p['storage'] == 1 for p in w['pets'].values()),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            'Only current owner actor0 and six pocket pets allowed')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Only current owner actor0 and six pocket pets allowed
+
+======================================================================
+FAIL: test_use_missing_old_epoch_or_duplicate_never_confirms (test_quickbar_delayed_member_item_flow.Boundaries.test_use_missing_old_epoch_or_duplicate_never_confirms)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/unit/test_quickbar_delayed_member_item_flow.py", line 161, in test_use_missing_old_epoch_or_duplicate_never_confirms
+    s=state();after,body,raw=use(s)
+                             ~~~^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/unit/test_quickbar_delayed_member_item_flow.py", line 55, in use
+    v = v or f.choose(before, mode=MODE); s = deepcopy(before); s['bridge_ms'] += 1
+             ~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/quickbar_member_item_flow.py", line 69, in choose
+    current(s, mode=mode)
+    ~~~~~~~^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/quickbar_member_item_flow.py", line 51, in current
+    require(len(s['latest']) == 1 and type(rows[0]['slot']) is int
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and type(rows[0]['generation']) is int and rows[0]['generation'] > 0
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and len(w['pets']) == 6 and all(type(p['storage']) is int and p['storage'] == 1 for p in w['pets'].values()),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            'Only current owner actor0 and six pocket pets allowed')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Only current owner actor0 and six pocket pets allowed
+
+======================================================================
+FAIL: test_existing_source_one_F_one_recovery_missing_delay_is_debt (test_quickbar_delayed_member_item_flow.FlowExecution.test_existing_source_one_F_one_recovery_missing_delay_is_debt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/unit/test_quickbar_delayed_member_item_flow.py", line 263, in test_existing_source_one_F_one_recovery_missing_delay_is_debt
+    f.run(x,raw,0,mode=MODE)
+    ~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/quickbar_member_item_flow.py", line 467, in run
+    current(fresh, mode=mode)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/quickbar_member_item_flow.py", line 51, in current
+    require(len(s['latest']) == 1 and type(rows[0]['slot']) is int
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and type(rows[0]['generation']) is int and rows[0]['generation'] > 0
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and len(w['pets']) == 6 and all(type(p['storage']) is int and p['storage'] == 1 for p in w['pets'].values()),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            'Only current owner actor0 and six pocket pets allowed')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Only current owner actor0 and six pocket pets allowed
+
+======================================================================
+FAIL: test_twelfth_move_arrival_rechecks_near_and_never_sends_thirteenth (test_quickbar_delayed_member_item_flow.FlowExecution.test_twelfth_move_arrival_rechecks_near_and_never_sends_thirteenth)
+----------------------------------------------------------------------
+AssertionError: Only current owner actor0 and six pocket pets allowed
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/unit/test_quickbar_delayed_member_item_flow.py", line 301, in test_twelfth_move_arrival_rechecks_near_and_never_sends_thirteenth
+    with self.assertRaisesRegex(AssertionError,'Root shop' if arrives else 'thirteenth'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "Root shop" does not match "Only current owner actor0 and six pocket pets allowed"
+
+======================================================================
+FAIL: test_unknown_use_stops_before_reload_resync_and_never_retries (test_quickbar_delayed_member_item_flow.FlowExecution.test_unknown_use_stops_before_reload_resync_and_never_retries)
+----------------------------------------------------------------------
+AssertionError: Only current owner actor0 and six pocket pets allowed
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1103/lrmm-web/tests/unit/test_quickbar_delayed_member_item_flow.py", line 275, in test_unknown_use_stops_before_reload_resync_and_never_retries
+    with self.assertRaisesRegex(AssertionError,'two-evidence'):f.run(x,raw,0,mode=MODE)
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "two-evidence" does not match "Only current owner actor0 and six pocket pets allowed"
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.728s
+
+FAILED (failures=13)

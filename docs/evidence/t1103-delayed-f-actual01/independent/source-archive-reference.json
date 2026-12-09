@@ -1,0 +1,6 @@
+{
+  "source_tar": "../verified-execution-source.tar.gz",
+  "files": 537,
+  "all_independent_source_bytes_verified_equal": true,
+  "extra": "offline-support/gateway/cipher-table.json"
+}

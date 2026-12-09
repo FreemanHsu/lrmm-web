@@ -1,0 +1,174 @@
+{
+  "ID_RECT_INVENTORYINFO_BOTTOM1.bin": {
+    "bytes": 706,
+    "sha256": "fa2f86c61ed39e1e5191d2190a1c61a29bec72a99c93cbcf36bad9c9ff86cfe8"
+  },
+  "ID_RECT_INVENTORYINFO_SPARE1.bin": {
+    "bytes": 706,
+    "sha256": "6ee85a2ddad20693fabee5952a040afb98dad3ffcfe93e8a0fbc05b165f0be9a"
+  },
+  "ID_RECT_INVENTORYINFO_TOP1.bin": {
+    "bytes": 706,
+    "sha256": "4a1566b24abcdfd90ee245c76e282cae6c1f07af8ea24f249b127a939dbc24a9"
+  },
+  "REVIEW.md": {
+    "bytes": 6804,
+    "sha256": "1a4093e46876bbad29b0efaf82770506f3ea6cfc2e7c5332ab6c13836cefee5a"
+  },
+  "control_lookup.asm": {
+    "bytes": 238,
+    "sha256": "7b2074a3e60a829a315ed10104035b1266ae5312f20b9217dac7fbfe1a355952"
+  },
+  "doubleclick_entry.asm": {
+    "bytes": 711,
+    "sha256": "ee9004131cebee6bcbdf84df4236bf654c8d72a94fa19529737d2a1fbb9e060d"
+  },
+  "doubleclick_rejection.asm": {
+    "bytes": 156,
+    "sha256": "6b3b51370fe1e78be500ca5ad2a451350b189d2a1d95f970489cfe5084a1d58e"
+  },
+  "doubleclick_return.asm": {
+    "bytes": 284,
+    "sha256": "441a0ff548aa95ac341e192966db62e5a22fe22fae2271343bfb4c0ced19e213"
+  },
+  "first_constructor.asm": {
+    "bytes": 1064,
+    "sha256": "fe4fa6862cfc4d1ba22658f9b67f4d11ac8ab87de7bef49f8f8cfed95d0ed6a8"
+  },
+  "first_leftdown_prehandler.asm": {
+    "bytes": 451,
+    "sha256": "e00a1dd228093fa0b8b758117e50c9850e78c1cca4ed654682420f55ab654c93"
+  },
+  "first_leftup_default.asm": {
+    "bytes": 292,
+    "sha256": "63f05329409284735a4c2087cf8964753b3550e9fbc0e05ab3fa1e87a4af55aa"
+  },
+  "first_leftup_gate.asm": {
+    "bytes": 310,
+    "sha256": "c802d4d871882d9ecace387225a35a23a672e9744d1ffc936fbc3e9d34d7e1a7"
+  },
+  "first_rightup_gate.asm": {
+    "bytes": 140,
+    "sha256": "ecb8f0e588fcb6447504918c8ea1004947db38d076a175e4eb94ca2fe79fe5b9"
+  },
+  "first_rightup_return.asm": {
+    "bytes": 34,
+    "sha256": "6ed20c05d19f6678cda54aacfad08df5e58632d397b7aee4957a8c2cc2191451"
+  },
+  "known_scroll_id_anchor.asm": {
+    "bytes": 1346,
+    "sha256": "8da3f617dfd08893cd287d5c5bd18e8f5a80d6374d68dd4e2ce27b360fe8e324"
+  },
+  "leftdown_entry.asm": {
+    "bytes": 1718,
+    "sha256": "d92e19b127ffbb2fb539aeb49f839de95a4ecd73778449bbe6bf13ddd5bee326"
+  },
+  "leftdown_rejection.asm": {
+    "bytes": 163,
+    "sha256": "47892d8d599e53f79c01c0f2b0896218347685961bc89d443430a7e2f05ea240"
+  },
+  "leftdown_return.asm": {
+    "bytes": 287,
+    "sha256": "3cdc9be0b0e29479f9b1e633f5a828736c8515c968b07c21c9fe4f523e87f43b"
+  },
+  "leftup_default.asm": {
+    "bytes": 390,
+    "sha256": "5609ab11e00b688f545e37fd6b336f39ef073afa8b32f31491242cef50c26121"
+  },
+  "leftup_entry.asm": {
+    "bytes": 1356,
+    "sha256": "ff7802c99dfa4c30019122b10f03aa50134d842ebf2a6864c35a700ce1a52fb7"
+  },
+  "loader_child_fields.asm": {
+    "bytes": 1468,
+    "sha256": "934ad0b80183dc3b5b5a4bd315b879a05d0355e9334adf7724d855c064beb0fe"
+  },
+  "loader_child_id.asm": {
+    "bytes": 715,
+    "sha256": "91ea053980245ba117e4bebce5744232c63cd47ec0bb8d31e34310cd802c00de"
+  },
+  "loader_count_parent_id.asm": {
+    "bytes": 2081,
+    "sha256": "478704a5a9c65cf3c40bb37ea483042590acdebca77de872d9b32f8dad8d3ab0"
+  },
+  "loader_parent_fields.asm": {
+    "bytes": 2459,
+    "sha256": "ce08120452e4263985c13f0f18617c5c24f3b932a839e30fd0970fde680467e3"
+  },
+  "loader_pointer_table.asm": {
+    "bytes": 2357,
+    "sha256": "7d881e97003d1de702231640e0407665241e4e5542b6fb8c260a774ba9e5afee"
+  },
+  "mouse_message_dispatch.asm": {
+    "bytes": 1596,
+    "sha256": "306c5a389cc4bd0527093df715e7582cf0733d979c7bfed228b94c96bffe3136"
+  },
+  "prehandler_object_creation.asm": {
+    "bytes": 1281,
+    "sha256": "17a36def83e27f6f32d35f58dddc76ac619e03e36427f6b141603b501574bdd1"
+  },
+  "report.json": {
+    "bytes": 32364,
+    "sha256": "50a4f4f9165336887de90c8427347980953e08d4118be834b60126ec1298f0b3"
+  },
+  "research.py": {
+    "bytes": 8449,
+    "sha256": "f74d15412e21684b760ebf599abf096db4414ae356bc982d80acbad9079b2da7"
+  },
+  "rightup_entry.asm": {
+    "bytes": 1247,
+    "sha256": "8a217a8fa84d82c06c08f455b5438550b3efcd4a2243f36c0a1b4c889a21b490"
+  },
+  "rightup_return.asm": {
+    "bytes": 270,
+    "sha256": "df59110e80a506d26dfcc397c21c05a25bf565bbf03ed97b3c6d25c739570ed2"
+  },
+  "second_constructor.asm": {
+    "bytes": 155,
+    "sha256": "0b035b587d2975a3f88b0160f1ccaed3f9ed6559df17ba6d7bea5dad910c6e54"
+  },
+  "second_leftdown_prehandler.asm": {
+    "bytes": 451,
+    "sha256": "096b359b4e166520274952fe21628ff46e04deb950a6d230d66e7f2c5493f5bc"
+  },
+  "second_leftup_default.asm": {
+    "bytes": 292,
+    "sha256": "4939dae435704838b59914fedc9c315c502b292dd4d132a88fa79e442e0f1111"
+  },
+  "second_leftup_gate.asm": {
+    "bytes": 310,
+    "sha256": "be4f5fbf852a4d6cd6aaead1fb5c879bc48c2564d4cb1ff3bfeb458775dd414f"
+  },
+  "second_rightup_gate.asm": {
+    "bytes": 140,
+    "sha256": "31258002c84dd9b786f040868e064b7201d633b1745851c4dd356b64f3388063"
+  },
+  "second_rightup_return.asm": {
+    "bytes": 34,
+    "sha256": "184a09b7953d77192203fa03d555e5989d619401545a6e16f43d41050e3529ac"
+  },
+  "transient_visibility_reset.asm": {
+    "bytes": 793,
+    "sha256": "6f40c8fec9d93fdd9aaa0f1796ef87953e444157bd5d9e99b5cfd5cadce00d9a"
+  },
+  "visibility_helper.asm": {
+    "bytes": 331,
+    "sha256": "c1b09d220d83f8be340314bc4cb04b40e09b04448f6b01cfa21611cc73a17faa"
+  },
+  "visibility_setter.asm": {
+    "bytes": 630,
+    "sha256": "7fc7b1772137ba51e53dda80c791f69ee42b3f2f9121aefaaebf50d4bee74d3d"
+  },
+  "wheel_entry.asm": {
+    "bytes": 564,
+    "sha256": "bc21e59a7a5c4bd782df0733a5ebfcba72a38e8e1ccde89951921b93ec83e5b6"
+  },
+  "wheel_rejection.asm": {
+    "bytes": 161,
+    "sha256": "8870509eb1df12318653a29b4c2915d8055f52cc5e79bbfab94d60a0c60bd68c"
+  },
+  "wheel_return.asm": {
+    "bytes": 150,
+    "sha256": "13f87797d8b48ab7e3945b8e464494955e76f3ec0619d56cbbad751b4f24feec"
+  }
+}

@@ -1,0 +1,12 @@
+PASS complete raw66/6x67/68/43/44/4A/46 plus85/BE/BD replay 17
+PASS unique purchase50GP/new1/use delete/MP15, no other assets or within-run timers, six exact pocket raw
+Traceback (most recent call last):
+  File "/private/tmp/t1107-delayed-f-actual-review/verify.py", line 104, in <module>
+    a=steps['login_roster'];initial=auth.auth_boundary(runtime['offline_state'],a,[r['requests'][0]],[z for z in metadata if z['id']<=a['last_event_id']]);assert initial['context']==r['authentication_boundaries'][0]['context'] and initial['selection_id']==5 and not initial['cleanup_only']
+                                    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/t1107-delayed-f-actual-review/source/docs/evidence/t1033-subset-actual03/execution-script.py", line 285, in auth_boundary
+    require(selections and selections[-1] == {key:selection[key] for key in ('epoch','selection_id','status')}, 'Original current selection boundary missing')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/t1107-delayed-f-actual-review/source/docs/evidence/t1033-subset-actual03/execution-script.py", line 27, in require
+    raise AssertionError(message)
+AssertionError: Original current selection boundary missing
