@@ -103,3 +103,5 @@ UI复用正常I/F1与自己/出战宠选择、预览、取消、确认；选择/
 - 两data SHA分别`3b4b9d8ff2b5acf1f971600201bf5bef064f8203b336b247c005988b0782b9e2`、`4fe7e71d4899f37cad803e785f331300f638219bf3ead2ec921aa70ee2388f29`；property SHA `61326310d29651838a7c3471adbb6e7bed11e2fcdf2da95b4474075199b9cd71`。
 
 必要独有产物为上述source.json与verify_source.py；root集成时应归档至持久evidence/tools或连同task保存，清理前不能仅保留本文件hash。`var/t859/read_scope.py`只是阅读助手，无唯一证据。未提交，交root统一集成；本子任务停止写入。
+
+T869原索引纠正（2026-12-09）：此前中心spl221表述错误；220/221为lv1/lv2逐目标，中心立即数0x9a9ab8对应spl222/ef412，见research/t869-area-heal-visual.md与原源证。请求/状态结论不变。
