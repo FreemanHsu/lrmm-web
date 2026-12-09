@@ -2,22 +2,28 @@
 
 Import is inert. No CLI, browser/login/exit, credentials, process control or
 retry. Root owns deployment/lease and captures full RX 66/67/68/43/42/A7/B0.
-run() starts from fresh slot2. Optional pre-write recovery requires explicit
+run() starts from a fresh explicitly allowed profile (slot2 by default).
+Optional pre-write recovery requires explicit
 allow_pre_write_resync=True and only runs once at current300 before its menus.
 """
 from copy import deepcopy
 import base64
+import hashlib
+import json
 from pathlib import Path
 import struct
 import re
 import sys
 import time
+from types import MappingProxyType
+from typing import NamedTuple
 
 from live_owned_session import ROOT, OwnedSession, require, npc
 from test_map113_live import Flow, PLAN, GATES as MAP_GATES, assets, current, box
 from test_pet_heal_live import complete, writes
 from test_fireball_live import differences
 from tree_handoff_flow import asset_observation, HandoffFlow, MAX_MOVES, MAX_SECONDS
+from test_quest2_017_live import validate_pet
 from quickbar_member_item_flow import packet_rows
 from test_quest2_return_submit_live import transport
 
@@ -43,22 +49,60 @@ READ_TEXT = {1: ('最后一战。这个地方是很危险的，你确定你想�
              12: ('您可以从布买的沃普那里获得。', 32, '我要怎么做呢？')}
 
 
+class CharacterProfile(NamedTuple):
+    slot: int
+    name: str
+    owner_type: int
+    level: int | None
+    pets: int
+
+
+CHARACTER_PROFILES = MappingProxyType({
+    'slot2-pocket6': CharacterProfile(2, '1707120702', 0, None, 6),
+    'slot0-pocket8': CharacterProfile(0, 'arlen1707', 0, 200, 8),
+})
+
+
+def character_profile_spec(character_profile):
+    require(type(character_profile) is str and character_profile in CHARACTER_PROFILES,
+            'Only frozen slot2-pocket6 or slot0-pocket8 profiles are allowed')
+    return CHARACTER_PROFILES[character_profile]
+
+
+def profile_owner(player, profile):
+    require(player['name'] == profile.name and type(player['type']) is int
+            and player['type'] == profile.owner_type
+            and (profile.level is None or type(player['level']) is int and player['level'] == profile.level),
+            'Fresh profile owner/name/type/level differs')
+
+
+def roster_records(world, profile):
+    require(len(world['pets']) == profile.pets, 'Frozen profile pocket pet count differs')
+    for key, pet in world['pets'].items():
+        validate_pet(key, pet)
+        require(type(pet['slot']) is int and 0 <= pet['slot'] < 20 and pet['storage'] == 1,
+                'Only complete uniquely addressed pocket pets allowed')
+    return {key: pet['record_hex'] for key, pet in sorted(world['pets'].items())}
+
+
 def captured(rows, s, before=None):
     """Keep raw originals; exclude other epochs and packets after this snapshot."""
     return [r for r in rows if r['epoch'] == s['epoch'] and r['received_ms'] <= s['bridge_ms']
             and (before is None or r['received_ms'] >= before['bridge_ms'])]
 
 
-def entry_proof(rows, state):
+def entry_proof(rows, state, character_profile='slot2-pocket6', roster_baseline=None):
     """Decode complete original entry packets, not just projected map/name."""
+    profile = character_profile_spec(character_profile)
     selected = captured(rows, state)
     packets = [bytes.fromhex(r['data']) for r in selected]
     require(all(p for p in packets), 'Empty captured packet')
     entries = [map_entry(p, 0) for p in packets if p[0] == 0x66]
     require(len(entries) == 1, 'Exactly one fresh complete original66 required')
     old, now = entries[0]['player'], state['world']['player']
-    require(entries[0]['map'] == state['world']['map'] and old['name'] == '1707120702'
-            and old['type'] == 0, 'Fresh66 owner/map differs')
+    profile_owner(old, profile)
+    profile_owner(now, profile)
+    require(entries[0]['map'] == state['world']['map'], 'Fresh66 owner/map differs')
     for key, value in old.items():
         if key != 'stats':
             require(now.get(key) == value, 'Complete original66 field differs: '+key)
@@ -69,16 +113,28 @@ def entry_proof(rows, state):
     require([inventory_entry(p) for p in packets if p[0] == 0x68] == [world['inventory']],
             'One full original68 must match all inventory fields')
     pets = [p[1:].hex() for p in packets if p[0] == 0x67]
-    require(len(pets) == 6 and sorted(pets) == sorted(p['record_hex'] for p in world['pets'].values()),
-            'All six complete original67 records required')
+    roster = roster_records(world, profile)
+    require(len(pets) == profile.pets and sorted(pets) == sorted(roster.values()),
+            'All frozen profile complete original67 records required')
+    require(roster_baseline is None or roster == roster_baseline,
+            'Original67 roster differs from locked fresh baseline')
     require([parse_quest_snapshot(p) for p in packets if p[0] == 0x43] == [world['quests']],
             'One complete original43 required; no partial quest baseline')
     return dict(epoch=state['epoch'], player66=old, pets67=len(pets), full68=True,
-                quests43=deepcopy(world['quests']), raw=selected)
+                quests43=deepcopy(world['quests']), raw=selected, character_profile=character_profile,
+                roster_baseline=roster)
 
 
-def transition_proof(before, after, arrival):
+def transition_proof(before, after, arrival, character_profile='slot2-pocket6', roster_baseline=None):
     """Same T1045 complete handoff checks with this route's destination table."""
+    profile = character_profile_spec(character_profile)
+    require(len(before['world']['pets']) == len(after['world']['pets']) == profile.pets,
+            'Gate roster count differs from frozen profile')
+    if roster_baseline is not None:
+        for state in (before, after):
+            profile_owner(state['world']['player'], profile)
+            require(roster_records(state['world'], profile) == roster_baseline,
+                    'Gate roster differs from locked fresh baseline')
     source = before['world']['map']; target = GATES[source][2]
     a, b = transport(before), transport(after)
     delta = lambda key: after['packet_counts'].get(key, 0)-before['packet_counts'].get(key, 0)
@@ -88,7 +144,7 @@ def transition_proof(before, after, arrival):
             'Exact current B0/B1/epoch required')
     require(all(delta(k) == 1 for k in ('zone:receive:102', 'zone:receive:104',
                                        'zone:receive:67', 'zone:send:105'))
-            and delta('zone:receive:103') == 6
+            and delta('zone:receive:103') == profile.pets
             and delta('zone:send:100') == delta('zone:receive:101') == b1,
             'Complete new66/67/68/43 and authentication counts required')
     require(after['entry_generation'] > before['entry_generation']
@@ -103,7 +159,8 @@ def transition_proof(before, after, arrival):
             and transitions[0]['to_map'] == target and transitions[0]['previous_epoch'] == before['epoch']
             and transitions[0].get('new_zone_connection', False) == bool(b1)
             and box(after['world']['player']['cell'], arrival), 'Transition/arrival differs')
-    return dict(source=source, target=target, b1=b1, pets67=6)
+    return dict(source=source, target=target, b1=b1, pets67=profile.pets,
+                character_profile=character_profile)
 
 
 def one_a6(before, after):
@@ -173,11 +230,15 @@ def historical_receipt(original, state):
 
 class Npc300GuidanceFlow(Flow):
     def __init__(self, page, owned, report, *, raw_path, entry_offset, allow_pre_write_resync=False,
-                 npc300_observation=None):
+                 npc300_observation=None, character_profile='slot2-pocket6'):
         require(isinstance(owned, OwnedSession) and owned.page is page and owned.report is report,
                 'The same root-owned page/session/report required')
+        self.profile = character_profile_spec(character_profile)
+        self.character_profile = character_profile
+        self.roster_baseline = None
         super().__init__(owned, Path(raw_path), '014')
-        self.mode = dict(self.mode, gates=GATES, max_moves=MAX_MOVES, max_seconds=MAX_SECONDS)
+        self.mode = dict(self.mode, gates=GATES, max_moves=MAX_MOVES, max_seconds=MAX_SECONDS,
+                         character=(self.profile.slot, self.profile.name), no_active_pets=True)
         require(type(entry_offset) is int and entry_offset >= 0 and type(allow_pre_write_resync) is bool,
                 'Explicit capture offset and recovery authorization required')
         self.entry_offset = entry_offset
@@ -201,6 +262,7 @@ class Npc300GuidanceFlow(Flow):
         self.used = dict(pre_resync=False, post_resync=False, check_passage=False, ask_guidance=False)
         self.allowed_a6 = 0
         self.receipts = []
+        report['npc300_character_profile'] = character_profile
 
     raw_rows = HandoffFlow.raw_rows
 
@@ -213,12 +275,14 @@ class Npc300GuidanceFlow(Flow):
     def check(self, state):
         require(time.monotonic()-self.started <= MAX_SECONDS and self.moves <= MAX_MOVES,
                 'Finite total flow budget exhausted')
-        current(state, GATES, '1707120702')
+        current(state, GATES, self.profile.name)
         w = state['world']; context = (state['epoch'], w['map'])
         if self.context is not None and context != self.context:
             require(self.transition_target == context, 'Unplanned epoch/map change')
-        require(len(w['pets']) == 6 and all(p['storage'] == 1 for p in w['pets'].values()),
-                'Exactly six pocket pets and no active pets required')
+        profile_owner(w['player'], self.profile)
+        roster = roster_records(w, self.profile)
+        require(self.roster_baseline is None or roster == self.roster_baseline,
+                'Current roster differs from locked fresh baseline')
         require(len(base64.b64decode(w['map_collision']['flags_b64'], validate=True)) == 65536
                 and not state['latest'][0].get('attack') and not w['combat'].get('events'),
                 'Current full collision and peaceful owner required')
@@ -249,14 +313,24 @@ class Npc300GuidanceFlow(Flow):
         return state
 
     def initialize(self):
+        require(self.initial is None and self.roster_baseline is None, 'Fresh initialization cannot be repeated')
         s = self.x.snapshot('npc300_fresh')
         require(s['world']['map'] in ROUTE and writes(s) == {'zone:send:100': 1, 'zone:send:105': 1},
-                'Fresh already selected slot2 entry without business required')
+                'Fresh already selected profile entry without business required')
         selections = [r['body'] for r in self.x.report['requests'] if r['path'] == '/api/characters/select']
-        require(selections and selections[-1].get('slot') == 2 and selections[-1].get('name') == '1707120702',
-                'Root fresh slot2 selection evidence required')
+        require(selections and type(selections[-1].get('slot')) is int
+                and selections[-1]['slot'] == self.profile.slot and selections[-1].get('name') == self.profile.name
+                and type(selections[-1].get('epoch')) is int and selections[-1]['epoch'] == s['epoch'],
+                'Root same-entry fresh profile selection evidence required')
         self.check(s)
-        proof = entry_proof(packet_rows(self.raw, self.entry_offset, self.raw.stat().st_size), s)
+        proof = entry_proof(packet_rows(self.raw, self.entry_offset, self.raw.stat().st_size), s,
+                            self.character_profile)
+        self.roster_baseline = deepcopy(proof['roster_baseline'])
+        self.x.report['npc300_roster_baseline'] = dict(
+            character_profile=self.character_profile, epoch=s['epoch'], entry_offset=self.entry_offset,
+            records=deepcopy(self.roster_baseline),
+            sha256=hashlib.sha256(json.dumps(self.roster_baseline, sort_keys=True,
+                                            separators=(',', ':')).encode()).hexdigest())
         self.x.report.setdefault('npc300_entries', []).append(proof); self.x.save()
         if self.initial is None:
             self.initial = self.previous = deepcopy(s); self.quest_expected = deepcopy(s['world']['quests'])
@@ -266,7 +340,8 @@ class Npc300GuidanceFlow(Flow):
 
     def validate_gate_arrival(self, before, after, arrival):
         self.x.snapshot('npc300_gate_before_assertions', after)
-        proof = transition_proof(before, after, arrival)
+        require(self.roster_baseline is not None, 'Fresh roster must be locked before a gate')
+        proof = transition_proof(before, after, arrival, self.character_profile, self.roster_baseline)
         self.x.report.setdefault('npc300_gates', []).append(proof); self.x.save()
         self.boundary('transition', before, after)
 
@@ -277,7 +352,8 @@ class Npc300GuidanceFlow(Flow):
             if self.transition_target is not None:
                 require(sum(r['epoch'] == state['epoch']-1 and r['data'].startswith('b0') for r in rows) == 1,
                         'One actual original B0 from the outgoing entry required')
-            proof = entry_proof(rows, state)
+            require(self.roster_baseline is not None, 'Fresh roster must be locked before a new entry')
+            proof = entry_proof(rows, state, self.character_profile, self.roster_baseline)
             self.x.report.setdefault('npc300_entries', []).append(proof); self.x.save()
         return inherited
 

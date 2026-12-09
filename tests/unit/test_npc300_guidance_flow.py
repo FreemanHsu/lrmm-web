@@ -2,6 +2,7 @@
 from copy import deepcopy
 import itertools
 import base64
+import hashlib
 import json
 from pathlib import Path
 import struct
@@ -14,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT/'tests/browser'), str(ROOT/'gateway')]
 import npc300_guidance_flow as d
 from test_tree_handoff_flow import asset_state, gate_pair
+from pet_view import PetView
 
 TEXT = {'no_pass': [(0,'你没有废墟通行证或者友谊的信物'),(12,'友谊的信物？')],
         'pass': [(0,'这个地方是很危险的，要小心。'),(22,'立即出发')],
@@ -54,20 +56,39 @@ def receipt_pair(action='check_passage', branch='no_pass', quests=None, order=No
     return before,after,body,raw
 
 
-def full_entry():
-    record = bytearray(106);record[:13] = b'1707120702\0\0\0';record[14:16]=(113).to_bytes(2,'little')
-    record[16:18] = bytes([120,226]);record[18:20]=(20).to_bytes(2,'little')
+def pet_projection(raw):
+    parsed=PetView.from_packet(b'\x67'+raw).public()
+    return dict(parsed['view'],generation=1,origin=parsed['origin'],
+                projection_revision=parsed['revision'],provenance=parsed['provenance'],
+                stats_current=parsed['stats_current'],record_hex=raw.hex(),raw_hash=hashlib.sha256(raw).hexdigest())
+
+
+def full_entry(character_profile='slot2-pocket6'):
+    profile=d.character_profile_spec(character_profile)
+    record = bytearray(106);record[:13] = profile.name.encode().ljust(13,b'\0');record[14:16]=(113).to_bytes(2,'little')
+    record[16:18] = bytes([120,226]);record[18:20]=(profile.level or 20).to_bytes(2,'little')
     struct.pack_into('<14H',record,51,*([0]*10+[20,10,30,20]))
     wire = b'\x66'+struct.pack('<IH',10,1)+record+struct.pack('<HH',0,0)+b'\0\0\0'
     parsed = d.map_entry(wire,0)
     pets=[]
-    for slot in range(6):
+    for slot in range(profile.pets):
         raw=bytearray(120);raw[0]=1;raw[1]=slot;raw[2:4]=(208+slot).to_bytes(2,'little');pets.append(b'\x67'+raw)
     packets=[wire,*pets,b'\x68\0\0',quests_packet({'2':2,'165':255})]
     state=dict(epoch=4,bridge_ms=1200,world=dict(map='113',player=deepcopy(parsed['player']),
         inventory={'pocket':{},'equipment':{}},quests={'2':2,'165':255},
-        pets={f'1:{i}':{'record_hex':p[1:].hex()} for i,p in enumerate(pets)}))
+        pets={f'1:{i}':pet_projection(p[1:]) for i,p in enumerate(pets)}))
     return [dict(epoch=4,received_ms=1100+i,data=p.hex()) for i,p in enumerate(packets)],state
+
+
+def ready_entry(character_profile):
+    rows,s=full_entry(character_profile)
+    s['world']['player'].update(hp=20,max_hp=30)
+    s.update(packet_counts={'zone:send:100':1,'zone:send:105':1},latest=[{}],
+             npc_session={'pending':None,'uncertain':False})
+    s['world'].update(map_collision={'flags_b64':base64.b64encode(bytes(65536)).decode()},
+                      combat={'events':[]},skills=[],skill_points=0,
+                      initial_sections={'0x44':{}},synthesis_techniques=[])
+    return rows,s
 
 
 def flow_mock(raw='unused', **kwargs):
@@ -371,16 +392,17 @@ class Npc300FlowTests(unittest.TestCase):
             f.refresh=Mock();f.recover=Mock();f.cross_gate=Mock(return_value={'world':{'map':'111'}})
             f.run();f.approach.assert_called_once_with(300,2)
 
-    def recovery_fixture(self, directory, *, close_attempt=1, stale=False, incomplete=False):
+    def recovery_fixture(self, directory, *, close_attempt=1, stale=False, incomplete=False,
+                         character_profile='slot2-pocket6'):
         # Synthetic public4 follows gates on GameClient attempt1. Actual existing
         # auth_progress verifies this root-owned attempt, not a fabricated ACK.
         from test_quest2_return_submit_live import auth_progress
-        raw=Path(directory)/'raw';raw.write_text('');f,x=flow_mock(raw)
+        raw=Path(directory)/'raw';raw.write_text('');f,x=flow_mock(raw,character_profile=character_profile)
         f.check=lambda s:s;f.raw_proof=Mock();f.module_ready=Mock()
         before=dict(epoch=4,retry=0,entry_generation=8,last_event_id=20,
             mode='standalone',connected=True,ready=True,phase='online',
             latest=[dict(cell=[10,10],target=[10,10])],npc_session={'dialog':None},
-            world=dict(map='113',player=dict(cell=[10,10],name='1707120702',type=0,entity_id=9),
+            world=dict(map='113',player=dict(cell=[10,10],name=f.profile.name,type=0,entity_id=9),
                 map_collision=dict(flags_b64=base64.b64encode(bytes(65536)).decode(),
                                    metadata_b64=base64.b64encode(bytes(131072)).decode())),
             transport=dict(zone_connections=3),packet_counts={})
@@ -401,7 +423,7 @@ class Npc300FlowTests(unittest.TestCase):
             if stage.endswith('_before'):
                 self.assertEqual(b,before);self.assertEqual(a,before);return True
             proof=auth_progress(observed,events,{},start_epoch=5,start_retry=1,
-                                origin_close=origin_close,expected_map='113')
+                                origin_close=origin_close,expected_map='113',expected_character=f.profile.name)
             d.require(proof['accepted'] and observed==a,'Root accepted latest_state differs')
             return True
         x.npc300_boundary=Mock(side_effect=boundary)
@@ -464,6 +486,180 @@ class Npc300FlowTests(unittest.TestCase):
             f.run();self.assertEqual(f.read_menu.call_args_list,[((300,1),),((300,12),)])
             self.assertEqual([c.args[0] for c in f.transact.call_args_list],['check_passage','ask_guidance'])
             self.assertEqual([c.args[0] for c in f.recover.call_args_list],['pre_resync','post_resync'])
+
+
+class Npc300ProfileTests(unittest.TestCase):
+    def test_only_two_immutable_profiles_and_inherited_mode_identity(self):
+        for name in d.CHARACTER_PROFILES:
+            f,x=flow_mock(character_profile=name)
+            self.assertEqual(f.mode['character'],(f.profile.slot,f.profile.name))
+            self.assertTrue(f.mode['no_active_pets'])
+            self.assertEqual(x.report['npc300_character_profile'],name)
+            with self.assertRaises(AttributeError):f.profile.pets=9
+        with self.assertRaises(TypeError):d.CHARACTER_PROFILES['custom']=d.CHARACTER_PROFILES['slot0-pocket8']
+        for name in (None,0,True,{},'slot0','slot0-pocket6','slot2-pocket8'):
+            with self.assertRaises(AssertionError):flow_mock(character_profile=name)
+
+    def test_both_fresh_profiles_lock_raw_roster_and_audit_without_io(self):
+        for name in d.CHARACTER_PROFILES:
+            with self.subTest(profile=name),tempfile.TemporaryDirectory() as directory:
+                rows,s=ready_entry(name);raw=Path(directory)/'raw'
+                # The old epoch is deliberately outside this root-owned offset.
+                prefix=json.dumps(dict(rows[0],epoch=3))+'\n'
+                raw.write_text(prefix+''.join(json.dumps(r)+'\n' for r in rows))
+                f,x=flow_mock(raw,character_profile=name,entry_offset=len(prefix.encode()))
+                x.report['requests']=[dict(path='/api/characters/select',body=dict(
+                    epoch=s['epoch'],slot=f.profile.slot,name=f.profile.name))]
+                x.snapshot.return_value=s
+                with patch.object(d,'current'):self.assertIs(f.initialize(),s)
+                audit=x.report['npc300_roster_baseline']
+                self.assertEqual(len(audit['records']),f.profile.pets)
+                self.assertEqual(audit['records'],f.roster_baseline)
+                self.assertEqual(audit['sha256'],hashlib.sha256(json.dumps(
+                    audit['records'],sort_keys=True,separators=(',',':')).encode()).hexdigest())
+                audit['records'].clear()
+                self.assertEqual(len(f.roster_baseline),f.profile.pets)
+                with self.assertRaisesRegex(AssertionError,'repeated'):f.initialize()
+                x.write.assert_not_called();x.click.assert_not_called();x.close.assert_not_called()
+
+    def test_slot0_same_entry_selection_and_preparation_writes_rejected(self):
+        for case in ('slot','bool_slot','name','old_epoch','missing_epoch','no_selection','recall','53'):
+            with self.subTest(case=case),tempfile.TemporaryDirectory() as directory:
+                rows,s=ready_entry('slot0-pocket8');raw=Path(directory)/'raw'
+                raw.write_text(''.join(json.dumps(r)+'\n' for r in rows))
+                f,x=flow_mock(raw,character_profile='slot0-pocket8')
+                body=dict(epoch=s['epoch'],slot=0,name='arlen1707')
+                if case=='slot':body['slot']=2
+                if case=='bool_slot':body['slot']=False
+                if case=='name':body['name']='1707120702'
+                if case=='old_epoch':body['epoch']-=1
+                if case=='missing_epoch':body.pop('epoch')
+                if case in ('recall','53'):s['packet_counts']['zone:send:'+('140' if case=='recall' else '83')]=1
+                x.report['requests']=[] if case=='no_selection' else [dict(path='/api/characters/select',body=body)]
+                x.snapshot.return_value=s
+                with patch.object(d,'current'),self.assertRaises(AssertionError):f.initialize()
+                self.assertIsNone(f.roster_baseline);x.write.assert_not_called()
+
+    def test_slot0_owner_level_count_and_full_raw_rejections(self):
+        for case in ('name','type','level199','level201','seven','nine','active','duplicate_key',
+                     'missing67','duplicate67','extra67','truncated67','wrongraw','hash','old66'):
+            with self.subTest(case=case):
+                rows,s=full_entry('slot0-pocket8');pets=s['world']['pets'];owner=s['world']['player']
+                if case=='name':owner['name']='1707120702'
+                if case=='type':owner['type']=1
+                if case=='level199':owner['level']=199
+                if case=='level201':owner['level']=201
+                if case=='seven':pets.pop('1:7');rows=[r for r in rows if r['data']!=full_entry('slot0-pocket8')[0][8]['data']]
+                if case=='nine':pets['1:8']=deepcopy(pets['1:7']);rows.insert(9,deepcopy(rows[8]))
+                if case=='active':pets['1:0']['storage']=0
+                if case=='duplicate_key':pets['1:1']=deepcopy(pets['1:0'])
+                if case=='missing67':rows.pop(1)
+                if case in ('duplicate67','extra67'):rows.insert(2,deepcopy(rows[1]))
+                if case=='truncated67':rows[1]['data']=rows[1]['data'][:-2]
+                if case=='wrongraw':rows[1]['data']=rows[1]['data'][:-2]+'01'
+                if case=='hash':pets['1:0']['raw_hash']='0'*64
+                if case=='old66':rows[0]['epoch']-=1
+                with self.assertRaises((AssertionError,ValueError)):d.entry_proof(rows,s,'slot0-pocket8')
+        # A self-consistent wrong original66 must also fail the frozen profile.
+        for offset,value in ((18,199),(18,201),(13,1)):
+            rows,s=full_entry('slot0-pocket8');wire=bytearray.fromhex(rows[0]['data'])
+            # owner record starts at offset7; type at13 and level at18.
+            wire[7+offset]=value
+            rows[0]['data']=wire.hex();s['world']['player']=d.map_entry(bytes(wire),0)['player']
+            with self.assertRaises(AssertionError):d.entry_proof(rows,s,'slot0-pocket8')
+
+    def test_locked_roster_rejects_self_consistent_changed_raw_across_entry(self):
+        rows,s=full_entry('slot0-pocket8')
+        baseline=d.entry_proof(rows,s,'slot0-pocket8')['roster_baseline']
+        raw=bytearray.fromhex(s['world']['pets']['1:0']['record_hex']);raw[119]=1
+        s['world']['pets']['1:0']=pet_projection(raw);rows[1]['data']=(b'\x67'+raw).hex()
+        d.entry_proof(rows,s,'slot0-pocket8')
+        with self.assertRaisesRegex(AssertionError,'locked'):
+            d.entry_proof(rows,s,'slot0-pocket8',baseline)
+
+    def test_slot0_gate_count_and_locked_roster_not_after_derived(self):
+        rows,s=full_entry('slot0-pocket8');baseline=d.entry_proof(rows,s,'slot0-pocket8')['roster_baseline']
+        for source in d.ROUTE:
+            a,b=gate_pair(8);arrival=d.GATES[source][3]
+            a['world'].update(map=source,player=deepcopy(s['world']['player']),pets=deepcopy(s['world']['pets']))
+            b['world'].update(map=d.GATES[source][2],player=deepcopy(s['world']['player']),pets=deepcopy(s['world']['pets']))
+            b['world']['player']['cell']=[arrival[0],arrival[2]]
+            b['transitions'][0].update(from_map=source,to_map=d.GATES[source][2])
+            self.assertEqual(d.transition_proof(a,b,arrival,'slot0-pocket8',baseline)['pets67'],8)
+            for count in (6,7,9):
+                bad=deepcopy(b);bad['packet_counts']['zone:receive:103']=count
+                with self.assertRaises(AssertionError):d.transition_proof(a,bad,arrival,'slot0-pocket8',baseline)
+            bad=deepcopy(b);bad['world']['pets'].pop('1:7')
+            with self.assertRaises(AssertionError):d.transition_proof(a,bad,arrival,'slot0-pocket8',baseline)
+
+    def test_slot0_raw_proof_uses_profile_and_locked_roster(self):
+        rows,s=full_entry('slot0-pocket8')
+        with tempfile.TemporaryDirectory() as directory:
+            raw=Path(directory)/'raw';raw.write_text(''.join(json.dumps(r)+'\n' for r in rows))
+            f,x=flow_mock(raw,character_profile='slot0-pocket8')
+            f.roster_baseline=d.entry_proof(rows,s,'slot0-pocket8')['roster_baseline']
+            f.raw_proof(0,s,entry=True)
+            self.assertEqual(x.report['npc300_entries'][-1]['pets67'],8)
+            f.roster_baseline['1:0']='00'*120
+            with self.assertRaisesRegex(AssertionError,'locked'):f.raw_proof(0,s,entry=True)
+
+    def test_strong_profile_preserves_harm_unknown_assets_and_pocket_timer_stops(self):
+        rows,s=ready_entry('slot0-pocket8');f,x=flow_mock(character_profile='slot0-pocket8')
+        f.initial=f.previous=deepcopy(s);f.quest_expected=deepcopy(s['world']['quests'])
+        f.roster_baseline=d.entry_proof(rows,s,'slot0-pocket8')['roster_baseline']
+        with patch.object(d,'current'):
+            f.check(s)
+            for case in ('hp','mp','combat','gold','experience','pocket_timer','active','level','pending'):
+                with self.subTest(case=case):
+                    bad=deepcopy(s);owner=bad['world']['player']
+                    if case=='hp':owner['stats'][10]-=1;owner['hp']-=1
+                    if case=='mp':owner['stats'][11]-=1
+                    if case=='combat':bad['world']['combat']['events']=[{'damage':1}]
+                    if case=='gold':owner['gold']+=1
+                    if case=='experience':owner['experience']='999999'
+                    if case=='pocket_timer':
+                        raw=bytearray.fromhex(bad['world']['pets']['1:0']['record_hex']);raw[104]=1
+                        bad['world']['pets']['1:0']=pet_projection(raw)
+                    if case=='active':bad['world']['pets']['1:0']['storage']=0
+                    if case=='level':owner['level']=201
+                    if case=='pending':bad['npc_session']['pending']={"choice":2}
+                    with self.assertRaises(AssertionError):f.check(bad)
+        # Actual shared current guard, with only unrelated full-entry/motion setup stubbed.
+        import test_map113_live as navigation
+        for player in (dict(s['world']['player'],hp=0),dict(s['world']['player'],status=1)):
+            bad=deepcopy(s);bad.update(connected=True,pending=None);bad['world']['player']=player
+            with patch.object(navigation,'complete',return_value=True),self.assertRaisesRegex(AssertionError,'death'):
+                f.check(bad)
+
+    def test_slot0_cross_gate_attempt_recovery_and_wrong_attempt_stop(self):
+        for close_attempt in (1,4):
+            with tempfile.TemporaryDirectory() as directory:
+                f,x,b,a,stages=Npc300FlowTests().recovery_fixture(
+                    directory,character_profile='slot0-pocket8',close_attempt=close_attempt)
+                if close_attempt==1:self.assertIs(f.recover('post_resync'),a)
+                else:
+                    with self.assertRaises(AssertionError):f.recover('post_resync')
+                    f.raw_proof.assert_not_called()
+                x.write.assert_called_once();x.close.assert_not_called()
+
+    def test_slot0_current_branch_alone_controls_service_sequence(self):
+        for branch in ('pass','no_pass'):
+            with self.subTest(branch=branch),tempfile.TemporaryDirectory() as directory:
+                raw=Path(directory)/'raw';raw.write_text('')
+                f,x=flow_mock(raw,character_profile='slot0-pocket8')
+                # Historical940 intentionally says nothing about the live mocked branch.
+                s={'world':{'map':'113','inventory':{'pocket':{'0':{'item':940}}}},
+                   'latest':[dict(cell=[1,1],target=[1,1])],'npc_session':{'dialog':None}}
+                f.initialize=Mock(return_value=s);f.observe_300=Mock();f.approach=Mock(return_value=s)
+                f.read_menu=Mock();f.transact=Mock(side_effect=lambda action:f.receipts.append(
+                    {'branch':branch if action=='check_passage' else 'guidance'}))
+                f.refresh=Mock();f.recover=Mock();f.cross_gate=Mock(return_value={'world':{'map':'111'}})
+                self.assertEqual(f.run()['world']['map'],'111')
+                self.assertEqual([c.args for c in f.read_menu.call_args_list],
+                                 [(300,1)] if branch=='pass' else [(300,1),(300,12)])
+                self.assertEqual([c.args[0] for c in f.transact.call_args_list],
+                                 ['check_passage'] if branch=='pass' else ['check_passage','ask_guidance'])
+                self.assertFalse(x.report['persistence_verified']);x.close.assert_not_called()
 
 
 if __name__=='__main__':unittest.main()
