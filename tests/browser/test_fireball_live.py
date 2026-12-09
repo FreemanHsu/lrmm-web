@@ -89,6 +89,12 @@ def walk(x,goal,*,transition=None,limit=32,allow_collision_replan=False,collisio
             x.report.setdefault('collision_replan_contexts',[]).append(p.evaluate('''()=>{const w=worldPreview,l=w.live,c=window.__ownedPartyContext;return {epoch:l.epoch,oldEpoch:c?.epoch,ownerRevision:l.ownerRevision,oldOwnerRevision:c?.owner,streamSame:l.generation===c?.stream,worldSame:w.liveWorld===c?.world,simulationSame:w.sim===c?.sim,navigationSame:w.nav===c?.nav,collisionChanged:w.nav.flags!==c?.flags||l.collision?.current!==c?.collision,members:c?.actors.map(m=>({slot:m.slot,generation:m.generation,actorRetained:[w.sim.player,...w.sim.pets].includes(m.actor),currentGeneration:m.actor.generation,resource:m.resource,currentResource:m.slot?l.ownerPets[`0:${m.slot-1}`]?.resource:null,variant:m.variant,currentVariant:m.slot?l.ownerPets[`0:${m.slot-1}`]?.variant:null})),originalProgress:c?.plan?WorldNavigation.partyMoveProgress(c.plan,[w.sim.player,...w.sim.pets]):null}}'''));x.save()
             require(replans<collision_replan_limit and p.evaluate(same_context),'Non-collision invalidation or replan budget exhausted')
             p.wait_for_function('()=>{const w=worldPreview;return !w.live.pending.size&&[w.sim.player,...w.sim.pets].every(a=>!a.action&&!a.route.length&&!a.segment)}',timeout=20000)
+            settled=x.state()
+            if settled['epoch']!=epoch:
+                require(transition is not None,'Unexpected entry during collision completion')
+                settled=x.wait(lambda s:complete(s) and s['epoch']>epoch and s['world']['map']==transition,timeout=40)
+                x.report.setdefault('collision_completion_handoffs',[]).append(dict(from_epoch=epoch,to_epoch=settled['epoch'],map=transition))
+                x.snapshot('entered_'+transition,settled);return settled
             require(p.evaluate(same_context) and p.evaluate('WorldNavigation.partyMoveProgress(__ownedPartyContext.plan,[worldPreview.sim.player,...worldPreview.sim.pets])')=='reached','Collision update stopped party short; no replan')
             replans+=1;x.report.setdefault('completed_collision_replans',[]).append(dict(epoch=epoch,original_body=plan['body']))
             x.snapshot('completed_segment_after_collision_change');continue
