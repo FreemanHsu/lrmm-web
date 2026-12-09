@@ -6,17 +6,19 @@ const copy=x=>JSON.parse(JSON.stringify(x)),object=x=>!!x&&typeof x==='object'&&
 const int=(x,max=65535)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
 const exact=(x,keys)=>object(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const capability=x=>exact(x,['skill','level','target','mp_cost','cooldown_ms'])&&x.skill===1&&x.level===1&&x.target==='self'&&x.mp_cost===7&&x.cooldown_ms===5000;
-const family={1:{max:7,effect:1},2:{max:7,effect:2},3:{max:5,effect:3},7:{max:5,effect:5}};
+const family={1:{max:7,effect:1},2:{max:7,effect:2},3:{max:5,effect:3},7:{max:5,effect:5},28:{max:3,effect:13}};
+// T959 original rows, independently verified by T961; never infer an attack-speed value.
+const speedLevels={1:{mp_cost:50,cooldown_ms:15000,duration_ms:240000},2:{mp_cost:60,cooldown_ms:20000,duration_ms:360000},3:{mp_cost:70,cooldown_ms:25000,duration_ms:480000}};
 const familyLevel=(skill,level)=>int(skill,255)&&Object.hasOwn(family,skill)&&int(level,family[skill].max)&&level>0;
-const profile=x=>exact(x,['skill','level','target','mp_cost','effect','cooldown_ms','duration_ms'])&&familyLevel(x.skill,x.level)&&x.target==='self'&&x.effect===family[x.skill].effect&&int(x.mp_cost)&&x.mp_cost>0&&int(x.cooldown_ms,4294967295)&&x.cooldown_ms>0&&int(x.duration_ms,4294967295)&&x.duration_ms>0;
-const capabilities=x=>exact(x,['profiles'])&&Array.isArray(x.profiles)&&x.profiles.length<=24&&x.profiles.every(profile)&&new Set(x.profiles.map(p=>p.skill+':'+p.level)).size===x.profiles.length;
-const skillName=skill=>root.SkillCatalog?.entries?.[skill]?.name||(skill===1?'回避术':'技能 '+skill);
+const profile=x=>exact(x,['skill','level','target','mp_cost','effect','cooldown_ms','duration_ms'])&&familyLevel(x.skill,x.level)&&x.target==='self'&&x.effect===family[x.skill].effect&&int(x.mp_cost)&&x.mp_cost>0&&int(x.cooldown_ms,4294967295)&&x.cooldown_ms>0&&int(x.duration_ms,4294967295)&&x.duration_ms>0&&(x.skill!==28||Object.entries(speedLevels[x.level]).every(([key,value])=>x[key]===value));
+const capabilities=x=>exact(x,['profiles'])&&Array.isArray(x.profiles)&&x.profiles.length<=27&&x.profiles.every(profile)&&new Set(x.profiles.map(p=>p.skill+':'+p.level)).size===x.profiles.length;
+const skillName=skill=>root.SkillCatalog?.entries?.[skill]?.name||(skill===1?'回避术':skill===28?'速攻术':'技能 '+skill);
 const labels={pending:'回避术已提交，等待服务器确认；发送后不能撤销。',confirmed:'服务器已确认回避术：MP、施放回复与效果开始均已观察。',unconfirmed:'回避术结果未确认，请同步当前连接；不会自动重发。',conflict:'回避术结果存在差异，请同步当前连接；不会自动重发。'};
 const unresolved=op=>op&&op.status!=='confirmed';
 function receipt(op){
  const keys=['kind','request_id','skill','level','target','status','expected','mp_observed','success_observed','effect_observed','epoch'];
  if(object(op))for(const k of ['raw_result','prior_session','started_ms'])if(Object.hasOwn(op,k))keys.push(k);
- const intent=op?.kind==='self_effect'?familyLevel(op.skill,op.level)&&int(op.expected?.cost)&&op.expected.cost>0&&op.expected.effect===family[op.skill].effect:op?.kind==='self_evasion'&&op.skill===1&&op.level===1&&op.expected?.cost===7&&op.expected.effect===1;
+ const intent=op?.kind==='self_effect'?familyLevel(op.skill,op.level)&&int(op.expected?.cost)&&op.expected.cost>0&&op.expected.effect===family[op.skill].effect&&(op.skill!==28||op.expected.cost===speedLevels[op.level].mp_cost):op?.kind==='self_evasion'&&op.skill===1&&op.level===1&&op.expected?.cost===7&&op.expected.effect===1;
  return exact(op,keys)&&intent&&typeof op.request_id==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(op.request_id)&&op.target==='self'&&
   int(op.epoch,Number.MAX_SAFE_INTEGER)&&typeof op.status==='string'&&Object.hasOwn(labels,op.status)&&exact(op.expected,['mp','cost','effect'])&&int(op.expected.mp)&&op.expected.mp>=op.expected.cost&&
   ['mp_observed','success_observed','effect_observed'].every(k=>typeof op[k]==='boolean')&&(!Object.hasOwn(op,'prior_session')||typeof op.prior_session==='boolean')&&(!Object.hasOwn(op,'raw_result')||int(op.raw_result,255))&&
@@ -57,6 +59,7 @@ class SelfEvasionUI {
   if(!Array.isArray(s)||s.length!==14||![10,11,12,13].every(i=>int(s[i]))||s[10]===0||s[10]>s[12]||s[11]>s[13]||p.hp!==s[10]||p.max_hp!==s[12]||p.status===1)return '等待存活角色的完整 HP、MP 同步。';
   if(this.familyMode){
    if(!effects(this.effects,this.v.live.epoch,this.boundActor)||this.effects.complete!==true)return '等待角色持续效果完整同步。';
+   if(c.skill===28&&this.effects.effects.some(r=>r.effect===12||r.effect===13))return '当前冰封或速攻效果槽仍被占用；本次暂不支持抵消或覆盖，请等待服务器结束通知。';
    if(this.effects.effects.some(r=>r.effect===c.effect))return '当前同槽效果仍生效；本次暂不支持覆盖，请等待服务器结束通知。';
   }
   if(s[11]<c.mp_cost)return `${skillName(c.skill)}需要 ${c.mp_cost} MP，当前 MP 不足。`;
@@ -159,7 +162,8 @@ class SelfEvasionUI {
   this.$('select').disabled=!!gate;this.$('cast').disabled=!!gate||!p;this.$('cancel').disabled=!p;
   const history=this.bound()&&this.previousOperation?'上次'+skillName(this.previousOperation.skill)+'记录：'+this.operationLabel(this.previousOperation)+' 此记录不确认当前施放。':'';
   const preview=p?`已选择自己：施放 ${p.profile.level} 级${skillName(p.profile.skill)}消耗 ${p.profile.mp_cost} MP，预计 MP ${p.mp} → ${p.mp-p.profile.mp_cost}；这是预览，实际 MP 以服务器为准。`:'';
-  const timing=c?`共享冷却 ${c.cooldown_ms/1000} 秒，由服务器判定。`+(this.familyMode?`配置持续时间 ${c.duration_ms/1000} 秒，实际结束以服务器通知为准。`:''):'';
+  const duration=c?.skill===28?`${c.duration_ms/60000} 分钟`:`${c?.duration_ms/1000} 秒`;
+  const timing=c?`共享冷却 ${c.cooldown_ms/1000} 秒，由服务器判定。`+(this.familyMode?`配置持续时间 ${duration}，实际结束以服务器通知为准。`:''):'';
   this.$('status').textContent=[preview,op?this.operationLabel(op):history,this.note,gate,timing,this.effectText()].filter(Boolean).join(' ');
  }
 
