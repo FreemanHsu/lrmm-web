@@ -4,9 +4,9 @@
 
 ## 代码、运行与唯一操作权
 
-- 主库 `/Users/jun/Repos/lrmm-web`，集成分支 `codex/1707-complete-client`；当前代码里程碑83dcd0fb（T944集成2556b8a3，T943集成f4362c19）。main保留，原始Documents/lrmm只读研究，不维护第二实现。
+- 主库 `/Users/jun/Repos/lrmm-web`，集成分支 `codex/1707-complete-client`；当前代码里程碑8fec7599（T944集成2556b8a3，T943集成f4362c19）。main保留，原始Documents/lrmm只读研究，不维护第二实现。
 - 网关69422/SSH69421均属jun，cwd主库，启动2026-12-09 14:09:01；仅loopback18800。175网关源与a395a457加载记录逐字节相同，无需为仅工具/原NPC缓存改动重启。网页live-connection.js与9290bbcb相同。
-- **当前操作权已释放**：T944 actual01正常offline558、world空、zone_connections0。租约 `var/t944-map014-lease-01.json` 为released。只有root持有游戏权限；T946离线诊断、T948隔离实现均不得登录或操作服务。
+- **当前操作权已释放**：T944 actual02正常offline563、world空、zone_connections0，lease02 released。下一由root独占arlen prepared-cast，其他agent无实服权限。
 - 接管先校验235缓存大小/SHA全部一致；T943独占重建36NPC后发布237项共享缓存，旧34演员对象/PNG保持完全相同。config.local.json仍0600，不输出凭据。第二账号未发现新可用配置，旧询问继续待答。
 
 ## 本批已经完成与实际边界
@@ -14,21 +14,23 @@
 - T943：原NPC256→np057选择之镜、260→np048技能创始人已接正常页面。20项原源/映射/历史断言有限检查通过，正常Chrome离线回放三检查通过并root目视截图；两实体名称、坐标、原图和正常绘制已核。零新实服NPC操作，不扩260服务，不宣称Windows对照。见[t947-root](evidence/t947-root/root-review.json)。
 - T944：已接同一普通地图driver的--map014，slot2、fresh003/006/023、140段/1800秒、无活动宠、精确门与完整资产守卫。root补相邻HP下降即停，10项窄测通过。
 - T944 actual01：实际003→006→023，33次正常move（31普通段+2切图段），首次006→023取得新服务器入图证据；GP/全物品/技能/宠物及HPMP保护资产完全不变，仅map变化。023后续规划拒绝“No bounded safe normal party segment”，未进入014，随后正常下线558。保留原failed，不把部分路线当整单通过；见[actual01根审](evidence/t944-map014-actual01/root-review.json)。
-- T937历史成果不重放：普通8593一次96→95；高级学习9唯一70000GP，4169224835→4169154835；普通5SP从90→85，9lv1/allocated5。actual02独立零经济重登/恢复及50行所选只读保存核同。**仍无真实9施放。**
+- T937历史成果不重放：普通8593一次96→95；高级学习9唯一70000GP，4169224835→4169154835；普通5SP从90→85，9lv1/allocated5。actual02独立零经济重登/恢复及50行所选只读保存核同。**仍无真实9施放；T948 d14e04de有界接近已集成并root53项Python/party导航通过。**
+
+- T944 actual02：fresh559023→560014内侧移动/刷新零POST→561同图恢复零重放→562023正常返回→offline563；18move（16普通+2切图），完整资产及恢复差异均为空，原66/75和截图已root核。见[actual02根审](evidence/t944-map014-actual02/root-review.json)。这是有限普通路线验收，无SQL、其他出口/全实体动画/Windows结论。
 
 ## 活跃与保留任务
 
 |任务|状态/归属|下一步|
 |---|---|---|
-|T944/T946|原交付树4725126f保留；T946只读离线分析actual01最后现场|保留原native路径与门守卫，修最小规划缺口；fresh023接续014移动/刷新/恢复/返回023|
-|T948|独立树`/Users/jun/.codex/worktrees/t948/lrmm-web`，codex/t948-weaken-current-approach，base9290bbcb；Astra/high子agent|复用当前可见怪物有界接近，修prepared在003误走057出口的问题；root顺序审查集成后首次9施放|
+|T944/T946|原交付树4725126f保留；T946只读离线分析actual01最后现场|有限实服路线已验，待归档原树并清理；actual01失败原件保留|
+|T948|独立树`/Users/jun/.codex/worktrees/t948/lrmm-web`，codex/t948-weaken-current-approach，base9290bbcb；Astra/high子agent|复用当前可见怪物有界接近，修prepared在003误走057出口的问题；已86627824→d14e04de集成；下一首次9施放|
 |T943/T945|已审查集成并完成原图有限验收|79独有产物与verified bundle归档var/milestone-archives/t943，精确补丁相等；原树和临时分支已清理，见清理证据|
 
 子agent均显式gpt-6-astra/high；主模型以宿主实际会话设置为准，不声称提示词能切换。所有子任务无默认实服权限；公共代码/共享缓存由root协调。
 
 ## 角色最后证据（仅历史，下一操作必须fresh）
 
-slot2/1707120702：本次555入003、556入006、557入023，最后已确认移动目标[67,96]，正常offline558。Lv15/HP59/MP15/GP771112，18包、空装备、6口袋宠、无活动宠；全保护资产与本次fresh前像相同。最后位置以原75与下一fresh66为准，不能拿旧player入图cell直接导航。
+slot2/1707120702：actual02最新562023/[166,39]、正常offline563；此前555003→556006→557023与actual02新014均有原66。Lv15/HP59/MP15/GP771112，18包、空装备、6口袋宠、无活动宠；全保护资产与本次fresh前像相同。最后位置以原75与下一fresh66为准，不能拿旧player入图cell直接导航。
 
 arlen1707 slot0：仍用T937 actual04历史553003/[24,180]、正常offline554；GP4169154835/SP85、9lv1/allocated5、8593槽1×95；19包/11装/8宠。543及2035/2034活动宠的当时HPMP均是历史，不用作新施放前像。
 

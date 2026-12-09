@@ -15,3 +15,5 @@ root先验证235缓存全量大小/SHA，再独占var/t943-root-assets全36构�
 83dcd0fb实服slot2执行003→006→023，33次move，GP/全部资产仅map变化；023[67,96]处原PLAN只取64条出口路线各前8点，reported原起点[66,104]到这些候选均原生stalled，安全停止，正常offline558/released。完整failed压缩与原包/租约已归档t944-map014-actual01。T946离线复现：不是地图无路或产品导航坏；相邻[67,95]在完整local/reported原路径及门守卫下可达，余路成本严格缩短。root保留原流程，仅无候选时最多八邻点且剩余成本下降，既有预算/去重不变；用真实失败快照及新75假设回归与错代拒绝，11项窄测通过。未声称假设新75是实服。
 
 T94886627824→d14e04de已主审集成，复用shared当前怪接近，不重造登录；fresh057才走东门，003直接有界当前实体。root53项Python+party导航JS通过。准备路线02与后续prepared技能9，均fresh单权。
+
+actual02在8fec7599完成fresh023→014内侧移动/刷新/恢复→023，18move，完整资产/恢复差异为空，源指纹/原包已核，正常offline563/released；root目视内侧及恢复截图。014全实体/其他出口/Windows/SQL仍待。下一arlen prepared-cast，绝不重放经济前置。

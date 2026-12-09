@@ -459,7 +459,7 @@ def main(argv=None):
     report=dict(status='running',actual_game_server=True,synthetic_events=False,gateway_pid_attested=a.gateway_pid,
                 ended_offline=False,stop_after=a.stop_after,
                 source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
-                limits=['One return8593, one learn9/70000GP, one5SP, at most one9lv1/40MP.',
+                limits=[('Prepared cast only: no return item, learning or SP allocation; at most one9lv1/40MP.' if a.prepared_cast else 'One return8593, one learn9/70000GP, one5SP, at most one9lv1/40MP.'),
                         'No pending-cut, random0/14/refusal, damage-value, SQL or Windows acceptance claim.',
                         'Root authorizes strict fresh67 non-increasing clocks and same-cast exact40MP/99 review only.',
                         'Other asset review or unknown stops; no external evidence resumption or business retry.'])
