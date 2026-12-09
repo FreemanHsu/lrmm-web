@@ -1004,7 +1004,19 @@
     "owner-weaken/owner-weaken-assets.js": {
       "bytes": 824256,
       "sha256": "f72cd36a91f7420f4572fa7942d872476f8f4b5a52f8be35bb4d97c416c377f3"
+    },
+    "owner-bind/0098.wav": {
+      "bytes": 150856,
+      "sha256": "9dc14bd9771359003a3ecc8281b5afff7be075f202e81a43c90ff9f768b610bd"
+    },
+    "owner-bind/owner-bind-assets.js": {
+      "bytes": 3989097,
+      "sha256": "c9c612afbc22e6f0174dcf9bd620f3051d0558d148854ac9c513cfb721a115c5"
+    },
+    "owner-bind/manifest.json": {
+      "bytes": 753341,
+      "sha256": "8ea8556b265b4d4174e6fc1f7a6893c799c0cda49c1c3b4d585d691ed6fa7db5"
     }
   },
-  "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate. T956 adds fixed owner9lv1 dual ef090/091, type0 action3 and WAV97; target action2/species audio and Windows parity remain partial."
+  "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate. T956 adds fixed owner9lv1 dual ef090/091, type0 action3 and WAV97; target action2/species audio and Windows parity remain partial. T958 adds owner10lv1 ef060 plus local cosmetic CRT-mod3 ef061/062/063 and two WAV98 creation requests; original RNG seed sequence and Windows mixer remain unverified."
 }

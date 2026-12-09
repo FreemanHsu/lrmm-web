@@ -1,0 +1,22 @@
+✔ fixed owner profile and source pins reject pet script, extras, timing and corrupt sparse data (37.166875ms)
+✔ strict owner10lv1 confirmed1 MP/result only; HTTP/history/prior/14 and unknown never play (45.086833ms)
+✔ simultaneous ordered layers, hidden extra until 1000ms, exact marked helper and current foot (3.397375ms)
+✔ both layers complete at 2350ms then next target phase removes; no successor or loop (2.924667ms)
+✔ 20 owner type0 action3 steps alternate 50/25ms for 750ms; explicit ticks only (12.201833ms)
+✔ duplicate and missing binding consume once; same-context reset cannot replay; cap is fail closed (14.156375ms)
+✔ current context identity, epoch, stream, map and target actor/generation retire effects/audio (21.369916ms)
+✔ death and45 retain particles; no target pose, numeric damage or authority mutations (4.425041ms)
+✔ sound98 twice, default mute, volume, no retroactive playback and natural end (6.163625ms)
+✔ pending sound stops at expiry, target removal, context change; late callbacks cannot restart (14.281875ms)
+✔ three variants freeze one bounded CRT-style selection; draw, duplicate and restore never reroll (12.667917ms)
+✔ random15 full range preserves modulo3 counts and rejects noninteger/out-of-range sources (43.74575ms)
+✔ production default samples each event, while history and failed receipts never draw randomness (4.225958ms)
+✔ both creation sounds have independent playing, expiry and failure lifecycles (4.161041ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 278.78

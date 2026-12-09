@@ -1,0 +1,24 @@
+{
+  "agent_commit": "93f6d146",
+  "integrated_commit": "8d774f5b",
+  "source_pins": 17,
+  "frames": 63,
+  "pixels": 250242,
+  "steps": 192,
+  "root_rebuild_equal": true,
+  "asset_tests": 5,
+  "js_groups": 14,
+  "browser_checks": 28,
+  "variants": [
+    "ef061",
+    "ef062",
+    "ef063"
+  ],
+  "shared_cache_files": 254,
+  "limits": [
+    "No game API or additional actual10 cast; actual06 separate.",
+    "Injected visual random values for deterministic variant coverage, not game random outcomes.",
+    "Original CRT seed sequence, target hurt action/species audio and Windows mixer not reproduced.",
+    "Audio factory verifies two requests, not audible mixing."
+  ]
+}

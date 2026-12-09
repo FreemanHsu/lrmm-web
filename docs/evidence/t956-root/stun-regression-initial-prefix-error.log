@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/tests/browser/test_monster_stun_presentation_offline.py", line 50, in <module>
+    raise SystemExit(run_page(a.output,'t755-stun-presentation-browser-',(__file__,HISTORY,'tests/browser/test_monster_stun_offline.py','tests/browser/test_fireball_offline.py'),verify))
+                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/offline_page.py", line 19, in run_page
+    if out.parent!=ROOT/'var' or not out.name.startswith(prefix) or out.exists():raise ValueError('Fresh dedicated var output required')
+                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Fresh dedicated var output required
