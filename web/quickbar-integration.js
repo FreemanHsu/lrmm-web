@@ -8,10 +8,37 @@ class QuickbarIntegration {
  constructor(view,element){
   this.v=view;
   this.ui=new root.QuickbarUI({element,getContext:()=>this.context(),getSources:()=>this.sources(),onActivate:b=>this.activate(b)});
+  // Keep transient pet identities out of the persisted slot binding and MIME.
+  const dragPayload=this.ui.dragPayload.bind(this.ui),drop=this.ui.drop?.bind(this.ui);
+  this.ui.dragPayload=b=>{
+   this.petDrag=null;
+   if(b?.kind!=='pet-skill')return dragPayload(b);
+   if(this.gate())return null;
+   const pet=root.petTargetUI,row=this.petRows().find(r=>r.caster.slot===b.caster);
+   if(!row)return null;
+   const snapshot={context:pet.context(),slot:pet.selectedSlot,row:JSON.stringify([row.caster,row.profile])};
+   const raw=dragPayload(b);
+   if(raw)this.petDrag={...snapshot,raw};
+   return raw;
+  };
+  this.ui.drop=(index,raw)=>{
+   if(typeof raw!=='string'||new TextEncoder().encode(raw).length>512)return drop(index,raw);
+   let binding;try{binding=JSON.parse(raw)?.binding}catch{}
+   if(binding?.kind!=='pet-skill')return drop(index,raw);
+   const drag=this.petDrag,pet=root.petTargetUI;this.petDrag=null;
+   const row=this.petRows().find(r=>r.caster.slot===binding.caster);
+   if(!drag||drag.raw!==raw||!pet?.current(drag.context)||pet.selectedSlot!==drag.slot||!row||JSON.stringify([row.caster,row.profile])!==drag.row||this.gate()){
+    this.ui.note='宠物或操作状态已变化，请从当前技能重新拖入。';this.ui.paint();return false;
+   }
+   return drop(index,raw);
+  };
+  this.dragEnd=()=>{this.petDrag=null};
+  document.addEventListener('dragend',this.dragEnd);
   this.drag=e=>{
    const item=e.target?.closest?.('#bag-grid [data-item]'),skill=e.target?.closest?.('#skills-list [data-skill]');
-   const node=item||skill;if(!node)return;
-   const binding={kind:item?'item':'skill',id:Number(item?node.dataset.item:node.dataset.skill),caster:0};
+   const pet=e.target?.closest?.('#pet-target-drag');
+   const node=item||skill||pet;if(!node)return;
+   const binding=pet?{kind:'pet-skill',id:20,caster:root.petTargetUI?.selectedSlot}:{kind:item?'item':'skill',id:Number(item?node.dataset.item:node.dataset.skill),caster:0};
    const bagDrag=item&&root.inventoryDragUI?.isDrag(e);
    const payload=this.ui.dragPayload(binding);if(!payload||!e.dataTransfer){if(!bagDrag)e.preventDefault();return}
    e.dataTransfer.setData('application/x-lrmm-quickslot',payload);e.dataTransfer.effectAllowed=bagDrag?'copyMove':'copy';
@@ -133,7 +160,7 @@ class QuickbarIntegration {
    const summary=node.querySelector?.('summary');if(summary)summary.draggable=available;
   }
  }
- destroy(){document.removeEventListener('dragstart',this.drag);this.ui.destroy()}
+ destroy(){this.petDrag=null;document.removeEventListener('dragstart',this.drag);document.removeEventListener('dragend',this.dragEnd);this.ui.destroy()}
 }
 root.QuickbarIntegration=QuickbarIntegration;
 })(window);

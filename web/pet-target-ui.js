@@ -188,6 +188,19 @@ class PetTargetUI {
   }
   choice.value=this.selectedSlot===null?'':String(this.selectedSlot);choice.disabled=!this.bound()||this.v.live.ready!==true||!!this.flight||!rows.length;
   if(this.preview&&!this.previewValid()){this.preview=null;this.note='施法宠、目标、位置、MP 或连接已变化，请重新预览。'}
+  // Separate drag source remains usable before a monster is selected. The
+  // existing preview/confirm buttons keep their casting and keyboard behavior.
+  const select=this.$('select');
+  if(!this.dragSource&&select.parentNode){
+   this.dragSource=document.createElement('button');this.dragSource.id='pet-target-drag';this.dragSource.type='button';
+   select.parentNode.insertBefore(this.dragSource,select);
+  }
+  if(this.dragSource){
+   const row=this.selected(),ready=this.bound()&&this.snapshotReady&&this.v.live.ready===true&&!!row&&!this.busy&&this.v.petTargetGate?.()==='';
+   this.dragSource.textContent=row?`出战槽 ${row.caster.slot+1} · 虚弱术2级 · 拖入快捷栏`:'虚弱术 · 等待出战宠物';
+   this.dragSource.draggable=ready;this.dragSource.disabled=!ready;
+   this.dragSource.title='拖入快捷栏任意页；也可使用快捷栏来源下拉绑定。';
+  }
   const p=this.preview,gate=this.gate(),op=this.bound()?this.operation:null;
   this.$('select').disabled=!!gate;this.$('confirm').disabled=!!gate||!p;this.$('cancel').disabled=!p;
   this.$('preview').textContent=p?`出战槽 ${p.caster.slot+1}：${p.name} → ${p.targetName}（4:${p.target.id}）。宠技 20 · 2 级，消耗此宠 10 MP（当前 ${p.mp}）；实际效果以服务器结果为准。`:'选择施法宠和地图上的怪物，预览后确认；取消不发送请求。';
