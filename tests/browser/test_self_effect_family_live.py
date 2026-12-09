@@ -706,7 +706,7 @@ def haste_authority(initial, state, rows):
             require(bc['free_points'] == before['free_points']
                     and all(bc['stats'][i] == before['stats'][i] for i in range(14) if i not in (10, 11))
                     and bc['stats'][10] >= stats[10], 'Unreviewed BC03 stats/free points')
-            stats = bc['stats']; budget = bc['budget']; observed.append(bc)
+            stats = deepcopy(bc['stats']); budget = bc['budget']; observed.append(bc)
         elif packet[:2] == b'\xbd\x03':
             require(len(packet) == 5 and packet[2] < 14, 'Malformed owner BD')
             index = packet[2]; value = int.from_bytes(packet[3:5], 'little')

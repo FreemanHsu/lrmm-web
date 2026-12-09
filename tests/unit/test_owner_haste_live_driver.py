@@ -180,6 +180,14 @@ class OwnerHasteLiveTests(unittest.TestCase):
         state['bridge_ms']=gained['bridge_ms']+1000
         with self.assertRaises(AssertionError):self.assets(state,rows,previous=gained,spent=False)
 
+    def test_later_bd_does_not_mutate_stored_original_bc_stats(self):
+        state,rows=cast(self.s);oldmp=state['world']['player']['stats'][11]
+        state['world']['player']['stats'][11]+=1
+        rows.append(struct.pack('<BBBH',0xbd,3,11,oldmp+1))
+        proof=d.haste_authority(self.s,state,rows)
+        self.assertEqual(proof['bc03'][0]['stats'][11],oldmp)
+        self.assertEqual(d.haste_bc(bytes.fromhex(proof['bc03'][0]['raw']))['stats'],proof['bc03'][0]['stats'])
+
     def test28_still_forbids_budget_changes(self):
         s=speed_fixture();bad=deepcopy(s);bad['world']['player']['budget']=7;bad['latest'][0]['budget']=7
         with self.assertRaises(AssertionError):d.speed_assets(s,s,bad)
