@@ -1,6 +1,7 @@
 """T1060 synthetic wire/state proofs and one-way driver failures; no live I/O."""
 from copy import deepcopy
 import itertools
+import base64
 import json
 from pathlib import Path
 import struct
@@ -249,7 +250,7 @@ class Npc300FlowTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as out:
             raw=Path(out)/'raw';raw.write_text('');f,x=flow_mock(raw)
             s={'world':{'map':'113'},'latest':[dict(cell=[1,1],target=[1,1])],'npc_session':{'dialog':None}}
-            f.initialize=Mock(return_value=s);f.approach=Mock(return_value=s);f.read_menu=Mock()
+            f.initialize=Mock(return_value=s);f.observe_300=Mock(return_value=s);f.approach=Mock(return_value=s);f.read_menu=Mock()
             f.transact=Mock(side_effect=lambda action:f.receipts.append({'branch':'pass'}))
             f.refresh=Mock();f.recover=Mock();f.cross_gate=Mock(return_value={'world':{'map':'111'}})
             self.assertEqual(f.run()['world']['map'],'111')
@@ -271,16 +272,110 @@ class Npc300FlowTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as out:
             raw=Path(out)/'raw';raw.write_text('');f,x=flow_mock(raw)
             s={'world':{'map':'113'},'latest':[dict(cell=[1,1],target=[2,1])],'npc_session':{'dialog':None}}
-            f.initialize=Mock(return_value=s);f.approach=Mock(return_value=s);f.read_menu=Mock();f.recover=Mock()
+            f.initialize=Mock(return_value=s);f.observe_300=Mock(return_value=s);f.approach=Mock(return_value=s);f.read_menu=Mock();f.recover=Mock()
             with self.assertRaisesRegex(AssertionError,'explicitly authorized'):f.run()
             f.read_menu.assert_not_called();f.recover.assert_not_called();x.close.assert_not_called()
             self.assertEqual(x.report['npc300_status'],'root_review_required')
+
+    def test_observation_proof_is_exact_typed_bounded_and_frozen(self):
+        proof=dict(map='113',resource=300,cell=[60,40],source_sha256='a'*64)
+        f,x=flow_mock(npc300_observation=proof);proof['cell'][0]=200
+        self.assertEqual(f.npc300_observation['cell'],[60,40])
+        for bad in ({},[],True,dict(proof,resource=True),dict(proof,resource=283),dict(proof,map='111'),
+                    dict(proof,cell=[-1,40]),dict(proof,cell=[256,40]),dict(proof,cell=[True,40]),
+                    dict(proof,cell=(60,40)),dict(proof,cell=[60]),dict(proof,source_sha256='x'*64),
+                    dict(proof,source_sha256='a'*63),dict(proof,extra='unexpected')):
+            with self.subTest(proof=bad), self.assertRaises(AssertionError):flow_mock(npc300_observation=bad)
+        x.write.assert_not_called();x.page.evaluate.assert_not_called()
+
+    def observation_fixture(self, *, proof=True, actual=True, cell=None):
+        config=dict(map='113',resource=300,cell=[60,40],source_sha256='a'*64)
+        f,x=flow_mock(npc300_observation=config if proof else None)
+        before=dict(epoch=4,packet_counts={},npc_session={'dialog':None},world=dict(map='113',entities={},
+                    map_collision={'flags_b64':base64.b64encode(bytes(65536)).decode(),
+                                   'metadata_b64':base64.b64encode(bytes(131072)).decode()}))
+        after=deepcopy(before)
+        if actual:after['world']['entities']['5:3']=dict(key='5:3',kind=5,id=3,resource=300,cell=cell or [60,40],status=0)
+        f.idle=Mock(side_effect=[before,after]);x.page.evaluate.return_value={'synthetic_plan':True}
+        def walk(**kwargs):f.moves+=3;return after
+        f.walk=Mock(side_effect=walk)
+        return f,x,before,after
+
+    def test_without_proof_missing_npc_still_stops_without_any_navigation(self):
+        f,x,_,_=self.observation_fixture(proof=False)
+        with self.assertRaisesRegex(AssertionError,'no root-bound'):f.observe_300()
+        f.walk.assert_not_called();x.page.evaluate.assert_not_called();x.click.assert_not_called()
+
+    def test_already_visible_skips_observation_even_without_proof(self):
+        f,x,b,a=self.observation_fixture(proof=False);f.idle=Mock(return_value=a)
+        self.assertIs(f.observe_300(),a);f.walk.assert_not_called();x.page.evaluate.assert_not_called()
+        self.assertFalse(f.observation_attempted)
+        self.assertEqual(x.report['npc300_observations'][0]['status'],'skipped_already_visible')
+
+    def test_current_config_observation_only_uses_shared_plan_and_actual_entity(self):
+        f,x,b,a=self.observation_fixture();original=deepcopy(b)
+        self.assertIs(f.observe_300(),a);f.walk.assert_called_once_with(goal=[60,47],limit=32)
+        self.assertEqual(b,original);self.assertEqual(b['world']['entities'],{})
+        self.assertEqual(x.report['npc300_observations'][0]['actual'],a['world']['entities']['5:3'])
+        self.assertEqual(x.report['npc300_observations'][0]['status'],'actual_npc_observed')
+        args=x.page.evaluate.call_args.args
+        self.assertIn(d.PLAN,args[0]);self.assertIsNone(args[1]['gate'])
+        x.click.assert_not_called();x.write.assert_not_called()
+
+    def test_missing_mismatched_or_ambiguous_endpoint_retained_and_not_retried(self):
+        for case in ('missing','mismatch','ambiguous','epoch','a6'):
+            f,x,b,a=self.observation_fixture(actual=case!='missing',cell=[61,40] if case=='mismatch' else None)
+            if case=='ambiguous':a['world']['entities']['5:4']=dict(a['world']['entities']['5:3'],id=4,key='5:4')
+            if case=='epoch':a['epoch']=5
+            if case=='a6':a['packet_counts']['zone:send:166']=1
+            with self.subTest(case=case),self.assertRaises(AssertionError):f.observe_300()
+            record=x.report['npc300_observations'][0]
+            self.assertEqual(record['after'],a);self.assertEqual(record['status'],'root_review_required')
+            f.idle=Mock(return_value=b)
+            with self.assertRaisesRegex(AssertionError,'retried'):f.observe_300()
+            f.walk.assert_called_once();x.click.assert_not_called()
+
+    def test_observation_never_uses_gate_or_blocked_goal_or_unreachable_native_route(self):
+        for case in ('gate','blocked','unreachable'):
+            f,x,b,a=self.observation_fixture()
+            if case=='gate':b['world']['map_collision']['metadata_b64']=base64.b64encode(struct.pack('<65536H',*([151]*65536))).decode()
+            if case=='blocked':b['world']['map_collision']['flags_b64']=base64.b64encode(bytes([7])*65536).decode()
+            if case=='unreachable':x.page.evaluate.return_value=None
+            with self.subTest(case=case),self.assertRaisesRegex(AssertionError,'non-gate'):f.observe_300()
+            f.walk.assert_not_called();x.write.assert_not_called()
+            if case!='unreachable':x.page.evaluate.assert_not_called()
+            else:self.assertEqual(x.page.evaluate.call_count,8)
+
+    def test_observation_current_map_menu_and_remaining_budget_guards(self):
+        for case in ('map','menu','attempt','budget'):
+            f,x,b,a=self.observation_fixture()
+            if case=='map':b['world']['map']='111'
+            if case=='menu':b['npc_session']['dialog']={}
+            if case=='attempt':f.used['check_passage']=True
+            if case=='budget':f.moves=140
+            with self.subTest(case=case),self.assertRaises(AssertionError):f.observe_300()
+            f.walk.assert_not_called();x.page.evaluate.assert_not_called()
+        f,x,b,a=self.observation_fixture();f.moves=138
+        def walk(**kwargs):f.moves+=2;return a
+        f.walk.side_effect=walk;f.observe_300()
+        f.walk.assert_called_once_with(goal=[60,47],limit=2)
+
+    def test_observation_and_final_approach_share_original32_move_allowance(self):
+        with tempfile.TemporaryDirectory() as out:
+            raw=Path(out)/'raw';raw.write_text('');f,x=flow_mock(raw)
+            s={'world':{'map':'113'},'latest':[dict(cell=[1,1],target=[1,1])],'npc_session':{'dialog':None}}
+            f.initialize=Mock(return_value=s)
+            def observed():f.moves+=30;return s
+            f.observe_300=Mock(side_effect=observed);f.approach=Mock(return_value=s);f.read_menu=Mock()
+            f.transact=Mock(side_effect=lambda action:f.receipts.append({'branch':'pass'}))
+            f.refresh=Mock();f.recover=Mock();f.cross_gate=Mock(return_value={'world':{'map':'111'}})
+            f.run();f.approach.assert_called_once_with(300,2)
 
     def test_run_no_pass_only_real_branch_permits12_and32(self):
         with tempfile.TemporaryDirectory() as out:
             raw=Path(out)/'raw';raw.write_text('');f,x=flow_mock(raw,allow_pre_write_resync=True)
             s={'world':{'map':'113'},'latest':[dict(cell=[1,1],target=[2,1])],'npc_session':{'dialog':None}}
-            f.initialize=Mock(return_value=s);f.approach=Mock(return_value=s);f.read_menu=Mock()
+            f.initialize=Mock(return_value=s);f.observe_300=Mock(return_value=s);f.approach=Mock(return_value=s);f.read_menu=Mock()
             f.transact=Mock(side_effect=lambda action:f.receipts.append({'branch':'no_pass' if action=='check_passage' else 'guidance'}))
             f.refresh=Mock();f.recover=Mock();f.cross_gate=Mock(return_value={'world':{'map':'111'}})
             f.run();self.assertEqual(f.read_menu.call_args_list,[((300,1),),((300,12),)])

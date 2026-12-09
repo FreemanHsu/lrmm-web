@@ -9,6 +9,7 @@ from copy import deepcopy
 import base64
 from pathlib import Path
 import struct
+import re
 import sys
 import time
 
@@ -171,7 +172,8 @@ def historical_receipt(original, state):
 
 
 class Npc300GuidanceFlow(Flow):
-    def __init__(self, page, owned, report, *, raw_path, entry_offset, allow_pre_write_resync=False):
+    def __init__(self, page, owned, report, *, raw_path, entry_offset, allow_pre_write_resync=False,
+                 npc300_observation=None):
         require(isinstance(owned, OwnedSession) and owned.page is page and owned.report is report,
                 'The same root-owned page/session/report required')
         super().__init__(owned, Path(raw_path), '014')
@@ -180,6 +182,18 @@ class Npc300GuidanceFlow(Flow):
                 'Explicit capture offset and recovery authorization required')
         self.entry_offset = entry_offset
         self.allow_pre_write_resync = allow_pre_write_resync
+        if npc300_observation is not None:
+            require(type(npc300_observation) is dict
+                    and set(npc300_observation) == {'map','resource','cell','source_sha256'}
+                    and type(npc300_observation['map']) is str and npc300_observation['map'] == '113'
+                    and type(npc300_observation['resource']) is int and npc300_observation['resource'] == 300
+                    and type(npc300_observation['cell']) is list and len(npc300_observation['cell']) == 2
+                    and all(type(v) is int and 0 <= v <= 255 for v in npc300_observation['cell'])
+                    and type(npc300_observation['source_sha256']) is str
+                    and re.fullmatch(r'[0-9a-fA-F]{64}', npc300_observation['source_sha256']) is not None,
+                    'Exact root-bound current NPC300 observation proof required')
+        self.npc300_observation = deepcopy(npc300_observation)
+        self.observation_attempted = False
         self.initial = self.previous = None
         self.quest_expected = None
         self.context = self.transition_target = self.tracked = None
@@ -279,6 +293,75 @@ class Npc300GuidanceFlow(Flow):
         result = self.walk(gate=True, limit=MAX_MOVES-self.moves)
         self.context = self.transition_target; self.transition_target = None
         return result
+
+    def observe_300(self):
+        """One bounded visibility observation from root's fresh configuration.
+
+        The configured cell is never an entity or interaction target. Root owns
+        the SHA/report-row/fresh-window binding; this component validates only
+        the exact proof shape and uses current non-gate navigation. No A6 here.
+        """
+        before = self.idle()
+        require(before['world']['map'] == '113', 'NPC300 observation requires current113')
+        visible = [n for n in before['world']['entities'].values()
+                   if n.get('kind') == 5 and n.get('resource') == 300]
+        require(len(visible) <= 1, 'Ambiguous current NPC300; no observation search')
+        if visible:
+            actual = npc(before, 300)
+            self.x.report.setdefault('npc300_observations', []).append(dict(
+                status='skipped_already_visible', actual=deepcopy(actual), moves=0))
+            self.x.save(); return before
+        require(not self.observation_attempted, 'NPC300 observation cannot be retried')
+        require(self.npc300_observation is not None,
+                'Current NPC300 missing; no root-bound observation proof')
+        require(not any(self.used[k] for k in ('check_passage','ask_guidance'))
+                and before['npc_session']['dialog'] is None, 'Observation only before NPC300 menus or writes')
+        remaining = min(32, MAX_MOVES-self.moves)
+        require(remaining > 0, 'NPC300 observation movement budget exhausted')
+        self.observation_attempted = True
+        record = dict(proof=deepcopy(self.npc300_observation), before=deepcopy(before),
+                      start_moves=self.moves, limit=remaining, attempted=True, status='planning')
+        self.x.report.setdefault('npc300_observations', []).append(record); self.x.save()
+        try:
+            c = before['world']['map_collision']
+            flags = base64.b64decode(c['flags_b64'], validate=True)
+            meta = struct.unpack('<65536H', base64.b64decode(c['metadata_b64'], validate=True))
+            require(len(flags) == 65536, 'Complete current observation flags required')
+            x, y = self.npc300_observation['cell']; goal = None
+            for dx, dy in ((0,7),(7,0),(0,-7),(-7,0),(7,7),(7,-7),(-7,7),(-7,-7)):
+                candidate = [x+dx,y+dy]
+                if not all(0 <= v <= 255 for v in candidate):
+                    continue
+                index = candidate[0]*256+candidate[1]
+                if meta[index] >= 100 or flags[index] & 7:
+                    continue
+                plan = self.x.page.evaluate('v=>{try{return ('+PLAN+')(v)}catch(e){return null}}',
+                    dict(state=before, gate=None, bounds=None, goal=candidate))
+                if plan is not None:
+                    goal = candidate; break
+            require(goal is not None, 'No bounded non-gate observation goal/native route')
+            record.update(goal=goal, status='walking'); self.x.save()
+            # Inherited walk independently rechecks each current PLAN/flags and
+            # native feedback. No second movement/retry or entity driver.
+            self.tracked = None
+            self.walk(goal=goal, limit=remaining)
+            after = self.idle()
+            record.update(after=deepcopy(after), moves=self.moves-record['start_moves'])
+            self.x.save()  # Missing/mismatched entities retain the actual endpoint.
+            require(after['epoch'] == before['epoch'] and after['world']['map'] == '113'
+                    and 0 <= record['moves'] <= remaining, 'Observation changed entry or exceeded its budget')
+            actual = npc(after, 300)
+            record['actual'] = deepcopy(actual); self.x.save()
+            require(actual['cell'] == self.npc300_observation['cell'],
+                    'Observed NPC300 cell differs from current configuration; root review required')
+            require(writes(after).get('zone:send:166',0) == writes(before).get('zone:send:166',0),
+                    'Visibility observation must not send A6')
+            record['status'] = 'actual_npc_observed'; self.x.save()
+            return after
+        except Exception as error:
+            record.update(status='root_review_required', failure=dict(type=type(error).__name__, message=str(error)[:500]),
+                          moves=self.moves-record['start_moves'])
+            self.x.save(); raise
 
     def approach(self, resource, limit):
         s = self.idle(); self.tracked = deepcopy(npc(s, resource))  # No historical fallback.
@@ -494,7 +577,9 @@ class Npc300GuidanceFlow(Flow):
             if s['world']['map'] == '057': s = self.transfer_283()
             if s['world']['map'] == '111': s = self.cross_gate()
             require(s['world']['map'] == '113', 'Finite route must reach113')
-            s = self.approach(300, 32)
+            npc300_start_moves = self.moves
+            self.observe_300()
+            s = self.approach(300, 32-(self.moves-npc300_start_moves))
             require(s['npc_session']['dialog'] is None, 'No prior300 dialog permitted')
             if s['latest'][0]['cell'] != s['latest'][0]['target']:
                 require(self.allow_pre_write_resync, 'C!=T needs explicitly authorized pre-write recovery')
@@ -518,7 +603,7 @@ class Npc300GuidanceFlow(Flow):
             self.x.save(); raise
         finally:
             # Root retains the file itself, including entry packets before run.
-            self.x.report['npc300_used'] = deepcopy(self.used); self.x.save()
+            self.x.report['npc300_used'] = dict(self.used, observation=self.observation_attempted); self.x.save()
 
 
 def packets_to_hex(packets):

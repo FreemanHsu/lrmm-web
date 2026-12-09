@@ -14,6 +14,7 @@ flow = Npc300GuidanceFlow(
     raw_path=controlled_rx_capture,
     entry_offset=offset_captured_before_this_login,
     allow_pre_write_resync=False,
+    npc300_observation=None,
 )
 result = flow.run()
 ```
@@ -26,7 +27,7 @@ root另明确授权可选`allow_pre_write_resync=True`：仅在113 fresh唯一30
 
 ## 路线与原包核对
 
-路线017 attr102→003 layer101，003 attr103→057 layer101，057当前唯一283正常open1→真实菜单唯一2且等级<201→111 layer254，111 attr151→113 layer151；终态恢复后正常113 attr151→111。283靠近≤12段、300靠近≤32段，均包含总140段内。目标必须当前唯一可见；不会用历史63,41补实体或在未知地图寻找入口。
+路线017 attr102→003 layer101，003 attr103→057 layer101，057当前唯一283正常open1→真实菜单唯一2且等级<201→111 layer254，111 attr151→113 layer151；终态恢复后正常113 attr151→111。283靠近≤12段、300靠近≤32段，均包含总140段内。实际交互目标必须当前唯一可见；默认缺失即停。root追加授权的可选当前配置观察只用于有限移动，不补实体或在未知地图寻找入口，见下方增量。
 
 T1058由root转录的门区已独立对照现生产缓存原metadata/ordered_regions：017 attr102 `[26,30,132,143]`；003 layer101 `[226,230,29,39]`；003 attr103 `[19,21,179,187]`；057 layer101 `[173,177,81,89]`；111 layer254 `[125,138,109,119]`。111↔113复用原Flow.GATES。`route-static-check.json`保存只读缓存路径/hash、原source SHA、实际region及bbox；这是静态路径边界，绝非当前NPC位置或可达性结论。每次gate运行再核当前metadata实际bbox，PLAN依旧核当前动态flags/native路径与真实段反馈。
 
@@ -63,4 +64,19 @@ PYTHONPATH=tests/unit:tests/browser:gateway python3 -B -m unittest -v \
 - `import-inert.log`：禁网络connect、子进程Popen及文件写入的全新解释器import检查。
 - `delivery-manifest.json`：三新增源码及其余独占产物的完整SHA256/大小映射。
 
-本交付没有证实当前300可见、实际1→2→12→32、回复/42、刷新恢复返回或所选SQL保存。T799历史南入口看不到300并非本任务放宽可见性理由；root若获得新的当前放置/观察路线证据，应以独立明确授权处理，本实现保留当前缺失即停。
+本交付没有证实当前300可见、实际1→2→12→32、回复/42、刷新恢复返回或所选SQL保存。T799历史南入口看不到300不构成交互许可；未提供以下root明确授权的当前配置证据时，仍保留当前缺失即停。
+
+
+## 追加授权：当前配置引导的一次有限观察
+
+保留初版提交 `2b27c31f08f1df1cdf74ddf8dc7ddc9167eca8a5`，本增量仍仅修改原三文件。root完成fresh只读部署/配置并正常退出后，明确要求补可选 `npc300_observation`。本子任务只读其指定的 `/Users/jun/Repos/lrmm-web/var/t1060-deployment01/report.json`，SHA256 `565077d2d5254b02a2cf1b28de5a199ad4157c5f3ae956cb3c9a2606e8a2f846`，其中observations[2]当前300行与root转录一致；未连接服务器、运行SQL或读取凭据。该报告的时效、部署身份与行绑定由root在实际调用前负责，不因保存hash永久有效。
+
+构造新增 `npc300_observation=None`，非None必须是精确四字段 `{map:'113',resource:300,cell:[x,y],source_sha256:64位hex字符串}`，严格类型、坐标整数0..255，拒绝bool/额外字段/其它地图资源/坏hash。构造深拷贝避免外部修改；flow只检查形状和当前113，不伪称独立核验报告hash或读取任意source路径。
+
+run到113后先fresh判断当前实体。已有唯一实际300则跳过观察，用原approach，缺失且未提供proof则停止。仅缺失且有proof时，在当前配置cell周围八个7格候选中找一个当前非出口(metadata<100)、flags可走、PLAN确认的native路线目标，然后直接复用Flow.walk一次。配置cell从不装入entities、不作为NPC交互授权，不编码A6。八候选只是固定有限规划，不搜索整图；选定目标后不因失败改目标或重试。
+
+观察及随后的300实际approach合计最多32段，且仍包含于总140段/1800秒；不足预算只用剩余额度。walk结束再次fresh取当前实际实体；无实体、多实体、actual cell与配置不同、意外epoch/map或发送A6均保留完整端点与失败后停止。只有同一当前113的真实唯一300出现且cell核同，才继续原approach、可选已授权pre_resync和正常菜单。`npc300_observations`保存proof、原始前后快照、选定goal、段数、真实实体与失败；原文件及基线不重置。
+
+`observation-unit-01.log`新增观察后的27项flow离线检查通过；`observation-unit-02.log`加观察+approach合计32段预算检查后28项通过。覆盖未给/无效proof、冻结深拷贝、当前已可见零观察、真实末态、无实体/错位置/多实体/错epoch/额外A6、出口/阻挡/无native路线、错图/已有菜单/已有写/总预算不足、失败不可重试。全部合成，不构成实际观察路线、实体可见或游戏业务证明。原54相关通过及所有失败日志保持，不重跑未改共享模型。
+
+追加产物保留 `observation-source-binding.json`、上述两份日志及 `delivery-observation-manifest.json`；原 `delivery-manifest.json`继续作为初版2b27c31f的不可变清单，本追加清单另记当前文件与原清单hash，不覆盖原始交付记录。
