@@ -528,6 +528,21 @@ def snatcher_wait_visible(x,flow,s):
     raise AssertionError('Unreachable visibility budget')
 
 
+def snatcher_wait_stationary_target(x,flow,s):
+    """Wait for current nearby walking monsters; no chase, fake arrival or write."""
+    for poll in range(41):
+        try: snatcher_choose(s); return s
+        except SnatcherStop: pass
+        owner=next(m for m in s['latest'] if m['slot']==0)
+        near=any(e.get('kind')==4 and e.get('hp',0)>1 and e.get('status')!=1
+                 and max(abs(a-b) for a,b in zip(owner['cell'],e['cell']))<=8
+                 for e in s['world']['entities'].values())
+        if poll==40 or not near or owner['cell']!=owner['target']: return s
+        x.page.wait_for_timeout(500);s=x.state()
+        flow.check(s,'snatcher_stationary_wait_'+str(poll+1));flow.budget(s)
+    raise AssertionError('Unreachable stationary wait budget')
+
+
 def snatcher_prepare(x,flow,s):
     # One approach, selected from current visible entities, and at most one
     # normal resync. Never borrow T970 movement eligibility for skill5.
@@ -569,7 +584,7 @@ def run_snatcher(x,raw):
     require(writes(s)=={'zone:send:100':1,'zone:send:105':1},'Unexpected fresh-entry business')
     flow=SnatcherFlow(x,s)
     try:
-        flow.check(s,'fresh_snatcher_assets');s=snatcher_wait_visible(x,flow,s);s=snatcher_prepare(x,flow,s)
+        flow.check(s,'fresh_snatcher_assets');s=snatcher_wait_visible(x,flow,s);s=snatcher_wait_stationary_target(x,flow,s);s=snatcher_prepare(x,flow,s)
         target=snatcher_choose(s);p.locator('#monster-list').select_option(target['key'])
         require(p.locator('#skills-panel').is_hidden(),'Fresh skills panel must be closed')
         p.locator('#skills-toggle').focus();p.keyboard.press('i')

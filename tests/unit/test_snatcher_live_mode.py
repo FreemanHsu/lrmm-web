@@ -110,6 +110,20 @@ class SnatcherLiveModeTests(unittest.TestCase):
         with self.assertRaisesRegex(d.SnatcherStop,'protected difference'):d.snatcher_wait_visible(x,flow,empty)
         self.assertEqual(x.state.call_count,1)
 
+    def test_waits_for_near_current_target_without_motion_or_old_identity(self):
+        moving=fixture();moving['world']['entities']['4:23']['target']=[1,1]
+        ready=fixture();ready['world']['entities']['4:23']['entry_generation']=100
+        x=SimpleNamespace(page=Mock(),state=Mock(return_value=ready));flow=Mock()
+        self.assertIs(d.snatcher_wait_stationary_target(x,flow,moving),ready)
+        self.assertEqual(flow.check.call_count,1);self.assertEqual(flow.budget.call_count,1)
+        x=SimpleNamespace(page=Mock(),state=Mock(return_value=moving));flow=Mock()
+        self.assertIs(d.snatcher_wait_stationary_target(x,flow,moving),moving)
+        self.assertEqual(x.state.call_count,40)
+        far=fixture();far['world']['entities']['4:23']['cell']=[255,255]
+        x=SimpleNamespace(page=Mock(),state=Mock());flow=Mock()
+        self.assertIs(d.snatcher_wait_stationary_target(x,flow,far),far)
+        x.state.assert_not_called()
+
     def test_three_independent_proofs_full_hp_damage0_and_any_arrival_order(self):
         import itertools
         for damage in (0,16,65535):
