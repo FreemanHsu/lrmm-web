@@ -1,0 +1,18 @@
+{
+  "task": "t1049",
+  "head": "10fa23f673f41bb5d784402d60de6cad8b4c429f",
+  "branch": "codex/t1049-quickbar-member-item",
+  "integrated": [
+    "2de6278c"
+  ],
+  "stable_patch_equal": true,
+  "bundle_verified": true,
+  "bundle_sha256": "10500ae6b2d57fdbc9755b396ff64e5ee98ceea9fec2bdb953d181f330fbf950",
+  "archived_file_count": 10,
+  "archive_manifest_sha256": "4c93d09f84e92042edba6e2763ee8a00c6035a96a0d977085899453271654383",
+  "archive_path": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1049",
+  "status": "verified_archived_worktree_and_exact_branch_removed",
+  "milestone": "T1050 input/member adapter integrated, root normal page + sender tests; T1052 unique actual F1 owner3704 source85/BD, hard refresh zero writes, new68 source982 and normalclose734 accepted independently; original flow timer failure retained, global pet vitals debt remains. Root milestone082a2bd2.",
+  "attachment_unlinked": true,
+  "bundle_sha256_unchanged_after_unlink": true
+}
