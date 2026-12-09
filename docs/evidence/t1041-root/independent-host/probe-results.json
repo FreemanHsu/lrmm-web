@@ -1,0 +1,45 @@
+[
+  {
+    "name": "actual_mro_a7_route",
+    "status": "reply_observed",
+    "dialog": null,
+    "frames": 1,
+    "blocked_gates": [
+      "check_skill_idle",
+      "check_shop_idle",
+      "check_storage_shared_idle",
+      "_pet_summon_other_idle",
+      "_pet_revive_other_idle",
+      "_pet_synthesis_other_idle",
+      "_starter_reward_other_idle"
+    ]
+  },
+  {
+    "name": "candidate_revision_exhaustion",
+    "first_available": false,
+    "second_available": true,
+    "first_revision": 9007199254740991,
+    "second_revision": 9007199254740991
+  },
+  {
+    "name": "reservation_failure_finish_raises",
+    "error": "OSError",
+    "operations": [
+      {
+        "status": "pending",
+        "delivery": "prepared",
+        "storage_fault": false
+      }
+    ],
+    "blocks_actions": false,
+    "storage_fault": false,
+    "available": true,
+    "frames": 0
+  },
+  {
+    "name": "actual_guard_synthesis_busy",
+    "status": "pending",
+    "delivery": "may_have_sent",
+    "frames": 1
+  }
+]

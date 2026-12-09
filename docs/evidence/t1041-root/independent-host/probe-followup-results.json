@@ -1,0 +1,91 @@
+{
+  "fingerprints": {
+    "gateway/quest_handoff_session.py": "ed17b0b5cd194e97ebbf6160684264e1c0e1b5e84e7918dcb25e6503eec7c977",
+    "gateway/standalone.py": "bd759d46fab32498ceb9c246ecf12628b86eed86c9e9d8953d858c4baa60d77d",
+    "tests/unit/test_quest_handoff_session.py": "4b742c6115de0a721e1556a26814f705af90714f6a51605e5aa75867331cb475"
+  },
+  "source_unchanged": true,
+  "results": [
+    {
+      "name": "actual_mro_and_a7_route",
+      "status": "passed",
+      "frames": 1
+    },
+    {
+      "name": "revision_exhaustion",
+      "status": "passed",
+      "available": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "real_store_reservation_finish_failure",
+      "status": "passed",
+      "error": "ValueError",
+      "record": {
+        "status": "unconfirmed",
+        "delivery": "not_sent",
+        "storage_fault": true,
+        "may_have_sent": false
+      },
+      "blocks_actions": false,
+      "frames": 0
+    },
+    {
+      "name": "final_guard_check_pet_synthesis_idle",
+      "status": "passed",
+      "delivery": "not_sent",
+      "frames": 0
+    },
+    {
+      "name": "final_guard_check_hero_revival_idle",
+      "status": "passed",
+      "delivery": "not_sent",
+      "frames": 0
+    },
+    {
+      "name": "final_guard_check_return_scroll_idle",
+      "status": "passed",
+      "delivery": "not_sent",
+      "frames": 0
+    },
+    {
+      "name": "final_guard_check_pet_target_idle",
+      "status": "passed",
+      "delivery": "not_sent",
+      "frames": 0
+    },
+    {
+      "name": "final_guard_check_pet_positive_idle",
+      "status": "passed",
+      "delivery": "not_sent",
+      "frames": 0
+    },
+    {
+      "name": "final_guard_check_pet_summon_idle",
+      "status": "passed",
+      "delivery": "not_sent",
+      "frames": 0
+    },
+    {
+      "name": "final_guard_check_pet_revive_idle",
+      "status": "passed",
+      "delivery": "not_sent",
+      "frames": 0
+    },
+    {
+      "name": "final_guard_check_starter_reward_idle",
+      "status": "passed",
+      "delivery": "not_sent",
+      "frames": 0
+    },
+    {
+      "name": "final_guard_check_storage_idle",
+      "status": "passed",
+      "delivery": "not_sent",
+      "frames": 0
+    }
+  ]
+}

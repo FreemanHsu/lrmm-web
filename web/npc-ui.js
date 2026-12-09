@@ -95,7 +95,7 @@ class NpcUI {
   const npc=this.world?.entities[this.selected],treeStage=npc?.resource===251&&(this.world?.quests_snapshot_complete!==true||this.world?.map!=='017'||this.world?.quests?.['1']!==2||Object.hasOwn(this.world?.quests||{},'2')&&this.world.quests['2']!==1),canOpen=!!this.capabilities[npc?.resource]?.open&&!treeStage;
   $('npc-open').disabled=!ready||this.busy||!!pending||!!this.flow.uncertain||((window.petUI?.busy||(window.petReviveUI?.busy||window.petSynthesisUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||window.equipmentUI?.busy||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||window.petHealUI?.busy||window.fireballUI?.busy||(window.monsterStunUI?.busy||window.petStatItemUI?.busy))||window.skillLearningUI?.busy||window.questActionUI?.busy))))||this.world?.skill_operation?.status==='pending')||!canOpen;
   $('npc-list').disabled=!ready||this.busy||!!pending;
-  $('npc-coverage').textContent=treeStage?'神树当前任务阶段不可对话；后续进度操作仍待接入。':npc&&!canOpen?'此NPC服务尚未接入。':'当前开放已确认的对话；未完成核验的选项暂不可选。';
+  $('npc-coverage').textContent=treeStage?'当前阶段请在任务面板预览“向神树询问后续”，确认前不会提交。':npc&&!canOpen?'此NPC服务尚未接入。':'当前开放已确认的对话；未完成核验的选项暂不可选。';
   $('npc-dialog').hidden=!d&&!pending;
   paintText($('npc-text'),d?d.text:(pending?.closed?'对话窗口已关闭，等待旧回复结束。':pending?'正在等待服务器…':''),d?.text_encoding_valid);
   $('npc-close').disabled=!ready||this.busy||!(d||pending)||!!pending?.closed;

@@ -16,10 +16,16 @@ function setup(){
  const nodes=new Map(),calls=[],listeners={},windowEvents={},stored=new Map();let eventId=5,uuid=0,refreshes=0;
  const document={getElementById:id=>{if(!nodes.has(id)){const n=new Element;n.id=id;n.ownerDocument=document;nodes.set(id,n)}return nodes.get(id)},createElement:tag=>{const n=new Element(tag);n.ownerDocument=document;return n},addEventListener:(k,f)=>(listeners[k]??=[]).push(f),removeEventListener(){},querySelectorAll:()=>[]};
  const $=document.getElementById;
+ // The production constructor now composes the scoped handoff component.
+ const handoff=$('quest-handoff');
+ for(const name of ['candidate','select','preview','confirm','cancel','status','details']){
+  const node=document.createElement(name==='select'?'select':'div');node.dataset.role='quest-handoff-'+name;handoff.appendChild(node);
+ }
+ handoff.querySelector=selector=>handoff.children.find(n=>selector===`[data-role="${n.dataset.role}"]`)||null;
  const w={addEventListener:(k,f)=>windowEvents[k]=f,localStorage:{getItem:k=>stored.get(k)??null,setItem:(k,v)=>stored.set(k,v)},GAME_CATALOG:{items:{},monsters:{}}};
  const globals={window:w,document,location:{origin:'http://127.0.0.1:18800'},structuredClone,TextEncoder,performance:{now:()=>1},crypto:{randomUUID:()=>`t740-${++uuid}`},Image:class{},Option:function(text,value){const n=new Element('option');n.textContent=text;n.value=value;return n},GAMEPLAY_ASSETS:{},GAME_CATALOG:w.GAME_CATALOG,fetch:async(path,options)=>new Promise((resolve,reject)=>calls.push({path,body:JSON.parse(options.body),resolve:data=>resolve({ok:true,json:async()=>data}),reject})),clearTimeout(){},setTimeout(){throw Error('Unexpected timer')}};
  const context=vm.createContext(globals),run=s=>vm.runInContext(s,context);
- for(const f of ['live-connection','skill-ui','gameplay-ui','npc-ui','shop-ui','storage-ui','shop-sale-ui','equipment-ui','inventory-transfer-ui','pet-ui','pet-revive-ui','pet-revive-scroll-ui','pet-synthesis-ui','starter-reward-ui','quest-action-ui','growth-ui','skill-allocation-ui','skill-learning-ui','self-evasion-ui','pet-heal-ui','fireball-ui','monster-stun-ui','quickbar-ui','quickbar-integration'])run(read(f+'.js'));
+ for(const f of ['live-connection','skill-ui','gameplay-ui','npc-ui','shop-ui','storage-ui','shop-sale-ui','equipment-ui','inventory-transfer-ui','pet-ui','pet-revive-ui','pet-revive-scroll-ui','pet-synthesis-ui','starter-reward-ui','quest-action-ui','quest-handoff-ui','growth-ui','skill-allocation-ui','skill-learning-ui','self-evasion-ui','pet-heal-ui','fireball-ui','monster-stun-ui','quickbar-ui','quickbar-integration'])run(read(f+'.js'));
  const live=new w.LiveConnection(()=>{},()=>{},()=>{},e=>globals.liveEvent(e));Object.assign(live,{ready:true,epoch:3,generation:1,lastId:5});live.motion.set(0,{slot:0,generation:0,cell:[100,100],target:[100,100],position_valid:true});live.refresh=async()=>{refreshes++};
  const s=state(),view={live,$,get liveWorld(){return globals.liveWorld}};w.worldPreview=view;
  Object.assign(globals,{live,liveWorld:s.world,el:$,liveMode:true,characterSelectionPhase:'online',healContext:null,healSnapshotTerminal:null,petHeal:null,counter:null,petHealTarget:null,fireball:null,lowFireball:null,fireballTarget:null,travelGeneration:0,paused:false,accumulator:0,remoteActors:new Map(),ownerPetActors(){},selfHeal:{reset(){},cancelPose(){}},selfEvasion:{reset(){},cancelPose(){}},effects:{active(){}},avatar:{clear(){}},sim:{player:{},pets:[]},nav:{},N:{Simulation:class{constructor(){this.player={route:[]}}plan(){}move(){}}}});

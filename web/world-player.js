@@ -794,6 +794,11 @@ window.worldPreview.selfEvasionGate=()=>(window.petHealUI?.busy||window.ownerCle
 window.worldPreview.skillLearningGate=()=>(window.selfEvasionUI?.busy||(window.petHealUI?.busy||window.ownerCleanseUI?.busy||window.ownerSnatcherUI?.busy||window.fireballUI?.busy||((window.monsterStunUI?.busy||window.ownerWeakenUI?.busy||window.ownerBindUI?.busy)||(window.areaStunUI?.busy||(window.areaHealUI?.busy||window.areaDamageUI?.busy)))))||window.questActionUI?.busy?'请先结束当前自用技能操作':window.growthUI?.busy||window.skillAllocationUI?.busy?'请先结束属性或技能点分配':allocationSharedGate();
 window.worldPreview.questActionGate=()=>window.growthUI?.busy||window.skillAllocationUI?.busy||window.skillLearningUI?.busy||(window.selfEvasionUI?.busy||(window.petHealUI?.busy||window.ownerCleanseUI?.busy||window.ownerSnatcherUI?.busy||window.fireballUI?.busy||((window.monsterStunUI?.busy||window.ownerWeakenUI?.busy||window.ownerBindUI?.busy)||(window.areaStunUI?.busy||(window.areaHealUI?.busy||window.areaDamageUI?.busy)))))?'请先结束角色或技能操作':allocationSharedGate();
 window.questActionUI=new window.QuestActionUI(window.worldPreview);
+window.questHandoffUI=new window.QuestHandoffUI({root:el('quest-handoff'),live,
+ getState:()=>window.questActionUI.handoffState,
+ gate:()=>window.questActionUI.localBusy?'请先结束当前任务操作。':window.worldPreview.questActionGate(),
+ render:()=>window.questActionUI.paint()});
+window.questActionUI.handoff=window.questHandoffUI;
 window.growthUI=new window.GrowthUI(window.worldPreview);
 window.skillAllocationUI=new window.SkillAllocationUI(window.worldPreview);
 window.skillLearningUI=new window.SkillLearningUI(window.worldPreview);

@@ -1,3 +1,13 @@
+# 当前有效补充 · T1041 神树后续询问
+
+本条覆盖下方任务2完成态“后续尚未接入”的工程状态；普通 NPC open 仍拒绝完成态，不把打开窗口变成写入。精确接口以 [T1041合同](tasks/T1041-tree-handoff-integration-contract.md) 为准。T1040纯模型8679a947、T1042日志00cde826/12618796、T1043组件f6e1485b及root宿主/正常任务面板已集成；部署和实服状态只认CURRENT。
+
+`POST /api/quests/tree-handoff`严格六字段`{epoch,request_id,npc_key,expected_resource,revision,baseline_digest}`；仅017当前251/公开任务2完成/完整角色与资产/权威静止位置。当前可信slot/name/type绑定固定部署账号的本地日志；同ID同完整意图只读返回，不再A6，异义拒绝。64角色、每角色16记录、8MiB聚合，无清空或淘汰；prepare预留终态容量，实际Connection write前耐久标记may_have_sent，同步重核所有共享操作门、身份、NPC对象与完整前像。加载prepared不能续发；存储不明不冒充未发送。日志版本/epoch预算按最大位宽保留，宿主候选版本耗尽锁存禁用。
+
+唯一A7在通用对话解析之前由当前意图占有，固定choice1、关闭菜单预约；精确原正文只记reply_observed，其他合法正文unexpected_reply仅显示纯文本，无后续选项。`hidden_count=null / hidden_write_verified=false / persistence_verified=false`始终保持。原Lua可重复累加隐藏10；本批同角色may_have_sent墓碑禁止新的重复意图只是网页防误发范围，不是原版once规则。新完整入图解除活连接隔离，保留历史与禁止误重发，不能用新43补旧ACK。
+
+正常任务面板提供预览/取消/单次确认，与旧任务UI组合共享busy并避免自身gate递归；quest_handoff全量状态/SSE沿现有连接代次过滤。99项相关Python、25组件UI、19旧任务UI、19硬刷新和12项正常隔离Chrome有限检查已通过；Chrome合成权威不代表实际A6/A7或隐藏保存。独立host审查的3处缺口与修复、12个实际类链探针、原环境失败均保留于evidence/t1041-root。默认Python7781原3error/3failure已定位修复，79相关及全部默认JS/地图/画布余段通过，跳过与原失败保留，不称原整命令全过。真实流程仍由CURRENT记录。
+
 # 当前有效补充 · T1038技能9移动怪请求
 
 T1034原证、T1036后端与T1037正常UI已根审集成。本条仅扩9对当前移动怪的显式请求：主人须权威静止；静止怪仍保留旧T970主人移动包络，4/10范围不变，双方同时运动仍未开放。reported主人C与怪物C的8格门仅限制请求，不保证服务器处理时current/射线/关系必成功。

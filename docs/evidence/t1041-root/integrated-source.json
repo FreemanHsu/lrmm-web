@@ -1,0 +1,19 @@
+{
+  "gateway/quest_handoff.py": "4d2b9ea4596e9df98b82dad95540325d9d42f4fc2623669612017ec4ee8c3332",
+  "gateway/quest_handoff_journal.py": "6710437532658cf908386f865fae0df2c3c20c9c27338634cef6dd98059b2f8f",
+  "gateway/quest_handoff_session.py": "ed17b0b5cd194e97ebbf6160684264e1c0e1b5e84e7918dcb25e6503eec7c977",
+  "gateway/standalone.py": "7bd6ba6ef29d25e58ddeeeb168c27172fd87549f5965f695cc6ecc50487f821a",
+  "web/quest-handoff-ui.js": "cc5abc7f0d4495b8b7687ef72b39fbf60b2419d8ffa48ed79bb38aa6fe755ebb",
+  "web/quest-action-ui.js": "19104b988d1535738f57224aad37e4818ba7d5161afb6903626401c5e3dd8b58",
+  "web/world-player.js": "2c3b29ebcd6281299d7e44592af2da770bd07289e37bb16de92a7d074fdc9da4",
+  "web/live-connection.js": "a9a5786c7bbc78926941d22f52c486c8aecb7ced15d8d6ecbc3ab206d6208ad2",
+  "web/index.html": "887cf2dd4443318db6d536f35eda53d4177e6159e99e28728e9b4b21fa01f4be",
+  "web/npc-ui.js": "2c5d279541784981d80845f7204322ffae692b55731e7e814daf4904c8b97e99",
+  "scripts/test.sh": "f1886f14f11ad3d18c36ee5d03218f002965ba3843719570ce02be77c1c01713",
+  "tests/unit/test_quest_handoff_session.py": "4b742c6115de0a721e1556a26814f705af90714f6a51605e5aa75867331cb475",
+  "tests/unit/test_quest_handoff_standalone.py": "4e210fc882bba2ddfd3ecca09585bb2ed2cab623661124b1900f4f8d4e8b22d5",
+  "tests/unit/test_quest_handoff_journal.py": "8e4b77367917924303ab8c19e1613a526351255ecd068f13f290948bf7d37a11",
+  "tests/js/test_quest_handoff_ui.js": "dd18bb89b91d41dc7f2dffceb013f0477760b9f30f67f9c7d67556433e39ed6c",
+  "tests/js/test_quest_action_transport.js": "9c873291628398760c0728c1f1cc790bfb464d5556b2ad7e4814e6c7e2395211",
+  "tests/browser/test_quest_handoff_offline.py": "0b7d5c8f24d0285f6ab748682b6c402918f161e8f59f1ff3c9a33ae3add67fea"
+}
