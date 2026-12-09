@@ -51,13 +51,13 @@ T928 actual02：535入图→536移动后静止→唯一19/MP144→94与99成功1
 
 默认本批产品7cd12c16完整通过：6996 Python、3原源显式skip，后续JS/缓存地图/轨迹及543缓存3000画布/8裁剪通过，evidence/t931-pet543-root/default-regression.json。T933在默认发现后集成，另由root7窄测试与原件逐字复现通过，不能并入6996数字。本批产品与相关测试运行中未变；未运行新实服。长期/Windows/额外浏览器仍欠。
 
-T913–T918此前已清理；T919–T922本次已清理四树/分支/附件，六提交补丁等价、独有六文件与验证bundle归档，见evidence/t922-milestone-cleanup.json。T923–T926四树/分支/附件已清理：五提交精确补丁等价、13独有产物和验证bundle已归档，见evidence/t927-milestone-cleanup.json；T928/T929两树/分支/附件也已清理，原提交精确补丁等价、六独有var及验证bundle归档见evidence/t930-milestone-cleanup.json；保留待根验收T931、活跃T933、main及集成分支。每里程碑执行，不等总任务结束。
+T913–T918此前已清理；T919–T922本次已清理四树/分支/附件，六提交补丁等价、独有六文件与验证bundle归档，见evidence/t922-milestone-cleanup.json。T923–T926四树/分支/附件已清理：五提交精确补丁等价、13独有产物和验证bundle已归档，见evidence/t927-milestone-cleanup.json；T928/T929两树/分支/附件也已清理，原提交精确补丁等价、六独有var及验证bundle归档见evidence/t930-milestone-cleanup.json；这些当时保留的T931/T933已在后续T934里程碑清理，见下条；main及集成分支保留。每里程碑执行，不等总任务结束。
 
 T919–T922已完成事实见各task/evidence：15唯一98成功及恢复/重登；21确认后2.888ms反击误触旧driver判据，原failed保留、root原包独审加零施法重登；13原effect/192帧/四族正常Chrome49通过。无需重启这些验证。
 
 T934里程碑清理：T931/T933两树/分支/附件已移除；两原提交精确补丁集成、15个独有var产物和完整bundle核验归档，见evidence/t934-milestone-cleanup.json。仅保留main/集成及活跃T935/T936。
 
-当前新工作树：T935/T936已停止并集成，精确补丁/无独有var/bundle核验后已清理两树/分支/附件（evidence/t937-milestone-cleanup.json）；T938/T939已停止/已集成，待本次施放离线里程碑归档清理，均无实服操作权。网关仍offline540，只有本次两个固定只读配置SELECT，控制台均正常退出，无资产变化。
+当前任务树：T940资产核对已集成/已停止，待实际驱动收束清理；T941正常实际驱动和T942地图014隔离构建活跃，均无实服操作权。T935/T936以及T938/T939均已清理。当前网关offline540，本批只有两个固定只读配置SELECT及自有离线网关重启，无角色资产变化。
 
 T937当前补充：默认7070 Python出现三项旧许可集合失败（仍将9列为未知），已ad22cbf9修复范围测试并对高级候选/四前件/菜单加入独立部署pin及漂移拒绝，七定向通过；完整默认重新运行，未将失败冒充通过。T940资产guard与T941共享OwnedSession正常驱动并行离线实现；两者无实服权限，root仍无游戏租约。下一实际流程为fresh自有arlen→一次普通8593回城→057 NPC256学习→5SP分配→一次合法怪物9→完成恢复/重登；非057或不明结果停止后续业务。普通已有fresh67非增时钟严格证据可按root规则自动核，未知资产/跨entry异常vitals仍独立审。
 
