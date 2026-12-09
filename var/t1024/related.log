@@ -1,0 +1,39 @@
+✔ strict source pins, original resource metadata, family slots, actor frames and sound formats (40.408959ms)
+✔ four exact families x zero, confirmed1 and resisted14; no borrowed skill20 effects (24.697042ms)
+✔ unsupported, mixed levels, nonlive or unconfirmed receipts cannot create pose, audio or particles (141.359458ms)
+✔ 15 base completion creates successor once at34/50tick, then22/30 hidden ticks and156tick duration (7.439542ms)
+✔ 15 resisted14 never creates successor; completed destruction or missing/replaced source cannot create93 (23.275542ms)
+✔ 21 each of six extras draws only at40tick, requests98 twice at creation and freezes random once (14.210875ms)
+✔ invalid/throwing variant consumes ID without effects or reroll, and missing bindings do not draw random (15.498667ms)
+✔ resisted308 preserves17 empty steps and RGB555 low15 color, ordered after random layer (1.986542ms)
+✔ four original action3 lengths,327 departure step6 gives sound189 at14tick, no other actor sounds (7.103417ms)
+✔ logicTick advances one actual phase; render and wall time never backfill animation or successor (1.706125ms)
+✔ binding mismatches consume ID and generations, actor references, map changes or ambiguous bindings clear lifecycle (31.383875ms)
+✔ bounded256 IDs/instances, dedup99/9A and same-context reset, new context releases limit (53.9115ms)
+✔ caster nonidle/death cancels pose and action audio permanently; target death and45 preserve finite15 particles (9.142417ms)
+✔ multiple pets keep independent timelines, a new cast supersedes only same-caster pose (1.695167ms)
+✔ audio defaults, volume/mute, natural finish, and per-effect late-loading expiry (10.447875ms)
+✔ audio play rejection, factory failure and late promises after reset remain contained (5.276833ms)
+✔ operation, family package, world, coordinates, HPMP and authority actions remain unchanged (16.286125ms)
+✔ strict frozen original pack metadata and sparse format validation (9.58ms)
+✔ only confirmed1/resisted14 plus MP and result evidence trigger; zero has no effects or action (10.224333ms)
+✔ simultaneous ordered target layers, 500/850ms visibility, ordinary low15 RGB555 with transparency (2.204334ms)
+✔ 82/74/58 phases reset then next owner phase removes independently (1.67975ms)
+✔ pet269 400ms and pet208 600ms actions with independent original departure-step sounds (1.601291ms)
+✔ logic tick is monotonic and single phase, no wallclock catchup or render progress (0.705708ms)
+✔ exact binding required, missing binding consumes once, snapshots cannot be backfilled (3.436708ms)
+✔ duplicate receipt including 99/9A cannot double play; bounded history preserved through same-context reset (1.177459ms)
+✔ context replacement, map mutation, actor references, generations, ambiguity clear effects and audio (6.074459ms)
+✔ source nonidle/death permanently cancels pose/action sounds, target death retains finite particles (2.814708ms)
+✔ multiple casters retain independent timelines and bindings; new same-caster pose supersedes only its pose (0.662708ms)
+✔ sound defaults, volume, mute, no retroactive creation, late onset and disposal (1.843375ms)
+✔ audio play rejection is contained, late promise after reset cannot restart (1.188375ms)
+✔ does not mutate operation, world, actor positions, HP/MP or action (0.935333ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 467.522333

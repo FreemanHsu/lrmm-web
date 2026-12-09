@@ -1,0 +1,983 @@
+{
+  "schema_version": 1,
+  "profile": "pet18lv3-278-owner-type0-ef190-v1",
+  "tick_ms": 25,
+  "evidence_sha256": "54fcf3034bb92acab987494462b4970a72a1b23a40d80bbd9a4f5ba91d81d28b",
+  "source_sha256": {
+    "MixMaster.exe": "666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a",
+    "data/effect/0096.wav": "14a9338fde3a586fc30687ccbb6e6063ef1899c56d3d253139ee8475d5bdb10a",
+    "data/effect/0169.wav": "ef2f307a57e2c2646c8de1a4a4dfbb9e5ced4aa9b18c32016d04b38b88837940",
+    "data/script/Sound.sct": "8dbaf3f7081f85b7051ff9511085499ecad21474d97207b295b640f2798b4872",
+    "data/script/monster.sct": "accda570e641c49c31c520dc2965e8d2e5bb0f60cb4b913b0aeee68085ea2820",
+    "data/script/skillinfo.sct": "ef4dcddfafb61ae594a2fdd6a4bf1a3230fa0c146be990d35b2bd3f9773d0899",
+    "data/script/spl042.sct": "c8e28125277ec5c8b5c7e90978080e35bb5ad9a9b355c05a814543abbf8a2347",
+    "data/sprite/ef190.an": "79be7da6be912cf505fe7ac829ba311d3d1ff644b1eb1c2303ff1534947ced01",
+    "data/sprite/ef190.ina": "5faff0c5ad5aa2e97c1b5750346fb1215388bcb22b29a244a7548451582975be",
+    "data/sprite/mh243.an": "4cb3be9bbeabb9596fa97631e248075f70286254b9bea87cbf5ba219405ba075",
+    "data/sprite/mh243.ina": "213a89cb848b60a812efbe0e3946d6dbab2a49715bf5cae0fdf995cec959d84f"
+  },
+  "skill": 18,
+  "level": 3,
+  "pet_level": 35,
+  "target": {
+    "kind": 3,
+    "type": 0,
+    "posture_action": 0,
+    "preserve_direction": true
+  },
+  "effects": {
+    "ef190": {
+      "resource": "ef190",
+      "script": "spl042",
+      "format": "marked_rgb565",
+      "active": 1,
+      "trigger": 1,
+      "attach": 2,
+      "pass": 1,
+      "action": 0,
+      "direction": 0,
+      "offset": [
+        0,
+        0
+      ],
+      "posture": 1,
+      "motion": 0,
+      "ticks_per_step": 2,
+      "completion_step": 29,
+      "creation_sound": 96,
+      "successor_trigger": null,
+      "steps": [
+        {
+          "frame": 0,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 1,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 2,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 3,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 4,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 5,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 6,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 7,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 8,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 9,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 10,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 11,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 12,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 13,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 14,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 15,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 16,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 17,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 18,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 19,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 20,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 21,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 22,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 23,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 24,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 25,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 26,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 27,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 28,
+          "flags": 32,
+          "visible": true
+        },
+        {
+          "frame": 29,
+          "flags": 32,
+          "visible": true
+        }
+      ],
+      "frames": [
+        {
+          "x": -45,
+          "y": -43,
+          "width": 88,
+          "height": 65
+        },
+        {
+          "x": -54,
+          "y": -51,
+          "width": 106,
+          "height": 73
+        },
+        {
+          "x": -61,
+          "y": -52,
+          "width": 119,
+          "height": 74
+        },
+        {
+          "x": -67,
+          "y": -68,
+          "width": 128,
+          "height": 90
+        },
+        {
+          "x": -71,
+          "y": -84,
+          "width": 127,
+          "height": 106
+        },
+        {
+          "x": -74,
+          "y": -100,
+          "width": 143,
+          "height": 122
+        },
+        {
+          "x": -75,
+          "y": -115,
+          "width": 146,
+          "height": 137
+        },
+        {
+          "x": -72,
+          "y": -128,
+          "width": 143,
+          "height": 150
+        },
+        {
+          "x": -69,
+          "y": -140,
+          "width": 140,
+          "height": 162
+        },
+        {
+          "x": -67,
+          "y": -150,
+          "width": 132,
+          "height": 172
+        },
+        {
+          "x": -67,
+          "y": -158,
+          "width": 132,
+          "height": 179
+        },
+        {
+          "x": -43,
+          "y": -166,
+          "width": 89,
+          "height": 90
+        },
+        {
+          "x": -45,
+          "y": -172,
+          "width": 92,
+          "height": 93
+        },
+        {
+          "x": -46,
+          "y": -173,
+          "width": 94,
+          "height": 95
+        },
+        {
+          "x": -47,
+          "y": -174,
+          "width": 96,
+          "height": 96
+        },
+        {
+          "x": -47,
+          "y": -174,
+          "width": 97,
+          "height": 100
+        },
+        {
+          "x": -50,
+          "y": -170,
+          "width": 101,
+          "height": 95
+        },
+        {
+          "x": -51,
+          "y": -159,
+          "width": 103,
+          "height": 104
+        },
+        {
+          "x": -51,
+          "y": -144,
+          "width": 103,
+          "height": 103
+        },
+        {
+          "x": -51,
+          "y": -144,
+          "width": 103,
+          "height": 105
+        },
+        {
+          "x": -51,
+          "y": -151,
+          "width": 103,
+          "height": 112
+        },
+        {
+          "x": -51,
+          "y": -154,
+          "width": 103,
+          "height": 123
+        },
+        {
+          "x": -51,
+          "y": -154,
+          "width": 103,
+          "height": 127
+        },
+        {
+          "x": -51,
+          "y": -158,
+          "width": 103,
+          "height": 131
+        },
+        {
+          "x": -51,
+          "y": -160,
+          "width": 103,
+          "height": 129
+        },
+        {
+          "x": -51,
+          "y": -160,
+          "width": 103,
+          "height": 95
+        },
+        {
+          "x": -50,
+          "y": -143,
+          "width": 101,
+          "height": 118
+        },
+        {
+          "x": -49,
+          "y": -142,
+          "width": 99,
+          "height": 121
+        },
+        {
+          "x": -47,
+          "y": -140,
+          "width": 95,
+          "height": 119
+        },
+        {
+          "x": -42,
+          "y": -137,
+          "width": 85,
+          "height": 79
+        }
+      ]
+    }
+  },
+  "actors": {
+    "278": {
+      "resource": 278,
+      "sprite": "mh243",
+      "layer": 0,
+      "action": 3,
+      "ticks_per_step": 2,
+      "step_count": 17,
+      "sound_events": [
+        {
+          "id": 169,
+          "step": 6
+        }
+      ],
+      "direction_frames": [
+        [
+          [
+            18,
+            false
+          ],
+          [
+            18,
+            false
+          ],
+          [
+            18,
+            false
+          ],
+          [
+            18,
+            false
+          ],
+          [
+            19,
+            false
+          ],
+          [
+            19,
+            false
+          ],
+          [
+            19,
+            false
+          ],
+          [
+            19,
+            false
+          ],
+          [
+            20,
+            false
+          ],
+          [
+            20,
+            false
+          ],
+          [
+            20,
+            false
+          ],
+          [
+            20,
+            false
+          ],
+          [
+            20,
+            false
+          ],
+          [
+            21,
+            false
+          ],
+          [
+            21,
+            false
+          ],
+          [
+            21,
+            false
+          ],
+          [
+            21,
+            false
+          ]
+        ],
+        [
+          [
+            44,
+            false
+          ],
+          [
+            44,
+            false
+          ],
+          [
+            44,
+            false
+          ],
+          [
+            44,
+            false
+          ],
+          [
+            45,
+            false
+          ],
+          [
+            45,
+            false
+          ],
+          [
+            45,
+            false
+          ],
+          [
+            45,
+            false
+          ],
+          [
+            46,
+            false
+          ],
+          [
+            46,
+            false
+          ],
+          [
+            46,
+            false
+          ],
+          [
+            46,
+            false
+          ],
+          [
+            46,
+            false
+          ],
+          [
+            47,
+            false
+          ],
+          [
+            47,
+            false
+          ],
+          [
+            47,
+            false
+          ],
+          [
+            47,
+            false
+          ]
+        ],
+        [
+          [
+            70,
+            false
+          ],
+          [
+            70,
+            false
+          ],
+          [
+            70,
+            false
+          ],
+          [
+            70,
+            false
+          ],
+          [
+            71,
+            false
+          ],
+          [
+            71,
+            false
+          ],
+          [
+            71,
+            false
+          ],
+          [
+            71,
+            false
+          ],
+          [
+            72,
+            false
+          ],
+          [
+            72,
+            false
+          ],
+          [
+            72,
+            false
+          ],
+          [
+            72,
+            false
+          ],
+          [
+            72,
+            false
+          ],
+          [
+            73,
+            false
+          ],
+          [
+            73,
+            false
+          ],
+          [
+            73,
+            false
+          ],
+          [
+            73,
+            false
+          ]
+        ],
+        [
+          [
+            96,
+            false
+          ],
+          [
+            96,
+            false
+          ],
+          [
+            96,
+            false
+          ],
+          [
+            96,
+            false
+          ],
+          [
+            97,
+            false
+          ],
+          [
+            97,
+            false
+          ],
+          [
+            97,
+            false
+          ],
+          [
+            97,
+            false
+          ],
+          [
+            98,
+            false
+          ],
+          [
+            98,
+            false
+          ],
+          [
+            98,
+            false
+          ],
+          [
+            98,
+            false
+          ],
+          [
+            98,
+            false
+          ],
+          [
+            99,
+            false
+          ],
+          [
+            99,
+            false
+          ],
+          [
+            99,
+            false
+          ],
+          [
+            99,
+            false
+          ]
+        ],
+        [
+          [
+            122,
+            false
+          ],
+          [
+            122,
+            false
+          ],
+          [
+            122,
+            false
+          ],
+          [
+            122,
+            false
+          ],
+          [
+            123,
+            false
+          ],
+          [
+            123,
+            false
+          ],
+          [
+            123,
+            false
+          ],
+          [
+            123,
+            false
+          ],
+          [
+            124,
+            false
+          ],
+          [
+            124,
+            false
+          ],
+          [
+            124,
+            false
+          ],
+          [
+            124,
+            false
+          ],
+          [
+            124,
+            false
+          ],
+          [
+            125,
+            false
+          ],
+          [
+            125,
+            false
+          ],
+          [
+            125,
+            false
+          ],
+          [
+            125,
+            false
+          ]
+        ],
+        [
+          [
+            96,
+            true
+          ],
+          [
+            96,
+            true
+          ],
+          [
+            96,
+            true
+          ],
+          [
+            96,
+            true
+          ],
+          [
+            97,
+            true
+          ],
+          [
+            97,
+            true
+          ],
+          [
+            97,
+            true
+          ],
+          [
+            97,
+            true
+          ],
+          [
+            98,
+            true
+          ],
+          [
+            98,
+            true
+          ],
+          [
+            98,
+            true
+          ],
+          [
+            98,
+            true
+          ],
+          [
+            98,
+            true
+          ],
+          [
+            99,
+            true
+          ],
+          [
+            99,
+            true
+          ],
+          [
+            99,
+            true
+          ],
+          [
+            99,
+            true
+          ]
+        ],
+        [
+          [
+            70,
+            true
+          ],
+          [
+            70,
+            true
+          ],
+          [
+            70,
+            true
+          ],
+          [
+            70,
+            true
+          ],
+          [
+            71,
+            true
+          ],
+          [
+            71,
+            true
+          ],
+          [
+            71,
+            true
+          ],
+          [
+            71,
+            true
+          ],
+          [
+            72,
+            true
+          ],
+          [
+            72,
+            true
+          ],
+          [
+            72,
+            true
+          ],
+          [
+            72,
+            true
+          ],
+          [
+            72,
+            true
+          ],
+          [
+            73,
+            true
+          ],
+          [
+            73,
+            true
+          ],
+          [
+            73,
+            true
+          ],
+          [
+            73,
+            true
+          ]
+        ],
+        [
+          [
+            44,
+            true
+          ],
+          [
+            44,
+            true
+          ],
+          [
+            44,
+            true
+          ],
+          [
+            44,
+            true
+          ],
+          [
+            45,
+            true
+          ],
+          [
+            45,
+            true
+          ],
+          [
+            45,
+            true
+          ],
+          [
+            45,
+            true
+          ],
+          [
+            46,
+            true
+          ],
+          [
+            46,
+            true
+          ],
+          [
+            46,
+            true
+          ],
+          [
+            46,
+            true
+          ],
+          [
+            46,
+            true
+          ],
+          [
+            47,
+            true
+          ],
+          [
+            47,
+            true
+          ],
+          [
+            47,
+            true
+          ],
+          [
+            47,
+            true
+          ]
+        ]
+      ]
+    }
+  },
+  "sounds": {
+    "169": {
+      "id": 169,
+      "file": "0169.wav",
+      "sha256": "ef2f307a57e2c2646c8de1a4a4dfbb9e5ced4aa9b18c32016d04b38b88837940",
+      "sample_rate": 22050,
+      "channels": 2,
+      "sample_width": 2,
+      "sample_frames": 9861
+    },
+    "96": {
+      "id": 96,
+      "file": "0096.wav",
+      "sha256": "14a9338fde3a586fc30687ccbb6e6063ef1899c56d3d253139ee8475d5bdb10a",
+      "sample_rate": 22050,
+      "channels": 2,
+      "sample_width": 2,
+      "sample_frames": 27917
+    }
+  }
+}
