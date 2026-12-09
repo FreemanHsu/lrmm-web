@@ -118,6 +118,10 @@ node tests/js/test_pet_growth_ui.js
 node tests/js/test_owner_pet_presentation.js
 node tests/js/test_owner_move_transport.js
 node tests/js/test_member_selection_ui.js
+node tests/js/test_member_groups.js
+node tests/js/test_subset_move_plan.js
+node tests/js/test_subset_move_transport.js
+node tests/js/test_subset_move_progress.js
 node tests/js/test_selected_member_movement.js
 node tests/js/test_member_selection_attack.js
 node tests/js/test_party_navigation.js

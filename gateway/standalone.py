@@ -89,6 +89,7 @@ from storage_gold_session import StorageGoldSession
 from storage_pet_session import StoragePetSession
 from owner_motion_commands import OwnerMotionCommands
 from selected_move_plan import build_selected_move_plan
+from subset_move_plan import build_subset_move_plan
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
@@ -957,7 +958,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    u['request_id']=p['id'];u['rtt_ms']=received-p['sent_ms']
    if slot==0:self.metrics.append({'request_id':p['id'],'rtt_ms':u['rtt_ms'],'received_ms':received,'server_tick':u['deadline'],'source':'standalone'})
    p['received'].append(slot)
-   if set(p['received'])==set(p['slots']):self.pending=None
+   if set(p['received'])==set(p['slots']) and not p.get('sending'):self.pending=None
   self.latest[slot]=u;self.emit('wire_update',**u)
   if slot==0 and self.owner_motion_current():
    self.owner_motion_commands.observe(u['target'],u.get('motion_revision'));self.publish_owner_motion()
@@ -1072,6 +1073,86 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
      self.set_phase('reconnecting',reason='Movement confirmation timeout')
      if self.client and self.client.zone:self.client.zone.writer.transport.abort()
    self.task(expire());return {'request_id':e['id'],'epoch':self.epoch}
+ def subset_move_current(self,plan):
+  if not self.owner_plan_current(plan):return False
+  owner=self.world.get('player',{})
+  if type(owner.get('hp'))is not int or owner['hp']<=0 or owner.get('status')==1:return False
+  for row in plan.public()['actors']:
+   slot=row['slot'];motion=self.latest.get(slot,{})
+   if slot:
+    pet=self.world.get('pets',{}).get(f'0:{slot-1}',{})
+    if pet.get('generation')!=row['generation'] or pet.get('variant')!=0 or type(pet.get('hp'))is not int or pet['hp']<=0 or pet.get('status')==1:return False
+   if row['target']==motion.get('cell') and motion.get('cell')!=motion.get('target'):return False
+  return True
+ async def send_members(self,actors,epoch):
+  # One public intent; individual original73/74 writes are not atomic.
+  has_owner=type(actors)is list and any(type(a)is dict and a.get('slot')==0 for a in actors)
+  ticket=self.reserve_owner_motion('move' if has_owner else 'pet_move')
+  async with self.request_lock:
+   if ticket!=self.owner_motion_commands.sequence:raise ValueError('移动意图已更新，请重新选择')
+   if epoch!=self.epoch or not self.ready or not self.client:raise ValueError('地图或会话已变化，请重新同步后操作')
+   self.check_skill_idle();self.check_shop_idle()
+   if self.pending:raise ValueError('等待上一条服务器确认')
+   if isinstance(self.inventory_intent,(CorePickup,OrdinaryPickup,InventoryTransfer)):raise ValueError('请等待背包操作结果同步')
+   if self.dialog_session.pending or self.dialog_session.uncertain:raise ValueError('请等待NPC对话结果同步')
+   if not self._owner_pet_current():raise ValueError('宠物状态尚未同步')
+   plan=build_subset_move_plan(self.owner_pets.snapshot()['records'],self.latest,actors)
+   if not self.subset_move_current(plan):raise ValueError('所选成员不可移动或目标存在歧义，请重新选择')
+   rows=plan.public()['actors']
+   for row in rows:
+    x,y=row['target'];channel=1 if row['slot'] else 0
+    if x>=self.width or y>=self.height or self.flags[x*self.height+y]&(1<<channel):raise ValueError('目标不可通行')
+   if has_owner and not self.owner_motion_commands.prepare(ticket,rows[0]['target']):raise ValueError('主人移动意图已变化')
+   self.publish_owner_motion()
+   e=self.emit('request',targets=[r['target'] for r in rows],source='selected_members',slots=[r['slot'] for r in rows])
+   pending=dict(id=e['id'],targets=[],slots=[],received=[],sent_ms=e['bridge_ms'],sending=True)
+   self.pending=pending
+   sent_epoch,client,world,zone,entry=self.epoch,self.client,self.world,self.client.zone,self.entry_generation
+   collision=self.collision_move_token();attempted=[];written=[]
+   def owned():
+    return self.epoch==sent_epoch and self.client is client and self.world is world and getattr(client,'zone',None)is zone and self.entry_generation==entry
+   def current():
+    return owned() and self.ready and self.pending is pending and ticket==self.owner_motion_commands.sequence and self.collision_move_current(collision) and self.subset_move_current(plan)
+   try:
+    for row,payload in zip(rows,plan.payloads):
+     slot=row['slot'];target=row['target']
+     def gate():
+      if not current():return False
+      if slot not in attempted:
+       # Synchronous with actual socket write: earlier matching75/76 cannot
+       # acknowledge a member whose packet has not reached this gate.
+       attempted.append(slot)
+       if target!=self.latest[slot]['target']:
+        pending['slots'].append(slot);pending['targets'].append(target)
+       if slot==0 and not self.motion_proof:
+        t=tuple(target);self.motion_refresh={'target':t,'sent_ms':now()} if t not in self.motion_seen_targets else None
+      return True
+     await self.send_motion_action(payload,gate,motion_ticket=ticket)
+     written.append(slot)
+     self.emit('attack_stopped',actor=3 if slot==0 else slot-1)
+    pending['sending']=False
+    if set(pending['received'])==set(pending['slots']):self.pending=None
+    self.emit('members_move_sent',request_id=e['id'],attempted_slots=attempted[:],written_slots=written[:],atomic=False)
+   except (Exception,asyncio.CancelledError) as error:
+    # Includes cancellation and a failure between writes. A drain return is
+    # only a written packet, never proof that every member reached its target.
+    if self.epoch==sent_epoch and self.client is client and self.world is world:
+     self.emit('members_move_unconfirmed',request_id=e['id'],attempted_slots=attempted[:],written_slots=written[:],atomic=False,entry_generation=entry)
+    if owned():
+     self.owner_motion_commands.fail(ticket);self.publish_owner_motion()
+     self.motion_proof=False;self.motion_refresh=None
+     if 0 in self.latest:self.latest[0]['position_valid']=False
+     self.set_phase('reconnecting',reason='Selected member movement partially sent or unknown')
+     zone.writer.transport.abort()
+    if isinstance(error,asyncio.CancelledError):raise
+    raise ValueError('所选成员移动可能部分发送，结果需重新同步；不会自动重发') from error
+   async def expire():
+    await asyncio.sleep(5)
+    if owned() and self.pending is pending:
+     self.set_phase('reconnecting',reason='Selected member movement confirmation timeout')
+     zone.writer.transport.abort()
+   self.task(expire())
+   return dict(request_id=e['id'],epoch=sent_epoch,written_slots=written,waiting_slots=[slot for slot in pending['slots'] if slot not in pending['received']],atomic=False)
  def observe_inventory(self,slot=None,full=False):
   operation=self.inventory_intent
   if isinstance(operation,PetStatItemUse):return self.observe_pet_stat_inventory(slot,full)
@@ -1346,9 +1427,12 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     self.set_phase('reconnecting',reason='Requested authoritative position resync')
     self.client.zone.writer.transport.abort()
     return {'resyncing':True,'epoch':self.epoch}
-  if path in ('/api/move','/api/move-actor','/api/teleporter','/api/attack','/api/stop','/api/pickup','/api/core/pickup','/api/inventory/move','/api/inventory/use-hp','/api/npc/open','/api/npc/select','/api/npc/close') and obj.get('epoch')!=self.epoch:
+  if path in ('/api/move','/api/move-actor','/api/move-members','/api/teleporter','/api/attack','/api/stop','/api/pickup','/api/core/pickup','/api/inventory/move','/api/inventory/use-hp','/api/npc/open','/api/npc/select','/api/npc/close') and obj.get('epoch')!=self.epoch:
    raise ValueError('地图或会话已变化，请重新同步后操作')
   if path in ('/api/npc/open','/api/npc/select','/api/npc/close'):return await self.npc_action(path,obj)
+  if path=='/api/move-members':
+   if set(obj)!={'epoch','actors'} or type(obj['epoch'])is not int or type(obj['actors'])is not list:raise ValueError('无效多成员移动意图')
+   return await self.send_members(obj['actors'],obj['epoch'])
   if path=='/api/move-actor':
    if set(obj)!={'epoch','actor'} or type(obj['epoch'])is not int or type(obj['actor'])is not dict:raise ValueError('无效单成员移动意图')
    return await self.send_move(epoch=obj['epoch'],selected_actor=obj['actor'])

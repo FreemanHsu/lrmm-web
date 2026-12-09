@@ -1,0 +1,178 @@
+.......EE.FFE.EFE.
+======================================================================
+ERROR: test_all_acks_during_drains_hold_until_last_write_completes (test_subset_move_session.SubsetMoveSessionTests.test_all_acks_during_drains_hold_until_last_write_completes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_subset_move_session.py", line 49, in test_all_acks_during_drains_hold_until_last_write_completes
+    self.hook=hook;await self.move();self.assertIsNone(self.b.pending)
+                   ^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_subset_move_session.py", line 25, in move
+    async def move(self,**kw):return await self.b.api_post('/api/move-members',self.obj(**kw))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/standalone.py", line 1435, in api_post
+    return await self.send_members(obj['actors'],obj['epoch'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/standalone.py", line 1098, in send_members
+    if not self._owner_pet_current():raise ValueError('宠物状态尚未同步')
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: 宠物状态尚未同步
+
+======================================================================
+ERROR: test_early_report_cannot_ack_unwritten_member_or_release_sending (test_subset_move_session.SubsetMoveSessionTests.test_early_report_cannot_ack_unwritten_member_or_release_sending)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_subset_move_session.py", line 44, in test_early_report_cannot_ack_unwritten_member_or_release_sending
+    self.hook=hook;await self.move();self.assertEqual(self.b.pending['slots'],[0,3]);self.assertEqual(self.b.pending['received'],[0]);await self.report(3);self.assertIsNone(self.b.pending)
+                   ^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_subset_move_session.py", line 25, in move
+    async def move(self,**kw):return await self.b.api_post('/api/move-members',self.obj(**kw))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/standalone.py", line 1435, in api_post
+    return await self.send_members(obj['actors'],obj['epoch'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/standalone.py", line 1098, in send_members
+    if not self._owner_pet_current():raise ValueError('宠物状态尚未同步')
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: 宠物状态尚未同步
+
+======================================================================
+ERROR: test_original_sequence_pending_and_exact_actor_stops (test_subset_move_session.SubsetMoveSessionTests.test_original_sequence_pending_and_exact_actor_stops)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_subset_move_session.py", line 29, in test_original_sequence_pending_and_exact_actor_stops
+    result=await self.move();self.assertEqual(self.payloads(),[b'\x73\x0e\x0e',b'\x74\x02\x0e\x0e'])
+           ^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_subset_move_session.py", line 25, in move
+    async def move(self,**kw):return await self.b.api_post('/api/move-members',self.obj(**kw))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/standalone.py", line 1435, in api_post
+    return await self.send_members(obj['actors'],obj['epoch'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/standalone.py", line 1098, in send_members
+    if not self._owner_pet_current():raise ValueError('宠物状态尚未同步')
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: 宠物状态尚未同步
+
+======================================================================
+ERROR: test_pets_only_single_ticket_and_no_owner_proof (test_subset_move_session.SubsetMoveSessionTests.test_pets_only_single_ticket_and_no_owner_proof)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_subset_move_session.py", line 34, in test_pets_only_single_ticket_and_no_owner_proof
+    before=self.b.owner_motion_commands.sequence;await self.move(slots=(1,3))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_subset_move_session.py", line 25, in move
+    async def move(self,**kw):return await self.b.api_post('/api/move-members',self.obj(**kw))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/standalone.py", line 1435, in api_post
+    return await self.send_members(obj['actors'],obj['epoch'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/standalone.py", line 1098, in send_members
+    if not self._owner_pet_current():raise ValueError('宠物状态尚未同步')
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: 宠物状态尚未同步
+
+======================================================================
+ERROR: test_unchanged_targets_still_hold_batch_during_drain (test_subset_move_session.SubsetMoveSessionTests.test_unchanged_targets_still_hold_batch_during_drain)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_subset_move_session.py", line 52, in test_unchanged_targets_still_hold_batch_during_drain
+    self.hook=hook;await self.move(target=(10,10));self.assertIsNone(self.b.pending);self.assertEqual(len(self.frames),2)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_subset_move_session.py", line 25, in move
+    async def move(self,**kw):return await self.b.api_post('/api/move-members',self.obj(**kw))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/standalone.py", line 1435, in api_post
+    return await self.send_members(obj['actors'],obj['epoch'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/standalone.py", line 1098, in send_members
+    if not self._owner_pet_current():raise ValueError('宠物状态尚未同步')
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: 宠物状态尚未同步
+
+======================================================================
+FAIL: test_first_drain_death_invalidates_whole_batch_before_pet_write (test_subset_move_session.SubsetMoveSessionTests.test_first_drain_death_invalidates_whole_batch_before_pet_write)
+----------------------------------------------------------------------
+ValueError: 宠物状态尚未同步
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_subset_move_session.py", line 63, in test_first_drain_death_invalidates_whole_batch_before_pet_write
+    with self.assertRaisesRegex(ValueError,'部分发送'):await self.move()
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "部分发送" does not match "宠物状态尚未同步"
+
+======================================================================
+FAIL: test_new_entry_failure_cannot_abort_or_clear_replacement (test_subset_move_session.SubsetMoveSessionTests.test_new_entry_failure_cannot_abort_or_clear_replacement)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_subset_move_session.py", line 81, in test_new_entry_failure_cannot_abort_or_clear_replacement
+    self.assertFalse(self.aborted);self.assertIs(self.b.pending,replacement);self.assertEqual(self.b.phase,'online');self.assertEqual(len(self.frames),1)
+                                   ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None is not <object object at 0x10234cfc0>
+
+======================================================================
+FAIL: test_second_drain_failure_reports_partial_unknown_and_aborts_owned (test_subset_move_session.SubsetMoveSessionTests.test_second_drain_failure_reports_partial_unknown_and_aborts_owned)
+----------------------------------------------------------------------
+ValueError: 宠物状态尚未同步
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_subset_move_session.py", line 57, in test_second_drain_failure_reports_partial_unknown_and_aborts_owned
+    with self.assertRaisesRegex(ValueError,'部分发送'):await self.move()
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "部分发送" does not match "宠物状态尚未同步"
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.095s
+
+FAILED (failures=3, errors=5)

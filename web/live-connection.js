@@ -90,7 +90,7 @@ class LiveConnection {
    const current=()=>generation===this.generation&&valid()&&this.collision?.context===collisionContext&&this.collision?.status!=='invalid';
    await this.onState(state,current);
    if(!current())return;
-   this.ready=true;this.onEvent({type:'ready'});this.onStatus(this.mode==='standalone'?'独立登录成功 · 原客户端无需运行':'已连接旧版会话桥接');
+   this.ready=true;this.onEvent({type:'ready'});this.onStatus((this.mode==='standalone'?'独立登录成功 · 原客户端无需运行':'已连接旧版会话桥接')+(this.movementNotice?' · '+this.movementNotice:''));
   }else this.onStatus(phaseNames[state.phase]||'等待原客户端校准');
  }
  enqueue(fn,generation){this.queue=this.queue.then(()=>generation===this.generation?fn():null).catch(e=>{if(generation===this.generation){this.ready=false;this.onEvent({type:'phase',phase:'failed'});this.onStatus(e.message)}});return this.queue}
@@ -193,12 +193,22 @@ class LiveConnection {
    if(e.epoch!==this.epoch||e.selection!==null&&e.selection?.epoch!==this.epoch)return;
    this.onEvent(e);return;
   }
+  if(e.type==='members_move_unconfirmed'&&e.epoch===this.epoch){
+   this.movementNotice='所选成员移动可能部分发送，需重新同步；不会自动重发。';
+   this.onEvent(e);this.onStatus(this.movementNotice);return;
+  }
+  if(e.type==='request'&&e.epoch===this.epoch&&e.source==='selected_members'){
+   const token=this.pending.memberMove,rows=token?.data.actors;
+   if(token&&token.generation===this.generation&&JSON.stringify(e.slots)===JSON.stringify(rows.map(a=>a.slot))&&JSON.stringify(e.targets)===JSON.stringify(rows.map(a=>a.target)))token.requestId=e.id;
+   return;
+  }
   if(e.type==='snapshot'){await this.sync(e.state,generation,valid);return}
   if(e.type==='phase'){
    this.epoch=e.epoch;if(e.phase!=='online'){this.collision?.clear();this.ready=false;this.pending.clear();this.motion.clear()}
-   this.onEvent(e);this.onStatus(phaseNames[e.phase]||e.phase);return;
+   this.onEvent(e);this.onStatus((phaseNames[e.phase]||e.phase)+(this.movementNotice?' · '+this.movementNotice:''));return;
   }
   if(e.type==='connection'&&e.status==='closed'){this.collision?.clear();this.ready=false;this.pending.clear();this.onEvent({type:'phase',phase:'offline'});this.onStatus('原客户端已断线');return}
+  if(e.type==='wire_update')this.confirmMemberMove(e);
   if(e.type==='wire_update'&&e.slot===0&&Number.isFinite(e.rtt_ms)){
    this.metrics.push({request_id:e.request_id,rtt_ms:e.rtt_ms,received_ms:e.received_ms,server_tick:e.deadline});this.metrics=this.metrics.slice(-40);
   }
@@ -208,13 +218,15 @@ class LiveConnection {
    if(!current)return;
    if(current.generation!==undefined&&(e.epoch!==this.epoch||e.generation!==current.generation
     ||!integer(e.motion_revision,0)||e.motion_revision<=(current.motion_revision??0)))return;
-   this.motion.set(e.slot,e);if(e.slot===0)this.motionTargetsSeen?.add(JSON.stringify(e.target));this.targets.set(e.slot,e.target);this.onUpdate(e);this.pending.delete(e.slot);this.received.push({...e,applied_bridge_ms:this.bridgeNow()});this.received=this.received.slice(-200);this.onEvent(e)
+   this.motion.set(e.slot,e);if(e.slot===0)this.motionTargetsSeen?.add(JSON.stringify(e.target));this.targets.set(e.slot,e.target);this.onUpdate(e);
+   if(this.pending.memberMove)this.confirmMemberMove(e);else this.pending.delete(e.slot);
+   this.received.push({...e,applied_bridge_ms:this.bridgeNow()});this.received=this.received.slice(-200);this.onEvent(e)
   }
   else if(['owner_motion_eligibility','consumable_delay_state','character_color','hero_revival','chat_state','entity','entity_removed','entity_state','speed','dialog','npc_session','npc_blocks','pet','pet_snapshot','inventory','inventory_delta','inventory_operation','equipment_delta','equipment_operation','growth_operation','skill_allocation_operation','skill_learning','quest_action','player_growth','player_stats','skills_state','skill_effects','skill_operation','gold','quests_state','nickname','storage_session','storage_operation','storage_purchase_operation','storage_gold_operation','storage_pet_operation','shop_session','shop_sale_session','shop_sale_operation','pet_synthesis_service','synthesis_techniques','pet_synthesis_operation','pet_revive_service','pet_revive_operation','pet_revive_scroll_operation','shop_operation','pet_operation','system_message','pet_notice','drop','drop_removed','pickup','pickup_requested','pickup_unconfirmed','combat','vitals','attack_requested','attack_stopped'].includes(e.type)&&this.ready)this.onEvent(e);
  }
  serverNow(){const a=this.clockAnchor;return a?(a.server_tick+this.bridgeNow()-a.received_ms+(a.source==='map_entry'?0:a.rtt_ms/2))>>>0:0}
  async move(targets){
-  if(!this.ready)throw Error('连接未就绪，等待重新入图');if(this.pending.size)throw Error('正在等待上一条移动确认');
+  if(!this.ready)throw Error('连接未就绪，等待重新入图');if(this.pending.size||this.movingPost)throw Error('正在等待上一条移动确认');
   const generation=this.generation,epoch=this.epoch;
   let data={targets,epoch},participants=this.slots;
   if(this.ownerRevision!==null){
@@ -230,17 +242,56 @@ class LiveConnection {
    data={actors,epoch};participants=actors.map(a=>a.slot);
   }
   this.pending=new Set(participants.filter(slot=>JSON.stringify(this.targets.get(slot))!==JSON.stringify(targets[this.slots.indexOf(slot)])));
-  try{return await this.post('/api/move',data)}catch(e){if(generation===this.generation&&epoch===this.epoch)this.pending.clear();throw e}
+  return this.movePost('/api/move',data,this.pending);
  }
  async moveActor(actor){
   if(!this.ready||this.ownerRevision===null)throw Error('连接或成员尚未同步');
-  if(this.pending.size)throw Error('正在等待上一条移动确认');
+  if(this.pending.size||this.movingPost)throw Error('正在等待上一条移动确认');
   if(!actor||Object.keys(actor).sort().join(',')!=='generation,slot,target'||!integer(actor.slot,0,3)||!integer(actor.generation,0)||!Array.isArray(actor.target)||actor.target.length!==2||actor.target.some(v=>!integer(v,0,255)))throw Error('无效单成员移动目标');
   const motion=this.motion.get(actor.slot),pet=actor.slot?this.ownerPets[`0:${actor.slot-1}`]:null;
   if(!this.slots.includes(actor.slot)||!motion||motion.generation!==actor.generation||actor.slot&&(!pet||pet.variant!==0||pet.generation!==actor.generation))throw Error('所选成员已变化，请重新选择');
   const generation=this.generation,epoch=this.epoch,copy={slot:actor.slot,generation:actor.generation,target:[...actor.target]};
   this.pending=new Set(JSON.stringify(this.targets.get(actor.slot))===JSON.stringify(copy.target)?[]:[actor.slot]);
-  try{return await this.post('/api/move-actor',{epoch,actor:copy})}catch(e){if(this.generation===generation&&this.epoch===epoch)this.pending.clear();throw e}
+  return this.movePost('/api/move-actor',{epoch,actor:copy},this.pending);
+ }
+ confirmMemberMove(e){
+  const expected=this.pending.expected?.get(e.slot),token=this.pending.memberMove;
+  if(token&&token.generation===this.generation&&token.epoch===this.epoch&&e.epoch===this.epoch&&expected&&integer(token.requestId,0)&&token.requestId===e.request_id&&expected.generation===e.generation&&integer(e.motion_revision,0)&&e.motion_revision>expected.revision&&JSON.stringify(expected.target)===JSON.stringify(e.target)){
+   this.pending.confirmedRevisions.set(e.slot,Math.max(this.pending.confirmedRevisions.get(e.slot)??-1,e.motion_revision));this.pending.delete(e.slot);
+  }
+ }
+ async movePost(path,data,pending){
+  const token={generation:this.generation,epoch:this.epoch,pending,path,data,requestId:null};this.movingPost=token;this.movementNotice='';
+  if(path==='/api/move-members')pending.memberMove=token;
+  try{
+   const result=await this.post(path,data);
+   if(this.pending===pending&&this.generation===token.generation&&this.epoch===token.epoch){
+    token.requestId=result?.request_id;
+    if(path==='/api/move-members'&&Array.isArray(result?.waiting_slots))for(const slot of pending)if(!result.waiting_slots.includes(slot))pending.delete(slot);
+   }
+   return result;
+  }catch(error){
+   if(this.pending===pending&&this.generation===token.generation&&this.epoch===token.epoch)pending.clear();
+   throw error;
+  }finally{if(this.movingPost===token)this.movingPost=null}
+ }
+ async moveMembers(actors){
+  if(!this.ready||this.ownerRevision===null)throw Error('连接或成员尚未同步');
+  if(this.pending.size||this.movingPost)throw Error('正在等待上一条移动确认');
+  if(!Array.isArray(actors)||actors.length<2||actors.length>4)throw Error('无效多成员移动目标');
+  const rows=[];let previous=-1;
+  for(const actor of actors){
+   if(!object(actor)||Object.keys(actor).sort().join(',')!=='generation,slot,target'||!integer(actor.slot,0,3)||actor.slot<=previous||!integer(actor.generation,0)||!Array.isArray(actor.target)||actor.target.length!==2||actor.target.some(v=>!integer(v,0,255)))throw Error('无效多成员移动目标');
+   const motion=this.motion.get(actor.slot),pet=actor.slot?this.ownerPets[`0:${actor.slot-1}`]:null;
+   if(!this.slots.includes(actor.slot)||!motion||motion.generation!==actor.generation||actor.slot&&(!pet||pet.variant!==0||pet.generation!==actor.generation))throw Error('所选成员已变化，请重新选择');
+   rows.push({slot:actor.slot,generation:actor.generation,target:[...actor.target]});previous=actor.slot;
+  }
+  // Hold every selected member until either its actual wire proof or the
+  // response's fresh write-time waiting set resolves the local reservation.
+  const pending=new Set(rows.map(a=>a.slot));pending.confirmedRevisions=new Map();
+  pending.expected=new Map(rows.map(a=>[a.slot,{...a,revision:this.motion.get(a.slot).motion_revision??0}]));
+  this.pending=pending;
+  return this.movePost('/api/move-members',{epoch:this.epoch,actors:rows},pending);
  }
  async delay(ms){return this.post('/api/delay',{ms})}
  async disconnect(selection=null){
@@ -260,7 +311,7 @@ class LiveConnection {
  }
  refresh(){this.close();this.onEvent({type:'phase',phase:'reconnecting'});this.onStatus('正在重新读取权威状态；不会重发游戏操作');this.openEvents(this.generation)}
  async fault(ms=1500){return this.post('/api/fault',{outage_ms:ms})}
- close(){clearTimeout(this.reconnectTimer);this.generation++;this.source?.close();this.source=null;this.ready=false;this.pending.clear();this.motion.clear();this.ownerRevision=null;this.ownerPets={};this.collision?.clear();this.queue=Promise.resolve()}
+ close(){clearTimeout(this.reconnectTimer);this.generation++;this.movingPost=null;this.source?.close();this.source=null;this.ready=false;this.pending.clear();this.motion.clear();this.ownerRevision=null;this.ownerPets={};this.collision?.clear();this.queue=Promise.resolve()}
 }
 root.LiveConnection=LiveConnection;
 })(window);

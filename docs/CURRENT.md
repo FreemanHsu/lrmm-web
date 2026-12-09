@@ -1,4 +1,4 @@
-# 当前任务与运行状态 · 2026-12-09
+# 当前任务与运行状态 · 2026-12-10
 
 完整复现本项目1707原客户端在现有测试服上的功能，交付可长期使用的猎人MM网页新客户端。**总目标进行中，未完成。** HANDOFF中的暂停仅为历史交接。本聊天持续推进，不回退、不推送、不发布；原资料仅作研究来源。
 
@@ -22,8 +22,8 @@
 ## 正在实施的下一批
 
 - T1027已主审原八组32B槽模板、1–4亦可覆盖、原Ctrl保存/数字恢复、原部分组选中73/74顺序与队形。静态原证不是当前页面或实服结论，见 `tasks/T1027-control-groups-contract.md`。
-- T1030在独立 `codex/t1030-member-groups` / `/Users/jun/.codex/worktrees/t1030/lrmm-web` 实施同一MemberSelectionUI的八组、本机角色隔离偏好、任意子集和输入门禁。T1031在独立 `codex/t1031-subset-plans` / `/Users/jun/.codex/worktrees/t1031/lrmm-web` 实施纯73/74子集计划与导航。共同基线5524fa30，未验收，不提前宣称已集成。
-- root负责独立 `/api/move-members` 公共接口、一次共享锁下逐成员写前守卫、部分发送/未知恢复、正常页面接线和验收。原all72和single73/74保持各自入口，none零发送；技能/物品目标仍显式。T1029只读有限审查并发发送边界。
+- T1030在独立 `codex/t1030-member-groups` / `/Users/jun/.codex/worktrees/t1030/lrmm-web` 实施同一MemberSelectionUI的八组、本机角色隔离偏好、任意子集和输入门禁。T1031在独立 `codex/t1031-subset-plans` / `/Users/jun/.codex/worktrees/t1031/lrmm-web` 实施纯73/74子集计划与导航。共同基线5524fa30，已顺序集成4995d4a0/9ef4ecb5并完成有限离线主审；树待里程碑归档后清理。
+- root已接独立 `/api/move-members` 公共接口、一次共享锁下逐成员写前守卫、部分发送/未知恢复、正常页面接线。新15/旧22正常Chrome、18子集/42相关移动/38主人运动专项通过（集合含重叠），原资源navigation通过；正在执行里程碑默认回归。T1033只准备一次真实子集路线，不持实服权。原all72和single73/74保持各自入口，none零发送；技能/物品目标仍显式。T1029只读有限审查并发发送边界。
 - 新子agent均显式gpt-6-astra/high；主模型由宿主实际设置决定。子任务不默认获实服权限，交付先待主审。
 
 ## 清理与恢复

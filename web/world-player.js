@@ -596,29 +596,38 @@ function planMove(cell,options={}){
  return plan;
 }
 function memberContext(){
+ const player=liveWorld?.player;
+ const identity=player&&typeof player.name==='string'&&Number.isSafeInteger(player.type)?JSON.stringify([location.origin,player.type,player.name]):'';
  const c=live.collision?.current?.projection;
- if(!liveMode||!live.ready||!liveWorld||c?.epoch!==live.epoch||!Number.isSafeInteger(c?.entry_generation)||liveWorld.player.hp<=0||liveWorld.player.status===1)return {ready:false};
+ if(!liveMode||!live.ready||!liveWorld||c?.epoch!==live.epoch||!Number.isSafeInteger(c?.entry_generation)||liveWorld.player.hp<=0||liveWorld.player.status===1)return {ready:false,identity};
  const actors=[];
  for(const slot of live.slots){
   const a=[sim.player,...sim.pets].find(a=>a.serverSlot===slot),m=live.motion.get(slot),p=slot?live.ownerPets[`0:${slot-1}`]:null;
-  if(!a||!m||m.generation!==a.generation)return {ready:false};
-  if(slot&&(!p||p.generation!==m.generation))return {ready:false};
+  if(!a||!m||m.generation!==a.generation)return {ready:false,identity};
+  if(slot&&(!p||p.generation!==m.generation))return {ready:false,identity};
   if(slot&&(p.variant!==0||!(p.hp>0)||p.status===1))continue;
   actors.push({slot,generation:m.generation,label:slot?String(window.gameplay?.name(p.resource)||p.resource):liveWorld.player.name});
  }
- return {ready:true,epoch:live.epoch,entry_generation:c.entry_generation,actors};
+ return {ready:true,identity,epoch:live.epoch,entry_generation:c.entry_generation,actors};
 }
 function planSelectedMove(cell,selection,options={}){
  const fail=()=>({status:'invalid-selection',path:[]});
  const context=memberContext();
  if(!context.ready||selection?.epoch!==context.epoch||selection.entry_generation!==context.entry_generation)return fail();
  if(selection.mode==='all')return planMove(cell,options);
- if(!context.ready||selection?.mode!=='single'||selection.epoch!==context.epoch||selection.entry_generation!==context.entry_generation||selection.actors?.length!==1)return fail();
- const selected=selection.actors[0];
- if(!context.actors.some(a=>a.slot===selected.slot&&a.generation===selected.generation))return fail();
- const actor=[sim.player,...sim.pets].find(a=>a.serverSlot===selected.slot&&a.generation===selected.generation);
- const plan=N.planActorMove(nav,{...actor,variant:selected.slot?live.ownerPets[`0:${selected.slot-1}`].variant:0},cell,options),motion=live.motion.get(selected.slot);
- if(plan.status==='ok'&&JSON.stringify(plan.actors[0].target)===JSON.stringify(motion.cell)&&JSON.stringify(motion.cell)!==JSON.stringify(motion.target))return {status:'ambiguous-current',path:[]};
+ if(!['single','subset'].includes(selection.mode)||!Array.isArray(selection.actors)||selection.mode==='single'&&selection.actors.length!==1||selection.mode==='subset'&&(selection.actors.length<2||selection.actors.length>4))return fail();
+ const actors=[];let prior=-1;
+ for(const selected of selection.actors){
+  if(!selected||selected.slot<=prior||!context.actors.some(a=>a.slot===selected.slot&&a.generation===selected.generation))return fail();
+  const actor=[sim.player,...sim.pets].find(a=>a.serverSlot===selected.slot&&a.generation===selected.generation);
+  if(!actor)return fail();actors.push({...actor,variant:selected.slot?live.ownerPets[`0:${selected.slot-1}`].variant:0});prior=selected.slot;
+ }
+ const plan=selection.mode==='single'?N.planActorMove(nav,actors[0],cell,options):N.planSubsetMove(nav,actors,cell,options);
+ if(plan.status==='ok')for(const row of plan.actors){
+  const motion=live.motion.get(row.slot);
+  if(JSON.stringify(row.target)===JSON.stringify(motion.cell)&&JSON.stringify(motion.cell)!==JSON.stringify(motion.target))return {status:'ambiguous-current',path:[]};
+ }
+
  return plan;
 }
 function commandSelected(cell,options={}){
@@ -630,18 +639,19 @@ function commandSelected(cell,options={}){
 function trackPartyMove(plan){
  const epoch=live.epoch,generation=live.generation,world=liveWorld,simulation=sim,navigation=nav,flags=nav.flags,collisionRevision=nav.collisionRevision,collision=live.collision?.current,token=travelGeneration;
  const members=[sim.player,...sim.pets].map(a=>({actor:a,slot:a.serverSlot,generation:a.generation,variant:a.serverSlot?live.ownerPets[`0:${a.serverSlot-1}`]?.variant:null}));
- const move={plan,sent:false,error:false,reported:false,revisions:new Map(plan.actors.map(a=>[a.slot,live.motion.get(a.slot)?.motion_revision??0]))};
+ const move={plan,sent:false,error:false,reported:false,projectionPending:plan.actors.filter(a=>JSON.stringify(a.target)!==JSON.stringify(live.motion.get(a.slot)?.target)).map(a=>a.slot),revisions:new Map(plan.actors.map(a=>[a.slot,live.motion.get(a.slot)?.motion_revision??0]))};
  move.current=()=>activePartyMove===move&&live.ready&&live.epoch===epoch&&live.generation===generation&&liveWorld===world&&sim===simulation&&nav===navigation&&nav.flags===flags&&nav.collisionRevision===collisionRevision&&live.collision?.current===collision&&travelGeneration===token&&members.length===sim.pets.length+1&&members.every(m=>[sim.player,...sim.pets].includes(m.actor)&&m.actor.serverSlot===m.slot&&m.actor.generation===m.generation&&(!m.slot||live.ownerPets[`0:${m.slot-1}`]?.variant===m.variant));
  return move;
 }
 function moveProgress(move=activePartyMove){
  if(!move||!move.current())return 'invalidated';
  if(move.error)return 'rejected';
+ if(move.transportWait?.confirmedRevisions&&[...move.transportWait.confirmedRevisions].some(([slot,revision])=>(live.motion.get(slot)?.motion_revision??-1)<revision))return 'pending';
  for(const a of move.plan.actors){
   const u=live.motion.get(a.slot);
   if(u&&u.generation===a.generation&&u.motion_revision>move.revisions.get(a.slot)&&u.cell[0]===u.target[0]&&u.cell[1]===u.target[1]&&(u.target[0]!==a.target[0]||u.target[1]!==a.target[1]))return 'stalled';
  }
- if(!move.sent||live.pending.size)return 'pending';
+ if(!move.sent||live.pending.size||move.projectionPending.some(slot=>(live.motion.get(slot)?.motion_revision??-1)<=move.revisions.get(slot)))return 'pending';
  return N.partyMoveProgress(move.plan,[sim.player,...sim.pets]);
 }
 function validOwnerMotionProof(p){
@@ -667,7 +677,7 @@ function currentOwnerEnvelope(owner,monster){
  const result=window.OwnerMotionEnvelope.evaluate(owner,monster.cell,nav.flags,ownerEnvelopeAttrs,nav.width,nav.height);
  ownerEnvelopeCache={key,nav,meta,collision,result};return result;
 }
-function moveSegmentMessage(plan){return plan.shortened?`本次仅走到${plan.single?'所选成员':'整队'}安全下一段 (${plan.target.x}, ${plan.target.y})；尚未到达所点目标 (${plan.requested.x}, ${plan.requested.y})，请再次点击继续。`:''}
+function moveSegmentMessage(plan){return plan.shortened?`本次仅走到${plan.single||plan.subset?'所选成员':'整队'}安全下一段 (${plan.target.x}, ${plan.target.y})；尚未到达所点目标 (${plan.requested.x}, ${plan.requested.y})，请再次点击继续。`:''}
 function reportMoveProgress(){
  if(!activePartyMove||activePartyMove.reported)return;
  const progress=moveProgress();
@@ -695,7 +705,8 @@ function command(cell,options={},selected=null){
   if(r.status!=='ok'){el('status').textContent='该目标暂无所选成员可达的安全下一段，请重新选择路线。';return r}
   marker={...r.target,valid:true};
   const movement=trackPartyMove(r);activePartyMove=movement;
-  (selected?.mode==='single'?live.moveActor(r.actors[0]):live.move(r.targets)).then(()=>{movement.sent=true;if(movement.current())el('status').textContent='移动请求已发送，等待真实服务器确认。'+moveSegmentMessage(r)}).catch(e=>{movement.error=true;if(movement.current())el('status').textContent=e.message});return r;
+  const sending=selected?.mode==='single'?live.moveActor(r.actors[0]):selected?.mode==='subset'?live.moveMembers(r.actors):live.move(r.targets);movement.transportWait=live.pending;
+  sending.then(()=>{movement.sent=true;if(movement.current())el('status').textContent='移动请求已发送，等待真实服务器确认。'+moveSegmentMessage(r)}).catch(e=>{movement.error=true;if(movement.current())el('status').textContent=e.message});return r;
  }
  if(replay)sim.updates=[];replay=null;const r=sim.command(cell);marker={...cell,valid:r.status==='ok'};el('status').textContent=r.status==='ok'?`已请求 ${r.path.length-1} 段路线 · ${sim.planner==='native'?'原版逐格选路':'A* 对照'} · 宠物更新偏移 ${sim.petDelay} ms（模拟）`:r.status==='stalled'?`原版选路在 ${r.path.length-1} 格后停止，无法继续接近目标。`:r.status==='blocked'?'该格子不可通行，保留当前路线。':'目标与当前位置不连通，保留当前路线。';return r}
 async function playReplay(index){
@@ -748,7 +759,8 @@ window.petReviveUI=new window.PetReviveUI(window.worldPreview);
 window.petSynthesisUI=new window.PetSynthesisUI(window.worldPreview);
 window.petReviveScrollUI=new window.PetReviveScrollUI(window.worldPreview);
 window.gameplay=new window.GameplayUI(window.worldPreview,ctx);
-window.memberSelectionUI=window.MemberSelectionUI?new window.MemberSelectionUI({container:el('member-selection'),context:memberContext,changed:()=>{}}):null;
+el('world').tabIndex=0;el('world').addEventListener('pointerdown',()=>el('world').focus({preventScroll:true}));
+window.memberSelectionUI=window.MemberSelectionUI?new window.MemberSelectionUI({container:el('member-selection'),gameSurface:el('world'),context:memberContext,changed:()=>{}}):null;
 if(window.memberSelectionUI){el('owner-attack').parentElement.hidden=true;el('pets-attack').parentElement.hidden=true;}
 
 window.inventoryTransferUI=new window.InventoryTransferUI(window.worldPreview);

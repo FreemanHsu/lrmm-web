@@ -1,3 +1,11 @@
+# 当前有效补充 · T1032八控制组与子集移动
+
+本条覆盖下方T987“Ctrl/5–8/任意编组未开放”的旧实现状态；原证见T1027，具体接口/适配/有限验收见tasks/T1032-member-groups-integration.md。正常MemberSelectionUI新增subset、八个按槽保存的角色隔离本机组、勾选组合、1–8恢复与画布焦点Ctrl保存；组模板不保存generation，但当前选择仍冻结epoch/entry/generation并在失效时整组none。组1–4可改写，反引号动态all独立；立即存本机/勾选是明确网页适配。
+
+独立`POST /api/move-members {epoch,actors:[{slot,generation,target}]}`只接受2..4严格升序当前成员，逐原73/74，显式组覆盖全成员也不变72；旧all/single/none路径不变。一次共享锁/ticket、每个实际write前核完整roster与全部所选生命/碰撞/连接；按原部分组队形逐人有界规划，任何缩短/障碍即拒绝整个计划。多包非原子，pending仅在各write gate arm且sending期间不释放；失败停止后续成员并仅恢复本操作仍拥有的连接，attempted/written分列、无重发。HTTP返回实际waiting_slots；网页保留全部所选槽到当批即时原移动证明/实际等待集裁减，并等待该确认revision进入延迟动画投影后才判断抵达。旧HTTP不能清新等待，部分未知提示跨恢复保留。
+
+本批为代码与正常隔离Chrome有限验收；真实子集移动/组合攻击、恢复保存与Windows仍待。单选T990/T1013既有真实证据不扩充为本次子集实测。
+
 # 当前有效补充 · T1015宠18本人正向接口
 
 T1016纯语义、T1018会话、T1020正常遮蔽术面板已接，当前T1015固定27列18lv3/race278配置等于原T923；不是泛化任意宠技许可。仅278Lv35/state0出战宠→本人kind3/entity≤1023；16宠MP、8格、同宠共享CD5000、effect5。HTTP严格`POST /api/skill/pet-positive {epoch,request_id,caster:{slot,generation,resource,level},target:{kind:3,id,entry_generation},expected:{skill:18,level:3,mp_cost:16}}`；entry_generation取当前顶层state，私有五字节只由当前鉴权socket编码。
