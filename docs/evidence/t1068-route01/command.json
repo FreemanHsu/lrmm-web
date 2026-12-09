@@ -1,0 +1,21 @@
+{
+  "args": [
+    ".venv/bin/python",
+    "-B",
+    "var/t1060_root_runner.py",
+    "--runtime",
+    "/Users/jun/Repos/lrmm-web/var/t1068-route01-runtime.json",
+    "--runtime-sha256",
+    "aef4ed1aaff3da102c54edc9cc21615d1147d6cadec10cb6924c4ab377a41a67",
+    "--lease",
+    "/Users/jun/Repos/lrmm-web/var/t1068-route01-lease-active.json",
+    "--lease-sha256",
+    "99821857bc560760413e4f0d83be581edf2201c5e14884f34ee0c34ddcdbf451",
+    "--output",
+    "var/t1068-route01",
+    "--phase",
+    "route",
+    "--character-profile",
+    "slot0-pocket8"
+  ]
+}

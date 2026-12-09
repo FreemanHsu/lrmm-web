@@ -1,5 +1,7 @@
 # 当前有效补充 · T1068 强角色两阶段 NPC300 验收
 
+T1074仅修有限验证工具timer比较：最近轮询时间不等于缓存duration刷新时间，使用初始权威前像累计elapsed+5，仍要求正值、单调、已知item和全部其它字段一致/1800秒上限。零NPC的已验003→057前段可在固定SHA/完整关闭/资产链下从057另fresh接续，四段及12.288054秒计入总140/1800；任何已发或未决NPC不适用该接续。root113出口与既有原GATES固定attr151/x117..130/y230..234，不能混入图落点。
+
 T1073补齐NPC300自身永久roster锁：entry_proof/transition_proof可选roster_baseline_epoch，默认或同epoch仍全raw严格，仅显式前向新epoch使用T373/T530比较；flow保持最初baseline及SHA不替换，同entry连续性另由asset_observation严核。新entry实际67与当前120B/hash仍先逐字核同，不能用宽比较替代源证据。
 
 T1072复用既有T373/T530：tree_handoff_flow资产观察在跨entry使用matches_transfer_record默认严格地址，仅96..99封包局部字节可不同；同epoch全raw仍严格，其他116B、decoded业务字段、时效92..95无豁免，报告保留真实差异/原文/hash并标not_persistence。原01/02失败保持；root完整准备准入仍需独立审核。

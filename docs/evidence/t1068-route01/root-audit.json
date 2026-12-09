@@ -1,0 +1,16 @@
+{
+  "status": "root_route_prefix_verified",
+  "report_sha256": "00dacc2a3e78a374a63f6e8b1af0e1c00a2ed24dbf3537875bc5fbc30d83af30",
+  "raw_sha256": "e475f8309a493e328a88cbfc42118a413f8ab7d8f23b82790ea4d9d5bd4e3d14",
+  "independent_audit_sha256": "3189587921fd2247d3fec830991cd01cdd55703274f2e89d14b8e6905b0d4bd2",
+  "preparation_report_sha256": "e74b9387a4dac09b92960a2799bfdf79497842c54a335d44e9726e0ebcbd4beb",
+  "moves": 4,
+  "npc_requests": 0,
+  "unclassified_asset_changes": [],
+  "normal_close_verified": true,
+  "persistence_verified": false,
+  "original_status": "failed",
+  "prefix": "003 to057 originalB0/full entry",
+  "scope": "Only permits separate fresh057 continuation after full asset mapping; no NPC or business replay",
+  "timer_basis": "initial authoritative view cumulative interval; ordinary poll timestamps do not refresh inventory durations"
+}

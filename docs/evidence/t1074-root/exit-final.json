@@ -1,0 +1,26 @@
+{
+  "all_four_sources_match": true,
+  "root113": [
+    151,
+    [
+      117,
+      130,
+      230,
+      234
+    ],
+    "111"
+  ],
+  "flow113_arrival": [
+    160,
+    173,
+    26,
+    30
+  ],
+  "opposite111_arrival": [
+    117,
+    129,
+    224,
+    229
+  ],
+  "root_sha256": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37"
+}

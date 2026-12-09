@@ -1,0 +1,70 @@
+{
+  "timers": [
+    {
+      "group": "pocket",
+      "slot": "0",
+      "initial": 2142050,
+      "previous": 2142050,
+      "current": 2142043
+    },
+    {
+      "group": "pocket",
+      "slot": "3",
+      "initial": 846051,
+      "previous": 846051,
+      "current": 846044
+    },
+    {
+      "group": "pocket",
+      "slot": "4",
+      "initial": 846051,
+      "previous": 846051,
+      "current": 846044
+    },
+    {
+      "group": "pocket",
+      "slot": "7",
+      "initial": 2142051,
+      "previous": 2142051,
+      "current": 2142044
+    },
+    {
+      "group": "pocket",
+      "slot": "8",
+      "initial": 759651,
+      "previous": 759651,
+      "current": 759644
+    },
+    {
+      "group": "pocket",
+      "slot": "12",
+      "initial": 2142051,
+      "previous": 2142051,
+      "current": 2142044
+    },
+    {
+      "group": "equipment",
+      "slot": "1",
+      "initial": 2576835,
+      "previous": 2576835,
+      "current": 2576828
+    },
+    {
+      "group": "equipment",
+      "slot": "3",
+      "initial": 2576909,
+      "previous": 2576909,
+      "current": 2576902
+    },
+    {
+      "group": "equipment",
+      "slot": "11",
+      "initial": 30745,
+      "previous": 30745,
+      "current": 30738
+    }
+  ],
+  "vitals": [],
+  "pet_wire_changes": [],
+  "elapsed_seconds": 7.35177645778656
+}

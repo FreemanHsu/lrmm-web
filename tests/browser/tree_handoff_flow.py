@@ -51,12 +51,13 @@ def asset_observation(initial, previous, state):
             and stamps[2] - stamps[0] <= MAX_SECONDS * 1000,
             'Finite monotonic asset observation window required')
     elapsed = (stamps[2] - stamps[0]) / 1000
-    step_elapsed = (stamps[2] - stamps[1]) / 1000
     a, last, now = [assets(s['world']) for s in (initial, previous, state)]
     evidence = dict(timers=[], vitals=[], pet_wire_changes=[], elapsed_seconds=elapsed)
     # Compare every decoded owner field included by the shared full projection.
     for projection in (a, last, now):
         projection.pop('map')
+    # Cached snapshots do not refresh serialized durations. Bound decreases
+    # from the initial authoritative view, never the last UI poll timestamp.
     for group, rows in now['inventory'].items():
         require(rows.keys() == a['inventory'][group].keys() == last['inventory'][group].keys(),
                 'Inventory placement changed')
@@ -67,8 +68,7 @@ def asset_observation(initial, previous, state):
             if value == prev == start:
                 continue
             require((group, old['item']) in EXISTING_TIMERS and row['item'] == prior['item'] == old['item']
-                    and 0 < value <= prev <= start and start-value <= elapsed+5
-                    and prev-value <= step_elapsed+5, 'Unknown or unbounded item timer')
+                    and 0 < value <= prev <= start and start-value <= elapsed+5, 'Unknown or unbounded item timer')
             evidence['timers'].append(dict(group=group, slot=slot, initial=start, previous=prev, current=value))
             row['duration'] = old['duration']
     require(now['pets'].keys() == a['pets'].keys() == last['pets'].keys(), 'Pet roster changed')

@@ -91,6 +91,17 @@ class HandoffFlowTests(unittest.TestCase):
                 c=deepcopy(b); c['world']['inventory']['pocket']['1'].update(item=item,duration=duration)
                 with self.assertRaises(AssertionError): d.asset_observation(a,a,c)
 
+    def test_cached_timer_previous_snapshot_is_not_a_new_clock_sample(self):
+        a=asset_state();a['world']['inventory']['pocket']['1']=dict(item=940,duration=100)
+        previous=deepcopy(a);previous['bridge_ms']+=5636
+        current=deepcopy(a);current['bridge_ms']+=7351
+        current['world']['inventory']['pocket']['1']['duration']=93
+        self.assertEqual(d.asset_observation(a,previous,current)['timers'][0]['current'],93)
+        current['world']['inventory']['pocket']['1']['duration']=87
+        with self.assertRaises(AssertionError):d.asset_observation(a,previous,current)
+        current['world']['inventory']['pocket']['1']['duration']=101
+        with self.assertRaises(AssertionError):d.asset_observation(a,previous,current)
+
     def test_time_nan_reverse_and_over_budget_stop(self):
         for stamp in (float('nan'),0,1801001):
             a=asset_state(); b=deepcopy(a); b['bridge_ms']=stamp
