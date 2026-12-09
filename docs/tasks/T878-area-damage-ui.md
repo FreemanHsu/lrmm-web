@@ -5,3 +5,15 @@
 独占修改：web/area-damage-ui.js、tests/js/test_area_damage_ui.js及本任务记录。禁止其它公共文件、实服/API/SQL/Chrome/凭据/进程/共享缓存操作；可读其它实现，不能覆盖root改动。输入原证/已冻契约，输出可审查提交、专项测试命令/结果、限制及必要var归档清单。缺依赖用契约/当前提交而不私造接口；需要改约定先消息root。
 
 完成标准：玩家正常流程所需模块完整，相关失败/旧事件/重复/恢复隔离有有意义专项，已知failed不误恢复。交付仅待root验收，不能称实服完成。停止写入后给提交hash及所有独有产物。
+
+## T878 实施与离线交付 · 2026-12-09
+
+新增 `web/area-damage-ui.js`，固定13的两级profile（70/100 MP、6000/4500ms共享CD、距离8/范围4/持续0）。沿现已证11入口的连接/stream/请求/目标代际守卫，完整本人唯一已学等级才能选当前普通怪中心；预览取消零POST、确认只发送一次。当前等级变化撤销未发预览，已发送请求及回执仍按冻结等级解释。getProfile不调用共享gate；title及其余DOM均用textContent。
+
+逐行严格消费服务器public字段kind/id/raw_result/value/target/death_observed/damage_applied，保留服务器顺序及不同伤害值、抵挡和未归属说明。仅已观察区域结果中kind4行1允许u16伤害、kind4行14允许0，其余value=null，非怪物14也是null；收到后续冲突总码时仍保留首份有效95数值（root明确澄清）。死亡观察不归因此技能；同代死亡不取消flight。UI不写world/HP/MP、不造名单、动画、死亡、经验或掉落。
+
+`failed/raw_result0/failure_reason=random_failure`严格无MP/区域证据且结果为空，是已决随机失败：释放flight/busy、不refresh、不自动重发，文字明确无技能伤害/未扣MP且共享CD已开始。CD仍由host共享gate决定，不设到时自动许可。已有伤害后收到0/拒绝码的conflict保留伤害行与未决锁，文案不声称未生效。快照/旧epoch/旧stream/迟HTTP/重复终态不改写结果或重放。
+
+验证：`node tests/js/test_area_damage_ui.js` 38项通过；覆盖两级正常预览、取消/单次POST、严格public失败及逐行形状、混合/空/未知/重复/非怪物/未归属行、同代死亡/对象换代、MP证据前后序、冲突保留、旧事件/迟HTTP/恢复隔离；`git diff --cached --check`通过。测试只在Node VM离线执行，无Chrome/真实服务器/API/SQL/凭据/进程/缓存操作。
+
+修改仅本task、新UI和新测试。无独有var、无需额外归档产物。页面HTML/地图/快捷栏/共享CD接线和浏览器验收由root负责；当前持有、两级真实成功/随机失败/多目标/抵挡/死亡、实服拒绝/恢复及原表现均未由本任务验证，不能称完整验收。
