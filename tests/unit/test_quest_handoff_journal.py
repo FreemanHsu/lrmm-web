@@ -430,6 +430,46 @@ class TreeJournalTests(unittest.TestCase):
                         self.assertEqual(result['receipt']['status'], 'unexpected_reply')
                 self.assertFalse(journal.faulted)
 
+    def test_exact_budget_mark_consumes_reserved_revision_width(self):
+        for threshold in (10, 100, 1000):
+            with self.subTest(threshold=threshold):
+                directory = self.root / f'revision-width-{threshold}'
+                QuestHandoffJournal(directory)
+                path = directory / JOURNAL_FILE
+                data = json.loads(path.read_bytes())
+                data.update(revision=threshold - 2, epoch_high_water=7)
+                path.write_text(canonical(data))
+                journal = QuestHandoffJournal(directory)
+                self.prepare(journal=journal)
+                self.assertEqual(journal.revision, threshold - 1)
+                budget = module._budget(json.loads(path.read_bytes()))
+                with patch.object(module, 'MAX_BYTES', budget):
+                    self.mark(journal=journal, sequence=MAX_COUNTER - 1)
+                    self.assertEqual(journal.revision, threshold)
+                    self.assertEqual(module._budget(json.loads(path.read_bytes())), budget)
+                    result = self.finish(journal=journal, status='unexpected_reply',
+                                         raw=reply('\x01' * 993), sequence=MAX_COUNTER,
+                                         reason='中' * 160)
+                self.assertEqual(result['receipt']['status'], 'unexpected_reply')
+                self.assertFalse(journal.faulted)
+
+    def test_exact_budget_epoch_advance_consumes_reserved_counter_width(self):
+        for threshold in (10, 100, 1000):
+            with self.subTest(threshold=threshold):
+                directory = self.root / f'epoch-width-{threshold}'
+                journal = QuestHandoffJournal(directory)
+                journal.advance_epoch(threshold - 1)
+                journal.prepare(IDENTITY, envelope(epoch=threshold - 1),
+                                context=CONTEXT, baseline=BASELINE, sequence=10)
+                path = directory / JOURNAL_FILE
+                budget = module._budget(json.loads(path.read_bytes()))
+                with patch.object(module, 'MAX_BYTES', budget):
+                    self.assertEqual(journal.advance_epoch(threshold), threshold)
+                    self.assertEqual(module._budget(json.loads(path.read_bytes())), budget)
+                    result = self.finish(journal=journal, reason='context_changed')
+                self.assertEqual(result['delivery'], 'not_sent')
+                self.assertFalse(journal.faulted)
+
     def test_all_pending_characters_keep_their_terminal_reservations(self):
         self.prepare()
         other = dict(IDENTITY, name='other')

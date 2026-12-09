@@ -65,3 +65,24 @@ ensure_ascii序列化均计入，终态长度还重新核对该记录分配上�
 仅三个新增文件交付独立commit待root审查；不合并、不清工作树。所有原A7向量均离线构造，
 不是实际收发。host/公共操作投影/页面/账号命名空间/真正write归属尚由root接线，
 不宣称当前可玩或隐藏写入/保存已确认。
+
+## 独立审查后修正：顶层计数器跨位数预算
+
+原提交 `66f2f60f` 的38项测试及70项直接依赖通过仍为原记录，不替代独立审查发现：
+`_budget`使用当前顶层revision/epoch实际字节加固定32，虽然已经预留增长，9→10时仍再次
+增加预算1B；精确容量边界下prepared成功后mark被错误拒绝并锁存。原独立报告保留于
+`/private/tmp/t1042-root-review.md`，原probe日志为
+`/private/tmp/t1042-budget-probe-original.log`，未修改或覆盖。
+
+先添加两项边界测试，各覆盖10/100/1000三个位数阈值；修正前2项共6个子用例均复现
+`Tree journal reserved capacity exceeded`，exit1日志完整保留在
+`var/t1042/counter-width-01-failure.log`，不改判通过。
+
+修正仅将顶层revision/epoch_high_water预算按固定MAX_COUNTER位宽一次计算，去掉额外
+固定32占位；已预留空间随实际计数增长被消耗，不重复计费。record revision的既有
+MAX_COUNTER分配和tombstone的34B预留不变。新测试验证精确预算下mark跨位数且可继续
+保存1000B合法A7；epoch跨位数后可正常封未发记录。
+
+最终40项journal测试通过，exit0日志 `var/t1042/unit-journal-03-counter-fix.log`；
+未改通用store、pure codec或host/UI，直接依赖70项复用原结果，不机械重复整套。
+本补丁仍为离线待审，不影响主任务实服或隐藏保存结论。

@@ -170,8 +170,11 @@ def _allocation(record):
 
 
 def _budget(data):
-    # Reserve growth of global counters and future per-character tombstones.
-    size = len(_canonical(data)) + 1 + 32
+    # Charge the final counter widths once. Charging the current widths plus
+    # fixed padding would grow the budget again at 9 -> 10 despite reserving
+    # that byte already, and could fault a mark at the exact capacity limit.
+    maximum_counters = dict(data, revision=MAX_COUNTER, epoch_high_water=MAX_COUNTER)
+    size = len(_canonical(maximum_counters)) + 1
     for character in data['characters'].values():
         pending = [r for r in character['records'] if r['receipt']['status'] == 'pending']
         if pending and character['tombstone'] is None:
