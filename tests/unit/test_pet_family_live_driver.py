@@ -1,4 +1,4 @@
-"""T915 offline helpers only: synthetic states/packets plus archived T899 RX.
+"""T915/T917 offline helpers: synthetic states/packets plus archived T899 RX.
 
 No browser, network, credentials, game invocation or production module edits.
 """
@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 import struct
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from test_pet_target_live_driver import d, state as legacy_state, rows
 
@@ -84,7 +84,7 @@ class PetFamilyLiveDriverTests(unittest.TestCase):
     def test_fixed_profiles_and_old_helper_are_separate(self):
         self.assertEqual(d.fixed_profile()['pocket_slot'], 6)
         for profile_id, slot, resource, level, variant, cost in (
-                (P20,1,208,16,0,10), (P15,4,327,38,1,16), (P21,3,341,38,1,16)):
+                (P20,1,208,16,0,10), (P15,4,327,38,0,16), (P21,3,341,38,0,16)):
             with self.subTest(profile=profile_id):
                 p = d.source(state(profile_id,False), profile_id)
                 self.assertEqual((p['slot'],p['resource'],p['level'],p['variant']), (slot,resource,level,variant))
@@ -100,7 +100,7 @@ class PetFamilyLiveDriverTests(unittest.TestCase):
         for profile_id in (P15,P21):
             s = state(profile_id,False); key = '1:'+str(d.fixed_profile(profile_id)['pocket_slot'])
             for mutate in (
-                    lambda q:q['world']['pets'][key].update(variant=0),
+                    lambda q:q['world']['pets'][key].update(variant=1),
                     lambda q:q['world']['pets'][key].update(variant=True),
                     lambda q:q['world']['pets'][key].update(resource=208),
                     lambda q:q['world']['pets'][key].update(level=37),
@@ -205,7 +205,7 @@ class PetFamilyLiveDriverTests(unittest.TestCase):
             recall = bytes((0x8e,0,6))+bytes(12); record = b'\x67'+bytes.fromhex(pet['record_hex'])
             proof = d.lifecycle_proof(rows(recall,record),10,summon=False,pocket_slot=6,profile_id=profile_id)
             self.assertEqual(proof['pocket67']['data'],record.hex())
-            for offset,value in ((2,5),(3,208),(31,0),(36,16)):
+            for offset,value in ((2,5),(3,208),(31,1),(36,16)):
                 bad = bytearray(record);bad[offset] = value
                 with self.assertRaises(AssertionError):
                     d.lifecycle_proof(rows(recall,bytes(bad)),10,summon=False,pocket_slot=6,profile_id=profile_id)
@@ -274,6 +274,130 @@ class PetFamilyLiveDriverTests(unittest.TestCase):
         x = Mock();x.report = {}
         for label in ('recall_result','recovered','relogged'):
             d.check_assets(x,baseline,states[label],'1:1',label)
+
+    def revival_fixture(self, profile_id=P21, count=8):
+        # Archived live *before* evidence; all constructed after-states/packets
+        # below are explicitly synthetic offline vectors, never live evidence.
+        report = json.loads((d.ROOT/'docs/evidence/t899-pet20-root/actual02/report.json').read_text())
+        before = deepcopy(next(x['state'] for x in report['steps'] if x['step'] == 'fresh_entry'))
+        before['world']['inventory']['pocket']['2']['count'] = count
+        body = d.revival_intent(before, profile_id); key = '1:'+str(body['pocket_slot'])
+        after = deepcopy(before); after['world']['pets'][key] = d.revived_projection(body['expected_source'])
+        item = d.consumed_scroll(body)
+        if item is None: after['world']['inventory']['pocket'].pop('2')
+        else: after['world']['inventory']['pocket']['2'] = item
+        after['pet_revive_scroll_operation'] = dict(kind='pet_revive_scroll',request_id='revive-rid',epoch=body['epoch'],
+            item_slot=2,pocket_slot=body['pocket_slot'],source_generation=body['expected_source']['generation'],
+            item_count_before=count,gold_before=body['expected_gold'],status='confirmed')
+        for name in ('zone:send:195','zone:receive:164','zone:receive:133'):
+            after['packet_counts'][name] = before['packet_counts'].get(name,0)+1
+        packet85 = (b'\x85\x02\x01'+struct.pack('<HHBBIBB',8115,count-1,0,0,0,0,0)) if item else b'\x85\x02\x00'
+        packets = rows(bytes((0xa4,body['pocket_slot'])),packet85,epoch=before['epoch'])
+        return before, after, body, packets
+
+    def test_pending_state_needs_explicit_revival_and_exact_ordinary_source(self):
+        for profile_id in (P15,P21):
+            before,after,body,packets = self.revival_fixture(profile_id)
+            with self.assertRaises(AssertionError): d.source(before,profile_id)
+            self.assertEqual(body['expected_source']['variant'],1)
+            self.assertGreater(body['expected_source']['hp'],0)  # full HP does not mean alive
+            for mutate in (lambda s:s['world']['inventory']['pocket']['2'].update(option=1),
+                           lambda s:s['world']['inventory']['pocket']['2'].update(count=True),
+                           lambda s:s['world']['inventory']['pocket']['2'].update(count=0),
+                           lambda s:s['world']['inventory']['pocket']['2'].update(item=8593),
+                           lambda s:s['world']['pets']['1:'+str(body['pocket_slot'])].update(variant=0)):
+                bad=deepcopy(before);mutate(bad)
+                with self.assertRaises(AssertionError):d.revival_intent(bad,profile_id)
+        with self.assertRaises(AssertionError):d.revival_intent(state(P20,False),P20)
+
+    def test_a4_keeps_old_origin_and_requires_ordered_actual_dual_proof(self):
+        for count in (1,8):
+            before,after,body,packets = self.revival_fixture(count=count)
+            key='1:'+str(body['pocket_slot']);pet=after['world']['pets'][key]
+            proof=d.revival_proof(before,after,body,'revive-rid',packets)
+            self.assertEqual(proof['receipt']['status'],'confirmed')
+            self.assertEqual(pet['variant'],0)
+            self.assertEqual(pet['stats'][10:12],pet['stats'][12:14])
+            self.assertEqual(pet['origin'],body['expected_source']['origin'])
+            self.assertEqual(bytes.fromhex(pet['origin']['record_hex'])[30],1)
+            with self.assertRaises(AssertionError):d.source(after,P21)
+            for broken in (packets[:1],packets[1:],packets[::-1],packets+packets,
+                           rows(b'\xa4\x04',bytes.fromhex(packets[1]['data']),epoch=before['epoch']),
+                           rows(bytes.fromhex(packets[0]['data']),bytes.fromhex(packets[1]['data']),epoch=before['epoch']+1)):
+                with self.assertRaises(AssertionError):d.revival_proof(before,after,body,'revive-rid',broken)
+            for mutate in (lambda s:s['world']['player'].update(gold=0),
+                           lambda s:s['world']['pets'][key].update(variant=1),
+                           lambda s:s['world']['pets'][key]['stats'].__setitem__(11,0),
+                           lambda s:s['packet_counts'].update({'zone:send:195':2}),
+                           lambda s:s['pet_revive_scroll_operation'].update(prior_session=True),
+                           lambda s:s.update(epoch=s['epoch']+1)):
+                bad=deepcopy(after);mutate(bad)
+                with self.assertRaises(AssertionError):d.revival_proof(before,bad,body,'revive-rid',packets)
+
+    def test_revive_budget_reserved_before_ambiguous_click_and_cli_bounded(self):
+        x=Mock();x.report={'requests':[]};x.click.side_effect=TimeoutError
+        body=self.revival_fixture()[2]
+        with self.assertRaises(TimeoutError):d.revive_once(x,body)
+        with self.assertRaises(AssertionError):d.revive_once(x,body)
+        self.assertEqual(x.click.call_count,1)
+        base=['--gateway-pid','123','--output','var/t915-pet21-actual02','--revive-first']
+        self.assertTrue(d.arguments(base+['--profile',P21]).revive_first)
+        with redirect_stderr(io.StringIO()),self.assertRaises(SystemExit):d.arguments(base+['--profile',P20])
+
+    def test_revival_ui_cancel_one_write_and_new67_refresh_never_replays(self):
+        from pet_view import PetView
+        from owner_pet_session import _rows
+        before,after,body,packets=self.revival_fixture();key='1:'+str(body['pocket_slot'])
+        fresh=deepcopy(after);fresh['epoch']+=1
+        fresh['packet_counts']={'zone:send:100':1,'zone:send:105':1}
+        raw=bytearray.fromhex(body['expected_source']['record_hex']);raw[30]=0
+        struct.pack_into('<14H',raw,62,*after['world']['pets'][key]['stats'])
+        fresh['world']['pets'][key]=_rows({key:dict(generation=101,
+            projection=PetView.from_packet(b'\x67'+raw).public())})[key]
+        def session(recovered):
+            x=Mock();x.report={'requests':[]};x.state.return_value=before;x.wait.side_effect=[after,recovered]
+            x.snapshot.side_effect=lambda label,s=None:before if s is None else s
+            def click(selector,path,expected,**kw):
+                x.report['requests'].append(dict(path=path,body=dict(expected,request_id='revive-rid')))
+            x.click.side_effect=click
+            return x
+        x=session(fresh)
+        with patch.object(d,'read_rows',return_value=packets):
+            self.assertIs(d.revive_first(x,before,Mock(),P21),fresh)
+        self.assertTrue(x.report['revival_cancel_zero_POST'])
+        self.assertEqual(x.click.call_count,1);self.assertEqual(x.write.call_count,1)
+        self.assertEqual(x.click.call_args.args[1],d.REVIVE_PATH)
+        self.assertEqual(x.write.call_args.args[:2],('/api/resync',dict(epoch=before['epoch'])))
+        self.assertEqual(x.page.locator.call_args_list.count(unittest.mock.call('#pet-revive-scroll-cancel')),1)
+        self.assertFalse(x.report['asset_differences']['revival_recovered'])
+        # Old derived A4 is not a new67, and new-entry C3 is a replay failure.
+        bad=deepcopy(fresh);bad['world']['pets'][key]=deepcopy(after['world']['pets'][key]);x=session(bad)
+        with patch.object(d,'read_rows',return_value=packets),self.assertRaises(AssertionError):
+            d.revive_first(x,before,Mock(),P21)
+        self.assertEqual(x.click.call_count,1);self.assertEqual(x.write.call_count,1)
+        replay=deepcopy(fresh);replay['packet_counts']['zone:send:195']=1;x=session(replay)
+        with patch.object(d,'read_rows',return_value=packets),self.assertRaises(AssertionError):
+            d.revive_first(x,before,Mock(),P21)
+        self.assertEqual(x.click.call_count,1);self.assertEqual(x.write.call_count,1)
+
+    def test_summon90_closes_without_cast_recall_or_retry(self):
+        before=state(P21,False);pocket=d.source(before,P21);after=deepcopy(before)
+        after['packet_counts']['zone:send:141']=1
+        after['world']['pet_operation']=dict(kind='pet_summon',request_id='summon-rid',epoch=before['epoch'],
+            pocket_slot=3,active_slot=0,source_generation=pocket['generation'],status='rejected')
+        packets=rows(b'\x90\x03')
+        d.summon_rejection_proof(before,after,'summon-rid',pocket,packets)
+        for bad in ([],rows(b'\x90\x04'),rows(b'\x90\x03',b'\x90\x03'),rows(b'\x90\x03',b'\x8f')):
+            with self.assertRaises(AssertionError):d.summon_rejection_proof(before,after,'summon-rid',pocket,bad)
+        fresh=deepcopy(before);fresh['epoch']+=1
+        x=Mock();x.report={'requests':[dict(path='/api/pets/summon')],'errors':[]};x.wait.return_value=fresh
+        x.extra_sources=();x.source={}
+        baseline=d.assets(before['world'],'1:3')
+        with patch.object(d,'source_hashes',return_value={}):
+            d.finish_summon_rejection(x,before,after,baseline,'1:3',pocket,'summon-rid',packets)
+            with self.assertRaises(AssertionError):d.finish_summon_rejection(x,before,after,baseline,'1:3',pocket,'summon-rid',packets)
+        x.click.assert_not_called();x.close.assert_called_once();self.assertEqual(x.write.call_count,1)
+        self.assertEqual(x.report['actual_outcome'],'not_attempted_summon_level_rejected')
 
 
 if __name__ == '__main__': unittest.main()

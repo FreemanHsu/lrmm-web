@@ -17,16 +17,17 @@ from test_pet_heal_live import complete, writes
 
 EXTRA = (__file__, 'tests/browser/test_fireball_live.py', 'tests/browser/test_pet_heal_live.py',
          'tests/unit/test_pet_target_live_driver.py', 'tests/unit/test_pet_family_live_driver.py',
-         'docs/tasks/T915-pet-family-live-driver.md', 'docs/CONTRACTS.md')
+         'docs/tasks/T915-pet-family-live-driver.md', 'docs/tasks/T917-pet-family-revival-prerequisite.md', 'docs/CONTRACTS.md')
 CHARACTER = '1707120702'
 CAST_PATH = '/api/skill/pet-target'
+REVIVE_PATH = '/api/pets/revive/scroll'
 TERMINAL = {'confirmed', 'failed', 'resisted', 'rejected', 'unconfirmed'}
 RESOLVED = TERMINAL - {'unconfirmed'}
 EXPECTED = dict(skill=20, level=2, mp_cost=10)
 PROFILES = {
     'own-pet20-level2-v1': dict(resource=208, pet_level=16, variant=0, pocket_slot=1, **EXPECTED),
-    'own-pet15-level3-v1': dict(resource=327, pet_level=38, variant=1, pocket_slot=4, skill=15, level=3, mp_cost=16),
-    'own-pet21-level3-v1': dict(resource=341, pet_level=38, variant=1, pocket_slot=3, skill=21, level=3, mp_cost=16),
+    'own-pet15-level3-v1': dict(resource=327, pet_level=38, variant=0, pocket_slot=4, skill=15, level=3, mp_cost=16),
+    'own-pet21-level3-v1': dict(resource=341, pet_level=38, variant=0, pocket_slot=3, skill=21, level=3, mp_cost=16),
 }
 
 
@@ -92,18 +93,21 @@ def scope(s, *, active=False):
     stationary(s, 0)
 
 
-def source(s, profile_id=None, *, active=False):
+def source(s, profile_id=None, *, active=False, awaiting_revival=False):
     p = fixed_profile(profile_id)
+    require(not awaiting_revival or not active and profile_id in ('own-pet15-level3-v1', 'own-pet21-level3-v1'),
+            'Only fixed pocket15/21 may use the revival prerequisite')
+    variant = 1 if awaiting_revival else p['variant']
     scope(s, active=active)
     if profile_id is not None:
         for row in s['world']['pets'].values(): origin_bytes(row)
     pet = s['world']['pets'].get('0:0' if active else '1:' + str(p['pocket_slot']))
     require(pet and pet['storage'] == (0 if active else 1) and pet['slot'] == (0 if active else p['pocket_slot'])
             and all(type(pet[k]) is int for k in ('storage','slot','resource','level','variant'))
-            and pet['resource'] == p['resource'] and pet['level'] == p['pet_level'] and pet['variant'] == p['variant']
-            and pet.get('status', 0) == 0 and type(pet['generation']) is int and pet['generation'] > 0
-            and 0 < pet['hp'] == pet['stats'][10] <= pet['max_hp'] == pet['stats'][12]
-            and p['mp_cost'] <= pet['stats'][11] <= pet['stats'][13], 'Fresh exact profile pocket/identity and sufficient MP required')
+            and pet['resource'] == p['resource'] and pet['level'] == p['pet_level'] and pet['variant'] == variant
+            and pet.get('status', variant) == variant and type(pet['generation']) is int and pet['generation'] > 0
+            and (0 if awaiting_revival else 1) <= pet['hp'] == pet['stats'][10] <= pet['max_hp'] == pet['stats'][12]
+            and (0 if awaiting_revival else p['mp_cost']) <= pet['stats'][11] <= pet['stats'][13], 'Fresh exact profile pocket/identity and sufficient MP required')
     if active:
         require(stationary(s, 1)['generation'] == pet['generation'], 'Current pet motion generation required')
     return deepcopy(pet)
@@ -211,6 +215,156 @@ def send_delta(before, after, opcode):
     delta = {k: b.get(k, 0)-a.get(k, 0) for k in set(a) | set(b) if b.get(k, 0) != a.get(k, 0)}
     require(delta == {'zone:send:' + str(opcode): 1}, 'Exactly one reviewed command required; extra98/other write forbidden')
     return delta
+
+
+def revival_intent(s, profile_id):
+    pet = source(s, profile_id, awaiting_revival=True)
+    item = s['world']['inventory']['pocket'].get('2')
+    fields = {'slot', 'item', 'count', 'option', 'option_level', 'duration', 'synergy', 'synergy_level'}
+    require(type(item) is dict and set(item) == fields and all(type(item[k]) is int for k in fields)
+            and item['slot'] == 2 and item['item'] == 8115 and 1 <= item['count'] <= 999
+            and all(item[k] == 0 for k in fields - {'slot', 'item', 'count'}), 'Exact ordinary8115 source slot2 required')
+    return dict(epoch=s['epoch'], item_slot=2, pocket_slot=pet['slot'], expected_item=deepcopy(item),
+                expected_source=pet, expected_gold=s['world']['player']['gold'])
+
+
+def revived_projection(pet):
+    """T354/T664 pure A4 derivation; the old 67 is evidence, never rewritten."""
+    sys.path.insert(0, str(ROOT / 'gateway'))
+    try:
+        from pet_view import PetView
+        from owner_pet_session import _rows
+        projection = PetView.from_packet(b'\x67' + origin_bytes(pet))
+        def row(p): return _rows({'pet':dict(generation=pet['generation'], projection=p.public())})['pet']
+        require(row(projection) == pet, 'Revival requires the complete current packet projection')
+        return row(projection.revived())
+    finally: sys.path.pop(0)
+
+
+def consumed_scroll(body):
+    item = deepcopy(body['expected_item'])
+    item['count'] -= 1
+    return item if item['count'] else None
+
+
+def revival_proof(before, after, body, rid, packets):
+    """One actual C3 and ordered A4/85 plus the exact current A4 projection."""
+    scope(after)
+    require(after['epoch'] == body['epoch'] == before['epoch'], 'Revival entry changed; do not infer an ACK')
+    key = '1:' + str(body['pocket_slot'])
+    projected = revived_projection(body['expected_source'])
+    require(after['world']['pets'].get(key) == projected, 'A4 must revive only the original pocket projection')
+    op = dict(kind='pet_revive_scroll', request_id=rid, epoch=body['epoch'], item_slot=2,
+              pocket_slot=body['pocket_slot'], source_generation=body['expected_source']['generation'],
+              item_count_before=body['expected_item']['count'], gold_before=body['expected_gold'], status='confirmed')
+    require(after.get('pet_revive_scroll_operation') == op, 'Exact current confirmed revival receipt required')
+    send_delta(before, after, 0xc3)
+    expected = deepcopy(before['world']); expected['pets'][key] = projected
+    item = consumed_scroll(body)
+    if item is None: expected['inventory']['pocket'].pop('2')
+    else: expected['inventory']['pocket']['2'] = item
+    a, b = full_assets(expected), full_assets(after['world'])
+    # Owner natural HP/MP may advance; all economic and other pet values stay exact.
+    for value in (a, b):
+        value['player'].pop('hp', None); value['player']['stats'][10:12] = [None, None]
+    require(a == b, 'Revival changed protected assets beyond one8115 and selected A4')
+    require(all(origin_bytes(p) == origin_bytes(after['world']['pets'][k])
+                for k,p in before['world']['pets'].items() if k != key), 'Non-target origin changed during revival')
+    sys.path.insert(0, str(ROOT / 'gateway'))
+    try:
+        from gameplay import inventory_delta
+        relevant = [r for r in safe_rows(packets) if r['epoch'] == body['epoch']
+                    and bytes.fromhex(r['data'])[0] in (0xa4, 0x85)]
+        require(len(relevant) == 2 and bytes.fromhex(relevant[0]['data']) == bytes((0xa4, body['pocket_slot']))
+                and bytes.fromhex(relevant[1]['data'])[0] == 0x85
+                and inventory_delta(bytes.fromhex(relevant[1]['data'])) == (2, item)
+                and bytes.fromhex(relevant[1]['data'])[2] == (1 if item else 0),
+                'Exactly one ordered actual A4 then source85 required')
+        for opcode in (0xa4, 0x85):
+            name = 'zone:receive:' + str(opcode)
+            require(after['packet_counts'].get(name, 0) - before['packet_counts'].get(name, 0) == 1,
+                    'Revival RX count differs from raw proof')
+        return dict(receipt=op, A4=deepcopy(relevant[0]), source85=deepcopy(relevant[1]))
+    finally: sys.path.pop(0)
+
+
+def revive_once(x, body):
+    require(not x.report.get('revival_attempted') and not any(q['path'] == REVIVE_PATH for q in x.report['requests']),
+            'Revival already attempted; never retry')
+    x.report['revival_attempted'] = True; x.save()
+    return x.click('#pet-revive-scroll-confirm', REVIVE_PATH, body, fresh=True)
+
+
+def revive_first(x, s, raw, profile_id):
+    body = revival_intent(s, profile_id)
+    x.report['before_revival_assets'] = full_assets(s['world']); x.save()
+    x.panel('pets')
+    def preview():
+        x.page.locator('#pet-revive-scroll-item').select_option('2')
+        x.page.locator('#pet-revive-scroll-source').select_option(str(body['pocket_slot']))
+    count, counts = len(x.report['requests']), writes(s)
+    preview(); x.shot('revival_preview'); x.page.locator('#pet-revive-scroll-cancel').click()
+    require(count == len(x.report['requests']) and counts == writes(x.state()), 'Revival preview/cancel sent a command')
+    x.report['revival_cancel_zero_POST'] = True
+    s = x.snapshot('before_revival'); body = revival_intent(s, profile_id); preview()
+    offset = raw.stat().st_size
+    revive_once(x, body); rid = x.report['requests'][-1]['body']['request_id']
+    after = x.wait(lambda q: (q.get('pet_revive_scroll_operation') or {}).get('request_id') == rid
+                   and (q.get('pet_revive_scroll_operation') or {}).get('status') != 'pending', timeout=40)
+    x.snapshot('revival_result', after)
+    x.report['revival_raw_proof'] = revival_proof(s, after, body, rid, read_rows(raw, offset)); x.save()
+    # A4 leaves record30=1 in the old origin. Get a real new67 before the
+    # ordinary source/asset helpers; never patch raw bytes to make them match.
+    require(not x.report.get('revival_resync_attempted'), 'Revival refresh already attempted')
+    x.report['revival_resync_attempted'] = True; x.save()
+    x.write('/api/resync', dict(epoch=after['epoch']),
+            lambda:x.page.evaluate('e=>worldPreview.live.post("/api/resync",{epoch:e})', after['epoch']))
+    fresh = x.wait(lambda q: ready(q) and q['epoch'] > after['epoch'], timeout=60)
+    require(writes(fresh) == {'zone:send:100':1, 'zone:send:105':1}, 'Revival recovery replayed a command')
+    pet = source(fresh, profile_id)
+    key = '1:' + str(body['pocket_slot'])
+    # Compare stable assets against the observed A4 projection without asking
+    # origin_bytes to misread its stale raw state byte as current state.
+    expected = assets(s['world'], key)
+    expected['selected_pet']['variant'] = 0
+    if consumed_scroll(body) is None: expected['inventory']['pocket'].pop('2')
+    else: expected['inventory']['pocket']['2'] = consumed_scroll(body)
+    check_assets(x, expected, fresh, key, 'revival_recovered')
+    require(pet.get('provenance') == 'packet' and pet.get('projection_revision') == 0
+            and fresh['world']['map'] == s['world']['map'], 'Fresh same-map packet67 required after A4')
+    x.snapshot('revival_recovered', fresh); return fresh
+
+
+def summon_rejection_proof(before, after, rid, pocket, packets):
+    expected = dict(kind='pet_summon', request_id=rid, epoch=before['epoch'], pocket_slot=pocket['slot'],
+                    active_slot=0, source_generation=pocket['generation'], status='rejected')
+    require(after['epoch'] == before['epoch'] and after['world'].get('pet_operation') == expected,
+            'Exact same-entry summon rejection required')
+    scope(after); send_delta(before, after, 0x8d)
+    require(after['world']['pets'] == before['world']['pets'], 'Rejected summon changed the roster')
+    evidence = [r for r in safe_rows(packets) if r['epoch'] == before['epoch']
+                and bytes.fromhex(r['data'])[0] in (0x8f, 0x90, 0x91)]
+    require(len(evidence) == 1 and bytes.fromhex(evidence[0]['data']) == bytes((0x90, pocket['slot'])),
+            'Actual matching90 required; no competing lifecycle result')
+    return dict(receipt=expected, rejection90=deepcopy(evidence[0]))
+
+
+def finish_summon_rejection(x, before, after, baseline, source_key, pocket, rid, packets):
+    require(not x.report.get('summon_rejection_recovery_attempted'), 'Summon rejection already handled; never retry')
+    x.report['summon_rejection'] = summon_rejection_proof(before, after, rid, pocket, packets)
+    x.report['actual_outcome'] = 'not_attempted_summon_level_rejected'; x.save()
+    check_assets(x, baseline, after, source_key, 'summon_rejected')
+    require(not any(q['path'] == CAST_PATH for q in x.report['requests']), 'No cast allowed after summon rejection')
+    x.report['summon_rejection_recovery_attempted'] = True; x.save()
+    x.write('/api/resync', dict(epoch=after['epoch']),
+            lambda:x.page.evaluate('e=>worldPreview.live.post("/api/resync",{epoch:e})', after['epoch']))
+    fresh = x.wait(lambda q: ready(q) and q['epoch'] > after['epoch'], timeout=60)
+    require(writes(fresh) == {'zone:send:100':1, 'zone:send:105':1}, 'Rejected-summon recovery replayed a command')
+    scope(fresh); check_assets(x, baseline, fresh, source_key, 'summon_rejected_recovered')
+    x.snapshot('final_assets', fresh); x.close()
+    require(not x.report['errors'] and source_hashes(x.extra_sources) == x.source, 'Browser error/source drift')
+    x.report.update(status='observed_summon_level_rejected_requires_root_review', source_hashes_stable=True)
+    x.save()
 
 
 def cast_once(x, body):
@@ -449,15 +603,16 @@ def recover_cast_error(x):
     recover_unknown(x, x.state(), x.report['protected_initial_assets'], casts[0]['body'])
 
 
-def run(x, raw, profile_id):
+def run(x, raw, profile_id, *, revive=False):
     require(profile_id in PROFILES, 'Explicit fixed profile required for execution')
     profile = fixed_profile(profile_id); pocket_slot = profile['pocket_slot']; source_key = '1:' + str(pocket_slot)
     require(raw.exists(), 'Existing reviewed RX capture required')
     p = x.page; p.goto(ORIGIN + '/', wait_until='domcontentloaded')
     p.wait_for_function('!!window.petTargetUI && !!window.petUI && !!window.worldPreview?.live')
     x.select_owned_character(2, CHARACTER); s = x.wait(ready); x.snapshot('fresh_entry', s)
-    pocket = source(s, profile_id); require(s['world']['map'] in ('057','003'), 'Reviewed057 or saved003 starting entry required')
     require(writes(s) == {'zone:send:100':1, 'zone:send:105':1}, 'Fresh login replayed a command')
+    if revive: s = revive_first(x, s, raw, profile_id)
+    pocket = source(s, profile_id); require(s['world']['map'] in ('057','003'), 'Reviewed057 or saved003 starting entry required')
     baseline = assets(s['world'], source_key)
     x.report.update(initial_assets=full_assets(s['world']), protected_initial_assets=deepcopy(baseline),
                     selected_source=pocket, fixed_profile=profile, actual_outcome='not_attempted')
@@ -474,6 +629,9 @@ def run(x, raw, profile_id):
     rid = x.report['requests'][-1]['body']['request_id']
     after = x.wait(lambda q: pet_terminal(q, rid), timeout=15); x.snapshot('summon_result', after)
     op = (after.get('world') or {}).get('pet_operation') or {}
+    if op.get('status') == 'rejected':
+        finish_summon_rejection(x, s, after, baseline, source_key, pocket, rid, read_rows(raw, offset))
+        return
     require(after['epoch'] == entry and op.get('status') == 'confirmed' and op.get('kind') == 'pet_summon'
             and op.get('source_generation') == pocket['generation'] and op.get('active_slot') == 0
             and op.get('pocket_slot') == pocket_slot, 'Summon unresolved; stop without retry')
@@ -559,10 +717,12 @@ def arguments(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--execute', action='store_true'); parser.add_argument('--gateway-pid', type=int, required=True)
     parser.add_argument('--profile', choices=tuple(PROFILES), action='append', required=True)
+    parser.add_argument('--revive-first', action='store_true', help='One ordinary8115 via normal UI before fixed15/21; never retry')
     parser.add_argument('--output', required=True)
     result = parser.parse_args(argv)
     if len(result.profile) != 1: parser.error('Exactly one fixed --profile is required')
     result.profile = result.profile[0]
+    if result.revive_first and result.profile == 'own-pet20-level2-v1': parser.error('--revive-first is only for fixed15/21')
     return result
 
 
@@ -579,7 +739,7 @@ def main():
     a = arguments(); out = output_path(a)
     out.mkdir(exist_ok=False)
     report = dict(status='running', actual_game_server=True, synthetic_events=False, gateway_pid_attested=a.gateway_pid,
-        ended_offline=False, fixed_profile=fixed_profile(a.profile),
+        ended_offline=False, fixed_profile=fixed_profile(a.profile), revive_first=a.revive_first,
         source_commit=subprocess.check_output(['git','rev-parse','HEAD'], cwd=ROOT, text=True).strip(),
         limits=['One explicitly selected pet profile attempt including random failure/resistance; never retry.',
                 'RX-only raw; sole TX98 from HTTP and same-entry send delta.',
@@ -592,7 +752,7 @@ def main():
         browser = pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless=True)
         report['browser'] = browser.version
         x = OwnedSession(browser.new_page(viewport={'width':1440,'height':1100}), out, report, extra_sources=EXTRA)
-        try: run(x, raw, a.profile)
+        try: run(x, raw, a.profile, revive=a.revive_first)
         except Exception as e:
             report.update(status='failed', failure={'type':type(e).__name__, 'message':str(e)[:1400] if type(e) is AssertionError else ''})
             try: x.snapshot('failed_current')
