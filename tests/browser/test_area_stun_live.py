@@ -314,25 +314,117 @@ def run(x,raw):
     require(not x.report['errors'] and source_hashes(x.extra_sources)==x.source,'Browser errors or source drift')
     x.report.update(status='observed_'+op['status']+'_requires_asset_review',source_hashes_stable=True);x.save()
 
+
+DAMAGE13_PROFILE=dict(skill=13,level=2,target='monster',mp_cost=100,max_distance=8,target_range=4,cooldown_ms=4500,duration_ms=0)
+DAMAGE13_EXTRA=EXTRA+('docs/evidence/t876-area-damage-config-01.json','tests/unit/test_area_damage_live_driver.py')
+
+def select_damage13(s):
+    require(complete(s) and s.get('area_damage_capability')==DAMAGE13_PROFILE,'Fresh fixed13/lv2 capability required')
+    w=s['world'];owner=next(u for u in s['latest'] if u['slot']==0)
+    require(owner.get('position_valid') is True and owner['cell']==owner['target'] and not owner.get('position_requires_resync'),'Fresh stationary owner required')
+    learned=[r for r in w['skills'] if r['skill']==13]
+    require(len(learned)==1 and learned[0]['level']==2 and w['player']['stats'][11]>=100,'Current learned13 and MP required')
+    require(not any(e.get('kind') in (0,1,2,3) and e.get('id')!=w['player']['entity_id'] for e in w['entities'].values()),'Other players or their pets visible; do not area cast')
+    living=[e for e in w['entities'].values() if e.get('kind')==4 and e.get('status')!=1 and e.get('hp',0)>0]
+    rows=[]
+    for e in living:
+        if not 0<=e['id']<=1023 or ('target' in e and e['target']!=e['cell']) or ('target' not in e and 'deadline' in e):continue
+        distance=max(abs(a-b) for a,b in zip(owner['cell'],e['cell']))
+        if distance>8:continue
+        nearby=[m for m in living if all(c-4<=v<c+4 for c,v in zip(e['cell'],m['cell']))]
+        rows.append((-len(nearby),distance,e['id'],e))
+    require(rows,NO_CENTER)
+    return min(rows,key=lambda r:r[:3])[3]
+
+def damage13_proofs(rows,epoch,source,target,before_mp):
+    # Offline deterministic extraction. Never infers a random outcome from HP.
+    sys.path.insert(0,str(ROOT/'gateway'))
+    try:
+        from area_damage_codec import area_damage_result
+        from skill_cast import skill_alarm
+        result=dict(area_results=[],alarms=[],adjacent_mp_debits=[]);last=before_mp
+        for i,row in enumerate(rows):
+            if row['epoch']!=epoch:continue
+            b=bytes.fromhex(row['data']);value=None
+            if b[0]==0x95 and len(b)>=12 and int.from_bytes(b[7:9],'little')==13:
+                a=area_damage_result(b)
+                if (a['source_kind'],a['source_id'],a['target_kind'],a['target_id'],a['level'])==(3,source,4,int(target['key'][2:]),2):result['area_results'].append(dict(index=i,parsed=a))
+            if b[0]==0x99:
+                a=skill_alarm(b)
+                if (a['caster_kind'],a['target_kind'],a['target_id'],a['skill'])==(3,4,int(target['key'][2:]),13):result['alarms'].append(dict(index=i,parsed=a))
+            if len(b)==5 and b[:3]==b'\xbd\x03\x0b':value=int.from_bytes(b[3:5],'little')
+            elif len(b)==31 and b[:2]==b'\xbc\x03':value=int.from_bytes(b[24:26],'little')
+            if value is not None:
+                if last-value==100:result['adjacent_mp_debits'].append(dict(index=i,before=last,after=value))
+                last=value
+        return result
+    finally:sys.path.pop(0)
+
+def verify_damage13_receipt(op,proof):
+    if op['status']=='confirmed':
+        require(op['mp_observed'] and op['area_observed'] and op['raw_result']==1,'Confirmed13 MP/95 required')
+        rows=[{k:r[k] for k in ('kind','id','raw_result','value')} for r in op['results']]
+        require(len(proof['area_results'])==1 and proof['area_results'][0]['parsed']['raw_result']==1 and proof['area_results'][0]['parsed']['results']==rows and proof['adjacent_mp_debits'],'Actual13 exact ordered95 and MP proof absent')
+        require(not any(a['parsed']['raw_result']==0 for a in proof['alarms']),'Successful receipt contradicts random failure')
+    elif op['status']=='failed':
+        require(op.get('failure_reason')=='random_failure' and op['raw_result']==0 and not op['mp_observed'] and not op['area_observed'] and not op['results'],'Failed13 receipt differs')
+        require(len(proof['alarms'])==1 and proof['alarms'][0]['parsed']['raw_result']==0 and not proof['area_results'] and not proof['adjacent_mp_debits'],'Known random failure lacks actual99 or has contradictory cost/95')
+    else:require(False,'13 actual result not accepted; preserve evidence without retry')
+
+def run_damage13(x,raw):
+    p=x.page;s=prepare_monster_target(x,select_damage13,recoverable_selection=recoverable_selection,allowed_start_maps=('111','112','113'))
+    require(p.evaluate('!!window.areaDamageUI'),'Normal13 UI missing');target=select_damage13(s)
+    p.locator('#monster-list').select_option(target['key']);x.panel('skills');count=len(x.report['requests']);cancel_counts=writes(s)
+    p.locator('#area-damage-select').click();x.shot('preview');p.locator('#area-damage-cancel').click()
+    require(len(x.report['requests'])==count and writes(x.state())==cancel_counts,'Cancel sent a command');x.report['cancel_zero_POST']=True
+    s=x.snapshot('before_cast');before=deepcopy(s);entry=s['epoch'];target=select_damage13(s);identity={k:target[k] for k in ('key','resource','entry_generation')};mp=s['world']['player']['stats'][11]
+    p.locator('#monster-list').select_option(target['key']);p.locator('#area-damage-select').click()
+    require(p.evaluate('areaDamageUI.preview?.mp')==mp,'Preview changed; no cast retry');offset=raw.stat().st_size
+    x.click('#area-damage-confirm','/api/skill/area-damage',dict(epoch=entry,expected=dict(skill=13,level=2,mp=mp),target=identity),fresh=True)
+    request_id=next(q['body']['request_id'] for q in reversed(x.report['requests']) if q['path']=='/api/skill/area-damage')
+    def terminal(s):
+        op=(s.get('world')or{}).get('skill_operation')or{}
+        return op.get('kind')=='area_damage' and op.get('request_id')==request_id and op.get('status')in('confirmed','failed','rejected','unconfirmed','conflict')
+    s=x.wait(terminal,timeout=15);op=deepcopy(s['world']['skill_operation']);x.report['cast_receipt']=op;x.snapshot('cast_result',s);x.shot('result')
+    check_cast_counts(before,s);x.report['unique_actual98']=True
+    require(op['epoch']==entry and op['target']==identity and op['expected']==dict(mp=mp,cost=100),'13 context or expected cost differs')
+    with raw.open('rb')as f:f.seek(offset);rows=[json.loads(line) for line in f if line.strip()]
+    proof=damage13_proofs(rows,entry,before['world']['player']['entity_id'],identity,mp);x.report['raw_proofs']=proof;x.save();verify_damage13_receipt(op,proof)
+    x.report['actual_result_count']=len(op['results']);x.report['actual_damage_rows']=sum(r['kind']==4 and r['raw_result']==1 for r in op['results'])
+    # Recovery is a deliberate separate player action, never an automatic failed-cast retry.
+    x.write('/api/resync',dict(epoch=entry),lambda:p.evaluate('e=>worldPreview.live.post("/api/resync",{epoch:e})',entry))
+    s=x.wait(lambda s:complete(s) and s['epoch']>entry,timeout=60);x.snapshot('recovered',s)
+    require(writes(s)=={'zone:send:100':1,'zone:send:105':1},'Recovery replayed a command')
+    require(len([q for q in x.report['requests'] if q['path']=='/api/skill/area-damage'])==1,'More than one13 cast')
+    history=s['world'].get('skill_operation')or{}
+    require(history.get('request_id')==request_id and history.get('status')==op['status'] and history.get('prior_session')is True,'Recovery lost known13 terminal history')
+    x.report['recovery_no_replay']=True;x.shot('recovered');final=x.snapshot('pre_logout')
+    # Preserve FULL differences. Legitimate combat XP, drops, HP and natural ticks need root review.
+    x.report['asset_differences']=deepcopy(differences(assets(before['world']),assets(final['world'])))
+    x.report['owner_mp']={'before':mp,'cast_result':proof['adjacent_mp_debits'],'recovered':final['world']['player']['stats'][11]}
+    x.close();require(not x.report['errors'] and source_hashes(x.extra_sources)==x.source,'Browser errors or source drift')
+    x.report.update(status='observed_'+op['status']+'_requires_asset_review',source_hashes_stable=True);x.save()
+
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--heal12',action='store_true');p.add_argument('--execute',action='store_true');p.add_argument('--output',required=True);p.add_argument('--gateway-pid',type=int,required=True);a=p.parse_args()
-    require(a.execute and a.gateway_pid>0,'Explicit root-owned execution required');out=(ROOT/a.output).resolve();require(out.parent==ROOT/'var' and out.name.startswith('t867-area-heal-actual' if a.heal12 else 't774-area-stun-actual'),'Fresh dedicated output');out.mkdir(exist_ok=False)
+    p=argparse.ArgumentParser(description=__doc__);m=p.add_mutually_exclusive_group();m.add_argument('--heal12',action='store_true');m.add_argument('--damage13',action='store_true');p.add_argument('--execute',action='store_true');p.add_argument('--output',required=True);p.add_argument('--gateway-pid',type=int,required=True);a=p.parse_args()
+    require(a.execute and a.gateway_pid>0,'Explicit root-owned execution required');out=(ROOT/a.output).resolve();require(out.parent==ROOT/'var' and out.name.startswith('t881-area-damage-actual' if a.damage13 else 't867-area-heal-actual' if a.heal12 else 't774-area-stun-actual'),'Fresh dedicated output');out.mkdir(exist_ok=False)
     r=dict(status='running',actual_game_server=True,synthetic_events=False,gateway_pid_attested=a.gateway_pid,ended_offline=False,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),limits=['Exactly one cast, no random-outcome retry.','Returned success is not proof of effect refresh; missing ends are explicit.','Full asset differences require root review; no SQL/Windows/PK proof.'])
     if a.heal12:r.update(mode='heal12',limits=['One stationary self12/lv2 cast; actual95 membership only; no movement/damage/retry.',
         'Nominal95 values are not net HP gain; foreign rows never bind own pets.',
         'Recovery HP/MP differences require root review; no persistence fix, rejection, remote/PK, lv1 or Windows claim.'])
+    if a.damage13:r.update(mode='damage13',limits=['Exactly one normal13/lv2 cast; no automatic retry for random outcome.','Actual ordered95/MP or explicit99(0) required; full assets and combat changes need root review.','No PK, Windows, lv1, rejected or unconfirmed-cutpoint claim.'])
     raw=ROOT/'var/transition-packets.ndjson';offset=raw.stat().st_size if raw.exists()else 0
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
-        browser=pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless=True);r['browser']=browser.version;x=OwnedSession(browser.new_page(viewport={'width':1440,'height':1050}),out,r,extra_sources=HEAL12_EXTRA if a.heal12 else EXTRA)
-        try:(run_heal12 if a.heal12 else run)(x,raw)
+        browser=pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless=True);r['browser']=browser.version;x=OwnedSession(browser.new_page(viewport={'width':1440,'height':1050}),out,r,extra_sources=DAMAGE13_EXTRA if a.damage13 else HEAL12_EXTRA if a.heal12 else EXTRA)
+        try:(run_damage13 if a.damage13 else run_heal12 if a.heal12 else run)(x,raw)
         except Exception as e:
             r.update(status='failed',failure={'type':type(e).__name__,'message':str(e)[:200] if type(e)is AssertionError else ''})
             try:x.snapshot('failed_current')
             except Exception:pass
         finally:
             try:
-                if a.heal12 and x.owned and r['requests'] and r['requests'][-1]['path']=='/api/logout':
+                if (a.heal12 or a.damage13) and x.owned and r['requests'] and r['requests'][-1]['path']=='/api/logout':
                     r['cleanup_error']='SentLogoutUnverifiedNoRetry'
                 else:x.close()
             except Exception as e:r['cleanup_error']=type(e).__name__

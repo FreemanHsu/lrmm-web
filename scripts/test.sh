@@ -120,3 +120,5 @@ node tests/js/area-heal-presentation.test.js
 
 node tests/js/test_area_heal_ui.js
 node tests/js/test_forest_attached_effect.js
+
+node tests/js/test_area_damage_ui.js

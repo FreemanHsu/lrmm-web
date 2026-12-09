@@ -143,10 +143,11 @@ def proofs(rows,entry,target,before_mp):
 
 def ensure_monster_visibility(x, state):
     """Two bounded ordinary survey clicks, never an assumed target or attack."""
-    epoch=state['epoch']
+    epoch=state['epoch'];map_id=state['world']['map']
+    require(map_id in ('112','113'),'Unsupported survey map')
     for attempt in range(3):
         if monster_visible(state):return state
-        require(complete(state) and state['epoch']==epoch and state['world']['map']=='112','Survey context changed')
+        require(complete(state) and state['epoch']==epoch and state['world']['map']==map_id,'Survey context changed')
         require(attempt<2,'No current visible monster after bounded survey; no cast')
         goal=x.page.evaluate('''()=>{
           const w=worldPreview,from=w.sim.player.cell;
@@ -163,14 +164,14 @@ def ensure_monster_visibility(x, state):
             state=x.state()
     raise AssertionError('Survey exhausted')
 
-def prepare_monster_target(x,selector=choose,*,recoverable_selection=None):
+def prepare_monster_target(x,selector=choose,*,recoverable_selection=None,allowed_start_maps=('111','112')):
     p=x.page;p.goto(ORIGIN+'/',wait_until='domcontentloaded');p.wait_for_function('!!window.fireballUI && !!window.gameplay')
     s=x.snapshot('fresh_gateway');require(s['phase']=='offline' and not s['connected'] and s['world'] is None,'Gateway occupied')
     x.click('#character-login','/api/login',{'select_character':True});s=x.wait(lambda s:s['phase']=='selecting');x.snapshot('actual_roster',s)
     rows=[r for r in s['character_selection']['characters'] if r['slot']==0 and r['name']=='arlen1707'];require(len(rows)==1 and rows[0]['type']==0,'Owned roster differs')
     p.locator('#character-selection input[value="0"]').check()
     x.write('/api/characters/select',dict(epoch=s['epoch'],selection_id=s['character_selection']['selection_id'],slot=0,name='arlen1707'),lambda:p.locator('#character-selection').get_by_role('button',name='进入游戏',exact=True).click())
-    s=x.wait(complete);x.snapshot('fresh_entry',s);require(s['world']['map'] in ('111','112'),'Unexpected starting map')
+    s=x.wait(complete);x.snapshot('fresh_entry',s);require(s['world']['map'] in allowed_start_maps,'Unexpected starting map')
     if s['world']['map']=='111':
         # A previous normal logout can persist the arrival hint itself.
         # Logging in there is not a movement trigger; use another confirmed

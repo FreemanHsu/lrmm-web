@@ -631,7 +631,7 @@ if(window.dyeItemUI)actionUIs.push(window.dyeItemUI);
 if(window.equipmentEnchantUI)actionUIs.push(window.equipmentEnchantUI);
 const actionPaints=actionUIs.map(ui=>ui.paint.bind(ui));
 function paintTargetSkillTitles(){
- for(const [id,name,ui] of [['fireball-title','火球术',window.fireballUI],['monster-stun-title','昏迷术',window.monsterStunUI],['area-stun-title','群体昏迷术',window.areaStunUI],['area-heal-title','群体治疗术',window.areaHealUI,window.areaDamageUI]]){
+ for(const [id,name,ui] of [['fireball-title','火球术',window.fireballUI],['monster-stun-title','昏迷术',window.monsterStunUI],['area-stun-title','群体昏迷术',window.areaStunUI],['area-heal-title','群体治疗术',window.areaHealUI],['area-damage-title','爆裂火焰',window.areaDamageUI]]){
   const node=el(id),profile=ui?.getProfile?.();if(node)node.textContent=name+(profile?` · ${profile.level}级`:'');
  }
 }

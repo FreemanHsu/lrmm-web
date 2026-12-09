@@ -1,0 +1,43 @@
+"""Bounded skill13 driver evidence contracts; no browser, game or credentials."""
+import _paths
+from copy import deepcopy
+from pathlib import Path
+import struct,sys,unittest
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'browser'))
+import test_area_stun_live as driver
+
+
+def packets(*bodies):return [dict(epoch=7,data=b.hex()) for b in bodies]
+def area(rows,owner=22):return struct.pack('<BHBHBHBH',0x95,(3<<13)|owner,4,27,1,13,2,len(rows))+b''.join(struct.pack('<BHHB',code,(kind<<13)|entity,value,code) for kind,entity,code,value in rows)
+def alarm(code):return struct.pack('<BHBHH',0x99,(3<<13)|(4<<10)|27,code,13,0)
+def mp(value):return b'\xbd\x03\x0b'+struct.pack('<H',value)
+
+class Damage13DriverTests(unittest.TestCase):
+ def setUp(self):self.target=dict(key='4:27',resource=89,entry_generation=2)
+ def proof(self,*bodies):return driver.damage13_proofs(packets(*bodies),7,22,self.target,200)
+ def receipt(self,status='failed',rows=()):
+  r=dict(status=status,raw_result=0 if status=='failed' else 1,mp_observed=status=='confirmed',area_observed=status=='confirmed',results=[dict(kind=k,id=i,raw_result=c,value=v) for k,i,c,v in rows])
+  if status=='failed':r['failure_reason']='random_failure'
+  return r
+ def test_actual_failure_requires_matching_alarm_no_cost_no_area(self):
+  r=self.receipt();driver.verify_damage13_receipt(r,self.proof(alarm(0)))
+  for raw in ((),(alarm(2),),(alarm(0),mp(100)),(alarm(0),area([])),(alarm(0),alarm(0))):
+   with self.assertRaises(AssertionError):driver.verify_damage13_receipt(r,self.proof(*raw))
+ def test_success_requires_exact_distinct_ordered_values_and_cost(self):
+  rows=[(4,27,1,130),(4,28,14,0),(4,29,1,45)]
+  r=self.receipt('confirmed',rows)
+  for raw in ((mp(100),area(rows)),(area(rows),mp(100)),(mp(205),mp(105),area(rows))):driver.verify_damage13_receipt(r,self.proof(*raw))
+  for raw in ((area(rows),),(mp(100),),(mp(100),area(list(reversed(rows)))),(mp(100),area(rows),alarm(0))):
+   with self.assertRaises(AssertionError):driver.verify_damage13_receipt(r,self.proof(*raw))
+ def test_old_epoch_foreign_source_and_skill_do_not_ack(self):
+  r=self.receipt('confirmed',[]);raw=packets(mp(100),area([],owner=23));raw.append(dict(epoch=6,data=area([]).hex()))
+  p=driver.damage13_proofs(raw,7,22,self.target,200)
+  self.assertFalse(p['area_results'])
+  with self.assertRaises(AssertionError):driver.verify_damage13_receipt(r,p)
+ def test_full_asset_diff_is_not_normalized_by_receipt_extraction(self):
+  r=self.receipt();before=deepcopy(r);p=self.proof(alarm(0));original=deepcopy(p);driver.verify_damage13_receipt(r,p);self.assertEqual(r,before);self.assertEqual(p,original)
+ def test_uncertain_refusal_not_success(self):
+  for status in ('pending','rejected','unconfirmed','conflict'):
+   with self.assertRaises(AssertionError):driver.verify_damage13_receipt(self.receipt(status),self.proof(alarm(0)))
+
+if __name__=='__main__':unittest.main()
