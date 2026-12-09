@@ -260,7 +260,7 @@ class OwnerCleanseSession(OwnerSnatcherSession):
             op = dict(pure=pure, intent=obj, context=context, generation=self.entry_generation,
                       owner_context=self.owner_pet_context, character=self._evasion_character(),
                       frozen=frozen, pets=deepcopy(frozen['snapshot']),
-                      sequence=self.skill_rx_seq, write_started=False,
+                      sequence=self.skill_rx_seq, write_started=False, write_started_ms=None,
                       started_ms=now(), requests=self.skill_requests, result=None)
             self._owner_cleanse_observation = None
             self._owner_cleanse_operation = op
@@ -276,7 +276,10 @@ class OwnerCleanseSession(OwnerSnatcherSession):
                 except ValueError:
                     return False
                 op['pure'] = self.skill_intent = replacement
-                op['started_ms'] = self.skill_started_ms = now()
+                # Public receipt identity is already emitted at reservation.
+                # Keep it immutable across lock wait and use the actual write
+                # clock independently for cooldown and reply timing.
+                op['write_started_ms'] = self.skill_started_ms = now()
                 op['sequence'] = self.skill_rx_seq
                 op['write_started'] = True
                 self._publish_owner_cleanse(op)
@@ -412,7 +415,7 @@ class OwnerCleanseSession(OwnerSnatcherSession):
             op['sequence'] = self.skill_rx_seq
             if op['pure'].public().get('raw_result') in (0, 1, 14):
                 self.skill_cooldown_until = max(self.skill_cooldown_until,
-                    op['started_ms'] + op['frozen']['profile']['cooldown_ms'])
+                    op['write_started_ms'] + op['frozen']['profile']['cooldown_ms'])
         except ValueError:
             outcome = 'conflict'
         self._owner_cleanse_outcome(op, outcome)

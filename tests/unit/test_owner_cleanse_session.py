@@ -310,12 +310,36 @@ class OwnerCleanseSessionTests(unittest.IsolatedAsyncioTestCase):
                                      expected=dict(skill=25, level=level, mp=100))
                 with patch.object(self.b, '_owner_cleanse_profile', return_value=profile(level)):
                     await self.b.cast_owner_cleanse(obj)
+                    write_started = self.b._owner_cleanse_operation['write_started_ms']
                     await self.mp(100 - profile(level)['mp_cost']); await self.alarm()
                     self.assertEqual(self.result()['status'], 'confirmed')
                     self.assertEqual(self.result()['level'], level)
                     self.assertEqual(self.b.skill_cooldown_until,
-                                     self.result()['started_ms'] + profile(level)['cooldown_ms'])
+                                     write_started + profile(level)['cooldown_ms'])
         self.assertEqual(len(self.frames), 3)
+
+    async def test_queued_receipt_timestamp_stays_fixed_but_cooldown_uses_write_clock(self):
+        clock = [1000]
+        with patch('bridge.now', side_effect=lambda: clock[0]):
+            lock, task = await self.queued()
+            self.assertEqual(self.result()['started_ms'], 1000)
+            self.assertIsNone(self.b._owner_cleanse_operation['write_started_ms'])
+            await self.alarm()  # Prewrite result cannot start cooldown or count.
+            self.assertEqual(self.b.skill_cooldown_until, 0)
+            clock[0] = 2000
+            lock.release()
+            await task
+            self.assertEqual(self.b.skill_started_ms, 2000)
+            await self.mp()
+            await self.alarm()
+            self.assertEqual(self.result()['status'], 'confirmed')
+            self.assertEqual(self.b.skill_cooldown_until, 2000 + 3000)
+        receipts = [event['operation'] for event in self.b.events
+                    if event['type'] == 'skill_operation'
+                    and event['operation'].get('kind') == 'owner_cleanse']
+        self.assertGreaterEqual(len(receipts), 4)
+        self.assertEqual({row['started_ms'] for row in receipts}, {1000})
+        self.assertEqual(len(self.frames), 1)
 
     async def test_all_explicit_rejections_release_without_refund(self):
         for code in range(2, 9):
