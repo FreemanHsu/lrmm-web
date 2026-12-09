@@ -1,4 +1,4 @@
-"""Bounded read-only original area12/heal or area13/damage level1/2 rows."""
+"""Bounded read-only reviewed skill12/13 or owned-pet20 configuration."""
 import argparse
 from datetime import datetime, timezone
 import hashlib
@@ -17,18 +17,29 @@ DAMAGE_QUERY=QUERY.replace('=12','=13').replace("'t1111000'","'t0000001'").repla
 DAMAGE_EXPECTED=[[13,1,70,8,4,15,0,6000,13,1,0,0,10,2,8,1,8,1,1,1],
                  [13,2,100,8,4,45,0,4500,13,1,0,0,10,2,8,1,8,1,1,1]]
 
+# One additional fixed family. Extra columns pin the original pet qualification;
+# no report/CLI value is interpolated into the SQL.
+PET20_QUERY=QUERY.replace('=12','=20').replace("'t1111000'","'t0000001'").replace("'t1111010'","'t0001111'").replace('d.level IN (1,2)','d.level=2')
+PET20_QUERY=PET20_QUERY.replace(' FROM S_Data.s_SkillData d JOIN',
+ ",COALESCE(HEX(p.name)='E8999AE5BCB1E69CAF',-1),COALESCE(p.upgradeType,-1),COALESCE(p.rquireUpdateType,-1),COALESCE(p.learningGold,-1),COALESCE(p.learningSP,-1)"
+ +",COALESCE((SELECT m.race FROM S_Data.s_monster m WHERE m.type=269 LIMIT 1),-1),(SELECT COUNT(*) FROM S_Data.s_monster m WHERE m.type=269)"
+ +",COALESCE((SELECT m.race FROM S_Data.s_monster m WHERE m.type=208 LIMIT 1),-1),(SELECT COUNT(*) FROM S_Data.s_monster m WHERE m.type=208)"
+ +' FROM S_Data.s_SkillData d JOIN')
+PET20_EXPECTED=[[20,2,10,8,0,14,0,5000,20,0,0,6,10,7,8,1,8,1,1,1,1,1,0,10,0,1,1,1,1]]
+
 def family_spec(family):
     if family=='heal':return QUERY,EXPECTED,'docs/tasks/T859-area-heal-scope.md'
     if family=='damage':return DAMAGE_QUERY,DAMAGE_EXPECTED,'docs/tasks/T875-area-damage-scope.md'
-    raise ValueError('Unsupported fixed area family')
+    if family=='pet20':return PET20_QUERY,PET20_EXPECTED,'docs/tasks/T894-pet-skill-entry.md'
+    raise ValueError('Unsupported fixed skill family')
 
 def classify(rows, family="heal"):
     _,expected,_=family_spec(family)
-    return (type(rows) is list and len(rows)==2 and all(type(r) is list and len(r)==20
+    return (type(rows) is list and len(rows)==len(expected) and all(type(r) is list and len(r)==len(expected[0])
             and all(type(v) is int for v in r) for r in rows) and rows==expected)
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--family',choices=('heal','damage'),default='heal');p.add_argument('--setup-doc',required=True,type=Path);p.add_argument('--output',required=True,type=Path);a=p.parse_args();out=a.output.resolve()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--family',choices=('heal','damage','pet20'),default='heal');p.add_argument('--setup-doc',required=True,type=Path);p.add_argument('--output',required=True,type=Path);a=p.parse_args();out=a.output.resolve()
     if not out.is_relative_to(ROOT/'var')or out.exists():p.error('Fresh var output required')
     query,expected,task=family_spec(a.family)
     paths=('tools/check_area_heal_configuration.py','tools/owned_console_query.py','tools/check_starter_reward_save.py','tools/check_inventory_save.py',task)

@@ -4,7 +4,7 @@ from copy import deepcopy
 import sys
 import unittest
 sys.path.insert(0, str(_paths.ROOT / 'tools'))
-from check_area_heal_configuration import EXPECTED, DAMAGE_EXPECTED, QUERY, DAMAGE_QUERY, classify, family_spec
+from check_area_heal_configuration import EXPECTED, DAMAGE_EXPECTED, QUERY, DAMAGE_QUERY, classify, family_spec, PET20_QUERY, PET20_EXPECTED
 
 
 class AreaHealConfigurationTests(unittest.TestCase):
@@ -36,6 +36,18 @@ class AreaHealConfigurationTests(unittest.TestCase):
         self.assertIn('=12',QUERY)
         for token in ('t0000001','t0000111','LIMIT 3','COUNT(*)'):
             self.assertIn(token,DAMAGE_QUERY)
+
+    def test_fixed_pet20_all_fields_and_qualification_fail_closed(self):
+        self.assertTrue(classify(PET20_EXPECTED,'pet20'))
+        for field in range(29):
+            for value in (PET20_EXPECTED[0][field]+1,True,None):
+                bad=deepcopy(PET20_EXPECTED);bad[0][field]=value
+                self.assertFalse(classify(bad,'pet20'))
+        for bad in ([],PET20_EXPECTED*2,tuple(PET20_EXPECTED),EXPECTED,DAMAGE_EXPECTED):
+            self.assertFalse(classify(bad,'pet20'))
+        for token in ('d.skill_index=20','d.level=2','m.type=269','m.type=208',"'t0001111'",'rquireUpdateType','LIMIT 3'):
+            self.assertIn(token,PET20_QUERY)
+        self.assertEqual(PET20_QUERY.count(';'),1)
 
 
 if __name__ == '__main__': unittest.main()
