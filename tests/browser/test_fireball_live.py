@@ -144,7 +144,7 @@ def proofs(rows,entry,target,before_mp):
 def ensure_monster_visibility(x, state):
     """Two bounded ordinary survey clicks, never an assumed target or attack."""
     epoch=state['epoch'];map_id=state['world']['map']
-    require(map_id in ('112','113'),'Unsupported survey map')
+    require(map_id in ('112','113'),'Survey context changed: unsupported map')
     for attempt in range(3):
         if monster_visible(state):return state
         require(complete(state) and state['epoch']==epoch and state['world']['map']==map_id,'Survey context changed')

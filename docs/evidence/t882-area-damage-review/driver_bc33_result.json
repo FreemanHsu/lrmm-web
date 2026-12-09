@@ -1,0 +1,25 @@
+{
+  "owner_bc_length": 33,
+  "real_mp_before": 200,
+  "real_mp_after": 100,
+  "proof": {
+    "area_results": [
+      {
+        "index": 1,
+        "parsed": {
+          "source_kind": 3,
+          "source_id": 22,
+          "target_kind": 4,
+          "target_id": 27,
+          "raw_result": 1,
+          "skill": 13,
+          "level": 2,
+          "results": []
+        }
+      }
+    ],
+    "alarms": [],
+    "adjacent_mp_debits": []
+  },
+  "driver_verdict": "Actual13 exact ordered95 and MP proof absent"
+}

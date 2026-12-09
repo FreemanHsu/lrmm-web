@@ -51,6 +51,20 @@ class FireballLiveDriverTests(unittest.TestCase):
             with self.assertRaisesRegex(AssertionError,'context changed'):driver.ensure_monster_visibility(x,dict(empty,world={'map':'111','entities':{}}))
             walk.assert_not_called()
 
+    def test_visibility_survey113_keeps_starting_map_and_stops_on_handoff(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        empty={'epoch':1,'world':{'map':'113','entities':{}}}
+        changed={'epoch':2,'world':{'map':'112','entities':{}}}
+        x=SimpleNamespace(page=Mock(),snapshot=Mock(),state=lambda:empty,wait=Mock(side_effect=AssertionError('no visible entity')))
+        x.page.evaluate.return_value=[32,174]
+        with patch.object(driver,'complete',return_value=True),patch.object(driver,'walk',return_value=empty) as walk:
+            with self.assertRaisesRegex(AssertionError,'bounded survey'):driver.ensure_monster_visibility(x,empty)
+            self.assertEqual(walk.call_count,2)
+            walk.reset_mock();x.wait.return_value=changed;x.wait.side_effect=None
+            with self.assertRaisesRegex(AssertionError,'context changed'):driver.ensure_monster_visibility(x,empty)
+            self.assertEqual(walk.call_count,1)
+
     def state(self):
         return {'fireball_capability':dict(skill=8,level=5,target='monster',mp_cost=65,max_distance=8,cooldown_ms=3500),'latest':[dict(slot=0,cell=[10,10],target=[10,10],position_valid=True)],'world':{'player':{'stats':[0]*11+[130]},'skills':[dict(skill=8,level=5)],'entities':{'4:23':dict(key='4:23',kind=4,id=23,resource=1,entry_generation=7,status=0,hp=100,cell=[11,10])}}}
     def test_selects_only_current_stationary_in_range_monster(self):
