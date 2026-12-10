@@ -1,0 +1,23 @@
+{
+  "docs/tasks/T709-target-skill-contract.md": "4117da76bf90b2a0e1ba068b84fa6f50bf219e11cd8f03dfe17c6e56aeda5a1c",
+  "docs/tasks/T692-skill-family.md": "248a4161a6b03068a22f48f9f4d909091f356046eb47af32d2422c3acd9c8e89",
+  "docs/tasks/T1087-pet18-other-contract.md": "fd9acddec631de41b5fc5aefff5093b660c04dca407214f29703366285046b04",
+  "docs/tasks/T1085-next-pet-contract-review.md": "31283575329ed553ffd196144008d7554c60033d738e0145988672299dbc8567",
+  "docs/evidence/t692-skill-family.json": "5aeb5e90e2481d7b98d982e81d7e57df128311dbf5b5b928b07a9e1d11d70ab1",
+  "docs/evidence/t894-pet-skill-source/source.json": "c80cc38ed69d8b62031d7cda5e46c896db74452a06b008c0da3b69a4b19a9f3f",
+  "docs/evidence/t908-pet-mechanism/source.json": "6cc8cdd9e63a9fcb685f64dbbff8cf3706afe1e8c85fe2364133f31dba5a4f8c",
+  "docs/evidence/t697-current-config-02.json": "802a92c73ea13eda63fe54f83ef273e8c39d05dd66b53b7b4e3bd440d968c9bb",
+  "gateway/self_effect_profiles.py": "911145b169be579be822da8cf92a1f12f4683940a8554c56b70ada9e71315fd4",
+  "gateway/self_evasion_intent.py": "2aec7c607f09536dd8aa929c38eb280ebc33360ae5eb5472f72da73e8dfececd",
+  "gateway/self_evasion_session.py": "4a1fcd1444326dbdd62b08a18ed577b755cda2620d79ce2329e04c56aa7c5e7e",
+  "gateway/pet_positive_skill.py": "87815090a85f4bd1a2263e9052ba61e94ac361f908bcd8d9518aa1d8f92e4013",
+  "gateway/pet_positive_session.py": "5e9528d1bd1ca28ef94dfa314cf6ee16e19e1881b4c43c1a134f61260fede5e7",
+  "gateway/pet_heal_intent.py": "95c424b917c7695158b9cd93d3a356bb99f35ac2f5659a170cb41f8f593c6387",
+  "gateway/pet_heal_session.py": "d024b5317f7e1f40e6e0b7da10f60259d4b3fb3b755d687c27f551ae51506c29",
+  "gateway/skill_cast.py": "3b9a531258770d16fd9ef0c49cc003035693c5c9494d8621a51479988bfaba03",
+  "gateway/skill_family_profiles.py": "a3f0dc54b67811d93dafda1c53f1cd8dead6fcfdd8229ac0ac91f2a7dea53922",
+  "gateway/pet_control.py": "9ef02e4ba39d45d3c65ab6835bab5983cab1aebb8a5d1689b58e40d1d1eea8b5",
+  "gateway/pet_view.py": "297befd82e9890784e37b922d834a125a032b6cda053116250f501e89040a83c",
+  "gateway/pet_lifecycle.py": "e19432c35481b96d1235e93c54969a136fb76f1d5d8c9fad4b99ffbb3f3b779e",
+  "gateway/entry.py": "9e973597e7f2e2f71f28f4d9eda0bc5c81fb5d0aacc16419398f1939788403e6"
+}

@@ -1,3 +1,7 @@
+# 当前有效在建合同 · 主人强击术到自有出战宠
+
+[T1468](tasks/T1468-owner-pet-positive-contract.md)只固定2lv7→当前自有活动宠，60MP/8格/主人共享4500ms CD。原T1466证宠分支无可要求的45/BC；主人相邻MP与匹配99最多result_observed，effect_observed=false，不伪造持续/倒计时/恢复证明。沿PetHeal主人链、独立I目标入口，旧self与快捷栏2不变。T1469纯模型、T1470会话、T1471 UI待实现，尚无新实服操作。
+
 # 当前有效在建合同 · M 大地图
 
 [T1462](tasks/T1462-world-map-integration.md)接T1457已证原中文et009底图、原SCT地图区域坐标与M开合。独立WorldMapUI只读当前完整状态，原生modal隔离场景输入；无游戏请求或传送。原箭头frame1缺失单列欠项，本批标记明确网页适配，不冒称原像素。T1460构建和T1461 UI已由root T1462顺序集成，正常Chrome19与旧面板小地图19通过；T1463有限独审无阻断。开图同步释放旧场景pointer capture；区域显示不控制服务器时钟或已有移动。原Windows箭头仍欠。

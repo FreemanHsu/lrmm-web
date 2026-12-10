@@ -1,0 +1,47 @@
+{
+  "status": "bounded_candidate_review_only",
+  "live_actions": 0,
+  "current_readiness_not_claimed": true,
+  "historical_epoch": 866,
+  "historical_skill2": {
+    "skill": 2,
+    "level": 7,
+    "allocated_sp": 60
+  },
+  "owner_to_same_owner_pet_relation": 2,
+  "normal_mask_relation2_enabled": true,
+  "pet45_limitation": {
+    "path": "docs/evidence/t908-pet-mechanism/source.json",
+    "label": "only hero target gets start45",
+    "va": "0x807c88a",
+    "sha256": "08dc6d35e3c6c531d88e1049b11dce5c568573560fe88e8d0c32174c3225a679"
+  },
+  "primary": "owner skill2 to existing own active pet; narrow effect/result contract needed before live",
+  "backup": "original map057 BGM; exact map-to-track consumer anchor required before integration",
+  "source_sha256": {
+    "docs/CURRENT.md": "953de41949ec62590ffdc152ab6fc32d4dada453c82e36d3e233e78ab296dae9",
+    "docs/FEATURES.md": "4234aac67d86d2d08267e2a7bb39ffd477325b2c333edb498ec456f4676d0cb7",
+    "docs/CONTRACTS.md": "af65b862e7083fe32026b8c9613f7604e3d87f0092ffb981214f8f80003105af",
+    "docs/tasks/T631-next-playable-entry.md": "57b5ee8f84a7e38a194149dda7b6fe59992c72006218c74757919c95b3fd0df2",
+    "docs/evidence/t632-npc262-configuration-01.json": "b768160e6f03dd3a01e44bb56ffd26187ff3bc4aeab2820b8fc86a748c831c1c",
+    "docs/tasks/T709-target-skill-contract.md": "4117da76bf90b2a0e1ba068b84fa6f50bf219e11cd8f03dfe17c6e56aeda5a1c",
+    "docs/tasks/T692-skill-family.md": "248a4161a6b03068a22f48f9f4d909091f356046eb47af32d2422c3acd9c8e89",
+    "docs/evidence/t692-skill-family.json": "5aeb5e90e2481d7b98d982e81d7e57df128311dbf5b5b928b07a9e1d11d70ab1",
+    "docs/evidence/t908-pet-mechanism/source.json": "6cc8cdd9e63a9fcb685f64dbbff8cf3706afe1e8c85fe2364133f31dba5a4f8c",
+    "docs/evidence/t923-positive-pet-contract/source.json": "a508b6c9a8a7f1322530a1ece8cb669d295d4a51b24d494b2c6f80db41e35fe7",
+    "docs/evidence/t1418-remaining-two-actual01/report.json.gz": "a20608f25178ec9a266fdaff420a6695bbb37a7a923d7e99c3e345f0bbcb8a70",
+    "gateway/skill_family_profiles.py": "a3f0dc54b67811d93dafda1c53f1cd8dead6fcfdd8229ac0ac91f2a7dea53922",
+    "gateway/pet_positive_skill.py": "87815090a85f4bd1a2263e9052ba61e94ac361f908bcd8d9518aa1d8f92e4013",
+    "gateway/skill_effect_session.py": "ec03d9ffe95495ebd7ddb02ea869b7fe89b3038ba7327bb37d7c8e91e03a030e",
+    "gateway/pet_heal_session.py": "d024b5317f7e1f40e6e0b7da10f60259d4b3fb3b755d687c27f551ae51506c29",
+    "gateway/skill_cast.py": "3b9a531258770d16fd9ef0c49cc003035693c5c9494d8621a51479988bfaba03",
+    "gateway/skill_allocation_profiles.py": "4602bb9a5e06e9b11fc6d00951e2c877cfa833c4431c9b32bcf420472d6db635",
+    "web/world-player.js": "a11712abb9f04b1d055e0cc199e3be5baf7cfb3396181abeef5082eef7c0454a",
+    "tools/build_world.py": "e43ba657ae14216e570e268ef6632a861682a0cb4691aee9e6c45fd91a97f236",
+    "tools/build_world_map_assets.py": "f706856d4da6a73961cfde125cd5ac0276dbf60d1d4fb1b183f607a0913ba811",
+    "tests/browser/test_self_effect_family_live.py": "62bed978705a847d5d8e249d510ef6be67480ee88112dcc3bc78f8b1bd88b2e6",
+    "docs/research/feature-audit.md": "ffb03e3b679049fc5bdb8832e7d7ed0a7da955fdbabccc76dca694751cf1cf48",
+    "docs/evidence/t999-owner-cleanse-contract/source.json": "13f1616d4e4b64949fae876302c1146f91030bd05530b20b62feccd7643bd94b",
+    "docs/evidence/t1209-next-mechanism-review/REVIEW.md": "4cdd829059af8cf0cec07ddaf7bc5e17e6ef73cde8ec9f5b98e7f35336b36adc"
+  }
+}

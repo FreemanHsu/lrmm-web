@@ -1,0 +1,16 @@
+{
+  "scope": "static_interface_checks_not_runtime_or_original_protocol_validation",
+  "checks": {
+    "old_self_codec_target_stays_three": true,
+    "alarm_target_is_ten_bit_not_owner_generic13": true,
+    "pet_heal_request_lock_and_owner_skill_reservation": true,
+    "actual_send_guard_holds_zone_and_private_identity": true,
+    "pet_positive_uses_per_pet_cd_not_owner_cd": true,
+    "old_self_intent_needs_effect": true,
+    "owner_pet_callback_after_successful_projection": true,
+    "shared_skill_gate_includes_pet_positive": true,
+    "quickbar_skill2_retains_default_self_path": true,
+    "read_sources_stable": true
+  },
+  "passed": true
+}

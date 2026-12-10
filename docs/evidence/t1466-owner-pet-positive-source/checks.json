@@ -1,0 +1,88 @@
+{
+  "status": "passed",
+  "window_hashes": 37,
+  "checks": [
+    "exact original 2lv7 data row",
+    "exact skill2 property/masks and relation2",
+    "historical T697 provider row and SHA",
+    "six synthetic99 parse vectors without private identity",
+    "three actual SelfEffect target isolation checks",
+    "pet internal effect path has no stat/send call"
+  ],
+  "vectors": [
+    {
+      "raw99": "991660010200efbe",
+      "parsed": {
+        "caster_kind": 3,
+        "target_kind": 0,
+        "target_id": 22,
+        "raw_result": 1,
+        "skill": 2
+      },
+      "synthetic": true,
+      "tail_not_exposed": true
+    },
+    {
+      "raw99": "9916600e0200efbe",
+      "parsed": {
+        "caster_kind": 3,
+        "target_kind": 0,
+        "target_id": 22,
+        "raw_result": 14,
+        "skill": 2
+      },
+      "synthetic": true,
+      "tail_not_exposed": true
+    },
+    {
+      "raw99": "991664010200efbe",
+      "parsed": {
+        "caster_kind": 3,
+        "target_kind": 1,
+        "target_id": 22,
+        "raw_result": 1,
+        "skill": 2
+      },
+      "synthetic": true,
+      "tail_not_exposed": true
+    },
+    {
+      "raw99": "9916640e0200efbe",
+      "parsed": {
+        "caster_kind": 3,
+        "target_kind": 1,
+        "target_id": 22,
+        "raw_result": 14,
+        "skill": 2
+      },
+      "synthetic": true,
+      "tail_not_exposed": true
+    },
+    {
+      "raw99": "991668010200efbe",
+      "parsed": {
+        "caster_kind": 3,
+        "target_kind": 2,
+        "target_id": 22,
+        "raw_result": 1,
+        "skill": 2
+      },
+      "synthetic": true,
+      "tail_not_exposed": true
+    },
+    {
+      "raw99": "9916680e0200efbe",
+      "parsed": {
+        "caster_kind": 3,
+        "target_kind": 2,
+        "target_id": 22,
+        "raw_result": 14,
+        "skill": 2
+      },
+      "synthetic": true,
+      "tail_not_exposed": true
+    }
+  ],
+  "live_verified": false,
+  "original_sources_reread": false
+}
