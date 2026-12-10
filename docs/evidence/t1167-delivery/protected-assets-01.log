@@ -1,0 +1,23 @@
+test_attempt_persisted_before_confirmation_failure_no_retry_or_cleanup (test_tree_handoff_flow.HandoffFlowTests.test_attempt_persisted_before_confirmation_failure_no_retry_or_cleanup) ... ok
+test_cached_timer_previous_snapshot_is_not_a_new_clock_sample (test_tree_handoff_flow.HandoffFlowTests.test_cached_timer_previous_snapshot_is_not_a_new_clock_sample) ... ok
+test_cross_entry_other_bytes_and_same_entry_packet_local_bytes_rejected (test_tree_handoff_flow.HandoffFlowTests.test_cross_entry_other_bytes_and_same_entry_packet_local_bytes_rejected) ... ok
+test_cross_entry_packet_local_four_bytes_report_originals (test_tree_handoff_flow.HandoffFlowTests.test_cross_entry_packet_local_four_bytes_report_originals) ... ok
+test_dynamic_roster_gate_without_invented_arrival_box (test_tree_handoff_flow.HandoffFlowTests.test_dynamic_roster_gate_without_invented_arrival_box) ... ok
+test_exact_assets_and_bounded_passive_gain_keep_inputs (test_tree_handoff_flow.HandoffFlowTests.test_exact_assets_and_bounded_passive_gain_keep_inputs) ... ok
+test_exact_original_reply_and_frozen_intent (test_tree_handoff_flow.HandoffFlowTests.test_exact_original_reply_and_frozen_intent) ... ok
+test_gate_wrong_counts_epoch_port_or_generation_stop (test_tree_handoff_flow.HandoffFlowTests.test_gate_wrong_counts_epoch_port_or_generation_stop) ... ok
+test_gp_skills_quest_experience_and_unknown_fields_stop (test_tree_handoff_flow.HandoffFlowTests.test_gp_skills_quest_experience_and_unknown_fields_stop) ... ok
+test_history_allows_journal_epoch_advance_not_changed_receipt_or_permalock (test_tree_handoff_flow.HandoffFlowTests.test_history_allows_journal_epoch_advance_not_changed_receipt_or_permalock) ... ok
+test_known_timer_monotonic_and_bounded_not_globally_ignored (test_tree_handoff_flow.HandoffFlowTests.test_known_timer_monotonic_and_bounded_not_globally_ignored) ... ok
+test_missing_or_false_root_boundary_stops_without_actions (test_tree_handoff_flow.HandoffFlowTests.test_missing_or_false_root_boundary_stops_without_actions) ... ok
+test_old_wrong_npc_duplicate_truncated_or_other_a7_stop (test_tree_handoff_flow.HandoffFlowTests.test_old_wrong_npc_duplicate_truncated_or_other_a7_stop) ... ok
+test_pet_hash_and_decoded_fields_still_require_complete_original (test_tree_handoff_flow.HandoffFlowTests.test_pet_hash_and_decoded_fields_still_require_complete_original) ... ok
+test_pre_resync_for_stationary_owner_is_forbidden (test_tree_handoff_flow.HandoffFlowTests.test_pre_resync_for_stationary_owner_is_forbidden) ... ok
+test_second_run_rejected_before_any_read_or_write (test_tree_handoff_flow.HandoffFlowTests.test_second_run_rejected_before_any_read_or_write) ... ok
+test_time_nan_reverse_and_over_budget_stop (test_tree_handoff_flow.HandoffFlowTests.test_time_nan_reverse_and_over_budget_stop) ... ok
+test_vital_decrease_since_previous_stops_even_above_initial (test_tree_handoff_flow.HandoffFlowTests.test_vital_decrease_since_previous_stops_even_above_initial) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.009s
+
+OK

@@ -1,0 +1,17 @@
+test_both_return_evidence_forms_and003_gate (test_refined_attack_assets.RefinedAttackAssetsTests.test_both_return_evidence_forms_and003_gate) ... ok
+test_complete_receipt_not_status_string_and_true_types (test_refined_attack_assets.RefinedAttackAssetsTests.test_complete_receipt_not_status_string_and_true_types) ... ok
+test_duplicate_reordered_outside_window_and_new_entry_no_ack (test_refined_attack_assets.RefinedAttackAssetsTests.test_duplicate_reordered_outside_window_and_new_entry_no_ack) ... ok
+test_intermediate_protected_change_cannot_be_hidden (test_refined_attack_assets.RefinedAttackAssetsTests.test_intermediate_protected_change_cannot_be_hidden) ... ok
+test_nine_known_timers_pass_but_unknown_rebound_zero_excess_fail (test_refined_attack_assets.RefinedAttackAssetsTests.test_nine_known_timers_pass_but_unknown_rebound_zero_excess_fail) ... ok
+test_no_business_and_inputs_unchanged (test_refined_attack_assets.RefinedAttackAssetsTests.test_no_business_and_inputs_unchanged) ... ok
+test_prepared_never_acquires_or_moves_and_requires_unique_sources (test_refined_attack_assets.RefinedAttackAssetsTests.test_prepared_never_acquires_or_moves_and_requires_unique_sources) ... ok
+test_prepared_real_three_receipts_both_stack_cases_and_recovery (test_refined_attack_assets.RefinedAttackAssetsTests.test_prepared_real_three_receipts_both_stack_cases_and_recovery) ... ok
+test_purchase_forged_slot_qty_quote_tax_and_merchant (test_refined_attack_assets.RefinedAttackAssetsTests.test_purchase_forged_slot_qty_quote_tax_and_merchant) ... ok
+test_real_models_return_purchase_dynamic_first_empty (test_refined_attack_assets.RefinedAttackAssetsTests.test_real_models_return_purchase_dynamic_first_empty) ... ok
+test_return_requires_full_actual_receipt_not_recovered_inventory (test_refined_attack_assets.RefinedAttackAssetsTests.test_return_requires_full_actual_receipt_not_recovered_inventory) ... ok
+test_unreceipted_and_non_target_changes_rejected (test_refined_attack_assets.RefinedAttackAssetsTests.test_unreceipted_and_non_target_changes_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.701s
+
+OK
