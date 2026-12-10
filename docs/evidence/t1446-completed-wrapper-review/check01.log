@@ -1,0 +1,10 @@
+test_candidate_kept_when_auth_or_assets_fail (__main__.Checks.test_candidate_kept_when_auth_or_assets_fail) ... ok
+test_only_auth_close_and_one_resync (__main__.Checks.test_only_auth_close_and_one_resync) ... ok
+test_recovered_candidate_adopted_before_asset_failure (__main__.Checks.test_recovered_candidate_adopted_before_asset_failure) ... ok
+test_refresh_body_close_and_cleanup_only (__main__.Checks.test_refresh_body_close_and_cleanup_only) ... ok
+test_source_and_expiry_before_resync (__main__.Checks.test_source_and_expiry_before_resync) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK

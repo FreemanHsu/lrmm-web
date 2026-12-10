@@ -1,0 +1,33 @@
+{
+  "owner": "root",
+  "status": "active",
+  "slot": 2,
+  "character": "1707120702",
+  "phase": "completed7",
+  "purpose": "T1444 zero-business completed7 reentry and one recovery only",
+  "script_sha256": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37",
+  "wrapper_sha256": "984ac2d2c1c686b4aab5e7f73cfa98bb3fd6debebc3886e7d47b1066936908dd",
+  "runtime_sha256": "97fc5a6093e3acf1fe84a5b985745f3b768a0c2554546e07413a97dc6cdd4978",
+  "source_commit": "3af789c5c314fc7baafd994e7c8ba32de7b3614b",
+  "gateway_pid": 4466,
+  "issued_at_utc": "2026-12-10T14:09:49.039358+00:00",
+  "expires_at_utc": "2026-12-10T14:12:49.039358+00:00",
+  "max_seconds": 180,
+  "max_moves": 0,
+  "max_allocate": 0,
+  "max_cast": 0,
+  "max_gp": 0,
+  "max_sp": 0,
+  "max_resync": 1,
+  "before_offline_epoch": 875,
+  "before_last_close": {
+    "epoch": 874,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "expected_end": "Complete owned normal close with full actual evidence, no replay"
+}

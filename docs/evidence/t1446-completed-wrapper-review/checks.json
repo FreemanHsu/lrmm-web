@@ -1,0 +1,18 @@
+{
+  "scope": "offline AST extraction and synthetic control inputs only",
+  "wrapper_sha256": "984ac2d2c1c686b4aab5e7f73cfa98bb3fd6debebc3886e7d47b1066936908dd",
+  "asset_sha256": "10930ce5528563a922a385585e6753242e874dac1aec3c7c2d28e09307e4fdda",
+  "method_probe_groups": 5,
+  "method_probe_result": "passed",
+  "probe_log": "var/t1446/check01.log",
+  "final_independent_status_assertion": "independent_local_evidence_verified_with_original_run_failed",
+  "wrapper_imported": false,
+  "network_or_sql_or_game": false,
+  "verdict": "no_concrete_blocker_in_reviewed_scope",
+  "not_verified": [
+    "actual future fresh state",
+    "actual recovery and normal close",
+    "future runtime lease pins creation",
+    "full asset suite independently owned by T1445"
+  ]
+}

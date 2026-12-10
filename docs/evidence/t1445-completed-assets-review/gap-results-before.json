@@ -1,0 +1,6 @@
+{
+  "synthetic": true,
+  "request_prefix_regression": "accepted",
+  "old_observed_bd_deleted_on_recovery": "accepted",
+  "wrong_resync_body": "accepted"
+}

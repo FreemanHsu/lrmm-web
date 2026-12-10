@@ -1,0 +1,14 @@
+test_actual_old_and_synthetic_complete_two_entries (__main__.Completed.test_actual_old_and_synthetic_complete_two_entries) ... ok
+test_extra_old_tail_missing_raw_and_time_limit (__main__.Completed.test_extra_old_tail_missing_raw_and_time_limit) ... ok
+test_fresh_rollforward_and_rollback_without_raw (__main__.Completed.test_fresh_rollforward_and_rollback_without_raw) ... ok
+test_full_asset_and_forbidden_actions (__main__.Completed.test_full_asset_and_forbidden_actions) ... ok
+test_inputs_unchanged (__main__.Completed.test_inputs_unchanged) ... ok
+test_new_bd_allowed_only_after_exact_initial66 (__main__.Completed.test_new_bd_allowed_only_after_exact_initial66) ... ok
+test_recovery_rollback_not_hidden_by_new_bd (__main__.Completed.test_recovery_rollback_not_hidden_by_new_bd) ... ok
+test_second_recovery_not_allowed (__main__.Completed.test_second_recovery_not_allowed) ... ok
+test_unknown_bc_and_pet_bd_not_allowed (__main__.Completed.test_unknown_bc_and_pet_bd_not_allowed) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.240s
+
+OK

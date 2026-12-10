@@ -1,0 +1,18 @@
+{
+  "status": "static_preparation_only_waiting_root_actual_completion",
+  "sources": {
+    "var/t1444_completed.py": "984ac2d2c1c686b4aab5e7f73cfa98bb3fd6debebc3886e7d47b1066936908dd",
+    "var/t1444_completed_assets.py": "10930ce5528563a922a385585e6753242e874dac1aec3c7c2d28e09307e4fdda",
+    "docs/tasks/T1444-completed-seven-recovery.md": "5b9232dc1286bcb9730f8a293d8bd708173413117f736a2aff12f6c730c867c2",
+    "var/t1445/REVIEW.md": "921cf8007dc90b3441f21fbaf9cedc836eb092b2f0dec56200bd89911293a6c2",
+    "var/t1422_learning.py": "8fc8b9c7db8a0d18bee93e2856cc096a007f89f819ba542bed6c31c6c5e7b89f"
+  },
+  "checks": [
+    "AST only; root wrapper not imported",
+    "CAPS exactly four completed-path POSTs plus cleanup-only selection cancel",
+    "run_completed has no allocate/cast/move/learning path literal",
+    "T1445 three prior gaps fixed in reviewed adapter",
+    "Frozen initial source copies retained"
+  ],
+  "actual_evidence_read": false
+}

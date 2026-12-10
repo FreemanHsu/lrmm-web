@@ -1,0 +1,39 @@
+{
+  "owner": "root",
+  "status": "released",
+  "slot": 2,
+  "character": "1707120702",
+  "phase": "completed7",
+  "purpose": "T1444 zero-business completed7 reentry and one recovery only",
+  "script_sha256": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37",
+  "wrapper_sha256": "984ac2d2c1c686b4aab5e7f73cfa98bb3fd6debebc3886e7d47b1066936908dd",
+  "runtime_sha256": "97fc5a6093e3acf1fe84a5b985745f3b768a0c2554546e07413a97dc6cdd4978",
+  "source_commit": "3af789c5c314fc7baafd994e7c8ba32de7b3614b",
+  "gateway_pid": 4466,
+  "issued_at_utc": "2026-12-10T14:09:49.039358+00:00",
+  "expires_at_utc": "2026-12-10T14:12:49.039358+00:00",
+  "max_seconds": 180,
+  "max_moves": 0,
+  "max_allocate": 0,
+  "max_cast": 0,
+  "max_gp": 0,
+  "max_sp": 0,
+  "max_resync": 1,
+  "before_offline_epoch": 875,
+  "before_last_close": {
+    "epoch": 874,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "expected_end": "Complete owned normal close with full actual evidence, no replay",
+  "report_sha256": "d5afd1720029d5f28a7688d481b77e5bba686c0feef7dfa8edaeed70a727b40c",
+  "raw_sha256": "bd17c6412329bef0c50c5720214e2f7023dbe61186830d13efab71c42355ad6c",
+  "audit_sha256": "5bd27930a004d8a4604986a53c86db5452483319870ebf2a7c00faa9274ec9be",
+  "normal_close_verified": true,
+  "offline_epoch": 878,
+  "ended_utc": "2026-12-10T14:11:14.798532+00:00"
+}
