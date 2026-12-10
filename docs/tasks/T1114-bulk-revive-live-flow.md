@@ -27,3 +27,29 @@ fresh、每步移动/9C、before_confirm、result、closed、reload、before_res
 ## 有限离线验证与交付
 
 先以历史脱敏原66/67等验证源/全20/两死宠识别、当前费/最大费/真类型、逐只BE/A4错序/缺项/旧代、非目标差异、raw恢复及末步接近。正常流用内存页面/OwnedSession边界验证预览取消、唯一POST预算、无未知续发；不写镜像实现测试，不运行浏览器或实服。保存原失败与有限commit，root审后顺序集成、独占执行与独立原包验收。
+
+## 准备交付（仅离线，待root审）
+
+共同基线 `be87d0ac`，仅新增 `tests/browser/pet_revive_all_flow.py`、`tests/unit/test_pet_revive_all_flow.py` 及本task交付段。`run(x, raw, entry_offset)`接受已认证 OwnedSession，entry_offset由root在登录前冻结；返回恢复后的最终online快照，**不自行logout/cleanup**。实际root必须在其预执行与dispatch guard同时落实600秒、12move/一次9B/C7/resync/logout、完整归属/loaded source/lease/runtime，并保存原RX。root加载新公共实现后才能实际运行。
+
+### 组合接口与原证边界
+
+- 复用 OwnedSession.approach/navigation/npc/write/click/wait/snapshot，正常DOM预览/取消/唯一确认；不复制认证、导航算法、transport、恢复归属或异常cleanup。现approach第12次移动后先检查真实近距，测试明确不会走第13次。
+- 必须提供 `bulk_revive_boundary(stage,before,after)` 严格返回True；阶段为 `fresh, approach, before_open, after_open, cancelled, before_confirm, confirmed, closed, reloaded, before_resync, recovered, before_close`。approach在原helper每次check调用前后取fresh快照，root dispatch仍负责真正写锁前检查。recovered回调先证明并采用自有新context，随后才做新entry资产核对；任何差异抛错后root仍负责可证明归属的正常关闭。
+- `EXTRA`冻结完整browser Python导入集合、历史报告、本合同/T1110和新测试；root构造OwnedSession时加入其extra_sources，最终再次核source_hashes。模块无CLI/发包或浏览器创建入口；静态导入无实服动作。
+- 历史基线准确读取 `docs/evidence/t1103-delayed-f-actual01/actual/report.json.gz`，解压SHA `b8b2228c235e571184912a37fd6b1195d16a3a468d3b8f8a7a8c4db9c1868714`，唯一步骤 `quick_item_before_close` /775。未使用不存在的final_assets；历史只作全资产比较，实际完整67与代次全部来自当次。
+- 每个当前快照以现有 preparation_lifecycle 严格原RX时间前缀独立重建全部六宠与revision，保留read-after-snapshot后缀但不拿来解释早快照。入图独立核完整66全部owner字段、六67、68、43、44及4A/46；46既有同刻脱敏双捕获只按原已证形状处理。
+- 当次body严格公共合同七字段（含UI request_id），全20位置及两目标报价/max45396逐值核同。新原RX恰BE/A4/BE/A4、槽3→4、真实费用/余额、完整Lifecycle和最终收据严格吻合才继续close/reload/resync。raw capture没有skill_rx_seq，**绝对序号不从raw推导**：真int递增/同操作，绑定真实SSE pending_gold及owner_pets.sequence/received_ms/完整pets，同时独立原包顺序核。每个BE/A4后的完整进度SSE和最终SSE逐值相符，不以最终HTTP200替代。
+- 被动EventSource仅在原正常页面收集≤4096条SSE；不写状态，finally关闭该观察器。业务失败/部分/异额/缺证/原代次或源变更立即停止后续业务，不重发；原root保留失败steps、RX、SSE与所有请求。
+- 同entry保留收到的完整120B/origin/hash和generation；A4保留旧variant1 origin而由真实归约得到variant0，这一点在当前新helper中明确校验revive provenance。恢复新67只在比较副本中对应实际A4的record30与当前HPMP82..85；所有真实before/after完整hex/SHA及offsets原样报告，原helper matches_transfer_record默认readdress=False只额外允许96..99，92..95/地址/其余字节严格。全decoded六宠、技能/点数/quests/44/物品装备/成长及主人14stats严格；仅复用既有明确timer范围，本角色8326的type1 duration不新增豁免。主人原BC/BD的瞬态属性改变不能被相同终值掩盖。
+- 每阶段请求计数严格：初始64/69，一次9B/一9C、一次C7/两BE两A4，0次9F/C3/物品写；正常close零zone、hard reload零POST/收据不变，一次新entry只有64/69业务计数且旧收据prior_session、不填旧ACK。最后留给root唯一normal logout及offline验证。
+
+### 验证、原失败和指纹
+
+`python3 -B -m unittest discover -s tests/unit -p test_pet_revive_all_flow.py -v`最新 **10项通过**（`var/t1114/check-04.log`），覆盖真实归档775完整源/两目标/报价真类型、原BE/A4缺失/错序/重复/旧epoch、SSE缺证/元数据漂移、非目标资产/原包变化、恢复96例外与92/地址/HPMP拒绝、原helper12步末到达、内存正常预览取消/唯一C7/close/reload/resync、边界否决/取消意外POST/部分未明/期限超限不续写。新事务全部明确synthetic，仅原历史入图为已有事实，无Chrome/HTTP/实服。
+
+首次 `check-01.log` 2项失败原样保留：旧origin_bytes强制原variant==当前variant，合法A4派生投影仍保留variant1原始120B。修正只在本新增模块接受目标3/4、原1→当前0、明确revive provenance的来源比较副本，原raw/hash和旧helper未改；`check-02/03/04.log`记录后续通过。没有改写失败日志或将修复称实服成功。
+
+复用相关回归：`test_pet_revive_all_intent.py`16项、`test_pet_revive_payment_live_driver.py`13项通过，日志在 `var/t1114/model-regression.log` / `old-one-driver.log`；最新有限共39项。未重做数学/全仓/真实旧9F。交付 `var/t1114/sha256.json`覆盖三个归属文件及全部独占日志；`git diff --check`通过。
+
+仍未发生新的登录、C7、退出或保存验证；实际部分/税漂移/未知切点/Windows/所选SQL和原客户端低余额兼容仍欠。子任务有限提交后停止，root审查公共加载与外壳后再执行。
