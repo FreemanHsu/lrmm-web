@@ -93,7 +93,7 @@ class AgilityConfigurationTests(unittest.TestCase):
   for kw in ({'item':879},{'query':'SELECT 1'},{'material':879}):
    with self.assertRaises(TypeError):d.configuration(**kw)
   base=['tool','--setup-doc','never-read','--output',str(d.ROOT/'var/t1294-memory-only.json')]
-  extras=[['--'+name for name in pair]for pair in itertools.combinations(names,2)]+[['--material879','879'],['--query','SELECT 1'],['--material880']]
+  extras=[['--'+name for name in pair]for pair in itertools.combinations(names,2)]+[['--material879','879'],['--query','SELECT 1'],['--material881']]
   for extra in extras:
    with patch.object(sys,'argv',base+extra),patch.object(d,'load_credentials')as credentials,patch.object(d,'run_fixed_query')as query,patch('sys.stderr',io.StringIO()):
     with self.assertRaises(SystemExit)as e:d.main()
