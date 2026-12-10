@@ -16,7 +16,7 @@ def verify(page,out,r):
   };
  }''')
  def check(js,label):assert page.evaluate(js),label;r['checks'].append(label)
- for skill,name,gold in [(4,'昏迷术',30000),(8,'火球术',6000)]:
+ for skill,name,gold in [(3,'反击术',4000),(4,'昏迷术',30000),(8,'火球术',6000)]:
   page.evaluate('async p=>{window.__profile=p;await __t435.seed(7590+p.skill)}',dict(skill=skill,name=name,gold=gold))
   if page.locator('#npc-panel').is_hidden():page.locator('#npc-toggle').click()
   count=page.evaluate('__t435.posts.length')
@@ -40,9 +40,9 @@ def verify(page,out,r):
    h.settle(h.posts.length-1,__pending);await Promise.resolve();await Promise.resolve();
   }''')
   check('skillLearningUI.operation.status==="confirmed" && !skillLearningUI.busy && worldPreview.liveWorld.player.gold===50000-__profile.gold && worldPreview.liveWorld.skills.some(s=>s.skill===__profile.skill&&s.level===0)',name+' authoritative GP and level0 result survive late HTTP')
-  check('!fireballUI.getProfile() && !monsterStunUI.getProfile()',name+' learning level0 does not authorize a cast')
+  check('!fireballUI.getProfile() && !monsterStunUI.getProfile() && !selfEvasionUI.available().some(p=>p.skill===3)',name+' learning level0 does not authorize a cast')
   page.locator('#skill-learning-panel').screenshot(path=str(out/f'learning-{skill}-synthetic.png'))
 
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True);a=p.parse_args()
- raise SystemExit(run_page(a.output,'t759-learning-browser-',(__file__,'tests/browser/test_skill_learning_offline.py','docs/evidence/t757-learning-config-01.json'),verify))
+ raise SystemExit(run_page(a.output,'t759-learning-browser-',(__file__,'tests/browser/test_skill_learning_offline.py','docs/evidence/t757-learning-config-01.json','docs/evidence/t703-learning-config-01.json'),verify))

@@ -1,0 +1,34 @@
+{
+  "REVIEW.md": {
+    "bytes": 7265,
+    "sha256": "1bee53ef853828eb30cab6d092be554bf07c637ad98bba64ebeadeab989ae360"
+  },
+  "check-01.log": {
+    "bytes": 690,
+    "sha256": "1da0c8181bc1f0363dafabe2e2196a4eb5fca45a11b640617ee730b41adda806"
+  },
+  "check-result.json": {
+    "bytes": 690,
+    "sha256": "1da0c8181bc1f0363dafabe2e2196a4eb5fca45a11b640617ee730b41adda806"
+  },
+  "check.py": {
+    "bytes": 3854,
+    "sha256": "5b6e127acadcbfb000596681f3848ab6344c00f8581e800033fa065db4b4cb23"
+  },
+  "discovery-notes.md": {
+    "bytes": 420,
+    "sha256": "c266b4cdc695ad4b40e696d2bae8ae5e8ca87471eb1031ca49e10718da0436a5"
+  },
+  "query-original.sql": {
+    "bytes": 720,
+    "sha256": "89246b98024f1c328516b98631b14618091a12bbff1384267d1f35d127d9c9dc"
+  },
+  "query-proposal.sql": {
+    "bytes": 718,
+    "sha256": "6879f451a909efbd49c628ace5c8b16babb8ce682d5ff42ac3846fdb97a15b22"
+  },
+  "source-sha256.json": {
+    "bytes": 1620,
+    "sha256": "1f63779ade90ec0c40cca44b77783321773e6216e5358031e1206b2bee073bee"
+  }
+}

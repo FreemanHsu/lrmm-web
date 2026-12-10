@@ -1,0 +1,21 @@
+{
+  "status": "offline_reuse_checked_not_new_actual",
+  "checks": [
+    "historical_actual_expected_matches_saved_rows",
+    "historical_query_unchanged",
+    "historical_raw_bound",
+    "reject_not_actual",
+    "reject_not_closed",
+    "reject_duplicate_skill",
+    "reject_boolean_gold",
+    "old_function_does_not_audit_business_or_raw",
+    "proposal_fixed_shape",
+    "sources_unchanged"
+  ],
+  "historical_rows": 5,
+  "original_query_sha256": "46c400d87b6f852e9d5c5821870fe679872247acd77be0cce6114093f3a35d7e",
+  "proposal_query_sha256": "32505de9946feaedd990044cef020554c820b56f9b1b5e2f320f7ed0236b91a3",
+  "new_expected": null,
+  "query_executed": false,
+  "tool_imported": false
+}

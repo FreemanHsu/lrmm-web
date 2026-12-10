@@ -1,0 +1,11 @@
+{
+  "query-proposal.sql": "6879f451a909efbd49c628ace5c8b16babb8ce682d5ff42ac3846fdb97a15b22",
+  "check.py": "5b6e127acadcbfb000596681f3848ab6344c00f8581e800033fa065db4b4cb23",
+  "SHA256.json": "5710c6ce0023e33caceaada74c13e660b495236a30012143a0d72980631404c0",
+  "check-result.json": "1da0c8181bc1f0363dafabe2e2196a4eb5fca45a11b640617ee730b41adda806",
+  "source-sha256.json": "1f63779ade90ec0c40cca44b77783321773e6216e5358031e1206b2bee073bee",
+  "discovery-notes.md": "c266b4cdc695ad4b40e696d2bae8ae5e8ca87471eb1031ca49e10718da0436a5",
+  "query-original.sql": "89246b98024f1c328516b98631b14618091a12bbff1384267d1f35d127d9c9dc",
+  "REVIEW.md": "1bee53ef853828eb30cab6d092be554bf07c637ad98bba64ebeadeab989ae360",
+  "check-01.log": "1da0c8181bc1f0363dafabe2e2196a4eb5fca45a11b640617ee730b41adda806"
+}

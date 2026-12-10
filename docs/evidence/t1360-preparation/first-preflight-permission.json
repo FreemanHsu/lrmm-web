@@ -1,0 +1,9 @@
+{
+  "result_source": "original tool output retained in chat",
+  "phase": "first ps before network or process actions",
+  "exception_type": "PermissionError",
+  "message": "Operation not permitted: ps",
+  "retry": "explicit approved read-only process access",
+  "product_failure": false,
+  "automatic_review_rejection": false
+}

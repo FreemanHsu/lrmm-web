@@ -1,0 +1,24 @@
+{
+  "status": "own_runtime_closed_and_ports_free",
+  "verified_at_utc": "2026-12-10T09:56:05.859940+00:00",
+  "before_sha256": "dd02ef68e1a73a2c503d667e57d2d574152d583c99c4182736f595f463480894",
+  "processes": {
+    "gateway": {
+      "pid": 74139,
+      "lstart": "Thu Dec 10 17:06:15 2026",
+      "source_verified": true
+    },
+    "ssh": {
+      "pid": 74138,
+      "lstart": "Thu Dec 10 17:06:15 2026",
+      "source_verified": true
+    }
+  },
+  "ports": [
+    18800,
+    34005,
+    33286,
+    33167,
+    33168
+  ]
+}

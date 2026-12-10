@@ -1,0 +1,10 @@
+{
+  "check.py": "d48276b9506f17a5aa5e3138de92e73acd69625863847e2cd22017994c95a2fe",
+  "SHA256.json": "576228726639d6ccb6b43ac4c9ede1324a2140681dd5942dc7f4169fb41cbbb2",
+  "check-final.json": "1079ff1d1d92f8193b559289694186bc8c3cf814437fd4b214fb86dd496bf4ac",
+  "check-final.log": "594819a3270a0852e4448264fe9ae9c3ebdb122c25dbe89086915c59a558d9bf",
+  "candidate-02.py": "abae989ae3061041f2f688e78c6668f4d633215bb371e94db4ed107168fa37fd",
+  "candidate-02-sha.json": "6a6925227aecfd74bb22ca3f299edd8eb445ebba0504fe6f1e991fbff7912496",
+  "REVIEW.md": "f7ac2041dd6aa80dedadd87d5a24ef7f68639378c978c7e3a3a93ef7d42381e9",
+  "candidate-final.py": "ffc29db4f6a077d009d5e2f86b658f37f9abca9cfca7d457a74ea65b66cb17e0"
+}

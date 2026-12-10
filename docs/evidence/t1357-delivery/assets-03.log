@@ -1,0 +1,12 @@
+test_archived785_complete_six_raw_and_double46 (test_counter_learning_assets.CounterAssetsTests.test_archived785_complete_six_raw_and_double46) ... ok
+test_fresh_incomplete_existing_three_and_unapproved_bd_stop (test_counter_learning_assets.CounterAssetsTests.test_fresh_incomplete_existing_three_and_unapproved_bd_stop) ... ok
+test_missing_wrong_duplicate_and_partial_evidence_never_confirm (test_counter_learning_assets.CounterAssetsTests.test_missing_wrong_duplicate_and_partial_evidence_never_confirm) ... ok
+test_move_target_and_original75_required_without_claiming_arrival (test_counter_learning_assets.CounterAssetsTests.test_move_target_and_original75_required_without_claiming_arrival) ... ok
+test_natural_bd_exact_replay_and_recovery_rollback_not_hidden (test_counter_learning_assets.CounterAssetsTests.test_natural_bd_exact_replay_and_recovery_rollback_not_hidden) ... ok
+test_raw_pets_unknown_fields_and_inventory_duration_fail_closed (test_counter_learning_assets.CounterAssetsTests.test_raw_pets_unknown_fields_and_inventory_duration_fail_closed) ... ok
+test_real_model_three_complete_reload_and_recovery (test_counter_learning_assets.CounterAssetsTests.test_real_model_three_complete_reload_and_recovery) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.336s
+
+OK

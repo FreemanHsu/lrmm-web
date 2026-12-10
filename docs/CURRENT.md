@@ -6,7 +6,9 @@
 
 当前无操作权持有者。T1337取得842→843与prepared844→845恢复→846退出已根审/T1342独审并released；T1341唯一只读console八行所选保存全部核同，647源/21pins稳定、offline846未变、正常退出并released。root仍唯一实服/console执行者，子agent无业务/SQL/服务权限。凭据仅既有私有loader，不输出/入证据。
 
-新网关74139、SSH74138、session78921，加载e88a4b8c，只有127.0.0.1:18800与四本机SSH转发。214后端/274缓存/37当前HTTP/完整九能力fresh已核，初始offline841/world pending空/last_close空，无使用者。旧自有session8945在fresh核offline840/无使用者/来源后正常CtrlC退出，旧两PID退出/五端口空后启动；未动共享或远端。记录var/t1337-deployment01.json及evidence/t1337-deployment。PID/epoch后续仍须fresh核。
+当前自有网关84173、SSH84172、session26917，加载bc78a243，仍仅127.0.0.1:18800与四loopback转发。T1360 fresh核旧网关来源、offline846/无使用者/全部释放后，只正常CtrlC自有session78921；旧两PID结束/五端口空后启动，217后端/274缓存/37HTTP及九能力核同，当前offline847/world pending空/zero zone/last_close空。未启动原客户端被动监听、VM或新游戏登录。证据var/t1360-deployment01.json；PID/epoch后续必须fresh核，不能直接重用。
+
+T1360初次只读preflight在沙箱ps处被系统权限拒绝，未进入网络或进程动作；按授权申请只读进程权限后核验通过，非产品失败、非自动审批拒绝。
 
 ## 最近实际结果与资产
 

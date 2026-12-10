@@ -1,0 +1,73 @@
+{
+  "scope": "read-only AST/text; no execution-script imports or actions",
+  "confirmed": {
+    "learning_result_snapshot_precedes_flow_validation_and_receipt_append": true,
+    "base_business_is_npc300_specific": true,
+    "base_move_cap": 140,
+    "base_resync_cap": 2,
+    "refined_auth_then_anchor_pattern": true,
+    "learning3_implementation_not_yet_claimed": true
+  },
+  "locations": {
+    "var/t1060_root_runner.py": {
+      "make_session": 185,
+      "state": 242,
+      "npc300_boundary": 254,
+      "prewrite": 316,
+      "guard": 580,
+      "close": 454,
+      "snapshot": 592
+    },
+    "var/t1337_root_runner.py": {
+      "state": 148,
+      "refined_attack_boundary": 172,
+      "npc300_boundary": 226,
+      "close": 230,
+      "prewrite": 239
+    },
+    "tests/browser/test_learning_playable_live.py": {
+      "run_target_learning": 259
+    },
+    "tests/browser/live_owned_session.py": {
+      "guard": 62,
+      "state": 88,
+      "snapshot": 91,
+      "close": 235
+    },
+    "tests/browser/test_quest2_return_submit_live.py": {
+      "auth_progress": 175,
+      "guard": 597
+    },
+    "docs/evidence/t1033-subset-actual03/execution-script.py": {
+      "auth_boundary": 207,
+      "guard": 331,
+      "close": 370
+    },
+    "docs/evidence/t1039-loading01/execution-script.py": {
+      "root_auth_rows": 37,
+      "prewrite": 94,
+      "guard": 118,
+      "close": 124
+    }
+  },
+  "sources": {
+    "var/t1060_root_runner.py": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37",
+    "var/t1337_root_runner.py": "b249315bd634a40dc54cfa091aa006aeea1c1fa1dd4d2bb6f07197ae60f8a6b1",
+    "tests/browser/test_learning_playable_live.py": "cbe40be93a0c9eeeacba4d72345c0d3c72bf6743f51d71a9dd3b3e690431d0b1",
+    "tests/browser/live_owned_session.py": "d2a02a9376dd9780e40ec4a5739e3873d901e8b7fbac6eeab70dc7d123e5f4fd",
+    "tests/browser/test_quest2_return_submit_live.py": "09fee925d831eb47e761fc0ffddb0171c5141be9b385a322b8e3bd5cc5ba5577",
+    "docs/evidence/t1033-subset-actual03/execution-script.py": "2308a6d4beb4e3229ab90b0686ebad72c27a1d74bef3939085997635c2b76cc1",
+    "docs/evidence/t1039-loading01/execution-script.py": "1df1d63020f73d96b9a3fb826205d3c38464fde23caa4091203ad490e9df4909",
+    "docs/tasks/T1356-counter-learning-three-contract.md": "d1f4a0643fece2ba0b40f363c13ad65feaf3234c5a754083d50e04624d6730fe"
+  },
+  "read_end_sha256": {
+    "var/t1060_root_runner.py": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37",
+    "var/t1337_root_runner.py": "b249315bd634a40dc54cfa091aa006aeea1c1fa1dd4d2bb6f07197ae60f8a6b1",
+    "tests/browser/test_learning_playable_live.py": "cbe40be93a0c9eeeacba4d72345c0d3c72bf6743f51d71a9dd3b3e690431d0b1",
+    "tests/browser/live_owned_session.py": "d2a02a9376dd9780e40ec4a5739e3873d901e8b7fbac6eeab70dc7d123e5f4fd",
+    "tests/browser/test_quest2_return_submit_live.py": "09fee925d831eb47e761fc0ffddb0171c5141be9b385a322b8e3bd5cc5ba5577",
+    "docs/evidence/t1033-subset-actual03/execution-script.py": "2308a6d4beb4e3229ab90b0686ebad72c27a1d74bef3939085997635c2b76cc1",
+    "docs/evidence/t1039-loading01/execution-script.py": "1df1d63020f73d96b9a3fb826205d3c38464fde23caa4091203ad490e9df4909",
+    "docs/tasks/T1356-counter-learning-three-contract.md": "d1f4a0643fece2ba0b40f363c13ad65feaf3234c5a754083d50e04624d6730fe"
+  }
+}
