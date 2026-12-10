@@ -1,3 +1,6 @@
+<!-- T1418 latest partial continuation: original failed862/close863 preserved; active0 cannot replay. -->
+当前T1418接续合同见[tasks/T1418-native-partial-continuation.md](tasks/T1418-native-partial-continuation.md)：T1411初次已确认543后因静止种子守卫停止并released。只剩两召唤；旧失败离线时长按真实timer而非新900秒实验预算。原T1411 native/三收回/完整原包/未知停止边界保持。
+
 # 当前有效在建合同 · T1411原Windows生命对照
 
 [T1411](tasks/T1411-native-vital-comparison.md)限定网页完整资产准备→原Windows A自然样本/正常退出→唯一B重入→网页全资产补核收尾；复用T1350被动白名单，零药/战斗/移动/经济，不把旧阈值或退出TX猜测当证据。T1408运行前件已fresh核，当前尚未开始采样。T1410建议的完整停止条件作为该合同依据。

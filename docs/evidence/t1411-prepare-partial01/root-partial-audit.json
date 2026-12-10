@@ -1,0 +1,287 @@
+{
+  "status": "root_partial_summon_verified_original_run_failed",
+  "report_sha256": "0ef626a5f59a58b40d184649debe70509381fdcaa753ccf3f6670109ecbcb55d",
+  "raw_sha256": "ff54cf1a6163791b7ec15660455c9a77a874b9d314b1521e3abc250511b3dea3",
+  "source_count": 570,
+  "actual_epoch": 862,
+  "offline_epoch": 863,
+  "normal_close_verified": true,
+  "first_summon": {
+    "receipt": {
+      "kind": "pet_summon",
+      "request_id": "1f2ea36d-3611-4924-9c77-4ad5cb431d29",
+      "pocket_slot": 0,
+      "active_slot": 0,
+      "source_generation": 1,
+      "epoch": 862,
+      "status": "confirmed"
+    },
+    "raw": [
+      {
+        "epoch": 862,
+        "received_ms": 2331535550.092916,
+        "data": "8f0000e6880000e6880000e6880000"
+      },
+      {
+        "epoch": 862,
+        "received_ms": 2331535562.316625,
+        "data": "bc000000c900c800ca00c9002a002a008700370492011e33d300ffff270100"
+      },
+      {
+        "epoch": 862,
+        "received_ms": 2331535564.872416,
+        "data": "bd000a2833"
+      },
+      {
+        "epoch": 862,
+        "received_ms": 2331535566.680791,
+        "data": "bd000bdd00"
+      }
+    ],
+    "before_pets_sha256": "28e938f56b804effb2194b7244c2b6c628d82ac76e5394657e3a3b4e00076584",
+    "after_pets_sha256": "b19b543fb8eb3273b982b77ddc7c73c6559dd0cb787480f1a480671ef1e6dd58"
+  },
+  "complete_asset_proof": {
+    "receipt": {
+      "receipt": {
+        "kind": "pet_summon",
+        "request_id": "1f2ea36d-3611-4924-9c77-4ad5cb431d29",
+        "pocket_slot": 0,
+        "active_slot": 0,
+        "source_generation": 1,
+        "epoch": 862,
+        "status": "confirmed"
+      },
+      "raw": [
+        {
+          "epoch": 862,
+          "received_ms": 2331535550.092916,
+          "data": "8f0000e6880000e6880000e6880000"
+        },
+        {
+          "epoch": 862,
+          "received_ms": 2331535562.316625,
+          "data": "bc000000c900c800ca00c9002a002a008700370492011e33d300ffff270100"
+        },
+        {
+          "epoch": 862,
+          "received_ms": 2331535564.872416,
+          "data": "bd000a2833"
+        },
+        {
+          "epoch": 862,
+          "received_ms": 2331535566.680791,
+          "data": "bd000bdd00"
+        }
+      ],
+      "before_pets_sha256": "28e938f56b804effb2194b7244c2b6c628d82ac76e5394657e3a3b4e00076584",
+      "after_pets_sha256": "b19b543fb8eb3273b982b77ddc7c73c6559dd0cb787480f1a480671ef1e6dd58"
+    },
+    "raw": [
+      {
+        "epoch": 862,
+        "received_ms": 2331535550.092916,
+        "data": "8f0000e6880000e6880000e6880000"
+      },
+      {
+        "epoch": 862,
+        "received_ms": 2331535562.316625,
+        "data": "bc000000c900c800ca00c9002a002a008700370492011e33d300ffff270100"
+      },
+      {
+        "epoch": 862,
+        "received_ms": 2331535564.872416,
+        "data": "bd000a2833"
+      },
+      {
+        "epoch": 862,
+        "received_ms": 2331535566.680791,
+        "data": "bd000bdd00"
+      }
+    ],
+    "pet_vitals": [
+      {
+        "slot": 0,
+        "before": [
+          0,
+          201,
+          200,
+          202,
+          201,
+          42,
+          42,
+          135,
+          1079,
+          402,
+          13086,
+          211,
+          65535,
+          211
+        ],
+        "after": [
+          0,
+          201,
+          200,
+          202,
+          201,
+          42,
+          42,
+          135,
+          1079,
+          402,
+          13086,
+          211,
+          65535,
+          295
+        ],
+        "raw": {
+          "epoch": 862,
+          "received_ms": 2331535562.316625,
+          "data": "bc000000c900c800ca00c9002a002a008700370492011e33d300ffff270100"
+        },
+        "source": true
+      },
+      {
+        "slot": 0,
+        "before": [
+          0,
+          201,
+          200,
+          202,
+          201,
+          42,
+          42,
+          135,
+          1079,
+          402,
+          13086,
+          211,
+          65535,
+          295
+        ],
+        "after": [
+          0,
+          201,
+          200,
+          202,
+          201,
+          42,
+          42,
+          135,
+          1079,
+          402,
+          13096,
+          211,
+          65535,
+          295
+        ],
+        "raw": {
+          "epoch": 862,
+          "received_ms": 2331535564.872416,
+          "data": "bd000a2833"
+        },
+        "source": true
+      },
+      {
+        "slot": 0,
+        "before": [
+          0,
+          201,
+          200,
+          202,
+          201,
+          42,
+          42,
+          135,
+          1079,
+          402,
+          13096,
+          211,
+          65535,
+          295
+        ],
+        "after": [
+          0,
+          201,
+          200,
+          202,
+          201,
+          42,
+          42,
+          135,
+          1079,
+          402,
+          13096,
+          221,
+          65535,
+          295
+        ],
+        "raw": {
+          "epoch": 862,
+          "received_ms": 2331535566.680791,
+          "data": "bd000bdd00"
+        },
+        "source": true
+      }
+    ],
+    "owner_vitals": [],
+    "pet_equipment_timers": [],
+    "vital_rollback_resolved": false,
+    "heartbeat": {
+      "before": 0,
+      "after": 0,
+      "maximum": 7
+    }
+  },
+  "post_confirmation_assets": {
+    "receipt": null,
+    "raw": [],
+    "pet_vitals": [],
+    "owner_vitals": [],
+    "pet_equipment_timers": [],
+    "vital_rollback_resolved": false,
+    "heartbeat": {
+      "before": 0,
+      "after": 0,
+      "maximum": 7
+    }
+  },
+  "last_complete_step": "root_failed_current",
+  "close_raw_tail": [],
+  "actual_motion": {
+    "slot": 1,
+    "active_slot": 0,
+    "generation": 9,
+    "motion_revision": 0,
+    "cell": [
+      94,
+      107
+    ],
+    "target": [
+      94,
+      107
+    ],
+    "budget": 3,
+    "deadline": null,
+    "received_ms": 2331535550.092916,
+    "delay_ms": 0,
+    "position_source": "owner_stationary_report",
+    "position_valid": true
+  },
+  "remaining_summons": [
+    {
+      "pocket_slot": 6,
+      "active_slot": 1,
+      "resource": 2035
+    },
+    {
+      "pocket_slot": 7,
+      "active_slot": 2,
+      "resource": 2034
+    }
+  ],
+  "native_started": false,
+  "persistence_verified": false,
+  "vital_rollback_resolved": false,
+  "scope": "First543 confirmed; original whole run remains failed; never replay source0"
+}

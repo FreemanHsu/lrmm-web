@@ -1,0 +1,51 @@
+{
+  "status": "offline_actual_snapshot_reproduction_and_pure_proposal_passed",
+  "actual_epoch": 862,
+  "actual_summons": 1,
+  "actual_raw8f": {
+    "epoch": 862,
+    "received_ms": 2331535550.092916,
+    "data": "8f0000e6880000e6880000e6880000"
+  },
+  "original_assertion": "Complete native party motion fields required",
+  "production_seed_exact_matches_actual": true,
+  "actual_snapshots_passed": [
+    "pet0_before",
+    "pet0_candidate",
+    "pet1_before",
+    "root_failed_current"
+  ],
+  "bad_state_rejections": [
+    "unknown_source",
+    "owner_projection",
+    "invalid_position",
+    "requires_resync",
+    "stale_generation",
+    "wrong_active_slot",
+    "nonzero_revision_with_none",
+    "bool_revision",
+    "different_cell",
+    "owner_moving",
+    "wrong_budget",
+    "delayed_seed",
+    "future_seed",
+    "owner_none_deadline",
+    "pending",
+    "combat"
+  ],
+  "source_sha256": {
+    "gateway/owner_pet_session.py": "f4a01568dddc73c7f1943ef7b565a100a7cea9fa594fd0e21b873da30e7ca2cb",
+    "tests/unit/test_owner_pet_session.py": "a7c8f15b31782099835c284f5be27ff50637ae17fc5eaad15c674120dd07ce89",
+    "tests/browser/test_pet_leaf_collection_live.py": "8f6f06699642f9a7899a0f85c6fc0d43a071faabffd3e185d91db587cfe3eb39",
+    "tests/browser/test_map113_live.py": "e7c853514efaf1a4aa0c8e0cf6f97d6429fb183d0ee65c018fcca0f686b5d969",
+    "var/t1411_web.py": "11a35951358d4bb70a10fc2b7b23fc574fcc610e868188fcd537d8b2b6b5e0c3",
+    "var/t1411-prepare_pets01/report.json": "0ef626a5f59a58b40d184649debe70509381fdcaa753ccf3f6670109ecbcb55d",
+    "var/t1411-prepare_pets01/packets.ndjson": "ff54cf1a6163791b7ec15660455c9a77a874b9d314b1521e3abc250511b3dea3"
+  },
+  "limits": [
+    "not a full actual audit",
+    "no new game or native run",
+    "no authorization to replay first summon",
+    "no product or wrapper change"
+  ]
+}
