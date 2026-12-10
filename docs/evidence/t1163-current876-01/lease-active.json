@@ -1,0 +1,50 @@
+{
+  "owner": "root",
+  "status": "active",
+  "purpose": "one fixed read-only201/876/5910 and unique876 effect configuration query",
+  "game_actions": false,
+  "maximum_console_sessions": 1,
+  "retries": 0,
+  "before": {
+    "epoch": 794,
+    "retry": 1,
+    "phase": "offline",
+    "ready": false,
+    "connected": false,
+    "world": null,
+    "pending": null,
+    "transport": {
+      "last_close": {
+        "epoch": 793,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      },
+      "manager_login_result": null,
+      "zone_port": null,
+      "zone_connections": 0,
+      "handoffs": []
+    },
+    "latest": []
+  },
+  "gateway_pid": 90898,
+  "source_sha256": {
+    "var/t1163_read_configuration.py": "20b797a99849fd60471f9471d7b29393c52f110a1d009851e3bc47eb188e0df6",
+    "tools/owned_console_query.py": "be0fb23141d6b78f76f3403cb136ad56e626d2e420669f54f371ccadbfe773c4",
+    "tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/check_enchant_configuration.py": "02842b99ac43bcf4867178c8e7519c31468e322c75e526c48bba6cd7ec7ea238",
+    "docs/evidence/t790-enchant-acquisition.json": "ba11d4fc2f8a2308488d2e37bbf35ca946bc8517995fb1b760ebd9da3e571b15",
+    "docs/evidence/t790-equipment-upgrade-source.json": "d278e0c2e3d71f66bd2f364fe12a47e07b4d16223bb12a946c412963bedfc20e",
+    "docs/evidence/t1157-refined-attack-source/checks01.json": "1ff2096a596f6309ca6f7c908598b6bb9db26e7566dc112dd5e233a34bf32b5f",
+    "tests/unit/test_refined_attack_configuration.py": "b6acd47adb206550937d22d3ab50e760491ef86d4648bfc4505ee1fb3feab9e2",
+    "docs/tasks/T1161-refined-attack-config.md": "b536385158d0e7ab533971052ecffdfde936eb824621ddabf72380f89d2679c9",
+    "docs/tasks/T1158-refined-attack-shared-contract.md": "1d5a7f1e84ea5144955cf46267f745b67def22906fea1cf6bd13d7ef5223bd5c",
+    "docs/evidence/t1157-refined-attack-source/source-evidence03.json": "9e46a694145d36d3887c8a5b9e7590633692cf1ace17b574c9a1f997f53929a7"
+  },
+  "started_utc": "2026-12-10T02:40:52.589331+00:00",
+  "expected_end": "owned console logged out; same offline794; no game actions"
+}

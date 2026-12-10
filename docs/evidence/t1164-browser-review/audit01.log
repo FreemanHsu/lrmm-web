@@ -1,0 +1,16 @@
+{
+  "status": "passed_finite_read_only_review",
+  "source_commit": "7ca0cdca6b4e22eb557bd763036c766891e9607b",
+  "review_head": "b344d57e29f7cf151b36cab2755cbbfd4b86b62e",
+  "report_source_count": 459,
+  "all_current_source_hashes_match": true,
+  "screenshot_count": 12,
+  "checks": 99,
+  "synthetic_posts_by_material": {
+    "875": 3,
+    "311": 3,
+    "319": 5,
+    "876": 1
+  },
+  "blockers": []
+}

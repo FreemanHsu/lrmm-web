@@ -1,0 +1,263 @@
+{
+  "status": "passed_finite_read_only_review",
+  "source_commit": "7ca0cdca6b4e22eb557bd763036c766891e9607b",
+  "review_head": "b344d57e29f7cf151b36cab2755cbbfd4b86b62e",
+  "source_sha256": {
+    "/Users/jun/Repos/lrmm-web/tests/browser/test_equipment_enchant_offline.py": "823d4b56338fa5687bf242796b714d14c677ea818d6e4ca3f0b69af56f55f5bb",
+    "/Users/jun/Repos/lrmm-web/var/t797-enchant-browser-t1158-01/report.json": "64a91ce393fc3089d66f50597f216bd0e188c0bb2b6d3da4a551b9bfcfbd6e1b"
+  },
+  "report_source_count": 459,
+  "all_current_source_hashes_match": true,
+  "screenshot_count": 12,
+  "all_screenshot_hashes_match": true,
+  "legacy_verify_prefix_preserved_except_explicit_synthetic876_label": true,
+  "checks": 99,
+  "synthetic_posts_by_material": {
+    "875": 3,
+    "311": 3,
+    "319": 5,
+    "876": 1
+  },
+  "cleanup": {
+    "browser": "closed",
+    "playwright": "closed",
+    "server": "closed"
+  },
+  "model_stages": [
+    {
+      "kind": "enchant_item",
+      "request_id": "offline-876",
+      "profile_id": "refined-attack-stone-876-v1",
+      "material_slot": 20,
+      "material": {
+        "slot": 20,
+        "item": 876,
+        "count": 2,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "target_slot": 21,
+      "target": {
+        "slot": 21,
+        "item": 201,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "status": "pending",
+      "expected_after": {
+        "material": {
+          "slot": 20,
+          "item": 876,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target": {
+          "slot": 21,
+          "item": 201,
+          "count": 1,
+          "option": 2,
+          "option_level": 1,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        }
+      },
+      "observed": {
+        "material": false,
+        "target": false,
+        "result": null
+      }
+    },
+    {
+      "kind": "enchant_item",
+      "request_id": "offline-876",
+      "profile_id": "refined-attack-stone-876-v1",
+      "material_slot": 20,
+      "material": {
+        "slot": 20,
+        "item": 876,
+        "count": 2,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "target_slot": 21,
+      "target": {
+        "slot": 21,
+        "item": 201,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "status": "pending",
+      "expected_after": {
+        "material": {
+          "slot": 20,
+          "item": 876,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target": {
+          "slot": 21,
+          "item": 201,
+          "count": 1,
+          "option": 2,
+          "option_level": 1,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        }
+      },
+      "observed": {
+        "material": true,
+        "target": false,
+        "result": null
+      }
+    },
+    {
+      "kind": "enchant_item",
+      "request_id": "offline-876",
+      "profile_id": "refined-attack-stone-876-v1",
+      "material_slot": 20,
+      "material": {
+        "slot": 20,
+        "item": 876,
+        "count": 2,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "target_slot": 21,
+      "target": {
+        "slot": 21,
+        "item": 201,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "status": "pending",
+      "expected_after": {
+        "material": {
+          "slot": 20,
+          "item": 876,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target": {
+          "slot": 21,
+          "item": 201,
+          "count": 1,
+          "option": 2,
+          "option_level": 1,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        }
+      },
+      "observed": {
+        "material": true,
+        "target": false,
+        "result": {
+          "result": 1,
+          "target_slot": 21
+        }
+      }
+    },
+    {
+      "kind": "enchant_item",
+      "request_id": "offline-876",
+      "profile_id": "refined-attack-stone-876-v1",
+      "material_slot": 20,
+      "material": {
+        "slot": 20,
+        "item": 876,
+        "count": 2,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "target_slot": 21,
+      "target": {
+        "slot": 21,
+        "item": 201,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "status": "confirmed",
+      "expected_after": {
+        "material": {
+          "slot": 20,
+          "item": 876,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target": {
+          "slot": 21,
+          "item": 201,
+          "count": 1,
+          "option": 2,
+          "option_level": 1,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        }
+      },
+      "observed": {
+        "material": true,
+        "target": true,
+        "result": {
+          "result": 1,
+          "target_slot": 21
+        }
+      }
+    }
+  ],
+  "blockers": [],
+  "boundaries": [
+    "Only actual pure model and UI public events, no85 wire parser or session/write authorization coverage.",
+    "New876 browser case201 count2->1 only;5910/count1/conflict/unknown covered elsewhere, not this new browser case.",
+    "Synthetic request_id is rebound to captured UI request; actual model authority fields unchanged.",
+    "Source-change case proves invalidated preview and disabled control plus unchangedPOSTcount, not forced direct invocation.",
+    "430px screenshot and selector bounds observed; no complete device accessibility claim.",
+    "No actualgame/configuration/acquisition/persistence/Windows evidence."
+  ]
+}

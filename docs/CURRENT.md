@@ -4,7 +4,7 @@
 
 ## 运行与操作权
 
-**所有角色及网关操作权released。** root唯一实服执行者，子任务无实服权限。T1150自有回环加载记录保持：session27254、网关90898、SSH90897，加载b129fe50，212后端/274缓存及manifest/35HTTP核同。T1149单次脱下结束后fresh为offline794、完整last_close793（login/manager/zone）、空world/pending/latest、零zone/handoffs。角色租约var/t1149-lease01.json已released；任何后续动作重新核来源/使用者/加载代码与fresh前像，不沿用PID/epoch。
+**所有角色及网关操作权released。** T1163一次固定只读配置查询已完成且console退出、租约released；offline794不变、零游戏动作，证据evidence/t1163-current876-01。root唯一实服执行者，子任务无实服权限。T1150自有回环加载记录保持：session27254、网关90898、SSH90897，加载b129fe50，212后端/274缓存及manifest/35HTTP核同。磁盘已集成876，后端仅enchant_profiles.py与加载记录不同，尚未重启加载。T1149单次脱下结束后fresh为offline794、完整last_close793（login/manager/zone）、空world/pending/latest、零zone/handoffs。角色租约var/t1149-lease01.json已released；任何后续动作重新核来源/使用者/加载代码与fresh前像，不沿用PID/epoch。
 
 最近实际业务T1149 actual01（执行源b0ee2b6d、加载b129fe50）：792唯一正常4D，85背包17返还普通3709×1/36000/四aux0→BC→4C→BC，seq16/17/18/19；口袋5/1318装备0清零，14stats/synergy和GP4169084835不变。取消/硬刷新零POST，793完整重入八宠及全部资产核同，目标120B仅offset102..105改变、九timer有界下降4或5；正常794退出，五POST全200、0移动/采购/召唤、344执行源SHA稳定。root原包/SSE/资产审计通过并查看截图，T1154独立有限验收通过。原报告/原包/源码/租约见evidence/t1149-unequip-actual01；没有SQL、Windows、收益或vital债修复结论。已完成4F和4D都不得为补证重放。
 
@@ -30,7 +30,7 @@ T1098仅接续剩余caster：771原67为610/51，随后原BD54先于fresh快照�
 
 **T1142正常口袋宠物脱下已完成首次代表流程有限验收。** 模型/同owner/正常组件与root公共入口已集成，T1150已加载b129fe50；完整默认基线和各离线边界见下。T1149实际792四段、793完整恢复、794正常退出已root/T1154独审通过，证据evidence/t1149-unequip-actual01与t1154-unequip-actual-review。已完成4F/4D不得重放；异常/其它资源和完整保存仍保留。
 
-**下一新增覆盖正在核实具体原机制。** T1155有限原证已交付并归档evidence/t1155-synthesis-material-source，确认现合成codec/API/UI固定无材料80/80，原8114单辅助材料可修饰概率但消耗85不可由A3补证；当前正常取得前件尚未闭合，不编造在售或奖励。T1157已核当前实际bag15普通876×10的原固定精炼分支，结果option2/level1；170排除，合格201/5910目标尚需正常取得。原证/13检查及原170匹配失败在evidence/t1157-refined-attack-source。T1158冻结最小扩展合同，T1159后端准入、T1160现组件、T1161固定配置mode将分别实施；876仍未实现/查询或施用，子任务无实服权限。T1152已证原4F禁止占槽直接交换；T1153已纠正319四分支早已实现且有一次成功，真实2/3/4仍欠，不重复实现旧功能。
+**下一新增覆盖为876精炼攻击石。** T1159后端准入、T1160现组件、T1161固定配置mode已顺序集成至b344d57e，root相关77项Python、40项UI（含45个真实模型快照）、9项配置检查和正常Chrome99项通过；已查看宽屏确认及窄屏预览，均离线合成，不冒充实服。T1163当前配置3×54数值与原证全同，console正常退出且offline794不变；876尚未加载或施用。T1157原证确认bag15历史普通876×10适用固定option2/level1；170排除，合格201/5910尚需正常取得。T1162已有限定位slot0必要回城后NPC33购买201：回城目的地须以真实B0/66为准，057直接采购、003才走已证门；不重演技能9学习流程。原证/13检查及原170匹配失败在evidence/t1157-refined-attack-source。T1155有限原证在evidence/t1155-synthesis-material-source，现合成codec/API/UI固定无材料80/80，原8114可修饰概率但消耗85不可由A3补证；正常取得前件未闭合。T1152已证原4F禁止占槽直接交换；T1153已纠正319四分支早已实现且有一次成功，真实2/3/4仍欠，不重复实现旧功能。
 
 T1102延迟普通药F已集成并实际完成T1103首次F4376；T1110全体复活C7经T1122 HTTP入口修正、T1123加载后，T1114 actual03已root/T1125有限验收。T1129口袋穿装及T1136加载、T1137首次正常4F/恢复/退出已root/T1141验收；具体入口/完整边界与原失败见FEATURES、有效合同及对应task/evidence，不冒充当前新实测。T1140原4D首空背包与85→BC→4C→BC四段已核，T1142据此扩展，未知结果不得补发。
 
