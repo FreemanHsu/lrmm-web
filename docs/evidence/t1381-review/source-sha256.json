@@ -1,0 +1,18 @@
+{
+  "var/t1377_dye807_root.py": "07d7df2f4ae23879df1252f4e3b2b4ac717b16887b224513766b1937f66ce2cb",
+  "var/t1377_deploy.py": "01475266838983f4b6577d83b6999b88879900055f7a36ce8f02967a8e174ed8",
+  "var/t1377_stop_preflight.py": "5c954820fb7a41fbbad9601db9e0743483b1af69fbcc55264d8edea471fe748f",
+  "var/t1378/REVIEW.md": "3b5468e4704882039dd8eae02367b6562f197b2d143c389b753d4b507c485579",
+  "var/t1379/REVIEW.md": "381d4772740bdb6d6f85092d34e4f78c71822f604deb83ac9c1f97aa79135147",
+  "docs/CURRENT.md": "d8a5347832b58de8222719d2c063165e573343b719c44d9a275e6f340560eefb",
+  "docs/tasks/T1371-dye807-shared-contract.md": "4abf8c49709a0f9d70f1a9d631b32f32569adcfb6d024f3aa2ffe5c943cf6761",
+  "docs/tasks/T1377-dye807-root-flow.md": "844a45ba99bb2f1edf6eba0c4023d2496e3be1552e08d6d1735d1fea61dd2129",
+  "gateway/shop_session.py": "5ba323574e871f8ae856fdf7f8789b996beaafdf2e1a68b42c835e29acd26aa6",
+  "gateway/movement_guard.py": "f1c5b414bd6e8fd2f93e238cc9cac4eeae0ab653c6313f60c619366679bca79e",
+  "tests/browser/live_owned_session.py": "d2a02a9376dd9780e40ec4a5739e3873d901e8b7fbac6eeab70dc7d123e5f4fd",
+  "tests/browser/dye807_assets.py": "34ae96a4e25edeb1f3f712b11cc26a168b74786c8682211af18f8bc71476845c",
+  "tests/browser/test_dye_item_live.py": "456b415fcaad5682879e039fb46ff2f885147962e26c1f5b9652269b3d8357f5",
+  "var/t1360_counter_learning.py": "88983ef5045b57b409ae723101684c1105dca7a010173de814b93a60d06b1e3c",
+  "var/t1060_root_runner.py": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37",
+  "var/t1372-current-configuration01-lease.json": "2b730252c2773c84f10a386910b3346c3731d1d1cba03cd233d11af89473f5d0"
+}

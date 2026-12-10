@@ -14,4 +14,6 @@ root每个业务写前/派发时核唯一租约SHA、有效期、当前代码及
 
 根准备/执行脚本`var/t1377_dye807_root.py`、部署草稿`t1377_stop_preflight.py`/`t1377_deploy.py`均未执行。加载前只读核当前自有进程来源/启动时间/cwd/端口/使用者、历史加载记录逐Git SHA、精确磁盘改动、全部cache/HTTP、操作权released及offline850；只正常关闭自己持有的session26917，确认进程结束及五port空后启动现scripts/start.sh。发现陌生使用者或来源变化则不停止。新部署再次核加载源码/缓存/HTTP和807能力；不启动原Windows监听、不影响共享服务。
 
-T1378首审已保存原root草稿，指出新prewrite遗漏原租约SHA门及选角HTTP后尚未等完整ready；root已分别补回，T1379另用真实753/283成功前像确认C!=T仍是合法原75，root移除两处额外C=T条件，沿现reported_near整route门；不放宽原75/后续新66或伪造到达。最终组合验收尚待。T1375/76及T1379窄修已主审集成，商品95与最终资产/flow24有限检查通过，完整回归T1380准备中；正常页面实服、所选保存尚待。无凭据/票据/密钥进入产物。
+T1378首审已保存原root草稿，指出新prewrite遗漏原租约SHA门及选角HTTP后尚未等完整ready；root已分别补回，T1379另用真实753/283成功前像确认C!=T仍是合法原75，root移除两处额外C=T条件，沿现reported_near整route门；不放宽原75/后续新66或伪造到达。最终组合验收尚待。T1375/76及T1379窄修已主审集成，商品95与最终资产/flow24有限检查通过，完整回归T1380已exit0，8724 Python含7skip、JS另1skip、1836源及HEAD稳定；正常页面实服、所选保存尚待。无凭据/票据/密钥进入产物。
+
+T1381停止预检已绑定最后T1372 released文件SHA及准确offline850/close849，原反例保留。T1383为独立原包重放在root边界入口保存完整before/after及实际request_count，原root归档保持；仅日志记录，无新增游戏行为。首次实际仍未执行。

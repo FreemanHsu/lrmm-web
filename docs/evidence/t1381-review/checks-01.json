@@ -1,0 +1,18 @@
+{
+  "status": "finite_checks_complete_with_preflight_blocker",
+  "root_delta_exactly_three_replacements": true,
+  "old_projection_omits44_and_new_explicit_equality_protects": true,
+  "old_preflight_accepts_changed_epoch_and_incomplete_close": true,
+  "old_preflight_state_assertions": 2,
+  "deploy_807_projection_fields": [
+    "item",
+    "max_count",
+    "profile_id",
+    "generation"
+  ],
+  "sources": {
+    "/Users/jun/Repos/lrmm-web/var/t1381/root-final01.py": "07d7df2f4ae23879df1252f4e3b2b4ac717b16887b224513766b1937f66ce2cb",
+    "/Users/jun/Repos/lrmm-web/var/t1381/deploy-draft01.py": "01475266838983f4b6577d83b6999b88879900055f7a36ce8f02967a8e174ed8",
+    "/Users/jun/Repos/lrmm-web/var/t1381/preflight-draft01.py": "fb4b9db79862946c860a588db3f543afe718b2c40409276edcc59ec1bcf78aa2"
+  }
+}

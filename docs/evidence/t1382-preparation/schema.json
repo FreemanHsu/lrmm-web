@@ -1,0 +1,105 @@
+{
+  "columns": [
+    {
+      "ordinal": 1,
+      "name": "owner_id"
+    },
+    {
+      "ordinal": 2,
+      "name": "hero_order"
+    },
+    {
+      "ordinal": 3,
+      "name": "hero_type"
+    },
+    {
+      "ordinal": 4,
+      "name": "hair_color"
+    },
+    {
+      "ordinal": 5,
+      "name": "gold"
+    },
+    {
+      "ordinal": 6,
+      "name": "hero_rows"
+    },
+    {
+      "ordinal": 7,
+      "name": "socket_type"
+    },
+    {
+      "ordinal": 8,
+      "name": "slot"
+    },
+    {
+      "ordinal": 9,
+      "name": "item"
+    },
+    {
+      "ordinal": 10,
+      "name": "count"
+    },
+    {
+      "ordinal": 11,
+      "name": "option"
+    },
+    {
+      "ordinal": 12,
+      "name": "option_level"
+    },
+    {
+      "ordinal": 13,
+      "name": "duration"
+    },
+    {
+      "ordinal": 14,
+      "name": "synergy"
+    },
+    {
+      "ordinal": 15,
+      "name": "synergy_level"
+    },
+    {
+      "ordinal": 16,
+      "name": "slot_rows"
+    },
+    {
+      "ordinal": 17,
+      "name": "item8326_rows"
+    },
+    {
+      "ordinal": 18,
+      "name": "item8326_count"
+    },
+    {
+      "ordinal": 19,
+      "name": "item807_rows"
+    },
+    {
+      "ordinal": 20,
+      "name": "item807_count"
+    },
+    {
+      "ordinal": 21,
+      "name": "consumed_slot"
+    },
+    {
+      "ordinal": 22,
+      "name": "consumed_slot_rows"
+    }
+  ],
+  "expected_rows": 1,
+  "outer_limit": 2,
+  "owner": {
+    "id_idx": 1,
+    "hero_order": 2,
+    "hero_type": 0,
+    "name": "1707120702"
+  },
+  "template_marker": "{ACTUAL_SOURCE_SLOT}",
+  "query_sha256": "2b9047052bc6782431ac5e8573623b636494f209932a6f38cd5805c39749cb4f",
+  "query_is_bound": false,
+  "serial_selected": false,
+  "actual_query_executed": false
+}

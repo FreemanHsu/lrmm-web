@@ -1,0 +1,15 @@
+{
+  "exit": 0,
+  "elapsed_seconds": 450.0129894576967,
+  "source_count": 1836,
+  "sources_stable": true,
+  "changed": [],
+  "not_actual_game": true,
+  "head": "f51bb4e10a67f5e15e962b5ef4914be6e7c61f5e",
+  "head_before": "f51bb4e10a67f5e15e962b5ef4914be6e7c61f5e",
+  "head_stable": true,
+  "status_before": "",
+  "status_after": "",
+  "public_changes_uncommitted": false,
+  "added_sources": []
+}
