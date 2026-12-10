@@ -1,0 +1,11 @@
+test_choice_between_notice_header_and_body_preserves_frame (test_character_selection_review.CharacterSelectionReviewTests.test_choice_between_notice_header_and_body_preserves_frame)
+A choice must not cancel half of the shared Manager receive frame. ... ok
+test_scoped_cancel_null_cannot_become_unscoped_logout (test_character_selection_review.CharacterSelectionReviewTests.test_scoped_cancel_null_cannot_become_unscoped_logout)
+Build only in-memory fields, bypassing Bridge filesystem setup. ... ok
+test_unknown_notice_racing_choice_is_rejected_before_zone (test_character_selection_review.CharacterSelectionReviewTests.test_unknown_notice_racing_choice_is_rejected_before_zone)
+The handoff must keep the lobby's strict notification policy. ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.009s
+
+OK

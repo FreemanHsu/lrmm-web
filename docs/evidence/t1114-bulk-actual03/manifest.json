@@ -1,0 +1,97 @@
+[
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114-actual03/report.json",
+    "path": "actual/report.json.gz",
+    "source_sha256": "9d04c4de6d1350043726d1ced9b8720deb355852350c1cdce97f91a6696ddbd4",
+    "sha256": "46a13567c6679f4bfe2c3eccbce7660376e23ec0a3995df6eaddeb980eb326f1",
+    "compressed": true
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114-actual03/packets.ndjson",
+    "path": "actual/packets.ndjson.gz",
+    "source_sha256": "bbb1ba26e955594f5651d0e5ec61869c835d643d4cd6d35ec282c859fda954d8",
+    "sha256": "20b71868458dedaa52d58d2b7e78d9cd443f1d696496a794b0792bcf51fc7f7a",
+    "compressed": true
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114-actual03/bulk-confirmed.png",
+    "path": "actual/bulk-confirmed.png",
+    "source_sha256": "1b7f0af32e0e4e02d8f7a952ff3d178bdcddcf66b3ba3f8aa4cfb2feea4394bb",
+    "sha256": "1b7f0af32e0e4e02d8f7a952ff3d178bdcddcf66b3ba3f8aa4cfb2feea4394bb",
+    "compressed": false
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114-actual03/bulk-preview.png",
+    "path": "actual/bulk-preview.png",
+    "source_sha256": "389d4c83f61b031055bb98840f2a154eb737a7a2b3c525d30611d0acb12bed2e",
+    "sha256": "389d4c83f61b031055bb98840f2a154eb737a7a2b3c525d30611d0acb12bed2e",
+    "compressed": false
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114_root_runner03.py",
+    "path": "root/t1114_root_runner03.py",
+    "source_sha256": "7b738a28f93736547dd20e0ef001e09e3442076d5e2805a799f0b9b474fc7a89",
+    "sha256": "7b738a28f93736547dd20e0ef001e09e3442076d5e2805a799f0b9b474fc7a89",
+    "compressed": false
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114-runtime03.json",
+    "path": "root/t1114-runtime03.json.gz",
+    "source_sha256": "8827ec1223ff072686a75f49d1b635ac9152cf6b294761da057b3c5693a6d4a1",
+    "sha256": "40050f3d8159e0b447b036065c7e59fd210c097d805cd2e107bf7626ab904a21",
+    "compressed": true
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114-lease03-active.json",
+    "path": "root/t1114-lease03-active.json",
+    "source_sha256": "cbae127993b1d21d84a48994e28156cc665d5af8ed4f77be06966bfb602651e7",
+    "sha256": "cbae127993b1d21d84a48994e28156cc665d5af8ed4f77be06966bfb602651e7",
+    "compressed": false
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114-lease03.json",
+    "path": "root/t1114-lease03.json",
+    "source_sha256": "6f8f9d7c2e63a3a1c72329a7bf1248014618ab4878ffea4bc76c4bc41e7d6228",
+    "sha256": "6f8f9d7c2e63a3a1c72329a7bf1248014618ab4878ffea4bc76c4bc41e7d6228",
+    "compressed": false
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114-prepare03.log",
+    "path": "root/t1114-prepare03.log",
+    "source_sha256": "f47bc7d15c79b9d180eb9a4115e5d32622100eab909211046446d5b0b32505bc",
+    "sha256": "f47bc7d15c79b9d180eb9a4115e5d32622100eab909211046446d5b0b32505bc",
+    "compressed": false
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114-execute03.log",
+    "path": "root/t1114-execute03.log",
+    "source_sha256": "4190d1ea3b705a9383e7b70dddbb4754240732957c57a1abbd71ccaf550458cb",
+    "sha256": "4190d1ea3b705a9383e7b70dddbb4754240732957c57a1abbd71ccaf550458cb",
+    "compressed": false
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114_release03.py",
+    "path": "root/t1114_release03.py",
+    "source_sha256": "82a81080623fa75f195211065636f0aac20a795b56762a32fafaf6dd309de28e",
+    "sha256": "82a81080623fa75f195211065636f0aac20a795b56762a32fafaf6dd309de28e",
+    "compressed": false
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114-offline-after03.json",
+    "path": "root/t1114-offline-after03.json.gz",
+    "source_sha256": "c922ab66c2b86845ed17ed81130bd938a8371ef9e5b5e2c751a045b468f499cf",
+    "sha256": "c8b044c599750441a05734deb106f2705564596b8665cb5648ffe512ddedee6e",
+    "compressed": true
+  },
+  {
+    "path": "verified-execution-source.tar.gz",
+    "sha256": "b4261294a2c0de57375b4abf8438396ee4dbfb03253153e5691895e1da2d6267",
+    "files": 545,
+    "purpose": "exact executed source snapshot including frozen local envelope dependencies"
+  },
+  {
+    "path": "root/root-review03.json",
+    "sha256": "f6bf027a3ed2f990701dd901698b80314b87e001a782c052b2bad5adcce044b8",
+    "purpose": "root original pairs, balances, receipt/SSE, recovery and actual UI finite review"
+  }
+]

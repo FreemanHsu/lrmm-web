@@ -1,0 +1,21 @@
+test_actor_is_full_u16_and_other_actor_stays_distinct (test_equipment.EquipmentEventTests.test_actor_is_full_u16_and_other_actor_stays_distinct) ... ok
+test_all_wire_slots_and_appearance_boundaries (test_equipment.EquipmentEventTests.test_all_wire_slots_and_appearance_boundaries) ... ok
+test_bytearray_input_is_not_mutated_or_retained (test_equipment.EquipmentEventTests.test_bytearray_input_is_not_mutated_or_retained) ... ok
+test_every_truncation_and_extra_tail_rejected (test_equipment.EquipmentEventTests.test_every_truncation_and_extra_tail_rejected) ... ok
+test_historical_68_records_in_explicitly_constructed_8a_frames (test_equipment.EquipmentEventTests.test_historical_68_records_in_explicitly_constructed_8a_frames) ... ok
+test_literal_8a_record_and_appearance_offsets (test_equipment.EquipmentEventTests.test_literal_8a_record_and_appearance_offsets) ... ok
+test_literal_8b_offsets_and_expiration_reason (test_equipment.EquipmentEventTests.test_literal_8b_offsets_and_expiration_reason) ... ok
+test_out_of_range_equipment_slots_rejected (test_equipment.EquipmentEventTests.test_out_of_range_equipment_slots_rejected) ... ok
+test_reason_is_preserved_without_inventing_success_or_rejection (test_equipment.EquipmentEventTests.test_reason_is_preserved_without_inventing_success_or_rejection) ... ok
+test_record_reuses_inventory_fields_without_business_coercion (test_equipment.EquipmentEventTests.test_record_reuses_inventory_fields_without_business_coercion) ... ok
+test_wrong_opcode_and_input_type_rejected (test_equipment.EquipmentEventTests.test_wrong_opcode_and_input_type_rejected) ... ok
+test_equipment_type_and_range_rejected_without_coercion (test_equipment.EquipmentRequestTests.test_equipment_type_and_range_rejected_without_coercion) ... ok
+test_exact_bytes_and_wire_boundaries (test_equipment.EquipmentRequestTests.test_exact_bytes_and_wire_boundaries) ... ok
+test_pocket_type_and_range_rejected_without_coercion (test_equipment.EquipmentRequestTests.test_pocket_type_and_range_rejected_without_coercion) ... ok
+test_structure_preserves_ordinary_and_special_slots (test_equipment.EquipmentRequestTests.test_structure_preserves_ordinary_and_special_slots) ... ok
+test_unequip_has_no_pocket_destination_argument (test_equipment.EquipmentRequestTests.test_unequip_has_no_pocket_destination_argument) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.006s
+
+OK

@@ -1,0 +1,20 @@
+{
+  "status": "finite_actual_c7_two_target_recovery_verified",
+  "source_commit": "9f74c741ce47468e8095ef6b15d8a6cd5bc59596",
+  "source_count": 545,
+  "loaded_source_count": 207,
+  "raw_rows": 66,
+  "normal_close": {
+    "epoch": 785,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "duration_seconds": 12.742303,
+  "body_utf8_bytes": 7468
+}
+SSE bindings [{'raw': {'epoch': 784, 'received_ms': 2288226327.634208, 'data': 'be4d017a00'}, 'sequence': 32, 'gold_event': 114, 'progress_event': 115}, {'raw': {'epoch': 784, 'received_ms': 2288226344.45425, 'data': 'a403'}, 'sequence': 33, 'owner_event': 116, 'progress_event': 117}, {'raw': {'epoch': 784, 'received_ms': 2288226346.853125, 'data': 'be88de7900'}, 'sequence': 34, 'gold_event': 118, 'progress_event': 119}, {'raw': {'epoch': 784, 'received_ms': 2288226348.757958, 'data': 'a404'}, 'sequence': 35, 'owner_event': 120, 'progress_event': 121}]
+Recovered raw changes [(0, []), (1, []), (2, []), (3, [30]), (4, [30]), (5, [])]

@@ -1,0 +1,16 @@
+{
+  "classification": "offline_http_parser_only_not_new_game_execution",
+  "original_status": "failed",
+  "original_failure": {
+    "type": "TimeoutError",
+    "message": ""
+  },
+  "source_commit": "fff00b28b6b3086b2eac490d216c4944caca18a4",
+  "report_sha256": "94c4047021d595549c92593c144a80a765bbe32cf5cff8254b776a8b6f72ec1d",
+  "actual02_body_bytes": 7468,
+  "actual02_body_sha256": "dd1e5acc647bc00a54d69000ded6d5c452fb4c029a0dd515f0351731b016a41a",
+  "synthetic_twenty_full_sources_bytes": 26009,
+  "old_bridge_sha256": "14b111ab2c2edca0954366d23bec7e64f68f41e692c129c913288f4b9252736c",
+  "new_bridge_sha256": "6d2730376b1bef151cdf3d5c5dd5572af81a58f40ca8e7d8352d86fe9c875100",
+  "original_report_unchanged": true
+}

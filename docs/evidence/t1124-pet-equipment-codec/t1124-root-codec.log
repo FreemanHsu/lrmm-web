@@ -1,0 +1,22 @@
+test_every_truncation_and_trailing_byte (test_pet_equipment.MalformedBodiesTests.test_every_truncation_and_trailing_byte) ... ok
+test_no_other_opcodes_or_cross_parser_acceptance (test_pet_equipment.MalformedBodiesTests.test_no_other_opcodes_or_cross_parser_acceptance) ... ok
+test_reject_nonbytes_without_coercion (test_pet_equipment.MalformedBodiesTests.test_reject_nonbytes_without_coercion) ... ok
+test_all_failure_values_are_preserved_not_classified (test_pet_equipment.PetEquipmentEventTests.test_all_failure_values_are_preserved_not_classified) ... ok
+test_all_storage_addresses_and_reason_values (test_pet_equipment.PetEquipmentEventTests.test_all_storage_addresses_and_reason_values) ... ok
+test_exact_event_shapes (test_pet_equipment.PetEquipmentEventTests.test_exact_event_shapes) ... ok
+test_invalid_equipment_and_storage_addresses (test_pet_equipment.PetEquipmentEventTests.test_invalid_equipment_and_storage_addresses) ... ok
+test_mutable_input_and_independent_results (test_pet_equipment.PetEquipmentEventTests.test_mutable_input_and_independent_results) ... ok
+test_wire_zero_and_maximum_are_not_profile_rules (test_pet_equipment.PetEquipmentEventTests.test_wire_zero_and_maximum_are_not_profile_rules) ... ok
+test_all_legal_slots (test_pet_equipment.PetEquipmentRequestTests.test_all_legal_slots) ... ok
+test_literal_request_order_and_boundaries (test_pet_equipment.PetEquipmentRequestTests.test_literal_request_order_and_boundaries) ... ok
+test_no_coercion_or_out_of_range_arguments (test_pet_equipment.PetEquipmentRequestTests.test_no_coercion_or_out_of_range_arguments) ... ok
+test_no_implicit_or_extra_request_arguments (test_pet_equipment.PetEquipmentRequestTests.test_no_implicit_or_extra_request_arguments) ... ok
+test_every_nonpocket_actor_rejected (test_pet_equipment.PocketStatsTests.test_every_nonpocket_actor_rejected) ... ok
+test_literal_stats_shape_endianness_and_all_actors (test_pet_equipment.PocketStatsTests.test_literal_stats_shape_endianness_and_all_actors) ... ok
+test_stats_and_buffer_do_not_alias (test_pet_equipment.PocketStatsTests.test_stats_and_buffer_do_not_alias) ... ok
+test_stats_zero_and_maximum_values (test_pet_equipment.PocketStatsTests.test_stats_zero_and_maximum_values) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.077s
+
+OK

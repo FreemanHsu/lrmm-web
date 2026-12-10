@@ -1,0 +1,8 @@
+Initial default-sandbox write failed before any implementation/test ran:
+zsh:1: operation not permitted: gateway/pet_equipment.py
+zsh:84: operation not permitted: tests/unit/test_pet_equipment.py
+mkdir: var/t1124: Operation not permitted
+zsh:260: no such file or directory: var/t1124/codec-01.log
+cat: var/t1124/codec-01.log: No such file or directory
+Exit 1. Retried only the authorized isolated-tree files with filesystem approval.
+This was a filesystem restriction, not a product/test regression.

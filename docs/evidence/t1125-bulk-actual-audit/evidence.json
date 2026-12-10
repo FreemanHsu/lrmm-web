@@ -1,0 +1,2470 @@
+{
+  "status": "finite_actual_c7_two_target_recovery_verified",
+  "source_commit": "9f74c741ce47468e8095ef6b15d8a6cd5bc59596",
+  "source_count": 545,
+  "loaded_source_count": 207,
+  "source_checks_all": true,
+  "raw_rows": 66,
+  "raw_opcode_counts": {
+    "(784, '66')": 1,
+    "(784, '43')": 1,
+    "(784, '67')": 6,
+    "(784, '68')": 1,
+    "(784, '4a')": 1,
+    "(784, '46')": 2,
+    "(784, '44')": 1,
+    "(784, '6a')": 17,
+    "(784, '9c')": 2,
+    "(784, 'be')": 2,
+    "(784, 'a4')": 2,
+    "(785, '66')": 1,
+    "(785, '43')": 1,
+    "(785, '67')": 6,
+    "(785, '68')": 1,
+    "(785, '4a')": 1,
+    "(785, '46')": 2,
+    "(785, '44')": 1,
+    "(785, '6a')": 17
+  },
+  "requests": [
+    {
+      "path": "/api/login",
+      "body": {
+        "select_character": true
+      },
+      "http_status": 200
+    },
+    {
+      "path": "/api/characters/select",
+      "body": {
+        "epoch": 784,
+        "selection_id": 3,
+        "slot": 2,
+        "name": "1707120702"
+      },
+      "http_status": 200
+    },
+    {
+      "path": "/api/pets/revive/open",
+      "body": {
+        "epoch": 784,
+        "npc_key": "5:6",
+        "expected_resource": 28,
+        "request_id": "7b24805e-2bfb-48bb-b2f5-6fdb77785552"
+      },
+      "http_status": 200
+    },
+    {
+      "path": "/api/pets/revive/all",
+      "body": {
+        "epoch": 784,
+        "expected_service": {
+          "service": "pet_revive",
+          "npc": 6,
+          "mode": 0,
+          "tax_ratio_raw": 100,
+          "resource": 28,
+          "request_id": "7b24805e-2bfb-48bb-b2f5-6fdb77785552",
+          "revision": 1
+        },
+        "expected_pockets": [
+          {
+            "storage": 1,
+            "slot": 0,
+            "resource": 269,
+            "name": "马尔伊诺",
+            "level": 16,
+            "budget": 3,
+            "stats": [
+              0,
+              23,
+              27,
+              30,
+              23,
+              4,
+              4,
+              4,
+              12,
+              11,
+              6,
+              26,
+              116,
+              33
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "23569",
+            "base_experience": "23569",
+            "next_experience": "30753",
+            "hp": 6,
+            "max_hp": 116,
+            "synergy": 0,
+            "equipment_slots": 1,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 1,
+            "origin": {
+              "record_hex": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+              "raw_hash": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b",
+              "storage": 1,
+              "slot": 0
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+            "raw_hash": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b"
+          },
+          {
+            "storage": 1,
+            "slot": 1,
+            "resource": 208,
+            "name": "变异邦迪",
+            "level": 20,
+            "budget": 3,
+            "stats": [
+              0,
+              28,
+              16,
+              40,
+              48,
+              4,
+              4,
+              5,
+              15,
+              12,
+              182,
+              58,
+              182,
+              58
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "73469",
+            "base_experience": "65136",
+            "next_experience": "81751",
+            "hp": 182,
+            "max_hp": 182,
+            "synergy": 0,
+            "equipment_slots": 0,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 2,
+            "origin": {
+              "record_hex": "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001400fd1e01000000000070fe000000000000573f0100000000000300001c001000280030000400040005000f000c00b6003a00b6003a000400d2dab3b0000000000000000000000000000000000000000000000000",
+              "raw_hash": "64f44eba5b5e1329500754c9a432b83fd27505a927d773191988ba42cf00988b",
+              "storage": 1,
+              "slot": 1
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001400fd1e01000000000070fe000000000000573f0100000000000300001c001000280030000400040005000f000c00b6003a00b6003a000400d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "64f44eba5b5e1329500754c9a432b83fd27505a927d773191988ba42cf00988b"
+          },
+          {
+            "storage": 1,
+            "slot": 2,
+            "resource": 208,
+            "name": "变异邦迪",
+            "level": 16,
+            "budget": 3,
+            "stats": [
+              0,
+              23,
+              12,
+              36,
+              25,
+              4,
+              4,
+              4,
+              12,
+              24,
+              121,
+              35,
+              121,
+              35
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "23569",
+            "base_experience": "23569",
+            "next_experience": "30753",
+            "hp": 121,
+            "max_hp": 121,
+            "synergy": 0,
+            "equipment_slots": 0,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 3,
+            "origin": {
+              "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+              "raw_hash": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca",
+              "storage": 1,
+              "slot": 2
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca"
+          },
+          {
+            "storage": 1,
+            "slot": 3,
+            "resource": 341,
+            "name": "变异大眼",
+            "level": 38,
+            "budget": 3,
+            "stats": [
+              0,
+              60,
+              28,
+              96,
+              64,
+              8,
+              8,
+              9,
+              36,
+              54,
+              606,
+              74,
+              606,
+              74
+            ],
+            "sex": 0,
+            "variant": 1,
+            "record91": 0,
+            "experience": "1772989",
+            "base_experience": "1772989",
+            "next_experience": "2007498",
+            "hp": 606,
+            "max_hp": 606,
+            "synergy": 0,
+            "equipment_slots": 0,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 4,
+            "origin": {
+              "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000100003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+              "raw_hash": "5dc64e0d28cfd2855f92c578b7216da5be23682169aa5596e40d37bad89ee0fa",
+              "storage": 1,
+              "slot": 3
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000100003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "5dc64e0d28cfd2855f92c578b7216da5be23682169aa5596e40d37bad89ee0fa"
+          },
+          {
+            "storage": 1,
+            "slot": 4,
+            "resource": 327,
+            "name": "斯芬克思",
+            "level": 38,
+            "budget": 3,
+            "stats": [
+              0,
+              60,
+              28,
+              129,
+              58,
+              8,
+              8,
+              9,
+              36,
+              16,
+              699,
+              68,
+              699,
+              68
+            ],
+            "sex": 0,
+            "variant": 1,
+            "record91": 0,
+            "experience": "1772989",
+            "base_experience": "1772989",
+            "next_experience": "2007498",
+            "hp": 699,
+            "max_hp": 699,
+            "synergy": 0,
+            "equipment_slots": 0,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 5,
+            "origin": {
+              "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000100003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+              "raw_hash": "cddf7d380281067ed198c5244380ca97ce3f6ddc5869ac06f4995520433bad9c",
+              "storage": 1,
+              "slot": 4
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000100003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "cddf7d380281067ed198c5244380ca97ce3f6ddc5869ac06f4995520433bad9c"
+          },
+          {
+            "storage": 1,
+            "slot": 5,
+            "resource": 278,
+            "name": "顽皮球",
+            "level": 35,
+            "budget": 3,
+            "stats": [
+              0,
+              92,
+              29,
+              83,
+              55,
+              7,
+              7,
+              8,
+              32,
+              14,
+              610,
+              65,
+              610,
+              65
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1184451",
+            "base_experience": "1184451",
+            "next_experience": "1363170",
+            "hp": 610,
+            "max_hp": 610,
+            "synergy": 0,
+            "equipment_slots": 0,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 6,
+            "origin": {
+              "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+              "raw_hash": "8c852a54b6a53c864f89ed62f0fc59605980179ee7ba4badedb9d333be8a13df",
+              "storage": 1,
+              "slot": 5
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "8c852a54b6a53c864f89ed62f0fc59605980179ee7ba4badedb9d333be8a13df"
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "expected_quotes": [
+          {
+            "pocket_slot": 3,
+            "source_generation": 4,
+            "level": 38,
+            "fee": 8901,
+            "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+            "maximum_fee": 22698
+          },
+          {
+            "pocket_slot": 4,
+            "source_generation": 5,
+            "level": 38,
+            "fee": 8901,
+            "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+            "maximum_fee": 22698
+          }
+        ],
+        "expected_gold": 8004626,
+        "maximum_total_fee": 45396,
+        "request_id": "e5d66c09-d84c-462a-8b79-62609623ff29"
+      },
+      "http_status": 200
+    },
+    {
+      "path": "/api/pets/revive/close",
+      "body": {
+        "epoch": 784,
+        "request_id": "7b24805e-2bfb-48bb-b2f5-6fdb77785552"
+      },
+      "http_status": 200
+    },
+    {
+      "path": "/api/resync",
+      "body": {
+        "epoch": 784
+      },
+      "http_status": 200
+    },
+    {
+      "path": "/api/logout",
+      "body": {},
+      "http_status": 200
+    }
+  ],
+  "service_frames": [
+    {
+      "epoch": 784,
+      "received_ms": 2288225392.868,
+      "data": "9c060064"
+    },
+    {
+      "epoch": 784,
+      "received_ms": 2288225392.868,
+      "data": "9c060064"
+    }
+  ],
+  "receipt": {
+    "kind": "pet_revive_all",
+    "request_id": "e5d66c09-d84c-462a-8b79-62609623ff29",
+    "epoch": 784,
+    "npc": 6,
+    "resource": 28,
+    "tax_ratio_raw": 100,
+    "service_request_id": "7b24805e-2bfb-48bb-b2f5-6fdb77785552",
+    "service_revision": 1,
+    "quoted_total": 17802,
+    "maximum_total_fee": 45396,
+    "gold_before": 8004626,
+    "status": "confirmed",
+    "targets": [
+      {
+        "pocket_slot": 3,
+        "source_generation": 4,
+        "level": 38,
+        "fee": 8901,
+        "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+        "maximum_fee": 22698,
+        "status": "confirmed",
+        "be_sequence": 32,
+        "a4_sequence": 33,
+        "gold_before": 8004626,
+        "gold_after": 7995725,
+        "observed_debit": 8901
+      },
+      {
+        "pocket_slot": 4,
+        "source_generation": 5,
+        "level": 38,
+        "fee": 8901,
+        "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+        "maximum_fee": 22698,
+        "status": "confirmed",
+        "be_sequence": 34,
+        "a4_sequence": 35,
+        "gold_before": 7995725,
+        "gold_after": 7986824,
+        "observed_debit": 8901
+      }
+    ],
+    "observed_gold": 7986824,
+    "confirmed_total_fee": 17802,
+    "pending_gold": null,
+    "partial_observed": false
+  },
+  "replayed_stages": [
+    {
+      "kind": "pet_revive_all",
+      "request_id": "e5d66c09-d84c-462a-8b79-62609623ff29",
+      "epoch": 784,
+      "npc": 6,
+      "resource": 28,
+      "tax_ratio_raw": 100,
+      "service_request_id": "7b24805e-2bfb-48bb-b2f5-6fdb77785552",
+      "service_revision": 1,
+      "quoted_total": 17802,
+      "maximum_total_fee": 45396,
+      "gold_before": 8004626,
+      "status": "pending",
+      "targets": [
+        {
+          "pocket_slot": 3,
+          "source_generation": 4,
+          "level": 38,
+          "fee": 8901,
+          "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+          "maximum_fee": 22698,
+          "status": "not_observed",
+          "be_sequence": null,
+          "a4_sequence": null,
+          "gold_before": null,
+          "gold_after": null,
+          "observed_debit": null
+        },
+        {
+          "pocket_slot": 4,
+          "source_generation": 5,
+          "level": 38,
+          "fee": 8901,
+          "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+          "maximum_fee": 22698,
+          "status": "not_observed",
+          "be_sequence": null,
+          "a4_sequence": null,
+          "gold_before": null,
+          "gold_after": null,
+          "observed_debit": null
+        }
+      ],
+      "observed_gold": 8004626,
+      "confirmed_total_fee": 0,
+      "pending_gold": null,
+      "partial_observed": false
+    },
+    {
+      "kind": "pet_revive_all",
+      "request_id": "e5d66c09-d84c-462a-8b79-62609623ff29",
+      "epoch": 784,
+      "npc": 6,
+      "resource": 28,
+      "tax_ratio_raw": 100,
+      "service_request_id": "7b24805e-2bfb-48bb-b2f5-6fdb77785552",
+      "service_revision": 1,
+      "quoted_total": 17802,
+      "maximum_total_fee": 45396,
+      "gold_before": 8004626,
+      "status": "pending",
+      "targets": [
+        {
+          "pocket_slot": 3,
+          "source_generation": 4,
+          "level": 38,
+          "fee": 8901,
+          "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+          "maximum_fee": 22698,
+          "status": "not_observed",
+          "be_sequence": null,
+          "a4_sequence": null,
+          "gold_before": null,
+          "gold_after": null,
+          "observed_debit": null
+        },
+        {
+          "pocket_slot": 4,
+          "source_generation": 5,
+          "level": 38,
+          "fee": 8901,
+          "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+          "maximum_fee": 22698,
+          "status": "not_observed",
+          "be_sequence": null,
+          "a4_sequence": null,
+          "gold_before": null,
+          "gold_after": null,
+          "observed_debit": null
+        }
+      ],
+      "observed_gold": 7995725,
+      "confirmed_total_fee": 0,
+      "pending_gold": {
+        "sequence": 32,
+        "gold_before": 8004626,
+        "gold_after": 7995725
+      },
+      "partial_observed": false
+    },
+    {
+      "kind": "pet_revive_all",
+      "request_id": "e5d66c09-d84c-462a-8b79-62609623ff29",
+      "epoch": 784,
+      "npc": 6,
+      "resource": 28,
+      "tax_ratio_raw": 100,
+      "service_request_id": "7b24805e-2bfb-48bb-b2f5-6fdb77785552",
+      "service_revision": 1,
+      "quoted_total": 17802,
+      "maximum_total_fee": 45396,
+      "gold_before": 8004626,
+      "status": "pending",
+      "targets": [
+        {
+          "pocket_slot": 3,
+          "source_generation": 4,
+          "level": 38,
+          "fee": 8901,
+          "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+          "maximum_fee": 22698,
+          "status": "confirmed",
+          "be_sequence": 32,
+          "a4_sequence": 33,
+          "gold_before": 8004626,
+          "gold_after": 7995725,
+          "observed_debit": 8901
+        },
+        {
+          "pocket_slot": 4,
+          "source_generation": 5,
+          "level": 38,
+          "fee": 8901,
+          "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+          "maximum_fee": 22698,
+          "status": "not_observed",
+          "be_sequence": null,
+          "a4_sequence": null,
+          "gold_before": null,
+          "gold_after": null,
+          "observed_debit": null
+        }
+      ],
+      "observed_gold": 7995725,
+      "confirmed_total_fee": 8901,
+      "pending_gold": null,
+      "partial_observed": true
+    },
+    {
+      "kind": "pet_revive_all",
+      "request_id": "e5d66c09-d84c-462a-8b79-62609623ff29",
+      "epoch": 784,
+      "npc": 6,
+      "resource": 28,
+      "tax_ratio_raw": 100,
+      "service_request_id": "7b24805e-2bfb-48bb-b2f5-6fdb77785552",
+      "service_revision": 1,
+      "quoted_total": 17802,
+      "maximum_total_fee": 45396,
+      "gold_before": 8004626,
+      "status": "pending",
+      "targets": [
+        {
+          "pocket_slot": 3,
+          "source_generation": 4,
+          "level": 38,
+          "fee": 8901,
+          "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+          "maximum_fee": 22698,
+          "status": "confirmed",
+          "be_sequence": 32,
+          "a4_sequence": 33,
+          "gold_before": 8004626,
+          "gold_after": 7995725,
+          "observed_debit": 8901
+        },
+        {
+          "pocket_slot": 4,
+          "source_generation": 5,
+          "level": 38,
+          "fee": 8901,
+          "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+          "maximum_fee": 22698,
+          "status": "not_observed",
+          "be_sequence": null,
+          "a4_sequence": null,
+          "gold_before": null,
+          "gold_after": null,
+          "observed_debit": null
+        }
+      ],
+      "observed_gold": 7986824,
+      "confirmed_total_fee": 8901,
+      "pending_gold": {
+        "sequence": 34,
+        "gold_before": 7995725,
+        "gold_after": 7986824
+      },
+      "partial_observed": true
+    },
+    {
+      "kind": "pet_revive_all",
+      "request_id": "e5d66c09-d84c-462a-8b79-62609623ff29",
+      "epoch": 784,
+      "npc": 6,
+      "resource": 28,
+      "tax_ratio_raw": 100,
+      "service_request_id": "7b24805e-2bfb-48bb-b2f5-6fdb77785552",
+      "service_revision": 1,
+      "quoted_total": 17802,
+      "maximum_total_fee": 45396,
+      "gold_before": 8004626,
+      "status": "confirmed",
+      "targets": [
+        {
+          "pocket_slot": 3,
+          "source_generation": 4,
+          "level": 38,
+          "fee": 8901,
+          "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+          "maximum_fee": 22698,
+          "status": "confirmed",
+          "be_sequence": 32,
+          "a4_sequence": 33,
+          "gold_before": 8004626,
+          "gold_after": 7995725,
+          "observed_debit": 8901
+        },
+        {
+          "pocket_slot": 4,
+          "source_generation": 5,
+          "level": 38,
+          "fee": 8901,
+          "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+          "maximum_fee": 22698,
+          "status": "confirmed",
+          "be_sequence": 34,
+          "a4_sequence": 35,
+          "gold_before": 7995725,
+          "gold_after": 7986824,
+          "observed_debit": 8901
+        }
+      ],
+      "observed_gold": 7986824,
+      "confirmed_total_fee": 17802,
+      "pending_gold": null,
+      "partial_observed": false
+    }
+  ],
+  "sse_raw_bindings": [
+    {
+      "raw": {
+        "epoch": 784,
+        "received_ms": 2288226327.634208,
+        "data": "be4d017a00"
+      },
+      "sequence": 32,
+      "gold_event": 114,
+      "progress_event": 115
+    },
+    {
+      "raw": {
+        "epoch": 784,
+        "received_ms": 2288226344.45425,
+        "data": "a403"
+      },
+      "sequence": 33,
+      "owner_event": 116,
+      "progress_event": 117
+    },
+    {
+      "raw": {
+        "epoch": 784,
+        "received_ms": 2288226346.853125,
+        "data": "be88de7900"
+      },
+      "sequence": 34,
+      "gold_event": 118,
+      "progress_event": 119
+    },
+    {
+      "raw": {
+        "epoch": 784,
+        "received_ms": 2288226348.757958,
+        "data": "a404"
+      },
+      "sequence": 35,
+      "owner_event": 120,
+      "progress_event": 121
+    }
+  ],
+  "asset_evidence": [
+    {
+      "step": "bulk_revive_fresh",
+      "epoch": 784,
+      "evidence": {
+        "pet_wire_changes": [],
+        "timers": [],
+        "differences": [],
+        "owner_stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          73,
+          15,
+          73,
+          15
+        ]
+      }
+    },
+    {
+      "step": "bulk_move_0",
+      "epoch": 784,
+      "evidence": {
+        "pet_wire_changes": [],
+        "timers": [],
+        "differences": [],
+        "owner_stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          73,
+          15,
+          73,
+          15
+        ]
+      }
+    },
+    {
+      "step": "bulk_before_open",
+      "epoch": 784,
+      "evidence": {
+        "pet_wire_changes": [],
+        "timers": [],
+        "differences": [],
+        "owner_stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          73,
+          15,
+          73,
+          15
+        ]
+      }
+    },
+    {
+      "step": "bulk_service",
+      "epoch": 784,
+      "evidence": {
+        "pet_wire_changes": [],
+        "timers": [],
+        "differences": [],
+        "owner_stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          73,
+          15,
+          73,
+          15
+        ]
+      }
+    },
+    {
+      "step": "bulk_cancelled",
+      "epoch": 784,
+      "evidence": {
+        "pet_wire_changes": [],
+        "timers": [],
+        "differences": [],
+        "owner_stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          73,
+          15,
+          73,
+          15
+        ]
+      }
+    },
+    {
+      "step": "bulk_before_confirm",
+      "epoch": 784,
+      "evidence": {
+        "pet_wire_changes": [],
+        "timers": [],
+        "differences": [],
+        "owner_stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          73,
+          15,
+          73,
+          15
+        ]
+      }
+    },
+    {
+      "step": "bulk_result",
+      "epoch": 784,
+      "evidence": {
+        "pet_wire_changes": [],
+        "timers": [],
+        "differences": [],
+        "owner_stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          73,
+          15,
+          73,
+          15
+        ]
+      }
+    },
+    {
+      "step": "bulk_confirmed_assets",
+      "epoch": 784,
+      "evidence": {
+        "pet_wire_changes": [],
+        "timers": [],
+        "differences": [],
+        "owner_stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          73,
+          15,
+          73,
+          15
+        ]
+      }
+    },
+    {
+      "step": "bulk_closed",
+      "epoch": 784,
+      "evidence": {
+        "pet_wire_changes": [],
+        "timers": [],
+        "differences": [],
+        "owner_stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          73,
+          15,
+          73,
+          15
+        ]
+      }
+    },
+    {
+      "step": "bulk_reload",
+      "epoch": 784,
+      "evidence": {
+        "pet_wire_changes": [],
+        "timers": [],
+        "differences": [],
+        "owner_stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          73,
+          15,
+          73,
+          15
+        ]
+      }
+    },
+    {
+      "step": "bulk_before_resync",
+      "epoch": 784,
+      "evidence": {
+        "pet_wire_changes": [],
+        "timers": [],
+        "differences": [],
+        "owner_stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          73,
+          15,
+          73,
+          15
+        ]
+      }
+    },
+    {
+      "step": "bulk_recovered",
+      "epoch": 785,
+      "evidence": {
+        "pet_wire_changes": [
+          {
+            "key": "1:3",
+            "before": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000100003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+            "after": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+            "before_sha256": "5dc64e0d28cfd2855f92c578b7216da5be23682169aa5596e40d37bad89ee0fa",
+            "after_sha256": "65cdb54ab4aec0ac12ba18f41733709d7db7edded78a7f440d1f3369dde45016",
+            "offsets": [
+              30
+            ],
+            "classification": "actual_new_entry_record_difference_not_full120B_identity"
+          },
+          {
+            "key": "1:4",
+            "before": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000100003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+            "after": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+            "before_sha256": "cddf7d380281067ed198c5244380ca97ce3f6ddc5869ac06f4995520433bad9c",
+            "after_sha256": "5d495a3b2626553c786d0c4be5c44345d2d2893830f720a92bb3894a7ed32ecf",
+            "offsets": [
+              30
+            ],
+            "classification": "actual_new_entry_record_difference_not_full120B_identity"
+          }
+        ],
+        "timers": [],
+        "differences": [],
+        "owner_stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          73,
+          15,
+          73,
+          15
+        ]
+      }
+    },
+    {
+      "step": "bulk_recovered_assets",
+      "epoch": 785,
+      "evidence": {
+        "pet_wire_changes": [
+          {
+            "key": "1:3",
+            "before": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000100003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+            "after": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+            "before_sha256": "5dc64e0d28cfd2855f92c578b7216da5be23682169aa5596e40d37bad89ee0fa",
+            "after_sha256": "65cdb54ab4aec0ac12ba18f41733709d7db7edded78a7f440d1f3369dde45016",
+            "offsets": [
+              30
+            ],
+            "classification": "actual_new_entry_record_difference_not_full120B_identity"
+          },
+          {
+            "key": "1:4",
+            "before": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000100003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+            "after": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+            "before_sha256": "cddf7d380281067ed198c5244380ca97ce3f6ddc5869ac06f4995520433bad9c",
+            "after_sha256": "5d495a3b2626553c786d0c4be5c44345d2d2893830f720a92bb3894a7ed32ecf",
+            "offsets": [
+              30
+            ],
+            "classification": "actual_new_entry_record_difference_not_full120B_identity"
+          }
+        ],
+        "timers": [],
+        "differences": [],
+        "owner_stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          73,
+          15,
+          73,
+          15
+        ]
+      }
+    },
+    {
+      "step": "bulk_before_close",
+      "epoch": 785,
+      "evidence": {
+        "pet_wire_changes": [
+          {
+            "key": "1:3",
+            "before": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000100003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+            "after": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+            "before_sha256": "5dc64e0d28cfd2855f92c578b7216da5be23682169aa5596e40d37bad89ee0fa",
+            "after_sha256": "65cdb54ab4aec0ac12ba18f41733709d7db7edded78a7f440d1f3369dde45016",
+            "offsets": [
+              30
+            ],
+            "classification": "actual_new_entry_record_difference_not_full120B_identity"
+          },
+          {
+            "key": "1:4",
+            "before": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000100003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+            "after": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+            "before_sha256": "cddf7d380281067ed198c5244380ca97ce3f6ddc5869ac06f4995520433bad9c",
+            "after_sha256": "5d495a3b2626553c786d0c4be5c44345d2d2893830f720a92bb3894a7ed32ecf",
+            "offsets": [
+              30
+            ],
+            "classification": "actual_new_entry_record_difference_not_full120B_identity"
+          }
+        ],
+        "timers": [],
+        "differences": [],
+        "owner_stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          73,
+          15,
+          73,
+          15
+        ]
+      }
+    }
+  ],
+  "recovered_pet_wire_changes": [
+    {
+      "slot": 0,
+      "resource": 269,
+      "level": 16,
+      "offsets": [],
+      "before_raw_hash": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b",
+      "after_raw_hash": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b",
+      "before_stats": [
+        0,
+        23,
+        27,
+        30,
+        23,
+        4,
+        4,
+        4,
+        12,
+        11,
+        6,
+        26,
+        116,
+        33
+      ],
+      "after_stats": [
+        0,
+        23,
+        27,
+        30,
+        23,
+        4,
+        4,
+        4,
+        12,
+        11,
+        6,
+        26,
+        116,
+        33
+      ],
+      "before_variant": 0,
+      "after_variant": 0
+    },
+    {
+      "slot": 1,
+      "resource": 208,
+      "level": 20,
+      "offsets": [],
+      "before_raw_hash": "64f44eba5b5e1329500754c9a432b83fd27505a927d773191988ba42cf00988b",
+      "after_raw_hash": "64f44eba5b5e1329500754c9a432b83fd27505a927d773191988ba42cf00988b",
+      "before_stats": [
+        0,
+        28,
+        16,
+        40,
+        48,
+        4,
+        4,
+        5,
+        15,
+        12,
+        182,
+        58,
+        182,
+        58
+      ],
+      "after_stats": [
+        0,
+        28,
+        16,
+        40,
+        48,
+        4,
+        4,
+        5,
+        15,
+        12,
+        182,
+        58,
+        182,
+        58
+      ],
+      "before_variant": 0,
+      "after_variant": 0
+    },
+    {
+      "slot": 2,
+      "resource": 208,
+      "level": 16,
+      "offsets": [],
+      "before_raw_hash": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca",
+      "after_raw_hash": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca",
+      "before_stats": [
+        0,
+        23,
+        12,
+        36,
+        25,
+        4,
+        4,
+        4,
+        12,
+        24,
+        121,
+        35,
+        121,
+        35
+      ],
+      "after_stats": [
+        0,
+        23,
+        12,
+        36,
+        25,
+        4,
+        4,
+        4,
+        12,
+        24,
+        121,
+        35,
+        121,
+        35
+      ],
+      "before_variant": 0,
+      "after_variant": 0
+    },
+    {
+      "slot": 3,
+      "resource": 341,
+      "level": 38,
+      "offsets": [
+        30
+      ],
+      "before_raw_hash": "5dc64e0d28cfd2855f92c578b7216da5be23682169aa5596e40d37bad89ee0fa",
+      "after_raw_hash": "65cdb54ab4aec0ac12ba18f41733709d7db7edded78a7f440d1f3369dde45016",
+      "before_stats": [
+        0,
+        60,
+        28,
+        96,
+        64,
+        8,
+        8,
+        9,
+        36,
+        54,
+        606,
+        74,
+        606,
+        74
+      ],
+      "after_stats": [
+        0,
+        60,
+        28,
+        96,
+        64,
+        8,
+        8,
+        9,
+        36,
+        54,
+        606,
+        74,
+        606,
+        74
+      ],
+      "before_variant": 1,
+      "after_variant": 0
+    },
+    {
+      "slot": 4,
+      "resource": 327,
+      "level": 38,
+      "offsets": [
+        30
+      ],
+      "before_raw_hash": "cddf7d380281067ed198c5244380ca97ce3f6ddc5869ac06f4995520433bad9c",
+      "after_raw_hash": "5d495a3b2626553c786d0c4be5c44345d2d2893830f720a92bb3894a7ed32ecf",
+      "before_stats": [
+        0,
+        60,
+        28,
+        129,
+        58,
+        8,
+        8,
+        9,
+        36,
+        16,
+        699,
+        68,
+        699,
+        68
+      ],
+      "after_stats": [
+        0,
+        60,
+        28,
+        129,
+        58,
+        8,
+        8,
+        9,
+        36,
+        16,
+        699,
+        68,
+        699,
+        68
+      ],
+      "before_variant": 1,
+      "after_variant": 0
+    },
+    {
+      "slot": 5,
+      "resource": 278,
+      "level": 35,
+      "offsets": [],
+      "before_raw_hash": "8c852a54b6a53c864f89ed62f0fc59605980179ee7ba4badedb9d333be8a13df",
+      "after_raw_hash": "8c852a54b6a53c864f89ed62f0fc59605980179ee7ba4badedb9d333be8a13df",
+      "before_stats": [
+        0,
+        92,
+        29,
+        83,
+        55,
+        7,
+        7,
+        8,
+        32,
+        14,
+        610,
+        65,
+        610,
+        65
+      ],
+      "after_stats": [
+        0,
+        92,
+        29,
+        83,
+        55,
+        7,
+        7,
+        8,
+        32,
+        14,
+        610,
+        65,
+        610,
+        65
+      ],
+      "before_variant": 0,
+      "after_variant": 0
+    }
+  ],
+  "entry_before": {
+    "epoch": 784,
+    "owner66": {
+      "entity_id": 22,
+      "name": "1707120702",
+      "type": 0,
+      "cell": [
+        105,
+        106
+      ],
+      "level": 20,
+      "gold": 8004626,
+      "experience": "65639",
+      "base_experience": "65136",
+      "next_experience": "81751",
+      "free_points": 74,
+      "nickname": 1,
+      "budget": 4,
+      "stats": [
+        0,
+        17,
+        5,
+        15,
+        5,
+        3,
+        3,
+        1,
+        5,
+        0,
+        73,
+        15,
+        73,
+        15
+      ],
+      "color": 8569,
+      "appearance": 0,
+      "guild": {
+        "id": 0,
+        "name": "",
+        "rank": 0
+      },
+      "effects": []
+    },
+    "pets67": 6,
+    "full68": true,
+    "lifecycle_revision": 6,
+    "raw_prefix": [
+      {
+        "epoch": 784,
+        "received_ms": 2288222942.572,
+        "data": "660670f21a160031373037313230373032006865003900696a140012247a007921670001000000000070fe000000000000573f010000000000040000110005000f0005000300030001000500000049000f0049000f000000000000000000000000000000000000004a000100000002010000000000000000"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288222987.4375,
+        "data": "430200010002020002"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288222988.785625,
+        "data": "6701000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288222993.618291,
+        "data": "670101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001400fd1e01000000000070fe000000000000573f0100000000000300001c001000280030000400040005000f000c00b6003a00b6003a000400d2dab3b0000000000000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288222995.109625,
+        "data": "670102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288222996.454833,
+        "data": "6701035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000100003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288222997.708375,
+        "data": "6701044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000100003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288222998.981958,
+        "data": "6701051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288223000.267833,
+        "data": "681200862001000000302a000000000191216200000000000000000002b31f07000000000000000000031117010000000000000000000410170100000000000000000005121701000000000000000000061317010000000000000000000714170100000000000000000008141701000000000000000000091517010000000000000000000a1517010000000000000000000b1617010001010000000000000cc900010001010000000000000ec900010001020000000000000fc9000100000000000000000010c9000100000000000000000011c90001000000000000000000123f010300000000000000000000"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288223001.571541,
+        "data": "4a040102080000000000020103000000000004000000000000000800000000000000",
+        "redactions": [
+          {
+            "offset": 6,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 14,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 22,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 30,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          }
+        ]
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288223002.864208,
+        "data": "460800",
+        "redactions": []
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288223002.864208,
+        "data": "460800"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288223004.203875,
+        "data": "440a0000020000000000000000000000000000000000"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288223040.70975,
+        "data": "6a40a0210400615f0100000000000001"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288223060.272875,
+        "data": "6ab0a1a17a00765d0100000000000001"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288223074.17975,
+        "data": "6a60a0c10800795f0100000000000001"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288223087.2955,
+        "data": "6ac8a10190007b5f0100000000000001"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288223100.247625,
+        "data": "6a18a041010061620100000000000001"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288223113.327083,
+        "data": "6a70a0010a0061650100000000000001"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288223126.090666,
+        "data": "6a38a001040067680100000000000001"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288223139.056333,
+        "data": "6a58a021070061680100000000000001"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288223151.987666,
+        "data": "6a80a0410b0064680100000000000001"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288223164.74025,
+        "data": "6a10a02101006a680100000000000001"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288223177.542,
+        "data": "6a30a0810300776c0100000000000001"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288223190.182166,
+        "data": "6a48a1212f007f6f0100000000000001"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288223203.711458,
+        "data": "6af0a061210059760100000000000001"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288223216.798083,
+        "data": "6a58a1c15c006c770100000000000001"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288223229.855583,
+        "data": "6a88a0610b0072720100000000000001"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288223242.97475,
+        "data": "6ae8a121c5007f740100000000000001"
+      },
+      {
+        "epoch": 784,
+        "received_ms": 2288223256.198125,
+        "data": "6ad0a1219000697b0100000000000001"
+      }
+    ]
+  },
+  "entry_after": {
+    "epoch": 785,
+    "owner66": {
+      "entity_id": 22,
+      "name": "1707120702",
+      "type": 0,
+      "cell": [
+        105,
+        106
+      ],
+      "level": 20,
+      "gold": 7986824,
+      "experience": "65639",
+      "base_experience": "65136",
+      "next_experience": "81751",
+      "free_points": 74,
+      "nickname": 1,
+      "budget": 4,
+      "stats": [
+        0,
+        17,
+        5,
+        15,
+        5,
+        3,
+        3,
+        1,
+        5,
+        0,
+        73,
+        15,
+        73,
+        15
+      ],
+      "color": 8569,
+      "appearance": 0,
+      "guild": {
+        "id": 0,
+        "name": "",
+        "rank": 0
+      },
+      "effects": []
+    },
+    "pets67": 6,
+    "full68": true,
+    "lifecycle_revision": 6,
+    "raw_prefix": [
+      {
+        "epoch": 785,
+        "received_ms": 2288230512.54925,
+        "data": "668b8df21a160031373037313230373032006865003900696a140088de79007921670001000000000070fe000000000000573f010000000000040000110005000f0005000300030001000500000049000f0049000f000000000000000000000000000000000000004a000100000002010000000000000000"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230555.839875,
+        "data": "430200010002020002"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230557.07925,
+        "data": "6701000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230561.793041,
+        "data": "670101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001400fd1e01000000000070fe000000000000573f0100000000000300001c001000280030000400040005000f000c00b6003a00b6003a000400d2dab3b0000000000000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230563.300083,
+        "data": "670102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230564.582625,
+        "data": "6701035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230566.0015,
+        "data": "6701044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230567.269791,
+        "data": "6701051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230568.470541,
+        "data": "681200862001000000302a000000000191216200000000000000000002b31f07000000000000000000031117010000000000000000000410170100000000000000000005121701000000000000000000061317010000000000000000000714170100000000000000000008141701000000000000000000091517010000000000000000000a1517010000000000000000000b1617010001010000000000000cc900010001010000000000000ec900010001020000000000000fc9000100000000000000000010c9000100000000000000000011c90001000000000000000000123f010300000000000000000000"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230569.609708,
+        "data": "4a040102080000000000020103000000000004000000000000000800000000000000",
+        "redactions": [
+          {
+            "offset": 6,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 14,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 22,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 30,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          }
+        ]
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230570.637958,
+        "data": "460800",
+        "redactions": []
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230570.637958,
+        "data": "460800"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230571.680125,
+        "data": "440a0000020000000000000000000000000000000000"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230616.4145,
+        "data": "6a40a0210400615f0100000000000001"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230629.634583,
+        "data": "6ab0a1a17a00765d0100000000000001"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230642.787958,
+        "data": "6a60a0c10800795f0100000000000001"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230655.782833,
+        "data": "6ac8a10190007b5f0100000000000001"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230668.426916,
+        "data": "6a18a041010061620100000000000001"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230680.90925,
+        "data": "6a70a0010a0061650100000000000001"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230693.568708,
+        "data": "6a38a001040067680100000000000001"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230706.048833,
+        "data": "6a58a021070061680100000000000001"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230718.711958,
+        "data": "6a80a0410b0064680100000000000001"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230731.5255,
+        "data": "6a10a02101006a680100000000000001"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230744.885375,
+        "data": "6a30a0810300776c0100000000000001"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230757.919333,
+        "data": "6a48a1212f007f6f0100000000000001"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230770.895166,
+        "data": "6af0a061210059760100000000000001"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230783.772416,
+        "data": "6a58a1c15c006c770100000000000001"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230796.695708,
+        "data": "6a88a0610b0072720100000000000001"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230809.696416,
+        "data": "6ae8a121c5007f740100000000000001"
+      },
+      {
+        "epoch": 785,
+        "received_ms": 2288230823.015458,
+        "data": "6ad0a1219000697b0100000000000001"
+      }
+    ]
+  },
+  "auth_proof": {
+    "accepted": true,
+    "epoch": 785,
+    "retry": 1,
+    "extra_used": false,
+    "actual_closes": {
+      "784": {
+        "epoch": 784,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      }
+    },
+    "manager_results": [
+      {
+        "epoch": 785,
+        "id": 156,
+        "result": 1
+      }
+    ],
+    "predecessor_close": {
+      "epoch": 784,
+      "complete": true,
+      "roles": [
+        "login",
+        "manager",
+        "zone"
+      ]
+    },
+    "goal": "online"
+  },
+  "metadata": [
+    {
+      "id": 5,
+      "type": "phase",
+      "bridge_ms": 2288222238.646041,
+      "epoch": 784,
+      "phase": "login",
+      "retry": 0
+    },
+    {
+      "id": 7,
+      "type": "protocol",
+      "bridge_ms": 2288222241.338333,
+      "epoch": 784,
+      "direction": "send",
+      "role": "login",
+      "opcode": 10,
+      "bytes": 5
+    },
+    {
+      "id": 8,
+      "type": "protocol",
+      "bridge_ms": 2288222258.279708,
+      "epoch": 784,
+      "direction": "receive",
+      "role": "login",
+      "opcode": 11,
+      "bytes": 1
+    },
+    {
+      "id": 9,
+      "type": "protocol",
+      "bridge_ms": 2288222258.586875,
+      "epoch": 784,
+      "direction": "send",
+      "role": "login",
+      "opcode": 21,
+      "bytes": 55
+    },
+    {
+      "id": 10,
+      "type": "protocol",
+      "bridge_ms": 2288222281.555083,
+      "epoch": 784,
+      "direction": "receive",
+      "role": "login",
+      "opcode": 22,
+      "bytes": 41
+    },
+    {
+      "id": 11,
+      "type": "protocol",
+      "bridge_ms": 2288222281.874541,
+      "epoch": 784,
+      "direction": "send",
+      "role": "login",
+      "opcode": 27,
+      "bytes": 2
+    },
+    {
+      "id": 12,
+      "type": "protocol",
+      "bridge_ms": 2288222296.222291,
+      "epoch": 784,
+      "direction": "receive",
+      "role": "login",
+      "opcode": 28,
+      "bytes": 9
+    },
+    {
+      "id": 17,
+      "type": "phase",
+      "bridge_ms": 2288222297.0795,
+      "epoch": 784,
+      "phase": "characters",
+      "retry": 0
+    },
+    {
+      "id": 18,
+      "type": "protocol",
+      "bridge_ms": 2288222297.726875,
+      "epoch": 784,
+      "direction": "send",
+      "role": "manager",
+      "opcode": 0,
+      "bytes": 45
+    },
+    {
+      "id": 19,
+      "type": "protocol",
+      "bridge_ms": 2288222350.068708,
+      "epoch": 784,
+      "direction": "receive",
+      "role": "manager",
+      "opcode": 7,
+      "bytes": 7
+    },
+    {
+      "id": 20,
+      "type": "protocol",
+      "bridge_ms": 2288222367.5355,
+      "epoch": 784,
+      "direction": "receive",
+      "role": "manager",
+      "opcode": 0,
+      "bytes": 2
+    },
+    {
+      "id": 21,
+      "type": "login_status",
+      "bridge_ms": 2288222367.767708,
+      "epoch": 784,
+      "stage": "manager_auth",
+      "shape": "valid",
+      "result": 1
+    },
+    {
+      "id": 22,
+      "type": "protocol",
+      "bridge_ms": 2288222367.87875,
+      "epoch": 784,
+      "direction": "send",
+      "role": "manager",
+      "opcode": 2,
+      "bytes": 1
+    },
+    {
+      "id": 23,
+      "type": "protocol",
+      "bridge_ms": 2288222421.52875,
+      "epoch": 784,
+      "direction": "receive",
+      "role": "manager",
+      "opcode": 2,
+      "bytes": 82
+    },
+    {
+      "id": 28,
+      "type": "phase",
+      "bridge_ms": 2288222422.920666,
+      "epoch": 784,
+      "phase": "selecting",
+      "retry": 0
+    },
+    {
+      "id": 30,
+      "type": "protocol",
+      "bridge_ms": 2288222440.123375,
+      "epoch": 784,
+      "direction": "receive",
+      "role": "manager",
+      "opcode": 9,
+      "bytes": 5
+    },
+    {
+      "id": 32,
+      "type": "protocol",
+      "bridge_ms": 2288222687.060833,
+      "epoch": 784,
+      "direction": "send",
+      "role": "manager",
+      "opcode": 6,
+      "bytes": 15
+    },
+    {
+      "id": 33,
+      "type": "protocol",
+      "bridge_ms": 2288222736.605875,
+      "epoch": 784,
+      "direction": "receive",
+      "role": "manager",
+      "opcode": 6,
+      "bytes": 13
+    },
+    {
+      "id": 39,
+      "type": "phase",
+      "bridge_ms": 2288222737.580083,
+      "epoch": 784,
+      "phase": "entering",
+      "retry": 0
+    },
+    {
+      "id": 40,
+      "type": "protocol",
+      "bridge_ms": 2288222750.150333,
+      "epoch": 784,
+      "direction": "receive",
+      "role": "zone",
+      "opcode": 101,
+      "bytes": 1
+    },
+    {
+      "id": 41,
+      "type": "protocol",
+      "bridge_ms": 2288222750.436666,
+      "epoch": 784,
+      "direction": "send",
+      "role": "zone",
+      "opcode": 100,
+      "bytes": 22
+    },
+    {
+      "id": 42,
+      "type": "protocol",
+      "bridge_ms": 2288222942.593875,
+      "epoch": 784,
+      "direction": "receive",
+      "role": "zone",
+      "opcode": 102,
+      "bytes": 120
+    },
+    {
+      "id": 73,
+      "type": "protocol",
+      "bridge_ms": 2288223005.961125,
+      "epoch": 784,
+      "direction": "send",
+      "role": "zone",
+      "opcode": 105,
+      "bytes": 1
+    },
+    {
+      "id": 75,
+      "type": "phase",
+      "bridge_ms": 2288223009.934875,
+      "epoch": 784,
+      "phase": "online",
+      "retry": 0
+    },
+    {
+      "id": 129,
+      "type": "phase",
+      "bridge_ms": 2288228843.600916,
+      "epoch": 784,
+      "phase": "reconnecting",
+      "retry": 0,
+      "reason": "Requested authoritative position resync"
+    },
+    {
+      "id": 134,
+      "type": "phase",
+      "bridge_ms": 2288228845.278291,
+      "epoch": 784,
+      "phase": "reconnecting",
+      "retry": 1,
+      "reason": "IncompleteReadError",
+      "attempt": 1
+    },
+    {
+      "id": 141,
+      "type": "phase",
+      "bridge_ms": 2288229891.159875,
+      "epoch": 785,
+      "phase": "login",
+      "retry": 1
+    },
+    {
+      "id": 142,
+      "type": "protocol",
+      "bridge_ms": 2288229894.496083,
+      "epoch": 785,
+      "direction": "send",
+      "role": "login",
+      "opcode": 10,
+      "bytes": 5
+    },
+    {
+      "id": 143,
+      "type": "protocol",
+      "bridge_ms": 2288229902.178583,
+      "epoch": 785,
+      "direction": "receive",
+      "role": "login",
+      "opcode": 11,
+      "bytes": 1
+    },
+    {
+      "id": 144,
+      "type": "protocol",
+      "bridge_ms": 2288229902.424708,
+      "epoch": 785,
+      "direction": "send",
+      "role": "login",
+      "opcode": 21,
+      "bytes": 55
+    },
+    {
+      "id": 145,
+      "type": "protocol",
+      "bridge_ms": 2288229929.698916,
+      "epoch": 785,
+      "direction": "receive",
+      "role": "login",
+      "opcode": 22,
+      "bytes": 41
+    },
+    {
+      "id": 146,
+      "type": "protocol",
+      "bridge_ms": 2288229930.015375,
+      "epoch": 785,
+      "direction": "send",
+      "role": "login",
+      "opcode": 27,
+      "bytes": 2
+    },
+    {
+      "id": 147,
+      "type": "protocol",
+      "bridge_ms": 2288229938.806,
+      "epoch": 785,
+      "direction": "receive",
+      "role": "login",
+      "opcode": 28,
+      "bytes": 9
+    },
+    {
+      "id": 152,
+      "type": "phase",
+      "bridge_ms": 2288229939.92325,
+      "epoch": 785,
+      "phase": "characters",
+      "retry": 1
+    },
+    {
+      "id": 153,
+      "type": "protocol",
+      "bridge_ms": 2288229940.811291,
+      "epoch": 785,
+      "direction": "send",
+      "role": "manager",
+      "opcode": 0,
+      "bytes": 45
+    },
+    {
+      "id": 154,
+      "type": "protocol",
+      "bridge_ms": 2288229970.389833,
+      "epoch": 785,
+      "direction": "receive",
+      "role": "manager",
+      "opcode": 7,
+      "bytes": 7
+    },
+    {
+      "id": 155,
+      "type": "protocol",
+      "bridge_ms": 2288229982.651541,
+      "epoch": 785,
+      "direction": "receive",
+      "role": "manager",
+      "opcode": 0,
+      "bytes": 2
+    },
+    {
+      "id": 156,
+      "type": "login_status",
+      "bridge_ms": 2288229982.871583,
+      "epoch": 785,
+      "stage": "manager_auth",
+      "shape": "valid",
+      "result": 1
+    },
+    {
+      "id": 157,
+      "type": "protocol",
+      "bridge_ms": 2288229982.98175,
+      "epoch": 785,
+      "direction": "send",
+      "role": "manager",
+      "opcode": 2,
+      "bytes": 1
+    },
+    {
+      "id": 158,
+      "type": "protocol",
+      "bridge_ms": 2288229997.946958,
+      "epoch": 785,
+      "direction": "receive",
+      "role": "manager",
+      "opcode": 2,
+      "bytes": 82
+    },
+    {
+      "id": 159,
+      "type": "protocol",
+      "bridge_ms": 2288229998.595208,
+      "epoch": 785,
+      "direction": "send",
+      "role": "manager",
+      "opcode": 6,
+      "bytes": 15
+    },
+    {
+      "id": 160,
+      "type": "protocol",
+      "bridge_ms": 2288230002.851916,
+      "epoch": 785,
+      "direction": "receive",
+      "role": "manager",
+      "opcode": 9,
+      "bytes": 5
+    },
+    {
+      "id": 161,
+      "type": "protocol",
+      "bridge_ms": 2288230015.437666,
+      "epoch": 785,
+      "direction": "receive",
+      "role": "manager",
+      "opcode": 6,
+      "bytes": 13
+    },
+    {
+      "id": 167,
+      "type": "phase",
+      "bridge_ms": 2288230017.042041,
+      "epoch": 785,
+      "phase": "entering",
+      "retry": 1
+    },
+    {
+      "id": 168,
+      "type": "protocol",
+      "bridge_ms": 2288230029.144,
+      "epoch": 785,
+      "direction": "receive",
+      "role": "zone",
+      "opcode": 101,
+      "bytes": 1
+    },
+    {
+      "id": 169,
+      "type": "protocol",
+      "bridge_ms": 2288230029.441375,
+      "epoch": 785,
+      "direction": "send",
+      "role": "zone",
+      "opcode": 100,
+      "bytes": 22
+    },
+    {
+      "id": 170,
+      "type": "protocol",
+      "bridge_ms": 2288230512.566958,
+      "epoch": 785,
+      "direction": "receive",
+      "role": "zone",
+      "opcode": 102,
+      "bytes": 120
+    },
+    {
+      "id": 195,
+      "type": "protocol",
+      "bridge_ms": 2288230573.654416,
+      "epoch": 785,
+      "direction": "send",
+      "role": "zone",
+      "opcode": 105,
+      "bytes": 1
+    },
+    {
+      "id": 197,
+      "type": "phase",
+      "bridge_ms": 2288230577.751833,
+      "epoch": 785,
+      "phase": "online",
+      "retry": 1
+    },
+    {
+      "id": 239,
+      "type": "phase",
+      "bridge_ms": 2288232626.035333,
+      "epoch": 786,
+      "phase": "offline",
+      "retry": 1
+    }
+  ],
+  "normal_close": {
+    "epoch": 785,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "duration_seconds": 12.742303,
+  "lease_seconds": 600,
+  "body_utf8_bytes": 7468,
+  "raw_outbound_c7_captured": false,
+  "sequence_source": "actual SSE pending_gold and owner_pets.sequence; raw capture itself lacks absolute RX seq",
+  "visual_review": "preview two targets 17802/45396/current8004626; confirmed two8901/2of2/current7986824; original PNGs inspected"
+}

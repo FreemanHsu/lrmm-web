@@ -1,0 +1,8 @@
+{
+  "gateway/bridge.py": "6d2730376b1bef151cdf3d5c5dd5572af81a58f40ca8e7d8352d86fe9c875100",
+  "tests/unit/test_bulk_revive_http.py": "c50cde5ed618c42a7bb7c277bdd3820e90e0fecefe289f6bbe8cd4a0b08d8965",
+  "docs/tasks/T1122-bulk-http-body.md": "55c82cec74dbcccc9362e0f04d49dead640894aa85dd1e83252a449903689f48",
+  "var/t1122/after-fix.log": "814efd4475f789cd4a33aa7d87e2c49a623159316a346cfd86027f934b5e9cec",
+  "var/t1122/before-fix.log": "5bae0cfeee63ec4af24876bf05df99e43bef6c132ce851856bb12ad0833a94f0",
+  "var/t1122/proof.json": "61a0f561fbbeadb3878b7ca87d91f19d01b47bc176c63051a2337118d94a404e"
+}
