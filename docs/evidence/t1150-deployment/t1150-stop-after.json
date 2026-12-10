@@ -1,0 +1,26 @@
+{
+  "status": "own_runtime_closed_and_ports_free",
+  "verified_at_utc": "2026-12-10T02:08:42.306074+00:00",
+  "before_sha256": "0db86edd03febe003a1894136cada970d5993b99f39e2e657aa7aab834bccace",
+  "processes": {
+    "gateway": {
+      "pid": 81017,
+      "lstart": "Thu Dec 10 09:23:43 2026",
+      "cwd": "/Users/jun/Repos/lrmm-web",
+      "expected_argv_verified": true
+    },
+    "ssh": {
+      "pid": 81016,
+      "lstart": "Thu Dec 10 09:23:43 2026",
+      "cwd": "/Users/jun/Repos/lrmm-web",
+      "expected_argv_verified": true
+    }
+  },
+  "ports": [
+    18800,
+    34005,
+    33286,
+    33167,
+    33168
+  ]
+}
