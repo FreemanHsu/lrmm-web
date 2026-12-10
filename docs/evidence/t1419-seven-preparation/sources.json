@@ -1,0 +1,21 @@
+{
+  "docs/tasks/T1422-first-learning-seven.md": "016616eadd69c19939bfd689c3d19bde636757fd80e73990eb60edb2e5a539c2",
+  "docs/evidence/t1403-preparation/REVIEW.md": "4dd48a005bc3de82749e49d8409e244821562415a21851d268b2518bdae26d89",
+  "docs/tasks/T700-skill-learning-family.md": "e11aeb1eaaa4f43a071e77dc38039f910c7c738cf0ea37cfe2a72324d454911f",
+  "docs/tasks/T703-learning-family-integration.md": "0c3434621f337eff2994d224062c2d8a0f8d40edb47899158f1e80cf37ef20bf",
+  "docs/tasks/T1360-counter-learning-root.md": "91b2c07517dedd6d21c1d869bc599b7d85058cb6597585450782c6330831b8d6",
+  "docs/tasks/T1364-counter-learning-selected-save.md": "36363795a58944cdd806f3f4e1b0c1ef820ea9bac96c578b775939601bb2f6cc",
+  "tests/browser/test_return_scroll_live.py": "ad6e890cc77492b386c6c1285ec5a8d4fa44ca4be362cc4e3b448d701aff74f2",
+  "tests/browser/dye807_assets.py": "5503c71ddd1b80a05978a61091b2ade32ce62b52cd87cb795d4b2c4a9b29c81d",
+  "tests/browser/counter_learning_assets.py": "1a941c4b07804b9684bd286b4d2b828d4de902bba347fbfbba643380907436f8",
+  "tests/browser/test_area_stun_live.py": "3c907a5b7345bcee6029a231a35f282f93860eb9ebe3b6b0810231ef37c757dd",
+  "tests/browser/live_owned_session.py": "d2a02a9376dd9780e40ec4a5739e3873d901e8b7fbac6eeab70dc7d123e5f4fd",
+  "gateway/return_scroll.py": "f9435814ce8b36ea336e743cfea9e521f92a5a47cb0fe39216599750db8b1f1d",
+  "gateway/return_scroll_profiles.py": "b2d9a8fbb79a4130e8e9237693f08db408218d7a5ae9298e6b2298af25becf14",
+  "gateway/return_scroll_session.py": "33498bb557d89ed63198cacdf17e00fc7fa4b8e7315a3291b102956748bf70c3",
+  "var/t1360_counter_learning.py": "88983ef5045b57b409ae723101684c1105dca7a010173de814b93a60d06b1e3c",
+  "var/t1170_root_runner01.py": "ca3a1bb6b75aeb7ab965621d36df93a10ee34ffac288a21f56781c0662924bcd",
+  "var/t1060_root_runner.py": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37",
+  "var/t1415/incremental-reviewed.py": "11a35951358d4bb70a10fc2b7b23fc574fcc610e868188fcd537d8b2b6b5e0c3",
+  "tests/unit/test_dye807_assets.py": "db44d6967ef226438a81deb12c8d544f920b72320511fd24f793a93e84a7f794"
+}

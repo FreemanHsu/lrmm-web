@@ -1,0 +1,62 @@
+{
+  "var/t1422_return.py": {
+    "sha256": "0adb647a1f78f9524b633d59337f7617184098f3a802bdf3552e395f327fda9b",
+    "bytes": 10509
+  },
+  "var/t1419/return-root.py": {
+    "sha256": "9dbfab747f728b6bc30a11755f96590ab00b605855f6993f642adc27d0a1c9ef",
+    "bytes": 11643
+  },
+  "var/t1419/return_assets.py": {
+    "sha256": "fc957dc465c25149de473436c36f66380a3c5c49a582906f01df2af380720a79",
+    "bytes": 9616
+  },
+  "var/t1422-return-pins.json": {
+    "sha256": "2e5ef329cf7a2da0aa2bedfcce6a6d82e389043fec2c0a280fd4ad2703f72034",
+    "bytes": 747
+  },
+  "docs/tasks/T1422-first-learning-seven.md": {
+    "sha256": "016616eadd69c19939bfd689c3d19bde636757fd80e73990eb60edb2e5a539c2",
+    "bytes": 2902
+  },
+  "var/t1060_root_runner.py": {
+    "sha256": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37",
+    "bytes": 56985
+  },
+  "tests/browser/test_return_scroll_live.py": {
+    "sha256": "ad6e890cc77492b386c6c1285ec5a8d4fa44ca4be362cc4e3b448d701aff74f2",
+    "bytes": 15253
+  },
+  "tests/browser/live_owned_session.py": {
+    "sha256": "d2a02a9376dd9780e40ec4a5739e3873d901e8b7fbac6eeab70dc7d123e5f4fd",
+    "bytes": 15960
+  },
+  "var/t1425/probe01.py": {
+    "sha256": "deb7cddaf1b3253ffef2965868fd63d19aa4ea58a2cef0bf17757a532360c260",
+    "bytes": 2593
+  },
+  "var/t1425/probe02.log": {
+    "sha256": "729b96727bff8d9a1cd98d6596cde501a21813205e99910af12078935a4e0d7f",
+    "bytes": 475
+  },
+  "var/t1425/root-reviewed01.py": {
+    "sha256": "0adb647a1f78f9524b633d59337f7617184098f3a802bdf3552e395f327fda9b",
+    "bytes": 10509
+  },
+  "var/t1425/probe01.log": {
+    "sha256": "423848250843714b97b0ec1e3174dddf4dcbee53b7815e042821a7e1c0a81a3d",
+    "bytes": 318
+  },
+  "var/t1425/probe02.py": {
+    "sha256": "1ad75aa2afc21dafc90769fdd9ed014bb2d7281ed38d3bf0e1e3b4bb8cb0e9ef",
+    "bytes": 3315
+  },
+  "var/t1425/REVIEW.md": {
+    "sha256": "1dcba4f95111d7f969be2e8f380e5661e4f2d4868622cb40510d5ee4ece5ae63",
+    "bytes": 4382
+  },
+  "var/t1425/checks02.json": {
+    "sha256": "729b96727bff8d9a1cd98d6596cde501a21813205e99910af12078935a4e0d7f",
+    "bytes": 475
+  }
+}

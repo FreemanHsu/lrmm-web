@@ -1,0 +1,15 @@
+{
+  "sources": {
+    "tools/check_learning_result_save.py": "e578c03af536b4d98fb4b54bdd64dd72726e5a0d0594aae2fb22b096b9485096",
+    "var/t1364_selected_save.py": "70602fcb22b12a052f5ab73a70fb59a66025ec6bfb5bff7b8dd82823e0ee0a8b",
+    "var/t1363/query.sql": "6879f451a909efbd49c628ace5c8b16babb8ce682d5ff42ac3846fdb97a15b22",
+    "var/t1363/matcher.py": "dd3e10be21b7fc2d4721b9bac2161467a41a9d9014dd369039d7fd7b74b8c263",
+    "var/t1363/metadata.json": "9b6fe32dded15917ddc9f2e1475a6279847c1693cc4fee9fdff36441a53eaad7",
+    "var/t1363/REVIEW.md": "ad63010edf0be4ffb72932824fe516a3faf9a00c68e42198eabbc6e29c0283d0",
+    "var/t1365/REVIEW.md": "cbf344c507388c8789131e09017276be7bb18ad5a842295878be20e33d4ca021",
+    "var/t1365/FINAL-ADDENDUM.md": "9ece44090e56cc3399852c8c276f75d4ddc8442098af1f8df498a4ca08ef685f",
+    "docs/tasks/T1422-first-learning-seven.md": "016616eadd69c19939bfd689c3d19bde636757fd80e73990eb60edb2e5a539c2"
+  },
+  "expected_rows_source_sha256": "8d5e9f8b539129dac2bffb5275f27c943a34eff0783f46e94dade136708342f6",
+  "query_string_sha256": "32505de9946feaedd990044cef020554c820b56f9b1b5e2f320f7ed0236b91a3"
+}

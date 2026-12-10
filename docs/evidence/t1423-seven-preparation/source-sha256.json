@@ -1,0 +1,70 @@
+{
+  "var/t1422_learning.py": {
+    "sha256": "8fc8b9c7db8a0d18bee93e2856cc096a007f89f819ba542bed6c31c6c5e7b89f",
+    "bytes": 22388
+  },
+  "var/t1360_counter_learning.py": {
+    "sha256": "88983ef5045b57b409ae723101684c1105dca7a010173de814b93a60d06b1e3c",
+    "bytes": 20853
+  },
+  "var/t1060_root_runner.py": {
+    "sha256": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37",
+    "bytes": 56985
+  },
+  "var/t1082_observe_slot2.py": {
+    "sha256": "3024448d5ae1b3b5d2207f4494afb9b21ec1586b3620334031b43513fd4ecaa4",
+    "bytes": 6266
+  },
+  "tests/browser/live_owned_session.py": {
+    "sha256": "d2a02a9376dd9780e40ec4a5739e3873d901e8b7fbac6eeab70dc7d123e5f4fd",
+    "bytes": 15960
+  },
+  "tests/browser/test_learning_playable_live.py": {
+    "sha256": "27cea7742893d65002552e2a08722102ba906cb1097743f2ef85e9d2d1d436c8",
+    "bytes": 30194
+  },
+  "tests/browser/counter_learning_assets.py": {
+    "sha256": "1a941c4b07804b9684bd286b4d2b828d4de902bba347fbfbba643380907436f8",
+    "bytes": 18895
+  },
+  "docs/tasks/T1422-first-learning-seven.md": {
+    "sha256": "016616eadd69c19939bfd689c3d19bde636757fd80e73990eb60edb2e5a539c2",
+    "bytes": 2902
+  },
+  "var/t1415/REVIEW.md": {
+    "sha256": "e73a45ab718c43ab9cdf843d8f48f6cd0fc6d93178d36d39553afee13589181f",
+    "bytes": 4713
+  },
+  "var/t1423/root-reviewed02.py": {
+    "sha256": "8fc8b9c7db8a0d18bee93e2856cc096a007f89f819ba542bed6c31c6c5e7b89f",
+    "bytes": 22388
+  },
+  "var/t1423/probe02.log": {
+    "sha256": "b82660fec4e0378a63e7fc35bbeb487835301eb02b47e40d22c895eb29108069",
+    "bytes": 810
+  },
+  "var/t1423/root-reviewed01.py": {
+    "sha256": "8fc8b9c7db8a0d18bee93e2856cc096a007f89f819ba542bed6c31c6c5e7b89f",
+    "bytes": 22388
+  },
+  "var/t1423/probe01.log": {
+    "sha256": "edfe99983f7daeeb34baddd825d2f083cf3961ce3e5cb932235bf36e4bbb282a",
+    "bytes": 303
+  },
+  "var/t1423/probe02.py": {
+    "sha256": "9c4a18e7e98f3bcaf4d6fbc6b6d25320d3ccbfc6ab5802920a3b9858151ba287",
+    "bytes": 7247
+  },
+  "var/t1423/probe.py": {
+    "sha256": "dee6531bb0db4ec63b03f9d62859693bf8239d16cb3a866672e79179d33c5dbc",
+    "bytes": 5821
+  },
+  "var/t1423/REVIEW.md": {
+    "sha256": "0b0134955e84911a86f9310ab2b45309cf47ff2354433b7e7d564c4683099124",
+    "bytes": 4346
+  },
+  "var/t1423/checks02.json": {
+    "sha256": "b82660fec4e0378a63e7fc35bbeb487835301eb02b47e40d22c895eb29108069",
+    "bytes": 810
+  }
+}

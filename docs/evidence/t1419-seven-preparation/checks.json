@@ -1,0 +1,33 @@
+{
+  "status": "offline_passed",
+  "actual_entry_only": {
+    "epoch": 860,
+    "report_sha256": "aeb8feab56282bba645ec55925da051e340cb968f8be38776714670f668a001b",
+    "raw_sha256": "c52f825afa33cde3e5112982882e40433063008f7c5833712f9ee8884121d55e"
+  },
+  "synthetic_return": {
+    "source98_to97": true,
+    "gold_unchanged": true,
+    "real_model_confirmed": true,
+    "six_raw_pets_only96_99_changes": true
+  },
+  "fresh057_zero_return": true,
+  "bad_case_rejections": [
+    "8326_raw_and_projection_changed",
+    "GP_raw_and_projection_changed",
+    "non057",
+    "unknown_send_key",
+    "bool_send_count",
+    "extra_write",
+    "wrong85_counter",
+    "missing85",
+    "duplicate85",
+    "changed_pet",
+    "changed_SP",
+    "extra_skill7",
+    "prior_receipt",
+    "wrong_retry"
+  ],
+  "consumption_without_handoff": "actual pure model unconfirmed; no retry",
+  "no_game_SQL_network_UI": true
+}
