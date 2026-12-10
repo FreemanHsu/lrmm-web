@@ -1,0 +1,99 @@
+test_actual75_required_and_no_invented_arrival_or_budget (test_dye807_assets.Dye807AssetsTests.test_actual75_required_and_no_invented_arrival_or_budget) ... ok
+test_all_old_assets_and_same_entry_raw_remain_exact (test_dye807_assets.Dye807AssetsTests.test_all_old_assets_and_same_entry_raw_remain_exact) ... ok
+test_archived849_complete_original_entry (test_dye807_assets.Dye807AssetsTests.test_archived849_complete_original_entry) ... ok
+test_bd_tail_before_new66_must_be_preserved_not_repaired_later (test_dye807_assets.Dye807AssetsTests.test_bd_tail_before_new66_must_be_preserved_not_repaired_later) ... FAIL
+test_missing_fc_or85_or_be_and_tampered_proof_fail (test_dye807_assets.Dye807AssetsTests.test_missing_fc_or85_or_be_and_tampered_proof_fail) ... FAIL
+test_real_models_complete_chain_both_dye_orders_and_recovery (test_dye807_assets.Dye807AssetsTests.test_real_models_complete_chain_both_dye_orders_and_recovery) ... 
+  test_real_models_complete_chain_both_dye_orders_and_recovery (test_dye807_assets.Dye807AssetsTests.test_real_models_complete_chain_both_dye_orders_and_recovery) (reverse=False) ... FAIL
+  test_real_models_complete_chain_both_dye_orders_and_recovery (test_dye807_assets.Dye807AssetsTests.test_real_models_complete_chain_both_dye_orders_and_recovery) (reverse=True) ... FAIL
+test_wrong_generation_missing_b0_and_unknown_requests_stop (test_dye807_assets.Dye807AssetsTests.test_wrong_generation_missing_b0_and_unknown_requests_stop) ... ok
+
+======================================================================
+FAIL: test_bd_tail_before_new66_must_be_preserved_not_repaired_later (test_dye807_assets.Dye807AssetsTests.test_bd_tail_before_new66_must_be_preserved_not_repaired_later)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1375/lrmm-web/tests/unit/test_dye807_assets.py", line 188, in test_bd_tail_before_new66_must_be_preserved_not_repaired_later
+    new,rows,req=transferred(tail,rows,req);guard.observe(new,rows,req)
+                                            ~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1375/lrmm-web/tests/browser/dye807_assets.py", line 193, in observe
+    proof=entry_proof(state,rows,moves.get(e,()))
+  File "/Users/jun/.codex/worktrees/t1375/lrmm-web/tests/browser/dye807_assets.py", line 133, in entry_proof
+    require(equal(parse_quest_snapshot(one(0x43)),w['quests']) and equal(skill_list(one(0x4a)),w['skills'])
+                                       ~~~^^^^^^
+  File "/Users/jun/.codex/worktrees/t1375/lrmm-web/tests/browser/dye807_assets.py", line 126, in one
+    found=[b for b in packets if b[0]==op];require(len(found)==1,'One complete entry '+hex(op));return found[0]
+                                           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1375/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: One complete entry 0x43
+
+======================================================================
+FAIL: test_missing_fc_or85_or_be_and_tampered_proof_fail (test_dye807_assets.Dye807AssetsTests.test_missing_fc_or85_or_be_and_tampered_proof_fail)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1375/lrmm-web/tests/unit/test_dye807_assets.py", line 154, in test_missing_fc_or85_or_be_and_tampered_proof_fail
+    guard,s,rows,req=chain()
+                     ~~~~~^^
+  File "/Users/jun/.codex/worktrees/t1375/lrmm-web/tests/unit/test_dye807_assets.py", line 131, in chain
+    t,raw,req=transferred(m,raw,req);guard.observe(t,raw,req)
+                                     ~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1375/lrmm-web/tests/browser/dye807_assets.py", line 193, in observe
+    proof=entry_proof(state,rows,moves.get(e,()))
+  File "/Users/jun/.codex/worktrees/t1375/lrmm-web/tests/browser/dye807_assets.py", line 133, in entry_proof
+    require(equal(parse_quest_snapshot(one(0x43)),w['quests']) and equal(skill_list(one(0x4a)),w['skills'])
+                                       ~~~^^^^^^
+  File "/Users/jun/.codex/worktrees/t1375/lrmm-web/tests/browser/dye807_assets.py", line 126, in one
+    found=[b for b in packets if b[0]==op];require(len(found)==1,'One complete entry '+hex(op));return found[0]
+                                           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1375/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: One complete entry 0x43
+
+======================================================================
+FAIL: test_real_models_complete_chain_both_dye_orders_and_recovery (test_dye807_assets.Dye807AssetsTests.test_real_models_complete_chain_both_dye_orders_and_recovery) (reverse=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1375/lrmm-web/tests/unit/test_dye807_assets.py", line 147, in test_real_models_complete_chain_both_dye_orders_and_recovery
+    guard,s,rows,req=chain(reverse=reverse);guard.observe(deepcopy(s),rows,req)
+                     ~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1375/lrmm-web/tests/unit/test_dye807_assets.py", line 131, in chain
+    t,raw,req=transferred(m,raw,req);guard.observe(t,raw,req)
+                                     ~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1375/lrmm-web/tests/browser/dye807_assets.py", line 193, in observe
+    proof=entry_proof(state,rows,moves.get(e,()))
+  File "/Users/jun/.codex/worktrees/t1375/lrmm-web/tests/browser/dye807_assets.py", line 133, in entry_proof
+    require(equal(parse_quest_snapshot(one(0x43)),w['quests']) and equal(skill_list(one(0x4a)),w['skills'])
+                                       ~~~^^^^^^
+  File "/Users/jun/.codex/worktrees/t1375/lrmm-web/tests/browser/dye807_assets.py", line 126, in one
+    found=[b for b in packets if b[0]==op];require(len(found)==1,'One complete entry '+hex(op));return found[0]
+                                           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1375/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: One complete entry 0x43
+
+======================================================================
+FAIL: test_real_models_complete_chain_both_dye_orders_and_recovery (test_dye807_assets.Dye807AssetsTests.test_real_models_complete_chain_both_dye_orders_and_recovery) (reverse=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1375/lrmm-web/tests/unit/test_dye807_assets.py", line 147, in test_real_models_complete_chain_both_dye_orders_and_recovery
+    guard,s,rows,req=chain(reverse=reverse);guard.observe(deepcopy(s),rows,req)
+                     ~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1375/lrmm-web/tests/unit/test_dye807_assets.py", line 131, in chain
+    t,raw,req=transferred(m,raw,req);guard.observe(t,raw,req)
+                                     ~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1375/lrmm-web/tests/browser/dye807_assets.py", line 193, in observe
+    proof=entry_proof(state,rows,moves.get(e,()))
+  File "/Users/jun/.codex/worktrees/t1375/lrmm-web/tests/browser/dye807_assets.py", line 133, in entry_proof
+    require(equal(parse_quest_snapshot(one(0x43)),w['quests']) and equal(skill_list(one(0x4a)),w['skills'])
+                                       ~~~^^^^^^
+  File "/Users/jun/.codex/worktrees/t1375/lrmm-web/tests/browser/dye807_assets.py", line 126, in one
+    found=[b for b in packets if b[0]==op];require(len(found)==1,'One complete entry '+hex(op));return found[0]
+                                           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1375/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: One complete entry 0x43
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.563s
+
+FAILED (failures=4)

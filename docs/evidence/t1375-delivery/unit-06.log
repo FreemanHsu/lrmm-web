@@ -1,0 +1,13 @@
+test_actual75_required_and_no_invented_arrival_or_budget (test_dye807_assets.Dye807AssetsTests.test_actual75_required_and_no_invented_arrival_or_budget) ... ok
+test_all_old_assets_and_same_entry_raw_remain_exact (test_dye807_assets.Dye807AssetsTests.test_all_old_assets_and_same_entry_raw_remain_exact) ... ok
+test_archived849_complete_original_entry (test_dye807_assets.Dye807AssetsTests.test_archived849_complete_original_entry) ... ok
+test_bd_tail_before_new66_must_be_preserved_not_repaired_later (test_dye807_assets.Dye807AssetsTests.test_bd_tail_before_new66_must_be_preserved_not_repaired_later) ... ok
+test_missing_fc_or85_or_be_and_tampered_proof_fail (test_dye807_assets.Dye807AssetsTests.test_missing_fc_or85_or_be_and_tampered_proof_fail) ... ok
+test_real_models_complete_chain_both_dye_orders_and_recovery (test_dye807_assets.Dye807AssetsTests.test_real_models_complete_chain_both_dye_orders_and_recovery) ... ok
+test_root_auth_prefix_and_retired_tail_are_frozen (test_dye807_assets.Dye807AssetsTests.test_root_auth_prefix_and_retired_tail_are_frozen) ... ok
+test_wrong_generation_missing_b0_and_unknown_requests_stop (test_dye807_assets.Dye807AssetsTests.test_wrong_generation_missing_b0_and_unknown_requests_stop) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.081s
+
+OK

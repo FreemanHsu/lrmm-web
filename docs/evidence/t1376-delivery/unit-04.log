@@ -1,0 +1,21 @@
+test_approach_paces_then_rechecks_without_rewriting_wire_position (test_dye807_live_driver.FlowTests.test_approach_paces_then_rechecks_without_rewriting_wire_position) ... ok
+test_budget_24_and600_global_no_entry_reset (test_dye807_live_driver.FlowTests.test_budget_24_and600_global_no_entry_reset) ... ok
+test_cancel_actual_control_rejects_post (test_dye807_live_driver.FlowTests.test_cancel_actual_control_rejects_post) ... ok
+test_confirmed_stage_order_returns_without_close (test_dye807_live_driver.FlowTests.test_confirmed_stage_order_returns_without_close) ... ok
+test_dynamic_catalog_slot_price_duplicate_rows_not_renumbered (test_dye807_live_driver.FlowTests.test_dynamic_catalog_slot_price_duplicate_rows_not_renumbered) ... ok
+test_fresh_exact_character_color_equipment_roster (test_dye807_live_driver.FlowTests.test_fresh_exact_character_color_equipment_roster) ... ok
+test_hard_reload_replay_rejected_before_resync (test_dye807_live_driver.FlowTests.test_hard_reload_replay_rejected_before_resync) ... ok
+test_missing_root_hook_zero_initialization (test_dye807_live_driver.FlowTests.test_missing_root_hook_zero_initialization) ... ok
+test_new_mode_has_no_browser_auth_or_close_calls_and_window_wait (test_dye807_live_driver.FlowTests.test_new_mode_has_no_browser_auth_or_close_calls_and_window_wait) ... ok
+test_no_offer_does_not_guess_historical_slot (test_dye807_live_driver.FlowTests.test_no_offer_does_not_guess_historical_slot) ... ok
+test_old806_functions_byte_exact (test_dye807_live_driver.FlowTests.test_old806_functions_byte_exact) ... ok
+test_one_shot_failure_does_not_purchase_dye_or_retry (test_dye807_live_driver.FlowTests.test_one_shot_failure_does_not_purchase_dye_or_retry) ... ok
+test_quote_unknown_bool_tax_price_capability_decline (test_dye807_live_driver.FlowTests.test_quote_unknown_bool_tax_price_capability_decline) ... ok
+test_real_historical283_reported_path_does_not_require_arrival_ack (test_dye807_live_driver.FlowTests.test_real_historical283_reported_path_does_not_require_arrival_ack) ... ok
+test_terminal_partial_or_wrong_id_never_allows_followup (test_dye807_live_driver.FlowTests.test_terminal_partial_or_wrong_id_never_allows_followup) ... ok
+test_unconfirmed_purchase_control_flow_never_calls_dye (test_dye807_live_driver.FlowTests.test_unconfirmed_purchase_control_flow_never_calls_dye) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.941s
+
+OK

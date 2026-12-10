@@ -1,0 +1,15 @@
+{
+  "var/t1377_dye807_root.py": "21a2ba8af85315d82b8a057078fecca36fcc39ad1acbe621568e3f40314d2dac",
+  "var/t1360_counter_learning.py": "88983ef5045b57b409ae723101684c1105dca7a010173de814b93a60d06b1e3c",
+  "var/t1060_root_runner.py": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37",
+  "var/t1082_observe_slot2.py": "3024448d5ae1b3b5d2207f4494afb9b21ec1586b3620334031b43513fd4ecaa4",
+  "tests/browser/live_owned_session.py": "d2a02a9376dd9780e40ec4a5739e3873d901e8b7fbac6eeab70dc7d123e5f4fd",
+  "tests/browser/test_pet_heal_live.py": "551af8afab18a0c14da6e73db4b1b5872174ed7e46dced8687e602cc61887787",
+  "gateway/shop_catalog_session.py": "8853101dd76fd643fe1a90c535c89a739acce6740f3a2728cef41bcae8273886",
+  "gateway/shop_session.py": "5ba323574e871f8ae856fdf7f8789b996beaafdf2e1a68b42c835e29acd26aa6",
+  "gateway/shop_purchase_session.py": "f3a842170e77d1279c0197f5d306be5677449cb8ebf5a7aa8dc039f37df3d644",
+  "gateway/standalone.py": "57b2cf7bba1e42e8bd0e247f05bb468e71034300843a41e8caef28ea8d91db2d",
+  "docs/tasks/T1371-dye807-shared-contract.md": "5fc5c0c385a8c0b9acf5fffa83ff6e9841256c2a3a517d54ca512ff39e348cda",
+  "/Users/jun/.codex/worktrees/t1376/lrmm-web/tests/browser/test_dye_item_live.py": "00a2a059bbbecfdff9f9e44f846ca89af787ee213deba6f77356ceff2917ee30",
+  "docs/tasks/T1377-dye807-root-flow.md": "6d0fded27f18ae807203c424b92883f5f667165ccacc4191b06acb101c50ca09"
+}

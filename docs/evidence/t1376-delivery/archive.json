@@ -1,0 +1,32 @@
+[
+  {
+    "source": "/Users/jun/.codex/worktrees/t1376/lrmm-web/var/t1376/SHA256.json",
+    "archive": "docs/evidence/t1376-delivery/SHA256.json",
+    "sha256": "fe44fc186fdb60c9cb27cdeb05ecd89f48da617b1696c8fb2df70aca165cc24e"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1376/lrmm-web/var/t1376/SHA256-motion.json",
+    "archive": "docs/evidence/t1376-delivery/SHA256-motion.json",
+    "sha256": "f05887cd4c4bd9cba39d957ca4f7d02972e2c0fd1bf29f614686a0f69f1024c3"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1376/lrmm-web/var/t1376/unit-02.log",
+    "archive": "docs/evidence/t1376-delivery/unit-02.log",
+    "sha256": "4ff31442225665dff1e4960b67467301a5852516beeda55565533073e2a0e39d"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1376/lrmm-web/var/t1376/unit-03.log",
+    "archive": "docs/evidence/t1376-delivery/unit-03.log",
+    "sha256": "1981ff8ba52009ecacc31e71f0c35676c4c2afe3d67493eb30dccc3cd28a8041"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1376/lrmm-web/var/t1376/unit-01.log",
+    "archive": "docs/evidence/t1376-delivery/unit-01.log",
+    "sha256": "fedfe4aef7fd54d1b060e34413d813e6a9542ffe41cddd6b18b94d5814c43862"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1376/lrmm-web/var/t1376/unit-04.log",
+    "archive": "docs/evidence/t1376-delivery/unit-04.log",
+    "sha256": "820be68b1d702adbac5a4a3b2ca9b0838ab6ffc362055c4c4bdfd7776083d383"
+  }
+]

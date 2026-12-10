@@ -1,0 +1,7 @@
+{
+  "status": "source_changed_since_probe",
+  "expected": "284cfa0dcc7b39d530fcf7f37e3e14e225d204c4ceaf2dce59345a29cf6ac65b",
+  "observed": "21a2ba8af85315d82b8a057078fecca36fcc39ad1acbe621568e3f40314d2dac",
+  "reason": "root added its task file to sources; first final fingerprint assertion failed, no implementation test failed",
+  "delta_verified_by_removing_one_source_literal": true
+}

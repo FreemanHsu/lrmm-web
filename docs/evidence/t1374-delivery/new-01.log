@@ -1,0 +1,13 @@
+test_all_76_old_outputs_byte_identical_and_new_return_isolation (test_dye807_purchase.Dye807PurchaseTests.test_all_76_old_outputs_byte_identical_and_new_return_isolation) ... ok
+test_current_price_and_count_one (test_dye807_purchase.Dye807PurchaseTests.test_current_price_and_count_one) ... ok
+test_first_empty_no_merge_and_both_receipt_orders (test_dye807_purchase.Dye807PurchaseTests.test_first_empty_no_merge_and_both_receipt_orders) ... ok
+test_independent_original_and_actual_full_configuration (test_dye807_purchase.Dye807PurchaseTests.test_independent_original_and_actual_full_configuration) ... ok
+test_wrong_aux_or_non_target_asset_and_gold_are_not_receipts (test_dye807_purchase.Dye807PurchaseTests.test_wrong_aux_or_non_target_asset_and_gold_are_not_receipts) ... ok
+test_existing_api_real_dispatch_keeps_duplicate_catalog_slots (test_dye807_purchase.Dye807SessionTests.test_existing_api_real_dispatch_keeps_duplicate_catalog_slots) ... ok
+test_existing_identity_tax_quantity_and_unsupported_item_gates (test_dye807_purchase.Dye807SessionTests.test_existing_identity_tax_quantity_and_unsupported_item_gates) ... ok
+test_full_snapshot_cannot_complete_partial807 (test_dye807_purchase.Dye807SessionTests.test_full_snapshot_cannot_complete_partial807) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.052s
+
+OK

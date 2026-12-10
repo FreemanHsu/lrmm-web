@@ -1,0 +1,22 @@
+{
+  "historical_epoch": 753,
+  "cell": [
+    164,
+    105
+  ],
+  "target": [
+    159,
+    108
+  ],
+  "pending": null,
+  "position_valid": true,
+  "actual_npc_key": "5:32",
+  "existing_reported_near_accepted": true,
+  "original_flow_gate_failure": {
+    "type": "AssertionError",
+    "message": "Stationary current owner required"
+  },
+  "gate_probe_scope": "check() bypassed only to isolate the new C=T condition; not a full slot0 asset acceptance",
+  "frozen_real_helper_chain_and_auth_tests": 2,
+  "synthetic_807_fixtures_not_actual807": true
+}

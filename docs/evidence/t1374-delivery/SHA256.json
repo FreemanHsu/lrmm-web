@@ -1,0 +1,11 @@
+{
+  "gateway/shop_purchase_profile.py": "72d9dd4a94fb4a07e0c23e3aeb29b69123f41902f64dc0adfa9c82fa464364a6",
+  "tests/unit/test_shop_purchase_profile.py": "d51d2a010cef8c1dd9b04e38995c60c4e14ba839c435d6a04137b643f542d41d",
+  "tests/unit/test_dye807_purchase.py": "a6fdcfaeafb7adaeef1c2aed59b21f24408d4dfd4d03ce9896c87776ff3e9064",
+  "docs/tasks/T1374-dye807-purchase.md": "273fd179f42375b52345e65bb2480974901574693dad5f8cd1f1f9df3eda1caf",
+  "var/t1374/current-configuration.json.gz": "109596e2da3596d0ee00492947d777cbef9fc2c2bf85244396ac40480f70fb77",
+  "var/t1374/new-01.log": "dd864d8d6dc396d19b41c33ee9d2621d5e967930a68d360de5a8c0d4e3362066",
+  "var/t1374/old-profiles.json": "ee3333497b99ca47e97a6e34994547e3cfecff7b5516ff68b70f168ad0e7be48",
+  "var/t1374/related-01.log": "76513e49add1b7830ae94ea051210638abe5a1fbfb160825bd6acad7fd22c95b",
+  "var/t1374/source-sha256.json": "a92a480c0d441472d10b3ce2f5c021bee207c0c00ce25accf444fea30cf546fa"
+}

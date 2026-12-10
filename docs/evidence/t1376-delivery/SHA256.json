@@ -1,0 +1,30 @@
+{
+  "base": "3e056a43a98c247c29b73c92cd39d7c9bb648ae9",
+  "scope": "offline control checks; no browser or actual helper acceptance claimed",
+  "files": {
+    "tests/browser/test_dye_item_live.py": {
+      "bytes": 25047,
+      "sha256": "4c1262017ac82a187c2321f87adc9251e6b4ba369577accb4f73a296adb78d9a"
+    },
+    "tests/unit/test_dye807_live_driver.py": {
+      "bytes": 10174,
+      "sha256": "2beb4cfda3ef304b676f5cc53a44e7836629006b160857905f73173e4e26f85b"
+    },
+    "docs/tasks/T1376-dye807-flow.md": {
+      "bytes": 3960,
+      "sha256": "b6e6c19ce85a1395166bdf0a67cdab70d0d05729c9aa5adbfcfb99b7bf811fe6"
+    },
+    "var/t1376/unit-01.log": {
+      "bytes": 1831,
+      "sha256": "fedfe4aef7fd54d1b060e34413d813e6a9542ffe41cddd6b18b94d5814c43862"
+    },
+    "var/t1376/unit-02.log": {
+      "bytes": 1831,
+      "sha256": "4ff31442225665dff1e4960b67467301a5852516beeda55565533073e2a0e39d"
+    },
+    "var/t1376/unit-03.log": {
+      "bytes": 2091,
+      "sha256": "1981ff8ba52009ecacc31e71f0c35676c4c2afe3d67493eb30dccc3cd28a8041"
+    }
+  }
+}

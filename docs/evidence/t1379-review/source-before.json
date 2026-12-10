@@ -1,0 +1,8 @@
+{
+  "tests/browser/test_dye_item_live.py": "4c1262017ac82a187c2321f87adc9251e6b4ba369577accb4f73a296adb78d9a",
+  "tests/browser/live_owned_session.py": "d2a02a9376dd9780e40ec4a5739e3873d901e8b7fbac6eeab70dc7d123e5f4fd",
+  "gateway/movement_guard.py": "f1c5b414bd6e8fd2f93e238cc9cac4eeae0ab653c6313f60c619366679bca79e",
+  "gateway/standalone.py": "57b2cf7bba1e42e8bd0e247f05bb468e71034300843a41e8caef28ea8d91db2d",
+  "var/t1377_dye807_root.py": "07d7df2f4ae23879df1252f4e3b2b4ac717b16887b224513766b1937f66ce2cb",
+  "docs/evidence/t1068-route02/report.json.gz": "36077f5226c5794dfd56fcd2e395b0d6dc570f5a55108ea4c869ae3e16c4f147"
+}

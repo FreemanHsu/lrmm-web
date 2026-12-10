@@ -1,0 +1,32 @@
+[
+  {
+    "source": "/Users/jun/.codex/worktrees/t1374/lrmm-web/var/t1374/SHA256.json",
+    "archive": "docs/evidence/t1374-delivery/SHA256.json",
+    "sha256": "7327efca91d9639b052d9ece62edb4e027489ffd4f59e6280c3f1417b4f5012e"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1374/lrmm-web/var/t1374/current-configuration.json.gz",
+    "archive": "docs/evidence/t1374-delivery/current-configuration.json.gz",
+    "sha256": "109596e2da3596d0ee00492947d777cbef9fc2c2bf85244396ac40480f70fb77"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1374/lrmm-web/var/t1374/new-01.log",
+    "archive": "docs/evidence/t1374-delivery/new-01.log",
+    "sha256": "dd864d8d6dc396d19b41c33ee9d2621d5e967930a68d360de5a8c0d4e3362066"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1374/lrmm-web/var/t1374/source-sha256.json",
+    "archive": "docs/evidence/t1374-delivery/source-sha256.json",
+    "sha256": "a92a480c0d441472d10b3ce2f5c021bee207c0c00ce25accf444fea30cf546fa"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1374/lrmm-web/var/t1374/related-01.log",
+    "archive": "docs/evidence/t1374-delivery/related-01.log",
+    "sha256": "76513e49add1b7830ae94ea051210638abe5a1fbfb160825bd6acad7fd22c95b"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1374/lrmm-web/var/t1374/old-profiles.json",
+    "archive": "docs/evidence/t1374-delivery/old-profiles.json",
+    "sha256": "ee3333497b99ca47e97a6e34994547e3cfecff7b5516ff68b70f168ad0e7be48"
+  }
+]
