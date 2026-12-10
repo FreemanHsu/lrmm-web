@@ -30,9 +30,9 @@ class AccuracyModelTests(unittest.TestCase):
  def test_exact_profile_boundaries_and_both_targets(self):
   expected=dict(profile_id='refined-accuracy-stone-880-v1',material_item=880,target_items=[201,5910],quantity=1,option=32,option_level=1,random=False)
   self.assertEqual(enchant_capability(880),expected)
-  self.assertEqual([p['material_item']for p in enchant_capabilities()['profiles']],[875,311,319,876,877,878,879,880])
+  self.assertEqual([p['material_item']for p in enchant_capabilities()['profiles']],[875,311,319,876,877,878,879,880,881])
   p=enchant_capability(880);p['target_items'].clear();self.assertEqual(enchant_capability(880),expected)
-  for bad in (True,880.0,'880',881):
+  for bad in (True,880.0,'880',882):
    with self.assertRaises(ValueError):enchant_capability(bad)
   for patch in ({'count':0},{'count':1000},{'count':True},{'duration':1},{'option':1},{'option_level':1},{'synergy':1},{'synergy_level':1}):
    with self.subTest(patch=patch),self.assertRaises(ValueError):EquipmentEnchant('bad',17,dict(record(880,17),**patch),3,record(201,3))
@@ -95,12 +95,12 @@ class AccuracyModelTests(unittest.TestCase):
   self.assertEqual((p['type'],p['max_count'],p['duration'],p['restrict_type']),(4,999,0,326))
   self.assertEqual(p['expected_new_fields'],dict(option=0,option_level=0,duration=0,synergy=0,synergy_level=0))
   p['configuration']['idx']=0;self.assertEqual(ordinary_purchase_profile(880)['configuration']['idx'],880)
-  for bad in (True,880.0,'880',881):self.assertIsNone(ordinary_purchase_profile(bad))
+  for bad in (True,880.0,'880',882):self.assertIsNone(ordinary_purchase_profile(bad))
 
  def test_old_seven_profiles_and_existing_purchase_objects_unchanged(self):
   def digest(value):return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':')).encode()).hexdigest()
   self.assertEqual(digest({'profiles':enchant_capabilities()['profiles'][:7]}),'bf6c4293b2ff515825bd6475808ba0e622bdf2e56d64fa53b3b82e197e9bb9a9')
-  self.assertEqual(digest({k:v for k,v in profiles().items()if k!='880'}),'bfa35120e51c2f8920a29e93afc7dc15eb7cf515100dc662fcae66cad86e6450')
+  self.assertEqual(digest({k:v for k,v in profiles().items()if k not in ('880','881')}),'bfa35120e51c2f8920a29e93afc7dc15eb7cf515100dc662fcae66cad86e6450')
   self.assertEqual(enchant_capability(),enchant_capability(875))
 
  def test_ordinary_purchase_stack_empty_slot_and_invalid_fields(self):

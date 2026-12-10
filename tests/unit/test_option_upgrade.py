@@ -25,7 +25,8 @@ class OptionUpgradeProfileTests(unittest.TestCase):
         strength = dict(fixed, profile_id='refined-strength-stone-878-v1', material_item=878, option=8)
         agility = dict(fixed, profile_id='refined-agility-stone-879-v1', material_item=879, option=16)
         accuracy = dict(fixed, profile_id='refined-accuracy-stone-880-v1', material_item=880, option=32)
-        expected = {'profiles': [fixed, random, upgrade, attack, evasion, strength, agility, accuracy]}
+        wisdom = dict(fixed, profile_id='refined-wisdom-stone-881-v1', material_item=881, option=64)
+        expected = {'profiles': [fixed, random, upgrade, attack, evasion, strength, agility, accuracy, wisdom]}
         self.assertEqual(enchant_capabilities(), expected)
         self.assertEqual(enchant_capability(), fixed)
         public = enchant_capabilities()
