@@ -4,9 +4,9 @@
 
 ## 运行与操作权
 
-**所有角色操作权released。** T1114 actual01在服务9C原包核对停止，未发C7/扣费，已正常退出；释放记录`var/t1114-lease01.json`。 root是唯一实服执行者；子任务无账号/游戏HTTP/移动/切图/战斗/退出/重启权限。T1117已按fresh只读核验安全更新自有网关：原session39621正常Ctrl-C退出130、原SSH及五回环端口释放；新session3290、网关69572、SSH69571，只127.0.0.1:18800，后端加载90abddd8。207后端、274生成缓存/manifest与28份实际HTTP指纹核同，未改共享资产缓存。
+**所有角色操作权released。** T1114 actual02已正常关闭至offline782；唯一PAY HTTP因完整六宠body约7468B超过旧4095B入口限制而超时，未进入游戏复活API；无C7/BE/A4、GP8004626不变，释放见`var/t1114-lease02.json`。 root是唯一实服执行者；子任务无账号/游戏HTTP/移动/切图/战斗/退出/重启权限。T1117已按fresh只读核验安全更新自有网关：原session39621正常Ctrl-C退出130、原SSH及五回环端口释放；新session3290、网关69572、SSH69571，只127.0.0.1:18800，后端加载90abddd8。207后端、274生成缓存/manifest与28份实际HTTP指纹核同，未改共享资产缓存。
 
-最近fresh为 **offline780**，空world/pending/latest、零zone、完整close779。T1114 actual01正常slot2入图779、3次移动至NPC28附近、一次9B/9C税100，原9C被当前两个捕获位置各写同一行，有限驱动要求单行而停止；原failed与545执行源完整保存在`evidence/t1114-bulk-failed01`。零C7/9F/C3、GP8004626不变，两只38级仍待复活；正在核原捕获来源并修正精确检查。当前PID/epoch仅为现场记录，执行前仍须fresh核来源/使用者/代码/状态。凭据/票据/密钥不入提交、报告或截图。
+最近fresh为 **offline782**，空world/pending/latest、零zone、完整close781。actual01付款前9C双捕获检查已精确修正fff00b28；actual02新781零移动、正常预览取消零POST、一次确认HTTP超长停止，原failed/545执行源/截图全部保存在`evidence/t1114-bulk-failed02`。T1122仅修该HTTP接口的完整20槽有界body，T1121独审实际资产/关闭；修后须root加载再fresh。当前PID/epoch仅为现场记录，执行前仍须fresh核来源/使用者/代码/状态。凭据/票据/密钥不入提交、报告或截图。
 
 ## 最近角色前像
 
