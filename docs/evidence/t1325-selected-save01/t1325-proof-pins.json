@@ -1,0 +1,20 @@
+{
+  "var/t1318-deployment01.json": "e2cc9d21b0ec07312a0a340700b0119a9f9a1a105208c97b8725e8a6650f9bfa",
+  "var/t1322/matcher.py": "280995c2f55ed48c9414df3ac948cf45b1ea2a7a0f6a211839c063014b971014",
+  "var/t1322/query.sql": "628d3b9646ae03c0b8a1147661155cef7a690c2f0ff07dd30eb8a0dc56f37a39",
+  "var/t1322/query-design.json": "40730b051da3ed0826cfb5813b36a08f2e8bc0bf34ad01f998a4dfd7115ba619",
+  "var/t1325-expected-from-actual-completed.json": "bfbd26929f21ddef1e5a1fccf06bea534b924e48415effdc715cab17b31fcd9f",
+  "docs/evidence/t1313-current-configuration01/t1313-current-configuration01.json": "bdf8d622758ede71d7a106518c2e9b211671beda3499c6ed3c8d477a88792ff2",
+  "var/t1318-acquire01/report.json": "13f6edd7d7bbfbbd9a297053b02eeae62f59f07c940d28fa1579c3624060b4dd",
+  "var/t1318-acquire01/packets.ndjson": "34c5e84d08b65a25a34bdae5f89779d1cd16de41407e82980190d60639383d71",
+  "var/t1318-acquire01/root-audit.json": "bf487c1a335e3e9075c554f3697e3062ec1a832a8b56df0ffc34af1c328a44a2",
+  "var/t1318-acquire01-lease.json": "97c3b0c76077875d79f93c5539999404c9cbbf52bd69a0cbf068193bf1f5c0a0",
+  "var/t1318-acquire01-offline-after.json": "d66b5e8ccc511f2ccc48731a859f0903e6ccb413ae9f0459052ef3c8d3b7ad37",
+  "docs/evidence/t1318-acquire01/execution-sources.tar.gz": "ee09b8f7dfb5e04642e7d4ddeb0ab913bc8b095a71a6a0e83361d89c519997d3",
+  "var/t1318-prepared01/report.json": "37e5e3d76dde6e43cdb4e6ddc28f4bba3dc021a417fe3bbf94cd8188d9b9707f",
+  "var/t1318-prepared01/packets.ndjson": "bd8c37014bf8552f738adf8ff4704615f7ad792ccffe6f44cd1e948bdd4ce015",
+  "var/t1318-prepared01/root-audit.json": "445bce60e25cd09ef7ee588a1ce07969df4a5c4feee1293527523daf671fad49",
+  "var/t1318-prepared01-lease.json": "b6f8e3bb64e4d13f51607ebbba168313ff2bad97c53b50b78eda24a72be638a2",
+  "var/t1318-prepared01-offline-after.json": "c2432b3f18165f9b332f49398fd35283e3db440381a20741d781b7d9f57f6e35",
+  "docs/evidence/t1318-prepared01/execution-sources.tar.gz": "0886ff76c32a3e093bb4187924897b01ef96d881d2ccabf104bec6897681102f"
+}
