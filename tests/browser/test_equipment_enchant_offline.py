@@ -32,6 +32,24 @@ def attack_receipts():
     assert stages[-1]['status'] == 'confirmed'
     return stages
 
+
+def evasion_receipts():
+    """Production model; synthetic single877 clears its source slot."""
+    material = dict(slot=22, item=877, count=1, option=0, option_level=0,
+                    duration=0, synergy=0, synergy_level=0)
+    target = dict(material, slot=23, item=201)
+    intent = EquipmentEnchant('offline-877', 22, material, 23, target)
+    pocket = {'22': material, '23': target}
+    stages = [intent.public()]
+    del pocket['22']
+    intent.observe(pocket, 22); stages.append(intent.public())
+    intent.observe_result(pocket, enchant_result(bytes((0xc4, 1, 0, 23))))
+    stages.append(intent.public())
+    pocket['23'] = intent.public()['expected_after']['target']
+    intent.observe(pocket, 23); stages.append(intent.public())
+    assert stages[-1]['status'] == 'confirmed'
+    return stages
+
 HISTORY = 'docs/evidence/t774-area-stun-actual01/report.json'
 SETUP = r'''async s=>{
  const live=worldPreview.live;
@@ -48,10 +66,11 @@ SETUP = r'''async s=>{
  w.player.name='OFFLINE SYNTHETIC ENCHANT';
  w.skill_operation=null;w.inventory_operation=null;w.inventory_previous=null;
  w.entities={};w.drops={};w.combat.target=null;
- // All eight sources are synthetic, never T774 observed assets.
- for(const [slot,item,count] of [[14,319,2],[15,201,1],[16,311,2],[17,875,2],[18,201,1],[19,5910,1],[20,876,2],[21,201,1]])
+ // Every source below is synthetic, never T774 observed assets.
+ for(const [slot,item,count] of [[14,319,2],[15,201,1],[16,311,2],[17,875,2],[18,201,1],[19,5910,1],[20,876,2],[21,201,1],[22,877,1],[23,201,1],[24,201,1]])
   w.inventory.pocket[slot]={slot,item,count,option:0,option_level:0,duration:0,synergy:0,synergy_level:0};
  w.inventory.pocket[15].option=1;w.inventory.pocket[15].option_level=1;
+ w.inventory.pocket[24].option=2;w.inventory.pocket[24].option_level=1;
  window.__enchantSync=async(state)=>{
   const s=structuredClone(state);
   s.world.map_collision.epoch=s.epoch;s.world.skill_effects.epoch=s.epoch;
@@ -81,7 +100,7 @@ SETUP = r'''async s=>{
   s.last_event_id=Math.max(live.lastId,equipmentEnchantUI.eventId||0);
   return s;
  };
- const banner=document.createElement('p');banner.textContent='OFFLINE / SYNTHETIC · 875 / 311 / 319 / 876 / 201 / 5910 · 无实服消费';
+ const banner=document.createElement('p');banner.textContent='OFFLINE / SYNTHETIC · 875 / 311 / 319 / 876 / 877 / 201 / 5910 · 无实服消费';
  banner.style='background:#8b1616;color:white;padding:8px';document.getElementById('equipment-enchant-panel').prepend(banner);
 }'''
 
@@ -93,7 +112,7 @@ def verify(page, out, report):
     state['enchant_capabilities'] = enchant_capabilities()
     report.update(history_step='pre_logout', synthetic_enchant_assets_and_receipts=True,
                   limits=[
-                      'T774 is a historical seed only; 875, 311, 319, 876, 201, 5910 and all current deltas/receipts are synthetic.',
+                      'T774 is a historical seed only; 875, 311, 319, 876, 877, 201, 5910 and all current deltas/receipts are synthetic.',
                       'Collision is an explicit synthetic same-map snapshot built from current public resource bytes and validated by production MapCollision.',
                       'Production normal DOM, LiveConnection.sync/event and shared dispatcher are exercised; no wire parser.',
                       'Refresh calls are counted in memory; snapshot/generation replacement is injected, not a network reconnect.',
@@ -424,6 +443,36 @@ def verify(page, out, report):
         assert box and box['x']>=0 and box['x']+box['width']<=430, box
     report['checks'].append('876 normal material and target selectors fit430px')
     page.locator('#equipment-enchant-panel').screenshot(path=str(out / '876-preview-narrow-synthetic.png'))
+    page.set_viewport_size({'width':1440,'height':1100})
+    page.evaluate('models=>{window.__evasionReceipt=(index,stage)=>({...structuredClone(models[stage]),request_id:__calls[index].body.request_id})}', evasion_receipts())
+    page.evaluate('()=>__seedEnchant(1870)'); open_bag(); preview(23, 22)
+    check('equipmentEnchantUI.preview.profile.material_item===877 && document.getElementById("enchant-preview").textContent.includes("属性 4 / 等级 1") && !document.getElementById("enchant-preview").textContent.includes("随机") && !Array.from(document.getElementById("enchant-target").options).some(o=>o.value==="24") && __calls.length===12',
+          '877 normal fixed4/1 preview excludes existing enchanted201 and sends nothing')
+    page.locator('#enchant-cancel').click()
+    check('!equipmentEnchantUI.preview && __calls.length===12', '877 normal cancellation sends zero POST')
+    preview(23, 22); page.locator('#enchant-confirm').click(); assert_request(12, 23, 22)
+    def evasion_stage(stage):
+        page.evaluate('stage=>__enchantEvent({type:"inventory_operation",operation:__evasionReceipt(12,stage)})', stage)
+    evasion_stage(0); delta(22, None); evasion_stage(1); evasion_stage(2)
+    check('equipmentEnchantUI.busy && equipmentEnchantUI.operation.status==="pending" && !gameplay.world.inventory.pocket[22] && gameplay.world.inventory.pocket[23].option===0 && gameplay.world.inventory.pocket[24].option===2',
+          '877 single-source clearing and C4 leave target pending and old enchanted201 untouched')
+    delta(23, page.evaluate('__evasionReceipt(12,0).expected_after.target')); evasion_stage(3)
+    check('equipmentEnchantUI.operation.status==="confirmed" && !equipmentEnchantUI.busy && gameplay.world.inventory.pocket[23].option===4 && gameplay.world.inventory.pocket[23].option_level===1 && gameplay.world.inventory.pocket[24].option===2 && __calls.length===13',
+          '877 production-model three-proof synthetic receipt confirms4/1 without changing existing201')
+    page.evaluate('async()=>{__calls[12].resolve(__evasionReceipt(12,0));await Promise.resolve();await Promise.resolve()}')
+    check('equipmentEnchantUI.operation.status==="confirmed" && __calls.length===13', '877 late pending cannot downgrade terminal result or resend')
+    page.locator('#equipment-enchant-panel').screenshot(path=str(out / '877-confirmed-synthetic.png'))
+    page.evaluate('()=>__seedEnchant(1871)'); preview(23, 22)
+    delta(23, page.evaluate('({...__enchantSeed.world.inventory.pocket[23],option:2,option_level:1})'))
+    check('!equipmentEnchantUI.preview && document.getElementById("enchant-confirm").disabled && __calls.length===13',
+          '877 changed complete target invalidates preview with zero POST')
+    page.evaluate('()=>__seedEnchant(1872)'); preview(23, 22)
+    page.set_viewport_size({'width':430,'height':932})
+    for control in ('enchant-material','enchant-target'):
+        box=page.locator('#'+control).bounding_box()
+        assert box and box['x']>=0 and box['x']+box['width']<=430, box
+    report['checks'].append('877 normal material and target selectors fit430px')
+    page.locator('#equipment-enchant-panel').screenshot(path=str(out / '877-preview-narrow-synthetic.png'))
     report['synthetic_posts'] = page.evaluate('__calls.map(({path,body})=>({path,body}))')
     report['synthetic_refreshes'] = page.evaluate('__reads')
 
