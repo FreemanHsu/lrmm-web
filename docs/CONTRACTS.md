@@ -1,3 +1,7 @@
+# T1602 首次战后位置与已证经验桥
+
+[T1602](tasks/T1602-completed-attack-reentry.md)：CompletedOwnerPetAssets新增互斥owner_attack_move，仅已审907固定完整输入且重算证明；原自动75目标42,198/已证B6到新67八字节XP严格比较。非空旧combat保留，单78尾窄核，原全资产/生命债不放宽，后续recover不带例外。默认与旧两位置族保持；不是新实服或保存结论。
+
 # T1600 当前战斗反馈接口
 
 [T1600](tasks/T1600-battle-feedback.md)：独立battle_feedback事件携当前entry与嵌套feedback；92仅当前活动宠提示，5F仅两个原u8的159/51音效选择，绝不添加资产或代替收据。原合法短包精确捕获，坏形只opcode/bytes；页面当前流/epoch/entry/宠代次门和静音/迟Audio/BFCache清理。覆盖此前未支持两opcode的状态；907历史payload仍缺失。

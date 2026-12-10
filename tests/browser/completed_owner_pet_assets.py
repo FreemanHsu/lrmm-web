@@ -12,6 +12,7 @@ from pet_lifecycle import PetLifecycle
 from dye807_assets import command_writes
 
 EXTRA=('tests/browser/completed_owner_pet_assets.py','tests/browser/member_move_assets.py',
+ 'tests/browser/owner_attack_reentry.py','tests/browser/owner_attack_predecessor.py','tests/browser/owner_attack_timeline.py',
  *same.EXTRA,'tests/browser/owner_pet_asset_reentry.py',
  'tests/browser/test_storage_expansion_recovery.py','gateway/owner_move_plan.py','gateway/protocol.py')
 
@@ -163,7 +164,7 @@ def _owner_party_move(previous,previous_rows,value,*,tail_end_ms):
              server_arrival_verified=False,persistence_verified=False)
 
 
-def compare(previous,previous_rows,fresh,rows,*,tail_end_ms,intervals,current_start,current_fresh,receipt,owner_move=None,owner_party_move=None):
+def compare(previous,previous_rows,fresh,rows,*,tail_end_ms,intervals,current_start,current_fresh,receipt,owner_move=None,owner_party_move=None,owner_attack_move=None):
  """Two reviewed actual online envelopes; no old native900 wall deadline."""
  g.scope(previous);g.scope(fresh);p.preparation_lifecycle(previous,previous_rows)
  require(fresh['epoch']>previous['epoch'], 'Actual forward epoch; entry_generation is local to session')
@@ -172,15 +173,21 @@ def compare(previous,previous_rows,fresh,rows,*,tail_end_ms,intervals,current_st
  # Existing non-native partial timing gate applies to a clock window, not pet count.
  p._partial_time(fresh,intervals,budget,current_start,current_fresh)
  require(tail_end_ms<=current_start['monotonic_ms'],'Old tail cannot overlap new entry start')
- tail=_tail(previous,previous_rows,tail_end_ms)
+ require(sum(v is not None for v in (owner_move,owner_party_move,owner_attack_move))<=1,'Choose exactly one optional position evidence family')
+ attack=None
+ if owner_attack_move is not None:
+  from owner_attack_reentry import reviewed_attack_reentry
+  attack=reviewed_attack_reentry(previous,previous_rows,owner_attack_move,tail_end_ms=tail_end_ms)
+ tail=_tail(previous,previous_rows,tail_end_ms)if attack is None else deepcopy(attack['proof']['tail'])
  proof=p.entry_proof(fresh,rows);entry_events=_entry_natural(fresh,rows)
  selected=prefix(fresh,rows);raw66=next(r for r in selected if r['data'].startswith('66'))
  require(current_start['monotonic_ms']<=raw66['received_ms']<=fresh['bridge_ms'],'Actual new66 belongs to current interval')
  owner66=g.map_entry(bytes.fromhex(raw66['data']),raw66['received_ms'])['player']
  oldowner=deepcopy(tail['owner']);expected=deepcopy(oldowner);expected['entity_id']=owner66['entity_id']
- require(owner_move is None or owner_party_move is None,'Choose exactly one optional position evidence family')
+ require(sum(v is not None for v in (owner_move,owner_party_move,owner_attack_move))<=1,'Choose exactly one optional position evidence family')
  position=None if owner_move is None else _owner_move(previous,previous_rows,owner_move)
  if owner_party_move is not None:position=_owner_party_move(previous,previous_rows,owner_party_move,tail_end_ms=tail_end_ms)
+ if attack is not None:position=deepcopy(attack['position'])
  if position is not None:expected['cell']=deepcopy(position['target'])
  for key,index in (('hp',10),('mp',11),('max_hp',12),('max_mp',13)):
   if key in expected:
@@ -214,7 +221,13 @@ def compare(previous,previous_rows,fresh,rows,*,tail_end_ms,intervals,current_st
    require(equal({k:v for k,v in a.items()if k not in metadata},{k:v for k,v in b.items()if k not in metadata}), 'Pocket pet changed')
    allowed=set(range(96,100))
   changes=[i for i in range(120)if ra[i]!=rb[i]]
-  require(set(changes)<=allowed,'Unknown raw120B offset difference')
+  expected_raw=ra
+  if attack is not None:
+   from owner_attack_reentry import experience_origin_expected
+   expected_raw,xp_proof=experience_origin_expected(key,a,rb,attack)
+   if xp_proof is not None:evidence.setdefault('pet_experience_origin_mapping',[]).append(xp_proof)
+  if attack is None:require(set(changes)<=allowed,'Unknown raw120B offset difference')
+  else:require(all(expected_raw[i]==rb[i] for i in range(120)if i not in allowed),'Unknown raw120B offset difference')
   evidence['raw_changes'].append(dict(key=key,before=ra.hex(),after=rb.hex(),offsets=changes))
  inv=previous['world']['inventory'];newinv=fresh['world']['inventory']
  known=[(k,v['item'])for k,rs in inv.items()for v in rs.values()if(k,v['item'])in p.EXISTING_TIMERS]
@@ -231,16 +244,17 @@ def compare(previous,previous_rows,fresh,rows,*,tail_end_ms,intervals,current_st
  _history(fresh,receipt)
  evidence.update(epoch=fresh['epoch'],full_assets_verified=True,persistence_verified=False,effect_observed=False)
  if position is not None:evidence.update(owner_position_reentry_verified=True,owner_position_reentry=position)
+ if attack is not None:evidence.update(all_receive_payloads_captured=False,predecessor_combat_history=deepcopy(previous['world']['combat']))
  return evidence
 
 
 class CompletedOwnerPetAssets:
- def __init__(self,previous,previous_rows,*,tail_end_ms,previous_interval,receipt,owner_move=None,owner_party_move=None):
+ def __init__(self,previous,previous_rows,*,tail_end_ms,previous_interval,receipt,owner_move=None,owner_party_move=None,owner_attack_move=None):
   require(receipt['kind']=='owner_pet_positive' and receipt['status']=='result_observed' and receipt['effect_observed']is False,'Completed original result only')
   from test_self_effect_family_live import owner_pet_positive_driver_profile
   self.profile=owner_pet_positive_driver_profile(receipt.get('skill'),receipt.get('level'))
-  require(owner_move is None or owner_party_move is None,'Choose exactly one optional position evidence family')
-  self.owner_move=deepcopy(owner_move);self.owner_party_move=deepcopy(owner_party_move)
+  require(sum(v is not None for v in (owner_move,owner_party_move,owner_attack_move))<=1,'Choose exactly one optional position evidence family')
+  self.owner_move=deepcopy(owner_move);self.owner_party_move=deepcopy(owner_party_move);self.owner_attack_move=deepcopy(owner_attack_move)
   self.previous=deepcopy(previous);self.previous_rows=deepcopy(previous_rows)
   self.tail_end_ms=tail_end_ms;self.previous_interval=deepcopy(previous_interval);self.receipt=deepcopy(receipt)
   self.guard=None;self.recovered=False;self.requests=None;self.phase_start=None;self.entry_start=None
@@ -260,7 +274,7 @@ class CompletedOwnerPetAssets:
  def bridge(self,fresh,rows,*,current_start,current_fresh):
   require(self.guard is None,'Only one initial fresh')
   intervals=[self.previous_interval,dict(start=current_start['utc'],end=current_fresh['utc'],source='actual_current_fresh')]
-  proof=compare(self.previous,self.previous_rows,fresh,rows,tail_end_ms=self.tail_end_ms,intervals=intervals,current_start=current_start,current_fresh=current_fresh,receipt=self.receipt,owner_move=self.owner_move,owner_party_move=self.owner_party_move)
+  proof=compare(self.previous,self.previous_rows,fresh,rows,tail_end_ms=self.tail_end_ms,intervals=intervals,current_start=current_start,current_fresh=current_fresh,receipt=self.receipt,owner_move=self.owner_move,owner_party_move=self.owner_party_move,owner_attack_move=self.owner_attack_move)
   self.phase_start=deepcopy(current_start);self._adopt(fresh,rows,current_start)
   return proof
  def observe(self,state,rows,requests=()):
