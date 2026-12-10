@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "scope": "realShopUI existing fakeDOM; historical full bag + syntheticcatalog/modelreceipt, no browser/realPOST",
+  "checks": [
+    "enhanced201 does not block normal choice",
+    "quantity1 fixed",
+    "cancelzeroPOST",
+    "one generic buyPOST",
+    "no optimistic inventory mutation",
+    "actualmodel terminal accepted",
+    "old201unchanged"
+  ],
+  "body": {
+    "epoch": 9,
+    "request_id": "uuid-1",
+    "npc_key": "5:7",
+    "expected_resource": 33,
+    "revision": 1,
+    "slot": 7,
+    "expected": {
+      "kind": 2,
+      "resource": 201,
+      "base_price": 2500,
+      "tax_ratio": 100,
+      "quantity": 1,
+      "total": 2500,
+      "profile_id": "ordinary-201-v1"
+    }
+  }
+}

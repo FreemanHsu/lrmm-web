@@ -1,0 +1,23 @@
+{
+  "/private/tmp/t1182-review/read_source.py": "9daa4abfa8e3dc3aa7f9ff7c5a80b99b73e0f06da506b79726c671a6503a4f11",
+  "/private/tmp/t1182-review/check_evidence.py": "2f49954fc3c2d052cfd581affe34b754341cae8b681eb084c2c74207e218e73b",
+  "/private/tmp/t1182-review/checks.log": "9dbf3044b66945327c704d62620f69c46ac8c0184605912f844d9c0e003b6c18",
+  "/private/tmp/t1182-review/generation-and-catalog.json": "18e043e13e41bcae84e4663c77576565c958ae26752ad95690a94232f75f72b6",
+  "/private/tmp/t1182-review/source-evidence.json": "5226fe7116f7591c35ccde44c08181cf7d21996373ac56d73446004afc9878b1",
+  "/private/tmp/t1182-review/REVIEW.md": "740f9c55269347f55669d923856901ca168df0145d2b2ccd5e97a12a014ecba6",
+  "/private/tmp/t1182-review/finite-checks.json": "99453891be2d8e3e933b555814ac4cb32b2432ea2a6be33efa0aca84cc608c6f",
+  "/Users/jun/Repos/lrmm-web/docs/FEATURES.md": "3b156ed37b9d8b6676055703694eac020c738ef76b723010827ae58bcb6446bf",
+  "/Users/jun/Repos/lrmm-web/docs/tasks/T1158-refined-attack-shared-contract.md": "1d5a7f1e84ea5144955cf46267f745b67def22906fea1cf6bd13d7ef5223bd5c",
+  "/Users/jun/Repos/lrmm-web/docs/tasks/T1157-refined-attack-source.md": "2c949ab52d3b921e376880fd2202acd70c6ccb7c1cc00ed2f4b81fcbaab29a3c",
+  "/Users/jun/Repos/lrmm-web/docs/tasks/T800-enchant-live-flow.md": "f10b34bf35b582382a5c500ddf21cdc075f7fa6dc9c390f1614d0560cb5fce81",
+  "/Users/jun/Repos/lrmm-web/docs/tasks/T798-enchant-shop-generation.md": "760b5a2cb397afef772695048fd7eaee3bd128d7bf2f51ddb2050ef41a7aff99",
+  "/Users/jun/Repos/lrmm-web/gateway/enchant_profiles.py": "a64fd83b0c7d127367966cd84a2f4a2e8ce8356706f3c379eaf2a37f59cb9eac",
+  "/Users/jun/Repos/lrmm-web/gateway/equipment_enchant.py": "3362c0b8100dceda5f45577bd2db83437c9c340d5ddc25b082c58d441f3027f1",
+  "/Users/jun/Repos/lrmm-web/gateway/enchant_purchase_profiles.py": "77d1b9b5e136bb75798fbd030dcdf1ba993f9449e136adb22e5b0644368746d7",
+  "/Users/jun/Repos/lrmm-web/gateway/shop_purchase_profile.py": "0a2901d1bfd394f9bd4d10dac2b193ab4d3c55a5f3c472c6f1cfaa08449fa94e",
+  "/Users/jun/Repos/lrmm-web/gateway/shop_session.py": "5ba323574e871f8ae856fdf7f8789b996beaafdf2e1a68b42c835e29acd26aa6",
+  "/Users/jun/Repos/lrmm-web/web/equipment-enchant-ui.js": "3929a0864ebf0f5b89d60ffce17a372eaf027f97aae0ccf3b18d5a0a03a2d977",
+  "/Users/jun/Repos/lrmm-web/docs/evidence/t800-enchant-actual02/report.json": "e1a6666f4a37ad62437c9c9c3106a5c9da3c637cab559627168d854183e62845",
+  "/Users/jun/Repos/lrmm-web/docs/evidence/t1157-refined-attack-source/source-evidence03.json": "9e46a694145d36d3887c8a5b9e7590633692cf1ace17b574c9a1f997f53929a7",
+  "/Users/jun/Repos/lrmm-web/docs/evidence/t798-enchant-shop-generation.json": "18c148559bab17e132cd85f82c44fe1ef2045f8828aaa4e715bf6b205921cc2f"
+}
