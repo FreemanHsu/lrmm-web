@@ -125,7 +125,7 @@ def run(x, raw):
     allocation = s['skill_allocation_capabilities']['skills']['2']
     require(allocation['thresholds'][0] == 3 and allocation['thresholds'][1] > 3, 'Reviewed level1 threshold changed')
     require(PROFILE in s['self_effect_capabilities']['profiles'], 'Exact current level1 profile required')
-    p.wait_for_function('() => worldPreview.live.ready && selfEvasionUI.world === gameplay.world')
+    p.wait_for_function('() => window.worldPreview.live.ready && selfEvasionUI.world === gameplay.world')
     x.panel('minimap'); p.wait_for_function('() => !document.getElementById("minimap-canvas").hidden')
     x.shot('entry-map-npc-minimap')
     s, moves = x.approach(267, [89, 118], lambda state, moved: check(state, moved=moved))
@@ -136,7 +136,7 @@ def run(x, raw):
                     expected=dict(gold=2815212, skill_points=6, skills=deepcopy(reference['world']['skills'])),
                     cost=dict(gold=5000, skill_points=0))
     require(candidate == expected, 'Exact current learning candidate required')
-    p.wait_for_function('() => !skillLearningUI.busy && skillLearningUI.candidate?.skill === 2')
+    p.wait_for_function('() => !window.skillLearningUI.busy && window.skillLearningUI.candidate?.skill === 2')
     before = len(x.report['requests'])
     p.locator('#npc-options [data-choice="201"]').click(); x.shot('learning-preview')
     require(p.locator('#skill-learning-preview').is_visible(), 'Normal learning preview missing')
@@ -165,7 +165,7 @@ def run(x, raw):
             and dialog['revision'] == candidate['revision'] + 1 and not s['npc_session']['pending']
             and not s['npc_session']['uncertain'], 'Learning A7 binding missing')
     x.report['learning_receipt'] = deepcopy(op); x.shot('learning-confirmed')
-    p.wait_for_function('() => skillLearningUI.operation?.status === "confirmed" && !skillLearningUI.busy && !npcUI.busy')
+    p.wait_for_function('() => window.skillLearningUI.operation?.status === "confirmed" && !window.skillLearningUI.busy && !window.npcUI.busy')
     check(x.state())
     x.click('#npc-close', '/api/npc/close', dict(epoch=entry, request_id=request_id))
     s = x.wait(lambda s: s['epoch'] != entry or s['npc_session']['dialog'] is None)
@@ -215,7 +215,7 @@ def run(x, raw):
     require(effect_packet(packets(raw, offset, entry), actor, 1) and not s['world']['skill_effects']['effects'], 'Real45 end missing')
     assert_assets(reference, s, learned=True, upgraded=True); x.report['server_effect_end_verified'] = True
     s = x.snapshot('before_recovery'); check(s); posted = len(x.report['requests'])
-    x.write('/api/resync', dict(epoch=entry), lambda: p.evaluate('e => worldPreview.live.post("/api/resync",{epoch:e})', entry))
+    x.write('/api/resync', dict(epoch=entry), lambda: p.evaluate('e => window.worldPreview.live.post("/api/resync",{epoch:e})', entry))
     s = x.wait(lambda s: complete(s) and s['epoch'] > entry, timeout=60)
     assert_assets(reference, s, learned=True, upgraded=True); send_budget(counts, s, recovered=True)
     require(s['world']['skill_effects']['complete'] and not s['world']['skill_effects']['effects'], 'Recovered MP/effects differ')
@@ -228,7 +228,7 @@ def run(x, raw):
 
 
 
-TARGET_LEARNING = {4: dict(path=(1,53,74,85,121), gold=30000), 8: dict(path=(1,53,73,89,121), gold=6000)}
+TARGET_LEARNING = {3: dict(path=(1,53,72,84,121), gold=4000), 4: dict(path=(1,53,74,85,121), gold=30000), 8: dict(path=(1,53,73,89,121), gold=6000)}
 TARGET_SOURCES = ('docs/evidence/t757-learning-config-01.json', 'docs/research/t756-target-skill-learning-entry.md')
 
 
@@ -258,7 +258,17 @@ def assert_target_assets(reference, state, learned=()):
 
 def run_target_learning(x, raw, targets):
     """Same shared login/menu/one-shot/recovery transport; no upgrade or cast."""
-    require(targets in ((4,), (8,), (4,8)), 'Reviewed finite learning targets required')
+    require(type(targets) is tuple and all(type(k) is int for k in targets) and targets in ((3,), (4,), (8,), (4,8)), 'Reviewed finite learning targets required')
+    counter = targets == (3,); guard = None
+    if counter:
+        from counter_learning_assets import CounterLearningAssets, learning_proof
+        require(raw.is_file(), 'Root RX capture required before login')
+        counter_offset = raw.stat().st_size
+        def counter_rows():
+            with raw.open('rb') as stream:
+                stream.seek(counter_offset); data = stream.read()
+            require(not data or data.endswith(b'\n'), 'Truncated RX capture; stop')
+            return [json.loads(line) for line in data.splitlines()]
     p=x.page;p.goto(ORIGIN+'/',wait_until='domcontentloaded')
     p.wait_for_function('() => window.worldPreview?.live && window.skillLearningUI && window.npcUI')
     s=x.snapshot('fresh_gateway');require(s['phase']=='offline' and s['world'] is None and not s['connected'],'Gateway already occupied')
@@ -271,12 +281,18 @@ def run_target_learning(x, raw, targets):
     s=x.wait(complete);reference=deepcopy(s);assert_target_assets(reference,s);x.snapshot('fresh_entry',s)
     require(s['world']['map']=='057' and all(not any(r['skill']==k for r in s['world']['skills']) for k in targets),'Current map or unlearned targets differ')
     require(s['world']['player']['gold']>=sum(TARGET_LEARNING[k]['gold'] for k in targets),'Insufficient current GP')
+    if counter:
+        guard = CounterLearningAssets(s,counter_rows())
+        x.report['counter_learning_fresh_proof'] = guard.fresh
     entry,counts=s['epoch'],deepcopy(s['packet_counts']);previous=deepcopy(counts);learned=[]
     budget=dict(moved=0,menus=0,learned=0,allocated=0,cast=0)
     def check(state,**change):
         nonlocal previous
         require(not x.report['errors'],'Browser error; stop business writes');current(state,entry);budget.update(change)
-        assert_target_assets(reference,state,tuple(learned));send_budget(counts,state,previous=previous,**budget);previous=deepcopy(state['packet_counts'])
+        assert_target_assets(reference,state,tuple(learned));
+        if guard is not None:
+            x.report['counter_learning_last_proof'] = guard.observe(state,counter_rows(),x.report['requests'])
+        send_budget(counts,state,previous=previous,**budget);previous=deepcopy(state['packet_counts'])
     require(raw.exists(),'Non-authentication packet capture required')
     s,moves=x.approach(267,[89,118],lambda state,moved:check(state,moved=moved));x.report['actual_moves']=moves
     for skill in targets:
@@ -286,11 +302,12 @@ def run_target_learning(x, raw, targets):
         expected=dict(epoch=entry,npc_key=n['key'],expected_resource=267,revision=s['npc_session']['dialog']['revision'],skill=skill,
                       expected=dict(gold=s['world']['player']['gold'],skill_points=s['world']['skill_points'],skills=deepcopy(s['world']['skills'])),cost=dict(gold=profile['gold'],skill_points=0))
         require(candidate==expected,'Exact current target learning candidate required')
-        p.wait_for_function('skill => !skillLearningUI.busy && skillLearningUI.candidate?.skill===skill',arg=skill)
+        p.wait_for_function('skill => !window.skillLearningUI.busy && window.skillLearningUI.candidate?.skill===skill',arg=skill)
         posted=len(x.report['requests']);p.locator('#npc-options [data-choice="201"]').click();x.shot('learning-'+str(skill)+'-preview')
         p.locator('#skill-learning-cancel').click();require(len(x.report['requests'])==posted,'Preview/cancel sent POST');check(x.state())
         p.locator('#npc-options [data-choice="201"]').click();s=x.snapshot('before_learning_'+str(skill));check(s)
         require(s['skill_learning']['candidate']==candidate,'Candidate changed');offset=raw.stat().st_size
+        counter_before = deepcopy(s) if counter else None
         x.click('#skill-learning-confirm','/api/skills/learn',{k:v for k,v in candidate.items() if k!='cost'},fresh=True)
         request_id=x.report['requests'][-1]['body']['request_id']
         s=x.wait(lambda s:s['epoch']!=entry or terminal(s['skill_learning'],'operation'));x.snapshot('learning_result_'+str(skill),s);current(s,entry)
@@ -298,6 +315,9 @@ def run_target_learning(x, raw, targets):
         after_gp=candidate['expected']['gold']-profile['gold'];sp=candidate['expected']['skill_points']
         require(op['status']=='confirmed' and op['skill']==skill and op['request_id']==request_id and op['expected']==candidate['expected']
                 and op['observed']==dict(gold=after_gp,skill_points=sp,skill=newskill),'Learning results unknown/mismatched; no further learning')
+        if counter:
+            guard.receipt = learning_proof(counter_before,s,x.report['requests'][-1]['body'],counter_rows())
+            x.report['counter_learning_receipt'] = deepcopy(guard.receipt)
         learned.append(skill);check(s,learned=len(learned));rows=packets(raw,offset,entry)
         require(any(q[0]==0x49 and learned_skill(q)==newskill for q in rows) and bytes([0x46])+sp.to_bytes(2,'little') in rows
                 and any(q[0]==0xbe and gold_update(q)==after_gp for q in rows)
@@ -305,12 +325,22 @@ def run_target_learning(x, raw, targets):
         dialog=s['npc_session']['dialog'];require(dialog and dialog['request_id']==request_id and dialog['npc']==n['id'] and dialog['resource']==267
                 and dialog['revision']==candidate['revision']+1 and not s['npc_session']['pending'] and not s['npc_session']['uncertain'],'Learning A7 binding missing')
         x.report.setdefault('learning_receipts',[]).append(deepcopy(op));x.shot('learning-'+str(skill)+'-confirmed')
-        p.wait_for_function('() => skillLearningUI.operation?.status==="confirmed" && !skillLearningUI.busy && !npcUI.busy')
+        p.wait_for_function('() => window.skillLearningUI.operation?.status==="confirmed" && !window.skillLearningUI.busy && !window.npcUI.busy')
         x.click('#npc-close','/api/npc/close',dict(epoch=entry,request_id=request_id));s=x.wait(lambda s:s['epoch']!=entry or s['npc_session']['dialog'] is None);check(s)
+    if counter:
+        posted=len(x.report['requests']); p.reload(wait_until='domcontentloaded')
+        p.wait_for_function('() => window.worldPreview?.live && window.skillLearningUI && window.npcUI')
+        s=x.wait(lambda q:complete(q) and q['epoch']==entry)
+        p.wait_for_function('rid => window.skillLearningUI.operation?.request_id===rid && window.skillLearningUI.operation?.status==="confirmed" && !window.skillLearningUI.busy',arg=request_id)
+        require(len(x.report['requests'])==posted,'Hard refresh sent POST');check(s)
+        x.snapshot('counter_learning_reloaded',s);x.report['counter_learning_reload_zero_POST']=True
     x.snapshot('before_recovery',s);posted=len(x.report['requests'])
-    x.write('/api/resync',dict(epoch=entry),lambda:p.evaluate('e=>worldPreview.live.post("/api/resync",{epoch:e})',entry))
+    x.write('/api/resync',dict(epoch=entry),lambda:p.evaluate('e=>window.worldPreview.live.post("/api/resync",{epoch:e})',entry))
     s=x.wait(lambda s:complete(s) and s['epoch']>entry,timeout=60);assert_target_assets(reference,s,tuple(learned));send_budget(counts,s,recovered=True)
-    require(len(x.report['requests'])==posted+1,'Recovery replayed requests');x.snapshot('recovered',s);x.shot('learning-recovered')
+    require(len(x.report['requests'])==posted+1,'Recovery replayed requests')
+    if guard is not None:
+        x.report['counter_learning_recovered_proof']=guard.observe(s,counter_rows(),x.report['requests'])
+    x.snapshot('recovered',s);x.shot('learning-recovered')
     x.report.update(recovery_verified=True,protected_assets_verified=True,learning_cancel_zero_POST=True)
     x.close();require(not x.report['errors'],'Browser errors recorded');require(source_hashes(x.extra_sources)==x.source,'Source changed')
     x.report.update(status='passed',source_hashes_stable=True);x.save()
@@ -319,7 +349,7 @@ def run_target_learning(x, raw, targets):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--execute', action='store_true'); parser.add_argument('--output'); parser.add_argument('--gateway-pid', type=int)
-    parser.add_argument('--learn-targets',choices=('4','8','4,8'),help='Only learn reviewed target skills at level0; no allocation/cast')
+    parser.add_argument('--learn-targets',choices=('3','4','8','4,8'),help='Only learn reviewed target skills at level0; no allocation/cast')
     args = parser.parse_args(); require(args.execute and args.output and args.gateway_pid and args.gateway_pid > 0, 'Explicit root-owned execution required')
     out = (ROOT / args.output).resolve(); require(out.is_relative_to(ROOT / 'var'), 'New var output required'); out.mkdir(exist_ok=False)
     report = dict(status='running', actual_game_server=True, synthetic_events=False, gateway_pid_attested=args.gateway_pid,
@@ -330,12 +360,16 @@ def main():
                           'No rejection, effect replacement, Windows parity or other skill visuals claimed'])
     if args.learn_targets:
         report.update(historical_evidence_sha256=None,learning_targets=[int(k) for k in args.learn_targets.split(',')],limits=['Only level0 target learning; no upgrade or cast', 'Completed-action recovery; no partial cut or selected SQL save', 'Original MYD learning fields not decoded; deployed named configuration and original generic code used'])
+    counter_extra=()
+    if args.learn_targets=='3':
+        from counter_learning_assets import EXTRA as counter_extra
+        report['limits']=['Only skill3 level0 learning; no allocation/cast or skill7', 'No partial-cut/Windows/SQL claim; full raw pocket proof and exact inventory durations', 'T700 original fields and T703 observed current learning configuration']
     raw = ROOT / 'var/transition-packets.ndjson'; offset = raw.stat().st_size if raw.exists() else 0
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless=True)
         report['browser'] = browser.version
-        x = OwnedSession(browser.new_page(viewport={'width':1440, 'height':1050}), out, report, extra_sources=EXTRA_SOURCES+(TARGET_SOURCES if args.learn_targets else ()))
+        x = OwnedSession(browser.new_page(viewport={'width':1440, 'height':1050}), out, report, extra_sources=EXTRA_SOURCES+(counter_extra if args.learn_targets=='3' else TARGET_SOURCES if args.learn_targets else ()))
         try:
             if args.learn_targets:run_target_learning(x,raw,tuple(int(k) for k in args.learn_targets.split(',')))
             else:run(x,raw)
