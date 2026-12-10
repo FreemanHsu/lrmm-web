@@ -1,0 +1,25 @@
+{
+  "base_commit": "523af639b715d3540777feece63e8512e04d2b0e",
+  "files": {
+    "gateway/enchant_profiles.py": "7d5ab09ec6e88c4ebc48150a6e6247de7c92b71ef5941922f8c49cec425e0b1d",
+    "gateway/enchant_purchase_profiles.py": "ab2365b97bef3819d7c1f7e3e53a28511a6f13366b773eaec426a39dce507d24",
+    "tests/unit/test_refined_agility_enchant.py": "46a0d2829e891c3e477d81b1e5dd191e2d0d02e311606f0a5bf595e065a09cb1",
+    "tests/unit/test_refined_attack_enchant.py": "6b6233dced2dcf87a15bf2d661e24e5f9e3657acffdd2694c926457bc5171dff",
+    "tests/unit/test_refined_evasion_enchant.py": "17bca6f2d0d3a319bfa11a04e70bf36446c39f7b6865f4aace311526f9a1bdd3",
+    "tests/unit/test_refined_strength_enchant.py": "df2fafd2575b4585848b2b1190a39ca1aaec170274203becd196bae1ac88f002",
+    "tests/unit/test_option_upgrade.py": "1b0e64d1a1cb954538370cadf4de5d98caad7bc59e60bc5805273d93be25e817",
+    "tests/unit/test_shop_purchase_profile.py": "64d351d17fefd955792a5decedbfc3cec2cfd44e5852d16611b729544b52b34a",
+    "docs/tasks/T1297-refined-agility-backend.md": "c6b3ab640a9d5c170cb17671aee41cda004679eb3bc6183b4c0ccc0c8809a7c6",
+    "docs/tasks/T1297-refined-agility-backend-contract.md": "d0d8c635fee70f2b0252cd13d62657a87d3ef810a3d2abd4e22c30418b8de24b",
+    "docs/tasks/T1293-refined-agility-shared-contract.md": "c73f9868881d0ea67dab65aaa61b33ed11e91324fb266bb12688653d677ddf7c",
+    "docs/evidence/t1284-next-mechanism/evidence.json": "4243f4a9819953456800c4ed93ab1cae484c60d5a1586c9f5fa81d7c14ebb5ae",
+    "docs/evidence/t1182-evasion-source/generation-and-catalog.json": "18e043e13e41bcae84e4663c77576565c958ae26752ad95690a94232f75f72b6",
+    "docs/evidence/t1296-current-configuration01/t1296-current-configuration01.json": "bbf22a153369c5b173a3eda45f39113bb643622960445121b89f490e14f08f8d",
+    "var/t1297/build_public.py": "9dbf27ac6a195c2d242decf9010d975547f19bf6af28bd646aad811a2d4ba4c4",
+    "var/t1297/compatibility.json": "42dbd7eaffa8f70689c4facd7998c6d420fea56ef1fc3702fd464cfc161a23eb",
+    "var/t1297/old-profiles.json": "25e21faf06e2d32e6e83b741412a27b3306e736db9242f039993f86c65c90dd8",
+    "var/t1297/public-fixtures.json": "37dfae6b10d2c41439636c1b9cb8d89b91105b12d084294131ed288993a472f7",
+    "var/t1297/public-fixtures.log": "5b69a7b7f7014d897e91383d7288183883d71bf9af6edcf1fc74184c81c2979f",
+    "var/t1297/tests-01.log": "a42c915291d0e112adf3c4aedfaeffefed4afc48db5aac872a8fdce7d3ebe099"
+  }
+}

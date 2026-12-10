@@ -67,6 +67,23 @@ def strength_receipts():
     assert stages[-1]['status'] == 'confirmed'
     return stages
 
+def agility_receipts():
+    """Production model; synthetic single879 clears its source slot."""
+    material = dict(slot=28, item=879, count=1, option=0, option_level=0,
+                    duration=0, synergy=0, synergy_level=0)
+    target = dict(material, slot=29, item=201)
+    intent = EquipmentEnchant('offline-879', 28, material, 29, target)
+    pocket = {'28': material, '29': target}
+    stages = [intent.public()]
+    del pocket['28']
+    intent.observe(pocket, 28); stages.append(intent.public())
+    intent.observe_result(pocket, enchant_result(bytes((0xc4, 1, 0, 29))))
+    stages.append(intent.public())
+    pocket['29'] = intent.public()['expected_after']['target']
+    intent.observe(pocket, 29); stages.append(intent.public())
+    assert stages[-1]['status'] == 'confirmed'
+    return stages
+
 HISTORY = 'docs/evidence/t774-area-stun-actual01/report.json'
 SETUP = r'''async s=>{
  const live=worldPreview.live;
@@ -84,11 +101,12 @@ SETUP = r'''async s=>{
  w.skill_operation=null;w.inventory_operation=null;w.inventory_previous=null;
  w.entities={};w.drops={};w.combat.target=null;
  // Every source below is synthetic, never T774 observed assets.
- for(const [slot,item,count] of [[14,319,2],[15,201,1],[16,311,2],[17,875,2],[18,201,1],[19,5910,1],[20,876,2],[21,201,1],[22,877,1],[23,201,1],[24,201,1],[25,878,1],[26,201,1],[27,201,1]])
+ for(const [slot,item,count] of [[14,319,2],[15,201,1],[16,311,2],[17,875,2],[18,201,1],[19,5910,1],[20,876,2],[21,201,1],[22,877,1],[23,201,1],[24,201,1],[25,878,1],[26,201,1],[27,201,1],[28,879,1],[29,201,1],[30,201,1]])
   w.inventory.pocket[slot]={slot,item,count,option:0,option_level:0,duration:0,synergy:0,synergy_level:0};
  w.inventory.pocket[15].option=1;w.inventory.pocket[15].option_level=1;
  w.inventory.pocket[24].option=2;w.inventory.pocket[24].option_level=1;
  w.inventory.pocket[27].option=4;w.inventory.pocket[27].option_level=1;
+ w.inventory.pocket[30].option=8;w.inventory.pocket[30].option_level=1;
  window.__enchantSync=async(state)=>{
   const s=structuredClone(state);
   s.world.map_collision.epoch=s.epoch;s.world.skill_effects.epoch=s.epoch;
@@ -118,7 +136,7 @@ SETUP = r'''async s=>{
   s.last_event_id=Math.max(live.lastId,equipmentEnchantUI.eventId||0);
   return s;
  };
- const banner=document.createElement('p');banner.textContent='OFFLINE / SYNTHETIC · 875 / 311 / 319 / 876 / 877 / 878 / 201 / 5910 · 无实服消费';
+ const banner=document.createElement('p');banner.textContent='OFFLINE / SYNTHETIC · 875 / 311 / 319 / 876 / 877 / 878 / 879 / 201 / 5910 · 无实服消费';
  banner.style='background:#8b1616;color:white;padding:8px';document.getElementById('equipment-enchant-panel').prepend(banner);
 }'''
 
@@ -130,7 +148,7 @@ def verify(page, out, report):
     state['enchant_capabilities'] = enchant_capabilities()
     report.update(history_step='pre_logout', synthetic_enchant_assets_and_receipts=True,
                   limits=[
-                      'T774 is a historical seed only; 875, 311, 319, 876, 877, 878, 201, 5910 and all current deltas/receipts are synthetic.',
+                      'T774 is a historical seed only; 875, 311, 319, 876, 877, 878, 879, 201, 5910 and all current deltas/receipts are synthetic.',
                       'Collision is an explicit synthetic same-map snapshot built from current public resource bytes and validated by production MapCollision.',
                       'Production normal DOM, LiveConnection.sync/event and shared dispatcher are exercised; no wire parser.',
                       'Refresh calls are counted in memory; snapshot/generation replacement is injected, not a network reconnect.',
@@ -521,6 +539,36 @@ def verify(page, out, report):
         assert box and box['x']>=0 and box['x']+box['width']<=430,box
     report['checks'].append('878 normal material and target selectors fit430px')
     page.locator('#equipment-enchant-panel').screenshot(path=str(out/'878-preview-narrow-synthetic.png'))
+    page.set_viewport_size({'width':1440,'height':1100})
+    page.evaluate('models=>{window.__agilityReceipt=(index,stage)=>({...structuredClone(models[stage]),request_id:__calls[index].body.request_id})}', agility_receipts())
+    page.evaluate('()=>__seedEnchant(1890)'); open_bag(); preview(29, 28)
+    check('equipmentEnchantUI.preview.profile.material_item===879 && document.getElementById("enchant-preview").textContent.includes("属性 16 / 等级 1") && !document.getElementById("enchant-preview").textContent.includes("随机") && !Array.from(document.getElementById("enchant-target").options).some(o=>["24","27","30"].includes(o.value)) && __calls.length===14',
+          '879 normal fixed16/1 preview excludes three existing enchanted201 records and sends nothing')
+    page.locator('#enchant-cancel').click()
+    check('!equipmentEnchantUI.preview && __calls.length===14', '879 normal cancellation sends zero POST')
+    preview(29,28); page.locator('#enchant-confirm').click(); assert_request(14,29,28)
+    def agility_stage(stage):
+        page.evaluate('stage=>__enchantEvent({type:"inventory_operation",operation:__agilityReceipt(14,stage)})', stage)
+    agility_stage(0); delta(28,None); agility_stage(1); agility_stage(2)
+    check('equipmentEnchantUI.busy && equipmentEnchantUI.operation.status==="pending" && !gameplay.world.inventory.pocket[28] && gameplay.world.inventory.pocket[29].option===0 && gameplay.world.inventory.pocket[24].option===2 && gameplay.world.inventory.pocket[27].option===4 && gameplay.world.inventory.pocket[30].option===8',
+          '879 material clearing and C4 leave target pending and three old enchanted201 records untouched')
+    delta(29,page.evaluate('__agilityReceipt(14,0).expected_after.target')); agility_stage(3)
+    check('equipmentEnchantUI.operation.status==="confirmed" && !equipmentEnchantUI.busy && gameplay.world.inventory.pocket[29].option===16 && gameplay.world.inventory.pocket[29].option_level===1 && gameplay.world.inventory.pocket[24].option===2 && gameplay.world.inventory.pocket[27].option===4 && gameplay.world.inventory.pocket[30].option===8 && __calls.length===15',
+          '879 production-model three-proof synthetic receipt confirms16/1 and preserves three old201')
+    page.evaluate('async()=>{__calls[14].resolve(__agilityReceipt(14,0));await Promise.resolve();await Promise.resolve()}')
+    check('equipmentEnchantUI.operation.status==="confirmed" && __calls.length===15', '879 late pending cannot downgrade terminal result or resend')
+    page.locator('#equipment-enchant-panel').screenshot(path=str(out/'879-confirmed-synthetic.png'))
+    page.evaluate('()=>__seedEnchant(1891)'); preview(29,28)
+    delta(29,page.evaluate('({...__enchantSeed.world.inventory.pocket[29],option:4,option_level:1})'))
+    check('!equipmentEnchantUI.preview && document.getElementById("enchant-confirm").disabled && __calls.length===15',
+          '879 changed complete target invalidates preview with zero POST')
+    page.evaluate('()=>__seedEnchant(1892)'); preview(29,28)
+    page.set_viewport_size({'width':430,'height':932})
+    for control in ('enchant-material','enchant-target'):
+        box=page.locator('#'+control).bounding_box()
+        assert box and box['x']>=0 and box['x']+box['width']<=430,box
+    report['checks'].append('879 normal material and target selectors fit430px')
+    page.locator('#equipment-enchant-panel').screenshot(path=str(out/'879-preview-narrow-synthetic.png'))
     report['synthetic_posts'] = page.evaluate('__calls.map(({path,body})=>({path,body}))')
     report['synthetic_refreshes'] = page.evaluate('__reads')
 

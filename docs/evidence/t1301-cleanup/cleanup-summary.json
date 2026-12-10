@@ -1,0 +1,110 @@
+[
+  {
+    "task": "t1294",
+    "path": "/Users/jun/.codex/worktrees/t1294/lrmm-web",
+    "branch": "refs/heads/codex/t1294-refined-agility-configuration",
+    "head": "0806036f7e0ca56c55f0d1871707673e8563aac8",
+    "commits": [
+      {
+        "original": "0806036f7e0ca56c55f0d1871707673e8563aac8",
+        "integrated": "e67e632190eb485fcdffa0388ddfd3dadb9cd573",
+        "patch_id": "f042df128d58f1e5b80a54620a334b8be478df5d"
+      }
+    ],
+    "artifacts": [
+      {
+        "source": "/Users/jun/.codex/worktrees/t1294/lrmm-web/var/t1294/compatibility.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1294/files/var/t1294/compatibility.json",
+        "sha256": "275edef36dd8b6b72fca95789f5361cf73d1ee893090d28757631435810ba4bc"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1294/lrmm-web/var/t1294/configuration879.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1294/files/var/t1294/configuration879.json",
+        "sha256": "828db424b61263d1f61cf322f1cfad2b1801556dd69afa00c8c9fe80afb5aa3f"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1294/lrmm-web/var/t1294/old-modes.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1294/files/var/t1294/old-modes.json",
+        "sha256": "33f6af1d076f7aa7582e8b6c3d66830d27d98e8b74799ee1fa70320a55369c96"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1294/lrmm-web/var/t1294/sha256.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1294/files/var/t1294/sha256.json",
+        "sha256": "b4a0792bfc219738a909ffb3ff46f34d2f29f49f0240a5a6ee5b8e848f6f074f"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1294/lrmm-web/var/t1294/tests-01.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1294/files/var/t1294/tests-01.log",
+        "sha256": "53ae8d883eb4c0288b72fc818bee5480c1ecf942321bcb3b9ad7a8a207a3b7b2"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1294/lrmm-web/var/t1294/tool-before.py",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1294/files/var/t1294/tool-before.py",
+        "sha256": "9cb6b71cd9aafb272ec4ee173f770ca065a97073ad2be3c40ae0995aee3cbc28"
+      }
+    ],
+    "rebuildable_cache": [],
+    "bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1294/delivery.bundle",
+    "bundle_sha256": "0ad93f8fc4d20f967fc60b8c1838b99ad867688dd44bbecec6641b00abd26cac",
+    "heads": "0806036f7e0ca56c55f0d1871707673e8563aac8 refs/heads/codex/t1294-refined-agility-configuration",
+    "retained_extra_refs": [],
+    "prerequisites": [
+      "41ac191c05a819f96d1373f55523f3ba5330c593"
+    ],
+    "retained_by": "da46169f6a6c8bb13ee490919bc6210eaf16717e",
+    "verified_before": true,
+    "status": "removed_after_verified_archive",
+    "removed_at_utc": "2026-12-10T07:40:15.350440+00:00",
+    "verified_after": true,
+    "verified_after_attachment_removal": true
+  },
+  {
+    "task": "t1295",
+    "path": "/Users/jun/.codex/worktrees/t1295/lrmm-web",
+    "branch": "refs/heads/codex/t1295-refined-agility-ui",
+    "head": "8ffeb24481c7f0fb3850b39371bf6f90ca085636",
+    "commits": [
+      {
+        "original": "8ffeb24481c7f0fb3850b39371bf6f90ca085636",
+        "integrated": "320c079cf455f8122cd92870bee069af3b015ced",
+        "patch_id": "8f00282221ba43f9fa371601e94684e9b0a74d0a"
+      }
+    ],
+    "artifacts": [
+      {
+        "source": "/Users/jun/.codex/worktrees/t1295/lrmm-web/var/t1295/after-01.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1295/files/var/t1295/after-01.log",
+        "sha256": "4a10a876abfff9cf608419f79e8a197e4b17339ec731e3128768bfa69be1fef0"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1295/lrmm-web/var/t1295/before-01.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1295/files/var/t1295/before-01.log",
+        "sha256": "599759a808350488cedf5a052c8e0b06d48e54618c065a3509763612f2833eb5"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1295/lrmm-web/var/t1295/manifest.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1295/files/var/t1295/manifest.json",
+        "sha256": "66ce71f4180b225ae7572848caf397ae935e5e2052a9b55dbbc984d682cf4b93"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1295/lrmm-web/var/t1295/scope-check.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1295/files/var/t1295/scope-check.json",
+        "sha256": "fe12e5c3f356552ab1d52993fc84bd34601ebb475e6ee796921edbf108bf5789"
+      }
+    ],
+    "rebuildable_cache": [],
+    "bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1295/delivery.bundle",
+    "bundle_sha256": "bc0542194fc2db6c995afb432913a0d6dcbb132836e7834c08d79e196b8f8311",
+    "heads": "8ffeb24481c7f0fb3850b39371bf6f90ca085636 refs/heads/codex/t1295-refined-agility-ui",
+    "retained_extra_refs": [],
+    "prerequisites": [
+      "41ac191c05a819f96d1373f55523f3ba5330c593"
+    ],
+    "retained_by": "da46169f6a6c8bb13ee490919bc6210eaf16717e",
+    "verified_before": true,
+    "status": "removed_after_verified_archive",
+    "removed_at_utc": "2026-12-10T07:40:17.099732+00:00",
+    "verified_after": true,
+    "verified_after_attachment_removal": true
+  }
+]
