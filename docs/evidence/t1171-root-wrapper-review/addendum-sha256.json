@@ -1,0 +1,46 @@
+{
+  "/private/tmp/t1171-review/addendum-results.json": {
+    "bytes": 2108,
+    "sha256": "5ba8913157b74d0b3fbf31cc53795874260f11dc24c6fe3633a484e7d36dba24"
+  },
+  "/private/tmp/t1171-review/addendum_probe.py": {
+    "bytes": 5515,
+    "sha256": "0a7a7d9ddc06a9229febac4ccd3f82f73724299c0753ee1b796ed45e7625a99e"
+  },
+  "/private/tmp/t1171-review/addendum-REVIEW.md": {
+    "bytes": 2527,
+    "sha256": "d5eee438169d7bcf746dc3dff9e75ed535060acb8acb8865208619b95a4cfe62"
+  },
+  "/private/tmp/t1171-review/addendum01.log": {
+    "bytes": 2108,
+    "sha256": "5ba8913157b74d0b3fbf31cc53795874260f11dc24c6fe3633a484e7d36dba24"
+  },
+  "/private/tmp/t1171-review/addendum-fixture/report.json": {
+    "bytes": 371569,
+    "sha256": "38dd56a2c41c3389c7c2bee0a95ccbab7588f55aa6594c70aa4b983edf936a72"
+  },
+  "/private/tmp/t1171-review/addendum-fixture/root-audit.json": {
+    "bytes": 39,
+    "sha256": "fc90fd5cef14aaf5817bf739e55caa32b6e3b34c2f8656173ea644c1535d6e28"
+  },
+  "/Users/jun/Repos/lrmm-web/var/t1170_root_runner01.py": {
+    "bytes": 24011,
+    "sha256": "ca3a1bb6b75aeb7ab965621d36df93a10ee34ffac288a21f56781c0662924bcd"
+  },
+  "/Users/jun/Repos/lrmm-web/tests/browser/tree_handoff_flow.py": {
+    "bytes": 24714,
+    "sha256": "1d86d1b2f019ca8bfe54722370adf4f568c4825f86ebac1dd101496065296481"
+  },
+  "/Users/jun/Repos/lrmm-web/tests/unit/test_refined_attack_assets.py": {
+    "bytes": 13612,
+    "sha256": "cf92631da91622b67d76d65d6e184cd2425a6202cee7a85cdb9a72461f62aa70"
+  },
+  "/Users/jun/Repos/lrmm-web/gateway/pet_view.py": {
+    "bytes": 12432,
+    "sha256": "297befd82e9890784e37b922d834a125a032b6cda053116250f501e89040a83c"
+  },
+  "/Users/jun/Repos/lrmm-web/gateway/storage_pet.py": {
+    "bytes": 13285,
+    "sha256": "c0876bd63b99b2e1e4e88cea97b789b301163542db92a88f3de109a6a597536e"
+  }
+}

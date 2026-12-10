@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "checks": [
+    "normal return independently adopted then exactly one normal close",
+    "prepared accepted recovery adopted then normal close uses recovered attempt",
+    "nonowned close produces no read or write",
+    "wrong map rejected before logout",
+    "wrong entity rejected before logout",
+    "wrong entry rejected before logout"
+  ],
+  "wrapper_sha256": "125ab252d9a038d9c93e23d1cf9eb3ccc21f902186f4b1590d97771e6eab4ea7",
+  "limitations": [
+    "raw proof producers, packet file reader, transport and save replaced by explicit mocks",
+    "real return root counter/transport guard, Base exact/adopt/recovery auth/binding and close terminal checks executed",
+    "no unfinished flow/helper import; no network or live actions"
+  ]
+}

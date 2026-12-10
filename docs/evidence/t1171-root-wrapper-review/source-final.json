@@ -1,0 +1,5 @@
+{
+  "wrapper_sha256": "7bfc4f17e9988eeb6950c8d74a672cf942ab6ee72a490d6bd2a20916c0f3e210",
+  "behavior_AST_unchanged_from_probes": true,
+  "only_change": "sources includes assets.EXTRA"
+}
