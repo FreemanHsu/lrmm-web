@@ -1,3 +1,7 @@
+# 完成移动后零业务位置桥 · T1540
+
+[T1540](tasks/T1540-completed-movement-position-bridge.md)：公共纯compare/CompletedOwnerPetAssets新增默认None的owner_move。只初次bridge核完整既有移动proof及四local完成、无后续运动，内部expected cell取已证目标后严格比较真实新66；原snapshot/MP不改。默认None与后续recover保持旧严格位置，非完整保存声明。
+
 # Shift 成员按钮添加 · T1535 当前接口
 
 [T1535](tasks/T1535-shift-member-add.md)：addMember(expected,member)复用T1517完整snapshot/当前slot-generation；未选目标原子并集，已选幂等保持all/组/revision。正常纯Shift主按钮click只增加选择、零游戏请求；双Shift为网页兼容，原证仅左Shift。场景hover/右键修饰不放宽。
