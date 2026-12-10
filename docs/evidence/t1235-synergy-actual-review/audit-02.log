@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1235/audit.py", line 39, in <module>
+    if row['step'] in states and row['step']=='synergy_before_resync':check('duplicate_before_resync_full_object_equal',equal(states[row['step']],row['state']))
+                                                                      ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1235/audit.py", line 24, in check
+    assert value,name
+           ^^^^^
+AssertionError: duplicate_before_resync_full_object_equal

@@ -1,0 +1,25 @@
+{
+  "original_status": "failed",
+  "source_count": 578,
+  "source_hashes_verified": true,
+  "normal_close_verified": true,
+  "asset_audit": "pending",
+  "files": {
+    "t1227-actual01-offline-after.json": "f29ef99d1f8cdb5a32979cf23441e12891ebbe6d32019ba7147a28663c5dcfa2",
+    "t1227_audit.py": "4cab0182d9e7fc5306e70b113755b01eaaf670ab2325fb7b26a72b1a8da0e56b",
+    "t1227_root_runner.py": "b035982c4d4d10ecce465aa0893a4aa239aa9f086ba374aa5bf99c4907235131",
+    "execution-sources.tar.gz": "875664f75877b51eec8955876e24bcbcd1361193cd2b3e372842a229016075bd",
+    "t1227-actual01-execute.log": "ba7e05d9d8a012425d071a0edc29e1fcb832b4403c4ffd5a15ce5e279fbb3027",
+    "t1227-actual01-lease-active.json": "3130e534c5419ae9560f02d4b32e46ba5567835a1e3ab65a59b6c5b564919022",
+    "t1227-actual01-lease.json": "b673e89ae09b4b7508125ec68e04b06783af95a5a7e9080d2244a17fef86427d",
+    "t1227-actual01-runtime.json": "5214083d2c34358ecc60e29937b5d79f0289ac604c7d17642c43d9cfca37ec40",
+    "actual/synergy_equip_preview.png": "d0db79aaa3599d5e964a77f7669da80dfed5f95ba07e956f6f69553fdfd2f5f2",
+    "actual/synergy_upgrade_confirmed.png": "bc6300603196cfee7fab05d21083d2e0418f45a8884fc37b29d6bf2c2f8962b6",
+    "actual/synergy_unequip_confirmed.png": "f5db673c3fbfe7ab5cc891c72941f406d01b1f3fdc85305ca4a78426637a85de",
+    "actual/report.json.gz": "7728378185ccc931520c95a3e73f7dc4d0d56ad940bbf566bbfa9558c9bb2e11",
+    "actual/synergy_unequip_preview.png": "eea3f568f52d2b28a00d8a190e5c846d947e846abe4fed52fc6315a1c0c776e7",
+    "actual/synergy_equip_confirmed.png": "e56b779f87166348d062e55fc16c28b7552c398f0f36ec462bb366ac52611a33",
+    "actual/packets.ndjson.gz": "48f8ac26962754349e16e4affc74ae9dccb6f74728cbe42f65de79644c4c51c3",
+    "actual/synergy_upgrade_preview.png": "c92955465fae9b4cf401007cc8369573d84ea238624b1be75bfca90fe373c881"
+  }
+}

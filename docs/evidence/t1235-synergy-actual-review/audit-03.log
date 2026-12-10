@@ -1,0 +1,135 @@
+{
+  "status": "finite_audit_passed",
+  "checks": 81,
+  "sources": 578,
+  "timer_deltas": [
+    {
+      "group": "pocket",
+      "slot": "0",
+      "item": 940,
+      "before": 2112515,
+      "after": 2112496,
+      "decrease": 19,
+      "observed_maximum_seconds": 20,
+      "duration_type": 2
+    },
+    {
+      "group": "pocket",
+      "slot": "3",
+      "item": 1411,
+      "before": 816516,
+      "after": 816497,
+      "decrease": 19,
+      "observed_maximum_seconds": 20,
+      "duration_type": 2
+    },
+    {
+      "group": "pocket",
+      "slot": "4",
+      "item": 1412,
+      "before": 816516,
+      "after": 816497,
+      "decrease": 19,
+      "observed_maximum_seconds": 20,
+      "duration_type": 2
+    },
+    {
+      "group": "pocket",
+      "slot": "7",
+      "item": 1050,
+      "before": 2112516,
+      "after": 2112497,
+      "decrease": 19,
+      "observed_maximum_seconds": 20,
+      "duration_type": 2
+    },
+    {
+      "group": "pocket",
+      "slot": "8",
+      "item": 4225,
+      "before": 730116,
+      "after": 730097,
+      "decrease": 19,
+      "observed_maximum_seconds": 20,
+      "duration_type": 2
+    },
+    {
+      "group": "pocket",
+      "slot": "12",
+      "item": 1051,
+      "before": 2112516,
+      "after": 2112497,
+      "decrease": 19,
+      "observed_maximum_seconds": 20,
+      "duration_type": 2
+    },
+    {
+      "group": "equipment",
+      "slot": "1",
+      "item": 9315,
+      "before": 2576475,
+      "after": 2576460,
+      "decrease": 15,
+      "observed_maximum_seconds": 20,
+      "duration_type": 1
+    },
+    {
+      "group": "equipment",
+      "slot": "3",
+      "item": 9001,
+      "before": 2576549,
+      "after": 2576534,
+      "decrease": 15,
+      "observed_maximum_seconds": 20,
+      "duration_type": 1
+    },
+    {
+      "group": "equipment",
+      "slot": "11",
+      "item": 9485,
+      "before": 30385,
+      "after": 30370,
+      "decrease": 15,
+      "observed_maximum_seconds": 20,
+      "duration_type": 1
+    }
+  ],
+  "timeline": [
+    {
+      "epoch": 813,
+      "raw": {
+        "epoch": 813,
+        "received_ms": 2305994351.8335,
+        "data": "bd030a6d93"
+      },
+      "before_hp": 37675,
+      "after_hp": 37741,
+      "classification": "late_old_entry_natural_BD"
+    },
+    {
+      "epoch": 815,
+      "raw": {
+        "epoch": 815,
+        "received_ms": 2305998560.013,
+        "data": "bd030aaf93"
+      },
+      "before_hp": 37741,
+      "after_hp": 37807,
+      "classification": "post66_natural_BD"
+    },
+    {
+      "epoch": 815,
+      "raw": {
+        "epoch": 815,
+        "received_ms": 2306001418.864666,
+        "data": "bd030af193"
+      },
+      "before_hp": 37807,
+      "after_hp": 37873,
+      "sse_id": 260,
+      "offline_event_id": 267,
+      "classification": "post_snapshot_natural_BD_before_normal_close",
+      "final_online_snapshot_exists": false
+    }
+  ]
+}

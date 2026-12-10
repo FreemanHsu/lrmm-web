@@ -225,9 +225,33 @@ def _owner_segment(previous,state,records,rows):
         require(len(records)==3 and _clock(previous)>=_clock(records[-1]['after'])
                 and state['epoch']>previous['epoch'] and state['entry_generation']>previous['entry_generation'],'Only completed recovery entry allowed')
         prefix=snapshot_rx_prefix(state,rows)
-        require(all(bytes.fromhex(r['data'])[0] in VISIBILITY | {0x66,0x67,0x68,0x43,0x44,0x4a,0x46,0xce,0x6a,0x6b,0x6c,0x6d} for r in prefix),
+        require(all(bytes.fromhex(r['data'])[0] in VISIBILITY | {0x66,0x67,0x68,0x43,0x44,0x4a,0x46,0xce,0x6a,0x6b,0x6c,0x6d}
+                    or bytes.fromhex(r['data'])[:2]==b'\xbd\x03' for r in prefix),
                 'Unexpected economic/stat/effect packet in recovery entry')
-        refined_entry_proof(rows,state);_player_equal(old,now)
+        entry=refined_entry_proof(rows,state)
+        entry_ms=next(r['received_ms'] for r in prefix if bytes.fromhex(r['data'])[0]==0x66)
+        old_role=deepcopy(old)
+        old_window=dict(epoch=previous['epoch'],bridge_ms=_clock(state))
+        for row in snapshot_rx_prefix(old_window,rows):
+            if row['received_ms']<=_clock(previous):continue
+            require(row['received_ms']<entry_ms,'Retired owner packet after new entry66')
+            b=bytes.fromhex(row['data'])
+            if b[:2]==b'\xbd\x03':_bd(old_role,b)
+            else:require(b[0] in VISIBILITY,'Unexpected old-entry recovery tail')
+        role=deepcopy(entry['player66'])
+        role.update(hp=role['stats'][10],max_hp=role['stats'][12])
+        if 'mp' in old:role['mp']=role['stats'][11]
+        # The new66 must preserve the last proved stats. A later natural BD
+        # cannot conceal a load rollback, missing cost or changed max/budget.
+        _player_equal(old_role,role)
+        seen_entry=False
+        for row in prefix:
+            b=bytes.fromhex(row['data'])
+            if b[0]==0x66:seen_entry=True
+            elif b[:2]==b'\xbd\x03':
+                require(seen_entry,'Natural vital before owned recovery66')
+                _bd(role,b)
+        _player_equal(role,now)
         require(state['world']['inventory_operation'] is None
                 and equal(state['world'].get('inventory_previous'),previous['world'].get('inventory_previous'))
                 and equal(state['equipment_operation'],dict(records[-1]['receipt'],prior_session=True)),'Real completed recovery history required')

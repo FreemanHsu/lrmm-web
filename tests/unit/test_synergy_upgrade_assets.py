@@ -236,6 +236,45 @@ class SynergyAssetTests(unittest.TestCase):
         bad=deepcopy(recovered);bad['world']['inventory']['equipment']['1']['duration']-=600
         with self.assertRaises(AssertionError):a.synergy_asset_observation(base,end,bad,records,rows+entry_rows(bad))
 
+    def test_recovery_natural_vital_requires_preserved_66_then_exact_bd(self):
+        base,end,records,rows=chain();recovered,entry=recovery(end)
+        p=recovered['world']['player'];p['stats'][10]+=1;p['hp']+=1
+        delta=dict(epoch=recovered['epoch'],received_ms=recovered['bridge_ms']-1,
+                   data=(b'\xbd\x03\x0a'+struct.pack('<H',p['hp'])).hex())
+        a.synergy_asset_observation(base,end,recovered,records,rows+entry+[delta])
+        with self.assertRaises(AssertionError):
+            a.synergy_asset_observation(base,end,recovered,records,rows+entry)
+        for kind in ('rollback66','budget66','before66','wrong_stat','decrease'):
+            packets=deepcopy(entry);bd=deepcopy(delta)
+            if kind in ('rollback66','budget66'):
+                packet=bytearray.fromhex(packets[0]['data'])
+                if kind=='rollback66':struct.pack_into('<H',packet,7+51+20,end['world']['player']['hp']-1)
+                else:packet[7+50]+=1
+                packets[0]['data']=packet.hex()
+            elif kind=='before66':bd['received_ms']=packets[0]['received_ms']-1
+            elif kind=='wrong_stat':bd['data']='bd03010000'
+            else:bd['data']=(b'\xbd\x03\x0a'+struct.pack('<H',end['world']['player']['hp']-1)).hex()
+            raw=rows+sorted(packets+[bd],key=lambda r:r['received_ms'])
+            with self.subTest(kind=kind),self.assertRaises(AssertionError):
+                a.synergy_asset_observation(base,end,recovered,records,raw)
+
+    def test_old_entry_tail_is_replayed_before_new66_without_hiding_changes(self):
+        base,end,records,rows=chain();advanced=deepcopy(end)
+        advanced['world']['player']['stats'][10]+=1;advanced['world']['player']['hp']+=1
+        recovered,entry=recovery(advanced)
+        tail=dict(epoch=end['epoch'],received_ms=end['bridge_ms']+10,
+                  data=(b'\xbd\x03\x0a'+struct.pack('<H',advanced['world']['player']['hp'])).hex())
+        a.synergy_asset_observation(base,end,recovered,records,rows+[tail]+entry)
+        with self.assertRaises(AssertionError):
+            a.synergy_asset_observation(base,end,recovered,records,rows+entry)
+        for kind in ('late','economic','loss'):
+            bad=deepcopy(tail)
+            if kind=='late':bad['received_ms']=entry[0]['received_ms']+1
+            elif kind=='economic':bad['data']='851500'
+            else:bad['data']=(b'\xbd\x03\x0a'+struct.pack('<H',end['world']['player']['hp']-1)).hex()
+            with self.subTest(kind=kind),self.assertRaises(AssertionError):
+                a.synergy_asset_observation(base,end,recovered,records,rows+[bad]+entry)
+
     def test_cancel_refresh_zero_write_and_post_receipt_tail_rejected(self):
         s=fresh();cancel=deepcopy(s);cancel['bridge_ms']+=20
         a.synergy_asset_observation(s,s,cancel,[],[])
