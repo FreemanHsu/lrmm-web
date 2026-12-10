@@ -1,0 +1,125 @@
+[
+  {
+    "task": "t1218",
+    "path": "/Users/jun/.codex/worktrees/t1218/lrmm-web",
+    "branch": "refs/heads/codex/t1218-synergy-model",
+    "head": "da2f83a62fff4e27e8b065fe47d7c88bc86186b8",
+    "commits": [
+      {
+        "original": "da2f83a62fff4e27e8b065fe47d7c88bc86186b8",
+        "integrated": "c0b948a10c99bea7ff377640a2ed941b8b95bb50",
+        "patch_id": "be2b09295430ebad1fa058ea5d51525e06592cd3"
+      }
+    ],
+    "artifacts": [
+      {
+        "source": "/Users/jun/.codex/worktrees/t1218/lrmm-web/var/t1218/public-fixtures.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1218/files/var/t1218/public-fixtures.json",
+        "sha256": "5c0ea79cd8a72a492b406fa1c06df0cfe54d696250263b9843de05921f117fc2"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1218/lrmm-web/var/t1218/sha256.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1218/files/var/t1218/sha256.json",
+        "sha256": "bc48f3b59a56e9bcda15eb168a4109753594bea51129cb49a002502951dd6735"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1218/lrmm-web/var/t1218/sources.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1218/files/var/t1218/sources.json",
+        "sha256": "dd5c8e6d20325f731e8bca3c97a63389c547fe5a0511f94142ccdaeece5ede1d"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1218/lrmm-web/var/t1218/tests-01.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1218/files/var/t1218/tests-01.log",
+        "sha256": "c461b689d6598be1288a0c8f1db0957db62344ae5c4f5b4d8a402ca1f8e6892b"
+      }
+    ],
+    "rebuildable_cache": [],
+    "bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1218/delivery.bundle",
+    "bundle_sha256": "3b84bf96194e77a10fae8da686f26675991de47e002e354e8663672bf63e95d2",
+    "heads": "da2f83a62fff4e27e8b065fe47d7c88bc86186b8 refs/heads/codex/t1218-synergy-model",
+    "retained_extra_refs": [],
+    "prerequisites": [
+      "60962d1cc9915266532624033c0703eea91efd3a"
+    ],
+    "retained_by": "1f6107b3540911d1355b286441d23ca550d09e99",
+    "verified_before": true,
+    "status": "removed_after_verified_archive",
+    "removed_at_utc": "2026-12-10T04:59:51.429578+00:00",
+    "verified_after": true,
+    "attachment_unlinked_verified": true
+  },
+  {
+    "task": "t1219",
+    "path": "/Users/jun/.codex/worktrees/t1219/lrmm-web",
+    "branch": "refs/heads/codex/t1219-synergy-ui",
+    "head": "62e95559ec5807afd106bebaf4f16f96ed492a6f",
+    "commits": [
+      {
+        "original": "62e95559ec5807afd106bebaf4f16f96ed492a6f",
+        "integrated": "8ec51e1eef08b487d1bf26982437b3893dc83fb3",
+        "patch_id": "5d5cdafe371b9250f34c29938a73fc317226ed9c"
+      }
+    ],
+    "artifacts": [
+      {
+        "source": "/Users/jun/.codex/worktrees/t1219/lrmm-web/var/t1219/SHA256.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1219/files/var/t1219/SHA256.json",
+        "sha256": "dea42944012514f3b3efed3edf693e1847ea30f565b21296d4d6bea0b5854a53"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1219/lrmm-web/var/t1219/delivery.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1219/files/var/t1219/delivery.json",
+        "sha256": "b3e186ab141f5b3936c92ce2d6ee8c1dd88dcba8a4c898b6dd24744d3165ba5f"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1219/lrmm-web/var/t1219/inspection-notes.txt",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1219/files/var/t1219/inspection-notes.txt",
+        "sha256": "1fd18b2ac5aba0af6d980b8a1662df7557aea9222841321c39d89737927410aa"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1219/lrmm-web/var/t1219/model-fixtures.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1219/files/var/t1219/model-fixtures.json",
+        "sha256": "5c0ea79cd8a72a492b406fa1c06df0cfe54d696250263b9843de05921f117fc2"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1219/lrmm-web/var/t1219/model-source.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1219/files/var/t1219/model-source.json",
+        "sha256": "c32154f2fa0bd051296d9dd09ae37518f24fb427bb736cca629e01998e048c47"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1219/lrmm-web/var/t1219/tests-01.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1219/files/var/t1219/tests-01.log",
+        "sha256": "1455c510be49883e020f48c150a0567394bb3f35fbe8329657d4c4b1cda39184"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1219/lrmm-web/var/t1219/tests-02.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1219/files/var/t1219/tests-02.log",
+        "sha256": "7ae15accc34807daf18e35ade5fd08ed7ec109d88d0e98afb697394256bb9611"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1219/lrmm-web/var/t1219/tests-03-result.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1219/files/var/t1219/tests-03-result.json",
+        "sha256": "7feaecae8641ea3edbbbf676c0cb599ad3729b62dc5296346727c0f97e4537d5"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1219/lrmm-web/var/t1219/tests-03.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1219/files/var/t1219/tests-03.log",
+        "sha256": "7ae15accc34807daf18e35ade5fd08ed7ec109d88d0e98afb697394256bb9611"
+      }
+    ],
+    "rebuildable_cache": [],
+    "bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1219/delivery.bundle",
+    "bundle_sha256": "8fb34462efd8ac4a6cd9a07823c75b47b382a44d933553b9c81c93f29fde8785",
+    "heads": "62e95559ec5807afd106bebaf4f16f96ed492a6f refs/heads/codex/t1219-synergy-ui",
+    "retained_extra_refs": [],
+    "prerequisites": [
+      "60962d1cc9915266532624033c0703eea91efd3a"
+    ],
+    "retained_by": "1f6107b3540911d1355b286441d23ca550d09e99",
+    "verified_before": true,
+    "status": "removed_after_verified_archive",
+    "removed_at_utc": "2026-12-10T04:59:52.850700+00:00",
+    "verified_after": true,
+    "attachment_unlinked_verified": true
+  }
+]
