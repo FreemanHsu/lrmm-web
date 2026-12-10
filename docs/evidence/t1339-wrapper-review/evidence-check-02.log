@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1339/evidence_check.py", line 30, in <module>
+    assert [x[0]for x in config['rows']]==[201,881,5910] and all(len(x)==54 and x[-5:]==[1,1,3,1,6]for x in config['rows'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

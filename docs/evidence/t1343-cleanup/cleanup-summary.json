@@ -1,0 +1,266 @@
+[
+  {
+    "task": "t1333",
+    "path": "/Users/jun/.codex/worktrees/t1333/lrmm-web",
+    "branch": "refs/heads/codex/t1333-refined-wisdom-backend",
+    "head": "ceea7430e5a8cdc07008e0e6f20cde09ff2ce5bb",
+    "commits": [
+      {
+        "original": "ceea7430e5a8cdc07008e0e6f20cde09ff2ce5bb",
+        "integrated": "df9aee82d27243f56450bbcb101cc05f333cf3d0",
+        "patch_id": "a91c42477d07fa2955e96a27d657579b36ea4134"
+      }
+    ],
+    "artifacts": [
+      {
+        "source": "/Users/jun/.codex/worktrees/t1333/lrmm-web/var/t1333/build_public.py",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1333/files/var/t1333/build_public.py",
+        "sha256": "9794388f42dd901adc819c004f98b00ac8404aa0ad7b8e94e64f0ae0763bb40b"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1333/lrmm-web/var/t1333/check_compatibility.py",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1333/files/var/t1333/check_compatibility.py",
+        "sha256": "ae6981e3175b15814654e2e8dfc04c50992e150fffc8be68d7de0245ac66d4a7"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1333/lrmm-web/var/t1333/compatibility-01-failure.txt",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1333/files/var/t1333/compatibility-01-failure.txt",
+        "sha256": "8f1105d2e6a542a1ae4c427a3e0c18dcbb15e2238e76ba57fd8356aa5eb7392b"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1333/lrmm-web/var/t1333/compatibility-02.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1333/files/var/t1333/compatibility-02.log",
+        "sha256": "24eebf11a10da3418808a74c76cea35d334ca756115731518cc69bbc394dc986"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1333/lrmm-web/var/t1333/compatibility-baseline.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1333/files/var/t1333/compatibility-baseline.json",
+        "sha256": "100d638b14d9ea93f443da6a1fedb6f98b3905d6aae77ad5b6385733097ddb1f"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1333/lrmm-web/var/t1333/manifest.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1333/files/var/t1333/manifest.json",
+        "sha256": "e92e57b5678d1b0a1171d7964ff206ae4befe2b8e2c817302d004ed54db51738"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1333/lrmm-web/var/t1333/old-profiles.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1333/files/var/t1333/old-profiles.json",
+        "sha256": "c2ded9708e103ecfadd10867255fffac8eef71598757fa110cd97beb3e5f8be2"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1333/lrmm-web/var/t1333/public-build.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1333/files/var/t1333/public-build.log",
+        "sha256": "b6c88a9c3a4f8d84828ca81cb2b6d88a9dc301e8e27edeb8724f21ee85909c3c"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1333/lrmm-web/var/t1333/public-fixtures.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1333/files/var/t1333/public-fixtures.json",
+        "sha256": "2e366a4cea96d96ade7e6523d5a8ada013fcf425de5b2cfe1b1ab8bb3487cda9"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1333/lrmm-web/var/t1333/tests-01.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1333/files/var/t1333/tests-01.log",
+        "sha256": "8e3af9795d5678c8a8c0ca48af0d8bee006eb3e0e339116b775456fade576c7b"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1333/lrmm-web/var/t1333/tests-02.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1333/files/var/t1333/tests-02.log",
+        "sha256": "b93db6f8bc6e5bb24fb53e4d6797ce26ecd70a135685385469d81b0d152d774e"
+      }
+    ],
+    "rebuildable_cache": [],
+    "bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1333/delivery.bundle",
+    "bundle_sha256": "85b932ae317772fc97ad48baf5a14bf6f2460ee12cba364dc2eb4a53bde52fd2",
+    "heads": "ceea7430e5a8cdc07008e0e6f20cde09ff2ce5bb refs/heads/codex/t1333-refined-wisdom-backend",
+    "retained_extra_refs": [],
+    "prerequisites": [
+      "05aa53f284de063e8af88c0a7f162c07d29fdc69"
+    ],
+    "retained_by": "ce0b9c1c3ae85e71b627b91b782e7938e0e5cb79",
+    "verified_before": true,
+    "status": "removed_after_verified_archive",
+    "removed_at_utc": "2026-12-10T09:00:09.051977+00:00",
+    "verified_after": true
+  },
+  {
+    "task": "t1334",
+    "path": "/Users/jun/.codex/worktrees/t1334/lrmm-web",
+    "branch": "refs/heads/codex/t1334-refined-wisdom-assets",
+    "head": "e3e8fbc9eb37d2201770e8c48daba913b706c5fa",
+    "commits": [
+      {
+        "original": "e3e8fbc9eb37d2201770e8c48daba913b706c5fa",
+        "integrated": "bf85a18f432866e4b016db0f5812208070960a27",
+        "patch_id": "7a60bf84910c67cf2e4e8c1299fb2737beb3d503"
+      }
+    ],
+    "artifacts": [
+      {
+        "source": "/Users/jun/.codex/worktrees/t1334/lrmm-web/var/t1334-dependency/enchant_profiles.py",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1334/files/var/t1334-dependency/enchant_profiles.py",
+        "sha256": "ed068fbda2db628a681db5b9f4bb4d1a2ea6d5f8cba2f10564e5e998d0a577c8"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1334/lrmm-web/var/t1334-dependency/enchant_purchase_profiles.py",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1334/files/var/t1334-dependency/enchant_purchase_profiles.py",
+        "sha256": "27d2b7dde23cdcc6c1e964bd9060fdb770da69231bd07dc4a689978b34f898e6"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1334/lrmm-web/var/t1334/combined-01.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1334/files/var/t1334/combined-01.log",
+        "sha256": "da21c5dbb51b251a41b27c2f70638bae852709c316065e20711c10c4c4454bd9"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1334/lrmm-web/var/t1334/compatibility-after.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1334/files/var/t1334/compatibility-after.log",
+        "sha256": "8ce1ef569b9cc742b5f962afcd8351c40eca314f381c4e90367a1c9de3792a3a"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1334/lrmm-web/var/t1334/compatibility-before.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1334/files/var/t1334/compatibility-before.log",
+        "sha256": "86c6f8756eddff4959891a6d6ffd318eace2cde045ff7f534793c8956124573a"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1334/lrmm-web/var/t1334/compatibility.py",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1334/files/var/t1334/compatibility.py",
+        "sha256": "83aa9a8338b105d4dcc6f319f9e54156ffb5eed8b32fae23703a79345ed2a3b3"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1334/lrmm-web/var/t1334/dependency-pins.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1334/files/var/t1334/dependency-pins.json",
+        "sha256": "0df7745e116dd67bee65c25d3331c0fee96fa089f9c569bb268b8e044f6d3d41"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1334/lrmm-web/var/t1334/helper-before.py",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1334/files/var/t1334/helper-before.py",
+        "sha256": "59041a485d6d51dabf9828ce82e3ce368c576bf9cd0532e3ea63508be2f9a026"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1334/lrmm-web/var/t1334/legacy-01.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1334/files/var/t1334/legacy-01.log",
+        "sha256": "a7059df3aae1cbf33d898c61a070da1f47cfce330b1f08069622a9144daf2d25"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1334/lrmm-web/var/t1334/loaded-sources.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1334/files/var/t1334/loaded-sources.json",
+        "sha256": "ddc7a0f0ab09bb03c4aa786d11e6e9ac003c8b1c76cea76151b12f602603c39c"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1334/lrmm-web/var/t1334/old-results.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1334/files/var/t1334/old-results.json",
+        "sha256": "e4f44b5fb2f107cafa5943904f9209177678e7d22d48c8e431b5be225386e469"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1334/lrmm-web/var/t1334/preservation.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1334/files/var/t1334/preservation.json",
+        "sha256": "9c939cef76dd5ae22ee96757ef967a7a2e401b667beda630d9776abca54a0ade"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1334/lrmm-web/var/t1334/run_frozen.py",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1334/files/var/t1334/run_frozen.py",
+        "sha256": "36f86ef2514725811c90568b5ac18d53efccf3aaa505542fa93898b2ea08e12b"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1334/lrmm-web/var/t1334/sha256.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1334/files/var/t1334/sha256.json",
+        "sha256": "08955c84a868559d413c0fdbeb090b3ea2a51a620ce68eba217650e0f6462085"
+      }
+    ],
+    "rebuildable_cache": [],
+    "bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1334/delivery.bundle",
+    "bundle_sha256": "ace73d3c2ee08b50dc7e09b818dbf13a4353e169ba0aa0ea0d08bcd69b647bc4",
+    "heads": "e3e8fbc9eb37d2201770e8c48daba913b706c5fa refs/heads/codex/t1334-refined-wisdom-assets",
+    "retained_extra_refs": [],
+    "prerequisites": [
+      "05aa53f284de063e8af88c0a7f162c07d29fdc69"
+    ],
+    "retained_by": "ce0b9c1c3ae85e71b627b91b782e7938e0e5cb79",
+    "verified_before": true,
+    "status": "removed_after_verified_archive",
+    "removed_at_utc": "2026-12-10T09:00:10.630295+00:00",
+    "verified_after": true
+  },
+  {
+    "task": "t1335",
+    "path": "/Users/jun/.codex/worktrees/t1335/lrmm-web",
+    "branch": "refs/heads/codex/t1335-refined-wisdom-live",
+    "head": "c56d00019b104fb2a0a4639f2bcd00dd0446d448",
+    "commits": [
+      {
+        "original": "c56d00019b104fb2a0a4639f2bcd00dd0446d448",
+        "integrated": "745586aee5415c1bdd607e9aa71b2a8d561f6462",
+        "patch_id": "7f004abd1dae86204db897c352212415f57df3b2"
+      }
+    ],
+    "artifacts": [
+      {
+        "source": "/Users/jun/.codex/worktrees/t1335/lrmm-web/var/t1335-dependency/enchant_profiles.py",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1335/files/var/t1335-dependency/enchant_profiles.py",
+        "sha256": "ed068fbda2db628a681db5b9f4bb4d1a2ea6d5f8cba2f10564e5e998d0a577c8"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1335/lrmm-web/var/t1335-dependency/enchant_purchase_profiles.py",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1335/files/var/t1335-dependency/enchant_purchase_profiles.py",
+        "sha256": "27d2b7dde23cdcc6c1e964bd9060fdb770da69231bd07dc4a689978b34f898e6"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1335/lrmm-web/var/t1335-dependency/refined_attack_assets.py",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1335/files/var/t1335-dependency/refined_attack_assets.py",
+        "sha256": "96d201e517e0f5da0df69153746a8f735c8cfe5a7d6be5713c221052d596cb9c"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1335/lrmm-web/var/t1335-dependency/source-sha256.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1335/files/var/t1335-dependency/source-sha256.json",
+        "sha256": "ba3edf25d1d49ca2b4a0120d5abd1651bb7ca64bef41ae6b9ee97be87638c73a"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1335/lrmm-web/var/t1335-dependency/test_refined_wisdom_assets.py",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1335/files/var/t1335-dependency/test_refined_wisdom_assets.py",
+        "sha256": "a967e20fe61dadf34e2145971deb8d2a92b4a94b27ee7e3f82b75eaee0fe819a"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1335/lrmm-web/var/t1335/dependency-before-01.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1335/files/var/t1335/dependency-before-01.log",
+        "sha256": "8496e76f3472b642bee5f77a205452397f11222666a5a08815d5aaf751fdce8f"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1335/lrmm-web/var/t1335/frozen-01.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1335/files/var/t1335/frozen-01.log",
+        "sha256": "c4703a3d35d10008fa6f8d59bc52eb5d134ad460c600ac343ca797cb8ce31f1b"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1335/lrmm-web/var/t1335/manifest.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1335/files/var/t1335/manifest.json",
+        "sha256": "d8b40f8260112ac88fe311634629cd35be62fdbf4023cc7c84ac1a67d03bd50c"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1335/lrmm-web/var/t1335/old-compatibility-01.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1335/files/var/t1335/old-compatibility-01.log",
+        "sha256": "869dbf89b3c101b873b66eab5e20df99d5093c7718a1c6c0699d9b6cbc1683b4"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1335/lrmm-web/var/t1335/preservation.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1335/files/var/t1335/preservation.json",
+        "sha256": "153221cd39fab2bf6c74abadfdee9751db5d35ccb1c3657ed641e1b8bf5e56f5"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1335/lrmm-web/var/t1335/run_frozen.py",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1335/files/var/t1335/run_frozen.py",
+        "sha256": "440919c09c084c7c851b405bfb1eded133402c369bf7d1f31cf89fbe62a4071c"
+      }
+    ],
+    "rebuildable_cache": [],
+    "bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1335/delivery.bundle",
+    "bundle_sha256": "488a9a7bb5498b26c42db7ac38fc476988854664e1dda27ea6a74ad6bd18e545",
+    "heads": "c56d00019b104fb2a0a4639f2bcd00dd0446d448 refs/heads/codex/t1335-refined-wisdom-live",
+    "retained_extra_refs": [],
+    "prerequisites": [
+      "05aa53f284de063e8af88c0a7f162c07d29fdc69"
+    ],
+    "retained_by": "ce0b9c1c3ae85e71b627b91b782e7938e0e5cb79",
+    "verified_before": true,
+    "status": "removed_after_verified_archive",
+    "removed_at_utc": "2026-12-10T09:00:12.295855+00:00",
+    "verified_after": true
+  }
+]
