@@ -1,0 +1,106 @@
+[
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114-actual01/report.json",
+    "path": "actual/report.json.gz",
+    "source_sha256": "b405d6c3fa6b080b6e32f5e65a0b7e8020a8df2621829fa0cb90598045c7af93",
+    "sha256": "1e9a5449323c9284cb81f5b99b1fb16b021f495df27a134e9c390d28d9692ad4",
+    "compressed": true
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114-actual01/packets.ndjson",
+    "path": "actual/packets.ndjson.gz",
+    "source_sha256": "9016a7d76610c157d3d6dc9f1f95cb5660b98dcfe56842091d1f14f79a18786c",
+    "sha256": "4c13637a62c106558615f0a614d6189679bcac0e14541c0e82ed61002e8b7dcf",
+    "compressed": true
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114_root_runner.py",
+    "path": "root/t1114_root_runner.py",
+    "source_sha256": "43bd9762ba2594ea3b3a7f01fcef856a60bdc86debab2d65979aed09724c7afb",
+    "sha256": "43bd9762ba2594ea3b3a7f01fcef856a60bdc86debab2d65979aed09724c7afb",
+    "compressed": false
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114-runtime01.json",
+    "path": "root/t1114-runtime01.json.gz",
+    "source_sha256": "b9e5a90384105aa61e179a43e8ba868802e0015f3aafca49911a901f64d821c3",
+    "sha256": "ce77cf89351f2747f4bce485dd2b90980e9993537c6cc5f3dbd91a2ce7ba7d3c",
+    "compressed": true
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114-lease01-active.json",
+    "path": "root/t1114-lease01-active.json",
+    "source_sha256": "d661f5f1d240aad0d11d24d79211224c2f5bc97a397d1a52644d0ddfffe7bfae",
+    "sha256": "d661f5f1d240aad0d11d24d79211224c2f5bc97a397d1a52644d0ddfffe7bfae",
+    "compressed": false
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114-lease01.json",
+    "path": "root/t1114-lease01.json",
+    "source_sha256": "89ba96e8ca0a3972b58106920d3a778b50bd0fd2ec78399190414e5acf538bae",
+    "sha256": "89ba96e8ca0a3972b58106920d3a778b50bd0fd2ec78399190414e5acf538bae",
+    "compressed": false
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114-prepare01.log",
+    "path": "root/t1114-prepare01.log",
+    "source_sha256": "904b426a05aaadcf264ad73ea14f8f384bda31095286c80b8cbd11aa6c58a1c7",
+    "sha256": "904b426a05aaadcf264ad73ea14f8f384bda31095286c80b8cbd11aa6c58a1c7",
+    "compressed": false
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114-execute01.log",
+    "path": "root/t1114-execute01.log",
+    "source_sha256": "3727a7d3b2be3997ceb2183d9515b42fc34014a93202ba2e84a51302e01b1f24",
+    "sha256": "3727a7d3b2be3997ceb2183d9515b42fc34014a93202ba2e84a51302e01b1f24",
+    "compressed": false
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114_release.py",
+    "path": "root/t1114_release.py",
+    "source_sha256": "c1cd27dde0abe27e87aeedecd9d226a76b6bf1e51baeb000c4cb4c664bea4b02",
+    "sha256": "c1cd27dde0abe27e87aeedecd9d226a76b6bf1e51baeb000c4cb4c664bea4b02",
+    "compressed": false
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114-offline-after01.json",
+    "path": "root/t1114-offline-after01.json.gz",
+    "source_sha256": "69cacd1c2db776263c8ec771d24593db60e3949b32cdc4c74711ff2875e0b650",
+    "sha256": "45a46b072d1b1cb7fc845372b5c57baf6c855152b01766a8c51b1b35d70fe0f4",
+    "compressed": true
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114-preparation-expired01/t1114-prepare01.log",
+    "path": "expired-preparation/t1114-prepare01.log",
+    "source_sha256": "904b426a05aaadcf264ad73ea14f8f384bda31095286c80b8cbd11aa6c58a1c7",
+    "sha256": "904b426a05aaadcf264ad73ea14f8f384bda31095286c80b8cbd11aa6c58a1c7",
+    "compressed": false
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114-preparation-expired01/t1114-runtime01.json",
+    "path": "expired-preparation/t1114-runtime01.json.gz",
+    "source_sha256": "6f6c3c6a9c405693e6f5d0326c000d97376391bef56d2af04d71fdb52fd7945b",
+    "sha256": "6572788d313da02533c600439cc4c24c3af8640ab7e2d4ccbc0d26662e60ad1b",
+    "compressed": true
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114-preparation-expired01/release.json",
+    "path": "expired-preparation/release.json",
+    "source_sha256": "995bc88365f3da2e594e52e6c4d8353b755511cbf0e5561bb7304da04ad68001",
+    "sha256": "995bc88365f3da2e594e52e6c4d8353b755511cbf0e5561bb7304da04ad68001",
+    "compressed": false
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1114-preparation-expired01/t1114-lease01-active.json",
+    "path": "expired-preparation/t1114-lease01-active.json",
+    "source_sha256": "752ea75a1bcce8d43cb56b76ff2972973ccb508a26fae5f927adcba4d9a046ec",
+    "sha256": "752ea75a1bcce8d43cb56b76ff2972973ccb508a26fae5f927adcba4d9a046ec",
+    "compressed": false
+  },
+  {
+    "path": "verified-execution-source.tar.gz",
+    "sha256": "8412270795267a9c4d9aad73e6043222063b23c2d9d6549edc9244b8d82c1c03",
+    "files": 545,
+    "purpose": "exact executed source snapshot including frozen local envelope dependencies"
+  }
+]
