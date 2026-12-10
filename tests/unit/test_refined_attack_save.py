@@ -7,6 +7,7 @@ import io
 import json
 from pathlib import Path
 import re
+import struct
 import sys
 import tempfile
 import unittest
@@ -74,6 +75,45 @@ def fixture(root,count=10,hole=None):
     r['acquisition_fresh_mapping']=dict(reference=dict(report_path='var/acquire/report.json',report_sha256=sha((afolder/'report.json').read_bytes()),audit_sha256=sha((afolder/'root-audit.json').read_bytes())),before_epoch=acq['steps'][-1]['state']['epoch'],fresh_epoch=fresh['epoch'])
     folder=root/'var/prepared';seal(folder,r,rows,'root_prepared_enchant_verified')
     return folder/'report.json',r,rows
+
+
+def tail_fixture(root):
+    """Synthetic exact45/BC expiry; actual audit is never manufactured here."""
+    from skill_effects import (reset_skill_effect_state,apply_skill_effect_snapshot,
+                              skill_effects,reduce_skill_effects)
+    path,r,rows=fixture(root)
+    for step in r['steps']:
+        s=step['state'];owner=s['world']['player']['entity_id']
+        model=apply_skill_effect_snapshot(reset_skill_effect_state(s['epoch'],owner),bytes((1,29,14)),epoch=s['epoch'],entity=owner)
+        s['world']['skill_effects']=model.public()
+    r['refined_attack_receipts'][0]['before']=deepcopy(next(x['state']for x in r['steps']if x['step']=='refined_before_enchant'))
+    r['refined_attack_receipts'][0]['after']=deepcopy(next(x['state']for x in r['steps']if x['step']=='refined_enchant_confirmed'))
+    rec=next(x['state']for x in r['steps']if x['step']=='refined_recovered')
+    final=r['steps'][-1]['state'];r['steps'][-1]['step']='root_failed_current'
+    packet=bytes((0x45,3))+owner.to_bytes(2,'little')+bytes((1,1,29,14))
+    event=skill_effects(packet);model=reduce_skill_effects(model,event,epoch=final['epoch'])
+    final['world']['skill_effects']=model.public();final['world']['player']['effects']=[]
+    final['world']['player']['budget']=final['latest'][0]['budget']=5
+    final['packet_counts']['zone:receive:69']=1;final['packet_counts']['zone:receive:188']=1
+    bc=bytes((0xbc,3))+struct.pack('<14HHB',*final['world']['player']['stats'],final['world']['player']['free_points'],5)
+    tail=[dict(epoch=rec['epoch'],received_ms=rec['bridge_ms']+.2,data=packet.hex(),redactions=[]),
+          dict(epoch=rec['epoch'],received_ms=rec['bridge_ms']+.4,data=bc.hex())]
+    rows+=tail;r['status']='failed';r['failure']=deepcopy(m.REFINED_TAIL_FAILURE)
+    r.pop('refined_attack_observed');r['root_action_required']=False;r['root_assets']=[dict(stage='recovered')]
+    pre=next(x for x in r['steps']if x['step']=='refined_before_resync');r['steps'].insert(r['steps'].index(pre),deepcopy(pre))
+    normalized=deepcopy(final);normalized['world']['player']['effects']=deepcopy(rec['world']['player']['effects'])
+    expected=dict(classification=m.REFINED_TAIL_CLASS,raw=tail,event=event,model=model.public(),budget_before=7,budget_after=5,
+        entire_world_and_latest_replayed=True,asset_observation=HELPERS[5](rec,rec,normalized),
+        full_asset_observation=HELPERS[1].asset_observation(r['steps'][0]['state'],rec,normalized,r['refined_attack_receipts']))
+    audit=dict(original_status='failed',original_failure=deepcopy(r['failure']),final_step='root_failed_current',post_recovery_effect_end=expected)
+    tail_seal(path,r,rows,audit)
+    return path,r,rows,audit
+
+
+def tail_seal(path,r,rows,audit):
+    seal(path.parent,r,rows,'root_prepared_enchant_verified')
+    complete=json.loads(path.with_name('root-audit.json').read_text());complete.update(deepcopy(audit))
+    dump(path.with_name('root-audit.json'),complete)
 
 
 class RefinedSaveTests(unittest.TestCase):
@@ -177,6 +217,72 @@ class RefinedSaveTests(unittest.TestCase):
         for args in (['--help'],['--material876','--material311']):
             with patch.object(sys,'argv',['check',*args]),patch.object(m,'load_credentials')as c,patch.object(m,'run_fixed_query')as q,redirect_stdout(io.StringIO()),self.assertRaises(SystemExit):m.main()
             c.assert_not_called();q.assert_not_called()
+
+    def test_tail_exact_replay_keeps_original_failed_and_actual_final_label(self):
+        path,r,rows,audit=tail_fixture(self.root);before=path.read_bytes()
+        e,observed,files=m.refined_expectation(path)
+        self.assertEqual(observed['status'],'failed');self.assertEqual(path.read_bytes(),before)
+        self.assertNotIn('refined_before_close',[x['step']for x in observed['steps']])
+        self.assertEqual(e[m.REFINED_COLUMNS.index('item201.opt')],2)
+        self.assertEqual(e[m.REFINED_COLUMNS.index('item876.count')],9)
+
+    def test_tail_raw_order_missing_old_owner_other_effect_and_extra_packet_rejected(self):
+        path,r,rows,audit=tail_fixture(self.root)
+        changes=[]
+        for mode in ('missing','duplicate','reverse','epoch','owner','start','skill','slot','bc_stats','bc_budget','extra_economic','late'):
+            raw=deepcopy(rows)
+            if mode=='missing':raw.pop()
+            elif mode=='duplicate':raw.append(deepcopy(raw[-1]))
+            elif mode=='reverse':raw[-2:]=list(reversed(raw[-2:]))
+            elif mode=='epoch':raw[-2]['epoch']-=1
+            elif mode=='extra_economic':raw.append(dict(raw[-1],data='be00000000'))
+            elif mode=='late':raw[-1]['received_ms']=r['steps'][-1]['state']['bridge_ms']+1
+            else:
+                at=-1 if mode.startswith('bc_')else-2;b=bytearray.fromhex(raw[at]['data'])
+                b[{'owner':2,'start':4,'skill':6,'slot':7,'bc_stats':2,'bc_budget':32}[mode]]^=1;raw[at]['data']=b.hex()
+            tail_seal(path,r,raw,audit)
+            with self.subTest(mode=mode),self.assertRaises((ValueError,AssertionError)):self.expected(path)
+
+    def test_tail_full_world_latest_stats_timer_and_terminal_not_whitelisted(self):
+        path,base,rows,audit=tail_fixture(self.root)
+        for mode in ('other_world','timer','stat','budget','latest','entry','failure','finish','audit','count'):
+            r=deepcopy(base);a=deepcopy(audit);f=r['steps'][-1]['state']
+            if mode=='other_world':f['world']['entities']['5:6']['resource']=34
+            elif mode=='timer':f['world']['inventory']['pocket']['0']['duration']-=1
+            elif mode=='stat':f['world']['player']['stats'][1]+=1
+            elif mode=='budget':f['world']['player']['budget']=6
+            elif mode=='latest':f['latest'][0]['cell'][0]+=1
+            elif mode=='entry':f['entry_generation']+=1
+            elif mode=='failure':r['failure']['message']='different'
+            elif mode=='finish':r['refined_attack_observed']=True
+            elif mode=='audit':a['post_recovery_effect_end']['classification']='generic_expiry'
+            else:f['packet_counts']['zone:receive:133']=1
+            tail_seal(path,r,rows,a)
+            with self.subTest(mode=mode),self.assertRaises((ValueError,AssertionError)):self.expected(path)
+
+    def test_only_two_strictly_identical_resync_states_allowed(self):
+        path,r,rows=fixture(self.root)
+        pre=next(x for x in r['steps']if x['step']=='refined_before_resync');r['steps'].insert(4,deepcopy(pre))
+        self.reseal(path,r,rows);self.expected(path)
+        for mode in ('three','different','type','other'):
+            changed=deepcopy(r)
+            copies=[x for x in changed['steps']if x['step']=='refined_before_resync']
+            if mode=='three':changed['steps'].insert(4,deepcopy(pre))
+            elif mode=='different':copies[0]['state']['last_event_id']+=1
+            elif mode=='type':copies[0]['state']['epoch']=float(copies[0]['state']['epoch'])
+            else:changed['steps'].insert(0,deepcopy(changed['steps'][0]))
+            self.reseal(path,changed,rows)
+            with self.subTest(mode=mode),self.assertRaises(ValueError):self.expected(path)
+
+    def test_tail_main_records_failed_origin_without_modifying_input_or_query(self):
+        path,r,rows,audit=tail_fixture(self.root);source=path.read_bytes();expected=self.expected(path)
+        out=self.root/'var/selected.json'
+        argv=['check','--material876','--setup-doc','NEVER-READ','--report',str(path),'--output',str(out)]
+        with patch.object(sys,'argv',argv),patch.object(m,'load_credentials',return_value={'mock':True}),patch.object(m,'run_fixed_query',return_value=dict(tabular_rows=[[123 if x is None else x for x in expected]],console_logged_out=True))as query,patch.object(m,'refined_offline')as offline,patch.object(m,'_refined_source_hashes',return_value={'mock':'sha'}),patch.object(m.subprocess,'check_output',return_value='synthetic-head\n'),redirect_stdout(io.StringIO()):
+            self.assertEqual(m.main(),0)
+        saved=json.loads(out.read_text());self.assertEqual(saved['source_report_status'],'failed')
+        self.assertEqual(saved['final_step'],'root_failed_current');self.assertEqual(saved['accepted_tail'],audit['post_recovery_effect_end'])
+        self.assertEqual(path.read_bytes(),source);self.assertEqual(query.call_count,1);self.assertEqual(offline.call_count,2)
 
 
 if __name__=='__main__':unittest.main()

@@ -358,18 +358,37 @@ def _refined_bundle(path,status,files):
           and Path(name).parts[0] in ('gateway','web','tests','tools','docs','var')
           and type(digest)is str and re.fullmatch('[0-9a-f]{64}',digest),'Bounded execution source identity required')
   require(hashlib.sha256(_refined_file(ROOT/name,files)).hexdigest()==digest,'Execution source drift')
- return r,rows
+ return r,rows,audit
 
-def _refined_steps(r,mode):
+REFINED_TAIL_CLASS='current_owner29_slot14_authoritative_end_after_completed_recovery'
+REFINED_TAIL_FAILURE={'type':'AssertionError','message':'Protected asset list changed'}
+
+def _refined_steps(r,mode,audit=None):
+ tail=mode=='prepared' and r['status']=='failed'
+ if tail:
+  require(type(audit)is dict and audit.get('original_status')=='failed'
+          and _option_equal(audit.get('original_failure'),REFINED_TAIL_FAILURE)
+          and audit.get('final_step')=='root_failed_current'
+          and audit.get('post_recovery_effect_end',{}).get('classification')==REFINED_TAIL_CLASS
+          and _option_equal(r.get('failure'),REFINED_TAIL_FAILURE) and r.get('root_action_required')is False
+          and 'refined_attack_observed'not in r and 'normal_logout_owned_by_root'not in r
+          and not any(x['step']=='refined_before_close'for x in r['steps']), 'Only audited post-recovery effect-end failure is eligible')
+  require(len([x for x in r['root_assets']if x['stage']=='recovered'])==1,'One completed root recovery boundary required')
  require(r['mode']==mode and r['refined_attack_mode']==('acquisition'if mode=='acquire'else mode)
-         and r['status']=='observed_refined_'+mode+'_requires_root_review'
-         and all(r[k]is True for k in ('actual_game_server','source_hashes_stable','ended_offline','normal_close_verified','refined_attack_observed'))
+         and (tail or r['status']=='observed_refined_'+mode+'_requires_root_review' and r['refined_attack_observed']is True)
+         and all(r[k]is True for k in ('actual_game_server','source_hashes_stable','ended_offline','normal_close_verified'))
          and r['synthetic_events']is False and r['errors']==[],'Completed genuine finite report required')
- labels=('refined_fresh','refined_before_close')+(('refined_before_enchant','refined_enchant_confirmed','refined_reloaded','refined_before_resync','refined_recovered')if mode=='prepared'else('refined_purchase_confirmed',))
+ final_label='root_failed_current'if tail else'refined_before_close'
+ labels=('refined_fresh',final_label)+(('refined_before_enchant','refined_enchant_confirmed','refined_reloaded','refined_before_resync','refined_recovered')if mode=='prepared'else('refined_purchase_confirmed',))
+ # Original snap+boundary emits this one label twice, with exactly the same
+ # complete state. Preserve both originals; never deduplicate arbitrary rows.
+ for label in {x['step']for x in r['steps']}:
+  found=[x['state']for x in r['steps']if x['step']==label]
+  require(len(found)==1 or label=='refined_before_resync' and len(found)==2 and _option_equal(found[0],found[1]),'Unexpected duplicate snapshot label')
  states={}
  for label in labels:
-  found=[x['state']for x in r['steps']if x['step']==label];require(len(found)==1,'Unique '+label+' required');states[label]=found[0]
- final=states['refined_before_close'];s=r['terminal_state'];t=s['transport'];close=t['last_close']
+  found=[x['state']for x in r['steps']if x['step']==label];require(found,'Required '+label+' missing');states[label]=found[0]
+ final=states[final_label];s=r['terminal_state'];t=s['transport'];close=t['last_close']
  require(_refined_int(s['epoch'])==_refined_int(final['epoch'])+1 and s['phase']=='offline'
          and s['ready']is False and s['connected']is False and s['world']is None and s['latest']==[]
          and _refined_int(t['zone_connections'])==0 and close['complete']is True
@@ -408,17 +427,73 @@ def _refined_selected(s):
  require(selected[201]is not None,'Unique target201 required')
  return gold,selected
 
+def _refined_tail(r,states,rows,audit,assets,protected):
+ """Exact45/BC tail only; replay actual projections before copying effects."""
+ from skill_effects import skill_effects,reset_skill_effect_state,apply_skill_effect_snapshot,reduce_skill_effects
+ before=states['refined_recovered'];after=states['root_failed_current']
+ for key in ('epoch','entry_generation','retry','transport','map'):
+  require(assets.equal(before[key],after[key]),'Effect-end tail context changed')
+ require(before['bridge_ms']<after['bridge_ms'],'Ordered effect-end tail snapshots required')
+ suffix=[]
+ for row in rows:
+  stamp=row['received_ms']
+  require(type(stamp)in(int,float) and math.isfinite(stamp),'Finite original receive clock required')
+  if stamp>before['bridge_ms']:suffix.append(row)
+ require(len(suffix)==2 and all(type(x['epoch'])is int and x['epoch']==before['epoch']
+         and x['received_ms']<=after['bridge_ms']for x in suffix)
+         and suffix[0]['received_ms']<suffix[1]['received_ms'],'Unique ordered45/BC tail and no later packets required')
+ event=skill_effects(bytes.fromhex(suffix[0]['data']));p=before['world']['player'];owner=p['entity_id']
+ require(assets.equal(p['effects'],[{'kind':29,'slot':14}]) and assets.equal(event,
+         dict(kind=3,entity=owner,action=1,effects=[dict(skill=29,effect=14)])),'Only current owner29/14 end is eligible')
+ model=apply_skill_effect_snapshot(reset_skill_effect_state(before['epoch'],owner),bytes((1,29,14)),epoch=before['epoch'],entity=owner)
+ require(assets.equal(model.public(),before['world']['skill_effects']),'Complete original recovered effect state required')
+ model=reduce_skill_effects(model,event,epoch=before['epoch'])
+ packet=bytes.fromhex(suffix[1]['data']);require(len(packet)==33 and packet[:2]==b'\xbc\x03','Exact owner BC required')
+ stats=list(struct.unpack_from('<14H',packet,2));free=int.from_bytes(packet[30:32],'little');budget=packet[32]
+ require(assets.equal(stats,p['stats']) and assets.equal(free,p['free_points'])
+         and assets.equal(p['budget'],7) and budget==5,'Only unchanged stats/free-points and actual budget7-to5 allowed')
+ world=deepcopy(before['world']);latest=deepcopy(before['latest'])
+ world['skill_effects']=model.public();world['player'].update(effects=[],stats=stats,free_points=free,budget=budget,hp=stats[10],max_hp=stats[12])
+ require(len(latest)==1 and assets.equal(latest[0]['slot'],0) and assets.equal(latest[0]['budget'],7),'One exact owner motion preimage required')
+ latest[0]['budget']=budget
+ require(assets.equal(world,after['world']) and assets.equal(latest,after['latest']),'Entire actual world/latest must replay exactly from45/BC')
+ counts=deepcopy(before['packet_counts'])
+ for opcode in (0x45,0xbc):
+  key='zone:receive:'+str(opcode);counts[key]=_refined_int(counts.get(key,0))+1
+ require(assets.equal(counts,after['packet_counts']),'Tail must contain only one45 and oneBC counter increment')
+ normalized=deepcopy(after);normalized['world']['player']['effects']=deepcopy(p['effects'])
+ expected=dict(classification=REFINED_TAIL_CLASS,raw=suffix,event=event,model=model.public(),
+  budget_before=7,budget_after=5,entire_world_and_latest_replayed=True,
+  asset_observation=protected(before,before,normalized),
+  full_asset_observation=assets.asset_observation(states['refined_fresh'],before,normalized,r['refined_attack_receipts']))
+ require(assets.equal(audit['post_recovery_effect_end'],expected),'Root effect-end receipt differs from independent exact replay')
+ return expected
+
+def _refined_loading_reference(r,files):
+ ref=r['acquisition_fresh_mapping'].get('loading_reference')
+ if ref is None:return
+ path=_refined_path(ref['report_path'])
+ raw=_refined_file(path,files);audit_raw=_refined_file(path.with_name('root-loading-audit.json'),files)
+ packets=_refined_file(path.with_name('packets.ndjson'),files);audit=json.loads(audit_raw);source=json.loads(raw)
+ require(hashlib.sha256(raw).hexdigest()==ref['report_sha256']==audit['report_sha256']
+         and hashlib.sha256(audit_raw).hexdigest()==ref['audit_sha256']
+         and hashlib.sha256(packets).hexdigest()==ref['raw_sha256']==audit['raw_sha256']==source['raw_sha256']
+         and audit['status']=='root_zero_business_loading_verified' and audit['no_business']is True
+         and ref['anchor_step']=='refined_fresh','Original zero-business loading reference drift')
+
 def refined_expectation(src):
  """All local source/raw/model/asset checks precede any credential loading."""
  flow,assets,Purchase,profile,delta,protected=_refined_helpers();files={}
- r,rows=_refined_bundle(src,'root_prepared_enchant_verified',files);states=_refined_steps(r,'prepared')
+ r,rows,audit=_refined_bundle(src,'root_prepared_enchant_verified',files);states=_refined_steps(r,'prepared',audit)
+ tail=r['status']=='failed';final_label='root_failed_current'if tail else'refined_before_close'
+ _refined_loading_reference(r,files)
  ref=r['acquisition_fresh_mapping']['reference'];acqpath=_refined_path(ref['report_path'])
  require(acqpath!=src,'Independent acquisition report required')
- acq,arows=_refined_bundle(acqpath,'root_acquisition_verified',files);astates=_refined_steps(acq,'acquire')
+ acq,arows,_=_refined_bundle(acqpath,'root_acquisition_verified',files);astates=_refined_steps(acq,'acquire')
  require(files[str(acqpath.relative_to(ROOT))]==ref['report_sha256']
          and files[str(acqpath.with_name('root-audit.json').relative_to(ROOT))]==ref['audit_sha256'],'Acquisition reference hash differs')
  for report,ss,raw,prepared in ((acq,astates,arows,False),(r,states,rows,True)):
-  initial=ss['refined_fresh'];final=ss['refined_before_close'];body=_refined_requests(report,prepared)
+  initial=ss['refined_fresh'];final=ss[final_label if prepared else'refined_before_close'];body=_refined_requests(report,prepared)
   receipts=report['refined_attack_receipts'];kind='enchant'if prepared else'purchase'
   require(type(receipts)is list and len(receipts)==1 and receipts[0]['kind']==kind,'Exactly one completed business required')
   rec=receipts[0];before,after,op=rec['before'],rec['after'],rec['receipt']
@@ -460,21 +535,23 @@ def refined_expectation(src):
    require(model.public()['status']=='confirmed' and all(assets.equal(op.get(k),v)for k,v in model.public().items())
            and assets.equal(pocket,after['world']['inventory']['pocket']) and gold==after['world']['player']['gold'],'Actual purchase model/after mismatch')
   # Check every saved complete snapshot, including actual root arm/dispatch.
+  endpoint=ss['refined_recovered']if prepared and tail else final
   snapshots=[x['state']for x in report['steps']if x.get('state',{}).get('phase')=='online'
-             and x['state'].get('ready')is True and initial['bridge_ms']<=x['state']['bridge_ms']<=final['bridge_ms']]
+             and x['state'].get('ready')is True and initial['bridge_ms']<=x['state']['bridge_ms']<=endpoint['bridge_ms']]
   snapshots += [x['state']for x in report.get('root_write_preimages',[])
-                if initial['bridge_ms']<=x['state']['bridge_ms']<=final['bridge_ms']]
+                if initial['bridge_ms']<=x['state']['bridge_ms']<=endpoint['bridge_ms']]
   for s in sorted(snapshots,key=lambda s:s['bridge_ms']):
    # The complete receipt after-image remains the comparison endpoint for
    # prewrite snapshots; nothing uses a partial snapshot to finish a receipt.
-   assets.asset_observation(initial,s,final,receipts)
-  assets.asset_observation(initial,after,final,receipts)
+   assets.asset_observation(initial,s,endpoint,receipts)
+  assets.asset_observation(initial,after,endpoint,receipts)
+  if prepared and tail:_refined_tail(report,ss,raw,audit,assets,protected)
  afinal=astates['refined_before_close'];fresh=states['refined_fresh']
  require(assets.equal(_refined_selected(afinal),_refined_selected(fresh)), 'Acquisition final/prepared fresh selected mapping differs')
  require(acq['terminal_state']['epoch']<fresh['epoch']
          and r['acquisition_fresh_mapping']['before_epoch']==afinal['epoch']
          and r['acquisition_fresh_mapping']['fresh_epoch']==fresh['epoch'],'Fresh acquisition mapping epochs differ')
- gold,selected=_refined_selected(states['refined_before_close']);expected=[1,0,0,gold,1]
+ gold,selected=_refined_selected(states[final_label]);expected=[1,0,0,gold,1]
  for item in (8593,876,201):
   row=selected[item]
   expected.extend([0,0]+[-1]*10 if row is None else [1,row['count'],0,row['slot']]+[row[k]for k in PUBLIC_ITEM_FIELDS[1:]]+[None if item==201 else 0])
@@ -496,7 +573,8 @@ def _refined_source_hashes():
  import sys
  paths={Path(__file__).resolve(),ROOT/'tools/owned_console_query.py',ROOT/'tools/check_inventory_save.py',
         ROOT/'tools/check_starter_reward_save.py',ROOT/'tests/unit/test_refined_attack_save.py',
-        ROOT/'docs/tasks/T1173-refined-attack-save-contract.md',ROOT/'docs/tasks/T1173-refined-attack-save.md'}
+        ROOT/'docs/tasks/T1173-refined-attack-save-contract.md',ROOT/'docs/tasks/T1173-refined-attack-save.md',
+        ROOT/'docs/tasks/T1181-refined-attack-observed-tail-contract.md',ROOT/'docs/tasks/T1181-refined-attack-tail-save.md'}
  for module in list(sys.modules.values()):
   name=getattr(module,'__file__',None)
   if name and Path(name).resolve().is_relative_to(ROOT.resolve()) and Path(name).suffix=='.py':paths.add(Path(name).resolve())
@@ -513,6 +591,10 @@ def refined_main(args,src,out):
   limits=['Only owner1/slot0/type0/arlen1707 selected8593/876/201 sockets/full records/GP; no bank/auth/other owner read.',
           'Stack serial0 and positive201 serial are original generation rules, not equality to an unobserved SQL preimage or global uniqueness.',
           'Prior failed return prefix is independently reviewed history, not revalidated here; no crash/Windows/full-save/vital claim.'])
+ if report['status']=='failed':
+  audit=json.loads(_refined_file(src.with_name('root-audit.json'),files))
+  result.update(source_report_status='failed',original_failure=deepcopy(report['failure']),final_step='root_failed_current',
+                accepted_tail=deepcopy(audit['post_recovery_effect_end']))
  try:
   try:
    reply=run_fixed_query(load_credentials(args.setup_doc),REFINED_QUERY,allowed_queries=REFINED_ALLOWED_QUERIES)
