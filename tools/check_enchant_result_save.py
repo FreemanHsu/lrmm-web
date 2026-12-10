@@ -313,8 +313,227 @@ def option_archive(report,directory):
 def matching_rows(rows,expected,serial_columns):
  return (type(rows)is list and len(rows)==1 and type(rows[0])is list and len(rows[0])==len(expected) and all(type(v)is int for v in rows[0]) and all(v is None or rows[0][i]==v for i,v in enumerate(expected)) and all(rows[0][i]>0 for i in serial_columns))
 
+# T1173: fixed slot0 query, independent of all report/CLI values.
+REFINED_QUERY="SELECT h.id_idx,h.hero_order,h.hero_type,h.gold,(SELECT COUNT(*) FROM gamedata.u_hero x WHERE x.id_idx=1 AND x.hero_order=0),(SELECT COUNT(*) FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=8593),(SELECT COALESCE(SUM(i.`count`),0) FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=8593),COALESCE((SELECT i.`socket_type` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=8593 LIMIT 1),-1),COALESCE((SELECT i.`socket_num` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=8593 LIMIT 1),-1),COALESCE((SELECT i.`item_idx` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=8593 LIMIT 1),-1),COALESCE((SELECT i.`count` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=8593 LIMIT 1),-1),COALESCE((SELECT i.`opt` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=8593 LIMIT 1),-1),COALESCE((SELECT i.`opt_level` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=8593 LIMIT 1),-1),COALESCE((SELECT i.`duration` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=8593 LIMIT 1),-1),COALESCE((SELECT i.`synergy` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=8593 LIMIT 1),-1),COALESCE((SELECT i.`synergy_level` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=8593 LIMIT 1),-1),COALESCE((SELECT i.`serial` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=8593 LIMIT 1),-1),(SELECT COUNT(*) FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=876),(SELECT COALESCE(SUM(i.`count`),0) FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=876),COALESCE((SELECT i.`socket_type` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=876 LIMIT 1),-1),COALESCE((SELECT i.`socket_num` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=876 LIMIT 1),-1),COALESCE((SELECT i.`item_idx` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=876 LIMIT 1),-1),COALESCE((SELECT i.`count` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=876 LIMIT 1),-1),COALESCE((SELECT i.`opt` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=876 LIMIT 1),-1),COALESCE((SELECT i.`opt_level` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=876 LIMIT 1),-1),COALESCE((SELECT i.`duration` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=876 LIMIT 1),-1),COALESCE((SELECT i.`synergy` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=876 LIMIT 1),-1),COALESCE((SELECT i.`synergy_level` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=876 LIMIT 1),-1),COALESCE((SELECT i.`serial` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=876 LIMIT 1),-1),(SELECT COUNT(*) FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=201),(SELECT COALESCE(SUM(i.`count`),0) FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=201),COALESCE((SELECT i.`socket_type` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=201 LIMIT 1),-1),COALESCE((SELECT i.`socket_num` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=201 LIMIT 1),-1),COALESCE((SELECT i.`item_idx` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=201 LIMIT 1),-1),COALESCE((SELECT i.`count` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=201 LIMIT 1),-1),COALESCE((SELECT i.`opt` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=201 LIMIT 1),-1),COALESCE((SELECT i.`opt_level` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=201 LIMIT 1),-1),COALESCE((SELECT i.`duration` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=201 LIMIT 1),-1),COALESCE((SELECT i.`synergy` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=201 LIMIT 1),-1),COALESCE((SELECT i.`synergy_level` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=201 LIMIT 1),-1),COALESCE((SELECT i.`serial` FROM gamedata.u_item i WHERE i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx=201 LIMIT 1),-1) FROM gamedata.u_hero h WHERE h.id_idx=1 AND h.hero_order=0 AND h.hero_type=0 AND BINARY h.name=BINARY 'arlen1707' LIMIT 2;"
+REFINED_ALLOWED_QUERIES=(REFINED_QUERY,)
+REFINED_COLUMNS=['owner_id', 'hero_order', 'hero_type', 'carried_gold', 'hero_count', 'item8593.rows', 'item8593.total_count', 'item8593.socket_type', 'item8593.socket_num', 'item8593.item_idx', 'item8593.count', 'item8593.opt', 'item8593.opt_level', 'item8593.duration', 'item8593.synergy', 'item8593.synergy_level', 'item8593.serial', 'item876.rows', 'item876.total_count', 'item876.socket_type', 'item876.socket_num', 'item876.item_idx', 'item876.count', 'item876.opt', 'item876.opt_level', 'item876.duration', 'item876.synergy', 'item876.synergy_level', 'item876.serial', 'item201.rows', 'item201.total_count', 'item201.socket_type', 'item201.socket_num', 'item201.item_idx', 'item201.count', 'item201.opt', 'item201.opt_level', 'item201.duration', 'item201.synergy', 'item201.synergy_level', 'item201.serial']
+
+def _refined_helpers():
+ import sys
+ sys.path[:0]=[str(ROOT/'tests/browser'),str(ROOT/'gateway')]
+ import test_equipment_enchant_live as flow
+ import refined_attack_assets as assets
+ from shop_purchase import OrdinaryPurchase
+ from shop_purchase_profile import ordinary_purchase_profile
+ from gameplay import inventory_delta
+ from tree_handoff_flow import asset_observation as protected
+ return flow,assets,OrdinaryPurchase,ordinary_purchase_profile,inventory_delta,protected
+
+def _refined_int(value,low=0,high=2**53-1):
+ require(type(value)is int and low<=value<=high,'Strict bounded integer required');return value
+
+def _refined_file(path,files):
+ path=Path(path).resolve();require(path.is_relative_to(ROOT.resolve()) and path.is_file(),'Owned existing source required')
+ data=path.read_bytes();require(len(data)<=32*1024*1024,'Bounded evidence file required')
+ digest=hashlib.sha256(data).hexdigest();key=str(path.relative_to(ROOT))
+ require(key not in files or files[key]==digest,'Evidence changed during validation');files[key]=digest
+ return data
+
+def _refined_path(value):
+ require(type(value)is str and not Path(value).is_absolute(),'Owned relative report path required')
+ path=(ROOT/value).resolve();require(path.is_relative_to((ROOT/'var').resolve()) and path.name=='report.json','Owned var report reference required')
+ return path
+
+def _refined_bundle(path,status,files):
+ raw=_refined_file(path,files);r=json.loads(raw)
+ packets=_refined_file(path.with_name('packets.ndjson'),files)
+ audit=json.loads(_refined_file(path.with_name('root-audit.json'),files))
+ require(audit['status']==status and audit['report_sha256']==hashlib.sha256(raw).hexdigest()
+         and audit['raw_sha256']==r['raw_sha256']==hashlib.sha256(packets).hexdigest(),'Required root audit/report/raw binding differs')
+ rows=[json.loads(line)for line in packets.splitlines()if line.strip()]
+ require(rows,'Nonempty raw archive required')
+ sources=r['source_sha256'];require(type(sources)is dict and sources,'Frozen execution sources required')
+ for name,digest in sources.items():
+  require(type(name)is str and not Path(name).is_absolute() and '..' not in Path(name).parts
+          and Path(name).parts[0] in ('gateway','web','tests','tools','docs','var')
+          and type(digest)is str and re.fullmatch('[0-9a-f]{64}',digest),'Bounded execution source identity required')
+  require(hashlib.sha256(_refined_file(ROOT/name,files)).hexdigest()==digest,'Execution source drift')
+ return r,rows
+
+def _refined_steps(r,mode):
+ require(r['mode']==mode and r['refined_attack_mode']==('acquisition'if mode=='acquire'else mode)
+         and r['status']=='observed_refined_'+mode+'_requires_root_review'
+         and all(r[k]is True for k in ('actual_game_server','source_hashes_stable','ended_offline','normal_close_verified','refined_attack_observed'))
+         and r['synthetic_events']is False and r['errors']==[],'Completed genuine finite report required')
+ labels=('refined_fresh','refined_before_close')+(('refined_before_enchant','refined_enchant_confirmed','refined_reloaded','refined_before_resync','refined_recovered')if mode=='prepared'else('refined_purchase_confirmed',))
+ states={}
+ for label in labels:
+  found=[x['state']for x in r['steps']if x['step']==label];require(len(found)==1,'Unique '+label+' required');states[label]=found[0]
+ final=states['refined_before_close'];s=r['terminal_state'];t=s['transport'];close=t['last_close']
+ require(_refined_int(s['epoch'])==_refined_int(final['epoch'])+1 and s['phase']=='offline'
+         and s['ready']is False and s['connected']is False and s['world']is None and s['latest']==[]
+         and _refined_int(t['zone_connections'])==0 and close['complete']is True
+         and _refined_int(close['epoch'])==final['epoch'] and close['roles']==['login','manager','zone'],
+         'Exact normal owned closure required')
+ return states
+
+def _refined_requests(r,prepared):
+ limits={'/api/login':1,'/api/characters/select':1,'/api/logout':1}
+ limits.update({'/api/inventory/enchant':1,'/api/resync':1}if prepared else
+               {'/api/move':12,'/api/shop/open':2,'/api/shop/close':2,'/api/shop/buy':1})
+ rows=r['requests'];require(type(rows)is list,'Actual requests required')
+ for row in rows:
+  require(row['path']in limits and type(row['http_status'])is int and row['http_status']==200,'Unexpected or failed request')
+ for path,limit in limits.items():
+  count=sum(x['path']==path for x in rows)
+  require(count<=limit and (path=='/api/move' or count==limit),'Exact finite request count required')
+ select=next(x['body']for x in rows if x['path']=='/api/characters/select')
+ require(type(select['slot'])is int and select['slot']==0 and select['name']=='arlen1707','Owned slot0 selection required')
+ require(rows[0]['path']=='/api/login' and rows[1]['path']=='/api/characters/select' and rows[-1]['path']=='/api/logout','Ordered authentication/close required')
+ if prepared:require([q['path']for q in rows]==list(limits)[:2]+['/api/inventory/enchant','/api/resync','/api/logout'],'One enchant then recovery then close required')
+ return next(x['body']for x in rows if x['path']==('/api/inventory/enchant'if prepared else'/api/shop/buy'))
+
+def _refined_selected(s):
+ inv=s['world']['inventory'];gold=_refined_int(s['world']['player']['gold'],high=0xffffffff)
+ selected={}
+ for item in (8593,876,201):
+  found=[(group,row)for group,rows in inv.items()for row in rows.values()if row['item']==item]
+  require(len(found)<=1 and (not found or found[0][0]=='pocket'),'Unique selected pocket row required')
+  selected[item]=deepcopy(found[0][1])if found else None
+  if found and item in (8593,876):
+   row=found[0][1]
+   require(type(row['count'])is int and 1<=row['count']<=999
+           and all(type(row[k])is int and row[k]==0 for k in ('option','option_level','duration','synergy','synergy_level')),
+           'Ordinary selected stack required')
+ require(selected[201]is not None,'Unique target201 required')
+ return gold,selected
+
+def refined_expectation(src):
+ """All local source/raw/model/asset checks precede any credential loading."""
+ flow,assets,Purchase,profile,delta,protected=_refined_helpers();files={}
+ r,rows=_refined_bundle(src,'root_prepared_enchant_verified',files);states=_refined_steps(r,'prepared')
+ ref=r['acquisition_fresh_mapping']['reference'];acqpath=_refined_path(ref['report_path'])
+ require(acqpath!=src,'Independent acquisition report required')
+ acq,arows=_refined_bundle(acqpath,'root_acquisition_verified',files);astates=_refined_steps(acq,'acquire')
+ require(files[str(acqpath.relative_to(ROOT))]==ref['report_sha256']
+         and files[str(acqpath.with_name('root-audit.json').relative_to(ROOT))]==ref['audit_sha256'],'Acquisition reference hash differs')
+ for report,ss,raw,prepared in ((acq,astates,arows,False),(r,states,rows,True)):
+  initial=ss['refined_fresh'];final=ss['refined_before_close'];body=_refined_requests(report,prepared)
+  receipts=report['refined_attack_receipts'];kind='enchant'if prepared else'purchase'
+  require(type(receipts)is list and len(receipts)==1 and receipts[0]['kind']==kind,'Exactly one completed business required')
+  rec=receipts[0];before,after,op=rec['before'],rec['after'],rec['receipt']
+  require(assets.equal(after,ss['refined_'+kind+'_confirmed']) and op['request_id']==body['request_id'],'Actual record/snapshot/request binding differs')
+  flow.refined_current(initial,maps=('057',));flow.refined_current(final,maps=('057',))
+  require(before['epoch']==after['epoch']==initial['epoch'] and before['entry_generation']==after['entry_generation']==initial['entry_generation'],'No recovery ACK')
+  if prepared:
+   _refined_int(body['epoch'],1)
+   require(assets.equal(before,ss['refined_before_enchant']),'Exact enchant before snapshot required')
+   proof=flow.refined_enchant_proof(before,after,body,raw)
+   packets=[bytes.fromhex(x['data'])for x in proof['raw']]
+   require([p[0]for p in packets]==[0x85,0xc4,0x85]
+           and packets[0][1]==body['material_slot'] and packets[2][1]==body['target_slot'],'Original material85/C4/target85 order required')
+   require(assets.equal(proof,report['refined_enchant_proof']),'Recorded proof differs from original replay')
+   recovered=ss['refined_recovered'];reloaded=ss['refined_reloaded'];pre=ss['refined_before_resync']
+   require(after['bridge_ms']<=reloaded['bridge_ms']<=pre['bridge_ms']<recovered['bridge_ms']<=final['bridge_ms']
+           and reloaded['epoch']==pre['epoch']==after['epoch']
+           and assets.equal(reloaded['world']['inventory_operation'],op)
+           and flow.writes(after)==flow.writes(reloaded)==flow.writes(pre)
+           and recovered['epoch']>after['epoch'] and recovered['entry_generation']>after['entry_generation']
+           and final['epoch']==recovered['epoch'] and recovered['world']['inventory_operation']is None
+           and flow.writes(recovered)==flow.writes(final)=={'zone:send:100':1,'zone:send:105':1},'Completed refresh/recovery sequence required')
+   resync=next(q['body']for q in report['requests']if q['path']=='/api/resync')
+   require(assets.equal(resync,{'epoch':pre['epoch']}),'Exact completed resync body required')
+  else:
+   catalog=before['shop_session']['catalog'];quote,row=flow.reviewed_quote(catalog,201)
+   wanted=dict(epoch=before['epoch'],npc_key='5:'+str(catalog['npc']),expected_resource=33,
+               revision=catalog['revision'],slot=row['slot'],expected=quote,request_id=op['request_id'])
+   require(assets.equal(body,wanted),'Exact current purchase request required')
+   flow.one_command(before,after,157)
+   events=[x for x in flow.refined_interval(raw,before,after)if bytes.fromhex(x['data'])[0]in(0x85,0xbe)]
+   require(len(events)==2 and [bytes.fromhex(x['data'])[0]for x in events]==[0x85,0xbe],'Unique ordered purchase85/BE required')
+   model=Purchase(op['request_id'],before['world']['inventory']['pocket'],before['world']['player']['gold'],0,
+                  profile=profile(201),quantity=1,unit_price=quote['base_price'])
+   pocket=deepcopy(before['world']['inventory']['pocket']);slot,item=delta(bytes.fromhex(events[0]['data']))
+   require(item is not None,'Actual ordinary purchase record required');pocket[str(slot)]=item
+   model.observe_inventory(pocket,slot,1);packet=bytes.fromhex(events[1]['data'])
+   require(len(packet)==5,'Exact BE required');gold=int.from_bytes(packet[1:],'little');model.observe_gold(gold,2)
+   require(model.public()['status']=='confirmed' and all(assets.equal(op.get(k),v)for k,v in model.public().items())
+           and assets.equal(pocket,after['world']['inventory']['pocket']) and gold==after['world']['player']['gold'],'Actual purchase model/after mismatch')
+  # Check every saved complete snapshot, including actual root arm/dispatch.
+  snapshots=[x['state']for x in report['steps']if x.get('state',{}).get('phase')=='online'
+             and x['state'].get('ready')is True and initial['bridge_ms']<=x['state']['bridge_ms']<=final['bridge_ms']]
+  snapshots += [x['state']for x in report.get('root_write_preimages',[])
+                if initial['bridge_ms']<=x['state']['bridge_ms']<=final['bridge_ms']]
+  for s in sorted(snapshots,key=lambda s:s['bridge_ms']):
+   # The complete receipt after-image remains the comparison endpoint for
+   # prewrite snapshots; nothing uses a partial snapshot to finish a receipt.
+   assets.asset_observation(initial,s,final,receipts)
+  assets.asset_observation(initial,after,final,receipts)
+ afinal=astates['refined_before_close'];fresh=states['refined_fresh']
+ require(assets.equal(_refined_selected(afinal),_refined_selected(fresh)), 'Acquisition final/prepared fresh selected mapping differs')
+ require(acq['terminal_state']['epoch']<fresh['epoch']
+         and r['acquisition_fresh_mapping']['before_epoch']==afinal['epoch']
+         and r['acquisition_fresh_mapping']['fresh_epoch']==fresh['epoch'],'Fresh acquisition mapping epochs differ')
+ gold,selected=_refined_selected(states['refined_before_close']);expected=[1,0,0,gold,1]
+ for item in (8593,876,201):
+  row=selected[item]
+  expected.extend([0,0]+[-1]*10 if row is None else [1,row['count'],0,row['slot']]+[row[k]for k in PUBLIC_ITEM_FIELDS[1:]]+[None if item==201 else 0])
+ require(len(expected)==41,'Fixed selected dimensions')
+ return expected,r,files
+
+def refined_matching_rows(rows,expected):
+ return matching_rows(rows,expected,[REFINED_COLUMNS.index('item201.serial')])
+
+def refined_offline(epoch,closed):
+ opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+ with opener.open('http://127.0.0.1:18800/api/state',timeout=5)as response:s=json.load(response)
+ require(type(s['epoch'])is int and s['epoch']==epoch and s['phase']=='offline' and s['world']is None
+         and s['ready']is False and s['connected']is False and s['latest']==[] and s['pending']is None
+         and type(s['transport']['zone_connections'])is int and s['transport']['zone_connections']==0
+         and _option_equal(s['transport']['last_close'],closed),'Owned complete offline boundary changed')
+
+def _refined_source_hashes():
+ import sys
+ paths={Path(__file__).resolve(),ROOT/'tools/owned_console_query.py',ROOT/'tools/check_inventory_save.py',
+        ROOT/'tools/check_starter_reward_save.py',ROOT/'tests/unit/test_refined_attack_save.py',
+        ROOT/'docs/tasks/T1173-refined-attack-save-contract.md',ROOT/'docs/tasks/T1173-refined-attack-save.md'}
+ for module in list(sys.modules.values()):
+  name=getattr(module,'__file__',None)
+  if name and Path(name).resolve().is_relative_to(ROOT.resolve()) and Path(name).suffix=='.py':paths.add(Path(name).resolve())
+ return {str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest()for p in sorted(paths)}
+
+def refined_main(args,src,out):
+ expected,report,files=refined_expectation(src)
+ hashes=_refined_source_hashes();epoch=report['terminal_state']['epoch'];closed=report['terminal_state']['transport']['last_close']
+ refined_offline(epoch,closed)
+ result=dict(read_only=True,actual_game_server=False,material876=True,query=REFINED_QUERY,columns=REFINED_COLUMNS,
+  report=str(src.relative_to(ROOT)),report_sha256=files[str(src.relative_to(ROOT))],evidence_sha256=files,
+  source_sha256=hashes,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+  observed_at_utc=datetime.now(timezone.utc).isoformat(),expected=expected,complete=False,console_logged_out=False,
+  limits=['Only owner1/slot0/type0/arlen1707 selected8593/876/201 sockets/full records/GP; no bank/auth/other owner read.',
+          'Stack serial0 and positive201 serial are original generation rules, not equality to an unobserved SQL preimage or global uniqueness.',
+          'Prior failed return prefix is independently reviewed history, not revalidated here; no crash/Windows/full-save/vital claim.'])
+ try:
+  try:
+   reply=run_fixed_query(load_credentials(args.setup_doc),REFINED_QUERY,allowed_queries=REFINED_ALLOWED_QUERIES)
+   result.update(rows=reply.get('tabular_rows',[]),console_logged_out=reply.get('console_logged_out'))
+  finally:refined_offline(epoch,closed)
+  result['complete']=result['console_logged_out']is True and refined_matching_rows(result['rows'],expected)
+ except Exception as error:result['error_type']=type(error).__name__
+ try:
+  result['source_hashes_stable']=hashes==_refined_source_hashes()
+  result['evidence_stable']=all(hashlib.sha256((ROOT/p).read_bytes()).hexdigest()==h for p,h in files.items())
+ except Exception as error:result.update(source_hashes_stable=False,evidence_stable=False,error_type=type(error).__name__)
+ result['complete'] &= result['source_hashes_stable'] and result['evidence_stable']
+ if refined_matching_rows(result.get('rows'),expected):
+  result['selected_new_read']=dict(zip(REFINED_COLUMNS,result['rows'][0]));result['serial_rule_matches']=True
+ out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+ print(json.dumps({k:result.get(k)for k in ('complete','console_logged_out','source_hashes_stable','evidence_stable','error_type')}))
+ return 0 if result['complete']else 1
+
 def main():
- p=argparse.ArgumentParser(description=__doc__);mode=p.add_mutually_exclusive_group();mode.add_argument('--material311',action='store_true');mode.add_argument('--material319',action='store_true');mode.add_argument('--wear5910',action='store_true');p.add_argument('--setup-doc',type=Path,required=True);p.add_argument('--report',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();src=a.report.resolve();out=a.output.resolve();require(src.is_relative_to(ROOT/'var')and out.parent==ROOT/'var' and not out.exists(),'Owned report and fresh var result')
+ p=argparse.ArgumentParser(description=__doc__);mode=p.add_mutually_exclusive_group();mode.add_argument('--material311',action='store_true');mode.add_argument('--material319',action='store_true');mode.add_argument('--wear5910',action='store_true');mode.add_argument('--material876',action='store_true');p.add_argument('--setup-doc',type=Path,required=True);p.add_argument('--report',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();src=a.report.resolve();out=a.output.resolve();require(src.is_relative_to(ROOT/'var')and out.parent==ROOT/'var' and not out.exists(),'Owned report and fresh var result')
+ if a.material876:return refined_main(a,src,out)
  archive_sha=None
  if a.wear5910:
   raw=src.read_bytes();report=json.loads(raw);expected=wear_expectation(report);archive_sha=wear_archive(report,src.parent)
