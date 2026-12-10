@@ -1,0 +1,183 @@
+{
+  "status": "finite_offline_source_checks_passed",
+  "actual_reference": {
+    "report_sha256": "a6e9253519422de7523c29c630d587d9b3ca79e263d6eaa42e543145d6c019d0",
+    "raw_sha256": "72232e650307c8e067cf78aeca98ec152235e0900c31458249bcbec8f3b163e3",
+    "source_commit": "d7afe983dae4c9f1fbd204ce8a56c7fce32791aa",
+    "source_count": 582,
+    "epoch": 866,
+    "start_utc": "2026-12-10T12:54:47.648973+00:00",
+    "end_utc": "2026-12-10T12:54:57.430343+00:00",
+    "map": "057",
+    "cell": [
+      94,
+      107
+    ],
+    "active": {
+      "0:0": {
+        "resource": 543,
+        "budget": 0,
+        "stats": [
+          0,
+          201,
+          200,
+          202,
+          201,
+          42,
+          42,
+          135,
+          1079,
+          402,
+          13136,
+          261,
+          65535,
+          295
+        ],
+        "synergy": 0,
+        "equipment_items": [
+          3709,
+          3709,
+          3709
+        ],
+        "equipment_durations": [
+          35040,
+          35040,
+          35040
+        ],
+        "generation": 1,
+        "origin": {
+          "record_hex": "00001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00000000c900c800ca00c9002a002a008700370492013c33f100ffff27010500000000002c64650200037d0ee08800007d0ee08800007d0ee0880000",
+          "raw_hash": "f1faa16fcf6674c6085fa64376edac86497ff9f9c9e8a4bcf759e04ee824db30",
+          "storage": 0,
+          "slot": 0
+        }
+      },
+      "0:1": {
+        "resource": 2035,
+        "budget": 3,
+        "stats": [
+          0,
+          629,
+          414,
+          667,
+          499,
+          172,
+          122,
+          369,
+          1313,
+          849,
+          65535,
+          526,
+          65535,
+          992
+        ],
+        "synergy": 1,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "generation": 9,
+        "origin": {
+          "record_hex": "0106f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000",
+          "raw_hash": "b45e363bd20da9b61e40eee3d175d142fc81883db9482fc5101f7cc4673eec61",
+          "storage": 1,
+          "slot": 6
+        }
+      },
+      "0:2": {
+        "resource": 2034,
+        "budget": 3,
+        "stats": [
+          0,
+          629,
+          414,
+          667,
+          499,
+          172,
+          122,
+          369,
+          1313,
+          849,
+          65535,
+          526,
+          65535,
+          992
+        ],
+        "synergy": 1,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "generation": 10,
+        "origin": {
+          "record_hex": "0107f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000",
+          "raw_hash": "59f70b14409cac93fd83aead6b4cc68515744cf434b4b5d0f33c5e96c1811ad3",
+          "storage": 1,
+          "slot": 7
+        }
+      }
+    },
+    "raw_tail": [
+      {
+        "raw": {
+          "epoch": 866,
+          "received_ms": 2332991220.16,
+          "data": "bd000a5a33"
+        },
+        "index": 10,
+        "before": 13136,
+        "after": 13146
+      },
+      {
+        "raw": {
+          "epoch": 866,
+          "received_ms": 2332991222.56625,
+          "data": "bd000b0f01"
+        },
+        "index": 11,
+        "before": 261,
+        "after": 271
+      }
+    ],
+    "complete_public_snapshot_after_tail": false
+  },
+  "old_native": {
+    "events": [
+      "capture_listening",
+      "capture_stopped"
+    ],
+    "connections": 0,
+    "usable_as_AB": false
+  },
+  "source_windows": [
+    {
+      "path": "var/t1411_web.py",
+      "start": 237,
+      "end": 253
+    },
+    {
+      "path": "var/t1417/partial_assets_budget_bridge.py",
+      "start": 57,
+      "end": 108
+    },
+    {
+      "path": "var/t1414/analyze-budget.py",
+      "start": 18,
+      "end": 124
+    }
+  ],
+  "execution_performed": false,
+  "fresh_current_state_observed": false
+}

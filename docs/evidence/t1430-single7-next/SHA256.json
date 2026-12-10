@@ -1,0 +1,114 @@
+{
+  "docs/CURRENT.md": {
+    "sha256": "5fe1fa12a94dd762cde6cf4988a434f5e0122c4912b552cd4eb606bc280940f3",
+    "bytes": 10423
+  },
+  "docs/CONTRACTS.md": {
+    "sha256": "aa2e6c5e4254402d76a8e87da5ae4dc28dbd3a96798481c922c49d1a48746ddf",
+    "bytes": 285231
+  },
+  "docs/FEATURES.md": {
+    "sha256": "fe7e4e0a7cd364a3a89e6171d5637fd7f757d8f2fec50d1fb6c2266b14538359",
+    "bytes": 128969
+  },
+  "docs/tasks/T1422-first-learning-seven.md": {
+    "sha256": "016616eadd69c19939bfd689c3d19bde636757fd80e73990eb60edb2e5a539c2",
+    "bytes": 2902
+  },
+  "docs/tasks/T840-skill-family-scope.md": {
+    "sha256": "62b3f10a9b43f176a2546fbd4a84062578561636c2ada79f258c75c80bf99e3b",
+    "bytes": 8298
+  },
+  "docs/tasks/T841-self-effect-live.md": {
+    "sha256": "309450804ec94970e7e92607a23d7c6a2616be44cef5ae87712cc567e6c87646",
+    "bytes": 5092
+  },
+  "docs/evidence/t840-skill-scope/evidence.json": {
+    "sha256": "5b68082b70ba57dc165dabb7dc04eb5887e387c7a0de266239687bca37dc635b",
+    "bytes": 38710
+  },
+  "docs/evidence/t412-skill-allocation-configuration-01.json": {
+    "sha256": "1ec6a5dff3b796ea64bf2611373c0dda4fcc912f273ed7d489d4f6a6857ecb00",
+    "bytes": 23613
+  },
+  "docs/evidence/t697-current-config-02.json": {
+    "sha256": "802a92c73ea13eda63fe54f83ef273e8c39d05dd66b53b7b4e3bd440d968c9bb",
+    "bytes": 25522
+  },
+  "gateway/skill_allocation.py": {
+    "sha256": "61831777b5b404a4622b341b7980e8c84ccd93f3dea7713c76ef47ef78fdff5b",
+    "bytes": 8910
+  },
+  "gateway/skill_allocation_profiles.py": {
+    "sha256": "4602bb9a5e06e9b11fc6d00951e2c877cfa833c4431c9b32bcf420472d6db635",
+    "bytes": 2801
+  },
+  "gateway/skill_allocation_session.py": {
+    "sha256": "d47c34742f20478d29941f52cc857e3d9f9a2b4ceca532f3f430cc7e28d27dd0",
+    "bytes": 18630
+  },
+  "gateway/skill_family_profiles.py": {
+    "sha256": "a3f0dc54b67811d93dafda1c53f1cd8dead6fcfdd8229ac0ac91f2a7dea53922",
+    "bytes": 5238
+  },
+  "gateway/self_effect_profiles.py": {
+    "sha256": "911145b169be579be822da8cf92a1f12f4683940a8554c56b70ada9e71315fd4",
+    "bytes": 585
+  },
+  "gateway/self_effect_candidates.py": {
+    "sha256": "6c912d80798af5f9407fecc81be2184969249ee00c7b3e332d12ecde86617ed4",
+    "bytes": 1134
+  },
+  "gateway/self_evasion_intent.py": {
+    "sha256": "2aec7c607f09536dd8aa929c38eb280ebc33360ae5eb5472f72da73e8dfececd",
+    "bytes": 7126
+  },
+  "gateway/self_evasion_session.py": {
+    "sha256": "4a1fcd1444326dbdd62b08a18ed577b755cda2620d79ce2329e04c56aa7c5e7e",
+    "bytes": 21626
+  },
+  "web/self-evasion-ui.js": {
+    "sha256": "efa37394ee4246ae6d7a7b5fa9dd287a19845807c5492d25bb7b318d0e309bb7",
+    "bytes": 19248
+  },
+  "web/skill-allocation-ui.js": {
+    "sha256": "c6d48df8a7fa312a818e01edd8169cfd6ec1721a3117f5612e771da15c609b9f",
+    "bytes": 17351
+  },
+  "tests/browser/test_learning_playable_live.py": {
+    "sha256": "27cea7742893d65002552e2a08722102ba906cb1097743f2ef85e9d2d1d436c8",
+    "bytes": 30194
+  },
+  "tests/browser/test_self_effect_family_live.py": {
+    "sha256": "eb0b385dd872c1f8054c19fd6cf5f25d8b0724f9616c24cc8c96528244e050b1",
+    "bytes": 82023
+  },
+  "tests/browser/test_owner_weaken_live.py": {
+    "sha256": "771267ab972afda03927428e22ceb2d17e8298f1b0622132a879c3112c4de37d",
+    "bytes": 55141
+  },
+  "tests/browser/counter_learning_assets.py": {
+    "sha256": "1a941c4b07804b9684bd286b4d2b828d4de902bba347fbfbba643380907436f8",
+    "bytes": 18895
+  },
+  "var/t1422-learning01/report.json": {
+    "sha256": "0cfc4546f1f465da8fc4b58a3cb6eb2c6d854770c744d05ecdf691bfa2253204",
+    "bytes": 7835116
+  },
+  "var/t1430/check.py": {
+    "sha256": "17beb793d2d9ad06229a9758d10eb8ac6a5a72a72791c56a48b70030bc030faf",
+    "bytes": 3304
+  },
+  "var/t1430/check-result.json": {
+    "sha256": "e537e957301ad7dcb312928a26bdaa0cd4a455739fdc3b65565843522fd152cf",
+    "bytes": 1539
+  },
+  "var/t1430/check01.log": {
+    "sha256": "9845b23b9429cd8f1f996b01ad8bd2ada09fe1a379d5a44ddde97b7ae75eb7b4",
+    "bytes": 347
+  },
+  "var/t1430/REVIEW.md": {
+    "sha256": "8fc39561cceaf637b9a97d2ff36c0b257831ce65419eaa1c6fff6b29194dc696",
+    "bytes": 6888
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "owner": "root",
+  "status": "released",
+  "slot": 2,
+  "character": "1707120702",
+  "phase": "learning7",
+  "purpose": "T1422 single7 lv0 ordinary NPC267; no allocation/cast",
+  "script_sha256": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37",
+  "wrapper_sha256": "8fc8b9c7db8a0d18bee93e2856cc096a007f89f819ba542bed6c31c6c5e7b89f",
+  "runtime_sha256": "3dd594b56f7924e1dd6f3b361dd44d1c14018246ce02c2dae2321353c00d247d",
+  "source_commit": "5837d730a4ef11da2632ed02d9d2cc8f0e4681a3",
+  "gateway_pid": 4466,
+  "issued_at_utc": "2026-12-10T13:24:27.712970+00:00",
+  "expires_at_utc": "2026-12-10T13:34:27.712970+00:00",
+  "max_seconds": 600,
+  "max_moves": 12,
+  "max_learn": 1,
+  "max_gp": 4000,
+  "max_sp": 0,
+  "max_resync": 1,
+  "before_offline_epoch": 870,
+  "before_last_close": {
+    "epoch": 868,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "expected_end": "Complete owned normal close with full actual evidence, no replay",
+  "released_at_utc": "2026-12-10T13:25:58.987391+00:00",
+  "normal_close_verified": true,
+  "report_sha256": "0cfc4546f1f465da8fc4b58a3cb6eb2c6d854770c744d05ecdf691bfa2253204",
+  "raw_sha256": "9c4175b83c8ba0f51da1886b9cd1cdf1f30dc0fb3a7571c91ef66427e6fccc6b",
+  "audit_sha256": "e977d59b8cd3a465de881fc079c8977431fd231cc5fbf33112ef5af498accef3",
+  "offline_epoch": 873
+}

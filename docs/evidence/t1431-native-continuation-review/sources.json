@@ -1,0 +1,98 @@
+{
+  "sha256": {
+    "docs/evidence/t1410-native-contract-review/REVIEW.md": "fed128d68ef433044d04aec24d1836a68f0e7f59c1064dfe0047c48c1ae7baa8",
+    "docs/evidence/t1411-native-not-started01/README.md": "d3b28672dc5f15863dfe12627295c853e83ce13e19a93e86daa44d9b67ea0bb4",
+    "docs/evidence/t1411-native-not-started01/SHA256.json": "218eca8bb0b1d96c0b53e1214c684cf3a32243e459359a0c1e2eb33ecf327699",
+    "docs/evidence/t1411-native-not-started01/lease-active.json": "b08c3ac2fe59d6c8bb602c57f9fa0bbc6603ad5f3c174779da92e5a0c051d5ec",
+    "docs/evidence/t1411-native-not-started01/lease.json": "bd21b00a3c5766152b6182e55a6d16c0caefe9d6c12ffb5db2bdfb117e16a603",
+    "docs/evidence/t1411-native-not-started01/native.ndjson": "5508b024ff7cff654cf135562ffd9ccdd32891b3a334e534d2c168f97c5fe71c",
+    "docs/evidence/t1411-native-not-started01/offline-after.json": "7860026b3cbefcf0f47534866feb3b15dcef1cf649fa6b5a887eb30bb5e36667",
+    "docs/evidence/t1418-remaining-two-actual01/README.md": "68f4665f3d4997bfc5f33d985add4004f4b6ddc1d61b53452b1a87876e3b9ad5",
+    "docs/evidence/t1418-remaining-two-actual01/SHA256.json": "cf73d8d8f5e0ff4505b344687105403975720e77db8d88cdc26931e31ae97c2b",
+    "docs/evidence/t1418-remaining-two-actual01/audit-success-tail-note.txt": "fbbf146e8bff6b3f8d1041acde64f5245dd57cdeef6b44c56b96df2413614142",
+    "docs/evidence/t1418-remaining-two-actual01/execution-sources.tar.gz": "a3c3327bacf87cd6c96fa419f2f2b1a13467476b260c16e492279f4b4d4ad834",
+    "docs/evidence/t1418-remaining-two-actual01/packets.ndjson": "72232e650307c8e067cf78aeca98ec152235e0900c31458249bcbec8f3b163e3",
+    "docs/evidence/t1418-remaining-two-actual01/report.json.gz": "a20608f25178ec9a266fdaff420a6695bbb37a7a923d7e99c3e345f0bbcb8a70",
+    "docs/evidence/t1418-remaining-two-actual01/root-audit.json": "9da9ac9587e5b8a1b5deb43aa334b4860a9394a45f951dd11535614de27ca0a9",
+    "docs/evidence/t1418-remaining-two-actual01/source-sha256.json": "bac80adb383188bbc4aa96197903f60e9b8be74320da0168de3ac8ffc16fb685",
+    "docs/evidence/t1418-remaining-two-actual01/t1411-resume_pets02-lease-active.json": "f385c2aa352c7e71368a1f63d5d1d1c720db96c98601bbed259d4844b4e48416",
+    "docs/evidence/t1418-remaining-two-actual01/t1411-resume_pets02-lease.json": "35a6cb897b49157102e2c550a00b0408c52b2d839fe094c6f612418e2d0b946b",
+    "docs/evidence/t1418-remaining-two-actual01/t1411-resume_pets02-runtime.json": "3b83c979cec0ac081bd79495342a23870c8ee028c22f5f212dc5ee01f04f00f3",
+    "docs/tasks/T1411-native-vital-comparison.md": "48e53f568834331344e1a57b7e37dff8b1186cbbbb5fe2b1345452a26eb35b9d",
+    "docs/tasks/T1418-native-partial-continuation.md": "b70b01605d6fb4197d15618d88ee37fe4394894e29a81a016f18c5d5044f17f0",
+    "tests/browser/test_storage_expansion_recovery.py": "eb66e73f08217e9780cc46d456dee270a2b9ed67555041b2c7fb64d795ec19ab",
+    "var/t1411_web.py": "b3291acaf625cbf53e36603bd4ce6a47e01ba322871a13107e9a8729a1261f21",
+    "var/t1413/CALL_CONTRACT.md": "01af2ce4ac4796b84041f8ebed36260835d7d09350580c9c556b827425ffe759",
+    "var/t1413/asset_guard.py": "2ba23e0c46e150508ac3d730f265ead7b8d212376009610d55abc5428ac474dc",
+    "var/t1414/BUDGET-ADDENDUM.md": "40ea0abe54f1b4bec30cbc4f367d56937b93da2353b5616514aeff46b4d8e1b5",
+    "var/t1414/README.md": "635ab2ef9ce5e2b54a33e0b000c10adf171340c1e8ea36a38f4a26ce5bc76a66",
+    "var/t1414/analyze-budget.py": "3bd1fb77a6568358b3d58d8ab90784bd3addb8e6c1425cb5ca14a641c37441c2",
+    "var/t1414/duration-source.json": "be71cdb260b1b2d646544ccbff2ee9e98463a407b339b935c1a9a6c4b565b4d4",
+    "var/t1414/duration-source.py": "2ba23e0c46e150508ac3d730f265ead7b8d212376009610d55abc5428ac474dc",
+    "var/t1417/partial_assets_budget_bridge.py": "852b21a814868c4d070970719b0bf2e2c0963ac547b749079d8e9312977a3102"
+  },
+  "windows": {
+    "var/t1411_web.py": {
+      "build": [
+        105,
+        177
+      ],
+      "run_steps": [
+        179,
+        235
+      ],
+      "recall_predecessor": [
+        237,
+        253
+      ]
+    },
+    "var/t1413/asset_guard.py": {
+      "entry_proof": [
+        48,
+        77
+      ],
+      "_duration": [
+        86,
+        92
+      ],
+      "validate_step": [
+        94,
+        157
+      ],
+      "compare_entries": [
+        159,
+        201
+      ]
+    },
+    "var/t1414/analyze-budget.py": {
+      "analyze": [
+        18,
+        124
+      ]
+    },
+    "var/t1417/partial_assets_budget_bridge.py": {
+      "_partial_time": [
+        20,
+        34
+      ],
+      "inherited_budget_bridge": [
+        39,
+        54
+      ],
+      "compare_entries": [
+        57,
+        108
+      ]
+    },
+    "tests/browser/test_storage_expansion_recovery.py": {
+      "interval_budget": [
+        163,
+        175
+      ],
+      "compare_inventory": [
+        178,
+        204
+      ]
+    }
+  }
+}

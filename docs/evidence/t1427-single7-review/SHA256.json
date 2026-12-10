@@ -1,0 +1,70 @@
+{
+  "var/t1422-learning01/report.json": {
+    "sha256": "0cfc4546f1f465da8fc4b58a3cb6eb2c6d854770c744d05ecdf691bfa2253204",
+    "bytes": 7835116
+  },
+  "var/t1422-learning01/packets.ndjson": {
+    "sha256": "9c4175b83c8ba0f51da1886b9cd1cdf1f30dc0fb3a7571c91ef66427e6fccc6b",
+    "bytes": 11355
+  },
+  "var/t1422-learning01/execution-sources.tar.gz": {
+    "sha256": "1ea35a87179b44c4fffe9cd4ecdc4fbbc63196c972201e100c36dac9e74b6641",
+    "bytes": 7186848
+  },
+  "var/t1422-learning01/execution-source-members.json": {
+    "sha256": "2195f0c1eb187ee0d53ad664fc4f0d1bd6c94ec0c69e8875da3c1e5f66cff978",
+    "bytes": 92981
+  },
+  "var/t1422-learning01/root-audit.json": {
+    "sha256": "e977d59b8cd3a465de881fc079c8977431fd231cc5fbf33112ef5af498accef3",
+    "bytes": 869
+  },
+  "var/t1422-lease01.json": {
+    "sha256": "b1d24bd193300c3cb016c4f429978cc0b748740728ca005070219e624cabe974",
+    "bytes": 1377
+  },
+  "var/t1422-lease01-active.json": {
+    "sha256": "8d2712d34e7aeea1e93c993633e3d23733119e8e4cbce9a64e6954e8eb76f674",
+    "bytes": 1004
+  },
+  "var/t1422-runtime01.json": {
+    "sha256": "3dd594b56f7924e1dd6f3b361dd44d1c14018246ce02c2dae2321353c00d247d",
+    "bytes": 230561
+  },
+  "var/t1422-learning-reference.json": {
+    "sha256": "dd0c086983a43f7d7be4d70969ada4984f6861a24a184d1261dd8727db7d2dba",
+    "bytes": 490
+  },
+  "var/t1427/audit.json": {
+    "sha256": "e752653cb1c08a444791b133fb78bcd2c77592df32998a1700e866dc25cd83b5",
+    "bytes": 1761
+  },
+  "var/t1427/audit.py": {
+    "sha256": "4fb71ad2f4d36cedb52536f7bf53ee0fa5ab18a1dfe348b140009404a50fba96",
+    "bytes": 12099
+  },
+  "var/t1427/audit01.log": {
+    "sha256": "5dcf8dfe1af922feb2c03e79fa23f04b1547009d30c240cf2cb5c2457aabc302",
+    "bytes": 458
+  },
+  "var/t1427/replayed-proofs.json": {
+    "sha256": "80f4e40e5d0c326c2b63c8a7d8e8e30e49802147de751cffae5fdf38b53b7bd6",
+    "bytes": 30051
+  },
+  "var/t1427/send-counts01.log": {
+    "sha256": "5c99dae10b8fdf022d0db9d137e87986509570877d4e48785e0251781ae03452",
+    "bytes": 32
+  },
+  "var/t1427/check_send_counts.py": {
+    "sha256": "e18faccac9d5f71ce67c40b9219c875dccfa66d802f2c9af81f5cc139122bdd9",
+    "bytes": 968
+  },
+  "var/t1427/send-counts.json": {
+    "sha256": "9db7b6aa40b11eeefe7bba2c62181d2f755c34842ed6964af22657cd418f7ebc",
+    "bytes": 628
+  },
+  "var/t1427/REVIEW.md": {
+    "sha256": "5dfd533d4401705f5eb03c5d8453f863636232afdf00307b7f90bdc7bcb79827",
+    "bytes": 3669
+  }
+}

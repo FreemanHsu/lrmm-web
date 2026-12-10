@@ -1,0 +1,30 @@
+{
+  "status": "exact_zone_send_counts_verified",
+  "report_sha256": "0cfc4546f1f465da8fc4b58a3cb6eb2c6d854770c744d05ecdf691bfa2253204",
+  "counts": {
+    "fresh_entry": {
+      "100": 1,
+      "105": 1
+    },
+    "before_learning_7": {
+      "100": 1,
+      "105": 1,
+      "166": 5
+    },
+    "learning_result_7": {
+      "100": 1,
+      "105": 1,
+      "166": 6
+    },
+    "counter_learning_reloaded": {
+      "100": 1,
+      "105": 1,
+      "166": 6
+    },
+    "recovered": {
+      "100": 1,
+      "105": 1
+    }
+  },
+  "meaning": "five menu A6 plus sole learning A6; fresh/recovery only64+69; no movement/allocation/cast"
+}
