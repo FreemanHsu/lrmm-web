@@ -1,0 +1,36 @@
+from pathlib import Path
+p=Path('var/t1383/audit807.py');s=p.read_text()
+s=s.replace('T1383 prepared offline audit','T1389 completed prepared-only offline audit').replace("OUT=ROOT/'var/t1383'","OUT=ROOT/'var/t1389'").replace('var/t1383 output','var/t1389 output')
+a=s.index('def request_prefix(');b=s.index('\ndef replay(',a)
+s=s[:a]+'''def request_prefix(state,requests,fresh,recovered_epoch):
+    require(state['epoch'] in (fresh['epoch'],recovered_epoch),'Only two actual entries')
+    if state['epoch']==recovered_epoch:return deepcopy(requests[:4])
+    n=state['packet_counts'].get('zone:send:132',0)-fresh['packet_counts'].get('zone:send:132',0)
+    require(type(n)is int and n in (0,1),'Exactly zero/one original dye write')
+    return deepcopy(requests[:2+n])
+
+def validate_request_log(requests,fresh,recovered_epoch):
+    require(all(set(q)=={'path','body','http_status'} and type(q['http_status'])is int and q['http_status']==200 for q in requests),'Complete HTTP journal')
+    require([q['path'] for q in requests]==['/api/login','/api/characters/select','/api/inventory/use-dye','/api/resync','/api/logout'],'Exact prepared requests only')
+    require(same(requests[0]['body'],{'select_character':True}),'Exact login')
+    b=requests[1]['body'];require(set(b)=={'epoch','selection_id','slot','name'} and type(b['slot'])is int and b['slot']==2 and b['name']=='1707120702' and b['epoch']==fresh['epoch'],'Exact own slot2')
+    require(same(requests[3]['body'],dict(epoch=fresh['epoch'])) and same(requests[4]['body'],{}),'Exact recovery/logout')
+    return Counter()
+
+'''+s[b:]
+s=s.replace("from dye807_assets import Dye807Assets,purchase_proof,dye_proof,natural,common","from dye807_assets import Dye807Assets,dye_proof,natural,common")
+s=s.replace("['fresh','transfer_before','transferred','resync_before','recovered']","['fresh','resync_before','recovered']").replace('Complete five original boundary','Complete three original boundary')
+s=s.replace("epochs=[fresh['epoch'],bystage['transferred']['after']['epoch'],recovered['epoch']]","epochs=[fresh['epoch'],recovered['epoch']]")
+s=s.replace("list(range(epochs[0],epochs[0]+3)), 'Exactly three immediate complete entries required'","list(range(epochs[0],epochs[0]+2)), 'Exactly two immediate complete entries required'")
+s=s.replace("[fresh['world']['map'],bystage['transferred']['after']['world']['map'],recovered['world']['map']]==['057','111','111'], 'Wrong three-entry route'","[fresh['world']['map'],recovered['world']['map']]==['111','111'], 'Wrong prepared maps'")
+s=s.replace("[('purchase',purchase_proof,'/api/shop/buy'),('dye',dye_proof,'/api/inventory/use-dye')]","[('dye',dye_proof,'/api/inventory/use-dye')]")
+s=s.replace('guard=Dye807Assets(fresh,rows)','guard=Dye807Assets(fresh,rows,prepared=True)').replace("for name in ('purchase','dye'):","for name in ('dye',):")
+s=s.replace('and guard.purchase and guard.dye','and guard.purchase is None and guard.dye')
+s=s.replace("('dye807_buy_cancel_zero_POST','dye807_use_cancel_zero_POST','dye807_reload_zero_POST')","('dye807_use_cancel_zero_POST','dye807_reload_zero_POST')")
+s=s.replace("type(spent)is int and 0<spent<=500 and spent==proofs['purchase']['receipt']['total_price']","type(spent)is int and spent==0 and final['world']['player']['gold']==7982724")
+s=s.replace("require(len(transition)==len(recovery)==1,'Exactly one owned transition/recovery proof')\n    t=transition[0];require((t['before_epoch'],t['after_epoch'],t['from_map'],t['to_map'])==(epochs[0],epochs[1],'057','111'),'Root transition attribution differs')","require(not transition and len(recovery)==1,'No transition and exactly one recovery')")
+s=s.replace('epochs[2]','epochs[1]').replace("source_slot=proofs['purchase']['receipt']['slot']","source_slot=proofs['dye']['receipt']['source_slot']")
+s=s.replace('source_archive_verified_here=False,lease_release_verified_here=False','source_archive_verified_here=False,lease_release_verified_here=False')
+s=s.replace("if rel.suffix=='.py' and (path.startswith('gateway/') or path.startswith('tests/browser/')):","if True:")
+s=s.replace('4*1024*1024))==pin','128*1024*1024))==pin')
+Path('var/t1389/audit_prepared.py').write_text(s)

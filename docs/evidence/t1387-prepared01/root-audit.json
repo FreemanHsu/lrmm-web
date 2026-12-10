@@ -1,0 +1,2064 @@
+{
+  "status": "root_prepared807_actual_verified",
+  "report_sha256": "5b88ba733e8bd43786385b18e7ca7935dc8a2ad2fa01494b5290d5691c7fb670",
+  "raw_sha256": "802ed170e7fa2b1a1b3b5936b3ebfe2212ffd781f99ceee4578d22f2b54572a8",
+  "source_count": 585,
+  "execution_source_archive_sha256": "cc0ee0b0a8d8bc30ab3a2d99d3055ffa16f62de07f83b859d7336f0aceb12105",
+  "checks": [
+    {
+      "label": "dye807_fresh",
+      "epoch": 855,
+      "request_count": 2,
+      "proof": {
+        "epoch": 855,
+        "raw_count": 15,
+        "player66": {
+          "entity_id": 22,
+          "name": "1707120702",
+          "type": 0,
+          "cell": [
+            162,
+            107
+          ],
+          "level": 20,
+          "gold": 7982724,
+          "experience": "65639",
+          "base_experience": "65136",
+          "next_experience": "81751",
+          "free_points": 74,
+          "nickname": 1,
+          "budget": 4,
+          "stats": [
+            0,
+            17,
+            5,
+            15,
+            5,
+            3,
+            3,
+            1,
+            5,
+            0,
+            73,
+            15,
+            73,
+            15
+          ],
+          "color": 8569,
+          "appearance": 0,
+          "guild": {
+            "id": 0,
+            "name": "",
+            "rank": 0
+          },
+          "effects": []
+        },
+        "roster": [
+          "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+          "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001400fd1e01000000000070fe000000000000573f0100000000000300001c001000280030000400040005000f000c00b6003a00b6003a000400d2dab3b0000000000000000000000000000000000000000000000000",
+          "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+          "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000"
+        ],
+        "inventory68": {
+          "pocket": {
+            "0": {
+              "slot": 0,
+              "item": 8326,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 10800,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "1": {
+              "slot": 1,
+              "item": 8593,
+              "count": 98,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "2": {
+              "slot": 2,
+              "item": 8115,
+              "count": 7,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "3": {
+              "slot": 3,
+              "item": 5905,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "4": {
+              "slot": 4,
+              "item": 5904,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "5": {
+              "slot": 5,
+              "item": 5906,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "6": {
+              "slot": 6,
+              "item": 5907,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "7": {
+              "slot": 7,
+              "item": 5908,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "8": {
+              "slot": 8,
+              "item": 5908,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "9": {
+              "slot": 9,
+              "item": 5909,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "10": {
+              "slot": 10,
+              "item": 5909,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "11": {
+              "slot": 11,
+              "item": 5910,
+              "count": 1,
+              "option": 1,
+              "option_level": 1,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "12": {
+              "slot": 12,
+              "item": 201,
+              "count": 1,
+              "option": 1,
+              "option_level": 1,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "13": {
+              "slot": 13,
+              "item": 807,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "14": {
+              "slot": 14,
+              "item": 201,
+              "count": 1,
+              "option": 1,
+              "option_level": 2,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "15": {
+              "slot": 15,
+              "item": 201,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "16": {
+              "slot": 16,
+              "item": 201,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "17": {
+              "slot": 17,
+              "item": 201,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "18": {
+              "slot": 18,
+              "item": 319,
+              "count": 3,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            }
+          },
+          "equipment": {}
+        },
+        "pet_wire_changes": [],
+        "purchase_confirmed": false,
+        "dye_confirmed": false
+      }
+    },
+    {
+      "label": "dye807_before_use",
+      "epoch": 855,
+      "request_count": 2,
+      "proof": {
+        "epoch": 855,
+        "raw_count": 15,
+        "player66": {
+          "entity_id": 22,
+          "name": "1707120702",
+          "type": 0,
+          "cell": [
+            162,
+            107
+          ],
+          "level": 20,
+          "gold": 7982724,
+          "experience": "65639",
+          "base_experience": "65136",
+          "next_experience": "81751",
+          "free_points": 74,
+          "nickname": 1,
+          "budget": 4,
+          "stats": [
+            0,
+            17,
+            5,
+            15,
+            5,
+            3,
+            3,
+            1,
+            5,
+            0,
+            73,
+            15,
+            73,
+            15
+          ],
+          "color": 8569,
+          "appearance": 0,
+          "guild": {
+            "id": 0,
+            "name": "",
+            "rank": 0
+          },
+          "effects": []
+        },
+        "roster": [
+          "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+          "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001400fd1e01000000000070fe000000000000573f0100000000000300001c001000280030000400040005000f000c00b6003a00b6003a000400d2dab3b0000000000000000000000000000000000000000000000000",
+          "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+          "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000"
+        ],
+        "inventory68": {
+          "pocket": {
+            "0": {
+              "slot": 0,
+              "item": 8326,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 10800,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "1": {
+              "slot": 1,
+              "item": 8593,
+              "count": 98,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "2": {
+              "slot": 2,
+              "item": 8115,
+              "count": 7,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "3": {
+              "slot": 3,
+              "item": 5905,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "4": {
+              "slot": 4,
+              "item": 5904,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "5": {
+              "slot": 5,
+              "item": 5906,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "6": {
+              "slot": 6,
+              "item": 5907,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "7": {
+              "slot": 7,
+              "item": 5908,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "8": {
+              "slot": 8,
+              "item": 5908,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "9": {
+              "slot": 9,
+              "item": 5909,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "10": {
+              "slot": 10,
+              "item": 5909,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "11": {
+              "slot": 11,
+              "item": 5910,
+              "count": 1,
+              "option": 1,
+              "option_level": 1,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "12": {
+              "slot": 12,
+              "item": 201,
+              "count": 1,
+              "option": 1,
+              "option_level": 1,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "13": {
+              "slot": 13,
+              "item": 807,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "14": {
+              "slot": 14,
+              "item": 201,
+              "count": 1,
+              "option": 1,
+              "option_level": 2,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "15": {
+              "slot": 15,
+              "item": 201,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "16": {
+              "slot": 16,
+              "item": 201,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "17": {
+              "slot": 17,
+              "item": 201,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "18": {
+              "slot": 18,
+              "item": 319,
+              "count": 3,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            }
+          },
+          "equipment": {}
+        },
+        "pet_wire_changes": [],
+        "purchase_confirmed": false,
+        "dye_confirmed": false
+      }
+    },
+    {
+      "label": "proof0_before",
+      "epoch": 855,
+      "request_count": 2,
+      "proof": {
+        "epoch": 855,
+        "raw_count": 15,
+        "player66": {
+          "entity_id": 22,
+          "name": "1707120702",
+          "type": 0,
+          "cell": [
+            162,
+            107
+          ],
+          "level": 20,
+          "gold": 7982724,
+          "experience": "65639",
+          "base_experience": "65136",
+          "next_experience": "81751",
+          "free_points": 74,
+          "nickname": 1,
+          "budget": 4,
+          "stats": [
+            0,
+            17,
+            5,
+            15,
+            5,
+            3,
+            3,
+            1,
+            5,
+            0,
+            73,
+            15,
+            73,
+            15
+          ],
+          "color": 8569,
+          "appearance": 0,
+          "guild": {
+            "id": 0,
+            "name": "",
+            "rank": 0
+          },
+          "effects": []
+        },
+        "roster": [
+          "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+          "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001400fd1e01000000000070fe000000000000573f0100000000000300001c001000280030000400040005000f000c00b6003a00b6003a000400d2dab3b0000000000000000000000000000000000000000000000000",
+          "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+          "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000"
+        ],
+        "inventory68": {
+          "pocket": {
+            "0": {
+              "slot": 0,
+              "item": 8326,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 10800,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "1": {
+              "slot": 1,
+              "item": 8593,
+              "count": 98,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "2": {
+              "slot": 2,
+              "item": 8115,
+              "count": 7,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "3": {
+              "slot": 3,
+              "item": 5905,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "4": {
+              "slot": 4,
+              "item": 5904,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "5": {
+              "slot": 5,
+              "item": 5906,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "6": {
+              "slot": 6,
+              "item": 5907,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "7": {
+              "slot": 7,
+              "item": 5908,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "8": {
+              "slot": 8,
+              "item": 5908,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "9": {
+              "slot": 9,
+              "item": 5909,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "10": {
+              "slot": 10,
+              "item": 5909,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "11": {
+              "slot": 11,
+              "item": 5910,
+              "count": 1,
+              "option": 1,
+              "option_level": 1,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "12": {
+              "slot": 12,
+              "item": 201,
+              "count": 1,
+              "option": 1,
+              "option_level": 1,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "13": {
+              "slot": 13,
+              "item": 807,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "14": {
+              "slot": 14,
+              "item": 201,
+              "count": 1,
+              "option": 1,
+              "option_level": 2,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "15": {
+              "slot": 15,
+              "item": 201,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "16": {
+              "slot": 16,
+              "item": 201,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "17": {
+              "slot": 17,
+              "item": 201,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "18": {
+              "slot": 18,
+              "item": 319,
+              "count": 3,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            }
+          },
+          "equipment": {}
+        },
+        "pet_wire_changes": [],
+        "purchase_confirmed": false,
+        "dye_confirmed": false
+      }
+    },
+    {
+      "label": "dye807_use_candidate_unvalidated",
+      "epoch": 855,
+      "request_count": 3,
+      "proof": {
+        "epoch": 855,
+        "raw_count": 17,
+        "player66": {
+          "entity_id": 22,
+          "name": "1707120702",
+          "type": 0,
+          "cell": [
+            162,
+            107
+          ],
+          "level": 20,
+          "gold": 7982724,
+          "experience": "65639",
+          "base_experience": "65136",
+          "next_experience": "81751",
+          "free_points": 74,
+          "nickname": 1,
+          "budget": 4,
+          "stats": [
+            0,
+            17,
+            5,
+            15,
+            5,
+            3,
+            3,
+            1,
+            5,
+            0,
+            73,
+            15,
+            73,
+            15
+          ],
+          "color": 8569,
+          "appearance": 0,
+          "guild": {
+            "id": 0,
+            "name": "",
+            "rank": 0
+          },
+          "effects": []
+        },
+        "roster": [
+          "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+          "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001400fd1e01000000000070fe000000000000573f0100000000000300001c001000280030000400040005000f000c00b6003a00b6003a000400d2dab3b0000000000000000000000000000000000000000000000000",
+          "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+          "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000"
+        ],
+        "inventory68": {
+          "pocket": {
+            "0": {
+              "slot": 0,
+              "item": 8326,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 10800,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "1": {
+              "slot": 1,
+              "item": 8593,
+              "count": 98,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "2": {
+              "slot": 2,
+              "item": 8115,
+              "count": 7,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "3": {
+              "slot": 3,
+              "item": 5905,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "4": {
+              "slot": 4,
+              "item": 5904,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "5": {
+              "slot": 5,
+              "item": 5906,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "6": {
+              "slot": 6,
+              "item": 5907,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "7": {
+              "slot": 7,
+              "item": 5908,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "8": {
+              "slot": 8,
+              "item": 5908,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "9": {
+              "slot": 9,
+              "item": 5909,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "10": {
+              "slot": 10,
+              "item": 5909,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "11": {
+              "slot": 11,
+              "item": 5910,
+              "count": 1,
+              "option": 1,
+              "option_level": 1,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "12": {
+              "slot": 12,
+              "item": 201,
+              "count": 1,
+              "option": 1,
+              "option_level": 1,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "13": {
+              "slot": 13,
+              "item": 807,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "14": {
+              "slot": 14,
+              "item": 201,
+              "count": 1,
+              "option": 1,
+              "option_level": 2,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "15": {
+              "slot": 15,
+              "item": 201,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "16": {
+              "slot": 16,
+              "item": 201,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "17": {
+              "slot": 17,
+              "item": 201,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "18": {
+              "slot": 18,
+              "item": 319,
+              "count": 3,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            }
+          },
+          "equipment": {}
+        },
+        "pet_wire_changes": [],
+        "purchase_confirmed": false,
+        "dye_confirmed": true
+      }
+    },
+    {
+      "label": "dye807_before_reload",
+      "epoch": 855,
+      "request_count": 3,
+      "proof": {
+        "epoch": 855,
+        "raw_count": 17,
+        "player66": {
+          "entity_id": 22,
+          "name": "1707120702",
+          "type": 0,
+          "cell": [
+            162,
+            107
+          ],
+          "level": 20,
+          "gold": 7982724,
+          "experience": "65639",
+          "base_experience": "65136",
+          "next_experience": "81751",
+          "free_points": 74,
+          "nickname": 1,
+          "budget": 4,
+          "stats": [
+            0,
+            17,
+            5,
+            15,
+            5,
+            3,
+            3,
+            1,
+            5,
+            0,
+            73,
+            15,
+            73,
+            15
+          ],
+          "color": 8569,
+          "appearance": 0,
+          "guild": {
+            "id": 0,
+            "name": "",
+            "rank": 0
+          },
+          "effects": []
+        },
+        "roster": [
+          "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+          "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001400fd1e01000000000070fe000000000000573f0100000000000300001c001000280030000400040005000f000c00b6003a00b6003a000400d2dab3b0000000000000000000000000000000000000000000000000",
+          "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+          "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000"
+        ],
+        "inventory68": {
+          "pocket": {
+            "0": {
+              "slot": 0,
+              "item": 8326,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 10800,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "1": {
+              "slot": 1,
+              "item": 8593,
+              "count": 98,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "2": {
+              "slot": 2,
+              "item": 8115,
+              "count": 7,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "3": {
+              "slot": 3,
+              "item": 5905,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "4": {
+              "slot": 4,
+              "item": 5904,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "5": {
+              "slot": 5,
+              "item": 5906,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "6": {
+              "slot": 6,
+              "item": 5907,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "7": {
+              "slot": 7,
+              "item": 5908,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "8": {
+              "slot": 8,
+              "item": 5908,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "9": {
+              "slot": 9,
+              "item": 5909,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "10": {
+              "slot": 10,
+              "item": 5909,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "11": {
+              "slot": 11,
+              "item": 5910,
+              "count": 1,
+              "option": 1,
+              "option_level": 1,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "12": {
+              "slot": 12,
+              "item": 201,
+              "count": 1,
+              "option": 1,
+              "option_level": 1,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "13": {
+              "slot": 13,
+              "item": 807,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "14": {
+              "slot": 14,
+              "item": 201,
+              "count": 1,
+              "option": 1,
+              "option_level": 2,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "15": {
+              "slot": 15,
+              "item": 201,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "16": {
+              "slot": 16,
+              "item": 201,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "17": {
+              "slot": 17,
+              "item": 201,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "18": {
+              "slot": 18,
+              "item": 319,
+              "count": 3,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            }
+          },
+          "equipment": {}
+        },
+        "pet_wire_changes": [],
+        "purchase_confirmed": false,
+        "dye_confirmed": true
+      }
+    },
+    {
+      "label": "dye807_reloaded",
+      "epoch": 855,
+      "request_count": 3,
+      "proof": {
+        "epoch": 855,
+        "raw_count": 17,
+        "player66": {
+          "entity_id": 22,
+          "name": "1707120702",
+          "type": 0,
+          "cell": [
+            162,
+            107
+          ],
+          "level": 20,
+          "gold": 7982724,
+          "experience": "65639",
+          "base_experience": "65136",
+          "next_experience": "81751",
+          "free_points": 74,
+          "nickname": 1,
+          "budget": 4,
+          "stats": [
+            0,
+            17,
+            5,
+            15,
+            5,
+            3,
+            3,
+            1,
+            5,
+            0,
+            73,
+            15,
+            73,
+            15
+          ],
+          "color": 8569,
+          "appearance": 0,
+          "guild": {
+            "id": 0,
+            "name": "",
+            "rank": 0
+          },
+          "effects": []
+        },
+        "roster": [
+          "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+          "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001400fd1e01000000000070fe000000000000573f0100000000000300001c001000280030000400040005000f000c00b6003a00b6003a000400d2dab3b0000000000000000000000000000000000000000000000000",
+          "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+          "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000"
+        ],
+        "inventory68": {
+          "pocket": {
+            "0": {
+              "slot": 0,
+              "item": 8326,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 10800,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "1": {
+              "slot": 1,
+              "item": 8593,
+              "count": 98,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "2": {
+              "slot": 2,
+              "item": 8115,
+              "count": 7,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "3": {
+              "slot": 3,
+              "item": 5905,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "4": {
+              "slot": 4,
+              "item": 5904,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "5": {
+              "slot": 5,
+              "item": 5906,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "6": {
+              "slot": 6,
+              "item": 5907,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "7": {
+              "slot": 7,
+              "item": 5908,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "8": {
+              "slot": 8,
+              "item": 5908,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "9": {
+              "slot": 9,
+              "item": 5909,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "10": {
+              "slot": 10,
+              "item": 5909,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "11": {
+              "slot": 11,
+              "item": 5910,
+              "count": 1,
+              "option": 1,
+              "option_level": 1,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "12": {
+              "slot": 12,
+              "item": 201,
+              "count": 1,
+              "option": 1,
+              "option_level": 1,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "13": {
+              "slot": 13,
+              "item": 807,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "14": {
+              "slot": 14,
+              "item": 201,
+              "count": 1,
+              "option": 1,
+              "option_level": 2,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "15": {
+              "slot": 15,
+              "item": 201,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "16": {
+              "slot": 16,
+              "item": 201,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "17": {
+              "slot": 17,
+              "item": 201,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "18": {
+              "slot": 18,
+              "item": 319,
+              "count": 3,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            }
+          },
+          "equipment": {}
+        },
+        "pet_wire_changes": [],
+        "purchase_confirmed": false,
+        "dye_confirmed": true
+      }
+    },
+    {
+      "label": "dye807_recovered_before_validation",
+      "epoch": 856,
+      "request_count": 4,
+      "proof": {
+        "epoch": 856,
+        "raw_count": 15,
+        "player66": {
+          "entity_id": 22,
+          "name": "1707120702",
+          "type": 0,
+          "cell": [
+            162,
+            107
+          ],
+          "level": 20,
+          "gold": 7982724,
+          "experience": "65639",
+          "base_experience": "65136",
+          "next_experience": "81751",
+          "free_points": 74,
+          "nickname": 1,
+          "budget": 4,
+          "stats": [
+            0,
+            17,
+            5,
+            15,
+            5,
+            3,
+            3,
+            1,
+            5,
+            0,
+            73,
+            15,
+            73,
+            15
+          ],
+          "color": 23017,
+          "appearance": 0,
+          "guild": {
+            "id": 0,
+            "name": "",
+            "rank": 0
+          },
+          "effects": []
+        },
+        "roster": [
+          "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+          "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001400fd1e01000000000070fe000000000000573f0100000000000300001c001000280030000400040005000f000c00b6003a00b6003a000400d2dab3b0000000000000000000000000000000000000000000000000",
+          "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+          "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000"
+        ],
+        "inventory68": {
+          "pocket": {
+            "0": {
+              "slot": 0,
+              "item": 8326,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 10800,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "1": {
+              "slot": 1,
+              "item": 8593,
+              "count": 98,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "2": {
+              "slot": 2,
+              "item": 8115,
+              "count": 7,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "3": {
+              "slot": 3,
+              "item": 5905,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "4": {
+              "slot": 4,
+              "item": 5904,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "5": {
+              "slot": 5,
+              "item": 5906,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "6": {
+              "slot": 6,
+              "item": 5907,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "7": {
+              "slot": 7,
+              "item": 5908,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "8": {
+              "slot": 8,
+              "item": 5908,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "9": {
+              "slot": 9,
+              "item": 5909,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "10": {
+              "slot": 10,
+              "item": 5909,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "11": {
+              "slot": 11,
+              "item": 5910,
+              "count": 1,
+              "option": 1,
+              "option_level": 1,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "12": {
+              "slot": 12,
+              "item": 201,
+              "count": 1,
+              "option": 1,
+              "option_level": 1,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "14": {
+              "slot": 14,
+              "item": 201,
+              "count": 1,
+              "option": 1,
+              "option_level": 2,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "15": {
+              "slot": 15,
+              "item": 201,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "16": {
+              "slot": 16,
+              "item": 201,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "17": {
+              "slot": 17,
+              "item": 201,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "18": {
+              "slot": 18,
+              "item": 319,
+              "count": 3,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            }
+          },
+          "equipment": {}
+        },
+        "pet_wire_changes": [],
+        "purchase_confirmed": false,
+        "dye_confirmed": true
+      }
+    },
+    {
+      "label": "root_final807",
+      "epoch": 856,
+      "request_count": 4,
+      "proof": {
+        "epoch": 856,
+        "raw_count": 15,
+        "player66": {
+          "entity_id": 22,
+          "name": "1707120702",
+          "type": 0,
+          "cell": [
+            162,
+            107
+          ],
+          "level": 20,
+          "gold": 7982724,
+          "experience": "65639",
+          "base_experience": "65136",
+          "next_experience": "81751",
+          "free_points": 74,
+          "nickname": 1,
+          "budget": 4,
+          "stats": [
+            0,
+            17,
+            5,
+            15,
+            5,
+            3,
+            3,
+            1,
+            5,
+            0,
+            73,
+            15,
+            73,
+            15
+          ],
+          "color": 23017,
+          "appearance": 0,
+          "guild": {
+            "id": 0,
+            "name": "",
+            "rank": 0
+          },
+          "effects": []
+        },
+        "roster": [
+          "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+          "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001400fd1e01000000000070fe000000000000573f0100000000000300001c001000280030000400040005000f000c00b6003a00b6003a000400d2dab3b0000000000000000000000000000000000000000000000000",
+          "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+          "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000"
+        ],
+        "inventory68": {
+          "pocket": {
+            "0": {
+              "slot": 0,
+              "item": 8326,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 10800,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "1": {
+              "slot": 1,
+              "item": 8593,
+              "count": 98,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "2": {
+              "slot": 2,
+              "item": 8115,
+              "count": 7,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "3": {
+              "slot": 3,
+              "item": 5905,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "4": {
+              "slot": 4,
+              "item": 5904,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "5": {
+              "slot": 5,
+              "item": 5906,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "6": {
+              "slot": 6,
+              "item": 5907,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "7": {
+              "slot": 7,
+              "item": 5908,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "8": {
+              "slot": 8,
+              "item": 5908,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "9": {
+              "slot": 9,
+              "item": 5909,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "10": {
+              "slot": 10,
+              "item": 5909,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "11": {
+              "slot": 11,
+              "item": 5910,
+              "count": 1,
+              "option": 1,
+              "option_level": 1,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "12": {
+              "slot": 12,
+              "item": 201,
+              "count": 1,
+              "option": 1,
+              "option_level": 1,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "14": {
+              "slot": 14,
+              "item": 201,
+              "count": 1,
+              "option": 1,
+              "option_level": 2,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "15": {
+              "slot": 15,
+              "item": 201,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "16": {
+              "slot": 16,
+              "item": 201,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "17": {
+              "slot": 17,
+              "item": 201,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            },
+            "18": {
+              "slot": 18,
+              "item": 319,
+              "count": 3,
+              "option": 0,
+              "option_level": 0,
+              "duration": 0,
+              "synergy": 0,
+              "synergy_level": 0
+            }
+          },
+          "equipment": {}
+        },
+        "pet_wire_changes": [],
+        "purchase_confirmed": false,
+        "dye_confirmed": true
+      }
+    }
+  ],
+  "raw_count": 32,
+  "request_count": 5,
+  "fresh_epoch": 855,
+  "recovered_epoch": 856,
+  "offline_epoch": 857,
+  "gold_unchanged": 7982724,
+  "color_before": 8569,
+  "color_after": 23017,
+  "source_slot": 13,
+  "dye_count": 1,
+  "purchase_count": 0,
+  "move_count": 0,
+  "normal_close_verified": true,
+  "close_tail_empty": true,
+  "hard_refresh_no_replay": true,
+  "recovery_no_replay": true,
+  "original_purchase_failed_preserved": true,
+  "visual_review": {
+    "changed_color": "brown hair visible on actual page; slot13 empty and confirmed UI",
+    "recovered": "brown hair remains after full recovery",
+    "files": {
+      "dye807_changed_color.png": "fc5f510fdb8ff351476b95abaeda41c1e1ae71a0d8036b502574231db1dbc079",
+      "dye807_recovered.png": "63bfb6823e8d7196640d6fe57f887a9014792d87bd84402130a83180b0b0197d"
+    }
+  },
+  "selected_save": false,
+  "active_pet_vital_fixed": false
+}
