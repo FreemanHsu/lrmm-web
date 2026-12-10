@@ -1,0 +1,20 @@
+{
+  "exit": 0,
+  "elapsed_seconds": 38.77758220816031,
+  "original_default_exit": 1,
+  "unchanged_remaining_commands": true,
+  "reviewed_only_change": {
+    "tests/unit/test_option_upgrade.py": {
+      "before": "f8a25b132ec932d719c05471a1fdc1fb5977c219ede042a0dce8e4b5a93a55f7",
+      "after": "18674f64445758dcb96fe6e10eb12dfcc7b7793f6a122611cf50db2b3989b64d"
+    },
+    "tests/unit/test_shop_purchase_profile.py": {
+      "before": "1ccb37cb28e38e03ab7f377e238becc757e0b42e2894590cae74c3656ec10220",
+      "after": "4a308ade238341b1b4e364862806f688dbae9adc92fc18a8734e9233cf7420e5"
+    }
+  },
+  "sources_stable": true,
+  "script_sha256": "98c1f49afc8c0c27c4ccec209d492140e70e9fda11b1860c903bbe4824070b06",
+  "source_baseline": "3261de40",
+  "actual_game_server": false
+}

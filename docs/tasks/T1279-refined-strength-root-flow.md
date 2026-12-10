@@ -11,3 +11,5 @@ prepared只接受本次acquire真实两购买receipt、全资产/原包独审、
 T1280首稿静态发现SELF误留旧01后缀，尚未导入/运行，原稿var/t1279/root-wrapper-draft01.py与说明保留，已修实际路径。T1280修后22项有限AST/假协作者及真实旧尾BD纯探针通过，源SHA3634d54e7fbde2888dfad9222e94961cbed87c7abd02e7fd30fba53fb9365d6a；最终真实新quote/prove/helper组合纯探针通过，601源/11原证核同，69项相关检查通过；合成两笔模型交易不能当实际采购。最终源/运行者与实际结果另归档，不把准备称为真实验收。
 
 部署检查沿现T1255流程：完整旧加载源与git blob、已知进程来源/cwd/start time、loopback/无使用者、274缓存和manifest、当前HTTP静态及offline820；预计磁盘后端仅两个enchant profile差异。只有fresh核完才正常关闭自有网关会话，验证旧进程退出/端口空，再冻结当前源并启动/核新六能力。不杀未知进程，不操作远端服务。检查脚本已准备，尚未执行；归档于evidence/t1279-preparation。
+
+T1283准备期只读复核补充：prepared门现显式要求本次acquire released记录的root/mode/正常关闭/offline epoch/report与raw SHA，且将该释放记录纳入prepared源指纹。此前只核正常terminal不足以明示持久释放；这是执行前根外壳窄修，无实服结果改变。原T1280所审源与601源纯探针原样保留，最新外壳另冻。

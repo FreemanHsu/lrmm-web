@@ -1,0 +1,70 @@
+{
+  "before": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"attachments\":[{\"id\":\"01a25ead-cf56-7fb1-b081-ba3328b69f91\",\"attachmentType\":\"worktree\",\"identityKey\":\"/Users/jun/.codex/worktrees/t1270/lrmm-web\",\"payload\":{\"hostId\":\"local\",\"managed\":false,\"root\":\"/Users/jun/.codex/worktrees/t1270/lrmm-web\",\"workspaceRoot\":\"/Users/jun/.codex/worktrees/t1270/lrmm-web\",\"recovery\":{\"repository\":\"/Users/jun/Repos/lrmm-web\",\"ref\":\"refs/codex/archives/21123de65f73689a05d6ce89a9fa4c214f5b74e6/b6bd6d93-427e-4a90-a838-b6a3be5bcdcf\"}},\"createdAt\":1796884778},{\"id\":\"01a25eae-181a-7461-b2ae-e380f854d9ee\",\"attachmentType\":\"worktree\",\"identityKey\":\"/Users/jun/.codex/worktrees/t1271/lrmm-web\",\"payload\":{\"hostId\":\"local\",\"managed\":false,\"root\":\"/Users/jun/.codex/worktrees/t1271/lrmm-web\",\"workspaceRoot\":\"/Users/jun/.codex/worktrees/t1271/lrmm-web\",\"recovery\":{\"repository\":\"/Users/jun/Repos/lrmm-web\",\"ref\":\"refs/codex/archives/8b29a7076ae6bd5d72a7840f7244d410b0f378e9/eebf18bc-6ebb-4747-8642-84663ac63c50\"}},\"createdAt\":1796884797},{\"id\":\"01a25eb4-4cf9-7373-8de2-e65d959aeaea\",\"attachmentType\":\"worktree\",\"identityKey\":\"/Users/jun/.codex/worktrees/t1276/lrmm-web\",\"payload\":{\"hostId\":\"local\",\"managed\":false,\"root\":\"/Users/jun/.codex/worktrees/t1276/lrmm-web\",\"workspaceRoot\":\"/Users/jun/.codex/worktrees/t1276/lrmm-web\",\"recovery\":{\"repository\":\"/Users/jun/Repos/lrmm-web\",\"ref\":\"refs/codex/archives/5891732c5ab7b222205e74b9fd1f30406278c5c2/c1c4dfbf-dc6d-4ec1-aa02-79058f66309d\"}},\"createdAt\":1796885204},{\"id\":\"01a25eb4-9b91-7800-8e63-1fb672df7ea3\",\"attachmentType\":\"worktree\",\"identityKey\":\"/Users/jun/.codex/worktrees/t1277/lrmm-web\",\"payload\":{\"hostId\":\"local\",\"managed\":false,\"root\":\"/Users/jun/.codex/worktrees/t1277/lrmm-web\",\"workspaceRoot\":\"/Users/jun/.codex/worktrees/t1277/lrmm-web\",\"recovery\":{\"repository\":\"/Users/jun/Repos/lrmm-web\",\"ref\":\"refs/codex/archives/661fcfce87ec0364c82a54b8da4f327077648e2e/abba368e-b512-4754-98a2-5ece236139e0\"}},\"createdAt\":1796885224}]}"
+      }
+    ],
+    "isError": false
+  },
+  "results": [
+    {
+      "task": "t1270",
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"attachment_type\":\"worktree\",\"path\":\"/Users/jun/.codex/worktrees/t1270/lrmm-web\"}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "task": "t1271",
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"attachment_type\":\"worktree\",\"path\":\"/Users/jun/.codex/worktrees/t1271/lrmm-web\"}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "task": "t1276",
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"attachment_type\":\"worktree\",\"path\":\"/Users/jun/.codex/worktrees/t1276/lrmm-web\"}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "task": "t1277",
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"attachment_type\":\"worktree\",\"path\":\"/Users/jun/.codex/worktrees/t1277/lrmm-web\"}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "after": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"attachments\":[]}"
+      }
+    ],
+    "isError": false
+  }
+}
