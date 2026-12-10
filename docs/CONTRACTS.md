@@ -2,7 +2,7 @@
 
 `tests/browser/fireball_growth_assets.py`、`fireball_growth_motion.py`、`fireball_growth_motion_ledger.py`、`fireball_growth_once.py`承接实际923所用单次完整流程；只清理原var导入与EXTRA路径，候选观察沿已验5秒/100ms。默认六口袋，显式prepared_active仅接受完整已证活动208；独立资产与运动证据不可用bool替代，实际HTTP登记后才校响应。正常段无认证/重登/经济/技能能力，默认禁用，root须明确复核开启并提供来源、独占权和完整回调。
 
-一次段最多summon/attack/recall各一，未知不重发；当前目标原身份、原75/76、伤害/死亡/双B6与完整结算、UI idle和原召回链均保留。`test_fireball_growth_actual_replay.py`以归档921和923实际记录验公共模块集成，初始entry锚点复用此前独立审核；不是新实服。同entry多轮使用显式GrowthAssets.from_checkpoint与MotionLedger.from_checkpoint，必须是实际已完整正常召回的同entry末边界；cycle_index0..2原地保存每轮结果，checkpoint只后续六口袋轮可用。默认单次权限不变。完整批次root总预算与实际验收见[T1656](tasks/T1656-bounded-growth-cycles.md)，当前尚无新批次实服。
+一次段最多summon/attack/recall各一，未知不重发；当前目标原身份、原75/76、伤害/死亡/双B6与完整结算、UI idle和原召回链均保留。`test_fireball_growth_actual_replay.py`以归档921和923实际记录验公共模块集成，初始entry锚点复用此前独立审核；不是新实服。同entry多轮使用显式GrowthAssets.from_checkpoint与MotionLedger.from_checkpoint，必须是实际已完整正常召回的同entry末边界；cycle_index0..2原地保存每轮结果，checkpoint只后续六口袋轮可用。默认单次权限不变。完整批次root总预算与实际验收见[T1656](tasks/T1656-bounded-growth-cycles.md)，T1656实际925同连接三轮两次结算/三召回通过，根T1659逐轮checkpoint与共享预算全证明重算核同，正常926关闭；这不授权重放旧请求或把最新前像退回923。
 
 # T1602 首次战后位置与已证经验桥
 
@@ -1293,4 +1293,4 @@ T1068 route02在cc08e3c5完成真实NPC300 pass咨询/零任务42/两恢复/正�
 
 T1621已接root完整GrowthAssets/MotionLedger/真实HTTP登记/原safe SSE范围，有限实际结果见[evidence/t1621](evidence/t1621-first-growth-route-partial/ROOT-ACCEPTANCE.md)。本批实际912只完成完整入图和8无宠移动；未到003、未召唤/攻击。后续前像必须用完整912末态、真实8个75和零尾，fresh原66才确认保存位置与生命；不得套旧877 cached位置或将latest target直接写回原记录。现walk(candidate_guard)可在未发送阶段逐8→1缩短原候选，不能重发未决命令或弱化dispatch原native/资产检查。
 
-当前覆盖T1630旧活动及T1641前像：T1647真实923正常召唤/单次击杀/主人与208各B6+100/正常recall并关闭924，最新为六口袋，主人XP65739/208XP73569；T1649完整资产/motion根审、原包及已知远端6D尾和released记录为下一入口依据。T1636/918活动预算0已严格保持至921，正常recall新67口袋预算3；不得套旧915口袋继承→active预算分类。T1630真实915曾将口袋1/208变为活动0，以下为历史失败边界：原76的第二字节为slot高位+budget低5位，T1631验证器改复用生产decode_update；原bad helper/原failed不重写。root/T1632实际全资产+motion回放只证明pending_target/no hit/reward，不恢复已关闭会话或授权重发，见[evidence/t1630](evidence/t1630-first-slot2-summon-attack-partial/ROOT-ACCEPTANCE.md)。
+当前覆盖旧前像：T1656真实925三轮两kill/三recall并关闭926，最新六口袋，主人XP65939/208XP73769/GP8004624；T1659完整资产/motion/checkpoint/共享预算根审、原包及已知远端78尾和released记录为下一入口依据。T1647的923/924及6D尾仅历史，不能当新登录基线。T1636/918活动预算0已严格保持至921，正常recall新67口袋预算3；不得套旧915口袋继承→active预算分类。T1630真实915曾将口袋1/208变为活动0，以下为历史失败边界：原76的第二字节为slot高位+budget低5位，T1631验证器改复用生产decode_update；原bad helper/原failed不重写。root/T1632实际全资产+motion回放只证明pending_target/no hit/reward，不恢复已关闭会话或授权重发，见[evidence/t1630](evidence/t1630-first-slot2-summon-attack-partial/ROOT-ACCEPTANCE.md)。
