@@ -1,0 +1,1 @@
+Root post-run audit failed at Actual one-scroll full asset proof: strict_equal rejects original finite received_ms floats. Canonical exact JSON comparison is true; top-level differences empty. Actual return report remains unchanged, no game operation replay.
