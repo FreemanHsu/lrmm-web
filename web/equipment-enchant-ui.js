@@ -4,14 +4,15 @@
 const PROFILE={profile_id:'refined-hit-stone-875-v1',material_item:875,target_items:[201,5910],quantity:1,option:1,option_level:1,random:false};
 const RANDOM_PROFILE={...PROFILE,profile_id:'ordinary-hit-stone-311-v1',material_item:311,random:true};
 const UPGRADE_PROFILE={profile_id:'ordinary-option-upgrade-319-v1',material_item:319,target_items:[201],quantity:1,option:1,option_level:2,random:true};
-const PROFILES=[PROFILE,RANDOM_PROFILE,UPGRADE_PROFILE];
+const ATTACK_PROFILE={...PROFILE,profile_id:'refined-attack-stone-876-v1',material_item:876,option:2};
+const PROFILES=[PROFILE,RANDOM_PROFILE,UPGRADE_PROFILE,ATTACK_PROFILE];
 const SOURCE=['slot','item','count','option','option_level','duration','synergy','synergy_level'];
 const copy=x=>x==null?null:JSON.parse(JSON.stringify(x));
 const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const int=(x,max=65535)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
 const exact=(x,keys)=>object(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const sameSource=(a,b)=>exact(a,SOURCE)&&exact(b,SOURCE)&&SOURCE.every(k=>a[k]===b[k]);
-const source=(s,material=false,materialItem=875)=>exact(s,SOURCE)&&SOURCE.every(k=>int(s[k]))&&int(s.slot,79)&&['duration','synergy','synergy_level'].every(k=>s[k]===0)&&(material?[875,311,319].includes(s.item)&&s.count>=1&&s.count<=999&&s.option===0&&s.option_level===0:s.count===1&&(materialItem===319?s.item===201&&s.option===1&&s.option_level===1:[875,311].includes(materialItem)&&[201,5910].includes(s.item)&&s.option===0&&s.option_level===0));
+const source=(s,material=false,materialItem=875)=>exact(s,SOURCE)&&SOURCE.every(k=>int(s[k]))&&int(s.slot,79)&&['duration','synergy','synergy_level'].every(k=>s[k]===0)&&(material?[875,311,319,876].includes(s.item)&&s.count>=1&&s.count<=999&&s.option===0&&s.option_level===0:s.count===1&&(materialItem===319?s.item===201&&s.option===1&&s.option_level===1:[875,311,876].includes(materialItem)&&[201,5910].includes(s.item)&&s.option===0&&s.option_level===0));
 const profile=p=>PROFILES.some(expected=>exact(p,Object.keys(expected))&&Object.keys(expected).every(k=>k==='target_items'?Array.isArray(p[k])&&p[k].length===expected[k].length&&expected[k].every((item,i)=>item===p[k][i]):p[k]===expected[k]));
 const settled=op=>!!op&&['confirmed','rejected'].includes(op.status);
 const labels={pending:'已提交附加属性请求，等待服务器确认材料、目标与结果；发送后不能撤销。',confirmed:'服务器已确认消耗 1 件材料并添加目标附加属性。',rejected:'服务器拒绝此次附加属性操作，未确认任何材料或目标变化。',unconfirmed:'附加属性结果未确认，请同步当前连接核对；不会自动重发。',conflict:'附加属性结果存在差异，请同步当前连接核对；不会自动重发。'};
@@ -19,7 +20,8 @@ function receipt(op){
  const keys=['kind','request_id','profile_id','material_slot','material','target_slot','target','status','expected_after','observed'];
  if(object(op)&&Object.hasOwn(op,'epoch'))keys.push('epoch');
  if(!exact(op,keys)||op.kind!=='enchant_item'||typeof op.request_id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(op.request_id)||!source(op.material,true)||!source(op.target,false,op.material.item)||op.material_slot!==op.material.slot||op.target_slot!==op.target.slot||op.material_slot===op.target_slot||op.profile_id!==PROFILES.find(p=>p.material_item===op.material.item)?.profile_id||!Object.hasOwn(labels,op.status)||Object.hasOwn(op,'epoch')&&!int(op.epoch,Number.MAX_SAFE_INTEGER))return false;
- const after=op.expected_after,o=op.observed,upgrade=op.material.item===319,random=op.material.item!==875,m=op.material.count===1?null:{...op.material,count:op.material.count-1},success={...op.target,option:1,option_level:upgrade?2:1},cleared={...op.target,option:0,option_level:0};
+ const known=PROFILES.find(p=>p.material_item===op.material.item);
+ const after=op.expected_after,o=op.observed,upgrade=op.material.item===319,random=known.random,m=op.material.count===1?null:{...op.material,count:op.material.count-1},success={...op.target,option:known.option,option_level:known.option_level},cleared={...op.target,option:0,option_level:0};
  if(!exact(after,['material','target'])||!(m===null?after.material===null:sameSource(m,after.material))||!exact(o,['material','target','result'])||typeof o.material!=='boolean'||typeof o.target!=='boolean')return false;
  const r=o.result;
  if(r!==null&&(!exact(r,['result','target_slot'])||!([0,2,3,4].includes(r.result)&&r.target_slot===null||r.result===1&&int(r.target_slot,79))))return false;
@@ -47,7 +49,7 @@ class EquipmentEnchantUI {
  getProfile(item=this.materialChoice?.record.item??875){
   if(item===875)return profile(this.capability)&&this.capability.material_item===875?copy(this.capability):null;
   const ps=this.capabilities?.profiles;
-  if(!exact(this.capabilities,['profiles'])||!Array.isArray(ps)||![2,3].includes(ps.length)||!PROFILES.slice(0,ps.length).every((p,i)=>profile(ps[i])&&ps[i].material_item===p.material_item))return null;
+  if(!exact(this.capabilities,['profiles'])||!Array.isArray(ps)||![2,3,4].includes(ps.length)||!PROFILES.slice(0,ps.length).every((p,i)=>profile(ps[i])&&ps[i].material_item===p.material_item))return null;
   return copy(ps.find(p=>p.material_item===item)||null);
  }
  owner(){const p=this.world?.player;return !!p&&int(p.hp)&&int(p.max_hp)&&p.hp>0&&p.hp<=p.max_hp&&(!Object.hasOwn(p,'status')||p.status===0)}
@@ -160,7 +162,7 @@ class EquipmentEnchantUI {
   }
   this.$('select').disabled=!!gate||!this.materialChoice||!this.targetChoice;
   this.$('confirm').disabled=!!gate||!p;this.$('cancel').disabled=!(p||this.materialChoice||this.targetChoice);
-  this.$('preview').textContent=p?`消耗 ${this.name(p.expected_material.item)} 1 件，为 ${this.name(p.expected_target.item)} ${p.expected_material.item===319?'将附加属性 1 / 等级 1 升级至 1 / 等级 2':'添加附加属性 1 / 等级 1'}。当前材料 ${p.expected_material.count} 件 → ${p.expected_material.count-1} 件。${p.expected_material.item===319?'原规则随机升级可能失败；失败时可能保留装备、清除附加属性或永久销毁装备，无论结果均消耗材料。':p.profile.random?(p.expected_target.item===201?'原规则随机成功或失败；失败时可能保留或永久销毁这件装备，无论结果均消耗材料。':'原规则随机成功或失败；失败时装备保持原样，材料仍消耗。'):'原规则固定成功，实际结果以服务器确认为准。'}${p.expected_target.item===201?'该装备可添加属性，不表示当前角色能够穿戴。':''}`:'从背包选择材料与目标装备，预览消耗 1 件材料和目标附加属性后确认；取消不发送请求。';
+  this.$('preview').textContent=p?`消耗 ${this.name(p.expected_material.item)} 1 件，为 ${this.name(p.expected_target.item)} ${p.expected_material.item===319?'将附加属性 1 / 等级 1 升级至 1 / 等级 2':`添加附加属性 ${p.profile.option} / 等级 ${p.profile.option_level}`}。当前材料 ${p.expected_material.count} 件 → ${p.expected_material.count-1} 件。${p.expected_material.item===319?'原规则随机升级可能失败；失败时可能保留装备、清除附加属性或永久销毁装备，无论结果均消耗材料。':p.profile.random?(p.expected_target.item===201?'原规则随机成功或失败；失败时可能保留或永久销毁这件装备，无论结果均消耗材料。':'原规则随机成功或失败；失败时装备保持原样，材料仍消耗。'):'原规则固定成功，实际结果以服务器确认为准。'}${p.expected_target.item===201?'该装备可添加属性，不表示当前角色能够穿戴。':''}`:'从背包选择材料与目标装备，预览消耗 1 件材料和目标附加属性后确认；取消不发送请求。';
   const history=this.previous?'上次附加属性记录未完整确认；当前状态仅供核对，不补记旧请求成功。':'';
   this.$('status').textContent=[this.bound()&&this.operation?this.operationLabel(this.operation):this.bound()?history:'',this.note,gate].filter(Boolean).join(' ');
  }
