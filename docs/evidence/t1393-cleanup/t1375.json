@@ -1,0 +1,323 @@
+{
+  "task": "T1375",
+  "tree": "/Users/jun/.codex/worktrees/t1375/lrmm-web",
+  "branch": "codex/t1375-dye807-assets",
+  "head": "bad7587ffd9240aaa3801419b07eca79009570a2",
+  "registered": true,
+  "status": [],
+  "merge_base": "3e056a43a98c247c29b73c92cd39d7c9bb648ae9",
+  "head_actual_ancestor": false,
+  "cherry": [
+    "- bad7587ffd9240aaa3801419b07eca79009570a2"
+  ],
+  "all_cherry_equivalent": true,
+  "commit_equivalence": [
+    {
+      "delivery_commit": "bad7587ffd9240aaa3801419b07eca79009570a2",
+      "integrated_commit": "55b2bb4935bdab91fc8cff961f9f264fc0d7c680",
+      "delivery_patch_id": "435e783ac624baedcd7e88884ffeccf189adece3",
+      "integrated_patch_id": "435e783ac624baedcd7e88884ffeccf189adece3",
+      "equivalent": true,
+      "integrated_ancestor_of_main": true,
+      "delivery_ancestor_of_tree": true
+    }
+  ],
+  "tracked_var": [
+    "var/t1005/verification.json",
+    "var/t1006/offline-review.json",
+    "var/t1006/offline-review.py",
+    "var/t1006/query.sql",
+    "var/t1006/unit-01-fixture-path-failure.log",
+    "var/t1006/unit.log",
+    "var/t1008/manifest.json",
+    "var/t1008/pins.json",
+    "var/t1008/probe.py",
+    "var/t1008/source.json",
+    "var/t1008/verification.json",
+    "var/t1010/ast-comparison.json",
+    "var/t1010/existing-drivers.log",
+    "var/t1010/initial-write-failure.log",
+    "var/t1010/self-check.log",
+    "var/t1010/tests-attempt01.log",
+    "var/t1010/tests-attempt02.log",
+    "var/t1010/tests-final.log",
+    "var/t1010/verification.json",
+    "var/t1011/build-output.json",
+    "var/t1011/deployment-query.json",
+    "var/t1011/manifest.json",
+    "var/t1011/probe.py",
+    "var/t1011/recheck-output.json",
+    "var/t1011/source.json",
+    "var/t1011/verification.json",
+    "var/t1012/browser-preflight.json",
+    "var/t1012/live-connection.log",
+    "var/t1012/refresh-selection.log",
+    "var/t1012/report.json",
+    "var/t1012/selected-movement.log",
+    "var/t1012/selection-attack.log",
+    "var/t1012/selection-ui.log",
+    "var/t1013_selected_attack.py",
+    "var/t1015_config.py",
+    "var/t1015_locale.py",
+    "var/t1016/archive-check.log",
+    "var/t1016/checks.json",
+    "var/t1016/related-pure.log",
+    "var/t1016/setup-failure.log",
+    "var/t1016/source-hashes.json",
+    "var/t1016/unit-initial.log",
+    "var/t1017/build_evidence.py",
+    "var/t1017/check.json",
+    "var/t1017/probe.py",
+    "var/t1017/source.json",
+    "var/t1018/checks.json",
+    "var/t1018/related-effect-session.log",
+    "var/t1018/related-pet-target.log",
+    "var/t1018/related-positive-pure.log",
+    "var/t1018/session-final.log",
+    "var/t1018/session-initial.log",
+    "var/t1019/actual02-diagnostic-check.json",
+    "var/t1019/check.json",
+    "var/t1019/followup-check.json",
+    "var/t1019/original664.json",
+    "var/t1020/build-primitives-fixture.py",
+    "var/t1020/checks.json",
+    "var/t1020/primitives-fixture.json",
+    "var/t1020/source-hashes.json",
+    "var/t1020/ui-efficient.log",
+    "var/t1020/ui-final.log",
+    "var/t1020/ui-initial.log",
+    "var/t1021/checks.json",
+    "var/t1021/cli-help.log",
+    "var/t1021/compat-final.log",
+    "var/t1021/compat-initial.log",
+    "var/t1021/related-drivers.log",
+    "var/t1021/t1019-close-schema.json",
+    "var/t1021/unit-final.log",
+    "var/t1021/unit-initial.log",
+    "var/t1021/unit-second.log",
+    "var/t1021/unit-third.log",
+    "var/t1023-checks/build.log",
+    "var/t1023-checks/source.log",
+    "var/t1023-checks/unit-final.log",
+    "var/t1023-checks/unit-initial.log",
+    "var/t1024/checks.json",
+    "var/t1024/pack-metadata.json",
+    "var/t1024/related.log",
+    "var/t1024/test-final.log",
+    "var/t1024/test-initial.log",
+    "var/t1024/test-initial.raw.log.gz",
+    "var/t1024/test-time-review.log",
+    "var/t1026/checks.json",
+    "var/t1026/new-initial.log",
+    "var/t1026/source-hashes.json",
+    "var/t1026/test_pet_positive_quickbar.log",
+    "var/t1026/test_pet_target_drag.log",
+    "var/t1026/test_pet_target_quickbar.log",
+    "var/t1026/test_quickbar_integration.log",
+    "var/t1026/test_quickbar_ui.log"
+  ],
+  "artifact_count": 9,
+  "artifact_bytes": 32952,
+  "artifacts": [
+    {
+      "path": "/Users/jun/.codex/worktrees/t1375/lrmm-web/var/t1375/SHA256.json",
+      "relative_path": "var/t1375/SHA256.json",
+      "bytes": 1032,
+      "type": "regular",
+      "git": "ignored",
+      "private_name": false,
+      "sha256": "e14085416cd86c0b3034be331b4e4ed4a917bd3310ed085a836f6800f67f81a4",
+      "archive_candidates": [
+        {
+          "path": "/Users/jun/Repos/lrmm-web/docs/evidence/t1375-delivery/SHA256.json",
+          "bytes": 1032,
+          "sha256": "e14085416cd86c0b3034be331b4e4ed4a917bd3310ed085a836f6800f67f81a4",
+          "comparison": "raw",
+          "compared_bytes": 1032,
+          "compared_sha256": "e14085416cd86c0b3034be331b4e4ed4a917bd3310ed085a836f6800f67f81a4",
+          "matches_original": true
+        }
+      ],
+      "archive_status": "verified"
+    },
+    {
+      "path": "/Users/jun/.codex/worktrees/t1375/lrmm-web/var/t1375/provider-overlay/shop_purchase_profile.py",
+      "relative_path": "var/t1375/provider-overlay/shop_purchase_profile.py",
+      "bytes": 6532,
+      "type": "regular",
+      "git": "ignored",
+      "private_name": false,
+      "sha256": "72d9dd4a94fb4a07e0c23e3aeb29b69123f41902f64dc0adfa9c82fa464364a6",
+      "archive_candidates": [
+        {
+          "path": "/Users/jun/Repos/lrmm-web/docs/evidence/t1375-delivery/provider-overlay/shop_purchase_profile.py",
+          "bytes": 6532,
+          "sha256": "72d9dd4a94fb4a07e0c23e3aeb29b69123f41902f64dc0adfa9c82fa464364a6",
+          "comparison": "raw",
+          "compared_bytes": 6532,
+          "compared_sha256": "72d9dd4a94fb4a07e0c23e3aeb29b69123f41902f64dc0adfa9c82fa464364a6",
+          "matches_original": true
+        }
+      ],
+      "archive_status": "verified"
+    },
+    {
+      "path": "/Users/jun/.codex/worktrees/t1375/lrmm-web/var/t1375/source-sha256.json",
+      "relative_path": "var/t1375/source-sha256.json",
+      "bytes": 3764,
+      "type": "regular",
+      "git": "ignored",
+      "private_name": false,
+      "sha256": "50f63219aa3f8afdcc5b5cc1c2c22a0173e1952e9efff84cadf18d240ebb48cd",
+      "archive_candidates": [
+        {
+          "path": "/Users/jun/Repos/lrmm-web/docs/evidence/t1375-delivery/source-sha256.json",
+          "bytes": 3764,
+          "sha256": "50f63219aa3f8afdcc5b5cc1c2c22a0173e1952e9efff84cadf18d240ebb48cd",
+          "comparison": "raw",
+          "compared_bytes": 3764,
+          "compared_sha256": "50f63219aa3f8afdcc5b5cc1c2c22a0173e1952e9efff84cadf18d240ebb48cd",
+          "matches_original": true
+        }
+      ],
+      "archive_status": "verified"
+    },
+    {
+      "path": "/Users/jun/.codex/worktrees/t1375/lrmm-web/var/t1375/unit-01.log",
+      "relative_path": "var/t1375/unit-01.log",
+      "bytes": 8182,
+      "type": "regular",
+      "git": "ignored",
+      "private_name": false,
+      "sha256": "6bdf9325aab4f36074582df87c439410ca52984f2aac8d40f1fa02af5d22f643",
+      "archive_candidates": [
+        {
+          "path": "/Users/jun/Repos/lrmm-web/docs/evidence/t1375-delivery/unit-01.log",
+          "bytes": 8182,
+          "sha256": "6bdf9325aab4f36074582df87c439410ca52984f2aac8d40f1fa02af5d22f643",
+          "comparison": "raw",
+          "compared_bytes": 8182,
+          "compared_sha256": "6bdf9325aab4f36074582df87c439410ca52984f2aac8d40f1fa02af5d22f643",
+          "matches_original": true
+        }
+      ],
+      "archive_status": "verified"
+    },
+    {
+      "path": "/Users/jun/.codex/worktrees/t1375/lrmm-web/var/t1375/unit-02.log",
+      "relative_path": "var/t1375/unit-02.log",
+      "bytes": 8398,
+      "type": "regular",
+      "git": "ignored",
+      "private_name": false,
+      "sha256": "8c47ffd53f1a3a77013dd9d900ba1c16ae0886825d6d9bb32b2e735e85449604",
+      "archive_candidates": [
+        {
+          "path": "/Users/jun/Repos/lrmm-web/docs/evidence/t1375-delivery/unit-02.log",
+          "bytes": 8398,
+          "sha256": "8c47ffd53f1a3a77013dd9d900ba1c16ae0886825d6d9bb32b2e735e85449604",
+          "comparison": "raw",
+          "compared_bytes": 8398,
+          "compared_sha256": "8c47ffd53f1a3a77013dd9d900ba1c16ae0886825d6d9bb32b2e735e85449604",
+          "matches_original": true
+        }
+      ],
+      "archive_status": "verified"
+    },
+    {
+      "path": "/Users/jun/.codex/worktrees/t1375/lrmm-web/var/t1375/unit-03.log",
+      "relative_path": "var/t1375/unit-03.log",
+      "bytes": 1188,
+      "type": "regular",
+      "git": "ignored",
+      "private_name": false,
+      "sha256": "47c3ba4b3ddd03b2ddc23ed6cc0486e8e194c013c884a897cb7a76d17cb7d4a3",
+      "archive_candidates": [
+        {
+          "path": "/Users/jun/Repos/lrmm-web/docs/evidence/t1375-delivery/unit-03.log",
+          "bytes": 1188,
+          "sha256": "47c3ba4b3ddd03b2ddc23ed6cc0486e8e194c013c884a897cb7a76d17cb7d4a3",
+          "comparison": "raw",
+          "compared_bytes": 1188,
+          "compared_sha256": "47c3ba4b3ddd03b2ddc23ed6cc0486e8e194c013c884a897cb7a76d17cb7d4a3",
+          "matches_original": true
+        }
+      ],
+      "archive_status": "verified"
+    },
+    {
+      "path": "/Users/jun/.codex/worktrees/t1375/lrmm-web/var/t1375/unit-04.log",
+      "relative_path": "var/t1375/unit-04.log",
+      "bytes": 1188,
+      "type": "regular",
+      "git": "ignored",
+      "private_name": false,
+      "sha256": "464492556a93819e14c5617cb1af89432fbee3afeb6ff50c825af29928cb84ed",
+      "archive_candidates": [
+        {
+          "path": "/Users/jun/Repos/lrmm-web/docs/evidence/t1375-delivery/unit-04.log",
+          "bytes": 1188,
+          "sha256": "464492556a93819e14c5617cb1af89432fbee3afeb6ff50c825af29928cb84ed",
+          "comparison": "raw",
+          "compared_bytes": 1188,
+          "compared_sha256": "464492556a93819e14c5617cb1af89432fbee3afeb6ff50c825af29928cb84ed",
+          "matches_original": true
+        }
+      ],
+      "archive_status": "verified"
+    },
+    {
+      "path": "/Users/jun/.codex/worktrees/t1375/lrmm-web/var/t1375/unit-05.log",
+      "relative_path": "var/t1375/unit-05.log",
+      "bytes": 1334,
+      "type": "regular",
+      "git": "ignored",
+      "private_name": false,
+      "sha256": "8a672bf5ef56310fef3bad2bb3428bf56d8c1b54fe9d27f774a1b09c2db35bc9",
+      "archive_candidates": [
+        {
+          "path": "/Users/jun/Repos/lrmm-web/docs/evidence/t1375-delivery/unit-05.log",
+          "bytes": 1334,
+          "sha256": "8a672bf5ef56310fef3bad2bb3428bf56d8c1b54fe9d27f774a1b09c2db35bc9",
+          "comparison": "raw",
+          "compared_bytes": 1334,
+          "compared_sha256": "8a672bf5ef56310fef3bad2bb3428bf56d8c1b54fe9d27f774a1b09c2db35bc9",
+          "matches_original": true
+        }
+      ],
+      "archive_status": "verified"
+    },
+    {
+      "path": "/Users/jun/.codex/worktrees/t1375/lrmm-web/var/t1375/unit-06.log",
+      "relative_path": "var/t1375/unit-06.log",
+      "bytes": 1334,
+      "type": "regular",
+      "git": "ignored",
+      "private_name": false,
+      "sha256": "1ebeb9f1ca3472396a7a671a8c1f8c8d3d20c19cd3f0b1831a78bcf8c06b77a0",
+      "archive_candidates": [
+        {
+          "path": "/Users/jun/Repos/lrmm-web/docs/evidence/t1375-delivery/unit-06.log",
+          "bytes": 1334,
+          "sha256": "1ebeb9f1ca3472396a7a671a8c1f8c8d3d20c19cd3f0b1831a78bcf8c06b77a0",
+          "comparison": "raw",
+          "compared_bytes": 1334,
+          "compared_sha256": "1ebeb9f1ca3472396a7a671a8c1f8c8d3d20c19cd3f0b1831a78bcf8c06b77a0",
+          "matches_original": true
+        }
+      ],
+      "archive_status": "verified"
+    }
+  ],
+  "excluded_python_cache_count": 0,
+  "excluded_python_cache_bytes": 0,
+  "excluded_python_caches": [],
+  "missing": [],
+  "delivery_archive": "/Users/jun/Repos/lrmm-web/docs/evidence/t1375-delivery",
+  "expected_recovery_bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1375/delivery.bundle",
+  "bundle_tip": "bad7587ffd9240aaa3801419b07eca79009570a2",
+  "bundle_base": "3e056a43a98c247c29b73c92cd39d7c9bb648ae9",
+  "bundle_strategy": "Prefer full branch-reachable history; if incremental, retain and verify merge-base prerequisite in main. No bundle created here.",
+  "not_yet_authorized_for_removal": true,
+  "eligible_after_root_bundle_and_final_idle_checks": true
+}

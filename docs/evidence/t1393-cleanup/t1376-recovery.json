@@ -1,0 +1,81 @@
+{
+  "task": "T1376",
+  "worktree": "/Users/jun/.codex/worktrees/t1376/lrmm-web",
+  "branch": "refs/heads/codex/t1376-dye807-flow",
+  "original_commit": "5b0bb0b41654b9f4c705a01aaedf133230413ecd",
+  "integrated_commits": [
+    {
+      "delivery_commit": "c30bb047b27fbc58c9c49625d6ca03e1531ee5fe",
+      "integrated_commit": "4b214e286af91959678b67aa6d9fb2905bab9ac4",
+      "delivery_patch_id": "e0239ccbb8285f63d096dc8fabf14a8985548ee1",
+      "integrated_patch_id": "e0239ccbb8285f63d096dc8fabf14a8985548ee1",
+      "equivalent": true,
+      "integrated_ancestor_of_main": true,
+      "delivery_ancestor_of_tree": true
+    },
+    {
+      "delivery_commit": "5b0bb0b41654b9f4c705a01aaedf133230413ecd",
+      "integrated_commit": "01f89eceefb40c94c775d9873b88403db1360c47",
+      "delivery_patch_id": "46cb5d479dd26b50e9b6074b43c4f45b8611e02e",
+      "integrated_patch_id": "46cb5d479dd26b50e9b6074b43c4f45b8611e02e",
+      "equivalent": true,
+      "integrated_ancestor_of_main": true,
+      "delivery_ancestor_of_tree": true
+    }
+  ],
+  "main_head": "1ad834d7c6d903d916a98c633e14de639ef0862a",
+  "bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1376/delivery.bundle",
+  "shared_bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1393-deliveries.bundle",
+  "bundle_sha256": "d126d5dd8f9f40a6f553de63ba75b6d812fa1410716fade6c2ed97ccfddb0074",
+  "bundle_heads": "3c4a6fb8f8bd1cb3f6b1db20de61d8db2ee5dc89 refs/heads/codex/t1374-dye807-purchase\nbad7587ffd9240aaa3801419b07eca79009570a2 refs/heads/codex/t1375-dye807-assets\n5b0bb0b41654b9f4c705a01aaedf133230413ecd refs/heads/codex/t1376-dye807-flow\nc85eb3c274f1b3aae3b1ccc231461f2bacb40f3f refs/heads/codex/t1385-dye807-prepared-assets\n00e110332f1be4994d6a5bb97f23625fbcc4a32d refs/heads/codex/t1386-dye807-prepared-flow\n",
+  "storage": "hardlinks to one immutable full-history multi-ref bundle",
+  "attachment": {
+    "id": "01a25f7b-0938-71f3-bdd2-fa741c76b7b5",
+    "attachmentType": "worktree",
+    "identityKey": "/Users/jun/.codex/worktrees/t1376/lrmm-web",
+    "payload": {
+      "hostId": "local",
+      "managed": false,
+      "root": "/Users/jun/.codex/worktrees/t1376/lrmm-web",
+      "workspaceRoot": "/Users/jun/.codex/worktrees/t1376/lrmm-web",
+      "recovery": {
+        "repository": "/Users/jun/Repos/lrmm-web",
+        "ref": "refs/codex/archives/b5c6e1f157f4bf16c608eb4b1e29a14e7fe9422b/18e0f198-bcba-4e9d-9aff-82bd1a2f8c5b"
+      }
+    },
+    "createdAt": 1796898228
+  },
+  "old_attachment_ref_resolution": null,
+  "archived_files": [
+    {
+      "relative_path": "var/t1376/SHA256-motion.json",
+      "archive": "docs/evidence/t1376-delivery/SHA256-motion.json",
+      "sha256": "f05887cd4c4bd9cba39d957ca4f7d02972e2c0fd1bf29f614686a0f69f1024c3"
+    },
+    {
+      "relative_path": "var/t1376/SHA256.json",
+      "archive": "docs/evidence/t1376-delivery/SHA256.json",
+      "sha256": "fe44fc186fdb60c9cb27cdeb05ecd89f48da617b1696c8fb2df70aca165cc24e"
+    },
+    {
+      "relative_path": "var/t1376/unit-01.log",
+      "archive": "docs/evidence/t1376-delivery/unit-01.log",
+      "sha256": "fedfe4aef7fd54d1b060e34413d813e6a9542ffe41cddd6b18b94d5814c43862"
+    },
+    {
+      "relative_path": "var/t1376/unit-02.log",
+      "archive": "docs/evidence/t1376-delivery/unit-02.log",
+      "sha256": "4ff31442225665dff1e4960b67467301a5852516beeda55565533073e2a0e39d"
+    },
+    {
+      "relative_path": "var/t1376/unit-03.log",
+      "archive": "docs/evidence/t1376-delivery/unit-03.log",
+      "sha256": "1981ff8ba52009ecacc31e71f0c35676c4c2afe3d67493eb30dccc3cd28a8041"
+    },
+    {
+      "relative_path": "var/t1376/unit-04.log",
+      "archive": "docs/evidence/t1376-delivery/unit-04.log",
+      "sha256": "820be68b1d702adbac5a4a3b2ca9b0838ab6ffc362055c4c4bdfd7776083d383"
+    }
+  ]
+}

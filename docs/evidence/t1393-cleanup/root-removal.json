@@ -1,0 +1,46 @@
+{
+  "results": [
+    {
+      "task": "T1374",
+      "status": "nonforce_tree_and_expected_old_branch_removed",
+      "archived_unique_files": 6,
+      "bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1374/delivery.bundle",
+      "bundle_sha256": "d126d5dd8f9f40a6f553de63ba75b6d812fa1410716fade6c2ed97ccfddb0074",
+      "attachment_unlinked": false
+    },
+    {
+      "task": "T1375",
+      "status": "nonforce_tree_and_expected_old_branch_removed",
+      "archived_unique_files": 9,
+      "bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1375/delivery.bundle",
+      "bundle_sha256": "d126d5dd8f9f40a6f553de63ba75b6d812fa1410716fade6c2ed97ccfddb0074",
+      "attachment_unlinked": false
+    },
+    {
+      "task": "T1376",
+      "status": "nonforce_tree_and_expected_old_branch_removed",
+      "archived_unique_files": 6,
+      "bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1376/delivery.bundle",
+      "bundle_sha256": "d126d5dd8f9f40a6f553de63ba75b6d812fa1410716fade6c2ed97ccfddb0074",
+      "attachment_unlinked": false
+    },
+    {
+      "task": "T1385",
+      "status": "nonforce_tree_and_expected_old_branch_removed",
+      "archived_unique_files": 5,
+      "bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1385/delivery.bundle",
+      "bundle_sha256": "d126d5dd8f9f40a6f553de63ba75b6d812fa1410716fade6c2ed97ccfddb0074",
+      "attachment_unlinked": false
+    },
+    {
+      "task": "T1386",
+      "status": "nonforce_tree_and_expected_old_branch_removed",
+      "archived_unique_files": 10,
+      "bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1386/delivery.bundle",
+      "bundle_sha256": "d126d5dd8f9f40a6f553de63ba75b6d812fa1410716fade6c2ed97ccfddb0074",
+      "attachment_unlinked": false
+    }
+  ],
+  "bundle_unchanged": true,
+  "finished_utc": "2026-12-10T11:28:25.810495+00:00"
+}

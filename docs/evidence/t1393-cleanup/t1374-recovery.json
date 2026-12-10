@@ -1,0 +1,72 @@
+{
+  "task": "T1374",
+  "worktree": "/Users/jun/.codex/worktrees/t1374/lrmm-web",
+  "branch": "refs/heads/codex/t1374-dye807-purchase",
+  "original_commit": "3c4a6fb8f8bd1cb3f6b1db20de61d8db2ee5dc89",
+  "integrated_commits": [
+    {
+      "delivery_commit": "3c4a6fb8f8bd1cb3f6b1db20de61d8db2ee5dc89",
+      "integrated_commit": "28e1ecf65168e06035acdbbabf3a823834cb0e01",
+      "delivery_patch_id": "5b2d00c951ebdddf116ae20c64f8ef5fbb8e7eb6",
+      "integrated_patch_id": "5b2d00c951ebdddf116ae20c64f8ef5fbb8e7eb6",
+      "equivalent": true,
+      "integrated_ancestor_of_main": true,
+      "delivery_ancestor_of_tree": true
+    }
+  ],
+  "main_head": "1ad834d7c6d903d916a98c633e14de639ef0862a",
+  "bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1374/delivery.bundle",
+  "shared_bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1393-deliveries.bundle",
+  "bundle_sha256": "d126d5dd8f9f40a6f553de63ba75b6d812fa1410716fade6c2ed97ccfddb0074",
+  "bundle_heads": "3c4a6fb8f8bd1cb3f6b1db20de61d8db2ee5dc89 refs/heads/codex/t1374-dye807-purchase\nbad7587ffd9240aaa3801419b07eca79009570a2 refs/heads/codex/t1375-dye807-assets\n5b0bb0b41654b9f4c705a01aaedf133230413ecd refs/heads/codex/t1376-dye807-flow\nc85eb3c274f1b3aae3b1ccc231461f2bacb40f3f refs/heads/codex/t1385-dye807-prepared-assets\n00e110332f1be4994d6a5bb97f23625fbcc4a32d refs/heads/codex/t1386-dye807-prepared-flow\n",
+  "storage": "hardlinks to one immutable full-history multi-ref bundle",
+  "attachment": {
+    "id": "01a25f7b-062a-76b0-a25b-ce5fb2a507d7",
+    "attachmentType": "worktree",
+    "identityKey": "/Users/jun/.codex/worktrees/t1374/lrmm-web",
+    "payload": {
+      "hostId": "local",
+      "managed": false,
+      "root": "/Users/jun/.codex/worktrees/t1374/lrmm-web",
+      "workspaceRoot": "/Users/jun/.codex/worktrees/t1374/lrmm-web",
+      "recovery": {
+        "repository": "/Users/jun/Repos/lrmm-web",
+        "ref": "refs/codex/archives/5758571c146d3e7dd6c195b96a277ce22193553d/d7e94420-fb87-4dc9-bc78-339953ea779c"
+      }
+    },
+    "createdAt": 1796898227
+  },
+  "old_attachment_ref_resolution": null,
+  "archived_files": [
+    {
+      "relative_path": "var/t1374/SHA256.json",
+      "archive": "docs/evidence/t1374-delivery/SHA256.json",
+      "sha256": "7327efca91d9639b052d9ece62edb4e027489ffd4f59e6280c3f1417b4f5012e"
+    },
+    {
+      "relative_path": "var/t1374/current-configuration.json.gz",
+      "archive": "docs/evidence/t1374-delivery/current-configuration.json.gz",
+      "sha256": "109596e2da3596d0ee00492947d777cbef9fc2c2bf85244396ac40480f70fb77"
+    },
+    {
+      "relative_path": "var/t1374/new-01.log",
+      "archive": "docs/evidence/t1374-delivery/new-01.log",
+      "sha256": "dd864d8d6dc396d19b41c33ee9d2621d5e967930a68d360de5a8c0d4e3362066"
+    },
+    {
+      "relative_path": "var/t1374/old-profiles.json",
+      "archive": "docs/evidence/t1374-delivery/old-profiles.json",
+      "sha256": "ee3333497b99ca47e97a6e34994547e3cfecff7b5516ff68b70f168ad0e7be48"
+    },
+    {
+      "relative_path": "var/t1374/related-01.log",
+      "archive": "docs/evidence/t1374-delivery/related-01.log",
+      "sha256": "76513e49add1b7830ae94ea051210638abe5a1fbfb160825bd6acad7fd22c95b"
+    },
+    {
+      "relative_path": "var/t1374/source-sha256.json",
+      "archive": "docs/evidence/t1374-delivery/source-sha256.json",
+      "sha256": "a92a480c0d441472d10b3ce2f5c021bee207c0c00ce25accf444fea30cf546fa"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "task": "T1385",
+  "status": "nonforce_tree_and_expected_old_branch_removed",
+  "archived_unique_files": 5,
+  "bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1385/delivery.bundle",
+  "bundle_sha256": "d126d5dd8f9f40a6f553de63ba75b6d812fa1410716fade6c2ed97ccfddb0074",
+  "attachment_unlinked": true,
+  "bundle_verified_after_unlink": true
+}

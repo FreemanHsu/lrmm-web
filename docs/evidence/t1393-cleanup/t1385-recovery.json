@@ -1,0 +1,67 @@
+{
+  "task": "T1385",
+  "worktree": "/Users/jun/.codex/worktrees/t1385/lrmm-web",
+  "branch": "refs/heads/codex/t1385-dye807-prepared-assets",
+  "original_commit": "c85eb3c274f1b3aae3b1ccc231461f2bacb40f3f",
+  "integrated_commits": [
+    {
+      "delivery_commit": "c85eb3c274f1b3aae3b1ccc231461f2bacb40f3f",
+      "integrated_commit": "dddebbf5937b8211f0d8787a9c553c556c11d230",
+      "delivery_patch_id": "8e1606e6dfc8fae6b07d828dd635c6e9201bd255",
+      "integrated_patch_id": "8e1606e6dfc8fae6b07d828dd635c6e9201bd255",
+      "equivalent": true,
+      "integrated_ancestor_of_main": true,
+      "delivery_ancestor_of_tree": true
+    }
+  ],
+  "main_head": "1ad834d7c6d903d916a98c633e14de639ef0862a",
+  "bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1385/delivery.bundle",
+  "shared_bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1393-deliveries.bundle",
+  "bundle_sha256": "d126d5dd8f9f40a6f553de63ba75b6d812fa1410716fade6c2ed97ccfddb0074",
+  "bundle_heads": "3c4a6fb8f8bd1cb3f6b1db20de61d8db2ee5dc89 refs/heads/codex/t1374-dye807-purchase\nbad7587ffd9240aaa3801419b07eca79009570a2 refs/heads/codex/t1375-dye807-assets\n5b0bb0b41654b9f4c705a01aaedf133230413ecd refs/heads/codex/t1376-dye807-flow\nc85eb3c274f1b3aae3b1ccc231461f2bacb40f3f refs/heads/codex/t1385-dye807-prepared-assets\n00e110332f1be4994d6a5bb97f23625fbcc4a32d refs/heads/codex/t1386-dye807-prepared-flow\n",
+  "storage": "hardlinks to one immutable full-history multi-ref bundle",
+  "attachment": {
+    "id": "01a25fa0-7821-7c83-8c8b-fb76010cfb27",
+    "attachmentType": "worktree",
+    "identityKey": "/Users/jun/.codex/worktrees/t1385/lrmm-web",
+    "payload": {
+      "hostId": "local",
+      "managed": false,
+      "root": "/Users/jun/.codex/worktrees/t1385/lrmm-web",
+      "workspaceRoot": "/Users/jun/.codex/worktrees/t1385/lrmm-web",
+      "recovery": {
+        "repository": "/Users/jun/Repos/lrmm-web",
+        "ref": "refs/codex/archives/f344d20a4a279acd1622f8862291b2850095e64b/e2256d7e-223d-4650-8602-90479987e680"
+      }
+    },
+    "createdAt": 1796900681
+  },
+  "old_attachment_ref_resolution": null,
+  "archived_files": [
+    {
+      "relative_path": "var/t1385/SHA256.json",
+      "archive": "docs/evidence/t1385-delivery/SHA256.json",
+      "sha256": "e1007191974bcf6b57a21e3d777c7c7a424d70a33f61036f41828c4a28cb8042"
+    },
+    {
+      "relative_path": "var/t1385/old-counter-failed01.log",
+      "archive": "docs/evidence/t1385-delivery/old-counter-failed01.log.gz",
+      "sha256": "07f4c76ab5422f3386cac1aa1ab7f3a33db6eed953967d0bcea57359a94de604"
+    },
+    {
+      "relative_path": "var/t1385/old-counter-reproduction.py",
+      "archive": "docs/evidence/t1385-delivery/old-counter-reproduction.py",
+      "sha256": "7bd5fb695930fba0c9d736b4fc4fe4eb70f7d9f48bdabd03737fbe2ceb83232a"
+    },
+    {
+      "relative_path": "var/t1385/source-sha256.json",
+      "archive": "docs/evidence/t1385-delivery/source-sha256.json",
+      "sha256": "972fbbc875d6506f92412eb29b2bc87268bdce62a855ad3025781fe6f8f0be2c"
+    },
+    {
+      "relative_path": "var/t1385/unit-01.log",
+      "archive": "docs/evidence/t1385-delivery/unit-01.log.gz",
+      "sha256": "374dd3bc40c1e2d6d58a87df086b0c0cbd47853abbdec78be759b47cb4a2f416"
+    }
+  ]
+}
