@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/private/tmp/t1141-equipment-actual-review/audit.py", line 92, in <module>
+    assert collections.Counter((e['epoch'],e['opcode']) for e in zone_sends)==collections.Counter({(788,100):1,(788,105):1,(788,79):1,(789,100):1,(789,105):1})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

@@ -1,0 +1,41 @@
+{
+  "status": "finite_actual_equipment_independently_verified",
+  "execution_source_count": 338,
+  "commit_bytes_verified_count": 322,
+  "frozen_untracked_sources": [
+    "var/t1060_root_runner.py",
+    "var/t1060_root_runner_before_t1068.py",
+    "var/t1082_observe_slot2.py",
+    "var/t1084_self_cast_root.py",
+    "var/t1091_metadata.py",
+    "var/t1137_root_assets.py",
+    "var/t1137_root_runner01.py",
+    "web/animations.js",
+    "web/avatar-assets.js",
+    "web/effect-assets.js",
+    "web/game-catalog.js",
+    "web/gameplay-assets.js",
+    "web/npc-assets.js",
+    "web/npc-marked-assets.js",
+    "web/runtime-calibration.js",
+    "web/world-data.js"
+  ],
+  "epoch_chain": [
+    787,
+    788,
+    789,
+    790
+  ],
+  "execution_seconds": 8.888982,
+  "raw_rows": 33,
+  "tail_metadata": [
+    {
+      "id": 168,
+      "type": "phase",
+      "epoch": 790,
+      "bridge_ms": 2292342476.298125,
+      "phase": "offline",
+      "retry": 1
+    }
+  ]
+}

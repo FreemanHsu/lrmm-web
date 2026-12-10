@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1137_audit01.py", line 24, in <module>
+    require(strict_equal(proof,report['pet_equipment_proof']),'Rebuilt receipt differs')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Rebuilt receipt differs

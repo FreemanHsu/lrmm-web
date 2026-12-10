@@ -1,0 +1,1 @@
+{"status": "root_limited_actual_equipment_verified", "execution_source_files": 338, "epochs": [788, 789, 790], "source_before": {"slot": 23, "item": 3709, "count": 1, "option": 0, "option_level": 0, "duration": 36000, "synergy": 0, "synergy_level": 0}, "source_after": null, "gold_before": 4169084835, "gold_after": 4169084835, "normal_close_verified": true}
