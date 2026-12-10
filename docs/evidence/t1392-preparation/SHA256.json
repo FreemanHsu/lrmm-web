@@ -1,0 +1,11 @@
+{
+  "var/t1392/REVIEW.md": "7b2e08d8e0ca62580aba71687039f9d3318a9c268d989a47187b9dcae19c2ce5",
+  "var/t1392/check-01.log": "5d8e9b1d47c10e07440e3fd90410b42139d3c73556e7e87da99d7cc481324901",
+  "var/t1392/check-02.log": "7752179ebb21bc21e5ecefff000081ebc0c858e202e799a97edb1532f83ab262",
+  "var/t1392/check-before.py": "2fe2d1a7902f6fbee1093c25c32b2a26434fde0c18027f44a729719839c991c5",
+  "var/t1392/check.py": "52f3c2ac39cda3197becdcff7196287d57310b69ef634ce38e9db47a29c5c29a",
+  "var/t1392/checks.json": "0d52c0568cdf151dda4b10a8a6d425ef8bd72f38d32d16a91ed1c616904a5d1a",
+  "var/t1392/expected.json": "c5abdf63e5f7d20a97d929e248d99f329519245609b78134d1cfecc5c3f7fe04",
+  "var/t1392/query.sql": "c511226f8bbe7a8af0f737a9ac42f71ccced6dbce4a25f008a1659dd94ad9bb0",
+  "var/t1392/source-sha256.json": "52f9a89aab4db81dc6d0d17f482f868a5b18e55221c34edfea4aa7177dcd7c98"
+}

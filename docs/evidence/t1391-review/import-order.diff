@@ -1,0 +1,14 @@
+--- before
++++ current
+@@ -14,8 +14,10 @@
+ def main():
+  assert sys.argv[1:] in (['--check'],['--execute'])
+  pins=read(ROOT/'var/t1390-proof-pins.json')
+- required={SELF,'var/t1387-dye807-prepared01/report.json','var/t1387-dye807-prepared01/packets.ndjson','var/t1387-dye807-prepared01/root-audit.json','var/t1387-dye807-prepared01/execution-sources.tar.gz','var/t1387-dye807-prepared01/execution-source-members.json','var/t1387-lease01.json','var/t1389/audit.json','var/t1389/REVIEW.md','var/t1390/query.sql','var/t1390/expected.json','var/t1390/expected-rows.json','var/t1382/selected_save_draft.py','var/t1382/REVIEW.md'}
++ required={SELF,'var/t1387_dye807_prepared.py','var/t1387-dye807-prepared01/report.json','var/t1387-dye807-prepared01/packets.ndjson','var/t1387-dye807-prepared01/root-audit.json','var/t1387-dye807-prepared01/execution-sources.tar.gz','var/t1387-dye807-prepared01/execution-source-members.json','var/t1387-lease01.json','var/t1389/audit.json','var/t1389/REVIEW.md','var/t1390/query.sql','var/t1390/expected.json','var/t1390/expected-rows.json','var/t1382/selected_save_draft.py','var/t1382/REVIEW.md'}
+  assert required<=set(pins) and all(sha(ROOT/p)==h for p,h in pins.items())
++ r=read(ROOT/'var/t1387-dye807-prepared01/report.json')
++ assert all(sha(ROOT/p)==h for p,h in r['source_sha256'].items())
+  m=module('t1390_owned','var/t1387_dye807_prepared.py');matcher=module('t1390_projection','var/t1382/selected_save_draft.py')
+  query=(ROOT/'var/t1390/query.sql').read_text().strip()
+  assert hashlib.sha256(query.encode()).hexdigest()=='8d5c349b128363fe318839737e76c77ea42f5b48eb7f28d8bd658af8cbfe9c34'
