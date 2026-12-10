@@ -220,6 +220,40 @@ class GrowthAssets:
   self.accepted={digest(fresh)}
   _wire_events(fresh,self.events,c.logical_rows(self.prefix),fresh['bridge_ms'])
 
+ @classmethod
+ def from_checkpoint(cls,previous,fresh,rows,events,*,motion_check):
+  """Start one further round from an ACTUAL completed same-entry recall.
+  This is not entry proof, recovery, or a replacement/synthetic 66 snapshot.
+  The caller supplies a new real MotionLedger rooted at this same checkpoint.
+  """
+  require(isinstance(previous,cls),'Previous real GrowthAssets ledger required')
+  complete=previous.check('complete',previous.initial,fresh,None,rows,events)
+  require(complete['full_assets_verified']is True and callable(motion_check),'Completed assets and real next motion callback required')
+  require(previous.summon is not None and previous.attack is not None and previous.attack_sent and previous.settled and previous.recall is not None,'Checkpoint needs completed summon/positive settlement/recall round')
+  owner=fresh['world']['player'];pet=fresh['world']['pets']['1:1']
+  require(type(owner['level'])is int and type(fresh['world']['skill_points'])is int and (owner['level'],fresh['world']['skill_points'])in((20,3),(21,4)),'Proved owner20/SP3 or21/SP4 only')
+  require(fresh['pending']is None and not fresh['world']['combat']['target'],'Peaceful completed checkpoint required')
+  require(pet['resource']==208 and pet['variant']==0 and pet['storage']==1 and pet['slot']==1 and pet['stats_current']is True and type(pet['level'])is int and pet['level']>=20,'Current recalled ordinary208 required')
+  require(owner['hp']==owner['max_hp']>0 and pet['hp']==pet['max_hp']>0 and pet['stats'][11]==pet['stats'][13],'Next round requires full owner HP and full pet HP/MP')
+  result=cls.__new__(cls)
+  result.prepared_active=False
+  result.entry=dict(kind='same_entry_completed_checkpoint',new_entry_verified=False,
+   checkpoint_sha256=digest(fresh),previous_initial_sha256=digest(previous.initial),complete=deepcopy(complete))
+  result.motion_check=motion_check;result.initial=deepcopy(fresh);result.previous=deepcopy(fresh)
+  # Whole accepted raw/event prefix remains immutable; only the per-round
+  # cumulative counter and settlement baselines advance to this exact snapshot.
+  result.prefix=deepcopy(previous.prefix);result.events=deepcopy(previous.events)
+  result.reference=g.growth_reference(fresh);result.reference['_battle_binding']=None
+  result.base_counts=_counts(fresh,'zone:receive:');result.base_writes=command_writes(fresh)
+  result.initial_raw_counts=Counter(bytes.fromhex(r['data'])[0]for r in c.logical_rows(result.prefix))
+  result.summon=None;result.attack=None;result.recall=None;result.settled=False;result.attack_sent=False
+  result.accepted={digest(fresh)}
+  result._checkpoint_start_ms=getattr(previous,'_checkpoint_start_ms',previous.initial['bridge_ms'])
+  result.checkpoints=deepcopy(getattr(previous,'checkpoints',[]))+[deepcopy(result.entry)]
+  # Run actual full asset/RX/SSE and new motion acceptance before publishing.
+  result.check('fresh',fresh,fresh,None,rows,events)
+  return result
+
  def _context(self,s):
   a=self.initial;w=s['world'];p=w['player']
   require(all(type(s[k])is int and s[k]==a[k]for k in('epoch','entry_generation','retry')) and s['phase']=='online' and s['ready']is True and s['connected']is True,'Exact same live entry')
@@ -230,7 +264,7 @@ class GrowthAssets:
   require(equal(w['initial_sections'].get('0x44'),a['world']['initial_sections'].get('0x44')),'Full original44 unchanged')
   require(equal(w['skill_effects'],a['world']['skill_effects']) and equal(p['effects'],a['world']['player']['effects']),'Full effect projection unchanged')
   require(equal(s['transport'],a['transport']),'Same transport/no recovery')
-  require(0<=c.clock(s['bridge_ms'])-a['bridge_ms']<600000,'600s same-entry subledger')
+  require(0<=c.clock(s['bridge_ms'])-getattr(self,'_checkpoint_start_ms',a['bridge_ms'])<600000,'600s same-entry subledger')
   require(all(w[k]is True for k in(*g.FIELDS[-3:],*g.GROWTH_EXTRA[-1:])) and len(w['pets'])==6,'Complete six-pet asset state')
   require(not w['pickup_pending'] and w['inventory_operation']is None,'No inventory/pickup business')
   for k in ('shop_session','storage_session'):

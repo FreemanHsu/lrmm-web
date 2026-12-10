@@ -2,7 +2,7 @@
 
 `tests/browser/fireball_growth_assets.py`、`fireball_growth_motion.py`、`fireball_growth_motion_ledger.py`、`fireball_growth_once.py`承接实际923所用单次完整流程；只清理原var导入与EXTRA路径，候选观察沿已验5秒/100ms。默认六口袋，显式prepared_active仅接受完整已证活动208；独立资产与运动证据不可用bool替代，实际HTTP登记后才校响应。正常段无认证/重登/经济/技能能力，默认禁用，root须明确复核开启并提供来源、独占权和完整回调。
 
-一次段最多summon/attack/recall各一，未知不重发；当前目标原身份、原75/76、伤害/死亡/双B6与完整结算、UI idle和原召回链均保留。`test_fireball_growth_actual_replay.py`以归档921和923实际记录验公共模块集成，初始entry锚点复用此前独立审核；不是新实服。后续同entry多轮checkpoint尚在候选阶段，当前接口没有默认批次权限。
+一次段最多summon/attack/recall各一，未知不重发；当前目标原身份、原75/76、伤害/死亡/双B6与完整结算、UI idle和原召回链均保留。`test_fireball_growth_actual_replay.py`以归档921和923实际记录验公共模块集成，初始entry锚点复用此前独立审核；不是新实服。同entry多轮使用显式GrowthAssets.from_checkpoint与MotionLedger.from_checkpoint，必须是实际已完整正常召回的同entry末边界；cycle_index0..2原地保存每轮结果，checkpoint只后续六口袋轮可用。默认单次权限不变。完整批次root总预算与实际验收见[T1656](tasks/T1656-bounded-growth-cycles.md)，当前尚无新批次实服。
 
 # T1602 首次战后位置与已证经验桥
 

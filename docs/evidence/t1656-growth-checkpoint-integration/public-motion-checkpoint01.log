@@ -1,0 +1,13 @@
+test_actual923_checkpoint_keeps_full_prefix_and_counts (test_fireball_growth_motion_checkpoint.MotionCheckpointTests.test_actual923_checkpoint_keeps_full_prefix_and_counts) ... ok
+test_context_change_and_old_boundary (test_fireball_growth_motion_checkpoint.MotionCheckpointTests.test_context_change_and_old_boundary) ... ok
+test_late76_cannot_be_relabelled_idle_or_checkpoint (test_fireball_growth_motion_checkpoint.MotionCheckpointTests.test_late76_cannot_be_relabelled_idle_or_checkpoint) ... ok
+test_later_boundary_requires_explicit_idle_edge (test_fireball_growth_motion_checkpoint.MotionCheckpointTests.test_later_boundary_requires_explicit_idle_edge) ... ok
+test_recall_evidence_tamper (test_fireball_growth_motion_checkpoint.MotionCheckpointTests.test_recall_evidence_tamper) ... ok
+test_rx_mutation_and_truncation (test_fireball_growth_motion_checkpoint.MotionCheckpointTests.test_rx_mutation_and_truncation) ... ok
+test_sse_mutation_and_truncation (test_fireball_growth_motion_checkpoint.MotionCheckpointTests.test_sse_mutation_and_truncation) ... ok
+test_unregistered_or_unobserved_recall (test_fireball_growth_motion_checkpoint.MotionCheckpointTests.test_unregistered_or_unobserved_recall) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.874s
+
+OK

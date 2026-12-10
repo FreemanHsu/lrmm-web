@@ -1,0 +1,15 @@
+test_changed_epoch_timer_and_packet_count_reject (test_fireball_growth_checkpoint.Checks.test_changed_epoch_timer_and_packet_count_reject) ... ok
+test_changed_hp_rejects (test_fireball_growth_checkpoint.Checks.test_changed_hp_rejects) ... ok
+test_changed_old_raw_and_event_prefix_reject (test_fireball_growth_checkpoint.Checks.test_changed_old_raw_and_event_prefix_reject) ... ok
+test_explicit_synthetic_next_summon_real_lifecycle_and_motion (test_fireball_growth_checkpoint.Checks.test_explicit_synthetic_next_summon_real_lifecycle_and_motion) ... ok
+test_missing_settlement_rejects (test_fireball_growth_checkpoint.Checks.test_missing_settlement_rejects) ... ok
+test_no_600second_reset_or_unknown_business (test_fireball_growth_checkpoint.Checks.test_no_600second_reset_or_unknown_business) ... ok
+test_original_constructor_does_not_admit_level21_without_checkpoint (test_fireball_growth_checkpoint.Checks.test_original_constructor_does_not_admit_level21_without_checkpoint) ... ok
+test_partial_pet_hp_or_mp_cannot_checkpoint (test_fireball_growth_checkpoint.Checks.test_partial_pet_hp_or_mp_cannot_checkpoint) ... ok
+test_real923_factory_keeps_full_inputs_prefix_and_current_assets (test_fireball_growth_checkpoint.Checks.test_real923_factory_keeps_full_inputs_prefix_and_current_assets) ... ok
+test_unrecalled_rejects (test_fireball_growth_checkpoint.Checks.test_unrecalled_rejects) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 7.679s
+
+OK

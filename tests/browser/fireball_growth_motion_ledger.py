@@ -31,6 +31,84 @@ class MotionLedger:
         self._registered={};self._observed=set();self.initial_proof=deepcopy(proof)
 
     @property
+    def checkpoint_chain(self):
+        """Detached motion-only predecessor certificates; never asset acceptance."""
+        return deepcopy(getattr(self, '_checkpoint_chain', []))
+
+    @property
+    def checkpoint_proof(self):
+        chain=self.checkpoint_chain
+        return chain[-1] if chain else None
+
+    @classmethod
+    def from_checkpoint(cls,previous,fresh,rows,events):
+        """New one-transaction ledger at an already accepted recall boundary.
+
+        Later snapshots must first pass previous.check('complete', ...), with
+        the caller's full asset guard. No implicit edge, entry or counter reset.
+        """
+        require(isinstance(previous,cls),'Actual previous motion ledger required')
+        require('recall' in previous._registered and 'recall' in previous._observed,
+                'Checkpoint requires registered and observed original recall')
+        old=previous.previous
+        require(all(equal(fresh[k],previous.initial[k]) for k in ('epoch','entry_generation','retry')),
+                'Checkpoint must retain original epoch/entry/retry')
+        require(equal(fresh,old),'Checkpoint requires latest exact accepted full boundary')
+        require(set(fresh['world']['pets'])=={f'1:{i}' for i in range(6)}
+                and all(p['storage']==1 and p['slot']==i for i in range(6)
+                        for p in [fresh['world']['pets'][f'1:{i}']]),
+                'Checkpoint requires six pockets and no active pet')
+        require(equal(motion.snapshot_rx_prefix(old,rows),previous._raw),
+                'Checkpoint original RX prefix changed or truncated')
+        require(equal(event_prefix(old,events),previous._events),
+                'Checkpoint original SSE prefix changed or truncated')
+        chain=previous._chain;edges=previous._edges
+        require(len(chain)==len(edges)+1 and len(set(chain))==len(chain)
+                and chain[0]==digest(previous.initial) and chain[-1]==digest(old),
+                'Complete original motion chain required')
+        require(all(digest(previous._nodes[k])==k for k in chain),
+                'Original accepted snapshot digest changed')
+        for i,edge in enumerate(edges):
+            require(edge['from_sha256']==chain[i] and edge['to_sha256']==chain[i+1]
+                    and edge['proof']['full_motion_verified'] is True,
+                    'Connected accepted predecessor motion edges required')
+        recall=previous._registered['recall']
+        recall_edges=[e for e in edges if e['phase']=='recall']
+        require(len(recall_edges)==1 and recall['http_status']==200
+                and recall['path']==PATHS['recall'],
+                'One original registered recall edge required')
+        edge=recall_edges[0]
+        require(edge['proof_before_sha256']==digest(recall['before'])
+                and equal(edge['actual_http'],{k:recall[k] for k in ('path','body','reply','http_status')}),
+                'Recall edge must bind original actual HTTP')
+        proof=motion.motion_proof(recall['before'],previous._nodes[edge['to_sha256']],
+                                  rows,events,recall['body'],recall['reply'],phase='recall')
+        require(equal(proof,edge['proof']),'Original recall motion proof changed')
+        # Constructor proves the exact boundary without changing raw or counts.
+        current=cls(fresh,rows,events,prepared_active=False)
+        predecessors=previous.checkpoint_chain
+        for i,certificate in enumerate(predecessors):
+            payload={k:v for k,v in certificate.items() if k!='sha256'}
+            require(certificate['sha256']==digest(payload)
+                    and certificate['parent_sha256']==(predecessors[i-1]['sha256'] if i else None),
+                    'Original predecessor digest chain changed')
+        certificate=dict(schema_version=1,scope='same_entry_motion_only',
+            parent_sha256=predecessors[-1]['sha256'] if predecessors else None,
+            context={k:fresh[k] for k in ('epoch','entry_generation','retry')},
+            previous_initial_sha256=digest(previous.initial),
+            boundary_sha256=digest(fresh),
+            previous_ledger_sha256=digest(dict(chain=chain,edges=edges,
+                registered=previous._registered,observed=sorted(previous._observed),
+                raw=previous._raw,events=previous._events)),
+            recall_sha256=digest(recall),raw_prefix_sha256=digest(previous._raw),
+            event_prefix_sha256=digest(previous._events),
+            full_motion_verified=True,full_assets_verified=False,
+            server_arrival_verified=False,persistence_verified=False)
+        certificate['sha256']=digest(certificate)
+        current._checkpoint_chain=deepcopy([*predecessors,certificate])
+        return current
+
+    @property
     def previous(self):return deepcopy(self._nodes[self._chain[-1]])
 
     def register(self,phase,before,body,reply,*,http_status):

@@ -28,8 +28,9 @@ def context(s, initial):
             'Exactly six complete current pets required')
 
 
-def fresh_scope(s, *, prepared_active=False):
+def fresh_scope(s, *, prepared_active=False, checkpoint=False):
     require(type(prepared_active)is bool,"Explicit prepared_active boolean")
+    require(type(checkpoint)is bool and not(checkpoint and prepared_active),"Explicit six-pocket checkpoint only")
     context(s,s);w=s['world'];p=w['player']
     wanted={f'1:{i}' for i in range(6)}
     if prepared_active:wanted.remove('1:1');wanted.add('0:0')
@@ -38,9 +39,13 @@ def fresh_scope(s, *, prepared_active=False):
     pet=w['pets']['0:0' if prepared_active else '1:1']
     if prepared_active:
         require(pet['storage']==0 and pet['slot']==0 and pet['hp']==182 and pet['stats'][11]==58,'Prepared actual active208 HP182/MP58')
-    require(type(p['level']) is int and p['level']==20 and type(w['skill_points']) is int and w['skill_points']==3,
-            'Only initial Lv20/SP3 prerequisite segment')
-    require(pet['resource']==208 and pet['level']==20 and pet['variant']==0
+    require(type(p['level']) is int and type(w['skill_points']) is int
+            and ((p['level'],w['skill_points']) in ((20,3),(21,4)) if checkpoint else p['level']==20 and w['skill_points']==3),
+            'Only initial20/SP3 or explicit proved checkpoint20/SP3,21/SP4')
+    pet_level=(type(pet['level']) is int and 1<=pet['level']<=65535) if checkpoint else pet['level']==20
+    if checkpoint:
+        require(type(pet['storage']) is int and pet['storage']==1 and type(pet['slot']) is int and pet['slot']==1,'Checkpoint current pocket1 address')
+    require(pet['resource']==208 and pet_level and pet['variant']==0
             and pet['stats_current'] is True and type(pet['generation']) is int and pet['generation']>0
             and pet['hp']==pet['max_hp']>0 and pet['stats'][11]==pet['stats'][13],
             'Fresh complete ordinary pocket1/208 Lv20 full HPMP required')
@@ -55,7 +60,7 @@ def terminal(state,binding):
     return 'dead' if target.get('status')==1 or target['hp']==0 else None
 
 
-def run_growth_once(x, *, hooks, enabled=False, prepared_active=False):
+def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_index=None, checkpoint=False):
     """hooks.check(stage,before,after,body), rows(s), events(s), settle(...), clock().
 
     check must prove complete prefix/assets/owner+pet motion and health history.
@@ -67,12 +72,29 @@ def run_growth_once(x, *, hooks, enabled=False, prepared_active=False):
     require(ROOT_REVIEWED is True and enabled is True,'Disabled until root explicitly reviews/enables')
     for name in ('check','rows','events','settle','clock','wait_idle'):
         require(callable(getattr(hooks,name,None)), 'Required root proof hook: '+name)
-    require('growth_once' not in x.report,'Business segment cannot be repeated on this session')
-    p=x.page; started=hooks.clock(); initial=x.state();fresh_scope(initial,prepared_active=prepared_active)
-    x.report['growth_once']=dict(status='started',attack_count=0,explicit_moves=0,
+    require(type(checkpoint)is bool,'Explicit checkpoint boolean')
+    require(not checkpoint or type(cycle_index)is int and 1<=cycle_index<=2 and prepared_active is False,
+            'Checkpoint requires a later six-pocket cycle')
+    if cycle_index is None:
+        require('growth_once' not in x.report and 'growth_cycles' not in x.report,
+                'Business segment cannot repeat or mix report modes')
+    else:
+        require(type(cycle_index)is int and 0<=cycle_index<=2,'Explicit cycle index0..2')
+        cycles=x.report.get('growth_cycles')
+        require('growth_once' not in x.report and type(cycles)is list and len(cycles)==cycle_index+1
+                and type(cycles[cycle_index])is dict and not cycles[cycle_index]
+                and all(type(v)is dict and v.get('status')=='business_segment_observed' for v in cycles[:cycle_index]),
+                'Root pre-registered empty current cycle after completed predecessors required')
+    p=x.page; started=hooks.clock(); initial=x.state();fresh_scope(initial,prepared_active=prepared_active,checkpoint=checkpoint)
+    initial_result=dict(status='started',attack_count=0,explicit_moves=0,
         resync_count=0,source_pocket=1,active_slot=0,root_cleanup_required=False)
-    if prepared_active:x.report['growth_once']['prepared_active']=True
-    result=x.report['growth_once'];request_floor=len(x.report['requests']);x.save()
+    if cycle_index is None:
+        x.report['growth_once']=initial_result;result=x.report['growth_once']
+    else:
+        result=cycles[cycle_index];result.update(initial_result)
+        result.update(cycle_index=cycle_index,checkpoint=checkpoint)
+    if prepared_active:result['prepared_active']=True
+    request_floor=len(x.report['requests']);x.save()
 
     def checked(stage,before,after,body=None):
         require(0<=hooks.clock()-started<600000,'Whole growth segment600-second limit')
@@ -84,7 +106,7 @@ def run_growth_once(x, *, hooks, enabled=False, prepared_active=False):
 
     def record(label,state):
         # Bypass any subclass validation to preserve the REAL candidate first.
-        return OwnedSession.snapshot(x,'growth_once_'+label+'_candidate_unvalidated',state)
+        return OwnedSession.snapshot(x,('growth_once_' if cycle_index is None else 'growth_cycle_'+str(cycle_index)+'_')+label+'_candidate_unvalidated',state)
 
     def wait_operation(kind,body,before,timeout=12):
         end=hooks.clock()+timeout*1000
