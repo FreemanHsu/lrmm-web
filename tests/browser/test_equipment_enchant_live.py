@@ -1318,11 +1318,24 @@ AGILITY_EXTRA = REFINED_EXTRA + (
     'docs/evidence/t1296-current-configuration01/t1296-current-configuration01.json')
 
 
+ACCURACY_PROFILE = dict(REFINED_PROFILE, profile_id='refined-accuracy-stone-880-v1',
+                       material_item=880, option=32)
+ACCURACY_SOURCES = {201: SOURCES[201], 880: (57, [97,104], 5000000)}
+ACCURACY_EXTRA = REFINED_EXTRA + (
+    'tests/unit/test_refined_accuracy_live.py', 'tests/unit/test_refined_accuracy_assets.py',
+    'docs/tasks/T1308-refined-accuracy-shared-contract.md',
+    'docs/tasks/T1314-refined-accuracy-backend-contract.md',
+    'docs/tasks/T1315-refined-accuracy-assets-contract.md',
+    'docs/tasks/T1316-refined-accuracy-live-contract.md',
+    'docs/evidence/t1307-next-mechanism/evidence.json',
+    'docs/evidence/t1313-current-configuration01/t1313-current-configuration01.json')
+
+
 def fixed_refined_profile(profile_id):
     require(type(profile_id) is str and profile_id in
-            (REFINED_PROFILE['profile_id'], EVASION_PROFILE['profile_id'], STRENGTH_PROFILE['profile_id'], AGILITY_PROFILE['profile_id']),
-            'Only exact fixed876/877/878/879 profile IDs')
-    return deepcopy(next(p for p in (REFINED_PROFILE,EVASION_PROFILE,STRENGTH_PROFILE,AGILITY_PROFILE) if p['profile_id']==profile_id))
+            (REFINED_PROFILE['profile_id'], EVASION_PROFILE['profile_id'], STRENGTH_PROFILE['profile_id'], AGILITY_PROFILE['profile_id'], ACCURACY_PROFILE['profile_id']),
+            'Only exact fixed876/877/878/879/880 profile IDs')
+    return deepcopy(next(p for p in (REFINED_PROFILE,EVASION_PROFILE,STRENGTH_PROFILE,AGILITY_PROFILE,ACCURACY_PROFILE) if p['profile_id']==profile_id))
 
 
 def refined_current(s, *, maps=('111', '003', '057')):
@@ -1359,7 +1372,7 @@ def _refined_capability(s, profile_id):
     profile = fixed_refined_profile(profile_id); item_id = profile['material_item']
     trusted = enchant_capabilities()['profiles']
     caps = s.get('enchant_capabilities')
-    lengths = (7,) if item_id == 879 else (6,7) if item_id == 878 else (5,6,7) if item_id == 877 else (4,5,6,7)
+    lengths = (8,) if item_id == 880 else (7,8) if item_id == 879 else (6,7,8) if item_id == 878 else (5,6,7,8) if item_id == 877 else (4,5,6,7,8)
     require(any(strict_equal(caps, dict(profiles=trusted[:n])) and len(trusted[:n]) == n for n in lengths)
             and strict_equal(s.get('enchant_capability'), enchant_capability())
             and strict_equal(enchant_capability(item_id), profile),
@@ -1376,7 +1389,7 @@ def refined_selection(s, *, profile_id=REFINED_PROFILE['profile_id']):
     chosen = []
     for item in (item_id, 201):
         rows = [(key, row) for key, row in pocket.items() if row.get('item') == item
-                and (item != 201 or item_id not in (877,878,879) or enchant_target(row, row.get('slot'), item_id))]
+                and (item != 201 or item_id not in (877,878,879,880) or enchant_target(row, row.get('slot'), item_id))]
         require(len(rows) == 1, 'Unique current ordinary fixed material/target required')
         key, row = rows[0]
         require(type(key) is str and key == str(row.get('slot'))
@@ -1454,7 +1467,7 @@ def refined_enchant_proof(before, after, body, rows, *, profile_id=REFINED_PROFI
               if bytes.fromhex(r['data'])[0] in (0x85, 0xc4)]
     expected = model.public()['expected_after']; slots = set()
     require(len(actual) == 3, 'Exactly two actual85 and oneC4 required')
-    if profile_id in (EVASION_PROFILE['profile_id'],STRENGTH_PROFILE['profile_id'],AGILITY_PROFILE['profile_id']):
+    if profile_id in (EVASION_PROFILE['profile_id'],STRENGTH_PROFILE['profile_id'],AGILITY_PROFILE['profile_id'],ACCURACY_PROFILE['profile_id']):
         packets = [bytes.fromhex(r['data']) for r in actual]
         require(packets[0][:2] == bytes((0x85,body['material_slot']))
                 and packets[1] == bytes((0xc4,1,0,body['target_slot']))
@@ -1490,8 +1503,8 @@ class RefinedFlow(Flow):
                 'Finite refined flow already attempted')
         super().__init__(session, Path(raw_path))
         # Preserve the root's existing dual-purchase branch flag; identity is the fixed profile.
-        self.profile = fixed_refined_profile(profile_id); self.evasion = self.profile['material_item'] in (877,878,879)
-        self.sources = deepcopy(AGILITY_SOURCES if self.profile['material_item']==879 else STRENGTH_SOURCES if self.profile['material_item']==878 else EVASION_SOURCES if self.evasion else self.sources)
+        self.profile = fixed_refined_profile(profile_id); self.evasion = self.profile['material_item'] in (877,878,879,880)
+        self.sources = deepcopy(ACCURACY_SOURCES if self.profile['material_item']==880 else AGILITY_SOURCES if self.profile['material_item']==879 else STRENGTH_SOURCES if self.profile['material_item']==878 else EVASION_SOURCES if self.evasion else self.sources)
         self.prepared = prepared; self.offset = entry_offset
         self.merchant_moves = {33:0,57:0}; self.purchase_catalogs = {}; self.protected = {}
         self.posted = len(session.report['requests']); self.deadline = time.monotonic() + (600 if prepared or self.evasion else 900)
@@ -1629,8 +1642,8 @@ class RefinedFlow(Flow):
     def purchase_quote(self, catalog, item, *, quantity=1):
         if not self.evasion:return super().purchase_quote(catalog,item,quantity=quantity)
         from pet_summon_session import strict_equal
-        expected_sources=AGILITY_SOURCES if self.profile==AGILITY_PROFILE else STRENGTH_SOURCES if self.profile==STRENGTH_PROFILE else EVASION_SOURCES
-        require(any(strict_equal(self.profile,p) for p in (EVASION_PROFILE,STRENGTH_PROFILE,AGILITY_PROFILE))
+        expected_sources=ACCURACY_SOURCES if self.profile==ACCURACY_PROFILE else AGILITY_SOURCES if self.profile==AGILITY_PROFILE else STRENGTH_SOURCES if self.profile==STRENGTH_PROFILE else EVASION_SOURCES
+        require(any(strict_equal(self.profile,p) for p in (EVASION_PROFILE,STRENGTH_PROFILE,AGILITY_PROFILE,ACCURACY_PROFILE))
                 and type(self.sources) is dict and all(type(k) is int for k in self.sources)
                 and self.sources.keys()==expected_sources.keys()
                 and all(type(v) is tuple and strict_equal(list(v),list(expected_sources[k]))
@@ -1888,7 +1901,7 @@ def run_refined_acquisition(session, raw_path, entry_offset, *, profile_id=REFIN
     fresh=flow.initialize()
     pocket=fresh['world']['inventory']['pocket']
     from enchant_profiles import ordinary_record
-    if profile['material_item'] in (877,878,879):
+    if profile['material_item'] in (877,878,879,880):
         require(fresh['world']['map']=='057' and not any(r['item']==profile['material_item'] for r in pocket.values())
                 and not any(r['item']==201 and ordinary_record(r,r['slot']) for r in pocket.values())
                 and len(pocket)<=78 and fresh['world']['player']['gold']>=5002500,
