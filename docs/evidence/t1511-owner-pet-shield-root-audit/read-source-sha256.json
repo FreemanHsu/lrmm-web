@@ -1,0 +1,14 @@
+{
+  "var/t1509_cast.py": "cc37959417186fe29b20569b48c664f75483034380b9f0488f212eed0e04248a",
+  "var/t1505/predecessor.py": "86165fae78ba7ad47bb013a182d279c75f509cc23e033f3fff266dc0c85de613",
+  "var/t1482/completed_assets.py": "38713403ba07662f7d4a879b10941c1d0ef6baa897412d5c357d1199bef0df56",
+  "tests/browser/owner_pet_positive_assets.py": "636b058d3f5d0e847e50927b974d5d6e01775bf332b705ecf9c407b0cbd315db",
+  "tests/browser/test_self_effect_family_live.py": "6c0cf2e22dcb52dd6588fe4dd3c2b463e3c818a5c700eb4129f58f64c57bee67",
+  "docs/tasks/T1499-owner-pet-shield-contract.md": "90621f9d4789af769d0d0614afc2423479d313e8ec083603e30d30520d651b0d",
+  "var/t1477_audit.py": "e42141e2ebc4edb2a50c7bb8c2ffa38f250e88cb6b72cedd4bb96b38cd1cc59d",
+  "web/map-bgm/manifest.json": "f1a8557408193b03640beaf0aaa20058b856945dfa8406a2cb3469d2dca84618",
+  "web/map-bgm/101.mp3": "85483ce5c917e89f48ecd7090f4ec20079432375698b713d6c53b6c190a7fc62",
+  "web/map-bgm-ui.js": "54d6dae924a8dcb56d2cae35148508bbb52a04746c2d3a9f5074fefe7372a620",
+  "tests/browser/live_owned_session.py": "d2a02a9376dd9780e40ec4a5739e3873d901e8b7fbac6eeab70dc7d123e5f4fd",
+  "var/t1082_observe_slot2.py": "3024448d5ae1b3b5d2207f4494afb9b21ec1586b3620334031b43513fd4ecaa4"
+}

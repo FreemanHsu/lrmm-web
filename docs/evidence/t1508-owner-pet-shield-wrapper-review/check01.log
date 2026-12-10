@@ -1,0 +1,22 @@
+{
+  "status": "bounded_root_composition_review_passed",
+  "checks": [
+    "actual pinned885 full state and separate three-row tail; no synthetic tail snapshot",
+    "synthetic startup887 accepts only exact886/close885 chain; six wrong links reject",
+    "extracted prewrite exact7/5/MP/current target/body/UUID, arm+dispatch checks, forbidden paths/secondcast/cleanup-only reject; cleanup delegates",
+    "aborted-before-continue rolls internal anchor back, retains candidate report; continue exception conservatively retains anchor",
+    "AST fresh candidate before auth/adopt/asset gate; BGM isolated one attempt and zeroPOST/fullassets; single cast then exact dispatch proof/refresh/ownclose",
+    "AST pins/lease/UTC/source archive before browser; failures close owned, persist end/cleanup before independent raw/source finally"
+  ],
+  "count": 6,
+  "actual_reference_epoch": 885,
+  "future_deployment_verified": false,
+  "actual_cast_verified": false,
+  "wrapper_imported": false,
+  "prepare_execute_attest_called": false,
+  "limits": [
+    "Prewrite/rollback tests use narrow parent/asset-call sentinels; not live auth/full asset revalidation.",
+    "Full inherited auth/cleanup behavior reviewed statically and relies on previously accepted implementation.",
+    "Future runtime/pins/lease/stop/deployment files not created or attested by this review."
+  ]
+}

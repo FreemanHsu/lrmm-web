@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1512/audit.py", line 120, in <module>
+    if path.suffix=='.py'and not path.is_relative_to(O):assert rel in source and sha(path)==source[rel],rel;imports[rel]=sha(path)
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: tools/check_growth_reentry.py

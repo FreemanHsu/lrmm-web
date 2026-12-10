@@ -1,0 +1,177 @@
+{
+  "context": {
+    "epoch": 888,
+    "retry": 0,
+    "last_close": null
+  },
+  "selection_id": 3,
+  "cleanup_only": false,
+  "manager_rejections": 0,
+  "authentication_timeouts": 0,
+  "events": [
+    {
+      "type": "phase",
+      "phase": "login",
+      "retry": 0,
+      "bridge_ms": 2347552743.596375,
+      "epoch": 888,
+      "id": 5
+    },
+    {
+      "role": "login",
+      "type": "protocol",
+      "bridge_ms": 2347552746.470416,
+      "epoch": 888,
+      "opcode": 10,
+      "direction": "send",
+      "bytes": 5,
+      "id": 7
+    },
+    {
+      "role": "login",
+      "type": "protocol",
+      "bridge_ms": 2347552776.6625,
+      "epoch": 888,
+      "opcode": 11,
+      "direction": "receive",
+      "bytes": 1,
+      "id": 8
+    },
+    {
+      "role": "login",
+      "type": "protocol",
+      "bridge_ms": 2347552776.985291,
+      "epoch": 888,
+      "opcode": 21,
+      "direction": "send",
+      "bytes": 55,
+      "id": 9
+    },
+    {
+      "role": "login",
+      "type": "protocol",
+      "bridge_ms": 2347552803.943208,
+      "epoch": 888,
+      "opcode": 22,
+      "direction": "receive",
+      "bytes": 41,
+      "id": 10
+    },
+    {
+      "role": "login",
+      "type": "protocol",
+      "bridge_ms": 2347552804.287208,
+      "epoch": 888,
+      "opcode": 27,
+      "direction": "send",
+      "bytes": 2,
+      "id": 11
+    },
+    {
+      "role": "login",
+      "type": "protocol",
+      "bridge_ms": 2347552807.889125,
+      "epoch": 888,
+      "opcode": 28,
+      "direction": "receive",
+      "bytes": 9,
+      "id": 12
+    },
+    {
+      "type": "phase",
+      "phase": "characters",
+      "retry": 0,
+      "bridge_ms": 2347552808.830791,
+      "epoch": 888,
+      "id": 17
+    },
+    {
+      "role": "manager",
+      "type": "protocol",
+      "bridge_ms": 2347552809.386333,
+      "epoch": 888,
+      "opcode": 0,
+      "direction": "send",
+      "bytes": 45,
+      "id": 18
+    },
+    {
+      "role": "manager",
+      "type": "protocol",
+      "bridge_ms": 2347552839.664333,
+      "epoch": 888,
+      "opcode": 7,
+      "direction": "receive",
+      "bytes": 7,
+      "id": 19
+    },
+    {
+      "role": "manager",
+      "type": "protocol",
+      "bridge_ms": 2347552866.772958,
+      "epoch": 888,
+      "opcode": 0,
+      "direction": "receive",
+      "bytes": 2,
+      "id": 20
+    },
+    {
+      "type": "login_status",
+      "bridge_ms": 2347552867.047291,
+      "epoch": 888,
+      "stage": "manager_auth",
+      "shape": "valid",
+      "id": 21,
+      "result": 1
+    },
+    {
+      "role": "manager",
+      "type": "protocol",
+      "bridge_ms": 2347552867.190666,
+      "epoch": 888,
+      "opcode": 2,
+      "direction": "send",
+      "bytes": 1,
+      "id": 22
+    },
+    {
+      "role": "manager",
+      "type": "protocol",
+      "bridge_ms": 2347552894.143791,
+      "epoch": 888,
+      "opcode": 2,
+      "direction": "receive",
+      "bytes": 91,
+      "id": 23
+    },
+    {
+      "type": "phase",
+      "phase": "selecting",
+      "retry": 0,
+      "bridge_ms": 2347552895.478833,
+      "epoch": 888,
+      "id": 28
+    },
+    {
+      "type": "character_selection",
+      "bridge_ms": 2347552895.586875,
+      "epoch": 888,
+      "id": 29,
+      "selection": {
+        "epoch": 888,
+        "selection_id": 3,
+        "status": "waiting"
+      }
+    },
+    {
+      "role": "manager",
+      "type": "protocol",
+      "bridge_ms": 2347552912.078625,
+      "epoch": 888,
+      "opcode": 9,
+      "direction": "receive",
+      "bytes": 5,
+      "id": 30
+    }
+  ]
+}

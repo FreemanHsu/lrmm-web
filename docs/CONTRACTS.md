@@ -1,10 +1,10 @@
 # 主人遮蔽术到自有活动宠 · T1499 当前增量合同
 
-[T1499](tasks/T1499-owner-pet-shield-contract.md)覆盖T1468的“仅2lv7”范围，新增且只新增7lv5→同owner活动宠。原2默认/profile/单能力/自用/快捷栏保持；新的有界capabilities数组与同API expected.skill/level表达两个精确组合。新7固定50MP/8格/共享7000ms CD，duration6500/effect5仅来源，不要求宠45/BC或展示增益倒计时。T1500模型/T1501会话/T1502 I选择已根集成；私有sender/可信provider/完整资产/driver由T1503统一接线，发送前profile匹配已补。T1503默认整命令与T1506独审已完成；尚待加载新后端及首次真实施放，不以离线收据替代实服。原880→882MP与活动宠生命债保留。
+[T1499](tasks/T1499-owner-pet-shield-contract.md)覆盖T1468的“仅2lv7”范围，新增且只新增7lv5→同owner活动宠。原2默认/profile/单能力/自用/快捷栏保持；新的有界capabilities数组与同API expected.skill/level表达两个精确组合。新7固定50MP/8格/共享7000ms CD，duration6500/effect5仅来源，不要求宠45/BC或展示增益倒计时。T1500模型/T1501会话/T1502 I选择已根集成；私有sender/可信provider/完整资产/driver由T1503统一接线，发送前profile匹配已补。T1503默认整命令与T1506独审已完成；T1507加载7b81d87c，T1509实际888唯一50MP+99、同entry刷新零重发、正常889退出/root释放。T1512实际独审有限接受；完成态恢复/保存另待，不能从消费收据推出宠增益。原880→882MP与活动宠生命债保留。
 
 # 057 背景音乐首轮 · T1492 当前接口
 
-[T1492](tasks/T1492-map057-bgm-integration.md)：MapBGMUI只读sync(state,generation)/clear/destroy，固定057→原101字节，不发游戏请求。独立开关/0..130音量、实际播放后状态、结束或拒绝后手动重播；不猜原999循环。pagehide必须destroy，返回时重建UI并复用既有唯一pageshow权威刷新，禁止额外attach。其它非online/换图可复用clear；旧事件和promise不能恢复旧Audio。T1483构建、T1491完整构建/manifest导入、T1493 UI及T1495独审已根集成；18正常Chrome检查用合成地图，真实MP3解码和测试加速自然结束，未证实服/Windows/原音速听感。
+[T1492](tasks/T1492-map057-bgm-integration.md)：MapBGMUI只读sync(state,generation)/clear/destroy，固定057→原101字节，不发游戏请求。独立开关/0..130音量、实际播放后状态、结束或拒绝后手动重播；不猜原999循环。pagehide必须destroy，返回时重建UI并复用既有唯一pageshow权威刷新，禁止额外attach。其它非online/换图可复用clear；旧事件和promise不能恢复旧Audio。T1483构建、T1491完整构建/manifest导入、T1493 UI及T1495独审已根集成；18正常Chrome检查用合成地图，真实MP3解码和测试加速自然结束，T1509另已核真实888首段rate1播放；未证完整实服音轨/Windows/原音速听感。
 
 # 当前有效在建合同 · 主人强击术到自有出战宠
 

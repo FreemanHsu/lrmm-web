@@ -1,0 +1,14 @@
+{
+  "var/t1509_cast.py": "cc37959417186fe29b20569b48c664f75483034380b9f0488f212eed0e04248a",
+  "var/t1505/predecessor.py": "86165fae78ba7ad47bb013a182d279c75f509cc23e033f3fff266dc0c85de613",
+  "var/t1507_pre_stop.py": "dd9407ddf23ffe933a9af017d43e09914c898df2396155d02afd5b277e69780f",
+  "var/t1507_deploy.py": "af9aca6dd110ff1c52d10008e0cb7015ff88e1c07220a57a8d2d5ef3cb042625",
+  "var/t1411_web.py": "b3291acaf625cbf53e36603bd4ce6a47e01ba322871a13107e9a8729a1261f21",
+  "var/t1060_root_runner.py": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37",
+  "tests/browser/live_owned_session.py": "d2a02a9376dd9780e40ec4a5739e3873d901e8b7fbac6eeab70dc7d123e5f4fd",
+  "tests/browser/test_self_effect_family_live.py": "6c0cf2e22dcb52dd6588fe4dd3c2b463e3c818a5c700eb4129f58f64c57bee67",
+  "tests/browser/owner_pet_positive_assets.py": "636b058d3f5d0e847e50927b974d5d6e01775bf332b705ecf9c407b0cbd315db",
+  "var/t1482/completed_assets.py": "38713403ba07662f7d4a879b10941c1d0ef6baa897412d5c357d1199bef0df56",
+  "docs/tasks/T1499-owner-pet-shield-contract.md": "90621f9d4789af769d0d0614afc2423479d313e8ec083603e30d30520d651b0d",
+  "web/map-bgm-ui.js": "54d6dae924a8dcb56d2cae35148508bbb52a04746c2d3a9f5074fefe7372a620"
+}
