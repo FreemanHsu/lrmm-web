@@ -1,0 +1,21 @@
+{
+  "source_tree": "/Users/jun/.codex/worktrees/t1226/lrmm-web",
+  "files": {
+    "var/t1226/compatibility-01.json": "7a730f338065c6edfd52c8ce3c548a3559e049e8ce1a0cf2d3c44b5b937c12ef",
+    "var/t1226/compatibility-final.json": "3d3069f8e55b68d00c40177b31878ba29f351a769c2a07c384d625695422ebcb",
+    "var/t1226/dependency-failed-01/synergy_upgrade_assets.py": "8a13c470b1d679f515a1c3f12868aa165c8226cbba2cf1cd519356841b24a896",
+    "var/t1226/dependency-failed-01/test_synergy_upgrade_assets.py": "0bd8a20798e77bdbab2adb6c2f2fa7d3afdf1368b6dce2d36602f3925f9949af",
+    "var/t1226/dependency-passed-03/synergy_upgrade_assets.py": "d96cd2b34af3c3a7dadf3989d8b6f2e31960b97460e16b3a7ae7519e23c12712",
+    "var/t1226/dependency-passed-03/test_synergy_upgrade_assets.py": "b51d6843943a7c8f52d929329e41239c49f420e39977a546452dc52c93f74a75",
+    "var/t1226/dependency/synergy_upgrade_assets.py": "6686522444873bbdd0845a4d90d3cba62f02fdb2dd4f49cc229f63982988906e",
+    "var/t1226/dependency/test_synergy_upgrade_assets.py": "3b82c614bea5c61154f8b64f7f6695e646377424ded806a9411cafae7c9f0d1e",
+    "var/t1226/flow-01.log": "d9919f9d6fa5ec703a71c04a15c7a5795feb3cdb842632030b2884d6791ab15f",
+    "var/t1226/flow-02.log": "b90cce5843b9ffa5dd020c453abf68e670fdd8b3e3e70f5a81cb789cee75bf2d",
+    "var/t1226/flow-03.log": "bebe3eb35cfa8a6597decebbed5d5d03aa8338e5b122bb8d7d01f9f4067e8685",
+    "var/t1226/flow-04.log": "1401297868130f3d4baa2f0e9724c78992e55df18354b3699ba504470eaaecf1",
+    "var/t1226/flow-05.log": "7361fc150a59ff010af9a28886ed73505a07918c98002968fb459e65da3a7c36",
+    "var/t1226/manifest.json": "f86b1511fa1150680ae2eaffa1f0deaebcf01780759d1c856ce169f093e739c6",
+    "var/t1226/related-01.log": "ceb6a53066412651ae76b3e4085a37b700005e43be79ee1e65d81c6830557b12"
+  },
+  "original_failures_retained": true
+}

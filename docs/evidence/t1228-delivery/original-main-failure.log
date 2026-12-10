@@ -1,0 +1,23 @@
+E
+======================================================================
+ERROR: setUpClass (test_refined_evasion_save.RefinedEvasionSave)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_refined_evasion_save.py", line 40, in setUpClass
+    cls.expected,cls.prepared,cls.files=m.evasion_expectation(cls.src)
+                                        ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tools/check_enchant_result_save.py", line 882, in evasion_expectation
+    acq,arows,aa,art,acode=_evasion_archive('acquire',files)
+                           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tools/check_enchant_result_save.py", line 696, in _evasion_archive
+    require(hashlib.sha256(current).hexdigest()==sources[member.name],'Current877 proof implementation differs from execution')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tools/check_enchant_result_save.py", line 135, in require
+    if not v:raise ValueError(m)
+             ^^^^^^^^^^^^^^^^^^^
+ValueError: Current877 proof implementation differs from execution
+
+----------------------------------------------------------------------
+Ran 0 tests in 0.228s
+
+FAILED (errors=1)

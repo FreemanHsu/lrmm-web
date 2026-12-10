@@ -1,0 +1,15 @@
+{
+  "docs/evidence/t1213-synergy-source/source-evidence.json": "b09ce0a9f8ca235f7ffb6a3005fe2d92a1d37f2b7decdcef8ea1890997e0125d",
+  "docs/evidence/t1221-current1018-01/t1221-current1018-01.json": "c172ff1d439b9dc09f120c12194d7d997660b32f3dda59898bd16770cf7cf116",
+  "docs/tasks/T1224-synergy-live-contract.md": "0e6267c041a99fafe114020f5c9fc14af3ab19cf2ce272411b712b5d6f745ab5",
+  "docs/tasks/T1225-synergy-assets.md": "4f069ea86e6bb20add882df13d590f6f2cd7accdfa809f763cd3d8c887795f12",
+  "docs/tasks/T394-equipment-save.md": "5e3083d951f5378cd0693f0c0e69a64d389718278a22e39a077dac31ef8b7994",
+  "gateway/equipment_intent.py": "b8ef39e0e4a6b4a2ced6692878a4f0e0d9cf3d316b3336392cbeeea0b02ab1a5",
+  "gateway/synergy_upgrade.py": "aa9954315e1d948dae459e59ab061aa20abf168a49fcaf6835768bb62a9947b9",
+  "tests/browser/synergy_upgrade_assets.py": "6686522444873bbdd0845a4d90d3cba62f02fdb2dd4f49cc229f63982988906e",
+  "tools/check_enchant_result_save.py": "b4715cc0a24383cda04216ba1e4ec59fd89899568f37e4148ceea4f66068fe4b",
+  "tools/check_equipment_save.py": "fe48721a813dbfbc20aa89609860c4516efb199399b9423919c3c552188060f6",
+  "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+  "tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18",
+  "tools/owned_console_query.py": "be0fb23141d6b78f76f3403cb136ad56e626d2e420669f54f371ccadbfe773c4"
+}

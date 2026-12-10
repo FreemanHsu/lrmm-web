@@ -1,0 +1,15 @@
+{
+  "tests/unit/_historical_evasion_save.py": "80fbce8383e63a4089165a30e1d6a8bc53e5a65fd6c238baa561b0a3f8bca2ae",
+  "tests/unit/test_refined_evasion_save.py": "4b5e2405791aa98a1cbb5e0326d3838f69179048103c3c0888f14707316c7f2c",
+  "docs/tasks/T1228-historical-save-test.md": "3544402b35c68ede34f43b9e108c366e96c161ea1b39a64d3940f781cde62ffe",
+  "var/t1228/historical-root-manifest.json": "ea3bcccadca24b4cc13a1423b57e721da9ddae4ce7cee90a22b7f795a0ca41e6",
+  "var/t1228/inspection-notes.txt": "812755b2f6284b9036d898005f07ea2fa45feba032c318f04c09a7488028b0bc",
+  "var/t1228/original-main-failure.log": "05d4087e4a655bdf3a2593348f0c98c702cce242357264510102dc63b88b9df9",
+  "var/t1228/related-05.log": "d0a488a5617f2d0e6c4ace080c5d44aaf674d0a6ae7265424b936a7b4becf824",
+  "var/t1228/smoke-04.log": "6dcd28856691a567f3dd0687767f3c7f2f8278c3c67452041a939d7db3e662af",
+  "var/t1228/tests-01.log": "628a08189157e4edb1ff6dbea5e338bc9792de59f1aa098fda582092fde6d285",
+  "var/t1228/tests-02.log": "57e1a8f3a3e44ce7fb12c5dce5f31e238d84535be691a7c4f396649b8cefa108",
+  "var/t1228/tests-03.log": "338708853ee8a51b32f66c85ec1791aa23464c119c994f12f1150e502f068d89",
+  "var/t1228/unchanged-production-evidence.json": "d47794093a5a3e081636bfda972376fb55e391dbf22c6528494743942dece470",
+  "var/t1228/delivery.json": "03712b1a7887783a63c8348885682e2f512b01024bde82f0e67c2889dc22669c"
+}

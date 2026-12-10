@@ -1,0 +1,455 @@
+test_actual_archive_full_replay_and_fixed_query (test_refined_evasion_save.RefinedEvasionSave.test_actual_archive_full_replay_and_fixed_query) ... FAIL
+test_cli_877_is_exclusive_and_dispatches_before_old_mode (test_refined_evasion_save.RefinedEvasionSave.test_cli_877_is_exclusive_and_dispatches_before_old_mode) ... FAIL
+test_console_single_query_cleanup_and_failure_states (test_refined_evasion_save.RefinedEvasionSave.test_console_single_query_cleanup_and_failure_states) ... FAIL
+test_current_proof_source_drift_is_rejected_before_external_access (test_refined_evasion_save.RefinedEvasionSave.test_current_proof_source_drift_is_rejected_before_external_access) ... FAIL
+test_extra_replay_request_and_wrong_budget_rejected (test_refined_evasion_save.RefinedEvasionSave.test_extra_replay_request_and_wrong_budget_rejected) ... FAIL
+test_fixed_evidence_drift_and_input_mismatch_precede_external_access (test_refined_evasion_save.RefinedEvasionSave.test_fixed_evidence_drift_and_input_mismatch_precede_external_access) ... FAIL
+test_fixed_rows_complete_socket_mapping_and_precise_serial (test_refined_evasion_save.RefinedEvasionSave.test_fixed_rows_complete_socket_mapping_and_precise_serial) ... FAIL
+test_only_reviewed_duplicate_labels_and_normal_success (test_refined_evasion_save.RefinedEvasionSave.test_only_reviewed_duplicate_labels_and_normal_success) ... FAIL
+test_wrong_body_missing_packet_partial_receipt_and_middle_asset_rejected (test_refined_evasion_save.RefinedEvasionSave.test_wrong_body_missing_packet_partial_receipt_and_middle_asset_rejected) ... FAIL
+
+======================================================================
+FAIL: test_actual_archive_full_replay_and_fixed_query (test_refined_evasion_save.RefinedEvasionSave.test_actual_archive_full_replay_and_fixed_query)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1228/lrmm-web/tests/unit/_historical_evasion_save.py", line 138, in run
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : setUpClass (test_refined_evasion_save.RefinedEvasionSave) ... ERROR
+
+======================================================================
+ERROR: setUpClass (test_refined_evasion_save.RefinedEvasionSave)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/unit/test_refined_evasion_save.py", line 46, in setUpClass
+    cls.expected,cls.prepared,cls.files=m.evasion_expectation(cls.src)
+                                        ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_enchant_result_save.py", line 897, in evasion_expectation
+    _evasion_cross(acq,r,astates,states,art,runtime,code['var/t1201_cross_entry.py'],files,helpers)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_enchant_result_save.py", line 838, in _evasion_cross
+    module=types.ModuleType('evasion_pure_cross');exec(compile(ast.Module(body=nodes,type_ignores=[]),'archived-t1201-cross','exec'),module.__dict__)
+                                                  ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "archived-t1201-cross", line 9, in <module>
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_storage_expansion_recovery.py", line 24, in <module>
+    SPEC.loader.exec_module(deposit)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_storage_deposit_recovery.py", line 24, in <module>
+    SPEC.loader.exec_module(base)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_skill_allocation_recovery.py", line 22, in <module>
+    import check_first_skill_live as first
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_first_skill_live.py", line 19, in <module>
+    import check_beginner_reward as reward
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_beginner_reward.py", line 21, in <module>
+    import check_growth_reentry as growth
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_growth_reentry.py", line 20, in <module>
+    previous = importlib.util.module_from_spec(spec); spec.loader.exec_module(previous)
+                                                      ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "<frozen importlib._bootstrap_external>", line 755, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 892, in get_code
+  File "<frozen importlib._bootstrap_external>", line 950, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_beginner_growth.py'
+
+----------------------------------------------------------------------
+Ran 0 tests in 2.309s
+
+FAILED (errors=1)
+
+
+======================================================================
+FAIL: test_cli_877_is_exclusive_and_dispatches_before_old_mode (test_refined_evasion_save.RefinedEvasionSave.test_cli_877_is_exclusive_and_dispatches_before_old_mode)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1228/lrmm-web/tests/unit/_historical_evasion_save.py", line 138, in run
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : setUpClass (test_refined_evasion_save.RefinedEvasionSave) ... ERROR
+
+======================================================================
+ERROR: setUpClass (test_refined_evasion_save.RefinedEvasionSave)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/unit/test_refined_evasion_save.py", line 46, in setUpClass
+    cls.expected,cls.prepared,cls.files=m.evasion_expectation(cls.src)
+                                        ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_enchant_result_save.py", line 897, in evasion_expectation
+    _evasion_cross(acq,r,astates,states,art,runtime,code['var/t1201_cross_entry.py'],files,helpers)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_enchant_result_save.py", line 838, in _evasion_cross
+    module=types.ModuleType('evasion_pure_cross');exec(compile(ast.Module(body=nodes,type_ignores=[]),'archived-t1201-cross','exec'),module.__dict__)
+                                                  ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "archived-t1201-cross", line 9, in <module>
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_storage_expansion_recovery.py", line 24, in <module>
+    SPEC.loader.exec_module(deposit)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_storage_deposit_recovery.py", line 24, in <module>
+    SPEC.loader.exec_module(base)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_skill_allocation_recovery.py", line 22, in <module>
+    import check_first_skill_live as first
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_first_skill_live.py", line 19, in <module>
+    import check_beginner_reward as reward
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_beginner_reward.py", line 21, in <module>
+    import check_growth_reentry as growth
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_growth_reentry.py", line 20, in <module>
+    previous = importlib.util.module_from_spec(spec); spec.loader.exec_module(previous)
+                                                      ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "<frozen importlib._bootstrap_external>", line 755, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 892, in get_code
+  File "<frozen importlib._bootstrap_external>", line 950, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_beginner_growth.py'
+
+----------------------------------------------------------------------
+Ran 0 tests in 2.312s
+
+FAILED (errors=1)
+
+
+======================================================================
+FAIL: test_console_single_query_cleanup_and_failure_states (test_refined_evasion_save.RefinedEvasionSave.test_console_single_query_cleanup_and_failure_states)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1228/lrmm-web/tests/unit/_historical_evasion_save.py", line 138, in run
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : setUpClass (test_refined_evasion_save.RefinedEvasionSave) ... ERROR
+
+======================================================================
+ERROR: setUpClass (test_refined_evasion_save.RefinedEvasionSave)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/unit/test_refined_evasion_save.py", line 46, in setUpClass
+    cls.expected,cls.prepared,cls.files=m.evasion_expectation(cls.src)
+                                        ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_enchant_result_save.py", line 897, in evasion_expectation
+    _evasion_cross(acq,r,astates,states,art,runtime,code['var/t1201_cross_entry.py'],files,helpers)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_enchant_result_save.py", line 838, in _evasion_cross
+    module=types.ModuleType('evasion_pure_cross');exec(compile(ast.Module(body=nodes,type_ignores=[]),'archived-t1201-cross','exec'),module.__dict__)
+                                                  ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "archived-t1201-cross", line 9, in <module>
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_storage_expansion_recovery.py", line 24, in <module>
+    SPEC.loader.exec_module(deposit)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_storage_deposit_recovery.py", line 24, in <module>
+    SPEC.loader.exec_module(base)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_skill_allocation_recovery.py", line 22, in <module>
+    import check_first_skill_live as first
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_first_skill_live.py", line 19, in <module>
+    import check_beginner_reward as reward
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_beginner_reward.py", line 21, in <module>
+    import check_growth_reentry as growth
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_growth_reentry.py", line 20, in <module>
+    previous = importlib.util.module_from_spec(spec); spec.loader.exec_module(previous)
+                                                      ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "<frozen importlib._bootstrap_external>", line 755, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 892, in get_code
+  File "<frozen importlib._bootstrap_external>", line 950, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_beginner_growth.py'
+
+----------------------------------------------------------------------
+Ran 0 tests in 2.288s
+
+FAILED (errors=1)
+
+
+======================================================================
+FAIL: test_current_proof_source_drift_is_rejected_before_external_access (test_refined_evasion_save.RefinedEvasionSave.test_current_proof_source_drift_is_rejected_before_external_access)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1228/lrmm-web/tests/unit/_historical_evasion_save.py", line 138, in run
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : setUpClass (test_refined_evasion_save.RefinedEvasionSave) ... ERROR
+
+======================================================================
+ERROR: setUpClass (test_refined_evasion_save.RefinedEvasionSave)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/unit/test_refined_evasion_save.py", line 46, in setUpClass
+    cls.expected,cls.prepared,cls.files=m.evasion_expectation(cls.src)
+                                        ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_enchant_result_save.py", line 897, in evasion_expectation
+    _evasion_cross(acq,r,astates,states,art,runtime,code['var/t1201_cross_entry.py'],files,helpers)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_enchant_result_save.py", line 838, in _evasion_cross
+    module=types.ModuleType('evasion_pure_cross');exec(compile(ast.Module(body=nodes,type_ignores=[]),'archived-t1201-cross','exec'),module.__dict__)
+                                                  ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "archived-t1201-cross", line 9, in <module>
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_storage_expansion_recovery.py", line 24, in <module>
+    SPEC.loader.exec_module(deposit)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_storage_deposit_recovery.py", line 24, in <module>
+    SPEC.loader.exec_module(base)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_skill_allocation_recovery.py", line 22, in <module>
+    import check_first_skill_live as first
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_first_skill_live.py", line 19, in <module>
+    import check_beginner_reward as reward
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_beginner_reward.py", line 21, in <module>
+    import check_growth_reentry as growth
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_growth_reentry.py", line 20, in <module>
+    previous = importlib.util.module_from_spec(spec); spec.loader.exec_module(previous)
+                                                      ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "<frozen importlib._bootstrap_external>", line 755, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 892, in get_code
+  File "<frozen importlib._bootstrap_external>", line 950, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_beginner_growth.py'
+
+----------------------------------------------------------------------
+Ran 0 tests in 2.290s
+
+FAILED (errors=1)
+
+
+======================================================================
+FAIL: test_extra_replay_request_and_wrong_budget_rejected (test_refined_evasion_save.RefinedEvasionSave.test_extra_replay_request_and_wrong_budget_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1228/lrmm-web/tests/unit/_historical_evasion_save.py", line 138, in run
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : setUpClass (test_refined_evasion_save.RefinedEvasionSave) ... ERROR
+
+======================================================================
+ERROR: setUpClass (test_refined_evasion_save.RefinedEvasionSave)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/unit/test_refined_evasion_save.py", line 46, in setUpClass
+    cls.expected,cls.prepared,cls.files=m.evasion_expectation(cls.src)
+                                        ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_enchant_result_save.py", line 897, in evasion_expectation
+    _evasion_cross(acq,r,astates,states,art,runtime,code['var/t1201_cross_entry.py'],files,helpers)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_enchant_result_save.py", line 838, in _evasion_cross
+    module=types.ModuleType('evasion_pure_cross');exec(compile(ast.Module(body=nodes,type_ignores=[]),'archived-t1201-cross','exec'),module.__dict__)
+                                                  ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "archived-t1201-cross", line 9, in <module>
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_storage_expansion_recovery.py", line 24, in <module>
+    SPEC.loader.exec_module(deposit)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_storage_deposit_recovery.py", line 24, in <module>
+    SPEC.loader.exec_module(base)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_skill_allocation_recovery.py", line 22, in <module>
+    import check_first_skill_live as first
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_first_skill_live.py", line 19, in <module>
+    import check_beginner_reward as reward
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_beginner_reward.py", line 21, in <module>
+    import check_growth_reentry as growth
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_growth_reentry.py", line 20, in <module>
+    previous = importlib.util.module_from_spec(spec); spec.loader.exec_module(previous)
+                                                      ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "<frozen importlib._bootstrap_external>", line 755, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 892, in get_code
+  File "<frozen importlib._bootstrap_external>", line 950, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_beginner_growth.py'
+
+----------------------------------------------------------------------
+Ran 0 tests in 2.304s
+
+FAILED (errors=1)
+
+
+======================================================================
+FAIL: test_fixed_evidence_drift_and_input_mismatch_precede_external_access (test_refined_evasion_save.RefinedEvasionSave.test_fixed_evidence_drift_and_input_mismatch_precede_external_access)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1228/lrmm-web/tests/unit/_historical_evasion_save.py", line 138, in run
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : setUpClass (test_refined_evasion_save.RefinedEvasionSave) ... ERROR
+
+======================================================================
+ERROR: setUpClass (test_refined_evasion_save.RefinedEvasionSave)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/unit/test_refined_evasion_save.py", line 46, in setUpClass
+    cls.expected,cls.prepared,cls.files=m.evasion_expectation(cls.src)
+                                        ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_enchant_result_save.py", line 897, in evasion_expectation
+    _evasion_cross(acq,r,astates,states,art,runtime,code['var/t1201_cross_entry.py'],files,helpers)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_enchant_result_save.py", line 838, in _evasion_cross
+    module=types.ModuleType('evasion_pure_cross');exec(compile(ast.Module(body=nodes,type_ignores=[]),'archived-t1201-cross','exec'),module.__dict__)
+                                                  ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "archived-t1201-cross", line 9, in <module>
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_storage_expansion_recovery.py", line 24, in <module>
+    SPEC.loader.exec_module(deposit)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_storage_deposit_recovery.py", line 24, in <module>
+    SPEC.loader.exec_module(base)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_skill_allocation_recovery.py", line 22, in <module>
+    import check_first_skill_live as first
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_first_skill_live.py", line 19, in <module>
+    import check_beginner_reward as reward
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_beginner_reward.py", line 21, in <module>
+    import check_growth_reentry as growth
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_growth_reentry.py", line 20, in <module>
+    previous = importlib.util.module_from_spec(spec); spec.loader.exec_module(previous)
+                                                      ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "<frozen importlib._bootstrap_external>", line 755, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 892, in get_code
+  File "<frozen importlib._bootstrap_external>", line 950, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_beginner_growth.py'
+
+----------------------------------------------------------------------
+Ran 0 tests in 2.297s
+
+FAILED (errors=1)
+
+
+======================================================================
+FAIL: test_fixed_rows_complete_socket_mapping_and_precise_serial (test_refined_evasion_save.RefinedEvasionSave.test_fixed_rows_complete_socket_mapping_and_precise_serial)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1228/lrmm-web/tests/unit/_historical_evasion_save.py", line 138, in run
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : setUpClass (test_refined_evasion_save.RefinedEvasionSave) ... ERROR
+
+======================================================================
+ERROR: setUpClass (test_refined_evasion_save.RefinedEvasionSave)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/unit/test_refined_evasion_save.py", line 46, in setUpClass
+    cls.expected,cls.prepared,cls.files=m.evasion_expectation(cls.src)
+                                        ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_enchant_result_save.py", line 897, in evasion_expectation
+    _evasion_cross(acq,r,astates,states,art,runtime,code['var/t1201_cross_entry.py'],files,helpers)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_enchant_result_save.py", line 838, in _evasion_cross
+    module=types.ModuleType('evasion_pure_cross');exec(compile(ast.Module(body=nodes,type_ignores=[]),'archived-t1201-cross','exec'),module.__dict__)
+                                                  ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "archived-t1201-cross", line 9, in <module>
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_storage_expansion_recovery.py", line 24, in <module>
+    SPEC.loader.exec_module(deposit)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_storage_deposit_recovery.py", line 24, in <module>
+    SPEC.loader.exec_module(base)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_skill_allocation_recovery.py", line 22, in <module>
+    import check_first_skill_live as first
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_first_skill_live.py", line 19, in <module>
+    import check_beginner_reward as reward
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_beginner_reward.py", line 21, in <module>
+    import check_growth_reentry as growth
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_growth_reentry.py", line 20, in <module>
+    previous = importlib.util.module_from_spec(spec); spec.loader.exec_module(previous)
+                                                      ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "<frozen importlib._bootstrap_external>", line 755, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 892, in get_code
+  File "<frozen importlib._bootstrap_external>", line 950, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_beginner_growth.py'
+
+----------------------------------------------------------------------
+Ran 0 tests in 2.337s
+
+FAILED (errors=1)
+
+
+======================================================================
+FAIL: test_only_reviewed_duplicate_labels_and_normal_success (test_refined_evasion_save.RefinedEvasionSave.test_only_reviewed_duplicate_labels_and_normal_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1228/lrmm-web/tests/unit/_historical_evasion_save.py", line 138, in run
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : setUpClass (test_refined_evasion_save.RefinedEvasionSave) ... ERROR
+
+======================================================================
+ERROR: setUpClass (test_refined_evasion_save.RefinedEvasionSave)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/unit/test_refined_evasion_save.py", line 46, in setUpClass
+    cls.expected,cls.prepared,cls.files=m.evasion_expectation(cls.src)
+                                        ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_enchant_result_save.py", line 897, in evasion_expectation
+    _evasion_cross(acq,r,astates,states,art,runtime,code['var/t1201_cross_entry.py'],files,helpers)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_enchant_result_save.py", line 838, in _evasion_cross
+    module=types.ModuleType('evasion_pure_cross');exec(compile(ast.Module(body=nodes,type_ignores=[]),'archived-t1201-cross','exec'),module.__dict__)
+                                                  ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "archived-t1201-cross", line 9, in <module>
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_storage_expansion_recovery.py", line 24, in <module>
+    SPEC.loader.exec_module(deposit)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_storage_deposit_recovery.py", line 24, in <module>
+    SPEC.loader.exec_module(base)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_skill_allocation_recovery.py", line 22, in <module>
+    import check_first_skill_live as first
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_first_skill_live.py", line 19, in <module>
+    import check_beginner_reward as reward
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_beginner_reward.py", line 21, in <module>
+    import check_growth_reentry as growth
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_growth_reentry.py", line 20, in <module>
+    previous = importlib.util.module_from_spec(spec); spec.loader.exec_module(previous)
+                                                      ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "<frozen importlib._bootstrap_external>", line 755, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 892, in get_code
+  File "<frozen importlib._bootstrap_external>", line 950, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_beginner_growth.py'
+
+----------------------------------------------------------------------
+Ran 0 tests in 2.307s
+
+FAILED (errors=1)
+
+
+======================================================================
+FAIL: test_wrong_body_missing_packet_partial_receipt_and_middle_asset_rejected (test_refined_evasion_save.RefinedEvasionSave.test_wrong_body_missing_packet_partial_receipt_and_middle_asset_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1228/lrmm-web/tests/unit/_historical_evasion_save.py", line 138, in run
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : setUpClass (test_refined_evasion_save.RefinedEvasionSave) ... ERROR
+
+======================================================================
+ERROR: setUpClass (test_refined_evasion_save.RefinedEvasionSave)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/unit/test_refined_evasion_save.py", line 46, in setUpClass
+    cls.expected,cls.prepared,cls.files=m.evasion_expectation(cls.src)
+                                        ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_enchant_result_save.py", line 897, in evasion_expectation
+    _evasion_cross(acq,r,astates,states,art,runtime,code['var/t1201_cross_entry.py'],files,helpers)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_enchant_result_save.py", line 838, in _evasion_cross
+    module=types.ModuleType('evasion_pure_cross');exec(compile(ast.Module(body=nodes,type_ignores=[]),'archived-t1201-cross','exec'),module.__dict__)
+                                                  ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "archived-t1201-cross", line 9, in <module>
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_storage_expansion_recovery.py", line 24, in <module>
+    SPEC.loader.exec_module(deposit)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_storage_deposit_recovery.py", line 24, in <module>
+    SPEC.loader.exec_module(base)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tests/browser/test_skill_allocation_recovery.py", line 22, in <module>
+    import check_first_skill_live as first
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_first_skill_live.py", line 19, in <module>
+    import check_beginner_reward as reward
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_beginner_reward.py", line 21, in <module>
+    import check_growth_reentry as growth
+  File "/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_growth_reentry.py", line 20, in <module>
+    previous = importlib.util.module_from_spec(spec); spec.loader.exec_module(previous)
+                                                      ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "<frozen importlib._bootstrap_external>", line 755, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 892, in get_code
+  File "<frozen importlib._bootstrap_external>", line 950, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/lrmm-877-proof-mpt4_12i/tools/check_beginner_growth.py'
+
+----------------------------------------------------------------------
+Ran 0 tests in 2.306s
+
+FAILED (errors=1)
+
+
+----------------------------------------------------------------------
+Ran 9 tests in 22.294s
+
+FAILED (failures=9)

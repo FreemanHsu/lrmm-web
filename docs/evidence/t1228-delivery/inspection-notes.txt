@@ -1,0 +1,4 @@
+原主库setUpClass因当前合法源码漂移拒绝，original-main-failure.log完整保留。
+本修正tests-01: 临时根首次只铺gateway/browser导致CROSS间接导入缺check_first_skill_live，全部9项失败；现补T1215原source map所证10个tools依赖，逐SHA验证，当前save tool仍直接在测。没有mock源门或跳过检查。
+tests-02: T1215 map未登记spec_from_file_location动态载入的check_beginner_growth等，缺模块导致9项setup失败。root明确授权只读固定59ff1ed4 tools历史树补齐；只复制有界regular .py，已列10项核原SHA，未列闭包明确另记git来源，不倒填历史实测。两轮失败均保留。
+tests-03: 纯compare_inventory读取另有代码SHA pin的t489-timed-profile-source.json，初临时根漏此静态数据；现从已逐SHA核过的归档browser代码AST读取DURATION_PINS，复制唯一该配置再核SHA。未放宽timer或断言。
