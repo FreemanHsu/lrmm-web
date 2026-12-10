@@ -32,13 +32,13 @@ class RefinedAttackModelTests(unittest.TestCase):
         expected = dict(profile_id='refined-attack-stone-876-v1', material_item=876,
                         target_items=[201, 5910], quantity=1, option=2, option_level=1, random=False)
         self.assertEqual(enchant_capability(876), expected)
-        self.assertEqual([p['material_item'] for p in enchant_capabilities()['profiles']], [875, 311, 319, 876, 877, 878])
+        self.assertEqual([p['material_item'] for p in enchant_capabilities()['profiles']], [875, 311, 319, 876, 877, 878, 879])
         public = enchant_capability(876)
         public['target_items'].clear()
         self.assertEqual(enchant_capability(876), expected)
         for count in (1, 2, 999):
             self.assertTrue(ordinary_record(record(876, 17, count), 17, True))
-        for bad in (True, 876.0, '876', 879):
+        for bad in (True, 876.0, '876', 880):
             with self.assertRaises(ValueError):
                 enchant_capability(bad)
         for target in (170, 876, 202):
