@@ -10,6 +10,7 @@ from gameplay import inventory_entry,inventory_delta,ground_entry,attack_request
 from equipment import equipment_event
 from skills import skill_list,skill_points
 from skill_packet_capture import skill_capture
+from battle_feedback import decode_battle_feedback
 from skill_cast import skill_broadcast
 from skill_learning import learned_skill
 from shop import gold_update
@@ -365,6 +366,26 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     self.observe_pet_revive_scroll(body,before,after,gold,gold,inventory_before=inventory,inventory_after=self.world['inventory'])
    self.publish_pet_revive_quotes()
   return parsed
+ def observe_battle_feedback(self,body,t):
+  # Notifications only: no asset mutation, intent completion, or recovery.
+  try:feedback=decode_battle_feedback(body)
+  except ValueError:
+   self.emit('battle_feedback_ignored',opcode=body[0],bytes=len(body));return
+  if self.capture_packets:
+   with (RUNTIME/'transition-packets.ndjson').open('a')as f:
+    f.write(json.dumps({'epoch':self.epoch,'received_ms':t,'data':body.hex()})+'\n')
+  if (self.phase!='online' or self.ready is not True or not self.world
+      or not self._owner_pet_current() or self.owner_pets is None
+      or self.pet_snapshot.complete is not True):return
+  snapshot=self.owner_pets.snapshot()
+  if snapshot['epoch']!=self.epoch:return
+  if feedback['kind']=='pet_level_limit':
+   slot=feedback['active_slot'];record=snapshot['records'].get(f'0:{slot}')
+   if record is None:return
+   view=record['projection']['view']
+   if view['storage']!=0 or view['slot']!=slot:return
+   feedback={**feedback,'resource':view['resource'],'generation':record['generation'],'name':view['name']}
+  self.emit('battle_feedback',entry_generation=self.entry_generation,received_ms=t,feedback=feedback)
  def emit(self,kind,**data):return super().emit(kind,epoch=self.epoch,**data)
  def set_phase(self,phase,**data):
   if phase!='online':self.invalidate_quest_handoff()
@@ -541,6 +562,8 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     return
   self.skill_rx_seq+=1
   self.observe_return_scroll_packet(b)
+  if b[0] in (0x92,0x5f):
+   self.observe_battle_feedback(b,t);return
   # Non-authentication fixtures for reproducible map/visibility parser checks.
   if self.capture_packets:
    safe_skill=skill_capture(b,fireball_level=self.fireball_capture_level(b),snatcher_level=self.owner_snatcher_capture_level(b))

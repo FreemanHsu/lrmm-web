@@ -1,3 +1,7 @@
+# T1600 当前战斗反馈接口
+
+[T1600](tasks/T1600-battle-feedback.md)：独立battle_feedback事件携当前entry与嵌套feedback；92仅当前活动宠提示，5F仅两个原u8的159/51音效选择，绝不添加资产或代替收据。原合法短包精确捕获，坏形只opcode/bytes；页面当前流/epoch/entry/宠代次门和静音/迟Audio/BFCache清理。覆盖此前未支持两opcode的状态；907历史payload仍缺失。
+
 # 普通party72位置桥与写前短候选 · T1576/77
 
 ## T1592 完成态远端可见性尾（覆盖T1586单6C范围）

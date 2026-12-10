@@ -31,6 +31,8 @@ if __name__ == '__main__':
     build_owner_shield(CLIENT, OUT/'owner-shield')
     from build_world_map_assets import build as build_world_map
     build_world_map(CLIENT, OUT/'world-map')
+    from build_drop_notice_assets import build as build_drop_notice
+    build_drop_notice(CLIENT, OUT/'drop-notice')
     from build_map_bgm_assets import build as build_map_bgm
     build_map_bgm(CLIENT, OUT/'map-bgm')
     from build_forest_attached_effect import build_forest_attached_effect

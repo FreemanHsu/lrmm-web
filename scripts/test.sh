@@ -6,6 +6,7 @@ if [ -z "$python_bin" ]; then
   if [ -x .venv/bin/python ]; then python_bin=.venv/bin/python; else python_bin=python3; fi
 fi
 "$python_bin" -m unittest discover -s tests/unit -v
+node --test tests/js/test_battle_feedback.js
 node tests/js/test_live_connection.js
 node tests/js/test_hard_reload_resume.js
 node tests/js/test_move_ui_notification.js

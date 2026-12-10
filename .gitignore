@@ -119,3 +119,5 @@ web/*
 !web/owner-pet-positive-ui.js
 
 !web/member-marquee.js
+
+!web/battle-feedback.js
