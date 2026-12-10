@@ -11,17 +11,24 @@ import synergy_upgrade_assets as a
 from test_equipment_intent import record,delta,full
 from owner_pet_session import _rows
 from pet_lifecycle import PetLifecycle
-from synergy_upgrade import SynergyUpgrade,synergy_capability,synergy_result
+from synergy_upgrade import SynergyUpgrade,synergy_capability,synergy_capabilities,synergy_result
 from equipment_intent import EquipmentIntent
 
 
-def fresh():
+def fresh(*,material_item=1018):
+    mode=a.synergy_mode(material_item)
     s=old.fixture();s['map']=s['world']['map']='057'
     s['world']['map_collision']['map']='057'
     s['world']['player']['effects']=[]
     s['world']['skill_effects']['effects']=[]
     s['world']['skill_effects']['known_absent']=[]
     s['synergy_upgrade_capability']=synergy_capability()
+    if material_item==1027:
+        s['synergy_upgrade_capabilities']=synergy_capabilities()
+        s['equipment_capabilities']['items']['9003']=deepcopy(mode['equipment_capability'])
+        # Explicit synthetic next-mode baseline; preserve the previous family's assets.
+        s['world']['inventory']['pocket']['14']['count']=93
+        s['world']['inventory']['equipment']['6']['synergy_level']=25
     s['equipment_operation']=None;s['world']['inventory_operation']=None
     s['world']['inventory_previous']=None
     s['packet_counts']={'zone:send:100':1,'zone:send:105':1}
@@ -32,21 +39,22 @@ def _rows_for(before,packets):
     return [dict(epoch=before['epoch'],received_ms=before['bridge_ms']+100*(i+1),data=b.hex()) for i,b in enumerate(packets)]
 
 
-def equipment(before,kind):
+def equipment(before,kind,*,material_item=1018):
+    mode=a.synergy_mode(material_item);equipment_slot=mode['equipment_slot']
     after=deepcopy(before);inv=before['world']['inventory'];actor=before['world']['player']['entity_id']
     slot=(next(i for i in range(80) if str(i) not in inv['pocket']) if kind=='unequip' else
-          next(r['slot']for r in inv['pocket'].values()if r['item']==9004))
-    item=inv['equipment']['6'] if kind=='unequip' else inv['pocket'][str(slot)]
-    body=dict(epoch=before['epoch'],equipment_slot=6,expected_item=deepcopy(item),request_id='synthetic-'+kind)
+          next(r['slot']for r in inv['pocket'].values()if r['item']==mode['target_item']))
+    item=inv['equipment'][str(equipment_slot)] if kind=='unequip' else inv['pocket'][str(slot)]
+    body=dict(epoch=before['epoch'],equipment_slot=equipment_slot,expected_item=deepcopy(item),request_id='synthetic-'+kind)
     if kind=='equip':body['pocket_slot']=slot
-    model=EquipmentIntent(kind,body['request_id'],before['epoch'],actor=actor,pocket_slot=slot if kind=='equip' else None,equipment_slot=6,inventory=inv,sequence=0)
-    p=after['world']['player'];p['stats'][1]+=(-11 if kind=='unequip' else 13)
+    model=EquipmentIntent(kind,body['request_id'],before['epoch'],actor=actor,pocket_slot=slot if kind=='equip' else None,equipment_slot=equipment_slot,inventory=inv,sequence=0)
+    p=after['world']['player'];p['stats'][1]+=((-11 if kind=='unequip' else 13) if material_item==1018 else (-5 if kind=='unequip' else 9))
     p['stats'][10]-=2;p['hp']=p['stats'][10];p['budget']+=(-1 if kind=='unequip' else 1)
     p['appearance']+=(-1 if kind=='unequip' else 2);after['latest'][0]['budget']=p['budget']
     packets=[delta(slot,dict(item,slot=slot) if kind=='unequip' else None),
              b'\xbc\x03'+struct.pack('<14H',*p['stats'])+struct.pack('<HB',p['free_points'],p['budget']),
-             struct.pack('<BHHBB',0x8b,actor,p['appearance'],6,0) if kind=='unequip' else
-             struct.pack('<BHB',0x8a,actor,6)+record(item)+struct.pack('<H',p['appearance'])]
+             struct.pack('<BHHBB',0x8b,actor,p['appearance'],equipment_slot,0) if kind=='unequip' else
+             struct.pack('<BHB',0x8a,actor,equipment_slot)+record(item)+struct.pack('<H',p['appearance'])]
     replay=deepcopy(inv)
     for seq,b in enumerate(packets,1):
         post=a._put(replay,b,actor);model.observe(b,before['epoch'],seq,inventory_before=replay,inventory_after=post);replay=post
@@ -57,14 +65,15 @@ def equipment(before,kind):
     return after,dict(kind=kind,before=deepcopy(before),after=deepcopy(after),body=body,receipt=deepcopy(receipt)),_rows_for(before,packets)
 
 
-def upgrade(before,code=0):
+def upgrade(before,code=0,*,material_item=1018):
+    mode=a.synergy_mode(material_item)
     after=deepcopy(before);pocket=after['world']['inventory']['pocket']
-    material=next(r for r in pocket.values() if r['item']==1018);target=next(r for r in pocket.values()if r['item']==9004)
+    material=next(r for r in pocket.values() if r['item']==material_item);target=next(r for r in pocket.values()if r['item']==mode['target_item'])
     ms,ts=material['slot'],target['slot']
     body=dict(epoch=before['epoch'],request_id='synthetic-upgrade',material_slot=ms,expected_material=deepcopy(material),target_slot=ts,expected_target=deepcopy(target))
     model=SynergyUpgrade(body['request_id'],ms,material,ts,target,pocket)
     packets=[bytes((0xc4,code,2,ts))];model.observe_result(pocket,synergy_result(packets[0]))
-    if code in (0,2):
+    if code in (0,2) and model.public()['status']!='conflict':
         expected=model.public()['expected_after']
         for slot,item in ((ms,expected['material']),(ts,expected['target'])):
             if item is None:pocket.pop(str(slot),None)
@@ -75,9 +84,10 @@ def upgrade(before,code=0):
     return after,dict(kind='synergy_upgrade',before=deepcopy(before),after=deepcopy(after),body=body,receipt=deepcopy(receipt)),_rows_for(before,packets)
 
 
-def chain(code=0):
-    base=fresh();one,r1,rows=equipment(base,'unequip');two,r2,rr=upgrade(one,code);rows+=rr
-    three,r3,rr=equipment(two,'equip');rows+=rr
+def chain(code=0,*,material_item=1018):
+    base=fresh(material_item=material_item);one,r1,rows=equipment(base,'unequip',material_item=material_item)
+    two,r2,rr=upgrade(one,code,material_item=material_item);rows+=rr
+    three,r3,rr=equipment(two,'equip',material_item=material_item);rows+=rr
     return base,three,[r1,r2,r3],rows
 
 
