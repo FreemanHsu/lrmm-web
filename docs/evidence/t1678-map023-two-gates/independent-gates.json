@@ -1,0 +1,1201 @@
+[
+  {
+    "index": 17,
+    "before_epoch": 929,
+    "after_epoch": 930,
+    "before_map": "003",
+    "after_map": "006",
+    "proof": {
+      "kind": "gate_route72",
+      "old_tail": [
+        {
+          "epoch": 929,
+          "received_ms": 2371416424.485166,
+          "data": "6d6885"
+        },
+        {
+          "epoch": 929,
+          "received_ms": 2371416426.442166,
+          "data": "78c080025a365331aadee71f"
+        },
+        {
+          "epoch": 929,
+          "received_ms": 2371416670.287666,
+          "data": "78b280025b375a3bcadfe71f"
+        },
+        {
+          "epoch": 929,
+          "received_ms": 2371416908.133916,
+          "data": "754b25451eb8e0e71f"
+        },
+        {
+          "epoch": 929,
+          "received_ms": 2371417061.182333,
+          "data": "6d9085"
+        },
+        {
+          "epoch": 929,
+          "received_ms": 2371417376.570208,
+          "data": "6da085"
+        },
+        {
+          "epoch": 929,
+          "received_ms": 2371418236.183083,
+          "data": "78c1800239223c21e3e5e71f"
+        },
+        {
+          "epoch": 929,
+          "received_ms": 2371418367.417875,
+          "data": "789b80025c2f60326ae6e71f"
+        },
+        {
+          "epoch": 929,
+          "received_ms": 2371418548.828791,
+          "data": "6ad184a20a003136030000000000001400140004"
+        },
+        {
+          "epoch": 929,
+          "received_ms": 2371418551.952083,
+          "data": "6c9c80a20a003533302e5ce5e71f030000000000001400140001"
+        },
+        {
+          "epoch": 929,
+          "received_ms": 2371418554.822208,
+          "data": "6d0086"
+        },
+        {
+          "epoch": 929,
+          "received_ms": 2371418557.488916,
+          "data": "6dd884"
+        },
+        {
+          "epoch": 929,
+          "received_ms": 2371418559.777708,
+          "data": "6d7885"
+        },
+        {
+          "epoch": 929,
+          "received_ms": 2371418562.170875,
+          "data": "6afe84a20a003228030000000000001400140001"
+        },
+        {
+          "epoch": 929,
+          "received_ms": 2371418564.215125,
+          "data": "6ae485220e00352d030000000000001400140003"
+        },
+        {
+          "epoch": 929,
+          "received_ms": 2371418566.646791,
+          "data": "770804"
+        },
+        {
+          "epoch": 929,
+          "received_ms": 2371418672.1205,
+          "data": "78c180023a213a219de7e71f"
+        },
+        {
+          "epoch": 929,
+          "received_ms": 2371418771.768166,
+          "data": "78bc8002352d3b2d00e8e71f"
+        },
+        {
+          "epoch": 929,
+          "received_ms": 2371418852.580708,
+          "data": "6cc080220e005733533151e8e71f030000000000001400140004"
+        },
+        {
+          "epoch": 929,
+          "received_ms": 2371419163.154666,
+          "data": "6dd084"
+        },
+        {
+          "epoch": 929,
+          "received_ms": 2371419165.660708,
+          "data": "6de084"
+        },
+        {
+          "epoch": 929,
+          "received_ms": 2371419167.694333,
+          "data": "6d0086"
+        },
+        {
+          "epoch": 929,
+          "received_ms": 2371419169.566958,
+          "data": "770803"
+        },
+        {
+          "epoch": 929,
+          "received_ms": 2371419577.236041,
+          "data": "b0"
+        }
+      ],
+      "transition": {
+        "from_map": "003",
+        "started_ms": 2371419577.236041,
+        "previous_epoch": 929,
+        "new_zone_connection": true,
+        "to_map": "006",
+        "cell": [
+          62,
+          216
+        ],
+        "epoch": 930,
+        "completed_ms": 2371419864.318291
+      },
+      "handoff": true,
+      "entry": {
+        "epoch": 930,
+        "raw_count": 13,
+        "player66": {
+          "entity_id": 22,
+          "name": "1707120702",
+          "type": 0,
+          "cell": [
+            62,
+            216
+          ],
+          "level": 20,
+          "gold": 8004624,
+          "experience": "65939",
+          "base_experience": "65136",
+          "next_experience": "81751",
+          "free_points": 74,
+          "nickname": 1,
+          "budget": 4,
+          "stats": [
+            0,
+            17,
+            5,
+            15,
+            5,
+            3,
+            3,
+            1,
+            5,
+            0,
+            73,
+            15,
+            73,
+            15
+          ],
+          "color": 22176,
+          "appearance": 0,
+          "guild": {
+            "id": 0,
+            "name": "",
+            "rank": 0
+          },
+          "effects": []
+        },
+        "roster": {
+          "1:0": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a007400210002000002380078f33d030001000000000000000000000000000000000000",
+          "1:1": "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001400292001000000000070fe000000000000573f0100000000000300001c001000280030000400040005000f000c00b6003a00b6003a000400d2dab3b078f33d030000000000000000000000000000000000000000",
+          "1:2": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b078f33d030000000000000000000000000000000000000000",
+          "1:3": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b078f33d030000000000000000000000000000000000000000",
+          "1:4": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b078f33d030000000000000000000000000000000000000000",
+          "1:5": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b078f33d030000000000000000000000000000000000000000"
+        },
+        "full_entry": true,
+        "filtered_entry_raw_count": 13,
+        "remote_visibility": {
+          "entities": {},
+          "entity_generation": 0,
+          "events": [],
+          "proved78": [],
+          "visibility_only": true,
+          "owner_or_pet_projection_changed": false
+        }
+      },
+      "rx_counter_baseline": {
+        "login:send:10": 1,
+        "login:receive:11": 1,
+        "login:send:21": 1,
+        "login:receive:22": 1,
+        "login:send:27": 1,
+        "login:receive:28": 1,
+        "manager:send:0": 1,
+        "manager:receive:7": 1,
+        "manager:receive:0": 1,
+        "manager:send:2": 1,
+        "manager:receive:2": 1,
+        "manager:receive:9": 1,
+        "manager:send:6": 1,
+        "manager:receive:6": 1,
+        "zone:receive:101": 1,
+        "zone:send:100": 1,
+        "zone:receive:102": 1,
+        "zone:receive:67": 1,
+        "zone:receive:103": 6,
+        "zone:receive:104": 1,
+        "zone:receive:74": 1,
+        "zone:receive:70": 1,
+        "zone:receive:68": 1,
+        "zone:receive:206": 1,
+        "zone:send:105": 1,
+        "zone:receive:106": 37,
+        "zone:receive:108": 48,
+        "zone:receive:120": 224,
+        "zone:receive:109": 81,
+        "zone:send:114": 16,
+        "zone:receive:117": 17,
+        "zone:receive:119": 20,
+        "zone:send:None": 2,
+        "zone:receive:176": 1
+      },
+      "b1_payload_verified": false,
+      "uncaptured_entry_opcodes": [
+        206,
+        177,
+        101
+      ],
+      "owner_vitals_equal_at_new66": true,
+      "epoch": 930,
+      "full_assets_verified": true,
+      "ownership_adopted": false,
+      "persistence_verified": false,
+      "server_arrival_verified": false,
+      "body": {
+        "actors": [
+          {
+            "slot": 0,
+            "generation": 0,
+            "target": [
+              69,
+              30
+            ]
+          }
+        ],
+        "epoch": 929
+      },
+      "request": {
+        "path": "/api/move",
+        "body": {
+          "epoch": 929,
+          "actors": [
+            {
+              "slot": 0,
+              "generation": 0,
+              "target": [
+                69,
+                30
+              ]
+            }
+          ]
+        },
+        "http_status": 200
+      },
+      "geometry": {
+        "local_start": [
+          75,
+          37
+        ],
+        "local_path": [
+          [
+            75,
+            37
+          ],
+          [
+            74,
+            36
+          ],
+          [
+            73,
+            35
+          ],
+          [
+            72,
+            34
+          ],
+          [
+            71,
+            33
+          ],
+          [
+            70,
+            32
+          ],
+          [
+            70,
+            31
+          ],
+          [
+            69,
+            30
+          ]
+        ],
+        "reported_path": [
+          [
+            82,
+            45
+          ],
+          [
+            81,
+            44
+          ],
+          [
+            80,
+            43
+          ],
+          [
+            79,
+            42
+          ],
+          [
+            78,
+            41
+          ],
+          [
+            77,
+            40
+          ],
+          [
+            76,
+            39
+          ],
+          [
+            75,
+            38
+          ],
+          [
+            74,
+            37
+          ],
+          [
+            73,
+            36
+          ],
+          [
+            72,
+            35
+          ],
+          [
+            71,
+            34
+          ],
+          [
+            70,
+            33
+          ],
+          [
+            69,
+            32
+          ],
+          [
+            69,
+            31
+          ],
+          [
+            69,
+            30
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "index": 39,
+    "before_epoch": 930,
+    "after_epoch": 931,
+    "before_map": "006",
+    "after_map": "023",
+    "proof": {
+      "kind": "gate_route72",
+      "old_tail": [
+        {
+          "epoch": 930,
+          "received_ms": 2371654156.885083,
+          "data": "78118002cfb6cab7747feb1f"
+        },
+        {
+          "epoch": 930,
+          "received_ms": 2371654432.98225,
+          "data": "781f8002dcb7d6bb8b80eb1f"
+        },
+        {
+          "epoch": 930,
+          "received_ms": 2371654837.666625,
+          "data": "78158002dda3dda31782eb1f"
+        },
+        {
+          "epoch": 930,
+          "received_ms": 2371655000.269,
+          "data": "78098002dcb6dcb6c382eb1f"
+        },
+        {
+          "epoch": 930,
+          "received_ms": 2371655921.508666,
+          "data": "781a8002d2b3ceaf5986eb1f"
+        },
+        {
+          "epoch": 930,
+          "received_ms": 2371656002.193458,
+          "data": "78008002ceb3d1adaa86eb1f"
+        },
+        {
+          "epoch": 930,
+          "received_ms": 2371656218.961458,
+          "data": "780f8002c9bec4c58387eb1f"
+        },
+        {
+          "epoch": 930,
+          "received_ms": 2371657056.963583,
+          "data": "6d7880"
+        },
+        {
+          "epoch": 930,
+          "received_ms": 2371657318.495041,
+          "data": "781f8002d5bad5bace8beb1f"
+        },
+        {
+          "epoch": 930,
+          "received_ms": 2371657796.266583,
+          "data": "75dfb6e6b6ab8deb1f"
+        },
+        {
+          "epoch": 930,
+          "received_ms": 2371657839.801583,
+          "data": "78048002cda6cdacd88deb1f"
+        },
+        {
+          "epoch": 930,
+          "received_ms": 2371657966.696916,
+          "data": "6d2080"
+        },
+        {
+          "epoch": 930,
+          "received_ms": 2371657968.72725,
+          "data": "6d8880"
+        },
+        {
+          "epoch": 930,
+          "received_ms": 2371657970.474041,
+          "data": "771c16"
+        },
+        {
+          "epoch": 930,
+          "received_ms": 2371658290.885791,
+          "data": "78158002dda3e4a29a8feb1f"
+        },
+        {
+          "epoch": 930,
+          "received_ms": 2371658343.882125,
+          "data": "6dd080"
+        },
+        {
+          "epoch": 930,
+          "received_ms": 2371658397.424583,
+          "data": "78098002dcb6d8b20690eb1f"
+        },
+        {
+          "epoch": 930,
+          "received_ms": 2371658650.904333,
+          "data": "781b8002d6b7dabb0291eb1f"
+        },
+        {
+          "epoch": 930,
+          "received_ms": 2371658728.564083,
+          "data": "78158002dda2dda25491eb1f"
+        },
+        {
+          "epoch": 930,
+          "received_ms": 2371659317.487458,
+          "data": "b0"
+        }
+      ],
+      "transition": {
+        "from_map": "006",
+        "started_ms": 2371659317.487458,
+        "previous_epoch": 930,
+        "to_map": "023",
+        "cell": [
+          32,
+          172
+        ],
+        "epoch": 931,
+        "completed_ms": 2371659431.75125
+      },
+      "handoff": false,
+      "entry": {
+        "epoch": 931,
+        "raw_count": 23,
+        "player66": {
+          "entity_id": 22,
+          "name": "1707120702",
+          "type": 0,
+          "cell": [
+            32,
+            172
+          ],
+          "level": 20,
+          "gold": 8004624,
+          "experience": "65939",
+          "base_experience": "65136",
+          "next_experience": "81751",
+          "free_points": 74,
+          "nickname": 1,
+          "budget": 4,
+          "stats": [
+            0,
+            17,
+            5,
+            15,
+            5,
+            3,
+            3,
+            1,
+            5,
+            0,
+            73,
+            15,
+            73,
+            15
+          ],
+          "color": 22176,
+          "appearance": 0,
+          "guild": {
+            "id": 0,
+            "name": "",
+            "rank": 0
+          },
+          "effects": []
+        },
+        "roster": {
+          "1:0": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a007400210002000002380078f33d030001000000000000000000000000000000000000",
+          "1:1": "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001400292001000000000070fe000000000000573f0100000000000300001c001000280030000400040005000f000c00b6003a00b6003a000400d2dab3b078f33d030000000000000000000000000000000000000000",
+          "1:2": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b078f33d030000000000000000000000000000000000000000",
+          "1:3": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b078f33d030000000000000000000000000000000000000000",
+          "1:4": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b078f33d030000000000000000000000000000000000000000",
+          "1:5": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b078f33d030000000000000000000000000000000000000000"
+        },
+        "full_entry": true,
+        "filtered_entry_raw_count": 18,
+        "remote_visibility": {
+          "entities": {
+            "4:109": {
+              "kind": 4,
+              "id": 109,
+              "resource": 255,
+              "budget": 2,
+              "status": 0,
+              "cell": [
+                38,
+                156
+              ],
+              "target": [
+                38,
+                156
+              ],
+              "deadline": 535532760,
+              "level": 9,
+              "key": "4:109",
+              "hp": 44,
+              "max_hp": 44,
+              "received_ms": 2371659637.467458,
+              "entry_generation": 1,
+              "motion_revision": 1
+            },
+            "4:73": {
+              "kind": 4,
+              "id": 73,
+              "direction": 2,
+              "resource": 153,
+              "budget": 2,
+              "status": 0,
+              "cell": [
+                48,
+                155
+              ],
+              "level": 9,
+              "key": "4:73",
+              "hp": 44,
+              "max_hp": 44,
+              "received_ms": 2371660862.000875,
+              "entry_generation": 2,
+              "motion_revision": 2,
+              "target": [
+                48,
+                155
+              ],
+              "deadline": 535533989
+            },
+            "4:80": {
+              "kind": 4,
+              "id": 80,
+              "resource": 153,
+              "budget": 2,
+              "status": 0,
+              "cell": [
+                45,
+                157
+              ],
+              "target": [
+                45,
+                157
+              ],
+              "deadline": 535533107,
+              "level": 9,
+              "key": "4:80",
+              "hp": 43,
+              "max_hp": 43,
+              "received_ms": 2371659979.326125,
+              "entry_generation": 3,
+              "motion_revision": 1
+            },
+            "4:112": {
+              "kind": 4,
+              "id": 112,
+              "direction": 2,
+              "resource": 255,
+              "budget": 2,
+              "status": 0,
+              "cell": [
+                51,
+                154
+              ],
+              "level": 9,
+              "key": "4:112",
+              "hp": 48,
+              "max_hp": 48,
+              "received_ms": 2371660133.725708,
+              "entry_generation": 4,
+              "motion_revision": 1,
+              "target": [
+                51,
+                152
+              ],
+              "deadline": 535533260
+            },
+            "4:21": {
+              "kind": 4,
+              "id": 21,
+              "resource": 61,
+              "budget": 2,
+              "status": 0,
+              "cell": [
+                49,
+                152
+              ],
+              "target": [
+                46,
+                156
+              ],
+              "deadline": 535532882,
+              "level": 9,
+              "key": "4:21",
+              "hp": 44,
+              "max_hp": 44,
+              "received_ms": 2371659753.791708,
+              "entry_generation": 5,
+              "motion_revision": 0
+            }
+          },
+          "entity_generation": 5,
+          "events": [
+            {
+              "kind": "remote_monster_entry",
+              "raw": {
+                "epoch": 931,
+                "received_ms": 2371659479.060458,
+                "data": "6c6d80e21f00279c249e7093eb1f090000000000002c002c0004"
+              },
+              "entity": {
+                "kind": 4,
+                "id": 109,
+                "resource": 255,
+                "budget": 2,
+                "status": 0,
+                "cell": [
+                  39,
+                  156
+                ],
+                "target": [
+                  36,
+                  158
+                ],
+                "deadline": 535532400,
+                "level": 9,
+                "key": "4:109",
+                "hp": 44,
+                "max_hp": 44
+              }
+            },
+            {
+              "kind": "remote_monster_entry",
+              "raw": {
+                "epoch": 931,
+                "received_ms": 2371659494.050041,
+                "data": "6a4a822213002f9c090000000000002c002c0004"
+              },
+              "entity": {
+                "kind": 4,
+                "id": 73,
+                "direction": 2,
+                "resource": 153,
+                "budget": 2,
+                "status": 0,
+                "cell": [
+                  47,
+                  156
+                ],
+                "level": 9,
+                "key": "4:73",
+                "hp": 44,
+                "max_hp": 44
+              }
+            },
+            {
+              "kind": "remote_monster_entry",
+              "raw": {
+                "epoch": 931,
+                "received_ms": 2371659495.797291,
+                "data": "6c50802213002f9c2da14c93eb1f090000000000002b002b0002"
+              },
+              "entity": {
+                "kind": 4,
+                "id": 80,
+                "resource": 153,
+                "budget": 2,
+                "status": 0,
+                "cell": [
+                  47,
+                  156
+                ],
+                "target": [
+                  45,
+                  161
+                ],
+                "deadline": 535532364,
+                "level": 9,
+                "key": "4:80",
+                "hp": 43,
+                "max_hp": 43
+              }
+            },
+            {
+              "kind": "remote_monster_entry",
+              "raw": {
+                "epoch": 931,
+                "received_ms": 2371659497.5465,
+                "data": "6a8283e21f00339a090000000000003000300001"
+              },
+              "entity": {
+                "kind": 4,
+                "id": 112,
+                "direction": 2,
+                "resource": 255,
+                "budget": 2,
+                "status": 0,
+                "cell": [
+                  51,
+                  154
+                ],
+                "level": 9,
+                "key": "4:112",
+                "hp": 48,
+                "max_hp": 48
+              }
+            },
+            {
+              "kind": "remote_monster_motion",
+              "raw": {
+                "epoch": 931,
+                "received_ms": 2371659637.467458,
+                "data": "786d8002269c269cd894eb1f"
+              },
+              "entity": {
+                "kind": 4,
+                "id": 109,
+                "resource": 255,
+                "budget": 2,
+                "status": 0,
+                "cell": [
+                  38,
+                  156
+                ],
+                "target": [
+                  38,
+                  156
+                ],
+                "deadline": 535532760,
+                "level": 9,
+                "key": "4:109",
+                "hp": 44,
+                "max_hp": 44,
+                "received_ms": 2371659637.467458,
+                "entry_generation": 1,
+                "motion_revision": 1
+              }
+            },
+            {
+              "kind": "remote_monster_entry",
+              "raw": {
+                "epoch": 931,
+                "received_ms": 2371659753.791708,
+                "data": "6c1580a2070031982e9c5295eb1f090000000000002c002c0004"
+              },
+              "entity": {
+                "kind": 4,
+                "id": 21,
+                "resource": 61,
+                "budget": 2,
+                "status": 0,
+                "cell": [
+                  49,
+                  152
+                ],
+                "target": [
+                  46,
+                  156
+                ],
+                "deadline": 535532882,
+                "level": 9,
+                "key": "4:21",
+                "hp": 44,
+                "max_hp": 44
+              }
+            },
+            {
+              "kind": "remote_monster_motion",
+              "raw": {
+                "epoch": 931,
+                "received_ms": 2371659979.326125,
+                "data": "785080022d9d2d9d3396eb1f"
+              },
+              "entity": {
+                "kind": 4,
+                "id": 80,
+                "resource": 153,
+                "budget": 2,
+                "status": 0,
+                "cell": [
+                  45,
+                  157
+                ],
+                "target": [
+                  45,
+                  157
+                ],
+                "deadline": 535533107,
+                "level": 9,
+                "key": "4:80",
+                "hp": 43,
+                "max_hp": 43,
+                "received_ms": 2371659979.326125,
+                "entry_generation": 3,
+                "motion_revision": 1
+              }
+            },
+            {
+              "kind": "remote_monster_motion",
+              "raw": {
+                "epoch": 931,
+                "received_ms": 2371660133.725708,
+                "data": "78708002339a3398cc96eb1f"
+              },
+              "entity": {
+                "kind": 4,
+                "id": 112,
+                "direction": 2,
+                "resource": 255,
+                "budget": 2,
+                "status": 0,
+                "cell": [
+                  51,
+                  154
+                ],
+                "level": 9,
+                "key": "4:112",
+                "hp": 48,
+                "max_hp": 48,
+                "received_ms": 2371660133.725708,
+                "entry_generation": 4,
+                "motion_revision": 1,
+                "target": [
+                  51,
+                  152
+                ],
+                "deadline": 535533260
+              }
+            },
+            {
+              "kind": "remote_monster_motion",
+              "raw": {
+                "epoch": 931,
+                "received_ms": 2371660429.639,
+                "data": "784980022f9c35a0f597eb1f"
+              },
+              "entity": {
+                "kind": 4,
+                "id": 73,
+                "direction": 2,
+                "resource": 153,
+                "budget": 2,
+                "status": 0,
+                "cell": [
+                  47,
+                  156
+                ],
+                "level": 9,
+                "key": "4:73",
+                "hp": 44,
+                "max_hp": 44,
+                "received_ms": 2371660429.639,
+                "entry_generation": 2,
+                "motion_revision": 1,
+                "target": [
+                  53,
+                  160
+                ],
+                "deadline": 535533557
+              }
+            },
+            {
+              "kind": "remote_monster_motion",
+              "raw": {
+                "epoch": 931,
+                "received_ms": 2371660862.000875,
+                "data": "78498002309b309ba599eb1f"
+              },
+              "entity": {
+                "kind": 4,
+                "id": 73,
+                "direction": 2,
+                "resource": 153,
+                "budget": 2,
+                "status": 0,
+                "cell": [
+                  48,
+                  155
+                ],
+                "level": 9,
+                "key": "4:73",
+                "hp": 44,
+                "max_hp": 44,
+                "received_ms": 2371660862.000875,
+                "entry_generation": 2,
+                "motion_revision": 2,
+                "target": [
+                  48,
+                  155
+                ],
+                "deadline": 535533989
+              }
+            }
+          ],
+          "proved78": [
+            {
+              "epoch": 931,
+              "received_ms": 2371659637.467458,
+              "data": "786d8002269c269cd894eb1f"
+            },
+            {
+              "epoch": 931,
+              "received_ms": 2371659979.326125,
+              "data": "785080022d9d2d9d3396eb1f"
+            },
+            {
+              "epoch": 931,
+              "received_ms": 2371660133.725708,
+              "data": "78708002339a3398cc96eb1f"
+            },
+            {
+              "epoch": 931,
+              "received_ms": 2371660429.639,
+              "data": "784980022f9c35a0f597eb1f"
+            },
+            {
+              "epoch": 931,
+              "received_ms": 2371660862.000875,
+              "data": "78498002309b309ba599eb1f"
+            }
+          ],
+          "visibility_only": true,
+          "owner_or_pet_projection_changed": false
+        }
+      },
+      "rx_counter_baseline": {
+        "login:send:10": 1,
+        "login:receive:11": 1,
+        "login:send:21": 1,
+        "login:receive:22": 1,
+        "login:send:27": 1,
+        "login:receive:28": 1,
+        "manager:send:0": 1,
+        "manager:receive:7": 1,
+        "manager:receive:0": 1,
+        "manager:send:2": 1,
+        "manager:receive:2": 1,
+        "manager:receive:9": 1,
+        "manager:send:6": 1,
+        "manager:receive:6": 1,
+        "zone:receive:101": 2,
+        "zone:send:100": 2,
+        "zone:receive:102": 2,
+        "zone:receive:67": 2,
+        "zone:receive:103": 12,
+        "zone:receive:104": 2,
+        "zone:receive:74": 2,
+        "zone:receive:70": 2,
+        "zone:receive:68": 2,
+        "zone:receive:206": 2,
+        "zone:send:105": 2,
+        "zone:receive:106": 85,
+        "zone:receive:108": 120,
+        "zone:receive:120": 772,
+        "zone:receive:109": 195,
+        "zone:send:114": 38,
+        "zone:receive:117": 39,
+        "zone:receive:119": 44,
+        "zone:send:None": 10,
+        "zone:receive:176": 2,
+        "zone:receive:177": 1
+      },
+      "b1_payload_verified": false,
+      "uncaptured_entry_opcodes": [
+        206
+      ],
+      "owner_vitals_equal_at_new66": true,
+      "epoch": 931,
+      "full_assets_verified": true,
+      "ownership_adopted": false,
+      "persistence_verified": false,
+      "server_arrival_verified": false,
+      "body": {
+        "actors": [
+          {
+            "slot": 0,
+            "generation": 0,
+            "target": [
+              230,
+              182
+            ]
+          }
+        ],
+        "epoch": 930
+      },
+      "request": {
+        "path": "/api/move",
+        "body": {
+          "epoch": 930,
+          "actors": [
+            {
+              "slot": 0,
+              "generation": 0,
+              "target": [
+                230,
+                182
+              ]
+            }
+          ]
+        },
+        "http_status": 200
+      },
+      "geometry": {
+        "local_start": [
+          223,
+          182
+        ],
+        "local_path": [
+          [
+            223,
+            182
+          ],
+          [
+            224,
+            182
+          ],
+          [
+            225,
+            182
+          ],
+          [
+            226,
+            182
+          ],
+          [
+            227,
+            182
+          ],
+          [
+            228,
+            182
+          ],
+          [
+            229,
+            182
+          ],
+          [
+            230,
+            182
+          ]
+        ],
+        "reported_path": [
+          [
+            215,
+            182
+          ],
+          [
+            216,
+            182
+          ],
+          [
+            217,
+            182
+          ],
+          [
+            218,
+            182
+          ],
+          [
+            219,
+            182
+          ],
+          [
+            220,
+            182
+          ],
+          [
+            221,
+            182
+          ],
+          [
+            222,
+            182
+          ],
+          [
+            223,
+            182
+          ],
+          [
+            224,
+            182
+          ],
+          [
+            225,
+            182
+          ],
+          [
+            226,
+            182
+          ],
+          [
+            227,
+            182
+          ],
+          [
+            228,
+            182
+          ],
+          [
+            229,
+            182
+          ],
+          [
+            230,
+            182
+          ]
+        ]
+      }
+    }
+  }
+]

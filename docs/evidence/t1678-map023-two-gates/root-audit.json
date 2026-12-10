@@ -1,0 +1,152 @@
+{
+  "status": "root_actual929_930_931_route_verified",
+  "execution_status": "failed",
+  "failure": {
+    "type": "AssertionError",
+    "message": "Bounded300s search",
+    "known_browser_error": null,
+    "code_frames": [
+      {
+        "file": "var/t1678/route_root.py",
+        "line": 259,
+        "function": "main"
+      },
+      {
+        "file": "var/t1678/route_root.py",
+        "line": 221,
+        "function": "run_route"
+      },
+      {
+        "file": "tests/browser/test_map113_live.py",
+        "line": 435,
+        "function": "run"
+      },
+      {
+        "file": "var/t1678/route_root.py",
+        "line": 217,
+        "function": "finish_one_way"
+      },
+      {
+        "file": "var/t1678/route_root.py",
+        "line": 207,
+        "function": "search197"
+      },
+      {
+        "file": "tests/browser/test_fireball_live.py",
+        "line": 51,
+        "function": "walk"
+      },
+      {
+        "file": "var/t1678/route_root.py",
+        "line": 189,
+        "function": "stop"
+      },
+      {
+        "file": "tests/browser/live_owned_session.py",
+        "line": 21,
+        "function": "require"
+      }
+    ]
+  },
+  "report_sha256": "2a328d5f618e9172b6e9bd777a5755514cbef642722298ddf92cf02eb40cd37b",
+  "raw_sha256": "6a33a555fefc847be774ef92267b14509c674418878565b440fb9e47a7322def",
+  "source_archive_sha256": "e1c7454d0b4b375af8373b214955b9ac7b85b71a5f5393a7e3ab8ea7b1ce476b",
+  "source_count": 636,
+  "raw_count": 1786,
+  "root_checks": 272,
+  "moves": 56,
+  "gates": 2,
+  "prewrites": 112,
+  "post_count": 59,
+  "all_http200": true,
+  "full_assets_verified": true,
+  "route_completed": true,
+  "normal_close_verified": true,
+  "offline_epoch": 932,
+  "original_attempt": 929,
+  "active_pet_remains": false,
+  "tail": [
+    {
+      "epoch": 931,
+      "received_ms": 2371982849.63575,
+      "data": "78a88002b79dbd9e6783f01f"
+    },
+    {
+      "epoch": 931,
+      "received_ms": 2371983676.779125,
+      "data": "6d4085"
+    },
+    {
+      "epoch": 931,
+      "received_ms": 2371983805.547125,
+      "data": "788f800291938a8c2187f01f"
+    },
+    {
+      "epoch": 931,
+      "received_ms": 2371984332.909666,
+      "data": "78e68002b395b4931989f01f"
+    },
+    {
+      "epoch": 931,
+      "received_ms": 2371985096.173958,
+      "data": "78e78002b294b68d318cf01f"
+    },
+    {
+      "epoch": 931,
+      "received_ms": 2371985339.053041,
+      "data": "6d7884"
+    },
+    {
+      "epoch": 931,
+      "received_ms": 2371985464.701791,
+      "data": "788d800294889b82a28df01f"
+    },
+    {
+      "epoch": 931,
+      "received_ms": 2371987103.254333,
+      "data": "788d8002948494840994f01f"
+    },
+    {
+      "epoch": 931,
+      "received_ms": 2371987733.56675,
+      "data": "78ca8002b38dac867f96f01f"
+    },
+    {
+      "epoch": 931,
+      "received_ms": 2371988183.752583,
+      "data": "78e68002b493ad994198f01f"
+    }
+  ],
+  "tail_visibility_verified": true,
+  "full_world_after_tail_verified": false,
+  "prior927_saved_target_verified": true,
+  "latest931_saved_target_verified": false,
+  "global_vital_rollback_resolved": false,
+  "latest_original_motion": [
+    {
+      "slot": 0,
+      "cell": [
+        160,
+        159
+      ],
+      "target": [
+        164,
+        151
+      ],
+      "deadline": 535847415,
+      "budget": 4,
+      "generation": 0,
+      "motion_revision": 17,
+      "position_valid": true,
+      "position_requires_resync": false,
+      "received_ms": 2371974302.376041,
+      "delay_ms": 0,
+      "request_id": 4007,
+      "rtt_ms": 66.73370790481567
+    }
+  ],
+  "search_qualified197": [],
+  "search_observations": 18,
+  "detours": 0,
+  "elapsed_ms": 677818.3475842476
+}
