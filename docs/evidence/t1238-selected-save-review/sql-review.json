@@ -1,0 +1,158 @@
+{
+  "query_sha256": "2a425d8d3609db2d34d01bf45a34e273e3a93d56eb34576da3dd141b2c9b8708",
+  "query_bytes": 1197,
+  "columns": [
+    {
+      "index": 0,
+      "name": "owner_id",
+      "sql": "h.id_idx"
+    },
+    {
+      "index": 1,
+      "name": "hero_order",
+      "sql": "h.hero_order"
+    },
+    {
+      "index": 2,
+      "name": "hero_type",
+      "sql": "h.hero_type"
+    },
+    {
+      "index": 3,
+      "name": "carried_gold",
+      "sql": "h.gold"
+    },
+    {
+      "index": 4,
+      "name": "hero_count",
+      "sql": "(SELECT COUNT(*) FROM gamedata.u_hero x WHERE x.id_idx=1 AND x.hero_order=0)"
+    },
+    {
+      "index": 5,
+      "name": "selected_rows",
+      "sql": "(SELECT COUNT(*) FROM gamedata.u_item j WHERE j.id_idx=h.id_idx AND j.hero_order=h.hero_order AND j.item_idx IN (1018,9004))"
+    },
+    {
+      "index": 6,
+      "name": "item1018.rows",
+      "sql": "(SELECT COUNT(*) FROM gamedata.u_item j WHERE j.id_idx=h.id_idx AND j.hero_order=h.hero_order AND j.item_idx=1018)"
+    },
+    {
+      "index": 7,
+      "name": "item1018.total_count",
+      "sql": "(SELECT COALESCE(SUM(j.`count`),0) FROM gamedata.u_item j WHERE j.id_idx=h.id_idx AND j.hero_order=h.hero_order AND j.item_idx=1018)"
+    },
+    {
+      "index": 8,
+      "name": "socket_rows",
+      "sql": "(SELECT COUNT(*) FROM gamedata.u_item j WHERE j.id_idx=h.id_idx AND j.hero_order=h.hero_order AND j.socket_type=i.socket_type AND j.socket_num=i.socket_num)"
+    },
+    {
+      "index": 9,
+      "name": "socket_type",
+      "sql": "COALESCE(i.`socket_type`,-1)"
+    },
+    {
+      "index": 10,
+      "name": "socket_num",
+      "sql": "COALESCE(i.`socket_num`,-1)"
+    },
+    {
+      "index": 11,
+      "name": "item_idx",
+      "sql": "COALESCE(i.`item_idx`,-1)"
+    },
+    {
+      "index": 12,
+      "name": "count",
+      "sql": "COALESCE(i.`count`,-1)"
+    },
+    {
+      "index": 13,
+      "name": "opt",
+      "sql": "COALESCE(i.`opt`,-1)"
+    },
+    {
+      "index": 14,
+      "name": "opt_level",
+      "sql": "COALESCE(i.`opt_level`,-1)"
+    },
+    {
+      "index": 15,
+      "name": "duration",
+      "sql": "COALESCE(i.`duration`,-1)"
+    },
+    {
+      "index": 16,
+      "name": "synergy",
+      "sql": "COALESCE(i.`synergy`,-1)"
+    },
+    {
+      "index": 17,
+      "name": "synergy_level",
+      "sql": "COALESCE(i.`synergy_level`,-1)"
+    },
+    {
+      "index": 18,
+      "name": "serial",
+      "sql": "COALESCE(i.`serial`,-1)"
+    }
+  ],
+  "observed_prior_metadata": [
+    {
+      "ordinal": 13,
+      "name": "u_hero__gold__int__1__0"
+    },
+    {
+      "ordinal": 1,
+      "name": "u_item__id_idx__int__1__0"
+    },
+    {
+      "ordinal": 2,
+      "name": "u_item__hero_order__tinyint__1__0"
+    },
+    {
+      "ordinal": 3,
+      "name": "u_item__serial__bigint__1__0"
+    },
+    {
+      "ordinal": 4,
+      "name": "u_item__item_idx__int__1__0"
+    },
+    {
+      "ordinal": 5,
+      "name": "u_item__socket_type__tinyint__1__0"
+    },
+    {
+      "ordinal": 6,
+      "name": "u_item__socket_num__tinyint__1__0"
+    },
+    {
+      "ordinal": 7,
+      "name": "u_item__count__smallint__1__0"
+    },
+    {
+      "ordinal": 8,
+      "name": "u_item__opt__tinyint__1__0"
+    },
+    {
+      "ordinal": 9,
+      "name": "u_item__opt_level__tinyint__1__0"
+    },
+    {
+      "ordinal": 10,
+      "name": "u_item__duration__int__1__1"
+    },
+    {
+      "ordinal": 12,
+      "name": "u_item__synergy__tinyint__1__1"
+    },
+    {
+      "ordinal": 13,
+      "name": "u_item__synergy_level__tinyint__1__1"
+    }
+  ],
+  "scope": "one fixed owned hero and item1018/9004; per-address count includes only same-owner collisions",
+  "sql_executed": false,
+  "matcher_pending": true
+}

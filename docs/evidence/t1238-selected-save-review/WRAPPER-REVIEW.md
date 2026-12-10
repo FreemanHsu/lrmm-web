@@ -1,0 +1,23 @@
+# T1238补充 · T1239唯一SELECT封装只读审查
+
+所审 `var/t1239_selected_save.py` SHA `291b4cf558f047e71ba6fe4edcbfe0c440259edfc8a2a5372e793d0cc33468f5`。未import/执行该封装，未运行--check/--execute、attest、凭据函数或网络/进程命令。只读文本/AST和已固定证据源SHA；原REVIEW.md被封装PINS引用，保持逐字节不变。
+
+总体：实际接受分支与单SELECT边界正确，未见查询范围或实际expected阻塞。唯一需root明确/收紧的差异是第70行释放条件，见下。
+
+- 19–30行先核完整PINS，精确原failed类型及文案、正常close/ended_offline/source稳定/noerrors/root_action_required=False；root审计outcome固定upgraded，T1235固定81项全True并双report/raw绑定，原578执行源tarSHA绑定。没有泛开failed，也没有改旧报告。
+- 31–37行旧lease须released，逐执行源比当前，差异集合必须与已固定root审计的reviewed_helper_changes完全相同。本独审本地重算578项，恰仅synergy_upgrade_assets.py及其unit两项已审变更，均与审计精确hash核同。唯一root_failed_current为815；完整actual源和目标来自其inventory，并与实际receipt expected_after逐字段相同，数量93、阶25、GP4164079835另固定。不是靠SQL先猜业务结果。
+- 39–46行复用原root attest核deployment归属，再要求mode/phase/epoch/retry/world/pending/transport/ready/connected/latest与实际terminal相同，且816/完整last_close815三role。检查后冻结现执行源/PINS/SELF/transport/credential loader等源SHA。--check分支没有query或凭据读取，但仍由root实际现场attest；本审未执行它。
+- 49–56行输出/active/released须不存在，先写唯一root只读lease（1console/0retry）后才在唯一run_fixed_query调用中加载凭据。精确QUERY/allowlist来自固定matcher，原查询SHA再核；只有一个query callsite和一个credential callsite，无循环重试/游戏POST/DB写。复用owned_console_query的12KB固定SELECT与原有private stdin运输，未新增transport。
+- 57–69行真实rows交已审严格matcher，serial仅匹配后留精确文本；异常只存类型；finally尝试原attest再核现场。complete需selected匹配、console_logout严格True、源hash稳定、PINS证据稳定、offline前后精确一致，任一失败不能complete。
+
+## 唯一条件差异
+
+第70行释放lease目前只要求console_logged_out严格True及offline_unchanged；**没有同时要求source_hashes_stable/evidence_stable**。这不会误把result.complete置True，但与root本次派工“源证据/现场前后核同才complete与释放”的字面要求不同。若保持该要求，最小将两布尔加入release if；若明确lease只表示正常console与自有offline已关闭，则可保留，但需要区别释放操作权与保存验收成功。已立即向root报告，没有自行改脚本。
+
+额外界限：post-query源读取本身失败可能在报告写盘前抛出，现脚本不会自动release或重查；应保留active交root核明，不能凭异常推定SQL未执行。该保守停止不扩大本次范围，不提出新恢复栈。
+
+本地核验结果/所审原稿保存wrapper-review.json与wrapper-reviewed.py。没有重新重放经济模型或原SQL，没有读取私密配置。此次review只为root随后独立preflight和唯一SELECT提供静态依据，不是现场已核或保存已读。
+
+## 根最小修正复核
+
+root随后仅在原release if追加source_hashes_stable及evidence_stable，最终wrapper SHA `667e6a52dea826ac628875f1f12bdc333966321e1a2034c1d3b464355452999a`。只读逐字替换核对确认其余源码完全不变，所提条件差异已闭合，无本范围剩余阻塞。匹配失败但console正常关闭、现场及源证据均保持时可释放操作权；complete仍另需selected_fields_matched，二者不混淆。旧所审原稿和原REVIEW pin保持。未运行任何封装模式，完成停止。

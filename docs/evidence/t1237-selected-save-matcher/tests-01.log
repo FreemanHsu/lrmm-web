@@ -1,0 +1,15 @@
+test_actual_expected_synthetic_sql_and_nonmutation (__main__.MatchTests.test_actual_expected_synthetic_sql_and_nonmutation) ... ok
+test_dynamic_material_slot (__main__.MatchTests.test_dynamic_material_slot) ... ok
+test_every_nonserial_sql_field_mismatch (__main__.MatchTests.test_every_nonserial_sql_field_mismatch) ... ok
+test_every_sql_column_strict_integer (__main__.MatchTests.test_every_sql_column_strict_integer) ... ok
+test_expected_shape_types_bounds_and_seven_fields (__main__.MatchTests.test_expected_shape_types_bounds_and_seven_fields) ... ok
+test_fixed_query_and_columns (__main__.MatchTests.test_fixed_query_and_columns) ... ok
+test_last_material_consumed (__main__.MatchTests.test_last_material_consumed) ... ok
+test_missing_duplicate_third_and_truncated_rows (__main__.MatchTests.test_missing_duplicate_third_and_truncated_rows) ... ok
+test_serial_uint64_exact_decimal_no_uniqueness_assumption (__main__.MatchTests.test_serial_uint64_exact_decimal_no_uniqueness_assumption) ... ok
+test_wrong_socket_owner_hero_and_aggregates (__main__.MatchTests.test_wrong_socket_owner_hero_and_aggregates) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.178s
+
+OK

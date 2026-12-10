@@ -1,0 +1,15 @@
+{
+  "docs/evidence/t1232-selected-save-design/query.sql": "e5b83349033c5b12977d90b6513eacbbb4d2875e4b4b55c7a108518414542d85",
+  "docs/evidence/t1232-selected-save-design/query-design.json": "464bc95b5985c0271d618b0c16e271503ad131c70aa24d28f194708e0aacf724",
+  "docs/evidence/t1232-selected-save-design/REVIEW.md": "3cfd34a2256b5de266a68b7e0872e3c3aea2097a73476c1842e625118e135a93",
+  "tools/check_equipment_save.py": "fe48721a813dbfbc20aa89609860c4516efb199399b9423919c3c552188060f6",
+  "tools/check_enchant_result_save.py": "b4715cc0a24383cda04216ba1e4ec59fd89899568f37e4148ceea4f66068fe4b",
+  "docs/evidence/t394-equipment-save-02.json": "e9f9c0b9b5649900c5a3050fef2e9bbebf8bf68c1b6e903cd70c99dc33e08d88",
+  "var/t1238/REVIEW.md": "73b68b0b5396e4bc43d61d43f27b69d9e65bebe030eef4a4815fe9f6e71ae1c2",
+  "var/t1238/sql-review.json": "3c299372ad0ffd5b9ed080e197f41f178da0ae86e7bb28a2c95f77c10a081171",
+  "var/t1238/matcher-probe.json": "1af5f275d9bb91543db62975a0e1cda998eea7f32c46c592576a00984cd6d0fb",
+  "var/t1238/matcher-probe.log": "f8b4a50ff41a7aaec4c9a5c4f4b985b9344df32e179b8c39b868fa5fa1f0b4ed",
+  "var/t1238/probe_matcher.py": "4d04aac6ea234807f7a8c16f9d0ceabbd8c3004f8f053960ba18c8769819d10b",
+  "var/t1238/matcher-reviewed.py": "aaf7112e24ef6b813740706e30b51c4fd322b12c182734cf3aae9c96137c3f2c",
+  "var/t1237/selected_save_matcher.py": "aaf7112e24ef6b813740706e30b51c4fd322b12c182734cf3aae9c96137c3f2c"
+}

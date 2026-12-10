@@ -1,0 +1,7 @@
+{
+  "imports": false,
+  "top_level_calls": false,
+  "credentials": false,
+  "query_execution": false,
+  "module_sha256": "aaf7112e24ef6b813740706e30b51c4fd322b12c182734cf3aae9c96137c3f2c"
+}
