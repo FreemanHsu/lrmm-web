@@ -1,0 +1,30 @@
+{
+  "var/t1603/pre_stop.py": {
+    "archive": "pre_stop.py.gz",
+    "sha256": "d019c751b13547e0a3fc1f046fac77c2b188dc0ed441878c8c03601d477e7c02"
+  },
+  "var/t1603/deploy.py": {
+    "archive": "deploy.py.gz",
+    "sha256": "d73ea9b490b9808d35b1eb38cd6774905d1107dda48fd24035807ea802301324"
+  },
+  "var/t1603/stop-requested.json": {
+    "archive": "stop-requested.json.gz",
+    "sha256": "834738368fe1a94898a00e5d637355a9afc70bb1737f4f9481e93464f017c580"
+  },
+  "var/t1603-stop-before.json": {
+    "archive": "t1603-stop-before.json.gz",
+    "sha256": "5d8b9f7573025691dfc2dd3768ec4e0dd2ac61c274acd00956d4c0ccfd1cafdb"
+  },
+  "var/t1603-stop-after.json": {
+    "archive": "t1603-stop-after.json.gz",
+    "sha256": "9b63677727732b00120958022f9701225a04b9a3e001d7ddcaaa00337e866ce7"
+  },
+  "var/t1603-startup01.json": {
+    "archive": "t1603-startup01.json.gz",
+    "sha256": "27800332ba6e594a73a64e1a4bdc19925ac1ee2b46a1665604ae7e3578864660"
+  },
+  "var/t1603-deployment01.json": {
+    "archive": "t1603-deployment01.json.gz",
+    "sha256": "d57e7179c7b9e39111686a8180748484ec5483c860f101e8f7bcb7a404a6046f"
+  }
+}

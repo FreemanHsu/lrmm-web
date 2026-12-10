@@ -22,7 +22,7 @@
 
 [T1550](tasks/T1550-pet-summon-drag-contract.md)：口袋拖到空出战槽仅预览，确认复用原召唤API/完整收据；当前满三宠保持。T1552已根集成，T1553正常Chrome26及旧口袋21有限通过；真实手势/合成权威分列，未新增实服召唤。
 
-[T1551](tasks/T1551-attack-target-generation-contract.md)：普通攻击新增必填expected_target两键resource/entry_generation；正常页全成员固定同一身份，request_lock内与真实socket写门均核目标存活和代次。覆盖旧仅target key接口；旧缺字段请求拒绝，历史证据不改。已接源码及185相关Python/10选择攻击和40旧攻击UI检查，T1562修正写后同身份正常死亡应正常结束、不重连或重设战斗目标，write前存活门不变；603相关检查通过。T1559已加载4c76acfd，新实服组合攻击仍待。
+[T1551](tasks/T1551-attack-target-generation-contract.md)：普通攻击新增必填expected_target两键resource/entry_generation；正常页全成员固定同一身份，request_lock内与真实socket写门均核目标存活和代次。覆盖旧仅target key接口；旧缺字段请求拒绝，历史证据不改。已接源码及185相关Python/10选择攻击和40旧攻击UI检查，T1562修正写后同身份正常死亡应正常结束、不重连或重设战斗目标，write前存活门不变；603相关检查通过。T1559曾加载4c76acfd；T1593真实907已有正常双发送/单pet结果，主人hit未见，原failed与载荷缺失限制保留。当前部署见CURRENT。
 
 # 完成移动后零业务位置桥 · T1540
 
