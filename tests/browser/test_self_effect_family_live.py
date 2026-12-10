@@ -1389,7 +1389,7 @@ def owner_pet_positive_driver_profile(skill=2, level=7):
     return value
 
 
-def owner_pet_positive_target(state, *, skill=2, level=7):
+def owner_pet_positive_target(state, *, skill=2, level=7, map_id='057'):
     owned_profile=owner_pet_positive_driver_profile(skill,level)
     from test_pet_target_live import origin_bytes
     w = state.get('world') or {}; p = w.get('player') or {}
@@ -1398,10 +1398,10 @@ def owner_pet_positive_target(state, *, skill=2, level=7):
             and type(state.get('epoch')) is int and state['epoch'] > 0
             and type(state.get('entry_generation')) is int and state['entry_generation'] > 0,
             'Complete current entry required')
-    require(w.get('map') == '057' and p.get('name') == 'arlen1707'
+    require(map_id in ('057','003') and w.get('map') == map_id and p.get('name') == 'arlen1707'
             and type(p.get('type')) is int and p['type'] == 0
             and type(p.get('entity_id')) is int and 0 <= p['entity_id'] <= 1023,
-            'Exact owned slot0/057 role required')
+            'Exact owned slot0 selected map required')
     require(all(w.get(k) is True for k in ('pets_snapshot_complete', 'skills_snapshot_complete',
             'quests_snapshot_complete', 'synthesis_techniques_complete')) and len(w['pets']) == 8,
             'Complete eight-pet and asset sections required')

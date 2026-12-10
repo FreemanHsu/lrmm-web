@@ -1,13 +1,9 @@
 """Completed owner-to-pet result and optional first reentry position bridge. No authentication, sender, clock or SQL."""
-from pathlib import Path
 from copy import deepcopy
 from types import SimpleNamespace
-import importlib.util,hashlib,json,math
-ROOT=Path(__file__).resolve().parents[2]
-def load(name,path):
- s=importlib.util.spec_from_file_location(name,ROOT/path);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
+import json,math
 import owner_pet_positive_assets as same
-p=load('t1482_cross_parts','var/t1417/partial_assets_budget_bridge.py')
+import owner_pet_asset_reentry as p
 g=p.base
 require,equal=p.require,p.equal
 from counter_learning_assets import prefix
@@ -16,7 +12,7 @@ from pet_lifecycle import PetLifecycle
 from dye807_assets import command_writes
 
 EXTRA=('tests/browser/completed_owner_pet_assets.py','tests/browser/member_move_assets.py',
- *same.EXTRA,'var/t1417/partial_assets_budget_bridge.py',
+ *same.EXTRA,'tests/browser/owner_pet_asset_reentry.py',
  'tests/browser/test_storage_expansion_recovery.py','gateway/owner_move_plan.py','gateway/protocol.py')
 
 
@@ -258,7 +254,7 @@ class CompletedOwnerPetAssets:
   if self.requests is not None:require(equal(list(requests)[:2],self.requests[:2]),'Authentication prefix changed')
   if self.recovered:require(equal(requests[2]['body'],{'epoch':self.resync_epoch}),'Exact one recovery body')
  def _adopt(self,fresh,rows,start):
-  self.guard=same.OwnerPetPositiveAssets(fresh,rows,skill=self.profile['skill'],level=self.profile['level'])
+  self.guard=same.OwnerPetPositiveAssets(fresh,rows,skill=self.profile['skill'],level=self.profile['level'],completed=True)
   self.guard._requests=self._http # Same-entry replay unchanged; only zero-business HTTP mode.
   self.entry_start=deepcopy(start)
  def bridge(self,fresh,rows,*,current_start,current_fresh):

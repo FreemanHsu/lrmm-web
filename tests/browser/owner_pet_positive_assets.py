@@ -3,19 +3,17 @@ from pathlib import Path
 from copy import deepcopy
 from functools import partial
 from collections import Counter
-import importlib.util
 import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT/'tests/browser'), str(ROOT/'gateway')]
 # Reviewed pure asset/reducer library, never a root execution envelope.
-_spec = importlib.util.spec_from_file_location('t1475_entry_assets', ROOT/'var/t1413/asset_guard.py')
-g = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(g)
+import owner_pet_asset_scope as g
 from counter_learning_assets import prefix
 from dye807_assets import command_writes, heartbeat_count, heartbeat_progress
 from test_pet_target_live import full_assets, preparation_lifecycle, origin_bytes, _rows
 from npc300_recall_preparation import owner_packets
 
-EXTRA = ('tests/browser/owner_pet_positive_assets.py', 'var/t1413/asset_guard.py',
+EXTRA = ('tests/browser/owner_pet_positive_assets.py', 'tests/browser/owner_pet_asset_scope.py',
          'tests/browser/counter_learning_assets.py', 'tests/browser/dye807_assets.py',
          'tests/browser/test_pet_target_live.py', 'tests/browser/npc300_recall_preparation.py',
          'tests/browser/test_self_effect_family_live.py', 'docs/tasks/T1468-owner-pet-positive-contract.md','docs/tasks/T1499-owner-pet-shield-contract.md')
@@ -38,13 +36,16 @@ def _pet_update(life, row):
 
 
 class OwnerPetPositiveAssets:
-    def __init__(self, fresh, rows, *, skill=2, level=7):
+    def __init__(self, fresh, rows, *, skill=2, level=7, completed=False):
         # Fail closed until the reviewed T1473 function is publicly integrated.
         from test_self_effect_family_live import (owner_pet_positive_proof,
             owner_pet_positive_target, owner_pet_positive_http_budget, owner_pet_positive_driver_profile)
+        require(type(completed)is bool, 'Explicit completed-only mode')
+        self.completed = completed
         self.profile=owner_pet_positive_driver_profile(skill,level)
         self.cast_proof = partial(owner_pet_positive_proof,skill=skill,level=level)
-        self._target = partial(owner_pet_positive_target,skill=skill,level=level)
+        self._target = partial(owner_pet_positive_target,skill=skill,level=level,
+                               map_id=fresh['world']['map'] if completed else '057')
         self._requests = owner_pet_positive_http_budget
         self.initial = deepcopy(fresh); self.previous = deepcopy(fresh)
         self.cast = None; self._sealed_cast = None; self._request_prefix = None
@@ -109,6 +110,7 @@ class OwnerPetPositiveAssets:
         return selected,events
 
     def observe(self, state, rows, requests=()):
+        require(not self.completed or self.cast is None, 'Completed mode cannot accept a new cast')
         self._scope(state)
         require(g.clock(self.previous)<=g.clock(state), 'Snapshot clock regressed')
         selected=prefix(state,rows)

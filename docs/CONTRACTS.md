@@ -1,5 +1,9 @@
 # 普通party72位置桥与写前短候选 · T1576/77
 
+## T1589 完成态地图范围（当前有效）
+
+公共owner_pet_asset_scope/reentry复用冻结纯库，资产范围仅057/003，原66地图及完整保护字段仍核同。owner_pet_positive_target新增map_id默认057；所有现施法默认保持057。CompletedOwnerPetAssets._adopt明确completed=True，使只读已完成结果桥可用于003；该模式observe必须cast=None，不能授权新施法。替代旧公共helper对var1413/1417直接导入；历史var与执行证据不改。来源t1589-completed-map-scope。
+
 ## T1586 完成态外部怪物尾（当前有效）
 
 现owner_pet_positive_assets.tail_proof除原BC/BD外仅允许无combat目标/事件、pending空、online/ready的精确26B kind4 6C，经原entity_entry解析，完整保留raw与remote_monster_entry观察。自有owner/pets不变，不构造新after或称完整场景/保存。其他REMOTE/owned75/76/未知仍拒；旧自然尾接口保持。来源t1582-normal-gate003。

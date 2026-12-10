@@ -1,0 +1,7 @@
+# T1589 003完成态资产前件
+
+实际出城到003后，执行前纯合成探针发现旧scope057及_adopt中的target057双门；原失败均保留，未新登录。现owner_pet_asset_scope/reentry复用已冻结1413/1417纯函数，除明确允许057/003的scope外函数AST相同，去除历史reference加载部分；旧var逐字保持。
+
+同版原66地图必须等实际world，完整比较仍保护map/GP/SP/XP/库存/任务/技能等。CompletedOwnerPetAssets只读adopt传completed=True，target允许当前已审核map；普通施法driver的map_id默认057保持，completed模式非None cast直接拒绝。T1586精确6c尾保持。没有伪装地图、改raw或扩大到未知地图。
+
+root候选/集成8组、旧重登14组、旧技能driver17组、独立可发现新5组通过；新的5组只用提交内实际证据和明确合成future003。未重跑默认全套，未宣称新实服。T1585有限attack尾5组root通过；运动/战斗/6c等尾未闭合，返回derived不是完整snapshot。T1588早期wrapper审查受双门阻断，后续最终审查另列，不能混称此处已执行。
