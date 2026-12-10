@@ -1,0 +1,31 @@
+{
+  "actual_pure_replay_tools": [
+    "tools/check_beginner_reward.py",
+    "tools/check_first_skill_live.py",
+    "tools/check_growth_reentry.py",
+    "tools/check_self_evasion_live.py",
+    "tools/check_storage_expansion_live.py",
+    "tools/check_storage_live.py",
+    "tools/check_storage_reentry.py"
+  ],
+  "status": "bounded_pure_candidate_checks_passed",
+  "checks": [
+    "real pinned75RX/603source archive SHA binding, all actual snapshots and7/5 double proof replay; complete888MP887/empty tail",
+    "compare/bridge/recover/zero-business HTTP/observe/tail methods identical inherited functions",
+    "public7/5 guard actual fresh constructor; zero-business auth accepts and historicalcast POST rejects",
+    "new7 history exact prior-or-None; old2 history/constructor rejects",
+    "AST original actual-close/pre66 observation/resync ordering/prewrite unchanged; flow only adds explicit debt flags",
+    "AST T1516 paths/future1512 requiredpin, unchanged180s/cast0/resync1; opaque tar hashes checked outside packed source closure",
+    "original exact owner new66 vs real887 tail gate retained, no50/22MP mask",
+    "seven identified transitive tools explicitly frozen/current Git-equal; no additional tool imports in actual pure replay"
+  ],
+  "count": 8,
+  "actual_reference_epoch": 888,
+  "actual_tail_count": 0,
+  "owner_tail_mp": 887,
+  "independent1512_binding_verified": true,
+  "independent1512_reaudited": false,
+  "new_fresh_or_recovery_verified": false,
+  "wrapper_imported": false,
+  "network_or_live_called": false
+}

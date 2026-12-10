@@ -1,0 +1,19 @@
+{
+  "status": "local_archive_copy_and_exact_member_sha_verified",
+  "actual_source_members": 604,
+  "raw_rows": 140,
+  "all_nonopaque_pins_in_source_archive": true,
+  "no_opaque_tar_member": true,
+  "opaque_original_sha_verified": true,
+  "new_tar_bytes": 7090608,
+  "copies": 33,
+  "copied_bytes": 16099533,
+  "originals_retained": true,
+  "independent_T1518_status": "in_progress_not_claimed",
+  "raw_utc_start": "2026-12-10T17:07:18.729023+00:00",
+  "raw_utc_end": "2026-12-10T17:07:36.461935+00:00",
+  "elapsed_monotonic_seconds": 17.732888207912445,
+  "lease_status": "released",
+  "offline_epoch": 892,
+  "no_live_or_SQL_called": true
+}

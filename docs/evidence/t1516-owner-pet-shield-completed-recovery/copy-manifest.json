@@ -1,0 +1,200 @@
+[
+  {
+    "source": "var/t1513/README.md",
+    "destination": "docs/evidence/t1513-owner-pet-shield-recovery-wrapper/README.md",
+    "bytes": 6326,
+    "sha256": "7e87760b7cb0a75e732f6449929dbe59e96d391f24b772d852c98be5415e572b"
+  },
+  {
+    "source": "var/t1513/check-before01.py",
+    "destination": "docs/evidence/t1513-owner-pet-shield-recovery-wrapper/check-before01.py",
+    "bytes": 4611,
+    "sha256": "862797ef2264fa3dbbb5f48fe7822c1c327ece9bd0ff1d43adfcbc9772d4dde0"
+  },
+  {
+    "source": "var/t1513/check.py",
+    "destination": "docs/evidence/t1513-owner-pet-shield-recovery-wrapper/check.py",
+    "bytes": 5189,
+    "sha256": "2fff03bdbace95b1bab98008fb251e232355a55f0b838276926476ecacaff36e"
+  },
+  {
+    "source": "var/t1513/check01.log",
+    "destination": "docs/evidence/t1513-owner-pet-shield-recovery-wrapper/check01.log",
+    "bytes": 360,
+    "sha256": "e9436ff48e7029d610797ac2c2e52e86ba14245349c4ad65e760fd0fcfdb4bd9"
+  },
+  {
+    "source": "var/t1513/check02.log",
+    "destination": "docs/evidence/t1513-owner-pet-shield-recovery-wrapper/check02.log",
+    "bytes": 1058,
+    "sha256": "128bf76bbdfccc52d227389f41a7d8a211f032026abfb23e589c4f7c5752276a"
+  },
+  {
+    "source": "var/t1513/check03.log",
+    "destination": "docs/evidence/t1513-owner-pet-shield-recovery-wrapper/check03.log",
+    "bytes": 1058,
+    "sha256": "128bf76bbdfccc52d227389f41a7d8a211f032026abfb23e589c4f7c5752276a"
+  },
+  {
+    "source": "var/t1513/check04.log",
+    "destination": "docs/evidence/t1513-owner-pet-shield-recovery-wrapper/check04.log",
+    "bytes": 1541,
+    "sha256": "efd0e49ea8b75e157d82b27ef1f00d84d43e0928084982437d3ac0561f2538d6"
+  },
+  {
+    "source": "var/t1513/checks.json",
+    "destination": "docs/evidence/t1513-owner-pet-shield-recovery-wrapper/checks.json",
+    "bytes": 1541,
+    "sha256": "efd0e49ea8b75e157d82b27ef1f00d84d43e0928084982437d3ac0561f2538d6"
+  },
+  {
+    "source": "var/t1513/completed-wrapper-before-import-closure.py",
+    "destination": "docs/evidence/t1513-owner-pet-shield-recovery-wrapper/completed-wrapper-before-import-closure.py",
+    "bytes": 15672,
+    "sha256": "46fc8555d057f31264a3a54dbc5f901ac3ab9f6ed8482081ff7f28cf335ffbd4"
+  },
+  {
+    "source": "var/t1513/completed_assets.py",
+    "destination": "docs/evidence/t1513-owner-pet-shield-recovery-wrapper/completed_assets.py",
+    "bytes": 1079,
+    "sha256": "1b1d387e9f62156a57fd40cce57a7e674111eefa7eeddd03e471dbff86205b4d"
+  },
+  {
+    "source": "var/t1513/completed_wrapper.py",
+    "destination": "docs/evidence/t1513-owner-pet-shield-recovery-wrapper/completed_wrapper.py",
+    "bytes": 16012,
+    "sha256": "c7bec020c27743ba29a8e5348f405b2f5f48c4972d883dee3201930e35f5c7ed"
+  },
+  {
+    "source": "var/t1513/make_candidate.py",
+    "destination": "docs/evidence/t1513-owner-pet-shield-recovery-wrapper/make_candidate.py",
+    "bytes": 3333,
+    "sha256": "88461869f83470048dfa12ebfd7a6652226f00e9f242dbcda1411adb951224ed"
+  },
+  {
+    "source": "var/t1513/predecessor-before-independent.py",
+    "destination": "docs/evidence/t1513-owner-pet-shield-recovery-wrapper/predecessor-before-independent.py",
+    "bytes": 8183,
+    "sha256": "cc1385e0308ebf075999ca542de48c2c8f6d41edf1e558d8a91bd2700106ed7b"
+  },
+  {
+    "source": "var/t1513/predecessor.py",
+    "destination": "docs/evidence/t1513-owner-pet-shield-recovery-wrapper/predecessor.py",
+    "bytes": 10320,
+    "sha256": "82c713b0ba8f31b8efec10a14e934d05ef620216534ea9bbf13a0bbd51ee5832"
+  },
+  {
+    "source": "var/t1513/read-source-sha256.json",
+    "destination": "docs/evidence/t1513-owner-pet-shield-recovery-wrapper/read-source-sha256.json",
+    "bytes": 1676,
+    "sha256": "06ddc6f3a11ed118abfa8014be24ea027e324f3c48b3a7a648b96e65512ba836"
+  },
+  {
+    "source": "var/t1513/sha256.json",
+    "destination": "docs/evidence/t1513-owner-pet-shield-recovery-wrapper/sha256.json",
+    "bytes": 1823,
+    "sha256": "7244726a080cf5ae3acd548953a3933689cf518e28347014a176ebcc0414ecdc"
+  },
+  {
+    "source": "var/t1513/suggested-pins.json",
+    "destination": "docs/evidence/t1513-owner-pet-shield-recovery-wrapper/suggested-pins.json",
+    "bytes": 2960,
+    "sha256": "1bba46ea5c25fce6c10f98e6ff4c44b54582dad96e27f43e7d90308f9d238dee"
+  },
+  {
+    "source": "var/t1513/tools-git-check.json",
+    "destination": "docs/evidence/t1513-owner-pet-shield-recovery-wrapper/tools-git-check.json",
+    "bytes": 1739,
+    "sha256": "5447c80472b2f77da0ee24327348ed3556cb527f781104d990820850706df1df"
+  },
+  {
+    "source": "var/t1513/wrapper.diff",
+    "destination": "docs/evidence/t1513-owner-pet-shield-recovery-wrapper/wrapper.diff",
+    "bytes": 9980,
+    "sha256": "6e789efbd4550fe9da13bbd4d7f157f0c9920db9d931610955f9266ceb8b8126"
+  },
+  {
+    "source": "var/t1516-completed01/execution-sources.tar.gz",
+    "destination": "docs/evidence/t1516-owner-pet-shield-completed-recovery/execution-sources.tar.gz",
+    "bytes": 7090608,
+    "sha256": "496d9d7b15a31fee863925c38ccfd8172287ba3eaecb425d3f8f4298f45cdf0e"
+  },
+  {
+    "source": "var/t1516-completed01/offline-after.json",
+    "destination": "docs/evidence/t1516-owner-pet-shield-completed-recovery/offline-after.json",
+    "bytes": 92104,
+    "sha256": "b9e20ec811b682efa551aacf73a195a9d84a5f7baf313db3d88d2d565f6ed356"
+  },
+  {
+    "source": "var/t1516-completed01/owner-pet-completed-fresh.png",
+    "destination": "docs/evidence/t1516-owner-pet-shield-completed-recovery/owner-pet-completed-fresh.png",
+    "bytes": 2510461,
+    "sha256": "41462785087fec753cbd3685942de9aa43b6e6a59e7dc6818204eab8cc36e59b"
+  },
+  {
+    "source": "var/t1516-completed01/owner-pet-completed-recovered.png",
+    "destination": "docs/evidence/t1516-owner-pet-shield-completed-recovery/owner-pet-completed-recovered.png",
+    "bytes": 1473353,
+    "sha256": "7e0fb346a42f485d9af947c8bfdc32d4790c94cbf8ac1262f073cbf924278958"
+  },
+  {
+    "source": "var/t1516-completed01/packets.ndjson",
+    "destination": "docs/evidence/t1516-owner-pet-shield-completed-recovery/packets.ndjson",
+    "bytes": 24490,
+    "sha256": "2e4b82637594d2aaea6e7753ad777c92c49b1258d2a55809b9e7d35040dc41d2"
+  },
+  {
+    "source": "var/t1516-completed01/report.json",
+    "destination": "docs/evidence/t1516-owner-pet-shield-completed-recovery/report.json",
+    "bytes": 4376840,
+    "sha256": "649077c890a60e684c7f799c2041f98c4888a7919b51af3b7783a59a67333863"
+  },
+  {
+    "source": "var/t1516-completed01/root-audit.json",
+    "destination": "docs/evidence/t1516-owner-pet-shield-completed-recovery/root-audit.json",
+    "bytes": 19112,
+    "sha256": "563bd0649d44c809367c92bd8f93f33a8816afb14db5041d897e70fff0bd835d"
+  },
+  {
+    "source": "var/t1516-completed01/root-replayed-assets.json",
+    "destination": "docs/evidence/t1516-owner-pet-shield-completed-recovery/root-replayed-assets.json",
+    "bytes": 152672,
+    "sha256": "1a9593a111cf32c8bdcab0bc89f5ef57ac3eb57cba7e9e1fa4fb5cca31a192f1"
+  },
+  {
+    "source": "var/t1516_completed.py",
+    "destination": "docs/evidence/t1516-owner-pet-shield-completed-recovery/t1516_completed.py",
+    "bytes": 16012,
+    "sha256": "c7bec020c27743ba29a8e5348f405b2f5f48c4972d883dee3201930e35f5c7ed"
+  },
+  {
+    "source": "var/t1516_root_audit.py",
+    "destination": "docs/evidence/t1516-owner-pet-shield-completed-recovery/t1516_root_audit.py",
+    "bytes": 8181,
+    "sha256": "38f8d9e22115051935ecce65e4e60464f1286520a6e3573aa77fff4a31431498"
+  },
+  {
+    "source": "var/t1516-pins.json",
+    "destination": "docs/evidence/t1516-owner-pet-shield-completed-recovery/t1516-pins.json",
+    "bytes": 2910,
+    "sha256": "0a1364c69964556dc7982eaaaa4abfc270700e36f9392afb9b93d6b09b0c41bb"
+  },
+  {
+    "source": "var/t1516-runtime01.json",
+    "destination": "docs/evidence/t1516-owner-pet-shield-completed-recovery/t1516-runtime01.json",
+    "bytes": 235629,
+    "sha256": "030d61f881437dde5eca7ea05e14f6c940ca71bbd2a6d55e8ea2c199d61f80d2"
+  },
+  {
+    "source": "var/t1516-lease01-active.json",
+    "destination": "docs/evidence/t1516-owner-pet-shield-completed-recovery/t1516-lease01-active.json",
+    "bytes": 1109,
+    "sha256": "8809dee26b763c0da428d1053ced722486bb425f91c2ea2c1df604965563c6a6"
+  },
+  {
+    "source": "var/t1516-lease01.json",
+    "destination": "docs/evidence/t1516-owner-pet-shield-completed-recovery/t1516-lease01.json",
+    "bytes": 1591,
+    "sha256": "c6ce8caef3b16f74bf9c0f27ea1ea26107c4ad898db1f22af8140a2df982df99"
+  }
+]

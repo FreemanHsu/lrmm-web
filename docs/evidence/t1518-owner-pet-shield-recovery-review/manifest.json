@@ -1,0 +1,54 @@
+{
+  "task": "T1518",
+  "status": "independent_owner7_pet_completed_reentry_recovery_verified_debts_retained",
+  "files": {
+    "REVIEW.md": {
+      "bytes": 5231,
+      "sha256": "0a7547e7fe9fc9bba554d4504ffa981eb484275e6a4bdd5e6e28180f68d33a0e"
+    },
+    "asset-replay.json": {
+      "bytes": 152672,
+      "sha256": "1a9593a111cf32c8bdcab0bc89f5ef57ac3eb57cba7e9e1fa4fb5cca31a192f1"
+    },
+    "audit-before-roster-prefix.py": {
+      "bytes": 17143,
+      "sha256": "0b899b61b724d46ca9b5ce1888340399b7f5ae41ce4bff9f33ed133b35641c5f"
+    },
+    "audit.json": {
+      "bytes": 9344,
+      "sha256": "885a95477a0e34491657e77600f0a2c1491d58eb67aafa58fb14d322ddb4c648"
+    },
+    "audit.py": {
+      "bytes": 17720,
+      "sha256": "c9d55b907da23191ff6e53b5a625fc803359f9967ff532bb8406f0c27ffec25f"
+    },
+    "audit01.log": {
+      "bytes": 534,
+      "sha256": "7a9a872a3269db58478323b2a451cdd23b5ef8974d7eaa4abd13aaf32a860ede"
+    },
+    "audit02.log": {
+      "bytes": 474,
+      "sha256": "76216c0eab847e0964f75aced103c50e7d412ac2ebb442c0ca6e7f9b060e6831"
+    },
+    "auth-initial.json": {
+      "bytes": 3438,
+      "sha256": "48ba998283695c61cb58a4755b3c1c333519aaabeaf68b3f87d841621ef7b2bd"
+    },
+    "auth-metadata.json": {
+      "bytes": 4428,
+      "sha256": "4613f9540044b6349cb8363f555ae84052ff2c561d5a09314e1f4f347e263f03"
+    },
+    "entries.json": {
+      "bytes": 341,
+      "sha256": "94e35b9a1d71b5cdd9f8e8fec995809c7c6ece0b5868980222b691baa64d82fa"
+    },
+    "imported-source-sha256.json": {
+      "bytes": 24735,
+      "sha256": "3fda6e427a88c9761f41ea5e17ab6857a683686f48f0772b69d7f306c0effcba"
+    },
+    "input-sha256.json": {
+      "bytes": 1370,
+      "sha256": "e74efc6d13e5bb044438f278801584ea767e361456bdb3a09e86bc70992902a1"
+    }
+  }
+}

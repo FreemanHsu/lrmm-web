@@ -1,0 +1,34 @@
+{
+  "head": "7b81d87c2a546eb69eebd0ef7969e873d4a8aa34",
+  "checks": {
+    "tools/check_growth_reentry.py": {
+      "current_sha256": "fc9dc1927e4ba4ea1efb9eaa3a228ebbd15a4f73704d948329a6dde580640645",
+      "head_blob_sha256": "fc9dc1927e4ba4ea1efb9eaa3a228ebbd15a4f73704d948329a6dde580640645"
+    },
+    "tools/check_beginner_reward.py": {
+      "current_sha256": "631160f332b76236bee81d6561a9d00b40fae3da32e79943c4010b4b00c1aa28",
+      "head_blob_sha256": "631160f332b76236bee81d6561a9d00b40fae3da32e79943c4010b4b00c1aa28"
+    },
+    "tools/check_first_skill_live.py": {
+      "current_sha256": "12188bda61a7f3894c0c00deb1d89d3adaad5be31519d1934408a61433538887",
+      "head_blob_sha256": "12188bda61a7f3894c0c00deb1d89d3adaad5be31519d1934408a61433538887"
+    },
+    "tools/check_self_evasion_live.py": {
+      "current_sha256": "3bc59cf02883d9cf8248037414e40df82cf21914b1a43f9470d81d9934708fbd",
+      "head_blob_sha256": "3bc59cf02883d9cf8248037414e40df82cf21914b1a43f9470d81d9934708fbd"
+    },
+    "tools/check_storage_live.py": {
+      "current_sha256": "82b6265debcb959a150d326710e39927f733d14722ce2dd988d828a05d3d0161",
+      "head_blob_sha256": "82b6265debcb959a150d326710e39927f733d14722ce2dd988d828a05d3d0161"
+    },
+    "tools/check_storage_reentry.py": {
+      "current_sha256": "c5392eb8662c516c51a9b3086a2425815238f231c5e0f4125a3d2281e82b8d54",
+      "head_blob_sha256": "c5392eb8662c516c51a9b3086a2425815238f231c5e0f4125a3d2281e82b8d54"
+    },
+    "tools/check_storage_expansion_live.py": {
+      "current_sha256": "8acd3c64a1219bfedc733545e89275307ed15b9c13f2fe382aff4686be71d189",
+      "head_blob_sha256": "8acd3c64a1219bfedc733545e89275307ed15b9c13f2fe382aff4686be71d189"
+    }
+  },
+  "old_runtime_pin_claim": false
+}

@@ -1,6 +1,6 @@
 # 主人遮蔽术到自有活动宠 · T1499 当前增量合同
 
-[T1499](tasks/T1499-owner-pet-shield-contract.md)覆盖T1468的“仅2lv7”范围，新增且只新增7lv5→同owner活动宠。原2默认/profile/单能力/自用/快捷栏保持；新的有界capabilities数组与同API expected.skill/level表达两个精确组合。新7固定50MP/8格/共享7000ms CD，duration6500/effect5仅来源，不要求宠45/BC或展示增益倒计时。T1500模型/T1501会话/T1502 I选择已根集成；私有sender/可信provider/完整资产/driver由T1503统一接线，发送前profile匹配已补。T1503默认整命令与T1506独审已完成；T1507加载7b81d87c，T1509实际888唯一50MP+99、同entry刷新零重发、正常889退出/root释放。T1512实际独审有限接受；完成态恢复/保存另待，不能从消费收据推出宠增益。原880→882MP与活动宠生命债保留。
+[T1499](tasks/T1499-owner-pet-shield-contract.md)覆盖T1468的“仅2lv7”范围，新增且只新增7lv5→同owner活动宠。原2默认/profile/单能力/自用/快捷栏保持；新的有界capabilities数组与同API expected.skill/level表达两个精确组合。新7固定50MP/8格/共享7000ms CD，duration6500/effect5仅来源，不要求宠45/BC或展示增益倒计时。T1500模型/T1501会话/T1502 I选择已根集成；私有sender/可信provider/完整资产/driver由T1503统一接线，发送前profile匹配已补。T1503默认整命令与T1506独审已完成；T1507加载7b81d87c，T1509实际888唯一50MP+99、同entry刷新零重发、正常889退出/root释放。T1512实际独审有限接受；T1516零业务890→891恢复/892退出及T1518独审已有限完成，活动宠MP回退仍实样再现，保存另待，不能从消费收据推出宠增益。原880→882MP与活动宠生命债保留。
 
 # 057 背景音乐首轮 · T1492 当前接口
 

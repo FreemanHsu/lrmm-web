@@ -1,0 +1,18 @@
+[
+  {
+    "epoch": 890,
+    "owner_mp": 887,
+    "owner_gold": 4144069835,
+    "raw66_ms": 2348139606.469958,
+    "pre66_active_bc_count": 36,
+    "pet_raw_count": 8
+  },
+  {
+    "epoch": 891,
+    "owner_mp": 915,
+    "owner_gold": 4144069835,
+    "raw66_ms": 2348147181.405666,
+    "pre66_active_bc_count": 36,
+    "pet_raw_count": 8
+  }
+]

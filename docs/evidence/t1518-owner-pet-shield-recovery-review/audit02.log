@@ -1,0 +1,19 @@
+{
+  "status": "independent_owner7_pet_completed_reentry_recovery_verified_debts_retained",
+  "source_count": 604,
+  "git_tracked_source_count": 570,
+  "raw_count": 140,
+  "complete_snapshot_proofs": 7,
+  "recovery_auth_metadata_rows": 25,
+  "offline_epoch": 892,
+  "lease_released": true,
+  "elapsed_seconds": 17.732912,
+  "active1_2_MP": {
+    "old888_tail": 747,
+    "new890_67": 712,
+    "tail890": 746,
+    "new891_67": 712,
+    "last891": 729,
+    "tail891": 746
+  }
+}
