@@ -176,7 +176,7 @@ class RefinedAttackConfigurationTests(unittest.TestCase):
         main=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='main')
         args=[n.args[0].value for n in ast.walk(main) if isinstance(n,ast.Call)
               and isinstance(n.func,ast.Attribute) and n.func.attr=='add_argument']
-        self.assertEqual(args,['--setup-doc','--output','--material876','--material877','--material878','--material879','--material880'])
+        self.assertEqual(args,['--setup-doc','--output','--material876','--material877','--material878','--material879','--material880','--material881'])
 
 
 if __name__=='__main__':unittest.main()

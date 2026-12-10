@@ -1,4 +1,4 @@
-"""One bounded numeric SELECT for875 (default) or explicit reviewed876/877/878/879/880.
+"""One bounded numeric SELECT for875 (default) or explicit reviewed876/877/878/879/880/881.
 Only configuration, no game connection, DB write or purchase permission.
 """
 import argparse,hashlib,json,subprocess
@@ -37,10 +37,14 @@ ACCURACY_SOURCE=ROOT/'docs/evidence/t1307-next-mechanism/evidence.json'
 ACCURACY_SOURCE_SHA256='61ae180adbb1ca3a8ba3f3d6dbc0336debc237992cdd659a4d0fd9539b1f83b5'
 
 
-def configuration(*,material876=False,material877=False,material878=False,material879=False,material880=False):
+WISDOM_SOURCE=ROOT/'docs/evidence/t1323-next-mechanism/evidence.json'
+WISDOM_SOURCE_SHA256='68fdf9eb6f80f0a21360df4317f09ef929e2b52cc1dd675b4273de6efe34be4b'
+
+def configuration(*,material876=False,material877=False,material878=False,material879=False,material880=False,material881=False):
  # Optional evidence must not become a dependency of default875 imports/runs.
- if any(type(mode)is not bool for mode in (material876,material877,material878,material879,material880)) or sum((material876,material877,material878,material879,material880))>1:
+ if any(type(mode)is not bool for mode in (material876,material877,material878,material879,material880,material881)) or sum((material876,material877,material878,material879,material880,material881))>1:
   raise ValueError('Explicit exclusive fixed material mode required')
+ if material881:return _wisdom_configuration()
  if material880:return _accuracy_configuration()
  if material879:return _agility_configuration()
  if material878:return _strength_configuration()
@@ -190,6 +194,46 @@ def _accuracy_configuration():
  return ACCURACY_SOURCE,query,fields,expected
 
 
+def _wisdom_configuration():
+ # T1323 contains full targets; verify their exact fields/bytes against T1182.
+ raw=WISDOM_SOURCE.read_bytes()
+ if hashlib.sha256(raw).hexdigest()!=WISDOM_SOURCE_SHA256:raise ValueError('Fixed881 original evidence changed')
+ original=json.loads(raw)
+ target_raw=EVASION_SOURCE.read_bytes()
+ if hashlib.sha256(target_raw).hexdigest()!=EVASION_SOURCE_SHA256:raise ValueError('Fixed881 target evidence changed')
+ targets=[r for r in json.loads(target_raw)['item_rows']if r['item']in (201,5910)]
+ bound=[dict(item=r['item'],offset=r['offset'],fields=r['fields'],raw_hex=r['row_hex'])for r in targets]
+ if (original['inherited_windows_source']['sha256']!=EVASION_SOURCE_SHA256
+     or original['original_targets']!=bound
+     or any(type(r['item'])is not int or type(r['offset'])is not int for r in original['original_targets'])):
+  raise ValueError('Invalid original881 target source binding')
+ source_row=original['item_row'];numeric=source_row['numeric_fields']
+ if (type(source_row['offset'])is not int or source_row['offset']!=112547
+     or type(numeric)is not dict or set(numeric)!=set(FIELDS)
+     or any(type(v)is not int for v in numeric.values())):
+  raise ValueError('Invalid original881 item source')
+ items=(201,881,5910);rows={}
+ for row in targets+[dict(item=881,fields=source_row['fields'])]:
+  fields=row['fields']
+  if (type(row['item'])is not int or row['item'] in rows or tuple(k for k in fields if k!='name')!=FIELDS
+      or any(type(fields[f])is not str or not fields[f].isascii() or not fields[f].isdecimal() for f in FIELDS)):
+   raise ValueError('Invalid complete881 original item fields')
+  rows[row['item']]=[int(fields[f])for f in FIELDS]
+ if (set(rows)!=set(items) or any(rows[item][FIELDS.index('idx')]!=item for item in items)
+     or [numeric[f]for f in FIELDS]!=rows[881]):
+  raise ValueError('Missing or mismatched881 original identities/values')
+ effects=original['effect_rows']
+ if type(effects)is not list or len(effects)!=1:raise ValueError('Invalid unique original881 effect')
+ effect=effects[0]['values']
+ if (type(effects[0]['offset'])is not int or effects[0]['offset']!=36444 or type(effect)is not list or len(effect)!=6
+     or [effect[i]for i in (0,2,3,4)]!=['881','3','1','6']):
+  raise ValueError('Invalid original881 effect')
+ query=QUERY.replace('e.item_idx=875','e.item_idx=881').replace('IN (201,875,5910)','IN (201,881,5910)')
+ expected=[rows[item]+[1,1,3,1,6]for item in items]
+ fields=list(FIELDS)+['item_count','effect881_count','effect881_type','effect881_sub_type','effect881_value']
+ return WISDOM_SOURCE,query,fields,expected
+
+
 def classify_rows(rows,expected=EXPECTED):
  # s_item idx is ordered by the deployed column's text semantics. Identity,
  # uniqueness and every numeric value matter; SQL row order is not a rule.
@@ -200,9 +244,9 @@ def classify_rows(rows,expected=EXPECTED):
  return len(by_id)==len(ITEMS) and set(by_id)==set(items) and [by_id[item]for item in items]==expected
 
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--setup-doc',required=True,type=Path);p.add_argument('--output',required=True,type=Path);modes=p.add_mutually_exclusive_group();modes.add_argument('--material876',action='store_true',help='Check only reviewed201/876/5910 and exact876 effect');modes.add_argument('--material877',action='store_true',help='Check only reviewed201/877/5910 and exact877 effect');modes.add_argument('--material878',action='store_true',help='Check only reviewed201/878/5910 and exact878 effect');modes.add_argument('--material879',action='store_true',help='Check only reviewed201/879/5910 and exact879 effect');modes.add_argument('--material880',action='store_true',help='Check only reviewed201/880/5910 and exact880 effect');a=p.parse_args();out=a.output.resolve()
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--setup-doc',required=True,type=Path);p.add_argument('--output',required=True,type=Path);modes=p.add_mutually_exclusive_group();modes.add_argument('--material876',action='store_true',help='Check only reviewed201/876/5910 and exact876 effect');modes.add_argument('--material877',action='store_true',help='Check only reviewed201/877/5910 and exact877 effect');modes.add_argument('--material878',action='store_true',help='Check only reviewed201/878/5910 and exact878 effect');modes.add_argument('--material879',action='store_true',help='Check only reviewed201/879/5910 and exact879 effect');modes.add_argument('--material880',action='store_true',help='Check only reviewed201/880/5910 and exact880 effect');modes.add_argument('--material881',action='store_true',help='Check only reviewed201/881/5910 and exact881 effect');a=p.parse_args();out=a.output.resolve()
  if out.parent!=ROOT/'var' or out.exists():p.error('Fresh direct var output required')
- source,query,fields,expected=configuration(material876=a.material876,material877=getattr(a,'material877',False),material878=getattr(a,'material878',False),material879=getattr(a,'material879',False),material880=getattr(a,'material880',False))
+ source,query,fields,expected=configuration(material876=a.material876,material877=getattr(a,'material877',False),material878=getattr(a,'material878',False),material879=getattr(a,'material879',False),material880=getattr(a,'material880',False),material881=getattr(a,'material881',False))
  paths=(Path(__file__).relative_to(ROOT).as_posix(),'tools/owned_console_query.py','tools/check_starter_reward_save.py','tools/check_inventory_save.py',SOURCE.relative_to(ROOT).as_posix(),'docs/evidence/t790-equipment-upgrade-source.json')
  if a.material876:
   paths+=(source.relative_to(ROOT).as_posix(),'docs/evidence/t1157-refined-attack-source/checks01.json',
@@ -224,6 +268,10 @@ def main():
   paths+=(source.relative_to(ROOT).as_posix(),EVASION_SOURCE.relative_to(ROOT).as_posix(),
           'docs/evidence/t1307-next-mechanism/REVIEW.md','docs/tasks/T1308-refined-accuracy-shared-contract.md',
           'tests/unit/test_refined_accuracy_configuration.py','docs/tasks/T1309-refined-accuracy-configuration.md')
+ if getattr(a,'material881',False):
+  paths+=(source.relative_to(ROOT).as_posix(),EVASION_SOURCE.relative_to(ROOT).as_posix(),
+          'docs/evidence/t1323-next-mechanism/REVIEW.md','docs/tasks/T1327-refined-wisdom-shared-contract.md',
+          'tests/unit/test_refined_wisdom_configuration.py','docs/tasks/T1328-refined-wisdom-configuration.md')
  hashes={n:hashlib.sha256((ROOT/n).read_bytes()).hexdigest()for n in paths}
  r=dict(read_only=True,actual_game_server=False,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),source_sha256=hashes,observed_at_utc=datetime.now(timezone.utc).isoformat(),query=query,fields=fields,expected_original=expected,complete=False,console_logged_out=False,limits=['Current configuration only, not loaded memory or actual stock/use.','No purchase, source acquisition, enchant or random sample.'])
  try:
