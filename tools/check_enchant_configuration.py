@@ -1,4 +1,4 @@
-"""One bounded numeric SELECT for original875/201/5910 and exact875 effect.
+"""One bounded numeric SELECT for875 (default) or explicit reviewed876.
 Only configuration, no game connection, DB write or purchase permission.
 """
 import argparse,hashlib,json,subprocess
@@ -21,25 +21,62 @@ QUERY=('SELECT '+','.join('COALESCE(i.`'+f+'`,-1)'for f in FIELDS)+
  ',COALESCE((SELECT e.effective_value FROM S_Data.s_ItemEffectiveData e WHERE e.item_idx=875 LIMIT 1),-1)'+
  ' FROM S_Data.s_item i WHERE i.idx IN (201,875,5910) ORDER BY i.idx LIMIT 4;')
 EXPECTED=[[int(ROWS[item][f])for f in FIELDS]+[1,1,3,1,0]for item in ITEMS]
+RESULT_FIELDS=list(FIELDS)+['item_count','effect875_count','effect875_type','effect875_sub_type','effect875_value']
+REFINED_SOURCE=ROOT/'docs/evidence/t1157-refined-attack-source/source-evidence03.json'
+REFINED_SOURCE_SHA256='9e46a694145d36d3887c8a5b9e7590633692cf1ace17b574c9a1f997f53929a7'
 
 
-def classify_rows(rows):
+def configuration(*,material876=False):
+ # Optional evidence must not become a dependency of default875 imports/runs.
+ if type(material876)is not bool:raise ValueError('Explicit fixed material mode required')
+ if not material876:return SOURCE,QUERY,RESULT_FIELDS,EXPECTED
+ raw=REFINED_SOURCE.read_bytes()
+ if hashlib.sha256(raw).hexdigest()!=REFINED_SOURCE_SHA256:raise ValueError('Fixed876 original evidence changed')
+ original=json.loads(raw)
+ items=(201,876,5910)
+ rows={}
+ for row in original['item_rows']:
+  if row['item'] not in items:continue
+  fields=row['fields']
+  if (row['item'] in rows or tuple(k for k in fields if k!='name')!=FIELDS
+      or any(type(fields[f])is not str or not fields[f].isascii() or not fields[f].isdecimal() for f in FIELDS)):
+   raise ValueError('Invalid complete876 original item fields')
+  rows[row['item']]=[int(fields[f])for f in FIELDS]
+ if set(rows)!=set(items) or any(rows[item][FIELDS.index('idx')]!=item for item in items):
+  raise ValueError('Missing or mismatched876 original identities')
+ effect=original['effect876']['row']
+ if len(effect)!=6 or [effect[i]for i in (0,2,3,4)]!=['876','3','1','1']:
+  raise ValueError('Invalid original876 effect')
+ # Only these two literal replacements; never accept SQL/material parameters.
+ query=QUERY.replace('e.item_idx=875','e.item_idx=876').replace('IN (201,875,5910)','IN (201,876,5910)')
+ expected=[rows[item]+[1,1,3,1,1]for item in items]
+ fields=list(FIELDS)+['item_count','effect876_count','effect876_type','effect876_sub_type','effect876_value']
+ return REFINED_SOURCE,query,fields,expected
+
+
+def classify_rows(rows,expected=EXPECTED):
  # s_item idx is ordered by the deployed column's text semantics. Identity,
  # uniqueness and every numeric value matter; SQL row order is not a rule.
  if type(rows)is not list or len(rows)!=len(ITEMS):return False
  if any(type(row)is not list or len(row)!=len(FIELDS)+5 or any(type(v)is not int for v in row)for row in rows):return False
  index=FIELDS.index('idx');by_id={row[index]:row for row in rows}
- return len(by_id)==len(ITEMS) and set(by_id)==set(ITEMS) and [by_id[item]for item in ITEMS]==EXPECTED
+ items=tuple(row[index]for row in expected)
+ return len(by_id)==len(ITEMS) and set(by_id)==set(items) and [by_id[item]for item in items]==expected
 
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--setup-doc',required=True,type=Path);p.add_argument('--output',required=True,type=Path);a=p.parse_args();out=a.output.resolve()
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--setup-doc',required=True,type=Path);p.add_argument('--output',required=True,type=Path);p.add_argument('--material876',action='store_true',help='Check only reviewed201/876/5910 and exact876 effect');a=p.parse_args();out=a.output.resolve()
  if out.parent!=ROOT/'var' or out.exists():p.error('Fresh direct var output required')
+ source,query,fields,expected=configuration(material876=a.material876)
  paths=(Path(__file__).relative_to(ROOT).as_posix(),'tools/owned_console_query.py','tools/check_starter_reward_save.py','tools/check_inventory_save.py',SOURCE.relative_to(ROOT).as_posix(),'docs/evidence/t790-equipment-upgrade-source.json')
+ if a.material876:
+  paths+=(source.relative_to(ROOT).as_posix(),'docs/evidence/t1157-refined-attack-source/checks01.json',
+          'docs/tasks/T1157-refined-attack-source.md','docs/tasks/T1158-refined-attack-shared-contract.md',
+          'tests/unit/test_refined_attack_configuration.py','docs/tasks/T1161-refined-attack-config.md')
  hashes={n:hashlib.sha256((ROOT/n).read_bytes()).hexdigest()for n in paths}
- r=dict(read_only=True,actual_game_server=False,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),source_sha256=hashes,observed_at_utc=datetime.now(timezone.utc).isoformat(),query=QUERY,fields=list(FIELDS)+['item_count','effect875_count','effect875_type','effect875_sub_type','effect875_value'],expected_original=EXPECTED,complete=False,console_logged_out=False,limits=['Current configuration only, not loaded memory or actual stock/use.','No purchase, source acquisition, enchant or random sample.'])
+ r=dict(read_only=True,actual_game_server=False,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),source_sha256=hashes,observed_at_utc=datetime.now(timezone.utc).isoformat(),query=query,fields=fields,expected_original=expected,complete=False,console_logged_out=False,limits=['Current configuration only, not loaded memory or actual stock/use.','No purchase, source acquisition, enchant or random sample.'])
  try:
-  result=run_fixed_query(load_credentials(a.setup_doc),QUERY,allowed_queries=(QUERY,));r.update(rows=result.get('tabular_rows',[]),console_logged_out=result['console_logged_out'],diagnostic=result.get('diagnostic'))
-  r['complete']=r['console_logged_out']is True and classify_rows(r['rows'])
+  result=run_fixed_query(load_credentials(a.setup_doc),query,allowed_queries=(query,));r.update(rows=result.get('tabular_rows',[]),console_logged_out=result['console_logged_out'],diagnostic=result.get('diagnostic'))
+  r['complete']=r['console_logged_out']is True and classify_rows(r['rows'],expected)
  except Exception as e:r['error_type']=type(e).__name__
  r['source_hashes_stable']=hashes=={n:hashlib.sha256((ROOT/n).read_bytes()).hexdigest()for n in paths};r['complete']=r['complete']and r['source_hashes_stable'];out.write_text(json.dumps(r,ensure_ascii=False,indent=2)+'\n')
  print(json.dumps({k:r.get(k)for k in ('complete','console_logged_out','source_hashes_stable','error_type')}));return 0 if r['complete']else 1
