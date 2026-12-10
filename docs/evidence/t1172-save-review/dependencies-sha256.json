@@ -1,0 +1,25 @@
+{
+  "main_head": "5c8148f553785a7ddd75d5f20d758397e99be977",
+  "scope": "read-only source hashes; loader source bytes hashed only, no credentials or setup document read; wrapper/flow drafts may change",
+  "files": {
+    "/Users/jun/Repos/lrmm-web/tools/check_enchant_result_save.py": "54016aea730fcc998eec44fe1a15ee5ff20863307915ebbbcb4c4d983a46431a",
+    "/Users/jun/Repos/lrmm-web/tools/owned_console_query.py": "be0fb23141d6b78f76f3403cb136ad56e626d2e420669f54f371ccadbfe773c4",
+    "/Users/jun/Repos/lrmm-web/tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "/Users/jun/Repos/lrmm-web/tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18",
+    "/Users/jun/Repos/lrmm-web/tools/check_return_scroll_save.py": "6b51150c4ef850fdc3e93fd6011f5d72e5a78fbe79a0ce82ee3ede76fea87255",
+    "/Users/jun/Repos/lrmm-web/gateway/equipment_enchant.py": "3362c0b8100dceda5f45577bd2db83437c9c340d5ddc25b082c58d441f3027f1",
+    "/Users/jun/Repos/lrmm-web/gateway/enchant_profiles.py": "a64fd83b0c7d127367966cd84a2f4a2e8ce8356706f3c379eaf2a37f59cb9eac",
+    "/Users/jun/Repos/lrmm-web/docs/tasks/T1165-refined-attack-live-contract.md": "e7408cb4c9c23022a0d3a9b6275f4aa096d6a6d3cdf5faeb20fafff5e7121053",
+    "/Users/jun/Repos/lrmm-web/docs/tasks/T1158-refined-attack-shared-contract.md": "1d5a7f1e84ea5144955cf46267f745b67def22906fea1cf6bd13d7ef5223bd5c",
+    "/Users/jun/Repos/lrmm-web/docs/evidence/t798-enchant-shop-generation.json": "18c148559bab17e132cd85f82c44fe1ef2045f8828aaa4e715bf6b205921cc2f",
+    "/Users/jun/Repos/lrmm-web/docs/research/t798-enchant-shop-generation.md": "169db3640f6b8ff6927b909d4f94a0f9f94eb9a1bbdd1113ee8953e43aa7caca",
+    "/Users/jun/Repos/lrmm-web/docs/evidence/t1157-refined-attack-source/source-evidence03.json": "9e46a694145d36d3887c8a5b9e7590633692cf1ace17b574c9a1f997f53929a7",
+    "/Users/jun/Repos/lrmm-web/docs/evidence/t1157-refined-attack-source/checks01.json": "1ff2096a596f6309ca6f7c908598b6bb9db26e7566dc112dd5e233a34bf32b5f",
+    "/Users/jun/Repos/lrmm-web/docs/evidence/t895-return-scroll-config-01.json": "ed7d2286f3811c1c38a51481c6264d0b3a2a873fdb5099009104667765d3b24a",
+    "/Users/jun/Repos/lrmm-web/docs/research/t893-return-scroll.md": "494f87ffbec8a5d693f52a474eff48d7dc30af4ff1788be4bc302acd8c888ba3",
+    "/Users/jun/Repos/lrmm-web/docs/tasks/T263-reward-evidence-review.md": "6704ce10c4f85cf832a04d019fe25e297cd34c683e5ffa200dd7955574d6019a",
+    "/Users/jun/Repos/lrmm-web/var/t1170_root_runner01.py": "ca3a1bb6b75aeb7ab965621d36df93a10ee34ffac288a21f56781c0662924bcd",
+    "/Users/jun/.codex/worktrees/t1166/lrmm-web/tests/browser/test_equipment_enchant_live.py": "84f59bd738d8aa5b41623994d832bd601a2d815b8d5dccd24c982855f9c5cbac",
+    "/Users/jun/.codex/worktrees/t1167/lrmm-web/tests/browser/refined_attack_assets.py": "d7140c19ad7b3048dc4c1483770572fbd0c0d2b4f6efd35b4db9a6453620e7f2"
+  }
+}
