@@ -1,0 +1,29 @@
+{
+  "source_sha256": "10d40012051e42e6d67a1319662bff0cb48d42e087675c648baea28135b3ba62",
+  "start": "0x21269000",
+  "length": 4096,
+  "formula": "decoded_u32=((encoded_u32 XOR 0x68b80e40)+0x59053215) mod 2^32",
+  "raw_sha256": "9d2c39c395416dd915dbe331976a19b77c5fbc8ef2ab0f2c4a99211ae80fd9d1",
+  "decoded_sha256": "42ca11a1980ac092a318209ee08a2fc7b3e70b919f2bf07f02feb24b22009e18",
+  "inverse_roundtrip": true,
+  "native_execution": false
+}
+{
+  "source_start": "0x21269222",
+  "target_start": "0x21158014",
+  "input_bound": 8192,
+  "input_consumed": 96,
+  "output_bound": 4096,
+  "output_bytes": 4096,
+  "stream_terminator_observed": false,
+  "branches": {
+    "literal": 37,
+    "single_byte": 16,
+    "long_match": 7,
+    "repeat_distance": 6,
+    "short_match": 3
+  },
+  "input_prefix_sha256": "6b2bebce3f133172b7ea1d8ee23be0c83db28dfacb4471c094606300a1d97869",
+  "output_sha256": "1700fd25cf51c7f2e3c8f1db681b927d96d0d36462103cd28dfc9d23f5c1d926",
+  "scope": "fixed bounded data-prefix translation; no native execution"
+}

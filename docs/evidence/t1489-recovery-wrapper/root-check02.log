@@ -1,0 +1,9 @@
+test_actual882_constructor_unmodified_and_tail_separate (__main__.Checks.test_actual882_constructor_unmodified_and_tail_separate) ... ok
+test_bound_inputs_reject_semantic_substitution (__main__.Checks.test_bound_inputs_reject_semantic_substitution) ... ok
+test_unchanged_helper_new66_915_passes_wrong899_rejects (__main__.Checks.test_unchanged_helper_new66_915_passes_wrong899_rejects) ... ok
+test_wrapper_critical_methods_are_unchanged (__main__.Checks.test_wrapper_critical_methods_are_unchanged) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.133s
+
+OK

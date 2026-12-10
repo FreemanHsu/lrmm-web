@@ -1,0 +1,5 @@
+首轮和第二轮正常Chrome均已真实原MP3解码/播放、同轨保持、独立音量通过，但测试设置currentTime=duration−0.15后未结束。第二轮真实诊断：15秒后currentTime14.942323/duration80.047188，ready4、buffered全轨、paused=false、ended=false、error无，播放器仍playing。观测说明跳播未到预期尾位置，未证明播放器结束处理故障；不把推测的HTTP Range原因当已证。第三轮移除跳播假设，测试专用playbackRate16让原媒体自然走到末尾，结束路径仍是真实浏览器事件。原脚本和两个failed报告保留；该加速不是产品音速或原版听感证据。
+
+第三轮18个UI/真实媒体检查完成，但合成pageshow触发既有LiveConnection.refresh的EventSource，被离线隔离门正确禁止，故整轮failed。根检查发现已有pageshow权威状态刷新入口，移除本轮多余attach，音乐只重建已destroy的UI；第四轮用有限refresh计数探针隔离原网络入口，要求既有刷新恰一次，不更改实际LiveConnection或允许游戏API。原第三轮页面/测试源码保留。
+
+第四轮探针恢复赋值表达式返回函数，Playwright把返回的refresh函数当可调用表达式执行，丢失this而报TypeError。改为有花括号且无返回值的evaluate箭头，播放器实现不变；同类factory恢复也改同形。原失败源码/报告保留。

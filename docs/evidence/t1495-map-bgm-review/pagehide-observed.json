@@ -1,0 +1,6 @@
+{
+  "source": "web/world-player.js",
+  "sha256": "7cc8b903c16231c36d8ed0d8cdfe9a3b4d31dbc806dbafb4c664b80efd0b4307",
+  "pagehide_has_bgm_clear": false,
+  "pagehide_has_bgm_destroy": true
+}

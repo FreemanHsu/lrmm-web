@@ -1,0 +1,92 @@
+--- var/t1484_completed.py
++++ var/t1489/completed_wrapper.py
+@@ -1,4 +1,4 @@
+-"""Root zero-business continuation after completed owner2->pet880; explicit modes only."""
++"""Root zero-business continuation after verified882; preserve completed880 and its MP gap; explicit modes only."""
+ from pathlib import Path
+ from copy import deepcopy
+ from functools import partial
+@@ -6,36 +6,35 @@
+ ROOT=Path('/Users/jun/Repos/lrmm-web');sys.dont_write_bytecode=True;sys.path[:0]=[str(ROOT/'tests/browser'),str(ROOT/'gateway')]
+ def module(name,path):
+  spec=importlib.util.spec_from_file_location(name,ROOT/path);v=importlib.util.module_from_spec(spec);spec.loader.exec_module(v);return v
+-old=module('t1484_owned_cleanup','var/t1422_learning.py')
++old=module('t1489_owned_cleanup','var/t1422_learning.py')
+ from live_owned_session import OwnedSession,require,source_hashes,ORIGIN
+ from pet_summon_session import strict_equal
+ from test_pet_heal_live import complete
+-SELF='var/t1484_completed.py';ASSET='var/t1482/completed_assets.py';ENVELOPE=old.ENVELOPE;META=old.META
+-DEPLOY=ROOT/'var/t1478-deployment01.json';RUNTIME=ROOT/'var/t1484-runtime01.json';LEASE=ROOT/'var/t1484-lease01-active.json';OUT=ROOT/'var/t1484-completed01';PINS=ROOT/'var/t1484-pins.json'
+-LEASE_PURPOSE='T1484 completed owner2-pet zero-business reentry and one recovery'
++SELF='var/t1489/completed_wrapper.py';ASSET='var/t1482/completed_assets.py';ENVELOPE=old.ENVELOPE;META=old.META
++DEPLOY=ROOT/'var/t1478-deployment01.json';RUNTIME=ROOT/'var/t1489-runtime01.json';LEASE=ROOT/'var/t1489-lease01-active.json';OUT=ROOT/'var/t1489-completed01';PINS=ROOT/'var/t1489-pins.json'
++LEASE_PURPOSE='T1489 completed owner2-pet zero-business reentry and one recovery'
+ BUDGET=dict(max_seconds=180,max_moves=0,max_allocate=0,max_cast=0,max_gp=0,max_sp=0,max_resync=1)
+ CAPS={'/api/login':1,'/api/characters/select':1,'/api/characters/cancel':1,'/api/logout':1,'/api/resync':1}
+ m=old.m;m.SLOT=0;m.CHARACTER='arlen1707';m.CHARACTER_PROFILE='slot0-owner2-pet-completed-recovery';old.SELF=SELF;old.RUNTIME=RUNTIME;old.LEASE=LEASE
+ sha,read,put=old.sha,old.read,old.put
+-cross=module('t1484_clock','var/t1201_cross_entry.py')
++cross=module('t1489_clock','var/t1201_cross_entry.py')
++REFERENCE='var/t1489/predecessor.py'
++reference=module('t1489_fixed_current_predecessor',REFERENCE)
+ def attest(r):
+  s=old.loading.local(r,expected_purpose='T1478 reviewed owner2 level7 to own active pet; own loopback only');predecessor_offline(s);return s
+ def sources():
+- extra=tuple(str(p.relative_to(ROOT))for p in(ROOT/'tests/browser').glob('*.py'))+(SELF,ASSET,'var/t1475/owner_pet_positive_assets.py','var/t1422_learning.py',ENVELOPE,META,old.loading.ENVELOPE,'var/t1082_observe_slot2.py',m.AUTH,m.FILTER,'var/t1201_cross_entry.py','var/t1413/asset_guard.py','var/t1417/partial_assets_budget_bridge.py',str(PINS.relative_to(ROOT)),'docs/tasks/T1484-owner-pet-completed-recovery.md',*read(PINS))
++ extra=tuple(str(p.relative_to(ROOT))for p in(ROOT/'tests/browser').glob('*.py'))+(SELF,REFERENCE,ASSET,'var/t1475/owner_pet_positive_assets.py','var/t1422_learning.py',ENVELOPE,META,old.loading.ENVELOPE,'var/t1082_observe_slot2.py',m.AUTH,m.FILTER,'var/t1201_cross_entry.py','var/t1413/asset_guard.py','var/t1417/partial_assets_budget_bridge.py',str(PINS.relative_to(ROOT)),'docs/tasks/T1484-owner-pet-completed-recovery.md','var/t1489/README.md',*read(PINS))
+  return extra,source_hashes(extra)
+ def prior_reference():
+- pins=read(PINS);required={'var/t1477-cast01/report.json','var/t1477-cast01/packets.ndjson','var/t1477-cast01/root-audit.json','var/t1477-lease01.json','var/t1481/audit.json','var/t1477-cast01/execution-sources.tar.gz'};require(required<=set(pins)and all(sha(ROOT/p)==h for p,h in pins.items()),'Fixed predecessor/helper evidence changed')
+- r=read(ROOT/'var/t1477-cast01/report.json');a=read(ROOT/'var/t1477-cast01/root-audit.json');l=read(ROOT/'var/t1477-lease01.json');ind=read(ROOT/'var/t1481/audit.json')
+- require(r['status']=='observed_requires_root_review'and not r['errors']and r['normal_close_verified']is True and r['ended_offline']is True and r['source_hashes_stable']is True,'Original completed880 required')
+- require(a['status']=='root_owner2_pet_first_cast_verified'and l['status']=='released'and l['audit_sha256']==sha(ROOT/'var/t1477-cast01/root-audit.json')and a['report_sha256']==l['report_sha256']==sha(ROOT/'var/t1477-cast01/report.json')and a['raw_sha256']==l['raw_sha256']==r['raw_sha256']==sha(ROOT/'var/t1477-cast01/packets.ndjson'),'Root completed result/release binding')
+- require(ind['status']=='independent_owner_pet_positive_first_cast_verified'and ind['report_sha256']==a['report_sha256']and ind['raw_sha256']==a['raw_sha256']and ind['archive_sha256']==sha(ROOT/'var/t1477-cast01/execution-sources.tar.gz'),'Independent actual review binding required')
+- return r
++ pins=read(PINS);required=set(reference.EVIDENCE_SHA)|set(reference.CODE_SHA)|{REFERENCE}
++ require(required<=set(pins)and all(sha(ROOT/p)==h for p,h in pins.items()),'Fixed882 predecessor/helper evidence changed')
++ return reference.load_reference()['report']
+ 
+ def predecessor_offline(s):
+- r=prior_reference();require(all(strict_equal(s[k],r['terminal_state'][k])for k in('mode','phase','epoch','entry_generation','retry','world','pending','transport','ready','connected','latest')),'Reviewed offline881 required');return s
++ r=prior_reference();require(all(strict_equal(s[k],r['terminal_state'][k])for k in('mode','phase','epoch','entry_generation','retry','world','pending','transport','ready','connected','latest')),'Reviewed offline883 required');return s
+ 
+ def build_session(runtime,lease):
+- assets=module('t1484_completed_assets',ASSET);Parent=old.build_session(runtime,lease);AuthBase=Parent.__bases__[0]
++ assets=module('t1489_completed_assets',ASSET);Parent=old.build_session(runtime,lease);AuthBase=Parent.__bases__[0]
+  class CompletedOwned(Parent):
+   def state(self):
+    s=super().state();r=self.recovery
+@@ -52,7 +51,8 @@
+    if label=='fresh_entry':
+     require(self.assets is None,'One initial completed entry');AuthBase.npc300_boundary(self,'fresh',None,s);self.anchor(s)
+     start=self.report['clock_start'];fresh=cross.clock();self.report['fresh_clock']=fresh
+-    self.assets=assets.CompletedOwnerPetAssets(**assets.load_completed_reference())
++    prior=reference.load_reference();self.report['retained_owner_mp_gap']=deepcopy(prior['retained_owner_mp_gap']);self.report['current_predecessor_reference']=deepcopy(prior['reference_sha256']);self.save()
++    self.assets=assets.CompletedOwnerPetAssets(**prior['constructor'])
+     self.report['completed_predecessor_mapping']=self.assets.bridge(s,self.rows(),current_start=start,current_fresh=fresh);self.asset_gate(s,label)
+    elif label=='recovered':
+     require(self.assets is not None and self.recovery is not None,'Existing completed recovery only')
+@@ -88,12 +88,12 @@
+ 
+ from types import SimpleNamespace
+ PURPOSE=LEASE_PURPOSE
+-cfg=SimpleNamespace(out=OUT,runtime=RUNTIME,lease=LEASE,released=ROOT/'var/t1484-lease01.json',mode='completed_owner_pet')
++cfg=SimpleNamespace(out=OUT,runtime=RUNTIME,lease=LEASE,released=ROOT/'var/t1489-lease01.json',mode='completed_owner_pet')
+ 
+ def main():
+  require(sys.argv[1:]in(['--prepare'],['--execute']),'Explicit root command required')
+  extra,source=sources();head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
+- m.metadata=partial(module('t1484_metadata',META).metadata,max_bytes=16*1024*1024)
++ m.metadata=partial(module('t1489_metadata',META).metadata,max_bytes=16*1024*1024)
+  if sys.argv[1:]==['--prepare']:
+   require(not any(p.exists()for p in(cfg.out,cfg.runtime,cfg.lease,cfg.released)),'Exclusive unused execution')
+   r=read(DEPLOY);s=attest(r);require(subprocess.call(['git','diff','--quiet',r['source_commit'],head,'--','gateway','web'],cwd=ROOT)==0,'New loaded product required')
+@@ -109,7 +109,7 @@
+  s=attest(runtime);require(all(strict_equal(s[k],runtime['offline_state'][k])for k in('mode','phase','epoch','retry','world','pending','transport')),'Offline context changed')
+  runtime['active_lease_sha256']=sha(cfg.lease);Session=build_session(runtime,lease)
+  raw=ROOT/'var/transition-packets.ndjson';offset=m.complete_offset(raw);cfg.out.mkdir();clock=cross.clock()
+- report=dict(tool='T1484',status='running',raw_offset=offset,actual_game_server=True,synthetic_events=False,clock_start=clock,observed_start_utc=clock['utc'],source_commit=head,gateway_pid_attested=runtime['gateway_pid'],ended_offline=False,normal_close_verified=False)
++ report=dict(tool='T1489',status='running',raw_offset=offset,actual_game_server=True,synthetic_events=False,clock_start=clock,observed_start_utc=clock['utc'],source_commit=head,gateway_pid_attested=runtime['gateway_pid'],ended_offline=False,normal_close_verified=False)
+  # Freeze actual execution bytes before touching the browser. No credential/config files.
+  import io,tarfile
+  with tarfile.open(cfg.out/'execution-sources.tar.gz','w:gz')as tf:

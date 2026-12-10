@@ -1,0 +1,8 @@
+test_existing_import_checks_new_audio_before_any_cache_copy (test_map_bgm_assets.MapBgmBuildIntegrationTests.test_existing_import_checks_new_audio_before_any_cache_copy) ... ok
+test_original_bytes_rebuild_and_registered_manifest (test_map_bgm_assets.MapBgmBuildIntegrationTests.test_original_bytes_rebuild_and_registered_manifest) ... ok
+test_standard_preview_calls_real_bgm_and_preserves_other_call_sequence (test_map_bgm_assets.MapBgmBuildIntegrationTests.test_standard_preview_calls_real_bgm_and_preserves_other_call_sequence) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.040s
+
+OK

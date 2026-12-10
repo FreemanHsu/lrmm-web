@@ -113,6 +113,7 @@ web/*
 !web/owner-shield-presentation.js
 
 !web/world-map-ui.js
+!web/map-bgm-ui.js
 !web/world-map-ui.css
 
 !web/owner-pet-positive-ui.js

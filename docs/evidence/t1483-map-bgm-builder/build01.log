@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1483/candidate/tools/build_map_bgm_assets.py", line 170, in <module>
+    main()
+    ~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1483/candidate/tools/build_map_bgm_assets.py", line 165, in main
+    pack = build(args.client_root, args.output_dir)
+  File "/Users/jun/Repos/lrmm-web/var/t1483/candidate/tools/build_map_bgm_assets.py", line 125, in build
+    pack, mp3 = build_pack(client_root)
+                ~~~~~~~~~~^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1483/candidate/tools/build_map_bgm_assets.py", line 85, in build_pack
+    require(virtual_read(exe, 0x51c01c, 23) == b'.\\Data\\script\\map.sct\0', 'Original map table path')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1483/candidate/tools/build_map_bgm_assets.py", line 53, in require
+    raise ValueError(message)
+ValueError: Original map table path

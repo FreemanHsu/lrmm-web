@@ -1,0 +1,39 @@
+{
+  "source_sha256": "10d40012051e42e6d67a1319662bff0cb48d42e087675c648baea28135b3ba62",
+  "start": "0x21269000",
+  "length": 4096,
+  "formula": "decoded_u32=((encoded_u32 XOR 0x68b80e40)+0x59053215) mod 2^32",
+  "raw_sha256": "9d2c39c395416dd915dbe331976a19b77c5fbc8ef2ab0f2c4a99211ae80fd9d1",
+  "decoded_sha256": "42ca11a1980ac092a318209ee08a2fc7b3e70b919f2bf07f02feb24b22009e18",
+  "inverse_roundtrip": true,
+  "native_execution": false
+}
+{
+  "source_start": "0x21269222",
+  "target_start": "0x21158014",
+  "input_bound": 8192,
+  "input_consumed": 2022,
+  "output_bound": 8192,
+  "output_bytes": 8192,
+  "stream_terminator_observed": false,
+  "branches": {
+    "literal": 1072,
+    "single_byte": 165,
+    "long_match": 211,
+    "repeat_distance": 40,
+    "short_match": 149
+  },
+  "input_prefix_sha256": "2373bbee98e0f99ce40fa0e971c3532d5065597ea24a58f486acf6bb10ee26de",
+  "output_sha256": "a682307a3fa0efcac531c7f8158956ad65ea4dccb1ab297c31c61592046e997f",
+  "scope": "fixed bounded data-prefix translation; no native execution"
+}
+{
+  "start": "0x21159831",
+  "full_declared_transform_bytes": 28672,
+  "decoded_prefix_bytes": 512,
+  "formula": "decoded_byte=(encoded_byte-1) mod 256",
+  "raw_sha256": "9c654d11d89d42e8df3d93df589e395740db07f7650cb382e99d7109971eb43b",
+  "decoded_sha256": "00d8f3191cf0e29d2c243a8a649ad3e44c8dc9b765a56b094f4cefde5f6f73cb",
+  "inverse_roundtrip": true,
+  "full_transform_not_performed": true
+}

@@ -73,6 +73,8 @@ I 面板另有「强击术 · 出战宠物」入口：已学7级强击术的主�
 
 按 **M** 或点击“大地图”查看原中文地图和当前所在区域，再按 M 或关闭按钮返回游戏。区域标记为网页适配；无原区域坐标时只显示地图名称。看图不发移动或旅行请求。原底图可单独重建：`python3 tools/build_world_map_assets.py --client-root /path/to/original-client --output-dir web/world-map`，完整构建包含此项。
 
+在马吉利塔（057）同步后，可开启独立“背景音乐”并调节音乐音量。目前接入原101音轨的单轮播放，结束后可点“重新播放”；原连续循环尚未完成。音乐与游戏音效分开保存，浏览器阻止播放时点重播重试。原音轨构建：`python3 tools/build_map_bgm_assets.py --client-root /path/to/original-client --output-dir web/map-bgm`；完整构建包含此项，资源检查用 `python3 -B -m unittest discover -s tests/assets -p test_map_bgm_assets.py -v`。
+
 遮蔽术1级的原特效与音效已接正常技能面板，播放由当前服务器确认触发；刷新历史不重播。原素材可单独重建：`python3 tools/build_owner_shield_assets.py --client-root /path/to/original-client --output-dir web/owner-shield`，完整构建也包含该项。浏览器显示验证与实际减伤收益、Windows对照分开记录。
 
 ## 新环境准备

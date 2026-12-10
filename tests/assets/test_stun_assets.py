@@ -230,6 +230,18 @@ class StunAssetsTests(unittest.TestCase):
             'build_fireball_assets': ['build_fireball_assets'],
             'build_character_creation_preview': ['build_character_creation_preview'],
             'build_character_name_policy': ['build_policy'], 'stage_evidence': ['stage'],
+            'build_map_bgm_assets': ['build'],
+            'build_counter_assets': ['build_counter_assets'],
+            'build_owner_shield_assets': ['build'],
+            'build_world_map_assets': ['build'],
+            'build_forest_attached_effect': ['build_forest_attached_effect'],
+            'build_low_fireball_assets': ['build_low_fireball_assets'],
+            'build_area_stun_assets': ['build_area_stun_assets'],
+            'build_area_heal_assets': ['build_area_heal_assets'],
+            'build_area_damage_assets': ['build_area_damage_assets'],
+            'build_pet_target_assets': ['build_pet_target_cache'],
+            'build_pet_family_assets': ['build_pet_family_cache'],
+            'build_pet543_assets': ['build_pet543_cache'],
             'decode': [], 'map_registered_regions': [],
         }
         for module_name, names in exports.items():

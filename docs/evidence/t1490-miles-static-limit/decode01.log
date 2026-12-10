@@ -1,0 +1,10 @@
+{
+  "source_sha256": "10d40012051e42e6d67a1319662bff0cb48d42e087675c648baea28135b3ba62",
+  "start": "0x21269000",
+  "length": 4096,
+  "formula": "decoded_u32=((encoded_u32 XOR 0x68b80e40)+0x59053215) mod 2^32",
+  "raw_sha256": "9d2c39c395416dd915dbe331976a19b77c5fbc8ef2ab0f2c4a99211ae80fd9d1",
+  "decoded_sha256": "42ca11a1980ac092a318209ee08a2fc7b3e70b919f2bf07f02feb24b22009e18",
+  "inverse_roundtrip": true,
+  "native_execution": false
+}

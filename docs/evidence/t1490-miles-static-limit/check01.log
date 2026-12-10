@@ -1,0 +1,17 @@
+{
+  "status": "bounded_static_decode_consistency_passed",
+  "checks": [
+    "exact original DLL unchanged",
+    "first stage exact4096 bound",
+    "first stage inverse exact",
+    "second stage bounded not completed",
+    "second stage original4096 probe preserved",
+    "second stage recovered nextentry branch",
+    "third stage prefix only and inverse",
+    "third stage FS exception chain exact",
+    "actual loop setter not recovered"
+  ],
+  "count": 9,
+  "loop_semantics_verified": false,
+  "native_execution": false
+}

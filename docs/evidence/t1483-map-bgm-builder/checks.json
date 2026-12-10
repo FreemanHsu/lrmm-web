@@ -1,0 +1,33 @@
+{
+  "status": "local_checks_passed",
+  "count": 20,
+  "checks": [
+    "deterministic exact output",
+    "fixed public schema and mapping",
+    "original mp3 byte copy",
+    "manifest outputs and sources",
+    "existing isolated directory rejected",
+    "outside output whitelist rejected",
+    "task root output rejected",
+    "symlink parent rejected",
+    "wrong source sha rejected MixMaster.exe",
+    "wrong source creates no output MixMaster.exe",
+    "wrong source sha rejected data/script/map.sct",
+    "wrong source creates no output data/script/map.sct",
+    "wrong source sha rejected data/bgm/101.mp3",
+    "wrong source creates no output data/bgm/101.mp3",
+    "cache idempotence including mtimes",
+    "cache rebuild restores original bytes",
+    "unrelated cache file refused",
+    "unrelated file untouched",
+    "cache output symlink refused",
+    "original sources unchanged"
+  ],
+  "synthetic_cache_root": "/Users/jun/Repos/lrmm-web/var/t1483/check-work/fixture-repo",
+  "no_playback": true,
+  "source_sha256": {
+    "MixMaster.exe": "666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a",
+    "data/script/map.sct": "2b120932f2d623a2e87e5df7ab197e6abb9e707e53dcb85e2540e7e1ed3e2e87",
+    "data/bgm/101.mp3": "85483ce5c917e89f48ecd7090f4ec20079432375698b713d6c53b6c190a7fc62"
+  }
+}

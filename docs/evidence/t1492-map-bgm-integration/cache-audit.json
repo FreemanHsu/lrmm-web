@@ -1,0 +1,10 @@
+{
+  "total": 282,
+  "old_unchanged": 279,
+  "new": [
+    "map-bgm/101.mp3",
+    "map-bgm/manifest.json",
+    "map-bgm/map-bgm-assets.js"
+  ],
+  "all_bytes_sha_verified": true
+}

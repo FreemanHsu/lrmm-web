@@ -1,0 +1,50 @@
+{
+  "README.md": {
+    "sha256": "9b218fd5ed8b9578e56807edb5dca1d594dccc72ba0171268a0f4f847c317bc6",
+    "bytes": 3729
+  },
+  "build01.log": {
+    "sha256": "a725529b5699fc04efe0a5220c8a7176c9237a9cd94a2c0933b38e8dea48e007",
+    "bytes": 997
+  },
+  "build02/101.mp3": {
+    "sha256": "85483ce5c917e89f48ecd7090f4ec20079432375698b713d6c53b6c190a7fc62",
+    "bytes": 1281779
+  },
+  "build02/manifest.json": {
+    "sha256": "f1a8557408193b03640beaf0aaa20058b856945dfa8406a2cb3469d2dca84618",
+    "bytes": 2652
+  },
+  "build02/map-bgm-assets.js": {
+    "sha256": "df306fdb9b11defb458eec8f6ae7e72d68eb2d18699c99764a0c331343a3f43b",
+    "bytes": 797
+  },
+  "build02.log": {
+    "sha256": "b09b049937483ca440fa243a2f337651296550c8e3002bb41682df1f88a96e60",
+    "bytes": 136
+  },
+  "builder-draft01.py": {
+    "sha256": "f315ef02a3d286b9cbf01fcc9a50bbf460f5052cbbefecfb0ff33d59fa06f19d",
+    "bytes": 8951
+  },
+  "candidate/tools/build_map_bgm_assets.py": {
+    "sha256": "ebdf0bd3ebff28970177a9217db870bbfa1c39ed622619a566949e904621289a",
+    "bytes": 8951
+  },
+  "candidate.patch": {
+    "sha256": "23330dde89d9c9a2b13cfb7c37b06a4a803bc1ae7a359caf4f2e16da18164060",
+    "bytes": 9189
+  },
+  "check.py": {
+    "sha256": "4cff4b6c99c22688db4f01399c0f9c0d8b5201af4be5c1572cd86ea9159450cd",
+    "bytes": 3880
+  },
+  "check01.log": {
+    "sha256": "d76f4bc797d61e3076db3f076d01e593d9a9ef12539e0ef952e8a64575a2b404",
+    "bytes": 1312
+  },
+  "checks.json": {
+    "sha256": "d76f4bc797d61e3076db3f076d01e593d9a9ef12539e0ef952e8a64575a2b404",
+    "bytes": 1312
+  }
+}

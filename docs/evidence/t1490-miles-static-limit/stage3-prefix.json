@@ -1,0 +1,10 @@
+{
+  "start": "0x21159831",
+  "full_declared_transform_bytes": 28672,
+  "decoded_prefix_bytes": 512,
+  "formula": "decoded_byte=(encoded_byte-1) mod 256",
+  "raw_sha256": "9c654d11d89d42e8df3d93df589e395740db07f7650cb382e99d7109971eb43b",
+  "decoded_sha256": "00d8f3191cf0e29d2c243a8a649ad3e44c8dc9b765a56b094f4cefde5f6f73cb",
+  "inverse_roundtrip": true,
+  "full_transform_not_performed": true
+}

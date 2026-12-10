@@ -1,0 +1,11 @@
+{
+  "status": "offline_integration_checks_passed",
+  "new_unittest_cases": 3,
+  "old_cache_files_verified_unchanged": 279,
+  "candidate_manifest_count": 282,
+  "builder_identical_to_t1483": true,
+  "preview_old_ast_unchanged_after_removing_one_call": true,
+  "public_sources_unchanged": true,
+  "no_playback": true,
+  "no_public_cache_write": true
+}

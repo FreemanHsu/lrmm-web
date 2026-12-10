@@ -1,8 +1,12 @@
+# 057 背景音乐首轮 · T1492 当前接口
+
+[T1492](tasks/T1492-map057-bgm-integration.md)：MapBGMUI只读sync(state,generation)/clear/destroy，固定057→原101字节，不发游戏请求。独立开关/0..130音量、实际播放后状态、结束或拒绝后手动重播；不猜原999循环。pagehide必须destroy，返回时重建UI并复用既有唯一pageshow权威刷新，禁止额外attach。其它非online/换图可复用clear；旧事件和promise不能恢复旧Audio。T1483构建、T1491完整构建/manifest导入、T1493 UI及T1495独审已根集成；18正常Chrome检查用合成地图，真实MP3解码和测试加速自然结束，未证实服/Windows/原音速听感。
+
 # 当前有效在建合同 · 主人强击术到自有出战宠
 
-[T1468](tasks/T1468-owner-pet-positive-contract.md)只固定2lv7→当前自有活动宠，60MP/8格/主人共享4500ms CD。原T1466证宠分支无可要求的45/BC；主人相邻MP与匹配99最多result_observed，effect_observed=false，不伪造持续/倒计时/恢复证明。沿PetHeal主人链、独立I目标入口，旧self与快捷栏2不变。T1469纯模型、T1470会话、T1471 UI已根集成；T1472正常Chrome14检查与旧技能互斥检查通过，T1474实际锁内历史ID与RX分派复核完成。T1477按有限合同完成实际880唯一cast/915→855+99、同entry刷新及正常offline881，root操作权已释放；T1482继续零业务恢复，不能重放已完成技能或借历史补ACK。
+[T1468](tasks/T1468-owner-pet-positive-contract.md)只固定2lv7→当前自有活动宠，60MP/8格/主人共享4500ms CD。原T1466证宠分支无可要求的45/BC；主人相邻MP与匹配99最多result_observed，effect_observed=false，不伪造持续/倒计时/恢复证明。沿PetHeal主人链、独立I目标入口，旧self与快捷栏2不变。T1469纯模型、T1470会话、T1471 UI已根集成；T1472正常Chrome14检查与旧技能互斥检查通过，T1474实际锁内历史ID与RX分派复核完成。T1477按有限合同完成实际880唯一cast/915→855+99、同entry刷新及正常offline881，root操作权已释放；T1489已完成零业务恢复，不能重放已完成技能或借历史补ACK。
 
-T1484原882重登失败与T1486独审不覆盖旧守卫：880尾MP877→新66 899缺同次owner包解释，完整跨entry验证仍false。允许下一零业务phase单独使用已证882末完整与真实三条宠BD尾，严格新66主人等尾MP915；不得重施放、合成完整快照或清旧差异。T1487只证基础回复22的静态可能机制，未证明本次因果。
+[T1489](tasks/T1489-owner-pet-completed-recovery.md)已完成884→885零业务恢复，T1494独审607原源/138RX/七完整快照/真实认证及offline886 released；不覆盖原880→882差异。T1484原882重登失败与T1486独审不覆盖旧守卫：880尾MP877→新66 899缺同次owner包解释，完整跨entry验证仍false。T1489已单独使用已证882末完整与真实三条宠BD尾，严格新66主人等尾MP915；不得重施放、合成完整快照或清旧差异。T1487只证基础回复22的静态可能机制，未证明本次因果。
 # 当前有效在建合同 · M 大地图
 
 [T1462](tasks/T1462-world-map-integration.md)接T1457已证原中文et009底图、原SCT地图区域坐标与M开合。独立WorldMapUI只读当前完整状态，原生modal隔离场景输入；无游戏请求或传送。原箭头frame1缺失单列欠项，本批标记明确网页适配，不冒称原像素。T1460构建和T1461 UI已由root T1462顺序集成，正常Chrome19与旧面板小地图19通过；T1463有限独审无阻断。开图同步释放旧场景pointer capture；区域显示不控制服务器时钟或已有移动。原Windows箭头仍欠。

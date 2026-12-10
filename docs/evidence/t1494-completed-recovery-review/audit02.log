@@ -1,0 +1,11 @@
+{
+  "status": "independent_owner_pet_completed_reentry_recovery_verified_old_gap_retained",
+  "source_count": 607,
+  "git_tracked_source_count": 569,
+  "raw_count": 138,
+  "complete_snapshot_proofs": 7,
+  "recovery_auth_metadata_rows": 25,
+  "offline_epoch": 886,
+  "lease_released": true,
+  "elapsed_seconds": 17.32754
+}

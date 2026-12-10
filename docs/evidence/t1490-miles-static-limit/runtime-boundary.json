@@ -1,0 +1,15 @@
+{
+  "read_by_stage3": "base+0x5706d descriptor, +0x10 FirstThunk, then [base+FirstThunk]",
+  "descriptor_va": "0x2115706d",
+  "descriptor_words": [
+    "0x57043",
+    "0x0",
+    "0x0",
+    "0x57053",
+    "0x57033"
+  ],
+  "dll_name": "kernel32.dll",
+  "first_thunk_va": "0x21157033",
+  "on_disk_first_thunk": "0x57014",
+  "on_disk_import_name": "lstrcpy"
+}
