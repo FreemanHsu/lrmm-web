@@ -96,6 +96,8 @@ EXTRA807 = EXTRA + (
     'docs/tasks/T1371-dye807-shared-contract.md',
     'docs/tasks/T1385-dye807-prepared-contract.md',
     'docs/tasks/T1386-dye807-prepared-flow.md',
+    'docs/tasks/T1396-dye808-shared-contract.md',
+    'docs/tasks/T1399-dye808-flow.md',
     'tests/unit/test_dye807_live_driver.py',
     'tests/browser/counter_learning_assets.py',
     'tests/browser/dye807_assets.py',
@@ -133,22 +135,37 @@ DYE807_PURCHASE = dict(profile_id='ordinary-807-v1', item=807, max_count=1,
                        generation='ordinary-zero-v1')
 
 
+DYE808_PROFILE = dict(profile_id='ordinary-dye-808-v1', item=808,
+                     name='橄榄绿染色药-头发', target=3, quantity=1, color=22176)
+DYE808_PURCHASE = dict(profile_id='ordinary-808-v1', item=808, max_count=1,
+                       generation='ordinary-zero-v1')
+
+def _mode807(item,prepared=False):
+    require(type(item) is int and item in (807,808) and type(prepared) is bool
+            and not (item==808 and prepared), 'Only closed807/808 modes; no prepared808')
+    return (DYE807_PROFILE,DYE807_PURCHASE,8569) if item==807 else (DYE808_PROFILE,DYE808_PURCHASE,23017)
+
+
 def _same807(left, right):
     return json.dumps(left, sort_keys=True, allow_nan=False) == json.dumps(right, sort_keys=True, allow_nan=False)
 
 
-def _fresh807(s,*,prepared=False):
+def _fresh807(s,*,prepared=False,item=807):
+    profile,purchase,old_color=_mode807(item,prepared)
     require(type(prepared) is bool, 'Explicit807 preparation mode required')
     require(complete(s) and s['phase']=='online', 'Fresh complete807 owner required')
     w=s['world']; p=w['player']
     require(p['name']=='1707120702' and type(p['type']) is int and p['type']==0
-            and w['map']==('111' if prepared else '057') and type(p['color']) is int and p['color']==8569
+            and w['map']==('111' if prepared or item==808 else '057') and type(p['color']) is int and p['color']==old_color
             and p['appearance']==0 and p['hp']>0 and not w['inventory']['equipment'],
             'Only fresh slot2 ordinary empty-equipment8569 owner allowed')
     require(len(w['pets'])==6 and all(type(v['storage']) is int and v['storage']==1 for v in w['pets'].values()),
             'Six pocket pets; no active pets')
-    require(sum(_same807(v,DYE807_PROFILE) for v in s.get('dye_item_capabilities',{}).get('profiles',[]))==1,
+    require(sum(_same807(v,profile) for v in s.get('dye_item_capabilities',{}).get('profiles',[]))==1,
             'Exact current807 dye capability required')
+    if item==808:
+        require(type(p['gold']) is int and p['gold']==7982724 and type(p['level']) is int and p['level']==20,
+                'Fresh808 exact level20/GP7982724 required')
     if prepared:
         item=dict(slot=13,item=807,count=1,option=0,option_level=0,duration=0,synergy=0,synergy_level=0)
         require(type(p['gold']) is int and p['gold']==7982724
@@ -157,27 +174,28 @@ def _fresh807(s,*,prepared=False):
                 'Prepared807 requires actual GP7982724 and unique ordinary source13')
     else:
         require(any(str(slot) not in w['inventory']['pocket'] for slot in range(80))
-                and not any(v['item']==807 for v in w['inventory']['pocket'].values()),
+                and not any(v['item']==item for v in w['inventory']['pocket'].values()),
                 'One fresh empty bag slot and no existing807 required')
     return s
 
 
-def _quote807(s):
+def _quote807(s,*,item=807):
+    profile,purchase,old_color=_mode807(item)
     c=s['shop_session']['catalog']
     require(c and type(c['resource']) is int and c['resource']==66 and type(c['mode']) is int and c['mode']==0
             and type(c['tax_ratio']) is int and c['tax_ratio']==100, 'Current66 mode0 tax100 catalog required')
-    require(_same807(s.get('shop_capabilities',{}).get('66',{}).get('purchase_profiles',{}).get('807'),DYE807_PURCHASE),
+    require(_same807(s.get('shop_capabilities',{}).get('66',{}).get('purchase_profiles',{}).get(str(item)),purchase),
             'Current reviewed ordinary807 purchase capability required')
     rows=[]
     for i,row in enumerate(c['items']):
         require(type(row) is dict and set(row)=={'slot','kind','resource','base_price'}
                 and all(type(v) is int for v in row.values()) and row['slot']==i, 'Complete wire-ordered catalog required')
-        if row['kind']==2 and row['resource']==807:rows.append(row)
+        if row['kind']==2 and row['resource']==item:rows.append(row)
     require(rows, 'Current807 is not offered; stop')
     row=deepcopy(rows[0])  # Preserve duplicate offers and their actual wire slots.
     require(0<row['base_price']<=500 and s['world']['player']['gold']>=row['base_price'], '807 quote exceeds finite GP budget')
-    quote=dict(kind=2,resource=807,base_price=row['base_price'],tax_ratio=100,quantity=1,
-               total=row['base_price'],profile_id='ordinary-807-v1')
+    quote=dict(kind=2,resource=item,base_price=row['base_price'],tax_ratio=100,quantity=1,
+               total=row['base_price'],profile_id=purchase['profile_id'])
     return quote,row
 
 
@@ -189,13 +207,16 @@ def _terminal807(s,field,rid,epoch):
     return True
 
 
-def _budget807(requests,elapsed,*,prepared=False):
+def _budget807(requests,elapsed,*,prepared=False,item=807):
+    _mode807(item,prepared)
     require(type(prepared) is bool, 'Explicit807 preparation mode required')
-    require(type(elapsed) in (int,float) and 0<=elapsed<=(300 if prepared else 600), '807 finite mode time budget')
+    require(type(elapsed) in (int,float) and 0<=elapsed<=(300 if prepared or item==808 else 600), '807 finite mode time budget')
     caps={'/api/login':1,'/api/characters/select':1,'/api/move':24,'/api/npc/open':1,
           '/api/npc/select':1,'/api/shop/open':1,'/api/shop/buy':1,'/api/shop/close':1,
           '/api/inventory/use-dye':1,'/api/resync':1}
     if prepared:caps={p:caps[p] for p in ('/api/login','/api/characters/select','/api/inventory/use-dye','/api/resync')}
+    if item==808:
+        caps.pop('/api/npc/open');caps.pop('/api/npc/select');caps['/api/move']=12
     counts={}
     for r in requests:
         path=r['path'];require(path in caps, 'Unexpected807 mode request')
@@ -205,23 +226,32 @@ def _budget807(requests,elapsed,*,prepared=False):
 
 class _Dye807Flow:
     """Finite composition using existing normal UI/navigation and pure assets."""
-    def __init__(self,x,raw,*,prepared=False):
+    def __init__(self,x,raw,*,prepared=False,item=807):
         import time
         from dye807_assets import Dye807Assets, purchase_proof, dye_proof
         from quickbar_member_item_flow import packet_rows
         require(callable(getattr(x,'dye807_boundary',None)), 'Root807 trusted ownership boundary required before any write')
         require(type(prepared) is bool, 'Explicit807 preparation mode required')
+        profile,purchase,self.old_color=_mode807(item,prepared)
+        self.item=item;self.avatar_key=f"0:0:0:{profile['color']}"
         self.prepared=prepared
         self.x=x;self.p=x.page;self.raw=raw;self.started=time.monotonic();self.clock=time.monotonic
         self.packet_rows=packet_rows;self.purchase_proof=purchase_proof;self.dye_proof=dye_proof
+        if item==808:
+            from functools import partial
+            self.purchase_proof=partial(purchase_proof,item=808);self.dye_proof=partial(dye_proof,item=808)
         self.offset=x.report.get('raw_offset');require(type(self.offset) is int and self.offset>=0,'Root complete entry capture offset required')
-        fresh=x.snapshot('dye807_fresh');x.dye807_boundary('fresh',fresh,fresh)
-        _fresh807(fresh,prepared=prepared)
-        self.guard=Dye807Assets(fresh,self.rows(),prepared=True) if prepared else Dye807Assets(fresh,self.rows())
+        fresh=x.snapshot(self.label('fresh'));x.dye807_boundary('fresh',fresh,fresh)
+        _fresh807(fresh,prepared=prepared,item=item)
+        if item==808:self.guard=Dye807Assets(fresh,self.rows(),prepared=False,item=808)
+        elif prepared:self.guard=Dye807Assets(fresh,self.rows(),prepared=True)
+        else:self.guard=Dye807Assets(fresh,self.rows())
         self.epoch=fresh['epoch'];self.initial=deepcopy(fresh)
         self.check(fresh);self.ready()
-        require(self.p.evaluate('''()=>{const p=window.LRMM_AVATARS?.['0:0:0:23017'];return p?.supported===true&&p.render_profile==='hair-layer4-v2'}'''),
+        require(self.p.evaluate('''key=>{const p=window.LRMM_AVATARS?.[key];return p?.supported===true&&p.render_profile==='hair-layer4-v2'}''',self.avatar_key),
                 'Exact807 target avatar unavailable')
+
+    def label(self,suffix):return f'dye{self.item}_{suffix}'
 
     def rows(self):return self.packet_rows(self.raw,self.offset,self.raw.stat().st_size)
 
@@ -229,11 +259,11 @@ class _Dye807Flow:
         self.p.wait_for_function('()=>window.worldPreview?.live?.ready&&!!window.dyeItemUI&&!!window.shopUI&&!!window.npcUI',timeout=20000)
 
     def avatar(self):
-        self.p.wait_for_function("()=>{const a=window.liveAvatar,p=window.LRMM_AVATARS?.['0:0:0:23017'];return !!p&&a?.selectionKey==='0:0:0:23017'&&a.current===p&&p.render_profile==='hair-layer4-v2'&&a.image?.complete===true&&a.image.naturalWidth>0}",timeout=20000)
+        self.p.wait_for_function("key=>{const a=window.liveAvatar,p=window.LRMM_AVATARS?.[key];return !!p&&a?.selectionKey===key&&a.current===p&&p.render_profile==='hair-layer4-v2'&&a.image?.complete===true&&a.image.naturalWidth>0}",arg=self.avatar_key,timeout=20000)
 
     def check(self,s=None):
         s=self.x.state() if s is None else s
-        _budget807(self.x.report['requests'],self.clock()-self.started,prepared=self.prepared)
+        _budget807(self.x.report['requests'],self.clock()-self.started,prepared=self.prepared,item=self.item)
         require(s['epoch']==self.epoch, 'Unadopted807 entry change')
         self.guard.observe(s,self.rows(),requests=self.x.report['requests'])
         return s
@@ -257,6 +287,7 @@ class _Dye807Flow:
         s=self.idle(self.x.state());npc(s,resource,near=True);return s
 
     def transfer(self):
+        require(self.item==807 and not self.prepared, 'Transfer belongs only to original807 acquisition')
         from live_owned_session import npc
         from npc300_guidance_flow import npc_dialog, one_a6
         s=self.approach(283,[159,101]);n=npc(s,283,near=True)
@@ -277,7 +308,7 @@ class _Dye807Flow:
         self.x.dye807_boundary('transfer_before',after,after)
         self.x.click('#npc-options [data-choice="2"]','/api/npc/select',dict(epoch=self.epoch,npc_key=n['key'],expected_resource=283,revision=d['revision'],choice=2),fresh=True)
         new=self.x.wait(lambda v:complete(v) and v['epoch']!=after['epoch'],timeout=60)
-        self.x.snapshot('dye807_transferred_before_validation',new)
+        self.x.snapshot(self.label('transferred_before_validation'),new)
         self.x.dye807_boundary('transferred',after,new)  # Root authenticates/owns before any new entry checks.
         require(new['world']['map']=='111','Only283 to111 allowed')
         self.epoch=new['epoch'];self.check(new);return new
@@ -295,7 +326,7 @@ class _Dye807Flow:
         def terminal(s):
             op=(s.get('world') or {}).get(field)
             if s.get('epoch')!=self.epoch or (op and op.get('request_id')==body['request_id'] and op.get('status')!='pending'):
-                self.x.report.setdefault('dye807_candidates',[]).append(dict(
+                self.x.report.setdefault(self.label('candidates'),[]).append(dict(
                     step=label,validated=False,before=deepcopy(before),body=deepcopy(body),
                     request_count=len(self.x.report['requests'])))
                 OwnedSession.snapshot(self.x,label,s)
@@ -315,18 +346,18 @@ class _Dye807Flow:
                 and not after['shop_session']['uncertain'] and not after['shop_session']['pending'],'Current66 catalog required')
         interval=[v for v in self.rows() if v['epoch']==self.epoch and s['bridge_ms']<v['received_ms']<=after['bridge_ms']]
         require(len(raw_proofs(interval,catalog=c)['catalog9C'])==1,'One actual complete9C required')
-        quote,row=_quote807(after)
+        quote,row=_quote807(after,item=self.item)
         def preview():
             self.p.locator('#shop-items > div').nth(row['slot']).get_by_role('button',name='选择购买',exact=True).click()
             q=self.p.locator('#shop-buy-quantity');require(q.is_disabled() and q.input_value()=='1','Fixed nonstack quantity1 required')
-        self.cancel(preview,'#shop-buy-cancel','dye807_buy_cancel');preview()
-        before=self.idle(self.x.snapshot('dye807_before_buy'));require(_same807(_quote807(before),(quote,row)),'807 quote changed after preview')
+        self.cancel(preview,'#shop-buy-cancel',self.label('buy_cancel'));preview()
+        before=self.idle(self.x.snapshot(self.label('before_buy')));require(_same807(_quote807(before,item=self.item),(quote,row)),'807 quote changed after preview')
         require(_same807(before['shop_session']['catalog'],c),'Catalog changed after preview')
         self.x.click('#shop-buy-confirm','/api/shop/buy',dict(epoch=self.epoch,npc_key=n['key'],expected_resource=66,revision=c['revision'],slot=row['slot'],expected=quote),fresh=True)
-        body=self.x.report['requests'][-1]['body'];after=self.result('shop_operation',body,before,'dye807_purchase_candidate_unvalidated')
+        body=self.x.report['requests'][-1]['body'];after=self.result('shop_operation',body,before,self.label('purchase_candidate_unvalidated'))
         proof=self.purchase_proof(before,after,body,self.rows());require(proof['receipt']['status']=='confirmed','Purchase incomplete')
-        one_command(before,after,157);self.guard.purchase=deepcopy(proof);self.x.report['dye807_purchase']=deepcopy(proof)
-        self.check(after);self.x.snapshot('dye807_purchased',after);self.x.shot('dye807_purchased')
+        one_command(before,after,157);self.guard.purchase=deepcopy(proof);self.x.report[self.label('purchase')]=deepcopy(proof)
+        self.check(after);self.x.snapshot(self.label('purchased'),after);self.x.shot(self.label('purchased'))
         slot=proof['receipt']['slot'];item=deepcopy(after['world']['inventory']['pocket'][str(slot)])
         self.x.click('#shop-close','/api/shop/close',dict(epoch=self.epoch,request_id=c['request_id']))
         after=self.x.wait(lambda v:v['epoch']!=self.epoch or v['shop_session']['catalog'] is None)
@@ -338,33 +369,33 @@ class _Dye807Flow:
         self.x.panel('bag')
         def preview():
             self.p.locator('#bag-grid [data-slot="'+str(item['slot'])+'"]').click();self.p.locator('#inventory-use-dye').click()
-        self.cancel(preview,'#dye-item-cancel','dye807_use_cancel');preview()
-        before=self.idle(self.x.snapshot('dye807_before_use'))
-        require(before['world']['player']['color']==8569 and _same807(before['world']['inventory']['pocket'].get(str(item['slot'])),item),'Purchased807/color preimage changed')
+        self.cancel(preview,'#dye-item-cancel',self.label('use_cancel'));preview()
+        before=self.idle(self.x.snapshot(self.label('before_use')))
+        require(before['world']['player']['color']==self.old_color and _same807(before['world']['inventory']['pocket'].get(str(item['slot'])),item),'Purchased807/color preimage changed')
         require(before['shop_session']['catalog'] is None and before['npc_session']['dialog'] is None,'Services must close before dye')
-        self.x.click('#dye-item-confirm','/api/inventory/use-dye',dict(epoch=self.epoch,source_slot=item['slot'],expected=item,expected_color=8569),fresh=True)
-        body=self.x.report['requests'][-1]['body'];after=self.result('inventory_operation',body,before,'dye807_use_candidate_unvalidated')
+        self.x.click('#dye-item-confirm','/api/inventory/use-dye',dict(epoch=self.epoch,source_slot=item['slot'],expected=item,expected_color=self.old_color),fresh=True)
+        body=self.x.report['requests'][-1]['body'];after=self.result('inventory_operation',body,before,self.label('use_candidate_unvalidated'))
         proof=self.dye_proof(before,after,body,self.rows());require(proof['receipt']['status']=='confirmed','Dye incomplete')
-        one_command(before,after,132);self.guard.dye=deepcopy(proof);self.x.report['dye807_dye']=deepcopy(proof)
-        self.check(after);self.x.snapshot('dye807_dyed',after)
+        one_command(before,after,132);self.guard.dye=deepcopy(proof);self.x.report[self.label('dye')]=deepcopy(proof)
+        self.check(after);self.x.snapshot(self.label('dyed'),after)
         self.avatar()
-        self.x.shot('dye807_changed_color');return after
+        self.x.shot(self.label('changed_color'));return after
 
     def finish(self):
-        before=self.idle(self.x.snapshot('dye807_before_reload'));count=len(self.x.report['requests'])
-        self.p.reload(wait_until='domcontentloaded');self.ready();after=self.idle(self.x.snapshot('dye807_reloaded'))
+        before=self.idle(self.x.snapshot(self.label('before_reload')));count=len(self.x.report['requests'])
+        self.p.reload(wait_until='domcontentloaded');self.ready();after=self.idle(self.x.snapshot(self.label('reloaded')))
         require(len(self.x.report['requests'])==count and writes(after)==writes(before)
                 and _same807(after['world']['inventory_operation'],before['world']['inventory_operation']),'Reload replayed/changed dye receipt')
-        self.x.report['dye807_reload_zero_POST']=True
+        self.x.report[self.label('reload_zero_POST')]=True
         self.x.dye807_boundary('resync_before',after,after)
         self.x.write('/api/resync',dict(epoch=self.epoch),lambda:self.p.evaluate('e=>window.worldPreview.live.post("/api/resync",{epoch:e})',self.epoch))
         recovered=self.x.wait(lambda v:complete(v) and v['epoch']!=after['epoch'],timeout=60)
-        self.x.snapshot('dye807_recovered_before_validation',recovered)
+        self.x.snapshot(self.label('recovered_before_validation'),recovered)
         self.x.dye807_boundary('recovered',after,recovered)
         self.epoch=recovered['epoch'];self.idle(recovered)
         require(writes(recovered)=={'zone:send:100':1,'zone:send:105':1},'Recovery replayed business')
-        self.x.snapshot('dye807_final',recovered);self.avatar();self.x.shot('dye807_recovered')
-        self.x.report['dye807_status']=('observed_prepared_different_color_recovery_requires_root_review' if self.prepared else 'observed_purchase_different_color_recovery_requires_root_review');self.x.save()
+        self.x.snapshot(self.label('final'),recovered);self.avatar();self.x.shot(self.label('recovered'))
+        self.x.report[self.label('status')]=('observed_prepared_different_color_recovery_requires_root_review' if self.prepared else 'observed_purchase_different_color_recovery_requires_root_review');self.x.save()
         return recovered
 
 
@@ -374,7 +405,7 @@ def run807(x,raw):
     No browser creation, login, CLI, retry, extra relogin or close here. Root owns cleanup.
     """
     require(callable(getattr(x,'dye807_boundary',None)), 'Root807 trusted ownership boundary required before any write')
-    require(not x.report.get('dye807_started'), '807 mode is one-shot, including failed attempts')
+    require(not x.report.get('dye807_started') and not x.report.get('dye808_started'), '807 mode is one-shot, including failed attempts')
     x.report['dye807_started']=True;x.save()
     flow=_Dye807Flow(x,raw);flow.transfer();item=flow.purchase();flow.dye(item);return flow.finish()
 
@@ -386,11 +417,19 @@ def run807_prepared(x,raw):
     failed acquisition remains failed; this is a new bounded dye-only run.
     """
     require(callable(getattr(x,'dye807_boundary',None)), 'Root807 trusted ownership boundary required before any write')
-    require(not x.report.get('dye807_started'), '807 mode is one-shot, including failed attempts')
+    require(not x.report.get('dye807_started') and not x.report.get('dye808_started'), '807 mode is one-shot, including failed attempts')
     x.report.update(dye807_started=True,dye807_mode='prepared');x.save()
     flow=_Dye807Flow(x,raw,prepared=True)
     require(flow.guard.purchase is None, 'Prepared flow cannot invent a purchase receipt')
     item=deepcopy(flow.initial['world']['inventory']['pocket']['13'])
     flow.dye(item);return flow.finish()
+
+def run808(x,raw):
+    """Closed808 purchase/dye on111; root alone owns auth and normal close."""
+    require(callable(getattr(x,'dye807_boundary',None)), 'Root ownership boundary required before any write')
+    require(not x.report.get('dye807_started') and not x.report.get('dye808_started'), 'Dye flow is one-shot, including failed attempts')
+    x.report.update(dye808_started=True);x.save()
+    flow=_Dye807Flow(x,raw,item=808)
+    item=flow.purchase();flow.dye(item);return flow.finish()
 
 if __name__=='__main__':raise SystemExit(main())

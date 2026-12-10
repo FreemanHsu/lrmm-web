@@ -124,7 +124,7 @@ class FlowTests(unittest.TestCase):
         for emits in (False,True):
             requests=[]; snapshot=dict(packet_counts={})
             button=SimpleNamespace(click=lambda:requests.append(dict(path='/api/shop/buy')) if emits else None)
-            flow=object.__new__(driver._Dye807Flow)
+            flow=object.__new__(driver._Dye807Flow);flow.item=807
             flow.x=SimpleNamespace(state=lambda:snapshot,report={'requests':requests},shot=lambda label:None,save=lambda:None)
             flow.p=SimpleNamespace(locator=lambda selector:button);flow.idle=lambda s:s
             if emits:
@@ -134,7 +134,7 @@ class FlowTests(unittest.TestCase):
 
     def test_hard_reload_replay_rejected_before_resync(self):
         requests=[];snapshot=dict(packet_counts={},world={'inventory_operation':{'status':'confirmed'}})
-        flow=object.__new__(driver._Dye807Flow)
+        flow=object.__new__(driver._Dye807Flow);flow.item=807
         boundary=unittest.mock.Mock()
         flow.x=SimpleNamespace(snapshot=lambda label:snapshot,report={'requests':requests},dye807_boundary=boundary)
         flow.p=SimpleNamespace(reload=lambda **kw:requests.append(dict(path='/api/inventory/use-dye')))
@@ -147,7 +147,7 @@ class FlowTests(unittest.TestCase):
         r=json.loads(gzip.decompress((ROOT/'docs/evidence/t1068-route02/report.json.gz').read_bytes()))
         s=next(v['state'] for v in r['steps'] if v['step']=='npc300_before_read_283_1')
         original=deepcopy(s);self.assertNotEqual(s['latest'][0]['cell'],s['latest'][0]['target'])
-        flow=object.__new__(driver._Dye807Flow);flow.check=lambda state:state
+        flow=object.__new__(driver._Dye807Flow);flow.item=807;flow.check=lambda state:state
         self.assertIs(flow.idle(s),s);self.assertEqual(npc(s,283,near=True)['resource'],283)
         self.assertEqual(s,original)
         for change in (lambda v:v.update(pending={'id':'pending'}),
@@ -159,7 +159,7 @@ class FlowTests(unittest.TestCase):
     def test_approach_paces_then_rechecks_without_rewriting_wire_position(self):
         r=json.loads(gzip.decompress((ROOT/'docs/evidence/t1068-route02/report.json.gz').read_bytes()))
         s=next(v['state'] for v in r['steps'] if v['step']=='npc300_before_read_283_1');original=deepcopy(s);waits=[];checks=[]
-        flow=object.__new__(driver._Dye807Flow);flow.check=lambda state:checks.append(state) or state
+        flow=object.__new__(driver._Dye807Flow);flow.item=807;flow.check=lambda state:checks.append(state) or state
         flow.p=SimpleNamespace(wait_for_timeout=waits.append)
         flow.x=SimpleNamespace(state=lambda:s,approach=lambda *a,**kw:None)
         with patch('live_owned_session.navigation',return_value={'remaining_ms':500}) as pacing:
@@ -244,7 +244,7 @@ class PreparedFlowTests(unittest.TestCase):
             def forbidden(*a,**kw):raise AssertionError('host guard must not hide candidate')
             x=SimpleNamespace(report={'requests':[dict(path='/api/inventory/use-dye',body=body)],'steps':[]},
                 snapshot=forbidden,save=lambda:saved.append('saved'),wait=lambda predicate:s if predicate(s) else None)
-            f=object.__new__(driver._Dye807Flow);f.x=x;f.epoch=s['epoch']
+            f=object.__new__(driver._Dye807Flow);f.item=807;f.x=x;f.epoch=s['epoch']
             if status=='confirmed':self.assertIs(f.result('inventory_operation',body,before,'dye807_use_candidate_unvalidated'),s)
             else:
                 with self.assertRaises(AssertionError):f.result('inventory_operation',body,before,'dye807_use_candidate_unvalidated')
@@ -330,5 +330,156 @@ class PreparedRealAssetFlowTests(unittest.TestCase):
                 self.assertTrue(x.report['dye807_use_cancel_zero_POST']);self.assertTrue(x.report['dye807_reload_zero_POST'])
                 self.assertEqual([r['step'] for r in x.report['dye807_candidates']],['dye807_use_candidate_unvalidated'])
                 self.assertEqual(x.report['dye807_dye']['receipt']['status'],'confirmed')
+
+
+class Flow808Tests(unittest.TestCase):
+    def fresh(self):
+        s=state();s['world']['map']='111';s['world']['player'].update(color=23017,gold=7982724,level=20)
+        s['dye_item_capabilities']['profiles'].append(deepcopy(driver.DYE808_PROFILE))
+        s['shop_capabilities']['66']['purchase_profiles']['808']=deepcopy(driver.DYE808_PURCHASE)
+        return s
+
+    def test_closed_mode_and_fresh808_preimage(self):
+        s=self.fresh();self.assertIs(driver._fresh807(s,item=808),s)
+        for item,prepared in ((True,False),(808.0,False),(806,False),(809,False),(808,True),(808,1)):
+            with self.subTest(item=item,prepared=prepared),self.assertRaises(AssertionError):driver._fresh807(s,item=item,prepared=prepared)
+        for change in (lambda v:v['world'].update(map='057'),lambda v:v['world']['player'].update(color=8569),
+                       lambda v:v['world']['player'].update(gold=7982723),lambda v:v['world']['player'].update(level=True),
+                       lambda v:v['world']['inventory']['pocket'].update({'31':{'item':808}})):
+            bad=deepcopy(s);change(bad)
+            with self.assertRaises(AssertionError):driver._fresh807(bad,item=808)
+
+    def test_actual808_offer_dynamic_slot_and_exact_capability(self):
+        s=self.fresh();rows=s['shop_session']['catalog']['items']
+        rows[0]['resource']=808;rows[2]['resource']=808
+        q,row=driver._quote807(s,item=808)
+        self.assertEqual((row['slot'],q['resource'],q['profile_id']),(0,808,'ordinary-808-v1'))
+        self.assertEqual(driver._quote807(s)[1]['slot'],1)
+        s['shop_capabilities']['66']['purchase_profiles']['808']=deepcopy(driver.DYE807_PURCHASE)
+        with self.assertRaises(AssertionError):driver._quote807(s,item=808)
+
+    def test_808_budget_12_moves300_no_transfer_one_buy_dye_recovery(self):
+        paths=['/api/move']*12+['/api/shop/open','/api/shop/buy','/api/shop/close','/api/inventory/use-dye','/api/resync']
+        rows=[{'path':p} for p in paths];driver._budget807(rows,300,item=808)
+        for path in ('/api/move','/api/shop/buy','/api/inventory/use-dye','/api/resync','/api/npc/open','/api/npc/select'):
+            with self.assertRaises(AssertionError):driver._budget807(rows+[{'path':path}],1,item=808)
+        with self.assertRaises(AssertionError):driver._budget807([],300.001,item=808)
+        flow=object.__new__(driver._Dye807Flow);flow.item=808;flow.prepared=False
+        with self.assertRaises(AssertionError):flow.transfer()
+
+    def test_explicit808_order_and_no_retry_across_entries(self):
+        for fail in (False,True):
+            calls=[]
+            class Flow:
+                def __init__(self,x,raw,*,item):calls.append(('item',item))
+                def purchase(self):
+                    calls.append('purchase')
+                    if fail:raise AssertionError('Unknown purchase')
+                    return {'slot':31,'item':808}
+                def dye(self,item):calls.append(('dye',item['slot'],item['item']))
+                def finish(self):calls.append('finish');return 'final'
+            x=SimpleNamespace(report={},save=lambda:None,dye807_boundary=lambda *a:None)
+            with patch.object(driver,'_Dye807Flow',Flow):
+                if fail:
+                    with self.assertRaises(AssertionError):driver.run808(x,None)
+                else:self.assertEqual(driver.run808(x,None),'final')
+                for run in (driver.run808,driver.run807,driver.run807_prepared):
+                    with self.assertRaises(AssertionError):run(x,None)
+            self.assertEqual(calls,[('item',808),'purchase'] if fail else [('item',808),'purchase',('dye',31,808),'finish'])
+            self.assertEqual(x.report,{'dye808_started':True})
+
+    def test_candidate808_saved_unvalidated_with_body_before_and_count(self):
+        s=self.fresh();s['world']['inventory_operation']=dict(request_id='r',status='conflict')
+        flow=object.__new__(driver._Dye807Flow);flow.item=808;flow.epoch=s['epoch']
+        flow.x=SimpleNamespace(report={'requests':[{}],'steps':[]},save=lambda:None,wait=lambda fn:fn(s))
+        before=deepcopy(s);body={'request_id':'r','source_slot':31}
+        with self.assertRaises(AssertionError):flow.result('inventory_operation',body,before,'dye808_use_candidate_unvalidated')
+        row=flow.x.report['dye808_candidates'][0]
+        self.assertFalse(row['validated']);self.assertEqual(row['before'],before);self.assertEqual(row['body'],body);self.assertEqual(row['request_count'],1)
+        self.assertEqual(flow.x.report['steps'][0]['state'],s)
+        self.assertNotIn('dye807_candidates',flow.x.report)
+
+class Real808FlowTests(unittest.TestCase):
+    def test_synthetic808_real_assets_purchase_dye_and_recovery(self):
+        import tempfile
+        import test_dye807_assets as fixture
+        # Browser/navigation/root ownership are simulated; asset, packet and
+        # receipt validation use real models. No network or actual808 claim.
+        for reverse,occupied13,tamper in ((False,False,None),(True,True,None),(False,True,'purchase'),(False,False,'dye')):
+            with self.subTest(reverse=reverse,occupied13=occupied13,tamper=tamper),tempfile.TemporaryDirectory() as tmp:
+                initial,rows=fixture.fresh808(occupied13=occupied13);raw=Path(tmp)/'synthetic.ndjson'
+                from shop_session import shop_capabilities
+                initial['shop_capabilities']=shop_capabilities()  # Real frozen provider public projection.
+                class Locator:
+                    def click(self):pass
+                    def select_option(self,*a):pass
+                    def nth(self,*a):return self
+                    def get_by_role(self,*a,**kw):return self
+                    def is_disabled(self):return True
+                    def input_value(self):return '1'
+                class Page:
+                    def locator(self,*a,**kw):return Locator()
+                    def wait_for_function(self,*a,**kw):pass
+                    def evaluate(self,*a,**kw):return True
+                    def reload(self,*a,**kw):pass
+                class MemoryOwned:
+                    def __init__(self):
+                        self.page=Page();self.s=deepcopy(initial);self.rows=deepcopy(rows)
+                        self.report=dict(raw_offset=0,requests=[],steps=[],errors=[]);self.boundaries=[];self.flush()
+                    def flush(self):raw.write_text(''.join(json.dumps(r)+'\n' for r in self.rows))
+                    def save(self):pass
+                    def state(self):return deepcopy(self.s)
+                    def snapshot(self,label,state=None):return driver.OwnedSession.snapshot(self,label,self.state() if state is None else state)
+                    def shot(self,*a):pass
+                    def panel(self,*a):pass
+                    def wait(self,predicate,**kw):
+                        s=self.state()
+                        if not predicate(s):raise AssertionError('Synthetic unexpected wait')
+                        return s
+                    def dye807_boundary(self,stage,before,after):self.boundaries.append(stage)
+                    def click(self,selector,path,body,**kw):
+                        old_time=self.s['bridge_ms']
+                        if path=='/api/shop/open':
+                            self.s,self.rows,requests=fixture.catalog(self.s,self.rows,self.report['requests'],item=808)
+                            actual=requests[-1]['body']
+                        elif path=='/api/shop/buy':
+                            self.s,self.rows,requests,actual=fixture.purchased(self.s,self.rows,self.report['requests'],item=808)
+                        elif path=='/api/shop/close':
+                            self.s,self.rows,requests=fixture.closed(self.s,self.rows,self.report['requests']);actual=requests[-1]['body']
+                        elif path=='/api/inventory/use-dye':
+                            self.s,self.rows,requests,actual=fixture.dyed(self.s,self.rows,self.report['requests'],item=808,reverse=reverse)
+                        else:raise AssertionError('808 attempted forbidden business')
+                        self.assert_body(actual,body)
+                        self.report['requests']=requests
+                        if (tamper=='purchase' and path=='/api/shop/buy') or (tamper=='dye' and path=='/api/inventory/use-dye'):
+                            opcode='be' if tamper=='purchase' else 'fc'
+                            self.rows=[r for r in self.rows if not(r['epoch']==self.s['epoch'] and r['received_ms']>old_time and r['data'].startswith(opcode))]
+                        self.flush()
+                    def assert_body(self,actual,body):
+                        if actual!={**body,'request_id':actual['request_id']}:raise AssertionError('Synthetic exact UI body differs')
+                    def write(self,path,body,action,**kw):
+                        if path!='/api/resync':raise AssertionError('808 attempted another write')
+                        self.s,self.rows=fixture.new_entry(self.s,self.rows);fixture.send(self.s,self.report['requests'],path,body);self.flush()
+                x=MemoryOwned()
+                with patch.object(driver._Dye807Flow,'approach',lambda f,*a:f.idle(f.x.state())),patch('live_owned_session.npc',return_value={'id':6,'key':'5:6','resource':66}):
+                    if tamper:
+                        with self.assertRaises(AssertionError):driver.run808(x,raw)
+                        self.assertNotIn('/api/resync',[r['path'] for r in x.report['requests']])
+                        suffix='purchase' if tamper=='purchase' else 'use'
+                        self.assertEqual(x.report['steps'][-1]['step'],f'dye808_{suffix}_candidate_unvalidated')
+                        self.assertFalse(x.report['dye808_candidates'][-1]['validated'])
+                        if tamper=='purchase':self.assertNotIn('/api/inventory/use-dye',[r['path'] for r in x.report['requests']])
+                        continue
+                    final=driver.run808(x,raw)
+                self.assertEqual([r['path'] for r in x.report['requests']],['/api/shop/open','/api/shop/buy','/api/shop/close','/api/inventory/use-dye','/api/resync'])
+                self.assertEqual(x.boundaries,['fresh','resync_before','recovered'])
+                self.assertEqual(final['world']['player']['color'],22176)
+                source=x.report['dye808_purchase']['receipt']['slot']
+                self.assertNotIn(str(source),final['world']['inventory']['pocket'])
+                if occupied13:self.assertNotEqual(source,13)
+                for key in ('buy_cancel_zero_POST','use_cancel_zero_POST','reload_zero_POST'):self.assertTrue(x.report['dye808_'+key])
+                self.assertEqual(len(x.report['dye808_candidates']),2)
+                self.assertFalse(any(k.startswith('dye807_') for k in x.report))
+                self.assertEqual(x.report['dye808_dye']['receipt']['status'],'confirmed')
 
 if __name__=='__main__':unittest.main()
