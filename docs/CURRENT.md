@@ -4,11 +4,11 @@
 
 ## 当前现场与操作权
 
-当前无活动游戏操作权。T1636已正常退出并经fresh只读来源/进程/缓存/HTTP/无使用者核对，offline919、完整close918；`var/t1636-lease01.json`已released，原active记录作为历史保留。只有登录、选角、退出三个POST，没有新攻击或召回；root已独立复核完整入口和末快照，原KeyError及后续预算严格失败均保留。无SQL/native租约；子任务仅离线。
+当前无活动操作权。T1641正常fresh921、活动208正常收回口袋1、正常offline922/close921；`var/t1641-lease01.json`已released，fresh来源/进程/缓存/HTTP/无使用者核同。四POST仅login/select/recall/logout；没有攻击、移动、拾取或学习分点。无SQL/native租约，子任务仅离线。
 
 T1603当前自有网关66799、SSH66798、command session15310，仅127.0.0.1:18800和四本机转发。已加载e36b3e7f，220后端/286缓存/56HTTP逐字核同。启动验收offline909、world/latest空、pending空、零地图连接、last_close null，无新游戏POST。此前T1559的57417/57416经fresh身份/空闲/无使用者核对后正常退出并清转发，再核端口空闲后启动。记录见[evidence/t1603-local-deployment](evidence/t1603-local-deployment/ROOT-ACCEPTANCE.md)。旧907完整close是历史原证，不要求新runtime保留。
 
-最近真实T1636选角918后正常退出，现offline919、完整close918；T1630的914→915/916是历史前驱；网关/SSH及部署未变。T1621的912→913及T1605的910→911为历史前驱，不能当下一登录现场。
+最近真实T1641选角921正常召回后退出，现offline922、完整close921；T1636的918→919是历史前驱；T1630的914→915/916是历史前驱；网关/SSH及部署未变。T1621的912→913及T1605的910→911为历史前驱，不能当下一登录现场。
 
 Windows没有新增游戏样本。用户已确认桌面/键鼠恢复并关闭残留PowerShell；T1610最新只读Fusion仍cgWindowNotFound。未发键盘输入、未启动游戏或guest映射，无新native租约；工具失败不改写用户恢复事实，不重复询问，不记录或输出解锁信息。
 
@@ -24,7 +24,9 @@ slot2/1707120702前驱完整915：真实914新66已核保存位置152,95/HP73/MP
 
 915一次当前4:32(resource2/gen2)普通攻击已HTTP200/sent和7A，真实76为活动0 C(23,178)→T(29,171)/budget4/position_valid=false，尚无7B/7C/B6/B8/BE或死亡/奖励，不称命中/成长。旧GrowthAssets误把packed76速度字节当slot而failed，未recall；正常退出916，活动208仍保留。T1631仅改用生产decode_update解槽，root/T1632用实际全资产+真MotionLedger组合重放通过，原report仍failed/pending_target；原T1625 fixture固定budget1未覆盖此错已记录。81raw，末完整后仅一条远端4:22原78，不改自有资产，不称尾后完整world；65×1/CE×2无payload。下一fresh必须核915完整原像、真实66/活动67、生命/XP和清战斗状态，再做当前正常操作；不能同entry继续、重召唤、重发旧目标或把宠物target当主人保存点。
 
-最新完整918：003/(23,178)，主人HP73/MP15/XP65639/SP3/GP7978624、18库存及技能/44/任务等完整相符；活动208 HP182/MP58/XP73469，其余五口袋完整120B相符。新活动67已是active0地址，预算字节61从原915召唤继承的pocket预算3变为0，按T270/T129及实际8F来源精确归类；仅限915→918，不是速度、生命或保存修复。新入图初始entities空且尚无entity_generation，生产仅首次实体出现才写该字段；验证器已限“独立重放代次0且空实体”兼容缺字段。根T1639用冻结T1638验初/末完整资产，原report仍failed；16raw、尾0、无业务写。下一入口以实际918为基准严格0→0，不再套旧pocket预算例外。
+最新完整921：003/(23,178)，主人HP73/MP15/XP65639/SP3/GP7978624、18库存及技能/44/任务等完整相符。新active67预算0已严格918→921核同；正常8C→53/8E/67及SSE确认208收回口袋1，Lv20 HP182/MP58/XP73469，口袋新67预算3，现六口袋无活动。根T1644完整asset/motion重放及619份源归档核同，27raw、尾0；未称重登保存已验。
+
+T1641选择目标时geometry候选为空，所以零attack；末态出现4:25/(21,189)和4:37/(21,198)，不能称地图无怪。下一段复用完整六口袋召唤/当前怪普通攻击/召回，并在零写且全资产守卫下短等异步实体。原918空entities无generation的验证器KeyError和915继承口袋预算3→918活动预算0分类均已归档，实际旧failed不改；生命/保存债仍保留。
 
 ## 当前产品与下一可玩流程
 
