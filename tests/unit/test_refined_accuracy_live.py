@@ -45,7 +45,7 @@ class AccuracyLiveTests(unittest.TestCase):
                        lambda s:s['enchant_capabilities']['profiles'].reverse(),
                        lambda s:s['enchant_capabilities']['profiles'].append(deepcopy(s['enchant_capabilities']['profiles'][-1])),
                        lambda s:s['enchant_capabilities']['profiles'][-1].update(option=True),
-                       lambda s:s['enchant_capabilities']['profiles'][-1].update(material_item=881),
+                       lambda s:s['enchant_capabilities']['profiles'][-1].update(material_item=882),
                        lambda s:s['enchant_capabilities']['profiles'][-1].update(material_item=True),
                        lambda s:s['world']['inventory']['pocket'].update({'25':d.ordinary(25,880)}),
                        lambda s:s['world']['inventory']['pocket'].update({'25':d.ordinary(25,201)})):
