@@ -1,0 +1,15 @@
+{
+  "unchanged_signatures": 104,
+  "changed_function_bodies": [
+    "fixed_refined_profile",
+    "_refined_capability",
+    "refined_selection",
+    "refined_enchant_proof",
+    "RefinedFlow.__init__",
+    "RefinedFlow.purchase_quote",
+    "run_refined_acquisition"
+  ],
+  "other_function_bodies_unchanged": true,
+  "recovery_AST_unchanged": true,
+  "window_predicate_preserved": true
+}

@@ -1,0 +1,27 @@
+{
+  "base_commit": "a8dc697e3e0849b66672e366c01464224b12c76a",
+  "files": {
+    "gateway/enchant_profiles.py": "6e8e1d60c4647278ab3006fb001fe40ced70303ab8139f4f977d8476b9c9939e",
+    "gateway/enchant_purchase_profiles.py": "af6b1df20544eb606a7e23f40f853d35ca36215f5431f97b5e44babcb24976d6",
+    "tests/unit/test_refined_accuracy_enchant.py": "64b15fec091b33f38ac0a41919b9f6dbf001aecd29b1d2083bcaf477668e1af4",
+    "tests/unit/test_refined_attack_enchant.py": "4b9408d0c0fba7968a45efe19e15ff76f5b56a614390a8f9f67236837cce75cd",
+    "tests/unit/test_refined_evasion_enchant.py": "8ee36636db002b3141581fd09e0968bd0362a1cc293a21f6c4af38373b06a83b",
+    "tests/unit/test_refined_strength_enchant.py": "4c378d3c70ecf20dbe63e380dd9cba58e04ef7aad744726d1e9b070ae4d7fc27",
+    "tests/unit/test_refined_agility_enchant.py": "07c0e872bf478be66f6a669f296fbf62048331158048f79f7832e78791c2671d",
+    "tests/unit/test_option_upgrade.py": "6be4de274fdc3ea945ec37240cb4f4d72dec22e90e9cc1725d783972fe0a0ed9",
+    "tests/unit/test_shop_purchase_profile.py": "87fde68a5d69067f01f6d14fc7f024e44420f613b25eddf169128033b3d66de7",
+    "docs/tasks/T1314-refined-accuracy-backend.md": "3c46ec0710558dd52f5045292d2a450af206a24fe505618e6fcccb27f0d6602a",
+    "docs/tasks/T1314-refined-accuracy-backend-contract.md": "946e35db8318fe597f06e04f2004b572b8b5b06ee3609f1b732c6f76d4164281",
+    "docs/tasks/T1308-refined-accuracy-shared-contract.md": "15c4870f48bae06a131414778d89e744482670a8ed495bdd1bc3b09bfdd8e494",
+    "docs/evidence/t1307-next-mechanism/evidence.json": "61ae180adbb1ca3a8ba3f3d6dbc0336debc237992cdd659a4d0fd9539b1f83b5",
+    "docs/evidence/t1182-evasion-source/source-evidence.json": "5226fe7116f7591c35ccde44c08181cf7d21996373ac56d73446004afc9878b1",
+    "docs/evidence/t1182-evasion-source/generation-and-catalog.json": "18e043e13e41bcae84e4663c77576565c958ae26752ad95690a94232f75f72b6",
+    "docs/evidence/t1313-current-configuration01/t1313-current-configuration01.json": "bdf8d622758ede71d7a106518c2e9b211671beda3499c6ed3c8d477a88792ff2",
+    "var/t1314/build_public.py": "f2f39b16dcc8fabbeceb50d9a969436ed3a15fca4e0ab53d54f536e9b8be6c97",
+    "var/t1314/compatibility.json": "55c954e8c850a75b96ec98e867df2e8e13335b8d06d4b7a54e60d131d040ec2c",
+    "var/t1314/old-profiles.json": "dc53caadb088e22f677d80df76f041288bfaa582ba903ee211cf50edc8ac2132",
+    "var/t1314/public-fixtures.json": "7456eeebe918ebeee91c1a72584ca29c780b4ea87aea1507542ac656613996de",
+    "var/t1314/public-fixtures.log": "b421ae940bd0ed5d5352fde2a8c1fc55eb89e08676613a892c4552b12ba1134f",
+    "var/t1314/tests-01.log": "d985ba2806f6f9faa3c918e46ca88d8376b989edc1a3827184896ed248d211b2"
+  }
+}

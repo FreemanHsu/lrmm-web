@@ -1,0 +1,15 @@
+{
+  "old_seven_capabilities_equal": true,
+  "all_old_purchase_profiles_equal": true,
+  "unchanged_files": {
+    "gateway/equipment_enchant.py": "3362c0b8100dceda5f45577bd2db83437c9c340d5ddc25b082c58d441f3027f1",
+    "gateway/equipment_enchant_session.py": "be44dd771316a5eb1b5e8b68e746f324a1fb3570b334cfa4c50498c423e1f59d",
+    "gateway/shop_purchase.py": "f190116316257b42413deac1f313eeba2a30700956d2b27c5f3958aa19e716a3",
+    "gateway/shop_purchase_profile.py": "0a2901d1bfd394f9bd4d10dac2b193ab4d3c55a5f3c472c6f1cfaa08449fa94e",
+    "gateway/standalone.py": "57b2cf7bba1e42e8bd0e247f05bb468e71034300843a41e8caef28ea8d91db2d"
+  },
+  "new_tests": 20,
+  "old_tests": 147,
+  "total_tests": 167,
+  "first_run_passed": true
+}

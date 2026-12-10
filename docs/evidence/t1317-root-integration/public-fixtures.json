@@ -1,0 +1,1727 @@
+{
+  "kind": "synthetic_real_model_not_actual_game",
+  "capabilities": {
+    "profiles": [
+      {
+        "profile_id": "refined-hit-stone-875-v1",
+        "material_item": 875,
+        "target_items": [
+          201,
+          5910
+        ],
+        "quantity": 1,
+        "option": 1,
+        "option_level": 1,
+        "random": false
+      },
+      {
+        "profile_id": "ordinary-hit-stone-311-v1",
+        "material_item": 311,
+        "target_items": [
+          201,
+          5910
+        ],
+        "quantity": 1,
+        "option": 1,
+        "option_level": 1,
+        "random": true
+      },
+      {
+        "profile_id": "ordinary-option-upgrade-319-v1",
+        "material_item": 319,
+        "target_items": [
+          201
+        ],
+        "quantity": 1,
+        "option": 1,
+        "option_level": 2,
+        "random": true
+      },
+      {
+        "profile_id": "refined-attack-stone-876-v1",
+        "material_item": 876,
+        "target_items": [
+          201,
+          5910
+        ],
+        "quantity": 1,
+        "option": 2,
+        "option_level": 1,
+        "random": false
+      },
+      {
+        "profile_id": "refined-evasion-stone-877-v1",
+        "material_item": 877,
+        "target_items": [
+          201,
+          5910
+        ],
+        "quantity": 1,
+        "option": 4,
+        "option_level": 1,
+        "random": false
+      },
+      {
+        "profile_id": "refined-strength-stone-878-v1",
+        "material_item": 878,
+        "target_items": [
+          201,
+          5910
+        ],
+        "quantity": 1,
+        "option": 8,
+        "option_level": 1,
+        "random": false
+      },
+      {
+        "profile_id": "refined-agility-stone-879-v1",
+        "material_item": 879,
+        "target_items": [
+          201,
+          5910
+        ],
+        "quantity": 1,
+        "option": 16,
+        "option_level": 1,
+        "random": false
+      },
+      {
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_item": 880,
+        "target_items": [
+          201,
+          5910
+        ],
+        "quantity": 1,
+        "option": 32,
+        "option_level": 1,
+        "random": false
+      }
+    ]
+  },
+  "cases": {
+    "success_201_count1": [
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "pending",
+        "expected_after": {
+          "material": null,
+          "target": {
+            "slot": 3,
+            "item": 201,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": false,
+          "target": false,
+          "result": null
+        }
+      },
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "pending",
+        "expected_after": {
+          "material": null,
+          "target": {
+            "slot": 3,
+            "item": 201,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": true,
+          "target": false,
+          "result": null
+        }
+      },
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "pending",
+        "expected_after": {
+          "material": null,
+          "target": {
+            "slot": 3,
+            "item": 201,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": true,
+          "target": false,
+          "result": {
+            "result": 1,
+            "target_slot": 3
+          }
+        }
+      },
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "confirmed",
+        "expected_after": {
+          "material": null,
+          "target": {
+            "slot": 3,
+            "item": 201,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": true,
+          "target": true,
+          "result": {
+            "result": 1,
+            "target_slot": 3
+          }
+        }
+      }
+    ],
+    "success_201_count2": [
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 2,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "pending",
+        "expected_after": {
+          "material": {
+            "slot": 17,
+            "item": 880,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": {
+            "slot": 3,
+            "item": 201,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": false,
+          "target": false,
+          "result": null
+        }
+      },
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 2,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "pending",
+        "expected_after": {
+          "material": {
+            "slot": 17,
+            "item": 880,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": {
+            "slot": 3,
+            "item": 201,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": true,
+          "target": false,
+          "result": null
+        }
+      },
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 2,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "pending",
+        "expected_after": {
+          "material": {
+            "slot": 17,
+            "item": 880,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": {
+            "slot": 3,
+            "item": 201,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": true,
+          "target": false,
+          "result": {
+            "result": 1,
+            "target_slot": 3
+          }
+        }
+      },
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 2,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "confirmed",
+        "expected_after": {
+          "material": {
+            "slot": 17,
+            "item": 880,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": {
+            "slot": 3,
+            "item": 201,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": true,
+          "target": true,
+          "result": {
+            "result": 1,
+            "target_slot": 3
+          }
+        }
+      }
+    ],
+    "success_5910_count1": [
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 5910,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "pending",
+        "expected_after": {
+          "material": null,
+          "target": {
+            "slot": 3,
+            "item": 5910,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": false,
+          "target": false,
+          "result": null
+        }
+      },
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 5910,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "pending",
+        "expected_after": {
+          "material": null,
+          "target": {
+            "slot": 3,
+            "item": 5910,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": true,
+          "target": false,
+          "result": null
+        }
+      },
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 5910,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "pending",
+        "expected_after": {
+          "material": null,
+          "target": {
+            "slot": 3,
+            "item": 5910,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": true,
+          "target": false,
+          "result": {
+            "result": 1,
+            "target_slot": 3
+          }
+        }
+      },
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 5910,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "confirmed",
+        "expected_after": {
+          "material": null,
+          "target": {
+            "slot": 3,
+            "item": 5910,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": true,
+          "target": true,
+          "result": {
+            "result": 1,
+            "target_slot": 3
+          }
+        }
+      }
+    ],
+    "success_5910_count2": [
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 2,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 5910,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "pending",
+        "expected_after": {
+          "material": {
+            "slot": 17,
+            "item": 880,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": {
+            "slot": 3,
+            "item": 5910,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": false,
+          "target": false,
+          "result": null
+        }
+      },
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 2,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 5910,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "pending",
+        "expected_after": {
+          "material": {
+            "slot": 17,
+            "item": 880,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": {
+            "slot": 3,
+            "item": 5910,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": true,
+          "target": false,
+          "result": null
+        }
+      },
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 2,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 5910,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "pending",
+        "expected_after": {
+          "material": {
+            "slot": 17,
+            "item": 880,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": {
+            "slot": 3,
+            "item": 5910,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": true,
+          "target": false,
+          "result": {
+            "result": 1,
+            "target_slot": 3
+          }
+        }
+      },
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 2,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 5910,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "confirmed",
+        "expected_after": {
+          "material": {
+            "slot": 17,
+            "item": 880,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": {
+            "slot": 3,
+            "item": 5910,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": true,
+          "target": true,
+          "result": {
+            "result": 1,
+            "target_slot": 3
+          }
+        }
+      }
+    ],
+    "result0": [
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "rejected",
+        "expected_after": {
+          "material": null,
+          "target": {
+            "slot": 3,
+            "item": 201,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": false,
+          "target": false,
+          "result": {
+            "result": 0,
+            "target_slot": null
+          }
+        }
+      }
+    ],
+    "result2": [
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "conflict",
+        "expected_after": {
+          "material": null,
+          "target": {
+            "slot": 3,
+            "item": 201,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": false,
+          "target": false,
+          "result": null
+        }
+      }
+    ],
+    "result3": [
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "conflict",
+        "expected_after": {
+          "material": null,
+          "target": {
+            "slot": 3,
+            "item": 201,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": false,
+          "target": false,
+          "result": null
+        }
+      }
+    ],
+    "result4": [
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "conflict",
+        "expected_after": {
+          "material": null,
+          "target": {
+            "slot": 3,
+            "item": 201,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": false,
+          "target": false,
+          "result": null
+        }
+      }
+    ],
+    "wrong_option1": [
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "conflict",
+        "expected_after": {
+          "material": null,
+          "target": {
+            "slot": 3,
+            "item": 201,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": false,
+          "target": false,
+          "result": null
+        }
+      }
+    ],
+    "wrong_option2": [
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "conflict",
+        "expected_after": {
+          "material": null,
+          "target": {
+            "slot": 3,
+            "item": 201,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": false,
+          "target": false,
+          "result": null
+        }
+      }
+    ],
+    "wrong_option4": [
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "conflict",
+        "expected_after": {
+          "material": null,
+          "target": {
+            "slot": 3,
+            "item": 201,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": false,
+          "target": false,
+          "result": null
+        }
+      }
+    ],
+    "wrong_option8": [
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "conflict",
+        "expected_after": {
+          "material": null,
+          "target": {
+            "slot": 3,
+            "item": 201,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": false,
+          "target": false,
+          "result": null
+        }
+      }
+    ],
+    "wrong_option16": [
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "conflict",
+        "expected_after": {
+          "material": null,
+          "target": {
+            "slot": 3,
+            "item": 201,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": false,
+          "target": false,
+          "result": null
+        }
+      }
+    ],
+    "missing_material": [
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 2,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "pending",
+        "expected_after": {
+          "material": {
+            "slot": 17,
+            "item": 880,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": {
+            "slot": 3,
+            "item": 201,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": false,
+          "target": true,
+          "result": {
+            "result": 1,
+            "target_slot": 3
+          }
+        }
+      },
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 2,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "unconfirmed",
+        "expected_after": {
+          "material": {
+            "slot": 17,
+            "item": 880,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": {
+            "slot": 3,
+            "item": 201,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": false,
+          "target": true,
+          "result": {
+            "result": 1,
+            "target_slot": 3
+          }
+        }
+      }
+    ],
+    "missing_result": [
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 2,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "pending",
+        "expected_after": {
+          "material": {
+            "slot": 17,
+            "item": 880,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": {
+            "slot": 3,
+            "item": 201,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": true,
+          "target": true,
+          "result": null
+        }
+      },
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 2,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "unconfirmed",
+        "expected_after": {
+          "material": {
+            "slot": 17,
+            "item": 880,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": {
+            "slot": 3,
+            "item": 201,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": true,
+          "target": true,
+          "result": null
+        }
+      }
+    ],
+    "missing_target": [
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 2,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "pending",
+        "expected_after": {
+          "material": {
+            "slot": 17,
+            "item": 880,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": {
+            "slot": 3,
+            "item": 201,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": true,
+          "target": false,
+          "result": {
+            "result": 1,
+            "target_slot": 3
+          }
+        }
+      },
+      {
+        "kind": "enchant_item",
+        "request_id": "accuracy-offline",
+        "profile_id": "refined-accuracy-stone-880-v1",
+        "material_slot": 17,
+        "material": {
+          "slot": 17,
+          "item": 880,
+          "count": 2,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 3,
+        "target": {
+          "slot": 3,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "unconfirmed",
+        "expected_after": {
+          "material": {
+            "slot": 17,
+            "item": 880,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": {
+            "slot": 3,
+            "item": 201,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "observed": {
+          "material": true,
+          "target": false,
+          "result": {
+            "result": 1,
+            "target_slot": 3
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "unchanged_functions": [
+    "equal",
+    "_integer",
+    "_stamp",
+    "_pocket",
+    "_gold",
+    "_unique",
+    "_ordinary_targets",
+    "_snapshot",
+    "_normalize",
+    "_types"
+  ],
+  "public_signature_unchanged": true
+}

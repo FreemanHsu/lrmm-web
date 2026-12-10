@@ -1,0 +1,1 @@
+首次归档校验将 synthetic_posts 列表直接与整数16比较，AssertionError，未运行任何游戏/SQL操作。原报告为passed且含16个列表项；修正仅为len比较，报告与全部原产物未改。
