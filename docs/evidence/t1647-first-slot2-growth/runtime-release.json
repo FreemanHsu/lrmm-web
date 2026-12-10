@@ -1,0 +1,15 @@
+{
+  "offline_epoch": 924,
+  "last_close": {
+    "epoch": 923,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "runtime_source_verified": true,
+  "no_users": true,
+  "released_lease_sha256": "2e805920f894ca92fe461202e9463d52e8d46aca04461870cbd2884b54abf108"
+}
