@@ -1,7 +1,8 @@
 """Reviewed ordinary purchase generation profiles, independent of sale eligibility.
 
 806 uses T091/T092/T099; 3704 uses T066/T548 and actual T550 catalog.
-807 independently uses T783/T1366/T1372. Current 9C owns
+807 uses T783/T1366/T1372; 808 independently uses T783/T1392/T1394.
+Current 9C owns
 availability and price; this static provider cannot assert live configuration.
 Unknown items stay unsupported until separately reviewed evidence is added.
 """
@@ -105,6 +106,39 @@ _PROFILES[807] = {
     'current_configuration_evidence': 'docs/evidence/t1372-current-configuration01/t1372-current-configuration01.json.gz',
     'current_configuration_sha256': '109596e2da3596d0ee00492947d777cbef9fc2c2bf85244396ac40480f70fb77',
     'current_configuration_uncompressed_sha256': 'ad32a59315a4d5cead59908c4e3533bd34b0fc03560627277ec12732b0aa1c2f',
+}
+
+
+# T1397: independent808 full22/unique effect verified by T1394. This grants
+# ordinary generation only; current9C, existing NPC policy and tax gates remain.
+_PROFILES[808] = {
+    'profile_id': 'ordinary-808-v1', 'item': 808, 'type': 2,
+    'raw_max_count': 0, 'max_count': 1,
+    'generation': 'ordinary-zero-v1',
+    'expected_new_fields': {'option': 0, 'option_level': 0, 'duration': 0,
+                            'synergy': 0, 'synergy_level': 0},
+    'duration': 0, 'duration_type': 0, 'restrict_type': 0,
+    'make_synergy_type': 0, 'make_synergy_level': 0,
+    'configuration': {'idx': 808, 'type': 2, 'price': 200, 'maxCnt': 0,
+                      'require_level': 0, 'require_type': 0, 'require_value': 0,
+                      'equip_type': 0, 'equip_part0': 0, 'equip_part1': 0,
+                      'equip_part2': 0, 'block_part0': 0, 'block_part1': 0,
+                      'duration': 0, 'duration_type': 0, 'restrict_type': 0,
+                      'make_synergy_type': 0, 'make_synergy_level': 0,
+                      'roll_spell_idx': 0, 'roll_spell_level': 0,
+                      'rarity': 0, 'barter_price': 0},
+    'source_version': '5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb',
+    'source_table_sha256': '73b384eb90c1704b747d7a8d2f3e155f5d43a29cf3f274a0121b43930cd9d348',
+    'source_item_offset': 102823,
+    'evidence_sha': 'faa5d90089f45a99129cb8bed4be536a0fa5c43c8773781692c3330bd167cc90',
+    'evidence': ['docs/evidence/t783-dye-item-source.json',
+                 'docs/evidence/t1392-preparation/checks.json',
+                 'docs/tasks/T1396-dye808-shared-contract.md'],
+    'review_status': 'current_configuration_matched',
+    'current_server_verified_here': True,
+    'current_configuration_evidence': 'docs/evidence/t1394-current-configuration01/t1394-current-configuration01.json.gz',
+    'current_configuration_sha256': '9f9b1c238b286096aeccea20cebe08233d3210aa32c0144dcde4adf9e80d6fc9',
+    'current_configuration_uncompressed_sha256': '9d8c249cc8fc4d09ff2a85654d7313b800ecfc836eb1ff3c8c87c0a6adae6ef9',
 }
 
 

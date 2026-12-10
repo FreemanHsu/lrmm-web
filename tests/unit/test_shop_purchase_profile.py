@@ -23,7 +23,7 @@ class OrdinaryPurchaseProfileTests(unittest.TestCase):
         self.assertEqual(value['expected_new_fields'], {
             'option': 0, 'option_level': 0, 'duration': 0,
             'synergy': 0, 'synergy_level': 0})
-        for item in (0, 808, 5904, 8115, 60000, 65536):
+        for item in (0, 809, 5904, 8115, 60000, 65536):
             self.assertIsNone(ordinary_purchase_profile(item))
 
     def test_3704_profile_uses_actual_configuration_and_real_catalog_without_fixed_quote(self):
@@ -73,10 +73,10 @@ class OrdinaryPurchaseProfileTests(unittest.TestCase):
 
     def test_enumeration_is_canonical_and_deeply_isolated(self):
         values = ordinary_purchase_profiles()
-        self.assertEqual(values, {str(i): ordinary_purchase_profile(i) for i in (806,807,3704,3705,8101,8127,8143,8144,8205,8344,8345,9391,201,875,311,319,877,878,879,880,881,*DELAYED_ITEMS)})
+        self.assertEqual(values, {str(i): ordinary_purchase_profile(i) for i in (806,807,808,3704,3705,8101,8127,8143,8144,8205,8344,8345,9391,201,875,311,319,877,878,879,880,881,*DELAYED_ITEMS)})
         values['806']['expected_new_fields']['duration'] = 9
         values.clear()
-        self.assertEqual(ordinary_purchase_profiles(), {str(i): ordinary_purchase_profile(i) for i in (806,807,3704,3705,8101,8127,8143,8144,8205,8344,8345,9391,201,875,311,319,877,878,879,880,881,*DELAYED_ITEMS)})
+        self.assertEqual(ordinary_purchase_profiles(), {str(i): ordinary_purchase_profile(i) for i in (806,807,808,3704,3705,8101,8127,8143,8144,8205,8344,8345,9391,201,875,311,319,877,878,879,880,881,*DELAYED_ITEMS)})
 
     def test_evidence_hash_current_fields_and_server_version_match_archive(self):
         value = ordinary_purchase_profile(806)

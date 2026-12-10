@@ -67,6 +67,7 @@ class Dye807PurchaseTests(unittest.TestCase):
 
     def test_all_76_old_outputs_byte_identical_and_new_return_isolation(self):
         values = ordinary_purchase_profiles()
+        values.pop('808')  # T1397 separately pins the preceding 77 profiles.
         self.assertEqual(len(values), 77)
         p = values.pop('807')
         raw = json.dumps(values, ensure_ascii=False, separators=(',', ':')).encode()
@@ -78,7 +79,7 @@ class Dye807PurchaseTests(unittest.TestCase):
         self.assertEqual(ordinary_purchase_profile(807)['configuration']['price'], 200)
         self.assertEqual(ordinary_purchase_profile(807)['expected_new_fields']['duration'], 0)
         self.assertTrue(ordinary_purchase_profile(807)['evidence'])
-        for value in (808, 809, True, 807.0, '807', None):
+        for value in (809, 810, True, 807.0, '807', None):
             self.assertIsNone(ordinary_purchase_profile(value))
 
     def test_current_price_and_count_one(self):
@@ -160,9 +161,9 @@ class Dye807SessionTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):
             await self.b.api_post('/api/shop/buy', {**obj, 'expected': obj['expected'] | {'tax_ratio': 101}})
         self.b.shop_session.catalog['tax_ratio'] = 100
-        self.b.shop_session.catalog['items'][2]['resource'] = 808
+        self.b.shop_session.catalog['items'][2]['resource'] = 809
         with self.assertRaises(ValueError):
-            await self.b.api_post('/api/shop/buy', {**obj, 'expected': obj['expected'] | {'resource': 808, 'profile_id': 'ordinary-808-v1'}})
+            await self.b.api_post('/api/shop/buy', {**obj, 'expected': obj['expected'] | {'resource': 809, 'profile_id': 'ordinary-809-v1'}})
         self.assertEqual(self.sent, [])
 
     async def test_full_snapshot_cannot_complete_partial807(self):
