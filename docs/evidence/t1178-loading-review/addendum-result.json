@@ -1,0 +1,40 @@
+{
+  "status": "passed",
+  "wrapper_sha256": "585c094311fcfae01206168d2e8b991e13a467481fed3f6f0b8930e6ab5069e1",
+  "checks": [
+    "actual full loading/acquisition bindings",
+    "root audited acquisition bridge equals independent actual",
+    "real801 fresh tosameentry failed_current valid",
+    "old cached final still rejected",
+    "reject business",
+    "reject not_failed",
+    "reject not_offline",
+    "reject wrong_report_sha",
+    "reject wrong_raw_sha",
+    "reject wrong_acquisition_sha",
+    "actual boundary uses801 anchor preserves799 provenance",
+    "runtime loading reference tamper rejected before baseline",
+    "fresh gold rejected",
+    "fresh 876 rejected",
+    "fresh raw rejected",
+    "exact802 successor accepted",
+    "old800 successor rejected",
+    "only prepared output02 unchanged600 oneenchant oneresync nootherbusiness",
+    "570 original source archive member hashes",
+    "wrapper unchanged throughout review"
+  ],
+  "loading_reference": {
+    "report_path": "var/t1176-prepared01/report.json",
+    "report_sha256": "6cfd80b116059c5ab368cc56cd1c90969d96ac8ffbd038051ab337d391012999",
+    "audit_sha256": "6c94c7dd59f5a0ffaceac9ccf88d629a7ef3ac841347b77233efbea4841e9cf1",
+    "raw_sha256": "8a44de0bd8a4379e84ced0174f082b8d300b64e2292183a59b14ea79e7e8eb83",
+    "anchor_step": "refined_fresh"
+  },
+  "original_execution_archive_sha256": "c0b1873f160e31d51547049442610f991d619b1916642b678b01ec5f9dc2fc0f",
+  "bounds": [
+    "Actual AST branches, original artifacts and unchanged complete asset helpers; no main/auth/network/browser",
+    "Auth adopt mocked solely to confirm owned cleanup retained on asset rejection",
+    "Sameentry actual801 snapshot validates asset leg only, not a new authentication or permission",
+    "Original failure and prior audit files unchanged"
+  ]
+}

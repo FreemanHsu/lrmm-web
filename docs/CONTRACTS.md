@@ -1,6 +1,6 @@
 # 当前有效补充 · T1158 普通876精炼材料（已集成，实服待验）
 
-[T1158共同合同](tasks/T1158-refined-attack-shared-contract.md)在既有enchant_item/API/共享锁上追加固定876→普通201/5910能力；option2/level1，实际材料85/C4/目标85必须齐全。T1157原证已核，170明确不合法；T1163当前配置3×54已核同，T1176目标201已实际取得，prepared01零业务退出后仅续接首次876施用；有限流程见[T1165](tasks/T1165-refined-attack-live-contract.md)。旧875/311/319形状及规则保持，不将固定分支称为已发生成功。
+[T1158共同合同](tasks/T1158-refined-attack-shared-contract.md)在既有enchant_item/API/共享锁上追加固定876→普通201/5910能力；option2/level1，实际材料85/C4/目标85必须齐全。T1157原证已核，170明确不合法；T1163当前配置3×54已核同，T1176目标201已实际取得，prepared01零业务退出后仅续接首次876施用；有限流程见[T1165](tasks/T1165-refined-attack-live-contract.md)。[T1173所选保存合同](tasks/T1173-refined-attack-save-contract.md)与工具已集成，41列固定只读查询仅在真实876完整根审后执行；T1178证据限定prepared02从已审计801 fresh采样续接，原799取得SHA链保持，禁止重放采购。旧875/311/319形状及规则保持，不将固定分支称为已发生成功。
 
 # 当前有效补充 · T1142 口袋宠物正常脱下（集成验收中）
 

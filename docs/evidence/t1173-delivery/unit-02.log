@@ -1,0 +1,20 @@
+test_fixed_query_41_owned_numeric_columns_and_original_archived_text (test_refined_attack_save.RefinedSaveTests.test_fixed_query_41_owned_numeric_columns_and_original_archived_text) ... ok
+test_help_and_mutually_exclusive_modes_have_zero_external_calls (test_refined_attack_save.RefinedSaveTests.test_help_and_mutually_exclusive_modes_have_zero_external_calls) ... usage: python3.14 -m unittest [-h] [--material311 | --material319 |
+                              --wear5910 | --material876]
+                              --setup-doc SETUP_DOC --report REPORT
+                              --output OUTPUT
+python3.14 -m unittest: error: argument --material311: not allowed with argument --material876
+ok
+test_main_evidence_change_cannot_claim_complete (test_refined_attack_save.RefinedSaveTests.test_main_evidence_change_cannot_claim_complete) ... ok
+test_main_exception_deidentified_and_final_offline (test_refined_attack_save.RefinedSaveTests.test_main_exception_deidentified_and_final_offline) ... ok
+test_main_one_mock_query_complete_and_selected_read (test_refined_attack_save.RefinedSaveTests.test_main_one_mock_query_complete_and_selected_read) ... ok
+test_missing_wrong_order_late_or_duplicate_raw_refused (test_refined_attack_save.RefinedSaveTests.test_missing_wrong_order_late_or_duplicate_raw_refused) ... ok
+test_real_models_dynamic_first_empty_stack_consumption_and_complete41 (test_refined_attack_save.RefinedSaveTests.test_real_models_dynamic_first_empty_stack_consumption_and_complete41) ... ok
+test_report_flags_business_and_current_receipt_requirements (test_refined_attack_save.RefinedSaveTests.test_report_flags_business_and_current_receipt_requirements) ... ok
+test_root_audits_and_source_drift_rejected_before_credentials (test_refined_attack_save.RefinedSaveTests.test_root_audits_and_source_drift_rejected_before_credentials) ... ok
+test_strict_rows_types_duplicates_socket_fields_and_serial_rules (test_refined_attack_save.RefinedSaveTests.test_strict_rows_types_duplicates_socket_fields_and_serial_rules) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 3.102s
+
+OK

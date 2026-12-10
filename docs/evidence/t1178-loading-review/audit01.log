@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/private/tmp/t1178-review/audit.py", line 33, in <module>
+    check('cached origin drops237 exceed old236point5 but fit242point8',all(t['drop']==237 and t['old_elapsed']+5<t['drop']<=t['correct_elapsed']+5 for t in timers))
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/t1178-review/audit.py", line 14, in check
+    def check(n,c):assert c,n;checks.append(n)
+                          ^
+AssertionError: cached origin drops237 exceed old236point5 but fit242point8
