@@ -1,0 +1,18 @@
+{
+  "status": "archive_candidate_verified_independent_actual_audit_pending",
+  "files": 34,
+  "source_bytes": 13882388,
+  "stored_bytes": 10681927,
+  "gzip_files": 31,
+  "png_files": 2,
+  "raw_tar_copies": 1,
+  "execution_source_members": 623,
+  "all_members_sha_verified": true,
+  "nested_archives_opened": false,
+  "original_inventory_unchanged": true,
+  "original_sha_unchanged": true,
+  "root_status": "root_completed_movement_position_reentry_verified",
+  "original_report_status": "observed_requires_root_review",
+  "t1544_included": false,
+  "t1544_independent_actual_acceptance_claimed": false
+}

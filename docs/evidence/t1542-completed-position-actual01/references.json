@@ -1,0 +1,43 @@
+{
+  "existing_manifest": "docs/evidence/t1540-completed-position-helper/manifest.json",
+  "existing_manifest_sha256": "bdecbd673b21df4339f21909c016766c029d227132dc0357ad25d54660a5869c",
+  "t1541_entries": [
+    {
+      "source": "var/t1541/REVIEW.md",
+      "sha256": "02da681eb544dd0121981bffb402891ce63a7bfb40de6a6ed6ee566d38486b6f",
+      "target": "artifacts/var__t1541__REVIEW.md.gz",
+      "encoding": "gzip"
+    },
+    {
+      "source": "var/t1541/checks.json",
+      "sha256": "05ffb9e575ac9e09daaf68adf9f703a98b05e1910d215a3c09be7440a8204730",
+      "target": "artifacts/var__t1541__checks.json.gz",
+      "encoding": "gzip"
+    },
+    {
+      "source": "var/t1541/manifest.json",
+      "sha256": "ea7d5f7d411649aa7082f81cea9a6c8423ecd3c23cfc06fdf11eb87b80c6c50a",
+      "target": "artifacts/var__t1541__manifest.json.gz",
+      "encoding": "gzip"
+    },
+    {
+      "source": "var/t1541/predecessor.py",
+      "sha256": "6f1424eb65e9cbc0655bfb666fa76b04c6adc8bb17c6a65c2bc023b988ccd1b9",
+      "target": "artifacts/var__t1541__predecessor.py.gz",
+      "encoding": "gzip"
+    },
+    {
+      "source": "var/t1541/test_predecessor.py",
+      "sha256": "dbd53a0c07c6b3619d1dc2c4ca42d3fffe674ae4de4dd51f5148040efe9bf3aa",
+      "target": "artifacts/var__t1541__test_predecessor.py.gz",
+      "encoding": "gzip"
+    },
+    {
+      "source": "var/t1541/tests-01.log",
+      "sha256": "6eda6988d35e4ce6773ee587a6a9c78ba923c862f689464a15f4722181de3f8a",
+      "target": "artifacts/var__t1541__tests-01.log.gz",
+      "encoding": "gzip"
+    }
+  ],
+  "copied": false
+}

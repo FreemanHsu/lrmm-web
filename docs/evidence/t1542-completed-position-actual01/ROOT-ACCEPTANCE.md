@@ -1,0 +1,1 @@
+root已核归档34原件及存储字节；T1544独立审查已另归档于../t1544-completed-position-review。候选README的“独审未纳入”仅描述候选制作阶段，原文保留。本批正式有限验收：895新66主人93,106等原893已证移动目标；正常Shift添加/重复/刷新零业务POST；仅login/select/logout，11.878216秒，offline896/完整close895/released。无resync，不宣称全保存或即时到达。宠1/2 MP763→712（−51）仍未修复。

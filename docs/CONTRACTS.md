@@ -1,6 +1,6 @@
 # 完成移动后零业务位置桥 · T1540
 
-[T1540](tasks/T1540-completed-movement-position-bridge.md)：公共纯compare/CompletedOwnerPetAssets新增默认None的owner_move。只初次bridge核完整既有移动proof及四local完成、无后续运动，内部expected cell取已证目标后严格比较真实新66；原snapshot/MP不改。默认None与后续recover保持旧严格位置，非完整保存声明。
+[T1540](tasks/T1540-completed-movement-position-bridge.md)：公共纯compare/CompletedOwnerPetAssets新增默认None的owner_move。只初次bridge核完整既有移动proof及四local完成、无后续运动，内部expected cell取已证目标后严格比较真实新66；原snapshot/MP不改。默认None与后续recover保持旧严格位置，非完整保存声明。T1542实际895新66位置核同旧893已证目标，经root/T1544独核；三POST无resync，正常offline896/released，原宠MP−51回退债保留。
 
 # Shift 成员按钮添加 · T1535 当前接口
 
