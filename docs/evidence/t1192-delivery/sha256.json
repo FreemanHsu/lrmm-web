@@ -1,0 +1,19 @@
+{
+  "gateway/enchant_profiles.py": "e698990f6e09629a870a5c48bf494f0586bd5f1d0a88297f90206c98cd25a842",
+  "gateway/enchant_purchase_profiles.py": "fad035df9b885405de0c56f973aee2c98545b480b80afd5c8077e054cc900a37",
+  "tests/unit/test_refined_evasion_enchant.py": "68264bd44622aa5538373a540c09af69b86a4c68e9ea2585cd60405406d93957",
+  "tests/unit/test_refined_attack_enchant.py": "00546e51af43cedec9e01479c84c1fda953a66329a22a4df2f4ad0f012eca641",
+  "tests/unit/test_option_upgrade.py": "f8a25b132ec932d719c05471a1fdc1fb5977c219ede042a0dce8e4b5a93a55f7",
+  "tests/unit/test_shop_purchase_profile.py": "1ccb37cb28e38e03ab7f377e238becc757e0b42e2894590cae74c3656ec10220",
+  "docs/tasks/T1192-refined-evasion-backend.md": "81beb39623e12d907922ae7bbfeafdeecbaaaa2012adb27fa6a78516a3644128",
+  "docs/tasks/T1192-refined-evasion-backend-contract.md": "5ba7f135be591301cdcbb2de20890ad8472d10e8cb3e22f4083e534f1b1bf3bb",
+  "docs/tasks/T1186-refined-evasion-shared-contract.md": "5e57055efff6d63ab3440fb797cb6e8dfb6949361081c4b1462fd3aa35203008",
+  "docs/evidence/t1182-evasion-source/source-evidence.json": "5226fe7116f7591c35ccde44c08181cf7d21996373ac56d73446004afc9878b1",
+  "docs/evidence/t1182-evasion-source/generation-and-catalog.json": "18e043e13e41bcae84e4663c77576565c958ae26752ad95690a94232f75f72b6",
+  "docs/evidence/t1191-current877-01/t1191-current877-01.json": "6b056c7c0c52eab1b3eab8a9c87a048d67fb19d2aa9fdea4c40a4abd02f23989",
+  "var/t1192/before-01.log": "03ee25fb1baa8b4f91cca59ba417c14ef4b85cd494f41d9e0d363c69cc398020",
+  "var/t1192/legacy-before.json": "d28bccca646367db018712cdf3f448b09db1ee7409b2a03c6050b7d705f0b1d0",
+  "var/t1192/narrow-02.log": "d9602b17a707b7b28d503ee5a75c131ae6d5ba9dd9b0202250d4142a51ade360",
+  "var/t1192/related-03.log": "9ea4854229ddf025b35dbe11ee203e4f7f8f199b4a6373467c843f85dfef3dab",
+  "var/t1192/related-04.log": "761b2b8ee476bdc083c545e98d7e36a72c68c417c7caea2d5b29fddc053bb1c5"
+}

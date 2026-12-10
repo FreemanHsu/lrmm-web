@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/tests/browser/test_equipment_enchant_offline.py", line 489, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/test_equipment_enchant_offline.py", line 484, in main
+    return run_page(args.output, 't797-enchant-browser',
+                    [str(Path(__file__).relative_to(ROOT)), HISTORY, 'gateway/enchant_profiles.py', 'gateway/equipment_enchant.py'], verify)
+  File "/Users/jun/Repos/lrmm-web/tests/browser/offline_page.py", line 19, in run_page
+    if out.parent!=ROOT/'var' or not out.name.startswith(prefix) or out.exists():raise ValueError('Fresh dedicated var output required')
+                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Fresh dedicated var output required

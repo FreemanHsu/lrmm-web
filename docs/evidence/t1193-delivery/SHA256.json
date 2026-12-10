@@ -1,0 +1,26 @@
+{
+  "web/equipment-enchant-ui.js": {
+    "sha256": "dee9b02cecdca8c733a4fe290eab5698b0475a4cd30a46ab37bc17ffb01be0e6",
+    "bytes": 20512
+  },
+  "tests/js/test_equipment_enchant_ui.js": {
+    "sha256": "9977fd39aa6124b990748b8072ba557dfdb6f2cabb961efa9d96870564c819f8",
+    "bytes": 50550
+  },
+  "docs/tasks/T1193-refined-evasion-ui.md": {
+    "sha256": "141416598360c89854173379faa5b08553718e434ea006ec58c25097a005f25b",
+    "bytes": 2405
+  },
+  "var/t1193/js-after-01.log": {
+    "sha256": "3f3c7e1d6aebb1249d89f39258e0be1af78889a09a68bbb51a54eee4bf1fdeee",
+    "bytes": 4064
+  },
+  "var/t1193/js-before.log": {
+    "sha256": "4a194ed29a40c832b1ae7082256bf261cb1621fd4eb313b80559fb4b34c4594e",
+    "bytes": 3465
+  },
+  "var/t1193/js-new-before-implementation.log": {
+    "sha256": "a410ed69559fd3c43c67ecc1d1c73e3bbd36033240346cb6cdde605dc041ca53",
+    "bytes": 3697
+  }
+}

@@ -4,11 +4,11 @@
 
 ## 运行与操作权
 
-**当前无操作权持有者；游戏与只读console租约均released。** T1191源479853e9一次固定SELECT3×54配置核同原201/877/5910，877唯一effect3/1/2；11执行源稳定、console退出、fresh offline805保持，见evidence/t1191-current877-01。877尚未加载或实际购买/施用。 T1188源f5457b35唯一固定SELECT1×41核同：GP4169082335、8593×93槽1、876×9槽15、201槽19 option2/level1及全部aux/socket/数量；两个stack serial0和201正serial符合原生成规则，非网络serial前像证明。console退出、580原证/61执行源SHA稳定、fresh offline805/lastclose804保持，证据evidence/t1188-selected-save01。T1176 prepared02游戏租约已released。 源5b8346e4/加载0e735beb：803正常页面唯一876施用，袋15普通876 10→9，袋19普通201→option2/level1，其余字段全同；85/C4/85真实模型确认。取消/硬刷新零重发、804完整重入和八宠/全部资产守卫通过；随后原45结束owner29:14效果、BC保持14stats/free_points并将budget7→5，完整world/latest重放全同。尾段触发严格list守卫，原report failed保持；root已分别验收经济/恢复/原效果结束，正常offline805/lastclose804，5POST全200、59原包/574执行源归档evidence/t1176-prepared02-actual。禁止再次施用补证。T1181精确尾段兼容已集成36相关离线检查通过，T1188所选保存已完成，原report failed不改。
+**当前无操作权持有者；T1199部署及此前游戏/console租约均released。** T1199已正常关闭原自有session79305及其SSH，空端口核验后通过既有脚本启动新session79871；加载eb73db8c的877能力，fresh offline806、无last_close、无游戏POST。详见evidence/t1199-deployment。 T1191源479853e9一次固定SELECT3×54配置核同原201/877/5910，877唯一effect3/1/2；11执行源稳定、console退出、fresh offline805保持，见evidence/t1191-current877-01。877已由T1199加载，尚未实际购买/施用。 T1188源f5457b35唯一固定SELECT1×41核同：GP4169082335、8593×93槽1、876×9槽15、201槽19 option2/level1及全部aux/socket/数量；两个stack serial0和201正serial符合原生成规则，非网络serial前像证明。console退出、580原证/61执行源SHA稳定、fresh offline805/lastclose804保持，证据evidence/t1188-selected-save01。T1176 prepared02游戏租约已released。 源5b8346e4/加载0e735beb：803正常页面唯一876施用，袋15普通876 10→9，袋19普通201→option2/level1，其余字段全同；85/C4/85真实模型确认。取消/硬刷新零重发、804完整重入和八宠/全部资产守卫通过；随后原45结束owner29:14效果、BC保持14stats/free_points并将budget7→5，完整world/latest重放全同。尾段触发严格list守卫，原report failed保持；root已分别验收经济/恢复/原效果结束，正常offline805/lastclose804，5POST全200、59原包/574执行源归档evidence/t1176-prepared02-actual。禁止再次施用补证。T1181精确尾段兼容已集成36相关离线检查通过，T1188所选保存已完成，原report failed不改。
 
 T1176取得201×1/2500GP已在799完成、offline800，见evidence/t1176-acquisition-actual01及T1177独审；T1170回城8593 94→93已在796→797完成，见evidence/t1170-acquire01-return-prefix。prepared01在任何C3前因缓存计时起点错误停止，仅801登录/802退出，原failed及570源码见evidence/t1176-prepared01-zero-business/T1178独审；prepared02已使用真实801采样起点续接，未放宽阈值。以上已完成动作一律不重放。
 
-T1169自有回环网关保持session79305、网关3513/SSH3512，加载0e735beb，仅127.0.0.1:18800；212后端/274缓存及manifest/35HTTP核同，实际四profiles875/311/319/876。无共享使用者或其它角色执行者；后续重新fresh核来源/归属/现场。
+T1199自有回环网关session79871、网关14995/SSH14994，加载eb73db8c，仅127.0.0.1:18800；212后端/274缓存及manifest/36HTTP核同，实际五profiles875/311/319/876/877。启动验收无共享使用者或其它角色执行者；后续重新fresh核来源/归属/现场。T1169旧运行已正常结束，原证保留。
 
 T1163一次固定只读配置3×54已核同，console退出且租约released。root唯一实服执行者，子任务无实服权限。T1170有限封装通过T1171原21项及跨phase全资产13项独审；回城及普通201采购均已实际完成；首次prepared876已完成有限原证验收，后续仅所选保存。新动作重新核进程/使用者/源码/fresh前像，不沿用历史PID/epoch。
 
@@ -54,7 +54,7 @@ T1102延迟普通药F已集成并实际完成T1103首次F4376；T1110全体复�
 
 ## 工作树与恢复材料
 
-当前仅保留活跃T1192后端与T1193正常UI树（共同基线293f5d4f），均无实服权限；T1194仅只读审查现流程最小扩展。T1191当前877三份完整配置已核，后端/普通购买profile与正常强化入口正在实现，root负责公共接线、正常Chrome与随后真实验收。
+当前T1192后端及T1193正常UI已顺序集成、停止待归档清理；root相关159项Python、45组UI、正常Chrome107检查通过，未冒充实服。活跃T1197资产helper/T1198既有取得与施用流程共同基线eb73db8c，均无实服权限；root负责公共接口及真实前置/原包/恢复/保存验收。877固定4/1与普通购买profile、正常入口已由T1199加载。
 
 T1195已清理已集成T1181/T1187：两补丁等价、18独有文件归档、两恢复bundle核验、无使用者后非强制移除并解除主聊天两附件；解绑后产物与bundle SHA保持。evidence/t1195-cleanup与var/milestone-archives保留恢复映射，活跃两树保持。
 
