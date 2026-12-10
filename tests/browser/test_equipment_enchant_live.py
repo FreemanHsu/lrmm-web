@@ -178,6 +178,12 @@ class Flow:
         self.x.click('#shop-close', '/api/shop/close', dict(epoch=self.epoch, request_id=c['request_id']))
         self.wait(lambda s: s['shop_session']['catalog'] is None)
 
+    def purchase_quote(self, catalog, item, *, quantity=1):
+        return reviewed_quote(catalog, item, random=self.random, upgrade=self.upgrade, quantity=quantity)
+
+    def existing_purchase_allowed(self, state, item):
+        return self.random and item == 201 or not any(r['item'] == item for r in state['world']['inventory']['pocket'].values())
+
     def open_shop(self, item, label, *, quantity=1):
         resource, hint, _ = self.sources[item]
         self.approach(resource, hint); self.x.panel('shop')
@@ -195,7 +201,7 @@ class Flow:
         require(s['shop_capabilities'][str(resource)]['purchase_profiles'][str(item)] == dict(
             profile_id=f'ordinary-{item}-v1', item=item, max_count=1 if item == 201 else 999,
             generation='ordinary-zero-v1'), 'Current ordinary purchase capability differs')
-        quote, row = reviewed_quote(c, item, random=self.random, upgrade=self.upgrade, quantity=quantity)
+        quote, row = self.purchase_quote(c, item, quantity=quantity)
         if self.random:
             self.prove(label, offset, catalog=c)
         self.p.wait_for_function('id => shopUI.flow.catalog?.request_id === id && !shopUI.locked()', arg=rid)
@@ -295,7 +301,7 @@ class Flow:
         quantity = prior_quote['quantity']
         s, quote, row = self.open_shop(item, 'purchase_catalog_' + label, quantity=quantity)
         require(quote == prior_quote and row == prior_row, 'Quote/tax/catalog row changed; do not retry')
-        require(self.random and item == 201 or not any(r['item'] == item for r in s['world']['inventory']['pocket'].values()),
+        require(self.existing_purchase_allowed(s, item),
                 'Existing same-ID record outside this finite acquisition scope')
         slot = next(i for i in range(80) if str(i) not in s['world']['inventory']['pocket'])
         record = dict(ordinary(slot, item), count=quantity)
@@ -1276,6 +1282,22 @@ REFINED_EXTRA = EXTRA + (
     'tests/unit/test_refined_attack_live.py', 'docs/tasks/T1165-refined-attack-live-contract.md')
 
 
+EVASION_PROFILE = dict(REFINED_PROFILE, profile_id='refined-evasion-stone-877-v1',
+                       material_item=877, option=4)
+EVASION_SOURCES = {201: SOURCES[201], 877: (57, [97,104], 5000000)}
+EVASION_EXTRA = REFINED_EXTRA + (
+    'tests/unit/test_refined_evasion_live.py', 'tests/unit/test_refined_evasion_assets.py',
+    'docs/tasks/T1196-refined-evasion-live-contract.md',
+    'docs/tasks/T1198-refined-evasion-live.md', 'docs/tasks/T1186-refined-evasion-shared-contract.md',
+    'docs/evidence/t1191-current877-01/t1191-current877-01.json')
+
+
+def fixed_refined_profile(profile_id):
+    require(type(profile_id) is str and profile_id in
+            (REFINED_PROFILE['profile_id'], EVASION_PROFILE['profile_id']), 'Only exact fixed876/877 profile IDs')
+    return deepcopy(REFINED_PROFILE if profile_id == REFINED_PROFILE['profile_id'] else EVASION_PROFILE)
+
+
 def refined_current(s, *, maps=('111', '003', '057')):
     from test_map113_live import current
     current(s, {name: None for name in maps}, 'arlen1707')
@@ -1304,23 +1326,29 @@ def refined_current(s, *, maps=('111', '003', '057')):
     return s
 
 
-def refined_selection(s):
+def refined_selection(s, *, profile_id=REFINED_PROFILE['profile_id']):
     from enchant_profiles import enchant_capabilities, enchant_capability, ordinary_record, enchant_target
     from test_return_scroll_live import owner_motion
     refined_current(s, maps=('057',)); owner_motion(s)
-    require(s.get('enchant_capabilities') == enchant_capabilities()
-            and s.get('enchant_capability') == enchant_capability()
-            and enchant_capability(876) == REFINED_PROFILE,
-            'Exact four trusted profiles and unchanged legacy capability required')
+    from pet_summon_session import strict_equal
+    profile = fixed_refined_profile(profile_id); item_id = profile['material_item']
+    trusted = enchant_capabilities()['profiles']
+    caps = s.get('enchant_capabilities')
+    lengths = (5,) if item_id == 877 else (4,5)
+    require(any(strict_equal(caps, dict(profiles=trusted[:n])) and len(trusted[:n]) == n for n in lengths)
+            and strict_equal(s.get('enchant_capability'), enchant_capability())
+            and strict_equal(enchant_capability(item_id), profile),
+            'Exact trusted profile prefix and unchanged legacy capability required')
     pocket = s['world']['inventory']['pocket']
     chosen = []
-    for item in (876, 201):
-        rows = [(key, row) for key, row in pocket.items() if row.get('item') == item]
-        require(len(rows) == 1, 'Unique current ordinary876/201 required')
+    for item in (item_id, 201):
+        rows = [(key, row) for key, row in pocket.items() if row.get('item') == item
+                and (item != 201 or item_id != 877 or enchant_target(row, row.get('slot'), item_id))]
+        require(len(rows) == 1, 'Unique current ordinary fixed material/target required')
         key, row = rows[0]
         require(type(key) is str and key == str(row.get('slot'))
-                and (ordinary_record(row, row['slot'], True) if item == 876
-                     else enchant_target(row, row['slot'], 876)), 'Full ordinary source/target required')
+                and (ordinary_record(row, row['slot'], True) if item == item_id
+                     else enchant_target(row, row['slot'], item_id)), 'Full ordinary source/target required')
         chosen.append(deepcopy(row))
     material, target = chosen
     require(s['shop_session']['catalog'] is None and not s['shop_session']['pending']
@@ -1361,10 +1389,10 @@ def refined_entry_proof(rows, state):
     return result
 
 
-def _refined_assets(initial, previous, state, receipts):
+def _refined_assets(initial, previous, state, receipts, **mode):
     # Shared T1167 dependency is loaded only by these two explicit functions.
     from refined_attack_assets import asset_observation
-    return asset_observation(initial, previous, state, receipts)
+    return asset_observation(initial, previous, state, receipts, **mode)
 
 
 def refined_interval(rows, before, after):
@@ -1375,11 +1403,11 @@ def refined_interval(rows, before, after):
     return [r for r in snapshot_rx_prefix(after, rows) if r['received_ms'] > before['bridge_ms']]
 
 
-def refined_enchant_proof(before, after, body, rows):
+def refined_enchant_proof(before, after, body, rows, *, profile_id=REFINED_PROFILE['profile_id']):
     """Replay the real model with the actual finite85/C4 interval, not HTTP success."""
     from equipment_enchant import EquipmentEnchant, enchant_result
     from gameplay import inventory_delta
-    require(body == dict(refined_selection(before), request_id=body.get('request_id')),
+    require(body == dict(refined_selection(before, profile_id=profile_id), request_id=body.get('request_id')),
             'Actual enchant request differs from fresh selection')
     one_command(before, after, 195)
     op = after['world']['inventory_operation']
@@ -1393,6 +1421,11 @@ def refined_enchant_proof(before, after, body, rows):
               if bytes.fromhex(r['data'])[0] in (0x85, 0xc4)]
     expected = model.public()['expected_after']; slots = set()
     require(len(actual) == 3, 'Exactly two actual85 and oneC4 required')
+    if profile_id == EVASION_PROFILE['profile_id']:
+        packets = [bytes.fromhex(r['data']) for r in actual]
+        require(packets[0][:2] == bytes((0x85,body['material_slot']))
+                and packets[1] == bytes((0xc4,1,0,body['target_slot']))
+                and packets[2][:2] == bytes((0x85,body['target_slot'])), 'Original877 material85/C4/target85 order required')
     for row in actual:
         packet = bytes.fromhex(row['data'])
         if packet[0] == 0x85:
@@ -1404,7 +1437,7 @@ def refined_enchant_proof(before, after, body, rows):
             else: pocket[str(slot)] = record
             model.observe(pocket, slot)
         else:
-            require(packet == bytes((0xc4, 1, 0, body['target_slot'])), 'Fixed876 actual success C4 required')
+            require(packet == bytes((0xc4, 1, 0, body['target_slot'])), 'Fixed refined actual success C4 required')
             model.observe_result(pocket, enchant_result(packet))
     public = model.public()
     require(public['status'] == 'confirmed' and all(op.get(k) == v for k, v in public.items())
@@ -1416,21 +1449,27 @@ def refined_enchant_proof(before, after, body, rows):
 
 class RefinedFlow(Flow):
     """Only normal old Flow fragments; root supplies all ownership and cleanup."""
-    def __init__(self, session, raw_path, entry_offset, *, prepared):
+    def __init__(self, session, raw_path, entry_offset, *, prepared, profile_id=REFINED_PROFILE['profile_id']):
         from pathlib import Path
         require(isinstance(session, OwnedSession) and callable(getattr(session, 'refined_attack_boundary', None)),
                 'Root-owned session and mandatory boundary required')
         require(type(prepared) is bool and not session.report.get('refined_attack_started'),
                 'Finite refined flow already attempted')
         super().__init__(session, Path(raw_path))
+        self.profile = fixed_refined_profile(profile_id); self.evasion = self.profile['material_item'] == 877
+        self.sources = EVASION_SOURCES if self.evasion else self.sources
         self.prepared = prepared; self.offset = entry_offset
-        self.posted = len(session.report['requests']); self.deadline = time.monotonic() + (600 if prepared else 900)
+        self.merchant_moves = {33:0,57:0}; self.purchase_catalogs = {}; self.protected = {}
+        self.posted = len(session.report['requests']); self.deadline = time.monotonic() + (600 if prepared or self.evasion else 900)
         self.initial = self.previous = None; self.context = None
         self.attempted = set(); self.receipts = []; self.approach_moves = 0; self.gate_moves = 0
         self.pending_result = None; self.last_result = None; self.recovered = False
         self.opens = self.closes = 0
         session.report.update(refined_attack_started=True, refined_attack_mode='prepared' if prepared else 'acquisition',
                               refined_attack_receipts=self.receipts)
+        if self.evasion:
+            session.report.update(refined_profile_id=self.profile['profile_id'], refined_material_item=877,
+                                  refined_phase='prepared' if prepared else 'acquisition')
         session.save()
 
     def rows(self, offset=None):
@@ -1446,11 +1485,18 @@ class RefinedFlow(Flow):
         caps = ({'/api/inventory/enchant': 1, '/api/resync': 1} if self.prepared else
                 {'/api/inventory/use-return-scroll': 1, '/api/move': 72,
                  '/api/shop/open': 2, '/api/shop/close': 2, '/api/shop/buy': 1})
+        if self.evasion and not self.prepared:
+            caps = {'/api/move':24, '/api/shop/open':4, '/api/shop/close':4, '/api/shop/buy':2}
         counts = {}
         for r in self.x.report['requests'][self.posted:]:
             path = r['path']; counts[path] = counts.get(path, 0)+1
             require(path in caps and counts[path] <= caps[path], 'Out-of-scope/repeated refined action')
-        require(self.approach_moves <= 12 and self.gate_moves <= 60, 'Finite navigation stage budget')
+        if self.evasion:
+            require(self.gate_moves == 0 and sum(self.merchant_moves.values()) <= 24
+                    and all(0 <= n <= 12 for n in self.merchant_moves.values())
+                    and self.spent <= 5002500, 'Finite877 merchant/GP budget')
+        else:
+            require(self.approach_moves <= 12 and self.gate_moves <= 60, 'Finite navigation stage budget')
         return counts
 
     def boundary(self, stage, before, after):
@@ -1464,33 +1510,49 @@ class RefinedFlow(Flow):
                          s['world']['map'], s['world']['player']['entity_id']))
 
     def check(self, s, _moves=0):
-        self.budget(); refined_current(s, maps=('057',) if self.prepared else ('111', '003', '057'))
+        self.budget(); refined_current(s, maps=('057',) if self.prepared or self.evasion else ('111', '003', '057'))
         if self.prepared:
             from test_return_scroll_live import owner_motion
             owner_motion(s)
         require(self.context_of(s) == self.context, 'Unexpected entry/recovery; cleanup only')
-        allowed = {100, 105} | ({195} if self.prepared else {132, 114, 155, 157})
+        allowed = {100, 105} | ({195} if self.prepared else {114,155,157} if self.evasion else {132,114,155,157})
         require(set(writes(s)) <= {'zone:send:'+str(op) for op in allowed}, 'Unreviewed game write')
         if self.recovered:
             require(writes(s) == {'zone:send:100': 1, 'zone:send:105': 1}, 'Recovery replayed business')
         if self.initial is not None:
-            proof = _refined_assets(self.initial, self.previous, s, self.receipts)
+            if self.evasion:
+                from pet_summon_session import strict_equal
+                require(all(strict_equal(s['world']['inventory']['pocket'].get(k),v) for k,v in self.protected.items()),
+                        'Frozen existing201/876/8593 changed')
+            mode = dict(mode='prepared' if self.prepared else 'acquisition', profile_id=self.profile['profile_id']) if self.evasion else {}
+            proof = _refined_assets(self.initial, self.previous, s, self.receipts, **mode)
             self.x.report.setdefault('refined_asset_observations', []).append(dict(state=deepcopy(s), proof=proof))
             self.previous = deepcopy(s); self.x.save()
         return s
 
     def initialize(self):
-        fresh = self.x.state(); refined_current(fresh, maps=('057',) if self.prepared else ('111','003','057'))
+        fresh = self.x.state(); refined_current(fresh, maps=('057',) if self.prepared or self.evasion else ('111','003','057'))
         require(writes(fresh) == {'zone:send:100': 1, 'zone:send:105': 1}, 'Fresh entry before any business required')
         self.x.report['refined_fresh_raw'] = refined_entry_proof(self.rows(), fresh); self.x.save()
         self.boundary('fresh', None, fresh)
         self.context = self.context_of(fresh); self.epoch = fresh['epoch']
         self.initial = self.previous = deepcopy(fresh); self.expected = assets(fresh['world'])
         self.x.report['initial_assets'] = deepcopy(self.expected)
+        if self.evasion:
+            from enchant_profiles import enchant_target
+            self.protected = {k:deepcopy(r) for k,r in fresh['world']['inventory']['pocket'].items()
+                              if r['item'] in (876,8593) or r['item'] == 201 and not enchant_target(r,r['slot'],877)}
+            self.x.report['refined_protected_records'] = deepcopy(self.protected)
         return self.check(fresh)
 
     def completed(self, kind, before, after, receipt):
-        require(kind not in [r['kind'] for r in self.receipts], 'Completed action already recorded')
+        if self.evasion and kind == 'purchase':
+            require(not self.prepared and [r['receipt']['item'] for r in self.receipts] == [201,877][:len(self.receipts)]
+                    and len(self.receipts)<2 and receipt.get('item') == (201,877)[len(self.receipts)]
+                    and all(r['receipt']['request_id'] != receipt.get('request_id') for r in self.receipts),
+                    'Exactly ordered distinct201 then877 purchase receipts')
+        else:
+            require(kind not in [r['kind'] for r in self.receipts], 'Completed action already recorded')
         self.receipts.append(dict(kind=kind, before=deepcopy(before), after=deepcopy(after), receipt=deepcopy(receipt)))
         self.x.save()
         stage = {'return_scroll':'return_confirmed', 'purchase':'purchase_confirmed', 'enchant':'enchant_confirmed'}[kind]
@@ -1500,7 +1562,7 @@ class RefinedFlow(Flow):
 
     def snap(self, label, s=None):
         s = self.x.snapshot(label, s)
-        if label == 'buy_confirmed_201':
+        if label == 'buy_confirmed_201' or self.evasion and label == 'buy_confirmed_877':
             before, after, receipt = self.pending_result
             require(after == s, 'Purchase snapshot differs from proven result')
             self.completed('purchase', before, after, receipt); self.pending_result = None
@@ -1513,24 +1575,48 @@ class RefinedFlow(Flow):
         self.boundary('cancelled', before, self.check(self.x.state()))
 
     def approach(self, resource, hint):
-        require(not self.prepared and resource == 33, 'Only current NPC33 approach')
-        before = self.check(self.x.state()); require(before['world']['map'] == '057', 'NPC33 only057')
+        require(not self.prepared and resource in ((33,57) if self.evasion else (33,)), 'Only reviewed merchant approach')
+        before = self.check(self.x.state()); require(before['world']['map'] == '057', 'Merchants only057')
         try:
-            npc(before, 33, near=True)
+            npc(before, resource, near=True)
             return
         except AssertionError:
             pass
-        remaining = 12-self.approach_moves
-        require(remaining > 0, 'Total NPC33 approach exhausted')
-        prior = self.approach_moves
+        prior = self.merchant_moves[resource] if self.evasion else self.approach_moves
+        remaining = 12-prior
+        require(remaining > 0, 'Total merchant approach exhausted')
         def checked(s, moves):
-            self.approach_moves = prior+moves
+            if self.evasion:self.merchant_moves[resource] = prior+moves
+            else:self.approach_moves = prior+moves
             return self.check(s)
         self.x.approach(resource, hint, checked, limit=remaining)
 
+    def purchase_quote(self, catalog, item, *, quantity=1):
+        if not self.evasion:return super().purchase_quote(catalog,item,quantity=quantity)
+        require(item in EVASION_SOURCES and type(quantity) is int and quantity == 1, 'Only fixed201/877 single purchase')
+        resource, _, ceiling = EVASION_SOURCES[item]
+        rows = [r for r in catalog['items'] if r['kind']==2 and r['resource']==item]
+        require(catalog['resource']==resource and catalog['mode']==0 and type(catalog['tax_ratio']) is int
+                and catalog['tax_ratio']==100 and len(rows)==1, 'Exact current fixed merchant quote')
+        row=rows[0]
+        require(type(row['base_price']) is int and 1<=row['base_price']<=ceiling, 'Fixed purchase price exceeds ceiling')
+        return dict(kind=2,resource=item,base_price=row['base_price'],tax_ratio=100,quantity=1,
+                    total=row['base_price'],profile_id=f'ordinary-{item}-v1'),deepcopy(row)
+
+    def existing_purchase_allowed(self, state, item):
+        if not self.evasion:return super().existing_purchase_allowed(state,item)
+        from enchant_profiles import enchant_target
+        pocket=state['world']['inventory']['pocket']
+        return (item==201 and not any(enchant_target(r,r['slot'],877) for r in pocket.values())
+                or item==877 and not any(r['item']==877 for r in pocket.values()))
+
     def open_shop(self, item, label, *, quantity=1):
-        require(not self.prepared and item == 201 and quantity == 1, 'Only one ordinary201 acquisition')
-        require(self.opens < 2, 'Two catalog attempts only')
+        require(not self.prepared and item in ((201,877) if self.evasion else (201,)) and quantity == 1, 'Only fixed acquisition')
+        limit=4 if self.evasion else 2
+        require(self.opens < limit, 'Finite catalog attempts only')
+        if self.evasion:
+            require(len(self.receipts)<2 and item==(201,877)[len(self.receipts)] and len(self.purchase_catalogs.get(item,[]))<2,
+                    'Only current ordered purchase catalogs')
         self.opens += 1
         self.budget(); offset = self.raw.stat().st_size; before = self.x.state()
         s, quote, row = super().open_shop(item, label, quantity=quantity)
@@ -1541,11 +1627,17 @@ class RefinedFlow(Flow):
         for key in ('zone:send:155', 'zone:receive:156'):
             require(s['packet_counts'].get(key,0) == before['packet_counts'].get(key,0)+1,
                     'One actual9B/9C trace required')
+        if self.evasion:
+            from pet_summon_session import strict_equal
+            c=s['shop_session']['catalog'];frozen={k:deepcopy(c[k]) for k in ('npc','mode','tax_ratio','resource','items')}
+            catalogs=self.purchase_catalogs.setdefault(item,[])
+            require(not catalogs or strict_equal(catalogs[0],frozen), 'Complete current catalog changed before purchase')
+            catalogs.append(frozen)
         self.x.report.setdefault('refined_catalog_proofs', []).append(deepcopy(found)); self.x.save()
         return s, quote, row
 
     def close_shop(self):
-        require(not self.prepared and self.closes < self.opens <= 2, 'Exact finite shop close')
+        require(not self.prepared and self.closes < self.opens <= (4 if self.evasion else 2), 'Exact finite shop close')
         self.closes += 1
         return super().close_shop()
 
@@ -1563,22 +1655,54 @@ class RefinedFlow(Flow):
         require(proof and all(len(v) == 1 for v in proof.values()), 'Unique actual transaction proofs missing')
         relevant = [r for r in rows if bytes.fromhex(r['data'])[0] in (0x85,0xbe,0xc4)]
         require(len(relevant) == sum(len(v) for v in proof.values()), 'Extra/conflicting economic packets')
+        if self.evasion:
+            from shop_purchase import OrdinaryPurchase
+            from shop_purchase_profile import ordinary_purchase_profile
+            from gameplay import inventory_delta
+            from pet_summon_session import strict_equal
+            receipt = self.last_result[2];item=receipt.get('item')
+            require(item in (201,877), 'Only fixed purchased item proof')
+            c=before['shop_session']['catalog'];quote,row=self.purchase_quote(c,item)
+            model=OrdinaryPurchase(receipt['request_id'],before['world']['inventory']['pocket'],
+                before['world']['player']['gold'],0,profile=ordinary_purchase_profile(item),quantity=1,unit_price=quote['base_price'])
+            pocket=deepcopy(before['world']['inventory']['pocket'])
+            require(len(relevant)==2 and {bytes.fromhex(r['data'])[0] for r in relevant}=={0x85,0xbe},
+                    'One actual85 and oneBE purchase pair')
+            for seq,r in enumerate(relevant,1):
+                packet=bytes.fromhex(r['data'])
+                if packet[0]==0x85:
+                    slot,value=inventory_delta(packet)
+                    if value is None:pocket.pop(str(slot),None)
+                    else:pocket[str(slot)]=value
+                    model.observe_inventory(pocket,slot,seq)
+                else:model.observe_gold(int.from_bytes(packet[1:],'little'),seq)
+            expected=dict(model.public(),epoch=before['epoch'],npc_key=f"5:{c['npc']}",npc_resource=c['resource'],
+                          catalog_revision=c['revision'],catalog_slot=row['slot'])
+            require(expected['status']=='confirmed' and strict_equal(receipt,expected)
+                    and strict_equal(pocket,after['world']['inventory']['pocket']), 'Raw purchase model/full receipt mismatch')
         self.x.report.setdefault('raw_proofs', {})[label] = proof; self.x.save()
 
-    def purchase(self):
-        require('purchase' not in self.attempted and not self.prepared, 'Purchase already attempted')
+    def purchase(self, item=201):
+        key=('purchase',item) if self.evasion else 'purchase'
+        require(key not in self.attempted and not self.prepared, 'Purchase already attempted')
         s = self.check(self.x.state()); pocket = s['world']['inventory']['pocket']
-        require(not any(r['item'] == 201 for r in pocket.values()) and len(pocket) < 80
-                and s['world']['player']['gold'] >= 2500, 'No target yet, capacity and bounded funding required')
-        _, quote, row = self.open_shop(201, 'initial_quote_201'); self.close_shop()
-        self.attempted.add('purchase')
-        return super().buy(201, quote, row)
+        if self.evasion:
+            require(item in (201,877) and len(self.receipts)<2 and item==(201,877)[len(self.receipts)]
+                    and self.existing_purchase_allowed(s,item) and len(pocket)<80
+                    and s['world']['player']['gold']>=EVASION_SOURCES[item][2], 'Current finite acquisition prerequisites')
+        else:
+            require(item==201 and not any(r['item'] == 201 for r in pocket.values()) and len(pocket) < 80
+                    and s['world']['player']['gold'] >= 2500, 'No target yet, capacity and bounded funding required')
+        if self.evasion:self.attempted.add(key)
+        _, quote, row = self.open_shop(item, 'initial_quote_'+str(item)); self.close_shop()
+        if not self.evasion:self.attempted.add(key)
+        return super().buy(item, quote, row)
 
     def return_scroll(self):
         from return_scroll_profiles import ordinary_return_scroll
         from test_return_scroll_live import proofs, owner_motion
         from test_owner_weaken_live import return_receipt, terminal
-        require(not self.prepared and 'return_scroll' not in self.attempted, 'Return already attempted')
+        require(not self.evasion and not self.prepared and 'return_scroll' not in self.attempted, 'Return already attempted')
         s = self.check(self.x.state()); owner_motion(s)
         require(s['world']['map'] == '111', 'Only necessary111 return')
         item = deepcopy(s['world']['inventory']['pocket'].get('1')); cap = ordinary_return_scroll(item, 1)
@@ -1618,7 +1742,7 @@ class RefinedFlow(Flow):
         from test_map113_live import Flow as WalkFlow
         from npc300_guidance_flow import GATES, transition_proof
         outer = self
-        require(not self.prepared and 'gate' not in self.attempted, 'One003 gate only')
+        require(not self.evasion and not self.prepared and 'gate' not in self.attempted, 'One003 gate only')
         before = self.check(self.x.state()); require(before['world']['map'] == '003', 'Only003→057 gate')
         meta = struct.unpack('<65536H', base64.b64decode(before['world']['map_collision']['metadata_b64'], validate=True))
         cells = [divmod(i,256) for i,v in enumerate(meta) if v == 103]
@@ -1654,7 +1778,7 @@ class RefinedFlow(Flow):
 
     def enchant(self, material=None, target=None):
         require(self.prepared and 'enchant' not in self.attempted, 'Prepared single enchant only')
-        s=self.check(self.x.state()); body=refined_selection(s)
+        s=self.check(self.x.state()); body=refined_selection(s,profile_id=self.profile['profile_id'])
         self.x.panel('bag')
         def preview():
             self.p.locator('#enchant-material').select_option(str(body['material_slot']))
@@ -1662,12 +1786,12 @@ class RefinedFlow(Flow):
             self.p.locator('#enchant-select').click()
         self.cancel('refined_enchant',preview,'#enchant-cancel');preview()
         offset=self.raw.stat().st_size;before=self.snap('refined_before_enchant')
-        require(refined_selection(before)==body,'Prepared selection changed')
+        require(refined_selection(before,profile_id=self.profile['profile_id'])==body,'Prepared selection changed')
         self.attempted.add('enchant')
         self.x.click('#enchant-confirm','/api/inventory/enchant',body,fresh=True)
         actual=deepcopy(self.x.report['requests'][-1]['body'])
         after,op=self.result('inventory_operation',before,195,'refined_enchant_result')
-        proof=refined_enchant_proof(before,after,actual,self.rows(offset))
+        proof=refined_enchant_proof(before,after,actual,self.rows(offset),profile_id=self.profile['profile_id'])
         self.x.report['refined_enchant_proof']=proof;self.x.save()
         self.completed('enchant',before,after,op)
         self.p.wait_for_function('id=>equipmentEnchantUI.operation?.request_id===id&&equipmentEnchantUI.operation.status==="confirmed"',arg=actual['request_id'])
@@ -1700,17 +1824,35 @@ class RefinedFlow(Flow):
         return self.check(recovered)
 
     def finish(self):
+        if self.evasion:
+            counts=self.budget()
+            if self.prepared:
+                require(self.recovered and [r['kind'] for r in self.receipts]==['enchant']
+                        and counts.get('/api/inventory/enchant')==counts.get('/api/resync')==1,
+                        'Complete877 enchant/recovery required before finish')
+            else:
+                require([r['receipt']['item'] for r in self.receipts]==[201,877]
+                        and self.opens==self.closes==4 and counts.get('/api/shop/buy')==2,
+                        'Both complete fixed purchases and closed catalogs required before finish')
         final=self.check(self.x.state());self.boundary('before_close',self.previous,final)
         require(source_hashes(self.x.extra_sources)==self.x.source,'Frozen sources changed')
         self.x.report.update(refined_attack_observed=True,normal_logout_owned_by_root=True)
         self.x.save();return final
 
 
-def run_refined_acquisition(session, raw_path, entry_offset):
-    flow=RefinedFlow(session,raw_path,entry_offset,prepared=False)
+def run_refined_acquisition(session, raw_path, entry_offset, *, profile_id=REFINED_PROFILE['profile_id']):
+    profile=fixed_refined_profile(profile_id)
+    flow=RefinedFlow(session,raw_path,entry_offset,prepared=False,profile_id=profile_id)
     fresh=flow.initialize()
     pocket=fresh['world']['inventory']['pocket']
     from enchant_profiles import ordinary_record
+    if profile['material_item']==877:
+        require(fresh['world']['map']=='057' and not any(r['item']==877 for r in pocket.values())
+                and not any(r['item']==201 and ordinary_record(r,r['slot']) for r in pocket.values())
+                and len(pocket)<=78 and fresh['world']['player']['gold']>=5002500,
+                'Fresh877 acquisition needs two empty slots/funding and no prepared or partial source')
+        flow.purchase(201);flow.purchase(877)
+        return flow.finish()
     sources=[r for r in pocket.values() if r['item']==876]
     require(len(sources)==1 and ordinary_record(sources[0],sources[0]['slot'],True),
             'Acquisition requires the current unique ordinary876 source')
@@ -1722,9 +1864,9 @@ def run_refined_acquisition(session, raw_path, entry_offset):
     return flow.finish()
 
 
-def run_refined_prepared(session, raw_path, entry_offset):
-    flow=RefinedFlow(session,raw_path,entry_offset,prepared=True)
-    refined_selection(flow.initialize())
+def run_refined_prepared(session, raw_path, entry_offset, *, profile_id=REFINED_PROFILE['profile_id']):
+    flow=RefinedFlow(session,raw_path,entry_offset,prepared=True,profile_id=profile_id)
+    refined_selection(flow.initialize(),profile_id=profile_id)
     flow.enchant();flow.recover()
     return flow.finish()
 

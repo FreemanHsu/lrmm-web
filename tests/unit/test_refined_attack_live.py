@@ -165,7 +165,7 @@ class RefinedLiveTests(unittest.TestCase):
                  lambda s:s['world']['inventory']['pocket'].update({'22':d.ordinary(22,876)}),
                  lambda s:s['world']['inventory']['pocket']['23'].update(item=170),
                  lambda s:s['world']['inventory']['pocket']['15'].update(count=True),
-                 lambda s:s['enchant_capabilities']['profiles'].pop(),
+                 lambda s:s['enchant_capabilities'].update(profiles=s['enchant_capabilities']['profiles'][:3]),
                  lambda s:s['enchant_capabilities']['profiles'][-1].update(option=1)]
         for change in changes:
             s=deepcopy(base);change(s)
