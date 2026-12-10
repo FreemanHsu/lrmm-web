@@ -1,0 +1,15 @@
+{
+  "var/t1306-selected-save01.json": "41eb064bc1b0cfb940e3dee3e44d311428c5d7106c344d0933fe881301a31417",
+  "var/t1306-selected-save01-lease.json": "29ecda00a844812bc72e670da3a3ee0641d8a394755f45fb27a1ad0b3a70e582",
+  "var/t1306-selected-save01-offline-after.json": "74553a74d1507e83b95b7e06c1a9296842274b02e6a219b4fff29c29324e7433",
+  "var/t1302_root_runner.py": "4c157edf41b9e1c0d9dfe101f3efa6a0b6525c6f116df3a5877dbc7b2bc4135e",
+  "tools/check_enchant_configuration.py": "93f8fd5e7fc839662472eea430115371fbb5d3ab475bc13cd08491ce93802c5b",
+  "tests/unit/test_refined_accuracy_configuration.py": "21f9af59e248b4c172ca6ddde4a60b1baa5a91c80cdfbf86cf9d9bcec59c1292",
+  "docs/tasks/T1309-refined-accuracy-configuration.md": "7404ffc541088bc9c081a81ecfe234e99a66908ff78966e06f4982964876306d",
+  "docs/tasks/T1308-refined-accuracy-shared-contract.md": "15c4870f48bae06a131414778d89e744482670a8ed495bdd1bc3b09bfdd8e494",
+  "docs/evidence/t1307-next-mechanism/evidence.json": "61ae180adbb1ca3a8ba3f3d6dbc0336debc237992cdd659a4d0fd9539b1f83b5",
+  "docs/evidence/t1307-next-mechanism/REVIEW.md": "1639ca958f8b56a1bb3953c9bca772c0e11cd8ff2c66a00e1d6d9d5bf9f1a608",
+  "docs/evidence/t1182-evasion-source/source-evidence.json": "5226fe7116f7591c35ccde44c08181cf7d21996373ac56d73446004afc9878b1",
+  "var/t1313/fixed-query-proposal.json": "bc5bbac876d347d0e271491dc60c88614c29ba663de0d8d15e8cc136e2195a0f",
+  "var/t1313/root-tests01.log": "454b50371c42aedf223beaf368a2f45b34cf37fa168eecb8379e7d90474ad356"
+}

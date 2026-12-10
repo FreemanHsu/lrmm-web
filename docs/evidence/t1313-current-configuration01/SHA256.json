@@ -1,0 +1,13 @@
+{
+  "root-tests01.log": "454b50371c42aedf223beaf368a2f45b34cf37fa168eecb8379e7d90474ad356",
+  "fixed-query-proposal.json": "bc5bbac876d347d0e271491dc60c88614c29ba663de0d8d15e8cc136e2195a0f",
+  "t1313-proof-pins.json": "df83c46095dad139f7e2d2d8b8fe7ca7fb57f2b64fec79115ceba3953ad16a94",
+  "t1313-current-configuration01.json": "bdf8d622758ede71d7a106518c2e9b211671beda3499c6ed3c8d477a88792ff2",
+  "execute01.log": "37159b52f77bfe802e62b88b38d8fe54ed110176c196487934f79edf1a37fe73",
+  "execution-sources.tar.gz": "c7d5328225ec9ad26501f952c248cb48c26fa2f06988f3e9e8a7993d0c168557",
+  "t1313_current_configuration.py": "105bbe35a62d0aa9c8884ee5b44961eccbf5cfdf1abf6b7d0d2ef49791ec86f3",
+  "preflight01.log": "1ad4a6d2c8a07c994d61ab8f85cc97077ed7ad461a18e8c926c3edf2b0d5c039",
+  "t1313-current-configuration01-lease-active.json": "984e71be98b31ae2f7a82bdb43d2a927363188f86ff51fc2964048b4a98cea5c",
+  "t1313-current-configuration01-lease.json": "77ac9a23ae03aa5bf80bbbed6634f46ca7a34ca7d7db35a7f9af76606b0edcf4",
+  "t1313-current-configuration01-offline-after.json": "5b7ed91512adaf493f93521efd907cfaa43d13f08a25bc3fe9994aa5acecd74f"
+}

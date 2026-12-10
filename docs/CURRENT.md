@@ -4,9 +4,9 @@
 
 ## 操作权与当前运行
 
-当前无操作权持有者。T1302 acquire/prepared与T1306 console均已正常关闭并released。root是唯一实服和console执行者；子agent不得登录、业务、退出、恢复、服务重启或SQL。凭据仅经现私有transport读取，不输出或提交。
+当前无操作权持有者。T1302 acquire/prepared与T1306/T1313 console均已正常关闭并released。root是唯一实服和console执行者；子agent不得登录、业务、退出、恢复、服务重启或SQL。凭据仅经现私有transport读取，不输出或提交。
 
-网关59358、SSH59357、session38378，加载36c99be8，只有127.0.0.1:18800及四本机SSH转发；214后端/274缓存/37HTTP及七强化能力已核，部署初始offline829。T1302完成后、T1306查询前后最新offline834，last_close833 complete，login/manager/zone全关，world/pending空、无地图连接或handoff。PID/epoch每次仍须fresh核。部署记录var/t1302-deployment01.json，原证evidence/t1302-deployment。
+网关59358、SSH59357、session38378，加载36c99be8，只有127.0.0.1:18800及四本机SSH转发；214后端/274缓存/37HTTP及七强化能力已核，部署初始offline829。T1302完成后、T1306查询前后最新offline834，last_close833 complete，login/manager/zone全关，world/pending空、无地图连接或handoff。PID/epoch每次仍须fresh核。部署记录var/t1302-deployment01.json，原证evidence/t1302-deployment。T1313完成后磁盘静态UI已追加第八能力，运行后端仍七；下次加载前须fresh核新HTTP，旧部署HTTP指纹不能直接套用。
 
 新加载前fresh核旧自有48416/48415、214加载源/274缓存/37HTTP、offline828与无使用者，只正常关闭自有session82094；旧两PID退出和五端口全空后启动。没有中断共享或远端服务。T1303补齐部署前后SSH精确四loopback核验，原稿/29+12有限检查保留。
 
@@ -26,7 +26,7 @@ slot2/1707120702最后已验785/057/(105,106)，Lv20/XP65639、GP7986824、HP73/
 
 879已完成正常产品、两笔真实取得/唯一三证16/1施用、硬刷新/一次恢复/正常关闭及限定保存。T1296当前配置，T1297/98/99集成，T1300 root147后端/60JS含30真实模型public/正常Chrome123/88资产流程分别可追溯；不以局部流程关闭总目标或其余拒绝/收益/兼容欠项。
 
-T1307已确认880精炼准确石原完整49/effect3/1/5与bit6固定32/1，T1308冻结下一公共合同；T1309配置工具/T1310正常面板准备在新独立树实施，当前服配置/后端/实际业务仍待，不能以879结论代替。第二自有账号条件仍缺，旧问题待答不重复，仅隔离真实多人；条件可用即优先双会话。
+T1307已确认880精炼准确石原完整49/effect3/1/5与bit6固定32/1，T1308冻结下一公共合同；T1309配置与T1310面板已顺序集成，root38配置/66纯JS通过；T1313唯一实际3×54当前配置核同、627源/13pins稳定、console正常退出、offline834不变且released。后端/正常组合/实际业务仍待；T1314/15/16按新合同并行实施，不以879结论代替。第二自有账号条件仍缺，旧问题待答不重复，仅隔离真实多人；条件可用即优先双会话。
 
 ## 已验历史与禁止重放
 
