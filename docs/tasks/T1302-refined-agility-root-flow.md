@@ -7,3 +7,5 @@ root前像来自T1290最后完整827 final_assets与同entry recovered原68/完�
 每phase600秒；取得最多24主人移动/每商人12、两笔购买/GP≤5002500，无回城/切图/施用/恢复。prepared零移动/回城/购买，仅唯一C3，三证材料85→C4 kind0/result1→目标85 fixed16/1完成后允许硬刷新零POST与一次完成态恢复，正常关闭自有连接。自动恢复只清理不继续业务，完整旧代/SSE/迟HTTP与源/时界守卫保留。实际源、独占owner/slot0/目的/前像/进程/限额/结束条件及released均落盘。
 
 当前仅准备，尚未部署或进行879购买/施用。部署前fresh核旧自有网关PID/lstart/cwd/加载源、仅loopback五端口/无使用者、全部缓存与HTTP；仅正常关闭已证自有服务会话，端口全空才以同现脚本启动并核新七能力。root自行执行，不授予子agent实服或SQL权限。实际报告各phase独立，配置/离线/浏览器不当作实际三证/恢复/保存。
+
+T1303独审29项AST/实际827原包和12项最终SSH/quote检查通过，发现并修正部署前后缺少SSH精确四本机转发核验；原稿保留。runner SHA4c157edf41b9e1c0d9dfe101f3efa6a0b6525c6f116df3a5877dbc7b2bc4135e，606执行依赖/11 pins惰性核同。这里只准备和审查，不声称已执行实际流程。evidence/t1302-preparation、t1303-wrapper-review。
