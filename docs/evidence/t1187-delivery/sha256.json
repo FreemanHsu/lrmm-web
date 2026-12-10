@@ -1,0 +1,10 @@
+{
+  "tools/check_enchant_configuration.py": "4300a83579fe2784ed4612e914c645406d7dc71ce56265c6dd29093c0d041c10",
+  "tests/unit/test_refined_evasion_configuration.py": "c72fac01a9fdec679492fdd83eeb40332bb259040344278e606e0385cefd1774",
+  "tests/unit/test_refined_attack_configuration.py": "a4287144f63df20b9f7bf9e57b07ff18eda0eec735311db95da49b268749c2c0",
+  "docs/tasks/T1187-refined-evasion-config.md": "6d8fffa1835d734bedddee1064fa16534e7d50062c2d95c8628b2860827fea14",
+  "docs/tasks/T1186-refined-evasion-shared-contract.md": "5e57055efff6d63ab3440fb797cb6e8dfb6949361081c4b1462fd3aa35203008",
+  "docs/evidence/t1182-evasion-source/source-evidence.json": "5226fe7116f7591c35ccde44c08181cf7d21996373ac56d73446004afc9878b1",
+  "var/t1187/tests01.log": "452b747386599bc7f446573d21ce395855d9ef4eb613732f97736dc03154658a",
+  "var/t1187/initial-write-permission.txt": "397e09b15421538eebe93cb6f56c198e9fda5ba48a5fa1d1876fc01cacfa6e36"
+}

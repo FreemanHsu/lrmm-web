@@ -1,0 +1,21 @@
+{
+  "status": "verified_selected41_normal_logout_save_read",
+  "result_sha256": "cd00a5e326cca1b0ea43079c32fc2d70caa412690c4e494ddf6decc2f6077b49",
+  "query_sha256": "1dc81ee82f44a9ea72ec4c4d790f4939cfe51fe12c1d36109563f8330d98210a",
+  "source_count": 61,
+  "evidence_count": 580,
+  "offline": {
+    "epoch": 805,
+    "last_close": {
+      "epoch": 804,
+      "complete": true,
+      "roles": [
+        "login",
+        "manager",
+        "zone"
+      ]
+    }
+  },
+  "lease_status": "released"
+}
+checks 20

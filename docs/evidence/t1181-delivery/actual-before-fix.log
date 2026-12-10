@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1181/lrmm-web/var/t1181/actual_probe.py", line 12, in <module>
+    expected,r,files=m.refined_expectation(src)
+                     ~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/Users/jun/.codex/worktrees/t1181/lrmm-web/var/t1181/check_enchant_result_save.before.py", line 414, in refined_expectation
+    r,rows=_refined_bundle(src,'root_prepared_enchant_verified',files);states=_refined_steps(r,'prepared')
+                                                                              ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1181/lrmm-web/var/t1181/check_enchant_result_save.before.py", line 364, in _refined_steps
+    require(r['mode']==mode and r['refined_attack_mode']==('acquisition'if mode=='acquire'else mode)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and r['status']=='observed_refined_'+mode+'_requires_root_review'
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and all(r[k]is True for k in ('actual_game_server','source_hashes_stable','ended_offline','normal_close_verified','refined_attack_observed'))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and r['synthetic_events']is False and r['errors']==[],'Completed genuine finite report required')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1181/lrmm-web/var/t1181/check_enchant_result_save.before.py", line 135, in require
+    if not v:raise ValueError(m)
+             ^^^^^^^^^^^^^^^^^^^
+ValueError: Completed genuine finite report required

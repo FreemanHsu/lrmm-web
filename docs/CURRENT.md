@@ -4,7 +4,7 @@
 
 ## 运行与操作权
 
-**当前无角色操作权持有者，T1176 prepared02租约已released。** 源5b8346e4/加载0e735beb：803正常页面唯一876施用，袋15普通876 10→9，袋19普通201→option2/level1，其余字段全同；85/C4/85真实模型确认。取消/硬刷新零重发、804完整重入和八宠/全部资产守卫通过；随后原45结束owner29:14效果、BC保持14stats/free_points并将budget7→5，完整world/latest重放全同。尾段触发严格list守卫，原report failed保持；root已分别验收经济/恢复/原效果结束，正常offline805/lastclose804，5POST全200、59原包/574执行源归档evidence/t1176-prepared02-actual。禁止再次施用补证。所选保存待T1181兼容这类已根审实际尾段后唯一读取。
+**当前无操作权持有者；游戏与只读console租约均released。** T1191源479853e9一次固定SELECT3×54配置核同原201/877/5910，877唯一effect3/1/2；11执行源稳定、console退出、fresh offline805保持，见evidence/t1191-current877-01。877尚未加载或实际购买/施用。 T1188源f5457b35唯一固定SELECT1×41核同：GP4169082335、8593×93槽1、876×9槽15、201槽19 option2/level1及全部aux/socket/数量；两个stack serial0和201正serial符合原生成规则，非网络serial前像证明。console退出、580原证/61执行源SHA稳定、fresh offline805/lastclose804保持，证据evidence/t1188-selected-save01。T1176 prepared02游戏租约已released。 源5b8346e4/加载0e735beb：803正常页面唯一876施用，袋15普通876 10→9，袋19普通201→option2/level1，其余字段全同；85/C4/85真实模型确认。取消/硬刷新零重发、804完整重入和八宠/全部资产守卫通过；随后原45结束owner29:14效果、BC保持14stats/free_points并将budget7→5，完整world/latest重放全同。尾段触发严格list守卫，原report failed保持；root已分别验收经济/恢复/原效果结束，正常offline805/lastclose804，5POST全200、59原包/574执行源归档evidence/t1176-prepared02-actual。禁止再次施用补证。T1181精确尾段兼容已集成36相关离线检查通过，T1188所选保存已完成，原report failed不改。
 
 T1176取得201×1/2500GP已在799完成、offline800，见evidence/t1176-acquisition-actual01及T1177独审；T1170回城8593 94→93已在796→797完成，见evidence/t1170-acquire01-return-prefix。prepared01在任何C3前因缓存计时起点错误停止，仅801登录/802退出，原failed及570源码见evidence/t1176-prepared01-zero-business/T1178独审；prepared02已使用真实801采样起点续接，未放宽阈值。以上已完成动作一律不重放。
 
@@ -36,7 +36,7 @@ T1098仅接续剩余caster：771原67为610/51，随后原BD54先于fresh快照�
 
 **T1142正常口袋宠物脱下已完成首次代表流程有限验收。** 模型/同owner/正常组件与root公共入口已集成，T1150已加载b129fe50；完整默认基线和各离线边界见下。T1149实际792四段、793完整恢复、794正常退出已root/T1154独审通过，证据evidence/t1149-unequip-actual01与t1154-unequip-actual-review。已完成4F/4D不得重放；异常/其它资源和完整保存仍保留。
 
-**876精炼攻击石首次201流程已取得真实结果，所选保存待完成。** T1159/1160/1161及正常Chrome检查、T1163当前3×54配置、T1169加载均已核；T1176采购和803唯一施用/804完整恢复/805退出见上。T1173固定41列工具已集成，31项相关离线检查通过；T1181仅适配已根审的45/BC尾段，原failed不改，不重放。5910、真实拒绝/未决、实效/Windows等欠项保留。
+**876精炼攻击石首次201流程及所选保存已有限完成。** T1159/1160/1161及正常Chrome检查、T1163当前3×54配置、T1169加载均已核；T1176采购和803唯一施用/804完整恢复/805退出见上。T1173/T1181固定41列工具已集成，36项相关离线检查通过；T1188一次实际所选读取核同。仅适配已根审45/BC尾段，原failed不改，不重放。5910、真实拒绝/未决、实效/Windows等欠项保留。
 
 T1179原type4/effect6:11:0证明现有8115不能作为合成辅助材料；客户端/server均要求type8，在随机/消费之前拒。T1155原8114合法材料的当前配置、普通取得和双宠前件仍未闭合，不能用8115充数。两份研究分别在evidence/t1179-8115-source和t1155-synthesis-material-source；不扩展假支持。
 
@@ -54,7 +54,7 @@ T1102延迟普通药F已集成并实际完成T1103首次F4376；T1110全体复�
 
 ## 工作树与恢复材料
 
-当前仅保留活跃T1181树（codex/t1181-refined-tail-save，基线ffd3b785），子agent无实服权限，负责所选保存真实尾段兼容。T1182只读研究下一合法普通精炼材料，root继续集成/实际验收。
+当前保留已集成T1181树待本里程碑清理，以及活跃T1187配置工具树（codex/t1187-refined-evasion-config，基线470e6834）。子agent无实服权限。下一877固定option4/level1原证、普通来源已核，T1185确认既有T801正常购买即可保留旧附加201另买新普通201；T1187工具已集成17相关检查通过，T1191当前3×54配置已root唯一读取核同；下一步877后端/普通购买profile及正常页面。
 
 T1183已清理已停用且集成的T1166/T1167/T1173：四提交逐patch-id等价，36份独有文件均归档，三恢复bundle verify成功且解绑前后SHA不变；无使用者后非强制移除树/精确旧分支，并解除主聊天三条附件。旧T1173的5份T1181初步方案另复制核同到活跃树和主库，未丢失。保留main、集成分支、活跃T1181；见evidence/t1183-cleanup及var/milestone-archives。
 

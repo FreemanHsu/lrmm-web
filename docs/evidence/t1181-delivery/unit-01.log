@@ -1,0 +1,59 @@
+test_absent_scroll_has_exact_sentinels_and_query_remains_fixed (test_refined_attack_save.RefinedSaveTests.test_absent_scroll_has_exact_sentinels_and_query_remains_fixed) ... ok
+test_fixed_query_41_owned_numeric_columns_and_original_archived_text (test_refined_attack_save.RefinedSaveTests.test_fixed_query_41_owned_numeric_columns_and_original_archived_text) ... ok
+test_help_and_mutually_exclusive_modes_have_zero_external_calls (test_refined_attack_save.RefinedSaveTests.test_help_and_mutually_exclusive_modes_have_zero_external_calls) ... usage: python3.14 -m unittest [-h] [--material311 | --material319 |
+                              --wear5910 | --material876]
+                              --setup-doc SETUP_DOC --report REPORT
+                              --output OUTPUT
+python3.14 -m unittest: error: argument --material311: not allowed with argument --material876
+ok
+test_main_evidence_change_cannot_claim_complete (test_refined_attack_save.RefinedSaveTests.test_main_evidence_change_cannot_claim_complete) ... ok
+test_main_exception_deidentified_and_final_offline (test_refined_attack_save.RefinedSaveTests.test_main_exception_deidentified_and_final_offline) ... ok
+test_main_one_mock_query_complete_and_selected_read (test_refined_attack_save.RefinedSaveTests.test_main_one_mock_query_complete_and_selected_read) ... ok
+test_missing_wrong_order_late_or_duplicate_raw_refused (test_refined_attack_save.RefinedSaveTests.test_missing_wrong_order_late_or_duplicate_raw_refused) ... ok
+test_only_two_strictly_identical_resync_states_allowed (test_refined_attack_save.RefinedSaveTests.test_only_two_strictly_identical_resync_states_allowed) ... ok
+test_real_models_dynamic_first_empty_stack_consumption_and_complete41 (test_refined_attack_save.RefinedSaveTests.test_real_models_dynamic_first_empty_stack_consumption_and_complete41) ... ok
+test_report_flags_business_and_current_receipt_requirements (test_refined_attack_save.RefinedSaveTests.test_report_flags_business_and_current_receipt_requirements) ... ok
+test_root_audits_and_source_drift_rejected_before_credentials (test_refined_attack_save.RefinedSaveTests.test_root_audits_and_source_drift_rejected_before_credentials) ... ok
+test_strict_rows_types_duplicates_socket_fields_and_serial_rules (test_refined_attack_save.RefinedSaveTests.test_strict_rows_types_duplicates_socket_fields_and_serial_rules) ... ok
+test_tail_exact_replay_keeps_original_failed_and_actual_final_label (test_refined_attack_save.RefinedSaveTests.test_tail_exact_replay_keeps_original_failed_and_actual_final_label) ... ERROR
+test_tail_full_world_latest_stats_timer_and_terminal_not_whitelisted (test_refined_attack_save.RefinedSaveTests.test_tail_full_world_latest_stats_timer_and_terminal_not_whitelisted) ... ok
+test_tail_main_records_failed_origin_without_modifying_input_or_query (test_refined_attack_save.RefinedSaveTests.test_tail_main_records_failed_origin_without_modifying_input_or_query) ... ERROR
+test_tail_raw_order_missing_old_owner_other_effect_and_extra_packet_rejected (test_refined_attack_save.RefinedSaveTests.test_tail_raw_order_missing_old_owner_other_effect_and_extra_packet_rejected) ... ok
+
+======================================================================
+ERROR: test_tail_exact_replay_keeps_original_failed_and_actual_final_label (test_refined_attack_save.RefinedSaveTests.test_tail_exact_replay_keeps_original_failed_and_actual_final_label)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1181/lrmm-web/tests/unit/test_refined_attack_save.py", line 221, in test_tail_exact_replay_keeps_original_failed_and_actual_final_label
+    e,observed,files=m.refined_expectation(path)
+                     ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/jun/.codex/worktrees/t1181/lrmm-web/tools/check_enchant_result_save.py", line 500, in refined_expectation
+    require(assets.equal(after,ss['refined_'+kind+'_confirmed']) and op['request_id']==body['request_id'],'Actual record/snapshot/request binding differs')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1181/lrmm-web/tools/check_enchant_result_save.py", line 135, in require
+    if not v:raise ValueError(m)
+             ^^^^^^^^^^^^^^^^^^^
+ValueError: Actual record/snapshot/request binding differs
+
+======================================================================
+ERROR: test_tail_main_records_failed_origin_without_modifying_input_or_query (test_refined_attack_save.RefinedSaveTests.test_tail_main_records_failed_origin_without_modifying_input_or_query)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1181/lrmm-web/tests/unit/test_refined_attack_save.py", line 276, in test_tail_main_records_failed_origin_without_modifying_input_or_query
+    path,r,rows,audit=tail_fixture(self.root);source=path.read_bytes();expected=self.expected(path)
+                                                                                ~~~~~~~~~~~~~^^^^^^
+  File "/Users/jun/.codex/worktrees/t1181/lrmm-web/tests/unit/test_refined_attack_save.py", line 123, in expected
+    def expected(self,path):return m.refined_expectation(path)[0]
+                                   ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/jun/.codex/worktrees/t1181/lrmm-web/tools/check_enchant_result_save.py", line 500, in refined_expectation
+    require(assets.equal(after,ss['refined_'+kind+'_confirmed']) and op['request_id']==body['request_id'],'Actual record/snapshot/request binding differs')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1181/lrmm-web/tools/check_enchant_result_save.py", line 135, in require
+    if not v:raise ValueError(m)
+             ^^^^^^^^^^^^^^^^^^^
+ValueError: Actual record/snapshot/request binding differs
+
+----------------------------------------------------------------------
+Ran 16 tests in 6.715s
+
+FAILED (errors=2)
