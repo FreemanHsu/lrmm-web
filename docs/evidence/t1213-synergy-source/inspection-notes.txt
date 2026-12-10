@@ -1,0 +1,6 @@
+Read-only discovery notes (not product or live failures):
+- Guessed paths research_pet_revive_scroll.py, petview.py, owner_pet_lifecycle.py, option_upgrade.py and inventory.py did not exist. Used actual T348 task, pet_view.py, gameplay.py and equipment_enchant.py.
+- First client-disassembly guessed location did not exist; used exact tools/research_inventory.CLIENT_ASM path. Four full source hashes verified before retained byte evidence.
+- One inspection treated world.pets as a list; actual snapshot is string-keyed dict. Corrected to .items(); source-evidence.current.pets contains eight entries.
+- A few initial line-range reads included adjacent functions; only final 21 explicitly bounded windows are claimed as evidence.
+- No game/server/process operation was performed. nm only read original ELF symbols. Original binary, tables, source and actual reports were never modified.

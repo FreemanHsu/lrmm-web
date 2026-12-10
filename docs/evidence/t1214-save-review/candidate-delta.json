@@ -1,0 +1,8 @@
+{
+  "changed_ast_nodes": [
+    "assign:EVASION_EVIDENCE_PINS"
+  ],
+  "pin_map_equal": true,
+  "pins_count": 22,
+  "explanation": "Only dict key ordering changed. All functions including main are AST identical to first pinned candidate; getattr compatibility was already present when first pinned."
+}

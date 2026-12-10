@@ -1,0 +1,6 @@
+PASS four whole-source hashes; 21 bounded original windows; C3/item7/C4 dispatch; three full original item rows; actual810 historical candidates
+1018 130935 宠物共鸣阶升级药水 client description 抹有共鸣效果药水的装备上可以擦拭，提升共鸣效果适用等级。但，根据各阶存在成功率，失败情况，反而阶会下降，需要注意。
+201 26262 狩猎拳套 client description 为已熟悉用手套攻击的勇士准备的手套，样式简单是特征
+9004 541475 驱逐舰项链 client description 注入了最强宠物驱逐舰力量的项链。就像看到了驱逐舰一样具有巨大的力量。提升机械系列的力量。
+current candidate {'slot': 6, 'item': 9004, 'count': 1, 'option': 8, 'option_level': 10, 'duration': 0, 'synergy': 194, 'synergy_level': 24}
+current pocket eligible []

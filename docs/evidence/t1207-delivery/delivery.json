@@ -1,0 +1,23 @@
+{
+  "task": "T1207",
+  "commit": "86f845766a5306bd3b7942f9c8e30549f4a5f874",
+  "base": "0639b3f3",
+  "tree_clean": true,
+  "tests": {
+    "new": 8,
+    "existing": 36,
+    "total": 44,
+    "log": "var/t1207/tests-02.log"
+  },
+  "actual_offline": {
+    "evidence_files": 474,
+    "log": "var/t1207/expectation-02.log"
+  },
+  "independent_review": {
+    "task": "T1214",
+    "tool_sha256": "b4715cc0a24383cda04216ba1e4ec59fd89899568f37e4148ceea4f66068fe4b",
+    "verdict": "no_in_scope_blocker",
+    "reported_matcher_parser_assertions": 437
+  },
+  "external_calls": 0
+}

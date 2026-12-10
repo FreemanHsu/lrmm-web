@@ -1,0 +1,31 @@
+{
+  "queries": {
+    "QUERY": {
+      "bytes": 2064,
+      "sha256": "51577c3cfc6c35b348b5c558373a758aee6672c9467e2c3e4cb655bf6c540375",
+      "identical": true
+    },
+    "RANDOM_QUERY": {
+      "bytes": 10803,
+      "sha256": "81726f2b8c2cfb51d67208569fd48215555d5635491d7710fa7df15196501ba1",
+      "identical": true
+    },
+    "OPTION_QUERY": {
+      "bytes": 6819,
+      "sha256": "b001d14e69b7a55eb4c6f6ba865b9c2ee4a82bffd2341c492314515315cc8e12",
+      "identical": true
+    },
+    "REFINED_QUERY": {
+      "bytes": 5167,
+      "sha256": "1dc81ee82f44a9ea72ec4c4d790f4939cfe51fe12c1d36109563f8330d98210a",
+      "identical": true
+    },
+    "WEAR_QUERY": {
+      "bytes": 2009,
+      "sha256": "504e2803c930bd74d10a8bf8b98d7ef6632dea530e749d9991b67a286b717ded",
+      "identical": true
+    }
+  },
+  "old_non_main_functions_unchanged": 32,
+  "changed": []
+}

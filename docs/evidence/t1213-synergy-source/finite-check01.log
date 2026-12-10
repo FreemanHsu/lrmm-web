@@ -1,0 +1,17 @@
+{
+  "status": "pass",
+  "synthetic": true,
+  "actual_sends": 0,
+  "checks": [
+    "existing C3/00 codec: synthetic bag21 target/bag14 source",
+    "existing strict slot and distinct-source codec gates",
+    "all four relevant kind2 C4 bodies require new parser, old parser unchanged",
+    "source-derived normal1018 threshold boundaries and zero/max refusal; synthetic rolls",
+    "actual810 two optioned201 still zero synergy level; no current bag candidate; pets out of domain",
+    "actual9004 exact eight fields accepted by existing ordinary profile and pure unequip intent; no session/dispatch",
+    "existing85 decoder preserves complete source/target aux for synthetic success/failure; no actual packets"
+  ],
+  "check_count": 7,
+  "source_evidence_sha256": "b09ce0a9f8ca235f7ffb6a3005fe2d92a1d37f2b7decdcef8ea1890997e0125d",
+  "limits": "No original machine code executed, no product1018 implementation or server acceptance tested"
+}
