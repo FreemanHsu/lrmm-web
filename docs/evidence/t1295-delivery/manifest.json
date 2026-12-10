@@ -1,0 +1,44 @@
+{
+  "base": "41ac191c05a819f96d1373f55523f3ba5330c593",
+  "files": {
+    "web/equipment-enchant-ui.js": {
+      "bytes": 20778,
+      "sha256": "205bdf0c673104caba5df693ffe7b0cab3742099682bbd0f9c53df6782b69367"
+    },
+    "tests/js/test_equipment_enchant_ui.js": {
+      "bytes": 69932,
+      "sha256": "ece87d769a8ae4a46178498c460000ff807e0f7d092a52ec87597943cbc2f183"
+    },
+    "docs/tasks/T1295-refined-agility-ui.md": {
+      "bytes": 2164,
+      "sha256": "336e78708550329ac3fdb8d9a0f700ca1a3090213bb25100f48b280aec47b539"
+    },
+    "docs/tasks/T1293-refined-agility-shared-contract.md": {
+      "bytes": 2987,
+      "sha256": "c73f9868881d0ea67dab65aaa61b33ed11e91324fb266bb12688653d677ddf7c"
+    },
+    "docs/evidence/t1284-next-mechanism/evidence.json": {
+      "bytes": 31290,
+      "sha256": "4243f4a9819953456800c4ed93ab1cae484c60d5a1586c9f5fa81d7c14ebb5ae"
+    },
+    "var/t1295/before-01.log": {
+      "bytes": 4931,
+      "sha256": "599759a808350488cedf5a052c8e0b06d48e54618c065a3509763612f2833eb5"
+    },
+    "var/t1295/after-01.log": {
+      "bytes": 5338,
+      "sha256": "4a10a876abfff9cf608419f79e8a197e4b17339ec731e3128768bfa69be1fef0"
+    },
+    "var/t1295/scope-check.json": {
+      "bytes": 370,
+      "sha256": "fe12e5c3f356552ab1d52993fc84bd34601ebb475e6ee796921edbf108bf5789"
+    }
+  },
+  "tests": {
+    "before_exit_code": 1,
+    "after_exit_code": 0,
+    "passed": 59
+  },
+  "synthetic_only": true,
+  "live_actions": 0
+}

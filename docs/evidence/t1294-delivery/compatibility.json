@@ -1,0 +1,12 @@
+{
+  "old_four_complete_outputs_equal": true,
+  "unchanged_functions": [
+    "_evasion_configuration",
+    "_strength_configuration",
+    "classify_rows"
+  ],
+  "root_proposal_exact_match": true,
+  "root_proposal_sha256": "3bb6110deb5359fd774f578a6e51c6e7669b1fff086794d0d7d29ea6ddc80402",
+  "new_query_sha256": "7ddf9eaf8fba0fe962178605e91feeb7cb428126bc7e3b0db36f6d491c709fcb",
+  "tool_sha256": "86a99c372480f17693975cf8ac3218670c7e7a9c3f6996263248b1b4935eea88"
+}
