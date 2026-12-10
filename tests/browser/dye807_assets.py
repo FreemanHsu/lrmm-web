@@ -20,12 +20,18 @@ from dye_profiles import ordinary_dye
 from pet_lifecycle import PetLifecycle
 from owner_pet_session import _rows
 from npc300_guidance_flow import transition_proof, GATES
+from test_pet_heal_live import writes as _business_writes
 
 EXTRA = (__file__, 'tests/unit/test_dye807_assets.py',
          'tests/browser/counter_learning_assets.py', 'tests/browser/npc300_guidance_flow.py',
          'docs/tasks/T1371-dye807-shared-contract.md', 'docs/tasks/T1375-dye807-assets.md',
          'docs/evidence/t1360-learning01/report.json.gz',
-         'docs/evidence/t1360-learning01/packets.ndjson')
+         'docs/evidence/t1360-learning01/packets.ndjson',
+         'tests/browser/test_pet_heal_live.py', 'docs/tasks/T1385-dye807-prepared-contract.md',
+         'docs/tasks/T1385-dye807-assets-implementation.md',
+         'docs/evidence/t1377-actual01/report.json.gz',
+         'docs/evidence/t1377-actual01/packets.ndjson',
+         'docs/evidence/t1377-actual01/root-failure-audit.json')
 BUSINESS = {0x85, 0xbe, 0xfc}
 COUNTED = {0x66,0x67,0x68,0x43,0x44,0x4a,0x46,0x75,0x85,0xbe,0xfc,0x9c,0xa7,0xb0}
 PATHS = {'/api/move':24,'/api/npc/open':1,'/api/npc/select':1,
@@ -33,6 +39,45 @@ PATHS = {'/api/move':24,'/api/npc/open':1,'/api/npc/select':1,
          '/api/inventory/use-dye':1,'/api/resync':1}
 SEND = {'/api/move':0x72,'/api/npc/open':0xa6,'/api/npc/select':0xa6,
         '/api/shop/open':0x9b,'/api/shop/buy':0x9d,'/api/inventory/use-dye':0x84}
+
+
+PREPARED_PATHS = {'/api/inventory/use-dye':1,'/api/resync':1}
+PREPARED_ITEM = dict(slot=13,item=807,count=1,option=0,option_level=0,duration=0,synergy=0,synergy_level=0)
+HEARTBEAT = 'zone:send:None'
+
+
+def command_writes(state):
+    """Reuse the established exact-None exclusion, with strict numeric input."""
+    counts=state['packet_counts'];require(type(counts)is dict,'Packet counters required')
+    for key,value in counts.items():
+        require(type(key)is str,'String packet counter key required')
+        if key.startswith('zone:send:'):
+            op=key[len('zone:send:'):]
+            require(key==HEARTBEAT or op.isascii() and op.isdecimal() and str(int(op))==op and 0<=int(op)<=255,
+                    'Unknown send-counter opcode shape')
+            require(type(value)is int and 0<=value<=4294967295,'True nonnegative bounded send count required')
+    return _business_writes(state)
+
+
+def heartbeat_count(state,limit=21):
+    command_writes(state)
+    value=state['packet_counts'].get(HEARTBEAT,0)
+    require(type(value)is int and 0<=value<=limit,'Finite empty-heartbeat count required')
+    return value
+
+
+def heartbeat_progress(before,after,*,limit=21,reset=False):
+    """30s empty payload only; reset is supplied after completed-entry proof.
+
+    21/11 and the one-boundary allowance are task budgets, not game rules.
+    B0 public epoch changes do not reset this connection's cumulative count.
+    """
+    old,new=heartbeat_count(before,limit),heartbeat_count(after,limit)
+    elapsed=clock(after['bridge_ms'])-clock(before['bridge_ms'])
+    require(elapsed>=0,'Heartbeat observation clock regressed')
+    require(type(reset)is bool,'Explicit heartbeat reset flag required')
+    if not reset:require(old<=new<=old+int(elapsed//30000)+1,'Empty-heartbeat count regressed or exceeded interval budget')
+    else:require(new<=int(elapsed//30000)+1,'New-connection heartbeat exceeded recovery interval')
 
 
 def current(s):
@@ -111,8 +156,8 @@ def receipt_result(before,after,body,rows,kind):
     require(equal(pocket,after['world']['inventory']['pocket']), 'Full pocket after real deltas differs')
     for op in BUSINESS:
         require(equal(delta(before,after,'zone:receive:'+str(op)),sum(b[0]==op for b in packets)), 'Business RX count mismatch')
-    before_w={k:v for k,v in before['packet_counts'].items() if k.startswith('zone:send:')}
-    after_w={k:v for k,v in after['packet_counts'].items() if k.startswith('zone:send:')}
+    heartbeat_progress(before,after)
+    before_w=command_writes(before);after_w=command_writes(after)
     before_w['zone:send:'+str(opcode)]=before_w.get('zone:send:'+str(opcode),0)+1
     require(equal(before_w,after_w), 'Exactly one transaction write required')
     return dict(before=deepcopy(before),after=deepcopy(after),body=deepcopy(body),receipt=deepcopy(actual),raw=deepcopy(raw))
@@ -165,11 +210,17 @@ def entry_proof(s,rows,moves=()):
 
 
 class Dye807Assets:
-    def __init__(self,fresh,rows):
+    def __init__(self,fresh,rows,*,prepared=False):
+        require(type(prepared)is bool,'Explicit boolean prepared mode required')
+        self.prepared=prepared
         current(fresh);w=fresh['world'];p=w['player']
-        require(w['map']=='057' and equal(p['color'],8569) and equal(p['gold'],7982824) and equal(w['skill_points'],8)
+        require(w['map']==('111' if prepared else '057') and equal(p['color'],8569) and equal(p['gold'],7982724 if prepared else 7982824) and equal(w['skill_points'],8)
                 and sum(equal(r,dict(skill=3,level=0,allocated_sp=0)) for r in w['skills'])==1
-                and not any(r['item']==807 for r in w['inventory']['pocket'].values()) and len(w['inventory']['pocket'])<80, 'Frozen fresh slot2 qualification')
+                and len(w['inventory']['pocket'])<80, 'Frozen fresh slot2 qualification')
+        items=[r for r in w['inventory']['pocket'].values()if r['item']==807]
+        require(equal(items,[PREPARED_ITEM] if prepared else []),'Frozen ordinary807 source qualification')
+        if prepared:
+            require(equal(command_writes(fresh),{'zone:send:100':1,'zone:send:105':1}), 'Prepared fresh entry has no business writes')
         self.initial=deepcopy(fresh);self.previous=deepcopy(fresh);self.purchase=None;self.dye=None
         self.entries={fresh['epoch']:deepcopy(fresh)};self.prefixes={};self.requests=[];self.handoff_b1=0;self.auth=()
         self.observe(fresh,rows)
@@ -179,7 +230,7 @@ class Dye807Assets:
 
     def observe(self,state,rows,requests=()):
         current(state);a=self.initial;old=self.previous;w=state['world'];e=state['epoch'];entries=deepcopy(self.entries);handoff_b1=self.handoff_b1
-        require(clock(a['bridge_ms'])<=clock(old['bridge_ms'])<=clock(state['bridge_ms'])<=clock(a['bridge_ms'])+600000,'Finite600-second monotonic window')
+        require(clock(a['bridge_ms'])<=clock(old['bridge_ms'])<=clock(state['bridge_ms'])<=clock(a['bridge_ms'])+(300000 if self.prepared else 600000),'Finite prepared300/full600-second monotonic window')
         require(raw_equal(list(requests)[:len(self.requests)],self.requests),'Owned request prefix changed')
         auth=self.auth
         if auth is None:
@@ -195,9 +246,13 @@ class Dye807Assets:
                         and type(b['selection_id'])is int and b['selection_id']>0 and equal(b['slot'],2) and b['name']=='1707120702', 'Exact root slot2 selection log')
                 auth=deepcopy(list(requests))
         require(raw_equal(list(requests)[:len(auth)],list(auth)), 'Frozen root authentication log changed')
+        limits=PREPARED_PATHS if self.prepared else PATHS
+        require(not self.prepared or self.purchase is None,'Prepared mode cannot fabricate purchase proof')
+        if self.prepared:
+            require(w['map']=='111' and state['shop_session']['catalog'] is None and state['npc_session']['dialog'] is None,'Prepared mode has no route or open service')
         bypath={k:[] for k in PATHS};moves={}
         for r in requests[len(auth):]:
-            path=r['path'];body=r['body'];require(path in PATHS,'Unexpected business path');bypath[path].append(body)
+            path=r['path'];body=r['body'];require(path in limits,'Unexpected business path');bypath[path].append(body)
             require(type(body.get('epoch'))is int and body['epoch'] in set(self.entries)|{e},'Unowned request epoch')
             if path=='/api/move':
                 ent=self.entries.get(body['epoch'],state);actors=body.get('actors')
@@ -209,7 +264,9 @@ class Dye807Assets:
             if proof is not None:
                 require(raw_equal(proof,fn(proof['before'],proof['after'],proof['body'],rows)), 'Stored proof changed')
                 require(equal(bypath[path],[proof['body']]),'Unique actual request must match proof')
-        if self.dye:
+        if self.dye and self.prepared:
+            require(equal(self.dye['body']['source_slot'],13) and equal(self.dye['body']['expected'],a['world']['inventory']['pocket']['13']), 'Prepared dye must consume original fixed13 source')
+        elif self.dye:
             require(self.purchase is not None and self.purchase['after']['bridge_ms']<=self.dye['before']['bridge_ms']
                     and equal(self.dye['body']['source_slot'],self.purchase['receipt']['slot'])
                     and equal(self.dye['body']['expected'],self.purchase['after']['world']['inventory']['pocket'][str(self.purchase['receipt']['slot'])]), 'Dye must consume this actual purchase')
@@ -249,10 +306,11 @@ class Dye807Assets:
                 handoff_b1=transition_proof(old,state,GATES['057'][3])['b1']
             else:
                 require(old['world']['map']==w['map']=='111' and self.dye is not None and len(bypath['/api/resync'])==1
-                        and equal(bypath['/api/resync'][0],dict(epoch=old['epoch'])) and len(self.entries)==2,'One completed recovery only')
+                        and equal(bypath['/api/resync'][0],dict(epoch=old['epoch'])) and len(self.entries)==(1 if self.prepared else 2),'One completed recovery only')
             entries[e]=deepcopy(state)
         expected=stable_assets(a['world']);actual=stable_assets(w)
         expected['map']=w['map'];expected['player']['color']=23017 if self.dye else a['world']['player']['color']
+        if self.prepared and self.dye:expected['inventory']['pocket'].pop('13')
         if self.purchase:
             expected['player']['gold']=self.purchase['after']['world']['player']['gold']
             if not self.dye:
@@ -269,7 +327,9 @@ class Dye807Assets:
             next_epoch=retired+1
             first66=next(r for r in prefix(dict(epoch=next_epoch,bridge_ms=state['bridge_ms']),rows)if r['data'].startswith('66'))
             require(all(r['received_ms']<first66['received_ms'] for r in prefix(dict(epoch=retired,bridge_ms=state['bridge_ms']),rows)), 'Late retired-entry RX after current66')
-        active_epochs=list(entries) if len(entries)<3 else [e]
+        recovered=len(entries)==(2 if self.prepared else 3)
+        heartbeat_progress(old,state,limit=11 if self.prepared else 21,reset=recovered and e!=old['epoch'])
+        active_epochs=[e] if recovered else list(entries)
         logical=[]
         for ep in active_epochs:logical+=logical_rows(prefix(dict(epoch=ep,bridge_ms=state['bridge_ms']),rows))
         counts=Counter(bytes.fromhex(r['data'])[0]for r in logical)
@@ -277,15 +337,15 @@ class Dye807Assets:
         business=[r for r in rows if r['epoch']in entries and r['received_ms']<=state['bridge_ms'] and bytes.fromhex(r['data'])[0]in BUSINESS]
         allowed=[r for p in (self.purchase,self.dye) if p for r in p['raw'] if bytes.fromhex(r['data'])[0]in BUSINESS]
         require(raw_equal(business,allowed),'Unproved economic/color RX outside frozen receipts')
-        source=a['packet_counts'] if len(entries)<3 else {'zone:send:100':1,'zone:send:105':1}
-        writes={k:v for k,v in source.items()if k.startswith('zone:send:')}
-        if len(entries)<3:
+        source=a['packet_counts'] if not recovered else {'zone:send:100':1,'zone:send:105':1}
+        writes=command_writes({'packet_counts':source})
+        if not recovered:
             if len(entries)==2:
                 writes['zone:send:105']=writes.get('zone:send:105',0)+1
                 if handoff_b1:writes['zone:send:100']=writes.get('zone:send:100',0)+1
             for path,bs in bypath.items():
                 if path in SEND and bs:writes['zone:send:'+str(SEND[path])]=writes.get('zone:send:'+str(SEND[path]),0)+len(bs)
-        require(equal(writes,{k:v for k,v in state['packet_counts'].items()if k.startswith('zone:send:')}),'Unexpected send/retry or missing mapped write')
+        require(equal(writes,command_writes(state)),'Unexpected send/retry or missing mapped write')
         for p,key in ((self.purchase,'shop_operation'),(self.dye,'inventory_operation')):
             op=w.get(key)
             if p:

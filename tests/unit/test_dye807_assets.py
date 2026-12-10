@@ -60,7 +60,8 @@ def new_entry(before,rows,*,gate=False):
         s['packet_counts']['zone:send:105']+=1
     else:
         s['packet_counts']={'zone:send:100':1,'zone:send:105':1}
-        s['world']['inventory_operation']=None;s['world']['shop_operation']['prior_session']=True
+        s['world']['inventory_operation']=None
+        if s['world']['shop_operation'] is not None:s['world']['shop_operation']['prior_session']=True
     first=next(bytes.fromhex(r['data'])for r in a.prefix(before,rows)if r['data'].startswith('66'))
     b=bytearray(first);struct.pack_into('<H',b,5,p['entity_id']);struct.pack_into('<H',b,21,111);b[23:25]=bytes(p['cell'])
     struct.pack_into('<I',b,27,p['gold']);struct.pack_into('<H',b,31,p['color']);struct.pack_into('<14H',b,58,*p['stats'])
@@ -134,6 +135,14 @@ def chain(*,reverse=False):
     cl,raw,req=closed(p,raw,req);guard.observe(cl,raw,req)
     d,raw,req,dbody=dyed(cl,raw,req,reverse=reverse);guard.dye=a.dye_proof(cl,d,dbody,raw);guard.observe(d,raw,req)
     return guard,d,raw,req
+
+
+def prepared():
+    """Synthetic fresh111/807 from archived849 shapes, NOT actual purchased after."""
+    old,raw=historical();old['world']['inventory']['pocket']['13']=deepcopy(a.PREPARED_ITEM)
+    old['world']['player']['gold']=7982724
+    fresh,rows=new_entry(old,raw)
+    return fresh,a.prefix(fresh,rows)
 
 class Dye807AssetsTests(unittest.TestCase):
     def test_archived849_complete_original_entry(self):
@@ -214,5 +223,91 @@ class Dye807AssetsTests(unittest.TestCase):
             elif change=='generation':new['entry_generation']=m['entry_generation']
             else:requests.append(dict(path='/api/attack',body=dict(epoch=new['epoch'])))
             with self.subTest(change=change),self.assertRaises(AssertionError):guard.observe(new,raw,requests)
+
+
+class Prepared807AssetsTests(unittest.TestCase):
+    def test_actual_failed_counter_difference_and_raw_model_only(self):
+        base=ROOT/'docs/evidence/t1377-actual01'
+        report=json.loads(gzip.decompress((base/'report.json.gz').read_bytes()))
+        audit=json.loads((base/'root-failure-audit.json').read_text())
+        before=next(x['state']for x in report['steps']if x['step']=='dye807_before_buy')
+        terminal=report['terminal_state']
+        self.assertEqual(report['status'],'failed');self.assertIs(audit['full_post_purchase_public_snapshot_saved'],False)
+        self.assertEqual(before['packet_counts'].get(a.HEARTBEAT,0),0)
+        self.assertEqual(terminal['packet_counts'][a.HEARTBEAT],1)
+        wanted=a.command_writes(before);wanted['zone:send:157']=1
+        self.assertEqual(wanted,a.command_writes(terminal))
+        # Only raw/model result: terminal is NOT an actual online after snapshot.
+        rows=[json.loads(x)for x in (base/'packets.ndjson').read_text().splitlines()]
+        actual=[bytes.fromhex(r['data'])for r in rows if r['data'][:2]in ('85','be','fc')]
+        self.assertEqual([b.hex()for b in actual],['850d01270301000000000000000000','be84ce7900'])
+        pocket=deepcopy(before['world']['inventory']['pocket'])
+        model=a.OrdinaryPurchase('raw-only',pocket,before['world']['player']['gold'],0,
+            profile=a.ordinary_purchase_profile(807),quantity=1,unit_price=100)
+        slot=a.update_pocket(pocket,actual[0]);model.observe_inventory(pocket,slot,1);model.observe_gold(a.gold_update(actual[1]),2)
+        self.assertEqual(model.public()['status'],'confirmed');self.assertEqual(pocket['13'],a.PREPARED_ITEM)
+
+    def test_prepared_real_dye_model_heartbeat_refresh_recovery_no_purchase(self):
+        s,rows=prepared();guard=a.Dye807Assets(s,rows,prepared=True);guard.observe(s,rows)
+        after,rows,req,body=dyed(s,rows,[]);after['packet_counts'][a.HEARTBEAT]=1
+        guard.dye=a.dye_proof(s,after,body,rows);proof=guard.observe(after,rows,req)
+        self.assertIsNone(guard.purchase);self.assertFalse(proof['purchase_confirmed']);self.assertTrue(proof['dye_confirmed'])
+        guard.observe(deepcopy(after),rows,req)
+        recovered,rows=new_entry(after,rows);send(recovered,req,'/api/resync',dict(epoch=after['epoch']))
+        guard.observe(recovered,rows,req)
+        self.assertEqual(a.heartbeat_count(recovered),0);self.assertEqual(recovered['world']['player']['gold'],7982724)
+        self.assertNotIn('13',recovered['world']['inventory']['pocket'])
+        with self.assertRaises(AssertionError):guard.observe(recovered,rows,req+[deepcopy(req[-1])])
+
+    def test_prepared_exact_scope_and_no_route_or_purchase(self):
+        s,rows=prepared()
+        for mutate in (lambda x:x['world']['player'].update(gold=7982824),
+                       lambda x:x['world']['inventory']['pocket']['13'].update(count=2),
+                       lambda x:x['world']['inventory']['pocket'].update({'14':dict(a.PREPARED_ITEM,slot=14)}),
+                       lambda x:x['world'].update(map='057')):
+            bad=deepcopy(s);mutate(bad)
+            with self.assertRaises(AssertionError):a.Dye807Assets(bad,rows,prepared=True)
+        with self.assertRaises(AssertionError):a.Dye807Assets(s,rows,prepared=1)
+        for path in ('/api/shop/buy','/api/npc/open','/api/move'):
+            guard=a.Dye807Assets(s,rows,prepared=True)
+            with self.assertRaises(AssertionError):guard.observe(s,rows,[dict(path=path,body=dict(epoch=s['epoch']))])
+        guard=a.Dye807Assets(s,rows,prepared=True);guard.purchase={}
+        with self.assertRaises(AssertionError):guard.observe(s,rows)
+        guard=a.Dye807Assets(s,rows,prepared=True);late=deepcopy(s);late['bridge_ms']+=300001
+        with self.assertRaises(AssertionError):guard.observe(late,rows)
+
+    def test_heartbeat_strict_types_bounds_monotonic_and_unknown_commands(self):
+        s,rows=prepared()
+        for value in (True,-1,1.0,'1',12):
+            bad=deepcopy(s);bad['packet_counts'][a.HEARTBEAT]=value
+            with self.subTest(value=value),self.assertRaises(AssertionError):a.Dye807Assets(bad,rows,prepared=True)
+        guard=a.Dye807Assets(s,rows,prepared=True);one=deepcopy(s);one['packet_counts'][a.HEARTBEAT]=1
+        guard.observe(one,rows)
+        with self.assertRaises(AssertionError):guard.observe(s,rows)
+        for key,value in (('zone:send:255',1),('zone:send:none',1),('zone:send:132',True)):
+            bad=deepcopy(one);bad['packet_counts'][key]=value
+            with self.subTest(key=key),self.assertRaises(AssertionError):guard.observe(bad,rows)
+        spike=deepcopy(one);spike['packet_counts'][a.HEARTBEAT]=3
+        with self.assertRaises(AssertionError):guard.observe(spike,rows)
+        # B0 changes public epoch, but retains the connection counter.
+        base,raw=historical();base['packet_counts'][a.HEARTBEAT]=1;full=a.Dye807Assets(base,raw)
+        m,raw,req=menu(base,raw);full.observe(m,raw,req);new,raw,req=transferred(m,raw,req)
+        new['packet_counts'][a.HEARTBEAT]=0
+        with self.assertRaises(AssertionError):full.observe(new,raw,req)
+
+    def test_synthetic_purchase_receipt_with_heartbeat_and_missing_business(self):
+        base,raw=historical();m,raw,req=menu(base,raw);t,raw,req=transferred(m,raw,req);c,raw,req=catalog(t,raw,req)
+        p,raw,req,body=purchased(c,raw,req);p['packet_counts'][a.HEARTBEAT]=1
+        self.assertEqual(a.purchase_proof(c,p,body,raw)['receipt']['status'],'confirmed')
+        for mutate in (lambda x:x['packet_counts'].update({'zone:send:132':1}),
+                       lambda x:x['packet_counts'].update({a.HEARTBEAT:False})):
+            bad=deepcopy(p);mutate(bad)
+            with self.assertRaises(AssertionError):a.purchase_proof(c,bad,body,raw)
+        s,rows=prepared();guard=a.Dye807Assets(s,rows,prepared=True);after,rows,req,body=dyed(s,rows,[])
+        bad=[r for r in rows if not(r['received_ms']>s['bridge_ms'] and r['data'].startswith('fc'))]
+        with self.assertRaises(AssertionError):a.dye_proof(s,after,body,bad)
+        # No new66/68 may replace absent FC/85, even with correct final color.
+        recovered,raw=new_entry(after,rows)
+        with self.assertRaises(AssertionError):guard.observe(recovered,raw,[dict(path='/api/resync',body=dict(epoch=s['epoch']))])
 
 if __name__=='__main__':unittest.main()
