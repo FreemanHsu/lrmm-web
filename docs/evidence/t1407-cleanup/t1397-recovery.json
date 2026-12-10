@@ -1,0 +1,92 @@
+{
+  "task": "T1397",
+  "worktree": "/Users/jun/.codex/worktrees/t1397/lrmm-web",
+  "branch": "refs/heads/codex/t1397-dye808-purchase",
+  "original_commit": "6ff3c69c2f2176d7ad07da161162e2e59053e217",
+  "integrated_commits": [
+    {
+      "delivery_commit": "6ff3c69c2f2176d7ad07da161162e2e59053e217",
+      "integrated_commit": "a39cb4791810f94da01c8c555b683eddd46203b5"
+    }
+  ],
+  "main_head": "f67fff8bd20b542788334bb1c3e3cc86956ddc49",
+  "bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1397/delivery.bundle",
+  "shared_bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1407-deliveries.bundle",
+  "bundle_sha256": "e1a0acfaa86dc2a5f630a38fef7808566d40dc70d6c09a4a0d520303c5b94ea1",
+  "bundle_heads": "6ff3c69c2f2176d7ad07da161162e2e59053e217 refs/heads/codex/t1397-dye808-purchase\n58d5302c0b4b1c44302ce2f69ffebfbf963625ba refs/heads/codex/t1398-dye808-assets\n1d9e4e5ac6dd0dd4b7a6dff6fac101042cd95fdf refs/heads/codex/t1399-dye808-flow\n",
+  "storage": "hardlinks to one immutable full-history multi-ref bundle",
+  "attachment": {
+    "id": "01a25fbc-ebe8-7900-aa90-46806a85a9d6",
+    "attachmentType": "worktree",
+    "identityKey": "/Users/jun/.codex/worktrees/t1397/lrmm-web",
+    "payload": {
+      "hostId": "local",
+      "managed": false,
+      "root": "/Users/jun/.codex/worktrees/t1397/lrmm-web",
+      "workspaceRoot": "/Users/jun/.codex/worktrees/t1397/lrmm-web",
+      "recovery": {
+        "repository": "/Users/jun/Repos/lrmm-web",
+        "ref": "refs/codex/archives/0d076357efbf40843ee39f9ec8ca30cc4ca70529/4c6c55f9-f8f8-4e16-b4a1-8a7a27b0bd7b"
+      }
+    },
+    "createdAt": 1796902546
+  },
+  "old_attachment_ref_resolution": null,
+  "archived_files": [
+    {
+      "relative_path": "var/t1397/checks.json",
+      "archive": "docs/evidence/t1397-delivery/checks.json",
+      "sha256": "fd257a53070e510faa53ca6c9ccf85ac72af58eaf1e1b021d6e275c6a9a6ccbc"
+    },
+    {
+      "relative_path": "var/t1397/commands.json",
+      "archive": "docs/evidence/t1397-delivery/commands.json",
+      "sha256": "81dfd864fe5797ea45793428b17983082d0383d711094fb299b67d05f80b3b62"
+    },
+    {
+      "relative_path": "var/t1397/manifest.json",
+      "archive": "docs/evidence/t1397-delivery/manifest.json",
+      "sha256": "3e1d7dd066c5c1f36dc8161ebd2ae2e83afb2876cf23965a0b8d1f72fec6062d"
+    },
+    {
+      "relative_path": "var/t1397/new-01.log",
+      "archive": "docs/evidence/t1397-delivery/new-01.log",
+      "sha256": "4550743648fa416cdc720efada5ba21a4a387bffc64995778c9d5d21ca26bbd8"
+    },
+    {
+      "relative_path": "var/t1397/old-77-profiles.json",
+      "archive": "docs/evidence/t1397-delivery/old-77-profiles.json",
+      "sha256": "fc3d44a9f2aafe2640b8ae5a03f43805705b3fc4662f92706b6b6ae31c98108c"
+    },
+    {
+      "relative_path": "var/t1397/old-enumeration-01.log",
+      "archive": "docs/evidence/t1397-delivery/old-enumeration-01.log",
+      "sha256": "e59df55942f54a9e1cfa3b7eae9c55096c7673d460498477607dd8a35eff9c58"
+    },
+    {
+      "relative_path": "var/t1397/old-profile-enumeration-01.log",
+      "archive": "docs/evidence/t1397-delivery/old-profile-enumeration-01.log",
+      "sha256": "397cbd82f03da2785bfb5ba8b6e8406e01e22a6fe78a47a2ea999b795ad812e3"
+    },
+    {
+      "relative_path": "var/t1397/provider-before.py",
+      "archive": "docs/evidence/t1397-delivery/provider-before.py",
+      "sha256": "72d9dd4a94fb4a07e0c23e3aeb29b69123f41902f64dc0adfa9c82fa464364a6"
+    },
+    {
+      "relative_path": "var/t1397/related-02.log",
+      "archive": "docs/evidence/t1397-delivery/related-02.log",
+      "sha256": "150ce538e0f20298ea775f42de0fec8539f6dba94a902fbb081dd8a6f32f52f2"
+    },
+    {
+      "relative_path": "var/t1397/sandbox-first-stop.log",
+      "archive": "docs/evidence/t1397-delivery/sandbox-first-stop.log",
+      "sha256": "63616f3f73aba0202b6d3f61618df865a3dafaf377321e9556f209bb5f8257d5"
+    },
+    {
+      "relative_path": "var/t1397/source-sha256.json",
+      "archive": "docs/evidence/t1397-delivery/source-sha256.json",
+      "sha256": "811907b92ef941036c85b74a8a2157830bd026593402850675f1c0f5ff0c5762"
+    }
+  ]
+}

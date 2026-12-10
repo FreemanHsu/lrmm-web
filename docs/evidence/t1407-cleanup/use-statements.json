@@ -1,0 +1,19 @@
+{
+  "scope": "collaborator statements only, not OS process verification",
+  "observed_at_utc": "2026-12-10T11:57:10.197315+00:00",
+  "statements": [
+    {
+      "agent": "/root/t1067_slot0_recall_preparation",
+      "message": "已停止使用t1397/98/99；当前cwd主库，T1406仅写var/t1406；无未保存成果，未保持三树进程或运行测试。"
+    },
+    {
+      "agent": "/root/t1043_handoff_ui",
+      "message": "T1404仅主库与var/t1404；未使用t1397/98/99，无该三树cwd或未保存成果；T1398已提交停止。"
+    },
+    {
+      "agent": "/root/t1087_pet18_other_session",
+      "message": "本T1407在主库运行只读核验；T1399提交后无编辑/未保存成果；不再使用三树执行代码，T1403产物原样保留。"
+    }
+  ],
+  "root_state": "root请求说明实际808根审完成，所选保存仍待；本核验不替代root实际清理前使用确认。"
+}

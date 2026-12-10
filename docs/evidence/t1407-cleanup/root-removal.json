@@ -1,0 +1,30 @@
+{
+  "results": [
+    {
+      "task": "T1397",
+      "status": "nonforce_tree_and_expected_old_branch_removed",
+      "archived_unique_files": 11,
+      "bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1397/delivery.bundle",
+      "bundle_sha256": "e1a0acfaa86dc2a5f630a38fef7808566d40dc70d6c09a4a0d520303c5b94ea1",
+      "attachment_unlinked": false
+    },
+    {
+      "task": "T1398",
+      "status": "nonforce_tree_and_expected_old_branch_removed",
+      "archived_unique_files": 15,
+      "bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1398/delivery.bundle",
+      "bundle_sha256": "e1a0acfaa86dc2a5f630a38fef7808566d40dc70d6c09a4a0d520303c5b94ea1",
+      "attachment_unlinked": false
+    },
+    {
+      "task": "T1399",
+      "status": "nonforce_tree_and_expected_old_branch_removed",
+      "archived_unique_files": 11,
+      "bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1399/delivery.bundle",
+      "bundle_sha256": "e1a0acfaa86dc2a5f630a38fef7808566d40dc70d6c09a4a0d520303c5b94ea1",
+      "attachment_unlinked": false
+    }
+  ],
+  "bundle_unchanged": true,
+  "finished_utc": "2026-12-10T12:03:52.512486+00:00"
+}

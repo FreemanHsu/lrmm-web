@@ -1,0 +1,52 @@
+{
+  "attachments": [
+    {
+      "id": "01a25fb9-b1b0-79e0-845f-d9177a7a73e6",
+      "attachmentType": "worktree",
+      "identityKey": "/Users/jun/.codex/worktrees/t1398/lrmm-web",
+      "payload": {
+        "hostId": "local",
+        "managed": false,
+        "root": "/Users/jun/.codex/worktrees/t1398/lrmm-web",
+        "workspaceRoot": "/Users/jun/.codex/worktrees/t1398/lrmm-web",
+        "recovery": {
+          "repository": "/Users/jun/Repos/lrmm-web",
+          "ref": "refs/codex/archives/47755b76befc2e951d5140fdfce23ca80ec42027/4b62155a-43f6-414e-b0eb-f26f258ecd6e"
+        }
+      },
+      "createdAt": 1796902334
+    },
+    {
+      "id": "01a25fb9-b330-70e3-8c62-6bdab39e69e9",
+      "attachmentType": "worktree",
+      "identityKey": "/Users/jun/.codex/worktrees/t1399/lrmm-web",
+      "payload": {
+        "hostId": "local",
+        "managed": false,
+        "root": "/Users/jun/.codex/worktrees/t1399/lrmm-web",
+        "workspaceRoot": "/Users/jun/.codex/worktrees/t1399/lrmm-web",
+        "recovery": {
+          "repository": "/Users/jun/Repos/lrmm-web",
+          "ref": "refs/codex/archives/1611ba211bf6233de83d36e4b33d35315162c807/624f2f4d-212c-4bf8-b8a7-b7d2b1b90f02"
+        }
+      },
+      "createdAt": 1796902335
+    },
+    {
+      "id": "01a25fbc-ebe8-7900-aa90-46806a85a9d6",
+      "attachmentType": "worktree",
+      "identityKey": "/Users/jun/.codex/worktrees/t1397/lrmm-web",
+      "payload": {
+        "hostId": "local",
+        "managed": false,
+        "root": "/Users/jun/.codex/worktrees/t1397/lrmm-web",
+        "workspaceRoot": "/Users/jun/.codex/worktrees/t1397/lrmm-web",
+        "recovery": {
+          "repository": "/Users/jun/Repos/lrmm-web",
+          "ref": "refs/codex/archives/0d076357efbf40843ee39f9ec8ca30cc4ca70529/4c6c55f9-f8f8-4e16-b4a1-8a7a27b0bd7b"
+        }
+      },
+      "createdAt": 1796902546
+    }
+  ]
+}

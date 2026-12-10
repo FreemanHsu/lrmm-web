@@ -1,0 +1,13 @@
+{
+  "bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1407-deliveries.bundle",
+  "sha256": "e1a0acfaa86dc2a5f630a38fef7808566d40dc70d6c09a4a0d520303c5b94ea1",
+  "bytes": 1874333192,
+  "heads": "6ff3c69c2f2176d7ad07da161162e2e59053e217 refs/heads/codex/t1397-dye808-purchase\n58d5302c0b4b1c44302ce2f69ffebfbf963625ba refs/heads/codex/t1398-dye808-assets\n1d9e4e5ac6dd0dd4b7a6dff6fac101042cd95fdf refs/heads/codex/t1399-dye808-flow\n",
+  "tasks": [
+    "T1397",
+    "T1398",
+    "T1399"
+  ],
+  "main_head": "f67fff8bd20b542788334bb1c3e3cc86956ddc49",
+  "selected_save_sha256": "ad2b563db07e639fb2c97b6c1ceda9fd984b49b7609cea89e80460f0da29b4c3"
+}

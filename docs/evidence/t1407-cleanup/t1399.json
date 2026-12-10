@@ -1,0 +1,126 @@
+{
+  "artifacts": [
+    {
+      "relative_path": "var/t1399/SHA256.json",
+      "sha256": "68700eee9a7006334cc2905e4f90ddaca59c5daedab221dcfba828a26c0f55cc",
+      "archive_candidates": [
+        {
+          "path": "/Users/jun/Repos/lrmm-web/docs/evidence/t1399-delivery/SHA256.json",
+          "matches_original": true,
+          "comparison": "exact"
+        }
+      ]
+    },
+    {
+      "relative_path": "var/t1399/combined-01.log",
+      "sha256": "4f82241f886ea7d1080bbd59d6377825cb3a7373c708de0030751dccfa3df179",
+      "archive_candidates": [
+        {
+          "path": "/Users/jun/Repos/lrmm-web/docs/evidence/t1399-delivery/combined-01.log",
+          "matches_original": true,
+          "comparison": "exact"
+        }
+      ]
+    },
+    {
+      "relative_path": "var/t1399/combined-02.log",
+      "sha256": "5970a70dc0928bddb12bada18d9dd59baaa8a5a3d0c7ec0ad2fb72a4dc0deb4e",
+      "archive_candidates": [
+        {
+          "path": "/Users/jun/Repos/lrmm-web/docs/evidence/t1399-delivery/combined-02.log",
+          "matches_original": true,
+          "comparison": "exact"
+        }
+      ]
+    },
+    {
+      "relative_path": "var/t1399/controls-01.log",
+      "sha256": "4fdaae5505d92d3dd1f1852ed5fc449bdf8ebffbce1eca263b38b4b92936dd28",
+      "archive_candidates": [
+        {
+          "path": "/Users/jun/Repos/lrmm-web/docs/evidence/t1399-delivery/controls-01.log",
+          "matches_original": true,
+          "comparison": "exact"
+        }
+      ]
+    },
+    {
+      "relative_path": "var/t1399/dependency/dye807_assets.py",
+      "sha256": "5503c71ddd1b80a05978a61091b2ade32ce62b52cd87cb795d4b2c4a9b29c81d",
+      "archive_candidates": [
+        {
+          "path": "/Users/jun/Repos/lrmm-web/docs/evidence/t1399-delivery/dependency/dye807_assets.py",
+          "matches_original": true,
+          "comparison": "exact"
+        }
+      ]
+    },
+    {
+      "relative_path": "var/t1399/dependency/shop_purchase_profile.py",
+      "sha256": "9398d2f80bb24137aafc6c86ce0fd4d8949181904d04c1dd031a7d319ded3526",
+      "archive_candidates": [
+        {
+          "path": "/Users/jun/Repos/lrmm-web/docs/evidence/t1399-delivery/dependency/shop_purchase_profile.py",
+          "matches_original": true,
+          "comparison": "exact"
+        }
+      ]
+    },
+    {
+      "relative_path": "var/t1399/dependency/test_dye807_assets.py",
+      "sha256": "db44d6967ef226438a81deb12c8d544f920b72320511fd24f793a93e84a7f794",
+      "archive_candidates": [
+        {
+          "path": "/Users/jun/Repos/lrmm-web/docs/evidence/t1399-delivery/dependency/test_dye807_assets.py",
+          "matches_original": true,
+          "comparison": "exact"
+        }
+      ]
+    },
+    {
+      "relative_path": "var/t1399/dependency-sha.json",
+      "sha256": "30b2af3ae9eeafa79cbb44782189f13424cb5bb5ea42ff931e7290c12104e683",
+      "archive_candidates": [
+        {
+          "path": "/Users/jun/Repos/lrmm-web/docs/evidence/t1399-delivery/dependency-sha.json",
+          "matches_original": true,
+          "comparison": "exact"
+        }
+      ]
+    },
+    {
+      "relative_path": "var/t1399/legacy-01.log",
+      "sha256": "52ee116bdeb49c8c611873e15f91b0a70322b6ab9cbf19593b454d9fc5b79e67",
+      "archive_candidates": [
+        {
+          "path": "/Users/jun/Repos/lrmm-web/docs/evidence/t1399-delivery/legacy-01.log",
+          "matches_original": true,
+          "comparison": "exact"
+        }
+      ]
+    },
+    {
+      "relative_path": "var/t1399/legacy-02.log",
+      "sha256": "282451458ce7383fe16747ccfec068ae35775b7e991a8138ce7ea8c75e1e31b9",
+      "archive_candidates": [
+        {
+          "path": "/Users/jun/Repos/lrmm-web/docs/evidence/t1399-delivery/legacy-02.log",
+          "matches_original": true,
+          "comparison": "exact"
+        }
+      ]
+    },
+    {
+      "relative_path": "var/t1399/run_combined.py",
+      "sha256": "e42e7fc682660710d4bb0662eb9d86742b73678689033300a99eaf21b8eb221b",
+      "archive_candidates": [
+        {
+          "path": "/Users/jun/Repos/lrmm-web/docs/evidence/t1399-delivery/run_combined.py",
+          "matches_original": true,
+          "comparison": "exact"
+        }
+      ]
+    }
+  ],
+  "excluded_python_cache_count": 0
+}

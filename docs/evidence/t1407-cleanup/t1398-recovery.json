@@ -1,0 +1,112 @@
+{
+  "task": "T1398",
+  "worktree": "/Users/jun/.codex/worktrees/t1398/lrmm-web",
+  "branch": "refs/heads/codex/t1398-dye808-assets",
+  "original_commit": "58d5302c0b4b1c44302ce2f69ffebfbf963625ba",
+  "integrated_commits": [
+    {
+      "delivery_commit": "58d5302c0b4b1c44302ce2f69ffebfbf963625ba",
+      "integrated_commit": "905fec75c176f64d5feccdf789de6b13c4e82192"
+    }
+  ],
+  "main_head": "f67fff8bd20b542788334bb1c3e3cc86956ddc49",
+  "bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1398/delivery.bundle",
+  "shared_bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1407-deliveries.bundle",
+  "bundle_sha256": "e1a0acfaa86dc2a5f630a38fef7808566d40dc70d6c09a4a0d520303c5b94ea1",
+  "bundle_heads": "6ff3c69c2f2176d7ad07da161162e2e59053e217 refs/heads/codex/t1397-dye808-purchase\n58d5302c0b4b1c44302ce2f69ffebfbf963625ba refs/heads/codex/t1398-dye808-assets\n1d9e4e5ac6dd0dd4b7a6dff6fac101042cd95fdf refs/heads/codex/t1399-dye808-flow\n",
+  "storage": "hardlinks to one immutable full-history multi-ref bundle",
+  "attachment": {
+    "id": "01a25fb9-b1b0-79e0-845f-d9177a7a73e6",
+    "attachmentType": "worktree",
+    "identityKey": "/Users/jun/.codex/worktrees/t1398/lrmm-web",
+    "payload": {
+      "hostId": "local",
+      "managed": false,
+      "root": "/Users/jun/.codex/worktrees/t1398/lrmm-web",
+      "workspaceRoot": "/Users/jun/.codex/worktrees/t1398/lrmm-web",
+      "recovery": {
+        "repository": "/Users/jun/Repos/lrmm-web",
+        "ref": "refs/codex/archives/47755b76befc2e951d5140fdfce23ca80ec42027/4b62155a-43f6-414e-b0eb-f26f258ecd6e"
+      }
+    },
+    "createdAt": 1796902334
+  },
+  "old_attachment_ref_resolution": null,
+  "archived_files": [
+    {
+      "relative_path": "var/t1398/SHA256.json",
+      "archive": "docs/evidence/t1398-delivery/SHA256.json",
+      "sha256": "769b4dd73c983b7e3807e37d1e9d3fdba50c80be73fc6d9e87106cb0f6e07fae"
+    },
+    {
+      "relative_path": "var/t1398/check_compatibility.py",
+      "archive": "docs/evidence/t1398-delivery/check_compatibility.py",
+      "sha256": "5b2e3a76c0e58acff45b1ca09a2c216e03cce363ce91c728076651056c926a3d"
+    },
+    {
+      "relative_path": "var/t1398/combined-01.log",
+      "archive": "docs/evidence/t1398-delivery/combined-01.log",
+      "sha256": "a643eef8272622ef83fcaf0e41af96bcbf04254994792b039b52d62a7b383ade"
+    },
+    {
+      "relative_path": "var/t1398/combined-02.log",
+      "archive": "docs/evidence/t1398-delivery/combined-02.log",
+      "sha256": "70b437da2a245bd25882d739af2ad19207c152063a812225536ce489262e6eff"
+    },
+    {
+      "relative_path": "var/t1398/compatibility.json",
+      "archive": "docs/evidence/t1398-delivery/compatibility.json",
+      "sha256": "0f983a3c576febfb708845fa03877d9b7f0f4bada07f2ca992d710cce29da605"
+    },
+    {
+      "relative_path": "var/t1398/compatibility01.log",
+      "archive": "docs/evidence/t1398-delivery/compatibility01.log",
+      "sha256": "b2b256ee4d922296fe79166e10a1dbeaa326b7da7fada876040d5b9e0c4d64d2"
+    },
+    {
+      "relative_path": "var/t1398/compatibility02.log",
+      "archive": "docs/evidence/t1398-delivery/compatibility02.log",
+      "sha256": "b2b256ee4d922296fe79166e10a1dbeaa326b7da7fada876040d5b9e0c4d64d2"
+    },
+    {
+      "relative_path": "var/t1398/dependency-missing01.log",
+      "archive": "docs/evidence/t1398-delivery/dependency-missing01.log",
+      "sha256": "26f1f76d4ad6419db28bb86aba0cd7534b71bac20bba201810a9b9918293ff4a"
+    },
+    {
+      "relative_path": "var/t1398/helper-before.py",
+      "archive": "docs/evidence/t1398-delivery/helper-before.py",
+      "sha256": "1817f78b156e9f45a89c56641c9fa28776cf68fd7b4e6a806a1546c4d2cf4bf9"
+    },
+    {
+      "relative_path": "var/t1398/old-01.log",
+      "archive": "docs/evidence/t1398-delivery/old-01.log",
+      "sha256": "be3c45c7fc3ea94bdd871cda88cb97194ca8b4c0977f4732a49ebc045abe7125"
+    },
+    {
+      "relative_path": "var/t1398/provider/shop_purchase_profile.py",
+      "archive": "docs/evidence/t1398-delivery/provider/shop_purchase_profile.py",
+      "sha256": "9398d2f80bb24137aafc6c86ce0fd4d8949181904d04c1dd031a7d319ded3526"
+    },
+    {
+      "relative_path": "var/t1398/provider/source-sha256.json",
+      "archive": "docs/evidence/t1398-delivery/provider/source-sha256.json",
+      "sha256": "8395f9619c66c3f340dc9c6693d355f8488d2d827251833231e6a4117dd91b9c"
+    },
+    {
+      "relative_path": "var/t1398/run_combined.py",
+      "archive": "docs/evidence/t1398-delivery/run_combined.py",
+      "sha256": "38a16729b07f01ba92c1cec9edc7dec0a5a13606db42989129004a598de454f5"
+    },
+    {
+      "relative_path": "var/t1398/source-sha256.json",
+      "archive": "docs/evidence/t1398-delivery/source-sha256.json",
+      "sha256": "d74187a47cd5d0b8482635149226f443a4cc0ac0a4a73ee276bb20c3f16d4a9c"
+    },
+    {
+      "relative_path": "var/t1398/tests-before.py",
+      "archive": "docs/evidence/t1398-delivery/tests-before.py",
+      "sha256": "00de1b95992a94a5c3d2bbb6efa3fd43d738afbc9e9496fbec6cc195f7805f59"
+    }
+  ]
+}
