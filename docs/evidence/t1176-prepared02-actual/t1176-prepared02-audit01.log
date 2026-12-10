@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1176_audit_prepared02.py", line 61, in <module>
+    assert bc[32]==last['world']['player']['budget']==recovered['world']['player']['budget']
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

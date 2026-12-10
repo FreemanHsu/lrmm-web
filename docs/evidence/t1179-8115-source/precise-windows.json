@@ -1,0 +1,74 @@
+[
+  {
+    "source": "/Users/jun/Documents/lrmm/client-test/\u730e\u4ebamm\u5ba2\u6237\u7aef/MixMaster.exe",
+    "label": "material_type8_gate",
+    "start": "0x4a0894",
+    "end_exclusive": "0x4a08ae",
+    "hex": "0fb790de1c890069d23805000080badbe6d200080f8504010000",
+    "sha256": "1a4dffe9f3a90b80af9b5a4e0a23d8079ef6f4d3c715c1658c74b1541fb27f5b",
+    "assembly": "004a0894 movzx edx, word ptr [eax + 0x891cde]\n004a089b imul edx, edx, 0x538\n004a08a1 cmp byte ptr [edx + 0xd2e6db], 8\n004a08a8 jne 0x4a09b2"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/research-sources/ZoneServer",
+    "label": "material_type8_gate",
+    "start": "0x80cafb7",
+    "end_exclusive": "0x80caff0",
+    "hex": "0f87910100008b4d0c0fb6c08d04808d04c180b8bc8a0100000f84780100000fb7b0c08a010069ceb800000080b9b1cf3c08080f855e010000",
+    "sha256": "fe4ddbd073aded57f8da427964701dd7e8095bc82c76b971da33e326d563c548",
+    "assembly": " 80cafb7:      \tja\t0x80cb14e <XNPC::CheckMixItem(XHERO*, int*, unsigned char*, unsigned char)+0x3be>\n 80cafbd:      \tmov\tecx, dword ptr [ebp + 0xc]\n 80cafc0:      \tmovzx\teax, al\n 80cafc3:      \tlea\teax, [eax + 4*eax]\n 80cafc6:      \tlea\teax, [ecx + 8*eax]\n 80cafc9:      \tcmp\tbyte ptr [eax + 0x18abc], 0x0\n 80cafd0:      \tje\t0x80cb14e <XNPC::CheckMixItem(XHERO*, int*, unsigned char*, unsigned char)+0x3be>\n 80cafd6:      \tmovzx\tesi, word ptr [eax + 0x18ac0]\n 80cafdd:      \timul\tecx, esi, 0xb8\n 80cafe3:      \tcmp\tbyte ptr [ecx + 0x83ccfb1], 0x8\n 80cafea:      \tjne\t0x80cb14e <XNPC::CheckMixItem(XHERO*, int*, unsigned char*, unsigned char)+0x3be>"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/research-sources/ZoneServer",
+    "label": "material_invalid_return_minus1",
+    "start": "0x80cb14e",
+    "end_exclusive": "0x80cb15a",
+    "hex": "c745d0ffffffffe995fdffff",
+    "sha256": "4f80e827320da43342c5d22eb85585de257627cd544b0f6861f928ed49462e15",
+    "assembly": " 80cb14e:      \tmov\tdword ptr [ebp - 0x30], 0xffffffff\n 80cb155:      \tjmp\t0x80caeef <XNPC::CheckMixItem(XHERO*, int*, unsigned char*, unsigned char)+0x15f>"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/research-sources/ZoneServer",
+    "label": "query_minus1_stops_normal_rate",
+    "start": "0x80cc4a6",
+    "end_exclusive": "0x80cc4b4",
+    "hex": "e8e5e8ffff83c0010f84a6000000",
+    "sha256": "89a6bee2a0cfd1ab76789119c345004f8fc431495a79d564378d7362e9d9c554",
+    "assembly": " 80cc4a6:      \tcall\t0x80cad90 <XNPC::CheckMixItem(XHERO*, int*, unsigned char*, unsigned char)>\n 80cc4ab:      \tadd\teax, 0x1\n 80cc4ae:      \tje\t0x80cc55a <XNPC::ProbabilityCore(unsigned short, PACKET_MIX_INFO const&, bool, float)+0x15a>"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/research-sources/ZoneServer",
+    "label": "execute_requires1_before_random",
+    "start": "0x80cb624",
+    "end_exclusive": "0x80cb641",
+    "hex": "e867f7ffff83e8010f848b00000031db81c48c1a000089d85b5e5f5dc3",
+    "sha256": "1aff843749de62581afc6d405397142ba990afc9d9945dc34ebff5a8e82d30be",
+    "assembly": " 80cb624:      \tcall\t0x80cad90 <XNPC::CheckMixItem(XHERO*, int*, unsigned char*, unsigned char)>\n 80cb629:      \tsub\teax, 0x1\n 80cb62c:      \tje\t0x80cb6bd <XNPC::MixCore(unsigned short, PACKET_MIX_INFO const&, bool, bool, float)+0x26d>\n 80cb632:      \txor\tebx, ebx\n 80cb634:      \tadd\tesp, 0x1a8c\n 80cb63a:      \tmov\teax, ebx\n 80cb63c:      \tpop\tebx\n 80cb63d:      \tpop\tesi\n 80cb63e:      \tpop\tedi\n 80cb63f:      \tpop\tebp\n 80cb640:      \tret"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/research-sources/ZoneServer",
+    "label": "material_effect9_dispatch",
+    "start": "0x80cb036",
+    "end_exclusive": "0x80cb081",
+    "hex": "69c6b80000008d55e0884c2bf2c7442408090000000580cf3c0889442404891424e874a4f9ff83ec04807dec00743a8b75e0b9010000000fb6548efc80fa08771b0fb6c2ff248524e11208",
+    "sha256": "985d245ed638f5a847e66256c5d2a4fc637911d604686cbc591f33c95ba26cd6",
+    "assembly": " 80cb036:      \timul\teax, esi, 0xb8\n 80cb03c:      \tlea\tedx, [ebp - 0x20]\n 80cb03f:      \tmov\tbyte ptr [ebx + ebp - 0xe], cl\n 80cb043:      \tmov\tdword ptr [esp + 0x8], 0x9\n 80cb04b:      \tadd\teax, 0x83ccf80\n 80cb050:      \tmov\tdword ptr [esp + 0x4], eax\n 80cb054:      \tmov\tdword ptr [esp], edx\n 80cb057:      \tcall\t0x80654d0 <S_ITEM_DATA::GetEchData(unsigned char)>\n 80cb05c:      \tsub\tesp, 0x4\n 80cb05f:      \tcmp\tbyte ptr [ebp - 0x14], 0x0\n 80cb063:      \tje\t0x80cb09f <XNPC::CheckMixItem(XHERO*, int*, unsigned char*, unsigned char)+0x30f>\n 80cb065:      \tmov\tesi, dword ptr [ebp - 0x20]\n 80cb068:      \tmov\tecx, 0x1\n 80cb06d:      \tmovzx\tedx, byte ptr [esi + 4*ecx - 0x4]\n 80cb072:      \tcmp\tdl, 0x8\n 80cb075:      \tja\t0x80cb092 <XNPC::CheckMixItem(XHERO*, int*, unsigned char*, unsigned char)+0x302>\n 80cb077:      \tmovzx\teax, dl\n 80cb07a:      \tjmp\tdword ptr [4*eax + 0x812e124]"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/research-sources/ZoneServer",
+    "label": "random_draw_later",
+    "start": "0x80cb81f",
+    "end_exclusive": "0x80cb83a",
+    "hex": "c7042410270000e8d544fbff83c0010fb7d739d00f87ca0700008b",
+    "sha256": "a152409a224bf66158ad99cf86f7ac4653eb6d2767da156737740561050fa364",
+    "assembly": " 80cb81f:      \tmov\tdword ptr [esp], 0x2710\n 80cb826:      \tcall\t0x807fd00 <GetRandom(unsigned int)>\n 80cb82b:      \tadd\teax, 0x1\n 80cb82e:      \tmovzx\tedx, di\n 80cb831:      \tcmp\teax, edx\n 80cb833:      \tja\t0x80cc003 <XNPC::MixCore(unsigned short, PACKET_MIX_INFO const&, bool, bool, float)+0xbb3>\n 80cb839:      \tmov\teax, dword ptr [ebp - 0x18]"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/research-sources/ZoneServer",
+    "label": "material_consumption_later",
+    "start": "0x80cbd12",
+    "end_exclusive": "0x80cbe10",
+    "hex": "8b55100fb642023c50746e0fb6c08d04808d84c6bc8a01008945e48d8dece5ffff8d45d8c645d802c645d900c745dc01000000c745e00200000089442408c744240400000000890c24e88012f9ff8b5d10c744240c00000000c7442408010000000fb6430289342489442404e8bdb4fdff84c00f84180400008b55100fb642033c50746e0fb6c08d04808d84c6bc8a01008945e48d8dece5ffff8d45d8c645d802c645d900c745dc01000000c745e00200000089442408c744240400000000890c24e80712f9ff8b5d10c744240c00000000c7442408010000000fb6430389342489442404e844b4fdff84c00f847d0300008d85ece5ffff890424e80e15",
+    "sha256": "10993ff10704e5f22f12a8200fb45de61cbd6428861ecae7f7fd6fd7be32fe68",
+    "assembly": " 80cbd12:      \tmov\tedx, dword ptr [ebp + 0x10]\n 80cbd15:      \tmovzx\teax, byte ptr [edx + 0x2]\n 80cbd19:      \tcmp\tal, 0x50\n 80cbd1b:      \tje\t0x80cbd8b <XNPC::MixCore(unsigned short, PACKET_MIX_INFO const&, bool, bool, float)+0x93b>\n 80cbd1d:      \tmovzx\teax, al\n 80cbd20:      \tlea\teax, [eax + 4*eax]\n 80cbd23:      \tlea\teax, [esi + 8*eax + 0x18abc]\n 80cbd2a:      \tmov\tdword ptr [ebp - 0x1c], eax\n 80cbd2d:      \tlea\tecx, [ebp - 0x1a14]\n 80cbd33:      \tlea\teax, [ebp - 0x28]\n 80cbd36:      \tmov\tbyte ptr [ebp - 0x28], 0x2\n 80cbd3a:      \tmov\tbyte ptr [ebp - 0x27], 0x0\n 80cbd3e:      \tmov\tdword ptr [ebp - 0x24], 0x1\n 80cbd45:      \tmov\tdword ptr [ebp - 0x20], 0x2\n 80cbd4c:      \tmov\tdword ptr [esp + 0x8], eax\n 80cbd50:      \tmov\tdword ptr [esp + 0x4], 0x0\n 80cbd58:      \tmov\tdword ptr [esp], ecx\n 80cbd5b:      \tcall\t0x805cfe0 <MakeObjectLogPacket(CLogPacket&, unsigned char, LOG_DATA_CART const&)>\n 80cbd60:      \tmov\tebx, dword ptr [ebp + 0x10]\n 80cbd63:      \tmov\tdword ptr [esp + 0xc], 0x0\n 80cbd6b:      \tmov\tdword ptr [esp + 0x8], 0x1\n 80cbd73:      \tmovzx\teax, byte ptr [ebx + 0x2]\n 80cbd77:      \tmov\tdword ptr [esp], esi\n 80cbd7a:      \tmov\tdword ptr [esp + 0x4], eax\n 80cbd7e:      \tcall\t0x80a7240 <XHERO::RemoveMyPocketItem(unsigned char, unsigned short, bool)>\n 80cbd83:      \ttest\tal, al\n 80cbd85:      \tje\t0x80cc1a3 <XNPC::MixCore(unsigned short, PACKET_MIX_INFO const&, bool, bool, float)+0xd53>\n 80cbd8b:      \tmov\tedx, dword ptr [ebp + 0x10]\n 80cbd8e:      \tmovzx\teax, byte ptr [edx + 0x3]\n 80cbd92:      \tcmp\tal, 0x50\n 80cbd94:      \tje\t0x80cbe04 <XNPC::MixCore(unsigned short, PACKET_MIX_INFO const&, bool, bool, float)+0x9b4>\n 80cbd96:      \tmovzx\teax, al\n 80cbd99:      \tlea\teax, [eax + 4*eax]\n 80cbd9c:      \tlea\teax, [esi + 8*eax + 0x18abc]\n 80cbda3:      \tmov\tdword ptr [ebp - 0x1c], eax\n 80cbda6:      \tlea\tecx, [ebp - 0x1a14]\n 80cbdac:      \tlea\teax, [ebp - 0x28]\n 80cbdaf:      \tmov\tbyte ptr [ebp - 0x28], 0x2\n 80cbdb3:      \tmov\tbyte ptr [ebp - 0x27], 0x0\n 80cbdb7:      \tmov\tdword ptr [ebp - 0x24], 0x1\n 80cbdbe:      \tmov\tdword ptr [ebp - 0x20], 0x2\n 80cbdc5:      \tmov\tdword ptr [esp + 0x8], eax\n 80cbdc9:      \tmov\tdword ptr [esp + 0x4], 0x0\n 80cbdd1:      \tmov\tdword ptr [esp], ecx\n 80cbdd4:      \tcall\t0x805cfe0 <MakeObjectLogPacket(CLogPacket&, unsigned char, LOG_DATA_CART const&)>\n 80cbdd9:      \tmov\tebx, dword ptr [ebp + 0x10]\n 80cbddc:      \tmov\tdword ptr [esp + 0xc], 0x0\n 80cbde4:      \tmov\tdword ptr [esp + 0x8], 0x1\n 80cbdec:      \tmovzx\teax, byte ptr [ebx + 0x3]\n 80cbdf0:      \tmov\tdword ptr [esp], esi\n 80cbdf3:      \tmov\tdword ptr [esp + 0x4], eax\n 80cbdf7:      \tcall\t0x80a7240 <XHERO::RemoveMyPocketItem(unsigned char, unsigned short, bool)>\n 80cbdfc:      \ttest\tal, al\n 80cbdfe:      \tje\t0x80cc181 <XNPC::MixCore(unsigned short, PACKET_MIX_INFO const&, bool, bool, float)+0xd31>\n 80cbe04:      \tlea\teax, [ebp - 0x1a14]\n 80cbe0a:      \tmov\tdword ptr [esp], eax\n 80cbe0d:      \tcall\t0x805d320 <EndObjectLogPacket(CLogPacket&)>"
+  }
+]
