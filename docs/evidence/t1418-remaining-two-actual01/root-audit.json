@@ -1,0 +1,1074 @@
+{
+  "status": "root_remaining_two_summons_verified",
+  "report_sha256": "a6e9253519422de7523c29c630d587d9b3ca79e263d6eaa42e543145d6c019d0",
+  "raw_sha256": "72232e650307c8e067cf78aeca98ec152235e0900c31458249bcbec8f3b163e3",
+  "source_count": 582,
+  "normal_close_verified": true,
+  "offline_epoch": 867,
+  "fresh_mapping": {
+    "entry": {
+      "epoch": 866,
+      "raw68_ms": 2332985136.700041,
+      "raw_count": 41,
+      "early_active_packets": [
+        {
+          "epoch": 866,
+          "received_ms": 2332985084.027458,
+          "data": "bc000000c900c800ca00c9002a002a008700370492013c33f100ffff270100"
+        },
+        {
+          "epoch": 866,
+          "received_ms": 2332985084.497791,
+          "data": "bc000000c900c800ca00c9002a002a008700370492013c33f100ffff270100"
+        },
+        {
+          "epoch": 866,
+          "received_ms": 2332985084.666291,
+          "data": "bc000000c900c800ca00c9002a002a008700370492013c33f100ffff270100"
+        },
+        {
+          "epoch": 866,
+          "received_ms": 2332985084.816041,
+          "data": "bc000000c900c800ca00c9002a002a008700370492013c33f100ffff270100"
+        },
+        {
+          "epoch": 866,
+          "received_ms": 2332985085.038708,
+          "data": "bc000000c900c800ca00c9002a002a008700370492013c33f100ffff270100"
+        },
+        {
+          "epoch": 866,
+          "received_ms": 2332985085.200666,
+          "data": "bc000000c900c800ca00c9002a002a008700370492013c33f100ffff270100"
+        },
+        {
+          "epoch": 866,
+          "received_ms": 2332985085.347625,
+          "data": "bc000000c900c800ca00c9002a002a008700370492013c33f100ffff270100"
+        },
+        {
+          "epoch": 866,
+          "received_ms": 2332985085.487666,
+          "data": "bc000000c900c800ca00c9002a002a008700370492013c33f100ffff270100"
+        },
+        {
+          "epoch": 866,
+          "received_ms": 2332985085.666666,
+          "data": "bc000000c900c800ca00c9002a002a008700370492013c33f100ffff270100"
+        },
+        {
+          "epoch": 866,
+          "received_ms": 2332985085.806916,
+          "data": "bc000000c900c800ca00c9002a002a008700370492013c33f100ffff270100"
+        },
+        {
+          "epoch": 866,
+          "received_ms": 2332985085.950791,
+          "data": "bc000000c900c800ca00c9002a002a008700370492013c33f100ffff270100"
+        },
+        {
+          "epoch": 866,
+          "received_ms": 2332985086.088625,
+          "data": "bc000000c900c800ca00c9002a002a008700370492013c33f100ffff270100"
+        }
+      ],
+      "lifecycle_revision": 10
+    },
+    "duration_budget": {
+      "wall_seconds": 768,
+      "online_seconds": 17,
+      "intervals": [
+        {
+          "start": "2026-12-10T12:42:07.751424+00:00",
+          "end": "2026-12-10T12:42:15.153438+00:00",
+          "source": "actual864_zero_business_normal_close"
+        },
+        {
+          "start": "2026-12-10T12:54:48.056328+00:00",
+          "end": "2026-12-10T12:54:54.141340+00:00",
+          "source": "current_remaining_two_summons_fresh"
+        }
+      ],
+      "wall_start": "2026-12-10T12:42:07.751424+00:00",
+      "wall_end": "2026-12-10T12:54:54.141340+00:00",
+      "monotonic_seconds": null,
+      "quantization_seconds_per_interval": 1
+    },
+    "timers": [
+      {
+        "domain": "pocket",
+        "slot": "0",
+        "item": 940,
+        "duration_type": 2,
+        "before": 2086269,
+        "after": 2085509,
+        "delta_seconds": 760,
+        "maximum_seconds": 768,
+        "reason": "type2_wall_clock"
+      },
+      {
+        "domain": "pocket",
+        "slot": "3",
+        "item": 1411,
+        "duration_type": 2,
+        "before": 790270,
+        "after": 789510,
+        "delta_seconds": 760,
+        "maximum_seconds": 768,
+        "reason": "type2_wall_clock"
+      },
+      {
+        "domain": "pocket",
+        "slot": "4",
+        "item": 1412,
+        "duration_type": 2,
+        "before": 790270,
+        "after": 789510,
+        "delta_seconds": 760,
+        "maximum_seconds": 768,
+        "reason": "type2_wall_clock"
+      },
+      {
+        "domain": "pocket",
+        "slot": "7",
+        "item": 1050,
+        "duration_type": 2,
+        "before": 2086270,
+        "after": 2085510,
+        "delta_seconds": 760,
+        "maximum_seconds": 768,
+        "reason": "type2_wall_clock"
+      },
+      {
+        "domain": "pocket",
+        "slot": "8",
+        "item": 4225,
+        "duration_type": 2,
+        "before": 703870,
+        "after": 703110,
+        "delta_seconds": 760,
+        "maximum_seconds": 768,
+        "reason": "type2_wall_clock"
+      },
+      {
+        "domain": "pocket",
+        "slot": "12",
+        "item": 1051,
+        "duration_type": 2,
+        "before": 2086270,
+        "after": 2085510,
+        "delta_seconds": 760,
+        "maximum_seconds": 768,
+        "reason": "type2_wall_clock"
+      },
+      {
+        "domain": "equipment",
+        "slot": "1",
+        "item": 9315,
+        "duration_type": 1,
+        "before": 2576298,
+        "after": 2576294,
+        "delta_seconds": 4,
+        "maximum_seconds": 17,
+        "reason": "type1_equipped_online"
+      },
+      {
+        "domain": "equipment",
+        "slot": "3",
+        "item": 9001,
+        "duration_type": 1,
+        "before": 2576372,
+        "after": 2576368,
+        "delta_seconds": 4,
+        "maximum_seconds": 17,
+        "reason": "type1_equipped_online"
+      },
+      {
+        "domain": "equipment",
+        "slot": "11",
+        "item": 9485,
+        "duration_type": 1,
+        "before": 30208,
+        "after": 30204,
+        "delta_seconds": 4,
+        "maximum_seconds": 17,
+        "reason": "type1_equipped_online"
+      }
+    ],
+    "pet_vitals": [
+      {
+        "key": "0:0",
+        "before": [
+          0,
+          201,
+          200,
+          202,
+          201,
+          42,
+          42,
+          135,
+          1079,
+          402,
+          13116,
+          241,
+          65535,
+          295
+        ],
+        "after": [
+          0,
+          201,
+          200,
+          202,
+          201,
+          42,
+          42,
+          135,
+          1079,
+          402,
+          13126,
+          251,
+          65535,
+          295
+        ],
+        "before_origin": {
+          "record_hex": "00001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00000000c900c800ca00c9002a002a008700370492012833dd00ffff27010500000000002c64650200037d0ee48800007d0ee48800007d0ee4880000",
+          "raw_hash": "c5d6c1755898174f15e91540401f76c23b4c29f5feb0b4c8f5e1188fb49f1cb3",
+          "storage": 0,
+          "slot": 0
+        },
+        "after_origin": {
+          "record_hex": "00001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00000000c900c800ca00c9002a002a008700370492013c33f100ffff27010500000000002c64650200037d0ee08800007d0ee08800007d0ee0880000",
+          "raw_hash": "f1faa16fcf6674c6085fa64376edac86497ff9f9c9e8a4bcf759e04ee824db30",
+          "storage": 0,
+          "slot": 0
+        },
+        "persistence_verified": false
+      }
+    ],
+    "pet_equipment_timers": [
+      {
+        "slot": 0,
+        "item": 3709,
+        "before": 35044,
+        "after": 35040,
+        "maximum_seconds": 17
+      },
+      {
+        "slot": 1,
+        "item": 3709,
+        "before": 35044,
+        "after": 35040,
+        "maximum_seconds": 17
+      },
+      {
+        "slot": 2,
+        "item": 3709,
+        "before": 35044,
+        "after": 35040,
+        "maximum_seconds": 17
+      }
+    ],
+    "raw_changes": [
+      {
+        "key": "0:0",
+        "offsets": [
+          82,
+          84,
+          104,
+          110,
+          116
+        ]
+      },
+      {
+        "key": "1:1",
+        "offsets": []
+      },
+      {
+        "key": "1:2",
+        "offsets": []
+      },
+      {
+        "key": "1:3",
+        "offsets": []
+      },
+      {
+        "key": "1:4",
+        "offsets": []
+      },
+      {
+        "key": "1:5",
+        "offsets": []
+      },
+      {
+        "key": "1:6",
+        "offsets": []
+      },
+      {
+        "key": "1:7",
+        "offsets": []
+      }
+    ],
+    "budget_bridges": [],
+    "vital_rollback_resolved": false
+  },
+  "operation_assets": [
+    {
+      "receipt": {
+        "receipt": {
+          "kind": "pet_summon",
+          "request_id": "fdf46f97-aed0-43e5-a199-33ad93f30d40",
+          "pocket_slot": 6,
+          "active_slot": 1,
+          "source_generation": 7,
+          "epoch": 866,
+          "status": "confirmed"
+        },
+        "raw": [
+          {
+            "epoch": 866,
+            "received_ms": 2332989008.562583,
+            "data": "8f0601000000000000000000000000"
+          },
+          {
+            "epoch": 866,
+            "received_ms": 2332989096.378416,
+            "data": "bc01000075029e019b02f301ac007a00710121055103fffffd01ffffe00301"
+          },
+          {
+            "epoch": 866,
+            "received_ms": 2332989099.099125,
+            "data": "bd010b0e02"
+          }
+        ],
+        "before_pets_sha256": "1ba13b005dfda4111ae4d69ffc8d5875323f04b96b72ec1256bbe427ae53bee7",
+        "after_pets_sha256": "00847b728b5d9b2d1ef8c4f0b7998f6db6dea29baad60a43945024476b23374a"
+      },
+      "raw": [
+        {
+          "epoch": 866,
+          "received_ms": 2332989008.562583,
+          "data": "8f0601000000000000000000000000"
+        },
+        {
+          "epoch": 866,
+          "received_ms": 2332989096.378416,
+          "data": "bc01000075029e019b02f301ac007a00710121055103fffffd01ffffe00301"
+        },
+        {
+          "epoch": 866,
+          "received_ms": 2332989099.099125,
+          "data": "bd010b0e02"
+        }
+      ],
+      "pet_vitals": [
+        {
+          "slot": 1,
+          "before": [
+            0,
+            499,
+            349,
+            649,
+            499,
+            42,
+            42,
+            135,
+            1079,
+            849,
+            65535,
+            509,
+            65535,
+            509
+          ],
+          "after": [
+            0,
+            629,
+            414,
+            667,
+            499,
+            172,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            509,
+            65535,
+            992
+          ],
+          "raw": {
+            "epoch": 866,
+            "received_ms": 2332989096.378416,
+            "data": "bc01000075029e019b02f301ac007a00710121055103fffffd01ffffe00301"
+          },
+          "source": true
+        },
+        {
+          "slot": 1,
+          "before": [
+            0,
+            629,
+            414,
+            667,
+            499,
+            172,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            509,
+            65535,
+            992
+          ],
+          "after": [
+            0,
+            629,
+            414,
+            667,
+            499,
+            172,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            526,
+            65535,
+            992
+          ],
+          "raw": {
+            "epoch": 866,
+            "received_ms": 2332989099.099125,
+            "data": "bd010b0e02"
+          },
+          "source": true
+        }
+      ],
+      "owner_vitals": [],
+      "pet_equipment_timers": [],
+      "vital_rollback_resolved": false,
+      "heartbeat": {
+        "before": 0,
+        "after": 0,
+        "maximum": 7
+      }
+    },
+    {
+      "receipt": {
+        "receipt": {
+          "kind": "pet_summon",
+          "request_id": "24c21f54-9153-4e9a-bbd2-0225a53b82f6",
+          "pocket_slot": 7,
+          "active_slot": 2,
+          "source_generation": 8,
+          "epoch": 866,
+          "status": "confirmed"
+        },
+        "raw": [
+          {
+            "epoch": 866,
+            "received_ms": 2332990194.232541,
+            "data": "8f0702000000000000000000000000"
+          },
+          {
+            "epoch": 866,
+            "received_ms": 2332990210.836375,
+            "data": "bc02000075029e019b02f301ac007a00710121055103fffffd01ffffe00301"
+          },
+          {
+            "epoch": 866,
+            "received_ms": 2332990214.053291,
+            "data": "bd020b0e02"
+          }
+        ],
+        "before_pets_sha256": "00847b728b5d9b2d1ef8c4f0b7998f6db6dea29baad60a43945024476b23374a",
+        "after_pets_sha256": "a3ec962ee7dadef17ea27084a4de3940b57576d3071e2c54aa0c16bbbc1ff769"
+      },
+      "raw": [
+        {
+          "epoch": 866,
+          "received_ms": 2332990194.232541,
+          "data": "8f0702000000000000000000000000"
+        },
+        {
+          "epoch": 866,
+          "received_ms": 2332990210.836375,
+          "data": "bc02000075029e019b02f301ac007a00710121055103fffffd01ffffe00301"
+        },
+        {
+          "epoch": 866,
+          "received_ms": 2332990214.053291,
+          "data": "bd020b0e02"
+        }
+      ],
+      "pet_vitals": [
+        {
+          "slot": 2,
+          "before": [
+            0,
+            499,
+            349,
+            649,
+            499,
+            42,
+            42,
+            135,
+            1079,
+            849,
+            65535,
+            509,
+            65535,
+            509
+          ],
+          "after": [
+            0,
+            629,
+            414,
+            667,
+            499,
+            172,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            509,
+            65535,
+            992
+          ],
+          "raw": {
+            "epoch": 866,
+            "received_ms": 2332990210.836375,
+            "data": "bc02000075029e019b02f301ac007a00710121055103fffffd01ffffe00301"
+          },
+          "source": true
+        },
+        {
+          "slot": 2,
+          "before": [
+            0,
+            629,
+            414,
+            667,
+            499,
+            172,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            509,
+            65535,
+            992
+          ],
+          "after": [
+            0,
+            629,
+            414,
+            667,
+            499,
+            172,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            526,
+            65535,
+            992
+          ],
+          "raw": {
+            "epoch": 866,
+            "received_ms": 2332990214.053291,
+            "data": "bd020b0e02"
+          },
+          "source": true
+        }
+      ],
+      "owner_vitals": [],
+      "pet_equipment_timers": [],
+      "vital_rollback_resolved": false,
+      "heartbeat": {
+        "before": 0,
+        "after": 0,
+        "maximum": 7
+      }
+    }
+  ],
+  "final_assets": {
+    "receipt": null,
+    "raw": [],
+    "pet_vitals": [],
+    "owner_vitals": [],
+    "pet_equipment_timers": [],
+    "vital_rollback_resolved": false,
+    "heartbeat": {
+      "before": 0,
+      "after": 0,
+      "maximum": 7
+    }
+  },
+  "close_raw_tail": [
+    {
+      "epoch": 866,
+      "received_ms": 2332991220.16,
+      "data": "bd000a5a33"
+    },
+    {
+      "epoch": 866,
+      "received_ms": 2332991222.56625,
+      "data": "bd000b0f01"
+    }
+  ],
+  "raw_tail_derived_pets": {
+    "0:0": {
+      "storage": 0,
+      "slot": 0,
+      "resource": 543,
+      "name": "卡鲁昆",
+      "level": 200,
+      "budget": 0,
+      "stats": [
+        0,
+        201,
+        200,
+        202,
+        201,
+        42,
+        42,
+        135,
+        1079,
+        402,
+        13146,
+        271,
+        65535,
+        295
+      ],
+      "sex": 0,
+      "variant": 0,
+      "record91": 0,
+      "experience": "1965490000000000",
+      "base_experience": "1965490000000000",
+      "next_experience": "2873170000000000",
+      "hp": 13146,
+      "max_hp": 65535,
+      "synergy": 0,
+      "equipment_slots": 3,
+      "equipment_items": [
+        3709,
+        3709,
+        3709
+      ],
+      "equipment_durations": [
+        35040,
+        35040,
+        35040
+      ],
+      "generation": 1,
+      "origin": {
+        "record_hex": "00001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00000000c900c800ca00c9002a002a008700370492013c33f100ffff27010500000000002c64650200037d0ee08800007d0ee08800007d0ee0880000",
+        "raw_hash": "f1faa16fcf6674c6085fa64376edac86497ff9f9c9e8a4bcf759e04ee824db30",
+        "storage": 0,
+        "slot": 0
+      },
+      "projection_revision": 6,
+      "provenance": "stat_delta",
+      "stats_current": true,
+      "record_hex": "00001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00000000c900c800ca00c9002a002a008700370492013c33f100ffff27010500000000002c64650200037d0ee08800007d0ee08800007d0ee0880000",
+      "raw_hash": "f1faa16fcf6674c6085fa64376edac86497ff9f9c9e8a4bcf759e04ee824db30"
+    },
+    "1:1": {
+      "storage": 1,
+      "slot": 1,
+      "resource": 543,
+      "name": "卡鲁昆",
+      "level": 200,
+      "budget": 3,
+      "stats": [
+        0,
+        201,
+        200,
+        202,
+        201,
+        42,
+        42,
+        135,
+        1079,
+        402,
+        8848,
+        104,
+        65535,
+        211
+      ],
+      "sex": 1,
+      "variant": 0,
+      "record91": 0,
+      "experience": "1965490000000000",
+      "base_experience": "1965490000000000",
+      "next_experience": "2873170000000000",
+      "hp": 8848,
+      "max_hp": 65535,
+      "synergy": 0,
+      "equipment_slots": 3,
+      "equipment_items": [
+        3709,
+        3709,
+        3709
+      ],
+      "equipment_durations": [
+        35823,
+        35823,
+        35823
+      ],
+      "generation": 2,
+      "origin": {
+        "record_hex": "01011f02bfa8c2b3c0a50000000000000000000000000000000000000001000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920190226800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000",
+        "raw_hash": "30d4eb08da47433c0c66a7e88d6459a8590b757db60e0e738fe3031c083a136b",
+        "storage": 1,
+        "slot": 1
+      },
+      "projection_revision": 0,
+      "provenance": "packet",
+      "stats_current": true,
+      "record_hex": "01011f02bfa8c2b3c0a50000000000000000000000000000000000000001000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920190226800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000",
+      "raw_hash": "30d4eb08da47433c0c66a7e88d6459a8590b757db60e0e738fe3031c083a136b"
+    },
+    "1:2": {
+      "storage": 1,
+      "slot": 2,
+      "resource": 543,
+      "name": "卡鲁昆",
+      "level": 200,
+      "budget": 3,
+      "stats": [
+        0,
+        201,
+        200,
+        202,
+        201,
+        42,
+        42,
+        135,
+        1079,
+        402,
+        6208,
+        104,
+        65535,
+        211
+      ],
+      "sex": 0,
+      "variant": 0,
+      "record91": 0,
+      "experience": "1965490000000000",
+      "base_experience": "1965490000000000",
+      "next_experience": "2873170000000000",
+      "hp": 6208,
+      "max_hp": 65535,
+      "synergy": 0,
+      "equipment_slots": 3,
+      "equipment_items": [
+        3709,
+        3709,
+        3709
+      ],
+      "equipment_durations": [
+        35822,
+        35822,
+        35822
+      ],
+      "generation": 3,
+      "origin": {
+        "record_hex": "01021f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920140186800ffffd3000500000000000000000000037d0eee8b00007d0eee8b00007d0eee8b0000",
+        "raw_hash": "7044e7c75897f2f1cebffa682746e46e50dc4ee45a89987c4de164ef723a310c",
+        "storage": 1,
+        "slot": 2
+      },
+      "projection_revision": 0,
+      "provenance": "packet",
+      "stats_current": true,
+      "record_hex": "01021f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920140186800ffffd3000500000000000000000000037d0eee8b00007d0eee8b00007d0eee8b0000",
+      "raw_hash": "7044e7c75897f2f1cebffa682746e46e50dc4ee45a89987c4de164ef723a310c"
+    },
+    "1:3": {
+      "storage": 1,
+      "slot": 3,
+      "resource": 419,
+      "name": "雪地狮",
+      "level": 106,
+      "budget": 3,
+      "stats": [
+        0,
+        183,
+        98,
+        283,
+        199,
+        24,
+        24,
+        41,
+        205,
+        147,
+        5006,
+        209,
+        5006,
+        209
+      ],
+      "sex": 0,
+      "variant": 1,
+      "record91": 0,
+      "experience": "612765006",
+      "base_experience": "612765006",
+      "next_experience": "641394546",
+      "hp": 5006,
+      "max_hp": 5006,
+      "synergy": 0,
+      "equipment_slots": 0,
+      "equipment_items": [
+        0,
+        0,
+        0
+      ],
+      "equipment_durations": [
+        0,
+        0,
+        0
+      ],
+      "generation": 4,
+      "origin": {
+        "record_hex": "0103a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000b70062001b01c700180018002900cd0093008e13d1008e13d100050000000000000000000000000000000000000000000000000000000000",
+        "raw_hash": "0dc79efc9194d986c35c268427305b601e5f22552ca1b5b8181d5ad375853ef4",
+        "storage": 1,
+        "slot": 3
+      },
+      "projection_revision": 0,
+      "provenance": "packet",
+      "stats_current": true,
+      "record_hex": "0103a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000b70062001b01c700180018002900cd0093008e13d1008e13d100050000000000000000000000000000000000000000000000000000000000",
+      "raw_hash": "0dc79efc9194d986c35c268427305b601e5f22552ca1b5b8181d5ad375853ef4"
+    },
+    "1:4": {
+      "storage": 1,
+      "slot": 4,
+      "resource": 419,
+      "name": "雪地狮",
+      "level": 106,
+      "budget": 3,
+      "stats": [
+        0,
+        197,
+        104,
+        274,
+        287,
+        24,
+        24,
+        41,
+        205,
+        41,
+        5382,
+        297,
+        5382,
+        297
+      ],
+      "sex": 0,
+      "variant": 1,
+      "record91": 0,
+      "experience": "612765006",
+      "base_experience": "612765006",
+      "next_experience": "641394546",
+      "hp": 5382,
+      "max_hp": 5382,
+      "synergy": 0,
+      "equipment_slots": 0,
+      "equipment_items": [
+        0,
+        0,
+        0
+      ],
+      "equipment_durations": [
+        0,
+        0,
+        0
+      ],
+      "generation": 5,
+      "origin": {
+        "record_hex": "0104a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000c500680012011f01180018002900cd0029000615290106152901040000000000000000000000000000000000000000000000000000000000",
+        "raw_hash": "40e484dc6a480d59a757a061729a63c338a234dfff65ed98c5febe372d07077f",
+        "storage": 1,
+        "slot": 4
+      },
+      "projection_revision": 0,
+      "provenance": "packet",
+      "stats_current": true,
+      "record_hex": "0104a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000c500680012011f01180018002900cd0029000615290106152901040000000000000000000000000000000000000000000000000000000000",
+      "raw_hash": "40e484dc6a480d59a757a061729a63c338a234dfff65ed98c5febe372d07077f"
+    },
+    "1:5": {
+      "storage": 1,
+      "slot": 5,
+      "resource": 1318,
+      "name": "樱子",
+      "level": 200,
+      "budget": 3,
+      "stats": [
+        0,
+        229,
+        214,
+        244,
+        229,
+        42,
+        42,
+        135,
+        1079,
+        444,
+        30813,
+        239,
+        30813,
+        239
+      ],
+      "sex": 0,
+      "variant": 0,
+      "record91": 0,
+      "experience": "1965491745603608",
+      "base_experience": "1965490000000000",
+      "next_experience": "2873170000000000",
+      "hp": 30813,
+      "max_hp": 30813,
+      "synergy": 0,
+      "equipment_slots": 3,
+      "equipment_items": [
+        0,
+        0,
+        0
+      ],
+      "equipment_durations": [
+        0,
+        0,
+        0
+      ],
+      "generation": 6,
+      "origin": {
+        "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef00050000000000000000000003000000000000000000000000000000000000",
+        "raw_hash": "90b92baa677fca5ced134cee6a25c1eb1a2cfe961172f02dd5bb3314a6447f9a",
+        "storage": 1,
+        "slot": 5
+      },
+      "projection_revision": 0,
+      "provenance": "packet",
+      "stats_current": true,
+      "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef00050000000000000000000003000000000000000000000000000000000000",
+      "raw_hash": "90b92baa677fca5ced134cee6a25c1eb1a2cfe961172f02dd5bb3314a6447f9a"
+    },
+    "0:1": {
+      "storage": 0,
+      "slot": 1,
+      "resource": 2035,
+      "name": "异次元简",
+      "level": 200,
+      "budget": 3,
+      "stats": [
+        0,
+        629,
+        414,
+        667,
+        499,
+        172,
+        122,
+        369,
+        1313,
+        849,
+        65535,
+        526,
+        65535,
+        992
+      ],
+      "sex": 1,
+      "variant": 0,
+      "record91": 0,
+      "experience": "1965491745605408",
+      "base_experience": "1965490000000000",
+      "next_experience": "2873170000000000",
+      "hp": 65535,
+      "max_hp": 65535,
+      "synergy": 1,
+      "equipment_slots": 3,
+      "equipment_items": [
+        0,
+        0,
+        0
+      ],
+      "equipment_durations": [
+        0,
+        0,
+        0
+      ],
+      "generation": 9,
+      "origin": {
+        "record_hex": "0106f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000",
+        "raw_hash": "b45e363bd20da9b61e40eee3d175d142fc81883db9482fc5101f7cc4673eec61",
+        "storage": 1,
+        "slot": 6
+      },
+      "projection_revision": 3,
+      "provenance": "stat_delta",
+      "stats_current": true
+    },
+    "0:2": {
+      "storage": 0,
+      "slot": 2,
+      "resource": 2034,
+      "name": "异次元波伊",
+      "level": 200,
+      "budget": 3,
+      "stats": [
+        0,
+        629,
+        414,
+        667,
+        499,
+        172,
+        122,
+        369,
+        1313,
+        849,
+        65535,
+        526,
+        65535,
+        992
+      ],
+      "sex": 1,
+      "variant": 0,
+      "record91": 0,
+      "experience": "1965491745605408",
+      "base_experience": "1965490000000000",
+      "next_experience": "2873170000000000",
+      "hp": 65535,
+      "max_hp": 65535,
+      "synergy": 1,
+      "equipment_slots": 3,
+      "equipment_items": [
+        0,
+        0,
+        0
+      ],
+      "equipment_durations": [
+        0,
+        0,
+        0
+      ],
+      "generation": 10,
+      "origin": {
+        "record_hex": "0107f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000",
+        "raw_hash": "59f70b14409cac93fd83aead6b4cc68515744cf434b4b5d0f33c5e96c1811ad3",
+        "storage": 1,
+        "slot": 7
+      },
+      "projection_revision": 3,
+      "provenance": "stat_delta",
+      "stats_current": true
+    }
+  },
+  "complete_public_snapshot_after_tail": false,
+  "last_complete_step": "before_normal_close",
+  "native_started": false,
+  "persistence_verified": false,
+  "vital_rollback_resolved": false
+}

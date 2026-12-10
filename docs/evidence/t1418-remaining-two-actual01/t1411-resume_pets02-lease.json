@@ -1,0 +1,41 @@
+{
+  "owner": "root",
+  "status": "released",
+  "character": "arlen1707",
+  "slot": 0,
+  "phase": "native_comparison",
+  "mode": "resume_pets",
+  "purpose": "T1411 resume_pets fixed normal pet UI operations",
+  "max_logins": 1,
+  "max_business": 2,
+  "max_seconds": 180,
+  "max_moves": 0,
+  "max_resync": 0,
+  "max_economics": 0,
+  "source_commit": "d7afe983dae4c9f1fbd204ce8a56c7fce32791aa",
+  "wrapper_sha256": "b3291acaf625cbf53e36603bd4ce6a47e01ba322871a13107e9a8729a1261f21",
+  "script_sha256": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37",
+  "runtime_sha256": "3b83c979cec0ac081bd79495342a23870c8ee028c22f5f212dc5ee01f04f00f3",
+  "issued_at_utc": "2026-12-10T12:54:33.624282+00:00",
+  "expires_at_utc": "2026-12-10T12:57:33.624282+00:00",
+  "gateway_pid": 4466,
+  "before_offline_epoch": 865,
+  "before_last_close": {
+    "epoch": 864,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "expected_end": "Three fully proved normal pet operations or stop on first uncertainty; own normal close",
+  "released_at_utc": "2026-12-10T12:57:10.626340+00:00",
+  "report_sha256": "a6e9253519422de7523c29c630d587d9b3ca79e263d6eaa42e543145d6c019d0",
+  "raw_sha256": "72232e650307c8e067cf78aeca98ec152235e0900c31458249bcbec8f3b163e3",
+  "audit_sha256": "9da9ac9587e5b8a1b5deb43aa334b4860a9394a45f951dd11535614de27ca0a9",
+  "normal_close_verified": true,
+  "offline_epoch": 867,
+  "completed_summons": 2,
+  "native_started": false
+}

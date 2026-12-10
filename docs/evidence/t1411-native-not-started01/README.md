@@ -1,0 +1,5 @@
+# T1411 原Windows采集未开始
+
+只有capture_listening与capture_stopped两条记录，accepted/completed连接均0；根正常停止独占采集，四端口释放，网关仍offline867/complete close866。原Windows游戏和guest临时映射未执行，未用解锁信息。lease-active仅历史前像，lease.json为released。
+
+工具再次cgWindowNotFound，粘贴调用失败且未按Return；恢复后需先查看并清空可能的未执行文本。无A/B会话，不存在可用于原版验收的样本，也不能伪造root-boundary以进入旧召回驱动。旧实验窗口结束，三活动宠已准备成果保留，后续只能新有界接续。

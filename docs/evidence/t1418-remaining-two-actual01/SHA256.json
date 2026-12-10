@@ -1,0 +1,14 @@
+{
+  "audit-success-before-tail.py": "d25fadf4ea99756a5cb806c53016bfe886f185e56295b96a3d8bd0acfeb1c07e",
+  "audit-success-tail-note.txt": "fbbf146e8bff6b3f8d1041acde64f5245dd57cdeef6b44c56b96df2413614142",
+  "execution-sources.tar.gz": "a3c3327bacf87cd6c96fa419f2f2b1a13467476b260c16e492279f4b4d4ad834",
+  "packets.ndjson": "72232e650307c8e067cf78aeca98ec152235e0900c31458249bcbec8f3b163e3",
+  "report.json.gz": "a20608f25178ec9a266fdaff420a6695bbb37a7a923d7e99c3e345f0bbcb8a70",
+  "root-audit.json": "9da9ac9587e5b8a1b5deb43aa334b4860a9394a45f951dd11535614de27ca0a9",
+  "source-sha256.json": "bac80adb383188bbc4aa96197903f60e9b8be74320da0168de3ac8ffc16fb685",
+  "t1411-resume_pets02-lease-active.json": "f385c2aa352c7e71368a1f63d5d1d1c720db96c98601bbed259d4844b4e48416",
+  "t1411-resume_pets02-lease.json": "35a6cb897b49157102e2c550a00b0408c52b2d839fe094c6f612418e2d0b946b",
+  "t1411-resume_pets02-runtime.json": "3b83c979cec0ac081bd79495342a23870c8ee028c22f5f212dc5ee01f04f00f3",
+  "t1418_audit_success.py": "58c97cf87c8fa670f860c9896264725c015b90b2a2d9f3a8685aa0a899b6e77e",
+  "three_pet_final.png": "804ce66b42e1e5532adbd1cc7c19cc57b99497b5163d0c7edb904a343ffae19f"
+}

@@ -1,5 +1,5 @@
 <!-- T1418 latest partial continuation: original failed862/close863 preserved; active0 cannot replay. -->
-当前T1418接续合同见[tasks/T1418-native-partial-continuation.md](tasks/T1418-native-partial-continuation.md)：T1411初次已确认543后因静止种子守卫停止并released。只剩两召唤；旧失败离线时长按真实timer而非新900秒实验预算。原T1411 native/三收回/完整原包/未知停止边界保持。
+当前T1418接续合同见[tasks/T1418-native-partial-continuation.md](tasks/T1418-native-partial-continuation.md)：T1411初次543与T1418实际866剩余两召均已确认并released；禁止重放。native零连接停止，未取得样本。原实验时限结束，后续须另立三活动前像/真实时窗的有限接续，不得伪造native关闭前件。原完整原包/未知停止与生命欠项保持。
 
 # 当前有效在建合同 · T1411原Windows生命对照
 

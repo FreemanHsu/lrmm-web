@@ -13,3 +13,9 @@ root新的唯一有界尝试最多两召唤：袋6/2035→active1，再袋7/2034
 实际接续01/864是零业务登录，因额外一秒读取时限失败并正常close864/offline865；原report和577源码完整归档，未改为passed。该快照位于实际UTC/mono请求窗口内。完整离线核对另识别已由T616/T622、T270原包装证明的口袋budget3→新active67 budget0，root已审完整全部资产/八宠/原68与尾段，尾raw空。它不是新移动速度或保存证明。
 
 resume_pets02现明确绑定已审864最后完整新active67及root-zero-audit/released/577源归档固定SHA，再fresh只允许budget0→0，原3→0桥接不重复授权；当前时窗仍UTC/mono<=180秒且snapshot在窗口内，删除无原依据的一秒附加门。实际type1计时只含864与新会话在线，type2含真实离线墙钟。原862成功一召和864零业务失败均单列；新实验只剩两召，900秒从本次新登录起，原两个已结束尝试不倒填进四会话成功。原native/全资产/三收回规则保持，native W1仍继承pocket3的两只宠只可按原同构包装3→0逐项分类，所有其它budget变更拒绝。
+
+## 已执行边界
+
+实际866完成两次剩余召唤，5POST/51raw/582源；root完整资产及收据核同，正常close866/offline867且租约released。最后完整页面显示三活动五口袋；末尾active0自然HP/MP两BD另按真实原包重放，不冒称后来完整snapshot。证据`../evidence/t1418-remaining-two-actual01`。
+
+随后native仅监听、零连接并正常停止，游戏及guest映射均未启动，租约released；证据`../evidence/t1411-native-not-started01`。原实验时限已结束，不允许重跑两召或伪造native关闭前件。后续三活动接续需另立真实时窗/完整timer前像和唯一操作权；本条只记录实际，不预先授权宽放生命或资产守卫。
