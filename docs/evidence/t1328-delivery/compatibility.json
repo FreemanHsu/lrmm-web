@@ -1,0 +1,7 @@
+{
+  "old_six_complete_outputs_equal": true,
+  "old_four_lazy_functions_and_classifier_text_unchanged": true,
+  "new_query_sha256": "1964f005d6ab641442594a6df8d88e4c824c9156e0a46fc36b33739d6d4aadeb",
+  "new_fields_expected_sha256": "7725f05e404f4d06378fec6f95572db48e05785ca75e60f871b20faf4f36cfcd",
+  "new_source": "68fdf9eb6f80f0a21360df4317f09ef929e2b52cc1dd675b4273de6efe34be4b"
+}

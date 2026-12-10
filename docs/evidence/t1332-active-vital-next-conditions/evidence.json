@@ -1,0 +1,92 @@
+{
+  "status": "finite_sources_checked",
+  "checks": [
+    "all11 T1212 direct input SHA match",
+    "9 archived source-window hex/SHA consistent",
+    "preloginSQL explicitly not same runtime load input",
+    "legacy decoder has movement75/76, no67/BC/BD",
+    "legacy decode waits for movement calibration and only logs matching72 TX",
+    "existing native probe reads movement0xf0 only, not known stats0x160",
+    "historical actualFusion observation exists; not current readiness",
+    "noT1212 task file in current task index; archived REVIEW is available"
+  ],
+  "source_commit": "ac14c6990a064bdd7c369e98ca006f3211939881",
+  "input_pins": {
+    "docs/evidence/t1068-preparation01/report.json.gz": "d7d7fe5bfc914afa5b044003adf84d1c53d0c52feb8a02c5c4e2853a536015f0",
+    "docs/evidence/t1068-preparation01/packets.ndjson.gz": "e05b68483b37664343d5f3aeb110e94564e093e6c75298af4f7b4233f4f2c4df",
+    "docs/evidence/t1068-preparation02/report.json.gz": "1743b76b6f071434555a4b5b43814f20efd19b9554029f1e76ecd49a0d8cc3e2",
+    "docs/evidence/t1068-preparation02/packets.ndjson": "203f4861717337be5a4d8a29add2ba7a03c10e5a1a9f65bb42bca92aa3ef617f",
+    "docs/evidence/t1068-preparation03/report.json.gz": "aad91086947a46b2a15965f571ab19e57c705d254e0944a487aefb282319b71a",
+    "docs/evidence/t1068-preparation03/packets.ndjson": "dbb695a2ebbd950277e968f869cfd07d4a0cc4232aad0e634df72aee17211dd6",
+    "docs/evidence/t1007-cleanse-actual01/report.json.gz": "2f6dedfc9f27a65e61fc03d36ae74737227dc1eeb3036d2450a2dcf0b9cf8c70",
+    "docs/evidence/t1007-cleanse-actual01/packets.ndjson.gz": "ad2d0eae0ebcf5b8114e6ce048092eb61270864f91ef28948b6608e8571e1f68",
+    "docs/evidence/t1007-root/active-pet-prelogin/selected-save.json": "663cf24b1cd0195429f3f6ddc6b265ec805f1cc3ed39b5db9d02e108f22e3dde",
+    "docs/evidence/t870-hp-recovery-source/replay.json": "fd9413e7344228fdcdc7c53d43846b75265be5b1d92b04ddbe7288dfc3f46f1e",
+    "docs/evidence/t874-pet-load-cap/replay.json": "2c1f293797528e1b2e7b9f70a7fd16cb9b9775fc011b61825eb59d4edb659fa2"
+  },
+  "mechanism_windows": [
+    {
+      "label": "state 1 calls unregister before snapshot",
+      "va": "080e6453",
+      "end": "080e6476",
+      "sha256": "078b361ebe00c6f82e0fc2f0cc0630603d08c40b9f9ec294be433d4783319144"
+    },
+    {
+      "label": "active pet HP MP copy",
+      "va": "08056ec9",
+      "end": "08056ed9",
+      "sha256": "f3b1540fc354052e8b0065a340af892cd9f517aba3dbceeb4d9eccdc965c800f"
+    },
+    {
+      "label": "queue snapshots then enqueues",
+      "va": "08087271",
+      "end": "080872fd",
+      "sha256": "63c823a5ec6a9d5afa511e424347227f3acf4426357a1b20f3322c67f4188a5b"
+    },
+    {
+      "label": "separate hero and hench SQL calls",
+      "va": "08082dd9",
+      "end": "08082efe",
+      "sha256": "5cc54adf0004076c60273d75198613f69212395f7f1903027d470f366a28591b"
+    },
+    {
+      "label": "loaded HP MP assignment",
+      "va": "0806251d",
+      "end": "08062571",
+      "sha256": "d4ba9cfe2d3478e1a65f5d59d5f10cb34e6952b241b2218327c03ad3490447c0"
+    },
+    {
+      "label": "end load before init packets",
+      "va": "080b6c31",
+      "end": "080b6c4a",
+      "sha256": "80bd0445a61439d06ed86831720c7a7f891ce58ee015008edcc73f2018fc1964"
+    },
+    {
+      "label": "equipment loop before pet membership and final refresh",
+      "va": "080acb20",
+      "end": "080acc94",
+      "sha256": "8cba09ae3527143a07f48313c0491f65cb6ca4c4a6f18a19d01554614161e416"
+    },
+    {
+      "label": "BC clamps current HP MP and sends",
+      "va": "08092b90",
+      "end": "08092c81",
+      "sha256": "0ed43721bf17df7598cc0efc5c056d3ea3568adb4e696f96973a31e7c04e5345"
+    },
+    {
+      "label": "67 copies same stats",
+      "va": "080952c0",
+      "end": "0809530a",
+      "sha256": "99225f24cd051b7b9f9a7f60c808690644b37a136084ba54c07a32c37ed0a7e0"
+    }
+  ],
+  "native_binary_sha256_from_reviewed_evidence": {
+    "client": "666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a",
+    "server": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb"
+  },
+  "current_windows_readiness_checked": false,
+  "windows_same_run_vitals_trace_found": false,
+  "runtime_load_input_proven": false,
+  "rollback_resolved": false,
+  "scope": "No new packet replay or binary execution; existing evidence identities and narrowly inspected public tools only"
+}

@@ -1,0 +1,15 @@
+{
+  "tools/check_enchant_configuration.py": "a6810d905cbcf1b7cdd72c0aa9e0308ee4b0a0aa48348ef32f2343518730af4b",
+  "tests/unit/test_refined_wisdom_configuration.py": "4b51399e07c9a781132e8c5b24dedd448cf8109299749334da1a66d9f504dcd4",
+  "docs/tasks/T1327-refined-wisdom-shared-contract.md": "6abf58ab0a3f2da8b5c3f8d92ad2c2c0baaafed200bb56c655370ac27c2119c8",
+  "docs/tasks/T1328-refined-wisdom-configuration.md": "800784154103782a3e92f7ea01fe821b0d7776584513d48931ab6c7da30fdc86",
+  "docs/evidence/t1323-next-mechanism/evidence.json": "68fdf9eb6f80f0a21360df4317f09ef929e2b52cc1dd675b4273de6efe34be4b",
+  "docs/evidence/t1323-next-mechanism/REVIEW.md": "d3bf571debc3bb46a54b6c22e7efda8686d8d837315e91f2c76f213a150f76be",
+  "docs/evidence/t1182-evasion-source/source-evidence.json": "5226fe7116f7591c35ccde44c08181cf7d21996373ac56d73446004afc9878b1",
+  "var/t1331/fixed-query-proposal.json": "34529088b0de25a93d7725e18236cf84a8ffc758c4670eca9dd0926aa0f2aa55",
+  "var/t1325-selected-save01.json": "486eeac9d0e1de9b679340442c811cd73e06f16731f85f3190d09a2d3349b119",
+  "var/t1325-selected-save01-lease.json": "488ba3ed6c782df27539b97d82e8db0727e461604a7f8a2ae10e71da153341b5",
+  "var/t1325-selected-save01-offline-after.json": "1d5d845664d5292e1e312d2fc00e88ce2e3d377749c4e7ec8799d1955a87ffee",
+  "docs/evidence/t1326-actual-review/audit.json": "41db66c135f8c757dcb3c8ed4b2aa5c52649c17d7f19f1cd779adedb9fc6a46a",
+  "var/t1318-deployment01.json": "e2cc9d21b0ec07312a0a340700b0119a9f9a1a105208c97b8725e8a6650f9bfa"
+}
