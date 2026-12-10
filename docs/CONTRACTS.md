@@ -1,3 +1,7 @@
+# 当前有效补充 · T1217 普通1018装备共鸣阶升级
+
+精确产品接口与范围见 [T1217](tasks/T1217-synergy-upgrade-shared-contract.md)，真实有限流程见 [T1224](tasks/T1224-synergy-live-contract.md)。独立 `/api/inventory/synergy-upgrade` 六字段、普通1018→袋内9004、共鸣1..24，原C3/00、C4 kind2→源85→目标85；旧kind0强化不变。完整共享写门/代次/历史及正常UI已接，T1221当前配置核同；部署与实际验收只认CURRENT。原名称含宠物不改变目标域；不增加宠物API，不自动脱穿或追成功，恢复不补ACK。
+
 # 当前有效入口 · T1186/T1196 普通877精炼回避石（配置/产品已核，实服待）
 
 [T1186共同合同](tasks/T1186-refined-evasion-shared-contract.md)限定877固定option4/level1及正常NPC57取得；不扩878，不修改已由T801支持的非堆叠重复购买。T1187固定配置工具已集成，T1191实际3×54只读配置核同；T1192后端/T1193正常UI及root正常Chrome已集成，T1199自有网关加载五profile。新增实际取得/施用调用以[T1196有限流程](tasks/T1196-refined-evasion-live-contract.md)为准，T1197资产helper/T1198既有driver已顺序集成、root相关48项离线通过；T1201实际两笔采购及首次4/1施用、刷新/恢复/正常退出已根审；所选保存待。旧876默认调用保持，严格budget变化另交原包审计。

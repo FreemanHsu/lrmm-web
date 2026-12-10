@@ -4,9 +4,9 @@
 
 ## 操作权与本机运行
 
-**当前无操作权持有者。** T1201 acquire01、prepared01均正常关闭且租约released，最后fresh核验offline811/last_close810（login/manager/zone完整）、world/pending为空、无地图连接。子agent无实服权限；新操作须重新核实际来源/使用者/代码/现场，不沿用PID/epoch。
+**当前无操作权持有者。** T1201 acquire01/prepared01及T1215保存/T1221配置只读console均正常关闭且租约released，最后fresh核验offline811/last_close810（login/manager/zone完整）、world/pending为空、无地图连接。子agent无实服权限；新操作须重新核实际来源/使用者/代码/现场，不沿用PID/epoch。
 
-T1199自有回环网关session79871、网关14995/SSH14994，加载eb73db8c，仅127.0.0.1:18800；212后端、274缓存及manifest、36HTTP核同，五强化profiles875/311/319/876/877。旧T1169 session79305已正常结束。启动/关闭/指纹证据 `evidence/t1199-deployment`。后续只改离线驱动/审计及文档，未再次启停服务。
+T1199自有回环网关session79871、网关14995/SSH14994，加载eb73db8c，仅127.0.0.1:18800；212后端、274缓存及manifest、36HTTP核同，五强化profiles875/311/319/876/877。旧T1169 session79305已正常结束。启动/关闭/指纹证据 `evidence/t1199-deployment`。T1217后端及网页现已在磁盘接入1018，但仍未重载；T1221已明确记录旧加载/新磁盘差异，不把磁盘实现当作已部署。未再次启停服务。
 
 ## 最新实际角色前像
 
@@ -24,7 +24,7 @@ T1201 prepared01源28ecff0c/加载eb73db8c：809正常页面唯一C3，材料21/
 
 **不得重复上述购买或施用。** T1207已集成59ff1ed4；T1214独审无阻断，root集成后8新+29相关旧检查通过，作者44新旧检查另存。T1215已执行唯一固定19列四行SELECT，旧8593/876/旧201和新201完整socket/GP/旧serial及877零行零量核同；新serial仅实际读取且不同旧值，无网络serial前像/全库唯一声明。正常console退出、474证据/源稳定、fresh offline811/last_close810保持，租约released。见evidence/t1215-selected-save01。实际回避收益、5910及其它边界仍欠。
 
-T1209确认8114普通取得尚未闭合，仅隔离这项依赖。T1213已确认1018作用于背包装备，原C3/00与C4(kind2)→源85→目标85；synergy_level1..24可升/降，9004当前已穿共鸣24为候选，两201共鸣0不合格。T1217冻结普通1018→9004有限合同，T1216准备当前1018配置核对；尚无1018新施用/脱下。8115不是type8替代。
+T1209确认8114普通取得尚未闭合，仅隔离这项依赖。T1213已确认1018作用于背包装备，原C3/00与C4(kind2)→源85→目标85；synergy_level1..24可升/降，9004当前已穿共鸣24为候选，两201共鸣0不合格。T1217产品合同/T1218模型/T1219正常UI及root共享接线已有限通过；T1221唯一实际51列核同1018配置并正常退出。T1224冻结正常脱9004→单次1018→原序穿回→刷新/一次恢复的有限流程及clean拒绝归位，T1225资产/T1226驱动待实施；尚无1018新施用/脱下。8115不是type8替代。
 
 ## 已有证据复用与禁止重放
 
@@ -40,8 +40,8 @@ T1137真实4F穿装、T1149真实4D脱下、T1114 actual03全体复活C7、T1103
 
 ## 协作与工作树恢复
 
-活跃树仅 `/Users/jun/.codex/worktrees/t1207/lrmm-web`，分支 `codex/t1207-refined-evasion-save`、基线0639b3f3；有限文件归属见T1206。主agent负责公共接口/集成/实际操作；短期子agent均既有gpt-6-astra/high上下文，无实服权限，主模型以宿主实际配置为准。
+当前T1218模型与T1219 UI树已停用、交付集成c0b948a1/8ec51e1e，产物归档evidence/t1218-delivery、t1219-delivery；将在核补丁/无使用者及bundle后清理。下一T1225/T1226独立树由root统一创建。短期子agent均既有gpt-6-astra/high上下文，无实服权限；主模型以宿主实际配置为准。
 
-T1204已清理T1192/T1193：两补丁等价、10独有文件、两bundle verify，无使用者后非强制移除并解绑；T1211已同样清理T1197/T1198：两补丁、22独有文件、两bundle，解绑后SHA复核保持。主聊天现仅活跃T1207附件。恢复映射 `evidence/t1204-cleanup`、`evidence/t1211-cleanup`，bundle及产物保留 `var/milestone-archives`。更早T1195/T1183/T1168等清理原证仍存。
+T1204已清理T1192/T1193：两补丁等价、10独有文件、两bundle verify，无使用者后非强制移除并解绑；T1211已同样清理T1197/T1198：两补丁、22独有文件、两bundle，解绑后SHA复核保持。T1220已清理T1207：补丁等价、8独有产物（大report无损压缩）、bundle verify及解绑后SHA保持，见evidence/t1220-cleanup。恢复映射 `evidence/t1204-cleanup`、`evidence/t1211-cleanup`，bundle及产物保留 `var/milestone-archives`。更早T1195/T1183/T1168等清理原证仍存。
 
 侧聊指定T948…T970的16旧附件已在主聊天fresh核无残留，原目录不存在、恢复bundle均已核；侧聊完整恢复映射和主库旧复核证据保留。不恢复旧树、不删除独有成果，不修改main/用户分支，不推送。

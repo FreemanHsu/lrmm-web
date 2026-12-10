@@ -50,6 +50,8 @@ from dye_profiles import dye_profiles
 from dye_item_session import DyeItemSession
 from equipment_enchant import EquipmentEnchant,enchant_result
 from equipment_enchant_session import EquipmentEnchantSession
+from synergy_upgrade import SynergyUpgrade,synergy_result,synergy_capability
+from synergy_upgrade_session import SynergyUpgradeSession
 from enchant_profiles import enchant_capability,enchant_capabilities
 from stat_item_session import StatItemSession,capabilities as consumable_capabilities
 from pet_stat_session import PetStatItemSession,capabilities as pet_consumable_capabilities
@@ -94,7 +96,7 @@ from subset_move_plan import build_subset_move_plan
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,HeroRevivalSession,ChatSession,PetStatItemSession,EquipmentEnchantSession,DyeItemSession,StatItemSession,PetSynthesisExecutionSession,OrdinaryPickupSession,StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,NPC300GuidanceSession,ShopSession,SkillEffectSession,AreaDamageSession,Bridge):
+class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,HeroRevivalSession,ChatSession,PetStatItemSession,SynergyUpgradeSession,EquipmentEnchantSession,DyeItemSession,StatItemSession,PetSynthesisExecutionSession,OrdinaryPickupSession,StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,NPC300GuidanceSession,ShopSession,SkillEffectSession,AreaDamageSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -374,7 +376,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   if self.world:self.world['consumable_delay_state']=self.stat_item_delay_state()
   return {'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
    'epoch':self.epoch,'entry_generation':self.entry_generation,'retry':self.retry,'chat':self.chat_snapshot(),'hero_revival':self.hero_revival_snapshot(),'world':self.world,'characters':self.characters,
-   'inventory_transfer_capability':transfer_capability(),'enchant_capability':enchant_capability(),'enchant_capabilities':enchant_capabilities(),'dye_item_capabilities':{'profiles':dye_profiles()},'pet_target_capabilities':self.pet_target_capability_view(),'pet_target_operation':self.pet_target_operation_view(),'pet_positive_capabilities':self.pet_positive_capability_view(),'pet_positive_operation':self.pet_positive_operation_view(),'return_scroll_capabilities':self.return_scroll_capability_view(),'return_scroll_operation':self.return_scroll_operation_view(),'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),'self_effect_capabilities':self.self_effect_capability_view(),'pet_heal_capability':self.pet_heal_capability_view(),'owner_cleanse_capability':self.owner_cleanse_capability_view(),'owner_snatcher_capability':self.owner_snatcher_capability_view(),'fireball_capability':self.fireball_capability_view(),'monster_stun_capability':self.monster_stun_capability_view(),'owner_weaken_capability':self.owner_weaken_capability_view(),'owner_bind_capability':self.owner_bind_capability_view(),'area_stun_capability':self.area_stun_capability_view(),'area_heal_capability':self.area_heal_capability_view(),'area_damage_capability':self.area_damage_capability_view(),
+   'inventory_transfer_capability':transfer_capability(),'enchant_capability':enchant_capability(),'enchant_capabilities':enchant_capabilities(),'synergy_upgrade_capability':synergy_capability(),'dye_item_capabilities':{'profiles':dye_profiles()},'pet_target_capabilities':self.pet_target_capability_view(),'pet_target_operation':self.pet_target_operation_view(),'pet_positive_capabilities':self.pet_positive_capability_view(),'pet_positive_operation':self.pet_positive_operation_view(),'return_scroll_capabilities':self.return_scroll_capability_view(),'return_scroll_operation':self.return_scroll_operation_view(),'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),'self_effect_capabilities':self.self_effect_capability_view(),'pet_heal_capability':self.pet_heal_capability_view(),'owner_cleanse_capability':self.owner_cleanse_capability_view(),'owner_snatcher_capability':self.owner_snatcher_capability_view(),'fireball_capability':self.fireball_capability_view(),'monster_stun_capability':self.monster_stun_capability_view(),'owner_weaken_capability':self.owner_weaken_capability_view(),'owner_bind_capability':self.owner_bind_capability_view(),'area_stun_capability':self.area_stun_capability_view(),'area_heal_capability':self.area_heal_capability_view(),'area_damage_capability':self.area_damage_capability_view(),
    'storage_session':self.storage_session_view(),'storage_capabilities':self.storage_capabilities_view(),
    'storage_operation':self.storage_operation_view(),'storage_operations':self.storage_operations_view(),
    'storage_purchase_operation':self.storage_purchase_operation_view(),'storage_purchase_operations':self.storage_purchase_operations_view(),
@@ -488,13 +490,19 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    self.observe_chat(b);return
   # BE is an absolute balance. Validate before changing any session state.
   parsed_gold=gold_update(b) if b[0]==0xbe else None
-  parsed_enchant=None
+  parsed_enchant=None;parsed_synergy=None
   if b[0]==0xc4:
-   try:parsed_enchant=enchant_result(b)
+   try:
+    if len(b)>=3 and b[2]==2:parsed_synergy=synergy_result(b)
+    else:parsed_enchant=enchant_result(b)
    except ValueError:
     self.emit('enchant_result_ignored',reason='unsupported_or_malformed',length=len(b),prefix=b[:4].hex())
     operation=self.inventory_intent
     if (isinstance(operation,EquipmentEnchant) and self.enchant_current(operation)
+        and self.inventory_requests.get(operation.request_id,{}).get('status')=='pending'):
+     self.finish_inventory('unconfirmed');self.reconcile_inventory()
+    elif (isinstance(operation,SynergyUpgrade) and self.synergy_current(operation)
+        and getattr(operation,'_gateway_write_gate_passed',False)
         and self.inventory_requests.get(operation.request_id,{}).get('status')=='pending'):
      self.finish_inventory('unconfirmed');self.reconcile_inventory()
     return
@@ -707,7 +715,15 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     self.finish_pet_summon(operation);self.recover_pet_summon(operation)
    self.abort_pet_revive_payment();self.abort_pet_synthesis_execution()
   elif op==0xc4:
-   self.observe_enchant_result(parsed_enchant)
+   operation=self.inventory_intent
+   if parsed_synergy is not None:
+    if isinstance(operation,EquipmentEnchant) and self.enchant_current(operation) and getattr(operation,'_gateway_write_gate_passed',False) and self.inventory_requests.get(operation.request_id,{}).get('status')=='pending':
+     self.finish_inventory('unconfirmed');self.reconcile_inventory()
+    else:self.observe_synergy_result(parsed_synergy)
+   else:
+    if isinstance(operation,SynergyUpgrade) and self.synergy_current(operation) and getattr(operation,'_gateway_write_gate_passed',False) and self.inventory_requests.get(operation.request_id,{}).get('status')=='pending':
+     self.finish_inventory('unconfirmed');self.reconcile_inventory()
+    else:self.observe_enchant_result(parsed_enchant)
   elif op==0xfc:
    context=self.gold_context
    if (not self.ready or self.phase!='online' or not context or self.epoch!=context[0]
@@ -1177,10 +1193,11 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   if not operation or isinstance(operation,(CorePickup,OrdinaryPickup)) or not self.world:return
   if self.inventory_requests.get(operation.request_id,{}).get('status')!='pending':return
   # Updates while queued for the socket write are state, not this request's ACK.
-  if isinstance(operation,(InventoryTransfer,StatItemUse,DyeItemUse,EquipmentEnchant)) and not getattr(operation,'_gateway_write_gate_passed',False) and not (isinstance(operation,(StatItemUse,DyeItemUse,EquipmentEnchant)) and full):return
-  if isinstance(operation,(StatItemUse,DyeItemUse,EquipmentEnchant)) and not full and self.skill_rx_seq<=getattr(operation,'_gateway_rx_floor',self.skill_rx_seq):return
+  if isinstance(operation,(InventoryTransfer,StatItemUse,DyeItemUse,EquipmentEnchant,SynergyUpgrade)) and not getattr(operation,'_gateway_write_gate_passed',False) and not (isinstance(operation,(StatItemUse,DyeItemUse,EquipmentEnchant,SynergyUpgrade)) and full):return
+  if isinstance(operation,(StatItemUse,DyeItemUse,EquipmentEnchant,SynergyUpgrade)) and not full and self.skill_rx_seq<=getattr(operation,'_gateway_rx_floor',self.skill_rx_seq):return
   if isinstance(operation,DyeItemUse) and not self.dye_item_current(operation):return
   if isinstance(operation,EquipmentEnchant) and not self.enchant_current(operation):return
+  if isinstance(operation,SynergyUpgrade) and not self.synergy_current(operation):return
   outcome=operation.observe(self.world['inventory']['pocket'],slot,full)
   if outcome is None:return
   self.finish_inventory(outcome)
@@ -1196,7 +1213,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
  def finish_inventory(self,status):
   operation=self.inventory_intent
   if not operation:return
-  if isinstance(operation,(InventoryTransfer,OrdinaryPickup,StatItemUse,PetStatItemUse,DyeItemUse,EquipmentEnchant)) and status in ('unconfirmed','conflict'):operation.finish(status)
+  if isinstance(operation,(InventoryTransfer,OrdinaryPickup,StatItemUse,PetStatItemUse,DyeItemUse,EquipmentEnchant,SynergyUpgrade)) and status in ('unconfirmed','conflict'):operation.finish(status)
   if isinstance(operation,OrdinaryPickup):status=operation.status
   result={**operation.public(),'status':status}
   self.remember_inventory_history(operation,result)
@@ -1250,7 +1267,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   self.retire_ordinary_pickup_watch()
   request_id=operation.request_id
   self.inventory_intent=operation
-  if isinstance(operation,(InventoryTransfer,StatItemUse,PetStatItemUse,DyeItemUse,EquipmentEnchant)):operation._gateway_write_gate_passed=False
+  if isinstance(operation,(InventoryTransfer,StatItemUse,PetStatItemUse,DyeItemUse,EquipmentEnchant,SynergyUpgrade)):operation._gateway_write_gate_passed=False
   self.start_inventory_history(operation)
   result={**operation.public(),'status':'pending'}
   self.inventory_requests[request_id]=result;self.world['inventory_operation']=result
@@ -1258,7 +1275,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone
   entry_generation=self.entry_generation
   transfer_before=copy.deepcopy(world['inventory']['pocket']) if isinstance(operation,InventoryTransfer) else None
-  def current():return self.epoch==epoch and self.client is client and self.world is world and getattr(self.client,'zone',None) is zone and (not isinstance(operation,(StatItemUse,PetStatItemUse,DyeItemUse,EquipmentEnchant)) or self.entry_generation==entry_generation) and (not isinstance(operation,EquipmentEnchant) or self.enchant_current(operation))
+  def current():return self.epoch==epoch and self.client is client and self.world is world and getattr(self.client,'zone',None) is zone and (not isinstance(operation,(StatItemUse,PetStatItemUse,DyeItemUse,EquipmentEnchant,SynergyUpgrade)) or self.entry_generation==entry_generation) and (not isinstance(operation,EquipmentEnchant) or self.enchant_current(operation)) and (not isinstance(operation,SynergyUpgrade) or self.synergy_current(operation))
   def writable():
    valid=(current() and self.ready and self.inventory_intent is operation
           and self.inventory_requests.get(request_id,{}).get('status')=='pending'
@@ -1266,12 +1283,13 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
           and (not isinstance(operation,StatItemUse) or self.stat_item_writable(operation))
           and (not isinstance(operation,DyeItemUse) or self.dye_item_writable(operation))
           and (not isinstance(operation,EquipmentEnchant) or self.enchant_writable(operation))
+          and (not isinstance(operation,SynergyUpgrade) or self.synergy_writable(operation))
           and (not isinstance(operation,PetStatItemUse) or self.pet_stat_item_writable(operation)))
    # Connection.send calls this under its write lock, with no await before write.
-   if valid and isinstance(operation,(InventoryTransfer,StatItemUse,PetStatItemUse,DyeItemUse,EquipmentEnchant)):
+   if valid and isinstance(operation,(InventoryTransfer,StatItemUse,PetStatItemUse,DyeItemUse,EquipmentEnchant,SynergyUpgrade)):
     if isinstance(operation,(StatItemUse,PetStatItemUse)):self.mark_stat_delay_write(operation)
     operation._gateway_write_gate_passed=True
-    if isinstance(operation,(StatItemUse,PetStatItemUse,DyeItemUse,EquipmentEnchant)):operation._gateway_rx_floor=self.skill_rx_seq
+    if isinstance(operation,(StatItemUse,PetStatItemUse,DyeItemUse,EquipmentEnchant,SynergyUpgrade)):operation._gateway_rx_floor=self.skill_rx_seq
    return valid
   try:
    try:await asyncio.wait_for(client.send_guarded(payload,writable),3)
@@ -1434,6 +1452,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   if path=='/api/skill/owner-weaken':return await self.cast_owner_weaken(obj)
   if path=='/api/skill/owner-bind':return await self.cast_owner_bind(obj)
   if path=='/api/inventory/enchant':return await self.enchant_inventory(obj)
+  if path=='/api/inventory/synergy-upgrade':return await self.synergy_upgrade_inventory(obj)
   if path=='/api/inventory/use-dye':return await self.use_dye_inventory(obj)
   if path=='/api/inventory/use-return-scroll':return await self.use_return_scroll(obj)
   if path=='/api/skill/area-damage':return await self.cast_area_damage(obj)

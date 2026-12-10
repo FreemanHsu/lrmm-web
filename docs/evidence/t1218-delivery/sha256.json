@@ -1,0 +1,8 @@
+{
+  "gateway/synergy_upgrade.py": "aa9954315e1d948dae459e59ab061aa20abf168a49fcaf6835768bb62a9947b9",
+  "tests/unit/test_synergy_upgrade.py": "3ce8b2224d07463d06e567caeac4e6293bdf74110a93d375f17910cf7dba182a",
+  "docs/tasks/T1218-synergy-model.md": "3f54a57ae75bffba452416ce0307660e5df832f22a0f7ddbc0daf089037b8381",
+  "var/t1218/public-fixtures.json": "5c0ea79cd8a72a492b406fa1c06df0cfe54d696250263b9843de05921f117fc2",
+  "var/t1218/sources.json": "dd5c8e6d20325f731e8bca3c97a63389c547fe5a0511f94142ccdaeece5ede1d",
+  "var/t1218/tests-01.log": "c461b689d6598be1288a0c8f1db0957db62344ae5c4f5b4d8a402ca1f8e6892b"
+}

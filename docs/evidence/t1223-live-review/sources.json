@@ -1,0 +1,275 @@
+{
+  "task": "T1223",
+  "read_only": true,
+  "implemented": false,
+  "actual_game_server": false,
+  "head_at_delivery": "8ec51e1eef08b487d1bf26982437b3893dc83fb3",
+  "source_sha256": {
+    "tests/browser/test_equipment_enchant_live.py": "8ecfd77ca5fa367e7dd8355843777524d4583490fe5be1c67985556c88d9d0e8",
+    "tests/browser/refined_attack_assets.py": "1002ed6b313f9d450eee14c9cd23216cf7019b47ea77dd0ad098db0137b4be8c",
+    "tests/browser/tree_handoff_flow.py": "1d86d1b2f019ca8bfe54722370adf4f568c4825f86ebac1dd101496065296481",
+    "tests/browser/live_owned_session.py": "3cc129ce0fcbb5c39c17ed45f5b5dad55272168bca3fb0e6fe74f961845b22fd",
+    "tests/browser/test_map113_live.py": "e7c853514efaf1a4aa0c8e0cf6f97d6429fb183d0ee65c018fcca0f686b5d969",
+    "tests/browser/test_storage_expansion_recovery.py": "eb66e73f08217e9780cc46d456dee270a2b9ed67555041b2c7fb64d795ec19ab",
+    "tests/browser/test_self_effect_family_live.py": "eb0b385dd872c1f8054c19fd6cf5f25d8b0724f9616c24cc8c96528244e050b1",
+    "tests/browser/test_return_scroll_live.py": "ad6e890cc77492b386c6c1285ec5a8d4fa44ca4be362cc4e3b448d701aff74f2",
+    "tests/browser/test_pet_target_live.py": "f5a78ea260b3cfbcd033bfe81d92a14c2aadd0916ce3bb9bfb1651839f80d894",
+    "tests/browser/quickbar_member_item_flow.py": "b5ecef0ddf568010b9a505374863fa826e1ae2e8127765ac26eb3ffb71e12331",
+    "gateway/equipment_intent.py": "b8ef39e0e4a6b4a2ced6692878a4f0e0d9cf3d316b3336392cbeeea0b02ab1a5",
+    "gateway/equipment_session.py": "caba228aefeed14cff2a0ee31fcc7d84cb5d12208257531fae8535a9e6387249",
+    "gateway/equipment_profiles.py": "07cb2fecc1b6191925b5c3dea9567e1ccbfa60b8675bb31dceb84607065ea6f2",
+    "gateway/synergy_upgrade.py": "aa9954315e1d948dae459e59ab061aa20abf168a49fcaf6835768bb62a9947b9",
+    "gateway/gameplay.py": "35bb4291ac4787cbcac597645d9c6774b8f0654426875a04b05236395acc15fe",
+    "var/t1201_root_runner01.py": "730fa57d7b9c9f399a5f0e937a9c6d3adb84c8fc5a97db940c9a261adae3d713",
+    "var/t1201_cross_entry.py": "294523ccffdb11e8ccd0e0847df04a22521da0f62093d48cf47668f5bedb28bf",
+    "var/t1060_root_runner.py": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37",
+    "var/t1091_metadata.py": "18e15b5088805ca5d579dd117566404bb5e4797eba5c1c8b9a6fa8e93dbe7d87",
+    "docs/tasks/T1217-synergy-upgrade-shared-contract.md": "2f51308a97ea5b66ca6e0299833ba421372f39e3c1051549f0dd5f7df0d08988",
+    "docs/tasks/T890-enchanted-equipment-flow.md": "160233494c32ccd44003271f57077f75914718a66bcd73e334e57ecd13ecf6d8",
+    "docs/tasks/T891-enchanted-equipment-root.md": "f1d8b92abda1d81e9ba943997c4957c42029ee64535eeec093608572644285f4",
+    "docs/tasks/T821-character-stats.md": "5a1d579a9153d9fe4182116d99d8ddf927f571e8d8c029d47fce6cf4b25bc985",
+    "docs/evidence/t1213-synergy-source/REVIEW.md": "e1fbde387275e1185625cfb8b896b503e5ec96298124a3f152154f094d9b404f",
+    "docs/evidence/t1215-selected-save01/t1215-selected-save01.json": "41757cc2d2ca1f42c2ecaad4caf5c412d93d1603219a09c5842c86afbc2ecef0",
+    "docs/evidence/t1215-selected-save01/t1215-selected-save01-offline-after.json": "4a1002670cd8a318fe4604b807851a076ba8c8c32633f410dd3dca6d78f37ef0",
+    "docs/evidence/t1215-selected-save01/t1215-selected-save01-lease.json": "a802f603f6adc42feef09855b7860d61b3d82d41aebce86520f695af8ed13c06",
+    "docs/evidence/t1201-prepared-actual01/actual/report.json.gz": "e007fd90aabfb3b798da27a11972f6ed391d36ca695878c10efc94bd6bfb63d0",
+    "docs/evidence/t1201-prepared-actual01/actual/packets.ndjson.gz": "596a97a15b4e62e25d45336b5e5905653325b06eabe0d2c0f04928944c5609ec"
+  },
+  "definitions": [
+    {
+      "file": "tests/browser/test_equipment_enchant_live.py",
+      "name": "one_command",
+      "start": 110,
+      "end": 115,
+      "signature": "before, after, opcode"
+    },
+    {
+      "file": "tests/browser/test_equipment_enchant_live.py",
+      "name": "wear_choose",
+      "start": 648,
+      "end": 667,
+      "signature": "pocket"
+    },
+    {
+      "file": "tests/browser/test_equipment_enchant_live.py",
+      "name": "wear_assets",
+      "start": 670,
+      "end": 691,
+      "signature": "expected, actual, elapsed"
+    },
+    {
+      "file": "tests/browser/test_equipment_enchant_live.py",
+      "name": "wear_raw",
+      "start": 694,
+      "end": 751,
+      "signature": "rows, epoch, kind, actor, item, pocket_slot, player"
+    },
+    {
+      "file": "tests/browser/test_equipment_enchant_live.py",
+      "name": "refined_current",
+      "start": 1301,
+      "end": 1326,
+      "signature": "s, *, maps=('111', '003', '057')"
+    },
+    {
+      "file": "tests/browser/test_equipment_enchant_live.py",
+      "name": "refined_selection",
+      "start": 1329,
+      "end": 1359,
+      "signature": "s, *, profile_id=REFINED_PROFILE['profile_id']"
+    },
+    {
+      "file": "tests/browser/test_equipment_enchant_live.py",
+      "name": "refined_entry_proof",
+      "start": 1362,
+      "end": 1389,
+      "signature": "rows, state"
+    },
+    {
+      "file": "tests/browser/test_equipment_enchant_live.py",
+      "name": "refined_interval",
+      "start": 1398,
+      "end": 1403,
+      "signature": "rows, before, after"
+    },
+    {
+      "file": "tests/browser/test_equipment_enchant_live.py",
+      "name": "refined_enchant_proof",
+      "start": 1406,
+      "end": 1447,
+      "signature": "before, after, body, rows, *, profile_id=REFINED_PROFILE['profile_id']"
+    },
+    {
+      "file": "tests/browser/test_equipment_enchant_live.py",
+      "name": "run_refined_prepared",
+      "start": 1867,
+      "end": 1871,
+      "signature": "session, raw_path, entry_offset, *, profile_id=REFINED_PROFILE['profile_id']"
+    },
+    {
+      "file": "tests/browser/refined_attack_assets.py",
+      "name": "_transaction",
+      "start": 106,
+      "end": 198,
+      "signature": "record, *, evasion=False"
+    },
+    {
+      "file": "tests/browser/refined_attack_assets.py",
+      "name": "_normalize",
+      "start": 201,
+      "end": 224,
+      "signature": "snapshot, records"
+    },
+    {
+      "file": "tests/browser/refined_attack_assets.py",
+      "name": "asset_observation",
+      "start": 237,
+      "end": 338,
+      "signature": "initial, previous, state, receipts, *, mode=None, profile_id=ATTACK_PROFILE"
+    },
+    {
+      "file": "tests/browser/tree_handoff_flow.py",
+      "name": "asset_observation",
+      "start": 41,
+      "end": 119,
+      "signature": "initial, previous, state"
+    },
+    {
+      "file": "tests/browser/live_owned_session.py",
+      "name": "source_hashes",
+      "start": 24,
+      "end": 30,
+      "signature": "extra_sources=()"
+    },
+    {
+      "file": "tests/browser/live_owned_session.py",
+      "name": "stable_assets",
+      "start": 33,
+      "end": 45,
+      "signature": "world"
+    },
+    {
+      "file": "tests/browser/test_storage_expansion_recovery.py",
+      "name": "interval_budget",
+      "start": 163,
+      "end": 175,
+      "signature": "intervals, *, monotonic_seconds=None"
+    },
+    {
+      "file": "tests/browser/test_storage_expansion_recovery.py",
+      "name": "compare_inventory",
+      "start": 178,
+      "end": 204,
+      "signature": "before, after, *, fresh_entry, budget=None"
+    },
+    {
+      "file": "tests/browser/test_storage_expansion_recovery.py",
+      "name": "stable_assets",
+      "start": 229,
+      "end": 259,
+      "signature": "before, after, *, fresh_entry, budget=None"
+    },
+    {
+      "file": "tests/browser/test_return_scroll_live.py",
+      "name": "owner_motion",
+      "start": 24,
+      "end": 29,
+      "signature": "s"
+    },
+    {
+      "file": "tests/browser/test_pet_target_live.py",
+      "name": "snapshot_rx_prefix",
+      "start": 825,
+      "end": 834,
+      "signature": "s, rows"
+    },
+    {
+      "file": "tests/browser/quickbar_member_item_flow.py",
+      "name": "packet_rows",
+      "start": 93,
+      "end": 100,
+      "signature": "raw, offset, end"
+    },
+    {
+      "file": "tests/browser/quickbar_member_item_flow.py",
+      "name": "asset_observation",
+      "start": 126,
+      "end": 231,
+      "signature": "initial, previous, s, item, *, consumed, max_seconds=MAX_SECONDS, mode=DEFAULT_MODE, bought=0, spent=0"
+    },
+    {
+      "file": "gateway/equipment_intent.py",
+      "name": "__init__",
+      "start": 31,
+      "end": 80,
+      "signature": "self, kind, request_id, epoch, *, actor, pocket_slot=None, equipment_slot, inventory, sequence"
+    },
+    {
+      "file": "gateway/equipment_intent.py",
+      "name": "public",
+      "start": 86,
+      "end": 92,
+      "signature": "self"
+    },
+    {
+      "file": "gateway/equipment_intent.py",
+      "name": "observe",
+      "start": 94,
+      "end": 164,
+      "signature": "self, body, epoch, sequence, *, inventory_before, inventory_after"
+    },
+    {
+      "file": "gateway/equipment_session.py",
+      "name": "reset_shop_purchase_entry",
+      "start": 37,
+      "end": 49,
+      "signature": "self"
+    },
+    {
+      "file": "gateway/equipment_session.py",
+      "name": "_equipment_public",
+      "start": 155,
+      "end": 162,
+      "signature": "self, operation, status=None"
+    },
+    {
+      "file": "gateway/equipment_session.py",
+      "name": "_equipment_selection",
+      "start": 202,
+      "end": 231,
+      "signature": "self, kind, obj, frozen=None"
+    },
+    {
+      "file": "gateway/equipment_session.py",
+      "name": "_equipment_expected_role",
+      "start": 315,
+      "end": 338,
+      "signature": "self, operation, body"
+    },
+    {
+      "file": "gateway/equipment_session.py",
+      "name": "observe_equipment",
+      "start": 340,
+      "end": 374,
+      "signature": "self, body, *, inventory_before, inventory_after, gold_before, gold_after"
+    },
+    {
+      "file": "var/t1201_cross_entry.py",
+      "name": "compare_fresh",
+      "start": 16,
+      "end": 69,
+      "signature": "last, entry, fresh, *, anchor_68_received_ms, historical_intervals, current_start, current_fresh"
+    },
+    {
+      "file": "var/t1060_root_runner.py",
+      "name": "make_session",
+      "start": 185,
+      "end": 486,
+      "signature": "base, auth, auth_filter, recovery, a, runtime, lease"
+    }
+  ],
+  "limits": [
+    "Only local reads and var/t1223 outputs. No runtime/credential/HTTP/SQL/browser/service operations.",
+    "Public integration was in progress; source SHAs identify actual reviewed file versions."
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "web/synergy-upgrade-ui.js": "cb2285ada95c767762a7254e91e4f767cba67ff74ca0126d10201d514bec48cf",
+  "tests/js/test_synergy_upgrade_ui.js": "27ffb78aae949f54e0925441c1d514b4f700af7c801b65f7e17edb210d1e4a6c",
+  "docs/tasks/T1219-synergy-ui.md": "4797af2184b84bb1993dbcaa5a85135a9ef765f5fb28738236f0aec50ae61967",
+  "docs/tasks/T1217-synergy-upgrade-shared-contract.md": "2f51308a97ea5b66ca6e0299833ba421372f39e3c1051549f0dd5f7df0d08988",
+  "docs/evidence/t1213-synergy-source/REVIEW.md": "e1fbde387275e1185625cfb8b896b503e5ec96298124a3f152154f094d9b404f",
+  "web/equipment-enchant-ui.js": "dee9b02cecdca8c733a4fe290eab5698b0475a4cd30a46ab37bc17ffb01be0e6",
+  "tests/js/test_equipment_enchant_ui.js": "9977fd39aa6124b990748b8072ba557dfdb6f2cabb961efa9d96870564c819f8",
+  "var/t1219/inspection-notes.txt": "1fd18b2ac5aba0af6d980b8a1662df7557aea9222841321c39d89737927410aa",
+  "var/t1219/model-fixtures.json": "5c0ea79cd8a72a492b406fa1c06df0cfe54d696250263b9843de05921f117fc2",
+  "var/t1219/model-source.json": "c32154f2fa0bd051296d9dd09ae37518f24fb427bb736cca629e01998e048c47",
+  "var/t1219/tests-01.log": "1455c510be49883e020f48c150a0567394bb3f35fbe8329657d4c4b1cda39184",
+  "var/t1219/tests-02.log": "7ae15accc34807daf18e35ade5fd08ed7ec109d88d0e98afb697394256bb9611",
+  "var/t1219/tests-03-result.json": "7feaecae8641ea3edbbbf676c0cb599ad3729b62dc5296346727c0f97e4537d5",
+  "var/t1219/tests-03.log": "7ae15accc34807daf18e35ade5fd08ed7ec109d88d0e98afb697394256bb9611",
+  "var/t1219/delivery.json": "b3e186ab141f5b3936c92ce2d6ee8c1dd88dcba8a4c898b6dd24744d3165ba5f"
+}

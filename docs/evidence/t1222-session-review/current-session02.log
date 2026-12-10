@@ -1,0 +1,8 @@
+test_request_lock_and_actual_writer_revalidate (test_synergy_upgrade_session.SynergyUpgradeSessionTests.test_request_lock_and_actual_writer_revalidate) ... ok
+test_late_cross_kind_preserves_conflict (test_synergy_upgrade_session.SynergyUpgradeSessionTests.test_late_cross_kind_preserves_conflict) ... ok
+test_late_kind2_preserves_old_enchant_conflict (__main__.Reverse.test_late_kind2_preserves_old_enchant_conflict) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.128s
+
+OK

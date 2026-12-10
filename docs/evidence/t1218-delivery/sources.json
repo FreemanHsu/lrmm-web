@@ -1,0 +1,32 @@
+{
+  "source_sha256": {
+    "docs/tasks/T1217-synergy-upgrade-shared-contract.md": "2f51308a97ea5b66ca6e0299833ba421372f39e3c1051549f0dd5f7df0d08988",
+    "docs/evidence/t1213-synergy-source/REVIEW.md": "e1fbde387275e1185625cfb8b896b503e5ec96298124a3f152154f094d9b404f",
+    "docs/evidence/t1213-synergy-source/source-evidence.json": "b09ce0a9f8ca235f7ffb6a3005fe2d92a1d37f2b7decdcef8ea1890997e0125d",
+    "gateway/equipment_enchant.py": "3362c0b8100dceda5f45577bd2db83437c9c340d5ddc25b082c58d441f3027f1",
+    "gateway/enchant_profiles.py": "e698990f6e09629a870a5c48bf494f0586bd5f1d0a88297f90206c98cd25a842",
+    "gateway/equipment_profiles.py": "07cb2fecc1b6191925b5c3dea9567e1ccbfa60b8675bb31dceb84607065ea6f2",
+    "gateway/gameplay.py": "35bb4291ac4787cbcac597645d9c6774b8f0654426875a04b05236395acc15fe"
+  },
+  "original_source_sha256": {
+    "/Users/jun/Documents/lrmm/client-test/\u730e\u4ebamm\u5ba2\u6237\u7aef/MixMaster.exe": "666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a",
+    "/Users/jun/Documents/lrmm/resource-lab/research/client-disassembly.txt": "baf6da4632682219be218b9c93bc0eec3509d4d57eb50c6ababb8c4647518f0e",
+    "/Users/jun/Repos/lrmm-web/var/research-sources/ZoneServer": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb",
+    "/Users/jun/Repos/lrmm-web/var/research-sources/ZoneServer.asm": "dbe1821a4583aade4e683a6f4bb54a0e67f5abb2d42d6472a5305c8b7d524dea"
+  },
+  "verified_window_count": 21,
+  "key_windows": [
+    {
+      "source": "server",
+      "start": "0x80a8070",
+      "end_exclusive": "0x80a82e3",
+      "sha256": "1f0f844d6df0550e9d0e53638434b364b0eaab2f1f2a7b0f5768343c21d2cd28"
+    },
+    {
+      "source": "server",
+      "start": "0x8064560",
+      "end_exclusive": "0x80645e4",
+      "sha256": "17e07f6845dae0eb0c6c7eb8e2500f2de440e73f4fe9f389940429d0fa04faf9"
+    }
+  ]
+}

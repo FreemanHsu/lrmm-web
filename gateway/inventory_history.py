@@ -5,6 +5,7 @@ from ordinary_pickup import OrdinaryPickup
 from consumables import StatItemUse
 from dye_item import DyeItemUse
 from equipment_enchant import EquipmentEnchant
+from synergy_upgrade import SynergyUpgrade
 from pet_stat_consumables import PetStatItemUse
 
 
@@ -23,7 +24,7 @@ class InventoryHistory:
 
  def start_inventory_history(self,operation):
   owner=self.inventory_history_owner()
-  self._inventory_history_context=(operation,self.epoch,owner) if isinstance(operation,(InventoryTransfer,OrdinaryPickup,StatItemUse,PetStatItemUse,DyeItemUse,EquipmentEnchant)) and owner else None
+  self._inventory_history_context=(operation,self.epoch,owner) if isinstance(operation,(InventoryTransfer,OrdinaryPickup,StatItemUse,PetStatItemUse,DyeItemUse,EquipmentEnchant,SynergyUpgrade)) and owner else None
 
  def remember_inventory_history(self,operation,result):
   context=self._inventory_history_context

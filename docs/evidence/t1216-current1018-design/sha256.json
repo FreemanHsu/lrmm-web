@@ -1,0 +1,12 @@
+{
+  "REVIEW.md": "d40c72bf019f1616a5cf87be8110b377a0cd5199d52f16bc0f784eef46adf981",
+  "check_design.py": "5869044b2aa01d37f636df53dac650e922a93132175a8ebc599f51aaf2382bbc",
+  "checks.json": "11863cb5db8953adf3fa5c4448f5c8cf4dcc795859340f36b9b33d1fc09ca618",
+  "checks01.log": "11863cb5db8953adf3fa5c4448f5c8cf4dcc795859340f36b9b33d1fc09ca618",
+  "design01.log": "a5486b556f9c787257a4a697ae1bfedb2b164e8a9beaa94bc2bc9b14bad39ebe",
+  "input-sha256.json": "1900ab161ca059ee5ba478541878c600a679498e360c813152faa6916d863be5",
+  "matcher_design.py": "b7c523c0ab74ee4295b91c745fdfa80135d3f8bed9c14bd2d154c9cfa56db06d",
+  "prepare_design.py": "70d9de7bc9b4f1737a9dbedc2a33a63f3e7c444ef0f1b90a9be255256a0bc757",
+  "query-design.json": "8cd1c96b4ac64fadc43231a9fd26c4dd7731ea609cd4154770ef1d84dc254720",
+  "query.sql": "27ff9a736e9db8ebdef7ccf1f78fbbda267241bcf56f6b5957ae010bbad91e59"
+}

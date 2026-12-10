@@ -22,6 +22,12 @@ node tests/js/test_pet_stat_item_ui.js
 node tests/js/test_delayed_pet_stat_ui.js
 node tests/js/test_dye_item_ui.js
 node tests/js/test_equipment_enchant_ui.js
+# T1217: this same local Node build also exits139 on the new VM UI suite.
+if [ "$(node -p 'process.platform+":"+process.arch+":"+process.versions.node')" = 'darwin:arm64:24.15.0' ]; then
+ node --no-sparkplug tests/js/test_synergy_upgrade_ui.js
+else
+ node tests/js/test_synergy_upgrade_ui.js
+fi
 node tests/js/test_inventory_transfer_ui.js
 node tests/js/test_inventory_drag_ui.js
 node tests/js/test_equipment_ui.js

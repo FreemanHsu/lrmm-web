@@ -1,0 +1,2 @@
+PASS only1018 fixed 51 columns; expected[49:]= (1, 0) query_bytes= 1565 query_sha256= ebb762aa7243441f64b6899a5feb731fa318844755b2ce4751cc5c66cdf635fb
+PASS T387 exact18-field9004 provider/source and hero mask reuse, prior evidence only

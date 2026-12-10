@@ -1,0 +1,25 @@
+test_request_lock_and_actual_writer_revalidate (test_synergy_upgrade_session.SynergyUpgradeSessionTests.test_request_lock_and_actual_writer_revalidate) ... FAIL
+test_late_cross_kind_preserves_conflict (test_synergy_upgrade_session.SynergyUpgradeSessionTests.test_late_cross_kind_preserves_conflict) ... ok
+
+======================================================================
+FAIL: test_request_lock_and_actual_writer_revalidate (test_synergy_upgrade_session.SynergyUpgradeSessionTests.test_request_lock_and_actual_writer_revalidate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_synergy_upgrade_session.py", line 122, in test_request_lock_and_actual_writer_revalidate
+    else:self.assertEqual((await task)['status'], 'unconfirmed')
+         ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'pending' != 'unconfirmed'
+- pending
++ unconfirmed
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.058s
+
+FAILED (failures=1)

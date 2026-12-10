@@ -1,0 +1,8 @@
+{
+  "command": [
+    "node",
+    "tests/js/test_synergy_upgrade_ui.js"
+  ],
+  "fixture": "var/t1219/model-fixtures.json",
+  "exit_code": 0
+}
