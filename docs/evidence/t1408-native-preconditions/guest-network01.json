@@ -1,0 +1,15 @@
+{
+  "method": "fresh native UI PowerShell read-only",
+  "administrator": false,
+  "mixmaster_process_count": 0,
+  "matching_tcp_connections": 0,
+  "temporary_original_address_present": false,
+  "checked_ports": [
+    22005,
+    21286,
+    20167,
+    20168
+  ],
+  "guest_only_mapping_started": false,
+  "native_capture_started": false
+}

@@ -1,0 +1,1 @@
+First read-only host preflight assumed vmnet8; ifconfig reports that interface does not exist. Stopped before listener reads or mutations. Corrected to discover actual interface containing already verified private target192.168.134.1.
