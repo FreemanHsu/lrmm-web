@@ -4,7 +4,7 @@
 
 ## 操作权与当前运行
 
-当前无游戏或console操作权持有者。T1360唯一NPC267/4000GP/0SP/3lv0学习完成，848→849完整恢复→850正常退出；T1362独审通过。T1364随后唯一固定SELECT核同slot2主人GP/SP及全部五技能共六行，console正常退出、offline850/606源/20pins稳定并released。游戏租约var/t1360-lease01.json、console租约var/t1364-selected-save01-lease.json；有限验收T1370及docs/evidence归档，不重演学习。root仍唯一实服/console执行者，子agent无业务/SQL/服务权限。凭据仅既有私有loader，不输出/入证据。
+当前无游戏或console操作权持有者。T1372唯一固定807配置SELECT已核同22字段及唯一effect5/200/23017，console正常退出、605源/pins/当前offline850稳定并released；未新购入或染色。T1360唯一NPC267/4000GP/0SP/3lv0学习完成，848→849完整恢复→850正常退出；T1362独审通过。T1364随后唯一固定SELECT核同slot2主人GP/SP及全部五技能共六行，console正常退出、offline850/606源/20pins稳定并released。游戏租约var/t1360-lease01.json、console租约var/t1364-selected-save01-lease.json；有限验收T1370及docs/evidence归档，不重演学习。root仍唯一实服/console执行者，子agent无业务/SQL/服务权限。凭据仅既有私有loader，不输出/入证据。
 
 当前自有网关84173、SSH84172、session26917，加载bc78a243，仍仅127.0.0.1:18800与四loopback转发。T1360 fresh核旧网关来源、offline846/无使用者/全部释放后，只正常CtrlC自有session78921；旧两PID结束/五端口空后启动，217后端/274缓存/37HTTP及九能力核同，初始offline847；最新offline850/world pending空/zero zone/last_close849完整login+manager+zone。未启动原客户端被动监听；已有Fusion VM运行，原游戏未启动/登录。已完成本次slot2正常学习登录。证据var/t1360-deployment01.json；PID/epoch后续必须fresh核，不能直接重用。
 
@@ -24,7 +24,7 @@ slot0/arlen1707最后完整845/057/(94,107)，type0/Lv200/XP1965490030347400、G
 
 用户已确认恢复Windows桌面、关闭纸牌且键鼠正常；root随后只读看到桌面和运行窗口。CUA一度输入未生效并报noWindowsAvailable；重置工具绑定后Escape/Return已有可见响应，但最新Windows停在PIN锁屏。已异步请用户仅本机解锁、不发送PIN；等待期间不再操作UI。未执行来宾命令、未启动原游戏/监听或新增登录。解锁后继续fresh来宾IP/进程/EXE与连接条件核查。原vmrun加密密码限制仍在，不读取密码。T1346/47已顺序集成，T1351/52原反例保留；T1350修首65观察竞态及parser字段异常边界，并在现bridge加显式被动模式，未启动监听/原Windows采样。T1353接入审查发现的客户端关闭等待顺序、拒绝异常、空路径退旧模式均已修；根64native/5Standalone有限检查通过，不替代原实测。T1349两条退出静态链已归档，341的B2不能冒充342正常退出或保存ACK。其一次误读system.dat登录配置进入子工具输出已如实通报，未复制内容/指纹到产物或提交，后续禁读禁用。
 
-T1356首次学习3本批已有限完成：T1370验收正常入口、真实四证/4000GP/0SP、取消/硬刷新零重发、849恢复/850退出与T1364六行所选保存。新技能为lv0/0点，不声称施放资格；7首次学习仍欠。T1366已从T089/T090/T099确认807历史普通来源为map111/NPC66，当前继续T1367固定22字段及唯一效果查询准备、T1368复用路线/精确外观前件，未新购入或染色。807现消费provider已实现，购买provider尚缺；当前目录、角色颜色和精确装备资源须另核。第二账号旧问题仍待答，仅隔离多人，可用即优先。
+T1356首次学习3本批已有限完成：T1370验收正常入口、真实四证/4000GP/0SP、取消/硬刷新零重发、849恢复/850退出与T1364六行所选保存。新技能为lv0/0点，不声称施放资格；7首次学习仍欠。T1366已从T089/T090/T099确认807历史普通来源为map111/NPC66，T1372已核同当前22字段及唯一效果，T1368复用路线/精确外观前件已核；T1374购买provider、T1375完整资产守卫、T1376原染色driver有限807模式并行实施，未新购入或染色。807现消费provider已实现，购买provider待集成；当前目录、角色颜色和精确装备资源须另核。第二账号旧问题仍待答，仅隔离多人，可用即优先。
 
 ## 回归、历史与未决
 
