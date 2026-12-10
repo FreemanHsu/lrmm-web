@@ -32,13 +32,13 @@ class RefinedEvasionModelTests(unittest.TestCase):
         expected = dict(profile_id='refined-evasion-stone-877-v1', material_item=877,
                         target_items=[201, 5910], quantity=1, option=4, option_level=1, random=False)
         self.assertEqual(enchant_capability(877), expected)
-        self.assertEqual([p['material_item'] for p in enchant_capabilities()['profiles']], [875, 311, 319, 876, 877, 878, 879])
+        self.assertEqual([p['material_item'] for p in enchant_capabilities()['profiles']], [875, 311, 319, 876, 877, 878, 879, 880])
         public = enchant_capability(877)
         public['target_items'].clear()
         self.assertEqual(enchant_capability(877), expected)
         for count in (1, 2, 999):
             self.assertTrue(ordinary_record(record(877, 17, count), 17, True))
-        for bad in (True, 877.0, '877', 880):
+        for bad in (True, 877.0, '877', 881):
             with self.assertRaises(ValueError):
                 enchant_capability(bad)
         for target in (170, 877, 202):
@@ -192,7 +192,7 @@ class EvasionProvenanceAndPurchaseTests(unittest.TestCase):
         self.assertEqual((p['type'], p['max_count'], p['restrict_type']), (4, 999, 326))
         p['configuration']['idx'] = 878
         self.assertEqual(ordinary_purchase_profile(877)['configuration']['idx'], 877)
-        for bad in (True, 877.0, '877', 880):
+        for bad in (True, 877.0, '877', 881):
             self.assertIsNone(ordinary_purchase_profile(bad))
 
     def test_old_four_capabilities_and_purchase_objects_unchanged(self):
@@ -203,7 +203,7 @@ class EvasionProvenanceAndPurchaseTests(unittest.TestCase):
             return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
         self.assertEqual(digest({'profiles': enchant_capabilities()['profiles'][:4]}),
                          '9aafb85cc3c2d6458ddf9aac6f59568395c472dc59843e30c7b4debbfa38d49e')
-        self.assertEqual(digest({k: v for k, v in profiles().items() if k not in ('877','878','879')}),
+        self.assertEqual(digest({k: v for k, v in profiles().items() if k not in ('877','878','879','880')}),
                          'd43ccc5891e94fa1b7b6a10dabf1e21ffc17dff876068536982e6f80a90d8965')
         self.assertEqual(enchant_capability(), enchant_capability(875))
 
