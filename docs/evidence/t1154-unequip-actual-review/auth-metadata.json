@@ -1,0 +1,479 @@
+[
+  {
+    "id": 5,
+    "type": "phase",
+    "epoch": 792,
+    "bridge_ms": 2294315456.558208,
+    "phase": "login",
+    "retry": 0
+  },
+  {
+    "id": 7,
+    "type": "protocol",
+    "epoch": 792,
+    "bridge_ms": 2294315459.325833,
+    "direction": "send",
+    "role": "login",
+    "opcode": 10,
+    "bytes": 5
+  },
+  {
+    "id": 8,
+    "type": "protocol",
+    "epoch": 792,
+    "bridge_ms": 2294315483.479166,
+    "direction": "receive",
+    "role": "login",
+    "opcode": 11,
+    "bytes": 1
+  },
+  {
+    "id": 9,
+    "type": "protocol",
+    "epoch": 792,
+    "bridge_ms": 2294315483.811958,
+    "direction": "send",
+    "role": "login",
+    "opcode": 21,
+    "bytes": 55
+  },
+  {
+    "id": 10,
+    "type": "protocol",
+    "epoch": 792,
+    "bridge_ms": 2294315509.56525,
+    "direction": "receive",
+    "role": "login",
+    "opcode": 22,
+    "bytes": 41
+  },
+  {
+    "id": 11,
+    "type": "protocol",
+    "epoch": 792,
+    "bridge_ms": 2294315509.889666,
+    "direction": "send",
+    "role": "login",
+    "opcode": 27,
+    "bytes": 2
+  },
+  {
+    "id": 12,
+    "type": "protocol",
+    "epoch": 792,
+    "bridge_ms": 2294315513.595333,
+    "direction": "receive",
+    "role": "login",
+    "opcode": 28,
+    "bytes": 9
+  },
+  {
+    "id": 17,
+    "type": "phase",
+    "epoch": 792,
+    "bridge_ms": 2294315514.506333,
+    "phase": "characters",
+    "retry": 0
+  },
+  {
+    "id": 18,
+    "type": "protocol",
+    "epoch": 792,
+    "bridge_ms": 2294315515.223041,
+    "direction": "send",
+    "role": "manager",
+    "opcode": 0,
+    "bytes": 45
+  },
+  {
+    "id": 19,
+    "type": "protocol",
+    "epoch": 792,
+    "bridge_ms": 2294315546.616333,
+    "direction": "receive",
+    "role": "manager",
+    "opcode": 7,
+    "bytes": 7
+  },
+  {
+    "id": 20,
+    "type": "protocol",
+    "epoch": 792,
+    "bridge_ms": 2294315557.782791,
+    "direction": "receive",
+    "role": "manager",
+    "opcode": 0,
+    "bytes": 2
+  },
+  {
+    "id": 21,
+    "type": "login_status",
+    "epoch": 792,
+    "bridge_ms": 2294315558.020416,
+    "stage": "manager_auth",
+    "shape": "valid",
+    "result": 1
+  },
+  {
+    "id": 22,
+    "type": "protocol",
+    "epoch": 792,
+    "bridge_ms": 2294315558.126541,
+    "direction": "send",
+    "role": "manager",
+    "opcode": 2,
+    "bytes": 1
+  },
+  {
+    "id": 23,
+    "type": "protocol",
+    "epoch": 792,
+    "bridge_ms": 2294315583.294916,
+    "direction": "receive",
+    "role": "manager",
+    "opcode": 2,
+    "bytes": 82
+  },
+  {
+    "id": 28,
+    "type": "phase",
+    "epoch": 792,
+    "bridge_ms": 2294315584.530208,
+    "phase": "selecting",
+    "retry": 0
+  },
+  {
+    "id": 30,
+    "type": "protocol",
+    "epoch": 792,
+    "bridge_ms": 2294315599.819958,
+    "direction": "receive",
+    "role": "manager",
+    "opcode": 9,
+    "bytes": 5
+  },
+  {
+    "id": 32,
+    "type": "protocol",
+    "epoch": 792,
+    "bridge_ms": 2294315801.954291,
+    "direction": "send",
+    "role": "manager",
+    "opcode": 6,
+    "bytes": 15
+  },
+  {
+    "id": 33,
+    "type": "protocol",
+    "epoch": 792,
+    "bridge_ms": 2294315825.209208,
+    "direction": "receive",
+    "role": "manager",
+    "opcode": 6,
+    "bytes": 13
+  },
+  {
+    "id": 39,
+    "type": "phase",
+    "epoch": 792,
+    "bridge_ms": 2294315826.131333,
+    "phase": "entering",
+    "retry": 0
+  },
+  {
+    "id": 40,
+    "type": "protocol",
+    "epoch": 792,
+    "bridge_ms": 2294315834.459666,
+    "direction": "receive",
+    "role": "zone",
+    "opcode": 101,
+    "bytes": 1
+  },
+  {
+    "id": 41,
+    "type": "protocol",
+    "epoch": 792,
+    "bridge_ms": 2294315834.757375,
+    "direction": "send",
+    "role": "zone",
+    "opcode": 100,
+    "bytes": 22
+  },
+  {
+    "id": 42,
+    "type": "protocol",
+    "epoch": 792,
+    "bridge_ms": 2294316376.436291,
+    "direction": "receive",
+    "role": "zone",
+    "opcode": 102,
+    "bytes": 122
+  },
+  {
+    "id": 75,
+    "type": "protocol",
+    "epoch": 792,
+    "bridge_ms": 2294316423.698333,
+    "direction": "send",
+    "role": "zone",
+    "opcode": 105,
+    "bytes": 1
+  },
+  {
+    "id": 77,
+    "type": "phase",
+    "epoch": 792,
+    "bridge_ms": 2294316428.363166,
+    "phase": "online",
+    "retry": 0
+  },
+  {
+    "id": 95,
+    "type": "phase",
+    "epoch": 792,
+    "bridge_ms": 2294320060.722666,
+    "phase": "reconnecting",
+    "retry": 0,
+    "reason": "Requested authoritative position resync"
+  },
+  {
+    "id": 100,
+    "type": "phase",
+    "epoch": 792,
+    "bridge_ms": 2294320061.683,
+    "phase": "reconnecting",
+    "retry": 1,
+    "reason": "IncompleteReadError",
+    "attempt": 1
+  },
+  {
+    "id": 105,
+    "type": "phase",
+    "epoch": 793,
+    "bridge_ms": 2294321100.9585,
+    "phase": "login",
+    "retry": 1
+  },
+  {
+    "id": 106,
+    "type": "protocol",
+    "epoch": 793,
+    "bridge_ms": 2294321101.603583,
+    "direction": "send",
+    "role": "login",
+    "opcode": 10,
+    "bytes": 5
+  },
+  {
+    "id": 107,
+    "type": "protocol",
+    "epoch": 793,
+    "bridge_ms": 2294321116.39325,
+    "direction": "receive",
+    "role": "login",
+    "opcode": 11,
+    "bytes": 1
+  },
+  {
+    "id": 108,
+    "type": "protocol",
+    "epoch": 793,
+    "bridge_ms": 2294321116.654708,
+    "direction": "send",
+    "role": "login",
+    "opcode": 21,
+    "bytes": 55
+  },
+  {
+    "id": 109,
+    "type": "protocol",
+    "epoch": 793,
+    "bridge_ms": 2294321144.543541,
+    "direction": "receive",
+    "role": "login",
+    "opcode": 22,
+    "bytes": 41
+  },
+  {
+    "id": 110,
+    "type": "protocol",
+    "epoch": 793,
+    "bridge_ms": 2294321144.825958,
+    "direction": "send",
+    "role": "login",
+    "opcode": 27,
+    "bytes": 2
+  },
+  {
+    "id": 111,
+    "type": "protocol",
+    "epoch": 793,
+    "bridge_ms": 2294321152.115375,
+    "direction": "receive",
+    "role": "login",
+    "opcode": 28,
+    "bytes": 9
+  },
+  {
+    "id": 116,
+    "type": "phase",
+    "epoch": 793,
+    "bridge_ms": 2294321152.9465,
+    "phase": "characters",
+    "retry": 1
+  },
+  {
+    "id": 117,
+    "type": "protocol",
+    "epoch": 793,
+    "bridge_ms": 2294321153.436541,
+    "direction": "send",
+    "role": "manager",
+    "opcode": 0,
+    "bytes": 45
+  },
+  {
+    "id": 118,
+    "type": "protocol",
+    "epoch": 793,
+    "bridge_ms": 2294321186.394,
+    "direction": "receive",
+    "role": "manager",
+    "opcode": 7,
+    "bytes": 7
+  },
+  {
+    "id": 119,
+    "type": "protocol",
+    "epoch": 793,
+    "bridge_ms": 2294321203.861208,
+    "direction": "receive",
+    "role": "manager",
+    "opcode": 0,
+    "bytes": 2
+  },
+  {
+    "id": 120,
+    "type": "login_status",
+    "epoch": 793,
+    "bridge_ms": 2294321204.077125,
+    "stage": "manager_auth",
+    "shape": "valid",
+    "result": 1
+  },
+  {
+    "id": 121,
+    "type": "protocol",
+    "epoch": 793,
+    "bridge_ms": 2294321204.172666,
+    "direction": "send",
+    "role": "manager",
+    "opcode": 2,
+    "bytes": 1
+  },
+  {
+    "id": 122,
+    "type": "protocol",
+    "epoch": 793,
+    "bridge_ms": 2294321221.559416,
+    "direction": "receive",
+    "role": "manager",
+    "opcode": 2,
+    "bytes": 82
+  },
+  {
+    "id": 123,
+    "type": "protocol",
+    "epoch": 793,
+    "bridge_ms": 2294321222.307583,
+    "direction": "send",
+    "role": "manager",
+    "opcode": 6,
+    "bytes": 15
+  },
+  {
+    "id": 124,
+    "type": "protocol",
+    "epoch": 793,
+    "bridge_ms": 2294321225.65325,
+    "direction": "receive",
+    "role": "manager",
+    "opcode": 9,
+    "bytes": 5
+  },
+  {
+    "id": 125,
+    "type": "protocol",
+    "epoch": 793,
+    "bridge_ms": 2294321244.783041,
+    "direction": "receive",
+    "role": "manager",
+    "opcode": 6,
+    "bytes": 13
+  },
+  {
+    "id": 130,
+    "type": "phase",
+    "epoch": 793,
+    "bridge_ms": 2294321245.537208,
+    "phase": "entering",
+    "retry": 1
+  },
+  {
+    "id": 131,
+    "type": "protocol",
+    "epoch": 793,
+    "bridge_ms": 2294321264.245666,
+    "direction": "receive",
+    "role": "zone",
+    "opcode": 101,
+    "bytes": 1
+  },
+  {
+    "id": 132,
+    "type": "protocol",
+    "epoch": 793,
+    "bridge_ms": 2294321264.561958,
+    "direction": "send",
+    "role": "zone",
+    "opcode": 100,
+    "bytes": 22
+  },
+  {
+    "id": 133,
+    "type": "protocol",
+    "epoch": 793,
+    "bridge_ms": 2294321755.315958,
+    "direction": "receive",
+    "role": "zone",
+    "opcode": 102,
+    "bytes": 122
+  },
+  {
+    "id": 161,
+    "type": "protocol",
+    "epoch": 793,
+    "bridge_ms": 2294321807.956666,
+    "direction": "send",
+    "role": "zone",
+    "opcode": 105,
+    "bytes": 1
+  },
+  {
+    "id": 163,
+    "type": "phase",
+    "epoch": 793,
+    "bridge_ms": 2294321811.935791,
+    "phase": "online",
+    "retry": 1
+  },
+  {
+    "id": 170,
+    "type": "phase",
+    "epoch": 794,
+    "bridge_ms": 2294322525.33675,
+    "phase": "offline",
+    "retry": 1
+  }
+]

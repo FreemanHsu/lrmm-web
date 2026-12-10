@@ -1,0 +1,4182 @@
+{
+  "status": "finite_actual_unequip_independently_verified",
+  "input_sha256": {
+    "var/t1149-actual01/report.json": "b946f575ce59deb59a1cb1244f2cf207d2bc47fe03ce60511b00e47d4166282b",
+    "var/t1149-actual01/packets.ndjson": "d4aebd9a3c6d0cc6540f5a131d8d78ceeb8ab2027048b33dc9921dff467bda22",
+    "var/t1149-actual01/root-audit.json": "ebf48694f44eb0db4fc6b99616257d57d2f64d3799d53623367514597d77decc",
+    "var/t1149-runtime01.json": "d6a3a86d19552e40b9b7d02007580d4dcf4be5e19afc635f0864f4772604956b",
+    "var/t1149-lease01-active.json": "a7b7e8a4b9b90b9a6122896a477c34213b279c9c42d1d48b45e0f5870e44c75d",
+    "var/t1149-lease01.json": "cc595afa1f7f4f5e16cfdee8decf0494d2ce22364ae9114cb2f9239368d69373",
+    "var/t1149-offline-after01.json": "11c84c2e91ad61a121189d080089c5dec29ce2404c90baa074b737699e129378",
+    "var/t1149_audit01.py": "283f4245940c38d13595223d26d2a9057cb3554d734f89628dc7c0c52da51a27",
+    "var/t1149-source-freeze01.json": "f0d43e2fd5358b585ef9064b501efa9e142ff6daa8796011018ed0ebbb6af561",
+    "var/t1149_root_runner01.py": "b1c98870a6ac67fbe27942bf4314e36146bcdf0f6b8e267537eaec37704efb7b",
+    "var/t1149_root_assets.py": "e7dc57b14353c964552179f20a82bfdcbbcc2b7cda4b6608d371cc6895d747e6",
+    "var/t1150-deployment01.json": "b9088580ca0782eca8059e1141357ec9dee6faebecdc5d59dad34bf6cbd69247"
+  },
+  "execution_source_count": 344,
+  "source_disk_matches": true,
+  "loaded_backend_commit_bytes_verified_count": 212,
+  "saved_sse_matches_original_journal": true,
+  "source_commit": "b0ee2b6dc2549160e04e55e96a6c702aa3777ead",
+  "commit_bytes_verified_count": 328,
+  "frozen_untracked_sources": [
+    "var/t1060_root_runner.py",
+    "var/t1060_root_runner_before_t1068.py",
+    "var/t1082_observe_slot2.py",
+    "var/t1084_self_cast_root.py",
+    "var/t1091_metadata.py",
+    "var/t1149_root_assets.py",
+    "var/t1149_root_runner01.py",
+    "web/animations.js",
+    "web/avatar-assets.js",
+    "web/effect-assets.js",
+    "web/game-catalog.js",
+    "web/gameplay-assets.js",
+    "web/npc-assets.js",
+    "web/npc-marked-assets.js",
+    "web/runtime-calibration.js",
+    "web/world-data.js"
+  ],
+  "loaded_backend_commit": "b129fe504e07c2d638bac604ba47810ee06bd899",
+  "requests": [
+    "/api/login",
+    "/api/characters/select",
+    "/api/pets/equipment/unequip",
+    "/api/resync",
+    "/api/logout"
+  ],
+  "epoch_chain": [
+    791,
+    792,
+    793,
+    794
+  ],
+  "execution_seconds": 9.442392,
+  "raw_rows": 34,
+  "raw_opcode_counts": {
+    "792": {
+      "66": 1,
+      "43": 1,
+      "67": 8,
+      "68": 1,
+      "4a": 1,
+      "46": 2,
+      "44": 1,
+      "85": 1,
+      "bc": 2,
+      "4c": 1
+    },
+    "793": {
+      "66": 1,
+      "43": 1,
+      "67": 8,
+      "68": 1,
+      "4a": 1,
+      "46": 2,
+      "44": 1
+    }
+  },
+  "actual_packets": [
+    {
+      "epoch": 792,
+      "received_ms": 2294317621.846166,
+      "data": "8511017d0e01000000a08c00000000"
+    },
+    {
+      "epoch": 792,
+      "received_ms": 2294317625.123166,
+      "data": "bc0f0000e500d600f400e5002a002a0087003704bc015d78ef005d78ef0000"
+    },
+    {
+      "epoch": 792,
+      "received_ms": 2294317628.757958,
+      "data": "4c01050000"
+    },
+    {
+      "epoch": 792,
+      "received_ms": 2294317632.33,
+      "data": "bc0f0000e500d600f400e5002a002a0087003704bc015d78ef005d78ef0000"
+    }
+  ],
+  "inventory_differences": [
+    {
+      "group": "pocket",
+      "slot": "0",
+      "changes": {
+        "duration": [
+          2124178,
+          2124173
+        ]
+      }
+    },
+    {
+      "group": "pocket",
+      "slot": "3",
+      "changes": {
+        "duration": [
+          828179,
+          828174
+        ]
+      }
+    },
+    {
+      "group": "pocket",
+      "slot": "4",
+      "changes": {
+        "duration": [
+          828179,
+          828174
+        ]
+      }
+    },
+    {
+      "group": "pocket",
+      "slot": "7",
+      "changes": {
+        "duration": [
+          2124179,
+          2124174
+        ]
+      }
+    },
+    {
+      "group": "pocket",
+      "slot": "8",
+      "changes": {
+        "duration": [
+          741779,
+          741774
+        ]
+      }
+    },
+    {
+      "group": "pocket",
+      "slot": "12",
+      "changes": {
+        "duration": [
+          2124179,
+          2124174
+        ]
+      }
+    },
+    {
+      "group": "equipment",
+      "slot": "1",
+      "changes": {
+        "duration": [
+          2576534,
+          2576530
+        ]
+      }
+    },
+    {
+      "group": "equipment",
+      "slot": "3",
+      "changes": {
+        "duration": [
+          2576608,
+          2576604
+        ]
+      }
+    },
+    {
+      "group": "equipment",
+      "slot": "11",
+      "changes": {
+        "duration": [
+          30444,
+          30440
+        ]
+      }
+    }
+  ],
+  "full_rebuilt_proof": {
+    "receipt": {
+      "kind": "pet_equipment_unequip",
+      "request_id": "e64d1ab3-7a8b-4031-9acd-e44b2ece7e3d",
+      "epoch": 792,
+      "entry_generation": 4,
+      "pocket_slot": 5,
+      "equipment_slot": 0,
+      "source_generation": 6,
+      "profile_id": "t1128-cb6dc580d33386d5a5705e5a10543180d19fdb525d9c43314c4404972cc4da1f",
+      "expected_pet": {
+        "storage": 1,
+        "slot": 5,
+        "resource": 1318,
+        "name": "樱子",
+        "level": 200,
+        "budget": 3,
+        "stats": [
+          0,
+          229,
+          214,
+          244,
+          229,
+          42,
+          42,
+          135,
+          1079,
+          444,
+          30813,
+          239,
+          30813,
+          239
+        ],
+        "sex": 0,
+        "variant": 0,
+        "record91": 0,
+        "experience": "1965491745603608",
+        "base_experience": "1965490000000000",
+        "next_experience": "2873170000000000",
+        "hp": 30813,
+        "max_hp": 30813,
+        "synergy": 0,
+        "equipment_slots": 3,
+        "equipment_items": [
+          3709,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          36000,
+          0,
+          0
+        ],
+        "generation": 6,
+        "origin": {
+          "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+          "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+          "storage": 1,
+          "slot": 5
+        },
+        "projection_revision": 0,
+        "provenance": "packet",
+        "stats_current": true,
+        "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+        "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465"
+      },
+      "expected_bag_slot": 17,
+      "item": 3709,
+      "duration": 36000,
+      "status": "confirmed",
+      "inventory_observed": true,
+      "stats_before_observed": true,
+      "removal_observed": true,
+      "stats_after_observed": true,
+      "partial_observed": false,
+      "hidden_source_fields_verified": false,
+      "observations": {
+        "inventory": {
+          "sequence": 16,
+          "item": {
+            "slot": 17,
+            "item": 3709,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 36000,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "stats_before": {
+          "sequence": 17,
+          "stats": [
+            0,
+            229,
+            214,
+            244,
+            229,
+            42,
+            42,
+            135,
+            1079,
+            444,
+            30813,
+            239,
+            30813,
+            239
+          ],
+          "synergy": 0
+        },
+        "removal": {
+          "sequence": 18,
+          "storage": 1,
+          "slot": 5,
+          "equipment_slot": 0,
+          "reason": 0
+        },
+        "stats_after": {
+          "sequence": 19,
+          "stats": [
+            0,
+            229,
+            214,
+            244,
+            229,
+            42,
+            42,
+            135,
+            1079,
+            444,
+            30813,
+            239,
+            30813,
+            239
+          ],
+          "synergy": 0
+        },
+        "rejection": null
+      }
+    },
+    "raw_packets": [
+      {
+        "epoch": 792,
+        "received_ms": 2294317621.846166,
+        "data": "8511017d0e01000000a08c00000000"
+      },
+      {
+        "epoch": 792,
+        "received_ms": 2294317625.123166,
+        "data": "bc0f0000e500d600f400e5002a002a0087003704bc015d78ef005d78ef0000"
+      },
+      {
+        "epoch": 792,
+        "received_ms": 2294317628.757958,
+        "data": "4c01050000"
+      },
+      {
+        "epoch": 792,
+        "received_ms": 2294317632.33,
+        "data": "bc0f0000e500d600f400e5002a002a0087003704bc015d78ef005d78ef0000"
+      }
+    ],
+    "sse_bindings": [
+      {
+        "id": 79,
+        "type": "inventory_delta",
+        "bridge_ms": 2294317622.317166,
+        "epoch": 792,
+        "slot": 17,
+        "item": {
+          "slot": 17,
+          "item": 3709,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 36000,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "before": null
+      },
+      {
+        "id": 82,
+        "type": "owner_pets",
+        "bridge_ms": 2294317625.720083,
+        "epoch": 792,
+        "revision": 9,
+        "pets": {
+          "1:0": {
+            "storage": 1,
+            "slot": 0,
+            "resource": 543,
+            "name": "卡鲁昆",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              13086,
+              211,
+              65535,
+              211
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965490000000000",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 13086,
+            "max_hp": 65535,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              3709,
+              3709,
+              3709
+            ],
+            "equipment_durations": [
+              35046,
+              35046,
+              35046
+            ],
+            "generation": 1,
+            "origin": {
+              "record_hex": "01001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a008700370492011e33d300ffffd3000500000000000000000000037d0ee68800007d0ee68800007d0ee6880000",
+              "raw_hash": "d3011f7f2bf01f2eaebe2488768e58e0bf74984da73eba44bc7eeb1d7957057a",
+              "storage": 1,
+              "slot": 0
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "01001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a008700370492011e33d300ffffd3000500000000000000000000037d0ee68800007d0ee68800007d0ee6880000",
+            "raw_hash": "d3011f7f2bf01f2eaebe2488768e58e0bf74984da73eba44bc7eeb1d7957057a"
+          },
+          "1:1": {
+            "storage": 1,
+            "slot": 1,
+            "resource": 543,
+            "name": "卡鲁昆",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              8848,
+              104,
+              65535,
+              211
+            ],
+            "sex": 1,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965490000000000",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 8848,
+            "max_hp": 65535,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              3709,
+              3709,
+              3709
+            ],
+            "equipment_durations": [
+              35823,
+              35823,
+              35823
+            ],
+            "generation": 2,
+            "origin": {
+              "record_hex": "01011f02bfa8c2b3c0a50000000000000000000000000000000000000001000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920190226800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000",
+              "raw_hash": "30d4eb08da47433c0c66a7e88d6459a8590b757db60e0e738fe3031c083a136b",
+              "storage": 1,
+              "slot": 1
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "01011f02bfa8c2b3c0a50000000000000000000000000000000000000001000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920190226800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000",
+            "raw_hash": "30d4eb08da47433c0c66a7e88d6459a8590b757db60e0e738fe3031c083a136b"
+          },
+          "1:2": {
+            "storage": 1,
+            "slot": 2,
+            "resource": 543,
+            "name": "卡鲁昆",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              6208,
+              104,
+              65535,
+              211
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965490000000000",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 6208,
+            "max_hp": 65535,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              3709,
+              3709,
+              3709
+            ],
+            "equipment_durations": [
+              35822,
+              35822,
+              35822
+            ],
+            "generation": 3,
+            "origin": {
+              "record_hex": "01021f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920140186800ffffd3000500000000000000000000037d0eee8b00007d0eee8b00007d0eee8b0000",
+              "raw_hash": "7044e7c75897f2f1cebffa682746e46e50dc4ee45a89987c4de164ef723a310c",
+              "storage": 1,
+              "slot": 2
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "01021f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920140186800ffffd3000500000000000000000000037d0eee8b00007d0eee8b00007d0eee8b0000",
+            "raw_hash": "7044e7c75897f2f1cebffa682746e46e50dc4ee45a89987c4de164ef723a310c"
+          },
+          "1:3": {
+            "storage": 1,
+            "slot": 3,
+            "resource": 419,
+            "name": "雪地狮",
+            "level": 106,
+            "budget": 3,
+            "stats": [
+              0,
+              183,
+              98,
+              283,
+              199,
+              24,
+              24,
+              41,
+              205,
+              147,
+              5006,
+              209,
+              5006,
+              209
+            ],
+            "sex": 0,
+            "variant": 1,
+            "record91": 0,
+            "experience": "612765006",
+            "base_experience": "612765006",
+            "next_experience": "641394546",
+            "hp": 5006,
+            "max_hp": 5006,
+            "synergy": 0,
+            "equipment_slots": 0,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 4,
+            "origin": {
+              "record_hex": "0103a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000b70062001b01c700180018002900cd0093008e13d1008e13d100050000000000000000000000000000000000000000000000000000000000",
+              "raw_hash": "0dc79efc9194d986c35c268427305b601e5f22552ca1b5b8181d5ad375853ef4",
+              "storage": 1,
+              "slot": 3
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "0103a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000b70062001b01c700180018002900cd0093008e13d1008e13d100050000000000000000000000000000000000000000000000000000000000",
+            "raw_hash": "0dc79efc9194d986c35c268427305b601e5f22552ca1b5b8181d5ad375853ef4"
+          },
+          "1:4": {
+            "storage": 1,
+            "slot": 4,
+            "resource": 419,
+            "name": "雪地狮",
+            "level": 106,
+            "budget": 3,
+            "stats": [
+              0,
+              197,
+              104,
+              274,
+              287,
+              24,
+              24,
+              41,
+              205,
+              41,
+              5382,
+              297,
+              5382,
+              297
+            ],
+            "sex": 0,
+            "variant": 1,
+            "record91": 0,
+            "experience": "612765006",
+            "base_experience": "612765006",
+            "next_experience": "641394546",
+            "hp": 5382,
+            "max_hp": 5382,
+            "synergy": 0,
+            "equipment_slots": 0,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 5,
+            "origin": {
+              "record_hex": "0104a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000c500680012011f01180018002900cd0029000615290106152901040000000000000000000000000000000000000000000000000000000000",
+              "raw_hash": "40e484dc6a480d59a757a061729a63c338a234dfff65ed98c5febe372d07077f",
+              "storage": 1,
+              "slot": 4
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "0104a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000c500680012011f01180018002900cd0029000615290106152901040000000000000000000000000000000000000000000000000000000000",
+            "raw_hash": "40e484dc6a480d59a757a061729a63c338a234dfff65ed98c5febe372d07077f"
+          },
+          "1:5": {
+            "storage": 1,
+            "slot": 5,
+            "resource": 1318,
+            "name": "樱子",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745603608",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 30813,
+            "max_hp": 30813,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              3709,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              36000,
+              0,
+              0
+            ],
+            "generation": 6,
+            "origin": {
+              "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+              "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+              "storage": 1,
+              "slot": 5
+            },
+            "projection_revision": 1,
+            "provenance": "pocket_stats",
+            "stats_current": true,
+            "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+            "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465"
+          },
+          "1:6": {
+            "storage": 1,
+            "slot": 6,
+            "resource": 2035,
+            "name": "异次元简",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              499,
+              349,
+              649,
+              499,
+              42,
+              42,
+              135,
+              1079,
+              849,
+              65535,
+              509,
+              65535,
+              509
+            ],
+            "sex": 1,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745605408",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 65535,
+            "max_hp": 65535,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 7,
+            "origin": {
+              "record_hex": "0106f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000",
+              "raw_hash": "b45e363bd20da9b61e40eee3d175d142fc81883db9482fc5101f7cc4673eec61",
+              "storage": 1,
+              "slot": 6
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "0106f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000",
+            "raw_hash": "b45e363bd20da9b61e40eee3d175d142fc81883db9482fc5101f7cc4673eec61"
+          },
+          "1:7": {
+            "storage": 1,
+            "slot": 7,
+            "resource": 2034,
+            "name": "异次元波伊",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              499,
+              349,
+              649,
+              499,
+              42,
+              42,
+              135,
+              1079,
+              849,
+              65535,
+              509,
+              65535,
+              509
+            ],
+            "sex": 1,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745605408",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 65535,
+            "max_hp": 65535,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 8,
+            "origin": {
+              "record_hex": "0107f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000",
+              "raw_hash": "59f70b14409cac93fd83aead6b4cc68515744cf434b4b5d0f33c5e96c1811ad3",
+              "storage": 1,
+              "slot": 7
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "0107f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000",
+            "raw_hash": "59f70b14409cac93fd83aead6b4cc68515744cf434b4b5d0f33c5e96c1811ad3"
+          }
+        },
+        "opcode": 188,
+        "sequence": 17,
+        "received_ms": 2294317625.123166,
+        "actors_added": [],
+        "actors_removed": [],
+        "pending_cancelled_slots": []
+      },
+      {
+        "id": 84,
+        "type": "owner_pets",
+        "bridge_ms": 2294317629.353958,
+        "epoch": 792,
+        "revision": 10,
+        "pets": {
+          "1:0": {
+            "storage": 1,
+            "slot": 0,
+            "resource": 543,
+            "name": "卡鲁昆",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              13086,
+              211,
+              65535,
+              211
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965490000000000",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 13086,
+            "max_hp": 65535,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              3709,
+              3709,
+              3709
+            ],
+            "equipment_durations": [
+              35046,
+              35046,
+              35046
+            ],
+            "generation": 1,
+            "origin": {
+              "record_hex": "01001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a008700370492011e33d300ffffd3000500000000000000000000037d0ee68800007d0ee68800007d0ee6880000",
+              "raw_hash": "d3011f7f2bf01f2eaebe2488768e58e0bf74984da73eba44bc7eeb1d7957057a",
+              "storage": 1,
+              "slot": 0
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "01001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a008700370492011e33d300ffffd3000500000000000000000000037d0ee68800007d0ee68800007d0ee6880000",
+            "raw_hash": "d3011f7f2bf01f2eaebe2488768e58e0bf74984da73eba44bc7eeb1d7957057a"
+          },
+          "1:1": {
+            "storage": 1,
+            "slot": 1,
+            "resource": 543,
+            "name": "卡鲁昆",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              8848,
+              104,
+              65535,
+              211
+            ],
+            "sex": 1,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965490000000000",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 8848,
+            "max_hp": 65535,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              3709,
+              3709,
+              3709
+            ],
+            "equipment_durations": [
+              35823,
+              35823,
+              35823
+            ],
+            "generation": 2,
+            "origin": {
+              "record_hex": "01011f02bfa8c2b3c0a50000000000000000000000000000000000000001000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920190226800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000",
+              "raw_hash": "30d4eb08da47433c0c66a7e88d6459a8590b757db60e0e738fe3031c083a136b",
+              "storage": 1,
+              "slot": 1
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "01011f02bfa8c2b3c0a50000000000000000000000000000000000000001000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920190226800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000",
+            "raw_hash": "30d4eb08da47433c0c66a7e88d6459a8590b757db60e0e738fe3031c083a136b"
+          },
+          "1:2": {
+            "storage": 1,
+            "slot": 2,
+            "resource": 543,
+            "name": "卡鲁昆",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              6208,
+              104,
+              65535,
+              211
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965490000000000",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 6208,
+            "max_hp": 65535,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              3709,
+              3709,
+              3709
+            ],
+            "equipment_durations": [
+              35822,
+              35822,
+              35822
+            ],
+            "generation": 3,
+            "origin": {
+              "record_hex": "01021f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920140186800ffffd3000500000000000000000000037d0eee8b00007d0eee8b00007d0eee8b0000",
+              "raw_hash": "7044e7c75897f2f1cebffa682746e46e50dc4ee45a89987c4de164ef723a310c",
+              "storage": 1,
+              "slot": 2
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "01021f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920140186800ffffd3000500000000000000000000037d0eee8b00007d0eee8b00007d0eee8b0000",
+            "raw_hash": "7044e7c75897f2f1cebffa682746e46e50dc4ee45a89987c4de164ef723a310c"
+          },
+          "1:3": {
+            "storage": 1,
+            "slot": 3,
+            "resource": 419,
+            "name": "雪地狮",
+            "level": 106,
+            "budget": 3,
+            "stats": [
+              0,
+              183,
+              98,
+              283,
+              199,
+              24,
+              24,
+              41,
+              205,
+              147,
+              5006,
+              209,
+              5006,
+              209
+            ],
+            "sex": 0,
+            "variant": 1,
+            "record91": 0,
+            "experience": "612765006",
+            "base_experience": "612765006",
+            "next_experience": "641394546",
+            "hp": 5006,
+            "max_hp": 5006,
+            "synergy": 0,
+            "equipment_slots": 0,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 4,
+            "origin": {
+              "record_hex": "0103a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000b70062001b01c700180018002900cd0093008e13d1008e13d100050000000000000000000000000000000000000000000000000000000000",
+              "raw_hash": "0dc79efc9194d986c35c268427305b601e5f22552ca1b5b8181d5ad375853ef4",
+              "storage": 1,
+              "slot": 3
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "0103a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000b70062001b01c700180018002900cd0093008e13d1008e13d100050000000000000000000000000000000000000000000000000000000000",
+            "raw_hash": "0dc79efc9194d986c35c268427305b601e5f22552ca1b5b8181d5ad375853ef4"
+          },
+          "1:4": {
+            "storage": 1,
+            "slot": 4,
+            "resource": 419,
+            "name": "雪地狮",
+            "level": 106,
+            "budget": 3,
+            "stats": [
+              0,
+              197,
+              104,
+              274,
+              287,
+              24,
+              24,
+              41,
+              205,
+              41,
+              5382,
+              297,
+              5382,
+              297
+            ],
+            "sex": 0,
+            "variant": 1,
+            "record91": 0,
+            "experience": "612765006",
+            "base_experience": "612765006",
+            "next_experience": "641394546",
+            "hp": 5382,
+            "max_hp": 5382,
+            "synergy": 0,
+            "equipment_slots": 0,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 5,
+            "origin": {
+              "record_hex": "0104a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000c500680012011f01180018002900cd0029000615290106152901040000000000000000000000000000000000000000000000000000000000",
+              "raw_hash": "40e484dc6a480d59a757a061729a63c338a234dfff65ed98c5febe372d07077f",
+              "storage": 1,
+              "slot": 4
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "0104a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000c500680012011f01180018002900cd0029000615290106152901040000000000000000000000000000000000000000000000000000000000",
+            "raw_hash": "40e484dc6a480d59a757a061729a63c338a234dfff65ed98c5febe372d07077f"
+          },
+          "1:5": {
+            "storage": 1,
+            "slot": 5,
+            "resource": 1318,
+            "name": "樱子",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745603608",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 30813,
+            "max_hp": 30813,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 6,
+            "origin": {
+              "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+              "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+              "storage": 1,
+              "slot": 5
+            },
+            "projection_revision": 2,
+            "provenance": "equipment_removal",
+            "stats_current": true,
+            "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+            "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465"
+          },
+          "1:6": {
+            "storage": 1,
+            "slot": 6,
+            "resource": 2035,
+            "name": "异次元简",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              499,
+              349,
+              649,
+              499,
+              42,
+              42,
+              135,
+              1079,
+              849,
+              65535,
+              509,
+              65535,
+              509
+            ],
+            "sex": 1,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745605408",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 65535,
+            "max_hp": 65535,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 7,
+            "origin": {
+              "record_hex": "0106f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000",
+              "raw_hash": "b45e363bd20da9b61e40eee3d175d142fc81883db9482fc5101f7cc4673eec61",
+              "storage": 1,
+              "slot": 6
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "0106f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000",
+            "raw_hash": "b45e363bd20da9b61e40eee3d175d142fc81883db9482fc5101f7cc4673eec61"
+          },
+          "1:7": {
+            "storage": 1,
+            "slot": 7,
+            "resource": 2034,
+            "name": "异次元波伊",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              499,
+              349,
+              649,
+              499,
+              42,
+              42,
+              135,
+              1079,
+              849,
+              65535,
+              509,
+              65535,
+              509
+            ],
+            "sex": 1,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745605408",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 65535,
+            "max_hp": 65535,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 8,
+            "origin": {
+              "record_hex": "0107f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000",
+              "raw_hash": "59f70b14409cac93fd83aead6b4cc68515744cf434b4b5d0f33c5e96c1811ad3",
+              "storage": 1,
+              "slot": 7
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "0107f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000",
+            "raw_hash": "59f70b14409cac93fd83aead6b4cc68515744cf434b4b5d0f33c5e96c1811ad3"
+          }
+        },
+        "opcode": 76,
+        "sequence": 18,
+        "received_ms": 2294317628.757958,
+        "actors_added": [],
+        "actors_removed": [],
+        "pending_cancelled_slots": []
+      },
+      {
+        "id": 86,
+        "type": "owner_pets",
+        "bridge_ms": 2294317632.806458,
+        "epoch": 792,
+        "revision": 11,
+        "pets": {
+          "1:0": {
+            "storage": 1,
+            "slot": 0,
+            "resource": 543,
+            "name": "卡鲁昆",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              13086,
+              211,
+              65535,
+              211
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965490000000000",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 13086,
+            "max_hp": 65535,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              3709,
+              3709,
+              3709
+            ],
+            "equipment_durations": [
+              35046,
+              35046,
+              35046
+            ],
+            "generation": 1,
+            "origin": {
+              "record_hex": "01001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a008700370492011e33d300ffffd3000500000000000000000000037d0ee68800007d0ee68800007d0ee6880000",
+              "raw_hash": "d3011f7f2bf01f2eaebe2488768e58e0bf74984da73eba44bc7eeb1d7957057a",
+              "storage": 1,
+              "slot": 0
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "01001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a008700370492011e33d300ffffd3000500000000000000000000037d0ee68800007d0ee68800007d0ee6880000",
+            "raw_hash": "d3011f7f2bf01f2eaebe2488768e58e0bf74984da73eba44bc7eeb1d7957057a"
+          },
+          "1:1": {
+            "storage": 1,
+            "slot": 1,
+            "resource": 543,
+            "name": "卡鲁昆",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              8848,
+              104,
+              65535,
+              211
+            ],
+            "sex": 1,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965490000000000",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 8848,
+            "max_hp": 65535,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              3709,
+              3709,
+              3709
+            ],
+            "equipment_durations": [
+              35823,
+              35823,
+              35823
+            ],
+            "generation": 2,
+            "origin": {
+              "record_hex": "01011f02bfa8c2b3c0a50000000000000000000000000000000000000001000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920190226800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000",
+              "raw_hash": "30d4eb08da47433c0c66a7e88d6459a8590b757db60e0e738fe3031c083a136b",
+              "storage": 1,
+              "slot": 1
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "01011f02bfa8c2b3c0a50000000000000000000000000000000000000001000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920190226800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000",
+            "raw_hash": "30d4eb08da47433c0c66a7e88d6459a8590b757db60e0e738fe3031c083a136b"
+          },
+          "1:2": {
+            "storage": 1,
+            "slot": 2,
+            "resource": 543,
+            "name": "卡鲁昆",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              6208,
+              104,
+              65535,
+              211
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965490000000000",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 6208,
+            "max_hp": 65535,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              3709,
+              3709,
+              3709
+            ],
+            "equipment_durations": [
+              35822,
+              35822,
+              35822
+            ],
+            "generation": 3,
+            "origin": {
+              "record_hex": "01021f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920140186800ffffd3000500000000000000000000037d0eee8b00007d0eee8b00007d0eee8b0000",
+              "raw_hash": "7044e7c75897f2f1cebffa682746e46e50dc4ee45a89987c4de164ef723a310c",
+              "storage": 1,
+              "slot": 2
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "01021f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920140186800ffffd3000500000000000000000000037d0eee8b00007d0eee8b00007d0eee8b0000",
+            "raw_hash": "7044e7c75897f2f1cebffa682746e46e50dc4ee45a89987c4de164ef723a310c"
+          },
+          "1:3": {
+            "storage": 1,
+            "slot": 3,
+            "resource": 419,
+            "name": "雪地狮",
+            "level": 106,
+            "budget": 3,
+            "stats": [
+              0,
+              183,
+              98,
+              283,
+              199,
+              24,
+              24,
+              41,
+              205,
+              147,
+              5006,
+              209,
+              5006,
+              209
+            ],
+            "sex": 0,
+            "variant": 1,
+            "record91": 0,
+            "experience": "612765006",
+            "base_experience": "612765006",
+            "next_experience": "641394546",
+            "hp": 5006,
+            "max_hp": 5006,
+            "synergy": 0,
+            "equipment_slots": 0,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 4,
+            "origin": {
+              "record_hex": "0103a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000b70062001b01c700180018002900cd0093008e13d1008e13d100050000000000000000000000000000000000000000000000000000000000",
+              "raw_hash": "0dc79efc9194d986c35c268427305b601e5f22552ca1b5b8181d5ad375853ef4",
+              "storage": 1,
+              "slot": 3
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "0103a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000b70062001b01c700180018002900cd0093008e13d1008e13d100050000000000000000000000000000000000000000000000000000000000",
+            "raw_hash": "0dc79efc9194d986c35c268427305b601e5f22552ca1b5b8181d5ad375853ef4"
+          },
+          "1:4": {
+            "storage": 1,
+            "slot": 4,
+            "resource": 419,
+            "name": "雪地狮",
+            "level": 106,
+            "budget": 3,
+            "stats": [
+              0,
+              197,
+              104,
+              274,
+              287,
+              24,
+              24,
+              41,
+              205,
+              41,
+              5382,
+              297,
+              5382,
+              297
+            ],
+            "sex": 0,
+            "variant": 1,
+            "record91": 0,
+            "experience": "612765006",
+            "base_experience": "612765006",
+            "next_experience": "641394546",
+            "hp": 5382,
+            "max_hp": 5382,
+            "synergy": 0,
+            "equipment_slots": 0,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 5,
+            "origin": {
+              "record_hex": "0104a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000c500680012011f01180018002900cd0029000615290106152901040000000000000000000000000000000000000000000000000000000000",
+              "raw_hash": "40e484dc6a480d59a757a061729a63c338a234dfff65ed98c5febe372d07077f",
+              "storage": 1,
+              "slot": 4
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "0104a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000c500680012011f01180018002900cd0029000615290106152901040000000000000000000000000000000000000000000000000000000000",
+            "raw_hash": "40e484dc6a480d59a757a061729a63c338a234dfff65ed98c5febe372d07077f"
+          },
+          "1:5": {
+            "storage": 1,
+            "slot": 5,
+            "resource": 1318,
+            "name": "樱子",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745603608",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 30813,
+            "max_hp": 30813,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 6,
+            "origin": {
+              "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+              "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+              "storage": 1,
+              "slot": 5
+            },
+            "projection_revision": 3,
+            "provenance": "pocket_stats",
+            "stats_current": true,
+            "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+            "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465"
+          },
+          "1:6": {
+            "storage": 1,
+            "slot": 6,
+            "resource": 2035,
+            "name": "异次元简",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              499,
+              349,
+              649,
+              499,
+              42,
+              42,
+              135,
+              1079,
+              849,
+              65535,
+              509,
+              65535,
+              509
+            ],
+            "sex": 1,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745605408",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 65535,
+            "max_hp": 65535,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 7,
+            "origin": {
+              "record_hex": "0106f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000",
+              "raw_hash": "b45e363bd20da9b61e40eee3d175d142fc81883db9482fc5101f7cc4673eec61",
+              "storage": 1,
+              "slot": 6
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "0106f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000",
+            "raw_hash": "b45e363bd20da9b61e40eee3d175d142fc81883db9482fc5101f7cc4673eec61"
+          },
+          "1:7": {
+            "storage": 1,
+            "slot": 7,
+            "resource": 2034,
+            "name": "异次元波伊",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              499,
+              349,
+              649,
+              499,
+              42,
+              42,
+              135,
+              1079,
+              849,
+              65535,
+              509,
+              65535,
+              509
+            ],
+            "sex": 1,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745605408",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 65535,
+            "max_hp": 65535,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 8,
+            "origin": {
+              "record_hex": "0107f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000",
+              "raw_hash": "59f70b14409cac93fd83aead6b4cc68515744cf434b4b5d0f33c5e96c1811ad3",
+              "storage": 1,
+              "slot": 7
+            },
+            "projection_revision": 0,
+            "provenance": "packet",
+            "stats_current": true,
+            "record_hex": "0107f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000",
+            "raw_hash": "59f70b14409cac93fd83aead6b4cc68515744cf434b4b5d0f33c5e96c1811ad3"
+          }
+        },
+        "opcode": 188,
+        "sequence": 19,
+        "received_ms": 2294317632.33,
+        "actors_added": [],
+        "actors_removed": [],
+        "pending_cancelled_slots": []
+      }
+    ],
+    "final_sse": {
+      "id": 87,
+      "type": "pet_equipment_operation",
+      "bridge_ms": 2294317634.359041,
+      "epoch": 792,
+      "operation": {
+        "kind": "pet_equipment_unequip",
+        "request_id": "e64d1ab3-7a8b-4031-9acd-e44b2ece7e3d",
+        "epoch": 792,
+        "entry_generation": 4,
+        "pocket_slot": 5,
+        "equipment_slot": 0,
+        "source_generation": 6,
+        "profile_id": "t1128-cb6dc580d33386d5a5705e5a10543180d19fdb525d9c43314c4404972cc4da1f",
+        "expected_pet": {
+          "storage": 1,
+          "slot": 5,
+          "resource": 1318,
+          "name": "樱子",
+          "level": 200,
+          "budget": 3,
+          "stats": [
+            0,
+            229,
+            214,
+            244,
+            229,
+            42,
+            42,
+            135,
+            1079,
+            444,
+            30813,
+            239,
+            30813,
+            239
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "1965491745603608",
+          "base_experience": "1965490000000000",
+          "next_experience": "2873170000000000",
+          "hp": 30813,
+          "max_hp": 30813,
+          "synergy": 0,
+          "equipment_slots": 3,
+          "equipment_items": [
+            3709,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            36000,
+            0,
+            0
+          ],
+          "generation": 6,
+          "origin": {
+            "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+            "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+            "storage": 1,
+            "slot": 5
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+          "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465"
+        },
+        "expected_bag_slot": 17,
+        "item": 3709,
+        "duration": 36000,
+        "status": "confirmed",
+        "inventory_observed": true,
+        "stats_before_observed": true,
+        "removal_observed": true,
+        "stats_after_observed": true,
+        "partial_observed": false,
+        "hidden_source_fields_verified": false,
+        "observations": {
+          "inventory": {
+            "sequence": 16,
+            "item": {
+              "slot": 17,
+              "item": 3709,
+              "count": 1,
+              "option": 0,
+              "option_level": 0,
+              "duration": 36000,
+              "synergy": 0,
+              "synergy_level": 0
+            }
+          },
+          "stats_before": {
+            "sequence": 17,
+            "stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "synergy": 0
+          },
+          "removal": {
+            "sequence": 18,
+            "storage": 1,
+            "slot": 5,
+            "equipment_slot": 0,
+            "reason": 0
+          },
+          "stats_after": {
+            "sequence": 19,
+            "stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "synergy": 0
+          },
+          "rejection": null
+        }
+      }
+    },
+    "ordered_raw_verified": true,
+    "absolute_rx_sequences_evidence": "actual progress SSE and owner_pets.sequence; not raw ordinals",
+    "send_4D_evidence": "guarded exact request + zone:send:77 delta1",
+    "raw_outbound_4D_captured": false,
+    "wire_transaction_id": false
+  },
+  "raw_pet_deltas": {
+    "1:0": {
+      "changed_offsets": [],
+      "before_sha256": "d3011f7f2bf01f2eaebe2488768e58e0bf74984da73eba44bc7eeb1d7957057a",
+      "after_sha256": "d3011f7f2bf01f2eaebe2488768e58e0bf74984da73eba44bc7eeb1d7957057a"
+    },
+    "1:1": {
+      "changed_offsets": [],
+      "before_sha256": "30d4eb08da47433c0c66a7e88d6459a8590b757db60e0e738fe3031c083a136b",
+      "after_sha256": "30d4eb08da47433c0c66a7e88d6459a8590b757db60e0e738fe3031c083a136b"
+    },
+    "1:2": {
+      "changed_offsets": [],
+      "before_sha256": "7044e7c75897f2f1cebffa682746e46e50dc4ee45a89987c4de164ef723a310c",
+      "after_sha256": "7044e7c75897f2f1cebffa682746e46e50dc4ee45a89987c4de164ef723a310c"
+    },
+    "1:3": {
+      "changed_offsets": [],
+      "before_sha256": "0dc79efc9194d986c35c268427305b601e5f22552ca1b5b8181d5ad375853ef4",
+      "after_sha256": "0dc79efc9194d986c35c268427305b601e5f22552ca1b5b8181d5ad375853ef4"
+    },
+    "1:4": {
+      "changed_offsets": [],
+      "before_sha256": "40e484dc6a480d59a757a061729a63c338a234dfff65ed98c5febe372d07077f",
+      "after_sha256": "40e484dc6a480d59a757a061729a63c338a234dfff65ed98c5febe372d07077f"
+    },
+    "1:5": {
+      "changed_offsets": [
+        102,
+        103,
+        104,
+        105
+      ],
+      "before_sha256": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+      "after_sha256": "90b92baa677fca5ced134cee6a25c1eb1a2cfe961172f02dd5bb3314a6447f9a"
+    },
+    "1:6": {
+      "changed_offsets": [],
+      "before_sha256": "b45e363bd20da9b61e40eee3d175d142fc81883db9482fc5101f7cc4673eec61",
+      "after_sha256": "b45e363bd20da9b61e40eee3d175d142fc81883db9482fc5101f7cc4673eec61"
+    },
+    "1:7": {
+      "changed_offsets": [],
+      "before_sha256": "59f70b14409cac93fd83aead6b4cc68515744cf434b4b5d0f33c5e96c1811ad3",
+      "after_sha256": "59f70b14409cac93fd83aead6b4cc68515744cf434b4b5d0f33c5e96c1811ad3"
+    }
+  },
+  "asset_checks": [
+    {
+      "stage": "fresh",
+      "assets": {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 0.0,
+        "previous_independently_checked": true,
+        "vital_rollback_resolved": false
+      }
+    },
+    {
+      "stage": "cancelled",
+      "assets": {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 0.6994968333244324,
+        "previous_independently_checked": true,
+        "vital_rollback_resolved": false
+      }
+    },
+    {
+      "stage": "before_confirm",
+      "assets": {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 0.7804822082519531,
+        "previous_independently_checked": true,
+        "vital_rollback_resolved": false
+      }
+    },
+    {
+      "stage": "confirmed",
+      "assets": {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 1.7488895831108093,
+        "target": {
+          "actual_return": {
+            "slot": 17,
+            "item": 3709,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 36000,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "stats_before_removal": {
+            "storage": 1,
+            "slot": 5,
+            "resource": 1318,
+            "name": "樱子",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745603608",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 30813,
+            "max_hp": 30813,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              3709,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              36000,
+              0,
+              0
+            ],
+            "generation": 6,
+            "origin": {
+              "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+              "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+              "storage": 1,
+              "slot": 5
+            },
+            "projection_revision": 1,
+            "provenance": "pocket_stats",
+            "stats_current": true,
+            "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+            "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465"
+          },
+          "removal_projection": {
+            "storage": 1,
+            "slot": 5,
+            "resource": 1318,
+            "name": "樱子",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745603608",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 30813,
+            "max_hp": 30813,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 6,
+            "origin": {
+              "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+              "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+              "storage": 1,
+              "slot": 5
+            },
+            "projection_revision": 2,
+            "provenance": "equipment_removal",
+            "stats_current": true,
+            "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+            "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465"
+          },
+          "sequences": [
+            16,
+            17,
+            18,
+            19
+          ],
+          "hidden_source_fields_verified": false,
+          "known_aux_comparison": "first_run_T1137_source_only_not_product_rule",
+          "vitals": {
+            "initial_stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "stats_before_removal": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "final_stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "initial_synergy": 0,
+            "before_removal_synergy": 0,
+            "final_synergy": 0,
+            "transitions": [
+              {
+                "stage": "first_stats",
+                "changed_stats": [],
+                "hp_decreased": false,
+                "mp_decreased": false
+              },
+              {
+                "stage": "final_stats",
+                "changed_stats": [],
+                "hp_decreased": false,
+                "mp_decreased": false
+              }
+            ],
+            "vital_rollback_resolved": false,
+            "benefit_verified": false,
+            "complete_persistence_verified": false
+          },
+          "kind": "same_entry_actual_projection",
+          "origin_unchanged": true
+        },
+        "previous_target": null,
+        "comparison_only_normalized": [
+          "remove actual unique returned bag record",
+          "restore independently verified target"
+        ],
+        "original_snapshots_unchanged": true,
+        "previous_independently_checked": true,
+        "vital_rollback_resolved": false
+      }
+    },
+    {
+      "stage": "reloaded",
+      "assets": {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 3.1722775831222534,
+        "target": {
+          "actual_return": {
+            "slot": 17,
+            "item": 3709,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 36000,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "stats_before_removal": {
+            "storage": 1,
+            "slot": 5,
+            "resource": 1318,
+            "name": "樱子",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745603608",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 30813,
+            "max_hp": 30813,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              3709,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              36000,
+              0,
+              0
+            ],
+            "generation": 6,
+            "origin": {
+              "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+              "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+              "storage": 1,
+              "slot": 5
+            },
+            "projection_revision": 1,
+            "provenance": "pocket_stats",
+            "stats_current": true,
+            "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+            "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465"
+          },
+          "removal_projection": {
+            "storage": 1,
+            "slot": 5,
+            "resource": 1318,
+            "name": "樱子",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745603608",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 30813,
+            "max_hp": 30813,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 6,
+            "origin": {
+              "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+              "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+              "storage": 1,
+              "slot": 5
+            },
+            "projection_revision": 2,
+            "provenance": "equipment_removal",
+            "stats_current": true,
+            "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+            "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465"
+          },
+          "sequences": [
+            16,
+            17,
+            18,
+            19
+          ],
+          "hidden_source_fields_verified": false,
+          "known_aux_comparison": "first_run_T1137_source_only_not_product_rule",
+          "vitals": {
+            "initial_stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "stats_before_removal": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "final_stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "initial_synergy": 0,
+            "before_removal_synergy": 0,
+            "final_synergy": 0,
+            "transitions": [
+              {
+                "stage": "first_stats",
+                "changed_stats": [],
+                "hp_decreased": false,
+                "mp_decreased": false
+              },
+              {
+                "stage": "final_stats",
+                "changed_stats": [],
+                "hp_decreased": false,
+                "mp_decreased": false
+              }
+            ],
+            "vital_rollback_resolved": false,
+            "benefit_verified": false,
+            "complete_persistence_verified": false
+          },
+          "kind": "same_entry_actual_projection",
+          "origin_unchanged": true
+        },
+        "previous_target": {
+          "actual_return": {
+            "slot": 17,
+            "item": 3709,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 36000,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "stats_before_removal": {
+            "storage": 1,
+            "slot": 5,
+            "resource": 1318,
+            "name": "樱子",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745603608",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 30813,
+            "max_hp": 30813,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              3709,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              36000,
+              0,
+              0
+            ],
+            "generation": 6,
+            "origin": {
+              "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+              "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+              "storage": 1,
+              "slot": 5
+            },
+            "projection_revision": 1,
+            "provenance": "pocket_stats",
+            "stats_current": true,
+            "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+            "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465"
+          },
+          "removal_projection": {
+            "storage": 1,
+            "slot": 5,
+            "resource": 1318,
+            "name": "樱子",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745603608",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 30813,
+            "max_hp": 30813,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 6,
+            "origin": {
+              "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+              "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+              "storage": 1,
+              "slot": 5
+            },
+            "projection_revision": 2,
+            "provenance": "equipment_removal",
+            "stats_current": true,
+            "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+            "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465"
+          },
+          "sequences": [
+            16,
+            17,
+            18,
+            19
+          ],
+          "hidden_source_fields_verified": false,
+          "known_aux_comparison": "first_run_T1137_source_only_not_product_rule",
+          "vitals": {
+            "initial_stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "stats_before_removal": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "final_stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "initial_synergy": 0,
+            "before_removal_synergy": 0,
+            "final_synergy": 0,
+            "transitions": [
+              {
+                "stage": "first_stats",
+                "changed_stats": [],
+                "hp_decreased": false,
+                "mp_decreased": false
+              },
+              {
+                "stage": "final_stats",
+                "changed_stats": [],
+                "hp_decreased": false,
+                "mp_decreased": false
+              }
+            ],
+            "vital_rollback_resolved": false,
+            "benefit_verified": false,
+            "complete_persistence_verified": false
+          },
+          "kind": "same_entry_actual_projection",
+          "origin_unchanged": true
+        },
+        "comparison_only_normalized": [
+          "remove actual unique returned bag record",
+          "restore independently verified target"
+        ],
+        "original_snapshots_unchanged": true,
+        "previous_independently_checked": true,
+        "vital_rollback_resolved": false
+      }
+    },
+    {
+      "stage": "before_resync",
+      "assets": {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 3.2679708333015443,
+        "target": {
+          "actual_return": {
+            "slot": 17,
+            "item": 3709,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 36000,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "stats_before_removal": {
+            "storage": 1,
+            "slot": 5,
+            "resource": 1318,
+            "name": "樱子",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745603608",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 30813,
+            "max_hp": 30813,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              3709,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              36000,
+              0,
+              0
+            ],
+            "generation": 6,
+            "origin": {
+              "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+              "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+              "storage": 1,
+              "slot": 5
+            },
+            "projection_revision": 1,
+            "provenance": "pocket_stats",
+            "stats_current": true,
+            "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+            "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465"
+          },
+          "removal_projection": {
+            "storage": 1,
+            "slot": 5,
+            "resource": 1318,
+            "name": "樱子",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745603608",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 30813,
+            "max_hp": 30813,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 6,
+            "origin": {
+              "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+              "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+              "storage": 1,
+              "slot": 5
+            },
+            "projection_revision": 2,
+            "provenance": "equipment_removal",
+            "stats_current": true,
+            "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+            "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465"
+          },
+          "sequences": [
+            16,
+            17,
+            18,
+            19
+          ],
+          "hidden_source_fields_verified": false,
+          "known_aux_comparison": "first_run_T1137_source_only_not_product_rule",
+          "vitals": {
+            "initial_stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "stats_before_removal": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "final_stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "initial_synergy": 0,
+            "before_removal_synergy": 0,
+            "final_synergy": 0,
+            "transitions": [
+              {
+                "stage": "first_stats",
+                "changed_stats": [],
+                "hp_decreased": false,
+                "mp_decreased": false
+              },
+              {
+                "stage": "final_stats",
+                "changed_stats": [],
+                "hp_decreased": false,
+                "mp_decreased": false
+              }
+            ],
+            "vital_rollback_resolved": false,
+            "benefit_verified": false,
+            "complete_persistence_verified": false
+          },
+          "kind": "same_entry_actual_projection",
+          "origin_unchanged": true
+        },
+        "previous_target": {
+          "actual_return": {
+            "slot": 17,
+            "item": 3709,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 36000,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "stats_before_removal": {
+            "storage": 1,
+            "slot": 5,
+            "resource": 1318,
+            "name": "樱子",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745603608",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 30813,
+            "max_hp": 30813,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              3709,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              36000,
+              0,
+              0
+            ],
+            "generation": 6,
+            "origin": {
+              "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+              "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+              "storage": 1,
+              "slot": 5
+            },
+            "projection_revision": 1,
+            "provenance": "pocket_stats",
+            "stats_current": true,
+            "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+            "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465"
+          },
+          "removal_projection": {
+            "storage": 1,
+            "slot": 5,
+            "resource": 1318,
+            "name": "樱子",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745603608",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 30813,
+            "max_hp": 30813,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 6,
+            "origin": {
+              "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+              "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+              "storage": 1,
+              "slot": 5
+            },
+            "projection_revision": 2,
+            "provenance": "equipment_removal",
+            "stats_current": true,
+            "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+            "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465"
+          },
+          "sequences": [
+            16,
+            17,
+            18,
+            19
+          ],
+          "hidden_source_fields_verified": false,
+          "known_aux_comparison": "first_run_T1137_source_only_not_product_rule",
+          "vitals": {
+            "initial_stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "stats_before_removal": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "final_stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "initial_synergy": 0,
+            "before_removal_synergy": 0,
+            "final_synergy": 0,
+            "transitions": [
+              {
+                "stage": "first_stats",
+                "changed_stats": [],
+                "hp_decreased": false,
+                "mp_decreased": false
+              },
+              {
+                "stage": "final_stats",
+                "changed_stats": [],
+                "hp_decreased": false,
+                "mp_decreased": false
+              }
+            ],
+            "vital_rollback_resolved": false,
+            "benefit_verified": false,
+            "complete_persistence_verified": false
+          },
+          "kind": "same_entry_actual_projection",
+          "origin_unchanged": true
+        },
+        "comparison_only_normalized": [
+          "remove actual unique returned bag record",
+          "restore independently verified target"
+        ],
+        "original_snapshots_unchanged": true,
+        "previous_independently_checked": true,
+        "vital_rollback_resolved": false
+      }
+    },
+    {
+      "stage": "recovered",
+      "assets": {
+        "timers": [
+          {
+            "group": "pocket",
+            "slot": "0",
+            "initial": 2124178,
+            "previous": 2124178,
+            "current": 2124173
+          },
+          {
+            "group": "pocket",
+            "slot": "3",
+            "initial": 828179,
+            "previous": 828179,
+            "current": 828174
+          },
+          {
+            "group": "pocket",
+            "slot": "4",
+            "initial": 828179,
+            "previous": 828179,
+            "current": 828174
+          },
+          {
+            "group": "pocket",
+            "slot": "7",
+            "initial": 2124179,
+            "previous": 2124179,
+            "current": 2124174
+          },
+          {
+            "group": "pocket",
+            "slot": "8",
+            "initial": 741779,
+            "previous": 741779,
+            "current": 741774
+          },
+          {
+            "group": "pocket",
+            "slot": "12",
+            "initial": 2124179,
+            "previous": 2124179,
+            "current": 2124174
+          },
+          {
+            "group": "equipment",
+            "slot": "1",
+            "initial": 2576534,
+            "previous": 2576534,
+            "current": 2576530
+          },
+          {
+            "group": "equipment",
+            "slot": "3",
+            "initial": 2576608,
+            "previous": 2576608,
+            "current": 2576604
+          },
+          {
+            "group": "equipment",
+            "slot": "11",
+            "initial": 30444,
+            "previous": 30444,
+            "current": 30440
+          }
+        ],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 5.4594575409889226,
+        "target": {
+          "actual_return": {
+            "slot": 17,
+            "item": 3709,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 36000,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "stats_before_removal": {
+            "storage": 1,
+            "slot": 5,
+            "resource": 1318,
+            "name": "樱子",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745603608",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 30813,
+            "max_hp": 30813,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              3709,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              36000,
+              0,
+              0
+            ],
+            "generation": 6,
+            "origin": {
+              "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+              "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+              "storage": 1,
+              "slot": 5
+            },
+            "projection_revision": 1,
+            "provenance": "pocket_stats",
+            "stats_current": true,
+            "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+            "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465"
+          },
+          "removal_projection": {
+            "storage": 1,
+            "slot": 5,
+            "resource": 1318,
+            "name": "樱子",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745603608",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 30813,
+            "max_hp": 30813,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 6,
+            "origin": {
+              "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+              "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+              "storage": 1,
+              "slot": 5
+            },
+            "projection_revision": 2,
+            "provenance": "equipment_removal",
+            "stats_current": true,
+            "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+            "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465"
+          },
+          "sequences": [
+            16,
+            17,
+            18,
+            19
+          ],
+          "hidden_source_fields_verified": false,
+          "known_aux_comparison": "first_run_T1137_source_only_not_product_rule",
+          "vitals": {
+            "initial_stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "stats_before_removal": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "final_stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "initial_synergy": 0,
+            "before_removal_synergy": 0,
+            "final_synergy": 0,
+            "transitions": [
+              {
+                "stage": "first_stats",
+                "changed_stats": [],
+                "hp_decreased": false,
+                "mp_decreased": false
+              },
+              {
+                "stage": "final_stats",
+                "changed_stats": [],
+                "hp_decreased": false,
+                "mp_decreased": false
+              }
+            ],
+            "vital_rollback_resolved": false,
+            "benefit_verified": false,
+            "complete_persistence_verified": false
+          },
+          "kind": "recovered_actual_original67",
+          "changed_offsets": [
+            102,
+            103,
+            104,
+            105
+          ],
+          "before_raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+          "after_raw_hash": "90b92baa677fca5ced134cee6a25c1eb1a2cfe961172f02dd5bb3314a6447f9a",
+          "complete_persistence_verified": false,
+          "sql_verified": false
+        },
+        "previous_target": {
+          "actual_return": {
+            "slot": 17,
+            "item": 3709,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 36000,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "stats_before_removal": {
+            "storage": 1,
+            "slot": 5,
+            "resource": 1318,
+            "name": "樱子",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745603608",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 30813,
+            "max_hp": 30813,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              3709,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              36000,
+              0,
+              0
+            ],
+            "generation": 6,
+            "origin": {
+              "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+              "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+              "storage": 1,
+              "slot": 5
+            },
+            "projection_revision": 1,
+            "provenance": "pocket_stats",
+            "stats_current": true,
+            "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+            "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465"
+          },
+          "removal_projection": {
+            "storage": 1,
+            "slot": 5,
+            "resource": 1318,
+            "name": "樱子",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745603608",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 30813,
+            "max_hp": 30813,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 6,
+            "origin": {
+              "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+              "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+              "storage": 1,
+              "slot": 5
+            },
+            "projection_revision": 2,
+            "provenance": "equipment_removal",
+            "stats_current": true,
+            "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+            "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465"
+          },
+          "sequences": [
+            16,
+            17,
+            18,
+            19
+          ],
+          "hidden_source_fields_verified": false,
+          "known_aux_comparison": "first_run_T1137_source_only_not_product_rule",
+          "vitals": {
+            "initial_stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "stats_before_removal": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "final_stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "initial_synergy": 0,
+            "before_removal_synergy": 0,
+            "final_synergy": 0,
+            "transitions": [
+              {
+                "stage": "first_stats",
+                "changed_stats": [],
+                "hp_decreased": false,
+                "mp_decreased": false
+              },
+              {
+                "stage": "final_stats",
+                "changed_stats": [],
+                "hp_decreased": false,
+                "mp_decreased": false
+              }
+            ],
+            "vital_rollback_resolved": false,
+            "benefit_verified": false,
+            "complete_persistence_verified": false
+          },
+          "kind": "same_entry_actual_projection",
+          "origin_unchanged": true
+        },
+        "comparison_only_normalized": [
+          "remove actual unique returned bag record",
+          "restore independently verified target"
+        ],
+        "original_snapshots_unchanged": true,
+        "previous_independently_checked": true,
+        "vital_rollback_resolved": false
+      }
+    },
+    {
+      "stage": "before_close",
+      "assets": {
+        "timers": [
+          {
+            "group": "pocket",
+            "slot": "0",
+            "initial": 2124178,
+            "previous": 2124173,
+            "current": 2124173
+          },
+          {
+            "group": "pocket",
+            "slot": "3",
+            "initial": 828179,
+            "previous": 828174,
+            "current": 828174
+          },
+          {
+            "group": "pocket",
+            "slot": "4",
+            "initial": 828179,
+            "previous": 828174,
+            "current": 828174
+          },
+          {
+            "group": "pocket",
+            "slot": "7",
+            "initial": 2124179,
+            "previous": 2124174,
+            "current": 2124174
+          },
+          {
+            "group": "pocket",
+            "slot": "8",
+            "initial": 741779,
+            "previous": 741774,
+            "current": 741774
+          },
+          {
+            "group": "pocket",
+            "slot": "12",
+            "initial": 2124179,
+            "previous": 2124174,
+            "current": 2124174
+          },
+          {
+            "group": "equipment",
+            "slot": "1",
+            "initial": 2576534,
+            "previous": 2576530,
+            "current": 2576530
+          },
+          {
+            "group": "equipment",
+            "slot": "3",
+            "initial": 2576608,
+            "previous": 2576604,
+            "current": 2576604
+          },
+          {
+            "group": "equipment",
+            "slot": "11",
+            "initial": 30444,
+            "previous": 30440,
+            "current": 30440
+          }
+        ],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 5.585328750133514,
+        "target": {
+          "actual_return": {
+            "slot": 17,
+            "item": 3709,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 36000,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "stats_before_removal": {
+            "storage": 1,
+            "slot": 5,
+            "resource": 1318,
+            "name": "樱子",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745603608",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 30813,
+            "max_hp": 30813,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              3709,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              36000,
+              0,
+              0
+            ],
+            "generation": 6,
+            "origin": {
+              "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+              "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+              "storage": 1,
+              "slot": 5
+            },
+            "projection_revision": 1,
+            "provenance": "pocket_stats",
+            "stats_current": true,
+            "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+            "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465"
+          },
+          "removal_projection": {
+            "storage": 1,
+            "slot": 5,
+            "resource": 1318,
+            "name": "樱子",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745603608",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 30813,
+            "max_hp": 30813,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 6,
+            "origin": {
+              "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+              "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+              "storage": 1,
+              "slot": 5
+            },
+            "projection_revision": 2,
+            "provenance": "equipment_removal",
+            "stats_current": true,
+            "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+            "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465"
+          },
+          "sequences": [
+            16,
+            17,
+            18,
+            19
+          ],
+          "hidden_source_fields_verified": false,
+          "known_aux_comparison": "first_run_T1137_source_only_not_product_rule",
+          "vitals": {
+            "initial_stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "stats_before_removal": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "final_stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "initial_synergy": 0,
+            "before_removal_synergy": 0,
+            "final_synergy": 0,
+            "transitions": [
+              {
+                "stage": "first_stats",
+                "changed_stats": [],
+                "hp_decreased": false,
+                "mp_decreased": false
+              },
+              {
+                "stage": "final_stats",
+                "changed_stats": [],
+                "hp_decreased": false,
+                "mp_decreased": false
+              }
+            ],
+            "vital_rollback_resolved": false,
+            "benefit_verified": false,
+            "complete_persistence_verified": false
+          },
+          "kind": "recovered_actual_original67",
+          "changed_offsets": [
+            102,
+            103,
+            104,
+            105
+          ],
+          "before_raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+          "after_raw_hash": "90b92baa677fca5ced134cee6a25c1eb1a2cfe961172f02dd5bb3314a6447f9a",
+          "complete_persistence_verified": false,
+          "sql_verified": false
+        },
+        "previous_target": {
+          "actual_return": {
+            "slot": 17,
+            "item": 3709,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 36000,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "stats_before_removal": {
+            "storage": 1,
+            "slot": 5,
+            "resource": 1318,
+            "name": "樱子",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745603608",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 30813,
+            "max_hp": 30813,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              3709,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              36000,
+              0,
+              0
+            ],
+            "generation": 6,
+            "origin": {
+              "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+              "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+              "storage": 1,
+              "slot": 5
+            },
+            "projection_revision": 1,
+            "provenance": "pocket_stats",
+            "stats_current": true,
+            "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+            "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465"
+          },
+          "removal_projection": {
+            "storage": 1,
+            "slot": 5,
+            "resource": 1318,
+            "name": "樱子",
+            "level": 200,
+            "budget": 3,
+            "stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "sex": 0,
+            "variant": 0,
+            "record91": 0,
+            "experience": "1965491745603608",
+            "base_experience": "1965490000000000",
+            "next_experience": "2873170000000000",
+            "hp": 30813,
+            "max_hp": 30813,
+            "synergy": 0,
+            "equipment_slots": 3,
+            "equipment_items": [
+              0,
+              0,
+              0
+            ],
+            "equipment_durations": [
+              0,
+              0,
+              0
+            ],
+            "generation": 6,
+            "origin": {
+              "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+              "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+              "storage": 1,
+              "slot": 5
+            },
+            "projection_revision": 2,
+            "provenance": "equipment_removal",
+            "stats_current": true,
+            "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+            "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465"
+          },
+          "sequences": [
+            16,
+            17,
+            18,
+            19
+          ],
+          "hidden_source_fields_verified": false,
+          "known_aux_comparison": "first_run_T1137_source_only_not_product_rule",
+          "vitals": {
+            "initial_stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "stats_before_removal": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "final_stats": [
+              0,
+              229,
+              214,
+              244,
+              229,
+              42,
+              42,
+              135,
+              1079,
+              444,
+              30813,
+              239,
+              30813,
+              239
+            ],
+            "initial_synergy": 0,
+            "before_removal_synergy": 0,
+            "final_synergy": 0,
+            "transitions": [
+              {
+                "stage": "first_stats",
+                "changed_stats": [],
+                "hp_decreased": false,
+                "mp_decreased": false
+              },
+              {
+                "stage": "final_stats",
+                "changed_stats": [],
+                "hp_decreased": false,
+                "mp_decreased": false
+              }
+            ],
+            "vital_rollback_resolved": false,
+            "benefit_verified": false,
+            "complete_persistence_verified": false
+          },
+          "kind": "recovered_actual_original67",
+          "changed_offsets": [
+            102,
+            103,
+            104,
+            105
+          ],
+          "before_raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+          "after_raw_hash": "90b92baa677fca5ced134cee6a25c1eb1a2cfe961172f02dd5bb3314a6447f9a",
+          "complete_persistence_verified": false,
+          "sql_verified": false
+        },
+        "comparison_only_normalized": [
+          "remove actual unique returned bag record",
+          "restore independently verified target"
+        ],
+        "original_snapshots_unchanged": true,
+        "previous_independently_checked": true,
+        "vital_rollback_resolved": false
+      }
+    }
+  ],
+  "initial_auth": {
+    "accepted": true,
+    "epoch": 792,
+    "retry": 0,
+    "extra_used": false,
+    "actual_closes": {},
+    "manager_results": [
+      {
+        "epoch": 792,
+        "id": 21,
+        "result": 1
+      }
+    ],
+    "predecessor_close": null,
+    "goal": "selecting"
+  },
+  "recovery_auth": {
+    "accepted": true,
+    "epoch": 793,
+    "retry": 1,
+    "extra_used": false,
+    "actual_closes": {
+      "792": {
+        "epoch": 792,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      }
+    },
+    "manager_results": [
+      {
+        "epoch": 793,
+        "id": 120,
+        "result": 1
+      }
+    ],
+    "predecessor_close": {
+      "epoch": 792,
+      "complete": true,
+      "roles": [
+        "login",
+        "manager",
+        "zone"
+      ]
+    },
+    "goal": "online"
+  },
+  "zone_send_metadata": [
+    {
+      "id": 41,
+      "type": "protocol",
+      "epoch": 792,
+      "bridge_ms": 2294315834.757375,
+      "direction": "send",
+      "role": "zone",
+      "opcode": 100,
+      "bytes": 22
+    },
+    {
+      "id": 75,
+      "type": "protocol",
+      "epoch": 792,
+      "bridge_ms": 2294316423.698333,
+      "direction": "send",
+      "role": "zone",
+      "opcode": 105,
+      "bytes": 1
+    },
+    {
+      "id": 132,
+      "type": "protocol",
+      "epoch": 793,
+      "bridge_ms": 2294321264.561958,
+      "direction": "send",
+      "role": "zone",
+      "opcode": 100,
+      "bytes": 22
+    },
+    {
+      "id": 161,
+      "type": "protocol",
+      "epoch": 793,
+      "bridge_ms": 2294321807.956666,
+      "direction": "send",
+      "role": "zone",
+      "opcode": 105,
+      "bytes": 1
+    }
+  ],
+  "tail_metadata": [
+    {
+      "id": 170,
+      "type": "phase",
+      "epoch": 794,
+      "bridge_ms": 2294322525.33675,
+      "phase": "offline",
+      "retry": 1
+    }
+  ],
+  "normal_close_verified": true,
+  "released": true,
+  "canonical_full_proof_matches": true,
+  "limits": {
+    "raw_outbound_4D_captured": false,
+    "sql_verified": false,
+    "benefit_verified": false,
+    "complete_persistence_verified": false,
+    "vital_rollback_resolved": false
+  }
+}
