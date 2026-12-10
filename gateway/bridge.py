@@ -139,7 +139,11 @@ class Bridge:
     origin=headers.get('origin')
     if origin and origin not in [f'http://127.0.0.1:{HTTP_PORT}',f'http://localhost:{HTTP_PORT}']:await reply('403 Forbidden',{'error':'Invalid Origin'});return
     n=int(headers.get('content-length','0'))
-    if not 0<n<4096:raise ValueError('Invalid request size')
+    if path=='/api/pets/revive/all':
+     # Full20-slot expected sources exceed the legacy small-operation limit.
+     if n>65536:await reply('413 Payload Too Large',{'error':'Request body exceeds 65536 bytes'});return
+     if n<=0:raise ValueError('Invalid request size')
+    elif not 0<n<4096:raise ValueError('Invalid request size')
     obj=json.loads(await reader.readexactly(n))
     try:
      result=await self.api_post(path,obj)
