@@ -26,7 +26,7 @@ async function test(name,fn){await fn();count++;console.log('ok '+name)}
  for(const [owner,pets,actors] of [[true,false,[3]],[true,true,[3,0,1,2]],[false,true,[0,1,2]],[false,false,[]]])await test(`members owner=${owner} pets=${pets}`,async()=>{
   const f=fixture(owner,pets),before=plain(f.ui.world);await f.node('battle-attack').onclick();
   assert.deepEqual(f.calls.map(c=>c.actor),actors);
-  for(const call of f.calls){assert.equal(call.path,'/api/attack');assert.equal(call.epoch,5);assert.equal(call.target,'4:176');assert.deepEqual(Object.keys(call).sort(),['path','epoch','target','actor',...(call.actor===3?[]:['generation'])].sort());if(call.actor!==3)assert.equal(call.generation,10+call.actor)}
+  for(const call of f.calls){assert.equal(call.path,'/api/attack');assert.equal(call.epoch,5);assert.equal(call.target,'4:176');assert.deepEqual(call.expected_target,{resource:197,entry_generation:8});assert.deepEqual(Object.keys(call).sort(),['path','epoch','target','expected_target','actor',...(call.actor===3?[]:['generation'])].sort());if(call.actor!==3)assert.equal(call.generation,10+call.actor)}
   assert.deepEqual(plain(f.ui.world),before,'no predicted combat/HP outcomes');
   assert.equal(f.ui.busy,false);assert.match(f.node('battle-status').textContent,actors.length?/由服务器决定/:/请选择主人或出战宠物.*未发送/);
  });

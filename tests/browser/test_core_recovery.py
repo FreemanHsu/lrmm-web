@@ -221,7 +221,7 @@ async def hunt(bridge, report, max_kills, max_seconds):
                 entity = bridge.world['entities'].get(target['key'])
                 if not entity or entity.get('status') == 1 or entity.get('hp') == 0:
                     break
-                await bridge.api_post('/api/attack', {'epoch': epoch, 'target': target['key'], 'actor': actor})
+                await bridge.api_post('/api/attack', {'epoch': epoch, 'target': target['key'], 'expected_target': {k: target[k] for k in ('resource', 'entry_generation')}, 'actor': actor})
             target_deadline = min(deadline, time.monotonic() + 30)
             while time.monotonic() < target_deadline:
                 ensure_safe(bridge, epoch)

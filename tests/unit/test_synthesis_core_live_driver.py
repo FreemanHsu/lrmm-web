@@ -124,7 +124,7 @@ class DriverTests(unittest.TestCase):
     def test_target_wrong_epoch_generation_resource_rejected(self):
         s=active(state());binding=d.target(s,'4:2');plan=dict(enemy=binding)
         b=d.expected_post(d.ATTACK,s,s['epoch'],{},plan)
-        self.assertEqual(b,dict(epoch=s['epoch'],actor=0,generation=7,target='4:2'))
+        self.assertEqual(b,dict(epoch=s['epoch'],actor=0,generation=7,target='4:2',expected_target=dict(resource=21,entry_generation=5)))
         with self.assertRaises(AssertionError):d.expected_post(d.ATTACK,s,s['epoch']+1,{},plan)
         for field,value in [('entry_generation',6),('resource',22),('id',3)]:
             wrong=deepcopy(s);wrong['world']['entities']['4:2'][field]=value

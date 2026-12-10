@@ -8,7 +8,7 @@ from client import ProtocolError
 class OwnerMoveSessionTests(unittest.IsolatedAsyncioTestCase):
  async def asyncSetUp(self):
   await test_standalone.SessionTests.asyncSetUp(self)
-  self.b.world.update(clock={'server_tick':100},pets={},entities={'4:27':dict(kind=4,id=27,status=0,hp=100)})
+  self.b.world.update(clock={'server_tick':100},pets={},entities={'4:27':dict(kind=4,id=27,status=0,hp=100,resource=1,entry_generation=1)})
   self.b.latest={0:self.b.latest[0]};self.b.latest[0]['position_valid']=True
   self.b.reset_owner_pet_entry()
   for slot in (0,2):await self.b.on_packet(packet(storage=0,slot=slot,budget=5),10)
@@ -55,7 +55,7 @@ class OwnerMoveSessionTests(unittest.IsolatedAsyncioTestCase):
    if not guard():raise ProtocolError('Stale synthetic pet')
    self.sent.append(payload)
   self.b.client.send_guarded=guarded
-  with self.assertRaises(ValueError):await self.b.api_post('/api/attack',dict(epoch=1,target='4:27',actor=2,generation=gen))
+  with self.assertRaises(ValueError):await self.b.api_post('/api/attack',dict(epoch=1,target='4:27',actor=2,generation=gen,expected_target=dict(resource=1,entry_generation=1)))
   self.assertEqual(self.sent,[]);self.assertIsNone(self.b.world['combat']['target'])
  async def test_stale_or_malformed_actor_intents_do_not_change_pending_or_send(self):
   rows=self.actors()

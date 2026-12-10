@@ -203,7 +203,7 @@ def expected_post(path,s,epoch,body,plan=None,choice=None,level=None):
         require(plan and plan.get('enemy'), 'Generation-bound live21 required')
         enemy=target(s,plan['enemy']['entity']['key'],previous=plan['enemy']);pet=s['world']['pets']['0:0']
         require(pet['resource']==208 and pet['variant']==0 and pet['hp']>0, 'Live actual208 actor0 required')
-        return dict(epoch=epoch,target=enemy['entity']['key'],actor=0,generation=pet['generation'])
+        return dict(epoch=epoch,target=enemy['entity']['key'],expected_target=dict(resource=enemy['entity']['resource'],entry_generation=enemy['entry_generation']),actor=0,generation=pet['generation'])
     require(type(body.get('request_id')) is str and re.fullmatch(r'[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}',body['request_id']), 'Normal UI UUID required')
     if path==SUMMON:
         require(s['world']['map']=='023' and set(s['world']['pets'])=={'1:'+str(i) for i in range(6)}, 'Summon once after route')

@@ -119,6 +119,7 @@ class GameplayUI {
  async attack(){
   const world=this.world,target=this.selected,e=world?.entities[target];if(!e||e.kind!==4||e.status===1||e.hp===0)throw Error('请选择存活的怪物');
   const generation=++this.generation,epoch=this.v.live.epoch,stream=this.v.live.generation,resource=e.resource,entry=e.entry_generation,ownerId=world.player.entity_id;
+  if(!Number.isSafeInteger(resource)||resource<1||resource>65535||!Number.isSafeInteger(entry)||entry<=0)throw Error('目标身份未完整同步，请重新选择');
   const selection=window.memberSelectionUI?.snapshot();
   if(selection&&(selection.mode==='none'||selection.epoch!==epoch)){this.note('请先选择要普通攻击的角色或出战宠物；未发送请求。');return}
   const selectedPets=selection?selection.actors.filter(a=>a.slot>0):null;
@@ -134,7 +135,7 @@ class GameplayUI {
    for(const p of pets){const current=world.pets[`0:${p.slot}`];if(!Number.isSafeInteger(p.generation)||p.generation<=0||!current||current.storage!==0||current.slot!==p.slot||current.generation!==p.generation||current.resource!==p.resource||!(current.hp>0)||current.status===1)throw Error('出战宠物已变化，后续攻击已取消')}
   };
   const members=[...(owner?[{actor:3}]:[]),...pets.map(p=>({actor:p.slot,generation:p.generation}))];
-  for(const member of members){check();await this.post('/api/attack',{target,...member});check()}
+  for(const member of members){check();await this.post('/api/attack',{target,expected_target:{resource,entry_generation:entry},...member});check()}
   this.note('普通攻击已请求；接近、命中、伤害及死亡由服务器决定。');
  }
  corePositionReady(drop){

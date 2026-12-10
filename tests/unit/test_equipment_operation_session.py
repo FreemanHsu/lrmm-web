@@ -428,8 +428,16 @@ class EquipmentSessionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.b.events), count)
 
     async def test_shared_api_entrypoints_are_blocked_by_equipment_pending(self):
+        # Same synthetic 6A fixture as FireballSessionTests; derive the
+        # required identity through the real dispatcher before arming busy.
+        await self.b.on_packet(struct.pack('<BHHBBB H5xHHB', 0x6a,
+            (4 << 13) | (27 << 3), (89 << 5) | 5, 0,
+            *self.b.latest[0]['cell'], 5, 100, 100, 0), 101)
+        target = self.b.world['entities']['4:27']
+        attack = dict(target='4:27', expected_target={k: target[k]
+                      for k in ('resource', 'entry_generation')})
         await self.submit()
-        calls = [('/api/move', {'targets': [[10, 10]]}), ('/api/attack', {}),
+        calls = [('/api/move', {'targets': [[10, 10]]}), ('/api/attack', attack),
                  ('/api/stop', {}), ('/api/pickup', {}), ('/api/core/pickup', {}),
                  ('/api/inventory/move', {}), ('/api/inventory/use-hp', {}),
                  ('/api/npc/open', {}), ('/api/npc/select', {}), ('/api/resync', {}),

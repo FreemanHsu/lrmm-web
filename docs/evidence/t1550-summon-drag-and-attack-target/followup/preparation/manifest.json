@@ -1,0 +1,20 @@
+[
+  {
+    "source": "var/t1566/archive.py",
+    "archive": "preparation/archive.py.gz",
+    "source_sha256": "6965cc7e5c62260c96221e931296c9ff3173703e8bbefc40e09d1e2e342c50e6",
+    "archive_sha256": "e7c2434be1d3b6e67a17e26db5eed04cddeb9923cd790b0258369f769254a341"
+  },
+  {
+    "source": "var/t1566/archive-01.log",
+    "archive": "preparation/archive-01.log.gz",
+    "source_sha256": "a031cec312b3dc4b6e19c5e4b782af9e261fbc15861dc76c05b8ac8cfc686fd6",
+    "archive_sha256": "1f5a1eacd05d9b680fb517009cc98e774c75d5b03d992c532572f63236dd8a45"
+  },
+  {
+    "source": "var/t1566/source-sha256.json",
+    "archive": "preparation/source-sha256.json.gz",
+    "source_sha256": "5f76d79ae63d3006b08a96ecbef483f440cfd34af8a752e6a6767f310887b2bf",
+    "archive_sha256": "69d2bb906a4ab1e3cc9ea800fa18deb7a1160840226ddc45e881d66adf5209ae"
+  }
+]

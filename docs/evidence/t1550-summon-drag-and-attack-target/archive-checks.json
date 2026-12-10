@@ -1,0 +1,22 @@
+{
+  "status": "finite_offline_archive_candidate_verified",
+  "files": 92,
+  "text_gzip": 79,
+  "png_original": 13,
+  "original_bytes": 3696351,
+  "stored_bytes": 3092320,
+  "all_originals_unchanged": true,
+  "all_decoded_sha_equal": true,
+  "browser_families": 3,
+  "browser_reports": 4,
+  "new_live_operations": false,
+  "independent_business_audit_claimed": false,
+  "excluded": [
+    "var/t1554-default01/**",
+    "var/t1554/run_default.py",
+    "var/t1555*/**",
+    "var/t1556*/**",
+    "historical execution archives",
+    "original client/material bytes"
+  ]
+}

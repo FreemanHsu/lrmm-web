@@ -1,3 +1,9 @@
+# 当前增量合同 · 召唤拖放与攻击目标身份
+
+[T1550](tasks/T1550-pet-summon-drag-contract.md)：口袋拖到空出战槽仅预览，确认复用原召唤API/完整收据；当前满三宠保持。T1552已根集成，T1553正常Chrome26及旧口袋21有限通过；真实手势/合成权威分列，未新增实服召唤。
+
+[T1551](tasks/T1551-attack-target-generation-contract.md)：普通攻击新增必填expected_target两键resource/entry_generation；正常页全成员固定同一身份，request_lock内与真实socket写门均核目标存活和代次。覆盖旧仅target key接口；旧缺字段请求拒绝，历史证据不改。已接源码及185相关Python/10选择攻击和40旧攻击UI检查，T1562修正写后同身份正常死亡应正常结束、不重连或重设战斗目标，write前存活门不变；603相关检查通过。尚未部署或新实服。
+
 # 完成移动后零业务位置桥 · T1540
 
 [T1540](tasks/T1540-completed-movement-position-bridge.md)：公共纯compare/CompletedOwnerPetAssets新增默认None的owner_move。只初次bridge核完整既有移动proof及四local完成、无后续运动，内部expected cell取已证目标后严格比较真实新66；原snapshot/MP不改。默认None与后续recover保持旧严格位置，非完整保存声明。T1542实际895新66位置核同旧893已证目标，经root/T1544独核；三POST无resync，正常offline896/released，原宠MP−51回退债保留。

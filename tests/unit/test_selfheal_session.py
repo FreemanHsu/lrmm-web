@@ -278,13 +278,22 @@ class SelfHealSessionTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(self.b.client.heals, [])
 
     async def test_pending_heal_blocks_conflicting_api_routes(self):
+        # Same synthetic 6A fixture as FireballSessionTests; derive the
+        # required identity through the real dispatcher before arming busy.
+        await self.b.on_packet(struct.pack('<BHHBBB H5xHHB', 0x6a,
+            (4 << 13) | (27 << 3), (89 << 5) | 5, 0,
+            *self.b.latest[0]['cell'], 5, 100, 100, 0), 101)
+        target = self.b.world['entities']['4:27']
+        attack = dict(target='4:27', expected_target={k: target[k]
+                      for k in ('resource', 'entry_generation')})
         await self.cast()
         for path in ('move', 'attack', 'stop', 'pickup', 'core/pickup',
                      'inventory/move', 'inventory/use-hp', 'npc/open',
                      'npc/select', 'resync'):
             with self.subTest(path=path), self.assertRaisesRegex(ValueError, '治愈术结果'):
                 await self.b.api_post('/api/' + path,
-                                     {'epoch': self.b.epoch, 'targets': [[0, 0]]})
+                                     {'epoch': self.b.epoch, 'targets': [[0, 0]],
+                                      **(attack if path == 'attack' else {})})
         self.assertEqual(self.b.client.sent, [])
         self.assertEqual(self.b.client.aborts, 0)
 

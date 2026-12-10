@@ -3,6 +3,7 @@ import _paths
 import asyncio
 import copy
 import json
+import struct
 import unittest
 from unittest.mock import patch
 
@@ -215,6 +216,14 @@ class StarterRewardIntegrationReview(unittest.IsolatedAsyncioTestCase):
 
     async def test_actual_mutating_routes_reach_reward_gate_before_other_business_checks(self):
         intent = await self.open_reward()
+        # Same synthetic 6A as FireballSessionTests; obtain current identity
+        # from the real dispatcher before reserving the reward operation.
+        await self.b.on_packet(struct.pack('<BHHBBB H5xHHB', 0x6a,
+            (4 << 13) | (27 << 3), (89 << 5) | 5, 0,
+            *self.b.latest[0]['cell'], 5, 100, 100, 0), 101)
+        target = self.b.world['entities']['4:27']
+        attack = dict(target='4:27', expected_target={k: target[k]
+                      for k in ('resource', 'entry_generation')})
         await self.b.api_post('/api/npc/starter-reward', intent)
         common = dict(epoch=self.b.epoch, request_id='blocked')
         npc = dict(common, npc_key='5:0', expected_resource=383)
@@ -222,7 +231,8 @@ class StarterRewardIntegrationReview(unittest.IsolatedAsyncioTestCase):
                       duration=0, synergy=0, synergy_level=0)
         routes = [
             ('/api/move', dict(common, actors=[0])),
-            *[(path, common) for path in ('/api/attack', '/api/stop', '/api/pickup',
+            ('/api/attack', dict(common, **attack)),
+            *[(path, common) for path in ('/api/stop', '/api/pickup',
                 '/api/core/pickup', '/api/inventory/move', '/api/inventory/use-hp')],
             ('/api/npc/open', npc),
             ('/api/npc/select', dict(npc, choice=2, revision=intent['revision'])),

@@ -24,8 +24,10 @@ class ShopIntegrationTests(unittest.IsolatedAsyncioTestCase):
   self.assertIsNone(self.b.state()['shop_session']['catalog']);self.assertEqual(self.sent,[b'\x9b\x07\0'])
   self.assertEqual(self.b.world['inventory'],inventory)
  async def test_pending_blocks_all_shared_intents_and_close_retains_lock(self):
+  target=self.b.world['entities']['4:27']
+  attack=dict(target='4:27',expected_target={k:target[k] for k in ('resource','entry_generation')})
   await self.open()
-  requests=[('/api/move',{'targets':[[10,10]]*4}),('/api/attack',{'target':'4:27'}),('/api/stop',{}),('/api/pickup',{'drop_id':0}),('/api/core/pickup',{}),('/api/inventory/move',{}),('/api/inventory/use-hp',{}),('/api/npc/open',{'npc_key':'5:7','expected_resource':90,'request_id':'npc'}),('/api/skill/self-heal',{'expected':{'skill':6,'level':5},'request_id':'heal'}),('/api/resync',{})]
+  requests=[('/api/move',{'targets':[[10,10]]*4}),('/api/attack',attack),('/api/stop',{}),('/api/pickup',{'drop_id':0}),('/api/core/pickup',{}),('/api/inventory/move',{}),('/api/inventory/use-hp',{}),('/api/npc/open',{'npc_key':'5:7','expected_resource':90,'request_id':'npc'}),('/api/skill/self-heal',{'expected':{'skill':6,'level':5},'request_id':'heal'}),('/api/resync',{})]
   for path,obj in requests:
    with self.subTest(path=path),self.assertRaisesRegex(ValueError,'商店'):await self.b.api_post(path,{'epoch':1,**obj})
   await self.b.api_post('/api/shop/close',{'epoch':1,'request_id':'catalog'})

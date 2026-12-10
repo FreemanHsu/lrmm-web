@@ -195,11 +195,19 @@ class PetSummonSessionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.frames, [])
 
     async def test_pending_blocks_shared_action_entrypoints(self):
+        # Same synthetic 6A fixture as FireballSessionTests; derive the
+        # required identity through the real dispatcher before arming busy.
+        await self.b.on_packet(struct.pack('<BHHBBB H5xHHB', 0x6a,
+            (4 << 13) | (27 << 3), (89 << 5) | 5, 0,
+            *self.b.latest[0]['cell'], 5, 100, 100, 0), 101)
+        target = self.b.world['entities']['4:27']
+        attack = dict(target='4:27', expected_target={k: target[k]
+                      for k in ('resource', 'entry_generation')})
         await self.summon()
         item = dict(slot=1, item=3704, count=3, option=0, option_level=0,
                     duration=0, synergy=0, synergy_level=0)
         calls = [('/api/shop/open', {'request_id': 'shop', 'npc_key': '5:7', 'expected_resource': 66}), ('/api/move', {'targets': [[10, 10]]}),
-                 ('/api/attack', {}), ('/api/stop', {}), ('/api/pickup', {}),
+                 ('/api/attack', attack), ('/api/stop', {}), ('/api/pickup', {}),
                  ('/api/core/pickup', {}), ('/api/inventory/move', {}),
                  ('/api/inventory/use-hp', {}), ('/api/npc/open', {}),
                  ('/api/npc/select', {}), ('/api/skill/self-heal', {'request_id': 'heal', 'expected': {'skill': 6, 'level': 5}}), ('/api/resync', {}),

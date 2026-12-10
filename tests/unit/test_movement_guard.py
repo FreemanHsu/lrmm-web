@@ -42,7 +42,7 @@ class MotionProof(unittest.IsolatedAsyncioTestCase):
         await test_core_session.CoreSession.asyncTearDown(self)
 
     async def test_attack_stop_and_old_same_target_ack_do_not_restore_proof(self):
-        await self.b.api_post('/api/attack',dict(epoch=1,target='4:27'))
+        await self.b.api_post('/api/attack',dict(epoch=1,target='4:27',expected_target=dict(resource=1,entry_generation=1)))
         await self.b.api_post('/api/stop',dict(epoch=1))
         await self.b.authoritative_update(dict(slot=0,cell=[10,10],target=[10,10],budget=5,deadline=0),now())
         self.assertFalse(self.b.motion_proof)
@@ -50,7 +50,7 @@ class MotionProof(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(any(p[0]==0x81 for p in self.sent))
 
     async def test_even_fresh_target_cannot_remove_attack_inflight_ambiguity(self):
-        await self.b.api_post('/api/attack',dict(epoch=1,target='4:27'))
+        await self.b.api_post('/api/attack',dict(epoch=1,target='4:27',expected_target=dict(resource=1,entry_generation=1)))
         await self.b.api_post('/api/stop',dict(epoch=1))
         await self.b.send_move([[11,10],[10,10],[10,10],[10,10]],epoch=1)
         await self.b.authoritative_update(dict(slot=1,cell=[10,10],target=[11,10],budget=5,deadline=0),now())
@@ -91,7 +91,7 @@ class MotionProof(unittest.IsolatedAsyncioTestCase):
                 if failure:raise OSError('old drain')
             original.send=replace
             with self.assertRaises(ValueError):
-                await self.b.api_post('/api/attack',dict(epoch=self.b.epoch,target='4:27'))
+                await self.b.api_post('/api/attack',dict(epoch=self.b.epoch,target='4:27',expected_target=dict(resource=1,entry_generation=1)))
             self.assertTrue(self.b.motion_proof)
             self.assertTrue(self.b.ready)
             self.assertFalse(self.aborted)

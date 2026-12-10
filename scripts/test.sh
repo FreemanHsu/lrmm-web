@@ -132,6 +132,7 @@ node tests/js/test_pet_recall_review.js
 node tests/js/test_pet_terminal_feedback.js
 node tests/js/test_pet_pocket_move_ui.js
 node tests/js/test_pet_pocket_drag.js
+node tests/js/test_pet_summon_drag.js
 node tests/js/test_pet_pocket_move_review.js
 node tests/js/test_entity_resource_namespace.js
 node tests/js/test_npc_marked_renderer.js

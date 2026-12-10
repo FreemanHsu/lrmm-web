@@ -957,7 +957,9 @@ window.worldPreview.enchantGate=()=>[window.ownerCleanseUI,window.ownerSnatcherU
 window.equipmentEnchantUI=window.EquipmentEnchantUI?new window.EquipmentEnchantUI({live,enchantGate:()=>window.worldPreview.enchantGate()}):null;
 window.worldPreview.synergyGate=()=>{const m=live.motion.get(0);if(!m||m.position_valid!==true||m.position_requires_resync||!Array.isArray(m.cell)||!Array.isArray(m.target)||m.cell.length!==2||m.target.length!==2||!m.cell.every((v,i)=>Number.isInteger(v)&&v===m.target[i]))return '请停止移动并等待服务器位置确认';return [window.ownerCleanseUI,window.ownerSnatcherUI,window.fireballUI,window.monsterStunUI,window.ownerWeakenUI,window.ownerBindUI,window.areaStunUI,window.areaHealUI,window.areaDamageUI,window.petHealUI,window.ownerPetPositiveUI,window.selfEvasionUI,window.growthUI,window.skillAllocationUI,window.skillLearningUI,window.questActionUI].some(ui=>ui?.busy)||window.gameplay?.skillPanel?.selected?'请先结束其它角色或技能选择':allocationSharedGate(false,false,false,false,false,false,false,false,true);};
 window.synergyUpgradeUI=window.SynergyUpgradeUI?new window.SynergyUpgradeUI({live,synergyGate:()=>window.worldPreview.synergyGate()}):null;
-window.petUI.configurePocketDrag({gate:()=>window.worldPreview.selfEvasionGate(),onPreview:()=>{el('pet-move-panel').scrollIntoView({block:'nearest'});el('pet-move-confirm').focus({preventScroll:true})}});
+window.petUI.configurePocketDrag({gate:()=>window.worldPreview.selfEvasionGate(),summonElement:el('pet-summon-slots'),
+ onPreview:()=>{el('pet-move-panel').scrollIntoView({block:'nearest'});el('pet-move-confirm').focus({preventScroll:true})},
+ onSummonPreview:()=>{el('pet-summon-panel').scrollIntoView({block:'nearest'});el('pet-summon-confirm').focus({preventScroll:true})}});
 function paintDyeSource(){
  const b=el('inventory-use-dye'),ui=window.dyeItemUI,s=window.gameplay?.inventorySelection;
  if(b)b.disabled=!ui||ui.busy||!!ui.gate()||!s||!ui.getProfile(s.expected?.item)||s.expected.count!==1||['option','option_level','duration','synergy','synergy_level'].some(k=>s.expected[k]!==0);

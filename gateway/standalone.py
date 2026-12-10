@@ -1029,7 +1029,8 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     self.dropped_old_updates+=1;return
    self.emit('update',**u,delivered_ms=now())
   self.task(deliver())
- async def send_motion_action(self,payload,guard=lambda:True,motion_ticket=None):
+ async def send_motion_action(self,payload,guard=lambda:True,motion_ticket=None,*,after_guard=None):
+  after_guard=guard if after_guard is None else after_guard
   if motion_ticket is None:motion_ticket=self.reserve_owner_motion('other')
   epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone
   entry_generation=self.entry_generation
@@ -1046,12 +1047,12 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     if client and client.zone:client.zone.writer.transport.abort()
    if isinstance(error,asyncio.CancelledError):raise
    raise ValueError('移动或攻击发送结果不明，正在重新同步') from error
-  if owned() and self.ready and (not guard() or motion_ticket!=self.owner_motion_commands.sequence):
+  if owned() and self.ready and (not after_guard() or motion_ticket!=self.owner_motion_commands.sequence):
    # A changed participant or queued intent can invalidate a written move
    # before send_move installs its confirmation timeout. Do not strand pending.
    self.set_phase('reconnecting',reason='Movement context changed during send')
    zone.writer.transport.abort()
-  if not owned() or not self.ready or not guard() or motion_ticket!=self.owner_motion_commands.sequence:raise ValueError('会话或动作成员已变化，旧移动或攻击结果已丢弃')
+  if not owned() or not self.ready or not after_guard() or motion_ticket!=self.owner_motion_commands.sequence:raise ValueError('会话或动作成员已变化，旧移动或攻击结果已丢弃')
   self.owner_motion_commands.sent(motion_ticket);self.publish_owner_motion()
  def owner_move_plan(self,targets=None,actors=None):
   if not self._owner_pet_current():raise ValueError('宠物状态尚未同步')
@@ -1516,6 +1517,13 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   if path=='/api/core/pickup':return await self.pickup_core(obj)
   if path=='/api/pickup':return await self.pickup_item(obj)
   if path in ('/api/attack','/api/stop'):
+   if path=='/api/attack':
+    expected=obj.get('expected_target');key=obj.get('target')
+    if (type(expected)is not dict or set(expected)!={'resource','entry_generation'}
+        or type(expected['resource'])is not int or not 1<=expected['resource']<=65535
+        or type(expected['entry_generation'])is not int or not 1<=expected['entry_generation']<=9007199254740991
+        or type(key)is not str):raise ValueError('请提供当前怪物的完整目标身份')
+    target_resource,target_generation=expected['resource'],expected['entry_generation']
    ticket=self.reserve_owner_motion('attack' if path=='/api/attack' else 'stop')
    async with self.request_lock:
     if ticket!=self.owner_motion_commands.sequence:raise ValueError('动作意图已更新，请重新选择')
@@ -1526,8 +1534,19 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     if isinstance(self.inventory_intent,(CorePickup,OrdinaryPickup)):raise ValueError('请等待拾取结果同步')
     if isinstance(self.inventory_intent,InventoryTransfer):raise ValueError('请等待背包整理结果同步')
     if path=='/api/attack':
-     key=obj.get('target');e=self.world['entities'].get(key)
-     if not e or e['kind']!=4 or e['status']==1 or e.get('hp')==0:raise ValueError('目标已死亡或离开视野')
+     e=self.world['entities'].get(key)
+     if (not e or type(e.get('id'))is not int or not 0<=e['id']<=1023
+         or key!=f"4:{e['id']}" or e.get('kind')!=4):raise ValueError('目标已死亡或离开视野')
+     target_id=e['id']
+     def target_identity_current():
+      current=self.world['entities'].get(key)
+      return (current is e and type(current.get('id'))is int and current['id']==target_id
+              and type(current.get('kind'))is int and current['kind']==4
+              and type(current.get('resource'))is int and current['resource']==target_resource
+              and type(current.get('entry_generation'))is int and current['entry_generation']==target_generation)
+     def target_current():
+      return target_identity_current() and type(e.get('hp'))is int and e['hp']>0 and e.get('status')!=1
+     if not target_current():raise ValueError('怪物身份或生命已变化，请重新选择')
      actor=obj.get('actor',3)
      if type(actor)is not int or not 0<=actor<=3:raise ValueError('无效攻击成员')
      pet_generation=None
@@ -1538,13 +1557,17 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
        pet_generation=pet['generation'];expected=obj.get('generation')
        if expected is None and self.owner_roster_legacy_safe:expected=pet_generation
        if type(expected)is not int or expected!=pet_generation:raise ValueError('出战宠物已变化，请重新选择')
-     actor_current=lambda:pet_generation is None or self._owner_pet_current() and self.world['pets'].get(f'0:{actor}',{}).get('generation')==pet_generation
+     pet_current=lambda:pet_generation is None or self._owner_pet_current() and self.world['pets'].get(f'0:{actor}',{}).get('generation')==pet_generation
+     actor_current=lambda:target_current() and pet_current()
+     actor_after=lambda:target_identity_current() and pet_current()
      if actor==3:
       self.motion_proof=False;self.motion_refresh=None;self.motion_attack_tainted=True
       self.motion_seen_targets.add(tuple(self.latest[0]['target']));self.latest[0].update(position_valid=False,position_requires_resync=True)
-     await self.send_motion_action(attack_request(e['id'],actor),actor_current,motion_ticket=ticket)
+     await self.send_motion_action(attack_request(target_id,actor),actor_current,motion_ticket=ticket,after_guard=actor_after)
      if actor<3:self.pet_target_attack(actor);self.check_pet_positive_continuity()
-     self.world['combat']['target']=key;self.emit('attack_requested',target=key,actor=actor)
+     # A normal same-identity death during drain does not undo a written 7A.
+     # Preserve the death reducer's cleared target; never resurrect reservation.
+     if target_current():self.world['combat']['target']=key;self.emit('attack_requested',target=key,actor=actor)
      return {'sent':True}
     if path=='/api/stop':
      if self.pending:raise ValueError('请等待移动确认后停止攻击')

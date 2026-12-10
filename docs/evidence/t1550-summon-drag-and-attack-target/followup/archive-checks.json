@@ -1,0 +1,42 @@
+{
+  "status": "archive_verified",
+  "original_count": 53,
+  "gzip_count": 53,
+  "original_bytes": 2500261,
+  "archive_bytes": 538623,
+  "source_inventory_and_sha256_unchanged": true,
+  "all_decoded_bytes_equal": true,
+  "default01": {
+    "command": [
+      "sh",
+      "scripts/test.sh"
+    ],
+    "exit_code": 1,
+    "source_commit": "98891f8543cea491161579ebdb81ef30bed93d69",
+    "source_scope": "Nonignored .py/.js/.css/.html/.sh/.json under gateway/web/tests/tools/scripts and root assets-manifest; not a claim of all historical evidence or every dynamic dependency.",
+    "source_count": 1877,
+    "sources_stable": true,
+    "head_stable": true,
+    "elapsed_seconds": 419.293,
+    "log_sha256": "0bfe3b6514c146060d14e3af13771ad1882d808d7222fcfa0c3a5d317d2fdbbf"
+  },
+  "python_tests": {
+    "run": 8868,
+    "failures": 13,
+    "skipped": 7,
+    "elapsed_seconds": 416.04
+  },
+  "postwrite_fixture_checks": {
+    "run": 603,
+    "status": "OK",
+    "elapsed_seconds": 20.148
+  },
+  "excluded": [
+    "var/t1554-default02",
+    "var/t1555",
+    "var/t1556",
+    "historical execution archives",
+    "native client/material bytes"
+  ],
+  "no_business_reaudit": true
+}

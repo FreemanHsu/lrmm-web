@@ -70,7 +70,7 @@ def run(x,raw):
             before=e;e=s['world']['entities'].get(e['key']);require(e and e.get('hp',0)>0 and e.get('status')!=1 and e['resource']==before['resource'] and e.get('entry_generation')==before.get('entry_generation'),'Encounter changed')
             p.locator('#pets-attack').uncheck();p.locator('#owner-attack').check();p.locator('#monster-list').select_option(e['key'])
             attack_start=s['bridge_ms'];actor_key='3:'+str(s['world']['player']['entity_id']);target_key=e['key']
-            x.click('#battle-attack','/api/attack',dict(epoch=s['epoch'],target=target_key,actor=3))
+            x.click('#battle-attack','/api/attack',dict(epoch=s['epoch'],target=target_key,expected_target=dict(resource=e['resource'],entry_generation=e['entry_generation']),actor=3))
             s=x.wait(lambda s:dead(s) or complete(s) and any(v['source']==actor_key and v['target']==target_key and v['received_ms']>=attack_start for v in s['world']['combat']['events']),timeout=45)
             if not dead(s):x.click('#battle-stop','/api/stop',dict(epoch=s['epoch']))
             s=x.wait(dead,timeout=150)

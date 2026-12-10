@@ -13,7 +13,7 @@ const sim=new N.Simulation(nav,{x:10,y:10},{x:10,y:10},{petCount:0});
 sim.player.serverSlot=0;sim.player.generation=0;sim.player.motionRevision=0;sim.player.pos={x:451,y:209};
 const row=(slot,generation)=>({storage:0,slot:slot-1,generation,hp:100,resource:419});
 const motion=(slot,generation)=>({slot,generation,motion_revision:0,cell:[10,10],target:[10,10],budget:5,deadline:null,position_source:'owner_projection'});
-const live={ready:true,epoch:4,generation:1},world={player:{entity_id:22},pets:{},pet_roster_revision:0,entities:{'4:27':{kind:4,status:0,hp:100}}};
+const live={ready:true,epoch:4,generation:1},world={player:{entity_id:22},pets:{},pet_roster_revision:0,entities:{'4:27':{kind:4,id:27,resource:1,entry_generation:1,status:0,hp:100}}};
 const ui=Object.create(context.window.GameplayUI.prototype);Object.assign(ui,{v:{live,sim},world,selectedPet:null,fighting:new Set(),attacks:new Map(),hits:[],generation:0,selected:'4:27',paint(){},petDetail(){},note(){}});
 Object.assign(context,{N,nav,sim,live,liveMode:true,liveWorld:world,selfHeal:{cancelPose(){}},el:()=>({})});
 function receive(event){context.ownerPetActors(event);ui.event(event)}

@@ -418,7 +418,7 @@ assert.equal(window.t578Events.length,0);
                 r.state=Mock(side_effect=RuntimeError('read failed')) if mutate=='read_failure' else Mock(return_value=current)
                 r.frozen=Mock();r.save=Mock();r.safe_save=Mock()
                 route=Mock();route.request.method='POST';route.request.url=d.ORIGIN+d.ATTACK
-                route.request.post_data_json=dict(epoch=169,target='4:8',actor=3)
+                route.request.post_data_json=dict(epoch=169,target='4:8',expected_target=dict(resource=e['resource'],entry_generation=original['entry_generation']),actor=3)
                 r.guard(route);r.state.assert_called_once();self.assertEqual(r.enemy,original)
                 if mutate is None:
                     route.continue_.assert_called_once();route.abort.assert_not_called()

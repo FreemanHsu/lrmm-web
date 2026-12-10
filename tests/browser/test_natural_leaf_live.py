@@ -375,7 +375,7 @@ def expected_post(path,s,epoch,body,plan=None,enemy=None,drop=None):
     if path==ATTACK:
         require(enemy is not None and enemy['epoch']==epoch,'Original attack binding required')
         target(s,enemy['entity']['key'],(),enemy)  # Revalidate original generation; never replace intent.
-        return dict(epoch=epoch,target=enemy['entity']['key'],actor=3)
+        return dict(epoch=epoch,target=enemy['entity']['key'],expected_target=dict(resource=enemy['entity']['resource'],entry_generation=enemy['entry_generation']),actor=3)
     require(path==PICKUP and drop==drop_expected(s,drop['id']) and not s['world']['combat']['target']
         and not s['world']['pickup_pending'],'Exact current peaceful357 required')
     m=s['latest'][0];c=collision(s)

@@ -197,6 +197,9 @@ class OwnerWeakenMovingTests(unittest.IsolatedAsyncioTestCase):
                     generation = h.b.owner_motion_commands.sequence
                     obj = (h.move_obj([h.cell[0] + 3, h.cell[1]]) if kind == 'move'
                            else dict(epoch=h.b.epoch, target='4:27'))
+                    if kind == 'attack':
+                        obj['expected_target'] = {key: h.entity()[key]
+                                                  for key in ('resource', 'entry_generation')}
                     command = asyncio.create_task(h.b.api_post('/api/' + kind, obj))
                     try:
                         for _ in range(30):

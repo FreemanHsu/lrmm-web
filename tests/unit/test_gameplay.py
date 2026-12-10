@@ -43,7 +43,7 @@ class GameplayParsers(unittest.TestCase):
 class GameplaySession(unittest.IsolatedAsyncioTestCase):
  async def asyncSetUp(self):
   await test_standalone.SessionTests.asyncSetUp(self);self.b.loaded=True
-  self.b.world.update(player={'budget':5,'entity_id':22},pets={'0:0':{}},entities={'4:27':{'id':27,'kind':4,'status':0,'hp':100,'key':'4:27'}},inventory={'pocket':{},'equipment':{}},drops={'0':{'id':0,'kind':0,'item':6162}},pickup_pending={})
+  self.b.world.update(player={'budget':5,'entity_id':22},pets={'0:0':{}},entities={'4:27':{'id':27,'kind':4,'status':0,'hp':100,'key':'4:27','resource':1,'entry_generation':1}},inventory={'pocket':{},'equipment':{}},drops={'0':{'id':0,'kind':0,'item':6162}},pickup_pending={})
  async def asyncTearDown(self):await test_standalone.SessionTests.asyncTearDown(self)
  async def test_pickup_only_changes_inventory_on_server_update(self):
   obj=prepare_ordinary(self.b)
@@ -59,9 +59,9 @@ class GameplaySession(unittest.IsolatedAsyncioTestCase):
  async def test_old_epoch_attacks_pickups_rejected_and_move_cancels(self):
   for path,obj in [('/api/attack',{'target':'4:27'}),('/api/pickup',{'drop_id':0}),('/api/stop',{})]:
    with self.assertRaises(ValueError):await self.b.api_post(path,{'epoch':0,**obj})
-  await self.b.api_post('/api/attack',{'epoch':1,'target':'4:27'});self.assertEqual(self.b.world['combat']['target'],'4:27')
+  await self.b.api_post('/api/attack',{'epoch':1,'target':'4:27','expected_target':{'resource':1,'entry_generation':1}});self.assertEqual(self.b.world['combat']['target'],'4:27')
   await self.b.send_move([[10,10]]*4);self.assertIsNone(self.b.world['combat']['target'])
   self.b.world['entities']['4:27']['status']=1
-  with self.assertRaises(ValueError):await self.b.api_post('/api/attack',{'epoch':1,'target':'4:27'})
+  with self.assertRaises(ValueError):await self.b.api_post('/api/attack',{'epoch':1,'target':'4:27','expected_target':{'resource':1,'entry_generation':1}})
   self.b.world['drops']['0']['kind']=1
   with self.assertRaises(ValueError):await self.b.api_post('/api/pickup',{'epoch':1,'drop_id':0})

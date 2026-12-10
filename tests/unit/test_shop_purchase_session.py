@@ -40,8 +40,10 @@ class ShopPurchaseIntegration(unittest.IsolatedAsyncioTestCase):
   await self.gold();self.assertEqual(self.operation()['status'],'pending')
   await self.item(0);self.assertEqual(self.operation()['status'],'confirmed');self.assertEqual(self.operation()['slot'],0)
  async def test_shared_locks_and_catalog_close_do_not_cancel_economic_request(self):
+  target=self.b.world['entities']['4:27']
+  attack=dict(target='4:27',expected_target={k:target[k] for k in ('resource','entry_generation')})
   await self.buy()
-  calls=[('/api/shop/open',{'request_id':'read','npc_key':'5:7','expected_resource':66}),('/api/move',{'targets':[[10,10]]*4}),('/api/attack',{'target':'4:27'}),('/api/stop',{}),('/api/pickup',{'drop_id':0}),('/api/core/pickup',{}),('/api/inventory/move',{}),('/api/inventory/use-hp',{}),('/api/npc/open',{'npc_key':'5:7','expected_resource':66}),('/api/skill/self-heal',{'request_id':'heal','expected':{'skill':6,'level':5}}),('/api/resync',{})]
+  calls=[('/api/shop/open',{'request_id':'read','npc_key':'5:7','expected_resource':66}),('/api/move',{'targets':[[10,10]]*4}),('/api/attack',attack),('/api/stop',{}),('/api/pickup',{'drop_id':0}),('/api/core/pickup',{}),('/api/inventory/move',{}),('/api/inventory/use-hp',{}),('/api/npc/open',{'npc_key':'5:7','expected_resource':66}),('/api/skill/self-heal',{'request_id':'heal','expected':{'skill':6,'level':5}}),('/api/resync',{})]
   for path,obj in calls:
    with self.subTest(path=path),self.assertRaisesRegex(ValueError,'购买'):await self.b.api_post(path,{'epoch':1,**obj})
   await self.b.api_post('/api/shop/close',{'epoch':1,'request_id':'catalog'})

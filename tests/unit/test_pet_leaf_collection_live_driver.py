@@ -499,7 +499,7 @@ class DriverTests(unittest.TestCase):
     def test_attack_only_actor0_and_current_generation(self):
         s=state();e=f.enemy(s);binding=d.q.target(s,e['key'],())
         body=d.expected_post(d.ATTACK,s,501,{},enemy=binding)
-        self.assertEqual(body,dict(epoch=501,target='4:8',actor=0,generation=7))
+        self.assertEqual(body,dict(epoch=501,target='4:8',expected_target=dict(resource=197,entry_generation=7),actor=0,generation=7))
         e['entry_generation']+=1
         with self.assertRaises(AssertionError):d.expected_post(d.ATTACK,s,501,{},enemy=binding)
 

@@ -1,0 +1,13 @@
+{
+  "public_source_reference_sha256": {
+    "docs/tasks/T103-pet-summon-storage.md": "b42f8202ba2fb9a4801db4f81d37a3cd79c42615ddc2c90d7def9fab3ca37695",
+    "docs/research/pet-summon-storage.md": "e945e2073dd0f3f3df5c3358728efdfa4e276dcb649d145268895fba26df9dfc",
+    "docs/tasks/T812-normal-ui-offline.md": "0e62d14125b04f868d23a37b40e4a1f8409eb7357c7c835b61159070605ceb73",
+    "docs/tasks/T1550-pet-summon-drag-contract.md": "adeec497ebe2cd5f78e8c0c98110a690a2fca7c0ce9153111eeafff57bf03639",
+    "docs/tasks/T1551-attack-target-generation-contract.md": "a3988de3afb0945ec4224afbf9d3c2eca3f7595e84ecf7980d42068e7f49c36f"
+  },
+  "copied": false,
+  "historical_actual_reports": "Referenced by original reports only; not repackaged",
+  "historical_execution_tar_included": false,
+  "original_client_or_media_bytes_included": false
+}
