@@ -1,0 +1,5 @@
+{
+  "gateway/shop_purchase_profile.py": "9398d2f80bb24137aafc6c86ce0fd4d8949181904d04c1dd031a7d319ded3526",
+  "tests/browser/dye807_assets.py": "5503c71ddd1b80a05978a61091b2ade32ce62b52cd87cb795d4b2c4a9b29c81d",
+  "tests/unit/test_dye807_assets.py": "db44d6967ef226438a81deb12c8d544f920b72320511fd24f793a93e84a7f794"
+}

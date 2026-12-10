@@ -1,0 +1,11 @@
+{
+  "gateway/shop_purchase_profile.py": "9398d2f80bb24137aafc6c86ce0fd4d8949181904d04c1dd031a7d319ded3526",
+  "tests/unit/test_dye808_purchase.py": "d6df4ad0ccda50669366b6049dae57ca3c28fdaeadf3679c1e4733fca7f926c0",
+  "tests/unit/test_dye807_purchase.py": "42b1985afe536588037d66953fb7adab93109cfe2e1fe404bb2ef09370f0529f",
+  "tests/unit/test_shop_purchase_profile.py": "e5216e92c0a4a515112d03feb370bbe837ad0f1efff18f51c04ee650c540f1b1",
+  "docs/tasks/T1396-dye808-shared-contract.md": "1c345e478c53f8b723d77b65fce5317b366713f3f79a85aa7d46b7d6e66919d8",
+  "docs/evidence/t783-dye-item-source.json": "faa5d90089f45a99129cb8bed4be536a0fa5c43c8773781692c3330bd167cc90",
+  "docs/evidence/t1392-preparation/checks.json": "0d52c0568cdf151dda4b10a8a6d425ef8bd72f38d32d16a91ed1c616904a5d1a",
+  "docs/evidence/t1394-current-configuration01/t1394-current-configuration01.json.gz": "9f9b1c238b286096aeccea20cebe08233d3210aa32c0144dcde4adf9e80d6fc9",
+  "docs/evidence/t1395-review/REVIEW.md": "55891e1164c46fd2532475f901c3de8933da7272107076e194cdd5ee036eaaee"
+}

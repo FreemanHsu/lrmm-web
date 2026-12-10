@@ -1,0 +1,31 @@
+test_3704_profile_uses_actual_configuration_and_real_catalog_without_fixed_quote (test_shop_purchase_profile.OrdinaryPurchaseProfileTests.test_3704_profile_uses_actual_configuration_and_real_catalog_without_fixed_quote) ... ok
+test_enumeration_is_canonical_and_deeply_isolated (test_shop_purchase_profile.OrdinaryPurchaseProfileTests.test_enumeration_is_canonical_and_deeply_isolated) ... FAIL
+test_evidence_hash_current_fields_and_server_version_match_archive (test_shop_purchase_profile.OrdinaryPurchaseProfileTests.test_evidence_hash_current_fields_and_server_version_match_archive) ... ok
+test_invalid_types_are_not_coerced (test_shop_purchase_profile.OrdinaryPurchaseProfileTests.test_invalid_types_are_not_coerced) ... ok
+test_nested_return_values_are_isolated (test_shop_purchase_profile.OrdinaryPurchaseProfileTests.test_nested_return_values_are_isolated) ... ok
+test_new_family_requires_archived_full_configuration_match (test_shop_purchase_profile.OrdinaryPurchaseProfileTests.test_new_family_requires_archived_full_configuration_match) ... ok
+test_reviewed_806_raw_zero_normalizes_to_one (test_shop_purchase_profile.OrdinaryPurchaseProfileTests.test_reviewed_806_raw_zero_normalizes_to_one) ... FAIL
+
+======================================================================
+FAIL: test_enumeration_is_canonical_and_deeply_isolated (test_shop_purchase_profile.OrdinaryPurchaseProfileTests.test_enumeration_is_canonical_and_deeply_isolated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1397/lrmm-web/tests/unit/test_shop_purchase_profile.py", line 76, in test_enumeration_is_canonical_and_deeply_isolated
+    self.assertEqual(values, {str(i): ordinary_purchase_profile(i) for i in (806,807,3704,3705,8101,8127,8143,8144,8205,8344,8345,9391,201,875,311,319,877,878,879,880,881,*DELAYED_ITEMS)})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'806[1067 chars]}}, '3704': {'profile_id': 'ordinary-3704-v1',[112617 chars]f9'}} != {'806[1067 chars]}}, '807': {'profile_id': 'ordinary-807-v1', '[110995 chars]02'}}
+Diff is 194680 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_reviewed_806_raw_zero_normalizes_to_one (test_shop_purchase_profile.OrdinaryPurchaseProfileTests.test_reviewed_806_raw_zero_normalizes_to_one)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1397/lrmm-web/tests/unit/test_shop_purchase_profile.py", line 27, in test_reviewed_806_raw_zero_normalizes_to_one
+    self.assertIsNone(ordinary_purchase_profile(item))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'profile_id': 'ordinary-808-v1', 'item': 808, 'type': 2, 'raw_max_count': 0, 'max_count': 1, 'generation': 'ordinary-zero-v1', 'expected_new_fields': {'option': 0, 'option_level': 0, 'duration': 0, 'synergy': 0, 'synergy_level': 0}, 'duration': 0, 'duration_type': 0, 'restrict_type': 0, 'make_synergy_type': 0, 'make_synergy_level': 0, 'configuration': {'idx': 808, 'type': 2, 'price': 200, 'maxCnt': 0, 'require_level': 0, 'require_type': 0, 'require_value': 0, 'equip_type': 0, 'equip_part0': 0, 'equip_part1': 0, 'equip_part2': 0, 'block_part0': 0, 'block_part1': 0, 'duration': 0, 'duration_type': 0, 'restrict_type': 0, 'make_synergy_type': 0, 'make_synergy_level': 0, 'roll_spell_idx': 0, 'roll_spell_level': 0, 'rarity': 0, 'barter_price': 0}, 'source_version': '5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb', 'source_table_sha256': '73b384eb90c1704b747d7a8d2f3e155f5d43a29cf3f274a0121b43930cd9d348', 'source_item_offset': 102823, 'evidence_sha': 'faa5d90089f45a99129cb8bed4be536a0fa5c43c8773781692c3330bd167cc90', 'evidence': ['docs/evidence/t783-dye-item-source.json', 'docs/evidence/t1392-preparation/checks.json', 'docs/tasks/T1396-dye808-shared-contract.md'], 'review_status': 'current_configuration_matched', 'current_server_verified_here': True, 'current_configuration_evidence': 'docs/evidence/t1394-current-configuration01/t1394-current-configuration01.json.gz', 'current_configuration_sha256': '9f9b1c238b286096aeccea20cebe08233d3210aa32c0144dcde4adf9e80d6fc9', 'current_configuration_uncompressed_sha256': '9d8c249cc8fc4d09ff2a85654d7313b800ecfc836eb1ff3c8c87c0a6adae6ef9'} is not None
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.046s
+
+FAILED (failures=2)

@@ -1,0 +1,6 @@
+{
+  "tests/browser/dye807_assets.py": "5503c71ddd1b80a05978a61091b2ade32ce62b52cd87cb795d4b2c4a9b29c81d",
+  "tests/unit/test_dye807_assets.py": "db44d6967ef226438a81deb12c8d544f920b72320511fd24f793a93e84a7f794",
+  "docs/tasks/T1398-dye808-assets.md": "3714782a44358b81b003f08a6d099a83abc07307424630faf3d89f948563f295",
+  "docs/tasks/T1396-dye808-shared-contract.md": "1c345e478c53f8b723d77b65fce5317b366713f3f79a85aa7d46b7d6e66919d8"
+}

@@ -1,0 +1,75 @@
+.................E....EEE
+======================================================================
+ERROR: test_candidate_is_raw_saved_before_rejection_or_any_host_guard (test_dye807_live_driver.PreparedFlowTests.test_candidate_is_raw_saved_before_rejection_or_any_host_guard)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1399/lrmm-web/tests/unit/test_dye807_live_driver.py", line 248, in test_candidate_is_raw_saved_before_rejection_or_any_host_guard
+    if status=='confirmed':self.assertIs(f.result('inventory_operation',body,before,'dye807_use_candidate_unvalidated'),s)
+                                         ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1399/lrmm-web/tests/browser/test_dye_item_live.py", line 333, in result
+    return self.x.wait(terminal)
+           ~~~~~~~~~~~^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1399/lrmm-web/tests/unit/test_dye807_live_driver.py", line 246, in <lambda>
+    snapshot=forbidden,save=lambda:saved.append('saved'),wait=lambda predicate:s if predicate(s) else None)
+                                                                                    ~~~~~~~~~^^^
+  File "/Users/jun/.codex/worktrees/t1399/lrmm-web/tests/browser/test_dye_item_live.py", line 328, in terminal
+    self.x.report.setdefault(self.label('candidates'),[]).append(dict(
+                             ~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1399/lrmm-web/tests/browser/test_dye_item_live.py", line 253, in label
+    def label(self,suffix):return f'dye{self.item}_{suffix}'
+                                        ^^^^^^^^^
+AttributeError: '_Dye807Flow' object has no attribute 'item'
+
+======================================================================
+ERROR: test_synthetic_prepared_real_models_cancel_dye_reload_recovery (test_dye807_live_driver.PreparedRealAssetFlowTests.test_synthetic_prepared_real_models_cancel_dye_reload_recovery) (reverse=False, tamper=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1399/lrmm-web/tests/unit/test_dye807_live_driver.py", line 323, in test_synthetic_prepared_real_models_cancel_dye_reload_recovery
+    final=driver.run807_prepared(x,raw)
+  File "/Users/jun/.codex/worktrees/t1399/lrmm-web/tests/browser/test_dye_item_live.py", line 421, in run807_prepared
+    flow=_Dye807Flow(x,raw,prepared=True)
+  File "/Users/jun/.codex/worktrees/t1399/lrmm-web/tests/browser/test_dye_item_live.py", line 233, in __init__
+    require(callable(getattr(x,self.label('boundary'),None)), 'Root807 trusted ownership boundary required before any write')
+                               ~~~~~~~~~~^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1399/lrmm-web/tests/browser/test_dye_item_live.py", line 253, in label
+    def label(self,suffix):return f'dye{self.item}_{suffix}'
+                                        ^^^^^^^^^
+AttributeError: '_Dye807Flow' object has no attribute 'item'
+
+======================================================================
+ERROR: test_synthetic_prepared_real_models_cancel_dye_reload_recovery (test_dye807_live_driver.PreparedRealAssetFlowTests.test_synthetic_prepared_real_models_cancel_dye_reload_recovery) (reverse=True, tamper=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1399/lrmm-web/tests/unit/test_dye807_live_driver.py", line 323, in test_synthetic_prepared_real_models_cancel_dye_reload_recovery
+    final=driver.run807_prepared(x,raw)
+  File "/Users/jun/.codex/worktrees/t1399/lrmm-web/tests/browser/test_dye_item_live.py", line 421, in run807_prepared
+    flow=_Dye807Flow(x,raw,prepared=True)
+  File "/Users/jun/.codex/worktrees/t1399/lrmm-web/tests/browser/test_dye_item_live.py", line 233, in __init__
+    require(callable(getattr(x,self.label('boundary'),None)), 'Root807 trusted ownership boundary required before any write')
+                               ~~~~~~~~~~^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1399/lrmm-web/tests/browser/test_dye_item_live.py", line 253, in label
+    def label(self,suffix):return f'dye{self.item}_{suffix}'
+                                        ^^^^^^^^^
+AttributeError: '_Dye807Flow' object has no attribute 'item'
+
+======================================================================
+ERROR: test_synthetic_prepared_real_models_cancel_dye_reload_recovery (test_dye807_live_driver.PreparedRealAssetFlowTests.test_synthetic_prepared_real_models_cancel_dye_reload_recovery) (reverse=False, tamper=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1399/lrmm-web/tests/unit/test_dye807_live_driver.py", line 315, in test_synthetic_prepared_real_models_cancel_dye_reload_recovery
+    with self.assertRaises(AssertionError):driver.run807_prepared(x,raw)
+                                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1399/lrmm-web/tests/browser/test_dye_item_live.py", line 421, in run807_prepared
+    flow=_Dye807Flow(x,raw,prepared=True)
+  File "/Users/jun/.codex/worktrees/t1399/lrmm-web/tests/browser/test_dye_item_live.py", line 233, in __init__
+    require(callable(getattr(x,self.label('boundary'),None)), 'Root807 trusted ownership boundary required before any write')
+                               ~~~~~~~~~~^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1399/lrmm-web/tests/browser/test_dye_item_live.py", line 253, in label
+    def label(self,suffix):return f'dye{self.item}_{suffix}'
+                                        ^^^^^^^^^
+AttributeError: '_Dye807Flow' object has no attribute 'item'
+
+----------------------------------------------------------------------
+Ran 23 tests in 1.152s
+
+FAILED (errors=4)

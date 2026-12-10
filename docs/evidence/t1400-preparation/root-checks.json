@@ -1,0 +1,30 @@
+{
+  "status": "root_reviewed_integrated_offline_only",
+  "commits": [
+    "a39cb479",
+    "905fec75",
+    "1b0ffa77"
+  ],
+  "checks": {
+    "dye_unittest": {
+      "run": 102,
+      "exit_code": 0
+    },
+    "shop_purchase_unittest": {
+      "run": 68,
+      "exit_code": 0
+    },
+    "source_closure_count": 593,
+    "prior_fresh_actual856_replay": "passed_no_new_game"
+  },
+  "root_draft_fix": "independent_prepared808_actual_verified was an accidental source adaptation; corrected to actual independent_prepared807_actual_verified before any operation; original draft preserved",
+  "game_POSTs": 0,
+  "files": {
+    "t1400-dye-related01.log": "0d18f319f0847ff5f1760dcc3983aa985ec5505caed8fe6d3ec101d815a3e7ba",
+    "t1400-root-draft-before-review.py": "2dac150a4783496a31b174c21977d242f655d85dacc6995d6b83ab9548b7bbf5",
+    "t1400-shop-related01.log": "7ee10b27fb4499bae2221d8778d59f19fb3c6f37424a69dd95745698ca419137",
+    "t1400_deploy.py": "1f7ac860eac8adffb7326078688eb683454415745f5bd24dca906cdde8783ea5",
+    "t1400_dye808_root.py": "12872bf83b04751a97d44aaceee3e3361430daa615b7eb3289b79e6920bbf705",
+    "t1400_stop_preflight.py": "4d0bb9a0bd39ff7cb40a155d2f84b1eb31921d693a87322298f1c9b8e88ab7d2"
+  }
+}
