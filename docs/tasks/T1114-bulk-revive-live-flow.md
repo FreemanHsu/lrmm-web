@@ -53,3 +53,11 @@ fresh、每步移动/9C、before_confirm、result、closed、reload、before_res
 复用相关回归：`test_pet_revive_all_intent.py`16项、`test_pet_revive_payment_live_driver.py`13项通过，日志在 `var/t1114/model-regression.log` / `old-one-driver.log`；最新有限共39项。未重做数学/全仓/真实旧9F。交付 `var/t1114/sha256.json`覆盖三个归属文件及全部独占日志；`git diff --check`通过。
 
 仍未发生新的登录、C7、退出或保存验证；实际部分/税漂移/未知切点/Windows/所选SQL和原客户端低余额兼容仍欠。子任务有限提交后停止，root审查公共加载与外壳后再执行。
+
+### actual01 零C7失败后的有限捕获修正
+
+原779执行在9C核验处failed，未发送C7、无本次GP支出；原件与正常780关闭由root归档，状态不改。执行source `09e566751def98117d0e1690c81e0b32807e06af` 的 `StandaloneBridge.on_packet` 通用捕获（514–516）与 `observe_npc_service` 接受复活服务后的捕获（312–317）对同一个body/t各写一次；`Connection.recv` 的trace在真实接收处只计一次。实际capture第43/44行均为779/2287411690.968/`9c060064`，前后9B与9C计数各+1。`skill_capture` 对9C返回None；不是第三个生产者。既有safe_rows不消除此双行，46脱敏双捕获是另一形状，不可套用。
+
+本追加补丁仅将新flow的单行9C要求改为已证接受分支的精确双捕获：严格同entry时间窗口、两条相邻、仅epoch/received_ms/data三字段且类型和值完全一致、当前服务解析核同，独立9B/9C真int计数各+1。完整raw两行和原索引/计数/服务写入 `bulk_service_raw`，不改capture或归约；单行、第三行、异时/异body/异schema/非相邻、第二次真实响应均失败。BE/A4仍原严格两对。后续normal close继续使用已核服务request_id。
+
+`check-07-9c.log` **11项通过**（原10项加779形状/独立计数与反例）；完整内存流程到close/reload/resync通过。`actual779-9c-replay.json`只读原actual01直接复放通过，保存原report/RX及执行commit五份来源SHA；不把离线修正记为actual成功。`check-05-9c.log` 和 `check-06-9c.log` 的首次离线失败保留：原模型_equal不支持float时钟、合成779夹具碰撞epoch/NPC键不一致；已在窄比较保留有限有序时钟校验并逐类型比较，夹具身份修正。未改旧日志或原失败。追加提交，不重写b00543b1历史。独占 `var/t1114/sha256-9c.json` 保留本次指纹。

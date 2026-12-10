@@ -226,6 +226,40 @@ def interval(rows, before, after):
     return [r for r in snapshot_rx_prefix(after, rows) if r['received_ms'] > before['bridge_ms']]
 
 
+
+def service_reply_proof(before, after, rows):
+    """One received9C captured by on_packet and accepted observe_npc_service.
+
+    Both synchronous writers use the same epoch/t/body. This is a specific
+    accepted-revive capture shape, not payload/time deduplication. Keep both
+    original rows and require independent Connection trace counts.
+    """
+    interval(rows,before,after)  # Strict existing epoch/time prefix validation.
+    service=selection(after)['expected_service']
+    deltas={}
+    for key in ('zone:send:155','zone:receive:156'):
+        a=before['packet_counts'].get(key,0);b=after['packet_counts'].get(key,0)
+        require(type(a) is int and type(b) is int and a>=0 and b==a+1,
+                'Exactly one actual9B/9C trace increment required')
+        deltas[key]=b-a
+    captures=[(i,r) for i,r in enumerate(rows) if r['epoch']==after['epoch']
+              and before['bridge_ms']<r['received_ms']<=after['bridge_ms']
+              and bytes.fromhex(r['data'])[:1]==b'\x9c']
+    require(len(captures)==2,'Exactly two accepted-revive9C capture rows required')
+    (i,a),(j,b)=captures
+    require(j==i+1 and set(a)==set(b)=={'epoch','received_ms','data'}
+            and type(a['epoch']) is int and type(b['epoch']) is int
+            and type(a['received_ms']) is type(b['received_ms']) and a==b,
+            'Exact adjacent same-schema accepted-revive9C capture pair required')
+    require(a['data']==bytes.fromhex(a['data']).hex()
+            and _equal(parse_revive_service(bytes.fromhex(a['data'])),
+                       {k:service[k] for k in ('npc','mode','tax_ratio_raw')}),
+            'Actual current9C service differs')
+    return dict(classification='one_received_9c_two_accepted_revive_capture_sites',
+                capture_row_indexes=[i,j],capture_rows=deepcopy([a,b]),
+                packet_count_deltas=deltas,service=deepcopy(service))
+
+
 def receipt_proof(before, after, body, rows, events):
     require(_equal({k:v for k,v in body.items() if k!='request_id'}, selection(before))
             and set(body) == set(selection(before)) | {'request_id'}, 'Exact guarded bulk body required')
@@ -376,10 +410,8 @@ def run(x, raw, entry_offset):
         x.click('#pet-revive-open',OPEN,dict(epoch=before['epoch'],npc_key=merchant['key'],expected_resource=28),fresh=True)
         service_state=x.wait(lambda s:s['epoch']!=fresh['epoch'] or (s.get('pet_revive_service') or {}).get('service') is not None)
         opened=1;observe('bulk_service',service_state);budget(service_state,moves=moves,opened=1)
-        service=selection(service_state)['expected_service']
-        packets=interval(capture(),before,service_state)
-        require([parse_revive_service(bytes.fromhex(r['data'])) for r in packets if r['data'].startswith('9c')]
-                ==[{k:service[k] for k in ('npc','mode','tax_ratio_raw')}], 'One actual current9C required')
+        x.report['bulk_service_raw']=service_reply_proof(before,service_state,capture());x.save()
+        service=x.report['bulk_service_raw']['service']
         boundary('after_open',before,service_state)
         p.wait_for_function('()=>window.petReviveAllUI&&!document.getElementById("pet-revive-all-preview").disabled',timeout=5000)
         p.locator('#pet-revive-all-preview').click();x.shot('bulk-preview')

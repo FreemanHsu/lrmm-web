@@ -41,7 +41,8 @@ def opened(s, rows):
         profile_id='pet-revive-all-verified-v1',targets=targets,quoted_total=17802,
         maximum_total_fee=45396,gold_before=s['world']['player']['gold'],affordable=True))
     s['packet_counts']['zone:send:155']=1;s['packet_counts']['zone:receive:156']=1
-    return s,rows+[dict(epoch=s['epoch'],received_ms=s['bridge_ms'],data='9c040064')]
+    capture=dict(epoch=s['epoch'],received_ms=s['bridge_ms'],data='9c040064')
+    return s,rows+[capture,deepcopy(capture)]
 
 
 def paid(before, rows, *, partial=False):
@@ -168,6 +169,34 @@ class BulkFlowTests(unittest.TestCase):
         for edit in edits:
             q=deepcopy(s);edit(q)
             with self.assertRaises(AssertionError):f.selection(q)
+
+    def test_actual779_double_capture_requires_one_independent_response(self):
+        # Actual01 rows43/44: one accepted9C, two synchronous capture writers.
+        before,prefix=fixture();before['epoch']=779;before['bridge_ms']=2287411228.8955
+        before['world']['map_collision']['epoch']=779
+        merchant=before['world']['entities'].pop('5:4');merchant.update(id=6,key='5:6')
+        before['world']['entities']['5:6']=merchant
+        after,_=opened(before,[]);after['bridge_ms']=2287411740.18875
+        after['pet_revive_service']['service']['npc']=6
+        row=dict(epoch=779,received_ms=2287411690.968,data='9c060064')
+        rows=[row,deepcopy(row)];original=deepcopy(rows)
+        proof=f.service_reply_proof(before,after,rows)
+        self.assertEqual(proof['capture_rows'],rows);self.assertEqual(rows,original)
+        self.assertEqual(proof['packet_count_deltas'],{'zone:send:155':1,'zone:receive:156':1})
+        for key in ('zone:send:155','zone:receive:156'):
+            for value in (0,2,True,1.0):
+                bad=deepcopy(after);bad['packet_counts'][key]=value
+                with self.subTest(key=key,value=value),self.assertRaises(AssertionError):
+                    f.service_reply_proof(before,bad,rows)
+        changes=[dict(data='9c070064'),dict(received_ms=row['received_ms']+1),
+                 dict(epoch=778),dict(role='zone'),dict(received_ms=True),dict(data='9C060064')]
+        badrows=[rows[:1],rows+rows[:1],
+                 [row,dict(epoch=779,received_ms=row['received_ms'],data='bd030b0f00'),rows[1]]]
+        badrows += [[row,dict(row,**change)] for change in changes]
+        badrows += [[dict(row,data='9c070064')]*2]
+        for bad in badrows:
+            with self.subTest(rows=bad),self.assertRaises(AssertionError):
+                f.service_reply_proof(before,after,bad)
 
     def test_actual_style_two_pairs_and_sse_sequences_are_independent_evidence(self):
         before,rows=opened(*fixture());after,body,rows,events=paid(before,rows)
