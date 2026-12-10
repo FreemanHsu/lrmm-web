@@ -46,6 +46,8 @@ T1102延迟普通药F已集成并实际完成T1103首次F4376；T1110全体复�
 
 ## 工作树与恢复材料
 
-T1104已清理T1087/T1088/T1090/T1096四棵已验收集成树及精确旧分支：六commit逐patch-id等价，50件产物全部归档、四bundle及先决对象核验成功；解除附件后bundle SHA不变且仍verify。T1100原failed保留，274缓存仅移除树内可重建副本，主库缓存不动。T1103也已在实际验收后按相同流程归档4件原产物、逐patch-id/恢复bundle核验并清理；旧树附件已全部解除并保留恢复材料。T1111/T1112/T1113三树已逐提交patch-id核等价、23产物归档、三恢复bundle核验后非强制清理及解除附件，解除后三bundle SHA不变且仍verify；T1114/T1122/T1124在本次有限验收后也已清理：四提交patch-id等价、23独有产物归档，三恢复bundle及main先决对象验证；T1114旧d777文案提交额外打包且archive ref保留。三附件已解除，解除后bundle SHA不变且仍verify，该次清理后仅主库工作树；T1130/T1131/T1132/T1137已在实际验收后清理：5提交逐patch-id等价、35独有产物全归档、4恢复bundle验证；非强制移除旧树/精确分支及主聊天附件后，bundle SHA仍同且verify。仅可重建pyc未重复归档，原源码与日志保留。证据evidence/t1141-cleanup；T1156已在真实脱下独审后清理T1143/T1145/T1146：三提交逐patch-id等价、48件独有产物全归档、三恢复bundle核验，非强制移除树/精确分支并解除附件；解除后三bundle SHA不变且仍verify。保留T1144树保留已交付T1155等独有材料待下一安全清理，另新T1157独立树/附件核876原机制；主库/服务/恢复产物不动，证据evidence/t1156-cleanup。T1134/1135/1138/1139/1140/1141只读审查均停止且归档。清理证据见evidence/t1125-cleanup。C7原研究已归档evidence/t1108与t1109。恢复映射仍在var/milestone-archives对应任务及evidence/t1104-cleanup。
+当前仅主库与活跃T1166/T1167两棵隔离树，分支分别codex/t1166-refined-attack-live与codex/t1167-refined-attack-assets，共同基线172b3ad5；Astra/high子任务无实服权限。T1166复用既有enchant/回城/导航实现有限取得与prepared组合；T1167提供纯资产守卫；root准备操作封装与集成验收，合同T1165。
 
-T1080八树、T1092三树、T1065/T1069资源树已按完整归档/逐SHA/bundle验证清理，证据分别在evidence与var/milestone-archives。侧聊所列T948…T970的16旧附件已fresh核无残留、目录不存在、恢复bundle全部verify成功；恢复材料/映射仍保留。附件清理不影响原持续目标或服务。
+T1168已清理停止且验收集成的T1144/T1157/T1159/T1160/T1161：五交付逐patch-id等价、97份独有文件完整归档、五恢复bundle与main先决对象核验；非强制移除树/精确旧分支并解绑主聊天附件，解绑后97份及五bundle SHA仍同、bundle verify成功。只保留两活跃附件，证据evidence/t1168-cleanup，恢复材料var/milestone-archives各任务；未操作服务或角色。
+
+历史已验收清理见evidence/t1104-cleanup、t1125-cleanup、t1141-cleanup、t1156-cleanup及var/milestone-archives映射。侧聊所列T948…T970的16旧附件已fresh核无残留、目录不存在、恢复bundle全verify；恢复映射与原产物继续保留。附件清理不影响原持续目标。

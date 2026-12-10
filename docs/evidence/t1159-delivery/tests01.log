@@ -1,0 +1,17 @@
+test_each_missing_receipt_full_snapshot_and_late_packets_do_not_confirm (test_refined_attack_enchant.RefinedAttackModelTests.test_each_missing_receipt_full_snapshot_and_late_packets_do_not_confirm) ... ok
+test_exact_appended_profile_and_ordinary_bounds (test_refined_attack_enchant.RefinedAttackModelTests.test_exact_appended_profile_and_ordinary_bounds) ... ok
+test_refusal_only_without_changes (test_refined_attack_enchant.RefinedAttackModelTests.test_refusal_only_without_changes) ... ok
+test_three_receipts_both_targets_counts_and_terminal_latch (test_refined_attack_enchant.RefinedAttackModelTests.test_three_receipts_both_targets_counts_and_terminal_latch) ... ok
+test_wrong_option_random_results_and_decrement_conflict (test_refined_attack_enchant.RefinedAttackModelTests.test_wrong_option_random_results_and_decrement_conflict) ... ok
+test_actual_random_c4_and_wrong_option_rejected (test_refined_attack_enchant.RefinedAttackSessionTests.test_actual_random_c4_and_wrong_option_rejected) ... ok
+test_last_material_clear (test_refined_attack_enchant.RefinedAttackSessionTests.test_last_material_clear) ... ok
+test_old_owner_epoch_evidence_ignored (test_refined_attack_enchant.RefinedAttackSessionTests.test_old_owner_epoch_evidence_ignored) ... ok
+test_prewrite_owner_and_source_guard (test_refined_attack_enchant.RefinedAttackSessionTests.test_prewrite_owner_and_source_guard) ... ok
+test_request_lock_epoch_guard (test_refined_attack_enchant.RefinedAttackSessionTests.test_request_lock_epoch_guard) ... ok
+test_shared_mutex (test_refined_attack_enchant.RefinedAttackSessionTests.test_shared_mutex) ... ok
+test_three_actual_receipts (test_refined_attack_enchant.RefinedAttackSessionTests.test_three_actual_receipts) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.376s
+
+OK

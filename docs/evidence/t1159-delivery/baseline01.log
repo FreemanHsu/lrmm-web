@@ -1,0 +1,2 @@
+BASELINE: 876 rejected: Unsupported enchant material
+T1157 checks: ['status', 'checks', 'evidence_sha256', 'actual_report_sha256', 'actual_snapshot_path', 'actual_epoch', 'actual_source', 'actual_excluded_ring', 'actual_targets_present', 'configuration_expected', 'limits']

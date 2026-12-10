@@ -1,0 +1,13 @@
+{
+  "gateway/enchant_profiles.py": "a64fd83b0c7d127367966cd84a2f4a2e8ce8356706f3c379eaf2a37f59cb9eac",
+  "gateway/equipment_enchant.py": "3362c0b8100dceda5f45577bd2db83437c9c340d5ddc25b082c58d441f3027f1",
+  "gateway/equipment_enchant_session.py": "be44dd771316a5eb1b5e8b68e746f324a1fb3570b334cfa4c50498c423e1f59d",
+  "tests/unit/test_refined_attack_enchant.py": "f9e69e81b7b7e87ca511b395038c03293a792fc55e30ccc310a0be315af6fcb8",
+  "tests/unit/test_option_upgrade.py": "9ad24c178cc2375ac0441c04723e2aeee6988eeb1ae9f86c1cdd82c18900cf74",
+  "docs/tasks/T1158-refined-attack-shared-contract.md": "1d5a7f1e84ea5144955cf46267f745b67def22906fea1cf6bd13d7ef5223bd5c",
+  "docs/tasks/T1159-refined-attack-model.md": "fe47e2029180b85644bec7ab67a81c521f17f78c7b1d2e06c120e7d18dcac0fa",
+  "docs/evidence/t1157-refined-attack-source/source-evidence03.json": "9e46a694145d36d3887c8a5b9e7590633692cf1ace17b574c9a1f997f53929a7",
+  "var/t1159/tests01.log": "a69dee75db1b478bb4231c3a547197d69740916e671aa12ddb4cbbaad792be9c",
+  "var/t1159/baseline01.log": "8d63bfef029b26523874fc934830bbdb8d84edb2fee6402220985fc66fe28700",
+  "var/t1159/related02.log": "33ca3bb6806967c81d9cf66686b91612a39ff6b41e5879cc9dfdc418870a3fa0"
+}
