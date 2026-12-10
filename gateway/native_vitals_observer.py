@@ -100,6 +100,22 @@ class NativeVitalsObserver:
         body = self._prefix(raw, size)
         try:
             parsed = pet_entry(body) if opcode == 0x67 else parse_pet_control(body)
+            slot = parsed['slot'] if opcode == 0x67 else parsed['active_slot']
+            base = {'direction': 'rx', 'sequence': sequence, 'at_ms': at_ms}
+            event = dict(base, type='vitals', opcode=opcode, active_slot=slot,
+                         data=body.hex())
+            if opcode in (0xbc, 0x67):
+                event['stats'] = list(parsed['stats'])
+            if opcode == 0xbc:
+                event['synergy'] = parsed['synergy']
+            elif opcode == 0xbd:
+                event.update(index=parsed['index'], value=parsed['value'])
+            events = [event]
+            if opcode == 0x67:
+                # A separate binding event never rewrites prior, unattributed BCs.
+                events.append(dict(base, type='identity', active_slot=slot,
+                                   resource=parsed['resource'], name=parsed['name'],
+                                   level=parsed['level']))
         except Exception:
             # No exception text or bytes can escape through the public result.
             return self._stop('malformed_pet_frame')
@@ -107,22 +123,6 @@ class NativeVitalsObserver:
             return self._stop('body_byte_limit')
         self._body_records += 1
         self._body_bytes += size
-        slot = parsed['slot'] if opcode == 0x67 else parsed['active_slot']
-        base = {'direction': 'rx', 'sequence': sequence, 'at_ms': at_ms}
-        event = dict(base, type='vitals', opcode=opcode, active_slot=slot,
-                     data=body.hex())
-        if opcode in (0xbc, 0x67):
-            event['stats'] = list(parsed['stats'])
-        if opcode == 0xbc:
-            event['synergy'] = parsed['synergy']
-        elif opcode == 0xbd:
-            event.update(index=parsed['index'], value=parsed['value'])
-        events = [event]
-        if opcode == 0x67:
-            # A separate binding event never rewrites prior, unattributed BCs.
-            events.append(dict(base, type='identity', active_slot=slot,
-                               resource=parsed['resource'], name=parsed['name'],
-                               level=parsed['level']))
         if self._body_records >= MAX_BODY_RECORDS:
             events += self._stop('body_record_limit')
         elif self._body_bytes >= MAX_BODY_BYTES:
@@ -130,7 +130,7 @@ class NativeVitalsObserver:
         return events
 
     def feed(self, direction, data, at_ms):
-        """Observe a forwarded chunk, returning bounded, detached safe events.
+        """Observe a write-accepted chunk; this does not establish delivery.
 
         Invalid inputs stop observation once. Callers must continue forwarding;
         a failed observation must never authorize a write or force a disconnect.

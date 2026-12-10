@@ -2,7 +2,7 @@
 
 实际checkout基线700f20d356d99c05c8fcae9fba0e71c3d0e29aeb，分支codex/t1347-native-passive-relay。T1346合同正文eb4f1561是产品父基线，root实际共同checkout700f20d3含合同。仅新增gateway/native_passive_relay.py、tests/unit/test_native_passive_relay.py与本文；独占var/t1347。未改bridge/Standalone/protocol/observer/缓存，未建立任何socket/监听/连接、访问VM/SQL/凭据或服务。
 
-公开async relay_streams(client_reader,client_writer,server_reader,server_writer,*,observer,emit,clock,grace_seconds=3.0,close_seconds=2.0)接口依合同。streams已建立且归属由未来root接入；tx是client→server，rx是server→client，read块65536。每块原样write并成功drain后才计数并feed，不等完整帧、不解析TX、不改nonce/字节、不注入/重连。全局last_sequence与每向chunks/bytes/last_sequence仅记成功drain，不把已write但drain失败的字节称成功转发。
+公开async relay_streams(client_reader,client_writer,server_reader,server_writer,*,observer,emit,clock,grace_seconds=3.0,close_seconds=2.0)接口依合同。streams已建立且归属由未来root接入；tx是client→server，rx是server→client，read块65536。初交付每块原样write并成功drain后才计数并feed（现由T1350/T1351根修覆盖：write成功后同步feed、drain成功后才计数），不等完整帧、不解析TX、不改nonce/字节、不注入/重连。全局last_sequence与每向chunks/bytes/last_sequence仅记成功drain，不把已write但drain失败的字节称成功转发。
 
 observer/emit/clock为同步接口，clock须真int/float有限非负单调毫秒。只透传已审observer的过滤事件dict；自身事件type=relay_eof/relay_direction_error/relay_writer_close_started/relay_writer_wait_started/relay_writer_closed/relay_closed，固定字段/类别，无任意异常文本/traceback/网络buffer。正常返回dict含direction事实、writer关闭事实、termination、forced_cancel、normal_transport_close及observation摘要。observer/emit/clock失败（含同步回调抛CancelledError）停用本连接记录，转发继续；emit失败不再尝试。最终emit失败会反映在返回observation中，不能称证据已保存。
 

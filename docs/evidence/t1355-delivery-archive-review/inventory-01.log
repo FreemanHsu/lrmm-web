@@ -1,0 +1,23 @@
+{
+  "main_head": "c3368ad311de101b8273c3979c1e9061fb0fd559",
+  "trees": [
+    {
+      "task": "t1346",
+      "head": "7193463d17674c40e76f74ef26bcb3d6e175216b",
+      "integrated_commit": "49998914b4499f112e0825ba31a83a3f2efe8c36",
+      "patch_id": "b73e70f5546455e972f8c0c00f0eaf9016ffba90",
+      "artifact_count": 8,
+      "artifact_bytes": 23387,
+      "ready_for_root_archive": true
+    },
+    {
+      "task": "t1347",
+      "head": "3212a52ba0d03bc18ab72a158405b0eb9887c09f",
+      "integrated_commit": "c3368ad311de101b8273c3979c1e9061fb0fd559",
+      "patch_id": "36e9d6166df6cda1bf6a89ab405f7ab406297567",
+      "artifact_count": 4,
+      "artifact_bytes": 1469,
+      "ready_for_root_archive": true
+    }
+  ]
+}

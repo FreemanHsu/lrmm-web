@@ -192,5 +192,14 @@ async def main():
   for s in servers:s.close();await s.wait_closed()
   for t in list(bridge.tasks):t.cancel()
 if __name__=='__main__':
- try:asyncio.run(main())
+ import argparse
+ parser=argparse.ArgumentParser(description=__doc__)
+ parser.add_argument('--observe-vitals',metavar='NEW_JOURNAL',help='Passive private-VM capture only; no HTTP or injection')
+ args=parser.parse_args()
+ if args.observe_vitals is not None and not args.observe_vitals.strip():parser.error('Passive capture requires a new journal path')
+ try:
+  if args.observe_vitals is not None:
+   from native_capture import run_capture
+   asyncio.run(run_capture(args.observe_vitals,PORTS))
+  else:asyncio.run(main())
  except KeyboardInterrupt:pass

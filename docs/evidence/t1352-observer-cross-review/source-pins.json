@@ -1,0 +1,7 @@
+{
+  "gateway/entry.py": "9e973597e7f2e2f71f28f4d9eda0bc5c81fb5d0aacc16419398f1939788403e6",
+  "gateway/native_passive_relay.py": "dc2b3eb6b014a7d7568f113fae71529777c5a32ab05cc61317bee39741e85e5b",
+  "gateway/native_vitals_observer.py": "f6cee972d63cc1903e07f955b704b977307a383fb882e0be1130d4b87f6980e7",
+  "gateway/pet_control.py": "9ef02e4ba39d45d3c65ab6835bab5983cab1aebb8a5d1689b58e40d1d1eea8b5",
+  "gateway/protocol.py": "d020533e47da6110ae1c55d3c4aa90332973c480972efad1176c4682ae591135"
+}

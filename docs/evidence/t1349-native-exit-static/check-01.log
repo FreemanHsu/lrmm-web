@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1349/check.py", line 56, in <module>
+    ok('byte_append',read(0x4515c0,17).hex()=='0fb7018a5424048854080666ff01c20400cc')
+    ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1349/check.py", line 41, in ok
+    assert cond,name
+           ^^^^
+AssertionError: byte_append

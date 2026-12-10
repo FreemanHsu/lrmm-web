@@ -1,0 +1,42 @@
+{
+  "scope": "source-only existing entrypoint review, not final new mode acceptance",
+  "listener_lines": [
+    188,
+    187
+  ],
+  "main_try_lines": [
+    190
+  ],
+  "existing_listeners_outside_cleanup_try": true,
+  "proxy_uses_injectable_Session": true,
+  "proxy_registers_connection_handler_in_Bridge_tasks": false,
+  "private_vm_host_literal_present": true,
+  "allowed_peer_literal_present": true,
+  "loopback_upstream_literal_present": true,
+  "configuration_read_functions": [
+    "local_config"
+  ],
+  "source_sha256": {
+    "gateway/bridge.py": "6d2730376b1bef151cdf3d5c5dd5572af81a58f40ca8e7d8352d86fe9c875100",
+    "gateway/settings.py": "fe80adf49ad508cc238d0aad3186a879e14188f5171d5922a89f63a77a208ef5",
+    "gateway/standalone.py": "57b2cf7bba1e42e8bd0e247f05bb468e71034300843a41e8caef28ea8d91db2d",
+    "tests/unit/test_event_stream.py": "5d482118f8fec002e2ff2872845c9ed605698e6bbd457b523137d8c25cb60bb0",
+    "tests/unit/test_chat_log_privacy.py": "938b36e20f2db4c5025007cfaa4540090b9912ed64fc8bd13c02d04d4e423a4c",
+    "tests/unit/test_runtime_isolation.py": "4037ebdf1b7c2068ba92058328a150098ad7622f9ec8459106567a336142a850",
+    "tests/unit/test_settings.py": "e895898f116f064e96511497e9d37e865b3326ab5dcb6269622720ca60e3ec4e",
+    "docs/CONTRACTS.md": "35a4bad631a7e13ae04ba69a18be73a4e3fa02a08f9f4b2b9fb184aab717fdd5",
+    "docs/tasks/T1346-native-passive-observer-contract.md": "e40bbc057f0b4cc62962f0565389e77c489efb2819b1a640e36834f37e431552"
+  },
+  "read_end_sha256": {
+    "gateway/bridge.py": "6d2730376b1bef151cdf3d5c5dd5572af81a58f40ca8e7d8352d86fe9c875100",
+    "gateway/settings.py": "fe80adf49ad508cc238d0aad3186a879e14188f5171d5922a89f63a77a208ef5",
+    "gateway/standalone.py": "57b2cf7bba1e42e8bd0e247f05bb468e71034300843a41e8caef28ea8d91db2d",
+    "tests/unit/test_event_stream.py": "5d482118f8fec002e2ff2872845c9ed605698e6bbd457b523137d8c25cb60bb0",
+    "tests/unit/test_chat_log_privacy.py": "938b36e20f2db4c5025007cfaa4540090b9912ed64fc8bd13c02d04d4e423a4c",
+    "tests/unit/test_runtime_isolation.py": "4037ebdf1b7c2068ba92058328a150098ad7622f9ec8459106567a336142a850",
+    "tests/unit/test_settings.py": "e895898f116f064e96511497e9d37e865b3326ab5dcb6269622720ca60e3ec4e",
+    "docs/CONTRACTS.md": "35a4bad631a7e13ae04ba69a18be73a4e3fa02a08f9f4b2b9fb184aab717fdd5",
+    "docs/tasks/T1346-native-passive-observer-contract.md": "e40bbc057f0b4cc62962f0565389e77c489efb2819b1a640e36834f37e431552"
+  },
+  "native_modules_excluded_from_drift_assertion": "root is fixing T1351; no native source executed here"
+}

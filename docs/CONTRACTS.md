@@ -1,6 +1,14 @@
+# 当前有效在建合同 · T1356首次学习3
+
+[T1356](tasks/T1356-counter-learning-three-contract.md)只扩现learning验收模式为slot2/NPC267/4000GP/0SP/3lv0，补完整六宠原记录与owner守卫，不加点/施放或重放经济行为。T1354有限选择见evidence归档；尚未fresh/实服。
+
+# 当前有效新增合同 · T1346/T1347/T1350 原客户端被动观察
+
+[T1346/T1347](tasks/T1346-native-passive-observer-contract.md)与[T1350根集成](tasks/T1350-native-passive-root-integration.md)限定首65早期锚、活动BC/BD/67白名单、全部TX不透明、原样双向转发/真实EOF/有界收尾。T1351覆盖旧顺序：write成功后同步观察，drain成功后才计转发；不得把观察当交付。已根集成并有限离线验收，显式bridge --observe-vitals新日志只起既有私有VM映射，无HTTP/注入；未实际启动，fresh运行依据仍必须另核。T1349仅退出静态建议，当前未放开任何TX正文。不能替代保存ACK/load-clamp/Windows样本或放宽活动宠生命守卫。
+
 # 当前有效新增合同 · T1327 普通881精炼智慧石
 
-[T1327](tasks/T1327-refined-wisdom-shared-contract.md)追加第九881→普通201/5910固定64/1，旧八保持。T1323原证SHA68fdf9eb6f80f0a21360df4317f09ef929e2b52cc1dd675b4273de6efe34be4b；原名与描述差异保留，不宣称收益。T1331唯一当前配置SHA b44cbf36fab6d0e983317ff9c6b2ed5d68cef7c8ee2303fe035f3dee715bf80a已核同，T1328/29与T1333/34/35已集成，T1336正常页面/模型组合有限通过；T1337 root实际外壳另审，881实际仍待，不能借880结果；运行事实以CURRENT为准。
+[T1327](tasks/T1327-refined-wisdom-shared-contract.md)追加第九881→普通201/5910固定64/1，旧八保持。T1323原证SHA68fdf9eb6f80f0a21360df4317f09ef929e2b52cc1dd675b4273de6efe34be4b；原名与描述差异保留，不宣称收益。T1331唯一当前配置SHA b44cbf36fab6d0e983317ff9c6b2ed5d68cef7c8ee2303fe035f3dee715bf80a已核同，T1328/29与T1333/34/35已集成，T1336正常页面/模型组合有限通过；T1337首次实际取得/唯一64/1/刷新/845恢复/846退出已根审和T1342独审，T1341唯一八行所选保存核同，有限验收T1348；不扩收益/5910/原Windows/全部异常；运行事实以CURRENT为准。
 
 # 当前有效新增合同 · T1308 普通880精炼准确石
 

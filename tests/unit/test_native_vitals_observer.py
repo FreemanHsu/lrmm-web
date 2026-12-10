@@ -166,6 +166,25 @@ class NativeVitalsObserverTests(unittest.TestCase):
         self.assertEqual(result[-1]['reason'], 'malformed_pet_frame')
         self.assertNotIn('SYNTHETIC-SECRET', json.dumps([result,o.summary(),repr(o)]))
 
+    def test_parser_field_failures_stop_without_partial_events_or_counters(self):
+        cases = [(bc(), 'parse_pet_control', {}),
+                 (bc(), 'parse_pet_control', {'active_slot': 1, 'stats': None}),
+                 (bd(), 'parse_pet_control', {'active_slot': 1, 'index': 11}),
+                 (pet(), 'pet_entry', {'slot': 1, 'stats': list(range(14)),
+                                       'resource': 2035, 'name': 'Pet'})]
+        for body, parser, parsed in cases:
+            with self.subTest(opcode=body[0], parsed=parsed):
+                o = anchored()
+                with patch.object(module, parser, return_value=parsed):
+                    result = o.feed('rx', wire(body), 1)
+                self.assertEqual([e['type'] for e in result], ['frame', 'incomplete'])
+                self.assertEqual(result[-1]['reason'], 'malformed_pet_frame')
+                self.assertEqual(o.summary()['body_records'], 0)
+                self.assertEqual(o.summary()['body_bytes'], 0)
+                self.assertIsNone(o._factor)
+                self.assertTrue(all(not p.buffer for p in o._parsers.values()))
+                self.assertEqual(o.feed('rx', wire(bc()), 2), [])
+
     def test_time_direction_and_chunk_type_are_strict(self):
         for timestamp in (True, False, -1, float('nan'), float('inf'), '1', None, 10**1000):
             o = anchored(); events = o.feed('rx', wire(bc()), timestamp)

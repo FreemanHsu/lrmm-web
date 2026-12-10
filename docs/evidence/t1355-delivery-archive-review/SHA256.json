@@ -1,0 +1,18 @@
+{
+  "REVIEW.md": {
+    "bytes": 2871,
+    "sha256": "e33a0a67ecf7e01aea6a9e0ba5347c0864b9323d1a39ea997e714bfc02976733"
+  },
+  "inventory-01.log": {
+    "bytes": 722,
+    "sha256": "d5bede763d8d1dccd7eb39224506117aa7042742a3c96cd25ebcb82427704ca2"
+  },
+  "inventory.py": {
+    "bytes": 4635,
+    "sha256": "3b339f84b8d994fc31ca3e7d6cb780949cc103c851970bbd42fe125a6e74897b"
+  },
+  "metadata.json": {
+    "bytes": 11513,
+    "sha256": "759b72a1795078201a03e08f3ebc9f1ee0d3b8e7cdb451f14d3b970b88e56813"
+  }
+}

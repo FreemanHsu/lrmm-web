@@ -1,0 +1,28 @@
+{
+  "head": "c3368ad311de101b8273c3979c1e9061fb0fd559",
+  "files": {
+    "docs/FEATURES.md": "38a88ade91c9e024c66a2310c377046886bfd564804fe10c988452907fc72ca4",
+    "docs/CURRENT.md": "d5cfad6e345dcfe4fad7e4864f4f05d514e00abe7187821f83be07df9072247e",
+    "docs/CONTRACTS.md": "35a4bad631a7e13ae04ba69a18be73a4e3fa02a08f9f4b2b9fb184aab717fdd5",
+    "docs/tasks/T700-skill-learning-family.md": "e11aeb1eaaa4f43a071e77dc38039f910c7c738cf0ea37cfe2a72324d454911f",
+    "docs/tasks/T703-learning-family-integration.md": "0c3434621f337eff2994d224062c2d8a0f8d40edb47899158f1e80cf37ef20bf",
+    "docs/tasks/T704-learning-playable-live.md": "e30a28c1cce6c77fd462281d481c7f70c544f62169b5764cf5aac9399ecd523e",
+    "docs/tasks/T759-target-learning-root-validation.md": "24996fa172518aa6d3a04832cfa89820904ce930dca5114e1a16905f723876c7",
+    "docs/tasks/T840-skill-family-scope.md": "62b3f10a9b43f176a2546fbd4a84062578561636c2ada79f258c75c80bf99e3b",
+    "docs/tasks/T841-self-effect-live.md": "309450804ec94970e7e92607a23d7c6a2616be44cef5ae87712cc567e6c87646",
+    "gateway/skill_learning_profiles.py": "2a93fde54160e730b499eb6198c78fd05b4c4c4b0941ae25419851be8b6a03ca",
+    "gateway/skill_learning_family.py": "1cf7becc335fef41d916d8fabc54992c26e3ef63938dea718e20f4320a6b9e84",
+    "tests/browser/test_learning_playable_live.py": "cbe40be93a0c9eeeacba4d72345c0d3c72bf6743f51d71a9dd3b3e690431d0b1",
+    "tests/browser/live_owned_session.py": "3cc129ce0fcbb5c39c17ed45f5b5dad55272168bca3fb0e6fe74f961845b22fd",
+    "tests/unit/test_learning_playable_live_driver.py": "4f4ef6c2c7298cd145acbc1cddd5152fc48dd338b6788f92c8110ced7d3e9640",
+    "gateway/dye_profiles.py": "1b181a207a4bdda1d9b93503c82c8fc75e04088fea9cbdda668a8298ed971af1",
+    "gateway/shop_purchase_profile.py": "0a2901d1bfd394f9bd4d10dac2b193ab4d3c55a5f3c472c6f1cfaa08449fa94e",
+    "docs/tasks/T783-dye-item-mechanism.md": "f14fa8c584e676f04a9ea8e9853d347b03d0bb3b0cd9ee2cbe934070cc0d32e0",
+    "docs/tasks/T784-dye-root-integration.md": "f269a3ca2bc259b2faa9144eab8d8b5d67515cf19c924627c3d617f4febb879a",
+    "docs/tasks/T787-dye-avatar-cache.md": "f761001b5307c20312056c805564f74a513608d28adf360998deaa6d69476e88",
+    "docs/tasks/T789-dye-page-check.md": "87c4b553ddc530ca0c27c7e608710c438cda2d4ebef6ce46c2553f06076a3224",
+    "docs/research/t783-dye-item-mechanism.md": "da4f227448ce5b80c9280ca7baf48bc64af5668ac75dc03854b9c7d5c080ae64",
+    "docs/evidence/t703-learning-config-01.json": "f8adfa68efde5c4fbae11c90f0ca126dbdb08110af771868b523c53722fc9fc2"
+  },
+  "scope": "read-only finite selection; no execution/configuration/SQL/network"
+}

@@ -1,0 +1,7 @@
+{
+  "source_sha256": "864014297e5d3aead23e05eaaf76f03f5751a896e594be8fb300059242994377",
+  "case": "reject non-allowed peer; writer.close raises synthetic error",
+  "exception_escaped": true,
+  "exception_type": "OSError",
+  "synthetic_message_escaped": true
+}

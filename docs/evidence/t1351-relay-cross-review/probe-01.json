@@ -1,0 +1,65 @@
+{
+  "scope": "read-only finite fake streams, real two modules",
+  "cases": [
+    {
+      "case": "RX65 written before native response; RX drain resumes after TX drain",
+      "forwarded_exactly": true,
+      "normal_transport_close": true,
+      "actual_summary": {
+        "complete": false,
+        "stopped": true,
+        "reason": "tx_before_anchor",
+        "early_anchor": false,
+        "directions": {
+          "rx": {
+            "frames": 0,
+            "bytes": 0,
+            "finished": true,
+            "residual_bytes": 0
+          },
+          "tx": {
+            "frames": 0,
+            "bytes": 40,
+            "finished": true,
+            "residual_bytes": 0
+          }
+        },
+        "frames": 0,
+        "body_records": 0,
+        "body_bytes": 0,
+        "scope": "active_pet_bc_bd_67_only",
+        "authentication_verified": false,
+        "persistence": "not_observed"
+      },
+      "expected_capture": "early anchor plus one firstBC; missing",
+      "blocking_for_capture": true
+    },
+    {
+      "case": "emit raises synthetic secret-bearing error",
+      "forwarded_exactly": true,
+      "normal_transport_close": true,
+      "recording_failure": "emit_error",
+      "both_closed": true,
+      "secret_absent": true
+    },
+    {
+      "case": "external cancellation with cooperative readers",
+      "cancel_propagated": true,
+      "forced_cancel": true,
+      "normal_transport_close": false,
+      "both_closed": true
+    }
+  ],
+  "source_before": {
+    "gateway/native_passive_relay.py": "dc2b3eb6b014a7d7568f113fae71529777c5a32ab05cc61317bee39741e85e5b",
+    "gateway/native_vitals_observer.py": "f6cee972d63cc1903e07f955b704b977307a383fb882e0be1130d4b87f6980e7",
+    "gateway/protocol.py": "d020533e47da6110ae1c55d3c4aa90332973c480972efad1176c4682ae591135"
+  },
+  "source_after": {
+    "gateway/native_passive_relay.py": "dc2b3eb6b014a7d7568f113fae71529777c5a32ab05cc61317bee39741e85e5b",
+    "gateway/native_vitals_observer.py": "f6cee972d63cc1903e07f955b704b977307a383fb882e0be1130d4b87f6980e7",
+    "gateway/protocol.py": "d020533e47da6110ae1c55d3c4aa90332973c480972efad1176c4682ae591135"
+  },
+  "original_failure_preserved": true,
+  "no_tasks_left": true
+}

@@ -1,0 +1,7 @@
+{
+  "source_sha256": "ab7f4860023c55d8058a7778503219d52e9950b30a16f09b656ae2c29a437c24",
+  "case": "reject non-allowed peer; writer.close raises synthetic error",
+  "exception_escaped": false,
+  "wait_closed_attempted": true,
+  "journal_secret_absent": true
+}

@@ -16,7 +16,7 @@
 
 归属 gateway/native_passive_relay.py、tests/unit/test_native_passive_relay.py、独立T1347交付task；不改bridge/protocol/Standalone/上述observer。提供 async relay_streams(client_reader, client_writer, server_reader, server_writer, *, observer, emit, clock, grace_seconds=3.0, close_seconds=2.0) -> dict。已建立四stream由root后续既有bridge接入，模块本身不打开连接/监听/文件，无HTTP或业务入口。observer按上方接口，emit只接受固定元数据加已过滤observer事件，clock单调毫秒。时间参数有限正数且有上限，不能无限等待。
 
-每块先原样write/drain后观察，不等完整帧再转发；无改字节/nonce、无send_payload、无重连/注入/认证。observer或emit异常只停止该连接记录，转发继续；不泄异常消息/traceback或buffer。EOF正常半关闭对方writer（能write_eof时），有界等待另一方向尾部；错误、超时、取消、双方EOF分别标记，明确代理forced_cancel和真实对端EOF不同。收尾两个writer各close并有界await wait_closed，保留各开始/成功/失败/超时结果及最后成功转发序号/byte计数、观察残帧。只有双方EOF、无强制取消/错误且两wait_closed成功时可标normal_transport_close；任何字段不能叫save_ack。
+每块原样write成功后同步观察，再await drain，不等完整帧再转发；观察只证明write接受，成功转发计数仍须drain成功。T1351真实组合反例证实等待drain后观察会让原客户端应答先于首65被观察，因此本条覆盖旧先drain后feed约定；无改字节/nonce、无send_payload、无重连/注入/认证。observer或emit异常只停止该连接记录，转发继续；不泄异常消息/traceback或buffer。EOF正常半关闭对方writer（能write_eof时），有界等待另一方向尾部；错误、超时、取消、双方EOF分别标记，明确代理forced_cancel和真实对端EOF不同。收尾两个writer各close并有界await wait_closed，保留各开始/成功/失败/超时结果及最后成功转发序号/byte计数、观察残帧。只有双方EOF、无强制取消/错误且两wait_closed成功时可标normal_transport_close；任何字段不能叫save_ack。
 
 可控假streams/async事件验证双向碎片原样、首BC、单边EOF后另一侧尾部/超时、不支持半关闭、读错/写错/drain错、取消、close错/timeout、observer/emit失败不改转发、无密钥哨兵输出、任务全部回收。允许离线独占本机socket测试需明确，仅不得连实际服务。交付时仍不接入/启动现网关或原客户端。根集成前独立审查接口及风险，产品旧Standalone/正常页面行为不变。
 

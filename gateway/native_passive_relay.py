@@ -23,8 +23,10 @@ def _seconds(value, maximum):
 
 async def relay_streams(client_reader, client_writer, server_reader, server_writer,
                         *, observer, emit, clock, grace_seconds=3.0, close_seconds=2.0):
-    """Forward unchanged bytes before observation, then collect bounded close facts.
+    """Write unchanged bytes, observe synchronously, then await transport drain.
 
+    Observation proves write acceptance only. Successful forwarding counters are
+    updated after drain; a captured frame cannot establish delivery or saving.
     EOF starts a bounded reverse-tail interval. Cancellation joins owned tasks,
     closes both writers and attempts the final event, then propagates cancellation.
     Observer/emit failures stop recording only; their exception text is discarded.
@@ -106,14 +108,16 @@ async def relay_streams(client_reader, client_writer, server_reader, server_writ
                     return
                 stage = 'write'
                 writer.write(data)
+                # Observe before yielding: the peer can answer a written
+                # challenge while this direction's drain is still pending.
+                # Never buffer for an observer frame or inspect TX contents.
+                observe(direction, data)
                 stage = 'drain'
                 await writer.drain()
                 sequence += 1
                 state['chunks'] += 1
                 state['bytes'] += len(data)
                 state['last_sequence'] = sequence
-                # Never buffer for an observer frame or inspect TX contents.
-                observe(direction, data)
         except asyncio.CancelledError:
             if state['stop'] is None:
                 state['stop'] = 'forced_cancel'

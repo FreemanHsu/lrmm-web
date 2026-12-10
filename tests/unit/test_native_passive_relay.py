@@ -2,12 +2,15 @@
 import asyncio
 from copy import deepcopy
 import json
+import struct
 from pathlib import Path
 import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'gateway'))
 from native_passive_relay import relay_streams
+from native_vitals_observer import NativeVitalsObserver
+from protocol import frame
 
 
 SECRET = 'SYNTHETIC_AUTH_DO_NOT_LOG'
@@ -157,7 +160,8 @@ class RelayTests(unittest.IsolatedAsyncioTestCase):
             for data in chunks:
                 at = self.log.index(('observer', direction, data))
                 write = self.log.index((writer, 'write', data))
-                self.assertIn((writer, 'drained'), self.log[write:at])
+                self.assertGreater(at, write)
+                self.assertNotIn((writer, 'drain'), self.log[write:at])
             self.assertEqual(result['directions'][direction]['bytes'], sum(map(len, chunks)))
             self.assertEqual(result['directions'][direction]['chunks'], len(chunks))
         self.assertEqual(result['last_sequence'], 6)
@@ -168,6 +172,50 @@ class RelayTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.observer.times, sorted(self.observer.times))
         self.assertEqual(self.events[-1]['type'], 'relay_closed')
         self.assertEqual(result['observation']['summary']['directions']['rx']['residual_bytes'], 1)
+
+    async def test_native_reply_before_challenge_drain_retains_first_bc(self):
+        challenge = frame(b'\x65', 17, 93)
+        body = struct.pack('<BB14HB', 0xbc, 1, *range(14), 0)
+        first_bc = frame(body, 17, 93)
+        reply = frame(SECRET.encode(), 17, 93)
+        cr, sr = Reader(), Reader(challenge, first_bc, b'')
+        tx_drained = asyncio.Event()
+        cw, sw = Writer('client', self.log), Writer('server', self.log)
+        original_write = cw.write
+
+        def deliver(data):
+            original_write(data)
+            if data == challenge:
+                cr.queue.put_nowait(reply)
+                cr.queue.put_nowait(b'')
+
+        async def rx_drain():
+            await tx_drained.wait()
+
+        async def tx_drain():
+            tx_drained.set()
+
+        cw.write, cw.drain, sw.drain = deliver, rx_drain, tx_drain
+        result, _, _ = await self.run_relay(cr, sr, cw, sw, observer=NativeVitalsObserver())
+        self.assertEqual(cw.data, [challenge, first_bc])
+        self.assertEqual(sw.data, [reply])
+        self.assertTrue(result['normal_transport_close'])
+        self.assertTrue(result['observation']['summary']['complete'])
+        self.assertEqual([e['data'] for e in self.events if e['type'] == 'vitals'], [body.hex()])
+        self.assertNotIn(reply.hex(), json.dumps(self.events))
+
+    async def test_observed_frame_with_failed_drain_is_not_counted_as_forwarded(self):
+        challenge = frame(b'\x65', 17, 93)
+        body = struct.pack('<BB14HB', 0xbc, 1, *range(14), 0)
+        chunk = challenge + frame(body, 17, 93)
+        cw = Writer('client', self.log, fail='drain')
+        result, _, _ = await self.run_relay(Reader(), Reader(chunk), cw,
+                                          observer=NativeVitalsObserver())
+        self.assertEqual([e['data'] for e in self.events if e['type'] == 'vitals'], [body.hex()])
+        self.assertEqual(result['directions']['rx']['bytes'], 0)
+        self.assertEqual(result['directions']['rx']['chunks'], 0)
+        self.assertEqual(result['directions']['rx']['stop'], 'drain_error')
+        self.assertFalse(result['normal_transport_close'])
 
     async def test_one_eof_retains_reverse_tail_before_finishing_observer(self):
         cr, sr = Reader(b''), Reader()

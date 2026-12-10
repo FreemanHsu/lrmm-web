@@ -1,0 +1,1 @@
+{"client_aware_server_wait_exposes_deadlock": false, "client_reads_not_cancelled_when_wait_started": false, "test_only_release_used": false, "both_writers_finally_closed": true, "final_journal_written": true, "no_tasks_left": true}
