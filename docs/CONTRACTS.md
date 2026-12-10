@@ -1,3 +1,7 @@
+# 当前有效在建合同 · 首次学习7
+
+[T1422](tasks/T1422-first-learning-seven.md)将slot2一次普通返城前件与单7学习分别封存验收；T1420/T1421仅扩现完整3路径为显式3/7，旧默认保持。未真实返城或学习，不预设落点、不重放已完成3/4/8或9。
+
 <!-- T1418 latest partial continuation: original failed862/close863 preserved; active0 cannot replay. -->
 当前T1418接续合同见[tasks/T1418-native-partial-continuation.md](tasks/T1418-native-partial-continuation.md)：T1411初次543与T1418实际866剩余两召均已确认并released；禁止重放。native零连接停止，未取得样本。原实验时限结束，后续须另立三活动前像/真实时窗的有限接续，不得伪造native关闭前件。原完整原包/未知停止与生命欠项保持。
 

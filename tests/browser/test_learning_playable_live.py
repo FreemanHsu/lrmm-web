@@ -228,7 +228,7 @@ def run(x, raw):
 
 
 
-TARGET_LEARNING = {3: dict(path=(1,53,72,84,121), gold=4000), 4: dict(path=(1,53,74,85,121), gold=30000), 8: dict(path=(1,53,73,89,121), gold=6000)}
+TARGET_LEARNING = {3: dict(path=(1,53,72,84,121), gold=4000), 4: dict(path=(1,53,74,85,121), gold=30000), 7: dict(path=(1,53,72,88,121), gold=4000), 8: dict(path=(1,53,73,89,121), gold=6000)}
 TARGET_SOURCES = ('docs/evidence/t757-learning-config-01.json', 'docs/research/t756-target-skill-learning-entry.md')
 
 
@@ -258,8 +258,9 @@ def assert_target_assets(reference, state, learned=()):
 
 def run_target_learning(x, raw, targets):
     """Same shared login/menu/one-shot/recovery transport; no upgrade or cast."""
-    require(type(targets) is tuple and all(type(k) is int for k in targets) and targets in ((3,), (4,), (8,), (4,8)), 'Reviewed finite learning targets required')
-    counter = targets == (3,); guard = None
+    require(type(targets) is tuple and all(type(k) is int for k in targets) and targets in ((3,), (7,), (4,), (8,), (4,8)), 'Reviewed finite learning targets required')
+    counter = targets in ((3,), (7,)); guard = None  # Both use the complete raw/proof/refresh branch.
+    counter_kwargs = {'skill':7} if targets == (7,) else {}
     if counter:
         from counter_learning_assets import CounterLearningAssets, learning_proof
         require(raw.is_file(), 'Root RX capture required before login')
@@ -282,7 +283,7 @@ def run_target_learning(x, raw, targets):
     require(s['world']['map']=='057' and all(not any(r['skill']==k for r in s['world']['skills']) for k in targets),'Current map or unlearned targets differ')
     require(s['world']['player']['gold']>=sum(TARGET_LEARNING[k]['gold'] for k in targets),'Insufficient current GP')
     if counter:
-        guard = CounterLearningAssets(s,counter_rows())
+        guard = CounterLearningAssets(s,counter_rows(),**counter_kwargs)
         x.report['counter_learning_fresh_proof'] = guard.fresh
     entry,counts=s['epoch'],deepcopy(s['packet_counts']);previous=deepcopy(counts);learned=[]
     budget=dict(moved=0,menus=0,learned=0,allocated=0,cast=0)
@@ -316,7 +317,7 @@ def run_target_learning(x, raw, targets):
         require(op['status']=='confirmed' and op['skill']==skill and op['request_id']==request_id and op['expected']==candidate['expected']
                 and op['observed']==dict(gold=after_gp,skill_points=sp,skill=newskill),'Learning results unknown/mismatched; no further learning')
         if counter:
-            guard.receipt = learning_proof(counter_before,s,x.report['requests'][-1]['body'],counter_rows())
+            guard.receipt = learning_proof(counter_before,s,x.report['requests'][-1]['body'],counter_rows(),**counter_kwargs)
             x.report['counter_learning_receipt'] = deepcopy(guard.receipt)
         learned.append(skill);check(s,learned=len(learned));rows=packets(raw,offset,entry)
         require(any(q[0]==0x49 and learned_skill(q)==newskill for q in rows) and bytes([0x46])+sp.to_bytes(2,'little') in rows
@@ -349,7 +350,7 @@ def run_target_learning(x, raw, targets):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--execute', action='store_true'); parser.add_argument('--output'); parser.add_argument('--gateway-pid', type=int)
-    parser.add_argument('--learn-targets',choices=('3','4','8','4,8'),help='Only learn reviewed target skills at level0; no allocation/cast')
+    parser.add_argument('--learn-targets',choices=('3','7','4','8','4,8'),help='Only learn reviewed target skills at level0; no allocation/cast')
     args = parser.parse_args(); require(args.execute and args.output and args.gateway_pid and args.gateway_pid > 0, 'Explicit root-owned execution required')
     out = (ROOT / args.output).resolve(); require(out.is_relative_to(ROOT / 'var'), 'New var output required'); out.mkdir(exist_ok=False)
     report = dict(status='running', actual_game_server=True, synthetic_events=False, gateway_pid_attested=args.gateway_pid,
@@ -361,15 +362,16 @@ def main():
     if args.learn_targets:
         report.update(historical_evidence_sha256=None,learning_targets=[int(k) for k in args.learn_targets.split(',')],limits=['Only level0 target learning; no upgrade or cast', 'Completed-action recovery; no partial cut or selected SQL save', 'Original MYD learning fields not decoded; deployed named configuration and original generic code used'])
     counter_extra=()
-    if args.learn_targets=='3':
+    if args.learn_targets in ('3','7'):
         from counter_learning_assets import EXTRA as counter_extra
-        report['limits']=['Only skill3 level0 learning; no allocation/cast or skill7', 'No partial-cut/Windows/SQL claim; full raw pocket proof and exact inventory durations', 'T700 original fields and T703 observed current learning configuration']
+        if args.learn_targets=='7':counter_extra=counter_extra+('tests/unit/test_counter_learning_seven.py',)
+        report['limits']=[('Only skill3 level0 learning; no allocation/cast or skill7' if args.learn_targets=='3' else 'Only skill7 level0 learning; no allocation/cast or other learning'), 'No partial-cut/Windows/SQL claim; full raw pocket proof and exact inventory durations', 'T700 original fields and T703 observed current learning configuration']
     raw = ROOT / 'var/transition-packets.ndjson'; offset = raw.stat().st_size if raw.exists() else 0
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless=True)
         report['browser'] = browser.version
-        x = OwnedSession(browser.new_page(viewport={'width':1440, 'height':1050}), out, report, extra_sources=EXTRA_SOURCES+(counter_extra if args.learn_targets=='3' else TARGET_SOURCES if args.learn_targets else ()))
+        x = OwnedSession(browser.new_page(viewport={'width':1440, 'height':1050}), out, report, extra_sources=EXTRA_SOURCES+(counter_extra if args.learn_targets in ('3','7') else TARGET_SOURCES if args.learn_targets else ()))
         try:
             if args.learn_targets:run_target_learning(x,raw,tuple(int(k) for k in args.learn_targets.split(',')))
             else:run(x,raw)

@@ -1,4 +1,4 @@
-"""T1357 single skill3 learning: pure full-entry/assets proof, no transport.
+"""T1420 explicit single skill3/7 learning: pure full-entry/assets proof, no transport.
 
 No timer exemption: inventory and equipment durations must stay exact. Pocket
 raw is exact within an entry; only T373/T530 bytes96..99 may differ on recovery.
@@ -28,6 +28,7 @@ finally:
     sys.path.pop(0)
 
 EXTRA = (__file__, 'tests/unit/test_counter_learning_assets.py',
+         'tests/unit/test_counter_learning_seven.py',
          'docs/tasks/T1356-counter-learning-three-contract.md',
          'docs/tasks/T1357-counter-learning-three-flow.md',
          'docs/tasks/T373-pet-reentry-timer.md', 'docs/tasks/T530-storage-pet-wire-time.md',
@@ -38,6 +39,11 @@ EXTRA = (__file__, 'tests/unit/test_counter_learning_assets.py',
 VISIBILITY = {0x6a, 0x6b, 0x6c, 0x6d, 0x70, 0x71, 0x77}
 ENTRY = {0x66, 0x67, 0x68, 0x43, 0x44, 0x4a, 0x46, 0xce}
 NEW_SKILL = dict(skill=3, level=0, allocated_sp=0)
+
+
+def learned_skill(skill):
+    require(type(skill) is int and skill in (3, 7), 'Only explicit single skill3/7 permitted')
+    return dict(skill=skill, level=0, allocated_sp=0)
 
 
 def clock(value):
@@ -135,7 +141,8 @@ def current(state):
     return state
 
 
-def entry(state, rows, learned=False, moves=()):
+def entry(state, rows, learned=False, moves=(), *, skill=3):
+    added = learned_skill(skill)
     current(state); raw_selected=prefix(state, rows); selected = logical_rows(raw_selected); packets = [bytes.fromhex(r['data']) for r in selected]
     def one(op):
         found = [p for p in packets if p[0] == op]
@@ -157,7 +164,7 @@ def entry(state, rows, learned=False, moves=()):
     require(len(points) == 1 + int(learned) and all(equal(v, w['skill_points']) for v in points), 'Exact initial/zero-cost46 required')
     require(len([b for b in packets if b[0] == 0x49]) == int(learned)
             and len([b for b in packets if b[0] == 0xbe]) == int(learned), 'Only one learned49/BE allowed')
-    if learned: skills.append(NEW_SKILL)
+    if learned: skills.append(added)
     require(equal(sorted(skills,key=lambda r:r['skill']), sorted(w['skills'],key=lambda r:r['skill'])), 'Complete skills differ')
     entry_seen = False; motion = None; moved = 0
     for row, b in zip(selected, packets):
@@ -181,23 +188,24 @@ def entry(state, rows, learned=False, moves=()):
                 roster={k:r['record_hex'] for k,r in w['pets'].items()}, full_entry=True)
 
 
-def learning_proof(before, after, body, rows):
+def learning_proof(before, after, body, rows, *, skill=3):
+    learned_skill(skill)
     current(before); current(after)
     require(before['epoch'] == after['epoch'] and clock(before['bridge_ms']) < clock(after['bridge_ms']), 'One current learning interval required')
-    candidate = before['skill_learning']['candidate']; require(candidate is not None, 'Current skill3 candidate required')
+    candidate = before['skill_learning']['candidate']; require(candidate is not None, 'Current selected skill candidate required')
     dialog=before['npc_session']['dialog']
     require(dialog is not None and equal(candidate['epoch'],before['epoch'])
             and equal(candidate['expected_resource'],267) and equal(dialog['resource'],267)
             and type(candidate['revision']) is int and equal(candidate['revision'],dialog['revision'])
             and candidate['npc_key']=='5:'+str(dialog['npc']), 'Current267 candidate binding required')
     wanted = {k:v for k,v in candidate.items() if k != 'cost'}; wanted['request_id'] = body.get('request_id')
-    require(equal(body,wanted) and equal(candidate['skill'],3) and equal(candidate['cost'],dict(gold=4000,skill_points=0))
-            and equal(candidate['expected'], dict(gold=before['world']['player']['gold'],skill_points=before['world']['skill_points'],skills=before['world']['skills'])), 'Exact current skill3 request required')
+    require(equal(body,wanted) and equal(candidate['skill'],skill) and equal(candidate['cost'],dict(gold=4000,skill_points=0))
+            and equal(candidate['expected'], dict(gold=before['world']['player']['gold'],skill_points=before['world']['skill_points'],skills=before['world']['skills'])), 'Exact current selected skill request required')
     for op in (0x46,0xbe,0x49,0xa7):
         key='zone:receive:'+str(op)
         require(all(type(s['packet_counts'].get(key,0)) is int and s['packet_counts'].get(key,0)>=0 for s in (before,after))
                 and after['packet_counts'].get(key,0)-before['packet_counts'].get(key,0)==1, 'Unique current learning RX counter required')
-    model = SkillLearningIntent(body['request_id'],3,body['expected'],profile(3),sequence=0)
+    model = SkillLearningIntent(body['request_id'],skill,body['expected'],profile(skill),sequence=0)
     interval = [r for r in prefix(after, rows) if r['received_ms'] > before['bridge_ms']]
     business = [bytes.fromhex(r['data']) for r in logical_rows(interval) if bytes.fromhex(r['data'])[0] in (0x46,0xbe,0x49,0xa7)]
     require([b[0] for b in business] == [0x46,0xbe,0x49,0xa7], 'Exact original46/BE/49/A7 order required')
@@ -213,11 +221,12 @@ def learning_proof(before, after, body, rows):
 
 
 class CounterLearningAssets:
-    def __init__(self, state, rows):
+    def __init__(self, state, rows, *, skill=3):
+        learned_skill(skill); self.skill = skill
         self.initial = deepcopy(current(state)); self.previous = deepcopy(state); self.receipt = None
-        require(not any(r['skill'] == 3 for r in state['world']['skills']) and type(state['world']['player']['gold']) is int
-                and state['world']['player']['gold'] >= 4000, 'Fresh unlearned3 and sufficient GP required')
-        self.fresh = entry(state,rows)
+        require(not any(r['skill'] == self.skill for r in state['world']['skills']) and type(state['world']['player']['gold']) is int
+                and state['world']['player']['gold'] >= 4000, 'Fresh unlearned selected skill and sufficient GP required')
+        self.fresh = entry(state,rows,skill=self.skill)
         self.prefixes = {state['epoch']: deepcopy(prefix(state, rows))}
 
     def observe(self, state, rows, requests=()):
@@ -226,7 +235,7 @@ class CounterLearningAssets:
         same = state['epoch'] == a['epoch']
         require(same or self.receipt is not None and state['epoch'] > a['epoch'], 'Only completed learning recovery allowed')
         if self.receipt is not None:
-            require(raw_equal(self.receipt,learning_proof(self.receipt['before'],self.receipt['after'],self.receipt['body'],rows)),'Stored receipt differs from original proof')
+            require(raw_equal(self.receipt,learning_proof(self.receipt['before'],self.receipt['after'],self.receipt['body'],rows,skill=self.skill)),'Stored receipt differs from original proof')
         moves=[]
         for r in requests:
             if r['path'] == '/api/move' and r['body']['epoch'] == state['epoch']:
@@ -238,13 +247,13 @@ class CounterLearningAssets:
         require(len(moves)<=12, 'Twelve moves maximum')
         observed_prefix=prefix(state,rows); prior_prefix=self.prefixes.get(state['epoch'],[])
         require(raw_equal(observed_prefix[:len(prior_prefix)],prior_prefix),'Previously observed raw prefix changed')
-        proof = entry(state,rows,learned=bool(self.receipt) and same,moves=moves)
+        proof = entry(state,rows,learned=bool(self.receipt) and same,moves=moves,skill=self.skill)
         for key, row in a['world']['pets'].items():
             require(key in w['pets'] and (equal(row,w['pets'][key]) if same else
                     matches_transfer_record(row['record_hex'],w['pets'][key]['record_hex'])), 'Protected full pocket raw changed')
         expected=stable_assets(a['world']); actual=stable_assets(w)
         if self.receipt:
-            expected['player']['gold']-=4000;expected['skills'].append(NEW_SKILL)
+            expected['player']['gold']-=4000;expected['skills'].append(learned_skill(self.skill))
         for v in (expected,actual):v['skills'].sort(key=lambda r:r['skill'])
         # Natural HP/MP proven by original66/BD, never an unproved range exemption.
         expected['player']['stats'][10]=actual['player']['stats'][10];expected['player']['hp']=actual['player']['hp']

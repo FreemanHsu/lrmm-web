@@ -283,7 +283,7 @@ class CounterLearningFlowTests(unittest.TestCase):
             self.assertEqual(owned.report['counter_learning_receipt']['receipt']['observed']['skill'],dict(skill=3,level=0,allocated_sp=0))
 
     def test_explicit_single3_only_and_old_mode_budgets_remain(self):
-        for targets in ((7,),(3,7),(3,4),(3.0,),[3]):
+        for targets in ((7,3),(3,7),(7,4),(7,8),(7,7),(3,4),(3.0,),(7.0,),(True,),[3]):
             with self.assertRaises(AssertionError):driver.run_target_learning(None,None,targets)
         self.assertEqual(driver.TARGET_LEARNING[3],dict(path=(1,53,72,84,121),gold=4000))
         # Old1→2 upgrade/cast path and4/8 targets remain independently exercised above.
@@ -292,5 +292,93 @@ class CounterLearningFlowTests(unittest.TestCase):
         run=next(n for n in tree.body if isinstance(n,ast.FunctionDef)and n.name=='run')
         self.assertFalse(any(isinstance(n,ast.Name)and n.id=='CounterLearningAssets'for n in ast.walk(run)))
 
+
+class SevenLearningFlowTests(unittest.TestCase):
+    def run_single7_fixture(self,case=None):
+        """Pure UI/OwnedSession substitute; actual model/helper/raw proof unmocked."""
+        import test_counter_learning_seven as fixture
+        initial,rawrows=fixture.prepare(skill=7);initial['skill_learning']=dict(candidate=None,operation=None)
+        initial['npc_session']['dialog']=None
+        if case=='prelearned':initial['world']['skills'].append(dict(skill=7,level=0,allocated_sp=0))
+        with TemporaryDirectory() as directory:
+            raw=Path(directory)/'packets.ndjson';raw.write_text('')
+            class Locator:
+                def check(self):pass
+                def click(self):
+                    if case=='cancel_post':owned.report['requests'].append(dict(path='/api/skills/learn',body={}))
+            class Page:
+                def goto(self,*a,**k):pass
+                def wait_for_function(self,*a,**k):pass
+                def locator(self,*a):return Locator()
+                def reload(self,**kwargs):
+                    self.reloaded=True
+                    if case=='reload_post':owned.report['requests'].append(dict(path='/api/skills/learn',body={}))
+                def evaluate(self,*a):pass
+            class Owned:
+                def __init__(self):
+                    self.page=Page();self.page.reloaded=False;self.report=dict(requests=[],errors=[],steps=[])
+                    self.s=dict(phase='offline',world=None,connected=False);self.rows=[];self.extra_sources=();self.source={}
+                def flush(self):raw.write_text(''.join(json.dumps(r)+'\n'for r in self.rows))
+                def state(self):return deepcopy(self.s)
+                def snapshot(self,label,state=None):
+                    s=self.state() if state is None else deepcopy(state)
+                    self.report['steps'].append(dict(step=label,state=s));return s
+                def wait(self,predicate,**kwargs):
+                    assert predicate(self.s);return self.state()
+                def shot(self,*args):pass
+                def save(self):pass
+                def approach(self,resource,cell,check):check(self.s,0);return self.state(),0
+                def npc_menu(self,resource,path,check):
+                    assert path==(1,53,72,88,121)
+                    for i,choice in enumerate(path,1):
+                        self.report['requests'].append(dict(path='/api/npc/open'if i==1 else '/api/npc/select',body=dict(epoch=self.s['epoch'],choice=choice)))
+                        fixture.append(self.s,self.rows,b'\xa7\x02\x00\x01\x00\x00menu\x00')
+                        self.s['packet_counts']['zone:send:166']=self.s['packet_counts'].get('zone:send:166',0)+1
+                        self.flush();check(self.state(),i)
+                    prepared,_=fixture.prepare(skill=7);self.s['skill_learning']=deepcopy(prepared['skill_learning']);self.s['npc_session']=deepcopy(prepared['npc_session'])
+                    return self.state()
+                def write(self,path,body,action,**kwargs):
+                    self.report['requests'].append(dict(path=path,body=deepcopy(body)))
+                    if path=='/api/characters/select':self.s=deepcopy(initial);self.rows=deepcopy(rawrows);self.flush()
+                    elif path=='/api/resync':
+                        self.s,self.rows=fixture.recovered(self.s,self.rows);self.flush()
+                    else:raise AssertionError('Unexpected write '+path)
+                def click(self,selector,path,body,**kwargs):
+                    if path=='/api/login':
+                        self.report['requests'].append(dict(path=path,body=body));self.s=dict(phase='selecting',epoch=784,character_selection=dict(selection_id='select',characters=[dict(slot=2,name='1707120702',type=0)]))
+                    elif path=='/api/skills/learn':
+                        self.before_learning=self.s['bridge_ms']
+                        self.s,request,self.rows=fixture.learned(self.s,self.rows,skill=7)
+                        self.report['requests'].append(dict(path=path,body=request))
+                        if case in ('missing49','missingA7'):
+                            op='49' if case=='missing49' else 'a7'
+                            self.rows=[r for r in self.rows if not(r['data'].startswith(op) and r['received_ms']>self.before_learning)]
+                        if case=='unknown':self.s['skill_learning']['operation']['status']='unconfirmed'
+                        self.flush()
+                    elif path=='/api/npc/close':
+                        self.report['requests'].append(dict(path=path,body=body));self.s['npc_session']['dialog']=None
+                    else:raise AssertionError('Unexpected click '+path)
+                def close(self):self.report['requests'].append(dict(path='/api/logout',body={}));self.report['ended_offline']=True
+            owned=Owned()
+            with patch.object(driver,'npc',return_value=dict(key='5:2',id=2,resource=267)),patch.object(driver,'source_hashes',return_value={}):
+                if case:
+                    with self.assertRaises((AssertionError,ValueError)):driver.run_target_learning(owned,raw,(7,))
+                    paths=[r['path']for r in owned.report['requests']]
+                    self.assertNotIn('/api/resync',paths)
+                    if case=='prelearned':self.assertNotIn('/api/skills/learn',paths)
+                    return
+                driver.run_target_learning(owned,raw,(7,))
+            self.assertTrue(owned.page.reloaded);self.assertEqual(owned.report['status'],'passed')
+            paths=[r['path']for r in owned.report['requests']]
+            self.assertEqual(paths.count('/api/skills/learn'),1);self.assertEqual(paths.count('/api/resync'),1)
+            self.assertFalse(any('/allocate' in p or '/skill/' in p for p in paths))
+            self.assertTrue(owned.report['learning_cancel_zero_POST']);self.assertTrue(owned.report['counter_learning_reload_zero_POST'])
+            self.assertEqual(owned.report['counter_learning_receipt']['receipt']['observed']['skill'],dict(skill=7,level=0,allocated_sp=0))
+
+    def test_single7_real_complete_chain(self):self.run_single7_fixture()
+
+    def test_single7_prelearned_partial_cancel_reload_no_followup(self):
+        for case in ('prelearned','missing49','missingA7','unknown','cancel_post','reload_post'):
+            with self.subTest(case=case):self.run_single7_fixture(case)
 
 if __name__ == '__main__': unittest.main()

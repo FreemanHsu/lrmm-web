@@ -1,0 +1,28 @@
+{
+  "public_driver_and_unit_unchanged": true,
+  "unchanged_function_bodies": [
+    "complete",
+    "baseline",
+    "assert_assets",
+    "send_budget",
+    "packets",
+    "effect_packet",
+    "terminal",
+    "current",
+    "run",
+    "assert_target_assets"
+  ],
+  "skill7_path": [
+    1,
+    53,
+    72,
+    88,
+    121
+  ],
+  "learn_choice": 201,
+  "gold": 4000,
+  "skill_points": 0,
+  "explicit_strong_branch": true,
+  "default3_helper_call_unchanged": true,
+  "only7_source_addition": "tests/unit/test_counter_learning_seven.py"
+}

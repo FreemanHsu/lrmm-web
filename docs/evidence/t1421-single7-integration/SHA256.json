@@ -1,0 +1,20 @@
+{
+  "REVIEW.md": "8f5cecfaca019281486e02e4abd391f186cb7db31359ff4f8fe87f46803846b5",
+  "T1421-single7.patch": "75a7056ac76e5a482e9a1319b65f7ee2caffa0a53f7b1cfe9b74e467b00d4c6b",
+  "combined-01.log": "219d8846a3e5f9963e683b20658ff7c66318807f6332ac156e0411a73e72d74e",
+  "combined-02.log": "44593d73b36b241c8fb774b04c148102b716cb1efbf647248c460ac21b107b57",
+  "dependency/counter_learning_assets.py": "027092d0c4229599c5d59af9099c7e9402b130ea8ebb1f3e3170b335b122d4a2",
+  "dependency/test_counter_learning_seven.py": "210e5af7767db10396bbed184a0de62856187bce21c75401541225a528c401c1",
+  "dependency.json": "144af2b3c452024002e6e47360cffc3cd90b2b3b1f48675374dd3ba3618db0cb",
+  "driver-before.py": "2deaa2ae24fb13fab219a901d82413a03c5a727279332c603511121802cb672d",
+  "finalize.py": "cebdbfe9433d651e558324a9b548c491d3ba44f738a998fcdc0b93550a1e7b09",
+  "legacy-01.log": "315bbaaa734d7452689390cc61cde96ac6ee828cd658b776dab87e05908e0b2e",
+  "run_checks.py": "96910436c4969f7811e38d882d9960f136c7130221fc2de38977a7945796cc93",
+  "scope-checks.json": "705f493a6fcf23cb79b7ab9138d47414dc744247ac0be43feecd0bc2f63a5f6d",
+  "scope-checks.log": "705f493a6fcf23cb79b7ab9138d47414dc744247ac0be43feecd0bc2f63a5f6d",
+  "setup_overlay.py": "36903b662b2c757d5258ffdcf63fe094d5c58530785109368a0fe41cea1f2ba1",
+  "setup_overlay_final.py": "2164697906549f1dd9ab3a40554157a4b0d3e1ecc27990907ee9e49235ab8867",
+  "test_learning_playable_live.py": "27cea7742893d65002552e2a08722102ba906cb1097743f2ef85e9d2d1d436c8",
+  "test_learning_playable_live_driver.py": "75e246b378010c541e6ce2be48c4512099498ba350ec060047cd6863c6442643",
+  "tests-before.py": "e99ef4e2a831f20e5704959f0af63d012d241af29243af4a97bf22f17ed6415d"
+}
