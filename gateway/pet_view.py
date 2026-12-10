@@ -139,6 +139,61 @@ class PetView:
         view.update(stats=stats, hp=stats[10], max_hp=stats[12], synergy=synergy)
         return self._derived(view, 'stats', True)
 
+    def _equipment_slot(self, slot):
+        _address(self._view['storage'], self._view['slot'])
+        _uint(slot, 2, 'equipment slot')
+        _uint(self._view['equipment_slots'], 3, 'equipment capacity')
+        if slot >= self._view['equipment_slots']:
+            raise ValueError('Pet equipment slot is not open')
+        _values(self._view['equipment_items'], 3, 0xffff, 'equipment items')
+        _values(self._view['equipment_durations'], 3, 0xffffffff, 'equipment durations')
+
+    def equipped(self, slot, item, duration):
+        """Derive one received pocket 4E; only a later BC supplies full stats."""
+        if self._view['storage'] != 1:
+            raise ValueError('Pet equipment result requires a pocket view')
+        self._equipment_slot(slot)
+        _uint(item, 0xffff, 'equipment item')
+        _uint(duration, 0xffffffff, 'equipment duration')
+        if item == 0:
+            raise ValueError('Pet equipment result has no item')
+        items, durations = list(self._view['equipment_items']), list(self._view['equipment_durations'])
+        items[slot], durations[slot] = item, duration
+        view = dict(self._view, equipment_items=items, equipment_durations=durations)
+        return self._derived(view, 'equipment', False)
+
+    def removed_equipment(self, slot):
+        """4C clears item/duration; expiry sends BC before it, not after it.
+
+        Keep received-stat validity, including False. This packet supplies
+        neither stats nor inventory return and cannot complete an intent.
+        """
+        self._equipment_slot(slot)
+        items, durations = list(self._view['equipment_items']), list(self._view['equipment_durations'])
+        items[slot] = durations[slot] = 0
+        view = dict(self._view, equipment_items=items, equipment_durations=durations)
+        return self._derived(view, 'equipment_removal', self.stats_current)
+
+    def updated_equipment_duration(self, slot, duration):
+        """Received 3D updates an existing item's timer, never its identity."""
+        self._equipment_slot(slot)
+        _uint(duration, 0xffffffff, 'equipment duration')
+        if self._view['equipment_items'][slot] == 0:
+            raise ValueError('Pet equipment timer has no current item')
+        durations = list(self._view['equipment_durations'])
+        durations[slot] = duration
+        return self._derived(dict(self._view, equipment_durations=durations),
+                             'equipment_duration', self.stats_current)
+
+    def updated_pocket_stats(self, stats, synergy):
+        """Received BC actor10..29; separate from active and retired BC rules."""
+        if self._view['storage'] != 1:
+            raise ValueError('Pocket pet stats require a pocket view')
+        stats = _values(stats, 14, 0xffff, 'stats')
+        _uint(synergy, 0xff, 'synergy')
+        view = dict(self._view, stats=stats, hp=stats[10], max_hp=stats[12], synergy=synergy)
+        return self._derived(view, 'pocket_stats', True)
+
     def updated_stat(self, index, value):
         """Apply one active-pet BD's absolute u16 stat, without a full refresh.
 

@@ -1,0 +1,44 @@
+{
+  "owner": "root",
+  "status": "released",
+  "purpose": "one fixed read-only3709 configuration query",
+  "game_actions": false,
+  "maximum_console_sessions": 1,
+  "retries": 0,
+  "before": {
+    "epoch": 786,
+    "retry": 1,
+    "phase": "offline",
+    "ready": false,
+    "connected": false,
+    "world": null,
+    "pending": null,
+    "transport": {
+      "last_close": {
+        "epoch": 785,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      },
+      "manager_login_result": null,
+      "zone_port": null,
+      "zone_connections": 0,
+      "handoffs": []
+    },
+    "latest": []
+  },
+  "gateway_pid": 72782,
+  "source_sha256": {
+    "var/t1128_read_configuration.py": "be3ffbd36cf7f534831e7340c867a6aaae7c7f114961950e81411730f5437a89",
+    "tools/owned_console_query.py": "be0fb23141d6b78f76f3403cb136ad56e626d2e420669f54f371ccadbfe773c4",
+    "tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "docs/evidence/t1120-pocket-equipment-source/item3709.json": "9f94daf52fe37d3667c86d85f530e5bdb368c390fb050bfd4becc5febd274e1f"
+  },
+  "started_utc": "2026-12-10T00:43:42.331077+00:00",
+  "expected_end": "owned console logged out; same offline786; no game actions",
+  "ended_utc": "2026-12-10T00:43:44.724521+00:00"
+}

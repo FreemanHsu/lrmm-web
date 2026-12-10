@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pet_control import parse_pet_control
 from pet_view import PetView
 from pet_growth import parse_pet_growth
+from pet_equipment import parse_pet_equipment, parse_pocket_pet_stats
 
 
 def _integer(value, name):
@@ -109,6 +110,29 @@ class PetLifecycle:
             next_generation += 1
             if address['storage'] == 0:
                 retired.pop(str(address['slot']), None)
+        elif body[0] in (0x4e, 0x4c, 0x3d, 0x4b) or (
+                body[0] == 0xbc and len(body) > 1 and 10 <= body[1] <= 29):
+            event = (parse_pocket_pet_stats(body) if body[0] == 0xbc
+                     else parse_pet_equipment(body))
+            if body[0] == 0x4b:
+                notice = event  # Unattributed numeric refusal, not an intent ACK.
+            else:
+                storage = 1 if body[0] in (0x4e, 0xbc) else event['storage']
+                slot = event['pocket_slot'] if storage == 1 and body[0] in (0x4e, 0xbc) else event['slot']
+                key = f'{storage}:{slot}'
+                # These new events have no proven retired-source attribution.
+                if key not in records:
+                    raise ValueError('Unknown current pet equipment or stats source')
+                source = records[key]
+                if body[0] == 0x4e:
+                    projection = source.projection.equipped(event['equipment_slot'], event['item'], event['duration'])
+                elif body[0] == 0x4c:
+                    projection = source.projection.removed_equipment(event['equipment_slot'])
+                elif body[0] == 0x3d:
+                    projection = source.projection.updated_equipment_duration(event['equipment_slot'], event['duration'])
+                else:
+                    projection = source.projection.updated_pocket_stats(event['stats'], event['synergy'])
+                records[key] = _Record(source.generation, projection)
         else:
             event = parse_pet_growth(body) if body[0] in (0xb6, 0xb8) else parse_pet_control(body)
             opcode = event['opcode']

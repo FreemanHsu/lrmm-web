@@ -1,0 +1,121 @@
+test_active_timer_and_removal_do_not_claim_retired_equipment (test_pet_equipment_projection.EquipmentProjectionTests.test_active_timer_and_removal_do_not_claim_retired_equipment) ... FAIL
+test_duration_preserves_stats_completeness_and_removal_waits_for_bc (test_pet_equipment_projection.EquipmentProjectionTests.test_duration_preserves_stats_completeness_and_removal_waits_for_bc) ... FAIL
+test_equipment_then_pocket_bc_keeps_received_origin_and_generation (test_pet_equipment_projection.EquipmentProjectionTests.test_equipment_then_pocket_bc_keeps_received_origin_and_generation) ... FAIL
+test_full_new_67_starts_new_origin_instead_of_fabricated_equipment_67 (test_pet_equipment_projection.EquipmentProjectionTests.test_full_new_67_starts_new_origin_instead_of_fabricated_equipment_67) ... FAIL
+test_invalid_sources_and_equipment_are_atomic (test_pet_equipment_projection.EquipmentProjectionTests.test_invalid_sources_and_equipment_are_atomic) ... FAIL
+test_pocket_stats_does_not_relax_active_view_methods (test_pet_equipment_projection.EquipmentProjectionTests.test_pocket_stats_does_not_relax_active_view_methods) ... FAIL
+test_refusal_is_unattributed_notice_not_asset_mutation (test_pet_equipment_projection.EquipmentProjectionTests.test_refusal_is_unattributed_notice_not_asset_mutation) ... FAIL
+test_stale_epoch_and_sequence_do_not_parse_or_mutate (test_pet_equipment_projection.EquipmentProjectionTests.test_stale_epoch_and_sequence_do_not_parse_or_mutate) ... FAIL
+test_incomplete_entry_and_invalidated_context_never_apply (test_pet_equipment_projection.OwnerSessionProjectionTests.test_incomplete_entry_and_invalidated_context_never_apply) ... ERROR
+test_real_owner_adapter_emits_current_view_with_original_67_evidence (test_pet_equipment_projection.OwnerSessionProjectionTests.test_real_owner_adapter_emits_current_view_with_original_67_evidence) ... ERROR
+
+======================================================================
+ERROR: test_incomplete_entry_and_invalidated_context_never_apply (test_pet_equipment_projection.OwnerSessionProjectionTests.test_incomplete_entry_and_invalidated_context_never_apply)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_pet_equipment_projection.py", line 154, in test_incomplete_entry_and_invalidated_context_never_apply
+    bridge.receive(b'\x67' + ORIGIN)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_owner_pet_session.py", line 71, in receive
+    return self.observe_owner_pet(body, 1234)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/owner_pet_session.py", line 141, in observe_owner_pet
+    parsed = pet_entry(body)
+  File "/Users/jun/Repos/lrmm-web/gateway/entry.py", line 62, in pet_entry
+    if len(body)!=121 or body[0]!=0x67:raise ValueError('Invalid pet record')
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Invalid pet record
+
+======================================================================
+ERROR: test_real_owner_adapter_emits_current_view_with_original_67_evidence (test_pet_equipment_projection.OwnerSessionProjectionTests.test_real_owner_adapter_emits_current_view_with_original_67_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_pet_equipment_projection.py", line 135, in test_real_owner_adapter_emits_current_view_with_original_67_evidence
+    bridge.receive(b'\x67' + ORIGIN)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_owner_pet_session.py", line 71, in receive
+    return self.observe_owner_pet(body, 1234)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/owner_pet_session.py", line 141, in observe_owner_pet
+    parsed = pet_entry(body)
+  File "/Users/jun/Repos/lrmm-web/gateway/entry.py", line 62, in pet_entry
+    if len(body)!=121 or body[0]!=0x67:raise ValueError('Invalid pet record')
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Invalid pet record
+
+======================================================================
+FAIL: test_active_timer_and_removal_do_not_claim_retired_equipment (test_pet_equipment_projection.EquipmentProjectionTests.test_active_timer_and_removal_do_not_claim_retired_equipment)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_pet_equipment_projection.py", line 28, in setUp
+    self.assertEqual(len(ORIGIN), 120)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 122 != 120
+
+======================================================================
+FAIL: test_duration_preserves_stats_completeness_and_removal_waits_for_bc (test_pet_equipment_projection.EquipmentProjectionTests.test_duration_preserves_stats_completeness_and_removal_waits_for_bc)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_pet_equipment_projection.py", line 28, in setUp
+    self.assertEqual(len(ORIGIN), 120)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 122 != 120
+
+======================================================================
+FAIL: test_equipment_then_pocket_bc_keeps_received_origin_and_generation (test_pet_equipment_projection.EquipmentProjectionTests.test_equipment_then_pocket_bc_keeps_received_origin_and_generation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_pet_equipment_projection.py", line 28, in setUp
+    self.assertEqual(len(ORIGIN), 120)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 122 != 120
+
+======================================================================
+FAIL: test_full_new_67_starts_new_origin_instead_of_fabricated_equipment_67 (test_pet_equipment_projection.EquipmentProjectionTests.test_full_new_67_starts_new_origin_instead_of_fabricated_equipment_67)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_pet_equipment_projection.py", line 28, in setUp
+    self.assertEqual(len(ORIGIN), 120)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 122 != 120
+
+======================================================================
+FAIL: test_invalid_sources_and_equipment_are_atomic (test_pet_equipment_projection.EquipmentProjectionTests.test_invalid_sources_and_equipment_are_atomic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_pet_equipment_projection.py", line 28, in setUp
+    self.assertEqual(len(ORIGIN), 120)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 122 != 120
+
+======================================================================
+FAIL: test_pocket_stats_does_not_relax_active_view_methods (test_pet_equipment_projection.EquipmentProjectionTests.test_pocket_stats_does_not_relax_active_view_methods)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_pet_equipment_projection.py", line 28, in setUp
+    self.assertEqual(len(ORIGIN), 120)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 122 != 120
+
+======================================================================
+FAIL: test_refusal_is_unattributed_notice_not_asset_mutation (test_pet_equipment_projection.EquipmentProjectionTests.test_refusal_is_unattributed_notice_not_asset_mutation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_pet_equipment_projection.py", line 28, in setUp
+    self.assertEqual(len(ORIGIN), 120)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 122 != 120
+
+======================================================================
+FAIL: test_stale_epoch_and_sequence_do_not_parse_or_mutate (test_pet_equipment_projection.EquipmentProjectionTests.test_stale_epoch_and_sequence_do_not_parse_or_mutate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_pet_equipment_projection.py", line 28, in setUp
+    self.assertEqual(len(ORIGIN), 120)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 122 != 120
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.002s
+
+FAILED (failures=8, errors=2)

@@ -1,0 +1,74 @@
+{
+  "status": "pass_after_root_fix",
+  "resolved_findings": [
+    {
+      "id": "4C_stats_current",
+      "severity": "blocking_for_passive_active_expiry",
+      "basis": "static_original_control_flow_and_initial_diff",
+      "old_full_source_preserved": false,
+      "old_failing_probe_exists": false
+    }
+  ],
+  "open_blockers": [],
+  "current_source_sha256": {
+    "gateway/pet_view.py": "297befd82e9890784e37b922d834a125a032b6cda053116250f501e89040a83c",
+    "gateway/pet_lifecycle.py": "e19432c35481b96d1235e93c54969a136fb76f1d5d8c9fad4b99ffbb3f3b779e",
+    "gateway/owner_pet_session.py": "f4a01568dddc73c7f1943ef7b565a100a7cea9fa594fd0e21b873da30e7ca2cb",
+    "gateway/pet_equipment.py": "1dd310bb119eb5989739135c1b63285375e5eb5e3f6ebe08e2d3da7ee2bc80ff",
+    "tests/unit/test_pet_equipment_projection.py": "c340f8491560c48d708a5d13531b547aeb1ecf51508d58047db74bb8fabc3868",
+    "docs/tasks/T1126-pet-equipment-projection.md": "81b3000bd08de53e5071cf9c8609f2451cdbd7605d42b23465419ca3f3668b8e"
+  },
+  "checks": [
+    {
+      "check": "original_active_expiry_BC_then4C",
+      "status": "pass",
+      "before_stats_current": true,
+      "after_stats_current": true,
+      "expected_stats_current": true,
+      "owner_event_stats_current": true,
+      "original_origin_unchanged": true
+    },
+    {
+      "check": "later_BD_preserves_received_currentness",
+      "stats_current": true
+    },
+    {
+      "check": "retired4C_atomic_no_event",
+      "status": "pass"
+    },
+    {
+      "check": "timer_notice_BC_and_public_immutability",
+      "status": "pass"
+    },
+    {
+      "check": "removal_without_BC_keeps_false",
+      "status": "pass"
+    },
+    {
+      "check": "invalid_owner_adapter_atomic_no_event",
+      "status": "pass"
+    }
+  ],
+  "native_windows": [
+    {
+      "start": "0x80aae30",
+      "end_exclusive": "0x80ab0ce",
+      "sha256": "be46d32a19685cfba98ab1f08f5c2e5a88ae6bb4749c697f002c8f42e8c3f1ee"
+    },
+    {
+      "start": "0x80ab23b",
+      "end_exclusive": "0x80ab290",
+      "sha256": "75bbadbfc558770d78e0f352f59366cc27e435393ab50b461490da4e147eafdd"
+    },
+    {
+      "start": "0x80ab3c0",
+      "end_exclusive": "0x80ab534",
+      "sha256": "5568d1536ef19dfc4ca98f91802c326c2587f9b49184e544f4bf8b766909e9ed"
+    },
+    {
+      "start": "0x80ab540",
+      "end_exclusive": "0x80ab61c",
+      "sha256": "4b4a4e46502f91d9507ac0e58b48c2e1c9326078ed477a8d29cfc5532e78c510"
+    }
+  ]
+}

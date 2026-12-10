@@ -1,0 +1,38 @@
+[
+  {
+    "path": "t1126-projection-test-draft01.py",
+    "sha256": "9483b734be4a918e80f680097ff70793c1679e618c79675daeb450074887b6e7"
+  },
+  {
+    "path": "t1126-projection01.log",
+    "sha256": "dededd51a791179fcdc3b7a78450e0bc2b2c3632bd1e816bcdaeaaf1646d6db4"
+  },
+  {
+    "path": "t1126-projection02.log",
+    "sha256": "bdfed73ccbc631286dbb5fdef698face640ba3cef1f3ae38f52e5887eb3691ba"
+  },
+  {
+    "path": "t1126-projection03.log",
+    "sha256": "5f7dc7004613fcfa75416a4861f31892b6495f22c10aa219975ea35611e2db81"
+  },
+  {
+    "path": "t1126-real-pocket-source.json",
+    "sha256": "af6f2513ff4d05de5a35c6e8e454b29e302a091c90cfe6e76001269ad5ef5011"
+  },
+  {
+    "path": "t1126-related0.log",
+    "sha256": "07bd294005f2cf05ae2fb635618024facb4d8e4576bc47164fed49e8f13b6117"
+  },
+  {
+    "path": "t1126-related1.log",
+    "sha256": "69b0787aadb22bae8f5c030bcf49f48c9394eabcc9e08e9dddf0995bb6f7a8c2"
+  },
+  {
+    "path": "t1126-related2.log",
+    "sha256": "1a279d29182dc93a8c9e8bbcbc19bb61bc639d837b4c22b39b2fc539840eefb9"
+  },
+  {
+    "path": "t1126-related3.log",
+    "sha256": "8431940eafb5e25335531dfc9c22ed91b34ed1c8002a0d70f62ec0065e36c07c"
+  }
+]
