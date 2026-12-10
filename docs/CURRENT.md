@@ -4,9 +4,11 @@
 
 ## 操作权与本机运行
 
-**当前无操作权持有者。** T1227实际流程、T1239所选保存、T1243下一配置查询均已正常关闭并released；最新fresh offline816/last_close815完整、world/pending空、无地图连接。T1243唯一3×52 SELECT已核1027/9003/type0配置，592源/证据稳定；未脱9003或消耗1027。原1018恢复守卫failed保留，root/T1235独审及所选保存另有限接受，不重演。
+**root正在取得T1255游戏操作权；服务加载权已完成释放。** 新自有回环网关session34746、gateway37546/SSH37545已fresh核加载dca9fe2d，仅127.0.0.1:18800，214后端/274缓存/37HTTP一致；offline817/last_closeNone、world/pending空、零地图连接。下一步专属slot0一次1027/9003槽2正常脱穿与恢复，600秒/一89一C3一88一resync，fresh前像取实际新登录；未知只核归属并正常关闭，不补发。T1255租约将记录完整runtime/source/前像/目的/结束条件，子agent无实服权。尚未新登录或消耗。
 
-T1227新自有回环网关session27787、网关29952/SSH29951，加载c6877865，仅127.0.0.1:18800；214后端、274缓存与manifest、37HTTP核同，五旧强化profiles保留，独立1018能力已实际加载。旧T1199 session79871经fresh核无使用者/完整offline811后正常Ctrl-C退出，旧PID已消失、五端口空闲后才启动。部署时offline812/last_closeNone，见evidence/t1227-deployment；随后T1227一次实际流程已正常关闭至816，当前world/pending为空、无地图连接。
+T1255已在T1243后三released与fresh无使用者/完整offline816核同后正常关闭原session27787（exit130），旧29952/29951已退出、五端口空后才启动新网关；无远端服务操作。加载原证见evidence/t1255-deployment。
+
+历史T1227自有回环网关session27787（已由T1255正常关闭）、网关29952/SSH29951，加载c6877865，仅127.0.0.1:18800；214后端、274缓存与manifest、37HTTP核同，五旧强化profiles保留，独立1018能力已实际加载。旧T1199 session79871经fresh核无使用者/完整offline811后正常Ctrl-C退出，旧PID已消失、五端口空闲后才启动。部署时offline812/last_closeNone，见evidence/t1227-deployment；随后T1227一次实际流程正常关闭至816；现已由T1255新部署替代，该段仅历史证据。
 
 ## 最新实际角色前像
 
