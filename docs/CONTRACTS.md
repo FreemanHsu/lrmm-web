@@ -1284,3 +1284,5 @@ T1068 route02在cc08e3c5完成真实NPC300 pass咨询/零任务42/两恢复/正�
 `counter_learning_assets.current/entry`新增封闭keyword-only `map_id='057'`（另仅003），旧调用不变。`slot2_exit_assets`只用于六口袋/无出战宠的057 owner-only原72/75、门101→003；完整entry与累计计数经真实旧尾解释。T1617只在本适配层重放当前kind4可见性（NPC入图计全局generation），核合法78后分离比较副本，原raw/state保留，不扩counter.VISIBILITY。此层不授权账号/JS导航/发送，也不吞战斗6E或未知78。
 
 `fireball_prerequisite_growth`是纯同entry结算/实际B8-46-B6阈值与600秒/32段/最多3次预算；不能替代完整原包/资产、owner/pet motion、health历史和执行租约。真实21级next须102368，满足22/SP5停止新战斗，旧已学8不重学。当前工具通过离线不代表新实服成长或火球施放。见[tasks/T1614](tasks/T1614-low-fireball-growth.md)。
+
+T1621已接root完整GrowthAssets/MotionLedger/真实HTTP登记/原safe SSE范围，有限实际结果见[evidence/t1621](evidence/t1621-first-growth-route-partial/ROOT-ACCEPTANCE.md)。本批实际912只完成完整入图和8无宠移动；未到003、未召唤/攻击。后续前像必须用完整912末态、真实8个75和零尾，fresh原66才确认保存位置与生命；不得套旧877 cached位置或将latest target直接写回原记录。现walk(candidate_guard)可在未发送阶段逐8→1缩短原候选，不能重发未决命令或弱化dispatch原native/资产检查。
