@@ -1,4 +1,4 @@
-"""One bounded numeric SELECT for875 (default) or explicit reviewed876/877.
+"""One bounded numeric SELECT for875 (default) or explicit reviewed876/877/878.
 Only configuration, no game connection, DB write or purchase permission.
 """
 import argparse,hashlib,json,subprocess
@@ -27,11 +27,15 @@ REFINED_SOURCE_SHA256='9e46a694145d36d3887c8a5b9e7590633692cf1ace17b574c9a1f997f
 EVASION_SOURCE=ROOT/'docs/evidence/t1182-evasion-source/source-evidence.json'
 EVASION_SOURCE_SHA256='5226fe7116f7591c35ccde44c08181cf7d21996373ac56d73446004afc9878b1'
 
+STRENGTH_SOURCE=ROOT/'docs/evidence/t1182-evasion-source/source-evidence.json'
+STRENGTH_SOURCE_SHA256='5226fe7116f7591c35ccde44c08181cf7d21996373ac56d73446004afc9878b1'
 
-def configuration(*,material876=False,material877=False):
+
+def configuration(*,material876=False,material877=False,material878=False):
  # Optional evidence must not become a dependency of default875 imports/runs.
- if type(material876)is not bool or type(material877)is not bool or material876 and material877:
+ if any(type(mode)is not bool for mode in (material876,material877,material878)) or sum((material876,material877,material878))>1:
   raise ValueError('Explicit exclusive fixed material mode required')
+ if material878:return _strength_configuration()
  if material877:return _evasion_configuration()
  if not material876:return SOURCE,QUERY,RESULT_FIELDS,EXPECTED
  raw=REFINED_SOURCE.read_bytes()
@@ -83,6 +87,31 @@ def _evasion_configuration():
  return EVASION_SOURCE,query,fields,expected
 
 
+def _strength_configuration():
+ # Lazy fixed878 row/effect: no change to old875/876/877 evidence paths.
+ raw=STRENGTH_SOURCE.read_bytes()
+ if hashlib.sha256(raw).hexdigest()!=STRENGTH_SOURCE_SHA256:raise ValueError('Fixed878 original evidence changed')
+ original=json.loads(raw);items=(201,878,5910);rows={}
+ for row in original['item_rows']:
+  if row['item'] not in items:continue
+  fields=row['fields']
+  if (type(row['item'])is not int or row['item'] in rows or tuple(k for k in fields if k!='name')!=FIELDS
+      or any(type(fields[f])is not str or not fields[f].isascii() or not fields[f].isdecimal() for f in FIELDS)):
+   raise ValueError('Invalid complete878 original item fields')
+  rows[row['item']]=[int(fields[f])for f in FIELDS]
+ if set(rows)!=set(items) or any(rows[item][FIELDS.index('idx')]!=item for item in items):
+  raise ValueError('Missing or mismatched878 original identities')
+ effects=original['effects']['878']
+ if type(effects)is not list or len(effects)!=1:raise ValueError('Invalid unique original878 effect')
+ effect=effects[0][1]
+ if type(effect)is not list or len(effect)!=6 or [effect[i]for i in (0,2,3,4)]!=['878','3','1','3']:
+  raise ValueError('Invalid original878 effect')
+ query=QUERY.replace('e.item_idx=875','e.item_idx=878').replace('IN (201,875,5910)','IN (201,878,5910)')
+ expected=[rows[item]+[1,1,3,1,3]for item in items]
+ fields=list(FIELDS)+['item_count','effect878_count','effect878_type','effect878_sub_type','effect878_value']
+ return STRENGTH_SOURCE,query,fields,expected
+
+
 def classify_rows(rows,expected=EXPECTED):
  # s_item idx is ordered by the deployed column's text semantics. Identity,
  # uniqueness and every numeric value matter; SQL row order is not a rule.
@@ -93,9 +122,9 @@ def classify_rows(rows,expected=EXPECTED):
  return len(by_id)==len(ITEMS) and set(by_id)==set(items) and [by_id[item]for item in items]==expected
 
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--setup-doc',required=True,type=Path);p.add_argument('--output',required=True,type=Path);modes=p.add_mutually_exclusive_group();modes.add_argument('--material876',action='store_true',help='Check only reviewed201/876/5910 and exact876 effect');modes.add_argument('--material877',action='store_true',help='Check only reviewed201/877/5910 and exact877 effect');a=p.parse_args();out=a.output.resolve()
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--setup-doc',required=True,type=Path);p.add_argument('--output',required=True,type=Path);modes=p.add_mutually_exclusive_group();modes.add_argument('--material876',action='store_true',help='Check only reviewed201/876/5910 and exact876 effect');modes.add_argument('--material877',action='store_true',help='Check only reviewed201/877/5910 and exact877 effect');modes.add_argument('--material878',action='store_true',help='Check only reviewed201/878/5910 and exact878 effect');a=p.parse_args();out=a.output.resolve()
  if out.parent!=ROOT/'var' or out.exists():p.error('Fresh direct var output required')
- source,query,fields,expected=configuration(material876=a.material876,material877=getattr(a,'material877',False))
+ source,query,fields,expected=configuration(material876=a.material876,material877=getattr(a,'material877',False),material878=getattr(a,'material878',False))
  paths=(Path(__file__).relative_to(ROOT).as_posix(),'tools/owned_console_query.py','tools/check_starter_reward_save.py','tools/check_inventory_save.py',SOURCE.relative_to(ROOT).as_posix(),'docs/evidence/t790-equipment-upgrade-source.json')
  if a.material876:
   paths+=(source.relative_to(ROOT).as_posix(),'docs/evidence/t1157-refined-attack-source/checks01.json',
@@ -105,6 +134,10 @@ def main():
   paths+=(source.relative_to(ROOT).as_posix(),'docs/evidence/t1182-evasion-source/finite-checks.json',
           'docs/tasks/T1186-refined-evasion-shared-contract.md',
           'tests/unit/test_refined_evasion_configuration.py','docs/tasks/T1187-refined-evasion-config.md')
+ if getattr(a,'material878',False):
+  paths+=(source.relative_to(ROOT).as_posix(),'docs/evidence/t1182-evasion-source/finite-checks.json',
+          'docs/tasks/T1266-refined-strength-shared-contract.md',
+          'tests/unit/test_refined_strength_configuration.py','docs/tasks/T1267-refined-strength-config.md')
  hashes={n:hashlib.sha256((ROOT/n).read_bytes()).hexdigest()for n in paths}
  r=dict(read_only=True,actual_game_server=False,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),source_sha256=hashes,observed_at_utc=datetime.now(timezone.utc).isoformat(),query=query,fields=fields,expected_original=expected,complete=False,console_logged_out=False,limits=['Current configuration only, not loaded memory or actual stock/use.','No purchase, source acquisition, enchant or random sample.'])
  try:
