@@ -1,0 +1,15 @@
+..........................F......
+======================================================================
+FAIL: test_old_driver_functions_ast_unchanged_and_help_offline (test_snatcher_live_mode.SnatcherLiveModeTests.test_old_driver_functions_ast_unchanged_and_help_offline)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_snatcher_live_mode.py", line 272, in test_old_driver_functions_ast_unchanged_and_help_offline
+    self.assertEqual(ast.dump(node),ast.dump(funcs[node.name]),node.name)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Func[228 chars]en\')], kw_defaults=[Constant(value=None), Con[18295 chars]))])' != 'Func[228 chars]en\'), arg(arg=\'candidate_guard\')], kw_defau[22936 chars]))])'
+Diff is 57189 characters long. Set self.maxDiff to None to see it. : walk
+
+----------------------------------------------------------------------
+Ran 33 tests in 3.972s
+
+FAILED (failures=1)

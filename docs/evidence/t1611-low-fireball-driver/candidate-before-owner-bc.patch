@@ -1,0 +1,145 @@
+--- a/tests/browser/test_fireball_live.py
++++ b/tests/browser/test_fireball_live.py
+@@ -10,7 +10,8 @@
+ from live_owned_session import ROOT, ORIGIN, OwnedSession, require, stable_assets, source_hashes
+ from test_pet_heal_live import complete, writes
+ 
+-EXTRA=(__file__,'tests/browser/test_pet_heal_live.py','docs/evidence/t726-fireball-config-01.json')
++EXTRA=(__file__,'tests/browser/test_pet_heal_live.py','docs/evidence/t726-fireball-config-01.json',
++       'gateway/fireball_profiles.py','docs/evidence/t752-target-skill-family-config-01.json')
+ 
+ # Read-only preview of the normal worldPreview.command input and its exact
+ # existing sparse-pet move body. Never sends or changes simulation state.
+@@ -128,10 +129,46 @@
+         require(progress=='reached','Party stopped short or movement context changed; no automatic continuation')
+     raise AssertionError('Normal movement budget exhausted; no further action')
+ 
+-def choose(s,*,stun=False):
++def fireball_mode(level=5):
++    """Explicit bounded driver mode, never an authority to choose a learned level."""
++    require(type(level) is int and level in (1,5),'Only explicit fireball level1 or legacy level5')
++    sys.path.insert(0,str(ROOT/'gateway'))
++    try:
++        from fireball_profiles import profile
++        return profile(level)
++    finally:sys.path.pop(0)
++
++
++def fireball_current_profile(s,*,level=5):
++    profile=fireball_mode(level);cap=s.get('fireball_capability');w=s['world']
++    require(type(cap) is dict and set(cap)==set(profile)
++            and all(type(cap[k]) is type(v) and cap[k]==v for k,v in profile.items()),
++            'Verified capability missing')
++    learned=[r for r in w['skills'] if r.get('skill')==8]
++    require(len(learned)==1 and type(learned[0].get('skill')) is int
++            and type(learned[0].get('level')) is int and learned[0]['level']==level,
++            'Current learned fireball level differs; no inferred upgrade')
++    mp=w['player']['stats'][11]
++    require(type(mp) is int and profile['mp_cost']<=mp<=65535,'Current learned skill and MP required')
++    return profile
++
++
++def fireball_receipt(op,entry,request_id,target,before_mp,*,level=5):
++    """Bind actual public receipt to this frozen operation, including its level."""
++    profile=fireball_mode(level)
++    from pet_summon_session import strict_equal
++    require(op.get('kind')=='fireball' and type(op.get('epoch')) is int and op['epoch']==entry
++            and op.get('request_id')==request_id and type(op.get('skill')) is int and op['skill']==8
++            and type(op.get('level')) is int and op['level']==level
++            and strict_equal(op.get('target'),target)
++            and strict_equal(op.get('expected'),dict(mp=before_mp,cost=profile['mp_cost'])),
++            'Mismatched cast receipt')
++
++
++def choose(s,*,stun=False,level=5):
+     w=s['world'];owner=next(u for u in s['latest'] if u['slot']==0)
+     require(owner.get('position_valid') is True and owner['cell']==owner['target'] and not owner.get('position_requires_resync'),'Fresh stationary owner required')
+-    profile=(dict(skill=4,level=6,target='monster',mp_cost=90,max_distance=8,cooldown_ms=6500,duration_ms=5500) if stun else dict(skill=8,level=5,target='monster',mp_cost=65,max_distance=8,cooldown_ms=3500))
++    profile=(dict(skill=4,level=6,target='monster',mp_cost=90,max_distance=8,cooldown_ms=6500,duration_ms=5500) if stun else fireball_current_profile(s,level=level))
+     require(s.get('monster_stun_capability' if stun else 'fireball_capability')==profile,'Verified capability missing')
+     require(any(r['skill']==profile['skill'] and r['level']==profile['level'] for r in w['skills']) and w['player']['stats'][11]>=profile['mp_cost'],'Current learned skill and MP required')
+     rows=[]
+@@ -149,9 +186,9 @@
+ def monster_visible(s):
+     return complete(s) and any(e.get('kind')==4 and e.get('status')!=1 and e.get('hp',0)>0 for e in s['world']['entities'].values())
+ 
+-def cast_ready(s):
++def cast_ready(s,*,level=5):
+     if not complete(s):return False
+-    try:choose(s);return True
++    try:choose(s,level=level);return True
+     except AssertionError:return False
+ 
+ def differences(before,after,path=''):
+@@ -166,7 +203,8 @@
+     if before!=after:return [dict(path=path,before=before,after=after)]
+     return []
+ 
+-def proofs(rows,entry,target,before_mp):
++def proofs(rows,entry,target,before_mp,*,level=5):
++    profile=fireball_mode(level)
+     sys.path.insert(0,str(ROOT/'gateway'))
+     try:
+         from skill_cast import skill_alarm,fireball_damage_alarm
+@@ -178,15 +216,15 @@
+                 a=skill_alarm(b)
+                 if a['caster_kind']==3 and a['target_kind']==4 and a['target_id']==int(target['key'][2:]) and a['skill']==8:
+                     if a['raw_result']==1:
+-                        require(not row.get('redactions'),'Successful damage tail unexpectedly redacted');a=fireball_damage_alarm(b,5)
++                        require(not row.get('redactions'),'Successful damage tail unexpectedly redacted');a=fireball_damage_alarm(b,level)
+                     alarms.append(a)
+             if len(b)==5 and b[:3]==b'\xbd\x03\x0b':
+                 value=int.from_bytes(b[3:5],'little')
+-                if last-value==65:debits.append(dict(before=last,after=value,packet=b.hex()))
++                if last-value==profile['mp_cost']:debits.append(dict(before=last,after=value,packet=b.hex()))
+                 last=value
+             if len(b)==31 and b[:2]==b'\xbc\x03':
+                 value=int.from_bytes(b[24:26],'little')
+-                if last-value==65:debits.append(dict(before=last,after=value,packet=b.hex()))
++                if last-value==profile['mp_cost']:debits.append(dict(before=last,after=value,packet=b.hex()))
+                 last=value
+             if len(b)==11 and b[0]==0x6e and int.from_bytes(b[1:3],'little')==(4<<13)|int(target['key'][2:]) and b[3]==1:deaths.append(b.hex())
+         return dict(alarms=alarms,adjacent_mp_debits=debits,target_deaths=deaths)
+@@ -268,22 +306,34 @@
+         s=x.wait(ready,timeout=10)
+     return s
+ 
+-def run(x,raw):
+-    p=x.page;s=prepare_monster_target(x)
+-    target=choose(s);p.locator('#monster-list').select_option(target['key']);x.panel('skills')
++def run(x,raw,*,level=5):
++    fireball_mode(level)
++    s=prepare_monster_target(x,selector=lambda state:choose(state,level=level))
++    return run_prepared(x,raw,s,level=level)
++
++
++def run_prepared(x,raw,s,*,level=5):
++    """Use the existing cast/recovery flow after root-owned authentication/navigation.
++
++    Caller supplies an actual complete current state and owns role/full-asset
++    boundaries. This helper does not learn, allocate, authorize or select a role.
++    """
++    require(complete(s),'Actual complete prepared fireball entry required')
++    profile=fireball_current_profile(s,level=level);p=x.page
++    target=choose(s,level=level);p.locator('#monster-list').select_option(target['key']);x.panel('skills')
+     counts=writes(s);n=len(x.report['requests']);p.locator('#fireball-select').click();x.shot('preview');p.locator('#fireball-cancel').click()
+     require(len(x.report['requests'])==n and writes(x.state())==counts,'Cancel sent a command');x.report['cancel_zero_POST']=True
+-    s=x.snapshot('before_cast');entry=s['epoch'];before=deepcopy(s);target=choose(s);p.locator('#monster-list').select_option(target['key']);p.locator('#fireball-select').click()
++    s=x.snapshot('before_cast');entry=s['epoch'];before=deepcopy(s);target=choose(s,level=level);p.locator('#monster-list').select_option(target['key']);p.locator('#fireball-select').click()
+     identity={k:target[k] for k in ('key','resource','entry_generation')};mp=s['world']['player']['stats'][11]
+-    require(p.evaluate('fireballUI.preview?.mp')==mp,'Preview changed; no cast retry')
++    require(p.evaluate('v=>fireballUI.previewValid() && fireballUI.preview.mp===v.mp && fireballUI.preview.level===v.level && fireballUI.preview.cost===v.cost && JSON.stringify(fireballUI.preview.target)===JSON.stringify(v.target)',dict(mp=mp,level=level,cost=profile['mp_cost'],target=identity)),'Preview changed; no cast retry')
+     offset=raw.stat().st_size
+-    x.click('#fireball-confirm','/api/skill/fireball',dict(epoch=entry,expected=dict(skill=8,level=5,mp=mp),target=identity),fresh=True)
++    x.click('#fireball-confirm','/api/skill/fireball',dict(epoch=entry,expected=dict(skill=8,level=level,mp=mp),target=identity),fresh=True)
+     request=x.report['requests'][-1]['body']['request_id']
+     s=x.wait(lambda s:((s.get('world')or{}).get('skill_operation')or{}).get('request_id')==request and (s.get('world')or{})['skill_operation']['status']!='pending')
+     x.snapshot('cast_result',s);op=deepcopy(s['world']['skill_operation']);x.report['cast_receipt']=op
+     with raw.open('rb') as f:f.seek(offset);rows=[json.loads(line) for line in f if line.strip()]
+-    evidence=proofs(rows,entry,identity,mp);x.report['raw_proofs']=evidence
+-    require(op['kind']=='fireball' and op['epoch']==entry and op['target']==identity,'Mismatched cast receipt')
++    evidence=proofs(rows,entry,identity,mp,level=level);x.report['raw_proofs']=evidence
++    fireball_receipt(op,entry,request,identity,mp,level=level)
+     if op['status']=='confirmed':
+         require(op['raw_result']==1 and op['mp_observed'] and op['success_observed'] and evidence['adjacent_mp_debits'] and any(a.get('damage')==op['damage'] and a['raw_result']==1 for a in evidence['alarms']),'Actual server MP/damage proof missing')
+         require(s['epoch']==entry and writes(s)==(counts|{'zone:send:152':counts.get('zone:send:152',0)+1}),'Unexpected command counts')

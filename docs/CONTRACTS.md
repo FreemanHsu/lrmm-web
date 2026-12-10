@@ -1272,3 +1272,8 @@ T1068 route02在cc08e3c5完成真实NPC300 pass咨询/零任务42/两恢复/正�
 ## T1087另一自有活动宠目标（当前有效）
 
 有效合同见tasks/T1087-pet18-other-contract.md，原证见T1085，产品6ff6f5e1/72099e8c与root73028712已实施。六字段other target、独立other_pet_casters能力与pet_positive_other双证结果语义；不覆盖owner三证或self四字段契约，不扩远端/口袋/任意技能。T1094首次实际769原99(1)+施法宠MP16形成result_observed；宠当前效果、收益与结束仍未知。T1093驱动另外核完整施放窗口的相邻MP，终态收据冻结不表示后续额外下降可忽略。完整收回/恢复接续及原失败见CURRENT/T1094；离线和首个请求结果不代表全部验收。
+
+
+## T1611 当前火球实测驱动调用接口
+
+现`test_fireball_live`允许显式keyword-only `level=1`或默认5，逐级取既有可信profile并严格核当前能力/唯一已学行/现MP。`run_prepared(x,raw,state,*,level=5)`仅复用既有取消→一次正常确认→原回包→恢复→关闭，不负责认证、角色选择或合法成长；旧`run`仍固定原slot0/111–112准备流程。主人BC03须完整33B，原31B驱动假设已覆盖；收据必须匹配本请求/epoch/skill8/实际级/成本/目标代次。完整资产仍由root当前前像与原包账本接管，旧差异输出不是全资产通过。见[tasks/T1611](tasks/T1611-low-fireball-live-driver.md)。

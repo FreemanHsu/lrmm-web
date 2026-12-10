@@ -1,0 +1,328 @@
+{
+  "status": "bounded_local_preconditions_verified",
+  "actual_new_gameplay": false,
+  "epoch": 877,
+  "capture_rows": 26,
+  "unique_clock_body_rows": 25,
+  "player": {
+    "name": "1707120702",
+    "type": 0,
+    "level": 20,
+    "experience": "65639",
+    "base_experience": "65136",
+    "next_experience": "81751",
+    "free_points": 74,
+    "gold": 7978624,
+    "cell": [
+      88,
+      111
+    ],
+    "budget": 4,
+    "color": 22176
+  },
+  "raw66_stats": [
+    0,
+    17,
+    5,
+    15,
+    5,
+    3,
+    3,
+    1,
+    5,
+    0,
+    73,
+    8,
+    73,
+    15
+  ],
+  "last_snapshot_stats": [
+    0,
+    17,
+    5,
+    15,
+    5,
+    3,
+    3,
+    1,
+    5,
+    0,
+    73,
+    9,
+    73,
+    15
+  ],
+  "mp_rows": [
+    {
+      "epoch": 877,
+      "received_ms": 2337504275.629708,
+      "data": "bd030b0900"
+    }
+  ],
+  "skill_points": 3,
+  "skills": [
+    {
+      "skill": 1,
+      "level": 2,
+      "allocated_sp": 8
+    },
+    {
+      "skill": 2,
+      "level": 1,
+      "allocated_sp": 3
+    },
+    {
+      "skill": 3,
+      "level": 0,
+      "allocated_sp": 0
+    },
+    {
+      "skill": 4,
+      "level": 0,
+      "allocated_sp": 0
+    },
+    {
+      "skill": 7,
+      "level": 1,
+      "allocated_sp": 5
+    },
+    {
+      "skill": 8,
+      "level": 0,
+      "allocated_sp": 0
+    }
+  ],
+  "pocket_count": 6,
+  "pet_summaries": [
+    {
+      "storage": 1,
+      "slot": 0,
+      "resource": 269,
+      "level": 16,
+      "variant": 0
+    },
+    {
+      "storage": 1,
+      "slot": 1,
+      "resource": 208,
+      "level": 20,
+      "variant": 0
+    },
+    {
+      "storage": 1,
+      "slot": 2,
+      "resource": 208,
+      "level": 16,
+      "variant": 0
+    },
+    {
+      "storage": 1,
+      "slot": 3,
+      "resource": 341,
+      "level": 38,
+      "variant": 0
+    },
+    {
+      "storage": 1,
+      "slot": 4,
+      "resource": 327,
+      "level": 38,
+      "variant": 0
+    },
+    {
+      "storage": 1,
+      "slot": 5,
+      "resource": 278,
+      "level": 35,
+      "variant": 0
+    }
+  ],
+  "fireball_profile": {
+    "skill": 8,
+    "level": 1,
+    "target": "monster",
+    "mp_cost": 15,
+    "max_distance": 8,
+    "cooldown_ms": 5500
+  },
+  "allocation_profile": {
+    "skill": 8,
+    "max_level": 5,
+    "thresholds": [
+      5,
+      13,
+      25,
+      42,
+      65
+    ]
+  },
+  "configuration_row": [
+    8,
+    1,
+    15,
+    8,
+    0,
+    5,
+    0,
+    5500,
+    8,
+    0,
+    0,
+    0,
+    10,
+    5,
+    8,
+    1,
+    8,
+    1,
+    1,
+    1
+  ],
+  "original_growth": {
+    "sp_per_level": 1,
+    "free_points_per_level": 5,
+    "source_window": {
+      "start": "0x80b47c0",
+      "end_exclusive": "0x80b48c5",
+      "hex": "5589e5565381ec201000008b55108b450c8b5d0889d109c174190343341353383b53408943348953387315891c24e81d83feff81c4201000005b5e5dc38d76000f86af0000000fb74322663dc70066900f87af00000083c001668943220fb7c0890424e8e8bbfdff89433c0fb74322895340890424e8f6bbfdff668383b600000005895348894344891c24e890d5ffff0fb7436a6683839c8a010001668943660fb7436c66894368891c24e8f092feff891c24e84887feff0fb74366894424080fb7436a891c2489442404e8e071feff0fb74322891c2489442404e8b070feff8b53383b53408b43340f8757ffffff0f8236ffffff3b433c0f8348ffffff6690e926ffffff",
+      "sha256": "be55b5e9003370ba975e1b9dda265e50f7c569f575752b1908e7ddd2a6b29be8",
+      "assembly": [
+        " 80b47c0:      \tpush\tebp",
+        " 80b47c1:      \tmov\tebp, esp",
+        " 80b47c3:      \tpush\tesi",
+        " 80b47c4:      \tpush\tebx",
+        " 80b47c5:      \tsub\tesp, 0x1020",
+        " 80b47cb:      \tmov\tedx, dword ptr [ebp + 0x10]",
+        " 80b47ce:      \tmov\teax, dword ptr [ebp + 0xc]",
+        " 80b47d1:      \tmov\tebx, dword ptr [ebp + 0x8]",
+        " 80b47d4:      \tmov\tecx, edx",
+        " 80b47d6:      \tor\tecx, eax",
+        " 80b47d8:      \tje\t0x80b47f3 <XHERO::AddExp(unsigned long long)+0x33>",
+        " 80b47da:      \tadd\teax, dword ptr [ebx + 0x34]",
+        " 80b47dd:      \tadc\tedx, dword ptr [ebx + 0x38]",
+        " 80b47e0:      \tcmp\tedx, dword ptr [ebx + 0x40]",
+        " 80b47e3:      \tmov\tdword ptr [ebx + 0x34], eax",
+        " 80b47e6:      \tmov\tdword ptr [ebx + 0x38], edx",
+        " 80b47e9:      \tjae\t0x80b4800 <XHERO::AddExp(unsigned long long)+0x40>",
+        " 80b47eb:      \tmov\tdword ptr [esp], ebx",
+        " 80b47ee:      \tcall\t0x809cb10 <XHERO::SendRefreshExpPercentData()>",
+        " 80b47f3:      \tadd\tesp, 0x1020",
+        " 80b47f9:      \tpop\tebx",
+        " 80b47fa:      \tpop\tesi",
+        " 80b47fb:      \tpop\tebp",
+        " 80b47fc:      \tret",
+        " 80b47fd:      \tlea\tesi, [esi]",
+        " 80b4800:      \tjbe\t0x80b48b5 <XHERO::AddExp(unsigned long long)+0xf5>",
+        " 80b4806:      \tmovzx\teax, word ptr [ebx + 0x22]",
+        " 80b480a:      \tcmp\tax, 0xc7",
+        " 80b480e:      \tnop",
+        " 80b4810:      \tja\t0x80b48c5 <XHERO::AddExp(unsigned long long)+0x105>",
+        " 80b4816:      \tadd\teax, 0x1",
+        " 80b4819:      \tmov\tword ptr [ebx + 0x22], ax",
+        " 80b481d:      \tmovzx\teax, ax",
+        " 80b4820:      \tmov\tdword ptr [esp], eax",
+        " 80b4823:      \tcall\t0x8090410 <GetNextExp(unsigned short)>",
+        " 80b4828:      \tmov\tdword ptr [ebx + 0x3c], eax",
+        " 80b482b:      \tmovzx\teax, word ptr [ebx + 0x22]",
+        " 80b482f:      \tmov\tdword ptr [ebx + 0x40], edx",
+        " 80b4832:      \tmov\tdword ptr [esp], eax",
+        " 80b4835:      \tcall\t0x8090430 <GetBaseExp(unsigned short)>",
+        " 80b483a:      \tadd\tword ptr [ebx + 0xb6], 0x5",
+        " 80b4842:      \tmov\tdword ptr [ebx + 0x48], edx",
+        " 80b4845:      \tmov\tdword ptr [ebx + 0x44], eax",
+        " 80b4848:      \tmov\tdword ptr [esp], ebx",
+        " 80b484b:      \tcall\t0x80b1de0 <XHERO::Refresh()>",
+        " 80b4850:      \tmovzx\teax, word ptr [ebx + 0x6a]",
+        " 80b4854:      \tadd\tword ptr [ebx + 0x18a9c], 0x1",
+        " 80b485c:      \tmov\tword ptr [ebx + 0x66], ax",
+        " 80b4860:      \tmovzx\teax, word ptr [ebx + 0x6c]",
+        " 80b4864:      \tmov\tword ptr [ebx + 0x68], ax",
+        " 80b4868:      \tmov\tdword ptr [esp], ebx",
+        " 80b486b:      \tcall\t0x809db60 <XHERO::SendLevelUpData()>",
+        " 80b4870:      \tmov\tdword ptr [esp], ebx",
+        " 80b4873:      \tcall\t0x809cfc0 <XHERO::AlarmLevelUp()>",
+        " 80b4878:      \tmovzx\teax, word ptr [ebx + 0x66]",
+        " 80b487c:      \tmov\tdword ptr [esp + 0x8], eax",
+        " 80b4880:      \tmovzx\teax, word ptr [ebx + 0x6a]",
+        " 80b4884:      \tmov\tdword ptr [esp], ebx",
+        " 80b4887:      \tmov\tdword ptr [esp + 0x4], eax",
+        " 80b488b:      \tcall\t0x809ba70 <XHERO::SendPartyHP(unsigned short, unsigned short)>",
+        " 80b4890:      \tmovzx\teax, word ptr [ebx + 0x22]",
+        " 80b4894:      \tmov\tdword ptr [esp], ebx",
+        " 80b4897:      \tmov\tdword ptr [esp + 0x4], eax",
+        " 80b489b:      \tcall\t0x809b950 <XHERO::SendPartyLvUp(unsigned short)>",
+        " 80b48a0:      \tmov\tedx, dword ptr [ebx + 0x38]",
+        " 80b48a3:      \tcmp\tedx, dword ptr [ebx + 0x40]",
+        " 80b48a6:      \tmov\teax, dword ptr [ebx + 0x34]",
+        " 80b48a9:      \tja\t0x80b4806 <XHERO::AddExp(unsigned long long)+0x46>",
+        " 80b48af:      \tjb\t0x80b47eb <XHERO::AddExp(unsigned long long)+0x2b>",
+        " 80b48b5:      \tcmp\teax, dword ptr [ebx + 0x3c]",
+        " 80b48b8:      \tjae\t0x80b4806 <XHERO::AddExp(unsigned long long)+0x46>",
+        " 80b48be:      \tnop",
+        " 80b48c0:      \tjmp\t0x80b47eb <XHERO::AddExp(unsigned long long)+0x2b>"
+      ]
+    },
+    "skill_point_wire_anchor": {
+      "source": "server",
+      "va": "0x809c414",
+      "label": "46 skill points",
+      "hex": "c744240446000000893424e8ac0303000fb7839c8a010089342489442404e829100300",
+      "sha256": "2f4de267d757ffb2ca8c02f5ab0639d0cca86b21e26ed838d396a61aee81c8be"
+    },
+    "original_table": [
+      {
+        "Lv": 19,
+        "LvUpExp": "65136",
+        "offset": 198,
+        "hex": "ff130070fe000000000000"
+      },
+      {
+        "Lv": 20,
+        "LvUpExp": "81751",
+        "offset": 209,
+        "hex": "ff1400573f010000000000"
+      },
+      {
+        "Lv": 21,
+        "LvUpExp": "102368",
+        "offset": 220,
+        "hex": "ff1500e08f010000000000"
+      }
+    ]
+  },
+  "conditional_plan": {
+    "minimum_levels": 2,
+    "level": 22,
+    "sp_before_allocation": 5,
+    "sp_after_allocation": 0,
+    "xp_to_next_current877": 16112,
+    "xp_to_level22_original_table": 36729,
+    "kill_count": null,
+    "current_second_threshold_verified": false
+  },
+  "raw_references": {
+    "0x66": [
+      {
+        "received_ms": 2337504029.68825,
+        "data": "664f68e21d160031373037313230373032006865003900586f140080be7900a056670001000000000070fe000000000000573f010000000000040000110005000f000500030003000100050000004900080049000f000000000000000000000000000000000000004a000100000002010000000000000000"
+      }
+    ],
+    "0x46": [
+      {
+        "received_ms": 2337504088.576916,
+        "data": "460300"
+      }
+    ],
+    "0x4a": [
+      {
+        "received_ms": 2337504087.520416,
+        "data": "4a06010208000000000002010300000000000300000000000000040000000000000007010500000000000800000000000000"
+      }
+    ]
+  },
+  "limits": [
+    "Historical877 and historical current-config evidence, not fresh runtime.",
+    "Original per-level SP/table do not prove future loaded values or actual kill XP.",
+    "No SP refund, skill relearning, cast, growth, configuration query or save executed."
+  ]
+}
