@@ -1832,7 +1832,7 @@ class RefinedFlow(Flow):
                 and 'resync' not in self.attempted,'Only one completed-enchant recovery')
         before=self.check(self.x.state());posted=len(self.x.report['requests']);sealed=deepcopy(before['world']['inventory_operation'])
         self.p.reload(wait_until='domcontentloaded')
-        self.p.wait_for_function('()=>worldPreview?.live?.ready&&window.equipmentEnchantUI',timeout=20000)
+        self.p.wait_for_function('()=>window.worldPreview?.live?.ready&&window.equipmentEnchantUI',timeout=20000)
         after=self.check(self.x.state())
         require(len(self.x.report['requests'])==posted and writes(after)==writes(before)
                 and after['world']['inventory_operation']==sealed,'Hard refresh changed receipt or sent business')

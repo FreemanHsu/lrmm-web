@@ -1,0 +1,13 @@
+{
+  "REVIEW.md": "1f3f406bbe7dbc626294898e4f5f7c8cc2b6dce7a4c7aaf021dabc0aa2f7e21d",
+  "candidate-evidence.json": "1be3742fdaaaf5b33b5c503931119dfed533a771765700b25f2e70e050609ce4",
+  "expected-candidate-from-actual824.json": "d0f8d967e42fef0be1508c11f68f09cf4f3759f9ea9be20738551342c926d3bc",
+  "prepare-01.log": "77100ae0a15239099175180616e1c0775c4a8dc06e23c3dc1c7519bd75ad7d15",
+  "prepare_candidate.py": "26f140dd54cda4c2832a19eded87a2f9dcf25178589c3cfc209a49c7a2923d4d",
+  "query-constants.json": "45335ee62b3a75774801bd797c53a8a03562ee14950003d01e4f2ea4217b9760",
+  "query-design.json": "739f0cafcbeda5b7062078428fde760adb2d125bfa188d021596133fca0cd7c6",
+  "query.sql": "0e4275a511f18af24e591edfae410513b170075803ab7c961b4e044f0a8eb366",
+  "selected_save_matcher.py": "b4c037099998dd2bcc3479cd12e664f16e7a16f534aab7aa8944ae4bbce836c9",
+  "test_matcher.py": "b75551715b2a61b0ad602c3bebd44c12b60fb1f5ea4e420b82416b7935477815",
+  "tests-01.log": "484819fc6115ded4f95980c301dc1cb3bd42b75d97061c070633332d47142c79"
+}

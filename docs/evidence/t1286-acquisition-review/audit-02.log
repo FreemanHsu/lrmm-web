@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1286/audit.py", line 138, in <module>
+    owner0=deepcopy(entry['player66']);owner0.update(hp=owner0['stats'][10],max_hp=owner0['stats'][12])
+                    ^^^^^
+NameError: name 'entry' is not defined
