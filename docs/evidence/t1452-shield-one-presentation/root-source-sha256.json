@@ -1,0 +1,11 @@
+{
+  "tools/build_owner_shield_assets.py": "1f88dd56d462081f41d8172ac099e30753450928abb4bd124b0e0c5ffca5a2c6",
+  "tools/build_preview.py": "fe94e71ebf407127927369e928528bfa765696349ec850222d57c1a720208658",
+  "web/owner-shield-presentation.js": "9793191e02b5a04bc3ce21dd531948a47308724ff2aed3e04cf3828bcb42d1cf",
+  "web/world-player.js": "bbd07244caada2ba133371f9e779740ce92b9523ee11dc591168d0f8f67f72b1",
+  "web/index.html": "0319815dcfb94071cca1248f088c1f599c236f82c9b33fd16075f42c7194e2db",
+  "assets-manifest.json": "d86effe3b7fd7bbcfe401766cb583cd1e84988baeb26a0078b2750c77e4bd82a",
+  "tests/js/test_owner_shield_presentation.js": "50fae2bc19c6203c37f14d40746efd6c69238c834ceebf4ed747d09e8bb849de",
+  "tests/browser/test_owner_shield_presentation_offline.py": "17ec6435226e426c922072c2c15fbeae59a5f6752fad054e8ebe75084118ec7d",
+  "tests/assets/test_owner_shield_assets.py": "4361321da43f95666542dcdaeaa589a3b44d150a59832271ce11d08c11fbc915"
+}

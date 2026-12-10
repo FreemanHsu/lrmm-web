@@ -1,0 +1,11 @@
+{
+  "INTERFACES.md": "60be337f80fdafbd211619622ca182a7d4d98dcbb5bfc24478134d30d306a6ad",
+  "REVIEW.md": "93171a88a34a88fc48969cb4becd094bc650416c223c005c52ab99ed8a22d1c9",
+  "author-js-01.log": "0efae63c9c1f37cfde2263dcf72e479d28982b5f19eef63bef174c5a01e5f641",
+  "candidate-reviewed-sha.json": "2da41a7475ac919d68103c4bea4641ed8c609a1a6f1d2ef46c38c62066f4b902",
+  "manifest.json": "a884b05a2696155c0a7de34aca2920fecb2db6c82a299e9815c32a649f79dab4",
+  "preparation-sha.json": "483d035ce271e97b24845258af2ebd864b541e56ac26c2adeda07c0d175a9f20",
+  "probe-01.log": "91524d93bd7485e6d5b7139b63f75f20f35868278afd383c5b3732c47cf6f1c9",
+  "probe-02.log": "87ee7a14f9b6f77376fa05a4a8220f4701d6e06051fce6ec41fed89fe44f3e3a",
+  "probe.js": "fdff73b9bc943cf2dc84d860b59bc9b27dd2817702b4773b3badb9b5f574c54f"
+}

@@ -1,6 +1,6 @@
 # 当前有效在建合同 · 遮蔽术7一级原表现
 
-[T1452](tasks/T1452-shield-seven-level-one-presentation.md)仅接已具真实施放/恢复/所选保存前件的7lv1原ef180/0096有限表现，待根审候选；旧3lv5 ef270/0091保持。只消费当前确认三证，不重播历史或改权威效果，Windows对照另欠。
+[T1452](tasks/T1452-shield-seven-level-one-presentation.md)仅接已具真实施放/恢复/所选保存前件的7lv1原ef180/0096有限表现，已根审接线及隔离正常Chrome验收；旧3lv5 ef270/0091保持。只消费当前确认三证，不重播历史或改权威效果；实际entry_generation、显式25ms逻辑步、单after-body pass、750ms姿态、1450ms归首帧/1475ms清理，原0096播放独立。死亡清全部音画；未开始的迟音频在逻辑完成后失效。缓存和完整构建已接，Windows对照另欠。
 
 # 当前有效在建合同 · 首次学习7
 

@@ -1,0 +1,24 @@
+PASS new self-effect endpoint preserves legacy1lv1 and rejects mismatched level/cost and snapshot replay
+PASS T701 original level mappings accept only exact three confirmed cost/effect tuples
+PASS levels2/3 preserve every visual tick, pose cancellation, audio and cleanup of level1
+PASS levels2/3 restored terminal receipts never replay and authoritative world stays unchanged
+PASS confirmation, exact skill/level, request IDs and strict context gate
+PASS only a matching epoch and all three authoritative confirmations can start
+PASS snapshot terminal history and old contexts never replay or mutate authoritative state
+PASS request retention fails closed after shared 256-ID session bound
+PASS every 25ms tick and adjacent boundary through reset frame and deletion
+PASS 20 actor steps alternate 50/25ms, end at 750ms, cancellation persists
+PASS each confirmation owns its phase; clock rollback never rewinds or resurrects
+PASS RGB565 known vectors, missing pixels and alpha preservation
+PASS T447 exact ef413 overflow vectors preserve cross-channel OR and u16 wrap
+PASS all 65,536 destination words: keep30 is exact dest & 0xffdf
+PASS every valid keep/source contribution against all 32 channel levels
+PASS AN anchor and current target/camera position, four-edge clipping and offscreen
+PASS narrow profile rejects unsupported timing, actor, sound and malformed pixels
+PASS audio default-off, bounded settings, once per request and independent lifetime
+PASS audio reset/destroy, stale callbacks and delayed play resolution stay isolated
+PASS audio rejected/throwing/unavailable/error never changes accepted visual result
+PASS same-context pending audio expires at 1025ms and late resolve/playing cannot revive it
+PASS playing event or timely play resolution preserves full sound beyond effect expiry
+PASS new casts preserve older playing audio and do not extend older pending audio deadline
+Self-evasion presentation: 23 groups passed

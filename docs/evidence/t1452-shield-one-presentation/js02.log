@@ -1,0 +1,15 @@
+✔ pinned real30 frame pack and single96; original source remains exact (325.261ms)
+✔ exact receipt, current5 and real entry_generation; no HTTP/history/66 replay (637.263709ms)
+✔ 25ms logic only: pose750ms, frame28 until tick57, frame0 completion58, remove59 (51.161958ms)
+✔ death immediately clears visual and sound without render; movement cancels only pose (98.518834ms)
+✔ 45 end independent; entry/map/disconnect clear; no epoch substitute (343.588208ms)
+✔ mute and late audio callback cannot restart dead/reset instance (48.979125ms)
+✔ archived actual874 public receipt accepts once; no actual playback claimed (49.366958ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1557.870083

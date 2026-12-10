@@ -109,3 +109,5 @@ web/*
 !web/owner-snatcher-ui.js
 !web/owner-cleanse-ui.js
 !web/owner-snatcher-presentation.js
+
+!web/owner-shield-presentation.js

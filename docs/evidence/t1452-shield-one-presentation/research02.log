@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1452/research.py", line 16, in <module>
+    resource=ina['names'][0];an=decode_marked_an(read('data/sprite/'+resource+'.an'),max_frames=26,max_pixels=1000000)
+                                ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tools/fireball_effect.py", line 84, in decode_marked_an
+    raise FormatError(f'Invalid AN frame count (1..{max_frames} required)')
+ina.FormatError: Invalid AN frame count (1..26 required)

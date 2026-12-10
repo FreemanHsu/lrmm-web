@@ -1,0 +1,8 @@
+PASS only exact current skill3lv5 three-source confirmation triggers
+PASS snapshot, same-context reset, new epoch and destroyed instances do not replay or mutate state
+PASS 34 INA steps use threshold2: final frame16, completion frame0, cleanup at1675ms
+PASS 750ms original pose and movement cancellation leave effect attached to supplied position
+PASS native sparse writes keep destination green-bit truncation and clipping
+PASS bad resource/profile/timing cannot start a visual
+PASS sound91 respects opt-in, dedupe, volume, reset and asynchronous expiry
+Counter presentation: 7 groups passed

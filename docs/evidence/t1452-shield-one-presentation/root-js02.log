@@ -1,0 +1,17 @@
+✔ pinned real30 frame pack and single96; original source remains exact (321.751292ms)
+✔ exact receipt, current5 and real entry_generation; no HTTP/history/66 replay (623.586541ms)
+✔ 25ms logic only: pose750ms, frame28 until tick57, frame0 completion58, remove59 (52.444834ms)
+✔ death immediately clears visual and sound without render; movement cancels only pose (100.037333ms)
+✔ 45 end independent; entry/map/disconnect clear; no epoch substitute (334.885583ms)
+✔ mute and late audio callback cannot restart dead/reset instance (49.198458ms)
+✔ archived actual874 public receipt accepts once; no actual playback claimed (49.356917ms)
+✔ direct draw with dead binding clears original visual and sound before pixels (47.509084ms)
+✔ pending audio cannot start after59 logical ticks even before wall deadline (50.4365ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1728.096375

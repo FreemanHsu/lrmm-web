@@ -102,6 +102,7 @@ node --test tests/js/test_owner_bind_presentation.js
 node --test tests/js/test_owner_snatcher_presentation.js
 OWNER_SPEED_ASSETS=web/owner-speed/owner-speed-assets.js node --test tests/js/test_owner_speed_presentation.js
 node --test tests/js/test_owner_haste_presentation.js
+node --test tests/js/test_owner_shield_presentation.js
 node tests/js/test_pet_heal_sprite.js
 node tests/js/test_npc_ui.js
 node tests/js/test_storage_ui.js

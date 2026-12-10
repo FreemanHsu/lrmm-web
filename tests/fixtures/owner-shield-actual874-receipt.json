@@ -1,0 +1,29 @@
+{
+  "source_report_sha256": "979537e246345e01d6e0f83c4d71f09e05909df6fad58ea4b6e6f27534402b67",
+  "source_path": "var/t1433-single7-02/report.json",
+  "path": [
+    "root_cast_receipt",
+    "receipt"
+  ],
+  "original_report_status": "failed",
+  "note": "Real public receipt only; test binding/effects are synthetic, no real playback claim.",
+  "operation": {
+    "kind": "self_effect",
+    "request_id": "d964ea46-19f8-4ef4-b8f3-0f51bd71fe4c",
+    "skill": 7,
+    "level": 1,
+    "target": "self",
+    "status": "confirmed",
+    "expected": {
+      "mp": 15,
+      "cost": 10,
+      "effect": 5
+    },
+    "mp_observed": true,
+    "success_observed": true,
+    "effect_observed": true,
+    "raw_result": 1,
+    "epoch": 874,
+    "started_ms": 2336516725.248083
+  }
+}

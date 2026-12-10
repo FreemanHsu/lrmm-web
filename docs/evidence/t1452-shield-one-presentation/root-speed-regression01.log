@@ -1,0 +1,20 @@
+✔ strong fixed pack rejects pins, alias, timing, layers, frames and sound drift (532.996834ms)
+✔ strict live self28lv3 confirmed1 three receipts and expected70/13 (59.310417ms)
+✔ two independent instances and 237 requests; immutable input and no game writes (5.572709ms)
+✔ explicit ticks29/30/31, render and wall clock never advance, pose750ms (3.899167ms)
+✔ two marked passes each read previous result, native overflow and word truncation (3.619708ms)
+✔ same generation movement, action and death cancel pose only (6.89525ms)
+✔ 45 state independent: end preserves750ms particles, late terminal consumed, 66 cannot start (6.868042ms)
+✔ missing, stale and malformed current binding/effects consume without late replay (19.840292ms)
+✔ terminal snapshot dedup, same-context reset retains IDs, bounded256 fail closed (4.839708ms)
+✔ actor replacement, entry generation, epoch, map and stream invalidate sounds and visuals (13.277958ms)
+✔ audio independent800ms, pending timeout, reset and late promise completion (4.576625ms)
+✔ volume/mute/destroy isolate two sound requests (4.509959ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 781.243875

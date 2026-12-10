@@ -27,6 +27,8 @@ if __name__ == '__main__':
     build_evasion_assets(CLIENT, OUT/'evasion')
     from build_counter_assets import build_counter_assets
     build_counter_assets(CLIENT, OUT/'counter')
+    from build_owner_shield_assets import build as build_owner_shield
+    build_owner_shield(CLIENT, OUT/'owner-shield')
     from build_forest_attached_effect import build_forest_attached_effect
     build_forest_attached_effect(CLIENT, OUT/'forest-effect')
     from build_fireball_assets import build_fireball_assets

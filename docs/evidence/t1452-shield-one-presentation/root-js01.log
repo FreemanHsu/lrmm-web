@@ -1,0 +1,36 @@
+✔ pinned real30 frame pack and single96; original source remains exact (329.552625ms)
+✔ exact receipt, current5 and real entry_generation; no HTTP/history/66 replay (643.568084ms)
+✔ 25ms logic only: pose750ms, frame28 until tick57, frame0 completion58, remove59 (52.733417ms)
+✔ death immediately clears visual and sound without render; movement cancels only pose (97.196667ms)
+✔ 45 end independent; entry/map/disconnect clear; no epoch substitute (343.329959ms)
+✔ mute and late audio callback cannot restart dead/reset instance (49.099583ms)
+✔ archived actual874 public receipt accepts once; no actual playback claimed (49.568584ms)
+✔ direct draw with dead binding clears original visual and sound before pixels (50.700791ms)
+✖ pending audio cannot start after59 logical ticks even before wall deadline (51.063583ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1775.98825
+
+✖ failing tests:
+
+test at tests/js/test_owner_shield_presentation.js:50:1
+✖ pending audio cannot start after59 logical ticks even before wall deadline (51.063583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/Users/jun/Repos/lrmm-web/tests/js/test_owner_shield_presentation.js:53:74)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,16 @@
+{
+  "checks": [
+    "Actual root binding uses45 not epoch874 and accepts exact live receipt",
+    "Two renders each one blend pass and zero logic ticks",
+    "Exact root binding death clears visuals/audio and rejects late play",
+    "Actual context generation replacement clears"
+  ],
+  "late_audio_after_logic_completion": {
+    "visual": null,
+    "audioStates": 1,
+    "playing": [
+      true
+    ],
+    "stops": 0
+  }
+}
