@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1679/check.py", line 15, in <module>
+    changed=[k for k in a if ast.dump(a[k])!=ast.dump(b[k])];assert changed==['PLAN','Flow'],changed
+                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: []

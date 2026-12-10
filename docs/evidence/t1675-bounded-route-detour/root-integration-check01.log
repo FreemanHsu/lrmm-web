@@ -1,0 +1,6 @@
+............................
+----------------------------------------------------------------------
+Ran 28 tests in 9.963s
+
+OK
+{"passed": 5, "checks": ["first side-step exactly one actual normal body; planning second never dispatched", "uncertain first dispatch consumes once-per-map; second exceptional body rejected", "other mode zero writes for exceptional result", "old ordinary dispatch unchanged", "all candidates fail: zero write"], "unchanged_methods": ["check", "idle", "validate_gate_arrival", "raw_proof", "run", "finish_one_way", "view"]}

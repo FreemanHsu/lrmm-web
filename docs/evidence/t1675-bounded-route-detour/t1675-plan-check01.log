@@ -1,0 +1,118 @@
+{
+  "passed": 7,
+  "checks": [
+    "actual927 explicit bounded detour",
+    "default and false preserve actual refusal",
+    "active pet snapshot refuses exceptional path",
+    "uncompleted local endpoint refuses exceptional path",
+    "wrong current generation cannot bypass checked",
+    "predicted second is replanned using synthetic future75",
+    "all12 actual ordinary starts retain exact old output"
+  ],
+  "goal": {
+    "x": 117,
+    "y": 142
+  },
+  "planning_only": {
+    "kind": "bounded_one_owner_detour",
+    "predicted_only": true,
+    "original_remaining": 135.35533905932732,
+    "first_remaining": 135.7695526217004,
+    "assumed_next_reported_cell": {
+      "x": 116,
+      "y": 142
+    },
+    "assumed_next_local_cell": {
+      "x": 117,
+      "y": 142
+    },
+    "second": {
+      "requested": {
+        "x": 116,
+        "y": 134
+      },
+      "target": {
+        "x": 116,
+        "y": 134
+      },
+      "local": [
+        {
+          "x": 117,
+          "y": 142
+        },
+        {
+          "x": 116,
+          "y": 141
+        },
+        {
+          "x": 116,
+          "y": 140
+        },
+        {
+          "x": 116,
+          "y": 139
+        },
+        {
+          "x": 116,
+          "y": 138
+        },
+        {
+          "x": 116,
+          "y": 137
+        },
+        {
+          "x": 116,
+          "y": 136
+        },
+        {
+          "x": 116,
+          "y": 135
+        },
+        {
+          "x": 116,
+          "y": 134
+        }
+      ],
+      "reported": [
+        {
+          "x": 116,
+          "y": 142
+        },
+        {
+          "x": 116,
+          "y": 141
+        },
+        {
+          "x": 116,
+          "y": 140
+        },
+        {
+          "x": 116,
+          "y": 139
+        },
+        {
+          "x": 116,
+          "y": 138
+        },
+        {
+          "x": 116,
+          "y": 137
+        },
+        {
+          "x": 116,
+          "y": 136
+        },
+        {
+          "x": 116,
+          "y": 135
+        },
+        {
+          "x": 116,
+          "y": 134
+        }
+      ],
+      "remaining": 127.3553390593273
+    },
+    "second_dispatched": false
+  }
+}

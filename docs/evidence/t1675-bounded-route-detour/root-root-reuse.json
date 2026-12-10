@@ -1,0 +1,12 @@
+{
+  "status": "disabled_candidate_only",
+  "unchanged_hooks": {
+    "gate_pending": "AST identical to executed T1670",
+    "ownership_gate": "AST identical to executed T1670",
+    "build_session": "AST identical to executed T1670",
+    "search197": "AST identical to executed T1670",
+    "run_route": "AST identical to executed T1670"
+  },
+  "changes": "new output/lease identities, fixed927 reference and offline928 predecessor only",
+  "game_POSTs": 0
+}

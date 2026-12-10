@@ -235,6 +235,49 @@ PLAN = r'''v=>{
  }
  alternatives.sort((a,b)=>a.adjacent_progress.remaining-b.adjacent_progress.remaining||a.goal.x-b.goal.x||a.goal.y-b.goal.y);
  if(alternatives.length)return alternatives[0];
+ // Explicit single-owner planning bridge only after BOTH old candidate sets
+ // failed. Never mutate sim/latest or dispatch the predicted second segment.
+ if(v.allow_bounded_detour===true&&members.length===1&&w.sim.pets.length===0&&
+    members[0].serverSlot===0&&v.state.latest.length===1&&v.state.latest[0].slot===0&&
+    Object.values(v.state.world.pets).every(p=>p.storage===1)){
+   const m=v.state.latest[0],same=(a,b)=>a.x===b.x&&a.y===b.y;
+   const reported={x:m.target[0],y:m.target[1]},bridges=[];
+   // A hypothetical normal75 start is the last proved target, not a replacement
+   // of the actual reported cell. Require the local completed endpoint too.
+   if(same(from,reported))for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+     if(!dx&&!dy)continue;
+     const goal={x:from.x+dx,y:from.y+dy};
+     if(!allowed(goal)||!safe.walkable(goal)||meta.getUint16(2*(goal.x*256+goal.y),true)>=100)continue;
+     const first=checked(goal);
+     if(!first||!same(first.target,goal)||first.body.actors.length!==1||
+        first.body.actors[0].slot!==0||first.paths.length!==1||first.paths[0].local.length!==2)continue;
+     const hypothetical={...members[0],cell:{...goal},history:[...members[0].history],action:null,route:[],segment:null};
+     const nextRoutes=routes.map(r=>safe.find(goal,r.path[r.path.length-1])).filter(r=>r.status==='ok'&&r.path.length>1);
+     nextRoutes.sort((a,b)=>a.path.length-b.path.length);
+     let second=null;
+     for(const route of nextRoutes){for(let i=Math.min(8,route.path.length-1);i>0;i--){
+       const requested=route.path[i],plan=WorldNavigation.planPartyMove(w.nav,hypothetical,[],requested,options);
+       if(plan.status!=='ok'||plan.path.length<2||plan.actors.length!==1||plan.actors[0].slot!==0||
+          plan.actors[0].generation!==m.generation)continue;
+       const to={x:plan.actors[0].target[0],y:plan.actors[0].target[1]};
+       const local=w.nav.findNative(goal,to,0),nativeReported=w.nav.findNative(reported,to,0);
+       if(local.status!=='ok'||nativeReported.status!=='ok'||local.path.length>17||nativeReported.path.length>49||
+          !local.path.every(allowed)||!nativeReported.path.every(allowed))continue;
+       let remaining=Infinity;
+       for(const original of routes){const r=safe.find(to,original.path[original.path.length-1]);if(r.status==='ok')remaining=Math.min(remaining,cost(r.path));}
+       if(remaining<before-1e-6){second={requested,target:to,local:local.path,reported:nativeReported.path,remaining};break;}
+     }if(second)break;}
+     if(second){
+       const firstRemaining=Math.min(...nextRoutes.map(r=>cost(r.path)));
+       bridges.push({...first,planning_only:{kind:'bounded_one_owner_detour',predicted_only:true,
+         original_remaining:before,first_remaining:firstRemaining,assumed_next_reported_cell:reported,
+         assumed_next_local_cell:goal,second,second_dispatched:false}});
+     }
+   }
+   bridges.sort((a,b)=>a.planning_only.first_remaining-b.planning_only.first_remaining||
+     a.planning_only.second.remaining-b.planning_only.second.remaining||a.goal.x-b.goal.x||a.goal.y-b.goal.y);
+   if(bridges.length)return bridges[0];
+ }
  throw Error('No bounded safe normal party segment');
 }'''
 
@@ -243,6 +286,8 @@ class Flow:
     def __init__(self, session, raw, mode='113', *, asset_check=None):
         self.x, self.raw = session, raw
         self.mode = MODES[mode]
+        self._bounded_detour_mode = mode == '023'
+        self._detour_maps = set()
         self.asset_check = asset_check
         self.started = time.monotonic(); self.moves = 0; self.reference = None
         self.previous_hp = None
@@ -297,11 +342,20 @@ class Flow:
             require(s['epoch'] == epoch and s['world']['map'] == map_id, 'Unexpected route entry')
             if goal is not None and p.evaluate('g=>worldPreview.sim.player.cell.x===g[0]&&worldPreview.sim.player.cell.y===g[1]',goal):return s
             require(self.moves < self.mode['max_moves'], 'Movement budget exhausted')
-            preview = p.evaluate('v=>{try{return {plan:('+PLAN+')(v)}}catch(e){return {error:String(e.message)}}}', dict(state=s,gate=attr if gate else None,bounds=bounds if gate else None,goal=goal))
+            preview = p.evaluate('v=>{try{return {plan:('+PLAN+')(v)}}catch(e){return {error:String(e.message)}}}', dict(state=s,gate=attr if gate else None,bounds=bounds if gate else None,goal=goal,allow_bounded_detour=self._bounded_detour_mode and map_id not in self._detour_maps))
             require('plan' in preview, 'Navigation preview refused: '+str(preview.get('error','unknown'))[:100])
             plan = preview['plan']
             signature = (tuple(plan['start']), plan['target']['x'], plan['target']['y'])
             require(signature not in seen, 'Repeated segment; no speculative resend'); seen.add(signature)
+            if 'planning_only' in plan:
+                require(self._bounded_detour_mode and self.mode.get('one_way') is True
+                        and map_id not in self._detour_maps and len(plan['body']['actors']) == 1
+                        and plan['body']['actors'][0]['slot'] == 0,
+                        'One explicit owner detour per map in023 one-way mode only')
+                # Consume before dispatch; uncertain/failed writes never retry.
+                self._detour_maps.add(map_id)
+                x.report.setdefault('bounded_detour_plans', []).append(dict(epoch=epoch,map=map_id,plan=deepcopy(plan)))
+                x.save()
             offset = self.raw.stat().st_size
             reply = x.write('/api/move', plan['body'], lambda:p.evaluate('p=>worldPreview.command(p.goal,p.options)',plan))
             self.moves += 1

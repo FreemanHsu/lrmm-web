@@ -1,0 +1,83 @@
+{
+  "status": "finite_reentry_reference_review_no_blocker",
+  "pins_verified": 247,
+  "source_sha256": {
+    "var/t1676/reentry_assets.py": "a8179e5335a08df6f31c280229a5d45497b2aeb2185f1b2966d8b446f583ede1",
+    "var/t1676/pins.json": "8b63ed0a415e28d9e35b1be1f3df030088f7362fee6ab99dc4ac870d1fa169cc",
+    "var/t1676/check.py": "7dee86007b1663cd422c276cd683a49a8aaf300efea90d3ba65d25d64df9bf6d",
+    "var/t1676/check01.log": "092b6ca522dc26f93f054ed643181dca0fc523a3c800c8f22041d86d3a105e0d",
+    "var/t1674/root-audit.json": "e449c7123d3fdb162bf586caa5b1d6a7965759a2ed3f907893d3c5ec05845bc1",
+    "var/t1670-growth01/report.json": "a733cc623faf06f71aec6215af5695b9dfefef1206bd0a5e5d828377a4164b40",
+    "var/t1670-growth01/packets.ndjson": "572df680eb12a70eeab940647cffc87f501ccf54d8f439f976e7410eee56cfe9",
+    "var/t1670-growth01/execution-sources.tar.gz": "b44f7313293591210adc3f06da7f39aaa1e1e9acb6d82b6a86575409620d90a0",
+    "var/t1670-lease01.json": "3fa451814c16dc44c72fe55463608c347b610f56676223dda12be4b4a4e00bcd",
+    "tests/browser/single7_assets.py": "caac386352d43735413a54222d3bca89e93024765ad48716dda4b132e5d5a4cc",
+    "tests/browser/counter_learning_assets.py": "eb2db04ae49d79784a279e5310023b50584a9732234968d31f0a8feea132b8c9",
+    "tests/browser/slot2_exit_assets.py": "9d1992d12e0a0c08a80c89819702c10a9d094af6bfafcdf1419256b761b17f05",
+    "tests/browser/slot2_route023_assets.py": "9a4917d12dea11c804f9aa3d9027ea7d44d3e870c8c2108a410b717cdc2302f4"
+  },
+  "root_65proof_replay_not_repeated": true,
+  "root_future_cases_not_rerun": true,
+  "independent_last75": {
+    "epoch": 927,
+    "received_ms": 2370559135.741416,
+    "data": "756f8f748e2acada1f"
+  },
+  "decoded_last75": {
+    "slot": 0,
+    "cell": [
+      111,
+      143
+    ],
+    "target": [
+      116,
+      142
+    ],
+    "deadline": 534432298,
+    "budget": null
+  },
+  "old_cached_cell": [
+    23,
+    178
+  ],
+  "old_motion_start": [
+    111,
+    143
+  ],
+  "expected_future66_cell": [
+    116,
+    142
+  ],
+  "original_snapshot_modified": false,
+  "first_last_protected_assets_equal": true,
+  "six_full120B_records_equal": true,
+  "eighteen_inventory_rows_equal": true,
+  "tail": [
+    {
+      "epoch": 927,
+      "received_ms": 2370563431.735958,
+      "data": "6d1084"
+    },
+    {
+      "epoch": 927,
+      "received_ms": 2370563603.165916,
+      "data": "78fa8002877b8176a5dbda1f"
+    },
+    {
+      "epoch": 927,
+      "received_ms": 2370563783.458208,
+      "data": "781e80026d90698e59dcda1f"
+    },
+    {
+      "epoch": 927,
+      "received_ms": 2370563990.193791,
+      "data": "6d0080"
+    }
+  ],
+  "full_world_after_tail_verified": false,
+  "original_status": "failed",
+  "normal_close_verified": true,
+  "lease_released": true,
+  "actual_future_entry": false,
+  "persistence_verified": false
+}

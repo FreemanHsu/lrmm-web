@@ -1,0 +1,19 @@
+{
+  "inputs": {
+    "var/t1675/manifest.json": "7b1c523e5954861eb6392e70caad83d97c9c24f12ad8e72c84a68a19a7bf4e6b",
+    "var/t1675/REVIEW.md": "a03de9744aa4917188e64b54de3c83d7dd678809b7294618aff0f1bbf448f403",
+    "var/t1675/candidate.patch": "79cb2f53b28773879fb7355a6ce9db0c37b8a9ef100d21acb4b34581ac35a3a9",
+    "var/t1675/candidate/tests/browser/test_map113_live.py": "6871854a5b6b1a0711728197ff9841b82bfd55b2a7ce64e64f8a7830590411b3",
+    "var/t1675/candidate/tests/unit/test_map023_bounded_detour.py": "18a3cdd0f67aacfa7863bd9502a4837b18a32583fbb8c199348e56ca1bd1e85a",
+    "web/navigation.js": "b679eddc11368cb43249330d7ece41ebfe430de721e7657cb1781c0d42593030",
+    "tests/browser/live_owned_session.py": "e50771a0ff34ae16e1591463411693b69c208bee3f3ee5859044457bfd621e7d"
+  },
+  "outputs": {
+    "var/t1679/check.py": "ca65f7e4df67ab1223561508a640bb9c3015be115887ffdebe57b99d42842755",
+    "var/t1679/check01.log": "b7f6fa8519103a9a508be33fa91177ed1709ee22e0f4f5b9c0a0bc3b4f2b0990",
+    "var/t1679/check02.log": "fb4f274aa6fc6845430d4619236bfa7ed32b837ac4a254a8b74cec5b793117c4",
+    "var/t1679/checks.json": "9295b309df816853ec2dfeccf7ce4041ad7eef2770e9791acdc28c8741981197",
+    "var/t1679/REVIEW.md": "0223a94545f6a43dfbb9e404369802af0f0346433e7994a6c424bf96806874be",
+    "var/t1679/check-before-installed-base.py": "743e75cbb04036d8f547d34d3c5156f4d7c8bfecfcda89c3a412ea9794db974b"
+  }
+}

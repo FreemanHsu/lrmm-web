@@ -1,0 +1,161 @@
+{
+  "actual": false,
+  "sent": false,
+  "assumption": "future normal75 C is previous local116,142 and T117,142; must verify actual instead of adopting this diagnostic copy",
+  "sidePlan": {
+    "status": "ok",
+    "path": [
+      {
+        "x": 116,
+        "y": 142
+      },
+      {
+        "x": 117,
+        "y": 142
+      }
+    ],
+    "actors": [
+      {
+        "slot": 0,
+        "generation": 0,
+        "target": [
+          117,
+          142
+        ]
+      }
+    ],
+    "targets": [
+      [
+        117,
+        142
+      ]
+    ],
+    "requested": {
+      "x": 117,
+      "y": 142
+    },
+    "target": {
+      "x": 117,
+      "y": 142
+    },
+    "shortened": false,
+    "remaining": 0,
+    "routeStatus": "ok"
+  },
+  "continuation": {
+    "plan": {
+      "goal": {
+        "x": 116,
+        "y": 134
+      },
+      "options": {
+        "route": "astar",
+        "maxSteps": 8,
+        "maxNativeSteps": 9
+      },
+      "paths": [
+        {
+          "slot": 0,
+          "local": [
+            {
+              "x": 117,
+              "y": 142
+            },
+            {
+              "x": 116,
+              "y": 141
+            },
+            {
+              "x": 116,
+              "y": 140
+            },
+            {
+              "x": 116,
+              "y": 139
+            },
+            {
+              "x": 116,
+              "y": 138
+            },
+            {
+              "x": 116,
+              "y": 137
+            },
+            {
+              "x": 116,
+              "y": 136
+            },
+            {
+              "x": 116,
+              "y": 135
+            },
+            {
+              "x": 116,
+              "y": 134
+            }
+          ],
+          "reported": [
+            {
+              "x": 116,
+              "y": 142
+            },
+            {
+              "x": 116,
+              "y": 141
+            },
+            {
+              "x": 116,
+              "y": 140
+            },
+            {
+              "x": 116,
+              "y": 139
+            },
+            {
+              "x": 116,
+              "y": 138
+            },
+            {
+              "x": 116,
+              "y": 137
+            },
+            {
+              "x": 116,
+              "y": 136
+            },
+            {
+              "x": 116,
+              "y": 135
+            },
+            {
+              "x": 116,
+              "y": 134
+            }
+          ]
+        }
+      ],
+      "stream": 1,
+      "body": {
+        "epoch": 927,
+        "actors": [
+          {
+            "slot": 0,
+            "generation": 0,
+            "target": [
+              116,
+              134
+            ]
+          }
+        ]
+      },
+      "target": {
+        "x": 116,
+        "y": 134
+      },
+      "start": [
+        117,
+        142
+      ]
+    }
+  }
+}
