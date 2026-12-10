@@ -1,0 +1,96 @@
+[
+  {
+    "test": "tests/js/test_equipment_ui.js",
+    "exit": 0,
+    "tail": [
+      "PASS real read-only refresh clears stream and never posts a second equipment intent",
+      "24 EquipmentUI intent groups passed; synthetic DOM/transport only, no live equipment changes."
+    ]
+  },
+  {
+    "test": "tests/js/test_pet_revive_all_ui.js",
+    "exit": 0,
+    "tail": [
+      "PASS second unmatched BE conflict preserves first pending evidence and latest actual gold",
+      "30 bulk revive UI groups passed; synthetic offline only."
+    ]
+  },
+  {
+    "test": "tests/js/test_inventory_ui.js",
+    "exit": 0,
+    "tail": [
+      "Inventory UI: stale HTTP pending/error isolation and server-message routing passed"
+    ]
+  },
+  {
+    "test": "tests/js/test_pet_revive_ui.js",
+    "exit": 0,
+    "tail": [
+      "PASS service state copies and external action locks are preserved",
+      "10 revive UI groups passed; synthetic transport only."
+    ]
+  },
+  {
+    "test": "tests/js/test_pet_revive_scroll_ui.js",
+    "exit": 0,
+    "tail": [
+      "PASS normal HTML owns controls inside pets panel and loads module before world integration",
+      "19 scroll UI groups passed; synthetic state/transport only, no live consumption."
+    ]
+  },
+  {
+    "test": "tests/js/test_inventory_transfer_ui.js",
+    "exit": 0,
+    "tail": [
+      "PASS cross-family ordinary singles retain old swap even without capability and never qualify as quantity targets",
+      "InventoryTransferUI: 49 groups passed"
+    ]
+  },
+  {
+    "test": "tests/js/test_shop_ui.js",
+    "exit": 0,
+    "tail": [
+      "PASS zero purchase malformed receipts cannot unlock pending request",
+      "Shop UI: 54 offline behavioral groups passed; no game/network calls"
+    ]
+  },
+  {
+    "test": "tests/js/test_shop_sale_ui.js",
+    "exit": 0,
+    "tail": [
+      "PASS real dispatcher source changes invalidate preview; old stream callback and duplicate event id ignored",
+      "24 sale UI groups passed; synthetic UI/transport only, no live sale."
+    ]
+  },
+  {
+    "test": "tests/js/test_npc_ui.js",
+    "exit": 0,
+    "tail": [
+      "NPC UI: safe A7 projection, encoding fallback, original IDs, capability checks, receipt precedence and epoch isolation passed"
+    ]
+  },
+  {
+    "test": "tests/js/test_starter_reward_ui.js",
+    "exit": 0,
+    "tail": [
+      "PASS new character epoch accepts lower independent journal revision but same epoch cannot regress",
+      "20 starter reward UI groups passed; synthetic DOM and transport only."
+    ]
+  },
+  {
+    "test": "tests/js/test_growth_ui.js",
+    "exit": 0,
+    "tail": [
+      "PASS real LiveConnection refresh closes old stream and never POSTs again",
+      "22 GrowthUI groups passed; synthetic DOM/authority, no live allocation."
+    ]
+  },
+  {
+    "test": "tests/js/test_live_connection.js",
+    "exit": 0,
+    "tail": [
+      "Owner pet transport: sparse snapshot, stats, removal/reuse, atomic malformed rejection, epoch/generation/revision isolation, legacy and close passed",
+      "Browser session: unchanged-pet ACK exclusion, disconnect freeze, epoch isolation, entry clock, SSE hydration races and snapshot retry passed"
+    ]
+  }
+]

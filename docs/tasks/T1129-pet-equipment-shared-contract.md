@@ -31,7 +31,7 @@ POST `/api/pets/equipment/equip`，精确八字段：
  stats:null|{sequence,stats:[14],synergy},
  rejection:null|{sequence,kind,code}}}
 ```
-partial_observed为至少一项成功证据但非confirmed。每个success证据只由真实首次有序包产生；终态锁存，后续timer不能改历史收据。rejected仅唯一已发pending、未发生任何成功证据、资产全未变的4B(kind1/code1,2,255)。未知码/错kind/部分后拒绝不能装作无消费。恢复/新完整67或68只可unconfirmed，不补旧ACK；没有赔偿/重发。
+partial_observed为至少一项成功证据但非confirmed。每个success证据只由真实首次有序包产生；终态锁存，后续timer不能改历史收据。rejected仅唯一已发pending、未发生任何成功证据、资产全未变的4B(kind1/code1,2,255)。未知码/错kind且无成功证据为unconfirmed；已有成功证据后任何4B为conflict，不能装作无消费。恢复/新完整67或68只可unconfirmed，不补旧ACK；没有赔偿/重发。
 
 ## T1130 模型接口与归属
 
@@ -69,7 +69,7 @@ PetEquipmentIntent(request_id,pocket_slot,equipment_slot,bag_slot,lifecycle,*,
 
 ## T1132 正常组件接口与归属
 
-只写`web/pet-equipment-ui.js`、`tests/test_pet_equipment_ui.js`、`docs/tasks/T1132-pet-equipment-ui.md`和独占var。不要改world-player/html/css/live-connection/资产清单，由root接。
+只写`web/pet-equipment-ui.js`、`tests/js/test_pet_equipment_ui.js`、`docs/tasks/T1132-pet-equipment-ui.md`和独占var。不要改world-player/html/css/live-connection/资产清单，由root接。
 
 导出`window.PetEquipmentUI`，constructor(view)，view含`live`(ready,epoch,generation,pending,post,refresh既有接口)、`getEntry()`返回当前entry_generation或null、`externalBusy()`同步bool（root提供纯其它owner门，不递归本组件）、`itemName(id)`可选普通名。方法`sync(state)`、`event(event)`、`clear()`、`paint()`、`confirm()`、`cancel()`，只读getter`busy`仅本组件flight/request/unknown/pending等。DOM固定`pet-equipment-source` select、`pet-equipment-target` select、`pet-equipment-preview`、`pet-equipment-status`、`pet-equipment-confirm` button、`pet-equipment-cancel` button、`pet-equipment-receipts`容器。source/target onchange产生纯预览；disabled候选有可读原因；不需额外按钮。
 
@@ -82,3 +82,15 @@ PetEquipmentIntent(request_id,pocket_slot,equipment_slot,bag_slot,lifecycle,*,
 顺序审查/集成纯模型→会话→组件。root负责Growth MRO、Standalone provider/API/state/原包capture/owner分派(before复制/after真实投影)/连续性、LiveConnection whitelist、world-player全量与事件/共享互斥、HTML/CSS/manifest/正常窄屏。尤其BC10..29先走OwnerPetSession，4E/4C/3D/4B也按同所有者边界；未知消息保留脱敏诊断，旧0..2与player3不倒退。所有原始67始终来源证据。
 
 适当相关回归与完整默认里程碑后，root只在核自有网关、加载SHA、操作权和当前全资产后部署/实服；不杀共享进程。复用现有OwnedSession、登录、刷新、恢复和资产核验，后续准备文档独立记边界。新真实4F/85/4E/BC、正常取消/刷新、完整新67与资产保存区分报告。局部穿装不结束持续目标。
+
+## 本批根集成记录（未加载、未实服）
+
+T1130 e14cfac5→ec499151、T1131 ba31f382→150e55c1、T1132 a265520a/346e738d→d0908304/05c00be7已顺序集成。root公共接线新增正常API/能力/收据/SSE、每个成功投影包的真实before/after、口袋BC及4E/4C/3D/4B归属和普通页面选择/共享互斥。首次正常请求完整UTF8为1487B，无需扩大HTTP正文上限。
+
+根验129相关后端、26组件、12套相邻JS均通过；正常Chrome使用既有T342静态隔离外壳、真实模型生成四份收据和生产LiveConnection/页面，7场景覆盖缺能力、取消零POST、唯一发送及共享锁、三段投影/迟HTTP不降级、源变零发送、未知无重发、430px两select无溢出；截图已人工查看。浏览器/随机静态服务正常关闭、源SHA稳定，所有交易明确synthetic且无真实API。
+
+保留原失败：root draft01断线85后公开receipt仍pending，对应T1131原session02；修后根4项与129组通过。T1132 original来源地址限制在召回派生case25/26失败，追加fix后26/26且真实模型四份公共收据仍接受，旧pending均被拒绝。系统python缺playwright只属运行环境，改用项目.venv，非产品回归。证据与各子独占产物已复制evidence/t1129-pet-equipment-integration；原树仍保留，待整体验收后归档清理。
+
+T1134公共独审已完成无新阻塞：实际MRO/Connection两探针及真实JS原型/根gate/SSE有限断言通过，源SHA稳定；临时JS探针缺shared字段的原失败保留，非产品故障，见evidence/t1134-pet-equipment-root-review。当前自有网关仍加载9f74c741，本批无角色登录或4F、资产动作。完整回归正在运行，后续fresh加载/实际流程继续，不能据本记录标完整客户端完成。
+
+完整默认第一轮：8184项运行、1 failure/1 error/7显式skip，执行源1772项SHA全程稳定，原整轮失败保留evidence/t1129-default-failed01。两处为新增覆盖后的旧验证约束：test_equipment_session仍将BC10当未知且允许错误角色布局，现在unknown边界改4/9/30/255，另测10/29错误长度原子拒绝且不污染角色；check_npc300_guidance_save导入的PetLifecycle新增codec依赖，SOURCE_NAMES补精确gateway/pet_equipment.py。未为测试放宽产品解析。38项相关复验通过，后续JS尚未在原set-e命令执行，重新运行完整默认组。尾部mock浏览器失败JSON属于原cleanup测试，不是本次实际Chrome故障。

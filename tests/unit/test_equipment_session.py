@@ -180,10 +180,23 @@ class EquipmentSessionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_unknown_bc_kinds_never_use_character_layout(self):
         before = copy.deepcopy(self.b.world)
-        for kind in (4, 10, 255):
+        for kind in (4, 9, 30, 255):
             for body in (bytes((0xbc, kind)), stats_frame(kind=kind), stats_frame(kind=kind) + b'\0'):
                 await self.b.on_packet(body, 102)
         self.assertEqual(self.b.world, before)
+        self.assertFalse(self.events('player_stats'))
+
+    async def test_pocket_bc_rejects_character_layout_atomically(self):
+        # T1129 now owns BC10..29, with the original exact31B pet layout.
+        # Truncated or character-shaped packets cannot become player stats.
+        before = copy.deepcopy(self.b.world)
+        owner = self.b.owner_pets.snapshot()
+        for kind in (10, 29):
+            for body in (bytes((0xbc, kind)), stats_frame(kind=kind), stats_frame(kind=kind) + b'\0'):
+                with self.assertRaises(ValueError):
+                    await self.b.on_packet(body, 102)
+                self.assertEqual(self.b.world, before)
+                self.assertEqual(self.b.owner_pets.snapshot(), owner)
         self.assertFalse(self.events('player_stats'))
 
     async def test_pet_bc_uses_exact_pet_layout_and_preserves_character_and_motion(self):

@@ -8,14 +8,14 @@ from copy import copy, deepcopy
 import re
 
 from client import ProtocolError
-from equipment_session import EquipmentSession
+from pet_equipment_session import PetEquipmentSession
 from growth_intent import GrowthIntent
 from pet_summon_session import SAFE_INTEGER, strict_equal
 
 SEND_TIMEOUT = REPLY_TIMEOUT = 3
 
 
-class GrowthSession(EquipmentSession):
+class GrowthSession(PetEquipmentSession):
     def init_shop_purchase(self):
         self.growth_pending = None
         self.growth_requests = {}

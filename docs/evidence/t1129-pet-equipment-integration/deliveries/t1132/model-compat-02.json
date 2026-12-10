@@ -1,0 +1,44 @@
+{
+  "status": "passed",
+  "kind": "actual_model_public_to_actual_ui_no_live",
+  "rows": [
+    {
+      "status": "pending",
+      "inventory": false,
+      "equipment": false,
+      "stats": false,
+      "accepted": true
+    },
+    {
+      "status": "pending",
+      "inventory": true,
+      "equipment": false,
+      "stats": false,
+      "accepted": true
+    },
+    {
+      "status": "pending",
+      "inventory": true,
+      "equipment": true,
+      "stats": false,
+      "accepted": true
+    },
+    {
+      "status": "confirmed",
+      "inventory": true,
+      "equipment": true,
+      "stats": true,
+      "accepted": true
+    }
+  ],
+  "stale_rows_rejected": 3,
+  "fixture_sha256": "fcb36b7271a89fd196ae74908a4b754283b9e4311aad3ac523c88ef33703b9f9",
+  "source_descriptor_sha256": "8bdcf1ac1c82d96801d152ad10e5205ed7fde5e8a834d40323b23666a4718de7",
+  "model_generation_source": {
+    "model_path": "/Users/jun/.codex/worktrees/t1130/lrmm-web/gateway/pet_equipment_intent.py",
+    "sha256": "1b1f1c9256c0de5126af6c92c7583de43259c0da60400ae0a13a640084df41cd",
+    "not_yet_accepted": true,
+    "first_system_python_failure": "No module named playwright; project .venv used"
+  },
+  "ui_sha256": "320e447587c1877498996821a04089e2808e47aee0ee71d6da17daa55fa941af"
+}

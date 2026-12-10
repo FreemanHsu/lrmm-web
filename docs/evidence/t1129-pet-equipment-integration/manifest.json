@@ -1,0 +1,287 @@
+[
+  {
+    "source": "/Users/jun/.codex/worktrees/t1130/lrmm-web/var/t1130/SHA256SUMS",
+    "archive": "deliveries/t1130/SHA256SUMS",
+    "sha256": "2fab97a54abfafbcac1ee505d8f2b952c79cd248f2dcce53c7034b2d613066fd"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1130/lrmm-web/var/t1130/related-01.log",
+    "archive": "deliveries/t1130/related-01.log",
+    "sha256": "28297f6790c58044f347240833754a9a399eb2e820f4c00df211b96f836aa9c3"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1130/lrmm-web/var/t1130/unit-01.log",
+    "archive": "deliveries/t1130/unit-01.log",
+    "sha256": "8fe742be3796af0f6ea0868b92485014eb896634fa4326fbfb229b112069e6c7"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1131/lrmm-web/var/t1131/dependency-and-checks.json",
+    "archive": "deliveries/t1131/dependency-and-checks.json",
+    "sha256": "a5f5709ad4b17a95aaa79e43ee6fdaa668375fb6ff6d3f8cf20fb3d7480b8893"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1131/lrmm-web/var/t1131/session-01.log",
+    "archive": "deliveries/t1131/session-01.log",
+    "sha256": "9fc87a423861bbbb8f22ce16d55fa13d0cbfd84dfb850276468adf9a232460fa"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1131/lrmm-web/var/t1131/session-02.log",
+    "archive": "deliveries/t1131/session-02.log",
+    "sha256": "2a743f22e98b7fa6580fef0cf2f69555826ff78477221ea68acc9d0676d01eed"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1131/lrmm-web/var/t1131/session-03.log",
+    "archive": "deliveries/t1131/session-03.log",
+    "sha256": "2294d84c29f5f48a2fd031a233ae4bb0d7f52ab52937530da033a0699c92f43a"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1131/lrmm-web/var/t1131/session-04.log",
+    "archive": "deliveries/t1131/session-04.log",
+    "sha256": "1f886dd5bfddbd13c63b2cb9fb6eda3463662ad2b15a8d59081da5091b8fee45"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1131/lrmm-web/var/t1131/sha256.json",
+    "archive": "deliveries/t1131/sha256.json",
+    "sha256": "0aa8e9c58a961f9d0f43b28bd60c31b75b67093fa6abdc927d2b5f79bd7b7d5d"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1132/lrmm-web/var/t1132/conversion-after-01.log",
+    "archive": "deliveries/t1132/conversion-after-01.log",
+    "sha256": "6d59a116da87d62a4f69b935ab97857b25abe0e9143c4be234d4c9ef8320948b"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1132/lrmm-web/var/t1132/conversion-before-01.log",
+    "archive": "deliveries/t1132/conversion-before-01.log",
+    "sha256": "6508068132ad12bf4d82ae29f9ef8b7d85ad7440075864e358ffe4e2a61179e3"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1132/lrmm-web/var/t1132/conversion-fixture01.json",
+    "archive": "deliveries/t1132/conversion-fixture01.json",
+    "sha256": "42d24677c4fb3b37a5840cee93996b922c6099cd4fecdfefab7bc76a92fecef4"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1132/lrmm-web/var/t1132/conversion_fixture.py",
+    "archive": "deliveries/t1132/conversion_fixture.py",
+    "sha256": "d44b087fc72ca3429d98e05e8826d6b51aa1b4bd518ecf15ebfe823a7cb3459e"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1132/lrmm-web/var/t1132/delivery-manifest.json",
+    "archive": "deliveries/t1132/delivery-manifest.json",
+    "sha256": "e8aab0e3d840e02456bb53a5b609312b66f2c06aac723bf290eba3eeca1894ad"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1132/lrmm-web/var/t1132/model-compat-01.json",
+    "archive": "deliveries/t1132/model-compat-01.json",
+    "sha256": "487b3c1e81951bd025f8c5fcd6586040cdb771545b7b69b66833da13cbcc72d9"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1132/lrmm-web/var/t1132/model-compat-02.json",
+    "archive": "deliveries/t1132/model-compat-02.json",
+    "sha256": "8a671e197addac12834fa92502d92141bbc50bbacce431b5eb53c0fb20c8e2a4"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1132/lrmm-web/var/t1132/model-compat-03.json",
+    "archive": "deliveries/t1132/model-compat-03.json",
+    "sha256": "39509cc4b57f3163336f53683d2e528fceb74df9c124a922be8792157c577b9e"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1132/lrmm-web/var/t1132/model-compat.js",
+    "archive": "deliveries/t1132/model-compat.js",
+    "sha256": "e5827d17d0c16c4449e1bf775ad9b820fa2fc22c015ec5077818d78aa290e17b"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1132/lrmm-web/var/t1132/old-equipment-01.log",
+    "archive": "deliveries/t1132/old-equipment-01.log",
+    "sha256": "327ce55ba389eae151f39d767543be052553288bbbf8564ef58be97dfbbc2b5c"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1132/lrmm-web/var/t1132/old-revive-all-01.log",
+    "archive": "deliveries/t1132/old-revive-all-01.log",
+    "sha256": "5e049bacd06db16de0a6b83b1d52345a0ceffec2a98dc0079fc36e28f11d82ad"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1132/lrmm-web/var/t1132/syntax-01.log",
+    "archive": "deliveries/t1132/syntax-01.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1132/lrmm-web/var/t1132/t1129-model-ui-fixture01.json",
+    "archive": "deliveries/t1132/t1129-model-ui-fixture01.json",
+    "sha256": "fcb36b7271a89fd196ae74908a4b754283b9e4311aad3ac523c88ef33703b9f9"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1132/lrmm-web/var/t1132/t1129-model-ui-source01.json",
+    "archive": "deliveries/t1132/t1129-model-ui-source01.json",
+    "sha256": "8bdcf1ac1c82d96801d152ad10e5205ed7fde5e8a834d40323b23666a4718de7"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1132/lrmm-web/var/t1132/ui-01.log",
+    "archive": "deliveries/t1132/ui-01.log",
+    "sha256": "38fb00dc17c09a9a17472d12e4373872178f1a84b2f855d6bd27572457e0dd64"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1132/lrmm-web/var/t1132/ui-02.log",
+    "archive": "deliveries/t1132/ui-02.log",
+    "sha256": "38fb00dc17c09a9a17472d12e4373872178f1a84b2f855d6bd27572457e0dd64"
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1132/lrmm-web/var/t1132/ui-03.log",
+    "archive": "deliveries/t1132/ui-03.log",
+    "sha256": "38fb00dc17c09a9a17472d12e4373872178f1a84b2f855d6bd27572457e0dd64"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-browser01.log",
+    "archive": "root/t1129-browser01.log",
+    "sha256": "187b9c09600060c4be20bc6bad43455c7f0f1b13d005958c08f75c2621bfbb22"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-bulk-js01.log",
+    "archive": "root/t1129-bulk-js01.log",
+    "sha256": "5e049bacd06db16de0a6b83b1d52345a0ceffec2a98dc0079fc36e28f11d82ad"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-default-fixes01.log",
+    "archive": "root/t1129-default-fixes01.log",
+    "sha256": "f5c26c0e7c1a1604237ae4763ff308134d096edc8c418c1dcf67e210c7a0a904"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-dispatch-draft01.log",
+    "archive": "root/t1129-dispatch-draft01.log",
+    "sha256": "4f59f3cd9ed780cad62e8326a1a8071c3b072c16be2402058fea287babc3c742"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-dispatch-draft02-sources.json",
+    "archive": "root/t1129-dispatch-draft02-sources.json",
+    "sha256": "967c2e9e9b044bc4a8c75cd47f8a5badd2d57a18e0311b94b26aaec1c9b1c156"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-dispatch-draft02.log",
+    "archive": "root/t1129-dispatch-draft02.log",
+    "sha256": "22bd4a0268ec632dbbe91d10d5ec17280e49adf599dfa428370a63b48294160f"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-equipment-js01.log",
+    "archive": "root/t1129-equipment-js01.log",
+    "sha256": "327ce55ba389eae151f39d767543be052553288bbbf8564ef58be97dfbbc2b5c"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-inventory-js01.log",
+    "archive": "root/t1129-inventory-js01.log",
+    "sha256": "9c569ba93c4a2867f8983a9153c2e352b3e76ba2d329e1ae183de9661b3a104e"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-model-root01.log",
+    "archive": "root/t1129-model-root01.log",
+    "sha256": "5172d2a116bfdab27cdbf268b0fa7fb3fc3fe07a9d36bb66c2dd893272bd96bb"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-model-ui-fixture01.json",
+    "archive": "root/t1129-model-ui-fixture01.json",
+    "sha256": "fcb36b7271a89fd196ae74908a4b754283b9e4311aad3ac523c88ef33703b9f9"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-model-ui-source01.json",
+    "archive": "root/t1129-model-ui-source01.json",
+    "sha256": "8bdcf1ac1c82d96801d152ad10e5205ed7fde5e8a834d40323b23666a4718de7"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-related-js01.json",
+    "archive": "root/t1129-related-js01.json",
+    "sha256": "ecce283d512fa771c0eda91fc493bfe6c09aa87814b5d9c1172f5fba1357859b"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-revive-js01.log",
+    "archive": "root/t1129-revive-js01.log",
+    "sha256": "3b4b6a667b9fdd52c8a80d784d23327fe0504ffd03c9d367d9dfb314fe804404"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-root-related01.log",
+    "archive": "root/t1129-root-related01.log",
+    "sha256": "2553c4efffaaebc631f600ebfe54455bc1b0da71ff61e3906d4e1256ec8f8c3a"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-test_equipment_ui.log",
+    "archive": "root/t1129-test_equipment_ui.log",
+    "sha256": "327ce55ba389eae151f39d767543be052553288bbbf8564ef58be97dfbbc2b5c"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-test_growth_ui.log",
+    "archive": "root/t1129-test_growth_ui.log",
+    "sha256": "a46e0a795f6dd0d52af0c83767e3903e45bb7976fa22eeafc15b49fa853500fd"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-test_inventory_transfer_ui.log",
+    "archive": "root/t1129-test_inventory_transfer_ui.log",
+    "sha256": "2182704814cf7af0f67e4d240e570005f4ad3716cfd99d7cadde1789c21ca37e"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-test_inventory_ui.log",
+    "archive": "root/t1129-test_inventory_ui.log",
+    "sha256": "9c569ba93c4a2867f8983a9153c2e352b3e76ba2d329e1ae183de9661b3a104e"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-test_live_connection.log",
+    "archive": "root/t1129-test_live_connection.log",
+    "sha256": "46d18f9625fe1db682e6f0168375cdf3fc72a6fb7ab39e6fc3b399fbec8c6feb"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-test_npc_ui.log",
+    "archive": "root/t1129-test_npc_ui.log",
+    "sha256": "a91193218049f65e815eb5e6d610682a98dbdaf7dba666884ac70f7992e75d27"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-test_pet_revive_all_ui.log",
+    "archive": "root/t1129-test_pet_revive_all_ui.log",
+    "sha256": "5e049bacd06db16de0a6b83b1d52345a0ceffec2a98dc0079fc36e28f11d82ad"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-test_pet_revive_scroll_ui.log",
+    "archive": "root/t1129-test_pet_revive_scroll_ui.log",
+    "sha256": "02316055d1cbd55e18d9e30218b075ac0e1f207ab2a279b9aa78e56d4ce48d4d"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-test_pet_revive_ui.log",
+    "archive": "root/t1129-test_pet_revive_ui.log",
+    "sha256": "3b4b6a667b9fdd52c8a80d784d23327fe0504ffd03c9d367d9dfb314fe804404"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-test_shop_sale_ui.log",
+    "archive": "root/t1129-test_shop_sale_ui.log",
+    "sha256": "ca4e2e3c195bfb3aca6aa60a1c8a1b81258657e8c8ad1a6330c4695930c084ad"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-test_shop_ui.log",
+    "archive": "root/t1129-test_shop_ui.log",
+    "sha256": "a995fb610522db49caa5f2a31b2e06e9b6be36b9305794fd17d3eb8a9ffc5045"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-test_starter_reward_ui.log",
+    "archive": "root/t1129-test_starter_reward_ui.log",
+    "sha256": "be0b4480570e6b23763c12b467cd088662fa3da21f551dd3b4a45284439790b9"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-ui-root01.log",
+    "archive": "root/t1129-ui-root01.log",
+    "sha256": "6d59a116da87d62a4f69b935ab97857b25abe0e9143c4be234d4c9ef8320948b"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-pet-equipment-browser-01/report.json",
+    "archive": "browser01/report.json",
+    "sha256": "5ef77560cc71e71e23c7204a9d139479f9bcf3bf8e3dba3c31acf9d5b0c7932c"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-pet-equipment-browser-01/01-preview.png",
+    "archive": "browser01/01-preview.png",
+    "sha256": "26793b0e41df2f7b8fed97633d654674ef27a41e1c777505d4187676e154c8aa"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-pet-equipment-browser-01/03-narrow.png",
+    "archive": "browser01/03-narrow.png",
+    "sha256": "082f4c66ce4b08352f193ac6b2a3f605d6fe836a7ea1ffe7205a524bd133da77"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1129-pet-equipment-browser-01/02-confirmed.png",
+    "archive": "browser01/02-confirmed.png",
+    "sha256": "b503bf6e7316bf7dba526f55969e55495c6b314886e8c19488c715de663fd7eb"
+  }
+]

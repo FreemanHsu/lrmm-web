@@ -1,0 +1,489 @@
+/* UI projections of server packets. No local combat or inventory outcomes. */
+'use strict';
+class GameplayUI {
+ constructor(view,ctx){
+  this.v=view;this.ctx=ctx;this.selected=null;this.selectedDrop=null;this.generation=0;this.busy=false;this.hits=[];this.attacks=new Map();this.log=[];this.fighting=new Set();this.images={};this.world=null;this.inventorySelection=null;this.inventoryDestination=null;
+  this.forestSuspended=false;this.forestGeneration=0;this.forestLayer=window.ForestAttachedEffect?new window.ForestAttachedEffect(window.LRMM_FOREST_ATTACHED_EFFECT):null;
+  this.installConsumableDelayLifecycle();
+  this.actorAssets={...GAMEPLAY_ASSETS,...window.NPC_ASSETS};
+  this.markedNpcAssets=window.NPC_MARKED_ASSETS||{};
+  for(const [id,a]of Object.entries(this.actorAssets)){const im=new Image();im.src=a.atlas;this.images[id]=im}
+  this.icons=new Image();this.icons.src='gameplay/items.png';
+  this.petIconNodes=[];this.selectedPet=null;
+  this.skillPanel=window.SkillPanel?new window.SkillPanel({onSelectionChange:()=>this.paint(),onCast:()=>this.selfHeal(),onClose:()=>{window.skillAllocationUI?.cancel();window.selfEvasionUI?.cancel();window.petHealUI?.cancel();window.ownerCleanseUI?.cancel();window.ownerSnatcherUI?.cancel();window.fireballUI?.cancel();window.monsterStunUI?.cancel();window.areaStunUI?.cancel();window.areaHealUI?.cancel();window.areaDamageUI?.cancel()}}):null;
+  if(window.CoreIconRenderer&&window.LRMM_CORE_ICONS){
+   const renderer=this.coreIcons=new window.CoreIconRenderer(window.LRMM_CORE_ICONS,'core-icons/');
+   renderer.load({isCurrent:()=>this.coreIcons===renderer}).then(()=>{this.petSignature=null;this.paint()});
+  }
+  document.getElementById('battle-attack').onclick=()=>this.run(()=>this.attack());
+  for(const id of ['owner-attack','pets-attack'])document.getElementById(id).onchange=()=>{this.generation++;this.note('参战选择已更新；尚未发送的攻击已取消。已发送的攻击请用“停止攻击”结束。');this.paint()};
+  document.getElementById('battle-stop').onclick=()=>this.run(async()=>{this.generation++;await this.post('/api/stop',{});this.note('停止攻击请求已发送')});
+  document.getElementById('drop-pickup').onclick=()=>this.run(()=>this.pickup());
+  document.getElementById('monster-list').onchange=e=>{this.generation++;this.selected=e.target.value||null;this.paint()};
+  document.getElementById('drop-list').onchange=e=>this.selectDrop(e.target.value);
+  document.getElementById('drop-cancel').onclick=()=>{this.generation++;this.selectedDrop=null;this.selectedDropSnapshot=null;this.note(['pending','conflict','unconfirmed'].includes(this.world?.inventory_operation?.status)?'已离开选择；已发送的请求仍等待服务器确认，不能撤销。':'已取消选择与自动接近；未发送新的拾取请求。');this.paint()};
+  document.getElementById('inventory-use-hp').onclick=()=>this.run(()=>this.useStat());
+  document.getElementById('inventory-move').onclick=()=>this.confirmInventoryMove();
+  document.getElementById('inventory-cancel').onclick=()=>{this.cancelInventoryPreview();this.inventoryNote('已取消选择；未发送移动请求。');this.paint()};
+  document.getElementById('bag-grid').onclick=e=>{const cell=e.target.closest('[data-slot]');if(cell)this.selectInventory(Number(cell.dataset.slot))};
+  this.paint();
+ }
+ name(resource){return GAME_CATALOG.monsters[resource]?.name||`外观 ${resource}`}
+ itemName(d){return d.kind===1?`${this.name(d.resource)}核心`:GAME_CATALOG.items[d.item]?.name||`物品 ${d.item}`}
+ dropExpected(d){return {id:d.id,kind:d.kind,...(d.kind===0?{item:d.item,count:d.count}:{resource:d.resource,variant:d.variant}),cell:[...d.cell],generation:d.generation}}
+ selectDrop(id){this.generation++;this.selectedDrop=id||null;const d=this.world?.drops[this.selectedDrop];this.selectedDropSnapshot=d&&[0,1].includes(d.kind)?this.dropExpected(d):null;this.selectedDropContext={world:this.world,epoch:this.v.live.epoch,stream:this.v.live.generation};this.paint()}
+ ordinaryPickupBlocked(){const w=this.world,p=w?.player;if(!Number.isInteger(p?.hp)||p.hp<=0||p.status===1)return '角色未处于可拾取的存活状态';if(w?.combat?.target||this.fighting.size)return '请先停止战斗，再拾取物品';if(['inventory_operation','shop_operation','pet_operation','skill_operation'].some(k=>!w?.[k]?.prior_session&&['pending','conflict','unconfirmed'].includes(w?.[k]?.status))||Object.keys(w?.pickup_pending||{}).length||window.npcUI?.flow?.pending||window.npcUI?.flow?.uncertain)return '请等待当前操作结束或重新同步';return ''}
+ coreBlocked(){const w=this.world,p=w?.player;if(w?.skill_operation?.status==='pending')return '请等待技能结果同步';if(w?.pets_snapshot_complete!==true)return '宠物口袋尚未完整同步';if(!Number.isInteger(p?.hp)||p.hp<=0||p.status===1)return '角色未处于可拾取的存活状态';if(Object.values(w.pets||{}).filter(p=>p.storage===1).length>=20)return '宠物口袋已满（20/20）';if(['pending','conflict','unconfirmed'].includes(w.inventory_operation?.status)||Object.keys(w.pickup_pending||{}).length||window.npcUI?.flow?.pending||window.npcUI?.flow?.uncertain)return '请等待当前操作结束或重新同步';return ''}
+ async post(path,data){if(this.statItemBusy&&!(path==='/api/inventory/use-stat'&&data?.request_id===this.statItemFlight.request_id))throw Error('请同步当前用药结果；不会重复提交');if(!this.v.live.ready)throw Error('连接未就绪');if((window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||(window.petHealUI?.busy||window.ownerCleanseUI?.busy||window.ownerSnatcherUI?.busy||window.fireballUI?.busy||((window.monsterStunUI?.busy||(window.areaStunUI?.busy||(window.areaHealUI?.busy||window.areaDamageUI?.busy)))||(window.petStatItemUI?.busy||(window.dyeItemUI?.busy||window.equipmentEnchantUI?.busy)))))||window.skillLearningUI?.busy||window.questActionUI?.busy))throw Error('请先结束当前角色或技能操作');if((window.equipmentUI?.busy||window.petEquipmentUI?.busy))throw Error('请等待装备结果同步');if(window.shopSaleUI?.busy)throw Error('请等待出售结果同步');if(window.storageUI?.busy||window.starterRewardUI?.busy)throw Error('请先取消奖励预览或等待奖励状态同步');if(path==='/api/inventory/use-stat'&&data?.request_id===this.statItemFlight?.request_id)this.statItemFlight.mayHaveSent=true;return this.v.live.post(path,{...data,epoch:this.v.live.epoch})}
+ async run(fn){if(this.busy)return;const world=this.world,epoch=this.v.live.epoch,stream=this.v.live.generation,valid=()=>this.world===world&&this.v.live.epoch===epoch&&this.v.live.generation===stream;this.busy=true;this.paint();try{await fn()}catch(e){if(valid())this.note(e.message)}finally{if(valid()){this.busy=false;this.paint()}}}
+ note(s){document.getElementById('battle-status').textContent=s}
+ sync(world){this.forestSuspended=false;this.forestGeneration++;this.forestLayer?.clear();this.resetConsumableDelay();this.selectedPet=null;this.inventorySelection=null;this.inventoryDestination=null;this.generation++;this.world=world;this.receiveConsumableDelay(world?.consumable_delay_state);this.selected=null;this.selectedDrop=null;this.selectedDropSnapshot=null;this.busy=false;this.attacks.clear();this.fighting.clear();this.hits=[];this.log=[];this.paint();this.note('已从服务器重建战斗、地面物品、背包和宠物口袋；请选择目标。');this.inventoryNote('背包已从服务器同步。点击物品，再选择一个空槽。');const history=world?.inventory_previous,previous=history?.operation;if(history?.prior_session===true&&Number.isSafeInteger(history.original_epoch)&&history.original_epoch<this.v.live.epoch&&previous?.kind==='pickup_item'){const status={pending:'等待确认',confirmed:'已确认',rejected:'已拒绝',conflict:'结果冲突',unconfirmed:'确认不完整'}[previous.status]||'结果待核对';const message=`上次普通拾取记录：${status}，${previous.recovery_required?'后续消息与原结果矛盾，请核对恢复后的背包；':''}仅供核对；新快照不会补记旧请求成功。`;this.note(message);this.inventoryNote(message)}if(history?.prior_session===true&&Number.isSafeInteger(history.original_epoch)&&history.original_epoch<this.v.live.epoch&&previous?.kind==='use_stat'){this.inventoryNote(`上次${previous.stat==='mp'?'MP':'HP'}物品使用未完整确认；当前背包和属性已重新同步，请核对后重新选择，不会自动重发。`)}if(world?.inventory_operation?.kind==='pickup_item'&&!world.inventory_operation.prior_session)this.event({type:'inventory_operation',epoch:this.v.live.epoch,operation:world.inventory_operation})}
+ clear(){this.sync(null);this.note('连接变化，已清除旧目标与操作；等待入图。')}
+ event(e){
+  if(e.epoch!==undefined&&e.epoch!==this.v.live.epoch)return;
+  if(e.type==='phase'){if(e.phase!=='online')this.clear();return}
+  const w=this.world;if(!w)return;
+  if(e.type==='consumable_delay_state'){
+   if(e.epoch!==this.v.live.epoch)return;
+   if(this.receiveConsumableDelay(e.state))w.consumable_delay_state=structuredClone(this.consumableDelay.state);
+   this.paint();return;
+  }
+  if(e.type==='skill_operation'){const old=w.skill_operation;if(old?.request_id===e.operation.request_id&&old.status!=='pending'&&e.operation.status==='pending')return;w.skill_operation={...e.operation}}
+  if(e.type==='skill_effects'){
+   const state=e.state,u8=v=>Number.isInteger(v)&&v>=0&&v<=255;
+   if(e.epoch!==this.v.live.epoch||!state||state.epoch!==e.epoch||state.kind!==3||state.entity!==w.player.entity_id||typeof state.complete!=='boolean'||!Array.isArray(state.effects)||state.effects.length>256||state.effects.some(r=>!r||!u8(r.skill)||!u8(r.effect))||!Array.isArray(state.known_absent)||!state.known_absent.every(u8)||new Set([...state.effects.map(r=>r.effect),...state.known_absent]).size!==state.effects.length+state.known_absent.length)return;
+   w.skill_effects=structuredClone(state);w.player.effects=state.effects.map(r=>({kind:r.skill,slot:r.effect}));
+  }
+  if(e.type==='gold'){if(e.epoch!==this.v.live.epoch||!Number.isInteger(e.gold)||e.gold<0||e.gold>0xffffffff)return;w.player.gold=e.gold}
+  if(e.type==='quests_state'){
+   if(e.epoch!==this.v.live.epoch||typeof e.complete!=='boolean'||!e.quests||typeof e.quests!=='object'||Array.isArray(e.quests))return;
+   const rows=Object.entries(e.quests);
+   if(rows.some(([id,state])=>!/^(0|[1-9][0-9]{0,4})$/.test(id)||Number(id)>65535||!Number.isInteger(state)||state<0||state>255))return;
+   w.quests=Object.fromEntries(rows);w.quests_snapshot_complete=e.complete;
+  }
+  if(e.type==='nickname'){
+   if(e.epoch!==this.v.live.epoch||!Number.isInteger(e.nickname)||e.nickname<0||e.nickname>65535)return;
+   w.player.nickname=e.nickname;
+  }
+  if(e.type==='skills_state'){w.skills=e.skills.map(row=>({...row}));w.skill_points=e.skill_points;w.skills_snapshot_complete=e.complete===true}
+  if(e.type==='pet')w.pets[`${e.pet.storage}:${e.pet.slot}`]=e.pet;
+  if(e.type==='owner_pets'){
+   if(!this.v.live.ready||e.epoch!==this.v.live.epoch||!Number.isSafeInteger(e.revision)||e.revision<1||e.revision<=(w.pet_roster_revision??0))return;
+   for(const removed of e.actors_removed){
+    const active=removed.slot-1,key=`${active}:${w.player.entity_id}`;
+    this.fighting.delete(active);this.attacks.delete(key);this.hits=this.hits.filter(hit=>hit.source!==key&&hit.target!==key);
+   }
+   const selected=w.pets[this.selectedPet],next=e.pets[this.selectedPet];
+   if(selected&&(!next||next.generation!==selected.generation))this.selectedPet=null;
+   w.pets=structuredClone(e.pets);w.pet_roster_revision=e.revision;
+   this.petDetail();
+  }
+  if(e.type==='pet_notice')this.note('服务器返回宠物提示；状态以同步的宠物栏为准。');
+  if(e.type==='pet_snapshot')w.pets_snapshot_complete=e.complete===true;
+  if(e.type==='equipment_delta'){
+   let equipment=null;
+   if(e.scope==='own'&&e.actor===w.player.entity_id){equipment=w.inventory.equipment;w.player.appearance=e.appearance}
+   else if(e.scope==='remote'&&e.key===`3:${e.actor}`){const actor=w.entities[e.key];if(actor?.kind===3){equipment=actor.equipment_observed||(actor.equipment_observed={});actor.appearance=e.appearance}}
+   if(equipment){if(e.item===null)delete equipment[e.slot];else equipment[e.slot]={...e.item}}
+  }
+  if(e.type==='player_stats'&&e.actor_kind===3){w.player.stats=[...e.stats];Object.assign(w.player,{free_points:e.free_points,budget:e.budget,hp:e.hp,max_hp:e.max_hp})}
+  if(e.type==='player_growth'&&e.actor_kind===3){
+   const u16=v=>Number.isInteger(v)&&v>=0&&v<=65535,u64=v=>typeof v==='string'&&/^(0|[1-9][0-9]{0,19})$/.test(v)&&(v.length<20||v<='18446744073709551615');
+   if(e.epoch!==this.v.live.epoch)return;
+   if(Object.hasOwn(e,'experience')){if(!u64(e.experience)||Object.hasOwn(e,'stats'))return;w.player.experience=e.experience}
+   else{if(!u16(e.level)||!u16(e.free_points)||!u64(e.base_experience)||!u64(e.next_experience)||!Array.isArray(e.stats)||e.stats.length!==14||!e.stats.every(u16))return;Object.assign(w.player,{level:e.level,free_points:e.free_points,base_experience:e.base_experience,next_experience:e.next_experience,stats:[...e.stats],hp:e.stats[10],max_hp:e.stats[12]})}
+  }
+  if(e.type==='inventory')w.inventory=e.inventory;
+  if(e.type==='inventory_delta'){if(e.item)w.inventory.pocket[e.slot]=e.item;else delete w.inventory.pocket[e.slot];this.note(`服务器确认背包槽位 ${e.slot}：${e.item?this.itemName(e.item)+' × '+e.item.count:'已清空'}`)}
+  if(e.type==='inventory_operation'){if(e.operation.kind==='pickup_item'&&(e.operation.prior_session||(e.operation.epoch!==undefined&&e.operation.epoch!==this.v.live.epoch)))return;if(w.inventory_operation?.request_id===e.operation.request_id&&w.inventory_operation.status!=='pending'&&e.operation.status==='pending')return;w.inventory_operation=e.operation;const messages={pending:'已发送移动请求，等待服务器确认两个槽位。',confirmed:'服务器已确认整堆移动。',rejected:'服务器返回的背包未改变，移动未完成。',conflict:'背包结果与请求不一致，正在重新同步；不会自动重发。',unconfirmed:'未收到完整确认，正在重新同步；不会自动重发。'};if(e.operation.kind==='enchant_item'){messages.pending='附加属性已提交，等待服务器确认材料、目标与结果。';messages.confirmed=e.operation.observed?.result?.result===4?'服务器已确认升级失败，材料消耗，附加属性已清除，装备保留。':e.operation.observed?.result?.result===1&&e.operation.material?.item===319?'服务器已确认消耗 1 件材料并升级装备附加属性。':e.operation.observed?.result?.result===2?'服务器已确认随机附加失败，材料消耗，装备保持。':e.operation.observed?.result?.result===3?'服务器已确认随机附加失败，材料消耗，装备销毁。':'服务器已确认消耗 1 件材料并添加装备附加属性。';messages.rejected='服务器拒绝此次附加属性操作。'}if(e.operation.kind==='use_dye'){messages.pending='染色已提交，等待服务器发色与物品消耗确认。';messages.confirmed='服务器已确认染色并消耗 1 件。';messages.rejected='此次染色未完成，请核对当前背包和发色。'}if(e.operation.kind==='transfer'){messages.pending='已发送数量转移，等待服务器确认两个槽位。';messages.confirmed=e.operation.mode==='swap'?'服务器已确认物品交换，两个槽位已同步。':'服务器已确认拆分或合并，两个槽位数量已同步。';messages.rejected='服务器返回的数量未改变，转移未完成。'}if(e.operation.kind==='use_hp'){messages.pending='已发送药水请求，等待服务器同步生命值与数量。';messages.confirmed='服务器已确认消耗1瓶HP药水，生命值已同步。'}if(e.operation.kind==='use_stat'){const stat=e.operation.stat==='mp'?'MP':'HP';messages.pending=`已发送使用请求，等待服务器同步${stat}与数量。`;messages.confirmed=`服务器已确认消耗1件，${stat}已同步。`}if(e.operation.kind==='use_pet_stat'){const stat=e.operation.stat==='mp'?'MP':'HP';messages.pending=`已发送给宠物用药请求，等待服务器同步目标宠物${stat}与源数量。`;messages.confirmed=`服务器已确认给宠物使用1件，${stat}已同步。`;messages.rejected='给宠物用药未完成，请核对背包与目标宠物状态。'}if(e.operation.kind==='pickup_item'){Object.assign(messages,{pending:'普通拾取已请求，等待背包增量与自己的拾取确认。',confirmed:'服务器已确认取得物品；背包增量与自己的拾取确认已同步。',rejected:'服务器拒绝普通拾取，未取得物品。',conflict:'普通拾取结果不一致，正在重新同步；不会自动重发。',unconfirmed:'普通拾取确认不完整，正在重新同步；不会自动重发。'});if(e.operation.recovery_required)messages[e.operation.status]='普通拾取收到后续矛盾消息，正在重新同步；请核对恢复后的背包，不会自动重发。';this.note(messages[e.operation.status]||'正在同步普通拾取结果')}if(e.operation.kind==='pickup_core'){Object.assign(messages,{pending:'核心拾取已请求，等待新宠物口袋记录与自己的拾取确认。',confirmed:'服务器已确认取得核心；新宠物口袋记录已同步。',rejected:'服务器拒绝核心拾取，未取得核心。',conflict:'核心拾取结果不一致，正在重新同步；不会自动重发。',unconfirmed:'核心拾取确认不完整，正在重新同步；不会自动重发。'});this.note(messages[e.operation.status]||'正在同步核心拾取结果')}this.inventoryNote(messages[e.operation.status]||'正在同步背包');if(e.operation.status!=='pending'){this.inventorySelection=null;this.inventoryDestination=null}}
+  if(e.type==='system_message')this.note(e.message);
+  if(e.type==='drop')w.drops[e.drop.id]=e.drop;
+  if(['drop_removed','pickup'].includes(e.type)){const core=w.drops[e.drop_id]?.kind===1||(w.inventory_operation?.kind==='pickup_core'&&w.inventory_operation.drop?.id===e.drop_id);delete w.drops[e.drop_id];delete w.pickup_pending[e.drop_id];if(String(e.drop_id)===this.selectedDrop){this.selectedDrop=null;this.selectedDropSnapshot=null}if(e.type==='pickup'&&!(w.inventory_operation?.drop?.id===e.drop_id&&['pickup_core','pickup_item'].includes(w.inventory_operation?.kind)&&w.inventory_operation.status==='confirmed'))this.note(core?'已收到地面核心拾取广播；是否取得须等待完整的个人确认。':'已收到地面物品拾取广播；是否取得须等待完整的个人确认。')}
+  if(e.type==='pickup_requested')w.pickup_pending[e.drop_id]=true;
+  if(e.type==='pickup_unconfirmed'){delete w.pickup_pending[e.drop_id];this.note(e.message)}
+  if(e.type==='attack_requested'){w.combat.target=e.target;this.fighting.add(e.actor)}
+  if(e.type==='attack_stopped'){if(Number.isInteger(e.actor)&&e.actor>=0&&e.actor<=3)this.fighting.delete(e.actor);else{w.combat.target=null;this.fighting.clear()}}
+  if(e.type==='entity_removed'&&e.key===this.selected){this.generation++;this.selected=null;w.combat.target=null;this.fighting.clear()}
+  if(e.type==='entity'&&e.entity.key===w.combat.target&&e.entity.status===1){w.combat.target=null;this.fighting.clear();this.note(`${this.name(e.entity.resource)}已死亡，攻击结束。`)}
+  if(e.type==='entity_state'){
+   const [kind,id]=e.key.split(':').map(Number);if(id===w.player.entity_id&&kind<=3){const a=kind===3?w.player:w.pets[`0:${kind}`];if(a){a.status=e.status;if(e.status===1){a.hp=0;if(kind===3){this.generation++;w.combat.target=null;this.fighting.clear();this.attacks.clear();this.note('角色已死亡，请选择回城复活。')}}}}
+  }
+  if(e.type==='vitals'){const a=e.actor_kind===3?w.player:e.actor_kind<3?w.pets[`0:${e.actor_kind}`]:w.entities[`4:${e.entity_id}`];if(a){if(Array.isArray(a.stats)&&Number.isInteger(e.index)&&e.index>=0&&e.index<14)a.stats[e.index]=e.value;if(e.index===10)a.hp=e.value;if(e.index===12)a.max_hp=e.value}}
+  if(e.type==='combat'){
+   const now=performance.now();this.attacks.set(e.source,now);this.hits.push({...e,time:now});this.hits=this.hits.slice(-30);
+   const line=`${this.actorName(e.source)} → ${this.actorName(e.target)}：${e.damage?'-'+e.damage:'未造成伤害'}`;this.log.push(line);this.log=this.log.slice(-8);
+  }
+  this.paint();
+ }
+ actorName(key){const [kind,id]=key.split(':').map(Number);if(id===this.world?.player.entity_id&&kind<=3)return kind===3?'角色':`宠物 ${kind+1}`;const e=this.world?.entities[key];return e?this.name(e.resource):key}
+ async attack(){
+  const world=this.world,target=this.selected,e=world?.entities[target];if(!e||e.kind!==4||e.status===1||e.hp===0)throw Error('请选择存活的怪物');
+  const generation=++this.generation,epoch=this.v.live.epoch,stream=this.v.live.generation,resource=e.resource,entry=e.entry_generation,ownerId=world.player.entity_id;
+  const selection=window.memberSelectionUI?.snapshot();
+  if(selection&&(selection.mode==='none'||selection.epoch!==epoch)){this.note('请先选择要普通攻击的角色或出战宠物；未发送请求。');return}
+  const selectedPets=selection?selection.actors.filter(a=>a.slot>0):null;
+  const owner=selection?selection.actors.some(a=>a.slot===0):document.getElementById('owner-attack').checked,includePets=selection?selectedPets.length>0:document.getElementById('pets-attack').checked;
+  const pets=includePets?Object.values(world.pets).filter(p=>p.storage===0&&(!selection||p.variant===0)&&p.hp>0&&p.status!==1&&(!selection||selectedPets.some(a=>a.slot===p.slot+1&&a.generation===p.generation))).sort((a,b)=>a.slot-b.slot).map(p=>({slot:p.slot,generation:p.generation,resource:p.resource})):[];
+  if(!owner&&!pets.length){this.note(includePets?'没有存活的出战宠物；未发送攻击请求。':'请选择主人或出战宠物；未发送攻击请求。');return}
+  const check=()=>{
+   const current=world.entities[target];
+   if(this.world!==world||this.generation!==generation||this.v.live.epoch!==epoch||this.v.live.generation!==stream||!this.v.live.ready||this.selected!==target||!current||current.kind!==4||current.resource!==resource||current.entry_generation!==entry||current.status===1||current.hp===0)throw Error('会话或目标已变化，后续攻击已取消');
+   if(world.player.entity_id!==ownerId||world.player.hp<=0||world.player.status===1)throw Error('主人状态已变化，后续攻击已取消');
+   if(selection){const now=window.memberSelectionUI?.snapshot();if(!now||now.revision!==selection.revision||now.epoch!==selection.epoch||now.entry_generation!==selection.entry_generation)throw Error('参战选择已变化，后续攻击已取消')}
+   else if(document.getElementById('owner-attack').checked!==owner||document.getElementById('pets-attack').checked!==includePets)throw Error('参战选择已变化，后续攻击已取消');
+   for(const p of pets){const current=world.pets[`0:${p.slot}`];if(!Number.isSafeInteger(p.generation)||p.generation<=0||!current||current.storage!==0||current.slot!==p.slot||current.generation!==p.generation||current.resource!==p.resource||!(current.hp>0)||current.status===1)throw Error('出战宠物已变化，后续攻击已取消')}
+  };
+  const members=[...(owner?[{actor:3}]:[]),...pets.map(p=>({actor:p.slot,generation:p.generation}))];
+  for(const member of members){check();await this.post('/api/attack',{target,...member});check()}
+  this.note('普通攻击已请求；接近、命中、伤害及死亡由服务器决定。');
+ }
+ corePositionReady(drop){
+  const m=this.v.live.motion?.get(0),distance=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]));
+  return !!m&&m.position_valid!==false&&distance(m.cell,drop.cell)<=1&&distance(m.target,drop.cell)<=1&&distance(m.cell,m.target)<=1;
+ }
+ async pickup(){
+  const id=this.selectedDrop,d=this.world?.drops[id];if(!d)throw Error('请选择仍在地面的物品');if(![0,1].includes(d.kind))throw Error('此地面对象暂不支持拾取');
+  const expected=this.selectedDropSnapshot,core=d.kind===1,label=core?'核心':'物品';
+  if(!expected||expected.kind!==d.kind||!Number.isSafeInteger(expected.generation)||expected.generation<=0)throw Error('请重新选择'+label);
+  const selection=this.selectedDropContext;if(!selection||selection.world!==this.world||selection.epoch!==this.v.live.epoch||selection.stream!==this.v.live.generation)throw Error('会话已变化，请重新选择'+label);
+  const world=this.world,generation=++this.generation,epoch=this.v.live.epoch,stream=this.v.live.generation;
+  const contextCurrent=()=>world===this.world&&epoch===this.v.live.epoch&&stream===this.v.live.generation;
+  const valid=()=>contextCurrent()&&generation===this.generation;
+  const check=()=>{if(!valid()||!this.v.live.ready)throw Error('会话或操作已变化，已取消拾取');const current=this.world.drops[id];if(!current)throw Error('物品已离开地面');if(JSON.stringify(this.dropExpected(current))!==JSON.stringify(expected))throw Error('地面'+label+'已变化，已取消拾取；请重新选择');const reason=core?this.coreBlocked():this.ordinaryPickupBlocked();if(reason)throw Error(reason)};
+  check();
+  if(this.v.live.motion?.get(0)?.position_requires_resync){
+   await this.post('/api/resync',{});if(valid())this.note('正在重新同步战斗后的位置；恢复后请重新选择地面'+label+'。本次尚未发送拾取请求。');return;
+  }
+  this.note('正在靠近物品…');
+  let previous=null,repeated=0;
+  for(let step=0;step<300;step++){
+   check();const s=this.v.sim;if(this.v.live.pending.size||s.player.route.length){await new Promise(r=>setTimeout(r,100));continue}
+   if(Math.max(Math.abs(s.player.cell.x-d.cell[0]),Math.abs(s.player.cell.y-d.cell[1]))<=1){
+    if(this.corePositionReady(d))break;
+    // Natural arrival has no mandatory 75. A different nearby normal target
+    // obtains a fresh movement origin; neither simulation nor tick proves arrival.
+    const old=this.v.live.motion?.get(0)?.target,goal={x:d.cell[0],y:d.cell[1]};
+    const candidates=[goal,...[[1,0],[-1,0],[0,1],[0,-1]].map(([x,y])=>({x:goal.x+x,y:goal.y+y}))];
+    const target=candidates.find(p=>(!old||p.x!==old[0]||p.y!==old[1])&&
+     (this.v.live.motion?.get(0)?.position_valid!==false||!this.v.live.motionTargetsSeen?.has(JSON.stringify([p.x,p.y])))&&
+     this.v.nav.walkable(p)&&this.v.nav.findNative(s.player.cell,p).status==='ok');
+    if(!target)throw Error('无法确认'+label+'旁的位置，请重新选择路线');
+    if(++repeated>6)throw Error('服务器位置尚未确认，自动接近已停止');
+    this.v.command(target);await new Promise(r=>setTimeout(r,250));continue;
+   }
+   const position=JSON.stringify(s.player.cell);repeated=position===previous?repeated+1:0;previous=position;if(repeated>=3)throw Error('服务器连续阻止前进，自动接近已停止；请重新选择路线');
+   const path=this.v.nav.find(s.player.cell,{x:d.cell[0],y:d.cell[1]});if(path.status!=='ok')throw Error('无法走到物品旁');
+   let target=path.path[1];for(let i=Math.min(6,path.path.length-1);i>0;i--){const r=this.v.nav.findNative(s.player.cell,path.path[i]);if(r.status==='ok'&&r.path.length<=9){target=path.path[i];break}}
+   this.v.command(target);await new Promise(r=>setTimeout(r,250));
+  }
+  check();if(Math.max(Math.abs(this.v.sim.player.cell.x-d.cell[0]),Math.abs(this.v.sim.player.cell.y-d.cell[1]))>1)throw Error('尚未走到物品旁，请靠近后重试');
+  if(!this.corePositionReady(d))throw Error('服务器位置尚未确认，未发送拾取请求');
+  check();
+  const previousOperation=world.inventory_operation||null,request_id=crypto.randomUUID(),operation={kind:core?'pickup_core':'pickup_item',request_id,drop:expected,status:'pending'};
+  const currentRequest=()=>contextCurrent()&&world.inventory_operation?.request_id===request_id&&world.inventory_operation.status==='pending';
+  this.event({type:'inventory_operation',operation});
+  try{
+   const result=await this.post(core?'/api/core/pickup':'/api/pickup',{request_id,expected});
+   if(!currentRequest())return;
+   if(!core&&(!result||result.kind!=='pickup_item'||result.request_id!==request_id||result.prior_session||(result.epoch!==undefined&&result.epoch!==epoch)||JSON.stringify(this.dropExpected(result.drop||{}))!==JSON.stringify(expected)||!['pending','confirmed','rejected','conflict','unconfirmed'].includes(result.status)))throw Error('普通拾取回执不匹配');
+   this.event({type:'inventory_operation',operation:result});
+  }catch(error){
+   if(!currentRequest())return;
+   if(error.serverRejected){world.inventory_operation=previousOperation;this.note(error.message);this.inventoryNote(error.message);this.paint();return}
+   this.event({type:'inventory_operation',operation:{...operation,status:'unconfirmed'}});
+   try{await this.v.live.refresh()}catch(refreshError){
+    if(contextCurrent()&&world.inventory_operation?.request_id===request_id&&world.inventory_operation.status==='unconfirmed'){const message=label+'拾取结果尚不明确，权威状态刷新未完成；请等待连接恢复，不会自动重发。';this.note(message);this.inventoryNote(message)}
+   }
+  }
+ }
+ inventoryNote(message){document.getElementById('inventory-status').textContent=message}
+ cancelInventoryPreview(){this.clearConsumableDelayTimer();this.inventoryMoveGuard=null;this.inventorySelection=null;this.inventoryDestination=null}
+ previewInventoryMove(source,target,expected,guard){
+  if(typeof guard!=='function'||!guard()||!Number.isInteger(source)||source<0||source>=80||!Number.isInteger(target)||target<0||target>=80||source===target)return false;
+  const item=this.world?.inventory?.pocket?.[source];
+  if(!item||!expected||Object.keys(item).length!==Object.keys(expected).length||!Object.keys(item).every(k=>item[k]===expected[k])||this.world.inventory.pocket[target])return false;
+  this.inventorySelection={source_slot:source,expected:JSON.parse(JSON.stringify(expected))};this.inventoryDestination=target;this.inventoryMoveGuard=guard;
+  this.inventoryNote(`整堆从槽 ${source} 移至 ${target}，点击“移动整堆”发送。`);this.paint();return this.inventoryMoveGuard===guard;
+ }
+ confirmInventoryMove(){
+  // Consume a valid unsent preview before run() takes this UI's local lock.
+  if(this.inventoryMoveGuard&&!this.inventoryMoveGuard()){this.cancelInventoryPreview();this.inventoryNote('拖放预览已失效，请重新选择。');this.paint();return}
+  this.inventoryMoveGuard=null;return this.run(()=>this.moveInventory());
+ }
+ selectInventory(slot){
+  if(!this.world||!this.v.live.ready||this.busy||((window.petUI?.busy||(window.petReviveUI?.busy||window.petSynthesisUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||(window.equipmentUI?.busy||window.petEquipmentUI?.busy)||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||(window.petHealUI?.busy||window.ownerCleanseUI?.busy||window.ownerSnatcherUI?.busy||window.fireballUI?.busy||((window.monsterStunUI?.busy||(window.areaStunUI?.busy||(window.areaHealUI?.busy||window.areaDamageUI?.busy)))||(window.petStatItemUI?.busy||(window.dyeItemUI?.busy||window.equipmentEnchantUI?.busy)))))||window.skillLearningUI?.busy||window.questActionUI?.busy))))||this.world.skill_operation?.status==='pending')||this.world.inventory_operation?.status==='pending')return;
+  this.inventoryMoveGuard=null;const item=this.world.inventory.pocket[slot];
+  if(item){this.inventorySelection={source_slot:slot,expected:JSON.parse(JSON.stringify(item))};this.inventoryDestination=null;this.inventoryNote(`已选择槽 ${slot} 的 ${this.itemName(item)} × ${item.count}；可选择空槽移动${this.consumableSelection(true)?`，或使用1件回复角色${this.consumableSelection(true).profile.stat.toUpperCase()}，加${this.consumableSelection(true).profile.amount}并受上限限制（满值仍消耗）`:''}。`)}
+  else if(this.inventorySelection){this.inventoryDestination=slot;this.inventoryNote(`整堆从槽 ${this.inventorySelection.source_slot} 移至 ${slot}，点击“移动整堆”发送。`)}
+  this.paint();
+ }
+ async selfHeal(){
+  if((window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||(window.petHealUI?.busy||window.ownerCleanseUI?.busy||window.ownerSnatcherUI?.busy||window.fireballUI?.busy||((window.monsterStunUI?.busy||(window.areaStunUI?.busy||(window.areaHealUI?.busy||window.areaDamageUI?.busy)))||(window.petStatItemUI?.busy||(window.dyeItemUI?.busy||window.equipmentEnchantUI?.busy)))))||window.skillLearningUI?.busy||window.questActionUI?.busy)){this.skillPanel?.note('请先结束当前角色或技能操作。');return}
+  if((window.equipmentUI?.busy||window.petEquipmentUI?.busy)){this.skillPanel?.note('请等待装备结果同步。');return}
+  if(window.shopSaleUI?.busy){this.skillPanel?.note('请等待出售结果同步。');return}
+  if(window.storageUI?.busy||window.starterRewardUI?.busy){this.skillPanel?.note('请先取消奖励预览或等待奖励状态同步。');return}
+  if(!window.SkillPanel?.canCast(this.world,this.v.live.ready,this.busy)){this.skillPanel?.note('请等待完整同步、当前操作结束，并确认生命值和MP足够。');return}
+  const world=this.world,epoch=this.v.live.epoch,stream=this.v.live.generation,request_id=crypto.randomUUID(),previous=world.skill_operation;
+  const valid=()=>this.world===world&&this.v.live.epoch===epoch&&this.v.live.generation===stream;
+  world.skill_operation={kind:'self_heal',request_id,status:'pending',epoch};this.busy=true;this.paint();
+  try{
+   const result=await this.post('/api/skill/self-heal',{request_id,expected:{skill:6,level:5}});
+   if(valid()&&world.skill_operation?.request_id===request_id&&world.skill_operation.status==='pending')world.skill_operation=result;
+  }catch(error){
+   if(valid()&&world.skill_operation?.request_id===request_id&&world.skill_operation.status==='pending'){
+    if(error.serverRejected){world.skill_operation=previous;this.skillPanel?.note(error.message)}
+    else{world.skill_operation.status='unconfirmed';this.skillPanel?.note('请求结果未明，正在读取权威状态；不会重发。');this.v.live.refresh()}
+   }
+  }finally{if(valid()){this.busy=false;this.paint()}}
+ }
+ installConsumableDelayLifecycle(){
+  if(this.consumableDelayPagehide)return;
+  this.consumableDelayPagehide=()=>{this.resetConsumableDelay();this.cancelInventoryPreview()};
+  window.addEventListener?.('pagehide',this.consumableDelayPagehide);
+ }
+ clearConsumableDelayTimer(){
+  if(this.consumableDelayTimer!==undefined)clearTimeout(this.consumableDelayTimer);
+  this.consumableDelayTimer=undefined;this.consumableDelayDeadline=null;this.consumableDelayTimerToken=null;
+ }
+ resetConsumableDelay(){this.clearConsumableDelayTimer();this.consumableDelay=null}
+ receiveConsumableDelay(state){
+  this.resetConsumableDelay();
+  const ms=n=>Number.isInteger(n)&&n>=0&&n<=967,rows=state?.remaining_ms;
+  if(!this.world||state?.profile_id!=='same-item-client-delay-v1'||!Number.isSafeInteger(state.epoch)||state.epoch!==this.v.live.epoch||!ms(state.blocked_ms)||!ms(state.capacity_remaining_ms)||!rows||typeof rows!=='object'||Array.isArray(rows))return;
+  const entries=Object.entries(rows);
+  if(entries.length>20||entries.some(([id,n])=>!/^[1-9][0-9]{0,4}$/.test(id)||Number(id)>65535||!ms(n)))return;
+  this.consumableDelay={state:structuredClone(state),at:performance.now(),world:this.world,epoch:this.v.live.epoch,stream:this.v.live.generation};
+  return true;
+ }
+ consumableDelayRemaining(profile){
+  if(!['ordinary-character-stat-delayed-v1','ordinary-own-active-pet-stat-delayed-v1'].includes(profile.profile_id))return 0;
+  const anchor=this.consumableDelay;
+  if(!anchor||!this.v.live.ready||anchor.world!==this.world||anchor.epoch!==this.v.live.epoch||anchor.stream!==this.v.live.generation)return null;
+  const elapsed=performance.now()-anchor.at;
+  if(!Number.isFinite(elapsed)||elapsed<0)return null;
+  return Math.max(0,Math.ceil(Math.max(anchor.state.blocked_ms,anchor.state.capacity_remaining_ms,anchor.state.remaining_ms[profile.item]||0)-elapsed));
+ }
+ paintConsumableDelay(button,selected,ready,inventoryBusy){
+  const delayed=selected?.profile.profile_id==='ordinary-character-stat-delayed-v1',remaining=delayed?this.consumableDelayRemaining(selected.profile):0;
+  button.disabled=!ready||inventoryBusy||!selected||remaining===null||remaining>0;
+  button.textContent=delayed?(remaining===null?'等待用药状态同步':remaining>0?`等待 ${remaining} 毫秒`:'使用1件'):'使用1件';
+  button.title=delayed?`同种物品使用间隔 ${selected.profile.client_delay_ms} 毫秒（跨背包槽共享）；${remaining===null?'等待服务器同步当前间隔':remaining>0?`当前还需等待约 ${remaining} 毫秒`:'当前间隔已结束'}。满值仍消耗1件；数量和属性以服务器确认为准。`:'';
+  if(!ready||!delayed||remaining===null||remaining<=0){this.clearConsumableDelayTimer();return}
+  const anchor=this.consumableDelay,deadline=anchor.at+Math.max(anchor.state.blocked_ms,anchor.state.capacity_remaining_ms,anchor.state.remaining_ms[selected.profile.item]||0);
+  if(this.consumableDelayTimer!==undefined&&this.consumableDelayDeadline===deadline)return;
+  this.clearConsumableDelayTimer();this.consumableDelayDeadline=deadline;
+  // One selected-item expiry repaint; no polling, request, receipt or asset update.
+  const token=this.consumableDelayTimerToken={};
+  this.consumableDelayTimer=setTimeout(()=>{
+   if(this.consumableDelayTimerToken!==token)return;
+   this.consumableDelayTimer=undefined;this.consumableDelayDeadline=null;
+   if(this.consumableDelay===anchor&&this.world===anchor.world&&this.v.live.epoch===anchor.epoch&&this.v.live.generation===anchor.stream&&this.v.live.ready)this.paint();
+  },remaining);
+ }
+ consumableSelection(includeWaiting=false){
+  const choice=this.inventorySelection,item=choice?.expected,p=this.world?.player;
+  if(!item||!p||!Number.isInteger(choice.source_slot)||choice.source_slot<0||choice.source_slot>=80)return null;
+  const fields=['slot','item','count','option','option_level','duration','synergy','synergy_level'];
+  if(Object.keys(item).length!==fields.length||fields.some(k=>!Number.isInteger(item[k]))||item.slot!==choice.source_slot||item.count<1||item.count>999||fields.slice(3).some(k=>item[k]!==0))return null;
+  const profiles=this.world?.consumable_capabilities?.profiles;
+  if(!Array.isArray(profiles))return null;
+  const matches=profiles.filter(r=>r&&r.item===item.item),profile=matches.length===1?matches[0]:null;
+  if(!profile||profile.target!==3||profile.quantity!==1||!['hp','mp'].includes(profile.stat)||profile.stat_index!==(profile.stat==='hp'?10:11)||!Number.isInteger(profile.amount)||profile.amount<1||profile.amount>65535)return null;
+  if(profile.profile_id==='ordinary-character-stat-delayed-v1'){
+   if(item.item<1||item.item>65535||profile.maximum_stat!==(profile.stat==='hp'?'max_hp':'max_mp')||!Number.isInteger(profile.client_delay_ms)||profile.client_delay_ms<105||profile.client_delay_ms>966)return null;
+   const current=this.world.inventory?.pocket?.[choice.source_slot];
+   if(!current||Object.keys(current).length!==fields.length||fields.some(k=>current[k]!==item[k]))return null;
+   if(!includeWaiting&&this.consumableDelayRemaining(profile)!==0)return null;
+  }else if(![3704,3705,8101,8127,8143,8144,8205,8344,8345,9391].includes(item.item)||(profile.profile_id!==undefined&&profile.profile_id!=='ordinary-character-stat-zero-delay-v1')||(profile.client_delay_ms!==undefined&&profile.client_delay_ms!==0))return null;
+  const isHp=profile.stat==='hp',before=isHp?p.hp:p.stats?.[11],maximum=isHp?p.max_hp:p.stats?.[13];
+  if(!Number.isInteger(p.hp)||!Number.isInteger(p.max_hp)||p.hp<=0||p.hp>p.max_hp||p.max_hp>65535||p.status===1||!Number.isInteger(before)||!Number.isInteger(maximum)||before<0||before>maximum||maximum>65535)return null;
+  return {profile,before,maximum};
+ }
+ get statItemBusy(){
+  const f=this.statItemFlight;if(!f||f.epoch!==this.v.live.epoch)return false;
+  const o=this.world?.inventory_operation,p=this.world?.player,fields=['slot','item','count','option','option_level','duration','synergy','synergy_level'];
+  const current=p&&p.name===f.owner.name&&p.type===f.owner.type&&p.entity_id===f.owner.entity_id;
+  if(current&&o?.kind==='use_stat'&&o.request_id===f.request_id&&!o.prior_session&&(o.epoch===undefined||o.epoch===f.epoch)&&o.status==='confirmed'&&o.source_slot===f.selection.source_slot&&o.item&&Object.keys(o.item).length===fields.length&&fields.every(k=>o.item[k]===f.selection.expected[k])&&o.stat===f.profile.stat&&o.stat_index===f.profile.stat_index&&o.profile_id===(f.profile.profile_id||'ordinary-character-stat-zero-delay-v1')&&o.observed?.source===true&&o.observed.stat===true&&Number.isInteger(o.observed.value)&&o.observed.value>=0&&o.observed.value<=65535){this.statItemFlight=null;return false}
+  return true;
+ }
+ async useStat(beforeDispatch=null){
+  if(this.statItemBusy)throw Error('请同步当前用药结果；不会重复提交');
+  const selected=this.consumableSelection();if(!selected)throw Error('请选择当前可用的普通HP或MP物品');
+  if(!this.world.inventory_operation?.prior_session&&['pending','unknown','conflict','unconfirmed'].includes(this.world.inventory_operation?.status))throw Error('请等待物品操作结果同步');
+  const selection=structuredClone(this.inventorySelection),epoch=this.v.live.epoch,stream=this.v.live.generation,generation=this.generation,world=this.world;
+  const valid=()=>epoch===this.v.live.epoch&&stream===this.v.live.generation&&generation===this.generation&&world===this.world;
+  if(beforeDispatch!==null){
+   const owner=JSON.stringify(world.player),profile=JSON.stringify(selected),choice=JSON.stringify(selection);
+   if(typeof beforeDispatch!=='function'||beforeDispatch()!==true||!this.v.live.ready||!valid()||JSON.stringify(world.player)!==owner||JSON.stringify(this.consumableSelection())!==profile||JSON.stringify(this.inventorySelection)!==choice||JSON.stringify(world.inventory?.pocket?.[selection.source_slot])!==JSON.stringify(selection.expected))throw Error('快捷用药的成员、源或连接已变化；未发送请求');
+   if(this.statItemBusy||!world.inventory_operation?.prior_session&&['pending','unknown','conflict','unconfirmed'].includes(world.inventory_operation?.status))throw Error('请等待物品操作结果同步');
+  }
+  const request_id=crypto.randomUUID(),token=beforeDispatch===null?null:{request_id,epoch,selection,profile:structuredClone(selected.profile),owner:{name:world.player.name,type:world.player.type,entity_id:world.player.entity_id}};
+  if(token)this.statItemFlight=token; // Local unresolved intent, never a server receipt.
+  let result;
+  try{result=await this.post('/api/inventory/use-stat',{...selection,request_id})}
+  catch(error){
+   if(!valid())return;
+   if(token){
+    // An authoritative receipt wins even if HTTP subsequently fails. Unknown
+    // delivery keeps the local lock until matching authority or a new epoch.
+    const locked=this.statItemBusy;
+    if(!locked)return;
+    if((!token.mayHaveSent||error?.serverRejected&&world.inventory_operation?.request_id!==token.request_id)&&this.statItemFlight===token)this.statItemFlight=null;
+    else this.inventoryNote('用药结果未明，请同步当前连接核对；不会自动重发。');
+   }
+   throw error;
+  }
+  if(!valid())return;
+  if(token)this.statItemBusy; // Reconcile only a matching authoritative receipt.
+  if(result.status==='pending'&&!(world.inventory_operation?.request_id===result.request_id&&world.inventory_operation.status!=='pending'))this.inventoryNote(`使用请求已发送，等待服务器${selected.profile.stat.toUpperCase()}和数量确认。`);
+ }
+
+ async useHp(){
+  const selection=this.inventorySelection;if(selection?.expected.item!==3704)throw Error('请选择普通HP补充药水');
+  const epoch=this.v.live.epoch,generation=this.generation;
+  const result=await this.post('/api/inventory/use-hp',{...selection,request_id:crypto.randomUUID()});
+  if(epoch!==this.v.live.epoch||generation!==this.generation)return;
+  if(result.status==='pending'&&!(this.world?.inventory_operation?.request_id===result.request_id&&this.world.inventory_operation.status!=='pending'))this.inventoryNote('药水请求已发送，等待服务器生命值和数量确认。');
+ }
+ async moveInventory(){
+  if(this.inventoryMoveGuard&&!this.inventoryMoveGuard()){this.cancelInventoryPreview();throw Error('拖放预览已失效，请重新选择')}
+  this.inventoryMoveGuard=null;
+  const selection=this.inventorySelection,target=this.inventoryDestination;
+  if(!selection||target===null)throw Error('请选择物品和目标空槽');
+  const epoch=this.v.live.epoch,generation=this.generation;
+  const result=await this.post('/api/inventory/move',{...selection,target_slot:target,request_id:crypto.randomUUID()});
+  if(epoch!==this.v.live.epoch||generation!==this.generation)return;
+  // The response is a request status; it never changes the displayed pocket.
+  if(result.status==='pending'&&!(this.world?.inventory_operation?.request_id===result.request_id&&this.world.inventory_operation.status!=='pending'))this.inventoryNote('请求已发送，等待服务器确认；物品尚未在页面移动。');
+ }
+ paint(){
+  if(this.inventoryMoveGuard&&(!this.inventorySelection||!this.inventoryMoveGuard())){this.cancelInventoryPreview();this.inventoryNote('拖放预览已失效，请重新选择。')}
+  const $=id=>document.getElementById(id),w=this.world,ready=!!w&&this.v.live.ready,actionBusy=this.busy||(window.petUI?.busy||(window.petReviveUI?.busy||window.petSynthesisUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||(window.equipmentUI?.busy||window.petEquipmentUI?.busy)||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||(window.petHealUI?.busy||window.ownerCleanseUI?.busy||window.ownerSnatcherUI?.busy||window.fireballUI?.busy||((window.monsterStunUI?.busy||(window.areaStunUI?.busy||(window.areaHealUI?.busy||window.areaDamageUI?.busy)))||(window.petStatItemUI?.busy||(window.dyeItemUI?.busy||window.equipmentEnchantUI?.busy)))))||window.skillLearningUI?.busy||window.questActionUI?.busy))))||window.inventoryTransferUI?.locked()||w?.skill_operation?.status==='pending';
+  this.skillPanel?.paint(w,ready,actionBusy);
+  const gold=$('gold-balance');if(gold)gold.textContent=ready&&Number.isInteger(w.player.gold)&&w.player.gold>=0&&w.player.gold<=0xffffffff?`金币 ${w.player.gold.toLocaleString('zh-CN')} GP`:'金币等待服务器同步';
+  const options=(id,rows,value)=>{const node=$(id),signature=JSON.stringify(rows);if(node.dataset.rows!==signature){node.replaceChildren(new Option('请选择…',''),...rows.map(([v,label])=>new Option(label,v)));node.dataset.rows=signature}node.value=value||''};
+  const monsters=Object.values(w?.entities||{}).filter(e=>e.kind===4).sort((a,b)=>a.id-b.id);
+  options('monster-list',monsters.map(e=>[e.key,`${this.name(e.resource)} #${e.id} · ${e.status===1?'死亡':e.hp+'/'+e.max_hp}`]),this.selected);
+  options('drop-list',Object.values(w?.drops||{}).map(d=>[String(d.id),`${this.itemName(d)}${d.kind===1?'':' ×'+d.count} (${d.cell})`]),this.selectedDrop);
+  const target=w?.entities[this.selected];$('target-health').textContent=target?`${this.name(target.resource)} · Lv.${target.level} · HP ${target.hp}/${target.max_hp}${target.status===1?' · 已死亡':''}`:'点击怪物或从列表选择目标';
+  $('battle-attack').disabled=!ready||actionBusy||!target||target.status===1||target.hp===0||w?.player.hp===0;
+  const drop=w?.drops[this.selectedDrop],coreReason=drop?.kind===1?this.coreBlocked():drop?.kind===0?this.ordinaryPickupBlocked():'';
+  $('battle-stop').disabled=!ready||actionBusy;$('drop-pickup').disabled=!ready||actionBusy||!drop||!!w?.pickup_pending[this.selectedDrop]||w?.inventory_operation?.status==='pending'||![0,1].includes(drop?.kind)||!!coreReason;
+  $('drop-pickup').title=coreReason;$('drop-cancel').disabled=!this.selectedDrop;$('drop-list').disabled=!ready||actionBusy;
+  $('actor-health').textContent=w?[`角色 ${w.player.hp}/${w.player.max_hp} · ${w.player.hp===0?'死亡':this.fighting.has(3)?'接近／攻击中':'待命'}`,...Object.values(w.pets).filter(p=>p.storage===0).map(p=>`宠物${p.slot+1} ${this.name(p.resource)} ${p.hp}/${p.max_hp} · ${p.hp===0?'死亡':this.fighting.has(p.slot)?'接近／攻击中':'跟随'}`)].join('　｜　'):'未连接真实服务器';
+  $('combat-log').textContent=this.log.join('\n')||'普通攻击结果将在这里显示';
+  const inventoryBusy=actionBusy||this.statItemBusy||(!w?.inventory_operation?.prior_session&&['pending','unknown','conflict','unconfirmed'].includes(w?.inventory_operation?.status));
+  this.paintConsumableDelay($('inventory-use-hp'),this.consumableSelection(true),ready,inventoryBusy);
+  $('inventory-move').disabled=!ready||inventoryBusy||!this.inventorySelection||this.inventoryDestination===null;
+  $('inventory-cancel').disabled=inventoryBusy||!this.inventorySelection;
+  const signature=JSON.stringify([w?.inventory||{},this.inventorySelection,this.inventoryDestination,ready,inventoryBusy]);if(this.inventorySignature!==signature){this.inventorySignature=signature;this.inventory('bag-grid',w?.inventory?.pocket||{},80);this.inventory('equipment-grid',w?.inventory?.equipment||{},15);$('bag-count').textContent=`背包 ${Object.keys(w?.inventory?.pocket||{}).length}/80 · 槽位编号 0–79`}
+  const petSignature=JSON.stringify([w?.pets||{},w?.pets_snapshot_complete]);if(this.petSignature!==petSignature){this.petSignature=petSignature;this.petPocket()}
+ }
+ petPocket(){
+  const w=this.world,pets=Object.values(w?.pets||{}).filter(p=>p.storage===1),nodes=[];
+  this.petIconNodes=[];
+  document.getElementById('pet-pocket-count').textContent=`宠物口袋 ${pets.length}/20`;
+  document.getElementById('pet-pocket-status').textContent=w?.pets_snapshot_complete===true?'口袋已完整同步；拖到其它口袋槽预览整只移动或交换，仍需确认。':'口袋快照尚未完整同步，暂不能拾取核心。';
+  for(let slot=0;slot<20;slot++){
+   const key=`1:${slot}`,pet=w?.pets?.[key],node=document.createElement(pet?'button':'div');node.className='bag-slot';node.dataset.slot=slot;
+   const num=document.createElement('small');num.textContent=`槽 ${slot}`;node.append(num);
+   const label=document.createElement('span');label.textContent=pet?`${pet.name||this.name(pet.resource)} · ${this.name(pet.resource)}`:'空槽';node.title=label.textContent;node.append(label);
+   if(pet){
+    node.type='button';node.onclick=()=>{if(this.world===w&&w.pets[key]===pet){this.selectedPet=key;this.petDetail()}};
+    const selection=this.coreIcons?.select(pet.resource,pet.variant,'pocket',pet.record91??0),canvas=document.createElement('canvas');
+    const result=selection&&this.coreIcons.render(selection,canvas);
+    if(result?.ok){canvas.className='core-icon';canvas.setAttribute('aria-label',this.name(pet.resource)+'核心');node.append(canvas);this.petIconNodes.push({selection,canvas})}
+    else{const placeholder=document.createElement('span');placeholder.textContent='核心图标待加载';node.append(placeholder)}
+   }
+   nodes.push(node);
+  }
+  document.getElementById('pet-pocket-grid').replaceChildren(...nodes);
+  window.petUI?.paintPocketDrag?.();
+  this.petDetail();
+ }
+ petDetail(){
+  const node=document.getElementById('pet-detail');if(!node)return;
+  const pet=this.world?.pets[this.selectedPet];node.replaceChildren();this.petIconNodes=this.petIconNodes.filter(n=>n.selection.usage!=='portrait');
+  if(!pet){node.textContent='点击口袋中的核心查看。';return}
+  const title=document.createElement('p');title.textContent=`${pet.name||this.name(pet.resource)} · ${this.name(pet.resource)} · Lv.${pet.level??'?'} · HP ${pet.hp}/${pet.max_hp}`;node.append(title);
+  const growth=document.createElement('p');growth.textContent=`累计经验：${pet.experience??'待同步'} · 本级基线：${pet.base_experience??'待同步'} · 下级阈值：${pet.next_experience??'待同步'}`;node.append(growth);
+  const selection=this.coreIcons?.select(pet.resource,pet.variant,'portrait',pet.record91??0),canvas=document.createElement('canvas');
+  const result=selection&&this.coreIcons.render(selection,canvas);
+  if(result?.ok){canvas.className='core-portrait';canvas.setAttribute('aria-label',this.name(pet.resource)+'肖像');node.append(canvas);this.petIconNodes.push({selection,canvas})}
+ }
+ inventory(id,items,count){
+  const nodes=[];for(let slot=0;slot<count;slot++){
+   const d=items[slot],node=document.createElement(id==='bag-grid'?'button':'div');node.className='bag-slot';if(id==='bag-grid'){node.type='button';node.disabled=!this.v.live.ready||this.busy||((window.petUI?.busy||(window.petReviveUI?.busy||window.petSynthesisUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||(window.equipmentUI?.busy||window.petEquipmentUI?.busy)||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||(window.petHealUI?.busy||window.ownerCleanseUI?.busy||window.ownerSnatcherUI?.busy||window.fireballUI?.busy||((window.monsterStunUI?.busy||(window.areaStunUI?.busy||(window.areaHealUI?.busy||window.areaDamageUI?.busy)))||(window.petStatItemUI?.busy||(window.dyeItemUI?.busy||window.equipmentEnchantUI?.busy)))))||window.skillLearningUI?.busy||window.questActionUI?.busy))))||this.world?.skill_operation?.status==='pending')||this.world?.inventory_operation?.status==='pending';node.classList.toggle('selected',slot===this.inventorySelection?.source_slot);node.classList.toggle('destination',slot===this.inventoryDestination);node.setAttribute('aria-label',`背包槽 ${slot}${d?' '+this.itemName(d)+' × '+d.count:' 空'}`)}node.dataset.slot=slot;const num=document.createElement('small');num.textContent=slot;node.append(num);
+   if(d){node.dataset.item=d.item;node.dataset.count=d.count;node.title=`槽位 ${slot} · ${this.itemName(d)} × ${d.count}`;const icon=document.createElement('span'),idx=GAME_CATALOG.items[d.item]?.icon;icon.className='item-icon';if(idx===undefined||idx===null){icon.textContent='?';icon.title='此物品原资源缺少图标';icon.style.backgroundImage='none'}else icon.style.backgroundPosition=`-${idx%32*40}px -${Math.floor(idx/32)*40}px`;node.append(icon);const label=document.createElement('span');label.textContent=this.itemName(d);node.append(label);const qty=document.createElement('b');qty.textContent='×'+d.count;node.append(qty)}
+   nodes.push(node);
+  }document.getElementById(id).replaceChildren(...nodes);
+ }
+ petActor(slot){
+  if(!Number.isInteger(slot)||slot<1||slot>3||!this.world?.pets?.[`0:${slot-1}`])return null;
+  const actors=this.v.sim.pets.filter(a=>a?.serverSlot===slot);return actors.length===1?actors[0]:null;
+ }
+ pos(key){const w=this.world;if(!w)return null;const [kind,id]=key.split(':').map(Number);if(id===w.player.entity_id&&kind<=3)return kind===3?this.v.sim.player?.pos:this.petActor(kind+1)?.pos??null;const e=w.entities[key];return this.v.remoteActors.get(key)?.player.pos||(e&&WorldNavigation.gridToWorld(...e.cell))}
+ action(key,fallback=0){return performance.now()-(this.attacks.get(key)||-1e6)<450?2:fallback}
+ actorResourceKey(resource,kind){
+  if(!Number.isInteger(resource)||resource<=0)return null;
+  if(kind===5)return `npc:${resource}`;
+  return [0,1,2,4].includes(kind)?String(resource):null;
+ }
+ forestBindings(){
+  const w=this.world;if(this.forestSuspended||!w||!this.v.live.ready)return [];
+  const bind=(key,e,generation)=>({epoch:this.v.live.epoch,map:w.map,generation:this.forestGeneration,key,entity_generation:generation,resource:e.resource});
+  const rows=new Map();
+  for(const e of Object.values(w.entities||{}))if([0,1,2,4].includes(e.kind)&&this.forestLayer?.supportsResource(e.resource)&&Number.isSafeInteger(e.entry_generation)&&e.entry_generation>0)rows.set(e.key,bind(e.key,e,e.entry_generation));
+  for(let slot=0;slot<3;slot++){const p=w.pets?.['0:'+slot];if(this.forestLayer?.supportsResource(p?.resource)&&Number.isSafeInteger(p.generation)&&p.generation>0){const key=slot+':'+w.player.entity_id;rows.set(key,bind(key,p,p.generation))}}
+  return [...rows.values()];
+ }
+ suspendForest(){this.forestSuspended=true;this.forestLayer?.clear()}
+ retainForest(){this.forestLayer?.retain(this.forestBindings())}
+ stepForest(){this.retainForest();this.forestLayer?.step25ms()}
+ sprite(resource,a,status,key,kind=4,pose=null){
+  if(resource===543&&[0,1,2,4].includes(kind)&&window.Pet543Renderer){
+   if(!window.Pet543Renderer.ready()){
+    if(!this.pet543Loading){this.pet543Loading=true;window.Pet543Renderer.load().catch(()=>this.note('卡鲁昆原外观资源尚未加载，请检查资源缓存后刷新。'))}
+    return false;
+   }
+   const action=status===1?5:this.action(key,a?.action||0),elapsed=Number.isFinite(a?.elapsed)?Math.max(0,a.elapsed):performance.now();
+   return window.Pet543Renderer.draw(this.ctx,window.PET543_ASSETS,action,a?.direction??0,elapsed,a.pos,this.v.camera);
+  }
+  const resourceKey=this.actorResourceKey(resource,kind),marked=kind===5&&this.markedNpcAssets?.[resourceKey],pack=marked||(resourceKey&&(this.actorAssets||GAMEPLAY_ASSETS)[resourceKey]),im=resourceKey&&this.images[resourceKey];if(!pack||(!marked&&(!im?.complete||!im.naturalWidth)))return false;
+  const hit=kind===4&&resource===419&&pose?.action===4&&a?.action===0&&this.action(key,a.action)===0;
+  const petCast=kind===4&&(([269,208].includes(resource)&&pose?.pet_skill20===true)||([327,341,2034,2035].includes(resource)&&pose?.pet_family_skill===true)||(resource===278&&pose?.pet_skill18===true))&&pose?.action===3&&a?.action===0&&this.action(key,a.action)===0&&this.petActor(a.serverSlot)===a&&this.world?.pets?.['0:'+(a.serverSlot-1)]?.generation===a.generation;
+  const override=status!==1&&(pose?.action===2||hit||petCast)&&Number.isInteger(pose.direction)&&pose.direction>=0&&pose.direction<8&&Number.isInteger(pose.step)&&pose.step>=0&&pack.clips[`${pose.action}:${pose.direction}`]?.steps[pose.step]?pose:null;
+  let action=status===1?5:override?override.action:performance.now()-(this.attacks.get(key)||-1e6)<450?2:a?.action||0;
+  const clip=pack.clips[`${action}:${override?.direction??a?.direction??0}`]||pack.clips['0:0'];if(!clip?.steps.length)return false;
+  let t=(Number.isFinite(a?.elapsed)?a.elapsed:performance.now())%clip.duration,frame=clip.steps.at(-1);for(const f of clip.steps){if(t<f.ms){frame=f;break}t-=f.ms}if(override)frame=clip.steps[override.step];
+  if(marked)return window.NpcMarkedRenderer?.draw(this.ctx,pack,frame.texture,a.pos,this.v.camera)===true;
+  const f=pack.textures[frame.texture],p=a.pos,c=this.v.camera;
+  if(kind!==5&&this.forestLayer?.supportsResource(resource)){const binding=this.forestBindings().find(b=>b.key===key);if(binding)this.forestLayer?.draw(this.ctx,binding,p,c)}
+  this.ctx.drawImage(im,f.sx,f.sy,f.w,f.h,Math.round(p.x+f.dx-c.x),Math.round(p.y+f.dy-c.y),f.w,f.h);return true;
+ }
+ pet(a,index,pose=null){
+  if(!this.world)return null;
+  // A handled live actor must not fall through to actorDraw's generic pet.
+  if(!a||this.petActor(a.serverSlot)!==a)return true;
+  const active=a.serverSlot-1,p=this.world.pets[`0:${active}`];return this.sprite(p.resource,a,p.status,`${active}:${this.world.player.entity_id}`,4,pose);
+ }
+ drawEntity(e,pose=null){
+  const ctx=this.ctx,c=this.v.camera,p=this.pos(e.key);if(!p)return;const x=p.x-c.x,y=p.y-c.y;
+  const resourceKey=this.actorResourceKey(e.resource,e.kind),marked=e.kind===5&&this.markedNpcAssets?.[resourceKey];
+  if(!marked&&(x< -180||x>1460||y< -180||y>1000))return;
+  const a=this.v.remoteActors.get(e.key)?.player||{pos:p,direction:e.direction};
+  if(this.selected===e.key){ctx.strokeStyle='#ffe191';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,32,12,0,0,Math.PI*2);ctx.stroke()}
+  if(!this.sprite(e.resource,a,e.status,e.key,e.kind,pose)){ctx.fillStyle=e.kind===5?'#71c1df':'#df9875';ctx.beginPath();ctx.arc(x,y-12,12,0,Math.PI*2);ctx.fill()}
+  ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.strokeStyle='#162827';ctx.lineWidth=3;
+  const label=(e.kind===5?(marked?.name||(this.actorAssets||GAMEPLAY_ASSETS)[resourceKey]?.name||'NPC #'+e.id):this.name(e.resource))+(marked||resourceKey&&(this.actorAssets||GAMEPLAY_ASSETS)[resourceKey]?'':' · 临时标记');ctx.strokeText(label,x,y+20);ctx.fillText(label,x,y+20);
+  if(e.kind===4){ctx.fillStyle='#172628';ctx.fillRect(x-28,y+25,56,5);ctx.fillStyle=e.status===1?'#777':'#e9957d';ctx.fillRect(x-28,y+25,56*Math.max(0,Math.min(1,e.hp/Math.max(1,e.max_hp))),5)}ctx.textAlign='start';
+ }
+ drawDrops(){if(!this.world)return;const ctx=this.ctx,c=this.v.camera;for(const d of Object.values(this.world.drops)){const p=WorldNavigation.gridToWorld(...d.cell),x=p.x-c.x,y=p.y-c.y;ctx.strokeStyle=String(d.id)===this.selectedDrop?'#fff0a0':'#ceba85';ctx.beginPath();ctx.ellipse(x,y,20,9,0,0,Math.PI*2);ctx.stroke();const idx=GAME_CATALOG.items[d.item]?.icon;if(d.kind===0&&idx!==undefined&&this.icons.complete)ctx.drawImage(this.icons,idx%32*40,Math.floor(idx/32)*40,40,40,x-20,y-34,40,40);else if(!(d.kind===1&&this.coreIcons?.draw(ctx,this.coreIcons.select(d.resource,d.variant,'ground'),x,y).ok)){ctx.fillStyle='#9bdfff';ctx.fillRect(x-6,y-12,12,12)}}}
+ overlay(){for(const {selection,canvas} of this.petIconNodes)if(selection.tint==='random16_mod65535'&&canvas.isConnected)this.coreIcons.render(selection,canvas);const now=performance.now(),ctx=this.ctx,c=this.v.camera;this.hits=this.hits.filter(e=>now-e.time<1200);for(const e of this.hits){const p=this.pos(e.target);if(!p)continue;ctx.fillStyle=e.target.startsWith('4:')?'#ffe193':'#ff9b9b';ctx.font='bold 20px system-ui';ctx.fillText(e.damage?'-'+e.damage:'MISS',p.x-c.x,p.y-c.y-60-(now-e.time)/25)}}
+ pickAt(x,y){if(!this.world||!this.v.live.ready)return false;
+  const monsters=Object.values(this.world.entities).filter(e=>e.kind===4).map(e=>({e,p:this.pos(e.key)})).filter(({p})=>p&&Math.abs(p.x-x)<32&&y>p.y-80&&y<p.y+12).sort((a,b)=>Math.abs(a.p.y-y)-Math.abs(b.p.y-y));
+  if(monsters.length){this.generation++;this.selected=monsters[0].e.key;this.paint();return true}
+  const drops=Object.values(this.world.drops).filter(d=>{const p=WorldNavigation.gridToWorld(...d.cell);return Math.abs(p.x-x)<24&&Math.abs(p.y-y)<30});if(drops.length){this.selectDrop(String(drops[0].id));return true}this.generation++;return false;
+ }
+}
+window.GameplayUI=GameplayUI;

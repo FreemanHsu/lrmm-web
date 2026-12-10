@@ -25,6 +25,7 @@ node tests/js/test_equipment_enchant_ui.js
 node tests/js/test_inventory_transfer_ui.js
 node tests/js/test_inventory_drag_ui.js
 node tests/js/test_equipment_ui.js
+node tests/js/test_pet_equipment_ui.js
 node tests/js/test_skill_allocation_ui.js
 node tests/js/test_skill_allocation_transport.js
 # T995: same local V8 root-scanning crash independently reproduced twice;

@@ -1,0 +1,17 @@
+test_clean_rejection_releases_but_partial_or_unknown_recovers (test_pet_equipment_session.PetEquipmentSessionTests.test_clean_rejection_releases_but_partial_or_unknown_recovers) ... ok
+test_exact_fields_default_closed_profile_and_full_configuration (test_pet_equipment_session.PetEquipmentSessionTests.test_exact_fields_default_closed_profile_and_full_configuration) ... ok
+test_final_connection_guard_rechecks_growth_and_full_preimages (test_pet_equipment_session.PetEquipmentSessionTests.test_final_connection_guard_rechecks_growth_and_full_preimages) ... ok
+test_new_entry_and_stale_timer_cannot_ack_or_touch_new_owner (test_pet_equipment_session.PetEquipmentSessionTests.test_new_entry_and_stale_timer_cannot_ack_or_touch_new_owner) ... ok
+test_non_target_pet_stats_are_real_continuous_projection (test_pet_equipment_session.PetEquipmentSessionTests.test_non_target_pet_stats_are_real_continuous_projection) ... ok
+test_real_guard_three_proofs_duplicate_copy_and_history (test_pet_equipment_session.PetEquipmentSessionTests.test_real_guard_three_proofs_duplicate_copy_and_history) ... ok
+test_real_write_floor_excludes_earlier_global_packets (test_pet_equipment_session.PetEquipmentSessionTests.test_real_write_floor_excludes_earlier_global_packets) ... ok
+test_received_terminal_wins_drain_failure (test_pet_equipment_session.PetEquipmentSessionTests.test_received_terminal_wins_drain_failure) ... ok
+test_same_id_different_meaning_and_request_limit_never_send (test_pet_equipment_session.PetEquipmentSessionTests.test_same_id_different_meaning_and_request_limit_never_send) ... ok
+test_shared_owners_block_and_own_token_never_leaks (test_pet_equipment_session.PetEquipmentSessionTests.test_shared_owners_block_and_own_token_never_leaks) ... ok
+test_timeout_abort_and_cancel_never_retry (test_pet_equipment_session.PetEquipmentSessionTests.test_timeout_abort_and_cancel_never_retry) ... ok
+test_unobserved_assets_or_forged_before_after_conflict (test_pet_equipment_session.PetEquipmentSessionTests.test_unobserved_assets_or_forged_before_after_conflict) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.306s
+
+OK

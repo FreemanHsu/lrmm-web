@@ -37,6 +37,7 @@ from skill_allocation import allocation_result
 from skill_allocation_profiles import profile as skill_allocation_profile
 from player_growth import player_growth_notice
 from equipment_profiles import profile as equipment_profile, hero_mask as equipment_hero_mask
+from pet_equipment_profiles import profile as pet_equipment_profile
 from shop_sale_price import profile as shop_sale_price
 from inventory_ops import InventoryMove,move_request
 from inventory_transfer_profiles import transfer_capability
@@ -277,6 +278,8 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   self.emit('skills_state',skills=copy.deepcopy(self.world['skills']) if self.world else [],skill_points=None,complete=False,owner_cleanse_capability=self.owner_cleanse_capability_view(),owner_snatcher_capability=self.owner_snatcher_capability_view(),fireball_capability=self.fireball_capability_view(),monster_stun_capability=self.monster_stun_capability_view(),owner_weaken_capability=self.owner_weaken_capability_view(),owner_bind_capability=self.owner_bind_capability_view(),area_stun_capability=self.area_stun_capability_view(),area_heal_capability=self.area_heal_capability_view(),area_damage_capability=self.area_damage_capability_view())
   self.set_phase('reconnecting',reason='Skill change requires authoritative resync')
   if self.client and self.client.zone:self.client.zone.writer.transport.abort()
+ def _pet_equipment_profile(self,item):
+  return pet_equipment_profile(item)
  def _equipment_profile(self,item):
   return equipment_profile(item)
  def _equipment_hero_mask(self,hero_type):
@@ -377,6 +380,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    'storage_purchase_operation':self.storage_purchase_operation_view(),'storage_purchase_operations':self.storage_purchase_operations_view(),
    'storage_gold_operation':self.storage_gold_operation_view(),'storage_gold_operations':self.storage_gold_operations_view(),
    'storage_pet_operation':self.storage_pet_operation_view(),'storage_pet_operations':self.storage_pet_operations_view(),
+   'pet_equipment_capabilities':self.pet_equipment_capabilities_view(),'pet_equipment_operation':self.pet_equipment_operation_view(),'pet_equipment_operations':self.pet_equipment_operations_view(),
    'equipment_capabilities':self.equipment_capabilities_view(),'equipment_operation':self.equipment_operation_view(),'equipment_operations':self.equipment_operations_view(),
    'skill_learning':self.skill_learning_view(),'quest_action':self.quest_action_view(),'quest_handoff':self.quest_handoff_view(),'npc300_guidance':self.npc300_guidance_view(),
    'skill_allocation_capabilities':self.skill_allocation_capabilities_view(),'skill_allocation_operation':self.skill_allocation_operation_view(),'skill_allocation_operations':self.skill_allocation_operations_view(),
@@ -511,7 +515,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    if safe_skill is not None:
     with (RUNTIME/'transition-packets.ndjson').open('a')as f:
      f.write(json.dumps({'epoch':self.epoch,'received_ms':t,**safe_skill})+'\n')
-  if self.capture_packets and b[0] in (0x53,0x66,0x67,0x8e,0x8f,0xa4,0xa3,0x44,0x46,0x6a,0x6b,0x6c,0x6d,0x6e,0x78,0xa7,0xb0,0x68,0x70,0x71,0x75,0x76,0x77,0x7b,0x7c,0x85,0x86,0x87,0x8a,0x8b,0x91,0xb6,0xb8,0xbc,0xbd,0xbe,0xc2,0xf8,0xfc,0xc4,0x9c):
+  if self.capture_packets and b[0] in (0x3d,0x4b,0x4c,0x4e,0x53,0x66,0x67,0x8e,0x8f,0xa4,0xa3,0x44,0x46,0x6a,0x6b,0x6c,0x6d,0x6e,0x78,0xa7,0xb0,0x68,0x70,0x71,0x75,0x76,0x77,0x7b,0x7c,0x85,0x86,0x87,0x8a,0x8b,0x91,0xb6,0xb8,0xbc,0xbd,0xbe,0xc2,0xf8,0xfc,0xc4,0x9c):
    with (RUNTIME/'transition-packets.ndjson').open('a')as f:
     f.write(json.dumps({'epoch':self.epoch,'received_ms':t,'data':b.hex()})+'\n')
   if b[0] in (0xb0,0xb1):
@@ -522,6 +526,9 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    return
   if b[0]==0x66 and self.world:self.begin_transition(t)
   op=b[0]
+  pet_equipment_before=None
+  if self.world and self.pet_equipment_pending is not None:
+   pet_equipment_before=(self.world,self.owner_pet_context,copy.copy(self.owner_pets),copy.deepcopy(self.world['inventory']),self.world['player'].get('gold'))
   equipment_before=None
   if self.world and self.equipment_pending is not None:
    equipment_before=(self.world,self.owner_pet_context,copy.deepcopy(self.world['inventory']),self.world['player'].get('gold'))
@@ -632,8 +639,9 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    # Passive authoritative append only; this is not an NPC intent receipt.
    self.world['skills']=[*self.world['skills'],parsed_learning]
    self.emit('skills_state',skills=copy.deepcopy(self.world['skills']),skill_points=self.world['skill_points'],complete=True,owner_cleanse_capability=self.owner_cleanse_capability_view(),owner_snatcher_capability=self.owner_snatcher_capability_view(),fireball_capability=self.fireball_capability_view(),monster_stun_capability=self.monster_stun_capability_view(),owner_weaken_capability=self.owner_weaken_capability_view(),owner_bind_capability=self.owner_bind_capability_view(),area_stun_capability=self.area_stun_capability_view(),area_heal_capability=self.area_heal_capability_view(),area_damage_capability=self.area_damage_capability_view())
-  elif self.world and (op in (0x67,0x53,0x8e,0x8f,0x90,0x91,0xa4)
-                        or op in (0xbc,0xbd,0xb6,0xb8) and len(b)>1 and b[1]<3):
+  elif self.world and (op in (0x3d,0x4b,0x4c,0x4e,0x67,0x53,0x8e,0x8f,0x90,0x91,0xa4)
+                        or op in (0xbc,0xbd,0xb6,0xb8) and len(b)>1 and b[1]<3
+                        or op==0xbc and len(b)>1 and 10<=b[1]<=29):
    pet=self.observe_owner_pet(b,t)
    if pet is not None and isinstance(self.inventory_intent,CorePickup):
     self.finish_core_observation(self.inventory_intent.observe_pet(pet))
@@ -865,6 +873,9 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    if equipment_before is not None and equipment_before[0] is self.world and equipment_before[1] is self.owner_pet_context:
     self.observe_equipment(b,inventory_before=equipment_before[2],inventory_after=self.world['inventory'],gold_before=equipment_before[3],gold_after=self.world['player'].get('gold'))
    self.check_equipment_continuity()
+   if pet_equipment_before is not None and pet_equipment_before[0] is self.world and pet_equipment_before[1] is self.owner_pet_context:
+    self.observe_pet_equipment(b,pet_equipment_before[2],self.owner_pets,pet_equipment_before[4],self.world['player'].get('gold'),inventory_before=pet_equipment_before[3],inventory_after=self.world['inventory'])
+   self.check_pet_equipment_continuity()
    self.observe_growth(b,self.skill_rx_seq)
    self.check_growth_continuity()
    self.observe_skill_allocation(b,self.skill_rx_seq)
@@ -1393,6 +1404,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   if path=='/api/pets/summon':return await self.summon_pet(obj)
   if path=='/api/pets/recall':return await self.recall_pet(obj)
   if path=='/api/pets/move':return await self.move_pocket_pet(obj)
+  if path=='/api/pets/equipment/equip':return await self.equip_pocket_pet(obj)
   if path=='/api/equipment/equip':return await self.equip_item(obj)
   if path=='/api/equipment/unequip':return await self.unequip_item(obj)
   if path=='/api/quests/action':return await self.quest_action(obj)

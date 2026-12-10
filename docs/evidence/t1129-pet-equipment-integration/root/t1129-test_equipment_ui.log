@@ -1,0 +1,26 @@
+Equipment UI: passive own/remote updates, expiry without pocket credit, raw actor identity, full stats and old/future epoch isolation passed
+PASS ordinary controls cancel without POST, confirm once, preserve authority and exact request fields
+PASS 9004 nonzero option and synergy survive both paths; unequip has no pocket destination
+PASS level, type, occupied candidates and full pocket explain restrictions without sending
+PASS server profiles select first empty candidate in advertised order and support future slots
+PASS full bag still allows equip because the source leaves its own slot
+PASS complete readiness, death, malformed item/profile and unsupported capabilities fail closed
+PASS any new inventory slot, source details, profile, actor, map or stream change invalidates preview
+PASS HTTP success never confirms; asset-only receipt waits for role stats and no client stats changes
+PASS no receipt and unknown HTTP each refresh once without replay even if read fails
+PASS authoritative terminals latch against contradictory receipts and delayed HTTP
+PASS pre-submit rejection releases only without any receipt and retired ID stays rejected
+PASS receipt identity, full source and evidence flags cannot spoof confirmation
+PASS same-epoch multi-tab history resolves own request before accepting latest other-tab receipt
+PASS invalid, duplicate, prior and mismatched history never releases the current request
+PASS phase clear and same-epoch refresh retain lock; late old-stream rejection cannot settle it
+PASS new entry isolates old HTTP and readonly prior-session receipt; unknown terminal is not a recovered ACK
+PASS same-epoch unknown terminal remains latched even when later snapshot resembles success
+PASS older and future epochs, stream generation and duplicate IDs use existing LiveConnection guards
+PASS newer intent cannot be overwritten by late earlier terminal or HTTP
+PASS all shared asset, combat and movement locks block; own busy remains non-recursive
+PASS one-way bound paint integration pattern updates sibling locks without recursive notifications
+PASS production equipment dispatcher rejects stale future duplicate and unready receipts
+PASS actual page paint group releases equipment and sibling locks without legacy recursion
+PASS real read-only refresh clears stream and never posts a second equipment intent
+24 EquipmentUI intent groups passed; synthetic DOM/transport only, no live equipment changes.

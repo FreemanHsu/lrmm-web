@@ -1,0 +1,28 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const root='/private/tmp/t1134-pet-equipment-root-review/source/main/web/';
+const window={};const context={window,console,performance:{now:()=>1}};vm.createContext(context);
+for(const file of ['equipment-ui.js','shop-ui.js','inventory-transfer-ui.js','live-connection.js'])vm.runInContext(fs.readFileSync(root+file,'utf8'),context,{filename:file});
+window.equipmentUI=Object.create(window.EquipmentUI.prototype);
+window.shopUI=Object.assign(Object.create(window.ShopUI.prototype),{flow:{}});
+window.inventoryTransferUI=Object.assign(Object.create(window.InventoryTransferUI.prototype),{shared:{}});
+window.petEquipmentUI={busy:true};
+context.live={pending:new Set()};context.liveWorld={combat:{target:null},pickup_pending:{}};
+const source=fs.readFileSync(root+'world-player.js','utf8');
+const gate=source.match(/function petEquipmentExternalBusy\(\)\{[\s\S]*?\n\}/)[0];
+vm.runInContext(gate,context);
+assert.strictEqual(context.petEquipmentExternalBusy(),false,'new owner must not recurse through old aggregate gates');
+window.equipmentUI.v={live:context.live};window.equipmentUI.world=context.liveWorld;
+assert.strictEqual(window.equipmentUI.externalBusy(),true,'old equipment must see pet reservation through real aggregate gate');
+window.equipmentUI.flight={};assert.strictEqual(context.petEquipmentExternalBusy(),true,'new owner must see old reservation');
+window.equipmentUI.flight=null;window.shopUI.buyFlight={};assert.strictEqual(context.petEquipmentExternalBusy(),true);
+window.shopUI.buyFlight=null;assert.strictEqual(context.petEquipmentExternalBusy(),false);
+(async()=>{
+ const seen=[];const c=new window.LiveConnection(()=>{},()=>{},()=>{},e=>seen.push(e));c.epoch=7;c.ready=true;
+ await c.event({id:1,type:'pet_equipment_operation',epoch:6,operation:{}});
+ await c.event({id:2,type:'pet_equipment_operation',epoch:8,operation:{}});
+ await c.event({id:3,type:'pet_equipment_operation',epoch:7,operation:{status:'pending'}});
+ await c.event({id:4,type:'pet_equipment_operation',epoch:7,operation:{status:'confirmed'}},99);
+ assert.strictEqual(seen.length,1);assert.strictEqual(seen[0].operation.status,'pending');
+ c.ready=false;await c.event({id:5,type:'pet_equipment_operation',epoch:7,operation:{}});assert.strictEqual(seen.length,1);
+ console.log('PASS: local own exclusion, reverse legacy gate, old-owner and shop reservations; current epoch/stream/ready SSE whitelist. No DOM/network/browser.');
+})().catch(e=>{console.error(e);process.exitCode=1});

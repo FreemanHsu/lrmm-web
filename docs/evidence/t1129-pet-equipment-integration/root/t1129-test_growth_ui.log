@@ -1,0 +1,23 @@
+PASS browser and CommonJS exports, original labels and actual four fields
+PASS original combat totals use authoritative stats, native integer rounding and no percent suffix
+PASS missing stats, disconnect and character/session replacement never retain combat totals
+PASS equipment BC, BD and level projections repaint totals without predicting or mutating server data
+PASS all four previews lock locally, cancellation sends nothing, exact single POST preserves values
+PASS unknown points differ from zero and all malformed states fail closed
+PASS shared gate required and preview does not recurse through busy
+PASS full expected or actor/map/stream change invalidates preview
+PASS HTTP receipt cannot confirm and an unknown transport refreshes once without retry
+PASS authoritative terminals latch against repeated events and delayed HTTP
+PASS explicit pre-submission rejection unlocks and never confirms
+PASS pending authority survives rejection and HTTP success cannot advance it
+PASS same epoch snapshot recovers own history before unrelated latest receipt
+PASS snapshot with no own receipt preserves pending request across stream replacement
+PASS prior-session terminal is detached read-only history and cannot confirm new operation
+PASS stale/future epochs, duplicate IDs, unready delivery and old generations are ignored
+PASS new epoch/actor rejects old promises and receipt context
+PASS malformed and mismatched receipts cannot change pending ownership
+PASS snapshot history malformed or duplicate cannot hijack own request
+PASS snapshot and preview arrays are detached while current values remain server owned
+PASS late read failure and stale phase cannot overwrite a newer snapshot
+PASS real LiveConnection refresh closes old stream and never POSTs again
+22 GrowthUI groups passed; synthetic DOM/authority, no live allocation.

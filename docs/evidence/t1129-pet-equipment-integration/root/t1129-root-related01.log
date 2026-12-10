@@ -1,0 +1,6 @@
+....................................................................................................Executing <Task finished name='Task-343' coro=<GrowthSessionTests.test_cache_bound_preserves_old_receipts_without_eviction() done, defined at /Users/jun/Repos/lrmm-web/tests/unit/test_growth_session.py:176> result=None created at /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:109> took 0.363 seconds
+.............................
+----------------------------------------------------------------------
+Ran 129 tests in 2.325s
+
+OK

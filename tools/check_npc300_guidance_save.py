@@ -28,7 +28,7 @@ SOURCE_NAMES = tuple(sorted(set(accepted_driver.SOURCE_NAMES) | {
     'gateway/npc300_guidance.py', 'gateway/quest_state.py', 'gateway/npc.py',
     'gateway/pet_revive_scroll.py', 'gateway/consumables.py',
     'gateway/gameplay.py', 'gateway/equipment.py', 'gateway/pet_control.py',
-    'gateway/pet_growth.py', 'gateway/pet_lifecycle.py', 'gateway/pet_revive.py',
+    'gateway/pet_growth.py', 'gateway/pet_lifecycle.py', 'gateway/pet_equipment.py', 'gateway/pet_revive.py',
     'gateway/shop.py', 'gateway/pet_revive_intent.py',
     'gateway/standalone.py', 'gateway/bridge.py',
     'docs/tasks/T1061-npc300-selected-save-contract.md',

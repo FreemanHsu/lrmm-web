@@ -1,0 +1,191 @@
+/* One pocket equip preview and authoritative 85 -> 4E -> BC receipts. */
+(function(root){
+'use strict';
+const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),copy=x=>JSON.parse(JSON.stringify(x));
+const uint=(x,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
+const pos=x=>uint(x)&&x>0,id=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(x);
+const exact=(x,ks)=>obj(x)&&Object.keys(x).length===ks.length&&ks.every(k=>Object.hasOwn(x,k));
+const equal=(a,b)=>a===b||(Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>equal(v,b[i])))||(obj(a)&&obj(b)&&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>Object.hasOwn(b,k)&&equal(a[k],b[k])));
+const array=(x,n,max)=>Array.isArray(x)&&x.length===n&&x.every(v=>uint(v,max));
+const itemKeys=['slot','item','count','option','option_level','duration','synergy','synergy_level'];
+const profileKeys=['item','profile_id','required_level','source_count','duration_type'];
+const fixedKeys=['kind','request_id','epoch','entry_generation','pocket_slot','equipment_slot','bag_slot','source_generation','profile_id','expected_pet','expected_item'];
+const opKeys=[...fixedKeys,'status','inventory_observed','equipment_observed','stats_observed','partial_observed','observations'];
+const observationKeys=['inventory','equipment','stats','rejection'];
+const locked=['pending','unconfirmed','conflict'];
+const labels={pending:'等待背包、装备与宠物属性确认；已发送请求不能撤销。',confirmed:'服务器已确认源物品、穿装结果和宠物统计。',rejected:'服务器拒绝本次穿装，未观察到消费。',unconfirmed:'结果未确认，请同步当前连接核对；不会重发。',conflict:'实际结果冲突，请同步当前连接核对；不会重发。'};
+function validItem(i){return exact(i,itemKeys)&&uint(i.slot,79)&&i.item===3709&&i.count===1&&uint(i.duration,4294967295)&&i.duration>0&&['option','option_level','synergy','synergy_level'].every(k=>i[k]===0)}
+function validProfile(p){return exact(p,profileKeys)&&p.item===3709&&typeof p.profile_id==='string'&&p.profile_id.trim().length>0&&uint(p.required_level,65535)&&p.source_count===1&&p.duration_type===1}
+function validOrigin(p){
+ const o=p?.origin;
+ if(!obj(o)||!uint(o.storage,1)||!uint(o.slot,o.storage===0?2:19)||typeof o.record_hex!=='string'||!/^[0-9a-f]{240}$/.test(o.record_hex)||typeof o.raw_hash!=='string'||!/^[0-9a-f]{64}$/.test(o.raw_hash))return false;
+ // _rows adds raw aliases only when the current address equals the origin.
+ // A converted pocket keeps the actual earlier 67, including its old address.
+ const same=p.storage===o.storage&&p.slot===o.slot;
+ return ['record_hex','raw_hash'].every(k=>(same||Object.hasOwn(p,k))?p[k]===o[k]:true);
+}
+function validPet(p){
+ return obj(p)&&p.storage===1&&uint(p.slot,19)&&pos(p.generation)&&uint(p.projection_revision)&&p.stats_current===true&&p.variant===0&&uint(p.resource,65535)&&p.resource>0&&typeof p.name==='string'&&uint(p.level,65535)&&uint(p.equipment_slots,3)&&array(p.equipment_items,3,65535)&&array(p.equipment_durations,3,4294967295)&&array(p.stats,14,65535)&&p.hp===p.stats[10]&&p.max_hp===p.stats[12]&&p.hp>0&&p.hp<=p.max_hp&&p.stats[11]<=p.stats[13]&&uint(p.synergy,255)&&validOrigin(p);
+}
+function firstEmpty(p){return p.equipment_items.findIndex((item,s)=>s<p.equipment_slots&&item===0&&p.equipment_durations[s]===0)}
+function fixedEqual(a,b){return fixedKeys.every(k=>equal(a[k],b[k]))}
+function advance(old,next){return !old||(fixedEqual(old,next)&&(old.status==='pending'?observationKeys.every(k=>old.observations[k]===null||equal(old.observations[k],next.observations[k])):equal(old,next)))}
+class PetEquipmentUI{
+ constructor(view){
+  this.v=view;this.$=key=>document.getElementById('pet-equipment-'+key);this.serial=0;this.flight=null;this.request=null;this.unknown=false;this.operation=null;this.history=null;this.focus=null;this.receipts=new Map();this.confirming=false;this.clear();
+  this.$('source').onchange=()=>this.choose('source');this.$('target').onchange=()=>this.choose('target');
+  this.$('confirm').onclick=()=>this.confirm();this.$('cancel').onclick=()=>this.cancel();
+ }
+ // Local only. The host supplies a separate, non-recursive other-owner gate.
+ get busy(){return !!(this.flight||this.request||this.unknown||locked.includes(this.operation?.status))}
+ clear(){this.serial++;this.world=null;this.profiles={};this.choice=null;this.source='';this.target='';this.note='等待完整入图与宠物同步。';this.paint()}
+ entryNow(){return typeof this.v.getEntry==='function'?this.v.getEntry():null}
+ identity(){const p=this.world?.player;return p?{name:p.name,type:p.type,entity_id:p.entity_id}:null}
+ context(){return {serial:this.serial,epoch:this.v.live.epoch,stream:this.v.live.generation,entry:this.entry,world:this.world,map:this.world?.map,identity:copy(this.identity())}}
+ current(c){return c.serial===this.serial&&c.epoch===this.v.live.epoch&&c.stream===this.v.live.generation&&c.entry===this.entry&&c.entry===this.entryNow()&&c.world===this.world&&c.map===this.world?.map&&equal(c.identity,this.identity())}
+ gate(ignoreOwn=false){
+  const other=typeof this.v.externalBusy!=='function'||this.v.externalBusy()!==false;
+  const w=this.world,p=w?.player;
+  if(this.v.live.ready!==true||!w||this.boundEpoch!==this.v.live.epoch||this.boundStream!==this.v.live.generation||!pos(this.entry)||this.entryNow()!==this.entry||w.pets_snapshot_complete!==true||w.skills_snapshot_complete!==true||!obj(w.inventory?.pocket)||!obj(w.inventory?.equipment)||!obj(w.pets)||typeof p?.name!=='string'||!p.name||!uint(p.type,255)||!uint(p.entity_id,65535))return '等待完整入图、角色与来源同步。';
+  if(!uint(p.hp,65535)||!uint(p.max_hp,65535)||!p.hp||p.hp>p.max_hp||p.status===1)return '角色当前无法操作。';
+  if((!ignoreOwn&&this.busy)||other||this.v.live.pending?.size)return '请等待当前操作完成或同步未确认结果。';
+  return '';
+ }
+ profile(){const p=this.profiles?.['3709'];return validProfile(p)?p:null}
+ sourceReason(i){if(!this.profile())return '缺少可信穿装能力';return validItem(i)?'':'仅支持当前普通3709单件及正的实际时长'}
+ targetReason(p){
+  if(!validPet(p))return '等待当前完整、存活的口袋宠物来源';
+  const profile=this.profile();if(!profile)return '缺少可信穿装能力';
+  if(p.level<profile.required_level)return `需要宠物等级 ${profile.required_level}`;
+  if(!p.equipment_slots)return '尚未开放装备槽';
+  if(firstEmpty(p)<0)return '开放装备槽已满或时长未清空';
+  return '';
+ }
+ candidate(source=this.source,target=this.target){
+  if(!/^(?:[0-9]|[1-7][0-9])$/.test(source)||! /^(?:[0-9]|1[0-9])$/.test(target))return null;
+  const i=this.world?.inventory?.pocket?.[source],p=this.world?.pets?.[`1:${target}`];
+  if(this.sourceReason(i)||this.targetReason(p)||i.slot!==Number(source)||p.slot!==Number(target))return null;
+  return {item:i,pet:p,profile:this.profile(),equipment_slot:firstEmpty(p),player:this.world.player};
+ }
+ choiceValid(c=this.choice){return !!c&&this.current(c)&&equal(c.data,this.candidate(c.source,c.target))}
+ choose(kind){
+  this[kind]=this.$(kind).value;this.choice=null;this.note='';
+  if(!this.gate()){
+   const data=this.candidate();if(data)this.choice={...this.context(),source:this.source,target:this.target,data:copy(data)};
+  }
+  this.paint();
+ }
+ cancel(){this.choice=null;this.source='';this.target='';this.note=this.busy?'已隐藏预览；已发送请求不能取消，仍等待服务器结果。':'已取消预览，未发送请求。';this.paint()}
+ validOperation(op,epoch=this.v.live.epoch){
+  if(!obj(op)||!exact(op,Object.hasOwn(op,'prior_session')?[...opKeys,'prior_session']:opKeys)||(Object.hasOwn(op,'prior_session')&&op.prior_session!==true)||op.kind!=='pet_equipment'||!id(op.request_id)||!uint(op.epoch)||op.epoch!==epoch||!pos(op.entry_generation)||!uint(op.pocket_slot,19)||!uint(op.equipment_slot,2)||!uint(op.bag_slot,79)||!pos(op.source_generation)||typeof op.profile_id!=='string'||!op.profile_id.trim()||!validItem(op.expected_item)||!validPet(op.expected_pet)||op.expected_item.slot!==op.bag_slot||op.expected_pet.slot!==op.pocket_slot||op.expected_pet.generation!==op.source_generation||firstEmpty(op.expected_pet)!==op.equipment_slot||!Object.hasOwn(labels,op.status)||!['inventory_observed','equipment_observed','stats_observed','partial_observed'].every(k=>typeof op[k]==='boolean')||!exact(op.observations,observationKeys))return false;
+  const o=op.observations,i=o.inventory,e=o.equipment,s=o.stats,r=o.rejection;
+  if(i!==null&&(!exact(i,['sequence','source_after'])||!uint(i.sequence)||i.source_after!==null))return false;
+  if(e!==null&&(!exact(e,['sequence','item','duration'])||!uint(e.sequence)||e.item!==op.expected_item.item||e.duration!==op.expected_item.duration))return false;
+  if(s!==null&&(!exact(s,['sequence','stats','synergy'])||!uint(s.sequence)||!array(s.stats,14,65535)||!uint(s.synergy,255)))return false;
+  if(r!==null&&(!exact(r,['sequence','kind','code'])||!uint(r.sequence)||!uint(r.kind,255)||!uint(r.code,255)))return false;
+  if(op.inventory_observed!==(i!==null)||op.equipment_observed!==(e!==null)||op.stats_observed!==(s!==null)||e&&(!i||i.sequence>=e.sequence)||s&&(!e||e.sequence>=s.sequence))return false;
+  const seen=i!==null||e!==null||s!==null;
+  if(op.partial_observed!==(seen&&op.status!=='confirmed'))return false;
+  if(op.status==='pending'&&(r!==null||s!==null))return false;
+  if(op.status==='confirmed'&&(!i||!e||!s||r!==null))return false;
+  if(op.status==='rejected'&&(seen||!r||r.kind!==1||![1,2,255].includes(r.code)))return false;
+  return true;
+ }
+ applyOperation(op){
+  if(!this.validOperation(op)||op.prior_session===true||op.entry_generation!==this.entry||(this.focus&&op.request_id!==this.focus)||this.request&&!fixedEqual(this.request,op)||!advance(this.operation,op)||!advance(this.receipts.get(op.request_id),op))return false;
+  this.focus=op.request_id;this.operation=copy(op);this.receipts.set(op.request_id,copy(op));this.choice=null;this.source='';this.target='';this.note='';this.unknown=false;
+  if(op.status!=='pending'){this.request=null;if(this.flight?.request_id===op.request_id)this.flight=null}
+  return true;
+ }
+ sync(state){
+  if(!obj(state)||state.epoch!==this.v.live.epoch||!uint(state.epoch))return;
+  const newEntry=this.boundEpoch!==state.epoch||pos(state.entry_generation)&&pos(this.entry)&&state.entry_generation!==this.entry;
+  this.serial++;this.boundEpoch=state.epoch;this.boundStream=this.v.live.generation;this.entry=state.entry_generation;this.world=state.world;this.choice=null;this.source='';this.target='';this.note='';
+  const cap=state.pet_equipment_capabilities;
+  this.profiles=exact(cap,['items'])&&obj(cap.items)&&Object.entries(cap.items).every(([key,p])=>key==='3709'&&validProfile(p))?copy(cap.items):{};
+  if(newEntry){this.flight=null;this.request=null;this.unknown=false;this.operation=null;this.history=null;this.focus=null;this.receipts.clear()}
+  const rows=state.pet_equipment_operations;
+  let own=false;
+  if(Array.isArray(rows)&&rows.length<=256&&rows.every(r=>this.validOperation(r)&&r.prior_session!==true&&r.entry_generation===this.entry)&&new Set(rows.map(r=>r.request_id)).size===rows.length){
+   for(const row of rows){const old=this.receipts.get(row.request_id);if(advance(old,row))this.receipts.set(row.request_id,copy(row))}
+   const match=this.focus&&rows.find(r=>r.request_id===this.focus);if(match)own=this.applyOperation(match);
+  }
+  const op=state.pet_equipment_operation;
+  if(op?.prior_session===true){if(this.validOperation(op,op.epoch)&&op.status!=='pending'&&(op.epoch<state.epoch||op.epoch===state.epoch&&op.entry_generation<this.entry))this.history=copy(op)}
+  else if(op&&!own)this.applyOperation(op);
+  this.paint();
+ }
+ event(event){
+  if(!obj(event)||event.epoch!==undefined&&event.epoch!==this.v.live.epoch||this.boundStream!==this.v.live.generation)return;
+  if(event.type==='phase'&&event.phase!=='online'){this.clear();return}
+  if(!this.world||this.boundEpoch!==this.v.live.epoch||this.entry!==this.entryNow())return;
+  if(event.type==='pet_equipment_operation'&&event.epoch===this.v.live.epoch)this.applyOperation(event.operation);
+  this.paint();
+ }
+ async confirm(){
+  if(this.confirming)return;this.confirming=true;
+  let token=null;
+  try{
+   this.paint();if(this.gate()||!this.choiceValid())return;
+   const c=this.choice,rid=crypto.randomUUID();
+   if(!id(rid)||this.gate()||!this.choiceValid(c))return;
+   const d=c.data,body={epoch:c.epoch,entry_generation:c.entry,request_id:rid,pocket_slot:d.pet.slot,equipment_slot:d.equipment_slot,bag_slot:d.item.slot,expected_pet:copy(d.pet),expected_item:copy(d.item)};
+   token={...c,request_id:rid};
+   const previous=this.operation,previousFocus=this.focus;
+   this.request={kind:'pet_equipment',...copy(body),source_generation:d.pet.generation,profile_id:d.profile.profile_id};
+   this.flight=token;this.operation=null;this.focus=rid;this.unknown=false;this.choice=null;this.source='';this.target='';this.note='正在提交一次穿装，等待服务器结果。';this.paint();
+   // Rendering/host getters can synchronously change eligibility. No await here.
+   if(this.gate(true)||this.flight!==token||this.request?.request_id!==rid||this.operation||this.unknown||!this.current(token)||!this.choiceValid(c)){
+    if(this.flight===token){this.flight=null;this.request=null;this.operation=previous;this.focus=previousFocus;this.note='来源或共同状态已变化，未发送请求。';this.paint()}
+    return;
+   }
+   try{
+    this.confirming=false;
+    const result=await this.v.live.post('/api/pets/equipment/equip',body);
+    if(!this.current(token)||this.request?.request_id!==rid)return;
+    if(!this.applyOperation(result)&&!this.operation){this.unknown=true;this.note='请求已返回，完整结果仍待同步；不会重发。'}
+   }catch(error){
+    if(!this.current(token)||this.request?.request_id!==rid)return;
+    if(error?.serverRejected&&!this.operation){this.request=null;this.focus=previousFocus;this.operation=previous;this.note='网关未提交穿装：'+String(error.message||'请求被拒绝')}
+    else{this.unknown=true;this.note='穿装结果未明，请同步当前连接核对；不会重发。'}
+   }
+  }finally{
+   this.confirming=false;
+   if(token&&this.flight===token)this.flight=null;
+   if(token&&this.current(token))this.paint();
+  }
+ }
+ itemName(item){return typeof this.v.itemName==='function'?String(this.v.itemName(item)):`物品 ${item}`}
+ describe(op){
+  const o=op.observations,progress=`背包物品 ${o.inventory?'已确认':'待确认'} → 宠物装备 ${o.equipment?'已确认':'待确认'} → 宠物属性 ${o.stats?'已同步':'待同步'}`;
+  return `口袋 ${op.pocket_slot} · 装备槽 ${op.equipment_slot} · ${this.itemName(op.expected_item.item)} · ${labels[op.status]} ${progress}`+(o.rejection?` 服务器提示 kind=${o.rejection.kind} code=${o.rejection.code}。`:'');
+ }
+ paint(){
+  if(this.choice&&!this.choiceValid()){this.choice=null;this.source='';this.target='';this.note='完整来源、角色或连接已变化，请重新选择。'}
+  const option=(value,text,disabled=false)=>{const n=document.createElement('option');n.value=value;n.textContent=text;n.disabled=disabled;return n};
+  const sources=[],targets=[];
+  for(let slot=0;slot<80;slot++){
+   const i=this.world?.inventory?.pocket?.[slot];if(!obj(i))continue;
+   const reason=i.slot===slot?this.sourceReason(i):'源槽位不一致';
+   sources.push(option(String(slot),`背包 ${slot} · ${this.itemName(i.item)} × ${i.count} · 实际时长 ${i.duration}${reason?' · '+reason:''}`,!!reason));
+  }
+  for(let slot=0;slot<20;slot++){
+   const p=this.world?.pets?.[`1:${slot}`];if(!obj(p))continue;
+   const reason=p.slot===slot?this.targetReason(p):'宠物槽位不一致';
+   targets.push(option(String(slot),`口袋 ${slot} · ${String(p.name||'未命名宠物')}${reason?' · '+reason:' · 首空装备槽 '+firstEmpty(p)}`,!!reason));
+  }
+  const gate=this.gate();
+  this.$('source').replaceChildren(option('','请选择一件背包宠物装备…'),...sources);this.$('source').value=this.source;this.$('source').disabled=!!gate||!sources.length;
+  this.$('target').replaceChildren(option('','请选择当前口袋宠物…'),...targets);this.$('target').value=this.target;this.$('target').disabled=!!gate||!targets.length;
+  const c=this.choice;
+  this.$('preview').textContent=c?`背包 ${c.data.item.slot} · ${this.itemName(c.data.item.item)} × 1 · 实际时长 ${c.data.item.duration} → ${c.data.pet.name}（口袋 ${c.data.pet.slot}）首空装备槽 ${c.data.equipment_slot}。确认后等待背包、装备与宠物属性确认，不自动替换或脱下。`:'选择单件装备与口袋宠物，核对首空槽后确认一次。';
+  this.$('confirm').disabled=!!gate||!c;this.$('cancel').disabled=!c&&!this.source&&!this.target;
+  this.$('status').textContent=[this.operation?this.describe(this.operation):this.request?'已提交，等待本次请求的服务器收据；不会重发。':'',this.note,gate].filter(Boolean).join(' ');
+  const receiptNodes=[];
+  if(this.history){const n=document.createElement('div');n.textContent='上次历史（不确认本次操作）：'+this.describe(this.history);receiptNodes.push(n)}
+  for(const op of this.receipts.values()){const n=document.createElement('div');n.textContent=`请求 ${op.request_id}：`+this.describe(op);receiptNodes.push(n)}
+  this.$('receipts').replaceChildren(...receiptNodes);
+ }
+}
+root.PetEquipmentUI=PetEquipmentUI;
+})(window);
