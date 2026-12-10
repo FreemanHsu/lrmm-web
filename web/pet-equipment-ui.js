@@ -16,9 +16,16 @@ const locked=['pending','unconfirmed','conflict'];
 const labels={pending:'等待背包、装备与宠物属性确认；已发送请求不能撤销。',confirmed:'服务器已确认源物品、穿装结果和宠物统计。',rejected:'服务器拒绝本次穿装，未观察到消费。',unconfirmed:'结果未确认，请同步当前连接核对；不会重发。',conflict:'实际结果冲突，请同步当前连接核对；不会重发。'};
 function validItem(i){return exact(i,itemKeys)&&uint(i.slot,79)&&i.item===3709&&i.count===1&&uint(i.duration,4294967295)&&i.duration>0&&['option','option_level','synergy','synergy_level'].every(k=>i[k]===0)}
 function validProfile(p){return exact(p,profileKeys)&&p.item===3709&&typeof p.profile_id==='string'&&p.profile_id.trim().length>0&&uint(p.required_level,65535)&&p.source_count===1&&p.duration_type===1}
-function validPet(p){
+function validOrigin(p){
  const o=p?.origin;
- return obj(p)&&p.storage===1&&uint(p.slot,19)&&pos(p.generation)&&uint(p.projection_revision)&&p.stats_current===true&&p.variant===0&&uint(p.resource,65535)&&p.resource>0&&typeof p.name==='string'&&uint(p.level,65535)&&uint(p.equipment_slots,3)&&array(p.equipment_items,3,65535)&&array(p.equipment_durations,3,4294967295)&&array(p.stats,14,65535)&&p.hp===p.stats[10]&&p.max_hp===p.stats[12]&&p.hp>0&&p.hp<=p.max_hp&&p.stats[11]<=p.stats[13]&&uint(p.synergy,255)&&obj(o)&&o.storage===1&&o.slot===p.slot&&typeof o.record_hex==='string'&&/^[0-9a-f]{240}$/.test(o.record_hex)&&typeof o.raw_hash==='string'&&/^[0-9a-f]{64}$/.test(o.raw_hash)&&p.record_hex===o.record_hex&&p.raw_hash===o.raw_hash;
+ if(!obj(o)||!uint(o.storage,1)||!uint(o.slot,o.storage===0?2:19)||typeof o.record_hex!=='string'||!/^[0-9a-f]{240}$/.test(o.record_hex)||typeof o.raw_hash!=='string'||!/^[0-9a-f]{64}$/.test(o.raw_hash))return false;
+ // _rows adds raw aliases only when the current address equals the origin.
+ // A converted pocket keeps the actual earlier 67, including its old address.
+ const same=p.storage===o.storage&&p.slot===o.slot;
+ return ['record_hex','raw_hash'].every(k=>(same||Object.hasOwn(p,k))?p[k]===o[k]:true);
+}
+function validPet(p){
+ return obj(p)&&p.storage===1&&uint(p.slot,19)&&pos(p.generation)&&uint(p.projection_revision)&&p.stats_current===true&&p.variant===0&&uint(p.resource,65535)&&p.resource>0&&typeof p.name==='string'&&uint(p.level,65535)&&uint(p.equipment_slots,3)&&array(p.equipment_items,3,65535)&&array(p.equipment_durations,3,4294967295)&&array(p.stats,14,65535)&&p.hp===p.stats[10]&&p.max_hp===p.stats[12]&&p.hp>0&&p.hp<=p.max_hp&&p.stats[11]<=p.stats[13]&&uint(p.synergy,255)&&validOrigin(p);
 }
 function firstEmpty(p){return p.equipment_items.findIndex((item,s)=>s<p.equipment_slots&&item===0&&p.equipment_durations[s]===0)}
 function fixedEqual(a,b){return fixedKeys.every(k=>equal(a[k],b[k]))}
