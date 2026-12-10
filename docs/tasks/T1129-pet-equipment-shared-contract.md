@@ -94,3 +94,5 @@ T1130 e14cfac5→ec499151、T1131 ba31f382→150e55c1、T1132 a265520a/346e738d�
 T1134公共独审已完成无新阻塞：实际MRO/Connection两探针及真实JS原型/根gate/SSE有限断言通过，源SHA稳定；临时JS探针缺shared字段的原失败保留，非产品故障，见evidence/t1134-pet-equipment-root-review。当前自有网关仍加载9f74c741，本批无角色登录或4F、资产动作。完整回归正在运行，后续fresh加载/实际流程继续，不能据本记录标完整客户端完成。
 
 完整默认第一轮：8184项运行、1 failure/1 error/7显式skip，执行源1772项SHA全程稳定，原整轮失败保留evidence/t1129-default-failed01。两处为新增覆盖后的旧验证约束：test_equipment_session仍将BC10当未知且允许错误角色布局，现在unknown边界改4/9/30/255，另测10/29错误长度原子拒绝且不污染角色；check_npc300_guidance_save导入的PetLifecycle新增codec依赖，SOURCE_NAMES补精确gateway/pet_equipment.py。未为测试放宽产品解析。38项相关复验通过，后续JS尚未在原set-e命令执行，重新运行完整默认组。尾部mock浏览器失败JSON属于原cleanup测试，不是本次实际Chrome故障。
+
+固定51e2f0e6默认第二轮：8185项运行、7明确skip；后续JS/地图/画布exit0，1772执行源SHA稳定，可选原资源JS检查的skip也不计通过。记录evidence/t1129-default-51e2f0e6。T1136已按fresh独占离线核验正常替换自有旧网关，211后端/274缓存/34HTTP核同、offline787、零游戏POST，部署操作权released；不把加载当首次实服穿装。T1137继续组合既有正常登录/刷新/恢复流程，原角色资产与活动宠生命保存债务不变。
