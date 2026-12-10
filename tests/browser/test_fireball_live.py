@@ -255,10 +255,17 @@ def ensure_monster_visibility(x, state):
             state=x.state()
     raise AssertionError('Survey exhausted')
 
-def approach_visible_monster(x, s, *, walker=None):
+def approach_visible_monster(x, s, *, walker=None, resources=None):
     """One bounded current-entity approach; callers retain recovery/asset policy."""
+    if resources is not None:
+        require(type(resources) is tuple and len(resources)>0 and all(type(v) is int and 1<=v<=65535 for v in resources) and len(set(resources))==len(resources),
+                'Explicit resources require a nonempty unique tuple of true integers1..65535')
     p=x.page
     entities=[e for e in s['world']['entities'].values() if e.get('kind')==4 and e.get('status')!=1 and e.get('hp',0)>0]
+    if resources is not None:
+        entities=[e for e in entities if type(e.get('resource')) is int and e['resource'] in resources]
+        require(entities,'No current visible monster in explicit resource scope; no approach')
+    # The returned goal is a navigation hint only; callers must rebind any attack.
     goal=p.evaluate('''entities=>{
       const w=worldPreview,from=w.sim.player.cell,options=[];
       for(const e of entities){const [tx,ty]=e.cell;

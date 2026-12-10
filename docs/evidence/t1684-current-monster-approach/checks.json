@@ -1,0 +1,9 @@
+{
+  "status": "finite_optional_resource_filter_verified",
+  "tests_run": 14,
+  "default_function_ast_unchanged_except_new_kw_and_guards": true,
+  "other_code_ast_unchanged": true,
+  "public_base_sha256": "d7f983af7d604524849ca17721ac02077675bcd741ed0017f6d4a340658afba8",
+  "candidate_sha256": "99ba301c33bab1c955aa893b06864c79f91b61d681ea0790762fe838c8091056",
+  "actual_game_executed": false
+}

@@ -1,0 +1,79 @@
+--- a/tests/browser/test_fireball_live.py
++++ b/tests/browser/test_fireball_live.py
+@@ -255,10 +255,17 @@
+             state=x.state()
+     raise AssertionError('Survey exhausted')
+ 
+-def approach_visible_monster(x, s, *, walker=None):
++def approach_visible_monster(x, s, *, walker=None, resources=None):
+     """One bounded current-entity approach; callers retain recovery/asset policy."""
++    if resources is not None:
++        require(type(resources) is tuple and len(resources)>0 and all(type(v) is int and 1<=v<=65535 for v in resources) and len(set(resources))==len(resources),
++                'Explicit resources require a nonempty unique tuple of true integers1..65535')
+     p=x.page
+     entities=[e for e in s['world']['entities'].values() if e.get('kind')==4 and e.get('status')!=1 and e.get('hp',0)>0]
++    if resources is not None:
++        entities=[e for e in entities if type(e.get('resource')) is int and e['resource'] in resources]
++        require(entities,'No current visible monster in explicit resource scope; no approach')
++    # The returned goal is a navigation hint only; callers must rebind any attack.
+     goal=p.evaluate('''entities=>{
+       const w=worldPreview,from=w.sim.player.cell,options=[];
+       for(const e of entities){const [tx,ty]=e.cell;
+--- /dev/null
++++ b/tests/unit/test_fireball_approach_resources.py
+@@ -0,0 +1,55 @@
++"""Pure current-entity resource filter; no browser/game or future target claim."""
++import _paths
++import sys,unittest
++from pathlib import Path
++from copy import deepcopy
++from types import SimpleNamespace
++from unittest.mock import Mock,patch
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'browser'))
++import test_fireball_live as driver
++
++class ApproachResourcesTests(unittest.TestCase):
++    def fixture(self):
++        rows=[dict(key='4:'+str(i),kind=4,resource=r,status=0,hp=10,cell=[10+i,10])for i,r in enumerate((1,197,2,197),1)]
++        s=dict(world=dict(entities={e['key']:e for e in rows}))
++        x=SimpleNamespace(page=Mock(),report={},save=Mock(),write=Mock())
++        x.page.evaluate.return_value=dict(cell=[12,10],key='4:2',length=3)
++        return x,s,Mock(return_value=s)
++    def test_default_none_keeps_original_entities_and_output(self):
++        x,s,walker=self.fixture();before=deepcopy(s)
++        result=driver.approach_visible_monster(x,s,walker=walker)
++        self.assertIs(result,s);self.assertEqual(x.page.evaluate.call_args.args[1],list(s['world']['entities'].values()))
++        self.assertEqual(x.report,{'approach_hint':{'cell':[12,10],'key':'4:2','length':3}})
++        walker.assert_called_once_with(x,[12,10],limit=4);x.write.assert_not_called();self.assertEqual(s,before)
++    def test_only_actual_current197_rows_reach_unchanged_planner(self):
++        x,s,walker=self.fixture();before=deepcopy(s)
++        self.assertIs(driver.approach_visible_monster(x,s,walker=walker,resources=(197,)),s)
++        selected=x.page.evaluate.call_args.args[1]
++        self.assertEqual([e['key']for e in selected],['4:2','4:4'])
++        self.assertIs(selected[0],s['world']['entities']['4:2']);self.assertEqual(s,before)
++        walker.assert_called_once_with(x,[12,10],limit=4)
++    def test_invalid_scope_rejected_before_any_page_or_walker(self):
++        for resources in ((),[],[197],197,'197',(True,),(197,False),(0,),(-1,),(65536,),(197.0,),(197,197),({'x':1},)):
++            with self.subTest(resources=resources):
++                x,s,walker=self.fixture()
++                with self.assertRaisesRegex(AssertionError,'Explicit resources'):driver.approach_visible_monster(x,s,walker=walker,resources=resources)
++                x.page.evaluate.assert_not_called();walker.assert_not_called();x.save.assert_not_called();x.write.assert_not_called();self.assertEqual(x.report,{})
++    def test_no_matching_living_current_monster_does_not_send(self):
++        x,s,walker=self.fixture();s['world']['entities']['4:2']['status']=1;s['world']['entities']['4:4']['hp']=0
++        with self.assertRaisesRegex(AssertionError,'No current visible'):driver.approach_visible_monster(x,s,walker=walker,resources=(197,))
++        x.page.evaluate.assert_not_called();walker.assert_not_called();x.write.assert_not_called();self.assertEqual(x.report,{})
++    def test_stalled_native_planner_does_not_walk_or_publish_hint(self):
++        x,s,walker=self.fixture();x.page.evaluate.return_value=None
++        with self.assertRaisesRegex(AssertionError,'No bounded approach'):driver.approach_visible_monster(x,s,walker=walker,resources=(197,))
++        walker.assert_not_called();x.save.assert_not_called();x.write.assert_not_called();self.assertEqual(x.report,{})
++    def test_resource_bounds_and_bool_entity_not_aliased_to_one(self):
++        x,s,walker=self.fixture();s['world']['entities']['4:1']['resource']=True;s['world']['entities']['4:2']['resource']=65535
++        driver.approach_visible_monster(x,s,walker=walker,resources=(1,65535))
++        self.assertEqual([e['key']for e in x.page.evaluate.call_args.args[1]],['4:2'])
++    def test_default_walker_is_preserved(self):
++        x,s,unused=self.fixture()
++        with patch.object(driver,'walk',return_value=s)as walker:
++            self.assertIs(driver.approach_visible_monster(x,s,resources=(197,)),s)
++            walker.assert_called_once_with(x,[12,10],limit=4)
++
++if __name__=='__main__':unittest.main()

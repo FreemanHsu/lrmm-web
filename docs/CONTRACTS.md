@@ -20,6 +20,8 @@
 
 T1668显式023接口覆盖旧003硬编码范围描述，默认003不变；`map_id='023'`仅当前197/六口袋准备，贯穿GrowthAssets、MotionLedger、GrowthBudget与run_growth_once，checkpoint继承map。root arm/dispatch同用candidate_for('023')。map113的023单程模式强制完整asset_check，独立CLI不能认证；T1666的Route023Assets已接完整原包/资产守卫，默认023终点不可动，显式allow_terminal_interior仅普通内侧，共用140/1800；它不承担认证，实测另验，不由合成控制桩授权。见[T1668](tasks/T1668-map023-growth-integration.md)。T1675仅023模式允许每图最多一次单owner规划侧移，要求首步原双路径及预测第二段严格进度；预测不发送，实际下一步重新读当前状态，原140/1800不变，见[T1675](tasks/T1675-bounded-route-detour.md)。
 
+T1684 `approach_visible_monster(..., resources=None)`默认保持；显式非空唯一真int tuple只筛当前实体（023用`(197,)`），原24格/17点goal/双native及最多4普通步不变。hint不能作为攻击绑定，无合格当前实体/路径零移动。见[evidence](evidence/t1684-current-monster-approach/ROOT-REVIEW.md)。
+
 ## T1589 完成态地图范围（当前有效）
 
 公共owner_pet_asset_scope/reentry复用冻结纯库，资产范围仅057/003，原66地图及完整保护字段仍核同。owner_pet_positive_target新增map_id默认057；所有现施法默认保持057。CompletedOwnerPetAssets._adopt明确completed=True，使只读已完成结果桥可用于003；该模式observe必须cast=None，不能授权新施法。替代旧公共helper对var1413/1417直接导入；历史var与执行证据不改。来源t1589-completed-map-scope。
