@@ -1,0 +1,42 @@
+{
+  "REVIEW.md": {
+    "bytes": 4387,
+    "sha256": "0639b7f9d1b38123d3421bd1a4bf781d023ebf7cfa979c4c4fa881f0627fc688"
+  },
+  "binding-requirements.json": {
+    "bytes": 1095,
+    "sha256": "60440f1566094d8d8311acb40bc97e03296f0babb4c81620f14ef9e82dd2fe92"
+  },
+  "expected-rows.json": {
+    "bytes": 5,
+    "sha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed"
+  },
+  "expected-template.json": {
+    "bytes": 244,
+    "sha256": "9468a3a5daedfb6633c4cce9cb78626c9c7ac5c3471513c2357fd7e61b79f42e"
+  },
+  "query.sql": {
+    "bytes": 1590,
+    "sha256": "e40690ab9da6040c4151e9d355a2c6900f2f31e1844ecc7dafb3be1de3f7445d"
+  },
+  "schema.json": {
+    "bytes": 2622,
+    "sha256": "8dd21e8f338b2cec88da5214e6eeb3346ec28303350b03ed245652ce0ed05a4f"
+  },
+  "selected_save_draft.py": {
+    "bytes": 3877,
+    "sha256": "388a580378aca636437841a50329cf8ca242d55448291d257baa4a996e83962a"
+  },
+  "source-sha256.json": {
+    "bytes": 915,
+    "sha256": "5884a456c7a3430ba374dd37cbd2fb3b9a4a55cc6787a8f8541c832e141a1570"
+  },
+  "test-01.log": {
+    "bytes": 538,
+    "sha256": "8e941a194125d4c22303fc56e79828403fd0f85b15c7ba680726fbde6d9b8b88"
+  },
+  "test_draft.py": {
+    "bytes": 4177,
+    "sha256": "ce2670840d2aeb0cdcc5cf895c6aad8b407fb4d03d2caef5ab8ff3a299a2d615"
+  }
+}

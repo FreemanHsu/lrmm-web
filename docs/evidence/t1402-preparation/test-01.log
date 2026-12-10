@@ -1,0 +1,9 @@
+test_full_row_and_absence_fields (__main__.DraftTests.test_full_row_and_absence_fields) ... ok
+test_shape_and_true_int_rejections (__main__.DraftTests.test_shape_and_true_int_rejections) ... ok
+test_unbound_fixed_query_and_minimal_807_delta (__main__.DraftTests.test_unbound_fixed_query_and_minimal_807_delta) ... ok
+test_unbound_or_invalid_expected_and_isolation (__main__.DraftTests.test_unbound_or_invalid_expected_and_isolation) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+OK

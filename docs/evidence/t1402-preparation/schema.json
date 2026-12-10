@@ -1,0 +1,142 @@
+{
+  "status": "unbound_no_actual808_result",
+  "row_count": 1,
+  "column_count": 24,
+  "sql_limit": 2,
+  "columns": [
+    {
+      "ordinal": 1,
+      "name": "owner_id",
+      "type": "exact_integer"
+    },
+    {
+      "ordinal": 2,
+      "name": "hero_order",
+      "type": "exact_integer"
+    },
+    {
+      "ordinal": 3,
+      "name": "hero_type",
+      "type": "exact_integer"
+    },
+    {
+      "ordinal": 4,
+      "name": "hair_color",
+      "type": "exact_integer"
+    },
+    {
+      "ordinal": 5,
+      "name": "gold",
+      "type": "exact_integer"
+    },
+    {
+      "ordinal": 6,
+      "name": "hero_rows",
+      "type": "exact_integer"
+    },
+    {
+      "ordinal": 7,
+      "name": "socket_type",
+      "type": "exact_integer"
+    },
+    {
+      "ordinal": 8,
+      "name": "slot",
+      "type": "exact_integer"
+    },
+    {
+      "ordinal": 9,
+      "name": "item",
+      "type": "exact_integer"
+    },
+    {
+      "ordinal": 10,
+      "name": "count",
+      "type": "exact_integer"
+    },
+    {
+      "ordinal": 11,
+      "name": "option",
+      "type": "exact_integer"
+    },
+    {
+      "ordinal": 12,
+      "name": "option_level",
+      "type": "exact_integer"
+    },
+    {
+      "ordinal": 13,
+      "name": "duration",
+      "type": "exact_integer"
+    },
+    {
+      "ordinal": 14,
+      "name": "synergy",
+      "type": "exact_integer"
+    },
+    {
+      "ordinal": 15,
+      "name": "synergy_level",
+      "type": "exact_integer"
+    },
+    {
+      "ordinal": 16,
+      "name": "slot_rows",
+      "type": "exact_integer"
+    },
+    {
+      "ordinal": 17,
+      "name": "item8326_rows",
+      "type": "exact_integer"
+    },
+    {
+      "ordinal": 18,
+      "name": "item8326_count",
+      "type": "exact_integer"
+    },
+    {
+      "ordinal": 19,
+      "name": "item808_rows",
+      "type": "exact_integer"
+    },
+    {
+      "ordinal": 20,
+      "name": "item808_count",
+      "type": "exact_integer"
+    },
+    {
+      "ordinal": 21,
+      "name": "consumed_slot",
+      "type": "exact_integer"
+    },
+    {
+      "ordinal": 22,
+      "name": "consumed_slot_rows",
+      "type": "exact_integer"
+    },
+    {
+      "ordinal": 23,
+      "name": "item807_rows",
+      "type": "exact_integer"
+    },
+    {
+      "ordinal": 24,
+      "name": "item807_count",
+      "type": "exact_integer"
+    }
+  ],
+  "fixed_identity": {
+    "owner_id": 1,
+    "hero_order": 2,
+    "hero_type": 0,
+    "binary_name": "1707120702"
+  },
+  "fixed_hair_color": 22176,
+  "unbound_fields": [
+    "final_gold",
+    "source_slot",
+    "protected8326"
+  ],
+  "actual808_expected_bound": false,
+  "actual_query_executed": false
+}
