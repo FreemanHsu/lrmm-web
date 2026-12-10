@@ -9,14 +9,15 @@ const EVASION_PROFILE={...PROFILE,profile_id:'refined-evasion-stone-877-v1',mate
 const STRENGTH_PROFILE={...PROFILE,profile_id:'refined-strength-stone-878-v1',material_item:878,option:8};
 const AGILITY_PROFILE={...PROFILE,profile_id:'refined-agility-stone-879-v1',material_item:879,option:16};
 const ACCURACY_PROFILE={...PROFILE,profile_id:'refined-accuracy-stone-880-v1',material_item:880,option:32};
-const PROFILES=[PROFILE,RANDOM_PROFILE,UPGRADE_PROFILE,ATTACK_PROFILE,EVASION_PROFILE,STRENGTH_PROFILE,AGILITY_PROFILE,ACCURACY_PROFILE];
+const WISDOM_PROFILE={...PROFILE,profile_id:'refined-wisdom-stone-881-v1',material_item:881,option:64};
+const PROFILES=[PROFILE,RANDOM_PROFILE,UPGRADE_PROFILE,ATTACK_PROFILE,EVASION_PROFILE,STRENGTH_PROFILE,AGILITY_PROFILE,ACCURACY_PROFILE,WISDOM_PROFILE];
 const SOURCE=['slot','item','count','option','option_level','duration','synergy','synergy_level'];
 const copy=x=>x==null?null:JSON.parse(JSON.stringify(x));
 const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const int=(x,max=65535)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
 const exact=(x,keys)=>object(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const sameSource=(a,b)=>exact(a,SOURCE)&&exact(b,SOURCE)&&SOURCE.every(k=>a[k]===b[k]);
-const source=(s,material=false,materialItem=875)=>exact(s,SOURCE)&&SOURCE.every(k=>int(s[k]))&&int(s.slot,79)&&['duration','synergy','synergy_level'].every(k=>s[k]===0)&&(material?[875,311,319,876,877,878,879,880].includes(s.item)&&s.count>=1&&s.count<=999&&s.option===0&&s.option_level===0:s.count===1&&(materialItem===319?s.item===201&&s.option===1&&s.option_level===1:[875,311,876,877,878,879,880].includes(materialItem)&&[201,5910].includes(s.item)&&s.option===0&&s.option_level===0));
+const source=(s,material=false,materialItem=875)=>exact(s,SOURCE)&&SOURCE.every(k=>int(s[k]))&&int(s.slot,79)&&['duration','synergy','synergy_level'].every(k=>s[k]===0)&&(material?[875,311,319,876,877,878,879,880,881].includes(s.item)&&s.count>=1&&s.count<=999&&s.option===0&&s.option_level===0:s.count===1&&(materialItem===319?s.item===201&&s.option===1&&s.option_level===1:[875,311,876,877,878,879,880,881].includes(materialItem)&&[201,5910].includes(s.item)&&s.option===0&&s.option_level===0));
 const profile=p=>PROFILES.some(expected=>exact(p,Object.keys(expected))&&Object.keys(expected).every(k=>k==='target_items'?Array.isArray(p[k])&&p[k].length===expected[k].length&&expected[k].every((item,i)=>item===p[k][i]):p[k]===expected[k]));
 const settled=op=>!!op&&['confirmed','rejected'].includes(op.status);
 const labels={pending:'已提交附加属性请求，等待服务器确认材料、目标与结果；发送后不能撤销。',confirmed:'服务器已确认消耗 1 件材料并添加目标附加属性。',rejected:'服务器拒绝此次附加属性操作，未确认任何材料或目标变化。',unconfirmed:'附加属性结果未确认，请同步当前连接核对；不会自动重发。',conflict:'附加属性结果存在差异，请同步当前连接核对；不会自动重发。'};
@@ -53,7 +54,7 @@ class EquipmentEnchantUI {
  getProfile(item=this.materialChoice?.record.item??875){
   if(item===875)return profile(this.capability)&&this.capability.material_item===875?copy(this.capability):null;
   const ps=this.capabilities?.profiles;
-  if(!exact(this.capabilities,['profiles'])||!Array.isArray(ps)||![2,3,4,5,6,7,8].includes(ps.length)||!PROFILES.slice(0,ps.length).every((p,i)=>profile(ps[i])&&ps[i].material_item===p.material_item))return null;
+  if(!exact(this.capabilities,['profiles'])||!Array.isArray(ps)||![2,3,4,5,6,7,8,9].includes(ps.length)||!PROFILES.slice(0,ps.length).every((p,i)=>profile(ps[i])&&ps[i].material_item===p.material_item))return null;
   return copy(ps.find(p=>p.material_item===item)||null);
  }
  owner(){const p=this.world?.player;return !!p&&int(p.hp)&&int(p.max_hp)&&p.hp>0&&p.hp<=p.max_hp&&(!Object.hasOwn(p,'status')||p.status===0)}
