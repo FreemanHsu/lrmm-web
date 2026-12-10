@@ -1,0 +1,2 @@
+expiry keys dict_keys(['server_sha256', 'server_asm_sha256', 'windows', 'archived_client_window'])
+{"status": "pass", "reused_windows": 8, "additional_direct_windows": 5, "native_sources_sha_verified": true}

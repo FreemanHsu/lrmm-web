@@ -1,0 +1,136 @@
+{
+  "kind": "actual_wrapper_base_auth_progress_in_memory_no_imports_or_network",
+  "source_sha256": {
+    "/Users/jun/Repos/lrmm-web/var/t1060_root_runner.py": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37",
+    "/Users/jun/Repos/lrmm-web/var/t1137_root_runner01.py": "5dedecb07b61d3b0460115513a13a3b6bc8775dea44b1d8e2dc15cc87d2b1fb9",
+    "/Users/jun/Repos/lrmm-web/tests/browser/test_quest2_return_submit_live.py": "09fee925d831eb47e761fc0ffddb0171c5141be9b385a322b8e3bd5cc5ba5577"
+  },
+  "cases": [
+    {
+      "case": "unique_dispatch_real_auth_then_normal_logout",
+      "closed": true,
+      "sent": [
+        "/api/logout"
+      ],
+      "cleanup_only": true,
+      "context": {
+        "epoch": 8,
+        "attempt": 8,
+        "retry": 1,
+        "map": "111",
+        "entity_id": 1,
+        "entry_generation": 8,
+        "transport": {
+          "zone_connections": 1,
+          "handoffs": [],
+          "manager_login_result": 1,
+          "zone_port": 20167,
+          "last_close": {
+            "epoch": 7,
+            "complete": true,
+            "roles": [
+              "login",
+              "manager",
+              "zone"
+            ]
+          }
+        }
+      },
+      "normal_close_verified": true
+    },
+    {
+      "case": "wrong_character",
+      "closed": false,
+      "sent": [],
+      "reason": "Owned recovery must return exact current character/map"
+    },
+    {
+      "case": "wrong_map",
+      "closed": false,
+      "sent": [],
+      "reason": "Owned recovery must return exact current character/map"
+    },
+    {
+      "case": "old_entry_generation",
+      "closed": false,
+      "sent": [],
+      "reason": "Automatic recovery needs fresh entry"
+    },
+    {
+      "case": "missing_original_close",
+      "closed": false,
+      "sent": [],
+      "reason": "Missing actual original owned connection close"
+    },
+    {
+      "case": "anchor_without_dispatch",
+      "closed": false,
+      "sent": [],
+      "reason": "Owned public/attempt/transport context changed"
+    },
+    {
+      "case": "dispatch_body_mismatch",
+      "closed": false,
+      "sent": [],
+      "reason": "Owned public/attempt/transport context changed"
+    },
+    {
+      "case": "duplicate_business_dispatch",
+      "closed": false,
+      "sent": [],
+      "reason": "Owned public/attempt/transport context changed"
+    },
+    {
+      "case": "cleanup_blocks_/api/resync",
+      "rejected": true
+    },
+    {
+      "case": "cleanup_blocks_/api/pets/equipment/equip",
+      "rejected": true
+    },
+    {
+      "case": "cleanup_blocks_/api/move",
+      "rejected": true
+    },
+    {
+      "case": "cleanup_blocks_/api/pets/recall",
+      "rejected": true
+    },
+    {
+      "case": "cleanup_blocks_/api/login",
+      "rejected": true
+    },
+    {
+      "case": "explicit_completed_recovery_cleanup_still_adopts",
+      "closed": true,
+      "sent": [
+        "/api/logout"
+      ],
+      "cleanup_only": false,
+      "context": {
+        "epoch": 8,
+        "attempt": 8,
+        "retry": 1,
+        "map": "111",
+        "entity_id": 1,
+        "entry_generation": 8,
+        "transport": {
+          "zone_connections": 1,
+          "handoffs": [],
+          "manager_login_result": 1,
+          "zone_port": 20167,
+          "last_close": {
+            "epoch": 7,
+            "complete": true,
+            "roles": [
+              "login",
+              "manager",
+              "zone"
+            ]
+          }
+        }
+      },
+      "normal_close_verified": true
+    }
+  ]
+}

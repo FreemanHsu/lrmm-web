@@ -1,0 +1,10 @@
+{
+  "docs/tasks/T1129-pet-equipment-shared-contract.md": "8b0472a53e6b2be1ed4396ff806e016fa44dbdbe72b2130ecb1792c1a59a2a4a",
+  "docs/CURRENT.md": "58fc547d6b6cd6fc246c4b71f8c9c2220c73d2ea19002ee9c69ad349d5de7812",
+  "docs/FEATURES.md": "be7c6d13fcbff54bb03fd70dcfec27d745504db724f0b0651554dba2b7a10fd0",
+  "docs/evidence/t1120-pocket-equipment-source/report.md": "f9217d6c89735dd641988277ee1459a7047bc0d0a60ff93267180d261029780d",
+  "docs/evidence/t1120-pocket-equipment-source/source-evidence.json": "55ca315d5ae436969d2a7964c284999a4bcebd11212cdb77d4334c26a7eecc44",
+  "gateway/pet_equipment_intent.py": "1b1f1c9256c0de5126af6c92c7583de43259c0da60400ae0a13a640084df41cd",
+  "gateway/pet_equipment_session.py": "a3ab0a5860cc9823270684f7395d2af8103b8d9b3b9f63f10ae449727ef94f9b",
+  "web/pet-equipment-ui.js": "3f4faafd50fa2861ace6eb117de8c930a4def7dc499993c150e7cb0aa2ff9015"
+}

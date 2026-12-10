@@ -1,0 +1,15 @@
+{
+  "recorded_utc": "2026-12-10T01:36:24.527329+00:00",
+  "sources": {
+    "var/t1137_root_runner01.py": "5dedecb07b61d3b0460115513a13a3b6bc8775dea44b1d8e2dc15cc87d2b1fb9",
+    "var/t1060_root_runner.py": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37",
+    "var/t1082_observe_slot2.py": "3024448d5ae1b3b5d2207f4494afb9b21ec1586b3620334031b43513fd4ecaa4",
+    "var/t1084_self_cast_root.py": "4b73fc92fb8c02dec64b42922e05b8a9664d40300b77262195c3b18358bc9312",
+    "var/t1137_root_assets.py": "a303f4310806675f70ab042256f9e31367cbde0267935f2a29bc2facfde0ed96",
+    "tests/browser/live_owned_session.py": "3cc129ce0fcbb5c39c17ed45f5b5dad55272168bca3fb0e6fe74f961845b22fd",
+    "tests/browser/pet_equipment_flow.py": "89381a646d03f3efb5bb66336171aef2efc03d0ca2a2c443e2c6e8c056795117",
+    "tests/browser/test_quest2_return_submit_live.py": "09fee925d831eb47e761fc0ffddb0171c5141be9b385a322b8e3bd5cc5ba5577"
+  },
+  "probe_cases": 14,
+  "source_unchanged_since_after_probe": true
+}

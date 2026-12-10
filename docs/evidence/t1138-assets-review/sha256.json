@@ -1,0 +1,31 @@
+{
+  "sources_at_final_read": {
+    "var/t1137_root_assets.py": "a303f4310806675f70ab042256f9e31367cbde0267935f2a29bc2facfde0ed96",
+    "var/t1068-route02/report.json": "80fea10db35741b3c2a93153bb1d86d32aa3b6049f8f5eeed9b69c3eab5dacec",
+    "tests/browser/tree_handoff_flow.py": "1d86d1b2f019ca8bfe54722370adf4f568c4825f86ebac1dd101496065296481",
+    "gateway/pet_view.py": "297befd82e9890784e37b922d834a125a032b6cda053116250f501e89040a83c",
+    "gateway/pet_lifecycle.py": "e19432c35481b96d1235e93c54969a136fb76f1d5d8c9fad4b99ffbb3f3b779e",
+    "gateway/pet_equipment_intent.py": "1b1f1c9256c0de5126af6c92c7583de43259c0da60400ae0a13a640084df41cd",
+    "gateway/owner_pet_session.py": "f4a01568dddc73c7f1943ef7b565a100a7cea9fa594fd0e21b873da30e7ca2cb",
+    "gateway/storage_pet.py": "c0876bd63b99b2e1e4e88cea97b789b301163542db92a88f3de109a6a597536e"
+  },
+  "artifacts": {
+    "report.json": "17c0e5829e8c4a07af9dd2a3796b2275d50d411ca94e811b4b594e83cf494118",
+    "probe01.py": "468a66d29106ab6727f7b358a8423b0a1a9961c5b3335c71bdacc3911913a077",
+    "report02.json": "50a667249e72add4d37a92a57c67a2408404f0a8b2065cefe4c0c46b0903960c",
+    "root_assets_revision02.py": "a303f4310806675f70ab042256f9e31367cbde0267935f2a29bc2facfde0ed96",
+    "root_assets_reviewed.py": "2fc46e726e77915f5c4a94f23591bc22b1f13d4867f10c5f517724b601771ae2",
+    "probe02.log": "cba3ee4d8c4384b74afda1459fee67d3c625e92f7d89c75a7c104c4890a4139a",
+    "probe01.log": "be78e1ebf0dd5c48426569be75834e0abf65d085e8d72bc3cb21607c77d1e401",
+    "probe.py": "b785a3e78b45a2a1c34a1940558aa196a2f7c44395f8c2fbc6529a3d381fd2f4",
+    "report01.json": "39e6c124f1f08134117dab57bd0214b3b1760cf3eb35f8ad54c2dc46a6cf842c",
+    "REVIEW.md": "8108dac58dec2a10ecc578978c72be37d37e2897b7b5800aa2f62017e53e734f",
+    "probe_revision02.py": "8905d063581b80b7d0a87fd0d0a58e9183dfc36279123ce74180bcaa0d73a70e",
+    "revision02.log": "2d1664a59eabd9033c7f9b27d326d13b2bd5d64b40f0b5d639ddfe94b5e7f790"
+  },
+  "reviewed_source_sha256": "2fc46e726e77915f5c4a94f23591bc22b1f13d4867f10c5f517724b601771ae2",
+  "main_source_same_as_reviewed_at_final_read": false,
+  "revision02_source_sha256": "a303f4310806675f70ab042256f9e31367cbde0267935f2a29bc2facfde0ed96",
+  "final_main_source_sha256": "a303f4310806675f70ab042256f9e31367cbde0267935f2a29bc2facfde0ed96",
+  "revision02_main_source_same": true
+}
