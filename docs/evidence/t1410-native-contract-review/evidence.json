@@ -1,0 +1,120 @@
+{
+  "status": "finite_source_review_only",
+  "checks": [
+    "TX body stays opaque",
+    "early anchor and active only",
+    "write then observe before drain",
+    "bounded tail and normal EOF distinction",
+    "each Zone observer and opaque others",
+    "documented fresh peer and original large exe",
+    "845 historical eight pockets only",
+    "historical exact candidates",
+    "existing full tree comparator excludes active",
+    "old recall runner restricted003"
+  ],
+  "live_actions": false,
+  "historical_epoch": 845,
+  "historical_report_uncompressed_sha256": "7228c11c658b167c80c8767cc72c013738cd733fca13e65b46b4d6a5e707961f",
+  "historical_candidates": {
+    "1:0": {
+      "resource": 543,
+      "name": "卡鲁昆",
+      "level": 200,
+      "stats": [
+        0,
+        201,
+        200,
+        202,
+        201,
+        42,
+        42,
+        135,
+        1079,
+        402,
+        13086,
+        211,
+        65535,
+        211
+      ],
+      "equipment_items": [
+        3709,
+        3709,
+        3709
+      ],
+      "equipment_durations": [
+        35046,
+        35046,
+        35046
+      ],
+      "synergy": 0,
+      "variant": 0
+    },
+    "1:6": {
+      "resource": 2035,
+      "name": "异次元简",
+      "level": 200,
+      "stats": [
+        0,
+        499,
+        349,
+        649,
+        499,
+        42,
+        42,
+        135,
+        1079,
+        849,
+        65535,
+        509,
+        65535,
+        509
+      ],
+      "equipment_items": [
+        0,
+        0,
+        0
+      ],
+      "equipment_durations": [
+        0,
+        0,
+        0
+      ],
+      "synergy": 0,
+      "variant": 0
+    },
+    "1:7": {
+      "resource": 2034,
+      "name": "异次元波伊",
+      "level": 200,
+      "stats": [
+        0,
+        499,
+        349,
+        649,
+        499,
+        42,
+        42,
+        135,
+        1079,
+        849,
+        65535,
+        509,
+        65535,
+        509
+      ],
+      "equipment_items": [
+        0,
+        0,
+        0
+      ],
+      "equipment_durations": [
+        0,
+        0,
+        0
+      ],
+      "synergy": 0,
+      "variant": 0
+    }
+  },
+  "fresh_required": true
+}

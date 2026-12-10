@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1410/check.py", line 13, in <module>
+    check('write then observe before drain',relay.index('writer.write(data)')<relay.index('observe(direction, data)')<relay.index('await writer.drain()',relay.index('writer.write(data)')))
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1410/check.py", line 8, in check
+    assert ok,name
+           ^^
+AssertionError: write then observe before drain
