@@ -1,0 +1,9 @@
+{
+  "var/t1201_root_runner01.py": "730fa57d7b9c9f399a5f0e937a9c6d3adb84c8fc5a97db940c9a261adae3d713",
+  "var/t1176_root_runner02.py": "585c094311fcfae01206168d2e8b991e13a467481fed3f6f0b8930e6ab5069e1",
+  "var/t1060_root_runner.py": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37",
+  "tests/browser/live_owned_session.py": "3cc129ce0fcbb5c39c17ed45f5b5dad55272168bca3fb0e6fe74f961845b22fd",
+  "docs/tasks/T1196-refined-evasion-live-contract.md": "5cf8de08ce8d4b796f49601c61f2d98a6a40d046bafd4a28d07aca002230e382",
+  "tests/browser/refined_attack_assets.py": "1002ed6b313f9d450eee14c9cd23216cf7019b47ea77dd0ad098db0137b4be8c",
+  "/Users/jun/.codex/worktrees/t1198/lrmm-web/tests/browser/test_equipment_enchant_live.py": "8ecfd77ca5fa367e7dd8355843777524d4583490fe5be1c67985556c88d9d0e8"
+}

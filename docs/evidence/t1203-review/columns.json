@@ -1,0 +1,21 @@
+[
+  "owner_id",
+  "hero_order",
+  "hero_type",
+  "carried_gold",
+  "hero_count",
+  "selected_rows",
+  "item877.rows",
+  "item877.total_count",
+  "socket_rows",
+  "socket_type",
+  "socket_num",
+  "item_idx",
+  "count",
+  "opt",
+  "opt_level",
+  "duration",
+  "synergy",
+  "synergy_level",
+  "serial"
+]

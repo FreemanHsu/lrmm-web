@@ -1,0 +1,9 @@
+# T1201 · root独占877实际取得与prepared封装
+
+基于T1196，产品已T1199加载eb73db8c；T1197/T1198顺序集成，root48项相关检查通过。仅复用既有OwnedSession/auth过滤/RefinedFlow/恢复与原包模型，var/t1201_root_runner01.py是root操作权和预算封装，不新增产品API或认证堆栈。acquire与prepared各自独立fresh/root审计/正常关闭，600秒；两笔普通购买201→877各1，总GP≤5002500、移动≤24/每商人≤12、open4/close4/buy2；prepared只一C3与一次完成态恢复，无移动/购买/回城/切图。
+
+旧876/8593/附加201全部八字段保护；初始不能已有普通201或877；任何部分业务、未知结果或资产变化保留原失败，停止后续业务、正常自有关闭，不静默重发。root在fresh及每笔完成callback独立重读当前transition原包，复用真实entry、OrdinaryPurchase与EquipmentEnchant原包proof，核UUID/body/源代次后再交资产归一。root另对采购及施用全过程严格保护owner budget；普通75不含budget，不能将移动当变化证据。pending购买或已确认未关店不能进入下一段移动。
+
+T1200长离线方法仅用于首次fresh跨历史前像：六type2墙钟、三equipped type1仅已记录在线窗口，复用原interval_budget/compare_inventory；当前UTC/monotonic≤1秒漂移，九timer逐项合法后仅对照副本还原timer并用零比较时窗核剩余全资产，不改原JSON或通用600/1800上限。旧876的804原68为timer来源、已根审最终root_failed_current为完整资产末态，空effects/budget5和原位置单独核。type2过期/消失不自动豁免；若发生则保留fresh/正常退出，root另审。prepared需前一实际两笔采购完整根审和正常关闭；目标新槽由真实receipt读取，旧附加201保持，保存位置以原75与请求归属根审后的endpoint核。
+
+本文件冻结有限执行边界，不代表已登录或任何877取得/施用。T1202独立审root发送守卫，T1203只设计后续固定19列4行所选保存；实际报告、租约、源指纹及原失败分别落盘后再验收。全客户端、其它材料/目标/随机/实效/Windows/全局宠物生命保存欠项不变。

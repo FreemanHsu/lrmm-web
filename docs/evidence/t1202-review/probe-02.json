@@ -1,0 +1,169 @@
+{
+  "wrapper_sha256": "398150ba9e312138f7b8e119972dca8f3f00b1d2fa4244294cc173a764eedf34",
+  "checks": [
+    {
+      "name": "phase0_open0",
+      "accepted": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "phase0_first_close",
+      "accepted": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "phase0_move_after_quote_close_allowed",
+      "accepted": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "phase0_open1",
+      "accepted": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "phase0_buy_with_old_enhanced201",
+      "accepted": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "pending_first_buy_must_block_move",
+      "accepted": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "phase0_confirmed_but_unclosed_move_rejected",
+      "accepted": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "phase0_final_close",
+      "accepted": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "phase1_open0",
+      "accepted": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "phase1_first_close",
+      "accepted": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "phase1_move_after_quote_close_allowed",
+      "accepted": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "phase1_open1",
+      "accepted": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "phase1_buy_with_old_enhanced201",
+      "accepted": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "phase1_confirmed_but_unclosed_move_rejected",
+      "accepted": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "phase1_final_close",
+      "accepted": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "third_catalog_rejected",
+      "accepted": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "movement_after_second_buy_rejected",
+      "accepted": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "prepared_selects_new_ordinary201",
+      "accepted": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "prepared_enchant_dispatch",
+      "accepted": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "prepared_second_enchant_rejected",
+      "accepted": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "unknown_enchant_resync_rejected",
+      "accepted": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "confirmed_resync_dispatch",
+      "accepted": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "second_resync_rejected",
+      "accepted": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "automatic_cleanup_blocks_business",
+      "accepted": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "automatic_cleanup_delegates_logout",
+      "accepted": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "wrong_request_uuid_cannot_own_receipt",
+      "accepted": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "duplicate_request_uuid_cannot_own_receipt",
+      "accepted": false,
+      "expected": false,
+      "passed": true
+    }
+  ],
+  "failures": [],
+  "scope": "AST root policy only; source/auth/transport/asset_gate substituted; no live or main calls"
+}

@@ -1,0 +1,660 @@
+test_explicit_modes_and_fixed_profile_only_old_default_preserved (test_refined_evasion_assets.EvasionAssetsTests.test_explicit_modes_and_fixed_profile_only_old_default_preserved) ... ok
+test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) ... 
+  test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=0, kind='slot') ... ERROR
+  test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=0, kind='quantity') ... ERROR
+  test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=0, kind='missing') ... ERROR
+  test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=0, kind='price') ... ERROR
+  test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=0, kind='merchant') ... ERROR
+  test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=0, kind='tax') ... ERROR
+  test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=0, kind='gp') ... ERROR
+  test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=0, kind='extra') ... ERROR
+  test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=1, kind='slot') ... ERROR
+  test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=1, kind='quantity') ... ERROR
+  test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=1, kind='item_type') ... ERROR
+  test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=1, kind='status') ... ERROR
+  test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=1, kind='missing') ... ERROR
+  test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=1, kind='price') ... ERROR
+  test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=1, kind='merchant') ... ERROR
+  test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=1, kind='tax') ... ERROR
+  test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=1, kind='gp') ... ERROR
+  test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=1, kind='extra') ... ERROR
+test_full_pets_skills_effects_and_same_entry_raw_remain_protected (test_refined_evasion_assets.EvasionAssetsTests.test_full_pets_skills_effects_and_same_entry_raw_remain_protected) ... ERROR
+test_old201_876_8593_whole_records_and_hidden_intermediate_unchanged (test_refined_evasion_assets.EvasionAssetsTests.test_old201_876_8593_whole_records_and_hidden_intermediate_unchanged) ... ERROR
+test_prepared_unique_ordinary_target_ignores_protected_enhanced201 (test_refined_evasion_assets.EvasionAssetsTests.test_prepared_unique_ordinary_target_ignores_protected_enhanced201) ... ok
+test_purchase_order_duplicate_ids_and_extra_business_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_purchase_order_duplicate_ids_and_extra_business_rejected) ... 
+  test_purchase_order_duplicate_ids_and_extra_business_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_purchase_order_duplicate_ids_and_extra_business_rejected) (kind='duplicate') ... ERROR
+  test_purchase_order_duplicate_ids_and_extra_business_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_purchase_order_duplicate_ids_and_extra_business_rejected) (kind='id') ... ERROR
+test_real_two_purchase_models_dynamic_first_empty_and_all_old_records (test_refined_evasion_assets.EvasionAssetsTests.test_real_two_purchase_models_dynamic_first_empty_and_all_old_records) ... ERROR
+test_sources_existing_partial_or_ambiguous_do_not_select_a_mode (test_refined_evasion_assets.EvasionAssetsTests.test_sources_existing_partial_or_ambiguous_do_not_select_a_mode) ... ok
+test_t1174_complete_late_preimages_for_both_purchases_and_enchant (test_refined_evasion_assets.EvasionAssetsTests.test_t1174_complete_late_preimages_for_both_purchases_and_enchant) ... ERROR
+test_timers_original_cumulative_clock_and_rebound_still_strict (test_refined_evasion_assets.EvasionAssetsTests.test_timers_original_cumulative_clock_and_rebound_still_strict) ... ok
+test_unreceipted_partial_new_entry_and_wrong_enchant_cannot_normalize (test_refined_evasion_assets.EvasionAssetsTests.test_unreceipted_partial_new_entry_and_wrong_enchant_cannot_normalize) ... ok
+test_window_movement_and_acquisition_resync_bounds (test_refined_evasion_assets.EvasionAssetsTests.test_window_movement_and_acquisition_resync_bounds) ... 
+  test_window_movement_and_acquisition_resync_bounds (test_refined_evasion_assets.EvasionAssetsTests.test_window_movement_and_acquisition_resync_bounds) (kind='move') ... ERROR
+  test_window_movement_and_acquisition_resync_bounds (test_refined_evasion_assets.EvasionAssetsTests.test_window_movement_and_acquisition_resync_bounds) (kind='entry') ... ERROR
+  test_window_movement_and_acquisition_resync_bounds (test_refined_evasion_assets.EvasionAssetsTests.test_window_movement_and_acquisition_resync_bounds) (kind='map') ... ERROR
+test_both_return_evidence_forms_and003_gate (test_refined_attack_assets.RefinedAttackAssetsTests.test_both_return_evidence_forms_and003_gate) ... ok
+test_complete_receipt_not_status_string_and_true_types (test_refined_attack_assets.RefinedAttackAssetsTests.test_complete_receipt_not_status_string_and_true_types) ... ok
+test_duplicate_reordered_outside_window_and_new_entry_no_ack (test_refined_attack_assets.RefinedAttackAssetsTests.test_duplicate_reordered_outside_window_and_new_entry_no_ack) ... ok
+test_intermediate_protected_change_cannot_be_hidden (test_refined_attack_assets.RefinedAttackAssetsTests.test_intermediate_protected_change_cannot_be_hidden) ... ok
+test_nine_known_timers_pass_but_unknown_rebound_zero_excess_fail (test_refined_attack_assets.RefinedAttackAssetsTests.test_nine_known_timers_pass_but_unknown_rebound_zero_excess_fail) ... ok
+test_no_business_and_inputs_unchanged (test_refined_attack_assets.RefinedAttackAssetsTests.test_no_business_and_inputs_unchanged) ... ok
+test_prepared_never_acquires_or_moves_and_requires_unique_sources (test_refined_attack_assets.RefinedAttackAssetsTests.test_prepared_never_acquires_or_moves_and_requires_unique_sources) ... ok
+test_prepared_real_three_receipts_both_stack_cases_and_recovery (test_refined_attack_assets.RefinedAttackAssetsTests.test_prepared_real_three_receipts_both_stack_cases_and_recovery) ... ok
+test_purchase_forged_slot_qty_quote_tax_and_merchant (test_refined_attack_assets.RefinedAttackAssetsTests.test_purchase_forged_slot_qty_quote_tax_and_merchant) ... ok
+test_real_models_return_purchase_dynamic_first_empty (test_refined_attack_assets.RefinedAttackAssetsTests.test_real_models_return_purchase_dynamic_first_empty) ... ok
+test_return_requires_full_actual_receipt_not_recovered_inventory (test_refined_attack_assets.RefinedAttackAssetsTests.test_return_requires_full_actual_receipt_not_recovered_inventory) ... ok
+test_t1174_actual_acquire_clock_structure_allows_unchanged_prewrite (test_refined_attack_assets.RefinedAttackAssetsTests.test_t1174_actual_acquire_clock_structure_allows_unchanged_prewrite) ... ok
+test_t1174_all_businesses_allow_only_complete_late_preimages (test_refined_attack_assets.RefinedAttackAssetsTests.test_t1174_all_businesses_allow_only_complete_late_preimages) ... ok
+test_unreceipted_and_non_target_changes_rejected (test_refined_attack_assets.RefinedAttackAssetsTests.test_unreceipted_and_non_target_changes_rejected) ... ok
+
+======================================================================
+ERROR: test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=0, kind='slot')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 183, in test_forged_purchase_receipt_quote_slot_and_gp_rejected
+    with self.subTest(index=index,kind=kind),self.assertRaises(AssertionError):check(base,base,after,rs)
+                                                                               ~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+======================================================================
+ERROR: test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=0, kind='quantity')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 183, in test_forged_purchase_receipt_quote_slot_and_gp_rejected
+    with self.subTest(index=index,kind=kind),self.assertRaises(AssertionError):check(base,base,after,rs)
+                                                                               ~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+======================================================================
+ERROR: test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=0, kind='missing')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 183, in test_forged_purchase_receipt_quote_slot_and_gp_rejected
+    with self.subTest(index=index,kind=kind),self.assertRaises(AssertionError):check(base,base,after,rs)
+                                                                               ~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+======================================================================
+ERROR: test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=0, kind='price')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 183, in test_forged_purchase_receipt_quote_slot_and_gp_rejected
+    with self.subTest(index=index,kind=kind),self.assertRaises(AssertionError):check(base,base,after,rs)
+                                                                               ~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+======================================================================
+ERROR: test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=0, kind='merchant')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 183, in test_forged_purchase_receipt_quote_slot_and_gp_rejected
+    with self.subTest(index=index,kind=kind),self.assertRaises(AssertionError):check(base,base,after,rs)
+                                                                               ~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+======================================================================
+ERROR: test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=0, kind='tax')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 183, in test_forged_purchase_receipt_quote_slot_and_gp_rejected
+    with self.subTest(index=index,kind=kind),self.assertRaises(AssertionError):check(base,base,after,rs)
+                                                                               ~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+======================================================================
+ERROR: test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=0, kind='gp')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 183, in test_forged_purchase_receipt_quote_slot_and_gp_rejected
+    with self.subTest(index=index,kind=kind),self.assertRaises(AssertionError):check(base,base,after,rs)
+                                                                               ~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+======================================================================
+ERROR: test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=0, kind='extra')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 183, in test_forged_purchase_receipt_quote_slot_and_gp_rejected
+    with self.subTest(index=index,kind=kind),self.assertRaises(AssertionError):check(base,base,after,rs)
+                                                                               ~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+======================================================================
+ERROR: test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=1, kind='slot')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 183, in test_forged_purchase_receipt_quote_slot_and_gp_rejected
+    with self.subTest(index=index,kind=kind),self.assertRaises(AssertionError):check(base,base,after,rs)
+                                                                               ~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+======================================================================
+ERROR: test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=1, kind='quantity')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 183, in test_forged_purchase_receipt_quote_slot_and_gp_rejected
+    with self.subTest(index=index,kind=kind),self.assertRaises(AssertionError):check(base,base,after,rs)
+                                                                               ~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+======================================================================
+ERROR: test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=1, kind='item_type')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 183, in test_forged_purchase_receipt_quote_slot_and_gp_rejected
+    with self.subTest(index=index,kind=kind),self.assertRaises(AssertionError):check(base,base,after,rs)
+                                                                               ~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+======================================================================
+ERROR: test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=1, kind='status')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 183, in test_forged_purchase_receipt_quote_slot_and_gp_rejected
+    with self.subTest(index=index,kind=kind),self.assertRaises(AssertionError):check(base,base,after,rs)
+                                                                               ~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+======================================================================
+ERROR: test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=1, kind='missing')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 183, in test_forged_purchase_receipt_quote_slot_and_gp_rejected
+    with self.subTest(index=index,kind=kind),self.assertRaises(AssertionError):check(base,base,after,rs)
+                                                                               ~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+======================================================================
+ERROR: test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=1, kind='price')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 183, in test_forged_purchase_receipt_quote_slot_and_gp_rejected
+    with self.subTest(index=index,kind=kind),self.assertRaises(AssertionError):check(base,base,after,rs)
+                                                                               ~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+======================================================================
+ERROR: test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=1, kind='merchant')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 183, in test_forged_purchase_receipt_quote_slot_and_gp_rejected
+    with self.subTest(index=index,kind=kind),self.assertRaises(AssertionError):check(base,base,after,rs)
+                                                                               ~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+======================================================================
+ERROR: test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=1, kind='tax')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 183, in test_forged_purchase_receipt_quote_slot_and_gp_rejected
+    with self.subTest(index=index,kind=kind),self.assertRaises(AssertionError):check(base,base,after,rs)
+                                                                               ~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+======================================================================
+ERROR: test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=1, kind='gp')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 183, in test_forged_purchase_receipt_quote_slot_and_gp_rejected
+    with self.subTest(index=index,kind=kind),self.assertRaises(AssertionError):check(base,base,after,rs)
+                                                                               ~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+======================================================================
+ERROR: test_forged_purchase_receipt_quote_slot_and_gp_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_forged_purchase_receipt_quote_slot_and_gp_rejected) (index=1, kind='extra')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 183, in test_forged_purchase_receipt_quote_slot_and_gp_rejected
+    with self.subTest(index=index,kind=kind),self.assertRaises(AssertionError):check(base,base,after,rs)
+                                                                               ~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+======================================================================
+ERROR: test_full_pets_skills_effects_and_same_entry_raw_remain_protected (test_refined_evasion_assets.EvasionAssetsTests.test_full_pets_skills_effects_and_same_entry_raw_remain_protected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 248, in test_full_pets_skills_effects_and_same_entry_raw_remain_protected
+    elif kind=='budget':w['player']['stat_budget']+=1
+                        ~~~~~~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'stat_budget'
+
+======================================================================
+ERROR: test_old201_876_8593_whole_records_and_hidden_intermediate_unchanged (test_refined_evasion_assets.EvasionAssetsTests.test_old201_876_8593_whole_records_and_hidden_intermediate_unchanged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 193, in test_old201_876_8593_whole_records_and_hidden_intermediate_unchanged
+    with self.assertRaises(AssertionError):check(base,base,after,rs)
+                                           ~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+======================================================================
+ERROR: test_purchase_order_duplicate_ids_and_extra_business_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_purchase_order_duplicate_ids_and_extra_business_rejected) (kind='duplicate')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 165, in test_purchase_order_duplicate_ids_and_extra_business_rejected
+    with self.subTest(kind=kind),self.assertRaises(AssertionError):check(base,base,after,rs)
+                                                                   ~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+======================================================================
+ERROR: test_purchase_order_duplicate_ids_and_extra_business_rejected (test_refined_evasion_assets.EvasionAssetsTests.test_purchase_order_duplicate_ids_and_extra_business_rejected) (kind='id')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 165, in test_purchase_order_duplicate_ids_and_extra_business_rejected
+    with self.subTest(kind=kind),self.assertRaises(AssertionError):check(base,base,after,rs)
+                                                                   ~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+======================================================================
+ERROR: test_real_two_purchase_models_dynamic_first_empty_and_all_old_records (test_refined_evasion_assets.EvasionAssetsTests.test_real_two_purchase_models_dynamic_first_empty_and_all_old_records)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 109, in test_real_two_purchase_models_dynamic_first_empty_and_all_old_records
+    result=check(base,first,after,records)
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+======================================================================
+ERROR: test_t1174_complete_late_preimages_for_both_purchases_and_enchant (test_refined_evasion_assets.EvasionAssetsTests.test_t1174_complete_late_preimages_for_both_purchases_and_enchant)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 201, in test_t1174_complete_late_preimages_for_both_purchases_and_enchant
+    check(initial,late,state,rs,mode)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+======================================================================
+ERROR: test_window_movement_and_acquisition_resync_bounds (test_refined_evasion_assets.EvasionAssetsTests.test_window_movement_and_acquisition_resync_bounds) (kind='move')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 262, in test_window_movement_and_acquisition_resync_bounds
+    with self.subTest(kind=kind),self.assertRaises(AssertionError):check(base,base,state,records)
+                                                                   ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+======================================================================
+ERROR: test_window_movement_and_acquisition_resync_bounds (test_refined_evasion_assets.EvasionAssetsTests.test_window_movement_and_acquisition_resync_bounds) (kind='entry')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 262, in test_window_movement_and_acquisition_resync_bounds
+    with self.subTest(kind=kind),self.assertRaises(AssertionError):check(base,base,state,records)
+                                                                   ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+======================================================================
+ERROR: test_window_movement_and_acquisition_resync_bounds (test_refined_evasion_assets.EvasionAssetsTests.test_window_movement_and_acquisition_resync_bounds) (kind='map')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 262, in test_window_movement_and_acquisition_resync_bounds
+    with self.subTest(kind=kind),self.assertRaises(AssertionError):check(base,base,state,records)
+                                                                   ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/unit/test_refined_evasion_assets.py", line 84, in check
+    return a.asset_observation(base, prev, state, records, mode=mode, profile_id=PROFILE)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 294, in asset_observation
+    changes, debit = _transaction(record, evasion=evasion)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/tests/browser/refined_attack_assets.py", line 146, in _transaction
+    _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 34, in _catalog
+    _integer(item['slot'], slot, slot, 'slot')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1197/lrmm-web/gateway/shop_catalog_session.py", line 18, in _integer
+    raise ValueError(f'Invalid shop catalog {field}')
+ValueError: Invalid shop catalog slot
+
+----------------------------------------------------------------------
+Ran 26 tests in 1.932s
+
+FAILED (errors=27)

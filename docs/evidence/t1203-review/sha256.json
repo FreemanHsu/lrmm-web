@@ -1,0 +1,17 @@
+{
+  "tools/check_enchant_result_save.py": "1e9f6844b8d6c3f3b946b6634922d9d59f376523795a39c5d60cc9ed546796cf",
+  "tools/owned_console_query.py": "be0fb23141d6b78f76f3403cb136ad56e626d2e420669f54f371ccadbfe773c4",
+  "docs/tasks/T1196-refined-evasion-live-contract.md": "5cf8de08ce8d4b796f49601c61f2d98a6a40d046bafd4a28d07aca002230e382",
+  "docs/tasks/T1186-refined-evasion-shared-contract.md": "5e57055efff6d63ab3440fb797cb6e8dfb6949361081c4b1462fd3aa35203008",
+  "docs/tasks/T1181-refined-attack-observed-tail-contract.md": "e1ad8088085b1689cc1eb38865506950fa04876ffe8c05ecdaa251363721983b",
+  "docs/evidence/t1188-selected-save01/t1188-selected-save01.json": "cd00a5e326cca1b0ea43079c32fc2d70caa412690c4e494ddf6decc2f6077b49",
+  "docs/evidence/t1191-current877-01/t1191-current877-01.json": "6b056c7c0c52eab1b3eab8a9c87a048d67fb19d2aa9fdea4c40a4abd02f23989",
+  "tests/browser/refined_attack_assets.py": "1002ed6b313f9d450eee14c9cd23216cf7019b47ea77dd0ad098db0137b4be8c",
+  "tests/browser/test_equipment_enchant_live.py": "8ecfd77ca5fa367e7dd8355843777524d4583490fe5be1c67985556c88d9d0e8",
+  "var/t1203/selected877-query.sql": "762160caebd0abc2a68df189478e10ebd60b76a3c57682ca93670a8d1304ed29",
+  "var/t1203/checks.log": "c74424148e703552d29708ff779581347a4b092490a9ca147c78b58c8c677693",
+  "var/t1203/columns.json": "0f553f86e6c3933c968740080f408b8cdab002537c804225a306ff014fe9dfef",
+  "var/t1203/checks.json": "9a0fb7061889d8a5cbe0f98a42976fc297c998b006b1e3641b7468b5358d6fca",
+  "var/t1203/REVIEW.md": "e0f02db1b237282d8e1e3cfa1771767164c1184403ccb677b48933485fd4e895",
+  "var/t1203/design_check.py": "da9bb70726105863598905258e6cedd68a4ecd34b7cbc5ea9f68dbea1ac170eb"
+}

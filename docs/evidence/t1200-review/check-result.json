@@ -1,0 +1,184 @@
+{
+  "status": "finite_offline_feasibility_checked_not_live_acceptance",
+  "original_status": "failed",
+  "report_sha256": "7497568a2bc037899967d5c1573db93f2cfd3d7b2b9c53d876583248dbd6146d",
+  "raw_sha256": "b21083aab052e77f4dcd4dff75c93b46d4c080163f296125379f71b43482ff17",
+  "root_audit_sha256": "1521e7760566dbe32ff41d2c26569d323b89a864dbe2057ae9999f65a96f24fa",
+  "entry_epoch": 804,
+  "entry_68_received_ms": 2298856382.160291,
+  "entry_snapshot_ms": 2298856883.857375,
+  "last_snapshot_ms": 2298858625.213958,
+  "cached_tail_lag_seconds": 2.2430536665916443,
+  "tail_exact_world_and_latest": true,
+  "tail_budget": [
+    7,
+    5
+  ],
+  "synthetic_interval_budget": {
+    "wall_seconds": 7221,
+    "online_seconds": 22,
+    "intervals": [
+      {
+        "start": "2026-12-10T03:25:50.483488+00:00",
+        "end": "2026-12-10T03:26:04.978951+00:00",
+        "source": "actual_prepared02"
+      },
+      {
+        "start": "2026-12-10T05:26:04.978951+00:00",
+        "end": "2026-12-10T05:26:09.978951+00:00",
+        "source": "synthetic_future_window"
+      }
+    ],
+    "wall_start": "2026-12-10T03:25:50.483488+00:00",
+    "wall_end": "2026-12-10T05:26:09.978951+00:00",
+    "monotonic_seconds": null,
+    "quantization_seconds_per_interval": 1
+  },
+  "timer_rows": [
+    {
+      "group": "pocket",
+      "slot": "0",
+      "item": 940,
+      "before": 2119638,
+      "after": 2116038
+    },
+    {
+      "group": "pocket",
+      "slot": "3",
+      "item": 1411,
+      "before": 823639,
+      "after": 820039
+    },
+    {
+      "group": "pocket",
+      "slot": "4",
+      "item": 1412,
+      "before": 823639,
+      "after": 820039
+    },
+    {
+      "group": "pocket",
+      "slot": "7",
+      "item": 1050,
+      "before": 2119639,
+      "after": 2116039
+    },
+    {
+      "group": "pocket",
+      "slot": "8",
+      "item": 4225,
+      "before": 737239,
+      "after": 733639
+    },
+    {
+      "group": "pocket",
+      "slot": "12",
+      "item": 1051,
+      "before": 2119639,
+      "after": 2116039
+    },
+    {
+      "group": "equipment",
+      "slot": "1",
+      "item": 9315,
+      "before": 2576506,
+      "after": 2576504
+    },
+    {
+      "group": "equipment",
+      "slot": "3",
+      "item": 9001,
+      "before": 2576580,
+      "after": 2576578
+    },
+    {
+      "group": "equipment",
+      "slot": "11",
+      "item": 9485,
+      "before": 30416,
+      "after": 30414
+    }
+  ],
+  "checks": [
+    {
+      "name": "synthetic_7200_seconds_preserves_full_assets",
+      "accepted": true
+    },
+    {
+      "name": "old_tree1800_cap_still_rejects",
+      "rejected": true,
+      "reason": "Finite monotonic asset observation window required"
+    },
+    {
+      "name": "GP",
+      "rejected": true,
+      "reason": "Unclassified protected asset difference; root review required"
+    },
+    {
+      "name": "old876",
+      "rejected": true,
+      "reason": "Unclassified protected asset difference; root review required"
+    },
+    {
+      "name": "old201",
+      "rejected": true,
+      "reason": "Unclassified protected asset difference; root review required"
+    },
+    {
+      "name": "old8593",
+      "rejected": true,
+      "reason": "Unclassified protected asset difference; root review required"
+    },
+    {
+      "name": "effects",
+      "rejected": true,
+      "reason": "effects"
+    },
+    {
+      "name": "budget",
+      "rejected": true,
+      "reason": "budget"
+    },
+    {
+      "name": "pet_stats",
+      "rejected": true,
+      "reason": "All PetView functional fields and raw hash/origin must match actual120B"
+    },
+    {
+      "name": "unknown_timer",
+      "rejected": true,
+      "reason": "Unknown or unbounded item timer"
+    },
+    {
+      "name": "timer_increase",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "timer_zero",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "timer_overbound",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "existing_clock_inventory_reuse_long_offline",
+      "accepted": true
+    },
+    {
+      "name": "equipped_online_decrease_cannot_spend_offline_gap",
+      "rejected": true,
+      "reason": "Duration increased/expired/exceeded observed time budget"
+    },
+    {
+      "name": "actual804_cached_tail_inventory_exact",
+      "accepted": true
+    }
+  ],
+  "synthetic_future_not_observed": true,
+  "originals_unchanged": true,
+  "vital_rollback_resolved": false
+}
