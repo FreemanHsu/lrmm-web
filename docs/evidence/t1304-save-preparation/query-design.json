@@ -1,0 +1,160 @@
+{
+  "task": "T1304",
+  "status": "candidate_only_not_queried",
+  "query_file": "query.sql",
+  "query_sha256": "42c288c1ceeac8326ebf6f15e006a399daa2a9ae8851c5fc198ff84f6c08057e",
+  "columns": [
+    "owner_id",
+    "hero_order",
+    "hero_type",
+    "carried_gold",
+    "hero_count",
+    "selected_rows",
+    "items878879.rows",
+    "items878879.total_count",
+    "socket_rows",
+    "socket_type",
+    "socket_num",
+    "item_idx",
+    "count",
+    "opt",
+    "opt_level",
+    "duration",
+    "synergy",
+    "synergy_level",
+    "serial"
+  ],
+  "column_count": 19,
+  "expected_rows": 6,
+  "limit": 7,
+  "selected_items": [
+    201,
+    876,
+    878,
+    879,
+    8593
+  ],
+  "owner": {
+    "id_idx": 1,
+    "hero_order": 0,
+    "hero_type": 0,
+    "name": "arlen1707",
+    "comparison": "BINARY exact",
+    "hero_count": 1
+  },
+  "selected_rows_scope": "all sockets of the fixed owner/order; exactly6",
+  "residual_materials": {
+    "items": [
+      878,
+      879
+    ],
+    "combined_row_count": 0,
+    "combined_sum_count": 0,
+    "scope": "all sockets of fixed owner/order; zero-count ghost rows reject"
+  },
+  "socket_rows": "all items at each selected socket; exactly1",
+  "fixed_candidate_records": {
+    "0:1": [
+      1,
+      8593,
+      93,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "0:15": [
+      15,
+      876,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "0:19": [
+      19,
+      201,
+      1,
+      2,
+      1,
+      0,
+      0,
+      0
+    ],
+    "0:20": [
+      20,
+      201,
+      1,
+      4,
+      1,
+      0,
+      0,
+      0
+    ],
+    "0:21": [
+      21,
+      201,
+      1,
+      8,
+      1,
+      0,
+      0,
+      0
+    ],
+    "0:22": [
+      22,
+      201,
+      1,
+      16,
+      1,
+      0,
+      0,
+      0
+    ]
+  },
+  "expected_interface": {
+    "keys": [
+      "final_gold",
+      "expected_by_socket"
+    ],
+    "final_gold": "true u32 supplied later by root from reviewed actual final; no current value in this design",
+    "expected_by_socket": "exact six fixed pocket keys; eight true-integer fields each; all seven wire values exact"
+  },
+  "serial": "true uint64; output exact decimal new observations; no wire preimage, continuity or global uniqueness claim",
+  "actual_prepared_result_read": false,
+  "actual_sql_rows": null,
+  "references": [
+    {
+      "path": "var/t1289/selected_save_matcher.py",
+      "bytes": 4702,
+      "sha256": "b4c037099998dd2bcc3479cd12e664f16e7a16f534aab7aa8944ae4bbce836c9"
+    },
+    {
+      "path": "var/t1302-acquire01/report.json",
+      "bytes": 35867794,
+      "sha256": "08338a624a4fcfe0e8ea1e9c2670ef5a78011427b0c341fddb9fbb94539a78bf"
+    },
+    {
+      "path": "var/t1302-acquire01/root-audit.json",
+      "bytes": 232968,
+      "sha256": "92564940424086129e4ce69399c929b87f571a2ac78ad6664c4368cb5b9e5258"
+    }
+  ],
+  "checks": {
+    "pure_tests": 7,
+    "log": "tests-02.log",
+    "rows": "synthetic only",
+    "test_gold": 123456789,
+    "network": false,
+    "sql": false
+  },
+  "root_prerequisites": [
+    "Complete and independently review prepared actual final and raw; do not replay879",
+    "Supply matching complete six records and actual GP; root pins report/raw/audit and all sources",
+    "Verify owned offline context/lease; use existing owned_console_query.run_fixed_query exactly once with ALLOWED_QUERIES",
+    "Normal console logout plus post-query source/context checks and lease release remain root obligations"
+  ]
+}

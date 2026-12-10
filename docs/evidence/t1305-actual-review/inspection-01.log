@@ -1,0 +1,12 @@
+Preserved excerpt of the first read-only structure-inspection tool output.
+The exploratory Counter assumed a top-level opcode field. Captured rows use data hex.
+No original report/source was changed; subsequent audit decodes data[0].
+
+Traceback (most recent call last):
+  File "<stdin>", line 6, in <module>
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/collections/__init__.py", line 614, in __init__
+    self.update(iterable, **kwds)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/collections/__init__.py", line 709, in update
+    _count_elements(self, iterable)
+  File "<stdin>", line 6, in <genexpr>
+KeyError: 'opcode'

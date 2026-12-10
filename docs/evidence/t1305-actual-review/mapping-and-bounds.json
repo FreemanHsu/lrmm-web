@@ -1,0 +1,419 @@
+{
+  "status": "passed",
+  "phases": {
+    "acquire": {
+      "mapping": {
+        "kind": "reviewed_long_offline_fresh_mapping",
+        "before_epoch": 827,
+        "fresh_epoch": 830,
+        "timer_origin": {
+          "epoch": 827,
+          "raw68_received_ms": 2312996074.613666,
+          "entry_snapshot_ms": 2312996621.805833,
+          "last_snapshot_ms": 2312998469.291708
+        },
+        "duration_budget": {
+          "wall_seconds": 1743,
+          "online_seconds": 19,
+          "intervals": [
+            {
+              "start": "2026-12-10T07:21:33.882316+00:00",
+              "end": "2026-12-10T07:21:44.542947+00:00",
+              "source": "audited878_zero_business_recovery"
+            },
+            {
+              "start": "2026-12-10T07:50:29.494300+00:00",
+              "end": "2026-12-10T07:50:35.211207+00:00",
+              "source": "current_observed_interval"
+            }
+          ],
+          "wall_start": "2026-12-10T07:21:33.882316+00:00",
+          "wall_end": "2026-12-10T07:50:35.211207+00:00",
+          "monotonic_seconds": 5.716909874916077,
+          "quantization_seconds_per_interval": 1
+        },
+        "timer_changes": [
+          {
+            "domain": "pocket",
+            "slot": "0",
+            "item": 940,
+            "duration_type": 2,
+            "before": 2105498,
+            "after": 2103768,
+            "delta_seconds": 1730,
+            "maximum_seconds": 1743,
+            "reason": "type2_wall_clock"
+          },
+          {
+            "domain": "pocket",
+            "slot": "3",
+            "item": 1411,
+            "duration_type": 2,
+            "before": 809499,
+            "after": 807769,
+            "delta_seconds": 1730,
+            "maximum_seconds": 1743,
+            "reason": "type2_wall_clock"
+          },
+          {
+            "domain": "pocket",
+            "slot": "4",
+            "item": 1412,
+            "duration_type": 2,
+            "before": 809499,
+            "after": 807769,
+            "delta_seconds": 1730,
+            "maximum_seconds": 1743,
+            "reason": "type2_wall_clock"
+          },
+          {
+            "domain": "pocket",
+            "slot": "7",
+            "item": 1050,
+            "duration_type": 2,
+            "before": 2105499,
+            "after": 2103769,
+            "delta_seconds": 1730,
+            "maximum_seconds": 1743,
+            "reason": "type2_wall_clock"
+          },
+          {
+            "domain": "pocket",
+            "slot": "8",
+            "item": 4225,
+            "duration_type": 2,
+            "before": 723099,
+            "after": 721369,
+            "delta_seconds": 1730,
+            "maximum_seconds": 1743,
+            "reason": "type2_wall_clock"
+          },
+          {
+            "domain": "pocket",
+            "slot": "12",
+            "item": 1051,
+            "duration_type": 2,
+            "before": 2105499,
+            "after": 2103769,
+            "delta_seconds": 1730,
+            "maximum_seconds": 1743,
+            "reason": "type2_wall_clock"
+          },
+          {
+            "domain": "equipment",
+            "slot": "1",
+            "item": 9315,
+            "duration_type": 1,
+            "before": 2576404,
+            "after": 2576402,
+            "delta_seconds": 2,
+            "maximum_seconds": 19,
+            "reason": "type1_equipped_online"
+          },
+          {
+            "domain": "equipment",
+            "slot": "3",
+            "item": 9001,
+            "duration_type": 1,
+            "before": 2576478,
+            "after": 2576476,
+            "delta_seconds": 2,
+            "maximum_seconds": 19,
+            "reason": "type1_equipped_online"
+          },
+          {
+            "domain": "equipment",
+            "slot": "11",
+            "item": 9485,
+            "duration_type": 1,
+            "before": 30314,
+            "after": 30312,
+            "delta_seconds": 2,
+            "maximum_seconds": 19,
+            "reason": "type1_equipped_online"
+          }
+        ],
+        "protected_assets": {
+          "timers": [],
+          "vitals": [
+            {
+              "actor": "owner",
+              "field": "hp",
+              "initial": 39255,
+              "previous": 39255,
+              "current": 39321,
+              "source": "passive_increase_observed"
+            }
+          ],
+          "pet_wire_changes": [],
+          "elapsed_seconds": 0.0
+        },
+        "budget_before": 5,
+        "budget_after": 5,
+        "synthetic_comparison_clock_only": true,
+        "original_snapshots_modified": false,
+        "vital_rollback_resolved": false,
+        "selected_sql_verified": false,
+        "reference_sha256": {
+          "var/t1290-loading01/report.json": "64a347ac2505a500d99e274b8c1e155d6b6a6133a695b9fcba1a1484c957a442",
+          "var/t1290-loading01/packets.ndjson": "ca6b9b49fa92c3048478300f99c30d98e2b646eed2a55f99687019a1d18a6d7d",
+          "var/t1290-loading01/root-audit.json": "4e61bf80098f150e6c37b30594e95c4b9b2cee7928f7caad19743e6364c30d96",
+          "var/t1290-lease01.json": "b66fcf5ad741eefea527f0b83a2fbcbfc9384113402e30e52ba92519e13175f5",
+          "docs/evidence/t1290-loading01/execution-sources.tar.gz": "d9f07c205f3ee766c55caec49e6c375823613f0af7c34a2549c1f7b28276c6a0",
+          "var/t1292-selected-save01.json": "9a17ac77a9c383142d6f4c7316a4ee5a690d376b231f842cfd8b806ba8149f57",
+          "var/t1292-selected-save01-lease.json": "fdf575dc26739a2740eef63bd9d5d4884931ea887d39ee511e61dcb9883e4ef6",
+          "var/t1292-selected-save01-offline-after.json": "0bd2abe738598ccb035750b8e9e07150ca3b432c8378caa9e6f3c5985b455131",
+          "docs/evidence/t1296-current-configuration01/t1296-current-configuration01.json": "bbf22a153369c5b173a3eda45f39113bb643622960445121b89f490e14f08f8d",
+          "var/t1296-current-configuration01-lease.json": "e6c7b72d7f98c1911885ae987332ccbf9cd898ae7d602cdf857f09361e7f281a",
+          "var/t1296-current-configuration01-offline-after.json": "fcdb8f3b5b59e4a5485e346fab36d2d678ddb749ff9aa41922e2435f48dc7f2a"
+        },
+        "selected_sql_verified_separately": true,
+        "wire_serial_verified": false,
+        "last_complete_snapshot": "final_assets",
+        "actual_tail_vital_floor": {
+          "hp": 39255,
+          "mp": 915
+        },
+        "actual_complete_snapshot_after_tail": false
+      },
+      "journal": {
+        "path": "var/standalone-events.ndjson",
+        "start": 854077038,
+        "end": 857946295,
+        "sha256_of_bounded_original_bytes": "e1db85f3baa8aabda1d033840ed95767fdb2343e18b6fec08d18f4059ad80331",
+        "selected_events": 44,
+        "last_id": 140
+      },
+      "original68_times": [
+        {
+          "epoch": 830,
+          "received_ms": 2314726757.04025
+        }
+      ],
+      "strict_send_budget_all_complete_snapshots": true
+    },
+    "prepared": {
+      "mapping": {
+        "kind": "reviewed_long_offline_fresh_mapping",
+        "before_epoch": 830,
+        "fresh_epoch": 832,
+        "timer_origin": {
+          "epoch": 830,
+          "raw68_received_ms": 2314726757.04025,
+          "entry_snapshot_ms": 2314728364.939708,
+          "last_snapshot_ms": 2314747170.630958
+        },
+        "duration_budget": {
+          "wall_seconds": 107,
+          "online_seconds": 35,
+          "intervals": [
+            {
+              "start": "2026-12-10T07:50:28.957159+00:00",
+              "end": "2026-12-10T07:50:54.558816+00:00",
+              "source": "audited879_acquire01"
+            },
+            {
+              "start": "2026-12-10T07:52:08.844577+00:00",
+              "end": "2026-12-10T07:52:14.926092+00:00",
+              "source": "current_observed_interval"
+            }
+          ],
+          "wall_start": "2026-12-10T07:50:28.957159+00:00",
+          "wall_end": "2026-12-10T07:52:14.926092+00:00",
+          "monotonic_seconds": 6.081510249614715,
+          "quantization_seconds_per_interval": 1
+        },
+        "timer_changes": [
+          {
+            "domain": "pocket",
+            "slot": "0",
+            "item": 940,
+            "duration_type": 2,
+            "before": 2103768,
+            "after": 2103668,
+            "delta_seconds": 100,
+            "maximum_seconds": 107,
+            "reason": "type2_wall_clock"
+          },
+          {
+            "domain": "pocket",
+            "slot": "3",
+            "item": 1411,
+            "duration_type": 2,
+            "before": 807769,
+            "after": 807669,
+            "delta_seconds": 100,
+            "maximum_seconds": 107,
+            "reason": "type2_wall_clock"
+          },
+          {
+            "domain": "pocket",
+            "slot": "4",
+            "item": 1412,
+            "duration_type": 2,
+            "before": 807769,
+            "after": 807669,
+            "delta_seconds": 100,
+            "maximum_seconds": 107,
+            "reason": "type2_wall_clock"
+          },
+          {
+            "domain": "pocket",
+            "slot": "7",
+            "item": 1050,
+            "duration_type": 2,
+            "before": 2103769,
+            "after": 2103669,
+            "delta_seconds": 100,
+            "maximum_seconds": 107,
+            "reason": "type2_wall_clock"
+          },
+          {
+            "domain": "pocket",
+            "slot": "8",
+            "item": 4225,
+            "duration_type": 2,
+            "before": 721369,
+            "after": 721269,
+            "delta_seconds": 100,
+            "maximum_seconds": 107,
+            "reason": "type2_wall_clock"
+          },
+          {
+            "domain": "pocket",
+            "slot": "12",
+            "item": 1051,
+            "duration_type": 2,
+            "before": 2103769,
+            "after": 2103669,
+            "delta_seconds": 100,
+            "maximum_seconds": 107,
+            "reason": "type2_wall_clock"
+          },
+          {
+            "domain": "equipment",
+            "slot": "1",
+            "item": 9315,
+            "duration_type": 1,
+            "before": 2576402,
+            "after": 2576380,
+            "delta_seconds": 22,
+            "maximum_seconds": 35,
+            "reason": "type1_equipped_online"
+          },
+          {
+            "domain": "equipment",
+            "slot": "3",
+            "item": 9001,
+            "duration_type": 1,
+            "before": 2576476,
+            "after": 2576454,
+            "delta_seconds": 22,
+            "maximum_seconds": 35,
+            "reason": "type1_equipped_online"
+          },
+          {
+            "domain": "equipment",
+            "slot": "11",
+            "item": 9485,
+            "duration_type": 1,
+            "before": 30312,
+            "after": 30290,
+            "delta_seconds": 22,
+            "maximum_seconds": 35,
+            "reason": "type1_equipped_online"
+          }
+        ],
+        "protected_assets": {
+          "timers": [],
+          "vitals": [],
+          "pet_wire_changes": [],
+          "elapsed_seconds": 0.0
+        },
+        "budget_before": 5,
+        "budget_after": 5,
+        "synthetic_comparison_clock_only": true,
+        "original_snapshots_modified": false,
+        "vital_rollback_resolved": false,
+        "selected_sql_verified": false,
+        "source_raw_sha256": "cc5a09074b2169f66f5c3f1f050f7eda6de7cb0b21f5929ea69a9fd458a46246",
+        "actual_purchase_mapping": {
+          "epoch": 832,
+          "material_slot": 23,
+          "expected_material": {
+            "slot": 23,
+            "item": 879,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target_slot": 22,
+          "expected_target": {
+            "slot": 22,
+            "item": 201,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "saved_endpoint": [
+          94,
+          107
+        ],
+        "old_cached_player_cell": [
+          94,
+          107
+        ],
+        "position_normalization": "comparison copy uses separately audited authoritative66/75 endpoint",
+        "actual_tail_vital_floor": {
+          "hp": 39543,
+          "mp": 915
+        },
+        "actual_complete_snapshot_after_tail": false
+      },
+      "journal": {
+        "path": "var/standalone-events.ndjson",
+        "start": 857946295,
+        "end": 865634628,
+        "sha256_of_bounded_original_bytes": "1387a907af06bd10427af5f8541ed94045ee9f58f6e8c42c571f90e69e733453",
+        "selected_events": 59,
+        "last_id": 349
+      },
+      "original68_times": [
+        {
+          "epoch": 832,
+          "received_ms": 2314826322.231166
+        },
+        {
+          "epoch": 833,
+          "received_ms": 2314836142.508041
+        }
+      ],
+      "strict_send_budget_all_complete_snapshots": true,
+      "original68_gap_seconds": 9.820276875019074
+    }
+  },
+  "input_sha256": {
+    "var/t1290-loading01/report.json": "64a347ac2505a500d99e274b8c1e155d6b6a6133a695b9fcba1a1484c957a442",
+    "var/t1290-loading01/packets.ndjson": "ca6b9b49fa92c3048478300f99c30d98e2b646eed2a55f99687019a1d18a6d7d",
+    "var/t1290-loading01/root-audit.json": "4e61bf80098f150e6c37b30594e95c4b9b2cee7928f7caad19743e6364c30d96",
+    "var/t1290-lease01.json": "b66fcf5ad741eefea527f0b83a2fbcbfc9384113402e30e52ba92519e13175f5",
+    "docs/evidence/t1290-loading01/execution-sources.tar.gz": "d9f07c205f3ee766c55caec49e6c375823613f0af7c34a2549c1f7b28276c6a0",
+    "var/t1292-selected-save01.json": "9a17ac77a9c383142d6f4c7316a4ee5a690d376b231f842cfd8b806ba8149f57",
+    "var/t1292-selected-save01-lease.json": "fdf575dc26739a2740eef63bd9d5d4884931ea887d39ee511e61dcb9883e4ef6",
+    "var/t1292-selected-save01-offline-after.json": "0bd2abe738598ccb035750b8e9e07150ca3b432c8378caa9e6f3c5985b455131",
+    "docs/evidence/t1296-current-configuration01/t1296-current-configuration01.json": "bbf22a153369c5b173a3eda45f39113bb643622960445121b89f490e14f08f8d",
+    "var/t1296-current-configuration01-lease.json": "e6c7b72d7f98c1911885ae987332ccbf9cd898ae7d602cdf857f09361e7f281a",
+    "var/t1296-current-configuration01-offline-after.json": "fcdb8f3b5b59e4a5485e346fab36d2d678ddb749ff9aa41922e2435f48dc7f2a",
+    "var/t1302-acquire01/report.json": "08338a624a4fcfe0e8ea1e9c2670ef5a78011427b0c341fddb9fbb94539a78bf",
+    "var/t1302-acquire01/root-audit.json": "92564940424086129e4ce69399c929b87f571a2ac78ad6664c4368cb5b9e5258",
+    "var/t1302-acquire01/packets.ndjson": "cc5a09074b2169f66f5c3f1f050f7eda6de7cb0b21f5929ea69a9fd458a46246",
+    "var/t1201_cross_entry.py": "294523ccffdb11e8ccd0e0847df04a22521da0f62093d48cf47668f5bedb28bf"
+  }
+}
