@@ -20,7 +20,8 @@ class OptionUpgradeProfileTests(unittest.TestCase):
         random = dict(fixed, profile_id='ordinary-hit-stone-311-v1', material_item=311, random=True)
         upgrade = dict(fixed, profile_id='ordinary-option-upgrade-319-v1', material_item=319,
                        target_items=[201], option_level=2, random=True)
-        expected = {'profiles': [fixed, random, upgrade]}
+        attack = dict(fixed, profile_id='refined-attack-stone-876-v1', material_item=876, option=2)
+        expected = {'profiles': [fixed, random, upgrade, attack]}
         self.assertEqual(enchant_capabilities(), expected)
         self.assertEqual(enchant_capability(), fixed)
         public = enchant_capabilities()
