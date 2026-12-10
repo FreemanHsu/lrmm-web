@@ -1,0 +1,18 @@
+{
+  "source_commit": "28a97cbc056bfb98228dabb02ad5e34767a1ac0f",
+  "exit_code": 0,
+  "source_files": 1715,
+  "source_mismatches": [],
+  "python_runs": [
+    [
+      "8095",
+      "300.531"
+    ]
+  ],
+  "python_skipped": [
+    "7"
+  ],
+  "elapsed_seconds": 339.2131767910905,
+  "log_sha256": "74dedb760b54f7fc5b8e4466a240976e386e1fc7033d7d7271ee5ea3954250c8",
+  "ended_at_utc": "2026-12-10T00:06:18.589297+00:00"
+}

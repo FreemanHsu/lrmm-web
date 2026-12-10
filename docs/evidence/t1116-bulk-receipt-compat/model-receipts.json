@@ -1,0 +1,3445 @@
+[
+  {
+    "name": "normal-full",
+    "states": [
+      {
+        "step": "initial",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "BE1",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 8976,
+          "confirmed_total_fee": 0,
+          "pending_gold": {
+            "sequence": 5,
+            "gold_before": 10000,
+            "gold_after": 8976
+          },
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "A4-0",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "confirmed",
+              "be_sequence": 5,
+              "a4_sequence": 6,
+              "gold_before": 10000,
+              "gold_after": 8976,
+              "observed_debit": 1024
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 8976,
+          "confirmed_total_fee": 1024,
+          "pending_gold": null,
+          "partial_observed": true
+        }
+      },
+      {
+        "step": "BE2",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "confirmed",
+              "be_sequence": 5,
+              "a4_sequence": 6,
+              "gold_before": 10000,
+              "gold_after": 8976,
+              "observed_debit": 1024
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 7952,
+          "confirmed_total_fee": 1024,
+          "pending_gold": {
+            "sequence": 7,
+            "gold_before": 8976,
+            "gold_after": 7952
+          },
+          "partial_observed": true
+        }
+      },
+      {
+        "step": "A4-19",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "confirmed",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "confirmed",
+              "be_sequence": 5,
+              "a4_sequence": 6,
+              "gold_before": 10000,
+              "gold_after": 8976,
+              "observed_debit": 1024
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "confirmed",
+              "be_sequence": 7,
+              "a4_sequence": 8,
+              "gold_before": 8976,
+              "gold_after": 7952,
+              "observed_debit": 1024
+            }
+          ],
+          "observed_gold": 7952,
+          "confirmed_total_fee": 2048,
+          "pending_gold": null,
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "finish-frozen",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "confirmed",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "confirmed",
+              "be_sequence": 5,
+              "a4_sequence": 6,
+              "gold_before": 10000,
+              "gold_after": 8976,
+              "observed_debit": 1024
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "confirmed",
+              "be_sequence": 7,
+              "a4_sequence": 8,
+              "gold_before": 8976,
+              "gold_after": 7952,
+              "observed_debit": 1024
+            }
+          ],
+          "observed_gold": 7952,
+          "confirmed_total_fee": 2048,
+          "pending_gold": null,
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "late-frozen",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "confirmed",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "confirmed",
+              "be_sequence": 5,
+              "a4_sequence": 6,
+              "gold_before": 10000,
+              "gold_after": 8976,
+              "observed_debit": 1024
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "confirmed",
+              "be_sequence": 7,
+              "a4_sequence": 8,
+              "gold_before": 8976,
+              "gold_after": 7952,
+              "observed_debit": 1024
+            }
+          ],
+          "observed_gold": 7952,
+          "confirmed_total_fee": 2048,
+          "pending_gold": null,
+          "partial_observed": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "BE-only-timeout",
+    "states": [
+      {
+        "step": "initial",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "BE",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 8976,
+          "confirmed_total_fee": 0,
+          "pending_gold": {
+            "sequence": 5,
+            "gold_before": 10000,
+            "gold_after": 8976
+          },
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "timeout",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "unconfirmed",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 8976,
+          "confirmed_total_fee": 0,
+          "pending_gold": {
+            "sequence": 5,
+            "gold_before": 10000,
+            "gold_after": 8976
+          },
+          "partial_observed": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "nonprefix-timeout",
+    "states": [
+      {
+        "step": "initial",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "BE",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 8976,
+          "confirmed_total_fee": 0,
+          "pending_gold": {
+            "sequence": 5,
+            "gold_before": 10000,
+            "gold_after": 8976
+          },
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "A4-19",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "confirmed",
+              "be_sequence": 5,
+              "a4_sequence": 6,
+              "gold_before": 10000,
+              "gold_after": 8976,
+              "observed_debit": 1024
+            }
+          ],
+          "observed_gold": 8976,
+          "confirmed_total_fee": 1024,
+          "pending_gold": null,
+          "partial_observed": true
+        }
+      },
+      {
+        "step": "timeout",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "unconfirmed",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "confirmed",
+              "be_sequence": 5,
+              "a4_sequence": 6,
+              "gold_before": 10000,
+              "gold_after": 8976,
+              "observed_debit": 1024
+            }
+          ],
+          "observed_gold": 8976,
+          "confirmed_total_fee": 1024,
+          "pending_gold": null,
+          "partial_observed": true
+        }
+      },
+      {
+        "step": "late-BE",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "unconfirmed",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "confirmed",
+              "be_sequence": 5,
+              "a4_sequence": 6,
+              "gold_before": 10000,
+              "gold_after": 8976,
+              "observed_debit": 1024
+            }
+          ],
+          "observed_gold": 8976,
+          "confirmed_total_fee": 1024,
+          "pending_gold": null,
+          "partial_observed": true
+        }
+      },
+      {
+        "step": "late-A4",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "unconfirmed",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "confirmed",
+              "be_sequence": 5,
+              "a4_sequence": 6,
+              "gold_before": 10000,
+              "gold_after": 8976,
+              "observed_debit": 1024
+            }
+          ],
+          "observed_gold": 8976,
+          "confirmed_total_fee": 1024,
+          "pending_gold": null,
+          "partial_observed": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "zero-fee",
+    "states": [
+      {
+        "step": "initial",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 0,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 0,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 0,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 0,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "BE1",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 0,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 0,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 0,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 0,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": {
+            "sequence": 5,
+            "gold_before": 10000,
+            "gold_after": 10000
+          },
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "duplicate-BE",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 0,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 0,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 0,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 0,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": {
+            "sequence": 5,
+            "gold_before": 10000,
+            "gold_after": 10000
+          },
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "A4-0",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 0,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 0,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 0,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "confirmed",
+              "be_sequence": 5,
+              "a4_sequence": 7,
+              "gold_before": 10000,
+              "gold_after": 10000,
+              "observed_debit": 0
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 0,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": true
+        }
+      },
+      {
+        "step": "BE2",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 0,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 0,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 0,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "confirmed",
+              "be_sequence": 5,
+              "a4_sequence": 7,
+              "gold_before": 10000,
+              "gold_after": 10000,
+              "observed_debit": 0
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 0,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": {
+            "sequence": 8,
+            "gold_before": 10000,
+            "gold_after": 10000
+          },
+          "partial_observed": true
+        }
+      },
+      {
+        "step": "A4-19",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 0,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 0,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "confirmed",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 0,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "confirmed",
+              "be_sequence": 5,
+              "a4_sequence": 7,
+              "gold_before": 10000,
+              "gold_after": 10000,
+              "observed_debit": 0
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 0,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "confirmed",
+              "be_sequence": 8,
+              "a4_sequence": 9,
+              "gold_before": 10000,
+              "gold_after": 10000,
+              "observed_debit": 0
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "zero-missing-second-BE",
+    "states": [
+      {
+        "step": "initial",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 0,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 0,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 0,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 0,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "BE1",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 0,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 0,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 0,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 0,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": {
+            "sequence": 5,
+            "gold_before": 10000,
+            "gold_after": 10000
+          },
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "A4-0",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 0,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 0,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 0,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "confirmed",
+              "be_sequence": 5,
+              "a4_sequence": 6,
+              "gold_before": 10000,
+              "gold_after": 10000,
+              "observed_debit": 0
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 0,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": true
+        }
+      },
+      {
+        "step": "A4-19",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 0,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 0,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "conflict",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 0,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "confirmed",
+              "be_sequence": 5,
+              "a4_sequence": 6,
+              "gold_before": 10000,
+              "gold_after": 10000,
+              "observed_debit": 0
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 0,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "conflict",
+              "be_sequence": null,
+              "a4_sequence": 7,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "debit-1023",
+    "states": [
+      {
+        "step": "initial",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "BE",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 8977,
+          "confirmed_total_fee": 0,
+          "pending_gold": {
+            "sequence": 5,
+            "gold_before": 10000,
+            "gold_after": 8977
+          },
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "A4",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "conflict",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "conflict",
+              "be_sequence": 5,
+              "a4_sequence": 6,
+              "gold_before": 10000,
+              "gold_after": 8977,
+              "observed_debit": 1023
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 8977,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "debit-1025",
+    "states": [
+      {
+        "step": "initial",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "BE",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 8975,
+          "confirmed_total_fee": 0,
+          "pending_gold": {
+            "sequence": 5,
+            "gold_before": 10000,
+            "gold_after": 8975
+          },
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "A4",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "conflict",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "conflict",
+              "be_sequence": 5,
+              "a4_sequence": 6,
+              "gold_before": 10000,
+              "gold_after": 8975,
+              "observed_debit": 1025
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 8975,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "debit-2048",
+    "states": [
+      {
+        "step": "initial",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "BE",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 7952,
+          "confirmed_total_fee": 0,
+          "pending_gold": {
+            "sequence": 5,
+            "gold_before": 10000,
+            "gold_after": 7952
+          },
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "A4",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "conflict",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "conflict",
+              "be_sequence": 5,
+              "a4_sequence": 6,
+              "gold_before": 10000,
+              "gold_after": 7952,
+              "observed_debit": 2048
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 7952,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "debit-2612",
+    "states": [
+      {
+        "step": "initial",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "BE",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 7388,
+          "confirmed_total_fee": 0,
+          "pending_gold": {
+            "sequence": 5,
+            "gold_before": 10000,
+            "gold_after": 7388
+          },
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "A4",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "conflict",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "conflict",
+              "be_sequence": 5,
+              "a4_sequence": 6,
+              "gold_before": 10000,
+              "gold_after": 7388,
+              "observed_debit": 2612
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 7388,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "A4-no-BE",
+    "states": [
+      {
+        "step": "initial",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "A4",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "conflict",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "conflict",
+              "be_sequence": null,
+              "a4_sequence": 5,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "noncandidate-1",
+    "states": [
+      {
+        "step": "initial",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "A4",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "conflict",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "noncandidate-2",
+    "states": [
+      {
+        "step": "initial",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "A4",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "conflict",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "balance-increase",
+    "states": [
+      {
+        "step": "initial",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "BE",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "conflict",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10001,
+          "confirmed_total_fee": 0,
+          "pending_gold": {
+            "sequence": 5,
+            "gold_before": 10000,
+            "gold_after": 10001
+          },
+          "partial_observed": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "excess-total",
+    "states": [
+      {
+        "step": "initial",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "BE",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "conflict",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 4777,
+          "confirmed_total_fee": 0,
+          "pending_gold": {
+            "sequence": 5,
+            "gold_before": 10000,
+            "gold_after": 4777
+          },
+          "partial_observed": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "second-different-BE",
+    "states": [
+      {
+        "step": "initial",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "BE1",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 8976,
+          "confirmed_total_fee": 0,
+          "pending_gold": {
+            "sequence": 5,
+            "gold_before": 10000,
+            "gold_after": 8976
+          },
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "BE2",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "conflict",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 7952,
+          "confirmed_total_fee": 0,
+          "pending_gold": {
+            "sequence": 5,
+            "gold_before": 10000,
+            "gold_after": 8976
+          },
+          "partial_observed": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "gold-gap",
+    "states": [
+      {
+        "step": "initial",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "BE",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "conflict",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 8976,
+          "confirmed_total_fee": 0,
+          "pending_gold": {
+            "sequence": 5,
+            "gold_before": 9999,
+            "gold_after": 8976
+          },
+          "partial_observed": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "duplicate-A4",
+    "states": [
+      {
+        "step": "initial",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "BE",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 8976,
+          "confirmed_total_fee": 0,
+          "pending_gold": {
+            "sequence": 5,
+            "gold_before": 10000,
+            "gold_after": 8976
+          },
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "A4",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "confirmed",
+              "be_sequence": 5,
+              "a4_sequence": 6,
+              "gold_before": 10000,
+              "gold_after": 8976,
+              "observed_debit": 1024
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 8976,
+          "confirmed_total_fee": 1024,
+          "pending_gold": null,
+          "partial_observed": true
+        }
+      },
+      {
+        "step": "duplicate-A4",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "conflict",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "confirmed",
+              "be_sequence": 5,
+              "a4_sequence": 6,
+              "gold_before": 10000,
+              "gold_after": 8976,
+              "observed_debit": 1024
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 8976,
+          "confirmed_total_fee": 1024,
+          "pending_gold": null,
+          "partial_observed": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "descending-A4",
+    "states": [
+      {
+        "step": "initial",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "BE1",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 8976,
+          "confirmed_total_fee": 0,
+          "pending_gold": {
+            "sequence": 5,
+            "gold_before": 10000,
+            "gold_after": 8976
+          },
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "A4-19",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "confirmed",
+              "be_sequence": 5,
+              "a4_sequence": 6,
+              "gold_before": 10000,
+              "gold_after": 8976,
+              "observed_debit": 1024
+            }
+          ],
+          "observed_gold": 8976,
+          "confirmed_total_fee": 1024,
+          "pending_gold": null,
+          "partial_observed": true
+        }
+      },
+      {
+        "step": "BE2",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "confirmed",
+              "be_sequence": 5,
+              "a4_sequence": 6,
+              "gold_before": 10000,
+              "gold_after": 8976,
+              "observed_debit": 1024
+            }
+          ],
+          "observed_gold": 7952,
+          "confirmed_total_fee": 1024,
+          "pending_gold": {
+            "sequence": 7,
+            "gold_before": 8976,
+            "gold_after": 7952
+          },
+          "partial_observed": true
+        }
+      },
+      {
+        "step": "A4-0",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "conflict",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "conflict",
+              "be_sequence": 7,
+              "a4_sequence": 8,
+              "gold_before": 8976,
+              "gold_after": 7952,
+              "observed_debit": 1024
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "confirmed",
+              "be_sequence": 5,
+              "a4_sequence": 6,
+              "gold_before": 10000,
+              "gold_after": 8976,
+              "observed_debit": 1024
+            }
+          ],
+          "observed_gold": 7952,
+          "confirmed_total_fee": 1024,
+          "pending_gold": null,
+          "partial_observed": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "silence",
+    "states": [
+      {
+        "step": "initial",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "pending",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": false
+        }
+      },
+      {
+        "step": "timeout",
+        "receipt": {
+          "kind": "pet_revive_all",
+          "request_id": "all_1",
+          "epoch": 7,
+          "npc": 3,
+          "resource": 28,
+          "tax_ratio_raw": 100,
+          "service_request_id": "open_1",
+          "service_revision": 1,
+          "quoted_total": 2048,
+          "maximum_total_fee": 5222,
+          "gold_before": 10000,
+          "status": "unconfirmed",
+          "targets": [
+            {
+              "pocket_slot": 0,
+              "source_generation": 1,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            },
+            {
+              "pocket_slot": 19,
+              "source_generation": 2,
+              "level": 16,
+              "fee": 1024,
+              "price_profile": "t343-original-libm-levels-16-35-38-tax-u8-v1",
+              "maximum_fee": 2611,
+              "status": "not_observed",
+              "be_sequence": null,
+              "a4_sequence": null,
+              "gold_before": null,
+              "gold_after": null,
+              "observed_debit": null
+            }
+          ],
+          "observed_gold": 10000,
+          "confirmed_total_fee": 0,
+          "pending_gold": null,
+          "partial_observed": false
+        }
+      }
+    ]
+  }
+]

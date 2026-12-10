@@ -1,0 +1,31 @@
+PASS complete preview names costs max20 array; cancel zero POST and no asset mutation
+PASS no capability/service/NPC/current source silently disables whole batch
+PASS quotes must include all targets exact generation and total without local price estimates
+PASS insufficient highest fee remains read-only visible even quoted total affordable
+PASS all20 including live pet and empty slots frozen; mutation after preview refuses
+PASS shared gates cover old one/query/close/scroll without recursive busy
+PASS one UUID exact API body and double confirmation cannot reenter
+PASS UUID synchronous source change is rejected before POST
+PASS SSE terminal before late HTTP rejection wins and allows explicit next intent only
+PASS non-prefix partial progress and timeout retain observed row, no retry
+PASS actual different fee retained as conflict, never price success
+PASS A4 without BE is valid conflict with actual A4 and null fee evidence
+PASS BE only is pending unknown slot; duplicates do not pretend any A4
+PASS malformed receipt and frozen envelope mismatch cannot settle local request
+PASS partial progress cannot regress, different receipt cannot release it
+PASS full history own request wins over unrelated latest confirmed receipt
+PASS unrelated latest or corrupt duplicate history cannot unlock unknown request
+PASS new epoch prior terminal is history only; old promises/SSE never change new selection
+PASS same epoch replaced stream keeps outstanding lock; late HTTP changes no note
+PASS clear hides preview without releasing possibly sent request; explicit unsent rejection releases
+PASS service close hides current quote but retains observed results
+PASS render-time shared/source change is rechecked before actual post
+PASS two zero-fee rows still require distinct original BE then A4 sequences
+PASS out-of-order first A4 conflict retains later slot confirmation
+PASS unexpected positive gold BE retains conflict and observed balance increase
+PASS pending BE cannot vanish or revert without a matched result
+PASS terminal conflict is latched against later purported confirmed and receipt is copied
+PASS prior pending/nonprior old epoch cannot become current proof or history
+PASS non-candidate A4 global conflict preserves partial observation without invented row
+PASS second unmatched BE conflict preserves first pending evidence and latest actual gold
+30 bulk revive UI groups passed; synthetic offline only.
