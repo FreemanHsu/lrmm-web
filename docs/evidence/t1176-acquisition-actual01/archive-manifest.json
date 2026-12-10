@@ -1,0 +1,62 @@
+{
+  "t1176-acquire01-execution.log": {
+    "bytes": 123,
+    "sha256": "3c0f4dd13a39b29c6975334416b10f36507e597e2f4ec6c340c0d7d57fcd3e46"
+  },
+  "t1176-acquire01-offline-after.json": {
+    "bytes": 83335,
+    "sha256": "6edd7b3c8a65e3a970b3c75d33dbfb4f03e0860a5e5a7f4798809c3753beb630"
+  },
+  "execution-source.tar.gz": {
+    "bytes": 7128948,
+    "sha256": "14f979b8e60cb3e8eff60d0ef4e8587dd307d1a0a4b6da7872b2abd1a3bf3f82"
+  },
+  "t1176_root_runner01.py": {
+    "bytes": 25904,
+    "sha256": "ca7edbbf451f89019696d9abaa24bfd676f7fffe324c71fdb356d533818f52e3"
+  },
+  "t1176-acquire01-audit.log": {
+    "bytes": 165,
+    "sha256": "93cd1d17daa54a51c0dc7225b2e7d06b9c3aea80298bf1172149a881a920f9e1"
+  },
+  "t1176-acquire01-lease.json": {
+    "bytes": 1400,
+    "sha256": "44e54a3bb3e7b3038070775111b048b11e344118872717de237c89f0909a00d3"
+  },
+  "t1176_audit_acquire.py": {
+    "bytes": 6382,
+    "sha256": "d84bac329a7a9116ff4b8de6a5f9348cd8ac0081272cd300d113cae61edf9f38"
+  },
+  "t1176-acquire01-prepare.log": {
+    "bytes": 81,
+    "sha256": "63060667e27178aae8d2adb4348f30ecd8403e8eb76997a39940d9834d7724ea"
+  },
+  "t1176-acquire01-runtime.json": {
+    "bytes": 219819,
+    "sha256": "4d41529e11f58d4f9d998190633b6cfdb5137970edca0458fb4386d8f6b08f02"
+  },
+  "t1176-acquire01-lease-active.json": {
+    "bytes": 1119,
+    "sha256": "9fd39cc9f6dd45d402fa47876902c0befb44ce426f9992bc3ff7cfe51ec5dff1"
+  },
+  "actual/buy_confirmed_201.png": {
+    "bytes": 2195860,
+    "sha256": "fc795c8a1ed3465643b41ce04aaa43ee04b8dfc6ed0626820c40a62fd122db03"
+  },
+  "actual/root-audit.json.gz": {
+    "bytes": 3682,
+    "sha256": "dac67c641d9448ffa82d278ab04bfb481a6b9de9905c5006ab5625e98ab9252b"
+  },
+  "actual/report.json.gz": {
+    "bytes": 646737,
+    "sha256": "ce0cc89ab6ea48824b98d81072faf49df44085bd9f9c6035430cdb1b0e283ef9"
+  },
+  "actual/buy_201_preview.png": {
+    "bytes": 2211720,
+    "sha256": "1c93778c441296cb7e8dfcf3829fea27c0fa37e6d93f114a1a7a6b4fc9652539"
+  },
+  "actual/packets.ndjson.gz": {
+    "bytes": 1670,
+    "sha256": "de3284be6d45c2949bc235605eea61a1f85a053c033635d63d8328626fe2def1"
+  }
+}

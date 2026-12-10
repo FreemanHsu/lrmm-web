@@ -1,0 +1,35 @@
+{
+  "owner": "root",
+  "status": "active",
+  "character": "arlen1707",
+  "slot": 0,
+  "phase": "refined",
+  "mode": "acquire",
+  "purpose": "T1176 acquire slot0 from reviewed057 return; no scroll/gate replay; only201 or876",
+  "max_logins": 1,
+  "max_moves": 12,
+  "max_gp": 2500,
+  "max_return": 0,
+  "max_buy": 1,
+  "max_enchant": 0,
+  "max_resync": 0,
+  "max_seconds": 600,
+  "source_commit": "aced439a0788013d56489ee01a514b1a50fe11e5",
+  "script_sha256": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37",
+  "wrapper_sha256": "ca7edbbf451f89019696d9abaa24bfd676f7fffe324c71fdb356d533818f52e3",
+  "runtime_sha256": "4d41529e11f58d4f9d998190633b6cfdb5137970edca0458fb4386d8f6b08f02",
+  "issued_at_utc": "2026-12-10T03:11:41.534880+00:00",
+  "expires_at_utc": "2026-12-10T03:21:41.534880+00:00",
+  "before_offline_epoch": 798,
+  "before_last_close": {
+    "epoch": 796,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "gateway_pid": 3513,
+  "expected_end": "One finite phase, full actual evidence, own normal close; never repeat uncertain transaction"
+}
