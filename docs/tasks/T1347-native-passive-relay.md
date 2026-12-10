@@ -1,0 +1,21 @@
+# T1347 · 原客户端被动双向转发与关闭证据
+
+实际checkout基线700f20d356d99c05c8fcae9fba0e71c3d0e29aeb，分支codex/t1347-native-passive-relay。T1346合同正文eb4f1561是产品父基线，root实际共同checkout700f20d3含合同。仅新增gateway/native_passive_relay.py、tests/unit/test_native_passive_relay.py与本文；独占var/t1347。未改bridge/Standalone/protocol/observer/缓存，未建立任何socket/监听/连接、访问VM/SQL/凭据或服务。
+
+公开async relay_streams(client_reader,client_writer,server_reader,server_writer,*,observer,emit,clock,grace_seconds=3.0,close_seconds=2.0)接口依合同。streams已建立且归属由未来root接入；tx是client→server，rx是server→client，read块65536。每块原样write并成功drain后才计数并feed，不等完整帧、不解析TX、不改nonce/字节、不注入/重连。全局last_sequence与每向chunks/bytes/last_sequence仅记成功drain，不把已write但drain失败的字节称成功转发。
+
+observer/emit/clock为同步接口，clock须真int/float有限非负单调毫秒。只透传已审observer的过滤事件dict；自身事件type=relay_eof/relay_direction_error/relay_writer_close_started/relay_writer_wait_started/relay_writer_closed/relay_closed，固定字段/类别，无任意异常文本/traceback/网络buffer。正常返回dict含direction事实、writer关闭事实、termination、forced_cancel、normal_transport_close及observation摘要。observer/emit/clock失败（含同步回调抛CancelledError）停用本连接记录，转发继续；emit失败不再尝试。最终emit失败会反映在返回observation中，不能称证据已保存。
+
+单边EOF即时标eof并尽可能write_eof，半关闭drain以close_seconds有界；不支持半关闭明确unsupported。首pump完成后以grace_seconds等另一方向尾部，错误则取消仍未完成方向；真实EOF与forced_cancel分开。两pump退出并join后才分别observer.finish(tx/rx)，避免第一个finish提前清除反向尾部解码；一个finish失败不跳过另一个，summary保留观察残帧与不完整范围。结束两个writer独立close、并发有界wait_closed，close错误不妨碍另一writer和自身wait_closed尝试。每writer显式close_started/wait_closed_started及ok/error/timeout/cancelled状态，并有开始/结果事件。
+
+grace_seconds为(0,30]、close_seconds为(0,10]，bool/非有限/零负/越界拒绝且不碰streams。双方仍活跃时无额外idle时限；一侧结束后的等待至多半关闭close窗口加尾部grace窗口，最终两个wait_closed并发各受close窗口约束。与标准asyncio Streams一样，异步await须配合取消；恶意吞取消的自定义流或同步阻塞回调不在可强制终止保证内。模块不创建线程强杀或改全局策略。
+
+取消会取消/回收两pump并shield清理任务；清理中再次取消也继续有界收尾，最终重抛CancelledError。若emit可用，会先发最终relay_closed；若emit已失败，取消无返回路径且不声明任何最终证据已保存。只有双方真实EOF、无强制取消/错误、两close和wait_closed均成功才有normal_transport_close=True；观察失败可与正常传输关闭并存，不能混为完整采集或持久化确认。不提供保存ACK，不推断原退出TX语义、SQL持久性或活动宠生命修复。
+
+## 有限验证
+
+python3 -B -m unittest discover -s tests/unit -p test_native_passive_relay.py，首轮11项通过（relay-01.log）。第二轮仅增加超大整数参数反例，11项仍通过（relay-02.log）；没有测试失败，原日志均保留。本次全部可控假streams与observer stub：双向碎片/模拟首BC块先drain后观察、EOF后反向尾部、无半关闭、grace超时、读/写/drain错误和读timeout、半关闭错误/timeout、观察器/emit/clock异常与哨兵不泄漏、close/wait错误/timeout、read/drain时取消与清理中重复取消、全部async任务回收。未使用本机socket或真实observer实现，首BC块只是转发顺序的synthetic标签；真实协议解析由T1346独立测试，root集成后另核组合。
+
+已与T1346/root协调feed/finish/summary及事件结构；发现T1346初稿summary含save_ack=False与本合同字段限制不符，root要求其作者移除。自身不静默过滤摘要、不改他人文件，本交付不把原draft当最终依赖。root负责两模块最终组合及现bridge接入，不因本11项宣称原Windows实测。
+
+冻结relay SHAdc2b3eb6b014a7d7568f113fae71529777c5a32ab05cc61317bee39741e85e5b；unit SHAe0eaf2057c0f8594672d121ec9bd805c3f7e44211577f3490b32b737888d1193。输入/日志/文件指纹见var/t1347/sha256.json，git diff --check通过。三个归属文件单提交后停止待root顺序验收；实际原客户端对照、正常退出TX及同次服务端load/clamp仍未证。
