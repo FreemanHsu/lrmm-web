@@ -37,7 +37,7 @@ class StrengthLiveTests(unittest.TestCase):
     def test_exact_six_capabilities_selection_legacy_prefixes_and_no_extra_targets(self):
         s=fresh(prepared=True);body=d.refined_selection(s,profile_id=PROFILE)
         self.assertEqual((body['material_slot'],body['target_slot']),(22,21))
-        for change in (lambda s:s['enchant_capabilities']['profiles'].pop(),
+        for change in (lambda s:s['enchant_capabilities'].update(profiles=s['enchant_capabilities']['profiles'][:5]),
                        lambda s:s['enchant_capabilities']['profiles'].reverse(),
                        lambda s:s['enchant_capabilities']['profiles'].append(deepcopy(s['enchant_capabilities']['profiles'][-1])),
                        lambda s:s['enchant_capabilities']['profiles'][-1].update(option=True),
@@ -91,7 +91,7 @@ class StrengthLiveTests(unittest.TestCase):
             self.assertEqual(x.boundaries,['fresh','cancelled','enchant_confirmed','reloaded','before_resync','recovered','before_close'])
 
     def test_capability_or_initial_assets_missing_before_first_business_zero_post(self):
-        edits=(lambda s:s['enchant_capabilities']['profiles'].pop(),lambda s:s.pop('enchant_capability'),
+        edits=(lambda s:s['enchant_capabilities'].update(profiles=s['enchant_capabilities']['profiles'][:5]),lambda s:s.pop('enchant_capability'),
                lambda s:s['world']['inventory']['pocket'].update({'21':d.ordinary(21,201)}),
                lambda s:s['world']['inventory']['pocket'].update({'22':d.ordinary(22,878)}),
                lambda s:s['world']['player'].update(gold=5002499),
@@ -157,7 +157,7 @@ class StrengthLiveTests(unittest.TestCase):
                         with self.assertRaises(AssertionError):f.budget()
                     x.report['requests']=[]
                     with self.assertRaises(AssertionError):f.finish()
-                    x.s['enchant_capabilities']['profiles'].pop()
+                    x.s['enchant_capabilities'].update(profiles=x.s['enchant_capabilities']['profiles'][:5])
                     with self.assertRaises(AssertionError):f.check(x.s)
                     f.deadline=0
                     with self.assertRaises(AssertionError):f.budget()
