@@ -35,8 +35,8 @@ def fresh(*,prepared=False,count=1):
     return s
 
 
-def transact(before,*,count_result=1,wrong_option=None):
-    after=deepcopy(before);body=dict(d.refined_selection(before,profile_id=PROFILE),request_id='synthetic-enchant')
+def transact(before,*,count_result=1,wrong_option=None,profile_id=PROFILE):
+    after=deepcopy(before);body=dict(d.refined_selection(before,profile_id=profile_id),request_id='synthetic-enchant')
     model=EquipmentEnchant(body['request_id'],body['material_slot'],body['expected_material'],body['target_slot'],body['expected_target'])
     wanted=model.public()['expected_after'];target=deepcopy(wanted['target'])
     if wrong_option is not None:target['option']=wrong_option
@@ -63,8 +63,10 @@ class Page(old.Page):
 
 
 class Owned(old.Owned):
+    material_item=877
+    profile_id=PROFILE
     def __init__(self,s,raw):
-        super().__init__(s,raw);self.page=Page();self.catalogs={};self.price_by_item={201:2500,877:5000000}
+        super().__init__(s,raw);self.page=Page();self.catalogs={};self.price_by_item={201:2500,self.material_item:5000000}
         self.bad_catalog=False;self.drop_be=False;self.effect_change=False
     def click(self,selector,path,expected,*,fresh=False):
         body=deepcopy(expected)
@@ -72,7 +74,7 @@ class Owned(old.Owned):
         if path=='/api/shop/close':return super().click(selector,path,expected,fresh=fresh)
         self.report['requests'].append(dict(path=path,body=body,http_status=200));self.page.ui.append(selector)
         if path=='/api/shop/open':
-            resource=body['expected_resource'];item=201 if resource==33 else 877;key=8 if resource==33 else 9
+            resource=body['expected_resource'];item=201 if resource==33 else self.material_item;key=8 if resource==33 else 9
             self.catalogs[item]=self.catalogs.get(item,0)+1
             # A non-selected row proves the whole catalog comparison matters.
             other=999 if self.bad_catalog and self.catalogs[item]==2 else 998
@@ -91,7 +93,7 @@ class Owned(old.Owned):
             w['shop_operation']=dict(model.public(),epoch=self.s['epoch'],npc_key=f"5:{c['npc']}",npc_resource=c['resource'],catalog_revision=c['revision'],catalog_slot=body['slot'])
             counts=self.s['packet_counts'];counts['zone:send:157']=counts.get('zone:send:157',0)+1
         elif path=='/api/inventory/enchant':
-            self.s,actual,rows=transact(self.s,count_result=2 if self.failure=='result2'else 1)
+            self.s,actual,rows=transact(self.s,count_result=2 if self.failure=='result2'else 1,profile_id=self.profile_id)
             self.s['world']['inventory_operation']['request_id']=body['request_id']
             if self.effect_change:self.s['world']['player']['effects']=[]
             with self.raw.open('a')as f:
@@ -123,7 +125,7 @@ class EvasionLiveTests(unittest.TestCase):
         for n in (4,5):
             q=old.fresh();q['enchant_capabilities']['profiles']=q['enchant_capabilities']['profiles'][:n]
             self.assertEqual(d.refined_selection(q)['expected_material']['item'],876)
-        for invalid in (None,877,True,'refined-strength-stone-878-v1'):
+        for invalid in (None,877,True,'refined-strength-stone-879-v1'):
             with self.assertRaises(AssertionError):d.refined_selection(s,profile_id=invalid)
 
     def test_actual_enchant_model_proofs_count1_multi_and_bad_result_or_option(self):
