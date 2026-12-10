@@ -1,0 +1,23 @@
+{
+  "status": "independent_owner_pet_positive_first_cast_verified",
+  "source_count": 611,
+  "git_matching_tracked_sources": 569,
+  "raw_count": 78,
+  "complete_asset_snapshots": 9,
+  "offline_epoch": 881,
+  "elapsed_seconds": 15.822947,
+  "owner_mp": [
+    {
+      "captured_index": 71,
+      "received_ms": 2343164081.908208,
+      "before": 915,
+      "after": 855
+    },
+    {
+      "captured_index": 73,
+      "received_ms": 2343165163.974833,
+      "before": 855,
+      "after": 877
+    }
+  ]
+}

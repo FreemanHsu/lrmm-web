@@ -1,6 +1,6 @@
 # 当前有效在建合同 · 主人强击术到自有出战宠
 
-[T1468](tasks/T1468-owner-pet-positive-contract.md)只固定2lv7→当前自有活动宠，60MP/8格/主人共享4500ms CD。原T1466证宠分支无可要求的45/BC；主人相邻MP与匹配99最多result_observed，effect_observed=false，不伪造持续/倒计时/恢复证明。沿PetHeal主人链、独立I目标入口，旧self与快捷栏2不变。T1469纯模型、T1470会话、T1471 UI已根集成；T1472正常Chrome14检查与旧技能互斥检查通过，T1474实际锁内历史ID与RX分派复核完成。T1477有限首次施放合同另列完整资产与独占操作权前件，尚无新实服操作。
+[T1468](tasks/T1468-owner-pet-positive-contract.md)只固定2lv7→当前自有活动宠，60MP/8格/主人共享4500ms CD。原T1466证宠分支无可要求的45/BC；主人相邻MP与匹配99最多result_observed，effect_observed=false，不伪造持续/倒计时/恢复证明。沿PetHeal主人链、独立I目标入口，旧self与快捷栏2不变。T1469纯模型、T1470会话、T1471 UI已根集成；T1472正常Chrome14检查与旧技能互斥检查通过，T1474实际锁内历史ID与RX分派复核完成。T1477按有限合同完成实际880唯一cast/915→855+99、同entry刷新及正常offline881，root操作权已释放；T1482继续零业务恢复，不能重放已完成技能或借历史补ACK。
 
 # 当前有效在建合同 · M 大地图
 
