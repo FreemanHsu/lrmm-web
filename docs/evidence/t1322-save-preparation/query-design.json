@@ -1,0 +1,209 @@
+{
+  "task": "T1322",
+  "status": "pure_preparation_not_queried",
+  "base_commit": "10544fe5df71bc594925b67b946e602cbe6c02e1",
+  "query_sha256": "628d3b9646ae03c0b8a1147661155cef7a690c2f0ff07dd30eb8a0dc56f37a39",
+  "query_file": "query.sql",
+  "query_file_exact_string_bytes": true,
+  "columns": [
+    "owner_id",
+    "hero_order",
+    "hero_type",
+    "carried_gold",
+    "hero_count",
+    "selected_rows",
+    "items878879880.rows",
+    "items878879880.total_count",
+    "socket_rows",
+    "socket_type",
+    "socket_num",
+    "item_idx",
+    "count",
+    "opt",
+    "opt_level",
+    "duration",
+    "synergy",
+    "synergy_level",
+    "serial"
+  ],
+  "column_count": 19,
+  "expected_rows": 7,
+  "limit": 8,
+  "selected_items": [
+    201,
+    876,
+    878,
+    879,
+    880,
+    8593
+  ],
+  "owner": {
+    "id_idx": 1,
+    "hero_order": 0,
+    "hero_type": 0,
+    "name": "arlen1707",
+    "comparison": "BINARY exact",
+    "hero_count": 1
+  },
+  "selected_rows_scope": "all sockets of fixed owner/order; exactly7",
+  "residual_materials": {
+    "items": [
+      878,
+      879,
+      880
+    ],
+    "combined_row_count": 0,
+    "combined_sum_count": 0,
+    "scope": "all sockets of fixed owner/order; count-zero ghost rows reject"
+  },
+  "socket_rows": "all items at every selected socket; exactly1",
+  "fixed_old_records": {
+    "0:1": [
+      1,
+      8593,
+      93,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "0:15": [
+      15,
+      876,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "0:19": [
+      19,
+      201,
+      1,
+      2,
+      1,
+      0,
+      0,
+      0
+    ],
+    "0:20": [
+      20,
+      201,
+      1,
+      4,
+      1,
+      0,
+      0,
+      0
+    ],
+    "0:21": [
+      21,
+      201,
+      1,
+      8,
+      1,
+      0,
+      0,
+      0
+    ],
+    "0:22": [
+      22,
+      201,
+      1,
+      16,
+      1,
+      0,
+      0,
+      0
+    ]
+  },
+  "new_target": {
+    "slot": "root future actual int0..79, distinct from1/15/19/20/21/22; canonical0:<slot>",
+    "item": 201,
+    "count": 1,
+    "option": 32,
+    "option_level": 1,
+    "duration": 0,
+    "synergy": 0,
+    "synergy_level": 0
+  },
+  "expected_interface": {
+    "keys": [
+      "final_gold",
+      "expected_by_socket"
+    ],
+    "final_gold": "true u32 supplied only from future root-reviewed actual final; not a calculated forecast",
+    "expected_by_socket": "six exact old pockets plus exactly one dynamic new target; full eight true-integer fields"
+  },
+  "serial": "newly observed true uint64 only; no wire preimage/continuity/global uniqueness claim",
+  "actual_880_result_read": false,
+  "actual_sql_rows": null,
+  "checks": {
+    "pure_tests": 7,
+    "log": "tests-01.log",
+    "rows": "synthetic only",
+    "sample_slots": [
+      0,
+      37,
+      79
+    ],
+    "sample_gold": "synthetic boundary/sample values only",
+    "network": false,
+    "sql": false
+  },
+  "references": [
+    {
+      "path": "var/t1304/matcher.py",
+      "bytes": 4779,
+      "sha256": "a6fc92fdbb2108e52d6fc46a6848f3a539e6962352547ead437f0b71c9c559c3"
+    },
+    {
+      "path": "var/t1304/REVIEW.md",
+      "bytes": 2303,
+      "sha256": "7d2e99f1b6a58633f74b22cc73bf64114e4a52245eef9f28a1beeb523836d3ff"
+    },
+    {
+      "path": "var/t1304/query-design.json",
+      "bytes": 3454,
+      "sha256": "355a072daa022e7c65c1d233175b77f481a5a368eb47c261d6298e7d77c3770a"
+    },
+    {
+      "path": "docs/tasks/T1318-refined-accuracy-root-flow.md",
+      "bytes": 2043,
+      "sha256": "0773056f1d9a890113d8ae995b485a39cc7e8eb5c9e4f74a1ff47b8b8704f005"
+    },
+    {
+      "path": "docs/tasks/T1308-refined-accuracy-shared-contract.md",
+      "bytes": 3123,
+      "sha256": "15c4870f48bae06a131414778d89e744482670a8ed495bdd1bc3b09bfdd8e494"
+    },
+    {
+      "path": "docs/tasks/T1312-agility-actual-acceptance.md",
+      "bytes": 2232,
+      "sha256": "1e062295b9981996819cc3dc780f0a3c6ae339e68cfd6bb0e6af81532cebac4e"
+    },
+    {
+      "path": "docs/evidence/t1306-selected-save01/t1306-selected-save01.json",
+      "bytes": 148359,
+      "sha256": "41eb064bc1b0cfb940e3dee3e44d311428c5d7106c344d0933fe881301a31417"
+    },
+    {
+      "path": "docs/evidence/t1306-selected-save01/t1306-expected-from-actual833.json",
+      "bytes": 1178,
+      "sha256": "d1cd666bb9be3b3e17a14936262055bd24e7a48d9c7bc7d6a1a14b43b7b78489"
+    },
+    {
+      "path": "docs/evidence/t1306-selected-save01/t1306-proof-pins.json",
+      "bytes": 2118,
+      "sha256": "5d8df6e408a8e88f7b620ee88ce883f33df9e9e70213f6e013fab245bf592c03"
+    }
+  ],
+  "root_prerequisites": [
+    "Review the unique actual880 complete32/1 transaction, actual raw/SSE/full assets and completed recovery/normal close without replay",
+    "Build expected from the actual final seven full records and observed GP; bind report/raw/audit/source/released ownership hashes",
+    "Fresh owned offline/lease and one existing owned_console_query.run_fixed_query with exact ALLOWED_QUERIES; no new transport or input interpolation",
+    "Normal console logout, final source/context checks and released lease; classify selected save only"
+  ]
+}

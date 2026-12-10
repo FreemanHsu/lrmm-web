@@ -1,0 +1,139 @@
+{
+  "status": "readonly_review_no_blocker",
+  "head": "65a33f085cab112638357d24b007486e9c2a1e8c",
+  "wrapper_sha256": {
+    "var/t1318_root_runner.py": "3bb87c64aeca490a35d479716587432db14612c4d15e69d950c70f1c66414ab4",
+    "var/t1318_preflight.py": "dba81c552f9ae21ca9aafbe8241ee6f9f5caf15d4353f23bb2893fea83ec9df2",
+    "var/t1318_deploy.py": "4b5a823903acbd36aec34e79be877519a99410964fa2a43033694e177dd8579b"
+  },
+  "pins": {
+    "var/t1302-prepared01/report.json": {
+      "expected": "8f32da83bacb20ad7d4098342c45522a8631a7510c1ab6b28e3461a4b1c150df",
+      "actual": "8f32da83bacb20ad7d4098342c45522a8631a7510c1ab6b28e3461a4b1c150df",
+      "matched": true
+    },
+    "var/t1302-prepared01/packets.ndjson": {
+      "expected": "437e5a6043c2e1fe39e37d848f93c3e1163197984b6cfb2417a26feb5b82e385",
+      "actual": "437e5a6043c2e1fe39e37d848f93c3e1163197984b6cfb2417a26feb5b82e385",
+      "matched": true
+    },
+    "var/t1302-prepared01/root-audit.json": {
+      "expected": "a2bdfb994cda83e5c4e86505e17e68f2e69878bbdb5429717277d8b35e9a5cf9",
+      "actual": "a2bdfb994cda83e5c4e86505e17e68f2e69878bbdb5429717277d8b35e9a5cf9",
+      "matched": true
+    },
+    "var/t1302-prepared01-lease.json": {
+      "expected": "50a988c2f9e59b204215302f00750b46eced1771ca57aa8e4360b891a9eb29ff",
+      "actual": "50a988c2f9e59b204215302f00750b46eced1771ca57aa8e4360b891a9eb29ff",
+      "matched": true
+    },
+    "docs/evidence/t1302-prepared01/execution-sources.tar.gz": {
+      "expected": "ac37fdc9288813b02544c3821329d1b1b7eeec507c8beb512cc3cd37b58d0b85",
+      "actual": "ac37fdc9288813b02544c3821329d1b1b7eeec507c8beb512cc3cd37b58d0b85",
+      "matched": true
+    },
+    "docs/evidence/t1305-actual-review/audit.json": {
+      "expected": "d01df6f31c231c2643d74d71bf605607c98fced60093e85574686d178f225898",
+      "actual": "d01df6f31c231c2643d74d71bf605607c98fced60093e85574686d178f225898",
+      "matched": true
+    },
+    "var/t1306-selected-save01.json": {
+      "expected": "41eb064bc1b0cfb940e3dee3e44d311428c5d7106c344d0933fe881301a31417",
+      "actual": "41eb064bc1b0cfb940e3dee3e44d311428c5d7106c344d0933fe881301a31417",
+      "matched": true
+    },
+    "var/t1306-selected-save01-lease.json": {
+      "expected": "29ecda00a844812bc72e670da3a3ee0641d8a394755f45fb27a1ad0b3a70e582",
+      "actual": "29ecda00a844812bc72e670da3a3ee0641d8a394755f45fb27a1ad0b3a70e582",
+      "matched": true
+    },
+    "var/t1306-selected-save01-offline-after.json": {
+      "expected": "74553a74d1507e83b95b7e06c1a9296842274b02e6a219b4fff29c29324e7433",
+      "actual": "74553a74d1507e83b95b7e06c1a9296842274b02e6a219b4fff29c29324e7433",
+      "matched": true
+    },
+    "docs/evidence/t1313-current-configuration01/t1313-current-configuration01.json": {
+      "expected": "bdf8d622758ede71d7a106518c2e9b211671beda3499c6ed3c8d477a88792ff2",
+      "actual": "bdf8d622758ede71d7a106518c2e9b211671beda3499c6ed3c8d477a88792ff2",
+      "matched": true
+    },
+    "var/t1313-current-configuration01-lease.json": {
+      "expected": "77ac9a23ae03aa5bf80bbbed6634f46ca7a34ca7d7db35a7f9af76606b0edcf4",
+      "actual": "77ac9a23ae03aa5bf80bbbed6634f46ca7a34ca7d7db35a7f9af76606b0edcf4",
+      "matched": true
+    },
+    "var/t1313-current-configuration01-offline-after.json": {
+      "expected": "5b7ed91512adaf493f93521efd907cfaa43d13f08a25bc3fe9994aa5acecd74f",
+      "actual": "5b7ed91512adaf493f93521efd907cfaa43d13f08a25bc3fe9994aa5acecd74f",
+      "matched": true
+    }
+  },
+  "predecessor": {
+    "epoch": 833,
+    "raw_count": 57,
+    "old201": {
+      "19": {
+        "slot": 19,
+        "item": 201,
+        "count": 1,
+        "option": 2,
+        "option_level": 1,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "20": {
+        "slot": 20,
+        "item": 201,
+        "count": 1,
+        "option": 4,
+        "option_level": 1,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "21": {
+        "slot": 21,
+        "item": 201,
+        "count": 1,
+        "option": 8,
+        "option_level": 1,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "22": {
+        "slot": 22,
+        "item": 201,
+        "count": 1,
+        "option": 16,
+        "option_level": 1,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      }
+    },
+    "gold": 4154074835,
+    "hp_mp": [
+      39543,
+      915
+    ],
+    "pet_count": 8,
+    "original_execution_wrapper_sha256": "4c157edf41b9e1c0d9dfe101f3efa6a0b6525c6f116df3a5877dbc7b2bc4135e",
+    "independent_status": "independent879_acquire_prepared_verified",
+    "selected_save_complete": true,
+    "configuration_complete": true
+  },
+  "checks": {
+    "probe.json": 29,
+    "final-probe.json": 12,
+    "fresh-probe.json": 17
+  },
+  "limitations": [
+    "No wrapper import or main/attest/prepare/execute/deploy invocation",
+    "No fresh runtime/process/browser/network/SQL checks",
+    "Synthetic fresh deltas are not observed new entry or authorization",
+    "No claim880 actual purchase/enchant/recovery/save or benefit; active-pet vital debt unchanged"
+  ],
+  "failures": []
+}

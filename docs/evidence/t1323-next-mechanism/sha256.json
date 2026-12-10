@@ -1,0 +1,58 @@
+{
+  "base": "10544fe5df71bc594925b67b946e602cbe6c02e1",
+  "files": {
+    "var/t1323/REVIEW.md": {
+      "bytes": 6129,
+      "sha256": "d3bf571debc3bb46a54b6c22e7efda8686d8d837315e91f2c76f213a150f76be"
+    },
+    "var/t1323/check_evidence.py": {
+      "bytes": 4059,
+      "sha256": "bde49c2076b7bd48d0f279085c42fad65f578386d6679174b71ca834f4781680"
+    },
+    "var/t1323/checks-01.log": {
+      "bytes": 71,
+      "sha256": "1779a25df4ac79803080d02519996be9e3bc9cec1942f6beee68d36104535880"
+    },
+    "var/t1323/evidence.json": {
+      "bytes": 30087,
+      "sha256": "68fdf9eb6f80f0a21360df4317f09ef929e2b52cc1dd675b4273de6efe34be4b"
+    },
+    "var/t1323/finite-checks.json": {
+      "bytes": 787,
+      "sha256": "1f4e134d6f4aa8c895342bed8e2bb47f96891f2ccb9245b617826612f47c9ebd"
+    },
+    "var/t1323/inspection-note.json": {
+      "bytes": 284,
+      "sha256": "2e7c928f9bed467991d0f34185a09fd7a6abb0a1761218a4f8319de6e8c06007"
+    },
+    "var/t1323/read-source-01.log": {
+      "bytes": 7036,
+      "sha256": "1e531b0b14736d47be013515609203bc1b9b7fdacd0502efaeb729fd55f0c95e"
+    },
+    "var/t1323/read-source-02.log": {
+      "bytes": 7036,
+      "sha256": "1e531b0b14736d47be013515609203bc1b9b7fdacd0502efaeb729fd55f0c95e"
+    },
+    "var/t1323/read_source.py": {
+      "bytes": 5589,
+      "sha256": "50e5b3dd79e5e8d108275111a9e5af5b82337b35b12bd688d599765226899f06"
+    },
+    "var/t1323/server-windows.txt": {
+      "bytes": 4439,
+      "sha256": "48f13c635e0294a7dceb59c0778fd0cc2b9fc4e27ff77a70a4baea86144fbd65"
+    }
+  },
+  "read_source_files": {
+    "docs/evidence/t1307-next-mechanism/evidence.json": "61ae180adbb1ca3a8ba3f3d6dbc0336debc237992cdd659a4d0fd9539b1f83b5",
+    "docs/evidence/t1307-next-mechanism/read_source.py": "0b3155b4aa30f1ca7851295524776aa9b263cfbd79d41ffcbf11d043e0f72e7e",
+    "docs/tasks/T1308-refined-accuracy-shared-contract.md": "15c4870f48bae06a131414778d89e744482670a8ed495bdd1bc3b09bfdd8e494",
+    "tools/research_hp_item.py": "7c6b567331992c4d47f87476189722550d2199c2d651f50875652c000f0a0c83",
+    "tools/research_ordinary_consumables.py": "10e84fc637eb695bf31da57be54ffbeadb221061aef2627ab74c962b8ff717ed",
+    "tools/research_option_upgrade.py": "7caa3ba27d111099632676f254a7b643dec77d63c9e8c1d4dafdd7c407a8c80a",
+    "gateway/enchant_profiles.py": "6e8e1d60c4647278ab3006fb001fe40ced70303ab8139f4f977d8476b9c9939e",
+    "gateway/enchant_purchase_profiles.py": "af6b1df20544eb606a7e23f40f853d35ca36215f5431f97b5e44babcb24976d6",
+    "gateway/equipment_enchant.py": "3362c0b8100dceda5f45577bd2db83437c9c340d5ddc25b082c58d441f3027f1"
+  },
+  "no_live_action": true,
+  "current_configuration_verified": false
+}

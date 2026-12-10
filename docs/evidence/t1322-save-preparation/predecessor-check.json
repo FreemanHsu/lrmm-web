@@ -1,0 +1,7 @@
+{
+  "t1306_read_only_reuse": true,
+  "six_fixed_records_equal_actual833_selected_save": true,
+  "old_gold_not_reused_as_new_expectation": true,
+  "old_serials_not_used_as_new_wire_expectation": true,
+  "actual880_verification": false
+}

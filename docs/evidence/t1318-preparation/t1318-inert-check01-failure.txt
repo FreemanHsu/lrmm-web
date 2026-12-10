@@ -1,0 +1,1 @@
+Initial inert inspection: AttributeError: module 'test_equipment_enchant_live' has no attribute 'enchant_capabilities'. The inspected function imports this provider locally; root probe corrected to import enchant_profiles directly. No wrapper/source changes, no main/attest/network/credentials/SQL/game actions.

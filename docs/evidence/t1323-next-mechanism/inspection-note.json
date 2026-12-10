@@ -1,0 +1,1 @@
+{"diagnostic_only":"An interim display attempted original_windows_reverified[].label and raised KeyError because the recorded schema has no label. No source read or proof failure; subsequent inspection uses source/start/end_exclusive. Original evidence and read-source-01 retained."}

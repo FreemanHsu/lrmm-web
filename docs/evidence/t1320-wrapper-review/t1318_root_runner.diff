@@ -1,0 +1,245 @@
+--- var/t1302_root_runner.py
++++ var/t1318_root_runner.py
+@@ -1,4 +1,4 @@
+-"""T1302 root-owned finite acquisition or prepared879; no import action."""
++"""T1318 root-owned finite acquisition or prepared880; no import action."""
+ from copy import deepcopy
+ from functools import partial
+ from pathlib import Path
+@@ -9,9 +9,9 @@
+ sys.path[:0]=[str(ROOT/'tests/browser'),str(ROOT/'gateway')]
+ def module(name,path):
+  spec=importlib.util.spec_from_file_location(name,ROOT/path);v=importlib.util.module_from_spec(spec);spec.loader.exec_module(v);return v
+-loading=module('t1302_loading','var/t1082_observe_slot2.py')
++loading=module('t1318_loading','var/t1082_observe_slot2.py')
+ ENVELOPE='var/t1060_root_runner.py'
+-m=module('t1302_envelope',ENVELOPE);m.SLOT=0;m.CHARACTER='arlen1707';m.CHARACTER_PROFILE='slot0-refined-agility'
++m=module('t1318_envelope',ENVELOPE);m.SLOT=0;m.CHARACTER='arlen1707';m.CHARACTER_PROFILE='slot0-refined-accuracy'
+ from live_owned_session import OwnedSession,source_hashes,require,ORIGIN,npc
+ from pet_summon_session import strict_equal
+ import test_equipment_enchant_live as flow
+@@ -19,9 +19,9 @@
+ import refined_attack_assets as assets
+ from quickbar_member_item_flow import packet_rows
+ from test_pet_target_live import snapshot_rx_prefix,safe_rows
+-SELF='var/t1302_root_runner.py';META='var/t1091_metadata.py'
+-DEPLOY=ROOT/'var/t1302-deployment01.json'
+-DEPLOY_PURPOSE='T1302 load reviewed refined agility879 profile; own loopback only'
++SELF='var/t1318_root_runner.py';META='var/t1091_metadata.py'
++DEPLOY=ROOT/'var/t1318-deployment01.json'
++DEPLOY_PURPOSE='T1318 load reviewed refined accuracy880 profile; own loopback only'
+ def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+ def read(p):return json.loads(Path(p).read_text())
+ def put(p,r):
+@@ -37,12 +37,12 @@
+  return valid(a) and valid(b) and json.dumps(a,sort_keys=True,ensure_ascii=False,allow_nan=False,separators=(',',':'))==json.dumps(b,sort_keys=True,ensure_ascii=False,allow_nan=False,separators=(',',':'))
+ def config(mode):
+  require(mode in ('acquire','prepared'),'Explicit finite mode')
+- prefix='var/t1302-'+mode+'01'
++ prefix='var/t1318-'+mode+'01'
+  budget=dict(max_logins=1,max_moves=24 if mode=='acquire' else 0,max_gp=5002500 if mode=='acquire' else 0,
+   max_return=0,max_buy=2 if mode=='acquire' else 0,max_enchant=1 if mode=='prepared' else 0,
+   max_resync=1 if mode=='prepared' else 0,max_seconds=600)
+  return SimpleNamespace(mode=mode,runtime=ROOT/(prefix+'-runtime.json'),lease=ROOT/(prefix+'-lease-active.json'),
+-  out=ROOT/prefix,budget=budget,purpose='T1302 '+mode+' slot0 fixed879; two ordinary purchases or one prepared cast; no return/gate')
++  out=ROOT/prefix,budget=budget,purpose='T1318 '+mode+' slot0 fixed880; two ordinary purchases or one prepared cast; no return/gate')
+ def attest(r):
+  s=loading.local(r,expected_purpose=DEPLOY_PURPOSE)
+  for kind in ('gateway','ssh'):
+@@ -51,29 +51,31 @@
+  listeners=subprocess.check_output(['lsof','-nP','-a','-p',str(r['ssh_pid']),'-iTCP','-sTCP:LISTEN'],text=True).splitlines()
+  require(len(listeners)==5 and all(any(f'127.0.0.1:{port} (LISTEN)' in line for line in listeners[1:]) for port in (34005,33286,33167,33168)),'Exact owned loopback forwards')
+  return s
+-PROFILE='refined-agility-stone-879-v1'
++PROFILE='refined-accuracy-stone-880-v1'
+ CROSS='var/t1201_cross_entry.py'
+-CONFIG='docs/evidence/t1296-current-configuration01/t1296-current-configuration01.json'
++CONFIG='docs/evidence/t1313-current-configuration01/t1313-current-configuration01.json'
+ def sources(mode):
+- extra=tuple(str(p.relative_to(ROOT)) for p in (ROOT/'tests/browser').glob('*.py'))+flow.AGILITY_EXTRA+assets.EXTRA+(SELF,META,ENVELOPE,CROSS,
+-  loading.ENVELOPE,'var/t1082_observe_slot2.py',m.AUTH,m.FILTER,CONFIG,'docs/tasks/T1302-refined-agility-root-flow.md',*PINS)
+- if mode=="prepared":extra+=("var/t1302-acquire01/report.json","var/t1302-acquire01/root-audit.json","var/t1302-acquire01/packets.ndjson","var/t1302-acquire01-lease.json")
++ extra=tuple(str(p.relative_to(ROOT)) for p in (ROOT/'tests/browser').glob('*.py'))+flow.ACCURACY_EXTRA+assets.EXTRA+(SELF,META,ENVELOPE,CROSS,
++  loading.ENVELOPE,'var/t1082_observe_slot2.py',m.AUTH,m.FILTER,CONFIG,'docs/tasks/T1318-refined-accuracy-root-flow.md',*PINS)
++ if mode=="prepared":extra+=("var/t1318-acquire01/report.json","var/t1318-acquire01/root-audit.json","var/t1318-acquire01/packets.ndjson","var/t1318-acquire01-lease.json")
+  return extra,source_hashes(extra)
+ 
+-PINS = {'var/t1290-loading01/report.json': '64a347ac2505a500d99e274b8c1e155d6b6a6133a695b9fcba1a1484c957a442', 'var/t1290-loading01/packets.ndjson': 'ca6b9b49fa92c3048478300f99c30d98e2b646eed2a55f99687019a1d18a6d7d', 'var/t1290-loading01/root-audit.json': '4e61bf80098f150e6c37b30594e95c4b9b2cee7928f7caad19743e6364c30d96', 'var/t1290-lease01.json': 'b66fcf5ad741eefea527f0b83a2fbcbfc9384113402e30e52ba92519e13175f5', 'docs/evidence/t1290-loading01/execution-sources.tar.gz': 'd9f07c205f3ee766c55caec49e6c375823613f0af7c34a2549c1f7b28276c6a0', 'var/t1292-selected-save01.json': '9a17ac77a9c383142d6f4c7316a4ee5a690d376b231f842cfd8b806ba8149f57', 'var/t1292-selected-save01-lease.json': 'fdf575dc26739a2740eef63bd9d5d4884931ea887d39ee511e61dcb9883e4ef6', 'var/t1292-selected-save01-offline-after.json': '0bd2abe738598ccb035750b8e9e07150ca3b432c8378caa9e6f3c5985b455131', 'docs/evidence/t1296-current-configuration01/t1296-current-configuration01.json': 'bbf22a153369c5b173a3eda45f39113bb643622960445121b89f490e14f08f8d', 'var/t1296-current-configuration01-lease.json': 'e6c7b72d7f98c1911885ae987332ccbf9cd898ae7d602cdf857f09361e7f281a', 'var/t1296-current-configuration01-offline-after.json': 'fcdb8f3b5b59e4a5485e346fab36d2d678ddb749ff9aa41922e2435f48dc7f2a'}
++PINS = {'var/t1302-prepared01/report.json': '8f32da83bacb20ad7d4098342c45522a8631a7510c1ab6b28e3461a4b1c150df', 'var/t1302-prepared01/packets.ndjson': '437e5a6043c2e1fe39e37d848f93c3e1163197984b6cfb2417a26feb5b82e385', 'var/t1302-prepared01/root-audit.json': 'a2bdfb994cda83e5c4e86505e17e68f2e69878bbdb5429717277d8b35e9a5cf9', 'var/t1302-prepared01-lease.json': '50a988c2f9e59b204215302f00750b46eced1771ca57aa8e4360b891a9eb29ff', 'docs/evidence/t1302-prepared01/execution-sources.tar.gz': 'ac37fdc9288813b02544c3821329d1b1b7eeec507c8beb512cc3cd37b58d0b85', 'docs/evidence/t1305-actual-review/audit.json': 'd01df6f31c231c2643d74d71bf605607c98fced60093e85574686d178f225898', 'var/t1306-selected-save01.json': '41eb064bc1b0cfb940e3dee3e44d311428c5d7106c344d0933fe881301a31417', 'var/t1306-selected-save01-lease.json': '29ecda00a844812bc72e670da3a3ee0641d8a394755f45fb27a1ad0b3a70e582', 'var/t1306-selected-save01-offline-after.json': '74553a74d1507e83b95b7e06c1a9296842274b02e6a219b4fff29c29324e7433', 'docs/evidence/t1313-current-configuration01/t1313-current-configuration01.json': 'bdf8d622758ede71d7a106518c2e9b211671beda3499c6ed3c8d477a88792ff2', 'var/t1313-current-configuration01-lease.json': '77ac9a23ae03aa5bf80bbbed6634f46ca7a34ca7d7db35a7f9af76606b0edcf4', 'var/t1313-current-configuration01-offline-after.json': '5b7ed91512adaf493f93521efd907cfaa43d13f08a25bc3fe9994aa5acecd74f'}
+ 
+ def reviewed_predecessor():
+- require(all(sha(ROOT/p)==h for p,h in PINS.items()),'Frozen reviewed878 recovery/save and879 configuration changed')
++ require(all(sha(ROOT/p)==h for p,h in PINS.items()),'Frozen reviewed879 actual/save and880 configuration changed')
+  require(all(read(ROOT/p)['status']=='released' for p in PINS if p.endswith('-lease.json')),'Prior game and console ownership must be released')
+- prior=ROOT/'var/t1290-loading01';r=read(prior/'report.json');a=read(prior/'root-audit.json');l=read(ROOT/'var/t1290-lease01.json')
+- require(r['status']=='observed_normal_entry_and_close' and not r['errors'] and not r.get('failure')
+-  and all(r[k] is True for k in ('normal_close_verified','ended_offline','source_hashes_stable','zero_business_intents','hard_refresh_no_replay'))
+-  and a['status']=='root_zero_business_recovery_verified' and a['owner_raw_recovery_preserved'] is True
++ prior=ROOT/'var/t1302-prepared01';r=read(prior/'report.json');a=read(prior/'root-audit.json');l=read(ROOT/'var/t1302-prepared01-lease.json')
++ require(r['status']=='observed_refined_prepared_requires_root_review' and not r['errors'] and not r.get('failure')
++  and all(r[k] is True for k in ('normal_close_verified','ended_offline','source_hashes_stable'))
++  and r['refined_profile_id']=='refined-agility-stone-879-v1' and r['refined_phase']=='prepared'
++  and a['status']=='root_prepared_enchant_verified' and a['material_item']==879
++  and all(a[k] is True for k in ('normal_close_verified','one_enchant','hard_refresh_no_replay','recovery_no_replay'))
+   and a['report_sha256']==l['report_sha256']==sha(prior/'report.json') and a['raw_sha256']==l['raw_sha256']==r['raw_sha256']==sha(prior/'packets.ndjson'),
+-  'Reviewed actual zero-business878 recovery and selected save required; never repeat878')
+- saved=read(ROOT/'var/t1292-selected-save01.json')
++  'Reviewed actual879 confirmed recovery and normal release required; never repeat879')
++ saved=read(ROOT/'var/t1306-selected-save01.json')
+  require(all(saved[k] is True for k in ('complete','selected_fields_matched','console_logged_out','source_hashes_stable','evidence_stable','offline_unchanged')),
+-  'Actual selected878 save required')
++  'Actual selected879 save required')
+  return r,a,deepcopy(PINS)
+ 
+ def tail_floor(report,audit,path,last,fresh):
+@@ -90,28 +92,28 @@
+  return dict(hp=role['stats'][10],mp=role['stats'][11])
+ 
+ def predecessor_fresh(fresh,*,current_start,current_fresh):
+- report,audit,ref=reviewed_predecessor();cross=module('t1302_cross_before',CROSS)
+- last=cross.unique(report,'final_assets');entry=cross.unique(report,'recovered')
+- raw=ROOT/'var/t1290-loading01/packets.ndjson';anchor=cross.raw_anchor(report,raw,entry,'recovery_raw')
++ report,audit,ref=reviewed_predecessor();cross=module('t1318_cross_before',CROSS)
++ last=cross.unique(report,'refined_before_close');entry=cross.unique(report,'refined_recovered')
++ raw=ROOT/'var/t1302-prepared01/packets.ndjson';anchor=cross.raw_anchor(report,raw,entry,'refined_recovery_raw')
+  result=cross.compare_fresh(last,entry,fresh,anchor_68_received_ms=anchor,
+-  historical_intervals=[dict(start=report['observed_start_utc'],end=report['observed_end_utc'],source='audited878_zero_business_recovery')],
++  historical_intervals=[dict(start=report['observed_start_utc'],end=report['observed_end_utc'],source='audited879_prepared_with_recovery')],
+   current_start=current_start,current_fresh=current_fresh)
+  floor=tail_floor(report,audit,raw,last,fresh)
+  result.update(reference_sha256=ref,selected_sql_verified_separately=True,wire_serial_verified=False,
+-  last_complete_snapshot='final_assets',actual_tail_vital_floor=floor,actual_complete_snapshot_after_tail=False)
++  last_complete_snapshot='refined_before_close',actual_tail_vital_floor=floor,actual_complete_snapshot_after_tail=False)
+  return result
+ 
+ def acquisition_fresh(report,audit,fresh,*,current_start,current_fresh):
+- cross=module('t1302_cross_acquisition',CROSS)
++ cross=module('t1318_cross_acquisition',CROSS)
+  require(report['status']=='observed_refined_acquire_requires_root_review' and report['normal_close_verified'] is True
+   and report['source_hashes_stable'] is True and audit['status']=='root_acquisition_verified'
+-  and report['refined_profile_id']==PROFILE and report['refined_phase']=='acquisition','Reviewed completed879 acquisition required')
++  and report['refined_profile_id']==PROFILE and report['refined_phase']=='acquisition','Reviewed completed880 acquisition required')
+  last=cross.unique(report,'refined_before_close');entry=cross.unique(report,'refined_fresh');records=report['refined_attack_receipts']
+- require([r['receipt']['item'] for r in records]==[201,879] and all(r['kind']=='purchase' for r in records),'Exactly two actual purchases required')
++ require([r['receipt']['item'] for r in records]==[201,880] and all(r['kind']=='purchase' for r in records),'Exactly two actual purchases required')
+  observed=assets.asset_observation(entry,entry,last,records,mode='acquisition',profile_id=PROFILE)
+  require(json_equal(observed,audit['acquisition_assets']),'Whole audited acquisition assets differ')
+  selected=flow.refined_selection(fresh,profile_id=PROFILE)
+- for item,field in ((201,'expected_target'),(879,'expected_material')):
++ for item,field in ((201,'expected_target'),(880,'expected_material')):
+   record=next(r for r in records if r['receipt']['item']==item);slot=record['receipt']['slot']
+   require(strict_equal(selected[field],record['after']['world']['inventory']['pocket'][str(slot)]),'Fresh source differs from actual purchase full record')
+  owners=[v for v in last['latest'] if v['slot']==0]
+@@ -121,7 +123,7 @@
+  raw=config('acquire').out/'packets.ndjson';anchor=cross.raw_anchor(report,raw,entry,'refined_fresh_raw')
+  comparison=deepcopy(last);comparison['world']['player']['cell']=deepcopy(audit['saved_endpoint'])
+  result=cross.compare_fresh(comparison,entry,fresh,anchor_68_received_ms=anchor,
+-  historical_intervals=[dict(start=report['observed_start_utc'],end=report['observed_end_utc'],source='audited879_acquire01')],
++  historical_intervals=[dict(start=report['observed_start_utc'],end=report['observed_end_utc'],source='audited880_acquire01')],
+   current_start=current_start,current_fresh=current_fresh)
+  floor=tail_floor(report,audit,raw,last,fresh)
+  result.update(source_raw_sha256=report['raw_sha256'],actual_purchase_mapping=selected,
+@@ -132,7 +134,7 @@
+ 
+ def build_session(runtime,lease,cfg):
+  a=SimpleNamespace(lease=cfg.lease,lease_sha256=sha(cfg.lease),runtime_sha256=sha(cfg.runtime))
+- auth=m.load('t1302_auth',m.AUTH,m.AUTH_SHA);filt=m.load('t1302_filter',m.FILTER,m.FILTER_SHA)
++ auth=m.load('t1318_auth',m.AUTH,m.AUTH_SHA);filt=m.load('t1318_filter',m.FILTER,m.FILTER_SHA)
+  Base=m.make_session(OwnedSession,auth,filt,recovery,a,runtime,lease)
+  class RefinedOwned(Base):
+   def __init__(self,*args,**kwargs):
+@@ -164,7 +166,7 @@
+    if label.startswith(('arm_','dispatch_')):
+     self.report.setdefault('root_write_preimages',[]).append(dict(stage=label,state=deepcopy(s)))
+    require(type(s['world']['player']['budget']) is int and 0<=s['world']['player']['budget']<=255
+-    and s['world']['player']['budget']==self.initial['world']['player']['budget'],'879 owner budget changed; retain original and root packet review required')
++    and s['world']['player']['budget']==self.initial['world']['player']['budget'],'880 owner budget changed; retain original and root packet review required')
+    evidence=assets.asset_observation(self.initial,self.previous,s,self.receipts,mode="acquisition" if cfg.mode=="acquire" else "prepared",profile_id=PROFILE)
+    self.report.setdefault('root_assets',[]).append(dict(stage=label,evidence=evidence));self.previous=deepcopy(s);self.save()
+   def refined_attack_boundary(self,stage,before,after):
+@@ -175,7 +177,7 @@
+     entry=flow.refined_entry_proof(rows,after)
+     require(json_equal(entry,self.report['refined_fresh_raw']),'Root independently read fresh full entry differs')
+     self.report['root_fresh_raw']=entry
+-    cross=module('t1302_cross',CROSS)
++    cross=module('t1318_cross',CROSS)
+     if cfg.mode=='acquire':
+      observed,audit,ref=reviewed_predecessor()
+      require(json_equal(runtime['predecessor_reference'],ref),'Reviewed predecessor changed')
+@@ -208,12 +210,12 @@
+      proof=flow.refined_enchant_proof(before,after,requests[0]['body'],rows,profile_id=PROFILE)
+     else:
+      catalog=before['shop_session']['catalog']
+-     quote,row=flow.RefinedFlow.purchase_quote(SimpleNamespace(evasion=True,profile=deepcopy(flow.AGILITY_PROFILE),sources=deepcopy(flow.AGILITY_SOURCES)),catalog,op['item'])
++     quote,row=flow.RefinedFlow.purchase_quote(SimpleNamespace(evasion=True,profile=deepcopy(flow.ACCURACY_PROFILE),sources=deepcopy(flow.ACCURACY_SOURCES)),catalog,op['item'])
+      wanted=dict(epoch=before['epoch'],npc_key=f"5:{catalog['npc']}",expected_resource=catalog['resource'],
+       revision=catalog['revision'],slot=row['slot'],expected=quote,request_id=op['request_id'])
+      require(strict_equal(requests[0]['body'],wanted),'Root purchase proof requires the exact dispatched full quote/body')
+      flow.one_command(before,after,157)
+-     checker=object.__new__(flow.RefinedFlow);checker.evasion=True;checker.profile=deepcopy(flow.AGILITY_PROFILE);checker.sources=deepcopy(flow.AGILITY_SOURCES);checker.last_result=(before,after,op)
++     checker=object.__new__(flow.RefinedFlow);checker.evasion=True;checker.profile=deepcopy(flow.ACCURACY_PROFILE);checker.sources=deepcopy(flow.ACCURACY_SOURCES);checker.last_result=(before,after,op)
+      checker.rows=lambda offset:rows;checker.x=SimpleNamespace(report={},save=lambda:None)
+      slot=op['slot'];flow.RefinedFlow.prove(checker,'root_purchase',self.raw_offset,
+       gold=after['world']['player']['gold'],slots={slot:after['world']['inventory']['pocket'][str(slot)]})
+@@ -265,7 +267,7 @@
+     # Closing the second catalog belongs to its just-confirmed purchase.
+     phase=count('/api/shop/buy')-(1 if path.endswith('/close') and count('/api/shop/close')%2==1 else 0)
+     require(phase in (0,1),'Only two fixed merchants')
+-    item,resource=(201,33) if phase==0 else (879,57)
++    item,resource=(201,33) if phase==0 else (880,57)
+     n=npc(s,resource,near=True)
+     if path.endswith('/open'):
+      require(len(self.receipts)==phase and count('/api/shop/open') in (phase*2,phase*2+1)
+@@ -274,16 +276,16 @@
+      c=s['shop_session']['catalog'];require(c and c['npc']==n['id'] and c['resource']==resource and not s['shop_session']['pending'] and not s['shop_session']['uncertain'],'Current owned catalog')
+      if path.endswith('/close'):require(strict_equal(body,dict(epoch=s['epoch'],request_id=c['request_id'])),'Exact current catalog close')
+      else:
+-      quote,row=flow.RefinedFlow.purchase_quote(SimpleNamespace(evasion=True,profile=deepcopy(flow.AGILITY_PROFILE),sources=deepcopy(flow.AGILITY_SOURCES)),c,item)
++      quote,row=flow.RefinedFlow.purchase_quote(SimpleNamespace(evasion=True,profile=deepcopy(flow.ACCURACY_PROFILE),sources=deepcopy(flow.ACCURACY_SOURCES)),c,item)
+       from enchant_profiles import enchant_target
+       bag=s['world']['inventory']['pocket']
+       require(count('/api/shop/open')==2*(phase+1) and count('/api/shop/close')==2*phase+1
+-       and len(self.receipts)==phase and [v['receipt']['item'] for v in self.receipts]==[201,879][:phase]
++       and len(self.receipts)==phase and [v['receipt']['item'] for v in self.receipts]==[201,880][:phase]
+        and s['world']['player']['gold']>=quote['total'] and len(bag)<80
+-       and not any(v['item']==item and (item==879 or enchant_target(v,v['slot'],879)) for v in bag.values())
+-       and strict_equal(clean,dict(epoch=s['epoch'],npc_key=n['key'],expected_resource=resource,revision=c['revision'],slot=row['slot'],expected=quote)),'One each201 then879, current full ordinary quote')
++       and not any(v['item']==item and (item==880 or enchant_target(v,v['slot'],880)) for v in bag.values())
++       and strict_equal(clean,dict(epoch=s['epoch'],npc_key=n['key'],expected_resource=resource,revision=c['revision'],slot=row['slot'],expected=quote)),'One each201 then880, current full ordinary quote')
+    elif path=='/api/inventory/enchant':
+-    require(not self.receipts and not count('/api/resync') and strict_equal(clean,flow.refined_selection(s,profile_id=PROFILE)),'One fresh full879/201 intent')
++    require(not self.receipts and not count('/api/resync') and strict_equal(clean,flow.refined_selection(s,profile_id=PROFILE)),'One fresh full880/201 intent')
+    else:
+     require(len(self.receipts)==1 and self.receipts[0]['kind']=='enchant' and count('/api/inventory/enchant')==1 and not self.resync_stages
+      and strict_equal(body,dict(epoch=s['epoch'])) and strict_equal(s['world']['inventory_operation'],self.receipts[0]['receipt']),'One completed recovery')
+@@ -294,10 +296,10 @@
+ 
+ def main():
+  require(len(sys.argv)==3 and sys.argv[1] in ('--prepare','--execute'),'Explicit root command/mode')
+- cfg=config(sys.argv[2]);m.metadata=partial(module('t1302_metadata',META).metadata,max_bytes=16*1024*1024)
++ cfg=config(sys.argv[2]);m.metadata=partial(module('t1318_metadata',META).metadata,max_bytes=16*1024*1024)
+  extra,source=sources(cfg.mode);head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
+  config_report=read(ROOT/CONFIG)
+- require(sha(ROOT/CONFIG)=='bbf22a153369c5b173a3eda45f39113bb643622960445121b89f490e14f08f8d' and config_report['complete'] is True and config_report['console_logged_out'] is True and config_report['source_hashes_stable'] is True,'Reviewed current879 configuration')
++ require(sha(ROOT/CONFIG)=='bdf8d622758ede71d7a106518c2e9b211671beda3499c6ed3c8d477a88792ff2' and config_report['complete'] is True and config_report['console_logged_out'] is True and config_report['source_hashes_stable'] is True,'Reviewed current880 configuration')
+  if sys.argv[1]=='--prepare':
+   require(not cfg.out.exists() and not cfg.runtime.exists() and not cfg.lease.exists(),'Fresh root phase only')
+   r=read(DEPLOY);s=attest(r)
+@@ -311,7 +313,7 @@
+    require(r0['status']=='observed_refined_acquire_requires_root_review' and r0['normal_close_verified'] is True
+     and r0['source_hashes_stable'] is True and a0['status']=='root_acquisition_verified'
+     and a0['report_sha256']==sha(prior.out/'report.json') and a0['raw_sha256']==r0['raw_sha256']==sha(prior.out/'packets.ndjson'),'Root-reviewed two purchases required')
+-   released=read(ROOT/'var/t1302-acquire01-lease.json')
++   released=read(ROOT/'var/t1318-acquire01-lease.json')
+    require(released['status']=='released' and released['owner']=='root' and released['mode']=='acquire'
+     and released['normal_close_verified'] is True and released['offline_epoch']==s['epoch']
+     and released['report_sha256']==sha(prior.out/'report.json') and released['raw_sha256']==r0['raw_sha256'],
+@@ -341,7 +343,7 @@
+   and type(lease['before_offline_epoch']) is int and lease['before_offline_epoch']==s['epoch']
+   and strict_equal(lease['before_last_close'],s['transport']['last_close']),'Offline predecessor changed')
+  raw=ROOT/'var/transition-packets.ndjson';offset=m.complete_offset(raw);cfg.out.mkdir()
+- report=dict(clock_start=module('t1302_clock',CROSS).clock(),raw_offset=offset,tool='T1302',status='running',mode=cfg.mode,actual_game_server=True,synthetic_events=False,source_commit=head,
++ report=dict(clock_start=module('t1318_clock',CROSS).clock(),raw_offset=offset,tool='T1318',status='running',mode=cfg.mode,actual_game_server=True,synthetic_events=False,source_commit=head,
+   gateway_pid_attested=runtime['gateway_pid'],ended_offline=False,normal_close_verified=False,observed_start_utc=now.isoformat(),limits=cfg.budget)
+  Root=build_session(runtime,lease,cfg)
+  from playwright.sync_api import sync_playwright

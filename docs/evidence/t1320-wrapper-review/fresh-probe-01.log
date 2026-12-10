@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "count": 17,
+  "checks": [
+    "actual833 unique raw68 bound to complete original entry",
+    "four actual old201 options2/4/8/16 and GP4154074835",
+    "unchanged synthetic fresh assets accepted without persistence claim",
+    "old201 full record slot19 changed",
+    "old201 full record slot20 changed",
+    "old201 full record slot21 changed",
+    "old201 full record slot22 changed",
+    "unreceipted GP debit",
+    "owner budget change",
+    "timer decline outside observed online bound",
+    "owner HP rollback",
+    "nonlocal pet raw92 change even with updated hash",
+    "current full8 capability accepted",
+    "880 capability seven",
+    "880 capability duplicate",
+    "880 capability boolean level",
+    "actual last/entry untouched"
+  ],
+  "raw68_received_ms": 2314836142.508041,
+  "scope": "Real833 anchor plus explicitly synthetic fresh deltas; no synthetic authentication/entry/operation proof",
+  "cross_sha256": "294523ccffdb11e8ccd0e0847df04a22521da0f62093d48cf47668f5bedb28bf"
+}

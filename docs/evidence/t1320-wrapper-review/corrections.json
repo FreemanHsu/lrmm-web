@@ -1,0 +1,1 @@
+{"kind":"probe_label_only","before":"completed880 recovery retained","after":"completed879 recovery retained","assertions_changed":false,"reason":"Probe adaption label accidentally replaced the historical879 number; real input and assertion always used pinned T1302 report.","originals_retained":["probe.py.label-first","probe.json.label-first"]}
