@@ -1,5 +1,9 @@
 # 普通party72位置桥与写前短候选 · T1576/77
 
+## T1586 完成态外部怪物尾（当前有效）
+
+现owner_pet_positive_assets.tail_proof除原BC/BD外仅允许无combat目标/事件、pending空、online/ready的精确26B kind4 6C，经原entity_entry解析，完整保留raw与remote_monster_entry观察。自有owner/pets不变，不构造新after或称完整场景/保存。其他REMOTE/owned75/76/未知仍拒；旧自然尾接口保持。来源t1582-normal-gate003。
+
 `CompletedOwnerPetAssets(..., owner_party_move=None)`与旧owner_move互斥，仅首次bridge核最后一条实际party72、HTTP200、原request及四75/76/完整wire、原前后代次计数和无后续运动，内部expected cell取已证目标；实际新66必须严格核同，不伪造local或HTTP reply。旧默认/原member族/后续recover不变。`test_fireball_live.walk(..., candidate_guard=None)`默认不变；显式过滤只在写前按8→1选择正常PLAN，同options/body一次command，全拒或已发失败均不补发。原SAFE_MOVE仍完整保留，见[evidence](evidence/t1576-party-continuation-helpers/ROOT-REVIEW.md)。T1571五段真实移动/路径拒绝保留，新接续未验。
 
 # 当前增量合同 · 召唤拖放与攻击目标身份

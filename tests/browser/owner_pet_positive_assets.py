@@ -155,7 +155,7 @@ class OwnerPetPositiveAssets:
                     events=events,raw_count=len(selected),effect_observed=False,persistence_verified=False)
 
     def tail_proof(self, state, rows, *, end_ms):
-        """Only observed natural BC/BD after last VERIFIED complete snapshot.
+        """Natural BC/BD and idle exact monster6C after last VERIFIED snapshot.
         Returned derived fields are NOT a later public snapshot or full close proof.
         """
         require(equal(state,self.previous), 'Tail must start at last verified snapshot')
@@ -167,7 +167,21 @@ class OwnerPetPositiveAssets:
         tail=selected[len(self._prefix):];life=preparation_lifecycle(state,rows);role=deepcopy(state['world']['player']);events=[]
         for row in tail:
             b=bytes.fromhex(row['data'])
-            require(row['received_ms']>state['bridge_ms'] and b[0]in(0xbc,0xbd) and len(b)>1 and b[1]<=3, 'Only actual natural tail; other tail requires review')
+            require(row['received_ms']>state['bridge_ms'], 'Ambiguous tail time boundary')
+            if b and b[0]==0x6c:
+                combat=state['world'].get('combat')
+                require(state.get('phase')=='online' and state.get('ready')is True
+                        and state.get('pending',False)is None and type(combat)is dict
+                        and 'target'in combat and combat['target']is None and combat.get('events')==[],
+                        'Monster entry tail requires idle completed state')
+                require(len(b)==26 and int.from_bytes(b[1:3],'little')>>13==4,
+                        'Only exact26B kind4 moving monster tail')
+                from entry import entity_entry
+                entity=entity_entry(b)
+                require(entity['kind']==4, 'Only remote monster observation')
+                events.append(dict(kind='remote_monster_entry',raw=deepcopy(row),entity=deepcopy(entity)))
+                continue
+            require(b and b[0]in(0xbc,0xbd) and len(b)>1 and b[1]<=3, 'Only actual natural tail; other tail requires review')
             if b[1]==3:role=owner_packets(role,[row],events)
             else:events.append(_pet_update(life,row))
         return dict(epoch=state['epoch'],raw=deepcopy(tail),owner=role,pets=_rows(life.snapshot()['records']),events=events,
