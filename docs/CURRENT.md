@@ -4,7 +4,7 @@
 
 ## 当前现场与操作权
 
-当前无游戏、SQL或native操作权持有者。T1542实际895仅login/select/logout三POST，已正常offline896/完整close895；root核同并将var/t1542-lease01.json置released，active副本仅历史。T1544独立复核已有限接受，原件见t1542-completed-position-actual01与t1544-completed-position-review。T1530 02实际框选移动及01未启动浏览器、T1516/T1509/T1489/T1484/T1477游戏租约和T1449只读SQL租约均已释放。root唯一可取得自有账号现场操作权的执行者，子任务无实服、SQL、进程、共享缓存写入权限。新操作须fresh核现场和有限独占租约，下面历史PID/epoch不可直接用于新操作。
+当前无游戏、SQL或native操作权持有者。T1571实际898仅登录/选五次普通全队移动/正常logout，下一段路径门在arm拒绝，未到003、未攻击或消费。根fresh核offline899/完整close898并释放var/t1571-lease01.json，原active副本仅历史；首末/五派发前完整资产、五唯一move与20原75/76及空尾经root/T1575核同；原失败和一份中间快照投影时界不一致保留，未到003，不能继续套旧895为当前前像。T1542实际895仅login/select/logout三POST，已正常offline896/完整close895；root核同并将var/t1542-lease01.json置released，active副本仅历史。T1544独立复核已有限接受，原件见t1542-completed-position-actual01与t1544-completed-position-review。T1530 02实际框选移动及01未启动浏览器、T1516/T1509/T1489/T1484/T1477游戏租约和T1449只读SQL租约均已释放。root唯一可取得自有账号现场操作权的执行者，子任务无实服、SQL、进程、共享缓存写入权限。新操作须fresh核现场和有限独占租约，下面历史PID/epoch不可直接用于新操作。
 
 T1559已加载4c76acfd（拖宠出战预览、普通攻击目标身份保护及写后正常死亡修复）；219后端、282缓存、51HTTP逐字核同。fresh确认原自有42729/42728空闲、无HTTP及转发端口使用者后正常关闭；新自有网关57417、SSH57416、command session13312，仅127.0.0.1:18800及四个本机SSH转发。来源docs/evidence/t1559-local-deployment及var/t1559-deployment01.json完整stop/start/attestation链。加载后offline897、world/latest空、无pending、零地图连接，last_close为null；无新登录或资产变化。T1542的895正常close仍是历史完整末态，不能要求新runtime保留旧last_close字段。旧T1507/T1539/T1497/T1478仅历史，不能套旧进程或epoch。
 
@@ -29,6 +29,8 @@ T1489使用已核882末完整+三条真实宠BD尾，完成884→一次resync885
 技能7（slot2）已完成有限学习/5SP分配、自用10MP、真实45结束、完成态恢复及所选五列保存：T1422/T1433/T1444/T1449。原874 helper拒绝结束后完整同值ownerBC的失败保留，T1442窄修后不重放经济操作或施法。876→877恢复和七行所选保存已独审；不代表全库、崩溃保存、战斗收益或Windows。入口见t1443-first-cast-review、t1444-completed7-actual01、t1448-completed-recovery-review、t1449-selected-save01。
 
 ## 下一操作可参考的历史完整末态
+
+最新完整898（T1571部分路线）：057，主人原75 C125,100/T133,97，world.player.cell为入图旧93,106；不得把三者混同。GP4144069835/XP1965490030347400/SP80、主人HP39543/MP915。活动0/543 HP13446/MP295，活动1/2 HP65535/MP848；其余八宠/库存/技能等完整原件已核，尾空。后续fresh位置要与已证最后原目标核对，旧895只作为历史。T1574已证下一8步候选reported原native stalled，7步同前像可过；只能fresh有界收短规划，不放宽路径或重发旧body。
 
 slot0/arlen1707最后完整895：057/(93,106)，由本轮真实新66核同；本轮无移动。Lv200、GP4144069835、XP1965490030347400、主人HP39543/MP915/max39543/915、free0/SP80、budget5、quest169:1；20技能/库存/八宠按T1542完整原件。三活动543/2035/2034、五口袋1..5；PetView budget0。末完整活动0 HP13366/MP295/max65535/295；活动1/2 HP65535/MP746/max65535/992。真实尾为空。下次fresh沿本次已核完整末态与真实空尾，不套旧893移动前像或重演施法/召宠。
 
