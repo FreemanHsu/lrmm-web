@@ -149,4 +149,108 @@ check('destroy releases listener and disables controls',()=>{
  const f=fixture(),before=f.ui.snapshot();f.ui.destroy();assert.equal(f.listeners.size,0);assert.ok(f.ui.buttons.every(button=>button.disabled&&button.onclick===null));
  assert.equal(f.key('Digit1').prevented,0);assert.deepEqual(f.ui.choose(1),before);
 });
-console.log(`T988 member selection UI: ${groups} groups passed`);
+
+check('atomic selection uses sparse movement slots and applies each none/single/subset set once',()=>{
+ for(const slots of [[],[3],[0,3],[0,1,3],[0,1,2,3]]){
+  const f=fixture({...state(),actors:[0,1,2,3].map(slot=>actor(slot))});
+  const expected=f.ui.snapshot(),members=slots.map(slot=>({slot,generation:slot+10}));
+  const beforeExpected=clone(expected),beforeMembers=clone(members);let calls=0;
+  const select=f.ui._select;f.ui._select=function(...args){calls++;return select.apply(this,args)};
+  const result=f.ui.applyMembers(expected,members);
+  assert.equal(result.applied,true);assert.equal(calls,1);
+  assert.equal(result.selection.mode,slots.length===0?'none':slots.length===1?'single':'subset');
+  assert.deepEqual(result.selection.actors,members);assert.deepEqual(f.ui.snapshot(),result.selection);
+  assert.deepEqual(expected,beforeExpected);assert.deepEqual(members,beforeMembers);
+ }
+ const f=fixture();assert.equal(f.ui.applyMembers(f.ui.snapshot(),[{slot:2,generation:12}]).applied,false);
+ assert.equal(f.ui.applyMembers(f.ui.snapshot(),[{slot:3,generation:13}]).applied,true);
+});
+check('atomic same-value application does not revise notify or repaint',()=>{
+ const f=fixture(),rows=[{slot:0,generation:10},{slot:3,generation:13}];
+ f.ui.applyMembers(f.ui.snapshot(),rows);
+ const before=f.ui.snapshot(),writes=f.document.writes,changes=f.changes.length;
+ assert.deepEqual(f.ui.applyMembers(clone(before),clone(rows)),{applied:true,selection:before});
+ assert.equal(f.document.writes,writes);assert.equal(f.changes.length,changes);
+});
+check('atomic expected snapshot requires all exact fields types and actor keys',()=>{
+ const malformed=[
+  x=>null,x=>[],x=>({...x,extra:undefined}),x=>{delete x.revision;return x},
+  x=>({...x,epoch:String(x.epoch)}),x=>({...x,entry_generation:true}),
+  x=>({...x,revision:NaN}),x=>({...x,revision:x.revision+1}),x=>({...x,mode:'single'}),
+  x=>({...x,actors:[...x.actors].reverse()}),x=>({...x,actors:[]}),
+  x=>{x.actors[0].extra=undefined;return x},x=>{x.actors[0].generation=true;return x},
+  x=>{x.actors[0].generation++;return x},x=>{x.actors.extra=1;return x},
+  x=>{x[Symbol('extra')]=1;return x},x=>{Object.defineProperty(x,'hidden',{value:1});return x},
+  x=>{delete x.actors[1];return x},x=>{x.actors[0]={slot:0};return x}
+ ];
+ for(const change of malformed){
+  const f=fixture(),before=f.ui.snapshot(),notifications=f.changes.length;
+  const result=f.ui.applyMembers(change(clone(before)),[{slot:0,generation:10}]);
+  assert.deepEqual(result,{applied:false,selection:before});assert.deepEqual(f.ui.snapshot(),before);assert.equal(f.changes.length,notifications);
+ }
+});
+check('atomic malformed unknown reordered duplicate rows never call selection',()=>{
+ const extra=[{slot:0,generation:10}];extra.extra=1;
+ const hidden=[{slot:0,generation:10}];Object.defineProperty(hidden,'hidden',{value:1});
+ const sparse=Array(1);
+ for(const members of [null,{},true,sparse,extra,hidden,[null],[{slot:0,generation:10,extra:undefined}],
+  [{slot:true,generation:10}],[{slot:0,generation:true}],[{slot:0,generation:'10'}],
+  [{slot:.5,generation:10}],[{slot:-1,generation:10}],[{slot:4,generation:14}],
+  [{slot:0,generation:Number.MAX_SAFE_INTEGER+1}],[{slot:0,generation:NaN}],
+  [{slot:0,generation:11}],[{slot:2,generation:12}],
+  [{slot:0,generation:10},{slot:0,generation:10}],
+  [{slot:3,generation:13},{slot:0,generation:10}],Array(5).fill({slot:0,generation:10})]){
+  const f=fixture(),before=f.ui.snapshot();let calls=0;f.ui._select=()=>{calls++;throw Error('Rejected rows selected')};
+  assert.deepEqual(f.ui.applyMembers(before,members),{applied:false,selection:before});assert.equal(calls,0);
+ }
+});
+check('atomic stale context sync retains old epoch entry readiness and identity semantics',()=>{
+ for(const field of ['epoch','entry_generation']){
+  const f=fixture();f.ui.choose(1);const expected=f.ui.snapshot();f.current[field]++;
+  const result=f.ui.applyMembers(expected,[{slot:0,generation:10}]);
+  assert.equal(result.applied,false);assert.equal(result.selection.mode,'all');
+  assert.equal(result.selection[field],expected[field]+1);assert.ok(result.selection.revision>expected.revision);
+ }
+ for(const mutate of [f=>{f.current.ready=false},f=>{f.current.actors[1].generation++},f=>{f.current.identity='other-character'}]){
+  const f=fixture();f.ui.choose(1);const expected=f.ui.snapshot();mutate(f);
+  const result=f.ui.applyMembers(expected,[{slot:0,generation:10}]);
+  assert.equal(result.applied,false);assert.equal(result.selection.mode,'none');assert.deepEqual(result.selection.actors,[]);
+  assert.ok(result.selection.revision>expected.revision);
+ }
+ // Even an unselected member change invalidates a captured gesture revision.
+ const f=fixture();f.ui.choose(0);const expected=f.ui.snapshot();f.current.actors[1].generation++;
+ const result=f.ui.applyMembers(expected,[{slot:3,generation:13}]);assert.equal(result.applied,false);
+ assert.deepEqual(result.selection.actors,[{slot:0,generation:10}]);assert.ok(result.selection.revision>expected.revision);
+});
+check('atomic selection rejects intervening choice and latest context race without restoring old selection',()=>{
+ const f=fixture(),old=f.ui.snapshot();f.ui.choose(3);const latest=f.ui.snapshot();
+ assert.deepEqual(f.ui.applyMembers(old,[{slot:0,generation:10}]),{applied:false,selection:latest});
+ const expected=f.ui.snapshot();let reads=0;
+ f.ui.context=()=>{reads++;return {...f.current,actors:[actor(0),actor(1),actor(3,77)]}};
+ const result=f.ui.applyMembers(expected,[{slot:3,generation:13}]);
+ assert.equal(reads,1);assert.equal(result.applied,false);assert.equal(result.selection.mode,'none');
+ assert.deepEqual(result.selection.actors,[]);
+});
+check('atomic results and inputs are isolated; groups and storage remain preferences only',()=>{
+ const f=fixture({...state(),identity:'test'});let reads=0,writes=0;
+ f.ui.storage={getItem(){reads++;return null},setItem(){writes++}};
+ f.ui.choose(1);f.ui.storeGroup(8);reads=writes=0;
+ const groupsBefore=clone(f.ui._groups),cacheBefore=JSON.stringify([...f.ui._groupCache]);
+ const expected=f.ui.snapshot(),members=[{slot:0,generation:10},{slot:3,generation:13}];
+ Object.freeze(expected.actors);Object.freeze(expected);members.forEach(Object.freeze);Object.freeze(members);
+ const returned=f.ui.applyMembers(expected,members);assert.equal(returned.applied,true);
+ returned.selection.actors[0].generation=999;returned.selection.actors.length=0;returned.selection.epoch=999;
+ assert.deepEqual(f.ui.snapshot().actors,members);assert.equal(f.ui.snapshot().epoch,5);
+ assert.deepEqual(f.ui._groups,groupsBefore);assert.equal(JSON.stringify([...f.ui._groupCache]),cacheBefore);assert.equal(reads,0);assert.equal(writes,0);
+ const rejected=f.ui.applyMembers(expected,[]);assert.equal(rejected.applied,false);rejected.selection.actors.length=0;
+ assert.deepEqual(f.ui.snapshot().actors,members);assert.equal(writes,0);
+ f.ui.selectGroup(8);assert.deepEqual(f.ui.snapshot().actors,[{slot:1,generation:11}]);
+});
+check('atomic destroyed or unavailable component rejects without selecting',()=>{
+ const f=fixture(),expected=f.ui.snapshot();f.ui.destroy();
+ assert.deepEqual(f.ui.applyMembers(expected,[]),{applied:false,selection:expected});
+ const g=fixture({...state(),ready:false}),before=g.ui.snapshot();
+ assert.deepEqual(g.ui.applyMembers(before,[]),{applied:false,selection:before});
+});
+
+console.log(`Member selection UI including atomic apply: ${groups} groups passed`);

@@ -2,6 +2,26 @@
 (function(root){
 'use strict';
 const integer=value=>Number.isSafeInteger(value)&&value>=0;
+function exactKeys(value,keys){
+ return value!==null&&typeof value==='object'&&!Array.isArray(value)&&Reflect.ownKeys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
+}
+function memberRows(value){
+ if(!Array.isArray(value)||value.length>4||Reflect.ownKeys(value).length!==value.length+1)return false;
+ let previous=-1;
+ for(let index=0;index<value.length;index++){
+  if(!Object.hasOwn(value,index))return false;
+  const row=value[index];
+  if(!exactKeys(row,['slot','generation'])||!integer(row.slot)||row.slot>3||row.slot<=previous||!integer(row.generation))return false;
+  previous=row.slot;
+ }
+ return true;
+}
+function sameSnapshot(expected,current){
+ return exactKeys(expected,['mode','epoch','entry_generation','revision','actors'])&&
+  ['mode','epoch','entry_generation','revision'].every(key=>Object.is(expected[key],current[key]))&&
+  memberRows(expected.actors)&&expected.actors.length===current.actors.length&&expected.actors.every((row,index)=>
+   row.slot===current.actors[index].slot&&row.generation===current.actors[index].generation);
+}
 const labels=['角色','宠物1','宠物2','宠物3'];
 const PREFIX='lrmm.member-groups.v1:';
 const defaults=()=>[[0],[1],[2],[3],[0,1],[0,1,2],[1,2,3],[0,1,2,3]];
@@ -136,6 +156,13 @@ class MemberSelectionUI {
   if(paint)this._paint();
   if(changed)this._notify();
   return this._snapshot();
+ }
+ applyMembers(expected,members){
+  const current=this.sync();
+  if(this._destroyed||!this._current.ready||!sameSnapshot(expected,current)||!memberRows(members)||
+   !members.every(row=>this._current.actors.some(actor=>actor.slot===row.slot&&actor.generation===row.generation)))
+   return {applied:false,selection:this._snapshot()};
+  return {applied:true,selection:this._select(members.length===0?'none':members.length===1?'single':'subset',members)};
  }
  choose(choice){
   this.sync();

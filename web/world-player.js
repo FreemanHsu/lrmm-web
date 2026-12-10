@@ -602,6 +602,7 @@ function render(){
  el('motion').textContent=`${paused?'已暂停':sim.player.action?'行走中':'待机'} · ${followCamera?'镜头跟随':'自由查看'} · ${liveMode?'在线':replay?'实测回放':'离线模拟'}`;
  if(liveMode&&live.ready&&live.metrics.length){const m=live.metrics.at(-1),c=sim.catchupEvents.at(-1);networkStatus(`请求→角色确认 ${m.rtt_ms.toFixed(1)} ms · 待确认 ${live.pending.size} · ${c?'追赶预算 '+c.budget+' / 基础 '+c.base+'，迟到 '+c.lateMs+' ms':'尚未触发追赶'}`)}
  window.memberSelectionUI?.sync();
+ paintMemberMarquee();
  el('performance').textContent=`${fps} FPS · 画面对象 ${layers.flat().length} / ${data.objects.length}${liveWorld?' · 已同步周边实体 '+Object.keys(liveWorld.entities).length+' · 会话第 '+live.epoch+' 代':''} · 剩余 ${sim.player.route.length} 格 · 主轴 ${sim.player.budget*40} px/s · 待应用更新 ${sim.updates.length}`;
 }
 function planMove(cell,options={}){
@@ -746,15 +747,77 @@ async function playReplay(index){
 el('replay').onclick=()=>playReplay(Number(el('replay-case').value)).catch(console.error);
 
 function pointer(e){const rect=canvas.getBoundingClientRect();return {x:(e.clientX-rect.left)*canvas.width/rect.width,y:(e.clientY-rect.top)*canvas.height/rect.height}}
-document.addEventListener('world-map-open',()=>{const id=dragging?.pointerId;dragging=null;hover=null;if(id!==undefined&&canvas.hasPointerCapture(id))canvas.releasePointerCapture(id)});
-canvas.addEventListener('pointerdown',e=>{if(el('world-map-panel').open){dragging=null;return;}travelGeneration++;const p=pointer(e);dragging={start:p,camera:{...camera},moved:false,pointerId:e.pointerId};canvas.setPointerCapture(e.pointerId)});
-canvas.addEventListener('pointermove',e=>{if(el('world-map-panel').open){dragging=null;return;}const p=pointer(e);if(dragging){const dx=p.x-dragging.start.x,dy=p.y-dragging.start.y;if(Math.hypot(dx,dy)>6)dragging.moved=true;if(dragging.moved){followCamera=false;camera.x=dragging.camera.x-dx;camera.y=dragging.camera.y-dy}}hover=N.worldToGrid(p.x+camera.x,p.y+camera.y);const inside=hover.x>=0&&hover.x<data.width&&hover.y>=0&&hover.y<data.height;el('hover').textContent=inside?`格子 (${hover.x}, ${hover.y}) · ${liveMode&&!live.ready?'通行情况尚未同步':nav.walkable(hover)?'可通行':'此处受阻'}`:'地图边界之外'});
-canvas.addEventListener('pointerup',e=>{if(el('world-map-panel').open){dragging=null;return;}if(dragging&&!dragging.moved){const p=pointer(e);if(!window.npcUI?.pickAt(p.x+camera.x,p.y+camera.y)&&!window.gameplay?.pickAt(p.x+camera.x,p.y+camera.y))commandSelected(N.worldToGrid(p.x+camera.x,p.y+camera.y))}dragging=null});
-canvas.addEventListener('pointercancel',()=>{dragging=null});canvas.addEventListener('pointerleave',()=>{hover=null});
+const memberMarquee=window.MemberMarquee?new window.MemberMarquee():null;
+let marqueePointer=null,marqueeEvent=null,marqueeConnectionGeneration=null;
+function marqueeInput(e){return {pointerId:e.pointerId,button:e.button,buttons:e.buttons,...pointer(e),altKey:e.altKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey,shiftKey:e.shiftKey}}
+function marqueeFrame(){
+ const c=memberContext(),binding=window.memberSelectionUI?.snapshot(),points=[];
+ let ready=!!c.ready&&!!binding;
+ for(const row of c.actors||[]){
+  const a=[sim.player,...sim.pets].find(a=>a.serverSlot===row.slot&&a.generation===row.generation);
+  if(!a||a.action!==0||a.route.length||![a.pos.x,a.pos.y].every(Number.isFinite)){ready=false;break}
+  points.push({slot:row.slot,generation:row.generation,x:a.pos.x-camera.x,y:a.pos.y-camera.y});
+ }
+ points.sort((a,b)=>a.slot-b.slot);
+ return {ready,blocked:!!(dragging||sim.updates.length||(marqueeConnectionGeneration!==null&&live.generation!==marqueeConnectionGeneration)||document.querySelector('dialog[open]')||window.petEquipmentUI?.busy||window.petUnequipUI?.busy||petEquipmentExternalBusy()),binding,points,camera:{x:camera.x,y:camera.y},width:canvas.width,height:canvas.height};
+}
+function cancelMemberMarquee(){
+ const id=marqueePointer;marqueePointer=null;marqueeEvent=null;marqueeConnectionGeneration=null;memberMarquee?.cancel();
+ if(id!==null&&canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);
+}
+function paintMemberMarquee(){
+ if(marqueePointer===null)return;
+ if(!memberMarquee.update(marqueeEvent,marqueeFrame())){cancelMemberMarquee();return}
+ const r=memberMarquee.rect;if(!r)return;
+ ctx.save();ctx.fillStyle='rgba(255,225,145,.10)';ctx.fillRect(r.left,r.top,r.right-r.left,r.bottom-r.top);
+ ctx.lineWidth=4;ctx.strokeStyle='#152629';ctx.strokeRect(r.left,r.top,r.right-r.left,r.bottom-r.top);
+ ctx.lineWidth=2;ctx.strokeStyle='#ffe191';ctx.strokeRect(r.left,r.top,r.right-r.left,r.bottom-r.top);ctx.restore();
+}
+document.addEventListener('world-map-open',()=>{cancelMemberMarquee();const id=dragging?.pointerId;dragging=null;hover=null;if(id!==undefined&&canvas.hasPointerCapture(id))canvas.releasePointerCapture(id)});
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('pointerdown',e=>{
+ if(e.button===2){
+  e.preventDefault();cancelMemberMarquee();dragging=null;
+  const input=marqueeInput(e);
+  if(memberMarquee?.begin(input,marqueeFrame())){marqueePointer=e.pointerId;marqueeEvent=input;marqueeConnectionGeneration=live.generation;canvas.setPointerCapture(e.pointerId)}
+  else el('status').textContent='当前不能框选，请等待成员静止并结束正在进行的操作。';
+  return;
+ }
+ if(marqueePointer!==null){cancelMemberMarquee();return}
+ if(e.button!==0||e.buttons!==1)return;
+ if(el('world-map-panel').open){dragging=null;return;}
+ travelGeneration++;const p=pointer(e);dragging={start:p,camera:{...camera},moved:false,pointerId:e.pointerId};canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove',e=>{
+ if(marqueePointer!==null){e.preventDefault();marqueeEvent=marqueeInput(e);if(!memberMarquee.update(marqueeEvent,marqueeFrame()))cancelMemberMarquee();return}
+ if(el('world-map-panel').open){dragging=null;return;}
+ if(dragging&&(e.buttons!==1||e.pointerId!==dragging.pointerId)){const id=dragging.pointerId;dragging=null;if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);return}
+ const p=pointer(e);if(dragging){const dx=p.x-dragging.start.x,dy=p.y-dragging.start.y;if(Math.hypot(dx,dy)>6)dragging.moved=true;if(dragging.moved){followCamera=false;camera.x=dragging.camera.x-dx;camera.y=dragging.camera.y-dy}}
+ hover=N.worldToGrid(p.x+camera.x,p.y+camera.y);const inside=hover.x>=0&&hover.x<data.width&&hover.y>=0&&hover.y<data.height;el('hover').textContent=inside?`格子 (${hover.x}, ${hover.y}) · ${liveMode&&!live.ready?'通行情况尚未同步':nav.walkable(hover)?'可通行':'此处受阻'}`:'地图边界之外';
+});
+canvas.addEventListener('pointerup',e=>{
+ if(e.button===2||marqueePointer!==null){
+  e.preventDefault();const result=memberMarquee?.finish(marqueeInput(e),marqueeFrame());cancelMemberMarquee();
+  if(result?.status==='selected'){
+   const applied=window.memberSelectionUI?.applyMembers(result.expected,result.members);
+   el('status').textContent=applied?.applied?`已框选 ${result.members.length} 名成员；点击地面移动所选成员。`:'成员状态已变化，框选已取消。';
+  }else if(result?.status==='empty')el('status').textContent='框内没有可操作成员，保留当前选择。';
+  return;
+ }
+ if(e.button!==0||e.buttons!==0||dragging&&e.pointerId!==dragging.pointerId){dragging=null;return}
+ if(el('world-map-panel').open){dragging=null;return;}
+ if(dragging&&!dragging.moved){const p=pointer(e);if(!window.npcUI?.pickAt(p.x+camera.x,p.y+camera.y)&&!window.gameplay?.pickAt(p.x+camera.x,p.y+camera.y))commandSelected(N.worldToGrid(p.x+camera.x,p.y+camera.y))}dragging=null;
+});
+canvas.addEventListener('pointercancel',()=>{dragging=null;cancelMemberMarquee()});
+canvas.addEventListener('lostpointercapture',e=>{if(e.pointerId===marqueePointer)cancelMemberMarquee()});
+canvas.addEventListener('pointerleave',()=>{hover=null});
+window.addEventListener('blur',cancelMemberMarquee);window.addEventListener('pagehide',cancelMemberMarquee);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelMemberMarquee()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)cancelMemberMarquee()});
 el('reset').onclick=()=>reset();el('pause').onclick=()=>{paused=!paused;accumulator=0;el('pause').textContent=paused?'继续':'暂停'};el('center').onclick=()=>{followCamera=true};
 document.addEventListener('visibilitychange',()=>{last=null;accumulator=0});
 // Readable test interface: the exact simulation and draw ordering used on screen.
-window.worldPreview={get live(){return live},get liveMode(){return liveMode},get liveWorld(){return liveWorld},get remoteActors(){return remoteActors},playReplay,get replay(){return replay},get data(){return data},get sim(){return sim},get nav(){return nav},switchMap,get camera(){return camera},get drawOrder(){return drawOrder},get fadedObjects(){return fadedObjects},planMove,planSelectedMove,moveProgress,command,commandSelected,memberContext,render,setPaused(v){paused=v;accumulator=0;el('pause').textContent=v?'继续':'暂停'},advance(ms){for(let t=0;t<ms;t+=25){const positiveTick=Math.floor(sim.time/25);sim.tick(Math.min(25,ms-t));if(Math.floor(sim.time/25)>positiveTick)window.petPositivePresentation?.step25ms(currentPetPositiveBindings());if(ms-t>=25){window.gameplay?.stepForest();window.areaHealPresentation?.targetCompletedCheck(currentAreaHealBindings());window.areaDamagePresentation?.step25ms(currentAreaDamageBindings());window.ownerWeakenPresentation?.step25ms(currentWeakenBinding());window.ownerBindPresentation?.step25ms(currentBindBinding());window.ownerSnatcherPresentation?.step25ms(currentSnatcherBinding());window.ownerSpeedPresentation?.step25ms(currentSpeedBinding());window.ownerHastePresentation?.step25ms(currentHasteBinding());window.ownerShieldPresentation?.step25ms(currentShieldBinding());window.petTargetPresentation?.step25ms(currentPetTargetBindings());window.petFamilyPresentation?.step25ms(currentPetTargetBindings())}}render()},screen(cell){const w=N.gridToWorld(cell.x,cell.y);return {x:w.x-camera.x,y:w.y-camera.y}}};
+window.worldPreview={get live(){return live},get liveMode(){return liveMode},get liveWorld(){return liveWorld},get remoteActors(){return remoteActors},playReplay,get replay(){return replay},get data(){return data},get sim(){return sim},get nav(){return nav},switchMap,get camera(){return camera},get marqueeRect(){return memberMarquee?.rect||null},get drawOrder(){return drawOrder},get fadedObjects(){return fadedObjects},planMove,planSelectedMove,moveProgress,command,commandSelected,memberContext,render,setPaused(v){paused=v;accumulator=0;el('pause').textContent=v?'继续':'暂停'},advance(ms){for(let t=0;t<ms;t+=25){const positiveTick=Math.floor(sim.time/25);sim.tick(Math.min(25,ms-t));if(Math.floor(sim.time/25)>positiveTick)window.petPositivePresentation?.step25ms(currentPetPositiveBindings());if(ms-t>=25){window.gameplay?.stepForest();window.areaHealPresentation?.targetCompletedCheck(currentAreaHealBindings());window.areaDamagePresentation?.step25ms(currentAreaDamageBindings());window.ownerWeakenPresentation?.step25ms(currentWeakenBinding());window.ownerBindPresentation?.step25ms(currentBindBinding());window.ownerSnatcherPresentation?.step25ms(currentSnatcherBinding());window.ownerSpeedPresentation?.step25ms(currentSpeedBinding());window.ownerHastePresentation?.step25ms(currentHasteBinding());window.ownerShieldPresentation?.step25ms(currentShieldBinding());window.petTargetPresentation?.step25ms(currentPetTargetBindings());window.petFamilyPresentation?.step25ms(currentPetTargetBindings())}}render()},screen(cell){const w=N.gridToWorld(cell.x,cell.y);return {x:w.x-camera.x,y:w.y-camera.y}}};
 window.chatUI=new window.ChatUI({document,getContext:()=>({epoch:live.epoch,generation:live.generation,world:liveWorld,ready:live.ready,phase:characterSelectionPhase}),onSend:body=>live.post('/api/chat/whisper',body)});
 window.minimapUI=new window.MinimapUI({document,navigation:N});
 window.worldMapUI=new window.WorldMapUI({document,assets:window.WORLD_MAP_ASSETS});

@@ -140,6 +140,7 @@ node tests/js/test_pet_growth_ui.js
 node tests/js/test_owner_pet_presentation.js
 node tests/js/test_owner_move_transport.js
 node tests/js/test_member_selection_ui.js
+node tests/js/test_member_marquee.js
 node tests/js/test_member_groups.js
 node tests/js/test_subset_move_plan.js
 node tests/js/test_subset_move_transport.js

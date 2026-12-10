@@ -1,0 +1,9 @@
+{
+  "task": "T1527",
+  "original_file_count": 116,
+  "original_bytes": 6989582,
+  "stored_bytes": 5680663,
+  "all_decoded_bytes_verified": true,
+  "nested_tar_count": 0,
+  "excluded": []
+}

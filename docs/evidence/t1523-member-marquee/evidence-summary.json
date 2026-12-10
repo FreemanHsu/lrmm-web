@@ -1,0 +1,92 @@
+{
+  "task": "T1527",
+  "packaging_only": true,
+  "live_or_tests_rerun": false,
+  "nonunit": {
+    "exit_code": 0,
+    "source_count": 1887,
+    "scope": "JS/map/canvas portion only; Python not rerun",
+    "head": "aea941f96b217539ececbacfd928f449db439a42",
+    "full_import_or_generated_asset_closure_claimed": false,
+    "member_marquee_omitted_from_original_map": true,
+    "log_sha256": "6c387f8aef1c624df8e63a4c8cd07cdc98688e70ab39caeae53eec7020ced7c3"
+  },
+  "separately_pinned_member_marquee_sha256": "4e8568f9b46f17fb0609717e3099c237ef6b51774b576410eedcbc839f0bff59",
+  "world_versions": {
+    "T1525_reviewed": "586071b71cef1cb043840d65bcead0c9f093b90cb6596ee579cdc81d04d611cc",
+    "T1524_browser03_final": "559904257021837a08a2ef36839793e3039417a6a0ebf075a758208cd447c5ff",
+    "difference": "Only fill order and dark4px/light2px outline; original1px outline replaced",
+    "T1525_review_claim_extended_to_final": false
+  },
+  "browser": {
+    "t1524-member-marquee-01": {
+      "status": "failed",
+      "checks": 0,
+      "actual_game_server": false,
+      "cleanup": {
+        "browser": "closed",
+        "playwright": "closed",
+        "server": "closed"
+      },
+      "errors": [
+        "AssertionError: synthetic stationary four-member hydration ready; no business POST"
+      ],
+      "report_sha256": "8be369596bd5e126434c46ca313be1293671dbe401a223dede7bf89a6795e231"
+    },
+    "t1524-member-marquee-02": {
+      "status": "passed",
+      "checks": 28,
+      "actual_game_server": false,
+      "cleanup": {
+        "browser": "closed",
+        "playwright": "closed",
+        "server": "closed"
+      },
+      "errors": [],
+      "report_sha256": "cb74841bcaf40f3f7989b008aaad690ab96746f21c52da92efe59e2f118ec624"
+    },
+    "t1524-member-marquee-03": {
+      "status": "passed",
+      "checks": 28,
+      "actual_game_server": false,
+      "cleanup": {
+        "browser": "closed",
+        "playwright": "closed",
+        "server": "closed"
+      },
+      "errors": [],
+      "report_sha256": "55ecd72e077099e3d38b840379a5894fa4c5069013f5c22aa9df1c11ee6695f3"
+    },
+    "t1032-member-groups-marquee01": {
+      "status": "passed",
+      "checks": 15,
+      "actual_game_server": false,
+      "cleanup": {
+        "browser": "closed",
+        "playwright": "closed",
+        "server": "closed"
+      },
+      "errors": [],
+      "report_sha256": "2b6c5f3c2fbda69c9dde64ef04d531b18575be3c611372cd952afffca05da419"
+    },
+    "t987-member-browser-marquee01": {
+      "status": "passed",
+      "checks": 22,
+      "actual_game_server": false,
+      "cleanup": {
+        "browser": "closed",
+        "playwright": "closed",
+        "server": "closed"
+      },
+      "errors": [],
+      "report_sha256": "14633f11a5b817f28db90cdf60ee872735336d0e99d2d3904f4464a2ad4911ce"
+    }
+  },
+  "scope_limits": [
+    "Synthetic browser authority, not live move proof.",
+    "Research includes bounded original windows and source hashes; does not embed original full EXE/resource collections.",
+    "Original source maps retained; packaging does not claim every referenced generated cache is archived.",
+    "No nested historical tar archives.",
+    "Current .gitignore has member-marquee exception; original nonunit map did not include it."
+  ]
+}
