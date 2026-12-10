@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1443/audit.py", line 83, in <module>
+    check(a.equal(cast['latest'],failed['latest']),'All latest motion/position/budget unchanged across tail')
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1443/audit.py", line 10, in check
+    if not value:raise AssertionError(name)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: All latest motion/position/budget unchanged across tail

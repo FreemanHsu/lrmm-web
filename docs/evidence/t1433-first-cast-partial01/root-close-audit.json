@@ -1,0 +1,15 @@
+{
+  "status": "root_owned_close_verified_actual_review_pending",
+  "original_status": "failed",
+  "normal_close_verified": true,
+  "offline_epoch": 875,
+  "source_count": 611,
+  "report_sha256": "979537e246345e01d6e0f83c4d71f09e05909df6fad58ea4b6e6f27534402b67",
+  "raw_sha256": "92525b5df1f9cc2033fedf8408da3d10c8902637baf8eabc3621c02a6916c26a",
+  "no_replay": true,
+  "remaining": [
+    "full actual independent review",
+    "completed recovery",
+    "selected save"
+  ]
+}

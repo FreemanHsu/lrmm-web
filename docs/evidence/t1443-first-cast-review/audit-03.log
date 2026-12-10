@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1443/audit.py", line 45, in <module>
+    check(a.equal(r['root_'+kind+'_receipt']['receipt'],r['single7_'+kind+'_receipt']['receipt']),'Root/driver same complete '+kind+' receipt')
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1443/audit.py", line 10, in check
+    if not value:raise AssertionError(name)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Root/driver same complete cast receipt

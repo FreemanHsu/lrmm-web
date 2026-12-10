@@ -1,0 +1,102 @@
+--- a/tests/browser/single7_assets.py
++++ b/tests/browser/single7_assets.py
+@@ -8,6 +8,7 @@
+ sys.path[:0]=[str(ROOT/'tests/browser'),str(ROOT/'gateway')]
+ import counter_learning_assets as c
+ from test_area_stun_live import assets
++from test_self_effect_family_live import haste_bc
+ from dye807_assets import command_writes, heartbeat_progress, heartbeat_count
+ from skill_allocation import SkillAllocationIntent, allocation_result
+ from skill_allocation_profiles import profile
+@@ -16,7 +17,7 @@
+ from skill_effects import SelfSkillEffects, skill_effects, reduce_skill_effects
+ require,equal=c.require,c.equal
+ EXTRA=(__file__, 'tests/browser/counter_learning_assets.py','tests/browser/dye807_assets.py',
+-       'tests/browser/test_area_stun_live.py','docs/tasks/T1433-single7-allocation-self-cast.md')
++       'tests/browser/test_area_stun_live.py','tests/browser/test_self_effect_family_live.py','docs/tasks/T1433-single7-allocation-self-cast.md')
+ BEFORE=dict(skill=7,level=0,allocated_sp=0)
+ AFTER=dict(skill=7,level=1,allocated_sp=5)
+ PROTECTED=(0x66,0x67,0x68,0x43,0x44,0x4a,0x46,0x47,0x49,0x45,0x99,0xbd,0xbc,0x85,0xbe,0x75)
+@@ -25,6 +26,19 @@
+ def _single(skills):
+     found=[r for r in skills if r['skill']==7]
+     require(len(found)==1,'Exactly one learned7 row required');return found[0]
++
++
++def _owner_bc_repeat(role,body):
++    """Complete owner33B only; cannot independently explain any vital change.
++
++    Production Standalone BC03 is14u16 + free_points:u16 + budget:u8.
++    It has no pet synergy byte. Reuse the existing complete owner decoder.
++    """
++    decoded=haste_bc(body)
++    require(decoded is not None and equal({k:decoded[k] for k in ('stats','free_points','budget')},
++            {k:role[k] for k in ('stats','free_points','budget')}),
++            'Owner end BC must exactly repeat all already replayed stats/points/budget')
++    return decoded
+ 
+ 
+ def _replay(state,rows):
+@@ -43,11 +57,11 @@
+     if 'mp' in state['world']['player']:role['mp']=role['stats'][11]
+     require(role['effects']==[],'Entry must have empty original66 effects')
+     initial_role=deepcopy(role);skills=c.skill_list(one(0x4a));initial_skills=deepcopy(skills)
+-    points=None;initial_points=None;allocated=False;debits=[];alarms=[];events=[];seen=False
++    points=None;initial_points=None;allocated=False;debits=[];alarms=[];events=[];owner_bc=[];seen=False;previous_opcode=None
+     fx=SelfSkillEffects(state['epoch'],role['entity_id'],complete=True)
+     for row,b in zip(logical,bs):
+         op=b[0]
+-        require(op in c.ENTRY|c.VISIBILITY|{0x47,0xbd,0x99,0x45},'Unknown/forbidden transaction or movement RX')
++        require(op in c.ENTRY|c.VISIBILITY|{0x47,0xbd,0x99,0x45,0xbc},'Unknown/forbidden transaction or movement RX')
+         if op==0x66:seen=True
+         elif op==0x46:
+             value=c.skill_points(b)
+@@ -68,6 +82,11 @@
+                 role['stats'][11]=v
+                 if 'mp' in role:role['mp']=v
+             else:c.natural(role,b)
++        elif op==0xbc:
++            require(len(events)==2 and previous_opcode==0x45 and not owner_bc,
++                    'Only one owner BC immediately after original7 end45')
++            decoded=_owner_bc_repeat(role,b)
++            owner_bc.append(dict(received_ms=row['received_ms'],**decoded))
+         elif op==0x99:
+             alarm=skill_alarm(b)
+             require(not alarms and equal({k:alarm[k] for k in ('caster_kind','target_kind','target_id','skill','raw_result')},
+@@ -79,6 +98,7 @@
+                     and len(events)<2,'Only unique original45 start then end allowed')
+             fx=reduce_skill_effects(fx,e,epoch=state['epoch']);events.append(dict(event=e,received_ms=row['received_ms']))
+             role['effects']=[dict(kind=r['skill'],slot=r['effect'])for r in fx.public()['effects']]
++        previous_opcode=op
+     require(initial_points is not None and len([b for b in bs if b[0]==0x46])==1+int(allocated),'Complete initial46 and unique allocation46 required')
+     if allocated:require(initial_points==8 and points==3,'Exact8→3SP required')
+     if debits or alarms or events:
+@@ -93,7 +113,7 @@
+     kept=[];first46=None
+     for row in selected:
+         b=bytes.fromhex(row['data'])
+-        if b[0] in (0x47,0x45,0x99,0xbd):continue
++        if b[0] in (0x47,0x45,0x99,0xbd,0xbc):continue
+         if b[0]==0x46:
+             if first46 is None:first46=row['received_ms']
+             if row['received_ms']!=first46:continue
+@@ -103,7 +123,7 @@
+     proof=c.entry(check,kept)
+     return dict(entry=proof,initial_player=initial_role,player=role,initial_skills=initial_skills,
+                 allocated=allocated,cast=bool(debits),ended=len(events)==2,debits=debits,alarms=alarms,effects=events,
+-                raw_count=len(selected))
++                raw_count=len(selected),owner_end_bc=owner_bc)
+ 
+ 
+ def _protect(before,after,*,allocation=False,cross=False):
+@@ -220,8 +240,9 @@
+             for r in logical:
+                 if r['received_ms']<=cast_time:continue
+                 b=bytes.fromhex(r['data'])
+-                require(b[0] in c.VISIBILITY|{0xbd,0x45},'Unattributed old recovery tail packet')
++                require(b[0] in c.VISIBILITY|{0xbd,0x45,0xbc},'Unattributed old recovery tail packet')
+                 if b[0]==0xbd:c.natural(role,b)
++                elif b[0]==0xbc:_owner_bc_repeat(role,b)
+                 elif b[0]==0x45:
+                     e=skill_effects(b);require(equal(e,dict(kind=3,entity=role['entity_id'],action=1,effects=[dict(skill=7,effect=5)])),'Exact old end45 required')
+                     fx=reduce_skill_effects(fx,e,epoch=tail['epoch']);role['effects']=[]

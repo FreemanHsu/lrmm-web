@@ -1,0 +1,38 @@
+{
+  "owner": "root",
+  "status": "released",
+  "slot": 2,
+  "character": "1707120702",
+  "phase": "single7",
+  "purpose": "T1433 learned7 allocate5SP then one self7lv1; no learning",
+  "script_sha256": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37",
+  "wrapper_sha256": "9caa0bc1a6e4c48d9099601e231cddc53bdb5f4c14aef180fadfe10846faf39e",
+  "runtime_sha256": "db13291c0bdb2ec98bf262722af3f2937260f43f8385c39da55c9fef5894042a",
+  "source_commit": "c7dcc425c675be25a211f805c6111672c03dbd5e",
+  "gateway_pid": 4466,
+  "issued_at_utc": "2026-12-10T13:52:01.983902+00:00",
+  "expires_at_utc": "2026-12-10T13:55:01.983902+00:00",
+  "max_seconds": 180,
+  "max_moves": 0,
+  "max_allocate": 1,
+  "max_cast": 1,
+  "max_gp": 0,
+  "max_sp": 5,
+  "max_resync": 1,
+  "before_offline_epoch": 873,
+  "before_last_close": {
+    "epoch": 872,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "expected_end": "Complete owned normal close with full actual evidence, no replay",
+  "game_POSTs": 0,
+  "reason": "System python lacks Playwright; stopped before browser/session/login",
+  "offline_epoch": 873,
+  "source_hashes_stable": true,
+  "ended_utc": "2026-12-10T13:52:58.113851+00:00"
+}
