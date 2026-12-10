@@ -1,0 +1,30 @@
+{
+  "baseline": "700f20d356d99c05c8fcae9fba0e71c3d0e29aeb",
+  "checks": {
+    "new_initial": 17,
+    "protocol": 5,
+    "entry": 9,
+    "pet_control": 21,
+    "distinct_total": 52,
+    "new_after_ack_removal": 17,
+    "failed_test_runs": 0
+  },
+  "review_correction": "Removed forbidden ACK-named key; original implementation/tests retained",
+  "actual_native_capture": false,
+  "sources": {
+    "gateway/native_vitals_observer.py": "f6cee972d63cc1903e07f955b704b977307a383fb882e0be1130d4b87f6980e7",
+    "tests/unit/test_native_vitals_observer.py": "ae0075c7b20739ebbc56efa173559502475f42e7a1935ff7878bed3f4665acfd",
+    "docs/tasks/T1346-native-passive-observer-contract.md": "e40bbc057f0b4cc62962f0565389e77c489efb2819b1a640e36834f37e431552",
+    "gateway/protocol.py": "d020533e47da6110ae1c55d3c4aa90332973c480972efad1176c4682ae591135",
+    "gateway/cipher-table.json": "6518eedc5346ad3f3bd07fe051a7235e63a5a18888cec212fb1b2fb071927792",
+    "gateway/entry.py": "9e973597e7f2e2f71f28f4d9eda0bc5c81fb5d0aacc16419398f1939788403e6",
+    "gateway/pet_control.py": "9ef02e4ba39d45d3c65ab6835bab5983cab1aebb8a5d1689b58e40d1d1eea8b5",
+    "var/t1346/check-01.log": "1e40316a5668dc3d14ead87d86b09ca3c7724fc3e8bf943c9e2682a3c543a6fb",
+    "var/t1346/check-02.log": "1e40316a5668dc3d14ead87d86b09ca3c7724fc3e8bf943c9e2682a3c543a6fb",
+    "var/t1346/entry-01.log": "55df81c03b1fc09a739803668e8b10b1a1cd87ac7e716666dddb1c968f87bb76",
+    "var/t1346/native_vitals_observer.before-ack-removal.py": "2d1c7f142f8b9ebf118995b2115be646dd9f58d116335dc488b54d1eb12b44da",
+    "var/t1346/pet-control-01.log": "c19ca0ffad382c7ff4dee6c7db7087aa50b58dd4255b7e3b8696b85c13dc038d",
+    "var/t1346/protocol-01.log": "6273232de4d3ef7acd4ecafa5c86beeeb974f56586b21089a2990b3f72facbe6",
+    "var/t1346/test_native_vitals_observer.before-ack-removal.py": "35ebada21dad49cd159750c5d337b83749893a8b2aac4a24cbdff5c1e2e4206b"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "docs/evidence/t1345-native-capture-review/REVIEW.md": "ae7d019dcc5a0a90228c563b9ca61f490cda8db5205af5d80d24ba9691f0057a",
+  "docs/tasks/T1346-native-passive-observer-contract.md": "9d3838f39b1b1527156dd23efb9dba8752bee1d4536f6431b3f5fcaecdc1bd44",
+  "docs/tasks/T1347-native-passive-relay.md": "39ba2146812474a06aac156fbeb58d5160229f7d7c2ee3b591b2d4012adf95fa",
+  "gateway/native_passive_relay.py": "dc2b3eb6b014a7d7568f113fae71529777c5a32ab05cc61317bee39741e85e5b",
+  "tests/unit/test_native_passive_relay.py": "e0eaf2057c0f8594672d121ec9bd805c3f7e44211577f3490b32b737888d1193",
+  "var/t1347/relay-01.log": "f0cf9415d54fd24cfead4074bda1249aac52426f99974ed30e5cd3548e5de7dd",
+  "var/t1347/relay-02.log": "f0cf9415d54fd24cfead4074bda1249aac52426f99974ed30e5cd3548e5de7dd",
+  "var/t1347/scope.json": "078d6d7928d3d6d74a0b1e916de4f155efe2f7bc997c72ca8f6e162f316f2f33"
+}

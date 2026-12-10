@@ -1,0 +1,12 @@
+{
+  "removed": [
+    "t1346",
+    "t1347"
+  ],
+  "preserved_active": "t1357",
+  "bundle_sha256_verified_after": {
+    "t1346": "fd3b72f71a5eb327a7d6020b046f78fa41c1c0c492290e0e1c11933f17c774d9",
+    "t1347": "42e566b05c2ace4be3a11f218ce5c12f641c2108aa9d595ed7d363dd4fe70f1b"
+  },
+  "old_sixteen_attachments_absent": true
+}

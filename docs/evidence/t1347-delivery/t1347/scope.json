@@ -1,0 +1,14 @@
+{
+  "source_commit": "700f20d356d99c05c8fcae9fba0e71c3d0e29aeb",
+  "imports": [
+    "import asyncio",
+    "from copy import deepcopy",
+    "from math import isfinite"
+  ],
+  "real_connections": 0,
+  "real_observer_dependency": false,
+  "tests": 11,
+  "first_run_passed": true,
+  "second_run_passed": true,
+  "contract": "docs/tasks/T1346-native-passive-observer-contract.md"
+}

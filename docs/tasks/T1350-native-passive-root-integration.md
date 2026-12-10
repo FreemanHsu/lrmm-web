@@ -15,3 +15,5 @@ T1352只证明parser返回字段故障防御边界：字段读取/事件构造�
 根native组合修后52项通过，含真实两个模块合成65→TX竞态及write后drain错误不计成功；原49项日志保留。接入层检查继续中。所有离线结果不是Windows实际样本、原退出TX含义、保存ACK或活动宠生命修复。
 
 根有限验收完成：最后native64与旧Standalone5通过；各轮原日志保留于evidence/t1350-native-root-integration。T1353独审三个接入问题分别有原/修后反例：当前Server.wait_closed等待clients导致先等后cancel互等、拒绝首close外抛、显式空路径退回旧main。已改为先停止accept和收完自有clients再有界等server，固定隔离拒绝异常，空路径显式拒绝；最终独审本范围无剩余阻塞。未启动任何本机监听/游戏/VM/SQL，未采原Windows样本。该准备阶段完成后继续T1356正常学习3，而非停总目标。
+
+后续公共工具窄修：live_owned_session的四处裸worldPreview/npcUI改用window公开对象，避免T1287已知词法全局差异；原14项learning driver检查通过。无认证或业务语义变化，未动冻结历史外壳。T1355两树清理证据另存，完整12产物和原bundle保留。

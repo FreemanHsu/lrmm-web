@@ -86,7 +86,7 @@ class OwnedSession:
             self.save(); route.abort()
 
     def state(self):
-        return self.page.evaluate("() => worldPreview.live.get('/api/state')")
+        return self.page.evaluate("() => window.worldPreview.live.get('/api/state')")
 
     def snapshot(self, label, state=None):
         s = self.state() if state is None else state
@@ -184,7 +184,7 @@ class OwnedSession:
             epoch = s['epoch']
             expected = dict(epoch=epoch, actors=[dict(slot=0, generation=s['latest'][0]['generation'], target=plan['target'])])
             reply = self.write('/api/move', expected,
-                               lambda: self.page.evaluate('t => worldPreview.live.move([t])', plan['target']))
+                               lambda: self.page.evaluate('t => window.worldPreview.live.move([t])', plan['target']))
             s = self.wait(lambda s: s['epoch'] != epoch or
                           s['pending'] is None and s['latest'][0].get('request_id') == reply['request_id'], timeout=8)
             check(s, moves + 1)
@@ -229,14 +229,14 @@ class OwnedSession:
                     and (previous_revision is None or d['revision'] == previous_revision + 1), 'Current A7 menu missing')
             previous_revision = d['revision']
             self.snapshot('npc_choice_' + str(choice), s)
-            self.page.wait_for_function('id => npcUI.flow.dialog?.request_id === id && !npcUI.busy', arg=request_id)
+            self.page.wait_for_function('id => window.npcUI.flow.dialog?.request_id === id && !window.npcUI.busy', arg=request_id)
         return s
 
     def close(self):
         if not self.owned: return
         # Normal owned logout is allowed even after an earlier write failed.
         self.armed = None
-        self.write('/api/logout', {}, lambda: self.page.evaluate('() => worldPreview.live.disconnect()'))
+        self.write('/api/logout', {}, lambda: self.page.evaluate('() => window.worldPreview.live.disconnect()'))
         s = self.wait(lambda x: x['phase'] == 'offline' and not x['connected'])
         close = s['transport']['last_close']
         require(close and close['complete'] and s['transport']['zone_connections'] == 0, 'Incomplete owned close')
