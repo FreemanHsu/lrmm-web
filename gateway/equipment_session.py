@@ -15,7 +15,7 @@ from pet_summon_session import SAFE_INTEGER, strict_equal
 from shop_sale_session import ShopSaleSession
 
 SEND_TIMEOUT = REPLY_TIMEOUT = 3
-ITEMS = (5910, 6162, 9004)
+ITEMS = (5910, 6162, 9004, 9003)
 PROFILE_FIELDS = {'idx', 'type', 'maxCnt', 'require_level', 'require_type',
                   'require_value', 'equip_type', 'equip_part0', 'equip_part1',
                   'equip_part2', 'block_part0', 'block_part1', 'duration',

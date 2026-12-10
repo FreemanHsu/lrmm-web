@@ -1,4 +1,4 @@
-"""T1217 ordinary1018: C4 kind2, then source85, then target85.
+"""T1217/T1244 bounded1018/1027: C4 kind2, source85, target85.
 
 Only pure packet/record validation and an immutable operation preimage live here.
 The caller owns the shared lock, write/RX floor, entry, actual projection and IO.
@@ -16,9 +16,23 @@ _CAPABILITY = {'profile_id': 'ordinary-synergy-upgrade-1018-v1',
                'material_item': 1018, 'target_items': [9004], 'quantity': 1,
                'min_level': 1, 'max_level': 24, 'random': True}
 
+_BLESSED_CAPABILITY = {'profile_id': 'blessed-synergy-upgrade-1027-v1',
+                       'material_item': 1027, 'target_items': [9003], 'quantity': 1,
+                       'min_level': 1, 'max_level': 24, 'random': False}
 
-def synergy_capability():
-    return deepcopy(_CAPABILITY)
+
+def synergy_capability(material_item=1018):
+    if type(material_item) is not int:
+        return None
+    if material_item == 1018:
+        return deepcopy(_CAPABILITY)
+    if material_item == 1027:
+        return deepcopy(_BLESSED_CAPABILITY)
+    return None
+
+
+def synergy_capabilities():
+    return {'profiles': [synergy_capability(1018), synergy_capability(1027)]}
 
 
 def _slot(value):
@@ -38,21 +52,32 @@ def _record(record, slot):
                     ('option', 'option_level', 'synergy', 'synergy_level')))
 
 
-def synergy_material(record, slot):
-    return (_record(record, slot) and record['item'] == 1018
+def synergy_material(record, slot, material_item=1018):
+    return (synergy_capability(material_item) is not None
+            and _record(record, slot) and record['item'] == material_item
             and 1 <= record['count'] <= 999
             and all(record[k] == 0 for k in _FIELDS - {'slot', 'item', 'count'}))
 
 
-def synergy_target(record, slot):
-    if not (_record(record, slot) and record['item'] == 9004
+def synergy_target(record, slot, material_item=1018):
+    capability = synergy_capability(material_item)
+    if not (capability is not None and _record(record, slot)
+            and record['item'] in capability['target_items']
             and record['count'] == 1 and record['duration'] == 0
             and 1 <= record['synergy_level'] <= 24):
         return False
-    trusted = equipment_profile(9004)
-    return (type(trusted) is dict and trusted.get('idx') == 9004
+    item = capability['target_items'][0]
+    trusted = equipment_profile(item)
+    if item == 9003 and (type(trusted) is not dict
+            or trusted.get('equip_type') != 14 or trusted.get('require_level') != 140
+            or trusted.get('require_type') != 0 or trusted.get('require_value') != 0
+            or [trusted.get('block_part'+str(i)) for i in range(2)] != [2, 0]
+            or trusted.get('restrict_type') != 2
+            or any(trusted.get(k) != 0 for k in ('ech_type6', 'ech_typenum6', 'ech_x6'))):
+        return False
+    return (type(trusted) is dict and trusted.get('idx') == item
             and trusted.get('type') == 1 and trusted.get('maxCnt') == 0
-            and [trusted.get('equip_part'+str(i)) for i in range(3)] == [6, 0, 0]
+            and [trusted.get('equip_part'+str(i)) for i in range(3)] == [2 if item == 9003 else 6, 0, 0]
             and trusted.get('duration_type') == 0 and trusted.get('duration') == 0)
 
 
@@ -82,12 +107,14 @@ class SynergyUpgrade:
                 or not all(c.isascii() and (c.isalnum() or c in '-_') for c in request_id)):
             raise ValueError('Invalid request ID')
         _pocket_shape(pocket)
-        if (not synergy_material(material, material_slot)
-                or not synergy_target(target, target_slot)
+        material_item = material.get('item') if type(material) is dict else None
+        if (not synergy_material(material, material_slot, material_item)
+                or not synergy_target(target, target_slot, material_item)
                 or not _pocket_records(pocket)
                 or pocket.get(str(material_slot)) != material
                 or pocket.get(str(target_slot)) != target):
             raise ValueError('Expected complete pocket and supported synergy records')
+        self._profile = synergy_capability(material_item)
         self._request_id = request_id
         self._material_slot, self._target_slot = material_slot, target_slot
         self._material, self._target = deepcopy(material), deepcopy(target)
@@ -112,7 +139,7 @@ class SynergyUpgrade:
 
     def public(self):
         return deepcopy({'kind': 'synergy_upgrade_item', 'request_id': self.request_id,
-                         'profile_id': _CAPABILITY['profile_id'],
+                         'profile_id': self._profile['profile_id'],
                          'material_slot': self.material_slot, 'material': self._material,
                          'target_slot': self.target_slot, 'target': self._target,
                          'status': self._terminal or 'pending', 'expected_after': self._after,
@@ -174,7 +201,8 @@ class SynergyUpgrade:
             return None
         self._observed['result'] = deepcopy(result)
         code = result['result']
-        if result['target_slot'] != self.target_slot or code == 2 and self._target['synergy_level'] == 1:
+        if (result['target_slot'] != self.target_slot
+                or code == 2 and (not self._profile['random'] or self._target['synergy_level'] == 1)):
             return self.finish('conflict')
         self._after['target'] = dict(self._target, synergy_level=self._target['synergy_level'] + (1 if code == 0 else -1)) if code in (0, 2) else deepcopy(self._target)
         if not _pocket_records(pocket) or pocket != self._before:
