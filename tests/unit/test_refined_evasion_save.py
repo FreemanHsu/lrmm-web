@@ -1,5 +1,6 @@
-"""T1207: archived real877 replay; only console boundary tests are mocked."""
+"""T1207/T1228: isolated real877 source replay; only external boundaries mocked."""
 import _paths
+import _historical_evasion_save as historical
 from copy import deepcopy
 from contextlib import ExitStack, redirect_stdout, redirect_stderr
 import gzip
@@ -31,7 +32,12 @@ def sql_rows(expected):
 class RefinedEvasionSave(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        if not historical.IS_WORKER:
+            cls.historical=historical.HistoricalEvasionRoot(m.ROOT)
+            cls.addClassCleanup(cls.historical.close)
+            return
         cls.tmp=tempfile.TemporaryDirectory(prefix='t1207-save-',dir=m.ROOT/'var')
+        cls.addClassCleanup(cls.tmp.cleanup)
         cls.src=Path(cls.tmp.name)/'report.json'
         cls.src.write_bytes(gzip.decompress((m.ROOT/'docs/evidence/t1201-prepared-actual01/actual/report.json.gz').read_bytes()))
         with ExitStack() as stack:
@@ -43,9 +49,7 @@ class RefinedEvasionSave(unittest.TestCase):
         cls.rows=[json.loads(v)for v in gzip.decompress((m.ROOT/'docs/evidence/t1201-prepared-actual01/actual/packets.ndjson.gz').read_bytes()).splitlines()]
         cls.helpers=m._refined_helpers()
 
-    @classmethod
-    def tearDownClass(cls):cls.tmp.cleanup()
-
+    @historical.archived_test
     def test_actual_archive_full_replay_and_fixed_query(self):
         self.assertEqual(self.expected,dict(expected_by_socket={
             '0:1':[8593,93,0,0,0,0,0,0], '0:15':[876,9,0,0,0,0,0,0],
@@ -58,7 +62,13 @@ class RefinedEvasionSave(unittest.TestCase):
         self.assertIn('docs/evidence/t1201-acquisition-actual01/execution-sources.tar.gz',self.files)
         self.assertIn('docs/evidence/t1201-prepared-actual01/execution-sources.tar.gz',self.files)
         self.assertIsNone(self.expected['expected_by_socket']['0:20'][-1])
+        for helper in self.helpers[:2]:
+            self.assertTrue(Path(helper.__file__).resolve().is_relative_to(m.ROOT))
+        manifest=json.loads((m.ROOT/'var/historical-test-root.json').read_text())
+        self.assertEqual(manifest['archive_members_verified'],[582,585])
+        self.assertEqual(manifest['current_save_tool_sha256'],hashlib.sha256((historical.ORIGINAL_ROOT/'tools/check_enchant_result_save.py').read_bytes()).hexdigest())
 
+    @historical.archived_test
     def test_fixed_rows_complete_socket_mapping_and_precise_serial(self):
         rows=sql_rows(self.expected)
         self.assertTrue(m.evasion_matching_rows(rows[::-1],self.expected))
@@ -71,6 +81,7 @@ class RefinedEvasionSave(unittest.TestCase):
         for bad in cases:
             with self.subTest(rows=bad):self.assertFalse(m.evasion_matching_rows(bad,self.expected))
 
+    @historical.archived_test
     def test_only_reviewed_duplicate_labels_and_normal_success(self):
         m._evasion_steps(self.acquire,'acquire');m._evasion_steps(self.prepared,'prepared')
         mutations=[lambda r:r.update(status='failed'),lambda r:r.update(errors=['unconfirmed']),
@@ -81,6 +92,7 @@ class RefinedEvasionSave(unittest.TestCase):
             bad=deepcopy(self.prepared);change(bad)
             with self.subTest(change=change),self.assertRaises(ValueError):m._evasion_steps(bad,'prepared')
 
+    @historical.archived_test
     def test_wrong_body_missing_packet_partial_receipt_and_middle_asset_rejected(self):
         for mutation in ('body','partial','middle','cancel'):
             bad=deepcopy(self.prepared)
@@ -94,6 +106,7 @@ class RefinedEvasionSave(unittest.TestCase):
         with self.assertRaises((AssertionError,ValueError)):
             m._evasion_replay(self.prepared,missing,self.audit,'prepared',self.helpers)
 
+    @historical.archived_test
     def test_extra_replay_request_and_wrong_budget_rejected(self):
         for field in ('request','budget','slot'):
             bad=deepcopy(self.prepared)
@@ -102,14 +115,43 @@ class RefinedEvasionSave(unittest.TestCase):
             else:bad['requests'][1]['body']['slot']=True
             with self.subTest(field=field),self.assertRaises(ValueError):m._evasion_requests(bad,'prepared')
 
+    @historical.archived_test
     def test_fixed_evidence_drift_and_input_mismatch_precede_external_access(self):
         name='docs/evidence/t1191-current877-01/t1191-current877-01.json'
-        with patch.object(m,'_evasion_file',return_value=b'{}'),self.assertRaisesRegex(ValueError,'SHA differs'):
-            m._evasion_pinned(name,{})
-        with patch.object(m,'evasion_expectation',side_effect=ValueError('source drift')),patch.object(m,'load_credentials')as credentials,patch.object(m,'refined_offline')as http,patch.object(m,'run_fixed_query')as sql:
-            with self.assertRaisesRegex(ValueError,'source drift'):m.evasion_main(SimpleNamespace(),self.src,Path(self.tmp.name)/'unused.json')
-            credentials.assert_not_called();http.assert_not_called();sql.assert_not_called()
+        path=m.ROOT/name;original=path.read_bytes()
+        try:
+            path.write_bytes(b'{}')
+            with self.assertRaisesRegex(ValueError,'SHA differs'):m._evasion_pinned(name,{})
+        finally:path.write_bytes(original)
+        original=self.src.read_bytes()
+        try:
+            self.src.write_bytes(b'{}')
+            with patch.object(m,'load_credentials')as credentials,patch.object(m,'refined_offline')as http,patch.object(m,'run_fixed_query')as sql:
+                with self.assertRaisesRegex(ValueError,'Input is not the audited first877 report'):
+                    m.evasion_main(SimpleNamespace(),self.src,Path(self.tmp.name)/'unused.json')
+                credentials.assert_not_called();http.assert_not_called();sql.assert_not_called()
+        finally:self.src.write_bytes(original)
 
+    @historical.archived_test
+    def test_current_proof_source_drift_is_rejected_before_external_access(self):
+        # Use actual current legitimate changes, never a fake source-reader result.
+        changed=[]
+        for name in ('gateway/standalone.py','gateway/inventory_history.py'):
+            path=m.ROOT/name;before=path.read_bytes()
+            current=(historical.ORIGINAL_ROOT/name).read_bytes()
+            if current==before:continue
+            changed.append(name)
+            try:
+                path.write_bytes(current)
+                with patch.object(m,'load_credentials')as credentials,patch.object(m,'refined_offline')as http,patch.object(m,'run_fixed_query')as sql:
+                    with self.assertRaisesRegex(ValueError,'Current877 proof implementation differs from execution'):
+                        m.evasion_main(SimpleNamespace(),self.src,Path(self.tmp.name)/'never-created.json')
+                    credentials.assert_not_called();http.assert_not_called();sql.assert_not_called()
+                self.assertFalse((Path(self.tmp.name)/'never-created.json').exists())
+            finally:path.write_bytes(before)
+        self.assertTrue(changed,'Current 1018 source must differ from archived 877 implementation')
+
+    @historical.archived_test
     def test_console_single_query_cleanup_and_failure_states(self):
         cases=('success','logout_false','exception','rows','drift','offline_after')
         for case in cases:
@@ -131,6 +173,7 @@ class RefinedEvasionSave(unittest.TestCase):
                 self.assertNotIn('secret must not appear',out.read_text())
                 self.assertEqual(saved['complete'],case=='success')
 
+    @historical.archived_test
     def test_cli_877_is_exclusive_and_dispatches_before_old_mode(self):
         out=m.ROOT/'var/t1207-not-created.json'
         argv=['check','--setup-doc','/never-read','--report',str(self.src),'--output',str(out),'--material877']
