@@ -1,0 +1,337 @@
+{
+  "status": "independent_zero_business882_verified_owner_mp_gap_retained",
+  "original_run_status": "failed",
+  "original_failure": {
+    "type": "AssertionError",
+    "message": "New66 owner differs from proven old tail; no guessed MP reset/regeneration"
+  },
+  "report_sha256": "9b0a1e83938e1d66676422db19b72d88a7d117af2bc7428a44662332bc9b8e2f",
+  "raw_sha256": "401263dfa3db909589429b1c43954778f5a75429905da5ed9d08309706511cc9",
+  "archive_sha256": "0f8d324842f5ffadecff8a7881eb3c351b7326a9c084ce9e0b2f02c5abbd4f7c",
+  "source_count": 597,
+  "raw_count": 70,
+  "actual_epoch": 882,
+  "offline_epoch": 883,
+  "lease_released": true,
+  "normal_close_verified": true,
+  "business_POSTs": 0,
+  "resync_POSTs": 0,
+  "same_entry_complete_assets_verified": true,
+  "full_cross_entry_assets_verified": false,
+  "other_cross_entry_protected_assets_verified": true,
+  "owner_cross_entry_mp": {
+    "before_tail": 877,
+    "new66": 899,
+    "delta": 22,
+    "natural_cause_verified": false,
+    "persistence_verified": false
+  },
+  "owner_pre66_update_count": 0,
+  "last_complete_step": "root_failed_current",
+  "last_complete_owner_mp": 915,
+  "tail_raw_count": 3,
+  "tail_owner_mp": 915,
+  "current_baseline_usable_with_explicit_debt": true,
+  "elapsed_seconds": 9.931813,
+  "pet_cross_entry_vitals": [
+    {
+      "key": "0:0",
+      "before_tail": [
+        0,
+        201,
+        200,
+        202,
+        201,
+        42,
+        42,
+        135,
+        1079,
+        402,
+        13176,
+        295,
+        65535,
+        295
+      ],
+      "new67": [
+        0,
+        201,
+        200,
+        202,
+        201,
+        42,
+        42,
+        135,
+        1079,
+        402,
+        13186,
+        295,
+        65535,
+        295
+      ],
+      "current": [
+        0,
+        201,
+        200,
+        202,
+        201,
+        42,
+        42,
+        135,
+        1079,
+        402,
+        13186,
+        295,
+        65535,
+        295
+      ],
+      "hp_delta": 10,
+      "mp_delta": 0,
+      "classification": "actual_cross_entry_active_vital_difference_not_persistence",
+      "persistence_verified": false
+    },
+    {
+      "key": "0:1",
+      "before_tail": [
+        0,
+        629,
+        414,
+        667,
+        499,
+        172,
+        122,
+        369,
+        1313,
+        849,
+        65535,
+        577,
+        65535,
+        992
+      ],
+      "new67": [
+        0,
+        629,
+        414,
+        667,
+        499,
+        172,
+        122,
+        369,
+        1313,
+        849,
+        65535,
+        594,
+        65535,
+        992
+      ],
+      "current": [
+        0,
+        629,
+        414,
+        667,
+        499,
+        172,
+        122,
+        369,
+        1313,
+        849,
+        65535,
+        594,
+        65535,
+        992
+      ],
+      "hp_delta": 0,
+      "mp_delta": 17,
+      "classification": "actual_cross_entry_active_vital_difference_not_persistence",
+      "persistence_verified": false
+    },
+    {
+      "key": "0:2",
+      "before_tail": [
+        0,
+        629,
+        414,
+        667,
+        499,
+        172,
+        122,
+        369,
+        1313,
+        849,
+        65535,
+        577,
+        65535,
+        992
+      ],
+      "new67": [
+        0,
+        629,
+        414,
+        667,
+        499,
+        172,
+        122,
+        369,
+        1313,
+        849,
+        65535,
+        594,
+        65535,
+        992
+      ],
+      "current": [
+        0,
+        629,
+        414,
+        667,
+        499,
+        172,
+        122,
+        369,
+        1313,
+        849,
+        65535,
+        594,
+        65535,
+        992
+      ],
+      "hp_delta": 0,
+      "mp_delta": 17,
+      "classification": "actual_cross_entry_active_vital_difference_not_persistence",
+      "persistence_verified": false
+    }
+  ],
+  "tail_pet_vitals": [
+    {
+      "key": "0:0",
+      "resource": 543,
+      "last": [
+        13196,
+        295,
+        65535,
+        295
+      ],
+      "tail": [
+        13206,
+        295,
+        65535,
+        295
+      ]
+    },
+    {
+      "key": "0:1",
+      "resource": 2035,
+      "last": [
+        65535,
+        611,
+        65535,
+        992
+      ],
+      "tail": [
+        65535,
+        628,
+        65535,
+        992
+      ]
+    },
+    {
+      "key": "0:2",
+      "resource": 2034,
+      "last": [
+        65535,
+        611,
+        65535,
+        992
+      ],
+      "tail": [
+        65535,
+        628,
+        65535,
+        992
+      ]
+    },
+    {
+      "key": "1:1",
+      "resource": 543,
+      "last": [
+        8848,
+        104,
+        65535,
+        211
+      ],
+      "tail": [
+        8848,
+        104,
+        65535,
+        211
+      ]
+    },
+    {
+      "key": "1:2",
+      "resource": 543,
+      "last": [
+        6208,
+        104,
+        65535,
+        211
+      ],
+      "tail": [
+        6208,
+        104,
+        65535,
+        211
+      ]
+    },
+    {
+      "key": "1:3",
+      "resource": 419,
+      "last": [
+        5006,
+        209,
+        5006,
+        209
+      ],
+      "tail": [
+        5006,
+        209,
+        5006,
+        209
+      ]
+    },
+    {
+      "key": "1:4",
+      "resource": 419,
+      "last": [
+        5382,
+        297,
+        5382,
+        297
+      ],
+      "tail": [
+        5382,
+        297,
+        5382,
+        297
+      ]
+    },
+    {
+      "key": "1:5",
+      "resource": 1318,
+      "last": [
+        30813,
+        239,
+        30813,
+        239
+      ],
+      "tail": [
+        30813,
+        239,
+        30813,
+        239
+      ]
+    }
+  ],
+  "completed_recovery_verified": false,
+  "effect_verified": false,
+  "persistence_verified": false,
+  "global_pet_vital_rollback_resolved": false
+}

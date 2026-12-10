@@ -1,0 +1,71 @@
+test_actual880_complete_and_tail_replayed_without_business (__main__.Checks.test_actual880_complete_and_tail_replayed_without_business) ... ok
+test_future_missing_auth_badclock_and_extra_resync_refused (__main__.Checks.test_future_missing_auth_badclock_and_extra_resync_refused) ... FAIL
+test_long_wall_new_entry_debt_and_complete_recovery (__main__.Checks.test_long_wall_new_entry_debt_and_complete_recovery) ... FAIL
+test_natural_same_entry_and_tail_no_debit_or_send (__main__.Checks.test_natural_same_entry_and_tail_no_debit_or_send) ... FAIL
+test_owner_new66_fullmp_is_not_natural_proof (__main__.Checks.test_owner_new66_fullmp_is_not_natural_proof) ... ok
+test_strict_nontarget_budget_raw_and_timer (__main__.Checks.test_strict_nontarget_budget_raw_and_timer) ... ok
+
+======================================================================
+FAIL: test_future_missing_auth_badclock_and_extra_resync_refused (__main__.Checks.test_future_missing_auth_badclock_and_extra_resync_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1482/check.py", line 116, in test_future_missing_auth_badclock_and_extra_resync_refused
+    obj,f,r,q,_=scenario()
+                ~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1482/check.py", line 66, in scenario
+    obj=m.CompletedOwnerPetAssets(**deepcopy(REF));proof=obj.bridge(fresh,rows,current_start=pair(start),current_fresh=pair(fresh['bridge_ms']+1))
+                                                         ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1482/completed_assets.py", line 132, in bridge
+    proof=compare(self.previous,self.previous_rows,fresh,rows,tail_end_ms=self.tail_end_ms,intervals=intervals,current_start=current_start,current_fresh=current_fresh,receipt=self.receipt)
+  File "/Users/jun/Repos/lrmm-web/var/t1482/completed_assets.py", line 64, in compare
+    require(equal(owner66,expected),'New66 owner differs from proven old tail; no guessed MP reset/regeneration')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1413/asset_guard.py", line 23, in require
+    if not v:raise AssertionError(m)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: New66 owner differs from proven old tail; no guessed MP reset/regeneration
+
+======================================================================
+FAIL: test_long_wall_new_entry_debt_and_complete_recovery (__main__.Checks.test_long_wall_new_entry_debt_and_complete_recovery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1482/check.py", line 77, in test_long_wall_new_entry_debt_and_complete_recovery
+    obj,f,r,q,proof=scenario();self.assertGreater(proof['duration_budget']['wall_seconds'],900)
+                    ~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1482/check.py", line 66, in scenario
+    obj=m.CompletedOwnerPetAssets(**deepcopy(REF));proof=obj.bridge(fresh,rows,current_start=pair(start),current_fresh=pair(fresh['bridge_ms']+1))
+                                                         ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1482/completed_assets.py", line 132, in bridge
+    proof=compare(self.previous,self.previous_rows,fresh,rows,tail_end_ms=self.tail_end_ms,intervals=intervals,current_start=current_start,current_fresh=current_fresh,receipt=self.receipt)
+  File "/Users/jun/Repos/lrmm-web/var/t1482/completed_assets.py", line 64, in compare
+    require(equal(owner66,expected),'New66 owner differs from proven old tail; no guessed MP reset/regeneration')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1413/asset_guard.py", line 23, in require
+    if not v:raise AssertionError(m)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: New66 owner differs from proven old tail; no guessed MP reset/regeneration
+
+======================================================================
+FAIL: test_natural_same_entry_and_tail_no_debit_or_send (__main__.Checks.test_natural_same_entry_and_tail_no_debit_or_send)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1482/check.py", line 105, in test_natural_same_entry_and_tail_no_debit_or_send
+    obj,f,r,q,_=scenario();n=deepcopy(f);n['bridge_ms']+=10
+                ~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1482/check.py", line 66, in scenario
+    obj=m.CompletedOwnerPetAssets(**deepcopy(REF));proof=obj.bridge(fresh,rows,current_start=pair(start),current_fresh=pair(fresh['bridge_ms']+1))
+                                                         ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1482/completed_assets.py", line 132, in bridge
+    proof=compare(self.previous,self.previous_rows,fresh,rows,tail_end_ms=self.tail_end_ms,intervals=intervals,current_start=current_start,current_fresh=current_fresh,receipt=self.receipt)
+  File "/Users/jun/Repos/lrmm-web/var/t1482/completed_assets.py", line 64, in compare
+    require(equal(owner66,expected),'New66 owner differs from proven old tail; no guessed MP reset/regeneration')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1413/asset_guard.py", line 23, in require
+    if not v:raise AssertionError(m)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: New66 owner differs from proven old tail; no guessed MP reset/regeneration
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.105s
+
+FAILED (failures=3)

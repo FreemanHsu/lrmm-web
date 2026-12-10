@@ -1,0 +1,12 @@
+{
+  "synthetic": true,
+  "future_epochs": [
+    900,
+    901
+  ],
+  "fresh_bridge": true,
+  "recover_new_rows": true,
+  "following_observe_combined_rows": true,
+  "effect_verified": false,
+  "persistence_verified": false
+}

@@ -1,0 +1,46 @@
+{
+  "REVIEW.md": {
+    "sha256": "854a5cda38a6d18b0a7b02b144148d05b370ca39686759de02032807991cfc32",
+    "bytes": 4608
+  },
+  "check01.log": {
+    "sha256": "044f0d4f8f2fc55f72e15839134066a7272e0befcd39a1504bae007af8930fad",
+    "bytes": 1780
+  },
+  "entry-prefix.asm": {
+    "sha256": "0658827ef63e06e33fd82032c773d801ae5d58d47c724a62f57f6499fceec30b",
+    "bytes": 3447
+  },
+  "existing-index.txt": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "existing-references.txt": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "exports.json": {
+    "sha256": "012b1b9c66edb3b62dd76dd7cc0ec86b841a959350bdc082e3c6930f3f00f00d",
+    "bytes": 1707
+  },
+  "inspect.py": {
+    "sha256": "22d03f57a2edff9ec6a1f7eeffb9146f66fba361da673082e29d233d0690b55d",
+    "bytes": 2586
+  },
+  "loop-export-D.asm": {
+    "sha256": "35615384c50ec4a3fa6c9b8ad908f2216fe4ce962df5fa8cd3771639ccb6204e",
+    "bytes": 17074
+  },
+  "loop-export.asm": {
+    "sha256": "c4d0d6cdc69aed07d35819ea2d1ba026b96293eeeb1ce954967f8c867ff52cc8",
+    "bytes": 90
+  },
+  "pe-structure.json": {
+    "sha256": "658b16865e8be31bb631f110f0bd297ecb87b005712eb882c546af8a566af8e5",
+    "bytes": 1552
+  },
+  "windows.json": {
+    "sha256": "da15202169fba9858ea55393a9615cc4eceb00510eb504d09f0b1f63edc2275a",
+    "bytes": 2804
+  }
+}

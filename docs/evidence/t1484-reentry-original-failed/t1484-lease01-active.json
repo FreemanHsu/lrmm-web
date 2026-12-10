@@ -1,0 +1,34 @@
+{
+  "owner": "root",
+  "status": "active",
+  "character": "arlen1707",
+  "slot": 0,
+  "phase": "completed_owner_pet",
+  "mode": "completed_owner_pet",
+  "purpose": "T1484 completed owner2-pet zero-business reentry and one recovery",
+  "max_seconds": 180,
+  "max_moves": 0,
+  "max_allocate": 0,
+  "max_cast": 0,
+  "max_gp": 0,
+  "max_sp": 0,
+  "max_resync": 1,
+  "source_commit": "1f92cbc15ed04d09c6ca8c1f0eea44d6752ccd00",
+  "wrapper_sha256": "dfe754fd36f8feeaec9ee330101be8aa335aeb9e6e6badfa1ead6013b6c452e2",
+  "script_sha256": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37",
+  "runtime_sha256": "070ff7981b949afa0b3b4cc965fac7f3d0ebe7ce9b91a23db0adfd84bbd3d5c9",
+  "issued_at_utc": "2026-12-10T16:00:39.453944+00:00",
+  "expires_at_utc": "2026-12-10T16:03:39.453944+00:00",
+  "gateway_pid": 34618,
+  "before_offline_epoch": 881,
+  "before_last_close": {
+    "epoch": 880,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "expected_end": "Zero business completed reentry, one recovery, full assets and exact owned normal close; no replay"
+}

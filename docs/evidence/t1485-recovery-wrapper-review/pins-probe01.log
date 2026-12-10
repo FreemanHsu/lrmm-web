@@ -1,0 +1,27 @@
+[
+  {
+    "case": "original_empty_pins_and_wrong_independent_report_hash",
+    "accepted": true,
+    "defect": true
+  },
+  {
+    "case": "new_exact_six_in_memory_pins_actual880",
+    "accepted": true
+  },
+  {
+    "case": "empty",
+    "rejected": true
+  },
+  {
+    "case": "missing_tar",
+    "rejected": true
+  },
+  {
+    "case": "wrong_independent_report",
+    "rejected": true
+  },
+  {
+    "case": "wrong_pin",
+    "rejected": true
+  }
+]

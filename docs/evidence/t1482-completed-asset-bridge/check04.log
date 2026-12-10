@@ -1,0 +1,11 @@
+test_actual880_complete_and_tail_replayed_without_business (__main__.Checks.test_actual880_complete_and_tail_replayed_without_business) ... ok
+test_future_missing_auth_badclock_and_extra_resync_refused (__main__.Checks.test_future_missing_auth_badclock_and_extra_resync_refused) ... ok
+test_long_wall_new_entry_debt_and_complete_recovery (__main__.Checks.test_long_wall_new_entry_debt_and_complete_recovery) ... ok
+test_natural_same_entry_and_tail_no_debit_or_send (__main__.Checks.test_natural_same_entry_and_tail_no_debit_or_send) ... ok
+test_owner_new66_fullmp_is_not_natural_proof (__main__.Checks.test_owner_new66_fullmp_is_not_natural_proof) ... ok
+test_strict_nontarget_budget_raw_and_timer (__main__.Checks.test_strict_nontarget_budget_raw_and_timer) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.180s
+
+OK

@@ -1,0 +1,370 @@
+owner_mp_recovery_formula 0x8090800..0x80908f8 SHA256 ca66d46045ac010df22b19ec1bfe763d060221dbe810d6cb764809feb405460d
+76403:  8090800:      	push	ebp
+76404:  8090801:      	mov	ebp, esp
+76405:  8090803:      	push	esi
+76406:  8090804:      	push	ebx
+76407:  8090805:      	sub	esp, 0x8
+76408:  8090808:      	movzx	edx, byte ptr [ebp + 0x8]
+76409:  809080c:      	mov	ebx, dword ptr [ebp + 0x10]
+76410:  809080f:      	movzx	ecx, word ptr [ebp + 0xc]
+76411:  8090813:      	movzx	esi, word ptr [ebp + 0x14]
+76412:  8090817:      	cmp	dl, 0x2
+76413:  809081a:      	je	0x80908d0 <GetTimeHealMP(unsigned char, unsigned short, unsigned short*, unsigned short)+0xd0>
+76414:  8090820:      	xor	eax, eax
+76415:  8090822:      	test	dl, dl
+76416:  8090824:      	je	0x8090876 <GetTimeHealMP(unsigned char, unsigned short, unsigned short*, unsigned short)+0x76>
+76417:  8090826:      	test	si, si
+76418:  8090829:      	je	0x809086f <GetTimeHealMP(unsigned char, unsigned short, unsigned short*, unsigned short)+0x6f>
+76419:  809082b:      	push	eax
+76420:  809082c:      	movzx	eax, si
+76421:  809082f:      	fild	dword ptr [esp]
+76422:  8090832:      	mov	dword ptr [esp], eax
+76423:  8090835:      	fild	dword ptr [esp]
+76424:  8090838:      	add	esp, 0x4
+76425:  809083b:      	fdiv	dword ptr [0x8127bc0]
+76426:  8090841:      	fnstcw	word ptr [ebp - 0xa]
+76427:  8090844:      	movzx	eax, word ptr [ebp - 0xa]
+76428:  8090848:      	mov	ah, 0xc
+76429:  809084a:      	mov	word ptr [ebp - 0xc], ax
+76430:  809084e:      	xor	eax, eax
+76431:  8090850:      	fmulp	st(1), st
+76432:  8090852:      	fldcw	word ptr [ebp - 0xc]
+76433:  8090855:      	fistp	dword ptr [ebp - 0x10]
+76434:  8090858:      	fldcw	word ptr [ebp - 0xa]
+76435:  809085b:      	mov	edx, dword ptr [ebp - 0x10]
+76436:  809085e:      	cmp	edx, 0x10000
+76437:  8090864:      	setl	al
+76438:  8090867:      	sub	eax, 0x1
+76439:  809086a:      	or	eax, edx
+76440:  809086c:      	movzx	eax, ax
+76441:  809086f:      	add	esp, 0x8
+76442:  8090872:      	pop	ebx
+76443:  8090873:      	pop	esi
+76444:  8090874:      	pop	ebp
+76445:  8090875:      	ret
+76446:  8090876:      	movzx	eax, word ptr [ebx + 0x8]
+76447:  809087a:      	push	eax
+76448:  809087b:      	movzx	eax, cx
+76449:  809087e:      	fild	dword ptr [esp]
+76450:  8090881:      	fdiv	dword ptr [0x8127b70]
+76451:  8090887:      	mov	dword ptr [esp], eax
+76452:  809088a:      	fadd	dword ptr [0x8127b8c]
+76453:  8090890:      	fild	dword ptr [esp]
+76454:  8090893:      	add	esp, 0x4
+76455:  8090896:      	fdiv	dword ptr [0x812d608]
+76456:  809089c:      	fnstcw	word ptr [ebp - 0xa]
+76457:  809089f:      	faddp	st(1), st
+76458:  80908a1:      	movzx	eax, word ptr [ebp - 0xa]
+76459:  80908a5:      	mov	ah, 0xc
+76460:  80908a7:      	mov	word ptr [ebp - 0xc], ax
+76461:  80908ab:      	xor	eax, eax
+76462:  80908ad:      	fldcw	word ptr [ebp - 0xc]
+76463:  80908b0:      	fistp	dword ptr [ebp - 0x10]
+76464:  80908b3:      	fldcw	word ptr [ebp - 0xa]
+76465:  80908b6:      	mov	edx, dword ptr [ebp - 0x10]
+76466:  80908b9:      	cmp	edx, 0x10000
+76467:  80908bf:      	setl	al
+76468:  80908c2:      	sub	eax, 0x1
+76469:  80908c5:      	or	eax, edx
+76470:  80908c7:      	movzx	eax, ax
+76471:  80908ca:      	jmp	0x8090826 <GetTimeHealMP(unsigned char, unsigned short, unsigned short*, unsigned short)+0x26>
+76472:  80908cf:      	nop
+76473:  80908d0:      	movzx	eax, word ptr [ebx + 0x8]
+76474:  80908d4:      	push	eax
+76475:  80908d5:      	movzx	eax, cx
+76476:  80908d8:      	fild	dword ptr [esp]
+76477:  80908db:      	fdiv	dword ptr [0x812d604]
+76478:  80908e1:      	mov	dword ptr [esp], eax
+76479:  80908e4:      	fadd	dword ptr [0x8127b8c]
+76480:  80908ea:      	fild	dword ptr [esp]
+76481:  80908ed:      	add	esp, 0x4
+76482:  80908f0:      	fdiv	dword ptr [0x8127b94]
+76483:  80908f6:      	jmp	0x809089c <GetTimeHealMP(unsigned char, unsigned short, unsigned short*, unsigned short)+0x9c>
+
+refresh_zero_recovery_fields 0x80b1dee..0x80b1e0a SHA256 d43f9df07b7e7827aa21346d7567bbd0a305c9d7f6daf74337bffa4f3b8c81e2
+110487:  80b1dee:      	mov	esi, dword ptr [ebp + 0x8]
+110488:  80b1df1:      	movzx	eax, word ptr [esi + 0x82]
+110489:  80b1df8:      	mov	word ptr [esi + 0xb2], 0x0
+110490:  80b1e01:      	mov	word ptr [esi + 0xb4], 0x0
+
+refresh_compute_mp_increment 0x80b275a..0x80b279d SHA256 19bab45b887a51edd3c68191e6e71a57628453554f2d3b724e5e61cbb7631cf7
+110980:  80b275a:      	movzx	eax, word ptr [esi + 0x1aef0]
+110981:  80b2761:      	mov	dword ptr [esp + 0x8], ebx
+110982:  80b2765:      	mov	dword ptr [esp + 0xc], eax
+110983:  80b2769:      	movzx	eax, word ptr [esi + 0x22]
+110984:  80b276d:      	mov	dword ptr [esp + 0x4], eax
+110985:  80b2771:      	movzx	eax, byte ptr [esi + 0x1aed7]
+110986:  80b2778:      	mov	dword ptr [esp], eax
+110987:  80b277b:      	call	0x8090800 <GetTimeHealMP(unsigned char, unsigned short, unsigned short*, unsigned short)>
+110988:  80b2780:      	movzx	eax, ax
+110989:  80b2783:      	mov	dword ptr [esp + 0x4], eax
+110990:  80b2787:      	movzx	eax, word ptr [esi + 0xb4]
+110991:  80b278e:      	mov	dword ptr [esp], eax
+110992:  80b2791:      	call	0x80904f0 <LimitWord(int, int)>
+110993:  80b2796:      	mov	word ptr [esi + 0xb4], ax
+
+owner_comstate_tick_and_add 0x809c910..0x809c9d8 SHA256 79ecab2a0da34ee29ede1a7008247ac377bc70e0cc33ee711525109e888276a4
+89445:  809c910:      	push	ebp
+89446:  809c911:      	mov	ebp, esp
+89447:  809c913:      	push	ebx
+89448:  809c914:      	sub	esp, 0x14
+89449:  809c917:      	mov	ebx, dword ptr [ebp + 0x8]
+89450:  809c91a:      	cmp	byte ptr [ebx + 0x1aed7], 0x1
+89451:  809c921:      	je	0x809c95d <XHERO::ComState()+0x4d>
+89452:  809c923:      	mov	eax, dword ptr [0x91005f4]
+89453:  809c928:      	sub	eax, dword ptr [ebx + 0x1d828]
+89454:  809c92e:      	cmp	eax, 0xbb7
+89455:  809c933:      	jbe	0x809c95d <XHERO::ComState()+0x4d>
+89456:  809c935:      	cmp	byte ptr [ebx + 0x1d783], 0x0
+89457:  809c93c:      	jne	0x809c95d <XHERO::ComState()+0x4d>
+89458:  809c93e:      	movzx	eax, word ptr [ebx + 0x66]
+89459:  809c942:      	cmp	ax, word ptr [ebx + 0x6a]
+89460:  809c946:      	jb	0x809c963 <XHERO::ComState()+0x53>
+89461:  809c948:      	movzx	eax, word ptr [ebx + 0x68]
+89462:  809c94c:      	cmp	ax, word ptr [ebx + 0x6c]
+89463:  809c950:      	jb	0x809c9a0 <XHERO::ComState()+0x90>
+89464:  809c952:      	mov	eax, dword ptr [0x91005f4]
+89465:  809c957:      	mov	dword ptr [ebx + 0x1d828], eax
+89466:  809c95d:      	add	esp, 0x14
+89467:  809c960:      	pop	ebx
+89468:  809c961:      	pop	ebp
+89469:  809c962:      	ret
+89470:  809c963:      	mov	dword ptr [esp + 0x4], 0x0
+89471:  809c96b:      	movzx	edx, word ptr [ebx + 0xb2]
+89472:  809c972:      	movzx	eax, ax
+89473:  809c975:      	add	eax, edx
+89474:  809c977:      	mov	dword ptr [esp], eax
+89475:  809c97a:      	call	0x80904f0 <LimitWord(int, int)>
+89476:  809c97f:      	mov	dword ptr [esp + 0x4], 0xa
+89477:  809c987:      	mov	dword ptr [esp], ebx
+89478:  809c98a:      	movzx	eax, ax
+89479:  809c98d:      	mov	dword ptr [esp + 0x8], eax
+89480:  809c991:      	call	0x809c720 <XHERO::SetAsyncSTS(unsigned char, unsigned short)>
+89481:  809c996:      	movzx	eax, word ptr [ebx + 0x68]
+89482:  809c99a:      	cmp	ax, word ptr [ebx + 0x6c]
+89483:  809c99e:      	jae	0x809c952 <XHERO::ComState()+0x42>
+89484:  809c9a0:      	mov	dword ptr [esp + 0x4], 0x0
+89485:  809c9a8:      	movzx	edx, word ptr [ebx + 0xb4]
+89486:  809c9af:      	movzx	eax, ax
+89487:  809c9b2:      	add	eax, edx
+89488:  809c9b4:      	mov	dword ptr [esp], eax
+89489:  809c9b7:      	call	0x80904f0 <LimitWord(int, int)>
+89490:  809c9bc:      	mov	dword ptr [esp + 0x4], 0xb
+89491:  809c9c4:      	mov	dword ptr [esp], ebx
+89492:  809c9c7:      	movzx	eax, ax
+89493:  809c9ca:      	mov	dword ptr [esp + 0x8], eax
+89494:  809c9ce:      	call	0x809c720 <XHERO::SetAsyncSTS(unsigned char, unsigned short)>
+89495:  809c9d3:      	jmp	0x809c952 <XHERO::ComState()+0x42>
+
+owner_store_BD_enqueue_and_max_clamp 0x809c720..0x809c7fa SHA256 2054b46b00dc4b55136688e02c5f053c92eadc3b340ca74aab5fe9a89e997ca2
+89306:  809c720:      	push	ebp
+89307:  809c721:      	mov	ebp, esp
+89308:  809c723:      	sub	esp, 0x28
+89309:  809c726:      	mov	dword ptr [ebp - 0xc], ebx
+89310:  809c729:      	movzx	ebx, byte ptr [ebp + 0xc]
+89311:  809c72d:      	mov	eax, dword ptr [ebp + 0x8]
+89312:  809c730:      	mov	dword ptr [ebp - 0x8], esi
+89313:  809c733:      	movzx	esi, word ptr [ebp + 0x10]
+89314:  809c737:      	mov	dword ptr [ebp - 0x4], edi
+89315:  809c73a:      	cmp	bl, 0xa
+89316:  809c73d:      	mov	dword ptr [ebp - 0x10], eax
+89317:  809c740:      	je	0x809c800 <XHERO::SetAsyncSTS(unsigned char, unsigned short)+0xe0>
+89318:  809c746:      	cmp	bl, 0xb
+89319:  809c749:      	movzx	edi, si
+89320:  809c74c:      	je	0x809c7e0 <XHERO::SetAsyncSTS(unsigned char, unsigned short)+0xc0>
+89321:  809c752:      	mov	eax, dword ptr [ebp - 0x10]
+89322:  809c755:      	movzx	ebx, bl
+89323:  809c758:      	mov	word ptr [eax + 2*ebx + 0x52], si
+89324:  809c75d:      	mov	dword ptr [esp], 0x82509c0
+89325:  809c764:      	call	0x80cc790 <XPACKET::Clean()>
+89326:  809c769:      	mov	dword ptr [esp + 0x4], 0xbd
+89327:  809c771:      	mov	dword ptr [esp], 0x82509c0
+89328:  809c778:      	call	0x80cc7d0 <XPACKET::AddByte(unsigned char)>
+89329:  809c77d:      	mov	dword ptr [esp + 0x4], 0x3
+89330:  809c785:      	mov	dword ptr [esp], 0x82509c0
+89331:  809c78c:      	call	0x80cc7d0 <XPACKET::AddByte(unsigned char)>
+89332:  809c791:      	mov	dword ptr [esp + 0x4], ebx
+89333:  809c795:      	mov	dword ptr [esp], 0x82509c0
+89334:  809c79c:      	call	0x80cc7d0 <XPACKET::AddByte(unsigned char)>
+89335:  809c7a1:      	mov	dword ptr [esp + 0x4], edi
+89336:  809c7a5:      	mov	dword ptr [esp], 0x82509c0
+89337:  809c7ac:      	call	0x80cd460 <XPACKET::AddWord(unsigned short)>
+89338:  809c7b1:      	mov	edx, dword ptr [ebp - 0x10]
+89339:  809c7b4:      	mov	dword ptr [ebp + 0xc], 0x82509c0
+89340:  809c7bb:      	mov	ebx, dword ptr [ebp - 0xc]
+89341:  809c7be:      	mov	esi, dword ptr [ebp - 0x8]
+89342:  809c7c1:      	mov	edi, dword ptr [ebp - 0x4]
+89343:  809c7c4:      	mov	eax, dword ptr [edx + 0x1aed0]
+89344:  809c7ca:      	movzx	eax, word ptr [eax + 0x2]
+89345:  809c7ce:      	mov	dword ptr [ebp + 0x8], eax
+89346:  809c7d1:      	mov	esp, ebp
+89347:  809c7d3:      	pop	ebp
+89348:  809c7d4:      	jmp	0x80e47c0 <AddTo_ZC_SendQ(unsigned short, XPACKET*)>
+89349:  809c7d9:      	lea	esi, [esi + eiz]
+89350:  809c7e0:      	mov	edx, dword ptr [ebp - 0x10]
+89351:  809c7e3:      	movzx	eax, word ptr [edx + 0x6c]
+89352:  809c7e7:      	cmp	si, ax
+89353:  809c7ea:      	jbe	0x809c752 <XHERO::SetAsyncSTS(unsigned char, unsigned short)+0x32>
+89354:  809c7f0:      	movzx	edi, ax
+89355:  809c7f3:      	mov	esi, eax
+89356:  809c7f5:      	jmp	0x809c752 <XHERO::SetAsyncSTS(unsigned char, unsigned short)+0x32>
+
+send_queue 0x80e47c0..0x80e484d SHA256 377f383d1be7cf86f03d7f9c131976c558210714226c3deb8bf5b8403c33d389
+164775:  80e47c0:      	push	ebp
+164776:  80e47c1:      	mov	ebp, esp
+164777:  80e47c3:      	push	ebx
+164778:  80e47c4:      	sub	esp, 0x14
+164779:  80e47c7:      	mov	eax, dword ptr [ebp + 0x8]
+164780:  80e47ca:      	mov	ebx, dword ptr [ebp + 0xc]
+164781:  80e47cd:      	test	ax, ax
+164782:  80e47d0:      	jne	0x80e47d8 <AddTo_ZC_SendQ(unsigned short, XPACKET*)+0x18>
+164783:  80e47d2:      	add	esp, 0x14
+164784:  80e47d5:      	pop	ebx
+164785:  80e47d6:      	pop	ebp
+164786:  80e47d7:      	ret
+164787:  80e47d8:      	mov	word ptr [ebx + 0x1008], ax
+164788:  80e47df:      	movzx	eax, byte ptr [0x8257c04]
+164789:  80e47e6:      	mov	dword ptr [esp], ebx
+164790:  80e47e9:      	mov	dword ptr [esp + 0x4], eax
+164791:  80e47ed:      	call	0x80cc780 <XPACKET::SetPubKey(unsigned char)>
+164792:  80e47f2:      	mov	dword ptr [esp], ebx
+164793:  80e47f5:      	call	0x80cd480 <XPACKET::UpdateHead()>
+164794:  80e47fa:      	mov	dword ptr [esp], 0x910043c
+164795:  80e4801:      	call	0x804ccf8 <pthread_mutex_lock@plt>
+164796:  80e4806:      	mov	dword ptr [esp + 0x4], ebx
+164797:  80e480a:      	mov	dword ptr [esp], 0x91005cc
+164798:  80e4811:      	call	0x8056380 <XQUEUE<XPACKET>::push(XPACKET*)>
+164799:  80e4816:      	mov	dword ptr [esp], 0x910043c
+164800:  80e481d:      	call	0x804c9e8 <pthread_mutex_unlock@plt>
+164801:  80e4822:      	movzx	eax, byte ptr [0x8257c04]
+164802:  80e4829:      	cmp	al, -0x1
+164803:  80e482b:      	je	0x80e4840 <AddTo_ZC_SendQ(unsigned short, XPACKET*)+0x80>
+164804:  80e482d:      	add	eax, 0x1
+164805:  80e4830:      	mov	byte ptr [0x8257c04], al
+164806:  80e4835:      	add	esp, 0x14
+164807:  80e4838:      	pop	ebx
+164808:  80e4839:      	pop	ebp
+164809:  80e483a:      	ret
+164810:  80e483b:      	nop
+164811:  80e483c:      	lea	esi, [esi + eiz]
+164812:  80e4840:      	mov	byte ptr [0x8257c04], 0x0
+164813:  80e4847:      	add	esp, 0x14
+164814:  80e484a:      	pop	ebx
+164815:  80e484b:      	pop	ebp
+164816:  80e484c:      	ret
+
+sender_pop_and_connection_gate 0x80e6548..0x80e65f7 SHA256 53d019f8db259d43476501bab20d06ec3b98f0dfaebf4ee342cce1ba6a1bcf39
+166542:  80e6548:      	mov	dword ptr [esp], 0x910043c
+166543:  80e654f:      	call	0x804ccf8 <pthread_mutex_lock@plt>
+166544:  80e6554:      	mov	esi, dword ptr [0x91005cc]
+166545:  80e655a:      	test	esi, esi
+166546:  80e655c:      	je	0x80e6865 <ZC_Sender()+0x345>
+166547:  80e6562:      	lea	ebx, [ebp - 0x303c]
+166548:  80e6568:      	mov	dword ptr [esp + 0x4], 0x91005cc
+166549:  80e6570:      	mov	dword ptr [esp], ebx
+166550:  80e6573:      	call	0x80562f0 <XQUEUE<XPACKET>::pop()>
+166551:  80e6578:      	sub	esp, 0x4
+166552:  80e657b:      	lea	eax, [ebp - 0x101a]
+166553:  80e6581:      	mov	dword ptr [esp + 0x8], 0x100e
+166554:  80e6589:      	mov	dword ptr [esp + 0x4], ebx
+166555:  80e658d:      	mov	dword ptr [esp], eax
+166556:  80e6590:      	call	0x804cac8 <memcpy@plt>
+166557:  80e6595:      	mov	dword ptr [esp], ebx
+166558:  80e6598:      	call	0x80cd660 <XPACKET::~XPACKET()>
+166559:  80e659d:      	mov	dword ptr [esp], 0x910043c
+166560:  80e65a4:      	call	0x804c9e8 <pthread_mutex_unlock@plt>
+166561:  80e65a9:      	movzx	eax, word ptr [ebp - 0x12]
+166562:  80e65ad:      	cmp	eax, dword ptr [0x9100424]
+166563:  80e65b3:      	jge	0x80e6548 <ZC_Sender()+0x28>
+166564:  80e65b5:      	lea	eax, [eax + 4*eax]
+166565:  80e65b8:      	shl	eax, 0x2
+166566:  80e65bb:      	add	eax, dword ptr [0x8257ba4]
+166567:  80e65c1:      	mov	ecx, dword ptr [eax]
+166568:  80e65c3:      	cmp	ecx, dword ptr [0x8257b00]
+166569:  80e65c9:      	je	0x80e6548 <ZC_Sender()+0x28>
+166570:  80e65cf:      	movzx	edx, byte ptr [ebp - 0xe]
+166571:  80e65d3:      	cmp	dl, 0x2
+166572:  80e65d6:      	je	0x80e6691 <ZC_Sender()+0x171>
+166573:  80e65dc:      	sub	dl, 0x1
+166574:  80e65df:      	je	0x80e66cb <ZC_Sender()+0x1ab>
+166575:  80e65e5:      	test	ecx, ecx
+166576:  80e65e7:      	jle	0x80e6548 <ZC_Sender()+0x28>
+166577:  80e65ed:      	cmp	byte ptr [eax + 0x4], 0x0
+166578:  80e65f1:      	je	0x80e6548 <ZC_Sender()+0x28>
+
+sender_actual_send_and_error 0x80e6723..0x80e6796 SHA256 982dc039f6e92159fbec9d2c4c9cdcffc9790072fe99761ceeb073c79044a330
+166647:  80e6723:      	mov	eax, esi
+166648:  80e6725:      	sub	eax, edi
+166649:  80e6727:      	mov	dword ptr [esp + 0x8], eax
+166650:  80e672b:      	lea	eax, [ebp - 0x1017]
+166651:  80e6731:      	add	eax, edi
+166652:  80e6733:      	mov	dword ptr [esp + 0x4], eax
+166653:  80e6737:      	movzx	eax, word ptr [ebp - 0x12]
+166654:  80e673b:      	mov	dword ptr [esp + 0xc], 0x4000
+166655:  80e6743:      	lea	eax, [eax + 4*eax]
+166656:  80e6746:      	mov	eax, dword ptr [ecx + 4*eax]
+166657:  80e6749:      	mov	dword ptr [esp], eax
+166658:  80e674c:      	call	0x804ce38 <send@plt>
+166659:  80e6751:      	cmp	eax, 0x0
+166660:  80e6754:      	mov	ebx, eax
+166661:  80e6756:      	jl	0x80e677f <ZC_Sender()+0x25f>
+166662:  80e6758:      	jne	0x80e6713 <ZC_Sender()+0x1f3>
+166663:  80e675a:      	lea	esi, [esi]
+166664:  80e6760:      	call	0x804d108 <pthread_self@plt>
+166665:  80e6765:      	mov	dword ptr [esp + 0x8], 0x812ee0c
+166666:  80e676d:      	mov	dword ptr [esp], 0x825b000
+166667:  80e6774:      	mov	dword ptr [esp + 0x4], eax
+166668:  80e6778:      	call	0x8069c30 <CLogManager::addLogOnTime(int, char const*, ...)>
+166669:  80e677d:      	jmp	0x80e6713 <ZC_Sender()+0x1f3>
+166670:  80e677f:      	call	0x804c458 <__errno_location@plt>
+166671:  80e6784:      	mov	esi, eax
+166672:  80e6786:      	mov	eax, dword ptr [eax]
+166673:  80e6788:      	cmp	eax, 0xb
+166674:  80e678b:      	je	0x80e6895 <ZC_Sender()+0x375>
+166675:  80e6791:      	cmp	eax, 0x68
+166676:  80e6794:      	je	0x80e67c7 <ZC_Sender()+0x2a7>
+
+save_hero_object_base 0x8056b95..0x8056bc2 SHA256 d51cf6f2999b8693be7f43379d4dd8db36c0e49e2f25d62dc289e191042f066b
+13028:  8056b95:      	mov	edx, dword ptr [ebp + 0xc]
+13029:  8056b98:      	mov	edi, dword ptr [ebp + 0x8]
+13030:  8056b9b:      	mov	ebx, edx
+13031:  8056b9d:      	mov	ecx, edx
+13032:  8056b9f:      	add	ecx, 0x6c
+13033:  8056ba2:      	mov	dword ptr [ebp - 0x90], eax
+13034:  8056ba8:      	mov	dword ptr [edx + 0x1d7b4], eax
+13035:  8056bae:      	movzx	edx, byte ptr [edx + 0x8]
+13036:  8056bb2:      	mov	eax, dword ptr [ebx + 0x4]
+13037:  8056bb5:      	mov	byte ptr [edi + 0x4], dl
+13038:  8056bb8:      	mov	dword ptr [edi], eax
+13039:  8056bba:      	movzx	eax, word ptr [ecx + 0x1c]
+13040:  8056bbe:      	mov	word ptr [edi + 0x6], ax
+
+save_current_owner_HP_MP 0x8056c80..0x8056c90 SHA256 2de1fda3ee9d66cc03bda087913eb20554bbd67be0a7c5e8cab9a6662c5731fd
+13080:  8056c80:      	movzx	eax, word ptr [ecx + 0x66]
+13081:  8056c84:      	mov	word ptr [edi + 0x2e], ax
+13082:  8056c88:      	movzx	eax, word ptr [ecx + 0x68]
+13083:  8056c8c:      	mov	word ptr [edi + 0x30], ax
+
+save_query_owner_MP_argument 0x806a27e..0x806a296 SHA256 a178e25a8090d4d8b8db754d2b7ea124395619e65819402c92e77ae0392566f3
+34487:  806a27e:      	movzx	eax, word ptr [ecx + 0x3c]
+34488:  806a282:      	mov	dword ptr [esp + 0x54], eax
+34489:  806a286:      	movzx	eax, word ptr [ecx + 0x30]
+34490:  806a28a:      	mov	dword ptr [esp + 0x50], eax
+34491:  806a28e:      	movzx	eax, word ptr [ecx + 0x2e]
+34492:  806a292:      	mov	dword ptr [esp + 0x4c], eax
+
+load_owner_HP_MP 0x80636c0..0x8063714 SHA256 f6df2bcb1cae5ff046be7f62a25fab385748baade8514b8778c3435eaf30d5b0
+25975:  80636c0:      	lea	eax, [esi + 0x2a0]
+25976:  80636c6:      	mov	dword ptr [esp + 0xc], 0x0
+25977:  80636ce:      	mov	dword ptr [esp + 0x8], 0xa
+25978:  80636d6:      	mov	dword ptr [esp + 0x4], 0x0
+25979:  80636de:      	mov	dword ptr [esp], eax
+25980:  80636e1:      	call	0x804c798 <__strtol_internal@plt>
+25981:  80636e6:      	mov	word ptr [edi + 0x66], ax
+25982:  80636ea:      	lea	eax, [esi + 0x2c0]
+25983:  80636f0:      	mov	dword ptr [esp + 0xc], 0x0
+25984:  80636f8:      	mov	dword ptr [esp + 0x8], 0xa
+25985:  8063700:      	mov	dword ptr [esp + 0x4], 0x0
+25986:  8063708:      	mov	dword ptr [esp], eax
+25987:  806370b:      	call	0x804c798 <__strtol_internal@plt>
+25988:  8063710:      	mov	word ptr [edi + 0x68], ax

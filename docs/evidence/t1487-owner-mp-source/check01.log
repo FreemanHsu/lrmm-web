@@ -1,0 +1,26 @@
+{
+  "status": "finite_static_and_capture_checks_passed_not_runtime_causality",
+  "new_windows": 12,
+  "reused_windows": 8,
+  "base_mp_tick": 22,
+  "actual_values": [
+    [
+      915,
+      855,
+      877
+    ],
+    [
+      899,
+      915
+    ]
+  ],
+  "timing": {
+    "branch_state": 0,
+    "level": 200,
+    "stat4": 705,
+    "base_before_optional_percentage": 22,
+    "last877_to_local_close_ms": 3192.578625202179,
+    "next_nominal_3000ms_boundary_before_local_end_ms": 192.57862520217896,
+    "not_server_tick_clock": true
+  }
+}

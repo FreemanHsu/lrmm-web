@@ -1,0 +1,36 @@
+{
+  "synthetic": true,
+  "actual_source_methods": true,
+  "scope": "state MRO+real auth_progress only; synthetic metadata and no actual adoption/close/asset approval",
+  "results": [
+    {
+      "case": "explicit_recovery_old_close_new_login_online",
+      "accepted": true,
+      "boundary_retained": true,
+      "no_auto_cleanup": true
+    },
+    {
+      "case": "only_after_new66_observed",
+      "no_boundary": true,
+      "expected": "snapshot recovered must reject; normal cleanup remains root-owned"
+    },
+    {
+      "case": "incomplete_close",
+      "rejected": "Authentication predecessor close incomplete or different"
+    },
+    {
+      "case": "wrong_roles",
+      "rejected": "Authentication predecessor close incomplete or different"
+    },
+    {
+      "case": "wrong_old_retry",
+      "rejected": "Only requested old connection teardown allowed"
+    }
+  ],
+  "source_sha256": {
+    "var/t1484_completed.py": "dfe754fd36f8feeaec9ee330101be8aa335aeb9e6e6badfa1ead6013b6c452e2",
+    "var/t1422_learning.py": "8fc8b9c7db8a0d18bee93e2856cc096a007f89f819ba542bed6c31c6c5e7b89f",
+    "var/t1060_root_runner.py": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37",
+    "tests/browser/test_quest2_return_submit_live.py": "09fee925d831eb47e761fc0ffddb0171c5141be9b385a322b8e3bd5cc5ba5577"
+  }
+}
