@@ -181,5 +181,35 @@ _PROFILES['877'] = {
     'generation_evidence_sha256': '18e043e13e41bcae84e4663c77576565c958ae26752ad95690a94232f75f72b6',
 }
 
+# T1264/T1269: exact878 and new current evidence; price/stock still require fresh9C.
+_PROFILES['878'] = {
+    'profile_id': 'ordinary-878-v1', 'item': 878, 'type': 4,
+    'raw_max_count': 999, 'max_count': 999, 'generation': 'ordinary-zero-v1',
+    'expected_new_fields': {'option': 0, 'option_level': 0, 'duration': 0,
+                            'synergy': 0, 'synergy_level': 0},
+    'duration': 0, 'duration_type': 0, 'restrict_type': 326,
+    'make_synergy_type': 0, 'make_synergy_level': 0,
+    'configuration': {'idx': 878, 'type': 4, 'price': 10000000, 'maxCnt': 999,
+                      'require_level': 0, 'require_type': 0, 'require_value': 0,
+                      'equip_type': 1, 'equip_part0': 0, 'equip_part1': 0,
+                      'equip_part2': 0, 'block_part0': 0, 'block_part1': 0,
+                      'duration': 0, 'duration_type': 0, 'restrict_type': 326,
+                      'make_synergy_type': 0, 'make_synergy_level': 0,
+                      'roll_spell_idx': 0, 'roll_spell_level': 0,
+                      'rarity': 0, 'barter_price': 0},
+    'source_version': '5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb',
+    'source_table_sha256': '73b384eb90c1704b747d7a8d2f3e155f5d43a29cf3f274a0121b43930cd9d348',
+    'source_item_offset': 112139,
+    'evidence_sha': '5226fe7116f7591c35ccde44c08181cf7d21996373ac56d73446004afc9878b1',
+    'evidence': ['docs/evidence/t1182-evasion-source/source-evidence.json',
+                 'docs/evidence/t1182-evasion-source/generation-and-catalog.json',
+                 'docs/evidence/t1269-current-configuration01/t1269-current-configuration01.json'],
+    'review_status': 'current_configuration_matched',
+    'current_server_verified_here': True,
+    'current_configuration_evidence': 'docs/evidence/t1269-current-configuration01/t1269-current-configuration01.json',
+    'current_configuration_sha256': '74000ac8d81e07d753acc5ad8b0d9628362da5103a44b530b4dd177e02a79318',
+    'generation_evidence_sha256': '18e043e13e41bcae84e4663c77576565c958ae26752ad95690a94232f75f72b6',
+}
+
 def profiles():
     return copy.deepcopy(_PROFILES)
