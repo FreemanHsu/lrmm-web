@@ -1,0 +1,68 @@
+[
+  {
+    "source": "/Users/jun/.codex/worktrees/t1250/lrmm-web/var/t1250/SHA256SUMS",
+    "archive": "docs/evidence/t1250-delivery/SHA256SUMS",
+    "sha256": "eaf88fbb014d2f154ff6999380a8b9973c4b142cd20e7bb0659bb30fa984a386",
+    "size": 855
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1250/lrmm-web/var/t1250/dependency-01.log",
+    "archive": "docs/evidence/t1250-delivery/dependency-01.log",
+    "sha256": "d7bc41f145d7053476302d7e43da7dbc981363b444c3a319e60d72d94f046f46",
+    "size": 1831
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1250/lrmm-web/var/t1250/dependency-02.json",
+    "archive": "docs/evidence/t1250-delivery/dependency-02.json",
+    "sha256": "8cea37f1a87c505972820e871d9a0c98c64115f92dc95374c129f8e0725f4c1b",
+    "size": 742
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1250/lrmm-web/var/t1250/dependency-03.json",
+    "archive": "docs/evidence/t1250-delivery/dependency-03.json",
+    "sha256": "de0a481ed5b0f067d21473efbdeb7b064fe63020163f41a81ece7cf2d80996e5",
+    "size": 742
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1250/lrmm-web/var/t1250/legacy-proof-before.json",
+    "archive": "docs/evidence/t1250-delivery/legacy-proof-before.json",
+    "sha256": "35f18e342ef2040cb282274b7c0555ebef0258683aa52130807e3cb64ac0ba0f",
+    "size": 29249
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1250/lrmm-web/var/t1250/run_dependency_checks.py",
+    "archive": "docs/evidence/t1250-delivery/run_dependency_checks.py",
+    "sha256": "3c49e627b58432b79974252a92faeac90ee0dd8a89a508b15a8a572b70a51f4a",
+    "size": 2331
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1250/lrmm-web/var/t1250/source-after.json",
+    "archive": "docs/evidence/t1250-delivery/source-after.json",
+    "sha256": "82f609de30b85def73ebad3f4a1907cb10c60bc8bd4c75b8a54b3a3cb83cbd4c",
+    "size": 462
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1250/lrmm-web/var/t1250/source-before.json",
+    "archive": "docs/evidence/t1250-delivery/source-before.json",
+    "sha256": "686658fae874797cc4d048ecb9d82fcc2b3d7af0a49124a33fed95db78900186",
+    "size": 349
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1250/lrmm-web/var/t1250/tests-02.log",
+    "archive": "docs/evidence/t1250-delivery/tests-02.log",
+    "sha256": "fe3d96ca3c42a9104dae8f4d03e16d57d9fcf0661fa86b200434f4ac89df80be",
+    "size": 6393
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1250/lrmm-web/var/t1250/tests-03.log",
+    "archive": "docs/evidence/t1250-delivery/tests-03.log",
+    "sha256": "8db0af7818761a1675db89a4991c575e7925b4cf0f81ff6081056e66cebeb065",
+    "size": 5326
+  },
+  {
+    "source": "/Users/jun/.codex/worktrees/t1250/lrmm-web/var/t1250/unchanged-protection.json",
+    "archive": "docs/evidence/t1250-delivery/unchanged-protection.json",
+    "sha256": "5191afa5ee56fd085b6eaf2affebdc08080f4a8797e502dc228533dd9ce1f920",
+    "size": 398
+  }
+]

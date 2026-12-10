@@ -1,0 +1,32 @@
+[
+  {
+    "source": "var/t1257/crash-summary.json",
+    "archive": "docs/evidence/t1257-node-motion/crash-summary.json",
+    "sha256": "2ff7b315273d22aa3b4ede79b57cd8a4d273c30889d6971a4b183df2ae1e823f",
+    "size": 3065
+  },
+  {
+    "source": "var/t1257/owner-motion-nosparkplug-01.log",
+    "archive": "docs/evidence/t1257-node-motion/owner-motion-nosparkplug-01.log",
+    "sha256": "fe4e9a9a867998a8deac75d98aa3ab19fce9b84b63a603781258de0443f8f06d",
+    "size": 70
+  },
+  {
+    "source": "var/t1257/resume-report.json",
+    "archive": "docs/evidence/t1257-node-motion/resume-report.json",
+    "sha256": "6243ff76ea99bcfc0060d4aa7d683784c4138fdd358ebc263b4a1ee77c5100cd",
+    "size": 395
+  },
+  {
+    "source": "var/t1257/resumed-commands.sh",
+    "archive": "docs/evidence/t1257-node-motion/resumed-commands.sh",
+    "sha256": "89df377cc88146679e4c56ce4408bcebf2e68b508ba8d03a71d04c90e4b6ec92",
+    "size": 5637
+  },
+  {
+    "source": "var/t1257/resumed-default.log",
+    "archive": "docs/evidence/t1257-node-motion/resumed-default.log",
+    "sha256": "03bf39d579e38a7550b64eeabe8ebf123aafc35f726b6dcb97ae4c59e0160e2f",
+    "size": 117772
+  }
+]

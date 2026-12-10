@@ -1,0 +1,22 @@
+test_full_fixed_success_clean_refusal_and_recovery (test_blessed_synergy_assets.BlessedSynergyAssetsTests.test_full_fixed_success_clean_refusal_and_recovery) ... ERROR
+
+======================================================================
+ERROR: test_full_fixed_success_clean_refusal_and_recovery (test_blessed_synergy_assets.BlessedSynergyAssetsTests.test_full_fixed_success_clean_refusal_and_recovery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1250/lrmm-web/tests/unit/test_blessed_synergy_assets.py", line 31, in test_full_fixed_success_clean_refusal_and_recovery
+    result=self.proof(base,records[1]['after'],end,records,rows)
+  File "/Users/jun/.codex/worktrees/t1250/lrmm-web/tests/unit/test_blessed_synergy_assets.py", line 14, in proof
+    return a.synergy_asset_observation(base,previous,state,records,rows,material_item=1027)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1250/lrmm-web/tests/browser/synergy_upgrade_assets.py", line 312, in synergy_asset_observation
+    synergy_equipment_proof(r['before'],r['after'],r['body'],rows,r['kind'],material_item=material_item))
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1250/lrmm-web/tests/browser/synergy_upgrade_assets.py", line 170, in synergy_equipment_proof
+    raw=wear_raw(interval,before['epoch'],kind,actor,item,slot,before['world']['player'],equipment_slot=equipment_slot);replay=deepcopy(inv)
+TypeError: wear_raw() got an unexpected keyword argument 'equipment_slot'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.045s
+
+FAILED (errors=1)

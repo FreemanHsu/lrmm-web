@@ -1,0 +1,15 @@
+{
+  "synthetic": true,
+  "network": false,
+  "source": "/Users/jun/.codex/worktrees/t1251/lrmm-web/tests/browser/test_equipment_enchant_live.py",
+  "function_sha256": "2ff893a30993868e204cff64a6e96164a342477663a3f3be46eba544a374abd5",
+  "driver_file_before": "b110a71ee132f735111bc9914fbb94b4ed40d3fd7a8d9b03e2dff7ece685f4df",
+  "driver_file_after": "b110a71ee132f735111bc9914fbb94b4ed40d3fd7a8d9b03e2dff7ece685f4df",
+  "helper_sha256": "97034a41ebff635957479668c9821293439465fb25494ba8a790e02d1fa64c2e",
+  "fixture_sha256": "24e2e5bdf3fc1713347833fd66ed960ed4fcd14dc13f7db4e48ae7e091be98dc",
+  "test_sha256": "8b9d08615a61000eeb5484fc4d3fbedbf5484a5cc350149244c61b4bf7b558f9",
+  "tests": 30,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0
+}

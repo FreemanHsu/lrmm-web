@@ -1,0 +1,4 @@
+PASS original rejects exact actual tail float before vital floor: reproduced blocker
+PASS one comparator candidate accepts actual tail37873/MP915; no fullsnapshot invented
+PASS 37840 > old snapshot37807 but < tail37873 rejected
+PASS all11 predecessor pins + released3 leases and exact failed/audit/save/config conditions passed

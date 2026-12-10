@@ -1,0 +1,15 @@
+{
+  "checks": [
+    "original rejects exact actual tail float before vital floor: reproduced blocker",
+    "one comparator candidate accepts actual tail37873/MP915; no fullsnapshot invented",
+    "37840 > old snapshot37807 but < tail37873 rejected",
+    "all11 predecessor pins + released3 leases and exact failed/audit/save/config conditions passed",
+    "current corrected cross_fresh is exact one-comparator change; anchor/state/close AST unchanged from accepted1227"
+  ],
+  "comparison_scope": "cross.compare_fresh/raw_anchor/clock mocked only; actual predecessor pins, raw BD, audit equality and floor real",
+  "tail_floor": {
+    "hp": 37873,
+    "mp": 915
+  },
+  "original_runner_sha256": "793d41f0a51a7fb70459e5e412c2dc5e20880b32fd10ab79eac90f95d0884771"
+}

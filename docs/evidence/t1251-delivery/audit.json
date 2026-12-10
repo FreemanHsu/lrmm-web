@@ -1,0 +1,23 @@
+{
+  "base": "395e969c62579b6f9fcd70c9d747a43f9b28e51a",
+  "changed_definitions": [
+    "wear_raw",
+    "SynergyFlow",
+    "run_synergy_upgrade"
+  ],
+  "unchanged_top_level_definitions": 28,
+  "dependency_builder_ast_equal": [
+    "fresh",
+    "equipment",
+    "upgrade",
+    "chain",
+    "entry_rows",
+    "recovery",
+    "_rows_for"
+  ],
+  "tested_fixture_sha256": "9253737ca241481de6f6ebf1ebaba724fb83e6354b1489fa6c895ca95ae32530",
+  "latest_fixture_sha256": "24e2e5bdf3fc1713347833fd66ed960ed4fcd14dc13f7db4e48ae7e091be98dc",
+  "helper_sha256": "97034a41ebff635957479668c9821293439465fb25494ba8a790e02d1fa64c2e",
+  "flow_sha256": "b110a71ee132f735111bc9914fbb94b4ed40d3fd7a8d9b03e2dff7ece685f4df",
+  "checks": "51 tests passed in driver-02.log; source AST and exact dependency builders checked"
+}

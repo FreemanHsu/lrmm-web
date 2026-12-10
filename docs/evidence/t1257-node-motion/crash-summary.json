@@ -1,0 +1,38 @@
+{
+  "path": "/Users/jun/Library/Logs/DiagnosticReports/node-2026-12-10-141005.ips",
+  "pid": 36243,
+  "captureTime": "2026-12-10 14:10:04.6995 +0800",
+  "exception": {
+    "codes": "0x0000000000000001, 0x000000000000000e",
+    "rawCodes": [
+      1,
+      14
+    ],
+    "type": "EXC_BAD_ACCESS",
+    "signal": "SIGSEGV",
+    "subtype": "KERN_INVALID_ADDRESS at 0x000000000000000e"
+  },
+  "termination": null,
+  "frames": [
+    "v8::internal::ClearStaleLeftTrimmedPointerVisitor::VisitRootPointers(v8::internal::Root, char const*, v8::internal::FullObjectSlot, v8::internal::FullObjectSlot)",
+    "v8::internal::InternalFrame::Iterate(v8::internal::RootVisitor*) const",
+    "v8::internal::Isolate::Iterate(v8::internal::RootVisitor*, v8::internal::ThreadLocalTop*)",
+    "v8::internal::Heap::IterateRoots(v8::internal::RootVisitor*, v8::base::EnumSet<v8::internal::SkipRoot, int>, v8::internal::Heap::IterateRootsMode)",
+    "v8::internal::ScavengerCollector::CollectGarbage()",
+    "v8::internal::Heap::Scavenge()",
+    "v8::internal::Heap::PerformGarbageCollection(v8::internal::GarbageCollector, v8::internal::GarbageCollectionReason, char const*)",
+    "v8::internal::Heap::CollectGarbage(v8::internal::AllocationSpace, v8::internal::GarbageCollectionReason, v8::GCCallbackFlags)::$_1::operator()() const",
+    "void heap::base::Stack::SetMarkerAndCallbackImpl<v8::internal::Heap::CollectGarbage(v8::internal::AllocationSpace, v8::internal::GarbageCollectionReason, v8::GCCallbackFlags)::$_1>(heap::base::Stack*, void*, void const*)",
+    "PushAllRegistersAndIterateStack",
+    "v8::internal::Heap::CollectGarbage(v8::internal::AllocationSpace, v8::internal::GarbageCollectionReason, v8::GCCallbackFlags)",
+    "v8::internal::HeapAllocator::AllocateRawWithRetryOrFailSlowPath(int, v8::internal::AllocationType, v8::internal::AllocationOrigin, v8::internal::AllocationAlignment)",
+    "v8::internal::FactoryBase<v8::internal::Factory>::AllocateRawWeakArrayList(int, v8::internal::AllocationType)",
+    "v8::internal::Factory::CopyWeakArrayListAndGrow(v8::internal::DirectHandle<v8::internal::WeakArrayList>, int, v8::internal::AllocationType)",
+    "v8::internal::WeakArrayList::AddToEnd(v8::internal::Isolate*, v8::internal::Handle<v8::internal::WeakArrayList>, v8::internal::MaybeObjectDirectHandle, v8::internal::Tagged<v8::internal::Smi>)",
+    "v8::internal::DependentCode::InstallDependency(v8::internal::Isolate*, v8::internal::Handle<v8::internal::Code>, v8::internal::Handle<v8::internal::HeapObject>, v8::base::Flags<v8::internal::DependentCode::DependencyGroup, unsigned int, unsigned int>)",
+    "v8::internal::compiler::CompilationDependencies::Commit(v8::internal::Handle<v8::internal::Code>)",
+    "v8::internal::maglev::MaglevCompiler::GenerateCode(v8::internal::Isolate*, v8::internal::maglev::MaglevCompilationInfo*)",
+    "v8::internal::maglev::MaglevCompilationJob::FinalizeJobImpl(v8::internal::Isolate*)",
+    "v8::internal::Compiler::FinalizeMaglevCompilationJob(v8::internal::maglev::MaglevCompilationJob*, v8::internal::Isolate*)"
+  ]
+}

@@ -56,7 +56,12 @@ node tests/js/test_target_skill_family_ui.js
 node tests/js/test_owner_weaken_ui.js
 node tests/js/test_owner_bind_ui.js
 node tests/js/test_monster_stun_integration.js
-node tests/js/test_owner_motion_ui.js
+# T1257: unchanged owner-motion suite hit this build's V8 root-scanning crash.
+if [ "$(node -p 'process.platform+":"+process.arch+":"+process.versions.node')" = 'darwin:arm64:24.15.0' ]; then
+ node --no-sparkplug tests/js/test_owner_motion_ui.js
+else
+ node tests/js/test_owner_motion_ui.js
+fi
 node --test tests/js/test_owner_motion_envelope.js
 node tests/js/test_self_evasion_presentation.js
 node tests/js/test_counter_presentation.js

@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"attachments\":[{\"id\":\"01a25e8b-d9c7-79b0-9e63-a295457e6a00\",\"attachmentType\":\"worktree\",\"identityKey\":\"/Users/jun/.codex/worktrees/t1250/lrmm-web\",\"payload\":{\"hostId\":\"local\",\"managed\":false,\"root\":\"/Users/jun/.codex/worktrees/t1250/lrmm-web\",\"workspaceRoot\":\"/Users/jun/.codex/worktrees/t1250/lrmm-web\",\"recovery\":{\"repository\":\"/Users/jun/Repos/lrmm-web\",\"ref\":\"refs/codex/archives/d210005c6495a08ee5d702580c8aa5cd385c6fc9/abaf8a88-9fea-4626-b4a6-228846651758\"}},\"createdAt\":1796882553},{\"id\":\"01a25e8b-db4c-7d73-bb63-61a9d408e06d\",\"attachmentType\":\"worktree\",\"identityKey\":\"/Users/jun/.codex/worktrees/t1251/lrmm-web\",\"payload\":{\"hostId\":\"local\",\"managed\":false,\"root\":\"/Users/jun/.codex/worktrees/t1251/lrmm-web\",\"workspaceRoot\":\"/Users/jun/.codex/worktrees/t1251/lrmm-web\",\"recovery\":{\"repository\":\"/Users/jun/Repos/lrmm-web\",\"ref\":\"refs/codex/archives/ec2300d8fbba79d5ddad0b4751551a23dd0053d7/82b53eb4-dec5-42f8-a579-e080c4383d0a\"}},\"createdAt\":1796882553}]}"
+    }
+  ],
+  "isError": false
+}

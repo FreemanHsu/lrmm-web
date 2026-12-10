@@ -1,0 +1,5 @@
+{
+  "tests/browser/synergy_upgrade_assets.py": "68636f5093153c42f3a696e01d0ea232b4d5f4f1200b3b802ffffc3ae79e5931",
+  "tests/browser/test_equipment_enchant_live.py": "1b80a14e112d87f0ada02048cfda0848752ee96f2ac1fa4fb87f1f044378117f",
+  "tests/unit/test_synergy_upgrade_assets.py": "c70209ef60dbc8ca13aae58dce8937ed0e390b2bdaa104aa7a0046517a9868a5"
+}

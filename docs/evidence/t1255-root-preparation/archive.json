@@ -1,0 +1,38 @@
+[
+  {
+    "source": "var/t1255_root_runner-draft01.py",
+    "archive": "docs/evidence/t1255-root-preparation/t1255_root_runner-draft01.py",
+    "sha256": "793d41f0a51a7fb70459e5e412c2dc5e20880b32fd10ab79eac90f95d0884771",
+    "size": 25393
+  },
+  {
+    "source": "var/t1255_root_runner.py",
+    "archive": "docs/evidence/t1255-root-preparation/t1255_root_runner.py",
+    "sha256": "38c7775878a9a706d22d510b989f3f921b1af26ff6143fa9f03fbd45ed4d4824",
+    "size": 25391
+  },
+  {
+    "source": "var/t1255_preflight.py",
+    "archive": "docs/evidence/t1255-root-preparation/t1255_preflight.py",
+    "sha256": "6a322ff9d38a4714a019db14849e7250956570b43f119bcf4c94d65a5fafa4a2",
+    "size": 4542
+  },
+  {
+    "source": "var/t1255_deploy.py",
+    "archive": "docs/evidence/t1255-root-preparation/t1255_deploy.py",
+    "sha256": "21f6dcd9090b7ec5e61a8cd958e0735020050790f7d7238e46736e2779dc2ef3",
+    "size": 5390
+  },
+  {
+    "source": "var/t1255-draft-sources.json",
+    "archive": "docs/evidence/t1255-root-preparation/t1255-draft-sources.json",
+    "sha256": "6c7c89d125375f961ee0d3dfef3a1c56d9478213769e00d58f05d202a480636a",
+    "size": 409
+  },
+  {
+    "source": "var/t1255-integration/related-01.log",
+    "archive": "docs/evidence/t1255-root-preparation/related-01.log",
+    "sha256": "2e35b898e9c71f45e1901e634635fcb2589da28765a8a115c8a94152cff63b29",
+    "size": 13522
+  }
+]

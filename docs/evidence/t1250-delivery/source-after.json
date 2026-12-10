@@ -1,0 +1,6 @@
+{
+  "tests/browser/synergy_upgrade_assets.py": "97034a41ebff635957479668c9821293439465fb25494ba8a790e02d1fa64c2e",
+  "tests/unit/test_synergy_upgrade_assets.py": "24e2e5bdf3fc1713347833fd66ed960ed4fcd14dc13f7db4e48ae7e091be98dc",
+  "tests/unit/test_blessed_synergy_assets.py": "8b9d08615a61000eeb5484fc4d3fbedbf5484a5cc350149244c61b4bf7b558f9",
+  "docs/tasks/T1250-blessed-synergy-assets.md": "a36ef0d503bf4d2f787db3d3dfc600df343fd8f96894a8a425056a0f5d9bf157"
+}

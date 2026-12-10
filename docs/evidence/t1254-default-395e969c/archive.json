@@ -1,0 +1,20 @@
+[
+  {
+    "source": "var/t1254-default/default.log",
+    "archive": "docs/evidence/t1254-default-395e969c/default.log",
+    "sha256": "af62ea9109666311e692947ed64dfeacaf963d72d04ae57895501d1181cc65cb",
+    "size": 1498963
+  },
+  {
+    "source": "var/t1254-default/report.json",
+    "archive": "docs/evidence/t1254-default-395e969c/report.json",
+    "sha256": "cf4b788e92773db06fbafa33d44f9c1ca4adb644bea8998f009b241dd84c74c8",
+    "size": 245
+  },
+  {
+    "source": "var/t1254-default/sources-before.json",
+    "archive": "docs/evidence/t1254-default-395e969c/sources-before.json",
+    "sha256": "5667b86070059262ec97422bd2b5a0c33dd083d7702194eff97022f75c254ab0",
+    "size": 199030
+  }
+]
