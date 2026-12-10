@@ -1,8 +1,12 @@
+# 当前有效新增合同 · T1266 普通878精炼力量石
+
+[T1266](tasks/T1266-refined-strength-shared-contract.md)扩展T1186的材料范围：878→普通201/5910固定option8/1及普通NPC57取得，旧五profile保持。原证T1263/T1264已核；T1267显式模式已集成，T1269唯一实际3×54配置核同并正常退出；产品集成/实服待。此条是正在实施的有限合同，不能当运行能力。
+
 # 当前有效补充 · T1244 普通1027与9003槽2
 
-[T1244](tasks/T1244-blessed-synergy-contract.md)扩展旧T1217：1018→9004保持，新增1027→9003固定+1（共鸣1..24），同六字段API、共享锁和C4 kind2→源85→目标85；1027矛盾result2只能conflict，不能补成成功。新增多profile快照，旧单能力保持；9003普通装备provider按T1243实际配置，只开放槽2。T1245/T1246与root[T1247](tasks/T1247-blessed-synergy-integration.md)产品已集成并离线/正常Chrome有限验证，尚未部署或实服。旧T1217“仅1018/9004”的范围由本条扩展，其它原规则保持。
+[T1244](tasks/T1244-blessed-synergy-contract.md)扩展旧T1217：1018→9004保持，新增1027→9003固定+1（共鸣1..24），同六字段API、共享锁和C4 kind2→源85→目标85；1027矛盾result2只能conflict，不能补成成功。新增多profile快照，旧单能力保持；9003普通装备provider按T1243实际配置，只开放槽2。T1245/T1246与root[T1247](tasks/T1247-blessed-synergy-integration.md)产品已集成并离线/正常Chrome有限验证，T1255已加载并首次实际施用，root/T1258独审有限接受。旧T1217“仅1018/9004”的范围由本条扩展，其它原规则保持。
 
-实际有限三操作流程的下一扩展依[T1249](tasks/T1249-blessed-synergy-live-contract.md)，仍复用旧driver/资产守卫；1027还没有实际施用。运行状态以CURRENT为准，不以配置、离线或合成页面代替实服。
+实际有限三操作流程依[T1249](tasks/T1249-blessed-synergy-live-contract.md)，仍复用旧driver/资产守卫；唯一1027已87→86、9003 24→25正常穿回。原timer失败保留，原68采样时界修复见[T1259](tasks/T1259-synergy-entry-timer-origin.md)，根验收见[T1261](tasks/T1261-blessed-synergy-root-acceptance.md)，T1265所选19列两行保存已核，仅1027/9003与GP。运行状态以CURRENT为准，不以配置、离线或合成页面代替实服。
 
 # 当前有效补充 · T1217 普通1018装备共鸣阶升级
 
@@ -10,9 +14,9 @@
 
 恢复自然回复时界补充见[T1236](tasks/T1236-synergy-recovery-vitals.md)：完整旧代尾BD→原新66严格同值→新代BD重放，不给回退或未知包放行；原T1227 failed保留。首次实际结果与所选保存见[T1239](tasks/T1239-selected-synergy-save.md)，仅1018/9004及GP，不扩大原产品目标范围。
 
-# 当前有效入口 · T1186/T1196 普通877精炼回避石（配置/产品已核，实服待）
+# 当前有效入口 · T1186/T1196 普通877精炼回避石（首次实际及所选保存已核）
 
-[T1186共同合同](tasks/T1186-refined-evasion-shared-contract.md)限定877固定option4/level1及正常NPC57取得；不扩878，不修改已由T801支持的非堆叠重复购买。T1187固定配置工具已集成，T1191实际3×54只读配置核同；T1192后端/T1193正常UI及root正常Chrome已集成，T1199自有网关加载五profile。新增实际取得/施用调用以[T1196有限流程](tasks/T1196-refined-evasion-live-contract.md)为准，T1197资产helper/T1198既有driver已顺序集成、root相关48项离线通过；T1201实际两笔采购及首次4/1施用、刷新/恢复/正常退出已根审；所选保存待。旧876默认调用保持，严格budget变化另交原包审计。
+[T1186共同合同](tasks/T1186-refined-evasion-shared-contract.md)限定877固定option4/level1及正常NPC57取得；不扩878，不修改已由T801支持的非堆叠重复购买。T1187固定配置工具已集成，T1191实际3×54只读配置核同；T1192后端/T1193正常UI及root正常Chrome已集成，T1199自有网关加载五profile。新增实际取得/施用调用以[T1196有限流程](tasks/T1196-refined-evasion-live-contract.md)为准，T1197资产helper/T1198既有driver已顺序集成、root相关48项离线通过；T1201实际两笔采购及首次4/1施用、刷新/恢复/正常退出已根审；T1215唯一所选保存已核。旧876默认调用保持，严格budget变化另交原包审计。
 
 # 当前有效补充 · T1158 普通876精炼材料（首次201实际及所选保存已核）
 

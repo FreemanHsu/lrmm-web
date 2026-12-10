@@ -1,0 +1,25 @@
+{
+  "head": "0dfcec96cbac4aca8a26052bb87d6ecc4f9715ca",
+  "files": {
+    "docs/FEATURES.md": "342173363cb56222b5da07e75bc8e328918f97fd281387486cbc5d730527fa6c",
+    "docs/evidence/t1182-evasion-source/source-evidence.json": "5226fe7116f7591c35ccde44c08181cf7d21996373ac56d73446004afc9878b1",
+    "docs/evidence/t1182-evasion-source/generation-and-catalog.json": "18e043e13e41bcae84e4663c77576565c958ae26752ad95690a94232f75f72b6",
+    "docs/evidence/t1182-evasion-source/REVIEW.md": "a9bc1d14c85b5096c094e2f71af8a398a698810bd8065b5fd5abe035199cb03e",
+    "docs/evidence/t1182-evasion-source/CORRECTION.md": "5bfad39b779e7e6cc92eed0f590332e6077228cfe55c2cabe9c9f2cdf3bbef9d",
+    "docs/tasks/T1186-refined-evasion-shared-contract.md": "5e57055efff6d63ab3440fb797cb6e8dfb6949361081c4b1462fd3aa35203008",
+    "docs/evidence/t1179-8115-source/REVIEW.md": "06e3cc87c3a30cf592505d0b315a5a0c70caf34215dbccbb2619cdd9b18c2d65",
+    "docs/evidence/t1153-option319-current-review/REVIEW.md": "e2ce622f084b4e01f8fc9a2fbe019399af0d4bfff04b6a3ed9b94a2ebdc2011e",
+    "gateway/enchant_profiles.py": "e698990f6e09629a870a5c48bf494f0586bd5f1d0a88297f90206c98cd25a842",
+    "gateway/enchant_purchase_profiles.py": "fad035df9b885405de0c56f973aee2c98545b480b80afd5c8077e054cc900a37",
+    "gateway/shop_purchase_profile.py": "0a2901d1bfd394f9bd4d10dac2b193ab4d3c55a5f3c472c6f1cfaa08449fa94e",
+    "gateway/shop_purchase.py": "f190116316257b42413deac1f313eeba2a30700956d2b27c5f3958aa19e716a3",
+    "gateway/shop_purchase_session.py": "f3a842170e77d1279c0197f5d306be5677449cb8ebf5a7aa8dc039f37df3d644",
+    "gateway/equipment_enchant.py": "3362c0b8100dceda5f45577bd2db83437c9c340d5ddc25b082c58d441f3027f1",
+    "gateway/equipment_enchant_session.py": "be44dd771316a5eb1b5e8b68e746f324a1fb3570b334cfa4c50498c423e1f59d",
+    "gateway/standalone.py": "57b2cf7bba1e42e8bd0e247f05bb468e71034300843a41e8caef28ea8d91db2d",
+    "web/equipment-enchant-ui.js": "dee9b02cecdca8c733a4fe290eab5698b0475a4cd30a46ab37bc17ffb01be0e6",
+    "web/shop-ui.js": "6a1c8fad259b3ad52d64f83a6d60875e2db0f22e35fb8ed5f85610acab213ebe",
+    "tools/check_enchant_configuration.py": "4300a83579fe2784ed4612e914c645406d7dc71ce56265c6dd29093c0d041c10",
+    "var/t1255-actual01/report.json": "3180a49cb1dc302b8b17f78028fe5d1e833e40a1a486e5b6276f3500b0a3d813"
+  }
+}

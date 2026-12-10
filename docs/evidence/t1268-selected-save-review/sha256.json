@@ -1,0 +1,18 @@
+{
+  "var/t1268/audit.json": {
+    "bytes": 5501,
+    "sha256": "6f8a86b2484d2e994032d60ba5318a84e00fa55ac968621270ea581f0c0e04aa"
+  },
+  "var/t1268/review.py": {
+    "bytes": 7736,
+    "sha256": "4d8efcb37ee5179adcc3b328ac28d9f32e29e0b6970869b05c1ae105de1e3661"
+  },
+  "var/t1268/review-01.log": {
+    "bytes": 143,
+    "sha256": "a11da90a629c5b161f033f2375219c1ac7d2417ba62287e54f5262e8b041d9d8"
+  },
+  "docs/tasks/T1268-blessed-selected-save-review.md": {
+    "bytes": 4408,
+    "sha256": "acb7b47355372afb27141c00aebebba7456552d2f2de21eb1017e7388445eee5"
+  }
+}

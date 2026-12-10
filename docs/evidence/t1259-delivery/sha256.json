@@ -1,0 +1,58 @@
+{
+  "tests/browser/synergy_upgrade_assets.py": {
+    "bytes": 28754,
+    "sha256": "0bfb8dc994bfebea5641c9b990e1c3edb3fe13e04f85a96d234ce4e7eb8e2b82"
+  },
+  "tests/unit/test_synergy_timer_origin.py": {
+    "bytes": 9352,
+    "sha256": "50ee7c13b99d369f3cabe3ace34d87f2e986cd820121ae244e42982f7750e61f"
+  },
+  "docs/tasks/T1259-synergy-entry-timer-origin.md": {
+    "bytes": 3988,
+    "sha256": "c2d91e7a436e508500d84717cbb7892491b45aa12998bbdc2de40256a8e8b297"
+  },
+  "var/t1259/actual-after-01.err": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "var/t1259/actual-after-01.json": {
+    "bytes": 51960,
+    "sha256": "5773086170cf71df0dbe480caa5283e24a08e4cffbee203ceb541e497dbf688b"
+  },
+  "var/t1259/actual-after-02.err": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "var/t1259/actual-after-02.json": {
+    "bytes": 51960,
+    "sha256": "5773086170cf71df0dbe480caa5283e24a08e4cffbee203ceb541e497dbf688b"
+  },
+  "var/t1259/actual-before-01.err": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "var/t1259/actual-before-01.json": {
+    "bytes": 3585,
+    "sha256": "3563ae59669dde9d29f532921a6988e4dab2708d234810acc99da3a48d68e0e1"
+  },
+  "var/t1259/replay_actual.py": {
+    "bytes": 2519,
+    "sha256": "44a6811da69d6ae45daab4fda6fb4d0123a78479c44c1b6dfa0a97d42f17b706"
+  },
+  "var/t1259/tests-01.log": {
+    "bytes": 2740,
+    "sha256": "a2b1397cc8eefba3e6526dd2c8199d6ae9ae308a83ff63e1fe040997e14f35ca"
+  },
+  "var/t1259/tests-02.log": {
+    "bytes": 8625,
+    "sha256": "194b070ac5f0d289f29908aeb474e5b63386d2026472af1daf4fbc3805fd9094"
+  },
+  "var/t1259/tests-03.log": {
+    "bytes": 7880,
+    "sha256": "4b147eaf2aea6edf7a54f3b572e86bb7dec299f95e2480530f88c984ee71fb00"
+  },
+  "var/t1259/delivery.json": {
+    "bytes": 321,
+    "sha256": "ef2409c82126c241aa487f0c281e25b44ba49520110b2244422ea7f3d2ecbca3"
+  }
+}

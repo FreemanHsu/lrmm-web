@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1264/check_review.py", line 99, in <module>
+    check('T1191 only proves877 configuration', q['complete'] is True and q['console_logged_out'] is True and
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+          q['rows'] == q['expected_original'] and {row[0] for row in q['rows']} == {201, 877, 5910})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1264/check_review.py", line 21, in check
+    assert condition, label
+           ^^^^^^^^^
+AssertionError: T1191 only proves877 configuration

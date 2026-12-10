@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1260/extract_expected.py", line 8, in <module>
+    import synergy_upgrade_assets as a
+  File "/Users/jun/Repos/lrmm-web/var/t1260/execution-source/tests/browser/synergy_upgrade_assets.py", line 10, in <module>
+    from pet_summon_session import strict_equal as equal
+  File "/Users/jun/Repos/lrmm-web/var/t1260/execution-source/gateway/pet_summon_session.py", line 10, in <module>
+    from client import ProtocolError
+  File "/Users/jun/Repos/lrmm-web/var/t1260/execution-source/gateway/client.py", line 4, in <module>
+    from protocol import TABLE,frame,crypt,MAX_FRAME
+  File "/Users/jun/Repos/lrmm-web/var/t1260/execution-source/gateway/protocol.py", line 6, in <module>
+    TABLE=bytes(json.loads((Path(__file__).parent/'cipher-table.json').read_text()))
+                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 787, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/jun/Repos/lrmm-web/var/t1260/execution-source/gateway/cipher-table.json'

@@ -1,0 +1,141 @@
+{
+  "checks": 80,
+  "sources": 590,
+  "raw_rows": 74,
+  "business_snapshots": 27,
+  "clocks": {
+    "initial68": {
+      "epoch": 818,
+      "received_ms": 2309059403.459833,
+      "data": "681500ac0301000000fb2f200000000191215d00000000000000000002b31f06000000000000000000038305010000007c690c000000048405010000007c690c00000005121801000000000000000000066b0003000000000000000000071a0401000000fc2f2000000008811001000000fc170b000000093405010000000000000000000aaa00010000000000000000000ba20ee30300000807000000000c1b0401000000fc2f200000000d0304570000000000000000000efa035d0000000000000000000f6c030900000000000000000010a31101000000c0a800000000117d0e01000000a08c0000000012780ed603000000000000000013c9000100020100000000000014c900010004010000000000000b0163240100080a49502700c218022b230100080a00000000c2180329230100080a93502700c218042e230100080a00000000c218052f230100080a00000000c218062c230100080a00000000c219072a230100080a00000000c218082a230100080a00000000c218092d230100080a00000000c2180a2d230100080a00000000c2180b0d25010000009f7600000000"
+    },
+    "recovery68": {
+      "epoch": 819,
+      "received_ms": 2309078313.152291,
+      "data": "681500ac0301000000e82f200000000191215d00000000000000000002b31f060000000000000000000383050100000069690c0000000484050100000069690c00000005121801000000000000000000066b0003000000000000000000071a0401000000e92f2000000008811001000000e9170b000000093405010000000000000000000aaa00010000000000000000000ba20ee30300000807000000000c1b0401000000e92f200000000d0304560000000000000000000efa035d0000000000000000000f6c030900000000000000000010a31101000000c0a800000000117d0e01000000a08c0000000012780ed603000000000000000013c9000100020100000000000014c900010004010000000000000b0163240100080a38502700c218022b230100080a00000000c2190329230100080a82502700c218042e230100080a00000000c218052f230100080a00000000c218062c230100080a00000000c219072a230100080a00000000c218082a230100080a00000000c218092d230100080a00000000c2180a2d230100080a00000000c2180b0d25010000008e7600000000"
+    },
+    "raw68_elapsed_seconds": 18.909692457675934,
+    "initial_snapshot": 2309061946.137583,
+    "recovered_snapshot": 2309078884.994,
+    "snapshot_elapsed_seconds": 16.938856417179107,
+    "initial_raw68_to_snapshot_seconds": 2.542677749633789,
+    "recovery_raw68_to_snapshot_seconds": 0.5718417091369629,
+    "original_bound": 18,
+    "type1_exact_online_duration_proven": false
+  },
+  "timers": [
+    {
+      "group": "pocket",
+      "slot": "0",
+      "item": 940,
+      "duration_type": 2,
+      "before": 2109435,
+      "after": 2109416,
+      "decrease": 19,
+      "raw68_elapsed_seconds": 18.909692457675934,
+      "original_snapshot_bound": 18
+    },
+    {
+      "group": "pocket",
+      "slot": "3",
+      "item": 1411,
+      "duration_type": 2,
+      "before": 813436,
+      "after": 813417,
+      "decrease": 19,
+      "raw68_elapsed_seconds": 18.909692457675934,
+      "original_snapshot_bound": 18
+    },
+    {
+      "group": "pocket",
+      "slot": "4",
+      "item": 1412,
+      "duration_type": 2,
+      "before": 813436,
+      "after": 813417,
+      "decrease": 19,
+      "raw68_elapsed_seconds": 18.909692457675934,
+      "original_snapshot_bound": 18
+    },
+    {
+      "group": "pocket",
+      "slot": "7",
+      "item": 1050,
+      "duration_type": 2,
+      "before": 2109436,
+      "after": 2109417,
+      "decrease": 19,
+      "raw68_elapsed_seconds": 18.909692457675934,
+      "original_snapshot_bound": 18
+    },
+    {
+      "group": "pocket",
+      "slot": "8",
+      "item": 4225,
+      "duration_type": 2,
+      "before": 727036,
+      "after": 727017,
+      "decrease": 19,
+      "raw68_elapsed_seconds": 18.909692457675934,
+      "original_snapshot_bound": 18
+    },
+    {
+      "group": "pocket",
+      "slot": "12",
+      "item": 1051,
+      "duration_type": 2,
+      "before": 2109436,
+      "after": 2109417,
+      "decrease": 19,
+      "raw68_elapsed_seconds": 18.909692457675934,
+      "original_snapshot_bound": 18
+    },
+    {
+      "group": "equipment",
+      "slot": "1",
+      "item": 9315,
+      "duration_type": 1,
+      "before": 2576457,
+      "after": 2576440,
+      "decrease": 17,
+      "raw68_elapsed_seconds": 18.909692457675934,
+      "original_snapshot_bound": 18
+    },
+    {
+      "group": "equipment",
+      "slot": "3",
+      "item": 9001,
+      "duration_type": 1,
+      "before": 2576531,
+      "after": 2576514,
+      "decrease": 17,
+      "raw68_elapsed_seconds": 18.909692457675934,
+      "original_snapshot_bound": 18
+    },
+    {
+      "group": "equipment",
+      "slot": "11",
+      "item": 9485,
+      "duration_type": 1,
+      "before": 30367,
+      "after": 30350,
+      "decrease": 17,
+      "raw68_elapsed_seconds": 18.909692457675934,
+      "original_snapshot_bound": 18
+    }
+  ],
+  "tail": {
+    "raw": [
+      {
+        "epoch": 819,
+        "received_ms": 2309081363.196375,
+        "data": "bd030afd95"
+      }
+    ],
+    "before_hp": 38331,
+    "after_hp": 38397,
+    "sse_id": 243,
+    "offline_id": 250,
+    "actual_complete_online_snapshot_after_tail": false
+  }
+}

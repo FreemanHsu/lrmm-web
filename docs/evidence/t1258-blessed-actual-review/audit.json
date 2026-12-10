@@ -1,0 +1,1087 @@
+{
+  "task": "T1258",
+  "original_status": "failed",
+  "original_failure": {
+    "type": "AssertionError",
+    "message": "Only known bounded fresh-entry timer decrease"
+  },
+  "report_sha256": "3180a49cb1dc302b8b17f78028fe5d1e833e40a1a486e5b6276f3500b0a3d813",
+  "raw_sha256": "d22b5ee2e1af0854f87b4ddaf779a1537511c67c8f3a75f563998344652498bb",
+  "source_count": 590,
+  "source_archive_sha256": "d8840e4362e6bea47651f62f76bda58cf3f092283e9b1ce774ac0194a2e07916",
+  "original_helper_sha256": "97034a41ebff635957479668c9821293439465fb25494ba8a790e02d1fa64c2e",
+  "source_drift": [],
+  "checks": {
+    "original_failed_preserved": true,
+    "all590_sources_and_lossless_archives": true,
+    "raw74_exact_hash": true,
+    "duplicate_synergy_cancelled": true,
+    "duplicate_synergy_before_resync": true,
+    "three_ordered_transactions": true,
+    "seven_unique_http200": true,
+    "body_uuid_model_unequip": true,
+    "body_uuid_model_synergy_upgrade": true,
+    "body_uuid_model_equip": true,
+    "fixed1027_actual0_87to86_24to25": true,
+    "actual9003_dynamic21_back2": true,
+    "all_business_snapshots_root_prewrite": true,
+    "original_timer_failure_reproduced": true,
+    "journal16MiB_bound": true,
+    "SSE_full_receipt_unequip": true,
+    "SSE_full_receipt_synergy_upgrade": true,
+    "SSE_full_receipt_equip": true,
+    "85_actual_before_2309063689.099625": true,
+    "85_actual_before_2309067108.763625": true,
+    "85_actual_before_2309067109.865": true,
+    "85_actual_before_2309070983.942958": true,
+    "fresh_entry_raw": true,
+    "recovery_entry_raw": true,
+    "full_raw66_BD_player_818": true,
+    "recovery66_full_owner_no_rollback": true,
+    "full_raw66_BD_player_819": true,
+    "original_owner66_BD_full_history_2309078884.994": true,
+    "recovery_auth_only_2309078884.994": true,
+    "original_owner66_BD_full_history_2309081252.499708": true,
+    "recovery_auth_only_2309081252.499708": true,
+    "recovered_failed_fullworld_identical": true,
+    "raw68_complete_inventory_exact_fresh": true,
+    "raw68_complete_inventory_exact_recovered": true,
+    "known_timer_identity_pocket0": true,
+    "timer_actual_decrement_pocket0": true,
+    "known_timer_identity_pocket3": true,
+    "timer_actual_decrement_pocket3": true,
+    "known_timer_identity_pocket4": true,
+    "timer_actual_decrement_pocket4": true,
+    "known_timer_identity_pocket7": true,
+    "timer_actual_decrement_pocket7": true,
+    "known_timer_identity_pocket8": true,
+    "timer_actual_decrement_pocket8": true,
+    "known_timer_identity_pocket12": true,
+    "timer_actual_decrement_pocket12": true,
+    "known_timer_identity_equipment1": true,
+    "timer_actual_decrement_equipment1": true,
+    "known_timer_identity_equipment3": true,
+    "timer_actual_decrement_equipment3": true,
+    "known_timer_identity_equipment11": true,
+    "timer_actual_decrement_equipment11": true,
+    "all_exact_nine_timers": true,
+    "original_timer_type_profile_bound": true,
+    "full_other_protected_assets": true,
+    "pet_full120_exact_1:0": true,
+    "pet_full_decoded_1:0": true,
+    "pet_full120_exact_1:1": true,
+    "pet_full_decoded_1:1": true,
+    "pet_full120_exact_1:2": true,
+    "pet_full_decoded_1:2": true,
+    "pet_full120_exact_1:3": true,
+    "pet_full_decoded_1:3": true,
+    "pet_full120_exact_1:4": true,
+    "pet_full_decoded_1:4": true,
+    "pet_full120_exact_1:5": true,
+    "pet_full_decoded_1:5": true,
+    "pet_full120_exact_1:6": true,
+    "pet_full_decoded_1:6": true,
+    "pet_full120_exact_1:7": true,
+    "pet_full_decoded_1:7": true,
+    "old1018_and_9004_protected": true,
+    "post_snapshot_tail_only_one_ownerBD": true,
+    "tail_applied_before_offline": true,
+    "auth_manager818_819_both1": true,
+    "independent_public_metadata_auth_progress": true,
+    "recovery_predecessor_close818": true,
+    "normal_offline820_close819": true,
+    "actual_lease_released": true,
+    "execution_runtime_lease_hash_binding": true,
+    "actual_execution_inside600second_lease": true,
+    "no_late_economic_packet": true,
+    "source_inputs_unchanged": true
+  },
+  "transaction_proofs": [
+    {
+      "kind": "unequip",
+      "receipt": {
+        "kind": "unequip",
+        "request_id": "5a8bd30b-6acb-4841-96f6-64b95cb853b6",
+        "epoch": 818,
+        "actor": 22,
+        "pocket_slot": 21,
+        "equipment_slot": 2,
+        "item": {
+          "slot": 2,
+          "item": 9003,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "status": "confirmed",
+        "inventory_observed": true,
+        "equipment_observed": true,
+        "assets_confirmed": true,
+        "stats_observed": true,
+        "assets_status": "assets_confirmed"
+      },
+      "raw": [
+        {
+          "epoch": 818,
+          "received_ms": 2309063689.099625,
+          "data": "8515012b230100080a00000000c218"
+        },
+        {
+          "epoch": 818,
+          "received_ms": 2309063706.0815,
+          "data": "bc03000034046d03cc02800285005300eb00ef0000007594520398955203000005"
+        },
+        {
+          "epoch": 818,
+          "received_ms": 2309063708.970375,
+          "data": "8b160000000200"
+        }
+      ],
+      "wear": {
+        "inventory85": [
+          {
+            "index": 0,
+            "raw": {
+              "epoch": 818,
+              "received_ms": 2309063689.099625,
+              "data": "8515012b230100080a00000000c218"
+            }
+          }
+        ],
+        "ownerBC": [
+          {
+            "index": 1,
+            "raw": {
+              "epoch": 818,
+              "received_ms": 2309063706.0815,
+              "data": "bc03000034046d03cc02800285005300eb00ef0000007594520398955203000005"
+            },
+            "stats": [
+              0,
+              1076,
+              877,
+              716,
+              640,
+              133,
+              83,
+              235,
+              239,
+              0,
+              38005,
+              850,
+              38296,
+              850
+            ],
+            "free_points": 0,
+            "budget": 5
+          }
+        ],
+        "equipment": [
+          {
+            "index": 2,
+            "raw": {
+              "epoch": 818,
+              "received_ms": 2309063708.970375,
+              "data": "8b160000000200"
+            },
+            "parsed": {
+              "opcode": 139,
+              "actor": 22,
+              "slot": 2,
+              "item": null,
+              "appearance": 0,
+              "reason": 0
+            }
+          }
+        ],
+        "ownerBD": [],
+        "player_after_raw": {
+          "entity_id": 22,
+          "name": "arlen1707",
+          "type": 0,
+          "cell": [
+            94,
+            107
+          ],
+          "level": 200,
+          "gold": 4164079835,
+          "experience": "1965490030347400",
+          "base_experience": "1965490000000000",
+          "next_experience": "2873170000000000",
+          "free_points": 0,
+          "nickname": 19,
+          "budget": 5,
+          "stats": [
+            0,
+            1076,
+            877,
+            716,
+            640,
+            133,
+            83,
+            235,
+            239,
+            0,
+            38005,
+            850,
+            38296,
+            850
+          ],
+          "color": 8569,
+          "appearance": 0,
+          "guild": {
+            "id": 0,
+            "name": "",
+            "rank": 0
+          },
+          "effects": [],
+          "hp": 38005,
+          "max_hp": 38296
+        },
+        "all14_differences": [
+          {
+            "index": 1,
+            "before": 1116,
+            "after": 1076
+          },
+          {
+            "index": 2,
+            "before": 907,
+            "after": 877
+          },
+          {
+            "index": 4,
+            "before": 705,
+            "after": 640
+          },
+          {
+            "index": 5,
+            "before": 153,
+            "after": 133
+          },
+          {
+            "index": 11,
+            "before": 915,
+            "after": 850
+          },
+          {
+            "index": 12,
+            "before": 39543,
+            "after": 38296
+          },
+          {
+            "index": 13,
+            "before": 915,
+            "after": 850
+          }
+        ],
+        "root_stat_review_required": true
+      },
+      "local_replay_sequence_only": true,
+      "actual_sse_floor_verified": false
+    },
+    {
+      "kind": "synergy_upgrade",
+      "receipt": {
+        "kind": "synergy_upgrade_item",
+        "request_id": "7debdec2-c5d2-4b7b-b3c9-1c215fc1f93d",
+        "profile_id": "blessed-synergy-upgrade-1027-v1",
+        "material_slot": 13,
+        "material": {
+          "slot": 13,
+          "item": 1027,
+          "count": 87,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 21,
+        "target": {
+          "slot": 21,
+          "item": 9003,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "status": "confirmed",
+        "expected_after": {
+          "material": {
+            "slot": 13,
+            "item": 1027,
+            "count": 86,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": {
+            "slot": 21,
+            "item": 9003,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 25
+          }
+        },
+        "observed": {
+          "material": true,
+          "target": true,
+          "result": {
+            "result": 0,
+            "target_slot": 21
+          }
+        }
+      },
+      "raw": [
+        {
+          "epoch": 818,
+          "received_ms": 2309067095.067666,
+          "data": "c4000215"
+        },
+        {
+          "epoch": 818,
+          "received_ms": 2309067108.763625,
+          "data": "850d01030456000000000000000000"
+        },
+        {
+          "epoch": 818,
+          "received_ms": 2309067109.865,
+          "data": "8515012b230100080a00000000c219"
+        }
+      ],
+      "player_after_raw": {
+        "entity_id": 22,
+        "name": "arlen1707",
+        "type": 0,
+        "cell": [
+          94,
+          107
+        ],
+        "level": 200,
+        "gold": 4164079835,
+        "experience": "1965490030347400",
+        "base_experience": "1965490000000000",
+        "next_experience": "2873170000000000",
+        "free_points": 0,
+        "nickname": 19,
+        "budget": 5,
+        "stats": [
+          0,
+          1076,
+          877,
+          716,
+          640,
+          133,
+          83,
+          235,
+          239,
+          0,
+          38069,
+          850,
+          38296,
+          850
+        ],
+        "color": 8569,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": [],
+        "hp": 38069,
+        "max_hp": 38296
+      },
+      "outcome": "upgraded",
+      "actual_sse_floor_verified": false
+    },
+    {
+      "kind": "equip",
+      "receipt": {
+        "kind": "equip",
+        "request_id": "1fb5d297-349e-4318-b782-8f67cc8efd40",
+        "epoch": 818,
+        "actor": 22,
+        "pocket_slot": 21,
+        "equipment_slot": 2,
+        "item": {
+          "slot": 21,
+          "item": 9003,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 25
+        },
+        "status": "confirmed",
+        "inventory_observed": true,
+        "equipment_observed": true,
+        "assets_confirmed": true,
+        "stats_observed": true,
+        "assets_status": "assets_confirmed"
+      },
+      "raw": [
+        {
+          "epoch": 818,
+          "received_ms": 2309070983.942958,
+          "data": "851500"
+        },
+        {
+          "epoch": 818,
+          "received_ms": 2309070996.393791,
+          "data": "bc0300005c048b03cc02c10299005300eb00ef000000f5945203779a9303000005"
+        },
+        {
+          "epoch": 818,
+          "received_ms": 2309070999.343625,
+          "data": "8a1600022b230100080a00000000c2191100"
+        },
+        {
+          "epoch": 818,
+          "received_ms": 2309071501.704666,
+          "data": "bd030a3795"
+        },
+        {
+          "epoch": 818,
+          "received_ms": 2309071503.66925,
+          "data": "bd030b6803"
+        }
+      ],
+      "wear": {
+        "inventory85": [
+          {
+            "index": 0,
+            "raw": {
+              "epoch": 818,
+              "received_ms": 2309070983.942958,
+              "data": "851500"
+            }
+          }
+        ],
+        "ownerBC": [
+          {
+            "index": 1,
+            "raw": {
+              "epoch": 818,
+              "received_ms": 2309070996.393791,
+              "data": "bc0300005c048b03cc02c10299005300eb00ef000000f5945203779a9303000005"
+            },
+            "stats": [
+              0,
+              1116,
+              907,
+              716,
+              705,
+              153,
+              83,
+              235,
+              239,
+              0,
+              38133,
+              850,
+              39543,
+              915
+            ],
+            "free_points": 0,
+            "budget": 5
+          }
+        ],
+        "equipment": [
+          {
+            "index": 2,
+            "raw": {
+              "epoch": 818,
+              "received_ms": 2309070999.343625,
+              "data": "8a1600022b230100080a00000000c2191100"
+            },
+            "parsed": {
+              "opcode": 138,
+              "actor": 22,
+              "slot": 2,
+              "item": {
+                "slot": 2,
+                "item": 9003,
+                "count": 1,
+                "option": 8,
+                "option_level": 10,
+                "duration": 0,
+                "synergy": 194,
+                "synergy_level": 25
+              },
+              "appearance": 17,
+              "reason": null
+            }
+          }
+        ],
+        "ownerBD": [
+          {
+            "index": 3,
+            "raw": {
+              "epoch": 818,
+              "received_ms": 2309071501.704666,
+              "data": "bd030a3795"
+            }
+          },
+          {
+            "index": 4,
+            "raw": {
+              "epoch": 818,
+              "received_ms": 2309071503.66925,
+              "data": "bd030b6803"
+            }
+          }
+        ],
+        "player_after_raw": {
+          "entity_id": 22,
+          "name": "arlen1707",
+          "type": 0,
+          "cell": [
+            94,
+            107
+          ],
+          "level": 200,
+          "gold": 4164079835,
+          "experience": "1965490030347400",
+          "base_experience": "1965490000000000",
+          "next_experience": "2873170000000000",
+          "free_points": 0,
+          "nickname": 19,
+          "budget": 5,
+          "stats": [
+            0,
+            1116,
+            907,
+            716,
+            705,
+            153,
+            83,
+            235,
+            239,
+            0,
+            38199,
+            872,
+            39543,
+            915
+          ],
+          "color": 8569,
+          "appearance": 17,
+          "guild": {
+            "id": 0,
+            "name": "",
+            "rank": 0
+          },
+          "effects": [],
+          "hp": 38199,
+          "max_hp": 39543
+        },
+        "all14_differences": [
+          {
+            "index": 1,
+            "before": 1076,
+            "after": 1116
+          },
+          {
+            "index": 2,
+            "before": 877,
+            "after": 907
+          },
+          {
+            "index": 4,
+            "before": 640,
+            "after": 705
+          },
+          {
+            "index": 5,
+            "before": 133,
+            "after": 153
+          },
+          {
+            "index": 10,
+            "before": 38133,
+            "after": 38199
+          },
+          {
+            "index": 11,
+            "before": 850,
+            "after": 872
+          },
+          {
+            "index": 12,
+            "before": 38296,
+            "after": 39543
+          },
+          {
+            "index": 13,
+            "before": 850,
+            "after": 915
+          }
+        ],
+        "root_stat_review_required": true
+      },
+      "local_replay_sequence_only": true,
+      "actual_sse_floor_verified": false
+    }
+  ],
+  "business_snapshot_checks": [
+    {
+      "label": "synergy_fresh",
+      "bridge_ms": 2309061946.137583
+    },
+    {
+      "label": "synergy_unequip_cancel",
+      "bridge_ms": 2309062988.149625
+    },
+    {
+      "label": "synergy_cancelled",
+      "bridge_ms": 2309063082.254666
+    },
+    {
+      "label": "synergy_before_unequip",
+      "bridge_ms": 2309063233.038666
+    },
+    {
+      "label": "synergy_unequip_result",
+      "bridge_ms": 2309064543.913625
+    },
+    {
+      "label": "synergy_unequip_confirmed",
+      "bridge_ms": 2309064543.913625
+    },
+    {
+      "label": "synergy_upgrade_cancel",
+      "bridge_ms": 2309065986.638833
+    },
+    {
+      "label": "synergy_cancelled",
+      "bridge_ms": 2309066156.351916
+    },
+    {
+      "label": "synergy_before_upgrade",
+      "bridge_ms": 2309066478.772583
+    },
+    {
+      "label": "synergy_upgrade_result",
+      "bridge_ms": 2309067587.853708
+    },
+    {
+      "label": "synergy_synergy_confirmed",
+      "bridge_ms": 2309067587.853708
+    },
+    {
+      "label": "synergy_equip_cancel",
+      "bridge_ms": 2309069463.918416
+    },
+    {
+      "label": "synergy_cancelled",
+      "bridge_ms": 2309069723.422041
+    },
+    {
+      "label": "synergy_before_equip",
+      "bridge_ms": 2309070118.33425
+    },
+    {
+      "label": "synergy_equip_result",
+      "bridge_ms": 2309072095.795833
+    },
+    {
+      "label": "synergy_equip_confirmed",
+      "bridge_ms": 2309072095.795833
+    },
+    {
+      "label": "synergy_reloaded",
+      "bridge_ms": 2309074537.241
+    },
+    {
+      "label": "synergy_before_resync",
+      "bridge_ms": 2309075245.927291
+    },
+    {
+      "label": "synergy_before_resync",
+      "bridge_ms": 2309075245.927291
+    },
+    {
+      "label": "arm_/api/equipment/unequip",
+      "bridge_ms": 2309063339.607041
+    },
+    {
+      "label": "dispatch_/api/equipment/unequip",
+      "bridge_ms": 2309063471.388583
+    },
+    {
+      "label": "arm_/api/inventory/synergy-upgrade",
+      "bridge_ms": 2309066653.293333
+    },
+    {
+      "label": "dispatch_/api/inventory/synergy-upgrade",
+      "bridge_ms": 2309066821.01575
+    },
+    {
+      "label": "arm_/api/equipment/equip",
+      "bridge_ms": 2309070383.185333
+    },
+    {
+      "label": "dispatch_/api/equipment/equip",
+      "bridge_ms": 2309070612.235
+    },
+    {
+      "label": "arm_/api/resync",
+      "bridge_ms": 2309075895.504166
+    },
+    {
+      "label": "dispatch_/api/resync",
+      "bridge_ms": 2309076113.834208
+    }
+  ],
+  "journal_window": {
+    "offset": 830982889,
+    "bytes": 7693894,
+    "sha256": "01648d918fb0b5818f8822a31920e047b0abb24e2d2c04be5453c12102a69ced",
+    "last_event_id": 250
+  },
+  "sse_receipt_ids": {
+    "unequip": [
+      105,
+      107,
+      113,
+      115
+    ],
+    "synergy_upgrade": [
+      118,
+      122
+    ],
+    "equip": [
+      125,
+      127,
+      133,
+      135
+    ]
+  },
+  "timers": [
+    {
+      "group": "pocket",
+      "slot": "0",
+      "item": 940,
+      "duration_type": 2,
+      "before": 2109435,
+      "after": 2109416,
+      "decrease": 19,
+      "raw68_elapsed_seconds": 18.909692457675934,
+      "original_snapshot_bound": 18
+    },
+    {
+      "group": "pocket",
+      "slot": "3",
+      "item": 1411,
+      "duration_type": 2,
+      "before": 813436,
+      "after": 813417,
+      "decrease": 19,
+      "raw68_elapsed_seconds": 18.909692457675934,
+      "original_snapshot_bound": 18
+    },
+    {
+      "group": "pocket",
+      "slot": "4",
+      "item": 1412,
+      "duration_type": 2,
+      "before": 813436,
+      "after": 813417,
+      "decrease": 19,
+      "raw68_elapsed_seconds": 18.909692457675934,
+      "original_snapshot_bound": 18
+    },
+    {
+      "group": "pocket",
+      "slot": "7",
+      "item": 1050,
+      "duration_type": 2,
+      "before": 2109436,
+      "after": 2109417,
+      "decrease": 19,
+      "raw68_elapsed_seconds": 18.909692457675934,
+      "original_snapshot_bound": 18
+    },
+    {
+      "group": "pocket",
+      "slot": "8",
+      "item": 4225,
+      "duration_type": 2,
+      "before": 727036,
+      "after": 727017,
+      "decrease": 19,
+      "raw68_elapsed_seconds": 18.909692457675934,
+      "original_snapshot_bound": 18
+    },
+    {
+      "group": "pocket",
+      "slot": "12",
+      "item": 1051,
+      "duration_type": 2,
+      "before": 2109436,
+      "after": 2109417,
+      "decrease": 19,
+      "raw68_elapsed_seconds": 18.909692457675934,
+      "original_snapshot_bound": 18
+    },
+    {
+      "group": "equipment",
+      "slot": "1",
+      "item": 9315,
+      "duration_type": 1,
+      "before": 2576457,
+      "after": 2576440,
+      "decrease": 17,
+      "raw68_elapsed_seconds": 18.909692457675934,
+      "original_snapshot_bound": 18
+    },
+    {
+      "group": "equipment",
+      "slot": "3",
+      "item": 9001,
+      "duration_type": 1,
+      "before": 2576531,
+      "after": 2576514,
+      "decrease": 17,
+      "raw68_elapsed_seconds": 18.909692457675934,
+      "original_snapshot_bound": 18
+    },
+    {
+      "group": "equipment",
+      "slot": "11",
+      "item": 9485,
+      "duration_type": 1,
+      "before": 30367,
+      "after": 30350,
+      "decrease": 17,
+      "raw68_elapsed_seconds": 18.909692457675934,
+      "original_snapshot_bound": 18
+    }
+  ],
+  "clock_evidence": {
+    "initial68": {
+      "epoch": 818,
+      "received_ms": 2309059403.459833,
+      "data": "681500ac0301000000fb2f200000000191215d00000000000000000002b31f06000000000000000000038305010000007c690c000000048405010000007c690c00000005121801000000000000000000066b0003000000000000000000071a0401000000fc2f2000000008811001000000fc170b000000093405010000000000000000000aaa00010000000000000000000ba20ee30300000807000000000c1b0401000000fc2f200000000d0304570000000000000000000efa035d0000000000000000000f6c030900000000000000000010a31101000000c0a800000000117d0e01000000a08c0000000012780ed603000000000000000013c9000100020100000000000014c900010004010000000000000b0163240100080a49502700c218022b230100080a00000000c2180329230100080a93502700c218042e230100080a00000000c218052f230100080a00000000c218062c230100080a00000000c219072a230100080a00000000c218082a230100080a00000000c218092d230100080a00000000c2180a2d230100080a00000000c2180b0d25010000009f7600000000"
+    },
+    "recovery68": {
+      "epoch": 819,
+      "received_ms": 2309078313.152291,
+      "data": "681500ac0301000000e82f200000000191215d00000000000000000002b31f060000000000000000000383050100000069690c0000000484050100000069690c00000005121801000000000000000000066b0003000000000000000000071a0401000000e92f2000000008811001000000e9170b000000093405010000000000000000000aaa00010000000000000000000ba20ee30300000807000000000c1b0401000000e92f200000000d0304560000000000000000000efa035d0000000000000000000f6c030900000000000000000010a31101000000c0a800000000117d0e01000000a08c0000000012780ed603000000000000000013c9000100020100000000000014c900010004010000000000000b0163240100080a38502700c218022b230100080a00000000c2190329230100080a82502700c218042e230100080a00000000c218052f230100080a00000000c218062c230100080a00000000c219072a230100080a00000000c218082a230100080a00000000c218092d230100080a00000000c2180a2d230100080a00000000c2180b0d25010000008e7600000000"
+    },
+    "raw68_elapsed_seconds": 18.909692457675934,
+    "initial_snapshot": 2309061946.137583,
+    "recovered_snapshot": 2309078884.994,
+    "snapshot_elapsed_seconds": 16.938856417179107,
+    "initial_raw68_to_snapshot_seconds": 2.542677749633789,
+    "recovery_raw68_to_snapshot_seconds": 0.5718417091369629,
+    "original_bound": 18,
+    "type1_exact_online_duration_proven": false
+  },
+  "protected_assets_after_exact_reviewed_normalization": {
+    "timers": [],
+    "vitals": [],
+    "pet_wire_changes": [],
+    "elapsed_seconds": 16.938856417179107
+  },
+  "owner_boundaries": {
+    "synergy_fresh": {
+      "epoch": 818,
+      "stats": [
+        0,
+        1116,
+        907,
+        716,
+        705,
+        153,
+        83,
+        235,
+        239,
+        0,
+        37939,
+        915,
+        39543,
+        915
+      ],
+      "hp": 37939,
+      "max_hp": 39543,
+      "budget": 5,
+      "free_points": 0,
+      "appearance": 17
+    },
+    "synergy_unequip_confirmed": {
+      "epoch": 818,
+      "stats": [
+        0,
+        1076,
+        877,
+        716,
+        640,
+        133,
+        83,
+        235,
+        239,
+        0,
+        38005,
+        850,
+        38296,
+        850
+      ],
+      "hp": 38005,
+      "max_hp": 38296,
+      "budget": 5,
+      "free_points": 0,
+      "appearance": 0
+    },
+    "synergy_synergy_confirmed": {
+      "epoch": 818,
+      "stats": [
+        0,
+        1076,
+        877,
+        716,
+        640,
+        133,
+        83,
+        235,
+        239,
+        0,
+        38069,
+        850,
+        38296,
+        850
+      ],
+      "hp": 38069,
+      "max_hp": 38296,
+      "budget": 5,
+      "free_points": 0,
+      "appearance": 0
+    },
+    "synergy_equip_confirmed": {
+      "epoch": 818,
+      "stats": [
+        0,
+        1116,
+        907,
+        716,
+        705,
+        153,
+        83,
+        235,
+        239,
+        0,
+        38199,
+        872,
+        39543,
+        915
+      ],
+      "hp": 38199,
+      "max_hp": 39543,
+      "budget": 5,
+      "free_points": 0,
+      "appearance": 17
+    },
+    "synergy_before_resync": {
+      "epoch": 818,
+      "stats": [
+        0,
+        1116,
+        907,
+        716,
+        705,
+        153,
+        83,
+        235,
+        239,
+        0,
+        38265,
+        894,
+        39543,
+        915
+      ],
+      "hp": 38265,
+      "max_hp": 39543,
+      "budget": 5,
+      "free_points": 0,
+      "appearance": 17
+    },
+    "synergy_recovered": {
+      "epoch": 819,
+      "stats": [
+        0,
+        1116,
+        907,
+        716,
+        705,
+        153,
+        83,
+        235,
+        239,
+        0,
+        38331,
+        915,
+        39543,
+        915
+      ],
+      "hp": 38331,
+      "max_hp": 39543,
+      "budget": 5,
+      "free_points": 0,
+      "appearance": 17
+    },
+    "root_failed_current": {
+      "epoch": 819,
+      "stats": [
+        0,
+        1116,
+        907,
+        716,
+        705,
+        153,
+        83,
+        235,
+        239,
+        0,
+        38331,
+        915,
+        39543,
+        915
+      ],
+      "hp": 38331,
+      "max_hp": 39543,
+      "budget": 5,
+      "free_points": 0,
+      "appearance": 17
+    }
+  },
+  "close_tail": {
+    "raw": [
+      {
+        "epoch": 819,
+        "received_ms": 2309081363.196375,
+        "data": "bd030afd95"
+      }
+    ],
+    "before_hp": 38331,
+    "after_hp": 38397,
+    "sse_id": 243,
+    "offline_id": 250,
+    "actual_complete_online_snapshot_after_tail": false
+  },
+  "zone_protocol_send_metadata": {
+    "100": 2,
+    "105": 2
+  },
+  "conclusion": "Original failed preserved. Three actual operations confirmed; nine exact timer decreases explain original snapshot-clock rejection. Remaining protected assets and owner raw lifecycle verified within captured boundaries; no new SQL/effect/Windows/vital-debt claim."
+}

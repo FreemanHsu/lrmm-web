@@ -1,0 +1,1186 @@
+[
+  {
+    "id": 5,
+    "type": "phase",
+    "bridge_ms": 2309058711.876791,
+    "epoch": 818,
+    "phase": "login",
+    "retry": 0
+  },
+  {
+    "id": 7,
+    "type": "protocol",
+    "bridge_ms": 2309058714.790083,
+    "epoch": 818,
+    "direction": "send",
+    "role": "login",
+    "opcode": 10,
+    "bytes": 5
+  },
+  {
+    "id": 8,
+    "type": "protocol",
+    "bridge_ms": 2309058725.3805,
+    "epoch": 818,
+    "direction": "receive",
+    "role": "login",
+    "opcode": 11,
+    "bytes": 1
+  },
+  {
+    "id": 9,
+    "type": "protocol",
+    "bridge_ms": 2309058725.663333,
+    "epoch": 818,
+    "direction": "send",
+    "role": "login",
+    "opcode": 21,
+    "bytes": 55
+  },
+  {
+    "id": 10,
+    "type": "protocol",
+    "bridge_ms": 2309058760.765208,
+    "epoch": 818,
+    "direction": "receive",
+    "role": "login",
+    "opcode": 22,
+    "bytes": 41
+  },
+  {
+    "id": 11,
+    "type": "protocol",
+    "bridge_ms": 2309058761.082583,
+    "epoch": 818,
+    "direction": "send",
+    "role": "login",
+    "opcode": 27,
+    "bytes": 2
+  },
+  {
+    "id": 12,
+    "type": "protocol",
+    "bridge_ms": 2309058764.644,
+    "epoch": 818,
+    "direction": "receive",
+    "role": "login",
+    "opcode": 28,
+    "bytes": 9
+  },
+  {
+    "id": 17,
+    "type": "phase",
+    "bridge_ms": 2309058765.380875,
+    "epoch": 818,
+    "phase": "characters",
+    "retry": 0
+  },
+  {
+    "id": 18,
+    "type": "protocol",
+    "bridge_ms": 2309058765.983916,
+    "epoch": 818,
+    "direction": "send",
+    "role": "manager",
+    "opcode": 0,
+    "bytes": 45
+  },
+  {
+    "id": 19,
+    "type": "protocol",
+    "bridge_ms": 2309058815.225041,
+    "epoch": 818,
+    "direction": "receive",
+    "role": "manager",
+    "opcode": 7,
+    "bytes": 7
+  },
+  {
+    "id": 20,
+    "type": "protocol",
+    "bridge_ms": 2309058850.726833,
+    "epoch": 818,
+    "direction": "receive",
+    "role": "manager",
+    "opcode": 0,
+    "bytes": 2
+  },
+  {
+    "id": 21,
+    "type": "login_status",
+    "bridge_ms": 2309058850.993791,
+    "epoch": 818,
+    "stage": "manager_auth",
+    "shape": "valid",
+    "result": 1
+  },
+  {
+    "id": 22,
+    "type": "protocol",
+    "bridge_ms": 2309058851.100875,
+    "epoch": 818,
+    "direction": "send",
+    "role": "manager",
+    "opcode": 2,
+    "bytes": 1
+  },
+  {
+    "id": 23,
+    "type": "protocol",
+    "bridge_ms": 2309058905.327958,
+    "epoch": 818,
+    "direction": "receive",
+    "role": "manager",
+    "opcode": 2,
+    "bytes": 82
+  },
+  {
+    "id": 28,
+    "type": "phase",
+    "bridge_ms": 2309058906.585041,
+    "epoch": 818,
+    "phase": "selecting",
+    "retry": 0
+  },
+  {
+    "id": 30,
+    "type": "protocol",
+    "bridge_ms": 2309058923.862416,
+    "epoch": 818,
+    "direction": "receive",
+    "role": "manager",
+    "opcode": 9,
+    "bytes": 5
+  },
+  {
+    "id": 32,
+    "type": "protocol",
+    "bridge_ms": 2309059207.162041,
+    "epoch": 818,
+    "direction": "send",
+    "role": "manager",
+    "opcode": 6,
+    "bytes": 15
+  },
+  {
+    "id": 33,
+    "type": "protocol",
+    "bridge_ms": 2309059237.849541,
+    "epoch": 818,
+    "direction": "receive",
+    "role": "manager",
+    "opcode": 6,
+    "bytes": 13
+  },
+  {
+    "id": 39,
+    "type": "phase",
+    "bridge_ms": 2309059238.9445,
+    "epoch": 818,
+    "phase": "entering",
+    "retry": 0
+  },
+  {
+    "id": 40,
+    "type": "protocol",
+    "bridge_ms": 2309059252.64475,
+    "epoch": 818,
+    "direction": "receive",
+    "role": "zone",
+    "opcode": 101,
+    "bytes": 1
+  },
+  {
+    "id": 41,
+    "type": "protocol",
+    "bridge_ms": 2309059252.9495,
+    "epoch": 818,
+    "direction": "send",
+    "role": "zone",
+    "opcode": 100,
+    "bytes": 22
+  },
+  {
+    "id": 42,
+    "type": "protocol",
+    "bridge_ms": 2309059358.225333,
+    "epoch": 818,
+    "direction": "receive",
+    "role": "zone",
+    "opcode": 102,
+    "bytes": 120
+  },
+  {
+    "id": 75,
+    "type": "protocol",
+    "bridge_ms": 2309059406.714875,
+    "epoch": 818,
+    "direction": "send",
+    "role": "zone",
+    "opcode": 105,
+    "bytes": 1
+  },
+  {
+    "id": 77,
+    "type": "phase",
+    "bridge_ms": 2309059410.792333,
+    "epoch": 818,
+    "phase": "online",
+    "retry": 0
+  },
+  {
+    "id": 103,
+    "type": "vitals",
+    "bridge_ms": 2309059600.860791,
+    "epoch": 818,
+    "actor_kind": 3,
+    "index": 10,
+    "value": 37939,
+    "entity_id": null
+  },
+  {
+    "id": 104,
+    "type": "vitals",
+    "bridge_ms": 2309062459.231375,
+    "epoch": 818,
+    "actor_kind": 3,
+    "index": 10,
+    "value": 38005,
+    "entity_id": null
+  },
+  {
+    "id": 105,
+    "type": "equipment_operation",
+    "bridge_ms": 2309063655.01475,
+    "epoch": 818,
+    "operation": {
+      "kind": "unequip",
+      "request_id": "5a8bd30b-6acb-4841-96f6-64b95cb853b6",
+      "epoch": 818,
+      "actor": 22,
+      "pocket_slot": 21,
+      "equipment_slot": 2,
+      "item": {
+        "slot": 2,
+        "item": 9003,
+        "count": 1,
+        "option": 8,
+        "option_level": 10,
+        "duration": 0,
+        "synergy": 194,
+        "synergy_level": 24
+      },
+      "status": "pending",
+      "inventory_observed": false,
+      "equipment_observed": false,
+      "assets_confirmed": false,
+      "stats_observed": false,
+      "assets_status": "pending"
+    }
+  },
+  {
+    "id": 106,
+    "type": "inventory_delta",
+    "bridge_ms": 2309063689.504291,
+    "epoch": 818,
+    "slot": 21,
+    "item": {
+      "slot": 21,
+      "item": 9003,
+      "count": 1,
+      "option": 8,
+      "option_level": 10,
+      "duration": 0,
+      "synergy": 194,
+      "synergy_level": 24
+    },
+    "before": null
+  },
+  {
+    "id": 107,
+    "type": "equipment_operation",
+    "bridge_ms": 2309063690.722291,
+    "epoch": 818,
+    "operation": {
+      "kind": "unequip",
+      "request_id": "5a8bd30b-6acb-4841-96f6-64b95cb853b6",
+      "epoch": 818,
+      "actor": 22,
+      "pocket_slot": 21,
+      "equipment_slot": 2,
+      "item": {
+        "slot": 2,
+        "item": 9003,
+        "count": 1,
+        "option": 8,
+        "option_level": 10,
+        "duration": 0,
+        "synergy": 194,
+        "synergy_level": 24
+      },
+      "status": "pending",
+      "inventory_observed": true,
+      "equipment_observed": false,
+      "assets_confirmed": false,
+      "stats_observed": false,
+      "assets_status": "pending"
+    }
+  },
+  {
+    "id": 109,
+    "type": "player_stats",
+    "bridge_ms": 2309063706.538166,
+    "epoch": 818,
+    "actor_kind": 3,
+    "received_ms": 2309063706.0815,
+    "stats": [
+      0,
+      1076,
+      877,
+      716,
+      640,
+      133,
+      83,
+      235,
+      239,
+      0,
+      38005,
+      850,
+      38296,
+      850
+    ],
+    "free_points": 0,
+    "budget": 5,
+    "hp": 38005,
+    "max_hp": 38296
+  },
+  {
+    "id": 110,
+    "type": "speed",
+    "bridge_ms": 2309063706.623625,
+    "epoch": 818,
+    "slot": 0,
+    "budget": 5
+  },
+  {
+    "id": 111,
+    "type": "vitals",
+    "bridge_ms": 2309063706.683333,
+    "epoch": 818,
+    "actor_kind": 3,
+    "index": 10,
+    "value": 38005,
+    "entity_id": null
+  },
+  {
+    "id": 112,
+    "type": "vitals",
+    "bridge_ms": 2309063706.735166,
+    "epoch": 818,
+    "actor_kind": 3,
+    "index": 12,
+    "value": 38296,
+    "entity_id": null
+  },
+  {
+    "id": 113,
+    "type": "equipment_operation",
+    "bridge_ms": 2309063707.867083,
+    "epoch": 818,
+    "operation": {
+      "kind": "unequip",
+      "request_id": "5a8bd30b-6acb-4841-96f6-64b95cb853b6",
+      "epoch": 818,
+      "actor": 22,
+      "pocket_slot": 21,
+      "equipment_slot": 2,
+      "item": {
+        "slot": 2,
+        "item": 9003,
+        "count": 1,
+        "option": 8,
+        "option_level": 10,
+        "duration": 0,
+        "synergy": 194,
+        "synergy_level": 24
+      },
+      "status": "pending",
+      "inventory_observed": true,
+      "equipment_observed": false,
+      "assets_confirmed": false,
+      "stats_observed": true,
+      "assets_status": "pending"
+    }
+  },
+  {
+    "id": 114,
+    "type": "equipment_delta",
+    "bridge_ms": 2309063709.232583,
+    "epoch": 818,
+    "scope": "own",
+    "key": null,
+    "received_ms": 2309063708.970375,
+    "opcode": 139,
+    "actor": 22,
+    "slot": 2,
+    "item": null,
+    "appearance": 0,
+    "reason": 0
+  },
+  {
+    "id": 115,
+    "type": "equipment_operation",
+    "bridge_ms": 2309063710.507666,
+    "epoch": 818,
+    "operation": {
+      "kind": "unequip",
+      "request_id": "5a8bd30b-6acb-4841-96f6-64b95cb853b6",
+      "epoch": 818,
+      "actor": 22,
+      "pocket_slot": 21,
+      "equipment_slot": 2,
+      "item": {
+        "slot": 2,
+        "item": 9003,
+        "count": 1,
+        "option": 8,
+        "option_level": 10,
+        "duration": 0,
+        "synergy": 194,
+        "synergy_level": 24
+      },
+      "status": "confirmed",
+      "inventory_observed": true,
+      "equipment_observed": true,
+      "assets_confirmed": true,
+      "stats_observed": true,
+      "assets_status": "assets_confirmed"
+    }
+  },
+  {
+    "id": 117,
+    "type": "vitals",
+    "bridge_ms": 2309065463.375625,
+    "epoch": 818,
+    "actor_kind": 3,
+    "index": 10,
+    "value": 38069,
+    "entity_id": null
+  },
+  {
+    "id": 118,
+    "type": "inventory_operation",
+    "bridge_ms": 2309067063.640333,
+    "epoch": 818,
+    "operation": {
+      "kind": "synergy_upgrade_item",
+      "request_id": "7debdec2-c5d2-4b7b-b3c9-1c215fc1f93d",
+      "profile_id": "blessed-synergy-upgrade-1027-v1",
+      "material_slot": 13,
+      "material": {
+        "slot": 13,
+        "item": 1027,
+        "count": 87,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "target_slot": 21,
+      "target": {
+        "slot": 21,
+        "item": 9003,
+        "count": 1,
+        "option": 8,
+        "option_level": 10,
+        "duration": 0,
+        "synergy": 194,
+        "synergy_level": 24
+      },
+      "status": "pending",
+      "expected_after": {
+        "material": {
+          "slot": 13,
+          "item": 1027,
+          "count": 86,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target": null
+      },
+      "observed": {
+        "material": false,
+        "target": false,
+        "result": null
+      }
+    }
+  },
+  {
+    "id": 120,
+    "type": "inventory_delta",
+    "bridge_ms": 2309067109.059375,
+    "epoch": 818,
+    "slot": 13,
+    "item": {
+      "slot": 13,
+      "item": 1027,
+      "count": 86,
+      "option": 0,
+      "option_level": 0,
+      "duration": 0,
+      "synergy": 0,
+      "synergy_level": 0
+    },
+    "before": {
+      "slot": 13,
+      "item": 1027,
+      "count": 87,
+      "option": 0,
+      "option_level": 0,
+      "duration": 0,
+      "synergy": 0,
+      "synergy_level": 0
+    }
+  },
+  {
+    "id": 121,
+    "type": "inventory_delta",
+    "bridge_ms": 2309067110.277125,
+    "epoch": 818,
+    "slot": 21,
+    "item": {
+      "slot": 21,
+      "item": 9003,
+      "count": 1,
+      "option": 8,
+      "option_level": 10,
+      "duration": 0,
+      "synergy": 194,
+      "synergy_level": 25
+    },
+    "before": {
+      "slot": 21,
+      "item": 9003,
+      "count": 1,
+      "option": 8,
+      "option_level": 10,
+      "duration": 0,
+      "synergy": 194,
+      "synergy_level": 24
+    }
+  },
+  {
+    "id": 122,
+    "type": "inventory_operation",
+    "bridge_ms": 2309067110.541166,
+    "epoch": 818,
+    "operation": {
+      "kind": "synergy_upgrade_item",
+      "request_id": "7debdec2-c5d2-4b7b-b3c9-1c215fc1f93d",
+      "profile_id": "blessed-synergy-upgrade-1027-v1",
+      "material_slot": 13,
+      "material": {
+        "slot": 13,
+        "item": 1027,
+        "count": 87,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "target_slot": 21,
+      "target": {
+        "slot": 21,
+        "item": 9003,
+        "count": 1,
+        "option": 8,
+        "option_level": 10,
+        "duration": 0,
+        "synergy": 194,
+        "synergy_level": 24
+      },
+      "status": "confirmed",
+      "expected_after": {
+        "material": {
+          "slot": 13,
+          "item": 1027,
+          "count": 86,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target": {
+          "slot": 21,
+          "item": 9003,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 25
+        }
+      },
+      "observed": {
+        "material": true,
+        "target": true,
+        "result": {
+          "result": 0,
+          "target_slot": 21
+        }
+      }
+    }
+  },
+  {
+    "id": 124,
+    "type": "vitals",
+    "bridge_ms": 2309068480.916333,
+    "epoch": 818,
+    "actor_kind": 3,
+    "index": 10,
+    "value": 38133,
+    "entity_id": null
+  },
+  {
+    "id": 125,
+    "type": "equipment_operation",
+    "bridge_ms": 2309070944.241625,
+    "epoch": 818,
+    "operation": {
+      "kind": "equip",
+      "request_id": "1fb5d297-349e-4318-b782-8f67cc8efd40",
+      "epoch": 818,
+      "actor": 22,
+      "pocket_slot": 21,
+      "equipment_slot": 2,
+      "item": {
+        "slot": 21,
+        "item": 9003,
+        "count": 1,
+        "option": 8,
+        "option_level": 10,
+        "duration": 0,
+        "synergy": 194,
+        "synergy_level": 25
+      },
+      "status": "pending",
+      "inventory_observed": false,
+      "equipment_observed": false,
+      "assets_confirmed": false,
+      "stats_observed": false,
+      "assets_status": "pending"
+    }
+  },
+  {
+    "id": 126,
+    "type": "inventory_delta",
+    "bridge_ms": 2309070984.38725,
+    "epoch": 818,
+    "slot": 21,
+    "item": null,
+    "before": {
+      "slot": 21,
+      "item": 9003,
+      "count": 1,
+      "option": 8,
+      "option_level": 10,
+      "duration": 0,
+      "synergy": 194,
+      "synergy_level": 25
+    }
+  },
+  {
+    "id": 127,
+    "type": "equipment_operation",
+    "bridge_ms": 2309070985.568208,
+    "epoch": 818,
+    "operation": {
+      "kind": "equip",
+      "request_id": "1fb5d297-349e-4318-b782-8f67cc8efd40",
+      "epoch": 818,
+      "actor": 22,
+      "pocket_slot": 21,
+      "equipment_slot": 2,
+      "item": {
+        "slot": 21,
+        "item": 9003,
+        "count": 1,
+        "option": 8,
+        "option_level": 10,
+        "duration": 0,
+        "synergy": 194,
+        "synergy_level": 25
+      },
+      "status": "pending",
+      "inventory_observed": true,
+      "equipment_observed": false,
+      "assets_confirmed": false,
+      "stats_observed": false,
+      "assets_status": "pending"
+    }
+  },
+  {
+    "id": 129,
+    "type": "player_stats",
+    "bridge_ms": 2309070996.831041,
+    "epoch": 818,
+    "actor_kind": 3,
+    "received_ms": 2309070996.393791,
+    "stats": [
+      0,
+      1116,
+      907,
+      716,
+      705,
+      153,
+      83,
+      235,
+      239,
+      0,
+      38133,
+      850,
+      39543,
+      915
+    ],
+    "free_points": 0,
+    "budget": 5,
+    "hp": 38133,
+    "max_hp": 39543
+  },
+  {
+    "id": 130,
+    "type": "speed",
+    "bridge_ms": 2309070996.941166,
+    "epoch": 818,
+    "slot": 0,
+    "budget": 5
+  },
+  {
+    "id": 131,
+    "type": "vitals",
+    "bridge_ms": 2309070997.00525,
+    "epoch": 818,
+    "actor_kind": 3,
+    "index": 10,
+    "value": 38133,
+    "entity_id": null
+  },
+  {
+    "id": 132,
+    "type": "vitals",
+    "bridge_ms": 2309070997.059208,
+    "epoch": 818,
+    "actor_kind": 3,
+    "index": 12,
+    "value": 39543,
+    "entity_id": null
+  },
+  {
+    "id": 133,
+    "type": "equipment_operation",
+    "bridge_ms": 2309070998.220625,
+    "epoch": 818,
+    "operation": {
+      "kind": "equip",
+      "request_id": "1fb5d297-349e-4318-b782-8f67cc8efd40",
+      "epoch": 818,
+      "actor": 22,
+      "pocket_slot": 21,
+      "equipment_slot": 2,
+      "item": {
+        "slot": 21,
+        "item": 9003,
+        "count": 1,
+        "option": 8,
+        "option_level": 10,
+        "duration": 0,
+        "synergy": 194,
+        "synergy_level": 25
+      },
+      "status": "pending",
+      "inventory_observed": true,
+      "equipment_observed": false,
+      "assets_confirmed": false,
+      "stats_observed": true,
+      "assets_status": "pending"
+    }
+  },
+  {
+    "id": 134,
+    "type": "equipment_delta",
+    "bridge_ms": 2309070999.615833,
+    "epoch": 818,
+    "scope": "own",
+    "key": null,
+    "received_ms": 2309070999.343625,
+    "opcode": 138,
+    "actor": 22,
+    "slot": 2,
+    "item": {
+      "slot": 2,
+      "item": 9003,
+      "count": 1,
+      "option": 8,
+      "option_level": 10,
+      "duration": 0,
+      "synergy": 194,
+      "synergy_level": 25
+    },
+    "appearance": 17,
+    "reason": null
+  },
+  {
+    "id": 135,
+    "type": "equipment_operation",
+    "bridge_ms": 2309071000.778625,
+    "epoch": 818,
+    "operation": {
+      "kind": "equip",
+      "request_id": "1fb5d297-349e-4318-b782-8f67cc8efd40",
+      "epoch": 818,
+      "actor": 22,
+      "pocket_slot": 21,
+      "equipment_slot": 2,
+      "item": {
+        "slot": 21,
+        "item": 9003,
+        "count": 1,
+        "option": 8,
+        "option_level": 10,
+        "duration": 0,
+        "synergy": 194,
+        "synergy_level": 25
+      },
+      "status": "confirmed",
+      "inventory_observed": true,
+      "equipment_observed": true,
+      "assets_confirmed": true,
+      "stats_observed": true,
+      "assets_status": "assets_confirmed"
+    }
+  },
+  {
+    "id": 137,
+    "type": "vitals",
+    "bridge_ms": 2309071502.081666,
+    "epoch": 818,
+    "actor_kind": 3,
+    "index": 10,
+    "value": 38199,
+    "entity_id": null
+  },
+  {
+    "id": 138,
+    "type": "vitals",
+    "bridge_ms": 2309071503.986291,
+    "epoch": 818,
+    "actor_kind": 3,
+    "index": 11,
+    "value": 872,
+    "entity_id": null
+  },
+  {
+    "id": 139,
+    "type": "vitals",
+    "bridge_ms": 2309074529.32125,
+    "epoch": 818,
+    "actor_kind": 3,
+    "index": 10,
+    "value": 38265,
+    "entity_id": null
+  },
+  {
+    "id": 140,
+    "type": "vitals",
+    "bridge_ms": 2309074531.063375,
+    "epoch": 818,
+    "actor_kind": 3,
+    "index": 11,
+    "value": 894,
+    "entity_id": null
+  },
+  {
+    "id": 147,
+    "type": "phase",
+    "bridge_ms": 2309076512.612375,
+    "epoch": 818,
+    "phase": "reconnecting",
+    "retry": 0,
+    "reason": "Requested authoritative position resync"
+  },
+  {
+    "id": 152,
+    "type": "phase",
+    "bridge_ms": 2309076513.630291,
+    "epoch": 818,
+    "phase": "reconnecting",
+    "retry": 1,
+    "reason": "IncompleteReadError",
+    "attempt": 1
+  },
+  {
+    "id": 157,
+    "type": "phase",
+    "bridge_ms": 2309077555.352875,
+    "epoch": 819,
+    "phase": "login",
+    "retry": 1
+  },
+  {
+    "id": 158,
+    "type": "protocol",
+    "bridge_ms": 2309077555.946041,
+    "epoch": 819,
+    "direction": "send",
+    "role": "login",
+    "opcode": 10,
+    "bytes": 5
+  },
+  {
+    "id": 159,
+    "type": "protocol",
+    "bridge_ms": 2309077571.787875,
+    "epoch": 819,
+    "direction": "receive",
+    "role": "login",
+    "opcode": 11,
+    "bytes": 1
+  },
+  {
+    "id": 160,
+    "type": "protocol",
+    "bridge_ms": 2309077572.093916,
+    "epoch": 819,
+    "direction": "send",
+    "role": "login",
+    "opcode": 21,
+    "bytes": 55
+  },
+  {
+    "id": 161,
+    "type": "protocol",
+    "bridge_ms": 2309077607.503958,
+    "epoch": 819,
+    "direction": "receive",
+    "role": "login",
+    "opcode": 22,
+    "bytes": 41
+  },
+  {
+    "id": 162,
+    "type": "protocol",
+    "bridge_ms": 2309077607.823583,
+    "epoch": 819,
+    "direction": "send",
+    "role": "login",
+    "opcode": 27,
+    "bytes": 2
+  },
+  {
+    "id": 163,
+    "type": "protocol",
+    "bridge_ms": 2309077611.547833,
+    "epoch": 819,
+    "direction": "receive",
+    "role": "login",
+    "opcode": 28,
+    "bytes": 9
+  },
+  {
+    "id": 168,
+    "type": "phase",
+    "bridge_ms": 2309077612.475666,
+    "epoch": 819,
+    "phase": "characters",
+    "retry": 1
+  },
+  {
+    "id": 169,
+    "type": "protocol",
+    "bridge_ms": 2309077613.046416,
+    "epoch": 819,
+    "direction": "send",
+    "role": "manager",
+    "opcode": 0,
+    "bytes": 45
+  },
+  {
+    "id": 170,
+    "type": "protocol",
+    "bridge_ms": 2309077670.431416,
+    "epoch": 819,
+    "direction": "receive",
+    "role": "manager",
+    "opcode": 7,
+    "bytes": 7
+  },
+  {
+    "id": 171,
+    "type": "protocol",
+    "bridge_ms": 2309077679.806666,
+    "epoch": 819,
+    "direction": "receive",
+    "role": "manager",
+    "opcode": 0,
+    "bytes": 2
+  },
+  {
+    "id": 172,
+    "type": "login_status",
+    "bridge_ms": 2309077680.0155,
+    "epoch": 819,
+    "stage": "manager_auth",
+    "shape": "valid",
+    "result": 1
+  },
+  {
+    "id": 173,
+    "type": "protocol",
+    "bridge_ms": 2309077680.117916,
+    "epoch": 819,
+    "direction": "send",
+    "role": "manager",
+    "opcode": 2,
+    "bytes": 1
+  },
+  {
+    "id": 174,
+    "type": "protocol",
+    "bridge_ms": 2309077697.643875,
+    "epoch": 819,
+    "direction": "receive",
+    "role": "manager",
+    "opcode": 2,
+    "bytes": 82
+  },
+  {
+    "id": 175,
+    "type": "protocol",
+    "bridge_ms": 2309077698.396583,
+    "epoch": 819,
+    "direction": "send",
+    "role": "manager",
+    "opcode": 6,
+    "bytes": 15
+  },
+  {
+    "id": 176,
+    "type": "protocol",
+    "bridge_ms": 2309077701.661041,
+    "epoch": 819,
+    "direction": "receive",
+    "role": "manager",
+    "opcode": 9,
+    "bytes": 5
+  },
+  {
+    "id": 177,
+    "type": "protocol",
+    "bridge_ms": 2309077733.454541,
+    "epoch": 819,
+    "direction": "receive",
+    "role": "manager",
+    "opcode": 6,
+    "bytes": 13
+  },
+  {
+    "id": 182,
+    "type": "phase",
+    "bridge_ms": 2309077734.367375,
+    "epoch": 819,
+    "phase": "entering",
+    "retry": 1
+  },
+  {
+    "id": 183,
+    "type": "protocol",
+    "bridge_ms": 2309077761.572708,
+    "epoch": 819,
+    "direction": "receive",
+    "role": "zone",
+    "opcode": 101,
+    "bytes": 1
+  },
+  {
+    "id": 184,
+    "type": "protocol",
+    "bridge_ms": 2309077761.923375,
+    "epoch": 819,
+    "direction": "send",
+    "role": "zone",
+    "opcode": 100,
+    "bytes": 22
+  },
+  {
+    "id": 185,
+    "type": "protocol",
+    "bridge_ms": 2309078267.976916,
+    "epoch": 819,
+    "direction": "receive",
+    "role": "zone",
+    "opcode": 102,
+    "bytes": 120
+  },
+  {
+    "id": 213,
+    "type": "protocol",
+    "bridge_ms": 2309078315.8615,
+    "epoch": 819,
+    "direction": "send",
+    "role": "zone",
+    "opcode": 105,
+    "bytes": 1
+  },
+  {
+    "id": 215,
+    "type": "phase",
+    "bridge_ms": 2309078319.788666,
+    "epoch": 819,
+    "phase": "online",
+    "retry": 1
+  },
+  {
+    "id": 241,
+    "type": "vitals",
+    "bridge_ms": 2309078502.698875,
+    "epoch": 819,
+    "actor_kind": 3,
+    "index": 10,
+    "value": 38331,
+    "entity_id": null
+  },
+  {
+    "id": 242,
+    "type": "vitals",
+    "bridge_ms": 2309078504.02325,
+    "epoch": 819,
+    "actor_kind": 3,
+    "index": 11,
+    "value": 915,
+    "entity_id": null
+  },
+  {
+    "id": 243,
+    "type": "vitals",
+    "bridge_ms": 2309081363.553791,
+    "epoch": 819,
+    "actor_kind": 3,
+    "index": 10,
+    "value": 38397,
+    "entity_id": null
+  },
+  {
+    "id": 250,
+    "type": "phase",
+    "bridge_ms": 2309081868.119291,
+    "epoch": 820,
+    "phase": "offline",
+    "retry": 1
+  }
+]

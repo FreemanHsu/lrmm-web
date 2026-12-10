@@ -1,0 +1,3 @@
+expectation-01.log: original-source import failed because static gateway/cipher-table.json was not extracted.
+An attempted exact archive member lookup then raised KeyError: "filename 'gateway/cipher-table.json' not found"; expectation-02.log retained the repeated import failure. The archive has no such member, and the report's 590 source map does not include that table.
+The table was obtained as the exact tracked git blob at actual report.source_commit d7289477f951a47f226bbbc2aaab1ea45dba0682, checked byte-equal to the current tracked table, and independently pinned in protocol-table-provenance.json. No secrets/configuration or live transport were read/invoked. expectation-03.log then passed original receipt replay. No original logs were overwritten.
