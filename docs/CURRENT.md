@@ -4,9 +4,10 @@
 
 ## 操作权与本机运行
 
-**当前无操作权持有者。** T1201 acquire01/prepared01及T1215保存/T1221配置只读console均正常关闭且租约released，最后fresh核验offline811/last_close810（login/manager/zone完整）、world/pending为空、无地图连接。子agent无实服权限；新操作须重新核实际来源/使用者/代码/现场，不沿用PID/epoch。
+**当前操作权：root，T1227首次普通1018有限流程，slot0/arlen1707。** 角色尚未登录，准备记录var/t1227-actual01-runtime.json及lease-active.json为执行前像；唯一脱9004→单次1018→实际后像穿回→硬刷新→一次完成态恢复→正常自有关闭。最多600秒，零移动/购买/回城/宠物动作，任何未知停止业务并只做已证归属清理；当前自有网关fresh offline812/无角色连接。子agent均停止且无实服权限。结束需正常关闭、全资产原包根审和租约released。
 
-T1199自有回环网关session79871、网关14995/SSH14994，加载eb73db8c，仅127.0.0.1:18800；212后端、274缓存及manifest、36HTTP核同，五强化profiles875/311/319/876/877。旧T1169 session79305已正常结束。启动/关闭/指纹证据 `evidence/t1199-deployment`。T1217后端及网页现已在磁盘接入1018，但仍未重载；T1221已明确记录旧加载/新磁盘差异，不把磁盘实现当作已部署。未再次启停服务。
+
+T1227新自有回环网关session27787、网关29952/SSH29951，加载c6877865，仅127.0.0.1:18800；214后端、274缓存与manifest、37HTTP核同，五旧强化profiles保留，独立1018能力已实际加载。旧T1199 session79871经fresh核无使用者/完整offline811后正常Ctrl-C退出，旧PID已消失、五端口空闲后才启动。新offline812/last_closeNone、world/pending空、无地图连接；见evidence/t1227-deployment。此为部署核验，尚无游戏POST或新角色资产变化。
 
 ## 最新实际角色前像
 
