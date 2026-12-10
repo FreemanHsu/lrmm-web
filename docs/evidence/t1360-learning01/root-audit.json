@@ -1,0 +1,28 @@
+{
+  "status": "root_single3_actual_verified",
+  "report_sha256": "61c5a04b3dfb393eb79e18e32d2eca5d61571e8e996b32d71e43321c69427baa",
+  "raw_sha256": "34c356a23fb382d145258442866bcda0b9c6f28b64d698512f7cfe2c56d81762",
+  "source_count": 581,
+  "execution_source_archive_sha256": "03cfad9a0deddb899306deeaae02b0be72958e0b0c1e74370332167a8e893e2c",
+  "raw_count": 70,
+  "request_count": 11,
+  "fresh_epoch": 848,
+  "recovered_epoch": 849,
+  "offline_epoch": 850,
+  "gold_before": 7986824,
+  "gold_after": 7982824,
+  "sp_unchanged": 8,
+  "new_skill": {
+    "skill": 3,
+    "level": 0,
+    "allocated_sp": 0
+  },
+  "normal_close_verified": true,
+  "one_learning": true,
+  "hard_refresh_no_replay": true,
+  "recovery_no_replay": true,
+  "complete_six_pocket_assets": true,
+  "close_tail_empty": true,
+  "selected_save": "not_yet_observed",
+  "active_pet_vital_fixed": false
+}

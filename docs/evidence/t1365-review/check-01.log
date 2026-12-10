@@ -1,0 +1,7 @@
+{
+  "status": "finite_static_checks_passed",
+  "check_groups": 13,
+  "wrapper_sha256": "ccc732a3e37f9ba249a91814c531561809e62ae430c0075d59fa1dc3402394e3",
+  "SQLs": 0,
+  "network_calls": 0
+}

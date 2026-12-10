@@ -1,0 +1,42 @@
+{
+  "var/t1362/audit.json": {
+    "bytes": 4623,
+    "sha256": "dc0cbbdc36925759dce94e0c583681e8bcc38937f7f5760300fc080b6e1d9642"
+  },
+  "var/t1362/audit.py": {
+    "bytes": 10303,
+    "sha256": "e0704d15060e44f5c6984122d1ea1748873740efefcda134bd3dc20d522fe0ec"
+  },
+  "var/t1362/REVIEW.md": {
+    "bytes": 4822,
+    "sha256": "30444f4609ebfe745c57666c98214737159547de1d1c3dd12f63586068f95114"
+  },
+  "var/t1362/audit-01.log": {
+    "bytes": 218,
+    "sha256": "1d9816068cb3dc2e2ae3a8620f07b8152f28f5a6cedd885412f780b2b4ec770a"
+  },
+  "var/t1362/audit-03.log": {
+    "bytes": 269,
+    "sha256": "085fe413978320913dfb72a268f9561a4649960d8f5c9c63c6f97efcdf7c6f6c"
+  },
+  "var/t1362/audit-first.py": {
+    "bytes": 9413,
+    "sha256": "fc22d2a99284be3d582d87ea11a7cb7c883e40141f3afb24f961f9a9c02c054f"
+  },
+  "var/t1362/audit-02.log": {
+    "bytes": 269,
+    "sha256": "085fe413978320913dfb72a268f9561a4649960d8f5c9c63c6f97efcdf7c6f6c"
+  },
+  "var/t1360_audit_failed01.py": {
+    "bytes": 4520,
+    "sha256": "889c84d2db11e678fa3fc030b127166b8402df10c3f7d1476fb628ec3a1cdca9"
+  },
+  "var/t1360-audit01.log": {
+    "bytes": 446,
+    "sha256": "cf3dabc50890cbd1f8c858f4d0c1c738789d2c537aa305d6fdf9ef24bcda18c9"
+  },
+  "var/t1360-audit02.log": {
+    "bytes": 807,
+    "sha256": "eb82ffef77f36ea56c2f5ea645396aaa8c2b3fbdf6195dffebd8a113540a7626"
+  }
+}

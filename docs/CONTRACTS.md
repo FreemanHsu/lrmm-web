@@ -1,6 +1,6 @@
-# 当前有效在建合同 · T1356首次学习3
+# 当前有效合同 · T1356首次学习3（有限验收完成）
 
-[T1356](tasks/T1356-counter-learning-three-contract.md)只扩现learning验收模式为slot2/NPC267/4000GP/0SP/3lv0，补完整六宠原记录与owner守卫，不加点/施放或重放经济行为。T1354有限选择见evidence归档；尚未fresh/实服。
+[T1356](tasks/T1356-counter-learning-three-contract.md)只扩现learning验收模式为slot2/NPC267/4000GP/0SP/3lv0，补完整六宠原记录与owner守卫，不加点/施放或重放经济行为。T1360唯一实际学习、849恢复/850正常退出、T1362独审与T1364六行所选保存已通过，有限边界见[T1370](tasks/T1370-counter-learning-three-acceptance.md)。历史“尚未fresh”由本条覆盖；不重演学习、不扩lv0施放/收益/Windows结论。
 
 # 当前有效新增合同 · T1346/T1347/T1350 原客户端被动观察
 

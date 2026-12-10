@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1363/prepare.py", line 88, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1363/prepare.py", line 76, in main
+    expected,facts=verify(r,raw,a,lease,pins,pure_checker(data[paths[4]].decode()))
+                   ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1363/prepare.py", line 37, in verify
+    record=report['counter_learning_receipt'];assert record==report['root_learning_receipt']
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

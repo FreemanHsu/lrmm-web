@@ -1,0 +1,29 @@
+{
+  "status": "final_declared_delta_verified",
+  "wrapper_sha256": "70602fcb22b12a052f5ab73a70fb59a66025ec6bfb5bff7b8dd82823e0ee0a8b",
+  "previous_wrapper_sha256": "ccc732a3e37f9ba249a91814c531561809e62ae430c0075d59fa1dc3402394e3",
+  "required_pins": [
+    "tools/check_learning_result_save.py",
+    "var/t1360-learning01/execution-source-members.json",
+    "var/t1360-learning01/execution-sources.tar.gz",
+    "var/t1360-learning01/packets.ndjson",
+    "var/t1360-learning01/report.json",
+    "var/t1360-learning01/root-audit.json",
+    "var/t1360-lease01.json",
+    "var/t1362/REVIEW.md",
+    "var/t1362/audit.json",
+    "var/t1363/expected.json",
+    "var/t1363/metadata.json",
+    "var/t1363/query.sql",
+    "var/t1364_selected_save.py",
+    "var/t1365/REVIEW.md",
+    "var/t1365/checks.json"
+  ],
+  "independent_semantics": "independent['status'] == 'independent_local_evidence_verified' and independent['report_sha256'] == a['report_sha256'] and (independent['raw_sha256'] == a['raw_sha256']) and (independent['archive_sha256'] == sha(ROOT / 'var/t1360-learning01/execution-sources.tar.gz')) independent['source_count'] == len(r['source_sha256']) and independent['lease_released'] is True and (independent['offline_epoch'] == r['terminal_state']['epoch'])",
+  "original13_check_artifacts_unchanged": true,
+  "remaining_execution_logic_byte_identical": true,
+  "wrapper_imported": false,
+  "SQLs": 0,
+  "attest_calls": 0,
+  "pins_generation_not_executed": true
+}
