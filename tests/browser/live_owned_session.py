@@ -75,13 +75,31 @@ class OwnedSession:
                     expected = dict(expected, request_id=body['request_id'])
                 require(u.path == path and body == expected, 'Intent differs from reviewed one-shot intent')
                 require(path == '/api/logout' or source_hashes(self.extra_sources) == self.source, 'Source changed during session')
+                pair = getattr(self, '_attack_pair', None)
+                if pair is not None:
+                    index = len(pair['sent'])
+                    require(pair['failure'] is None and index < 2 and path == '/api/attack'
+                            and body == pair['bodies'][index], 'Attack pair order differs')
+                    self._attack_pair_body(body, bool(index))
                 self.armed = None  # reserve before dispatch; never replay ambiguous actions
                 if path == '/api/login': self.owned = True
-                self.report['requests'].append({'path': path, 'body': deepcopy(expected)})
+                record = {'path': path, 'body': deepcopy(expected)}
+                self.report['requests'].append(record)
+                if pair is not None:
+                    pair['sent'].append({'request': r, 'record': record, 'index': index, 'done': False, 'response_seen': False, 'reply': None})
+                    pair['public']['replies'].append(None)
+                    if index == 0: self.armed = ('/api/attack', deepcopy(pair['bodies'][1]), False)
                 self.save()
+            if r.method == 'POST' and getattr(self, '_attack_pair', None) is not None:
+                # This counts forwarding attempts, not a server socket write or hit.
+                pair['public']['dispatched'] = len(pair['sent'])
             route.continue_()
         except Exception as e:
             self.armed = None
+            pair = getattr(self, '_attack_pair', None)
+            if pair is not None:
+                pair['failure'] = pair['failure'] or 'Attack route rejected; no replay'
+                pair['public'].update(status='failed', failure=pair['failure'])
             self.report['errors'].append({'type': type(e).__name__, 'guard': str(e) if type(e) is AssertionError else ''})
             self.save(); route.abort()
 
@@ -113,6 +131,114 @@ class OwnedSession:
 
     def click(self, selector, path, expected, *, fresh=False):
         return self.write(path, expected, lambda: self.page.locator(selector).click(), fresh=fresh)
+
+    @staticmethod
+    def _attack_pair_body(body, pet):
+        keys = {'epoch', 'target', 'expected_target', 'actor'} | ({'generation'} if pet else set())
+        require(type(body) is dict and set(body) == keys, 'Exact ordinary attack body required')
+        integer = lambda value, lo, hi: type(value) is int and lo <= value <= hi
+        require(integer(body['epoch'], 0, 9007199254740991), 'Invalid attack epoch')
+        require(integer(body['actor'], 0, 2) if pet else type(body['actor']) is int and body['actor'] == 3,
+                'Owner then one active pet required')
+        if pet: require(integer(body['generation'], 1, 9007199254740991), 'Current pet generation required')
+        key = body['target']
+        require(type(key) is str and key.startswith('4:') and key[2:].isascii() and key[2:].isdigit()
+                and len(key) <= 6 and 0 <= int(key[2:]) <= 1023 and key == f'4:{int(key[2:])}', 'Canonical monster key required')
+        target = body['expected_target']
+        require(type(target) is dict and set(target) == {'resource', 'entry_generation'}
+                and integer(target['resource'], 1, 65535)
+                and integer(target['entry_generation'], 1, 9007199254740991), 'Exact target identity required')
+
+    def click_attack_pair(self, selector, bodies):
+        """One normal click, at most two frozen ordinary attacks; never replay.
+
+        Return complete/partial with browser forwarding attempts and replies in body
+        order. HTTP failure/unknown raises after retaining the same public report.
+        Root still owns write-time context/assets and normal close.
+        """
+        require(self.owned and self.armed is None and getattr(self, '_attack_pair', None) is None,
+                'Owned idle session required for attack pair')
+        require(type(selector) is str and bool(selector.strip()) and type(bodies) is list and len(bodies) == 2,
+                'One selector and exactly two attacks required')
+        frozen = deepcopy(bodies)
+        for index, body in enumerate(frozen): self._attack_pair_body(body, bool(index))
+        require(all(frozen[0][key] == frozen[1][key] for key in ('epoch', 'target', 'expected_target')),
+                'Pair must bind one epoch and one monster identity')
+        state = self.state(); world = state.get('world') or {}
+        target = world.get('entities', {}).get(frozen[0]['target'])
+        pet = world.get('pets', {}).get(f"0:{frozen[1]['actor']}")
+        require(state.get('ready') is True and state.get('phase') == 'online'
+                and type(state.get('epoch')) is int and state['epoch'] == frozen[0]['epoch']
+                and world.get('player', {}).get('hp', 0) > 0 and world['player'].get('status') != 1,
+                'Current living owned entry required')
+        require(target and type(target.get('kind')) is int and target['kind'] == 4
+                and target.get('id') == int(frozen[0]['target'][2:])
+                and all(type(target.get(key)) is int and target[key] == value for key, value in frozen[0]['expected_target'].items())
+                and type(target.get('hp')) is int and target['hp'] > 0 and target.get('status') != 1,
+                'Current living target required')
+        require(pet and type(pet.get('generation')) is int and pet['generation'] == frozen[1]['generation']
+                and pet.get('storage') == 0 and pet.get('slot') == frozen[1]['actor'] and pet.get('variant') == 0
+                and type(pet.get('hp')) is int and pet['hp'] > 0 and pet.get('status') != 1,
+                'Current living selected active pet required')
+        public = {'bodies': deepcopy(frozen), 'status': 'running', 'dispatched': 0, 'replies': []}
+        pair = {'bodies': frozen, 'sent': [], 'failure': None, 'public': public}
+        self.report.setdefault('attack_pairs', []).append(public)
+        self._attack_pair = pair
+        handlers = []
+
+        def fail(reason):
+            pair['failure'] = pair['failure'] or reason
+            self.armed = None
+            public['status'] = 'failed'; public['failure'] = pair['failure']
+            self.save()
+
+        def response(value):
+            if getattr(self, '_attack_pair', None) is not pair: return
+            item = next((item for item in pair['sent'] if value.request is item['request']), None)
+            if item is None: return
+            try:
+                require(not item['response_seen'], 'Duplicate attack response')
+                item['response_seen'] = True
+                item['record']['http_status'] = value.status
+                if value.status != 200:
+                    fail('Attack HTTP rejected or unknown'); return
+                reply = value.json()
+                require(type(reply) is dict and set(reply) == {'sent'} and reply['sent'] is True,
+                        'Attack response did not confirm send')
+                item['reply'] = deepcopy(reply); item['done'] = True
+                public['replies'][item['index']] = deepcopy(reply)
+                self.save()
+            except Exception:
+                fail('Attack response unavailable or invalid')
+
+        def request_failed(request):
+            if getattr(self, '_attack_pair', None) is not pair: return
+            if any(item['request'] is request for item in pair['sent']): fail('Attack request failed; no replay')
+
+        try:
+            for event, callback in [('response', response), ('requestfailed', request_failed)]:
+                self.page.on(event, callback); handlers.append((event, callback))
+            self.armed = ('/api/attack', deepcopy(frozen[0]), False)
+            self.save()
+            deadline = time.monotonic() + 45
+            self.page.locator(selector).click()
+            while True:
+                require(pair['failure'] is None, pair['failure'] or 'Attack pair failed')
+                if all(item['done'] for item in pair['sent']) and self.page.evaluate('() => window.gameplay?.busy === false'):
+                    public['status'] = 'complete' if len(pair['sent']) == 2 else 'partial'
+                    return deepcopy(public)
+                require(time.monotonic() < deadline, 'Attack pair timed out; no replay')
+                self.page.wait_for_timeout(50)
+        except Exception:
+            fail(pair['failure'] or 'Attack pair interrupted; no replay')
+            raise
+        finally:
+            self.armed = None
+            self._attack_pair = None
+            for event, callback in handlers:
+                try: self.page.remove_listener(event, callback)
+                except Exception: self.report['errors'].append({'type': 'attack_pair_listener_cleanup'})
+            self.save()
 
     def panel(self, name):
         if self.page.locator('#' + name + '-panel').is_hidden():
