@@ -1870,6 +1870,246 @@ def run_refined_prepared(session, raw_path, entry_offset, *, profile_id=REFINED_
     flow.enchant();flow.recover()
     return flow.finish()
 
+# T1224: explicit root-authenticated composition, never a new main/CLI mode.
+SYNERGY_EXTRA = ('tests/browser/synergy_upgrade_assets.py',
+    'tests/unit/test_synergy_upgrade_live_driver.py', 'tests/unit/test_synergy_upgrade_assets.py',
+    'gateway/synergy_upgrade.py', 'gateway/synergy_upgrade_session.py',
+    'gateway/equipment_intent.py', 'gateway/equipment_session.py', 'gateway/equipment_profiles.py',
+    'web/synergy-upgrade-ui.js', 'web/equipment-ui.js',
+    'docs/tasks/T1224-synergy-live-contract.md', 'docs/tasks/T1217-synergy-upgrade-shared-contract.md',
+    'docs/tasks/T1226-synergy-live.md', 'docs/evidence/t1223-live-review/REVIEW.md')
+SYNERGY_EQUIPMENT = dict(item=9004, required_level=140, allowed_slots=[6], ordinary=True, can_equip_type=True)
+SYNERGY_PATHS = ('/api/equipment/unequip', '/api/inventory/synergy-upgrade',
+                 '/api/equipment/equip', '/api/resync')
+
+
+class SynergyFlow(Flow):
+    """One unequip/upgrade-or-clean-refusal/equip; all ownership stays with root."""
+    def __init__(self, session, raw_path, entry_offset):
+        from pathlib import Path
+        import synergy_upgrade_assets as helper
+        require(isinstance(session, OwnedSession)
+                and callable(getattr(session, 'synergy_upgrade_boundary', None)),
+                'Root-owned session and synergy boundary required')
+        require(not session.report.get('synergy_upgrade_started'), 'Synergy flow already attempted')
+        path = Path(raw_path)
+        require(type(entry_offset) is int and 0 <= entry_offset <= path.stat().st_size,
+                'Current original capture offset required')
+        super().__init__(session, path)
+        self.helper = helper; self.offset = entry_offset
+        self.deadline = time.monotonic()+600
+        self.posted = len(session.report['requests']); self.attempted = set()
+        self.initial = self.previous = self.context = None
+        self.receipts = []; self.recovered = False; self.selection = None
+        session.report.update(synergy_upgrade_started=True, synergy_upgrade_receipts=self.receipts,
+                              synergy_upgrade_observations=[], synergy_upgrade_raw_proofs={})
+        session.save()
+
+    def rows(self):
+        from quickbar_member_item_flow import packet_rows
+        return packet_rows(self.raw, self.offset, self.raw.stat().st_size)
+
+    def budget(self):
+        require(time.monotonic() <= self.deadline and not self.x.report['errors'],
+                'Synergy600s/error boundary; root cleanup only')
+        require(not any(q['path'] in ('/api/logout', '/api/characters/cancel') for q in self.x.report['requests']),
+                'Root close started; no further business')
+        paths = [q['path'] for q in self.x.report['requests'][self.posted:]]
+        require(paths == list(SYNERGY_PATHS[:len(paths)]) and len(paths) <= 4,
+                'Only one ordered unequip/synergy/equip/recovery; no other action')
+        return {p: paths.count(p) for p in paths}
+
+    def claim(self, action):
+        self.budget()
+        require(action in ('unequip','synergy_upgrade','equip','resync') and action not in self.attempted,
+                'Attempt already reserved; unknown result never releases budget')
+        require(list(('unequip','synergy_upgrade','equip','resync'))[:len(self.attempted)]
+                == [v for v in ('unequip','synergy_upgrade','equip','resync') if v in self.attempted]
+                and action == ('unequip','synergy_upgrade','equip','resync')[len(self.attempted)],
+                'Ordered single attempts required')
+        self.attempted.add(action)
+
+    def boundary(self, stage, before, after):
+        self.x.snapshot('synergy_'+stage, after); self.budget()
+        require(self.x.synergy_upgrade_boundary(stage, before, after) is True,
+                'Root synergy boundary rejected: '+stage)
+        self.budget()
+
+    def check(self, s, _moves=0):
+        from test_return_scroll_live import owner_motion
+        self.budget(); refined_current(s, maps=('057',)); owner_motion(s)
+        require(RefinedFlow.context_of(s) == self.context, 'Unexpected entry/recovery; cleanup only')
+        for field in ('equipment_operation',):
+            op=s.get(field)
+            require(not op or op.get('status') in ('confirmed','rejected'), 'Unknown equipment outcome')
+        require(s['shop_session']['catalog'] is None and not s['shop_session']['pending']
+                and not s['shop_session']['uncertain'] and s['storage_session']['closed']
+                and s['npc_session']['dialog'] is None and not s['npc_session']['pending']
+                and not s['npc_session']['uncertain'], 'All services must stay closed')
+        sent=writes(s)
+        require(set(sent) <= {'zone:send:'+str(v) for v in (100,105,137,195,136)}
+                and all(type(v) is int and v == 1 for v in sent.values()), 'Unexpected or repeated zone write')
+        if self.recovered:
+            require(sent == {'zone:send:100':1,'zone:send:105':1}, 'Recovery replayed business')
+        proof=self.helper.synergy_asset_observation(self.initial,self.previous,s,self.receipts,self.rows())
+        self.x.report['synergy_upgrade_observations'].append(dict(state=deepcopy(s),proof=proof))
+        self.previous=deepcopy(s);self.x.save()
+        return s
+
+    def snap(self, label, s=None):
+        return self.check(self.x.snapshot(label,s))
+
+    def initialize(self):
+        s=self.x.state();refined_current(s,maps=('057',))
+        require(writes(s)=={'zone:send:100':1,'zone:send:105':1}, 'Fresh zero-business entry required')
+        self.selection=self.helper.synergy_selection(s)
+        self.x.report['synergy_upgrade_fresh_raw']=refined_entry_proof(self.rows(),s)
+        self.x.report['synergy_upgrade_selection']=deepcopy(self.selection);self.x.save()
+        self.boundary('fresh',None,s)
+        self.initial=self.previous=deepcopy(s);self.context=RefinedFlow.context_of(s);self.epoch=s['epoch']
+        return self.check(s)
+
+    def cancel(self, label, preview, selector):
+        before=self.check(self.x.state())
+        super().cancel(label,preview,selector)
+        self.boundary('cancelled',before,self.check(self.x.state()))
+
+    def completed(self, kind, before, after, body, receipt, proof):
+        expected=('unequip','synergy_upgrade','equip')
+        require([r['kind'] for r in self.receipts]==list(expected[:len(self.receipts)])
+                and len(self.receipts)<3 and expected[len(self.receipts)]==kind
+                and all(r['receipt']['request_id']!=receipt['request_id'] for r in self.receipts),
+                'Exactly ordered distinct complete receipts required')
+        self.receipts.append(dict(kind=kind,before=deepcopy(before),after=deepcopy(after),
+                                  body=deepcopy(body),receipt=deepcopy(receipt)))
+        self.x.report['synergy_upgrade_raw_proofs'][kind]=deepcopy(proof);self.x.save()
+        stage=('synergy_rejected' if receipt['status']=='rejected' else 'synergy_confirmed') if kind=='synergy_upgrade' else kind+'_confirmed'
+        self.boundary(stage,before,after)
+        self.check(after)
+
+    def equipment(self, kind):
+        from pet_summon_session import strict_equal
+        s=self.check(self.x.state());inv=s['world']['inventory']
+        require(strict_equal(s.get('equipment_capabilities',{}).get('items',{}).get('9004'),SYNERGY_EQUIPMENT),
+                'Current exact9004 capability required')
+        if kind=='unequip':
+            require(not self.receipts,'Unequip only before upgrade')
+            selected=self.helper.synergy_selection(s)
+            require(strict_equal(selected,self.selection),'Fresh selected sources or first empty changed')
+            item=deepcopy(selected['expected_equipment'])
+        else:
+            require(kind=='equip' and [r['kind'] for r in self.receipts]==['unequip','synergy_upgrade'],
+                    'Only completed upgrade or clean refusal can restore equipment')
+            op=self.receipts[1]['receipt']
+            require(op['status'] in ('confirmed','rejected') and '6' not in inv['equipment'],
+                    'Unresolved upgrade or occupied equipment; no restoration')
+            item=deepcopy(op['expected_after']['target'])
+            require(item is not None and strict_equal(inv['pocket'].get(str(item['slot'])),item),
+                    'Current restoration source differs from actual branch')
+        self.x.panel('bag')
+        def preview():
+            self.p.locator('#equipment-source' if kind=='equip' else '#equipment-worn').select_option(str(item['slot']))
+            text=self.p.locator('#equipment-preview').inner_text()
+            require(f"附加 {item['option']}/{item['option_level']}" in text
+                    and f"协同 {item['synergy']}/{item['synergy_level']}" in text,'Full current equipment preview required')
+        self.cancel('synergy_'+kind,preview,'#equipment-cancel');preview()
+        before=self.snap('synergy_before_'+kind)
+        body=dict(epoch=before['epoch'],equipment_slot=6,expected_item=item)
+        if kind=='equip':body['pocket_slot']=item['slot']
+        self.claim(kind);self.x.click('#equipment-confirm','/api/equipment/'+kind,body,fresh=True)
+        actual=deepcopy(self.x.report['requests'][-1]['body'])
+        after,op=self.result('equipment_operation',before,136 if kind=='equip' else 137,'synergy_'+kind+'_result')
+        proof=self.helper.synergy_equipment_proof(before,after,actual,self.rows(),kind)
+        self.completed(kind,before,after,actual,op,proof)
+        self.p.wait_for_function('id=>equipmentUI.operation?.request_id===id&&equipmentUI.operation.status==="confirmed"&&!equipmentUI.busy',arg=op['request_id'])
+        self.x.shot('synergy_'+kind+'_confirmed')
+        return after
+
+    def upgrade_once(self):
+        from pet_summon_session import strict_equal
+        require([r['kind'] for r in self.receipts]==['unequip'],'One confirmed unequip required')
+        s=self.check(self.x.state());pocket=s['world']['inventory']['pocket']
+        target_slot=self.receipts[0]['receipt']['pocket_slot'];material_slot=self.selection['material_slot']
+        target=dict(self.selection['expected_equipment'],slot=target_slot)
+        require(strict_equal(pocket.get(str(target_slot)),target)
+                and strict_equal(pocket.get(str(material_slot)),self.selection['expected_material']),
+                'Fresh actual unequipped target and unchanged source required')
+        body=dict(epoch=s['epoch'],material_slot=material_slot,expected_material=deepcopy(pocket[str(material_slot)]),
+                  target_slot=target_slot,expected_target=deepcopy(target))
+        self.x.panel('bag')
+        def preview():
+            self.p.locator('#synergy-material').select_option(str(material_slot))
+            self.p.locator('#synergy-target').select_option(str(target_slot))
+            self.p.locator('#synergy-select').click()
+            text=self.p.locator('#synergy-preview').inner_text()
+            require('1' in text and '升' in text and '降' in text,'One material and both level outcomes must be visible')
+        self.cancel('synergy_upgrade',preview,'#synergy-cancel');preview()
+        before=self.snap('synergy_before_upgrade');self.claim('synergy_upgrade')
+        self.x.click('#synergy-confirm','/api/inventory/synergy-upgrade',body,fresh=True)
+        actual=deepcopy(self.x.report['requests'][-1]['body']);rid=actual['request_id']
+        # Old Flow.result intentionally rejects refusals. Keep this one bounded
+        # status collection so clean5/6 can be proven before any restoration.
+        after=self.wait(lambda q:(q['world'].get('inventory_operation')or{}).get('request_id')==rid
+                        and q['world']['inventory_operation']['status']!='pending')
+        self.x.snapshot('synergy_upgrade_result',after)
+        op=deepcopy(after['world']['inventory_operation'])
+        self.x.report.setdefault('receipts',{})['synergy_upgrade_result']=op;self.x.save()
+        require(op['status'] in ('confirmed','rejected') and not op.get('prior_session'),
+                'Partial/unknown synergy outcome; root cleanup only')
+        one_command(before,after,195)
+        proof=self.helper.synergy_upgrade_proof(before,after,actual,self.rows())
+        self.completed('synergy_upgrade',before,after,actual,op,proof)
+        self.p.wait_for_function('v=>synergyUpgradeUI.operation?.request_id===v.id&&synergyUpgradeUI.operation.status===v.status&&!synergyUpgradeUI.busy',arg=dict(id=rid,status=op['status']))
+        self.x.shot('synergy_upgrade_'+op['status'])
+        return after
+
+    def recover(self):
+        from pet_summon_session import strict_equal
+        require([r['kind'] for r in self.receipts]==['unequip','synergy_upgrade','equip'],
+                'Only full restoration permits completed recovery')
+        before=self.check(self.x.state());posted=len(self.x.report['requests'])
+        sealed=deepcopy([before['world']['inventory_operation'],before.get('equipment_operation')])
+        self.p.reload(wait_until='domcontentloaded')
+        self.p.wait_for_function('()=>worldPreview?.live?.ready&&window.synergyUpgradeUI&&window.equipmentUI',timeout=20000)
+        after=self.check(self.x.state())
+        require(len(self.x.report['requests'])==posted and writes(after)==writes(before)
+                and strict_equal([after['world']['inventory_operation'],after.get('equipment_operation')],sealed),
+                'Hard refresh changed actual receipts or sent business')
+        self.boundary('reloaded',before,after)
+        before=self.snap('synergy_before_resync');self.boundary('before_resync',after,before);self.claim('resync')
+        self.x.write('/api/resync',dict(epoch=before['epoch']),lambda:self.p.evaluate('e=>worldPreview.live.post("/api/resync",{epoch:e})',before['epoch']))
+        recovered=self.x.wait(lambda q:complete(q) and q['epoch']>before['epoch'],timeout=60)
+        self.x.snapshot('synergy_recovery_result',recovered)
+        require(recovered['entry_generation']>before['entry_generation']
+                and writes(recovered)=={'zone:send:100':1,'zone:send:105':1},'Fresh recovery only; no business replay')
+        self.x.report['synergy_upgrade_recovery_raw']=refined_entry_proof(self.rows(),recovered);self.x.save()
+        require(recovered['world']['inventory_operation'] is None
+                and strict_equal(recovered['world'].get('inventory_previous'),before['world'].get('inventory_previous'))
+                and strict_equal(recovered.get('equipment_operation'),dict(self.receipts[-1]['receipt'],prior_session=True)),
+                'Recovery must preserve the two actual history contracts')
+        self.boundary('recovered',before,recovered)
+        self.context=RefinedFlow.context_of(recovered);self.epoch=recovered['epoch'];self.recovered=True
+        return self.check(recovered)
+
+    def finish(self):
+        counts=self.budget()
+        require(self.recovered and counts==dict.fromkeys(SYNERGY_PATHS,1)
+                and [r['kind'] for r in self.receipts]==['unequip','synergy_upgrade','equip'],
+                'One complete finite synergy/restoration/recovery sequence required')
+        final=self.check(self.x.state());self.boundary('before_close',self.previous,final)
+        op=self.receipts[1]['receipt'];code=op['observed']['result']['result']
+        outcome='rejected_restored' if op['status']=='rejected' else 'upgraded' if code==0 else 'downgraded'
+        require(source_hashes(self.x.extra_sources)==self.x.source,'Frozen sources changed')
+        self.x.report.update(synergy_upgrade_outcome=outcome,synergy_upgrade_observed=True,
+                             normal_logout_owned_by_root=True,source_hashes_stable=True)
+        self.x.save();return final
+
+
+def run_synergy_upgrade(session, raw_path, entry_offset):
+    flow=SynergyFlow(session,raw_path,entry_offset)
+    flow.initialize();flow.equipment('unequip');flow.upgrade_once();flow.equipment('equip');flow.recover()
+    return flow.finish()
+
 
 if __name__ == '__main__':
     raise SystemExit(main())
