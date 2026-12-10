@@ -1,0 +1,5627 @@
+{
+  "status": "independent_finite_acquisition_verified",
+  "report_sha256": "facfe457af49e76a32fccb4b6a84c84f5e46897073eae7d11c7c4a7e3ca72b62",
+  "raw_sha256": "326350a893252e18e233ed610bac5650622b682db3d60f9e65b9e1852e610235",
+  "source_count": 582,
+  "source_commit": "1d10070acc6007c23259bf0b1a6cbed6959a670b",
+  "loaded_commit": "eb73db8cdd3ec887ef3e56100fa850a1e08ec798",
+  "raw_count": 35,
+  "posts": 13,
+  "purchases": [
+    {
+      "item": 201,
+      "slot": 20,
+      "price": 2500,
+      "receipt": {
+        "kind": "shop_purchase",
+        "request_id": "a3be6cec-0d93-47b6-a160-1e0afb4829dd",
+        "item": 201,
+        "quantity": 1,
+        "unit_price": 2500,
+        "total_price": 2500,
+        "profile_id": "ordinary-201-v1",
+        "gold_before": 4169082335,
+        "expected_gold_after": 4169079835,
+        "inventory_observed": true,
+        "gold_observed": true,
+        "gold_received": true,
+        "slot": 20,
+        "status": "confirmed",
+        "epoch": 807,
+        "npc_key": "5:8",
+        "npc_resource": 33,
+        "catalog_revision": 3,
+        "catalog_slot": 7
+      },
+      "raw": [
+        {
+          "epoch": 807,
+          "received_ms": 2301891241.409416,
+          "data": "851401c90001000000000000000000"
+        },
+        {
+          "epoch": 807,
+          "received_ms": 2301891255.551291,
+          "data": "be1b1c7ff8"
+        }
+      ],
+      "model_trajectory": [
+        {
+          "kind": "shop_purchase",
+          "request_id": "a3be6cec-0d93-47b6-a160-1e0afb4829dd",
+          "item": 201,
+          "quantity": 1,
+          "unit_price": 2500,
+          "total_price": 2500,
+          "profile_id": "ordinary-201-v1",
+          "gold_before": 4169082335,
+          "expected_gold_after": 4169079835,
+          "inventory_observed": true,
+          "gold_observed": false,
+          "gold_received": false,
+          "slot": 20,
+          "status": "pending"
+        },
+        {
+          "kind": "shop_purchase",
+          "request_id": "a3be6cec-0d93-47b6-a160-1e0afb4829dd",
+          "item": 201,
+          "quantity": 1,
+          "unit_price": 2500,
+          "total_price": 2500,
+          "profile_id": "ordinary-201-v1",
+          "gold_before": 4169082335,
+          "expected_gold_after": 4169079835,
+          "inventory_observed": true,
+          "gold_observed": true,
+          "gold_received": true,
+          "slot": 20,
+          "status": "confirmed"
+        }
+      ],
+      "replay_sequence_is_derived_not_wire": true
+    },
+    {
+      "item": 877,
+      "slot": 21,
+      "price": 5000000,
+      "receipt": {
+        "kind": "shop_purchase",
+        "request_id": "0e951b72-2587-4180-8c2b-5ca9a148d065",
+        "item": 877,
+        "quantity": 1,
+        "unit_price": 5000000,
+        "total_price": 5000000,
+        "profile_id": "ordinary-877-v1",
+        "gold_before": 4169079835,
+        "expected_gold_after": 4164079835,
+        "inventory_observed": true,
+        "gold_observed": true,
+        "gold_received": true,
+        "slot": 21,
+        "status": "confirmed",
+        "epoch": 807,
+        "npc_key": "5:11",
+        "npc_resource": 57,
+        "catalog_revision": 7,
+        "catalog_slot": 24
+      },
+      "raw": [
+        {
+          "epoch": 807,
+          "received_ms": 2301900029.546708,
+          "data": "8515016d0301000000000000000000"
+        },
+        {
+          "epoch": 807,
+          "received_ms": 2301900047.419583,
+          "data": "bedbd032f8"
+        }
+      ],
+      "model_trajectory": [
+        {
+          "kind": "shop_purchase",
+          "request_id": "0e951b72-2587-4180-8c2b-5ca9a148d065",
+          "item": 877,
+          "quantity": 1,
+          "unit_price": 5000000,
+          "total_price": 5000000,
+          "profile_id": "ordinary-877-v1",
+          "gold_before": 4169079835,
+          "expected_gold_after": 4164079835,
+          "inventory_observed": true,
+          "gold_observed": false,
+          "gold_received": false,
+          "slot": 21,
+          "status": "pending"
+        },
+        {
+          "kind": "shop_purchase",
+          "request_id": "0e951b72-2587-4180-8c2b-5ca9a148d065",
+          "item": 877,
+          "quantity": 1,
+          "unit_price": 5000000,
+          "total_price": 5000000,
+          "profile_id": "ordinary-877-v1",
+          "gold_before": 4169079835,
+          "expected_gold_after": 4164079835,
+          "inventory_observed": true,
+          "gold_observed": true,
+          "gold_received": true,
+          "slot": 21,
+          "status": "confirmed"
+        }
+      ],
+      "replay_sequence_is_derived_not_wire": true
+    }
+  ],
+  "asset_observations": [
+    {
+      "label": "refined_fresh",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "initial_quote_201",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.934549916267395
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "purchase_catalog_201",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 2.306061875343323
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "buy_201_cancel",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.1145138750076296
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "refined_cancelled",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.277636291027069
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "before_buy_201",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "buy_result_201",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "buy_confirmed_201",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "refined_purchase_confirmed",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "initial_quote_877",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 7.5760406661033635
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "purchase_catalog_877",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 9.956255083084107
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "buy_877_cancel",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 11.181439083099365
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "refined_cancelled",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 11.49527283334732
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "before_buy_877",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 11.992479750156402
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "buy_result_877",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase",
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd",
+          "0e951b72-2587-4180-8c2b-5ca9a148d065"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 11.992479750156402
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 13.516414291381835
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 13.516414291381835
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "buy_confirmed_877",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase",
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd",
+          "0e951b72-2587-4180-8c2b-5ca9a148d065"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 11.992479750156402
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 13.516414291381835
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 13.516414291381835
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "refined_purchase_confirmed",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase",
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd",
+          "0e951b72-2587-4180-8c2b-5ca9a148d065"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 11.992479750156402
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 13.516414291381835
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 13.516414291381835
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "refined_before_close",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase",
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd",
+          "0e951b72-2587-4180-8c2b-5ca9a148d065"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 11.992479750156402
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 13.516414291381835
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 16.274034208297728
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "arm_/api/shop/open",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.5317308330535888
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "dispatch_/api/shop/open",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.6479714584350585
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "arm_/api/shop/close",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.1478373332023621
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "dispatch_/api/shop/close",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.282503583431244
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "arm_/api/shop/open",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.8327538332939148
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "dispatch_/api/shop/open",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.9640180830955505
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "arm_/api/shop/buy",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.742344708442688
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "dispatch_/api/shop/buy",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.8999724164009093
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "arm_/api/shop/close",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 5.732675000190735
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "dispatch_/api/shop/close",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 5.931695250034332
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "arm_/api/shop/open",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 6.9011683330535885
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "dispatch_/api/shop/open",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 7.08341175031662
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "arm_/api/shop/close",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 8.06669575023651
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "dispatch_/api/shop/close",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 8.281804208278656
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "arm_/api/shop/open",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 9.213774583339692
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "dispatch_/api/shop/open",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 9.414645874977111
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "arm_/api/shop/buy",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 12.309473791122436
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "dispatch_/api/shop/buy",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 12.549489291191101
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "arm_/api/shop/close",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase",
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd",
+          "0e951b72-2587-4180-8c2b-5ca9a148d065"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 11.992479750156402
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 13.516414291381835
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 15.364027541160583
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "dispatch_/api/shop/close",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase",
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd",
+          "0e951b72-2587-4180-8c2b-5ca9a148d065"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 11.992479750156402
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 13.516414291381835
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 15.615254000186921
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.22480541610717775
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.3421850833892822
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.4463420000076294
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.934549916267395
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.0628825831413269
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.6426869163513182
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.7292603330612182
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 2.306061875343323
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 2.4836037912368774
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 2.5913730001449586
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.1145138750076296
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.277636291027069
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 5.592874083042145
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 6.3914032912254335
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 6.601760916233062
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 6.748973000049591
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 7.5760406661033635
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 7.907731166362763
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 8.858416583061219
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 9.04136233329773
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 9.956255083084107
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 10.340682458400726
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 10.510993791103363
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 11.181439083099365
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 11.49527283334732
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 11.992479750156402
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase",
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd",
+          "0e951b72-2587-4180-8c2b-5ca9a148d065"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 11.992479750156402
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 13.516414291381835
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 13.516414291381835
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase",
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd",
+          "0e951b72-2587-4180-8c2b-5ca9a148d065"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 11.992479750156402
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 13.516414291381835
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 15.150600166320801
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase",
+          "purchase"
+        ],
+        "request_ids": [
+          "a3be6cec-0d93-47b6-a160-1e0afb4829dd",
+          "0e951b72-2587-4180-8c2b-5ca9a148d065"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.558996458053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.612340375423432
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 11.992479750156402
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 13.516414291381835
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 16.274034208297728
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    }
+  ],
+  "full_assets": {
+    "mode": "acquisition",
+    "receipts": [
+      "purchase",
+      "purchase"
+    ],
+    "request_ids": [
+      "a3be6cec-0d93-47b6-a160-1e0afb4829dd",
+      "0e951b72-2587-4180-8c2b-5ca9a148d065"
+    ],
+    "observations": [
+      {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 0.0
+      },
+      {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 0.0
+      },
+      {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 3.558996458053589
+      },
+      {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 4.612340375423432
+      },
+      {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 11.992479750156402
+      },
+      {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 13.516414291381835
+      },
+      {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 16.274034208297728
+      }
+    ],
+    "raw_rx_sse_verified_by_this_helper": false,
+    "selected_sql_verified": false,
+    "profile_id": "refined-evasion-stone-877-v1",
+    "protected_existing": {
+      "1": {
+        "slot": 1,
+        "item": 8593,
+        "count": 93,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "15": {
+        "slot": 15,
+        "item": 876,
+        "count": 9,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "19": {
+        "slot": 19,
+        "item": 201,
+        "count": 1,
+        "option": 2,
+        "option_level": 1,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      }
+    }
+  },
+  "long_offline_mapping": {
+    "kind": "reviewed_long_offline_fresh_mapping",
+    "before_epoch": 804,
+    "fresh_epoch": 807,
+    "timer_origin": {
+      "epoch": 804,
+      "raw68_received_ms": 2298856382.160291,
+      "entry_snapshot_ms": 2298856883.857375,
+      "last_snapshot_ms": 2298858625.213958
+    },
+    "duration_budget": {
+      "wall_seconds": 3044,
+      "online_seconds": 23,
+      "intervals": [
+        {
+          "start": "2026-12-10T03:25:50.483488+00:00",
+          "end": "2026-12-10T03:26:04.978951+00:00",
+          "source": "audited876_prepared02"
+        },
+        {
+          "start": "2026-12-10T04:16:27.804471+00:00",
+          "end": "2026-12-10T04:16:32.823416+00:00",
+          "source": "current_observed_interval"
+        }
+      ],
+      "wall_start": "2026-12-10T03:25:50.483488+00:00",
+      "wall_end": "2026-12-10T04:16:32.823416+00:00",
+      "monotonic_seconds": 5.018939707756043,
+      "quantization_seconds_per_interval": 1
+    },
+    "timer_changes": [
+      {
+        "domain": "pocket",
+        "slot": "0",
+        "item": 940,
+        "duration_type": 2,
+        "before": 2119638,
+        "after": 2116609,
+        "delta_seconds": 3029,
+        "maximum_seconds": 3044,
+        "reason": "type2_wall_clock"
+      },
+      {
+        "domain": "pocket",
+        "slot": "3",
+        "item": 1411,
+        "duration_type": 2,
+        "before": 823639,
+        "after": 820610,
+        "delta_seconds": 3029,
+        "maximum_seconds": 3044,
+        "reason": "type2_wall_clock"
+      },
+      {
+        "domain": "pocket",
+        "slot": "4",
+        "item": 1412,
+        "duration_type": 2,
+        "before": 823639,
+        "after": 820610,
+        "delta_seconds": 3029,
+        "maximum_seconds": 3044,
+        "reason": "type2_wall_clock"
+      },
+      {
+        "domain": "pocket",
+        "slot": "7",
+        "item": 1050,
+        "duration_type": 2,
+        "before": 2119639,
+        "after": 2116610,
+        "delta_seconds": 3029,
+        "maximum_seconds": 3044,
+        "reason": "type2_wall_clock"
+      },
+      {
+        "domain": "pocket",
+        "slot": "8",
+        "item": 4225,
+        "duration_type": 2,
+        "before": 737239,
+        "after": 734210,
+        "delta_seconds": 3029,
+        "maximum_seconds": 3044,
+        "reason": "type2_wall_clock"
+      },
+      {
+        "domain": "pocket",
+        "slot": "12",
+        "item": 1051,
+        "duration_type": 2,
+        "before": 2119639,
+        "after": 2116610,
+        "delta_seconds": 3029,
+        "maximum_seconds": 3044,
+        "reason": "type2_wall_clock"
+      },
+      {
+        "domain": "equipment",
+        "slot": "1",
+        "item": 9315,
+        "duration_type": 1,
+        "before": 2576506,
+        "after": 2576503,
+        "delta_seconds": 3,
+        "maximum_seconds": 23,
+        "reason": "type1_equipped_online"
+      },
+      {
+        "domain": "equipment",
+        "slot": "3",
+        "item": 9001,
+        "duration_type": 1,
+        "before": 2576580,
+        "after": 2576577,
+        "delta_seconds": 3,
+        "maximum_seconds": 23,
+        "reason": "type1_equipped_online"
+      },
+      {
+        "domain": "equipment",
+        "slot": "11",
+        "item": 9485,
+        "duration_type": 1,
+        "before": 30416,
+        "after": 30413,
+        "delta_seconds": 3,
+        "maximum_seconds": 23,
+        "reason": "type1_equipped_online"
+      }
+    ],
+    "protected_assets": {
+      "timers": [],
+      "vitals": [],
+      "pet_wire_changes": [],
+      "elapsed_seconds": 0.0
+    },
+    "budget_before": 5,
+    "budget_after": 5,
+    "synthetic_comparison_clock_only": true,
+    "original_snapshots_modified": false,
+    "vital_rollback_resolved": false,
+    "selected_sql_verified": false,
+    "source_raw_sha256": "b21083aab052e77f4dcd4dff75c93b46d4c080163f296125379f71b43482ff17"
+  },
+  "normal_close_epoch": 807,
+  "offline_epoch": 808,
+  "lease_released": true,
+  "endpoint": [
+    94,
+    107
+  ],
+  "no_moves": true,
+  "no_enchant": true,
+  "no_return": true,
+  "no_tail_rx_after_final": true,
+  "source_stable": true,
+  "input_sha256": {
+    "var/t1201-acquire01/report.json": "facfe457af49e76a32fccb4b6a84c84f5e46897073eae7d11c7c4a7e3ca72b62",
+    "var/t1201-acquire01/packets.ndjson": "326350a893252e18e233ed610bac5650622b682db3d60f9e65b9e1852e610235",
+    "var/t1201-acquire01/root-audit.json": "8b5badcc733673c2bfe9e885c1a73ebbd62fd8b86b878b30cb13de57b4af6fcf",
+    "var/t1201-acquire01-runtime.json": "c1d332c74f5bd7a9d0ce1a89ef68c5769b069c49d14983c1d46ed4de3eec11b4",
+    "var/t1201-acquire01-lease-active.json": "a9837c90f7276e8f7d49c2d2ad013cec90364ffe440528ebb35034424369d47f",
+    "var/t1201-acquire01-lease.json": "2bfeaf4506c10098b828a05c63053a80ac9078ca51232a258a2cf41032a3d038",
+    "var/t1201-acquire01-offline-after.json": "bd1afd32c77a465d968e1ea26fa84439dc41ad4852c0fd4532eefd26b0998705",
+    "var/t1201_cross_entry.py": "294523ccffdb11e8ccd0e0847df04a22521da0f62093d48cf47668f5bedb28bf"
+  },
+  "selected_sql_verified": false,
+  "vital_rollback_resolved": false
+}
