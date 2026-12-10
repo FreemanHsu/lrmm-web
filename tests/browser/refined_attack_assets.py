@@ -28,6 +28,7 @@ EXTRA = ('tests/browser/refined_attack_assets.py',
          'gateway/shop_catalog_session.py', 'gateway/pet_revive_scroll.py',
          'gateway/storage_pet.py', 'tests/unit/test_refined_attack_assets.py',
          'docs/tasks/T1167-refined-attack-assets.md',
+         'docs/tasks/T1174-refined-attack-prewrite-snapshot.md',
          'docs/tasks/T1165-refined-attack-live-contract.md',
          'docs/tasks/T1158-refined-attack-shared-contract.md',
          'docs/evidence/t1162-target-acquisition-review/REVIEW.md',
@@ -170,7 +171,17 @@ def _normalize(snapshot, records):
     result = deepcopy(snapshot)
     for record, changes, debit in reversed(records):
         if _stamp(snapshot) < _stamp(record['after']):
-            require(_stamp(snapshot) <= _stamp(record['before']), 'Partial transaction snapshot cannot normalize')
+            if _stamp(snapshot) > _stamp(record['before']):
+                # Root's fresh arm/dispatch observation can be later than the
+                # flow's saved before. It supplies no ACK: only the same-entry
+                # complete preimage may remain untouched in this time window.
+                before = record['before']
+                require(equal(snapshot['epoch'], before['epoch'])
+                        and equal(snapshot['entry_generation'], before['entry_generation'])
+                        and _gold(snapshot) == _gold(before)
+                        and all(equal(_pocket(snapshot).get(str(slot)), left)
+                                for slot, (left, _) in changes.items()),
+                        'Partial transaction snapshot cannot normalize')
             continue
         for slot, (before, after) in changes.items():
             require(equal(_pocket(result).get(str(slot)), after), 'Completed transaction changed again')

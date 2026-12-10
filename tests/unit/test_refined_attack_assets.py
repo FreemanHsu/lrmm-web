@@ -95,6 +95,48 @@ def enchanted(before):
 
 
 class RefinedAttackAssetsTests(unittest.TestCase):
+    def test_t1174_actual_acquire_clock_structure_allows_unchanged_prewrite(self):
+        # Actual acquire01 recorded these clocks; arm/dispatch full snapshots
+        # were not serialized. The copied before-images below are synthetic.
+        initial = fixture(); initial['bridge_ms'] = 2297356680.349625
+        initial['epoch'], initial['entry_generation'] = 796, 4
+        before = deepcopy(initial); before['bridge_ms'] = 2297357762.202125
+        after, record = returned(before, True)
+        after['bridge_ms'] = record['after']['bridge_ms'] = 2297360349.722666
+        for stamp in (2297357862.162708, 2297357988.152916):
+            prewrite = deepcopy(before); prewrite['bridge_ms'] = stamp
+            original = deepcopy(prewrite)
+            with self.subTest(prewrite_ms=stamp):
+                result = a.asset_observation(initial, prewrite, after, [record])
+                self.assertEqual(result['receipts'], ['return_scroll'])
+                self.assertEqual(prewrite, original)
+
+    def test_t1174_all_businesses_allow_only_complete_late_preimages(self):
+        acquisition = fixture(); acquisition['world']['map'] = '057'
+        cases = [(fixture(), returned), (purchase_before(acquisition), purchased),
+                 (fixture(True), enchanted)]
+        for before, complete in cases:
+            after, record = complete(before)
+            late = deepcopy(before); late['bridge_ms'] += 500
+            with self.subTest(kind=record['kind']):
+                a.asset_observation(before, late, after, [record])
+            for changed in ('epoch', 'entry', 'gold', 'source', 'target', 'other'):
+                bad = deepcopy(late)
+                if changed == 'epoch': bad['epoch'] += 1
+                elif changed == 'entry': bad['entry_generation'] += 1
+                elif changed == 'gold': bad['world']['player']['gold'] -= 1
+                elif changed == 'other': bad['world']['inventory']['pocket']['2']['count'] -= 1
+                elif changed == 'target' and record['kind'] == 'enchant':
+                    bad['world']['inventory']['pocket']['19']['option'] = 2
+                    bad['world']['inventory']['pocket']['19']['option_level'] = 1
+                elif record['kind'] == 'return_scroll': bad['world']['inventory']['pocket']['1']['count'] -= 1
+                elif record['kind'] == 'enchant': bad['world']['inventory']['pocket']['15']['count'] -= 1
+                else:
+                    slot = str(record['receipt']['slot'])
+                    bad['world']['inventory']['pocket'][slot] = deepcopy(after['world']['inventory']['pocket'][slot])
+                with self.subTest(kind=record['kind'], changed=changed), self.assertRaises(AssertionError):
+                    a.asset_observation(before, bad, after, [record])
+
     def test_no_business_and_inputs_unchanged(self):
         for prepared in (False, True):
             s = fixture(prepared); original = deepcopy(s)
@@ -200,7 +242,9 @@ class RefinedAttackAssetsTests(unittest.TestCase):
             elif kind == 'future': r['after']['bridge_ms'] += 1
             elif kind == 'predates': r['before']['bridge_ms'] -= 1
             elif kind == 'entry': r['after']['epoch'] += 1; s = r['after']
-            elif kind == 'partial': prev = deepcopy(initial); prev['bridge_ms'] += 500
+            elif kind == 'partial':
+                prev = deepcopy(initial); prev['bridge_ms'] += 500
+                prev['world']['inventory']['pocket']['15']['count'] -= 1
             else: s['bridge_ms'] += 600000
             with self.subTest(kind=kind), self.assertRaises(AssertionError):
                 a.asset_observation(initial, prev, s, records)
