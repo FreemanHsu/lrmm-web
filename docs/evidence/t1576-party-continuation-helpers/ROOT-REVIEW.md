@@ -1,0 +1,9 @@
+# T1576/77 root有限集成
+
+CompletedOwnerPetAssets新增独立owner_party_move可选族，旧None/member证明默认保持。只以最后真实party72 HTTP记录、原request/四wire/75/76和无后续运动原尾给出候选目标；首次fresh新66完整owner必须严格等它，原snapshot不改，不伪造local_projection或HTTP响应正文。历史895已证7收据与当前898的skill_operation=None分列。恢复不继承位置例外。
+
+既有PLAN新增可选maxSteps1..8，walk新增candidate_guard=None；默认原8步流程不变。显式启用后仅写前按8→1选择通过同一完整原SAFE_MOVE者，正常command仍传相同options/body；全拒零写，发送失败绝不另选重发。实际898冻结碰撞重放8拒7过，不当作新现场。
+
+根14项位置桥、7项计划控制、7项旧fireball driver和34项旧weaken driver检查通过。新增公共单位从已提交归档读取真实样本，未来new66仍为synthetic；原fixture仅适配None history，旧8组保留。root首次portable测试误写895归档路径导致import失败，原root-integrated01保留，修正真实归档路径后02通过。agent原fixture/脚手架失败均保存。
+
+根未重跑默认全套，也未把test helper改动说成已部署新产品或已完成出城。T1578实际接续仍待fresh现场验收。

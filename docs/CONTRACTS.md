@@ -1,3 +1,7 @@
+# 普通party72位置桥与写前短候选 · T1576/77
+
+`CompletedOwnerPetAssets(..., owner_party_move=None)`与旧owner_move互斥，仅首次bridge核最后一条实际party72、HTTP200、原request及四75/76/完整wire、原前后代次计数和无后续运动，内部expected cell取已证目标；实际新66必须严格核同，不伪造local或HTTP reply。旧默认/原member族/后续recover不变。`test_fireball_live.walk(..., candidate_guard=None)`默认不变；显式过滤只在写前按8→1选择正常PLAN，同options/body一次command，全拒或已发失败均不补发。原SAFE_MOVE仍完整保留，见[evidence](evidence/t1576-party-continuation-helpers/ROOT-REVIEW.md)。T1571五段真实移动/路径拒绝保留，新接续未验。
+
 # 当前增量合同 · 召唤拖放与攻击目标身份
 
 [T1550](tasks/T1550-pet-summon-drag-contract.md)：口袋拖到空出战槽仅预览，确认复用原召唤API/完整收据；当前满三宠保持。T1552已根集成，T1553正常Chrome26及旧口袋21有限通过；真实手势/合成权威分列，未新增实服召唤。

@@ -29,17 +29,20 @@ INTERIOR_PARTY=r'''(w,plan)=>{
 }'''
 
 PLAN=(r'''goal=>{
+ const maxSteps=goal.maxSteps===undefined?8:goal.maxSteps;
+ if(!Number.isInteger(maxSteps)||maxSteps<1||maxSteps>8)throw Error('Bounded maxSteps1..8 required');
  const w=worldPreview,l=w.live,p=w.sim.player;
  if(!l.ready||l.pending.size||[p,...w.sim.pets].some(a=>a.action||a.route.length||a.segment))throw Error('Wait for normal motion');
  if(p.cell.x===goal.x&&p.cell.y===goal.y)return null;
- const options={route:'astar',maxSteps:8,maxNativeSteps:9},plan=w.planMove(goal,options);
+ const options={route:'astar',maxSteps,maxNativeSteps:9},plan=w.planMove(goal,options);
  if(plan.status!=='ok')throw Error('No bounded reachable party route');
  if(goal.avoidExits&& !(__INTERIOR__)(w,plan))throw Error('Interior move would cross an exit or lose actor context');
  return {cell:plan.target,request_goal:goal,options,body:{epoch:l.epoch,actors:plan.actors},start:[p.cell.x,p.cell.y],steps:plan.path.length-1,shortened:plan.shortened};
 }''').replace('__INTERIOR__',INTERIOR_PARTY)
 
-def walk(x,goal,*,transition=None,limit=32,allow_collision_replan=False,collision_replan_limit=4,stop_when=None):
+def walk(x,goal,*,transition=None,limit=32,allow_collision_replan=False,collision_replan_limit=4,stop_when=None,candidate_guard=None):
     require(type(collision_replan_limit) is int and 0<=collision_replan_limit<=32,'Bounded collision replan limit required')
+    require(candidate_guard is None or callable(candidate_guard),'Read-only candidate guard required')
     p=x.page;start=x.state();epoch=start['epoch'];previous=None;replans=0
     for number in range(limit):
         s=x.state()
@@ -51,7 +54,31 @@ def walk(x,goal,*,transition=None,limit=32,allow_collision_replan=False,collisio
         if transition and s['world']['map']==transition:return s
         require(s['epoch']==epoch and s['world']['map']==start['world']['map'],'Unexpected movement entry')
         p.wait_for_function('()=>{const w=worldPreview;return w.live.ready&&!w.live.pending.size&&[w.sim.player,...w.sim.pets].every(a=>!a.action&&!a.route.length)}',timeout=20000)
-        plan=p.evaluate(PLAN,{'x':goal[0],'y':goal[1],'avoidExits':transition is None})
+        if candidate_guard is None:
+            plan=p.evaluate(PLAN,{'x':goal[0],'y':goal[1],'avoidExits':transition is None})
+        else:
+            # Only unsent plans are shortened. The selected normal command below
+            # retains its exact options/body and the original write/dispatch gates.
+            attempts=[]
+            x.report.setdefault('move_candidate_plans',[]).append(dict(epoch=epoch,segment=number+1,attempts=attempts))
+            for max_steps in range(8,0,-1):
+                entry=dict(max_steps=max_steps,status='evaluating');attempts.append(entry)
+                try:
+                    plan=p.evaluate(PLAN,{'x':goal[0],'y':goal[1],'avoidExits':transition is None,'maxSteps':max_steps})
+                except Exception:
+                    entry['status']='plan_error';x.save();raise
+                entry['plan']=deepcopy(plan)
+                if plan is None:
+                    entry['status']='at_goal';x.save();break
+                try:
+                    accepted=candidate_guard(deepcopy(plan))
+                    require(type(accepted) is bool,'Candidate guard must return bool')
+                except Exception:
+                    entry['status']='guard_error';x.save();raise
+                entry['status']='accepted'if accepted else'guard_rejected';x.save()
+                if accepted:break
+            else:
+                raise AssertionError('No safe unsent move candidate; no write')
         if plan is None:
             if transition:
                 # Browser motion completion is not the server's zone-handoff

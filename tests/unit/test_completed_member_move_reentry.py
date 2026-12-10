@@ -27,7 +27,7 @@ def entry(old,*,epoch=9000,target=None,start=None):
  start=REPORT['clock_end']['monotonic_ms']+10000 if start is None else start
  target=deepcopy(OWNER_MOVE['proof']['body']['actors'][0]['target']if target is None else target)
  n=deepcopy(old);n.update(epoch=epoch,entry_generation=old['entry_generation']+1,retry=old['retry']+1,bridge_ms=start+2000)
- n['world']['player']['cell']=target;n['world']['skill_operation']=dict(old['world']['skill_operation'],prior_session=True)
+ n['world']['player']['cell']=target;n['world']['skill_operation']=None if old['world']['skill_operation'] is None else dict(old['world']['skill_operation'],prior_session=True)
  rawpets=[]
  for p in old['world']['pets'].values():
   b=bytearray(m.g.origin_bytes(p));struct.pack_into('<14H',b,62,*p['stats'])

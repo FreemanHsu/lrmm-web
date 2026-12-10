@@ -17,7 +17,7 @@ from dye807_assets import command_writes
 
 EXTRA=('tests/browser/completed_owner_pet_assets.py','tests/browser/member_move_assets.py',
  *same.EXTRA,'var/t1417/partial_assets_budget_bridge.py',
- 'tests/browser/test_storage_expansion_recovery.py')
+ 'tests/browser/test_storage_expansion_recovery.py','gateway/owner_move_plan.py','gateway/protocol.py')
 
 
 def _history(state,receipt):
@@ -75,7 +75,99 @@ def _owner_move(previous,previous_rows,value):
              server_arrival_verified=False,persistence_verified=False)
 
 
-def compare(previous,previous_rows,fresh,rows,*,tail_end_ms,intervals,current_start,current_fresh,receipt,owner_move=None):
+def _owner_party_move(previous,previous_rows,value,*,tail_end_ms):
+ """Distinct ordinary72 evidence; no local-arrival or HTTP-reply fabrication."""
+ from member_move_assets import motions,integer,finite
+ from owner_move_plan import build_owner_move_plan
+ from protocol import decode_update
+ from collections import Counter
+ require(type(value)is dict and set(value)=={'kind','before','after','request','events'}
+         and value['kind']=='party72','Exact optional party72 evidence')
+ before,after,request,events=(value[k]for k in('before','after','request','events'))
+ for state in(before,after):g.scope(state)
+ require(all(equal(before[k],after[k])and equal(after[k],previous[k])for k in('epoch','entry_generation','retry')),
+         'Party move and predecessor same context')
+ require(g.clock(before)<g.clock(after)<=g.clock(previous)<=tail_end_ms
+         and g.clock(after)-g.clock(before)<=180000,'Actual bounded last-move endpoints')
+ require(type(request)is dict and set(request)=={'path','body','http_status'} and request['path']=='/api/move'
+         and type(request['http_status'])is int and request['http_status']==200,'Actual ordinary move HTTP record')
+ body=request['body'];require(type(body)is dict and set(body)=={'epoch','actors'}
+         and type(body['epoch'])is int and body['epoch']==before['epoch'],'Exact current party body')
+ old,new=motions(before),motions(after)
+ records={k:dict(generation=v['generation'],projection={'view':deepcopy(v)})for k,v in before['world']['pets'].items()}
+ plan=build_owner_move_plan(records,old,body['actors']);actors=plan.public()['actors']
+ require(equal(actors,body['actors'])and [a['slot']for a in actors]==[0,1,2,3],'All four current party actors in wire order')
+ require(plan.payload[0]==0x72 and len(plan.payload)==9,'Original ordinary party72 shape')
+ require(all(a['target']!=old[a['slot']]['target']for a in actors),'Four actually changed targets')
+ require(old[0].get('position_valid')is True and old[0].get('position_requires_resync')is False,'No attack-tainted owner move')
+ require(before.get('delay_ms')==after.get('delay_ms')==0,'No artificial delay')
+ require(type(events)is list and len(events)==5,'Exactly original request and four safe wire events')
+ meta={'id','type','epoch','bridge_ms'};last_id=before['last_event_id'];last_time=before['bridge_ms']
+ for e in events:
+  require(type(e)is dict and e.get('type')in('request','wire_update')and integer(e.get('id'),1)
+          and last_id<e['id']<=after['last_event_id']and type(e.get('epoch'))is int and e['epoch']==before['epoch']
+          and finite(e.get('bridge_ms'))and last_time<=e['bridge_ms']<=after['bridge_ms'],'Ordered current safe party events')
+  last_id=e['id'];last_time=e['bridge_ms']
+ sent=events[0];require(set(sent)==meta|{'source','slots','targets'}and sent['type']=='request'
+         and sent['source']=='standalone'and equal(sent['slots'],[0,1,2,3])
+         and equal(sent['targets'],[a['target']for a in actors]),'Original party request event/source')
+ rid=sent['id'];before_prefix=prefix(before,previous_rows);after_prefix=prefix(after,previous_rows)
+ require(equal(after_prefix[:len(before_prefix)],before_prefix),'Original party prefix changed')
+ interval=after_prefix[len(before_prefix):]
+ require(all(r['received_ms']>before['bridge_ms']for r in interval),'Ambiguous last-move snapshot cutoff')
+ require(all(r['epoch']==before['epoch']for r in previous_rows if before['bridge_ms']<r['received_ms']<=after['bridge_ms']),
+         'Foreign last-move RX')
+ raw=[r for r in interval if int(r['data'][:2],16)in(0x75,0x76)]
+ require(len(raw)==4,'One original75 and three76 required')
+ seen=set()
+ for row,event in zip(raw,events[1:]):
+  u=decode_update(bytes.fromhex(row['data']));require(u is not None,'Original movement parse')
+  slot=u['slot'];require(slot in range(4)and slot not in seen,'Unique current wire slots');seen.add(slot)
+  require(row['received_ms']>sent['bridge_ms'],'Wire must strictly follow actual request')
+  require(u['target']==actors[slot]['target']and u['cell']==old[slot]['target'],
+          'Actual new reported start equals prior reported target, not old cached start')
+  require(integer(old[slot].get('generation'))and integer(old[slot].get('motion_revision',0)), 'Current generation/revision')
+  if slot==0:u['budget']=before['world']['player']['budget']
+  u.update(generation=old[slot]['generation'],motion_revision=old[slot].get('motion_revision',0)+1,
+           position_valid=slot==0 or u['cell']==u['target'],position_requires_resync=False,
+           received_ms=row['received_ms'],delay_ms=0,request_id=rid,rtt_ms=row['received_ms']-sent['bridge_ms'])
+  if slot:u['position_source']='wire_76'
+  require(equal(u,new[slot]),'Complete raw party motion projection differs')
+  require(event['type']=='wire_update'and set(event)==meta|set(u)and event['id']>rid
+          and event['bridge_ms']>=row['received_ms']and equal({k:v for k,v in event.items()if k not in meta},u),
+          'Full safe wire event differs from original RX')
+ require(seen=={0,1,2,3}and after['pending']is None,'Complete four original updates')
+ prior=before['world']['owner_motion_eligibility'];require(integer(prior['generation']),'Prior owner command')
+ expected=dict(epoch=before['epoch'],entry_generation=before['entry_generation'],generation=prior['generation']+1,
+               kind='move',confirmed=True,target=deepcopy(actors[0]['target']),motion_revision=new[0]['motion_revision'])
+ require(equal(after['world']['owner_motion_eligibility'],expected),'Last actual ordinary owner command proof')
+ writes=deepcopy(command_writes(before));writes['zone:send:114']=writes.get('zone:send:114',0)+1
+ require(equal(command_writes(after),writes),'Exactly one72 in last interval; no other command')
+ counts=Counter(int(r['data'][:2],16)for r in interval)
+ for key in set(before['packet_counts'])|set(after['packet_counts']):
+  if not key.startswith('zone:receive:'):continue
+  op=key[13:];require(op.isascii()and op.isdecimal()and str(int(op))==op and 0<=int(op)<=255,'Canonical RX counter')
+  a,b=before['packet_counts'].get(key,0),after['packet_counts'].get(key,0)
+  require(type(a)is int and type(b)is int and 0<=a<=b<=2**32-1 and b-a==counts.pop(int(op),0),'Last interval complete raw counter')
+ require(not counts,'Missing last interval RX counter')
+ require(equal(previous['latest'],after['latest'])and equal(previous['world']['owner_motion_eligibility'],expected),
+         'No newer motion/owner reservation in final predecessor')
+ require(equal(command_writes(previous),command_writes(after)),'No later command after last acknowledged72')
+ require(equal(previous['world']['map'],after['world']['map']),'Same previous map')
+ require(all(equal(previous['world']['player'][k],after['world']['player'][k])for k in('name','type','entity_id','cell')),
+         'Original owner identity/cached cell unchanged')
+ # Clock-only cutoff, not a synthesized public state. Includes genuine close tail.
+ through_tail=prefix({'epoch':previous['epoch'],'bridge_ms':tail_end_ms},previous_rows)
+ require(equal(through_tail[:len(after_prefix)],after_prefix),'Original end/tail prefix changed')
+ require(not any(int(r['data'][:2],16)in(0x75,0x76)for r in through_tail[len(after_prefix):]),
+         'Later original movement invalidates party candidate')
+ return dict(kind='party72',target=deepcopy(actors[0]['target']),request_id=rid,
+             old_cached_cell=deepcopy(previous['world']['player']['cell']),actual_reported_start=deepcopy(new[0]['cell']),
+             movement_after_ms=after['bridge_ms'],local_completion_verified=False,
+             server_arrival_verified=False,persistence_verified=False)
+
+
+def compare(previous,previous_rows,fresh,rows,*,tail_end_ms,intervals,current_start,current_fresh,receipt,owner_move=None,owner_party_move=None):
  """Two reviewed actual online envelopes; no old native900 wall deadline."""
  g.scope(previous);g.scope(fresh);p.preparation_lifecycle(previous,previous_rows)
  require(fresh['epoch']>previous['epoch'], 'Actual forward epoch; entry_generation is local to session')
@@ -90,7 +182,9 @@ def compare(previous,previous_rows,fresh,rows,*,tail_end_ms,intervals,current_st
  require(current_start['monotonic_ms']<=raw66['received_ms']<=fresh['bridge_ms'],'Actual new66 belongs to current interval')
  owner66=g.map_entry(bytes.fromhex(raw66['data']),raw66['received_ms'])['player']
  oldowner=deepcopy(tail['owner']);expected=deepcopy(oldowner);expected['entity_id']=owner66['entity_id']
+ require(owner_move is None or owner_party_move is None,'Choose exactly one optional position evidence family')
  position=None if owner_move is None else _owner_move(previous,previous_rows,owner_move)
+ if owner_party_move is not None:position=_owner_party_move(previous,previous_rows,owner_party_move,tail_end_ms=tail_end_ms)
  if position is not None:expected['cell']=deepcopy(position['target'])
  for key,index in (('hp',10),('mp',11),('max_hp',12),('max_mp',13)):
   if key in expected:
@@ -145,11 +239,12 @@ def compare(previous,previous_rows,fresh,rows,*,tail_end_ms,intervals,current_st
 
 
 class CompletedOwnerPetAssets:
- def __init__(self,previous,previous_rows,*,tail_end_ms,previous_interval,receipt,owner_move=None):
+ def __init__(self,previous,previous_rows,*,tail_end_ms,previous_interval,receipt,owner_move=None,owner_party_move=None):
   require(receipt['kind']=='owner_pet_positive' and receipt['status']=='result_observed' and receipt['effect_observed']is False,'Completed original result only')
   from test_self_effect_family_live import owner_pet_positive_driver_profile
   self.profile=owner_pet_positive_driver_profile(receipt.get('skill'),receipt.get('level'))
-  self.owner_move=deepcopy(owner_move)
+  require(owner_move is None or owner_party_move is None,'Choose exactly one optional position evidence family')
+  self.owner_move=deepcopy(owner_move);self.owner_party_move=deepcopy(owner_party_move)
   self.previous=deepcopy(previous);self.previous_rows=deepcopy(previous_rows)
   self.tail_end_ms=tail_end_ms;self.previous_interval=deepcopy(previous_interval);self.receipt=deepcopy(receipt)
   self.guard=None;self.recovered=False;self.requests=None;self.phase_start=None;self.entry_start=None
@@ -169,7 +264,7 @@ class CompletedOwnerPetAssets:
  def bridge(self,fresh,rows,*,current_start,current_fresh):
   require(self.guard is None,'Only one initial fresh')
   intervals=[self.previous_interval,dict(start=current_start['utc'],end=current_fresh['utc'],source='actual_current_fresh')]
-  proof=compare(self.previous,self.previous_rows,fresh,rows,tail_end_ms=self.tail_end_ms,intervals=intervals,current_start=current_start,current_fresh=current_fresh,receipt=self.receipt,owner_move=self.owner_move)
+  proof=compare(self.previous,self.previous_rows,fresh,rows,tail_end_ms=self.tail_end_ms,intervals=intervals,current_start=current_start,current_fresh=current_fresh,receipt=self.receipt,owner_move=self.owner_move,owner_party_move=self.owner_party_move)
   self.phase_start=deepcopy(current_start);self._adopt(fresh,rows,current_start)
   return proof
  def observe(self,state,rows,requests=()):
