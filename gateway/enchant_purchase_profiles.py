@@ -1,5 +1,5 @@
-"""Reviewed ordinary NPC generation for201/875; current9C owns availability/price.
-T798 original BuyItem/MakeNew, T792 exact current configuration. No5910 sale grant.
+"""Reviewed ordinary NPC generation for201/875/311/319/877; current9C owns availability/price.
+T798/T1182 BuyItem/MakeNew; each profile cites its actual configuration evidence. No5910 sale grant.
 """
 import copy
 
@@ -149,6 +149,37 @@ _PROFILES['319'].update(
     current_configuration_evidence='docs/evidence/t825-option-config-01.json',
     current_configuration_sha256='88e9bf9da6338dd7ce771f0445580fa34135e063c48b2aae08557fe4ee34b1b9')
 _PROFILES['319']['configuration'].update(idx=319,equip_type=2)
+
+# T1182/T1191: exact877 row and ordinary generation; fresh9C owns price/availability.
+# Explicit provenance avoids borrowing875 offsets or historical configuration claims.
+_PROFILES['877'] = {
+    'profile_id': 'ordinary-877-v1', 'item': 877, 'type': 4,
+    'raw_max_count': 999, 'max_count': 999, 'generation': 'ordinary-zero-v1',
+    'expected_new_fields': {'option': 0, 'option_level': 0, 'duration': 0,
+                            'synergy': 0, 'synergy_level': 0},
+    'duration': 0, 'duration_type': 0, 'restrict_type': 326,
+    'make_synergy_type': 0, 'make_synergy_level': 0,
+    'configuration': {'idx': 877, 'type': 4, 'price': 10000000, 'maxCnt': 999,
+                      'require_level': 0, 'require_type': 0, 'require_value': 0,
+                      'equip_type': 1, 'equip_part0': 0, 'equip_part1': 0,
+                      'equip_part2': 0, 'block_part0': 0, 'block_part1': 0,
+                      'duration': 0, 'duration_type': 0, 'restrict_type': 326,
+                      'make_synergy_type': 0, 'make_synergy_level': 0,
+                      'roll_spell_idx': 0, 'roll_spell_level': 0,
+                      'rarity': 0, 'barter_price': 0},
+    'source_version': '5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb',
+    'source_table_sha256': '73b384eb90c1704b747d7a8d2f3e155f5d43a29cf3f274a0121b43930cd9d348',
+    'source_item_offset': 112003,
+    'evidence_sha': '5226fe7116f7591c35ccde44c08181cf7d21996373ac56d73446004afc9878b1',
+    'evidence': ['docs/evidence/t1182-evasion-source/source-evidence.json',
+                 'docs/evidence/t1182-evasion-source/generation-and-catalog.json',
+                 'docs/evidence/t1191-current877-01/t1191-current877-01.json'],
+    'review_status': 'current_configuration_matched',
+    'current_server_verified_here': True,
+    'current_configuration_evidence': 'docs/evidence/t1191-current877-01/t1191-current877-01.json',
+    'current_configuration_sha256': '6b056c7c0c52eab1b3eab8a9c87a048d67fb19d2aa9fdea4c40a4abd02f23989',
+    'generation_evidence_sha256': '18e043e13e41bcae84e4663c77576565c958ae26752ad95690a94232f75f72b6',
+}
 
 def profiles():
     return copy.deepcopy(_PROFILES)
