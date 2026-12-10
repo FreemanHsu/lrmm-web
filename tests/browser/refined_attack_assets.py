@@ -1,4 +1,4 @@
-"""T1167/T1197 pure asset comparison for independent fixed876/877 flows.
+"""T1167/T1197/T1276 pure assets for independent fixed876/877/878 flows.
 
 Receipt validation is structural/postcondition validation, not raw RX or SSE
 attribution. Root must verify those originals before supplying completed records.
@@ -42,10 +42,16 @@ EXTRA = ('tests/browser/refined_attack_assets.py',
          'docs/evidence/t1194-evasion-flow-review/REVIEW.md',
          'docs/evidence/t1182-evasion-source/source-evidence.json',
          'docs/evidence/t1182-evasion-source/generation-and-catalog.json',
-         'docs/evidence/t1191-current877-01/t1191-current877-01.json')
+         'docs/evidence/t1191-current877-01/t1191-current877-01.json',
+         'tests/unit/test_refined_strength_assets.py',
+         'docs/tasks/T1276-refined-strength-assets.md',
+         'docs/tasks/T1275-refined-strength-live-contract.md',
+         'docs/tasks/T1266-refined-strength-shared-contract.md',
+         'docs/evidence/t1269-current-configuration01/t1269-current-configuration01.json')
 
 ATTACK_PROFILE = 'refined-attack-stone-876-v1'
 EVASION_PROFILE = 'refined-evasion-stone-877-v1'
+STRENGTH_PROFILE = 'refined-strength-stone-878-v1'
 
 
 def equal(a, b):
@@ -103,10 +109,11 @@ def _snapshot(s):
     _inventory(w['inventory'])
 
 
-def _transaction(record, *, evasion=False):
+def _transaction(record, *, material_item=876):
     """Return exact inventory replacements and GP debit, after full receipt checks."""
     require(type(record) is dict and set(record) == {'kind', 'before', 'after', 'receipt'},
             'Complete transaction record required')
+    acquisition_pair = material_item in (877, 878)
     kind, before, after, receipt = [record[k] for k in ('kind', 'before', 'after', 'receipt')]
     require(type(receipt) is dict and valid_request_id(receipt.get('request_id')),
             'Complete actual operation receipt required')
@@ -132,17 +139,17 @@ def _transaction(record, *, evasion=False):
                 'Return full receipt/actual projection mismatch')
         changes[slot] = (item, expected['expected_after']['source'])
     elif kind == 'purchase':
-        item_id = receipt.get('item') if evasion else 201
-        require(type(item_id) is int and item_id in ((201, 877) if evasion else (201,)),
+        item_id = receipt.get('item') if acquisition_pair else 201
+        require(type(item_id) is int and item_id in ((201, material_item) if acquisition_pair else (201,)),
                 'Only fixed acquisition items allowed')
         require(before['world']['map'] == after['world']['map'] == '057', 'Purchase057 required')
-        if evasion:
-            require(not any(r['item'] == 877 for r in old.values())
+        if acquisition_pair:
+            require(not any(r['item'] == material_item for r in old.values())
                     and len(_ordinary_targets(before)) == (0 if item_id == 201 else 1),
-                    'Purchase requires the exact201 then877 preimage')
+                    f'Purchase requires the exact201 then{material_item} preimage')
         else:
             require(not any(r['item'] == 201 for r in old.values()), 'Purchase requires no existing201 in057')
-        resource, maximum = (57, 5000000) if item_id == 877 else (33, 2500)
+        resource, maximum = (57, 5000000) if item_id == material_item else (33, 2500)
         catalog = before['shop_session']['catalog']
         require(type(catalog) is dict, 'Actual before-purchase catalog required')
         _catalog({k: catalog[k] for k in ('npc', 'mode', 'tax_ratio', 'items')})
@@ -170,8 +177,8 @@ def _transaction(record, *, evasion=False):
         debit = price
     elif kind == 'enchant':
         require(before['world']['map'] == after['world']['map'] == '057', 'Prepared057 required')
-        material = _unique(before, 877 if evasion else 876)
-        if evasion:
+        material = _unique(before, material_item)
+        if acquisition_pair:
             targets = _ordinary_targets(before)
             require(len(targets) == 1, 'Unique ordinary201 enchant target required')
             target = targets[0]
@@ -237,28 +244,29 @@ def _types(a, b):
 def asset_observation(initial, previous, state, receipts, *, mode=None, profile_id=ATTACK_PROFILE):
     """Validate each complete business once, then compare isolated normalized copies.
 
-    Legacy876 infers its mode. Fixed877 always requires an explicit mode.
+    Legacy876 infers its mode. Fixed877/878 require an explicit mode.
     Every intermediate receipt snapshot is also checked against the initial full
     assets, so later reversal cannot hide a protected change or timer rebound.
     """
     require(type(receipts) is list and len(receipts) <= 2, 'Bounded ordered receipt list required')
     for s in (initial, previous, state): _snapshot(s)
-    require(type(profile_id) is str and profile_id in (ATTACK_PROFILE, EVASION_PROFILE),
-            'Only fixed876/877 profiles allowed')
+    require(type(profile_id) is str and profile_id in (ATTACK_PROFILE, EVASION_PROFILE, STRENGTH_PROFILE),
+            'Only fixed876/877/878 profiles allowed')
     require(mode is None or type(mode) is str and mode in ('acquisition', 'prepared'), 'Explicit valid mode required')
-    evasion = profile_id == EVASION_PROFILE
-    if evasion:
-        require(mode is not None, 'Fixed877 requires explicit mode')
+    material_item = {ATTACK_PROFILE: 876, EVASION_PROFILE: 877, STRENGTH_PROFILE: 878}[profile_id]
+    acquisition_pair = material_item in (877, 878)
+    if acquisition_pair:
+        require(mode is not None, f'Fixed{material_item} requires explicit mode')
         prepared = mode == 'prepared'
         targets = _ordinary_targets(initial)
-        materials = [r for r in _pocket(initial).values() if r['item'] == 877]
+        materials = [r for r in _pocket(initial).values() if r['item'] == material_item]
         if prepared:
             require(len(targets) == len(materials) == 1
                     and ordinary_record(materials[0], materials[0]['slot'], material=True),
-                    'Prepared877 requires unique ordinary201 and877')
+                    f'Prepared{material_item} requires unique ordinary201 and{material_item}')
         else:
             require(not targets and not materials and len(_pocket(initial)) <= 78
-                    and _gold(initial) >= 5002500, 'Acquisition877 requires no sources, two empty slots and full budget')
+                    and _gold(initial) >= 5002500, f'Acquisition{material_item} requires no sources, two empty slots and full budget')
     else:
         material = _unique(initial, 876)
         require(ordinary_record(material, material['slot'], material=True), 'Ordinary876 baseline required')
@@ -269,14 +277,14 @@ def asset_observation(initial, previous, state, receipts, *, mode=None, profile_
         require(mode is None or mode == ('prepared' if prepared else 'acquisition'), 'Legacy mode contradicts baseline')
     protected_existing = {slot: deepcopy(row) for slot, row in _pocket(initial).items()
                           if row['item'] in (876, 8593) or row['item'] == 201
-                          and not ordinary_record(row, row['slot'])} if evasion else {}
+                          and not ordinary_record(row, row['slot'])} if acquisition_pair else {}
     timers = [(group, row['item']) for group, rows in initial['world']['inventory'].items()
               for row in rows.values() if (group, row['item']) in EXISTING_TIMERS and row['duration'] > 0]
     require(len(timers) == 9 and set(timers) == EXISTING_TIMERS, 'All nine existing timers required')
-    require(initial['world']['map'] in (('057',) if prepared or evasion else ('111', '003', '057')),
+    require(initial['world']['map'] in (('057',) if prepared or acquisition_pair else ('111', '003', '057')),
             'Initial map outside explicit mode')
     require(_stamp(initial) <= _stamp(previous) <= _stamp(state)
-            and _stamp(state) - _stamp(initial) <= (600 if prepared or evasion else 900) * 1000,
+            and _stamp(state) - _stamp(initial) <= (600 if prepared or acquisition_pair else 900) * 1000,
             'Finite monotonic mode observation window required')
     records, snapshots, kinds, ids = [], [initial, previous, state], [], set()
     end = _stamp(initial)
@@ -284,16 +292,16 @@ def asset_observation(initial, previous, state, receipts, *, mode=None, profile_
         require(type(record) is dict and set(record) == {'kind', 'before', 'after', 'receipt'}, 'Complete record required')
         for s in (record['before'], record['after']): _snapshot(s)
         kind = record['kind']
-        if evasion and not prepared:
+        if acquisition_pair and not prepared:
             require(kind == 'purchase' and type(record['receipt']) is dict
-                    and equal(record['receipt'].get('item'), (201, 877)[len(kinds)]),
-                    'Only ordered single201 then877 purchases allowed')
+                    and equal(record['receipt'].get('item'), (201, material_item)[len(kinds)]),
+                    f'Only ordered single201 then{material_item} purchases allowed')
         else:
             require(kind not in kinds and kind in (('enchant',) if prepared else ('return_scroll', 'purchase'))
                     and not (kind == 'return_scroll' and kinds), 'At most one correctly ordered business of each kind')
         require(end <= _stamp(record['before']) < _stamp(record['after']) <= _stamp(state),
                 'Receipt outside current observation window')
-        changes, debit = _transaction(record, evasion=evasion)
+        changes, debit = _transaction(record, material_item=material_item)
         rid = record['receipt']['request_id']
         require(rid not in ids, 'Business request ID reused')
         ids.add(rid); kinds.append(kind); end = _stamp(record['after'])
@@ -301,8 +309,8 @@ def asset_observation(initial, previous, state, receipts, *, mode=None, profile_
     snapshots.sort(key=_stamp)
     baseline = _normalize(initial, records); prior = baseline; evidence = []
     for s in snapshots:
-        require(s['world']['map'] in (('057',) if evasion else ('111', '003', '057')), 'Unexpected travel destination')
-        if evasion:
+        require(s['world']['map'] in (('057',) if acquisition_pair else ('111', '003', '057')), 'Unexpected travel destination')
+        if acquisition_pair:
             require(all(equal(_pocket(s).get(slot), row) for slot, row in protected_existing.items()),
                     'Existing enhanced201/876/8593 full records changed')
             if not prepared:
@@ -311,10 +319,10 @@ def asset_observation(initial, previous, state, receipts, *, mode=None, profile_
                 start_moves = _integer(initial['packet_counts'].get('zone:send:114', 0))
                 moves = _integer(s['packet_counts'].get('zone:send:114', 0))
                 require(0 <= moves-start_moves <= 24, 'Acquisition movement budget exceeded')
-        if evasion and prepared:
+        if acquisition_pair and prepared:
             require(_integer(s['world']['player']['budget'], high=255)
                     == _integer(initial['world']['player']['budget'], high=255),
-                    'Prepared877 owner budget changed; root packet review required')
+                    f'Prepared{material_item} owner budget changed; root packet review required')
         if prepared:
             require(s['world']['map'] == '057'
                     and equal(s['world']['player']['cell'], initial['world']['player']['cell'])
@@ -333,6 +341,6 @@ def asset_observation(initial, previous, state, receipts, *, mode=None, profile_
         request_ids=[r['receipt']['request_id'] for r, _, _ in records],
         observations=evidence, raw_rx_sse_verified_by_this_helper=False,
         selected_sql_verified=False)
-    if evasion:
+    if acquisition_pair:
         result.update(profile_id=profile_id, protected_existing=protected_existing)
     return result
