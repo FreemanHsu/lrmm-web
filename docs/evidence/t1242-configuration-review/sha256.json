@@ -1,0 +1,16 @@
+{
+  "var/t1240/configuration-fields.json": "36251cdd2c102c1243d45e89933a4b61d038d6891a91cb0eb37a8e3ad16ba75a",
+  "var/t1240/evidence.json": "e527d021337ade7457b92efcf8131b353b96247cb6de6696687e0c41c1551409",
+  "var/t1240/REVIEW.md": "95c824cd521a5553d4d1748aceba3e03477c367ae9d6ec83875b29f9a29cb0d2",
+  "var/t1241/matcher_design.py": "a3da257a43fe3af9179d875e765b3abcae22b232ef07f78b9c2a4e6671a1b00f",
+  "var/t1241/query.sql": "8bcda64d432f8a4a09834cee433ce2d02c65f73cf0b4ced389d3dea4314330e8",
+  "var/t1241/query-design.json": "3bffc769d2c5382376216e1552d92d7bd7e15ee17b563806c84c428f0ad20ba8",
+  "var/t1241/REVIEW.md": "aebdb570d92c6dbb638d0935f36c33baf0d626695733300be5a4292a748ff421",
+  "tools/check_equipment_configuration.py": "6be8519e697acec9e79708d061775e72d3cfcd311e510f480d64632e94422b75",
+  "var/t1242/probe-01.log": "c10e33d173054aa175a812b83c02b5129d5c39e6f6dfa31ea117f724b73a7371",
+  "var/t1242/probe-02.log": "047dca15a595690f245a9d58b7e10c5f12ef2c698ec4f60e174e3d7729d65408",
+  "var/t1242/probe.json": "35e2a0dd80f9a7cabdd359d315ce188cd110a00391acee12624e428d4aaa3f95",
+  "var/t1242/probe.py": "7297ad3edefb153ac41ff23fda34c8ede920cc1f470ead229ec2635c80440d0f",
+  "var/t1242/REVIEW.md": "a0c0f538c7a8038938be855ffb2b3f565dae01aa005970fa398fd4ec00b8c2bb",
+  "var/t1242/matcher-reviewed.py": "a3da257a43fe3af9179d875e765b3abcae22b232ef07f78b9c2a4e6671a1b00f"
+}
