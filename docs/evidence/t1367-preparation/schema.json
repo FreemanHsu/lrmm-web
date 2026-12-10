@@ -1,0 +1,147 @@
+{
+  "item": 807,
+  "columns": [
+    {
+      "ordinal": 1,
+      "name": "idx",
+      "expected": 807
+    },
+    {
+      "ordinal": 2,
+      "name": "type",
+      "expected": 2
+    },
+    {
+      "ordinal": 3,
+      "name": "price",
+      "expected": 200
+    },
+    {
+      "ordinal": 4,
+      "name": "maxCnt",
+      "expected": 0
+    },
+    {
+      "ordinal": 5,
+      "name": "require_level",
+      "expected": 0
+    },
+    {
+      "ordinal": 6,
+      "name": "require_type",
+      "expected": 0
+    },
+    {
+      "ordinal": 7,
+      "name": "require_value",
+      "expected": 0
+    },
+    {
+      "ordinal": 8,
+      "name": "equip_type",
+      "expected": 0
+    },
+    {
+      "ordinal": 9,
+      "name": "equip_part0",
+      "expected": 0
+    },
+    {
+      "ordinal": 10,
+      "name": "equip_part1",
+      "expected": 0
+    },
+    {
+      "ordinal": 11,
+      "name": "equip_part2",
+      "expected": 0
+    },
+    {
+      "ordinal": 12,
+      "name": "block_part0",
+      "expected": 0
+    },
+    {
+      "ordinal": 13,
+      "name": "block_part1",
+      "expected": 0
+    },
+    {
+      "ordinal": 14,
+      "name": "duration",
+      "expected": 0
+    },
+    {
+      "ordinal": 15,
+      "name": "duration_type",
+      "expected": 0
+    },
+    {
+      "ordinal": 16,
+      "name": "restrict_type",
+      "expected": 0
+    },
+    {
+      "ordinal": 17,
+      "name": "make_synergy_type",
+      "expected": 0
+    },
+    {
+      "ordinal": 18,
+      "name": "make_synergy_level",
+      "expected": 0
+    },
+    {
+      "ordinal": 19,
+      "name": "roll_spell_idx",
+      "expected": 0
+    },
+    {
+      "ordinal": 20,
+      "name": "roll_spell_level",
+      "expected": 0
+    },
+    {
+      "ordinal": 21,
+      "name": "rarity",
+      "expected": 0
+    },
+    {
+      "ordinal": 22,
+      "name": "barter_price",
+      "expected": 0
+    },
+    {
+      "ordinal": 23,
+      "name": "item_count",
+      "expected": 1
+    },
+    {
+      "ordinal": 24,
+      "name": "effect_count",
+      "expected": 1
+    },
+    {
+      "ordinal": 25,
+      "name": "effect_type",
+      "expected": 5
+    },
+    {
+      "ordinal": 26,
+      "name": "effect_sub_type",
+      "expected": 200
+    },
+    {
+      "ordinal": 27,
+      "name": "effect_value",
+      "expected": 23017
+    }
+  ],
+  "expected_row_count": 1,
+  "sql_limit": 2,
+  "query_string_sha256": "eee0720346766e9c7dc422b65ac9b9bf131cd36356693f3bdb4e090cdece5c80",
+  "scope": "S_Data fixed807 item and effect configuration only",
+  "current_configuration_verified": false,
+  "provider_approved": false,
+  "live_catalog_verified": false
+}

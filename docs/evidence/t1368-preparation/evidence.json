@@ -1,0 +1,372 @@
+{
+  "synthetic": false,
+  "new_game_actions": false,
+  "current_server_state_not_read": true,
+  "characters": {
+    "2": {
+      "report": "var/t1360-learning01/report.json",
+      "step": "recovered",
+      "epoch": 849,
+      "map": "057",
+      "name": "1707120702",
+      "type": 0,
+      "color": 8569,
+      "appearance": 0,
+      "level": 20,
+      "cell_historical_only": [
+        105,
+        106
+      ],
+      "gold": 7982824,
+      "weapon": 0,
+      "armor": 0,
+      "equipment": {},
+      "pet_count": 6,
+      "active_pets": [],
+      "bag_count": 18,
+      "historical_first_empty_not_next_action": 13,
+      "dye807_existing": [],
+      "positive_timers": [
+        {
+          "group": "pocket",
+          "slot": "0",
+          "item": 8326,
+          "duration": 10800
+        }
+      ],
+      "target_cache_key": "0:0:0:23017",
+      "current_cache_key": "0:0:0:8569",
+      "fresh_visible283_historical_only": []
+    },
+    "0": {
+      "report": "docs/evidence/t1337-prepared01/actual/report.json.gz",
+      "step": "refined_before_close",
+      "epoch": 845,
+      "map": "057",
+      "name": "arlen1707",
+      "type": 0,
+      "color": 8569,
+      "appearance": 17,
+      "level": 200,
+      "cell_historical_only": [
+        94,
+        107
+      ],
+      "gold": 4144069835,
+      "weapon": 9315,
+      "armor": 9001,
+      "equipment": {
+        "1": {
+          "slot": 1,
+          "item": 9315,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 2576307,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "2": {
+          "slot": 2,
+          "item": 9003,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 25
+        },
+        "3": {
+          "slot": 3,
+          "item": 9001,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 2576381,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "4": {
+          "slot": 4,
+          "item": 9006,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "5": {
+          "slot": 5,
+          "item": 9007,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "6": {
+          "slot": 6,
+          "item": 9004,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 25
+        },
+        "7": {
+          "slot": 7,
+          "item": 9002,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "8": {
+          "slot": 8,
+          "item": 9002,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "9": {
+          "slot": 9,
+          "item": 9005,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "10": {
+          "slot": 10,
+          "item": 9005,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "11": {
+          "slot": 11,
+          "item": 9485,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 30217,
+          "synergy": 0,
+          "synergy_level": 0
+        }
+      },
+      "pet_count": 8,
+      "active_pets": [],
+      "bag_count": 25,
+      "historical_first_empty_not_next_action": 25,
+      "dye807_existing": [],
+      "positive_timers": [
+        {
+          "group": "pocket",
+          "slot": "0",
+          "item": 940,
+          "duration": 2099046
+        },
+        {
+          "group": "pocket",
+          "slot": "3",
+          "item": 1411,
+          "duration": 803047
+        },
+        {
+          "group": "pocket",
+          "slot": "4",
+          "item": 1412,
+          "duration": 803047
+        },
+        {
+          "group": "pocket",
+          "slot": "7",
+          "item": 1050,
+          "duration": 2099047
+        },
+        {
+          "group": "pocket",
+          "slot": "8",
+          "item": 4225,
+          "duration": 716647
+        },
+        {
+          "group": "pocket",
+          "slot": "11",
+          "item": 3746,
+          "duration": 1800
+        },
+        {
+          "group": "pocket",
+          "slot": "12",
+          "item": 1051,
+          "duration": 2099047
+        },
+        {
+          "group": "pocket",
+          "slot": "16",
+          "item": 4515,
+          "duration": 43200
+        },
+        {
+          "group": "pocket",
+          "slot": "17",
+          "item": 3709,
+          "duration": 36000
+        },
+        {
+          "group": "equipment",
+          "slot": "1",
+          "item": 9315,
+          "duration": 2576307
+        },
+        {
+          "group": "equipment",
+          "slot": "3",
+          "item": 9001,
+          "duration": 2576381
+        },
+        {
+          "group": "equipment",
+          "slot": "11",
+          "item": 9485,
+          "duration": 30217
+        }
+      ],
+      "target_cache_key": "0:9315:9001:23017",
+      "current_cache_key": "0:9315:9001:8569",
+      "fresh_visible283_historical_only": []
+    }
+  },
+  "cache": {
+    "0:0:0:23017": {
+      "atlas": "web/appearance/type0-hb000-unarmed-a0-w0-c23017-hair-layer4-v2/atlas.png",
+      "sha256": "5c8a33cad6e89eff99f25f2350d6a4375b027a319e38cb2f1bed9b863d862693",
+      "bytes": 1543746,
+      "png_dimensions": [
+        1600,
+        5280
+      ],
+      "actor_json": "web/appearance/type0-hb000-unarmed-a0-w0-c23017-hair-layer4-v2/avatar.json",
+      "actor_sha256": "49e060704aad5d3e5c45d0e15876f017b913825d09f0ee92f785b6419b903906",
+      "clips": 72,
+      "limitations": [
+        "Hair tint supports only the RGB565 display branch; RGB555 display mode is unverified.",
+        "Untinted layers retain legacy RGB555 pixels; mixed output is not full original display-mode fidelity.",
+        "Appearance effect 17 (es017) is not decoded or rendered.",
+        "Mount mapping and transformations are not supported.",
+        "Default INA timing (speed=2) is not calibrated to live attack speed.",
+        "Equipment resource mapping only; no claim of complete live appearance fidelity."
+      ]
+    },
+    "0:0:0:8569": {
+      "atlas": "web/appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/atlas.png",
+      "sha256": "186abe13341ca49c4455bc10d51d7d7fdd3443559fe13ef15fdd4f518a788576",
+      "bytes": 1527397,
+      "png_dimensions": [
+        1600,
+        5280
+      ],
+      "actor_json": "web/appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/avatar.json",
+      "actor_sha256": "36980feb18aa3e2b8911c448d9f3c1cd5f3ea2c4ed7279a4ba26171b171f9df1",
+      "clips": 72,
+      "limitations": [
+        "Hair tint supports only the RGB565 display branch; RGB555 display mode is unverified.",
+        "Untinted layers retain legacy RGB555 pixels; mixed output is not full original display-mode fidelity.",
+        "Appearance effect 17 (es017) is not decoded or rendered.",
+        "Mount mapping and transformations are not supported.",
+        "Default INA timing (speed=2) is not calibrated to live attack speed.",
+        "Equipment resource mapping only; no claim of complete live appearance fidelity."
+      ]
+    },
+    "0:9315:9001:23017": {
+      "atlas": "web/appearance/type0-hb018-hw024-a9001-w9315-c23017-hair-layer4-v2/atlas.png",
+      "sha256": "fe6b1132e05e8b0eb5d992bf5827bdfa8f89f2422f87d44aa6efd2bb78d474b9",
+      "bytes": 2749181,
+      "png_dimensions": [
+        1640,
+        5280
+      ],
+      "actor_json": "web/appearance/type0-hb018-hw024-a9001-w9315-c23017-hair-layer4-v2/avatar.json",
+      "actor_sha256": "a0ecc03c1939003f8e8ea5d2774174390f525ef2e06b8773079a3047df38114f",
+      "clips": 72,
+      "limitations": [
+        "Hair tint supports only the RGB565 display branch; RGB555 display mode is unverified.",
+        "Untinted layers retain legacy RGB555 pixels; mixed output is not full original display-mode fidelity.",
+        "Appearance effect 17 (es017) is not decoded or rendered.",
+        "Mount mapping and transformations are not supported.",
+        "Default INA timing (speed=2) is not calibrated to live attack speed.",
+        "Equipment resource mapping only; no claim of complete live appearance fidelity."
+      ]
+    },
+    "0:9315:9001:8569": {
+      "atlas": "web/appearance/type0-hb018-hw024-a9001-w9315-c8569-hair-layer4-v2/atlas.png",
+      "sha256": "ee021aff311d265e025eef3ee1c180ea43aff9284916c2f8e015129598ecf351",
+      "bytes": 2734219,
+      "png_dimensions": [
+        1640,
+        5280
+      ],
+      "actor_json": "web/appearance/type0-hb018-hw024-a9001-w9315-c8569-hair-layer4-v2/avatar.json",
+      "actor_sha256": "bc0760086ee21d2268a3b9b64b712a96ac6b5b652ba7bf27abe4d8f981b8d400",
+      "clips": 72,
+      "limitations": [
+        "Hair tint supports only the RGB565 display branch; RGB555 display mode is unverified.",
+        "Untinted layers retain legacy RGB555 pixels; mixed output is not full original display-mode fidelity.",
+        "Appearance effect 17 (es017) is not decoded or rendered.",
+        "Mount mapping and transformations are not supported.",
+        "Default INA timing (speed=2) is not calibrated to live attack speed.",
+        "Equipment resource mapping only; no claim of complete live appearance fidelity."
+      ]
+    }
+  },
+  "historical283": {
+    "before_epoch": 753,
+    "after_epoch": 754,
+    "requests": [
+      {
+        "path": "/api/npc/open",
+        "body": {
+          "epoch": 753,
+          "npc_key": "5:32",
+          "expected_resource": 283,
+          "request_id": "50c73661-8159-4be3-897b-eb1e1c7a45da"
+        }
+      },
+      {
+        "path": "/api/npc/select",
+        "body": {
+          "epoch": 753,
+          "npc_key": "5:32",
+          "expected_resource": 283,
+          "revision": 1,
+          "choice": 2,
+          "request_id": "902385da-dc84-4a14-9e66-e4f488f932f7"
+        }
+      }
+    ],
+    "raw_interval_counts": {
+      "a7": 1,
+      "b0": 1,
+      "66": 1,
+      "67": 8,
+      "68": 1,
+      "43": 1,
+      "44": 1
+    },
+    "not_new_navigation_authority": true
+  }
+}

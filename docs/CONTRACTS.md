@@ -1,3 +1,7 @@
+# 当前有效在建合同 · T1371普通807不同色染发
+
+[T1371](tasks/T1371-dye807-shared-contract.md)限定slot2普通807取得→唯一23017染色、完整资产与实际双证、刷新/一次完成态恢复/正常退出；旧806与808范围不变。历史NPC66来源/精确空装备头像已核，T1372固定当前配置待执行，未新购买或消费。
+
 # 当前有效合同 · T1356首次学习3（有限验收完成）
 
 [T1356](tasks/T1356-counter-learning-three-contract.md)只扩现learning验收模式为slot2/NPC267/4000GP/0SP/3lv0，补完整六宠原记录与owner守卫，不加点/施放或重放经济行为。T1360唯一实际学习、849恢复/850正常退出、T1362独审与T1364六行所选保存已通过，有限边界见[T1370](tasks/T1370-counter-learning-three-acceptance.md)。历史“尚未fresh”由本条覆盖；不重演学习、不扩lv0施放/收益/Windows结论。

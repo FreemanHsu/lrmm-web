@@ -1,0 +1,209 @@
+{
+  "status": "archive_equivalence_verified_cleanup_candidate_only",
+  "checked_at_utc": "2026-12-10T10:18:21.743896+00:00",
+  "root_head": "962cce54cb3c4398ec651a4f8b2707bd2ca5c004",
+  "tree": "/Users/jun/.codex/worktrees/t1357/lrmm-web",
+  "tree_head": "de2f366e8a8b4e18a43456939291fe8ffabeee0e",
+  "branch": "codex/t1357-counter-learning-three",
+  "registration": "worktree /Users/jun/.codex/worktrees/t1357/lrmm-web\nHEAD de2f366e8a8b4e18a43456939291fe8ffabeee0e\nbranch refs/heads/codex/t1357-counter-learning-three",
+  "worktree_status": "",
+  "nonignored_untracked": [],
+  "ignored_untracked": [
+    "var/t1357/assets-01.log",
+    "var/t1357/assets-02.log",
+    "var/t1357/assets-03.log",
+    "var/t1357/assets-04.log",
+    "var/t1357/compatibility-01.log",
+    "var/t1357/compatibility-02.json",
+    "var/t1357/compatibility-draft01.py",
+    "var/t1357/compatibility.py",
+    "var/t1357/counter_learning_assets-draft01.py",
+    "var/t1357/flow-01.log",
+    "var/t1357/flow-02.log",
+    "var/t1357/flow-03.log",
+    "var/t1357/historical-01.log",
+    "var/t1357/historical-02.log",
+    "var/t1357/historical-03.log",
+    "var/t1357/historical-04.log",
+    "var/t1357/historical-probe.py",
+    "var/t1357/manifest.json",
+    "var/t1357/sources.json"
+  ],
+  "branch_commits_not_in_main": [
+    "de2f366e8a8b4e18a43456939291fe8ffabeee0e"
+  ],
+  "integrated_commit": "759389737421ea9160381d1f084553b957d71e73",
+  "integrated_is_ancestor_of_root": true,
+  "exact_binary_diff_sha256": "e8466261ce1814d8808156d8ba49f59377931719196d76c80d7b455b3ecdcee0",
+  "stable_patch_id": "35e470c3ff549e8cf716198d9f9538aafdfe3b9a",
+  "committed_files": [
+    {
+      "path": "docs/tasks/T1357-counter-learning-three-flow.md",
+      "original_integrated_blob_sha256": "fcbb49829a4650ea7e243e88dc94989beab1025a5e98d0a527301e0ea30d0a8f",
+      "original_blob": "e15d03803ec3ae622d7a5b1ef70eded7fc7bff32",
+      "main_current_sha256": "fcbb49829a4650ea7e243e88dc94989beab1025a5e98d0a527301e0ea30d0a8f"
+    },
+    {
+      "path": "tests/browser/counter_learning_assets.py",
+      "original_integrated_blob_sha256": "d87db4800d5923e9f7d6c734330021cb33c7d1d02c8903ebcf92042fe7ec3ba9",
+      "original_blob": "29d21ea98313f0c9e7d298d84bdebcddc23e3950",
+      "main_current_sha256": "d87db4800d5923e9f7d6c734330021cb33c7d1d02c8903ebcf92042fe7ec3ba9"
+    },
+    {
+      "path": "tests/browser/test_learning_playable_live.py",
+      "original_integrated_blob_sha256": "2deaa2ae24fb13fab219a901d82413a03c5a727279332c603511121802cb672d",
+      "original_blob": "982fa5eac448228ea63f6c4b8fc476497265d80c",
+      "main_current_sha256": "2deaa2ae24fb13fab219a901d82413a03c5a727279332c603511121802cb672d"
+    },
+    {
+      "path": "tests/unit/test_counter_learning_assets.py",
+      "original_integrated_blob_sha256": "1b0cfa8aeeba9b76cb8142c7528c586bbf1c25169ca56571893601a639c5c861",
+      "original_blob": "c77fdf0722a1cd0940c23467f0ac2a75adad19ba",
+      "main_current_sha256": "1b0cfa8aeeba9b76cb8142c7528c586bbf1c25169ca56571893601a639c5c861"
+    },
+    {
+      "path": "tests/unit/test_learning_playable_live_driver.py",
+      "original_integrated_blob_sha256": "e99ef4e2a831f20e5704959f0af63d012d241af29243af4a97bf22f17ed6415d",
+      "original_blob": "5fae30f6f3508b393ad64fc3979cd3504818d505",
+      "main_current_sha256": "e99ef4e2a831f20e5704959f0af63d012d241af29243af4a97bf22f17ed6415d"
+    }
+  ],
+  "archive_files": [
+    {
+      "source": "var/t1357/assets-01.log",
+      "archive": "docs/evidence/t1357-delivery/assets-01.log",
+      "bytes": 1325,
+      "sha256": "64f182d4faaeb30028e746b934a6c7ba6b9ac7cc66a119ed025cd28b979eb33f"
+    },
+    {
+      "source": "var/t1357/assets-02.log",
+      "archive": "docs/evidence/t1357-delivery/assets-02.log",
+      "bytes": 1325,
+      "sha256": "f747a99f8d206dca58ab4625dc5b34ac961cc817d67c072bec23b513f6fd2ad1"
+    },
+    {
+      "source": "var/t1357/assets-03.log",
+      "archive": "docs/evidence/t1357-delivery/assets-03.log",
+      "bytes": 1325,
+      "sha256": "f747a99f8d206dca58ab4625dc5b34ac961cc817d67c072bec23b513f6fd2ad1"
+    },
+    {
+      "source": "var/t1357/assets-04.log",
+      "archive": "docs/evidence/t1357-delivery/assets-04.log",
+      "bytes": 1325,
+      "sha256": "2ecc4d36437d39351766d875a5eb54aefc859e2e27a357b9da33c5445442031f"
+    },
+    {
+      "source": "var/t1357/compatibility-01.log",
+      "archive": "docs/evidence/t1357-delivery/compatibility-01.log",
+      "bytes": 243,
+      "sha256": "fec0308be6e49f97ff24200dfdc6317260aa12909f18bf8ab054800d4cf77398"
+    },
+    {
+      "source": "var/t1357/compatibility-02.json",
+      "archive": "docs/evidence/t1357-delivery/compatibility-02.json",
+      "bytes": 233,
+      "sha256": "71307b4e08ad02cfcabf161c31eb6d34d5534b05a4aae3dc7842295ff35bfb58"
+    },
+    {
+      "source": "var/t1357/compatibility-draft01.py",
+      "archive": "docs/evidence/t1357-delivery/compatibility-draft01.py",
+      "bytes": 777,
+      "sha256": "dfd51ce156d9b289d212268a2b20027c117150b747c4e0f3a005ade5d53d30ab"
+    },
+    {
+      "source": "var/t1357/compatibility.py",
+      "archive": "docs/evidence/t1357-delivery/compatibility.py",
+      "bytes": 778,
+      "sha256": "fbdf9105c8654c5487c7426ca3479fdc99d39acf0cd81f403e8507d48063e390"
+    },
+    {
+      "source": "var/t1357/counter_learning_assets-draft01.py",
+      "archive": "docs/evidence/t1357-delivery/counter_learning_assets-draft01.py",
+      "bytes": 14987,
+      "sha256": "08e475233094b18d36c519396a052f8803ee97c798addd8545dc1bb624edf045"
+    },
+    {
+      "source": "var/t1357/flow-01.log",
+      "archive": "docs/evidence/t1357-delivery/flow-01.log",
+      "bytes": 3114,
+      "sha256": "9fa59167eba41b0fbcd59bfc8cffd0f270f8740b6f8f038f85fb0b858e8882b2"
+    },
+    {
+      "source": "var/t1357/flow-02.log",
+      "archive": "docs/evidence/t1357-delivery/flow-02.log",
+      "bytes": 3114,
+      "sha256": "35828bd9fba32eef08263104c3919f191d49017aabecefb91f05a45de386997e"
+    },
+    {
+      "source": "var/t1357/flow-03.log",
+      "archive": "docs/evidence/t1357-delivery/flow-03.log",
+      "bytes": 3114,
+      "sha256": "e36ebef41b121371d842c45a2abd9db117a049dd51eba644e8500f5367ce1452"
+    },
+    {
+      "source": "var/t1357/historical-01.log",
+      "archive": "docs/evidence/t1357-delivery/historical-01.log",
+      "bytes": 770,
+      "sha256": "d6365ad073e2b1f1abbe161e4e79dad518f00aeef1fe53b808d687387b9e8833"
+    },
+    {
+      "source": "var/t1357/historical-02.log",
+      "archive": "docs/evidence/t1357-delivery/historical-02.log",
+      "bytes": 1009,
+      "sha256": "6260a3e80d4380178ed1109d3a39cd0cf18ba4beca0c5092f74cae6511757847"
+    },
+    {
+      "source": "var/t1357/historical-03.log",
+      "archive": "docs/evidence/t1357-delivery/historical-03.log",
+      "bytes": 1959,
+      "sha256": "c4d2ea7fd57d400af518b2bd1c8b3d0f2e873606a71c6545b2a8d7dfc61a04a5"
+    },
+    {
+      "source": "var/t1357/historical-04.log",
+      "archive": "docs/evidence/t1357-delivery/historical-04.log",
+      "bytes": 1959,
+      "sha256": "c4d2ea7fd57d400af518b2bd1c8b3d0f2e873606a71c6545b2a8d7dfc61a04a5"
+    },
+    {
+      "source": "var/t1357/historical-probe.py",
+      "archive": "docs/evidence/t1357-delivery/historical-probe.py",
+      "bytes": 414,
+      "sha256": "a98737e03359ff1171f76696203b542ef32b96c08882884d6bf4589c834e16d5"
+    },
+    {
+      "source": "var/t1357/manifest.json",
+      "archive": "docs/evidence/t1357-delivery/manifest.json",
+      "bytes": 2405,
+      "sha256": "39fc93796754449343668b024a14a6b3e7bb48167f9a082439142add58dbc7bd"
+    },
+    {
+      "source": "var/t1357/sources.json",
+      "archive": "docs/evidence/t1357-delivery/sources.json",
+      "bytes": 3588,
+      "sha256": "ebf277666699e5ee4abef957fa9cbc154848b1c8b4d50f783ba3c603c1c3f707"
+    }
+  ],
+  "archive_manifest_sha256": "f6247d35a3c51255a086107673696ca3a9d57f47593661c9a4ac940579276ee4",
+  "original_manifest_sha256": "39fc93796754449343668b024a14a6b3e7bb48167f9a082439142add58dbc7bd",
+  "original_manifest_items": 23,
+  "archive_tracked_count": 20,
+  "process_cwd_observation": {
+    "scope": "cwd only; not all open file descriptors",
+    "available": true,
+    "returncode": 0,
+    "matching": [],
+    "stderr_present": false
+  },
+  "process_stop": false,
+  "bundle_created": false,
+  "worktree_deleted": false,
+  "branch_deleted": false,
+  "attachments_changed": false,
+  "missing_artifacts": [],
+  "limits": [
+    "No recovery bundle created or verified in this task; root must preserve original commit/ref mapping and verify bundle before cleanup.",
+    "Task-use statements are recorded separately; process cwd inspection is not an all-open-handles proof.",
+    "Root must recheck status/worktree registration and active use immediately before non-force cleanup."
+  ]
+}

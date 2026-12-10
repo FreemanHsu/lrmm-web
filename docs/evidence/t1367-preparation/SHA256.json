@@ -1,0 +1,42 @@
+{
+  "REVIEW.md": {
+    "bytes": 5973,
+    "sha256": "56a60b19d885c093d00d3258c42cc2a1d0f377b6135aeefeb43390b7356aca7e"
+  },
+  "build-01.log": {
+    "bytes": 208,
+    "sha256": "561be137eec40d42f2be0f96448b808a0182222f91a7324c0532f306b98ef229"
+  },
+  "build.py": {
+    "bytes": 3525,
+    "sha256": "fd1a68e1d1613055041dc3472ad877c26f04f0be9810dc756a78fc7524260baa"
+  },
+  "check-01.log": {
+    "bytes": 711,
+    "sha256": "8bae42ba449242158f1f6544ab01781ff6b13c8f6f80d05473d253e7070cd74a"
+  },
+  "expected.json": {
+    "bytes": 210,
+    "sha256": "b73aee715f94952228c2ab93ff7573b8dd3f69ad17e72b4bf836885e37a457aa"
+  },
+  "matcher.py": {
+    "bytes": 1827,
+    "sha256": "217d39489d74f61de05d5a2c8bf76a469269994a88acb9e1377ff2c88eb26250"
+  },
+  "query.sql": {
+    "bytes": 929,
+    "sha256": "bd244163d7c6d148c4712bd87a0111710dd7a3daae95deb8f4c736651a6d1ad2"
+  },
+  "schema.json": {
+    "bytes": 2590,
+    "sha256": "5df41974921c1c7385d7b9b587472f460bfe2a879259ec7f877493339b4cb3cc"
+  },
+  "source-sha256.json": {
+    "bytes": 1136,
+    "sha256": "f96675b17d1d2dad02edf3cb3a5169845c9a96c0fa73027d4ad23c243b5842a7"
+  },
+  "test_matcher.py": {
+    "bytes": 3559,
+    "sha256": "3c5566d983908e5b94c17fafb038fb3d8cce32380550e627f1b4df4d807ece5f"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "var/t1366/REVIEW.md": "03b9473930dc180530a02af6370fe20d8a07d4718bcf8a8d2e17d1b28daa3bd7",
+  "var/t1366/evidence.json": "f80b2c1bf3df54a3f0908a6a883b86ae8a42062162e2ed7cbf97232d44944dc5",
+  "docs/CONTRACTS.md": "75b456cb7d4c2f8968319f0bc2bf0f48fad1a0382a4cfff9300bad5ceb3fb588",
+  "docs/evidence/t783-dye-item-source.json": "faa5d90089f45a99129cb8bed4be536a0fa5c43c8773781692c3330bd167cc90",
+  "docs/evidence/t784-dye-config-01.json": "b640110434adb158edff920abd8d3debf2d7cdb19d41d20e0032999e68df249b",
+  "tools/check_dye_configuration.py": "a79f94eb564f45f278cc74ea3271c8fddc66f6783101f32da2319b0dd3d80581",
+  "tools/check_ordinary_purchase_configuration.py": "6ff73397e56f653aca7c22ca416d2deefbef92a12b764b32fad5369beaf31a4f",
+  "tools/owned_console_query.py": "be0fb23141d6b78f76f3403cb136ad56e626d2e420669f54f371ccadbfe773c4",
+  "docs/evidence/t1331-current-configuration01/t1331_current_configuration.py": "5ab3734fa522eeb635eb17b9debe6bd7e7446d0d1c28ca0b1dcbdc57565af683",
+  "docs/evidence/t1331-current-configuration01/t1331-current-configuration01.json": "b44cbf36fab6d0e983317ff9c6b2ed5d68cef7c8ee2303fe035f3dee715bf80a"
+}

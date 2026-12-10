@@ -1,0 +1,12 @@
+test_absent_or_duplicate_effect_projection (__main__.Fixed807.test_absent_or_duplicate_effect_projection) ... ok
+test_all_columns_matter (__main__.Fixed807.test_all_columns_matter) ... ok
+test_exact_and_copy (__main__.Fixed807.test_exact_and_copy) ... ok
+test_exact_types_and_width (__main__.Fixed807.test_exact_types_and_width) ... ok
+test_fixed_query_interface (__main__.Fixed807.test_fixed_query_interface) ... ok
+test_missing_duplicate_overlimit (__main__.Fixed807.test_missing_duplicate_overlimit) ... ok
+test_original22_and_historical_effect (__main__.Fixed807.test_original22_and_historical_effect) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.002s
+
+OK
