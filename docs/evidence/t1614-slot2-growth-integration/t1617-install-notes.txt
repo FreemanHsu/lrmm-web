@@ -1,0 +1,1 @@
+First git apply (default strip1) and --check failed because candidate headers omit a/b. SHA assertion confirmed public was not yet patched. route-growth-public01 ran25 cases against pre78 guard only; it is NOT78 acceptance. Applied exact unchanged patch using -p0 then checked final SHA before public02. No live actions.

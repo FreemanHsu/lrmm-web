@@ -1,0 +1,97 @@
+--- tests/browser/slot2_exit_assets.py
++++ tests/browser/slot2_exit_assets.py
+@@ -8,6 +8,8 @@
+ sys.path[:0]=[str(ROOT/'tests/browser'),str(ROOT/'gateway')]
+ import counter_learning_assets as c
+ from single7_assets import _protect
++from owner_pet_positive_assets import _remote_monster_tail
++from entry import entity_entry
+ from dye807_assets import command_writes,heartbeat_progress
+ from test_quest_collection_live import transition as original_transition
+ require,equal=c.require,c.equal
+@@ -40,6 +42,40 @@
+  require(len(rows)==1 and type(rows[0].get('http_status'))is int and rows[0]['http_status']==200,'Unique actual matching move HTTP200 required')
+  return deepcopy(rows[0])
+ 
++
++def remote_visibility(epoch,selected):
++ """Replay current entry visibility; only proved kind4 78 may be separated.
++ NPC/other original entry rows remain in the asset validator unchanged. Global
++ generation counts every production entity entry, not just monsters.
++ """
++ require(type(epoch)is int and epoch>0,'Current remote entry epoch')
++ entities={};generation=0;seen=False;events=[];motions=[]
++ for row in c.logical_rows(selected):
++  require(row['epoch']==epoch,'Foreign epoch in remote prefix')
++  b=bytes.fromhex(row['data']);op=b[0]
++  if op==0x66:
++   require(not seen,'Unique complete remote entry anchor');seen=True
++  if op not in (0x6a,0x6b,0x6c,0x6d,0x78):continue
++  require(seen and len(b)>=3,'Visibility requires its own current66')
++  kind=int.from_bytes(b[1:3],'little')>>13
++  if kind==4:
++   generation,event=_remote_monster_tail(entities,generation,epoch,row)
++   events.append(event)
++   if op==0x78:motions.append(deepcopy(row))
++  elif op==0x78:
++   require(False,'Only proved current kind4 78 allowed')
++  elif op in(0x6a,0x6b,0x6c):
++   parsed=entity_entry(b)
++   require(type(parsed['kind'])is int and parsed['kind']in(0,1,2,3,5),'Known original non-monster entity entry')
++   generation+=1
++   events.append(dict(kind='non_monster_entry_metadata',raw=deepcopy(row),entity=parsed,entry_generation=generation))
++  else:
++   require(len(b)==3 and kind in(0,1,2,3,5),'Exact non-monster removal metadata')
++   events.append(dict(kind='non_monster_removal_metadata',raw=deepcopy(row)))
++ require(seen,'Complete current66 remote anchor required')
++ return dict(entities=entities,entity_generation=generation,events=events,proved78=motions,
++             visibility_only=True,owner_or_pet_projection_changed=False)
++
+ def entry(state,rows,*,map_id='057',moves=(),counter_base=None):
+  """Only counter comparison copy rebased for same-zone B0 cumulative counters.
+  Root gate_proof supplies proved old+tail baseline; raw/map/asset bytes unchanged.
+@@ -51,7 +87,22 @@
+    k='zone:receive:'+str(op);actual=s['packet_counts'].get(k,0);old=counter_base.get(k,0)
+    require(type(actual)is int and type(old)is int and actual>=old>=0,'Exact cumulative RX baseline')
+    s['packet_counts'][k]=actual-old
+- return c.entry(s,rows,moves=moves,map_id=map_id)
++ selected=c.prefix(state,rows);visibility=remote_visibility(state['epoch'],selected)
++ require(equal(visibility['entity_generation'],state['world']['entity_generation']),'Full current remote generation differs')
++ actual={k:v for k,v in state['world']['entities'].items()if v.get('kind')==4}
++ require(set(actual)==set(visibility['entities']),'Current monster visibility keys differ')
++ for key,entity in visibility['entities'].items():
++  require(c.raw_equal({k:actual[key].get(k)for k in entity},entity),'Current monster visibility projection differs')
++ expected78=len(visibility['proved78']);base78=(counter_base or{}).get('zone:receive:120',0)
++ count78=state['packet_counts'].get('zone:receive:120',0)
++ require(type(count78)is int and type(base78)is int and count78-base78==expected78,'Original78 count/base differs')
++ # Only matched current-prefix78 rows are omitted from c.entry's comparison
++ # input. Original rows/snapshot and all non78 packets remain untouched.
++ filtered=[r for r in rows if not(r['epoch']==state['epoch'] and r['received_ms']<=state['bridge_ms'] and r['data'].startswith('78'))]
++ proof=c.entry(s,filtered,moves=moves,map_id=map_id)
++ proof['filtered_entry_raw_count']=proof['raw_count'];proof['raw_count']=len(selected)
++ proof['remote_visibility']=visibility
++ return proof
+ 
+ def move_proof(before,after,body,requests,rows,geometry,*,previous_moves=()):
+  actor=intent(before,body,geometry);request=recorded(body,requests)
+@@ -89,9 +140,10 @@
+  require(newrows and oldtail and max(r['received_ms']for r in oldtail)<min(r['received_ms']for r in newrows),'Old gate packets strictly precede new entry')
+  b0=[r for r in oldtail if r['data']=='b0'];updates=[r for r in oldtail if r['data'].startswith('75')]
+  require(len(b0)==len(updates)==1 and updates[0]['received_ms']<b0[0]['received_ms'] and equal(c.decode_update(bytes.fromhex(updates[0]['data']))['target'],actor['target']),'Exactly raw75 target then rawB0')
++ old_remote=remote_visibility(before['epoch'],[*c.prefix(before,rows),*oldtail])
+  baseline=deepcopy(before['packet_counts']);role=deepcopy(before['world']['player'])
+  for r in oldtail:
+-  b=bytes.fromhex(r['data']);require(b[0]in c.VISIBILITY|{0xbd,0x75,0xb0},'Unknown old gate tail')
++  b=bytes.fromhex(r['data']);require(b[0]in c.VISIBILITY|{0xbd,0x75,0xb0,0x78},'Unknown old gate tail')
+   k='zone:receive:'+str(b[0]);baseline[k]=baseline.get(k,0)+1
+   if b[0]==0xbd:c.natural(role,b)
+  fresh=entry(after,rows,map_id='003',counter_base=baseline)
+@@ -107,7 +159,7 @@
+  _protect(oldnorm,after,cross=True)
+  heartbeat_progress(before,after,limit=21)
+  return dict(kind='slot2_gate101_complete_entry',original=original,body=deepcopy(body),request=request,
+-  old_tail=deepcopy(oldtail),entry=fresh,rx_counter_baseline=baseline,full_assets=True,
++  old_tail=deepcopy(oldtail),old_remote_visibility=old_remote,entry=fresh,rx_counter_baseline=baseline,full_assets=True,
+   owner_vitals_equal_at_new66=True,original_snapshots_modified=False,ownership_adopted=False,persistence_verified=False)
+ 
+ class Slot2ExitAssets:

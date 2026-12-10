@@ -1,0 +1,74 @@
+{
+  "actual877_baseline_replayed": true,
+  "future_actual": false,
+  "cases": [
+    {
+      "name": "normal_owner_move",
+      "synthetic_accepted": true
+    },
+    {
+      "name": "synthetic_slot2_gate",
+      "synthetic_accepted": true
+    },
+    {
+      "name": "wrong_generation",
+      "rejected": "Current owner slot/generation/target"
+    },
+    {
+      "name": "extra_actor",
+      "rejected": "One owner only"
+    },
+    {
+      "name": "no_http",
+      "rejected": "Unique actual matching move HTTP200 required"
+    },
+    {
+      "name": "duplicate_http",
+      "rejected": "Unique actual matching move HTTP200 required"
+    },
+    {
+      "name": "extra_resync_write",
+      "rejected": "Six67/69 no new zone handshake"
+    },
+    {
+      "name": "missing_b0",
+      "rejected": "Exactly raw75 target then rawB0"
+    },
+    {
+      "name": "wrong_transport",
+      "rejected": "Actual B0/new66/68/43 required"
+    },
+    {
+      "name": "new66_mp_rollback_later_bd_restores9",
+      "rejected": "New003 raw66 differs from fully replayed old owner (including HPMP)"
+    },
+    {
+      "name": "pet_raw_changed",
+      "rejected": "Full current pocket PetView/raw mismatch"
+    },
+    {
+      "name": "unknown8326_timer_changed",
+      "rejected": "Full original68 inventory differs"
+    },
+    {
+      "name": "different_exit",
+      "rejected": "Only explicitly final gate may target original101 box"
+    },
+    {
+      "name": "old_default057_remains_closed",
+      "rejected": true
+    },
+    {
+      "name": "ledger_gate_then003_idle",
+      "synthetic_accepted": true
+    },
+    {
+      "name": "ledger_gate_not_repeated",
+      "rejected": true
+    },
+    {
+      "name": "actual1582_cumulative66_67_mechanism_only",
+      "verified": true
+    }
+  ]
+}

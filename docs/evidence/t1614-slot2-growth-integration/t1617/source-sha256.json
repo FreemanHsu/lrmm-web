@@ -1,0 +1,10 @@
+{
+  "tests/browser/slot2_exit_assets.py": "bc5c5d73b81ae577b57c3d12cdab28fd8d1cadd877cdc57d28eb440cbfabb355",
+  "tests/browser/counter_learning_assets.py": "902ae8ae91812c0cfddeb4a39497df99b35112cd6a935730462dba5e468f5f27",
+  "tests/browser/owner_pet_positive_assets.py": "4e6cd5207cbebd556839e3a6961a704fe131d8969f64fbb92d3563114c9128d1",
+  "gateway/entry.py": "9e973597e7f2e2f71f28f4d9eda0bc5c81fb5d0aacc16419398f1939788403e6",
+  "gateway/standalone.py": "2acddc4445909936d042ced466d79eb608b6c8a63e93d4b7f769a44637f4f2c5",
+  "var/t1582-exit01/report.json": "c6e6dfd892c5a923a1c53a778f0ddad8135be21cf91ccb7bc3799d9abb492d88",
+  "var/t1582-exit01/packets.ndjson": "582fb7d8f41e62c9c6427b015d7df37d7a12623cfeb3d549630c01087588ad9b",
+  "var/t1615/test_slot2_exit_assets_public.py": "f12c3d1565958c05296416473d64312d1734313dd9a8282ad86f9c9d69540c8e"
+}

@@ -1277,3 +1277,10 @@ T1068 route02在cc08e3c5完成真实NPC300 pass咨询/零任务42/两恢复/正�
 ## T1611 当前火球实测驱动调用接口
 
 现`test_fireball_live`允许显式keyword-only `level=1`或默认5，逐级取既有可信profile并严格核当前能力/唯一已学行/现MP。`run_prepared(x,raw,state,*,level=5)`仅复用既有取消→一次正常确认→原回包→恢复→关闭，不负责认证、角色选择或合法成长；旧`run`仍固定原slot0/111–112准备流程。主人BC03须完整33B，原31B驱动假设已覆盖；收据必须匹配本请求/epoch/skill8/实际级/成本/目标代次。完整资产仍由root当前前像与原包账本接管，旧差异输出不是全资产通过。见[tasks/T1611](tasks/T1611-low-fireball-live-driver.md)。
+
+
+## T1614 当前slot2普通成长验收工具边界
+
+`counter_learning_assets.current/entry`新增封闭keyword-only `map_id='057'`（另仅003），旧调用不变。`slot2_exit_assets`只用于六口袋/无出战宠的057 owner-only原72/75、门101→003；完整entry与累计计数经真实旧尾解释。T1617只在本适配层重放当前kind4可见性（NPC入图计全局generation），核合法78后分离比较副本，原raw/state保留，不扩counter.VISIBILITY。此层不授权账号/JS导航/发送，也不吞战斗6E或未知78。
+
+`fireball_prerequisite_growth`是纯同entry结算/实际B8-46-B6阈值与600秒/32段/最多3次预算；不能替代完整原包/资产、owner/pet motion、health历史和执行租约。真实21级next须102368，满足22/SP5停止新战斗，旧已学8不重学。当前工具通过离线不代表新实服成长或火球施放。见[tasks/T1614](tasks/T1614-low-fireball-growth.md)。

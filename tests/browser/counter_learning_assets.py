@@ -99,10 +99,11 @@ def natural(role, body):
     if 'mp' in role: role['mp'] = role['stats'][11]
 
 
-def current(state):
+def current(state, *, map_id="057"):
+    require(type(map_id) is str and map_id in ("057", "003"), "Only explicit057/003 map")
     w = state.get('world') or {}; p = w.get('player') or {}
     require(state.get('ready') is True and state.get('connected') is True and state.get('phase') == 'online'
-            and type(state.get('epoch')) is int and state['epoch'] > 0 and w.get('map') == '057'
+            and type(state.get('epoch')) is int and state['epoch'] > 0 and w.get('map') == map_id
             and p.get('name') == '1707120702' and type(p.get('type')) is int and p['type'] == 0,
             'Fresh slot2 owner/map required')
     require(all(w.get(k) is True for k in ('pets_snapshot_complete', 'skills_snapshot_complete',
@@ -141,9 +142,9 @@ def current(state):
     return state
 
 
-def entry(state, rows, learned=False, moves=(), *, skill=3):
+def entry(state, rows, learned=False, moves=(), *, skill=3, map_id="057"):
     added = learned_skill(skill)
-    current(state); raw_selected=prefix(state, rows); selected = logical_rows(raw_selected); packets = [bytes.fromhex(r['data']) for r in selected]
+    current(state, map_id=map_id); raw_selected=prefix(state, rows); selected = logical_rows(raw_selected); packets = [bytes.fromhex(r['data']) for r in selected]
     def one(op):
         found = [p for p in packets if p[0] == op]
         require(len(found) == 1, 'One complete original entry packet required: '+hex(op)); return found[0]
@@ -152,7 +153,7 @@ def entry(state, rows, learned=False, moves=(), *, skill=3):
     original = map_entry(one(0x66), 0)
     role = deepcopy(original['player']); role.update(hp=role['stats'][10], max_hp=role['stats'][12])
     if 'mp' in state['world']['player']: role['mp'] = role['stats'][11]
-    w = state['world']; require(original['map'] == '057', 'Raw66 map differs')
+    w = state['world']; require(original['map'] == map_id, 'Raw66 map differs')
     require(equal(inventory_entry(one(0x68)), w['inventory']), 'Full original68 inventory differs')
     pets = [p[1:].hex() for p in packets if p[0] == 0x67]
     require(len(pets) == 6 and sorted(pets) == sorted(p['record_hex'] for p in w['pets'].values()), 'Exactly six original67 records required')

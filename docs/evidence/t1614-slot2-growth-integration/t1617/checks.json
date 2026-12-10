@@ -1,0 +1,38 @@
+{
+  "old_cases": 17,
+  "actual903_visibility": true,
+  "new_cases": [
+    {
+      "name": "legal_new78",
+      "synthetic_accepted": true
+    },
+    {
+      "name": "missing_entry",
+      "rejected": "Motion/removal requires an existing current monster"
+    },
+    {
+      "name": "wrong_kind",
+      "rejected": "Only proved current kind4 78 allowed"
+    },
+    {
+      "name": "stale_entry",
+      "rejected": "Old gate packets strictly precede new entry"
+    },
+    {
+      "name": "bad_length",
+      "rejected": "Exact original remote kind4 visibility frame only"
+    },
+    {
+      "name": "removed_then78",
+      "rejected": "Motion/removal requires an existing current monster"
+    },
+    {
+      "name": "old_prefix_monster_then_oldtail78",
+      "synthetic_accepted": true
+    },
+    {
+      "name": "entry_dead_status_preserved",
+      "synthetic_accepted": true
+    }
+  ]
+}

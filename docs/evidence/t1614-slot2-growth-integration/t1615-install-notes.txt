@@ -1,0 +1,1 @@
+First git apply --check and git apply failed before any mutation: patch headers omit a/b prefixes, default strip1 looked for browser/counter_learning_assets.py. Applied unchanged candidate with -p0 after --check. slot2_exit_assets installed with normal public counter import; no live actions.

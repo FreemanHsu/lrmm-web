@@ -1,0 +1,196 @@
+from pathlib import Path
+import ast
+root=Path.cwd(); out=root/'var/t1612/candidate/tests/browser/fireball_prerequisite_growth.py'
+source=(root/'tests/browser/test_pet_leaf_collection_live.py').read_text()
+tree=ast.parse(source)
+settlement=ast.get_source_segment(source,next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='settlement_batch'))
+settlement=settlement.replace('q.current_events(s,events)','current_events(s,events)').replace('q.target(s,key,(),binding,alive=False)','current_target(s,key,binding,alive=False)')
+header='''"""T1612 pure bounded growth components; no session, transport, or main.
+
+ROOT_REVIEWED is deliberately false. This is NOT a full assets/reentry proof.
+Root must supply a full-assets callback and current product target/path guards.
+Old T1019 code is unchanged; settlement_batch is its source-derived pure port.
+"""
+from copy import deepcopy
+import math
+import re
+from player_growth import player_growth_notice
+from counter_learning_assets import prefix, logical_rows, raw_equal
+
+ROOT_REVIEWED = False
+MODE = 'slot2/fireball-prerequisite'
+
+
+def require(ok, message):
+    if not ok: raise AssertionError(message)
+
+
+def integer(value, low=0, high=0xffffffffffffffff):
+    require(type(value) is int and low <= value <= high, 'Strict integer required')
+    return value
+
+
+def clock(value):
+    require(type(value) in (int,float) and math.isfinite(value) and value >= 0, 'Finite actual clock required')
+    return value
+
+
+def xp(value):
+    require(type(value) is str and re.fullmatch('0|[1-9][0-9]*',value), 'Canonical decimal XP required')
+    return integer(int(value))
+
+
+def current_events(s, events):
+    epoch=integer(s['epoch'],1); floor=integer(s['last_event_id']); previous=-1; result=[]
+    for e in events:
+        require(type(e) is dict and type(e.get('epoch')) is int and type(e.get('id')) is int,
+                'Original safe event identity required')
+        if e['epoch'] != epoch or e['id'] > floor: continue
+        require(e['id'] > previous, 'Safe event IDs must be strictly ordered'); previous=e['id']
+        clock(e.get('bridge_ms')); result.append(e)
+    return result
+
+
+def current_target(s, key, previous=None, *, alive=True):
+    """Identity only: current product eligibility/path authorization is external."""
+    require(s['world']['map']=='003', 'Growth attacks only in current003')
+    e=s['world']['entities'].get(key)
+    require(type(e) is dict and type(e.get('kind')) is int and e['kind']==4
+            and key==e.get('key')=='4:'+str(integer(e.get('id'),0,1023)), 'Current monster identity required')
+    for field,low,high in (('resource',1,65535),('level',1,65535),('entry_generation',1,2**53-1),
+                           ('hp',0,65535),('max_hp',1,65535)):
+        integer(e.get(field),low,high)
+    require(e['hp']<=e['max_hp'], 'Current target HP invalid')
+    if alive: require(e['hp']>0 and e.get('status')!=1, 'Current target must be living')
+    result=dict(entity=deepcopy(e),epoch=integer(s['epoch'],1),entry_generation=e['entry_generation'])
+    if previous is not None:
+        require(type(previous.get('epoch')) is int and type(previous.get('entry_generation')) is int
+                and previous['epoch']==s['epoch'] and previous['entry_generation']==e['entry_generation']
+                and all(raw_equal(e.get(k),previous['entity'].get(k)) for k in
+                        ('key','kind','id','resource','level','max_hp')), 'Target identity/generation replaced')
+    return result
+
+
+'''
+tail='''
+
+
+def threshold_proof(before, after, raw_rows):
+    """Check actual owner B8 ->46 progression, never infer the next threshold."""
+    require(type(before['epoch']) is int and before['epoch']==after['epoch']
+            and clock(before['bridge_ms']) < clock(after['bridge_ms']), 'One actual growth interval required')
+    a,b=before['world'],after['world']; p,q=a['player'],b['player']
+    for w in (a,b):
+        require(w['map']=='003' and w['player']['name']=='1707120702'
+                and type(w['player']['type']) is int and w['player']['type']==0, 'Only current slot2 growth')
+    require(raw_equal(a['skills'],b['skills']), 'Growth cannot learn/allocate skills')
+    level=integer(p['level'],20,21); points=integer(a['skill_points'],3,4)
+    require(points==level-17, 'Exact initial level/SP relation required')
+    base=xp(p['base_experience']); next_xp=xp(p['next_experience']); old_xp=xp(p['experience'])
+    require(base <= old_xp < next_xp and next_xp=={20:81751,21:102368}[level], 'Current threshold prerequisite differs')
+    free=integer(p['free_points'],0,65535); final_xp=old_xp; pending=False; levels=[]; sp=[]
+    rows=logical_rows([r for r in prefix(after,raw_rows) if r['received_ms']>before['bridge_ms']])
+    for r in rows:
+        body=bytes.fromhex(r['data'])
+        if body[0] in (0xb6,0xb8):
+            value=player_growth_notice(body)
+            if value is None: continue
+            if body[0]==0xb8:
+                require(not pending and level<22 and value['level']==level+1
+                        and value['free_points']==free+5 and xp(value['base_experience'])==next_xp,
+                        'Exact adjacent owner level/free points/base required')
+                level+=1; free+=5; base=next_xp; next_xp=xp(value['next_experience'])
+                require(next_xp>base and (level!=21 or next_xp==102368), 'Actual level21 next must be102368; stop')
+                levels.append(dict(received_ms=r['received_ms'],data=r['data'],value=value)); pending=True
+            else:
+                require(not pending and xp(value['experience'])>final_xp, 'Owner positive B6 must follow complete B8/46')
+                final_xp=xp(value['experience'])
+        elif body[0]==0x46:
+            from skills import skill_points
+            value=skill_points(body)
+            require(pending and value==points+1, 'One actual +1SP after each owner B8 required')
+            points=value; pending=False; sp.append(dict(received_ms=r['received_ms'],data=r['data'],value=value))
+    require(not pending and final_xp>old_xp and base<=final_xp<next_xp, 'Stable positive owner XP and completed level/SP sequence required')
+    require(type(q['level']) is int and type(b['skill_points']) is int and type(q['free_points']) is int
+            and q['level']==level and b['skill_points']==points and q['free_points']==free
+            and xp(q['experience'])==final_xp and xp(q['base_experience'])==base and xp(q['next_experience'])==next_xp,
+            'Final level/SP/XP/free fields differ from actual packets')
+    return dict(mode=MODE,levels=levels,skill_points=sp,level=level,available_sp=points,
+                reached=level==22 and points==5,full_assets_verified=False)
+
+
+class GrowthBudget:
+    """Root reserves once at arm; dispatch revalidates without reserving again.
+
+    Unknown/failed settlement permanently poisons this instance. Its callback
+    must independently prove full raw/SSE/assets; this class does not supply it.
+    """
+    def __init__(self, started_ms):
+        self.started_ms=clock(started_ms); self.last_ms=self.started_ms
+        self.moves=0; self.attacks=0; self.settled=0; self.pending=None
+        self.targets=set(); self.poisoned=False; self.reached=False
+
+    def _check(self, now_ms):
+        now=clock(now_ms)
+        require(not self.poisoned and not self.reached and self.last_ms<=now
+                and now-self.started_ms<600000, 'Stopped/expired growth budget')
+        self.last_ms=now
+
+    def reserve_move(self, now_ms):
+        try:
+            self._check(now_ms)
+            require(self.pending is None and self.moves<32, 'At most32 total navigation segments; no pending combat')
+            self.moves+=1
+        except Exception:
+            self.poisoned=True; raise
+
+    def reserve_attack(self, before, binding, now_ms):
+        try:
+            self._check(now_ms)
+            require(self.pending is None and self.attacks==self.settled and self.attacks<3, 'At most3 attacks, settled one at a time')
+            binding=current_target(before,binding['entity']['key'],binding)
+            p=before['world']['player']; pet=before['world']['pets'].get('0:0')
+            require(p['name']=='1707120702' and type(p['type']) is int and p['type']==0
+                    and type(p['level']) is int and p['level'] in (20,21)
+                    and type(before['world']['skill_points']) is int and before['world']['skill_points']==p['level']-17,
+                    'Exact slot2 level/SP before attack')
+            require(type(pet) is dict and type(pet.get('resource')) is int and pet['resource']==208
+                    and type(pet.get('generation')) is int and pet['generation']>0
+                    and pet.get('variant')==0 and pet.get('stats_current') is True,
+                    'Current live208 active0 generation required')
+            require(p.get('status')!=1 and p['hp']==p['max_hp']>0 and pet['hp']>pet['max_hp']/2,
+                    'Owner full HP and active0 above half HP required')
+            token=(binding['epoch'],binding['entity']['key'],binding['entry_generation'])
+            require(token not in self.targets, 'No retry against a reserved target')
+            self.targets.add(token); self.attacks+=1
+            self.pending=dict(before=deepcopy(before),binding=deepcopy(binding))
+        except Exception:
+            self.poisoned=True; raise
+
+    def accept_settlement(self, after, raw_rows, safe_events, *, now_ms, full_assets_check):
+        try:
+            self._check(now_ms); require(self.pending is not None and callable(full_assets_check), 'Pending attack and full-assets callback required')
+            before=self.pending['before']; binding=self.pending['binding']
+            require(after['epoch']==before['epoch'] and after['world']['pets']['0:0']['generation']==before['world']['pets']['0:0']['generation'],
+                    'Pending owner/pet entry replaced')
+            require(integer(after['packet_counts'].get('zone:send:122',0))==integer(before['packet_counts'].get('zone:send:122',0))+1,
+                    'Exactly one original7A count required, not a fabricated TX body')
+            batch=settlement_batch(after,safe_events,binding=binding,floor=before['last_event_id'],
+                initial_gold=before['world']['player']['gold'],initial_sp=before['world']['skill_points'])
+            require(batch is not None and batch['complete'], 'One complete same-target settlement required')
+            updates=[e for e in current_events(after,safe_events) if e['id']>before['last_event_id']]
+            require(any(e['type']=='player_growth' and 'experience' in e for e in updates)
+                    and any(e['type']=='owner_pets' and e.get('opcode')==0xb6 for e in updates)
+                    and xp(after['world']['pets']['0:0']['experience'])>xp(before['world']['pets']['0:0']['experience']),
+                    'Both owner and active0 actual positive B6 required')
+            progression=threshold_proof(before,after,raw_rows)
+            # Receipt fields are not a substitute for this mandatory independent
+            # full raw/SSE/pet/owner/economic proof, including health history.
+            assets=full_assets_check(deepcopy(before),deepcopy(after),deepcopy(raw_rows),deepcopy(safe_events))
+            require(type(assets) is dict, 'Full-assets callback must return its evidence dictionary')
+            self.settled+=1; self.pending=None; self.reached=progression['reached']
+            return dict(settlement=batch,progression=progression,assets=assets,attacks=self.attacks,settled=self.settled)
+        except Exception:
+            self.poisoned=True; raise
+'''
+out.write_text(header+settlement+tail)

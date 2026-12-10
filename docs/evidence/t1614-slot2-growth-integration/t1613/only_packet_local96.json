@@ -1,0 +1,563 @@
+{
+  "status": "strict_slot2_fresh_assets_verified",
+  "prior_epoch": 877,
+  "fresh_epoch": 1877,
+  "prior_owner": {
+    "entity_id": 22,
+    "name": "1707120702",
+    "type": 0,
+    "cell": [
+      88,
+      111
+    ],
+    "level": 20,
+    "gold": 7978624,
+    "experience": "65639",
+    "base_experience": "65136",
+    "next_experience": "81751",
+    "free_points": 74,
+    "nickname": 1,
+    "budget": 4,
+    "stats": [
+      0,
+      17,
+      5,
+      15,
+      5,
+      3,
+      3,
+      1,
+      5,
+      0,
+      73,
+      9,
+      73,
+      15
+    ],
+    "color": 22176,
+    "appearance": 0,
+    "guild": {
+      "id": 0,
+      "name": "",
+      "rank": 0
+    },
+    "effects": [],
+    "hp": 73,
+    "max_hp": 73
+  },
+  "initial_owner": {
+    "entity_id": 31,
+    "name": "1707120702",
+    "type": 0,
+    "cell": [
+      88,
+      111
+    ],
+    "level": 20,
+    "gold": 7978624,
+    "experience": "65639",
+    "base_experience": "65136",
+    "next_experience": "81751",
+    "free_points": 74,
+    "nickname": 1,
+    "budget": 4,
+    "stats": [
+      0,
+      17,
+      5,
+      15,
+      5,
+      3,
+      3,
+      1,
+      5,
+      0,
+      73,
+      9,
+      73,
+      15
+    ],
+    "color": 22176,
+    "appearance": 0,
+    "guild": {
+      "id": 0,
+      "name": "",
+      "rank": 0
+    },
+    "effects": [],
+    "hp": 73,
+    "max_hp": 73
+  },
+  "current_owner": {
+    "entity_id": 31,
+    "name": "1707120702",
+    "type": 0,
+    "cell": [
+      88,
+      111
+    ],
+    "level": 20,
+    "gold": 7978624,
+    "experience": "65639",
+    "base_experience": "65136",
+    "next_experience": "81751",
+    "free_points": 74,
+    "nickname": 1,
+    "budget": 4,
+    "stats": [
+      0,
+      17,
+      5,
+      15,
+      5,
+      3,
+      3,
+      1,
+      5,
+      0,
+      73,
+      12,
+      73,
+      15
+    ],
+    "color": 22176,
+    "appearance": 0,
+    "guild": {
+      "id": 0,
+      "name": "",
+      "rank": 0
+    },
+    "effects": [],
+    "hp": 73,
+    "max_hp": 73
+  },
+  "full_assets": true,
+  "original_snapshots_modified": false,
+  "raw68_origin": 2337504086.309916,
+  "current_observed_seconds": 10.0,
+  "timer_policy": "All inventory and pet equipment durations exact; no unknown timer decrement permitted",
+  "pet_comparisons": [
+    {
+      "key": "1:0",
+      "resource": 269,
+      "before_stats": [
+        0,
+        23,
+        27,
+        30,
+        23,
+        4,
+        4,
+        4,
+        12,
+        11,
+        6,
+        26,
+        116,
+        33
+      ],
+      "after_stats": [
+        0,
+        23,
+        27,
+        30,
+        23,
+        4,
+        4,
+        4,
+        12,
+        11,
+        6,
+        26,
+        116,
+        33
+      ],
+      "before_raw_sha256": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b",
+      "after_raw_sha256": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b",
+      "changed_bytes": []
+    },
+    {
+      "key": "1:1",
+      "resource": 208,
+      "before_stats": [
+        0,
+        28,
+        16,
+        40,
+        48,
+        4,
+        4,
+        5,
+        15,
+        12,
+        182,
+        58,
+        182,
+        58
+      ],
+      "after_stats": [
+        0,
+        28,
+        16,
+        40,
+        48,
+        4,
+        4,
+        5,
+        15,
+        12,
+        182,
+        58,
+        182,
+        58
+      ],
+      "before_raw_sha256": "64f44eba5b5e1329500754c9a432b83fd27505a927d773191988ba42cf00988b",
+      "after_raw_sha256": "f17c2a7ca2f9c01f62fc2399c1223f49a9fa49ef8796f29cc791000fca9d6a8a",
+      "changed_bytes": [
+        96
+      ]
+    },
+    {
+      "key": "1:2",
+      "resource": 208,
+      "before_stats": [
+        0,
+        23,
+        12,
+        36,
+        25,
+        4,
+        4,
+        4,
+        12,
+        24,
+        121,
+        35,
+        121,
+        35
+      ],
+      "after_stats": [
+        0,
+        23,
+        12,
+        36,
+        25,
+        4,
+        4,
+        4,
+        12,
+        24,
+        121,
+        35,
+        121,
+        35
+      ],
+      "before_raw_sha256": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca",
+      "after_raw_sha256": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca",
+      "changed_bytes": []
+    },
+    {
+      "key": "1:3",
+      "resource": 341,
+      "before_stats": [
+        0,
+        60,
+        28,
+        96,
+        64,
+        8,
+        8,
+        9,
+        36,
+        54,
+        606,
+        74,
+        606,
+        74
+      ],
+      "after_stats": [
+        0,
+        60,
+        28,
+        96,
+        64,
+        8,
+        8,
+        9,
+        36,
+        54,
+        606,
+        74,
+        606,
+        74
+      ],
+      "before_raw_sha256": "65cdb54ab4aec0ac12ba18f41733709d7db7edded78a7f440d1f3369dde45016",
+      "after_raw_sha256": "65cdb54ab4aec0ac12ba18f41733709d7db7edded78a7f440d1f3369dde45016",
+      "changed_bytes": []
+    },
+    {
+      "key": "1:4",
+      "resource": 327,
+      "before_stats": [
+        0,
+        60,
+        28,
+        129,
+        58,
+        8,
+        8,
+        9,
+        36,
+        16,
+        699,
+        68,
+        699,
+        68
+      ],
+      "after_stats": [
+        0,
+        60,
+        28,
+        129,
+        58,
+        8,
+        8,
+        9,
+        36,
+        16,
+        699,
+        68,
+        699,
+        68
+      ],
+      "before_raw_sha256": "5d495a3b2626553c786d0c4be5c44345d2d2893830f720a92bb3894a7ed32ecf",
+      "after_raw_sha256": "5d495a3b2626553c786d0c4be5c44345d2d2893830f720a92bb3894a7ed32ecf",
+      "changed_bytes": []
+    },
+    {
+      "key": "1:5",
+      "resource": 278,
+      "before_stats": [
+        0,
+        92,
+        29,
+        83,
+        55,
+        7,
+        7,
+        8,
+        32,
+        14,
+        610,
+        65,
+        610,
+        65
+      ],
+      "after_stats": [
+        0,
+        92,
+        29,
+        83,
+        55,
+        7,
+        7,
+        8,
+        32,
+        14,
+        610,
+        65,
+        610,
+        65
+      ],
+      "before_raw_sha256": "8c852a54b6a53c864f89ed62f0fc59605980179ee7ba4badedb9d333be8a13df",
+      "after_raw_sha256": "8c852a54b6a53c864f89ed62f0fc59605980179ee7ba4badedb9d333be8a13df",
+      "changed_bytes": []
+    }
+  ],
+  "old_tail_count": 0,
+  "entry_proof": {
+    "entry": {
+      "epoch": 1877,
+      "raw_count": 25,
+      "player66": {
+        "entity_id": 31,
+        "name": "1707120702",
+        "type": 0,
+        "cell": [
+          88,
+          111
+        ],
+        "level": 20,
+        "gold": 7978624,
+        "experience": "65639",
+        "base_experience": "65136",
+        "next_experience": "81751",
+        "free_points": 74,
+        "nickname": 1,
+        "budget": 4,
+        "stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          73,
+          9,
+          73,
+          15
+        ],
+        "color": 22176,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": []
+      },
+      "roster": {
+        "1:0": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+        "1:1": "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001400fd1e01000000000070fe000000000000573f0100000000000300001c001000280030000400040005000f000c00b6003a00b6003a000400d2dab3b0010000000000000000000000000000000000000000000000",
+        "1:2": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+        "1:3": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+        "1:4": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+        "1:5": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000"
+      },
+      "full_entry": true
+    },
+    "initial_player": {
+      "entity_id": 31,
+      "name": "1707120702",
+      "type": 0,
+      "cell": [
+        88,
+        111
+      ],
+      "level": 20,
+      "gold": 7978624,
+      "experience": "65639",
+      "base_experience": "65136",
+      "next_experience": "81751",
+      "free_points": 74,
+      "nickname": 1,
+      "budget": 4,
+      "stats": [
+        0,
+        17,
+        5,
+        15,
+        5,
+        3,
+        3,
+        1,
+        5,
+        0,
+        73,
+        9,
+        73,
+        15
+      ],
+      "color": 22176,
+      "appearance": 0,
+      "guild": {
+        "id": 0,
+        "name": "",
+        "rank": 0
+      },
+      "effects": [],
+      "hp": 73,
+      "max_hp": 73
+    },
+    "player": {
+      "entity_id": 31,
+      "name": "1707120702",
+      "type": 0,
+      "cell": [
+        88,
+        111
+      ],
+      "level": 20,
+      "gold": 7978624,
+      "experience": "65639",
+      "base_experience": "65136",
+      "next_experience": "81751",
+      "free_points": 74,
+      "nickname": 1,
+      "budget": 4,
+      "stats": [
+        0,
+        17,
+        5,
+        15,
+        5,
+        3,
+        3,
+        1,
+        5,
+        0,
+        73,
+        12,
+        73,
+        15
+      ],
+      "color": 22176,
+      "appearance": 0,
+      "guild": {
+        "id": 0,
+        "name": "",
+        "rank": 0
+      },
+      "effects": [],
+      "hp": 73,
+      "max_hp": 73
+    },
+    "initial_skills": [
+      {
+        "skill": 1,
+        "level": 2,
+        "allocated_sp": 8
+      },
+      {
+        "skill": 2,
+        "level": 1,
+        "allocated_sp": 3
+      },
+      {
+        "skill": 3,
+        "level": 0,
+        "allocated_sp": 0
+      },
+      {
+        "skill": 4,
+        "level": 0,
+        "allocated_sp": 0
+      },
+      {
+        "skill": 7,
+        "level": 1,
+        "allocated_sp": 5
+      },
+      {
+        "skill": 8,
+        "level": 0,
+        "allocated_sp": 0
+      }
+    ],
+    "allocated": false,
+    "cast": false,
+    "ended": false,
+    "debits": [],
+    "alarms": [],
+    "effects": [],
+    "raw_count": 26,
+    "owner_end_bc": []
+  },
+  "persistence_verified": false,
+  "global_vital_rollback_resolved": false,
+  "authorization_granted": false
+}

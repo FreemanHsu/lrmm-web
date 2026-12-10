@@ -1,0 +1,10 @@
+.................
+----------------------------------------------------------------------
+Ran 17 tests in 0.534s
+
+OK
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1617/check.py", line 17, in <module>
+    for key,e in observed['entities'].items():assert all(mod.equal(state['world']['entities'][key].get(k),v)for k,v in e.items())
+                                                     ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

@@ -1,0 +1,12 @@
+{
+  "candidate_sha256": "ef9f5870dbc91ed002eda581ac72b0358eb0cbc7873c142f70e01a5475e6cdc0",
+  "checks": [
+    "actual903 NPC2/globalgeneration7/monster projection and original78 exact",
+    "bad_length rejected",
+    "wrong_epoch rejected",
+    "78 without current monster rejected",
+    "synthetic full gate allows proved78 without changing original inputs",
+    "unexplained extra78 counter rejected"
+  ],
+  "scope": "pure review; actual903 visibility only; slot2 gate synthetic"
+}

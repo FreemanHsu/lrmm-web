@@ -1,0 +1,30 @@
+[
+  {
+    "name": "unchanged_synthetic_gate",
+    "accepted_synthetic": true
+  },
+  {
+    "name": "valid_monster78_rejected_current_candidate",
+    "rejected": "Unexpected owner/asset packet"
+  },
+  {
+    "name": "same_entry_owner_generation_rejected",
+    "rejected": "Owner motion generation changed"
+  },
+  {
+    "name": "cumulative_counter_reset_rejected",
+    "rejected": "Actual B0/new66/68/43 required"
+  },
+  {
+    "name": "lower_new66_not_hidden_by_later_bd",
+    "rejected": "New003 raw66 differs from fully replayed old owner (including HPMP)"
+  },
+  {
+    "name": "same_clock75_b0_fails_closed",
+    "rejected": "Exactly raw75 target then rawB0"
+  },
+  {
+    "name": "actual903_known_monster78_with_two_npc_generations",
+    "verified_remote_only": true
+  }
+]

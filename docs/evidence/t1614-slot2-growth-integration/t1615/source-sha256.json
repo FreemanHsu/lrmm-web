@@ -1,0 +1,11 @@
+{
+  "tests/browser/counter_learning_assets.py": "1a941c4b07804b9684bd286b4d2b828d4de902bba347fbfbba643380907436f8",
+  "tests/browser/single7_assets.py": "caac386352d43735413a54222d3bca89e93024765ad48716dda4b132e5d5a4cc",
+  "tests/browser/test_quest_collection_live.py": "72b5be86d4755ed83b584e4d7175fd673ea0908aba4733069c649a4fa88023ab",
+  "tests/browser/test_fireball_live.py": "d7f983af7d604524849ca17721ac02077675bcd741ed0017f6d4a340658afba8",
+  "var/t1569/gate_boundary.py": "3e86a34219d8b64d7036742f8f8be57379871cc7ccc142113897d7b5a889a822",
+  "var/t1582/exit_root.py": "39011ca81cfb84d27af327d3dd83fc9772a7e56bf8eb2001d6632a2b6d37a9f9",
+  "var/t1582-exit01/report.json": "c6e6dfd892c5a923a1c53a778f0ddad8135be21cf91ccb7bc3799d9abb492d88",
+  "var/t1582-exit01/packets.ndjson": "582fb7d8f41e62c9c6427b015d7df37d7a12623cfeb3d549630c01087588ad9b",
+  "var/t1613/reentry_assets.py": "36ee8d8a790e4010eee88a8940e69d41f511c090b1e087a6705a27f02e33e86f"
+}

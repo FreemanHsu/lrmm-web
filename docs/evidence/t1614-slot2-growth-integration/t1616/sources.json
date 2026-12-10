@@ -1,0 +1,14 @@
+{
+  "var/t1613/reentry_assets.py": "36ee8d8a790e4010eee88a8940e69d41f511c090b1e087a6705a27f02e33e86f",
+  "var/t1615/slot2_exit_assets.py": "eae9d951dc761316b1380537d09755502bdba0de72aad3389ef921ecfcddabf7",
+  "var/t1615/counter.patch": "ed3261f30a0668711b0f25466dc4f3829a78b2015924773ee6e2d46775bbe8af",
+  "var/t1615/check.py": "c8268935c29db69510a10bc0da4ff65c8a7022145f5ec5d3366159ff2dbd5f5b",
+  "var/t1615/candidate/tests/browser/counter_learning_assets.py": "902ae8ae91812c0cfddeb4a39497df99b35112cd6a935730462dba5e468f5f27",
+  "tests/browser/counter_learning_assets.py": "902ae8ae91812c0cfddeb4a39497df99b35112cd6a935730462dba5e468f5f27",
+  "tests/browser/single7_assets.py": "caac386352d43735413a54222d3bca89e93024765ad48716dda4b132e5d5a4cc",
+  "tests/browser/live_owned_session.py": "e50771a0ff34ae16e1591463411693b69c208bee3f3ee5859044457bfd621e7d",
+  "tests/browser/test_fireball_live.py": "d7f983af7d604524849ca17721ac02077675bcd741ed0017f6d4a340658afba8",
+  "tests/browser/test_quest_collection_live.py": "72b5be86d4755ed83b584e4d7175fd673ea0908aba4733069c649a4fa88023ab",
+  "gateway/client.py": "3c2dab8c210f4c373b8372021ee3090f865b6a8da74d4fb171b16bdcd596bb71",
+  "gateway/standalone.py": "2acddc4445909936d042ced466d79eb608b6c8a63e93d4b7f769a44637f4f2c5"
+}
