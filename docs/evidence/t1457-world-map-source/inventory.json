@@ -1,0 +1,38 @@
+{
+  "strings": {
+    "0x51c01c": ".\\Data\\script\\map.sct"
+  },
+  "frames": {
+    "worldmap": [
+      {
+        "index": 0,
+        "x": -400,
+        "y": -300,
+        "width": 800,
+        "height": 600,
+        "size": 968402,
+        "offset": 16
+      }
+    ],
+    "worldmapcursor": [
+      {
+        "index": 0,
+        "x": -24,
+        "y": -39,
+        "width": 18,
+        "height": 24,
+        "size": 740,
+        "offset": 16
+      }
+    ]
+  },
+  "source_sha256": {
+    "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/MixMaster.exe": "666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a",
+    "/Users/jun/Documents/lrmm/resource-lab/research/client-disassembly.txt": "baf6da4632682219be218b9c93bc0eec3509d4d57eb50c6ababb8c4647518f0e",
+    "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/script/h007.sct": "62e059cb9ccbbf26ce30c7cccdaee454f2655abd2b8b7d8b5177da1317dea59e",
+    "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/script/help.sct": "143e186503247dfa57fcca79e983960e3db9208f8f915c929958ff5fa29c578b",
+    "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/script/map.sct": "2b120932f2d623a2e87e5df7ab197e6abb9e707e53dcb85e2540e7e1ed3e2e87",
+    "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/interface/worldmap.an": "5efe418a73b800c08af975f440b7902d516b09c53634e7a31da01ef11b3a17f1",
+    "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/interface/worldmapcursor.an": "0554adc4620c17bb759e29b9be56b1652e5ea1acd13af2c391a8b5b191c3c82b"
+  }
+}

@@ -1,3 +1,7 @@
+# 当前有效在建合同 · M 大地图
+
+[T1462](tasks/T1462-world-map-integration.md)接T1457已证原中文et009底图、原SCT地图区域坐标与M开合。独立WorldMapUI只读当前完整状态，原生modal隔离场景输入；无游戏请求或传送。原箭头frame1缺失单列欠项，本批标记明确网页适配，不冒称原像素。T1460构建和T1461 UI已由root T1462顺序集成，正常Chrome19与旧面板小地图19通过；T1463有限独审无阻断。开图同步释放旧场景pointer capture；区域显示不控制服务器时钟或已有移动。原Windows箭头仍欠。
+
 # 当前有效在建合同 · 遮蔽术7一级原表现
 
 [T1452](tasks/T1452-shield-seven-level-one-presentation.md)仅接已具真实施放/恢复/所选保存前件的7lv1原ef180/0096有限表现，已根审接线及隔离正常Chrome验收；旧3lv5 ef270/0091保持。只消费当前确认三证，不重播历史或改权威效果；实际entry_generation、显式25ms逻辑步、单after-body pass、750ms姿态、1450ms归首帧/1475ms清理，原0096播放独立。死亡清全部音画；未开始的迟音频在逻辑完成后失效。缓存和完整构建已接，Windows对照另欠。

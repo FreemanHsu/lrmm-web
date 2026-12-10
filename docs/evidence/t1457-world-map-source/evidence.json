@@ -1,0 +1,3291 @@
+{
+  "status": "bounded_original_source_verified_not_runtime",
+  "code": {
+    "map_sct_loader": {
+      "start": "0x4254f4",
+      "end_exclusive": "0x425670",
+      "hex": "8bf08d7e0157e851060d008bcf8bd18bd8c1e90233c08bfbf3ab556a018bca83e1035653f3aae8af370d0083c4185353566a7b8d4c2428e8f013020055c6043300e83e370d00c644241701c7442418090d0a008a44241783c40484c074268d4424145053e8743a0d0083c40885c00f840b01000050e8e5390d0083c404c644241300eb288d4c2414516a00e84d3a0d0083c40885c00f84e400000050e8be390d0083c40485c00f84d30000008bf069f6940000008d542414526a00c68600dc620001888601dc6200e8103a0d0083c4088d9602dc62008d9b000000008a0840880a4284c975f68d442414506a00e8eb390d0050e867390d008d4c2420516a00898684dc6200e8d3390d0050e84f390d008d54242c526a00898688dc6200e8bb390d0050e837390d006689868cdc62008d442438506a00e8a2390d0050e81e390d008d4c2444516a0088868edc6200e88a390d0050e806390d008d542450526a0088868fdc6200e872390d0083c44450e8eb380d00888690dc6200e9d4",
+      "asm": [
+        "004254f4 mov esi, eax",
+        "004254f6 lea edi, [esi + 1]",
+        "004254f9 push edi",
+        "004254fa call 0x4f5b50",
+        "004254ff mov ecx, edi",
+        "00425501 mov edx, ecx",
+        "00425503 mov ebx, eax",
+        "00425505 shr ecx, 2",
+        "00425508 xor eax, eax",
+        "0042550a mov edi, ebx",
+        "0042550c rep stosd dword ptr es:[edi], eax",
+        "0042550e push ebp",
+        "0042550f push 1",
+        "00425511 mov ecx, edx",
+        "00425513 and ecx, 3",
+        "00425516 push esi",
+        "00425517 push ebx",
+        "00425518 rep stosb byte ptr es:[edi], al",
+        "0042551a call 0x4f8cce",
+        "0042551f add esp, 0x18",
+        "00425522 push ebx",
+        "00425523 push ebx",
+        "00425524 push esi",
+        "00425525 push 0x7b",
+        "00425527 lea ecx, [esp + 0x28]",
+        "0042552b call 0x446920",
+        "00425530 push ebp",
+        "00425531 mov byte ptr [ebx + esi], 0",
+        "00425535 call 0x4f8c78",
+        "0042553a mov byte ptr [esp + 0x17], 1",
+        "0042553f mov dword ptr [esp + 0x18], 0xa0d09",
+        "00425547 mov al, byte ptr [esp + 0x17]",
+        "0042554b add esp, 4",
+        "0042554e test al, al",
+        "00425550 je 0x425578",
+        "00425552 lea eax, [esp + 0x14]",
+        "00425556 push eax",
+        "00425557 push ebx",
+        "00425558 call 0x4f8fd1",
+        "0042555d add esp, 8",
+        "00425560 test eax, eax",
+        "00425562 je 0x425673",
+        "00425568 push eax",
+        "00425569 call 0x4f8f53",
+        "0042556e add esp, 4",
+        "00425571 mov byte ptr [esp + 0x13], 0",
+        "00425576 jmp 0x4255a0",
+        "00425578 lea ecx, [esp + 0x14]",
+        "0042557c push ecx",
+        "0042557d push 0",
+        "0042557f call 0x4f8fd1",
+        "00425584 add esp, 8",
+        "00425587 test eax, eax",
+        "00425589 je 0x425673",
+        "0042558f push eax",
+        "00425590 call 0x4f8f53",
+        "00425595 add esp, 4",
+        "00425598 test eax, eax",
+        "0042559a je 0x425673",
+        "004255a0 mov esi, eax",
+        "004255a2 imul esi, esi, 0x94",
+        "004255a8 lea edx, [esp + 0x14]",
+        "004255ac push edx",
+        "004255ad push 0",
+        "004255af mov byte ptr [esi + 0x62dc00], 1",
+        "004255b6 mov byte ptr [esi + 0x62dc01], al",
+        "004255bc call 0x4f8fd1",
+        "004255c1 add esp, 8",
+        "004255c4 lea edx, [esi + 0x62dc02]",
+        "004255ca lea ebx, [ebx]",
+        "004255d0 mov cl, byte ptr [eax]",
+        "004255d2 inc eax",
+        "004255d3 mov byte ptr [edx], cl",
+        "004255d5 inc edx",
+        "004255d6 test cl, cl",
+        "004255d8 jne 0x4255d0",
+        "004255da lea eax, [esp + 0x14]",
+        "004255de push eax",
+        "004255df push 0",
+        "004255e1 call 0x4f8fd1",
+        "004255e6 push eax",
+        "004255e7 call 0x4f8f53",
+        "004255ec lea ecx, [esp + 0x20]",
+        "004255f0 push ecx",
+        "004255f1 push 0",
+        "004255f3 mov dword ptr [esi + 0x62dc84], eax",
+        "004255f9 call 0x4f8fd1",
+        "004255fe push eax",
+        "004255ff call 0x4f8f53",
+        "00425604 lea edx, [esp + 0x2c]",
+        "00425608 push edx",
+        "00425609 push 0",
+        "0042560b mov dword ptr [esi + 0x62dc88], eax",
+        "00425611 call 0x4f8fd1",
+        "00425616 push eax",
+        "00425617 call 0x4f8f53",
+        "0042561c mov word ptr [esi + 0x62dc8c], ax",
+        "00425623 lea eax, [esp + 0x38]",
+        "00425627 push eax",
+        "00425628 push 0",
+        "0042562a call 0x4f8fd1",
+        "0042562f push eax",
+        "00425630 call 0x4f8f53",
+        "00425635 lea ecx, [esp + 0x44]",
+        "00425639 push ecx",
+        "0042563a push 0",
+        "0042563c mov byte ptr [esi + 0x62dc8e], al",
+        "00425642 call 0x4f8fd1",
+        "00425647 push eax",
+        "00425648 call 0x4f8f53",
+        "0042564d lea edx, [esp + 0x50]",
+        "00425651 push edx",
+        "00425652 push 0",
+        "00425654 mov byte ptr [esi + 0x62dc8f], al",
+        "0042565a call 0x4f8fd1",
+        "0042565f add esp, 0x44",
+        "00425662 push eax",
+        "00425663 call 0x4f8f53",
+        "00425668 mov byte ptr [esi + 0x62dc90], al",
+        "0042566e jmp 0x425547"
+      ]
+    },
+    "worldmap_toggle": {
+      "start": "0x433190",
+      "end_exclusive": "0x4331b7",
+      "hex": "568bf18a462084c0b9e058d200750d6a02e89addffffc64620015ec3e80fe0ffffc64620005ec3",
+      "asm": [
+        "00433190 push esi",
+        "00433191 mov esi, ecx",
+        "00433193 mov al, byte ptr [esi + 0x20]",
+        "00433196 test al, al",
+        "00433198 mov ecx, 0xd258e0",
+        "0043319d jne 0x4331ac",
+        "0043319f push 2",
+        "004331a1 call 0x430f40",
+        "004331a6 mov byte ptr [esi + 0x20], 1",
+        "004331aa pop esi",
+        "004331ab ret ",
+        "004331ac call 0x4311c0",
+        "004331b1 mov byte ptr [esi + 0x20], 0",
+        "004331b5 pop esi",
+        "004331b6 ret "
+      ]
+    },
+    "mode2_resource": {
+      "start": "0x430f40",
+      "end_exclusive": "0x430fa4",
+      "hex": "8a442404568bf18886440100000fb6c083e800578dbe48010000c707000000007477487441480f858b00000057e89e09ffff83c4046a0c6a096a00b968669f01e85b9e02008b0f8941285fc686450100000066c786460100000000c68640010000015ec2",
+      "asm": [
+        "00430f40 mov al, byte ptr [esp + 4]",
+        "00430f44 push esi",
+        "00430f45 mov esi, ecx",
+        "00430f47 mov byte ptr [esi + 0x144], al",
+        "00430f4d movzx eax, al",
+        "00430f50 sub eax, 0",
+        "00430f53 push edi",
+        "00430f54 lea edi, [esi + 0x148]",
+        "00430f5a mov dword ptr [edi], 0",
+        "00430f60 je 0x430fd9",
+        "00430f62 dec eax",
+        "00430f63 je 0x430fa6",
+        "00430f65 dec eax",
+        "00430f66 jne 0x430ff7",
+        "00430f6c push edi",
+        "00430f6d call 0x421910",
+        "00430f72 add esp, 4",
+        "00430f75 push 0xc",
+        "00430f77 push 9",
+        "00430f79 push 0",
+        "00430f7b mov ecx, 0x19f6668",
+        "00430f80 call 0x45ade0",
+        "00430f85 mov ecx, dword ptr [edi]",
+        "00430f87 mov dword ptr [ecx + 0x28], eax",
+        "00430f8a pop edi",
+        "00430f8b mov byte ptr [esi + 0x145], 0",
+        "00430f92 mov word ptr [esi + 0x146], 0",
+        "00430f9b mov byte ptr [esi + 0x140], 1",
+        "00430fa2 pop esi",
+        "00430fa3 ret 4"
+      ]
+    },
+    "map_draw": {
+      "start": "0x431020",
+      "end_exclusive": "0x431151",
+      "hex": "558be98a854001000084c00f841e0100000fb6854401000083e8005356570f84e4000000480f84d2000000480f85f20000008b85480100008b702885f60f84e1000000a084329f018b3d20b25100bb0100000084c3750d091d84329f01ffd7a380329f01ffd76a006a006a006a546a708bce8bf8e817b902000fb7052c1a890069c0940000008b8884dc620085c90f84900000008b8088dc620033d23815e9d352006a000f95c26a00530fbf9d460100002bc34a83e2050fb7d22bc283c05483c17050518bcee885a702008b1580329f018bc72bc23dc80000007c48a0e9d35200893d80329f015f3c010f95c15e880de9d352005b8bcd5de9f35e01008b95480100008b4a28eb098b85480100008b482885c9740f6a006a006a006a006a00e86cb802005f5e5b8bcd5de9c15e01005dc3",
+      "asm": [
+        "00431020 push ebp",
+        "00431021 mov ebp, ecx",
+        "00431023 mov al, byte ptr [ebp + 0x140]",
+        "00431029 test al, al",
+        "0043102b je 0x43114f",
+        "00431031 movzx eax, byte ptr [ebp + 0x144]",
+        "00431038 sub eax, 0",
+        "0043103b push ebx",
+        "0043103c push esi",
+        "0043103d push edi",
+        "0043103e je 0x431128",
+        "00431044 dec eax",
+        "00431045 je 0x43111d",
+        "0043104b dec eax",
+        "0043104c jne 0x431144",
+        "00431052 mov eax, dword ptr [ebp + 0x148]",
+        "00431058 mov esi, dword ptr [eax + 0x28]",
+        "0043105b test esi, esi",
+        "0043105d je 0x431144",
+        "00431063 mov al, byte ptr [0x19f3284]",
+        "00431068 mov edi, dword ptr [0x51b220]",
+        "0043106e mov ebx, 1",
+        "00431073 test bl, al",
+        "00431075 jne 0x431084",
+        "00431077 or dword ptr [0x19f3284], ebx",
+        "0043107d call edi",
+        "0043107f mov dword ptr [0x19f3280], eax",
+        "00431084 call edi",
+        "00431086 push 0",
+        "00431088 push 0",
+        "0043108a push 0",
+        "0043108c push 0x54",
+        "0043108e push 0x70",
+        "00431090 mov ecx, esi",
+        "00431092 mov edi, eax",
+        "00431094 call 0x45c9b0",
+        "00431099 movzx eax, word ptr [0x891a2c]",
+        "004310a0 imul eax, eax, 0x94",
+        "004310a6 mov ecx, dword ptr [eax + 0x62dc84]",
+        "004310ac test ecx, ecx",
+        "004310ae je 0x431144",
+        "004310b4 mov eax, dword ptr [eax + 0x62dc88]",
+        "004310ba xor edx, edx",
+        "004310bc cmp byte ptr [0x52d3e9], dl",
+        "004310c2 push 0",
+        "004310c4 setne dl",
+        "004310c7 push 0",
+        "004310c9 push ebx",
+        "004310ca movsx ebx, word ptr [ebp + 0x146]",
+        "004310d1 sub eax, ebx",
+        "004310d3 dec edx",
+        "004310d4 and edx, 5",
+        "004310d7 movzx edx, dx",
+        "004310da sub eax, edx",
+        "004310dc add eax, 0x54",
+        "004310df add ecx, 0x70",
+        "004310e2 push eax",
+        "004310e3 push ecx",
+        "004310e4 mov ecx, esi",
+        "004310e6 call 0x45b870",
+        "004310eb mov edx, dword ptr [0x19f3280]",
+        "004310f1 mov eax, edi",
+        "004310f3 sub eax, edx",
+        "004310f5 cmp eax, 0xc8",
+        "004310fa jl 0x431144",
+        "004310fc mov al, byte ptr [0x52d3e9]",
+        "00431101 mov dword ptr [0x19f3280], edi",
+        "00431107 pop edi",
+        "00431108 cmp al, 1",
+        "0043110a setne cl",
+        "0043110d pop esi",
+        "0043110e mov byte ptr [0x52d3e9], cl",
+        "00431114 pop ebx",
+        "00431115 mov ecx, ebp",
+        "00431117 pop ebp",
+        "00431118 jmp 0x447010",
+        "0043111d mov edx, dword ptr [ebp + 0x148]",
+        "00431123 mov ecx, dword ptr [edx + 0x28]",
+        "00431126 jmp 0x431131",
+        "00431128 mov eax, dword ptr [ebp + 0x148]",
+        "0043112e mov ecx, dword ptr [eax + 0x28]",
+        "00431131 test ecx, ecx",
+        "00431133 je 0x431144",
+        "00431135 push 0",
+        "00431137 push 0",
+        "00431139 push 0",
+        "0043113b push 0",
+        "0043113d push 0",
+        "0043113f call 0x45c9b0",
+        "00431144 pop edi",
+        "00431145 pop esi",
+        "00431146 pop ebx",
+        "00431147 mov ecx, ebp",
+        "00431149 pop ebp",
+        "0043114a jmp 0x447010",
+        "0043114f pop ebp",
+        "00431150 ret "
+      ]
+    },
+    "worldmap_local_input_stubs": {
+      "start": "0x431160",
+      "end_exclusive": "0x4311c0",
+      "hex": "c3ccccccccccccccccccccccccccccccc20800ccccccccccccccccccccccccccc3cccccccccccccccccccccccccccccce9db5d0100ccccccccccccccccccccccc20800ccccccccccccccccccccccccccc20c00cccccccccccccccccccccccccc",
+      "asm": [
+        "00431160 ret ",
+        "00431161 int3 ",
+        "00431162 int3 ",
+        "00431163 int3 ",
+        "00431164 int3 ",
+        "00431165 int3 ",
+        "00431166 int3 ",
+        "00431167 int3 ",
+        "00431168 int3 ",
+        "00431169 int3 ",
+        "0043116a int3 ",
+        "0043116b int3 ",
+        "0043116c int3 ",
+        "0043116d int3 ",
+        "0043116e int3 ",
+        "0043116f int3 ",
+        "00431170 ret 8",
+        "00431173 int3 ",
+        "00431174 int3 ",
+        "00431175 int3 ",
+        "00431176 int3 ",
+        "00431177 int3 ",
+        "00431178 int3 ",
+        "00431179 int3 ",
+        "0043117a int3 ",
+        "0043117b int3 ",
+        "0043117c int3 ",
+        "0043117d int3 ",
+        "0043117e int3 ",
+        "0043117f int3 ",
+        "00431180 ret ",
+        "00431181 int3 ",
+        "00431182 int3 ",
+        "00431183 int3 ",
+        "00431184 int3 ",
+        "00431185 int3 ",
+        "00431186 int3 ",
+        "00431187 int3 ",
+        "00431188 int3 ",
+        "00431189 int3 ",
+        "0043118a int3 ",
+        "0043118b int3 ",
+        "0043118c int3 ",
+        "0043118d int3 ",
+        "0043118e int3 ",
+        "0043118f int3 ",
+        "00431190 jmp 0x446f70",
+        "00431195 int3 ",
+        "00431196 int3 ",
+        "00431197 int3 ",
+        "00431198 int3 ",
+        "00431199 int3 ",
+        "0043119a int3 ",
+        "0043119b int3 ",
+        "0043119c int3 ",
+        "0043119d int3 ",
+        "0043119e int3 ",
+        "0043119f int3 ",
+        "004311a0 ret 8",
+        "004311a3 int3 ",
+        "004311a4 int3 ",
+        "004311a5 int3 ",
+        "004311a6 int3 ",
+        "004311a7 int3 ",
+        "004311a8 int3 ",
+        "004311a9 int3 ",
+        "004311aa int3 ",
+        "004311ab int3 ",
+        "004311ac int3 ",
+        "004311ad int3 ",
+        "004311ae int3 ",
+        "004311af int3 ",
+        "004311b0 ret 0xc",
+        "004311b3 int3 ",
+        "004311b4 int3 ",
+        "004311b5 int3 ",
+        "004311b6 int3 ",
+        "004311b7 int3 ",
+        "004311b8 int3 ",
+        "004311b9 int3 ",
+        "004311ba int3 ",
+        "004311bb int3 ",
+        "004311bc int3 ",
+        "004311bd int3 ",
+        "004311be int3 ",
+        "004311bf int3 "
+      ]
+    },
+    "worldmap_close": {
+      "start": "0x4311c0",
+      "end_exclusive": "0x43120f",
+      "hex": "568bf18b8e4801000085c9742b57e81dbf02008bbe4801000085ff741a8bcfe88cbf020057e8a3660c0083c404c78648010000000000005f80be44010000017505e8aa52ffffc68640010000005ec3",
+      "asm": [
+        "004311c0 push esi",
+        "004311c1 mov esi, ecx",
+        "004311c3 mov ecx, dword ptr [esi + 0x148]",
+        "004311c9 test ecx, ecx",
+        "004311cb je 0x4311f8",
+        "004311cd push edi",
+        "004311ce call 0x45d0f0",
+        "004311d3 mov edi, dword ptr [esi + 0x148]",
+        "004311d9 test edi, edi",
+        "004311db je 0x4311f7",
+        "004311dd mov ecx, edi",
+        "004311df call 0x45d170",
+        "004311e4 push edi",
+        "004311e5 call 0x4f788d",
+        "004311ea add esp, 4",
+        "004311ed mov dword ptr [esi + 0x148], 0",
+        "004311f7 pop edi",
+        "004311f8 cmp byte ptr [esi + 0x144], 1",
+        "004311ff jne 0x431206",
+        "00431201 call 0x4264b0",
+        "00431206 mov byte ptr [esi + 0x140], 0",
+        "0043120d pop esi",
+        "0043120e ret "
+      ]
+    },
+    "key32_toggle": {
+      "start": "0x47682a",
+      "end_exclusive": "0x476865",
+      "hex": "6a32b948ce9e01e81a75fdff85c00f84f00200008b0db0329f016867040000e852a1fcff80b819010000010f84bb030000b94053d200e82bc9fbff",
+      "asm": [
+        "0047682a push 0x32",
+        "0047682c mov ecx, 0x19ece48",
+        "00476831 call 0x44dd50",
+        "00476836 test eax, eax",
+        "00476838 je 0x476b2e",
+        "0047683e mov ecx, dword ptr [0x19f32b0]",
+        "00476844 push 0x467",
+        "00476849 call 0x4409a0",
+        "0047684e cmp byte ptr [eax + 0x119], 1",
+        "00476855 je 0x476c16",
+        "0047685b mov ecx, 0xd25340",
+        "00476860 call 0x433190"
+      ]
+    },
+    "key32_alternate": {
+      "start": "0x476af2",
+      "end_exclusive": "0x476b29",
+      "hex": "6a32b948ce9e01e85272fdff85c0742c8b0db0329f016867040000e88e9efcff80b819010000010f84f7000000b94053d200e867c6fbff",
+      "asm": [
+        "00476af2 push 0x32",
+        "00476af4 mov ecx, 0x19ece48",
+        "00476af9 call 0x44dd50",
+        "00476afe test eax, eax",
+        "00476b00 je 0x476b2e",
+        "00476b02 mov ecx, dword ptr [0x19f32b0]",
+        "00476b08 push 0x467",
+        "00476b0d call 0x4409a0",
+        "00476b12 cmp byte ptr [eax + 0x119], 1",
+        "00476b19 je 0x476c16",
+        "00476b1f mov ecx, 0xd25340",
+        "00476b24 call 0x433190"
+      ]
+    },
+    "other_panel_closes_worldmap": {
+      "start": "0x486a69",
+      "end_exclusive": "0x486a81",
+      "hex": "b94053d200e84dc3faff84c0740ab94053d200e80fc7faff",
+      "asm": [
+        "00486a69 mov ecx, 0xd25340",
+        "00486a6e call 0x432dc0",
+        "00486a73 test al, al",
+        "00486a75 je 0x486a81",
+        "00486a77 mov ecx, 0xd25340",
+        "00486a7c call 0x433190"
+      ]
+    },
+    "loader_type_switch": {
+      "start": "0x45ae87",
+      "end_exclusive": "0x45ae9e",
+      "hex": "8b84244403000083f8160f87b9020000ff24852cb74500",
+      "asm": [
+        "0045ae87 mov eax, dword ptr [esp + 0x344]",
+        "0045ae8e cmp eax, 0x16",
+        "0045ae91 ja 0x45b150",
+        "0045ae97 jmp dword ptr [eax*4 + 0x45b72c]"
+      ]
+    },
+    "loader_type12": {
+      "start": "0x45b126",
+      "end_exclusive": "0x45b150",
+      "hex": "56686cd251008d84243801000050e8cbc10900680cbf510068d0ba51008d4c244051e8b7c1090083c418",
+      "asm": [
+        "0045b126 push esi",
+        "0045b127 push 0x51d26c",
+        "0045b12c lea eax, [esp + 0x138]",
+        "0045b133 push eax",
+        "0045b134 call 0x4f7304",
+        "0045b139 push 0x51bf0c",
+        "0045b13e push 0x51bad0",
+        "0045b143 lea ecx, [esp + 0x40]",
+        "0045b147 push ecx",
+        "0045b148 call 0x4f7304",
+        "0045b14d add esp, 0x18"
+      ]
+    },
+    "background_draw_no_AN_origin": {
+      "start": "0x457150",
+      "end_exclusive": "0x4571a3",
+      "hex": "558bec8b4d1085c90f84100100008b410885c00f84050100000fbf41040fbf510656578b7d088d343885f60f8ce50000008b450c03d00f88da00000081ff000400000f8dce0000003d000300000f8dc3000000",
+      "asm": [
+        "00457150 push ebp",
+        "00457151 mov ebp, esp",
+        "00457153 mov ecx, dword ptr [ebp + 0x10]",
+        "00457156 test ecx, ecx",
+        "00457158 je 0x45726e",
+        "0045715e mov eax, dword ptr [ecx + 8]",
+        "00457161 test eax, eax",
+        "00457163 je 0x45726e",
+        "00457169 movsx eax, word ptr [ecx + 4]",
+        "0045716d movsx edx, word ptr [ecx + 6]",
+        "00457171 push esi",
+        "00457172 push edi",
+        "00457173 mov edi, dword ptr [ebp + 8]",
+        "00457176 lea esi, [eax + edi]",
+        "00457179 test esi, esi",
+        "0045717b jl 0x457266",
+        "00457181 mov eax, dword ptr [ebp + 0xc]",
+        "00457184 add edx, eax",
+        "00457186 js 0x457266",
+        "0045718c cmp edi, 0x400",
+        "00457192 jge 0x457266",
+        "00457198 cmp eax, 0x300",
+        "0045719d jge 0x457266"
+      ]
+    },
+    "cursor_draw_AN_origin": {
+      "start": "0x455070",
+      "end_exclusive": "0x4550b2",
+      "hex": "558bec83ec108b4d10530fbf5906560fbf7104578b790885ff8975f8897d100f84fb01000085f60f8ef301000085db0f8eeb0100000fbf010345080fbf510203550c",
+      "asm": [
+        "00455070 push ebp",
+        "00455071 mov ebp, esp",
+        "00455073 sub esp, 0x10",
+        "00455076 mov ecx, dword ptr [ebp + 0x10]",
+        "00455079 push ebx",
+        "0045507a movsx ebx, word ptr [ecx + 6]",
+        "0045507e push esi",
+        "0045507f movsx esi, word ptr [ecx + 4]",
+        "00455083 push edi",
+        "00455084 mov edi, dword ptr [ecx + 8]",
+        "00455087 test edi, edi",
+        "00455089 mov dword ptr [ebp - 8], esi",
+        "0045508c mov dword ptr [ebp + 0x10], edi",
+        "0045508f je 0x455290",
+        "00455095 test esi, esi",
+        "00455097 jle 0x455290",
+        "0045509d test ebx, ebx",
+        "0045509f jle 0x455290",
+        "004550a5 movsx eax, word ptr [ecx]",
+        "004550a8 add eax, dword ptr [ebp + 8]",
+        "004550ab movsx edx, word ptr [ecx + 2]",
+        "004550af add edx, dword ptr [ebp + 0xc]"
+      ]
+    },
+    "frame_index_bound": {
+      "start": "0x45ba3e",
+      "end_exclusive": "0x45ba5f",
+      "hex": "0fbf43028b6c245c8b4d383b41200f8dad00000085c00f8ca50000008a198b4924",
+      "asm": [
+        "0045ba3e movsx eax, word ptr [ebx + 2]",
+        "0045ba42 mov ebp, dword ptr [esp + 0x5c]",
+        "0045ba46 mov ecx, dword ptr [ebp + 0x38]",
+        "0045ba49 cmp eax, dword ptr [ecx + 0x20]",
+        "0045ba4c jge 0x45baff",
+        "0045ba52 test eax, eax",
+        "0045ba54 jl 0x45baff",
+        "0045ba5a mov bl, byte ptr [ecx]",
+        "0045ba5c mov ecx, dword ptr [ecx + 0x24]"
+      ]
+    },
+    "map_open_scene_input_gate": {
+      "start": "0x47ba49",
+      "end_exclusive": "0x47ba67",
+      "hex": "a0205ad20084c075658bcbe8e70dffff8bcbe860f3ffff8bcbe869edffff",
+      "asm": [
+        "0047ba49 mov al, byte ptr [0xd25a20]",
+        "0047ba4e test al, al",
+        "0047ba50 jne 0x47bab7",
+        "0047ba52 mov ecx, ebx",
+        "0047ba54 call 0x46c840",
+        "0047ba59 mov ecx, ebx",
+        "0047ba5b call 0x47adc0",
+        "0047ba60 mov ecx, ebx",
+        "0047ba62 call 0x47a7d0"
+      ]
+    }
+  },
+  "loader": {
+    "type": 12,
+    "id": 9,
+    "format": "et%03d.ina",
+    "folder": "data/sprite",
+    "background_action": 0,
+    "cursor_action": 1
+  },
+  "canvas": [
+    800,
+    600
+  ],
+  "native_background_top_left": [
+    112,
+    84
+  ],
+  "map_rows": [
+    {
+      "id": 1,
+      "name": "流氓兔的地盘",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        3,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 2,
+      "name": "黑尔斯波入口",
+      "marker_x": 335,
+      "marker_y": 494,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 3,
+      "name": "马吉利塔北部",
+      "marker_x": 487,
+      "marker_y": 538,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 4,
+      "name": "流氓兔的地盘",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        3,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 5,
+      "name": "流氓兔的地盘",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        3,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 6,
+      "name": "马吉利塔西海岸",
+      "marker_x": 442,
+      "marker_y": 512,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 7,
+      "name": "流氓兔的地盘",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        3,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 8,
+      "name": "流氓兔的地盘",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        3,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 9,
+      "name": "坎布的地盘-兽",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        3,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 10,
+      "name": "坎布的地盘-兽",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        3,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 11,
+      "name": "坎布的地盘-兽",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        3,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 12,
+      "name": "坎布的地盘-龙",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        3,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 13,
+      "name": "坎布的地盘-神秘",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        3,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 14,
+      "name": "伊斯拉布湿地",
+      "marker_x": 435,
+      "marker_y": 470,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 15,
+      "name": "欧文草原",
+      "marker_x": 340,
+      "marker_y": 389,
+      "remaining_original_columns": [
+        2,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 16,
+      "name": "(避难区)鲁狄斯南部",
+      "marker_x": 312,
+      "marker_y": 314,
+      "remaining_original_columns": [
+        2,
+        0,
+        0,
+        8
+      ]
+    },
+    {
+      "id": 17,
+      "name": "米格瑞塔东海岸",
+      "marker_x": 556,
+      "marker_y": 493,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 18,
+      "name": "未知占领地",
+      "marker_x": 312,
+      "marker_y": 314,
+      "remaining_original_columns": [
+        2,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 19,
+      "name": "未知占领地",
+      "marker_x": 312,
+      "marker_y": 314,
+      "remaining_original_columns": [
+        2,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 20,
+      "name": "未知占领地",
+      "marker_x": 312,
+      "marker_y": 314,
+      "remaining_original_columns": [
+        2,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 21,
+      "name": "古德草原",
+      "marker_x": 310,
+      "marker_y": 358,
+      "remaining_original_columns": [
+        2,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 22,
+      "name": "未知占领地",
+      "marker_x": 312,
+      "marker_y": 314,
+      "remaining_original_columns": [
+        2,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 23,
+      "name": "米格瑞塔南部草原",
+      "marker_x": 487,
+      "marker_y": 494,
+      "remaining_original_columns": [
+        2,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 24,
+      "name": "(活动)鲁狄斯",
+      "marker_x": 352,
+      "marker_y": 292,
+      "remaining_original_columns": [
+        1,
+        0,
+        0,
+        8
+      ]
+    },
+    {
+      "id": 25,
+      "name": "彼斯克罗",
+      "marker_x": 407,
+      "marker_y": 439,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 31,
+      "name": "鲁狄斯南部",
+      "marker_x": 312,
+      "marker_y": 314,
+      "remaining_original_columns": [
+        2,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 33,
+      "name": "巴尔干入口",
+      "marker_x": 268,
+      "marker_y": 330,
+      "remaining_original_columns": [
+        2,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 35,
+      "name": "白色荒野",
+      "marker_x": 235,
+      "marker_y": 348,
+      "remaining_original_columns": [
+        6,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 36,
+      "name": "双子峡谷",
+      "marker_x": 182,
+      "marker_y": 339,
+      "remaining_original_columns": [
+        6,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 38,
+      "name": "命运的沙漠岔道",
+      "marker_x": 139,
+      "marker_y": 358,
+      "remaining_original_columns": [
+        9,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 39,
+      "name": "兽系天空1层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 40,
+      "name": "兽系天空2层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 41,
+      "name": "兽系天空3层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 42,
+      "name": "兽系天空4层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 43,
+      "name": "兽系天空5层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 44,
+      "name": "兽系天空6层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 45,
+      "name": "兽系天空7层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 46,
+      "name": "兽系天空8层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        11,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 50,
+      "name": "罗林克斯平原",
+      "marker_x": 192,
+      "marker_y": 428,
+      "remaining_original_columns": [
+        6,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 52,
+      "name": "芝士堡遗址",
+      "marker_x": 256,
+      "marker_y": 462,
+      "remaining_original_columns": [
+        6,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 57,
+      "name": "马吉利塔",
+      "marker_x": 461,
+      "marker_y": 565,
+      "remaining_original_columns": [
+        101,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 59,
+      "name": "米格瑞塔",
+      "marker_x": 524,
+      "marker_y": 469,
+      "remaining_original_columns": [
+        3,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 60,
+      "name": "贝赫鲁",
+      "marker_x": 184,
+      "marker_y": 376,
+      "remaining_original_columns": [
+        9,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 63,
+      "name": "黑尔斯波",
+      "marker_x": 330,
+      "marker_y": 444,
+      "remaining_original_columns": [
+        5,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 66,
+      "name": "贝赫鲁南部",
+      "marker_x": 155,
+      "marker_y": 393,
+      "remaining_original_columns": [
+        6,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 67,
+      "name": "鲁狄斯",
+      "marker_x": 352,
+      "marker_y": 292,
+      "remaining_original_columns": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 69,
+      "name": "混乱森林",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        2,
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "id": 70,
+      "name": "PK场",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        102,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": 71,
+      "name": "PK大厅",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        6,
+        0,
+        1,
+        6
+      ]
+    },
+    {
+      "id": 72,
+      "name": "黑暗森林",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": 73,
+      "name": "鲁那特平原",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": 74,
+      "name": "迷幻沼泽",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": 75,
+      "name": "鲁那特地狱入口",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": 76,
+      "name": "训练场",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 77,
+      "name": "训练场",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 78,
+      "name": "训练场",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 79,
+      "name": "训练场",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 80,
+      "name": "训练场",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 81,
+      "name": "劳吉塔地下1层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 82,
+      "name": "劳吉塔地下2层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 83,
+      "name": "劳吉塔地下3层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 84,
+      "name": "劳吉塔地下4层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 85,
+      "name": "劳吉塔地下5层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 86,
+      "name": "劳吉塔地下6层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 87,
+      "name": "劳吉塔地下7层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 91,
+      "name": "鲁那特地城1层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": 92,
+      "name": "鲁那特地城2层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": 93,
+      "name": "鲁那特地城3层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": 94,
+      "name": "鲁那特地城4层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": 95,
+      "name": "鲁那特地城5层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 96,
+      "name": "勇气试炼场1层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": 97,
+      "name": "勇气试炼场2层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": 98,
+      "name": "勇气试炼场3层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": 99,
+      "name": "勇气试炼场4层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": 100,
+      "name": "鲁狄斯地城废墟",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": 101,
+      "name": "马吉利塔城",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        77,
+        1,
+        66
+      ]
+    },
+    {
+      "id": 102,
+      "name": "米格瑞塔城",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        77,
+        1,
+        66
+      ]
+    },
+    {
+      "id": 103,
+      "name": "天空之城1层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        10,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 104,
+      "name": "天空之城2层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        10,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 105,
+      "name": "天空之城3层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        10,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 106,
+      "name": "天空之城4层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        10,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 107,
+      "name": "天空之城5层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        10,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 108,
+      "name": "天空之城6层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 109,
+      "name": "天空之城7层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 110,
+      "name": "天空之城8层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 111,
+      "name": "布迈",
+      "marker_x": 90,
+      "marker_y": 255,
+      "remaining_original_columns": [
+        8,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 112,
+      "name": "象牙海岸",
+      "marker_x": 178,
+      "marker_y": 241,
+      "remaining_original_columns": [
+        8,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 113,
+      "name": "伊斯凯森林",
+      "marker_x": 45,
+      "marker_y": 228,
+      "remaining_original_columns": [
+        8,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 114,
+      "name": "寂静废墟",
+      "marker_x": 118,
+      "marker_y": 215,
+      "remaining_original_columns": [
+        8,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 115,
+      "name": "夏日雪原",
+      "marker_x": 526,
+      "marker_y": 425,
+      "remaining_original_columns": [
+        8,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 116,
+      "name": "希南遗址入口",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        8,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 117,
+      "name": "希南遗址",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        8,
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": 118,
+      "name": "布买废墟",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        8,
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": 119,
+      "name": "龙系天空1层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 120,
+      "name": "龙系天空2层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 121,
+      "name": "龙系天空3层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 122,
+      "name": "龙系天空4层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 123,
+      "name": "龙系天空5层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 124,
+      "name": "龙系天空6层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 125,
+      "name": "龙系天空7层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 126,
+      "name": "龙系天空8层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        11,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 127,
+      "name": "恶魔天空1层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 128,
+      "name": "恶魔天空2层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 129,
+      "name": "恶魔天空3层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 130,
+      "name": "新手区",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 131,
+      "name": "巴尔干峡谷",
+      "marker_x": 217,
+      "marker_y": 304,
+      "remaining_original_columns": [
+        2,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 132,
+      "name": "恶魔天空4层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 133,
+      "name": "恶魔天空5层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 134,
+      "name": "恶魔天空6层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 135,
+      "name": "恶魔天空7层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 136,
+      "name": "恶魔天空8层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        11,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 137,
+      "name": "植物天空1层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 138,
+      "name": "植物天空2层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 139,
+      "name": "植物天空3层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 140,
+      "name": "植物天空4层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 141,
+      "name": "植物天空5层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 142,
+      "name": "植物天空6层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 143,
+      "name": "植物天空7层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 144,
+      "name": "植物天空8层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        11,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 145,
+      "name": "神秘天空1层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 146,
+      "name": "神秘天空2层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 147,
+      "name": "神秘天空3层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 148,
+      "name": "神秘天空4层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 149,
+      "name": "神秘天空5层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 150,
+      "name": "地城-龙之屋",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 151,
+      "name": "地城-机械之屋",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 152,
+      "name": "地城-鸟之屋",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 153,
+      "name": "地城-植物之屋",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 154,
+      "name": "神秘天空6层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 155,
+      "name": "神秘天空7层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 156,
+      "name": "神秘天空8层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        11,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 160,
+      "name": "马吉利塔东部",
+      "marker_x": 539,
+      "marker_y": 559,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 161,
+      "name": "米格瑞塔中部草原",
+      "marker_x": 544,
+      "marker_y": 523,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 162,
+      "name": "鸟系天空1层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 163,
+      "name": "鸟系天空2层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 164,
+      "name": "鸟系天空3层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 165,
+      "name": "鸟系天空4层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 166,
+      "name": "鸟系天空5层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 167,
+      "name": "鸟系天空6层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 168,
+      "name": "鸟系天空7层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 169,
+      "name": "鸟系天空8层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        11,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 171,
+      "name": "马吉地下室(自由PK区)",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        3,
+        0,
+        1,
+        6
+      ]
+    },
+    {
+      "id": 172,
+      "name": "马吉利塔庭院",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        3,
+        0,
+        1,
+        6
+      ]
+    },
+    {
+      "id": 174,
+      "name": "扇子岛(自由PK区)",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        3,
+        0,
+        1,
+        6
+      ]
+    },
+    {
+      "id": 175,
+      "name": "石头花园",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        3,
+        0,
+        1,
+        6
+      ]
+    },
+    {
+      "id": 176,
+      "name": "奥特佩斯",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        3,
+        0,
+        1,
+        6
+      ]
+    },
+    {
+      "id": 177,
+      "name": "混沌之岛",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 180,
+      "name": "花园迷宫",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        3,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 181,
+      "name": "希南的秘密通道",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 182,
+      "name": "希南的秘密通道",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 183,
+      "name": "巴尔克牧场",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 184,
+      "name": "巴尔克牧场",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 185,
+      "name": "巴尔克牧场",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 186,
+      "name": "巴尔克牧场",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 187,
+      "name": "足球场",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        2,
+        0,
+        0,
+        36
+      ]
+    },
+    {
+      "id": 188,
+      "name": "足球场",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        2,
+        0,
+        0,
+        36
+      ]
+    },
+    {
+      "id": 189,
+      "name": "足球场",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        2,
+        0,
+        0,
+        36
+      ]
+    },
+    {
+      "id": 190,
+      "name": "足球场-金币模式",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        2,
+        0,
+        0,
+        36
+      ]
+    },
+    {
+      "id": 191,
+      "name": "足球场-经验模式",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        2,
+        0,
+        0,
+        36
+      ]
+    },
+    {
+      "id": 192,
+      "name": "无人岛",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        104,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 193,
+      "name": "无人岛",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        104,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 194,
+      "name": "无人岛",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        104,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 195,
+      "name": "无人岛",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        104,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 196,
+      "name": "无人岛",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        104,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 197,
+      "name": "无人岛",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        104,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 198,
+      "name": "无人岛",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        104,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 199,
+      "name": "无人岛",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        104,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 200,
+      "name": "地下石洞",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        105,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 201,
+      "name": "地下石洞",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        105,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 202,
+      "name": "地下石洞",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        105,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 203,
+      "name": "地下石洞",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        105,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 204,
+      "name": "地下石洞",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        105,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 205,
+      "name": "地下石洞",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        105,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 206,
+      "name": "地下石洞",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        105,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 207,
+      "name": "地下石洞",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        105,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 208,
+      "name": "训练场",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 209,
+      "name": "训练场",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 210,
+      "name": "训练场",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 211,
+      "name": "训练场",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 212,
+      "name": "训练场",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "id": 213,
+      "name": "巴尔克牧场",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 214,
+      "name": "巴尔克牧场",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 215,
+      "name": "昆虫天空1层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 216,
+      "name": "昆虫天空2层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 217,
+      "name": "昆虫天空3层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 218,
+      "name": "昆虫天空4层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 219,
+      "name": "昆虫天空5层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 220,
+      "name": "昆虫天空6层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 221,
+      "name": "昆虫天空7层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 222,
+      "name": "昆虫天空8层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        11,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 223,
+      "name": "机械天空1层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 224,
+      "name": "机械天空2层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 225,
+      "name": "机械天空3层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 226,
+      "name": "机械天空4层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 227,
+      "name": "机械天空5层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 228,
+      "name": "机械天空6层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 229,
+      "name": "机械天空7层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        12,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 230,
+      "name": "机械天空8层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        11,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 237,
+      "name": "事务所",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        24
+      ]
+    },
+    {
+      "id": 238,
+      "name": "马吉利塔废墟[低]",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        3,
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": 239,
+      "name": "贝赫鲁废墟[低]",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        5,
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": 240,
+      "name": "鲁狄斯废墟[低]",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        1,
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": 241,
+      "name": "马吉利塔废墟[高]",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        3,
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": 242,
+      "name": "贝赫鲁废墟[高]",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        5,
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": 243,
+      "name": "鲁狄斯废墟[高]",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        1,
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": 244,
+      "name": "劳吉塔地下8层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 245,
+      "name": "劳吉塔地下9层",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 246,
+      "name": "远古森林",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        2,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 247,
+      "name": "狂风地牢",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 251,
+      "name": "河谷农场",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        3,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 252,
+      "name": "内地农场",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        3,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 255,
+      "name": "管理房间",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        7,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "cursor_asset_gap": {
+    "ina_action1_frame": 1,
+    "an_frame_count": 1,
+    "out_of_range_draw_is_rejected": true
+  },
+  "examples": {
+    "003": {
+      "id": 3,
+      "name": "马吉利塔北部",
+      "marker_x": 487,
+      "marker_y": 538,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    "017": {
+      "id": 17,
+      "name": "米格瑞塔东海岸",
+      "marker_x": 556,
+      "marker_y": 493,
+      "remaining_original_columns": [
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    "023": {
+      "id": 23,
+      "name": "米格瑞塔南部草原",
+      "marker_x": 487,
+      "marker_y": 494,
+      "remaining_original_columns": [
+        2,
+        0,
+        0,
+        0
+      ]
+    },
+    "057": {
+      "id": 57,
+      "name": "马吉利塔",
+      "marker_x": 461,
+      "marker_y": 565,
+      "remaining_original_columns": [
+        101,
+        0,
+        0,
+        0
+      ]
+    },
+    "059": {
+      "id": 59,
+      "name": "米格瑞塔",
+      "marker_x": 524,
+      "marker_y": 469,
+      "remaining_original_columns": [
+        3,
+        0,
+        0,
+        0
+      ]
+    },
+    "111": {
+      "id": 111,
+      "name": "布迈",
+      "marker_x": 90,
+      "marker_y": 255,
+      "remaining_original_columns": [
+        8,
+        0,
+        0,
+        0
+      ]
+    },
+    "112": {
+      "id": 112,
+      "name": "象牙海岸",
+      "marker_x": 178,
+      "marker_y": 241,
+      "remaining_original_columns": [
+        8,
+        0,
+        0,
+        0
+      ]
+    },
+    "113": {
+      "id": 113,
+      "name": "伊斯凯森林",
+      "marker_x": 45,
+      "marker_y": 228,
+      "remaining_original_columns": [
+        8,
+        0,
+        0,
+        0
+      ]
+    },
+    "114": {
+      "id": 114,
+      "name": "寂静废墟",
+      "marker_x": 118,
+      "marker_y": 215,
+      "remaining_original_columns": [
+        8,
+        0,
+        0,
+        0
+      ]
+    },
+    "130": {
+      "id": 130,
+      "name": "新手区",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "176": {
+      "id": 176,
+      "name": "奥特佩斯",
+      "marker_x": 0,
+      "marker_y": 0,
+      "remaining_original_columns": [
+        3,
+        0,
+        1,
+        6
+      ]
+    }
+  },
+  "unknown_marker_rule": "native x==0 skips marker; never use fake center/player cell"
+}

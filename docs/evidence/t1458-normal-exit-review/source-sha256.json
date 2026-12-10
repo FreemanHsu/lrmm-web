@@ -1,0 +1,13 @@
+{
+  "docs/tasks/T747-pet-stat-acceptance.md": "22393e9329ffc29ecbbbb1d49d51f11f80c9059621a571024e76cb2f22f05f14",
+  "docs/tasks/T1007-owner-cleanse-integration.md": "08b238a74951cf834936a61c241ef6fb6809257d7e0dca81db5f81f4a320b35e",
+  "docs/evidence/t1212-active-vital-mechanism/REVIEW.md": "ae0bc5e6a1773227b226f9d5477947a32c82c52e2914c780b03216e9ec8efb0a",
+  "docs/evidence/t1332-active-vital-next-conditions/REVIEW.md": "e8cc0b3f66d7130520727b9fa20d7e65d64c93518b7d56d5628a2f79afcc781d",
+  "docs/evidence/t1349-native-exit-static/REVIEW.md": "3bed95e3aeaa3b0da73a93fd2e124b912f92ab4a2feec2ad09b9d161206e8e2b",
+  "docs/evidence/t1349-native-exit-static/evidence.json": "88f2b3c798832a44ce5fc146016879ddfc06e21765eac5f00ab593ff24e35d52",
+  "docs/tasks/T1411-native-vital-comparison.md": "48e53f568834331344e1a57b7e37dff8b1186cbbbb5fe2b1345452a26eb35b9d",
+  "docs/tasks/T1438-native-three-active-continuation.md": "870a0e1e88c912d52b09865d275df9fea5461e61d919e2faf0978ed6a6fd01c0",
+  "gateway/client.py": "b8d3b60b09a5cb1bf796ac9f9fc451008372210efb6cdc6ed0388e80aaad84fc",
+  "gateway/standalone.py": "57b2cf7bba1e42e8bd0e247f05bb468e71034300843a41e8caef28ea8d91db2d",
+  "web/live-connection.js": "e261a8f6f5cd9fc19353d69c9f8aeccda2d4e44ced6d245f54966cb9da69ceff"
+}

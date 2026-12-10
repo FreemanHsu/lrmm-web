@@ -29,6 +29,8 @@ if __name__ == '__main__':
     build_counter_assets(CLIENT, OUT/'counter')
     from build_owner_shield_assets import build as build_owner_shield
     build_owner_shield(CLIENT, OUT/'owner-shield')
+    from build_world_map_assets import build as build_world_map
+    build_world_map(CLIENT, OUT/'world-map')
     from build_forest_attached_effect import build_forest_attached_effect
     build_forest_attached_effect(CLIENT, OUT/'forest-effect')
     from build_fireball_assets import build_fireball_assets

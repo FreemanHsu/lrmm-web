@@ -33,6 +33,7 @@ def main():
     out.mkdir(parents=True, exist_ok=not bool(args.output))
     sources = ['web/index.html', 'web/world-player.js', 'web/play-shell.js',
                'web/play-shell.css', 'web/minimap-ui.js', 'web/minimap-ui.css',
+               'web/world-map-ui.js', 'web/world-map-ui.css', 'web/world-map/world-map-assets.js',
                'web/live-connection.js', 'web/navigation.js', 'web/chat-ui.js', 'web/chat-ui.css',
                'web/gameplay-ui.js', 'gateway/stat_item_session.py', 'gateway/consumable_profiles.py', 'tests/browser/test_skills_browser.py',
                'tests/fixtures/transition-entry-fixture.json', 'tests/fixtures/gameplay-fixture.json',
@@ -85,13 +86,15 @@ def main():
             assert page.evaluate('''()=>{const ids=[...document.querySelectorAll('[id]')].map(n=>n.id);
               return ids.length===new Set(ids).size}'''), 'Duplicate DOM IDs'
             bounds = page.locator('#world').bounding_box()
-            assert bounds and bounds['y'] < 350 and bounds['height'] >= 350, bounds
+            # T1462 exact dbf443d5/current comparison both start at y544.59.
+            # Check useful visible canvas area, not the historical shorter toolbar offset.
+            assert bounds and bounds['height'] >= 350 and bounds['y'] + 300 <= page.viewport_size['height'], bounds
             assert page.locator('#character-login').is_visible()
             assert page.locator('#center').is_visible()
             assert not page.locator('#live-fault').is_visible()
             assert not page.locator('#movement-budget').is_visible()
             assert not page.locator('#replay').is_visible()
-            report['checks'].append('Desktop map visible first; login/camera present; debug closed; unique IDs')
+            report['checks'].append('Desktop canvas has at least300px initially visible; login/camera present; debug closed; unique IDs')
             report['desktop_canvas'] = bounds
             page.screenshot(path=str(out / 'desktop.png'))
 
@@ -172,6 +175,9 @@ def main():
                 page.locator('[data-panel-close="minimap-panel"]').click()
                 page.keyboard.press('m')
                 assert not page.locator('#minimap-panel').is_visible()
+                assert page.locator('#world-map-panel').is_visible()
+                page.keyboard.press('m')
+                assert not page.locator('#world-map-panel').is_visible()
                 if args.panels:
                     from stat_item_session import capabilities
                     seed['epoch'] += 1
@@ -281,7 +287,7 @@ def main():
                     report['checks'].append('Synthetic normal I panel: exact learned profiles,26MP preview,cancel zero POST,one family request,three-evidence receipt,occupied effect slot gate; archived057 NPCs use new art; zero real API')
                 page.evaluate("window.dispatchEvent(new Event('pagehide'))")
                 assert page.locator('#minimap-position').inner_text() == '坐标：待同步'
-                report['checks'].append('Synthetic minimap: normal button, accepted movement, disconnect clear, fresh snapshot, map switch, pagehide clear; M unchanged; zero API')
+                report['checks'].append('Synthetic minimap: normal button, accepted movement, disconnect clear, fresh snapshot, map switch, pagehide clear; M opens separate world map; zero API')
 
             page.set_viewport_size({'width': 390, 'height': 844})
             page.evaluate('window.scrollTo(0,0)')

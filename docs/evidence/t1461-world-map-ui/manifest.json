@@ -1,0 +1,24 @@
+{
+  "status": "candidate_frozen_offline_checks_passed",
+  "tests": 8,
+  "source_sha256": {
+    "var/t1457/REVIEW.md": "e8b57831b1ac5ccc21069bfa9fd9e31e32ebbdd214acc94d8d8ab9ebe2e009a3",
+    "var/t1457/evidence.json": "a1e35747561eff0a08e87c08df68dccd4637221ada1953a25ce6ae3fab976a7c",
+    "var/t1460/build02/world-map-assets.js": "f6091c08054d19b740abb3974c0b93b52ea107c3ec459d6eea746857b30e8ff4",
+    "web/play-shell.js": "dbc233e2375cb42b2bd2ca54ae9cfdf1da495b7774f7629b012d4fdc87cf7542",
+    "web/minimap-ui.js": "e24ab0377ef8ac783bfe749f3d655f778dca149c88995cd5aef4d836ef44d427",
+    "web/minimap-ui.css": "762852206e2264342d69ad1119930d8739d2f5bc56ddfee5badd2f4f620b814f",
+    "gateway/entry.py": "9e973597e7f2e2f71f28f4d9eda0bc5c81fb5d0aacc16419398f1939788403e6",
+    "gateway/owner_pet_session.py": "f4a01568dddc73c7f1943ef7b565a100a7cea9fa594fd0e21b873da30e7ca2cb"
+  },
+  "artifact_sha256": {
+    "REVIEW.md": "2a0cd6453af8619402e32715547caaab6cf647effeffc0c600c5c00a58269739",
+    "candidate/tests/js/test_world_map_ui.js": "c014c5eda4472df6a7831c02a5fb8bedbf08f8a18ae7404e9a92ec2d1819e23e",
+    "candidate/web/world-map-ui.css": "25bad9a30be41451de6d370de429fc1b3cd42aefb0d0293b64633d9cde1887d3",
+    "candidate/web/world-map-ui.js": "1f953aa32718cc7026f01a25d3a509081906c50dbffef5e29f840d5184efeb8b",
+    "candidate.patch": "9740611dcb96d6f32d2659dda537a66e192be706ad3b5f4f221b2c231a7e0f9d",
+    "integration.html": "fbe9dd5129dc4e04673e17216b575d5be23d41a1913c43965dea025c53335d5f",
+    "js-01.log": "406330280b5106bfeb82b4095b990855d8a32a5694026c320cd9e44de3a5d1ad",
+    "js-02.log": "b5e556f0b3cfebfac10d101cb7b9ad72e826975bff1eaeefb665057325ce9d03"
+  }
+}

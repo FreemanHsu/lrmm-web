@@ -1,0 +1,17 @@
+{
+  "var/t1456-regression01/start.json": {
+    "archive": "start.json.gz",
+    "source_sha256": "af862d8b46ca6bac7be93a0c608cc76d5a8008a96bca6358c765df98e538b92a",
+    "archive_sha256": "495e03e7a9148d50c67ef137786ed56b1232ba7c9d4ba99ce18b02534583e096"
+  },
+  "var/t1456-regression01/result.json": {
+    "archive": "result.json.gz",
+    "source_sha256": "882302541c4c9e158d6322d9ade811bf233c96939181b00548cc2955eecccf54",
+    "archive_sha256": "ddc0c187da4fd7c96ad2cf730a74a99a605511533d6b4009558c4994b81a38b7"
+  },
+  "var/t1456-regression01/default.log": {
+    "archive": "default.log.gz",
+    "source_sha256": "56b459891d70ceb3666f6845d6ffdfd475f00d88f25eeed15f394aaca376caed",
+    "archive_sha256": "f18646813eb8442bc99d3d35000078671c548463e4c5056bd229c093538e9cff"
+  }
+}

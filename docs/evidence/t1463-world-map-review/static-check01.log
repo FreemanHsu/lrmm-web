@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1463/static-check.py", line 7, in <module>
+    ok('builder equals final T1460 candidate',(ROOT/'tools/build_world_map_assets.py').read_bytes()==(ROOT/'var/t1460/build_world_map_assets.py').read_bytes())
+    ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1463/static-check.py", line 4, in ok
+    def ok(name,value):assert value,name;checks.append(name)
+                              ^^^^^
+AssertionError: builder equals final T1460 candidate

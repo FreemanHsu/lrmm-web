@@ -69,6 +69,8 @@ I面板的「自用持续效果」可按服务器已学等级选择回避术、�
 
 「新手奖励」面板提供已接入的NPC383首次领取流程，先预览再确认；已领取角色不要重复提交或删除 `var/starter-reward-journal.json` 重试。首次领取已有两名专用角色的实服记录，页面分别显示发送记录和可见后态，“可能已发送”不代表到账。合法重复领取仍待实现，长期时效、实际死亡复活、部分失败和完整持久性仍待验证。
 
+按 **M** 或点击“大地图”查看原中文地图和当前所在区域，再按 M 或关闭按钮返回游戏。区域标记为网页适配；无原区域坐标时只显示地图名称。看图不发移动或旅行请求。原底图可单独重建：`python3 tools/build_world_map_assets.py --client-root /path/to/original-client --output-dir web/world-map`，完整构建包含此项。
+
 遮蔽术1级的原特效与音效已接正常技能面板，播放由当前服务器确认触发；刷新历史不重播。原素材可单独重建：`python3 tools/build_owner_shield_assets.py --client-root /path/to/original-client --output-dir web/owner-shield`，完整构建也包含该项。浏览器显示验证与实际减伤收益、Windows对照分开记录。
 
 ## 新环境准备

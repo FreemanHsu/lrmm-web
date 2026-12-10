@@ -1,0 +1,22 @@
+{
+  "REVIEW.md": "e8b57831b1ac5ccc21069bfa9fd9e31e32ebbdd214acc94d8d8ab9ebe2e009a3",
+  "check01.log": "a12182e8c5608c8592db406eb484bd9b7d7ca5e7f36a42a661edb42988c20876",
+  "et009-frame0.png": "51f17531617e2e491b6c80cd2e0bb3e4cebda16ab7086e111f2baaebcda0e3f9",
+  "et009-frames.json": "10e0e937ca6d4f77adeb4c0a207237666accc11cb9509ddffdfd1b81b4f269a6",
+  "et009.json": "63916e943f41c3406e500c6552688c1de19d1cb3ff8064b064d5eb881b74ff2d",
+  "evidence.json": "a1e35747561eff0a08e87c08df68dccd4637221ada1953a25ce6ae3fab976a7c",
+  "finalize_evidence.py": "f486ab604a6a02d413d81abffdbba4c0ea23c5adc4775446798278265ba2e70e",
+  "h007.txt": "44472ab0229b228dec13afd87ac3eae763e9ede510d9e5316cc07f88534178f2",
+  "help.txt": "4a3052fe3288b1993aa90df3f4ce374a80bc1125d61f59d976353c1040db76fe",
+  "inventory.json": "496dca587a2fc46f088bd60964fbb8b4d211dd3ec71d18c1a6c60b596a414c6f",
+  "map.txt": "c7c07e61c5f9a59ada35ab8b9733df49f513b16943b93c43d18e54b75a37aa3b",
+  "render01.log": "f352d6988ee974e449c151f0684f3bcd71dbe82354b3497538806acb4d551d07",
+  "render02.log": "8303375a87ab639ac8a2a7bbc8483ea2c2f69063fbbd77b59cb4d63b03787327",
+  "render03.log": "b7f633776f5f3bc1653b651dceb1fa71fd0c11a91cf9704b4da7cee3c1416b54",
+  "render_original.py": "f1df9ed69160d162969d2b15472aecf254d3379ba529b8c812da9c2fbc20137b",
+  "research_worldmap.py": "56d965762baa9b79efcffc3763b2bce98dbda79b21ebfd1d3f132effdfdae873",
+  "sources.json": "f2d2f0337a8c55f4b7851791b2ed24ca9b86bd12f6f9b2cf91eedddbbc239e8b",
+  "string-references.txt": "ec7f60c3bb5fa52d0d7a04321e5c2507eac24fb43971afb28c2495b8ae7da9b1",
+  "worldmap.png": "84d81e9a34929f467f62b2d27bf1440fe24b2517f1d3473ebdeb0c5bc650caf3",
+  "worldmapcursor.png": "0cbe2d49927e333b4e53bc59234fd1184f6100738cadd56b0a1bd1ecb8a0c1c6"
+}

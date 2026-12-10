@@ -91,6 +91,7 @@ node tests/js/test_quickbar_member_item.js
 node tests/js/test_quickbar_item_dispatch.js
 node tests/js/test_play_shell.js
 node tests/js/test_minimap_ui.js
+node --test tests/js/test_world_map_ui.js
 node tests/js/test_chat_ui.js
 node tests/js/test_selfheal_ui.js
 node tests/js/test_selfheal_presentation.js

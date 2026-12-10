@@ -7,6 +7,10 @@
   const panel=$(id),button=buttons.get(id);
   if(!panel||!button)return;
   panel.hidden=!visible;
+  if(id==='world-map-panel'){
+   if(visible&&!panel.open){panel.showModal();document.dispatchEvent(new Event('world-map-open'));}
+   else if(!visible&&panel.open)panel.close();
+  }
   if(id==='bag-panel'){if(visible)window.inventoryDragUI?.paint();else{window.inventoryDragUI?.close();window.petStatItemUI?.close();window.dyeItemUI?.cancel();window.returnScrollUI?.cancel();window.equipmentEnchantUI?.close()}}
   if(id==='pets-panel'){if(visible)window.petUI?.paintPocketDrag();else window.petUI?.closePocketDrag()}
   button.setAttribute('aria-expanded',String(visible));
@@ -30,7 +34,18 @@
   });
  }
  // Original help shortcuts; only visibility changes, never an operation or request.
- const panelKeys=new Map([['y','role-panel'],['u','bag-panel'],['t','pets-panel']]);
+ const panelKeys=new Map([['y','role-panel'],['u','bag-panel'],['t','pets-panel'],['m','world-map-panel']]);
+ // The map is a local modal: keep game shortcuts out while preserving native
+ // Tab, button activation and Escape. Escape is a web accessibility affordance.
+ document.addEventListener('keydown',event=>{
+  if(!$('world-map-panel')?.open)return;
+  const target=event.target;
+  const mapKey=String(event.key).toLowerCase()==='m'&&!event.repeat&&!event.isComposing&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&!target?.isContentEditable&&!['INPUT','TEXTAREA','SELECT'].includes(target?.tagName);
+  if(!mapKey)event.stopImmediatePropagation();
+ },true);
+ $('world-map-panel')?.addEventListener('cancel',event=>{
+  event.preventDefault();show('world-map-panel',false,true);
+ });
  document.addEventListener('keydown',event=>{
   const target=event.target;
   if(event.defaultPrevented||event.repeat||event.isComposing||event.ctrlKey||event.altKey||event.metaKey||target?.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(target?.tagName))return;

@@ -1,0 +1,16 @@
+✔ authoritative region percentage, original names; no cell/target inference or shell ownership (1.659375ms)
+✔ new entry/switch wins over late old snapshots; entry counter may reset in newer epoch (0.5555ms)
+✔ delayed image completion paints only current context; clear/offline never restores prior marker (0.514875ms)
+✔ unknown map and original x0 show explicit text without invented coordinates (0.431541ms)
+✔ invalid phase, identity, map and entry proof clear without mutating snapshots (5.428834ms)
+✔ strict original pack/data-image/bounds and actual decoded dimensions; errors never retain a marker (2.913917ms)
+✔ text remains text; image-only local interaction has no key/network/game listener (0.707667ms)
+✔ frozen real builder pack accepted without external image requests (4.272584ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 61.030625

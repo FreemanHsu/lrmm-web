@@ -111,3 +111,6 @@ web/*
 !web/owner-snatcher-presentation.js
 
 !web/owner-shield-presentation.js
+
+!web/world-map-ui.js
+!web/world-map-ui.css

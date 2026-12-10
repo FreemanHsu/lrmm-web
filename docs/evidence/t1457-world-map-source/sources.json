@@ -1,0 +1,22 @@
+{
+  "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/MixMaster.exe": "666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a",
+  "/Users/jun/Documents/lrmm/resource-lab/research/client-disassembly.txt": "baf6da4632682219be218b9c93bc0eec3509d4d57eb50c6ababb8c4647518f0e",
+  "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/script/h007.sct": "62e059cb9ccbbf26ce30c7cccdaee454f2655abd2b8b7d8b5177da1317dea59e",
+  "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/script/help.sct": "143e186503247dfa57fcca79e983960e3db9208f8f915c929958ff5fa29c578b",
+  "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/script/map.sct": "2b120932f2d623a2e87e5df7ab197e6abb9e707e53dcb85e2540e7e1ed3e2e87",
+  "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/interface/worldmap.an": "5efe418a73b800c08af975f440b7902d516b09c53634e7a31da01ef11b3a17f1",
+  "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/interface/worldmapcursor.an": "0554adc4620c17bb759e29b9be56b1652e5ea1acd13af2c391a8b5b191c3c82b",
+  "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/sprite/et009.ina": "1b220b7e5b084ecd4a98a893156c56bbcbae29c3d71a5e45695176725912838e",
+  "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/sprite/et009.an": "d20783a24aff78c4cabd700d37933ffa426760a63240949210220a51c993f086",
+  "/Users/jun/Repos/lrmm-web/tools/research_inventory.py": "36a659f67d1213a41e609cb90b7e1a769326058ae33af028aa20d9fa68d065e8",
+  "/Users/jun/Repos/lrmm-web/tools/research_core_icons.py": "9d3940396c1a150d8667d45fbb4c61d7b04afdba5b062ce872ffa35cdf213e20",
+  "/Users/jun/Repos/lrmm-web/tools/ina.py": "1032a7a1fc5677937e8ec04ff9ca6b56ad46968ba8146e0c8dc897b9fda3e3c6",
+  "/Users/jun/Repos/lrmm-web/gateway/protocol.py": "d020533e47da6110ae1c55d3c4aa90332973c480972efad1176c4682ae591135",
+  "/Users/jun/Repos/lrmm-web/gateway/cipher-table.json": "6518eedc5346ad3f3bd07fe051a7235e63a5a18888cec212fb1b2fb071927792",
+  "/Users/jun/Repos/lrmm-web/gateway/entry.py": "9e973597e7f2e2f71f28f4d9eda0bc5c81fb5d0aacc16419398f1939788403e6",
+  "/Users/jun/Repos/lrmm-web/web/play-shell.js": "6caa18ab79d477e5d9d4923961506bda308df9987f208cdaf0fd0d6a8a5773b2",
+  "/Users/jun/Repos/lrmm-web/web/minimap-ui.js": "e24ab0377ef8ac783bfe749f3d655f778dca149c88995cd5aef4d836ef44d427",
+  "/Users/jun/Repos/lrmm-web/docs/tasks/T684-minimap.md": "a044dcf1d88a7ec15821e24e12779404ae633f73638db25ba923251c13914b74",
+  "/Users/jun/Repos/lrmm-web/docs/FEATURES.md": "37ec97429794b9039e7c6512754771bc48cba3f053b03bf8a0ac55922877ae99",
+  "/Users/jun/Repos/lrmm-web/docs/CONTRACTS.md": "d22eb4841c9c2e5430d7377b0ca213b7d38f36292675a9e06a7dac8306280331"
+}

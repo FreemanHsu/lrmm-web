@@ -1,0 +1,19 @@
+{
+  "status": "verified",
+  "old_entries_unchanged": 276,
+  "total": 279,
+  "new_files": {
+    "world-map/manifest.json": {
+      "bytes": 1421,
+      "sha256": "f1439b85ea8a7154f0bea9035f40ed276d96c225ade67bf77ee1e56722efe1fe"
+    },
+    "world-map/world-map-assets.js": {
+      "bytes": 411819,
+      "sha256": "f6091c08054d19b740abb3974c0b93b52ea107c3ec459d6eea746857b30e8ff4"
+    },
+    "world-map/world-map.png": {
+      "bytes": 299976,
+      "sha256": "656ad6026d2e6b17a57c4e25ea9187afbb0b63fb03e35b9eb87b86455dafb379"
+    }
+  }
+}

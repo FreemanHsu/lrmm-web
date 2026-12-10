@@ -1,0 +1,18 @@
+{
+  "status": "passed_limited_static",
+  "checks": [
+    "builder AST equals final T1460 candidate except reviewed docstring",
+    "five fixed named sources exclude alternate cursor",
+    "five exact decoder dependency digests",
+    "zero x retained, not invented",
+    "reject duplicate",
+    "reject negative",
+    "reject out_of_bounds",
+    "reject missing",
+    "asset/UI precede world player",
+    "native dialog and adapted marker wording",
+    "clear and sync match existing minimap lifecycle"
+  ],
+  "final_ui_reviewed": false,
+  "browser_or_runtime_verified": false
+}

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/tests/browser/test_play_shell_offline.py", line 313, in <module>
+    main()
+    ~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/test_play_shell_offline.py", line 89, in main
+    assert bounds and bounds['y'] < 350 and bounds['height'] >= 350, bounds
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'x': 81, 'y': 544.59375, 'width': 986, 'height': 631.65625}

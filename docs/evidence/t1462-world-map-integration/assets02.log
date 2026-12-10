@@ -1,0 +1,11 @@
+test_all_original_coordinates_names_and_no_fake_origin (__main__.WorldMapAssetsTests.test_all_original_coordinates_names_and_no_fake_origin) ... ok
+test_changed_or_missing_source_publishes_nothing (__main__.WorldMapAssetsTests.test_changed_or_missing_source_publishes_nothing) ... ok
+test_deterministic_build_files_and_no_rebuild_overwrite (__main__.WorldMapAssetsTests.test_deterministic_build_files_and_no_rebuild_overwrite) ... ok
+test_output_scope_overlap_symlink_existing (__main__.WorldMapAssetsTests.test_output_scope_overlap_symlink_existing) ... ok
+test_pure_table_rejects_wrong_shape_duplicate_and_bounds (__main__.WorldMapAssetsTests.test_pure_table_rejects_wrong_shape_duplicate_and_bounds) ... ok
+test_real_original_pixels_and_single_frame (__main__.WorldMapAssetsTests.test_real_original_pixels_and_single_frame) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.013s
+
+OK

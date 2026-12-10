@@ -1,0 +1,42 @@
+{
+  "var/t1460/REVIEW.md": {
+    "archive": "REVIEW.md",
+    "source_sha256": "9f777ae7c3ae5e386cb333c8dfd6fae171feefe0e6b65be36172cb1211127eb6"
+  },
+  "var/t1460/SHA256.json": {
+    "archive": "SHA256.json",
+    "source_sha256": "42e80f021e283bc2b5aa2ea800147f61a5cd59ebd5fc6ca58bba88a7fe36cd02"
+  },
+  "var/t1460/build01.log": {
+    "archive": "build01.log",
+    "source_sha256": "22f85f8bceb52a7ae346f15cae4fb6eca8dd828723c6c29b0697d7dfa2d720f7"
+  },
+  "var/t1460/build02.log": {
+    "archive": "build02.log",
+    "source_sha256": "22f85f8bceb52a7ae346f15cae4fb6eca8dd828723c6c29b0697d7dfa2d720f7"
+  },
+  "var/t1460/build_world_map_assets.py": {
+    "archive": "build_world_map_assets.py",
+    "source_sha256": "edc018478b8222f1ad44104db954124772ca16408e1d3253415daf8ee6b9ef99"
+  },
+  "var/t1460/builder-before-interface.py": {
+    "archive": "builder-before-interface.py",
+    "source_sha256": "a6b764df262b0aacb7e27416099eccaa33954e97d3bcb82abf7d3683bbbfe99d"
+  },
+  "var/t1460/check.py": {
+    "archive": "check.py",
+    "source_sha256": "a334f8ac6890a21cb4d5b21e0854db02fd567be2906541e305d3bbcbe96d567e"
+  },
+  "var/t1460/check01.log": {
+    "archive": "check01.log",
+    "source_sha256": "f4e05db2c366ff5e19c43cd730e3c13058880a3155c8494d28d8123f7b931f3c"
+  },
+  "var/t1460/js01.log": {
+    "archive": "js01.log",
+    "source_sha256": "ea020c9e21caf00eafc0689e2f6174bb6149253b99207d9b69d0ee5e6713f79d"
+  },
+  "var/t1460/test_world_map_assets.py": {
+    "archive": "test_world_map_assets.py",
+    "source_sha256": "e223a9d74ab4a562a0f6153e1768c1716c59f79b96a1df6b5e79d5ea957413a8"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "var/t1461/REVIEW.md": {
+    "archive": "REVIEW.md",
+    "source_sha256": "2a0cd6453af8619402e32715547caaab6cf647effeffc0c600c5c00a58269739"
+  },
+  "var/t1461/candidate.patch": {
+    "archive": "candidate.patch",
+    "source_sha256": "9740611dcb96d6f32d2659dda537a66e192be706ad3b5f4f221b2c231a7e0f9d"
+  },
+  "var/t1461/integration.html": {
+    "archive": "integration.html",
+    "source_sha256": "fbe9dd5129dc4e04673e17216b575d5be23d41a1913c43965dea025c53335d5f"
+  },
+  "var/t1461/js-01.log": {
+    "archive": "js-01.log",
+    "source_sha256": "406330280b5106bfeb82b4095b990855d8a32a5694026c320cd9e44de3a5d1ad"
+  },
+  "var/t1461/js-02.log": {
+    "archive": "js-02.log",
+    "source_sha256": "b5e556f0b3cfebfac10d101cb7b9ad72e826975bff1eaeefb665057325ce9d03"
+  },
+  "var/t1461/manifest.json": {
+    "archive": "manifest.json",
+    "source_sha256": "492b13814c88f58f6b9e89b492f78871bd72ab3354c7c08e8f49f6d5d46831e7"
+  }
+}
