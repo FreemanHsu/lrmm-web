@@ -112,4 +112,9 @@ test('prior pending/nonprior old epoch cannot become current proof or history',a
 test('non-candidate A4 global conflict preserves partial observation without invented row',async()=>{
  const x=setup(),p=x.start(),op=receipt(x.calls[0].body,'conflict');op.partial_observed=true;x.event(op);assert.equal(x.ui.operation.status,'conflict');assert.equal(x.ui.operation.partial_observed,true);assert.equal(x.ui.operation.targets.length,2);assert.equal(x.ui.operation.targets.filter(r=>r.a4_sequence!==null).length,0);assert.match(x.node('status').textContent,/未归属于本次目标.*不计为目标复活成功/);x.calls[0].resolve({});await p;assert.equal(x.ui.busy,true);
 });
+test('second unmatched BE conflict preserves first pending evidence and latest actual gold',async()=>{
+ const x=setup(),p=x.start(),op=receipt(x.calls[0].body);op.pending_gold={sequence:10,gold_before:100000,gold_after:91099};op.observed_gold=91099;x.event(op);
+ const next=copy(op);next.observed_gold=82198;x.event(next);assert.equal(x.ui.operation.observed_gold,91099);
+ next.status='conflict';x.event(next);assert.equal(x.ui.operation.status,'conflict');assert.equal(x.ui.operation.observed_gold,82198);assert.deepEqual(copy(x.ui.operation.pending_gold),op.pending_gold);assert.ok(x.ui.operation.targets.every(r=>r.status==='not_observed'));x.calls[0].resolve({});await p;assert.equal(x.ui.busy,true);
+});
 (async()=>{for(const [name,fn] of tests){await fn();console.log('PASS '+name)}console.log(`${tests.length} bulk revive UI groups passed; synthetic offline only.`)})().catch(e=>{console.error(e);process.exitCode=1});

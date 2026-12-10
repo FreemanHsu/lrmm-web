@@ -88,7 +88,7 @@ class PetReviveAllUI{
   // A non-candidate A4 sets conflict/partial without adding a target row.
   if(total!==op.confirmed_total_fee||(op.status==='conflict'?seen>0&&!op.partial_observed:op.partial_observed!==(seen>0&&op.status!=='confirmed')))return false;
   if(op.status==='confirmed'&&(op.targets.some(r=>r.status!=='confirmed')||op.pending_gold!==null||op.observed_gold!==op.gold_before-total))return false;
-  if(op.pending_gold!==null&&(!keys(op.pending_gold,['sequence','gold_before','gold_after'])||!positive(op.pending_gold.sequence)||!uint(op.pending_gold.gold_before)||!uint(op.pending_gold.gold_after)||op.pending_gold.gold_after!==op.observed_gold))return false;
+  if(op.pending_gold!==null&&(!keys(op.pending_gold,['sequence','gold_before','gold_after'])||!positive(op.pending_gold.sequence)||!uint(op.pending_gold.gold_before)||!uint(op.pending_gold.gold_after)||(op.status!=='conflict'&&op.pending_gold.gold_after!==op.observed_gold)))return false;
   return true;
  }
  metadataMatches(a,b){return headKeys.every(k=>equal(a[k],b[k]))&&equal(fixedRows(a.targets),fixedRows(b.targets))}
