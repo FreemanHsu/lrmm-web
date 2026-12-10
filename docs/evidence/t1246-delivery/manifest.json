@@ -1,0 +1,30 @@
+{
+  "task": "T1246",
+  "base": "2200a64d",
+  "platform": "darwin:arm64:24.15.0",
+  "node_flags": [
+    "--no-sparkplug"
+  ],
+  "checks": {
+    "synergy_groups": 23,
+    "actual_model_synthetic_cases": 21,
+    "actual_model_public_snapshots": 46,
+    "equipment_groups": 24,
+    "enchant_groups": 45
+  },
+  "original_failure": "ui-02.log",
+  "sha256": {
+    "web/synergy-upgrade-ui.js": "29be5a8ace9123f84dfc7719ad713f3c4e8cb9e5ea5f3cd77b9a4c62b35209bd",
+    "tests/js/test_synergy_upgrade_ui.js": "8831d1d2e1475310ec6928ba7a62cd1a654db0d31c0498f76475005c578f7d6f",
+    "tests/fixtures/t1246-synergy-model-public.json": "b39b1ace9e293938b4d821ac9fbcacfc4cc35cfd30dead6285d85db148850da5",
+    "docs/tasks/T1246-blessed-synergy-ui.md": "699977fa70630b054f286354cb97ddc8c582ebeb62fcb1bc25bbb2606fd4be24",
+    "var/t1246/enchant-01.log": "3f3c7e1d6aebb1249d89f39258e0be1af78889a09a68bbb51a54eee4bf1fdeee",
+    "var/t1246/ui-model-05.log": "c7a89e0c1604dc73998a667a1a8600f3d47f4c15968f257e87ccceb6a4616314",
+    "var/t1246/ui-model-04.log": "c7a89e0c1604dc73998a667a1a8600f3d47f4c15968f257e87ccceb6a4616314",
+    "var/t1246/model-source.json": "9ef7cfc8bb9ba2d13d8c1a6c30e89d192ad8b1980980e291fec457d8e2431d10",
+    "var/t1246/ui-01.log": "66e0b2ca95f2290df01cbc282f9cc15fb56a35a8e1588f58c4eb4592217fbfe6",
+    "var/t1246/ui-02.log": "98ad143f49c4b259525756a589acb51d4264d2f6c79072a5ec3ec507b4d47a9e",
+    "var/t1246/ui-03.log": "4d0752bd313eeea276c4531db84357f443ea772e5acc74d5c42826aec9341544",
+    "var/t1246/equipment-01.log": "327ce55ba389eae151f39d767543be052553288bbbf8564ef58be97dfbbc2b5c"
+  }
+}

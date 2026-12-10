@@ -1,0 +1,40 @@
+{
+  "task": "T1248",
+  "checks": [
+    "existing1018 real model/asset proof code2 remains confirmed downgrade",
+    "real EquipmentIntent accepts full synthetic85/BC/own8B slot2",
+    "current wear_raw rejects that slot2 sequence at fixed6; expected limitation",
+    "archived813 actual remains failed; separate578-source root acceptance binds exact bytes"
+  ],
+  "synthetic_slot2_receipt": {
+    "kind": "unequip",
+    "request_id": "t1248-synthetic-slot2",
+    "epoch": 793,
+    "actor": 22,
+    "pocket_slot": 19,
+    "equipment_slot": 2,
+    "item": {
+      "slot": 2,
+      "item": 9003,
+      "count": 1,
+      "option": 8,
+      "option_level": 10,
+      "duration": 0,
+      "synergy": 194,
+      "synergy_level": 24
+    },
+    "status": "assets_confirmed",
+    "inventory_observed": true,
+    "equipment_observed": true,
+    "assets_confirmed": true,
+    "stats_observed": true
+  },
+  "actual_report_sha256": "1cc49355b9f2d6320d62a530879e3297c619e76439f5a634e94812fb79348874",
+  "actual_failure": {
+    "type": "AssertionError",
+    "message": "Unexpected economic/stat/effect packet in recovery entry"
+  },
+  "root_status": "root_synergy_upgrade_verified",
+  "root_outcome": "upgraded",
+  "new1027_execution": false
+}

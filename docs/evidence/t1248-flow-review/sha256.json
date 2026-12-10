@@ -1,0 +1,25 @@
+{
+  "head": "2200a64dae53d4386cdc3de01eeb596c412b469c",
+  "sha256": {
+    "docs/tasks/T1248-blessed-synergy-flow-review.md": "2c94a3f42ca615d6e7b8b77107d5f5cedd70043dcf77ed61699c93d9076c1f0b",
+    "docs/tasks/T1244-blessed-synergy-contract.md": "57586c04c04c1fabe3701075a64e498f5225ef4311b17e5308d2b8e86f1d1e1e",
+    "docs/tasks/T1224-synergy-live-contract.md": "0e6267c041a99fafe114020f5c9fc14af3ab19cf2ce272411b712b5d6f745ab5",
+    "docs/tasks/T1236-synergy-recovery-vitals.md": "b580670274b50e4d5b356820bf3a71a789bc6ac02bda4cfb93bae9e02bbdf896",
+    "tests/browser/test_equipment_enchant_live.py": "1b80a14e112d87f0ada02048cfda0848752ee96f2ac1fa4fb87f1f044378117f",
+    "tests/browser/synergy_upgrade_assets.py": "68636f5093153c42f3a696e01d0ea232b4d5f4f1200b3b802ffffc3ae79e5931",
+    "tests/unit/test_synergy_upgrade_assets.py": "c70209ef60dbc8ca13aae58dce8937ed0e390b2bdaa104aa7a0046517a9868a5",
+    "tests/unit/test_synergy_upgrade_live_driver.py": "80a2b608e589c01e830320eeacaf58d1b48e2fe8fed86303b01dcb2b6777e80d",
+    "gateway/equipment_intent.py": "b8ef39e0e4a6b4a2ced6692878a4f0e0d9cf3d316b3336392cbeeea0b02ab1a5",
+    "gateway/equipment.py": "94773ebfa6b1ee84fcb240fd71c7acd2f596bb0cc80a139569932ce53c31df96",
+    "gateway/synergy_upgrade.py": "aa9954315e1d948dae459e59ab061aa20abf168a49fcaf6835768bb62a9947b9",
+    "docs/evidence/t1227-synergy-actual01/actual/report.json.gz": "7728378185ccc931520c95a3e73f7dc4d0d56ad940bbf566bbfa9558c9bb2e11",
+    "docs/evidence/t1227-synergy-actual01/actual/root-audit.json.gz": "1a14df1df9ddf7afed71bb9f6e8eb181f220ac4171567fce0477cd94f3fc610d",
+    "docs/evidence/t1227-synergy-actual01/t1227_root_runner.py": "b035982c4d4d10ecce465aa0893a4aa239aa9f086ba374aa5bf99c4907235131",
+    "docs/evidence/t1236-synergy-recovery-replay/synergy_upgrade_assets.py": "68636f5093153c42f3a696e01d0ea232b4d5f4f1200b3b802ffffc3ae79e5931",
+    "docs/evidence/t1236-synergy-recovery-replay/test_synergy_upgrade_assets.py": "c70209ef60dbc8ca13aae58dce8937ed0e390b2bdaa104aa7a0046517a9868a5",
+    "var/t1248/probe-01.log": "a8fb38a4d6a17739ab28647748719de4905e726fee89a2772dbfd7500bfbb9ac",
+    "var/t1248/probe.json": "4c68c274d4370b1cfff621af7ff0c62ed19dbbf271c9e5f3c331f6ef95cfb755",
+    "var/t1248/probe.py": "9da34d237aaa01613198ad543f2100f1586a175520f6a523c644b5db4423a528",
+    "var/t1248/REVIEW.md": "b5a1971c5c8c25e736c230b57b6eef6cf518aae5884c48e1aab782d9bb7b42b9"
+  }
+}

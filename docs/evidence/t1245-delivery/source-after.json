@@ -1,0 +1,7 @@
+{
+  "gateway/synergy_upgrade.py": "b2903cf2201c5c6d2645f53e0ec4a9b28289a976f0316d69c4b4d3ef78b7768d",
+  "gateway/equipment_profiles.py": "44de39317d39ab9230ee8decf94a5eecdc0ef38e19878795c4c221379d8b7b48",
+  "gateway/equipment_session.py": "4cc485e3a58b371be8cc518eab6a2862235a38032621a170ab46a4b1ef85a437",
+  "tests/unit/test_blessed_synergy_upgrade.py": "91cbe8f001e265788a4887481db44a084e21f284eda083c16e3ab0f153c62740",
+  "docs/tasks/T1245-blessed-synergy-model.md": "c8ca7e1743cf304f937c94907a30b42f72103d46e4a7a1012145e31f9db69edc"
+}

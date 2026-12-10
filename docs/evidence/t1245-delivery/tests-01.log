@@ -1,0 +1,61 @@
+test_9003_capability_and_actual_selection_guards (test_blessed_synergy_upgrade.BlessedSynergyTests.test_9003_capability_and_actual_selection_guards) ... ok
+test_9003_provider_actual_evidence_and_old_tags_unchanged (test_blessed_synergy_upgrade.BlessedSynergyTests.test_9003_provider_actual_evidence_and_old_tags_unchanged) ... ok
+test_clean5_6_rejected_and_contradiction_keeps_actual_first_prefix (test_blessed_synergy_upgrade.BlessedSynergyTests.test_clean5_6_rejected_and_contradiction_keeps_actual_first_prefix) ... ok
+test_exact_capabilities_default_compatibility_and_aliases (test_blessed_synergy_upgrade.BlessedSynergyTests.test_exact_capabilities_default_compatibility_and_aliases) ... ok
+test_fixed_increment_requires_complete_order_and_preserves_aux (test_blessed_synergy_upgrade.BlessedSynergyTests.test_fixed_increment_requires_complete_order_and_preserves_aux) ... ok
+test_material_target_types_ranges_and_cross_family_reject (test_blessed_synergy_upgrade.BlessedSynergyTests.test_material_target_types_ranges_and_cross_family_reject) ... ok
+test_new_public_and_input_no_aliasing (test_blessed_synergy_upgrade.BlessedSynergyTests.test_new_public_and_input_no_aliasing) ... ok
+test_old1018_public_fixtures_exact_archived_shape (test_blessed_synergy_upgrade.BlessedSynergyTests.test_old1018_public_fixtures_exact_archived_shape) ... ok
+test_partial_new68_nonatomic_and_other_asset_changes_never_confirm (test_blessed_synergy_upgrade.BlessedSynergyTests.test_partial_new68_nonatomic_and_other_asset_changes_never_confirm) ... ok
+test_result2_never_builds_downgrade_or_repaired_by_late85 (test_blessed_synergy_upgrade.BlessedSynergyTests.test_result2_never_builds_downgrade_or_repaired_by_late85) ... ok
+test_slot2_actual_equipment_model_three_receipts (test_blessed_synergy_upgrade.BlessedSynergyTests.test_slot2_actual_equipment_model_three_receipts) ... FAIL
+test_actual_slot_only_and_all_non_targets_frozen (test_synergy_upgrade.SynergyUpgradeTests.test_actual_slot_only_and_all_non_targets_frozen) ... ok
+test_capability_codec_and_old_kind0_isolation (test_synergy_upgrade.SynergyUpgradeTests.test_capability_codec_and_old_kind0_isolation) ... ok
+test_constructor_complete_pocket_and_writable_strict_preimage (test_synergy_upgrade.SynergyUpgradeTests.test_constructor_complete_pocket_and_writable_strict_preimage) ... ok
+test_each_incomplete_prefix_and_full_snapshot_cannot_supply_ack (test_synergy_upgrade.SynergyUpgradeTests.test_each_incomplete_prefix_and_full_snapshot_cannot_supply_ack) ... ok
+test_fixture_public_shape_and_no_nonprefix_confirmation (test_synergy_upgrade.SynergyUpgradeTests.test_fixture_public_shape_and_no_nonprefix_confirmation) ... ok
+test_identical_duplicates_noop_and_contradiction_keeps_first_prefix (test_synergy_upgrade.SynergyUpgradeTests.test_identical_duplicates_noop_and_contradiction_keeps_first_prefix) ... ok
+test_inputs_public_and_capability_do_not_alias (test_synergy_upgrade.SynergyUpgradeTests.test_inputs_public_and_capability_do_not_alias) ... ok
+test_invalid_calls_are_atomic_and_terminal_latched (test_synergy_upgrade.SynergyUpgradeTests.test_invalid_calls_are_atomic_and_terminal_latched) ... ok
+test_original_order_upgrade_downgrade_clear_and_remainder (test_synergy_upgrade.SynergyUpgradeTests.test_original_order_upgrade_downgrade_clear_and_remainder) ... ok
+test_rejected_clean_only_and_l1_cannot_downgrade (test_synergy_upgrade.SynergyUpgradeTests.test_rejected_clean_only_and_l1_cannot_downgrade) ... ok
+test_source_and_target_exact_fields_types_ranges_and_provider (test_synergy_upgrade.SynergyUpgradeTests.test_source_and_target_exact_fields_types_ranges_and_provider) ... ok
+test_wrong_order_and_nonatomic_no_source_debit_never_confirm (test_synergy_upgrade.SynergyUpgradeTests.test_wrong_order_and_nonatomic_no_source_debit_never_confirm) ... ok
+test_bounded_profiles_match_actual_configuration_bytes (test_equipment_profiles.EquipmentProfileTests.test_bounded_profiles_match_actual_configuration_bytes) ... ok
+test_unknown_types_and_mutable_callers_cannot_grant_profiles (test_equipment_profiles.EquipmentProfileTests.test_unknown_types_and_mutable_callers_cannot_grant_profiles) ... ok
+test_both_candidate_slots_and_all_ordinary_slots (test_equipment_intent.EquipmentIntentTests.test_both_candidate_slots_and_all_ordinary_slots) ... ok
+test_character_and_pet_stats_are_allowed_but_not_required_or_causal (test_equipment_intent.EquipmentIntentTests.test_character_and_pet_stats_are_allowed_but_not_required_or_causal) ... ok
+test_ctor_rejects_occupied_missing_timed_or_stacked_sources (test_equipment_intent.EquipmentIntentTests.test_ctor_rejects_occupied_missing_timed_or_stacked_sources) ... ok
+test_ctor_strict_context_and_no_client_unequip_destination (test_equipment_intent.EquipmentIntentTests.test_ctor_strict_context_and_no_client_unequip_destination) ... ok
+test_every_complete_snapshot_is_unconfirmed_not_a_missing_receipt (test_equipment_intent.EquipmentIntentTests.test_every_complete_snapshot_is_unconfirmed_not_a_missing_receipt) ... ok
+test_expiration_unknown_reason_wrong_opcode_or_slot_conflicts (test_equipment_intent.EquipmentIntentTests.test_expiration_unknown_reason_wrong_opcode_or_slot_conflicts) ... ok
+test_first_empty_pocket_is_server_selected_and_full_equip_is_legal (test_equipment_intent.EquipmentIntentTests.test_first_empty_pocket_is_server_selected_and_full_equip_is_legal) ... ok
+test_historical_68_nonzero_additions_preserved_through_unequip (test_equipment_intent.EquipmentIntentTests.test_historical_68_nonzero_additions_preserved_through_unequip) ... ok
+test_inputs_and_public_are_detached_and_all_terminals_latch (test_equipment_intent.EquipmentIntentTests.test_inputs_and_public_are_detached_and_all_terminals_latch) ... ok
+test_literal_nonzero_record_receipts_and_original_codec_payloads (test_equipment_intent.EquipmentIntentTests.test_literal_nonzero_record_receipts_and_original_codec_payloads) ... ok
+test_malformed_packets_and_fabricated_transitions_are_atomic (test_equipment_intent.EquipmentIntentTests.test_malformed_packets_and_fabricated_transitions_are_atomic) ... ok
+test_missing_continuity_conflicts_even_if_later_transition_is_exact (test_equipment_intent.EquipmentIntentTests.test_missing_continuity_conflicts_even_if_later_transition_is_exact) ... ok
+test_noop_or_duplicate_pocket_packet_cannot_create_a_second_receipt (test_equipment_intent.EquipmentIntentTests.test_noop_or_duplicate_pocket_packet_cannot_create_a_second_receipt) ... ok
+test_record_mismatch_never_confirms_even_with_matching_item_number (test_equipment_intent.EquipmentIntentTests.test_record_mismatch_never_confirms_even_with_matching_item_number) ... ok
+test_remote_actor_never_proves_or_changes_owner_inventory (test_equipment_intent.EquipmentIntentTests.test_remote_actor_never_proves_or_changes_owner_inventory) ... ok
+test_reverse_receipts_conflict_and_one_side_or_silence_stays_unknown (test_equipment_intent.EquipmentIntentTests.test_reverse_receipts_conflict_and_one_side_or_silence_stays_unknown) ... ok
+test_stale_context_and_duplicate_sequences_ignore_even_malformed_data (test_equipment_intent.EquipmentIntentTests.test_stale_context_and_duplicate_sequences_ignore_even_malformed_data) ... ok
+test_strict_inventory_shape_and_observation_types_are_atomic (test_equipment_intent.EquipmentIntentTests.test_strict_inventory_shape_and_observation_types_are_atomic) ... ok
+test_wrong_pocket_mode_landing_or_other_slot_changes_conflict (test_equipment_intent.EquipmentIntentTests.test_wrong_pocket_mode_landing_or_other_slot_changes_conflict) ... ok
+
+======================================================================
+FAIL: test_slot2_actual_equipment_model_three_receipts (test_blessed_synergy_upgrade.BlessedSynergyTests.test_slot2_actual_equipment_model_three_receipts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1245/lrmm-web/tests/unit/test_blessed_synergy_upgrade.py", line 185, in test_slot2_actual_equipment_model_three_receipts
+    self.assertEqual(flow.feed(flow.equipment()),'confirmed')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'assets_confirmed' != 'confirmed'
+- assets_confirmed
++ confirmed
+
+
+----------------------------------------------------------------------
+Ran 44 tests in 0.052s
+
+FAILED (failures=1)

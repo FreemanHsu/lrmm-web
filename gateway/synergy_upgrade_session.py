@@ -1,4 +1,4 @@
-"""One ordinary1018 item-synergy request through the shared economic writer."""
+"""One supported item-synergy request through the shared economic writer."""
 from copy import deepcopy
 import re
 
@@ -43,8 +43,10 @@ class SynergyUpgradeSession:
             material, target = obj['expected_material'], obj['expected_target']
             if type(rid) is not str or re.fullmatch(r'[A-Za-z0-9_-]{1,80}', rid) is None:
                 raise ValueError('无效物品操作编号')
-            if not synergy_material(material, ms) or not synergy_target(target, ts) or ms == ts:
-                raise ValueError('请选择普通1018及背包内共鸣等级1至24的支持装备')
+            material_item = material.get('item') if type(material) is dict else None
+            if (not synergy_material(material, ms, material_item)
+                    or not synergy_target(target, ts, material_item) or ms == ts):
+                raise ValueError('请选择支持的共鸣材料及与其匹配的背包装备（共鸣等级1至24）')
             cached = self.inventory_requests.get(rid)
             if cached is not None:
                 if (cached.get('kind'), cached.get('material_slot'), cached.get('material'), cached.get('target_slot'), cached.get('target')) != ('synergy_upgrade_item', ms, material, ts, target):

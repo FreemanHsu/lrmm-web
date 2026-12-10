@@ -1,0 +1,933 @@
+{
+  "synthetic": true,
+  "actual_game_server": false,
+  "capability": {
+    "profile_id": "ordinary-synergy-upgrade-1018-v1",
+    "material_item": 1018,
+    "target_items": [
+      9004
+    ],
+    "quantity": 1,
+    "min_level": 1,
+    "max_level": 24,
+    "random": true
+  },
+  "cases": {
+    "upgrade": [
+      {
+        "kind": "synergy_upgrade_item",
+        "request_id": "synergy-test",
+        "profile_id": "ordinary-synergy-upgrade-1018-v1",
+        "material_slot": 14,
+        "material": {
+          "slot": 14,
+          "item": 1018,
+          "count": 94,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 21,
+        "target": {
+          "slot": 21,
+          "item": 9004,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "status": "pending",
+        "expected_after": {
+          "material": {
+            "slot": 14,
+            "item": 1018,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": null
+        },
+        "observed": {
+          "material": false,
+          "target": false,
+          "result": null
+        }
+      },
+      {
+        "kind": "synergy_upgrade_item",
+        "request_id": "synergy-test",
+        "profile_id": "ordinary-synergy-upgrade-1018-v1",
+        "material_slot": 14,
+        "material": {
+          "slot": 14,
+          "item": 1018,
+          "count": 94,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 21,
+        "target": {
+          "slot": 21,
+          "item": 9004,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "status": "pending",
+        "expected_after": {
+          "material": {
+            "slot": 14,
+            "item": 1018,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": {
+            "slot": 21,
+            "item": 9004,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 25
+          }
+        },
+        "observed": {
+          "material": false,
+          "target": false,
+          "result": {
+            "result": 0,
+            "target_slot": 21
+          }
+        }
+      },
+      {
+        "kind": "synergy_upgrade_item",
+        "request_id": "synergy-test",
+        "profile_id": "ordinary-synergy-upgrade-1018-v1",
+        "material_slot": 14,
+        "material": {
+          "slot": 14,
+          "item": 1018,
+          "count": 94,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 21,
+        "target": {
+          "slot": 21,
+          "item": 9004,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "status": "pending",
+        "expected_after": {
+          "material": {
+            "slot": 14,
+            "item": 1018,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": {
+            "slot": 21,
+            "item": 9004,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 25
+          }
+        },
+        "observed": {
+          "material": true,
+          "target": false,
+          "result": {
+            "result": 0,
+            "target_slot": 21
+          }
+        }
+      },
+      {
+        "kind": "synergy_upgrade_item",
+        "request_id": "synergy-test",
+        "profile_id": "ordinary-synergy-upgrade-1018-v1",
+        "material_slot": 14,
+        "material": {
+          "slot": 14,
+          "item": 1018,
+          "count": 94,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 21,
+        "target": {
+          "slot": 21,
+          "item": 9004,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "status": "confirmed",
+        "expected_after": {
+          "material": {
+            "slot": 14,
+            "item": 1018,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": {
+            "slot": 21,
+            "item": 9004,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 25
+          }
+        },
+        "observed": {
+          "material": true,
+          "target": true,
+          "result": {
+            "result": 0,
+            "target_slot": 21
+          }
+        }
+      }
+    ],
+    "downgrade": [
+      {
+        "kind": "synergy_upgrade_item",
+        "request_id": "synergy-test",
+        "profile_id": "ordinary-synergy-upgrade-1018-v1",
+        "material_slot": 14,
+        "material": {
+          "slot": 14,
+          "item": 1018,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 21,
+        "target": {
+          "slot": 21,
+          "item": 9004,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "status": "pending",
+        "expected_after": {
+          "material": null,
+          "target": null
+        },
+        "observed": {
+          "material": false,
+          "target": false,
+          "result": null
+        }
+      },
+      {
+        "kind": "synergy_upgrade_item",
+        "request_id": "synergy-test",
+        "profile_id": "ordinary-synergy-upgrade-1018-v1",
+        "material_slot": 14,
+        "material": {
+          "slot": 14,
+          "item": 1018,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 21,
+        "target": {
+          "slot": 21,
+          "item": 9004,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "status": "pending",
+        "expected_after": {
+          "material": null,
+          "target": {
+            "slot": 21,
+            "item": 9004,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 23
+          }
+        },
+        "observed": {
+          "material": false,
+          "target": false,
+          "result": {
+            "result": 2,
+            "target_slot": 21
+          }
+        }
+      },
+      {
+        "kind": "synergy_upgrade_item",
+        "request_id": "synergy-test",
+        "profile_id": "ordinary-synergy-upgrade-1018-v1",
+        "material_slot": 14,
+        "material": {
+          "slot": 14,
+          "item": 1018,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 21,
+        "target": {
+          "slot": 21,
+          "item": 9004,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "status": "pending",
+        "expected_after": {
+          "material": null,
+          "target": {
+            "slot": 21,
+            "item": 9004,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 23
+          }
+        },
+        "observed": {
+          "material": true,
+          "target": false,
+          "result": {
+            "result": 2,
+            "target_slot": 21
+          }
+        }
+      },
+      {
+        "kind": "synergy_upgrade_item",
+        "request_id": "synergy-test",
+        "profile_id": "ordinary-synergy-upgrade-1018-v1",
+        "material_slot": 14,
+        "material": {
+          "slot": 14,
+          "item": 1018,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 21,
+        "target": {
+          "slot": 21,
+          "item": 9004,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "status": "confirmed",
+        "expected_after": {
+          "material": null,
+          "target": {
+            "slot": 21,
+            "item": 9004,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 23
+          }
+        },
+        "observed": {
+          "material": true,
+          "target": true,
+          "result": {
+            "result": 2,
+            "target_slot": 21
+          }
+        }
+      }
+    ],
+    "rejected5": [
+      {
+        "kind": "synergy_upgrade_item",
+        "request_id": "synergy-test",
+        "profile_id": "ordinary-synergy-upgrade-1018-v1",
+        "material_slot": 14,
+        "material": {
+          "slot": 14,
+          "item": 1018,
+          "count": 94,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 21,
+        "target": {
+          "slot": 21,
+          "item": 9004,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "status": "rejected",
+        "expected_after": {
+          "material": {
+            "slot": 14,
+            "item": 1018,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": {
+            "slot": 21,
+            "item": 9004,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          }
+        },
+        "observed": {
+          "material": false,
+          "target": false,
+          "result": {
+            "result": 5,
+            "target_slot": 21
+          }
+        }
+      }
+    ],
+    "rejected6": [
+      {
+        "kind": "synergy_upgrade_item",
+        "request_id": "synergy-test",
+        "profile_id": "ordinary-synergy-upgrade-1018-v1",
+        "material_slot": 14,
+        "material": {
+          "slot": 14,
+          "item": 1018,
+          "count": 94,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 21,
+        "target": {
+          "slot": 21,
+          "item": 9004,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "status": "rejected",
+        "expected_after": {
+          "material": {
+            "slot": 14,
+            "item": 1018,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": {
+            "slot": 21,
+            "item": 9004,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          }
+        },
+        "observed": {
+          "material": false,
+          "target": false,
+          "result": {
+            "result": 6,
+            "target_slot": 21
+          }
+        }
+      }
+    ],
+    "partial": [
+      {
+        "kind": "synergy_upgrade_item",
+        "request_id": "synergy-test",
+        "profile_id": "ordinary-synergy-upgrade-1018-v1",
+        "material_slot": 14,
+        "material": {
+          "slot": 14,
+          "item": 1018,
+          "count": 94,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 21,
+        "target": {
+          "slot": 21,
+          "item": 9004,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "status": "pending",
+        "expected_after": {
+          "material": {
+            "slot": 14,
+            "item": 1018,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": {
+            "slot": 21,
+            "item": 9004,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 25
+          }
+        },
+        "observed": {
+          "material": true,
+          "target": false,
+          "result": {
+            "result": 0,
+            "target_slot": 21
+          }
+        }
+      },
+      {
+        "kind": "synergy_upgrade_item",
+        "request_id": "synergy-test",
+        "profile_id": "ordinary-synergy-upgrade-1018-v1",
+        "material_slot": 14,
+        "material": {
+          "slot": 14,
+          "item": 1018,
+          "count": 94,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 21,
+        "target": {
+          "slot": 21,
+          "item": 9004,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "status": "unconfirmed",
+        "expected_after": {
+          "material": {
+            "slot": 14,
+            "item": 1018,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": {
+            "slot": 21,
+            "item": 9004,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 25
+          }
+        },
+        "observed": {
+          "material": true,
+          "target": false,
+          "result": {
+            "result": 0,
+            "target_slot": 21
+          }
+        }
+      }
+    ],
+    "non_atomic_no_debit": [
+      {
+        "kind": "synergy_upgrade_item",
+        "request_id": "synergy-test",
+        "profile_id": "ordinary-synergy-upgrade-1018-v1",
+        "material_slot": 14,
+        "material": {
+          "slot": 14,
+          "item": 1018,
+          "count": 94,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 21,
+        "target": {
+          "slot": 21,
+          "item": 9004,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "status": "conflict",
+        "expected_after": {
+          "material": {
+            "slot": 14,
+            "item": 1018,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": {
+            "slot": 21,
+            "item": 9004,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 25
+          }
+        },
+        "observed": {
+          "material": false,
+          "target": false,
+          "result": {
+            "result": 0,
+            "target_slot": 21
+          }
+        }
+      }
+    ],
+    "invalid_l1_downgrade": [
+      {
+        "kind": "synergy_upgrade_item",
+        "request_id": "synergy-test",
+        "profile_id": "ordinary-synergy-upgrade-1018-v1",
+        "material_slot": 14,
+        "material": {
+          "slot": 14,
+          "item": 1018,
+          "count": 94,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 21,
+        "target": {
+          "slot": 21,
+          "item": 9004,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 1
+        },
+        "status": "conflict",
+        "expected_after": {
+          "material": {
+            "slot": 14,
+            "item": 1018,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": null
+        },
+        "observed": {
+          "material": false,
+          "target": false,
+          "result": {
+            "result": 2,
+            "target_slot": 21
+          }
+        }
+      }
+    ],
+    "wrong_slot": [
+      {
+        "kind": "synergy_upgrade_item",
+        "request_id": "synergy-test",
+        "profile_id": "ordinary-synergy-upgrade-1018-v1",
+        "material_slot": 14,
+        "material": {
+          "slot": 14,
+          "item": 1018,
+          "count": 94,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 21,
+        "target": {
+          "slot": 21,
+          "item": 9004,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "status": "conflict",
+        "expected_after": {
+          "material": {
+            "slot": 14,
+            "item": 1018,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": null
+        },
+        "observed": {
+          "material": false,
+          "target": false,
+          "result": {
+            "result": 0,
+            "target_slot": 22
+          }
+        }
+      }
+    ],
+    "contradictory_result": [
+      {
+        "kind": "synergy_upgrade_item",
+        "request_id": "synergy-test",
+        "profile_id": "ordinary-synergy-upgrade-1018-v1",
+        "material_slot": 14,
+        "material": {
+          "slot": 14,
+          "item": 1018,
+          "count": 94,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 21,
+        "target": {
+          "slot": 21,
+          "item": 9004,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "status": "conflict",
+        "expected_after": {
+          "material": {
+            "slot": 14,
+            "item": 1018,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": {
+            "slot": 21,
+            "item": 9004,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 25
+          }
+        },
+        "observed": {
+          "material": true,
+          "target": false,
+          "result": {
+            "result": 0,
+            "target_slot": 21
+          }
+        }
+      }
+    ],
+    "before_result_change": [
+      {
+        "kind": "synergy_upgrade_item",
+        "request_id": "synergy-test",
+        "profile_id": "ordinary-synergy-upgrade-1018-v1",
+        "material_slot": 14,
+        "material": {
+          "slot": 14,
+          "item": 1018,
+          "count": 94,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target_slot": 21,
+        "target": {
+          "slot": 21,
+          "item": 9004,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "status": "conflict",
+        "expected_after": {
+          "material": {
+            "slot": 14,
+            "item": 1018,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "target": null
+        },
+        "observed": {
+          "material": false,
+          "target": false,
+          "result": null
+        }
+      }
+    ]
+  }
+}

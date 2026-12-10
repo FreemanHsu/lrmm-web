@@ -1,0 +1,24 @@
+{
+  "head": "fb811de869678f6c0f891e40d37b61ec5d70889a",
+  "scope": "read-only review; only T1252 task/artifacts written",
+  "sha256": {
+    "docs/tasks/T1252-blessed-synergy-integration-review.md": "bc79d7b1361f55f4be2a0183a09aae69956bc8bcc3cc15ffc3835c052e1f92d1",
+    "docs/tasks/T1244-blessed-synergy-contract.md": "57586c04c04c1fabe3701075a64e498f5225ef4311b17e5308d2b8e86f1d1e1e",
+    "docs/tasks/T1245-blessed-synergy-model.md": "c8ca7e1743cf304f937c94907a30b42f72103d46e4a7a1012145e31f9db69edc",
+    "docs/tasks/T1249-blessed-synergy-live-contract.md": "154a06ea42ab9d02d1a12f5d3ba76295bc7d9cbe672785a3761785f9eab1b162",
+    "gateway/synergy_upgrade_session.py": "e41647b99b2e5dc6de2a7ffd7366117e10e76b34649794d4f4f14ab98d02fc1e",
+    "gateway/standalone.py": "57b2cf7bba1e42e8bd0e247f05bb468e71034300843a41e8caef28ea8d91db2d",
+    "gateway/synergy_upgrade.py": "b2903cf2201c5c6d2645f53e0ec4a9b28289a976f0316d69c4b4d3ef78b7768d",
+    "gateway/inventory_history.py": "6fc1044b75693ffdef67cfda705330f9fece32916f0e7006b629a018ed46ea08",
+    "gateway/equipment_profiles.py": "44de39317d39ab9230ee8decf94a5eecdc0ef38e19878795c4c221379d8b7b48",
+    "gateway/equipment_session.py": "4cc485e3a58b371be8cc518eab6a2862235a38032621a170ab46a4b1ef85a437",
+    "gateway/shop_session.py": "5ba323574e871f8ae856fdf7f8789b996beaafdf2e1a68b42c835e29acd26aa6",
+    "web/synergy-upgrade-ui.js": "29be5a8ace9123f84dfc7719ad713f3c4e8cb9e5ea5f3cd77b9a4c62b35209bd",
+    "tests/unit/test_blessed_synergy_session.py": "f5baa111cdc83268987b424aa206c59951c6808d5d076d0b691ec64328cd2d34",
+    "tests/unit/test_synergy_upgrade_session.py": "3f664fff2f3ed2eb979e0e228ad04c4da3976b8c1e4d9ed8d5a7e3dcd1c55ebb",
+    "tests/unit/test_equipment_enchant_session.py": "b4817e89a6e540fe4ccea43355cc2b64e068d3a7654ab489c214f2cf01d5c35d",
+    "var/t1247/related-01.log": "f6c5a5d5908d445179c6a15ccb003ea0f49a67c0e6df0d690cab36322562d0be",
+    "var/t1252/probe.py": "324f18a4264e6a132bc75d67777dd930d6811a63fa4a2f45984a7fd23ef31941",
+    "var/t1252/probe-01.log": "3ab170082f8df8c6b51795a82829236c88073cf5a4fb3f52728ace4cd74ac03c"
+  }
+}

@@ -1,3 +1,9 @@
+# 当前有效补充 · T1244 普通1027与9003槽2
+
+[T1244](tasks/T1244-blessed-synergy-contract.md)扩展旧T1217：1018→9004保持，新增1027→9003固定+1（共鸣1..24），同六字段API、共享锁和C4 kind2→源85→目标85；1027矛盾result2只能conflict，不能补成成功。新增多profile快照，旧单能力保持；9003普通装备provider按T1243实际配置，只开放槽2。T1245/T1246与root[T1247](tasks/T1247-blessed-synergy-integration.md)产品已集成并离线/正常Chrome有限验证，尚未部署或实服。旧T1217“仅1018/9004”的范围由本条扩展，其它原规则保持。
+
+实际有限三操作流程的下一扩展依[T1249](tasks/T1249-blessed-synergy-live-contract.md)，仍复用旧driver/资产守卫；1027还没有实际施用。运行状态以CURRENT为准，不以配置、离线或合成页面代替实服。
+
 # 当前有效补充 · T1217 普通1018装备共鸣阶升级
 
 精确产品接口与范围见 [T1217](tasks/T1217-synergy-upgrade-shared-contract.md)，真实有限流程见 [T1224](tasks/T1224-synergy-live-contract.md)。独立 `/api/inventory/synergy-upgrade` 六字段、普通1018→袋内9004、共鸣1..24，原C3/00、C4 kind2→源85→目标85；旧kind0强化不变。完整共享写门/代次/历史及正常UI已接，T1221当前配置核同；部署与实际验收只认CURRENT。原名称含宠物不改变目标域；不增加宠物API，不自动脱穿或追成功，恢复不补ACK。

@@ -1,0 +1,11 @@
+# T1247 · 1027/9003公共接线与正常页面验收
+
+基线2200a64d，产品合同T1244，当前配置T1243。T1245后端及T1246界面分别独立任务树并行、待root审查顺序集成。root只改公共session/Standalone、相关真实dispatcher窄测试、正常Chrome离线检查及有效索引。
+
+公共POST仍六字段，material.item决定内部已核profile，客户端不能传profile或越过组合限制；共享锁、完整pocket/源目标/写前owner/entry/client/zone/epoch全部保留。state添加synergy_upgrade_capabilities并保留旧单项。新增真实writer合成检查覆盖1027三证、明确拒绝、矛盾2冲突与晚85、客户端profile/交叉组合拒绝、跨profile同UUID与共享锁、写前漂移、新68不补ACK。旧1018八组继续复用。
+
+正常页面检查沿既有test_synergy_upgrade_offline.py与静态回环Chrome隔离，不连接测试服。合成两材料/装备及真实SynergyUpgrade.public，保留1018升降与取消、晚HTTP；增加9003槽2正常装备预览与取消、材料切换失效、1027固定预览、C4/两85三证、正常页面状态、矛盾2冲突不展示成功。所有资产/结果为合成，不算实服、随机、恢复、保存或Windows。
+
+T1245已顺序集成b6446e35、T1246已集成fb811de8；root当前112相关Python通过（含8新公共session），Node23组通过（真实模型21类46份public）。正常隔离Chrome最终30检查通过，根已查看桌面确认/手机冲突截图；静态总说明不再把祝福材料描述成随机升降。原browser04启动静态回环服务前沙箱PermissionError，授权执行的browser05通过29检查，随后修说明并browser06通过30；全部原报告保留，不把环境失败算产品回归。原Python尾命令误用zsh只读status导致外壳exit1，原日志112/OK保持，解释见evidence/t1247-integration/t1247/command-01-note.txt，未重跑这套。网关仍T1227加载c6877865、最新已核offline816；本任务没有登录或经济操作。T1227首次1018、T1239保存已完成，不重演。活动宠HP/MP回退及其它FEATURES欠项保持。
+
+T1252独立审查无实质阻断，三个真实writer/dispatcher并发、写前包与跨kind冲突探针通过；见evidence/t1252-integration-review。本产品里程碑准备完成，下一步按T1249扩现有限流程并验收，不以产品离线结果终止持续目标。
