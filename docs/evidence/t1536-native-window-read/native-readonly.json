@@ -1,0 +1,20 @@
+{
+  "utc": "2026-12-10T17:46:51.813854+00:00",
+  "user_confirmed_powershell_closed": true,
+  "actions": [
+    {
+      "tool": "cua.rewriteDocumentation",
+      "result": "kernel_reset_not_executed"
+    },
+    {
+      "tool": "cua.getApp",
+      "target": "VMware Fusion",
+      "result": "cgWindowNotFound"
+    }
+  ],
+  "native_input_sent": false,
+  "game_started": false,
+  "native_sample_verified": false,
+  "repeated_user_question": false,
+  "process_inventory_attempt": "sandbox pgrep denied sysmond, no inference of process state"
+}

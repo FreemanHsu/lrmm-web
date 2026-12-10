@@ -1,0 +1,19 @@
+{
+  "status": "archive_bytes_verified_not_gameplay_reaudit",
+  "included_files": 83,
+  "text_gzip": 79,
+  "original_png": 3,
+  "included_execution_tar": 1,
+  "source_bytes": 18958881,
+  "candidate_bytes": 12555243,
+  "all_roundtrip_exact": true,
+  "all_sources_unchanged": true,
+  "tar_members": 630,
+  "tar_member_sha_match_report_and_runtime": true,
+  "nested_archives": 0,
+  "original_report_status": "observed_requires_root_review",
+  "original_errors": [],
+  "root_audit_status": "root_actual_right_marquee_four_member_movement_verified",
+  "independent_T1533_status": "pending_not_claimed",
+  "tests_rerun": false
+}

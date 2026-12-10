@@ -1,6 +1,6 @@
 # 普通右键矩形成员选择 · T1517 当前接口
 
-[T1517](tasks/T1517-member-marquee-contract.md)：MemberSelectionUI.applyMembers严格匹配完整当前snapshot，矩形纯点算法与无DOM手势控制器复用当前选择源。root正常右键零游戏请求、不走pick/旧camera；只有下一明确左键走既有成员移动。首批非空替换/空框保留是网页适配，不宣称原像素hover或条件全选已实现。全部候选静止，epoch/entry/成员代次/revision/位置/camera及连接代次变化取消；busy含宠物穿脱装备，左右混键清旧drag。T1525原反例与修后有限证明保留，真实框选移动另待。
+[T1517](tasks/T1517-member-marquee-contract.md)：MemberSelectionUI.applyMembers严格匹配完整当前snapshot，矩形纯点算法与无DOM手势控制器复用当前选择源。root正常右键零游戏请求、不走pick/旧camera；只有下一明确左键走既有成员移动。首批非空替换/空框保留是网页适配，不宣称原像素hover或条件全选已实现。全部候选静止，epoch/entry/成员代次/revision/位置/camera及连接代次变化取消；busy含宠物穿脱装备，左右混键清旧drag。T1525原反例与修后有限证明保留；T1530 02实际四成员893→894已根审，原75/76确认与local reached分列，未宣称服务器到达/保存/原hover完整。
 
 # 主人遮蔽术到自有活动宠 · T1499 当前增量合同
 
