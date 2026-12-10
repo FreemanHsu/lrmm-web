@@ -1,0 +1,32 @@
+{
+  "fields": [
+    "idx",
+    "type",
+    "price",
+    "maxCnt",
+    "require_level",
+    "require_type",
+    "require_value",
+    "equip_type",
+    "equip_part0",
+    "equip_part1",
+    "equip_part2",
+    "block_part0",
+    "block_part1",
+    "duration",
+    "duration_type",
+    "restrict_type",
+    "make_synergy_type",
+    "make_synergy_level",
+    "roll_spell_idx",
+    "roll_spell_level",
+    "rarity",
+    "barter_price",
+    "item_count",
+    "effect_count",
+    "effect_type",
+    "effect_sub_type",
+    "effect_value"
+  ],
+  "kind": "fixed808_complete_configuration27"
+}

@@ -1,0 +1,18 @@
+{
+  "status": "finite_difference_review_passed",
+  "checks": [
+    "fixed27_query_original22_and_unique_effect",
+    "strict_matcher_rejections",
+    "source608_before_dynamic_import",
+    "single_query_check_before_credentials",
+    "latest_save_released_offline857_close856",
+    "cleanup_predicates_unchanged"
+  ],
+  "matcher_rejected_cases": 141,
+  "wrapper_sha256": "48a473a9c31fa1225a53d723956677cb25fc5ddccdc162c87a7ee5deac2f095e",
+  "query_body_sha256": "b6cb5fe1e458b5fa3c49c974a098a9d09094f68c8e7f9519d4da875f49aab7ff",
+  "pins_present": false,
+  "final_pins_reviewed": false,
+  "wrapper_imported": false,
+  "SQLs": 0
+}
