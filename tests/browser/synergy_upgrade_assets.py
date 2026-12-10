@@ -11,7 +11,7 @@ from pet_summon_session import strict_equal as equal
 from pet_revive_scroll import _inventory
 from equipment_intent import EquipmentIntent
 from equipment import equipment_event
-from gameplay import inventory_delta
+from gameplay import inventory_delta, inventory_entry
 from synergy_upgrade import SynergyUpgrade, synergy_capability, synergy_capabilities, synergy_material, synergy_target, synergy_result
 
 EXTRA = ('tests/browser/synergy_upgrade_assets.py', 'tests/unit/test_synergy_upgrade_assets.py',
@@ -38,7 +38,8 @@ EXTRA = ('tests/browser/synergy_upgrade_assets.py', 'tests/unit/test_synergy_upg
  'tests/browser/test_quest2_return_submit_live.py','tests/unit/_paths.py',
  'docs/tasks/T1244-blessed-synergy-contract.md','docs/tasks/T1249-blessed-synergy-live-contract.md',
  'docs/tasks/T1250-blessed-synergy-assets.md','tests/unit/test_blessed_synergy_assets.py',
- 'docs/evidence/t1243-current-configuration01/t1243-current-configuration01.json')
+ 'docs/evidence/t1243-current-configuration01/t1243-current-configuration01.json',
+ 'tests/unit/test_synergy_timer_origin.py','docs/tasks/T1259-synergy-entry-timer-origin.md')
 CAP = dict(item=9004, required_level=140, allowed_slots=[6], ordinary=True, can_equip_type=True)
 PLAYER_FIELDS = ('stats','hp','max_hp','free_points','budget','appearance')
 VISIBILITY = {0x6a,0x6b,0x6c,0x6d,0x70,0x71,0x77,0x78,0x7b,0x7c}
@@ -295,6 +296,31 @@ def _owner_segment(previous,state,records,rows):
     _player_equal(role,now)
 
 
+def _timer_sample(state, rows):
+    """An original full68 sample, never a cached snapshot's invented timestamp.
+
+    No captured68 retains the caller's former stricter snapshot bound. A present
+    but ambiguous/incomplete/nonmatching entry is not evidence for more time.
+    """
+    prefix=snapshot_rx_prefix(state,rows)
+    samples=[r for r in prefix if bytes.fromhex(r['data'])[0]==0x68]
+    if not samples:return None
+    require(len(samples)==1,'Unique original68 timer sample required')
+    sample=samples[0]
+    require(all(type(r['epoch']) is int and equal(r['epoch'],state['epoch']) for r in prefix),
+            'Timer sample epoch must be the exact current integer')
+    require(equal(inventory_entry(bytes.fromhex(sample['data'])),state['world']['inventory']),
+            'Original68 timer sample must match complete inventory')
+    refined_entry_proof(rows,state)
+    entries=[r for r in prefix if bytes.fromhex(r['data'])[0]==0x66]
+    require(len(entries)==1 and entries[0]['received_ms']<=sample['received_ms']<=_clock(state)
+            and _clock(state)-sample['received_ms']<=600000,
+            'Timer sample must follow original66 within the bounded entry observation')
+    return dict(source='complete_original68',epoch=state['epoch'],entry_generation=state['entry_generation'],
+                received_ms=sample['received_ms'],snapshot_ms=_clock(state),
+                original66_ms=entries[0]['received_ms'],packet_hex=sample['data'])
+
+
 def synergy_asset_observation(initial,previous,state,receipts,rows,*,material_item=1018):
     selection=synergy_selection(initial,material_item=material_item)
     require(type(receipts) is list and len(receipts)<=3,'At most three ordered receipts')
@@ -302,6 +328,7 @@ def synergy_asset_observation(initial,previous,state,receipts,rows,*,material_it
     require(_clock(initial)<=_clock(previous)<=_clock(state)<=_clock(initial)+600000,'600-second monotonic budget')
     timers=[(g,r['item']) for g,rs in initial['world']['inventory'].items() for r in rs.values() if r['duration']>0 and (g,r['item']) in EXISTING_TIMERS]
     require(len(timers)==9 and set(timers)==EXISTING_TIMERS,'Exact nine existing timers required')
+    timer_origin=_timer_sample(initial,rows)
     snapshots=[initial,previous,state];proofs=[];end=_clock(initial);ids=set()
     for i,r in enumerate(receipts):
         require(type(r) is dict and set(r)=={'kind','before','after','body','receipt'}
@@ -312,7 +339,7 @@ def synergy_asset_observation(initial,previous,state,receipts,rows,*,material_it
                synergy_equipment_proof(r['before'],r['after'],r['body'],rows,r['kind'],material_item=material_item))
         require(equal(r['receipt'],proof['receipt']) and r['receipt']['request_id'] not in ids,'Unique actual full receipt required')
         ids.add(r['receipt']['request_id']);end=_clock(r['after']);proofs.append(proof);snapshots += [r['before'],r['after']]
-    snapshots.sort(key=_clock);baseline=deepcopy(initial);prior=baseline;raw_prior=initial;evidence=[]
+    snapshots.sort(key=_clock);baseline=deepcopy(initial);prior=baseline;raw_prior=initial;evidence=[];verified_timers=set()
     require(len({s['epoch']for s in snapshots if s['epoch']!=initial['epoch']})<=1,'At most one completed recovery')
     for s in snapshots:
         _state(s,material_item=material_item)
@@ -349,18 +376,37 @@ def synergy_asset_observation(initial,previous,state,receipts,rows,*,material_it
             elif type(a) is list:
                 require(len(a)==len(b),'Protected list changed')
                 for x,y in zip(a,b):types(x,y)
-        types(assets(baseline['world']),assets(normalized['world']));timer_changes=[]
+        types(assets(baseline['world']),assets(normalized['world']));timer_changes=[];timer_end=None
+        if s['epoch']!=raw_prior['epoch'] and timer_origin is not None:
+            timer_end=_timer_sample(s,rows)
+            require(timer_end is not None,'Complete recovery68 required for original timer origin')
+            require(0<=timer_end['received_ms']-timer_origin['received_ms']<=600000,
+                    'Bounded monotonic original68 timer observation required')
         for g,items in normalized['world']['inventory'].items():
             for slot,row in items.items():
                 start=baseline['world']['inventory'][g][slot]['duration'];prev=prior['world']['inventory'][g][slot]['duration'];value=row['duration']
                 require(type(value) is int and 0<=value<=prev<=start,'Timer increased or invalid')
                 if value!=prev:
-                    maximum=ceil((_clock(s)-_clock(initial))/1000)+1
+                    start_ms=timer_origin['received_ms'] if timer_end is not None else _clock(initial)
+                    end_ms=timer_end['received_ms'] if timer_end is not None else _clock(s)
+                    maximum=ceil((end_ms-start_ms)/1000)+1
                     require(s['epoch']!=raw_prior['epoch'] and (g,row['item']) in EXISTING_TIMERS
                             and value>0 and start-value<=maximum,'Only known bounded fresh-entry timer decrease')
                     timer_changes.append(dict(group=g,slot=slot,item=row['item'],before=prev,after=value,
-                        duration_type=2 if g=='pocket' else 1,maximum_seconds=maximum,online_upper_bound_is_observation_span=True))
-        evidence.append(dict(assets=protected_assets(baseline,prior,normalized),timers=timer_changes));prior,raw_prior=normalized,s
+                        initial=start,duration_type=2 if g=='pocket' else 1,maximum_seconds=maximum,
+                        observation_start_ms=start_ms,observation_end_ms=end_ms,
+                        origin=deepcopy(timer_origin) if timer_end is not None else dict(source='snapshot_fallback',epoch=initial['epoch']),
+                        endpoint=deepcopy(timer_end) if timer_end is not None else dict(source='snapshot_fallback',epoch=s['epoch']),
+                        online_upper_bound_is_observation_span=True))
+                    verified_timers.add((g,slot))
+        # The shared helper has its own snapshot-based timer bound. Only these
+        # independently proved fields are restored in disposable comparison
+        # copies; every original clock and every other asset field stays intact.
+        compare_prior,compare_now=deepcopy(prior),deepcopy(normalized)
+        for g,slot in verified_timers:
+            for comparison in (compare_prior,compare_now):
+                comparison['world']['inventory'][g][slot]['duration']=baseline['world']['inventory'][g][slot]['duration']
+        evidence.append(dict(assets=protected_assets(baseline,compare_prior,compare_now),timers=timer_changes));prior,raw_prior=normalized,s
     return dict(selection=selection,receipts=[r['kind']for r in receipts],request_ids=[r['receipt']['request_id']for r in receipts],
                 proofs=proofs,observations=evidence,elapsed_seconds=(_clock(state)-_clock(initial))/1000,
-                actual_sse_floor_verified=False,selected_sql_verified=False)
+                actual_sse_floor_verified=False,selected_sql_verified=False,timer_origin=timer_origin)
