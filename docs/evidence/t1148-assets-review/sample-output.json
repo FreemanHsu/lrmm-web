@@ -1,0 +1,238 @@
+{
+  "classification": "synthetic_four_packets_real_model_not_live",
+  "evidence": {
+    "timers": [],
+    "vitals": [],
+    "pet_wire_changes": [],
+    "elapsed_seconds": 0.004,
+    "target": {
+      "actual_return": {
+        "slot": 17,
+        "item": 3709,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 36000,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "stats_before_removal": {
+        "storage": 1,
+        "slot": 5,
+        "resource": 1318,
+        "name": "樱子",
+        "level": 200,
+        "budget": 3,
+        "stats": [
+          0,
+          229,
+          214,
+          246,
+          229,
+          42,
+          42,
+          135,
+          1079,
+          444,
+          30810,
+          239,
+          30813,
+          239
+        ],
+        "sex": 0,
+        "variant": 0,
+        "record91": 0,
+        "experience": "1965491745603608",
+        "base_experience": "1965490000000000",
+        "next_experience": "2873170000000000",
+        "hp": 30810,
+        "max_hp": 30813,
+        "synergy": 3,
+        "equipment_slots": 3,
+        "equipment_items": [
+          3709,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          36000,
+          0,
+          0
+        ],
+        "generation": 6,
+        "origin": {
+          "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+          "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+          "storage": 1,
+          "slot": 5
+        },
+        "projection_revision": 1,
+        "provenance": "pocket_stats",
+        "stats_current": true,
+        "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+        "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465"
+      },
+      "removal_projection": {
+        "storage": 1,
+        "slot": 5,
+        "resource": 1318,
+        "name": "樱子",
+        "level": 200,
+        "budget": 3,
+        "stats": [
+          0,
+          229,
+          214,
+          246,
+          229,
+          42,
+          42,
+          135,
+          1079,
+          444,
+          30810,
+          239,
+          30813,
+          239
+        ],
+        "sex": 0,
+        "variant": 0,
+        "record91": 0,
+        "experience": "1965491745603608",
+        "base_experience": "1965490000000000",
+        "next_experience": "2873170000000000",
+        "hp": 30810,
+        "max_hp": 30813,
+        "synergy": 3,
+        "equipment_slots": 3,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "generation": 6,
+        "origin": {
+          "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+          "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+          "storage": 1,
+          "slot": 5
+        },
+        "projection_revision": 2,
+        "provenance": "equipment_removal",
+        "stats_current": true,
+        "record_hex": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef000500000000000000000000037d0ea08c0000000000000000000000000000",
+        "raw_hash": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465"
+      },
+      "sequences": [
+        21,
+        22,
+        23,
+        24
+      ],
+      "hidden_source_fields_verified": false,
+      "known_aux_comparison": "first_run_T1137_source_only_not_product_rule",
+      "vitals": {
+        "initial_stats": [
+          0,
+          229,
+          214,
+          244,
+          229,
+          42,
+          42,
+          135,
+          1079,
+          444,
+          30813,
+          239,
+          30813,
+          239
+        ],
+        "stats_before_removal": [
+          0,
+          229,
+          214,
+          246,
+          229,
+          42,
+          42,
+          135,
+          1079,
+          444,
+          30810,
+          239,
+          30813,
+          239
+        ],
+        "final_stats": [
+          0,
+          229,
+          214,
+          246,
+          229,
+          42,
+          42,
+          135,
+          1079,
+          444,
+          30810,
+          237,
+          30813,
+          239
+        ],
+        "initial_synergy": 0,
+        "before_removal_synergy": 3,
+        "final_synergy": 4,
+        "transitions": [
+          {
+            "stage": "first_stats",
+            "changed_stats": [
+              {
+                "index": 3,
+                "before": 244,
+                "after": 246
+              },
+              {
+                "index": 10,
+                "before": 30813,
+                "after": 30810
+              }
+            ],
+            "hp_decreased": true,
+            "mp_decreased": false
+          },
+          {
+            "stage": "final_stats",
+            "changed_stats": [
+              {
+                "index": 11,
+                "before": 239,
+                "after": 237
+              }
+            ],
+            "hp_decreased": false,
+            "mp_decreased": true
+          }
+        ],
+        "vital_rollback_resolved": false,
+        "benefit_verified": false,
+        "complete_persistence_verified": false
+      },
+      "kind": "same_entry_actual_projection",
+      "origin_unchanged": true
+    },
+    "previous_target": null,
+    "comparison_only_normalized": [
+      "remove actual unique returned bag record",
+      "restore independently verified target"
+    ],
+    "original_snapshots_unchanged": true,
+    "previous_independently_checked": true,
+    "vital_rollback_resolved": false
+  }
+}

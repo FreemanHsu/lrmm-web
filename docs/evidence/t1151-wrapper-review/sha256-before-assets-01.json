@@ -1,0 +1,21 @@
+{
+  "scope": "finite_readonly_wrapper_review_no_live",
+  "root_wrapper_sha256": "b1c98870a6ac67fbe27942bf4314e36146bcdf0f6b8e267537eaec37704efb7b",
+  "sha256": {
+    "/Users/jun/Repos/lrmm-web/var/t1149_root_runner01.py": "b1c98870a6ac67fbe27942bf4314e36146bcdf0f6b8e267537eaec37704efb7b",
+    "/Users/jun/Repos/lrmm-web/var/t1137_root_runner01.py": "5dedecb07b61d3b0460115513a13a3b6bc8775dea44b1d8e2dc15cc87d2b1fb9",
+    "/Users/jun/Repos/lrmm-web/var/t1060_root_runner.py": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37",
+    "/Users/jun/Repos/lrmm-web/tests/browser/test_quest2_return_submit_live.py": "09fee925d831eb47e761fc0ffddb0171c5141be9b385a322b8e3bd5cc5ba5577",
+    "/Users/jun/Repos/lrmm-web/tests/browser/pet_equipment_flow.py": "b3990bca77198001ab5fd5d7919abc4654cd45e6d1f7806d24da1ccc1180e19a",
+    "/Users/jun/Repos/lrmm-web/docs/evidence/t1139-wrapper-review/REVIEW.md": "45e8957d4498360ad05aa0882595bf5b3b1d65443f06173e85b061446ada7d00",
+    "/Users/jun/.codex/worktrees/t1146/lrmm-web/var/t1151/REVIEW.md": "fce5a219e4c54914f5fbbb71a80e33af3ca0ba649471756e51ac77dd4142d789",
+    "/Users/jun/.codex/worktrees/t1146/lrmm-web/var/t1151/cleanup-01.json": "34e8eb29ff4b94a96153beafea169dd6ca49f0ccdf0ddade0dcd0d52b0abfbef",
+    "/Users/jun/.codex/worktrees/t1146/lrmm-web/var/t1151/cleanup-01.log": "9bffbde873cf778cebd4801d49db535f4ae5b0933a0c85d855e7427d01cbe2da",
+    "/Users/jun/.codex/worktrees/t1146/lrmm-web/var/t1151/probe_cleanup.py": "16705760fc3d34212cb7697c185399c599e67cccd8c5a11598911d8b4f2f1177",
+    "/Users/jun/.codex/worktrees/t1146/lrmm-web/var/t1151/probe_switch.py": "860e1c566ae212eac63491c8e1937ba0e8c5cc839d3159fed652d41f5ad0a3cf",
+    "/Users/jun/.codex/worktrees/t1146/lrmm-web/var/t1151/source-check-01.json": "25df062f9acca1ec3474a27ba4d334963a18a2e0d58987f87e22f1d2f4183977",
+    "/Users/jun/.codex/worktrees/t1146/lrmm-web/var/t1151/switch-01.json": "06ef97c62910b21c776236b9b8dd0b7387a9da6389b2cfa4b95c648a4588f530",
+    "/Users/jun/.codex/worktrees/t1146/lrmm-web/var/t1151/switch-01.log": "bd250fb63c271ccc29898f4130d90923c555c883b27994099768a23c7dc544a8",
+    "/Users/jun/.codex/worktrees/t1146/lrmm-web/var/t1151/wrapper-reviewed.py": "b1c98870a6ac67fbe27942bf4314e36146bcdf0f6b8e267537eaec37704efb7b"
+  }
+}

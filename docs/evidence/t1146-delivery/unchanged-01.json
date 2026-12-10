@@ -1,0 +1,11 @@
+{
+  "run": true,
+  "receipt_proof": true,
+  "selection": true,
+  "current": true,
+  "_pet_packet": true,
+  "lifecycle": true,
+  "entry_proof": true,
+  "_TAP": true,
+  "_UNTAP": true
+}

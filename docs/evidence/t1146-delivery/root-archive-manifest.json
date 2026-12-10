@@ -1,0 +1,22 @@
+[
+  {
+    "path": "sha256.json",
+    "sha256": "5b58f6a0cbfb542fa92616850e91720401a4b2d609f09361e43602c54d8e2f35",
+    "bytes": 1665
+  },
+  {
+    "path": "adjacent-01.log",
+    "sha256": "3a149156db1cdece92b43ff54e5bc421cbff26338660c3afd641a0a21a9c4605",
+    "bytes": 4290
+  },
+  {
+    "path": "unit-01.log",
+    "sha256": "bd2fbeaece85361f1022735f59534d098eac6db420f9b7e39d1e9c1f411a3c3c",
+    "bytes": 2074
+  },
+  {
+    "path": "unchanged-01.json",
+    "sha256": "c9ce10ac32251bac634cf7e6b5e16da98446cf96685397069afa23cb05d75b0c",
+    "bytes": 184
+  }
+]

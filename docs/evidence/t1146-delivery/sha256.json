@@ -1,0 +1,24 @@
+{
+  "base": "5a1147a61892443e7a03e76af2b10e12061ff1d5",
+  "scope": "offline_synthetic_unequip_no_live",
+  "tests": {
+    "unit-01": 11,
+    "adjacent-01": 23
+  },
+  "failed_runs": [],
+  "sha256": {
+    "tests/browser/pet_equipment_flow.py": "b3990bca77198001ab5fd5d7919abc4654cd45e6d1f7806d24da1ccc1180e19a",
+    "tests/unit/test_pet_unequip_flow.py": "bacb07c36fdd90de72026bc544468bda4afe29141c190f9b1279cf4ac7c3621c",
+    "docs/tasks/T1146-pet-unequip-flow.md": "c88bb0a4a3724c2df5550bcf885eed79ee7b1973f94b949ec767d814cc7d8588",
+    "tests/unit/test_pet_equipment_flow.py": "8f2552b3ae752f4b5f283b56f44b09cc87c6a117a69ec044bff6515b7ce22b4b",
+    "tests/browser/live_owned_session.py": "3cc129ce0fcbb5c39c17ed45f5b5dad55272168bca3fb0e6fe74f961845b22fd",
+    "gateway/pet_unequip_intent.py": "ca0cf6cd5e8acf06fe6cb1ae7d53e2cdd6a1bac10b7376a95dc3e945735bb7be",
+    "gateway/pet_equipment.py": "8032f0a17a5da90ac05368a19cc21603abbd7e37a1ae66a8039248a047e7add0",
+    "docs/tasks/T1142-pet-unequip-shared-contract.md": "4fc3956a9466fccac1153a099aacf17b95312367a4826ea0b8ceb859227383be",
+    "docs/evidence/t1137-equipment-actual01/actual/report.json.gz": "d934341ae83f48bdf36801402bddd66b0d839681e180a1b40ba2cc21fe7b502f",
+    "docs/evidence/t1137-equipment-actual01/actual/packets.ndjson.gz": "741cc2aa840db56630c367f2780fec2644f6714a474cb6d0949919e0410d2913",
+    "var/t1146/unit-01.log": "bd2fbeaece85361f1022735f59534d098eac6db420f9b7e39d1e9c1f411a3c3c",
+    "var/t1146/adjacent-01.log": "3a149156db1cdece92b43ff54e5bc421cbff26338660c3afd641a0a21a9c4605",
+    "var/t1146/unchanged-01.json": "c9ce10ac32251bac634cf7e6b5e16da98446cf96685397069afa23cb05d75b0c"
+  }
+}

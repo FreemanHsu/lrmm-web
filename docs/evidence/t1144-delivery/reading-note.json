@@ -1,0 +1,13 @@
+{
+  "kind": "read_only_tool_error_not_product_failure",
+  "source": "docs/evidence/t1137-equipment-actual01/actual/packets.ndjson.gz",
+  "initial_attempt": "base64.b64decode(row[data])",
+  "error": "binascii.Error: Incorrect padding",
+  "correction": "data is hexadecimal; inspect existing hex directly",
+  "observed_788": [
+    "851700",
+    "4e05007d0ea08c0000",
+    "bc0f0000e500d600f400e5002a002a0087003704bc015d78ef005d78ef0000"
+  ],
+  "original_source_unchanged": true
+}

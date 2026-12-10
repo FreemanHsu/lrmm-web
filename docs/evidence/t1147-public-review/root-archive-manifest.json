@@ -1,0 +1,67 @@
+[
+  {
+    "path": "host01.log",
+    "sha256": "24855303b3e16c38861bb06b98428926df1843cba506a25f82eb34ad61769103",
+    "bytes": 816
+  },
+  {
+    "path": "test_pet_unequip_dispatch.py",
+    "sha256": "7f2e8ff2bd9a5bcd5a7e0fb7ee097665f86ca9811e73cdbce0fddc5ea5770287",
+    "bytes": 3329
+  },
+  {
+    "path": "host02.log",
+    "sha256": "d73bc47ca64c37a9abec2a6934ce2340daed2a8a4e6f4cb589579aa11dfeb16c",
+    "bytes": 321
+  },
+  {
+    "path": "test_pet_unequip_offline.py",
+    "sha256": "e4fc785befa8fab8d8d65c348d1ab03a3561de578cc72771f19604c59e3d775a",
+    "bytes": 9553
+  },
+  {
+    "path": "synthetic_fixture.json",
+    "sha256": "c57ad7b3581efe9de4f001b186d0f7d108464e6aed35870b36acca1d1d5a8431",
+    "bytes": 65762
+  },
+  {
+    "path": "checks.py",
+    "sha256": "a8317065fa556d3ac23b857419d18ec4c88780b7a37f3f2ff4bbea8c8e8c2014",
+    "bytes": 1946
+  },
+  {
+    "path": "check_host.js",
+    "sha256": "02d3b929f1a385d48d25e6fd6847a1597e791a0bbbd105842c7556766aaa2023",
+    "bytes": 3767
+  },
+  {
+    "path": "source-sha256.json",
+    "sha256": "5ba1f038274da5cf2834b21464ba7c4873901e7352e2ed562da816b9249f159e",
+    "bytes": 1762
+  },
+  {
+    "path": "root-public.diff",
+    "sha256": "064bb45dfbef61350fa156e981c715261a619c1ab5a56dc243789206d754d82d",
+    "bytes": 108408
+  },
+  {
+    "path": "checks01.log",
+    "sha256": "df7fa35d5b51b38826c87b015b7f26520ddacabbcd90026edf46dbd7db60704b",
+    "bytes": 799
+  },
+  {
+    "path": "manifest.json",
+    "sha256": "112606f5d078fdd6a988683da8f74148c496bc45bcf1eee71ef14c4efd12288f",
+    "bytes": 1236
+  },
+  {
+    "path": "REVIEW.md",
+    "sha256": "896726020a158a0c03887937354d2dae7c40d4ff98f785b90fa9f326e7a28f09",
+    "bytes": 5482
+  },
+  {
+    "path": "check_host01.js",
+    "sha256": "5a295c7fc3d9c21180234f13f3d323ae0a4ba8acd66723cd8dcb9094d7eea177",
+    "bytes": 3681
+  }
+]

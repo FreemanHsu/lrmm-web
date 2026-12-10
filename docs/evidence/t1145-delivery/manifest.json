@@ -1,0 +1,28 @@
+{
+  "baseline": "e48a3276a7c259b1f488a5c5e75cb574af0a149d",
+  "files": {
+    "web/pet-unequip-ui.js": "9c33933f658281bbc3f6db29e660df7e1bcee89066308b47ce9469a19b650a3b",
+    "tests/js/test_pet_unequip_ui.js": "a52fab636efcc9089dd00271f490f8c68a27958dec52d3b4aee363f314aa6b17",
+    "docs/tasks/T1145-pet-unequip-ui.md": "42115b281a81306047c2d2bf28ea60e01433fb54dfe3c92bdb12d63f9decb74c",
+    "web/pet-equipment-ui.js": "3f4faafd50fa2861ace6eb117de8c930a4def7dc499993c150e7cb0aa2ff9015",
+    "docs/tasks/T1142-pet-unequip-shared-contract.md": "4fc3956a9466fccac1153a099aacf17b95312367a4826ea0b8ceb859227383be"
+  },
+  "model_sources": {
+    "gateway/pet_unequip_intent.py": "ca0cf6cd5e8acf06fe6cb1ae7d53e2cdd6a1bac10b7376a95dc3e945735bb7be",
+    "gateway/pet_equipment.py": "8032f0a17a5da90ac05368a19cc21603abbd7e37a1ae66a8039248a047e7add0",
+    "tests/unit/test_pet_unequip_intent.py": "250323993c33722fda8594f0590fb375819bba5b659762ae4a2ebe4492bfd808"
+  },
+  "artifacts": {
+    "adjacent-equip-01.log": "6d59a116da87d62a4f69b935ab97857b25abe0e9143c4be234d4c9ef8320948b",
+    "model-public.json": "dbf92fa204923885ce07d26bc6563355865bd803b495ea25d0979c9068d11710",
+    "model-public.py": "f3d6d441d70d38b58e4048546b035826c01f6afa4fdb3744ef881d33b7c85d1f",
+    "node-01.log": "a6b78e0a935d5e5653e4da9f511ae17175a313235b9c5c07e3cc73d214733a5e",
+    "node-02.log": "db47f0fd27a15f9af95a471132f35df1c6c5654de442e8bcd233e1c45c35d90c",
+    "node-03.log": "0bdc415aa1a5263451aa19fbbf50c7fd84dc43e1547d401f8936def87ba0a9b0",
+    "node-04.log": "49a3c07418be6222e43ce49fdd351d3b67b84c5221275f62e63a1903473f2e9c",
+    "node-05-model.log": "c9c0f8d525e24ba043a97a9a2c08a6261a1e4c193e314ad69cb1e6652857b720",
+    "ui-before-completeness-fix.js": "ec3e3f555f3e01b09763cf7019b40f039d7ccb53fb42d088fa6ceeeafbfede32"
+  },
+  "validation": "28/28 including136 real model public; adjacent26/26",
+  "live": false
+}

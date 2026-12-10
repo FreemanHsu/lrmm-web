@@ -1,0 +1,26 @@
+ok - actual789 original120B source retained; no synthetic source rewrite
+ok - normal six nodes, first empty preview, cancellation zero POST and safe text
+ok - seven exact fields and one POST; no aux predicted or optimistic source mutation
+ok - four ordered stages retain two equal stats packets as independent proofs
+ok - missing final stats never confirms; non-atomic no-return conflict does not invent progress
+ok - full bag, malformed inventory, absent trusted capabilities and missing entry refuse
+ok - empty closed unknown-dependent malformed and dead sources show disabled reason
+ok - no equip level gate or historical receipt requirement; all known3709 dependencies allowed
+ok - actual first empty is not original source bag23 and all80 addresses observed
+ok - entire inventory, source, profile, identity, world, epoch and stream frozen
+ok - UUID and render-side final race rejected with zero POST and own lock cleared
+ok - other LOCAL busy and pending reject without self recursion
+ok - synchronous confirm reentry sends only once
+ok - same named SSE ignores opposite kind and new direction state ignores old getters
+ok - terminal SSE beats late HTTP and old event, next explicit request stays isolated
+ok - onlykind2code2/255 clean rejection; code1 and otherkind unknown, partial conflict
+ok - partial evidence cannot regress or be replaced by altered same request proof
+ok - strict receipt fields reject malformed four stage / frozen envelope / invented hidden source
+ok - unknown transport, malformed HTTP and every partial cut do not retry
+ok - local serverRejected releases only without current receipt
+ok - snapshot own history outranks foreign latest and stale current cannot downgrade
+ok - duplicate history and foreign latest cannot settle own request
+ok - new entry / epoch history never ACK; old late promise cannot touch new preview
+ok - sameepoch stream change and clear retain unresolved local lock
+ok - derived source origin address may differ; present false aliases rejected
+25/25 passed

@@ -1,0 +1,17 @@
+[
+  {
+    "path": "sha256.json",
+    "sha256": "553b6daadd6b469efcdfeef124cb267fa0b9409cd0701de5fae41d01a43c2cec",
+    "bytes": 2220
+  },
+  {
+    "path": "adjacent-01.log",
+    "sha256": "78bfcff97ecc59f973d41faabd07589eabb7163961b47416a8b9aef57379cb8b",
+    "bytes": 12202
+  },
+  {
+    "path": "unit-01.log",
+    "sha256": "a7e4cc4c2dbd844605024fae8886d3bb2d08a60cf58feac3a26506b3d76ab1da",
+    "bytes": 3594
+  }
+]
