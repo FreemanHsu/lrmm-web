@@ -78,7 +78,15 @@ class MemberSelectionUI {
   this.heading=make('h3','移动与普通攻击成员');this.panel.appendChild(this.heading);
   this.controls=make('div');this.controls.setAttribute('role','group');this.controls.setAttribute('aria-label','选择移动与普通攻击成员');
   this.buttons=['all',0,1,2,3].map(choice=>{
-   const button=make('button');button.type='button';button.onclick=()=>{if(!button.disabled)this.choose(choice)};
+   const button=make('button');button.type='button';button.onclick=event=>{
+    if(button.disabled)return;
+    if(choice==='all'){this.choose(choice);return}
+    if(event?.ctrlKey||event?.altKey||event?.metaKey||(event?.button!==undefined&&event.button!==0))return;
+    if(!event?.shiftKey){this.choose(choice);return}
+    if(event.shiftKey!==true||event.button!==0)return;
+    const expected=this.sync(),row=this._current.actors.find(actor=>actor.slot===choice);
+    if(row)this.addMember(expected,{slot:row.slot,generation:row.generation});
+   };
    this.controls.appendChild(button);return button;
   });
   this.subsets=make('div');this.subsets.setAttribute('role','group');this.subsets.setAttribute('aria-label','勾选任意成员组合');
@@ -94,7 +102,7 @@ class MemberSelectionUI {
    row.appendChild(select);row.appendChild(save);this.groups.appendChild(row);this.groupButtons.push(select);this.saveButtons.push(save);
   }
   this.status=make('p');this.status.setAttribute('role','status');this.status.setAttribute('aria-live','polite');
-  this.help=make('p','上排 1–8 恢复组，` 动态全选；勾选成员后点击“保存到组”，或在游戏区域按 Ctrl+1–8 保存。组 1–8 均可改写，本机按角色保存。勾选与任意 Ctrl 键为网页适配。当前选择用于后续移动、普通攻击及支持直用的 F 键普通药；用药须只选一名成员，满值仍消耗。');
+  this.help=make('p','上排 1–8 恢复组，` 动态全选；勾选成员后点击“保存到组”，或在游戏区域按 Ctrl+1–8 保存。组 1–8 均可改写，本机按角色保存。Shift 点击成员按钮只添加，重复点击保留；左右 Shift 均可用，为网页兼容适配。勾选与任意 Ctrl 键为网页适配。当前选择用于后续移动、普通攻击及支持直用的 F 键普通药；用药须只选一名成员，满值仍消耗。');
   for(const node of [this.controls,this.subsets,this.groups,this.status,this.help])this.panel.appendChild(node);
   container.replaceChildren(this.panel);
   this._keydown=event=>{
@@ -163,6 +171,15 @@ class MemberSelectionUI {
    !members.every(row=>this._current.actors.some(actor=>actor.slot===row.slot&&actor.generation===row.generation)))
    return {applied:false,selection:this._snapshot()};
   return {applied:true,selection:this._select(members.length===0?'none':members.length===1?'single':'subset',members)};
+ }
+ addMember(expected,member){
+  const current=this.sync();
+  if(this._destroyed||!this._current.ready||!sameSnapshot(expected,current)||!memberRows([member])||
+   !this._current.actors.some(actor=>actor.slot===member.slot&&actor.generation===member.generation))
+   return {applied:false,selection:this._snapshot()};
+  if(current.actors.some(actor=>actor.slot===member.slot&&actor.generation===member.generation))
+   return {applied:true,selection:current};
+  return this.applyMembers(current,[...current.actors,{slot:member.slot,generation:member.generation}].sort((a,b)=>a.slot-b.slot));
  }
  choose(choice){
   this.sync();

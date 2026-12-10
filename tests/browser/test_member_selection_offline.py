@@ -21,6 +21,31 @@ def verify(page,out,r):
  def ack(plan):
   page.evaluate('''async p=>{__calls.at(-1).resolve({sent:true});await Promise.resolve();await Promise.resolve();const v=worldPreview;for(const a of p.actors){const m=v.live.motion.get(a.slot);await __fireEvent({...m,type:'update',target:a.target,motion_revision:(m.motion_revision||0)+1,received_ms:performance.now(),deadline:v.live.serverNow(),budget:5})}for(let i=0;i<300&&v.moveProgress()!=='reached';i++)v.advance(25);v.render()}''',plan)
  seed();check("memberSelectionUI.snapshot().mode==='all'&&memberSelectionUI.snapshot().actors.length===4&&__calls.length===0",'initial current entry exposes four members with zero intent')
+ # T1535: normal button clicks; both Shift keys are explicit web compatibility.
+ member_buttons=page.locator('#member-selection [aria-label="选择移动与普通攻击成员"] button')
+ for shift in ('ShiftLeft','ShiftRight'):
+  member_buttons.nth(1).click()
+  check("memberSelectionUI.snapshot().mode==='single'&&memberSelectionUI.snapshot().actors[0].slot===0&&__calls.length===0",shift+' starts from normal owner button with zero POST')
+  page.evaluate('window.__shiftBefore=memberSelectionUI.snapshot()')
+  page.keyboard.down(shift)
+  try:
+   member_buttons.nth(2).click()
+   check("(()=>{const s=memberSelectionUI.snapshot();return s.mode==='subset'&&JSON.stringify(s.actors.map(a=>a.slot))==='[0,1]'&&s.revision===__shiftBefore.revision+1&&__calls.length===0})()",shift+' normal pet button adds one current member with zero POST')
+   page.evaluate('window.__shiftAdded=memberSelectionUI.snapshot()')
+   member_buttons.nth(2).click()
+   check("JSON.stringify(memberSelectionUI.snapshot())===JSON.stringify(__shiftAdded)&&__calls.length===0",shift+' repeated normal click preserves selection and revision without POST')
+  finally:
+   page.keyboard.up(shift)
+ member_buttons.nth(0).click()
+ page.evaluate('window.__shiftAll=memberSelectionUI.snapshot()')
+ page.keyboard.down('ShiftLeft')
+ try:
+  member_buttons.nth(2).click()
+  check("JSON.stringify(memberSelectionUI.snapshot())===JSON.stringify(__shiftAll)&&memberSelectionUI.snapshot().mode==='all'&&__calls.length===0",'Shift click on already-all retains dynamic all mode with zero POST')
+ finally:
+  page.keyboard.up('ShiftLeft')
+ member_buttons.nth(1).click()
+ check("memberSelectionUI.snapshot().mode==='single'&&memberSelectionUI.snapshot().actors[0].slot===0&&__calls.length===0",'plain button after Shift still replaces selection')
  select('2');check("memberSelectionUI.snapshot().mode==='single'&&memberSelectionUI.snapshot().actors[0].slot===1&&__calls.length===0",'upper-row2 selects only first active pet without request')
  page.locator('#quickbar-source').focus();page.keyboard.press('1');check("memberSelectionUI.snapshot().actors[0].slot===1",'select input focus does not steal digit')
  page.locator('#quickbar-source').blur();page.keyboard.press('Control+1');check("memberSelectionUI.snapshot().actors[0].slot===1",'Ctrl group shortcut is not claimed')

@@ -253,4 +253,75 @@ check('atomic destroyed or unavailable component rejects without selecting',()=>
  assert.deepEqual(g.ui.applyMembers(before,[]),{applied:false,selection:before});
 });
 
+const shiftClick=(extra={})=>({button:0,shiftKey:true,ctrlKey:false,altKey:false,metaKey:false,...extra});
+check('Shift primary member clicks add sorted sparse members exactly once; plain and checkbox unchanged',()=>{
+ const f=fixture();f.ui.choose(3);const before=f.ui.snapshot(),notifies=f.changes.length;
+ f.ui.buttons[1].onclick(shiftClick());const added=f.ui.snapshot();
+ assert.deepEqual(added.actors,[{slot:0,generation:10},{slot:3,generation:13}]);assert.equal(added.mode,'subset');
+ assert.equal(added.revision,before.revision+1);assert.equal(f.changes.length,notifies+1);
+ f.ui.buttons[2].onclick({button:0,shiftKey:false});assert.deepEqual(f.ui.snapshot().actors,[{slot:1,generation:11}]);
+ f.ui.checkboxes[3].onchange();assert.deepEqual(f.ui.snapshot().actors.map(a=>a.slot),[1,3]);
+ f.ui.checkboxes[3].onchange();assert.deepEqual(f.ui.snapshot().actors.map(a=>a.slot),[1]);
+ assert.match(f.ui.help.textContent,/左右 Shift 均可用，为网页兼容适配/);
+});
+check('add already selected preserves all or group mode note revision notifications DOM and preferences',()=>{
+ for(const setup of [f=>f.ui.choose('all'),f=>f.ui.selectGroup(5)]){
+  const f=fixture();setup(f);let storageCalls=0;f.ui.storage={getItem(){storageCalls++;return null},setItem(){storageCalls++}};
+  const before=f.ui.snapshot(),groupsBefore=clone(f.ui._groups),active=f.ui._activeGroup,note=f.ui._note,n=f.changes.length,w=f.document.writes;
+  f.ui.buttons[1].onclick(shiftClick());f.ui.buttons[1].onclick(shiftClick());
+  assert.deepEqual(f.ui.snapshot(),before);assert.equal(f.ui._activeGroup,active);assert.equal(f.ui._note,note);
+  assert.equal(f.changes.length,n);assert.equal(f.document.writes,w);assert.equal(storageCalls,0);assert.deepEqual(f.ui._groups,groupsBefore);
+ }
+ const f=fixture();f.ui.choose(2);assert.equal(f.ui.snapshot().mode,'none');
+ const expected=f.ui.snapshot(),member=Object.freeze({slot:3,generation:13});
+ const result=f.ui.addMember(expected,member);assert.equal(result.applied,true);assert.equal(result.selection.mode,'single');
+ result.selection.actors[0].generation=999;assert.equal(f.ui.snapshot().actors[0].generation,13);assert.equal(expected.mode,'none');
+});
+check('Ctrl Alt Meta or nonprimary member clicks reject; all button retains existing behavior',()=>{
+ for(const mods of [{ctrlKey:true},{altKey:true},{metaKey:true},{button:1},{button:2},{shiftKey:1}]){
+  const f=fixture();f.ui.choose(0);const before=f.ui.snapshot();
+  f.ui.buttons[2].onclick(shiftClick(mods));assert.deepEqual(f.ui.snapshot(),before);
+  if(mods.shiftKey!==1){f.ui.buttons[2].onclick({...shiftClick(mods),shiftKey:false});assert.deepEqual(f.ui.snapshot(),before)}
+ }
+ const f=fixture();f.ui.choose(0);f.ui.buttons[0].onclick(shiftClick({ctrlKey:true}));assert.equal(f.ui.snapshot().mode,'all');
+ const before=f.ui.snapshot();f.ui.buttons[3].onclick(shiftClick());assert.deepEqual(f.ui.snapshot(),before);
+});
+check('addMember validates exact snapshots and real current member before no-op or union',()=>{
+ for(const member of [null,{},true,{slot:1,generation:11,extra:0},{slot:true,generation:11},{slot:1,generation:true},{slot:1,generation:12},{slot:2,generation:12},{slot:4,generation:14}]){
+  const f=fixture(),before=f.ui.snapshot();assert.deepEqual(f.ui.addMember(before,member),{applied:false,selection:before});
+ }
+ for(const mutate of [s=>s.revision++,s=>s.epoch++,s=>s.entry_generation++,s=>s.actors[0].generation++,s=>s.extra=0,s=>s.actors.reverse()]){
+  const f=fixture(),expected=f.ui.snapshot(),before=clone(expected);mutate(expected);
+  assert.deepEqual(f.ui.addMember(expected,{slot:0,generation:10}),{applied:false,selection:before});
+ }
+ const f=fixture(),expected=f.ui.snapshot();f.ui.choose(3);const current=f.ui.snapshot();
+ assert.deepEqual(f.ui.addMember(expected,{slot:0,generation:10}),{applied:false,selection:current});
+});
+check('add old entry identity or ready state never restores stale members; destroy rejects',()=>{
+ for(const mutate of [f=>f.current.epoch++,f=>f.current.entry_generation++,f=>f.current.identity='replacement',f=>f.current.ready=false,f=>f.current.actors[1].generation++]){
+  const f=fixture();f.ui.choose(0);const expected=f.ui.snapshot();mutate(f);
+  assert.equal(f.ui.addMember(expected,{slot:1,generation:11}).applied,false);
+  assert.equal(f.ui.snapshot().actors.some(a=>a.slot===1&&a.generation===11)&&!f.current.ready,false);
+ }
+ const f=fixture(),before=f.ui.snapshot();f.ui.destroy();assert.deepEqual(f.ui.addMember(before,{slot:0,generation:10}),{applied:false,selection:before});
+});
+check('click sync and add re-sync reject changed target; apply re-sync rejects last-moment context change',()=>{
+ for(const changeRead of [2,3]){
+  const f=fixture();f.ui.choose(0);let reads=0,selectCalls=0;
+  const select=f.ui._select;f.ui._select=function(...args){selectCalls++;return select.apply(this,args)};
+  f.ui.context=()=>{reads++;return {...f.current,actors:[actor(0),actor(1,reads>=changeRead?77:11),actor(3)]}};
+  f.ui.buttons[2].onclick(shiftClick());assert.equal(selectCalls,0);
+  assert.deepEqual(f.ui.snapshot().actors,[{slot:0,generation:10}]);
+ }
+});
+check('Shift additions have no transport or preference side effects and callback snapshot is independent',()=>{
+ let calls=0;const forbidden=()=>{calls++;throw Error('Unexpected external operation')};
+ const window={fetch:forbidden,localStorage:{getItem:forbidden,setItem:forbidden}};
+ vm.runInNewContext(source,{window,fetch:forbidden,XMLHttpRequest:forbidden,WebSocket:forbidden});
+ const f=fixture(state(),window.MemberSelectionUI);f.ui.choose(0);const groupsBefore=JSON.stringify(f.ui._groups);
+ f.ui.changed=s=>{s.actors.length=0};f.ui.buttons[4].onclick(shiftClick());
+ assert.equal(JSON.stringify(f.ui.snapshot().actors),JSON.stringify([{slot:0,generation:10},{slot:3,generation:13}]));
+ assert.equal(JSON.stringify(f.ui._groups),groupsBefore);assert.equal(calls,0);
+});
+
 console.log(`Member selection UI including atomic apply: ${groups} groups passed`);
