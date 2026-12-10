@@ -18,7 +18,7 @@
 
 无combat目标/事件、pending空、online/ready/connected完成态，仅kind4的6A/6B/6C/6D/78按原20/20/26/3/12B解析，运动/离开须已知怪。原raw与明确可见性子投影保留，owner/pets仍仅原天然BC/BD更新；不重建完整world/效果或声明保存。owned75/76/77、战斗、其它类型/未知仍拒。T1593初始fresh可有界重新GET真实snapshot等待生命周期前缀核同，不能改旧snapshot、raw或重试业务。证据t1592-remote-tail-readiness。
 
-T1668显式023接口覆盖旧003硬编码范围描述，默认003不变；`map_id='023'`仅当前197/六口袋准备，贯穿GrowthAssets、MotionLedger、GrowthBudget与run_growth_once，checkpoint继承map。root arm/dispatch同用candidate_for('023')。map113的023单程模式强制完整asset_check，独立CLI不能认证；路线完整守卫与实测另验，不由合成控制桩授权。见[T1668](tasks/T1668-map023-growth-integration.md)。
+T1668显式023接口覆盖旧003硬编码范围描述，默认003不变；`map_id='023'`仅当前197/六口袋准备，贯穿GrowthAssets、MotionLedger、GrowthBudget与run_growth_once，checkpoint继承map。root arm/dispatch同用candidate_for('023')。map113的023单程模式强制完整asset_check，独立CLI不能认证；T1666的Route023Assets已接完整原包/资产守卫，默认023终点不可动，显式allow_terminal_interior仅普通内侧，共用140/1800；它不承担认证，实测另验，不由合成控制桩授权。见[T1668](tasks/T1668-map023-growth-integration.md)。
 
 ## T1589 完成态地图范围（当前有效）
 

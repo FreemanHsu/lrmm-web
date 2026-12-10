@@ -1,0 +1,35 @@
+test_actual1582_cumulative66_67_mechanism_only (test_slot2_exit_assets_public.Slot2ExitPublicTests.test_actual1582_cumulative66_67_mechanism_only) ... ok
+test_different_exit (test_slot2_exit_assets_public.Slot2ExitPublicTests.test_different_exit) ... ok
+test_duplicate_http (test_slot2_exit_assets_public.Slot2ExitPublicTests.test_duplicate_http) ... ok
+test_extra_actor (test_slot2_exit_assets_public.Slot2ExitPublicTests.test_extra_actor) ... ok
+test_extra_resync_write (test_slot2_exit_assets_public.Slot2ExitPublicTests.test_extra_resync_write) ... ok
+test_ledger_gate_not_repeated (test_slot2_exit_assets_public.Slot2ExitPublicTests.test_ledger_gate_not_repeated) ... ok
+test_ledger_gate_then003_idle (test_slot2_exit_assets_public.Slot2ExitPublicTests.test_ledger_gate_then003_idle) ... ok
+test_missing_b0 (test_slot2_exit_assets_public.Slot2ExitPublicTests.test_missing_b0) ... ok
+test_new66_mp_rollback_later_bd_restores9 (test_slot2_exit_assets_public.Slot2ExitPublicTests.test_new66_mp_rollback_later_bd_restores9) ... ok
+test_no_http (test_slot2_exit_assets_public.Slot2ExitPublicTests.test_no_http) ... ok
+test_normal_owner_move (test_slot2_exit_assets_public.Slot2ExitPublicTests.test_normal_owner_move) ... ok
+test_old_default057_remains_closed (test_slot2_exit_assets_public.Slot2ExitPublicTests.test_old_default057_remains_closed) ... ok
+test_pet_raw_changed (test_slot2_exit_assets_public.Slot2ExitPublicTests.test_pet_raw_changed) ... ok
+test_synthetic_slot2_gate (test_slot2_exit_assets_public.Slot2ExitPublicTests.test_synthetic_slot2_gate) ... ok
+test_unknown8326_timer_changed (test_slot2_exit_assets_public.Slot2ExitPublicTests.test_unknown8326_timer_changed) ... ok
+test_wrong_generation (test_slot2_exit_assets_public.Slot2ExitPublicTests.test_wrong_generation) ... ok
+test_wrong_transport (test_slot2_exit_assets_public.Slot2ExitPublicTests.test_wrong_transport) ... ok
+test_actual903_visibility_and_synthetic78_isolation (test_slot2_exit_visibility.Slot2ExitVisibilityTests.test_actual903_visibility_and_synthetic78_isolation) ... ok
+test_archived785_complete_six_raw_and_double46 (test_counter_learning_assets.CounterAssetsTests.test_archived785_complete_six_raw_and_double46) ... ok
+test_fresh_incomplete_existing_three_and_unapproved_bd_stop (test_counter_learning_assets.CounterAssetsTests.test_fresh_incomplete_existing_three_and_unapproved_bd_stop) ... ok
+test_missing_wrong_duplicate_and_partial_evidence_never_confirm (test_counter_learning_assets.CounterAssetsTests.test_missing_wrong_duplicate_and_partial_evidence_never_confirm) ... ok
+test_move_target_and_original75_required_without_claiming_arrival (test_counter_learning_assets.CounterAssetsTests.test_move_target_and_original75_required_without_claiming_arrival) ... ok
+test_natural_bd_exact_replay_and_recovery_rollback_not_hidden (test_counter_learning_assets.CounterAssetsTests.test_natural_bd_exact_replay_and_recovery_rollback_not_hidden) ... ok
+test_raw_pets_unknown_fields_and_inventory_duration_fail_closed (test_counter_learning_assets.CounterAssetsTests.test_raw_pets_unknown_fields_and_inventory_duration_fail_closed) ... ok
+test_real_model_three_complete_reload_and_recovery (test_counter_learning_assets.CounterAssetsTests.test_real_model_three_complete_reload_and_recovery) ... ok
+test7_fee_existing_or_wrong_result_and_partial (test_counter_learning_seven.SevenTests.test7_fee_existing_or_wrong_result_and_partial) ... ok
+test7_map_return85_and_complete_assets_remain_strict (test_counter_learning_seven.SevenTests.test7_map_return85_and_complete_assets_remain_strict) ... ok
+test_explicit_closed_skill_arguments_every_entry (test_counter_learning_seven.SevenTests.test_explicit_closed_skill_arguments_every_entry) ... ok
+test_real_archived848_849_default3_complete (test_counter_learning_seven.SevenTests.test_real_archived848_849_default3_complete) ... ok
+test_single7_full_model_reload_recovery_input_unchanged (test_counter_learning_seven.SevenTests.test_single7_full_model_reload_recovery_input_unchanged) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 1.461s
+
+OK

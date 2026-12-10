@@ -100,7 +100,7 @@ def natural(role, body):
 
 
 def current(state, *, map_id="057"):
-    require(type(map_id) is str and map_id in ("057", "003"), "Only explicit057/003 map")
+    require(type(map_id) is str and map_id in ("057", "003", "006", "023"), "Only explicit057/003/006/023 map")
     w = state.get('world') or {}; p = w.get('player') or {}
     require(state.get('ready') is True and state.get('connected') is True and state.get('phase') == 'online'
             and type(state.get('epoch')) is int and state['epoch'] > 0 and w.get('map') == map_id

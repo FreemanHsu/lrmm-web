@@ -1,0 +1,26 @@
+test_actual925_current_entry_no_business (__main__.Checks.test_actual925_current_entry_no_business) ... ok
+test_boundaries_default_and_terminal (__main__.Checks.test_boundaries_default_and_terminal) ... ok
+test_empty_generation_only_real_zero_visibility (__main__.Checks.test_empty_generation_only_real_zero_visibility) ... ok
+test_gate_rejects_hp_timer_counter_handoff_body_and_raw_mutations (__main__.Checks.test_gate_rejects_hp_timer_counter_handoff_body_and_raw_mutations) ... ok
+test_synthetic_both_original_gate_transports (__main__.Checks.test_synthetic_both_original_gate_transports) ... FAIL
+test_synthetic_normal_move_and_old_prefix_immutable (__main__.Checks.test_synthetic_normal_move_and_old_prefix_immutable) ... ok
+
+======================================================================
+FAIL: test_synthetic_both_original_gate_transports (__main__.Checks.test_synthetic_both_original_gate_transports)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1666/check.py", line 82, in test_synthetic_both_original_gate_transports
+    p=g.accept_move(*args,final_gate=True);self.assertTrue(p['full_assets_verified']);self.assertFalse(p['ownership_adopted']);self.assertFalse(p['b1_payload_verified']);self.assertEqual(args,snapshot)
+  File "/Users/jun/Repos/lrmm-web/var/t1666/slot2_route023_assets.py", line 127, in accept_move
+    part=_delta(before,after,rows,handoff=handoff)
+  File "/Users/jun/Repos/lrmm-web/var/t1666/slot2_route023_assets.py", line 71, in _delta
+    require(all(b.get(op,0)-a.get(op,0)==observed.get(op,0)for op in set(a)|set(b)|set(observed)),'All changed RX counters require exact raw or fixed B1/65 safe handoff')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: All changed RX counters require exact raw or fixed B1/65 safe handoff
+
+----------------------------------------------------------------------
+Ran 6 tests in 3.945s
+
+FAILED (failures=1)

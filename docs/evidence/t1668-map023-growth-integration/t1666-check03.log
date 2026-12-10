@@ -1,0 +1,13 @@
+test_actual925_current_entry_no_business (__main__.Checks.test_actual925_current_entry_no_business) ... ok
+test_boundaries_default_and_terminal (__main__.Checks.test_boundaries_default_and_terminal) ... ok
+test_continuous_two_gates_and_explicit023_interior_only (__main__.Checks.test_continuous_two_gates_and_explicit023_interior_only) ... ok
+test_empty_generation_only_real_zero_visibility (__main__.Checks.test_empty_generation_only_real_zero_visibility) ... ok
+test_gate_rejects_hp_timer_counter_handoff_body_and_raw_mutations (__main__.Checks.test_gate_rejects_hp_timer_counter_handoff_body_and_raw_mutations) ... ok
+test_sameentry_ce_unknown_and_new66_rollback_reject (__main__.Checks.test_sameentry_ce_unknown_and_new66_rollback_reject) ... ok
+test_synthetic_both_original_gate_transports (__main__.Checks.test_synthetic_both_original_gate_transports) ... ok
+test_synthetic_normal_move_and_old_prefix_immutable (__main__.Checks.test_synthetic_normal_move_and_old_prefix_immutable) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 5.264s
+
+OK

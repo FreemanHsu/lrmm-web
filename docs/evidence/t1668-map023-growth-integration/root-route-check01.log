@@ -1,0 +1,15 @@
+........E.......
+======================================================================
+ERROR: test_slot2_exit_assets (unittest.loader._FailedTest.test_slot2_exit_assets)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_slot2_exit_assets
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+ModuleNotFoundError: No module named 'test_slot2_exit_assets'
+
+
+----------------------------------------------------------------------
+Ran 16 tests in 4.307s
+
+FAILED (errors=1)

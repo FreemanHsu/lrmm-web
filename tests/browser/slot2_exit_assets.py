@@ -82,13 +82,15 @@ def entry(state,rows,*,map_id='057',moves=(),counter_base=None):
  """
  s=deepcopy(state)
  if counter_base is not None:
-  require(map_id=='003','Counter baseline only explicit gate new entry')
+  require(map_id in('003','006','023'),'Counter baseline only explicit reviewed gate new entry')
   for op in COUNT_OPS:
    k='zone:receive:'+str(op);actual=s['packet_counts'].get(k,0);old=counter_base.get(k,0)
    require(type(actual)is int and type(old)is int and actual>=old>=0,'Exact cumulative RX baseline')
    s['packet_counts'][k]=actual-old
  selected=c.prefix(state,rows);visibility=remote_visibility(state['epoch'],selected)
- require(equal(visibility['entity_generation'],state['world']['entity_generation']),'Full current remote generation differs')
+ require(('entity_generation' in state['world'] and type(state['world']['entity_generation'])is int and equal(visibility['entity_generation'],state['world']['entity_generation']))
+         or ('entity_generation' not in state['world'] and visibility['entity_generation']==0 and state['world']['entities']=={}),
+         'Full current remote generation differs; absent only before all entity entries')
  actual={k:v for k,v in state['world']['entities'].items()if v.get('kind')==4}
  require(set(actual)==set(visibility['entities']),'Current monster visibility keys differ')
  for key,entity in visibility['entities'].items():
