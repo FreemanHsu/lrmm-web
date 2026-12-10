@@ -23,3 +23,27 @@
 ## 验收边界
 
 原退出按钮的特定TX语义、SQL保存ACK、同次服务load/clamp运行值仍未证。被动观察能补首BC/67/BD与双向关闭顺序，不能据此写回HP/MP或放宽现资产守卫。Windows现输入问题单列，不能把合成采集冒称原版实测。所有失败原件保留，子交付待root审查后顺序集成。
+
+## T1346 子交付 · 纯观察器（待 root 验收）
+
+实际共同基线 `700f20d356d99c05c8fcae9fba0e71c3d0e29aeb`，本任务只新增 `gateway/native_vitals_observer.py`、`tests/unit/test_native_vitals_observer.py` 并补本文。没有接入/修改 bridge、Standalone、protocol 或 T1347；没有启动任何监听、VM、浏览器、服务或真实游戏操作。
+
+root 明确的分类补充覆盖上文简述：BC/BD 先只解 opcode 与 actor；不足两字节固定 malformed。任意非活动 actor（不限主人3/口袋10..29）均只留下通用 frame 元数据，不输出 actor/body，也不自行判定其它域非法。仅活动 actor0..2 强校31/5B及BD index0..13。67先校121B与storage/slot，合法口袋只保留通用元数据，非法地址停观察；活动67才输出原正文和独立身份绑定。因此合法全局入图流不会因主人BC/BD而误停。
+
+接口输出固定如下（均为新建字典/列表，不暴露内部buffer）：
+
+- `frame`：direction、该方向sequence、body字节长度bytes、at_ms。65只有此元数据，无原帧、opcode或解码因子；全部TX及非白名单RX也只此形状。
+- `vitals`：仅活动BC/BD/67；direction=rx、sequence、at_ms、opcode、active_slot、合法原正文hex `data`；BC/67的14stats，BC的synergy，BD的index/value。`identity` 只在实际67后另发，同sequence，绑定resource/name/level，不回填或覆盖之前BC。
+- `incomplete`：固定reason与最后有效at_ms，一次；清因子/两方向buffer，后续feed为空。非法输入/时间倒退/早TX/错首帧/活动包畸形/资源到限/结束残帧均停观察，不指示发送或断连。
+- `finished`：direction、at_ms、residual_bytes；双方向finish完成后summary.complete才可能真。正常重复finish空返回。时间要求全实例跨方向非递减，允许两finish同时间；类型仅真int/float且有限非负。
+- summary：complete/stopped/reason/early_anchor、双方向frames/bytes/finished/residual_bytes、总frames/body_records/body_bytes、scope=`active_pet_bc_bd_67_only`；authentication_verified始终false，persistence=`not_observed`，没有任何ACK键。残帧只计字节、不暴露内容。`repr`固定无状态。
+
+容量为单chunk65536、原MAX_FRAME、总帧元数据20000、正文4096条/1MiB；到限即停止并一次标记不完整。正文最大单包121B，故4096条约束在当前白名单下比1MiB更紧，字节门仍独立保留。实例不积累事件历史，调用方必须按返回顺序接收；BC可在世界/67建立前记录，不调用需要已知源的PetLifecycle。每个实例只用于一个新连接。
+
+仅瞬时解码因子在内存存在，未读取/输出真实mix/index/票据。依合同复用既有 `protocol.TABLE`：该依赖原模块导入会读取固定公开cipher-table.json；新模块自身不加IO/日志/连接副作用，不导入GameClient/Standalone。不把这种既有静态表加载描述为所有传递依赖绝无文件读取。单字节65只是已知明文锚，错明文亦能循环解成65，测试明确保留此限制，不称认证成功或当前原客户端已采到样本。
+
+有限验证：新17项首轮通过；既有protocol5、entry9、pet_control21，合计52项通过。覆盖171种分割与逐字节、1024因子/nonce组合、首BC先于67、独立连接、秘密哨兵（未知RX/TX/残帧/异常消息）、prefix-only解码、owner/pocket域连续、非法长度/地址/index、真类型/时界、三类容量/清空、返回不别名。1MiB分支用局部更低阈值探针触达，未称默认会先于条数上限触发。
+
+独占 `var/t1346` 保存全部首轮日志和SHA清单。本轮没有失败测试，不虚构原失败；没有覆盖历史失败。此子交付只是离线观察器，退出生命周期由T1347负责，原Windows退出TX语义/SQL保存ACK/活动生命债仍未解决。提交后停止，待root顺序审查集成。
+
+根审补充：首轮summary使用save_ack=False虽未称保存成功，仍违反合同禁止ACK字段名；按root要求已移除，改persistence=not_observed。旧源码/测试留var/t1346供审计，修后只重跑新17项，旧依赖源码未改；不读取任何私密配置。
