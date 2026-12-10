@@ -1,0 +1,52 @@
+{
+  "status": "offline_original779_service_proof_passed_not_new_execution",
+  "original_status": "failed",
+  "original_failure": {
+    "type": "AssertionError",
+    "message": "One actual current9C required"
+  },
+  "source_commit": "09e566751def98117d0e1690c81e0b32807e06af",
+  "source_sha256": {
+    "gateway/standalone.py": "636a6811281454e0e7037404319af6237f7337941a6a241c1a3bdf773ce3cdb8",
+    "gateway/pet_revive_session.py": "ac9566f9d1199f0a2759eafd3eb3aff40d0d1aa04e5e38284bbd05d9b75bc20a",
+    "gateway/pet_revive_service.py": "13435d1dd09bb08f602a10266252f0b6d5b2208ca9ffc5bc3ed5f1de6382d73f",
+    "gateway/skill_packet_capture.py": "e7f54414d547362e28ce581df8ea0f696dee8d173a16e0d982c3c4d5f68622be",
+    "gateway/client.py": "b8d3b60b09a5cb1bf796ac9f9fc451008372210efb6cdc6ed0388e80aaad84fc"
+  },
+  "original_files": {
+    "report.json": "b405d6c3fa6b080b6e32f5e65a0b7e8020a8df2621829fa0cb90598045c7af93",
+    "packets.ndjson": "9016a7d76610c157d3d6dc9f1f95cb5660b98dcfe56842091d1f14f79a18786c"
+  },
+  "proof": {
+    "classification": "one_received_9c_two_accepted_revive_capture_sites",
+    "capture_row_indexes": [
+      42,
+      43
+    ],
+    "capture_rows": [
+      {
+        "epoch": 779,
+        "received_ms": 2287411690.968,
+        "data": "9c060064"
+      },
+      {
+        "epoch": 779,
+        "received_ms": 2287411690.968,
+        "data": "9c060064"
+      }
+    ],
+    "packet_count_deltas": {
+      "zone:send:155": 1,
+      "zone:receive:156": 1
+    },
+    "service": {
+      "service": "pet_revive",
+      "npc": 6,
+      "mode": 0,
+      "tax_ratio_raw": 100,
+      "resource": 28,
+      "request_id": "50f873b5-73ab-4360-abc5-a018b575c1ce",
+      "revision": 1
+    }
+  }
+}

@@ -1,0 +1,14 @@
+test_actual_style_two_pairs_and_sse_sequences_are_independent_evidence (test_pet_revive_all_flow.BulkFlowTests.test_actual_style_two_pairs_and_sse_sequences_are_independent_evidence) ... ok
+test_boundary_cancel_and_partial_failure_never_continue_business (test_pet_revive_all_flow.BulkFlowTests.test_boundary_cancel_and_partial_failure_never_continue_business) ... ok
+test_budget_deadline_and_complete_memory_run_cancel_no_post (test_pet_revive_all_flow.BulkFlowTests.test_budget_deadline_and_complete_memory_run_cancel_no_post) ... ok
+test_existing_approach_checks_after_twelfth_move_without_thirteenth (test_pet_revive_all_flow.BulkFlowTests.test_existing_approach_checks_after_twelfth_move_without_thirteenth) ... ok
+test_fresh_full_scope_quote_and_strict_types (test_pet_revive_all_flow.BulkFlowTests.test_fresh_full_scope_quote_and_strict_types) ... ok
+test_historical_exact_final_step_and_entry_raws (test_pet_revive_all_flow.BulkFlowTests.test_historical_exact_final_step_and_entry_raws) ... ok
+test_missing_reversed_or_extra_original_pairs_and_bad_sse_fail (test_pet_revive_all_flow.BulkFlowTests.test_missing_reversed_or_extra_original_pairs_and_bad_sse_fail) ... ok
+test_non_target_stats_identity_and_same_entry_raw_never_normalized (test_pet_revive_all_flow.BulkFlowTests.test_non_target_stats_identity_and_same_entry_raw_never_normalized) ... ok
+test_recovered_a4_fields_and_only_96_to_99_exception (test_pet_revive_all_flow.BulkFlowTests.test_recovered_a4_fields_and_only_96_to_99_exception) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.019s
+
+OK

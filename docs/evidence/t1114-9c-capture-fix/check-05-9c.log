@@ -1,0 +1,73 @@
+test_actual779_double_capture_requires_one_independent_response (test_pet_revive_all_flow.BulkFlowTests.test_actual779_double_capture_requires_one_independent_response) ... FAIL
+test_actual_style_two_pairs_and_sse_sequences_are_independent_evidence (test_pet_revive_all_flow.BulkFlowTests.test_actual_style_two_pairs_and_sse_sequences_are_independent_evidence) ... ok
+test_boundary_cancel_and_partial_failure_never_continue_business (test_pet_revive_all_flow.BulkFlowTests.test_boundary_cancel_and_partial_failure_never_continue_business) ... FAIL
+test_budget_deadline_and_complete_memory_run_cancel_no_post (test_pet_revive_all_flow.BulkFlowTests.test_budget_deadline_and_complete_memory_run_cancel_no_post) ... FAIL
+test_existing_approach_checks_after_twelfth_move_without_thirteenth (test_pet_revive_all_flow.BulkFlowTests.test_existing_approach_checks_after_twelfth_move_without_thirteenth) ... ok
+test_fresh_full_scope_quote_and_strict_types (test_pet_revive_all_flow.BulkFlowTests.test_fresh_full_scope_quote_and_strict_types) ... ok
+test_historical_exact_final_step_and_entry_raws (test_pet_revive_all_flow.BulkFlowTests.test_historical_exact_final_step_and_entry_raws) ... ok
+test_missing_reversed_or_extra_original_pairs_and_bad_sse_fail (test_pet_revive_all_flow.BulkFlowTests.test_missing_reversed_or_extra_original_pairs_and_bad_sse_fail) ... ok
+test_non_target_stats_identity_and_same_entry_raw_never_normalized (test_pet_revive_all_flow.BulkFlowTests.test_non_target_stats_identity_and_same_entry_raw_never_normalized) ... ok
+test_recovered_a4_fields_and_only_96_to_99_exception (test_pet_revive_all_flow.BulkFlowTests.test_recovered_a4_fields_and_only_96_to_99_exception) ... ok
+test_transient_owner_stats_or_sse_metadata_cannot_hide_in_equal_endpoints (test_pet_revive_all_flow.BulkFlowTests.test_transient_owner_stats_or_sse_metadata_cannot_hide_in_equal_endpoints) ... ok
+
+======================================================================
+FAIL: test_actual779_double_capture_requires_one_independent_response (test_pet_revive_all_flow.BulkFlowTests.test_actual779_double_capture_requires_one_independent_response)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1114/lrmm-web/tests/unit/test_pet_revive_all_flow.py", line 180, in test_actual779_double_capture_requires_one_independent_response
+    proof=f.service_reply_proof(before,after,rows)
+  File "/Users/jun/.codex/worktrees/t1114/lrmm-web/tests/browser/pet_revive_all_flow.py", line 238, in service_reply_proof
+    service=selection(after)['expected_service']
+            ~~~~~~~~~^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1114/lrmm-web/tests/browser/pet_revive_all_flow.py", line 123, in selection
+    merchant = npc(s, 28, near=True)
+  File "/Users/jun/.codex/worktrees/t1114/lrmm-web/tests/browser/live_owned_session.py", line 277, in npc
+    require(c['status'] == 'active' and c['epoch'] == state['epoch'] and c['map'] == state['world']['map']
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and state['pending'] is None and m.get('position_valid') is True and not m.get('position_requires_resync')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and reported_near(m, n['cell'], 16, base64.b64decode(c['flags_b64'], validate=True), c['width'], c['height']),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            'Full authoritative reported route must be near NPC')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1114/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Full authoritative reported route must be near NPC
+
+======================================================================
+FAIL: test_boundary_cancel_and_partial_failure_never_continue_business (test_pet_revive_all_flow.BulkFlowTests.test_boundary_cancel_and_partial_failure_never_continue_business)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1114/lrmm-web/tests/unit/test_pet_revive_all_flow.py", line 274, in test_boundary_cancel_and_partial_failure_never_continue_business
+    else:self.assertEqual(x.report['steps'][-1]['step'],'bulk_result')
+         ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'bulk_service' != 'bulk_result'
+- bulk_service
++ bulk_result
+
+
+======================================================================
+FAIL: test_budget_deadline_and_complete_memory_run_cancel_no_post (test_pet_revive_all_flow.BulkFlowTests.test_budget_deadline_and_complete_memory_run_cancel_no_post)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1114/lrmm-web/tests/unit/test_pet_revive_all_flow.py", line 249, in test_budget_deadline_and_complete_memory_run_cancel_no_post
+    x=Session(Path(d)/'rx');result=f.run(x,x.raw,0)
+                                   ~~~~~^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1114/lrmm-web/tests/browser/pet_revive_all_flow.py", line 412, in run
+    x.report['bulk_service_raw']=service_reply_proof(before,service_state,capture());x.save()
+                                 ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1114/lrmm-web/tests/browser/pet_revive_all_flow.py", line 250, in service_reply_proof
+    require(j==i+1 and set(a)==set(b)=={'epoch','received_ms','data'}
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and type(a['epoch']) is int and type(b['epoch']) is int and _equal(a,b),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            'Exact adjacent same-schema accepted-revive9C capture pair required')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1114/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Exact adjacent same-schema accepted-revive9C capture pair required
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.905s
+
+FAILED (failures=3)
