@@ -6,7 +6,7 @@ consumes pocket/equipment/bag and emits 4E. Client 00402b80/00402c40/
 pocket BC actor=10+slot, fourteen u16 stats and u8 synergy.
 
 Wire parsing does not establish identity, ordering, empty-slot eligibility,
-item requirements or success. No 4D sender, state mutation or 67 rewriting.
+item requirements or success. No transport, state mutation or 67 rewriting.
 """
 import struct
 
@@ -31,6 +31,13 @@ def equip_request(pocket_slot, equipment_slot, bag_slot):
     _slot(equipment_slot, 2, 'equipment slot')
     _slot(bag_slot, 79, 'bag slot')
     return bytes((0x4f, pocket_slot, equipment_slot, bag_slot))
+
+
+def unequip_request(pocket_slot, equipment_slot):
+    """Encode only 4D and two u8 slots; the server chooses the first free bag."""
+    _slot(pocket_slot, 19, 'pocket slot')
+    _slot(equipment_slot, 2, 'equipment slot')
+    return bytes((0x4d, pocket_slot, equipment_slot))
 
 
 def parse_pet_equipment(body):

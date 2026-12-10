@@ -2,7 +2,7 @@
 import _paths
 import unittest
 
-from pet_equipment import equip_request, parse_pet_equipment, parse_pocket_pet_stats
+from pet_equipment import equip_request, unequip_request, parse_pet_equipment, parse_pocket_pet_stats
 
 EQUIP = bytes.fromhex('4e1302341278563412')
 REMOVE = bytes.fromhex('4c011302ff')
@@ -39,6 +39,25 @@ class PetEquipmentRequestTests(unittest.TestCase):
         for args in ((), (0,), (0, 0), (0, 0, 0, 0)):
             with self.assertRaises(TypeError):
                 equip_request(*args)
+
+
+class PetUnequipRequestTests(unittest.TestCase):
+    def test_exact_three_bytes_and_all_addresses(self):
+        for pocket in range(20):
+            for equipment in range(3):
+                self.assertEqual(unequip_request(pocket, equipment), bytes((0x4d, pocket, equipment)))
+        self.assertIs(type(unequip_request(19, 2)), bytes)
+
+    def test_strict_types_bounds_and_no_bag_argument(self):
+        for index, maximum in enumerate((19, 2)):
+            for bad in (-1, maximum + 1, 256, True, False, 0.0, '0', None, [], {}):
+                args = [0, 0]
+                args[index] = bad
+                with self.subTest(index=index, bad=bad), self.assertRaises(ValueError):
+                    unequip_request(*args)
+        for args in ((), (0,), (0, 0, 0)):
+            with self.assertRaises(TypeError):
+                unequip_request(*args)
 
 
 class PetEquipmentEventTests(unittest.TestCase):
