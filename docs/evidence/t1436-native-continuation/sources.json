@@ -1,0 +1,97 @@
+{
+  "head_at_delivery": "2eeab9ec2712a17bf2a3b69a9681090c8d140ecb",
+  "fixed_pins_sha256": "9198c94f2ce650b079aaf2f032ba1c9644d4dff47e2d8df05cada0a87b74eff8",
+  "fixed_pins_still_equal": true,
+  "reviewed_sources": {
+    "var/t1411_web.py": "b3291acaf625cbf53e36603bd4ce6a47e01ba322871a13107e9a8729a1261f21",
+    "docs/tasks/T1438-native-three-active-continuation.md": "870a0e1e88c912d52b09865d275df9fea5461e61d919e2faf0978ed6a6fd01c0",
+    "var/t1438_reanchor.py": "8c8b03d4bc7b28b1ebb18dca13cae0223ebbcaafb3eae0d4ea93a47baed6bfbf",
+    "tests/browser/test_storage_expansion_recovery.py": "eb66e73f08217e9780cc46d456dee270a2b9ed67555041b2c7fb64d795ec19ab",
+    "tests/browser/test_pet_target_live.py": "f5a78ea260b3cfbcd033bfe81d92a14c2aadd0916ce3bb9bfb1651839f80d894",
+    "gateway/pet_lifecycle.py": "e19432c35481b96d1235e93c54969a136fb76f1d5d8c9fad4b99ffbb3f3b779e",
+    "gateway/native_vitals_observer.py": "703d15214adebd62c73360c8f984935430b20f5e86e491dafb343d0646d19209"
+  },
+  "candidate_functions": {
+    "require": [
+      14,
+      15
+    ],
+    "digest": [
+      16,
+      16
+    ],
+    "equal": [
+      17,
+      17
+    ],
+    "integer": [
+      18,
+      18
+    ],
+    "finite": [
+      19,
+      19
+    ],
+    "hashtext": [
+      20,
+      20
+    ],
+    "utc": [
+      21,
+      23
+    ],
+    "pair": [
+      25,
+      29
+    ],
+    "json_bytes": [
+      31,
+      33
+    ],
+    "raw_bytes": [
+      34,
+      36
+    ],
+    "pinned": [
+      40,
+      42
+    ],
+    "load": [
+      44,
+      46
+    ],
+    "_historical_comparator": [
+      57,
+      67
+    ],
+    "_one": [
+      71,
+      72
+    ],
+    "_tail": [
+      74,
+      98
+    ],
+    "historical_reference": [
+      100,
+      133
+    ],
+    "historical_fresh": [
+      135,
+      150
+    ],
+    "seal_w1": [
+      152,
+      172
+    ],
+    "_utc_at": [
+      174,
+      176
+    ],
+    "recall_boundary": [
+      178,
+      230
+    ]
+  },
+  "no_production_or_historical_source_mutated": true
+}

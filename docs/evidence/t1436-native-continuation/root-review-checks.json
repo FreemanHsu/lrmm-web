@@ -1,0 +1,17 @@
+{
+  "status": "limited_static_interface_checks_passed",
+  "wrapper_sha256": "8c8b03d4bc7b28b1ebb18dca13cae0223ebbcaafb3eae0d4ea93a47baed6bfbf",
+  "checks": {
+    "zero_business_config": true,
+    "no_old_run_steps_call": true,
+    "auth_close_only": true,
+    "real_historical_bridge": true,
+    "exact_report_status": true,
+    "exact_clock_pairs": true,
+    "finally_close_before_clock_end": true,
+    "finally_raw_and_source": true,
+    "helper_pins_and_time_dependencies": true
+  },
+  "wrapper_imported": false,
+  "executed": false
+}

@@ -1,0 +1,15 @@
+{
+  "var/t1413/asset_guard.py": "2ba23e0c46e150508ac3d730f265ead7b8d212376009610d55abc5428ac474dc",
+  "var/t1417/partial_assets_budget_bridge.py": "852b21a814868c4d070970719b0bf2e2c0963ac547b749079d8e9312977a3102",
+  "var/t1414/analyze-budget.py": "3bd1fb77a6568358b3d58d8ab90784bd3addb8e6c1425cb5ca14a641c37441c2",
+  "var/t1414/duration-source.py": "2ba23e0c46e150508ac3d730f265ead7b8d212376009610d55abc5428ac474dc",
+  "var/t1414/duration-source.json": "be71cdb260b1b2d646544ccbff2ee9e98463a407b339b935c1a9a6c4b565b4d4",
+  "docs/evidence/t1418-remaining-two-actual01/report.json.gz": "a20608f25178ec9a266fdaff420a6695bbb37a7a923d7e99c3e345f0bbcb8a70",
+  "docs/evidence/t1418-remaining-two-actual01/packets.ndjson": "72232e650307c8e067cf78aeca98ec152235e0900c31458249bcbec8f3b163e3",
+  "docs/evidence/t1418-remaining-two-actual01/root-audit.json": "9da9ac9587e5b8a1b5deb43aa334b4860a9394a45f951dd11535614de27ca0a9",
+  "docs/evidence/t1418-remaining-two-actual01/t1411-resume_pets02-lease.json": "35a6cb897b49157102e2c550a00b0408c52b2d839fe094c6f612418e2d0b946b",
+  "docs/evidence/t1418-remaining-two-actual01/source-sha256.json": "bac80adb383188bbc4aa96197903f60e9b8be74320da0168de3ac8ffc16fb685",
+  "docs/evidence/t1418-remaining-two-actual01/execution-sources.tar.gz": "a3c3327bacf87cd6c96fa419f2f2b1a13467476b260c16e492279f4b4d4ad834",
+  "docs/evidence/t1411-native-not-started01/native.ndjson": "5508b024ff7cff654cf135562ffd9ccdd32891b3a334e534d2c168f97c5fe71c",
+  "docs/evidence/t1411-native-not-started01/lease.json": "bd21b00a3c5766152b6182e55a6d16c0caefe9d6c12ffb5db2bdfb117e16a603"
+}

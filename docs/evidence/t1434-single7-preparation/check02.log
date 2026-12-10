@@ -1,0 +1,53 @@
+.....FF.F.
+======================================================================
+FAIL: test_models_complete_chain_and_recovery (__main__.SingleSevenTests.test_models_complete_chain_and_recovery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1434/test_single7_assets.py", line 80, in test_models_complete_chain_and_recovery
+    g,s,r=chain();new,r=recovered(s,r);p=g.observe(new,r)
+          ~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1434/test_single7_assets.py", line 71, in chain
+    u,b,r=casted(t,r);g.cast=a.cast_proof(t,u,b,r);g.observe(u,r)
+                             ~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1434/single7_assets.py", line 166, in cast_proof
+    require(receipt['status']=='confirmed' and equal(actual,receipt),'Complete actual cast receipt differs')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Complete actual cast receipt differs
+
+======================================================================
+FAIL: test_no_end_no_recovery_or_clock_synthesis (__main__.SingleSevenTests.test_no_end_no_recovery_or_clock_synthesis)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1434/test_single7_assets.py", line 105, in test_no_end_no_recovery_or_clock_synthesis
+    u,b,r=casted(t,r);g.cast=a.cast_proof(t,u,b,r);g.observe(u,r)
+                             ~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1434/single7_assets.py", line 166, in cast_proof
+    require(receipt['status']=='confirmed' and equal(actual,receipt),'Complete actual cast receipt differs')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Complete actual cast receipt differs
+
+======================================================================
+FAIL: test_tail_natural_bd_and_no_recovery_rollback (__main__.SingleSevenTests.test_tail_natural_bd_and_no_recovery_rollback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1434/test_single7_assets.py", line 112, in test_tail_natural_bd_and_no_recovery_rollback
+    g,s,r=chain();append(s,r,b'\xbd\x03\x0b\x06\x00');s['world']['player']['stats'][11]=6
+          ~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1434/test_single7_assets.py", line 71, in chain
+    u,b,r=casted(t,r);g.cast=a.cast_proof(t,u,b,r);g.observe(u,r)
+                             ~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1434/single7_assets.py", line 166, in cast_proof
+    require(receipt['status']=='confirmed' and equal(actual,receipt),'Complete actual cast receipt differs')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Complete actual cast receipt differs
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.617s
+
+FAILED (failures=3)

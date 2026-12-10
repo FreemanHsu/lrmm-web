@@ -1,0 +1,21 @@
+test_actual872_complete_entry (test_single7_assets.SingleSevenTests.test_actual872_complete_entry) ... ok
+test_full_http_sequence_and_double_99 (test_single7_assets.SingleSevenTests.test_full_http_sequence_and_double_99) ... ok
+test_full_protected_assets (test_single7_assets.SingleSevenTests.test_full_protected_assets) ... ok
+test_generation_and_current_receipt_binding (test_single7_assets.SingleSevenTests.test_generation_and_current_receipt_binding) ... ok
+test_heartbeat_writes_and_bound (test_single7_assets.SingleSevenTests.test_heartbeat_writes_and_bound) ... ok
+test_inputs_unchanged (test_single7_assets.SingleSevenTests.test_inputs_unchanged) ... ok
+test_missing_evidence_and_unknown_receipts (test_single7_assets.SingleSevenTests.test_missing_evidence_and_unknown_receipts) ... ok
+test_models_complete_chain_and_recovery (test_single7_assets.SingleSevenTests.test_models_complete_chain_and_recovery) ... ok
+test_no_end_no_recovery_or_clock_synthesis (test_single7_assets.SingleSevenTests.test_no_end_no_recovery_or_clock_synthesis) ... ok
+test_raw_mp_wrong_debit_and_foreign_effect_stop (test_single7_assets.SingleSevenTests.test_raw_mp_wrong_debit_and_foreign_effect_stop) ... ok
+test_request_prefix_and_cancel_replay_rejected (test_single7_assets.SingleSevenTests.test_request_prefix_and_cancel_replay_rejected) ... ok
+test_tail_natural_bd_and_no_recovery_rollback (test_single7_assets.SingleSevenTests.test_tail_natural_bd_and_no_recovery_rollback) ... ok
+test_unknown_or_duplicate_raw_and_wrong_epoch (test_single7_assets.SingleSevenTests.test_unknown_or_duplicate_raw_and_wrong_epoch) ... ok
+test_actual_models_complete_synthetic_chain (test_single7_live_driver.SingleSevenFlowTests.test_actual_models_complete_synthetic_chain) ... ok
+test_exact_http_budget_and_raw_lines (test_single7_live_driver.SingleSevenFlowTests.test_exact_http_budget_and_raw_lines) ... ok
+test_missing_or_unknown_evidence_stops_followup (test_single7_live_driver.SingleSevenFlowTests.test_missing_or_unknown_evidence_stops_followup) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 2.708s
+
+OK

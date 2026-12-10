@@ -1,0 +1,6 @@
+{
+  "tests/browser/single7_assets.py": "f8c486843708678910ef3e16eb6f8dd8e66c7bd33aa886f1d0fc3607bab5987d",
+  "tests/browser/test_self_effect_family_live.py": "62bed978705a847d5d8e249d510ef6be67480ee88112dcc3bc78f8b1bd88b2e6",
+  "tests/unit/test_single7_assets.py": "309980fb36ebbbf428eb7e98aa6b6844bbffd7ea240e274c85fb46c58b69d74d",
+  "tests/unit/test_single7_live_driver.py": "4a3c4e6c0ff3a9731a6d158041ee2f8fc55385e016e71bd1693d9c32acaaa07e"
+}

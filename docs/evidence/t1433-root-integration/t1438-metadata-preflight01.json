@@ -1,0 +1,102 @@
+{
+  "status": "bounded_metadata_observed",
+  "offset": 922029085,
+  "end": 938744593,
+  "sha256": "dce7bdf707ab1a5d0152d603751c20a141fff68c152f343c9826dcc9fe5ef054",
+  "entries_and_names": [
+    {
+      "id": 450,
+      "type": "nickname",
+      "epoch": 866,
+      "nickname": 19
+    },
+    {
+      "id": 454,
+      "type": "entry",
+      "epoch": 866,
+      "map": "057",
+      "entity_id": 22
+    },
+    {
+      "id": 577,
+      "type": "nickname",
+      "epoch": 868,
+      "nickname": 1
+    },
+    {
+      "id": 581,
+      "type": "entry",
+      "epoch": 868,
+      "map": "111",
+      "entity_id": 22
+    },
+    {
+      "id": 624,
+      "type": "nickname",
+      "epoch": 869,
+      "nickname": 1
+    },
+    {
+      "id": 627,
+      "type": "entry",
+      "epoch": 869,
+      "map": "057",
+      "entity_id": 22
+    },
+    {
+      "id": 728,
+      "type": "nickname",
+      "epoch": 871,
+      "nickname": 1
+    },
+    {
+      "id": 732,
+      "type": "entry",
+      "epoch": 871,
+      "map": "057",
+      "entity_id": 22
+    },
+    {
+      "id": 876,
+      "type": "nickname",
+      "epoch": 872,
+      "nickname": 1
+    },
+    {
+      "id": 880,
+      "type": "entry",
+      "epoch": 872,
+      "map": "057",
+      "entity_id": 22
+    }
+  ],
+  "scope": "Bounded own gateway metadata since866; every later entry is actual slot2. External client exclusion additionally requires root ownership and fresh guest/host checks.",
+  "complete_snapshot_identities": [
+    {
+      "epoch": 866,
+      "name": "arlen1707",
+      "map": "057"
+    },
+    {
+      "epoch": 868,
+      "name": "1707120702",
+      "map": "111"
+    },
+    {
+      "epoch": 869,
+      "name": "1707120702",
+      "map": "057"
+    },
+    {
+      "epoch": 871,
+      "name": "1707120702",
+      "map": "057"
+    },
+    {
+      "epoch": 872,
+      "name": "1707120702",
+      "map": "057"
+    }
+  ],
+  "no_intervening_local_slot0_entry_observed": true
+}

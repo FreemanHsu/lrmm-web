@@ -1,0 +1,22 @@
+test_actual_proofs_bind_owner_skill_and_adjacent_bd_cost (original_tests.ExistingFamilyTests.test_actual_proofs_bind_owner_skill_and_adjacent_bd_cost) ... ok
+test_argument_boundary_is_offline_or_explicit_fresh_root_scenario (original_tests.ExistingFamilyTests.test_argument_boundary_is_offline_or_explicit_fresh_root_scenario) ... ok
+test_bounded_known_timers_not_blanket_duration_ignore (original_tests.ExistingFamilyTests.test_bounded_known_timers_not_blanket_duration_ignore) ... ok
+test_fresh_capability_full_assets_and_no_history_mp (original_tests.ExistingFamilyTests.test_fresh_capability_full_assets_and_no_history_mp) ... ok
+test_full66_recovery_requires_current_owner_and_empty_effects (original_tests.ExistingFamilyTests.test_full66_recovery_requires_current_owner_and_empty_effects) ... ok
+test_http_budget_exact_nine_and_no_replay_or_unrelated_action (original_tests.ExistingFamilyTests.test_http_budget_exact_nine_and_no_replay_or_unrelated_action) ... ok
+test_original_functions_ast_preserved (original_tests.ExistingFamilyTests.test_original_functions_ast_preserved) ... ok
+test_owner_only_one_reviewed_mp_cost_and_no_other_stats_exception (original_tests.ExistingFamilyTests.test_owner_only_one_reviewed_mp_cost_and_no_other_stats_exception) ... ok
+test_party_compares_each_fresh_cell_without_new_formation_rule (original_tests.ExistingFamilyTests.test_party_compares_each_fresh_cell_without_new_formation_rule) ... ok
+test_same_epoch_vitals_cannot_lose_gains_and_cross_epoch_is_explicit (original_tests.ExistingFamilyTests.test_same_epoch_vitals_cannot_lose_gains_and_cross_epoch_is_explicit) ... ok
+test_empty_heartbeat_can_advance_without_allowing_business_writes (original_tests.StageTests.test_empty_heartbeat_can_advance_without_allowing_business_writes) ... ok
+test_exact_stage_counts_and_new_epoch_zero_business_budget (original_tests.StageTests.test_exact_stage_counts_and_new_epoch_zero_business_budget) ... ok
+test_extra_source_changes_block_dispatch_but_keep_owned_logout (original_tests.StageTests.test_extra_source_changes_block_dispatch_but_keep_owned_logout) ... ok
+test_fresh_source_and_complete_non_target_assets_are_required (original_tests.StageTests.test_fresh_source_and_complete_non_target_assets_are_required) ... ok
+test_only_current_epoch_owner_real45_ends_effect (original_tests.StageTests.test_only_current_epoch_owner_real45_ends_effect) ... ok
+test_only_reviewed_sp_upgrade_and_optional_source_delete_are_allowed (original_tests.StageTests.test_only_reviewed_sp_upgrade_and_optional_source_delete_are_allowed) ... ok
+test_unexpected_epoch_stops_even_with_complete_recovered_assets (original_tests.StageTests.test_unexpected_epoch_stops_even_with_complete_recovered_assets) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.476s
+
+OK

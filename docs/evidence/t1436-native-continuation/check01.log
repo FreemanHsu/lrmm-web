@@ -1,0 +1,132 @@
+test_actual_packets_not_mocked_missing68_wrong_stat_and_business (__main__.Checks.test_actual_packets_not_mocked_missing68_wrong_stat_and_business) ... ERROR
+test_new_w1_zero_business_only_and_real_close (__main__.Checks.test_new_w1_zero_business_only_and_real_close) ... ERROR
+test_no_natural_gate_and_abnormal_close_and_expired (__main__.Checks.test_no_natural_gate_and_abnormal_close_and_expired) ... ERROR
+test_real866_tail_and_old_entry_unchanged (__main__.Checks.test_real866_tail_and_old_entry_unchanged) ... ok
+test_synthetic_new_three_entry_long_wall_true_assets (__main__.Checks.test_synthetic_new_three_entry_long_wall_true_assets) ... ERROR
+test_time1_must_not_use_long_offline_wall (__main__.Checks.test_time1_must_not_use_long_offline_wall) ... ERROR
+test_true_observer_synthetic_AB_natural_gate (__main__.Checks.test_true_observer_synthetic_AB_natural_gate) ... ERROR
+test_zero_or_one_native_never_fabricated_AB (__main__.Checks.test_zero_or_one_native_never_fabricated_AB) ... ERROR
+
+======================================================================
+ERROR: test_actual_packets_not_mocked_missing68_wrong_stat_and_business (__main__.Checks.test_actual_packets_not_mocked_missing68_wrong_stat_and_business)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1436/check.py", line 104, in test_actual_packets_not_mocked_missing68_wrong_stat_and_business
+    s,rows,start,end=new_fixture()
+                     ~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1436/check.py", line 45, in new_fixture
+    for i,row in enumerate(m.g.preparation_frames(rr,900,s['world']['player']['entity_id']),1):life.apply(bytes.fromhex(row['data']),900,i)
+                                                                                               ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/pet_lifecycle.py", line 173, in apply
+    raise ValueError('Unknown pet stats source')
+ValueError: Unknown pet stats source
+
+======================================================================
+ERROR: test_new_w1_zero_business_only_and_real_close (__main__.Checks.test_new_w1_zero_business_only_and_real_close)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1436/check.py", line 117, in test_new_w1_zero_business_only_and_real_close
+    r,rr=w1_fixture();s=m.seal_w1(encodejson(r),encoderows(rr));self.assertEqual(s['summons'],0);self.assertFalse(s['recall_permitted'])
+         ~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1436/check.py", line 54, in w1_fixture
+    s,rr,start,fclock=new_fixture();last=deepcopy(s);last['bridge_ms']+=200
+                      ~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1436/check.py", line 45, in new_fixture
+    for i,row in enumerate(m.g.preparation_frames(rr,900,s['world']['player']['entity_id']),1):life.apply(bytes.fromhex(row['data']),900,i)
+                                                                                               ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/pet_lifecycle.py", line 173, in apply
+    raise ValueError('Unknown pet stats source')
+ValueError: Unknown pet stats source
+
+======================================================================
+ERROR: test_no_natural_gate_and_abnormal_close_and_expired (__main__.Checks.test_no_natural_gate_and_abnormal_close_and_expired)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1436/check.py", line 130, in test_no_natural_gate_and_abnormal_close_and_expired
+    r,rr,j,p,c,n=native_fixture()
+                 ~~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1436/check.py", line 62, in native_fixture
+    r,rr=w1_fixture();w1=m.seal_w1(encodejson(r),encoderows(rr));anchor=w1['clock_start'];offset=anchor['monotonic_ms']
+         ~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1436/check.py", line 54, in w1_fixture
+    s,rr,start,fclock=new_fixture();last=deepcopy(s);last['bridge_ms']+=200
+                      ~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1436/check.py", line 45, in new_fixture
+    for i,row in enumerate(m.g.preparation_frames(rr,900,s['world']['player']['entity_id']),1):life.apply(bytes.fromhex(row['data']),900,i)
+                                                                                               ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/pet_lifecycle.py", line 173, in apply
+    raise ValueError('Unknown pet stats source')
+ValueError: Unknown pet stats source
+
+======================================================================
+ERROR: test_synthetic_new_three_entry_long_wall_true_assets (__main__.Checks.test_synthetic_new_three_entry_long_wall_true_assets)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1436/check.py", line 98, in test_synthetic_new_three_entry_long_wall_true_assets
+    s,rows,start,end=new_fixture();old=deepcopy((s,rows));p=m.historical_fresh(s,rows,current_start=start,current_fresh=end)
+                     ~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1436/check.py", line 45, in new_fixture
+    for i,row in enumerate(m.g.preparation_frames(rr,900,s['world']['player']['entity_id']),1):life.apply(bytes.fromhex(row['data']),900,i)
+                                                                                               ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/pet_lifecycle.py", line 173, in apply
+    raise ValueError('Unknown pet stats source')
+ValueError: Unknown pet stats source
+
+======================================================================
+ERROR: test_time1_must_not_use_long_offline_wall (__main__.Checks.test_time1_must_not_use_long_offline_wall)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1436/check.py", line 110, in test_time1_must_not_use_long_offline_wall
+    s,rows,start,end=new_fixture();s['world']['inventory']['equipment']['1']['duration']-=1000
+                     ~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1436/check.py", line 45, in new_fixture
+    for i,row in enumerate(m.g.preparation_frames(rr,900,s['world']['player']['entity_id']),1):life.apply(bytes.fromhex(row['data']),900,i)
+                                                                                               ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/pet_lifecycle.py", line 173, in apply
+    raise ValueError('Unknown pet stats source')
+ValueError: Unknown pet stats source
+
+======================================================================
+ERROR: test_true_observer_synthetic_AB_natural_gate (__main__.Checks.test_true_observer_synthetic_AB_natural_gate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1436/check.py", line 122, in test_true_observer_synthetic_AB_natural_gate
+    r,rr,j,p,c,n=native_fixture();orig=deepcopy((r,rr,j,p,c,n));b=m.recall_boundary(encodejson(r),encoderows(rr),encoderows(j),p,c,now=n)
+                 ~~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1436/check.py", line 62, in native_fixture
+    r,rr=w1_fixture();w1=m.seal_w1(encodejson(r),encoderows(rr));anchor=w1['clock_start'];offset=anchor['monotonic_ms']
+         ~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1436/check.py", line 54, in w1_fixture
+    s,rr,start,fclock=new_fixture();last=deepcopy(s);last['bridge_ms']+=200
+                      ~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1436/check.py", line 45, in new_fixture
+    for i,row in enumerate(m.g.preparation_frames(rr,900,s['world']['player']['entity_id']),1):life.apply(bytes.fromhex(row['data']),900,i)
+                                                                                               ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/pet_lifecycle.py", line 173, in apply
+    raise ValueError('Unknown pet stats source')
+ValueError: Unknown pet stats source
+
+======================================================================
+ERROR: test_zero_or_one_native_never_fabricated_AB (__main__.Checks.test_zero_or_one_native_never_fabricated_AB)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1436/check.py", line 125, in test_zero_or_one_native_never_fabricated_AB
+    r,rr,j,p,c,n=native_fixture();zero=[j[0],dict(j[-1],connections=0,connections_completed=0)]
+                 ~~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1436/check.py", line 62, in native_fixture
+    r,rr=w1_fixture();w1=m.seal_w1(encodejson(r),encoderows(rr));anchor=w1['clock_start'];offset=anchor['monotonic_ms']
+         ~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1436/check.py", line 54, in w1_fixture
+    s,rr,start,fclock=new_fixture();last=deepcopy(s);last['bridge_ms']+=200
+                      ~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1436/check.py", line 45, in new_fixture
+    for i,row in enumerate(m.g.preparation_frames(rr,900,s['world']['player']['entity_id']),1):life.apply(bytes.fromhex(row['data']),900,i)
+                                                                                               ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/pet_lifecycle.py", line 173, in apply
+    raise ValueError('Unknown pet stats source')
+ValueError: Unknown pet stats source
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.427s
+
+FAILED (errors=7)

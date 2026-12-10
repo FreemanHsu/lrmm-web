@@ -1,0 +1,6 @@
+{
+  "root_integrated_driver_matches_candidate": true,
+  "root_integrated_driver_test_matches_candidate": true,
+  "original_definitions_unchanged": 41,
+  "root_fixture_change": "Parent separately changed T1434 test historical input to committed gzip archive; local frozen dependency remains original"
+}

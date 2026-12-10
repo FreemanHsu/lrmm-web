@@ -1,0 +1,13 @@
+# T1435 · root外壳有限接口审查
+
+最终已审 `var/t1433_single7.py` SHA `64fc55d5446064d7ab57318121bff8459cc0aa0e42e5a0ae3d37d2dbd21c486f`。只读AST/文本与隔离snapshot方法；未import该wrapper、old root模块、attest/main/prepare/execute/credentials。没有现场动作。
+
+发现并已由root修正一项：原snapshot在allocation/cast result进入时先exact/proof/asset_gate，最后才保存完整快照，partial/conflict会令driver要求的“先保留原候选”失效。修后这两个分支先 `AuthBase.snapshot(label+'_candidate_unvalidated',s)`，再校验，只有成功才另存原label。四个纯方法用例覆盖两个label各成功/失败：失败只保存unvalidated，成功保存两者，未将candidate当confirmed。原稿未单独落副本，发现依据是当时工具原文；不声称有原稿SHA。修后完整副本root-wrapper-reviewed.py保留。
+
+其余新接口核同：继承旧LearningOwned.state/close与AuthBase认证；fresh_entry/recovered分别调用原fresh/post_resync认证边界与anchor，业务snapshot与run_single7标签一致。asset_gate继承方法实际调用新SingleSevenAssets.observe并传原requests；allocation/cast显式赋proof后重证。两次prewrite（arm和实际dispatch）核当前完整资产、来源/lease、精确body/UUID/当前MP与已确认阶段，未知不续做；API仅一个allocate、一个cast、结束后一个resync。resync须root资产原包重证结束、真实known_absent5及空effect，不能只由driver布尔通过。
+
+AuthBase.guard保留recovery/resync_stages等预派发回滚，外层再保allocate_before/cast_before；进入continue_后不回滚may-send。正常退出继续Parent.close，自动恢复仅认领以清理，不恢复业务。旧父类learning_result_7/learn_before门不会被新snapshot/prewrite调用。相同root选择slot2与当前原角色沿原认证；未发现新递归或漏用旧技能3/7学习API。
+
+sources现包含COUNTER_EXTRA/DYE_EXTRA、实际新helper/unit和driver SINGLE7_EXTRA；其余gateway/web由source_hashes自动包含。精确三原配置/前件pins及OFFLINE_REFERENCE仍由root生成/冻结，不能把尚无pins当当前已验证现场；本报告未执行任何preflight或来源attestation。前置正常保存、独审、released状态已在prior_reference门中，最终pins须真实覆盖该函数读的全部证据；本轮不重复保存独审。
+
+限制：这是接口/有限控制流审查，并非完整认证或全根外壳运行验收。root_check.py仅编译snapshot单方法，用假的proof抛错验证保存次序，正常UI/游戏没运行。root-check-01.log首轮4例通过；旧原业务报告与实现未被本agent改写。

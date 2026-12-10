@@ -1,0 +1,45 @@
+.....E..E.
+======================================================================
+ERROR: test_models_complete_chain_and_recovery (__main__.SingleSevenTests.test_models_complete_chain_and_recovery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1434/test_single7_assets.py", line 80, in test_models_complete_chain_and_recovery
+    g,s,r=chain();new,r=recovered(s,r);p=g.observe(new,r)
+                                         ~~~~~~~~~^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1434/single7_assets.py", line 226, in observe
+    _protect(tail,state,cross=True)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1434/single7_assets.py", line 119, in _protect
+    if cross:require(c.matches_transfer_record(bytes.fromhex(p['record_hex']),bytes.fromhex(q['record_hex'])),'Recovery pet raw differs outside96..99')
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/storage_pet.py", line 60, in matches_transfer_record
+    decode_storage_pet(source_hex)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/storage_pet.py", line 25, in decode_storage_pet
+    raise ValueError('Invalid storage pet record hex')
+ValueError: Invalid storage pet record hex
+
+======================================================================
+ERROR: test_tail_natural_bd_and_no_recovery_rollback (__main__.SingleSevenTests.test_tail_natural_bd_and_no_recovery_rollback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1434/test_single7_assets.py", line 113, in test_tail_natural_bd_and_no_recovery_rollback
+    new,raw=recovered(s,r);self.assertTrue(g.observe(new,raw)['recovered'])
+                                           ~~~~~~~~~^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1434/single7_assets.py", line 226, in observe
+    _protect(tail,state,cross=True)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1434/single7_assets.py", line 119, in _protect
+    if cross:require(c.matches_transfer_record(bytes.fromhex(p['record_hex']),bytes.fromhex(q['record_hex'])),'Recovery pet raw differs outside96..99')
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/storage_pet.py", line 60, in matches_transfer_record
+    decode_storage_pet(source_hex)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/storage_pet.py", line 25, in decode_storage_pet
+    raise ValueError('Invalid storage pet record hex')
+ValueError: Invalid storage pet record hex
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.894s
+
+FAILED (errors=2)
