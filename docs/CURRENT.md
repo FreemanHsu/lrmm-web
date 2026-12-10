@@ -40,6 +40,6 @@ T1098仅接续剩余caster：771原67为610/51，随后原BD54先于fresh快照�
 
 ## 工作树与恢复材料
 
-T1104已清理T1087/T1088/T1090/T1096四棵已验收集成树及精确旧分支：六commit逐patch-id等价，50件产物全部归档、四bundle及先决对象核验成功；解除附件后bundle SHA不变且仍verify。T1100原failed保留，274缓存仅移除树内可重建副本，主库缓存不动。T1103也已在实际验收后按相同流程归档4件原产物、逐patch-id/恢复bundle核验并清理；旧树附件已全部解除并保留恢复材料。T1111/T1112/T1113三树已逐提交patch-id核等价、23产物归档、三恢复bundle核验后非强制清理及解除附件，解除后三bundle SHA不变且仍verify；当前活跃T1114流程树基线be87d0ac，已附且只做离线实现；C7原研究已归档evidence/t1108与t1109。恢复映射仍在var/milestone-archives对应任务及evidence/t1104-cleanup。
+T1104已清理T1087/T1088/T1090/T1096四棵已验收集成树及精确旧分支：六commit逐patch-id等价，50件产物全部归档、四bundle及先决对象核验成功；解除附件后bundle SHA不变且仍verify。T1100原failed保留，274缓存仅移除树内可重建副本，主库缓存不动。T1103也已在实际验收后按相同流程归档4件原产物、逐patch-id/恢复bundle核验并清理；旧树附件已全部解除并保留恢复材料。T1111/T1112/T1113三树已逐提交patch-id核等价、23产物归档、三恢复bundle核验后非强制清理及解除附件，解除后三bundle SHA不变且仍verify；T1114/T1122/T1124在本次有限验收后也已清理：四提交patch-id等价、23独有产物归档，三恢复bundle及main先决对象验证；T1114旧d777文案提交额外打包且archive ref保留。三附件已解除，解除后bundle SHA不变且仍verify，当前仅主库工作树；证据见evidence/t1125-cleanup。C7原研究已归档evidence/t1108与t1109。恢复映射仍在var/milestone-archives对应任务及evidence/t1104-cleanup。
 
 T1080八树、T1092三树、T1065/T1069资源树已按完整归档/逐SHA/bundle验证清理，证据分别在evidence与var/milestone-archives。侧聊所列T948…T970的16旧附件已fresh核无残留、目录不存在、恢复bundle全部verify成功；恢复材料/映射仍保留。附件清理不影响原持续目标或服务。

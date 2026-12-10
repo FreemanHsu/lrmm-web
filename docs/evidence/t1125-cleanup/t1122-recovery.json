@@ -1,0 +1,44 @@
+{
+  "task": "t1122",
+  "path": "/Users/jun/.codex/worktrees/t1122/lrmm-web",
+  "branch": "refs/heads/codex/t1122-bulk-http-body",
+  "head": "2b9842e01fd82dc13ec622ebc90d4e73b84cb774",
+  "commits": [
+    {
+      "original": "2b9842e01fd82dc13ec622ebc90d4e73b84cb774",
+      "integrated": "9f74c741ce47468e8095ef6b15d8a6cd5bc59596",
+      "patch_id": "d7d30f1ded44d64bbb91a11a47e6746ae7401ebc"
+    }
+  ],
+  "artifacts": [
+    {
+      "source": "/Users/jun/.codex/worktrees/t1122/lrmm-web/var/t1122/after-fix.log",
+      "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1122/files/var/t1122/after-fix.log",
+      "sha256": "814efd4475f789cd4a33aa7d87e2c49a623159316a346cfd86027f934b5e9cec"
+    },
+    {
+      "source": "/Users/jun/.codex/worktrees/t1122/lrmm-web/var/t1122/before-fix.log",
+      "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1122/files/var/t1122/before-fix.log",
+      "sha256": "5bae0cfeee63ec4af24876bf05df99e43bef6c132ce851856bb12ad0833a94f0"
+    },
+    {
+      "source": "/Users/jun/.codex/worktrees/t1122/lrmm-web/var/t1122/proof.json",
+      "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1122/files/var/t1122/proof.json",
+      "sha256": "61a0f561fbbeadb3878b7ca87d91f19d01b47bc176c63051a2337118d94a404e"
+    },
+    {
+      "source": "/Users/jun/.codex/worktrees/t1122/lrmm-web/var/t1122/sha256.json",
+      "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1122/files/var/t1122/sha256.json",
+      "sha256": "88489e3eb118fb9329c04cb5537bdbb00fca6560b97a4bcdec6704779635b64e"
+    }
+  ],
+  "bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1122/delivery.bundle",
+  "bundle_sha256": "30de9c45f925c011f998bf86441ef02cbe9e729618c5fb534433c48f97fdcaf4",
+  "heads": "2b9842e01fd82dc13ec622ebc90d4e73b84cb774 refs/heads/codex/t1122-bulk-http-body",
+  "retained_extra_refs": [],
+  "prerequisites": [
+    "fff00b28b6b3086b2eac490d216c4944caca18a4"
+  ],
+  "retained_by": "3102aa52ec07f9e3deedbb37fb7e7b39aad91e5f",
+  "verified_before": true
+}
