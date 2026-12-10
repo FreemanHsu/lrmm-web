@@ -1,0 +1,52 @@
+{
+  "scope": "bounded existing anchors only; not full T1255 re-audit",
+  "original_status": "failed",
+  "root_audit_status": "root_synergy_upgrade_verified",
+  "last_complete_epoch": 819,
+  "map": "057",
+  "cell": [
+    94,
+    107
+  ],
+  "full_snapshot_hp": 38331,
+  "tail_hp_floor": 38397,
+  "tail_is_not_complete_snapshot": true,
+  "protected_201": {
+    "19": {
+      "slot": 19,
+      "item": 201,
+      "count": 1,
+      "option": 2,
+      "option_level": 1,
+      "duration": 0,
+      "synergy": 0,
+      "synergy_level": 0
+    },
+    "20": {
+      "slot": 20,
+      "item": 201,
+      "count": 1,
+      "option": 4,
+      "option_level": 1,
+      "duration": 0,
+      "synergy": 0,
+      "synergy_level": 0
+    }
+  },
+  "selected_save_complete": true,
+  "timer_formula_comparison": {
+    "actual_T1255_snapshot_gap_s": 16.938856,
+    "old_refined_limit_s": 21.938856,
+    "actual_type2_decrease": 19,
+    "would_exceed_refined_limit": false,
+    "synthetic_delayed_UI": {
+      "origin68_ms": 0,
+      "initial_snapshot_ms": 15000,
+      "recovery68_ms": 34000,
+      "recovery_snapshot_ms": 34500,
+      "decrease": 34,
+      "old_refined_limit": 24.5,
+      "raw68_ceil_plus1_limit": 35
+    }
+  }
+}

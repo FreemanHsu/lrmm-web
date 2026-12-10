@@ -1,0 +1,9 @@
+{
+  "docs/tasks/T1273-refined-strength-live-adaptation.md": "5f0df7cad0d804a4808d4efa5c2406840211d47c267107ca684f9bc43964f88a",
+  "var/t1273/REVIEW.md": "93512d6610a11ff227f4a97700cdb7fc79e0c18de073d5a86c0a515179aecf51",
+  "var/t1273/check_preparation.py": "6b2e1953dd3d307a0537ef8d3867f9713c74ab2b865e18205f34d46dfc334b9f",
+  "var/t1273/checks-01.log": "aa584794101c3e20ea6f05896cf8e8c5ca12600105bcc32182c9ae2b126906f5",
+  "var/t1273/checks-02.log": "d5e9ab59d114221d5f54deaf86842c822bfe78530b68d891ce02b38baf255b59",
+  "var/t1273/finite-observations.json": "e05426febe1085f63e76e1c47564e8cb704ecbe19513580ff6bf2c613ba2c817",
+  "var/t1273/source-index.json": "37b9717164822ebdf717df53bc68693c6da3073b384ecf9a184ca6c8e4683980"
+}

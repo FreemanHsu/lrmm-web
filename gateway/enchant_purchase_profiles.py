@@ -1,4 +1,4 @@
-"""Reviewed ordinary NPC generation for201/875/311/319/877; current9C owns availability/price.
+"""Reviewed ordinary NPC generation for201/875/311/319/876/877/878; current9C owns availability/price.
 T798/T1182 BuyItem/MakeNew; each profile cites its actual configuration evidence. No5910 sale grant.
 """
 import copy

@@ -1,0 +1,878 @@
+{
+  "tests/browser/test_equipment_enchant_live.py": {
+    "sha256": "b110a71ee132f735111bc9914fbb94b4ed40d3fd7a8d9b03e2dff7ece685f4df",
+    "definitions": {
+      "ordinary": {
+        "line": 45,
+        "end": 46
+      },
+      "reviewed_quote": {
+        "line": 49,
+        "end": 66
+      },
+      "raw_rows": {
+        "line": 69,
+        "end": 73
+      },
+      "raw_proofs": {
+        "line": 76,
+        "end": 107
+      },
+      "one_command": {
+        "line": 110,
+        "end": 115
+      },
+      "Flow": {
+        "line": 118,
+        "end": 415
+      },
+      "RandomFlow": {
+        "line": 418,
+        "end": 567
+      },
+      "OptionFlow": {
+        "line": 570,
+        "end": 639
+      },
+      "wear_choose": {
+        "line": 648,
+        "end": 667
+      },
+      "wear_assets": {
+        "line": 670,
+        "end": 691
+      },
+      "wear_raw": {
+        "line": 694,
+        "end": 753
+      },
+      "WearFlow": {
+        "line": 756,
+        "end": 904
+      },
+      "worn_resume_source": {
+        "line": 907,
+        "end": 930
+      },
+      "FinishWornFlow": {
+        "line": 933,
+        "end": 965
+      },
+      "wear_self_check": {
+        "line": 968,
+        "end": 979
+      },
+      "self_check": {
+        "line": 982,
+        "end": 1018
+      },
+      "random_self_check": {
+        "line": 1021,
+        "end": 1081
+      },
+      "option_self_check": {
+        "line": 1084,
+        "end": 1177
+      },
+      "main": {
+        "line": 1180,
+        "end": 1271
+      },
+      "fixed_refined_profile": {
+        "line": 1297,
+        "end": 1300
+      },
+      "refined_current": {
+        "line": 1303,
+        "end": 1328
+      },
+      "refined_selection": {
+        "line": 1331,
+        "end": 1361
+      },
+      "refined_entry_proof": {
+        "line": 1364,
+        "end": 1391
+      },
+      "_refined_assets": {
+        "line": 1394,
+        "end": 1397
+      },
+      "refined_interval": {
+        "line": 1400,
+        "end": 1405
+      },
+      "refined_enchant_proof": {
+        "line": 1408,
+        "end": 1449
+      },
+      "RefinedFlow": {
+        "line": 1452,
+        "end": 1842
+      },
+      "run_refined_acquisition": {
+        "line": 1845,
+        "end": 1866
+      },
+      "run_refined_prepared": {
+        "line": 1869,
+        "end": 1873
+      },
+      "SynergyFlow": {
+        "line": 1891,
+        "end": 2120
+      },
+      "run_synergy_upgrade": {
+        "line": 2123,
+        "end": 2126
+      },
+      "__init__": {
+        "line": 1753,
+        "end": 1755
+      },
+      "check": {
+        "line": 1756,
+        "end": 1761
+      },
+      "snap": {
+        "line": 1967,
+        "end": 1968
+      },
+      "wait": {
+        "line": 168,
+        "end": 171
+      },
+      "approach": {
+        "line": 1579,
+        "end": 1594
+      },
+      "close_shop": {
+        "line": 1641,
+        "end": 1644
+      },
+      "purchase_quote": {
+        "line": 1596,
+        "end": 1606
+      },
+      "existing_purchase_allowed": {
+        "line": 1608,
+        "end": 1613
+      },
+      "open_shop": {
+        "line": 1615,
+        "end": 1639
+      },
+      "open_bank": {
+        "line": 211,
+        "end": 233
+      },
+      "close_bank": {
+        "line": 235,
+        "end": 239
+      },
+      "cancel": {
+        "line": 1980,
+        "end": 1983
+      },
+      "result": {
+        "line": 1646,
+        "end": 1651
+      },
+      "prove": {
+        "line": 1653,
+        "end": 1685
+      },
+      "fund": {
+        "line": 265,
+        "end": 297
+      },
+      "buy": {
+        "line": 299,
+        "end": 334
+      },
+      "enchant": {
+        "line": 1781,
+        "end": 1801
+      },
+      "run": {
+        "line": 938,
+        "end": 965
+      },
+      "recover": {
+        "line": 2079,
+        "end": 2105
+      },
+      "target_before": {
+        "line": 769,
+        "end": 770
+      },
+      "target_slot_allowed": {
+        "line": 772,
+        "end": 773
+      },
+      "check_random_preview": {
+        "line": 775,
+        "end": 777
+      },
+      "postimage": {
+        "line": 779,
+        "end": 781
+      },
+      "enchant_random": {
+        "line": 783,
+        "end": 787
+      },
+      "fresh_target": {
+        "line": 578,
+        "end": 584
+      },
+      "claim": {
+        "line": 1930,
+        "end": 1938
+      },
+      "equipment": {
+        "line": 1998,
+        "end": 2034
+      },
+      "rows": {
+        "line": 1916,
+        "end": 1918
+      },
+      "time_limit": {
+        "line": 1481,
+        "end": 1483
+      },
+      "budget": {
+        "line": 1920,
+        "end": 1928
+      },
+      "boundary": {
+        "line": 1940,
+        "end": 1944
+      },
+      "context_of": {
+        "line": 1510,
+        "end": 1512
+      },
+      "initialize": {
+        "line": 1970,
+        "end": 1978
+      },
+      "completed": {
+        "line": 1985,
+        "end": 1996
+      },
+      "purchase": {
+        "line": 1687,
+        "end": 1701
+      },
+      "return_scroll": {
+        "line": 1703,
+        "end": 1740
+      },
+      "gate": {
+        "line": 1742,
+        "end": 1779
+      },
+      "finish": {
+        "line": 2107,
+        "end": 2120
+      },
+      "upgrade_once": {
+        "line": 2036,
+        "end": 2077
+      },
+      "operation": {
+        "line": 250,
+        "end": 250
+      },
+      "preview": {
+        "line": 271,
+        "end": 273
+      },
+      "delta": {
+        "line": 1060,
+        "end": 1062
+      },
+      "checked": {
+        "line": 1590,
+        "end": 1593
+      },
+      "Gate": {
+        "line": 1752,
+        "end": 1777
+      },
+      "validate_gate_arrival": {
+        "line": 1762,
+        "end": 1770
+      },
+      "raw_proof": {
+        "line": 1771,
+        "end": 1777
+      }
+    }
+  },
+  "tests/browser/refined_attack_assets.py": {
+    "sha256": "1002ed6b313f9d450eee14c9cd23216cf7019b47ea77dd0ad098db0137b4be8c",
+    "definitions": {
+      "equal": {
+        "line": 51,
+        "end": 59
+      },
+      "_integer": {
+        "line": 62,
+        "end": 64
+      },
+      "_stamp": {
+        "line": 67,
+        "end": 70
+      },
+      "_pocket": {
+        "line": 73,
+        "end": 74
+      },
+      "_gold": {
+        "line": 77,
+        "end": 78
+      },
+      "_unique": {
+        "line": 81,
+        "end": 84
+      },
+      "_ordinary_targets": {
+        "line": 87,
+        "end": 88
+      },
+      "_snapshot": {
+        "line": 90,
+        "end": 103
+      },
+      "_transaction": {
+        "line": 106,
+        "end": 198
+      },
+      "_normalize": {
+        "line": 201,
+        "end": 224
+      },
+      "_types": {
+        "line": 227,
+        "end": 234
+      },
+      "asset_observation": {
+        "line": 237,
+        "end": 338
+      }
+    }
+  },
+  "tests/browser/tree_handoff_flow.py": {
+    "sha256": "1d86d1b2f019ca8bfe54722370adf4f568c4825f86ebac1dd101496065296481",
+    "definitions": {
+      "asset_observation": {
+        "line": 41,
+        "end": 119
+      },
+      "gate_transition": {
+        "line": 122,
+        "end": 152
+      },
+      "receipt_proof": {
+        "line": 155,
+        "end": 183
+      },
+      "historical_receipt": {
+        "line": 186,
+        "end": 194
+      },
+      "HandoffFlow": {
+        "line": 197,
+        "end": 389
+      },
+      "run": {
+        "line": 303,
+        "end": 366
+      },
+      "__init__": {
+        "line": 198,
+        "end": 204
+      },
+      "boundary": {
+        "line": 206,
+        "end": 209
+      },
+      "check": {
+        "line": 211,
+        "end": 230
+      },
+      "validate_gate_arrival": {
+        "line": 232,
+        "end": 236
+      },
+      "raw_rows": {
+        "line": 238,
+        "end": 242
+      },
+      "module_ready": {
+        "line": 244,
+        "end": 248
+      },
+      "candidate": {
+        "line": 250,
+        "end": 260
+      },
+      "preview": {
+        "line": 262,
+        "end": 268
+      },
+      "recover": {
+        "line": 270,
+        "end": 289
+      },
+      "refresh": {
+        "line": 291,
+        "end": 301
+      },
+      "approach_tree": {
+        "line": 368,
+        "end": 389
+      }
+    }
+  },
+  "tests/browser/synergy_upgrade_assets.py": {
+    "sha256": "0bfb8dc994bfebea5641c9b990e1c3edb3fe13e04f85a96d234ce4e7eb8e2b82",
+    "definitions": {
+      "synergy_mode": {
+        "line": 48,
+        "end": 54
+      },
+      "_int": {
+        "line": 57,
+        "end": 59
+      },
+      "_clock": {
+        "line": 62,
+        "end": 65
+      },
+      "_state": {
+        "line": 68,
+        "end": 93
+      },
+      "synergy_selection": {
+        "line": 96,
+        "end": 107
+      },
+      "_interval": {
+        "line": 110,
+        "end": 115
+      },
+      "_bd": {
+        "line": 118,
+        "end": 124
+      },
+      "_put": {
+        "line": 127,
+        "end": 136
+      },
+      "_player_equal": {
+        "line": 139,
+        "end": 141
+      },
+      "synergy_equipment_proof": {
+        "line": 144,
+        "end": 182
+      },
+      "synergy_upgrade_proof": {
+        "line": 185,
+        "end": 216
+      },
+      "_normalize": {
+        "line": 219,
+        "end": 235
+      },
+      "_owner_segment": {
+        "line": 238,
+        "end": 296
+      },
+      "_timer_sample": {
+        "line": 299,
+        "end": 321
+      },
+      "synergy_asset_observation": {
+        "line": 324,
+        "end": 412
+      },
+      "types": {
+        "line": 371,
+        "end": 378
+      }
+    }
+  },
+  "tests/unit/test_refined_evasion_assets.py": {
+    "sha256": "fc173c7266a3b0e720141fddf10d7cd4e4983bcbc90480fa250c9bf88ed593af",
+    "definitions": {
+      "initial": {
+        "line": 20,
+        "end": 25
+      },
+      "purchase": {
+        "line": 28,
+        "end": 48
+      },
+      "acquired": {
+        "line": 51,
+        "end": 55
+      },
+      "prepared": {
+        "line": 58,
+        "end": 64
+      },
+      "enchant": {
+        "line": 67,
+        "end": 81
+      },
+      "check": {
+        "line": 84,
+        "end": 85
+      },
+      "EvasionAssetsTests": {
+        "line": 88,
+        "end": 280
+      },
+      "test_explicit_modes_and_fixed_profile_only_old_default_preserved": {
+        "line": 89,
+        "end": 104
+      },
+      "test_real_two_purchase_models_dynamic_first_empty_and_all_old_records": {
+        "line": 106,
+        "end": 126
+      },
+      "test_prepared_unique_ordinary_target_ignores_protected_enhanced201": {
+        "line": 128,
+        "end": 139
+      },
+      "test_sources_existing_partial_or_ambiguous_do_not_select_a_mode": {
+        "line": 141,
+        "end": 152
+      },
+      "test_purchase_order_duplicate_ids_and_extra_business_rejected": {
+        "line": 154,
+        "end": 166
+      },
+      "test_forged_purchase_receipt_quote_slot_and_gp_rejected": {
+        "line": 168,
+        "end": 184
+      },
+      "test_old201_876_8593_whole_records_and_hidden_intermediate_unchanged": {
+        "line": 186,
+        "end": 194
+      },
+      "test_t1174_complete_late_preimages_for_both_purchases_and_enchant": {
+        "line": 196,
+        "end": 211
+      },
+      "test_unreceipted_partial_new_entry_and_wrong_enchant_cannot_normalize": {
+        "line": 213,
+        "end": 224
+      },
+      "test_timers_original_cumulative_clock_and_rebound_still_strict": {
+        "line": 226,
+        "end": 237
+      },
+      "test_full_pets_skills_effects_and_same_entry_raw_remain_protected": {
+        "line": 239,
+        "end": 253
+      },
+      "test_recovered_pet_packet_local_bytes_only_and_prepared_budget_type": {
+        "line": 255,
+        "end": 267
+      },
+      "test_window_movement_and_acquisition_resync_bounds": {
+        "line": 269,
+        "end": 280
+      }
+    }
+  },
+  "tests/unit/test_refined_evasion_live.py": {
+    "sha256": "08e842a0dea8544c15ccded76a917a3043b24ecd8a14f2b13c6f134c8247813e",
+    "definitions": {
+      "fresh": {
+        "line": 22,
+        "end": 35
+      },
+      "transact": {
+        "line": 38,
+        "end": 54
+      },
+      "Locator": {
+        "line": 57,
+        "end": 58
+      },
+      "Page": {
+        "line": 61,
+        "end": 62
+      },
+      "Owned": {
+        "line": 65,
+        "end": 99
+      },
+      "EvasionLiveTests": {
+        "line": 102,
+        "end": 219
+      },
+      "fill": {
+        "line": 58,
+        "end": 58
+      },
+      "locator": {
+        "line": 62,
+        "end": 62
+      },
+      "__init__": {
+        "line": 66,
+        "end": 68
+      },
+      "click": {
+        "line": 69,
+        "end": 99
+      },
+      "stack": {
+        "line": 103,
+        "end": 109
+      },
+      "test_selection_ordinary_target_among_enhanced_and_exact_prefixes": {
+        "line": 111,
+        "end": 127
+      },
+      "test_actual_enchant_model_proofs_count1_multi_and_bad_result_or_option": {
+        "line": 129,
+        "end": 141
+      },
+      "test_whole_two_purchase_normal_ui_and_real_asset_helper": {
+        "line": 143,
+        "end": 155
+      },
+      "test_whole_prepared_cancel_refresh_one_recovery_and_protected_records": {
+        "line": 157,
+        "end": 166
+      },
+      "test_catalog_nonselected_change_missing_be_and_root_rejection_stop": {
+        "line": 168,
+        "end": 176
+      },
+      "test_fresh_existing_partial_source_wrong_map_money_capacity_stop_zero_post": {
+        "line": 178,
+        "end": 187
+      },
+      "test_mode_budgets_forbid_travel_cast_purchase_overflow_and_timeout": {
+        "line": 189,
+        "end": 210
+      },
+      "test_unknown_cast_or_effect_change_does_not_resync_or_ignore_assets": {
+        "line": 212,
+        "end": 219
+      }
+    }
+  },
+  "docs/tasks/T1196-refined-evasion-live-contract.md": {
+    "sha256": "5cf8de08ce8d4b796f49601c61f2d98a6a40d046bafd4a28d07aca002230e382"
+  },
+  "docs/tasks/T1197-refined-evasion-assets.md": {
+    "sha256": "bb2f4917d220a7de17d41045f77d50fae9cf4a5fb2d3580ae2ca36be1cd1c7c3"
+  },
+  "docs/tasks/T1198-refined-evasion-live.md": {
+    "sha256": "1b1dd485d36cace58220631990d194c10c40047c533dc9965169712d53343b57"
+  },
+  "docs/tasks/T1265-blessed-selected-save.md": {
+    "sha256": "b9a132d588888000d50f16c76479d0f943aef914a687b24cd23c8f03c9335bed"
+  },
+  "docs/tasks/T1269-refined-strength-current-config.md": {
+    "sha256": "4744d39b881c50584315cebba8042d8120335e005c1af54543e668613e420dd7"
+  },
+  "var/t1255-actual01/report.json": {
+    "sha256": "3180a49cb1dc302b8b17f78028fe5d1e833e40a1a486e5b6276f3500b0a3d813"
+  },
+  "var/t1255-actual01/packets.ndjson": {
+    "sha256": "d22b5ee2e1af0854f87b4ddaf779a1537511c67c8f3a75f563998344652498bb"
+  },
+  "var/t1255-actual01/root-audit.json": {
+    "sha256": "47691fe1d517e5abcc9a119cde5f1f451c16e95f922f216eee0e7ffad53c3d18"
+  },
+  "var/t1255_root_runner.py": {
+    "sha256": "38c7775878a9a706d22d510b989f3f921b1af26ff6143fa9f03fbd45ed4d4824",
+    "definitions": {
+      "module": {
+        "line": 10,
+        "end": 11
+      },
+      "config": {
+        "line": 27,
+        "end": 31
+      },
+      "sources": {
+        "line": 32,
+        "end": 37
+      },
+      "attest": {
+        "line": 38,
+        "end": 46
+      },
+      "predecessor": {
+        "line": 47,
+        "end": 60
+      },
+      "cross_fresh": {
+        "line": 61,
+        "end": 81
+      },
+      "build_session": {
+        "line": 83,
+        "end": 193
+      },
+      "main": {
+        "line": 195,
+        "end": 246
+      },
+      "SynergyOwned": {
+        "line": 88,
+        "end": 192
+      },
+      "__init__": {
+        "line": 89,
+        "end": 92
+      },
+      "rows": {
+        "line": 93,
+        "end": 93
+      },
+      "anchor": {
+        "line": 94,
+        "end": 96
+      },
+      "state": {
+        "line": 97,
+        "end": 112
+      },
+      "asset_gate": {
+        "line": 113,
+        "end": 117
+      },
+      "synergy_upgrade_boundary": {
+        "line": 118,
+        "end": 144
+      },
+      "npc300_boundary": {
+        "line": 145,
+        "end": 148
+      },
+      "close": {
+        "line": 149,
+        "end": 156
+      },
+      "prewrite": {
+        "line": 157,
+        "end": 192
+      }
+    }
+  },
+  "var/t1201_root_runner01.py": {
+    "sha256": "730fa57d7b9c9f399a5f0e937a9c6d3adb84c8fc5a97db940c9a261adae3d713",
+    "definitions": {
+      "module": {
+        "line": 10,
+        "end": 11
+      },
+      "sha": {
+        "line": 25,
+        "end": 25
+      },
+      "read": {
+        "line": 26,
+        "end": 26
+      },
+      "put": {
+        "line": 27,
+        "end": 28
+      },
+      "json_equal": {
+        "line": 29,
+        "end": 37
+      },
+      "config": {
+        "line": 38,
+        "end": 45
+      },
+      "attest": {
+        "line": 46,
+        "end": 53
+      },
+      "sources": {
+        "line": 57,
+        "end": 63
+      },
+      "reviewed_predecessor": {
+        "line": 65,
+        "end": 71
+      },
+      "build_session": {
+        "line": 73,
+        "end": 230
+      },
+      "main": {
+        "line": 232,
+        "end": 304
+      },
+      "valid": {
+        "line": 31,
+        "end": 36
+      },
+      "RefinedOwned": {
+        "line": 77,
+        "end": 229
+      },
+      "__init__": {
+        "line": 78,
+        "end": 82
+      },
+      "anchor": {
+        "line": 83,
+        "end": 85
+      },
+      "state": {
+        "line": 86,
+        "end": 101
+      },
+      "asset_gate": {
+        "line": 102,
+        "end": 109
+      },
+      "refined_attack_boundary": {
+        "line": 110,
+        "end": 163
+      },
+      "npc300_boundary": {
+        "line": 164,
+        "end": 166
+      },
+      "close": {
+        "line": 167,
+        "end": 173
+      },
+      "prewrite": {
+        "line": 174,
+        "end": 229
+      }
+    }
+  },
+  "docs/evidence/t1265-selected-save01/t1265-selected-save01.json": {
+    "sha256": "c94b3966cd71c8a9daf6f1165d4beb8e4b6d9f0fab7c72a13f9dace43ac7cbb7"
+  },
+  "docs/evidence/t1269-current-configuration01/t1269-current-configuration01.json": {
+    "sha256": "74000ac8d81e07d753acc5ad8b0d9628362da5103a44b530b4dd177e02a79318"
+  },
+  "docs/tasks/T1259-synergy-entry-timer-origin.md": {
+    "sha256": "c2d91e7a436e508500d84717cbb7892491b45aa12998bbdc2de40256a8e8b297"
+  },
+  "docs/tasks/T1261-blessed-synergy-root-acceptance.md": {
+    "sha256": "d3e5063d9cc32349a1728407f77597215ee95cde2147a525fbae66fe44f38154"
+  }
+}

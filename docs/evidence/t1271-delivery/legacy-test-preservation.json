@@ -1,0 +1,9 @@
+{
+  "old_tests_preserved": true,
+  "old_count": 45,
+  "new_count": 7,
+  "total": 52,
+  "only_old_harness_change": "synthetic catalog name for878",
+  "actual_model_fixture_run": false,
+  "actual_game_server": false
+}
