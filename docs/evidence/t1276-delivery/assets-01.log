@@ -1,0 +1,25 @@
+..E......E.............................
+======================================================================
+ERROR: test_eight_pets_full_raw_budget_and_all_other_assets (test_refined_strength_assets.StrengthAssetsTests.test_eight_pets_full_raw_budget_and_all_other_assets)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1276/lrmm-web/tests/unit/test_refined_strength_assets.py", line 219, in test_eight_pets_full_raw_budget_and_all_other_assets
+    elif kind=='xp':w['player']['xp']+=1
+                    ~~~~~~~~~~~^^^^^^
+KeyError: 'xp'
+
+======================================================================
+ERROR: test_real_fixed_result2_3_4_and_missing_proofs_remain_unconfirmed (test_refined_strength_assets.StrengthAssetsTests.test_real_fixed_result2_3_4_and_missing_proofs_remain_unconfirmed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1276/lrmm-web/tests/unit/test_refined_strength_assets.py", line 176, in test_real_fixed_result2_3_4_and_missing_proofs_remain_unconfirmed
+    if code is not None:model.observe_result(pocket,dict(result=code,target_slot=target['slot']))
+                        ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1276/lrmm-web/gateway/equipment_enchant.py", line 173, in observe_result
+    raise ValueError('Non-success must not contain a target slot')
+ValueError: Non-success must not contain a target slot
+
+----------------------------------------------------------------------
+Ran 39 tests in 4.403s
+
+FAILED (errors=2)

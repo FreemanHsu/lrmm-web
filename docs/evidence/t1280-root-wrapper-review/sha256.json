@@ -1,0 +1,9 @@
+{
+  "docs/tasks/T1280-strength-root-wrapper-review.md": "58796d513e8bc9a75ba5af61c82092d76a160fe6c09f7874813bd01e15400f76",
+  "var/t1280/REVIEW.md": "3c1757221d99753454a8a17215b4b42c17a3d7d17680f780329f6c601172e874",
+  "var/t1280/probe-01.log": "1a51e986a29239603d44c84968befb88a8a685de5f862b0235ceb21b552971d3",
+  "var/t1280/probe.json": "65be270de8a84f442d4a8a9e13591d0bf757b5d904d6bfca4e9de6983e902f34",
+  "var/t1280/probe.py": "bc56ce72ec18f825db88c85f963d7cfc0cfabd2c4dd206678ffdb208ac00f411",
+  "var/t1280/runner-reviewed.py": "3634d54e7fbde2888dfad9222e94961cbed87c7abd02e7fd30fba53fb9365d6a",
+  "var/t1280/source-sha256.json": "be0d663fc66329f1e14811c3e541654a706c5cef4f01028c6a6f71ca40e06876"
+}
