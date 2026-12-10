@@ -1,0 +1,8 @@
+8114 勇士的旧手册 {'idx': '8114', 'type': '8', 'equip_type': '1', 'ech_type0': '9', 'ech_typenum0': '3', 'ech_x0': '110', 'restrict_type': '262'} effects [['9', '3', '110']]
+4515 猎人mm-经验徽章(12小时) {'idx': '4515', 'price': '50', 'type': '1', 'equip_type': '16', 'equip_part0': '11', 'ech_type0': '7', 'ech_type1': '7', 'ech_typenum0': '6', 'ech_typenum1': '7', 'ech_x0': '150', 'ech_x1': '150', 'duration': '720', 'duration_type': '1', 'restrict_type': '294'} effects [['7', '6', '20000'], ['7', '7', '20000']]
+3746 强化云 {'idx': '3746', 'type': '1', 'maxCnt': '999', 'equip_type': '16', 'equip_part0': '12', 'ech_type0': '7', 'ech_typenum0': '20', 'ech_x0': '200', 'duration': '30', 'duration_type': '1', 'restrict_type': '38'} effects [['7', '20', '300']]
+1027 祝福的共鸣阶升级药水 {'idx': '1027', 'price': '30000000', 'type': '4', 'maxCnt': '999', 'equip_type': '7', 'restrict_type': '326'} effects []
+1018 宠物共鸣阶升级药水 {'idx': '1018', 'price': '1000000', 'type': '4', 'maxCnt': '999', 'equip_type': '7', 'restrict_type': '2'} effects []
+1332 决赛竞技场入场券 {'idx': '1332', 'restrict_type': '15'} effects []
+107 西斯塔娜之魂 {'idx': '107', 'maxCnt': '999', 'restrict_type': '14'} effects []
+6162 邪恶佩斯项链 {'idx': '6162', 'price': '2640000', 'type': '1', 'require_level': '102', 'equip_type': '23', 'equip_part0': '6', 'block_part0': '6', 'restrict_type': '2'} effects [['1', '3', '27']]

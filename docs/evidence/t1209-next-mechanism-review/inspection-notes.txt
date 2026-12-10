@@ -1,0 +1,6 @@
+Read-only exploration only, not test/product failures:
+1. Original report uses steps[{step,state}], not snapshots. Attempt to slice r.get('snapshots') raised TypeError NoneType not subscriptable.
+2. Current world contains pets, not owner_pets. Unneeded key print raised KeyError 'owner_pets'; final facts uses steps/world.inventory only and validates epoch810.
+3. zsh unmatched docs/tasks/T1153* stopped one rg command; corrected with rg --files docs. T1153 is archived evidence directory.
+4. Initial broad numeric rg matched unrelated large numeric manifests; follow-up limited exact source rows. No conclusions derive from those unrelated matches.
+All original actual reports remain unmodified; final facts01.log passes the precise snapshot fields.

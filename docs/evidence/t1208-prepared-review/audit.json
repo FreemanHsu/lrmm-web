@@ -1,0 +1,3911 @@
+{
+  "status": "independent_first877_prepared_verified",
+  "source_count": 585,
+  "source_commit": "28ecff0c981c397ac4132b4a4a227859d44fcdee",
+  "loaded_commit": "eb73db8cdd3ec887ef3e56100fa850a1e08ec798",
+  "raw_count": 57,
+  "posts": 5,
+  "report_sha256": "e11231c99abbcbc1f14a31be5668662d797253bb90c077deb2746302fe30d2dc",
+  "raw_sha256": "7fe6b4d9f6fdf7979c582b111ea5eeb221c6a812fbfe10438a8785b20d39a80c",
+  "model_trajectory": [
+    {
+      "kind": "enchant_item",
+      "request_id": "f7250cfa-e1ed-4313-a904-4b135225009c",
+      "profile_id": "refined-evasion-stone-877-v1",
+      "material_slot": 21,
+      "material": {
+        "slot": 21,
+        "item": 877,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "target_slot": 20,
+      "target": {
+        "slot": 20,
+        "item": 201,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "status": "pending",
+      "expected_after": {
+        "material": null,
+        "target": {
+          "slot": 20,
+          "item": 201,
+          "count": 1,
+          "option": 4,
+          "option_level": 1,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        }
+      },
+      "observed": {
+        "material": true,
+        "target": false,
+        "result": null
+      }
+    },
+    {
+      "kind": "enchant_item",
+      "request_id": "f7250cfa-e1ed-4313-a904-4b135225009c",
+      "profile_id": "refined-evasion-stone-877-v1",
+      "material_slot": 21,
+      "material": {
+        "slot": 21,
+        "item": 877,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "target_slot": 20,
+      "target": {
+        "slot": 20,
+        "item": 201,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "status": "pending",
+      "expected_after": {
+        "material": null,
+        "target": {
+          "slot": 20,
+          "item": 201,
+          "count": 1,
+          "option": 4,
+          "option_level": 1,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        }
+      },
+      "observed": {
+        "material": true,
+        "target": false,
+        "result": {
+          "result": 1,
+          "target_slot": 20
+        }
+      }
+    },
+    {
+      "kind": "enchant_item",
+      "request_id": "f7250cfa-e1ed-4313-a904-4b135225009c",
+      "profile_id": "refined-evasion-stone-877-v1",
+      "material_slot": 21,
+      "material": {
+        "slot": 21,
+        "item": 877,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "target_slot": 20,
+      "target": {
+        "slot": 20,
+        "item": 201,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "status": "confirmed",
+      "expected_after": {
+        "material": null,
+        "target": {
+          "slot": 20,
+          "item": 201,
+          "count": 1,
+          "option": 4,
+          "option_level": 1,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        }
+      },
+      "observed": {
+        "material": true,
+        "target": true,
+        "result": {
+          "result": 1,
+          "target_slot": 20
+        }
+      }
+    }
+  ],
+  "economic_raw": [
+    {
+      "epoch": 809,
+      "received_ms": 2302152467.441875,
+      "data": "851500"
+    },
+    {
+      "epoch": 809,
+      "received_ms": 2302152480.035041,
+      "data": "c4010014"
+    },
+    {
+      "epoch": 809,
+      "received_ms": 2302152480.900416,
+      "data": "851401c90001000401000000000000"
+    }
+  ],
+  "entry": {
+    "epoch": 809,
+    "player66": {
+      "entity_id": 22,
+      "name": "arlen1707",
+      "type": 0,
+      "cell": [
+        94,
+        107
+      ],
+      "level": 200,
+      "gold": 4164079835,
+      "experience": "1965490030347400",
+      "base_experience": "1965490000000000",
+      "next_experience": "2873170000000000",
+      "free_points": 0,
+      "nickname": 19,
+      "budget": 5,
+      "stats": [
+        0,
+        1116,
+        907,
+        716,
+        705,
+        153,
+        83,
+        235,
+        239,
+        0,
+        39543,
+        915,
+        39543,
+        915
+      ],
+      "color": 8569,
+      "appearance": 17,
+      "guild": {
+        "id": 0,
+        "name": "",
+        "rank": 0
+      },
+      "effects": []
+    },
+    "pets67": 8,
+    "full68": true,
+    "quests43": {
+      "169": 1
+    },
+    "raw": [
+      {
+        "epoch": 809,
+        "received_ms": 2302148673.208833,
+        "data": "6655edc61b160061726c656e31373037001600000039005e6bc800dbd032f879218884114f9afb06000074424d9afb060000b43a0522350a000500005c048b03cc02c10299005300eb00ef000000779a9303779a930300000000000000000000000000000000000000000100000000130011000000000000"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148711.0135,
+        "data": "430100a90001"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148711.776166,
+        "data": "6701001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a008700370492011e33d300ffffd3000500000000000000000000037d0ee68800007d0ee68800007d0ee6880000"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148712.485208,
+        "data": "6701011f02bfa8c2b3c0a50000000000000000000000000000000000000001000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920190226800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148713.359416,
+        "data": "6701021f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920140186800ffffd3000500000000000000000000037d0eee8b00007d0eee8b00007d0eee8b0000"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148714.197875,
+        "data": "670103a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000b70062001b01c700180018002900cd0093008e13d1008e13d100050000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148714.963541,
+        "data": "670104a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000c500680012011f01180018002900cd0029000615290106152901040000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148715.948791,
+        "data": "6701052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef00050000000000000000000003000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148716.691416,
+        "data": "670106f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148717.549416,
+        "data": "670107f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148718.451541,
+        "data": "681600ac0301000000fa4a200000000191215d00000000000000000002b31f06000000000000000000038305010000007b840c000000048405010000007b840c00000005121801000000000000000000066b0003000000000000000000071a0401000000fb4a2000000008811001000000fb320b000000093405010000000000000000000aaa00010000000000000000000ba20ee30300000807000000000c1b0401000000fb4a200000000d0304570000000000000000000efa035e0000000000000000000f6c030900000000000000000010a31101000000c0a800000000117d0e01000000a08c0000000012780ed603000000000000000013c9000100020100000000000014c90001000000000000000000156d03010000000000000000000b0163240100080a64502700c218022b230100080a00000000c2180329230100080aae502700c218042e230100080a00000000c218052f230100080a00000000c218062c230100080a00000000c218072a230100080a00000000c218082a230100080a00000000c218092d230100080a00000000c2180a2d230100080a00000000c2180b0d2501000000ba7600000000"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148719.306875,
+        "data": "4a1401073c000000000002073c000000000003052d0000000000040669000000000005074b000000000006054600000000000705320000000000080541000000000009010500000000000a010500000000000b011400000000000c022d00000000000d022d000000000017034b000000000018034b000000000019033f00000000001a024100000000001b033f00000000001c033f00000000001d02410000000000",
+        "redactions": [
+          {
+            "offset": 6,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 14,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 22,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 30,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 38,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 46,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 54,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 62,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 70,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 78,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 86,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 94,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 102,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 110,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 118,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 126,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 134,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 142,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 150,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 158,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          }
+        ]
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148719.929541,
+        "data": "465000",
+        "redactions": []
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148719.929541,
+        "data": "465000"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148720.592833,
+        "data": "440a0000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148763.258416,
+        "data": "6a40a0210400615f0100000000000001"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148780.52,
+        "data": "6a18a041010061620100000000000001"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148793.699666,
+        "data": "6a70a0010a0061650100000000000001"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148806.218458,
+        "data": "6a38a001040067680100000000000001"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148818.848916,
+        "data": "6a58a021070061680100000000000001"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148831.1875,
+        "data": "6a80a0410b0064680100000000000001"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148843.567833,
+        "data": "6a10a02101006a680100000000000001"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148856.005666,
+        "data": "6ad8a001200055760100000000000001"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148868.422125,
+        "data": "6af0a061210059760100000000000001"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148880.771583,
+        "data": "6a58a1c15c006c770100000000000001"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148893.793958,
+        "data": "6ae0a0812000577c0100000000000001"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148906.335208,
+        "data": "6ad0a1219000697b0100000000000001"
+      }
+    ],
+    "character_profile": "slot0-pocket8",
+    "roster_baseline": {
+      "1:0": "01001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a008700370492011e33d300ffffd3000500000000000000000000037d0ee68800007d0ee68800007d0ee6880000",
+      "1:1": "01011f02bfa8c2b3c0a50000000000000000000000000000000000000001000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920190226800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000",
+      "1:2": "01021f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920140186800ffffd3000500000000000000000000037d0eee8b00007d0eee8b00007d0eee8b0000",
+      "1:3": "0103a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000b70062001b01c700180018002900cd0093008e13d1008e13d100050000000000000000000000000000000000000000000000000000000000",
+      "1:4": "0104a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000c500680012011f01180018002900cd0029000615290106152901040000000000000000000000000000000000000000000000000000000000",
+      "1:5": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef00050000000000000000000003000000000000000000000000000000000000",
+      "1:6": "0106f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000",
+      "1:7": "0107f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000"
+    },
+    "lifecycle_revision": 8,
+    "raw_prefix": [
+      {
+        "epoch": 809,
+        "received_ms": 2302148673.208833,
+        "data": "6655edc61b160061726c656e31373037001600000039005e6bc800dbd032f879218884114f9afb06000074424d9afb060000b43a0522350a000500005c048b03cc02c10299005300eb00ef000000779a9303779a930300000000000000000000000000000000000000000100000000130011000000000000"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148711.0135,
+        "data": "430100a90001"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148711.776166,
+        "data": "6701001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a008700370492011e33d300ffffd3000500000000000000000000037d0ee68800007d0ee68800007d0ee6880000"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148712.485208,
+        "data": "6701011f02bfa8c2b3c0a50000000000000000000000000000000000000001000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920190226800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148713.359416,
+        "data": "6701021f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920140186800ffffd3000500000000000000000000037d0eee8b00007d0eee8b00007d0eee8b0000"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148714.197875,
+        "data": "670103a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000b70062001b01c700180018002900cd0093008e13d1008e13d100050000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148714.963541,
+        "data": "670104a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000c500680012011f01180018002900cd0029000615290106152901040000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148715.948791,
+        "data": "6701052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef00050000000000000000000003000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148716.691416,
+        "data": "670106f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148717.549416,
+        "data": "670107f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148718.451541,
+        "data": "681600ac0301000000fa4a200000000191215d00000000000000000002b31f06000000000000000000038305010000007b840c000000048405010000007b840c00000005121801000000000000000000066b0003000000000000000000071a0401000000fb4a2000000008811001000000fb320b000000093405010000000000000000000aaa00010000000000000000000ba20ee30300000807000000000c1b0401000000fb4a200000000d0304570000000000000000000efa035e0000000000000000000f6c030900000000000000000010a31101000000c0a800000000117d0e01000000a08c0000000012780ed603000000000000000013c9000100020100000000000014c90001000000000000000000156d03010000000000000000000b0163240100080a64502700c218022b230100080a00000000c2180329230100080aae502700c218042e230100080a00000000c218052f230100080a00000000c218062c230100080a00000000c218072a230100080a00000000c218082a230100080a00000000c218092d230100080a00000000c2180a2d230100080a00000000c2180b0d2501000000ba7600000000"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148719.306875,
+        "data": "4a1401073c000000000002073c000000000003052d0000000000040669000000000005074b000000000006054600000000000705320000000000080541000000000009010500000000000a010500000000000b011400000000000c022d00000000000d022d000000000017034b000000000018034b000000000019033f00000000001a024100000000001b033f00000000001c033f00000000001d02410000000000",
+        "redactions": [
+          {
+            "offset": 6,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 14,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 22,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 30,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 38,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 46,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 54,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 62,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 70,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 78,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 86,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 94,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 102,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 110,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 118,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 126,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 134,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 142,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 150,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 158,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          }
+        ]
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148719.929541,
+        "data": "465000",
+        "redactions": []
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148719.929541,
+        "data": "465000"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148720.592833,
+        "data": "440a0000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148763.258416,
+        "data": "6a40a0210400615f0100000000000001"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148780.52,
+        "data": "6a18a041010061620100000000000001"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148793.699666,
+        "data": "6a70a0010a0061650100000000000001"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148806.218458,
+        "data": "6a38a001040067680100000000000001"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148818.848916,
+        "data": "6a58a021070061680100000000000001"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148831.1875,
+        "data": "6a80a0410b0064680100000000000001"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148843.567833,
+        "data": "6a10a02101006a680100000000000001"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148856.005666,
+        "data": "6ad8a001200055760100000000000001"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148868.422125,
+        "data": "6af0a061210059760100000000000001"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148880.771583,
+        "data": "6a58a1c15c006c770100000000000001"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148893.793958,
+        "data": "6ae0a0812000577c0100000000000001"
+      },
+      {
+        "epoch": 809,
+        "received_ms": 2302148906.335208,
+        "data": "6ad0a1219000697b0100000000000001"
+      }
+    ]
+  },
+  "recovery": {
+    "epoch": 810,
+    "player66": {
+      "entity_id": 22,
+      "name": "arlen1707",
+      "type": 0,
+      "cell": [
+        94,
+        107
+      ],
+      "level": 200,
+      "gold": 4164079835,
+      "experience": "1965490030347400",
+      "base_experience": "1965490000000000",
+      "next_experience": "2873170000000000",
+      "free_points": 0,
+      "nickname": 19,
+      "budget": 5,
+      "stats": [
+        0,
+        1116,
+        907,
+        716,
+        705,
+        153,
+        83,
+        235,
+        239,
+        0,
+        39543,
+        915,
+        39543,
+        915
+      ],
+      "color": 8569,
+      "appearance": 17,
+      "guild": {
+        "id": 0,
+        "name": "",
+        "rank": 0
+      },
+      "effects": []
+    },
+    "pets67": 8,
+    "full68": true,
+    "quests43": {
+      "169": 1
+    },
+    "raw": [
+      {
+        "epoch": 810,
+        "received_ms": 2302157138.550416,
+        "data": "66660ec71b160061726c656e31373037001600000039005e6bc800dbd032f879218884114f9afb06000074424d9afb060000b43a0522350a000500005c048b03cc02c10299005300eb00ef000000779a9303779a930300000000000000000000000000000000000000000100000000130011000000000000"
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157177.566291,
+        "data": "430100a90001"
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157178.4965,
+        "data": "6701001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a008700370492011e33d300ffffd3000500000000000000000000037d0ee68800007d0ee68800007d0ee6880000"
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157179.290958,
+        "data": "6701011f02bfa8c2b3c0a50000000000000000000000000000000000000001000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920190226800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000"
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157180.174541,
+        "data": "6701021f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920140186800ffffd3000500000000000000000000037d0eee8b00007d0eee8b00007d0eee8b0000"
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157181.008041,
+        "data": "670103a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000b70062001b01c700180018002900cd0093008e13d1008e13d100050000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157181.791208,
+        "data": "670104a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000c500680012011f01180018002900cd0029000615290106152901040000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157182.481916,
+        "data": "6701052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef00050000000000000000000003000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157183.3185,
+        "data": "670106f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157184.056125,
+        "data": "670107f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157185.094041,
+        "data": "681500ac0301000000f14a200000000191215d00000000000000000002b31f060000000000000000000383050100000072840c0000000484050100000072840c00000005121801000000000000000000066b0003000000000000000000071a0401000000f24a2000000008811001000000f2320b000000093405010000000000000000000aaa00010000000000000000000ba20ee30300000807000000000c1b0401000000f24a200000000d0304570000000000000000000efa035e0000000000000000000f6c030900000000000000000010a31101000000c0a800000000117d0e01000000a08c0000000012780ed603000000000000000013c9000100020100000000000014c900010004010000000000000b0163240100080a5d502700c218022b230100080a00000000c2180329230100080aa7502700c218042e230100080a00000000c218052f230100080a00000000c218062c230100080a00000000c218072a230100080a00000000c218082a230100080a00000000c218092d230100080a00000000c2180a2d230100080a00000000c2180b0d2501000000b37600000000"
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157185.995166,
+        "data": "4a1401073c000000000002073c000000000003052d0000000000040669000000000005074b000000000006054600000000000705320000000000080541000000000009010500000000000a010500000000000b011400000000000c022d00000000000d022d000000000017034b000000000018034b000000000019033f00000000001a024100000000001b033f00000000001c033f00000000001d02410000000000",
+        "redactions": [
+          {
+            "offset": 6,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 14,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 22,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 30,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 38,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 46,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 54,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 62,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 70,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 78,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 86,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 94,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 102,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 110,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 118,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 126,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 134,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 142,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 150,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 158,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          }
+        ]
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157186.623708,
+        "data": "465000",
+        "redactions": []
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157186.623708,
+        "data": "465000"
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157187.359708,
+        "data": "440a0000000000000000000000000000000000000000"
+      }
+    ],
+    "character_profile": "slot0-pocket8",
+    "roster_baseline": {
+      "1:0": "01001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a008700370492011e33d300ffffd3000500000000000000000000037d0ee68800007d0ee68800007d0ee6880000",
+      "1:1": "01011f02bfa8c2b3c0a50000000000000000000000000000000000000001000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920190226800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000",
+      "1:2": "01021f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920140186800ffffd3000500000000000000000000037d0eee8b00007d0eee8b00007d0eee8b0000",
+      "1:3": "0103a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000b70062001b01c700180018002900cd0093008e13d1008e13d100050000000000000000000000000000000000000000000000000000000000",
+      "1:4": "0104a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000c500680012011f01180018002900cd0029000615290106152901040000000000000000000000000000000000000000000000000000000000",
+      "1:5": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef00050000000000000000000003000000000000000000000000000000000000",
+      "1:6": "0106f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000",
+      "1:7": "0107f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000"
+    },
+    "lifecycle_revision": 8,
+    "raw_prefix": [
+      {
+        "epoch": 810,
+        "received_ms": 2302157138.550416,
+        "data": "66660ec71b160061726c656e31373037001600000039005e6bc800dbd032f879218884114f9afb06000074424d9afb060000b43a0522350a000500005c048b03cc02c10299005300eb00ef000000779a9303779a930300000000000000000000000000000000000000000100000000130011000000000000"
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157177.566291,
+        "data": "430100a90001"
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157178.4965,
+        "data": "6701001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a008700370492011e33d300ffffd3000500000000000000000000037d0ee68800007d0ee68800007d0ee6880000"
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157179.290958,
+        "data": "6701011f02bfa8c2b3c0a50000000000000000000000000000000000000001000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920190226800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000"
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157180.174541,
+        "data": "6701021f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920140186800ffffd3000500000000000000000000037d0eee8b00007d0eee8b00007d0eee8b0000"
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157181.008041,
+        "data": "670103a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000b70062001b01c700180018002900cd0093008e13d1008e13d100050000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157181.791208,
+        "data": "670104a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000c500680012011f01180018002900cd0029000615290106152901040000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157182.481916,
+        "data": "6701052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef00050000000000000000000003000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157183.3185,
+        "data": "670106f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157184.056125,
+        "data": "670107f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157185.094041,
+        "data": "681500ac0301000000f14a200000000191215d00000000000000000002b31f060000000000000000000383050100000072840c0000000484050100000072840c00000005121801000000000000000000066b0003000000000000000000071a0401000000f24a2000000008811001000000f2320b000000093405010000000000000000000aaa00010000000000000000000ba20ee30300000807000000000c1b0401000000f24a200000000d0304570000000000000000000efa035e0000000000000000000f6c030900000000000000000010a31101000000c0a800000000117d0e01000000a08c0000000012780ed603000000000000000013c9000100020100000000000014c900010004010000000000000b0163240100080a5d502700c218022b230100080a00000000c2180329230100080aa7502700c218042e230100080a00000000c218052f230100080a00000000c218062c230100080a00000000c218072a230100080a00000000c218082a230100080a00000000c218092d230100080a00000000c2180a2d230100080a00000000c2180b0d2501000000b37600000000"
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157185.995166,
+        "data": "4a1401073c000000000002073c000000000003052d0000000000040669000000000005074b000000000006054600000000000705320000000000080541000000000009010500000000000a010500000000000b011400000000000c022d00000000000d022d000000000017034b000000000018034b000000000019033f00000000001a024100000000001b033f00000000001c033f00000000001d02410000000000",
+        "redactions": [
+          {
+            "offset": 6,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 14,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 22,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 30,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 38,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 46,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 54,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 62,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 70,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 78,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 86,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 94,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 102,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 110,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 118,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 126,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 134,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 142,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 150,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 158,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          }
+        ]
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157186.623708,
+        "data": "465000",
+        "redactions": []
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157186.623708,
+        "data": "465000"
+      },
+      {
+        "epoch": 810,
+        "received_ms": 2302157187.359708,
+        "data": "440a0000000000000000000000000000000000000000"
+      }
+    ]
+  },
+  "asset_observations": [
+    {
+      "label": "refined_fresh",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "refined_enchant_cancel",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.9952395839691162
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "refined_cancelled",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.0857084589004518
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "refined_before_enchant",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.2619693336486817
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "refined_enchant_result",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [
+          "enchant"
+        ],
+        "request_ids": [
+          "f7250cfa-e1ed-4313-a904-4b135225009c"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.2619693336486817
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 2.0546352920532227
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 2.0546352920532227
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "refined_enchant_confirmed",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [
+          "enchant"
+        ],
+        "request_ids": [
+          "f7250cfa-e1ed-4313-a904-4b135225009c"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.2619693336486817
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 2.0546352920532227
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 2.0546352920532227
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "refined_reloaded",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [
+          "enchant"
+        ],
+        "request_ids": [
+          "f7250cfa-e1ed-4313-a904-4b135225009c"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.2619693336486817
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 2.0546352920532227
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.7740863337516783
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "refined_before_resync",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [
+          "enchant"
+        ],
+        "request_ids": [
+          "f7250cfa-e1ed-4313-a904-4b135225009c"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.2619693336486817
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 2.0546352920532227
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.012819458961487
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "refined_before_resync",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [
+          "enchant"
+        ],
+        "request_ids": [
+          "f7250cfa-e1ed-4313-a904-4b135225009c"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.2619693336486817
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 2.0546352920532227
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.012819458961487
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "refined_recovery_result",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [
+          "enchant"
+        ],
+        "request_ids": [
+          "f7250cfa-e1ed-4313-a904-4b135225009c"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.2619693336486817
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 2.0546352920532227
+          },
+          {
+            "timers": [
+              {
+                "group": "pocket",
+                "slot": "0",
+                "initial": 2116346,
+                "previous": 2116346,
+                "current": 2116337
+              },
+              {
+                "group": "pocket",
+                "slot": "3",
+                "initial": 820347,
+                "previous": 820347,
+                "current": 820338
+              },
+              {
+                "group": "pocket",
+                "slot": "4",
+                "initial": 820347,
+                "previous": 820347,
+                "current": 820338
+              },
+              {
+                "group": "pocket",
+                "slot": "7",
+                "initial": 2116347,
+                "previous": 2116347,
+                "current": 2116338
+              },
+              {
+                "group": "pocket",
+                "slot": "8",
+                "initial": 733947,
+                "previous": 733947,
+                "current": 733938
+              },
+              {
+                "group": "pocket",
+                "slot": "12",
+                "initial": 2116347,
+                "previous": 2116347,
+                "current": 2116338
+              },
+              {
+                "group": "equipment",
+                "slot": "1",
+                "initial": 2576484,
+                "previous": 2576484,
+                "current": 2576477
+              },
+              {
+                "group": "equipment",
+                "slot": "3",
+                "initial": 2576558,
+                "previous": 2576558,
+                "current": 2576551
+              },
+              {
+                "group": "equipment",
+                "slot": "11",
+                "initial": 30394,
+                "previous": 30394,
+                "current": 30387
+              }
+            ],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 6.450281499862671
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "refined_recovered",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [
+          "enchant"
+        ],
+        "request_ids": [
+          "f7250cfa-e1ed-4313-a904-4b135225009c"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.2619693336486817
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 2.0546352920532227
+          },
+          {
+            "timers": [
+              {
+                "group": "pocket",
+                "slot": "0",
+                "initial": 2116346,
+                "previous": 2116346,
+                "current": 2116337
+              },
+              {
+                "group": "pocket",
+                "slot": "3",
+                "initial": 820347,
+                "previous": 820347,
+                "current": 820338
+              },
+              {
+                "group": "pocket",
+                "slot": "4",
+                "initial": 820347,
+                "previous": 820347,
+                "current": 820338
+              },
+              {
+                "group": "pocket",
+                "slot": "7",
+                "initial": 2116347,
+                "previous": 2116347,
+                "current": 2116338
+              },
+              {
+                "group": "pocket",
+                "slot": "8",
+                "initial": 733947,
+                "previous": 733947,
+                "current": 733938
+              },
+              {
+                "group": "pocket",
+                "slot": "12",
+                "initial": 2116347,
+                "previous": 2116347,
+                "current": 2116338
+              },
+              {
+                "group": "equipment",
+                "slot": "1",
+                "initial": 2576484,
+                "previous": 2576484,
+                "current": 2576477
+              },
+              {
+                "group": "equipment",
+                "slot": "3",
+                "initial": 2576558,
+                "previous": 2576558,
+                "current": 2576551
+              },
+              {
+                "group": "equipment",
+                "slot": "11",
+                "initial": 30394,
+                "previous": 30394,
+                "current": 30387
+              }
+            ],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 6.450281499862671
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "refined_before_close",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [
+          "enchant"
+        ],
+        "request_ids": [
+          "f7250cfa-e1ed-4313-a904-4b135225009c"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.2619693336486817
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 2.0546352920532227
+          },
+          {
+            "timers": [
+              {
+                "group": "pocket",
+                "slot": "0",
+                "initial": 2116346,
+                "previous": 2116346,
+                "current": 2116337
+              },
+              {
+                "group": "pocket",
+                "slot": "3",
+                "initial": 820347,
+                "previous": 820347,
+                "current": 820338
+              },
+              {
+                "group": "pocket",
+                "slot": "4",
+                "initial": 820347,
+                "previous": 820347,
+                "current": 820338
+              },
+              {
+                "group": "pocket",
+                "slot": "7",
+                "initial": 2116347,
+                "previous": 2116347,
+                "current": 2116338
+              },
+              {
+                "group": "pocket",
+                "slot": "8",
+                "initial": 733947,
+                "previous": 733947,
+                "current": 733938
+              },
+              {
+                "group": "pocket",
+                "slot": "12",
+                "initial": 2116347,
+                "previous": 2116347,
+                "current": 2116338
+              },
+              {
+                "group": "equipment",
+                "slot": "1",
+                "initial": 2576484,
+                "previous": 2576484,
+                "current": 2576477
+              },
+              {
+                "group": "equipment",
+                "slot": "3",
+                "initial": 2576558,
+                "previous": 2576558,
+                "current": 2576551
+              },
+              {
+                "group": "equipment",
+                "slot": "11",
+                "initial": 30394,
+                "previous": 30394,
+                "current": 30387
+              }
+            ],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 8.336720458984376
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "arm_/api/inventory/enchant",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.3628790416717529
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "dispatch_/api/inventory/enchant",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.478251916885376
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "arm_/api/resync",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [
+          "enchant"
+        ],
+        "request_ids": [
+          "f7250cfa-e1ed-4313-a904-4b135225009c"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.2619693336486817
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 2.0546352920532227
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.290451541900635
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "dispatch_/api/resync",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [
+          "enchant"
+        ],
+        "request_ids": [
+          "f7250cfa-e1ed-4313-a904-4b135225009c"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.2619693336486817
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 2.0546352920532227
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.406186291694641
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.35783604192733764
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.48619283390045165
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.5554726667404175
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.9952395839691162
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.0857084589004518
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.2619693336486817
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [
+          "enchant"
+        ],
+        "request_ids": [
+          "f7250cfa-e1ed-4313-a904-4b135225009c"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.2619693336486817
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 2.0546352920532227
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 2.0546352920532227
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [
+          "enchant"
+        ],
+        "request_ids": [
+          "f7250cfa-e1ed-4313-a904-4b135225009c"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.2619693336486817
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 2.0546352920532227
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 2.6375492086410524
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [
+          "enchant"
+        ],
+        "request_ids": [
+          "f7250cfa-e1ed-4313-a904-4b135225009c"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.2619693336486817
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 2.0546352920532227
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.7740863337516783
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [
+          "enchant"
+        ],
+        "request_ids": [
+          "f7250cfa-e1ed-4313-a904-4b135225009c"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.2619693336486817
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 2.0546352920532227
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.012819458961487
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [
+          "enchant"
+        ],
+        "request_ids": [
+          "f7250cfa-e1ed-4313-a904-4b135225009c"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.2619693336486817
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 2.0546352920532227
+          },
+          {
+            "timers": [
+              {
+                "group": "pocket",
+                "slot": "0",
+                "initial": 2116346,
+                "previous": 2116346,
+                "current": 2116337
+              },
+              {
+                "group": "pocket",
+                "slot": "3",
+                "initial": 820347,
+                "previous": 820347,
+                "current": 820338
+              },
+              {
+                "group": "pocket",
+                "slot": "4",
+                "initial": 820347,
+                "previous": 820347,
+                "current": 820338
+              },
+              {
+                "group": "pocket",
+                "slot": "7",
+                "initial": 2116347,
+                "previous": 2116347,
+                "current": 2116338
+              },
+              {
+                "group": "pocket",
+                "slot": "8",
+                "initial": 733947,
+                "previous": 733947,
+                "current": 733938
+              },
+              {
+                "group": "pocket",
+                "slot": "12",
+                "initial": 2116347,
+                "previous": 2116347,
+                "current": 2116338
+              },
+              {
+                "group": "equipment",
+                "slot": "1",
+                "initial": 2576484,
+                "previous": 2576484,
+                "current": 2576477
+              },
+              {
+                "group": "equipment",
+                "slot": "3",
+                "initial": 2576558,
+                "previous": 2576558,
+                "current": 2576551
+              },
+              {
+                "group": "equipment",
+                "slot": "11",
+                "initial": 30394,
+                "previous": 30394,
+                "current": 30387
+              }
+            ],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 6.450281499862671
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "driver",
+      "proof": {
+        "mode": "prepared",
+        "receipts": [
+          "enchant"
+        ],
+        "request_ids": [
+          "f7250cfa-e1ed-4313-a904-4b135225009c"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.2619693336486817
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 2.0546352920532227
+          },
+          {
+            "timers": [
+              {
+                "group": "pocket",
+                "slot": "0",
+                "initial": 2116346,
+                "previous": 2116346,
+                "current": 2116337
+              },
+              {
+                "group": "pocket",
+                "slot": "3",
+                "initial": 820347,
+                "previous": 820347,
+                "current": 820338
+              },
+              {
+                "group": "pocket",
+                "slot": "4",
+                "initial": 820347,
+                "previous": 820347,
+                "current": 820338
+              },
+              {
+                "group": "pocket",
+                "slot": "7",
+                "initial": 2116347,
+                "previous": 2116347,
+                "current": 2116338
+              },
+              {
+                "group": "pocket",
+                "slot": "8",
+                "initial": 733947,
+                "previous": 733947,
+                "current": 733938
+              },
+              {
+                "group": "pocket",
+                "slot": "12",
+                "initial": 2116347,
+                "previous": 2116347,
+                "current": 2116338
+              },
+              {
+                "group": "equipment",
+                "slot": "1",
+                "initial": 2576484,
+                "previous": 2576484,
+                "current": 2576477
+              },
+              {
+                "group": "equipment",
+                "slot": "3",
+                "initial": 2576558,
+                "previous": 2576558,
+                "current": 2576551
+              },
+              {
+                "group": "equipment",
+                "slot": "11",
+                "initial": 30394,
+                "previous": 30394,
+                "current": 30387
+              }
+            ],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 8.336720458984376
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-evasion-stone-877-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      }
+    }
+  ],
+  "prepared_assets": {
+    "mode": "prepared",
+    "receipts": [
+      "enchant"
+    ],
+    "request_ids": [
+      "f7250cfa-e1ed-4313-a904-4b135225009c"
+    ],
+    "observations": [
+      {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 0.0
+      },
+      {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 0.0
+      },
+      {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 1.2619693336486817
+      },
+      {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 2.0546352920532227
+      },
+      {
+        "timers": [
+          {
+            "group": "pocket",
+            "slot": "0",
+            "initial": 2116346,
+            "previous": 2116346,
+            "current": 2116337
+          },
+          {
+            "group": "pocket",
+            "slot": "3",
+            "initial": 820347,
+            "previous": 820347,
+            "current": 820338
+          },
+          {
+            "group": "pocket",
+            "slot": "4",
+            "initial": 820347,
+            "previous": 820347,
+            "current": 820338
+          },
+          {
+            "group": "pocket",
+            "slot": "7",
+            "initial": 2116347,
+            "previous": 2116347,
+            "current": 2116338
+          },
+          {
+            "group": "pocket",
+            "slot": "8",
+            "initial": 733947,
+            "previous": 733947,
+            "current": 733938
+          },
+          {
+            "group": "pocket",
+            "slot": "12",
+            "initial": 2116347,
+            "previous": 2116347,
+            "current": 2116338
+          },
+          {
+            "group": "equipment",
+            "slot": "1",
+            "initial": 2576484,
+            "previous": 2576484,
+            "current": 2576477
+          },
+          {
+            "group": "equipment",
+            "slot": "3",
+            "initial": 2576558,
+            "previous": 2576558,
+            "current": 2576551
+          },
+          {
+            "group": "equipment",
+            "slot": "11",
+            "initial": 30394,
+            "previous": 30394,
+            "current": 30387
+          }
+        ],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 8.336720458984376
+      }
+    ],
+    "raw_rx_sse_verified_by_this_helper": false,
+    "selected_sql_verified": false,
+    "profile_id": "refined-evasion-stone-877-v1",
+    "protected_existing": {
+      "1": {
+        "slot": 1,
+        "item": 8593,
+        "count": 93,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "15": {
+        "slot": 15,
+        "item": 876,
+        "count": 9,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "19": {
+        "slot": 19,
+        "item": 201,
+        "count": 1,
+        "option": 2,
+        "option_level": 1,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      }
+    }
+  },
+  "acquisition_mapping": {
+    "kind": "reviewed_long_offline_fresh_mapping",
+    "before_epoch": 807,
+    "fresh_epoch": 809,
+    "timer_origin": {
+      "epoch": 807,
+      "raw68_received_ms": 2301885024.805541,
+      "entry_snapshot_ms": 2301887063.439625,
+      "last_snapshot_ms": 2301903337.473833
+    },
+    "duration_budget": {
+      "wall_seconds": 271,
+      "online_seconds": 31,
+      "intervals": [
+        {
+          "start": "2026-12-10T04:16:27.294148+00:00",
+          "end": "2026-12-10T04:16:50.592536+00:00",
+          "source": "audited877_acquire01"
+        },
+        {
+          "start": "2026-12-10T04:20:51.791930+00:00",
+          "end": "2026-12-10T04:20:56.627799+00:00",
+          "source": "current_observed_interval"
+        }
+      ],
+      "wall_start": "2026-12-10T04:16:27.294148+00:00",
+      "wall_end": "2026-12-10T04:20:56.627799+00:00",
+      "monotonic_seconds": 4.8358704581260685,
+      "quantization_seconds_per_interval": 1
+    },
+    "timer_changes": [
+      {
+        "domain": "pocket",
+        "slot": "0",
+        "item": 940,
+        "duration_type": 2,
+        "before": 2116609,
+        "after": 2116346,
+        "delta_seconds": 263,
+        "maximum_seconds": 271,
+        "reason": "type2_wall_clock"
+      },
+      {
+        "domain": "pocket",
+        "slot": "3",
+        "item": 1411,
+        "duration_type": 2,
+        "before": 820610,
+        "after": 820347,
+        "delta_seconds": 263,
+        "maximum_seconds": 271,
+        "reason": "type2_wall_clock"
+      },
+      {
+        "domain": "pocket",
+        "slot": "4",
+        "item": 1412,
+        "duration_type": 2,
+        "before": 820610,
+        "after": 820347,
+        "delta_seconds": 263,
+        "maximum_seconds": 271,
+        "reason": "type2_wall_clock"
+      },
+      {
+        "domain": "pocket",
+        "slot": "7",
+        "item": 1050,
+        "duration_type": 2,
+        "before": 2116610,
+        "after": 2116347,
+        "delta_seconds": 263,
+        "maximum_seconds": 271,
+        "reason": "type2_wall_clock"
+      },
+      {
+        "domain": "pocket",
+        "slot": "8",
+        "item": 4225,
+        "duration_type": 2,
+        "before": 734210,
+        "after": 733947,
+        "delta_seconds": 263,
+        "maximum_seconds": 271,
+        "reason": "type2_wall_clock"
+      },
+      {
+        "domain": "pocket",
+        "slot": "12",
+        "item": 1051,
+        "duration_type": 2,
+        "before": 2116610,
+        "after": 2116347,
+        "delta_seconds": 263,
+        "maximum_seconds": 271,
+        "reason": "type2_wall_clock"
+      },
+      {
+        "domain": "equipment",
+        "slot": "1",
+        "item": 9315,
+        "duration_type": 1,
+        "before": 2576503,
+        "after": 2576484,
+        "delta_seconds": 19,
+        "maximum_seconds": 31,
+        "reason": "type1_equipped_online"
+      },
+      {
+        "domain": "equipment",
+        "slot": "3",
+        "item": 9001,
+        "duration_type": 1,
+        "before": 2576577,
+        "after": 2576558,
+        "delta_seconds": 19,
+        "maximum_seconds": 31,
+        "reason": "type1_equipped_online"
+      },
+      {
+        "domain": "equipment",
+        "slot": "11",
+        "item": 9485,
+        "duration_type": 1,
+        "before": 30413,
+        "after": 30394,
+        "delta_seconds": 19,
+        "maximum_seconds": 31,
+        "reason": "type1_equipped_online"
+      }
+    ],
+    "protected_assets": {
+      "timers": [],
+      "vitals": [],
+      "pet_wire_changes": [],
+      "elapsed_seconds": 0.0
+    },
+    "budget_before": 5,
+    "budget_after": 5,
+    "synthetic_comparison_clock_only": true,
+    "original_snapshots_modified": false,
+    "vital_rollback_resolved": false,
+    "selected_sql_verified": false,
+    "source_raw_sha256": "326350a893252e18e233ed610bac5650622b682db3d60f9e65b9e1852e610235",
+    "actual_purchase_mapping": {
+      "epoch": 809,
+      "material_slot": 21,
+      "expected_material": {
+        "slot": 21,
+        "item": 877,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "target_slot": 20,
+      "expected_target": {
+        "slot": 20,
+        "item": 201,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      }
+    },
+    "saved_endpoint": [
+      94,
+      107
+    ],
+    "old_cached_player_cell": [
+      94,
+      107
+    ],
+    "position_normalization": "comparison copy uses separately audited final authoritative75 endpoint"
+  },
+  "recovery_auth": {
+    "accepted": true,
+    "epoch": 810,
+    "retry": 1,
+    "extra_used": false,
+    "actual_closes": {
+      "809": {
+        "epoch": 809,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      }
+    },
+    "manager_results": [
+      {
+        "epoch": 810,
+        "id": 269,
+        "result": 1
+      }
+    ],
+    "predecessor_close": {
+      "epoch": 809,
+      "complete": true,
+      "roles": [
+        "login",
+        "manager",
+        "zone"
+      ]
+    },
+    "goal": "online"
+  },
+  "offline_epoch": 811,
+  "lease_released": true,
+  "source_stable": true,
+  "no_tail_rx_after_final": true,
+  "no_replay": true,
+  "GP": 4164079835,
+  "input_sha256": {
+    "var/t1201-prepared01/report.json": "e11231c99abbcbc1f14a31be5668662d797253bb90c077deb2746302fe30d2dc",
+    "var/t1201-prepared01/packets.ndjson": "7fe6b4d9f6fdf7979c582b111ea5eeb221c6a812fbfe10438a8785b20d39a80c",
+    "var/t1201-prepared01/root-audit.json": "13795554494379850c24cfb977b8dc8f9d9b1000bbec97a2bb50034e5811ac93",
+    "var/t1201-prepared01-runtime.json": "f892bfb6de528271b52e71642eae305602b825d88e7d357a3b9206bd0eec765f",
+    "var/t1201-prepared01-lease-active.json": "d66a5f5806322b5199c1bcd41435cd4890a1c81d307ceef03f1575b6f62117f9",
+    "var/t1201-prepared01-lease.json": "2c9ae2b5dfdc88d5058ec8b83aecbed1ed7514c2bf05ff70e4ff298c275a6065",
+    "var/t1201-prepared01-offline-after.json": "764e3c6083b643a64a41165f4bb279be68ee649a48e28c94ee0e98674a9efbc1",
+    "var/t1201_cross_entry.py": "294523ccffdb11e8ccd0e0847df04a22521da0f62093d48cf47668f5bedb28bf"
+  },
+  "selected_sql_verified": false,
+  "vital_rollback_resolved": false
+}

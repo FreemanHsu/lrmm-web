@@ -1,0 +1,176 @@
+[
+  {
+    "task": "t1197",
+    "path": "/Users/jun/.codex/worktrees/t1197/lrmm-web",
+    "branch": "refs/heads/codex/t1197-refined-evasion-assets",
+    "head": "70059b3556577bc3a1bfc3c3ea56251874dffc49",
+    "commits": [
+      {
+        "original": "70059b3556577bc3a1bfc3c3ea56251874dffc49",
+        "integrated": "e64c6ab5e8b859a6a9fc64a555fd4b3ee9ce630e",
+        "patch_id": "135092f8daba7ad336e62d040be4d5cacf27d47a"
+      }
+    ],
+    "artifacts": [
+      {
+        "source": "/Users/jun/.codex/worktrees/t1197/lrmm-web/var/t1197/assets-03.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1197/files/var/t1197/assets-03.log",
+        "sha256": "c877a2eb82ff9a0961240896ce9953a4fbb7335dcb9a03191c5acc60b593757c"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1197/lrmm-web/var/t1197/assets-04.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1197/files/var/t1197/assets-04.log",
+        "sha256": "587fa7254da992be2fc48dc43c663a1d92d93d796a5b0fca51fccd1776750f6e"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1197/lrmm-web/var/t1197/assets-05.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1197/files/var/t1197/assets-05.log",
+        "sha256": "ce8aaec2c1839b68d4f231335d439566438b5d44838accdb3b1963238e9af132"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1197/lrmm-web/var/t1197/assets-06.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1197/files/var/t1197/assets-06.log",
+        "sha256": "8568baf522f9659a122e1528596d11f4967acb9bd9ad17b9063a84b2cb2161ad"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1197/lrmm-web/var/t1197/before-01.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1197/files/var/t1197/before-01.log",
+        "sha256": "a24e34da8b18dc10f201d14b62b0b71fe70f9dffed940b2bd2a2bcb9971feba0"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1197/lrmm-web/var/t1197/legacy-02.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1197/files/var/t1197/legacy-02.log",
+        "sha256": "a96f9553976dd1e53ecaca0dbd2f5e96d44951b2fd91d7c1a9033610712bce14"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1197/lrmm-web/var/t1197/legacy-flow-07.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1197/files/var/t1197/legacy-flow-07.log",
+        "sha256": "d0d85dc00e165e41607d470325e67e716f041d86055457910673b404ed25a9fe"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1197/lrmm-web/var/t1197/refined_attack_assets-05.py",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1197/files/var/t1197/refined_attack_assets-05.py",
+        "sha256": "308e250273eb93114b03ad9811d87e75d69db2c7b527f2eb8822f7fd6c6ecd1c"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1197/lrmm-web/var/t1197/refined_attack_assets-before.py",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1197/files/var/t1197/refined_attack_assets-before.py",
+        "sha256": "5feb473d3914c89bebffbbf7394c2e0169cf82ddf61dc2e52fce85af4680a0aa"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1197/lrmm-web/var/t1197/sha256.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1197/files/var/t1197/sha256.json",
+        "sha256": "d5d86b4b4be09d59ef8c300a0d80453bc484c1d2090f77065a788765cb357af3"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1197/lrmm-web/var/t1197/test_refined_evasion_assets-03.py",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1197/files/var/t1197/test_refined_evasion_assets-03.py",
+        "sha256": "9dd1fd1a0f18aa12f6f720df70d93928833981bc5fcb9379801b18624699e5e7"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1197/lrmm-web/var/t1197/test_refined_evasion_assets-04.py",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1197/files/var/t1197/test_refined_evasion_assets-04.py",
+        "sha256": "8c791ee2f2c12049080c05c16b7afa4ba9eb6e93bffcf47712e78f3908d507b6"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1197/lrmm-web/var/t1197/test_refined_evasion_assets-05.py",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1197/files/var/t1197/test_refined_evasion_assets-05.py",
+        "sha256": "97742d1fb3df38203ebfc664bb39a628b51705ceb9f1e56437add79b8de76899"
+      }
+    ],
+    "rebuildable_cache": [],
+    "bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1197/delivery.bundle",
+    "bundle_sha256": "7e27fd4f1b4522c2e26c89b4552ce712ea64d68c78eefa760c26f0a9766355b3",
+    "heads": "70059b3556577bc3a1bfc3c3ea56251874dffc49 refs/heads/codex/t1197-refined-evasion-assets",
+    "retained_extra_refs": [],
+    "prerequisites": [
+      "eb73db8cdd3ec887ef3e56100fa850a1e08ec798"
+    ],
+    "retained_by": "0639b3f3800082dcf1bb7d926377557fc199323b",
+    "verified_before": true,
+    "status": "removed_after_verified_archive",
+    "removed_at_utc": "2026-12-10T04:25:23.408429+00:00",
+    "verified_after": true,
+    "attachment_unlinked": true,
+    "verified_after_attachment_unlink": true,
+    "old_attachment_recovery_ref": "refs/codex/archives/a80751afe4326c9c51bb7f041d73cbb3f5bd9c27/07eeecae-fc5e-4aa6-9a5b-d1c277eb48ef",
+    "recovery_authority": "verified bundle plus retained main prerequisites; old attachment ref not assumed resolvable"
+  },
+  {
+    "task": "t1198",
+    "path": "/Users/jun/.codex/worktrees/t1198/lrmm-web",
+    "branch": "refs/heads/codex/t1198-refined-evasion-live",
+    "head": "6345e9af172a5fe17eb17577196ca37ebd39c07b",
+    "commits": [
+      {
+        "original": "6345e9af172a5fe17eb17577196ca37ebd39c07b",
+        "integrated": "5f8ce6b1291d75dd1a47044e92258df60110ffe0",
+        "patch_id": "d5720b66dad8737a02f7b64274c8ad9e766ff4a5"
+      }
+    ],
+    "artifacts": [
+      {
+        "source": "/Users/jun/.codex/worktrees/t1198/lrmm-web/var/t1198/integration-final.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1198/files/var/t1198/integration-final.log",
+        "sha256": "22c2f0020c88b050477be295c8bb8a33c190e55e366e049191de79c1f4af8a15"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1198/lrmm-web/var/t1198/integration01.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1198/files/var/t1198/integration01.log",
+        "sha256": "245abfdffc4978bffb52790311176bd62c6bd3534e0e2179318e15424107cbbd"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1198/lrmm-web/var/t1198/integration02.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1198/files/var/t1198/integration02.log",
+        "sha256": "9a18aa06a31ea7433898d9e45fdcf43536dec7820a3a4be32a90e164a822362f"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1198/lrmm-web/var/t1198/legacy-ast.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1198/files/var/t1198/legacy-ast.json",
+        "sha256": "b1164d95b3c7c3323fed377791e91e6fd9fbfb80f8369f7d0b989d8f998c58b6"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1198/lrmm-web/var/t1198/legacy01.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1198/files/var/t1198/legacy01.log",
+        "sha256": "294e78fca646196286befd6db0f6c1479569c810efcb9ad57b064742bb82497e"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1198/lrmm-web/var/t1198/models01.log",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1198/files/var/t1198/models01.log",
+        "sha256": "9323caddd7267f22e5b3a7e0909db5f5505e8c70f75108c5c95e83384626bcbb"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1198/lrmm-web/var/t1198/refined_attack_assets.py",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1198/files/var/t1198/refined_attack_assets.py",
+        "sha256": "1002ed6b313f9d450eee14c9cd23216cf7019b47ea77dd0ad098db0137b4be8c"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1198/lrmm-web/var/t1198/run_integration.py",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1198/files/var/t1198/run_integration.py",
+        "sha256": "e80a8053da89b5b57419d44c8a4d6b2d9b2ad8599afd44829510a0774e2f9be3"
+      },
+      {
+        "source": "/Users/jun/.codex/worktrees/t1198/lrmm-web/var/t1198/sha256.json",
+        "archive": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1198/files/var/t1198/sha256.json",
+        "sha256": "419a3b56421665e1ae459efd6bdf4de8db502d2f2fe916f75ea390f3e3d3e9d5"
+      }
+    ],
+    "rebuildable_cache": [],
+    "bundle": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1198/delivery.bundle",
+    "bundle_sha256": "b0ef129792a27c6c3bb314bcb5f1400d3f2ec67bdbdd260ac96769144ffc8e3e",
+    "heads": "6345e9af172a5fe17eb17577196ca37ebd39c07b refs/heads/codex/t1198-refined-evasion-live",
+    "retained_extra_refs": [],
+    "prerequisites": [
+      "eb73db8cdd3ec887ef3e56100fa850a1e08ec798"
+    ],
+    "retained_by": "0639b3f3800082dcf1bb7d926377557fc199323b",
+    "verified_before": true,
+    "status": "removed_after_verified_archive",
+    "removed_at_utc": "2026-12-10T04:25:24.846942+00:00",
+    "verified_after": true,
+    "attachment_unlinked": true,
+    "verified_after_attachment_unlink": true,
+    "old_attachment_recovery_ref": "refs/codex/archives/062c08ff63f356d99acbea17998481dd54954ad3/5175c7db-a72d-498e-945c-89c5864b5b70",
+    "recovery_authority": "verified bundle plus retained main prerequisites; old attachment ref not assumed resolvable"
+  }
+]
