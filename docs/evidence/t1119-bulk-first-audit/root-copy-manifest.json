@@ -1,0 +1,34 @@
+[
+  {
+    "path": "SHA256.json",
+    "sha256": "cf41fd788637550ca1e11f7205aef432e02976a1c69bb85cacbe12817e87a4cf"
+  },
+  {
+    "path": "audit-01.log",
+    "sha256": "cfd6d23fb8e677db2345bb30254a3d88a0bb4a8871d2c3dbabdfba842da90cf1"
+  },
+  {
+    "path": "audit-02.log",
+    "sha256": "8b31bf95d1bd8ce7b9228a3df98828f0a6c6df83aa34212b20feac9317a718fe"
+  },
+  {
+    "path": "audit-initial.py",
+    "sha256": "a31093615cb02424b653943eafb7e5f9eabd6ebdf24346e03dc4328e3c322ce1"
+  },
+  {
+    "path": "audit.py",
+    "sha256": "ed5e7b35727cff62abc2848d59f2eacf041cb95a3c31d57e652066e496179b12"
+  },
+  {
+    "path": "evidence.json",
+    "sha256": "daab05a754c7925ed31ee397e5ab6d4b57d9456dc89793c22a7c1ffad616c4f2"
+  },
+  {
+    "path": "release-files.json",
+    "sha256": "c5e95a088abefd1f5a423684017af2ced44a0c6cbaa3bf204d5624ab68ee659f"
+  },
+  {
+    "path": "review.md",
+    "sha256": "fd0eecbfb9720de0f0fe50cebf059307c8464b4ae494eb13401280a4dc2316bf"
+  }
+]
