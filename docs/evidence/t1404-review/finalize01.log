@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1404/finalize.py", line 96, in <module>
+    assert deploy['offline_state']==rt['offline_state']
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

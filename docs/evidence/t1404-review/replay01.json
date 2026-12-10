@@ -1,0 +1,127 @@
+{
+  "status": "offline_actual_evidence_verified",
+  "actual_report_status": "passed",
+  "epochs": [
+    859,
+    860
+  ],
+  "offline_epoch": 861,
+  "request_count": 8,
+  "moves": 0,
+  "raw_rows": 35,
+  "gold_before": 7982724,
+  "gold_after": 7982624,
+  "gp_spent": 100,
+  "color_before": 23017,
+  "color_after": 22176,
+  "source_slot": 13,
+  "snapshots_checked": [
+    {
+      "label": "dye808_fresh",
+      "epoch": 859,
+      "request_count": 2,
+      "raw_count": 15,
+      "pet_wire_changes": []
+    },
+    {
+      "label": "dye808_before_buy",
+      "epoch": 859,
+      "request_count": 3,
+      "raw_count": 16,
+      "pet_wire_changes": []
+    },
+    {
+      "label": "proof_1_before",
+      "epoch": 859,
+      "request_count": 3,
+      "raw_count": 16,
+      "pet_wire_changes": []
+    },
+    {
+      "label": "dye808_purchase_candidate_unvalidated",
+      "epoch": 859,
+      "request_count": 4,
+      "raw_count": 18,
+      "pet_wire_changes": []
+    },
+    {
+      "label": "dye808_before_use",
+      "epoch": 859,
+      "request_count": 5,
+      "raw_count": 18,
+      "pet_wire_changes": []
+    },
+    {
+      "label": "proof_3_before",
+      "epoch": 859,
+      "request_count": 5,
+      "raw_count": 18,
+      "pet_wire_changes": []
+    },
+    {
+      "label": "dye808_use_candidate_unvalidated",
+      "epoch": 859,
+      "request_count": 6,
+      "raw_count": 20,
+      "pet_wire_changes": []
+    },
+    {
+      "label": "dye808_before_reload",
+      "epoch": 859,
+      "request_count": 6,
+      "raw_count": 20,
+      "pet_wire_changes": []
+    },
+    {
+      "label": "dye808_reloaded",
+      "epoch": 859,
+      "request_count": 6,
+      "raw_count": 20,
+      "pet_wire_changes": []
+    },
+    {
+      "label": "dye808_recovered_before_validation",
+      "epoch": 860,
+      "request_count": 7,
+      "raw_count": 15,
+      "pet_wire_changes": []
+    },
+    {
+      "label": "root_final808",
+      "epoch": 860,
+      "request_count": 7,
+      "raw_count": 15,
+      "pet_wire_changes": []
+    }
+  ],
+  "tail": [],
+  "tail_owner_stats": [
+    0,
+    17,
+    5,
+    15,
+    5,
+    3,
+    3,
+    1,
+    5,
+    0,
+    73,
+    15,
+    73,
+    15
+  ],
+  "source_archive_verified_here": false,
+  "lease_release_verified_here": false,
+  "sql_save_observed": false,
+  "active_pet_vital_debt_resolved": false,
+  "limitations": [
+    "Uses production pure parsers/model; no independent network capture.",
+    "Authentication/close is checked against filtered recorded metadata.",
+    "Browser zero-POST evidence is the request journal, not network capture.",
+    "Runtime/lease/source archive/Git binding is a separate final audit step."
+  ],
+  "report_sha256": "aeb8feab56282bba645ec55925da051e340cb968f8be38776714670f668a001b",
+  "raw_sha256": "c52f825afa33cde3e5112982882e40433063008f7c5833712f9ee8884121d55e",
+  "audit_script_sha256": "b9b3cdf8481039bb42e9a2271257edcad4e84ab58615f387c47bc9e6a63ff4cc"
+}

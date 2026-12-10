@@ -1,0 +1,12 @@
+{
+  "var/t1405_selected_save.py": "1976e70c167b6077c04550fdebffd7e3859d790f2bd0724eea3f54d2118e7274",
+  "var/t1390_selected_save.py": "5378d35a6f37b09a805164cee39ede3871f5a27edfead67ae76d16e8871ba328",
+  "var/t1405/query.sql": "418d7171f82b44a129a4d7fa9e560ab3673c11aeaef91353b8f450398657b78e",
+  "var/t1405/expected.json": "17c35a209d8bf2e7654074cba00af0bc7fbbe92993733b16e437959279c62a0a",
+  "var/t1405/expected-rows.json": "406ea4a88c37c2528bddc04c8c0915f8f2477f08b1ef102808c1a9d6a3abaf41",
+  "var/t1402/selected_save_draft.py": "388a580378aca636437841a50329cf8ca242d55448291d257baa4a996e83962a",
+  "var/t1400-dye808-actual01/report.json": "aeb8feab56282bba645ec55925da051e340cb968f8be38776714670f668a001b",
+  "var/t1400-dye808-actual01/packets.ndjson": "c52f825afa33cde3e5112982882e40433063008f7c5833712f9ee8884121d55e",
+  "var/t1400-dye808-actual01/root-audit.json": "ac5f6b48f6c88170cb7bac0afc71569b6f2332c5a730351bbe0bff564992597e",
+  "var/t1400-lease01.json": "ac0e7dcef13da78a6e007fc031ba97d1805b7c1e17c2b2c680bda6e98499340f"
+}

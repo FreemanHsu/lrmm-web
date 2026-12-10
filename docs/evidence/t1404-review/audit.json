@@ -1,0 +1,198 @@
+{
+  "status": "independent808_actual_verified",
+  "actual_report_status": "passed",
+  "epochs": [
+    859,
+    860
+  ],
+  "offline_epoch": 861,
+  "request_count": 8,
+  "moves": 0,
+  "raw_rows": 35,
+  "gold_before": 7982724,
+  "gold_after": 7982624,
+  "gp_spent": 100,
+  "color_before": 23017,
+  "color_after": 22176,
+  "source_slot": 13,
+  "snapshots_checked": [
+    {
+      "label": "dye808_fresh",
+      "epoch": 859,
+      "request_count": 2,
+      "raw_count": 15,
+      "pet_wire_changes": []
+    },
+    {
+      "label": "dye808_before_buy",
+      "epoch": 859,
+      "request_count": 3,
+      "raw_count": 16,
+      "pet_wire_changes": []
+    },
+    {
+      "label": "proof_1_before",
+      "epoch": 859,
+      "request_count": 3,
+      "raw_count": 16,
+      "pet_wire_changes": []
+    },
+    {
+      "label": "dye808_purchase_candidate_unvalidated",
+      "epoch": 859,
+      "request_count": 4,
+      "raw_count": 18,
+      "pet_wire_changes": []
+    },
+    {
+      "label": "dye808_before_use",
+      "epoch": 859,
+      "request_count": 5,
+      "raw_count": 18,
+      "pet_wire_changes": []
+    },
+    {
+      "label": "proof_3_before",
+      "epoch": 859,
+      "request_count": 5,
+      "raw_count": 18,
+      "pet_wire_changes": []
+    },
+    {
+      "label": "dye808_use_candidate_unvalidated",
+      "epoch": 859,
+      "request_count": 6,
+      "raw_count": 20,
+      "pet_wire_changes": []
+    },
+    {
+      "label": "dye808_before_reload",
+      "epoch": 859,
+      "request_count": 6,
+      "raw_count": 20,
+      "pet_wire_changes": []
+    },
+    {
+      "label": "dye808_reloaded",
+      "epoch": 859,
+      "request_count": 6,
+      "raw_count": 20,
+      "pet_wire_changes": []
+    },
+    {
+      "label": "dye808_recovered_before_validation",
+      "epoch": 860,
+      "request_count": 7,
+      "raw_count": 15,
+      "pet_wire_changes": []
+    },
+    {
+      "label": "root_final808",
+      "epoch": 860,
+      "request_count": 7,
+      "raw_count": 15,
+      "pet_wire_changes": []
+    }
+  ],
+  "tail": [],
+  "tail_owner_stats": [
+    0,
+    17,
+    5,
+    15,
+    5,
+    3,
+    3,
+    1,
+    5,
+    0,
+    73,
+    15,
+    73,
+    15
+  ],
+  "source_archive_verified_here": true,
+  "lease_release_verified_here": true,
+  "sql_save_observed": false,
+  "active_pet_vital_debt_resolved": false,
+  "limitations": [
+    "Original packet/model and captured public snapshot evidence, no independent network capture.",
+    "Authentication recomputed from filtered local original metadata; credentials never read.",
+    "Zero POST follows actual guarded request journal/counts, not an independent browser network recording.",
+    "Root separately inspected PNGs; this audit does not claim visual inspection.",
+    "No SQL selected-save observation or global active-pet vital persistence claim."
+  ],
+  "report_sha256": "aeb8feab56282bba645ec55925da051e340cb968f8be38776714670f668a001b",
+  "raw_sha256": "c52f825afa33cde3e5112982882e40433063008f7c5833712f9ee8884121d55e",
+  "audit_script_sha256": "b9b3cdf8481039bb42e9a2271257edcad4e84ab58615f387c47bc9e6a63ff4cc",
+  "archive_sha256": "a873bacf049e397902393c7665713bc7bf1184e1f81a755866ca262efe7847c0",
+  "source_count": 593,
+  "archive_members_verified": 593,
+  "git_tracked_members_verified": 569,
+  "untracked_members_bound_by_archive": 24,
+  "lease_released": true,
+  "actual_business_raw": [
+    {
+      "epoch": 859,
+      "received_ms": 2329193959.886416,
+      "data": "850d01280301000000000000000000"
+    },
+    {
+      "epoch": 859,
+      "received_ms": 2329193976.857541,
+      "data": "be20ce7900"
+    },
+    {
+      "epoch": 859,
+      "received_ms": 2329196453.233208,
+      "data": "fc00a056"
+    },
+    {
+      "epoch": 859,
+      "received_ms": 2329196470.989583,
+      "data": "850d00"
+    }
+  ],
+  "prior_failed_preserved": true,
+  "prior_fresh_mapping_verified": true,
+  "authentication_recomputed": {
+    "accepted": true,
+    "epoch": 860,
+    "retry": 1,
+    "extra_used": false,
+    "actual_closes": {
+      "859": {
+        "epoch": 859,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      }
+    },
+    "manager_results": [
+      {
+        "epoch": 860,
+        "id": 125,
+        "result": 1
+      }
+    ],
+    "predecessor_close": {
+      "epoch": 859,
+      "complete": true,
+      "roles": [
+        "login",
+        "manager",
+        "zone"
+      ]
+    },
+    "goal": "online"
+  },
+  "filtered_metadata_sha256": "53a78ba7880be61536339019bf19e35b8c31d703e249323400605cb82dcdf7be",
+  "runtime_sha256": "0b0db6b8c49ca3ac6d22ae22fdec481611d62857539e24ea4a07eeeecb13cd70",
+  "active_lease_sha256": "39156300b740b7adf03d6f53d0f25d5b93c3b4926a63f517bfbc275ee0aae139",
+  "release_sha256": "ac0e7dcef13da78a6e007fc031ba97d1805b7c1e17c2b2c680bda6e98499340f",
+  "offline_after_sha256": "8f04aa78230fc69a825f617d55191a1ec52ff786c47b72188652509a49cf2462",
+  "visual_review_here": false
+}
