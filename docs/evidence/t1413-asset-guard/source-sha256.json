@@ -1,0 +1,78 @@
+{
+  "gateway/pet_lifecycle.py": {
+    "bytes": 9699,
+    "sha256": "e19432c35481b96d1235e93c54969a136fb76f1d5d8c9fad4b99ffbb3f3b779e"
+  },
+  "gateway/pet_view.py": {
+    "bytes": 12432,
+    "sha256": "297befd82e9890784e37b922d834a125a032b6cda053116250f501e89040a83c"
+  },
+  "gateway/pet_summon.py": {
+    "bytes": 7686,
+    "sha256": "1f73bfcc9a55b7a3fe6edfec16fd9997cdb9f6f505e98b5b757ac960f863a82e"
+  },
+  "gateway/pet_recall.py": {
+    "bytes": 8450,
+    "sha256": "70572c37e43ddb53492009d399e4b1f4c5b410bba364a6863ae391897f5a82f9"
+  },
+  "gateway/entry.py": {
+    "bytes": 5992,
+    "sha256": "9e973597e7f2e2f71f28f4d9eda0bc5c81fb5d0aacc16419398f1939788403e6"
+  },
+  "gateway/pet_control.py": {
+    "bytes": 4088,
+    "sha256": "9ef02e4ba39d45d3c65ab6835bab5983cab1aebb8a5d1689b58e40d1d1eea8b5"
+  },
+  "gateway/skill_effects.py": {
+    "bytes": 7625,
+    "sha256": "9d9719c72a06063596495660fa0c957c8b0c862e223ee7d46a7a83b8be370150"
+  },
+  "gateway/gameplay.py": {
+    "bytes": 2517,
+    "sha256": "35bb4291ac4787cbcac597645d9c6774b8f0654426875a04b05236395acc15fe"
+  },
+  "tests/browser/test_pet_target_live.py": {
+    "bytes": 143217,
+    "sha256": "f5a78ea260b3cfbcd033bfe81d92a14c2aadd0916ce3bb9bfb1651839f80d894"
+  },
+  "tests/browser/npc300_recall_preparation.py": {
+    "bytes": 23723,
+    "sha256": "a0261164e4637c816632b22a7e96a6b6b5eb61f57792c3b264edf25f092d69f9"
+  },
+  "tests/browser/dye807_assets.py": {
+    "bytes": 28285,
+    "sha256": "5503c71ddd1b80a05978a61091b2ade32ce62b52cd87cb795d4b2c4a9b29c81d"
+  },
+  "tests/browser/live_owned_session.py": {
+    "bytes": 15960,
+    "sha256": "d2a02a9376dd9780e40ec4a5739e3873d901e8b7fbac6eeab70dc7d123e5f4fd"
+  },
+  "tests/browser/test_storage_expansion_recovery.py": {
+    "bytes": 40485,
+    "sha256": "eb66e73f08217e9780cc46d456dee270a2b9ed67555041b2c7fb64d795ec19ab"
+  },
+  "docs/evidence/t489-timed-profile-source.json": {
+    "bytes": 8112,
+    "sha256": "109f479488a1391d194b4a08693971f1d8377e4347894783ba378f57375b0367"
+  },
+  "docs/tasks/T1411-native-vital-comparison.md": {
+    "bytes": 2085,
+    "sha256": "97abfd1363f549bad22c973596a9c2a4f10b3202dfc722a94c6822ec24181d2e"
+  },
+  "var/t1412/CALL_CONTRACT.md": {
+    "bytes": 4159,
+    "sha256": "b5114e29a09fc778857e955266aeb9ceeb5407fbe6e4e6a1d9a38651f1eee231"
+  },
+  "var/t1412/REVIEW.md": {
+    "bytes": 8882,
+    "sha256": "585ef51b77c2f86b1aa94c4dea65a39f359a931e4d5a114aab42834e7f5851c5"
+  },
+  "docs/evidence/t1337-prepared01/actual/report.json.gz": {
+    "bytes": 527943,
+    "sha256": "624ec5f61af6edbd05613e81803a96e0f01e36737f28c0811cdd1be355c0ce89"
+  },
+  "docs/evidence/t1337-prepared01/actual/packets.ndjson.gz": {
+    "bytes": 1726,
+    "sha256": "38291c4f4673e9753932b18ca0b622ebd4c165ca1c6dc185c222e8ffd9dada80"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "wrapper_sha256": "11a35951358d4bb70a10fc2b7b23fc574fcc610e868188fcd537d8b2b6b5e0c3",
+  "cleanup_exact_AST_matches_tested_proposal": true,
+  "synthetic_recall_active_sequence": [
+    0,
+    1,
+    2
+  ],
+  "synthetic_first_empty_sequence": [
+    0,
+    6,
+    7
+  ],
+  "arm_dispatch_wrong_source_and_fourth_recall": "passed",
+  "interval_order_overlap_and_inclusive_budget": "passed",
+  "bounds": "phase expiry=min(now+180,W1_start+900); business checks it, normal close exempt",
+  "native_interval_source": "root authored pinned root-boundary.json; journal hash/preparation report hash checked; actual timing not yet present",
+  "not_tested": [
+    "actual assets/reducer integration",
+    "native timing authenticity",
+    "authentication",
+    "UI",
+    "game",
+    "network"
+  ]
+}

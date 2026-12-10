@@ -1,0 +1,9 @@
+{
+  "proposal_only": true,
+  "real_wrappers_imported": false,
+  "normal_close_first_detected_recovery": "one bounded auth wait + normal-close wait, only logout",
+  "dispatch_state_first_detected_recovery": "returns adopted current state and clears anchor",
+  "unaccepted_auth": "bounded stop; zero adoption and zero POST",
+  "auth_proof_boundary": "mocked accepted/rejected result; existing real auth_progress unchanged and not retested",
+  "external_calls": 0
+}
