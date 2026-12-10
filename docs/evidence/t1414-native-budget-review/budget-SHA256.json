@@ -1,0 +1,13 @@
+{
+  "var/t1414/analyze.py": "e301f0a4769bcc2ac94a6c8ed01222b2a51d0665ce2cf9fd6745607b382ad099",
+  "var/t1414/analyze-budget.py": "3bd1fb77a6568358b3d58d8ab90784bd3addb8e6c1425cb5ca14a641c37441c2",
+  "var/t1414/check_budget.py": "2bb228599cdf397fbde241b4e710a7caf105293f0102b135314b57c2ab54a7db",
+  "var/t1414/budget-check-01.log": "086f8036145f0fdf4f9e0f15226407dc5a2045b2b989614d3261ffd3f63b3b91",
+  "var/t1414/budget-checks.json": "4935e158bc41e730746cf85af7f516ec3e14dac92402aac59fd3fd43abeba8e6",
+  "var/t1414/BUDGET-ADDENDUM.md": "40ea0abe54f1b4bec30cbc4f367d56937b93da2353b5616514aeff46b4d8e1b5",
+  "docs/tasks/T618-current-history.md": "3a3685d7fe527cb7417b28cd55de77a1a372f0c544ee1b9b3a40449be064dfab",
+  "docs/tasks/T270-pet-recall-confirmation.md": "0206b34ec58c954f75c5048fdc2214688efe217b2fdfb7e830067e7353feb78c",
+  "docs/tasks/T129-pet-actor-integration.md": "3ca668d8f863fde6ef67ada2248716c8eacee4a0848d7dd118f3f1de6973d95f",
+  "docs/tasks/T622-preparation-review.md": "46c8db503d651d79b04d50e1dc8a5af89fb02b243b3fac8a4072707cd0e5c83f",
+  "docs/evidence/t616-root-verification-01.json": "948203a0d2b94c91a613326ffbcd3bb5cc0479d3ccede4c5696007d35c167c35"
+}

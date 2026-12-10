@@ -1,0 +1,1 @@
+PASS 7 bounded synthetic checks: real observer/parser, gate and early BC, missing identity/abnormal close/opaque payload/unknown event/no gate

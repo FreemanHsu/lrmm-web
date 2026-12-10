@@ -4,21 +4,23 @@
 
 ## 当前操作权与运行
 
-当前无游戏或console操作权持有者。T1411网页准备已正常退出、独审并released：var/t1411-prepare_pets01-lease.json；最新offline863/完整close862，world/pending为空、zone为零。root是唯一允许实服执行者，其他agent无登录/移动/重启/故障注入权限。
+当前无游戏或console操作权持有者。T1411首次准备与T1418零业务接续均已完整正常退出并released，最新offline865/完整close864，world/pending为空、zone为零；租约var/t1411-prepare_pets01-lease.json与var/t1411-resume_pets01-lease.json。root是唯一允许实服执行者，其他agent无登录/移动/重启/故障注入权限。
 
 自有网关4466、SSH4465、session93237，加载2767d6c4；217后端/274缓存/37HTTP已fresh核同，仅127.0.0.1:18800及四loopback转发。记录var/t1400-deployment01.json；实际前每次重新核来源与离线，不把PID/epoch当永久授权。未重启共享服务。原Windows游戏/私有被动监听/guest临时映射尚未启动。
 
 ## 最新实际结果与角色资产
 
+T1418接续实际864只有登录/选角/正常退出三POST、零召唤/零其它业务。新增的一秒fresh时限导致原report failed；实际bridge_ms仍位于本次UTC/monotonic窗口内，仅完整读取耗时2399ms。原failed与577源已归档docs/evidence/t1418-resume-clock-failure01。移除这项无协议依据限制后的离线重放，发现543原pocket派生budget3→新active67 budget0，已按既有T616/T622及T270原序列化区别完成完整端点资产根审；fresh至最后在线同entry资产和尾包亦核同。原run仍failed，不冒称保存/移动或native通过。864观察到543 HP13106/MP231、max65535/295、三3709时长35044，仍一活动七口袋；未启动native，也未重放已确认543。
+
 T1411实际862首次按完整845前像/原68时界核同slot0，然后唯一正常召唤543袋0→active0。原8F/BC/BD、完整PetSummon收据和全资产守卫通过；下一步因旧地图驱动要求所有motion.deadline为整数而停止。实际新宠是生产代码明确定义的owner_stationary_report、revision0、deadline=null静止种子，非产品缺位置/需要移动。未发送2035/2034召唤，无native样本。原report保持failed；31raw、570执行源、4POST（登录/选角/一召唤/正常退出）、尾raw为空，root独审通过仅确认第一召唤和关闭，不把整段改成passed。证据docs/evidence/t1411-prepare-partial01。
 
-slot0/arlen1707最新完整862/057/(94,107)，Lv200/XP1965490030347400、GP4144069835、HP39543/max39543、MP915、free0/SP80、budget5、quest169:1。现在一活动543（active0/generation9；HP13096/max65535、MP221/max295；三3709时长35046）+七口袋；2035/2034仍在袋6/7。该代次/数值只是已关闭862历史前像，下次需fresh核；禁止重放已确认543召唤。袋19..24六201的2/4/8/16/32/64一级、25空；8593袋1×93、876袋15×9、1018袋14×93、1027袋13×86；9003装备2与9004装备6共鸣194:25保持。完整库存和九timer以原包/实际时界为准，不以旧duration固定比较。
+slot0/arlen1707已审完整862/057/(94,107)，Lv200/XP1965490030347400、GP4144069835、HP39543/max39543、MP915、free0/SP80、budget5、quest169:1。现在一活动543（active0/generation9；HP13096/max65535、MP221/max295；三3709时长35046）+七口袋；2035/2034仍在袋6/7。该代次/数值只是已关闭862历史前像，下次需fresh核；禁止重放已确认543召唤。袋19..24六201的2/4/8/16/32/64一级、25空；8593袋1×93、876袋15×9、1018袋14×93、1027袋13×86；9003装备2与9004装备6共鸣194:25保持。完整库存和九timer以原包/实际时界为准，不以旧duration固定比较。
 
 slot2最后完整860/111/(162,107)，Lv20/GP7982624/颜色22176、SP8；1lv2/8点、2lv1/3点、3/4/8lv0/0点，六宠全口袋，HP73/MP15全满，8326袋0×1时长10800；源13空，807/808均无。T1400实际808：NPC66当前目录slot2唯一100GP购买85+BE，GP7982724→7982624，唯一FC22176+85清袋；取消/硬刷新零POST、860完成态恢复、861正常退出。8POST/零移动/35raw/593源，根审、T1404独审及T1405唯一24列所选保存均已完成/released。只此有限闭环，不泛化全库/Windows/生命修复。证据t1400-actual01、t1404-review、t1405-selected-save01；验收T1409。
 
 ## 本批与下一机制
 
-T1411原Windows正常退出/重入生命对照继续推进。T1412复用契约、T1413完整同entry/跨entry资产、T1414被动分析、T1415清理竞态审查已集成证据；root13资产+10native合成检查通过，仅离线。T1416真实静止种子窄修及T1417已确认一宠后的完整fresh接续已根审；17反例/四实际位置快照、10组partial资产检查及五项root写前预算检查通过。现wrapper已显式resume_pets，只允许剩余2035/2034；实际接续尚未执行。保留原失败和源归档，修复脚本假设不能冒称产品缺陷或复验旧召唤。
+T1411原Windows正常退出/重入生命对照继续推进。T1412复用契约、T1413完整同entry/跨entry资产、T1414被动分析、T1415清理竞态审查已集成证据；root13资产+10native合成检查通过，仅离线。T1416真实静止种子窄修及T1417已确认一宠后的完整fresh接续已根审；17反例/四实际位置快照、10组partial资产检查及五项root写前预算检查通过。现wrapper显式resume_pets02绑定已根审864新active67/预算0/完整原68与新真实时窗，仍只允许剩余2035/2034；第二次接续尚未执行。保留原失败和源归档，修复脚本假设不能冒称产品缺陷或复验旧召唤。
 
 Windows桌面与键鼠已恢复，root通过Fusion路径实际查看；未使用或记录解锁信息。T1408核guest192.168.134.128、host bridge101/192.168.134.1，Large+Windowed目标EXE SHA666c3777…与研究原版相同，play/testnet脚本SHA核同。comparison目录另一EXE不是Large目标。旧启动脚本的一次误读曾把内嵌登录参数带入工具输出，已告知用户，未使用或复制到产物/提交；后续只读指纹/安全字段，不再输出参数或system.dat。原vmrun密码限制不绕过。
 

@@ -1,0 +1,13 @@
+{
+  "status": "pure_scope_passed",
+  "checks": [
+    "active1 arm+dispatch",
+    "active2 arm+dispatch",
+    "active0 replay rejected",
+    "changed source rejected",
+    "third summon rejected"
+  ],
+  "wrapper_sha256": "b3291acaf625cbf53e36603bd4ce6a47e01ba322871a13107e9a8729a1261f21",
+  "game_POSTs": 0,
+  "assets_tested_separately": true
+}

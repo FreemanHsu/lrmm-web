@@ -1,0 +1,9 @@
+test_actual864_bridge_and_wrong_values (__main__.Checks.test_actual864_bridge_and_wrong_values) ... ok
+test_existing_T616_direct_actual_byte61 (__main__.Checks.test_existing_T616_direct_actual_byte61) ... ok
+test_next_baseline_not_rebound_to_original862 (__main__.Checks.test_next_baseline_not_rebound_to_original862) ... ok
+test_original_three_active_mode_exact_bridge (__main__.Checks.test_original_three_active_mode_exact_bridge) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.322s
+
+OK

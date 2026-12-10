@@ -1,0 +1,15 @@
+{
+  "status": "ready_for_fresh_remaining_two_only",
+  "wrapper_sha256": "b3291acaf625cbf53e36603bd4ce6a47e01ba322871a13107e9a8729a1261f21",
+  "recent_actual_epoch": 864,
+  "offline_epoch": 865,
+  "remaining_slots": [
+    1,
+    2
+  ],
+  "already_confirmed_slot": 0,
+  "source_count": 582,
+  "normal_close_verified": true,
+  "native_samples": 0,
+  "original_failed_reports_preserved": true
+}
