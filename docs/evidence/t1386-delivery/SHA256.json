@@ -1,0 +1,14 @@
+{
+  "tests/browser/test_dye_item_live.py": "8e3c96aa246ed27e24d8e189cb10527a0d604f8109cb463478c1f1cc6b1663e8",
+  "tests/unit/test_dye807_live_driver.py": "44a236563f5254c7cb629dc98eca485b78ebcbba342d0307fb4c9cc70d77c07c",
+  "docs/tasks/T1386-dye807-prepared-flow.md": "8c2ee1ac7b56779b44d5fee05e4067fa9a4b737937ce2661e707dd99cb90c975",
+  "var/t1386/combined-01.log": "82f8f675d7768465220c736cfc86ea1bcbb1a67551fc9e7a8c242644a5e20365",
+  "var/t1386/combined-02.log": "54218bcd79ec776438ded006a696e9ca78a46b6f3346790a41151ca39542354b",
+  "var/t1386/dependency/SHA256.json": "f1f89748bb83443eebd0c79002e7d5d32e720716bb44bd399c078e499b92352e",
+  "var/t1386/dependency/dye807_assets.py": "1817f78b156e9f45a89c56641c9fa28776cf68fd7b4e6a806a1546c4d2cf4bf9",
+  "var/t1386/dependency/test_dye807_assets.py": "00de1b95992a94a5c3d2bbb6efa3fd43d738afbc9e9496fbec6cc195f7805f59",
+  "var/t1386/flow-01.log": "fc516a39f04561d4ca7203ff38e33703145d0782d17ca6f10f9de73e24b2b569",
+  "var/t1386/run-combined.py": "8353ce455b5e10de43b91d0b30a174401b32b80ad3d6001ac5f4e72b73bb9915",
+  "var/t1386/source-compatibility.json": "a53671b2005b58cd927f83159139a1c9ca4389ece6e0c0bbb3a9a2e8b60a5d3e",
+  "var/t1386/source-sha256.json": "05ae5a8c362c1a6c9673bd960c236528c19db0021d537652ffa354eed101c735"
+}

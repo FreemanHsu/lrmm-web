@@ -4,7 +4,7 @@
 
 ## 操作权与当前运行
 
-当前无游戏/console操作权持有者。T1377首次807流程原failed保留，已正常退出offline854/完整close852并released，租约var/t1377-lease01.json。实际852正常283→853/111，唯一购买请求100GP，原85确认袋13普通807×1、原BE金币7982824→7982724；未发染色/恢复/第二购买。验收在“Exactly one transaction write required”停止，末计数除唯一157另有send:None空心跳；原始来源/原因复审中。无购买后完整公开快照落盘，不能称完整流程/资产或保存通过。原report/raw/581源tar归档docs/evidence/t1377-actual01。后续只允许核清已购807并prepared接续，禁止补买或重走283。
+当前无游戏/console操作权持有者。T1377首次807流程原failed保留，已正常退出offline854/完整close852并released，租约var/t1377-lease01.json。实际852正常283→853/111，唯一购买请求100GP，原85确认袋13普通807×1、原BE金币7982824→7982724；未发染色/恢复/第二购买。验收在“Exactly one transaction write required”停止，末计数除唯一157另有send:None空心跳；T1384已确认是现有30秒空心跳误入业务计数，非第二购买。无购买后完整公开快照落盘，不能称完整流程/资产或保存通过。原report/raw/581源tar归档docs/evidence/t1377-actual01。T1385资产窄修dddebbf5、T1386 prepared页面模式d8b0aa3b已顺序集成，根44相关检查通过；T1387根壳/T1388有限独审已准备，接下来仅核清已购807并prepared接续，禁止补买或重走283。
 
 root fresh核旧84173/84172/session26917来源、offline850完整close849、三租约released、无使用者，正常CtrlC自有session后确认旧进程消失和五端口空。新自有网关94430、SSH94429、session69820加载0987d8d7，217后端/274缓存/37HTTP及807四字段能力核同；仅127.0.0.1:18800与四loopback转发，初始offline851/last_close空。部署证据var/t1377-deployment01.json。PID/epoch以后仍需fresh核。原Windows监听和游戏未启动，窗口工具绑定仍受阻。
 
@@ -18,7 +18,7 @@ T1360初次只读preflight在沙箱ps处被系统权限拒绝，未进入网络�
 
 T1341唯一实际19列八行SELECT核同六201(2/4/8/16/32/64一级)、876、8593、878/879/880/881全角色零行零数量与GP4144069835；647源/21pins稳定、console正常退出、offline846不变/released。槽24与GP取实际845完整后像，serial仅新uint64观测。仅所选保存，不代表收益/全库/活动宠/Windows/崩溃耐久性。原证t1337-acquire01/prepared01、t1342-actual-review、t1341-selected-save01。
 
-slot0/arlen1707最后完整845/057/(94,107)，type0/Lv200/XP1965490030347400、GP4144069835、HP39543/max39543、MP915，free0/SP80、quest169:1、budget5，八宠全口袋/noactive。袋19..24六201依次2/4/8/16/32/64一级；25空。8593袋1×93、876袋15×9、1018袋14×93、1027袋13×86；9003装备2与9004装备6共鸣194:25保持。九timer按实际68/各自时界核，旧duration不是新固定值。slot2最新849/057/(105,106)、Lv20/GP7982824、SP8，原1lv2/8点、2lv1/3点、4和8lv0保持，新增3lv0/0点；六口袋/noactive、HP73/MP15全满，8326时效10800保持。
+slot0/arlen1707最后完整845/057/(94,107)，type0/Lv200/XP1965490030347400、GP4144069835、HP39543/max39543、MP915，free0/SP80、quest169:1、budget5，八宠全口袋/noactive。袋19..24六201依次2/4/8/16/32/64一级；25空。8593袋1×93、876袋15×9、1018袋14×93、1027袋13×86；9003装备2与9004装备6共鸣194:25保持。九timer按实际68/各自时界核，旧duration不是新固定值。slot2最新完整采购前853/111（player.cell127,112，最后75目标162,107）、Lv20/GP7982824、SP8，原1lv2/8点、2lv1/3点、4和8lv0保持，新增3lv0/0点；六口袋/noactive、HP73/MP15全满，8326时效10800保持。随后唯一85/BE确认袋13普通807×1和GP7982724，尚无染色；采购后完整公开快照缺项由新fresh核对补足，不能倒填原run。
 
 ## 本批与紧接下一机制
 

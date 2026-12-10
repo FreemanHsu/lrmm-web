@@ -1,0 +1,18 @@
+{
+  "old-counter-failed01.log": {
+    "bytes": 726,
+    "sha256": "07f4c76ab5422f3386cac1aa1ab7f3a33db6eed953967d0bcea57359a94de604"
+  },
+  "old-counter-reproduction.py": {
+    "bytes": 820,
+    "sha256": "7bd5fb695930fba0c9d736b4fc4fe4eb70f7d9f48bdabd03737fbe2ceb83232a"
+  },
+  "source-sha256.json": {
+    "bytes": 2537,
+    "sha256": "972fbbc875d6506f92412eb29b2bc87268bdce62a855ad3025781fe6f8f0be2c"
+  },
+  "unit-01.log": {
+    "bytes": 2210,
+    "sha256": "374dd3bc40c1e2d6d58a87df086b0c0cbd47853abbdec78be759b47cb4a2f416"
+  }
+}

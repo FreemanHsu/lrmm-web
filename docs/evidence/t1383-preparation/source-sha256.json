@@ -1,0 +1,7 @@
+{
+  "tests/browser/dye807_assets.py": "34ae96a4e25edeb1f3f712b11cc26a168b74786c8682211af18f8bc71476845c",
+  "tests/browser/test_dye_item_live.py": "456b415fcaad5682879e039fb46ff2f885147962e26c1f5b9652269b3d8357f5",
+  "tests/unit/test_dye807_assets.py": "d53112c2e3c4a77b09dad846f55fb1e7a9c1e1455310a75b66f0e26860dae04d",
+  "var/t1377_dye807_root.py": "271f9fe0d6dc90fa2b00c56c1beecfbf5d6705c6eeec2283fed47c419cd51b7e",
+  "var/t1360_audit.py": "6a2181dfb81c108036240ff26567647a54e1c6f84e86ee84d6fc83131ac2c8ce"
+}
