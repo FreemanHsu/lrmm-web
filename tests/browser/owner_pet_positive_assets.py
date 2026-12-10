@@ -16,7 +16,7 @@ from npc300_recall_preparation import owner_packets
 EXTRA = ('tests/browser/owner_pet_positive_assets.py', 'tests/browser/owner_pet_asset_scope.py',
          'tests/browser/counter_learning_assets.py', 'tests/browser/dye807_assets.py',
          'tests/browser/test_pet_target_live.py', 'tests/browser/npc300_recall_preparation.py',
-         'tests/browser/test_self_effect_family_live.py', 'docs/tasks/T1468-owner-pet-positive-contract.md','docs/tasks/T1499-owner-pet-shield-contract.md')
+         'tests/browser/test_self_effect_family_live.py', 'docs/tasks/T1468-owner-pet-positive-contract.md','docs/tasks/T1499-owner-pet-shield-contract.md','gateway/entry.py')
 require, equal = g.require, g.equal
 REMOTE = {0x6a,0x6b,0x6c,0x6d,0x76,0x77,0x78}
 
@@ -33,6 +33,40 @@ def _pet_update(life, row):
     require(a['equipment_durations']==c['equipment_durations'] and a['budget']==c['budget'], 'Pet timer/budget changed')
     require(origin_bytes(a)==origin_bytes(c), 'Same-entry full120B origin changed')
     return dict(raw=deepcopy(row),key=key,before=deepcopy(a['stats']),after=deepcopy(c['stats']),effect_observed=False)
+
+
+def _remote_monster_tail(entities,generation,epoch,row):
+    """Production visibility projection only. No owner/pet/collision/effect ACK."""
+    from entry import entity_entry,entity_motion
+    b=bytes.fromhex(row['data']);op=b[0]
+    lengths={0x6a:20,0x6b:20,0x6c:26,0x6d:3,0x78:12}
+    require(op in lengths and len(b)==lengths[op] and int.from_bytes(b[1:3],'little')>>13==4,
+            'Exact original remote kind4 visibility frame only')
+    require(type(generation)is int and 0<=generation<2**53-1,'Current entity generation required')
+    if op in(0x6a,0x6b,0x6c):
+        entity=entity_entry(b);require(entity['kind']==4,'Only remote monster entry')
+        event=dict(kind='remote_monster_entry',raw=deepcopy(row),entity=deepcopy(entity))
+        generation+=1;entity.update(received_ms=row['received_ms'],entry_generation=generation,motion_revision=0)
+        entities[entity['key']]=entity
+    else:
+        identity=int.from_bytes(b[1:3],'little')
+        key=f'4:{(identity>>3)&1023}'if op==0x6d else f'4:{identity&8191}'
+        entity=entities.get(key)
+        require(type(entity)is dict and type(entity.get('kind'))is int and entity['kind']==4
+                and type(entity.get('id'))is int and key==f"4:{entity['id']}"and entity.get('key')==key,
+                'Motion/removal requires an existing current monster')
+        require(type(entity.get('entry_generation'))is int and 1<=entity['entry_generation']<=generation,
+                'Known current monster generation required')
+        if op==0x78:
+            motion=entity_motion(b);require(motion['key']==key,'Exact original78 identity')
+            revision=entity.get('motion_revision')
+            require(type(revision)is int and 0<=revision<2**53-1,'Known monster motion revision required')
+            entity.update(motion,received_ms=row['received_ms'],motion_revision=revision+1)
+            event=dict(kind='remote_monster_motion',raw=deepcopy(row),entity=deepcopy(entity))
+        else:
+            entities.pop(key)
+            event=dict(kind='remote_monster_removed',raw=deepcopy(row),key=key)
+    return generation,event
 
 
 class OwnerPetPositiveAssets:
@@ -157,7 +191,7 @@ class OwnerPetPositiveAssets:
                     events=events,raw_count=len(selected),effect_observed=False,persistence_verified=False)
 
     def tail_proof(self, state, rows, *, end_ms):
-        """Natural BC/BD and idle exact monster6C after last VERIFIED snapshot.
+        """Natural BC/BD and idle exact kind4 visibility after last VERIFIED snapshot.
         Returned derived fields are NOT a later public snapshot or full close proof.
         """
         require(equal(state,self.previous), 'Tail must start at last verified snapshot')
@@ -167,24 +201,29 @@ class OwnerPetPositiveAssets:
         require(all(r['epoch']==state['epoch'] for r in rows if state['bridge_ms']<r['received_ms']<=end_ms), 'Foreign entry tail')
         require(equal(selected[:len(self._prefix)],self._prefix), 'Tail prefix changed')
         tail=selected[len(self._prefix):];life=preparation_lifecycle(state,rows);role=deepcopy(state['world']['player']);events=[]
+        remote=None;remote_generation=None
         for row in tail:
             b=bytes.fromhex(row['data'])
             require(row['received_ms']>state['bridge_ms'], 'Ambiguous tail time boundary')
-            if b and b[0]==0x6c:
+            if b and b[0]in(0x6a,0x6b,0x6c,0x6d,0x78):
                 combat=state['world'].get('combat')
-                require(state.get('phase')=='online' and state.get('ready')is True
+                require(state.get('phase')=='online' and state.get('ready')is True and state.get('connected')is True
                         and state.get('pending',False)is None and type(combat)is dict
                         and 'target'in combat and combat['target']is None and combat.get('events')==[],
                         'Monster entry tail requires idle completed state')
-                require(len(b)==26 and int.from_bytes(b[1:3],'little')>>13==4,
-                        'Only exact26B kind4 moving monster tail')
-                from entry import entity_entry
-                entity=entity_entry(b)
-                require(entity['kind']==4, 'Only remote monster observation')
-                events.append(dict(kind='remote_monster_entry',raw=deepcopy(row),entity=deepcopy(entity)))
+                if remote is None:
+                    source=state['world'].get('entities');require(type(source)is dict,'Complete current remote entity map')
+                    fields={'key','kind','id','resource','direction','budget','status','cell','target','deadline','level','hp','max_hp','received_ms','entry_generation','motion_revision'}
+                    remote=deepcopy({k:{name:value for name,value in v.items()if name in fields}for k,v in source.items()
+                                     if type(v)is dict and type(v.get('kind'))is int and v['kind']==4})
+                    remote_generation=state['world'].get('entity_generation')
+                remote_generation,event=_remote_monster_tail(remote,remote_generation,state['epoch'],row)
+                events.append(event)
                 continue
             require(b and b[0]in(0xbc,0xbd) and len(b)>1 and b[1]<=3, 'Only actual natural tail; other tail requires review')
             if b[1]==3:role=owner_packets(role,[row],events)
             else:events.append(_pet_update(life,row))
-        return dict(epoch=state['epoch'],raw=deepcopy(tail),owner=role,pets=_rows(life.snapshot()['records']),events=events,
+        result=dict(epoch=state['epoch'],raw=deepcopy(tail),owner=role,pets=_rows(life.snapshot()['records']),events=events,
                     complete_public_snapshot_after_tail=False,full_assets_verified=False,persistence_verified=False)
+        if remote is not None:result.update(remote_entities=remote,remote_entity_generation=remote_generation,remote_visibility_only=True)
+        return result

@@ -1,5 +1,9 @@
 # 普通party72位置桥与写前短候选 · T1576/77
 
+## T1592 完成态远端可见性尾（覆盖T1586单6C范围）
+
+无combat目标/事件、pending空、online/ready/connected完成态，仅kind4的6A/6B/6C/6D/78按原20/20/26/3/12B解析，运动/离开须已知怪。原raw与明确可见性子投影保留，owner/pets仍仅原天然BC/BD更新；不重建完整world/效果或声明保存。owned75/76/77、战斗、其它类型/未知仍拒。T1593初始fresh可有界重新GET真实snapshot等待生命周期前缀核同，不能改旧snapshot、raw或重试业务。证据t1592-remote-tail-readiness。
+
 ## T1589 完成态地图范围（当前有效）
 
 公共owner_pet_asset_scope/reentry复用冻结纯库，资产范围仅057/003，原66地图及完整保护字段仍核同。owner_pet_positive_target新增map_id默认057；所有现施法默认保持057。CompletedOwnerPetAssets._adopt明确completed=True，使只读已完成结果桥可用于003；该模式observe必须cast=None，不能授权新施法。替代旧公共helper对var1413/1417直接导入；历史var与执行证据不改。来源t1589-completed-map-scope。

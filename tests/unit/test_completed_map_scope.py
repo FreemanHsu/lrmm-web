@@ -39,6 +39,17 @@ class CompletedMapScopeTests(unittest.TestCase):
   with self.assertRaises(AssertionError):same.OwnerPetPositiveAssets(f,rr,skill=7,level=5)
   obj=same.OwnerPetPositiveAssets(f,rr,skill=7,level=5,completed=True);obj.cast={}
   with self.assertRaisesRegex(AssertionError,'Completed mode cannot'):obj.observe(f,rr)
+ def test_actual905_known_remote_motion_tail_preserves_self_assets(self):
+  d=ROOT/'docs/evidence/t1587-zero-attack-fresh-boundary'
+  report=json.loads(gzip.decompress((d/'var__t1587-pair01__report.json.gz').read_bytes()))
+  rows=[json.loads(q)for q in gzip.decompress((d/'var__t1587-pair01__packets.ndjson.gz').read_bytes()).splitlines()]
+  last=next(q['state']for q in report['steps']if q['step']=='root_failed_current');saved=deepcopy((last,rows))
+  proof=m._tail(last,rows,report['clock_end']['monotonic_ms'])
+  self.assertEqual(proof['raw'],[rows[-1]]);self.assertEqual(proof['owner'],last['world']['player']);self.assertEqual(proof['pets'],last['world']['pets'])
+  self.assertEqual(proof['remote_entities']['4:50']['target'],[26,197]);self.assertTrue(proof['remote_visibility_only']);self.assertFalse(proof['complete_public_snapshot_after_tail']);self.assertEqual((last,rows),saved)
+  for bad in ('75'+rows[-1]['data'][2:],rows[-1]['data'][:-2]):
+   mutated=deepcopy(rows);mutated[-1]['data']=bad
+   with self.assertRaises(AssertionError):m._tail(last,mutated,report['clock_end']['monotonic_ms'])
  def test_current_context_and_nonvital_guards_remain(self):
   for k,v in [('ready',False),('connected',False),('epoch',True),('pending',{})]:
    s=deepcopy(LAST);s[k]=v
