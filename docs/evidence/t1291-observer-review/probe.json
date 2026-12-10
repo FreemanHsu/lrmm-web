@@ -1,0 +1,42 @@
+{
+  "scope": "read-only AST requirements and legacy pure projection/cleanup",
+  "first_read_sha256": "8d10b7d993d56abc052c1ad3699efd83974f457505dcd0bde967565b8c7aa702",
+  "checks": [
+    {
+      "name": "first-read lease rejects aliases/one-hour expiry",
+      "result": true
+    },
+    {
+      "name": "legacy shared asset projection accepts changed cell/budget",
+      "result": true
+    },
+    {
+      "name": "Base alone cannot close unexpected recovered owner",
+      "result": "Cleanup requires current dispatched NPC283 transition"
+    },
+    {
+      "name": "zero-business allowlist excludes C3/buy/move",
+      "result": true
+    },
+    {
+      "name": "fresh adopts Base before raw proof",
+      "result": true
+    },
+    {
+      "name": "recovery adopts Base before raw proof/protect",
+      "result": true
+    },
+    {
+      "name": "resync only after hard_refresh marker",
+      "result": true
+    },
+    {
+      "name": "window-qualified hard reload predicate",
+      "result": true
+    },
+    {
+      "name": "automatic state/anchor methods present in first read",
+      "result": true
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "owner": "root",
+  "status": "released",
+  "character": "arlen1707",
+  "slot": 0,
+  "phase": "observation",
+  "purpose": "T1290 zero-business878 loading refresh and one recovery",
+  "max_logins": 1,
+  "max_business": 0,
+  "max_resync": 1,
+  "max_seconds": 600,
+  "script_sha256": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37",
+  "observer_sha256": "8d10b7d993d56abc052c1ad3699efd83974f457505dcd0bde967565b8c7aa702",
+  "runtime_sha256": "fec0e9870e9c6d64d549a69557e1f567805649aef4503f6070ee43ed625d7f9d",
+  "issued_at_utc": "2026-12-10T07:21:20.471370+00:00",
+  "expires_at_utc": "2026-12-10T07:31:20.471370+00:00",
+  "before_offline_epoch": 825,
+  "before_last_close": {
+    "epoch": 824,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "gateway_pid": 48416,
+  "expected_end": "One fresh load, hard reload zero POST, one explicit recovery, exact normal close; no purchase/enchant/move/item/skill/pet",
+  "normal_close_verified": true,
+  "offline_epoch": 828,
+  "report_sha256": "64a347ac2505a500d99e274b8c1e155d6b6a6133a695b9fcba1a1484c957a442",
+  "raw_sha256": "ca6b9b49fa92c3048478300f99c30d98e2b646eed2a55f99687019a1d18a6d7d",
+  "ended_utc": "2026-12-10T07:21:44.542947+00:00"
+}
