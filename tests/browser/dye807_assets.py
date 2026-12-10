@@ -1,4 +1,4 @@
-"""Finite807 full-asset/original-RX proof; no transport or authentication.
+"""Closed807/808 full-asset/original-RX proof; no transport or authentication.
 
 Replay ordinals are local indices, never captured skill_rx_seq. All inventory
 and equipment durations are exact. No active-pet or vital tolerance.
@@ -31,7 +31,8 @@ EXTRA = (__file__, 'tests/unit/test_dye807_assets.py',
          'docs/tasks/T1385-dye807-assets-implementation.md',
          'docs/evidence/t1377-actual01/report.json.gz',
          'docs/evidence/t1377-actual01/packets.ndjson',
-         'docs/evidence/t1377-actual01/root-failure-audit.json')
+         'docs/evidence/t1377-actual01/root-failure-audit.json',
+         'docs/tasks/T1396-dye808-shared-contract.md', 'docs/tasks/T1398-dye808-assets.md')
 BUSINESS = {0x85, 0xbe, 0xfc}
 COUNTED = {0x66,0x67,0x68,0x43,0x44,0x4a,0x46,0x75,0x85,0xbe,0xfc,0x9c,0xa7,0xb0}
 PATHS = {'/api/move':24,'/api/npc/open':1,'/api/npc/select':1,
@@ -39,6 +40,14 @@ PATHS = {'/api/move':24,'/api/npc/open':1,'/api/npc/select':1,
          '/api/inventory/use-dye':1,'/api/resync':1}
 SEND = {'/api/move':0x72,'/api/npc/open':0xa6,'/api/npc/select':0xa6,
         '/api/shop/open':0x9b,'/api/shop/buy':0x9d,'/api/inventory/use-dye':0x84}
+
+
+ITEM808_PATHS = {'/api/move':12,'/api/shop/open':1,'/api/shop/buy':1,'/api/shop/close':1,
+                 '/api/inventory/use-dye':1,'/api/resync':1}
+
+def _colors(item):
+    require(type(item)is int and item in (807,808),'Only fixed ordinary807/808 allowed')
+    return (8569,23017) if item==807 else (23017,22176)
 
 
 PREPARED_PATHS = {'/api/inventory/use-dye':1,'/api/resync':1}
@@ -109,7 +118,8 @@ def update_pocket(pocket,b):
     return slot
 
 
-def receipt_result(before,after,body,rows,kind):
+def receipt_result(before,after,body,rows,kind,*,item=807):
+    old_color,new_color=_colors(item)
     raw=interval(before,after,rows)
     require(type(body) is dict and equal(body.get('epoch'),before['epoch']), 'True current request epoch required')
     packets=[bytes.fromhex(r['data']) for r in logical_rows(raw) if bytes.fromhex(r['data'])[0] in BUSINESS]
@@ -123,12 +133,12 @@ def receipt_result(before,after,body,rows,kind):
                 and type(body['slot']) is int and 0<=body['slot']<len(c['items']), 'Current NPC66 catalog identity required')
         n=before['world']['entities'].get(body['npc_key'])
         require(n is not None and equal(n['kind'],5) and equal(n['resource'],66) and equal(n['id'],c['npc']), 'Current merchant required')
-        row=c['items'][body['slot']]; profile=ordinary_purchase_profile(807)
-        require(profile is not None and equal(row['kind'],2) and equal(row['resource'],807)
-                and type(row['base_price']) is int and 0<row['base_price']<=500, 'Approved807/positive quote<=500 required')
+        row=c['items'][body['slot']]; profile=ordinary_purchase_profile(item)
+        require(profile is not None and equal(row['kind'],2) and equal(row['resource'],item)
+                and type(row['base_price']) is int and 0<row['base_price']<=500, 'Approved dye/positive quote<=500 required')
         quote=purchase_quote(profile,1,row['base_price'],p['gold'])
-        expected=dict(kind=2,resource=807,base_price=row['base_price'],tax_ratio=100,quantity=1,total=quote['total_price'],profile_id=profile['profile_id'])
-        require(equal(e,expected) and not any(v['item']==807 for v in pocket.values()), 'Exact single807 quote and absent source required')
+        expected=dict(kind=2,resource=item,base_price=row['base_price'],tax_ratio=100,quantity=1,total=quote['total_price'],profile_id=profile['profile_id'])
+        require(equal(e,expected) and not any(v['item']==item for v in pocket.values()), 'Exact single dye quote and absent source required')
         catalogs=[shop_catalog(bytes.fromhex(r['data'])) for r in prefix(before,rows) if bytes.fromhex(r['data'])[0]==0x9c]
         require(len(catalogs)==1 and all(equal(c[k],catalogs[0][k]) for k in catalogs[0]), 'One full current raw9C required')
         require([b[0] for b in packets]==[0x85,0xbe], 'Exact purchase85 thenBE required')
@@ -140,31 +150,31 @@ def receipt_result(before,after,body,rows,kind):
         require(equal(after['world']['player']['gold'],p['gold']-quote['total_price']), 'Actual exact purchase debit required')
     else:
         require(set(body)=={'epoch','request_id','source_slot','expected','expected_color'} and type(body['source_slot']) is int, 'Exact dye body')
-        item=pocket.get(str(body['source_slot']));profile=ordinary_dye(item,body['source_slot'])
-        require(profile is not None and equal(item['item'],807) and equal(body['expected'],item)
-                and equal(body['expected_color'],p['color']) and equal(p['color'],8569), 'Exact current ordinary807/old color required')
+        record=pocket.get(str(body['source_slot']));profile=ordinary_dye(record,body['source_slot'])
+        require(profile is not None and equal(record['item'],item) and equal(body['expected'],record)
+                and equal(body['expected_color'],p['color']) and equal(p['color'],old_color), 'Exact current ordinary dye/old color required')
         require(sorted(b[0] for b in packets)==[0x85,0xfc], 'Exactly one actualFC and source85 required')
-        model=DyeItemUse(body['request_id'],body['source_slot'],item,color_before=p['color'])
+        model=DyeItemUse(body['request_id'],body['source_slot'],record,color_before=p['color'])
         for b in packets:
             if b[0]==0x85:
                 require(b==bytes((0x85,body['source_slot'],0)), 'Exact source85 removal required')
                 model.observe(pocket,update_pocket(pocket,b))
             else:model.observe_color(pocket,**character_color(b))
         wanted=model.public();actual=after['world']['inventory_operation'];opcode=0x84
-        require(equal(after['world']['player']['gold'],p['gold']) and equal(after['world']['player']['color'],23017), 'Actual color23017 and unchanged gold required')
+        require(equal(after['world']['player']['gold'],p['gold']) and equal(after['world']['player']['color'],new_color), 'Actual fixed color and unchanged gold required')
     require(wanted['status']=='confirmed' and equal(actual,wanted), 'Real model/public confirmed receipt differs')
     require(equal(pocket,after['world']['inventory']['pocket']), 'Full pocket after real deltas differs')
     for op in BUSINESS:
         require(equal(delta(before,after,'zone:receive:'+str(op)),sum(b[0]==op for b in packets)), 'Business RX count mismatch')
-    heartbeat_progress(before,after)
+    heartbeat_progress(before,after,limit=11 if item==808 else 21)
     before_w=command_writes(before);after_w=command_writes(after)
     before_w['zone:send:'+str(opcode)]=before_w.get('zone:send:'+str(opcode),0)+1
     require(equal(before_w,after_w), 'Exactly one transaction write required')
     return dict(before=deepcopy(before),after=deepcopy(after),body=deepcopy(body),receipt=deepcopy(actual),raw=deepcopy(raw))
 
 
-def purchase_proof(before,after,body,rows):return receipt_result(before,after,body,rows,'purchase')
-def dye_proof(before,after,body,rows):return receipt_result(before,after,body,rows,'dye')
+def purchase_proof(before,after,body,rows,*,item=807):return receipt_result(before,after,body,rows,'purchase',item=item)
+def dye_proof(before,after,body,rows,*,item=807):return receipt_result(before,after,body,rows,'dye',item=item)
 
 
 def entry_proof(s,rows,moves=()):
@@ -210,16 +220,18 @@ def entry_proof(s,rows,moves=()):
 
 
 class Dye807Assets:
-    def __init__(self,fresh,rows,*,prepared=False):
+    def __init__(self,fresh,rows,*,prepared=False,item=807):
+        old_color,self.new_color=_colors(item)
         require(type(prepared)is bool,'Explicit boolean prepared mode required')
-        self.prepared=prepared
+        require(not prepared or item==807,'Prepared is fixed807 only')
+        self.prepared=prepared;self.item=item;self.short=prepared or item==808
         current(fresh);w=fresh['world'];p=w['player']
-        require(w['map']==('111' if prepared else '057') and equal(p['color'],8569) and equal(p['gold'],7982724 if prepared else 7982824) and equal(w['skill_points'],8)
+        require(w['map']==('111' if self.short else '057') and equal(p['color'],old_color) and equal(p['gold'],7982724 if self.short else 7982824) and equal(w['skill_points'],8)
                 and sum(equal(r,dict(skill=3,level=0,allocated_sp=0)) for r in w['skills'])==1
                 and len(w['inventory']['pocket'])<80, 'Frozen fresh slot2 qualification')
-        items=[r for r in w['inventory']['pocket'].values()if r['item']==807]
-        require(equal(items,[PREPARED_ITEM] if prepared else []),'Frozen ordinary807 source qualification')
-        if prepared:
+        items=[r for r in w['inventory']['pocket'].values()if r['item']==item]
+        require(equal(items,[PREPARED_ITEM] if prepared else []),'Frozen ordinary dye source qualification')
+        if self.short:
             require(equal(command_writes(fresh),{'zone:send:100':1,'zone:send:105':1}), 'Prepared fresh entry has no business writes')
         self.initial=deepcopy(fresh);self.previous=deepcopy(fresh);self.purchase=None;self.dye=None
         self.entries={fresh['epoch']:deepcopy(fresh)};self.prefixes={};self.requests=[];self.handoff_b1=0;self.auth=()
@@ -230,7 +242,7 @@ class Dye807Assets:
 
     def observe(self,state,rows,requests=()):
         current(state);a=self.initial;old=self.previous;w=state['world'];e=state['epoch'];entries=deepcopy(self.entries);handoff_b1=self.handoff_b1
-        require(clock(a['bridge_ms'])<=clock(old['bridge_ms'])<=clock(state['bridge_ms'])<=clock(a['bridge_ms'])+(300000 if self.prepared else 600000),'Finite prepared300/full600-second monotonic window')
+        require(clock(a['bridge_ms'])<=clock(old['bridge_ms'])<=clock(state['bridge_ms'])<=clock(a['bridge_ms'])+(300000 if self.short else 600000),'Finite prepared300/full600-second monotonic window')
         require(raw_equal(list(requests)[:len(self.requests)],self.requests),'Owned request prefix changed')
         auth=self.auth
         if auth is None:
@@ -246,10 +258,19 @@ class Dye807Assets:
                         and type(b['selection_id'])is int and b['selection_id']>0 and equal(b['slot'],2) and b['name']=='1707120702', 'Exact root slot2 selection log')
                 auth=deepcopy(list(requests))
         require(raw_equal(list(requests)[:len(auth)],list(auth)), 'Frozen root authentication log changed')
-        limits=PREPARED_PATHS if self.prepared else PATHS
+        limits=PREPARED_PATHS if self.prepared else ITEM808_PATHS if self.item==808 else PATHS
         require(not self.prepared or self.purchase is None,'Prepared mode cannot fabricate purchase proof')
         if self.prepared:
             require(w['map']=='111' and state['shop_session']['catalog'] is None and state['npc_session']['dialog'] is None,'Prepared mode has no route or open service')
+        if self.item==808:
+            require(w['map']=='111' and state['npc_session']['dialog'] is None,'808 has no NPC or transition')
+            business=[r['path'] for r in requests[len(auth):] if r['path']!='/api/move']
+            order=['/api/shop/open','/api/shop/buy','/api/shop/close','/api/inventory/use-dye','/api/resync']
+            require(business==order[:len(business)],'808 exact purchase/close/dye/recovery order')
+            opened=False
+            for r in requests[len(auth):]:
+                opened|=r['path']=='/api/shop/open'
+                require(not opened or r['path']!='/api/move','808 approach precedes service')
         bypath={k:[] for k in PATHS};moves={}
         for r in requests[len(auth):]:
             path=r['path'];body=r['body'];require(path in limits,'Unexpected business path');bypath[path].append(body)
@@ -259,10 +280,10 @@ class Dye807Assets:
                 require(set(body)=={'epoch','actors'} and type(actors)is list and len(actors)==1 and set(actors[0])=={'slot','generation','target'}
                         and equal(actors[0]['slot'],0) and equal(actors[0]['generation'],ent['latest'][0]['generation']), 'Only mapped current owner move')
                 moves.setdefault(body['epoch'],[]).append(actors[0]['target'])
-        require(all(len(v)<=PATHS[k] for k,v in bypath.items()) and all(len(v)<=12 for v in moves.values()),'Finite action/24 total and12 per-map budgets')
+        require(all(len(v)<=limits.get(k,0) for k,v in bypath.items()) and all(len(v)<=12 for v in moves.values()),'Finite action/24 total and12 per-map budgets')
         for proof,fn,path in ((self.purchase,purchase_proof,'/api/shop/buy'),(self.dye,dye_proof,'/api/inventory/use-dye')):
             if proof is not None:
-                require(raw_equal(proof,fn(proof['before'],proof['after'],proof['body'],rows)), 'Stored proof changed')
+                require(raw_equal(proof,fn(proof['before'],proof['after'],proof['body'],rows,item=self.item)), 'Stored proof changed')
                 require(equal(bypath[path],[proof['body']]),'Unique actual request must match proof')
         if self.dye and self.prepared:
             require(equal(self.dye['body']['source_slot'],13) and equal(self.dye['body']['expected'],a['world']['inventory']['pocket']['13']), 'Prepared dye must consume original fixed13 source')
@@ -271,6 +292,7 @@ class Dye807Assets:
                     and equal(self.dye['body']['source_slot'],self.purchase['receipt']['slot'])
                     and equal(self.dye['body']['expected'],self.purchase['after']['world']['inventory']['pocket'][str(self.purchase['receipt']['slot'])]), 'Dye must consume this actual purchase')
         observed=prefix(state,rows)
+        if self.item==808:require(not any(r['data'][:2]in ('a7','b0') for r in observed),'808 forbids unsolicited NPC/gate evidence')
         for epoch,known in self.prefixes.items():
             present=prefix(dict(epoch=epoch,bridge_ms=state['bridge_ms']),rows)
             require(raw_equal(present[:len(known)],known),'Original observed RX prefix changed')
@@ -306,10 +328,10 @@ class Dye807Assets:
                 handoff_b1=transition_proof(old,state,GATES['057'][3])['b1']
             else:
                 require(old['world']['map']==w['map']=='111' and self.dye is not None and len(bypath['/api/resync'])==1
-                        and equal(bypath['/api/resync'][0],dict(epoch=old['epoch'])) and len(self.entries)==(1 if self.prepared else 2),'One completed recovery only')
+                        and equal(bypath['/api/resync'][0],dict(epoch=old['epoch'])) and len(self.entries)==(1 if self.short else 2),'One completed recovery only')
             entries[e]=deepcopy(state)
         expected=stable_assets(a['world']);actual=stable_assets(w)
-        expected['map']=w['map'];expected['player']['color']=23017 if self.dye else a['world']['player']['color']
+        expected['map']=w['map'];expected['player']['color']=self.new_color if self.dye else a['world']['player']['color']
         if self.prepared and self.dye:expected['inventory']['pocket'].pop('13')
         if self.purchase:
             expected['player']['gold']=self.purchase['after']['world']['player']['gold']
@@ -327,8 +349,8 @@ class Dye807Assets:
             next_epoch=retired+1
             first66=next(r for r in prefix(dict(epoch=next_epoch,bridge_ms=state['bridge_ms']),rows)if r['data'].startswith('66'))
             require(all(r['received_ms']<first66['received_ms'] for r in prefix(dict(epoch=retired,bridge_ms=state['bridge_ms']),rows)), 'Late retired-entry RX after current66')
-        recovered=len(entries)==(2 if self.prepared else 3)
-        heartbeat_progress(old,state,limit=11 if self.prepared else 21,reset=recovered and e!=old['epoch'])
+        recovered=len(entries)==(2 if self.short else 3)
+        heartbeat_progress(old,state,limit=11 if self.short else 21,reset=recovered and e!=old['epoch'])
         active_epochs=[e] if recovered else list(entries)
         logical=[]
         for ep in active_epochs:logical+=logical_rows(prefix(dict(epoch=ep,bridge_ms=state['bridge_ms']),rows))

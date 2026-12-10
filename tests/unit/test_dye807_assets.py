@@ -84,26 +84,26 @@ def transferred(before,rows,requests):
     append(outgoing,rows,b'\xb0');s,rows=new_entry(outgoing,rows,gate=True)
     return s,rows,requests
 
-def catalog(before,rows,requests):
+def catalog(before,rows,requests,*,item=807):
     s=deepcopy(before);rows=deepcopy(rows);requests=deepcopy(requests)
     # Duplicate807 rows retained: choose actual slot1, never deduplicate catalog.
-    b=b'\x9c\x06\x00\x64\x02'+struct.pack('<BII',2,807,100)*2
+    b=b'\x9c\x06\x00\x64\x02'+struct.pack('<BII',2,item,100)*2
     append(s,rows,b);s['shop_session']['catalog']=dict(a.shop_catalog(b),resource=66,revision=1,request_id='open')
     s['world']['entities']['5:6']=dict(kind=5,id=6,resource=66,cell=[175,120])
     send(s,requests,'/api/shop/open',dict(epoch=s['epoch'],request_id='open',npc_key='5:6',expected_resource=66))
     return s,rows,requests
 
-def purchased(before,rows,requests):
+def purchased(before,rows,requests,*,item=807):
     s=deepcopy(before);rows=deepcopy(rows);requests=deepcopy(requests)
-    profile=a.ordinary_purchase_profile(807)
-    body=dict(epoch=s['epoch'],request_id='buy807',npc_key='5:6',expected_resource=66,revision=1,slot=1,
-        expected=dict(kind=2,resource=807,base_price=100,tax_ratio=100,quantity=1,total=100,profile_id=profile['profile_id']))
+    profile=a.ordinary_purchase_profile(item)
+    body=dict(epoch=s['epoch'],request_id='buy'+str(item),npc_key='5:6',expected_resource=66,revision=1,slot=0 if item==808 else 1,
+        expected=dict(kind=2,resource=item,base_price=100,tax_ratio=100,quantity=1,total=100,profile_id=profile['profile_id']))
     p=s['world']['inventory']['pocket'];slot=next(i for i in range(80)if str(i)not in p)
-    item=dict(slot=slot,item=807,count=1,option=0,option_level=0,duration=0,synergy=0,synergy_level=0)
+    record=dict(slot=slot,item=item,count=1,option=0,option_level=0,duration=0,synergy=0,synergy_level=0)
     model=a.OrdinaryPurchase(body['request_id'],p,s['world']['player']['gold'],0,profile=profile,quantity=1,unit_price=100)
-    append(s,rows,bytes((0x85,slot,1))+itemwire(item));p[str(slot)]=item;model.observe_inventory(p,slot,1)
+    append(s,rows,bytes((0x85,slot,1))+itemwire(record));p[str(slot)]=record;model.observe_inventory(p,slot,1)
     s['world']['player']['gold']-=100;append(s,rows,b'\xbe'+struct.pack('<I',s['world']['player']['gold']));model.observe_gold(s['world']['player']['gold'],2)
-    s['world']['shop_operation']=dict(model.public(),epoch=s['epoch'],npc_key='5:6',npc_resource=66,catalog_revision=1,catalog_slot=1)
+    s['world']['shop_operation']=dict(model.public(),epoch=s['epoch'],npc_key='5:6',npc_resource=66,catalog_revision=1,catalog_slot=body['slot'])
     send(s,requests,'/api/shop/buy',body)
     return s,rows,requests,body
 
@@ -112,16 +112,17 @@ def closed(before,rows,requests):
     send(s,requests,'/api/shop/close',dict(epoch=s['epoch'],request_id='open'))
     return s,deepcopy(rows),requests
 
-def dyed(before,rows,requests,*,reverse=False):
+def dyed(before,rows,requests,*,reverse=False,item=807):
     s=deepcopy(before);rows=deepcopy(rows);requests=deepcopy(requests)
-    p=s['world']['inventory']['pocket'];item=next(deepcopy(r)for r in p.values()if r['item']==807);slot=item['slot']
-    body=dict(epoch=s['epoch'],request_id='dye807',source_slot=slot,expected=item,expected_color=s['world']['player']['color'])
-    model=a.DyeItemUse(body['request_id'],slot,item,color_before=body['expected_color'])
-    packets=[b'\xfc\x00\xe9\x59',bytes((0x85,slot,0))]
+    p=s['world']['inventory']['pocket'];record=next(deepcopy(r)for r in p.values()if r['item']==item);slot=record['slot']
+    color=23017 if item==807 else 22176
+    body=dict(epoch=s['epoch'],request_id='dye'+str(item),source_slot=slot,expected=record,expected_color=s['world']['player']['color'])
+    model=a.DyeItemUse(body['request_id'],slot,record,color_before=body['expected_color'])
+    packets=[b'\xfc\x00'+struct.pack('<H',color),bytes((0x85,slot,0))]
     if reverse:packets.reverse()
     for b in packets:
         append(s,rows,b)
-        if b[0]==0xfc:s['world']['player']['color']=23017;model.observe_color(p,0,23017)
+        if b[0]==0xfc:s['world']['player']['color']=color;model.observe_color(p,0,color)
         else:p.pop(str(slot));model.observe(p,slot)
     s['world']['inventory_operation']=model.public();send(s,requests,'/api/inventory/use-dye',body)
     return s,rows,requests,body
@@ -309,5 +310,99 @@ class Prepared807AssetsTests(unittest.TestCase):
         # No new66/68 may replace absent FC/85, even with correct final color.
         recovered,raw=new_entry(after,rows)
         with self.assertRaises(AssertionError):guard.observe(recovered,raw,[dict(path='/api/resync',body=dict(epoch=s['epoch']))])
+
+
+def fresh808(*,occupied13=False):
+    """Explicit synthetic808 fresh built from archived849 shapes, not actual808."""
+    old,raw=historical();old['world']['player'].update(gold=7982724,color=23017)
+    if occupied13:old['world']['inventory']['pocket']['13']=dict(old['world']['inventory']['pocket']['1'],slot=13)
+    fresh,rows=new_entry(old,raw)
+    return fresh,a.prefix(fresh,rows)
+
+def chain808(*,reverse=False,occupied13=False):
+    fresh,rows=fresh808(occupied13=occupied13);guard=a.Dye807Assets(fresh,rows,item=808);guard.observe(fresh,rows)
+    c,rows,req=catalog(fresh,rows,[],item=808);guard.observe(c,rows,req)
+    p,rows,req,body=purchased(c,rows,req,item=808);guard.purchase=a.purchase_proof(c,p,body,rows,item=808);guard.observe(p,rows,req)
+    cl,rows,req=closed(p,rows,req);guard.observe(cl,rows,req)
+    d,rows,req,body=dyed(cl,rows,req,item=808,reverse=reverse);guard.dye=a.dye_proof(cl,d,body,rows,item=808);guard.observe(d,rows,req)
+    return guard,d,rows,req
+
+class Dye808AssetsTests(unittest.TestCase):
+    def test_closed_modes_and_exact_initial_qualification(self):
+        s,rows=fresh808();a.Dye807Assets(s,rows,item=808)
+        for item in (True,808.0,'808',806,809):
+            with self.subTest(item=item),self.assertRaises(AssertionError):a.Dye807Assets(s,rows,item=item)
+            with self.assertRaises(AssertionError):a.purchase_proof(s,s,{},rows,item=item)
+        with self.assertRaises(AssertionError):a.Dye807Assets(s,rows,prepared=True,item=808)
+        for mutate in (lambda x:x['world']['player'].update(color=8569),lambda x:x['world']['player'].update(gold=7982824),
+                       lambda x:x['world'].update(map='057'),lambda x:x['world']['inventory']['pocket'].update({'13':dict(a.PREPARED_ITEM,item=808)})):
+            bad=deepcopy(s);mutate(bad)
+            with self.assertRaises(AssertionError):a.Dye807Assets(bad,rows,item=808)
+
+    def test_real_models_two_orders_dynamic_first_empty_refresh_recovery(self):
+        for reverse,occupied in ((False,False),(True,True)):
+            g,s,rows,req=chain808(reverse=reverse,occupied13=occupied)
+            self.assertEqual(g.purchase['receipt']['slot'],19 if occupied else 13)
+            self.assertEqual(g.purchase['body']['slot'],0)
+            self.assertEqual(s['world']['player']['color'],22176);self.assertEqual(s['world']['player']['gold'],7982624)
+            g.observe(deepcopy(s),rows,req)
+            new,rows=new_entry(s,rows);send(new,req,'/api/resync',dict(epoch=s['epoch']));g.observe(new,rows,req)
+            self.assertEqual(len(g.entries),2)
+            with self.assertRaises(AssertionError):g.observe(new,rows,req+[deepcopy(req[-1])])
+
+    def test_full_proof_missing_packets_wrong_material_color_and_body(self):
+        g,s,rows,req=chain808()
+        for proof,fn,ops in ((g.purchase,a.purchase_proof,('85','be')),(g.dye,a.dye_proof,('85','fc'))):
+            for op in ops:
+                raw=[r for r in rows if not(proof['before']['bridge_ms']<r['received_ms']<=proof['after']['bridge_ms'] and r['data'].startswith(op))]
+                with self.subTest(op=op),self.assertRaises(AssertionError):fn(proof['before'],proof['after'],proof['body'],raw,item=808)
+            with self.assertRaises(AssertionError):fn(proof['before'],proof['after'],proof['body'],rows)
+            body=deepcopy(proof['body']);body['expected']['option']=1
+            with self.assertRaises(AssertionError):fn(proof['before'],proof['after'],body,rows,item=808)
+        bad=deepcopy(g.dye['after']);bad['world']['player']['color']=23017
+        with self.assertRaises(AssertionError):a.dye_proof(g.dye['before'],bad,g.dye['body'],rows,item=808)
+        missing=[r for r in rows if r['data'][:2]not in ('fc','85')]
+        new,missing=new_entry(s,missing)
+        with self.assertRaises(AssertionError):a.Dye807Assets(g.initial,a.prefix(g.initial,rows),item=808).observe(new,missing,[dict(path='/api/resync',body={'epoch':s['epoch']})])
+
+    def test_exact_same_map_scope_order_and_limits(self):
+        s,rows=fresh808();guard=a.Dye807Assets(s,rows,item=808)
+        for path in ('/api/npc/open','/api/npc/select','/api/return-scroll','/api/skills/learn','/api/shop/buy','/api/inventory/use-dye'):
+            with self.subTest(path=path),self.assertRaises(AssertionError):guard.observe(s,rows,[dict(path=path,body=dict(epoch=s['epoch']))])
+        late=deepcopy(s);late['bridge_ms']+=300001
+        with self.assertRaises(AssertionError):guard.observe(late,rows)
+        changed=deepcopy(s);append(changed,rows,b'\xb0')
+        with self.assertRaises(AssertionError):guard.observe(changed,rows)
+        s,rows=fresh808();guard=a.Dye807Assets(s,rows,item=808);req=[]
+        for i in range(13):
+            new=deepcopy(s);target=[110+i,107];cell=[100+i,107];deadline=123+i
+            append(new,rows,b'\x75'+bytes(cell+target)+struct.pack('<I',deadline));new['latest'][0].update(cell=cell,target=target,deadline=deadline)
+            send(new,req,'/api/move',dict(epoch=s['epoch'],actors=[dict(slot=0,generation=s['latest'][0]['generation'],target=target)]))
+            if i<12:guard.observe(new,rows,req);s=new
+            else:
+                with self.assertRaises(AssertionError):guard.observe(new,rows,req)
+
+    def test_heartbeat_and_all_protected_assets_remain_strict(self):
+        s,rows=fresh808()
+        for mutate in (lambda x:x['world']['inventory']['pocket']['0'].update(duration=10799),
+                       lambda x:x['world']['player']['stats'].__setitem__(11,14),lambda x:x['world'].update(skill_points=7),
+                       lambda x:x['world'].update(synthesis_techniques=[]),lambda x:x['world']['pets']['1:0'].update(generation=999),
+                       lambda x:x['packet_counts'].update({a.HEARTBEAT:12}),lambda x:x['packet_counts'].update({a.HEARTBEAT:True}),
+                       lambda x:x['packet_counts'].update({'zone:send:255':1})):
+            guard=a.Dye807Assets(s,rows,item=808);bad=deepcopy(s);mutate(bad)
+            with self.assertRaises(AssertionError):guard.observe(bad,rows)
+        c,rows,req=catalog(s,rows,[],item=808);p,rows,req,body=purchased(c,rows,req,item=808);p['packet_counts'][a.HEARTBEAT]=1
+        proof=a.purchase_proof(c,p,body,rows,item=808);g=a.Dye807Assets(s,a.prefix(s,rows),item=808);g.observe(c,rows,req[:1]);g.purchase=proof;g.observe(p,rows,req)
+        bad=deepcopy(p);bad['packet_counts'][a.HEARTBEAT]=0
+        with self.assertRaises(AssertionError):g.observe(bad,rows,req)
+
+    def test_catalog_quote_and_non_target_changes_reject(self):
+        g,s,rows,req=chain808();p=g.purchase
+        for mutate in (lambda x:x['shop_session']['catalog'].update(tax_ratio=99),lambda x:x['shop_session']['catalog']['items'][p['body']['slot']].update(base_price=501)):
+            before=deepcopy(p['before']);mutate(before)
+            with self.assertRaises(AssertionError):a.purchase_proof(before,p['after'],p['body'],rows,item=808)
+        for mutate in (lambda x:x['world']['player'].update(gold=7982623),lambda x:x['world']['inventory']['pocket']['1'].update(count=999)):
+            after=deepcopy(s);mutate(after)
+            with self.assertRaises(AssertionError):g.observe(after,rows,req)
 
 if __name__=='__main__':unittest.main()
