@@ -1,0 +1,11 @@
+{
+  "observed_utc": "2026-12-10T14:53:17.945190+00:00",
+  "user_report": "PowerShell closed",
+  "tool": "cua.getApp full installed Fusion path",
+  "result": "cgWindowNotFound",
+  "keyboard_input": false,
+  "native_game_started": false,
+  "new_native_lease": false,
+  "credentials_used": false,
+  "scope": "Tool window availability only; does not contradict user restored desktop"
+}

@@ -16,4 +16,4 @@ root在正常index接大地图按钮、独立原生dialog和M；沿输入框/IME
 
 ## 有限验收结果
 
-已集成并完成6原资源/8JS、正常Chrome19与旧面板小地图Chrome19，T1463独审无确定阻断。原失败及精确baseline对照、sourceSHA、实际截图见`../evidence/t1462-world-map-integration`；279缓存全核同、旧276不变。纯显示零游戏/SQL，原箭头和Windows仍欠。共享网关交付独立记T1464，不重启后端。
+已集成并完成6原资源/8JS、正常Chrome19与旧面板小地图Chrome19，T1463独审无确定阻断。原失败及精确baseline对照、sourceSHA、实际截图见`../evidence/t1462-world-map-integration`；279缓存全核同、旧276不变。纯显示零游戏/SQL，原箭头和Windows仍欠。T1464共享网关静态交付已核45HTTP/279缓存/217后端源，进程不重启、offline878不变；记录明确静态599b64ff与已加载后端2767d6c4分开。
