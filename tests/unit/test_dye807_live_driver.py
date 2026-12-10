@@ -181,4 +181,154 @@ class FlowTests(unittest.TestCase):
         for name in ('goto','select_owned_character','close','launch','connect'):self.assertNotIn(name,attrs)
         self.assertIn('window.worldPreview?.live?.ready',source)
 
+class PreparedFlowTests(unittest.TestCase):
+    def prepared_state(self):
+        s=state();s['world']['map']='111';s['world']['player']['gold']=7982724
+        s['world']['inventory']['pocket']['13']=dict(slot=13,item=807,count=1,option=0,option_level=0,duration=0,synergy=0,synergy_level=0)
+        return s
+
+    def test_prepared_fresh_exact_owned_source_and_balance(self):
+        s=self.prepared_state();original=deepcopy(s)
+        self.assertIs(driver._fresh807(s,prepared=True),s);self.assertEqual(s,original)
+        for change in (lambda v:v['world'].update(map='057'),lambda v:v['world']['player'].update(gold=7982824),
+                       lambda v:v['world']['inventory']['pocket']['13'].update(slot=12),
+                       lambda v:v['world']['inventory']['pocket']['13'].update(count=True),
+                       lambda v:v['world']['inventory']['pocket']['13'].update(duration=1),
+                       lambda v:v['world']['inventory']['pocket'].update({'14':dict(v['world']['inventory']['pocket']['13'],slot=14)})):
+            bad=deepcopy(s);change(bad)
+            with self.subTest(change=change),self.assertRaises(AssertionError):driver._fresh807(bad,prepared=True)
+        with self.assertRaises(AssertionError):driver._fresh807(s)
+
+    def test_prepared_budget_zero_route_shop_and300_total(self):
+        allowed=[dict(path=p) for p in ('/api/login','/api/characters/select','/api/inventory/use-dye','/api/resync')]
+        self.assertEqual(sum(driver._budget807(allowed,300,prepared=True).values()),4)
+        for path in ('/api/move','/api/npc/open','/api/npc/select','/api/shop/open','/api/shop/buy','/api/shop/close'):
+            with self.subTest(path=path),self.assertRaises(AssertionError):driver._budget807([dict(path=path)],0,prepared=True)
+        for elapsed in (300.001,True,float('nan')):
+            with self.assertRaises(AssertionError):driver._budget807([],elapsed,prepared=True)
+        with self.assertRaises(AssertionError):driver._budget807(allowed+[allowed[-1]],1,prepared=True)
+
+    def test_explicit_prepared_entry_only_dye_finish_and_one_shot(self):
+        calls=[];initial=self.prepared_state()
+        class Flow:
+            def __init__(self,x,raw,*,prepared):
+                calls.append(('init',prepared));self.initial=initial;self.guard=SimpleNamespace(purchase=None)
+            def dye(self,item):calls.append(('dye',deepcopy(item)))
+            def finish(self):calls.append(('finish',));return 'final'
+        x=SimpleNamespace(report={},save=lambda:None,dye807_boundary=lambda *a:None)
+        with patch.object(driver,'_Dye807Flow',Flow):
+            self.assertEqual(driver.run807_prepared(x,None),'final')
+            with self.assertRaises(AssertionError):driver.run807_prepared(x,None)
+        self.assertEqual(calls,[('init',True),('dye',initial['world']['inventory']['pocket']['13']),('finish',)])
+        self.assertEqual(x.report['dye807_mode'],'prepared')
+        missing=SimpleNamespace(report={},save=lambda:None)
+        with self.assertRaises(AssertionError):driver.run807_prepared(missing,None)
+        self.assertEqual(missing.report,{})
+
+    def test_prepared_failure_cannot_resync_or_invent_purchase(self):
+        for purchase in (None,{'status':'confirmed'}):
+            calls=[];initial=self.prepared_state()
+            class Flow:
+                def __init__(self,*a,**kw):self.initial=initial;self.guard=SimpleNamespace(purchase=purchase)
+                def dye(self,item):calls.append('dye');raise AssertionError('synthetic partial')
+                def finish(self):calls.append('resync')
+            x=SimpleNamespace(report={},save=lambda:None,dye807_boundary=lambda *a:None)
+            with patch.object(driver,'_Dye807Flow',Flow),self.assertRaises(AssertionError):driver.run807_prepared(x,None)
+            self.assertEqual(calls,['dye'] if purchase is None else [])
+
+    def test_candidate_is_raw_saved_before_rejection_or_any_host_guard(self):
+        for status in ('confirmed','unconfirmed','conflict','rejected'):
+            s=self.prepared_state();s['world']['inventory_operation']=dict(request_id='actual-id',status=status)
+            before=deepcopy(s);before['world']['inventory_operation']=None
+            body=dict(request_id='actual-id',source_slot=13);saved=[]
+            def forbidden(*a,**kw):raise AssertionError('host guard must not hide candidate')
+            x=SimpleNamespace(report={'requests':[dict(path='/api/inventory/use-dye',body=body)],'steps':[]},
+                snapshot=forbidden,save=lambda:saved.append('saved'),wait=lambda predicate:s if predicate(s) else None)
+            f=object.__new__(driver._Dye807Flow);f.x=x;f.epoch=s['epoch']
+            if status=='confirmed':self.assertIs(f.result('inventory_operation',body,before,'dye807_use_candidate_unvalidated'),s)
+            else:
+                with self.assertRaises(AssertionError):f.result('inventory_operation',body,before,'dye807_use_candidate_unvalidated')
+            self.assertEqual(x.report['steps'][0]['state'],s);self.assertEqual(x.report['dye807_candidates'][0],
+                dict(step='dye807_use_candidate_unvalidated',validated=False,before=before,body=body,request_count=1))
+            s['world']['player']['gold']=0
+            self.assertEqual(x.report['steps'][0]['state']['world']['player']['gold'],7982724)
+            self.assertEqual(len(saved),1)
+
+    def test_actual_failed_counts_show_one_command_already_excludes_none(self):
+        from test_equipment_enchant_live import one_command
+        r=json.loads(gzip.decompress((ROOT/'docs/evidence/t1377-actual01/report.json.gz').read_bytes()))
+        self.assertEqual(r['status'],'failed');self.assertEqual(r['failure']['message'],'Exactly one transaction write required')
+        b=next(v['state'] for v in r['steps'] if v['step']=='dye807_before_buy')
+        tail=r['terminal_state']['packet_counts']
+        self.assertEqual(tail['zone:send:None']-b['packet_counts'].get('zone:send:None',0),1)
+        # Only compare the real count values through a synthetic same-epoch shell.
+        # The terminal offline snapshot is NOT a captured purchase after-state.
+        shell=dict(epoch=b['epoch'],packet_counts=deepcopy(tail));one_command(b,shell,157)
+        shell['packet_counts']['zone:send:132']=1
+        with self.assertRaises(AssertionError):one_command(b,shell,157)
+
+class PreparedRealAssetFlowTests(unittest.TestCase):
+    def test_synthetic_prepared_real_models_cancel_dye_reload_recovery(self):
+        import tempfile
+        import test_dye807_assets as fixture
+        # Frozen helper fixture reconstructs a complete synthetic prepared entry,
+        # with no purchase receipt; it is not actual T1377's missing after-state.
+        for reverse,tamper in ((False,False),(True,False),(False,True)):
+            with self.subTest(reverse=reverse,tamper=tamper),tempfile.TemporaryDirectory() as tmp:
+                initial,rows=fixture.prepared()
+                self.assertEqual(initial['world']['inventory']['pocket']['13']['item'],807)
+                raw=Path(tmp)/'synthetic.ndjson'
+                class Page:
+                    def locator(self,*a,**kw):return SimpleNamespace(click=lambda:None)
+                    def wait_for_function(self,*a,**kw):pass  # UI only, not evidence acceptance.
+                    def evaluate(self,*a,**kw):return True  # Avatar resource UI is synthetic.
+                    def reload(self,*a,**kw):pass
+                class MemoryOwned:
+                    def __init__(self):
+                        self.page=Page();self.s=deepcopy(initial);self.rows=deepcopy(rows)
+                        self.report=dict(raw_offset=0,requests=[],steps=[],errors=[]);self.boundaries=[];self.flush()
+                    def flush(self):raw.write_text(''.join(json.dumps(r)+'\n' for r in self.rows))
+                    def save(self):pass
+                    def state(self):return deepcopy(self.s)
+                    def snapshot(self,label,state=None):return driver.OwnedSession.snapshot(self,label,self.state() if state is None else state)
+                    def shot(self,*a):pass
+                    def panel(self,*a):pass
+                    def wait(self,predicate,**kw):
+                        s=self.state()
+                        if not predicate(s):raise AssertionError('Synthetic unexpected wait')
+                        return s
+                    def dye807_boundary(self,stage,before,after):self.boundaries.append(stage) # Root auth only is not simulated.
+                    def click(self,selector,path,body,**kw):
+                        if path!='/api/inventory/use-dye':raise AssertionError('Prepared attempted other business')
+                        self.s,self.rows,requests,actual=fixture.dyed(self.s,self.rows,self.report['requests'],reverse=reverse)
+                        if actual!={**body,'request_id':actual['request_id']}:raise AssertionError('Synthetic UI body differs')
+                        self.report['requests']=requests
+                        if tamper:self.rows=[r for r in self.rows if not (r['epoch']==self.s['epoch'] and r['data'].startswith('fc'))]
+                        self.s['packet_counts']['zone:send:None']=self.s['packet_counts'].get('zone:send:None',0)+1
+                        self.flush()
+                    def write(self,path,body,action,**kw):
+                        if path!='/api/resync':raise AssertionError('Prepared attempted other write')
+                        previous=self.s;self.s,self.rows=fixture.new_entry(previous,self.rows)
+                        fixture.send(self.s,self.report['requests'],path,body);self.flush()
+                x=MemoryOwned()
+                if tamper:
+                    with self.assertRaises(AssertionError):driver.run807_prepared(x,raw)
+                    self.assertEqual([r['path'] for r in x.report['requests']],['/api/inventory/use-dye'])
+                    candidate=[r for r in x.report['steps'] if r['step']=='dye807_use_candidate_unvalidated']
+                    self.assertEqual(len(candidate),1)
+                    self.assertEqual(candidate[0]['state']['world']['inventory_operation']['status'],'confirmed')
+                    self.assertNotIn('dye807_dye',x.report)
+                    self.assertNotIn('dye807_reload_zero_POST',x.report)
+                    continue
+                final=driver.run807_prepared(x,raw)
+                self.assertEqual([r['path'] for r in x.report['requests']],['/api/inventory/use-dye','/api/resync'])
+                self.assertEqual(x.boundaries,['fresh','resync_before','recovered'])
+                self.assertEqual(final['world']['player']['color'],23017)
+                self.assertNotIn('13',final['world']['inventory']['pocket'])
+                self.assertNotIn('dye807_purchase',x.report)
+                self.assertEqual(x.report['dye807_status'],'observed_prepared_different_color_recovery_requires_root_review')
+                self.assertTrue(x.report['dye807_use_cancel_zero_POST']);self.assertTrue(x.report['dye807_reload_zero_POST'])
+                self.assertEqual([r['step'] for r in x.report['dye807_candidates']],['dye807_use_candidate_unvalidated'])
+                self.assertEqual(x.report['dye807_dye']['receipt']['status'],'confirmed')
+
 if __name__=='__main__':unittest.main()
