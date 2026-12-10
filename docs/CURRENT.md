@@ -54,8 +54,10 @@ T1102延迟普通药F已集成并实际完成T1103首次F4376；T1110全体复�
 
 ## 工作树与恢复材料
 
-当前保留T1166/T1167两棵已交付树待本里程碑验收后清理；活跃T1173（codex/t1173-refined-attack-save，基线06530953）仅实施固定所选保存工具。全部子任务Astra/high且无实服权限。root独占T1176实际接续与集成验收；T1175已核原回城及23项续接限制，合同T1165末尾明确覆盖原旅行权限。
+当前仅保留活跃T1181树（codex/t1181-refined-tail-save，基线ffd3b785），子agent无实服权限，负责所选保存真实尾段兼容。T1182只读研究下一合法普通精炼材料，root继续集成/实际验收。
 
-T1168已清理停止且验收集成的T1144/T1157/T1159/T1160/T1161：五交付逐patch-id等价、97份独有文件完整归档、五恢复bundle与main先决对象核验；非强制移除树/精确旧分支并解绑主聊天附件，解绑后97份及五bundle SHA仍同、bundle verify成功。当前保留三条工作树附件，证据evidence/t1168-cleanup，恢复材料var/milestone-archives各任务；未操作服务或角色。
+T1183已清理已停用且集成的T1166/T1167/T1173：四提交逐patch-id等价，36份独有文件均归档，三恢复bundle verify成功且解绑前后SHA不变；无使用者后非强制移除树/精确旧分支，并解除主聊天三条附件。旧T1173的5份T1181初步方案另复制核同到活跃树和主库，未丢失。保留main、集成分支、活跃T1181；见evidence/t1183-cleanup及var/milestone-archives。
+
+T1168已清理停止且验收集成的T1144/T1157/T1159/T1160/T1161：五交付逐patch-id等价、97份独有文件完整归档、五恢复bundle与main先决对象核验；非强制移除树/精确旧分支并解绑主聊天附件，解绑后97份及五bundle SHA仍同、bundle verify成功。该批结束时保留的旧附件现已由T1183继续核验清理，证据evidence/t1168-cleanup，恢复材料var/milestone-archives各任务；未操作服务或角色。
 
 历史已验收清理见evidence/t1104-cleanup、t1125-cleanup、t1141-cleanup、t1156-cleanup及var/milestone-archives映射。侧聊所列T948…T970的16旧附件已fresh核无残留、目录不存在、恢复bundle全verify；恢复映射与原产物继续保留。附件清理不影响原持续目标。

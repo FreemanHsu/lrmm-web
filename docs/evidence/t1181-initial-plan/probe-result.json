@@ -1,0 +1,227 @@
+{
+  "status": "read_only_proposal_probe_passed",
+  "original_status": "failed",
+  "original_failure": {
+    "type": "AssertionError",
+    "message": "Protected asset list changed"
+  },
+  "report_sha256": "7497568a2bc037899967d5c1573db93f2cfd3d7b2b9c53d876583248dbd6146d",
+  "raw_sha256": "b21083aab052e77f4dcd4dff75c93b46d4c080163f296125379f71b43482ff17",
+  "prefix_snapshots_checked": 15,
+  "real_enchant_model_verified": true,
+  "recovered_original_entry_pets": 8,
+  "resync_label_duplicate_count": 2,
+  "resync_states_strict_equal": true,
+  "tail_original_rows": [
+    {
+      "raw_line_index": 57,
+      "row": {
+        "epoch": 804,
+        "received_ms": 2298858213.327,
+        "data": "4503160001011d0e",
+        "redactions": []
+      }
+    },
+    {
+      "raw_line_index": 58,
+      "row": {
+        "epoch": 804,
+        "received_ms": 2298858215.195041,
+        "data": "bc0300005c048b03cc02c10299005300eb00ef000000779a9303779a9303000005"
+      }
+    }
+  ],
+  "effect_delta": {
+    "kind": 3,
+    "entity": 22,
+    "action": 1,
+    "effects": [
+      {
+        "skill": 29,
+        "effect": 14
+      }
+    ]
+  },
+  "budget_before": 7,
+  "budget_after": 5,
+  "other_world_fields_identical": true,
+  "normalized_full_asset_observation": {
+    "mode": "prepared",
+    "receipts": [
+      "enchant"
+    ],
+    "request_ids": [
+      "5be63dde-55b6-412f-94b3-8241a4d11c64"
+    ],
+    "observations": [
+      {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 0.0
+      },
+      {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 1.9997114582061768
+      },
+      {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 2.7786867079734803
+      },
+      {
+        "timers": [
+          {
+            "group": "pocket",
+            "slot": "0",
+            "initial": 2119646,
+            "previous": 2119646,
+            "current": 2119638
+          },
+          {
+            "group": "pocket",
+            "slot": "3",
+            "initial": 823647,
+            "previous": 823647,
+            "current": 823639
+          },
+          {
+            "group": "pocket",
+            "slot": "4",
+            "initial": 823647,
+            "previous": 823647,
+            "current": 823639
+          },
+          {
+            "group": "pocket",
+            "slot": "7",
+            "initial": 2119647,
+            "previous": 2119647,
+            "current": 2119639
+          },
+          {
+            "group": "pocket",
+            "slot": "8",
+            "initial": 737247,
+            "previous": 737247,
+            "current": 737239
+          },
+          {
+            "group": "pocket",
+            "slot": "12",
+            "initial": 2119647,
+            "previous": 2119647,
+            "current": 2119639
+          },
+          {
+            "group": "equipment",
+            "slot": "1",
+            "initial": 2576512,
+            "previous": 2576512,
+            "current": 2576506
+          },
+          {
+            "group": "equipment",
+            "slot": "3",
+            "initial": 2576586,
+            "previous": 2576586,
+            "current": 2576580
+          },
+          {
+            "group": "equipment",
+            "slot": "11",
+            "initial": 30422,
+            "previous": 30422,
+            "current": 30416
+          }
+        ],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 7.806775667190552
+      },
+      {
+        "timers": [
+          {
+            "group": "pocket",
+            "slot": "0",
+            "initial": 2119646,
+            "previous": 2119638,
+            "current": 2119638
+          },
+          {
+            "group": "pocket",
+            "slot": "3",
+            "initial": 823647,
+            "previous": 823639,
+            "current": 823639
+          },
+          {
+            "group": "pocket",
+            "slot": "4",
+            "initial": 823647,
+            "previous": 823639,
+            "current": 823639
+          },
+          {
+            "group": "pocket",
+            "slot": "7",
+            "initial": 2119647,
+            "previous": 2119639,
+            "current": 2119639
+          },
+          {
+            "group": "pocket",
+            "slot": "8",
+            "initial": 737247,
+            "previous": 737239,
+            "current": 737239
+          },
+          {
+            "group": "pocket",
+            "slot": "12",
+            "initial": 2119647,
+            "previous": 2119639,
+            "current": 2119639
+          },
+          {
+            "group": "equipment",
+            "slot": "1",
+            "initial": 2576512,
+            "previous": 2576506,
+            "current": 2576506
+          },
+          {
+            "group": "equipment",
+            "slot": "3",
+            "initial": 2576586,
+            "previous": 2576580,
+            "current": 2576580
+          },
+          {
+            "group": "equipment",
+            "slot": "11",
+            "initial": 30422,
+            "previous": 30416,
+            "current": 30416
+          }
+        ],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 9.548132249832154
+      }
+    ],
+    "raw_rx_sse_verified_by_this_helper": false,
+    "selected_sql_verified": false
+  },
+  "rejected_counterexamples": [
+    "other_owner",
+    "start",
+    "other_slot",
+    "other_skill"
+  ],
+  "proposal_only": true,
+  "sql_executed": false
+}
