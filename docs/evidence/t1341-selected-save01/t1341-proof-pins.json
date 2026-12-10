@@ -1,0 +1,23 @@
+{
+  "var/t1337-deployment01.json": "9195dcdf564bca91b5193a5d1a0c739d52755bba51444f0ba47c7b340d1ca6c6",
+  "var/t1340/matcher.py": "952eba3d2b0041b0fb8199a492dd18d7432d59c4efd20e3daceda9f82dceb40b",
+  "var/t1340/query.sql": "3dd16b39991a7a95ab81fbe75f095babb02d278f0c355b34cb191446f4abf9dd",
+  "var/t1340/query-design.json": "5693ede28f4b53efc3e8db2a348362a6194bf318b36e1931c491b7c35909449d",
+  "var/t1341-expected-from-actual-completed.json": "1b6c6d1b7819ab861a01658740e4c1ed83e706c96d66f05dcaa10dcb0552d3fc",
+  "docs/evidence/t1331-current-configuration01/t1331-current-configuration01.json": "b44cbf36fab6d0e983317ff9c6b2ed5d68cef7c8ee2303fe035f3dee715bf80a",
+  "var/t1337-acquire01/report.json": "b84b8940f242a203c9dcd11cf6a6d0a0304963fd8178f8deee5fec8cdaeee2f6",
+  "var/t1337-acquire01/packets.ndjson": "bac2df59e87af61bb46e7d16c194bee57076ba8d402c622ce878c1cd1637373d",
+  "var/t1337-acquire01/root-audit.json": "7e6e05cd56fb1089ea521254243f6b6a755be212f956e4fd28ba1ce3c76544ed",
+  "var/t1337-acquire01-lease.json": "14a6b2b7b797df92df9b8fa62b42075028f8f537c52f81b36fcb65add799029c",
+  "var/t1337-acquire01-offline-after.json": "37427c211e7def4eb2e222062d5023791993ed0199a2131ea88f5c406f74d129",
+  "docs/evidence/t1337-acquire01/execution-sources.tar.gz": "08c1b0596523e8b84f1145ae5b9ef6900e8144cdd1c594f4f3f2dd4564f8c84b",
+  "var/t1337-prepared01/report.json": "7228c11c658b167c80c8767cc72c013738cd733fca13e65b46b4d6a5e707961f",
+  "var/t1337-prepared01/packets.ndjson": "31f13749bdbdca8c0156f02e4516c5c91a93da1701dadfd40bde2439f9392095",
+  "var/t1337-prepared01/root-audit.json": "8d4b8cbb373d3fcc34350df8b075832376f30daa9bf2372a38d9c9269005e89d",
+  "var/t1337-prepared01-lease.json": "98c994c31316df5790aac412d01de2e8d7eba3e99c9aaaf9c81f96642e653555",
+  "var/t1337-prepared01-offline-after.json": "f7026b378475af180329143e3f534d5d6c1f177f957a39314aa8065e704fca07",
+  "docs/evidence/t1337-prepared01/execution-sources.tar.gz": "2d88a191b0181ca287bc98034e9ec76d0821c09631b29b4b66acfc8d456c2504",
+  "docs/evidence/t1342-actual-review/audit.json": "45babda602002cc6c4b7c730edb7c3466a935977895c85e58a5af19f43fa16e6",
+  "docs/evidence/t1342-actual-review/REVIEW.md": "7c03762cf7ae7951083891c830d1e0b2a55c70f5eda58eda14a5cb26e814bc52",
+  "docs/evidence/t1341-save-wrapper-review/REVIEW.md": "ee65c8ad23ba844b779716eab8eb9e9a3f41e7597f2c84c6734f658877cc9d73"
+}

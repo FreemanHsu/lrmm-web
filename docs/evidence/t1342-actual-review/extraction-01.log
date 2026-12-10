@@ -1,0 +1,9 @@
+{
+  "acquire": {
+    "start": 877195959,
+    "end": 881066356,
+    "sha256": "e19b2a20019cce60b678b4c44b21efcef7ec148d8a91e2f7d7be9434e153652f",
+    "selected_events": 39,
+    "last_id": 135
+  }
+}

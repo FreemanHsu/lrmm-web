@@ -1,0 +1,21 @@
+{
+  "t1337-acquire01-lease.json": "14a6b2b7b797df92df9b8fa62b42075028f8f537c52f81b36fcb65add799029c",
+  "t1337-acquire01-runtime.json": "815f30d6a453f215fbdefc61151fb125ee913531847203922f9aa2a15f245934",
+  "execution-sources.tar.gz": "08c1b0596523e8b84f1145ae5b9ef6900e8144cdd1c594f4f3f2dd4564f8c84b",
+  "t1201_cross_entry.py": "294523ccffdb11e8ccd0e0847df04a22521da0f62093d48cf47668f5bedb28bf",
+  "t1337_root_runner.py": "b249315bd634a40dc54cfa091aa006aeea1c1fa1dd4d2bb6f07197ae60f8a6b1",
+  "README.md": "5cd47cbed1c3d98304243e7b06b8e8e19c1ffe69d15f4b41c564152c44bb648f",
+  "t1337-acquire01-offline-after.json": "37427c211e7def4eb2e222062d5023791993ed0199a2131ea88f5c406f74d129",
+  "t1337-acquire01-lease-active.json": "6f294c83d0dd631930336059cc507f756a463355446e55b6fe23d951a337b239",
+  "t1337-acquire01-execute.log": "3c0f4dd13a39b29c6975334416b10f36507e597e2f4ec6c340c0d7d57fcd3e46",
+  "t1337_audit_acquire.py": "fea504f480ad88622d1cd7f9d07f109cb6a66e3052dd99f592fdf9f04be06c42",
+  "t1337-acquire01-root-audit.log": "9c11018b6f1dc5b63eb0946a400720eb52b59141ed26da8baab6fa6b30db520c",
+  "root-audit.json": "7e6e05cd56fb1089ea521254243f6b6a755be212f956e4fd28ba1ce3c76544ed",
+  "t1337-acquire01-prepare.log": "df9049697cef0ca5be003946153795a00b1788cd2ab65166087320579edd1347",
+  "actual/buy_confirmed_201.png": "deea4499a3a9cd9940cdd0e79339e4928972d2a3d9ed774c5fd2950d73f87d9a",
+  "actual/buy_881_preview.png": "ce9a272b95de453e06d65a5a8df0e9815fa9d734c831961ad6ce096f55c13bd0",
+  "actual/buy_confirmed_881.png": "06d6995e64798b17391ee7a9c20d0889b1f98f205f5d957c615eb14d87fdc051",
+  "actual/report.json.gz": "92d739a944d8f05302cfc74c545e3558cc3a23ec9dab8b240542990ee15053ca",
+  "actual/buy_201_preview.png": "624c693827dc8d1878a2b8acae94acf8c8ceeb777b55ebb06c067ab6c59757a7",
+  "actual/packets.ndjson.gz": "4ab7d7f1c0e482a8105186ac34c7eb2374c3ba41cf4d291e7bfd26fa8460c596"
+}

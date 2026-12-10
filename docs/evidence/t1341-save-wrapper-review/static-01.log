@@ -1,0 +1,15 @@
+{
+  "scope": "static_only_no_wrapper_import_or_execution",
+  "checks": [
+    "one fixed nineteen-column eight-row query and overflow limit",
+    "seven fixed sockets and root dynamic target64",
+    "actual state expected and old assets not theoretical",
+    "future report raw audit and released close binding",
+    "exactly one dispatch no retry path",
+    "check returns before credential query",
+    "owned offline and normal close attest unchanged",
+    "query error never retry, logout and source guards retained"
+  ],
+  "passed": 8,
+  "wrapper_sha256": "f7c308654d2fcd0e41f57a3a08004cf57e649b35d70a817f6a299021117be9f0"
+}

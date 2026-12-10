@@ -1,0 +1,382 @@
+{
+  "status": "independent881_acquire_verified_prepared_not_read",
+  "phases": {
+    "acquire": {
+      "status": "independently_verified_finite_actual",
+      "original_status": "observed_refined_acquire_requires_root_review",
+      "phase": "acquire",
+      "source": {
+        "count": 621,
+        "tracked_git_blobs": 597,
+        "other_sources": 24,
+        "archive_sha256": "08c1b0596523e8b84f1145ae5b9ef6900e8144cdd1c594f4f3f2dd4564f8c84b",
+        "source_commit": "e88a4b8c539d729c4a2c74441ef9b9feb84c9486"
+      },
+      "raw_count": 35,
+      "raw_opcodes": {
+        "0x66": 1,
+        "0x43": 1,
+        "0x67": 8,
+        "0x68": 1,
+        "0x4a": 1,
+        "0x46": 2,
+        "0x44": 1,
+        "0x6a": 12,
+        "0x9c": 4,
+        "0x85": 2,
+        "0xbe": 2
+      },
+      "posts": 13,
+      "transactions": [
+        {
+          "item": 201,
+          "slot": 24,
+          "price": 2500,
+          "raw": [
+            {
+              "epoch": 842,
+              "received_ms": 2319363897.860375,
+              "data": "851801c90001000000000000000000"
+            },
+            {
+              "epoch": 842,
+              "received_ms": 2319364005.225958,
+              "data": "be0bc84df7"
+            }
+          ],
+          "receipt": {
+            "kind": "shop_purchase",
+            "request_id": "f8cbdab1-4195-4fa6-9556-666995e042d4",
+            "item": 201,
+            "quantity": 1,
+            "unit_price": 2500,
+            "total_price": 2500,
+            "profile_id": "ordinary-201-v1",
+            "gold_before": 4149072335,
+            "expected_gold_after": 4149069835,
+            "inventory_observed": true,
+            "gold_observed": true,
+            "gold_received": true,
+            "slot": 24,
+            "status": "confirmed",
+            "epoch": 842,
+            "npc_key": "5:8",
+            "npc_resource": 33,
+            "catalog_revision": 3,
+            "catalog_slot": 7
+          },
+          "sse_ids": [
+            108,
+            109,
+            110,
+            112,
+            113
+          ],
+          "model_sequence_is_local_not_wire": true
+        },
+        {
+          "item": 881,
+          "slot": 25,
+          "price": 5000000,
+          "raw": [
+            {
+              "epoch": 842,
+              "received_ms": 2319373510.164791,
+              "data": "851901710301000000000000000000"
+            },
+            {
+              "epoch": 842,
+              "received_ms": 2319373526.899083,
+              "data": "becb7c01f7"
+            }
+          ],
+          "receipt": {
+            "kind": "shop_purchase",
+            "request_id": "f57f54e6-7bdc-4ed7-aecb-c3dde0032163",
+            "item": 881,
+            "quantity": 1,
+            "unit_price": 5000000,
+            "total_price": 5000000,
+            "profile_id": "ordinary-881-v1",
+            "gold_before": 4149069835,
+            "expected_gold_after": 4144069835,
+            "inventory_observed": true,
+            "gold_observed": true,
+            "gold_received": true,
+            "slot": 25,
+            "status": "confirmed",
+            "epoch": 842,
+            "npc_key": "5:11",
+            "npc_resource": 57,
+            "catalog_revision": 7,
+            "catalog_slot": 28
+          },
+          "sse_ids": [
+            121,
+            122,
+            123,
+            125,
+            126
+          ],
+          "model_sequence_is_local_not_wire": true
+        }
+      ],
+      "full_snapshots_checked": 74,
+      "full_asset_proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase",
+          "purchase"
+        ],
+        "request_ids": [
+          "f8cbdab1-4195-4fa6-9556-666995e042d4",
+          "f57f54e6-7bdc-4ed7-aecb-c3dde0032163"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.12828675031662
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 5.425230833053589
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 13.381289667129517
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 15.092391042232514
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 17.969484667301177
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false,
+        "profile_id": "refined-wisdom-stone-881-v1",
+        "protected_existing": {
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 93,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 9,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "19": {
+            "slot": 19,
+            "item": 201,
+            "count": 1,
+            "option": 2,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "20": {
+            "slot": 20,
+            "item": 201,
+            "count": 1,
+            "option": 4,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "21": {
+            "slot": 21,
+            "item": 201,
+            "count": 1,
+            "option": 8,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "22": {
+            "slot": 22,
+            "item": 201,
+            "count": 1,
+            "option": 16,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "23": {
+            "slot": 23,
+            "item": 201,
+            "count": 1,
+            "option": 32,
+            "option_level": 1,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      },
+      "timers": [
+        {
+          "group": "pocket",
+          "slot": "0",
+          "item": 940,
+          "before": 2099138,
+          "after": 2099138
+        },
+        {
+          "group": "pocket",
+          "slot": "3",
+          "item": 1411,
+          "before": 803139,
+          "after": 803139
+        },
+        {
+          "group": "pocket",
+          "slot": "4",
+          "item": 1412,
+          "before": 803139,
+          "after": 803139
+        },
+        {
+          "group": "pocket",
+          "slot": "7",
+          "item": 1050,
+          "before": 2099139,
+          "after": 2099139
+        },
+        {
+          "group": "pocket",
+          "slot": "8",
+          "item": 4225,
+          "before": 716739,
+          "after": 716739
+        },
+        {
+          "group": "pocket",
+          "slot": "12",
+          "item": 1051,
+          "before": 2099139,
+          "after": 2099139
+        },
+        {
+          "group": "equipment",
+          "slot": "1",
+          "item": 9315,
+          "before": 2576338,
+          "after": 2576338
+        },
+        {
+          "group": "equipment",
+          "slot": "3",
+          "item": 9001,
+          "before": 2576412,
+          "after": 2576412
+        },
+        {
+          "group": "equipment",
+          "slot": "11",
+          "item": 9485,
+          "before": 30248,
+          "after": 30248
+        }
+      ],
+      "all_owner_bd": [],
+      "owner_hp_before": 39543,
+      "owner_hp_after": 39543,
+      "gold_before": 4149072335,
+      "gold_after": 4144069835,
+      "eight_pet_raw_recovery_changed_offsets": {},
+      "tail": [],
+      "phase_events": [
+        {
+          "id": 5,
+          "epoch": 842,
+          "phase": "login",
+          "retry": 0
+        },
+        {
+          "id": 17,
+          "epoch": 842,
+          "phase": "characters",
+          "retry": 0
+        },
+        {
+          "id": 28,
+          "epoch": 842,
+          "phase": "selecting",
+          "retry": 0
+        },
+        {
+          "id": 39,
+          "epoch": 842,
+          "phase": "entering",
+          "retry": 0
+        },
+        {
+          "id": 77,
+          "epoch": 842,
+          "phase": "online",
+          "retry": 0
+        },
+        {
+          "id": 135,
+          "epoch": 843,
+          "phase": "offline",
+          "retry": 0
+        }
+      ],
+      "normal_close_epoch": 842,
+      "offline_epoch": 843,
+      "selected_sql_verified": false,
+      "active_pet_rollback_resolved": false
+    }
+  },
+  "input_sha256": {
+    "var/t1337-acquire01/report.json": "b84b8940f242a203c9dcd11cf6a6d0a0304963fd8178f8deee5fec8cdaeee2f6",
+    "var/t1337-acquire01/packets.ndjson": "bac2df59e87af61bb46e7d16c194bee57076ba8d402c622ce878c1cd1637373d",
+    "var/t1337-acquire01/root-audit.json": "7e6e05cd56fb1089ea521254243f6b6a755be212f956e4fd28ba1ce3c76544ed",
+    "var/t1342/acquire-events.json": "60839743c6c5ff1a2706c7ffe4cb59b5e54272486798d6a23290e0d2f65d5f9b",
+    "var/t1337-acquire01-runtime.json": "815f30d6a453f215fbdefc61151fb125ee913531847203922f9aa2a15f245934",
+    "var/t1337-acquire01-lease-active.json": "6f294c83d0dd631930336059cc507f756a463355446e55b6fe23d951a337b239",
+    "var/t1337-acquire01-lease.json": "14a6b2b7b797df92df9b8fa62b42075028f8f537c52f81b36fcb65add799029c",
+    "var/t1337-acquire01-offline-after.json": "37427c211e7def4eb2e222062d5023791993ed0199a2131ea88f5c406f74d129"
+  },
+  "scope": "Disk-only original packets/model/SSE/full snapshots; no live actions or SQL; prepared not yet read"
+}

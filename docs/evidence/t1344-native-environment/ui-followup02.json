@@ -1,0 +1,7 @@
+{
+  "utc": "2026-12-10T09:18:02.422368+00:00",
+  "observation": "Ctrl+Escape woke existing Windows desktop; LRMM1707 shortcut visible. Subsequent UI actions failed to select intended Run/Terminal reliably. Solitaire opened during diagnostic attempts, not native game. Attempts to close with Escape/Alt+F4/menu did not visually confirm closure. No native game launch/login or service/VM start-stop.",
+  "scope": "Desktop observation only; no current original EXE fingerprint or guest process enumeration obtained.",
+  "input_actions": "Desktop wake, blank desktop click, Run/Start/Terminal menu attempts, fixed text powershell, close unrelated application attempts; no diagnostic command actually entered/executed, no credential access.",
+  "known_limitation": "Unreliable guest input response; no assertion of root cause or successful cleanup."
+}
