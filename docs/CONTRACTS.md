@@ -1,6 +1,6 @@
 # 当前有效新增合同 · T1327 普通881精炼智慧石
 
-[T1327](tasks/T1327-refined-wisdom-shared-contract.md)追加第九881→普通201/5910固定64/1，旧八保持。T1323原证SHA68fdf9eb6f80f0a21360df4317f09ef929e2b52cc1dd675b4273de6efe34be4b；原名与描述差异保留，不宣称收益。T1331唯一当前配置SHA b44cbf36fab6d0e983317ff9c6b2ed5d68cef7c8ee2303fe035f3dee715bf80a已核同，T1328/29已集成；后端/实际仍待，不能借880结果；运行事实以CURRENT为准。
+[T1327](tasks/T1327-refined-wisdom-shared-contract.md)追加第九881→普通201/5910固定64/1，旧八保持。T1323原证SHA68fdf9eb6f80f0a21360df4317f09ef929e2b52cc1dd675b4273de6efe34be4b；原名与描述差异保留，不宣称收益。T1331唯一当前配置SHA b44cbf36fab6d0e983317ff9c6b2ed5d68cef7c8ee2303fe035f3dee715bf80a已核同，T1328/29与T1333/34/35已集成，T1336正常页面/模型组合有限通过；T1337 root实际外壳另审，881实际仍待，不能借880结果；运行事实以CURRENT为准。
 
 # 当前有效新增合同 · T1308 普通880精炼准确石
 

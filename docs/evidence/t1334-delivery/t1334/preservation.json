@@ -1,0 +1,19 @@
+{
+  "unchanged_functions": [
+    "equal",
+    "_integer",
+    "_stamp",
+    "_pocket",
+    "_gold",
+    "_unique",
+    "_ordinary_targets",
+    "_snapshot",
+    "_normalize",
+    "_types"
+  ],
+  "all_signatures_equal": true,
+  "changed_functions": [
+    "_transaction",
+    "asset_observation"
+  ]
+}

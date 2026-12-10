@@ -1,0 +1,1 @@
+Local post-test comparison probe failed before provider comparison: KeyError: 'purchase'. Baseline key is 'purchase_profiles'; no product assertion failed or product edit followed. Preserved original command mistake.

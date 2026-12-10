@@ -1,0 +1,13 @@
+{
+  "t1335-dependency/enchant_purchase_profiles.py": "27d2b7dde23cdcc6c1e964bd9060fdb770da69231bd07dc4a689978b34f898e6",
+  "t1335-dependency/enchant_profiles.py": "ed068fbda2db628a681db5b9f4bb4d1a2ea6d5f8cba2f10564e5e998d0a577c8",
+  "t1335-dependency/source-sha256.json": "ba3edf25d1d49ca2b4a0120d5abd1651bb7ca64bef41ae6b9ee97be87638c73a",
+  "t1335-dependency/refined_attack_assets.py": "96d201e517e0f5da0df69153746a8f735c8cfe5a7d6be5713c221052d596cb9c",
+  "t1335-dependency/test_refined_wisdom_assets.py": "a967e20fe61dadf34e2145971deb8d2a92b4a94b27ee7e3f82b75eaee0fe819a",
+  "t1335/frozen-01.log": "c4703a3d35d10008fa6f8d59bc52eb5d134ad460c600ac343ca797cb8ce31f1b",
+  "t1335/preservation.json": "153221cd39fab2bf6c74abadfdee9751db5d35ccb1c3657ed641e1b8bf5e56f5",
+  "t1335/dependency-before-01.log": "8496e76f3472b642bee5f77a205452397f11222666a5a08815d5aaf751fdce8f",
+  "t1335/run_frozen.py": "440919c09c084c7c851b405bfb1eded133402c369bf7d1f31cf89fbe62a4071c",
+  "t1335/old-compatibility-01.log": "869dbf89b3c101b873b66eab5e20df99d5093c7718a1c6c0699d9b6cbc1683b4",
+  "t1335/manifest.json": "d8b40f8260112ac88fe311634629cd35be62fdbf4023cc7c84ac1a67d03bd50c"
+}
