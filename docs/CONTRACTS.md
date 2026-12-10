@@ -1,4 +1,4 @@
-# 当前普通成长复用接口 · T1647
+# 当前普通成长复用接口 · T1647 / T1668
 
 `tests/browser/fireball_growth_assets.py`、`fireball_growth_motion.py`、`fireball_growth_motion_ledger.py`、`fireball_growth_once.py`承接实际923所用单次完整流程；只清理原var导入与EXTRA路径，候选观察沿已验5秒/100ms。默认六口袋，显式prepared_active仅接受完整已证活动208；独立资产与运动证据不可用bool替代，实际HTTP登记后才校响应。正常段无认证/重登/经济/技能能力，默认禁用，root须明确复核开启并提供来源、独占权和完整回调。
 
@@ -17,6 +17,8 @@
 ## T1592 完成态远端可见性尾（覆盖T1586单6C范围）
 
 无combat目标/事件、pending空、online/ready/connected完成态，仅kind4的6A/6B/6C/6D/78按原20/20/26/3/12B解析，运动/离开须已知怪。原raw与明确可见性子投影保留，owner/pets仍仅原天然BC/BD更新；不重建完整world/效果或声明保存。owned75/76/77、战斗、其它类型/未知仍拒。T1593初始fresh可有界重新GET真实snapshot等待生命周期前缀核同，不能改旧snapshot、raw或重试业务。证据t1592-remote-tail-readiness。
+
+T1668显式023接口覆盖旧003硬编码范围描述，默认003不变；`map_id='023'`仅当前197/六口袋准备，贯穿GrowthAssets、MotionLedger、GrowthBudget与run_growth_once，checkpoint继承map。root arm/dispatch同用candidate_for('023')。map113的023单程模式强制完整asset_check，独立CLI不能认证；路线完整守卫与实测另验，不由合成控制桩授权。见[T1668](tasks/T1668-map023-growth-integration.md)。
 
 ## T1589 完成态地图范围（当前有效）
 

@@ -135,13 +135,14 @@ def _core(before,after,rows,events,body,reply,phase):
         full_motion_verified=True,latest=deepcopy(after['latest']),owner_motion_eligibility=deepcopy(newelig),observations=observations,
         server_arrival_verified=False,persistence_verified=False,full_assets_verified=False)
 
-def motion_proof(before,after,rows,events,body=None,reply=None,*,phase):
-    """Strict slot2/003 six-pet entry. Attack polls retain the SAME before/body/reply.
+def motion_proof(before,after,rows,events,body=None,reply=None,*,phase,map_id='003'):
+    """Strict slot2 explicit003/023 six-pet entry. Attack polls retain the SAME before/body/reply.
     idle accepts no new command/75/76; actual ownerBC budget projection is kept.
     Does not replace caller's full asset, HTTP ledger, local-idle or raw closure gates.
     """
+    require(type(map_id)is str and map_id in ('003','023'),'Explicit supported motion map')
     for s in (before,after):
-        require(s['world']['map']=='003' and s['world']['player']['name']=='1707120702' and type(s['world']['player']['type'])is int and s['world']['player']['type']==0 and len(s['world']['pets'])==6,'Only slot2/003 six-pet segment')
+        require(s['world']['map']==map_id and s['world']['player']['name']=='1707120702' and type(s['world']['player']['type'])is int and s['world']['player']['type']==0 and len(s['world']['pets'])==6,'Only slot2 selected-map six-pet segment')
         require(s['phase']=='online' and s['ready']is True and s['connected']is True and s['world']['pets_snapshot_complete']is True,'Complete current online entry')
         require(set(motions(s))<={0,1},'Only owner/current active0')
     return _core(before,after,rows,events,body,reply,phase)

@@ -1,6 +1,6 @@
 """T1618 disabled single growth business segment, no authentication/transport setup.
 
-Root supplies an already-owned complete003 entry and real assets/motion hooks.
+Root supplies an already-owned complete selected003/023 entry and real assets/motion hooks.
 No hook defaults, auth, recovery, pickup, allocation, skill, or explicit movement.
 """
 from copy import deepcopy
@@ -17,21 +17,32 @@ RECALL='/api/pets/recall'
 CANDIDATE="key=>{const w=window.worldPreview,l=w.live,c=w.memberContext(),selection=window.memberSelectionUI.snapshot(),bytes=Uint8Array.from(atob(w.liveWorld.map_collision.metadata_b64),c=>c.charCodeAt(0));if(bytes.length!==131072||!c.ready)return {candidates:[]};const dv=new DataView(bytes.buffer),inside=p=>p.x>=0&&p.y>=0&&p.x<256&&p.y<256&&dv.getUint16(2*(p.x*256+p.y),true)<100,a=w.sim.pets.find(a=>a.serverSlot===1),motion=l.motion.get(1);if(!a||!motion||a.generation!==motion.generation||selection.mode!=='single'||JSON.stringify(selection.actors)!==JSON.stringify([{slot:1,generation:a.generation}]))return {selection,candidates:[]};\nconst entities=Object.values(w.liveWorld.entities).filter(e=>e.kind===4&&Number.isInteger(e.id)&&e.id>=0&&e.id<=1023&&e.key===`4:${e.id}`&&Number.isInteger(e.resource)&&e.resource>0&&Number.isInteger(e.entry_generation)&&e.entry_generation>0&&e.hp>0&&e.status!==1&&e.cell&&(!key||e.key===key));\nconst candidates=entities.map(e=>{const goals=[e.cell,...(e.target?[e.target]:[])].map(p=>({x:p[0],y:p[1]})),distances=[Math.max(Math.abs(a.cell.x-e.cell[0]),Math.abs(a.cell.y-e.cell[1]))],paths=goals.flatMap(g=>[a.cell,{x:motion.cell[0],y:motion.cell[1]}].map(start=>w.nav.findNative(start,g,1)));return {entity:e,distances,paths};}).filter(e=>e.distances.every(d=>d<=24)&&e.paths.every(p=>p.status==='ok'&&p.path.length>0&&p.path.length<=25&&p.path.every(inside))).sort((a,b)=>a.distances[0]-b.distances[0]||a.entity.id-b.entity.id);return {selection,actors:[{slot:1,generation:a.generation,cell:a.cell,action:a.action,route:a.route,segment:a.segment}],candidates};}"
 
 
-def context(s, initial):
+def candidate_for(map_id='003'):
+    """Root arm/dispatch must use the SAME selected map-specific predicate."""
+    require(type(map_id)is str and map_id in ('003','023'),'Explicit supported growth map')
+    if map_id=='003':return CANDIDATE
+    return CANDIDATE.replace('const entities=',
+        "if(w.liveWorld.map!=='023')return {candidates:[]};const entities=",1).replace(
+        'e.resource>0&&','e.resource===197&&',1)
+
+
+def context(s, initial, *, map_id='003'):
+    require(type(map_id)is str and map_id in ('003','023'),'Explicit supported growth map')
     require(type(s['epoch']) is int and s['epoch']==initial['epoch']
             and type(s['entry_generation']) is int and s['entry_generation']==initial['entry_generation']
             and s['phase']=='online' and s['ready'] is True and s['connected'] is True
-            and s['world']['map']=='003' and s['world']['player']['name']=='1707120702'
+            and s['world']['map']==initial['world']['map']==map_id and s['world']['player']['name']=='1707120702'
             and type(s['world']['player']['type']) is int and s['world']['player']['type']==0,
-            'Same owned slot2/003 complete entry required')
+            'Same owned slot2 selected-map complete entry required')
     require(s['world']['pets_snapshot_complete'] is True and len(s['world']['pets'])==6,
             'Exactly six complete current pets required')
 
 
-def fresh_scope(s, *, prepared_active=False, checkpoint=False):
+def fresh_scope(s, *, prepared_active=False, checkpoint=False, map_id='003'):
     require(type(prepared_active)is bool,"Explicit prepared_active boolean")
     require(type(checkpoint)is bool and not(checkpoint and prepared_active),"Explicit six-pocket checkpoint only")
-    context(s,s);w=s['world'];p=w['player']
+    context(s,s,map_id=map_id);w=s['world'];p=w['player']
+    require(map_id!='023' or not prepared_active,'023 starts from proved six pockets only')
     wanted={f'1:{i}' for i in range(6)}
     if prepared_active:wanted.remove('1:1');wanted.add('0:0')
     require(set(w['pets'])==wanted and s['pending'] is None
@@ -40,10 +51,10 @@ def fresh_scope(s, *, prepared_active=False, checkpoint=False):
     if prepared_active:
         require(pet['storage']==0 and pet['slot']==0 and pet['hp']==182 and pet['stats'][11]==58,'Prepared actual active208 HP182/MP58')
     require(type(p['level']) is int and type(w['skill_points']) is int
-            and ((p['level'],w['skill_points']) in ((20,3),(21,4)) if checkpoint else p['level']==20 and w['skill_points']==3),
+            and ((p['level'],w['skill_points']) in ((20,3),(21,4)) if checkpoint or map_id=='023' else p['level']==20 and w['skill_points']==3),
             'Only initial20/SP3 or explicit proved checkpoint20/SP3,21/SP4')
-    pet_level=(type(pet['level']) is int and 1<=pet['level']<=65535) if checkpoint else pet['level']==20
-    if checkpoint:
+    pet_level=(type(pet['level']) is int and 20<=pet['level']<=65535) if map_id=='023' else ((type(pet['level']) is int and 1<=pet['level']<=65535) if checkpoint else pet['level']==20)
+    if checkpoint or map_id=='023':
         require(type(pet['storage']) is int and pet['storage']==1 and type(pet['slot']) is int and pet['slot']==1,'Checkpoint current pocket1 address')
     require(pet['resource']==208 and pet_level and pet['variant']==0
             and pet['stats_current'] is True and type(pet['generation']) is int and pet['generation']>0
@@ -53,14 +64,14 @@ def fresh_scope(s, *, prepared_active=False, checkpoint=False):
     return s
 
 
-def terminal(state,binding):
+def terminal(state,binding,*,map_id='003'):
     target=state['world']['entities'].get(binding['entity']['key'])
     if target is None:return 'removed'
-    current_target(state,binding['entity']['key'],binding,alive=False)
+    current_target(state,binding['entity']['key'],binding,alive=False,map_id=map_id)
     return 'dead' if target.get('status')==1 or target['hp']==0 else None
 
 
-def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_index=None, checkpoint=False):
+def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_index=None, checkpoint=False, map_id='003'):
     """hooks.check(stage,before,after,body), rows(s), events(s), settle(...), clock().
 
     check must prove complete prefix/assets/owner+pet motion and health history.
@@ -85,7 +96,8 @@ def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_ind
                 and type(cycles[cycle_index])is dict and not cycles[cycle_index]
                 and all(type(v)is dict and v.get('status')=='business_segment_observed' for v in cycles[:cycle_index]),
                 'Root pre-registered empty current cycle after completed predecessors required')
-    p=x.page; started=hooks.clock(); initial=x.state();fresh_scope(initial,prepared_active=prepared_active,checkpoint=checkpoint)
+    candidate=candidate_for(map_id)
+    p=x.page; started=hooks.clock(); initial=x.state();fresh_scope(initial,prepared_active=prepared_active,checkpoint=checkpoint,map_id=map_id)
     initial_result=dict(status='started',attack_count=0,explicit_moves=0,
         resync_count=0,source_pocket=1,active_slot=0,root_cleanup_required=False)
     if cycle_index is None:
@@ -98,9 +110,12 @@ def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_ind
 
     def checked(stage,before,after,body=None):
         require(0<=hooks.clock()-started<600000,'Whole growth segment600-second limit')
-        context(after,initial)
+        context(after,initial,map_id=map_id)
         evidence=hooks.check(stage,deepcopy(before),deepcopy(after),deepcopy(body))
         require(type(evidence) is dict,'Root full-assets/motion proof must return evidence')
+        if map_id=='023' and stage=='fresh':
+            require(evidence.get('full_assets_verified') is True and evidence.get('motion',{}).get('full_motion_verified') is True,
+                    '023 requires actual full entry/assets and motion callback proof')
         result.setdefault('checks',[]).append(dict(stage=stage,evidence=deepcopy(evidence)));x.save()
         return after
 
@@ -113,7 +128,7 @@ def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_ind
         while True:
             s=x.state();op=(s.get('world') or {}).get('pet_operation')
             if op and op.get('request_id')==body['request_id'] and op.get('status')!='pending':
-                record(kind,s);context(s,initial)
+                record(kind,s);context(s,initial,map_id=map_id)
                 expected=dict(kind='pet_'+kind,request_id=body['request_id'],epoch=before['epoch'],
                     pocket_slot=1,active_slot=0,source_generation=body['expected_source']['generation'],status='confirmed')
                 require(strict_equal(op,expected),'Unconfirmed/partial pet transaction; never retry')
@@ -122,7 +137,7 @@ def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_ind
                 return s
             if hooks.clock()>=end:
                 record(kind+'_timeout',s);raise AssertionError('Pet result unknown; no retry')
-            context(s,initial);p.wait_for_timeout(100)
+            context(s,initial,map_id=map_id);p.wait_for_timeout(100)
 
     def pet_action(kind,before):
         x.panel('pets')
@@ -163,7 +178,7 @@ def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_ind
             candidate_state=x.state();record('candidate_wait',candidate_state)
             checked('recall_eligibility',summoned,candidate_state)
             require(len(x.report['requests'])==candidate_request_floor,'Candidate observation must send zero HTTP intents')
-            diagnostic=p.evaluate(CANDIDATE,None)
+            diagnostic=p.evaluate(candidate,None)
             result.setdefault('candidate_wait',[]).append(dict(poll=candidate_poll,state=deepcopy(candidate_state),
                 diagnostic=deepcopy(diagnostic),observed_ms=hooks.clock()))
             result['candidate_geometry']=deepcopy(diagnostic);x.save()
@@ -178,8 +193,8 @@ def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_ind
         if diagnostic.get('candidates'):
             target=deepcopy(diagnostic['candidates'][0]['entity'])
             p.locator('#monster-list').select_option(target['key'])
-            before=x.state();context(before,initial)
-            binding=current_target(before,target['key'])
+            before=x.state();context(before,initial,map_id=map_id)
+            binding=current_target(before,target['key'],map_id=map_id)
             require(all(strict_equal(binding['entity'][k],target[k]) for k in ('resource','entry_generation')),
                     'Candidate identity changed before attack')
             require(before['world']['pets']['0:0']['resource']==208
@@ -188,7 +203,7 @@ def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_ind
             body=dict(epoch=before['epoch'],target=target['key'],expected_target={k:target[k] for k in ('resource','entry_generation')},
                 actor=0,generation=before['world']['pets']['0:0']['generation'])
             record('before_attack',before);checked('before_attack',before,before,body)
-            diagnostic=p.evaluate(CANDIDATE,target['key'])
+            diagnostic=p.evaluate(candidate,target['key'])
             require(len(diagnostic['candidates'])==1,'Current local/reported C/T native paths required')
             result['attack']=dict(before=deepcopy(before),body=deepcopy(body),binding=deepcopy(binding),geometry=deepcopy(diagnostic))
             x.save();count=len(x.report['requests']);reply=x.click('#battle-attack',ATTACK,body)
@@ -202,14 +217,14 @@ def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_ind
                 after=x.state();record('attack_poll',after);checked('attack_observation',before,after,body)
                 events=hooks.events(after)
                 batch=settlement_batch(after,events,binding=binding,floor=before['last_event_id'],
-                    initial_gold=before['world']['player']['gold'],initial_sp=before['world']['skill_points'])
+                    initial_gold=before['world']['player']['gold'],initial_sp=before['world']['skill_points'],map_id=map_id)
                 owner_b6=any(e['epoch']==before['epoch'] and before['last_event_id']<e['id']<=after['last_event_id']
                     and e['type']=='player_growth' and 'experience' in e for e in events)
                 pet_b6=any(e['epoch']==before['epoch'] and before['last_event_id']<e['id']<=after['last_event_id']
                     and e['type']=='owner_pets' and e.get('opcode')==0xb6 for e in events)
-                if terminal(after,binding) and batch and batch['complete'] and owner_b6 and pet_b6:
+                if terminal(after,binding,map_id=map_id) and batch and batch['complete'] and owner_b6 and pet_b6:
                     rows=hooks.rows(after);one_command(before,after,0x7a)
-                    progression=threshold_proof(before,after,rows)
+                    progression=threshold_proof(before,after,rows,map_id=map_id)
                     proof=hooks.settle(deepcopy(before),deepcopy(after),deepcopy(body),deepcopy(rows),deepcopy(events))
                     require(type(proof) is dict,'Complete root settlement/assets proof required')
                     result['attack'].update(after=deepcopy(after),batch=batch,progression=progression,proof=proof);x.save()

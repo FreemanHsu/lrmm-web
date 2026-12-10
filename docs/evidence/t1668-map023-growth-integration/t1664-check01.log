@@ -1,0 +1,33 @@
+test_46_capture_pair_is_exact_not_generic_dedup (test_fireball_prerequisite_growth.Tests.test_46_capture_pair_is_exact_not_generic_dedup) ... ok
+test_competitor_reentry_missing_hit_and_late_reward_rejected (test_fireball_prerequisite_growth.Tests.test_competitor_reentry_missing_hit_and_late_reward_rejected) ... ok
+test_historical_current_source_is_alive_and_not_old_dead278 (test_fireball_prerequisite_growth.Tests.test_historical_current_source_is_alive_and_not_old_dead278) ... ok
+test_mandatory_callback_failure_poison_no_next_attack (test_fireball_prerequisite_growth.Tests.test_mandatory_callback_failure_poison_no_next_attack) ... ok
+test_move_time_and_reached_stop (test_fireball_prerequisite_growth.Tests.test_move_time_and_reached_stop) ... ok
+test_pending_target_and_counts_then_three_attack_limit (test_fireball_prerequisite_growth.Tests.test_pending_target_and_counts_then_three_attack_limit) ... ok
+test_real_decoder_synthetic21_and22_and_no_level (test_fireball_prerequisite_growth.Tests.test_real_decoder_synthetic21_and22_and_no_level) ... ok
+test_wrong21_threshold_and_sp_or_skill_rejected (test_fireball_prerequisite_growth.Tests.test_wrong21_threshold_and_sp_or_skill_rejected) ... ok
+test_prepared_recall_without_fabricated_summon (test_fireball_growth_actual_replay.ActualGrowthReplayTests.test_prepared_recall_without_fabricated_summon) ... ok
+test_real_damage_growth_and_normal_recall (test_fireball_growth_actual_replay.ActualGrowthReplayTests.test_real_damage_growth_and_normal_recall) ... ok
+test_changed_epoch_timer_and_packet_count_reject (test_fireball_growth_checkpoint.Checks.test_changed_epoch_timer_and_packet_count_reject) ... ok
+test_changed_hp_rejects (test_fireball_growth_checkpoint.Checks.test_changed_hp_rejects) ... ok
+test_changed_old_raw_and_event_prefix_reject (test_fireball_growth_checkpoint.Checks.test_changed_old_raw_and_event_prefix_reject) ... ok
+test_explicit_synthetic_next_summon_real_lifecycle_and_motion (test_fireball_growth_checkpoint.Checks.test_explicit_synthetic_next_summon_real_lifecycle_and_motion) ... ok
+test_missing_settlement_rejects (test_fireball_growth_checkpoint.Checks.test_missing_settlement_rejects) ... ok
+test_no_600second_reset_or_unknown_business (test_fireball_growth_checkpoint.Checks.test_no_600second_reset_or_unknown_business) ... ok
+test_original_constructor_does_not_admit_level21_without_checkpoint (test_fireball_growth_checkpoint.Checks.test_original_constructor_does_not_admit_level21_without_checkpoint) ... ok
+test_partial_pet_hp_or_mp_cannot_checkpoint (test_fireball_growth_checkpoint.Checks.test_partial_pet_hp_or_mp_cannot_checkpoint) ... ok
+test_real923_factory_keeps_full_inputs_prefix_and_current_assets (test_fireball_growth_checkpoint.Checks.test_real923_factory_keeps_full_inputs_prefix_and_current_assets) ... ok
+test_unrecalled_rejects (test_fireball_growth_checkpoint.Checks.test_unrecalled_rejects) ... ok
+test_023_budget_limits_and_poison (__main__.New.test_023_budget_limits_and_poison) ... ok
+test_023_initial_scope_callback_required_and_no_prepared (__main__.New.test_023_initial_scope_callback_required_and_no_prepared) ... ok
+test_023_same_decoder_progression_and_bound_budget (__main__.New.test_023_same_decoder_progression_and_bound_budget) ... ok
+test_assets_fresh_actual_raw_derived_synthetic023 (__main__.New.test_assets_fresh_actual_raw_derived_synthetic023) ... ok
+test_closed_explicit_map_and_default_reject023 (__main__.New.test_closed_explicit_map_and_default_reject023) ... ok
+test_default_outputs_exact (__main__.New.test_default_outputs_exact) ... ok
+test_private_reducer_explicit023_only (__main__.New.test_private_reducer_explicit023_only) ... ok
+test_wrong_resource_generation_and_map_reject (__main__.New.test_wrong_resource_generation_and_map_reject) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 9.018s
+
+OK

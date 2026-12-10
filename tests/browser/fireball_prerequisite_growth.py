@@ -43,9 +43,14 @@ def current_events(s, events):
     return result
 
 
-def current_target(s, key, previous=None, *, alive=True):
+def growth_map(map_id):
+    require(type(map_id) is str and map_id in ('003','023'), 'Explicit growth map003 or023 required')
+    return map_id
+
+
+def current_target(s, key, previous=None, *, alive=True, map_id='003'):
     """Identity only: current product eligibility/path authorization is external."""
-    require(s['world']['map']=='003', 'Growth attacks only in current003')
+    require(s['world']['map']==growth_map(map_id), 'Growth target map differs from selected profile')
     e=s['world']['entities'].get(key)
     require(type(e) is dict and type(e.get('kind')) is int and e['kind']==4
             and key==e.get('key')=='4:'+str(integer(e.get('id'),0,1023)), 'Current monster identity required')
@@ -53,6 +58,7 @@ def current_target(s, key, previous=None, *, alive=True):
                            ('hp',0,65535),('max_hp',1,65535)):
         integer(e.get(field),low,high)
     require(e['hp']<=e['max_hp'], 'Current target HP invalid')
+    if map_id=='023': require(e['resource']==197, 'Map023 requires current resource197')
     if alive: require(e['hp']>0 and e.get('status')!=1, 'Current target must be living')
     result=dict(entity=deepcopy(e),epoch=integer(s['epoch'],1),entry_generation=e['entry_generation'])
     if previous is not None:
@@ -63,8 +69,11 @@ def current_target(s, key, previous=None, *, alive=True):
     return result
 
 
-def settlement_batch(s,events,*,binding=None,floor=0,initial_gold=None,initial_sp=None):
+def settlement_batch(s,events,*,binding=None,floor=0,initial_gold=None,initial_sp=None,map_id='003'):
     """Observe one requested pet target without reordering its server events."""
+    require(s['world']['map']==growth_map(map_id), 'Settlement map differs from selected profile')
+    if map_id=='023' and binding is not None:
+        require(type(binding['entity'].get('resource')) is int and binding['entity']['resource']==197, 'Map023 settlement requires original resource197')
     rows=[e for e in current_events(s,events) if e.get('id',0)>floor]
     rewards=[e for e in rows if e['type']=='player_growth' and e.get('actor_kind')==3
         or e['type']=='owner_pets' and e.get('opcode') in (0xb6,0xb8)
@@ -90,7 +99,7 @@ def settlement_batch(s,events,*,binding=None,floor=0,initial_gold=None,initial_s
     request=requests[0]
     require(all(e['id']>request['id'] for e in (*deaths,*rewards,*hits)),'Settlement must follow the original request')
     if not trigger:
-        current_target(s,key,binding,alive=False)
+        current_target(s,key,binding,alive=False,map_id=map_id)
         require(not any(e['type']=='entity_removed' and e.get('key')==key for e in rows),'Requested target disappeared before settlement')
         return None
     require(all(type(e.get('bridge_ms')) in (int,float) for e in (request,*deaths,*rewards,*hits)),
@@ -124,7 +133,7 @@ def settlement_batch(s,events,*,binding=None,floor=0,initial_gold=None,initial_s
                 and e.get('entity',{}).get('key')==key and e['entity'].get('entry_generation')==current.get('entry_generation')
                 and e['id']>removed_after[0]['id'] for e in rows),'Reused key must have a new actual post-batch entry')
     else:
-        observed=current_target(s,key,binding,alive=False)
+        observed=current_target(s,key,binding,alive=False,map_id=map_id)
         if death:require(observed['entity']['status']==1 or observed['entity']['hp']==0,'Current target must reflect its actual death')
     if death and hits and not close_hits:
         require(s['bridge_ms']<deadline,'No positive owned hit inside settlement batch')
@@ -136,13 +145,13 @@ def settlement_batch(s,events,*,binding=None,floor=0,initial_gold=None,initial_s
     return result
 
 
-def threshold_proof(before, after, raw_rows):
+def threshold_proof(before, after, raw_rows, *, map_id='003'):
     """Check actual owner B8 ->46 progression, never infer the next threshold."""
     require(type(before['epoch']) is int and before['epoch']==after['epoch']
             and clock(before['bridge_ms']) < clock(after['bridge_ms']), 'One actual growth interval required')
     a,b=before['world'],after['world']; p,q=a['player'],b['player']
     for w in (a,b):
-        require(w['map']=='003' and w['player']['name']=='1707120702'
+        require(w['map']==growth_map(map_id) and w['player']['name']=='1707120702'
                 and type(w['player']['type']) is int and w['player']['type']==0, 'Only current slot2 growth')
     require(raw_equal(a['skills'],b['skills']), 'Growth cannot learn/allocate skills')
     level=integer(p['level'],20,21); points=integer(a['skill_points'],3,4)
@@ -186,7 +195,8 @@ class GrowthBudget:
     Unknown/failed settlement permanently poisons this instance. Its callback
     must independently prove full raw/SSE/assets; this class does not supply it.
     """
-    def __init__(self, started_ms):
+    def __init__(self, started_ms, *, map_id='003'):
+        self.map_id=growth_map(map_id)
         self.started_ms=clock(started_ms); self.last_ms=self.started_ms
         self.moves=0; self.attacks=0; self.settled=0; self.pending=None
         self.targets=set(); self.poisoned=False; self.reached=False
@@ -209,7 +219,7 @@ class GrowthBudget:
         try:
             self._check(now_ms)
             require(self.pending is None and self.attacks==self.settled and self.attacks<3, 'At most3 attacks, settled one at a time')
-            binding=current_target(before,binding['entity']['key'],binding)
+            binding=current_target(before,binding['entity']['key'],binding,map_id=self.map_id)
             p=before['world']['player']; pet=before['world']['pets'].get('0:0')
             require(p['name']=='1707120702' and type(p['type']) is int and p['type']==0
                     and type(p['level']) is int and p['level'] in (20,21)
@@ -237,14 +247,14 @@ class GrowthBudget:
             require(integer(after['packet_counts'].get('zone:send:122',0))==integer(before['packet_counts'].get('zone:send:122',0))+1,
                     'Exactly one original7A count required, not a fabricated TX body')
             batch=settlement_batch(after,safe_events,binding=binding,floor=before['last_event_id'],
-                initial_gold=before['world']['player']['gold'],initial_sp=before['world']['skill_points'])
+                initial_gold=before['world']['player']['gold'],initial_sp=before['world']['skill_points'],map_id=self.map_id)
             require(batch is not None and batch['complete'], 'One complete same-target settlement required')
             updates=[e for e in current_events(after,safe_events) if e['id']>before['last_event_id']]
             require(any(e['type']=='player_growth' and 'experience' in e for e in updates)
                     and any(e['type']=='owner_pets' and e.get('opcode')==0xb6 for e in updates)
                     and xp(after['world']['pets']['0:0']['experience'])>xp(before['world']['pets']['0:0']['experience']),
                     'Both owner and active0 actual positive B6 required')
-            progression=threshold_proof(before,after,raw_rows)
+            progression=threshold_proof(before,after,raw_rows,map_id=self.map_id)
             # Receipt fields are not a substitute for this mandatory independent
             # full raw/SSE/pet/owner/economic proof, including health history.
             assets=full_assets_check(deepcopy(before),deepcopy(after),deepcopy(raw_rows),deepcopy(safe_events))

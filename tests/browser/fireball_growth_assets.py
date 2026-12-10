@@ -23,8 +23,11 @@ from pet_lifecycle import PetLifecycle
 from owner_pet_session import _rows
 spec=importlib.util.spec_from_file_location('_t1619_private_growth',ROOT/'tests/browser/test_pet_leaf_collection_live.py')
 g=importlib.util.module_from_spec(spec);spec.loader.exec_module(g)
-g.q.GATES={'003':None}
-g.settlement_batch=growth.settlement_batch
+g.q.GATES={'003':None,'023':None}
+# Private reducer dispatches the already instance-validated map explicitly.
+def _settlement_batch(s,events,**kwargs):
+ return growth.settlement_batch(s,events,map_id=s['world']['map'],**kwargs)
+g.settlement_batch=_settlement_batch
 require,equal=c.require,c.raw_equal
 REMOTE={0x6a,0x6b,0x6c,0x6d,0x70,0x71,0x77,0x78}
 BUSINESS={0x8f,0xbc,0xbd,0x53,0x8e,0x67,0xb6,0xb8,0x46,0xbe,0x6e,0x7b,0x7c,0x75,0x76,0x92,0x5f}
@@ -194,10 +197,12 @@ def positive_pet_experience(before,after,rows):
  return proof
 
 class GrowthAssets:
- def __init__(self,fresh,rows,events,*,entry_check,motion_check,prepared_active=False):
+ def __init__(self,fresh,rows,events,*,entry_check,motion_check,prepared_active=False,map_id='003'):
   require(callable(entry_check) and callable(motion_check),'Real entry and motion callbacks are mandatory')
-  require(fresh['world']['map']=='003' and fresh['world']['player']['name']=='1707120702' and fresh['world']['player']['type']==0,'Only slot2/003')
+  self.map_id=growth.growth_map(map_id)
+  require(fresh['world']['map']==self.map_id and fresh['world']['player']['name']=='1707120702' and fresh['world']['player']['type']==0,'Only selected slot2 growth map')
   require(type(prepared_active)is bool,'Explicit prepared_active boolean')
+  require(self.map_id=='003' or not prepared_active,'Map023 starts from six pockets only')
   self.prepared_active=prepared_active
   wanted={f'1:{i}'for i in range(6)}
   if prepared_active:wanted.remove('1:1');wanted.add('0:0')
@@ -206,11 +211,16 @@ class GrowthAssets:
   if prepared_active:
    require(p['storage']==0 and p['slot']==0 and p['hp']==182 and p['stats'][11]==58 and p['stats_current']is True and type(p['generation'])is int and p['generation']>0,'Prepared current active208 HP182/MP58')
    require(fresh['pending']is None and not fresh['world']['combat']['target'] and not fresh['world']['pickup_pending'],'Peaceful prepared entry')
-  require((p['resource'],p['level'],p['variant'])==(208,20,0) and p['hp']==p['max_hp']>0 and p['stats'][11]==p['stats'][13],'Ordinary full208 level20 source')
-  require(owner['level']==20 and fresh['world']['skill_points']==3 and owner['hp']==owner['max_hp']>0,'Fresh owner20/SP3/fullHP')
+  pet_level=(type(p['level'])is int and 20<=p['level']<=65535) if self.map_id=='023' else p['level']==20
+  require((p['resource'],p['variant'])==(208,0) and pet_level and p['hp']==p['max_hp']>0 and p['stats'][11]==p['stats'][13],'Ordinary full208 source for selected map')
+  if self.map_id=='023':
+   require(type(owner['level'])is int and type(fresh['world']['skill_points'])is int and (owner['level'],fresh['world']['skill_points'])in((20,3),(21,4)),'Map023 owner20/SP3 or21/SP4')
+   require(p['storage']==1 and p['slot']==1 and p['stats_current']is True and type(p['generation'])is int and p['generation']>0,'Map023 current pocket1 source')
+  else:require(owner['level']==20 and fresh['world']['skill_points']==3,'Fresh owner20/SP3')
+  require(owner['hp']==owner['max_hp']>0,'Fresh full ownerHP')
   require(len(fresh['world']['inventory']['pocket'])==18 and any(x['item']==8326 for x in fresh['world']['inventory']['pocket'].values()),'Full18 pocket inventory including8326')
   self.entry=entry_check(deepcopy(fresh),deepcopy(rows))
-  require(type(self.entry)is dict,'Complete003 entry evidence required')
+  require(type(self.entry)is dict,'Complete selected-map entry evidence required')
   self.motion_check=motion_check;self.initial=deepcopy(fresh);self.previous=deepcopy(fresh)
   self.prefix=deepcopy(c.prefix(fresh,rows));self.events=deepcopy(_events(fresh,events))
   self.reference=g.growth_reference(fresh);self.reference['_battle_binding']=None
@@ -236,6 +246,7 @@ class GrowthAssets:
   require(pet['resource']==208 and pet['variant']==0 and pet['storage']==1 and pet['slot']==1 and pet['stats_current']is True and type(pet['level'])is int and pet['level']>=20,'Current recalled ordinary208 required')
   require(owner['hp']==owner['max_hp']>0 and pet['hp']==pet['max_hp']>0 and pet['stats'][11]==pet['stats'][13],'Next round requires full owner HP and full pet HP/MP')
   result=cls.__new__(cls)
+  result.map_id=previous.map_id
   result.prepared_active=False
   result.entry=dict(kind='same_entry_completed_checkpoint',new_entry_verified=False,
    checkpoint_sha256=digest(fresh),previous_initial_sha256=digest(previous.initial),complete=deepcopy(complete))
@@ -257,7 +268,7 @@ class GrowthAssets:
  def _context(self,s):
   a=self.initial;w=s['world'];p=w['player']
   require(all(type(s[k])is int and s[k]==a[k]for k in('epoch','entry_generation','retry')) and s['phase']=='online' and s['ready']is True and s['connected']is True,'Exact same live entry')
-  require(w['map']==a['world']['map']=='003' and equal(p['entity_id'],a['world']['player']['entity_id']) and equal(p['cell'],a['world']['player']['cell']),'Map/entity/cache cell cannot be omitted by old ledger')
+  require(w['map']==a['world']['map']==growth.growth_map(self.map_id) and equal(p['entity_id'],a['world']['player']['entity_id']) and equal(p['cell'],a['world']['player']['cell']),'Map/entity/cache cell cannot be omitted by old ledger')
   require(all(type(v)is int and 0<=v<=65535 for v in p['stats']) and len(p['stats'])==14 and all(type(p[k])is int for k in ('level','gold','free_points','budget','hp','max_hp')) and type(w['skill_points'])is int,'True complete owner integers')
   for k in ('inventory','skills','quests','synthesis_techniques','synthesis_techniques_complete'):
    require(equal(w[k],a['world'][k]),'Strict unchanged '+k)
@@ -323,7 +334,7 @@ class GrowthAssets:
   if stage=='before_attack':
    require((summon is not None or self.prepared_active) and attack is None and recall is None and equal(before,after),'One attack reservation')
    require(type(body)is dict and set(body)=={'epoch','target','expected_target','actor','generation'} and type(body['actor'])is int and body['actor']==0 and equal(body['epoch'],after['epoch']) and equal(body['generation'],after['world']['pets']['0:0']['generation']),'Exact selected pet attack intent')
-   actual=growth.current_target(before,body['target'])
+   actual=growth.current_target(before,body['target'],map_id=self.map_id)
    target_raw(before,logical,es,actual)
    require(equal(body['expected_target'],{k:actual['entity'][k]for k in('resource','entry_generation')}),'Current target resource/generation')
    if binding is not None:require(equal(binding,actual),'External target binding differs')
@@ -341,7 +352,7 @@ class GrowthAssets:
    kind=stage.removesuffix('_prewrite')
    if kind=='attack':
     require(attack is not None and not self.attack_sent and recall is None and equal(body,attack['body']),'Same unspent attack reservation only')
-    growth.current_target(after,body['target'],attack['binding'])
+    growth.current_target(after,body['target'],attack['binding'],map_id=self.map_id)
     require(equal(body['generation'],after['world']['pets']['0:0']['generation']),'Current attack actor generation')
    else:
     require(kind=='summon' and summon is None and attack is None or kind=='recall' and (summon is not None or self.prepared_active) and recall is None and (attack is None or self.settled),'Unspent current pet operation only')
@@ -372,7 +383,7 @@ class GrowthAssets:
    require(stage=='attack_observation' and attack is not None,'Pending only in bound attack poll')
    pending=deepcopy(error.batch)
   batch=growth.settlement_batch(after,es,binding=attack['binding']if attack else None,
-   floor=attack['before']['last_event_id']if attack else self.initial['last_event_id'],initial_gold=self.initial['world']['player']['gold'],initial_sp=self.initial['world']['skill_points'])
+   floor=attack['before']['last_event_id']if attack else self.initial['last_event_id'],initial_gold=self.initial['world']['player']['gold'],initial_sp=self.initial['world']['skill_points'],map_id=self.map_id)
   target_evidence=target_raw(after,logical,es,attack['binding']) if attack else None
   if stage=='attack_observation' and batch is None:
    requests=[e for e in es if e['id']>attack['before']['last_event_id'] and e['type']=='attack_requested']
@@ -380,7 +391,7 @@ class GrowthAssets:
    pending=dict(kind='pending_target',binding=deepcopy(attack['binding']),request=deepcopy(requests[0]))
   if stage=='settled':
    require(batch is not None and batch['complete'],'Complete same target settlement required')
-   growth.threshold_proof(attack['before'],after,rows)
+   growth.threshold_proof(attack['before'],after,rows,map_id=self.map_id)
    positive_pet_experience(attack['before'],after,rows)
    changed=[e for e in es if e['id']>attack['before']['last_event_id']]
    require(any(e['type']=='owner_pets'and e.get('opcode')==0xb6 for e in changed) and any(e['type']=='player_growth'and 'experience'in e for e in changed),'Both owner/pet B6 required')

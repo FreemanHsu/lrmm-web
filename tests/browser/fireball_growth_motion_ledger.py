@@ -18,13 +18,15 @@ def event_prefix(state,events):
     return deepcopy([e for e in events if e.get('epoch')==state['epoch'] and e.get('id',0)<=state['last_event_id']])
 
 class MotionLedger:
-    def __init__(self,fresh,rows,events,*,prepared_active=False):
+    def __init__(self,fresh,rows,events,*,prepared_active=False,map_id='003'):
         require(type(prepared_active)is bool,"Explicit prepared_active boolean")
+        require(type(map_id)is str and map_id in ('003','023'),'Explicit supported ledger map')
+        self.map_id=map_id
         self.prepared_active=prepared_active
         if prepared_active:
             pets=fresh["world"]["pets"];p=pets.get("0:0",{})
             require(set(pets)=={"0:0","1:0","1:2","1:3","1:4","1:5"} and p.get("resource")==208 and p.get("level")==20 and p.get("variant")==0 and p.get("hp")==182 and p.get("stats",[])[11:12]==[58],"Prepared six-pet active208 layout")
-        proof=motion.motion_proof(fresh,fresh,rows,events,phase='idle')
+        proof=motion.motion_proof(fresh,fresh,rows,events,phase='idle',map_id=self.map_id)
         self.initial=deepcopy(fresh)
         key=digest(fresh);self._nodes={key:deepcopy(fresh)};self._chain=[key];self._edges=[]
         self._raw=deepcopy(motion.snapshot_rx_prefix(fresh,rows));self._events=event_prefix(fresh,events)
@@ -51,6 +53,8 @@ class MotionLedger:
         require('recall' in previous._registered and 'recall' in previous._observed,
                 'Checkpoint requires registered and observed original recall')
         old=previous.previous
+        require(previous.map_id in ('003','023') and fresh['world']['map']==previous.initial['world']['map']==previous.map_id,
+                'Checkpoint cannot change the bound map')
         require(all(equal(fresh[k],previous.initial[k]) for k in ('epoch','entry_generation','retry')),
                 'Checkpoint must retain original epoch/entry/retry')
         require(equal(fresh,old),'Checkpoint requires latest exact accepted full boundary')
@@ -82,10 +86,10 @@ class MotionLedger:
                 and equal(edge['actual_http'],{k:recall[k] for k in ('path','body','reply','http_status')}),
                 'Recall edge must bind original actual HTTP')
         proof=motion.motion_proof(recall['before'],previous._nodes[edge['to_sha256']],
-                                  rows,events,recall['body'],recall['reply'],phase='recall')
+                                  rows,events,recall['body'],recall['reply'],phase='recall',map_id=previous.map_id)
         require(equal(proof,edge['proof']),'Original recall motion proof changed')
         # Constructor proves the exact boundary without changing raw or counts.
-        current=cls(fresh,rows,events,prepared_active=False)
+        current=cls(fresh,rows,events,prepared_active=False,map_id=previous.map_id)
         predecessors=previous.checkpoint_chain
         for i,certificate in enumerate(predecessors):
             payload={k:v for k,v in certificate.items() if k!='sha256'}
@@ -157,6 +161,7 @@ class MotionLedger:
         self._stage(stage,body)
         initial=self.initial;previous=self.previous;previous_key=self._chain[-1]
         for s in (before,after):
+            require(s['world']['map']==initial['world']['map']==self.map_id,'Same bound ledger map')
             require(all(equal(s[k],initial[k]) for k in ('epoch','entry_generation','retry')),'Same original ledger context')
             require(motion.clock(s['bridge_ms']) and 0<=s['bridge_ms']-initial['bridge_ms']<=600000,'Original bounded ledger clock')
         require(after['bridge_ms']>=previous['bridge_ms'] and after['last_event_id']>=previous['last_event_id'],'No boundary rollback')
@@ -176,11 +181,11 @@ class MotionLedger:
             require(anchor_key in self._chain,'Registered anchor must remain an accepted chain node')
             if not equal(anchor,previous):
                 require(phase=='attack' and phase in self._observed,'Only the same observed attack may extend cumulatively')
-                prefix_proof=motion.motion_proof(anchor,previous,rows,events,record['body'],record['reply'],phase=phase)
-            proof=motion.motion_proof(anchor,after,rows,events,record['body'],record['reply'],phase=phase)
+                prefix_proof=motion.motion_proof(anchor,previous,rows,events,record['body'],record['reply'],phase=phase,map_id=self.map_id)
+            proof=motion.motion_proof(anchor,after,rows,events,record['body'],record['reply'],phase=phase,map_id=self.map_id)
         else:
             anchor=previous;anchor_key=previous_key
-            proof=motion.motion_proof(previous,after,rows,events,phase='idle')
+            proof=motion.motion_proof(previous,after,rows,events,phase='idle',map_id=self.map_id)
         edge=dict(from_sha256=previous_key,to_sha256=after_key,
             from_ms=previous['bridge_ms'],to_ms=after['bridge_ms'],phase=phase,
             proof_before_sha256=anchor_key,proof=deepcopy(proof),accepted_prefix_proof=deepcopy(prefix_proof))

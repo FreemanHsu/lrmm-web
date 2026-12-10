@@ -1,0 +1,22 @@
+test_callback_failure_and_incomplete_layout_are_not_bypassed (test_map023_transfer_mode.Map023TransferTests.test_callback_failure_and_incomplete_layout_are_not_bypassed) ... ok
+test_digest_is_offline_and_modes_exclusive (test_map023_transfer_mode.Map023TransferTests.test_digest_is_offline_and_modes_exclusive) ... ok
+test_each_allowed_start_stops_at023_and_closes_without_experiments (test_map023_transfer_mode.Map023TransferTests.test_each_allowed_start_stops_at023_and_closes_without_experiments) ... ok
+test_missing_callback_or_cli_execute_cannot_authenticate (test_map023_transfer_mode.Map023TransferTests.test_missing_callback_or_cli_execute_cannot_authenticate) ... ok
+test_mode_scope_limits_and_only_three_map_assets (test_map023_transfer_mode.Map023TransferTests.test_mode_scope_limits_and_only_three_map_assets) ... ok
+test_original_two_gate_edges_and_terminal_no_onward (test_map023_transfer_mode.Map023TransferTests.test_original_two_gate_edges_and_terminal_no_onward) ... ok
+test_unknown_start_or_terminal_walk_and_resync_budget_reject (test_map023_transfer_mode.Map023TransferTests.test_unknown_start_or_terminal_walk_and_resync_budget_reject) ... ok
+test_damage_after_regeneration_stops_even_above_initial_hp (test_map014_live_mode.Map014LiveModeTests.test_damage_after_regeneration_stops_even_above_initial_hp) ... ok
+test_fresh_owner_no_active_pets_and_asset_guards (test_map014_live_mode.Map014LiveModeTests.test_fresh_owner_no_active_pets_and_asset_guards) ... ok
+test_gates_match_original_attributes_layers_and_current_configuration (test_map014_live_mode.Map014LiveModeTests.test_gates_match_original_attributes_layers_and_current_configuration) ... ok
+test_map014_digest_cli_uses_same_driver_without_execution (test_map014_live_mode.Map014LiveModeTests.test_map014_digest_cli_uses_same_driver_without_execution) ... ok
+test_profile_bounded_and_fingerprints_only_four_route_maps (test_map014_live_mode.Map014LiveModeTests.test_profile_bounded_and_fingerprints_only_four_route_maps) ... ok
+test_same_flow_selects_owned_character_and_skips_completed_approach (test_map014_live_mode.Map014LiveModeTests.test_same_flow_selects_owned_character_and_skips_completed_approach) ... ok
+test_unknown_starts_stop_before_assets_or_movement (test_map014_live_mode.Map014LiveModeTests.test_unknown_starts_stop_before_assets_or_movement) ... ok
+test_fixed_profile_has_no_other_exit_or_character_selection (test_map006_live_mode.Map006LiveModeTests.test_fixed_profile_has_no_other_exit_or_character_selection) ... ok
+test_legacy_owner_route_and_assets_remain_strict (test_map006_live_mode.Map006LiveModeTests.test_legacy_owner_route_and_assets_remain_strict) ... ok
+test_real_owned003_state_and_strict_owner_party (test_map006_live_mode.Map006LiveModeTests.test_real_owned003_state_and_strict_owner_party) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.217s
+
+OK

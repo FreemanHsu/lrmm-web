@@ -1,0 +1,65 @@
+{
+  "status": "finite_integrated_map_profile_review_no_blocker",
+  "head_at_review": "c48a1b07080fc5f08780862e7c8685f8010bf0a6",
+  "verified_files": {
+    "tests/browser/test_map113_live.py": {
+      "candidate": "var/t1663/test_map113_live.py",
+      "sha256": "3a56d1364a6fc632c13590beb8f5cbf1946bac29f94776a6cbc1a4612ada6b30"
+    },
+    "tests/unit/test_map023_transfer_mode.py": {
+      "candidate": "var/t1663/test_map023_transfer_mode.py",
+      "sha256": "f1929fdd5f854a42c24059c90c2c511a9f7274cad55c2573887dce27f3f1a552"
+    },
+    "tests/browser/fireball_growth_assets.py": {
+      "candidate": "var/t1664/candidate/tests/browser/fireball_growth_assets.py",
+      "sha256": "88327c877756eec1b736cb520fad6806843c07787e470642e02f5b703a7bfc39"
+    },
+    "tests/browser/fireball_prerequisite_growth.py": {
+      "candidate": "var/t1664/candidate/tests/browser/fireball_prerequisite_growth.py",
+      "sha256": "08d53b8606eb31bf86ea554a2936ac9d0064adb269e5ffb2bb82595977e3c2fa"
+    },
+    "tests/browser/fireball_growth_motion.py": {
+      "candidate": "var/t1665/candidate/tests/browser/fireball_growth_motion.py",
+      "sha256": "691a5ecfcae5e7d0e25b4aff4df210c3c7beaac6ae5b81a2da8bdc8a8fe93438"
+    },
+    "tests/browser/fireball_growth_motion_ledger.py": {
+      "candidate": "var/t1665/candidate/tests/browser/fireball_growth_motion_ledger.py",
+      "sha256": "b35c948048e47c573e5f406fbdb677656a87612575069bc4d34d7a70fe31ef7a"
+    },
+    "tests/browser/fireball_growth_once.py": {
+      "candidate": "var/t1665/candidate/tests/browser/fireball_growth_once.py",
+      "sha256": "2cd8d8aff48af67a568426149f88533ddda96cd40781e2fc0732be3cca336651"
+    },
+    "tests/unit/test_fireball_growth_map_profile.py": {
+      "candidate": "var/t1665/candidate/tests/unit/test_fireball_growth_map_profile.py",
+      "sha256": "8318398a1b46b82043def5e3c4a8a001e0f2d0e0180f091f15aa576fc0e97d58"
+    }
+  },
+  "manifest_sha256": {
+    "var/t1663/manifest.json": "b74d170edc65e81d957e1b98b1f3ae42544e1173f9b4600cb072aada139d089f",
+    "var/t1664/manifest.json": "7dc045d9909bbba2645436b73f30a45b852e1d51f9c8a90873b0ef35f8e3bd67",
+    "var/t1665/manifest.json": "5c6c3db92216437fcdbbf6a9f4d5936c5d54333d127d45cfa8d8d073999f847c"
+  },
+  "private_reducer": {
+    "g_private": true,
+    "q_private": true,
+    "q_file": "tests/browser/test_natural_leaf_live.py",
+    "canonical_gates_unchanged": true,
+    "private_function_globals_bound": true,
+    "private_gates": [
+      "003",
+      "023"
+    ]
+  },
+  "default_map": "003",
+  "runtime_candidate_var_dependency": false,
+  "existing_map_driver_capture_path": "var/transition-packets.ndjson (pre-existing output/input capture, not import dependency)",
+  "root_tests": {
+    "path": "var/t1668/check01.log",
+    "sha256": "69c9a3957bc32e50bcbc930c33c6c6c64da6243148ae59da92b0a4a3a057b509",
+    "reported_tests": 52,
+    "log_ok": true,
+    "rerun": false
+  },
+  "new_live_claim": false
+}

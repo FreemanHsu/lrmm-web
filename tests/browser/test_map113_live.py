@@ -1,4 +1,4 @@
-"""T799/T810 root-only bounded ordinary map flow (default113; --map114, --map006 or --map014).
+"""T799/T810 root-only bounded ordinary map flow (default113; --map114, --map006, --map014 or explicit one-way --map023).
 
 Import / --digest are offline. Only --execute launches Chrome. No historical
 asset preimage, game configuration, SQL, process control or synthetic events.
@@ -62,7 +62,23 @@ EXTRA014 = (__file__, 'tests/browser/test_pet_heal_live.py', 'tests/browser/test
                 for name in ('world-data.js','world.json','world-validation.json',
                              'ground-atlas.png','objects-atlas.png'))
 
+# T1663 reuses only the two original approach gates;023 has no onward edge.
+GATES023 = {'003': GATES014['003'], '006': GATES014['006'], '023': None}
+EXTRA023 = (__file__, 'tests/browser/test_pet_heal_live.py', 'tests/browser/test_fireball_live.py',
+            'docs/research/t924-next-playable-map.md', 'docs/evidence/t924-map-frontier/source.json',
+            'docs/evidence/t924-map006-config/root-review.json',
+            'docs/evidence/t942-root/t942-map014-configuration-01.json',
+            'tools/map-registered-regions.json', 'assets-manifest.json') + tuple(
+                f'web/maps/{map_id}/{name}' for map_id in ('003','006','023')
+                for name in ('world-data.js','world.json','world-validation.json',
+                             'ground-atlas.png','objects-atlas.png'))
+
 MODES = {
+    '023': dict(gates=GATES023, starts=('003','006','023'), target='023', returned='023',
+                character=(2,'1707120702'), no_active_pets=True, one_way=True,
+                approach=(('003',48),('006',40)), interior=(),
+                max_moves=140, max_seconds=1800, extra=EXTRA023,
+                output_prefix='t1663-map023-actual', route='003->006->023'),
     '014': dict(gates=GATES014, starts=('003','006','023'), target='014', returned='023',
                 character=(2,'1707120702'),no_active_pets=True,
                 approach=(('003',48),('006',40),('023',36)),
@@ -224,9 +240,10 @@ PLAN = r'''v=>{
 
 
 class Flow:
-    def __init__(self, session, raw, mode='113'):
+    def __init__(self, session, raw, mode='113', *, asset_check=None):
         self.x, self.raw = session, raw
         self.mode = MODES[mode]
+        self.asset_check = asset_check
         self.started = time.monotonic(); self.moves = 0; self.reference = None
         self.previous_hp = None
 
@@ -251,6 +268,16 @@ class Flow:
                 require(all(old['stats'][i] <= row['stats'][i] <= row['stats'][i+2] for i in (10,11)), 'Pet vitals decreased; stop for root review')
             require(all(before['player']['stats'][i] <= now['player']['stats'][i] <= now['player']['stats'][i+2] for i in (10,11)), 'Owner vitals decreased')
         require(set(writes(s)) <= {'zone:send:100','zone:send:105','zone:send:114'}, 'Unexpected game write')
+        if self.mode.get('one_way'):
+            require(set(s['world']['pets']) == {f'1:{i}' for i in range(6)}
+                    and all(p['storage'] == 1 and p['slot'] == i
+                            for i in range(6) for p in [s['world']['pets'][f'1:{i}']]),
+                    'One-way023 requires exact six pocket pets')
+            require(callable(self.asset_check), 'One-way023 requires root complete asset_check callback')
+            proof = self.asset_check(deepcopy(s))
+            require(type(proof) is dict and proof.get('full_assets_verified') is True
+                    and type(proof.get('epoch')) is int and proof['epoch'] == s['epoch'],
+                    'Current complete root asset proof required')
         if self.mode.get('no_active_pets'):
             self.previous_hp = s['world']['player']['stats'][10]
         return s
@@ -262,6 +289,7 @@ class Flow:
     def walk(self, *, gate=False, goal=None, limit=32):
         x, p = self.x, self.x.page
         initial = self.idle(); epoch = initial['epoch']; map_id = initial['world']['map']
+        require(self.mode['gates'][map_id] is not None, 'Terminal map has no permitted onward movement')
         attr, bounds, destination, arrival = self.mode['gates'][map_id]
         seen = set()
         for _ in range(limit):
@@ -339,6 +367,8 @@ class Flow:
     def run(self):
         x,p=self.x,self.x.page
         mode=self.mode;target=mode['target'];returned=mode['returned']
+        require(not mode.get('one_way') or callable(self.asset_check),
+                'One-way023 requires root complete asset_check before authentication')
         p.goto(ORIGIN+'/',wait_until='domcontentloaded');p.wait_for_function('!!window.worldPreview?.planMove')
         x.select_owned_character(*mode.get('character',(0,'arlen1707')));s=x.wait(complete)
         require(s['world']['map'] in mode['starts'], 'Unknown starting map; no movement')
@@ -347,6 +377,8 @@ class Flow:
             if s['world']['map']==map_id:s=self.walk(gate=True,limit=limit)
         require(s['world']['map']==target,'Target entry missing')
         self.view('entered_'+target)
+        if mode.get('one_way'):
+            return self.finish_one_way()
         # Small actual interior goal selected from current entry, original nav,
         # no other gates. PLAN rechecks original collision for every segment.
         s=self.idle();cell=s['world']['player']['cell'];goal=None
@@ -383,6 +415,24 @@ class Flow:
         require(all(r['path'] in POSTS for r in x.report['requests']) and counts=={'/api/login':1,'/api/characters/select':1,'/api/move':self.moves,'/api/resync':1,'/api/logout':1}, 'Exact request budget differs')
         x.report.update(status='observed_map'+target+'_roundtrip_requires_asset_review',source_hashes_stable=True);x.save()
 
+    def finish_one_way(self):
+        # No interior experiment, return trip, reload or recovery in this mode.
+        x=self.x
+        final=self.check(x.snapshot('final_assets'))
+        require(final['world']['map']==self.mode['target']=='023', 'One-way terminal map missing')
+        x.report['asset_differences']=differences(self.reference,assets(final['world']))
+        x.report['moves_total']=self.moves
+        x.close()
+        require(not x.report['errors'] and source_hashes(x.extra_sources)==x.source, 'Browser errors or source drift')
+        counts={path:sum(r['path']==path for r in x.report['requests']) for path in POSTS}
+        require(all(r['path'] in POSTS for r in x.report['requests']) and counts=={
+                '/api/login':1,'/api/characters/select':1,'/api/move':self.moves,
+                '/api/resync':0,'/api/logout':1}, 'Exact one-way request budget differs')
+        x.report.update(status='observed_map023_one_way_requires_root_review',source_hashes_stable=True,
+                        one_way=True,full_assets_callback_required=True)
+        x.save()
+        return final
+
     def view(self,label):
         s=self.check(self.x.state())
         self.x.page.wait_for_function('v=>worldPreview.live.ready&&worldPreview.live.epoch===v.epoch&&worldPreview.data.map===v.map',arg=dict(epoch=s['epoch'],map=s['world']['map']),timeout=20000)
@@ -397,10 +447,12 @@ def main():
     modes.add_argument('--map114',action='store_true',help='T810: start111/113, visit114, return113')
     modes.add_argument('--map006',action='store_true',help='T927: owned slot2 starts003, visits006 and returns003')
     modes.add_argument('--map014',action='store_true',help='T944: owned slot2 starts003/006/023, visits014 and returns023; no active pets')
-    a=parser.parse_args();mode_id='014' if a.map014 else '006' if a.map006 else '114' if a.map114 else '113';mode=MODES[mode_id]
+    modes.add_argument('--map023',action='store_true',help='T1663: slot2 six pocket pets,003/006/023 to023 only; root asset callback required')
+    a=parser.parse_args();mode_id='023' if a.map023 else '014' if a.map014 else '006' if a.map006 else '114' if a.map114 else '113';mode=MODES[mode_id]
     source=source_hashes(mode['extra'])
     if a.digest:
         require(not a.execute,'Digest is offline only');print(digest(source));return 0
+    require(not mode.get('one_way'), 'Use Flow(..., mode=\"023\", asset_check=...) with root complete assets; standalone CLI cannot authenticate')
     require(a.execute and a.gateway_pid and a.gateway_pid>0 and a.source_digest==digest(source),'Explicit root execution and frozen source digest required')
     require(a.output,'Fresh output required');out=(ROOT/a.output).resolve()
     require(out.parent==ROOT/'var' and out.name.startswith(mode['output_prefix']),'Dedicated output required');out.mkdir(exist_ok=False)
