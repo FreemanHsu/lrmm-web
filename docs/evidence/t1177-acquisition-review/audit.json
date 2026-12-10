@@ -1,0 +1,2242 @@
+{
+  "status": "verified_unique201_purchase_normalclose",
+  "checks": [
+    "31 capture rows and raw SHA",
+    "exact eight200POST and zero other business",
+    "real observed acquisition status only",
+    "independent complete66/8x67/68/43/44/4A/46 proof",
+    "exact one purchase bound complete snapshots",
+    "two complete raw9C equal",
+    "catalog full initial_quote_201",
+    "catalog full purchase_catalog_201",
+    "body exact current NPC33/catalog3/201 quantity1 quote2500",
+    "first empty19 ordinary source shape",
+    "one85 then oneBE strictly inside purchase interval",
+    "actual eightfield201 slot19 and GP2500",
+    "actual parsed85 BE replay model full public equal",
+    "raw proofs full equal",
+    "one actual send157 counter no optimistic85-only confirmation",
+    "all10 actual arm dispatch full snapshots accepted",
+    "eight complete pet raw unchanged throughout sameentry",
+    "real797 to799 full fresh mapping equals root",
+    "all8 crossentry original120B exact",
+    "owner unchanged stats",
+    "owner unchanged experience",
+    "owner unchanged free_points",
+    "owner unchanged level",
+    "876ten and scroll93 untouched",
+    "cancel has zero game sends",
+    "final shop closed no pending",
+    "normal800 complete799 close",
+    "no capturedRX after actualBE and no late RX counter at close",
+    "one correct slot0 initial auth",
+    "lease runtime loaded/execution binding",
+    "offline798 source continuity",
+    "all570 execution source hashes independently stable at audit",
+    "loaded212 backend git object hashes",
+    "no current unresolved terminal economic operation",
+    "original report unchanged"
+  ],
+  "report_sha256": "dd56488e1ccc9abd47222cfd1fd6ed216b231ab7614dc38bcb108a6370e497ed",
+  "raw_sha256": "72dc3984963b909faa80d1bf854f5fd8a5a2086d985476853d8503c9a7fc640c",
+  "raw_counts": {
+    "66": 1,
+    "43": 1,
+    "67": 8,
+    "68": 1,
+    "4a": 1,
+    "46": 2,
+    "44": 1,
+    "6a": 12,
+    "9c": 2,
+    "85": 1,
+    "be": 1
+  },
+  "complete_entry": {
+    "epoch": 799,
+    "player66": {
+      "entity_id": 22,
+      "name": "arlen1707",
+      "type": 0,
+      "cell": [
+        94,
+        107
+      ],
+      "level": 200,
+      "gold": 4169084835,
+      "experience": "1965490030347400",
+      "base_experience": "1965490000000000",
+      "next_experience": "2873170000000000",
+      "free_points": 0,
+      "nickname": 19,
+      "budget": 7,
+      "stats": [
+        0,
+        1116,
+        907,
+        716,
+        705,
+        153,
+        83,
+        235,
+        239,
+        0,
+        39543,
+        915,
+        39543,
+        915
+      ],
+      "color": 8569,
+      "appearance": 17,
+      "guild": {
+        "id": 0,
+        "name": "",
+        "rank": 0
+      },
+      "effects": [
+        {
+          "kind": 29,
+          "slot": 14
+        }
+      ]
+    },
+    "pets67": 8,
+    "full68": true,
+    "quests43": {
+      "169": 1
+    },
+    "raw": [
+      {
+        "epoch": 799,
+        "received_ms": 2298015664.731458,
+        "data": "66f5dc871b160061726c656e31373037001600000039005e6bc800a32f7ff879218884114f9afb06000074424d9afb060000b43a0522350a000700005c048b03cc02c10299005300eb00ef000000779a9303779a9303000000000000000000000000000000000000000001000000001300110000000000011d0e"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015704.300958,
+        "data": "430100a90001"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015704.947375,
+        "data": "6701001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a008700370492011e33d300ffffd3000500000000000000000000037d0ee68800007d0ee68800007d0ee6880000"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015705.623083,
+        "data": "6701011f02bfa8c2b3c0a50000000000000000000000000000000000000001000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920190226800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015706.582875,
+        "data": "6701021f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920140186800ffffd3000500000000000000000000037d0eee8b00007d0eee8b00007d0eee8b0000"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015707.607416,
+        "data": "670103a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000b70062001b01c700180018002900cd0093008e13d1008e13d100050000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015708.416291,
+        "data": "670104a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000c500680012011f01180018002900cd0029000615290106152901040000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015709.540833,
+        "data": "6701052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef00050000000000000000000003000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015710.320541,
+        "data": "670106f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015711.137666,
+        "data": "670107f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015712.070416,
+        "data": "681300ac03010000001f5b200000000191215d00000000000000000002b31f0600000000000000000003830501000000a0940c00000004840501000000a0940c00000005121801000000000000000000066b0003000000000000000000071a0401000000205b200000000881100100000020430b000000093405010000000000000000000aaa00010000000000000000000ba20ee30300000807000000000c1b0401000000205b200000000d0304570000000000000000000efa035e0000000000000000000f6c030a00000000000000000010a31101000000c0a800000000117d0e01000000a08c0000000012780ed60300000000000000000b0163240100080a8c502700c218022b230100080a00000000c2180329230100080ad6502700c218042e230100080a00000000c218052f230100080a00000000c218062c230100080a00000000c218072a230100080a00000000c218082a230100080a00000000c218092d230100080a00000000c2180a2d230100080a00000000c2180b0d2501000000e27600000000"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015713.180208,
+        "data": "4a1401073c000000000002073c000000000003052d0000000000040669000000000005074b000000000006054600000000000705320000000000080541000000000009010500000000000a010500000000000b011400000000000c022d00000000000d022d000000000017034b000000000018034b000000000019033f00000000001a024100000000001b033f00000000001c033f00000000001d02410000000000",
+        "redactions": [
+          {
+            "offset": 6,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 14,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 22,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 30,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 38,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 46,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 54,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 62,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 70,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 78,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 86,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 94,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 102,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 110,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 118,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 126,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 134,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 142,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 150,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 158,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          }
+        ]
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015713.975958,
+        "data": "465000",
+        "redactions": []
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015713.975958,
+        "data": "465000"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015714.606208,
+        "data": "440a0000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015766.311166,
+        "data": "6a40a0210400615f0100000000000001"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015779.957,
+        "data": "6a18a041010061620100000000000001"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015792.375041,
+        "data": "6a70a0010a0061650100000000000001"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015804.841958,
+        "data": "6a38a001040067680100000000000001"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015817.830041,
+        "data": "6a58a021070061680100000000000001"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015830.544333,
+        "data": "6a80a0410b0064680100000000000001"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015843.034333,
+        "data": "6a10a02101006a680100000000000001"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015855.341208,
+        "data": "6ad8a001200055760100000000000001"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015867.58675,
+        "data": "6af0a061210059760100000000000001"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015880.049291,
+        "data": "6a58a1c15c006c770100000000000001"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015892.90325,
+        "data": "6ae0a0812000577c0100000000000001"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015905.660875,
+        "data": "6ad0a1219000697b0100000000000001"
+      }
+    ],
+    "character_profile": "slot0-pocket8",
+    "roster_baseline": {
+      "1:0": "01001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a008700370492011e33d300ffffd3000500000000000000000000037d0ee68800007d0ee68800007d0ee6880000",
+      "1:1": "01011f02bfa8c2b3c0a50000000000000000000000000000000000000001000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920190226800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000",
+      "1:2": "01021f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920140186800ffffd3000500000000000000000000037d0eee8b00007d0eee8b00007d0eee8b0000",
+      "1:3": "0103a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000b70062001b01c700180018002900cd0093008e13d1008e13d100050000000000000000000000000000000000000000000000000000000000",
+      "1:4": "0104a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000c500680012011f01180018002900cd0029000615290106152901040000000000000000000000000000000000000000000000000000000000",
+      "1:5": "01052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef00050000000000000000000003000000000000000000000000000000000000",
+      "1:6": "0106f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000",
+      "1:7": "0107f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000"
+    },
+    "lifecycle_revision": 8,
+    "raw_prefix": [
+      {
+        "epoch": 799,
+        "received_ms": 2298015664.731458,
+        "data": "66f5dc871b160061726c656e31373037001600000039005e6bc800a32f7ff879218884114f9afb06000074424d9afb060000b43a0522350a000700005c048b03cc02c10299005300eb00ef000000779a9303779a9303000000000000000000000000000000000000000001000000001300110000000000011d0e"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015704.300958,
+        "data": "430100a90001"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015704.947375,
+        "data": "6701001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a008700370492011e33d300ffffd3000500000000000000000000037d0ee68800007d0ee68800007d0ee6880000"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015705.623083,
+        "data": "6701011f02bfa8c2b3c0a50000000000000000000000000000000000000001000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920190226800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015706.582875,
+        "data": "6701021f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920140186800ffffd3000500000000000000000000037d0eee8b00007d0eee8b00007d0eee8b0000"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015707.607416,
+        "data": "670103a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000b70062001b01c700180018002900cd0093008e13d1008e13d100050000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015708.416291,
+        "data": "670104a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000c500680012011f01180018002900cd0029000615290106152901040000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015709.540833,
+        "data": "6701052605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a00030000e500d600f400e5002a002a0087003704bc015d78ef005d78ef00050000000000000000000003000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015710.320541,
+        "data": "670106f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015711.137666,
+        "data": "670107f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80020474eb59afb06000074424d9afb060000b43a0522350a00030000f3015d018902f3012a002a00870037045103fffffd01fffffd01050000000000000000000003000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015712.070416,
+        "data": "681300ac03010000001f5b200000000191215d00000000000000000002b31f0600000000000000000003830501000000a0940c00000004840501000000a0940c00000005121801000000000000000000066b0003000000000000000000071a0401000000205b200000000881100100000020430b000000093405010000000000000000000aaa00010000000000000000000ba20ee30300000807000000000c1b0401000000205b200000000d0304570000000000000000000efa035e0000000000000000000f6c030a00000000000000000010a31101000000c0a800000000117d0e01000000a08c0000000012780ed60300000000000000000b0163240100080a8c502700c218022b230100080a00000000c2180329230100080ad6502700c218042e230100080a00000000c218052f230100080a00000000c218062c230100080a00000000c218072a230100080a00000000c218082a230100080a00000000c218092d230100080a00000000c2180a2d230100080a00000000c2180b0d2501000000e27600000000"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015713.180208,
+        "data": "4a1401073c000000000002073c000000000003052d0000000000040669000000000005074b000000000006054600000000000705320000000000080541000000000009010500000000000a010500000000000b011400000000000c022d00000000000d022d000000000017034b000000000018034b000000000019033f00000000001a024100000000001b033f00000000001c033f00000000001d02410000000000",
+        "redactions": [
+          {
+            "offset": 6,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 14,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 22,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 30,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 38,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 46,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 54,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 62,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 70,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 78,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 86,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 94,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 102,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 110,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 118,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 126,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 134,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 142,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 150,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          },
+          {
+            "offset": 158,
+            "length": 4,
+            "reason": "server_bytes_without_initialization_guarantee"
+          }
+        ]
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015713.975958,
+        "data": "465000",
+        "redactions": []
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015713.975958,
+        "data": "465000"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015714.606208,
+        "data": "440a0000000000000000000000000000000000000000"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015766.311166,
+        "data": "6a40a0210400615f0100000000000001"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015779.957,
+        "data": "6a18a041010061620100000000000001"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015792.375041,
+        "data": "6a70a0010a0061650100000000000001"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015804.841958,
+        "data": "6a38a001040067680100000000000001"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015817.830041,
+        "data": "6a58a021070061680100000000000001"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015830.544333,
+        "data": "6a80a0410b0064680100000000000001"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015843.034333,
+        "data": "6a10a02101006a680100000000000001"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015855.341208,
+        "data": "6ad8a001200055760100000000000001"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015867.58675,
+        "data": "6af0a061210059760100000000000001"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015880.049291,
+        "data": "6a58a1c15c006c770100000000000001"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015892.90325,
+        "data": "6ae0a0812000577c0100000000000001"
+      },
+      {
+        "epoch": 799,
+        "received_ms": 2298015905.660875,
+        "data": "6ad0a1219000697b0100000000000001"
+      }
+    ]
+  },
+  "catalogs": [
+    {
+      "npc": 8,
+      "mode": 0,
+      "tax_ratio": 100,
+      "items": [
+        {
+          "slot": 0,
+          "kind": 2,
+          "resource": 189,
+          "base_price": 100
+        },
+        {
+          "slot": 1,
+          "kind": 2,
+          "resource": 190,
+          "base_price": 500
+        },
+        {
+          "slot": 2,
+          "kind": 2,
+          "resource": 191,
+          "base_price": 2500
+        },
+        {
+          "slot": 3,
+          "kind": 2,
+          "resource": 192,
+          "base_price": 15000
+        },
+        {
+          "slot": 4,
+          "kind": 2,
+          "resource": 193,
+          "base_price": 40000
+        },
+        {
+          "slot": 5,
+          "kind": 2,
+          "resource": 199,
+          "base_price": 100
+        },
+        {
+          "slot": 6,
+          "kind": 2,
+          "resource": 200,
+          "base_price": 500
+        },
+        {
+          "slot": 7,
+          "kind": 2,
+          "resource": 201,
+          "base_price": 2500
+        },
+        {
+          "slot": 8,
+          "kind": 2,
+          "resource": 202,
+          "base_price": 15000
+        },
+        {
+          "slot": 9,
+          "kind": 2,
+          "resource": 203,
+          "base_price": 40000
+        },
+        {
+          "slot": 10,
+          "kind": 2,
+          "resource": 209,
+          "base_price": 100
+        },
+        {
+          "slot": 11,
+          "kind": 2,
+          "resource": 210,
+          "base_price": 500
+        },
+        {
+          "slot": 12,
+          "kind": 2,
+          "resource": 211,
+          "base_price": 2500
+        },
+        {
+          "slot": 13,
+          "kind": 2,
+          "resource": 212,
+          "base_price": 15000
+        },
+        {
+          "slot": 14,
+          "kind": 2,
+          "resource": 213,
+          "base_price": 40000
+        },
+        {
+          "slot": 15,
+          "kind": 2,
+          "resource": 219,
+          "base_price": 100
+        },
+        {
+          "slot": 16,
+          "kind": 2,
+          "resource": 220,
+          "base_price": 500
+        },
+        {
+          "slot": 17,
+          "kind": 2,
+          "resource": 221,
+          "base_price": 2500
+        },
+        {
+          "slot": 18,
+          "kind": 2,
+          "resource": 222,
+          "base_price": 15000
+        },
+        {
+          "slot": 19,
+          "kind": 2,
+          "resource": 223,
+          "base_price": 40000
+        },
+        {
+          "slot": 20,
+          "kind": 2,
+          "resource": 229,
+          "base_price": 50
+        },
+        {
+          "slot": 21,
+          "kind": 2,
+          "resource": 230,
+          "base_price": 250
+        },
+        {
+          "slot": 22,
+          "kind": 2,
+          "resource": 231,
+          "base_price": 1250
+        },
+        {
+          "slot": 23,
+          "kind": 2,
+          "resource": 232,
+          "base_price": 7500
+        },
+        {
+          "slot": 24,
+          "kind": 2,
+          "resource": 233,
+          "base_price": 20000
+        },
+        {
+          "slot": 25,
+          "kind": 2,
+          "resource": 239,
+          "base_price": 50
+        },
+        {
+          "slot": 26,
+          "kind": 2,
+          "resource": 240,
+          "base_price": 250
+        },
+        {
+          "slot": 27,
+          "kind": 2,
+          "resource": 241,
+          "base_price": 1250
+        },
+        {
+          "slot": 28,
+          "kind": 2,
+          "resource": 242,
+          "base_price": 7500
+        },
+        {
+          "slot": 29,
+          "kind": 2,
+          "resource": 243,
+          "base_price": 20000
+        },
+        {
+          "slot": 30,
+          "kind": 2,
+          "resource": 249,
+          "base_price": 50
+        },
+        {
+          "slot": 31,
+          "kind": 2,
+          "resource": 250,
+          "base_price": 250
+        },
+        {
+          "slot": 32,
+          "kind": 2,
+          "resource": 251,
+          "base_price": 1250
+        },
+        {
+          "slot": 33,
+          "kind": 2,
+          "resource": 252,
+          "base_price": 7500
+        },
+        {
+          "slot": 34,
+          "kind": 2,
+          "resource": 253,
+          "base_price": 20000
+        },
+        {
+          "slot": 35,
+          "kind": 2,
+          "resource": 259,
+          "base_price": 50
+        },
+        {
+          "slot": 36,
+          "kind": 2,
+          "resource": 260,
+          "base_price": 250
+        },
+        {
+          "slot": 37,
+          "kind": 2,
+          "resource": 261,
+          "base_price": 1250
+        },
+        {
+          "slot": 38,
+          "kind": 2,
+          "resource": 262,
+          "base_price": 7500
+        },
+        {
+          "slot": 39,
+          "kind": 2,
+          "resource": 263,
+          "base_price": 20000
+        },
+        {
+          "slot": 40,
+          "kind": 2,
+          "resource": 6251,
+          "base_price": 1980000
+        },
+        {
+          "slot": 41,
+          "kind": 2,
+          "resource": 6252,
+          "base_price": 1980000
+        },
+        {
+          "slot": 42,
+          "kind": 2,
+          "resource": 6253,
+          "base_price": 1980000
+        },
+        {
+          "slot": 43,
+          "kind": 2,
+          "resource": 6254,
+          "base_price": 1980000
+        },
+        {
+          "slot": 44,
+          "kind": 2,
+          "resource": 6244,
+          "base_price": 1100000
+        },
+        {
+          "slot": 45,
+          "kind": 2,
+          "resource": 6245,
+          "base_price": 1100000
+        },
+        {
+          "slot": 46,
+          "kind": 2,
+          "resource": 6246,
+          "base_price": 1100000
+        },
+        {
+          "slot": 47,
+          "kind": 2,
+          "resource": 6247,
+          "base_price": 1100000
+        },
+        {
+          "slot": 48,
+          "kind": 2,
+          "resource": 6064,
+          "base_price": 2250000
+        },
+        {
+          "slot": 49,
+          "kind": 2,
+          "resource": 6065,
+          "base_price": 2250000
+        },
+        {
+          "slot": 50,
+          "kind": 2,
+          "resource": 6066,
+          "base_price": 2250000
+        },
+        {
+          "slot": 51,
+          "kind": 2,
+          "resource": 6067,
+          "base_price": 2250000
+        },
+        {
+          "slot": 52,
+          "kind": 2,
+          "resource": 6057,
+          "base_price": 1250000
+        },
+        {
+          "slot": 53,
+          "kind": 2,
+          "resource": 6058,
+          "base_price": 1250000
+        },
+        {
+          "slot": 54,
+          "kind": 2,
+          "resource": 6059,
+          "base_price": 1250000
+        },
+        {
+          "slot": 55,
+          "kind": 2,
+          "resource": 6060,
+          "base_price": 1250000
+        },
+        {
+          "slot": 56,
+          "kind": 2,
+          "resource": 6273,
+          "base_price": 2790000
+        },
+        {
+          "slot": 57,
+          "kind": 2,
+          "resource": 6274,
+          "base_price": 2790000
+        },
+        {
+          "slot": 58,
+          "kind": 2,
+          "resource": 6275,
+          "base_price": 2790000
+        },
+        {
+          "slot": 59,
+          "kind": 2,
+          "resource": 6276,
+          "base_price": 2790000
+        },
+        {
+          "slot": 60,
+          "kind": 2,
+          "resource": 6266,
+          "base_price": 1550000
+        },
+        {
+          "slot": 61,
+          "kind": 2,
+          "resource": 6267,
+          "base_price": 1550000
+        },
+        {
+          "slot": 62,
+          "kind": 2,
+          "resource": 6268,
+          "base_price": 1550000
+        },
+        {
+          "slot": 63,
+          "kind": 2,
+          "resource": 6269,
+          "base_price": 1550000
+        },
+        {
+          "slot": 64,
+          "kind": 2,
+          "resource": 70,
+          "base_price": 2500000
+        },
+        {
+          "slot": 65,
+          "kind": 2,
+          "resource": 71,
+          "base_price": 2500000
+        },
+        {
+          "slot": 66,
+          "kind": 2,
+          "resource": 72,
+          "base_price": 2500000
+        },
+        {
+          "slot": 67,
+          "kind": 2,
+          "resource": 73,
+          "base_price": 2500000
+        },
+        {
+          "slot": 68,
+          "kind": 2,
+          "resource": 74,
+          "base_price": 2500000
+        },
+        {
+          "slot": 69,
+          "kind": 2,
+          "resource": 75,
+          "base_price": 2500000
+        },
+        {
+          "slot": 70,
+          "kind": 2,
+          "resource": 76,
+          "base_price": 2500000
+        },
+        {
+          "slot": 71,
+          "kind": 2,
+          "resource": 4935,
+          "base_price": 100000000
+        },
+        {
+          "slot": 72,
+          "kind": 2,
+          "resource": 4908,
+          "base_price": 100000000
+        },
+        {
+          "slot": 73,
+          "kind": 2,
+          "resource": 4881,
+          "base_price": 100000000
+        },
+        {
+          "slot": 74,
+          "kind": 2,
+          "resource": 4854,
+          "base_price": 100000000
+        },
+        {
+          "slot": 75,
+          "kind": 2,
+          "resource": 4827,
+          "base_price": 100000000
+        },
+        {
+          "slot": 76,
+          "kind": 2,
+          "resource": 4800,
+          "base_price": 100000000
+        },
+        {
+          "slot": 77,
+          "kind": 2,
+          "resource": 4731,
+          "base_price": 5000000
+        },
+        {
+          "slot": 78,
+          "kind": 2,
+          "resource": 4734,
+          "base_price": 5000000
+        },
+        {
+          "slot": 79,
+          "kind": 2,
+          "resource": 4737,
+          "base_price": 5000000
+        },
+        {
+          "slot": 80,
+          "kind": 2,
+          "resource": 4740,
+          "base_price": 5000000
+        },
+        {
+          "slot": 81,
+          "kind": 2,
+          "resource": 4743,
+          "base_price": 5000000
+        }
+      ]
+    },
+    {
+      "npc": 8,
+      "mode": 0,
+      "tax_ratio": 100,
+      "items": [
+        {
+          "slot": 0,
+          "kind": 2,
+          "resource": 189,
+          "base_price": 100
+        },
+        {
+          "slot": 1,
+          "kind": 2,
+          "resource": 190,
+          "base_price": 500
+        },
+        {
+          "slot": 2,
+          "kind": 2,
+          "resource": 191,
+          "base_price": 2500
+        },
+        {
+          "slot": 3,
+          "kind": 2,
+          "resource": 192,
+          "base_price": 15000
+        },
+        {
+          "slot": 4,
+          "kind": 2,
+          "resource": 193,
+          "base_price": 40000
+        },
+        {
+          "slot": 5,
+          "kind": 2,
+          "resource": 199,
+          "base_price": 100
+        },
+        {
+          "slot": 6,
+          "kind": 2,
+          "resource": 200,
+          "base_price": 500
+        },
+        {
+          "slot": 7,
+          "kind": 2,
+          "resource": 201,
+          "base_price": 2500
+        },
+        {
+          "slot": 8,
+          "kind": 2,
+          "resource": 202,
+          "base_price": 15000
+        },
+        {
+          "slot": 9,
+          "kind": 2,
+          "resource": 203,
+          "base_price": 40000
+        },
+        {
+          "slot": 10,
+          "kind": 2,
+          "resource": 209,
+          "base_price": 100
+        },
+        {
+          "slot": 11,
+          "kind": 2,
+          "resource": 210,
+          "base_price": 500
+        },
+        {
+          "slot": 12,
+          "kind": 2,
+          "resource": 211,
+          "base_price": 2500
+        },
+        {
+          "slot": 13,
+          "kind": 2,
+          "resource": 212,
+          "base_price": 15000
+        },
+        {
+          "slot": 14,
+          "kind": 2,
+          "resource": 213,
+          "base_price": 40000
+        },
+        {
+          "slot": 15,
+          "kind": 2,
+          "resource": 219,
+          "base_price": 100
+        },
+        {
+          "slot": 16,
+          "kind": 2,
+          "resource": 220,
+          "base_price": 500
+        },
+        {
+          "slot": 17,
+          "kind": 2,
+          "resource": 221,
+          "base_price": 2500
+        },
+        {
+          "slot": 18,
+          "kind": 2,
+          "resource": 222,
+          "base_price": 15000
+        },
+        {
+          "slot": 19,
+          "kind": 2,
+          "resource": 223,
+          "base_price": 40000
+        },
+        {
+          "slot": 20,
+          "kind": 2,
+          "resource": 229,
+          "base_price": 50
+        },
+        {
+          "slot": 21,
+          "kind": 2,
+          "resource": 230,
+          "base_price": 250
+        },
+        {
+          "slot": 22,
+          "kind": 2,
+          "resource": 231,
+          "base_price": 1250
+        },
+        {
+          "slot": 23,
+          "kind": 2,
+          "resource": 232,
+          "base_price": 7500
+        },
+        {
+          "slot": 24,
+          "kind": 2,
+          "resource": 233,
+          "base_price": 20000
+        },
+        {
+          "slot": 25,
+          "kind": 2,
+          "resource": 239,
+          "base_price": 50
+        },
+        {
+          "slot": 26,
+          "kind": 2,
+          "resource": 240,
+          "base_price": 250
+        },
+        {
+          "slot": 27,
+          "kind": 2,
+          "resource": 241,
+          "base_price": 1250
+        },
+        {
+          "slot": 28,
+          "kind": 2,
+          "resource": 242,
+          "base_price": 7500
+        },
+        {
+          "slot": 29,
+          "kind": 2,
+          "resource": 243,
+          "base_price": 20000
+        },
+        {
+          "slot": 30,
+          "kind": 2,
+          "resource": 249,
+          "base_price": 50
+        },
+        {
+          "slot": 31,
+          "kind": 2,
+          "resource": 250,
+          "base_price": 250
+        },
+        {
+          "slot": 32,
+          "kind": 2,
+          "resource": 251,
+          "base_price": 1250
+        },
+        {
+          "slot": 33,
+          "kind": 2,
+          "resource": 252,
+          "base_price": 7500
+        },
+        {
+          "slot": 34,
+          "kind": 2,
+          "resource": 253,
+          "base_price": 20000
+        },
+        {
+          "slot": 35,
+          "kind": 2,
+          "resource": 259,
+          "base_price": 50
+        },
+        {
+          "slot": 36,
+          "kind": 2,
+          "resource": 260,
+          "base_price": 250
+        },
+        {
+          "slot": 37,
+          "kind": 2,
+          "resource": 261,
+          "base_price": 1250
+        },
+        {
+          "slot": 38,
+          "kind": 2,
+          "resource": 262,
+          "base_price": 7500
+        },
+        {
+          "slot": 39,
+          "kind": 2,
+          "resource": 263,
+          "base_price": 20000
+        },
+        {
+          "slot": 40,
+          "kind": 2,
+          "resource": 6251,
+          "base_price": 1980000
+        },
+        {
+          "slot": 41,
+          "kind": 2,
+          "resource": 6252,
+          "base_price": 1980000
+        },
+        {
+          "slot": 42,
+          "kind": 2,
+          "resource": 6253,
+          "base_price": 1980000
+        },
+        {
+          "slot": 43,
+          "kind": 2,
+          "resource": 6254,
+          "base_price": 1980000
+        },
+        {
+          "slot": 44,
+          "kind": 2,
+          "resource": 6244,
+          "base_price": 1100000
+        },
+        {
+          "slot": 45,
+          "kind": 2,
+          "resource": 6245,
+          "base_price": 1100000
+        },
+        {
+          "slot": 46,
+          "kind": 2,
+          "resource": 6246,
+          "base_price": 1100000
+        },
+        {
+          "slot": 47,
+          "kind": 2,
+          "resource": 6247,
+          "base_price": 1100000
+        },
+        {
+          "slot": 48,
+          "kind": 2,
+          "resource": 6064,
+          "base_price": 2250000
+        },
+        {
+          "slot": 49,
+          "kind": 2,
+          "resource": 6065,
+          "base_price": 2250000
+        },
+        {
+          "slot": 50,
+          "kind": 2,
+          "resource": 6066,
+          "base_price": 2250000
+        },
+        {
+          "slot": 51,
+          "kind": 2,
+          "resource": 6067,
+          "base_price": 2250000
+        },
+        {
+          "slot": 52,
+          "kind": 2,
+          "resource": 6057,
+          "base_price": 1250000
+        },
+        {
+          "slot": 53,
+          "kind": 2,
+          "resource": 6058,
+          "base_price": 1250000
+        },
+        {
+          "slot": 54,
+          "kind": 2,
+          "resource": 6059,
+          "base_price": 1250000
+        },
+        {
+          "slot": 55,
+          "kind": 2,
+          "resource": 6060,
+          "base_price": 1250000
+        },
+        {
+          "slot": 56,
+          "kind": 2,
+          "resource": 6273,
+          "base_price": 2790000
+        },
+        {
+          "slot": 57,
+          "kind": 2,
+          "resource": 6274,
+          "base_price": 2790000
+        },
+        {
+          "slot": 58,
+          "kind": 2,
+          "resource": 6275,
+          "base_price": 2790000
+        },
+        {
+          "slot": 59,
+          "kind": 2,
+          "resource": 6276,
+          "base_price": 2790000
+        },
+        {
+          "slot": 60,
+          "kind": 2,
+          "resource": 6266,
+          "base_price": 1550000
+        },
+        {
+          "slot": 61,
+          "kind": 2,
+          "resource": 6267,
+          "base_price": 1550000
+        },
+        {
+          "slot": 62,
+          "kind": 2,
+          "resource": 6268,
+          "base_price": 1550000
+        },
+        {
+          "slot": 63,
+          "kind": 2,
+          "resource": 6269,
+          "base_price": 1550000
+        },
+        {
+          "slot": 64,
+          "kind": 2,
+          "resource": 70,
+          "base_price": 2500000
+        },
+        {
+          "slot": 65,
+          "kind": 2,
+          "resource": 71,
+          "base_price": 2500000
+        },
+        {
+          "slot": 66,
+          "kind": 2,
+          "resource": 72,
+          "base_price": 2500000
+        },
+        {
+          "slot": 67,
+          "kind": 2,
+          "resource": 73,
+          "base_price": 2500000
+        },
+        {
+          "slot": 68,
+          "kind": 2,
+          "resource": 74,
+          "base_price": 2500000
+        },
+        {
+          "slot": 69,
+          "kind": 2,
+          "resource": 75,
+          "base_price": 2500000
+        },
+        {
+          "slot": 70,
+          "kind": 2,
+          "resource": 76,
+          "base_price": 2500000
+        },
+        {
+          "slot": 71,
+          "kind": 2,
+          "resource": 4935,
+          "base_price": 100000000
+        },
+        {
+          "slot": 72,
+          "kind": 2,
+          "resource": 4908,
+          "base_price": 100000000
+        },
+        {
+          "slot": 73,
+          "kind": 2,
+          "resource": 4881,
+          "base_price": 100000000
+        },
+        {
+          "slot": 74,
+          "kind": 2,
+          "resource": 4854,
+          "base_price": 100000000
+        },
+        {
+          "slot": 75,
+          "kind": 2,
+          "resource": 4827,
+          "base_price": 100000000
+        },
+        {
+          "slot": 76,
+          "kind": 2,
+          "resource": 4800,
+          "base_price": 100000000
+        },
+        {
+          "slot": 77,
+          "kind": 2,
+          "resource": 4731,
+          "base_price": 5000000
+        },
+        {
+          "slot": 78,
+          "kind": 2,
+          "resource": 4734,
+          "base_price": 5000000
+        },
+        {
+          "slot": 79,
+          "kind": 2,
+          "resource": 4737,
+          "base_price": 5000000
+        },
+        {
+          "slot": 80,
+          "kind": 2,
+          "resource": 4740,
+          "base_price": 5000000
+        },
+        {
+          "slot": 81,
+          "kind": 2,
+          "resource": 4743,
+          "base_price": 5000000
+        }
+      ]
+    }
+  ],
+  "actual85": [
+    {
+      "epoch": 799,
+      "received_ms": 2298021778.822166,
+      "data": "851301c90001000000000000000000"
+    }
+  ],
+  "actualBE": [
+    {
+      "epoch": 799,
+      "received_ms": 2298021796.534708,
+      "data": "bedf257ff8"
+    }
+  ],
+  "model_replay": [
+    {
+      "kind": "shop_purchase",
+      "request_id": "b89bd8c2-1993-44ff-b654-e396851a4190",
+      "item": 201,
+      "quantity": 1,
+      "unit_price": 2500,
+      "total_price": 2500,
+      "profile_id": "ordinary-201-v1",
+      "gold_before": 4169084835,
+      "expected_gold_after": 4169082335,
+      "inventory_observed": false,
+      "gold_observed": false,
+      "gold_received": false,
+      "slot": null,
+      "status": "pending"
+    },
+    {
+      "kind": "shop_purchase",
+      "request_id": "b89bd8c2-1993-44ff-b654-e396851a4190",
+      "item": 201,
+      "quantity": 1,
+      "unit_price": 2500,
+      "total_price": 2500,
+      "profile_id": "ordinary-201-v1",
+      "gold_before": 4169084835,
+      "expected_gold_after": 4169082335,
+      "inventory_observed": true,
+      "gold_observed": false,
+      "gold_received": false,
+      "slot": 19,
+      "status": "pending"
+    },
+    {
+      "kind": "shop_purchase",
+      "request_id": "b89bd8c2-1993-44ff-b654-e396851a4190",
+      "item": 201,
+      "quantity": 1,
+      "unit_price": 2500,
+      "total_price": 2500,
+      "profile_id": "ordinary-201-v1",
+      "gold_before": 4169084835,
+      "expected_gold_after": 4169082335,
+      "inventory_observed": true,
+      "gold_observed": true,
+      "gold_received": true,
+      "slot": 19,
+      "status": "confirmed"
+    }
+  ],
+  "model_full_receipt": {
+    "kind": "shop_purchase",
+    "request_id": "b89bd8c2-1993-44ff-b654-e396851a4190",
+    "item": 201,
+    "quantity": 1,
+    "unit_price": 2500,
+    "total_price": 2500,
+    "profile_id": "ordinary-201-v1",
+    "gold_before": 4169084835,
+    "expected_gold_after": 4169082335,
+    "inventory_observed": true,
+    "gold_observed": true,
+    "gold_received": true,
+    "slot": 19,
+    "status": "confirmed",
+    "epoch": 799,
+    "npc_key": "5:8",
+    "npc_resource": 33,
+    "catalog_revision": 3,
+    "catalog_slot": 7
+  },
+  "replay_sequence_is_derived_not_actual_RX": true,
+  "assets": {
+    "mode": "acquisition",
+    "receipts": [
+      "purchase"
+    ],
+    "request_ids": [
+      "b89bd8c2-1993-44ff-b654-e396851a4190"
+    ],
+    "observations": [
+      {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 0.0
+      },
+      {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 3.5273645000457763
+      },
+      {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 3.5273645000457763
+      },
+      {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 4.537996375083924
+      },
+      {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 4.537996375083924
+      }
+    ],
+    "raw_rx_sse_verified_by_this_helper": false,
+    "selected_sql_verified": false
+  },
+  "final_assets": {
+    "mode": "acquisition",
+    "receipts": [
+      "purchase"
+    ],
+    "request_ids": [
+      "b89bd8c2-1993-44ff-b654-e396851a4190"
+    ],
+    "observations": [
+      {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 0.0
+      },
+      {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 3.5273645000457763
+      },
+      {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 4.537996375083924
+      },
+      {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 4.537996375083924
+      },
+      {
+        "timers": [],
+        "vitals": [],
+        "pet_wire_changes": [],
+        "elapsed_seconds": 6.276491167068482
+      }
+    ],
+    "raw_rx_sse_verified_by_this_helper": false,
+    "selected_sql_verified": false
+  },
+  "tail_assets": {
+    "timers": [],
+    "vitals": [],
+    "pet_wire_changes": [],
+    "elapsed_seconds": 1.7384947919845581
+  },
+  "fresh_mapping": {
+    "timers": [
+      {
+        "group": "pocket",
+        "slot": "0",
+        "initial": 2121136,
+        "previous": 2121136,
+        "current": 2120479
+      },
+      {
+        "group": "pocket",
+        "slot": "3",
+        "initial": 825137,
+        "previous": 825137,
+        "current": 824480
+      },
+      {
+        "group": "pocket",
+        "slot": "4",
+        "initial": 825137,
+        "previous": 825137,
+        "current": 824480
+      },
+      {
+        "group": "pocket",
+        "slot": "7",
+        "initial": 2121137,
+        "previous": 2121137,
+        "current": 2120480
+      },
+      {
+        "group": "pocket",
+        "slot": "8",
+        "initial": 738737,
+        "previous": 738737,
+        "current": 738080
+      },
+      {
+        "group": "pocket",
+        "slot": "12",
+        "initial": 2121137,
+        "previous": 2121137,
+        "current": 2120480
+      },
+      {
+        "group": "equipment",
+        "slot": "1",
+        "initial": 2576527,
+        "previous": 2576527,
+        "current": 2576524
+      },
+      {
+        "group": "equipment",
+        "slot": "3",
+        "initial": 2576601,
+        "previous": 2576601,
+        "current": 2576598
+      },
+      {
+        "group": "equipment",
+        "slot": "11",
+        "initial": 30437,
+        "previous": 30437,
+        "current": 30434
+      }
+    ],
+    "vitals": [],
+    "pet_wire_changes": [],
+    "elapsed_seconds": 657.0775892920494
+  },
+  "preimages": [
+    {
+      "stage": "arm_/api/shop/open",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.5339328331947326
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false
+      }
+    },
+    {
+      "stage": "dispatch_/api/shop/open",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.6496057500839233
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false
+      }
+    },
+    {
+      "stage": "arm_/api/shop/close",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.1606182503700255
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false
+      }
+    },
+    {
+      "stage": "dispatch_/api/shop/close",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.2843587503433227
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false
+      }
+    },
+    {
+      "stage": "arm_/api/shop/open",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.8261965003013612
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false
+      }
+    },
+    {
+      "stage": "dispatch_/api/shop/open",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 1.9491587080955506
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false
+      }
+    },
+    {
+      "stage": "arm_/api/shop/buy",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.6988836250305175
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false
+      }
+    },
+    {
+      "stage": "dispatch_/api/shop/buy",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [],
+        "request_ids": [],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.8674696249961853
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false
+      }
+    },
+    {
+      "stage": "arm_/api/shop/close",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "b89bd8c2-1993-44ff-b654-e396851a4190"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.5273645000457763
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.537996375083924
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 5.6512907500267024
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false
+      }
+    },
+    {
+      "stage": "dispatch_/api/shop/close",
+      "proof": {
+        "mode": "acquisition",
+        "receipts": [
+          "purchase"
+        ],
+        "request_ids": [
+          "b89bd8c2-1993-44ff-b654-e396851a4190"
+        ],
+        "observations": [
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 0.0
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 3.5273645000457763
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 4.537996375083924
+          },
+          {
+            "timers": [],
+            "vitals": [],
+            "pet_wire_changes": [],
+            "elapsed_seconds": 5.83305999994278
+          }
+        ],
+        "raw_rx_sse_verified_by_this_helper": false,
+        "selected_sql_verified": false
+      }
+    }
+  ],
+  "source_count": 570,
+  "execution_commit": "aced439a0788013d56489ee01a514b1a50fe11e5",
+  "loaded_commit": "0e735bebb7d0582b368fb73e17f9586eed5b03f7",
+  "prepared_before": {
+    "epoch": 799,
+    "map": "057",
+    "cell": [
+      94,
+      107
+    ],
+    "gold": 4169082335,
+    "target201": {
+      "slot": 19,
+      "item": 201,
+      "count": 1,
+      "option": 0,
+      "option_level": 0,
+      "duration": 0,
+      "synergy": 0,
+      "synergy_level": 0
+    },
+    "source876": {
+      "slot": 15,
+      "item": 876,
+      "count": 10,
+      "option": 0,
+      "option_level": 0,
+      "duration": 0,
+      "synergy": 0,
+      "synergy_level": 0
+    },
+    "owner14stats": [
+      0,
+      1116,
+      907,
+      716,
+      705,
+      153,
+      83,
+      235,
+      239,
+      0,
+      39543,
+      915,
+      39543,
+      915
+    ],
+    "skill_points": 80,
+    "quests": {
+      "169": 1
+    }
+  },
+  "limitations": [
+    "Only acquisition accepted; no876 application yet.",
+    "Capture has no outbound9D raw: actual HTTP plus send157 counter;85 is RX, not command ACK identity.",
+    "Model replay seq1/2 derived relative ordering only, not original RX sequence.",
+    "No selectedSQL/durable persistence/global vital rollback resolution.",
+    "Auth/close based on archived trusted state and approved metadata, not live revisit."
+  ]
+}

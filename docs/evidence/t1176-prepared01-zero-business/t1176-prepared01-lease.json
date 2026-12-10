@@ -1,0 +1,40 @@
+{
+  "owner": "root",
+  "status": "released",
+  "character": "arlen1707",
+  "slot": 0,
+  "phase": "refined",
+  "mode": "prepared",
+  "purpose": "T1176 prepared slot0 from reviewed057 return; no scroll/gate replay; only201 or876",
+  "max_logins": 1,
+  "max_moves": 0,
+  "max_gp": 0,
+  "max_return": 0,
+  "max_buy": 0,
+  "max_enchant": 1,
+  "max_resync": 1,
+  "max_seconds": 600,
+  "source_commit": "d94cd552c354ea5bf8affb70e425bb4b830ca11f",
+  "script_sha256": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37",
+  "wrapper_sha256": "ca7edbbf451f89019696d9abaa24bfd676f7fffe324c71fdb356d533818f52e3",
+  "runtime_sha256": "c3de9b6b4bbb70d1df0735a7d53b6ab209a7386857d8b0d80eab1563aa6c4120",
+  "issued_at_utc": "2026-12-10T03:15:39.785861+00:00",
+  "expires_at_utc": "2026-12-10T03:25:39.785861+00:00",
+  "before_offline_epoch": 800,
+  "before_last_close": {
+    "epoch": 799,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "gateway_pid": 3513,
+  "expected_end": "One finite phase, full actual evidence, own normal close; never repeat uncertain transaction",
+  "normal_close_verified": true,
+  "offline_epoch": 802,
+  "report_sha256": "6cfd80b116059c5ab368cc56cd1c90969d96ac8ffbd038051ab337d391012999",
+  "raw_sha256": "8a44de0bd8a4379e84ced0174f082b8d300b64e2292183a59b14ea79e7e8eb83",
+  "ended_utc": "2026-12-10T03:16:01.649395+00:00"
+}
