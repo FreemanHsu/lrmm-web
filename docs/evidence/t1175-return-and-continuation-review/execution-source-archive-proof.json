@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "archive_sha256": "c4e10759a5e391fb47cd7d0323a9340d8cd2036a2b31240fdb4bc90e39212c76",
+  "members": 567,
+  "report_sha256": "ea6cf20579899122d0b54568a023d1541d72871698010fc29953c162ded85c3f",
+  "all_match_original_source_sha256": true,
+  "current_disk_not_required": true
+}

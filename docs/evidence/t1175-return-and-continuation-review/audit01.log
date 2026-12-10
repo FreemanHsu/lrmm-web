@@ -1,0 +1,70 @@
+{
+  "status": "verified_return_only_original_flow_failed",
+  "report_sha256": "ea6cf20579899122d0b54568a023d1541d72871698010fc29953c162ded85c3f",
+  "raw_sha256": "e149c7ff7b3f1159b5a37412213c312a16b3a3069ae2901ff3fa482134c5d92a",
+  "time_guard": {
+    "before": 2297357762.202125,
+    "recorded_root_dispatch": 2297357988.152916,
+    "after": 2297360349.722666,
+    "witness_is_derived_not_saved_snapshot": true
+  },
+  "continuation": {
+    "epoch": 797,
+    "map": "057",
+    "cell": [
+      94,
+      107
+    ],
+    "gold": 4169084835,
+    "return_scroll": {
+      "slot": 1,
+      "item": 8593,
+      "count": 93,
+      "option": 0,
+      "option_level": 0,
+      "duration": 0,
+      "synergy": 0,
+      "synergy_level": 0
+    },
+    "source876": {
+      "slot": 15,
+      "item": 876,
+      "count": 10,
+      "option": 0,
+      "option_level": 0,
+      "duration": 0,
+      "synergy": 0,
+      "synergy_level": 0
+    },
+    "ordinary201_present": false,
+    "ordinary5910_present": false,
+    "pets": 8,
+    "owner_stats": [
+      0,
+      1116,
+      907,
+      716,
+      705,
+      153,
+      83,
+      235,
+      239,
+      0,
+      39543,
+      915,
+      39543,
+      915
+    ],
+    "pending": null
+  },
+  "source_binding": {
+    "execution_commit": "6b4f550b34394a6c5755f1c12b25eae9559b62f1",
+    "source_count": 567,
+    "loaded_commit": "0e735bebb7d0582b368fb73e17f9586eed5b03f7",
+    "loaded_source_count": 212,
+    "runtime_sha256": "6f2dc135bfed86b49b11e35134713308ac315db45885893af3f838ad8f5cbf77",
+    "lease_snapshot_sha256": "18d3df635d6be18a9480fdc544dd0e159881d3540e82caa35c1188e009ef8554",
+    "lease_snapshot_status": "active"
+  }
+}
+checks 31

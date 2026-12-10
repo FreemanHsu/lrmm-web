@@ -1,0 +1,50 @@
+{
+  "t1170-acquire01-lease-active.json": {
+    "bytes": 1000,
+    "sha256": "18d3df635d6be18a9480fdc544dd0e159881d3540e82caa35c1188e009ef8554"
+  },
+  "execution-source.tar.gz": {
+    "bytes": 6826545,
+    "sha256": "c4e10759a5e391fb47cd7d0323a9340d8cd2036a2b31240fdb4bc90e39212c76"
+  },
+  "t1170-acquire01-offline-after.json": {
+    "bytes": 83490,
+    "sha256": "0ca3201e3272e7f5911950db5af354b07e6c884aa602ca413db9bc252e899c5b"
+  },
+  "t1170-acquire01-lease.json": {
+    "bytes": 1281,
+    "sha256": "6179f759bf02d21b54a590814b1a12b6a9a39abad58a7184536863e0dde707f0"
+  },
+  "t1170-acquire01-runtime.json": {
+    "bytes": 217040,
+    "sha256": "6f2dc135bfed86b49b11e35134713308ac315db45885893af3f838ad8f5cbf77"
+  },
+  "t1170-acquire01-prepare.log": {
+    "bytes": 81,
+    "sha256": "3f7871e84430a2552d25249952de6461298909196b98b0245f63b05edf757c95"
+  },
+  "t1170-acquire01-execution.log": {
+    "bytes": 166,
+    "sha256": "e94210be554f7e3155d656f5ceefab71a0db2314f4d695a49be90124b150d1a3"
+  },
+  "t1170_root_runner01.py": {
+    "bytes": 24011,
+    "sha256": "ca3a1bb6b75aeb7ab965621d36df93a10ee34ffac288a21f56781c0662924bcd"
+  },
+  "actual/report.json": {
+    "bytes": 7752968,
+    "sha256": "ea6cf20579899122d0b54568a023d1541d72871698010fc29953c162ded85c3f"
+  },
+  "actual/root-return-prefix-audit.json": {
+    "bytes": 151399,
+    "sha256": "f138ac61f3d59ab754e4a9c437b7870b9a401b88c2153b1afd0769cfbabaa542"
+  },
+  "actual/packets.ndjson": {
+    "bytes": 13408,
+    "sha256": "e149c7ff7b3f1159b5a37412213c312a16b3a3069ae2901ff3fa482134c5d92a"
+  },
+  "actual/refined_return_preview.png": {
+    "bytes": 2007591,
+    "sha256": "f44d94dc99650dca26447dcd321c7fc57680466afca78ca441dc23f0cf6391b3"
+  }
+}

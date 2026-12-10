@@ -1,0 +1,19 @@
+{
+  "source": "/Users/jun/Repos/lrmm-web/var/t1170-acquire01/report.json",
+  "report_sha256": "ea6cf20579899122d0b54568a023d1541d72871698010fc29953c162ded85c3f",
+  "raw_sha256": "e149c7ff7b3f1159b5a37412213c312a16b3a3069ae2901ff3fa482134c5d92a",
+  "failure": {
+    "type": "AssertionError",
+    "message": "Partial transaction snapshot cannot normalize"
+  },
+  "initial_ms": 2297356680.349625,
+  "before_ms": 2297357762.202125,
+  "after_ms": 2297360349.722666,
+  "root_observation_ms_derived_from_recorded_elapsed": {
+    "fresh": 2297356680.349625,
+    "cancelled": 2297357545.37625,
+    "arm_/api/inventory/use-return-scroll": 2297357862.162708,
+    "dispatch_/api/inventory/use-return-scroll": 2297357988.152916
+  },
+  "note": "Root arm/dispatch full snapshots were not serialized; only their observed clock/unchanged asset evidence was saved. Unit copies actual-compatible before into explicitly synthetic snapshots at these recorded times."
+}

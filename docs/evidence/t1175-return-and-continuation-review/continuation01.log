@@ -1,0 +1,107 @@
+{
+  "status": "passed",
+  "wrapper_sha256": "ca7edbbf451f89019696d9abaa24bfd676f7fffe324c71fdb356d533818f52e3",
+  "checks": [
+    {
+      "case": "actual failed797 -> fresh799 synthetic counters/timers/packetlocal96",
+      "result": "accepted"
+    },
+    {
+      "case": "wrong_map",
+      "rejected": "Reviewed057 continuation only"
+    },
+    {
+      "case": "gold",
+      "rejected": "Unclassified protected asset difference; root review required"
+    },
+    {
+      "case": "other_item",
+      "rejected": "Unclassified protected asset difference; root review required"
+    },
+    {
+      "case": "pet_raw92",
+      "rejected": "Pet raw change outside cross-entry packet-local96..99; root review required"
+    },
+    {
+      "case": "timer_excess",
+      "rejected": "Unknown or unbounded item timer"
+    },
+    {
+      "case": "source876",
+      "rejected": "Unclassified protected asset difference; root review required"
+    },
+    {
+      "case": "scroll_replayed",
+      "rejected": "Unclassified protected asset difference; root review required"
+    },
+    {
+      "case": "report_sha256",
+      "rejected": "Reviewed057 continuation only"
+    },
+    {
+      "case": "audit_sha256",
+      "rejected": "Reviewed057 continuation only"
+    },
+    {
+      "case": "actual failed prefix/audit/exact offline798",
+      "result": "accepted"
+    },
+    {
+      "case": "changed offline predecessor",
+      "rejected": "Continuation must follow exact own normal close"
+    },
+    {
+      "case": "acquire forbids /api/inventory/use-return-scroll",
+      "rejected": "Finite action scope/exactly once"
+    },
+    {
+      "case": "acquire forbids /api/npc/select",
+      "rejected": "Finite action scope/exactly once"
+    },
+    {
+      "case": "acquire forbids /api/npc/open",
+      "rejected": "Finite action scope/exactly once"
+    },
+    {
+      "case": "acquire forbids /api/inventory/enchant",
+      "rejected": "Finite action scope/exactly once"
+    },
+    {
+      "case": "acquire forbids /api/resync",
+      "rejected": "Finite action scope/exactly once"
+    },
+    {
+      "case": "12th057move",
+      "result": "accepted"
+    },
+    {
+      "case": "13thmove",
+      "rejected": "Finite action scope/exactly once"
+    },
+    {
+      "case": "003gate move",
+      "rejected": "map rejected"
+    },
+    {
+      "case": "expired lease",
+      "rejected": "Expired/uncertain; close only"
+    },
+    {
+      "case": "exact continuation budget",
+      "result": "accepted"
+    },
+    {
+      "case": "arm/dispatch independent full snapshots",
+      "result": "accepted"
+    }
+  ],
+  "original_report_sha256": "ea6cf20579899122d0b54568a023d1541d72871698010fc29953c162ded85c3f",
+  "original_report_status": "failed",
+  "bounds": [
+    "AST actual wrapper branches only; no wrapper main/import, auth/network/process/browser",
+    "Fresh entry synthetic from real797 final snapshot through actual PetView/asset helper",
+    "Unchanged owned authentication/cleanup covered by originalT1171 finite review; not rerun",
+    "No claim actual acquisition/purchase/enchant completed"
+  ]
+}
+{"status": "passed", "archive_sha256": "c4e10759a5e391fb47cd7d0323a9340d8cd2036a2b31240fdb4bc90e39212c76", "members": 567, "report_sha256": "ea6cf20579899122d0b54568a023d1541d72871698010fc29953c162ded85c3f", "all_match_original_source_sha256": true, "current_disk_not_required": true}
