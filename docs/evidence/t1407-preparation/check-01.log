@@ -1,0 +1,38 @@
+{
+  "t1397": {
+    "clean": true,
+    "head": "6ff3c69c2f2176d7ad07da161162e2e59053e217",
+    "patch_bytes_equal": true,
+    "counts": {
+      "tracked_inherited": 92,
+      "unique_archived": 11,
+      "cache_excluded": 0
+    },
+    "blockers": [],
+    "ignored_noncache_outside_var": []
+  },
+  "t1398": {
+    "clean": true,
+    "head": "58d5302c0b4b1c44302ce2f69ffebfbf963625ba",
+    "patch_bytes_equal": true,
+    "counts": {
+      "tracked_inherited": 92,
+      "unique_archived": 15,
+      "cache_excluded": 0
+    },
+    "blockers": [],
+    "ignored_noncache_outside_var": []
+  },
+  "t1399": {
+    "clean": true,
+    "head": "1d9e4e5ac6dd0dd4b7a6dff6fac101042cd95fdf",
+    "patch_bytes_equal": true,
+    "counts": {
+      "tracked_inherited": 92,
+      "unique_archived": 11,
+      "cache_excluded": 0
+    },
+    "blockers": [],
+    "ignored_noncache_outside_var": []
+  }
+}

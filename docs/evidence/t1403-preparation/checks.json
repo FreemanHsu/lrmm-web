@@ -1,0 +1,137 @@
+{
+  "scope": "offline repository evidence and synthetic pure model, no actual learning7",
+  "historical_epoch": 856,
+  "historical": {
+    "map": "111",
+    "name": "1707120702",
+    "type": 0,
+    "level": 20,
+    "gold": 7982724,
+    "color": 23017,
+    "skill_points": 8,
+    "skills": [
+      {
+        "skill": 1,
+        "level": 2,
+        "allocated_sp": 8
+      },
+      {
+        "skill": 2,
+        "level": 1,
+        "allocated_sp": 3
+      },
+      {
+        "skill": 3,
+        "level": 0,
+        "allocated_sp": 0
+      },
+      {
+        "skill": 4,
+        "level": 0,
+        "allocated_sp": 0
+      },
+      {
+        "skill": 8,
+        "level": 0,
+        "allocated_sp": 0
+      }
+    ],
+    "return_scroll": {
+      "slot": 1,
+      "item": 8593,
+      "count": 98,
+      "option": 0,
+      "option_level": 0,
+      "duration": 0,
+      "synergy": 0,
+      "synergy_level": 0
+    },
+    "pets": 6
+  },
+  "original": {
+    "skill": 7,
+    "name": "遮蔽术",
+    "path": [
+      1,
+      53,
+      72,
+      88,
+      121
+    ],
+    "configuration": {
+      "skillIndex": 7,
+      "rquireUpdateType": 0,
+      "learningGold": 4000,
+      "learningSP": 0
+    }
+  },
+  "profile": {
+    "skill": 7,
+    "prerequisite_group": 0,
+    "learning_gold": 4000,
+    "learning_sp": 0
+  },
+  "path": [
+    1,
+    53,
+    72,
+    88,
+    121
+  ],
+  "current_configuration_observed_at": "2026-12-08T12:42:50.172987+00:00",
+  "synthetic": {
+    "public": {
+      "kind": "learn_skill",
+      "request_id": "synthetic7",
+      "skill": 7,
+      "expected": {
+        "gold": 7982724,
+        "skill_points": 8,
+        "skills": [
+          {
+            "skill": 1,
+            "level": 2,
+            "allocated_sp": 8
+          },
+          {
+            "skill": 2,
+            "level": 1,
+            "allocated_sp": 3
+          },
+          {
+            "skill": 3,
+            "level": 0,
+            "allocated_sp": 0
+          },
+          {
+            "skill": 4,
+            "level": 0,
+            "allocated_sp": 0
+          },
+          {
+            "skill": 8,
+            "level": 0,
+            "allocated_sp": 0
+          }
+        ]
+      },
+      "status": "confirmed",
+      "observed": {
+        "gold": 7978724,
+        "skill_points": 8,
+        "skill": {
+          "skill": 7,
+          "level": 0,
+          "allocated_sp": 0
+        }
+      }
+    },
+    "packets": [
+      "460800",
+      "bee4be7900",
+      "490700000000000000"
+    ],
+    "example_instance6_choice201": "a60600c900"
+  },
+  "qualification": "economic/unlearned prerequisites met in historical856; current map111 lacks NPC267/map057, fresh required; future808 changes are not predicted"
+}
