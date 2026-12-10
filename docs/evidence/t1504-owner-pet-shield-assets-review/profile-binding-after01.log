@@ -1,0 +1,74 @@
+[
+  {
+    "driver": [
+      7,
+      5
+    ],
+    "guard": [
+      2,
+      7
+    ],
+    "result": "mismatch_rejected_before_host",
+    "DOM_actions": 0,
+    "POSTs": 0
+  },
+  {
+    "driver": [
+      2,
+      7
+    ],
+    "guard": [
+      7,
+      5
+    ],
+    "result": "mismatch_rejected_before_host",
+    "DOM_actions": 0,
+    "POSTs": 0
+  },
+  {
+    "driver": [
+      7,
+      5
+    ],
+    "guard": [
+      7,
+      5
+    ],
+    "result": "matched_gate_accepted_stopped_before_host",
+    "DOM_actions": 0,
+    "POSTs": 0
+  },
+  {
+    "driver": [
+      2,
+      7
+    ],
+    "guard": [
+      2,
+      7
+    ],
+    "result": "matched_gate_accepted_stopped_before_host",
+    "DOM_actions": 0,
+    "POSTs": 0
+  },
+  {
+    "driver": [
+      2,
+      7
+    ],
+    "guard": "original_T1475_without_profile",
+    "result": "legacy_default_accepted_stopped_before_host",
+    "DOM_actions": 0,
+    "POSTs": 0
+  },
+  {
+    "driver": [
+      7,
+      5
+    ],
+    "guard": "original_T1475_without_profile",
+    "result": "legacy_new7_rejected_before_host",
+    "DOM_actions": 0,
+    "POSTs": 0
+  }
+]

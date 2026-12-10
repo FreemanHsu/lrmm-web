@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "old_cases": 18,
+  "new_cases": 9,
+  "total": 27,
+  "real_standalone_MRO": true,
+  "real_connection": true,
+  "synthetic_writer_identity": true,
+  "private_sender_keyword_adapter": true,
+  "no_network": true
+}

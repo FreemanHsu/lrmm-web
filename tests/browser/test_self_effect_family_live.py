@@ -1382,8 +1382,15 @@ def owner_pet_positive_http_budget(requests, *, cast=False, final=False):
     if final: require(requests[-1]['body'] == {}, 'Normal empty logout body')
 
 
-def owner_pet_positive_target(state):
-    from owner_pet_positive_intent import PROFILE as owned_profile
+def owner_pet_positive_driver_profile(skill=2, level=7):
+    from owner_pet_positive_intent import owner_pet_positive_profile
+    value=owner_pet_positive_profile(skill,level)
+    require(value is not None,'Only reviewed owner2/lv7 or owner7/lv5 own-pet mode')
+    return value
+
+
+def owner_pet_positive_target(state, *, skill=2, level=7):
+    owned_profile=owner_pet_positive_driver_profile(skill,level)
     from test_pet_target_live import origin_bytes
     w = state.get('world') or {}; p = w.get('player') or {}
     require(state.get('phase') == 'online' and state.get('ready') is True
@@ -1398,10 +1405,16 @@ def owner_pet_positive_target(state):
     require(all(w.get(k) is True for k in ('pets_snapshot_complete', 'skills_snapshot_complete',
             'quests_snapshot_complete', 'synthesis_techniques_complete')) and len(w['pets']) == 8,
             'Complete eight-pet and asset sections required')
-    require(owner_pet_positive_equal(state.get('owner_pet_positive_capability'), owned_profile),
-            'Exact trusted current owner2/7 own-pet capability required')
-    require([r for r in w['skills'] if r['skill'] == 2] == [dict(skill=2, level=7, allocated_sp=60)],
-            'Exact already learned2/7; no learning or allocation')
+    if 'owner_pet_positive_capabilities' in state:
+        values=state['owner_pet_positive_capabilities'];allowed=[owner_pet_positive_driver_profile(),owner_pet_positive_driver_profile(7,5)]
+        require(type(values)is list and len(values)<=2 and all(any(owner_pet_positive_equal(v,a)for a in allowed)for v in values)
+                and [v['skill']for v in values]==sorted(set(v['skill']for v in values)), 'Strict closed current capability collection')
+        require(any(owner_pet_positive_equal(v,owned_profile)for v in values),'Selected trusted own-pet capability required')
+    else:
+        require(skill==2 and level==7 and owner_pet_positive_equal(state.get('owner_pet_positive_capability'),owned_profile),
+                'Legacy shape supplies only original owner2/7 capability')
+    require([r for r in w['skills'] if r['skill'] == skill] == [dict(skill=skill,level=level,allocated_sp=60 if skill==2 else 50)],
+            'Exact already learned selected skill; no learning or allocation')
     require(type(p.get('stats')) is list and len(p['stats']) == 14
             and all(type(v) is int and 0 <= v <= 65535 for v in p['stats'])
             and 0 < p['hp'] == p['stats'][10] <= p['max_hp'] == p['stats'][12]
@@ -1437,7 +1450,7 @@ def owner_pet_positive_target(state):
                 generation=pet['generation'], resource=543, level=200)
 
 
-def owner_pet_positive_proof(before, after, body, rows):
+def owner_pet_positive_proof(before, after, body, rows, *, skill=2, level=7):
     """Independent same-entry raw double proof; full other assets need the guard.
 
     Replay ordinals are local, never gateway RX sequence or protocol ACK IDs.
@@ -1446,8 +1459,9 @@ def owner_pet_positive_proof(before, after, body, rows):
     import uuid
     from counter_learning_assets import prefix, clock
     from owner_pet_positive_intent import OwnerPetPositive
-    target = owner_pet_positive_target(before)
-    require(owner_pet_positive_equal(owner_pet_positive_target(after),target)
+    profile=owner_pet_positive_driver_profile(skill,level)
+    target = owner_pet_positive_target(before,skill=skill,level=level)
+    require(owner_pet_positive_equal(owner_pet_positive_target(after,skill=skill,level=level),target)
             and after['epoch'] == before['epoch'] and after['retry'] == before['retry']
             and 0 <= clock(after['bridge_ms'])-clock(before['bridge_ms']) <= 180000,
             'Same owner/target generation and bounded actual interval required')
@@ -1455,10 +1469,10 @@ def owner_pet_positive_proof(before, after, body, rows):
     rid = body['request_id']; require(type(rid) is str and str(uuid.UUID(rid)) == rid, 'Canonical request UUID')
     mp = before['world']['player']['stats'][11]
     require(owner_pet_positive_equal(body, dict(epoch=before['epoch'],request_id=rid,
-            expected=dict(skill=2,level=7,mp=mp),target=target)), 'Actual request bound to complete preimage')
+            expected=dict(skill=skill,level=level,mp=mp),target=target)), 'Actual request bound to complete preimage')
     old = prefix(before,rows); selected = prefix(after,rows)
     require(owner_pet_positive_equal(selected[:len(old)],old), 'Previously captured RX prefix changed')
-    operation = OwnerPetPositive(rid,target,0,mp=mp,max_mp=before['world']['player']['stats'][13])
+    operation = OwnerPetPositive(rid,target,0,mp=mp,max_mp=before['world']['player']['stats'][13],skill=skill,level=level)
     role = deepcopy(before['world']['player']); deltas=[]; alarms=[]
     interval = [r for r in selected if r['received_ms'] > before['bridge_ms']]
     for ordinal,row in enumerate(interval,1):
@@ -1477,8 +1491,8 @@ def owner_pet_positive_proof(before, after, body, rows):
                     and prior[10] <= values[10] <= values[12], 'Owner nonvitals or HP changed unexpectedly')
             decreased = values[11] < prior[11]
             if decreased:
-                require(prior[11]-values[11] == 60 and not any(d['debit'] for d in deltas),
-                        'Only one adjacent owner60MP debit')
+                require(prior[11]-values[11] == profile['mp_cost'] and not any(d['debit'] for d in deltas),
+                        'Only one adjacent selected owner MP debit')
             require(0 <= values[11] <= values[13], 'Owner MP exceeds actual maximum')
             operation.observe_stats(dict(enumerate(values)),ordinal)
             role['stats']=values;role['hp']=values[10]
@@ -1487,7 +1501,7 @@ def owner_pet_positive_proof(before, after, body, rows):
         elif b[0] == 0x99:
             parsed = skill_alarm(b)
             require(not alarms and owner_pet_positive_equal(parsed,dict(caster_kind=3,target_kind=0,
-                    target_id=target['id'],skill=2,raw_result=1)), 'Unique matching successful99 required')
+                    target_id=target['id'],skill=skill,raw_result=1)), 'Unique matching successful99 required')
             operation.observe_alarm(parsed,ordinal)
             alarms.append(dict(replay_sequence=ordinal,raw=deepcopy(row),parsed=parsed))
         else:
@@ -1506,16 +1520,20 @@ def owner_pet_positive_proof(before, after, body, rows):
                 raw=dict(owner_deltas=deltas,success99=alarms,sequence_kind='local_replay_only',effect_observed=False))
 
 
-def run_owner_pet_positive(x, raw, *, assets):
+def run_owner_pet_positive(x, raw, *, assets, skill=2, level=7):
     """Root has already selected/adopted slot0. Return final; root owns close.
 
     REQUIRED dependency: independently reviewed full same-entry asset guard.
     No default guard, historical866 bridge, login, resync, close or CLI here.
     """
     import time
+    profile=owner_pet_positive_driver_profile(skill,level)
     from dye807_assets import command_writes, heartbeat_count, heartbeat_progress
     require(assets is not None and callable(getattr(assets,'observe',None))
             and callable(getattr(assets,'cast_proof',None)), 'Reviewed complete asset guard required before all actions')
+    require(owner_pet_positive_equal(getattr(assets,'profile',None),profile)
+            or (skill==2 and level==7 and not hasattr(assets,'profile')),
+            'Selected skill must match the complete asset guard before any UI action')
     require(not getattr(x,'_owner_pet_positive_mode_started',False), 'Owner-pet mode cannot be replayed')
     x._owner_pet_positive_mode_started=True
     require(type(x.report.get('raw_offset')) is int and x.report['raw_offset'] >= 0,
@@ -1524,7 +1542,7 @@ def run_owner_pet_positive(x, raw, *, assets):
     def remaining():
         left=180-(time.monotonic()-started);require(left>0,'One-shot180s mode budget exhausted');return left
     def wait_ui(expr,**kwargs):return p.wait_for_function(expr,timeout=min(15000,remaining()*1000),**kwargs)
-    first=x.snapshot('owner_pet_positive_fresh');entry=first['epoch'];target=owner_pet_positive_target(first)
+    first=x.snapshot('owner_pet_positive_fresh');entry=first['epoch'];target=owner_pet_positive_target(first,skill=skill,level=level)
     counts=command_writes(first);heartbeat_count(first,limit=7)
     require(counts=={'zone:send:100':1,'zone:send:105':1},'Fresh entry must have no business writes')
     previous=first
@@ -1533,7 +1551,7 @@ def run_owner_pet_positive(x, raw, *, assets):
         remaining();require(not x.report['errors'],'Browser/guard error; no continuation')
         owner_pet_positive_http_budget(x.report['requests'],cast=cast)
         require(state['epoch']==entry and state['retry']==first['retry']
-                and owner_pet_positive_equal(owner_pet_positive_target(state),target), 'No unexpected recovery/target change')
+                and owner_pet_positive_equal(owner_pet_positive_target(state,skill=skill,level=level),target), 'No unexpected recovery/target change')
         expected=dict(counts)
         if cast:expected['zone:send:152']=1
         require(command_writes(state)==expected,'Only one actual98 permitted')
@@ -1546,6 +1564,7 @@ def run_owner_pet_positive(x, raw, *, assets):
         previous=deepcopy(state);return state
     check(first)
     x.panel('skills');wait_ui('() => !!window.ownerPetPositiveUI')
+    if skill!=2:p.locator('#owner-pet-positive-skill').select_option(str(skill))
     p.locator('#owner-pet-positive-target').select_option('0')
     p.locator('#owner-pet-positive-select').click();x.shot('owner-pet-positive-preview')
     posts=len(x.report['requests']);p.locator('#owner-pet-positive-cancel').click()
@@ -1553,8 +1572,8 @@ def run_owner_pet_positive(x, raw, *, assets):
     check(x.snapshot('owner_pet_positive_cancelled'));x.report['owner_pet_positive_cancel_zero_POST']=True
     p.locator('#owner-pet-positive-select').click()
     before=check(x.snapshot('owner_pet_positive_before_cast'));mp=before['world']['player']['stats'][11]
-    require(mp>=60,'Current ownerMP cannot fund60; no retry')
-    body=dict(epoch=entry,expected=dict(skill=2,level=7,mp=mp),target=target)
+    require(mp>=profile['mp_cost'],'Current ownerMP cannot fund selected cost; no retry')
+    body=dict(epoch=entry,expected=dict(skill=skill,level=level,mp=mp),target=target)
     wait_ui('() => !document.getElementById("owner-pet-positive-confirm").disabled')
     x.click('#owner-pet-positive-confirm','/api/skill/owner-pet-positive',body,fresh=True)
     cast=True;request=deepcopy(x.report['requests'][-1]['body'])
@@ -1564,7 +1583,7 @@ def run_owner_pet_positive(x, raw, *, assets):
                 and op.get('status')in('result_observed','unconfirmed','conflict'))
     result=x.wait(done,timeout=min(15,remaining()))
     x.snapshot('owner_pet_positive_result_candidate',result)  # Persist before validating.
-    proof=owner_pet_positive_proof(before,result,request,single7_rows(raw,offset))
+    proof=owner_pet_positive_proof(before,result,request,single7_rows(raw,offset),skill=skill,level=level)
     independent=assets.cast_proof(before,result,request,single7_rows(raw,offset))
     require(owner_pet_positive_equal(independent,proof),'Independent full receipt proof differs')
     assets.cast=deepcopy(proof)
@@ -1572,7 +1591,7 @@ def run_owner_pet_positive(x, raw, *, assets):
     wait_ui('id => window.ownerPetPositiveUI.operation?.request_id===id && window.ownerPetPositiveUI.operation.status==="result_observed"',arg=request['request_id'])
     x.shot('owner-pet-positive-result-observed')
     final=check(x.snapshot('owner_pet_positive_before_root_close'))
-    x.report.update(owner_pet_positive_observed=True,owner_pet_positive_effect_verified=False,
+    x.report.update(owner_pet_positive_profile=deepcopy(profile),owner_pet_positive_observed=True,owner_pet_positive_effect_verified=False,
                     owner_pet_positive_persistence_verified=False)
     x.save();return final
 

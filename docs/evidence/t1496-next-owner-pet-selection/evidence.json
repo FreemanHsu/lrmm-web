@@ -1,0 +1,124 @@
+{
+  "status": "bounded_candidate_dependencies_verified_not_live_permission",
+  "recommended": "owner_skill7_level5_to_existing_own_active_pet",
+  "current_configuration_source": {
+    "sha256": "802a92c73ea13eda63fe54f83ef273e8c39d05dd66b53b7b4e3bd440d968c9bb",
+    "row": [
+      7,
+      5,
+      50,
+      8,
+      0,
+      50,
+      6500,
+      7000,
+      7,
+      0,
+      1,
+      5,
+      0,
+      8,
+      116,
+      49,
+      49,
+      49,
+      49,
+      49,
+      49,
+      48,
+      8,
+      116,
+      49,
+      49,
+      49,
+      49,
+      49,
+      49,
+      48,
+      1,
+      1
+    ],
+    "scope": "existing trusted T697 historical current query; not a new SQL or server-memory check"
+  },
+  "original_profile": {
+    "skill_data": {
+      "skill_index": 7,
+      "level": 5,
+      "consumedMp": 50,
+      "maxTargetDistance": 8,
+      "targetRange": 0,
+      "requireSP": 50,
+      "continuityTime": 6500,
+      "coolTime": 7000
+    },
+    "skill_property": {
+      "skillIndex": 7,
+      "targetRangeClass": 0,
+      "positiveEffect": 1,
+      "effectIndex": 5,
+      "effectingStat": 0,
+      "targetClass": "t1111110",
+      "pkTargetClass": "t1111110"
+    }
+  },
+  "historical_sample": {
+    "source": "var/t1477-cast01/report.json",
+    "epoch": 880,
+    "map": "057",
+    "character": "arlen1707",
+    "skill": {
+      "skill": 7,
+      "level": 5,
+      "allocated_sp": 50
+    },
+    "owner_mp": 915,
+    "active0": {
+      "resource": 543,
+      "level": 200,
+      "slot": 0
+    },
+    "not_fresh_authorization": true
+  },
+  "source_sha256": {
+    "docs/FEATURES.md": "35113e6c508794e92d48a7b0909b637ea2e6a3eadc46da2fd76d8c7e21eb61f4",
+    "docs/CONTRACTS.md": "80aaca7288d1863b02d42f3c62d6915c5800db14420051ba73c2f6ed9927025a",
+    "docs/CURRENT.md": "9f52e34c9340f531ba59568502c87ca363373d3db948e2242cfd611268e37eb6",
+    "var/t1465/REVIEW.md": "a3f5ca50824374fcefcb155a3645ceef27a4395d7033f09657ce21292a8dba80",
+    "docs/tasks/T692-skill-family.md": "248a4161a6b03068a22f48f9f4d909091f356046eb47af32d2422c3acd9c8e89",
+    "docs/evidence/t692-skill-family.json": "5aeb5e90e2481d7b98d982e81d7e57df128311dbf5b5b928b07a9e1d11d70ab1",
+    "docs/evidence/t697-current-config-02.json": "802a92c73ea13eda63fe54f83ef273e8c39d05dd66b53b7b4e3bd440d968c9bb",
+    "gateway/skill_family_profiles.py": "a3f0dc54b67811d93dafda1c53f1cd8dead6fcfdd8229ac0ac91f2a7dea53922",
+    "gateway/self_effect_profiles.py": "911145b169be579be822da8cf92a1f12f4683940a8554c56b70ada9e71315fd4",
+    "var/t1466/REVIEW.md": "fbeeecf1a51cf369975d748e01599eac9f044d693a8aedc3d0d22403644df41e",
+    "var/t1466/source-evidence.json": "9bc16f0297c909ea010f1b5752b82707263cde418ddc0d6ac2ffd5aafcc5c630",
+    "docs/tasks/T1468-owner-pet-positive-contract.md": "40ceb9b2cfe0037b30e685429f5472ef127a760582f4d5a06edcd38ee2d8dc6a",
+    "gateway/owner_pet_positive_intent.py": "4511aca3a0911e9192bf617519785c9287f3668aa0435a7cfc4081cee8805ae0",
+    "gateway/owner_pet_positive_session.py": "438e7139fdba48c30ab7697c02c46c1607c1eaf5b0c8dc87f6318e2d00f3c262",
+    "gateway/standalone.py": "4a8398841afaba65205153b64eb0f1a960bc46059729c52227fce8a971dcd187",
+    "gateway/client.py": "0a3c932d4970d356fba1102a8b5acf42462ee5f3d8a7f70a22c76d51d784dfb2",
+    "web/owner-pet-positive-ui.js": "e054cca7faed7be5de90f47f7dcfaaceb4b7c19523c32114300e0bf4baf0676f",
+    "tests/browser/test_self_effect_family_live.py": "618d874350115d29fdae145c44b4f9068f1e5cba0464b2c98deb8c680c24f66d",
+    "var/t1477-cast01/report.json": "c7648ed99e3377ba94d476f6efbf7261f9bdea5fbdd01afdc039822226f495df",
+    "docs/tasks/T1027-control-groups-contract.md": "a23941dbfda6996de4a6fc08fea471c7cfd5da5ff0e3e40f1345a0e779d400b7",
+    "docs/tasks/T1030-member-groups.md": "7f360f77f1ebc667a335e99b31d2b2ed51b3b570b9026990c7d6dba1bf4dca15",
+    "docs/evidence/t1027-control-groups/source-pins.json": "a4867a5559ce436fa1a26e2ab8e4dc6ed62d3e97d57d1ab1a5beafff4eb8580a",
+    "web/member-selection-ui.js": "d6d3c43face5af5944c4636eefbd760420f9e877d7015b358eccfa90f615d651",
+    "web/gameplay-ui.js": "f85b36d580d96990d5acd9190a0445963bc16e44ec3a24758edb97ba8132078a",
+    "gateway/gameplay.py": "35bb4291ac4787cbcac597645d9c6774b8f0654426875a04b05236395acc15fe"
+  },
+  "checks": [
+    "T697 exact SHA",
+    "unique complete33-field 7lv5 row",
+    "existing trusted profile exact",
+    "normal and PK relation2 allowed",
+    "actual880 complete learned7lv5",
+    "actual880 existing active543"
+  ],
+  "unknown": [
+    "new target path not implemented",
+    "next fresh identity/positions/MP",
+    "pet current effect/expiry/benefit",
+    "new live result/recovery",
+    "original Windows visual"
+  ]
+}

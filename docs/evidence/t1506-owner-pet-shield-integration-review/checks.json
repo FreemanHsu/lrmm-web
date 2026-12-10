@@ -1,0 +1,45 @@
+{
+  "status": "bounded_offline_integration_review_no_blocker",
+  "new_probe": {
+    "tests": 1,
+    "production_skill7_trajectories": 10,
+    "public_observations": 29,
+    "pass": true,
+    "synthetic": true
+  },
+  "existing_browser_reports": {
+    "shield01": {
+      "path": "var/t1472-owner-pet-browser-shield01/report.json",
+      "sha256": "4742bd0088d193666827f97bb8f461246ab70db0e43b6a55116d7c039d2766fd",
+      "status": "passed",
+      "checks": 16,
+      "errors": [],
+      "forbidden": [],
+      "synthetic_events": true,
+      "actual_server_receipts": false,
+      "pure_production_receipts": true,
+      "source_hashes_stable": true,
+      "reviewed_source_overlap": 5,
+      "reviewed_source_mismatches": {}
+    },
+    "shield-old201": {
+      "path": "var/t1472-owner-pet-browser-shield-old201/report.json",
+      "sha256": "e41ab4e5d4f834f89bdf45142604268b86d06e8c1bf00029be5519975f20a4cf",
+      "status": "passed",
+      "checks": 14,
+      "errors": [],
+      "forbidden": [],
+      "synthetic_events": true,
+      "actual_server_receipts": false,
+      "pure_production_receipts": true,
+      "source_hashes_stable": true,
+      "reviewed_source_overlap": 5,
+      "reviewed_source_mismatches": {}
+    }
+  },
+  "configuration_sha_verified": true,
+  "blockers": [],
+  "nonblocking": [
+    "world-player.js:808 shared busy message still says 强击 for either skill"
+  ]
+}

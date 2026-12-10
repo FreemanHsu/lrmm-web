@@ -1,0 +1,25 @@
+{
+  "task": "T1502",
+  "common_baseline": "33f45024",
+  "status": "offline_candidate_17_groups_passed",
+  "inputs": {
+    "docs/tasks/T1499-owner-pet-shield-contract.md": "90621f9d4789af769d0d0614afc2423479d313e8ec083603e30d30520d651b0d",
+    "docs/tasks/T1468-owner-pet-positive-contract.md": "40ceb9b2cfe0037b30e685429f5472ef127a760582f4d5a06edcd38ee2d8dc6a",
+    "var/t1498/REVIEW.md": "0ac075c0fc6a01cd057c0e50687a3ef91807a3980fc9fe9c22e1a9a10960060a",
+    "var/t1471/model-public.json": "f345d1b7b2f895230812c96bcef3effabd5dc38ec7eb82c2ed43271eb8a07ae7",
+    "web/owner-pet-positive-ui.js": "e054cca7faed7be5de90f47f7dcfaaceb4b7c19523c32114300e0bf4baf0676f",
+    "tests/js/test_owner_pet_positive_ui.js": "63f6fa96f83fdc46e288a661fe795e370956f48ed411939899ba6b31584e43fa"
+  },
+  "outputs": {
+    "var/t1502/README.md": "ab0a9effcf3d40aa1ea8070ecf48abb6466c7b61e062721e11ab22453d705ae3",
+    "var/t1502/candidate/tests/js/test_owner_pet_positive_ui.js": "9096b797c0392ee99b9f4ebc8ad06318a1ce6938929964186ed41d0b015c531a",
+    "var/t1502/candidate/web/owner-pet-positive-ui.js": "20bfc8331cddc2e88131874f45b7bbde1ce79875d1b877aeb66f6a0bb17d5745",
+    "var/t1502/edit.py": "d4e2a2a90b3c4b6b3c3e367e68566ecab31d1c688294db8f3c325b3db5955370",
+    "var/t1502/js-02.log": "dd7257c5d18b32c1cc299e6f2661d8231789c0057396ee1fea2659d0cb2b2f22",
+    "var/t1502/js-old-01.log": "7610f565343f1272a799a6311f8c4b8c8d43aa5c9894b6b10a1014f082f98a51",
+    "var/t1502/owner-pet-shield-ui.patch": "12005908bd6e4cde1b239b90a4e68533fc5ebe09403604f399028c3d355158d8"
+  },
+  "live_actions": false,
+  "new7_receipts": "synthetic_contract_only",
+  "old2_receipts": "T1471_real_pure_model_synthetic_trajectories"
+}

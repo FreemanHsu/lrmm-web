@@ -1,0 +1,24 @@
+{
+  "base_commit": "33f4502492714e10361dbc672b87161539d7d038",
+  "read_dependencies_at_delivery": {
+    "docs/tasks/T1499-owner-pet-shield-contract.md": "90621f9d4789af769d0d0614afc2423479d313e8ec083603e30d30520d651b0d",
+    "docs/tasks/T1468-owner-pet-positive-contract.md": "40ceb9b2cfe0037b30e685429f5472ef127a760582f4d5a06edcd38ee2d8dc6a",
+    "var/t1498/REVIEW.md": "0ac075c0fc6a01cd057c0e50687a3ef91807a3980fc9fe9c22e1a9a10960060a",
+    "gateway/client.py": "3c2dab8c210f4c373b8372021ee3090f865b6a8da74d4fb171b16bdcd596bb71",
+    "gateway/standalone.py": "d25eec559c93d4957a8e1af1cb1f2aec19dae4c1e9d0a98c7fd15da16b5fd19e",
+    "gateway/owner_pet_positive_session.py": "b592d14b7fd08dc7a071c6620867ef97f153d6548bc9773ea783d0ed2fa8fbcf",
+    "gateway/pet_heal_session.py": "35d7a2c973eaf4d9d4e8879cb0cd84c5cec8d73409421f118c417f7291948105",
+    "gateway/self_evasion_session.py": "3f42f19a041ddf8e66faf445d57a7ddfb9b96e284cb7e28106f27879dea8c6b5",
+    "gateway/fireball_session.py": "9cd5db14e97cadbb2159ac0d9ff0ff939d716f43361de2ce81db71141b334d2e",
+    "gateway/pet_lifecycle.py": "e19432c35481b96d1235e93c54969a136fb76f1d5d8c9fad4b99ffbb3f3b779e",
+    "gateway/pet_summon_session.py": "e2355723b008fc10c61f27b461f98bd561fbf89f01b2e49081ed7dfd3580dfe4",
+    "tests/unit/test_owner_pet_positive_session.py": "c514d9df43e65a523a96f1b15b66fc92037599d06286f9254ecf8643b51efc38",
+    "tests/unit/test_pet_summon_session.py": "89904fd883db276e0312907906f36a47754b5e208c4ef3fc6d89bf4949b292e2",
+    "tests/unit/test_owner_pet_session.py": "a7c8f15b31782099835c284f5be27ff50637ae17fc5eaad15c674120dd07ce89",
+    "tests/unit/test_standalone.py": "a723ae390ce41a3fb201a47c020c55126a9859deb687000b0d206b197a7f55dc"
+  },
+  "frozen_test_dependency": {
+    "standalone-base.py": "4a8398841afaba65205153b64eb0f1a960bc46059729c52227fce8a971dcd187",
+    "owner_pet_positive_intent.py": "61d6427a5320e54e5c4ae2f82ed50c442f52783f8053c8928278a6f2ab391ca9"
+  }
+}

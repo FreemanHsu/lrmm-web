@@ -1,0 +1,21 @@
+{
+  "docs/tasks/T1499-owner-pet-shield-contract.md": "90621f9d4789af769d0d0614afc2423479d313e8ec083603e30d30520d651b0d",
+  "gateway/client.py": "3c2dab8c210f4c373b8372021ee3090f865b6a8da74d4fb171b16bdcd596bb71",
+  "gateway/standalone.py": "d25eec559c93d4957a8e1af1cb1f2aec19dae4c1e9d0a98c7fd15da16b5fd19e",
+  "gateway/owner_pet_positive_intent.py": "61d6427a5320e54e5c4ae2f82ed50c442f52783f8053c8928278a6f2ab391ca9",
+  "gateway/owner_pet_positive_session.py": "b592d14b7fd08dc7a071c6620867ef97f153d6548bc9773ea783d0ed2fa8fbcf",
+  "gateway/pet_heal_session.py": "35d7a2c973eaf4d9d4e8879cb0cd84c5cec8d73409421f118c417f7291948105",
+  "gateway/self_evasion_session.py": "3f42f19a041ddf8e66faf445d57a7ddfb9b96e284cb7e28106f27879dea8c6b5",
+  "gateway/self_effect_profiles.py": "911145b169be579be822da8cf92a1f12f4683940a8554c56b70ada9e71315fd4",
+  "gateway/skill_family_profiles.py": "a3f0dc54b67811d93dafda1c53f1cd8dead6fcfdd8229ac0ac91f2a7dea53922",
+  "docs/evidence/t697-current-config-02.json": "802a92c73ea13eda63fe54f83ef273e8c39d05dd66b53b7b4e3bd440d968c9bb",
+  "web/owner-pet-positive-ui.js": "20bfc8331cddc2e88131874f45b7bbde1ce79875d1b877aeb66f6a0bb17d5745",
+  "web/world-player.js": "3ef1174889cb373d10763271649f55e8ce39d34126342ebcb90bdca88e1d2d02",
+  "web/index.html": "226560cc1334fb6405caa062064d15941e84c1ac6f86153733764c6c2e61fa83",
+  "tests/unit/test_owner_pet_shield_session.py": "ad0b03cb53fd94d3922e19adf497c1db75ff3d75a9bc9102c0e725a7b1241a60",
+  "tests/unit/test_owner_pet_positive_integration.py": "7e660945c21953a30bacb97efda572d6c8c696500aa8db400d972c33b4cd38a9",
+  "tests/js/test_owner_pet_positive_ui.js": "9096b797c0392ee99b9f4ebc8ad06318a1ce6938929964186ed41d0b015c531a",
+  "tests/browser/test_owner_pet_positive_offline.py": "ef0d4eb921cf01993c7e54c64a6c19b8877898ffce7d21ce1adf6c8e3a251490",
+  "tests/browser/test_self_effect_family_live.py": "6c0cf2e22dcb52dd6588fe4dd3c2b463e3c818a5c700eb4129f58f64c57bee67",
+  "tests/browser/owner_pet_positive_assets.py": "636b058d3f5d0e847e50927b974d5d6e01775bf332b705ecf9c407b0cbd315db"
+}

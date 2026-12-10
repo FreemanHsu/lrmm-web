@@ -1,4 +1,4 @@
-"""Fixed owner2/lv7 -> own active pet; shared owner skill reservation.
+"""Fixed owner2/lv7 or owner7/lv5 -> own active pet; shared owner reservation.
 
 The host wires the private sender and successful owner-pet before/after hook,
 then calls continuity after each packet. No pet effect state is inferred.
@@ -9,7 +9,8 @@ import re
 
 from bridge import now
 from client import ProtocolError
-from owner_pet_positive_intent import OwnerPetPositive, PROFILE
+from owner_pet_positive_intent import (OwnerPetPositive, PROFILE,
+                                       owner_pet_positive_profile)
 from pet_control import parse_pet_control
 from pet_heal_session import PetHealSession
 from pet_lifecycle import PetLifecycle
@@ -35,6 +36,30 @@ class OwnerPetPositiveSession(PetHealSession):
     def owner_pet_positive_capability_view(self):
         value = self._owner_pet_positive_profile()
         return deepcopy(value) if strict_equal(value, PROFILE) else None
+
+    def _owner_pet_positive_profiles(self):
+        """Legacy hosts remain opt-in for their original single provider only."""
+        value = self._owner_pet_positive_profile()
+        return [] if value is None else [value]
+
+    def owner_pet_positive_capabilities_view(self):
+        values = self._owner_pet_positive_profiles()
+        if type(values) is not list or len(values) > 2:
+            return []
+        result, previous = [], -1
+        order = ((2, 7), (7, 5))
+        for value in values:
+            if type(value) is not dict:
+                return []
+            profile = owner_pet_positive_profile(value.get('skill'), value.get('level'))
+            if profile is None or not strict_equal(value, profile):
+                return []
+            index = order.index((profile['skill'], profile['level']))
+            if index <= previous:
+                return []
+            result.append(deepcopy(profile))
+            previous = index
+        return result
 
     def reset_skill_entry(self):
         super().reset_skill_entry()
@@ -65,11 +90,12 @@ class OwnerPetPositiveSession(PetHealSession):
                 and self.owner_pet_context is operation['owner_context']
                 and self._owner_pet_current())
 
-    def _opp_snapshot(self, target):
+    def _opp_snapshot(self, target, *, skill=2, level=7):
         # This barrier excludes other businesses, not our shared reservation.
         # Do not call the heal selection or self effect-slot availability gate.
         current = self._evasion_snapshot()
-        current['profile'] = self.owner_pet_positive_capability_view()
+        current['profile'] = next((value for value in self.owner_pet_positive_capabilities_view()
+                                   if (value['skill'], value['level']) == (skill, level)), None)
         if current['profile'] is None:
             raise ValueError('当前主人对宠物技能配置尚未核验')
         if (not strict_equal(current['role']['entity_id'], target['id'])
@@ -92,9 +118,9 @@ class OwnerPetPositiveSession(PetHealSession):
                 or view.get('status', 0) != 0 or view['hp'] != stats[10]
                 or view['max_hp'] != stats[12]):
             raise ValueError('目标宠物完整属性或存活状态不符')
-        learned = [row for row in current['skills'] if row['skill'] == 2]
-        if len(learned) != 1 or not strict_equal(learned[0]['level'], 7):
-            raise ValueError('尚未学会7级强击术')
+        learned = [row for row in current['skills'] if row['skill'] == current['profile']['skill']]
+        if len(learned) != 1 or not strict_equal(learned[0]['level'], current['profile']['level']):
+            raise ValueError('尚未学会所选等级的主人对宠物技能')
         current['positions'] = self._pet_heal_positions(
             dict(slot=target['kind'], generation=target['generation']))
         if any(self.latest[slot].get('position_requires_resync') is True
@@ -103,7 +129,8 @@ class OwnerPetPositiveSession(PetHealSession):
         return current
 
     def _opp_selection(self, obj, frozen=None):
-        current = self._opp_snapshot(obj['target'])
+        current = self._opp_snapshot(obj['target'], skill=obj['expected']['skill'],
+                                     level=obj['expected']['level'])
         if current['role']['stats'][11] != obj['expected']['mp']:
             raise ValueError('主人MP已变化，请重新选择')
         if now() < self.skill_cooldown_until:
@@ -115,7 +142,9 @@ class OwnerPetPositiveSession(PetHealSession):
     def _opp_consistent(self, operation, role=None, pets=None):
         if not self._opp_current(operation):
             raise ValueError('主人对宠物技能归属已变化')
-        current = self._opp_snapshot(operation['intent']['target'])
+        current = self._opp_snapshot(operation['intent']['target'],
+                skill=operation['intent']['expected']['skill'],
+                level=operation['intent']['expected']['level'])
         expected = dict(operation['frozen'],
                         role=operation['role'] if role is None else role,
                         snapshot=operation['pets'] if pets is None else pets)
@@ -171,13 +200,16 @@ class OwnerPetPositiveSession(PetHealSession):
                     or type(obj['expected']) is not dict
                     or set(obj['expected']) != {'skill', 'level', 'mp'}
                     or any(type(v) is not int for v in obj['expected'].values())
-                    or obj['expected']['skill'] != 2 or obj['expected']['level'] != 7
-                    or not 60 <= obj['expected']['mp'] <= 65535):
+                    or not 0 <= obj['expected']['mp'] <= 65535):
                 raise ValueError('无效或过期的主人对宠物技能确认字段')
+            profile = owner_pet_positive_profile(obj['expected']['skill'], obj['expected']['level'])
+            if profile is None or obj['expected']['mp'] < profile['mp_cost']:
+                raise ValueError('无效的主人对宠物技能或MP前像')
             obj = deepcopy(obj)
             # Pure validation owns the exact six target keys and numeric bounds.
             OwnerPetPositive(obj['request_id'], obj['target'], self.skill_rx_seq,
-                             mp=obj['expected']['mp'], max_mp=65535)
+                             mp=obj['expected']['mp'], max_mp=65535,
+                             skill=profile['skill'], level=profile['level'])
             rid = obj['request_id']
             if (rid in getattr(self, '_pet_target_requests', {})
                     or rid in getattr(self, '_pet_positive_requests', {})):
@@ -201,7 +233,8 @@ class OwnerPetPositiveSession(PetHealSession):
 
             def make_intent():
                 return OwnerPetPositive(rid, obj['target'], self.skill_rx_seq,
-                    mp=obj['expected']['mp'], max_mp=frozen['role']['stats'][13])
+                    mp=obj['expected']['mp'], max_mp=frozen['role']['stats'][13],
+                    skill=frozen['profile']['skill'], level=frozen['profile']['level'])
 
             pure = make_intent()
             context = (self.epoch, self.client, self.world, self.client.zone)
@@ -233,13 +266,16 @@ class OwnerPetPositiveSession(PetHealSession):
                 operation['sequence'] = self.skill_rx_seq
                 operation['write_started'] = True
                 self.skill_cooldown_until = max(self.skill_cooldown_until,
-                    operation['started_ms'] + PROFILE['cooldown_ms'])
+                    operation['started_ms'] + frozen['profile']['cooldown_ms'])
                 self._publish_opp(operation)
 
+            sender_options = {}
+            if (profile['skill'], profile['level']) != (2, 7):
+                sender_options = dict(skill=profile['skill'], level=profile['level'])
             try:
                 await asyncio.wait_for(context[1].send_owner_pet_positive_guarded(
                     frozen['role']['entity_id'], obj['target']['kind'], guard,
-                    on_write_started=written), SEND_TIMEOUT)
+                    on_write_started=written, **sender_options), SEND_TIMEOUT)
             except (OSError, ProtocolError, TimeoutError, asyncio.CancelledError) as error:
                 if self._opp_active() is operation:
                     self.finish_skill('unconfirmed')
@@ -319,7 +355,9 @@ class OwnerPetPositiveSession(PetHealSession):
                     or not strict_equal(after.snapshot(), self.owner_pets.snapshot())
                     or after.snapshot()['last_sequence'] != self.skill_rx_seq):
                 raise ValueError('Missing or stale owner pet observation')
-            self._opp_snapshot(operation['intent']['target'])
+            self._opp_snapshot(operation['intent']['target'],
+                skill=operation['intent']['expected']['skill'],
+                level=operation['intent']['expected']['level'])
             parsed = parse_pet_control(body)
             if parsed['opcode'] not in (0xbc, 0xbd):
                 raise ValueError('Unexpected owner pet lifecycle change')

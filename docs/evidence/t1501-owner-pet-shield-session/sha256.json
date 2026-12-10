@@ -1,0 +1,18 @@
+{
+  "README.md": "c0b8310a261444435c7b723f8448b7e9cbd3440149c9e12854312132f5ec44ae",
+  "before/owner_pet_positive_session.py": "438e7139fdba48c30ab7697c02c46c1607c1eaf5b0c8dc87f6318e2d00f3c262",
+  "before/test_owner_pet_positive_session.py": "0b92a318d6945329aec08fd734e92a3d82d813f1bd950046d611fa116189f234",
+  "candidate/gateway/owner_pet_positive_session.py": "b592d14b7fd08dc7a071c6620867ef97f153d6548bc9773ea783d0ed2fa8fbcf",
+  "candidate/tests/unit/test_owner_pet_positive_session.py": "c514d9df43e65a523a96f1b15b66fc92037599d06286f9254ecf8643b51efc38",
+  "candidate/tests/unit/test_owner_pet_shield_session.py": "ad0b03cb53fd94d3922e19adf497c1db75ff3d75a9bc9102c0e725a7b1241a60",
+  "candidate.patch": "ecac73b4950d8a298ea059d2163a6766dbd19195327305e2fcb8b04d416df3ff",
+  "check-draft01.py": "31ce77291e42e1bef1810cda718f7926d6ae49fe93cd845b6bc966c288aa2be2",
+  "check.py": "440aab4226f189dcc86921576028aed448c439fd36b7cfd59762dee8cf153fe8",
+  "check01.log": "89c480e9ca86eefc4c3651f39498af95ad41de5cf1ae9d6577bc004e6597d657",
+  "check02.log": "cfcc246090733fddadb882dbe92b645e9e79a1c07965317c68d8bcde094907a7",
+  "check03.log": "50d1eb6d6a2a693023e8ce2b6045c1c584158cb184086e2eb48e375f210b0e54",
+  "checks.json": "3961ea6a4da4d101206042791a9dece7e68f9fef03a5a53303cabd3b28a693a0",
+  "dependency/owner_pet_positive_intent.py": "61d6427a5320e54e5c4ae2f82ed50c442f52783f8053c8928278a6f2ab391ca9",
+  "dependency/standalone-base.py": "4a8398841afaba65205153b64eb0f1a960bc46059729c52227fce8a971dcd187",
+  "source-sha256.json": "2150db3803af3f6564879baf9bffc5d3ed2b12c78bd55199eff3e0c9b7258b88"
+}

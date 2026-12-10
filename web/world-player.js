@@ -805,7 +805,7 @@ window.starterRewardUI=new window.StarterRewardUI(window.worldPreview);
 // Inspect only other UI owners here: calling shared locked() methods would
 // feed our own preview back into this gate and prevent its confirmation.
 const allocationSharedGate=(storageOwner=false,petStatOwner=false,revivalOwner=false,dyeOwner=false,enchantOwner=false,returnOwner=false,petTargetOwner=false,petPositiveOwner=false,synergyOwner=false,ownerPetPositiveOwner=false)=>{
- if(!ownerPetPositiveOwner&&window.ownerPetPositiveUI?.busy)return '请先结束出战宠物强击选择或同步结果';
+ if(!ownerPetPositiveOwner&&window.ownerPetPositiveUI?.busy)return '请先结束出战宠物技能选择或同步结果';
  if(!petPositiveOwner&&window.petPositiveUI?.busy)return '请先结束遮蔽术选择或同步结果';
  if(!petTargetOwner&&window.petTargetUI?.busy)return '请先结束宠物技能选择或同步结果';
  if(!returnOwner&&window.returnScrollUI?.busy)return '请先结束回城卷轴选择或同步结果';

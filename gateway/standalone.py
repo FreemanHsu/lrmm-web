@@ -15,7 +15,7 @@ from skill_learning import learned_skill
 from shop import gold_update
 from area_damage_session import AreaDamageSession
 from pet_heal_profiles import profile as pet_heal_profile
-from owner_pet_positive_intent import PROFILE as OWNER_PET_POSITIVE_PROFILE
+from owner_pet_positive_intent import PROFILE as OWNER_PET_POSITIVE_PROFILE, owner_pet_positive_profile
 from owner_snatcher_verified import profile as owner_snatcher_profile
 from owner_cleanse_verified import profile as owner_cleanse_profile
 from fireball_profiles import profile as fireball_profile
@@ -271,6 +271,19 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   if (type(value)is not dict or value.keys()!=expected.keys()
       or any(type(value[k])is not type(v)or value[k]!=v for k,v in expected.items())):return None
   return copy.deepcopy(OWNER_PET_POSITIVE_PROFILE)
+ def _owner_pet_positive_profiles(self):
+  # T1498 independently verifies relation2 and the same pet effect-slot path.
+  # Each fixed row still needs the existing pinned configuration provider.
+  result=[]
+  for skill,level in ((2,7),(7,5)):
+   profile=owner_pet_positive_profile(skill,level)
+   value=self_effect_profile(skill,level)
+   expected=dict(skill=skill,level=level,target='self',mp_cost=profile['mp_cost'],
+    effect=profile['effect'],cooldown_ms=profile['cooldown_ms'],duration_ms=profile['duration_ms'])
+   if (type(value)is dict and value.keys()==expected.keys()
+       and all(type(value[k])is type(v)and value[k]==v for k,v in expected.items())):
+    result.append(profile)
+  return result
  def _self_effect_profile(self,skill,level):
   if type(skill) is int and skill==29:return owner_haste_profile(skill,level)
   if type(skill) is int and skill==28:return owner_speed_profile(skill,level)
@@ -386,7 +399,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   if self.world:self.world['consumable_delay_state']=self.stat_item_delay_state()
   return {'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
    'epoch':self.epoch,'entry_generation':self.entry_generation,'retry':self.retry,'chat':self.chat_snapshot(),'hero_revival':self.hero_revival_snapshot(),'world':self.world,'characters':self.characters,
-   'inventory_transfer_capability':transfer_capability(),'enchant_capability':enchant_capability(),'enchant_capabilities':enchant_capabilities(),'synergy_upgrade_capability':synergy_capability(),'synergy_upgrade_capabilities':synergy_capabilities(),'dye_item_capabilities':{'profiles':dye_profiles()},'pet_target_capabilities':self.pet_target_capability_view(),'pet_target_operation':self.pet_target_operation_view(),'pet_positive_capabilities':self.pet_positive_capability_view(),'pet_positive_operation':self.pet_positive_operation_view(),'return_scroll_capabilities':self.return_scroll_capability_view(),'return_scroll_operation':self.return_scroll_operation_view(),'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),'self_effect_capabilities':self.self_effect_capability_view(),'pet_heal_capability':self.pet_heal_capability_view(),'owner_pet_positive_capability':self.owner_pet_positive_capability_view(),'owner_cleanse_capability':self.owner_cleanse_capability_view(),'owner_snatcher_capability':self.owner_snatcher_capability_view(),'fireball_capability':self.fireball_capability_view(),'monster_stun_capability':self.monster_stun_capability_view(),'owner_weaken_capability':self.owner_weaken_capability_view(),'owner_bind_capability':self.owner_bind_capability_view(),'area_stun_capability':self.area_stun_capability_view(),'area_heal_capability':self.area_heal_capability_view(),'area_damage_capability':self.area_damage_capability_view(),
+   'inventory_transfer_capability':transfer_capability(),'enchant_capability':enchant_capability(),'enchant_capabilities':enchant_capabilities(),'synergy_upgrade_capability':synergy_capability(),'synergy_upgrade_capabilities':synergy_capabilities(),'dye_item_capabilities':{'profiles':dye_profiles()},'pet_target_capabilities':self.pet_target_capability_view(),'pet_target_operation':self.pet_target_operation_view(),'pet_positive_capabilities':self.pet_positive_capability_view(),'pet_positive_operation':self.pet_positive_operation_view(),'return_scroll_capabilities':self.return_scroll_capability_view(),'return_scroll_operation':self.return_scroll_operation_view(),'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),'self_effect_capabilities':self.self_effect_capability_view(),'pet_heal_capability':self.pet_heal_capability_view(),'owner_pet_positive_capability':self.owner_pet_positive_capability_view(),'owner_pet_positive_capabilities':self.owner_pet_positive_capabilities_view(),'owner_cleanse_capability':self.owner_cleanse_capability_view(),'owner_snatcher_capability':self.owner_snatcher_capability_view(),'fireball_capability':self.fireball_capability_view(),'monster_stun_capability':self.monster_stun_capability_view(),'owner_weaken_capability':self.owner_weaken_capability_view(),'owner_bind_capability':self.owner_bind_capability_view(),'area_stun_capability':self.area_stun_capability_view(),'area_heal_capability':self.area_heal_capability_view(),'area_damage_capability':self.area_damage_capability_view(),
    'storage_session':self.storage_session_view(),'storage_capabilities':self.storage_capabilities_view(),
    'storage_operation':self.storage_operation_view(),'storage_operations':self.storage_operations_view(),
    'storage_purchase_operation':self.storage_purchase_operation_view(),'storage_purchase_operations':self.storage_purchase_operations_view(),

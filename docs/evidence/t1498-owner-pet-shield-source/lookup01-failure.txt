@@ -1,0 +1,1 @@
+Read-only first window display assumed every archived window used disassembly key; window0 uses another schema, KeyError disassembly. No source or report altered. Subsequent inspect uses actual keys; not product/live failure.

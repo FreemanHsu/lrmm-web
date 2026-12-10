@@ -13,7 +13,10 @@ import standalone
 from owner_pet_positive_session import OwnerPetPositiveSession
 from pet_heal_session import PetHealSession
 from fireball_session import FireballSession
-from owner_pet_positive_intent import PROFILE
+from owner_pet_positive_intent import PROFILE, SHIELD_PROFILE
+from client import GameClient
+from types import MethodType
+import test_owner_pet_shield_session as shield
 import test_pet_heal_session as heal
 import test_owner_pet_positive_session as positive
 from test_owner_pet_session import delta
@@ -67,11 +70,47 @@ class PublicRX(positive.OwnerPetPositiveSessionTests):
             self.assertIsNone(standalone.StandaloneBridge._owner_pet_positive_profile(self.b))
         self.assertEqual(self.b.state()['owner_pet_positive_capability'],PROFILE)
 
+class ShieldPublic(shield.OwnerPetShieldSessionTests):
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        self.b._owner_pet_positive_profiles=MethodType(standalone.StandaloneBridge._owner_pet_positive_profiles,self.b)
+        client=self.b.client
+        client._send_self_skill_guarded=MethodType(GameClient._send_self_skill_guarded,client)
+        client.send_owner_pet_positive_guarded=MethodType(GameClient.send_owner_pet_positive_guarded,client)
+
+    async def test_real_provider_state_api_and_private_sender(self):
+        self.assertEqual(self.b.state()['owner_pet_positive_capability'],PROFILE)
+        self.assertEqual(self.b.state()['owner_pet_positive_capabilities'],[PROFILE,SHIELD_PROFILE])
+        import owner_pet_positive_intent as pure
+        with patch.object(pure,'owner_pet_positive_request',wraps=pure.owner_pet_positive_request)as encode:
+            result=await self.b.api_post('/api/skill/owner-pet-positive',self.obj)
+            self.assertEqual(result['status'],'pending')
+            self.assertEqual(encode.call_count,1)
+            self.assertEqual(encode.call_args.kwargs,dict(skill=7,level=5))
+        self.assertEqual(len(self.frames),1)
+        await self.mp(40);await self.alarm(skill=7)
+        self.assertEqual(self.result()['status'],'result_observed')
+        self.assertEqual(self.result()['expected']['cost'],50)
+        self.assertFalse(self.result()['effect_observed'])
+
+    async def test_one_invalid_trusted_row_does_not_authorize_shield(self):
+        original=standalone.self_effect_profile
+        for value in (None,dict(original(7,5),mp_cost=50.0),dict(original(7,5),extra=1)):
+            def provider(skill,level):return value if (skill,level)==(7,5)else original(skill,level)
+            with patch.object(standalone,'self_effect_profile',side_effect=provider):
+                self.assertEqual(self.b.state()['owner_pet_positive_capabilities'],[PROFILE])
+                self.assertEqual(self.b.state()['owner_pet_positive_capability'],PROFILE)
+                with self.assertRaises(ValueError):await self.b.api_post('/api/skill/owner-pet-positive',self.obj)
+        self.assertEqual(len(self.frames),0)
+        self.assertEqual(self.b.skill_cooldown_until,0)
+
 names=['OldHistoryRace.test_new_history_after_queue_with_cache_cleared_and_last_overwritten',
        'PublicRX.test_each_authoritative_channel_once_in_new_mro',
-       'PublicRX.test_provider_mro_and_state_projection']
+       'PublicRX.test_provider_mro_and_state_projection',
+       'ShieldPublic.test_real_provider_state_api_and_private_sender',
+       'ShieldPublic.test_one_invalid_trusted_row_does_not_authorize_shield']
 def load_tests(loader, tests, pattern):
-    # Only these three integration probes; inherited fixture tests run in their own modules.
+    # Only these five integration probes; inherited fixture tests run in their own modules.
     return loader.loadTestsFromNames(names, sys.modules[__name__])
 
 if __name__ == '__main__':

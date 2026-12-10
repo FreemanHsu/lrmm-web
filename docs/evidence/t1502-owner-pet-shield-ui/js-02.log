@@ -1,0 +1,25 @@
+✔ three active slots six-field preview/cancel has zero POST, no local stat/effect mutation (4.436875ms)
+✔ one exact POST, pending then result_observed; no confirmed/effect/countdown or automatic repeat (2.387875ms)
+✔ exact capability/learned source/owner/target readiness fails closed; no pocket or dead target (14.339417ms)
+✔ stationary8 boundary/shared gate and any preview target/MP/position drift cancel without POST (11.1955ms)
+✔ strict receipts reject wrong kind/target/effect/bool/shape and latch all terminal statuses (6.118042ms)
+✔ evidence progression cannot regress or change observed result/start time (1.34525ms)
+✔ target replacement cannot receive old success; unconfirmed remains locked and refreshes once (1.350042ms)
+✔ same entry stream refresh blocks old HTTP/SSE, preserves flight, accepts current snapshot without resend (1.218292ms)
+✔ new epoch/entry/map/owner retires old transaction; offline never turns unknown into retry (6.343416ms)
+✔ historical record is display-only; network uncertainty no retry, explicit gateway rejection no fake receipt (2.916417ms)
+✔ frozen real pure model public trajectories agree with UI validator and progress latch (13.578917ms)
+✔ plural closed capabilities authoritative; invalid never falls back; legacy remains only2 (12.61475ms)
+✔ switch clears preview zero POST; exact learned level/cost/profile and ordered-field independence (6.05575ms)
+✔ 7 submits once with frozen profile; both selectors locked and cross-skill receipt refused (1.567209ms)
+✔ old2 HTTP and same-ID wrong-skill event cannot finish new7; reverse isolation also strict (2.974375ms)
+✔ pending7 snapshot restores selected skill and lock; revoked capability cannot enable retry; history identifies7 (1.115ms)
+✔ 7 reconnect/new entry/late events and network rejection never retry or imply current effect (4.1435ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 139.162

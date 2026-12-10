@@ -35,6 +35,11 @@ class PositiveBridge(Base):
     def _owner_pet_positive_profile(self):
         return deepcopy(PROFILE)
 
+    def _owner_pet_positive_profiles(self):
+        # This fixture represents the legacy host that supplies one provider.
+        # The real Standalone plural provider is verified in integration tests.
+        return OwnerPetPositiveSession._owner_pet_positive_profiles(self)
+
     def observe_owner_pet(self, body, timestamp):
         before, context = self.owner_pets, self.owner_pet_context
         result = super().observe_owner_pet(body, timestamp)

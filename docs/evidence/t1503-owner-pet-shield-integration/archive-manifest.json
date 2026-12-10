@@ -1,0 +1,311 @@
+{
+  "task": "T1510 archive for T1503",
+  "records": [
+    {
+      "source": "var/t1503/client.py.before",
+      "archive": "integration/client.py.before.gz",
+      "encoding": "gzip",
+      "bytes": 33464,
+      "sha256": "0a3c932d4970d356fba1102a8b5acf42462ee5f3d8a7f70a22c76d51d784dfb2",
+      "archive_bytes": 7828,
+      "archive_sha256": "40c8727182aedcf134a038b2dfb20401c4ec1e358c876e342678e32b840fd561"
+    },
+    {
+      "source": "var/t1503/index.html.before",
+      "archive": "integration/index.html.before.gz",
+      "encoding": "gzip",
+      "bytes": 59727,
+      "sha256": "daf9036b66a65bb870cff469011ab0cae5464c448dd9df86591c6c39093bbe12",
+      "archive_bytes": 14546,
+      "archive_sha256": "3768a834409b063c46b20b64179e1313738337f9eef60f8aefef4bb54207a3f1"
+    },
+    {
+      "source": "var/t1503/integration-tests.before",
+      "archive": "integration/integration-tests.before.gz",
+      "encoding": "gzip",
+      "bytes": 4449,
+      "sha256": "c90b7f048b93ce6d55deb1b3d135b0ef606403cbb53adc5ac2c9b32b829a4181",
+      "archive_bytes": 1557,
+      "archive_sha256": "f3bd19762e7510aec72ea2e67e57b136e25a47d9711622cf1349bfd414d8f9c0"
+    },
+    {
+      "source": "var/t1503/model01.log",
+      "archive": "integration/model01.log.gz",
+      "encoding": "gzip",
+      "bytes": 3655,
+      "sha256": "ab6734eba1b518960456eae2a659d0e25e78689977e91d19dbbad76f2eafbf21",
+      "archive_bytes": 724,
+      "archive_sha256": "5b86e8759503feb16cc2504c354dc647502b7e04baf21cef67e0b07c0e2a891a"
+    },
+    {
+      "source": "var/t1503/monster-integration01.log",
+      "archive": "integration/monster-integration01.log.gz",
+      "encoding": "gzip",
+      "bytes": 644,
+      "sha256": "1a29298d09b3d3f8f53e7b6187f8d5c647695a4522875b2f2dcadff06d6dde83",
+      "archive_bytes": 410,
+      "archive_sha256": "81058fbab26bfd33ac174265f954144eeca4c265dc9f9005381f2b2a5a7f3d33"
+    },
+    {
+      "source": "var/t1503/monster-integration02.log",
+      "archive": "integration/monster-integration02.log.gz",
+      "encoding": "gzip",
+      "bytes": 644,
+      "sha256": "1a29298d09b3d3f8f53e7b6187f8d5c647695a4522875b2f2dcadff06d6dde83",
+      "archive_bytes": 410,
+      "archive_sha256": "81058fbab26bfd33ac174265f954144eeca4c265dc9f9005381f2b2a5a7f3d33"
+    },
+    {
+      "source": "var/t1503/owner-pet-positive-ui.js.before",
+      "archive": "integration/owner-pet-positive-ui.js.before.gz",
+      "encoding": "gzip",
+      "bytes": 15845,
+      "sha256": "e054cca7faed7be5de90f47f7dcfaaceb4b7c19523c32114300e0bf4baf0676f",
+      "archive_bytes": 5445,
+      "archive_sha256": "4eddc553855dd38908d5f9f1010f905810127e48cd33e7b1315dcfbca844d4a5"
+    },
+    {
+      "source": "var/t1503/owner_pet_positive_intent.py.before",
+      "archive": "integration/owner_pet_positive_intent.py.before.gz",
+      "encoding": "gzip",
+      "bytes": 7117,
+      "sha256": "4511aca3a0911e9192bf617519785c9287f3668aa0435a7cfc4081cee8805ae0",
+      "archive_bytes": 2122,
+      "archive_sha256": "5b80e6f268503818e8bab24201968a3b5e5e02be796396aaaa9663ca1bc129fe"
+    },
+    {
+      "source": "var/t1503/owner_pet_positive_session.py.before",
+      "archive": "integration/owner_pet_positive_session.py.before.gz",
+      "encoding": "gzip",
+      "bytes": 18729,
+      "sha256": "438e7139fdba48c30ab7697c02c46c1607c1eaf5b0c8dc87f6318e2d00f3c262",
+      "archive_bytes": 4655,
+      "archive_sha256": "1faff0f1433f08f1b5be82f6f390fe7a1c2cd11dfd8e979caf08715b8ef89829"
+    },
+    {
+      "source": "var/t1503/playshell01.log",
+      "archive": "integration/playshell01.log.gz",
+      "encoding": "gzip",
+      "bytes": 213,
+      "sha256": "75e1a1c81dd4850b5715d22f59ab12bd948fee7348ca1f0a24e82a3443be3fef",
+      "archive_bytes": 174,
+      "archive_sha256": "07ddf57d8c70169069446aa11dd74df83e3d0434a9e188e1f1e586b8c17b45ca"
+    },
+    {
+      "source": "var/t1503/positive-browser.before",
+      "archive": "integration/positive-browser.before.gz",
+      "encoding": "gzip",
+      "bytes": 7046,
+      "sha256": "ab4928b85287a988b7892e571d42da4db8b560e00595070ca5f99f04ed60b286",
+      "archive_bytes": 2698,
+      "archive_sha256": "d7c8cff439af5c5f73904ace1669b40c1dcef03aba673444e979ba7f6e8ff6ab"
+    },
+    {
+      "source": "var/t1503/positive-family01.log",
+      "archive": "integration/positive-family01.log.gz",
+      "encoding": "gzip",
+      "bytes": 7305,
+      "sha256": "495e39fef3143bcc1b2f499d977ba48ec95991ac912a5360a7c5dd6b10867412",
+      "archive_bytes": 1360,
+      "archive_sha256": "b8619e3fff17709997b308650029822bd56fa470c464836a53396acf7640c6ad"
+    },
+    {
+      "source": "var/t1503/post-default-text-change.json",
+      "archive": "integration/post-default-text-change.json",
+      "encoding": "identity",
+      "bytes": 334,
+      "sha256": "7d4e7a252da515221a971fe0f2dfc3ea835fd6dfc9924fe6b2052322144816e1",
+      "archive_bytes": 334,
+      "archive_sha256": "7d4e7a252da515221a971fe0f2dfc3ea835fd6dfc9924fe6b2052322144816e1"
+    },
+    {
+      "source": "var/t1503/public-integration01.log",
+      "archive": "integration/public-integration01.log.gz",
+      "encoding": "gzip",
+      "bytes": 900,
+      "sha256": "117e1f978314b471e050ee7f73e582d12fd23e04d90ec849b7944ed34903525c",
+      "archive_bytes": 288,
+      "archive_sha256": "b86f97b9f5c89b72b2b6d8561ee750773bd55f914417285707e5b396fd9a2f9b"
+    },
+    {
+      "source": "var/t1503/run_default.py",
+      "archive": "integration/run_default.py",
+      "encoding": "identity",
+      "bytes": 1269,
+      "sha256": "7a0d6a3441f4694da3e112c3e41583cd38d50a2820b1ff5df912d7e323770896",
+      "archive_bytes": 1269,
+      "archive_sha256": "7a0d6a3441f4694da3e112c3e41583cd38d50a2820b1ff5df912d7e323770896"
+    },
+    {
+      "source": "var/t1503/self-family-before-shield-driver.py",
+      "archive": "integration/self-family-before-shield-driver.py.gz",
+      "encoding": "gzip",
+      "bytes": 107281,
+      "sha256": "618d874350115d29fdae145c44b4f9068f1e5cba0464b2c98deb8c680c24f66d",
+      "archive_bytes": 25632,
+      "archive_sha256": "54b9f58de6d52c4887e369cdab8e52fb85e230e81a9c565bf52ccfe537e4b51f"
+    },
+    {
+      "source": "var/t1503/shield-session01.log",
+      "archive": "integration/shield-session01.log.gz",
+      "encoding": "gzip",
+      "bytes": 1698,
+      "sha256": "cdcb34c181b97cad1f90e63dc1db584012ae7c293fbe23aa3d3c4a01366fe217",
+      "archive_bytes": 410,
+      "archive_sha256": "3dbf87f5a3a9e5b9c4dc4bb11cefd899b841f8d315423f7042d938a5a076b793"
+    },
+    {
+      "source": "var/t1503/standalone.py.before",
+      "archive": "integration/standalone.py.before.gz",
+      "encoding": "gzip",
+      "bytes": 115844,
+      "sha256": "4a8398841afaba65205153b64eb0f1a960bc46059729c52227fce8a971dcd187",
+      "archive_bytes": 26212,
+      "archive_sha256": "daa97a7e45e80cfcb92d09d9ed423718f2c5b53780fe3be1836da275f23c1a25"
+    },
+    {
+      "source": "var/t1503/test_owner_pet_positive_intent.py.before",
+      "archive": "integration/test_owner_pet_positive_intent.py.before.gz",
+      "encoding": "gzip",
+      "bytes": 11665,
+      "sha256": "b28a80467f926a656eb529cffd38a9a4331bc4f2a5d01c0c0ff6c39c7570fdc2",
+      "archive_bytes": 3119,
+      "archive_sha256": "831292df8ef8a5fac7849ccca2068dc5eeb7fce4bfc5cf9f5f7a1b67b8662c09"
+    },
+    {
+      "source": "var/t1503/test_owner_pet_positive_session.py.before",
+      "archive": "integration/test_owner_pet_positive_session.py.before.gz",
+      "encoding": "gzip",
+      "bytes": 14938,
+      "sha256": "0b92a318d6945329aec08fd734e92a3d82d813f1bd950046d611fa116189f234",
+      "archive_bytes": 3592,
+      "archive_sha256": "e1e8583976dfadc2cf5692ba98596beb30cb2632218b0909a323956da45e2eaa"
+    },
+    {
+      "source": "var/t1503/test_owner_pet_positive_ui.js.before",
+      "archive": "integration/test_owner_pet_positive_ui.js.before.gz",
+      "encoding": "gzip",
+      "bytes": 13434,
+      "sha256": "63f6fa96f83fdc46e288a661fe795e370956f48ed411939899ba6b31584e43fa",
+      "archive_bytes": 4368,
+      "archive_sha256": "89987bd22cbc64c29fc88b938fe96aee330dc3be09c6eb7acd27006f6124cb26"
+    },
+    {
+      "source": "var/t1503/ui-model02.log",
+      "archive": "integration/ui-model02.log.gz",
+      "encoding": "gzip",
+      "bytes": 1996,
+      "sha256": "97e7f6237b66320ded06d7cd94e839386be01af705469c0f26b49370779c6225",
+      "archive_bytes": 1061,
+      "archive_sha256": "a9984082c5c6cb15f44aa2362155484fcf3b069690d4812cbcbbba0eed8e7f84"
+    },
+    {
+      "source": "var/t1503/ui01.log",
+      "archive": "integration/ui01.log.gz",
+      "encoding": "gzip",
+      "bytes": 1887,
+      "sha256": "57d73d76c429f5ac45b4e9207c7b56bb79760dbe89e1e570c14410f846a9374a",
+      "archive_bytes": 1020,
+      "archive_sha256": "c5a3f3472ff4c11f7e3af6b67119d6edac6d1931e40a778a6edc477cc1f7473a"
+    },
+    {
+      "source": "var/t1503-default01/default.log",
+      "archive": "default/default.log.gz",
+      "encoding": "gzip",
+      "bytes": 1690328,
+      "sha256": "0f2bc4178ee8139dcb11facff5faf1b185e93c958b5672e5235567a75fbb7185",
+      "archive_bytes": 273106,
+      "archive_sha256": "d441ca45208c4612ae452e5d5b0db2c04f8e7847841af4aa11c8b704149f4155"
+    },
+    {
+      "source": "var/t1503-default01/result.json",
+      "archive": "default/result.json",
+      "encoding": "identity",
+      "bytes": 235,
+      "sha256": "2c4f87661de861a13ba43eda4217b8bb068e27960501bc22f98c1b929576d5f8",
+      "archive_bytes": 235,
+      "archive_sha256": "2c4f87661de861a13ba43eda4217b8bb068e27960501bc22f98c1b929576d5f8"
+    },
+    {
+      "source": "var/t1503-default01/start.json",
+      "archive": "default/start.json",
+      "encoding": "identity",
+      "bytes": 212729,
+      "sha256": "8d3cd2b2d8a3073dd9c59cef7c89332d0784aae7401a12a3a602e07c40d9e505",
+      "archive_bytes": 212729,
+      "archive_sha256": "8d3cd2b2d8a3073dd9c59cef7c89332d0784aae7401a12a3a602e07c40d9e505"
+    },
+    {
+      "source": "var/t1472-owner-pet-browser-shield01/owner7-pet-preview-offline.png",
+      "archive": "browser-shield01/owner7-pet-preview-offline.png",
+      "encoding": "identity",
+      "bytes": 43409,
+      "sha256": "58e39040bb447b0327b950a4c56fdf21cce278e71e78c43f6b1203f1d0871b01",
+      "archive_bytes": 43409,
+      "archive_sha256": "58e39040bb447b0327b950a4c56fdf21cce278e71e78c43f6b1203f1d0871b01"
+    },
+    {
+      "source": "var/t1472-owner-pet-browser-shield01/owner7-pet-result-offline.png",
+      "archive": "browser-shield01/owner7-pet-result-offline.png",
+      "encoding": "identity",
+      "bytes": 51747,
+      "sha256": "d92e67b4f17ba6d8b4d57dfb949d9602be909dc615f70e76493f84f10d65dd71",
+      "archive_bytes": 51747,
+      "archive_sha256": "d92e67b4f17ba6d8b4d57dfb949d9602be909dc615f70e76493f84f10d65dd71"
+    },
+    {
+      "source": "var/t1472-owner-pet-browser-shield01/report.json",
+      "archive": "browser-shield01/report.json",
+      "encoding": "identity",
+      "bytes": 52963,
+      "sha256": "4742bd0088d193666827f97bb8f461246ab70db0e43b6a55116d7c039d2766fd",
+      "archive_bytes": 52963,
+      "archive_sha256": "4742bd0088d193666827f97bb8f461246ab70db0e43b6a55116d7c039d2766fd"
+    },
+    {
+      "source": "var/t1472-owner-pet-browser-shield-old201/owner2-pet-preview-offline.png",
+      "archive": "browser-shield-old201/owner2-pet-preview-offline.png",
+      "encoding": "identity",
+      "bytes": 42605,
+      "sha256": "c31a9ae848d513f6a249ed1230a16dc454083a9d9fb02e223d2817f89acfdfb1",
+      "archive_bytes": 42605,
+      "archive_sha256": "c31a9ae848d513f6a249ed1230a16dc454083a9d9fb02e223d2817f89acfdfb1"
+    },
+    {
+      "source": "var/t1472-owner-pet-browser-shield-old201/owner2-pet-result-offline.png",
+      "archive": "browser-shield-old201/owner2-pet-result-offline.png",
+      "encoding": "identity",
+      "bytes": 50628,
+      "sha256": "5a3e014ec20e432b9180ff47eaf7bab6cad1fe0d2982fd6f99f8ea006b1a6f4e",
+      "archive_bytes": 50628,
+      "archive_sha256": "5a3e014ec20e432b9180ff47eaf7bab6cad1fe0d2982fd6f99f8ea006b1a6f4e"
+    },
+    {
+      "source": "var/t1472-owner-pet-browser-shield-old201/report.json",
+      "archive": "browser-shield-old201/report.json",
+      "encoding": "identity",
+      "bytes": 52812,
+      "sha256": "e41ab4e5d4f834f89bdf45142604268b86d06e8c1bf00029be5519975f20a4cf",
+      "archive_bytes": 52812,
+      "archive_sha256": "e41ab4e5d4f834f89bdf45142604268b86d06e8c1bf00029be5519975f20a4cf"
+    },
+    {
+      "source": "git:33f45024:web/world-player.js",
+      "archive": "post-default/world-player-before-text.js.gz",
+      "encoding": "gzip",
+      "bytes": 119989,
+      "sha256": "3ef1174889cb373d10763271649f55e8ce39d34126342ebcb90bdca88e1d2d02",
+      "archive_bytes": 27033,
+      "archive_sha256": "83aecef3905acbcdde018d22f544707eed523c72e2fd692659d397c1ed8bc2d7"
+    },
+    {
+      "source": "var/t1503/root-visual-review.json",
+      "archive": "integration/root-visual-review.json",
+      "encoding": "identity",
+      "bytes": 284,
+      "sha256": "2a05fc97e6ef60b7da624d3d80e09efef495db6171984c5d67e6ade98266c966",
+      "archive_bytes": 284,
+      "archive_sha256": "2a05fc97e6ef60b7da624d3d80e09efef495db6171984c5d67e6ade98266c966"
+    }
+  ]
+}
