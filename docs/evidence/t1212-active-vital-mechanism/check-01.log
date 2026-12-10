@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1212/check.py", line 37, in <module>
+    assert leading[-1]['stats'][11:14:2]==[712,1083] and first[slot]['stats'][11:14:2]==[712,1083]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
