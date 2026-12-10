@@ -1,0 +1,13 @@
+{
+  "REVIEW.md": "c9c1fc4c7b079613bcc7edb0b3f7a599353d8702b32c806ee88ec0c3d3e887b8",
+  "failure01.txt": "d174bf624b7781b2aa6b5e300a86404e6b8621f8887a18bf5a34111c64d48fb6",
+  "input-sha256.json": "fbe5eade8d66a483d377b6de66debe5e5532930ee87030e072f2d4a0412252d5",
+  "research-failed01.py": "5cb1a5668ee83b0e74f5ace28770a28f75f1b7d07bbb90d2d856e40d62d3fe44",
+  "research.py": "a7643dbcb71f624c606d02c2c9928b1c202dfb23f41481183d7b7669fe2e767a",
+  "source-check01.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "source-check02.log": "3f71e4460e19c8b2ecff9840515f03242e7ffda3651f24bee74248d4ef97d190",
+  "source-evidence.json": "b994dd2423084ed595a798c2ccbfa99be255b075a3319425deaf6ab1c567880b",
+  "supplement-check01.log": "b304b51ae4add17d5f8186fecc885bde3c5508648418d3723d86b3c9e2ca3429",
+  "supplement.json": "f51fe6d89b3534cfb14aac65bccccd2b8a8609ed942fed8f057a2d9cfb596983",
+  "supplement.py": "f123e6075d9eaa3181578dcb6292e4405d3cef405084f2ac2cd26105dad010a9"
+}

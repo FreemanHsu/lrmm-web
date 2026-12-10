@@ -1,0 +1,1 @@
+First source extraction failed before artifact writes: FileNotFoundError for research_inventory.SERVER_ASM stale path /private/tmp/lrmm-growth.eTFN7n/ZoneServer.asm. No native mismatch or live action. Correcting explicit existing main var/research-sources paths, retaining original script.
