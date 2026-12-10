@@ -613,8 +613,372 @@ def refined_main(args,src,out):
  print(json.dumps({k:result.get(k)for k in ('complete','console_logged_out','source_hashes_stable','evidence_stable','error_type')}))
  return 0 if result['complete']else 1
 
+# T1206: first observed877 only; old modes and their query bytes stay untouched.
+EVASION_PROFILE_ID='refined-evasion-stone-877-v1'
+EVASION_COLUMNS=['owner_id','hero_order','hero_type','carried_gold','hero_count','selected_rows',
+ 'item877.rows','item877.total_count','socket_rows','socket_type','socket_num','item_idx','count',
+ 'opt','opt_level','duration','synergy','synergy_level','serial']
+EVASION_QUERY="SELECT h.id_idx,h.hero_order,h.hero_type,h.gold,(SELECT COUNT(*) FROM gamedata.u_hero x WHERE x.id_idx=1 AND x.hero_order=0),(SELECT COUNT(*) FROM gamedata.u_item j WHERE j.id_idx=h.id_idx AND j.hero_order=h.hero_order AND j.item_idx IN (201,876,877,8593)),(SELECT COUNT(*) FROM gamedata.u_item j WHERE j.id_idx=h.id_idx AND j.hero_order=h.hero_order AND j.item_idx=877),(SELECT COALESCE(SUM(j.`count`),0) FROM gamedata.u_item j WHERE j.id_idx=h.id_idx AND j.hero_order=h.hero_order AND j.item_idx=877),(SELECT COUNT(*) FROM gamedata.u_item j WHERE j.id_idx=h.id_idx AND j.hero_order=h.hero_order AND j.socket_type=i.socket_type AND j.socket_num=i.socket_num),COALESCE(i.`socket_type`,-1),COALESCE(i.`socket_num`,-1),COALESCE(i.`item_idx`,-1),COALESCE(i.`count`,-1),COALESCE(i.`opt`,-1),COALESCE(i.`opt_level`,-1),COALESCE(i.`duration`,-1),COALESCE(i.`synergy`,-1),COALESCE(i.`synergy_level`,-1),COALESCE(i.`serial`,-1) FROM gamedata.u_hero h JOIN gamedata.u_item i ON i.id_idx=h.id_idx AND i.hero_order=h.hero_order AND i.item_idx IN (201,876,877,8593) WHERE h.id_idx=1 AND h.hero_order=0 AND h.hero_type=0 AND BINARY h.name=BINARY 'arlen1707' ORDER BY i.item_idx,i.socket_type,i.socket_num,i.serial LIMIT 5;"
+EVASION_ALLOWED_QUERIES=(EVASION_QUERY,)
+EVASION_EVIDENCE_PINS={'docs/evidence/t1176-prepared02-actual/actual/packets.ndjson.gz': '6732e1745e8ebf1676f148ac1695ea4e3bff038a8300de3574e686512b19a52c',
+ 'docs/evidence/t1176-prepared02-actual/actual/report.json.gz': 'b2ccdef2c826e938379ddd29ae0eb9582fd4bff73af3e1fe7727a95307ae525d',
+ 'docs/evidence/t1176-prepared02-actual/actual/root-audit.json.gz': '56f64385a3344c8e7820c9a5192be1cba57eb6eeb68229872966f770bb91523b',
+ 'docs/evidence/t1188-selected-save01/t1188-selected-save01.json': 'cd00a5e326cca1b0ea43079c32fc2d70caa412690c4e494ddf6decc2f6077b49',
+ 'docs/evidence/t1191-current877-01/t1191-current877-01.json': '6b056c7c0c52eab1b3eab8a9c87a048d67fb19d2aa9fdea4c40a4abd02f23989',
+ 'docs/evidence/t1199-deployment/t1199-deployment01.json': 'b066806da8bd33276bd6b07e7cb09d0bad648854f27c7c7d6243429432d7ea0d',
+ 'docs/evidence/t1201-acquisition-actual01/actual/packets.ndjson.gz': '17dcec156fb66dd5da473106ed08f80b1a321c431eeeebe5ae6f394a005d61d5',
+ 'docs/evidence/t1201-acquisition-actual01/actual/report.json.gz': '9dd96ba1ca4419ec129120b81c2ba6dfdcf4420803345702ab744ee59234a141',
+ 'docs/evidence/t1201-acquisition-actual01/actual/root-audit.json.gz': 'c536a4b6fd3dfe55bd58e1fa4aaae59675e54229ff80598bdbeaab038b7eff3d',
+ 'docs/evidence/t1201-acquisition-actual01/execution-sources.tar.gz': '216dcc5286703c870366ccd435bb1750bde1b93baa20843a47b9df356490c378',
+ 'docs/evidence/t1201-acquisition-actual01/t1201-acquire01-lease-active.json': 'a9837c90f7276e8f7d49c2d2ad013cec90364ffe440528ebb35034424369d47f',
+ 'docs/evidence/t1201-acquisition-actual01/t1201-acquire01-lease.json': '2bfeaf4506c10098b828a05c63053a80ac9078ca51232a258a2cf41032a3d038',
+ 'docs/evidence/t1201-acquisition-actual01/t1201-acquire01-offline-after.json': 'bd1afd32c77a465d968e1ea26fa84439dc41ad4852c0fd4532eefd26b0998705',
+ 'docs/evidence/t1201-acquisition-actual01/t1201-acquire01-runtime.json': 'c1d332c74f5bd7a9d0ce1a89ef68c5769b069c49d14983c1d46ed4de3eec11b4',
+ 'docs/evidence/t1201-prepared-actual01/actual/packets.ndjson.gz': '596a97a15b4e62e25d45336b5e5905653325b06eabe0d2c0f04928944c5609ec',
+ 'docs/evidence/t1201-prepared-actual01/actual/report.json.gz': 'e007fd90aabfb3b798da27a11972f6ed391d36ca695878c10efc94bd6bfb63d0',
+ 'docs/evidence/t1201-prepared-actual01/actual/root-audit.json.gz': '3e771ee9bd05f929f15b02fc2d76681d09377b964a080fb86bc2eaebaa200f64',
+ 'docs/evidence/t1201-prepared-actual01/execution-sources.tar.gz': '9a5f11fbaf8e86ecb988deead8cf08c1a94d79d0d68cb79f832fc7b7436c2f32',
+ 'docs/evidence/t1201-prepared-actual01/t1201-prepared01-lease-active.json': 'd66a5f5806322b5199c1bcd41435cd4890a1c81d307ceef03f1575b6f62117f9',
+ 'docs/evidence/t1201-prepared-actual01/t1201-prepared01-lease.json': '2c9ae2b5dfdc88d5058ec8b83aecbed1ed7514c2bf05ff70e4ff298c275a6065',
+ 'docs/evidence/t1201-prepared-actual01/t1201-prepared01-offline-after.json': '764e3c6083b643a64a41165f4bb279be68ee649a48e28c94ee0e98674a9efbc1',
+ 'docs/evidence/t1201-prepared-actual01/t1201-prepared01-runtime.json': 'f892bfb6de528271b52e71642eae305602b825d88e7d357a3b9206bd0eec765f'}
+
+
+def _evasion_file(path,files):
+ path=Path(path).resolve()
+ require(path.is_relative_to(ROOT.resolve()) and path.is_file(),'Owned existing877 evidence required')
+ data=path.read_bytes();require(len(data)<=64*1024*1024,'Bounded877 evidence required')
+ key=str(path.relative_to(ROOT));digest=hashlib.sha256(data).hexdigest()
+ require(key not in files or files[key]==digest,'877 evidence changed during validation')
+ files[key]=digest;return data
+
+
+def _evasion_pinned(name,files):
+ require(name in EVASION_EVIDENCE_PINS,'Fixed877 evidence only')
+ raw=_evasion_file(ROOT/name,files)
+ require(hashlib.sha256(raw).hexdigest()==EVASION_EVIDENCE_PINS[name],'Fixed877 evidence SHA differs: '+name)
+ return raw
+
+
+def _evasion_json(name,files):
+ import gzip
+ raw=_evasion_pinned(name,files)
+ if name.endswith('.gz'):
+  raw=gzip.decompress(raw);require(len(raw)<=64*1024*1024,'Bounded decoded877 evidence required')
+ return json.loads(raw)
+
+
+def _evasion_archive(mode,files):
+ import gzip,io,tarfile
+ folder='docs/evidence/t1201-'+('acquisition'if mode=='acquire'else'prepared')+'-actual01/'
+ raw=gzip.decompress(_evasion_pinned(folder+'actual/report.json.gz',files))
+ packets=gzip.decompress(_evasion_pinned(folder+'actual/packets.ndjson.gz',files))
+ r=json.loads(raw);audit=_evasion_json(folder+'actual/root-audit.json.gz',files)
+ require(audit['status']==('root_acquisition_verified'if mode=='acquire'else'root_prepared_enchant_verified')
+  and audit['report_sha256']==hashlib.sha256(raw).hexdigest()
+  and audit['raw_sha256']==r['raw_sha256']==hashlib.sha256(packets).hexdigest(),'877 root audit/report/raw binding differs')
+ sources=r['source_sha256'];require(type(sources)is dict and len(sources)==(582 if mode=='acquire'else 585),'Complete actual877 source map required')
+ tarraw=_evasion_pinned(folder+'execution-sources.tar.gz',files);captured={}
+ with tarfile.open(fileobj=io.BytesIO(tarraw),mode='r:gz')as archive:
+  members=archive.getmembers();names=[m.name for m in members]
+  require(len(names)==len(set(names)) and set(names)==set(sources)
+   and all(m.isfile() and not Path(m.name).is_absolute() and '..'not in Path(m.name).parts
+    and Path(m.name).parts[0]in('gateway','web','tests','tools','docs','var') and m.size<=64*1024*1024 for m in members)
+   and sum(m.size for m in members)<=128*1024*1024,'Exact bounded regular source archive required')
+  for member in members:
+   data=archive.extractfile(member).read()
+   require(hashlib.sha256(data).hexdigest()==sources[member.name],'Archived execution source SHA differs')
+   if member.name in ('var/t1201_cross_entry.py','var/t1201_root_runner01.py'):captured[member.name]=data
+   # Current proof modules must be the actual reviewed implementation. The
+   # changed save tool is deliberately not confused with historical sources.
+   if member.name.startswith(('gateway/','tests/browser/')) and member.name.endswith('.py'):
+    current=_evasion_file(ROOT/member.name,files)
+    require(hashlib.sha256(current).hexdigest()==sources[member.name],'Current877 proof implementation differs from execution')
+ phase='t1201-'+('acquire01'if mode=='acquire'else'prepared01')
+ runtime_raw=_evasion_pinned(folder+phase+'-runtime.json',files);runtime=json.loads(runtime_raw)
+ lease_raw=_evasion_pinned(folder+phase+'-lease-active.json',files);active=json.loads(lease_raw)
+ released=_evasion_json(folder+phase+'-lease.json',files)
+ closed=_evasion_json(folder+phase+'-offline-after.json',files)
+ require(r['root_runtime_sha256']==hashlib.sha256(runtime_raw).hexdigest()==active['runtime_sha256']
+  and r['root_lease_sha256']==hashlib.sha256(lease_raw).hexdigest()
+  and r['source_commit']==runtime['execution_source_commit']==active['source_commit']
+  and r['root_script_sha256']==active['wrapper_sha256']==sources['var/t1201_root_runner01.py']
+  and runtime['driver_source_sha256']==sources,'Frozen877 runtime/lease/source mismatch')
+ require(active['owner']=='root' and active['character']=='arlen1707' and type(active['slot'])is int and active['slot']==0
+  and active['status']=='active' and released['status']=='released' and released['normal_close_verified']is True
+  and released['report_sha256']==audit['report_sha256'] and released['raw_sha256']==r['raw_sha256']
+  and released['offline_epoch']==r['terminal_state']['epoch'],'Owned877 released lease required')
+ require(all(_option_equal(closed[k],r['terminal_state'][k]) for k in ('mode','phase','epoch','retry','world','pending','transport','ready','connected','latest')),
+  'Archived877 normal offline differs')
+ return r,[json.loads(line)for line in packets.splitlines()if line.strip()],audit,runtime,captured
+
+
+def _evasion_steps(r,mode):
+ require(r['mode']==mode and r['refined_phase']==('acquisition'if mode=='acquire'else'prepared')
+  and r['refined_profile_id']==EVASION_PROFILE_ID and type(r['refined_material_item'])is int and r['refined_material_item']==877
+  and r['status']=='observed_refined_'+mode+'_requires_root_review'
+  and all(r[k]is True for k in ('actual_game_server','source_hashes_stable','ended_offline','normal_close_verified','refined_attack_observed','normal_logout_owned_by_root'))
+  and r['synthetic_events']is False and r['root_action_required']is False and r['errors']==[],'Completed normal877 report only; no failed tail')
+ result={}
+ for q in r['steps']:result.setdefault(q['step'],[]).append(q['state'])
+ for label,values in result.items():
+  if mode=='acquire' and label in ('refined_purchase_confirmed','refined_cancelled'):
+   require(len(values)==2 and values[0]['bridge_ms']<values[1]['bridge_ms'],'Two ordered actual877 purchase boundaries required')
+  elif mode=='prepared' and label=='refined_before_resync':
+   require(len(values)==2 and _option_equal(values[0],values[1]),'Only exact duplicated before_resync permitted')
+  else:require(len(values)==1,'Unreviewed877 duplicate snapshot label')
+ for label in ('refined_fresh','refined_before_close'):
+  require(label in result,'Required877 boundary missing')
+ final=result['refined_before_close'][0];s=r['terminal_state']
+ require(type(s['epoch'])is int and s['epoch']==final['epoch']+1 and s['phase']=='offline'
+  and s['ready']is False and s['connected']is False and s['world']is None and s['latest']==[] and s['pending']is None
+  and type(s['transport']['zone_connections'])is int and s['transport']['zone_connections']==0
+  and _option_equal(s['transport']['last_close'],dict(epoch=final['epoch'],complete=True,roles=['login','manager','zone'])),'Exact877 normal close required')
+ return result
+
+
+def _evasion_requests(r,mode):
+ paths=['/api/login','/api/characters/select']+(
+  ['/api/shop/open','/api/shop/close','/api/shop/open','/api/shop/buy','/api/shop/close']*2 if mode=='acquire'else
+  ['/api/inventory/enchant','/api/resync'])+['/api/logout']
+ require([q['path']for q in r['requests']]==paths and all(type(q['http_status'])is int and q['http_status']==200 for q in r['requests']),
+  'Exact first877 actual request chain required')
+ selection=r['requests'][1]['body'];require(type(selection['slot'])is int and selection['slot']==0 and selection['name']=='arlen1707','Owned877 slot0 selection required')
+ require(r['requests'][0]['body']=={'select_character':True} and r['requests'][-1]['body']=={},'Exact normal877 login/logout body')
+ expected=dict(max_logins=1,max_moves=24 if mode=='acquire'else 0,max_gp=5002500 if mode=='acquire'else 0,
+  max_return=0,max_buy=2 if mode=='acquire'else 0,max_enchant=1 if mode=='prepared'else 0,max_resync=1 if mode=='prepared'else 0,max_seconds=600)
+ require(_option_equal(r['limits'],expected),'Exact877 frozen budget differs')
+ start=datetime.fromisoformat(r['observed_start_utc']);end=datetime.fromisoformat(r['observed_end_utc'])
+ require(0<=(end-start).total_seconds()<=600,'877 observation outside finite duration')
+ return [q['body']for q in r['requests']if q['path']in('/api/shop/buy','/api/inventory/enchant')]
+
+
+def _evasion_replay(r,rows,audit,mode,helpers):
+ from types import SimpleNamespace
+ from shop import shop_catalog
+ flow,assets,_,_,_,_=helpers
+ ss=_evasion_steps(r,mode);bodies=_evasion_requests(r,mode);initial=ss['refined_fresh'][0];last=ss['refined_before_close'][0]
+ records=r['refined_attack_receipts'];require(type(records)is list and len(records)==(2 if mode=='acquire'else 1),'Exact877 receipt count')
+ expected_items=[201,877]if mode=='acquire'else[877]
+ require([e['kind']for e in records]==(['purchase']*2 if mode=='acquire'else['enchant'])
+  and len({e['receipt']['request_id']for e in records})==len(records),'Exact877 receipt kind/unique request IDs')
+ entry=flow.refined_entry_proof(rows,initial)
+ require(_option_equal(entry,r['refined_fresh_raw']) and _option_equal(entry,r['root_fresh_raw']) and _option_equal(entry,audit['entry']),'Actual877 full fresh entry differs')
+ if mode=='acquire':
+  require([e['receipt']['item']for e in records]==expected_items,'Original877 purchase order differs')
+  catalogs=[v for v in rows if v['epoch']==initial['epoch'] and bytes.fromhex(v['data'])[0]==0x9c]
+  require(len(catalogs)==4,'Four real877 catalogs required')
+  for index,(e,body)in enumerate(zip(records,bodies)):
+   item=expected_items[index];before,after,op=e['before'],e['after'],e['receipt'];resource=33 if item==201 else 57
+   require(_option_equal(ss['refined_purchase_confirmed'][index],after) and _option_equal(ss['before_buy_'+str(item)][0],before)
+    and body['request_id']==op['request_id'],'Purchase snapshot/UUID binding differs')
+   for raw,label in zip(catalogs[index*2:index*2+2],('initial_quote_'+str(item),'purchase_catalog_'+str(item))):
+    state=ss[label][0];c=state['shop_session']['catalog']
+    require(_option_equal(shop_catalog(bytes.fromhex(raw['data'])),{k:c[k]for k in ('npc','mode','tax_ratio','items')})
+     and raw['received_ms']<=state['bridge_ms'] and c['resource']==resource,'Actual full877 catalog differs')
+   first=ss['initial_quote_'+str(item)][0]['shop_session']['catalog'];c=before['shop_session']['catalog']
+   require(_option_equal({k:first[k]for k in ('npc','mode','tax_ratio','resource','items')},{k:c[k]for k in ('npc','mode','tax_ratio','resource','items')}),'Two complete877 catalogs changed')
+   require(flow.writes(ss['purchase_catalog_'+str(item)][0])==flow.writes(ss['buy_'+str(item)+'_cancel'][0])==flow.writes(ss['refined_cancelled'][index])==flow.writes(before),'877 normal purchase cancellation sent a command')
+   quote,row=flow.RefinedFlow.purchase_quote(SimpleNamespace(evasion=True),c,item)
+   require(_option_equal(body,dict(epoch=before['epoch'],npc_key=f"5:{c['npc']}",expected_resource=resource,revision=c['revision'],slot=row['slot'],expected=quote,request_id=op['request_id'])),'Exact877 purchase body/quote differs')
+   interval=flow.refined_interval(rows,before,after);economic=[v for v in interval if bytes.fromhex(v['data'])[0]in(0x85,0xbe,0xc4)]
+   require([bytes.fromhex(v['data'])[0]for v in economic]==[0x85,0xbe],'Original purchase85/BE order required')
+   check=object.__new__(flow.RefinedFlow);check.evasion=True;check.last_result=(before,after,op);check.rows=lambda offset:rows;check.x=SimpleNamespace(report={},save=lambda:None)
+   flow.one_command(before,after,157);flow.RefinedFlow.prove(check,'purchase',0,gold=after['world']['player']['gold'],slots={op['slot']:after['world']['inventory']['pocket'][str(op['slot'])]})
+   require(_option_equal(check.x.report['raw_proofs']['purchase'],r['root_transaction_raw'][index]['proof']),'Root877 purchase raw proof differs')
+  require(flow.writes(last)=={'zone:send:100':1,'zone:send:105':1,'zone:send:155':4,'zone:send:157':2}
+   and last['shop_session']['catalog']is None and last['latest']==initial['latest'],'First877 acquisition zero movement/full closure')
+ else:
+  e=records[0];before,after,op=e['before'],e['after'],e['receipt'];body=bodies[0]
+  require(_option_equal(before,ss['refined_before_enchant'][0]) and _option_equal(after,ss['refined_enchant_confirmed'][0]),'Exact877 enchant boundaries')
+  require(flow.writes(initial)==flow.writes(ss['refined_enchant_cancel'][0])==flow.writes(ss['refined_cancelled'][0])==flow.writes(before),'877 normal enchant cancellation sent a command')
+  proof=flow.refined_enchant_proof(before,after,body,rows,profile_id=EVASION_PROFILE_ID)
+  require(_option_equal(proof,r['refined_enchant_proof']) and _option_equal(proof,r['root_transaction_raw'][0]['proof']) and _option_equal(proof,audit['enchant_proof']),'Real877 three-proof replay differs')
+  require(body['expected_material']['count']==1 and after['world']['inventory']['pocket'].get(str(body['material_slot']))is None,'First877 single material must clear')
+  reload=ss['refined_reloaded'][0];pre=ss['refined_before_resync'][0];recovered=ss['refined_recovered'][0]
+  require(flow.writes(after)==flow.writes(reload)==flow.writes(pre)=={'zone:send:100':1,'zone:send:105':1,'zone:send:195':1}
+   and _option_equal(after['world']['inventory_operation'],reload['world']['inventory_operation'])
+   and _option_equal(pre['world']['inventory_operation'],op),'Hard refresh must preserve confirmed receipt with zero writes')
+  require(r['requests'][3]['body']=={'epoch':pre['epoch']} and recovered['epoch']==initial['epoch']+1
+   and recovered['entry_generation']>initial['entry_generation'] and last['epoch']==recovered['epoch']
+   and flow.writes(recovered)==flow.writes(last)=={'zone:send:100':1,'zone:send:105':1}
+   and recovered['world']['inventory_operation']is None
+   and _option_equal(recovered['world'].get('inventory_previous'),pre['world'].get('inventory_previous')),'Exact completed877 recovery with no business replay')
+  replay=flow.refined_entry_proof(rows,recovered)
+  require(_option_equal(replay,r['refined_recovery_raw']) and _option_equal(replay,audit['recovery']),'Actual877 full recovery differs')
+  boundaries=r['root_boundaries'];require(len(boundaries)==1 and boundaries[0]['stage']=='post_resync','One owned877 recovery boundary')
+  boundary=boundaries[0];auth=boundary['proof'];origin=dict(epoch=initial['epoch'],complete=True,roles=['login','manager','zone'])
+  require(auth['accepted']is True and auth['epoch']==recovered['epoch'] and auth['retry']==recovered['retry']
+   and auth['extra_used']is False and _option_equal(auth['predecessor_close'],origin)
+   and _option_equal(boundary['origin_close'],origin) and _option_equal(auth['actual_closes'],{str(initial['epoch']):origin})
+   and r['recovery_observations'][-1]['proof']==auth,'Root-owned recorded authentication/close chain differs')
+ observations=r['steps']+r['root_write_preimages']+r['refined_asset_observations']
+ for q in observations:
+  state=q['state']
+  if state.get('world') and state['ready']:
+   completed=[e for e in records if state['bridge_ms']>=e['after']['bridge_ms']]
+   assets.asset_observation(initial,initial,state,completed,mode='acquisition'if mode=='acquire'else'prepared',profile_id=EVASION_PROFILE_ID)
+ full=assets.asset_observation(initial,initial,last,records,mode='acquisition'if mode=='acquire'else'prepared',profile_id=EVASION_PROFILE_ID)
+ require(_option_equal(full,audit['acquisition_assets'if mode=='acquire'else'prepared_assets']),'Root877 full asset audit differs')
+ forbidden=(0x75,0xb0,0xbc,0x45)+( (0xbe,0x9c)if mode=='prepared'else() )
+ require(not any(bytes.fromhex(v['data'])[0]in forbidden for v in rows)
+  and not any(v['received_ms']>last['bridge_ms']for v in rows),'No unreviewed877 movement/effect/budget/tail packets')
+ for slot in ('1','15','19'):require(_option_equal(initial['world']['inventory']['pocket'][slot],last['world']['inventory']['pocket'][slot]),'Old selected877 record changed')
+ return ss
+
+
+def _evasion_cross(acq,prepared,astates,pstates,aruntime,pruntime,cross_bytes,files,helpers):
+ # Only the previously reviewed pure CROSS function/imports; never load root
+ # audit scripts with top-level attest, writes, process or live access.
+ import ast,types
+ tree=ast.parse(cross_bytes);wanted={'require','number','compare_fresh'}
+ nodes=[n for n in tree.body if isinstance(n,(ast.Import,ast.ImportFrom))][:5]
+ nodes += [n for n in tree.body if isinstance(n,ast.FunctionDef)and n.name in wanted]
+ require({n.name for n in nodes if isinstance(n,ast.FunctionDef)}==wanted,'Frozen pure CROSS definitions missing')
+ module=types.ModuleType('evasion_pure_cross');exec(compile(ast.Module(body=nodes,type_ignores=[]),'archived-t1201-cross','exec'),module.__dict__)
+ flow=helpers[0]
+ old_folder='docs/evidence/t1176-prepared02-actual/actual/'
+ old=_evasion_json(old_folder+'report.json.gz',files);audit=_evasion_json(old_folder+'root-audit.json.gz',files)
+ import gzip
+ raw=gzip.decompress(_evasion_pinned(old_folder+'packets.ndjson.gz',files));orows=[json.loads(v)for v in raw.splitlines()if v.strip()]
+ require(audit['report_sha256']==hashlib.sha256(gzip.decompress(_evasion_pinned(old_folder+'report.json.gz',files))).hexdigest()
+  and old['raw_sha256']==hashlib.sha256(raw).hexdigest()==audit['raw_sha256'],'Reviewed876 predecessor hashes differ')
+ def one(report,label):
+  ss=[q['state']for q in report['steps']if q['step']==label];require(len(ss)==1,'Unique CROSS boundary');return ss[0]
+ def mapping(report,entry,last,fresh,rows,saved,label):
+  proof=flow.refined_entry_proof(rows,entry)
+  require(_option_equal(proof,report['refined_recovery_raw'if label=='audited876_prepared02'else'refined_fresh_raw']),'CROSS full raw anchor differs')
+  anchors=[q['received_ms']for q in rows if q['epoch']==entry['epoch'] and q['received_ms']<=entry['bridge_ms'] and bytes.fromhex(q['data'])[0]==0x68]
+  require(len(anchors)==1,'One CROSS raw68 origin')
+  owner_report=acq if label=='audited876_prepared02'else prepared
+  end=dict(utc=saved['duration_budget']['intervals'][-1]['end'],monotonic_ms=owner_report['clock_start']['monotonic_ms']+saved['duration_budget']['monotonic_seconds']*1000)
+  result=module.compare_fresh(last,entry,fresh,anchor_68_received_ms=anchors[0],historical_intervals=[dict(start=report['observed_start_utc'],end=report['observed_end_utc'],source=label)],current_start=owner_report['clock_start'],current_fresh=end)
+  result['source_raw_sha256']=report['raw_sha256'];return result
+ previous=one(old,'root_failed_current');oldentry=one(old,'refined_recovered')
+ require(old['status']=='failed' and old['normal_close_verified']is True and old['terminal_state']['epoch']==805
+  and audit['status']=='root_prepared_enchant_verified' and audit['final_step']=='root_failed_current','Exact reviewed876 predecessor retained')
+ result=mapping(old,oldentry,previous,astates['refined_fresh'][0],orows,acq['predecessor_fresh_mapping'],'audited876_prepared02')
+ require(_option_equal(result,acq['predecessor_fresh_mapping']),'Recomputed805-to807 full CROSS differs')
+ # This actual acquisition had no movement, so authoritative endpoint equals
+ # original cached cell; do not invent position normalization.
+ last=astates['refined_before_close'][0];entry=astates['refined_fresh'][0];fresh=pstates['refined_fresh'][0]
+ require(last['latest'][0]['cell']==last['latest'][0]['target']==last['world']['player']['cell'],'Actual no-move saved endpoint')
+ import gzip
+ araw=gzip.decompress(_evasion_pinned('docs/evidence/t1201-acquisition-actual01/actual/packets.ndjson.gz',files))
+ result=mapping(acq,entry,last,fresh,[json.loads(v)for v in araw.splitlines()if v.strip()],prepared['acquisition_fresh_mapping'],'audited877_acquire01')
+ selected=flow.refined_selection(fresh,profile_id=EVASION_PROFILE_ID)
+ for rec,field in zip(acq['refined_attack_receipts'],('expected_target','expected_material')):
+  require(_option_equal(selected[field],rec['after']['world']['inventory']['pocket'][str(rec['receipt']['slot'])]),'Fresh877 full purchase source mapping differs')
+ result.update(actual_purchase_mapping=selected,saved_endpoint=deepcopy(last['latest'][0]['target']),old_cached_player_cell=deepcopy(last['world']['player']['cell']),position_normalization='comparison copy uses separately audited final authoritative75 endpoint')
+ require(_option_equal(result,prepared['acquisition_fresh_mapping']),'Recomputed808-to809 full CROSS differs')
+ require(_option_equal(aruntime['predecessor_reference'],dict(report_path='var/t1176-prepared02/report.json',report_sha256=audit['report_sha256'],audit_sha256=hashlib.sha256(gzip.decompress(_evasion_pinned(old_folder+'root-audit.json.gz',files))).hexdigest(),raw_sha256=old['raw_sha256'])),'Owned predecessor reference differs')
+
+
+def evasion_expectation(src):
+ """Pure local first877 audit; no credential, HTTP, SQL or archive execution."""
+ files={};src=Path(src).resolve()
+ require(src.is_relative_to((ROOT/'var').resolve()) and src.name=='report.json','Owned877 report path required')
+ supplied=_evasion_file(src,files)
+ acq,arows,aa,art,acode=_evasion_archive('acquire',files)
+ r,rows,audit,runtime,code=_evasion_archive('prepared',files)
+ require(hashlib.sha256(supplied).hexdigest()==audit['report_sha256'],'Input is not the audited first877 report')
+ helpers=_refined_helpers();astates=_evasion_replay(acq,arows,aa,'acquire',helpers);states=_evasion_replay(r,rows,audit,'prepared',helpers)
+ depname='docs/evidence/t1199-deployment/t1199-deployment01.json';depraw=_evasion_pinned(depname,files);dep=json.loads(depraw)
+ config=_evasion_json('docs/evidence/t1191-current877-01/t1191-current877-01.json',files)
+ require(config['complete']is True and config['console_logged_out']is True and config['source_hashes_stable']is True,'Root current877 configuration required')
+ require(dep['purpose']=='T1199 load reviewed refined evasion877 profile; own loopback only'
+  and art['deployment_sha256']==runtime['deployment_sha256']==hashlib.sha256(depraw).hexdigest()
+  and dep['offline_state']['epoch']==806 and art['offline_state']['epoch']==806
+  and _option_equal({k:v for k,v in runtime['offline_state'].items()if k!='bridge_ms'},{k:v for k,v in acq['terminal_state'].items()if k!='bridge_ms'})
+  and runtime['offline_state']['bridge_ms']>=acq['terminal_state']['bridge_ms']
+  and all((hashlib.sha256(_evasion_file(ROOT/k,files)).hexdigest()==v if k=='gateway/cipher-table.json'else r['source_sha256'].get(k)==v and acq['source_sha256'].get(k)==v)for k,v in dep['source_sha256'].items()),'Exact loaded877 deployment and offline chain differs')
+ require(_option_equal(runtime['acquisition_reference'],dict(report_path='var/t1201-acquire01/report.json',report_sha256=aa['report_sha256'],audit_sha256=hashlib.sha256(__import__('gzip').decompress(_evasion_pinned('docs/evidence/t1201-acquisition-actual01/actual/root-audit.json.gz',files))).hexdigest())), 'Prepared acquisition reference differs')
+ require(acode['var/t1201_cross_entry.py']==code['var/t1201_cross_entry.py'],'Both actual phases must use same CROSS')
+ _evasion_cross(acq,r,astates,states,art,runtime,code['var/t1201_cross_entry.py'],files,helpers)
+ saved=_evasion_json('docs/evidence/t1188-selected-save01/t1188-selected-save01.json',files)
+ require(all(saved[k]is True for k in ('complete','console_logged_out','source_hashes_stable','evidence_stable')),'Exact prior selected SQL anchor required')
+ prior=saved['selected_new_read'];initial=astates['refined_fresh'][0];final=states['refined_before_close'][0]
+ expected={};pocket=final['world']['inventory']['pocket']
+ for item in (8593,876,201):
+  prefix='item'+str(item);slot=prior[prefix+'.socket_num'];row=initial['world']['inventory']['pocket'][str(slot)]
+  require(prior[prefix+'.rows']==1 and prior[prefix+'.socket_type']==0
+   and _option_equal(row,dict(zip(PUBLIC_ITEM_FIELDS,[slot]+[prior[prefix+'.'+k]for k in ('item_idx','count','opt','opt_level','duration','synergy','synergy_level')]))),'Old full selected877 preimage differs from T1188')
+  require(_option_equal(pocket[str(slot)],row),'Old selected877 record changed')
+  serial=prior[prefix+'.serial'];require(type(serial)is int and serial==(7717507879908483079 if item==201 else 0),'Exact prior stored serial required')
+  expected['0:'+str(slot)]=[row[k]for k in PUBLIC_ITEM_FIELDS[1:]]+[serial]
+ rec=r['refined_attack_receipts'][0];op=rec['receipt'];new_slot=op['target_slot'];new=op['expected_after']['target']
+ require(new_slot==acq['refined_attack_receipts'][0]['receipt']['slot'] and type(new_slot)is int and 0<=new_slot<80
+  and '0:'+str(new_slot)not in expected and _option_equal(pocket.get(str(new_slot)),new)
+  and new==dict(slot=new_slot,item=201,count=1,option=4,option_level=1,duration=0,synergy=0,synergy_level=0),'Dynamic actual877 target mapping differs')
+ expected['0:'+str(new_slot)]=[new[k]for k in PUBLIC_ITEM_FIELDS[1:]]+[None]
+ selected=[(('0:'if group=='pocket'else group+':')+str(row['slot']),row)for group,items in final['world']['inventory'].items()for row in items.values()if row['item']in(201,876,877,8593)]
+ require(len(selected)==4 and {k for k,v in selected}==set(expected)
+  and not any(v['item']==877 for k,v in selected),'Final exact four selected records and no877 required')
+ gold=_refined_int(final['world']['player']['gold'],high=0xffffffff)
+ require(initial['world']['player']['gold']==prior['carried_gold'] and gold==prior['carried_gold']-sum(e['receipt']['total_price']for e in acq['refined_attack_receipts']),'Actual877 GP debit chain differs')
+ result=dict(expected_by_socket=expected,new_target_slot=new_slot,final_gold=gold,old201_serial=prior['item201.serial'])
+ return result,r,files
+
+
+def evasion_matching_rows(rows,expected):
+ if type(rows)is not list or len(rows)!=4 or type(expected)is not dict:return False
+ if any(type(row)is not list or len(row)!=19 or any(type(v)is not int for v in row)for row in rows):return False
+ mapped={}
+ for row in rows:
+  if row[:9]!=[1,0,0,expected['final_gold'],1,4,0,0,1] or row[9]!=0 or not 0<=row[10]<80:return False
+  key='0:'+str(row[10])
+  if key in mapped:return False
+  mapped[key]=row[11:]
+ if set(mapped)!=set(expected['expected_by_socket']):return False
+ for key,row in mapped.items():
+  wanted=expected['expected_by_socket'][key]
+  if key=='0:'+str(expected['new_target_slot']):
+   if row[:-1]!=wanted[:-1] or row[-1]<=0 or row[-1]==expected['old201_serial']:return False
+  elif row!=wanted:return False
+ return True
+
+
+def _evasion_source_hashes():
+ hashes=_refined_source_hashes()
+ for name in ('tests/unit/test_refined_evasion_save.py','docs/tasks/T1206-refined-evasion-save-contract.md','docs/tasks/T1207-refined-evasion-save.md'):
+  hashes[name]=hashlib.sha256((ROOT/name).read_bytes()).hexdigest()
+ return hashes
+
+
+def evasion_main(args,src,out):
+ expected,report,files=evasion_expectation(src)
+ hashes=_evasion_source_hashes();epoch=report['terminal_state']['epoch'];closed=report['terminal_state']['transport']['last_close']
+ refined_offline(epoch,closed)
+ result=dict(read_only=True,actual_game_server=False,material877=True,query=EVASION_QUERY,columns=EVASION_COLUMNS,
+  report=str(src.relative_to(ROOT)),report_sha256=files[str(src.relative_to(ROOT))],expected=expected,evidence_sha256=files,
+  source_sha256=hashes,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+  observed_at_utc=datetime.now(timezone.utc).isoformat(),complete=False,console_logged_out=False,
+  limits=['Selected owner1/order0/type0/arlen1707 only; four full records, exact sockets/GP and absent877, not a full database or bank audit.',
+   'Old201 serial equals pinned T1188 read; new201 serial is newly observed positive and distinct, no wire preimage or global uniqueness claim.',
+   'No game replay, crash durability, actual equipment benefit or vital rollback claim.'])
+ try:
+  try:
+   reply=run_fixed_query(load_credentials(args.setup_doc),EVASION_QUERY,allowed_queries=EVASION_ALLOWED_QUERIES)
+   result.update(rows=reply.get('tabular_rows',[]),console_logged_out=reply.get('console_logged_out'))
+  finally:refined_offline(epoch,closed)
+  result['complete']=result['console_logged_out']is True and evasion_matching_rows(result['rows'],expected)
+ except Exception as error:result['error_type']=type(error).__name__
+ try:
+  result['source_hashes_stable']=hashes==_evasion_source_hashes()
+  result['evidence_stable']=all(hashlib.sha256((ROOT/p).read_bytes()).hexdigest()==h for p,h in files.items())
+ except Exception as error:result.update(source_hashes_stable=False,evidence_stable=False,error_type=type(error).__name__)
+ result['complete'] &= result['source_hashes_stable'] and result['evidence_stable']
+ if evasion_matching_rows(result.get('rows'),expected):
+  result['selected_new_read']=[dict(zip(EVASION_COLUMNS,row))for row in result['rows']]
+  result['new_serial_observed_no_wire_preimage']=next(row[18]for row in result['rows']if row[10]==expected['new_target_slot'])
+ out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+ print(json.dumps({k:result.get(k)for k in ('complete','console_logged_out','source_hashes_stable','evidence_stable','error_type')}))
+ return 0 if result['complete']else 1
+
+
 def main():
- p=argparse.ArgumentParser(description=__doc__);mode=p.add_mutually_exclusive_group();mode.add_argument('--material311',action='store_true');mode.add_argument('--material319',action='store_true');mode.add_argument('--wear5910',action='store_true');mode.add_argument('--material876',action='store_true');p.add_argument('--setup-doc',type=Path,required=True);p.add_argument('--report',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();src=a.report.resolve();out=a.output.resolve();require(src.is_relative_to(ROOT/'var')and out.parent==ROOT/'var' and not out.exists(),'Owned report and fresh var result')
+ p=argparse.ArgumentParser(description=__doc__);mode=p.add_mutually_exclusive_group();mode.add_argument('--material311',action='store_true');mode.add_argument('--material319',action='store_true');mode.add_argument('--wear5910',action='store_true');mode.add_argument('--material876',action='store_true');mode.add_argument('--material877',action='store_true');p.add_argument('--setup-doc',type=Path,required=True);p.add_argument('--report',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();src=a.report.resolve();out=a.output.resolve();require(src.is_relative_to(ROOT/'var')and out.parent==ROOT/'var' and not out.exists(),'Owned report and fresh var result')
+ if getattr(a,'material877',False):return evasion_main(a,src,out)
  if a.material876:return refined_main(a,src,out)
  archive_sha=None
  if a.wear5910:
