@@ -1,5 +1,7 @@
 """Finite807 flow controls only; no browser/socket/credentials or mocked asset acceptance."""
 import ast
+import gzip
+import json
 from copy import deepcopy
 from pathlib import Path
 import subprocess
@@ -124,7 +126,7 @@ class FlowTests(unittest.TestCase):
             button=SimpleNamespace(click=lambda:requests.append(dict(path='/api/shop/buy')) if emits else None)
             flow=object.__new__(driver._Dye807Flow)
             flow.x=SimpleNamespace(state=lambda:snapshot,report={'requests':requests},shot=lambda label:None,save=lambda:None)
-            flow.p=SimpleNamespace(locator=lambda selector:button);flow.stationary=lambda s:s
+            flow.p=SimpleNamespace(locator=lambda selector:button);flow.idle=lambda s:s
             if emits:
                 with self.assertRaises(AssertionError):flow.cancel(lambda:None,'cancel','probe')
             else:
@@ -136,9 +138,34 @@ class FlowTests(unittest.TestCase):
         boundary=unittest.mock.Mock()
         flow.x=SimpleNamespace(snapshot=lambda label:snapshot,report={'requests':requests},dye807_boundary=boundary)
         flow.p=SimpleNamespace(reload=lambda **kw:requests.append(dict(path='/api/inventory/use-dye')))
-        flow.stationary=lambda s:s;flow.ready=lambda:None
+        flow.idle=lambda s:s;flow.ready=lambda:None
         with self.assertRaises(AssertionError):flow.finish()
         boundary.assert_not_called()
+
+    def test_real_historical283_reported_path_does_not_require_arrival_ack(self):
+        from live_owned_session import npc
+        r=json.loads(gzip.decompress((ROOT/'docs/evidence/t1068-route02/report.json.gz').read_bytes()))
+        s=next(v['state'] for v in r['steps'] if v['step']=='npc300_before_read_283_1')
+        original=deepcopy(s);self.assertNotEqual(s['latest'][0]['cell'],s['latest'][0]['target'])
+        flow=object.__new__(driver._Dye807Flow);flow.check=lambda state:state
+        self.assertIs(flow.idle(s),s);self.assertEqual(npc(s,283,near=True)['resource'],283)
+        self.assertEqual(s,original)
+        for change in (lambda v:v.update(pending={'id':'pending'}),
+                       lambda v:v['latest'][0].update(position_valid=False),
+                       lambda v:v['latest'][0].update(position_requires_resync=True)):
+            bad=deepcopy(s);change(bad)
+            with self.assertRaises(AssertionError):flow.idle(bad)
+
+    def test_approach_paces_then_rechecks_without_rewriting_wire_position(self):
+        r=json.loads(gzip.decompress((ROOT/'docs/evidence/t1068-route02/report.json.gz').read_bytes()))
+        s=next(v['state'] for v in r['steps'] if v['step']=='npc300_before_read_283_1');original=deepcopy(s);waits=[];checks=[]
+        flow=object.__new__(driver._Dye807Flow);flow.check=lambda state:checks.append(state) or state
+        flow.p=SimpleNamespace(wait_for_timeout=waits.append)
+        flow.x=SimpleNamespace(state=lambda:s,approach=lambda *a,**kw:None)
+        with patch('live_owned_session.navigation',return_value={'remaining_ms':500}) as pacing:
+            self.assertIs(flow.approach(283,[159,101]),s)
+        self.assertEqual(waits,[750]);self.assertEqual(len(checks),2)
+        self.assertEqual(s,original);self.assertTrue(pacing.call_args.kwargs['pacing'])
 
     def test_old806_functions_byte_exact(self):
         path='tests/browser/test_dye_item_live.py';old=subprocess.check_output(['git','show','3e056a43:'+path],cwd=ROOT,text=True)

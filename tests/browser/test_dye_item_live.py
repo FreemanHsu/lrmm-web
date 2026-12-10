@@ -222,18 +222,23 @@ class _Dye807Flow:
         self.guard.observe(s,self.rows(),requests=self.x.report['requests'])
         return s
 
-    def stationary(self,s):
+    def idle(self,s):
         self.check(s);m=s['latest'][0]
         require(len(s['latest'])==1 and type(m['slot']) is int and m['slot']==0 and m['position_valid'] is True
-                and not m.get('position_requires_resync') and s['pending'] is None and m['cell']==m['target'],
-                'Stationary current owner required')
+                and not m.get('position_requires_resync') and s['pending'] is None,
+                'Idle complete authoritative owner motion required')
         return s
 
     def approach(self,resource,hint):
-        from live_owned_session import npc
+        from live_owned_session import npc, navigation
         self.x.approach(resource,hint,lambda s,m:self.check(s),limit=12)
-        s=self.x.wait(lambda s:s['epoch']!=self.epoch or s['pending'] is None and len(s['latest'])==1 and s['latest'][0]['cell']==s['latest'][0]['target'])
-        self.stationary(s);npc(s,resource,near=True);return s
+        s=self.idle(self.x.state());n=npc(s,resource,near=True)
+        # Existing bounded pacing is a timing estimate, never an arrival ACK.
+        # Preserve the actual75 C/T/deadline and recheck the full reported path.
+        pacing=navigation(s,n,pacing=True)
+        if pacing['remaining_ms']:
+            self.p.wait_for_timeout(pacing['remaining_ms']+250)
+        s=self.idle(self.x.state());npc(s,resource,near=True);return s
 
     def transfer(self):
         from live_owned_session import npc
@@ -245,7 +250,7 @@ class _Dye807Flow:
         rid=self.x.report['requests'][-1]['body']['request_id']
         after=self.x.wait(lambda v:v['epoch']!=self.epoch or v['npc_session']['uncertain'] or
             not v['npc_session']['pending'] and v['npc_session']['dialog'] and v['npc_session']['dialog']['request_id']==rid)
-        self.stationary(after);one_a6(s,after);d=after['npc_session']['dialog']
+        self.idle(after);one_a6(s,after);d=after['npc_session']['dialog']
         packets=[bytes.fromhex(v['data']) for v in self.rows() if v['epoch']==self.epoch and s['bridge_ms']<v['received_ms']<=after['bridge_ms']]
         menus=[npc_dialog(b) for b in packets if b[0]==0xa7]
         require(len(menus)==1 and d and not after['npc_session']['pending'] and not after['npc_session']['uncertain']
@@ -262,8 +267,8 @@ class _Dye807Flow:
         self.epoch=new['epoch'];self.check(new);return new
 
     def cancel(self,preview,selector,label):
-        before=self.stationary(self.x.state());count=len(self.x.report['requests']);preview();self.x.shot(label)
-        self.p.locator(selector).click();after=self.stationary(self.x.state())
+        before=self.idle(self.x.state());count=len(self.x.report['requests']);preview();self.x.shot(label)
+        self.p.locator(selector).click();after=self.idle(self.x.state())
         require(count==len(self.x.report['requests']) and writes(before)==writes(after),'Cancel emitted807 mode write')
         self.x.report[label+'_zero_POST']=True;self.x.save()
 
@@ -275,7 +280,7 @@ class _Dye807Flow:
         self.x.click('#shop-open','/api/shop/open',dict(epoch=self.epoch,npc_key=n['key'],expected_resource=66),fresh=True)
         rid=self.x.report['requests'][-1]['body']['request_id']
         after=self.x.wait(lambda v:v['epoch']!=self.epoch or v['shop_session']['uncertain'] or not v['shop_session']['pending'] and v['shop_session']['catalog'])
-        self.stationary(after);c=after['shop_session']['catalog']
+        self.idle(after);c=after['shop_session']['catalog']
         require(c and c['request_id']==rid and c['npc']==n['id'] and npc(after,66,near=True)['key']==n['key']
                 and not after['shop_session']['uncertain'] and not after['shop_session']['pending'],'Current66 catalog required')
         interval=[v for v in self.rows() if v['epoch']==self.epoch and s['bridge_ms']<v['received_ms']<=after['bridge_ms']]
@@ -285,7 +290,7 @@ class _Dye807Flow:
             self.p.locator('#shop-items > div').nth(row['slot']).get_by_role('button',name='选择购买',exact=True).click()
             q=self.p.locator('#shop-buy-quantity');require(q.is_disabled() and q.input_value()=='1','Fixed nonstack quantity1 required')
         self.cancel(preview,'#shop-buy-cancel','dye807_buy_cancel');preview()
-        before=self.stationary(self.x.snapshot('dye807_before_buy'));require(_same807(_quote807(before),(quote,row)),'807 quote changed after preview')
+        before=self.idle(self.x.snapshot('dye807_before_buy'));require(_same807(_quote807(before),(quote,row)),'807 quote changed after preview')
         require(_same807(before['shop_session']['catalog'],c),'Catalog changed after preview')
         self.x.click('#shop-buy-confirm','/api/shop/buy',dict(epoch=self.epoch,npc_key=n['key'],expected_resource=66,revision=c['revision'],slot=row['slot'],expected=quote),fresh=True)
         body=self.x.report['requests'][-1]['body'];after=self.x.wait(lambda v:_terminal807(v,'shop_operation',body['request_id'],self.epoch))
@@ -295,7 +300,7 @@ class _Dye807Flow:
         slot=proof['receipt']['slot'];item=deepcopy(after['world']['inventory']['pocket'][str(slot)])
         self.x.click('#shop-close','/api/shop/close',dict(epoch=self.epoch,request_id=c['request_id']))
         after=self.x.wait(lambda v:v['epoch']!=self.epoch or v['shop_session']['catalog'] is None)
-        self.stationary(after);require(not after['shop_session']['pending'] and not after['shop_session']['uncertain'],'Shop not cleanly closed')
+        self.idle(after);require(not after['shop_session']['pending'] and not after['shop_session']['uncertain'],'Shop not cleanly closed')
         return item
 
     def dye(self,item):
@@ -304,7 +309,7 @@ class _Dye807Flow:
         def preview():
             self.p.locator('#bag-grid [data-slot="'+str(item['slot'])+'"]').click();self.p.locator('#inventory-use-dye').click()
         self.cancel(preview,'#dye-item-cancel','dye807_use_cancel');preview()
-        before=self.stationary(self.x.snapshot('dye807_before_use'))
+        before=self.idle(self.x.snapshot('dye807_before_use'))
         require(before['world']['player']['color']==8569 and _same807(before['world']['inventory']['pocket'].get(str(item['slot'])),item),'Purchased807/color preimage changed')
         require(before['shop_session']['catalog'] is None and before['npc_session']['dialog'] is None,'Services must close before dye')
         self.x.click('#dye-item-confirm','/api/inventory/use-dye',dict(epoch=self.epoch,source_slot=item['slot'],expected=item,expected_color=8569),fresh=True)
@@ -316,8 +321,8 @@ class _Dye807Flow:
         self.x.shot('dye807_changed_color');return after
 
     def finish(self):
-        before=self.stationary(self.x.snapshot('dye807_before_reload'));count=len(self.x.report['requests'])
-        self.p.reload(wait_until='domcontentloaded');self.ready();after=self.stationary(self.x.snapshot('dye807_reloaded'))
+        before=self.idle(self.x.snapshot('dye807_before_reload'));count=len(self.x.report['requests'])
+        self.p.reload(wait_until='domcontentloaded');self.ready();after=self.idle(self.x.snapshot('dye807_reloaded'))
         require(len(self.x.report['requests'])==count and writes(after)==writes(before)
                 and _same807(after['world']['inventory_operation'],before['world']['inventory_operation']),'Reload replayed/changed dye receipt')
         self.x.report['dye807_reload_zero_POST']=True
@@ -326,7 +331,7 @@ class _Dye807Flow:
         recovered=self.x.wait(lambda v:complete(v) and v['epoch']!=after['epoch'],timeout=60)
         self.x.snapshot('dye807_recovered_before_validation',recovered)
         self.x.dye807_boundary('recovered',after,recovered)
-        self.epoch=recovered['epoch'];self.stationary(recovered)
+        self.epoch=recovered['epoch'];self.idle(recovered)
         require(writes(recovered)=={'zone:send:100':1,'zone:send:105':1},'Recovery replayed business')
         self.x.snapshot('dye807_final',recovered);self.avatar();self.x.shot('dye807_recovered')
         self.x.report['dye807_status']='observed_purchase_different_color_recovery_requires_root_review';self.x.save()
