@@ -1,4 +1,4 @@
-"""T1167/T1197/T1276 pure assets for independent fixed876/877/878 flows.
+"""T1167/T1197/T1276/T1298 pure assets for fixed876/877/878/879 flows.
 
 Receipt validation is structural/postcondition validation, not raw RX or SSE
 attribution. Root must verify those originals before supplying completed records.
@@ -47,11 +47,19 @@ EXTRA = ('tests/browser/refined_attack_assets.py',
          'docs/tasks/T1276-refined-strength-assets.md',
          'docs/tasks/T1275-refined-strength-live-contract.md',
          'docs/tasks/T1266-refined-strength-shared-contract.md',
-         'docs/evidence/t1269-current-configuration01/t1269-current-configuration01.json')
+         'docs/evidence/t1269-current-configuration01/t1269-current-configuration01.json',
+         'tests/unit/test_refined_agility_assets.py',
+         'docs/tasks/T1298-refined-agility-assets.md',
+         'docs/tasks/T1298-refined-agility-assets-contract.md',
+         'docs/tasks/T1293-refined-agility-shared-contract.md',
+         'docs/tasks/T1297-refined-agility-backend-contract.md',
+         'docs/evidence/t1284-next-mechanism/evidence.json',
+         'docs/evidence/t1296-current-configuration01/t1296-current-configuration01.json')
 
 ATTACK_PROFILE = 'refined-attack-stone-876-v1'
 EVASION_PROFILE = 'refined-evasion-stone-877-v1'
 STRENGTH_PROFILE = 'refined-strength-stone-878-v1'
+AGILITY_PROFILE = 'refined-agility-stone-879-v1'
 
 
 def equal(a, b):
@@ -113,7 +121,7 @@ def _transaction(record, *, material_item=876):
     """Return exact inventory replacements and GP debit, after full receipt checks."""
     require(type(record) is dict and set(record) == {'kind', 'before', 'after', 'receipt'},
             'Complete transaction record required')
-    acquisition_pair = material_item in (877, 878)
+    acquisition_pair = material_item in (877, 878, 879)
     kind, before, after, receipt = [record[k] for k in ('kind', 'before', 'after', 'receipt')]
     require(type(receipt) is dict and valid_request_id(receipt.get('request_id')),
             'Complete actual operation receipt required')
@@ -244,17 +252,18 @@ def _types(a, b):
 def asset_observation(initial, previous, state, receipts, *, mode=None, profile_id=ATTACK_PROFILE):
     """Validate each complete business once, then compare isolated normalized copies.
 
-    Legacy876 infers its mode. Fixed877/878 require an explicit mode.
+    Legacy876 infers its mode. Fixed877/878/879 require an explicit mode.
     Every intermediate receipt snapshot is also checked against the initial full
     assets, so later reversal cannot hide a protected change or timer rebound.
     """
     require(type(receipts) is list and len(receipts) <= 2, 'Bounded ordered receipt list required')
     for s in (initial, previous, state): _snapshot(s)
-    require(type(profile_id) is str and profile_id in (ATTACK_PROFILE, EVASION_PROFILE, STRENGTH_PROFILE),
-            'Only fixed876/877/878 profiles allowed')
+    require(type(profile_id) is str and profile_id in (ATTACK_PROFILE, EVASION_PROFILE, STRENGTH_PROFILE, AGILITY_PROFILE),
+            'Only fixed876/877/878/879 profiles allowed')
     require(mode is None or type(mode) is str and mode in ('acquisition', 'prepared'), 'Explicit valid mode required')
-    material_item = {ATTACK_PROFILE: 876, EVASION_PROFILE: 877, STRENGTH_PROFILE: 878}[profile_id]
-    acquisition_pair = material_item in (877, 878)
+    material_item = {ATTACK_PROFILE: 876, EVASION_PROFILE: 877, STRENGTH_PROFILE: 878,
+                     AGILITY_PROFILE: 879}[profile_id]
+    acquisition_pair = material_item in (877, 878, 879)
     if acquisition_pair:
         require(mode is not None, f'Fixed{material_item} requires explicit mode')
         prepared = mode == 'prepared'
