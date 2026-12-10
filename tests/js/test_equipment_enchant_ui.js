@@ -11,7 +11,7 @@ function receipt(body,status='pending'){
 class Element{constructor(){this.textContent='';this.disabled=false;this.value='';this.children=[]}set innerHTML(_){throw Error('Unsafe HTML')}replaceChildren(...children){this.children=children}}
 function setup(s=state()){
  const nodes=new Map(['material','target','select','confirm','cancel','preview','status'].map(k=>['enchant-'+k,new Element])),calls=[];let count=0,eventId=5,refreshes=0,shared='';
- const context=vm.createContext({window:{GAME_CATALOG:{items:{875:{name:'精炼的命中石 <img onerror=bad>'},877:{name:'精炼的回避石'},201:{name:'普通武器'},5910:{name:'奇卡项链'}}}},document:{createElement:()=>new Element,getElementById:id=>{assert.ok(nodes.has(id),'semantic DOM '+id);return nodes.get(id)}},crypto:{randomUUID:()=>'enchant-'+(++count)}});
+ const context=vm.createContext({window:{GAME_CATALOG:{items:{875:{name:'精炼的命中石 <img onerror=bad>'},877:{name:'精炼的回避石'},878:{name:'精炼的力量石'},201:{name:'普通武器'},5910:{name:'奇卡项链'}}}},document:{createElement:()=>new Element,getElementById:id=>{assert.ok(nodes.has(id),'semantic DOM '+id);return nodes.get(id)}},crypto:{randomUUID:()=>'enchant-'+(++count)}});
  vm.runInContext(fs.readFileSync(__dirname+'/../../web/equipment-enchant-ui.js','utf8'),context);
  const live={ready:true,epoch:3,generation:1,post:(path,body)=>new Promise((resolve,reject)=>calls.push({path,body:copy(body),resolve,reject})),refresh:()=>{refreshes++;return Promise.resolve()}};
  const view={live,enchantGate:()=>shared},ui=new context.window.EquipmentEnchantUI(view);ui.sync(s);
@@ -264,6 +264,52 @@ test('877 unknown/conflict remain locked without replay and previous-session rec
   x.live.epoch=4;x.live.generation=2;const fresh=evasionState();fresh.epoch=4;fresh.world.inventory_previous={original_epoch:3,prior_session:true,operation:evasionReceipt(r.body,'unconfirmed')};x.ui.sync(fresh);assert.equal(x.ui.busy,false);assert.match(x.node('status').textContent,/不补记旧请求成功/);x.event(evasionReceipt(r.body,'confirmed'),{epoch:3,id:50},1);assert.equal(x.ui.operation,null);assert.equal(x.calls.length,1)
  }
 });
+// T1271 contract-shaped offline fixtures; not an actual server or model result.
+const strengthProfile=()=>({...profile(),profile_id:'refined-strength-stone-878-v1',material_item:878,option:8});
+const strengthState=()=>{const s=evasionState();s.enchant_capabilities.profiles.push(strengthProfile());s.world.inventory.pocket[10]=item(878,10,10);return s};
+function strengthReceipt(body,status='pending'){const op=receipt(body,status);op.profile_id=strengthProfile().profile_id;op.expected_after.target.option=8;return op}
+test('878 exact sixth capability preserves every earlier prefix and legacy875',()=>{
+ const x=setup(strengthState());for(const id of [875,311,319,876,877,878])assert.equal(x.ui.getProfile(id).material_item,id);
+ const detached=x.ui.getProfile(878);detached.target_items.push(170);assert.deepEqual(copy(x.ui.getProfile(878)),strengthProfile());
+ for(const n of [0,1,2,3,4,5]){const s=strengthState();if(n)s.enchant_capabilities.profiles.length=n;else delete s.enchant_capabilities;const y=setup(s);assert.equal(y.ui.getProfile(878),null);assert.equal(y.ui.selectMaterial(10),false);assert.ok(y.ui.getProfile(875));for(const [i,id]of [311,319,876,877].entries())assert.equal(!!y.ui.getProfile(id),n>=i+2)}
+ const edits=[s=>s.enchant_capabilities.extra=0,s=>s.enchant_capabilities.profiles.reverse(),s=>s.enchant_capabilities.profiles.splice(2,1),s=>s.enchant_capabilities.profiles[5]=evasionProfile(),s=>s.enchant_capabilities.profiles.push(strengthProfile()),s=>delete s.enchant_capabilities.profiles[4],...Object.keys(strengthProfile()).map(k=>s=>delete s.enchant_capabilities.profiles[5][k]),...Object.entries({profile_id:'other',material_item:'878',quantity:true,option:4,option_level:2,random:true,target_items:[5910,201],extra:0}).map(([k,v])=>s=>s.enchant_capabilities.profiles[5][k]=v)];
+ for(const edit of edits){const s=strengthState();edit(s);const y=setup(s);assert.equal(y.ui.getProfile(878),null);assert.equal(y.ui.selectMaterial(10),false);assert.ok(y.ui.getProfile(875))}
+});
+test('878 normal DOM previews8/1, excludes old enhanced201 and cancels with zero POST',async()=>{
+ const x=setup(strengthState()),before=copy(x.ui.world);
+ for(const target of [1,2]){x.node('material').value='10';assert.ok(x.node('material').onchange());x.node('target').value=String(target);assert.ok(x.node('target').onchange());assert.ok(x.node('select').onclick());assert.match(x.node('preview').textContent,/精炼的力量石/);assert.match(x.node('preview').textContent,/添加附加属性 8 \/ 等级 1/);assert.match(x.node('preview').textContent,/固定成功/);assert.match(x.node('preview').textContent,/10 件 → 9 件/);assert.doesNotMatch(x.node('preview').textContent,/随机|力量\+|攻击力|100%|C3|C4/);x.node('cancel').onclick();await x.node('confirm').onclick()}
+ assert.equal(x.calls.length,0);assert.deepEqual(x.ui.world,before);assert.ok(x.ui.selectMaterial(10));for(const slot of [5,7,9])assert.equal(x.ui.selectTarget(slot),false);assert.deepEqual(x.node('target').children.map(n=>n.value),['','1','2']);
+ assert.ok(x.select(4,5));assert.ok(x.ui.selectMaterial(10));assert.equal(x.ui.targetChoice,null);assert.ok(x.select(10,1));assert.ok(x.ui.selectMaterial(8));assert.equal(x.ui.preview,null);await x.ui.confirm();assert.equal(x.calls.length,0);assert.ok(x.ui.select());assert.match(x.node('preview').textContent,/附加属性 4 \/ 等级 1/);x.ui.cancel();
+});
+test('878 complete records, final source/capability/owner/stream/shared gates reject before POST',async()=>{
+ const edits=[s=>s.world.inventory.pocket[10].count=0,s=>s.world.inventory.pocket[10].count=1000,s=>s.world.inventory.pocket[10].item=879,s=>s.world.inventory.pocket[1].item=170,s=>s.world.inventory.pocket[1].count=2];
+ for(const slot of [10,1])edits.push(s=>s.world.inventory.pocket[slot].extra=0,s=>s.world.inventory.pocket[slot].count=true,s=>s.world.inventory.pocket[slot].count=1.5,s=>s.world.inventory.pocket[slot].slot=19,...['option','option_level','duration','synergy','synergy_level'].map(k=>s=>s.world.inventory.pocket[slot][k]=1),...Object.keys(item()).map(k=>s=>delete s.world.inventory.pocket[slot][k]));
+ for(const edit of edits){const s=strengthState();edit(s);const x=setup(s);assert.equal(x.select(10,1),false);await x.ui.confirm();assert.equal(x.calls.length,0)}
+ for(const edit of [x=>x.ui.capabilities.profiles.pop(),x=>x.ui.capabilities.profiles[5].option=4,x=>x.ui.capabilities.profiles[5].random=true,x=>x.ui.world.inventory.pocket[10].count--,x=>x.ui.world.inventory.pocket[1].duration++,x=>x.live.epoch++,x=>x.live.generation++,x=>x.ui.world.player.entity_id++,x=>x.shared='other operation']){const x=setup(strengthState());assert.ok(x.select(10,1));edit(x);await x.ui.confirm();assert.equal(x.calls.length,0)}
+});
+test('878 exact single request and three observations confirm only8/1; lateHTTP cannot lowerSSE',async()=>{
+ for(const count of [1,999])for(const target of [1,2]){const s=strengthState();s.world.inventory.pocket[10].count=count;const x=setup(s),before=copy(x.ui.world);assert.ok(x.select(10,target));const done=x.ui.confirm(),r=x.calls[0];await x.ui.confirm();assert.equal(x.calls.length,1);assert.equal(r.path,'/api/inventory/enchant');assert.deepEqual(r.body,{epoch:3,request_id:'enchant-1',material_slot:10,expected_material:before.inventory.pocket[10],target_slot:target,expected_target:before.inventory.pocket[target]});
+  const op=strengthReceipt(r.body,'confirmed');assert.equal(op.expected_after.material?.count??0,count-1);
+  for(const field of ['material','target','result']){const bad=copy(op);bad.observed[field]=field==='result'?null:false;x.event(bad);assert.equal(x.ui.operation,null)}
+  for(const code of [2,3,4]){const bad=copy(op);bad.observed.result={result:code,target_slot:null};x.event(bad);assert.equal(x.ui.operation,null)}
+  for(const edit of [o=>o.expected_after.target.option=1,o=>o.expected_after.target.option=2,o=>o.expected_after.target.option=4,o=>o.expected_after.target.option_level=2,o=>o.profile_id=evasionProfile().profile_id,o=>o.material.item=877,o=>o.observed.result.target_slot=3,o=>o.expected_after.target=null,o=>o.expected_after.material=o.material]){const bad=copy(op);edit(bad);x.event(bad);assert.equal(x.ui.operation,null)}
+  const partial=strengthReceipt(r.body);x.event(partial);partial.observed.material=true;x.event(partial);partial.observed.result={result:1,target_slot:target};x.event(partial);assert.equal(x.ui.busy,true);assert.deepEqual(x.ui.world,before);x.event(op);assert.equal(x.ui.operation.status,'confirmed');assert.equal(x.ui.busy,false);assert.deepEqual(x.ui.world,before);x.event(strengthReceipt(r.body));r.reject({serverRejected:true});await done;assert.equal(x.ui.operation.status,'confirmed');assert.equal(x.refreshes,0)
+ }
+});
+test('878 clean refusal requires no asset observations and remains authoritative after late success',async()=>{
+ for(const target of [1,2]){const x=setup(strengthState()),before=copy(x.ui.world);assert.ok(x.select(10,target));const done=x.ui.confirm(),r=x.calls[0],op=strengthReceipt(r.body,'rejected');for(const field of ['material','target']){const bad=copy(op);bad.observed[field]=true;x.event(bad);assert.equal(x.ui.operation,null)}x.event(op);assert.equal(x.ui.operation.status,'rejected');assert.equal(x.ui.busy,false);assert.match(x.node('status').textContent,/服务器拒绝/);x.event(strengthReceipt(r.body,'confirmed'));r.resolve(strengthReceipt(r.body,'confirmed'));await done;assert.equal(x.ui.operation.status,'rejected');assert.equal(x.calls.length,1);assert.equal(x.refreshes,0);assert.deepEqual(x.ui.world,before)}
+});
+test('878 old stream, epoch, event and actor HTTP cannot settle new ownership',async()=>{
+ const x=setup(strengthState());assert.ok(x.select(10,1));const done=x.ui.confirm(),r=x.calls[0],op=strengthReceipt(r.body,'confirmed');x.event(op,{epoch:2,id:90});x.event(op,{id:90},0);x.event(op,{id:5});assert.equal(x.ui.operation,null);assert.equal(x.ui.busy,true);
+ const fresh=strengthState();fresh.last_event_id=100;fresh.world.player.entity_id=23;x.live.generation=2;x.ui.sync(fresh);x.event(op,{id:101},1);r.resolve(op);await done;assert.notEqual(x.ui.operation?.status,'confirmed');assert.equal(x.calls.length,1);
+});
+test('878 unknown, partial and contradictory fixed outcomes stay locked without replay or fullsnapshot ACK',async()=>{
+ for(const kind of ['transport','unconfirmed','conflict']){const x=setup(strengthState());assert.ok(x.select(10,1));const done=x.ui.confirm(),r=x.calls[0];if(kind==='transport')r.reject(Error('lost'));else{const op=strengthReceipt(r.body,kind);op.observed.material=true;if(kind==='conflict')op.observed.result={result:2,target_slot:null};x.event(op);r.resolve({})}await done;assert.equal(x.ui.busy,true);assert.equal(x.refreshes,1);x.ui.cancel();await x.ui.confirm();assert.equal(x.calls.length,1);
+  const s=strengthState();s.last_event_id=20;s.world.inventory.pocket[10].count--;s.world.inventory.pocket[1].option=8;s.world.inventory.pocket[1].option_level=1;x.ui.sync(s);assert.equal(x.ui.busy,true);assert.notEqual(x.ui.operation?.status,'confirmed');
+  x.live.epoch=4;x.live.generation=2;const fresh=strengthState();fresh.epoch=4;fresh.world.inventory_previous={original_epoch:3,prior_session:true,operation:strengthReceipt(r.body,'unconfirmed')};x.ui.sync(fresh);assert.equal(x.ui.busy,false);assert.match(x.node('status').textContent,/不补记旧请求成功/);x.event(strengthReceipt(r.body,'confirmed'),{epoch:3,id:50},1);assert.equal(x.ui.operation,null);assert.equal(x.calls.length,1)
+ }
+});
+
 // Optional artifact generated by the actual Python EquipmentEnchant model; never a replacement model.
 if(process.env.ENCHANT_MODEL_FIXTURE)test('actual Python model public receipts remain compatible and terminal-monotone',()=>{
  const fixture=JSON.parse(fs.readFileSync(process.env.ENCHANT_MODEL_FIXTURE,'utf8'));
