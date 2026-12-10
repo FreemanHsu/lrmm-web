@@ -69,7 +69,11 @@ class SkillSession:
    if not isinstance(obj['expected'],dict) or any(type(obj['expected'].get(key))is not int for key in ('skill','level')) or obj['expected']!={'skill':6,'level':5}:raise ValueError('当前仅开放已学5级治愈术给自己')
    request_id=obj['request_id']
    if not isinstance(request_id,str) or not 1<=len(request_id)<=80 or not all(c.isascii() and (c.isalnum() or c in '-_') for c in request_id):raise ValueError('无效技能操作编号')
-   if request_id in self.skill_requests:return copy.deepcopy(self.skill_requests[request_id])
+   if (getattr(self,'_owner_pet_positive_history',None)or{}).get('request_id')==request_id:raise ValueError('历史技能编号不能用于新的发送')
+   if request_id in self.skill_requests:
+    cached=self.skill_requests[request_id]
+    if cached.get('kind')!='self_heal':raise ValueError('技能操作编号已用于其它目标或技能')
+    return copy.deepcopy(cached)
    if len(self.skill_requests)>=256:raise ValueError('本次会话技能请求已达上限，请重新登录')
    self.check_skill_idle();self.check_shop_idle()
    w=self.world;p=w['player'];stats=p.get('stats')

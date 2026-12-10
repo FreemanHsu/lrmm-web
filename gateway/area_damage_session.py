@@ -255,7 +255,7 @@ class AreaDamageSession(AreaHealSession):
                         or original['character'] != self._evasion_character()):
                     raise ValueError('技能编号已用于不同确认')
                 return deepcopy(cached)
-            for history in (self._area_damage_history, self._area_heal_history, self._area_stun_history,
+            for history in (getattr(self, '_owner_pet_positive_history', None), self._area_damage_history, self._area_heal_history, self._area_stun_history,
                             self._monster_stun_history, self._fireball_history, self._pet_heal_history,
                             self._evasion_history, self.last_skill_operation):
                 if history and history['request_id'] == obj['request_id']:

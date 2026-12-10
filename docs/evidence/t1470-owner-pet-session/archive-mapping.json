@@ -1,0 +1,50 @@
+{
+  "var/t1470/REVIEW.md": {
+    "archive": "docs/evidence/t1470-owner-pet-session/REVIEW.md",
+    "sha256": "c279967dbcb7645c1cbbefb5751b869e683a7647d6a71598385d2a5b380864fb"
+  },
+  "var/t1470/compatibility.py": {
+    "archive": "docs/evidence/t1470-owner-pet-session/compatibility.py",
+    "sha256": "8d8d0961b7297f80fa9cea1106949f6318c9ede832d41a3d7dfe6d50f45fd602"
+  },
+  "var/t1470/compatibility01.log": {
+    "archive": "docs/evidence/t1470-owner-pet-session/compatibility01.log",
+    "sha256": "43a2c46f002f5242d24dd672899a7f149b70e501763ef3c6e7ffc79a1feb3f10"
+  },
+  "var/t1470/dependency/owner_pet_positive_intent.py": {
+    "archive": "docs/evidence/t1470-owner-pet-session/dependency/owner_pet_positive_intent.py",
+    "sha256": "4511aca3a0911e9192bf617519785c9287f3668aa0435a7cfc4081cee8805ae0"
+  },
+  "var/t1470/gateway/owner_pet_positive_session.py": {
+    "archive": "docs/evidence/t1470-owner-pet-session/gateway/owner_pet_positive_session.py",
+    "sha256": "438e7139fdba48c30ab7697c02c46c1607c1eaf5b0c8dc87f6318e2d00f3c262"
+  },
+  "var/t1470/session01.log": {
+    "archive": "docs/evidence/t1470-owner-pet-session/session01.log",
+    "sha256": "67542c980f121128706966ab692bdaabff469a3a9463e0e85115d36f2e826092"
+  },
+  "var/t1470/session02.log": {
+    "archive": "docs/evidence/t1470-owner-pet-session/session02.log",
+    "sha256": "d5f7af00c15cf7511515db6d0ad701aa0397bdb16822004b85d37b215314a732"
+  },
+  "var/t1470/session03.log": {
+    "archive": "docs/evidence/t1470-owner-pet-session/session03.log",
+    "sha256": "5fff67ea55f14ff9b4a3c759935319b6d387972aa6fd6a223b3c69e435432c84"
+  },
+  "var/t1470/sha256.json": {
+    "archive": "docs/evidence/t1470-owner-pet-session/sha256.json",
+    "sha256": "272403eee9b33ce95ed5cd818c4a4f0fa4cc09e4af1b1ae0227fd68a22e8def4"
+  },
+  "var/t1470/source-pins.json": {
+    "archive": "docs/evidence/t1470-owner-pet-session/source-pins.json",
+    "sha256": "c05bae2983832d3781bc87a18cf57e5d9429e085e8cb4645c3b3cd43b1cd5314"
+  },
+  "var/t1470/test-session-before-level-fix.py": {
+    "archive": "docs/evidence/t1470-owner-pet-session/test-session-before-level-fix.py",
+    "sha256": "245ef3f45a153880a75ce23c522659c4503033e17c68c1a3edc370aa181dc698"
+  },
+  "var/t1470/tests/unit/test_owner_pet_positive_session.py": {
+    "archive": "docs/evidence/t1470-owner-pet-session/tests/unit/test_owner_pet_positive_session.py",
+    "sha256": "0b92a318d6945329aec08fd734e92a3d82d813f1bd950046d611fa116189f234"
+  }
+}

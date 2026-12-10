@@ -48,6 +48,7 @@ node tests/js/test_owner_speed_ui.js
 node tests/js/test_owner_haste_ui.js
 node tests/js/test_self_effect_selection.js
 node tests/js/test_pet_heal_ui.js
+node --test tests/js/test_owner_pet_positive_ui.js
 node tests/js/test_fireball_ui.js
 node tests/js/test_owner_snatcher_ui.js
 node tests/js/test_owner_cleanse_ui.js

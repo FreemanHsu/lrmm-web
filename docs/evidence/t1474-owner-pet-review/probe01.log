@@ -1,0 +1,8 @@
+test_new_history_after_queue_with_cache_cleared_and_last_overwritten (__main__.OldHistoryRace.test_new_history_after_queue_with_cache_cleared_and_last_overwritten) ... ok
+test_each_authoritative_channel_once_in_new_mro (__main__.PublicRX.test_each_authoritative_channel_once_in_new_mro) ... ok
+test_provider_mro_and_state_projection (__main__.PublicRX.test_provider_mro_and_state_projection) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.074s
+
+OK

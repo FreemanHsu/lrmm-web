@@ -1,0 +1,774 @@
+{
+  "synthetic": true,
+  "model_sha256": "4511aca3a0911e9192bf617519785c9287f3668aa0435a7cfc4081cee8805ae0",
+  "profile": {
+    "profile_id": "owner2-level7-own-pet-v1",
+    "skill": 2,
+    "level": 7,
+    "target": "own_active_pet",
+    "mp_cost": 60,
+    "max_distance": 8,
+    "cooldown_ms": 4500,
+    "duration_ms": 4500,
+    "effect": 2
+  },
+  "scenarios": [
+    {
+      "name": "mp_then_99",
+      "rows": [
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": false,
+          "effect_observed": false,
+          "epoch": 3,
+          "started_ms": 123.5
+        },
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "pending",
+          "mp_observed": true,
+          "result_observed": false,
+          "effect_observed": false,
+          "epoch": 3,
+          "started_ms": 123.5
+        },
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "result_observed",
+          "mp_observed": true,
+          "result_observed": true,
+          "effect_observed": false,
+          "raw_result": 1,
+          "epoch": 3,
+          "started_ms": 123.5
+        }
+      ]
+    },
+    {
+      "name": "99_then_mp",
+      "rows": [
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": false,
+          "effect_observed": false,
+          "epoch": 3,
+          "started_ms": 123.5
+        },
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": true,
+          "effect_observed": false,
+          "raw_result": 1,
+          "epoch": 3,
+          "started_ms": 123.5
+        },
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "result_observed",
+          "mp_observed": true,
+          "result_observed": true,
+          "effect_observed": false,
+          "raw_result": 1,
+          "epoch": 3,
+          "started_ms": 123.5
+        }
+      ]
+    },
+    {
+      "name": "natural_then_debit",
+      "rows": [
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": false,
+          "effect_observed": false,
+          "epoch": 3,
+          "started_ms": 123.5
+        },
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": false,
+          "effect_observed": false,
+          "epoch": 3,
+          "started_ms": 123.5
+        },
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "pending",
+          "mp_observed": true,
+          "result_observed": false,
+          "effect_observed": false,
+          "epoch": 3,
+          "started_ms": 123.5
+        },
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "result_observed",
+          "mp_observed": true,
+          "result_observed": true,
+          "effect_observed": false,
+          "raw_result": 1,
+          "epoch": 3,
+          "started_ms": 123.5
+        }
+      ]
+    },
+    {
+      "name": "unknown_result",
+      "rows": [
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": false,
+          "effect_observed": false,
+          "epoch": 3,
+          "started_ms": 123.5
+        },
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "unconfirmed",
+          "mp_observed": false,
+          "result_observed": true,
+          "effect_observed": false,
+          "raw_result": 9,
+          "epoch": 3,
+          "started_ms": 123.5
+        }
+      ]
+    },
+    {
+      "name": "debit_unknown_result",
+      "rows": [
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": false,
+          "effect_observed": false,
+          "epoch": 3,
+          "started_ms": 123.5
+        },
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "pending",
+          "mp_observed": true,
+          "result_observed": false,
+          "effect_observed": false,
+          "epoch": 3,
+          "started_ms": 123.5
+        },
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "conflict",
+          "mp_observed": true,
+          "result_observed": true,
+          "effect_observed": false,
+          "raw_result": 9,
+          "epoch": 3,
+          "started_ms": 123.5
+        }
+      ]
+    },
+    {
+      "name": "contradictory_reply",
+      "rows": [
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": false,
+          "effect_observed": false,
+          "epoch": 3,
+          "started_ms": 123.5
+        },
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": true,
+          "effect_observed": false,
+          "raw_result": 1,
+          "epoch": 3,
+          "started_ms": 123.5
+        },
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "conflict",
+          "mp_observed": false,
+          "result_observed": true,
+          "effect_observed": false,
+          "raw_result": 0,
+          "epoch": 3,
+          "started_ms": 123.5
+        }
+      ]
+    },
+    {
+      "name": "wrong_debit",
+      "rows": [
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": false,
+          "effect_observed": false,
+          "epoch": 3,
+          "started_ms": 123.5
+        },
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "conflict",
+          "mp_observed": false,
+          "result_observed": false,
+          "effect_observed": false,
+          "epoch": 3,
+          "started_ms": 123.5
+        }
+      ]
+    },
+    {
+      "name": "max_mp_changed",
+      "rows": [
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": false,
+          "effect_observed": false,
+          "epoch": 3,
+          "started_ms": 123.5
+        },
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "conflict",
+          "mp_observed": false,
+          "result_observed": false,
+          "effect_observed": false,
+          "epoch": 3,
+          "started_ms": 123.5
+        }
+      ]
+    },
+    {
+      "name": "partial_timeout",
+      "rows": [
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": false,
+          "effect_observed": false,
+          "epoch": 3,
+          "started_ms": 123.5
+        },
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "pending",
+          "mp_observed": true,
+          "result_observed": false,
+          "effect_observed": false,
+          "epoch": 3,
+          "started_ms": 123.5
+        },
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "unconfirmed",
+          "mp_observed": true,
+          "result_observed": false,
+          "effect_observed": false,
+          "epoch": 3,
+          "started_ms": 123.5
+        }
+      ]
+    },
+    {
+      "name": "duplicate_success_before_mp",
+      "rows": [
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": false,
+          "effect_observed": false,
+          "epoch": 3,
+          "started_ms": 123.5
+        },
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": true,
+          "effect_observed": false,
+          "raw_result": 1,
+          "epoch": 3,
+          "started_ms": 123.5
+        },
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": true,
+          "effect_observed": false,
+          "raw_result": 1,
+          "epoch": 3,
+          "started_ms": 123.5
+        },
+        {
+          "kind": "owner_pet_positive",
+          "request_id": "owner-positive-1",
+          "skill": 2,
+          "level": 7,
+          "target": {
+            "kind": 0,
+            "id": 22,
+            "entry_generation": 8,
+            "generation": 10,
+            "resource": 543,
+            "level": 200
+          },
+          "expected": {
+            "mp": 180,
+            "cost": 60
+          },
+          "status": "result_observed",
+          "mp_observed": true,
+          "result_observed": true,
+          "effect_observed": false,
+          "raw_result": 1,
+          "epoch": 3,
+          "started_ms": 123.5
+        }
+      ]
+    }
+  ]
+}

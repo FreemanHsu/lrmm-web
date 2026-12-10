@@ -1,0 +1,21 @@
+PASS exports and learned-only options, no HP/MP/hero-level gates
+PASS normal/no-level/exact-threshold/cross-level/max-clipping previews never write authority
+PASS original scan permits level0, equal/zero thresholds and noncanonical old totals
+PASS cancel and closing clear draft with zero POST; pending close cannot cancel or duplicate
+PASS DOM uses strict integer input and rejects coercion, fractional/overflow/zero/negative/unlearned values
+PASS zero SP/max/missing configuration and malformed authoritative values fail closed
+PASS shared gate required, independent busy never recurses, and missing/unknown gate result locks
+PASS complete skills/profile/balance/context changes invalidate draft without mutating snapshots
+PASS HTTP cannot confirm; unknown refresh once, refresh failure remains blocked without retry
+PASS SSE terminals win delayed success/rejection/error and latch against later events
+PASS pre-submission rejection unlocks, while authoritative pending survives HTTP rejection
+PASS same context snapshot matches own history before unrelated latest; receipts are detached
+PASS stream replacement/clear preserves unsatisfied request, ignores late promise and unrelated receipt
+PASS prior-session display is read-only and cannot complete new request
+PASS old epoch/stream/id, unready delivery and mutated actor/map cannot apply receipt
+PASS malformed/mismatched receipts cannot hijack pending request; known item rejection valid
+PASS duplicate/malformed history cannot complete request; stale snapshot cannot roll back
+PASS late read failure and old phase cannot overwrite a newer snapshot
+PASS real LiveConnection refresh closes old stream and never POSTs again
+PASS new map or actor snapshot isolates earlier request IDs and late HTTP
+20 SkillAllocationUI groups passed; synthetic DOM/authority, no live allocation.

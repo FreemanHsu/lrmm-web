@@ -1,0 +1,59 @@
+✔ three active slots six-field preview/cancel has zero POST, no local stat/effect mutation (5.161125ms)
+✔ one exact POST, pending then result_observed; no confirmed/effect/countdown or automatic repeat (2.501333ms)
+✔ exact capability/learned source/owner/target readiness fails closed; no pocket or dead target (14.989042ms)
+✔ stationary8 boundary/shared gate and any preview target/MP/position drift cancel without POST (12.358834ms)
+✔ strict receipts reject wrong kind/target/effect/bool/shape and latch all terminal statuses (5.900083ms)
+✔ evidence progression cannot regress or change observed result/start time (1.293208ms)
+✔ target replacement cannot receive old success; unconfirmed remains locked and refreshes once (1.39525ms)
+✔ same entry stream refresh blocks old HTTP/SSE, preserves flight, accepts current snapshot without resend (1.237459ms)
+✔ new epoch/entry/map/owner retires old transaction; offline never turns unknown into retry (7.107541ms)
+✔ historical record is display-only; network uncertainty no retry, explicit gateway rejection no fake receipt (2.858584ms)
+✖ frozen real pure model public trajectories agree with UI validator and progress latch (9.512791ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 117.126416
+
+✖ failing tests:
+
+test at var/t1471/candidate/tests/js/test_owner_pet_positive_ui.js:76:2
+✖ frozen real pure model public trajectories agree with UI validator and progress latch (9.512791ms)
+  AssertionError [ERR_ASSERTION]: contradictory_reply preserves real progression
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      effect_observed: false,
+      epoch: 3,
+      expected: {
+        cost: 60,
+  ...
+      mp_observed: false,
+  +   raw_result: 1,
+  -   raw_result: 0,
+      request_id: 'owner-positive-1',
+      result_observed: true,
+      skill: 2,
+      started_ms: 123.5,
+  +   status: 'pending',
+  -   status: 'conflict',
+      target: {
+        entry_generation: 8,
+        generation: 10,
+        id: 22,
+        kind: 0,
+  
+      at TestContext.<anonymous> (/Users/jun/Repos/lrmm-web/var/t1471/candidate/tests/js/test_owner_pet_positive_ui.js:80:116)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'owner_pet_positive', request_id: 'owner-positive-1', skill: 2, level: 7, target: { kind: 0, id: 22, entry_generation: 8, generation: 10, resource: 543, level: 200 }, expected: { mp: 180, cost: 60 }, status: 'pending', mp_observed: false, result_observed: true, effect_observed: false, raw_result: 1, epoch: 3, started_ms: 123.5 },
+    expected: { kind: 'owner_pet_positive', request_id: 'owner-positive-1', skill: 2, level: 7, target: { kind: 0, id: 22, entry_generation: 8, generation: 10, resource: 543, level: 200 }, expected: { mp: 180, cost: 60 }, status: 'conflict', mp_observed: false, result_observed: true, effect_observed: false, raw_result: 0, epoch: 3, started_ms: 123.5 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

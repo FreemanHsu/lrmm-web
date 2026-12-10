@@ -1,0 +1,15 @@
+✔ authoritative region percentage, original names; no cell/target inference or shell ownership (1.994125ms)
+✔ new entry/switch wins over late old snapshots; entry counter may reset in newer epoch (0.552709ms)
+✔ delayed image completion paints only current context; clear/offline never restores prior marker (1.293875ms)
+✔ unknown map and original x0 show explicit text without invented coordinates (0.657416ms)
+✔ invalid phase, identity, map and entry proof clear without mutating snapshots (6.706ms)
+✔ strict original pack/data-image/bounds and actual decoded dimensions; errors never retain a marker (3.4495ms)
+✔ text remains text; image-only local interaction has no key/network/game listener (1.29525ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19.126833

@@ -1,0 +1,10 @@
+{
+  "var/t1473/owner_pet_positive_mode.py": "d249e1807def605a42a753089f70cb46a4ad54f6d5b9b461abc250ef8c2177c1",
+  "var/t1473/check.py": "e507d11df3750927eb01b2627a6a31cbd2fbff9bd731c4e0f90a9422a6dffd08",
+  "web/owner-pet-positive-ui.js": "e054cca7faed7be5de90f47f7dcfaaceb4b7c19523c32114300e0bf4baf0676f",
+  "tests/browser/live_owned_session.py": "d2a02a9376dd9780e40ec4a5739e3873d901e8b7fbac6eeab70dc7d123e5f4fd",
+  "var/t1060_root_runner.py": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37",
+  "gateway/bridge.py": "58d8e5079c37415cd34e5d57caea86201f2a06cfa4d307519a9c1daeb4f0244b",
+  "tests/browser/counter_learning_assets.py": "1a941c4b07804b9684bd286b4d2b828d4de902bba347fbfbba643380907436f8",
+  "tests/js/test_owner_pet_positive_ui.js": "63f6fa96f83fdc46e288a661fe795e370956f48ed411939899ba6b31584e43fa"
+}

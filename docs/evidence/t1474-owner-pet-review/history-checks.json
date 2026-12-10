@@ -1,0 +1,119 @@
+{
+  "status": "passed",
+  "lock_sites": [
+    {
+      "path": "gateway/pet_heal_session.py",
+      "method": "cast_pet_heal",
+      "method_line": 204,
+      "lock_line": 205,
+      "history_lines": [
+        231
+      ]
+    },
+    {
+      "path": "gateway/fireball_session.py",
+      "method": "cast_fireball",
+      "method_line": 210,
+      "lock_line": 211,
+      "history_lines": [
+        235
+      ]
+    },
+    {
+      "path": "gateway/monster_stun_session.py",
+      "method": "_cast_monster_target",
+      "method_line": 303,
+      "lock_line": 311,
+      "history_lines": [
+        337
+      ]
+    },
+    {
+      "path": "gateway/area_stun_session.py",
+      "method": "cast_area_stun",
+      "method_line": 235,
+      "lock_line": 236,
+      "history_lines": [
+        262
+      ]
+    },
+    {
+      "path": "gateway/area_heal_session.py",
+      "method": "cast_area_heal",
+      "method_line": 230,
+      "lock_line": 231,
+      "history_lines": [
+        255
+      ]
+    },
+    {
+      "path": "gateway/area_damage_session.py",
+      "method": "cast_area_damage",
+      "method_line": 231,
+      "lock_line": 232,
+      "history_lines": [
+        258
+      ]
+    },
+    {
+      "path": "gateway/owner_snatcher_session.py",
+      "method": "cast_owner_snatcher",
+      "method_line": 217,
+      "lock_line": 218,
+      "history_lines": [
+        244
+      ]
+    },
+    {
+      "path": "gateway/owner_cleanse_session.py",
+      "method": "cast_owner_cleanse",
+      "method_line": 216,
+      "lock_line": 217,
+      "history_lines": [
+        238
+      ]
+    },
+    {
+      "path": "gateway/skill_session.py",
+      "method": "cast_self_heal",
+      "method_line": 64,
+      "lock_line": 65,
+      "history_lines": [
+        72
+      ]
+    },
+    {
+      "path": "gateway/self_evasion_session.py",
+      "method": "_cast_self_effect",
+      "method_line": 234,
+      "lock_line": 235,
+      "history_lines": [
+        247
+      ]
+    },
+    {
+      "path": "gateway/pet_target_session.py",
+      "method": "cast_pet_target",
+      "method_line": 402,
+      "lock_line": 403,
+      "history_lines": [
+        416
+      ]
+    },
+    {
+      "path": "gateway/pet_positive_session.py",
+      "method": "cast_pet_positive",
+      "method_line": 413,
+      "lock_line": 414,
+      "history_lines": [
+        424
+      ]
+    }
+  ],
+  "shared_monster_entries": [
+    "cast_monster_stun",
+    "cast_owner_weaken",
+    "cast_owner_bind"
+  ],
+  "note": "12 lock sites; 8 root corrective sites, no new generic dispatcher"
+}

@@ -1,0 +1,14 @@
+{
+  "tests/browser/test_self_effect_family_live.py": "62bed978705a847d5d8e249d510ef6be67480ee88112dcc3bc78f8b1bd88b2e6",
+  "tests/browser/test_pet_heal_live.py": "551af8afab18a0c14da6e73db4b1b5872174ed7e46dced8687e602cc61887787",
+  "tests/browser/single7_assets.py": "caac386352d43735413a54222d3bca89e93024765ad48716dda4b132e5d5a4cc",
+  "tests/browser/counter_learning_assets.py": "1a941c4b07804b9684bd286b4d2b828d4de902bba347fbfbba643380907436f8",
+  "tests/browser/dye807_assets.py": "5503c71ddd1b80a05978a61091b2ade32ce62b52cd87cb795d4b2c4a9b29c81d",
+  "var/t1444_completed_assets.py": "10930ce5528563a922a385585e6753242e874dac1aec3c7c2d28e09307e4fdda",
+  "var/t1436/continuation.py": "dabb7e84436619a338c12db7ead6ac331cb949afbf105b14b3801c673c329344",
+  "var/t1438_reanchor.py": "41bc753f4fe27bc309167b1638c99e022ef2ac22f9f99769b8e007d6a0117476",
+  "docs/tasks/T1438-native-three-active-continuation.md": "870a0e1e88c912d52b09865d275df9fea5461e61d919e2faf0978ed6a6fd01c0",
+  "docs/tasks/T1468-owner-pet-positive-contract.md": "40ceb9b2cfe0037b30e685429f5472ef127a760582f4d5a06edcd38ee2d8dc6a",
+  "docs/evidence/t1418-remaining-two-actual01/report.json.gz": "a20608f25178ec9a266fdaff420a6695bbb37a7a923d7e99c3e345f0bbcb8a70",
+  "var/t1469/gateway/owner_pet_positive_intent.py": "4511aca3a0911e9192bf617519785c9287f3668aa0435a7cfc4081cee8805ae0"
+}

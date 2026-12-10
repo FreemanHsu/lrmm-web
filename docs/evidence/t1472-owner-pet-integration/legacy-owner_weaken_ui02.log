@@ -1,0 +1,20 @@
+ok - exports preserve CommonJS skill4 and distinct fixed constructors; previews are independent
+ok - fresh full unique learned9 is mandatory; absent, 0-level and incomplete skills block
+ok - owner/monster identity, HP, authoritative position, distance and shared gate are required
+ok - all valid mixed4/9 observations remain incomplete and each panel reads only its skill
+ok - malformed, duplicate, intersecting, unsupported and stale mixed observations stay unknown
+ok - cross-skill receipts cannot acknowledge, unlock or replace another instance history
+ok - confirmation requires full exact receipt; no HP/MP/effect projection or 99 tail interpretation
+ok - each mixed observation ends independently; ending4 cannot clear9 or acknowledge pending9
+ok - unknown0/9/14 results stay locked, read once, and survive snapshot without new ACK
+ok - HTTP failure sync never retries and stale stream/epoch events cannot unlock pending9
+ok - preview change cancels zero POST; target replacement or death cannot apply old effects
+ok - prior_session history is skill-specific and old-context HTTP does not trigger recovery
+ok - skill9 accepts moving monster from its reported C only; selection/cancel stay local and controls do not supply a target group
+ok - skill9 requires exact safe revision for both stationary and moving monsters
+ok - malformed moving position and deadline without T fail closed; reported T never grants owner motion
+ok - same-value78, ABA and same-value6E revisions revoke unsent preview even when position stamp otherwise matches
+ok - same revision ancillary observation changes preserve preview; actual position/revision changes cancel it
+ok - written moving-target flight survives later motion and exact terminal SSE wins over late HTTP
+ok - moving-target pending survives new stream; old events and HTTP cannot complete or refresh it
+19 owner weaken UI tests passed (offline only)

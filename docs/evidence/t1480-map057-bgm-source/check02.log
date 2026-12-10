@@ -1,0 +1,17 @@
+{
+  "status": "fixed057_original_mapping_and_audio_structurally_verified",
+  "windows": 11,
+  "original_sha_verified": [
+    "client",
+    "asm",
+    "map_sct",
+    "track101",
+    "mss32"
+  ],
+  "map057_track": 101,
+  "audio_frames": 3064,
+  "audio_bytes": 1281779,
+  "loop_argument": 999,
+  "no_audio_playback": true,
+  "no_system_dat_read": true
+}

@@ -13,6 +13,8 @@ class Node {
  setAttribute(name,value){this.attrs[name]=value}
  focus(){this.focusCount++}
  scrollIntoView(){this.scrollCount++}
+ showModal(){this.open=true}
+ close(){this.open=false}
 }
 for(const match of html.matchAll(/<[^>]+\bid="([^"]+)"[^>]*>/g))nodes.set(match[1],new Node(match[1],/\bhidden\b/.test(match[0])));
 const buttons=[],closes=[];
@@ -20,7 +22,7 @@ for(const match of html.matchAll(/<button[^>]+data-panel-(target|close)="([^"]+)
  const button=new Node();button.dataset[match[1]==='target'?'panelTarget':'panelClose']=match[2];
  (match[1]==='target'?buttons:closes).push(button);
 }
-const panels=['chat-panel','minimap-panel','role-panel','bag-panel','pets-panel','npc-panel','storage-panel','shop-panel','pet-revive-panel','pet-synthesis-panel','starter-reward-panel','skill-learning-panel','quest-panel'];
+const panels=['chat-panel','minimap-panel','role-panel','bag-panel','pets-panel','npc-panel','storage-panel','shop-panel','pet-revive-panel','pet-synthesis-panel','starter-reward-panel','skill-learning-panel','quest-panel','world-map-panel'];
 assert.deepEqual(buttons.map(b=>b.dataset.panelTarget).sort(),[...panels].sort());
 assert.deepEqual(closes.map(b=>b.dataset.panelClose).sort(),[...panels].sort());
 const $=id=>nodes.get(id);
@@ -29,11 +31,12 @@ const original=()=>originalCalls++;
 for(const id of ['skills-toggle','npc-close','shop-close','pet-revive-close','starter-reward-cancel'])$(id).onclick=original;
 const forbidden=()=>{throw Error('Shell must not make requests or invoke game commands')};
 const documentEvents={};
-let dragOpen=0,dragClose=0;
+let dragOpen=0,dragClose=0,mapOpens=0;
 vm.runInNewContext(source,{
  window:{inventoryDragUI:{paint(){dragOpen++},close(){dragClose++}}},
- document:{getElementById:$,querySelectorAll:s=>s==='[data-panel-target]'?buttons:closes,addEventListener:(name,fn)=>{documentEvents[name]=fn}},
+ document:{getElementById:$,querySelectorAll:s=>s==='[data-panel-target]'?buttons:closes,addEventListener:(name,fn)=>{(documentEvents[name]??=[]).push(fn)},dispatchEvent:event=>{assert.equal(event.type,'world-map-open');mapOpens++}},
  MutationObserver:class {constructor(fn){this.fn=fn}observe(node){observers.push({node,fn:this.fn})}},
+ Event:class {constructor(type){this.type=type}},
  fetch:forbidden,XMLHttpRequest:forbidden,EventSource:forbidden,WebSocket:forbidden
 });
 const mutate=id=>{for(const observer of observers)if(observer.node===$(id))observer.fn()};
@@ -65,7 +68,7 @@ $('skills-panel').hidden=false;mutate('skills-panel');assert.equal($('skills-pan
 for(const id of ['skills-toggle','npc-close','shop-close','pet-revive-close','starter-reward-cancel'])assert.equal($(id).onclick,original);
 assert.equal(originalCalls,0);
 let prevented=0;
-const key=options=>documentEvents.keydown({key:'y',target:{tagName:'BODY'},preventDefault(){prevented++},...options});
+const key=options=>{let stopped=false;const event={key:'y',target:{tagName:'BODY'},preventDefault(){prevented++},stopImmediatePropagation(){stopped=true},...options};for(const fn of documentEvents.keydown){fn(event);if(stopped)break}};
 for(const target of [{tagName:'INPUT'},{tagName:'TEXTAREA'},{tagName:'SELECT'},{isContentEditable:true}])key({target});
 for(const option of ['ctrlKey','altKey','metaKey','repeat','isComposing','defaultPrevented'])key({[option]:true});
 assert.equal(prevented,0);assert.equal($('role-panel').hidden,true);
@@ -85,5 +88,13 @@ for(const [letter,id] of [['u','bag-panel'],['t','pets-panel']]){
  assert.equal($('shop-purchase-status').textContent,'正在等待服务器确认');
  assert.equal(originalCalls,0);
 }
-const beforeUnknown=prevented;key({key:'q'});key({key:'i'});key({key:'m'});assert.equal($('minimap-panel').hidden,true);assert.equal(prevented,beforeUnknown);
-console.log('Play shell: registered local panels, Y/U/T focus guards, pending-state preservation, dialog/reward transitions, repeated NPC selection, skill visibility and original handlers passed; no game requests.');
+const beforeUnknown=prevented;key({key:'q'});key({key:'i'});assert.equal($('minimap-panel').hidden,true);assert.equal(prevented,beforeUnknown);
+// M controls the separate original world map; modal keys cannot trigger game panels.
+const beforeMap=prevented;
+key({key:'M'});assert.equal($('world-map-panel').open,true);assert.equal($('minimap-panel').hidden,true);
+key({key:'y'});assert.equal($('role-panel').hidden,true);assert.equal(prevented,beforeMap+1);
+key({key:'m',repeat:true});assert.equal($('world-map-panel').open,true);
+key({key:'m'});assert.equal($('world-map-panel').open,false);assert.equal(prevented,beforeMap+2);
+key({key:'m'});$('world-map-panel').events.cancel({preventDefault(){}});assert.equal($('world-map-panel').open,false);
+assert.equal(mapOpens,3,'button and two M opens emit local pointer-release notification');
+console.log('Play shell: registered local panels, Y/U/T/M focus and modal guards, pending-state preservation, dialog/reward transitions, repeated NPC selection, skill visibility and original handlers passed; no game requests.');

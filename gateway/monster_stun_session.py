@@ -334,7 +334,7 @@ class MonsterStunSession(OwnerCleanseSession):
                         or original['character'] != self._evasion_character()):
                     raise ValueError('技能编号已用于不同确认')
                 return deepcopy(cached)
-            for history in (getattr(self, '_area_damage_history', None),
+            for history in (getattr(self, '_owner_pet_positive_history', None), getattr(self, '_area_damage_history', None),
                             getattr(self, '_area_heal_history', None),
                             getattr(self, '_area_stun_history', None),
                             self._monster_stun_history, self._fireball_history, self._pet_heal_history,

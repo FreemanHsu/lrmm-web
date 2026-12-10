@@ -477,6 +477,13 @@ class GameClient:
         """Fixed character11/monster center; no target array or private tail."""
         await self._send_self_skill_guarded(monster_id,guard,
             lambda target,_identity:area_stun_request(target),'Area-stun')
+    async def send_owner_pet_positive_guarded(self,entity_id,target_slot,guard,on_write_started=None):
+        """Fixed owner2/lv7 to own active pet; private identity stays here."""
+        from owner_pet_positive_intent import owner_pet_positive_request
+        await self._send_self_skill_guarded(entity_id,guard,
+            lambda entity,identity:owner_pet_positive_request(entity,target_slot,identity),
+            'Owner-pet-positive',on_write_started=on_write_started)
+
     async def _send_self_skill_guarded(self,entity_id,guard,encode,label,*,on_write_started=None):
         zone,identity=self.zone,self._self_heal_identity
         if self._closed or zone is None or zone is not self._self_heal_zone or identity is None:

@@ -235,7 +235,7 @@ class OwnerCleanseSession(OwnerSnatcherSession):
                         or original['character'] != self._evasion_character()):
                     raise ValueError('技能编号已用于不同确认')
                 return deepcopy(cached)
-            for name in ('_owner_cleanse_history', '_owner_snatcher_history', '_pet_heal_history',
+            for name in ('_owner_pet_positive_history', '_owner_cleanse_history', '_owner_snatcher_history', '_pet_heal_history',
                          '_evasion_history', '_fireball_history', '_monster_stun_history',
                          '_area_stun_history', '_area_heal_history', '_area_damage_history',
                          'last_skill_operation'):

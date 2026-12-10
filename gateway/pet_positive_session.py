@@ -421,6 +421,8 @@ class PetPositiveSession:
                 raise ValueError('宠物正向技能能力已变化')
             cast_type = _cast_type(obj['target'])
             cast_type(obj['request_id'], obj['caster'], obj['target'], 16, 16, 0)
+            if (getattr(self, '_owner_pet_positive_history', None) or {}).get('request_id') == obj['request_id']:
+                raise ValueError('历史技能编号不能用于新的发送')
             cached = self._pet_positive_requests.get(obj['request_id'])
             if cached is not None:
                 if (not strict_equal(cached['intent'], obj) or cached['prior_session']

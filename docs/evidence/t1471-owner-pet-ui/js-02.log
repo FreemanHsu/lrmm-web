@@ -1,0 +1,18 @@
+✔ three active slots six-field preview/cancel has zero POST, no local stat/effect mutation (5.114583ms)
+✔ one exact POST, pending then result_observed; no confirmed/effect/countdown or automatic repeat (2.9055ms)
+✔ exact capability/learned source/owner/target readiness fails closed; no pocket or dead target (15.782167ms)
+✔ stationary8 boundary/shared gate and any preview target/MP/position drift cancel without POST (12.193291ms)
+✔ strict receipts reject wrong kind/target/effect/bool/shape and latch all terminal statuses (5.673208ms)
+✔ evidence progression cannot regress or change observed result/start time (1.354542ms)
+✔ target replacement cannot receive old success; unconfirmed remains locked and refreshes once (1.328292ms)
+✔ same entry stream refresh blocks old HTTP/SSE, preserves flight, accepts current snapshot without resend (1.254375ms)
+✔ new epoch/entry/map/owner retires old transaction; offline never turns unknown into retry (6.979875ms)
+✔ historical record is display-only; network uncertainty no retry, explicit gateway rejection no fake receipt (3.264667ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 107.235833

@@ -1,0 +1,60 @@
+{
+  "utc": "2026-12-10T15:28:03.932552+00:00",
+  "results": [
+    {
+      "test": "tests/js/test_self_evasion_ui.js",
+      "exit_code": 0,
+      "test_sha256": "9a4650c3eba0993c1491928b59a35ce9776c6a4808e565328bf826177895e118"
+    },
+    {
+      "test": "tests/js/test_pet_heal_ui.js",
+      "exit_code": 0,
+      "test_sha256": "1ab86c08e8e687972ce55742f678b9d72fe43b5c2378a94ba747f27cb25c70de"
+    },
+    {
+      "test": "tests/js/test_fireball_ui.js",
+      "exit_code": 0,
+      "test_sha256": "5dd2f512e33f86f53738ae7755116b3362e1bba63fd96bf1425e698e584990b7"
+    },
+    {
+      "test": "tests/js/test_owner_snatcher_ui.js",
+      "exit_code": 0,
+      "test_sha256": "2b0542e874c6b42c8ff939271109a9c970906887306739a02bc80ff8e4615c1f"
+    },
+    {
+      "test": "tests/js/test_owner_cleanse_ui.js",
+      "exit_code": 0,
+      "test_sha256": "2da746455e9a55627a18a99a124adfc90a7d37b178d2b268e62fee12d956f678"
+    },
+    {
+      "test": "tests/js/test_owner_weaken_ui.js",
+      "exit_code": 0,
+      "test_sha256": "f5ba10ab72c29f899e3330531592a408cc6cb0ea13d43ff957487ed879f8ce42"
+    },
+    {
+      "test": "tests/js/test_owner_bind_ui.js",
+      "exit_code": 0,
+      "test_sha256": "2717f788f815acfcef59d411c13e1a2c44797efc6fa4bf02326bd3460698e7e3"
+    },
+    {
+      "test": "tests/js/test_pet_positive_ui.js",
+      "exit_code": 0,
+      "test_sha256": "65d2775244898738a982b39795b05c600344ab0b668dbcae72e12b9d41fc9470"
+    },
+    {
+      "test": "tests/js/test_skill_allocation_ui.js",
+      "exit_code": 0,
+      "test_sha256": "716a2600efc84c74b3c669bcddf1b3092c045311cee86dd17f525d6e0f2f43ed"
+    },
+    {
+      "test": "tests/js/test_quickbar_integration.js",
+      "exit_code": 0,
+      "test_sha256": "e0b02145e6c2715ad21077abd7e5a34ddc81c42c223d42d260de4238b2e9ed76"
+    },
+    {
+      "test": "tests/js/test_world_map_ui.js",
+      "exit_code": 0,
+      "test_sha256": "c014c5eda4472df6a7831c02a5fb8bedbf08f8a18ae7404e9a92ec2d1819e23e"
+    }
+  ]
+}

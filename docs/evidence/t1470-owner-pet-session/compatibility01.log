@@ -1,0 +1,11 @@
+test_three_real_observations_without_hp_and_single_cached_send (test_self_evasion_session.SelfEvasionSessionTests.test_three_real_observations_without_hp_and_single_cached_send) ... ok
+test_wrong_skill_alarm_and_wrong_effect_id_cannot_complete (test_self_effect_session.SelfEffectSessionTests.test_wrong_skill_alarm_and_wrong_effect_id_cannot_complete) ... ok
+test_complete66_recovery_is_history_not_missing_ack (test_self_effect_session.SelfEffectSessionTests.test_complete66_recovery_is_history_not_missing_ack) ... ok
+test_three_slots_full_and_injured_hp_authoritative_no_local_debit (test_pet_heal_session.PetHealSessionTests.test_three_slots_full_and_injured_hp_authoritative_no_local_debit) ... ok
+test_shared_cooldown_blocks_pet_and_original_skill_paths (test_pet_heal_session.PetHealSessionTests.test_shared_cooldown_blocks_pet_and_original_skill_paths) ... ok
+test_partial_reply_then_new_epoch_and_old_timer_zero_replay (test_pet_heal_session.PetHealSessionTests.test_partial_reply_then_new_epoch_and_old_timer_zero_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.175s
+
+OK

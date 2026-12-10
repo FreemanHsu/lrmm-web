@@ -1,0 +1,27 @@
+{
+  "docs/tasks/T1468-owner-pet-positive-contract.md": {
+    "sha256": "40ceb9b2cfe0037b30e685429f5472ef127a760582f4d5a06edcd38ee2d8dc6a"
+  },
+  "docs/evidence/t1466-owner-pet-positive-source/REVIEW.md": {
+    "sha256": "fbeeecf1a51cf369975d748e01599eac9f044d693a8aedc3d0d22403644df41e"
+  },
+  "docs/evidence/t1466-owner-pet-positive-source/source-evidence.json.gz": {
+    "sha256": "baf816d6b13db68505b83fb8babb519749fee55e31666f00ba4c4734832daecf",
+    "uncompressed_sha256": "9bc16f0297c909ea010f1b5752b82707263cde418ddc0d6ac2ffd5aafcc5c630"
+  },
+  "docs/evidence/t1467-owner-pet-positive-interfaces/REVIEW.md": {
+    "sha256": "c0ec2ed3b3df43cc26deba39521b7dbb04e1d47e3ce55f11cd55d215e6ed9b0a"
+  },
+  "gateway/pet_positive_skill.py": {
+    "sha256": "87815090a85f4bd1a2263e9052ba61e94ac361f908bcd8d9518aa1d8f92e4013"
+  },
+  "gateway/self_evasion_intent.py": {
+    "sha256": "2aec7c607f09536dd8aa929c38eb280ebc33360ae5eb5472f72da73e8dfececd"
+  },
+  "gateway/skill_cast.py": {
+    "sha256": "3b9a531258770d16fd9ef0c49cc003035693c5c9494d8621a51479988bfaba03"
+  },
+  "tests/unit/_paths.py": {
+    "sha256": "c920335eaef96361c0acb4e037d048c206652a0ee952293945ea3f366a67a278"
+  }
+}

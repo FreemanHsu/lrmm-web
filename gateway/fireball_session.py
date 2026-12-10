@@ -9,7 +9,7 @@ import re
 
 from client import ProtocolError
 from fireball_intent import Fireball
-from pet_heal_session import PetHealSession
+from owner_pet_positive_session import OwnerPetPositiveSession
 from pet_summon_session import SAFE_INTEGER, strict_equal
 from fireball_profiles import profile as family_profile, validated_profile
 from skill_cast import skill_alarm, fireball_damage_alarm
@@ -18,7 +18,7 @@ SEND_TIMEOUT = REPLY_TIMEOUT = 3
 PROFILE = family_profile()  # Compatibility for existing fixed-level callers.
 
 
-class FireballSession(PetHealSession):
+class FireballSession(OwnerPetPositiveSession):
     def init_skill_session(self):
         super().init_skill_session()
         self._fireball_operation = None
@@ -232,7 +232,7 @@ class FireballSession(PetHealSession):
                         or original['character'] != self._evasion_character()):
                     raise ValueError('技能编号已用于不同确认')
                 return deepcopy(cached)
-            for history in (self._fireball_history, self._pet_heal_history,
+            for history in (getattr(self, '_owner_pet_positive_history', None), self._fireball_history, self._pet_heal_history,
                             self._evasion_history, self.last_skill_operation):
                 if history and history['request_id'] == obj['request_id']:
                     raise ValueError('历史技能编号不能用于新的发送')

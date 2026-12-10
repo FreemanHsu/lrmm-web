@@ -1,0 +1,8 @@
+test_actual_models_complete_synthetic_chain (test_single7_live_driver.SingleSevenFlowTests.test_actual_models_complete_synthetic_chain) ... ok
+test_exact_http_budget_and_raw_lines (test_single7_live_driver.SingleSevenFlowTests.test_exact_http_budget_and_raw_lines) ... ok
+test_missing_or_unknown_evidence_stops_followup (test_single7_live_driver.SingleSevenFlowTests.test_missing_or_unknown_evidence_stops_followup) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.451s
+
+OK

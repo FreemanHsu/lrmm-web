@@ -15,6 +15,7 @@ from skill_learning import learned_skill
 from shop import gold_update
 from area_damage_session import AreaDamageSession
 from pet_heal_profiles import profile as pet_heal_profile
+from owner_pet_positive_intent import PROFILE as OWNER_PET_POSITIVE_PROFILE
 from owner_snatcher_verified import profile as owner_snatcher_profile
 from owner_cleanse_verified import profile as owner_cleanse_profile
 from fireball_profiles import profile as fireball_profile
@@ -262,6 +263,14 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   return fireball_profile(rows[0].get('level')) if len(rows)==1 else None
  def _pet_heal_profile(self):
   return pet_heal_profile()
+ def _owner_pet_positive_profile(self):
+  # T1466 adds relation2/own-pet semantics to the already trusted T697 row.
+  # A self capability alone is not permission for arbitrary targets/levels.
+  value=self_effect_profile(2,7)
+  expected=dict(skill=2,level=7,target='self',mp_cost=60,effect=2,cooldown_ms=4500,duration_ms=4500)
+  if (type(value)is not dict or value.keys()!=expected.keys()
+      or any(type(value[k])is not type(v)or value[k]!=v for k,v in expected.items())):return None
+  return copy.deepcopy(OWNER_PET_POSITIVE_PROFILE)
  def _self_effect_profile(self,skill,level):
   if type(skill) is int and skill==29:return owner_haste_profile(skill,level)
   if type(skill) is int and skill==28:return owner_speed_profile(skill,level)
@@ -331,6 +340,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    self.observe_pet_target_owner(body,before,after)
    self.observe_pet_positive_owner(body,before,after)
    self.observe_pet_heal_owner(body,before,after)
+   self.observe_owner_pet_positive_owner(body,before,after)
    self.observe_area_heal_owner(body,before,after)
    self.observe_pet_stat_owner(body,before,after)
    self.observe_storage_pet_owner(body,before,after)
@@ -376,7 +386,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   if self.world:self.world['consumable_delay_state']=self.stat_item_delay_state()
   return {'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
    'epoch':self.epoch,'entry_generation':self.entry_generation,'retry':self.retry,'chat':self.chat_snapshot(),'hero_revival':self.hero_revival_snapshot(),'world':self.world,'characters':self.characters,
-   'inventory_transfer_capability':transfer_capability(),'enchant_capability':enchant_capability(),'enchant_capabilities':enchant_capabilities(),'synergy_upgrade_capability':synergy_capability(),'synergy_upgrade_capabilities':synergy_capabilities(),'dye_item_capabilities':{'profiles':dye_profiles()},'pet_target_capabilities':self.pet_target_capability_view(),'pet_target_operation':self.pet_target_operation_view(),'pet_positive_capabilities':self.pet_positive_capability_view(),'pet_positive_operation':self.pet_positive_operation_view(),'return_scroll_capabilities':self.return_scroll_capability_view(),'return_scroll_operation':self.return_scroll_operation_view(),'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),'self_effect_capabilities':self.self_effect_capability_view(),'pet_heal_capability':self.pet_heal_capability_view(),'owner_cleanse_capability':self.owner_cleanse_capability_view(),'owner_snatcher_capability':self.owner_snatcher_capability_view(),'fireball_capability':self.fireball_capability_view(),'monster_stun_capability':self.monster_stun_capability_view(),'owner_weaken_capability':self.owner_weaken_capability_view(),'owner_bind_capability':self.owner_bind_capability_view(),'area_stun_capability':self.area_stun_capability_view(),'area_heal_capability':self.area_heal_capability_view(),'area_damage_capability':self.area_damage_capability_view(),
+   'inventory_transfer_capability':transfer_capability(),'enchant_capability':enchant_capability(),'enchant_capabilities':enchant_capabilities(),'synergy_upgrade_capability':synergy_capability(),'synergy_upgrade_capabilities':synergy_capabilities(),'dye_item_capabilities':{'profiles':dye_profiles()},'pet_target_capabilities':self.pet_target_capability_view(),'pet_target_operation':self.pet_target_operation_view(),'pet_positive_capabilities':self.pet_positive_capability_view(),'pet_positive_operation':self.pet_positive_operation_view(),'return_scroll_capabilities':self.return_scroll_capability_view(),'return_scroll_operation':self.return_scroll_operation_view(),'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),'self_effect_capabilities':self.self_effect_capability_view(),'pet_heal_capability':self.pet_heal_capability_view(),'owner_pet_positive_capability':self.owner_pet_positive_capability_view(),'owner_cleanse_capability':self.owner_cleanse_capability_view(),'owner_snatcher_capability':self.owner_snatcher_capability_view(),'fireball_capability':self.fireball_capability_view(),'monster_stun_capability':self.monster_stun_capability_view(),'owner_weaken_capability':self.owner_weaken_capability_view(),'owner_bind_capability':self.owner_bind_capability_view(),'area_stun_capability':self.area_stun_capability_view(),'area_heal_capability':self.area_heal_capability_view(),'area_damage_capability':self.area_damage_capability_view(),
    'storage_session':self.storage_session_view(),'storage_capabilities':self.storage_capabilities_view(),
    'storage_operation':self.storage_operation_view(),'storage_operations':self.storage_operations_view(),
    'storage_purchase_operation':self.storage_purchase_operation_view(),'storage_purchase_operations':self.storage_purchase_operations_view(),
@@ -903,7 +913,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    self.observe_ordinary_pickup(b);self.check_ordinary_pickup_continuity()
    self.check_pet_stat_continuity()
    self.check_pet_target_continuity();self.check_pet_positive_continuity()
-   self.check_evasion_continuity();self.check_pet_heal_continuity();self.check_owner_snatcher_continuity();self.check_owner_cleanse_continuity();self.check_fireball_continuity();self.check_monster_stun_continuity();self.check_area_stun_continuity();self.check_area_heal_continuity();self.check_area_damage_continuity();self.check_storage_item_continuity();self.check_storage_purchase_continuity();self.check_storage_gold_continuity();self.check_storage_pet_continuity()
+   self.check_evasion_continuity();self.check_pet_heal_continuity();self.check_owner_pet_positive_continuity();self.check_owner_snatcher_continuity();self.check_owner_cleanse_continuity();self.check_fireball_continuity();self.check_monster_stun_continuity();self.check_area_stun_continuity();self.check_area_heal_continuity();self.check_area_damage_continuity();self.check_storage_item_continuity();self.check_storage_purchase_continuity();self.check_storage_gold_continuity();self.check_storage_pet_continuity()
    if scroll_before is not None and scroll_own and scroll_before[0] is self.world and scroll_before[1] is self.owner_pet_context:
     self.observe_pet_revive_scroll(b,scroll_before[2],self.owner_pets,scroll_before[4],self.world['player'].get('gold'),inventory_before=scroll_before[3],inventory_after=self.world['inventory'])
    self.check_pet_revive_scroll_continuity()
@@ -1462,6 +1472,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   if path=='/api/skill/owner-snatcher':return await self.cast_owner_snatcher(obj)
   if path=='/api/skill/fireball':return await self.cast_fireball(obj)
   if path=='/api/skill/heal-pet':return await self.cast_pet_heal(obj)
+  if path=='/api/skill/owner-pet-positive':return await self.cast_owner_pet_positive(obj)
   if path=='/api/skill/self-effect':return await self.cast_self_effect(obj)
   if path=='/api/skill/self-heal':return await self.cast_self_heal(obj)
   if path=='/api/resync':

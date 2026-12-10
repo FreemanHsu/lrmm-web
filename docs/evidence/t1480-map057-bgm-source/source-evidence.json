@@ -1,0 +1,257 @@
+{
+  "sources": {
+    "client": {
+      "path": "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/MixMaster.exe",
+      "bytes": 1306624,
+      "sha256": "666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a"
+    },
+    "asm": {
+      "path": "/Users/jun/Documents/lrmm/resource-lab/research/client-disassembly.txt",
+      "bytes": 9761426,
+      "sha256": "baf6da4632682219be218b9c93bc0eec3509d4d57eb50c6ababb8c4647518f0e"
+    },
+    "map_sct": {
+      "path": "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/script/map.sct",
+      "bytes": 6238,
+      "sha256": "2b120932f2d623a2e87e5df7ab197e6abb9e707e53dcb85e2540e7e1ed3e2e87"
+    },
+    "track101": {
+      "path": "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/bgm/101.mp3",
+      "bytes": 1281779,
+      "sha256": "85483ce5c917e89f48ecd7090f4ec20079432375698b713d6c53b6c190a7fc62"
+    },
+    "mss32": {
+      "path": "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/mss32.dll",
+      "bytes": 973824,
+      "sha256": "10d40012051e42e6d67a1319662bff0cb48d42e087675c648baea28135b3ba62"
+    }
+  },
+  "windows": {
+    "map_sct_open_decode": {
+      "start": "0x425460",
+      "end_exclusive": "0x425547",
+      "bytes": 231,
+      "sha256": "86330d2e781e5ffcb42556a1b67f61882e823e4925aca4dba7ed07429e2b3008",
+      "hex": "6aff682870510064a100000000506489250000000083ec14558d4c240ce88ef6010068fa0000008d4c2410c744242400000000e8681402006824bd5100681cc05100e83a390d008be883c40885ed75386800c05100e8c6c3ffff83c404b9b0ff5e00e8698302008d4c240cc7442420ffffffffe8181402005d8b4c241464890d0000000083c420c38b451053565750e8943b0d008bf08d7e0157e851060d008bcf8bd18bd8c1e90233c08bfbf3ab556a018bca83e1035653f3aae8af370d0083c4185353566a7b8d4c2428e8f013020055c6043300e83e370d00c644241701c7442418090d0a00",
+      "assembly": "00425460 push -1\n00425462 push 0x517028\n00425467 mov eax, dword ptr fs:[0]\n0042546d push eax\n0042546e mov dword ptr fs:[0], esp\n00425475 sub esp, 0x14\n00425478 push ebp\n00425479 lea ecx, [esp + 0xc]\n0042547d call 0x444b10\n00425482 push 0xfa\n00425487 lea ecx, [esp + 0x10]\n0042548b mov dword ptr [esp + 0x24], 0\n00425493 call 0x446900\n00425498 push 0x51bd24\n0042549d push 0x51c01c\n004254a2 call 0x4f8de1\n004254a7 mov ebp, eax\n004254a9 add esp, 8\n004254ac test ebp, ebp\n004254ae jne 0x4254e8\n004254b0 push 0x51c000\n004254b5 call 0x421880\n004254ba add esp, 4\n004254bd mov ecx, 0x5effb0\n004254c2 call 0x44d830\n004254c7 lea ecx, [esp + 0xc]\n004254cb mov dword ptr [esp + 0x20], 0xffffffff\n004254d3 call 0x4468f0\n004254d8 pop ebp\n004254d9 mov ecx, dword ptr [esp + 0x14]\n004254dd mov dword ptr fs:[0], ecx\n004254e4 add esp, 0x20\n004254e7 ret \n004254e8 mov eax, dword ptr [ebp + 0x10]\n004254eb push ebx\n004254ec push esi\n004254ed push edi\n004254ee push eax\n004254ef call 0x4f9088\n004254f4 mov esi, eax\n004254f6 lea edi, [esi + 1]\n004254f9 push edi\n004254fa call 0x4f5b50\n004254ff mov ecx, edi\n00425501 mov edx, ecx\n00425503 mov ebx, eax\n00425505 shr ecx, 2\n00425508 xor eax, eax\n0042550a mov edi, ebx\n0042550c rep stosd dword ptr es:[edi], eax\n0042550e push ebp\n0042550f push 1\n00425511 mov ecx, edx\n00425513 and ecx, 3\n00425516 push esi\n00425517 push ebx\n00425518 rep stosb byte ptr es:[edi], al\n0042551a call 0x4f8cce\n0042551f add esp, 0x18\n00425522 push ebx\n00425523 push ebx\n00425524 push esi\n00425525 push 0x7b\n00425527 lea ecx, [esp + 0x28]\n0042552b call 0x446920\n00425530 push ebp\n00425531 mov byte ptr [ebx + esi], 0\n00425535 call 0x4f8c78\n0042553a mov byte ptr [esp + 0x17], 1\n0042553f mov dword ptr [esp + 0x18], 0xa0d09\n"
+    },
+    "map_columns_loader": {
+      "start": "0x4255a0",
+      "end_exclusive": "0x42566e",
+      "bytes": 206,
+      "sha256": "8ab49a807f1b9cb646e36a3c21e0ee749926fde6c08cce2ec3d8f15c53d73507",
+      "hex": "8bf069f6940000008d542414526a00c68600dc620001888601dc6200e8103a0d0083c4088d9602dc62008d9b000000008a0840880a4284c975f68d442414506a00e8eb390d0050e867390d008d4c2420516a00898684dc6200e8d3390d0050e84f390d008d54242c526a00898688dc6200e8bb390d0050e837390d006689868cdc62008d442438506a00e8a2390d0050e81e390d008d4c2444516a0088868edc6200e88a390d0050e806390d008d542450526a0088868fdc6200e872390d0083c44450e8eb380d00888690dc6200",
+      "assembly": "004255a0 mov esi, eax\n004255a2 imul esi, esi, 0x94\n004255a8 lea edx, [esp + 0x14]\n004255ac push edx\n004255ad push 0\n004255af mov byte ptr [esi + 0x62dc00], 1\n004255b6 mov byte ptr [esi + 0x62dc01], al\n004255bc call 0x4f8fd1\n004255c1 add esp, 8\n004255c4 lea edx, [esi + 0x62dc02]\n004255ca lea ebx, [ebx]\n004255d0 mov cl, byte ptr [eax]\n004255d2 inc eax\n004255d3 mov byte ptr [edx], cl\n004255d5 inc edx\n004255d6 test cl, cl\n004255d8 jne 0x4255d0\n004255da lea eax, [esp + 0x14]\n004255de push eax\n004255df push 0\n004255e1 call 0x4f8fd1\n004255e6 push eax\n004255e7 call 0x4f8f53\n004255ec lea ecx, [esp + 0x20]\n004255f0 push ecx\n004255f1 push 0\n004255f3 mov dword ptr [esi + 0x62dc84], eax\n004255f9 call 0x4f8fd1\n004255fe push eax\n004255ff call 0x4f8f53\n00425604 lea edx, [esp + 0x2c]\n00425608 push edx\n00425609 push 0\n0042560b mov dword ptr [esi + 0x62dc88], eax\n00425611 call 0x4f8fd1\n00425616 push eax\n00425617 call 0x4f8f53\n0042561c mov word ptr [esi + 0x62dc8c], ax\n00425623 lea eax, [esp + 0x38]\n00425627 push eax\n00425628 push 0\n0042562a call 0x4f8fd1\n0042562f push eax\n00425630 call 0x4f8f53\n00425635 lea ecx, [esp + 0x44]\n00425639 push ecx\n0042563a push 0\n0042563c mov byte ptr [esi + 0x62dc8e], al\n00425642 call 0x4f8fd1\n00425647 push eax\n00425648 call 0x4f8f53\n0042564d lea edx, [esp + 0x50]\n00425651 push edx\n00425652 push 0\n00425654 mov byte ptr [esi + 0x62dc8f], al\n0042565a call 0x4f8fd1\n0042565f add esp, 0x44\n00425662 push eax\n00425663 call 0x4f8f53\n00425668 mov byte ptr [esi + 0x62dc90], al\n"
+    },
+    "current_map_to_loader": {
+      "start": "0x480734",
+      "end_exclusive": "0x480743",
+      "bytes": 15,
+      "sha256": "9a7ffc7421b64b21775b679d11a05e8d13d82e55850de71cacae2f995b0cdbe6",
+      "hex": "33d2668b152c1a890052e8bdc1faff",
+      "assembly": "00480734 xor edx, edx\n00480736 mov dx, word ptr [0x891a2c]\n0048073d push edx\n0048073e call 0x42c900\n"
+    },
+    "map_bgm_consumption": {
+      "start": "0x42ca65",
+      "end_exclusive": "0x42cb79",
+      "bytes": 276,
+      "sha256": "a24f89e81da70250447e713791a76902154f16e1b3b6f8751758ad1baf92c25b",
+      "hex": "8b75080fb7fe578d84241c01000068a4c1510050e886a80c008b15d40f550083c40c566898c151008d8c24200100005152b9a8c68b00e8202f02008bf769f69400000033c08a868edc62003ac3740d6a0150b9a8c68b00e82f240200578d84241c0100006880c1510050e830a80c0083c40c57b9a8c68b00e83e570000391ddc0f5500750d68dc0f5500e81c4effff83c4046a0a5753b968669f01e8dbe202008b0ddc0f55008941280fb7968cdc620033c0885c2410b9400000008d7c2411f3ab66ab52aa8d442414686cc1510050e8cba70c0033c9668b8e8cdc620083c40c8d5424105152b9f8c79e01e83b77020033c0a0e5d35200b9f8c79e0150e859720200381de4d35200740ab9f8c79e01e807720200",
+      "assembly": "0042ca65 mov esi, dword ptr [ebp + 8]\n0042ca68 movzx edi, si\n0042ca6b push edi\n0042ca6c lea eax, [esp + 0x11c]\n0042ca73 push 0x51c1a4\n0042ca78 push eax\n0042ca79 call 0x4f7304\n0042ca7e mov edx, dword ptr [0x550fd4]\n0042ca84 add esp, 0xc\n0042ca87 push esi\n0042ca88 push 0x51c198\n0042ca8d lea ecx, [esp + 0x120]\n0042ca94 push ecx\n0042ca95 push edx\n0042ca96 mov ecx, 0x8bc6a8\n0042ca9b call 0x44f9c0\n0042caa0 mov esi, edi\n0042caa2 imul esi, esi, 0x94\n0042caa8 xor eax, eax\n0042caaa mov al, byte ptr [esi + 0x62dc8e]\n0042cab0 cmp al, bl\n0042cab2 je 0x42cac1\n0042cab4 push 1\n0042cab6 push eax\n0042cab7 mov ecx, 0x8bc6a8\n0042cabc call 0x44eef0\n0042cac1 push edi\n0042cac2 lea eax, [esp + 0x11c]\n0042cac9 push 0x51c180\n0042cace push eax\n0042cacf call 0x4f7304\n0042cad4 add esp, 0xc\n0042cad7 push edi\n0042cad8 mov ecx, 0x8bc6a8\n0042cadd call 0x432220\n0042cae2 cmp dword ptr [0x550fdc], ebx\n0042cae8 jne 0x42caf7\n0042caea push 0x550fdc\n0042caef call 0x421910\n0042caf4 add esp, 4\n0042caf7 push 0xa\n0042caf9 push edi\n0042cafa push ebx\n0042cafb mov ecx, 0x19f6668\n0042cb00 call 0x45ade0\n0042cb05 mov ecx, dword ptr [0x550fdc]\n0042cb0b mov dword ptr [ecx + 0x28], eax\n0042cb0e movzx edx, word ptr [esi + 0x62dc8c]\n0042cb15 xor eax, eax\n0042cb17 mov byte ptr [esp + 0x10], bl\n0042cb1b mov ecx, 0x40\n0042cb20 lea edi, [esp + 0x11]\n0042cb24 rep stosd dword ptr es:[edi], eax\n0042cb26 stosw word ptr es:[edi], ax\n0042cb28 push edx\n0042cb29 stosb byte ptr es:[edi], al\n0042cb2a lea eax, [esp + 0x14]\n0042cb2e push 0x51c16c\n0042cb33 push eax\n0042cb34 call 0x4f7304\n0042cb39 xor ecx, ecx\n0042cb3b mov cx, word ptr [esi + 0x62dc8c]\n0042cb42 add esp, 0xc\n0042cb45 lea edx, [esp + 0x10]\n0042cb49 push ecx\n0042cb4a push edx\n0042cb4b mov ecx, 0x19ec7f8\n0042cb50 call 0x454290\n0042cb55 xor eax, eax\n0042cb57 mov al, byte ptr [0x52d3e5]\n0042cb5c mov ecx, 0x19ec7f8\n0042cb61 push eax\n0042cb62 call 0x453dc0\n0042cb67 cmp byte ptr [0x52d3e4], bl\n0042cb6d je 0x42cb79\n0042cb6f mov ecx, 0x19ec7f8\n0042cb74 call 0x453d80\n"
+    },
+    "stream_select_and_loop999": {
+      "start": "0x454290",
+      "end_exclusive": "0x4542e6",
+      "bytes": 86,
+      "sha256": "1352a386757df0c75b790ea8d1cfd7338fd98042e992b7c25266892752b199b9",
+      "hex": "56570fb77c24108bf139be3004000074408a461484c074398b460c85c074328b461085c07405e895faffff8b44240c8b4e0c6a005051ff15dcb3510068e703000050894610ff1514b4510089be300400005f5ec20800",
+      "assembly": "00454290 push esi\n00454291 push edi\n00454292 movzx edi, word ptr [esp + 0x10]\n00454297 mov esi, ecx\n00454299 cmp dword ptr [esi + 0x430], edi\n0045429f je 0x4542e1\n004542a1 mov al, byte ptr [esi + 0x14]\n004542a4 test al, al\n004542a6 je 0x4542e1\n004542a8 mov eax, dword ptr [esi + 0xc]\n004542ab test eax, eax\n004542ad je 0x4542e1\n004542af mov eax, dword ptr [esi + 0x10]\n004542b2 test eax, eax\n004542b4 je 0x4542bb\n004542b6 call 0x453d50\n004542bb mov eax, dword ptr [esp + 0xc]\n004542bf mov ecx, dword ptr [esi + 0xc]\n004542c2 push 0\n004542c4 push eax\n004542c5 push ecx\n004542c6 call dword ptr [0x51b3dc]\n004542cc push 0x3e7\n004542d1 push eax\n004542d2 mov dword ptr [esi + 0x10], eax\n004542d5 call dword ptr [0x51b414]\n004542db mov dword ptr [esi + 0x430], edi\n004542e1 pop edi\n004542e2 pop esi\n004542e3 ret 8\n"
+    },
+    "stream_start_close_pause_resume_volume": {
+      "start": "0x453d20",
+      "end_exclusive": "0x453de6",
+      "bytes": 198,
+      "sha256": "7a3c35e5df8a2ea422fa51db8da8e9518b9557f0ac3ed36f9746460ba8d75046",
+      "hex": "568bf18a461484c0741a8b461085c074136a0150ff15d0b351008b461050ff15ccb351005ec3cccccccccccccccccccc568bf18a461484c074218b461085c0741a6a0150ff152cb451008b461050ff1530b45100c74610000000005ec3cccccc8a411484c074108b411085c074096a0050ff152cb45100c3cccccccccccccccc8a411484c074108b411085c074096a0150ff152cb45100c3cccccccccccccccc8a411484c0741c8b491085c974158a4424043c827602b0820fb6c05051ff1528b45100c20400",
+      "assembly": "00453d20 push esi\n00453d21 mov esi, ecx\n00453d23 mov al, byte ptr [esi + 0x14]\n00453d26 test al, al\n00453d28 je 0x453d44\n00453d2a mov eax, dword ptr [esi + 0x10]\n00453d2d test eax, eax\n00453d2f je 0x453d44\n00453d31 push 1\n00453d33 push eax\n00453d34 call dword ptr [0x51b3d0]\n00453d3a mov eax, dword ptr [esi + 0x10]\n00453d3d push eax\n00453d3e call dword ptr [0x51b3cc]\n00453d44 pop esi\n00453d45 ret \n00453d46 int3 \n00453d47 int3 \n00453d48 int3 \n00453d49 int3 \n00453d4a int3 \n00453d4b int3 \n00453d4c int3 \n00453d4d int3 \n00453d4e int3 \n00453d4f int3 \n00453d50 push esi\n00453d51 mov esi, ecx\n00453d53 mov al, byte ptr [esi + 0x14]\n00453d56 test al, al\n00453d58 je 0x453d7b\n00453d5a mov eax, dword ptr [esi + 0x10]\n00453d5d test eax, eax\n00453d5f je 0x453d7b\n00453d61 push 1\n00453d63 push eax\n00453d64 call dword ptr [0x51b42c]\n00453d6a mov eax, dword ptr [esi + 0x10]\n00453d6d push eax\n00453d6e call dword ptr [0x51b430]\n00453d74 mov dword ptr [esi + 0x10], 0\n00453d7b pop esi\n00453d7c ret \n00453d7d int3 \n00453d7e int3 \n00453d7f int3 \n00453d80 mov al, byte ptr [ecx + 0x14]\n00453d83 test al, al\n00453d85 je 0x453d97\n00453d87 mov eax, dword ptr [ecx + 0x10]\n00453d8a test eax, eax\n00453d8c je 0x453d97\n00453d8e push 0\n00453d90 push eax\n00453d91 call dword ptr [0x51b42c]\n00453d97 ret \n00453d98 int3 \n00453d99 int3 \n00453d9a int3 \n00453d9b int3 \n00453d9c int3 \n00453d9d int3 \n00453d9e int3 \n00453d9f int3 \n00453da0 mov al, byte ptr [ecx + 0x14]\n00453da3 test al, al\n00453da5 je 0x453db7\n00453da7 mov eax, dword ptr [ecx + 0x10]\n00453daa test eax, eax\n00453dac je 0x453db7\n00453dae push 1\n00453db0 push eax\n00453db1 call dword ptr [0x51b42c]\n00453db7 ret \n00453db8 int3 \n00453db9 int3 \n00453dba int3 \n00453dbb int3 \n00453dbc int3 \n00453dbd int3 \n00453dbe int3 \n00453dbf int3 \n00453dc0 mov al, byte ptr [ecx + 0x14]\n00453dc3 test al, al\n00453dc5 je 0x453de3\n00453dc7 mov ecx, dword ptr [ecx + 0x10]\n00453dca test ecx, ecx\n00453dcc je 0x453de3\n00453dce mov al, byte ptr [esp + 4]\n00453dd2 cmp al, 0x82\n00453dd4 jbe 0x453dd8\n00453dd6 mov al, 0x82\n00453dd8 movzx eax, al\n00453ddb push eax\n00453ddc push ecx\n00453ddd call dword ptr [0x51b428]\n00453de3 ret 4\n"
+    },
+    "bgm_toggle": {
+      "start": "0x48c697",
+      "end_exclusive": "0x48c6d0",
+      "bytes": 57,
+      "sha256": "13a7f8a200a8c40edc8632fd9c71ae15de9d2016cd4d5cc3774c5cab2565c739",
+      "hex": "a0e4d3520084c0750ab9f8c79e01e8d676fcffc605e4d3520001e987550000a0e4d3520084c0740ab9f8c79e01e8d776fcffc605e4d3520000",
+      "assembly": "0048c697 mov al, byte ptr [0x52d3e4]\n0048c69c test al, al\n0048c69e jne 0x48c6aa\n0048c6a0 mov ecx, 0x19ec7f8\n0048c6a5 call 0x453d80\n0048c6aa mov byte ptr [0x52d3e4], 1\n0048c6b1 jmp 0x491c3d\n0048c6b6 mov al, byte ptr [0x52d3e4]\n0048c6bb test al, al\n0048c6bd je 0x48c6c9\n0048c6bf mov ecx, 0x19ec7f8\n0048c6c4 call 0x453da0\n0048c6c9 mov byte ptr [0x52d3e4], 0\n"
+    },
+    "bgm_volume_control": {
+      "start": "0x487a92",
+      "end_exclusive": "0x487ae3",
+      "bytes": 81,
+      "sha256": "0089126d215df71e43f86db2cd698d85e3c7f2198463e628c8e8d91a34e2b7a7",
+      "hex": "8b0db0329f01684c010000e8fe8efbff8bc88bb108010000a150ce9e018b91000100002bc62bc269c08200000099f7b9100100003c82a2e5d35200760933c0b082a2e5d3520050b9f8c79e01e8ddc2fcff",
+      "assembly": "00487a92 mov ecx, dword ptr [0x19f32b0]\n00487a98 push 0x14c\n00487a9d call 0x4409a0\n00487aa2 mov ecx, eax\n00487aa4 mov esi, dword ptr [ecx + 0x108]\n00487aaa mov eax, dword ptr [0x19ece50]\n00487aaf mov edx, dword ptr [ecx + 0x100]\n00487ab5 sub eax, esi\n00487ab7 sub eax, edx\n00487ab9 imul eax, eax, 0x82\n00487abf cdq \n00487ac0 idiv dword ptr [ecx + 0x110]\n00487ac6 cmp al, 0x82\n00487ac8 mov byte ptr [0x52d3e5], al\n00487acd jbe 0x487ad8\n00487acf xor eax, eax\n00487ad1 mov al, 0x82\n00487ad3 mov byte ptr [0x52d3e5], al\n00487ad8 push eax\n00487ad9 mov ecx, 0x19ec7f8\n00487ade call 0x453dc0\n"
+    },
+    "nonmap_track0": {
+      "start": "0x494fa0",
+      "end_exclusive": "0x494fd4",
+      "bytes": 52,
+      "sha256": "da9ebc3d2984d112b325ba3c47daad550f3d8d2fa30bf532018c33eb1bed6bec",
+      "hex": "381de4d35200742c536858d65100b9f8c79e01e8d8f2fbff33c0a0e5d35200b9f8c79e0150e8f6edfbffb9f8c79e01e84cedfbff",
+      "assembly": "00494fa0 cmp byte ptr [0x52d3e4], bl\n00494fa6 je 0x494fd4\n00494fa8 push ebx\n00494fa9 push 0x51d658\n00494fae mov ecx, 0x19ec7f8\n00494fb3 call 0x454290\n00494fb8 xor eax, eax\n00494fba mov al, byte ptr [0x52d3e5]\n00494fbf mov ecx, 0x19ec7f8\n00494fc4 push eax\n00494fc5 call 0x453dc0\n00494fca mov ecx, 0x19ec7f8\n00494fcf call 0x453d20\n"
+    },
+    "pause_call_site_a": {
+      "start": "0x4945f2",
+      "end_exclusive": "0x494608",
+      "bytes": 22,
+      "sha256": "91f66caf69f37b5c91dbcb26f316dda0e9d9ec94d9f17de85a4530f862184bec",
+      "hex": "a0e4d3520083c40484c0740ab9f8c79e01e898f7fbff",
+      "assembly": "004945f2 mov al, byte ptr [0x52d3e4]\n004945f7 add esp, 4\n004945fa test al, al\n004945fc je 0x494608\n004945fe mov ecx, 0x19ec7f8\n00494603 call 0x453da0\n"
+    },
+    "pause_call_site_b": {
+      "start": "0x495993",
+      "end_exclusive": "0x4959a9",
+      "bytes": 22,
+      "sha256": "76194eeca4d31528625c06882a5299cf9864a410a3247327238d202f0de0aa00",
+      "hex": "a0e4d3520083c40484c0740ab9f8c79e01e8f7e3fbff",
+      "assembly": "00495993 mov al, byte ptr [0x52d3e4]\n00495998 add esp, 4\n0049599b test al, al\n0049599d je 0x4959a9\n0049599f mov ecx, 0x19ec7f8\n004959a4 call 0x453da0\n"
+    }
+  },
+  "imports": {
+    "0x51b3cc": {
+      "dll": "mss32.dll",
+      "name": "_AIL_start_stream@4"
+    },
+    "0x51b3d0": {
+      "dll": "mss32.dll",
+      "name": "_AIL_service_stream@8"
+    },
+    "0x51b3d4": {
+      "dll": "mss32.dll",
+      "name": "_AIL_waveOutClose@4"
+    },
+    "0x51b3d8": {
+      "dll": "mss32.dll",
+      "name": "_AIL_get_preference@4"
+    },
+    "0x51b3dc": {
+      "dll": "mss32.dll",
+      "name": "_AIL_open_stream@12"
+    },
+    "0x51b3e0": {
+      "dll": "mss32.dll",
+      "name": "_AIL_set_redist_directory@4"
+    },
+    "0x51b3e4": {
+      "dll": "mss32.dll",
+      "name": "_AIL_startup@0"
+    },
+    "0x51b3e8": {
+      "dll": "mss32.dll",
+      "name": "_AIL_allocate_sample_handle@4"
+    },
+    "0x51b3ec": {
+      "dll": "mss32.dll",
+      "name": "_AIL_shutdown@0"
+    },
+    "0x51b3f0": {
+      "dll": "mss32.dll",
+      "name": "_AIL_sample_status@4"
+    },
+    "0x51b3f4": {
+      "dll": "mss32.dll",
+      "name": "_AIL_init_sample@4"
+    },
+    "0x51b3f8": {
+      "dll": "mss32.dll",
+      "name": "_AIL_file_size@4"
+    },
+    "0x51b3fc": {
+      "dll": "mss32.dll",
+      "name": "_AIL_set_named_sample_file@20"
+    },
+    "0x51b400": {
+      "dll": "mss32.dll",
+      "name": "_AIL_digital_configuration@16"
+    },
+    "0x51b404": {
+      "dll": "mss32.dll",
+      "name": "_AIL_start_sample@4"
+    },
+    "0x51b408": {
+      "dll": "mss32.dll",
+      "name": "_AIL_mem_free_lock@4"
+    },
+    "0x51b40c": {
+      "dll": "mss32.dll",
+      "name": "_AIL_file_read@8"
+    },
+    "0x51b410": {
+      "dll": "mss32.dll",
+      "name": "_AIL_stream_status@4"
+    },
+    "0x51b414": {
+      "dll": "mss32.dll",
+      "name": "_AIL_set_stream_loop_count@8"
+    },
+    "0x51b418": {
+      "dll": "mss32.dll",
+      "name": "_AIL_stream_info@20"
+    },
+    "0x51b41c": {
+      "dll": "mss32.dll",
+      "name": "_AIL_stream_position@4"
+    },
+    "0x51b420": {
+      "dll": "mss32.dll",
+      "name": "_AIL_set_stream_position@8"
+    },
+    "0x51b424": {
+      "dll": "mss32.dll",
+      "name": "_AIL_stream_volume@4"
+    },
+    "0x51b428": {
+      "dll": "mss32.dll",
+      "name": "_AIL_set_stream_volume@8"
+    },
+    "0x51b42c": {
+      "dll": "mss32.dll",
+      "name": "_AIL_pause_stream@8"
+    },
+    "0x51b430": {
+      "dll": "mss32.dll",
+      "name": "_AIL_close_stream@4"
+    }
+  },
+  "map057": {
+    "original_columns": [
+      "57",
+      "马吉利塔",
+      "461",
+      "565",
+      "101",
+      "0",
+      "0",
+      "0"
+    ],
+    "music_column_zero_based": 4,
+    "record_stride": 148,
+    "field_address": "map_index*0x94+0x62dc8c",
+    "track_id": 101,
+    "original_path": ".\\Data\\BGM\\101.mp3"
+  },
+  "audio": {
+    "format": "MPEG1 Layer III",
+    "id3v2_bytes": 1024,
+    "mpeg_frames": 3064,
+    "sample_rate": 44100,
+    "channels": 2,
+    "bitrate_kbps": 128,
+    "frame_samples": 3529728,
+    "frame_duration_seconds": 80.03918367346938,
+    "duration_scope": "frame aggregate, encoder padding/gapless/playback latency not verified",
+    "id3v1_bytes": 128,
+    "first_header": "fffb9260"
+  },
+  "native_loop_parameter": 999,
+  "loop_scope": "exact original API argument, not an assertion of infinite looping"
+}

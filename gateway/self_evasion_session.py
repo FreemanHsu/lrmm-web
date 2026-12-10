@@ -244,6 +244,8 @@ class SelfEvasionSession(SkillSession):
                     or not 0 <= obj['expected']['mp'] <= 65535):
                 raise ValueError('无效或过期的自用技能确认字段')
             obj = deepcopy(obj)
+            if (getattr(self, '_owner_pet_positive_history', None) or {}).get('request_id') == obj['request_id']:
+                raise ValueError('历史技能编号不能用于新的发送')
             cached = self.skill_requests.get(obj['request_id'])
             if cached is not None:
                 original = self._evasion_requests.get(obj['request_id'])

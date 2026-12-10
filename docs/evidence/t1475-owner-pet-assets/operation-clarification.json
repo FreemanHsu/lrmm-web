@@ -1,0 +1,7 @@
+{
+  "change": "README scope clarification only; frozen code unchanged",
+  "actual_code_lines": "_scope:65-66; _replay pet_operation; observe skill_operation",
+  "before_readme_sha256": "af3af71d14d2dd7c6c17749746f2381e3dd302a8a0130591496a97c8c667e3fb",
+  "after_readme_sha256": "ff0440dd39efbe50e14d6501eee3f1845b8f445d297fa9e18110ec8eb762dbdb",
+  "guard_sha256": "2c4dcfbe3d0f4d6021240b3a5d8a7384b2947ce5c7657ac9d7dcb776e7cc3d30"
+}

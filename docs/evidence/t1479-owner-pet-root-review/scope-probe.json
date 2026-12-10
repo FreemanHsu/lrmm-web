@@ -1,0 +1,51 @@
+{
+  "synthetic": true,
+  "scope": "current/party plus candidate receipt gate; no authentication or live session",
+  "results": [
+    {
+      "case": "original_legal_real_model_terminal",
+      "rejected": "Unresolved/unknown asset operation"
+    },
+    {
+      "case": "candidate_proved_terminal",
+      "accepted": true,
+      "input_unchanged": true
+    },
+    {
+      "case": "no_proof",
+      "rejected": true
+    },
+    {
+      "case": "historical",
+      "rejected": true
+    },
+    {
+      "case": "wrong_id",
+      "rejected": true
+    },
+    {
+      "case": "wrong_entry",
+      "rejected": true
+    },
+    {
+      "case": "pending",
+      "rejected": true
+    },
+    {
+      "case": "other_kind",
+      "rejected": true
+    },
+    {
+      "case": "map",
+      "rejected": true
+    },
+    {
+      "case": "pickup",
+      "rejected": true
+    },
+    {
+      "case": "party_generation",
+      "rejected": true
+    }
+  ]
+}

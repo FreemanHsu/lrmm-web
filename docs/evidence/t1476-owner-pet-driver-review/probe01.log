@@ -1,0 +1,28 @@
+[
+  {
+    "case": "original_synthetic",
+    "accepted": true,
+    "expected": true,
+    "error": null,
+    "synthetic": true
+  },
+  {
+    "case": "same_integer_ms_distinct_float",
+    "accepted": true,
+    "expected": true,
+    "error": null,
+    "synthetic": true
+  },
+  {
+    "case": "exact_float_timestamp_tie",
+    "accepted": false,
+    "expected": false,
+    "error": "Actual owner MP and success99 both required",
+    "synthetic": true
+  },
+  {
+    "case": "root_close_clears_unconsumed_arm_before_state",
+    "passed": true,
+    "scope": "actual AST prefix only; not full authentication/close"
+  }
+]

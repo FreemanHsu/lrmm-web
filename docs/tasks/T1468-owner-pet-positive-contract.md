@@ -39,10 +39,12 @@ guard只排其他操作，不递归拒自己预约；实际write callback重建�
 
 ## 正常页面与协作归属
 
-`web/owner-pet-positive-ui.js`类`OwnerPetPositiveUI(view)`沿PetHealUI的view（live/getTarget等按实际现view）及显式`ownerPetPositiveGate`；公开`sync(state,stream)`,`event(event,stream)`,`clear()`,`busy()`,`select()`,`confirm()`,`cancel()`,`paint()`。只读完整当前能力/世界，独立I区块；DOM前缀`owner-pet-positive`，节点target/select/confirm/cancel/preview/status/results。选真实活动宠→预览名称/槽/60MP→取消0POST→唯一确认；MP或目标变代使预览失效。状态文案“已收到成功回复，主人消耗60 MP；宠物增益状态暂不可确认”。未决不可取消成退款；旧HTTP/SSE不降级、不挂到换代宠；刷新不重发。
+`web/owner-pet-positive-ui.js`类`OwnerPetPositiveUI(view)`沿PetHealUI的view（live/getTarget等按实际现view）及显式`ownerPetPositiveGate`；公开`sync(state,stream)`,`event(event,stream)`,`clear()`、只读`busy` getter、`select()`,`confirm()`,`cancel()`,`paint()`。只读完整当前能力/世界，独立I区块；DOM前缀`owner-pet-positive`，节点target/select/confirm/cancel/preview/status/results。选真实活动宠→预览名称/槽/60MP→取消0POST→唯一确认；MP或目标变代使预览失效。状态文案“已收到成功回复，主人消耗60 MP；宠物增益状态暂不可确认”。未决不可取消成退款；旧HTTP/SSE不降级、不挂到换代宠；刷新不重发。
 
 root拥有client.py、Fireball基类、standalone provider/state/API/成功owner reducer钩子/packet-end连续性、index/world-player init/hydrate/事件/clear/双向busy/actionUIs、脚本测试与docs。新UI gate覆盖既有动作但不递归自己；旧快捷栏技能2继续self，首批不隐式改目标或新增快捷绑定。
 
 T1469仅新pure/profile/codec文件与独立单测；T1470仅新session与独立真实Connection/harness检查；T1471仅新UI与独立JS检查。候选写各自var，主agent顺序审查拷入；独占输出，不改公共源或缓存。三任务接口以本文为准，有冲突及时报root，不自行扩族。
 
 验收聚焦真实公共组合：MP与99双顺序、自然上升后消费/错下降/错target/旧RX/缺证/45无效、当前与queued换代零写、共享ID/CD/锁两个方向、旧self三证及PetHeal保持；正常隔离Chrome I取消/唯一确认/历史/旧HTTP/换代/刷新。root未来实服复用既有角色施法/完整资产/恢复框架作窄模式，不造另一套登录驱动；fresh独占租约及有限执行合同另立。当前未授权子任务或创建真实lease，历史866不直接作为发送依据。
+
+接口澄清：UI busy沿现PetHeal只读getter，避免公共actionUIs把函数当忙；纯模型冲突前最新匹配非1可覆盖raw_result，成功前缀仍保留作conflict依据，终态后任何字段不再变化。root负责PetTarget/PetPositive旧入口锁内拒新主人请求ID的反向门，不能仅靠api_post锁外检查。

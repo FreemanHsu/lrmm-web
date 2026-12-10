@@ -1,0 +1,8 @@
+test_new_history_after_queue_with_cache_cleared_and_last_overwritten (test_owner_pet_positive_integration.OldHistoryRace.test_new_history_after_queue_with_cache_cleared_and_last_overwritten) ... ok
+test_each_authoritative_channel_once_in_new_mro (test_owner_pet_positive_integration.PublicRX.test_each_authoritative_channel_once_in_new_mro) ... ok
+test_provider_mro_and_state_projection (test_owner_pet_positive_integration.PublicRX.test_provider_mro_and_state_projection) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.078s
+
+OK

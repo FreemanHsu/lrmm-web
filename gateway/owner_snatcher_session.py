@@ -241,7 +241,7 @@ class OwnerSnatcherSession(FireballSession):
                         or original['character'] != self._evasion_character()):
                     raise ValueError('技能编号已用于不同确认')
                 return deepcopy(cached)
-            for history in (self._owner_snatcher_history, self._pet_heal_history,
+            for history in (getattr(self, '_owner_pet_positive_history', None), self._owner_snatcher_history, self._pet_heal_history,
                             self._evasion_history, self._fireball_history,
                             *(getattr(self, name, None) for name in (
                                 '_monster_stun_history', '_area_stun_history',

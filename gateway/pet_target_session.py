@@ -410,6 +410,11 @@ class PetTargetSession:
                 raise ValueError('宠物技能能力已变化')
             # Pure validation enforces the complete bounded public identity and ID.
             PetTargetCast(obj['request_id'], obj['caster'], obj['target'], selected['mp_cost'], 0)
+            if (obj['request_id'] in getattr(self, 'skill_requests', {})
+                    or obj['request_id'] in getattr(self, '_pet_positive_requests', {})):
+                raise ValueError('其他技能操作编号不能重新使用')
+            if (getattr(self, '_owner_pet_positive_history', None) or {}).get('request_id') == obj['request_id']:
+                raise ValueError('历史技能编号不能用于新的发送')
             cached = self._pet_target_requests.get(obj['request_id'])
             if cached is not None:
                 if (not strict_equal(cached['intent'], obj) or cached['prior_session']
