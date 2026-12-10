@@ -8,7 +8,7 @@
 
 T1377首次807流程原failed保留，已正常退出offline854/完整close852并released，租约var/t1377-lease01.json。实际852正常283→853/111，唯一购买请求100GP，原85确认袋13普通807×1、原BE金币7982824→7982724；未发染色/恢复/第二购买。验收在“Exactly one transaction write required”停止，末计数除唯一157另有send:None空心跳；T1384已确认是现有30秒空心跳误入业务计数，非第二购买。无购买后完整公开快照落盘，不能称完整流程/资产或保存通过。原report/raw/581源tar归档docs/evidence/t1377-actual01。T1385资产窄修dddebbf5、T1386 prepared页面模式d8b0aa3b已顺序集成，根44相关检查通过；T1387已完成prepared接续，原failed保持，禁止补买或重走283。
 
-root fresh核旧84173/84172/session26917来源、offline850完整close849、三租约released、无使用者，正常CtrlC自有session后确认旧进程消失和五端口空。新自有网关94430、SSH94429、session69820加载0987d8d7，217后端/274缓存/37HTTP及807四字段能力核同；仅127.0.0.1:18800与四loopback转发，初始offline851/last_close空。部署证据var/t1377-deployment01.json。PID/epoch以后仍需fresh核。最新offline857/world和pending空、无zone/交接，complete close856；原Windows监听和游戏未启动；现窗口工具已绑定桌面。
+root T1400 fresh核94430/94429/session69820来源、offline857完整close856、四租约released且无HTTP使用者，仅provider一处后端差分；正常CtrlC该自有会话后确认进程消失和五端口释放。新自有网关4466、SSH4465、session93237加载2767d6c4，217后端/274原缓存/37HTTP与808能力核同，127.0.0.1:18800及四loopback转发；fresh初始offline858/last_close空、无world/pending/zone。部署var/t1400-deployment01.json。准备由root独占slot2执行T1400一次808购买/染色/完成恢复，具体前像、预算和到期写入var/t1400-lease01-active.json；其它agent无实服权限。原Windows监听与游戏均未启动，桌面现可见。
 
 T1360学习3、T1364所选保存及T1372固定配置都已完成正常退出并released，不重演。学习3历史保存GP7982824/SP8、3lv0与其它全部技能保持；其后807实际与所选保存以本页最新856/857记录为准。
 
