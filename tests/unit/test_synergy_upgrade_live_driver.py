@@ -27,7 +27,9 @@ class Locator:
         if self.name.endswith('-cancel') and self.page.owner.fault=='cancel_post':
             self.page.owner.report['requests'].append(dict(path='/api/equipment/unequip',body={}))
     def inner_text(self):
-        if self.name=='#synergy-preview':return '消耗 1 件，可能升一级或降一级'
+        if self.name=='#synergy-preview':
+            return ('消耗 1 件，原规则固定升一级，消费与结果仍需服务器完整确认'
+                    if self.page.owner.material_item==1027 else '消耗 1 件，可能升一级或降一级')
         which='pocket'if '#equipment-source'in self.page.selected else'equipment'
         field='#equipment-source'if which=='pocket'else'#equipment-worn'
         item=self.page.owner.s['world']['inventory'][which][self.page.selected[field]]
@@ -46,8 +48,9 @@ class Page:
 
 
 class Owned(d.OwnedSession):
-    def __init__(self,state,raw,*,code=0,fault=None):
+    def __init__(self,state,raw,*,code=0,fault=None,material_item=1018):
         self.s=deepcopy(state);self.raw=raw;self.code=code;self.fault=fault
+        self.material_item=material_item
         self.page=Page(self);self.extra_sources=();self.source={}
         self.report=dict(requests=[],steps=[],errors=[]);self.boundaries=[];self.released=True
     def save(self):pass
@@ -72,9 +75,9 @@ class Owned(d.OwnedSession):
     def click(self,selector,path,expected,*,fresh=False):
         assert fresh is True
         if path.startswith('/api/equipment/'):
-            kind=path.rsplit('/',1)[1];after,record,rows=fixtures.equipment(self.s,kind)
+            kind=path.rsplit('/',1)[1];after,record,rows=fixtures.equipment(self.s,kind,material_item=self.material_item)
         else:
-            assert path=='/api/inventory/synergy-upgrade';after,record,rows=fixtures.upgrade(self.s,self.code)
+            assert path=='/api/inventory/synergy-upgrade';after,record,rows=fixtures.upgrade(self.s,self.code,material_item=self.material_item)
         assert {k:v for k,v in record['body'].items()if k!='request_id'}==expected
         self.report['requests'].append(dict(path=path,body=deepcopy(record['body']),http_status=200));self.page.ui.append(selector)
         if path=='/api/inventory/synergy-upgrade':
@@ -88,6 +91,12 @@ class Owned(d.OwnedSession):
             if self.fault=='effects':after['world']['player']['effects']=[dict(kind=29,slot=14)]
             if self.fault=='pet':after['world']['pets']['1:0']['stats'][0]+=1
             if self.fault=='timer':after['world']['inventory']['pocket']['1']['duration']=1
+            if self.fault in ('wrong_slot','remote_actor'):
+                b=bytearray.fromhex(rows[-1]['data']);b[5 if self.fault=='wrong_slot' else 1]^=4
+                rows[-1]['data']=b.hex()
+            if self.fault=='receipt_uuid':after['equipment_operation']['request_id']='wrong-request'
+            if self.fault=='source_field':
+                b=bytearray.fromhex(rows[0]['data']);b[7]^=1;rows[0]['data']=b.hex()
         self.s=after;self.append_rows(rows)
     def write(self,path,body,action,*,fresh=False):
         assert path=='/api/resync'and body==dict(epoch=self.s['epoch'])and fresh is False
@@ -105,10 +114,12 @@ class SynergyLiveTests(unittest.TestCase):
         stack.enter_context(patch.object(d,'source_hashes',return_value={}))
         return stack
 
-    def owned(self,folder,code=0,fault=None):
+    def owned(self,folder,code=0,fault=None,*,material_item=1018,mutate=None):
         raw=Path(folder)/'raw.ndjson';raw.write_text('')
-        s=fixtures.fresh();s['packet_counts']={'zone:send:100':1,'zone:send:105':1}
-        rows=fixtures.entry_rows(s);x=Owned(s,raw,code=code,fault=fault);x.append_rows(rows)
+        s=fixtures.fresh(material_item=material_item)
+        if mutate:mutate(s)
+        s['packet_counts']={'zone:send:100':1,'zone:send:105':1}
+        rows=fixtures.entry_rows(s);x=Owned(s,raw,code=code,fault=fault,material_item=material_item);x.append_rows(rows)
         return x,raw
 
     def test_real_model_upgrade_downgrade_and_clean_refusal_restore(self):
@@ -192,6 +203,88 @@ class SynergyLiveTests(unittest.TestCase):
             for path in ('/api/move','/api/shop/buy','/api/logout','/api/characters/cancel'):
                 x.report['requests']=[dict(path=path)]
                 with self.assertRaises(AssertionError):f.budget()
+
+    def test_blessed_real_model_success_and_clean_refusal_restore_slot2(self):
+        for code,outcome in ((0,'upgraded'),(5,'rejected_restored'),(6,'rejected_restored')):
+            with self.subTest(code=code),tempfile.TemporaryDirectory()as folder,self.stack():
+                x,raw=self.owned(folder,code,material_item=1027);initial=deepcopy(x.s)
+                final=d.run_synergy_upgrade(x,raw,0,material_item=1027)
+                self.assertEqual([r['path']for r in x.report['requests']],list(d.SYNERGY_PATHS))
+                self.assertEqual(x.report['synergy_upgrade_outcome'],outcome)
+                self.assertEqual(x.report['synergy_upgrade_mode']['equipment_slot'],2)
+                self.assertEqual(final['world']['inventory']['equipment']['2']['synergy_level'],24+(code==0))
+                self.assertEqual(final['world']['inventory']['equipment']['6'],initial['world']['inventory']['equipment']['6'])
+                self.assertEqual(final['world']['inventory']['pocket']['14'],initial['world']['inventory']['pocket']['14'])
+                self.assertEqual([r['body']['equipment_slot'] for r in x.report['synergy_upgrade_receipts'] if r['kind']!='synergy_upgrade'],[2,2])
+                self.assertEqual(x.page.ui.count('#equipment-cancel'),2);self.assertIn('#synergy-cancel',x.page.ui)
+                self.assertEqual(x.page.reloads,1);self.assertTrue(final['equipment_operation']['prior_session'])
+                self.assertIsNone(final['world']['inventory_operation'])
+
+    def test_blessed_conflict2_even_late_inventory_packets_never_restores(self):
+        for late in (False,True):
+            with self.subTest(late=late),tempfile.TemporaryDirectory()as folder,self.stack():
+                x,raw=self.owned(folder,2,material_item=1027)
+                original=x.click
+                def click(selector,path,expected,**kwargs):
+                    original(selector,path,expected,**kwargs)
+                    if late and path=='/api/inventory/synergy-upgrade':
+                        op=x.s['world']['inventory_operation'];target=op['target'];source=op['material']
+                        x.append_rows([dict(epoch=x.s['epoch'],received_ms=x.s['bridge_ms']-20+i,
+                            data=fixtures.delta(item['slot'],item).hex()) for i,item in enumerate(
+                            (dict(source,count=source['count']-1),dict(target,synergy_level=target['synergy_level']-1)))])
+                x.click=click
+                with self.assertRaises(AssertionError):d.run_synergy_upgrade(x,raw,0,material_item=1027)
+                self.assertEqual([r['path']for r in x.report['requests']],list(d.SYNERGY_PATHS[:2]))
+                op=x.s['world']['inventory_operation'];self.assertEqual(op['status'],'conflict')
+                self.assertEqual(op['observed']['result']['result'],2);self.assertIsNone(op['expected_after']['target'])
+                self.assertEqual(x.page.reloads,0);self.assertNotIn('synergy_confirmed',x.boundaries)
+
+    def test_blessed_dynamic_slots_and_unequip_receipt_identity(self):
+        def moved(s):
+            p=s['world']['inventory']['pocket'];r=next(r for r in p.values()if r['item']==1027)
+            del p[str(r['slot'])];p['79']=dict(r,slot=79)
+            timer=p.pop('4');p[str(r['slot'])]=dict(timer,slot=r['slot'])
+        with tempfile.TemporaryDirectory()as folder,self.stack():
+            x,raw=self.owned(folder,material_item=1027,mutate=moved)
+            d.run_synergy_upgrade(x,raw,0,material_item=1027)
+            self.assertEqual(x.report['synergy_upgrade_selection']['material_slot'],79)
+            self.assertEqual(x.report['synergy_upgrade_receipts'][0]['receipt']['pocket_slot'],4)
+        for fault in ('wrong_slot','remote_actor','receipt_uuid','source_field'):
+            with self.subTest(fault=fault),tempfile.TemporaryDirectory()as folder,self.stack():
+                x,raw=self.owned(folder,material_item=1027,fault=fault)
+                with self.assertRaises((AssertionError,ValueError)):d.run_synergy_upgrade(x,raw,0,material_item=1027)
+                self.assertEqual(len(x.report['requests']),1)
+
+    def test_blessed_revoke_cross_material_and_zero_write_controls(self):
+        for change in ('revoke','cross'):
+            with self.subTest(change=change),tempfile.TemporaryDirectory()as folder,self.stack():
+                x,raw=self.owned(folder,material_item=1027)
+                f=d.SynergyFlow(x,raw,0,material_item=1027);f.initialize()
+                if change=='revoke':x.s['synergy_upgrade_capabilities']['profiles']=[]
+                else:x.s['world']['inventory']['pocket'][str(f.selection['material_slot'])]['item']=1018
+                with self.assertRaises((AssertionError,ValueError)):f.equipment('unequip')
+                self.assertEqual(x.report['requests'],[])
+        for fault in ('cancel_post','reload_post','reload_receipt'):
+            with self.subTest(fault=fault),tempfile.TemporaryDirectory()as folder,self.stack():
+                x,raw=self.owned(folder,material_item=1027,fault=fault)
+                with self.assertRaises((AssertionError,ValueError)):d.run_synergy_upgrade(x,raw,0,material_item=1027)
+                self.assertFalse(x.report.get('synergy_upgrade_observed',False))
+        for material in (True,1018.0,1027.0,'1027',1028,None):
+            with self.subTest(material=material),tempfile.TemporaryDirectory()as folder,self.stack():
+                x,raw=self.owned(folder)
+                with self.assertRaises((AssertionError,ValueError)):d.SynergyFlow(x,raw,0,material_item=material)
+                self.assertEqual(x.report['requests'],[])
+
+    def test_wear_raw_exact_selected_slot_and_true_integer(self):
+        from test_enchanted_equipment_live_driver import packets,player
+        for kind in ('equip','unequip'):
+            item,rows=packets(kind);b=bytearray.fromhex(rows[-1]['data']);b[3 if kind=='equip'else 5]=2
+            rows[-1]['data']=b.hex();item=dict(item,slot=22 if kind=='equip'else 2)
+            proof=d.wear_raw(rows,9,kind,7,item,22,player(),equipment_slot=2)
+            self.assertEqual(proof['equipment'][0]['parsed']['slot'],2)
+            for slot in (6,True,2.0,'2',0,11,None):
+                with self.subTest(kind=kind,slot=slot),self.assertRaises(AssertionError):
+                    d.wear_raw(rows,9,kind,7,item,22,player(),equipment_slot=slot)
 
 
 if __name__=='__main__':unittest.main()
