@@ -1,0 +1,2 @@
+usage: test_pet_equipment_offline.py [-h] --output OUTPUT
+test_pet_equipment_offline.py: error: output must be a fresh var/t1129-pet-equipment-browser-* directory

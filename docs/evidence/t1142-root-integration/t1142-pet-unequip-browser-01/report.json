@@ -1,0 +1,31 @@
+{
+  "status": "failed",
+  "synthetic": true,
+  "actual_game_server": false,
+  "actual_browser": false,
+  "started_utc": "2026-12-10T01:57:06.805710+00:00",
+  "web_root": "/Users/jun/Repos/lrmm-web/web",
+  "screenshots": [],
+  "static_requests": [],
+  "blocked_requests": [],
+  "errors": [],
+  "source_sha256": {
+    "/Users/jun/Repos/lrmm-web/tests/browser/test_pet_revive_payment_offline.py": "3f0ab74a124e85fff3a73972077f85578c06f2df673ca2d213dc7ab25b43749e",
+    "/Users/jun/Repos/lrmm-web/tests/browser/test_pet_unequip_offline.py": "e4fc785befa8fab8d8d65c348d1ab03a3561de578cc72771f19604c59e3d775a",
+    "/Users/jun/Repos/lrmm-web/gateway/pet_unequip_intent.py": "ca0cf6cd5e8acf06fe6cb1ae7d53e2cdd6a1bac10b7376a95dc3e945735bb7be",
+    "/Users/jun/Repos/lrmm-web/gateway/pet_equipment_profiles.py": "e930ab156ec3d287f22e90d39a6d05c8fb7cbdc73b6a4b8d5c276ed159175afc"
+  },
+  "cleanup": {},
+  "boundaries": [
+    "Synthetic quotes/snapshots/SSE/HTTP only; no real payment, packets, funds or persistence evidence.",
+    "Normal production page, UI, LiveConnection and dispatcher; only transport is replaced.",
+    "Static loopback server and browser route blocks; this is not an OS-wide network audit.",
+    "A synthetic banner is inserted into the original panel for screenshots; layout is otherwise unchanged."
+  ],
+  "failure_type": "PermissionError",
+  "failure": "[Errno 1] Operation not permitted",
+  "source_hashes_stable": true,
+  "screenshot_sha256": {},
+  "elapsed_seconds": 0.0,
+  "finished_utc": "2026-12-10T01:57:06.806354+00:00"
+}

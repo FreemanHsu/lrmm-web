@@ -381,6 +381,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    'storage_gold_operation':self.storage_gold_operation_view(),'storage_gold_operations':self.storage_gold_operations_view(),
    'storage_pet_operation':self.storage_pet_operation_view(),'storage_pet_operations':self.storage_pet_operations_view(),
    'pet_equipment_capabilities':self.pet_equipment_capabilities_view(),'pet_equipment_operation':self.pet_equipment_operation_view(),'pet_equipment_operations':self.pet_equipment_operations_view(),
+   'pet_unequip_capabilities':self.pet_unequip_capabilities_view(),'pet_unequip_operation':self.pet_unequip_operation_view(),'pet_unequip_operations':self.pet_unequip_operations_view(),
    'equipment_capabilities':self.equipment_capabilities_view(),'equipment_operation':self.equipment_operation_view(),'equipment_operations':self.equipment_operations_view(),
    'skill_learning':self.skill_learning_view(),'quest_action':self.quest_action_view(),'quest_handoff':self.quest_handoff_view(),'npc300_guidance':self.npc300_guidance_view(),
    'skill_allocation_capabilities':self.skill_allocation_capabilities_view(),'skill_allocation_operation':self.skill_allocation_operation_view(),'skill_allocation_operations':self.skill_allocation_operations_view(),
@@ -1405,6 +1406,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   if path=='/api/pets/recall':return await self.recall_pet(obj)
   if path=='/api/pets/move':return await self.move_pocket_pet(obj)
   if path=='/api/pets/equipment/equip':return await self.equip_pocket_pet(obj)
+  if path=='/api/pets/equipment/unequip':return await self.unequip_pocket_pet(obj)
   if path=='/api/equipment/equip':return await self.equip_item(obj)
   if path=='/api/equipment/unequip':return await self.unequip_item(obj)
   if path=='/api/quests/action':return await self.quest_action(obj)

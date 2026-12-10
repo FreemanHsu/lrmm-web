@@ -1,0 +1,127 @@
+{
+  "observed_utc": "2026-12-10T02:00:44.302098+00:00",
+  "current_attached_tasks": [
+    "T1143",
+    "T1144",
+    "T1145",
+    "T1146"
+  ],
+  "obsolete_attachments_remaining": [],
+  "attachments_removed_this_check": 0,
+  "retained_recovery_map": "/Users/jun/.codex/visualizations/2026/12/09/01a25a27-dc54-7db0-aafa-352cca558659/worktree-attachment-recovery.json",
+  "recovery_map_sha256": "512583ef9f87b25e451da04be0c98137df5ed2db09a059b9b08b74cf4792dfde",
+  "rows": [
+    {
+      "task": "T948",
+      "bundle": "var/milestone-archives/t948/delivery.bundle",
+      "sha256": "989b22801b0c5a28ddd7b366b892764f39f11167fabceb8d6772e3a44dd9a579",
+      "verified": true,
+      "directory_absent": true
+    },
+    {
+      "task": "T949",
+      "bundle": "var/milestone-archives/t949/delivery.bundle",
+      "sha256": "551987d93eb7b638f7b72b5f8316ceeec53ad598d21a0b45725886c2ec2451eb",
+      "verified": true,
+      "directory_absent": true
+    },
+    {
+      "task": "T950",
+      "bundle": "var/milestone-archives/t950/delivery.bundle",
+      "sha256": "1087594878ad95175260d02dc941f38b819e68b4bd1bfc4772b346de810513ef",
+      "verified": true,
+      "directory_absent": true
+    },
+    {
+      "task": "T951",
+      "bundle": "var/milestone-archives/t951/delivery.bundle",
+      "sha256": "7424e98e36c7c17947473432ca4d1b7d076ffad60b4518f4d7eba365ad4171aa",
+      "verified": true,
+      "directory_absent": true
+    },
+    {
+      "task": "T952",
+      "bundle": "var/milestone-archives/t952/delivery.bundle",
+      "sha256": "ae706a6b776b9d2b325950dd40b554001e9332e10d17eaec5efb9b9cf2ea996b",
+      "verified": true,
+      "directory_absent": true
+    },
+    {
+      "task": "T954",
+      "bundle": "var/milestone-archives/t954/delivery.bundle",
+      "sha256": "f9fa501411c4eefab7e6501be03c2539c86eba5f79040d4bf83650efa433db33",
+      "verified": true,
+      "directory_absent": true
+    },
+    {
+      "task": "T956",
+      "bundle": "var/milestone-archives/t956/delivery.bundle",
+      "sha256": "2f1f57ec253c23c98abcde626e002370fad5504b37d4ce66a5d88733aded0f93",
+      "verified": true,
+      "directory_absent": true
+    },
+    {
+      "task": "T958",
+      "bundle": "var/milestone-archives/t958/delivery.bundle",
+      "sha256": "dc627c67e6526fd3912edab2046789b032b284ebad52900d006edd505af33fb3",
+      "verified": true,
+      "directory_absent": true
+    },
+    {
+      "task": "T962",
+      "bundle": "var/milestone-archives/t962/delivery.bundle",
+      "sha256": "d0085d1e1d9d5380ca6dffa1cfd4b53faa22b6d30f7247b899eedc22590bac5e",
+      "verified": true,
+      "directory_absent": true
+    },
+    {
+      "task": "T963",
+      "bundle": "var/milestone-archives/t963/delivery.bundle",
+      "sha256": "59dc4ce1c5ebd94e0964ff4f9a8d9ccc90e37c84587919d1b4052be175af07e3",
+      "verified": true,
+      "directory_absent": true
+    },
+    {
+      "task": "T964",
+      "bundle": "var/milestone-archives/t964/delivery.bundle",
+      "sha256": "7fdc6320b7630494f63a35ea89c9c477afdca0225ddc32e4cfe02178c3f8bf26",
+      "verified": true,
+      "directory_absent": true
+    },
+    {
+      "task": "T966",
+      "bundle": "var/milestone-archives/t966/delivery.bundle",
+      "sha256": "9ec49d1fe86e997b46071005b9297f9448da1db6da485ad61d91da9dd6cfb47e",
+      "verified": true,
+      "directory_absent": true
+    },
+    {
+      "task": "T967",
+      "bundle": "var/milestone-archives/t967/delivery.bundle",
+      "sha256": "9bb45a17de759caffc01342d396d56de126f58dcbdadf23aba5126c31759798b",
+      "verified": true,
+      "directory_absent": true
+    },
+    {
+      "task": "T968",
+      "bundle": "var/milestone-archives/t968/delivery.bundle",
+      "sha256": "82b6b3b91437d8d84b6eefa9180ced52cf86f56b374f19a22d7f01cc213bee91",
+      "verified": true,
+      "directory_absent": true
+    },
+    {
+      "task": "T969",
+      "bundle": "var/milestone-archives/t969/delivery.bundle",
+      "sha256": "c2208a0e5c86c78d37bc7d04bd7df9e60196128a446f98eec654e38ae14d439f",
+      "verified": true,
+      "directory_absent": true
+    },
+    {
+      "task": "T970",
+      "bundle": "var/milestone-archives/t970/delivery.bundle",
+      "sha256": "9c89cfd75a4da523d00e25b8d40e55f410980efacbe8d990a38280f47be6f4fc",
+      "verified": true,
+      "directory_absent": true
+    }
+  ]
+}
