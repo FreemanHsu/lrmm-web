@@ -1,0 +1,416 @@
+{
+  "status": "root_disabled_four_actual_move_prefix_and_growth_initialization_verified",
+  "hook_tests": 7,
+  "actual_historical_epoch": 931,
+  "actual_prefix_moves": 4,
+  "navigation_events": 8,
+  "safe_events": 162,
+  "original_snapshot_modified": false,
+  "actual_future_entry": false,
+  "game_actions": 0,
+  "source_sha256": "84ce79dd4a3ef257407165bb20f325eea4527890466a38002cb8f206cb93e505",
+  "navigation_code_sha256": "b9256037cf6ac34b2ff23110d51f6c0132a5956e59fca04ab4f59528777ebe19",
+  "navigation_proof": {
+    "epoch": 931,
+    "through_id": 3613,
+    "through_ms": 2371745965.987916,
+    "max_moves": 4,
+    "moves": 4,
+    "events_verified": 8,
+    "groups": [
+      {
+        "request": {
+          "id": 3507,
+          "bridge_ms": 2371684827.440958,
+          "type": "request",
+          "epoch": 931
+        },
+        "attack_stopped": {
+          "id": 3509,
+          "type": "attack_stopped",
+          "bridge_ms": 2371684827.780625,
+          "epoch": 931
+        },
+        "source": "standalone",
+        "targets": [
+          [
+            40,
+            172
+          ]
+        ],
+        "slots": [
+          0
+        ],
+        "request_id": 3507,
+        "http_status": 200,
+        "raw75": {
+          "epoch": 931,
+          "received_ms": 2371684860.724125,
+          "data": "7520ac28ac68f7eb1f"
+        },
+        "accepted_proof_sha256": "47069a59bf0c64e189b6b727ef1f18cf42a036e84e3f5a043a97c6627d815089"
+      },
+      {
+        "request": {
+          "id": 3553,
+          "bridge_ms": 2371700942.374208,
+          "type": "request",
+          "epoch": 931
+        },
+        "attack_stopped": {
+          "id": 3555,
+          "type": "attack_stopped",
+          "bridge_ms": 2371700942.818,
+          "epoch": 931
+        },
+        "source": "standalone",
+        "targets": [
+          [
+            48,
+            172
+          ]
+        ],
+        "slots": [
+          0
+        ],
+        "request_id": 3553,
+        "http_status": 200,
+        "raw75": {
+          "epoch": 931,
+          "received_ms": 2371700981.437041,
+          "data": "7528ac30ac5d36ec1f"
+        },
+        "accepted_proof_sha256": "c249dc39ca655eaa3025d8e13f792acea866e3646fbb919b8f196d039d900fb0"
+      },
+      {
+        "request": {
+          "id": 3579,
+          "bridge_ms": 2371717019.484958,
+          "type": "request",
+          "epoch": 931
+        },
+        "attack_stopped": {
+          "id": 3581,
+          "type": "attack_stopped",
+          "bridge_ms": 2371717019.791458,
+          "epoch": 931
+        },
+        "source": "standalone",
+        "targets": [
+          [
+            56,
+            170
+          ]
+        ],
+        "slots": [
+          0
+        ],
+        "request_id": 3579,
+        "http_status": 200,
+        "raw75": {
+          "epoch": 931,
+          "received_ms": 2371717071.455833,
+          "data": "7530ac38aa3775ec1f"
+        },
+        "accepted_proof_sha256": "9afbe77b9afe06767fe7d04bea6ad57267579ff0ab1e89c3c8b9eaff28640dad"
+      },
+      {
+        "request": {
+          "id": 3599,
+          "bridge_ms": 2371733494.890166,
+          "type": "request",
+          "epoch": 931
+        },
+        "attack_stopped": {
+          "id": 3601,
+          "type": "attack_stopped",
+          "bridge_ms": 2371733495.182791,
+          "epoch": 931
+        },
+        "source": "standalone",
+        "targets": [
+          [
+            64,
+            170
+          ]
+        ],
+        "slots": [
+          0
+        ],
+        "request_id": 3599,
+        "http_status": 200,
+        "raw75": {
+          "epoch": 931,
+          "received_ms": 2371733539.745166,
+          "data": "7538aa40aa8bb5ec1f"
+        },
+        "accepted_proof_sha256": "9684b0a507f205c53a1c5b9e308aa20d042fb6a3f7ce964a54bbf269613701d5"
+      }
+    ],
+    "initial_sha256": "07631818689aff618235896285cd740d9d8d939b5eb9c4100af5cdf601966f27",
+    "navigation_prefix_verified": true,
+    "post_initial_events_allowed": false,
+    "original_inputs_modified": false,
+    "full_assets_independently_recomputed": false,
+    "authorization_granted": false
+  },
+  "journal": {
+    "journal": "var/standalone-events.ndjson",
+    "offset": 1029451059,
+    "end": 1032496982,
+    "bytes": 3045923,
+    "sha256": "5a363736e2925ba914c7447a781d49b70393cb08146a759611ee485370a832b6",
+    "epoch": 931,
+    "through_id": 3613,
+    "counts": {
+      "starter_reward": 1,
+      "storage_session": 2,
+      "shop_session": 2,
+      "pet_revive_service": 2,
+      "pet_synthesis_service": 2,
+      "phase": 2,
+      "map_leave": 1,
+      "protocol": 2,
+      "map_collision": 1,
+      "shop_sale_session": 1,
+      "owner_motion_eligibility": 17,
+      "quests_state": 2,
+      "nickname": 1,
+      "entry": 1,
+      "gold": 1,
+      "quest_handoff": 1,
+      "owner_pets": 6,
+      "inventory": 1,
+      "skills_state": 2,
+      "synthesis_techniques": 1,
+      "snapshot": 1,
+      "entity": 110,
+      "entity_removed": 22,
+      "request": 4,
+      "attack_stopped": 4,
+      "wire_update": 4,
+      "update": 4
+    },
+    "context_metadata": [
+      {
+        "type": "starter_reward",
+        "id": 3415,
+        "epoch": 931,
+        "bridge_ms": 2371659371.900875
+      },
+      {
+        "type": "storage_session",
+        "id": 3416,
+        "epoch": 931,
+        "bridge_ms": 2371659372.141333
+      },
+      {
+        "type": "shop_session",
+        "id": 3417,
+        "epoch": 931,
+        "bridge_ms": 2371659372.270458
+      },
+      {
+        "type": "pet_revive_service",
+        "id": 3418,
+        "epoch": 931,
+        "bridge_ms": 2371659372.338416
+      },
+      {
+        "type": "pet_synthesis_service",
+        "id": 3419,
+        "epoch": 931,
+        "bridge_ms": 2371659372.402708
+      },
+      {
+        "type": "phase",
+        "id": 3420,
+        "epoch": 931,
+        "bridge_ms": 2371659372.501333
+      },
+      {
+        "type": "map_leave",
+        "id": 3421,
+        "epoch": 931,
+        "bridge_ms": 2371659372.851041
+      },
+      {
+        "type": "protocol",
+        "id": 3422,
+        "epoch": 931,
+        "bridge_ms": 2371659373.331708
+      },
+      {
+        "type": "map_collision",
+        "id": 3424,
+        "epoch": 931,
+        "bridge_ms": 2371659412.453625
+      },
+      {
+        "type": "shop_session",
+        "id": 3425,
+        "epoch": 931,
+        "bridge_ms": 2371659413.235916
+      },
+      {
+        "type": "shop_sale_session",
+        "id": 3426,
+        "epoch": 931,
+        "bridge_ms": 2371659413.33525
+      },
+      {
+        "type": "storage_session",
+        "id": 3427,
+        "epoch": 931,
+        "bridge_ms": 2371659413.428625
+      },
+      {
+        "type": "quests_state",
+        "id": 3429,
+        "epoch": 931,
+        "bridge_ms": 2371659413.598375
+      },
+      {
+        "type": "nickname",
+        "id": 3430,
+        "epoch": 931,
+        "bridge_ms": 2371659413.6555
+      },
+      {
+        "type": "pet_revive_service",
+        "id": 3431,
+        "epoch": 931,
+        "bridge_ms": 2371659413.736416
+      },
+      {
+        "type": "pet_synthesis_service",
+        "id": 3432,
+        "epoch": 931,
+        "bridge_ms": 2371659413.80475
+      },
+      {
+        "type": "entry",
+        "id": 3433,
+        "epoch": 931,
+        "bridge_ms": 2371659413.882125
+      },
+      {
+        "type": "quest_handoff",
+        "id": 3435,
+        "epoch": 931,
+        "bridge_ms": 2371659414.524958
+      },
+      {
+        "type": "quests_state",
+        "id": 3436,
+        "epoch": 931,
+        "bridge_ms": 2371659417.015291
+      },
+      {
+        "type": "inventory",
+        "id": 3443,
+        "epoch": 931,
+        "bridge_ms": 2371659426.236166
+      },
+      {
+        "type": "synthesis_techniques",
+        "id": 3446,
+        "epoch": 931,
+        "bridge_ms": 2371659429.720291
+      },
+      {
+        "type": "protocol",
+        "id": 3447,
+        "epoch": 931,
+        "bridge_ms": 2371659431.471708
+      },
+      {
+        "type": "snapshot",
+        "id": 3448,
+        "epoch": 931,
+        "bridge_ms": 2371659434.750458
+      },
+      {
+        "type": "phase",
+        "id": 3449,
+        "epoch": 931,
+        "bridge_ms": 2371659436.205
+      },
+      {
+        "type": "update",
+        "id": 3512,
+        "epoch": 931,
+        "bridge_ms": 2371684862.9265
+      },
+      {
+        "type": "update",
+        "id": 3558,
+        "epoch": 931,
+        "bridge_ms": 2371700983.648333
+      },
+      {
+        "type": "update",
+        "id": 3584,
+        "epoch": 931,
+        "bridge_ms": 2371717073.54425
+      },
+      {
+        "type": "update",
+        "id": 3604,
+        "epoch": 931,
+        "bridge_ms": 2371733541.946166
+      }
+    ],
+    "unknown": [],
+    "navigation_metadata": [
+      {
+        "type": "request",
+        "id": 3507,
+        "epoch": 931,
+        "bridge_ms": 2371684827.440958
+      },
+      {
+        "type": "attack_stopped",
+        "id": 3509,
+        "epoch": 931,
+        "bridge_ms": 2371684827.780625
+      },
+      {
+        "type": "request",
+        "id": 3553,
+        "epoch": 931,
+        "bridge_ms": 2371700942.374208
+      },
+      {
+        "type": "attack_stopped",
+        "id": 3555,
+        "epoch": 931,
+        "bridge_ms": 2371700942.818
+      },
+      {
+        "type": "request",
+        "id": 3579,
+        "epoch": 931,
+        "bridge_ms": 2371717019.484958
+      },
+      {
+        "type": "attack_stopped",
+        "id": 3581,
+        "epoch": 931,
+        "bridge_ms": 2371717019.791458
+      },
+      {
+        "type": "request",
+        "id": 3599,
+        "epoch": 931,
+        "bridge_ms": 2371733494.890166
+      },
+      {
+        "type": "attack_stopped",
+        "id": 3601,
+        "epoch": 931,
+        "bridge_ms": 2371733495.182791
+      }
+    ]
+  }
+}

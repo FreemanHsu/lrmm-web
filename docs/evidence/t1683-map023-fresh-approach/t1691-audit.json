@@ -1,0 +1,114 @@
+{
+  "status": "independent_actual933_zero_business_reentry_verified",
+  "original_status": "failed",
+  "original_failure": "No bounded approach to a current visible monster; no cast",
+  "source_sha256": {
+    "var/t1683-growth01/report.json": "a9fe9a3feb2f4203ce1bc9c69e702001835525b1de3968a754a67ad0232dad22",
+    "var/t1683-growth01/packets.ndjson": "910c8e6a1515c6be7a3cb3623f4fe88b759da5673cc64a50a35ff25f7e386a49",
+    "var/t1683-growth01/execution-sources.tar.gz": "dc397d11ae6b045477e20e0cfbfc53cb749e62f38a8e8d67f4c04bbd52cdaf39",
+    "var/t1683-lease01-active.json": "4b67c6e9dc776a7d3efe6394ee4a12d6459c7106d4d226a18972f4355a9ceb60",
+    "var/t1683-runtime01.json": "aadf9cc2614df015c918d41f7dae9f7dab8430ce9b13243087ead1b3dc5fbe15",
+    "var/t1682/reentry_assets.py": "22449f47e7491d5256db65c65dca9e8ced9d8396f9f49d7b679eaf70fc2f50a1",
+    "var/t1682/pins.json": "b836f435b1002a9b56eaced120d6b4c9065a27fd146a83726f8aa38091c7a5f5",
+    "var/t1682/reference.json": "e64350eb75baab97d9a2cdfd20ee068b94b5e300a3929befd694d8812837cf25"
+  },
+  "archive_members_verified": 616,
+  "current_reducer_files_verified": 488,
+  "actual_http_count": 3,
+  "all_http200": true,
+  "explicit_moves": 0,
+  "summons": 0,
+  "attacks": 0,
+  "raw_rows": 25,
+  "logical_rows": 24,
+  "raw_opcode_counts": {
+    "0x43": 1,
+    "0x44": 1,
+    "0x46": 1,
+    "0x4a": 1,
+    "0x66": 1,
+    "0x67": 6,
+    "0x68": 1,
+    "0x6a": 4,
+    "0x6c": 2,
+    "0x6d": 1,
+    "0x78": 5
+  },
+  "uncaptured_receive_counters": {
+    "0x65": 1,
+    "0xce": 1
+  },
+  "root_checks_exactly_replayed": 2,
+  "actual931_to933_bridge_equal": true,
+  "previous_accepted_target": [
+    164,
+    151
+  ],
+  "actual_new66_cell": [
+    164,
+    151
+  ],
+  "six_pets_full120B_protected": true,
+  "inventory_rows": 18,
+  "inventory_durations_exact": true,
+  "owner": {
+    "level": 20,
+    "gold": 8004624,
+    "experience": "65939",
+    "skill_points": 3,
+    "stats": [
+      0,
+      17,
+      5,
+      15,
+      5,
+      3,
+      3,
+      1,
+      5,
+      0,
+      73,
+      15,
+      73,
+      15
+    ]
+  },
+  "current197_keys": [
+    "4:160",
+    "4:179"
+  ],
+  "no_197_claim": false,
+  "tail": [
+    {
+      "epoch": 933,
+      "received_ms": 2373539501.869208,
+      "data": "78ee8002b381af84f4430820"
+    }
+  ],
+  "tail_visibility_proved78": {
+    "epoch": 933,
+    "received_ms": 2373539501.869208,
+    "data": "78ee8002b381af84f4430820"
+  },
+  "full_world_after_tail_verified": false,
+  "normal_close_verified": true,
+  "offline_epoch": 934,
+  "close_attempt": 933,
+  "elapsed_ms": 26791.74820804596,
+  "release_verified": true,
+  "lease_scope": "Root released record/fresh-readonly attestation SHA and terminal context bound offline; no own live attestation",
+  "future_target_claim": false,
+  "complete_growth_passed": false,
+  "sql_persistence_verified": false,
+  "global_vital_rollback_resolved": false,
+  "root_release_binding": {
+    "root_release_record_binding_verified": true,
+    "own_live_attestation_performed": false,
+    "offline_epoch": 934,
+    "source_sha256": {
+      "var/t1683-lease01.json": "c99e9bb7d8b98e126f99b3b141790490f1d0ccde7d074789b766f43cdebf0bec",
+      "var/t1683/root-audit.json": "14a2cac9336ac27f752752b7812cf32fb4f0026b8359e84f3f535e784b321678",
+      "var/t1683/runtime-release-readonly01.json": "c658cb282ebc87728ee3e9b91b8801f09307a8a8ca2fbde92340da5885ef8812"
+    }
+  }
+}

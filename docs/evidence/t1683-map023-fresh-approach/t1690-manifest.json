@@ -1,0 +1,54 @@
+{
+  "var/t1690/REVIEW.md": {
+    "bytes": 4201,
+    "sha256": "4b454a3a79b7caec02ce4aced35cdc5a8eb1565d5fafef16510ecbd389ae0eb4"
+  },
+  "var/t1690/check-before-dict-call.py": {
+    "bytes": 3319,
+    "sha256": "37e569db6235fc87b1862c94133944e6587c3c60da93dafb09d0b33694760324"
+  },
+  "var/t1690/check-nav01.log": {
+    "bytes": 503,
+    "sha256": "92cff7969bc3bbe5a70805872c62a62f817656285c6ce6a4c4ba68f33350ac7c"
+  },
+  "var/t1690/check.py": {
+    "bytes": 3530,
+    "sha256": "74f033afe7f83d4971f5e739b377b46314771f826186cfb0aa425270d70e74a9"
+  },
+  "var/t1690/check01.log": {
+    "bytes": 1872,
+    "sha256": "3d0bb2fb18eadd4e79005e6547af07202d7525f6be1ff6924ad09d3c32c75c41"
+  },
+  "var/t1690/check02.log": {
+    "bytes": 674,
+    "sha256": "39a12ec203a0d470b750a14cb45f0dee036552cb34e20efbc4e11595d93ab20a"
+  },
+  "var/t1690/check_nav.py": {
+    "bytes": 3968,
+    "sha256": "d34819384b04ef1a44e4bd8cb1f9780b7d76589a4b2f04c2d6939f442a96c4d5"
+  },
+  "var/t1690/checks-before-nav.json": {
+    "bytes": 714,
+    "sha256": "0119e7736c8166429713ed30fd50639fcdc55b2eafd20ad9303d36b2996fb326"
+  },
+  "var/t1690/checks-nav.json": {
+    "bytes": 555,
+    "sha256": "697a244193a9967438100cf2de7da16e231c10994d73f64d0d7c7d3fffbc501a"
+  },
+  "var/t1690/growth_root-before-nav.py": {
+    "bytes": 31707,
+    "sha256": "42b7dd79f52cb7c6ef8dc9c023fe998a12d77e597205cbfc6e4eb12c3b0616d5"
+  },
+  "var/t1690/source-sha256.json": {
+    "bytes": 1767,
+    "sha256": "069fb8b0607a0779217abecf348e3ea2c973a07d50b6d4fa0ffc597890ded8c6"
+  },
+  "var/t1690/synthetic-nav/growth-safe-events.json": {
+    "bytes": 3,
+    "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  },
+  "var/t1690/synthetic-nav/journal.ndjson": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

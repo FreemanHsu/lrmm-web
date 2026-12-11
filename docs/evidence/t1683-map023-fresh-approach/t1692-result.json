@@ -1,0 +1,2811 @@
+[
+  {
+    "label": "fresh_entry",
+    "actual_epoch": 933,
+    "bridge_ms": 2373538121.019833,
+    "owner_local_assumption": "actual new66 stationary C=T; DOM synchronization not observed",
+    "owner_cell": {
+      "x": 164,
+      "y": 151
+    },
+    "ownerGoal": null,
+    "conditionalGoal33": {
+      "cell": [
+        178,
+        132
+      ],
+      "length": 27,
+      "key": "4:160"
+    },
+    "conditionalFirstPlan": {
+      "status": "ok",
+      "path": [
+        {
+          "x": 164,
+          "y": 151
+        },
+        {
+          "x": 165,
+          "y": 150
+        },
+        {
+          "x": 166,
+          "y": 149
+        },
+        {
+          "x": 166,
+          "y": 148
+        },
+        {
+          "x": 166,
+          "y": 147
+        },
+        {
+          "x": 166,
+          "y": 146
+        },
+        {
+          "x": 166,
+          "y": 145
+        },
+        {
+          "x": 166,
+          "y": 144
+        },
+        {
+          "x": 166,
+          "y": 143
+        }
+      ],
+      "actors": [
+        {
+          "slot": 0,
+          "generation": 0,
+          "target": [
+            166,
+            143
+          ]
+        }
+      ],
+      "targets": [
+        [
+          166,
+          143
+        ]
+      ],
+      "requested": {
+        "x": 178,
+        "y": 132
+      },
+      "target": {
+        "x": 166,
+        "y": 143
+      },
+      "shortened": true,
+      "remaining": 18,
+      "routeStatus": "ok"
+    },
+    "conditionalFirstPaths": [
+      {
+        "status": "ok",
+        "path": [
+          {
+            "x": 164,
+            "y": 151
+          },
+          {
+            "x": 165,
+            "y": 150
+          },
+          {
+            "x": 166,
+            "y": 149
+          },
+          {
+            "x": 166,
+            "y": 148
+          },
+          {
+            "x": 166,
+            "y": 147
+          },
+          {
+            "x": 166,
+            "y": 146
+          },
+          {
+            "x": 166,
+            "y": 145
+          },
+          {
+            "x": 166,
+            "y": 144
+          },
+          {
+            "x": 166,
+            "y": 143
+          }
+        ],
+        "visited": 64
+      },
+      {
+        "status": "ok",
+        "path": [
+          {
+            "x": 164,
+            "y": 151
+          },
+          {
+            "x": 165,
+            "y": 150
+          },
+          {
+            "x": 166,
+            "y": 149
+          },
+          {
+            "x": 166,
+            "y": 148
+          },
+          {
+            "x": 166,
+            "y": 147
+          },
+          {
+            "x": 166,
+            "y": 146
+          },
+          {
+            "x": 166,
+            "y": 145
+          },
+          {
+            "x": 166,
+            "y": 144
+          },
+          {
+            "x": 166,
+            "y": 143
+          }
+        ],
+        "visited": 64
+      }
+    ],
+    "approach_trace": [
+      {
+        "key": "4:160",
+        "goal": [
+          175,
+          124
+        ],
+        "astar_status": "ok",
+        "astar_points": 35
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          175,
+          125
+        ],
+        "astar_status": "ok",
+        "astar_points": 34
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          175,
+          126
+        ],
+        "astar_status": "ok",
+        "astar_points": 33
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          175,
+          127
+        ],
+        "astar_status": "ok",
+        "astar_points": 32
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          175,
+          128
+        ],
+        "astar_status": "ok",
+        "astar_points": 31
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          175,
+          129
+        ],
+        "astar_status": "ok",
+        "astar_points": 30
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          175,
+          130
+        ],
+        "astar_status": "ok",
+        "astar_points": 30
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          175,
+          131
+        ],
+        "astar_status": "ok",
+        "astar_points": 30
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          175,
+          132
+        ],
+        "astar_status": "ok",
+        "astar_points": 30
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          176,
+          124
+        ],
+        "astar_status": "ok",
+        "astar_points": 35
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          176,
+          125
+        ],
+        "astar_status": "ok",
+        "astar_points": 34
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          176,
+          126
+        ],
+        "astar_status": "ok",
+        "astar_points": 33
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          176,
+          127
+        ],
+        "astar_status": "ok",
+        "astar_points": 32
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          176,
+          128
+        ],
+        "astar_status": "ok",
+        "astar_points": 31
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          176,
+          129
+        ],
+        "astar_status": "ok",
+        "astar_points": 30
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          176,
+          130
+        ],
+        "astar_status": "ok",
+        "astar_points": 29
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          176,
+          131
+        ],
+        "astar_status": "ok",
+        "astar_points": 29
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          176,
+          132
+        ],
+        "astar_status": "ok",
+        "astar_points": 29
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          177,
+          124
+        ],
+        "astar_status": "ok",
+        "astar_points": 35
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          177,
+          125
+        ],
+        "astar_status": "ok",
+        "astar_points": 34
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          177,
+          126
+        ],
+        "astar_status": "ok",
+        "astar_points": 33
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          177,
+          127
+        ],
+        "astar_status": "ok",
+        "astar_points": 32
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          177,
+          128
+        ],
+        "astar_status": "ok",
+        "astar_points": 31
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          177,
+          129
+        ],
+        "astar_status": "ok",
+        "astar_points": 30
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          177,
+          130
+        ],
+        "astar_status": "ok",
+        "astar_points": 29
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          177,
+          131
+        ],
+        "astar_status": "ok",
+        "astar_points": 28
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          177,
+          132
+        ],
+        "astar_status": "ok",
+        "astar_points": 28
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          178,
+          124
+        ],
+        "astar_status": "ok",
+        "astar_points": 35
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          178,
+          125
+        ],
+        "astar_status": "ok",
+        "astar_points": 34
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          178,
+          126
+        ],
+        "astar_status": "ok",
+        "astar_points": 33
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          178,
+          127
+        ],
+        "astar_status": "ok",
+        "astar_points": 32
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          178,
+          128
+        ],
+        "astar_status": "ok",
+        "astar_points": 31
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          178,
+          129
+        ],
+        "astar_status": "ok",
+        "astar_points": 30
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          178,
+          130
+        ],
+        "astar_status": "ok",
+        "astar_points": 29
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          178,
+          131
+        ],
+        "astar_status": "ok",
+        "astar_points": 28
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          178,
+          132
+        ],
+        "astar_status": "ok",
+        "astar_points": 27
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          179,
+          124
+        ],
+        "astar_status": "ok",
+        "astar_points": 35
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          179,
+          125
+        ],
+        "astar_status": "ok",
+        "astar_points": 34
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          179,
+          126
+        ],
+        "astar_status": "ok",
+        "astar_points": 33
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          179,
+          127
+        ],
+        "astar_status": "ok",
+        "astar_points": 32
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          179,
+          128
+        ],
+        "astar_status": "ok",
+        "astar_points": 31
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          179,
+          129
+        ],
+        "astar_status": "ok",
+        "astar_points": 30
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          179,
+          130
+        ],
+        "astar_status": "ok",
+        "astar_points": 29
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          179,
+          131
+        ],
+        "astar_status": "ok",
+        "astar_points": 28
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          179,
+          132
+        ],
+        "astar_status": "ok",
+        "astar_points": 27
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          180,
+          124
+        ],
+        "astar_status": "ok",
+        "astar_points": 35
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          180,
+          125
+        ],
+        "astar_status": "ok",
+        "astar_points": 34
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          180,
+          126
+        ],
+        "astar_status": "ok",
+        "astar_points": 33
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          180,
+          127
+        ],
+        "astar_status": "ok",
+        "astar_points": 32
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          180,
+          128
+        ],
+        "astar_status": "ok",
+        "astar_points": 31
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          180,
+          129
+        ],
+        "astar_status": "ok",
+        "astar_points": 30
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          180,
+          130
+        ],
+        "astar_status": "ok",
+        "astar_points": 29
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          180,
+          131
+        ],
+        "astar_status": "ok",
+        "astar_points": 28
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          180,
+          132
+        ],
+        "astar_status": "ok",
+        "astar_points": 27
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          181,
+          124
+        ],
+        "astar_status": "ok",
+        "astar_points": 35
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          181,
+          125
+        ],
+        "astar_status": "ok",
+        "astar_points": 34
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          181,
+          126
+        ],
+        "astar_status": "ok",
+        "astar_points": 33
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          181,
+          127
+        ],
+        "astar_status": "ok",
+        "astar_points": 32
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          181,
+          128
+        ],
+        "astar_status": "ok",
+        "astar_points": 31
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          181,
+          129
+        ],
+        "astar_status": "ok",
+        "astar_points": 30
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          181,
+          130
+        ],
+        "astar_status": "ok",
+        "astar_points": 29
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          181,
+          131
+        ],
+        "astar_status": "ok",
+        "astar_points": 28
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          181,
+          132
+        ],
+        "astar_status": "ok",
+        "astar_points": 28
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          182,
+          124
+        ],
+        "astar_status": "ok",
+        "astar_points": 35
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          182,
+          125
+        ],
+        "astar_status": "ok",
+        "astar_points": 34
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          182,
+          126
+        ],
+        "astar_status": "ok",
+        "astar_points": 33
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          182,
+          127
+        ],
+        "astar_status": "ok",
+        "astar_points": 32
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          182,
+          128
+        ],
+        "astar_status": "ok",
+        "astar_points": 31
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          182,
+          129
+        ],
+        "astar_status": "ok",
+        "astar_points": 30
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          182,
+          130
+        ],
+        "astar_status": "ok",
+        "astar_points": 29
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          182,
+          131
+        ],
+        "astar_status": "ok",
+        "astar_points": 29
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          182,
+          132
+        ],
+        "astar_status": "ok",
+        "astar_points": 29
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          183,
+          124
+        ],
+        "astar_status": "ok",
+        "astar_points": 35
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          183,
+          125
+        ],
+        "astar_status": "ok",
+        "astar_points": 34
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          183,
+          126
+        ],
+        "astar_status": "ok",
+        "astar_points": 33
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          183,
+          127
+        ],
+        "astar_status": "ok",
+        "astar_points": 32
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          183,
+          128
+        ],
+        "astar_status": "ok",
+        "astar_points": 31
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          183,
+          129
+        ],
+        "astar_status": "ok",
+        "astar_points": 30
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          183,
+          130
+        ],
+        "astar_status": "ok",
+        "astar_points": 30
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          183,
+          131
+        ],
+        "astar_status": "ok",
+        "astar_points": 30
+      },
+      {
+        "key": "4:160",
+        "goal": [
+          183,
+          132
+        ],
+        "astar_status": "ok",
+        "astar_points": 30
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          169,
+          146
+        ],
+        "astar_status": "ok",
+        "astar_points": 38
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          169,
+          147
+        ],
+        "astar_status": "ok",
+        "astar_points": 38
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          169,
+          148
+        ],
+        "astar_status": "ok",
+        "astar_points": 38
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          169,
+          149
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          169,
+          150
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          169,
+          151
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          169,
+          152
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          169,
+          153
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          169,
+          154
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          170,
+          146
+        ],
+        "astar_status": "ok",
+        "astar_points": 37
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          170,
+          147
+        ],
+        "astar_status": "ok",
+        "astar_points": 37
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          170,
+          148
+        ],
+        "astar_status": "ok",
+        "astar_points": 37
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          170,
+          149
+        ],
+        "astar_status": "ok",
+        "astar_points": 37
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          170,
+          150
+        ],
+        "astar_status": "ok",
+        "astar_points": 37
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          170,
+          151
+        ],
+        "astar_status": "ok",
+        "astar_points": 37
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          170,
+          152
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          170,
+          153
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          170,
+          154
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          171,
+          146
+        ],
+        "astar_status": "ok",
+        "astar_points": 36
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          171,
+          147
+        ],
+        "astar_status": "ok",
+        "astar_points": 36
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          171,
+          148
+        ],
+        "astar_status": "ok",
+        "astar_points": 36
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          171,
+          149
+        ],
+        "astar_status": "ok",
+        "astar_points": 36
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          171,
+          150
+        ],
+        "astar_status": "ok",
+        "astar_points": 36
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          171,
+          151
+        ],
+        "astar_status": "ok",
+        "astar_points": 36
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          171,
+          152
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          171,
+          153
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          171,
+          154
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          172,
+          146
+        ],
+        "astar_status": "ok",
+        "astar_points": 35
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          172,
+          147
+        ],
+        "astar_status": "ok",
+        "astar_points": 35
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          172,
+          148
+        ],
+        "astar_status": "ok",
+        "astar_points": 35
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          172,
+          149
+        ],
+        "astar_status": "ok",
+        "astar_points": 35
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          172,
+          150
+        ],
+        "astar_status": "ok",
+        "astar_points": 35
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          172,
+          151
+        ],
+        "astar_status": "ok",
+        "astar_points": 36
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          172,
+          152
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          172,
+          153
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          172,
+          154
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          173,
+          146
+        ],
+        "astar_status": "ok",
+        "astar_points": 34
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          173,
+          147
+        ],
+        "astar_status": "ok",
+        "astar_points": 34
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          173,
+          148
+        ],
+        "astar_status": "ok",
+        "astar_points": 34
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          173,
+          149
+        ],
+        "astar_status": "ok",
+        "astar_points": 34
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          173,
+          150
+        ],
+        "astar_status": "ok",
+        "astar_points": 35
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          173,
+          151
+        ],
+        "astar_status": "ok",
+        "astar_points": 36
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          173,
+          152
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          173,
+          153
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          173,
+          154
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          174,
+          146
+        ],
+        "astar_status": "ok",
+        "astar_points": 33
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          174,
+          147
+        ],
+        "astar_status": "ok",
+        "astar_points": 33
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          174,
+          148
+        ],
+        "astar_status": "ok",
+        "astar_points": 33
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          174,
+          149
+        ],
+        "astar_status": "ok",
+        "astar_points": 34
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          174,
+          150
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          174,
+          151
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          174,
+          152
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          174,
+          153
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          174,
+          154
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          175,
+          146
+        ],
+        "astar_status": "ok",
+        "astar_points": 32
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          175,
+          147
+        ],
+        "astar_status": "ok",
+        "astar_points": 32
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          175,
+          148
+        ],
+        "astar_status": "ok",
+        "astar_points": 33
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          175,
+          149
+        ],
+        "astar_status": "ok",
+        "astar_points": 34
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          175,
+          150
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          175,
+          151
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          175,
+          152
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          175,
+          153
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          175,
+          154
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          176,
+          146
+        ],
+        "astar_status": "ok",
+        "astar_points": 31
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          176,
+          147
+        ],
+        "astar_status": "ok",
+        "astar_points": 32
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          176,
+          148
+        ],
+        "astar_status": "ok",
+        "astar_points": 33
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          176,
+          149
+        ],
+        "astar_status": "ok",
+        "astar_points": 34
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          176,
+          150
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          176,
+          151
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          176,
+          152
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          176,
+          153
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          176,
+          154
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          177,
+          146
+        ],
+        "astar_status": "ok",
+        "astar_points": 31
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          177,
+          147
+        ],
+        "astar_status": "ok",
+        "astar_points": 32
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          177,
+          148
+        ],
+        "astar_status": "ok",
+        "astar_points": 33
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          177,
+          149
+        ],
+        "astar_status": "ok",
+        "astar_points": 34
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          177,
+          150
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          177,
+          151
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          177,
+          152
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          177,
+          153
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          177,
+          154
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      }
+    ],
+    "conditional_summon_not_actual": true,
+    "hypothetical_generation": 1,
+    "petCandidates": {
+      "selection": {
+        "mode": "single",
+        "actors": [
+          {
+            "slot": 1,
+            "generation": 1
+          }
+        ]
+      },
+      "actors": [
+        {
+          "slot": 1,
+          "generation": 1,
+          "cell": {
+            "x": 164,
+            "y": 151
+          },
+          "action": null,
+          "route": [],
+          "segment": null
+        }
+      ],
+      "candidates": []
+    },
+    "diagnostics": [
+      {
+        "key": "4:160",
+        "entry_generation": 1,
+        "resource": 197,
+        "hp": 64,
+        "cell": [
+          179,
+          128
+        ],
+        "channels": [
+          {
+            "channel": 0,
+            "paths": [
+              {
+                "from": [
+                  164,
+                  151
+                ],
+                "to": [
+                  179,
+                  128
+                ],
+                "status": "ok",
+                "points": 29,
+                "foreign_metadata": [],
+                "qualifies": false
+              }
+            ]
+          },
+          {
+            "channel": 1,
+            "paths": [
+              {
+                "from": [
+                  164,
+                  151
+                ],
+                "to": [
+                  179,
+                  128
+                ],
+                "status": "ok",
+                "points": 29,
+                "foreign_metadata": [],
+                "qualifies": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "4:179",
+        "entry_generation": 4,
+        "resource": 197,
+        "hp": 55,
+        "cell": [
+          173,
+          150
+        ],
+        "target": [
+          180,
+          147
+        ],
+        "channels": [
+          {
+            "channel": 0,
+            "paths": [
+              {
+                "from": [
+                  164,
+                  151
+                ],
+                "to": [
+                  173,
+                  150
+                ],
+                "status": "stalled",
+                "points": 3,
+                "foreign_metadata": [],
+                "qualifies": false
+              },
+              {
+                "from": [
+                  164,
+                  151
+                ],
+                "to": [
+                  180,
+                  147
+                ],
+                "status": "stalled",
+                "points": 5,
+                "foreign_metadata": [],
+                "qualifies": false
+              }
+            ]
+          },
+          {
+            "channel": 1,
+            "paths": [
+              {
+                "from": [
+                  164,
+                  151
+                ],
+                "to": [
+                  173,
+                  150
+                ],
+                "status": "stalled",
+                "points": 3,
+                "foreign_metadata": [],
+                "qualifies": false
+              },
+              {
+                "from": [
+                  164,
+                  151
+                ],
+                "to": [
+                  180,
+                  147
+                ],
+                "status": "stalled",
+                "points": 5,
+                "foreign_metadata": [],
+                "qualifies": false
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "label": "root_failed_current",
+    "actual_epoch": 933,
+    "bridge_ms": 2373539270.999541,
+    "owner_local_assumption": "actual new66 stationary C=T; DOM synchronization not observed",
+    "owner_cell": {
+      "x": 164,
+      "y": 151
+    },
+    "ownerGoal": null,
+    "conditionalGoal33": {
+      "cell": [
+        176,
+        146
+      ],
+      "length": 31,
+      "key": "4:179"
+    },
+    "conditionalFirstPlan": {
+      "status": "ok",
+      "path": [
+        {
+          "x": 164,
+          "y": 151
+        },
+        {
+          "x": 165,
+          "y": 150
+        },
+        {
+          "x": 166,
+          "y": 149
+        },
+        {
+          "x": 166,
+          "y": 148
+        },
+        {
+          "x": 166,
+          "y": 147
+        },
+        {
+          "x": 166,
+          "y": 146
+        },
+        {
+          "x": 166,
+          "y": 145
+        },
+        {
+          "x": 166,
+          "y": 144
+        },
+        {
+          "x": 166,
+          "y": 143
+        }
+      ],
+      "actors": [
+        {
+          "slot": 0,
+          "generation": 0,
+          "target": [
+            166,
+            143
+          ]
+        }
+      ],
+      "targets": [
+        [
+          166,
+          143
+        ]
+      ],
+      "requested": {
+        "x": 176,
+        "y": 146
+      },
+      "target": {
+        "x": 166,
+        "y": 143
+      },
+      "shortened": true,
+      "remaining": 22,
+      "routeStatus": "ok"
+    },
+    "conditionalFirstPaths": [
+      {
+        "status": "ok",
+        "path": [
+          {
+            "x": 164,
+            "y": 151
+          },
+          {
+            "x": 165,
+            "y": 150
+          },
+          {
+            "x": 166,
+            "y": 149
+          },
+          {
+            "x": 166,
+            "y": 148
+          },
+          {
+            "x": 166,
+            "y": 147
+          },
+          {
+            "x": 166,
+            "y": 146
+          },
+          {
+            "x": 166,
+            "y": 145
+          },
+          {
+            "x": 166,
+            "y": 144
+          },
+          {
+            "x": 166,
+            "y": 143
+          }
+        ],
+        "visited": 64
+      },
+      {
+        "status": "ok",
+        "path": [
+          {
+            "x": 164,
+            "y": 151
+          },
+          {
+            "x": 165,
+            "y": 150
+          },
+          {
+            "x": 166,
+            "y": 149
+          },
+          {
+            "x": 166,
+            "y": 148
+          },
+          {
+            "x": 166,
+            "y": 147
+          },
+          {
+            "x": 166,
+            "y": 146
+          },
+          {
+            "x": 166,
+            "y": 145
+          },
+          {
+            "x": 166,
+            "y": 144
+          },
+          {
+            "x": 166,
+            "y": 143
+          }
+        ],
+        "visited": 64
+      }
+    ],
+    "approach_trace": [
+      {
+        "key": "4:179",
+        "goal": [
+          169,
+          146
+        ],
+        "astar_status": "ok",
+        "astar_points": 38
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          169,
+          147
+        ],
+        "astar_status": "ok",
+        "astar_points": 38
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          169,
+          148
+        ],
+        "astar_status": "ok",
+        "astar_points": 38
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          169,
+          149
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          169,
+          150
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          169,
+          151
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          169,
+          152
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          169,
+          153
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          169,
+          154
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          170,
+          146
+        ],
+        "astar_status": "ok",
+        "astar_points": 37
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          170,
+          147
+        ],
+        "astar_status": "ok",
+        "astar_points": 37
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          170,
+          148
+        ],
+        "astar_status": "ok",
+        "astar_points": 37
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          170,
+          149
+        ],
+        "astar_status": "ok",
+        "astar_points": 37
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          170,
+          150
+        ],
+        "astar_status": "ok",
+        "astar_points": 37
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          170,
+          151
+        ],
+        "astar_status": "ok",
+        "astar_points": 37
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          170,
+          152
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          170,
+          153
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          170,
+          154
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          171,
+          146
+        ],
+        "astar_status": "ok",
+        "astar_points": 36
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          171,
+          147
+        ],
+        "astar_status": "ok",
+        "astar_points": 36
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          171,
+          148
+        ],
+        "astar_status": "ok",
+        "astar_points": 36
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          171,
+          149
+        ],
+        "astar_status": "ok",
+        "astar_points": 36
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          171,
+          150
+        ],
+        "astar_status": "ok",
+        "astar_points": 36
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          171,
+          151
+        ],
+        "astar_status": "ok",
+        "astar_points": 36
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          171,
+          152
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          171,
+          153
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          171,
+          154
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          172,
+          146
+        ],
+        "astar_status": "ok",
+        "astar_points": 35
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          172,
+          147
+        ],
+        "astar_status": "ok",
+        "astar_points": 35
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          172,
+          148
+        ],
+        "astar_status": "ok",
+        "astar_points": 35
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          172,
+          149
+        ],
+        "astar_status": "ok",
+        "astar_points": 35
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          172,
+          150
+        ],
+        "astar_status": "ok",
+        "astar_points": 35
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          172,
+          151
+        ],
+        "astar_status": "ok",
+        "astar_points": 36
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          172,
+          152
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          172,
+          153
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          172,
+          154
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          173,
+          146
+        ],
+        "astar_status": "ok",
+        "astar_points": 34
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          173,
+          147
+        ],
+        "astar_status": "ok",
+        "astar_points": 34
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          173,
+          148
+        ],
+        "astar_status": "ok",
+        "astar_points": 34
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          173,
+          149
+        ],
+        "astar_status": "ok",
+        "astar_points": 34
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          173,
+          150
+        ],
+        "astar_status": "ok",
+        "astar_points": 35
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          173,
+          151
+        ],
+        "astar_status": "ok",
+        "astar_points": 36
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          173,
+          152
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          173,
+          153
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          173,
+          154
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          174,
+          146
+        ],
+        "astar_status": "ok",
+        "astar_points": 33
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          174,
+          147
+        ],
+        "astar_status": "ok",
+        "astar_points": 33
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          174,
+          148
+        ],
+        "astar_status": "ok",
+        "astar_points": 33
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          174,
+          149
+        ],
+        "astar_status": "ok",
+        "astar_points": 34
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          174,
+          150
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          174,
+          151
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          174,
+          152
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          174,
+          153
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          174,
+          154
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          175,
+          146
+        ],
+        "astar_status": "ok",
+        "astar_points": 32
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          175,
+          147
+        ],
+        "astar_status": "ok",
+        "astar_points": 32
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          175,
+          148
+        ],
+        "astar_status": "ok",
+        "astar_points": 33
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          175,
+          149
+        ],
+        "astar_status": "ok",
+        "astar_points": 34
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          175,
+          150
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          175,
+          151
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          175,
+          152
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          175,
+          153
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          175,
+          154
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          176,
+          146
+        ],
+        "astar_status": "ok",
+        "astar_points": 31
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          176,
+          147
+        ],
+        "astar_status": "ok",
+        "astar_points": 32
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          176,
+          148
+        ],
+        "astar_status": "ok",
+        "astar_points": 33
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          176,
+          149
+        ],
+        "astar_status": "ok",
+        "astar_points": 34
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          176,
+          150
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          176,
+          151
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          176,
+          152
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          176,
+          153
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          176,
+          154
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          177,
+          146
+        ],
+        "astar_status": "ok",
+        "astar_points": 31
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          177,
+          147
+        ],
+        "astar_status": "ok",
+        "astar_points": 32
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          177,
+          148
+        ],
+        "astar_status": "ok",
+        "astar_points": 33
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          177,
+          149
+        ],
+        "astar_status": "ok",
+        "astar_points": 34
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          177,
+          150
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          177,
+          151
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          177,
+          152
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          177,
+          153
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      },
+      {
+        "key": "4:179",
+        "goal": [
+          177,
+          154
+        ],
+        "astar_status": "blocked",
+        "astar_points": 0
+      }
+    ],
+    "conditional_summon_not_actual": true,
+    "hypothetical_generation": 1,
+    "petCandidates": {
+      "selection": {
+        "mode": "single",
+        "actors": [
+          {
+            "slot": 1,
+            "generation": 1
+          }
+        ]
+      },
+      "actors": [
+        {
+          "slot": 1,
+          "generation": 1,
+          "cell": {
+            "x": 164,
+            "y": 151
+          },
+          "action": null,
+          "route": [],
+          "segment": null
+        }
+      ],
+      "candidates": []
+    },
+    "diagnostics": [
+      {
+        "key": "4:179",
+        "entry_generation": 4,
+        "resource": 197,
+        "hp": 55,
+        "cell": [
+          173,
+          150
+        ],
+        "target": [
+          180,
+          147
+        ],
+        "channels": [
+          {
+            "channel": 0,
+            "paths": [
+              {
+                "from": [
+                  164,
+                  151
+                ],
+                "to": [
+                  173,
+                  150
+                ],
+                "status": "stalled",
+                "points": 3,
+                "foreign_metadata": [],
+                "qualifies": false
+              },
+              {
+                "from": [
+                  164,
+                  151
+                ],
+                "to": [
+                  180,
+                  147
+                ],
+                "status": "stalled",
+                "points": 5,
+                "foreign_metadata": [],
+                "qualifies": false
+              }
+            ]
+          },
+          {
+            "channel": 1,
+            "paths": [
+              {
+                "from": [
+                  164,
+                  151
+                ],
+                "to": [
+                  173,
+                  150
+                ],
+                "status": "stalled",
+                "points": 3,
+                "foreign_metadata": [],
+                "qualifies": false
+              },
+              {
+                "from": [
+                  164,
+                  151
+                ],
+                "to": [
+                  180,
+                  147
+                ],
+                "status": "stalled",
+                "points": 5,
+                "foreign_metadata": [],
+                "qualifies": false
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

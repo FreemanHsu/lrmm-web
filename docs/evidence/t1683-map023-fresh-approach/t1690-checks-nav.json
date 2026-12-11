@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "groups": 5,
+  "changed_functions": [
+    "safe_events",
+    "approach_growth"
+  ],
+  "checks": [
+    "only safe_events/approach_growth changed",
+    "fixed one-time boundary and max4/fullrows binding",
+    "ordinary safe event retained unchanged",
+    "post-boundary navigation/unknown rejected with safe metadata",
+    "missing boundary rejected"
+  ],
+  "scope": "synthetic zero-navigation integration wiring; not independent replay of NAV nonempty raw or complete assets",
+  "root_envelope_imported": false,
+  "live": false
+}

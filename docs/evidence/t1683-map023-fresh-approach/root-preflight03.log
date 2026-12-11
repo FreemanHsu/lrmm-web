@@ -1,0 +1,13 @@
+test_approach_uses_existing_filter_walker_and_rebinds_after_snapshot (t1683_original_checks.Checks.test_approach_uses_existing_filter_walker_and_rebinds_after_snapshot) ... ok
+test_arm_does_not_reserve_dispatch_reserves_once (t1683_original_checks.Checks.test_arm_does_not_reserve_dispatch_reserves_once) ... ok
+test_cleanup_can_delegate_after_uncertainty (t1683_original_checks.Checks.test_cleanup_can_delegate_after_uncertainty) ... ok
+test_current197_binding_rejects_removed_or_wrong_resource (t1683_original_checks.Checks.test_current197_binding_rejects_removed_or_wrong_resource) ... ok
+test_growth_or_wrong_map_or_four_moves_block_before_asset_or_geometry (t1683_original_checks.Checks.test_growth_or_wrong_map_or_four_moves_block_before_asset_or_geometry) ... ok
+test_move_acceptance_once_preserves_full_rows (t1683_original_checks.Checks.test_move_acceptance_once_preserves_full_rows) ... ok
+test_unsent_rolls_move_count_only_maysend_keeps_reservation (t1683_original_checks.Checks.test_unsent_rolls_move_count_only_maysend_keeps_reservation) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.001s
+
+OK
+{"status": "root_disabled_four_actual_move_prefix_and_growth_initialization_verified", "hook_tests": 7, "actual_historical_epoch": 931, "actual_prefix_moves": 4, "navigation_events": 8, "safe_events": 162, "original_snapshot_modified": false, "actual_future_entry": false, "game_actions": 0, "source_sha256": "84ce79dd4a3ef257407165bb20f325eea4527890466a38002cb8f206cb93e505", "navigation_code_sha256": "b9256037cf6ac34b2ff23110d51f6c0132a5956e59fca04ab4f59528777ebe19"}
