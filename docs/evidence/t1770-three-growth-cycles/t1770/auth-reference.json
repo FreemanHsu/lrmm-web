@@ -1,0 +1,18 @@
+{
+  "files": {
+    "report": "docs/evidence/t1768-owned-auth-cancel/report.json.gz",
+    "raw": "docs/evidence/t1768-owned-auth-cancel/packets.ndjson",
+    "archive": "docs/evidence/t1768-owned-auth-cancel/execution-sources.tar.gz",
+    "audit": "docs/evidence/t1768-owned-auth-cancel/t1768/root-audit.json",
+    "cancel": "docs/evidence/t1768-owned-auth-cancel/t1768/owned-auth-cancel02.json.gz",
+    "lease": "docs/evidence/t1768-owned-auth-cancel/lease-released.json"
+  },
+  "pins": {
+    "docs/evidence/t1768-owned-auth-cancel/report.json.gz": "4c5530f4db4f394d682352e46079f23f6f943eac3e560762b552b02fb917d71c",
+    "docs/evidence/t1768-owned-auth-cancel/packets.ndjson": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/evidence/t1768-owned-auth-cancel/execution-sources.tar.gz": "8a913d8482d34fa3092140cff6cd5dc78f61c8cb5bfafaaa519315bf3614734f",
+    "docs/evidence/t1768-owned-auth-cancel/t1768/root-audit.json": "c3483864538c12820dd23e2788be2fdf5ea5684fbfbb0dff97aad957e0aad463",
+    "docs/evidence/t1768-owned-auth-cancel/t1768/owned-auth-cancel02.json.gz": "e2335320e43dd9bd1f264cef753204e837589bc051b9eb1ff8cbdc4829320e65",
+    "docs/evidence/t1768-owned-auth-cancel/lease-released.json": "77145294da50e985d9eade4841010a10921581327988d593226ed41035b6a5c8"
+  }
+}
