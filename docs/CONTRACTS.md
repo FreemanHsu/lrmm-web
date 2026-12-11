@@ -20,6 +20,8 @@ T1753 `slot2_completed_growth_reference.CompletedGrowthReference(config)`只复�
 
 T1759扩展T1753的同一比较接口：显式`flow='recall_only'`可引用根已验一次正常recall、零summon/attack/move的六口袋末态；默认仍为完整growth。必须精确四HTTP、实际recall原包/最后complete证明、全资产/motion和正常释放，不能从失败末态推断该模式。新保存比较完全复用原66/六67/时效守卫。已用实际964已验召回原证及946/959成长原证复核，模式互换拒绝；未来入口仍是合成。原961缺BA债不会进入新记录或被消除。
 
+T1761/1765补充覆盖完成态仅零移动限制：`candidate_for(max_distance=None)`默认原逻辑不变，显式1..24同时限制怪物C/T至本地/报告宠位置；root arm/dispatch与`run_growth_once(candidate_max_distance=...)`一致。是测试选点，不改变服务器攻击规则。`CompletedGrowthReference(flow='bounded_growth')`才允许0..4前置普通移动、最多三完整周期，最后周期可以因无目标/回复限时正常召回且零攻击；所有已发攻击仍须完整结算。重放原Route023Assets/双写前/最后75/正常召回/完整资产motion和root原journal边界绑定；只有已证最后75目标可作为未来新66的严格预期副本，原缓存cell不改、不声明已到达。默认growth仍每轮一次完整attack且零owner移动，recall_only仍仅正常召回。实际970原证与21项离线检查见[T1765](tasks/T1765-bounded-completion-reference.md)，新保存实测另验。
+
 T1724 `wounded023_growth=False`覆盖此前“023初始/每轮宠必须满HP”的可选范围：只在显式023六口袋成长、非prepared/非recall_only时可设true；当前宠真整数HP必须高于原半血底线且不越max，主人满HP/宠满MP仍要求。from_checkpoint只能继承同模式，不重置600秒起点；原owner首伤/宠曾半血或死亡/未决的历史停止门不变，MotionLedger无需变化。只是已有验证健康边界的复用，不是新游戏规则。默认003/普通023与仅召回保持；严格新67保存比较不放宽。见[T1724](tasks/T1724-wounded023-growth.md)。
 
 # T1602 首次战后位置与已证经验桥

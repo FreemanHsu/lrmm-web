@@ -1,0 +1,11 @@
+{"recorded_proofs": 17, "prewrite_count": 4, "original_status": "observed_requires_root_review", "sources": 615, "raw": 143, "recorded_prefix_only": true}
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1764/root-replay/audit.py", line 108, in <module>
+    _protect(fresh,last);assert same(fresh['world']['player'],w['player'])
+    ~~~~~~~~^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/single7_assets.py", line 144, in _protect
+    else:require(equal(p,q),'Same-entry full pet record changed')
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Same-entry full pet record changed
