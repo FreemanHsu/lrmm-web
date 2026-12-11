@@ -1,0 +1,6 @@
+{"recorded_proofs": 76, "prewrite_count": 9, "original_status": "failed", "sources": 618, "raw": 762, "recorded_prefix_only": true}
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1744/root-replay/audit.py", line 95, in <module>
+    assert same(ga.g.full_assets(accepted['world']),ga.g.full_assets(failed['world']))
+                ^^^^^^^^^^^^^^^^
+AttributeError: module '_t1619_private_growth' has no attribute 'full_assets'

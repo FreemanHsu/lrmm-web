@@ -1,0 +1,8 @@
+test_confirmed_SSE_cannot_precede_actual_receipt_packets (__main__.Regression.test_confirmed_SSE_cannot_precede_actual_receipt_packets) ... ok
+test_normal_arm_precedes_UUID_and_dispatch_keeps_original_intent (__main__.Regression.test_normal_arm_precedes_UUID_and_dispatch_keeps_original_intent) ... ok
+test_preallocated_arm_UUID_or_noncanonical_dispatch_rejected (__main__.Regression.test_preallocated_arm_UUID_or_noncanonical_dispatch_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.363s
+
+OK

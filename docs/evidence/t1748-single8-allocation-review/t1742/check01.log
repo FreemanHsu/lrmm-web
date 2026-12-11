@@ -1,0 +1,135 @@
+test_cancel_arm_dispatch_once_and_stale_body (__main__.Checks.test_cancel_arm_dispatch_once_and_stale_body) ... FAIL
+test_disabled_current20_SP3_and_future_gate (__main__.Checks.test_disabled_current20_SP3_and_future_gate) ... ok
+test_full_assets_wrong_context_unknown_write (__main__.Checks.test_full_assets_wrong_context_unknown_write) ... FAIL
+test_full_raw_two_orders_nonzero47_tail_and_remaining_SP (__main__.Checks.test_full_raw_two_orders_nonzero47_tail_and_remaining_SP) ... FAIL
+test_missing_unknown_late_and_wrong_skill_packets_stop (__main__.Checks.test_missing_unknown_late_and_wrong_skill_packets_stop) ... FAIL
+test_natural_owner_BD_and_damage_then_recovered_reject (__main__.Checks.test_natural_owner_BD_and_damage_then_recovered_reject) ... FAIL
+test_skills_state_full_projection_and_http_binding (__main__.Checks.test_skills_state_full_projection_and_http_binding) ... FAIL
+
+======================================================================
+FAIL: test_cancel_arm_dispatch_once_and_stale_body (__main__.Checks.test_cancel_arm_dispatch_once_and_stale_body)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1742/check.py", line 78, in test_cancel_arm_dispatch_once_and_stale_body
+    with patch.object(a,'ROOT_REVIEWED',True):g=a.SkillEightAllocationAssets(s,r,enabled=True)
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1742/skill8_allocation_assets.py", line 93, in __init__
+    self.fresh=replay(fresh,rows)
+               ~~~~~~^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1742/skill8_allocation_assets.py", line 46, in replay
+    require(all(actual.get(op,0)==counts.get(op,0)for op in set(actual)|set(counts)),'Every RX needs its actual captured body')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Every RX needs its actual captured body
+
+======================================================================
+FAIL: test_full_assets_wrong_context_unknown_write (__main__.Checks.test_full_assets_wrong_context_unknown_write)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1742/check.py", line 102, in test_full_assets_wrong_context_unknown_write
+    g,s,r,b=guard();x=deepcopy(s);rr=deepcopy(r)
+            ~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1742/check.py", line 29, in guard
+    with patch.object(a,'ROOT_REVIEWED',True):g=a.SkillEightAllocationAssets(s,r,enabled=True)
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1742/skill8_allocation_assets.py", line 93, in __init__
+    self.fresh=replay(fresh,rows)
+               ~~~~~~^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1742/skill8_allocation_assets.py", line 46, in replay
+    require(all(actual.get(op,0)==counts.get(op,0)for op in set(actual)|set(counts)),'Every RX needs its actual captured body')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Every RX needs its actual captured body
+
+======================================================================
+FAIL: test_full_raw_two_orders_nonzero47_tail_and_remaining_SP (__main__.Checks.test_full_raw_two_orders_nonzero47_tail_and_remaining_SP)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1742/check.py", line 70, in test_full_raw_two_orders_nonzero47_tail_and_remaining_SP
+    g,s,r,es,b,p,probes=chain(order,sp)
+                        ~~~~~^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1742/check.py", line 47, in chain
+    g,s,r,body=guard(sp);s=deepcopy(s);r=deepcopy(r);events=[]
+               ~~~~~^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1742/check.py", line 29, in guard
+    with patch.object(a,'ROOT_REVIEWED',True):g=a.SkillEightAllocationAssets(s,r,enabled=True)
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1742/skill8_allocation_assets.py", line 93, in __init__
+    self.fresh=replay(fresh,rows)
+               ~~~~~~^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1742/skill8_allocation_assets.py", line 46, in replay
+    require(all(actual.get(op,0)==counts.get(op,0)for op in set(actual)|set(counts)),'Every RX needs its actual captured body')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Every RX needs its actual captured body
+
+======================================================================
+FAIL: test_missing_unknown_late_and_wrong_skill_packets_stop (__main__.Checks.test_missing_unknown_late_and_wrong_skill_packets_stop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1742/check.py", line 89, in test_missing_unknown_late_and_wrong_skill_packets_stop
+    g,s,r,es,b,p,proofs=chain();g,s0,r0,b0=guard();s=deepcopy(s);r=deepcopy(r);es=deepcopy(es)
+                        ~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1742/check.py", line 47, in chain
+    g,s,r,body=guard(sp);s=deepcopy(s);r=deepcopy(r);events=[]
+               ~~~~~^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1742/check.py", line 29, in guard
+    with patch.object(a,'ROOT_REVIEWED',True):g=a.SkillEightAllocationAssets(s,r,enabled=True)
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1742/skill8_allocation_assets.py", line 93, in __init__
+    self.fresh=replay(fresh,rows)
+               ~~~~~~^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1742/skill8_allocation_assets.py", line 46, in replay
+    require(all(actual.get(op,0)==counts.get(op,0)for op in set(actual)|set(counts)),'Every RX needs its actual captured body')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Every RX needs its actual captured body
+
+======================================================================
+FAIL: test_natural_owner_BD_and_damage_then_recovered_reject (__main__.Checks.test_natural_owner_BD_and_damage_then_recovered_reject)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1742/check.py", line 131, in test_natural_owner_BD_and_damage_then_recovered_reject
+    with patch.object(a,'ROOT_REVIEWED',True):g=a.SkillEightAllocationAssets(s,r,enabled=True)
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1742/skill8_allocation_assets.py", line 93, in __init__
+    self.fresh=replay(fresh,rows)
+               ~~~~~~^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1742/skill8_allocation_assets.py", line 46, in replay
+    require(all(actual.get(op,0)==counts.get(op,0)for op in set(actual)|set(counts)),'Every RX needs its actual captured body')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Every RX needs its actual captured body
+
+======================================================================
+FAIL: test_skills_state_full_projection_and_http_binding (__main__.Checks.test_skills_state_full_projection_and_http_binding)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1742/check.py", line 116, in test_skills_state_full_projection_and_http_binding
+    _,s,r,es,b,p,_=chain();g,_,_,_=guard();events=deepcopy(es);requests=[dict(path=a.PATH,body=deepcopy(b),http_status=200)]
+                   ~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1742/check.py", line 47, in chain
+    g,s,r,body=guard(sp);s=deepcopy(s);r=deepcopy(r);events=[]
+               ~~~~~^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1742/check.py", line 29, in guard
+    with patch.object(a,'ROOT_REVIEWED',True):g=a.SkillEightAllocationAssets(s,r,enabled=True)
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1742/skill8_allocation_assets.py", line 93, in __init__
+    self.fresh=replay(fresh,rows)
+               ~~~~~~^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1742/skill8_allocation_assets.py", line 46, in replay
+    require(all(actual.get(op,0)==counts.get(op,0)for op in set(actual)|set(counts)),'Every RX needs its actual captured body')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Every RX needs its actual captured body
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.349s
+
+FAILED (failures=6)

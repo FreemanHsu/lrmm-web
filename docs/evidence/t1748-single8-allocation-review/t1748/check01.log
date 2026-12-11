@@ -1,0 +1,13 @@
+test_cancel_arm_dispatch_once_and_stale_body (__main__.Checks.test_cancel_arm_dispatch_once_and_stale_body) ... ok
+test_disabled_current20_SP3_and_future_gate (__main__.Checks.test_disabled_current20_SP3_and_future_gate) ... ok
+test_full_assets_wrong_context_unknown_write (__main__.Checks.test_full_assets_wrong_context_unknown_write) ... ok
+test_full_raw_two_orders_nonzero47_tail_and_remaining_SP (__main__.Checks.test_full_raw_two_orders_nonzero47_tail_and_remaining_SP) ... ok
+test_missing_unknown_late_and_wrong_skill_packets_stop (__main__.Checks.test_missing_unknown_late_and_wrong_skill_packets_stop) ... ok
+test_natural_owner_BD_and_damage_then_recovered_reject (__main__.Checks.test_natural_owner_BD_and_damage_then_recovered_reject) ... ok
+test_real_request_status_completion_and_natural_prewrite (__main__.Checks.test_real_request_status_completion_and_natural_prewrite) ... ok
+test_skills_state_full_projection_and_http_binding (__main__.Checks.test_skills_state_full_projection_and_http_binding) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 3.697s
+
+OK

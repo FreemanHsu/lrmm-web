@@ -1,0 +1,20 @@
+{
+  "status": "root_fixed952_recover_before_attack_three_cycle_reviewed",
+  "source_count": 618,
+  "opaque_count": 10,
+  "unchanged_functions": [
+    "safe_events",
+    "approach_growth",
+    "current_growth_targets",
+    "attest",
+    "safe_failure",
+    "sources",
+    "growth_hooks"
+  ],
+  "only_root_behavior_changes": "six-pocket iteration and summon arm/dispatch timing admission",
+  "previous_selected": 952,
+  "previous_offline": 953,
+  "actual_future": false,
+  "game_actions": 0,
+  "wrapper_sha256": "25fcfadbbff2428440df587787f16f2971ae27dde743931fe74ead75cd5ce54a"
+}

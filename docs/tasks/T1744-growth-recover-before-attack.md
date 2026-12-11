@@ -7,3 +7,13 @@
 35个相关unit通过，包括显式合成helper的满HP未满MP、恰deadline/迟到ready、完整prefix错误和新增HTTP拒绝，以及完整timeout→零目标扫描/零attack→正常recall分支。已有实际成长、checkpoint、motion、仅召回重放保持。该测试不证明新真实自然回复/战斗/保存。
 
 下一入口用T1743固定952末态，严格新67直接121/60。T1745独审通过8项helper有限反例与5项真实准入表达式边界；原晚轮次预算风险及两处准入修正已归档。[有限检查](../evidence/t1744-growth-recover-before-attack/)。实服新流程待验。
+
+## 本批实际955与未发送边界
+
+严格核952口袋121/60保存。首轮38份变动观察、114.06秒真实BD回满196/60，完整当前197击杀，主人/宠物各+1300XP、GP+417321，正常recall。第二轮正常summon后满196/60，但attack dispatch的当前目标/本地与服务端位置路径/idle组合门拒绝，原TimeoutError与RootOwnershipRejected保留；原HTTP和TX计数证明第二7A未发，不把预留当第二战斗或重用。没有第三轮。
+
+618执行源tar/disk、10外部opaque、762原行；76原growth、9prewrite、1settlement、4真实HTTP登记和1checkpoint根逐项复算。失败后原safe640止于写前；另从真实journal提取128远端可见事件到末candidate7005/共768，不改原件。完整自有资产、owner/pet运动、技能/库存时效/任务/44不变，无健康停止；末后两个78/6C由正式解析器确认只改远端可见性。审计首稿误调用不存在full_assets helper，原02失败保留，改按已有完整FIELDS比较后03通过。
+
+最终活动208 Lv21/XP84169/HP196/MP60，主人20/XP76339/GP11343192/SP3；7HTTP200、0移动、225秒正常offline956/close955，根fresh核来源/缓存/HTTP/无使用者后released。最新955保存、当前活动宠recall及正常继续成长仍待。T1746因指定Astra额度限制只交准备脚本，无独审通过声明；根完整审计已完成。实际首次正常回满后战斗成立，三轮整批没有完成。
+
+[实际原证与根审](../evidence/t1744-actual955-growth-and-unsent-attack/)。
