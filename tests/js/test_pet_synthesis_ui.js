@@ -140,14 +140,16 @@ let groups=0;async function check(name,run){await run();groups++;console.log('PA
  });
  await check('shared transport blocks other panels, allows exit/recovery, epoch isolates SSE',async()=>{
   const fetched=[],events=[],win={petSynthesisUI:{busy:true}};
-  const context=vm.createContext({window:win,fetch:async(path)=>{fetched.push(path);return {ok:true,json:async()=>({status:'received'})}},performance:{now:()=>0}});
+  const move={epoch:3,actors:[{slot:0,generation:0,target:[11,10]}]},moveReply={request_id:71,epoch:3};
+  const context=vm.createContext({window:win,fetch:async(path,options)=>{fetched.push(path);if(path==='/api/move')assert.deepEqual(JSON.parse(options.body),move);return {ok:true,json:async()=>path==='/api/move'?moveReply:{status:'received'}}},performance:{now:()=>0}});
   vm.runInContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','utf8'),context);
   const c=new win.LiveConnection(()=>{},()=>{},()=>{},e=>events.push(e));
+  c.mode='standalone';c.epoch=3;
   const world=fs.readFileSync(__dirname+'/../../web/world-player.js','utf8'),gate=world.match(/live\.beforePost=\(path\)=>\{[\s\S]*?\n\};/g);assert.equal(gate.length,1);context.live=c;context.liveWorld=null;vm.runInContext(gate[0],context);
-  for(const path of ['/api/move','/api/shop/buy','/api/pets/revive/one','/api/inventory/transfer'])await assert.rejects(c.post(path,{}),e=>e.serverRejected===true);
+  for(const path of ['/api/move','/api/shop/buy','/api/pets/revive/one','/api/inventory/transfer'])await assert.rejects(c.post(path,path==='/api/move'?move:{}),e=>e.serverRejected===true);
   assert.equal(fetched.length,0);
   for(const path of ['/api/logout','/api/resync','/api/fault','/api/pets/synthesis/open','/api/pets/synthesis/query','/api/pets/synthesis/close'])await c.post(path,{});
-  assert.equal(fetched.length,6);win.petSynthesisUI.busy=false;await c.post('/api/move',{});assert.equal(fetched.length,7);
+  assert.equal(fetched.length,6);win.petSynthesisUI.busy=false;assert.deepEqual(await c.post('/api/move',move),moveReply);assert.equal(fetched.length,7);assert.equal(c.movementUncertain,null);
   c.epoch=3;c.ready=true;await c.event({type:'pet_synthesis_service',epoch:2,id:1,state:opened()});assert.equal(events.length,0);
   await c.event({type:'pet_synthesis_service',epoch:3,id:2,state:opened()});assert.equal(events.length,1);
  });

@@ -183,6 +183,8 @@ check('destroy disables every new control and keeps snapshot stable',()=>{
  global.window={};global.document={getElementById:()=>({checked:true})};require('../../web/gameplay-ui.js');
  const f=fixture();window.memberSelectionUI=f.ui;
  const gameplay=Object.create(window.GameplayUI.prototype),sent=[];
+ // This dispatch-only fixture has no rendering assets or DOM; keep attack and selection checks real.
+ gameplay.paint=()=>{};
  Object.assign(gameplay,{world:{player:{entity_id:22,hp:100,status:0},entities:{'4:9':{kind:4,id:9,resource:2,entry_generation:3,hp:100,status:0}},pets:Object.fromEntries([0,1,2].map(slot=>['0:'+slot,{storage:0,slot,generation:slot+11,resource:543+slot,variant:0,hp:100,status:0}]))},selected:'4:9',generation:0,v:{live:{epoch:5,generation:3,ready:true}},note:()=>{}});
  gameplay.post=async(path,body)=>{sent.push({path,body})};f.ui.selectGroup(5);await gameplay.attack();assert.deepEqual(sent.map(call=>call.body.actor),[3,0]);
  sent.length=0;f.ui.selectGroup(6);gameplay.post=async(path,body)=>{sent.push({path,body});f.ui.toggle(0)};

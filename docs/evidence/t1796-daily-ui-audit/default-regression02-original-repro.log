@@ -1,0 +1,24 @@
+PASS technique experience uses only current complete 44 state and one-based index
+PASS explicit open exact payload and SSE authority
+PASS complete two-source query, same sex allowed and zero local asset mutation
+PASS cancel selection sends no POST and same slot cannot query
+PASS 0, 255, normal, unsupported rates and zero loss span retain semantics
+PASS pending close keeps busy through late reply and never restores selection
+PASS close before open reply stays hidden even if late service arrives
+PASS source/full record and service revision changes invalidate choices/results
+PASS source changes while pending cannot relabel an old result with current attributes
+PASS production LiveConnection ready sequence enables fresh entry and restores hard-refresh results
+PASS local ready cannot revive a cleared or mismatched snapshot
+PASS snapshot clears old choices and current result stays read-only
+PASS old epoch, old revision and late HTTP cannot overwrite replacement state
+PASS same-epoch refresh retains flight and triggers only read synchronization
+PASS network failure synchronizes once, stays locked and never resends
+PASS real refresh-style generation change does not trigger a second refresh
+PASS strict candidate policy, complete snapshots and external busy prevent submission
+PASS open empty equipment capacity remains eligible but actual items and duration do not
+PASS malformed state fails closed and old phase cannot clear a new epoch
+Error: 无效移动会话
+    at LiveConnection.post (evalmachine.<anonymous>:85:44)
+    at /Users/jun/Repos/lrmm-web/tests/js/test_pet_synthesis_ui.js:150:72
+    at async check (/Users/jun/Repos/lrmm-web/tests/js/test_pet_synthesis_ui.js:32:45)
+    at async /Users/jun/Repos/lrmm-web/tests/js/test_pet_synthesis_ui.js:141:2

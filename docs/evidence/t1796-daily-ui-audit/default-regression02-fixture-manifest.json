@@ -1,0 +1,35 @@
+{
+  "head": "b4e22dbc409da8c14b8eb98fc9110e396e0754ff",
+  "offlineOnly": true,
+  "sourceChanges": [
+    "tests/js/test_pet_synthesis_ui.js",
+    "tests/js/test_member_groups.js"
+  ],
+  "results": [
+    {
+      "log": "docs/evidence/t1796-daily-ui-audit/default-regression02-original-repro.log",
+      "exitCode": 1
+    },
+    {
+      "log": "docs/evidence/t1796-daily-ui-audit/default-regression02-js-tail.log",
+      "exitCode": 1
+    },
+    {
+      "log": "docs/evidence/t1796-daily-ui-audit/default-regression02-js-tail-recheck.log",
+      "exitCode": 0,
+      "nodeInvocations": 69,
+      "optionalSkips": 1
+    }
+  ],
+  "sha256": {
+    "var/daily-loop/default-regression02.log": "a44c01535681a5e8131bb476829f4aa8ef03c3f87601027ea3e3999299dbd3c7",
+    "scripts/test.sh": "efaf5f96ba3c9ab1aa7d31260380a5b1e03eab28ee95947f126a8433f6eb8cf5",
+    "tests/js/test_pet_synthesis_ui.js": "cc8a771f984136fe842aff55ac452ff71d1f7de9f760d531b10dbfe6dfb71296",
+    "tests/js/test_member_groups.js": "73608ec062324739cf008ed61be7d24f740f44e0138ce04de80a3b56b88c31ca",
+    "docs/evidence/t1796-daily-ui-audit/default-regression02-fixture-review.md": "ce2ca696d5adbe1bff1979044fe97dd4c4f103ebd8f32109040da9a1acaf3da2",
+    "docs/evidence/t1796-daily-ui-audit/default-regression02-js-tail-recheck.log": "3412c02e7d67087b25975ef7ad5990f9c3e7481824fb39487fccc581a3cfad97",
+    "docs/evidence/t1796-daily-ui-audit/default-regression02-js-tail.log": "25571f98879d52313f049e3080d4acdbeb6e00e2070196ebaaaadd013a8c1570",
+    "docs/evidence/t1796-daily-ui-audit/default-regression02-js-tail.sh": "b45fa23bd71605332149ecb01d0f2a45e5026161cd63c78ea408d9b11dbd0645",
+    "docs/evidence/t1796-daily-ui-audit/default-regression02-original-repro.log": "e0be52b24b8a3e4698e47be58de41005466c6703c94685d15c2692a45614dd87"
+  }
+}

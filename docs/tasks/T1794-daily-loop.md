@@ -63,3 +63,12 @@ DailyRoute纯模块绑定fresh地图/完整碰撞来源/epoch/成员及各自本
 正常日常路线preview/start都安全拒绝零movement：合法主人入图latest未定义motion_revision，而新路线要求必有修订号。T1797补唯一严格入图seed例外，以原hydrate/track已有比较基线0读取，不改raw；slot0/gen0、C=T、position_valid、actor基线0和current entry proof同时符合才允许，null/负数/字符串/普通移动缺值/宠缺值等15反例继续拒绝。新冻结entry03原样hydrate→plan/valid通过，网页刷新部署后实走待。
 
 默认回归02 Python9067项通过、7跳过（513.107秒）；JS在test_pet_synthesis_ui旧夹具解锁后空/api/move参数触发新合法性门而停止，原日志保留。必须修正夹具及续跑尾段，不能称默认脚本全过。该整轮期间只有前端入图seed修复发生，Python生产未改；最终JS按新源指纹复验。
+
+
+## 实走023→006、停止与超时后继续
+
+b4e22dbc前端仅daily-route变化，backend仍1f2ecf34；web-update03核96HTTP全同并验证后端来源未变。正常同标签刷新后从1009(214,120)开始，三段后点击停止，仅后续段停止，服务器最终目标190,128、pending空；重新规划续走23段，累计26个0x72后实际切到1010/map006(227,192)，与入口范围相符。GP/XP/SP、20槽物品及六口袋宠保持。
+
+006→003第5段出现15秒页面等待超时，无自动重发。冻结route-timeout03：75最新C195,193/T187,193、revision5、request2244、RTT50.24ms、pending空，页面已在187,193并显示本段结束，网络UI曾显示迟到12084ms；不把它当真实socket断线或未决HTTP。第一次重新规划CUA点击3秒超时未见文案改变，随后读取确认后新一次正常重新规划成功，再从新位置继续。离线检查导航计算性能以区分根因，尚未下结论。
+
+默认回归02两处测试夹具已由root审查：合法移动正例及分派测试paint隔离，不改生产/负例。69个原尾段Node调用全部通过、1既有可选跳过；完整默认脚本原先失败仍保留。所有清单SHA复核一致。归档本次route-stop03/map006a03/route-timeout03及web-update03，见recovery-map03-route-a.json。归档命令首次误用未安装python退出127，改用项目.venv/bin/python后成功，无原文件变动。
