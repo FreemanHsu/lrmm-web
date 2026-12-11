@@ -120,3 +120,8 @@ T1796仅增加商店购买与出售的本页显示来源token，不改变unknown
 ## 渲染间断门调整06
 
 实页反复1秒门停止后，门槛改为5000ms，并在取消文案显示实际距上次完成画面的毫秒数；hidden仍立即停、15秒期限/原动画/未知锁完全不变。5001ms发前拒绝、16秒timer先/rAF先都停止，新增4999ms且已确认到达两种调度顺序均正常继续、严格2段，旧延迟回调不续发。root审最小diff；相关syntax/daily_walk原13+14生命周期/party/movement_unknown/catchup通过。默认回归03仍在运行，Python后端源未动；该前端调整发生在Python阶段，最终JS须按实际新源指纹记录，不称整轮始终同一源码。
+
+
+## 默认回归03分阶段复核
+
+Python9072项/506.055s通过，7跳过。原JS在未改的pet_unequip_ui执行中exit139；原Node PID15190对应系统崩溃为V8 root-scanning/baseline栈，去敏符号摘要保留。独立默认复跑4次与no-sparkplug1次均通过，不称必现。仅为darwin:arm64:24.15.0该项复用原脚本精确版本保护，原27断言未改。自失败项至末尾原样后缀134 Node调用全部通过、1既有optional跳过，末3000画布/8方向也完成。原完整日志SHA93b00f2c3af8488ef4f3177dfcb38c8307cd8d3495cde8ed98765b32c90ff868未变，并压缩归档。Python后端源未变，JS最终源d7700c04；不能称同HEAD重新完整执行默认脚本。

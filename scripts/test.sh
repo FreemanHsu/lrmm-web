@@ -35,7 +35,13 @@ node tests/js/test_inventory_transfer_ui.js
 node tests/js/test_inventory_drag_ui.js
 node tests/js/test_equipment_ui.js
 node tests/js/test_pet_equipment_ui.js
-node tests/js/test_pet_unequip_ui.js
+# T1796: this build also hit V8 root scanning in the unchanged unequip suite.
+# Keep all 27 assertions; use the existing exact-build Sparkplug workaround.
+if [ "$(node -p 'process.platform+":"+process.arch+":"+process.versions.node')" = 'darwin:arm64:24.15.0' ]; then
+ node --no-sparkplug tests/js/test_pet_unequip_ui.js
+else
+ node tests/js/test_pet_unequip_ui.js
+fi
 node tests/js/test_skill_allocation_ui.js
 node tests/js/test_skill_allocation_transport.js
 # T995: same local V8 root-scanning crash independently reproduced twice;
