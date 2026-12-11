@@ -1,0 +1,28 @@
+test_explicit_pin_and_acceptance_required (test_slot2_completed_growth_reference.CompletedGrowthReferenceTests.test_explicit_pin_and_acceptance_required) ... ok
+test_strict_new_entry_cannot_hide_save_changes (test_slot2_completed_growth_reference.CompletedGrowthReferenceTests.test_strict_new_entry_cannot_hide_save_changes) ... ok
+test_two_distinct_actual_saved_endpoints (test_slot2_completed_growth_reference.CompletedGrowthReferenceTests.test_two_distinct_actual_saved_endpoints) ... 
+  test_two_distinct_actual_saved_endpoints (test_slot2_completed_growth_reference.CompletedGrowthReferenceTests.test_two_distinct_actual_saved_endpoints) (epoch=946) ... ERROR
+  test_two_distinct_actual_saved_endpoints (test_slot2_completed_growth_reference.CompletedGrowthReferenceTests.test_two_distinct_actual_saved_endpoints) (epoch=959) ... ERROR
+
+======================================================================
+ERROR: test_two_distinct_actual_saved_endpoints (test_slot2_completed_growth_reference.CompletedGrowthReferenceTests.test_two_distinct_actual_saved_endpoints) (epoch=946)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_slot2_completed_growth_reference.py", line 75, in test_two_distinct_actual_saved_endpoints
+    world['pets']['1:1']['hp'], world['pets']['1:1']['mp']), tuple(case[5:]))
+                                ~~~~~~~~~~~~~~~~~~~~^^^^^^
+KeyError: 'mp'
+
+======================================================================
+ERROR: test_two_distinct_actual_saved_endpoints (test_slot2_completed_growth_reference.CompletedGrowthReferenceTests.test_two_distinct_actual_saved_endpoints) (epoch=959)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_slot2_completed_growth_reference.py", line 75, in test_two_distinct_actual_saved_endpoints
+    world['pets']['1:1']['hp'], world['pets']['1:1']['mp']), tuple(case[5:]))
+                                ~~~~~~~~~~~~~~~~~~~~^^^^^^
+KeyError: 'mp'
+
+----------------------------------------------------------------------
+Ran 3 tests in 5.764s
+
+FAILED (errors=2)

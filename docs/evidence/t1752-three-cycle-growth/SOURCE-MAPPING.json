@@ -1,0 +1,162 @@
+{
+  "report.json.gz": {
+    "source": "var/t1752-growth01/report.json",
+    "uncompressed_sha256": "9c84698b342b20daa6e24aa44e2475565d7ad9bb2951d86f9d7bf214eee1e1ce",
+    "gzip": true
+  },
+  "packets.ndjson": {
+    "source": "var/t1752-growth01/packets.ndjson",
+    "uncompressed_sha256": "273aa47c0b363b3624cfd232fab048368c73e154c242c6af9765a48273f71df4",
+    "gzip": false
+  },
+  "execution-sources.tar.gz": {
+    "source": "var/t1752-growth01/execution-sources.tar.gz",
+    "uncompressed_sha256": "58757d807a7cb75413f2ceee27300e8f914309ca2dae1e20ffd7531d9ef6a94d",
+    "gzip": false
+  },
+  "growth-safe-events.json.gz": {
+    "source": "var/t1752-growth01/growth-safe-events.json",
+    "uncompressed_sha256": "d21b6901d413c07af9b5a105e13be0e034125b008467cc8965e2431e25784252",
+    "gzip": true
+  },
+  "t1751/build.py": {
+    "source": "var/t1751/build.py",
+    "uncompressed_sha256": "259a21bff89bfc0c8e703ea0489ba6afbfd98685b2abc35c6ad4892709b07f37",
+    "gzip": false
+  },
+  "t1751/check-before-BD-fixture-fix.py": {
+    "source": "var/t1751/check-before-BD-fixture-fix.py",
+    "uncompressed_sha256": "afdcd79ed3bfdf2e07b0a6a468477c1120ad3c8b08a94677cc17c5c8fd0a8baf",
+    "gzip": false
+  },
+  "t1751/check.py": {
+    "source": "var/t1751/check.py",
+    "uncompressed_sha256": "676a575a8dc0f0b8487d1515ee35f6a0ca49f64c64daa5f98b91cb2983b1623b",
+    "gzip": false
+  },
+  "t1751/check01.log": {
+    "source": "var/t1751/check01.log",
+    "uncompressed_sha256": "a08631a591c01dfedd885a6ad6ee41f987882a192f60af69e13002dd267695da",
+    "gzip": false
+  },
+  "t1751/check02.log": {
+    "source": "var/t1751/check02.log",
+    "uncompressed_sha256": "daaca6b60763e058f269ba86709597174f750347d1b49d15e8bb76651671c22b",
+    "gzip": false
+  },
+  "t1751/check03.log": {
+    "source": "var/t1751/check03.log",
+    "uncompressed_sha256": "daaca6b60763e058f269ba86709597174f750347d1b49d15e8bb76651671c22b",
+    "gzip": false
+  },
+  "t1751/checks.json": {
+    "source": "var/t1751/checks.json",
+    "uncompressed_sha256": "0fbbe0196c6ceb42e2fa6e33544545b7afd3f171658134fa463742218f582ffe",
+    "gzip": false
+  },
+  "t1751/pins.json": {
+    "source": "var/t1751/pins.json",
+    "uncompressed_sha256": "ef94e0712a914db01943dda28ec20eb092ab8a3df395cffa0a007d0c3a3ec7e7",
+    "gzip": false
+  },
+  "t1751/reentry_assets.py": {
+    "source": "var/t1751/reentry_assets.py",
+    "uncompressed_sha256": "222f919f049eb1d0c1bb85c15316c91aabba98de7ef0fd3face1cc213c6ef2a3",
+    "gzip": false
+  },
+  "t1752/audit_release.py": {
+    "source": "var/t1752/audit_release.py",
+    "uncompressed_sha256": "beadefbe2fd5fe504d43658363c79cc6fed95ae681fd0bc7c51dce0cfbd0ad03",
+    "gzip": false
+  },
+  "t1752/closure01.log": {
+    "source": "var/t1752/closure01.log",
+    "uncompressed_sha256": "200c069d10e953a678f8c8055f4bbeba5cf529b29ada7690f124cc5d618ccf12",
+    "gzip": false
+  },
+  "t1752/execute01.log": {
+    "source": "var/t1752/execute01.log",
+    "uncompressed_sha256": "82ed5e706561831f1dc55e7f990b26d1469d95295838dd5568337ea147ee053a",
+    "gzip": false
+  },
+  "t1752/growth_root.py": {
+    "source": "var/t1752/growth_root.py",
+    "uncompressed_sha256": "17fe557175c7efd1414eeb30e061fad979aa87e5f455228bb607df4d244c7b8a",
+    "gzip": false
+  },
+  "t1752/inspect_closure.py": {
+    "source": "var/t1752/inspect_closure.py",
+    "uncompressed_sha256": "dbaec83637bcd7f1b97ac9142e6249c36733abb9ca4de87d42c49371075ff652",
+    "gzip": false
+  },
+  "t1752/preflight.py": {
+    "source": "var/t1752/preflight.py",
+    "uncompressed_sha256": "d0611ab9788430de07fc74e980bcb01355ab9af7cceab3a15df33baad572b541",
+    "gzip": false
+  },
+  "t1752/preflight01.log": {
+    "source": "var/t1752/preflight01.log",
+    "uncompressed_sha256": "4c16f1895df1676f5a20135105431758ad83af85c6f7d36b6e468e6130a90093",
+    "gzip": false
+  },
+  "t1752/prepare01.log": {
+    "source": "var/t1752/prepare01.log",
+    "uncompressed_sha256": "c0760289119b7f19c74ce31861b6cccae92f4a5fc3a17bb410907d934ed7213d",
+    "gzip": false
+  },
+  "t1752/release01.log": {
+    "source": "var/t1752/release01.log",
+    "uncompressed_sha256": "3106e4e2e244f44e77c35b39fb6c379862956e36d9d273b12bb6bbb020919e1f",
+    "gzip": false
+  },
+  "t1752/root-audit.json": {
+    "source": "var/t1752/root-audit.json",
+    "uncompressed_sha256": "9c77dddc15bbc0c811ee50c4d6e7dca239fae9031139459a7a057758a46c2283",
+    "gzip": false
+  },
+  "t1752/root-check.json": {
+    "source": "var/t1752/root-check.json",
+    "uncompressed_sha256": "e1820d4a66c1c9ba6e09b60e7a4b0c547e28b24a6160bd12b80f9c278ed4e658",
+    "gzip": false
+  },
+  "t1752/root-enable.json": {
+    "source": "var/t1752/root-enable.json",
+    "uncompressed_sha256": "e19523f773b4ff6e9fa2b184918cf0adf73bca3184c5647401023e14798323c1",
+    "gzip": false
+  },
+  "t1752/root-replay/audit.py": {
+    "source": "var/t1752/root-replay/audit.py",
+    "uncompressed_sha256": "6ffd22237df6cc14b7d9b2a0851d87d87f3ecb3fdbf979f100d62470c7a8e7db",
+    "gzip": false
+  },
+  "t1752/root-replay/recorded-replayed.json.gz": {
+    "source": "var/t1752/root-replay/recorded-replayed.json",
+    "uncompressed_sha256": "01cc5fe5cf6c1a1eaeb65164f65bdc387b972d4b0038d9ed5c205d07e945e208",
+    "gzip": true
+  },
+  "t1752/root-replay/replayed.json.gz": {
+    "source": "var/t1752/root-replay/replayed.json",
+    "uncompressed_sha256": "55a8e2b553b182616edb585c49a5ce0a253e453ee6ddb8be9ca19b38e5f15dff",
+    "gzip": true
+  },
+  "t1752/root-replay01.log": {
+    "source": "var/t1752/root-replay01.log",
+    "uncompressed_sha256": "5c3585c9fdc6d0d5ad81868de509f09a2dd901ba096cb3b3b730f0d9f33fb638",
+    "gzip": false
+  },
+  "t1752/root-replay02.log": {
+    "source": "var/t1752/root-replay02.log",
+    "uncompressed_sha256": "46806b1c05f9dbbf06eac9fdbd9f2c8bd8acc6ff71e9a7d1c93e61d7a9639bd6",
+    "gzip": false
+  },
+  "t1752/runtime-release-readonly01.json.gz": {
+    "source": "var/t1752/runtime-release-readonly01.json",
+    "uncompressed_sha256": "ed0397baf54eccb995e7eba3c72313a2701ac038577473f5160cb89555146789",
+    "gzip": true
+  },
+  "lease-released.json": {
+    "source": "var/t1752-lease01.json",
+    "uncompressed_sha256": "4d56c18a0b784e15b2e772b3cef38fa0a07d6c47e8751f37ba23fad433d1dd57",
+    "gzip": false
+  }
+}

@@ -1,0 +1,253 @@
+{
+  "status": "root_actual959_three_complete_growth_cycles_verified",
+  "original_status": "observed_requires_root_review",
+  "report_sha256": "9c84698b342b20daa6e24aa44e2475565d7ad9bb2951d86f9d7bf214eee1e1ce",
+  "raw_sha256": "273aa47c0b363b3624cfd232fab048368c73e154c242c6af9765a48273f71df4",
+  "source_archive_sha256": "58757d807a7cb75413f2ceee27300e8f914309ca2dae1e20ffd7531d9ef6a94d",
+  "source_count": 615,
+  "opaque_count": 12,
+  "raw_count": 772,
+  "root_growth_proofs": 49,
+  "prewrite_proofs": 18,
+  "settlement_proofs": 3,
+  "checkpoints": 2,
+  "http_count": 12,
+  "full_assets_verified": true,
+  "full_motion_verified": true,
+  "normal_recall_performed": true,
+  "complete_six_pockets": true,
+  "prior957_saved_fields_verified": true,
+  "owner_xp": [
+    76339,
+    80239
+  ],
+  "pet_xp": [
+    84169,
+    88069
+  ],
+  "gold": [
+    11343192,
+    12641524
+  ],
+  "pet_HP": 196,
+  "pet_MP": 60,
+  "owner_level": 20,
+  "SP": 3,
+  "own_hit_damage": [
+    [
+      46
+    ],
+    [
+      60
+    ],
+    [
+      44,
+      40
+    ]
+  ],
+  "cycles": 3,
+  "moves": 0,
+  "attacks": 3,
+  "summons": 3,
+  "recalls": 3,
+  "geometry_samples": 6,
+  "tail": [
+    {
+      "epoch": 959,
+      "received_ms": 2386306783.848083,
+      "data": "78a88002c08bc48c7514cb20"
+    },
+    {
+      "epoch": 959,
+      "received_ms": 2386307240.929083,
+      "data": "6ca980a21800c77cc67d4916cb200b0000000000004000400001"
+    },
+    {
+      "epoch": 959,
+      "received_ms": 2386309271.819375,
+      "data": "78db8002bd99bf96ad1dcb20"
+    },
+    {
+      "epoch": 959,
+      "received_ms": 2386309273.796541,
+      "data": "6cc980e21e00bf78c27b221ecb200b0000000000004000400001"
+    }
+  ],
+  "tailproof": [
+    {
+      "kind": "remote_monster_motion",
+      "raw": {
+        "epoch": 959,
+        "received_ms": 2386306783.848083,
+        "data": "78a88002c08bc48c7514cb20"
+      },
+      "entity": {
+        "kind": 4,
+        "id": 168,
+        "resource": 197,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          192,
+          139
+        ],
+        "target": [
+          196,
+          140
+        ],
+        "deadline": 550179957,
+        "level": 11,
+        "key": "4:168",
+        "hp": 63,
+        "max_hp": 63,
+        "received_ms": 2386306783.848083,
+        "entry_generation": 36,
+        "motion_revision": 3,
+        "skill_observations": {
+          "epoch": 959,
+          "target": {
+            "key": "4:168",
+            "resource": 197,
+            "entry_generation": 36
+          },
+          "complete": false,
+          "active_skills": [],
+          "ended_skills": [],
+          "sequence": 0
+        },
+        "area_skill_observations": {
+          "epoch": 959,
+          "target": {
+            "key": "4:168",
+            "resource": 197,
+            "entry_generation": 36
+          },
+          "complete": false,
+          "reported_success": false,
+          "end_observed": false,
+          "sequence": 0
+        }
+      }
+    },
+    {
+      "kind": "remote_monster_entry",
+      "raw": {
+        "epoch": 959,
+        "received_ms": 2386307240.929083,
+        "data": "6ca980a21800c77cc67d4916cb200b0000000000004000400001"
+      },
+      "entity": {
+        "kind": 4,
+        "id": 169,
+        "resource": 197,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          199,
+          124
+        ],
+        "target": [
+          198,
+          125
+        ],
+        "deadline": 550180425,
+        "level": 11,
+        "key": "4:169",
+        "hp": 64,
+        "max_hp": 64
+      }
+    },
+    {
+      "kind": "remote_monster_motion",
+      "raw": {
+        "epoch": 959,
+        "received_ms": 2386309271.819375,
+        "data": "78db8002bd99bf96ad1dcb20"
+      },
+      "entity": {
+        "kind": 4,
+        "id": 219,
+        "direction": 0,
+        "resource": 247,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          189,
+          153
+        ],
+        "level": 11,
+        "key": "4:219",
+        "hp": 55,
+        "max_hp": 55,
+        "received_ms": 2386309271.819375,
+        "entry_generation": 35,
+        "motion_revision": 5,
+        "skill_observations": {
+          "epoch": 959,
+          "target": {
+            "key": "4:219",
+            "resource": 247,
+            "entry_generation": 35
+          },
+          "complete": false,
+          "active_skills": [],
+          "ended_skills": [],
+          "sequence": 0
+        },
+        "area_skill_observations": {
+          "epoch": 959,
+          "target": {
+            "key": "4:219",
+            "resource": 247,
+            "entry_generation": 35
+          },
+          "complete": false,
+          "reported_success": false,
+          "end_observed": false,
+          "sequence": 0
+        },
+        "target": [
+          191,
+          150
+        ],
+        "deadline": 550182317
+      }
+    },
+    {
+      "kind": "remote_monster_entry",
+      "raw": {
+        "epoch": 959,
+        "received_ms": 2386309273.796541,
+        "data": "6cc980e21e00bf78c27b221ecb200b0000000000004000400001"
+      },
+      "entity": {
+        "kind": 4,
+        "id": 201,
+        "resource": 247,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          191,
+          120
+        ],
+        "target": [
+          194,
+          123
+        ],
+        "deadline": 550182434,
+        "level": 11,
+        "key": "4:201",
+        "hp": 64,
+        "max_hp": 64
+      }
+    }
+  ],
+  "tail_owned_assets_changed": false,
+  "full_world_after_tail_verified": false,
+  "normal_close_verified": true,
+  "offline_epoch": 960,
+  "original_attempt": 959,
+  "latest959_persistence_verified": false,
+  "global_vital_rollback_resolved": false,
+  "elapsed_ms": 136569.50375032425
+}

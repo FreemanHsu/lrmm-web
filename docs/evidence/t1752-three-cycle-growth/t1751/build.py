@@ -1,0 +1,14 @@
+from pathlib import Path
+import json,hashlib
+R=Path.cwd();r=json.loads((R/'var/t1750-growth01/report.json').read_text());s=(R/'var/t1743/reentry_assets.py').read_text()
+s=s.replace('t1743','t1751').replace('T1743','T1751').replace('t1740','t1750').replace('952','957').replace('953','958').replace('642','615').replace('252','34').replace('121/60','196/60').replace('[121,60,196,60]','[196,60,196,60]').replace("'82869'","'84169'").replace('XP82869','XP84169').replace("'75039'","'76339'").replace('10925871','11343192').replace('root_actual957_passive_recovery_and_normal_recall_verified','root_actual957_strict_save_and_normal_recall_verified').replace('prior950_saved_fields_verified','prior955_saved_fields_verified')
+s='\n'.join(line for line in s.splitlines()if "audit['passive_observations']"not in line)+'\n'
+s=s.replace("audit['opaque_count']==len(r['opaque_evidence_sha256'])==9","audit['opaque_count']==len(r['opaque_evidence_sha256'])==11").replace('selection_id=21','selection_id='+str(r['requests'][1]['body']['selection_id']))
+s=s.replace("tail=[v for v in rows if v['received_ms']>last['bridge_ms']];require(tail==audit['tail']==[],'Actual empty tail only')", "tail=[v for v in rows if v['received_ms']>last['bridge_ms']];require(equal(tail,audit['tail'])and len(tail)==1,'Exact one actual957 remote tail')\n from owner_pet_positive_assets import _remote_monster_tail\n entities=deepcopy(last['world']['entities']);generation=last['world']['entity_generation'];tailproof=[]\n for row in tail:generation,pf=_remote_monster_tail(entities,generation,957,row);tailproof.append(pf)\n require(equal(tailproof,audit['tailproof'])and audit['tail_owned_assets_changed']is False,'Original known remote tail does not alter saved own assets')")
+s=s.replace('passive/recalled assets and motion','recalled assets and motion').replace('root957_passive_recall','root957_normal_recall').replace('Pinned root acceptance of passive full assets/motion','Pinned root acceptance of full assets/motion')
+(R/'var/t1751/reentry_assets.py').write_text(s)
+old=json.loads((R/'var/t1743/pins.json').read_text());paths=[p for p in old if p.startswith(('tests/browser/','gateway/'))or p=='var/t1682/reentry_assets.py']
+paths+=['var/t1750-growth01/'+n for n in('report.json','packets.ndjson','execution-sources.tar.gz')]+['var/t1750/root-audit.json','var/t1750-lease01.json','var/t1750/root-replay/replayed.json']+list(r['opaque_evidence_sha256'])
+(R/'var/t1751/pins.json').write_text(json.dumps({p:hashlib.sha256((R/p).read_bytes()).hexdigest()for p in paths},indent=2)+'\n')
+s=(R/'var/t1743/check.py').read_text().replace('952','957').replace('953','958').replace('121/60','196/60').replace('121','196').replace('120','195').replace('252','34').replace('tail_count=0','tail_count=1')
+(R/'var/t1751/check.py').write_text(s)
