@@ -1,0 +1,28 @@
+PASS new collision waits for HTTP, attributed ACK, local arrival then fresh second plan
+PASS verified raw entry seed stays unchanged while waiting for its first ACK
+PASS ordinary pet and owner each confirm original targets before replan
+PASS new collision exit wall prevents next segment after proved completion
+PASS no collision preserves unchanged pet target without a new 76
+PASS collision refuses unchanged pet target without a new 76
+PASS no collision delegates completion even when optional observer preparation is absent
+PASS all participating pets need their own attributed ACK
+PASS unknown after HTTP cannot continue
+PASS stream cannot continue
+PASS entry cannot continue
+PASS map cannot continue
+PASS world identity cannot continue
+PASS roster cannot continue
+PASS actor generation cannot continue
+PASS manual command identity cannot continue
+PASS invalid projection cannot continue
+PASS wrong collision bytes cannot continue
+PASS non-move owner intent cannot continue
+PASS different later action cannot continue
+PASS local target changed before ACK cannot continue
+PASS reported target changed without revision cannot continue
+PASS changed original intent cannot continue
+PASS wrong request ID and same coordinates do not prove completion
+PASS ACK without HTTP success remains pending and times out without resend
+PASS frame gap still stops a fully acknowledged segment
+PASS collision drift between plan and dispatch refuses old checked frame
+{"suite":"daily collision completion candidate","cases":27,"result":"passed","scope":"offline synthetic transport and actual DailyRoute/native/trackPartyMove; no live acceptance"}

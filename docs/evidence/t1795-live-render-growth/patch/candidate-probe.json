@@ -1,0 +1,73 @@
+{
+  "status": "candidate_or_baseline_fanout_verified",
+  "candidate": true,
+  "action_panels": 39,
+  "single": {
+    "events": 1,
+    "original_panel_paint_calls": 43,
+    "equipment_option_allocations": 48,
+    "equipment_replaceChildren_calls": 4,
+    "complete_action_sweeps": 1
+  },
+  "batch": {
+    "events": 100,
+    "original_panel_paint_calls": 4300,
+    "equipment_option_allocations": 4800,
+    "equipment_replaceChildren_calls": 400,
+    "complete_action_sweeps": 100
+  },
+  "per_panel_paint_calls": {
+    "gameplay": 303,
+    "npcUI": 202,
+    "equipmentUI": 202,
+    "storageUI": 101,
+    "shopUI": 101,
+    "shopSaleUI": 101,
+    "growthUI": 101,
+    "skillAllocationUI": 101,
+    "skillLearningUI": 101,
+    "questActionUI": 101,
+    "selfEvasionUI": 101,
+    "petUI": 101,
+    "petReviveUI": 101,
+    "petSynthesisUI": 101,
+    "petReviveScrollUI": 101,
+    "inventoryTransferUI": 101,
+    "starterRewardUI": 101,
+    "petReviveAllUI": 101,
+    "petEquipmentUI": 101,
+    "petUnequipUI": 101,
+    "heroRevivalUI": 101,
+    "petHealUI": 101,
+    "ownerPetPositiveUI": 101,
+    "ownerCleanseUI": 101,
+    "ownerSnatcherUI": 101,
+    "fireballUI": 101,
+    "monsterStunUI": 101,
+    "ownerWeakenUI": 101,
+    "ownerBindUI": 101,
+    "areaStunUI": 101,
+    "areaHealUI": 101,
+    "areaDamageUI": 101,
+    "petStatItemUI": 101,
+    "dyeItemUI": 101,
+    "returnScrollUI": 101,
+    "petTargetUI": 101,
+    "petPositiveUI": 101,
+    "equipmentEnchantUI": 101,
+    "synergyUpgradeUI": 101
+  },
+  "input_sha256": {
+    "var/daily-loop/paint-candidate/web/world-player.js": "88727aee23115851b25def6d54f5f7a2717d8e68e1566809803130dfc1452766",
+    "web/gameplay-ui.js": "89817e09c08070ce9f7e6f5011e43d092c32f6c6889a27b443443d945e5b7252",
+    "web/npc-ui.js": "943f6725d67055d4ea5d386d16a23b46a09ce44b7e6a94e14cdfebd2a2c74259",
+    "web/equipment-ui.js": "538ff3ac10a5792e3b0d7d3d54d855ad794fa987ce573cc07d44369ab6396da1",
+    "var/daily-loop/postcombat06b/state.json": "da6a65f1873640321c78c08dd47ca329134d797d59b19421f82435ab4ef5c1e6"
+  },
+  "bounds": [
+    "Only3 real event handlers plus final gameplay.paint; all other handlers no-op, so real production fanout can exceed this count.",
+    "All paint bodies except EquipmentUI replaced with counters. Equipment inspect/gate are inert and DOM is plain objects.",
+    "Proves repeated calls and option allocation, not browser DOM/layout/GPU/GC cost or seconds of delay.",
+    "No subscriptions constructed, no SSE stream or requests, no real game operation, no browser."
+  ]
+}

@@ -1,0 +1,262 @@
+{
+  "status": "passed_finite_raw_economy_and_reentry",
+  "scope": "Frozen read-only data; no SQL/network/browser/game operations",
+  "economy": [
+    {
+      "received_ms": 2416479107.207583,
+      "raw": "850d00",
+      "kind": "source_removed",
+      "slot": 13,
+      "item": 5917
+    },
+    {
+      "received_ms": 2416479110.698458,
+      "raw": "be0fff5c01",
+      "kind": "gold",
+      "before": 22870448,
+      "after": 22871823,
+      "delta": 1375
+    },
+    {
+      "received_ms": 2416494296.473041,
+      "raw": "851600",
+      "kind": "source_removed",
+      "slot": 22,
+      "item": 5917
+    },
+    {
+      "received_ms": 2416494314.224208,
+      "raw": "be6e045d01",
+      "kind": "gold",
+      "before": 22871823,
+      "after": 22873198,
+      "delta": 1375
+    },
+    {
+      "received_ms": 2416524106.786208,
+      "raw": "850d01790e01000000000000000000",
+      "kind": "source_added",
+      "record": {
+        "slot": 13,
+        "item": 3705,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      }
+    },
+    {
+      "received_ms": 2416524120.296916,
+      "raw": "bee6f05c01",
+      "kind": "gold",
+      "before": 22873198,
+      "after": 22868198,
+      "delta": -5000
+    }
+  ],
+  "send_counter_delta": {
+    "zone:send:158": 2,
+    "zone:send:157": 1,
+    "zone:send:132": 0
+  },
+  "inventory": {
+    "pocket": 21,
+    "equipment": 0,
+    "all_fields_equal": true
+  },
+  "player": {
+    "entity_id": 22,
+    "name": "1707120702",
+    "type": 0,
+    "cell": [
+      104,
+      106
+    ],
+    "level": 22,
+    "gold": 22868198,
+    "color": 22176,
+    "experience": "107568",
+    "base_experience": "102368",
+    "next_experience": "127144",
+    "budget": 4,
+    "stats": [
+      0,
+      17,
+      5,
+      15,
+      5,
+      3,
+      3,
+      1,
+      5,
+      0,
+      79,
+      15,
+      79,
+      15
+    ],
+    "free_points": 84,
+    "nickname": 1,
+    "appearance": 0,
+    "hp": 79,
+    "max_hp": 79,
+    "guild": {
+      "id": 0,
+      "name": "",
+      "rank": 0
+    },
+    "effects": []
+  },
+  "player_preserved_fields": [
+    "entity_id",
+    "name",
+    "type",
+    "level",
+    "gold",
+    "color",
+    "experience",
+    "base_experience",
+    "next_experience",
+    "budget",
+    "stats",
+    "free_points",
+    "nickname",
+    "appearance",
+    "hp",
+    "max_hp",
+    "guild",
+    "effects"
+  ],
+  "position": {
+    "last75": "756d6a686ad1c39622",
+    "target": [
+      104,
+      106
+    ],
+    "ignored_initial_cell": [
+      176,
+      85
+    ]
+  },
+  "pets": {
+    "1:0": {
+      "resource": 269,
+      "level": 16,
+      "experience": "23569",
+      "bytes": 120,
+      "sha256": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b"
+    },
+    "1:1": {
+      "resource": 208,
+      "level": 22,
+      "experience": "116669",
+      "bytes": 120,
+      "sha256": "969db5f46ba9fd24676431521c34d2e28304abc93d92067f9ae008eb6a993f9c"
+    },
+    "1:2": {
+      "resource": 208,
+      "level": 16,
+      "experience": "23569",
+      "bytes": 120,
+      "sha256": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca"
+    },
+    "1:3": {
+      "resource": 341,
+      "level": 38,
+      "experience": "1772989",
+      "bytes": 120,
+      "sha256": "65cdb54ab4aec0ac12ba18f41733709d7db7edded78a7f440d1f3369dde45016"
+    },
+    "1:4": {
+      "resource": 327,
+      "level": 38,
+      "experience": "1772989",
+      "bytes": 120,
+      "sha256": "5d495a3b2626553c786d0c4be5c44345d2d2893830f720a92bb3894a7ed32ecf"
+    },
+    "1:5": {
+      "resource": 278,
+      "level": 35,
+      "experience": "1184451",
+      "bytes": 120,
+      "sha256": "8c852a54b6a53c864f89ed62f0fc59605980179ee7ba4badedb9d333be8a13df"
+    }
+  },
+  "snapshots": {
+    "skills": [
+      {
+        "skill": 1,
+        "level": 2,
+        "allocated_sp": 8
+      },
+      {
+        "skill": 2,
+        "level": 1,
+        "allocated_sp": 3
+      },
+      {
+        "skill": 3,
+        "level": 0,
+        "allocated_sp": 0
+      },
+      {
+        "skill": 4,
+        "level": 0,
+        "allocated_sp": 0
+      },
+      {
+        "skill": 7,
+        "level": 1,
+        "allocated_sp": 5
+      },
+      {
+        "skill": 8,
+        "level": 0,
+        "allocated_sp": 0
+      }
+    ],
+    "skill_points": 5,
+    "quests": {
+      "1": 2,
+      "2": 2
+    },
+    "synthesis_techniques": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "raw_sp_capture_rows": 2,
+  "unique_sp_rows": 1,
+  "offline_epoch": 1037,
+  "input_sha256": {
+    "var/daily-loop/postcombat06b/state.json": "da6a65f1873640321c78c08dd47ca329134d797d59b19421f82435ab4ef5c1e6",
+    "var/daily-loop/prelogout06/state.json": "5ff4e13ae38f64c09ca6278817c4a813d414de49df671b096e5b7d6d64836f5a",
+    "var/daily-loop/entry07/state.json": "3909955bed54b6a92e9f21b96686a1774cfe6b74c7d119354bd34370bb2a7a4a",
+    "var/daily-loop/offline07/state.json": "deb1fe98e817e69cebcbb8b50b354edec7a70be36f783b6baf6428442ade2050",
+    "var/daily-loop/entry07-save-check.json": "9edfc3cee141a9e7b84946a2e959223a1bf2f763b25476a3991d5def8fc03ffb",
+    "docs/evidence/t1794-daily-loop/session06-1028-through-1034-packets.ndjson.gz": "c30740f0740c33297b380d4c9083e146070430c2492b7254c8dbbe141c53b22b",
+    "var/daily-loop/entry07/packets.ndjson": "e5b90b2eecf5ce0288bfb9c11e8ee8f1eeb181b7c72b8a3f79f9ef9db0d7e953",
+    "var/daily-loop/postcombat06b/manifest.json": "66e448d70ff22c7a96cea2349ce028300ac6f562d908e96f27501766362812aa",
+    "var/daily-loop/postcombat06b/packets.ndjson": "d0b3c491e9601645ce6174fdd043c3b263803d9567019fb3bd8d160dcf4b9980",
+    "var/daily-loop/prelogout06/manifest.json": "9ffd56d3fb704395727fdf46439bb0a555fc0fe8e8f589636a3865acdf533266",
+    "var/daily-loop/prelogout06/packets.ndjson": "47f74bb1cad1cf036fd829395251484eb3d8e2c327f8e26e0ca48fadd286a79b",
+    "var/daily-loop/entry07/manifest.json": "ffe83b9375d151712e210aacb3e3217544dee05f8dda86b8c129c348d42e43f5",
+    "var/daily-loop/offline07/manifest.json": "794117cc3290aabcecf0953c80350065d4e49ffeedb24fca3c2bd10cdd9e5ce3",
+    "var/daily-loop/offline07/packets.ndjson": "e5b90b2eecf5ce0288bfb9c11e8ee8f1eeb181b7c72b8a3f79f9ef9db0d7e953"
+  },
+  "limitations": [
+    "Receive-side capture has no raw TX9e/9d; send counts and current-epoch receipts corroborate the exact raw85/BE effects.",
+    "Identical time/data46 occurs twice in entry capture, one with redactions metadata; one unique observation, not two SP updates.",
+    "Six complete pet120B match for this reentry only; no SQL/long-term/general save conclusion."
+  ]
+}

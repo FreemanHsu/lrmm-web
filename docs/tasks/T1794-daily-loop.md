@@ -172,3 +172,29 @@ entry05新66/六67/68/4A/46/43/44独立核上轮复活后全部所选资产保�
 fresh普通商人90服务报价1375GP，槽13与22普通5917各唯一出售一件，分别双确认；新目录MP3705单价5000，唯一购一件补回本轮消耗，双确认。GP22870448+2750−5000=22868198，HP药2/MP药1/叶3。正常刷新恢复的购买记录明确不是本页新成功，不自动重发；旧目标清空。prelogout06冻结后正常退出offline1035/world空/zone0/close1028五连接complete，lease06释放。全程1028..1034原RX6212行与八个快照及独占记录已归档recovery-map-session06；新末态仍待独立新登录，不提前记保存通过。
 
 root复验session06-audit.py通过：四个197原6E+主宠B6各+1300+BE，每轮原包完整；三次85+本人87；第四场原宠BD211→209→211而非未用HP药恢复；唯一MP药BD12→15+85删除最后一件。召回后六宠120B仅目标XP字节37/38变化。原审计偏移断言与KeyError均保留。T398/T407旧slot0受伤HP与数量保存可原样引用，不能冒充当前slot2或新战斗F1样本，具体见t1796-hp-evidence-reuse。
+
+
+## session06保存经独立1036新登录确认
+
+entry07-runtime再次只读核PID/lstart/后端不变/96HTTP同HEAD（产品仍4307c9b7），offline1035后新lease07只读登录slot2。1036原入图在057/104,106，使用prelogout06最后owner_motion_eligibility已确认target而非旧player初始cell比较。除runtime实体编号外角色全字段及effects相等，经验107568/GP22868198，全背包/技能/SP/任务/合成技艺完全相等；六宠record_hex完整120B及所有stats/XP相等，目标208XP116669。独立保存根检查entry07-save-check.json；非SQL，不扩张到全部存档字段。零移动/攻击/经济/宠物操作，正常offline1037/close1036三连接complete/zone0，lease07释放。
+
+
+## 离线窗口：新通行图下一段与满背包拒绝
+
+root顺序集成t1797-collision-replan候选；27组新对抗、原daily walk13+15、route与practice均复验通过。原command、trackPartyMove/moveProgress、ownerEnvelope保持；碰撞变化仅daily观察原HTTP与每成员归属ACK全部齐备后fresh规划下一段，未知和缺ACK不续发。补tests/js/test_daily_collision_replan.js进入默认runner，fixture只增加实际身份前提，未删除旧断言。还未新实服验收，不把合成transport当实际ACK。
+
+root检查发现普通拾取无满包前置。新增80/80正常页面可见说明、按钮禁用及接近/最终写前拒绝；保守要求先空出一格，暂不尝试满包堆叠，核心宠物口袋流程不改。原拾取UI测试加选择前/接近中/写前满包零POST、79格可正常请求及发送后满包不改收据五类检查通过。第一轮文本补丁定位断言因同串两处匹配失败、尚未写文件，随后原测试通过仅属原代码；精确函数范围修补后新五类和原测试通过，失败不隐去。
+
+
+## 同事件重复面板绘制最小合并
+
+有限性能审查确证entity事件至少四次全39组重画，真实装备面板重复选项分配；尚未测浏览器堆、队列深度或秒级阻塞根因。root只应用paint局部patch，没有用副本覆盖已集成路线代码。每个源paint同步执行原资格与preview检查，同事件finally在原栈全组刷新，按钮/HTTP/snapshot等事件外行为保持。合成真实handler探针156→43原paint，装备option96→48；不能换算成真实帧耗时。新增七类同步/unknown/回执/异常/重入测试迁入默认JS，root复验通过。
+
+agent首次focused测试括号缺失解析失败原样保留，修脚本后七组通过；14旧脚本中SelfEvasion首次Node signal11，原日志保留，基线与候选单独复跑均通过。不是产品断言失败，也不据此笼统宣布环境无问题。root已在整合后的源码启动默认完整JS段，原条件分支保留；后端自7203未改，不机械重跑Python9072。结果待实际结束。
+
+
+## 整合后完整JS回归04
+
+原完整JS段在未改storage_pet_ui退出139；保留原日志。PID24388系统crash为V8 ClearStaleLeftTrimmedPointerVisitor/MarkRoots/BaselineOutOfLinePrologue，去敏符号摘要与原文件SHA保留，不输出机器标识或整份系统报告。该项原样单独复跑与no-sparkplug复跑均通过。将原五处精确darwin:arm64:24.15.0的Sparkplug兼容判断集中到测试入口，对所有该运行时JS测试使用相同既有保护；没有修改断言或生产配置。完整JS重新执行exit0，实际160个Node调用，1项既有可选原资源测试跳过，末项3000 full-canvas+8方向完成。原失败不改通过；产品源码从首轮到兼容完整轮未变。Python后端自7203未改，沿default03的9072/7skip，不称新同HEAD整套Python+JS通过。详细指纹及归档见js-regression04-result.json。
+
+汇总脚本首次只匹配行首SKIP，漏了TAP的“# SKIP”；原初始汇总压缩保留，现明确1可选跳过，原日志/断言/退出状态不改。

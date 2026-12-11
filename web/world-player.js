@@ -333,6 +333,9 @@ function upsertRemote(e){
 }
 function liveEvent(e){
  if(e.epoch!==undefined&&e.epoch!==live.epoch||e.stream!==undefined&&e.stream!==live.generation)return;
+ const previousPaintBatch=liveEvent.paintBatch,batch={dirty:false};
+ liveEvent.paintBatch=batch;
+ try{
  if(e.type==='battle_feedback'){
   if(live.ready&&healContext?.world===liveWorld&&healContext.epoch===live.epoch&&healContext.generation===live.generation)window.battleFeedback?.event(e);
   return;
@@ -473,6 +476,10 @@ function liveEvent(e){
  if(window.areaDamagePresentation)currentAreaDamageBindings();
  if(window.petTargetPresentation||window.petFamilyPresentation)currentPetTargetBindings();
  if(window.petPositivePresentation)currentPetPositiveBindings();
+ }finally{
+  liveEvent.paintBatch=previousPaintBatch;
+  if(batch.dirty)paintActionGroup();
+ }
 }
 live=new window.LiveConnection(hydrateLive,liveUpdate,networkStatus,liveEvent);
 // Install one shared UI gate; transport retains no knowledge of individual panels.
@@ -535,31 +542,32 @@ function checkWalkView(){
  const message=document.hidden?walkHiddenMessage:gap===null||gap>WALK_FRAME_LIMIT_MS?walkFrameMessage(gap):null;
  if(message){cancelWalkForView(message);throw Error(message)}
 }
-async function walkBoundedDestination({chooseNext,arrived,onStep,onCancel,maxSegments=64,maxMs=600000,allowTransition=false,validatePlan=null,guard=()=>true}){
+async function walkBoundedDestination({chooseNext,arrived,onStep,onCancel,maxSegments=64,maxMs=600000,allowTransition=false,validatePlan=null,observeSegment=null,guard=()=>true}){
  const token=++travelGeneration,epoch=live.epoch,world=liveWorld,started=performance.now();
  const walk={token,onCancel,cancelled:null};activeWalk=walk;
  const visits=new Map();
  const changed=()=>!live.ready||live.epoch!==epoch||liveWorld!==world;
  const checkView=()=>{if(walk.cancelled)throw Error(walk.cancelled);if(token!==travelGeneration)throw Error('步行已停止；后续移动计划已取消，已发送的移动段仍由服务器完成。');checkWalkView()};
- const check=()=>{checkView();requireRewardIdle();if(!guard())throw Error('角色、队伍或地图通行状态变化，请重新规划。')};
+ const check=(boundary=false)=>{checkView();requireRewardIdle();if(!guard(boundary))throw Error('角色、队伍或地图通行状态变化，请重新规划。')};
  try{
  for(let step=0;step<maxSegments;step++){
   checkView();
   if(changed()){if(allowTransition)return 'connection-changed';throw Error('连接或地图已变化，自动步行停止')}
-  check();if(performance.now()-started>maxMs)throw Error('本次导航已到时间上限，请核对位置后重新规划。');
+  checkView();requireRewardIdle();if(performance.now()-started>maxMs)throw Error('本次导航已到时间上限，请核对位置后重新规划。');
   if(live.pending.size||live.movingPost||[sim.player,...sim.pets].some(a=>a.action||a.route.length||a.segment))throw Error('请等待当前移动或战斗结束。');
-  if(arrived())return 'arrived';
+  check(true);if(arrived())return 'arrived';
   const position=JSON.stringify(sim.player.cell),seen=(visits.get(position)||0)+1;visits.set(position,seen);
   if(seen>=3)throw Error('路线重复经过同一位置，自动步行已停止；请重新规划或手动调整位置。');
   const next=chooseNext();if(!next||next.status!=='ok')throw Error('暂无安全下一段；未发送移动，可重新规划或手动调整位置。');
-  check();const plan=command(next.goal,next.options||{route:'native',maxSteps:8,maxNativeSteps:9},null,r=>{checkView();return !validatePlan||validatePlan(next,r)}),movement=activePartyMove;
+  check();const plan=command(next.goal,next.options||{route:'native',maxSteps:8,maxNativeSteps:9},null,r=>{check();return !validatePlan||validatePlan(next,r)}),movement=activePartyMove;
   if(plan.status!=='ok')throw Error('本段路径或操作条件已变化，自动步行已停止。');
+  const completion=observeSegment?.(next,movement);
   onStep?.(step+1);const end=performance.now()+15000;
   while(true){
    await new Promise(r=>setTimeout(r,100));
    checkView();
    if(changed()){if(allowTransition)return 'connection-changed';throw Error('连接或地图已变化，自动步行停止')}
-   check();const progress=moveProgress(movement);
+   check();const progress=completion?completion():moveProgress(movement);
    if(progress==='reached')break;
    if(['stalled','invalidated','rejected'].includes(progress))throw Error('本段未到目标或状态已变化，自动步行停止。');
    if(performance.now()>end)throw Error('等待移动结果超时；不会重发，请同步并核对当前位置。');
@@ -597,6 +605,84 @@ function paintDailyRoute(){
  el('daily-route-next').textContent=!live.ready?'进入游戏后显示日常路线。':edge?.kind==='supply'?'前往普通道具商人附近；到达后请在商店面板选择当前商人查看商品。':edge?.kind==='practice'?'前往草原南侧练级点；怪物出现与位置以现场为准，请确认参战成员和补给。':edge?`${data.label} → ${worlds[edge.to]?.label||edge.to}；每次只走到本图出口，切图后请再次选择继续。`:el('daily-destination').value==='supply'?'补给点在马吉利塔，请先选择返回城镇。':'已在所选目的地，或当前地图不在日常路线上。';
 }
 function dailyIdle(allowOwnMovement=false){return (!live.movementUncertain||allowOwnMovement&&!!live.movingPost)&&!window.gameplay?.busy&&!window.gameplay?.attackFlight&&!window.gameplay?.attackUncertain&&!liveWorld?.combat?.target}
+// The route identity spans segments; collision identity belongs to one segment.
+// Valid newer projections can be observed while waiting, never used to send.
+// Only the daily completion observer can finish a collision-invalidated segment.
+function dailyRouteGuard(){
+ const world=liveWorld,epoch=live.epoch,generation=live.generation,simulation=sim,navigation=nav,mapData=data;
+ let collision=live.collision?.current;
+ const projection=collision?.projection,entry=projection?.entry_generation,ownerRevision=live.ownerRevision;
+ const player=world?.player,identity=JSON.stringify([player?.entity_id,player?.type,player?.name]);
+ const slots=JSON.stringify(live.slots),members=[sim.player,...sim.pets].map(actor=>({actor,slot:actor.serverSlot,generation:actor.generation,
+  pet:actor.serverSlot?JSON.stringify([live.ownerPets?.['0:'+(actor.serverSlot-1)]?.generation,live.ownerPets?.['0:'+(actor.serverSlot-1)]?.variant,live.ownerPets?.['0:'+(actor.serverSlot-1)]?.resource]):null}));
+ return boundary=>{
+  if(!dailyIdle(!boundary)||!live.ready||liveWorld!==world||live.epoch!==epoch||live.generation!==generation||sim!==simulation||nav!==navigation||data!==mapData||
+     world?.player!==player||JSON.stringify([player?.entity_id,player?.type,player?.name])!==identity||live.ownerRevision!==ownerRevision||JSON.stringify(live.slots)!==slots||
+     members.length!==sim.pets.length+1||members.some(m=>![sim.player,...sim.pets].includes(m.actor)||m.actor.serverSlot!==m.slot||m.actor.generation!==m.generation||
+      m.slot&&JSON.stringify([live.ownerPets?.['0:'+(m.slot-1)]?.generation,live.ownerPets?.['0:'+(m.slot-1)]?.variant,live.ownerPets?.['0:'+(m.slot-1)]?.resource])!==m.pet))return false;
+  const next=live.collision?.current,p=next?.projection;
+  if(live.collision?.status!=='active'||!p||!projection||!Number.isSafeInteger(entry)||entry<1||world.map!==projection.map||data.map!==projection.map||
+     p.epoch!==epoch||p.entry_generation!==entry||p.status!=='active'||!Number.isSafeInteger(p.revision)||p.revision<0||
+     ['schema','map','map_sha256','width','height','profile','scope','complete'].some(k=>p[k]!==projection[k]))return false;
+  if(next===collision)return true;
+  if(p.revision<=collision.projection.revision||!nav.collisionActive||!(next.flags instanceof Uint8Array)||next.flags.length!==65536||
+     !(next.metadata instanceof Uint8Array)||next.metadata.length!==131072||!next.flags.every((v,i)=>nav.flags[i]===v))return false;
+  // The store decoded this projection; next-segment plan/arrived revalidate
+  // its full profile/bytes. No old checked plan is reused against these bytes.
+  collision=next;return true;
+ };
+}
+// Daily-only observation. Never mutates/replaces the shared movement contract.
+function dailyMovementObserver(checked,move){
+ const post=live.movingPost,token=travelGeneration,collision=live.collision?.current;
+ const plan=move?.plan,signature=JSON.stringify(plan),wait=move?.transportWait;
+ const proof=liveWorld?.owner_motion_eligibility,proofGeneration=proof?.generation;
+ const rows=plan?.actors,expected=JSON.stringify(rows),baseline=move?.revisions;
+ const integer=n=>Number.isSafeInteger(n)&&n>=0,same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const prepared=move&&post&&post.path==='/api/move'&&post.pending===wait&&live.pending===wait&&
+  post.epoch===live.epoch&&post.generation===live.generation&&same(post.data?.actors,rows)&&
+  Array.isArray(rows)&&rows.length>0&&rows.some(a=>a.slot===0)&&integer(proofGeneration)&&
+  rows.every(a=>integer(baseline?.get(a.slot)));
+ const before=new Map((rows||[]).map(row=>{const a=[sim.player,...sim.pets].find(a=>a.serverSlot===row.slot);return [row.slot,{target:JSON.stringify(live.motion.get(row.slot)?.target),local:JSON.stringify(a?.target),raw:JSON.stringify(live.motion.get(row.slot)),entrySeed:row.slot===0&&row.generation===0&&baseline?.get(0)===0&&live.motion.get(0)?.motion_revision===undefined&&checked.context?.actors?.some(v=>v.actor===a&&v.motion===live.motion.get(0))}]}));
+ let collisionChanged=false;
+ return ()=>{
+  collisionChanged ||= live.collision?.current!==collision;
+  if(!collisionChanged)return moveProgress(move);
+  if(!prepared||activePartyMove!==move||travelGeneration!==token||move.plan!==plan||JSON.stringify(plan)!==signature||
+     JSON.stringify(post.data?.actors)!==expected||live.pending!==wait||post.pending!==wait||
+     post.epoch!==live.epoch||post.generation!==live.generation)return 'invalidated';
+  if(move.error)return 'rejected';
+  if(live.movementUncertain&&live.movingPost!==post)return 'invalidated';
+  // A collision update may reproject this exact animation, but provides no
+  // evidence that our request was written or that any actor received it.
+  if(live.movingPost&&live.movingPost!==post)return 'invalidated';
+  const ownerProof=liveWorld?.owner_motion_eligibility;
+  if(!integer(ownerProof?.generation)||ownerProof.generation<proofGeneration||ownerProof.generation>proofGeneration+1||
+     ownerProof.generation>proofGeneration&&ownerProof.kind!=='move')return 'invalidated';
+  for(const row of rows){
+   const m=live.motion.get(row.slot),a=[sim.player,...sim.pets].find(a=>a.serverSlot===row.slot);
+   const revision=m?.motion_revision===undefined&&before.get(row.slot).entrySeed&&JSON.stringify(m)===before.get(row.slot).raw?0:m?.motion_revision;
+   if(!m||!a||m.generation!==row.generation||a.generation!==row.generation||!integer(revision)||
+      revision<baseline.get(row.slot)||![0,1].includes(a.action))return 'invalidated';
+   if(revision===baseline.get(row.slot)&&(JSON.stringify(m.target)!==before.get(row.slot).target||JSON.stringify(a.target)!==before.get(row.slot).local||a.action||a.route.length||a.segment))return 'invalidated';
+   if(m.motion_revision>baseline.get(row.slot)&&(!same(m.target,row.target)||integer(post.requestId)&&m.request_id!==post.requestId))return 'invalidated';
+   if(m.motion_revision>baseline.get(row.slot)&&!same([a.target.x,a.target.y],row.target))return 'invalidated';
+  }
+  if(!move.sent||live.movingPost===post||live.movementUncertain||wait.size||!integer(post.requestId))return 'pending';
+  // Require a fresh attributed 75/76 for EVERY participating actor. An unchanged
+  // target may receive no new broadcast: absence remains pending, never success.
+  for(const row of rows){
+   const m=live.motion.get(row.slot),a=[sim.player,...sim.pets].find(a=>a.serverSlot===row.slot);
+   if(m.motion_revision<=baseline.get(row.slot)||m.request_id!==post.requestId||a.motionRevision!==m.motion_revision)return 'pending';
+  }
+  const owner=rows.find(a=>a.slot===0),motion=live.motion.get(0);
+  if(ownerProof.epoch!==live.epoch||ownerProof.entry_generation!==checked.context.entry_generation||ownerProof.generation!==proofGeneration+1||
+     ownerProof.kind!=='move'||ownerProof.confirmed!==true||!same(ownerProof.target,owner.target)||ownerProof.motion_revision!==motion.motion_revision||
+     motion.position_valid!==true||motion.position_requires_resync)return 'invalidated';
+  if(sim.updates.length)return 'pending';
+  return N.partyMoveProgress(plan,[sim.player,...sim.pets]);
+ };
+}
 function previewDailyRoute(){
  travelGeneration++;const edge=dailyEdge();if(!edge||!dailyIdle()){el('daily-route-status').textContent=live.movementUncertain?live.movementRecoveryMessage():'请结束当前操作并等待结果，再查看路线。';return}
  const checked=window.DailyRoute.plan(dailyFrame(),edge);
@@ -608,11 +694,11 @@ function previewDailyRoute(){
 }
 async function startDailyRoute(){
  if(dailyWalking)return;const edge=dailyEdge();if(!edge)return;if(!dailyIdle()){el('daily-route-status').textContent=live.movementUncertain?live.movementRecoveryMessage():'请结束当前操作并等待结果，再开始步行。';return}
- const id=++dailyWalkId,collision=live.collision.current;dailyWalking=true;paintDailyRoute();followCamera=true;
+ const id=++dailyWalkId,guard=dailyRouteGuard();dailyWalking=true;paintDailyRoute();followCamera=true;
  try{
   const result=await walkBoundedDestination({chooseNext:()=>window.DailyRoute.plan(dailyFrame(),edge),arrived:()=>window.DailyRoute.arrived(dailyFrame(),edge),allowTransition:true,
    onCancel:message=>{if(id===dailyWalkId)el('daily-route-status').textContent=message},
-   guard:()=>dailyIdle(true)&&live.collision.current===collision,
+   guard,observeSegment:dailyMovementObserver,
    validatePlan:(checked,plan)=>window.DailyRoute.valid(dailyFrame(),checked,plan),
    onStep:step=>{el('daily-route-status').textContent=`正在前往${edge.kind==='supply'?'普通道具商人附近':edge.kind==='practice'?'草原练级点':(worlds[edge.to]?.label||edge.to)+'出口'}（第${step}段）。可停止后续导航。`}});
   if(id===dailyWalkId)el('daily-route-status').textContent=result==='connection-changed'?'连接或地图已变化，导航已停止。等待同步后核对所在地图，再继续下一段。':edge.kind==='supply'?'已到补给点附近。请在商店面板选择当前可见的普通道具商人查看商品。':edge.kind==='practice'?practiceArrivalMessage:'本次步行结束，请核对当前位置。';
@@ -1109,10 +1195,19 @@ function paintTargetSkillTitles(){
  }
 }
 let actionPainting=false;
-for(const ui of actionUIs)ui.paint=()=>{
+function paintActionGroup(){
  if(actionPainting)return;
  actionPainting=true;
  try{for(const paint of actionPaints)paint();window.quickbarIntegration?.paint();window.inventoryDragUI?.paint();paintPetStatSource();paintDyeSource();paintReturnScrollSource();paintTargetSkillTitles()}finally{actionPainting=false}
+}
+for(const [index,ui] of actionUIs.entries())ui.paint=()=>{
+ if(actionPainting)return;
+ const batch=typeof liveEvent==='function'?liveEvent.paintBatch:null;
+ if(!batch)return paintActionGroup();
+ // Preserve this handler's synchronous qualification/preview checks. Only
+ // sibling fanout waits until this same liveEvent stack finishes its reducers.
+ batch.dirty=true;actionPainting=true;
+ try{return actionPaints[index]()}finally{actionPainting=false}
 };
 window.quickbarIntegration?.paint();window.inventoryDragUI?.paint();paintPetStatSource();paintDyeSource();paintReturnScrollSource();paintTargetSkillTitles();
 function loop(time){if(last!==null&&!paused){accumulator+=Math.min(time-last,200);while(accumulator>=25){sim.tick(25);window.gameplay?.stepForest();for(const r of remoteActors.values())r.tick(25);lowFireball?.step25ms(currentLowFireballBinding());window.monsterStunPresentation?.targetCompletedCheck(currentStunBinding());window.areaStunPresentation?.targetCompletedCheck(currentAreaStunBindings());window.areaHealPresentation?.targetCompletedCheck(currentAreaHealBindings());window.areaDamagePresentation?.step25ms(currentAreaDamageBindings());window.ownerWeakenPresentation?.step25ms(currentWeakenBinding());window.ownerBindPresentation?.step25ms(currentBindBinding());window.ownerSnatcherPresentation?.step25ms(currentSnatcherBinding());window.ownerSpeedPresentation?.step25ms(currentSpeedBinding());window.ownerHastePresentation?.step25ms(currentHasteBinding());window.ownerShieldPresentation?.step25ms(currentShieldBinding());window.petTargetPresentation?.step25ms(currentPetTargetBindings());window.petFamilyPresentation?.step25ms(currentPetTargetBindings());window.petPositivePresentation?.step25ms(currentPetPositiveBindings());accumulator-=25}}last=time;frames++;if(time-fpsStart>=1000){fps=Math.round(frames*1000/(time-fpsStart));frames=0;fpsStart=time}render();recordWalkFrame();requestAnimationFrame(loop)}

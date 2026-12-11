@@ -1,0 +1,34 @@
+{
+  "owner": "root",
+  "status": "released",
+  "character": "1707120702",
+  "slot": 2,
+  "issued_at_utc": "2026-12-11T12:09:41.809056+00:00",
+  "gateway_pid": 11987,
+  "gateway_lstart": "Fri Dec 11 18:29:41 2026",
+  "before_offline_epoch": 1035,
+  "purpose": "Independent fresh login to verify completed session06 saved assets, then normal logout. No gameplay asset writes.",
+  "baseline": "prelogout06 state and latest confirmed owner motion104,106",
+  "limits": {
+    "attacks": 0,
+    "moves": 0,
+    "purchases": 0,
+    "sales": 0,
+    "consumables": 0,
+    "pet_operations": 0
+  },
+  "end": "Observe entry complete and compare selected state, normal logout, verify close and release",
+  "released_at_utc": "2026-12-11T12:11:53.191941+00:00",
+  "offline_epoch": 1037,
+  "last_online_epoch": 1036,
+  "result": "Independent login verified saved position, complete inventory, player XP/GP/stats/SP/skills/quests and all six120B pet records; zero asset action, normal logout",
+  "close": {
+    "epoch": 1036,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  }
+}

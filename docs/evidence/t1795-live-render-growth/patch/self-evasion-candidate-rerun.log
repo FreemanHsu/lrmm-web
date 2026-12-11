@@ -1,0 +1,33 @@
+PASS normal controls select self, show detached 7 MP preview and cancel with zero POST
+PASS cast sends strict body exactly once; pending is not cancellable and MP stays authoritative
+PASS shared gate fails closed; busy reads only local preview or flight without recursion
+PASS missing capabilities, wrong level, incomplete state, dead actor and MP bounds disable casting
+PASS preview MP, learned level, epoch, stream, map and actor changes cannot send stale intent
+PASS SSE terminal latches before late HTTP success, rejection or loss and later pending
+PASS HTTP alone cannot confirm; apparent success or transport loss refreshes exactly once
+PASS pre-submit gateway rejection permits a fresh selection; pending authority beats late rejection
+PASS unprofiled refusal raw codes remain unconfirmed and cannot imply safe retry or refund
+PASS receipt validates intent and all three success observations, without accepting another kind
+PASS started_ms accepts server monotonic fractions and rejects malformed time without using it as a timer
+PASS effects start and end come from state independently of cast receipts and never from elapsed time
+PASS wrong-owner effects are ignored; malformed current effect state cannot claim active or ended
+PASS effect state never acknowledges a pending cast; confirmed receipt never invents active effect
+PASS same-epoch snapshot resolves only matching request; stale snapshot cannot overwrite terminal
+PASS same-epoch reconnect and empty snapshots preserve in-flight lock but isolate old HTTP
+PASS new epoch, map or actor retires the previous request and ignores its delayed result
+PASS prior-session terminal is history only and cannot complete or repeat a new cast
+PASS old IDs, stream, epoch and unready events cannot alter live receipts or effects
+PASS older successful request cannot replace the next request even after its HTTP completes
+PASS refresh failure keeps flight locked and stale read failure cannot overwrite newer receipt
+PASS real LiveConnection refresh replaces stream once and keeps unknown operation locked
+PASS family select lists only exact learned capability levels and uses original catalog names
+PASS each supported family level can be selected, with no client cost formula
+PASS present malformed or empty family capabilities cannot fall back to legacy endpoint
+PASS new entry requires complete current effects and empty selected slot; legacy keeps old behavior
+PASS family preview is detached and invalidated by capability, learned level and MP changes
+PASS new receipt binds kind, skill, exact level, cost and effect plus all success evidence
+PASS new request pending latch cannot be replaced by another skill or late HTTP rejection
+PASS new request HTTP cannot acknowledge success; partial recovery stays locked and never resends
+PASS new kind restores across same-epoch reconnect and prior-session receipt stays history only
+PASS new kind rejects stale epoch, stream, map and actor results without altering current selection
+32 SelfEvasionUI groups passed; synthetic DOM/authority, no live cast.

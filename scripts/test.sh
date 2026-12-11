@@ -8,6 +8,12 @@ fi
 # Preserve original source lookups on clones of the cleaned Git history.
 "$python_bin" tools/restore_history_aliases.py --install
 "$python_bin" -m unittest discover -s tests/unit -v
+# This exact build has repeatedly crashed in V8 baseline-frame root scanning
+# across unrelated VM UI suites (T609/T995/T1217/T1257/T1794). Keep every test;
+# apply the existing Sparkplug workaround once, only to this test runtime.
+if [ "$(node -p 'process.platform+":"+process.arch+":"+process.versions.node')" = 'darwin:arm64:24.15.0' ]; then
+  node() { command node --no-sparkplug "$@"; }
+fi
 node --test tests/js/test_battle_feedback.js
 node tests/js/test_live_connection.js
 node tests/js/test_hard_reload_resume.js
@@ -25,32 +31,16 @@ node tests/js/test_pet_stat_item_ui.js
 node tests/js/test_delayed_pet_stat_ui.js
 node tests/js/test_dye_item_ui.js
 node tests/js/test_equipment_enchant_ui.js
-# T1217: this same local Node build also exits139 on the new VM UI suite.
-if [ "$(node -p 'process.platform+":"+process.arch+":"+process.versions.node')" = 'darwin:arm64:24.15.0' ]; then
- node --no-sparkplug tests/js/test_synergy_upgrade_ui.js
-else
- node tests/js/test_synergy_upgrade_ui.js
-fi
+node tests/js/test_synergy_upgrade_ui.js
 node tests/js/test_inventory_transfer_ui.js
 node tests/js/test_inventory_drag_ui.js
 node tests/js/test_equipment_ui.js
+node tests/js/test_live_event_paint_batch.js
 node tests/js/test_pet_equipment_ui.js
-# T1796: this build also hit V8 root scanning in the unchanged unequip suite.
-# Keep all 27 assertions; use the existing exact-build Sparkplug workaround.
-if [ "$(node -p 'process.platform+":"+process.arch+":"+process.versions.node')" = 'darwin:arm64:24.15.0' ]; then
- node --no-sparkplug tests/js/test_pet_unequip_ui.js
-else
- node tests/js/test_pet_unequip_ui.js
-fi
+node tests/js/test_pet_unequip_ui.js
 node tests/js/test_skill_allocation_ui.js
 node tests/js/test_skill_allocation_transport.js
-# T995: same local V8 root-scanning crash independently reproduced twice;
-# preserve all 26 learning UI groups, disable Sparkplug only for this build.
-if [ "$(node -p 'process.platform+":"+process.arch+":"+process.versions.node')" = 'darwin:arm64:24.15.0' ]; then
- node --no-sparkplug tests/js/test_skill_learning_ui.js
-else
- node tests/js/test_skill_learning_ui.js
-fi
+node tests/js/test_skill_learning_ui.js
 node tests/js/test_skill_learning_transport.js
 node tests/js/test_self_evasion_ui.js
 node tests/js/test_owner_speed_ui.js
@@ -66,12 +56,7 @@ node tests/js/test_target_skill_family_ui.js
 node tests/js/test_owner_weaken_ui.js
 node tests/js/test_owner_bind_ui.js
 node tests/js/test_monster_stun_integration.js
-# T1257: unchanged owner-motion suite hit this build's V8 root-scanning crash.
-if [ "$(node -p 'process.platform+":"+process.arch+":"+process.versions.node')" = 'darwin:arm64:24.15.0' ]; then
- node --no-sparkplug tests/js/test_owner_motion_ui.js
-else
- node tests/js/test_owner_motion_ui.js
-fi
+node tests/js/test_owner_motion_ui.js
 node --test tests/js/test_owner_motion_envelope.js
 node tests/js/test_self_evasion_presentation.js
 node tests/js/test_counter_presentation.js
@@ -82,15 +67,7 @@ node tests/js/test_player_growth_ui.js
 node tests/js/test_growth_hud.js
 node tests/js/test_gold_ui.js
 node tests/js/test_quest_state_ui.js
-# This exact local Node build segfaults in V8 root scanning of baseline frames
-# across the synthetic vm contexts (T609 milestone). Keep every assertion;
-# disable only Sparkplug for this test/build, not production or other runtimes.
-if [ "$(node -p 'process.platform+":"+process.arch+":"+process.versions.node')" = 'darwin:arm64:24.15.0' ]; then
- echo 'Quest UI: Node 24.15.0 darwin arm64 baseline-JIT workaround (--no-sparkplug); all 19 groups still required.'
- node --no-sparkplug tests/js/test_quest_action_ui.js
-else
- node tests/js/test_quest_action_ui.js
-fi
+node tests/js/test_quest_action_ui.js
 node tests/js/test_quest_action_transport.js
 node tests/js/test_quest_handoff_ui.js
 node tests/js/test_npc300_guidance_ui.js
@@ -152,6 +129,7 @@ node tests/js/test_combat_approach.js
 node tests/js/test_daily_route.js
 node tests/js/test_daily_practice_route.js
 node tests/js/test_daily_walk.js
+node tests/js/test_daily_collision_replan.js
 node tests/js/test_movement_unknown.js
 node tests/js/test_daily_drop_sale.js
 node tests/js/test_pet_growth_ui.js

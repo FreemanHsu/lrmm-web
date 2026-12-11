@@ -1,0 +1,7 @@
+{
+  "base_sha256": "8e3d21ad2ac6b79da7ef26b0c507cfa8d9018c7143b03d1931e0c35ece339842",
+  "current_production_world_player_sha256": "6ef236db424555e676abe99ceb65b1da2363af95776edf4bd8dfed80f234b32c",
+  "production_world_player_equals_candidate_base": false,
+  "original_review_outputs_unchanged": true,
+  "candidate_only_modified_world_player": true
+}

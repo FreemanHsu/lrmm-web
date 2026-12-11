@@ -1,0 +1,31 @@
+PASS confirmed ongoing combat permits one owner potion through the real sender; skill/pet gates remain closed
+PASS pet medicine and pointer activation never inherit the owner combat exception
+PASS missing owner gate fails closed instead of silently using a permissive skill callback
+PASS movement ACK pending still refuses with zero requests
+PASS movement HTTP in flight still refuses with zero requests
+PASS movement unknown still refuses with zero requests
+PASS attack HTTP in flight still refuses with zero requests
+PASS attack unknown still refuses with zero requests
+PASS self effect preview still refuses with zero requests
+PASS skill selected still refuses with zero requests
+PASS economic pending still refuses with zero requests
+PASS economic unknown still refuses with zero requests
+PASS shop pending still refuses with zero requests
+PASS pickup pending still refuses with zero requests
+PASS dead owner never defaults to owner or bypasses current-source checks
+PASS no selection never defaults to owner or bypasses current-source checks
+PASS multiple selected never defaults to owner or bypasses current-source checks
+PASS new entry never defaults to owner or bypasses current-source checks
+PASS changed member never defaults to owner or bypasses current-source checks
+PASS empty source never defaults to owner or bypasses current-source checks
+PASS changed world never defaults to owner or bypasses current-source checks
+PASS source/HP change during direct selection is refused by the final owner pipeline
+PASS attack flight appearing inside game.run paint is refused at final prewrite without self-locking
+PASS attack unknown appearing inside game.run paint is refused at final prewrite without self-locking
+PASS movement unknown appearing inside game.run paint is refused at final prewrite without self-locking
+PASS movement HTTP appearing inside game.run paint is refused at final prewrite without self-locking
+PASS movement ACK appearing inside game.run paint is refused at final prewrite without self-locking
+PASS delayed owner medicine retains its cooldown and needs another explicit key after expiry
+PASS ACK completed movement is not mistaken for a pending request
+PASS unknown potion HTTP remains locked and no repeated key resends it
+30 owner combat potion groups passed; real production gates/sender with synthetic transport, no service traffic.

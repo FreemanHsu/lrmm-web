@@ -16,7 +16,10 @@ function uiFixture(){
  const x=fixture(()=>{},true),nodes=new Map();
  const el=id=>{if(!nodes.has(id))nodes.set(id,{textContent:'',value:'003'});return nodes.get(id)};
  Object.assign(x.ctx,{el,nav:{},data:{map:'057',label:'起点'},worlds:{'003':{label:'出口'}},N:{same:(a,b)=>a.x===b.x&&a.y===b.y},followCamera:false,talkToTeleporter:async()=>{x.talks++}});
- x.talks=0;x.ctx.live.collision={current:{}};x.ctx.window.DailyRoute={edge:()=>({to:'003'}),arrived:()=>false,plan:()=>({status:'ok',goal:{x:2,y:2}}),valid:()=>true};
+ x.talks=0;Object.assign(x.ctx.live,{generation:2,slots:[0],ownerRevision:1,ownerPets:{}});
+ Object.assign(x.ctx.sim,{updates:[]});Object.assign(x.ctx.sim.player,{serverSlot:0,generation:0});
+ Object.assign(x.ctx.liveWorld,{map:'057',player:{entity_id:22,type:0,name:'fixture'}});
+ x.ctx.live.collision={status:'active',current:{projection:{status:'active',epoch:1,entry_generation:3,revision:0,map:'057'}}};x.ctx.window.DailyRoute={edge:()=>({to:'003'}),arrived:()=>false,plan:()=>({status:'ok',goal:{x:2,y:2}}),valid:()=>true};
  vm.runInContext(source.slice(source.indexOf('async function travelToTeleporter('),source.indexOf("el('live-delay').onchange=")),x.ctx);
  return Object.assign(x,{node:el});
 }

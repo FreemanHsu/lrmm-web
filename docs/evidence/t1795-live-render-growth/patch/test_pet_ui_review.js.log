@@ -1,0 +1,16 @@
+PASS unsent cancel sends nothing and source full body stays immutable
+PASS real owner_pets reducer clears same-slot generation selection
+PASS source projection changes clear choice while unrelated pet changes preserve it
+PASS SSE terminal outranks late HTTP pending and HTTP error
+PASS old epoch HTTP and old stream SSE cannot affect new world
+PASS network error uses read refresh and never re-POSTs automatically
+PASS 6E recovery projection is unconfirmed and non-online disables selection
+PASS pet flight blocks actual sibling buttons before authoritative pending
+PASS same epoch refresh without receipt retains unresolved HTTP lock
+PASS shop open HTTP blocks summon before its SSE arrives
+PASS shop pending SSE blocks summon after HTTP completes
+PASS shop pending SSE repaints the summon confirm button immediately
+PASS gameplay HTTP blocks summon before its server event arrives
+PASS NPC open HTTP blocks summon before its SSE arrives
+PASS quantity-transfer HTTP blocks summon before its SSE arrives
+T207: 15/15 passed

@@ -83,5 +83,18 @@ const item={slot:0,item:354,count:1,option:0,option_level:0,duration:0,synergy:0
   x=fixture();const receipt={...restored(x,status),recovery_required:true};x.world.inventory_operation=receipt;x.ui.sync(x.world);x.ui.selectDrop('4');
   assert.match(x.$('battle-status').textContent,/恢复的.*后续矛盾.*核对.*不会自动重发/);await assert.rejects(x.ui.pickup());assert.equal(x.calls.length,0);assert.deepEqual(copy(x.world.inventory_operation),receipt);
  }
+ // Full bags are a conservative normal-page refusal, not a server stack rule.
+ const fillBag=f=>{f.world.inventory.pocket=Object.fromEntries(Array.from({length:80},(_,slot)=>[slot,{...item,slot}]))};
+ for(const phase of ['selection','approach','prewrite']){
+  x=fixture(phase==='approach'?[20,10]:[10,10]);let moves=0;x.view.command=()=>{moves++};
+  if(phase==='selection'){fillBag(x);x.ui.paint();assert.equal(x.$('drop-pickup').disabled,true);assert.match(x.$('drop-capacity-note').textContent,/背包已满.*整理/)}
+  if(phase==='approach')x.wait=()=>fillBag(x);
+  if(phase==='prewrite'){const ready=x.ui.corePositionReady.bind(x.ui);let n=0;x.ui.corePositionReady=d=>{if(++n===2)fillBag(x);return ready(d)}}
+  await assert.rejects(x.ui.pickup(),/背包已满/);assert.equal(x.calls.length,0);assert.equal(x.world.inventory_operation,null);
+  if(phase==='selection')assert.equal(moves,0,'do not approach a drop when bag is already full');
+ }
+ x=fixture();fillBag(x);delete x.world.inventory.pocket[79];x.ui.paint();assert.equal(x.$('drop-pickup').disabled,false);assert.equal(x.$('drop-capacity-note').textContent,'');await x.ui.pickup();assert.equal(x.calls.length,1);
+ // Later full inventory cannot change or replay an already submitted request.
+ x=fixture();flight=deferred(x);pending=x.ui.pickup();fillBag(x);flight.resolve(x.receipt('confirmed'));await pending;assert.equal(x.calls.length,1);assert.equal(x.world.inventory_operation.status,'confirmed');
  console.log('Ordinary pickup UI: UUID/expected, generation-bound approach, position proof, shared lock, receipts, old context, cancellation, unknown refresh and 16 restored-receipt groups passed (synthetic only)');
 })().catch(error=>{console.error(error);process.exitCode=1});

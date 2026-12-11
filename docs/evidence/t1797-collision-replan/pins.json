@@ -1,0 +1,23 @@
+{
+  "scope": "isolated daily collision completion candidate; not integrated or live-tested",
+  "sha256": {
+    "docs/evidence/t1797-collision-replan/candidate-adversarial.txt": "ab8c7876aaf1324708538f01b3f43d76d03cdd4a87e998cf2313234535fa2a84",
+    "docs/evidence/t1797-collision-replan/original-walk.txt": "00a3d46a52ae483a1128c145d40e1ad87f02390be9b78917f49983b80a8c254d",
+    "docs/evidence/t1797-collision-replan/original-practice.json": "844a00d9f71f21555001700c1e78ca9077bc5092c76423786b5e7949ed3d0279",
+    "docs/evidence/t1797-collision-replan/candidate.patch": "f27e43e05f98d90d0e18ffea7bb7adcfead88476eaf10d4c29d12084f1a3af4d",
+    "docs/evidence/t1797-collision-replan/original-route.json": "3f802cb85638e0483d65eeb839793271e30671cf2777ec4ce929b50b6913d375",
+    "docs/evidence/t1797-collision-replan/candidate-existing-walk.txt": "00a3d46a52ae483a1128c145d40e1ad87f02390be9b78917f49983b80a8c254d",
+    "docs/evidence/t1797-collision-replan/review.md": "ba52f8f9fa03eecce4f1c618215b2086eded294131d7b2e991a78d771a80bb61",
+    "docs/evidence/t1797-collision-replan/unchanged-contracts.json": "7af3a01e969ba1c98ea879709f834809a300be28ca8557a6e65c7b2b3a38a5cb",
+    "var/daily-loop/route-candidate/daily-observer.js": "63bffeacf025d8df527fcd4ca8ded2949d5bc1c5eb1d780b3f269f3f18dfe68c",
+    "var/daily-loop/route-candidate/web/world-player.js": "6ef236db424555e676abe99ceb65b1da2363af95776edf4bd8dfed80f234b32c",
+    "var/daily-loop/route-candidate/tests/test_daily_walk.js": "aa65a1322bc2c4d8f61366fda86b2165125a0f9883c221b23101664059a7bae7",
+    "var/daily-loop/route-candidate/tests/test_collision_replan.js": "146aeecace8540730817e96cc6ac7f8a9d6d059ceee0daba02727bb37c7606de",
+    "web/world-player.js": "8e3d21ad2ac6b79da7ef26b0c507cfa8d9018c7143b03d1931e0c35ece339842",
+    "web/daily-route.js": "e96dec7c00535e2e516328510f43d640506c47c17406e72f7380fb649fd13d91",
+    "web/live-connection.js": "e927c59985f8ed13b93fdfd424c56e54c6aad261336f176bf2a7be4e31897483",
+    "web/navigation.js": "b679eddc11368cb43249330d7ece41ebfe430de721e7657cb1781c0d42593030",
+    "web/map-collision.js": "551a13779b153e5e5f6120a8ff93d7b2c469ca7524dcd2a2dcb1ced0a7470258",
+    "gateway/standalone.py": "58ecf0fe567f82ad5878d0e072e7890a8be9452164845367db9641fd15dbfdc6"
+  }
+}

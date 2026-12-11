@@ -1,0 +1,44 @@
+--- a/web/world-player.js
++++ b/web/world-player.js
+@@ -333,6 +333,9 @@
+ }
+ function liveEvent(e){
+  if(e.epoch!==undefined&&e.epoch!==live.epoch||e.stream!==undefined&&e.stream!==live.generation)return;
++ const previousPaintBatch=liveEvent.paintBatch,batch={dirty:false};
++ liveEvent.paintBatch=batch;
++ try{
+  if(e.type==='battle_feedback'){
+   if(live.ready&&healContext?.world===liveWorld&&healContext.epoch===live.epoch&&healContext.generation===live.generation)window.battleFeedback?.event(e);
+   return;
+@@ -473,6 +476,10 @@
+  if(window.areaDamagePresentation)currentAreaDamageBindings();
+  if(window.petTargetPresentation||window.petFamilyPresentation)currentPetTargetBindings();
+  if(window.petPositivePresentation)currentPetPositiveBindings();
++ }finally{
++  liveEvent.paintBatch=previousPaintBatch;
++  if(batch.dirty)paintActionGroup();
++ }
+ }
+ live=new window.LiveConnection(hydrateLive,liveUpdate,networkStatus,liveEvent);
+ // Install one shared UI gate; transport retains no knowledge of individual panels.
+@@ -1109,10 +1116,19 @@
+  }
+ }
+ let actionPainting=false;
+-for(const ui of actionUIs)ui.paint=()=>{
++function paintActionGroup(){
+  if(actionPainting)return;
+  actionPainting=true;
+  try{for(const paint of actionPaints)paint();window.quickbarIntegration?.paint();window.inventoryDragUI?.paint();paintPetStatSource();paintDyeSource();paintReturnScrollSource();paintTargetSkillTitles()}finally{actionPainting=false}
++}
++for(const [index,ui] of actionUIs.entries())ui.paint=()=>{
++ if(actionPainting)return;
++ const batch=typeof liveEvent==='function'?liveEvent.paintBatch:null;
++ if(!batch)return paintActionGroup();
++ // Preserve this handler's synchronous qualification/preview checks. Only
++ // sibling fanout waits until this same liveEvent stack finishes its reducers.
++ batch.dirty=true;actionPainting=true;
++ try{return actionPaints[index]()}finally{actionPainting=false}
+ };
+ window.quickbarIntegration?.paint();window.inventoryDragUI?.paint();paintPetStatSource();paintDyeSource();paintReturnScrollSource();paintTargetSkillTitles();
+ function loop(time){if(last!==null&&!paused){accumulator+=Math.min(time-last,200);while(accumulator>=25){sim.tick(25);window.gameplay?.stepForest();for(const r of remoteActors.values())r.tick(25);lowFireball?.step25ms(currentLowFireballBinding());window.monsterStunPresentation?.targetCompletedCheck(currentStunBinding());window.areaStunPresentation?.targetCompletedCheck(currentAreaStunBindings());window.areaHealPresentation?.targetCompletedCheck(currentAreaHealBindings());window.areaDamagePresentation?.step25ms(currentAreaDamageBindings());window.ownerWeakenPresentation?.step25ms(currentWeakenBinding());window.ownerBindPresentation?.step25ms(currentBindBinding());window.ownerSnatcherPresentation?.step25ms(currentSnatcherBinding());window.ownerSpeedPresentation?.step25ms(currentSpeedBinding());window.ownerHastePresentation?.step25ms(currentHasteBinding());window.ownerShieldPresentation?.step25ms(currentShieldBinding());window.petTargetPresentation?.step25ms(currentPetTargetBindings());window.petFamilyPresentation?.step25ms(currentPetTargetBindings());window.petPositivePresentation?.step25ms(currentPetPositiveBindings());accumulator-=25}}last=time;frames++;if(time-fpsStart>=1000){fps=Math.round(frames*1000/(time-fpsStart));frames=0;fpsStart=time}render();recordWalkFrame();requestAnimationFrame(loop)}
