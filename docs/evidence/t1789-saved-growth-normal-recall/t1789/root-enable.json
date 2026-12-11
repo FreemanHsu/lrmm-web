@@ -1,0 +1,6 @@
+{
+  "prior_sha256": "682dec5ce486d5b25b7b34337178a3efc7617fcc4a8cdb5cbde7c53b95e2bbcd",
+  "enabled_sha256": "21d028fbbd360c5075e0ab694534526125dc92f2a9efeab5c33f779a00efe298",
+  "scope": "Existing one recall after fixed997 strict saved proof; no attack or summon",
+  "only_change": "Top-level ROOT_REVIEWED False to True"
+}

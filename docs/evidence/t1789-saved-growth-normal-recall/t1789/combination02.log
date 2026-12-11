@@ -1,0 +1,11 @@
+test_damage_identity_or_already_started_stop (__main__.Tests.test_damage_identity_or_already_started_stop) ... ok
+test_equal_full_HP_metadata_change_is_not_a_monotone_refresh (__main__.Tests.test_equal_full_HP_metadata_change_is_not_a_monotone_refresh) ... ok
+test_natural_BD_then_unique_recall (__main__.Tests.test_natural_BD_then_unique_recall) ... ok
+test_no_new_BD_stops_in_existing_eight_second_window (__main__.Tests.test_no_new_BD_stops_in_existing_eight_second_window) ... ok
+test_reject_unproved_initial182_and_bad_HTTP_binding (__main__.Tests.test_reject_unproved_initial182_and_bad_HTTP_binding) ... ok
+test_strict210_62_wait_new211_then_unique_recall (__main__.Tests.test_strict210_62_wait_new211_then_unique_recall) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 5.682s
+
+OK

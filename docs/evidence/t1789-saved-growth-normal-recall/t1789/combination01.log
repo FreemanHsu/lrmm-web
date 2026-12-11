@@ -1,0 +1,116 @@
+test_BD_between_full_check_and_ARM_refreshes_once (__main__.Tests.test_BD_between_full_check_and_ARM_refreshes_once) ... FAIL
+test_damage_identity_or_already_started_stop (__main__.Tests.test_damage_identity_or_already_started_stop) ... ok
+test_natural_BD_then_unique_recall (__main__.Tests.test_natural_BD_then_unique_recall) ... FAIL
+test_no_new_BD_stops_in_existing_eight_second_window (__main__.Tests.test_no_new_BD_stops_in_existing_eight_second_window) ... ok
+test_reject_unproved_initial182_and_bad_HTTP_binding (__main__.Tests.test_reject_unproved_initial182_and_bad_HTTP_binding) ... ok
+test_strict79_17_unique_recall (__main__.Tests.test_strict79_17_unique_recall) ... FAIL
+test_three_BD_races_stop_without_HTTP (__main__.Tests.test_three_BD_races_stop_without_HTTP) ... FAIL
+test_two_BD_races_then_exactly_one_HTTP (__main__.Tests.test_two_BD_races_then_exactly_one_HTTP) ... FAIL
+
+======================================================================
+FAIL: test_BD_between_full_check_and_ARM_refreshes_once (__main__.Tests.test_BD_between_full_check_and_ARM_refreshes_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1789/root_combination.py", line 167, in test_BD_between_full_check_and_ARM_refreshes_once
+    result=run_case(updates=1);(D/'one-unsent-refresh.json').write_text(json.dumps(result,indent=2)+'\n')
+  File "/Users/jun/Repos/lrmm-web/var/t1789/root_combination.py", line 150, in run_case
+    result=flow.run_growth_once(owned,hooks=owned.hooks,enabled=True,prepared_active=True,cycle_index=0,map_id='023',recall_only=True)
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_once.py", line 378, in run_growth_once
+    recalled=pet_action('recall',before)
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_once.py", line 290, in pet_action
+    return pet_action_attempt(kind,before)
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_once.py", line 277, in pet_action_attempt
+    reply=x.click(selector,path,expected,fresh=True)
+  File "/Users/jun/Repos/lrmm-web/var/t1789/root_combination.py", line 128, in click
+    flow.recheck_unsent_recall(self,self.state(),expected)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_once.py", line 50, in recheck_unsent_recall
+    require(strict_equal(old['stats'][:10]+old['stats'][12:],source['stats'][:10]+source['stats'][12:])
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and all(a<=b for a,b in zip(old['stats'][10:12],source['stats'][10:12]))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+            and source['projection_revision']>old['projection_revision'],
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            'Only monotone HP/MP with a new projection can refresh')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Only monotone HP/MP with a new projection can refresh
+
+======================================================================
+FAIL: test_natural_BD_then_unique_recall (__main__.Tests.test_natural_BD_then_unique_recall)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1789/root_combination.py", line 179, in test_natural_BD_then_unique_recall
+    result=run_case(natural=True);(D/'root-synthetic81.json').write_text(json.dumps(result,indent=2)+'\n')
+  File "/Users/jun/Repos/lrmm-web/var/t1789/root_combination.py", line 147, in run_case
+    entryproof=owned.assets.observe(fixture.s,fixture.rows)
+  File "root growth_hooks only", line 266, in observe
+  File "/Users/jun/Repos/lrmm-web/var/t1788/entry_after_fresh.py", line 43, in entry_after_fresh
+    require(before<=v['value']<=stats[i+2],'Natural active HP/MP cannot decrease or overflow')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Natural active HP/MP cannot decrease or overflow
+
+======================================================================
+FAIL: test_strict79_17_unique_recall (__main__.Tests.test_strict79_17_unique_recall)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1789/root_combination.py", line 177, in test_strict79_17_unique_recall
+    result=run_case();(D/'root-synthetic79.json').write_text(json.dumps(result,indent=2)+'\n')
+  File "/Users/jun/Repos/lrmm-web/var/t1789/root_combination.py", line 155, in run_case
+    assert fixture.s['world']['pets']['1:1']['experience']=='102369'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+======================================================================
+FAIL: test_three_BD_races_stop_without_HTTP (__main__.Tests.test_three_BD_races_stop_without_HTTP)
+----------------------------------------------------------------------
+AssertionError: Only monotone HP/MP with a new projection can refresh
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1789/root_combination.py", line 171, in test_three_BD_races_stop_without_HTTP
+    with self.assertRaisesRegex(AssertionError,'three unsent preparations'):run_case(updates=3)
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "three unsent preparations" does not match "Only monotone HP/MP with a new projection can refresh"
+
+======================================================================
+FAIL: test_two_BD_races_then_exactly_one_HTTP (__main__.Tests.test_two_BD_races_then_exactly_one_HTTP)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1789/root_combination.py", line 169, in test_two_BD_races_then_exactly_one_HTTP
+    run_case(updates=2)
+    ~~~~~~~~^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/var/t1789/root_combination.py", line 150, in run_case
+    result=flow.run_growth_once(owned,hooks=owned.hooks,enabled=True,prepared_active=True,cycle_index=0,map_id='023',recall_only=True)
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_once.py", line 378, in run_growth_once
+    recalled=pet_action('recall',before)
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_once.py", line 290, in pet_action
+    return pet_action_attempt(kind,before)
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_once.py", line 277, in pet_action_attempt
+    reply=x.click(selector,path,expected,fresh=True)
+  File "/Users/jun/Repos/lrmm-web/var/t1789/root_combination.py", line 128, in click
+    flow.recheck_unsent_recall(self,self.state(),expected)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_once.py", line 50, in recheck_unsent_recall
+    require(strict_equal(old['stats'][:10]+old['stats'][12:],source['stats'][:10]+source['stats'][12:])
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and all(a<=b for a,b in zip(old['stats'][10:12],source['stats'][10:12]))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+            and source['projection_revision']>old['projection_revision'],
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            'Only monotone HP/MP with a new projection can refresh')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Only monotone HP/MP with a new projection can refresh
+
+----------------------------------------------------------------------
+Ran 8 tests in 6.162s
+
+FAILED (failures=5)
