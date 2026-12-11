@@ -1,0 +1,28 @@
+{
+  "task": "T1796",
+  "phase": "test-only-frozen-fixture-isolation",
+  "synthetic_offline_only": true,
+  "network_or_browser": false,
+  "timestamp": "2026-12-11T17:19:27.382662+08:00",
+  "head_before": "ae23e38a2f92dd3774b39321f275ae7ab64642e4",
+  "head_after": "ae23e38a2f92dd3774b39321f275ae7ab64642e4",
+  "tests_run": 1,
+  "failures": 0,
+  "errors": 0,
+  "passed": true,
+  "real_head_reads": 0,
+  "real_source_reads": 0,
+  "command": "PYTHONPATH=tests/unit .venv/bin/python -B -m unittest test_core_revive_return_live_driver.DriverTests.test_preflight_fresh_epoch_and_lease_bind_without_guessing_assets -v",
+  "exact_command_result": "1 test passed; exit 0",
+  "guarded_command": ".venv/bin/python -B instrumented unittest with real d.head/d.hashes reads forbidden",
+  "output": "test_preflight_fresh_epoch_and_lease_bind_without_guessing_assets (test_core_revive_return_live_driver.DriverTests.test_preflight_fresh_epoch_and_lease_bind_without_guessing_assets) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.182s\n\nOK\n",
+  "modified_code_files": [
+    "tests/unit/test_core_revive_return_live_driver.py"
+  ],
+  "sha256": {
+    "tests/unit/test_core_revive_return_live_driver.py": "ba10ee6643a53dc574d80a459e272f3e934f9329d324f940166b7f522603ce62",
+    "tests/browser/test_core_revive_return_live.py": "68d0d85d190a8d59542b2ee8234c8839e9089ca7ce4adee70f846217595dc61c"
+  },
+  "original_failure_log_unchanged": true,
+  "original_failure_log_sha256": "852f5c9f243964dab795a07c3d7521208b81b145554d152c1e32494f4549c9eb"
+}

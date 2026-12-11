@@ -1,0 +1,204 @@
+/* Six evidenced ordinary exits. Pure planning only: no UI, timers or transport. */
+(function(root){
+'use strict';
+const N=typeof module==='object'&&module.exports?require('./navigation.js'):root.WorldNavigation;
+const C=typeof module==='object'&&module.exports?require('./map-collision.js'):root.MapCollision;
+const integer=(v,lo=0,hi=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=lo&&v<=hi;
+const point=p=>p&&integer(p.x,0,255)&&integer(p.y,0,255);
+const pair=p=>Array.isArray(p)&&p.length===2&&p.every(v=>integer(v,0,255));
+const same=(a,b)=>a.x===b.x&&a.y===b.y;
+const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const inBox=(p,b)=>p.x>=b[0]&&p.x<=b[1]&&p.y>=b[2]&&p.y<=b[3];
+const bytesEqual=(a,b)=>a?.length===b?.length&&a.every((v,i)=>v===b[i]);
+const chain=Object.freeze(['023','006','003','057']);
+// T924 original/configuration four gates; T560 original and actual057/003 pair.
+const rows={
+ '023:006':[104,[19,26,170,177],101,[224,229,181,193]],
+ '006:003':[103,[48,63,220,226],102,[70,77,33,36]],
+ '003:057':[103,[19,21,179,187],101,[173,177,81,89]],
+ '057:003':[101,[179,181,83,86],103,[22,26,178,186]],
+ '003:006':[102,[69,78,27,30],103,[50,62,215,219]],
+ '006:023':[101,[230,234,182,193],104,[28,35,168,177]]
+};
+function edge(map,destination){
+ const from=chain.indexOf(map),end=chain.indexOf(destination);
+ if(from<0||!['023','057'].includes(destination)||from===end)return null;
+ const to=chain[from+Math.sign(end-from)],[attr,bounds,arrivalLayer,arrival]=rows[map+':'+to];
+ return Object.freeze({from:map,to,destination,attr,bounds:Object.freeze([...bounds]),arrivalLayer,arrival:Object.freeze([...arrival])});
+}
+const canonical=e=>e&&equal(e,edge(e.from,e.destination));
+function read(frame,e){
+ if(!canonical(e)||!frame||!N||!C)return null;
+ const {live,world,data,nav,sim,collision}=frame,p=collision?.projection;
+ if(!live?.ready||!world||!data||!nav||!sim||live.collision?.status!=='active'||live.collision.current!==collision||
+    world.map!==e.from||data.map!==e.from||p?.map!==e.from||p.status!=='active'||p.epoch!==live.epoch||
+    !integer(live.epoch)||!integer(live.generation)||!integer(p.entry_generation,1)||!integer(p.revision)||
+    p.width!==256||p.height!==256||data.width!==256||data.height!==256||nav.width!==256||nav.height!==256||
+    !nav.collisionActive||!integer(nav.collisionRevision)||!C.resource(data)||p.map_sha256!==C.resource(data)||
+    p.schema!==1||p.profile!==C.PROFILE||p.scope!==C.SCOPE||p.complete!==false||typeof p.initial_list_observed!=='boolean'||
+    !(nav.flags instanceof Uint8Array)||nav.flags.length!==65536||!(collision.flags instanceof Uint8Array)||
+    !(collision.metadata instanceof Uint8Array)||collision.metadata.length!==131072||!bytesEqual(nav.flags,collision.flags)||
+    world.owner_motion_eligibility?.epoch!==live.epoch||world.owner_motion_eligibility.entry_generation!==p.entry_generation||
+    world.entry_generation!==undefined&&world.entry_generation!==p.entry_generation||
+    !integer(world.player?.hp,1,65535)||world.player.status===1||!integer(world.player.entity_id,0,8191)||
+    typeof world.player.name!=='string'||!world.player.name||!integer(world.player.type,0,255)||
+    live.pending?.size!==0||live.movingPost||world.combat?.target||Object.keys(world.pickup_pending||{}).length||
+    !Array.isArray(sim.pets)||!Array.isArray(sim.updates)||sim.updates.length)return null;
+ for(const key of ['inventory_operation','skill_operation','pet_operation','shop_operation']){
+  const op=world[key];if(op&&op.prior_session!==true&&!['confirmed','rejected'].includes(op.status))return null;
+ }
+ const actors=[sim.player,...sim.pets];
+ if(!Array.isArray(live.slots)||live.slots.length!==actors.length||new Set(live.slots).size!==actors.length||
+    live.ownerRevision===null||!integer(live.ownerRevision))return null;
+ const members=[];
+ for(const a of actors){
+  const m=live.motion?.get(a?.serverSlot),pet=a?.serverSlot?live.ownerPets?.['0:'+(a.serverSlot-1)]:null;
+  if(!a||!integer(a.serverSlot,0,3)||!live.slots.includes(a.serverSlot)||actors.filter(v=>v.serverSlot===a.serverSlot).length!==1||
+     !integer(a.generation)||!point(a.cell)||!point(a.target)||!Array.isArray(a.history)||!a.history.length||!a.history.every(point)||
+     a.action||a.segment||!Array.isArray(a.route)||a.route.length||!m||m.generation!==a.generation||
+     !integer(m.motion_revision)||!pair(m.cell)||!pair(m.target)||
+     pet&&(![0,1].includes(pet.variant)||pet.generation!==a.generation)||a.serverSlot&&!pet)return null;
+  members.push({actor:a,motion:m,pet,variant:a.serverSlot?pet.variant:0});
+ }
+ if(sim.player.serverSlot!==0)return null;
+ const metadata=new DataView(collision.metadata.buffer,collision.metadata.byteOffset,collision.metadata.byteLength);
+ const allowed=p=>point(p)&&(metadata.getUint16(2*(p.x*256+p.y),true)<100||
+    metadata.getUint16(2*(p.x*256+p.y),true)===e.attr&&inBox(p,e.bounds));
+ return {frame,members,allowed,metadata};
+}
+const actorState=a=>({slot:a.serverSlot,generation:a.generation,cell:a.cell,target:a.target,pos:a.pos,history:a.history,
+ action:a.action,route:a.route,segment:a.segment,motionRevision:a.motionRevision,budget:a.budget,deadline:a.deadline});
+const petState=p=>p?{generation:p.generation,resource:p.resource,variant:p.variant,status:p.status,hp:p.hp}:null;
+const CONTEXT=Symbol('daily-route-frame');
+function bind(r,e){
+ const f=r.frame,{live,world,data,nav,sim,collision}=f,p=collision.projection;
+ const stamp={epoch:live.epoch,generation:live.generation,entry:p.entry_generation,revision:p.revision,
+  navRevision:nav.collisionRevision,ownerRevision:live.ownerRevision,slots:JSON.stringify(live.slots),
+  player:JSON.stringify([world.player.name,world.player.type,world.player.entity_id,world.player.hp,world.player.status]),
+  projection:JSON.stringify(p),ownerMotion:JSON.stringify(world.owner_motion_eligibility)};
+ const refs={live,world,data,nav,sim,collision,projection:p,flags:nav.flags,collisionFlags:collision.flags,metadata:collision.metadata,player:world.player};
+ const flags=nav.flags.slice(),metadata=collision.metadata.slice();
+ const actors=r.members.map(m=>({actor:m.actor,motion:m.motion,pet:m.pet,
+  state:JSON.stringify(actorState(m.actor)),motionState:JSON.stringify(m.motion),petState:JSON.stringify(petState(m.pet))}));
+ const current=next=>{
+  const fresh=read(next,e);if(!fresh)return false;
+  const l=next.live,w=next.world,c=next.collision;
+  return Object.entries(refs).every(([k,v])=>(k==='projection'?c.projection:k==='flags'?next.nav.flags:
+   k==='collisionFlags'?c.flags:k==='metadata'?c.metadata:k==='player'?w.player:next[k])===v)&&
+   l.epoch===stamp.epoch&&l.generation===stamp.generation&&c.projection.entry_generation===stamp.entry&&
+   c.projection.revision===stamp.revision&&next.nav.collisionRevision===stamp.navRevision&&l.ownerRevision===stamp.ownerRevision&&
+   JSON.stringify(l.slots)===stamp.slots&&JSON.stringify([w.player.name,w.player.type,w.player.entity_id,w.player.hp,w.player.status])===stamp.player&&
+   JSON.stringify(c.projection)===stamp.projection&&JSON.stringify(w.owner_motion_eligibility)===stamp.ownerMotion&&
+   bytesEqual(next.nav.flags,flags)&&bytesEqual(c.flags,flags)&&bytesEqual(c.metadata,metadata)&&actors.length===fresh.members.length&&
+   actors.every((old,i)=>{const m=fresh.members[i];return old.actor===m.actor&&old.motion===m.motion&&old.pet===m.pet&&
+    old.state===JSON.stringify(actorState(m.actor))&&old.motionState===JSON.stringify(m.motion)&&old.petState===JSON.stringify(petState(m.pet))});
+ };
+ return Object.freeze({[CONTEXT]:true,...refs,epoch:stamp.epoch,generation:stamp.generation,entry_generation:stamp.entry,
+  collisionRevision:stamp.revision,actors:Object.freeze(actors.map(m=>Object.freeze({actor:m.actor,motion:m.motion,pet:m.pet}))),current});
+}
+function nativePlan(r,goal){
+ const {nav,sim}=r.frame;
+ const pets=sim.pets.map(a=>({...a,variant:r.members.find(m=>m.actor===a).variant}));
+ return N.planPartyMove(nav,sim.player,pets,goal,{route:'native',maxSteps:8,maxNativeSteps:9});
+}
+function pathsValid(r,p){
+ if(!p||p.status!=='ok'||!point(p.target)||!Array.isArray(p.path)||p.path.length<2||p.path.length>10||
+    !p.path.every(r.allowed)||!Array.isArray(p.actors)||!Array.isArray(p.targets))return false;
+ const active=r.members.filter(m=>!m.actor.serverSlot||m.variant===0);
+ if(p.actors.length!==active.length||new Set(p.actors.map(a=>a.slot)).size!==active.length)return false;
+ for(const expected of active){
+  const a=p.actors.find(a=>a.slot===expected.actor.serverSlot);
+  if(!a||a.generation!==expected.actor.generation||!pair(a.target))return false;
+  const to={x:a.target[0],y:a.target[1]},channel=a.slot?1:0;
+  const local=r.frame.nav.findNative(expected.actor.cell,to,channel);
+  const reported=r.frame.nav.findNative({x:expected.motion.cell[0],y:expected.motion.cell[1]},to,channel);
+  if(local.status!=='ok'||reported.status!=='ok'||local.path.length>17||reported.path.length>49||
+     !local.path.every(r.allowed)||!reported.path.every(r.allowed))return false;
+ }
+ const owner=p.actors.find(a=>a.slot===0);
+ return owner&&owner.target[0]===p.target.x&&owner.target[1]===p.target.y;
+}
+function checked(r,e,goal,remaining){
+ let p=nativePlan(r,goal);
+ if(!pathsValid(r,p))return null;
+ // Root dispatches the returned next target with these same native limits.
+ goal={...p.target};p=nativePlan(r,goal);
+ if(!pathsValid(r,p)||!same(p.target,goal))return null;
+ return Object.freeze({status:'ok',goal:Object.freeze(goal),edge:e,context:bind(r,e),
+  actors:Object.freeze(p.actors.map(a=>Object.freeze({...a,target:Object.freeze([...a.target])}))),
+  targets:Object.freeze(p.targets.map(a=>Object.freeze([...a]))),remaining});
+}
+function plan(frame,e){
+ try{
+  const r=read(frame,e);if(!r)return {status:'unavailable',reason:'current-frame'};
+  const {nav,sim}=frame,from=sim.player.cell;
+  if(inBox(from,e.bounds)&&r.metadata.getUint16(2*(from.x*256+from.y),true)===e.attr)return {status:'at-exit',edge:e};
+  const safe=new N.Navigation(256,256,nav.flags);
+  for(let x=0;x<256;x++)for(let y=0;y<256;y++)if(!r.allowed({x,y}))safe.flags[x*256+y]|=7;
+  const routes=[];
+  for(let x=e.bounds[0];x<=e.bounds[1];x++)for(let y=e.bounds[2];y<=e.bounds[3];y++){
+   const g={x,y};if(r.metadata.getUint16(2*(x*256+y),true)!==e.attr||!safe.walkable(g))continue;
+   const path=safe.find(from,g);if(path.status==='ok'&&path.path.length>1)routes.push(path);
+  }
+  const cost=path=>path.slice(1).reduce((n,b,i)=>n+Math.hypot(b.x-path[i].x,b.y-path[i].y),0);
+  routes.forEach(route=>{route.cost=cost(route.path)});
+  routes.sort((a,b)=>a.cost-b.cost);
+  if(!routes.length)return {status:'no-route',reason:'no-current-gate-path',edge:e};
+  const before=routes[0].cost,remainingCache=new Map();
+  const progress=p=>{
+   if(!p)return null;
+   const key=p.goal.x+','+p.goal.y;
+   if(!remainingCache.has(key)){
+    let remaining=Infinity;
+    for(const route of routes){
+     const next=safe.find(p.goal,route.path.at(-1));
+     if(next.status==='ok')remaining=Math.min(remaining,cost(next.path));
+     // A path to ANY legal gate cheaper than the current minimum proves that
+     // the actual native target strictly decreases the minimum gate distance.
+     if(remaining<before-1e-6)break;
+    }
+    remainingCache.set(key,remaining);
+   }
+   const remaining=remainingCache.get(key);
+   return remaining<before-1e-6?Object.freeze({...p,remaining,previousRemaining:before}):null;
+  };
+  // Many gate paths share their first eight cells. This frame is immutable
+  // throughout this synchronous call, so repeated candidates need one proof.
+  const candidateCache=new Map(),candidate=goal=>{
+   const key=goal.x+','+goal.y;
+   if(!candidateCache.has(key))candidateCache.set(key,progress(checked(r,e,goal,null)));
+   return candidateCache.get(key);
+  };
+  for(const route of routes)for(let i=Math.min(8,route.path.length-1);i>0;i--){
+   const p=candidate(route.path[i]);if(p)return p;
+  }
+  // Existing T944 eight-neighbour progress fallback; no hypothetical position bridge.
+  const alternatives=[];
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+   if(!dx&&!dy)continue;
+   const goal={x:from.x+dx,y:from.y+dy};if(!r.allowed(goal)||!safe.walkable(goal))continue;
+   const p=candidate(goal);if(!p||!same(p.goal,goal))continue;
+   alternatives.push({p,remaining:p.remaining});
+  }
+  alternatives.sort((a,b)=>a.remaining-b.remaining||a.p.goal.x-b.p.goal.x||a.p.goal.y-b.p.goal.y);
+  return alternatives.length?alternatives[0].p:{status:'no-route',reason:'native-segment-unavailable',edge:e};
+ }catch(_){return {status:'unavailable',reason:'invalid-frame'}}
+}
+function valid(frame,p,actualPlan){
+ try{
+  if(p?.status!=='ok'||p.context?.[CONTEXT]!==true||!canonical(p.edge)||!p.context.current(frame))return false;
+  const r=read(frame,p.edge);
+  if(!r||!pathsValid(r,actualPlan)||!same(actualPlan.target,p.goal))return false;
+  const sorted=a=>[...a].sort((a,b)=>a.slot-b.slot);
+  // planMove may order targets by live.slots; actor mapping owns the comparison.
+  if(!equal(sorted(actualPlan.actors),sorted(p.actors)))return false;
+  if(actualPlan.targets.length!==frame.live.slots.length)return false;
+  return frame.live.slots.every((slot,i)=>{
+   const a=actualPlan.actors.find(a=>a.slot===slot),m=r.members.find(m=>m.actor.serverSlot===slot);
+   return pair(actualPlan.targets[i])&&equal(actualPlan.targets[i],a?a.target:[m.actor.cell.x,m.actor.cell.y]);
+  });
+ }catch(_){return false}
+}
+const api=Object.freeze({edge,plan,valid});
+if(typeof module==='object'&&module.exports)module.exports=api;else root.DailyRoute=api;
+})(typeof window==='object'?window:globalThis);

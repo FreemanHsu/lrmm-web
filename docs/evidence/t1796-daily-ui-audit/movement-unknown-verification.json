@@ -1,0 +1,85 @@
+{
+  "task": "T1796",
+  "phase": "root-authorized-movement-unknown-transport-guard",
+  "timestamp": "2026-12-11T17:41:31.408451+08:00",
+  "synthetic_only": true,
+  "real_network_or_browser": false,
+  "service_operations": false,
+  "git_commit": false,
+  "changed_files": [
+    "web/live-connection.js",
+    "tests/js/test_movement_unknown.js"
+  ],
+  "sha256": {
+    "web/live-connection.js": "e927c59985f8ed13b93fdfd424c56e54c6aad261336f176bf2a7be4e31897483",
+    "tests/js/test_movement_unknown.js": "2ddbc3014d81a26ff0371a4cb3aeb8f98c11daa966623876c9ee0b2cc6725d79"
+  },
+  "log": "docs/evidence/t1796-daily-ui-audit/movement-unknown-verification.log",
+  "log_sha256": "3ce7454fc5ea71a0abc5a74ed33cd25dac4bdce1da66b2ceec837112c9df25f5",
+  "checks": [
+    {
+      "command": "node tests/js/test_movement_unknown.js",
+      "exit_code": 0
+    },
+    {
+      "command": "node tests/js/test_live_connection.js",
+      "exit_code": 0
+    },
+    {
+      "command": "node tests/js/test_owner_move_transport.js",
+      "exit_code": 0
+    },
+    {
+      "command": "node tests/js/test_selected_member_movement.js",
+      "exit_code": 0
+    },
+    {
+      "command": "node tests/js/test_subset_move_transport.js",
+      "exit_code": 0
+    },
+    {
+      "command": "node tests/js/test_party_navigation.js",
+      "exit_code": 0
+    },
+    {
+      "command": "node tests/js/test_hard_reload_resume.js",
+      "exit_code": 0
+    },
+    {
+      "command": "node tests/js/test_daily_walk.js",
+      "exit_code": 0
+    },
+    {
+      "command": "node tests/js/test_daily_combat_safety.js",
+      "exit_code": 0
+    },
+    {
+      "command": "node tests/js/test_combat_approach.js",
+      "exit_code": 0
+    },
+    {
+      "command": "node tests/js/test_character_selection_transport.js",
+      "exit_code": 0
+    },
+    {
+      "command": "node tests/js/test_move_ui_notification.js",
+      "exit_code": 0
+    }
+  ],
+  "dedicated_groups": 24,
+  "old_tests_modified": [],
+  "initial_dedicated_failure": {
+    "case": "new epoch before old HTTP completion",
+    "failure": "new move was blocked by old movingPost despite new epoch marker retirement",
+    "fix": "after successful current new-epoch hydration retire only the old-epoch movingPost token; token equality protects new moves from late finalizers"
+  },
+  "http_success_contract": {
+    "legacy_move": "request_id safe integer; epoch not required by bridge.py",
+    "standalone_move_and_actor": "request_id safe integer and matching epoch",
+    "move_members": "matching request_id/epoch, complete written_slots equal selected order, unique waiting_slots subset, atomic false"
+  },
+  "http_error_contract": "movement/attack/stop non-2xx cannot prove no socket write; no serverRejected classification. Other endpoints keep previous error classification. beforePost and serialization remain local and run before movement marker.",
+  "public_api": "movementUncertain: null or {epoch}, includes active fetch wait and unresolved result; movementRecoveryMessage() gives normal logout/relogin guidance",
+  "persistence": "sessionStorage epoch only, before fetch; same-epoch snapshot/close/reload never retires unknown; known movement success or valid hydrated different epoch may clear; late old callbacks cannot clear newer marker; partial-write SSE creates a distinct marker that late HTTP success cannot erase",
+  "preserved": "pending/wire75/76 progress, request IDs, beforePost callback, economic endpoint logic, normal logout/read-only/resync/recovery"
+}

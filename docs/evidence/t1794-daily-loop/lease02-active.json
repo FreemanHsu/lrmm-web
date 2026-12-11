@@ -1,0 +1,24 @@
+{
+  "owner": "root",
+  "status": "active",
+  "character": "1707120702",
+  "slot": 2,
+  "purpose": "Normal-page daily cycle: fresh saved recall check, ordinary208/current197 combat, actual pickup, town supplies and return; no old operation replay",
+  "gateway_pid": 87520,
+  "gateway_lstart": "Fri Dec 11 17:08:44 2026",
+  "before_offline_epoch": 1005,
+  "issued_at_utc": "2026-12-11T09:09:25.297690+00:00",
+  "limits": {
+    "initial_combat_kills": 3,
+    "max_session_kills": 6,
+    "pet_resource": 208,
+    "monster_resource": 197,
+    "purchase_units_max": 20,
+    "purchase_gp_max": 100000,
+    "skill_learning": 0,
+    "allocation": 0,
+    "server_writes": 0
+  },
+  "expected_end": "Normal own logout after bounded gameplay, or immediately after unresolved write/identity mismatch; release with asset ledger",
+  "baseline": "fresh state required; historical recall01 only comparison"
+}

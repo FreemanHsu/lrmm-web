@@ -1,0 +1,87 @@
+$ node tests/js/test_ordinary_pickup_ui.js
+exit=0
+Ordinary pickup UI: UUID/expected, generation-bound approach, position proof, shared lock, receipts, old context, cancellation, unknown refresh and 16 restored-receipt groups passed (synthetic only)
+
+$ node tests/js/test_core_ui.js
+exit=0
+Core UI: snapshot/capacity, generation-safe approach, UUID/expected, authoritative pets, event order, stale HTTP/epoch, cancellation and plain-text rendering passed
+
+$ node tests/js/test_daily_combat_safety.js
+exit=0
+PASS removed active target clears combat despite inspecting another target
+PASS removed inspected target cannot clear another active target
+PASS removal does not manufacture death or alter unrelated health
+PASS unknown HTTP blocks second normal attack and stop until new epoch
+PASS target reselection and event hints never release unknown HTTP lock
+PASS known rejection permits deliberate retry without resubmitting automatically
+PASS local pre-dispatch gate failure does not create an unknown lock
+PASS second-member unknown retains first send and prevents later member
+PASS known later rejection permits explicit stop of earlier sent member
+PASS stop during first pending request cancels future members, not the submitted one
+PASS cancel then unknown result sends neither later attack nor blind stop
+PASS cancel does not bypass unrelated busy operation gate
+PASS phase clear and same-epoch snapshot keep unknown without replay
+PASS same-epoch snapshot before pending success cannot release lock early
+PASS same-epoch snapshot before pending unknown cannot release lock early
+PASS new epoch snapshot retires old pending flight; old error cannot lock new UI
+PASS new-epoch snapshot allows a new explicit selection and request
+PASS minimal epoch marker is written before dispatch and cleared on explicit sent
+PASS explicit HTTP rejection clears marker, malformed success keeps it
+PASS hard reload reads same-epoch pending marker and cannot resend
+PASS unknown fetch may precede delayed gateway write; repeated same-epoch reads stay locked
+PASS unavailable storage retains page lock and warns before reload
+PASS unavailable storage retains page lock and warns before reload
+PASS late old success cannot erase a newer epoch pending marker or unlock its unknown
+Daily combat safety: 24 synthetic groups passed; zero real network
+
+$ node tests/js/test_attack_members_ui.js
+exit=0
+ok members owner=true pets=false
+ok members owner=true pets=true
+ok members owner=false pets=true
+ok members owner=false pets=false
+ok pet-only sparse slot, no owner POST
+ok no active living pets has clear feedback and zero POST
+ok unknown generation cannot reuse legacy pet slot
+ok epoch during await stops remaining members
+ok stream during await stops remaining members
+ok ready during await stops remaining members
+ok world during await stops remaining members
+ok selection during await stops remaining members
+ok operation cancellation during await stops remaining members
+ok target removed during await stops remaining members
+ok target resource during await stops remaining members
+ok target entry generation during await stops remaining members
+ok target kind during await stops remaining members
+ok target death HP during await stops remaining members
+ok target death status during await stops remaining members
+ok owner death HP during await stops remaining members
+ok owner death status during await stops remaining members
+ok owner identity during await stops remaining members
+ok first pet replaced during await stops remaining members
+ok last pet replaced during await stops remaining members
+ok pet removed during await stops remaining members
+ok pet death HP during await stops remaining members
+ok pet death status during await stops remaining members
+ok pet resource during await stops remaining members
+ok pet moved storage during await stops remaining members
+ok pet slot mismatch during await stops remaining members
+ok owner checkbox during await stops remaining members
+ok pets checkbox during await stops remaining members
+ok already-sent pet death stops later pet-only members
+ok pet-only owner death also cancels remaining members
+ok same target and pet generation ordinary HP updates continue
+ok new pet cannot join a captured member batch
+ok toggle off then back still cancels captured batch
+ok target removal and same-key reselect cannot resume old batch
+ok HTTP failure surfaces without retry or later member POST
+ok late response after resync cannot write new UI or clear new busy
+T617 attack member UI: 40 scenarios passed
+
+$ node tests/js/test_inventory_ui.js
+exit=0
+Inventory UI: stale HTTP pending/error isolation and server-message routing passed
+
+$ node tests/js/test_combat_approach.js
+exit=0
+combat approach: bounded native segment, identity races, no retry/attack, movement and uncertain-result locks passed

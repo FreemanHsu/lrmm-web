@@ -1,0 +1,18 @@
+{
+  "scope": "final strict-progress delivery; five synthetic owner-only directions reach gate, 003 to 006 safely no-route; no real ACK or transition",
+  "sha256": {
+    "web/daily-route.js": "232845c725cff59d992c6daed7dacb64a57ca04e480216080933873a79f8ee5d",
+    "tests/js/test_daily_route.js": "3c333194f886bf3c16d02f0fe3fbec4924732bc57208a63c5fdbc8e57bcb4340",
+    "docs/evidence/t1797-daily-supply-route/full-route-audit-review.md": "0680f19d5571f308cca8716511c77460d2c4a56f250a5a9cf4969cf8b60535ec",
+    "docs/evidence/t1797-daily-supply-route/full-route-audit.js": "014b7de6e94c39dffc22fcc95e320521e0292d255fd3a2d36991a2f0c9b07651",
+    "docs/evidence/t1797-daily-supply-route/full-route-audit.json": "ef1a4a013de1d0f4833560ffabc4a6bb142f4d57837b1a0e50289a03f205e626",
+    "docs/evidence/t1797-daily-supply-route/full-route-progress-audit.json": "02ce9e25e8c278076c1c06d02132f07945f0d56fe894b01c89b4312fe47ee53d",
+    "docs/evidence/t1797-daily-supply-route/full-route-cost-audit.js": "f0b5cf9d4b9e7a8879751b31f90b84ea452adb41f327af7d502b4a8e7cb5c689",
+    "docs/evidence/t1797-daily-supply-route/full-route-cost-audit.json": "e9a4e55c5fdfb2a39bf446f2314419dc1df5938c94d2c073dcaf7d322a804ceb",
+    "docs/evidence/t1797-daily-supply-route/stopped-route-candidates.js": "ab0d43c287fe0d3bc35cfb4ba3657fb44c9a607b27a1f20e31f541279ca02267",
+    "docs/evidence/t1797-daily-supply-route/stopped-route-candidates.json": "425aec377d99e1d9e6a67c17d4a07c18ed7903e3afc03bc9173ad9bf8817b396",
+    "docs/evidence/t1797-daily-supply-route/historical-003-corridor.json": "855a6ac8f7113f4685d00a85c264d7b79d2d3c55a58d731bdbd8d4f4d85a1985",
+    "docs/evidence/t1797-daily-supply-route/daily-route-progress-test.log": "f15997615cf81e563c54657a58520df37066448702bc0ea8d3dc1c3fea749d0d",
+    "docs/evidence/t1797-daily-supply-route/daily-route-progress-party-test.log": "2d36039143ffcb412d8d1e348abaf9ec6f6b7a0b9d683bd45d91891caa1322b7"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "task": "T1796",
+  "phase": "root-authorized-pickup-receipt-presentation-fix",
+  "timestamp": "2026-12-11T17:25:11.298075+08:00",
+  "synthetic_only": true,
+  "real_server": false,
+  "service_operations": false,
+  "git_commit": false,
+  "changed_files": [
+    "web/gameplay-ui.js",
+    "tests/js/test_ordinary_pickup_ui.js"
+  ],
+  "sha256": {
+    "web/gameplay-ui.js": "aaee5be78ed2cc8c0ac288d9ce4a6b29115d0ddcb284ad3740b32b3471b5d538",
+    "tests/js/test_ordinary_pickup_ui.js": "150fec7c549fb0be4cb9e43e42e2c9ef78e2824a9eddc024c7c731c879714c1b"
+  },
+  "test_log": "docs/evidence/t1796-daily-ui-audit/reload-pickup-receipt-fix.log",
+  "test_log_sha256": "c8b1e12c7394d7d0cf05cf65de0188a219f9f06419a315c82f2e805e433ae2d3",
+  "checks": [
+    {
+      "command": "node tests/js/test_ordinary_pickup_ui.js",
+      "exit_code": 0
+    },
+    {
+      "command": "node tests/js/test_core_ui.js",
+      "exit_code": 0
+    },
+    {
+      "command": "node tests/js/test_daily_combat_safety.js",
+      "exit_code": 0
+    },
+    {
+      "command": "node tests/js/test_attack_members_ui.js",
+      "exit_code": 0
+    },
+    {
+      "command": "node tests/js/test_inventory_ui.js",
+      "exit_code": 0
+    },
+    {
+      "command": "node tests/js/test_combat_approach.js",
+      "exit_code": 0
+    }
+  ],
+  "new_restored_receipt_groups": 16,
+  "preserved": [
+    "gateway operation and prior_session fields",
+    "pending/conflict/unconfirmed locks",
+    "attack uncertainty/sessionStorage protections",
+    "combatApproachUI.paint hook"
+  ],
+  "behavior": "Only local request_id+epoch+world ownership uses current pickup wording. sync clears local ownership. Initial snapshot and later unowned receipts show recovered-record wording in both statuses; no request replay."
+}

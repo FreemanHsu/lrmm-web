@@ -77,3 +77,8 @@ T1792/T1793是暂停前生成的**禁用离线候选**，没有runtime/租约/�
 旧执行租约和PID只是历史证据，永不复用。恢复先核Git/进程来源/使用者/加载源缓存/离线和最新角色前像，再建立新有限租约；原active文件为不可改历史，released配对记录才表示已释放。根assets-manifest与共享缓存一致性不可省略。
 
 证据清理须先核已停用、集成/补丁等价和独有成果保全；保留main/集成/用户分支、原失败/原包/源指纹、verified bundle与映射。不强制重置、不推送发布。此次没有删运行进程或未完成候选，完整保全见[阶段记录](evidence/stage-pause-20261211/README.md)。
+
+
+### T1794 日常步行入口（实服待验收）
+
+`DailyRoute.edge/plan/valid`仅做023—006—003—057六条已证普通出口的fresh帧纯规划，不能发包。正常页面经同一`walkBoundedDestination`与`command`发送，每段native≤9步、候选前进≤8步；`command`内部可选validatePlan在trackPartyMove前拒绝漂移。停止/切图/连接变化不会续发或回放路段。新图必须正常同步后再次点击。边界、原据及离线检查见T1797 walking-navigation-proposal与T1794任务。

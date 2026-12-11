@@ -124,6 +124,16 @@ const settle=()=>new Promise(setImmediate);
   assert.deepEqual(h.sent[0].body.actors,plan.actors);
   assert.deepEqual(plan.actors.map(a=>a.slot),[3,0]);
  }
+ // The internal route guard checks the plan produced at the real send boundary.
+ {
+  const h=harness();let inspected=0;
+  const refused=h.ctx.command(goal,{},null,plan=>{inspected++;assert.equal(plan.status,'ok');return false});
+  assert.equal(refused.status,'invalidated');assert.equal(inspected,1);assert.equal(h.sent.length,0);
+ }
+ {
+  const h=harness();h.live.movementUncertain={epoch:341};h.live.movementRecoveryMessage=()=> '移动结果待核对；不会重发';
+  assert.equal(h.ctx.command(goal).status,'unconfirmed');assert.equal(h.sent.length,0);assert.match(h.elements.get('status').textContent,/待核对/);
+ }
  // Execute the actual travel loop. An authoritative unexpected stop must end it
  // after one command, even when all four local actors look idle at safe targets.
  {
@@ -132,8 +142,8 @@ const settle=()=>new Promise(setImmediate);
    now+=100;applyPlan(h.sim,h.ctx.activePartyMove.plan);h.live.pending.clear();
    h.live.motion.set(2,{generation:2,motion_revision:2,cell:[175,126],target:[175,126]});fn();
   }});
-  vm.runInContext(source.slice(source.indexOf('async function travelToTeleporter('),source.indexOf("el('live-coast').onclick")),h.ctx);
-  await assert.rejects(h.ctx.travelToTeleporter(true),/整队未到/);assert.equal(h.sent.length,1);
+  vm.runInContext(source.slice(source.indexOf('async function walkBoundedDestination('),source.indexOf('let dailyWalking=')),h.ctx);
+  await assert.rejects(h.ctx.travelToTeleporter(true),/本段未到/);assert.equal(h.sent.length,1);
  }
  console.log('Party navigation: archived fifth segment, two-part arrival, native channels, all sparse subsets/variant1, production preview/body, cancellation/context changes and stopped travel passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

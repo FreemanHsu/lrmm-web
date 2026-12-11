@@ -109,7 +109,7 @@ function waiting(f){const gate=deferred();f.live.post=async(url,data)=>{f.calls.
   const f=fixture();f.live.post=async(url,data)=>{assert.deepEqual([...f.sessionStorage.values],[[marker,'7']]);f.calls.push({url,data:clone(data)});return {sent:true}};
   await f.$('battle-attack').onclick();assert.equal(f.calls.length,1);assert.equal(f.sessionStorage.getItem(marker),null);assert.equal(f.ui.attackUncertain,null);
  });
- await test('explicit HTTP rejection clears marker, malformed success keeps it',async()=>{
+ await test('explicit pre-send rejection clears marker, malformed success keeps it',async()=>{
   const f=fixture();f.live.post=async()=>{throw Object.assign(Error('rejected'),{serverRejected:true})};await f.$('battle-attack').onclick();assert.equal(f.sessionStorage.getItem(marker),null);
   f.live.post=async()=>({});await f.$('battle-attack').onclick();assert.equal(f.sessionStorage.getItem(marker),'7');assert.ok(f.ui.attackUncertain);assert.match(f.$('battle-status').textContent,/回执不完整/);
  });

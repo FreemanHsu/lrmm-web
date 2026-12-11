@@ -3,6 +3,10 @@
 'use strict';
 const phaseNames={offline:'已下线',login:'独立登录中',characters:'读取角色列表',selecting:'请选择要进入游戏的角色',entering:'同步入图状态',transitioning:'正在切图，等待服务器重新同步',online:'独立会话在线',reconnecting:'连接中断，正在重新登录',failed:'重试已停止，请检查测试服后重新登录'};
 const resumeKey='lrmm.resume.1707.v1';
+const movementKey='lrmm.movement-pending.1707.v1';
+const movementPaths=new Set(['/api/move','/api/move-actor','/api/move-members']);
+const writeMayHaveStarted=new Set([...movementPaths,'/api/attack','/api/stop']);
+const movementRecoveryPaths=new Set(['/api/logout','/api/characters/cancel','/api/resync','/api/login','/api/characters/select','/api/characters/templates']);
 const ownerError=()=>{throw Error('Invalid owner pet state')};
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const integer=(value,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(value)&&value>=min&&value<=max;
@@ -29,7 +33,26 @@ function ownerRoster(pets,motion){
  if(active.size)ownerError();
 }
 class LiveConnection {
- constructor(onState,onUpdate,onStatus,onEvent=()=>{}){Object.assign(this,{onState,onUpdate,onStatus,onEvent,source:null,ready:false,metrics:[],lastId:0,generation:0,offset:0,pending:new Set(),received:[],motion:new Map(),ownerRevision:null,ownerPets:{},epoch:0,slots:[],queue:Promise.resolve()});this.collision=root.MapCollision&&root.MAP_WORLDS?new root.MapCollision.Store(root.MAP_WORLDS):null}
+ constructor(onState,onUpdate,onStatus,onEvent=()=>{}){Object.assign(this,{onState,onUpdate,onStatus,onEvent,source:null,ready:false,metrics:[],lastId:0,generation:0,offset:0,pending:new Set(),received:[],motion:new Map(),ownerRevision:null,ownerPets:{},epoch:0,slots:[],queue:Promise.resolve()});this.collision=root.MapCollision&&root.MAP_WORLDS?new root.MapCollision.Store(root.MAP_WORLDS):null;this.movementStorageAvailable=true;this.movementUncertain=this.readMovementPending()}
+ movementRecoveryMessage(){return '移动结果待核对，同会话同步不会解除；请正常退出并重新登录。'+(this.movementStorageAvailable?'':'当前页面无法保存待核对标记，刷新前请先正常退出。')}
+ readMovementPending(){
+  try{if(!root.sessionStorage)throw Error('storage unavailable');const raw=root.sessionStorage.getItem(movementKey);if(raw!==null&&/^(0|[1-9][0-9]*)$/.test(raw)&&integer(Number(raw),0))return {epoch:Number(raw)}}
+  catch(_){this.movementStorageAvailable=false}
+  return null;
+ }
+ markMovementPending(epoch){
+  const marker={epoch};this.movementUncertain=marker;
+  try{if(!root.sessionStorage)throw Error('storage unavailable');root.sessionStorage.setItem(movementKey,String(epoch))}
+  catch(_){this.movementStorageAvailable=false}
+  return marker;
+ }
+ clearMovementPending(marker){
+  if(this.movementUncertain!==marker)return;
+  this.movementUncertain=null;
+  try{if(!root.sessionStorage)throw Error('storage unavailable');if(root.sessionStorage.getItem(movementKey)===String(marker.epoch))root.sessionStorage.removeItem(movementKey)}
+  catch(_){this.movementStorageAvailable=false}
+ }
+ requireMovementKnown(){if(this.movementUncertain)throw Error(this.movementRecoveryMessage())}
  // Only same-tab user intent survives reload; credentials and game state do not.
  resumeRequested(){try{return root.sessionStorage?.getItem(resumeKey)==='1'}catch(_){return false}}
  setResumeRequested(requested,generation=this.generation){
@@ -55,7 +78,31 @@ class LiveConnection {
   if(data.bridge_ms&&generation===this.generation&&valid())this.offset=data.bridge_ms-(begin+performance.now())/2;
   return data;
  }
- async post(path,data){this.beforePost?.(path,data);const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Bridge-Token':this.token},body:JSON.stringify(data)});const value=await r.json();if(!r.ok){const error=Error(value.error||'协议网关拒绝请求');error.serverRejected=true;throw error}return value}
+ async post(path,data){
+  if(this.movementUncertain&&!movementRecoveryPaths.has(path))this.requireMovementKnown();
+  this.beforePost?.(path,data);
+  const options={method:'POST',headers:{'Content-Type':'application/json','X-Bridge-Token':this.token},body:JSON.stringify(data)},moving=movementPaths.has(path);
+  if(moving&&!integer(data?.epoch,0))throw Error('无效移动会话');
+  // Local guards run before registration. HTTP errors can follow socket writes.
+  const marker=moving?this.markMovementPending(data.epoch):null,standalone=this.mode==='standalone';
+  if(marker&&!this.movementStorageAvailable)this.onStatus(this.movementRecoveryMessage());
+  try{
+   const r=await fetch(path,options),value=await r.json();
+   if(!r.ok){const error=Error(value.error||'协议网关拒绝请求');if(!writeMayHaveStarted.has(path))error.serverRejected=true;throw error}
+   if(moving){
+    if(!integer(value?.request_id,0)||standalone&&value.epoch!==data.epoch)throw Error('移动回执不完整');
+    if(path==='/api/move-members'){
+     const slots=data.actors.map(a=>a.slot),written=value.written_slots,waiting=value.waiting_slots;
+     if(value.atomic!==false||!Array.isArray(written)||JSON.stringify(written)!==JSON.stringify(slots)||!Array.isArray(waiting)||new Set(waiting).size!==waiting.length||waiting.some(slot=>!slots.includes(slot)))throw Error('所选成员移动回执不完整，可能部分发送');
+    }
+    this.clearMovementPending(marker);
+   }
+   return value;
+  }catch(error){
+   if(marker&&this.movementUncertain===marker){this.onStatus(this.movementRecoveryMessage());throw Error(`${error.message}；${this.movementRecoveryMessage()}`)}
+   throw error;
+  }
+ }
  collisionCheck(check){
   try{return check()}catch(error){
    this.ready=false;this.pending.clear();if(this.collision)this.collision.status='invalid';
@@ -90,7 +137,11 @@ class LiveConnection {
    const current=()=>generation===this.generation&&valid()&&this.collision?.context===collisionContext&&this.collision?.status!=='invalid';
    await this.onState(state,current);
    if(!current())return;
-   this.ready=true;this.onEvent({type:'ready'});this.onStatus((this.mode==='standalone'?'独立登录成功 · 原客户端无需运行':'已连接旧版会话桥接')+(this.movementNotice?' · '+this.movementNotice:''));
+   if(state.world&&integer(state.epoch,0)){
+    if(this.movementUncertain&&this.movementUncertain.epoch!==state.epoch){this.clearMovementPending(this.movementUncertain);this.movementNotice=''}
+    if(this.movingPost&&this.movingPost.epoch!==state.epoch)this.movingPost=null;
+   }
+   this.ready=true;this.onEvent({type:'ready'});this.onStatus((this.mode==='standalone'?'独立登录成功 · 原客户端无需运行':'已连接旧版会话桥接')+(this.movementNotice?' · '+this.movementNotice:'')+(this.movementUncertain?' · '+this.movementRecoveryMessage():''));
   }else this.onStatus(phaseNames[state.phase]||'等待原客户端校准');
  }
  enqueue(fn,generation){this.queue=this.queue.then(()=>generation===this.generation?fn():null).catch(e=>{if(generation===this.generation){this.ready=false;this.onEvent({type:'phase',phase:'failed'});this.onStatus(e.message)}});return this.queue}
@@ -198,7 +249,8 @@ class LiveConnection {
    this.onEvent(e);return;
   }
   if(e.type==='members_move_unconfirmed'&&e.epoch===this.epoch){
-   this.movementNotice='所选成员移动可能部分发送，需重新同步；不会自动重发。';
+   this.markMovementPending(e.epoch);
+   this.movementNotice='所选成员移动可能部分发送。'+this.movementRecoveryMessage();
    this.onEvent(e);this.onStatus(this.movementNotice);return;
   }
   if(e.type==='request'&&e.epoch===this.epoch&&e.source==='selected_members'){
@@ -230,6 +282,7 @@ class LiveConnection {
  }
  serverNow(){const a=this.clockAnchor;return a?(a.server_tick+this.bridgeNow()-a.received_ms+(a.source==='map_entry'?0:a.rtt_ms/2))>>>0:0}
  async move(targets){
+  this.requireMovementKnown();
   if(!this.ready)throw Error('连接未就绪，等待重新入图');if(this.pending.size||this.movingPost)throw Error('正在等待上一条移动确认');
   const generation=this.generation,epoch=this.epoch;
   let data={targets,epoch},participants=this.slots;
@@ -249,6 +302,7 @@ class LiveConnection {
   return this.movePost('/api/move',data,this.pending);
  }
  async moveActor(actor){
+  this.requireMovementKnown();
   if(!this.ready||this.ownerRevision===null)throw Error('连接或成员尚未同步');
   if(this.pending.size||this.movingPost)throw Error('正在等待上一条移动确认');
   if(!actor||Object.keys(actor).sort().join(',')!=='generation,slot,target'||!integer(actor.slot,0,3)||!integer(actor.generation,0)||!Array.isArray(actor.target)||actor.target.length!==2||actor.target.some(v=>!integer(v,0,255)))throw Error('无效单成员移动目标');
@@ -280,6 +334,7 @@ class LiveConnection {
   }finally{if(this.movingPost===token)this.movingPost=null}
  }
  async moveMembers(actors){
+  this.requireMovementKnown();
   if(!this.ready||this.ownerRevision===null)throw Error('连接或成员尚未同步');
   if(this.pending.size||this.movingPost)throw Error('正在等待上一条移动确认');
   if(!Array.isArray(actors)||actors.length<2||actors.length>4)throw Error('无效多成员移动目标');

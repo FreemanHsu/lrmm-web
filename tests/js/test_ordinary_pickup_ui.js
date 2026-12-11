@@ -62,5 +62,26 @@ const item={slot:0,item:354,count:1,option:0,option_level:0,duration:0,synergy:0
  x=fixture();await x.ui.pickup();x.world.inventory_operation.status='unconfirmed';x.ui.sync(x.world);assert.match(x.$('battle-status').textContent,/确认不完整/);assert.equal(x.calls.length,1,'snapshot projects its receipt without another POST');
  x=fixture();await x.ui.pickup();const contradictory={...x.receipt('confirmed'),recovery_required:true,reason:'rejection_after_evidence'};x.ui.event({type:'inventory_operation',epoch:7,operation:contradictory});assert.equal(x.world.inventory_operation.status,'confirmed');assert.match(x.$('battle-status').textContent,/后续矛盾.*核对.*不会自动重发/);assert.match(x.$('inventory-status').textContent,/后续矛盾/);assert.equal(x.calls.length,1);
  x.world.inventory_operation=null;x.world.inventory_previous={original_epoch:6,prior_session:true,operation:contradictory};x.ui.sync(x.world);assert.match(x.$('battle-status').textContent,/已确认.*后续消息与原结果矛盾.*核对恢复后的背包/);assert.match(x.$('inventory-status').textContent,/不会补记旧请求成功/);assert.equal(x.calls.length,1);
- console.log('Ordinary pickup UI: UUID/expected, generation-bound approach, position proof, shared lock, receipts, old context, cancellation and unknown refresh passed (synthetic only)');
+ // A same-epoch server receipt is not proof this page initiated its request.
+ const restored=(f,status='confirmed',kind='pickup_item')=>({kind,request_id:'11111111-1111-4111-8111-111111111111',epoch:7,status,drop:copy(f.world.drops[4])});
+ for(const kind of ['pickup_item','pickup_core'])for(const status of ['confirmed','pending','rejected','conflict','unconfirmed']){
+  x=fixture();const receipt=restored(x,status,kind);x.world.inventory_operation=receipt;x.ui.sync(x.world);
+  assert.match(x.$('battle-status').textContent,/^恢复的.*拾取记录/);assert.match(x.$('inventory-status').textContent,/本页未发起新的拾取/);assert.doesNotMatch(x.$('battle-status').textContent,/服务器已确认取得/);
+  assert.deepEqual(copy(x.world.inventory_operation),receipt);assert.equal(x.ui.selected,null);assert.equal(x.ui.selectedDrop,null);assert.equal(x.$('combat-log').textContent,'普通攻击结果将在这里显示');assert.equal(x.calls.length,0);
+  x.ui.event({type:'inventory_operation',epoch:7,operation:copy(receipt)});assert.match(x.$('battle-status').textContent,/^恢复的/);assert.equal(x.calls.length,0);
+ }
+ x=fixture();x.world.inventory_operation=restored(x,'pending');x.ui.sync(x.world);assert.equal(x.$('drop-pickup').disabled,true);
+ x.event({...x.world.inventory_operation,status:'confirmed'});assert.match(x.$('battle-status').textContent,/恢复的普通拾取记录：已确认/);assert.equal(x.calls.length,0);
+ // A fresh deliberate request gets its own wording; an old ID cannot borrow it.
+ const oldReceipt=copy(x.world.inventory_operation);x.ui.selectDrop('4');await x.ui.pickup();const localReceipt=x.receipt('confirmed');assert.equal(x.calls.length,1);
+ x.event(oldReceipt);assert.match(x.$('battle-status').textContent,/^恢复的/);x.event(localReceipt);assert.match(x.$('battle-status').textContent,/^服务器已确认取得物品/);
+ x.ui.sync(x.world);assert.match(x.$('battle-status').textContent,/^恢复的/);x.event(localReceipt);assert.match(x.$('battle-status').textContent,/^恢复的/);assert.equal(x.calls.length,1);
+ // Even reusing the same request text cannot retain ownership across a new epoch.
+ x.live.epoch++;x.ui.sync({...x.world,inventory_operation:null});x.ui.event({type:'inventory_operation',epoch:8,operation:{...localReceipt,epoch:8}});assert.match(x.$('battle-status').textContent,/^恢复的/);assert.equal(x.calls.length,1);
+ // Restored unknown/conflict stays locked; display changes never rewrite receipt fields.
+ for(const status of ['pending','conflict','unconfirmed']){
+  x=fixture();const receipt={...restored(x,status),recovery_required:true};x.world.inventory_operation=receipt;x.ui.sync(x.world);x.ui.selectDrop('4');
+  assert.match(x.$('battle-status').textContent,/恢复的.*后续矛盾.*核对.*不会自动重发/);await assert.rejects(x.ui.pickup());assert.equal(x.calls.length,0);assert.deepEqual(copy(x.world.inventory_operation),receipt);
+ }
+ console.log('Ordinary pickup UI: UUID/expected, generation-bound approach, position proof, shared lock, receipts, old context, cancellation, unknown refresh and 16 restored-receipt groups passed (synthetic only)');
 })().catch(error=>{console.error(error);process.exitCode=1});

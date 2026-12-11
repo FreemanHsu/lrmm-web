@@ -142,6 +142,9 @@ node tests/js/test_npc_marked_renderer.js
 node tests/js/test_attack_members_ui.js
 node tests/js/test_daily_combat_safety.js
 node tests/js/test_combat_approach.js
+node tests/js/test_daily_route.js
+node tests/js/test_daily_walk.js
+node tests/js/test_movement_unknown.js
 node tests/js/test_daily_drop_sale.js
 node tests/js/test_pet_growth_ui.js
 node tests/js/test_owner_pet_presentation.js

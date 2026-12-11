@@ -1,0 +1,101 @@
+// Offline frames over existing generated map bytes; positions/actors are synthetic.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const D=require('../../web/daily-route.js'),N=require('../../web/navigation.js'),C=require('../../web/map-collision.js');
+const dataFor=map=>JSON.parse(fs.readFileSync(path.join(__dirname,'../../web',map==='057'?'world.json':`maps/${map}/world.json`),'utf8'));
+function frame(map,start,{pet=false,open=false}={}){
+ const data=dataFor(map),flags=open?new Uint8Array(65536):Uint8Array.from(Buffer.from(data.flags_b64,'base64'));
+ const metadata=Uint8Array.from(Buffer.from(data.metadata_b64,'base64'));
+ const projection={schema:1,status:'active',map,epoch:10,entry_generation:3,revision:0,profile:C.PROFILE,
+  map_sha256:C.resource(data),width:256,height:256,initial_list_observed:false,complete:false,scope:C.SCOPE};
+ const collision={projection,flags,metadata},nav=new N.Navigation(256,256,flags);nav.replaceCollision(flags);
+ const sim=new N.Simulation(nav,start,start,{petCount:pet?1:0}),motion=new Map(),ownerPets={};
+ [sim.player,...sim.pets].forEach((a,slot)=>{
+  a.serverSlot=slot;a.generation=slot?7:0;a.variant=0;
+  motion.set(slot,{generation:a.generation,motion_revision:1,cell:[start.x,start.y],target:[start.x,start.y]});
+  if(slot)ownerPets['0:'+(slot-1)]={variant:0,generation:7,resource:208,status:0,hp:100};
+ });
+ const live={ready:true,epoch:10,generation:2,collision:{status:'active',current:collision},pending:new Map(),movingPost:false,
+  slots:[...motion.keys()],motion,ownerPets,ownerRevision:1};
+ const world={map,player:{entity_id:22,type:0,name:'offline-fixture',hp:100,status:0},owner_motion_eligibility:{epoch:10,entry_generation:3}};
+ return {live,world,data,nav,sim,collision};
+}
+const actual=(f,p)=>{
+ const a=N.planPartyMove(f.nav,f.sim.player,f.sim.pets,p.goal,{route:'native',maxSteps:8,maxNativeSteps:9});
+ a.targets=f.live.slots.map(slot=>a.actors.find(a=>a.slot===slot)?.target||[f.sim.pets.find(a=>a.serverSlot===slot).cell.x,f.sim.pets.find(a=>a.serverSlot===slot).cell.y]);
+ return a;
+};
+const measured=[];
+for(const [map,destination,start,to] of [
+ ['023','057',{x:214,y:120},'006'],['006','057',{x:226,y:186},'003'],
+ ['003','057',{x:73,y:35},'057'],['057','023',{x:101,y:85},'003'],
+ ['003','023',{x:24,y:182},'006'],['006','023',{x:56,y:217},'023']
+]){
+ const f=frame(map,start),e=D.edge(map,destination),before=f.nav.flags.slice(),began=performance.now(),p=D.plan(f,e),ms=performance.now()-began;
+ measured.push({map,to,start,status:p.status,goal:p.goal,ms:Number(ms.toFixed(2))});
+ assert.equal(e.to,to);assert.equal(p.status,'ok',`${map}->${to}: ${p.reason}`);
+ assert(D.valid(f,p,actual(f,p)),`${map}->${to} fresh plan`);assert.deepEqual(f.nav.flags,before,'planning must not alter authoritative flags');
+ assert(Math.max(Math.abs(start.x-p.goal.x),Math.abs(start.y-p.goal.y))<=8,'bounded next segment');
+ assert(p.remaining<p.previousRemaining-1e-6,'actual native target must strictly decrease fresh gate cost');
+}
+assert.equal(D.edge('999','057'),null);assert.equal(D.edge('023','003'),null);assert.equal(D.edge('057','057'),null);
+const e=D.edge('023','057'),fresh=()=>frame('023',{x:40,y:173},{open:true,pet:true});
+for(const [name,mutate] of [
+ ['epoch',f=>f.live.epoch++],['generation',f=>f.live.generation++],['entry',f=>f.collision.projection.entry_generation++],
+ ['revision',f=>f.collision.projection.revision++],['nav revision',f=>f.nav.collisionRevision++],
+ ['map',f=>f.world.map='006'],['resource',f=>f.collision.projection.map_sha256='0'.repeat(64)],
+ ['collision ref',f=>{f.collision={...f.collision};f.live.collision.current=f.collision}],
+ ['in-place flags',f=>{f.nav.flags[0]=7;f.collision.flags[0]=7}],['in-place metadata',f=>f.collision.metadata[0]^=1],
+ ['position',f=>f.sim.player.cell.x++],['motion',f=>f.live.motion.get(0).motion_revision++],
+ ['motion cell',f=>f.live.motion.get(0).cell[0]++],['pet generation',f=>f.sim.pets[0].generation++],
+ ['pet variant',f=>f.live.ownerPets['0:0'].variant=1],['owner revision',f=>f.live.ownerRevision++],
+ ['pending',f=>f.live.pending.set('move',{})],['actor moving',f=>f.sim.player.route.push({x:39,y:173})],
+ ['dead',f=>f.world.player.hp=0],['operation',f=>f.world.shop_operation={status:'unknown'}]
+]){
+ const f=fresh(),p=D.plan(f,e);assert.equal(p.status,'ok',name);const a=actual(f,p);mutate(f);assert.equal(D.valid(f,p,a),false,name);
+}
+{
+ const f=fresh(),p=D.plan(f,e),a=actual(f,p);a.actors[0].target[0]++;assert.equal(D.valid(f,p,a),false,'changed command plan');
+ assert.equal(D.valid(f,{...p,context:{}},actual(f,p)),false,'unbound check');
+}
+{
+ const f=fresh(),dv=new DataView(f.collision.metadata.buffer);
+ for(let y=0;y<256;y++)dv.setUint16(2*(35*256+y),101,true);
+ assert.equal(D.plan(f,e).status,'no-route','wrong exit wall cannot be crossed');
+}
+{
+ const f=fresh(),dv=new DataView(f.collision.metadata.buffer);
+ for(let x=19;x<=26;x++)for(let y=170;y<=177;y++)dv.setUint16(2*(x*256+y),0,true);
+ assert.equal(D.plan(f,e).status,'no-route','bbox alone is not a gate');
+}
+{
+ const f=fresh();f.nav.findNative=()=>({status:'stalled',path:[],visited:0});
+ assert.equal(D.plan(f,e).status,'no-route','A* cannot replace failed native path');
+}
+{
+ const f=fresh();f.live.motion.get(1).cell=[220,220];assert.equal(D.plan(f,e).status,'no-route','reported pet cannot reach bounded segment');
+ const at=frame('023',{x:22,y:173},{open:true});assert.equal(D.plan(at,e).status,'at-exit');
+ const unknown=fresh();unknown.world.map='999';assert.equal(D.plan(unknown,e).status,'unavailable');
+}
+// A native-shortened A* candidate used to send 112,143 -> 114,139 (cost grew
+// 140.355339 -> 142.355339), then cycle 114,139 <-> 114,141. Both directions
+// require the actual target's fresh masked cost, not the requested A* prefix.
+for(const [start,reported,forbidden] of [
+ [{x:112,y:143},[104,143],{x:114,y:139}],
+ [{x:114,y:141},[114,139],{x:114,y:139}]
+]){
+ const f=frame('003',start);f.live.motion.get(0).cell=reported;
+ const p=D.plan(f,D.edge('003','023'));
+ assert(['ok','no-route'].includes(p.status));
+ if(p.status==='ok'){
+  assert.notDeepEqual(p.goal,forbidden,'reject cost-increasing native shortening');
+  assert(p.remaining<p.previousRemaining-1e-6);assert(D.valid(f,p,actual(f,p)));
+ }
+ assert.deepEqual(f.live.motion.get(0).cell,reported,'reported C must never be rewritten as local T');
+}
+{
+ const f=frame('003',{x:116,y:142});f.live.motion.get(0).cell=[112,143];
+ const p=D.plan(f,D.edge('003','023'));
+ assert.equal(p.status,'no-route');assert.equal(p.reason,'native-segment-unavailable');
+ assert.deepEqual(f.live.motion.get(0).cell,[112,143],'no synthetic C=T bridge at the corner');
+}
+console.log(JSON.stringify({suite:'daily-route',scope:'offline synthetic actors over actual generated map resources',sixEdges:measured,driftCases:20,result:'passed'},null,2));

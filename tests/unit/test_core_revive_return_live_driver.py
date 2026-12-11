@@ -222,7 +222,10 @@ class DriverTests(unittest.TestCase):
             with self.assertRaises(AssertionError):d.main(['--print-source-digest','--execute-core-revive-return-live'])
         h=d.hashes();self.assertTrue(set(d.PINS)|set(d.OWN)<=set(h));self.assertIn('gateway/pet_recall.py',h);self.assertIn('web/navigation.js',h)
     def test_preflight_fresh_epoch_and_lease_bind_without_guessing_assets(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        # This case exercises lease/epoch binding, not a mutable checkout. Keep
+        # both reads of the frozen source deterministic during concurrent work.
+        frozen_commit='a'*40;frozen_source={'fixture/source.py':'b'*64}
+        with tempfile.TemporaryDirectory() as tmp,patch.object(d,'head',return_value=frozen_commit),patch.object(d,'hashes',return_value=frozen_source):
             directory=Path(tmp);s=state();terminal=d.read(d.ROOT/d.REPORT)['terminal_state'];terminal.update(epoch=301,retry=0);terminal['transport']['last_close']=None
             off=directory/'offline.json';off.write_text(json.dumps(terminal));leasefile=directory/'lease.json';commit=d.head();h=d.hashes()
             a=argparse.Namespace(max_seconds=1200,source_commit=commit,loaded_gateway_commit=commit,source_digest=d.digest(h),before_epoch=301,gateway_pid=123,exclusive_root_lease=True,
@@ -230,6 +233,8 @@ class DriverTests(unittest.TestCase):
             lease=dict(owner='root',status='active',character='1707120702',slot=2,serial='7716523971272904706',source_commit=commit,loaded_gateway_commit=commit,source_digest=a.source_digest,
                 gateway_pid=123,before_offline_epoch=301,offline_state_sha256=a.offline_state_sha256,account_ref='configured test account (not emitted)',baseline_report_sha256=d.PINS[d.REPORT],baseline_proof_sha256=d.PINS[d.PROOF],purpose='T664',expected_end='bounded')
             leasefile.write_text(json.dumps(lease));a.root_lease_sha256=d.sha(leasefile);_,ref=d.preflight(a);self.assertEqual(ref['player']['gold'],2827812)
+            with patch.object(d,'head',return_value='c'*40),self.assertRaisesRegex(AssertionError,'Frozen loaded source differs'):d.preflight(a)
+            with patch.object(d,'hashes',return_value={'fixture/source.py':'d'*64}),self.assertRaisesRegex(AssertionError,'Frozen loaded source differs'):d.preflight(a)
             a.before_epoch=302
             with self.assertRaises(AssertionError):d.preflight(a)
 
