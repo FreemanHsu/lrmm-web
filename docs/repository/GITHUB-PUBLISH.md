@@ -1,4 +1,6 @@
-# GitHub主线交付 · 2026-12-11
+# GitHub主线交付 · 2026-12-11历史记录
+
+本文件记录前次历史瘦身及main交付，原结果保留。后续日常循环分支交付见[DAILY-LOOP-DELIVERY](DAILY-LOOP-DELIVERY.md)；前次delivery-validation.json不代表后续代码的验收结果。
 
 用户指定origin为git@github.com:FreemanHsu/lrmm-web.git，授权将当前代码合入main并推送；看到剩余体积后明确选择进一步瘦身。第一轮上传主动中止，随后核对远端为空。持续游戏开发目标仍paused；本次没有登录、资产操作、服务重启或恢复新批次。
 

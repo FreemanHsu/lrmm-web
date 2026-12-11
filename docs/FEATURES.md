@@ -1,6 +1,6 @@
 # 完整功能矩阵与双队列 · 日常循环阶段收束
 
-用户2026-12-11授权的限定日常循环已跨两次独立完整会话及后续新登录保存通过，正在按授权收束并暂停完整目标，绝不标记完成。玩家步骤见[日常玩法](DAILY-LOOP.md)，分类边界见[验收记录](evidence/t1794-daily-loop/stage-acceptance.md)。最新现场见[CURRENT](CURRENT.md)；完整A–I矩阵保留。
+用户2026-12-11授权的限定日常循环已跨两次独立完整会话及后续新登录保存通过，已按授权收束，完整目标现为paused，绝不标记完成。玩家步骤见[日常玩法](DAILY-LOOP.md)，分类边界见[验收记录](evidence/t1794-daily-loop/stage-acceptance.md)。最新现场见[CURRENT](CURRENT.md)；完整A–I矩阵保留。
 
 ## 状态与证据规则
 

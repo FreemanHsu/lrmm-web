@@ -1,10 +1,10 @@
 # 当前事实 · 2026-12-11 日常阶段收束
 
-限定日常循环已跨两次独立完整会话及各自后续登录保存验收通过。按用户授权完成收束后暂停完整目标，**不能标记complete**。完整1707网页客户端、全部功能与长期运行仍未完成。范围与边界见[阶段验收](evidence/t1794-daily-loop/stage-acceptance.md)，正常页面步骤见[日常玩法](DAILY-LOOP.md)。
+限定日常循环已跨两次独立完整会话及各自后续登录保存验收通过。已按用户授权完成收束，完整目标现为paused，**不能标记complete**。完整1707网页客户端、全部功能与长期运行仍未完成。范围与边界见[阶段验收](evidence/t1794-daily-loop/stage-acceptance.md)，正常页面步骤见[日常玩法](DAILY-LOOP.md)。
 
 ## 仓库与执行者
 
-主库 `/Users/jun/Repos/lrmm-web`，分支`codex/daily-loop`；产品最新提交685e3a3a，最终文档提交HEAD以Git读取为准。main保持1dc5f096、历史分支codex/1707-complete-client保持e7bc532c；只有主工作树，无推送、合并main、历史重写或外发。有限gpt-6-astra/high子任务均已交还停止写入，根代理顺序复验。
+主库 `/Users/jun/Repos/lrmm-web`，分支`codex/daily-loop`；产品最新提交685e3a3a，最终文档提交HEAD以Git读取为准。main保持1dc5f096、历史分支codex/1707-complete-client保持e7bc532c；只有主工作树；本次仓库整理推送`codex/daily-loop`，不合并main或改写历史。交付范围见[本阶段仓库交付](repository/DAILY-LOOP-DELIVERY.md)。有限gpt-6-astra/high子任务均已交还停止写入，根代理顺序复验。
 
 ## 操作权与最终现场
 
