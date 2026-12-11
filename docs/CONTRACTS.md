@@ -4,6 +4,8 @@
 
 一次段最多summon/attack/recall各一，未知不重发；当前目标原身份、原75/76、伤害/死亡/双B6与完整结算、UI idle和原召回链均保留。`test_fireball_growth_actual_replay.py`以归档921和923实际记录验公共模块集成，初始entry锚点复用此前独立审核；不是新实服。同entry多轮使用显式GrowthAssets.from_checkpoint与MotionLedger.from_checkpoint，必须是实际已完整正常召回的同entry末边界；cycle_index0..2原地保存每轮结果，checkpoint只后续六口袋轮可用。默认单次权限不变。完整批次root总预算与实际验收见[T1656](tasks/T1656-bounded-growth-cycles.md)，T1656实际925同连接三轮两次结算/三召回通过，根T1659逐轮checkpoint与共享预算全证明重算核同，正常926关闭；这不授权重放旧请求或把最新前像退回923。
 
+T1688修正成长运动证明的召唤种子：完整已证普通75可保留主人C≠T，必须沿生产种子取C并保留`owner_projection/position_valid=False`；不能填成T或静止。原主人valid/noresync/无combat、完整route前缀与localidle外部前件保持，成长段内仍不允许新owner75。见[evidence](evidence/t1688-summon-after-owner-move/ROOT-REVIEW.md)。
+
 # T1602 首次战后位置与已证经验桥
 
 [T1602](tasks/T1602-completed-attack-reentry.md)：CompletedOwnerPetAssets新增互斥owner_attack_move，仅已审907固定完整输入且重算证明；原自动75目标42,198/已证B6到新67八字节XP严格比较。非空旧combat保留，单78尾窄核，原全资产/生命债不放宽，后续recover不带例外。默认与旧两位置族保持；不是新实服或保存结论。

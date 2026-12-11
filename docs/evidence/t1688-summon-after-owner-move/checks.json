@@ -1,0 +1,68 @@
+{
+  "synthetic_only": true,
+  "actual931_used_as_unchanged_before": true,
+  "full_route_before_proof_required_external": true,
+  "cases": [
+    {
+      "name": "old_guard_real931_plus_synthetic_summon",
+      "status": "expected_rejection",
+      "reason": "Original stationary owner seed prerequisite"
+    },
+    {
+      "name": "candidate_preserves_real_C_and_uncertainty",
+      "status": "accepted_synthetic_motion_only",
+      "seed": {
+        "slot": 1,
+        "active_slot": 0,
+        "generation": 7,
+        "motion_revision": 0,
+        "cell": [
+          160,
+          159
+        ],
+        "target": [
+          160,
+          159
+        ],
+        "budget": 3,
+        "deadline": null,
+        "received_ms": 2371982785.89525,
+        "delay_ms": 0,
+        "position_source": "owner_projection",
+        "position_valid": false
+      }
+    },
+    {
+      "name": "reject_false_seed_position_valid",
+      "status": "rejected"
+    },
+    {
+      "name": "reject_false_seed_position_source",
+      "status": "rejected"
+    },
+    {
+      "name": "reject_false_seed_cell",
+      "status": "rejected"
+    },
+    {
+      "name": "reject_false_seed_deadline",
+      "status": "rejected"
+    },
+    {
+      "name": "reject_false_seed_generation",
+      "status": "rejected"
+    },
+    {
+      "name": "reject_tainted_owner_position_valid",
+      "status": "rejected"
+    },
+    {
+      "name": "reject_tainted_owner_position_requires_resync",
+      "status": "rejected"
+    },
+    {
+      "name": "legacy_stationary_output_exact",
+      "status": "accepted_synthetic_same_output"
+    }
+  ]
+}

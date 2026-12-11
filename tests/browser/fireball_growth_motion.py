@@ -95,7 +95,11 @@ def _core(before,after,rows,events,body,reply,phase):
                 if slot not in oldactive or oldactive[slot]['generation']!=record['generation']:
                     require(phase=='summon' and slot==1 and op==0x8f,'Only expected summon seed')
                     owner=expected[0]
-                    require(owner['cell']==owner['target'] and owner.get('position_valid')is True and not owner.get('position_requires_resync') and not before['world']['combat']['target'],'Original stationary owner seed prerequisite')
+                    # A normally accepted75 may retain C!=T after local completion.
+                    # Production seeds at the actual C with owner_projection/False;
+                    # keep that uncertainty, never substitute T or assert arrival.
+                    # Caller must already prove the full route prefix and local idle.
+                    require(owner.get('position_valid')is True and not owner.get('position_requires_resync') and not before['world']['combat']['target'],'Original valid untainted owner seed prerequisite')
                     host=SimpleNamespace(latest=expected,pending=None,world=before['world'],motion_proof=True,motion_attack_tainted=False)
                     seed=OwnerPetSession._owner_pet_seed(host,slot,record,t,False)
                     expected[slot]=seed;added.append(deepcopy(seed))
