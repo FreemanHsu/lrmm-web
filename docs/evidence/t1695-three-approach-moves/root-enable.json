@@ -1,0 +1,7 @@
+{
+  "disabled_sha256": "a4114d27225dad71a6f63a353b9ddc9ef0b125c8de3e0b1615b3a06083ec8dfc",
+  "enabled_sha256": "7315533c80e183d4e096c52e0b0f99eb418461e2bc5db76ff5348ae5a940e614",
+  "root_check": "var/t1695/root-check.json",
+  "reviewed_helper": "docs/evidence/t1694-bounded-approach-goal/ROOT-REVIEW.md",
+  "game_POSTs": 0
+}

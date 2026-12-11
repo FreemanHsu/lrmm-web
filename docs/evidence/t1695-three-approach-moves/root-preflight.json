@@ -1,0 +1,29 @@
+{
+  "status": "exact_root_reuse_and_fixed933_bridge_verified",
+  "unchanged_functions": [
+    "build_session",
+    "growth_hooks",
+    "safe_events",
+    "run_growth",
+    "current_growth_targets",
+    "attest",
+    "safe_failure"
+  ],
+  "approach_only_change": "max_path_points33",
+  "source_count": 615,
+  "opaque_excluded_but_sha_pinned": {
+    "var/t1683-growth01/execution-sources.tar.gz": "dc397d11ae6b045477e20e0cfbfc53cb749e62f38a8e8d67f4c04bbd52cdaf39"
+  },
+  "predecessor_epoch": 934,
+  "previous_close": {
+    "epoch": 933,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "new_game_actions": 0,
+  "source_sha256": "a4114d27225dad71a6f63a353b9ddc9ef0b125c8de3e0b1615b3a06083ec8dfc"
+}

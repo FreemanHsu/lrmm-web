@@ -1,0 +1,74 @@
+{
+  "status": "independent_actual935_three_moves_assets_verified",
+  "original_status": "failed",
+  "archive_members_verified": 615,
+  "current_reducer_files_verified": 487,
+  "opaque_evidence_external_only": {
+    "var/t1683-growth01/execution-sources.tar.gz": "dc397d11ae6b045477e20e0cfbfc53cb749e62f38a8e8d67f4c04bbd52cdaf39"
+  },
+  "opaque_archive_matches_public_archive": true,
+  "http_count": 6,
+  "http_all200": true,
+  "owner_moves": 3,
+  "arm_dispatch_checks": 6,
+  "full_asset_proofs_exact": 14,
+  "fourth_plan_unsent": true,
+  "raw_rows": 55,
+  "logical_rows": 54,
+  "uncaptured_rx": {
+    "0xce": 1,
+    "0x65": 1
+  },
+  "raw_opcode_counts": {
+    "0x43": 1,
+    "0x44": 1,
+    "0x46": 1,
+    "0x4a": 1,
+    "0x66": 1,
+    "0x67": 6,
+    "0x68": 1,
+    "0x6a": 11,
+    "0x6c": 5,
+    "0x6d": 5,
+    "0x75": 3,
+    "0x77": 3,
+    "0x78": 15
+  },
+  "tail": [],
+  "summons": 0,
+  "attacks": 0,
+  "fresh933_to935_mapping_equal": true,
+  "six_pets_full120B_unchanged": true,
+  "inventory18_unchanged": true,
+  "last_latest": [
+    {
+      "slot": 0,
+      "cell": [
+        170,
+        139
+      ],
+      "target": [
+        177,
+        140
+      ],
+      "deadline": 537968337,
+      "budget": 4,
+      "generation": 0,
+      "motion_revision": 3,
+      "position_valid": true,
+      "position_requires_resync": false,
+      "received_ms": 2374095231.284333,
+      "delay_ms": 0,
+      "request_id": 4257,
+      "rtt_ms": 46.494667053222656
+    }
+  ],
+  "normal_close_verified": true,
+  "offline_epoch": 936,
+  "close_epoch": 935,
+  "elapsed_ms": 16222.639375209808,
+  "server_arrival_verified": false,
+  "persistence_verified": false,
+  "growth_passed": false,
+  "release_binding": "pending independent read of root record"
+}
