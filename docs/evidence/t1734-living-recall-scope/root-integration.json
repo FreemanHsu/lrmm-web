@@ -1,0 +1,8 @@
+{
+  "candidate_sha256": {
+    "fireball_growth_once.py": "7b62273ae3107e2457be403b805059a4bf90ca0a42f080ce8d097778e67c966f",
+    "fireball_growth_assets.py": "b5f667599eaa97fa0cbfa8b2963142c43c8aa1196eb9eb5fb957e1e5d9e336cf",
+    "fireball_growth_motion_ledger.py": "ffe7ac622338254e6168ac55add92afa9f9656948799d692b549ce629027b924"
+  },
+  "root_review": "Original scope and attack paths unchanged; current entity identity guards corrected; only living20..21 recall-only scope"
+}

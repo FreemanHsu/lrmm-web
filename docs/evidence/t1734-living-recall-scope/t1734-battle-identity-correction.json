@@ -1,0 +1,12 @@
+{
+  "synthetic": true,
+  "owner_entity_id": 32,
+  "production_target": "0:32",
+  "old_gate_missed": [
+    "7C",
+    "7B",
+    "6E"
+  ],
+  "corrected_gate_rejects": true,
+  "final_hp_restored": 75
+}

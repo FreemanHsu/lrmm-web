@@ -1,0 +1,36 @@
+--- frozen T1713
++++ T1735 same-entry
+@@ -1,4 +1,4 @@
+-"""Same-entry read-only continuation after separately accepted strict T1707 fresh.
++"""Same-entry read-only continuation after separately accepted strict T1735 fresh.
+ No transport; no synthetic snapshot/raw substitution. Only active0 natural BD.
+ """
+ from pathlib import Path
+@@ -6,15 +6,14 @@
+ from collections import Counter
+ import hashlib,importlib.util,json
+ ROOT=Path(__file__).resolve().parents[2]
+-PINS={'var/t1707/reentry_assets.py':'72e67557c1cb52eae48e5ea9a410080bc331f8d9ed11f9435e17a8fb948cb37b',
+-      'var/t1707/pins.json':'c3fb75b287d4ceef906e3afb77c74b012f7128968bd6675f5ed069a8f609074e'}
++PINS={'var/t1735/reentry_assets.py': '84d16be549f88c2ff8121e6eb87747a7c8b2dbc9376db86f8badf3e8749d43d0', 'var/t1735/pins.json': '23b0189cbf23b7ca511a350275c98da9ec9a54a2835f15b8df2e05abeb2cda4c'}
+ for path,want in PINS.items():
+  if hashlib.sha256((ROOT/path).read_bytes()).hexdigest()!=want:raise AssertionError('Frozen strict fresh dependency changed: '+path)
+-spec=importlib.util.spec_from_file_location('_t1713_frozen_strict_fresh',ROOT/'var/t1707/reentry_assets.py')
++spec=importlib.util.spec_from_file_location('_t1713_frozen_strict_fresh',ROOT/'var/t1735/reentry_assets.py')
+ base=importlib.util.module_from_spec(spec);spec.loader.exec_module(base)
+ from dye807_assets import heartbeat_progress
+ require,equal=base.require,base.equal
+-EXTRA=('var/t1713/entry_after_fresh.py',*base.EXTRA)
++EXTRA=('var/t1735/entry_after_fresh.py',*base.EXTRA)
+ OPAQUE_EVIDENCE=base.OPAQUE_EVIDENCE
+ REMOTE={0x6a,0x6b,0x6c,0x6d,0x78,0x70,0x71,0x77}
+ 
+@@ -43,7 +42,7 @@
+   i=v['index'];before=stats[i]
+   require(before<=v['value']<=stats[i+2],'Natural active HP/MP cannot decrease or overflow')
+   stats[i]=v['value'];updates.append(dict(raw=deepcopy(r),index=i,before=before,after=stats[i]))
+- # fresh=False skips only T1707's fixed-current180 and initial-view=current
++ # fresh=False skips only T1735's fixed-current75/17 and initial-view=current
+  # equalities plus count/seed checks; all replacements are explicit below.
+  current=base.entry_proof(state,rows,fresh=False)
+  require(equal(current['initial_owner'],initial['initial_owner']) and equal(current['initial_pets'],initial['initial_pets']) and equal(current['raw67'],initial['raw67']) and equal(current['raw68'],initial['raw68']),'All original complete entry packets unchanged')

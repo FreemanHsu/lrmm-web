@@ -1,0 +1,119 @@
+{
+  "status": "candidate_frozen_pending_root_review",
+  "public_source_modified": false,
+  "live_performed": false,
+  "files": {
+    "var/t1734/README.md": {
+      "sha256": "3a9efb0c3033242ba08c02fada455edf876fe9e69a55b304187b9071370ecbcb",
+      "bytes": 6732
+    },
+    "var/t1734/actual942-replay.json": {
+      "sha256": "225b29b758a023ba415711c22df5b6c50aa67d5abe54ce4647d4434b8dedb0b8",
+      "bytes": 179
+    },
+    "var/t1734/add_tests.py": {
+      "sha256": "47d279a8d89894f5383632889b5f9328c9bb5ffd3c0fed9050beff3b6a7df895",
+      "bytes": 3743
+    },
+    "var/t1734/battle-identity-correction.json": {
+      "sha256": "a7e89a439488791aff0bb1e4a1f6c3a4c1ace5a770985724b342d667a6a4d359",
+      "bytes": 198
+    },
+    "var/t1734/build_candidate.pre-battle-id-fix.py": {
+      "sha256": "acbffdef70044ab891fa789f784d64616d497f52d0eadc991276930951b54e9f",
+      "bytes": 5116
+    },
+    "var/t1734/build_candidate.py": {
+      "sha256": "2dbe41d34df3f8e2859fef874fe33fc18006e6326748de3f547f38194cfd7b3b",
+      "bytes": 5208
+    },
+    "var/t1734/candidate-sha256.json": {
+      "sha256": "94ef3ae446190799f7bee99e55d83e670e4debeedc71ed634e46f48c257a80f5",
+      "bytes": 620
+    },
+    "var/t1734/check.py": {
+      "sha256": "85e07f25e16f7b70e78a2a2a2cc0e08245512212a82e4dac0685acea55967dc9",
+      "bytes": 15030
+    },
+    "var/t1734/check01.log": {
+      "sha256": "3cf6e4c8e955f5abf5b93add16eb43252a423fe6c5f0cfff819062daaa34bf9e",
+      "bytes": 392
+    },
+    "var/t1734/check02.log": {
+      "sha256": "35fe266a8e4d93f03ec7a3b8bf8edc04540e2ad985545db1612562acc33ef0f4",
+      "bytes": 962
+    },
+    "var/t1734/check03.log": {
+      "sha256": "97c237d6cbefd66a851617edbdd4bd08c057c157d80fb16d379e0a3de43d7762",
+      "bytes": 1234
+    },
+    "var/t1734/fireball_growth_assets.pre-battle-id-fix.py": {
+      "sha256": "e540367205c7911f4d2b3236e36eece935fcb23cdae82b260ed8efbe97018c4f",
+      "bytes": 34365
+    },
+    "var/t1734/fireball_growth_assets.py": {
+      "sha256": "b5f667599eaa97fa0cbfa8b2963142c43c8aa1196eb9eb5fb957e1e5d9e336cf",
+      "bytes": 34457
+    },
+    "var/t1734/fireball_growth_assets.py.before": {
+      "sha256": "6da3cb7e2e8a51060e4ec954c6c1192cbc816bdb5e3856a455d33c8302910f1f",
+      "bytes": 32744
+    },
+    "var/t1734/fireball_growth_assets.py.patch": {
+      "sha256": "a457bbecb7e2f0d43a8bd0e94a8d04f00bb32b12a5168e5d8586b59ad2804709",
+      "bytes": 5725
+    },
+    "var/t1734/fireball_growth_motion_ledger.py": {
+      "sha256": "ffe7ac622338254e6168ac55add92afa9f9656948799d692b549ce629027b924",
+      "bytes": 16907
+    },
+    "var/t1734/fireball_growth_motion_ledger.py.before": {
+      "sha256": "26982dca2bc7e0b1196acbe394d2523a9028f0b46e18861cde15664ca296d3ad",
+      "bytes": 16426
+    },
+    "var/t1734/fireball_growth_motion_ledger.py.patch": {
+      "sha256": "47cb368b03a75cc32b49097dc380e1cd3ff34614a87c8eeef9fea8085f2b9837",
+      "bytes": 2859
+    },
+    "var/t1734/fireball_growth_once.py": {
+      "sha256": "7b62273ae3107e2457be403b805059a4bf90ca0a42f080ce8d097778e67c966f",
+      "bytes": 21447
+    },
+    "var/t1734/fireball_growth_once.py.before": {
+      "sha256": "becf5962083971ec2deef02b6a7602505e6ddaea85c97454e3b473fbade3b20e",
+      "bytes": 20981
+    },
+    "var/t1734/fireball_growth_once.py.patch": {
+      "sha256": "fed1c90eaa41768b785f78a2d6640bc06aaed282796fc086df75d2fefcc94c10",
+      "bytes": 3445
+    },
+    "var/t1734/freeze.py": {
+      "sha256": "ba8e7d0138a64bf43186fb4485a59631df06aa4f5bc4a2667d7699aa932b63ac",
+      "bytes": 2678
+    },
+    "var/t1734/gate-negatives.json": {
+      "sha256": "31aacb3f8e3680a14f8b4698223cafa5fb705cae0bd6152a21a91b2391f10a31",
+      "bytes": 483
+    },
+    "var/t1734/observed-scope.json": {
+      "sha256": "b37b5874e20a98c9014d52bef347c87a66f365bd0be39ae9a0a8aa63408c6a4b",
+      "bytes": 396
+    },
+    "var/t1734/source-sha256.json": {
+      "sha256": "61879aa7e6b2b6a337477720e1e50b65c310a33968d0438b01450b668e90114f",
+      "bytes": 3191
+    },
+    "var/t1734/synthetic-bd-chain.json": {
+      "sha256": "f24bd78c1a54b5e987e3061ed3b28c1c9795005ae16dd094ca697cae369ab949",
+      "bytes": 2034567
+    },
+    "var/t1734/synthetic-chain.json": {
+      "sha256": "edd829214a3843e3ba6252c7eb7e2ce5d15732d8ec89c560aeb307bb0d1e6402",
+      "bytes": 2029220
+    },
+    "var/t1734/unchanged-default-functions.json": {
+      "sha256": "4493563df5194a5de5a2d81244f70e0e4d741a287eadeb093e730c1144f89902",
+      "bytes": 433
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "changed": {
+    "fireball_growth_once.py": [
+      "fresh_scope"
+    ],
+    "fireball_growth_assets.py": [
+      "GrowthAssets.__init__",
+      "GrowthAssets.check"
+    ],
+    "fireball_growth_motion_ledger.py": [
+      "MotionLedger.__init__",
+      "MotionLedger.from_checkpoint"
+    ]
+  },
+  "added": "_recall_source in each module",
+  "run_growth_once_identical": true,
+  "all_other_existing_function_AST_identical": true
+}

@@ -197,6 +197,16 @@ def positive_pet_experience(before,after,rows):
  require(proof and last==growth.xp(b['experience']),'Selected208 final XP needs its actual positive B6 chain')
  return proof
 
+def _recall_source(p):
+    """Closed recovery scope, not a battle health policy or save proof."""
+    stats=p.get('stats')
+    return (type(stats)is list and len(stats)==14 and all(type(v)is int and 0<=v<=65535 for v in stats)
+        and all(type(p.get(k))is int for k in ('resource','variant','level','storage','slot','hp','max_hp'))
+        and (p['resource'],p['variant'],p['storage'],p['slot'])==(208,0,0,0)
+        and 20<=p['level']<=21 and p.get('stats_current')is True
+        and 0<p['hp']==stats[10]<=p['max_hp']==stats[12] and 0<=stats[11]<=stats[13])
+
+
 class GrowthAssets:
  def __init__(self,fresh,rows,events,*,entry_check,motion_check,prepared_active=False,map_id='003',recall_only=False,wounded023_growth=False):
   require(callable(entry_check) and callable(motion_check),'Real entry and motion callbacks are mandatory')
@@ -214,12 +224,12 @@ class GrowthAssets:
   require(set(fresh['world']['pets'])==wanted,'Exact six-pet initial layout')
   p=fresh['world']['pets']['0:0'if prepared_active else'1:1'];owner=fresh['world']['player']
   if prepared_active:
-   require(p['storage']==0 and p['slot']==0 and (type(p['hp'])is int and 180<=p['hp']<=182 if recall_only else p['hp']==182) and p['stats'][11]==58 and p['stats_current']is True and type(p['generation'])is int and p['generation']>0,'Prepared current active208 HP182/MP58')
+   require(p['storage']==0 and p['slot']==0 and (_recall_source(p) if recall_only else p['hp']==182 and p['stats'][11]==58) and p['stats_current']is True and type(p['generation'])is int and p['generation']>0,'Prepared current active208 HP182/MP58')
    require(fresh['pending']is None and not fresh['world']['combat']['target'] and not fresh['world']['pickup_pending'],'Peaceful prepared entry')
   pet_level=(type(p['level'])is int and 20<=p['level']<=65535) if self.map_id=='023' else p['level']==20
-  require((p['resource'],p['variant'])==(208,0) and pet_level and (type(p['hp'])is int and type(p['max_hp'])is int and 0<p['hp']<=p['max_hp'] and 2*p['hp']>p['max_hp'] if wounded023_growth else (0<p['hp']<=p['max_hp'] if recall_only else p['hp']==p['max_hp']>0)) and p['stats'][11]==p['stats'][13],'Ordinary full208 source for selected map')
+  require((p['resource'],p['variant'])==(208,0) and pet_level and (type(p['hp'])is int and type(p['max_hp'])is int and 0<p['hp']<=p['max_hp'] and 2*p['hp']>p['max_hp'] if wounded023_growth else (0<p['hp']<=p['max_hp'] if recall_only else p['hp']==p['max_hp']>0)) and (_recall_source(p) if recall_only else p['stats'][11]==p['stats'][13]),'Ordinary full208 source for selected map')
   if recall_only:
-   require(type(p['level'])is int and p['level']==20 and type(p['stats'][11])is int and p['stats'][11]==58 and p['stats'][10]==p['hp'] and (owner['level'],fresh['world']['skill_points'])==(20,3),'Fixed living208 recall-only source and owner20/SP3')
+   require(_recall_source(p) and type(owner['level'])is int and type(fresh['world']['skill_points'])is int and (owner['level'],fresh['world']['skill_points'])==(20,3),'Fixed living208 recall-only source and owner20/SP3')
   elif self.map_id=='023':
    require(type(owner['level'])is int and type(fresh['world']['skill_points'])is int and (owner['level'],fresh['world']['skill_points'])in((20,3),(21,4)),'Map023 owner20/SP3 or21/SP4')
    require(p['storage']==1 and p['slot']==1 and p['stats_current']is True and type(p['generation'])is int and p['generation']>0,'Map023 current pocket1 source')
@@ -378,6 +388,17 @@ class GrowthAssets:
    for row in logical:
     if row['received_ms']<=self.initial['bridge_ms']:continue
     wire=bytes.fromhex(row['data'])
+    # Zero battle policy: no new progression, owner BC, owned hit or death,
+    # even if a later frame would restore the final numerical values.
+    require(wire[0] not in (0xb6,0xb8,0x46),'Recall-only forbids new XP/level/SP')
+    require(wire[0]!=0xbc or len(wire)>1 and wire[1]==0,'Recall-only BC is bound to active0 recall only')
+    if wire[0] in (0x7b,0x7c):
+     hit=attack_event(wire,self.initial['world']['player']['entity_id'])
+     require(hit['target'] not in ('0:'+str(self.initial['world']['player']['entity_id']),'3:'+str(self.initial['world']['player']['entity_id'])) or hit['damage']==0,'Recall-only owned damage stop')
+    if wire[0]==0x6e:
+     require(len(wire)==11,'Recall-only full state frame')
+     identity=int.from_bytes(wire[1:3],'little')
+     require(identity not in (self.initial['world']['player']['entity_id'],(3<<13)|self.initial['world']['player']['entity_id']) or wire[3]!=1,'Recall-only owned death stop')
     if wire[0] in (0xbc,0xbd,0xb6,0xb8) and len(wire)>1 and wire[1]==0:
      if wire[0]==0xbc:
       require(recall is not None and recall['proof']['receipt']['status']=='confirmed','Recall-only BC needs confirmed current recall')
@@ -408,7 +429,10 @@ class GrowthAssets:
   proof=_wire_events(after,es,logical,self.initial['bridge_ms'])
   health=_health(self.initial,after,logical)
   progression=progress_prefix(self.initial,after,logical)
-  require(g.growth_health(reference,after,es)is None,'Historical health stop; no further business')
+  if self.recall_only:
+   owner=after['world']['player']
+   require(owner['hp']==owner['max_hp']==self.initial['world']['player']['max_hp'] and owner.get('status')!=1,'Recall-only owner remains full and alive')
+  else:require(g.growth_health(reference,after,es)is None,'Historical health stop; no further business')
   pending=None
   try:g.growth_assets(reference,after,es)
   except g.SettlementPending as error:

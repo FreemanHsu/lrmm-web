@@ -1,0 +1,39 @@
+--- a/tests/browser/fireball_growth_motion_ledger.py
++++ b/tests/browser/fireball_growth_motion_ledger.py
+@@ -17,6 +17,16 @@
+     require(type(events)is list,'Full bounded safe event list')
+     return deepcopy([e for e in events if e.get('epoch')==state['epoch'] and e.get('id',0)<=state['last_event_id']])
+ 
++def _recall_source(p):
++    """Closed recovery scope, not a battle health policy or save proof."""
++    stats=p.get('stats')
++    return (type(stats)is list and len(stats)==14 and all(type(v)is int and 0<=v<=65535 for v in stats)
++        and all(type(p.get(k))is int for k in ('resource','variant','level','storage','slot','hp','max_hp'))
++        and (p['resource'],p['variant'],p['storage'],p['slot'])==(208,0,0,0)
++        and 20<=p['level']<=21 and p.get('stats_current')is True
++        and 0<p['hp']==stats[10]<=p['max_hp']==stats[12] and 0<=stats[11]<=stats[13])
++
++
+ class MotionLedger:
+     def __init__(self,fresh,rows,events,*,prepared_active=False,map_id='003',recall_only=False):
+         require(type(prepared_active)is bool,"Explicit prepared_active boolean")
+@@ -27,9 +37,9 @@
+         self.prepared_active=prepared_active
+         if prepared_active:
+             pets=fresh["world"]["pets"];p=pets.get("0:0",{})
+-            require(set(pets)=={"0:0","1:0","1:2","1:3","1:4","1:5"} and p.get("resource")==208 and p.get("level")==20 and p.get("variant")==0 and (type(p.get("hp"))is int and 180<=p["hp"]<=182 if recall_only else p.get("hp")==182) and p.get("stats",[])[11:12]==[58],"Prepared six-pet active208 layout")
++            require(set(pets)=={"0:0","1:0","1:2","1:3","1:4","1:5"} and p.get("resource")==208 and p.get("variant")==0 and (_recall_source(p) if recall_only else p.get("level")==20 and p.get("hp")==182 and p.get("stats",[])[11:12]==[58]),"Prepared six-pet active208 layout")
+         if recall_only:
+-            require(type(p.get('level'))is int and p['level']==20 and type(p['stats'][11])is int and p['stats'][11]==58 and p['stats'][10]==p['hp'] and p['storage']==0 and p['slot']==0,'Fixed living208 recall-only source')
++            require(_recall_source(p),'Fixed living208 recall-only source')
+         proof=motion.motion_proof(fresh,fresh,rows,events,phase='idle',map_id=self.map_id)
+         self.initial=deepcopy(fresh)
+         key=digest(fresh);self._nodes={key:deepcopy(fresh)};self._chain=[key];self._edges=[]
+@@ -54,6 +64,7 @@
+         the caller's full asset guard. No implicit edge, entry or counter reset.
+         """
+         require(isinstance(previous,cls),'Actual previous motion ledger required')
++        require(not previous.recall_only,'Recall-only cannot create a growth checkpoint')
+         require('recall' in previous._registered and 'recall' in previous._observed,
+                 'Checkpoint requires registered and observed original recall')
+         old=previous.previous
