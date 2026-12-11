@@ -1,0 +1,18 @@
+test_reject_unproved_initial182_and_bad_HTTP_binding (__main__.Tests.test_reject_unproved_initial182_and_bad_HTTP_binding) ... ok
+test_strict196_60_unique_recall (__main__.Tests.test_strict196_60_unique_recall) ... FAIL
+
+======================================================================
+FAIL: test_strict196_60_unique_recall (__main__.Tests.test_strict196_60_unique_recall)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1750/root_combination.py", line 138, in test_strict196_60_unique_recall
+    result=run_case();(D/'root-synthetic196.json').write_text(json.dumps(result,indent=2)+'\n')
+  File "/Users/jun/Repos/lrmm-web/var/t1750/root_combination.py", line 131, in run_case
+    assert fixture.s['world']['pets']['1:1']['experience']=='82869'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.403s
+
+FAILED (failures=1)
