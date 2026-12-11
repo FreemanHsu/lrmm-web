@@ -1,0 +1,9 @@
+Read-only post-audit summary printer, after session06-result-run03.json had passed:
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+KeyError: 'count'
+
+Cause: diagnostic list comprehension indexed decoded['count'] for every ground
+object, including kind1 core records whose parser does not provide this field.
+No raw file or audit result changed; no inferred count was added. The audit
+itself uses full decoded drop objects and verifies three actual85+own87 chains.

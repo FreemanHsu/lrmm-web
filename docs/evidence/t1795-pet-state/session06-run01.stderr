@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/docs/evidence/t1795-pet-state/session06-audit.py", line 169, in <module>
+    assert [c['offset']for c in changes]==([36,37]if key=='1:1'else [])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

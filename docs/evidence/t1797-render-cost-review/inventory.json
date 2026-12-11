@@ -1,0 +1,1607 @@
+{
+  "scope": "static sizes only; rgba8_bytes is uncompressed 4-byte pixel capacity, not measured browser allocation/RSS",
+  "scripts": [
+    {
+      "path": "npc-marked-assets.js",
+      "bytes": 18037576,
+      "sha256": "f19ddc6542b228121ed496e5b4ff27e49f3f4c2fc8fe1c609c940f7051821334"
+    },
+    {
+      "path": "pet-family/pet-family-assets.js",
+      "bytes": 15076164,
+      "sha256": "a9b0ee5603b4b15c0c94c0be9cac2e3a9ac597ade860d8856a730dec142f3381"
+    },
+    {
+      "path": "area-heal/area-heal-assets.js",
+      "bytes": 14561074,
+      "sha256": "8dc91ebe68ddb95f272a1a786706ef704a7f2c9ee5c3b6d9a2908a386800667d"
+    },
+    {
+      "path": "area-stun/area-stun-assets.js",
+      "bytes": 11830284,
+      "sha256": "cd1fc88b72b481e9bd92ff4d9917e9d3f5904150075944ddf06595a94d00f50a"
+    },
+    {
+      "path": "area-damage/area-damage-assets.js",
+      "bytes": 10077608,
+      "sha256": "03dc606878db0952a20d9eb15841f46de7e25210418d32daf92710f69ce7d1e0"
+    },
+    {
+      "path": "owner-haste/owner-haste-assets.js",
+      "bytes": 5643082,
+      "sha256": "6fe29fdd407bb6c3b62e68e44cdd9e7ebb0dcb4d812bcc826115096a4fbf37b2"
+    },
+    {
+      "path": "owner-bind/owner-bind-assets.js",
+      "bytes": 3989097,
+      "sha256": "c9c612afbc22e6f0174dcf9bd620f3051d0558d148854ac9c513cfb721a115c5"
+    },
+    {
+      "path": "stun/stun-assets.js",
+      "bytes": 3638165,
+      "sha256": "05377959502f2e1fda87cd6275137ef1e9aeba45adc7490d905ce5d0ce391222"
+    },
+    {
+      "path": "counter/counter-assets.js",
+      "bytes": 3107484,
+      "sha256": "4032a35206c43473a0b7bb9426d7694fc40b8135808f1fc19a0f6fab1cd32894"
+    },
+    {
+      "path": "owner-speed/owner-speed-assets.js",
+      "bytes": 3019766,
+      "sha256": "fba5d331f9efd82d4e4ae1668bcefe7c3700617f0367769bf1cf135c9e02daeb"
+    },
+    {
+      "path": "pet-positive/pet-positive-assets.js",
+      "bytes": 2961656,
+      "sha256": "0035633174ce373824f2f2618d98f785dce0df21eba40886ae78839c425823a6"
+    },
+    {
+      "path": "selfheal/selfheal-assets.js",
+      "bytes": 2925599,
+      "sha256": "3830f4d9d7be6b553be64d33022fac1b903fe1758288f25682240914934755fd"
+    },
+    {
+      "path": "evasion/evasion-assets.js",
+      "bytes": 2676866,
+      "sha256": "8d768d4b2eeb87568fe168e7db8ce3815fea30bddbf74f8c4b335a86059e44d0"
+    },
+    {
+      "path": "fireball-low/low-fireball-assets.js",
+      "bytes": 2644493,
+      "sha256": "f3a66a376bd8f6f194590b14ff8a1d2147d8bac9f8fc226b1f40e0850a2dd918"
+    },
+    {
+      "path": "owner-shield/owner-shield-assets.js",
+      "bytes": 2560223,
+      "sha256": "2f437fc4e8e9b0fc620b3afc88ea8a6d12f83a511891b306691fd08ca0b88cb2"
+    },
+    {
+      "path": "owner-snatcher/owner-snatcher-assets.js",
+      "bytes": 1960228,
+      "sha256": "5e30a67dd67164681545d092583c54acab5a74a286827c8ec5f2c900ed104788"
+    },
+    {
+      "path": "gameplay-assets.js",
+      "bytes": 1620973,
+      "sha256": "32878aeeb6bfed98825597e33a0a79c9f9c516c1804ead4e032e4fc4e50dfdac"
+    },
+    {
+      "path": "effect-assets.js",
+      "bytes": 1528853,
+      "sha256": "5af9dc5d3d0cc5dfa926f048d93f2205cac127b87dbb30275919969d4164d276"
+    },
+    {
+      "path": "fireball/fireball-assets.js",
+      "bytes": 1484395,
+      "sha256": "6b0861831b159a99f34168ca184f8d4e84417902c8fe1aa0ae3eae4d90374d5a"
+    },
+    {
+      "path": "maps/023/world-data.js",
+      "bytes": 936987,
+      "sha256": "8000bec7fb22a59a1d4187e4cb58dcb6ff4ba684e0941d4aeefe73c1ffc437f9"
+    },
+    {
+      "path": "maps/006/world-data.js",
+      "bytes": 909140,
+      "sha256": "3fec63f89f156d6d0b04108c91a23fe15c76231a1a31d2a237270a204adf1d5c"
+    },
+    {
+      "path": "pet-target/pet-target-assets.js",
+      "bytes": 892134,
+      "sha256": "8dbe2155a067e559284fedaed97c630b5a2f6b05f6a7cd75a7a43d1b9e51e81a"
+    },
+    {
+      "path": "owner-weaken/owner-weaken-assets.js",
+      "bytes": 824256,
+      "sha256": "f72cd36a91f7420f4572fa7942d872476f8f4b5a52f8be35bb4d97c416c377f3"
+    },
+    {
+      "path": "maps/014/world-data.js",
+      "bytes": 781730,
+      "sha256": "4b7096aa6c88dee9045ab10bbbcc5b152b698f44d0636d5dabc9f4a16f0a0774"
+    },
+    {
+      "path": "maps/113/world-data.js",
+      "bytes": 742810,
+      "sha256": "32d44e93327485c9051435c707ed6c524c04c7f7be0fbdfc53f759217f552b0c"
+    },
+    {
+      "path": "maps/017/world-data.js",
+      "bytes": 668110,
+      "sha256": "4cc0fc6018c6ac3e7fad7dcf23f7c4ab416aac02f7819aa63ceba9d2e8af9cc1"
+    },
+    {
+      "path": "world-data.js",
+      "bytes": 624136,
+      "sha256": "b96c6b6927f37306592858d648d4729917bbe66b39f08a65cccd5f252786e8c0"
+    },
+    {
+      "path": "maps/059/world-data.js",
+      "bytes": 619195,
+      "sha256": "3b3e8029238e50005a98cb46ad60af20a4fe6e1b8e331486cc7016cfe37f688d"
+    },
+    {
+      "path": "maps/112/world-data.js",
+      "bytes": 592036,
+      "sha256": "6c489ec954271a9b181c119c056fa08e1a3e10632ac2d2b656357a83573728da"
+    },
+    {
+      "path": "maps/111/world-data.js",
+      "bytes": 564126,
+      "sha256": "b4086b5e7b3ff4dd0c999267ac609428dc2b4f2ad1fa08988c81368f1266bc79"
+    },
+    {
+      "path": "game-catalog.js",
+      "bytes": 505363,
+      "sha256": "d3539d447ffd45eb3b64dc69654a0746de74eefd550e86e77339baad2621827f"
+    },
+    {
+      "path": "maps/114/world-data.js",
+      "bytes": 478142,
+      "sha256": "c2ed751bf5b12d74332276e6519791eccf895befcf5c84e5a2465be5947dd171"
+    },
+    {
+      "path": "runtime-calibration.js",
+      "bytes": 477103,
+      "sha256": "7d3128fc846b98fb5f5858dc7af9f41d1d27008681b1a945e7ca32039873cfe4"
+    },
+    {
+      "path": "animations.js",
+      "bytes": 464744,
+      "sha256": "10e40cd0a627e9c91d644f63247832a8268fd6d4d25ec3f889b9feab814b1c08"
+    },
+    {
+      "path": "maps/003/world-data.js",
+      "bytes": 464077,
+      "sha256": "d542a1c13df64bcb8e1e04e751a72d3a841a63992a4c032cfff7be7de3b0b2b9"
+    },
+    {
+      "path": "maps/130/world-data.js",
+      "bytes": 454401,
+      "sha256": "d12f1e33fc27128a750881e3bb5b6aa187064b0bf1632a2f77830d5b7ebd7b6c"
+    },
+    {
+      "path": "world-map/world-map-assets.js",
+      "bytes": 411819,
+      "sha256": "f6091c08054d19b740abb3974c0b93b52ea107c3ec459d6eea746857b30e8ff4"
+    },
+    {
+      "path": "forest-effect/forest-attached-assets.js",
+      "bytes": 375578,
+      "sha256": "9b7b9eb099f8007ccc263a4fa612a00f02d1122be4c0d746658a09e88a0025ac"
+    },
+    {
+      "path": "core-icons/core-icons.js",
+      "bytes": 301081,
+      "sha256": "930aee680a00369b6f5237660c10090e8a4d78b230641a4605c054054ea0736b"
+    },
+    {
+      "path": "npc-assets.js",
+      "bytes": 235689,
+      "sha256": "6b6313275fd103b2d4f8791962773a9fc3f2a0275370d1a0579cf17efe3be223"
+    },
+    {
+      "path": "avatar-assets.js",
+      "bytes": 215777,
+      "sha256": "373765d99b7690c0be508e47dcb6e16406501ecfdb432523eb899dd4427f6cfd"
+    },
+    {
+      "path": "world-player.js",
+      "bytes": 135092,
+      "sha256": "8e3d21ad2ac6b79da7ef26b0c507cfa8d9018c7143b03d1931e0c35ece339842"
+    },
+    {
+      "path": "gameplay-ui.js",
+      "bytes": 68830,
+      "sha256": "aaee5be78ed2cc8c0ac288d9ce4a6b29115d0ddcb284ad3740b32b3471b5d538"
+    },
+    {
+      "path": "map-object-renderer.js",
+      "bytes": 41577,
+      "sha256": "fb9090553c32cee54280f7c6f88d96bcaf1802425774db053faecf4452d7ad66"
+    },
+    {
+      "path": "pet-family-presentation.js",
+      "bytes": 41254,
+      "sha256": "41c4f1bbb8a11425e62d78603ac1682e6ed3f9078bf96c067ef230f53982883f"
+    },
+    {
+      "path": "storage-ui.js",
+      "bytes": 36293,
+      "sha256": "a17d35a9c50d5a7d65a8836b8758cc9b2009de75d15ced301c056dc954a123fc"
+    },
+    {
+      "path": "pet-positive-ui.js",
+      "bytes": 28210,
+      "sha256": "92574f0b085726d7da0b92e963cdfe418d0a5e025e42b0344b9936114faa6312"
+    },
+    {
+      "path": "pet-ui.js",
+      "bytes": 28175,
+      "sha256": "24e9318755c93e067c76086f43ef67a686f4a969c0fc0b78ba4a2e152259f3fb"
+    },
+    {
+      "path": "live-connection.js",
+      "bytes": 27267,
+      "sha256": "e927c59985f8ed13b93fdfd424c56e54c6aad261336f176bf2a7be4e31897483"
+    },
+    {
+      "path": "pet-synthesis-ui.js",
+      "bytes": 26032,
+      "sha256": "c059b263f9ddb063732c8526e6e460289497e7747e611b9e3c0132ac2b4f405d"
+    },
+    {
+      "path": "quickbar-integration.js",
+      "bytes": 24643,
+      "sha256": "71c2f25cc29334c72bac01a10f682d12210b9bb63c469f00512f8f65ca34cde8"
+    },
+    {
+      "path": "pet-target-ui.js",
+      "bytes": 22064,
+      "sha256": "d142499180f3da692027701dc1f47be1d148a268af53f709aa8234af231e5d30"
+    },
+    {
+      "path": "pet-stat-item-ui.js",
+      "bytes": 21812,
+      "sha256": "b8e659988e2c6c3760159b4f6629f30ed77bae4e0812ce2ebe6fe033c6fa23fb"
+    },
+    {
+      "path": "shop-ui.js",
+      "bytes": 21535,
+      "sha256": "7318788cb2f737eef52e41fc0c01932aafa9e7a578d13551d7bc2495034b86e5"
+    },
+    {
+      "path": "owner-cleanse-ui.js",
+      "bytes": 21486,
+      "sha256": "8d108d898eed26107946dafc70bc3617a5c4530f34669936a346fbea57122518"
+    },
+    {
+      "path": "pet-target-presentation.js",
+      "bytes": 21444,
+      "sha256": "b22986d79a8d101f8856debf98cdd3afda96afeada025f3e8fb50a0624580901"
+    },
+    {
+      "path": "character-creation-ui.js",
+      "bytes": 21316,
+      "sha256": "2180ed41c053ac99cca147063d3cba18b2debb7e13ad911e720ad16fcebe36f2"
+    },
+    {
+      "path": "synergy-upgrade-ui.js",
+      "bytes": 21260,
+      "sha256": "29be5a8ace9123f84dfc7719ad713f3c4e8cb9e5ea5f3cd77b9a4c62b35209bd"
+    },
+    {
+      "path": "equipment-enchant-ui.js",
+      "bytes": 21042,
+      "sha256": "30e24146909cac28a80dc46f6d71aa700723dc247172d0f56c71cb5ed122f2b0"
+    },
+    {
+      "path": "pet-revive-ui.js",
+      "bytes": 20588,
+      "sha256": "94ed5a89fefe19244ad7afc1c4e462c60995039b21b68f7981dd38b03b3adca3"
+    },
+    {
+      "path": "shop-sale-ui.js",
+      "bytes": 20510,
+      "sha256": "fb687b56d16e55940d8cc8679f76a91dd4dabc8d7eef3c9ccef15bf94555149e"
+    },
+    {
+      "path": "pet-positive-presentation.js",
+      "bytes": 20330,
+      "sha256": "320cc46871abfeeb8e09541cb7998a4df1c8d88c75542f6df8dc1df4ddc6ddae"
+    },
+    {
+      "path": "inventory-transfer-ui.js",
+      "bytes": 20307,
+      "sha256": "da8cf2d145b6ecfbb40bb6405724f156c15514634075b199fae714d5081c6ff3"
+    },
+    {
+      "path": "quest-action-ui.js",
+      "bytes": 20299,
+      "sha256": "61c948c6aa20fb8c91a50350617e260dabc5b2847543514d4b3d21bd42941202"
+    },
+    {
+      "path": "monster-stun-ui.js",
+      "bytes": 20263,
+      "sha256": "9d7e1ba5c56b6109db7a858325995b5b4fa522fce32e8e8ee58006880f60731a"
+    },
+    {
+      "path": "area-damage-ui.js",
+      "bytes": 20026,
+      "sha256": "83d81598fb5c2a94ca9a0319190bb6375b4d9f73df2e143a4a69dde8180e26f1"
+    },
+    {
+      "path": "npc300-guidance-ui.js",
+      "bytes": 19914,
+      "sha256": "a9347e2480bd7cb777f011058fc53fa00d44c1e86ec483112bcfcf4bdcace073"
+    },
+    {
+      "path": "area-heal-ui.js",
+      "bytes": 19511,
+      "sha256": "209cb20dd8d4341d7cd6a7f414853ef371b4e7d45d05207caf47733fca3202b6"
+    },
+    {
+      "path": "area-damage-presentation.js",
+      "bytes": 19456,
+      "sha256": "3db79b9e02e5206ec22f6d1476560568fa498bc71c83150969e0b78606c524ca"
+    },
+    {
+      "path": "low-fireball-presentation.js",
+      "bytes": 19395,
+      "sha256": "3949999c013474112ce1b6798707e4dd27ed8a1057d8c6b52c3d1f6f44becd8f"
+    },
+    {
+      "path": "self-evasion-ui.js",
+      "bytes": 19248,
+      "sha256": "efa37394ee4246ae6d7a7b5fa9dd287a19845807c5492d25bb7b318d0e309bb7"
+    },
+    {
+      "path": "navigation.js",
+      "bytes": 19224,
+      "sha256": "b679eddc11368cb43249330d7ece41ebfe430de721e7657cb1781c0d42593030"
+    },
+    {
+      "path": "pet-unequip-ui.js",
+      "bytes": 19118,
+      "sha256": "9c33933f658281bbc3f6db29e660df7e1bcee89066308b47ce9469a19b650a3b"
+    },
+    {
+      "path": "owner-pet-positive-ui.js",
+      "bytes": 18766,
+      "sha256": "20bfc8331cddc2e88131874f45b7bbde1ce79875d1b877aeb66f6a0bb17d5745"
+    },
+    {
+      "path": "area-stun-ui.js",
+      "bytes": 18703,
+      "sha256": "c6568dff5c7e256179c20740b4da792e0922f05dd1a59c28e4cd6d151d7c3ea0"
+    },
+    {
+      "path": "quest-handoff-ui.js",
+      "bytes": 17638,
+      "sha256": "cc5abc7f0d4495b8b7687ef72b39fbf60b2419d8ffa48ed79bb38aa6fe755ebb"
+    },
+    {
+      "path": "pet-equipment-ui.js",
+      "bytes": 17623,
+      "sha256": "3f4faafd50fa2861ace6eb117de8c930a4def7dc499993c150e7cb0aa2ff9015"
+    },
+    {
+      "path": "skill-allocation-ui.js",
+      "bytes": 17351,
+      "sha256": "c6d48df8a7fa312a818e01edd8169cfd6ec1721a3117f5612e771da15c609b9f"
+    },
+    {
+      "path": "daily-route.js",
+      "bytes": 17265,
+      "sha256": "e96dec7c00535e2e516328510f43d640506c47c17406e72f7380fb649fd13d91"
+    },
+    {
+      "path": "area-heal-presentation.js",
+      "bytes": 17204,
+      "sha256": "3b4b4996feb2448f789cf2ed364fdec9435aeb80920b92a21bdec0fa58858381"
+    },
+    {
+      "path": "area-stun-presentation.js",
+      "bytes": 17039,
+      "sha256": "0e70d63d36d5ab67d089423b5631155cfbd2950188365beedbcabd051c0f60b7"
+    },
+    {
+      "path": "owner-snatcher-ui.js",
+      "bytes": 17009,
+      "sha256": "ef8dc7384b7deca6848b86235a7f021fafb2c65839bf8014db8a7c77eee5ba86"
+    },
+    {
+      "path": "pet-revive-all-ui.js",
+      "bytes": 16454,
+      "sha256": "dfd07285045d0cf4766f27a47bc9fbb64db95b96ef1cc6dff9f4b3f1a55caf23"
+    },
+    {
+      "path": "member-selection-ui.js",
+      "bytes": 16197,
+      "sha256": "db94d14998637271eda55ae6e818840c7e8841c00905fe8646010d6224776cda"
+    },
+    {
+      "path": "fireball-ui.js",
+      "bytes": 16181,
+      "sha256": "1d91929aad912cf837665300231735bc33d5b1ea3d75c475825eb7ee21ecda0d"
+    },
+    {
+      "path": "owner-bind-presentation.js",
+      "bytes": 15733,
+      "sha256": "4bd63965b0bdef4ac9ae0283849220f8058529f37409818a2ede113b96310567"
+    },
+    {
+      "path": "equipment-ui.js",
+      "bytes": 15191,
+      "sha256": "538ff3ac10a5792e3b0d7d3d54d855ad794fa987ce573cc07d44369ab6396da1"
+    },
+    {
+      "path": "pet-heal-ui.js",
+      "bytes": 14628,
+      "sha256": "de6874c6c8dec4de3d21fad62c59450588eb393b4cae91858f91ccc98d80df02"
+    },
+    {
+      "path": "return-scroll-ui.js",
+      "bytes": 14365,
+      "sha256": "5b58a60040b1daa1044decf8febb23b4835b1a836e9e14f1f24cfeb1a1d62109"
+    },
+    {
+      "path": "skill-learning-ui.js",
+      "bytes": 14001,
+      "sha256": "ae71fbe9ac3a0e9c052390eb9967be880dbe3045ca372cae8f67b31f5f7f0014"
+    },
+    {
+      "path": "monster-stun-presentation.js",
+      "bytes": 13972,
+      "sha256": "f10f77aa27b5738e9b3aed70c4321225723fa061e0178e63dc85a662500fcd26"
+    },
+    {
+      "path": "quickbar-ui.js",
+      "bytes": 13556,
+      "sha256": "b0a878edefab07fa0fe3264070ad8f73121b2de397f62ebbc85b3ad72976eb95"
+    },
+    {
+      "path": "hero-revival-ui.js",
+      "bytes": 13421,
+      "sha256": "9390164ce1b85a41f8810d51f8eb4497e63bbd4b06a5b6f146e62cec233aa944"
+    },
+    {
+      "path": "pet-revive-scroll-ui.js",
+      "bytes": 13412,
+      "sha256": "553c6e451af575dc31c9e09ca1ce75b207d779f81866e6a5cc2d0633e84f52e5"
+    },
+    {
+      "path": "fireball-presentation.js",
+      "bytes": 12971,
+      "sha256": "cd843818cae2f7094ab60c212c7de04c63c16a6a96cf1cddc3f876e943671677"
+    },
+    {
+      "path": "dye-item-ui.js",
+      "bytes": 12936,
+      "sha256": "9a0bd1ada5d982708ed746b7dae2b20eab78d49ac06e9c770e1379327449f777"
+    },
+    {
+      "path": "owner-weaken-presentation.js",
+      "bytes": 12918,
+      "sha256": "115cddd23b51d91cf68b3bbc3dd864801a9118917969a653baf6446ed29e7af0"
+    },
+    {
+      "path": "owner-haste-presentation.js",
+      "bytes": 12868,
+      "sha256": "18e862094aa707d8d856b0fdd63d8e2b2202ae473f831aaff1cc8bfc8a5fbc77"
+    },
+    {
+      "path": "owner-snatcher-presentation.js",
+      "bytes": 12748,
+      "sha256": "297128888f9a9e18b5bd397e21f707be85c28b5a5133b7937dcc657205a73e3f"
+    },
+    {
+      "path": "growth-ui.js",
+      "bytes": 12739,
+      "sha256": "945c05fd34b3e7f11cb9c1408fee10807b074b303dd68a773b4e8edbd6005881"
+    },
+    {
+      "path": "owner-shield-presentation.js",
+      "bytes": 12599,
+      "sha256": "9793191e02b5a04bc3ce21dd531948a47308724ff2aed3e04cf3828bcb42d1cf"
+    },
+    {
+      "path": "owner-speed-presentation.js",
+      "bytes": 12551,
+      "sha256": "cda9b53cfb3b1712590953a424b3e5c2bf3675385d26d761b8b0b65740e1807c"
+    },
+    {
+      "path": "starter-reward-ui.js",
+      "bytes": 11566,
+      "sha256": "48e3252a47573b8ce6517153510ae669661da08f17400c60571c4610890095d3"
+    },
+    {
+      "path": "npc-ui.js",
+      "bytes": 10658,
+      "sha256": "943f6725d67055d4ea5d386d16a23b46a09ce44b7e6a94e14cdfebd2a2c74259"
+    },
+    {
+      "path": "core-icons.js",
+      "bytes": 10249,
+      "sha256": "03d2a281cc3171cc5d850db26489c7c889621a3dceb5358670515bb0fa3f3a01"
+    },
+    {
+      "path": "character-selection-ui.js",
+      "bytes": 9729,
+      "sha256": "9f567bd9b0ccd6693e033ce168c4e7b128ac36700e8d94a512a140594f0c9220"
+    },
+    {
+      "path": "self-evasion-presentation.js",
+      "bytes": 8869,
+      "sha256": "4f2889ddcfb90fde10bc50443125810dfc95b979ee0be0789b4eacc08fb086f5"
+    },
+    {
+      "path": "map-bgm-ui.js",
+      "bytes": 8304,
+      "sha256": "54d6dae924a8dcb56d2cae35148508bbb52a04746c2d3a9f5074fefe7372a620"
+    },
+    {
+      "path": "counter-presentation.js",
+      "bytes": 8255,
+      "sha256": "093813184490f0d610d143a60fe2c5852a81beacb3893de5da602cfe6dd8c995"
+    },
+    {
+      "path": "pet543-renderer.js",
+      "bytes": 7693,
+      "sha256": "3c9a4135ec866e374bdfd9e8af87fb6ca6f5c4e7f602b85c6c9b94d15e6a3b6c"
+    },
+    {
+      "path": "inventory-drag-ui.js",
+      "bytes": 7546,
+      "sha256": "2a775bdee4b36cb04be407a8953b0768e647d0355b214062ddee4ca1732a7947"
+    },
+    {
+      "path": "selfheal-presentation.js",
+      "bytes": 7397,
+      "sha256": "f7e35c56a696fe21dce10fa1ec36d5f0eef6965f032ce089a0ac616f6a1b3330"
+    },
+    {
+      "path": "chat-ui.js",
+      "bytes": 7289,
+      "sha256": "069b84fb276d460efe641009930d1388b25aa44f0a0abb398216fd3993154e4c"
+    },
+    {
+      "path": "skill-catalog.js",
+      "bytes": 7033,
+      "sha256": "3c2e7299ea3e16733b3b944544c0e9f700f269595b7205b507edc1b4e593d99d"
+    },
+    {
+      "path": "world-map-ui.js",
+      "bytes": 6378,
+      "sha256": "1f953aa32718cc7026f01a25d3a509081906c50dbffef5e29f840d5184efeb8b"
+    },
+    {
+      "path": "forest-attached-effect.js",
+      "bytes": 5721,
+      "sha256": "b589a13e9ecd0ab626d80d4ff8fd29f32e5c9f827c210f766d85825ff2154ecf"
+    },
+    {
+      "path": "skill-ui.js",
+      "bytes": 5160,
+      "sha256": "b01a1df5b6d97516074fdf7a53eadda1d7cca757b12510e36c04e7e37e8ad845"
+    },
+    {
+      "path": "minimap-ui.js",
+      "bytes": 4973,
+      "sha256": "e24ab0377ef8ac783bfe749f3d655f778dca149c88995cd5aef4d836ef44d427"
+    },
+    {
+      "path": "member-marquee.js",
+      "bytes": 4611,
+      "sha256": "4e8568f9b46f17fb0609717e3099c237ef6b51774b576410eedcbc839f0bff59"
+    },
+    {
+      "path": "battle-feedback.js",
+      "bytes": 4434,
+      "sha256": "2cd174addd9b8f58addb29d4c4374e109ce86a85d5cea2b592b589727fc608f1"
+    },
+    {
+      "path": "play-shell.js",
+      "bytes": 4399,
+      "sha256": "dbc233e2375cb42b2bd2ca54ae9cfdf1da495b7774f7629b012d4fdc87cf7542"
+    },
+    {
+      "path": "map-collision.js",
+      "bytes": 3750,
+      "sha256": "551a13779b153e5e5f6120a8ff93d7b2c469ca7524dcd2a2dcb1ced0a7470258"
+    },
+    {
+      "path": "pet-heal-presentation.js",
+      "bytes": 3584,
+      "sha256": "531dca733d6878e6a03e5536c5b3595fffe1cb4f6e43c568dc65696262d10d17"
+    },
+    {
+      "path": "npc-marked-renderer.js",
+      "bytes": 3529,
+      "sha256": "f5d14059c548cd4372b8e9f72dc88983b51ec01c9971bcc57c0ba5e04bdebdc1"
+    },
+    {
+      "path": "avatar.js",
+      "bytes": 3502,
+      "sha256": "23606583554082c03326b65e4d21531bdefe4be4ef82721ebc07b5a990007b49"
+    },
+    {
+      "path": "combat-approach.js",
+      "bytes": 3031,
+      "sha256": "d9b9032d9fef6451255bab2b6d00ba180c5236855297690fc3952d00782e08ee"
+    },
+    {
+      "path": "effects.js",
+      "bytes": 2776,
+      "sha256": "779d841095a502f4a56b5ebd38e5cfb3482c7eaec6abf02e9b9528da4b6c8771"
+    },
+    {
+      "path": "owner-motion-envelope.js",
+      "bytes": 2333,
+      "sha256": "3318d7e0be2d7e55e50e3910454a9bea2c90fa228e7b9c1a11aaa5326983a9a8"
+    },
+    {
+      "path": "drop-notice/drop-notice-assets.js",
+      "bytes": 1847,
+      "sha256": "542dc4dd862975fa16e2a9acf96f3edd852bb3542961e7c80bff31bc084ad9ff"
+    },
+    {
+      "path": "map-bgm/map-bgm-assets.js",
+      "bytes": 797,
+      "sha256": "df306fdb9b11defb458eec8f6ae7e72d68eb2d18699c99764a0c331343a3f43b"
+    }
+  ],
+  "scripts_bytes": 123392993,
+  "eager_actor_entries": 92,
+  "eager_actor_images": [
+    {
+      "path": "gameplay/1.png",
+      "bytes": 311306,
+      "width": 2048,
+      "height": 334,
+      "rgba8_bytes": 2736128
+    },
+    {
+      "path": "gameplay/101.png",
+      "bytes": 388367,
+      "width": 2048,
+      "height": 349,
+      "rgba8_bytes": 2859008
+    },
+    {
+      "path": "gameplay/1318.png",
+      "bytes": 1379927,
+      "width": 2048,
+      "height": 1118,
+      "rgba8_bytes": 9158656
+    },
+    {
+      "path": "gameplay/149.png",
+      "bytes": 300475,
+      "width": 2048,
+      "height": 288,
+      "rgba8_bytes": 2359296
+    },
+    {
+      "path": "gameplay/195.png",
+      "bytes": 356274,
+      "width": 2048,
+      "height": 279,
+      "rgba8_bytes": 2285568
+    },
+    {
+      "path": "gameplay/197.png",
+      "bytes": 465081,
+      "width": 2048,
+      "height": 269,
+      "rgba8_bytes": 2203648
+    },
+    {
+      "path": "gameplay/198.png",
+      "bytes": 382220,
+      "width": 2048,
+      "height": 398,
+      "rgba8_bytes": 3260416
+    },
+    {
+      "path": "gameplay/199.png",
+      "bytes": 384536,
+      "width": 2048,
+      "height": 309,
+      "rgba8_bytes": 2531328
+    },
+    {
+      "path": "gameplay/2.png",
+      "bytes": 296458,
+      "width": 2048,
+      "height": 270,
+      "rgba8_bytes": 2211840
+    },
+    {
+      "path": "gameplay/201.png",
+      "bytes": 325379,
+      "width": 2048,
+      "height": 283,
+      "rgba8_bytes": 2318336
+    },
+    {
+      "path": "gameplay/202.png",
+      "bytes": 416131,
+      "width": 2048,
+      "height": 346,
+      "rgba8_bytes": 2834432
+    },
+    {
+      "path": "gameplay/2034.png",
+      "bytes": 285251,
+      "width": 2048,
+      "height": 133,
+      "rgba8_bytes": 1089536
+    },
+    {
+      "path": "gameplay/2035.png",
+      "bytes": 259042,
+      "width": 2048,
+      "height": 152,
+      "rgba8_bytes": 1245184
+    },
+    {
+      "path": "gameplay/204.png",
+      "bytes": 240698,
+      "width": 2048,
+      "height": 195,
+      "rgba8_bytes": 1597440
+    },
+    {
+      "path": "gameplay/205.png",
+      "bytes": 181271,
+      "width": 2048,
+      "height": 164,
+      "rgba8_bytes": 1343488
+    },
+    {
+      "path": "gameplay/206.png",
+      "bytes": 286425,
+      "width": 2048,
+      "height": 234,
+      "rgba8_bytes": 1916928
+    },
+    {
+      "path": "gameplay/208.png",
+      "bytes": 267961,
+      "width": 2048,
+      "height": 238,
+      "rgba8_bytes": 1949696
+    },
+    {
+      "path": "gameplay/21.png",
+      "bytes": 384190,
+      "width": 2048,
+      "height": 278,
+      "rgba8_bytes": 2277376
+    },
+    {
+      "path": "gameplay/213.png",
+      "bytes": 343641,
+      "width": 2048,
+      "height": 189,
+      "rgba8_bytes": 1548288
+    },
+    {
+      "path": "gameplay/215.png",
+      "bytes": 376826,
+      "width": 2048,
+      "height": 374,
+      "rgba8_bytes": 3063808
+    },
+    {
+      "path": "gameplay/219.png",
+      "bytes": 293667,
+      "width": 2048,
+      "height": 227,
+      "rgba8_bytes": 1859584
+    },
+    {
+      "path": "gameplay/220.png",
+      "bytes": 431572,
+      "width": 2048,
+      "height": 287,
+      "rgba8_bytes": 2351104
+    },
+    {
+      "path": "gameplay/225.png",
+      "bytes": 319031,
+      "width": 2048,
+      "height": 217,
+      "rgba8_bytes": 1777664
+    },
+    {
+      "path": "gameplay/226.png",
+      "bytes": 374114,
+      "width": 2048,
+      "height": 341,
+      "rgba8_bytes": 2793472
+    },
+    {
+      "path": "gameplay/228.png",
+      "bytes": 373556,
+      "width": 2048,
+      "height": 370,
+      "rgba8_bytes": 3031040
+    },
+    {
+      "path": "gameplay/247.png",
+      "bytes": 444128,
+      "width": 2048,
+      "height": 571,
+      "rgba8_bytes": 4677632
+    },
+    {
+      "path": "gameplay/249.png",
+      "bytes": 360775,
+      "width": 2048,
+      "height": 244,
+      "rgba8_bytes": 1998848
+    },
+    {
+      "path": "gameplay/252.png",
+      "bytes": 329131,
+      "width": 2048,
+      "height": 259,
+      "rgba8_bytes": 2121728
+    },
+    {
+      "path": "gameplay/256.png",
+      "bytes": 412544,
+      "width": 2048,
+      "height": 298,
+      "rgba8_bytes": 2441216
+    },
+    {
+      "path": "gameplay/258.png",
+      "bytes": 382042,
+      "width": 2048,
+      "height": 344,
+      "rgba8_bytes": 2818048
+    },
+    {
+      "path": "gameplay/269.png",
+      "bytes": 501586,
+      "width": 2048,
+      "height": 446,
+      "rgba8_bytes": 3653632
+    },
+    {
+      "path": "gameplay/272.png",
+      "bytes": 526371,
+      "width": 2048,
+      "height": 390,
+      "rgba8_bytes": 3194880
+    },
+    {
+      "path": "gameplay/278.png",
+      "bytes": 161437,
+      "width": 2048,
+      "height": 120,
+      "rgba8_bytes": 983040
+    },
+    {
+      "path": "gameplay/29.png",
+      "bytes": 713272,
+      "width": 2048,
+      "height": 461,
+      "rgba8_bytes": 3776512
+    },
+    {
+      "path": "gameplay/3.png",
+      "bytes": 331226,
+      "width": 2048,
+      "height": 258,
+      "rgba8_bytes": 2113536
+    },
+    {
+      "path": "gameplay/327.png",
+      "bytes": 891569,
+      "width": 2048,
+      "height": 467,
+      "rgba8_bytes": 3825664
+    },
+    {
+      "path": "gameplay/341.png",
+      "bytes": 451824,
+      "width": 2048,
+      "height": 419,
+      "rgba8_bytes": 3432448
+    },
+    {
+      "path": "gameplay/372.png",
+      "bytes": 893649,
+      "width": 2048,
+      "height": 807,
+      "rgba8_bytes": 6610944
+    },
+    {
+      "path": "gameplay/373.png",
+      "bytes": 334991,
+      "width": 2048,
+      "height": 259,
+      "rgba8_bytes": 2121728
+    },
+    {
+      "path": "gameplay/374.png",
+      "bytes": 622145,
+      "width": 2048,
+      "height": 554,
+      "rgba8_bytes": 4538368
+    },
+    {
+      "path": "gameplay/381.png",
+      "bytes": 2353377,
+      "width": 2048,
+      "height": 1713,
+      "rgba8_bytes": 14032896
+    },
+    {
+      "path": "gameplay/385.png",
+      "bytes": 2006624,
+      "width": 2048,
+      "height": 1966,
+      "rgba8_bytes": 16105472
+    },
+    {
+      "path": "gameplay/386.png",
+      "bytes": 1202058,
+      "width": 2048,
+      "height": 696,
+      "rgba8_bytes": 5701632
+    },
+    {
+      "path": "gameplay/4.png",
+      "bytes": 335438,
+      "width": 2048,
+      "height": 239,
+      "rgba8_bytes": 1957888
+    },
+    {
+      "path": "gameplay/418.png",
+      "bytes": 3465692,
+      "width": 2048,
+      "height": 4533,
+      "rgba8_bytes": 37134336
+    },
+    {
+      "path": "gameplay/419.png",
+      "bytes": 738406,
+      "width": 2048,
+      "height": 515,
+      "rgba8_bytes": 4218880
+    },
+    {
+      "path": "gameplay/421.png",
+      "bytes": 694188,
+      "width": 2048,
+      "height": 508,
+      "rgba8_bytes": 4161536
+    },
+    {
+      "path": "gameplay/422.png",
+      "bytes": 1078133,
+      "width": 2048,
+      "height": 1013,
+      "rgba8_bytes": 8298496
+    },
+    {
+      "path": "gameplay/423.png",
+      "bytes": 1149153,
+      "width": 2048,
+      "height": 823,
+      "rgba8_bytes": 6742016
+    },
+    {
+      "path": "gameplay/5.png",
+      "bytes": 240237,
+      "width": 2048,
+      "height": 252,
+      "rgba8_bytes": 2064384
+    },
+    {
+      "path": "gameplay/77.png",
+      "bytes": 544429,
+      "width": 2048,
+      "height": 490,
+      "rgba8_bytes": 4014080
+    },
+    {
+      "path": "npc/10.png",
+      "bytes": 29518,
+      "width": 402,
+      "height": 101,
+      "rgba8_bytes": 162408
+    },
+    {
+      "path": "npc/1152.png",
+      "bytes": 22873,
+      "width": 390,
+      "height": 102,
+      "rgba8_bytes": 159120
+    },
+    {
+      "path": "npc/1577.png",
+      "bytes": 18523,
+      "width": 284,
+      "height": 99,
+      "rgba8_bytes": 112464
+    },
+    {
+      "path": "npc/16.png",
+      "bytes": 13106,
+      "width": 155,
+      "height": 102,
+      "rgba8_bytes": 63240
+    },
+    {
+      "path": "npc/17.png",
+      "bytes": 13106,
+      "width": 155,
+      "height": 102,
+      "rgba8_bytes": 63240
+    },
+    {
+      "path": "npc/18.png",
+      "bytes": 13106,
+      "width": 155,
+      "height": 102,
+      "rgba8_bytes": 63240
+    },
+    {
+      "path": "npc/19.png",
+      "bytes": 19635,
+      "width": 216,
+      "height": 98,
+      "rgba8_bytes": 84672
+    },
+    {
+      "path": "npc/201.png",
+      "bytes": 47016,
+      "width": 2038,
+      "height": 125,
+      "rgba8_bytes": 1019000
+    },
+    {
+      "path": "npc/207.png",
+      "bytes": 29518,
+      "width": 402,
+      "height": 101,
+      "rgba8_bytes": 162408
+    },
+    {
+      "path": "npc/210.png",
+      "bytes": 23295,
+      "width": 373,
+      "height": 129,
+      "rgba8_bytes": 192468
+    },
+    {
+      "path": "npc/223.png",
+      "bytes": 23295,
+      "width": 373,
+      "height": 129,
+      "rgba8_bytes": 192468
+    },
+    {
+      "path": "npc/251.png",
+      "bytes": 56554,
+      "width": 712,
+      "height": 167,
+      "rgba8_bytes": 475616
+    },
+    {
+      "path": "npc/256.png",
+      "bytes": 33016,
+      "width": 691,
+      "height": 156,
+      "rgba8_bytes": 431184
+    },
+    {
+      "path": "npc/260.png",
+      "bytes": 25741,
+      "width": 473,
+      "height": 101,
+      "rgba8_bytes": 191092
+    },
+    {
+      "path": "npc/265.png",
+      "bytes": 15231,
+      "width": 208,
+      "height": 99,
+      "rgba8_bytes": 82368
+    },
+    {
+      "path": "npc/267.png",
+      "bytes": 19539,
+      "width": 119,
+      "height": 146,
+      "rgba8_bytes": 69496
+    },
+    {
+      "path": "npc/269.png",
+      "bytes": 18953,
+      "width": 340,
+      "height": 85,
+      "rgba8_bytes": 115600
+    },
+    {
+      "path": "npc/271.png",
+      "bytes": 23638,
+      "width": 390,
+      "height": 103,
+      "rgba8_bytes": 160680
+    },
+    {
+      "path": "npc/28.png",
+      "bytes": 13106,
+      "width": 155,
+      "height": 102,
+      "rgba8_bytes": 63240
+    },
+    {
+      "path": "npc/29.png",
+      "bytes": 13914,
+      "width": 143,
+      "height": 93,
+      "rgba8_bytes": 53196
+    },
+    {
+      "path": "npc/300.png",
+      "bytes": 25607,
+      "width": 545,
+      "height": 85,
+      "rgba8_bytes": 185300
+    },
+    {
+      "path": "npc/32.png",
+      "bytes": 16643,
+      "width": 171,
+      "height": 89,
+      "rgba8_bytes": 60876
+    },
+    {
+      "path": "npc/33.png",
+      "bytes": 23338,
+      "width": 240,
+      "height": 94,
+      "rgba8_bytes": 90240
+    },
+    {
+      "path": "npc/377.png",
+      "bytes": 41002,
+      "width": 1333,
+      "height": 114,
+      "rgba8_bytes": 607848
+    },
+    {
+      "path": "npc/38.png",
+      "bytes": 23295,
+      "width": 373,
+      "height": 129,
+      "rgba8_bytes": 192468
+    },
+    {
+      "path": "npc/383.png",
+      "bytes": 94126,
+      "width": 718,
+      "height": 176,
+      "rgba8_bytes": 505472
+    },
+    {
+      "path": "npc/39.png",
+      "bytes": 23295,
+      "width": 373,
+      "height": 129,
+      "rgba8_bytes": 192468
+    },
+    {
+      "path": "npc/57.png",
+      "bytes": 19511,
+      "width": 245,
+      "height": 93,
+      "rgba8_bytes": 91140
+    },
+    {
+      "path": "npc/686.png",
+      "bytes": 116321,
+      "width": 853,
+      "height": 104,
+      "rgba8_bytes": 354848
+    },
+    {
+      "path": "npc/70.png",
+      "bytes": 24020,
+      "width": 373,
+      "height": 129,
+      "rgba8_bytes": 192468
+    },
+    {
+      "path": "npc/742.png",
+      "bytes": 18360,
+      "width": 326,
+      "height": 89,
+      "rgba8_bytes": 116056
+    },
+    {
+      "path": "npc/77.png",
+      "bytes": 29130,
+      "width": 325,
+      "height": 97,
+      "rgba8_bytes": 126100
+    },
+    {
+      "path": "npc/80.png",
+      "bytes": 22454,
+      "width": 240,
+      "height": 94,
+      "rgba8_bytes": 90240
+    },
+    {
+      "path": "npc/84.png",
+      "bytes": 12844,
+      "width": 178,
+      "height": 98,
+      "rgba8_bytes": 69776
+    },
+    {
+      "path": "npc/89.png",
+      "bytes": 24541,
+      "width": 328,
+      "height": 96,
+      "rgba8_bytes": 125952
+    },
+    {
+      "path": "npc/9.png",
+      "bytes": 12844,
+      "width": 178,
+      "height": 98,
+      "rgba8_bytes": 69776
+    },
+    {
+      "path": "npc/90.png",
+      "bytes": 29130,
+      "width": 325,
+      "height": 97,
+      "rgba8_bytes": 126100
+    },
+    {
+      "path": "npc/91.png",
+      "bytes": 166491,
+      "width": 1328,
+      "height": 212,
+      "rgba8_bytes": 1126144
+    },
+    {
+      "path": "npc/963.png",
+      "bytes": 23295,
+      "width": 373,
+      "height": 129,
+      "rgba8_bytes": 192468
+    },
+    {
+      "path": "npc/978.png",
+      "bytes": 36452,
+      "width": 540,
+      "height": 78,
+      "rgba8_bytes": 168480
+    },
+    {
+      "path": "npc/981.png",
+      "bytes": 18360,
+      "width": 326,
+      "height": 89,
+      "rgba8_bytes": 116056
+    }
+  ],
+  "eager_actor_rgba8_bytes": 224060580,
+  "maps": [
+    {
+      "map": "057",
+      "script": "world-data.js",
+      "script_bytes": 624136,
+      "ground_count": 16384,
+      "objects": 1116,
+      "textures": 102,
+      "marked_textures": 0,
+      "atlas": [
+        {
+          "path": "ground-atlas.png",
+          "bytes": 730355,
+          "width": 2048,
+          "height": 1088,
+          "rgba8_bytes": 8912896
+        },
+        {
+          "path": "objects-atlas.png",
+          "bytes": 3157519,
+          "width": 2048,
+          "height": 2936,
+          "rgba8_bytes": 24051712
+        }
+      ]
+    },
+    {
+      "map": "111",
+      "script": "maps/111/world-data.js",
+      "script_bytes": 564126,
+      "ground_count": 16384,
+      "objects": 897,
+      "textures": 44,
+      "marked_textures": 0,
+      "atlas": [
+        {
+          "path": "maps/111/ground-atlas.png",
+          "bytes": 961828,
+          "width": 2048,
+          "height": 1088,
+          "rgba8_bytes": 8912896
+        },
+        {
+          "path": "maps/111/objects-atlas.png",
+          "bytes": 1217885,
+          "width": 2048,
+          "height": 1015,
+          "rgba8_bytes": 8314880
+        }
+      ]
+    },
+    {
+      "map": "112",
+      "script": "maps/112/world-data.js",
+      "script_bytes": 592036,
+      "ground_count": 16384,
+      "objects": 1014,
+      "textures": 70,
+      "marked_textures": 0,
+      "atlas": [
+        {
+          "path": "maps/112/ground-atlas.png",
+          "bytes": 727215,
+          "width": 2048,
+          "height": 1088,
+          "rgba8_bytes": 8912896
+        },
+        {
+          "path": "maps/112/objects-atlas.png",
+          "bytes": 1040776,
+          "width": 2048,
+          "height": 949,
+          "rgba8_bytes": 7774208
+        }
+      ]
+    },
+    {
+      "map": "130",
+      "script": "maps/130/world-data.js",
+      "script_bytes": 454401,
+      "ground_count": 16384,
+      "objects": 466,
+      "textures": 120,
+      "marked_textures": 0,
+      "atlas": [
+        {
+          "path": "maps/130/ground-atlas.png",
+          "bytes": 1562320,
+          "width": 2048,
+          "height": 1088,
+          "rgba8_bytes": 8912896
+        },
+        {
+          "path": "maps/130/objects-atlas.png",
+          "bytes": 3260952,
+          "width": 2048,
+          "height": 3309,
+          "rgba8_bytes": 27107328
+        }
+      ]
+    },
+    {
+      "map": "003",
+      "script": "maps/003/world-data.js",
+      "script_bytes": 464077,
+      "ground_count": 16384,
+      "objects": 498,
+      "textures": 52,
+      "marked_textures": 0,
+      "atlas": [
+        {
+          "path": "maps/003/ground-atlas.png",
+          "bytes": 1101893,
+          "width": 2048,
+          "height": 832,
+          "rgba8_bytes": 6815744
+        },
+        {
+          "path": "maps/003/objects-atlas.png",
+          "bytes": 860723,
+          "width": 2048,
+          "height": 717,
+          "rgba8_bytes": 5873664
+        }
+      ]
+    },
+    {
+      "map": "006",
+      "script": "maps/006/world-data.js",
+      "script_bytes": 909140,
+      "ground_count": 16384,
+      "objects": 2114,
+      "textures": 83,
+      "marked_textures": 0,
+      "atlas": [
+        {
+          "path": "maps/006/ground-atlas.png",
+          "bytes": 1101893,
+          "width": 2048,
+          "height": 832,
+          "rgba8_bytes": 6815744
+        },
+        {
+          "path": "maps/006/objects-atlas.png",
+          "bytes": 1371014,
+          "width": 2048,
+          "height": 1366,
+          "rgba8_bytes": 11190272
+        }
+      ]
+    },
+    {
+      "map": "014",
+      "script": "maps/014/world-data.js",
+      "script_bytes": 781730,
+      "ground_count": 16384,
+      "objects": 1702,
+      "textures": 79,
+      "marked_textures": 0,
+      "atlas": [
+        {
+          "path": "maps/014/ground-atlas.png",
+          "bytes": 365691,
+          "width": 2048,
+          "height": 512,
+          "rgba8_bytes": 4194304
+        },
+        {
+          "path": "maps/014/objects-atlas.png",
+          "bytes": 895176,
+          "width": 2048,
+          "height": 1050,
+          "rgba8_bytes": 8601600
+        }
+      ]
+    },
+    {
+      "map": "017",
+      "script": "maps/017/world-data.js",
+      "script_bytes": 668110,
+      "ground_count": 16384,
+      "objects": 1238,
+      "textures": 71,
+      "marked_textures": 0,
+      "atlas": [
+        {
+          "path": "maps/017/ground-atlas.png",
+          "bytes": 1101893,
+          "width": 2048,
+          "height": 832,
+          "rgba8_bytes": 6815744
+        },
+        {
+          "path": "maps/017/objects-atlas.png",
+          "bytes": 846627,
+          "width": 2048,
+          "height": 651,
+          "rgba8_bytes": 5332992
+        }
+      ]
+    },
+    {
+      "map": "059",
+      "script": "maps/059/world-data.js",
+      "script_bytes": 619195,
+      "ground_count": 16384,
+      "objects": 1096,
+      "textures": 97,
+      "marked_textures": 0,
+      "atlas": [
+        {
+          "path": "maps/059/ground-atlas.png",
+          "bytes": 730355,
+          "width": 2048,
+          "height": 1088,
+          "rgba8_bytes": 8912896
+        },
+        {
+          "path": "maps/059/objects-atlas.png",
+          "bytes": 2580939,
+          "width": 2048,
+          "height": 2288,
+          "rgba8_bytes": 18743296
+        }
+      ]
+    },
+    {
+      "map": "023",
+      "script": "maps/023/world-data.js",
+      "script_bytes": 936987,
+      "ground_count": 16384,
+      "objects": 2220,
+      "textures": 70,
+      "marked_textures": 0,
+      "atlas": [
+        {
+          "path": "maps/023/ground-atlas.png",
+          "bytes": 1101893,
+          "width": 2048,
+          "height": 832,
+          "rgba8_bytes": 6815744
+        },
+        {
+          "path": "maps/023/objects-atlas.png",
+          "bytes": 929803,
+          "width": 2048,
+          "height": 683,
+          "rgba8_bytes": 5595136
+        }
+      ]
+    },
+    {
+      "map": "113",
+      "script": "maps/113/world-data.js",
+      "script_bytes": 742810,
+      "ground_count": 16384,
+      "objects": 1562,
+      "textures": 77,
+      "marked_textures": 0,
+      "atlas": [
+        {
+          "path": "maps/113/ground-atlas.png",
+          "bytes": 727215,
+          "width": 2048,
+          "height": 1088,
+          "rgba8_bytes": 8912896
+        },
+        {
+          "path": "maps/113/objects-atlas.png",
+          "bytes": 777175,
+          "width": 2048,
+          "height": 621,
+          "rgba8_bytes": 5087232
+        }
+      ]
+    },
+    {
+      "map": "114",
+      "script": "maps/114/world-data.js",
+      "script_bytes": 478142,
+      "ground_count": 16384,
+      "objects": 602,
+      "textures": 54,
+      "marked_textures": 0,
+      "atlas": [
+        {
+          "path": "maps/114/ground-atlas.png",
+          "bytes": 727215,
+          "width": 2048,
+          "height": 1088,
+          "rgba8_bytes": 8912896
+        },
+        {
+          "path": "maps/114/objects-atlas.png",
+          "bytes": 747776,
+          "width": 2048,
+          "height": 803,
+          "rgba8_bytes": 6578176
+        }
+      ]
+    }
+  ],
+  "map_script_bytes": 7834890
+}
