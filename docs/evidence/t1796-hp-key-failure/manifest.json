@@ -1,0 +1,36 @@
+{
+  "baseline": "22546c3b95321d43e4fa5b93491af143606b80af",
+  "scope": "Offline frozen evidence and synthetic JS only; no live service traffic. Product/test ownership returned to root before report completion.",
+  "ownedProduction": [
+    "web/quickbar-integration.js"
+  ],
+  "ownedTests": [
+    "tests/js/test_quickbar_member_item.js",
+    "tests/js/test_quickbar_combat_item.js"
+  ],
+  "readOnlyDependency": "web/world-player.js (root owned)",
+  "inputSHA256": {
+    "var/daily-loop/mp-use04/state.json": "7060a1ea86bc2eeaca67496236e6d22126f6a043166f78ebf5e32d95e65382ff",
+    "var/daily-loop/mp-use04/packets.ndjson": "99ba70ce0177772be8193c499f903b48479c4f01ea5ae770c9535732b4df4cf6",
+    "var/daily-loop/mp-use04/manifest.json": "68e3c3796d4614f061644fa227a275901bedf17d329c2ea2bb0cbcdb57eea7af",
+    "var/daily-loop/approach04/state.json": "484066d021bfe802fd1866dc90c8ac03da9aeb59ccf01f273971a9360ca8ce24",
+    "var/daily-loop/approach04/packets.ndjson": "c5aaa8c4b60518270198548cad695da0da659e15d99685d13e3b193c1351209a",
+    "var/daily-loop/approach04/manifest.json": "4f0eb5ed020229c3354c285954a9c1046c186904277c09494f95b29ee8ccb417",
+    "var/daily-loop/owner-death04/state.json": "194be3d03fd56d0673711961ae72d2ccdfa1824b98c84c380725df02a10e91a6",
+    "var/daily-loop/owner-death04/packets.ndjson": "ef46a378f3b8207a7f1a47154cdf414c892bc7a52e812462db2b745fcde7c695",
+    "var/daily-loop/owner-death04/manifest.json": "bdbb087caaa980f85ceca20a0ca7a66d6b689f3d8ae676f182cc1c4b1837d979"
+  },
+  "sha256": {
+    "web/quickbar-integration.js": "71c2f25cc29334c72bac01a10f682d12210b9bb63c469f00512f8f65ca34cde8",
+    "tests/js/test_quickbar_member_item.js": "b17f7bab53bdf0978b39af60f3e061b14a78c10cae0151dc20d7c63137149768",
+    "tests/js/test_quickbar_combat_item.js": "babf3b99f8f46ee6a0f7bee604841c890e42b462506ea4cbd439231e425eade6",
+    "web/world-player.js": "8e3d21ad2ac6b79da7ef26b0c507cfa8d9018c7143b03d1931e0c35ece339842",
+    "docs/evidence/t1796-hp-key-failure/REPORT.md": "67b20ca68cc9f8e60a444d4837180952f965e384f3783588405ed249cb4fc774",
+    "docs/evidence/t1796-hp-key-failure/audit.js": "2696211b7e625f2e35d87a4c154d304fc23f710d0cb785479361f585b8021182",
+    "docs/evidence/t1796-hp-key-failure/audit.json": "60d3f506a5ec57ca13bf68b06c4b2a7ce0cf9c69222eeda52e74141d4cc0565f",
+    "docs/evidence/t1796-hp-key-failure/final-regressions.json": "a327b68a8037db195c7d778eb1a4c623487b62f3e0e6c3ed681b0b1eceaa6f07",
+    "docs/evidence/t1796-hp-key-failure/final-regressions.log": "a65efe0b2ca7f2640bbcb16472de8e761b245252301e939b49f1eee9b080966f",
+    "docs/evidence/t1796-hp-key-failure/regressions.json": "a327b68a8037db195c7d778eb1a4c623487b62f3e0e6c3ed681b0b1eceaa6f07",
+    "docs/evidence/t1796-hp-key-failure/regressions.log": "964d70223a2309bca3e17f95528db186f23c929fcc007e4cf496dfa2746522b7"
+  }
+}
