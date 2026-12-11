@@ -1,0 +1,29 @@
+{
+  "observed_at_utc": "2026-12-11T12:56:49.871941+00:00",
+  "product_head": "685e3a3ac0f1ac994a354f4fcb00c2f76d21d7dc",
+  "gateway_pid": 11987,
+  "gateway_lstart": "Fri Dec 11 18:29:41 2026",
+  "phase": "offline",
+  "epoch": 1047,
+  "world_empty": true,
+  "pending_empty": true,
+  "zone_connections": 0,
+  "last_close": {
+    "epoch": 1046,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "all_root_live_leases_released": true,
+  "worktrees": 1,
+  "main_preserved": true,
+  "history_branch_preserved": true,
+  "pushed": false,
+  "shared_services_interrupted": false,
+  "source_matches_last96HTTP": true,
+  "goal_requested_final_status": "paused",
+  "stage_scope": "Two independent bounded pet-led daily cycles and fresh selected-save verification; full client and long-term validation incomplete"
+}
