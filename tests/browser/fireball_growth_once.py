@@ -17,13 +17,27 @@ RECALL='/api/pets/recall'
 CANDIDATE="key=>{const w=window.worldPreview,l=w.live,c=w.memberContext(),selection=window.memberSelectionUI.snapshot(),bytes=Uint8Array.from(atob(w.liveWorld.map_collision.metadata_b64),c=>c.charCodeAt(0));if(bytes.length!==131072||!c.ready)return {candidates:[]};const dv=new DataView(bytes.buffer),inside=p=>p.x>=0&&p.y>=0&&p.x<256&&p.y<256&&dv.getUint16(2*(p.x*256+p.y),true)<100,a=w.sim.pets.find(a=>a.serverSlot===1),motion=l.motion.get(1);if(!a||!motion||a.generation!==motion.generation||selection.mode!=='single'||JSON.stringify(selection.actors)!==JSON.stringify([{slot:1,generation:a.generation}]))return {selection,candidates:[]};\nconst entities=Object.values(w.liveWorld.entities).filter(e=>e.kind===4&&Number.isInteger(e.id)&&e.id>=0&&e.id<=1023&&e.key===`4:${e.id}`&&Number.isInteger(e.resource)&&e.resource>0&&Number.isInteger(e.entry_generation)&&e.entry_generation>0&&e.hp>0&&e.status!==1&&e.cell&&(!key||e.key===key));\nconst candidates=entities.map(e=>{const goals=[e.cell,...(e.target?[e.target]:[])].map(p=>({x:p[0],y:p[1]})),distances=[Math.max(Math.abs(a.cell.x-e.cell[0]),Math.abs(a.cell.y-e.cell[1]))],paths=goals.flatMap(g=>[a.cell,{x:motion.cell[0],y:motion.cell[1]}].map(start=>w.nav.findNative(start,g,1)));return {entity:e,distances,paths};}).filter(e=>e.distances.every(d=>d<=24)&&e.paths.every(p=>p.status==='ok'&&p.path.length>0&&p.path.length<=25&&p.path.every(inside))).sort((a,b)=>a.distances[0]-b.distances[0]||a.entity.id-b.entity.id);return {selection,actors:[{slot:1,generation:a.generation,cell:a.cell,action:a.action,route:a.route,segment:a.segment}],candidates};}"
 
 
-def candidate_for(map_id='003'):
-    """Root arm/dispatch must use the SAME selected map-specific predicate."""
+def candidate_for(map_id='003', *, max_distance=None):
+    """Root arm/dispatch must use the SAME explicit selection policy.
+
+    A distance limit is a finite-driver choice, not a server attack range.
+    When supplied, both current and destination cells must be near both
+    local and reported pet positions. Existing default selection is retained.
+    """
     require(type(map_id)is str and map_id in ('003','023'),'Explicit supported growth map')
-    if map_id=='003':return CANDIDATE
-    return CANDIDATE.replace('const entities=',
-        "if(w.liveWorld.map!=='023')return {candidates:[]};const entities=",1).replace(
-        'e.resource>0&&','e.resource===197&&',1)
+    require(max_distance is None or type(max_distance)is int and 1<=max_distance<=24,
+            'Explicit candidate distance1..24 or unchanged default')
+    candidate=CANDIDATE
+    if max_distance is not None:
+        candidate=candidate.replace(
+            'distances=[Math.max(Math.abs(a.cell.x-e.cell[0]),Math.abs(a.cell.y-e.cell[1]))]',
+            'distances=goals.flatMap(g=>[a.cell,{x:motion.cell[0],y:motion.cell[1]}].map(start=>Math.max(Math.abs(start.x-g.x),Math.abs(start.y-g.y))))',1
+        ).replace('e.distances.every(d=>d<=24)',f'e.distances.every(d=>Number.isFinite(d)&&d<={max_distance})',1)
+    if map_id=='023':
+        candidate=candidate.replace('const entities=',
+            "if(w.liveWorld.map!=='023')return {candidates:[]};const entities=",1).replace(
+            'e.resource>0&&','e.resource===197&&',1)
+    return candidate
 
 
 def context(s, initial, *, map_id='003'):
@@ -110,7 +124,7 @@ def _recover_before_attack(x, hooks, summoned, checked, record, result):
         x.page.wait_for_timeout(min(1000,150000-elapsed))
 
 
-def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_index=None, checkpoint=False, map_id='003', recall_only=False, wounded023_growth=False):
+def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_index=None, checkpoint=False, map_id='003', recall_only=False, wounded023_growth=False, candidate_max_distance=None):
     """hooks.check(stage,before,after,body), rows(s), events(s), settle(...), clock().
 
     check must prove complete prefix/assets/owner+pet motion and health history.
@@ -135,7 +149,7 @@ def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_ind
                 and type(cycles[cycle_index])is dict and not cycles[cycle_index]
                 and all(type(v)is dict and v.get('status')=='business_segment_observed' for v in cycles[:cycle_index]),
                 'Root pre-registered empty current cycle after completed predecessors required')
-    candidate=candidate_for(map_id)
+    candidate=candidate_for(map_id,max_distance=candidate_max_distance)
     p=x.page; started=hooks.clock(); initial=x.state();fresh_scope(initial,prepared_active=prepared_active,checkpoint=checkpoint,map_id=map_id,recall_only=recall_only,wounded023_growth=wounded023_growth)
     initial_result=dict(status='started',attack_count=0,explicit_moves=0,
         resync_count=0,source_pocket=1,active_slot=0,root_cleanup_required=False)
@@ -147,6 +161,7 @@ def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_ind
     if prepared_active:result['prepared_active']=True
     if recall_only:result['recall_only']=True
     if wounded023_growth:result['wounded023_growth']=True
+    if candidate_max_distance is not None:result['candidate_max_distance']=candidate_max_distance
     request_floor=len(x.report['requests']);x.save()
 
     def checked(stage,before,after,body=None):

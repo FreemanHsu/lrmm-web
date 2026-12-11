@@ -1,0 +1,1000 @@
+{
+  "wire": {
+    "ledger": [
+      {
+        "event_id": 169,
+        "received_ms": 2388536512.121083,
+        "opcode": 103,
+        "data": "6701000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000"
+      },
+      {
+        "event_id": 170,
+        "received_ms": 2388536513.420166,
+        "opcode": 103,
+        "data": "670101d000b1e4d2ecb0eeb5cf000000000000000000000000000000000000000000290015002d62010000000000573f010000000000e08f0100000000000300001d001100290032000500050005000f000d00c4003c00c4003c000400d2dab3b0000000000000000000000000000000000000000000000000"
+      },
+      {
+        "event_id": 171,
+        "received_ms": 2388536514.620833,
+        "opcode": 103,
+        "data": "670102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000"
+      },
+      {
+        "event_id": 172,
+        "received_ms": 2388536515.946125,
+        "opcode": 103,
+        "data": "6701035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000"
+      },
+      {
+        "event_id": 173,
+        "received_ms": 2388536517.074875,
+        "opcode": 103,
+        "data": "6701044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000"
+      },
+      {
+        "event_id": 174,
+        "received_ms": 2388536518.645833,
+        "opcode": 103,
+        "data": "6701051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000"
+      },
+      {
+        "event_id": 196,
+        "received_ms": 2388539210.235833,
+        "opcode": 143,
+        "data": "8f0100"
+      },
+      {
+        "event_id": 197,
+        "received_ms": 2388539228.150041,
+        "opcode": 188,
+        "data": "bc0000001d001100290032000500050005000f000d00c4003c00c4003c0000"
+      },
+      {
+        "event_id": 223,
+        "received_ms": 2388543143.880875,
+        "opcode": 182,
+        "data": "b603ab48010000000000"
+      },
+      {
+        "event_id": 224,
+        "received_ms": 2388543145.453458,
+        "opcode": 182,
+        "data": "b6004167010000000000"
+      },
+      {
+        "event_id": 225,
+        "received_ms": 2388543147.592041,
+        "opcode": 190,
+        "data": "bed21ed600"
+      },
+      {
+        "event_id": 229,
+        "received_ms": 2388543151.492291,
+        "opcode": 123,
+        "data": "7ba9100132000e00"
+      },
+      {
+        "event_id": 473,
+        "received_ms": 2388561055.467958,
+        "opcode": 188,
+        "data": "bc0000001d001100290032000500050005000f000d00c4003c00c4003c0000"
+      },
+      {
+        "event_id": 474,
+        "received_ms": 2388561074.298791,
+        "opcode": 83,
+        "data": "5300"
+      },
+      {
+        "event_id": 475,
+        "received_ms": 2388561076.083375,
+        "opcode": 142,
+        "data": "8e0001000000000000000000000000"
+      },
+      {
+        "event_id": 476,
+        "received_ms": 2388561077.832583,
+        "opcode": 103,
+        "data": "670101d000b1e4d2ecb0eeb5cf000000000000000000000000000000000000000000290015004167010000000000573f010000000000e08f0100000000000300001d001100290032000500050005000f000d00c4003c00c4003c000400d2dab3b0000000000000000000000000000000000000000000000000"
+      },
+      {
+        "event_id": 497,
+        "received_ms": 2388568248.0785,
+        "opcode": 143,
+        "data": "8f0100"
+      },
+      {
+        "event_id": 498,
+        "received_ms": 2388568250.014125,
+        "opcode": 188,
+        "data": "bc0000001d001100290032000500050005000f000d00c4003c00c4003c0000"
+      }
+    ],
+    "original66_player": {
+      "entity_id": 22,
+      "name": "1707120702",
+      "type": 0,
+      "cell": [
+        177,
+        140
+      ],
+      "level": 21,
+      "gold": 13476166,
+      "experience": "82839",
+      "base_experience": "81751",
+      "next_experience": "102368",
+      "free_points": 79,
+      "nickname": 1,
+      "budget": 4,
+      "stats": [
+        0,
+        17,
+        5,
+        15,
+        5,
+        3,
+        3,
+        1,
+        5,
+        0,
+        76,
+        15,
+        76,
+        15
+      ],
+      "color": 22176,
+      "appearance": 0,
+      "guild": {
+        "id": 0,
+        "name": "",
+        "rank": 0
+      },
+      "effects": []
+    },
+    "original46_values": [
+      4
+    ],
+    "original6E_states": [
+      {
+        "key": "4:169",
+        "status": 1,
+        "cell": [
+          178,
+          135
+        ]
+      }
+    ],
+    "pet_b8_reserved_are_not_free_points": true
+  },
+  "health": [],
+  "motion": {
+    "epoch": 966,
+    "before_ms": 2388572390.183833,
+    "after_ms": 2388578905.795166,
+    "full_motion_verified": true,
+    "stage": "attack_observation",
+    "before_sha256": "5a8ae41e79c957571542776cb1b4aa1a5b42ac81a27b9b14f83a6b64af20ff4b",
+    "after_sha256": "e5aaa53c7becfca9f79a8e8a9dfd9e74329761878af481e0a3b3e066ca45dae5",
+    "chain": [
+      {
+        "from_sha256": "5a8ae41e79c957571542776cb1b4aa1a5b42ac81a27b9b14f83a6b64af20ff4b",
+        "to_sha256": "8083f4edc0a12eaf24b64b9e4031732c401e6116889e5db5358b22a2a1ad2701",
+        "from_ms": 2388572390.183833,
+        "to_ms": 2388573494.197541,
+        "phase": "idle",
+        "proof_before_sha256": "5a8ae41e79c957571542776cb1b4aa1a5b42ac81a27b9b14f83a6b64af20ff4b",
+        "proof": {
+          "epoch": 966,
+          "before_ms": 2388572390.183833,
+          "after_ms": 2388573494.197541,
+          "phase": "idle",
+          "full_motion_verified": true,
+          "latest": [
+            {
+              "slot": 0,
+              "cell": [
+                177,
+                140
+              ],
+              "target": [
+                177,
+                140
+              ],
+              "budget": 4,
+              "deadline": 552409689,
+              "received_ms": 2388536466.590333,
+              "delay_ms": 0,
+              "position_valid": true,
+              "generation": 0
+            },
+            {
+              "slot": 1,
+              "active_slot": 0,
+              "generation": 10,
+              "motion_revision": 0,
+              "cell": [
+                177,
+                140
+              ],
+              "target": [
+                177,
+                140
+              ],
+              "budget": 3,
+              "deadline": null,
+              "received_ms": 2388568248.0785,
+              "delay_ms": 0,
+              "position_source": "owner_stationary_report",
+              "position_valid": true
+            }
+          ],
+          "owner_motion_eligibility": {
+            "epoch": 966,
+            "entry_generation": 9,
+            "generation": 3,
+            "kind": "attack",
+            "confirmed": false,
+            "target": null,
+            "motion_revision": null
+          },
+          "observations": [],
+          "server_arrival_verified": false,
+          "persistence_verified": false,
+          "full_assets_verified": false
+        },
+        "accepted_prefix_proof": null
+      },
+      {
+        "from_sha256": "8083f4edc0a12eaf24b64b9e4031732c401e6116889e5db5358b22a2a1ad2701",
+        "to_sha256": "cce705ee1c5bc3b21f7b400ac99170b551bc00d90ef9bb666fdac14dba669d5f",
+        "from_ms": 2388573494.197541,
+        "to_ms": 2388574557.626666,
+        "phase": "idle",
+        "proof_before_sha256": "8083f4edc0a12eaf24b64b9e4031732c401e6116889e5db5358b22a2a1ad2701",
+        "proof": {
+          "epoch": 966,
+          "before_ms": 2388573494.197541,
+          "after_ms": 2388574557.626666,
+          "phase": "idle",
+          "full_motion_verified": true,
+          "latest": [
+            {
+              "slot": 0,
+              "cell": [
+                177,
+                140
+              ],
+              "target": [
+                177,
+                140
+              ],
+              "budget": 4,
+              "deadline": 552409689,
+              "received_ms": 2388536466.590333,
+              "delay_ms": 0,
+              "position_valid": true,
+              "generation": 0
+            },
+            {
+              "slot": 1,
+              "active_slot": 0,
+              "generation": 10,
+              "motion_revision": 0,
+              "cell": [
+                177,
+                140
+              ],
+              "target": [
+                177,
+                140
+              ],
+              "budget": 3,
+              "deadline": null,
+              "received_ms": 2388568248.0785,
+              "delay_ms": 0,
+              "position_source": "owner_stationary_report",
+              "position_valid": true
+            }
+          ],
+          "owner_motion_eligibility": {
+            "epoch": 966,
+            "entry_generation": 9,
+            "generation": 3,
+            "kind": "attack",
+            "confirmed": false,
+            "target": null,
+            "motion_revision": null
+          },
+          "observations": [],
+          "server_arrival_verified": false,
+          "persistence_verified": false,
+          "full_assets_verified": false
+        },
+        "accepted_prefix_proof": null
+      },
+      {
+        "from_sha256": "cce705ee1c5bc3b21f7b400ac99170b551bc00d90ef9bb666fdac14dba669d5f",
+        "to_sha256": "4f396de46b75e311b5e08467e84e21ef27904928ffc404c8b6a8efd22416ad83",
+        "from_ms": 2388574557.626666,
+        "to_ms": 2388576420.894833,
+        "phase": "attack",
+        "proof_before_sha256": "cce705ee1c5bc3b21f7b400ac99170b551bc00d90ef9bb666fdac14dba669d5f",
+        "proof": {
+          "epoch": 966,
+          "before_ms": 2388574557.626666,
+          "after_ms": 2388576420.894833,
+          "phase": "attack",
+          "full_motion_verified": true,
+          "latest": [
+            {
+              "slot": 0,
+              "cell": [
+                177,
+                140
+              ],
+              "target": [
+                177,
+                140
+              ],
+              "budget": 4,
+              "deadline": 552409689,
+              "received_ms": 2388536466.590333,
+              "delay_ms": 0,
+              "position_valid": true,
+              "generation": 0
+            },
+            {
+              "slot": 1,
+              "cell": [
+                177,
+                140
+              ],
+              "target": [
+                184,
+                122
+              ],
+              "deadline": 552449063,
+              "budget": 4,
+              "generation": 10,
+              "motion_revision": 1,
+              "position_valid": false,
+              "position_requires_resync": false,
+              "position_source": "wire_76",
+              "received_ms": 2388575834.074166,
+              "delay_ms": 0
+            }
+          ],
+          "owner_motion_eligibility": {
+            "epoch": 966,
+            "entry_generation": 9,
+            "generation": 4,
+            "kind": "attack",
+            "confirmed": false,
+            "target": null,
+            "motion_revision": null
+          },
+          "observations": [
+            {
+              "raw": {
+                "epoch": 966,
+                "received_ms": 2388575834.074166,
+                "data": "7604b18cb87a27b4ed20"
+              },
+              "wire_update": {
+                "slot": 1,
+                "cell": [
+                  177,
+                  140
+                ],
+                "target": [
+                  184,
+                  122
+                ],
+                "deadline": 552449063,
+                "budget": 4,
+                "generation": 10,
+                "motion_revision": 1,
+                "position_valid": false,
+                "position_requires_resync": false,
+                "position_source": "wire_76",
+                "received_ms": 2388575834.074166,
+                "delay_ms": 0
+              }
+            }
+          ],
+          "server_arrival_verified": false,
+          "persistence_verified": false,
+          "full_assets_verified": false
+        },
+        "accepted_prefix_proof": null,
+        "actual_http": {
+          "path": "/api/attack",
+          "body": {
+            "epoch": 966,
+            "target": "4:175",
+            "expected_target": {
+              "resource": 197,
+              "entry_generation": 15
+            },
+            "actor": 0,
+            "generation": 10
+          },
+          "reply": {
+            "sent": true
+          },
+          "http_status": 200
+        }
+      },
+      {
+        "from_sha256": "4f396de46b75e311b5e08467e84e21ef27904928ffc404c8b6a8efd22416ad83",
+        "to_sha256": "e5aaa53c7becfca9f79a8e8a9dfd9e74329761878af481e0a3b3e066ca45dae5",
+        "from_ms": 2388576420.894833,
+        "to_ms": 2388578905.795166,
+        "phase": "attack",
+        "proof_before_sha256": "cce705ee1c5bc3b21f7b400ac99170b551bc00d90ef9bb666fdac14dba669d5f",
+        "proof": {
+          "epoch": 966,
+          "before_ms": 2388574557.626666,
+          "after_ms": 2388578905.795166,
+          "phase": "attack",
+          "full_motion_verified": true,
+          "latest": [
+            {
+              "slot": 0,
+              "cell": [
+                177,
+                140
+              ],
+              "target": [
+                177,
+                140
+              ],
+              "budget": 4,
+              "deadline": 552409689,
+              "received_ms": 2388536466.590333,
+              "delay_ms": 0,
+              "position_valid": true,
+              "generation": 0
+            },
+            {
+              "slot": 1,
+              "cell": [
+                177,
+                140
+              ],
+              "target": [
+                184,
+                122
+              ],
+              "deadline": 552449063,
+              "budget": 4,
+              "generation": 10,
+              "motion_revision": 1,
+              "position_valid": false,
+              "position_requires_resync": false,
+              "position_source": "wire_76",
+              "received_ms": 2388575834.074166,
+              "delay_ms": 0
+            }
+          ],
+          "owner_motion_eligibility": {
+            "epoch": 966,
+            "entry_generation": 9,
+            "generation": 4,
+            "kind": "attack",
+            "confirmed": false,
+            "target": null,
+            "motion_revision": null
+          },
+          "observations": [
+            {
+              "raw": {
+                "epoch": 966,
+                "received_ms": 2388575834.074166,
+                "data": "7604b18cb87a27b4ed20"
+              },
+              "wire_update": {
+                "slot": 1,
+                "cell": [
+                  177,
+                  140
+                ],
+                "target": [
+                  184,
+                  122
+                ],
+                "deadline": 552449063,
+                "budget": 4,
+                "generation": 10,
+                "motion_revision": 1,
+                "position_valid": false,
+                "position_requires_resync": false,
+                "position_source": "wire_76",
+                "received_ms": 2388575834.074166,
+                "delay_ms": 0
+              }
+            }
+          ],
+          "server_arrival_verified": false,
+          "persistence_verified": false,
+          "full_assets_verified": false
+        },
+        "accepted_prefix_proof": {
+          "epoch": 966,
+          "before_ms": 2388574557.626666,
+          "after_ms": 2388576420.894833,
+          "phase": "attack",
+          "full_motion_verified": true,
+          "latest": [
+            {
+              "slot": 0,
+              "cell": [
+                177,
+                140
+              ],
+              "target": [
+                177,
+                140
+              ],
+              "budget": 4,
+              "deadline": 552409689,
+              "received_ms": 2388536466.590333,
+              "delay_ms": 0,
+              "position_valid": true,
+              "generation": 0
+            },
+            {
+              "slot": 1,
+              "cell": [
+                177,
+                140
+              ],
+              "target": [
+                184,
+                122
+              ],
+              "deadline": 552449063,
+              "budget": 4,
+              "generation": 10,
+              "motion_revision": 1,
+              "position_valid": false,
+              "position_requires_resync": false,
+              "position_source": "wire_76",
+              "received_ms": 2388575834.074166,
+              "delay_ms": 0
+            }
+          ],
+          "owner_motion_eligibility": {
+            "epoch": 966,
+            "entry_generation": 9,
+            "generation": 4,
+            "kind": "attack",
+            "confirmed": false,
+            "target": null,
+            "motion_revision": null
+          },
+          "observations": [
+            {
+              "raw": {
+                "epoch": 966,
+                "received_ms": 2388575834.074166,
+                "data": "7604b18cb87a27b4ed20"
+              },
+              "wire_update": {
+                "slot": 1,
+                "cell": [
+                  177,
+                  140
+                ],
+                "target": [
+                  184,
+                  122
+                ],
+                "deadline": 552449063,
+                "budget": 4,
+                "generation": 10,
+                "motion_revision": 1,
+                "position_valid": false,
+                "position_requires_resync": false,
+                "position_source": "wire_76",
+                "received_ms": 2388575834.074166,
+                "delay_ms": 0
+              }
+            }
+          ],
+          "server_arrival_verified": false,
+          "persistence_verified": false,
+          "full_assets_verified": false
+        },
+        "actual_http": {
+          "path": "/api/attack",
+          "body": {
+            "epoch": 966,
+            "target": "4:175",
+            "expected_target": {
+              "resource": 197,
+              "entry_generation": 15
+            },
+            "actor": 0,
+            "generation": 10
+          },
+          "reply": {
+            "sent": true
+          },
+          "http_status": 200
+        }
+      }
+    ],
+    "boundary_check": {
+      "from_sha256": "4f396de46b75e311b5e08467e84e21ef27904928ffc404c8b6a8efd22416ad83",
+      "to_sha256": "e5aaa53c7becfca9f79a8e8a9dfd9e74329761878af481e0a3b3e066ca45dae5",
+      "from_ms": 2388576420.894833,
+      "to_ms": 2388578905.795166,
+      "phase": "attack",
+      "proof_before_sha256": "cce705ee1c5bc3b21f7b400ac99170b551bc00d90ef9bb666fdac14dba669d5f",
+      "proof": {
+        "epoch": 966,
+        "before_ms": 2388574557.626666,
+        "after_ms": 2388578905.795166,
+        "phase": "attack",
+        "full_motion_verified": true,
+        "latest": [
+          {
+            "slot": 0,
+            "cell": [
+              177,
+              140
+            ],
+            "target": [
+              177,
+              140
+            ],
+            "budget": 4,
+            "deadline": 552409689,
+            "received_ms": 2388536466.590333,
+            "delay_ms": 0,
+            "position_valid": true,
+            "generation": 0
+          },
+          {
+            "slot": 1,
+            "cell": [
+              177,
+              140
+            ],
+            "target": [
+              184,
+              122
+            ],
+            "deadline": 552449063,
+            "budget": 4,
+            "generation": 10,
+            "motion_revision": 1,
+            "position_valid": false,
+            "position_requires_resync": false,
+            "position_source": "wire_76",
+            "received_ms": 2388575834.074166,
+            "delay_ms": 0
+          }
+        ],
+        "owner_motion_eligibility": {
+          "epoch": 966,
+          "entry_generation": 9,
+          "generation": 4,
+          "kind": "attack",
+          "confirmed": false,
+          "target": null,
+          "motion_revision": null
+        },
+        "observations": [
+          {
+            "raw": {
+              "epoch": 966,
+              "received_ms": 2388575834.074166,
+              "data": "7604b18cb87a27b4ed20"
+            },
+            "wire_update": {
+              "slot": 1,
+              "cell": [
+                177,
+                140
+              ],
+              "target": [
+                184,
+                122
+              ],
+              "deadline": 552449063,
+              "budget": 4,
+              "generation": 10,
+              "motion_revision": 1,
+              "position_valid": false,
+              "position_requires_resync": false,
+              "position_source": "wire_76",
+              "received_ms": 2388575834.074166,
+              "delay_ms": 0
+            }
+          }
+        ],
+        "server_arrival_verified": false,
+        "persistence_verified": false,
+        "full_assets_verified": false
+      },
+      "accepted_prefix_proof": {
+        "epoch": 966,
+        "before_ms": 2388574557.626666,
+        "after_ms": 2388576420.894833,
+        "phase": "attack",
+        "full_motion_verified": true,
+        "latest": [
+          {
+            "slot": 0,
+            "cell": [
+              177,
+              140
+            ],
+            "target": [
+              177,
+              140
+            ],
+            "budget": 4,
+            "deadline": 552409689,
+            "received_ms": 2388536466.590333,
+            "delay_ms": 0,
+            "position_valid": true,
+            "generation": 0
+          },
+          {
+            "slot": 1,
+            "cell": [
+              177,
+              140
+            ],
+            "target": [
+              184,
+              122
+            ],
+            "deadline": 552449063,
+            "budget": 4,
+            "generation": 10,
+            "motion_revision": 1,
+            "position_valid": false,
+            "position_requires_resync": false,
+            "position_source": "wire_76",
+            "received_ms": 2388575834.074166,
+            "delay_ms": 0
+          }
+        ],
+        "owner_motion_eligibility": {
+          "epoch": 966,
+          "entry_generation": 9,
+          "generation": 4,
+          "kind": "attack",
+          "confirmed": false,
+          "target": null,
+          "motion_revision": null
+        },
+        "observations": [
+          {
+            "raw": {
+              "epoch": 966,
+              "received_ms": 2388575834.074166,
+              "data": "7604b18cb87a27b4ed20"
+            },
+            "wire_update": {
+              "slot": 1,
+              "cell": [
+                177,
+                140
+              ],
+              "target": [
+                184,
+                122
+              ],
+              "deadline": 552449063,
+              "budget": 4,
+              "generation": 10,
+              "motion_revision": 1,
+              "position_valid": false,
+              "position_requires_resync": false,
+              "position_source": "wire_76",
+              "received_ms": 2388575834.074166,
+              "delay_ms": 0
+            }
+          }
+        ],
+        "server_arrival_verified": false,
+        "persistence_verified": false,
+        "full_assets_verified": false
+      },
+      "actual_http": {
+        "path": "/api/attack",
+        "body": {
+          "epoch": 966,
+          "target": "4:175",
+          "expected_target": {
+            "resource": 197,
+            "entry_generation": 15
+          },
+          "actor": 0,
+          "generation": 10
+        },
+        "reply": {
+          "sent": true
+        },
+        "http_status": 200
+      }
+    },
+    "latest": [
+      {
+        "slot": 0,
+        "cell": [
+          177,
+          140
+        ],
+        "target": [
+          177,
+          140
+        ],
+        "budget": 4,
+        "deadline": 552409689,
+        "received_ms": 2388536466.590333,
+        "delay_ms": 0,
+        "position_valid": true,
+        "generation": 0
+      },
+      {
+        "slot": 1,
+        "cell": [
+          177,
+          140
+        ],
+        "target": [
+          184,
+          122
+        ],
+        "deadline": 552449063,
+        "budget": 4,
+        "generation": 10,
+        "motion_revision": 1,
+        "position_valid": false,
+        "position_requires_resync": false,
+        "position_source": "wire_76",
+        "received_ms": 2388575834.074166,
+        "delay_ms": 0
+      }
+    ],
+    "owner_motion_eligibility": {
+      "epoch": 966,
+      "entry_generation": 9,
+      "generation": 4,
+      "kind": "attack",
+      "confirmed": false,
+      "target": null,
+      "motion_revision": null
+    },
+    "server_arrival_verified": false,
+    "persistence_verified": false,
+    "full_assets_verified": false
+  },
+  "registration": {
+    "phase": "attack",
+    "path": "/api/attack",
+    "before_sha256": "cce705ee1c5bc3b21f7b400ac99170b551bc00d90ef9bb666fdac14dba669d5f",
+    "http_status": 200,
+    "motion_verified": false
+  },
+  "protected_assets_unchanged_after_second_attack": true,
+  "removed": [
+    {
+      "id": 525,
+      "type": "entity_removed",
+      "bridge_ms": 2388577162.573041,
+      "epoch": 966,
+      "key": "4:175"
+    }
+  ],
+  "tail": [
+    {
+      "kind": "remote_monster_motion",
+      "raw": {
+        "epoch": 966,
+        "received_ms": 2388578908.665166,
+        "data": "78dd8002c481c68325c0ed20"
+      },
+      "entity": {
+        "kind": 4,
+        "id": 221,
+        "resource": 256,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          196,
+          129
+        ],
+        "target": [
+          198,
+          131
+        ],
+        "deadline": 552452133,
+        "level": 11,
+        "key": "4:221",
+        "hp": 57,
+        "max_hp": 57,
+        "received_ms": 2388578908.665166,
+        "entry_generation": 13,
+        "motion_revision": 5,
+        "skill_observations": {
+          "epoch": 966,
+          "target": {
+            "key": "4:221",
+            "resource": 256,
+            "entry_generation": 13
+          },
+          "complete": false,
+          "active_skills": [],
+          "ended_skills": [],
+          "sequence": 0
+        },
+        "area_skill_observations": {
+          "epoch": 966,
+          "target": {
+            "key": "4:221",
+            "resource": 256,
+            "entry_generation": 13
+          },
+          "complete": false,
+          "reported_success": false,
+          "end_observed": false,
+          "sequence": 0
+        }
+      }
+    },
+    {
+      "kind": "actual_owned_motion_after_final_snapshot",
+      "raw": {
+        "epoch": 966,
+        "received_ms": 2388579557.50625,
+        "data": "7604b87ab476aec2ed20"
+      },
+      "decoded": {
+        "slot": 1,
+        "cell": [
+          184,
+          122
+        ],
+        "target": [
+          180,
+          118
+        ],
+        "deadline": 552452782,
+        "budget": 4
+      },
+      "event": {
+        "id": 533,
+        "type": "wire_update",
+        "bridge_ms": 2388579557.919166,
+        "epoch": 966,
+        "slot": 1,
+        "cell": [
+          184,
+          122
+        ],
+        "target": [
+          180,
+          118
+        ],
+        "deadline": 552452782,
+        "budget": 4,
+        "generation": 10,
+        "motion_revision": 2,
+        "position_valid": false,
+        "position_requires_resync": false,
+        "position_source": "wire_76",
+        "received_ms": 2388579557.50625,
+        "delay_ms": 0
+      },
+      "assets_changed": false,
+      "full_world_reconstructed": false
+    }
+  ]
+}

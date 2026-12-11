@@ -1,0 +1,172 @@
+{
+  "report.json.gz": {
+    "source": "var/t1760-growth01/report.json",
+    "uncompressed_sha256": "eb52bf452aafe1071a2b7aee2844ede9acd275f260cbeeaf9c5ddd6b84ca2ac3",
+    "gzip": true
+  },
+  "packets.ndjson": {
+    "source": "var/t1760-growth01/packets.ndjson",
+    "uncompressed_sha256": "d15969513bd638c85eb203480ac85bd66ebb79d17260ac570d0445cfc059cc11",
+    "gzip": false
+  },
+  "execution-sources.tar.gz": {
+    "source": "var/t1760-growth01/execution-sources.tar.gz",
+    "uncompressed_sha256": "266a337816fa76484d067dd2c631997d143dc19e2b5b5d4c9975858797887b86",
+    "gzip": false
+  },
+  "growth-safe-events.json.gz": {
+    "source": "var/t1760-growth01/growth-safe-events.json",
+    "uncompressed_sha256": "6375d75f35faa3b886a42d9bc69cc77f3cb50c204c0e49e9a90479e93a688ad4",
+    "gzip": true
+  },
+  "lease-released.json": {
+    "source": "var/t1760-lease01.json",
+    "uncompressed_sha256": "111be1e7ea4b743f884759115381b894e5b045d3a59dc1f2f511661f43b541e4",
+    "gzip": false
+  },
+  "t1760/archive.py": {
+    "source": "var/t1760/archive.py",
+    "uncompressed_sha256": "bcd519f041298f4e1ef7dd769be07f3a9930c1d1642508b6157194e3fbd03b0d",
+    "gzip": false
+  },
+  "t1760/audit_release.py": {
+    "source": "var/t1760/audit_release.py",
+    "uncompressed_sha256": "bf9ff766e37c02d67f06e4e95ec012efccc35044496dfffaa6d1ee61443284fe",
+    "gzip": false
+  },
+  "t1760/closure01.log": {
+    "source": "var/t1760/closure01.log",
+    "uncompressed_sha256": "18071ef866ae7a43b20499ca023cc4cdd2d9f77ffe4c5361f202e2740ef74b71",
+    "gzip": false
+  },
+  "t1760/collect-failed01.log": {
+    "source": "var/t1760/collect-failed01.log",
+    "uncompressed_sha256": "41dc85b081972520353c2145d30bfc6c4892f2cccb584e6ef0e28a1f3356c154",
+    "gzip": false
+  },
+  "t1760/collect_failed_events.py": {
+    "source": "var/t1760/collect_failed_events.py",
+    "uncompressed_sha256": "2519e2c27bb81733ab1f2033aa36de5e4896297b81b5250968a06bd8e3d14f18",
+    "gzip": false
+  },
+  "t1760/execute01.log": {
+    "source": "var/t1760/execute01.log",
+    "uncompressed_sha256": "cec3db82185822fcc3f2e76f545cac3735225c816f0ad1eee572d59404d01862",
+    "gzip": false
+  },
+  "t1760/full_completion.py": {
+    "source": "var/t1760/full_completion.py",
+    "uncompressed_sha256": "ddbb7a262efc9b6b1351d9f6772cacb3b68c75c55e522cff9aed05c4fdb832b9",
+    "gzip": false
+  },
+  "t1760/growth_root.py": {
+    "source": "var/t1760/growth_root.py",
+    "uncompressed_sha256": "b66ec58f172152f2d2042aa16d34650d1108dee215e84a7531ecf37556921d9e",
+    "gzip": false
+  },
+  "t1760/inspect_closure.py": {
+    "source": "var/t1760/inspect_closure.py",
+    "uncompressed_sha256": "c1511e6fe7f4f868892fa5aad7610edef395299d3d76fe59c73f3ecad4d76fb3",
+    "gzip": false
+  },
+  "t1760/post-failure-review/collection.json": {
+    "source": "var/t1760/post-failure-review/collection.json",
+    "uncompressed_sha256": "85907940f02770efdd6a47c5f11138fc6287c8e81be37c5d87de3e6d77468338",
+    "gzip": false
+  },
+  "t1760/post-failure-review/growth-safe-events.json.gz": {
+    "source": "var/t1760/post-failure-review/growth-safe-events.json",
+    "uncompressed_sha256": "43cf3b873f9a4314b0b49a6dbf1995ca35068a63ea3433eeee8df10feeebee5e",
+    "gzip": true
+  },
+  "t1760/post-failure-review/growth_journal_boundary.json": {
+    "source": "var/t1760/post-failure-review/growth_journal_boundary.json",
+    "uncompressed_sha256": "03cfc0f19e8a132098038b9543a3415050f905871804e4108f2ae0d45e37c2ea",
+    "gzip": false
+  },
+  "t1760/post-failure-review/growth_navigation_boundary.json": {
+    "source": "var/t1760/post-failure-review/growth_navigation_boundary.json",
+    "uncompressed_sha256": "4ffacfe1f6f7f0f0207db1e8c73333fe75397acb23062929121c41069c552281",
+    "gzip": false
+  },
+  "t1760/postfailure_audit.py": {
+    "source": "var/t1760/postfailure_audit.py",
+    "uncompressed_sha256": "fd3ec4b3113262d9bdb94f42a295afd09c484cb025be59bf32ca38e09f3d33dd",
+    "gzip": false
+  },
+  "t1760/preflight.py": {
+    "source": "var/t1760/preflight.py",
+    "uncompressed_sha256": "5b74222ea72a07574b942d44592241baa916722581c43266ee8875cc2583cd49",
+    "gzip": false
+  },
+  "t1760/preflight01.log": {
+    "source": "var/t1760/preflight01.log",
+    "uncompressed_sha256": "57e2464b6b736b2594ee08a21562864c8bcaf66d944aeeea4c4f1f657fb78cf8",
+    "gzip": false
+  },
+  "t1760/prepare01.log": {
+    "source": "var/t1760/prepare01.log",
+    "uncompressed_sha256": "d338bbfed232b65ac0c0eb8ba88ab6b73c58fd64db5126c7cd0e860952d7bd12",
+    "gzip": false
+  },
+  "t1760/release01.log": {
+    "source": "var/t1760/release01.log",
+    "uncompressed_sha256": "3e4d3d3df05e8bdeb63c09d05ffd2f486f63cd66a934cc3ea9f926fce7848d2f",
+    "gzip": false
+  },
+  "t1760/root-audit.json": {
+    "source": "var/t1760/root-audit.json",
+    "uncompressed_sha256": "4ad28f2be4c6ca60268b3bebd37d854f1c67fda887c9b9700299f33db0e35043",
+    "gzip": false
+  },
+  "t1760/root-check.json": {
+    "source": "var/t1760/root-check.json",
+    "uncompressed_sha256": "c484021e8f212abf9c39ea36810be98f85810227fc29c0b1638a33608353433a",
+    "gzip": false
+  },
+  "t1760/root-enable.json": {
+    "source": "var/t1760/root-enable.json",
+    "uncompressed_sha256": "181a0fe1a31612a0c928764d5185b832e0bda0a6607acf946ad3a1f510137dd8",
+    "gzip": false
+  },
+  "t1760/root-replay/audit-before-duplicate-registration-fix.py": {
+    "source": "var/t1760/root-replay/audit-before-duplicate-registration-fix.py",
+    "uncompressed_sha256": "82fd2b970421fccc8d85f1b4221e38f2267351d069d22c5b40f456cc62e3d4e3",
+    "gzip": false
+  },
+  "t1760/root-replay/audit.py": {
+    "source": "var/t1760/root-replay/audit.py",
+    "uncompressed_sha256": "7de100ecb6a55c7aebc2d57422f44f9ca8285b9b78f9e6988a7ec0691afff838",
+    "gzip": false
+  },
+  "t1760/root-replay/postfailure-replayed.json": {
+    "source": "var/t1760/root-replay/postfailure-replayed.json",
+    "uncompressed_sha256": "ab6f6fe7331b4de37d3ed65b95aa1da0c0f9139f74cf4b8f1b1a6d5c170197e9",
+    "gzip": false
+  },
+  "t1760/root-replay/recorded-replayed.json.gz": {
+    "source": "var/t1760/root-replay/recorded-replayed.json",
+    "uncompressed_sha256": "5245a6f177adcd472008b043a477451ebd080006be0d555926683cbbbde19ce0",
+    "gzip": true
+  },
+  "t1760/root-replay01.log": {
+    "source": "var/t1760/root-replay01.log",
+    "uncompressed_sha256": "04b5da5bba2784fd3235fc7487a498fbd674c29bf798c6ab30bb8e319b2290fa",
+    "gzip": false
+  },
+  "t1760/root-replay02.log": {
+    "source": "var/t1760/root-replay02.log",
+    "uncompressed_sha256": "d8c0091e07961f5b8abc0ee61331e711891cdd50d990d1bc25d608ce6b2e8450",
+    "gzip": false
+  },
+  "t1760/root-replay03.log": {
+    "source": "var/t1760/root-replay03.log",
+    "uncompressed_sha256": "da1e5527d738fbe6cca583ef5b068f706a565838f63d92d90fa1c289e28d0138",
+    "gzip": false
+  },
+  "t1760/runtime-release-readonly01.json.gz": {
+    "source": "var/t1760/runtime-release-readonly01.json",
+    "uncompressed_sha256": "2ebc639188fb9272ded3169cc72dcc2da025bb09c49646eb63c92d0c8a0b69ff",
+    "gzip": true
+  }
+}
