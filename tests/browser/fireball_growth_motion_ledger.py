@@ -28,11 +28,13 @@ def _recall_source(p):
 
 
 class MotionLedger:
-    def __init__(self,fresh,rows,events,*,prepared_active=False,map_id='003',recall_only=False):
+    def __init__(self,fresh,rows,events,*,prepared_active=False,map_id='003',recall_only=False,recovery_only=False):
         require(type(prepared_active)is bool,"Explicit prepared_active boolean")
         require(type(map_id)is str and map_id in ('003','023'),'Explicit supported ledger map')
         require(type(recall_only)is bool and (not recall_only or prepared_active is True and map_id=='023'),'Recall-only requires prepared023')
         self.recall_only=recall_only
+        require(type(recovery_only)is bool and (not recovery_only or map_id=='023' and prepared_active is False and recall_only is False),'Recovery-only requires six-pocket023')
+        self.recovery_only=recovery_only
         self.map_id=map_id
         self.prepared_active=prepared_active
         if prepared_active:
@@ -64,7 +66,7 @@ class MotionLedger:
         the caller's full asset guard. No implicit edge, entry or counter reset.
         """
         require(isinstance(previous,cls),'Actual previous motion ledger required')
-        require(not previous.recall_only,'Recall-only cannot create a growth checkpoint')
+        require(not previous.recall_only and not previous.recovery_only,'Recovery/recall-only cannot create a growth checkpoint')
         require('recall' in previous._registered and 'recall' in previous._observed,
                 'Checkpoint requires registered and observed original recall')
         old=previous.previous
@@ -136,6 +138,7 @@ class MotionLedger:
         `before` must be latest fully checked dispatch boundary. Request shape
         and real reply are revalidated by original phase proof, not trusted here.
         """
+        require(not self.recovery_only or phase in ('summon','recall'),'Recovery-only forbids attack registration')
         require(not self.recall_only or phase=='recall','Recall-only rejects non-recall registration')
         require(phase in PATHS and phase not in self._registered,'One actual HTTP exchange per phase')
         require(not self.prepared_active or phase!='summon','Prepared active cannot register summon')
@@ -154,6 +157,7 @@ class MotionLedger:
 
     def _stage(self,stage,body):
         require(stage in STAGES,'Closed growth callback stage')
+        require(not self.recovery_only or stage not in ('before_attack','attack_prewrite','attack_observation','settled'),'Recovery-only forbids attack or settlement')
         require(not self.recall_only or stage in ('fresh','recall_eligibility','before_recall','recall_prewrite','recall','complete'),'Recall-only rejects non-recall stage')
         require(not self.prepared_active or stage not in('before_summon','summon_prewrite','summon'),'Prepared active cannot prove summon')
         if stage in ('fresh','before_summon','summon_prewrite'):

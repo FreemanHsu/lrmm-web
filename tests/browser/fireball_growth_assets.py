@@ -118,6 +118,47 @@ def _health(initial,s,rows):
    health.append(dict(raw=deepcopy(r),owner_stats=deepcopy(p['stats'])))
  return health
 
+def recovery_history(initial, rows, summon, recall):
+ """No battle or spending; every living-pet change is actual natural BD.
+
+ Equal BC is accepted only inside a confirmed normal summon/recall receipt.
+ A later positive value never erases damage, a decrease or a missing frame.
+ """
+ pet=initial['world']['pets']['1:1'];vitals=list(pet['stats'])
+ owner=initial['world']['player']['entity_id'];bc_counts={'summon':0,'recall':0}
+ updates=[]
+ for row in rows:
+  if row['received_ms']<=initial['bridge_ms']:continue
+  wire=bytes.fromhex(row['data']);op=wire[0]
+  require(op not in (0xb6,0xb8,0x46,0xbe),'Recovery-only forbids XP/level/SP/gold changes')
+  if op in (0x7b,0x7c):
+   hit=attack_event(wire,owner)
+   require(hit['target']not in ('0:'+str(owner),'3:'+str(owner)) or hit['damage']==0,'Recovery-only owned damage stop')
+  if op==0x6e:
+   require(len(wire)==11,'Recovery-only full state frame')
+   require(int.from_bytes(wire[1:3],'little')not in (owner,(3<<13)|owner) or wire[3]!=1,'Recovery-only owned death stop')
+  if op not in (0xbc,0xbd):continue
+  parsed=parse_pet_control(wire)
+  require(parsed['active_slot']==0,'Recovery-only permits only active0 vital updates')
+  if op==0xbc:
+   operations=[(kind,operation)for kind,operation in (('summon',summon),('recall',recall))
+               if operation is not None and operation['before']['bridge_ms']<row['received_ms']<=operation['after']['bridge_ms']]
+   require(len(operations)==1,'Recovery-only BC must belong to a confirmed lifecycle operation')
+   kind,operation=operations[0]
+   require(operation['proof']['receipt']['status']=='confirmed' and row['epoch']==initial['epoch'], 'Confirmed current lifecycle BC')
+   require(any(equal(frame,row)for frame in operation['proof']['raw']),'BC must be in the complete original lifecycle proof')
+   source=operation['body']['expected_source']
+   require(equal(list(parsed['stats']),vitals) and equal(vitals,source['stats']) and parsed['synergy']==source['synergy'],'Recovery-only BC must retain all current stats and synergy')
+   bc_counts[kind]+=1;require(bc_counts[kind]==1,'Only one equal BC per lifecycle operation')
+  else:
+   require(parsed['index']in (10,11),'Recovery-only permits natural HP/MP BD only')
+   index=parsed['index'];value=parsed['value']
+   require(vitals[index]<=value<=vitals[index+2],'Recovery-only vital decrease or overflow')
+   updates.append(dict(raw=deepcopy(row),index=index,before=vitals[index],after=value))
+   vitals[index]=value
+ return dict(natural_updates=updates,bc_counts=bc_counts,final_stats=vitals)
+
+
 def target_raw(state,rows,events,binding):
  """Only the selected remote identity/visibility/HP subprojection, not a world model."""
  key=binding['entity']['key'];entities={};generation=0;observations=[]
@@ -197,21 +238,23 @@ def positive_pet_experience(before,after,rows):
  require(proof and last==growth.xp(b['experience']),'Selected208 final XP needs its actual positive B6 chain')
  return proof
 
-def _recall_source(p):
+def _recall_source(p, *, storage=0, slot=0):
     """Closed recovery scope, not a battle health policy or save proof."""
     stats=p.get('stats')
     return (type(stats)is list and len(stats)==14 and all(type(v)is int and 0<=v<=65535 for v in stats)
         and all(type(p.get(k))is int for k in ('resource','variant','level','storage','slot','hp','max_hp'))
-        and (p['resource'],p['variant'],p['storage'],p['slot'])==(208,0,0,0)
+        and (p['resource'],p['variant'],p['storage'],p['slot'])==(208,0,storage,slot)
         and 20<=p['level']<=22 and p.get('stats_current')is True
         and 0<p['hp']==stats[10]<=p['max_hp']==stats[12] and 0<=stats[11]<=stats[13])
 
 
 class GrowthAssets:
- def __init__(self,fresh,rows,events,*,entry_check,motion_check,prepared_active=False,map_id='003',recall_only=False,wounded023_growth=False):
+ def __init__(self,fresh,rows,events,*,entry_check,motion_check,prepared_active=False,map_id='003',recall_only=False,wounded023_growth=False,recovery_only=False):
   require(callable(entry_check) and callable(motion_check),'Real entry and motion callbacks are mandatory')
   require(type(recall_only)is bool and (not recall_only or prepared_active is True and map_id=='023'),'Recall-only requires prepared023')
   self.recall_only=recall_only
+  require(type(recovery_only)is bool and (not recovery_only or map_id=='023' and prepared_active is False and recall_only is False and wounded023_growth is False),'Recovery-only requires separate six-pocket023 scope')
+  self.recovery_only=recovery_only
   require(type(wounded023_growth)is bool and (not wounded023_growth or map_id=='023' and prepared_active is False and recall_only is False),'Wounded growth requires explicit six-pocket023 without recall-only')
   self.wounded023_growth=wounded023_growth
   self.map_id=growth.growth_map(map_id)
@@ -227,7 +270,8 @@ class GrowthAssets:
    require(p['storage']==0 and p['slot']==0 and (_recall_source(p) if recall_only else p['hp']==182 and p['stats'][11]==58) and p['stats_current']is True and type(p['generation'])is int and p['generation']>0,'Prepared current active208 HP182/MP58')
    require(fresh['pending']is None and not fresh['world']['combat']['target'] and not fresh['world']['pickup_pending'],'Peaceful prepared entry')
   pet_level=(type(p['level'])is int and 20<=p['level']<=65535) if self.map_id=='023' else p['level']==20
-  require((p['resource'],p['variant'])==(208,0) and pet_level and (type(p['hp'])is int and type(p['max_hp'])is int and 0<p['hp']<=p['max_hp'] and 2*p['hp']>p['max_hp'] if wounded023_growth else (0<p['hp']<=p['max_hp'] if recall_only else p['hp']==p['max_hp']>0)) and (_recall_source(p) if recall_only else p['stats'][11]==p['stats'][13]),'Ordinary full208 source for selected map')
+  normal_source=(p['resource'],p['variant'])==(208,0) and pet_level and (type(p['hp'])is int and type(p['max_hp'])is int and 0<p['hp']<=p['max_hp'] and 2*p['hp']>p['max_hp'] if wounded023_growth else (0<p['hp']<=p['max_hp'] if recall_only else p['hp']==p['max_hp']>0)) and (_recall_source(p) if recall_only else p['stats'][11]==p['stats'][13])
+  require(_recall_source(p,storage=1,slot=1) if recovery_only else normal_source,'Ordinary208 source for explicit scope')
   if recall_only:
    require(_recall_source(p) and type(owner['level'])is int and type(fresh['world']['skill_points'])is int and (owner['level'],fresh['world']['skill_points'])in((20,3),(21,4)),'Living208 recall-only source and owner20/SP3 or21/SP4')
   elif self.map_id=='023':
@@ -266,9 +310,10 @@ class GrowthAssets:
   result.map_id=previous.map_id
   result.wounded023_growth=previous.wounded023_growth
   require(not result.wounded023_growth or result.map_id=='023' and not previous.prepared_active and not previous.recall_only,'Wounded checkpoint inherits only six-pocket023 mode')
-  require(not previous.recall_only,'Recall-only cannot start another growth cycle')
+  require(not previous.recall_only and not previous.recovery_only,'Recovery/recall-only cannot start another growth cycle')
   result.prepared_active=False
   result.recall_only=False
+  result.recovery_only=False
   result.entry=dict(kind='same_entry_completed_checkpoint',new_entry_verified=False,
    checkpoint_sha256=digest(fresh),previous_initial_sha256=digest(previous.initial),complete=deepcopy(complete))
   result.motion_check=motion_check;result.initial=deepcopy(fresh);result.previous=deepcopy(fresh)
@@ -341,6 +386,7 @@ class GrowthAssets:
 
  def check(self,stage,before,after,body,rows,events,binding=None):
   require(stage in STAGES,'Closed root hook stage')
+  require(not self.recovery_only or stage not in ('before_attack','attack_prewrite','attack_observation','settled'),'Recovery-only forbids attack or settlement')
   require(not self.recall_only or stage in ('fresh','recall_eligibility','before_recall','recall_prewrite','recall','complete'),'Recall-only rejects non-recall stage')
   require(not self.prepared_active or stage not in('before_summon','summon_prewrite','summon'),'Prepared active cannot summon')
   self._context(before);self._context(after)
@@ -415,6 +461,7 @@ class GrowthAssets:
      index=wire[2];value=int.from_bytes(wire[3:],'little')
      require(vitals[index]<=value<=vitals[index+2],'Recall-only active208 vital decrease or overflow')
      vitals[index]=value
+  recovery_proof=recovery_history(self.initial,logical,summon,recall) if self.recovery_only else None
   if stage=='complete':require(recall is not None and set(after['world']['pets'])=={f'1:{i}'for i in range(6)},'Actual six-pocket recall required')
   wanted=deepcopy(self.base_writes)
   for item,op in ((summon,0x8d),(attack if attack_sent else None,0x7a),(recall,0x8c)):
@@ -430,7 +477,7 @@ class GrowthAssets:
   proof=_wire_events(after,es,logical,self.initial['bridge_ms'])
   health=_health(self.initial,after,logical)
   progression=progress_prefix(self.initial,after,logical)
-  if self.recall_only:
+  if self.recall_only or self.recovery_only:
    owner=after['world']['player']
    require(owner['hp']==owner['max_hp']==self.initial['world']['player']['max_hp'] and owner.get('status')!=1,'Recall-only owner remains full and alive')
   else:require(g.growth_health(reference,after,es)is None,'Historical health stop; no further business')
@@ -463,7 +510,8 @@ class GrowthAssets:
   return dict(epoch=after['epoch'],stage=stage,status=('pending_target'if pending.get('kind')=='pending_target'else'pending_settlement')if pending else'assets_observed',
    full_assets_verified=True,settlement_complete=bool(batch and batch['complete']),pending=pending,
    raw=proof,growth_prefix=progression,health_history=health,target=target_evidence,motion=motion,raw_count=len(raw),logical_count=len(logical),
-   persistence_verified=False,server_arrival_verified=False)
+   persistence_verified=False,server_arrival_verified=False,
+   **({'recovery_only':True,'pet_recovery_history':recovery_proof}if self.recovery_only else {}))
 
  def prewrite(self,kind,state,body,rows,events):
   require(kind in('summon','attack','recall'),'Closed prewrite kind')

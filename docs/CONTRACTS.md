@@ -1,3 +1,7 @@
+# T1784 无战斗回复范围（当前有效补充）
+
+现有`fireball_growth_once.run_growth_once`、`GrowthAssets`、`MotionLedger`的`recovery_only=True`仅支持023六口袋普通208 Lv20..22活宠，不能与prepared/recall_only/wounded/checkpoint混用。一次正常summon→最多240秒原BD观察→正常recall，无目标扫描/攻击/结算/后续checkpoint；满值也不攻击。完整原包与不可抹去的伤害/下降历史、等值生命周期BC和所有保护资产守卫继续。默认成长及其150秒回复上限保持。见[tasks/T1784](tasks/T1784-passive-recovery-only.md)。
+
 # T1778 未发送召回前像刷新（当前有效补充）
 
 `fireball_growth_once.recheck_unsent_recall(owned,current,body,dispatch=False)`仅可在root已经核租约、源、时限与scope之后、尚未ARM/UI动作时使用。只接受recall_only同一源的单调BD，并沿现full-assets/motion原包回调证明。成功记录后抛`UnsentRecallSourceChanged`，原pet_action最多三次完整正常UI准备；dispatch或任何已发送/不确定请求均不刷新。覆盖T1705“所有后续竞态都直接停止”中的这一已证未发送自然回复窄例外，不放宽其余严格源/HTTP/健康守卫。见[tasks/T1778](tasks/T1778-unsent-recall-refresh.md)。

@@ -99,18 +99,19 @@ def context(s, initial, *, map_id='003'):
             'Exactly six complete current pets required')
 
 
-def _recall_source(p):
+def _recall_source(p, *, storage=0, slot=0):
     """Closed recovery scope, not a battle health policy or save proof."""
     stats=p.get('stats')
     return (type(stats)is list and len(stats)==14 and all(type(v)is int and 0<=v<=65535 for v in stats)
         and all(type(p.get(k))is int for k in ('resource','variant','level','storage','slot','hp','max_hp'))
-        and (p['resource'],p['variant'],p['storage'],p['slot'])==(208,0,0,0)
+        and (p['resource'],p['variant'],p['storage'],p['slot'])==(208,0,storage,slot)
         and 20<=p['level']<=22 and p.get('stats_current')is True
         and 0<p['hp']==stats[10]<=p['max_hp']==stats[12] and 0<=stats[11]<=stats[13])
 
 
-def fresh_scope(s, *, prepared_active=False, checkpoint=False, map_id='003', recall_only=False, wounded023_growth=False):
+def fresh_scope(s, *, prepared_active=False, checkpoint=False, map_id='003', recall_only=False, wounded023_growth=False, recovery_only=False):
     require(type(prepared_active)is bool,"Explicit prepared_active boolean")
+    require(type(recovery_only)is bool and (not recovery_only or map_id=='023' and prepared_active is False and checkpoint is False and recall_only is False and wounded023_growth is False),'Recovery-only requires separate six-pocket023 scope')
     require(type(wounded023_growth)is bool and (not wounded023_growth or map_id=='023' and prepared_active is False and recall_only is False), 'Wounded growth requires explicit six-pocket023 without recall-only')
     require(type(checkpoint)is bool and not(checkpoint and prepared_active),"Explicit six-pocket checkpoint only")
     require(type(recall_only)is bool and (not recall_only or prepared_active is True and map_id=='023' and not checkpoint),'Recall-only requires prepared023 without checkpoint')
@@ -129,10 +130,12 @@ def fresh_scope(s, *, prepared_active=False, checkpoint=False, map_id='003', rec
     pet_level=(type(pet['level']) is int and 20<=pet['level']<=65535) if map_id=='023' else ((type(pet['level']) is int and 1<=pet['level']<=65535) if checkpoint else pet['level']==20)
     if (checkpoint or map_id=='023') and not recall_only:
         require(type(pet['storage']) is int and pet['storage']==1 and type(pet['slot']) is int and pet['slot']==1,'Checkpoint current pocket1 address')
-    require(pet['resource']==208 and pet_level and pet['variant']==0
+    normal_source=(pet['resource']==208 and pet_level and pet['variant']==0
             and pet['stats_current'] is True and type(pet['generation']) is int and pet['generation']>0
-            and (type(pet['hp'])is int and type(pet['max_hp'])is int and 0<pet['hp']<=pet['max_hp'] and 2*pet['hp']>pet['max_hp'] if wounded023_growth else (0<pet['hp']<=pet['max_hp'] if recall_only else pet['hp']==pet['max_hp']>0)) and (_recall_source(pet) if recall_only else pet['stats'][11]==pet['stats'][13]),
-            'Fresh complete ordinary pocket1/208 Lv20 full HPMP required')
+            and (type(pet['hp'])is int and type(pet['max_hp'])is int and 0<pet['hp']<=pet['max_hp'] and 2*pet['hp']>pet['max_hp'] if wounded023_growth else (0<pet['hp']<=pet['max_hp'] if recall_only else pet['hp']==pet['max_hp']>0))
+            and (_recall_source(pet) if recall_only else pet['stats'][11]==pet['stats'][13]))
+    require((_recall_source(pet,storage=1,slot=1) and type(pet['generation'])is int and pet['generation']>0)
+            if recovery_only else normal_source, 'Fresh complete ordinary pocket1/208 source for explicit scope required')
     if recall_only:
         require(_recall_source(pet) and (p['level'],w['skill_points'])in((20,3),(21,4)),'Living208 recall-only source and owner20/SP3 or21/SP4')
     require(p['hp']==p['max_hp']>0 and p.get('status')!=1,'Fresh owner fullHP required')
@@ -146,12 +149,13 @@ def terminal(state,binding,*,map_id='003'):
     return 'dead' if target.get('status')==1 or target['hp']==0 else None
 
 
-def _recover_before_attack(x, hooks, summoned, checked, record, result):
+def _recover_before_attack(x, hooks, summoned, checked, record, result, *, timeout_ms=150000):
     """Read real snapshots only; the existing full prefix proof owns health safety.
 
     A timeout skips the attack and returns to the normal recall path. Invalid
     assets/history still raise, so healing cannot erase an earlier health stop.
     """
+    require(type(timeout_ms)is int and timeout_ms in (150000,240000),'Closed passive recovery observation budget')
     started=hooks.clock();request_floor=len(x.report['requests']);previous=None
     while True:
         current=x.state();record('passive_recovery',current)
@@ -164,14 +168,14 @@ def _recover_before_attack(x, hooks, summoned, checked, record, result):
             result.setdefault('passive_recovery_observations',[]).append(dict(state=deepcopy(current),elapsed_ms=elapsed))
             previous=deepcopy(vitals);x.save()
         full=pet['hp']==pet['max_hp'] and vitals[1]==vitals[3]
-        if elapsed>150000 or not full and elapsed==150000:
+        if elapsed>timeout_ms or not full and elapsed==timeout_ms:
             result['passive_recovery_status']='deadline_without_attack';x.save();return False
         if full:
             result['passive_recovery_status']='full_from_server';x.save();return True
-        x.page.wait_for_timeout(min(1000,150000-elapsed))
+        x.page.wait_for_timeout(min(1000,timeout_ms-elapsed))
 
 
-def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_index=None, checkpoint=False, map_id='003', recall_only=False, wounded023_growth=False, candidate_max_distance=None):
+def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_index=None, checkpoint=False, map_id='003', recall_only=False, wounded023_growth=False, candidate_max_distance=None, recovery_only=False):
     """hooks.check(stage,before,after,body), rows(s), events(s), settle(...), clock().
 
     check must prove complete prefix/assets/owner+pet motion and health history.
@@ -197,7 +201,7 @@ def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_ind
                 and all(type(v)is dict and v.get('status')=='business_segment_observed' for v in cycles[:cycle_index]),
                 'Root pre-registered empty current cycle after completed predecessors required')
     candidate=candidate_for(map_id,max_distance=candidate_max_distance)
-    p=x.page; started=hooks.clock(); initial=x.state();fresh_scope(initial,prepared_active=prepared_active,checkpoint=checkpoint,map_id=map_id,recall_only=recall_only,wounded023_growth=wounded023_growth)
+    p=x.page; started=hooks.clock(); initial=x.state();fresh_scope(initial,prepared_active=prepared_active,checkpoint=checkpoint,map_id=map_id,recall_only=recall_only,wounded023_growth=wounded023_growth,recovery_only=recovery_only)
     initial_result=dict(status='started',attack_count=0,explicit_moves=0,
         resync_count=0,source_pocket=1,active_slot=0,root_cleanup_required=False)
     if cycle_index is None:
@@ -208,6 +212,7 @@ def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_ind
     if prepared_active:result['prepared_active']=True
     if recall_only:result['recall_only']=True
     if wounded023_growth:result['wounded023_growth']=True
+    if recovery_only:result['recovery_only']=True
     if candidate_max_distance is not None:result['candidate_max_distance']=candidate_max_distance
     request_floor=len(x.report['requests']);x.save()
 
@@ -298,8 +303,9 @@ def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_ind
     try:
         record('fresh',initial);checked('fresh',initial,initial)
         summoned=initial if prepared_active else pet_action('summon',initial)
-        ready_for_attack=(not wounded023_growth or _recover_before_attack(x,hooks,summoned,checked,record,result))
-        if not recall_only and ready_for_attack:
+        ready_for_attack=(not (wounded023_growth or recovery_only) or _recover_before_attack(
+            x,hooks,summoned,checked,record,result,timeout_ms=240000 if recovery_only else 150000))
+        if not recall_only and not recovery_only and ready_for_attack:
             x.panel('battle')
             p.locator('#member-selection [aria-label="选择移动与普通攻击成员"] button').nth(2).click()
             # Entity snapshots arrive asynchronously after summon/entry. Observe only;
