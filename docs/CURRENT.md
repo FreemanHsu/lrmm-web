@@ -10,7 +10,7 @@
 
 ## 当前运行与独占操作权
 
-**root持有新lease05，slot2角色1707120702独占。** lease04正常offline1021释放后，fresh核对原网关PID/lstart、后端7203b954未变，96HTTP与新前端419512ce一致；web-update06证实起始offline1021、world空/zone0。将正常刷新再新登录，先核revived04资产保存。PID11987仍仅本次观察，下次操作须fresh核。
+**root持有新lease05，slot2角色1707120702独占。** lease04正常offline1021释放后，fresh核对原网关PID/lstart、后端7203b954未变，96HTTP与新前端419512ce一致；web-update06证实起始offline1021、world空/zone0。已正常刷新并新登录1022/057(89,108)，entry05原包严格核revived04角色/全库存/六宠120B保存；仅运行时宠代次变化。当前已正常出城至003，新入口24,186，正在走向006，后续须fresh观察。PID11987仍仅本次观察，下次操作须fresh核。
 
 草原内部南侧练级点和主人战斗F键普通药门已完成相关离线回归并提交419512ce；实服新行为待验。子agent无操作权。
 

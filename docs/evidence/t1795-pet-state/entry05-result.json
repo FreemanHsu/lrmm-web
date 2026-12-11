@@ -1,0 +1,557 @@
+{
+  "status": "passed_session04_selected_assets_saved_in_independent1022_login",
+  "old_epoch": 1020,
+  "new_epoch": 1022,
+  "raw_rows": 25,
+  "logical_rows": 24,
+  "duplicate46": [
+    [
+      11,
+      12
+    ]
+  ],
+  "bridge_ms": 2413179218.236333,
+  "first_received_ms": 2413158707.82925,
+  "last_received_ms": 2413158946.488208,
+  "last_RX_to_snapshot_ms": 20271.748125076294,
+  "capture_tail": [],
+  "input_sha256": {
+    "docs/evidence/t1795-pet-state/session04-inputs.json": "4cdb382246cb8e189bfd676117beceaa552c3c7c37f898bdae6ef6475d33d198",
+    "docs/evidence/t1795-pet-state/session04-next-login-reference.json": "30cd871cc0b38e97db5814bd903c9b7ff43be5bc916060f5d1738ad87d22c94a",
+    "gateway/area_damage_codec.py": "2eeafdce880fa176d698210621d0ec0538a07058c5a8b3a0614571d474f8f2d4",
+    "gateway/area_heal_codec.py": "e005f3514cdd4e505303382b53ff35e381dbce46558f191050fc3c254422ac6a",
+    "gateway/area_skill.py": "15294c76d3b94bafd87eae31b6a342769a06c37e371f33ae53ac8f5d571af478",
+    "gateway/character_creation.py": "bbca0b14f72627b64b1545b2344cd07b6f4e4cb36010418c6caf3c7d759db7c6",
+    "gateway/character_creation_draft.py": "79344a246048c093d016af82e89e555cdc29e179aa322ff31c3d51a28e29bcc7",
+    "gateway/character_creation_intent.py": "e4d36c19b2185f493171754e4f2f8b2e9a64ab80fbc0c03de2d601b44b89fe25",
+    "gateway/character_name_policy.py": "56be541430202dadc031278187e7d9e01ea714cd34e41346371d8ff92e021cd8",
+    "gateway/character_selection_session.py": "7fc08002a478eb9e69351848551d7abb5796c2fe092fc4db75bd5d0f8d425716",
+    "gateway/client.py": "3c2dab8c210f4c373b8372021ee3090f865b6a8da74d4fb171b16bdcd596bb71",
+    "gateway/entry.py": "9e973597e7f2e2f71f28f4d9eda0bc5c81fb5d0aacc16419398f1939788403e6",
+    "gateway/gameplay.py": "35bb4291ac4787cbcac597645d9c6774b8f0654426875a04b05236395acc15fe",
+    "gateway/manager_creation_command.py": "47e48ad9f8ee472531e7465bbf0b0e8028c659be778fe6b59ed3ce7c25852091",
+    "gateway/manager_notifications.py": "598870964c2144244745690d357e3b44fd5f6f9133adb0ec3e2f5261f701f89f",
+    "gateway/manager_template_request.py": "29eb2dbc5908bdfc7ba9b4c02f9d0b5992e98bb3f6a890059e204b805d4d29c1",
+    "gateway/npc.py": "a78a94dfd1ccc5fece3f6e3f14320f383ff60205f3072e56106bc394d95d6e32",
+    "gateway/owner_cleanse_codec.py": "ab087dd353bdef362ab9c5f1dc27f00c3e5572357d21b72d42d199226b52fc11",
+    "gateway/owner_pet_positive_intent.py": "61d6427a5320e54e5c4ae2f82ed50c442f52783f8053c8928278a6f2ab391ca9",
+    "gateway/owner_pet_session.py": "f4a01568dddc73c7f1943ef7b565a100a7cea9fa594fd0e21b873da30e7ca2cb",
+    "gateway/owner_snatcher_codec.py": "1cd21d67b504a81e856f03d7cee8a4294ef43dd6f818ac8b4de1d2c1f4aafb9c",
+    "gateway/owner_snatcher_profiles.py": "f4bfe218a692c8df2aef205cff106c348ffab71db4e8f0b7fe846f3cc9b05541",
+    "gateway/pet_control.py": "9ef02e4ba39d45d3c65ab6835bab5983cab1aebb8a5d1689b58e40d1d1eea8b5",
+    "gateway/pet_equipment.py": "8032f0a17a5da90ac05368a19cc21603abbd7e37a1ae66a8039248a047e7add0",
+    "gateway/pet_growth.py": "e67358646e965c9c9e5c11ecc5027d461b1183ad5e8369debe62f1cbb552924a",
+    "gateway/pet_heal_intent.py": "95c424b917c7695158b9cd93d3a356bb99f35ac2f5659a170cb41f8f593c6387",
+    "gateway/pet_lifecycle.py": "e19432c35481b96d1235e93c54969a136fb76f1d5d8c9fad4b99ffbb3f3b779e",
+    "gateway/pet_positive_skill.py": "87815090a85f4bd1a2263e9052ba61e94ac361f908bcd8d9518aa1d8f92e4013",
+    "gateway/pet_summon.py": "1f73bfcc9a55b7a3fe6edfec16fd9997cdb9f6f505e98b5b757ac960f863a82e",
+    "gateway/pet_summon_session.py": "e2355723b008fc10c61f27b461f98bd561fbf89f01b2e49081ed7dfd3580dfe4",
+    "gateway/pet_synthesis_execution.py": "1b9e1540858394c2813d4dc74540bdafe303b7e14633db900e18556576ab5dba",
+    "gateway/pet_synthesis_technique.py": "0772e311e460f492993fa70ab5037eee3c83ef16db091a7f6506b43cc761e918",
+    "gateway/pet_target_skill.py": "5e1babce22c1dfb859330006642a5fd22ac2773ac793bf42a98796b07d3ea63e",
+    "gateway/pet_view.py": "297befd82e9890784e37b922d834a125a032b6cda053116250f501e89040a83c",
+    "gateway/protocol.py": "d020533e47da6110ae1c55d3c4aa90332973c480972efad1176c4682ae591135",
+    "gateway/quest_state.py": "56b7879ed17222fe3e87caa91fc8871c95a800194c94b21cff06a01e8226c866",
+    "gateway/settings.py": "fe80adf49ad508cc238d0aad3186a879e14188f5171d5922a89f63a77a208ef5",
+    "gateway/shop.py": "2ff9f36efb4835e74d662d657b21d45d90af976f5d71a6d4df2700a25a3768c8",
+    "gateway/skill_cast.py": "3b9a531258770d16fd9ef0c49cc003035693c5c9494d8621a51479988bfaba03",
+    "gateway/skill_effects.py": "9d9719c72a06063596495660fa0c957c8b0c862e223ee7d46a7a83b8be370150",
+    "gateway/skills.py": "c5f01b4480c3c4b9a7cad0ae8605f318c5ea268ac06a6bc7712bb34ef5ca7955",
+    "var/daily-loop/entry05/manifest.json": "cabf23e292f24fd186269f39d661912f4726158cc4652aace05f7e079ed125c8",
+    "var/daily-loop/entry05/packets.ndjson": "a68b5540ded4293d68ff46a4afb7903227a98dd70c51aff86318f089acd44d03",
+    "var/daily-loop/entry05/state.json": "a0d8155cec096f5868d9f1a0f14a3ad49c82d7de90d575b4b0b359cfc271fc61",
+    "var/daily-loop/revived04/manifest.json": "d5819d70344cb2d2f15093230fe50a6a53830dab2933bc2f662c2a4a279754d6",
+    "var/daily-loop/revived04/packets.ndjson": "180007773d75f8bdecebf7f8ef3f26dfd44acc745aeb7283713a4f2a651e7ef8",
+    "var/daily-loop/revived04/state.json": "a9ecc645847367f7a39a5e4019eb8bc93721d1f394d756f90e573523102d6099"
+  },
+  "raw66_line": 1,
+  "raw68_line": 9,
+  "other_sections": {
+    "43": 2,
+    "44": 13,
+    "4a": 10,
+    "46": 11
+  },
+  "original66_clock": {
+    "server_tick": 577032145,
+    "received_ms": 2413158707.82925,
+    "source": "map_entry"
+  },
+  "player_all_fields_exact": true,
+  "inventory_all_fields_exact": true,
+  "skills_SP_quests_44_exact": true,
+  "player": {
+    "entity_id": 22,
+    "name": "1707120702",
+    "type": 0,
+    "cell": [
+      89,
+      108
+    ],
+    "level": 22,
+    "gold": 20922950,
+    "experience": "102368",
+    "base_experience": "102368",
+    "next_experience": "127144",
+    "free_points": 84,
+    "nickname": 1,
+    "budget": 4,
+    "stats": [
+      0,
+      17,
+      5,
+      15,
+      5,
+      3,
+      3,
+      1,
+      5,
+      0,
+      79,
+      15,
+      79,
+      15
+    ],
+    "color": 22176,
+    "appearance": 0,
+    "guild": {
+      "id": 0,
+      "name": "",
+      "rank": 0
+    },
+    "effects": [],
+    "hp": 79,
+    "max_hp": 79
+  },
+  "inventory": {
+    "pocket": {
+      "0": {
+        "slot": 0,
+        "item": 8326,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 10800,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "1": {
+        "slot": 1,
+        "item": 8593,
+        "count": 97,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "2": {
+        "slot": 2,
+        "item": 8115,
+        "count": 7,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "3": {
+        "slot": 3,
+        "item": 5905,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "4": {
+        "slot": 4,
+        "item": 5904,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "5": {
+        "slot": 5,
+        "item": 5906,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "6": {
+        "slot": 6,
+        "item": 5907,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "7": {
+        "slot": 7,
+        "item": 5908,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "8": {
+        "slot": 8,
+        "item": 5908,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "9": {
+        "slot": 9,
+        "item": 5909,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "10": {
+        "slot": 10,
+        "item": 5909,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "11": {
+        "slot": 11,
+        "item": 5910,
+        "count": 1,
+        "option": 1,
+        "option_level": 1,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "12": {
+        "slot": 12,
+        "item": 201,
+        "count": 1,
+        "option": 1,
+        "option_level": 1,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "14": {
+        "slot": 14,
+        "item": 201,
+        "count": 1,
+        "option": 1,
+        "option_level": 2,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "15": {
+        "slot": 15,
+        "item": 201,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "16": {
+        "slot": 16,
+        "item": 201,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "17": {
+        "slot": 17,
+        "item": 201,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "18": {
+        "slot": 18,
+        "item": 319,
+        "count": 3,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "19": {
+        "slot": 19,
+        "item": 3704,
+        "count": 2,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "20": {
+        "slot": 20,
+        "item": 357,
+        "count": 2,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "21": {
+        "slot": 21,
+        "item": 3705,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      }
+    },
+    "equipment": {}
+  },
+  "pets": [
+    {
+      "key": "1:0",
+      "line": 3,
+      "record_sha256": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b",
+      "changed120B_offsets": [],
+      "runtime_differences": {
+        "generation": {
+          "before": 2,
+          "after": 1
+        }
+      },
+      "resource": 269,
+      "level": 16,
+      "XP": "23569",
+      "stats": [
+        0,
+        23,
+        27,
+        30,
+        23,
+        4,
+        4,
+        4,
+        12,
+        11,
+        6,
+        26,
+        116,
+        33
+      ]
+    },
+    {
+      "key": "1:1",
+      "line": 4,
+      "record_sha256": "271f3e2119afbeb58a0431ffb0786a7c7a7655b5a7be49b988eb34f73cd2f148",
+      "changed120B_offsets": [],
+      "runtime_differences": {
+        "generation": {
+          "before": 8,
+          "after": 2
+        }
+      },
+      "resource": 208,
+      "level": 22,
+      "XP": "111469",
+      "stats": [
+        0,
+        30,
+        18,
+        42,
+        52,
+        5,
+        5,
+        6,
+        18,
+        14,
+        211,
+        62,
+        211,
+        62
+      ]
+    },
+    {
+      "key": "1:2",
+      "line": 5,
+      "record_sha256": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca",
+      "changed120B_offsets": [],
+      "runtime_differences": {},
+      "resource": 208,
+      "level": 16,
+      "XP": "23569",
+      "stats": [
+        0,
+        23,
+        12,
+        36,
+        25,
+        4,
+        4,
+        4,
+        12,
+        24,
+        121,
+        35,
+        121,
+        35
+      ]
+    },
+    {
+      "key": "1:3",
+      "line": 6,
+      "record_sha256": "65cdb54ab4aec0ac12ba18f41733709d7db7edded78a7f440d1f3369dde45016",
+      "changed120B_offsets": [],
+      "runtime_differences": {},
+      "resource": 341,
+      "level": 38,
+      "XP": "1772989",
+      "stats": [
+        0,
+        60,
+        28,
+        96,
+        64,
+        8,
+        8,
+        9,
+        36,
+        54,
+        606,
+        74,
+        606,
+        74
+      ]
+    },
+    {
+      "key": "1:4",
+      "line": 7,
+      "record_sha256": "5d495a3b2626553c786d0c4be5c44345d2d2893830f720a92bb3894a7ed32ecf",
+      "changed120B_offsets": [],
+      "runtime_differences": {},
+      "resource": 327,
+      "level": 38,
+      "XP": "1772989",
+      "stats": [
+        0,
+        60,
+        28,
+        129,
+        58,
+        8,
+        8,
+        9,
+        36,
+        16,
+        699,
+        68,
+        699,
+        68
+      ]
+    },
+    {
+      "key": "1:5",
+      "line": 8,
+      "record_sha256": "8c852a54b6a53c864f89ed62f0fc59605980179ee7ba4badedb9d333be8a13df",
+      "changed120B_offsets": [],
+      "runtime_differences": {},
+      "resource": 278,
+      "level": 35,
+      "XP": "1184451",
+      "stats": [
+        0,
+        92,
+        29,
+        83,
+        55,
+        7,
+        7,
+        8,
+        32,
+        14,
+        610,
+        65,
+        610,
+        65
+      ]
+    }
+  ],
+  "sends": {
+    "zone:send:100": 1,
+    "zone:send:105": 1
+  },
+  "uncaptured_metadata_counts": {
+    "65": 1,
+    "ce": 1
+  },
+  "operation_state": {
+    "inventory_operation": null,
+    "shop_operation": null,
+    "pet_operation": null,
+    "skill_operation": {
+      "kind": "self_effect",
+      "request_id": "b51ee39d-b48f-44a5-a6b8-89d377b820cb",
+      "skill": 1,
+      "level": 2,
+      "target": "self",
+      "status": "confirmed",
+      "expected": {
+        "mp": 15,
+        "cost": 12,
+        "effect": 1
+      },
+      "mp_observed": true,
+      "success_observed": true,
+      "effect_observed": true,
+      "raw_result": 1,
+      "epoch": 1019,
+      "started_ms": 2411818798.311875,
+      "prior_session": true
+    }
+  },
+  "observed_at_utc": "2026-12-11T11:11:24.980605+00:00",
+  "selected_next_login_persistence_verified": true,
+  "raw_TX_body_captured": false,
+  "SQL_or_queue_ACK_verified": false,
+  "complete_gameplay_cycle": false,
+  "global_pet_rollback_resolved": false,
+  "limits": [
+    "Only frozen1022 entry05 inspected; no later route/actions or live source accessed.",
+    "Original66/67/68/4A/46 show saved selected assets, not SQL queue ACK or long-term durability.",
+    "No96..99 byte exception was needed: all six120B records are exactly equal.",
+    "Pet1:0 generation2->1 and1:1 generation8->2 are runtime roster reconstruction; no wire-byte change.",
+    "Skill receipt remains prior_session epoch1019; it is not a new cast or1022 transaction ACK.",
+    "Normal1022 sends only64/69 in counters; no originalTX bodies were captured.",
+    "Session04 owner fight failed; this persistence check does not turn it into a completed combat loop."
+  ]
+}
