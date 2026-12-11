@@ -12,11 +12,7 @@ T1770/982与T1771/984两批共六轮完整击杀/recall已归档；982保存由9
 
 T1754实际961主人首次21级，原B8/46已证；该轮因BA缺包停止，捕获变更与运动已根核，原失败不变。T1753公共完整六口袋保存模块与T1755 BA采集/21级仅召回范围均已集成；指定Astra子执行者额度限制，根继续推进，不切换模型。
 
-T1773已提交前离线核同原BA0..3采集与22级仅召回范围，46相关通过；当前运行仍旧9196539a/BA03，待自有空闲网关正常重载，尚无新BA实测或召回。
-
-T1756现自有网关13589、SSH13588、command session45695，加载9196539a，仅127.0.0.1:18800和原四本机转发。fresh核旧66799/66798身份、offline962、无人使用及已释放后，仅SIGINT正常关闭自有旧网关，原shell清SSH；核端口空闲后既有start.sh启动。220后端/286缓存/56HTTP逐字核同，startup offline963、world/latest空、pending空、零地图连接、last_close null。完整运行记录`var/t1756-deployment02.json`；第一份55HTTP漏列既有battle-feedback.js已补核，01报告保留。零新游戏POST/无新资产样本。T1755 BA原包采集已加载，实际新BA样本仍待；21/SP4仅召回范围45项离线通过。
-
-最近真实T1754为961→962、第一轮完整、第二轮升级后因BA缺包停止；此前959→960三轮完整成长、957→958保存与召回保留。955第二attack派发前拒未发原证保留；本批未复现该拒绝，不能用本批通过否定原失败。T1756随后正常重载本机运行环境；历史epoch/PID不得直接作新操作依据。
+T1773已集成原BA0..3合法域采集与22级仅召回范围，46相关检查通过；T1774在fresh核自有旧13589/13588、完整offline987及无人使用后，仅SIGINT正常关闭旧网关，原start.sh清SSH，五本机端口核空闲后启动。现网关20031、SSH20030、command session69808，加载e4b5763a，仅127.0.0.1:18800及原四本机转发。220后端/286缓存/56HTTP逐字核同，startup offline988/world/latest/pending空、零地图连接、last_close null；部署`var/t1774-deployment01.json`，purpose `T1774 reviewed BA0..3 capture; own loopback only`。此重载零游戏POST，无新BA实测或角色资产变化；旧PID/epoch不可作新操作依据。
 
 Windows没有新增游戏样本。用户已确认桌面/键鼠恢复并关闭残留PowerShell；T1610最新只读Fusion仍cgWindowNotFound。未发键盘输入、未启动游戏或guest映射，无新native租约；工具失败不改写用户恢复事实，不重复询问，不记录或输出解锁信息。
 
