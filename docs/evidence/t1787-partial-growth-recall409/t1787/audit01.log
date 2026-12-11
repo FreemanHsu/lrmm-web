@@ -1,0 +1,2 @@
+{"recorded_proofs": 29, "prewrite_count": 12, "original_status": "failed", "sources": 616, "raw": 170, "recorded_prefix_only": true}
+{"status": "root_actual997_two_settlements_and_rejected_second_recall_verified", "raw_count": 170, "moves": 0, "attacks": 2, "owner_xp": [94539, 97139], "pet_xp": [102369, 104969], "gold": [17973959, 18762232], "offline_epoch": 998, "elapsed_ms": 47260.15166711807}

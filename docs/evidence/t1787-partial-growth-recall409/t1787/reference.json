@@ -1,0 +1,21 @@
+{
+  "files": {
+    "report": "docs/evidence/t1785-noncombat-recovery/report.json.gz",
+    "raw": "docs/evidence/t1785-noncombat-recovery/packets.ndjson",
+    "archive": "docs/evidence/t1785-noncombat-recovery/execution-sources.tar.gz",
+    "audit": "docs/evidence/t1785-noncombat-recovery/t1785/root-audit.json",
+    "replay": "docs/evidence/t1785-noncombat-recovery/t1785/root-replay/replayed.json.gz",
+    "lease": "docs/evidence/t1785-noncombat-recovery/lease-released.json"
+  },
+  "pins": {
+    "docs/evidence/t1785-noncombat-recovery/report.json.gz": "d757193f939f9036fa8412fec9873e7ac1a42d25897da6c4236fb8a4c26b586a",
+    "docs/evidence/t1785-noncombat-recovery/packets.ndjson": "35407a8b86d68ba3fb9a2290f5cfc5f4b685ab6d9e174f31d7ad99afebdbd5dc",
+    "docs/evidence/t1785-noncombat-recovery/execution-sources.tar.gz": "fe30e7f44fdf437fa5cbca27402042b0f0c78b41e0a7cb6f6df3a8e3576cfc09",
+    "docs/evidence/t1785-noncombat-recovery/t1785/root-audit.json": "ef742dab6f41b5848cb0733e5c01eaaf8e5b496497fc4cd4e53de6039852549c",
+    "docs/evidence/t1785-noncombat-recovery/t1785/root-replay/replayed.json.gz": "c3770c6fb41d151c43ea68f793e539d461563d7bdbf25bb40a90fb2777a8676f",
+    "docs/evidence/t1785-noncombat-recovery/lease-released.json": "1dec149b9e4d27c97219a27ce52a304918694fbfef5cf338bfba669a380d2cd1"
+  },
+  "audit_status": "root_actual995_complete_noncombat_recovery_verified",
+  "online_epoch": 995,
+  "offline_epoch": 996
+}
