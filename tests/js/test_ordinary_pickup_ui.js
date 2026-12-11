@@ -23,6 +23,19 @@ function fixture(cell=[10,10]){
 function deferred(x){let resolve,reject;x.live.post=(path,body)=>new Promise((a,b)=>{x.calls.push({path,body:copy(body)});resolve=a;reject=b});return {resolve:v=>resolve(v),reject:e=>reject(e)}}
 const item={slot:0,item:354,count:1,option:0,option_level:0,duration:0,synergy:0,synergy_level:0};
 (async()=>{
+ // A page resync has unknown inventory, not a confirmed empty bag. Gates stay closed.
+ const rebuilding=fixture();rebuilding.live.ready=false;rebuilding.ui.event({type:'phase',phase:'reconnecting'});
+ assert.match(rebuilding.$('actor-health').textContent,/状态待同步/);
+ assert.match(rebuilding.$('bag-count').textContent,/数量待确认/);
+ assert.equal(rebuilding.$('bag-grid').children.length,0);
+ assert.equal(rebuilding.$('pet-pocket-grid').children.length,0);
+ assert.equal(rebuilding.$('drop-pickup').disabled,true);
+ assert.equal(rebuilding.ui.selectedDrop,null);assert.equal(rebuilding.calls.length,0);
+ rebuilding.live.ready=true;rebuilding.ui.sync(rebuilding.world);
+ assert.match(rebuilding.$('bag-count').textContent,/背包 0\/80/);
+ assert.equal(rebuilding.$('bag-grid').children.length,80);
+ assert.equal(rebuilding.$('pet-pocket-grid').children.length,20);
+ assert.match(rebuilding.$('battle-status').textContent,/重新选择成员与目标/);
  let x=fixture(),before=copy(x.world);await x.ui.pickup();
  assert.equal(x.calls.length,1);assert.equal(x.calls[0].path,'/api/pickup');assert.deepEqual(Object.keys(x.calls[0].body).sort(),['epoch','expected','request_id']);assert.match(x.calls[0].body.request_id,/^[a-f0-9-]{36}$/);assert.deepEqual(x.calls[0].body.expected,before.drops[4]);assert.deepEqual(copy(x.world.inventory),before.inventory);assert.deepEqual(copy(x.world.drops),before.drops);assert.match(x.$('drop-list').children[1].textContent,/<珠> ×1/);
  // UI projects each authoritative packet, but never combines packet hints into an ACK.

@@ -1,0 +1,7522 @@
+{
+  "status": "passed_session08_raw_replay_server_pet_rollback_reproduced",
+  "baseline_declared": "f39d3b48",
+  "capture_checks": [
+    {
+      "snapshot": "entry08",
+      "epoch": 1038,
+      "raw_rows": 30,
+      "prefix_rows": 30,
+      "logical_prefix_rows": 29,
+      "dual46": [
+        [
+          11,
+          12
+        ]
+      ],
+      "bridge_ms": 2417812056.326208,
+      "capture_tail": [],
+      "cumulative_minus_local_epoch_RX": {
+        "65": 1,
+        "ce": 1
+      },
+      "sends": {
+        "zone:send:100": 1,
+        "zone:send:105": 1
+      }
+    },
+    {
+      "snapshot": "recall08-mid",
+      "epoch": 1041,
+      "raw_rows": 2667,
+      "prefix_rows": 2666,
+      "logical_prefix_rows": 2665,
+      "dual46": [
+        [
+          11,
+          12
+        ]
+      ],
+      "bridge_ms": 2418458171.973791,
+      "capture_tail": [
+        {
+          "line": 2667,
+          "raw": {
+            "epoch": 1041,
+            "received_ms": 2418458242.624958,
+            "data": "6cd080e21e00b87dbb7931adb5220b0000000000003400340005"
+          }
+        }
+      ],
+      "cumulative_minus_local_epoch_RX": {
+        "b0": 3,
+        "b1": 1,
+        "43": 3,
+        "44": 3,
+        "46": 3,
+        "4a": 3,
+        "ce": 4,
+        "65": 2,
+        "66": 3,
+        "67": 18,
+        "68": 3,
+        "6a": 111,
+        "6c": 76,
+        "6d": 176,
+        "75": 61,
+        "77": 67,
+        "78": 297
+      },
+      "sends": {
+        "zone:send:100": 2,
+        "zone:send:105": 4,
+        "zone:send:None": 21,
+        "zone:send:114": 92,
+        "zone:send:141": 1,
+        "zone:send:116": 1,
+        "zone:send:122": 4,
+        "zone:send:129": 3,
+        "zone:send:140": 1
+      }
+    },
+    {
+      "snapshot": "level08",
+      "epoch": 1041,
+      "raw_rows": 3888,
+      "prefix_rows": 3888,
+      "logical_prefix_rows": 3887,
+      "dual46": [
+        [
+          11,
+          12
+        ]
+      ],
+      "bridge_ms": 2418598385.0675,
+      "capture_tail": [],
+      "cumulative_minus_local_epoch_RX": {
+        "b0": 3,
+        "b1": 1,
+        "43": 3,
+        "44": 3,
+        "46": 3,
+        "4a": 3,
+        "ce": 4,
+        "65": 2,
+        "66": 3,
+        "67": 18,
+        "68": 3,
+        "6a": 111,
+        "6c": 76,
+        "6d": 176,
+        "75": 61,
+        "77": 67,
+        "78": 297
+      },
+      "sends": {
+        "zone:send:100": 2,
+        "zone:send:105": 4,
+        "zone:send:None": 26,
+        "zone:send:114": 92,
+        "zone:send:141": 2,
+        "zone:send:116": 1,
+        "zone:send:122": 9,
+        "zone:send:129": 3,
+        "zone:send:140": 1
+      }
+    },
+    {
+      "snapshot": "potions08",
+      "epoch": 1041,
+      "raw_rows": 4158,
+      "prefix_rows": 4157,
+      "logical_prefix_rows": 4156,
+      "dual46": [
+        [
+          11,
+          12
+        ]
+      ],
+      "bridge_ms": 2418665487.806833,
+      "capture_tail": [
+        {
+          "line": 4158,
+          "raw": {
+            "epoch": 1041,
+            "received_ms": 2418665532.382208,
+            "data": "6dd086"
+          }
+        }
+      ],
+      "cumulative_minus_local_epoch_RX": {
+        "b0": 3,
+        "b1": 1,
+        "43": 3,
+        "44": 3,
+        "46": 3,
+        "4a": 3,
+        "ce": 4,
+        "65": 2,
+        "66": 3,
+        "67": 18,
+        "68": 3,
+        "6a": 111,
+        "6c": 76,
+        "6d": 176,
+        "75": 61,
+        "77": 67,
+        "78": 297
+      },
+      "sends": {
+        "zone:send:100": 2,
+        "zone:send:105": 4,
+        "zone:send:None": 28,
+        "zone:send:114": 92,
+        "zone:send:141": 2,
+        "zone:send:116": 1,
+        "zone:send:122": 9,
+        "zone:send:129": 3,
+        "zone:send:140": 1,
+        "zone:send:132": 2
+      }
+    }
+  ],
+  "entry1038_sections": {
+    "66": 1,
+    "43": 2,
+    "68": 9,
+    "4a": 10,
+    "46": 11,
+    "44": 13
+  },
+  "selected_snapshot_checks": [
+    {
+      "snapshot": "recall08-mid",
+      "line": 2666,
+      "all_selected_assets_exact": true,
+      "owner": {
+        "entity_id": 22,
+        "name": "1707120702",
+        "type": 0,
+        "cell": [
+          28,
+          168
+        ],
+        "level": 22,
+        "gold": 24676589,
+        "experience": "112768",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "free_points": 84,
+        "nickname": 1,
+        "budget": 4,
+        "stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          79,
+          15,
+          79,
+          15
+        ],
+        "color": 22176,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": [],
+        "hp": 79,
+        "max_hp": 79
+      },
+      "pets": {
+        "1:0": {
+          "storage": 1,
+          "slot": 0,
+          "resource": 269,
+          "name": "马尔伊诺",
+          "level": 16,
+          "budget": 3,
+          "stats": [
+            0,
+            23,
+            27,
+            30,
+            23,
+            4,
+            4,
+            4,
+            12,
+            11,
+            6,
+            26,
+            116,
+            33
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "23569",
+          "base_experience": "23569",
+          "next_experience": "30753",
+          "hp": 6,
+          "max_hp": 116,
+          "synergy": 0,
+          "equipment_slots": 1,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 1,
+          "origin": {
+            "record_hex": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+            "raw_hash": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b",
+            "storage": 1,
+            "slot": 0
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+          "raw_hash": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b"
+        },
+        "1:2": {
+          "storage": 1,
+          "slot": 2,
+          "resource": 208,
+          "name": "变异邦迪",
+          "level": 16,
+          "budget": 3,
+          "stats": [
+            0,
+            23,
+            12,
+            36,
+            25,
+            4,
+            4,
+            4,
+            12,
+            24,
+            121,
+            35,
+            121,
+            35
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "23569",
+          "base_experience": "23569",
+          "next_experience": "30753",
+          "hp": 121,
+          "max_hp": 121,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 3,
+          "origin": {
+            "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca",
+            "storage": 1,
+            "slot": 2
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca"
+        },
+        "1:3": {
+          "storage": 1,
+          "slot": 3,
+          "resource": 341,
+          "name": "变异大眼",
+          "level": 38,
+          "budget": 3,
+          "stats": [
+            0,
+            60,
+            28,
+            96,
+            64,
+            8,
+            8,
+            9,
+            36,
+            54,
+            606,
+            74,
+            606,
+            74
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "1772989",
+          "base_experience": "1772989",
+          "next_experience": "2007498",
+          "hp": 606,
+          "max_hp": 606,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 4,
+          "origin": {
+            "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "65cdb54ab4aec0ac12ba18f41733709d7db7edded78a7f440d1f3369dde45016",
+            "storage": 1,
+            "slot": 3
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "65cdb54ab4aec0ac12ba18f41733709d7db7edded78a7f440d1f3369dde45016"
+        },
+        "1:4": {
+          "storage": 1,
+          "slot": 4,
+          "resource": 327,
+          "name": "斯芬克思",
+          "level": 38,
+          "budget": 3,
+          "stats": [
+            0,
+            60,
+            28,
+            129,
+            58,
+            8,
+            8,
+            9,
+            36,
+            16,
+            699,
+            68,
+            699,
+            68
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "1772989",
+          "base_experience": "1772989",
+          "next_experience": "2007498",
+          "hp": 699,
+          "max_hp": 699,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 5,
+          "origin": {
+            "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "5d495a3b2626553c786d0c4be5c44345d2d2893830f720a92bb3894a7ed32ecf",
+            "storage": 1,
+            "slot": 4
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "5d495a3b2626553c786d0c4be5c44345d2d2893830f720a92bb3894a7ed32ecf"
+        },
+        "1:5": {
+          "storage": 1,
+          "slot": 5,
+          "resource": 278,
+          "name": "顽皮球",
+          "level": 35,
+          "budget": 3,
+          "stats": [
+            0,
+            92,
+            29,
+            83,
+            55,
+            7,
+            7,
+            8,
+            32,
+            14,
+            610,
+            65,
+            610,
+            65
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "1184451",
+          "base_experience": "1184451",
+          "next_experience": "1363170",
+          "hp": 610,
+          "max_hp": 610,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 6,
+          "origin": {
+            "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "8c852a54b6a53c864f89ed62f0fc59605980179ee7ba4badedb9d333be8a13df",
+            "storage": 1,
+            "slot": 5
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "8c852a54b6a53c864f89ed62f0fc59605980179ee7ba4badedb9d333be8a13df"
+        },
+        "1:1": {
+          "storage": 1,
+          "slot": 1,
+          "resource": 208,
+          "name": "变异邦迪",
+          "level": 22,
+          "budget": 3,
+          "stats": [
+            0,
+            30,
+            18,
+            42,
+            52,
+            5,
+            5,
+            6,
+            18,
+            14,
+            211,
+            62,
+            211,
+            62
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "121869",
+          "base_experience": "102368",
+          "next_experience": "127144",
+          "hp": 211,
+          "max_hp": 211,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 9,
+          "origin": {
+            "record_hex": "0101d000b1e4d2ecb0eeb5cf000000000000000000000000000000000000000000290016000ddc010000000000e08f010000000000a8f00100000000000300001e0012002a00340005000500060012000e00d3003e00d3003e000400d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "a30b9c38075d18de8d8746803813d87b9532f442331f3140a18fb60e34f4d02b",
+            "storage": 1,
+            "slot": 1
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "0101d000b1e4d2ecb0eeb5cf000000000000000000000000000000000000000000290016000ddc010000000000e08f010000000000a8f00100000000000300001e0012002a00340005000500060012000e00d3003e00d3003e000400d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "a30b9c38075d18de8d8746803813d87b9532f442331f3140a18fb60e34f4d02b"
+        }
+      }
+    },
+    {
+      "snapshot": "level08",
+      "line": 3888,
+      "all_selected_assets_exact": true,
+      "owner": {
+        "entity_id": 22,
+        "name": "1707120702",
+        "type": 0,
+        "cell": [
+          28,
+          168
+        ],
+        "level": 22,
+        "gold": 26670456,
+        "experience": "119268",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "free_points": 84,
+        "nickname": 1,
+        "budget": 4,
+        "stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          79,
+          15,
+          79,
+          15
+        ],
+        "color": 22176,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": [],
+        "hp": 79,
+        "max_hp": 79
+      },
+      "pets": {
+        "1:0": {
+          "storage": 1,
+          "slot": 0,
+          "resource": 269,
+          "name": "马尔伊诺",
+          "level": 16,
+          "budget": 3,
+          "stats": [
+            0,
+            23,
+            27,
+            30,
+            23,
+            4,
+            4,
+            4,
+            12,
+            11,
+            6,
+            26,
+            116,
+            33
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "23569",
+          "base_experience": "23569",
+          "next_experience": "30753",
+          "hp": 6,
+          "max_hp": 116,
+          "synergy": 0,
+          "equipment_slots": 1,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 1,
+          "origin": {
+            "record_hex": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+            "raw_hash": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b",
+            "storage": 1,
+            "slot": 0
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+          "raw_hash": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b"
+        },
+        "1:2": {
+          "storage": 1,
+          "slot": 2,
+          "resource": 208,
+          "name": "变异邦迪",
+          "level": 16,
+          "budget": 3,
+          "stats": [
+            0,
+            23,
+            12,
+            36,
+            25,
+            4,
+            4,
+            4,
+            12,
+            24,
+            121,
+            35,
+            121,
+            35
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "23569",
+          "base_experience": "23569",
+          "next_experience": "30753",
+          "hp": 121,
+          "max_hp": 121,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 3,
+          "origin": {
+            "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca",
+            "storage": 1,
+            "slot": 2
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca"
+        },
+        "1:3": {
+          "storage": 1,
+          "slot": 3,
+          "resource": 341,
+          "name": "变异大眼",
+          "level": 38,
+          "budget": 3,
+          "stats": [
+            0,
+            60,
+            28,
+            96,
+            64,
+            8,
+            8,
+            9,
+            36,
+            54,
+            606,
+            74,
+            606,
+            74
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "1772989",
+          "base_experience": "1772989",
+          "next_experience": "2007498",
+          "hp": 606,
+          "max_hp": 606,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 4,
+          "origin": {
+            "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "65cdb54ab4aec0ac12ba18f41733709d7db7edded78a7f440d1f3369dde45016",
+            "storage": 1,
+            "slot": 3
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "65cdb54ab4aec0ac12ba18f41733709d7db7edded78a7f440d1f3369dde45016"
+        },
+        "1:4": {
+          "storage": 1,
+          "slot": 4,
+          "resource": 327,
+          "name": "斯芬克思",
+          "level": 38,
+          "budget": 3,
+          "stats": [
+            0,
+            60,
+            28,
+            129,
+            58,
+            8,
+            8,
+            9,
+            36,
+            16,
+            699,
+            68,
+            699,
+            68
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "1772989",
+          "base_experience": "1772989",
+          "next_experience": "2007498",
+          "hp": 699,
+          "max_hp": 699,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 5,
+          "origin": {
+            "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "5d495a3b2626553c786d0c4be5c44345d2d2893830f720a92bb3894a7ed32ecf",
+            "storage": 1,
+            "slot": 4
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "5d495a3b2626553c786d0c4be5c44345d2d2893830f720a92bb3894a7ed32ecf"
+        },
+        "1:5": {
+          "storage": 1,
+          "slot": 5,
+          "resource": 278,
+          "name": "顽皮球",
+          "level": 35,
+          "budget": 3,
+          "stats": [
+            0,
+            92,
+            29,
+            83,
+            55,
+            7,
+            7,
+            8,
+            32,
+            14,
+            610,
+            65,
+            610,
+            65
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "1184451",
+          "base_experience": "1184451",
+          "next_experience": "1363170",
+          "hp": 610,
+          "max_hp": 610,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 6,
+          "origin": {
+            "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "8c852a54b6a53c864f89ed62f0fc59605980179ee7ba4badedb9d333be8a13df",
+            "storage": 1,
+            "slot": 5
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "8c852a54b6a53c864f89ed62f0fc59605980179ee7ba4badedb9d333be8a13df"
+        },
+        "0:0": {
+          "storage": 0,
+          "slot": 0,
+          "resource": 208,
+          "name": "变异邦迪",
+          "level": 23,
+          "budget": 3,
+          "stats": [
+            0,
+            31,
+            19,
+            43,
+            54,
+            5,
+            5,
+            6,
+            18,
+            15,
+            97,
+            27,
+            226,
+            64
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "128369",
+          "base_experience": "127144",
+          "next_experience": "156754",
+          "hp": 97,
+          "max_hp": 226,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 10,
+          "origin": {
+            "record_hex": "0101d000b1e4d2ecb0eeb5cf000000000000000000000000000000000000000000290016000ddc010000000000e08f010000000000a8f00100000000000300001e0012002a00340005000500060012000e00d3003e00d3003e000400d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "a30b9c38075d18de8d8746803813d87b9532f442331f3140a18fb60e34f4d02b",
+            "storage": 1,
+            "slot": 1
+          },
+          "projection_revision": 21,
+          "provenance": "stat_delta",
+          "stats_current": true
+        }
+      }
+    },
+    {
+      "snapshot": "potions08",
+      "line": 4157,
+      "all_selected_assets_exact": true,
+      "owner": {
+        "entity_id": 22,
+        "name": "1707120702",
+        "type": 0,
+        "cell": [
+          28,
+          168
+        ],
+        "level": 22,
+        "gold": 26670456,
+        "experience": "119268",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "free_points": 84,
+        "nickname": 1,
+        "budget": 4,
+        "stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          79,
+          15,
+          79,
+          15
+        ],
+        "color": 22176,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": [],
+        "hp": 79,
+        "max_hp": 79
+      },
+      "pets": {
+        "1:0": {
+          "storage": 1,
+          "slot": 0,
+          "resource": 269,
+          "name": "马尔伊诺",
+          "level": 16,
+          "budget": 3,
+          "stats": [
+            0,
+            23,
+            27,
+            30,
+            23,
+            4,
+            4,
+            4,
+            12,
+            11,
+            6,
+            26,
+            116,
+            33
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "23569",
+          "base_experience": "23569",
+          "next_experience": "30753",
+          "hp": 6,
+          "max_hp": 116,
+          "synergy": 0,
+          "equipment_slots": 1,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 1,
+          "origin": {
+            "record_hex": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+            "raw_hash": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b",
+            "storage": 1,
+            "slot": 0
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+          "raw_hash": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b"
+        },
+        "1:2": {
+          "storage": 1,
+          "slot": 2,
+          "resource": 208,
+          "name": "变异邦迪",
+          "level": 16,
+          "budget": 3,
+          "stats": [
+            0,
+            23,
+            12,
+            36,
+            25,
+            4,
+            4,
+            4,
+            12,
+            24,
+            121,
+            35,
+            121,
+            35
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "23569",
+          "base_experience": "23569",
+          "next_experience": "30753",
+          "hp": 121,
+          "max_hp": 121,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 3,
+          "origin": {
+            "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca",
+            "storage": 1,
+            "slot": 2
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca"
+        },
+        "1:3": {
+          "storage": 1,
+          "slot": 3,
+          "resource": 341,
+          "name": "变异大眼",
+          "level": 38,
+          "budget": 3,
+          "stats": [
+            0,
+            60,
+            28,
+            96,
+            64,
+            8,
+            8,
+            9,
+            36,
+            54,
+            606,
+            74,
+            606,
+            74
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "1772989",
+          "base_experience": "1772989",
+          "next_experience": "2007498",
+          "hp": 606,
+          "max_hp": 606,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 4,
+          "origin": {
+            "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "65cdb54ab4aec0ac12ba18f41733709d7db7edded78a7f440d1f3369dde45016",
+            "storage": 1,
+            "slot": 3
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "65cdb54ab4aec0ac12ba18f41733709d7db7edded78a7f440d1f3369dde45016"
+        },
+        "1:4": {
+          "storage": 1,
+          "slot": 4,
+          "resource": 327,
+          "name": "斯芬克思",
+          "level": 38,
+          "budget": 3,
+          "stats": [
+            0,
+            60,
+            28,
+            129,
+            58,
+            8,
+            8,
+            9,
+            36,
+            16,
+            699,
+            68,
+            699,
+            68
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "1772989",
+          "base_experience": "1772989",
+          "next_experience": "2007498",
+          "hp": 699,
+          "max_hp": 699,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 5,
+          "origin": {
+            "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "5d495a3b2626553c786d0c4be5c44345d2d2893830f720a92bb3894a7ed32ecf",
+            "storage": 1,
+            "slot": 4
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "5d495a3b2626553c786d0c4be5c44345d2d2893830f720a92bb3894a7ed32ecf"
+        },
+        "1:5": {
+          "storage": 1,
+          "slot": 5,
+          "resource": 278,
+          "name": "顽皮球",
+          "level": 35,
+          "budget": 3,
+          "stats": [
+            0,
+            92,
+            29,
+            83,
+            55,
+            7,
+            7,
+            8,
+            32,
+            14,
+            610,
+            65,
+            610,
+            65
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "1184451",
+          "base_experience": "1184451",
+          "next_experience": "1363170",
+          "hp": 610,
+          "max_hp": 610,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 6,
+          "origin": {
+            "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "8c852a54b6a53c864f89ed62f0fc59605980179ee7ba4badedb9d333be8a13df",
+            "storage": 1,
+            "slot": 5
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "8c852a54b6a53c864f89ed62f0fc59605980179ee7ba4badedb9d333be8a13df"
+        },
+        "0:0": {
+          "storage": 0,
+          "slot": 0,
+          "resource": 208,
+          "name": "变异邦迪",
+          "level": 23,
+          "budget": 3,
+          "stats": [
+            0,
+            31,
+            19,
+            43,
+            54,
+            5,
+            5,
+            6,
+            18,
+            15,
+            226,
+            64,
+            226,
+            64
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "128369",
+          "base_experience": "127144",
+          "next_experience": "156754",
+          "hp": 226,
+          "max_hp": 226,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 10,
+          "origin": {
+            "record_hex": "0101d000b1e4d2ecb0eeb5cf000000000000000000000000000000000000000000290016000ddc010000000000e08f010000000000a8f00100000000000300001e0012002a00340005000500060012000e00d3003e00d3003e000400d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "a30b9c38075d18de8d8746803813d87b9532f442331f3140a18fb60e34f4d02b",
+            "storage": 1,
+            "slot": 1
+          },
+          "projection_revision": 46,
+          "provenance": "stat_delta",
+          "stats_current": true
+        }
+      }
+    }
+  ],
+  "settlements": [
+    {
+      "target": "4:171",
+      "entity_entry_line": 965,
+      "death_line": 1361,
+      "owner_B6_line": 1365,
+      "pet_B6_line": 1366,
+      "BE_line": 1367,
+      "owner_XP_after": "108868",
+      "pet_XP_after": "117969",
+      "GP_delta": 463690,
+      "GP_after": 23331888
+    },
+    {
+      "target": "4:176",
+      "entity_entry_line": 1480,
+      "death_line": 1598,
+      "owner_B6_line": 1602,
+      "pet_B6_line": 1603,
+      "BE_line": 1604,
+      "owner_XP_after": "110168",
+      "pet_XP_after": "119269",
+      "GP_delta": 370952,
+      "GP_after": 23702840
+    },
+    {
+      "target": "4:173",
+      "entity_entry_line": 1935,
+      "death_line": 2028,
+      "owner_B6_line": 2032,
+      "pet_B6_line": 2033,
+      "BE_line": 2034,
+      "owner_XP_after": "111468",
+      "pet_XP_after": "120569",
+      "GP_delta": 417321,
+      "GP_after": 24120161
+    },
+    {
+      "target": "4:178",
+      "entity_entry_line": 1926,
+      "death_line": 2378,
+      "owner_B6_line": 2382,
+      "pet_B6_line": 2383,
+      "BE_line": 2384,
+      "owner_XP_after": "112768",
+      "pet_XP_after": "121869",
+      "GP_delta": 556428,
+      "GP_after": 24676589
+    },
+    {
+      "target": "4:176",
+      "entity_entry_line": 2329,
+      "death_line": 2847,
+      "owner_B6_line": 2851,
+      "pet_B6_line": 2852,
+      "BE_line": 2853,
+      "owner_XP_after": "114068",
+      "pet_XP_after": "123169",
+      "GP_delta": 370952,
+      "GP_after": 25047541
+    },
+    {
+      "target": "4:165",
+      "entity_entry_line": 2834,
+      "death_line": 3125,
+      "owner_B6_line": 3129,
+      "pet_B6_line": 3130,
+      "BE_line": 3131,
+      "owner_XP_after": "115368",
+      "pet_XP_after": "124469",
+      "GP_delta": 417321,
+      "GP_after": 25464862
+    },
+    {
+      "target": "4:169",
+      "entity_entry_line": 3106,
+      "death_line": 3392,
+      "owner_B6_line": 3396,
+      "pet_B6_line": 3397,
+      "BE_line": 3398,
+      "owner_XP_after": "116668",
+      "pet_XP_after": "125769",
+      "GP_delta": 417321,
+      "GP_after": 25882183
+    },
+    {
+      "target": "4:177",
+      "entity_entry_line": 3387,
+      "death_line": 3476,
+      "owner_B6_line": 3480,
+      "pet_B6_line": 3481,
+      "BE_line": 3482,
+      "owner_XP_after": "117968",
+      "pet_XP_after": "127069",
+      "GP_delta": 370952,
+      "GP_after": 26253135
+    },
+    {
+      "target": "4:171",
+      "entity_entry_line": 3557,
+      "death_line": 3594,
+      "owner_B6_line": 3598,
+      "pet_B6_line": 3601,
+      "BE_line": 3603,
+      "owner_XP_after": "119268",
+      "pet_XP_after": "128369",
+      "GP_delta": 417321,
+      "GP_after": 26670456
+    }
+  ],
+  "deaths": [
+    {
+      "line": 1361,
+      "received_ms": 2418332207.734791,
+      "data": "6eab8001c18c0000000000",
+      "key": "4:171",
+      "status": 1,
+      "entity_before": {
+        "kind": 4,
+        "id": 171,
+        "resource": 197,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          193,
+          167
+        ],
+        "target": [
+          192,
+          166
+        ],
+        "deadline": 582111108,
+        "level": 11,
+        "key": "4:171",
+        "hp": 52,
+        "max_hp": 52,
+        "audit_entry_line": 965
+      }
+    },
+    {
+      "line": 1598,
+      "received_ms": 2418373358.169,
+      "data": "6eb08001ca840000000000",
+      "key": "4:176",
+      "status": 1,
+      "entity_before": {
+        "kind": 4,
+        "id": 176,
+        "resource": 197,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          209,
+          120
+        ],
+        "target": [
+          209,
+          122
+        ],
+        "deadline": 582222972,
+        "level": 11,
+        "key": "4:176",
+        "hp": 11,
+        "max_hp": 55,
+        "audit_entry_line": 1480
+      }
+    },
+    {
+      "line": 2028,
+      "received_ms": 2418406482.1175,
+      "data": "6ead8001d67e0000000000",
+      "key": "4:173",
+      "status": 1,
+      "entity_before": {
+        "kind": 4,
+        "id": 173,
+        "resource": 197,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          216,
+          112
+        ],
+        "target": [
+          212,
+          115
+        ],
+        "deadline": 582264592,
+        "level": 11,
+        "key": "4:173",
+        "hp": 52,
+        "max_hp": 52,
+        "audit_entry_line": 1935
+      }
+    },
+    {
+      "line": 2378,
+      "received_ms": 2418436707.60375,
+      "data": "6eb28001df8a0000000000",
+      "key": "4:178",
+      "status": 1,
+      "entity_before": {
+        "kind": 4,
+        "id": 178,
+        "resource": 197,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          219,
+          151
+        ],
+        "target": [
+          221,
+          150
+        ],
+        "deadline": 582263169,
+        "level": 11,
+        "key": "4:178",
+        "hp": 55,
+        "max_hp": 55,
+        "audit_entry_line": 1926
+      }
+    },
+    {
+      "line": 2847,
+      "received_ms": 2418504560.345166,
+      "data": "6eb08001d2940000000000",
+      "key": "4:176",
+      "status": 1,
+      "entity_before": {
+        "kind": 4,
+        "id": 176,
+        "direction": 0,
+        "resource": 197,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          200,
+          143
+        ],
+        "level": 11,
+        "key": "4:176",
+        "hp": 57,
+        "max_hp": 57,
+        "audit_entry_line": 2329
+      }
+    },
+    {
+      "line": 3125,
+      "received_ms": 2418520772.041416,
+      "data": "6ea58001da7a0000000000",
+      "key": "4:165",
+      "status": 1,
+      "entity_before": {
+        "kind": 4,
+        "id": 165,
+        "resource": 197,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          223,
+          124
+        ],
+        "target": [
+          217,
+          124
+        ],
+        "deadline": 582373936,
+        "level": 11,
+        "key": "4:165",
+        "hp": 55,
+        "max_hp": 55,
+        "audit_entry_line": 2834
+      }
+    },
+    {
+      "line": 3392,
+      "received_ms": 2418534122.489041,
+      "data": "6ea98001c97d0000000000",
+      "key": "4:169",
+      "status": 1,
+      "entity_before": {
+        "kind": 4,
+        "id": 169,
+        "direction": 2,
+        "resource": 197,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          209,
+          112
+        ],
+        "level": 11,
+        "key": "4:169",
+        "hp": 55,
+        "max_hp": 55,
+        "audit_entry_line": 3106
+      }
+    },
+    {
+      "line": 3476,
+      "received_ms": 2418552296.794708,
+      "data": "6eb18001ba790000000000",
+      "key": "4:177",
+      "status": 1,
+      "entity_before": {
+        "kind": 4,
+        "id": 177,
+        "resource": 197,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          184,
+          116
+        ],
+        "target": [
+          185,
+          118
+        ],
+        "deadline": 582406486,
+        "level": 11,
+        "key": "4:177",
+        "hp": 57,
+        "max_hp": 57,
+        "audit_entry_line": 3387
+      }
+    },
+    {
+      "line": 3594,
+      "received_ms": 2418581066.780791,
+      "data": "6eab8001d5760000000000",
+      "key": "4:171",
+      "status": 1,
+      "entity_before": {
+        "kind": 4,
+        "id": 171,
+        "resource": 197,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          212,
+          112
+        ],
+        "target": [
+          211,
+          117
+        ],
+        "deadline": 582447046,
+        "level": 11,
+        "key": "4:171",
+        "hp": 25,
+        "max_hp": 63,
+        "audit_entry_line": 3557
+      }
+    }
+  ],
+  "hits": [
+    {
+      "line": 1370,
+      "received_ms": 2418332223.814666,
+      "data": "7bab100130001000",
+      "decoded": {
+        "source": "0:22",
+        "target": "4:171",
+        "flags": 1,
+        "damage": 48,
+        "extra": 16,
+        "opcode": 123,
+        "received_ms": 2418332223.814666
+      },
+      "target_before": {
+        "kind": 4,
+        "id": 171,
+        "resource": 197,
+        "budget": 2,
+        "status": 1,
+        "cell": [
+          193,
+          167
+        ],
+        "target": [
+          192,
+          166
+        ],
+        "deadline": 582111108,
+        "level": 11,
+        "key": "4:171",
+        "hp": 0,
+        "max_hp": 52,
+        "audit_entry_line": 965
+      },
+      "source": null
+    },
+    {
+      "line": 1584,
+      "received_ms": 2418371568.048583,
+      "data": "7bb010012c000200",
+      "decoded": {
+        "source": "0:22",
+        "target": "4:176",
+        "flags": 1,
+        "damage": 44,
+        "extra": 2,
+        "opcode": 123,
+        "received_ms": 2418371568.048583
+      },
+      "target_before": {
+        "kind": 4,
+        "id": 176,
+        "resource": 197,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          209,
+          120
+        ],
+        "target": [
+          209,
+          122
+        ],
+        "deadline": 582222972,
+        "level": 11,
+        "key": "4:176",
+        "hp": 55,
+        "max_hp": 55,
+        "audit_entry_line": 1480
+      },
+      "source": null
+    },
+    {
+      "line": 1587,
+      "received_ms": 2418371740.146083,
+      "data": "7cb08016000000000000",
+      "decoded": {
+        "source": "4:176",
+        "target": "0:22",
+        "flags": 0,
+        "damage": 0,
+        "extra": 0,
+        "opcode": 124,
+        "received_ms": 2418371740.146083
+      },
+      "target_before": null,
+      "source": {
+        "kind": 4,
+        "id": 176,
+        "resource": 197,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          209,
+          120
+        ],
+        "target": [
+          209,
+          122
+        ],
+        "deadline": 582222972,
+        "level": 11,
+        "key": "4:176",
+        "hp": 11,
+        "max_hp": 55,
+        "audit_entry_line": 1480
+      }
+    },
+    {
+      "line": 1607,
+      "received_ms": 2418373378.998291,
+      "data": "7bb010013a000a00",
+      "decoded": {
+        "source": "0:22",
+        "target": "4:176",
+        "flags": 1,
+        "damage": 58,
+        "extra": 10,
+        "opcode": 123,
+        "received_ms": 2418373378.998291
+      },
+      "target_before": {
+        "kind": 4,
+        "id": 176,
+        "resource": 197,
+        "budget": 2,
+        "status": 1,
+        "cell": [
+          209,
+          120
+        ],
+        "target": [
+          209,
+          122
+        ],
+        "deadline": 582222972,
+        "level": 11,
+        "key": "4:176",
+        "hp": 0,
+        "max_hp": 55,
+        "audit_entry_line": 1480
+      },
+      "source": null
+    },
+    {
+      "line": 2037,
+      "received_ms": 2418406506.067666,
+      "data": "7bad100140000600",
+      "decoded": {
+        "source": "0:22",
+        "target": "4:173",
+        "flags": 1,
+        "damage": 64,
+        "extra": 6,
+        "opcode": 123,
+        "received_ms": 2418406506.067666
+      },
+      "target_before": {
+        "kind": 4,
+        "id": 173,
+        "resource": 197,
+        "budget": 2,
+        "status": 1,
+        "cell": [
+          216,
+          112
+        ],
+        "target": [
+          212,
+          115
+        ],
+        "deadline": 582264592,
+        "level": 11,
+        "key": "4:173",
+        "hp": 0,
+        "max_hp": 52,
+        "audit_entry_line": 1935
+      },
+      "source": null
+    },
+    {
+      "line": 2387,
+      "received_ms": 2418436729.091125,
+      "data": "7bb210012e001a00",
+      "decoded": {
+        "source": "0:22",
+        "target": "4:178",
+        "flags": 1,
+        "damage": 46,
+        "extra": 26,
+        "opcode": 123,
+        "received_ms": 2418436729.091125
+      },
+      "target_before": {
+        "kind": 4,
+        "id": 178,
+        "resource": 197,
+        "budget": 2,
+        "status": 1,
+        "cell": [
+          219,
+          151
+        ],
+        "target": [
+          221,
+          150
+        ],
+        "deadline": 582263169,
+        "level": 11,
+        "key": "4:178",
+        "hp": 0,
+        "max_hp": 55,
+        "audit_entry_line": 1926
+      },
+      "source": null
+    },
+    {
+      "line": 2856,
+      "received_ms": 2418504577.240166,
+      "data": "7bb010012a001800",
+      "decoded": {
+        "source": "0:22",
+        "target": "4:176",
+        "flags": 1,
+        "damage": 42,
+        "extra": 24,
+        "opcode": 123,
+        "received_ms": 2418504577.240166
+      },
+      "target_before": {
+        "kind": 4,
+        "id": 176,
+        "direction": 0,
+        "resource": 197,
+        "budget": 2,
+        "status": 1,
+        "cell": [
+          200,
+          143
+        ],
+        "level": 11,
+        "key": "4:176",
+        "hp": 0,
+        "max_hp": 57,
+        "audit_entry_line": 2329
+      },
+      "source": null
+    },
+    {
+      "line": 3134,
+      "received_ms": 2418520789.567916,
+      "data": "7ba510013c000200",
+      "decoded": {
+        "source": "0:22",
+        "target": "4:165",
+        "flags": 1,
+        "damage": 60,
+        "extra": 2,
+        "opcode": 123,
+        "received_ms": 2418520789.567916
+      },
+      "target_before": {
+        "kind": 4,
+        "id": 165,
+        "resource": 197,
+        "budget": 2,
+        "status": 1,
+        "cell": [
+          223,
+          124
+        ],
+        "target": [
+          217,
+          124
+        ],
+        "deadline": 582373936,
+        "level": 11,
+        "key": "4:165",
+        "hp": 0,
+        "max_hp": 55,
+        "audit_entry_line": 2834
+      },
+      "source": null
+    },
+    {
+      "line": 3401,
+      "received_ms": 2418534140.340916,
+      "data": "7ba910013c001200",
+      "decoded": {
+        "source": "0:22",
+        "target": "4:169",
+        "flags": 1,
+        "damage": 60,
+        "extra": 18,
+        "opcode": 123,
+        "received_ms": 2418534140.340916
+      },
+      "target_before": {
+        "kind": 4,
+        "id": 169,
+        "direction": 2,
+        "resource": 197,
+        "budget": 2,
+        "status": 1,
+        "cell": [
+          209,
+          112
+        ],
+        "level": 11,
+        "key": "4:169",
+        "hp": 0,
+        "max_hp": 55,
+        "audit_entry_line": 3106
+      },
+      "source": null
+    },
+    {
+      "line": 3485,
+      "received_ms": 2418552315.553333,
+      "data": "7bb1100134001400",
+      "decoded": {
+        "source": "0:22",
+        "target": "4:177",
+        "flags": 1,
+        "damage": 52,
+        "extra": 20,
+        "opcode": 123,
+        "received_ms": 2418552315.553333
+      },
+      "target_before": {
+        "kind": 4,
+        "id": 177,
+        "resource": 197,
+        "budget": 2,
+        "status": 1,
+        "cell": [
+          184,
+          116
+        ],
+        "target": [
+          185,
+          118
+        ],
+        "deadline": 582406486,
+        "level": 11,
+        "key": "4:177",
+        "hp": 0,
+        "max_hp": 57,
+        "audit_entry_line": 3387
+      },
+      "source": null
+    },
+    {
+      "line": 3583,
+      "received_ms": 2418579740.548708,
+      "data": "7bab100126000200",
+      "decoded": {
+        "source": "0:22",
+        "target": "4:171",
+        "flags": 1,
+        "damage": 38,
+        "extra": 2,
+        "opcode": 123,
+        "received_ms": 2418579740.548708
+      },
+      "target_before": {
+        "kind": 4,
+        "id": 171,
+        "resource": 197,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          212,
+          112
+        ],
+        "target": [
+          211,
+          117
+        ],
+        "deadline": 582447046,
+        "level": 11,
+        "key": "4:171",
+        "hp": 63,
+        "max_hp": 63,
+        "audit_entry_line": 3557
+      },
+      "source": null
+    },
+    {
+      "line": 3606,
+      "received_ms": 2418581088.210375,
+      "data": "7bab100126000400",
+      "decoded": {
+        "source": "0:22",
+        "target": "4:171",
+        "flags": 1,
+        "damage": 38,
+        "extra": 4,
+        "opcode": 123,
+        "received_ms": 2418581088.210375
+      },
+      "target_before": {
+        "kind": 4,
+        "id": 171,
+        "resource": 197,
+        "budget": 2,
+        "status": 1,
+        "cell": [
+          212,
+          112
+        ],
+        "target": [
+          211,
+          117
+        ],
+        "deadline": 582447046,
+        "level": 11,
+        "key": "4:171",
+        "hp": 0,
+        "max_hp": 63,
+        "audit_entry_line": 3557
+      },
+      "source": null
+    }
+  ],
+  "pickups": [
+    {
+      "inventory_event": {
+        "line": 1465,
+        "received_ms": 2418347443.495,
+        "data": "851401650104000000000000000000"
+      },
+      "drop": {
+        "id": 220,
+        "kind": 0,
+        "cell": [
+          192,
+          140
+        ],
+        "item": 357,
+        "count": 1,
+        "generation": 3,
+        "received_ms": 2418332213.941541
+      },
+      "slot": 20,
+      "before": {
+        "slot": 20,
+        "item": 357,
+        "count": 3,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "after": {
+        "slot": 20,
+        "item": 357,
+        "count": 4,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "own87": {
+        "line": 1466,
+        "received_ms": 2418347445.910416,
+        "data": "871660dc00"
+      },
+      "receipt": {
+        "kind": "pickup_item",
+        "request_id": "audit-pickup-220",
+        "drop": {
+          "id": 220,
+          "kind": 0,
+          "item": 357,
+          "count": 1,
+          "cell": [
+            192,
+            140
+          ],
+          "generation": 3
+        },
+        "status": "confirmed",
+        "slot": 20,
+        "item_observed": {
+          "slot": 20,
+          "item": 357,
+          "count": 4,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "own_pickup_observed": true,
+        "recovery_required": false,
+        "reason": null
+      }
+    },
+    {
+      "inventory_event": {
+        "line": 1517,
+        "received_ms": 2418356416.03025,
+        "data": "8515011d1701000000000000000000"
+      },
+      "drop": {
+        "id": 219,
+        "kind": 0,
+        "cell": [
+          194,
+          141
+        ],
+        "item": 5917,
+        "count": 1,
+        "generation": 2,
+        "received_ms": 2418332212.18625
+      },
+      "slot": 21,
+      "before": null,
+      "after": {
+        "slot": 21,
+        "item": 5917,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "own87": {
+        "line": 1518,
+        "received_ms": 2418356432.850083,
+        "data": "871660db00"
+      },
+      "receipt": {
+        "kind": "pickup_item",
+        "request_id": "audit-pickup-219",
+        "drop": {
+          "id": 219,
+          "kind": 0,
+          "item": 5917,
+          "count": 1,
+          "cell": [
+            194,
+            141
+          ],
+          "generation": 2
+        },
+        "status": "confirmed",
+        "slot": 21,
+        "item_observed": {
+          "slot": 21,
+          "item": 5917,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "own_pickup_observed": true,
+        "recovery_required": false,
+        "reason": null
+      }
+    },
+    {
+      "inventory_event": {
+        "line": 1914,
+        "received_ms": 2418388076.770458,
+        "data": "8516011d1701000000000000000000"
+      },
+      "drop": {
+        "id": 223,
+        "kind": 0,
+        "cell": [
+          201,
+          133
+        ],
+        "item": 5917,
+        "count": 1,
+        "generation": 6,
+        "received_ms": 2418373363.275583
+      },
+      "slot": 22,
+      "before": null,
+      "after": {
+        "slot": 22,
+        "item": 5917,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "own87": {
+        "line": 1915,
+        "received_ms": 2418388091.065416,
+        "data": "871660df00"
+      },
+      "receipt": {
+        "kind": "pickup_item",
+        "request_id": "audit-pickup-223",
+        "drop": {
+          "id": 223,
+          "kind": 0,
+          "item": 5917,
+          "count": 1,
+          "cell": [
+            201,
+            133
+          ],
+          "generation": 6
+        },
+        "status": "confirmed",
+        "slot": 22,
+        "item_observed": {
+          "slot": 22,
+          "item": 5917,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "own_pickup_observed": true,
+        "recovery_required": false,
+        "reason": null
+      }
+    }
+  ],
+  "pet_raw67_records": [
+    {
+      "line": 3,
+      "received_ms": 2418009972.459041,
+      "data": "6701000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+      "key": "1:0",
+      "record120B": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+      "view": {
+        "storage": 1,
+        "slot": 0,
+        "resource": 269,
+        "name": "马尔伊诺",
+        "level": 16,
+        "budget": 3,
+        "stats": [
+          0,
+          23,
+          27,
+          30,
+          23,
+          4,
+          4,
+          4,
+          12,
+          11,
+          6,
+          26,
+          116,
+          33
+        ],
+        "sex": 0,
+        "variant": 0,
+        "record91": 0,
+        "experience": "23569",
+        "base_experience": "23569",
+        "next_experience": "30753",
+        "hp": 6,
+        "max_hp": 116,
+        "synergy": 0,
+        "equipment_slots": 1,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "line": 4,
+      "received_ms": 2418009973.6485,
+      "data": "670101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001600bdc7010000000000e08f010000000000a8f00100000000000300001e0012002a00340005000500060012000e00d3003e00d3003e000400d2dab3b0000000000000000000000000000000000000000000000000",
+      "key": "1:1",
+      "record120B": "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001600bdc7010000000000e08f010000000000a8f00100000000000300001e0012002a00340005000500060012000e00d3003e00d3003e000400d2dab3b0000000000000000000000000000000000000000000000000",
+      "view": {
+        "storage": 1,
+        "slot": 1,
+        "resource": 208,
+        "name": "变异邦迪",
+        "level": 22,
+        "budget": 3,
+        "stats": [
+          0,
+          30,
+          18,
+          42,
+          52,
+          5,
+          5,
+          6,
+          18,
+          14,
+          211,
+          62,
+          211,
+          62
+        ],
+        "sex": 0,
+        "variant": 0,
+        "record91": 0,
+        "experience": "116669",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "hp": 211,
+        "max_hp": 211,
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "line": 5,
+      "received_ms": 2418009975.260916,
+      "data": "670102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+      "key": "1:2",
+      "record120B": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+      "view": {
+        "storage": 1,
+        "slot": 2,
+        "resource": 208,
+        "name": "变异邦迪",
+        "level": 16,
+        "budget": 3,
+        "stats": [
+          0,
+          23,
+          12,
+          36,
+          25,
+          4,
+          4,
+          4,
+          12,
+          24,
+          121,
+          35,
+          121,
+          35
+        ],
+        "sex": 0,
+        "variant": 0,
+        "record91": 0,
+        "experience": "23569",
+        "base_experience": "23569",
+        "next_experience": "30753",
+        "hp": 121,
+        "max_hp": 121,
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "line": 6,
+      "received_ms": 2418009976.644416,
+      "data": "6701035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+      "key": "1:3",
+      "record120B": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+      "view": {
+        "storage": 1,
+        "slot": 3,
+        "resource": 341,
+        "name": "变异大眼",
+        "level": 38,
+        "budget": 3,
+        "stats": [
+          0,
+          60,
+          28,
+          96,
+          64,
+          8,
+          8,
+          9,
+          36,
+          54,
+          606,
+          74,
+          606,
+          74
+        ],
+        "sex": 0,
+        "variant": 0,
+        "record91": 0,
+        "experience": "1772989",
+        "base_experience": "1772989",
+        "next_experience": "2007498",
+        "hp": 606,
+        "max_hp": 606,
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "line": 7,
+      "received_ms": 2418009978.051125,
+      "data": "6701044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+      "key": "1:4",
+      "record120B": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+      "view": {
+        "storage": 1,
+        "slot": 4,
+        "resource": 327,
+        "name": "斯芬克思",
+        "level": 38,
+        "budget": 3,
+        "stats": [
+          0,
+          60,
+          28,
+          129,
+          58,
+          8,
+          8,
+          9,
+          36,
+          16,
+          699,
+          68,
+          699,
+          68
+        ],
+        "sex": 0,
+        "variant": 0,
+        "record91": 0,
+        "experience": "1772989",
+        "base_experience": "1772989",
+        "next_experience": "2007498",
+        "hp": 699,
+        "max_hp": 699,
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "line": 8,
+      "received_ms": 2418009979.631125,
+      "data": "6701051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+      "key": "1:5",
+      "record120B": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+      "view": {
+        "storage": 1,
+        "slot": 5,
+        "resource": 278,
+        "name": "顽皮球",
+        "level": 35,
+        "budget": 3,
+        "stats": [
+          0,
+          92,
+          29,
+          83,
+          55,
+          7,
+          7,
+          8,
+          32,
+          14,
+          610,
+          65,
+          610,
+          65
+        ],
+        "sex": 0,
+        "variant": 0,
+        "record91": 0,
+        "experience": "1184451",
+        "base_experience": "1184451",
+        "next_experience": "1363170",
+        "hp": 610,
+        "max_hp": 610,
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "line": 2627,
+      "received_ms": 2418447672.828708,
+      "data": "670101d000b1e4d2ecb0eeb5cf000000000000000000000000000000000000000000290016000ddc010000000000e08f010000000000a8f00100000000000300001e0012002a00340005000500060012000e00d3003e00d3003e000400d2dab3b0000000000000000000000000000000000000000000000000",
+      "key": "1:1",
+      "record120B": "0101d000b1e4d2ecb0eeb5cf000000000000000000000000000000000000000000290016000ddc010000000000e08f010000000000a8f00100000000000300001e0012002a00340005000500060012000e00d3003e00d3003e000400d2dab3b0000000000000000000000000000000000000000000000000",
+      "view": {
+        "storage": 1,
+        "slot": 1,
+        "resource": 208,
+        "name": "变异邦迪",
+        "level": 22,
+        "budget": 3,
+        "stats": [
+          0,
+          30,
+          18,
+          42,
+          52,
+          5,
+          5,
+          6,
+          18,
+          14,
+          211,
+          62,
+          211,
+          62
+        ],
+        "sex": 0,
+        "variant": 0,
+        "record91": 0,
+        "experience": "121869",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "hp": 211,
+        "max_hp": 211,
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "trace": [
+    {
+      "line": 311,
+      "received_ms": 2418088023.396875,
+      "data": "8f0100",
+      "kind": "summon",
+      "outcome": null,
+      "receipt": {
+        "kind": "pet_summon",
+        "request_id": "audit-derived-first-summon-no-original-receipt",
+        "pocket_slot": 1,
+        "active_slot": 0,
+        "source_generation": 2,
+        "epoch": 1041
+      }
+    },
+    {
+      "line": 312,
+      "received_ms": 2418088037.971916,
+      "data": "bc0000001e0012002a00340005000500060012000e00d3003e00d3003e0000",
+      "kind": "pet_update",
+      "before": {
+        "level": 22,
+        "experience": "116669",
+        "stats": [
+          0,
+          30,
+          18,
+          42,
+          52,
+          5,
+          5,
+          6,
+          18,
+          14,
+          211,
+          62,
+          211,
+          62
+        ],
+        "generation": 7,
+        "resource": 208
+      },
+      "after": {
+        "level": 22,
+        "experience": "116669",
+        "stats": [
+          0,
+          30,
+          18,
+          42,
+          52,
+          5,
+          5,
+          6,
+          18,
+          14,
+          211,
+          62,
+          211,
+          62
+        ],
+        "generation": 7,
+        "resource": 208
+      }
+    },
+    {
+      "line": 312,
+      "received_ms": 2418088037.971916,
+      "data": "bc0000001e0012002a00340005000500060012000e00d3003e00d3003e0000",
+      "kind": "summon",
+      "outcome": "confirmed",
+      "receipt": {
+        "kind": "pet_summon",
+        "request_id": "audit-derived-first-summon-no-original-receipt",
+        "pocket_slot": 1,
+        "active_slot": 0,
+        "source_generation": 2,
+        "epoch": 1041
+      }
+    },
+    {
+      "line": 1362,
+      "received_ms": 2418332210.291541,
+      "data": "70da00171100000100c18d",
+      "kind": "drop",
+      "decoded": {
+        "id": 218,
+        "kind": 0,
+        "cell": [
+          193,
+          141
+        ],
+        "item": 4375,
+        "count": 1,
+        "generation": 1,
+        "received_ms": 2418332210.291541
+      }
+    },
+    {
+      "line": 1363,
+      "received_ms": 2418332212.18625,
+      "data": "70db001d1700000100c28d",
+      "kind": "drop",
+      "decoded": {
+        "id": 219,
+        "kind": 0,
+        "cell": [
+          194,
+          141
+        ],
+        "item": 5917,
+        "count": 1,
+        "generation": 2,
+        "received_ms": 2418332212.18625
+      }
+    },
+    {
+      "line": 1364,
+      "received_ms": 2418332213.941541,
+      "data": "70dc00650100000100c08c",
+      "kind": "drop",
+      "decoded": {
+        "id": 220,
+        "kind": 0,
+        "cell": [
+          192,
+          140
+        ],
+        "item": 357,
+        "count": 1,
+        "generation": 3,
+        "received_ms": 2418332213.941541
+      }
+    },
+    {
+      "line": 1365,
+      "received_ms": 2418332215.832708,
+      "data": "b60344a9010000000000",
+      "kind": "owner_growth",
+      "before": {
+        "entity_id": 22,
+        "name": "1707120702",
+        "type": 0,
+        "cell": [
+          28,
+          168
+        ],
+        "level": 22,
+        "gold": 22868198,
+        "experience": "107568",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "free_points": 84,
+        "nickname": 1,
+        "budget": 4,
+        "stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          79,
+          15,
+          79,
+          15
+        ],
+        "color": 22176,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": [],
+        "hp": 79,
+        "max_hp": 79
+      },
+      "after": {
+        "entity_id": 22,
+        "name": "1707120702",
+        "type": 0,
+        "cell": [
+          28,
+          168
+        ],
+        "level": 22,
+        "gold": 22868198,
+        "experience": "108868",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "free_points": 84,
+        "nickname": 1,
+        "budget": 4,
+        "stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          79,
+          15,
+          79,
+          15
+        ],
+        "color": 22176,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": [],
+        "hp": 79,
+        "max_hp": 79
+      }
+    },
+    {
+      "line": 1366,
+      "received_ms": 2418332217.525041,
+      "data": "b600d1cc010000000000",
+      "kind": "pet_update",
+      "before": {
+        "level": 22,
+        "experience": "116669",
+        "stats": [
+          0,
+          30,
+          18,
+          42,
+          52,
+          5,
+          5,
+          6,
+          18,
+          14,
+          211,
+          62,
+          211,
+          62
+        ],
+        "generation": 7,
+        "resource": 208
+      },
+      "after": {
+        "level": 22,
+        "experience": "117969",
+        "stats": [
+          0,
+          30,
+          18,
+          42,
+          52,
+          5,
+          5,
+          6,
+          18,
+          14,
+          211,
+          62,
+          211,
+          62
+        ],
+        "generation": 7,
+        "resource": 208
+      }
+    },
+    {
+      "line": 1367,
+      "received_ms": 2418332219.701541,
+      "data": "be30046401",
+      "kind": "GP",
+      "before": 22868198,
+      "after": 23331888,
+      "delta": 463690
+    },
+    {
+      "line": 1368,
+      "received_ms": 2418332221.742916,
+      "data": "70dd20c50000000100c18c",
+      "kind": "drop",
+      "decoded": {
+        "id": 221,
+        "kind": 1,
+        "cell": [
+          193,
+          140
+        ],
+        "resource": 197,
+        "variant": 1,
+        "generation": 4,
+        "received_ms": 2418332221.742916
+      }
+    },
+    {
+      "line": 1465,
+      "received_ms": 2418347443.495,
+      "data": "851401650104000000000000000000",
+      "kind": "inventory",
+      "slot": 20,
+      "before": {
+        "slot": 20,
+        "item": 357,
+        "count": 3,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "after": {
+        "slot": 20,
+        "item": 357,
+        "count": 4,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      }
+    },
+    {
+      "line": 1517,
+      "received_ms": 2418356416.03025,
+      "data": "8515011d1701000000000000000000",
+      "kind": "inventory",
+      "slot": 21,
+      "before": null,
+      "after": {
+        "slot": 21,
+        "item": 5917,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      }
+    },
+    {
+      "line": 1599,
+      "received_ms": 2418373360.830291,
+      "data": "70de00171100000100cb85",
+      "kind": "drop",
+      "decoded": {
+        "id": 222,
+        "kind": 0,
+        "cell": [
+          203,
+          133
+        ],
+        "item": 4375,
+        "count": 1,
+        "generation": 5,
+        "received_ms": 2418373360.830291
+      }
+    },
+    {
+      "line": 1600,
+      "received_ms": 2418373363.275583,
+      "data": "70df001d1700000100c985",
+      "kind": "drop",
+      "decoded": {
+        "id": 223,
+        "kind": 0,
+        "cell": [
+          201,
+          133
+        ],
+        "item": 5917,
+        "count": 1,
+        "generation": 6,
+        "received_ms": 2418373363.275583
+      }
+    },
+    {
+      "line": 1601,
+      "received_ms": 2418373365.624375,
+      "data": "70e000650100000100c985",
+      "kind": "drop",
+      "decoded": {
+        "id": 224,
+        "kind": 0,
+        "cell": [
+          201,
+          133
+        ],
+        "item": 357,
+        "count": 1,
+        "generation": 7,
+        "received_ms": 2418373365.624375
+      }
+    },
+    {
+      "line": 1602,
+      "received_ms": 2418373368.115625,
+      "data": "b60358ae010000000000",
+      "kind": "owner_growth",
+      "before": {
+        "entity_id": 22,
+        "name": "1707120702",
+        "type": 0,
+        "cell": [
+          28,
+          168
+        ],
+        "level": 22,
+        "gold": 23331888,
+        "experience": "108868",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "free_points": 84,
+        "nickname": 1,
+        "budget": 4,
+        "stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          79,
+          15,
+          79,
+          15
+        ],
+        "color": 22176,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": [],
+        "hp": 79,
+        "max_hp": 79
+      },
+      "after": {
+        "entity_id": 22,
+        "name": "1707120702",
+        "type": 0,
+        "cell": [
+          28,
+          168
+        ],
+        "level": 22,
+        "gold": 23331888,
+        "experience": "110168",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "free_points": 84,
+        "nickname": 1,
+        "budget": 4,
+        "stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          79,
+          15,
+          79,
+          15
+        ],
+        "color": 22176,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": [],
+        "hp": 79,
+        "max_hp": 79
+      }
+    },
+    {
+      "line": 1603,
+      "received_ms": 2418373370.481,
+      "data": "b600e5d1010000000000",
+      "kind": "pet_update",
+      "before": {
+        "level": 22,
+        "experience": "117969",
+        "stats": [
+          0,
+          30,
+          18,
+          42,
+          52,
+          5,
+          5,
+          6,
+          18,
+          14,
+          211,
+          62,
+          211,
+          62
+        ],
+        "generation": 7,
+        "resource": 208
+      },
+      "after": {
+        "level": 22,
+        "experience": "119269",
+        "stats": [
+          0,
+          30,
+          18,
+          42,
+          52,
+          5,
+          5,
+          6,
+          18,
+          14,
+          211,
+          62,
+          211,
+          62
+        ],
+        "generation": 7,
+        "resource": 208
+      }
+    },
+    {
+      "line": 1604,
+      "received_ms": 2418373373.383875,
+      "data": "be38ad6901",
+      "kind": "GP",
+      "before": 23331888,
+      "after": 23702840,
+      "delta": 370952
+    },
+    {
+      "line": 1605,
+      "received_ms": 2418373375.862541,
+      "data": "70e120c50000000100ca84",
+      "kind": "drop",
+      "decoded": {
+        "id": 225,
+        "kind": 1,
+        "cell": [
+          202,
+          132
+        ],
+        "resource": 197,
+        "variant": 1,
+        "generation": 8,
+        "received_ms": 2418373375.862541
+      }
+    },
+    {
+      "line": 1914,
+      "received_ms": 2418388076.770458,
+      "data": "8516011d1701000000000000000000",
+      "kind": "inventory",
+      "slot": 22,
+      "before": null,
+      "after": {
+        "slot": 22,
+        "item": 5917,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      }
+    },
+    {
+      "line": 2029,
+      "received_ms": 2418406485.319666,
+      "data": "70e200121100000100d67d",
+      "kind": "drop",
+      "decoded": {
+        "id": 226,
+        "kind": 0,
+        "cell": [
+          214,
+          125
+        ],
+        "item": 4370,
+        "count": 1,
+        "generation": 9,
+        "received_ms": 2418406485.319666
+      }
+    },
+    {
+      "line": 2030,
+      "received_ms": 2418406488.556166,
+      "data": "70e3001d1700000100d57d",
+      "kind": "drop",
+      "decoded": {
+        "id": 227,
+        "kind": 0,
+        "cell": [
+          213,
+          125
+        ],
+        "item": 5917,
+        "count": 1,
+        "generation": 10,
+        "received_ms": 2418406488.556166
+      }
+    },
+    {
+      "line": 2031,
+      "received_ms": 2418406491.4765,
+      "data": "70e400650100000100d77d",
+      "kind": "drop",
+      "decoded": {
+        "id": 228,
+        "kind": 0,
+        "cell": [
+          215,
+          125
+        ],
+        "item": 357,
+        "count": 1,
+        "generation": 11,
+        "received_ms": 2418406491.4765
+      }
+    },
+    {
+      "line": 2032,
+      "received_ms": 2418406494.5085,
+      "data": "b6036cb3010000000000",
+      "kind": "owner_growth",
+      "before": {
+        "entity_id": 22,
+        "name": "1707120702",
+        "type": 0,
+        "cell": [
+          28,
+          168
+        ],
+        "level": 22,
+        "gold": 23702840,
+        "experience": "110168",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "free_points": 84,
+        "nickname": 1,
+        "budget": 4,
+        "stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          79,
+          15,
+          79,
+          15
+        ],
+        "color": 22176,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": [],
+        "hp": 79,
+        "max_hp": 79
+      },
+      "after": {
+        "entity_id": 22,
+        "name": "1707120702",
+        "type": 0,
+        "cell": [
+          28,
+          168
+        ],
+        "level": 22,
+        "gold": 23702840,
+        "experience": "111468",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "free_points": 84,
+        "nickname": 1,
+        "budget": 4,
+        "stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          79,
+          15,
+          79,
+          15
+        ],
+        "color": 22176,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": [],
+        "hp": 79,
+        "max_hp": 79
+      }
+    },
+    {
+      "line": 2033,
+      "received_ms": 2418406497.240166,
+      "data": "b600f9d6010000000000",
+      "kind": "pet_update",
+      "before": {
+        "level": 22,
+        "experience": "119269",
+        "stats": [
+          0,
+          30,
+          18,
+          42,
+          52,
+          5,
+          5,
+          6,
+          18,
+          14,
+          211,
+          62,
+          211,
+          62
+        ],
+        "generation": 7,
+        "resource": 208
+      },
+      "after": {
+        "level": 22,
+        "experience": "120569",
+        "stats": [
+          0,
+          30,
+          18,
+          42,
+          52,
+          5,
+          5,
+          6,
+          18,
+          14,
+          211,
+          62,
+          211,
+          62
+        ],
+        "generation": 7,
+        "resource": 208
+      }
+    },
+    {
+      "line": 2034,
+      "received_ms": 2418406500.543708,
+      "data": "be610b7001",
+      "kind": "GP",
+      "before": 23702840,
+      "after": 24120161,
+      "delta": 417321
+    },
+    {
+      "line": 2035,
+      "received_ms": 2418406503.072458,
+      "data": "70e520c50000000100d67e",
+      "kind": "drop",
+      "decoded": {
+        "id": 229,
+        "kind": 1,
+        "cell": [
+          214,
+          126
+        ],
+        "resource": 197,
+        "variant": 1,
+        "generation": 12,
+        "received_ms": 2418406503.072458
+      }
+    },
+    {
+      "line": 2379,
+      "received_ms": 2418436710.688458,
+      "data": "70e600121100000100de8b",
+      "kind": "drop",
+      "decoded": {
+        "id": 230,
+        "kind": 0,
+        "cell": [
+          222,
+          139
+        ],
+        "item": 4370,
+        "count": 1,
+        "generation": 13,
+        "received_ms": 2418436710.688458
+      }
+    },
+    {
+      "line": 2380,
+      "received_ms": 2418436713.40525,
+      "data": "70e7001d1700000100de89",
+      "kind": "drop",
+      "decoded": {
+        "id": 231,
+        "kind": 0,
+        "cell": [
+          222,
+          137
+        ],
+        "item": 5917,
+        "count": 1,
+        "generation": 14,
+        "received_ms": 2418436713.40525
+      }
+    },
+    {
+      "line": 2381,
+      "received_ms": 2418436715.989208,
+      "data": "70e800650100000100df8a",
+      "kind": "drop",
+      "decoded": {
+        "id": 232,
+        "kind": 0,
+        "cell": [
+          223,
+          138
+        ],
+        "item": 357,
+        "count": 1,
+        "generation": 15,
+        "received_ms": 2418436715.989208
+      }
+    },
+    {
+      "line": 2382,
+      "received_ms": 2418436718.557708,
+      "data": "b60380b8010000000000",
+      "kind": "owner_growth",
+      "before": {
+        "entity_id": 22,
+        "name": "1707120702",
+        "type": 0,
+        "cell": [
+          28,
+          168
+        ],
+        "level": 22,
+        "gold": 24120161,
+        "experience": "111468",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "free_points": 84,
+        "nickname": 1,
+        "budget": 4,
+        "stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          79,
+          15,
+          79,
+          15
+        ],
+        "color": 22176,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": [],
+        "hp": 79,
+        "max_hp": 79
+      },
+      "after": {
+        "entity_id": 22,
+        "name": "1707120702",
+        "type": 0,
+        "cell": [
+          28,
+          168
+        ],
+        "level": 22,
+        "gold": 24120161,
+        "experience": "112768",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "free_points": 84,
+        "nickname": 1,
+        "budget": 4,
+        "stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          79,
+          15,
+          79,
+          15
+        ],
+        "color": 22176,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": [],
+        "hp": 79,
+        "max_hp": 79
+      }
+    },
+    {
+      "line": 2383,
+      "received_ms": 2418436720.991541,
+      "data": "b6000ddc010000000000",
+      "kind": "pet_update",
+      "before": {
+        "level": 22,
+        "experience": "120569",
+        "stats": [
+          0,
+          30,
+          18,
+          42,
+          52,
+          5,
+          5,
+          6,
+          18,
+          14,
+          211,
+          62,
+          211,
+          62
+        ],
+        "generation": 7,
+        "resource": 208
+      },
+      "after": {
+        "level": 22,
+        "experience": "121869",
+        "stats": [
+          0,
+          30,
+          18,
+          42,
+          52,
+          5,
+          5,
+          6,
+          18,
+          14,
+          211,
+          62,
+          211,
+          62
+        ],
+        "generation": 7,
+        "resource": 208
+      }
+    },
+    {
+      "line": 2384,
+      "received_ms": 2418436723.693875,
+      "data": "beed887801",
+      "kind": "GP",
+      "before": 24120161,
+      "after": 24676589,
+      "delta": 556428
+    },
+    {
+      "line": 2385,
+      "received_ms": 2418436726.367875,
+      "data": "70e920c50000000100df8a",
+      "kind": "drop",
+      "decoded": {
+        "id": 233,
+        "kind": 1,
+        "cell": [
+          223,
+          138
+        ],
+        "resource": 197,
+        "variant": 1,
+        "generation": 16,
+        "received_ms": 2418436726.367875
+      }
+    },
+    {
+      "line": 2624,
+      "received_ms": 2418447652.850666,
+      "data": "bc0000001e0012002a00340005000500060012000e00d3003e00d3003e0000",
+      "kind": "pet_update",
+      "before": {
+        "level": 22,
+        "experience": "121869",
+        "stats": [
+          0,
+          30,
+          18,
+          42,
+          52,
+          5,
+          5,
+          6,
+          18,
+          14,
+          211,
+          62,
+          211,
+          62
+        ],
+        "generation": 7,
+        "resource": 208
+      },
+      "after": {
+        "level": 22,
+        "experience": "121869",
+        "stats": [
+          0,
+          30,
+          18,
+          42,
+          52,
+          5,
+          5,
+          6,
+          18,
+          14,
+          211,
+          62,
+          211,
+          62
+        ],
+        "generation": 7,
+        "resource": 208
+      }
+    },
+    {
+      "line": 2624,
+      "received_ms": 2418447652.850666,
+      "data": "bc0000001e0012002a00340005000500060012000e00d3003e00d3003e0000",
+      "kind": "recall",
+      "outcome": null,
+      "receipt": {
+        "kind": "pet_recall",
+        "request_id": "034cbc50-d33f-413b-ab2c-13a3ad4341da",
+        "active_slot": 0,
+        "pocket_slot": 1,
+        "source_generation": 7,
+        "epoch": 1041
+      }
+    },
+    {
+      "line": 2625,
+      "received_ms": 2418447669.052875,
+      "data": "5300",
+      "kind": "recall",
+      "outcome": null,
+      "receipt": {
+        "kind": "pet_recall",
+        "request_id": "034cbc50-d33f-413b-ab2c-13a3ad4341da",
+        "active_slot": 0,
+        "pocket_slot": 1,
+        "source_generation": 7,
+        "epoch": 1041
+      }
+    },
+    {
+      "line": 2626,
+      "received_ms": 2418447670.963166,
+      "data": "8e0001000000000000000000000000",
+      "kind": "recall",
+      "outcome": null,
+      "receipt": {
+        "kind": "pet_recall",
+        "request_id": "034cbc50-d33f-413b-ab2c-13a3ad4341da",
+        "active_slot": 0,
+        "pocket_slot": 1,
+        "source_generation": 7,
+        "epoch": 1041
+      }
+    },
+    {
+      "line": 2627,
+      "received_ms": 2418447672.828708,
+      "data": "670101d000b1e4d2ecb0eeb5cf000000000000000000000000000000000000000000290016000ddc010000000000e08f010000000000a8f00100000000000300001e0012002a00340005000500060012000e00d3003e00d3003e000400d2dab3b0000000000000000000000000000000000000000000000000",
+      "kind": "recall",
+      "outcome": "confirmed",
+      "receipt": {
+        "kind": "pet_recall",
+        "request_id": "034cbc50-d33f-413b-ab2c-13a3ad4341da",
+        "active_slot": 0,
+        "pocket_slot": 1,
+        "source_generation": 7,
+        "epoch": 1041
+      }
+    },
+    {
+      "line": 2701,
+      "received_ms": 2418466529.895208,
+      "data": "8f0100",
+      "kind": "summon",
+      "outcome": null,
+      "receipt": {
+        "kind": "pet_summon",
+        "request_id": "4f3178b6-ce6c-4254-b76c-16de43978f2e",
+        "pocket_slot": 1,
+        "active_slot": 0,
+        "source_generation": 9,
+        "epoch": 1041
+      }
+    },
+    {
+      "line": 2702,
+      "received_ms": 2418466532.086,
+      "data": "bc0000001e0012002a00340005000500060012000e00d3003e00d3003e0000",
+      "kind": "pet_update",
+      "before": {
+        "level": 22,
+        "experience": "121869",
+        "stats": [
+          0,
+          30,
+          18,
+          42,
+          52,
+          5,
+          5,
+          6,
+          18,
+          14,
+          211,
+          62,
+          211,
+          62
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 22,
+        "experience": "121869",
+        "stats": [
+          0,
+          30,
+          18,
+          42,
+          52,
+          5,
+          5,
+          6,
+          18,
+          14,
+          211,
+          62,
+          211,
+          62
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 2702,
+      "received_ms": 2418466532.086,
+      "data": "bc0000001e0012002a00340005000500060012000e00d3003e00d3003e0000",
+      "kind": "summon",
+      "outcome": "confirmed",
+      "receipt": {
+        "kind": "pet_summon",
+        "request_id": "4f3178b6-ce6c-4254-b76c-16de43978f2e",
+        "pocket_slot": 1,
+        "active_slot": 0,
+        "source_generation": 9,
+        "epoch": 1041
+      }
+    },
+    {
+      "line": 2848,
+      "received_ms": 2418504562.415916,
+      "data": "70ea00171100000100d395",
+      "kind": "drop",
+      "decoded": {
+        "id": 234,
+        "kind": 0,
+        "cell": [
+          211,
+          149
+        ],
+        "item": 4375,
+        "count": 1,
+        "generation": 17,
+        "received_ms": 2418504562.415916
+      }
+    },
+    {
+      "line": 2849,
+      "received_ms": 2418504564.712041,
+      "data": "70eb001d1700000100d394",
+      "kind": "drop",
+      "decoded": {
+        "id": 235,
+        "kind": 0,
+        "cell": [
+          211,
+          148
+        ],
+        "item": 5917,
+        "count": 1,
+        "generation": 18,
+        "received_ms": 2418504564.712041
+      }
+    },
+    {
+      "line": 2850,
+      "received_ms": 2418504566.798208,
+      "data": "70ec00650100000100d195",
+      "kind": "drop",
+      "decoded": {
+        "id": 236,
+        "kind": 0,
+        "cell": [
+          209,
+          149
+        ],
+        "item": 357,
+        "count": 1,
+        "generation": 19,
+        "received_ms": 2418504566.798208
+      }
+    },
+    {
+      "line": 2851,
+      "received_ms": 2418504568.810958,
+      "data": "b60394bd010000000000",
+      "kind": "owner_growth",
+      "before": {
+        "entity_id": 22,
+        "name": "1707120702",
+        "type": 0,
+        "cell": [
+          28,
+          168
+        ],
+        "level": 22,
+        "gold": 24676589,
+        "experience": "112768",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "free_points": 84,
+        "nickname": 1,
+        "budget": 4,
+        "stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          79,
+          15,
+          79,
+          15
+        ],
+        "color": 22176,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": [],
+        "hp": 79,
+        "max_hp": 79
+      },
+      "after": {
+        "entity_id": 22,
+        "name": "1707120702",
+        "type": 0,
+        "cell": [
+          28,
+          168
+        ],
+        "level": 22,
+        "gold": 24676589,
+        "experience": "114068",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "free_points": 84,
+        "nickname": 1,
+        "budget": 4,
+        "stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          79,
+          15,
+          79,
+          15
+        ],
+        "color": 22176,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": [],
+        "hp": 79,
+        "max_hp": 79
+      }
+    },
+    {
+      "line": 2852,
+      "received_ms": 2418504570.842541,
+      "data": "b60021e1010000000000",
+      "kind": "pet_update",
+      "before": {
+        "level": 22,
+        "experience": "121869",
+        "stats": [
+          0,
+          30,
+          18,
+          42,
+          52,
+          5,
+          5,
+          6,
+          18,
+          14,
+          211,
+          62,
+          211,
+          62
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 22,
+        "experience": "123169",
+        "stats": [
+          0,
+          30,
+          18,
+          42,
+          52,
+          5,
+          5,
+          6,
+          18,
+          14,
+          211,
+          62,
+          211,
+          62
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 2853,
+      "received_ms": 2418504573.041583,
+      "data": "bef5317e01",
+      "kind": "GP",
+      "before": 24676589,
+      "after": 25047541,
+      "delta": 370952
+    },
+    {
+      "line": 2854,
+      "received_ms": 2418504575.122416,
+      "data": "70ed20c50000000100d294",
+      "kind": "drop",
+      "decoded": {
+        "id": 237,
+        "kind": 1,
+        "cell": [
+          210,
+          148
+        ],
+        "resource": 197,
+        "variant": 1,
+        "generation": 20,
+        "received_ms": 2418504575.122416
+      }
+    },
+    {
+      "line": 3126,
+      "received_ms": 2418520774.76075,
+      "data": "70ee00121100000100da7b",
+      "kind": "drop",
+      "decoded": {
+        "id": 238,
+        "kind": 0,
+        "cell": [
+          218,
+          123
+        ],
+        "item": 4370,
+        "count": 1,
+        "generation": 21,
+        "received_ms": 2418520774.76075
+      }
+    },
+    {
+      "line": 3127,
+      "received_ms": 2418520776.84075,
+      "data": "70ef001d1700000100da79",
+      "kind": "drop",
+      "decoded": {
+        "id": 239,
+        "kind": 0,
+        "cell": [
+          218,
+          121
+        ],
+        "item": 5917,
+        "count": 1,
+        "generation": 22,
+        "received_ms": 2418520776.84075
+      }
+    },
+    {
+      "line": 3128,
+      "received_ms": 2418520778.948125,
+      "data": "70f000650100000100da7b",
+      "kind": "drop",
+      "decoded": {
+        "id": 240,
+        "kind": 0,
+        "cell": [
+          218,
+          123
+        ],
+        "item": 357,
+        "count": 1,
+        "generation": 23,
+        "received_ms": 2418520778.948125
+      }
+    },
+    {
+      "line": 3129,
+      "received_ms": 2418520780.92525,
+      "data": "b603a8c2010000000000",
+      "kind": "owner_growth",
+      "before": {
+        "entity_id": 22,
+        "name": "1707120702",
+        "type": 0,
+        "cell": [
+          28,
+          168
+        ],
+        "level": 22,
+        "gold": 25047541,
+        "experience": "114068",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "free_points": 84,
+        "nickname": 1,
+        "budget": 4,
+        "stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          79,
+          15,
+          79,
+          15
+        ],
+        "color": 22176,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": [],
+        "hp": 79,
+        "max_hp": 79
+      },
+      "after": {
+        "entity_id": 22,
+        "name": "1707120702",
+        "type": 0,
+        "cell": [
+          28,
+          168
+        ],
+        "level": 22,
+        "gold": 25047541,
+        "experience": "115368",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "free_points": 84,
+        "nickname": 1,
+        "budget": 4,
+        "stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          79,
+          15,
+          79,
+          15
+        ],
+        "color": 22176,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": [],
+        "hp": 79,
+        "max_hp": 79
+      }
+    },
+    {
+      "line": 3130,
+      "received_ms": 2418520782.970208,
+      "data": "b60035e6010000000000",
+      "kind": "pet_update",
+      "before": {
+        "level": 22,
+        "experience": "123169",
+        "stats": [
+          0,
+          30,
+          18,
+          42,
+          52,
+          5,
+          5,
+          6,
+          18,
+          14,
+          211,
+          62,
+          211,
+          62
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 22,
+        "experience": "124469",
+        "stats": [
+          0,
+          30,
+          18,
+          42,
+          52,
+          5,
+          5,
+          6,
+          18,
+          14,
+          211,
+          62,
+          211,
+          62
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3131,
+      "received_ms": 2418520785.447541,
+      "data": "be1e908401",
+      "kind": "GP",
+      "before": 25047541,
+      "after": 25464862,
+      "delta": 417321
+    },
+    {
+      "line": 3132,
+      "received_ms": 2418520787.267875,
+      "data": "70f120c50000000100da7a",
+      "kind": "drop",
+      "decoded": {
+        "id": 241,
+        "kind": 1,
+        "cell": [
+          218,
+          122
+        ],
+        "resource": 197,
+        "variant": 1,
+        "generation": 24,
+        "received_ms": 2418520787.267875
+      }
+    },
+    {
+      "line": 3393,
+      "received_ms": 2418534125.622916,
+      "data": "70f200121100000100ca7d",
+      "kind": "drop",
+      "decoded": {
+        "id": 242,
+        "kind": 0,
+        "cell": [
+          202,
+          125
+        ],
+        "item": 4370,
+        "count": 1,
+        "generation": 25,
+        "received_ms": 2418534125.622916
+      }
+    },
+    {
+      "line": 3394,
+      "received_ms": 2418534127.990666,
+      "data": "70f3001d1700000100c97d",
+      "kind": "drop",
+      "decoded": {
+        "id": 243,
+        "kind": 0,
+        "cell": [
+          201,
+          125
+        ],
+        "item": 5917,
+        "count": 1,
+        "generation": 26,
+        "received_ms": 2418534127.990666
+      }
+    },
+    {
+      "line": 3395,
+      "received_ms": 2418534130.026541,
+      "data": "70f400650100000100c97d",
+      "kind": "drop",
+      "decoded": {
+        "id": 244,
+        "kind": 0,
+        "cell": [
+          201,
+          125
+        ],
+        "item": 357,
+        "count": 1,
+        "generation": 27,
+        "received_ms": 2418534130.026541
+      }
+    },
+    {
+      "line": 3396,
+      "received_ms": 2418534131.862083,
+      "data": "b603bcc7010000000000",
+      "kind": "owner_growth",
+      "before": {
+        "entity_id": 22,
+        "name": "1707120702",
+        "type": 0,
+        "cell": [
+          28,
+          168
+        ],
+        "level": 22,
+        "gold": 25464862,
+        "experience": "115368",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "free_points": 84,
+        "nickname": 1,
+        "budget": 4,
+        "stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          79,
+          15,
+          79,
+          15
+        ],
+        "color": 22176,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": [],
+        "hp": 79,
+        "max_hp": 79
+      },
+      "after": {
+        "entity_id": 22,
+        "name": "1707120702",
+        "type": 0,
+        "cell": [
+          28,
+          168
+        ],
+        "level": 22,
+        "gold": 25464862,
+        "experience": "116668",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "free_points": 84,
+        "nickname": 1,
+        "budget": 4,
+        "stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          79,
+          15,
+          79,
+          15
+        ],
+        "color": 22176,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": [],
+        "hp": 79,
+        "max_hp": 79
+      }
+    },
+    {
+      "line": 3397,
+      "received_ms": 2418534134.076625,
+      "data": "b60049eb010000000000",
+      "kind": "pet_update",
+      "before": {
+        "level": 22,
+        "experience": "124469",
+        "stats": [
+          0,
+          30,
+          18,
+          42,
+          52,
+          5,
+          5,
+          6,
+          18,
+          14,
+          211,
+          62,
+          211,
+          62
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 22,
+        "experience": "125769",
+        "stats": [
+          0,
+          30,
+          18,
+          42,
+          52,
+          5,
+          5,
+          6,
+          18,
+          14,
+          211,
+          62,
+          211,
+          62
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3398,
+      "received_ms": 2418534136.3185,
+      "data": "be47ee8a01",
+      "kind": "GP",
+      "before": 25464862,
+      "after": 25882183,
+      "delta": 417321
+    },
+    {
+      "line": 3399,
+      "received_ms": 2418534138.113291,
+      "data": "70f520c50000000100c97d",
+      "kind": "drop",
+      "decoded": {
+        "id": 245,
+        "kind": 1,
+        "cell": [
+          201,
+          125
+        ],
+        "resource": 197,
+        "variant": 1,
+        "generation": 28,
+        "received_ms": 2418534138.113291
+      }
+    },
+    {
+      "line": 3477,
+      "received_ms": 2418552299.743583,
+      "data": "70f600121100000100b978",
+      "kind": "drop",
+      "decoded": {
+        "id": 246,
+        "kind": 0,
+        "cell": [
+          185,
+          120
+        ],
+        "item": 4370,
+        "count": 1,
+        "generation": 29,
+        "received_ms": 2418552299.743583
+      }
+    },
+    {
+      "line": 3478,
+      "received_ms": 2418552302.267875,
+      "data": "70f7001d1700000100b978",
+      "kind": "drop",
+      "decoded": {
+        "id": 247,
+        "kind": 0,
+        "cell": [
+          185,
+          120
+        ],
+        "item": 5917,
+        "count": 1,
+        "generation": 30,
+        "received_ms": 2418552302.267875
+      }
+    },
+    {
+      "line": 3479,
+      "received_ms": 2418552304.423541,
+      "data": "70f800650100000100ba79",
+      "kind": "drop",
+      "decoded": {
+        "id": 248,
+        "kind": 0,
+        "cell": [
+          186,
+          121
+        ],
+        "item": 357,
+        "count": 1,
+        "generation": 31,
+        "received_ms": 2418552304.423541
+      }
+    },
+    {
+      "line": 3480,
+      "received_ms": 2418552306.665208,
+      "data": "b603d0cc010000000000",
+      "kind": "owner_growth",
+      "before": {
+        "entity_id": 22,
+        "name": "1707120702",
+        "type": 0,
+        "cell": [
+          28,
+          168
+        ],
+        "level": 22,
+        "gold": 25882183,
+        "experience": "116668",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "free_points": 84,
+        "nickname": 1,
+        "budget": 4,
+        "stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          79,
+          15,
+          79,
+          15
+        ],
+        "color": 22176,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": [],
+        "hp": 79,
+        "max_hp": 79
+      },
+      "after": {
+        "entity_id": 22,
+        "name": "1707120702",
+        "type": 0,
+        "cell": [
+          28,
+          168
+        ],
+        "level": 22,
+        "gold": 25882183,
+        "experience": "117968",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "free_points": 84,
+        "nickname": 1,
+        "budget": 4,
+        "stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          79,
+          15,
+          79,
+          15
+        ],
+        "color": 22176,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": [],
+        "hp": 79,
+        "max_hp": 79
+      }
+    },
+    {
+      "line": 3481,
+      "received_ms": 2418552308.908,
+      "data": "b6005df0010000000000",
+      "kind": "pet_update",
+      "before": {
+        "level": 22,
+        "experience": "125769",
+        "stats": [
+          0,
+          30,
+          18,
+          42,
+          52,
+          5,
+          5,
+          6,
+          18,
+          14,
+          211,
+          62,
+          211,
+          62
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 22,
+        "experience": "127069",
+        "stats": [
+          0,
+          30,
+          18,
+          42,
+          52,
+          5,
+          5,
+          6,
+          18,
+          14,
+          211,
+          62,
+          211,
+          62
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3482,
+      "received_ms": 2418552311.357833,
+      "data": "be4f979001",
+      "kind": "GP",
+      "before": 25882183,
+      "after": 26253135,
+      "delta": 370952
+    },
+    {
+      "line": 3483,
+      "received_ms": 2418552313.324291,
+      "data": "70f920c50000000100ba79",
+      "kind": "drop",
+      "decoded": {
+        "id": 249,
+        "kind": 1,
+        "cell": [
+          186,
+          121
+        ],
+        "resource": 197,
+        "variant": 1,
+        "generation": 32,
+        "received_ms": 2418552313.324291
+      }
+    },
+    {
+      "line": 3595,
+      "received_ms": 2418581069.009166,
+      "data": "70fa00121100000100d475",
+      "kind": "drop",
+      "decoded": {
+        "id": 250,
+        "kind": 0,
+        "cell": [
+          212,
+          117
+        ],
+        "item": 4370,
+        "count": 1,
+        "generation": 33,
+        "received_ms": 2418581069.009166
+      }
+    },
+    {
+      "line": 3596,
+      "received_ms": 2418581070.962583,
+      "data": "70fb001d1700000100d477",
+      "kind": "drop",
+      "decoded": {
+        "id": 251,
+        "kind": 0,
+        "cell": [
+          212,
+          119
+        ],
+        "item": 5917,
+        "count": 1,
+        "generation": 34,
+        "received_ms": 2418581070.962583
+      }
+    },
+    {
+      "line": 3597,
+      "received_ms": 2418581072.752291,
+      "data": "70fc00650100000100d476",
+      "kind": "drop",
+      "decoded": {
+        "id": 252,
+        "kind": 0,
+        "cell": [
+          212,
+          118
+        ],
+        "item": 357,
+        "count": 1,
+        "generation": 35,
+        "received_ms": 2418581072.752291
+      }
+    },
+    {
+      "line": 3598,
+      "received_ms": 2418581074.555875,
+      "data": "b603e4d1010000000000",
+      "kind": "owner_growth",
+      "before": {
+        "entity_id": 22,
+        "name": "1707120702",
+        "type": 0,
+        "cell": [
+          28,
+          168
+        ],
+        "level": 22,
+        "gold": 26253135,
+        "experience": "117968",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "free_points": 84,
+        "nickname": 1,
+        "budget": 4,
+        "stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          79,
+          15,
+          79,
+          15
+        ],
+        "color": 22176,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": [],
+        "hp": 79,
+        "max_hp": 79
+      },
+      "after": {
+        "entity_id": 22,
+        "name": "1707120702",
+        "type": 0,
+        "cell": [
+          28,
+          168
+        ],
+        "level": 22,
+        "gold": 26253135,
+        "experience": "119268",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "free_points": 84,
+        "nickname": 1,
+        "budget": 4,
+        "stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          79,
+          15,
+          79,
+          15
+        ],
+        "color": 22176,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": [],
+        "hp": 79,
+        "max_hp": 79
+      }
+    },
+    {
+      "line": 3599,
+      "received_ms": 2418581076.121416,
+      "data": "b80017000000a8f0010000000000526402000000000000001f0013002b00360005000500060012000f00e2004000e2004000",
+      "kind": "pet_update",
+      "before": {
+        "level": 22,
+        "experience": "127069",
+        "stats": [
+          0,
+          30,
+          18,
+          42,
+          52,
+          5,
+          5,
+          6,
+          18,
+          14,
+          211,
+          62,
+          211,
+          62
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "127069",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          64,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3600,
+      "received_ms": 2418581078.313791,
+      "data": "ba001600",
+      "kind": "level_alarm",
+      "decoded": {
+        "actor_kind": 0,
+        "entity_id": 22
+      }
+    },
+    {
+      "line": 3601,
+      "received_ms": 2418581079.97225,
+      "data": "b60071f5010000000000",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "127069",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          64,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          64,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3602,
+      "received_ms": 2418581082.110916,
+      "data": "bc0000001f0013002b00360005000500060012000f004f000f00e200400000",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          64,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          79,
+          15,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3603,
+      "received_ms": 2418581084.231166,
+      "data": "be78f59601",
+      "kind": "GP",
+      "before": 26253135,
+      "after": 26670456,
+      "delta": 417321
+    },
+    {
+      "line": 3604,
+      "received_ms": 2418581085.922458,
+      "data": "70fd20c50000000100d576",
+      "kind": "drop",
+      "decoded": {
+        "id": 253,
+        "kind": 1,
+        "cell": [
+          213,
+          118
+        ],
+        "resource": 197,
+        "variant": 1,
+        "generation": 36,
+        "received_ms": 2418581085.922458
+      }
+    },
+    {
+      "line": 3608,
+      "received_ms": 2418581091.756916,
+      "data": "bd000a5200",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          79,
+          15,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          82,
+          15,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3609,
+      "received_ms": 2418581093.807583,
+      "data": "bd000b1100",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          82,
+          15,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          82,
+          17,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3741,
+      "received_ms": 2418584109.756916,
+      "data": "bd000a5500",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          82,
+          17,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          85,
+          17,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3742,
+      "received_ms": 2418584111.905708,
+      "data": "bd000b1300",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          85,
+          17,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          85,
+          19,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3837,
+      "received_ms": 2418587132.635125,
+      "data": "bd000a5800",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          85,
+          19,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          88,
+          19,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3838,
+      "received_ms": 2418587135.746125,
+      "data": "bd000b1500",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          88,
+          19,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          88,
+          21,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3849,
+      "received_ms": 2418590154.827333,
+      "data": "bd000a5b00",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          88,
+          21,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          91,
+          21,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3850,
+      "received_ms": 2418590158.103958,
+      "data": "bd000b1700",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          91,
+          21,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          91,
+          23,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3861,
+      "received_ms": 2418593180.342041,
+      "data": "bd000a5e00",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          91,
+          23,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          94,
+          23,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3862,
+      "received_ms": 2418593183.393833,
+      "data": "bd000b1900",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          94,
+          23,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          94,
+          25,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3880,
+      "received_ms": 2418596208.446291,
+      "data": "bd000a6100",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          94,
+          25,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          97,
+          25,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3881,
+      "received_ms": 2418596212.00875,
+      "data": "bd000b1b00",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          97,
+          25,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          97,
+          27,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3893,
+      "received_ms": 2418599236.896083,
+      "data": "bd000a6400",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          97,
+          27,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          100,
+          27,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3894,
+      "received_ms": 2418599239.720958,
+      "data": "bd000b1d00",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          100,
+          27,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          100,
+          29,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3906,
+      "received_ms": 2418602244.129125,
+      "data": "bd000a6700",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          100,
+          29,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          103,
+          29,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3907,
+      "received_ms": 2418602247.544916,
+      "data": "bd000b1f00",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          103,
+          29,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          103,
+          31,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3920,
+      "received_ms": 2418605349.085375,
+      "data": "bd000a6a00",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          103,
+          31,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          106,
+          31,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3921,
+      "received_ms": 2418605352.637416,
+      "data": "bd000b2100",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          106,
+          31,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          106,
+          33,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3932,
+      "received_ms": 2418608277.871375,
+      "data": "bd000a6d00",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          106,
+          33,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          109,
+          33,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3933,
+      "received_ms": 2418608281.49775,
+      "data": "bd000b2300",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          109,
+          33,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          109,
+          35,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3946,
+      "received_ms": 2418611283.655583,
+      "data": "bd000a7000",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          109,
+          35,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          112,
+          35,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3947,
+      "received_ms": 2418611286.820291,
+      "data": "bd000b2500",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          112,
+          35,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          112,
+          37,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3958,
+      "received_ms": 2418614298.850625,
+      "data": "bd000a7300",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          112,
+          37,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          115,
+          37,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3959,
+      "received_ms": 2418614301.502708,
+      "data": "bd000b2700",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          115,
+          37,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          115,
+          39,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3963,
+      "received_ms": 2418616107.708875,
+      "data": "bd000ae200",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          115,
+          39,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          39,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3964,
+      "received_ms": 2418616112.454541,
+      "data": "851301780e01000000000000000000",
+      "kind": "inventory",
+      "slot": 19,
+      "before": {
+        "slot": 19,
+        "item": 3704,
+        "count": 2,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "after": {
+        "slot": 19,
+        "item": 3704,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      }
+    },
+    {
+      "line": 3968,
+      "received_ms": 2418617304.788333,
+      "data": "bd000b2900",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          39,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          41,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3977,
+      "received_ms": 2418620314.384083,
+      "data": "bd000b2b00",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          41,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          43,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 3988,
+      "received_ms": 2418623338.1095,
+      "data": "bd000b2d00",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          43,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          45,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 4002,
+      "received_ms": 2418626359.557833,
+      "data": "bd000b2f00",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          45,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          47,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 4013,
+      "received_ms": 2418629372.22,
+      "data": "bd000b3100",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          47,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          49,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 4024,
+      "received_ms": 2418632383.333625,
+      "data": "bd000b3300",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          49,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          51,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 4036,
+      "received_ms": 2418635389.839916,
+      "data": "bd000b3500",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          51,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          53,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 4049,
+      "received_ms": 2418638394.332125,
+      "data": "bd000b3700",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          53,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          55,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 4065,
+      "received_ms": 2418641413.203958,
+      "data": "bd000b3900",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          55,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          57,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 4081,
+      "received_ms": 2418644411.982875,
+      "data": "bd000b3b00",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          57,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          59,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 4093,
+      "received_ms": 2418647428.791,
+      "data": "bd000b3d00",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          59,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          61,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 4099,
+      "received_ms": 2418649237.880708,
+      "data": "bd000b4000",
+      "kind": "pet_update",
+      "before": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          61,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      },
+      "after": {
+        "level": 23,
+        "experience": "128369",
+        "stats": [
+          0,
+          31,
+          19,
+          43,
+          54,
+          5,
+          5,
+          6,
+          18,
+          15,
+          226,
+          64,
+          226,
+          64
+        ],
+        "generation": 10,
+        "resource": 208
+      }
+    },
+    {
+      "line": 4100,
+      "received_ms": 2418649247.579541,
+      "data": "850d00",
+      "kind": "inventory",
+      "slot": 13,
+      "before": {
+        "slot": 13,
+        "item": 3705,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "after": null
+    }
+  ],
+  "potions": [
+    {
+      "before": {
+        "kind": "use_pet_stat",
+        "request_id": "audit-derived-F1-no-original-receipt",
+        "source_slot": 19,
+        "item": {
+          "slot": 19,
+          "item": 3704,
+          "count": 2,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target": {
+          "slot": 0,
+          "generation": 10,
+          "resource": 208
+        },
+        "pet_before": {
+          "status": 0,
+          "hp": 115,
+          "mp": 39,
+          "max_hp": 226,
+          "max_mp": 64
+        },
+        "profile_id": "ordinary-own-active-pet-stat-zero-delay-v1",
+        "stat": "hp",
+        "stat_index": 10,
+        "status": "pending",
+        "state_before": {
+          "before": 115,
+          "maximum": 226,
+          "expected_after": 226
+        },
+        "observed": {
+          "source": false,
+          "stat": false,
+          "value": null
+        }
+      },
+      "events": [
+        {
+          "line": 3963,
+          "received_ms": 2418616107.708875,
+          "data": "bd000ae200",
+          "outcome": null
+        },
+        {
+          "line": 3964,
+          "received_ms": 2418616112.454541,
+          "data": "851301780e01000000000000000000",
+          "outcome": "confirmed"
+        }
+      ],
+      "original_request_id_available": false,
+      "result": {
+        "kind": "use_pet_stat",
+        "request_id": "audit-derived-F1-no-original-receipt",
+        "source_slot": 19,
+        "item": {
+          "slot": 19,
+          "item": 3704,
+          "count": 2,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target": {
+          "slot": 0,
+          "generation": 10,
+          "resource": 208
+        },
+        "pet_before": {
+          "status": 0,
+          "hp": 115,
+          "mp": 39,
+          "max_hp": 226,
+          "max_mp": 64
+        },
+        "profile_id": "ordinary-own-active-pet-stat-zero-delay-v1",
+        "stat": "hp",
+        "stat_index": 10,
+        "status": "confirmed",
+        "state_before": {
+          "before": 115,
+          "maximum": 226,
+          "expected_after": 226
+        },
+        "observed": {
+          "source": true,
+          "stat": true,
+          "value": 226
+        }
+      }
+    },
+    {
+      "before": {
+        "kind": "use_pet_stat",
+        "request_id": "a4676f94-84f1-4c2c-8379-377e9757b790",
+        "source_slot": 13,
+        "item": {
+          "slot": 13,
+          "item": 3705,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target": {
+          "slot": 0,
+          "generation": 10,
+          "resource": 208
+        },
+        "pet_before": {
+          "status": 0,
+          "hp": 226,
+          "mp": 61,
+          "max_hp": 226,
+          "max_mp": 64
+        },
+        "profile_id": "ordinary-own-active-pet-stat-zero-delay-v1",
+        "stat": "mp",
+        "stat_index": 11,
+        "status": "pending",
+        "state_before": {
+          "before": 61,
+          "maximum": 64,
+          "expected_after": 64
+        },
+        "observed": {
+          "source": false,
+          "stat": false,
+          "value": null
+        }
+      },
+      "events": [
+        {
+          "line": 4099,
+          "received_ms": 2418649237.880708,
+          "data": "bd000b4000",
+          "outcome": null
+        },
+        {
+          "line": 4100,
+          "received_ms": 2418649247.579541,
+          "data": "850d00",
+          "outcome": "confirmed"
+        }
+      ],
+      "original_request_id_available": true,
+      "result": {
+        "kind": "use_pet_stat",
+        "request_id": "a4676f94-84f1-4c2c-8379-377e9757b790",
+        "source_slot": 13,
+        "item": {
+          "slot": 13,
+          "item": 3705,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "target": {
+          "slot": 0,
+          "generation": 10,
+          "resource": 208
+        },
+        "pet_before": {
+          "status": 0,
+          "hp": 226,
+          "mp": 61,
+          "max_hp": 226,
+          "max_mp": 64
+        },
+        "profile_id": "ordinary-own-active-pet-stat-zero-delay-v1",
+        "stat": "mp",
+        "stat_index": 11,
+        "status": "confirmed",
+        "state_before": {
+          "before": 61,
+          "maximum": 64,
+          "expected_after": 64
+        },
+        "observed": {
+          "source": true,
+          "stat": true,
+          "value": 64
+        }
+      }
+    }
+  ],
+  "raw_B8": {
+    "epoch": 1041,
+    "received_ms": 2418581076.121416,
+    "data": "b80017000000a8f0010000000000526402000000000000001f0013002b00360005000500060012000f00e2004000e2004000"
+  },
+  "raw_BC": {
+    "epoch": 1041,
+    "received_ms": 2418581082.110916,
+    "data": "bc0000001f0013002b00360005000500060012000f004f000f00e200400000"
+  },
+  "owner_XP_delta": 11700,
+  "pet_XP_delta": 11700,
+  "GP_delta": 3802258,
+  "role_level_unchanged": 22,
+  "pet_level_change": [
+    22,
+    23
+  ],
+  "server_raw_rollback": true,
+  "client_projection_exact": true,
+  "UI_SSE_disconnect_proved": false,
+  "new_game_login_or_handoff_after_F1_observed": false,
+  "transport_boundary": {
+    "last_close": {
+      "epoch": 1036,
+      "complete": true,
+      "roles": [
+        "login",
+        "manager",
+        "zone"
+      ]
+    },
+    "manager_login_result": 1,
+    "zone_port": 20168,
+    "zone_connections": 2,
+    "handoffs": [
+      {
+        "from_port": 20167,
+        "to_port": 20168,
+        "received_ms": 2417955618.334791,
+        "authenticated_ms": 2417955635.552208
+      }
+    ]
+  },
+  "final_inventory": {
+    "pocket": {
+      "0": {
+        "slot": 0,
+        "item": 8326,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 10800,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "1": {
+        "slot": 1,
+        "item": 8593,
+        "count": 97,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "2": {
+        "slot": 2,
+        "item": 8115,
+        "count": 7,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "3": {
+        "slot": 3,
+        "item": 5905,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "4": {
+        "slot": 4,
+        "item": 5904,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "5": {
+        "slot": 5,
+        "item": 5906,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "6": {
+        "slot": 6,
+        "item": 5907,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "7": {
+        "slot": 7,
+        "item": 5908,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "8": {
+        "slot": 8,
+        "item": 5908,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "9": {
+        "slot": 9,
+        "item": 5909,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "10": {
+        "slot": 10,
+        "item": 5909,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "11": {
+        "slot": 11,
+        "item": 5910,
+        "count": 1,
+        "option": 1,
+        "option_level": 1,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "12": {
+        "slot": 12,
+        "item": 201,
+        "count": 1,
+        "option": 1,
+        "option_level": 1,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "14": {
+        "slot": 14,
+        "item": 201,
+        "count": 1,
+        "option": 1,
+        "option_level": 2,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "15": {
+        "slot": 15,
+        "item": 201,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "16": {
+        "slot": 16,
+        "item": 201,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "17": {
+        "slot": 17,
+        "item": 201,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "18": {
+        "slot": 18,
+        "item": 319,
+        "count": 3,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "19": {
+        "slot": 19,
+        "item": 3704,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "20": {
+        "slot": 20,
+        "item": 357,
+        "count": 4,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "21": {
+        "slot": 21,
+        "item": 5917,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "22": {
+        "slot": 22,
+        "item": 5917,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      }
+    },
+    "equipment": {}
+  },
+  "source_line_coordinate": "1-based lines in frozenpotions08/packets.ndjson; not invented original gateway sequence",
+  "limits": [
+    "Only four frozen filesets; no raw1039/1040, no SSE trace, no F1-time DOM or page connection log.",
+    "No original TX bodies. Send counts support9 attack/2 summon/1 recall/3 pickup/2 item use; counts are not TX contents.",
+    "F1 original request id/receipt was overwritten in final snapshot; pure matcher uses explicitly audit-derived id and must not be represented as original receipt.",
+    "Original120B record remains last received67; level23 projection is updated byB8/B6/BC/BD, no synthetic level23 raw67 or save proof.",
+    "No new logout/login persistence proof; server rollback is not closed by later natural regeneration or potions.",
+    "Old1036 last_close is prior attempt history; RX/state evidence does not establish why page briefly showed disconnected/unselected."
+  ]
+}
