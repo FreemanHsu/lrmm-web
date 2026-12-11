@@ -1,0 +1,57 @@
+{
+  "synthetic_future": true,
+  "actual_future": false,
+  "cases": [
+    {
+      "case": "old_owner_XP93239",
+      "rejected": true,
+      "message": "Complete owner original66/naturalBD projection"
+    },
+    {
+      "case": "old_owner_GP17417531",
+      "rejected": true,
+      "message": "Complete owner original66/naturalBD projection"
+    },
+    {
+      "case": "old_pet_Lv21",
+      "rejected": true,
+      "message": "Fixed actual986 active208 Lv22 HP79/MP17/XP102369"
+    },
+    {
+      "case": "old_pet_XP101069",
+      "rejected": true,
+      "message": "Fixed actual986 active208 Lv22 HP79/MP17/XP102369"
+    },
+    {
+      "case": "pet_HP76",
+      "rejected": true,
+      "message": "Fixed actual986 active208 Lv22 HP79/MP17/XP102369"
+    },
+    {
+      "case": "pet_MP15",
+      "rejected": true,
+      "message": "Fixed actual986 active208 Lv22 HP79/MP17/XP102369"
+    },
+    {
+      "case": "inventory_timer",
+      "rejected": true,
+      "message": "Complete remaining inventory/timer/skills/SP/44/quests mismatch"
+    },
+    {
+      "case": "old_SP3",
+      "rejected": true,
+      "message": "Complete remaining inventory/timer/skills/SP/44/quests mismatch"
+    },
+    {
+      "case": "HP76_then_BD79",
+      "rejected": true,
+      "message": "Fixed actual986 active208 Lv22 HP79/MP17/XP102369"
+    },
+    {
+      "case": "MP15_then_BD17",
+      "rejected": true,
+      "message": "Fixed actual986 active208 Lv22 HP79/MP17/XP102369"
+    }
+  ],
+  "historical_missing_BA_preserved": true
+}

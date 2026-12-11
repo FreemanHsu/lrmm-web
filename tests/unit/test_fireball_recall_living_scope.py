@@ -67,8 +67,14 @@ class LivingRecallScopeTests(unittest.TestCase):
         self.assertIs(fresh_scope(actual, **OPTS), actual)
         from fireball_growth_assets import _recall_source as asset_source
         from fireball_growth_once import _recall_source as flow_source
+        from fireball_growth_motion_ledger import _recall_source as motion_source
         self.assertTrue(asset_source(actual['world']['pets']['0:0']))
         self.assertTrue(flow_source(actual['world']['pets']['0:0']))
+        self.assertTrue(motion_source(actual['world']['pets']['0:0']))
+        for helper in (asset_source, flow_source, motion_source):
+            for patch in ({'level': 23}, {'level': True}, {'hp': 0}, {'variant': 1}, {'slot': 1}):
+                bad = deepcopy(actual['world']['pets']['0:0']); bad.update(patch)
+                self.assertFalse(helper(bad))
         for options in (dict(prepared_active=True, map_id='023'),
                         dict(map_id='023', wounded023_growth=True)):
             with self.subTest(options=options), self.assertRaises(AssertionError):
