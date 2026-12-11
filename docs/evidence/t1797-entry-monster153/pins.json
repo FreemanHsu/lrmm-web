@@ -1,0 +1,23 @@
+{
+  "scope": "offline153 fixed payload and product boundaries only; no current probabilities or actual attack/drop claim",
+  "sha256": {
+    "docs/evidence/t1797-entry-monster153/audit.py": "89bfd1e8652c564d5fdf12b75389b2ae9d86eec0ab65ec74361b4285f64d69f9",
+    "docs/evidence/t1797-entry-monster153/audit.json": "d01caf77dc0a95dcadb07557f36ba9c710e0615b456bdd12aefeccade8c2051b",
+    "docs/evidence/t1797-entry-monster153/audit.log": "2acc2f373ac5d2c26a098b149c6fa320fdda4beb49eb582b9f6f35aeac3d7b08",
+    "docs/evidence/t1797-entry-monster153/review.md": "d60b285081d3c8344a67be93b1d735d836d436184cb2b5c73fcf8e88c03c4a55",
+    "tools/research_quest_entry.py": "d871af282fee515ef10f1dcda9b203dd26d6ca9a0ccd8bb202642ac2eb1114f1",
+    "tools/research_core_save.py": "dfc1e9414cb469869171d580aeb3b4cf94c32a9c14d76a32b07235a45f53fcb2",
+    "gateway/standalone.py": "58ecf0fe567f82ad5878d0e072e7890a8be9452164845367db9641fd15dbfdc6",
+    "web/gameplay-ui.js": "aaee5be78ed2cc8c0ac288d9ce4a6b29115d0ddcb284ad3740b32b3471b5d538",
+    "gateway/ordinary_pickup.py": "f820680caf2eb64f8d6bd16e8d67f104a42d180d17cd3aef04d817b0ef1848e4",
+    "gateway/ordinary_pickup_session.py": "017edc15f2480feef6db1264fb0f961a7c39286b0723970fa5b441176c53ff9d",
+    "gateway/inventory_ops.py": "f504f5e244d982349b1ec927a3533646aa64796061da16b64e6c37848f3066ea",
+    "gateway/inventory_transfer_profiles.py": "771a74d2fdbc5dcf8c2e61aa9b3e10b50bf4139afb983854a75ee40bc1ac6df4",
+    "gateway/shop_sale_price.py": "98543e8857c01c330a01b75b534fa0e65fc536bd27ddb4181a13dcfe5d9d542c",
+    "gateway/storage_item_session.py": "00e1763df2a0b1f56a8856390092749d7bc6a3d5dab5590fedcf379895bc715d",
+    "web/game-catalog.json": "ad0695665853abcda990e53a7f52b0a0a206cb93c469af0d0b60569a73143108",
+    "docs/tasks/T372-npc-sale-semantics.md": "dea9d1de6b9533cae8c5dc96bd20bf83a7243ac5b24f874b4a3f13866d9fff6e",
+    "var/daily-loop/practice-entry04/state.json": "28be16f12bdb43b29b9bbffa2c0bfd48fd0e203da79a92d526773c47d6a5eca4",
+    "var/daily-loop/practice-entry04/packets.ndjson": "7fee1943f794bcb1aac69574b28cb0727868073663d6bbd40a4c98cb2deb90a5"
+  }
+}

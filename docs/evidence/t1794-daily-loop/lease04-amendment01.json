@@ -1,0 +1,14 @@
+{
+  "owner": "root",
+  "lease": "lease04-active.json",
+  "issued_at_utc": "2026-12-11T10:47:22.946442+00:00",
+  "reason": "Fresh grassland entry contains ordinary resource153; keep daily route at the actual arrival area instead of targeting historical coordinates",
+  "fresh_evidence": "var/daily-loop/practice-entry04/state.json",
+  "fresh_evidence_sha256": "28be16f12bdb43b29b9bbffa2c0bfd48fd0e203da79a92d526773c47d6a5eca4",
+  "monster_resources": [
+    197,
+    153
+  ],
+  "max_session_kills_total": 4,
+  "other_limits": "unchanged; only fresh current living selected targets; no skill learning or allocation; original197 drops remain separately scoped"
+}

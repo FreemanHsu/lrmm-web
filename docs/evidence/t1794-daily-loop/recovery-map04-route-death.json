@@ -1,0 +1,116 @@
+{
+  "var/daily-loop/map003a04/state.json": {
+    "archive": "docs/evidence/t1794-daily-loop/map003a04-state.json.gz",
+    "original_sha256": "2501b7af12f3d0b1b5ff238869a967b1805df35b323e3398236e0310f53daca0",
+    "archive_sha256": "a7c406e3892848e94a1f6dd27b1612f2f291454b290f4f09c0ccc0d4e39169bd"
+  },
+  "var/daily-loop/map003a04/manifest.json": {
+    "archive": "docs/evidence/t1794-daily-loop/map003a04-manifest.json.gz",
+    "original_sha256": "4e1153465be216237f52d93c8d6465eb9b602820c0562e63ed67a05c35403829",
+    "archive_sha256": "90569f625e3ae3d40305bd1e98ea36cf8ee536575ed799fa1c1bf6c9f65666f6"
+  },
+  "var/daily-loop/map006a04/state.json": {
+    "archive": "docs/evidence/t1794-daily-loop/map006a04-state.json.gz",
+    "original_sha256": "abbd51dc6cd3aa11d52ed1ef9e813948cb89e69a9d8970695eef29ff166b846e",
+    "archive_sha256": "4b4f07ad248b8904b6cf717d9fc2ccaa449aa7ccfe4256b7820aa1fca2ef1926"
+  },
+  "var/daily-loop/map006a04/manifest.json": {
+    "archive": "docs/evidence/t1794-daily-loop/map006a04-manifest.json.gz",
+    "original_sha256": "ae980da0e80dab8671f6a95d87e8b8783de8e45ec3ed8832a1d60b4859133042",
+    "archive_sha256": "321d79643ad4dcbaad048ba714e9bc8ec18b48d10de5854c6c236ac01849e4a8"
+  },
+  "var/daily-loop/practice-entry04/state.json": {
+    "archive": "docs/evidence/t1794-daily-loop/practice-entry04-state.json.gz",
+    "original_sha256": "28be16f12bdb43b29b9bbffa2c0bfd48fd0e203da79a92d526773c47d6a5eca4",
+    "archive_sha256": "ac884ce42203e62cb024c70b53af32c7a015d5de7a5f8314b19f5f771942b88c"
+  },
+  "var/daily-loop/practice-entry04/manifest.json": {
+    "archive": "docs/evidence/t1794-daily-loop/practice-entry04-manifest.json.gz",
+    "original_sha256": "95e93e94ba79a445ee6e8bae6e334502f6e34ef83e0fc0a0800a77a5e5b666ee",
+    "archive_sha256": "42c764c6c32bf389839a89054764824a2b2beb320dcce67908067d1da5374cb4"
+  },
+  "var/daily-loop/summon04/state.json": {
+    "archive": "docs/evidence/t1794-daily-loop/summon04-state.json.gz",
+    "original_sha256": "a5319be9b1d35fbc1cc055ea97560882690f85b36c9acca01d2ff84c9827f0f8",
+    "archive_sha256": "bbb35374a5c31ae08444c20a890ffc2acafa3efe7965bb06ed5db7cb2408446d"
+  },
+  "var/daily-loop/summon04/manifest.json": {
+    "archive": "docs/evidence/t1794-daily-loop/summon04-manifest.json.gz",
+    "original_sha256": "0f82b49b485712f7eabadb5d4af0b899f4c05dd59240ef28c8506880dfcb7c33",
+    "archive_sha256": "cd1566f1c7e8eedcbbfabfe88e0dea0ae132a15961e138eb6e38d6d6441a144c"
+  },
+  "var/daily-loop/mp-deficit04/state.json": {
+    "archive": "docs/evidence/t1794-daily-loop/mp-deficit04-state.json.gz",
+    "original_sha256": "f6ff9113e3247b4efd21057d8b79e1b7d1b57b7088e59ef05505042f30a64121",
+    "archive_sha256": "10b6044f9fc04f48f7de8105145bc1cfa60e8bb22d42409954c0fe0665c1789b"
+  },
+  "var/daily-loop/mp-deficit04/manifest.json": {
+    "archive": "docs/evidence/t1794-daily-loop/mp-deficit04-manifest.json.gz",
+    "original_sha256": "4bc09b5f27e0d25deae28882a478e4eef57dd9ef512b814abca942d440fec59c",
+    "archive_sha256": "6f37834c19a4f7089b03dc512fa016efaa291690fb4191bc050b7047cac744f7"
+  },
+  "var/daily-loop/mp-use04/state.json": {
+    "archive": "docs/evidence/t1794-daily-loop/mp-use04-state.json.gz",
+    "original_sha256": "7060a1ea86bc2eeaca67496236e6d22126f6a043166f78ebf5e32d95e65382ff",
+    "archive_sha256": "a063f464190f77c47a40b1f867b02b18b2c913fc27cccbc569877b911cbe1fd1"
+  },
+  "var/daily-loop/mp-use04/manifest.json": {
+    "archive": "docs/evidence/t1794-daily-loop/mp-use04-manifest.json.gz",
+    "original_sha256": "68e3c3796d4614f061644fa227a275901bedf17d329c2ea2bb0cbcdb57eea7af",
+    "archive_sha256": "c47835b7e54e687978b7acb4f003c45863bf5258b52d63007e0eb71524fa1b68"
+  },
+  "var/daily-loop/approach04/state.json": {
+    "archive": "docs/evidence/t1794-daily-loop/approach04-state.json.gz",
+    "original_sha256": "484066d021bfe802fd1866dc90c8ac03da9aeb59ccf01f273971a9360ca8ce24",
+    "archive_sha256": "242582666000a7e07d04bc8f46848fc63eb8aa1ca9de399b1e9837e1010396ea"
+  },
+  "var/daily-loop/approach04/manifest.json": {
+    "archive": "docs/evidence/t1794-daily-loop/approach04-manifest.json.gz",
+    "original_sha256": "4f0eb5ed020229c3354c285954a9c1046c186904277c09494f95b29ee8ccb417",
+    "archive_sha256": "2ed8cf3c6a54e7468ca561541b12862966766534958a1c6e8800795d6b6a74cf"
+  },
+  "var/daily-loop/owner-death04/state.json": {
+    "archive": "docs/evidence/t1794-daily-loop/owner-death04-state.json.gz",
+    "original_sha256": "194be3d03fd56d0673711961ae72d2ccdfa1824b98c84c380725df02a10e91a6",
+    "archive_sha256": "46b9740c43ace08495e581de85ffe7e71850bc9f6fce3f518c61fcfbac115ec4"
+  },
+  "var/daily-loop/owner-death04/manifest.json": {
+    "archive": "docs/evidence/t1794-daily-loop/owner-death04-manifest.json.gz",
+    "original_sha256": "bdbb087caaa980f85ceca20a0ca7a66d6b689f3d8ae676f182cc1c4b1837d979",
+    "archive_sha256": "fd87e01d1ab552172c5c6b0b88f111110b169b184f86a03e6ddc7b1408481f53"
+  },
+  "var/daily-loop/revived04/state.json": {
+    "archive": "docs/evidence/t1794-daily-loop/revived04-state.json.gz",
+    "original_sha256": "a9ecc645847367f7a39a5e4019eb8bc93721d1f394d756f90e573523102d6099",
+    "archive_sha256": "1520824d3915eca5a4818b40a21916da146e4bd8cd0e9fd28bbb17c855f727a7"
+  },
+  "var/daily-loop/revived04/manifest.json": {
+    "archive": "docs/evidence/t1794-daily-loop/revived04-manifest.json.gz",
+    "original_sha256": "d5819d70344cb2d2f15093230fe50a6a53830dab2933bc2f662c2a4a279754d6",
+    "archive_sha256": "ac5d0ec6fd0c121142b579f074744d1947725bd83a13e799860b1180deaea594"
+  },
+  "var/daily-loop/offline04/state.json": {
+    "archive": "docs/evidence/t1794-daily-loop/offline04-state.json.gz",
+    "original_sha256": "661276bacea2c7d67e7d00d958a641aee4ab047181911ade6fff8d634337ac68",
+    "archive_sha256": "41e72f88870666d42559f12a6ac5184c6ccb01ed6bb5bbc642fa1f5c46822a3b"
+  },
+  "var/daily-loop/offline04/manifest.json": {
+    "archive": "docs/evidence/t1794-daily-loop/offline04-manifest.json.gz",
+    "original_sha256": "98ae2b112c1e84095ba7ecdc9e76818d85d0c40d4f9b4d90b737e5738f8d2352",
+    "archive_sha256": "e781af638aeb654502cd4c5cd5b275173b95151d0e786cfa828f762b1555763b"
+  },
+  "var/transition-packets.ndjson epoch1016..1020": {
+    "archive": "docs/evidence/t1794-daily-loop/session04-1016-through-1020-packets.ndjson.gz",
+    "rows": 1741,
+    "original_sha256": "3a8da38aaa69c3cba56902564debbed8b9e015691a4fac662f950a6bbe47207c",
+    "archive_sha256": "59a7bb26660ca47ee44c94a8c161a4893f626cb7a45eeb5d718c5fa7a6906cee"
+  },
+  "var/daily-loop/lease04-amendment01.json": {
+    "archive": "docs/evidence/t1794-daily-loop/lease04-amendment01.json",
+    "sha256": "f57d286ddd72f65db58ecd5147ccffa3df6eee9605975c38884f9df7c9b07c22"
+  },
+  "var/daily-loop/lease04-released.json": {
+    "archive": "docs/evidence/t1794-daily-loop/lease04-released.json",
+    "sha256": "2d9fc7c1367b048397fcc54ff048750aec2f99eee6f993691e71452593db9ac8"
+  }
+}
