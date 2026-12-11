@@ -1,0 +1,21 @@
+{
+  "files": {
+    "report": "docs/evidence/t1782-normal-recall22/report.json.gz",
+    "raw": "docs/evidence/t1782-normal-recall22/packets.ndjson",
+    "archive": "docs/evidence/t1782-normal-recall22/execution-sources.tar.gz",
+    "audit": "docs/evidence/t1782-normal-recall22/t1782/root-audit.json",
+    "replay": "docs/evidence/t1782-normal-recall22/t1782/root-replay/replayed.json.gz",
+    "lease": "docs/evidence/t1782-normal-recall22/lease-released.json"
+  },
+  "pins": {
+    "docs/evidence/t1782-normal-recall22/report.json.gz": "2732cf16451a265c005383bff0ac54549eb330f81d5f94cefea56f95b8586bbf",
+    "docs/evidence/t1782-normal-recall22/packets.ndjson": "d200a8b3e911e4d81021e3364df53136aeeb611d91b3e1a74fcc4ca0b2038f38",
+    "docs/evidence/t1782-normal-recall22/execution-sources.tar.gz": "cf86d830bc73c0c5952001ae592e64eebcf11fbf02da42cbbbbb2e874fa817ab",
+    "docs/evidence/t1782-normal-recall22/t1782/root-audit.json": "53c3eea272992960030f0b7e2ce3427ca2aa58c0f720493164331287b07cf121",
+    "docs/evidence/t1782-normal-recall22/t1782/root-replay/replayed.json.gz": "f5d6243a5447d61b76b34f69b29140e50039439b5731f02c560ae558d6048f9c",
+    "docs/evidence/t1782-normal-recall22/lease-released.json": "ddf4fdc8876d5a4b3cd0b90d81a18005a0fd17181ff60127c546ac5626c4bb83"
+  },
+  "audit_status": "root_actual993_strict_save_and_normal_recall_verified",
+  "online_epoch": 993,
+  "offline_epoch": 994
+}

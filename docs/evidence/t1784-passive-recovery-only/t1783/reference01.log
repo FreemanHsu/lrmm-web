@@ -1,0 +1,2 @@
+PASS latest complete993 recall-only reference; no live operation
+reference keys ['state', 'rows', 'owner', 'prior_pet_operation', 'prior_combat', 'tail', 'offline_epoch', 'online_interval', 'source_sha256', 'last75', 'recall_proof', 'lifecycle_revision', 'historical_opaque_sha256', 'historical_opaque_rehashed', 'root_acceptance_verified', 'persistence_verified']
