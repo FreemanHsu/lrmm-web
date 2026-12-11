@@ -37,7 +37,7 @@ from quest_action_profile import menu_allowed
 from skill_learning_profiles import profile as skill_learning_profile,paths as skill_learning_paths
 from skill_allocation import allocation_result
 from skill_allocation_profiles import profile as skill_allocation_profile
-from player_growth import player_growth_notice,player_level_alarm
+from player_growth import player_growth_notice,level_alarm
 from equipment_profiles import profile as equipment_profile, hero_mask as equipment_hero_mask
 from pet_equipment_profiles import profile as pet_equipment_profile
 from shop_sale_price import profile as shop_sale_price
@@ -567,7 +567,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   # Non-authentication fixtures for reproducible map/visibility parser checks.
   if self.capture_packets:
    if b[0]==0xba:
-    try:player_level_alarm(b)
+    try:level_alarm(b)
     except ValueError:self.emit('level_alarm_ignored',opcode=b[0],bytes=len(b))
     else:
      with (RUNTIME/'transition-packets.ndjson').open('a')as f:

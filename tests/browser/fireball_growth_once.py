@@ -58,7 +58,7 @@ def _recall_source(p):
     return (type(stats)is list and len(stats)==14 and all(type(v)is int and 0<=v<=65535 for v in stats)
         and all(type(p.get(k))is int for k in ('resource','variant','level','storage','slot','hp','max_hp'))
         and (p['resource'],p['variant'],p['storage'],p['slot'])==(208,0,0,0)
-        and 20<=p['level']<=21 and p.get('stats_current')is True
+        and 20<=p['level']<=22 and p.get('stats_current')is True
         and 0<p['hp']==stats[10]<=p['max_hp']==stats[12] and 0<=stats[11]<=stats[13])
 
 

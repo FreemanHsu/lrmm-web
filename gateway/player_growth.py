@@ -2,12 +2,24 @@
 import struct
 
 
-def player_level_alarm(body):
-    """T404 BA/03 neighborhood presentation only; never a growth/asset ACK."""
+def level_alarm(body):
+    """1707 BA presentation: pet slot0..2 or player3, with owner/actor ID.
+
+    This identifies a neighborhood animation, never a growth/asset ACK.
+    Pet slots use the owner's ID as their lookup key, not a pet resource ID.
+    """
     if (type(body) not in (bytes, bytearray) or len(body) != 4
-            or body[0] != 0xba or body[1] != 3):
-        raise ValueError('Unsupported or malformed player level alarm')
-    return {'actor_kind': 3, 'entity_id': int.from_bytes(body[2:4], 'little')}
+            or body[0] != 0xba or body[1] > 3):
+        raise ValueError('Unsupported or malformed level alarm')
+    return {'actor_kind': body[1], 'entity_id': int.from_bytes(body[2:4], 'little')}
+
+
+def player_level_alarm(body):
+    """Keep the original T404 player-only API strict."""
+    result = level_alarm(body)
+    if result['actor_kind'] != 3:
+        raise ValueError('Unsupported player level alarm actor')
+    return result
 
 
 def player_growth_notice(body):

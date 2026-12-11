@@ -54,8 +54,29 @@ class LivingRecallScopeTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             fresh_scope(actual, prepared_active=True, map_id='023')
 
+    def test_actual986_pet22_has_only_recall_scope(self):
+        folder = ROOT / 'docs/evidence/t1772-pet22-capture-boundary'
+        data = (folder / 'report.json.gz').read_bytes()
+        pins = json.loads((folder / 'PINS.json').read_text())
+        self.assertEqual(hashlib.sha256(data).hexdigest(), pins['report.json.gz'])
+        report = json.loads(gzip.decompress(data))
+        actual = next(x['state'] for x in report['steps']
+                      if x['step'] == 'root_failed_current_candidate_unvalidated')
+        self.assertEqual(actual['world']['pets']['0:0']['stats'][10:14], [79,17,211,62])
+        self.assertEqual(actual['world']['pets']['0:0']['level'], 22)
+        self.assertIs(fresh_scope(actual, **OPTS), actual)
+        from fireball_growth_assets import _recall_source as asset_source
+        from fireball_growth_once import _recall_source as flow_source
+        self.assertTrue(asset_source(actual['world']['pets']['0:0']))
+        self.assertTrue(flow_source(actual['world']['pets']['0:0']))
+        for options in (dict(prepared_active=True, map_id='023'),
+                        dict(map_id='023', wounded023_growth=True)):
+            with self.subTest(options=options), self.assertRaises(AssertionError):
+                fresh_scope(actual, **options)
+        # Scope alone never proves fresh entry, persistence or the missing BA.
+
     def test_dead_variant_or_invalid_source_cannot_enter_recall_scope(self):
-        for patch in ({'hp': 0}, {'variant': 1}, {'level': 22}, {'level': True},
+        for patch in ({'hp': 0}, {'variant': 1}, {'level': 23}, {'level': True},
                       {'stats_current': False}, {'slot': 1}):
             state = deepcopy(self.observed)
             state['world']['pets']['0:0'].update(patch)

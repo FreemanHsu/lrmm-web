@@ -1,3 +1,7 @@
+# T1773 升级通知与仅召回范围（当前有效）
+
+`player_growth.level_alarm`接受原4B BA/source0..3，其中0..2为宠槽、u16为主人ID，3为主人域；仅采集/原包完整性验证，不增加任何资产或表现支持声明。旧`player_level_alarm`保持仅3。T1755仅BA03采集范围由本补充覆盖，原961/986缺包不回填。`recall_only`普通208活动0等级上限仅从21扩到22，所有真实字段/生命/非战斗/保存守卫保持；不改变成长健康门。见[tasks/T1773](tasks/T1773-level-alarm-recall22.md)。
+
 # T1769 自有认证取消清理（当前有效补充）
 
 `tests/browser/owned_auth_cancel.cancel_boundary(initial,current,requests,rows)`仅证明正常取消自有无世界认证连接，最多六次连续原认证链；沿既有脱敏2MiB读取器，不接收凭据。返回cleanup_only=true、character_selection_authorized=false、earlier_close_observations_complete=false。不得用于select/adopt或写入其known边界。旧T1033选角限制保持；仍由原页面disconnect和正常close验证实际完成。见[tasks/T1769](tasks/T1769-owned-auth-cleanup.md)。

@@ -15,7 +15,7 @@ from dye807_assets import command_writes,heartbeat_progress
 from test_pet_target_live import preparation_lifecycle,positive_lifecycle
 from battle_feedback import decode_battle_feedback
 from protocol import decode_update
-from player_growth import player_growth_notice,player_level_alarm
+from player_growth import player_growth_notice,level_alarm
 from entry import entity_entry,entity_motion
 from gameplay import attack_event,ground_entry
 from skills import skill_points
@@ -203,7 +203,7 @@ def _recall_source(p):
     return (type(stats)is list and len(stats)==14 and all(type(v)is int and 0<=v<=65535 for v in stats)
         and all(type(p.get(k))is int for k in ('resource','variant','level','storage','slot','hp','max_hp'))
         and (p['resource'],p['variant'],p['storage'],p['slot'])==(208,0,0,0)
-        and 20<=p['level']<=21 and p.get('stats_current')is True
+        and 20<=p['level']<=22 and p.get('stats_current')is True
         and 0<p['hp']==stats[10]<=p['max_hp']==stats[12] and 0<=stats[11]<=stats[13])
 
 
@@ -314,7 +314,7 @@ class GrowthAssets:
    if row['received_ms']<=self.initial['bridge_ms']:continue
    b=bytes.fromhex(row['data']);op=b[0]
    require(op in REMOTE|BUSINESS,'Unknown/new business RX '+hex(op))
-   if op==0xba:player_level_alarm(b) # Presentation only, no asset/event inference.
+   if op==0xba:level_alarm(b) # Presentation only, no asset/event inference.
    if op in(0x92,0x5f):decode_battle_feedback(b)
    if op in(0x6a,0x6b,0x6c):
     entity=entity_entry(b)

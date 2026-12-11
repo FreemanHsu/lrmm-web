@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 import standalone
-from player_growth import player_level_alarm
+from player_growth import player_level_alarm, level_alarm
 import test_pet_summon_session as fixture
 
 
@@ -42,9 +42,27 @@ class PlayerLevelAlarmCaptureTests(unittest.IsolatedAsyncioTestCase):
                              for e in self.b.events[floor:]))
         self.assertFalse(self.frames)
 
+    async def test_pet_alarm_domains_capture_without_ownership_or_asset_inference(self):
+        before = deepcopy(self.b.world)
+        floor = len(self.b.events)
+        expected = []
+        for slot in range(3):
+            for owner in (self.b.world['player']['entity_id'], 65535):
+                body = bytes((0xba, slot)) + owner.to_bytes(2, 'little')
+                self.assertEqual(level_alarm(body), {'actor_kind': slot, 'entity_id': owner})
+                with self.assertRaises(ValueError): player_level_alarm(body)
+                await self.b.on_packet(body, 1000 + slot)
+                expected.append(body.hex())
+        self.assertEqual([q['data'] for q in self.raw()], expected)
+        self.assertEqual(self.b.world, before)
+        self.assertFalse(any(e['type'] in ('level_alarm_ignored', 'owner_pets', 'player_growth',
+                                          'vitals', 'growth_operation', 'skills_state')
+                             for e in self.b.events[floor:]))
+        self.assertFalse(self.frames)
+
     async def test_unrecognized_body_retains_metadata_without_payload(self):
         before = deepcopy(self.b.world)
-        for body in (b'\xba', b'\xba\x03', b'\xba\x03\x16', b'\xba\x00\x16\0',
+        for body in (b'\xba', b'\xba\x03', b'\xba\x03\x16', b'\xba\x04\x16\0',
                      b'\xba\x03\x16\0private-synthetic'):
             with self.assertRaises(ValueError): player_level_alarm(body)
             await self.b.on_packet(body, 1234)
