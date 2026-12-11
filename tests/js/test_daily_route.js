@@ -143,4 +143,43 @@ if(process.env.DAILY_ROUTE_ENTRY_FIXTURE){
  frozenEntry={sha256:require('node:crypto').createHash('sha256').update(raw).digest('hex'),epoch:state.epoch,
   status:p.status,goal:p.goal,plan_ms:Number((performance.now()-began).toFixed(3)),raw_revision_unchanged:true};
 }
-console.log(JSON.stringify({suite:'daily-route',scope:'offline synthetic actors over actual generated map resources',sixEdges:measured,driftCases:20,entryRejectCases:15,frozenEntry,result:'passed'},null,2));
+const supply=D.edge('057','supply'),serviceFrame=(start={x:110,y:104})=>{
+ const f=frame('057',start,{open:true});f.live.motion.get(0).position_valid=true;return f;
+};
+assert.equal(supply.kind,'supply');assert.deepEqual(supply.anchor,{x:100,y:104});assert.equal(supply.radius,4);
+assert.equal(D.edge('003','supply'),null);assert.equal(D.edge('057','unknown-service'),null);
+{
+ const f=serviceFrame();f.live.motion.get(0).cell=[118,104];
+ // Synthetic currently occupied NPC footprint. Planning uses current flags,
+ // not the historical entity identity, and must stop outside this footprint.
+ for(let x=99;x<=101;x++)for(let y=103;y<=105;y++){f.nav.flags[x*256+y]=7;f.collision.flags[x*256+y]=7}
+ const before=JSON.stringify(f.live.motion.get(0)),p=D.plan(f,supply);
+ assert.equal(p.status,'ok');assert(D.valid(f,p,actual(f,p)));assert(p.remaining<p.previousRemaining);
+ assert.equal(JSON.stringify(f.live.motion.get(0)),before);assert.equal(D.arrived(f,supply),false);
+ const dv=new DataView(f.collision.metadata.buffer);assert(actual(f,p).path.every(p=>dv.getUint16(2*(p.x*256+p.y),true)<100),'supply masks ALL exits');
+ f.collision.projection.revision++;assert.equal(D.valid(f,p,actual(f,p)),false,'fresh service collision drift');
+}
+{
+ const f=serviceFrame({x:104,y:104});f.live.motion.get(0).cell=[107,104];
+ const p=D.plan(f,supply);assert.equal(p.status,'at-service');assert.equal(p.requiresFreshService,true);
+ f.nav.find=()=>{throw Error('arrived must not run A*')};f.nav.findNative=()=>{throw Error('arrived must not plan movement')};
+ assert(D.arrived(f,supply));assert.equal(D.valid(f,p,{}),false,'arrival is not a movement plan or service permission');
+ assert.equal(D.arrived(f,D.edge('057','023')),false,'only supply has cheap arrival');
+ f.live.motion.get(0).cell=[140,104];assert.equal(D.arrived(f,supply),false,'reported envelope remains required');
+ assert.equal(D.plan(f,supply).reason,'service-motion-unconfirmed');
+ f.live.motion.get(0).cell=[107,104];f.live.motion.get(0).position_valid=false;
+ assert.equal(D.arrived(f,supply),false);assert.equal(D.plan(f,supply).status,'unavailable');
+}
+{
+ const f=serviceFrame();f.nav.flags.fill(7);f.collision.flags.fill(7);
+ for(let x=94;x<=114;x++)for(let y=96;y<=112;y++){f.nav.flags[x*256+y]=0;f.collision.flags[x*256+y]=0}
+ const dv=new DataView(f.collision.metadata.buffer);for(let y=96;y<=112;y++)dv.setUint16(2*(108*256+y),101,true);
+ assert.equal(D.plan(f,supply).status,'no-route','town service must never cross an exit to reach the landmark');
+}
+{
+ const f=serviceFrame();
+ for(let x=96;x<=104;x++)for(let y=100;y<=108;y++){f.nav.flags[x*256+y]=7;f.collision.flags[x*256+y]=7}
+ assert.equal(D.plan(f,supply).status,'no-route','occupied service area cannot be treated as arrived');
+ assert.equal(D.plan(serviceFrame(),{...supply,radius:16}).status,'unavailable','caller cannot widen the service area');
+}
+console.log(JSON.stringify({suite:'daily-route',scope:'offline synthetic actors over actual generated map resources',sixEdges:measured,driftCases:20,entryRejectCases:15,frozenEntry,supply:'planning/arrival/envelope/obstacle/exit-mask/fresh-guard passed',result:'passed'},null,2));

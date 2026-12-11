@@ -79,6 +79,11 @@ T1792/T1793是暂停前生成的**禁用离线候选**，没有runtime/租约/�
 证据清理须先核已停用、集成/补丁等价和独有成果保全；保留main/集成/用户分支、原失败/原包/源指纹、verified bundle与映射。不强制重置、不推送发布。此次没有删运行进程或未完成候选，完整保全见[阶段记录](evidence/stage-pause-20261211/README.md)。
 
 
-### T1794 日常步行入口（实服待验收）
+### T1794 日常步行入口（返城已验，完整往返待验）
 
 `DailyRoute.edge/plan/valid`仅做023—006—003—057六条已证普通出口的fresh帧纯规划，不能发包。正常页面经同一`walkBoundedDestination`与`command`发送，每段native≤9步、候选前进≤8步；`command`内部可选validatePlan在trackPartyMove前拒绝漂移。停止/切图/连接变化不会续发或回放路段。新图必须正常同步后再次点击。边界、原据及离线检查见T1797 walking-navigation-proposal与T1794任务。
+
+
+T1797增量：`edge('057','supply')`只定义普通道具商人附近的规划地标，`arrived(frame,edge)`仅判当前通行近点与原reported_near包络，`plan`可返回`at-service`；不携带历史NPC实体、不自动打开服务、不承诺NPC实际可用。全部出口对城内规划屏蔽。普通页面到达后必须重新选择当前可见商人并读取fresh目录。
+
+共享walker在页面隐藏或完成渲染心跳超过1秒时停止未来段；1秒是本地可观察门，不是服务器RTT规则。已发段、pending、movingPost、unknown门与原动画保持，恢复不自动续走。原15秒等待界限未增加。网络栏把RTT与最近一次画面追赶事件分开标识；历史追赶值不能作为当前传输延迟。

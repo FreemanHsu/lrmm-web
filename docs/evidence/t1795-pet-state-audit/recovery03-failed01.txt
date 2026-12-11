@@ -1,0 +1,1 @@
+First audit did not execute: SyntaxError at line45, missing space in ternary else1012. Original script preserved. No assertion or source data changed; correct token spacing and rerun.

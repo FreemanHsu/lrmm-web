@@ -1,0 +1,435 @@
+{
+  "var/daily-loop/town-path-refusal03/state.json": {
+    "frozen": "docs/evidence/t1795-pet-state-audit/recovery03-frozen/town-path-refusal03-state.json",
+    "bytes": 450522,
+    "sha256": "11da19510c08336032077a813f559f07a1b3fc4417086596739d6ba1701ecd95"
+  },
+  "var/daily-loop/bag-move03/state.json": {
+    "frozen": "docs/evidence/t1795-pet-state-audit/recovery03-frozen/bag-move03-state.json",
+    "bytes": 450920,
+    "sha256": "e9512e2607ca504641f66be11518c3f78fdc49a6c164af0c19fccc793ccf7024"
+  },
+  "var/daily-loop/bag-move03/packets.ndjson": {
+    "frozen": "docs/evidence/t1795-pet-state-audit/recovery03-frozen/bag-move03-packets.ndjson",
+    "bytes": 6170,
+    "sha256": "5f4192ae1ff1eac0970b2482874843b23eb38fa6b68c4baee3fa488ec14bd1e2"
+  },
+  "var/daily-loop/recovery03/state.json": {
+    "frozen": "docs/evidence/t1795-pet-state-audit/recovery03-frozen/recovery03-state.json",
+    "bytes": 449362,
+    "sha256": "356c852c9d5811f7ea5b63b64ff7382651e4deb85613e5654aa3a59c92188425"
+  },
+  "var/daily-loop/recovery03/packets.ndjson": {
+    "frozen": "docs/evidence/t1795-pet-state-audit/recovery03-frozen/recovery03-packets.ndjson",
+    "bytes": 4789,
+    "sha256": "a819bfb95aa0d34f3e024c9eacb6aa66ac9ead274e4994ce273c4d9849ae1e3a"
+  },
+  "var/transition-packets.ndjson": {
+    "frozen": "docs/evidence/t1795-pet-state-audit/recovery03-frozen/transition-1012-1013.ndjson",
+    "stable_source_prefix_bytes": 7477578,
+    "source_size_at_read": 7477578,
+    "source_prefix_sha256": "7273cbaa9d68993b36e7c7bac09467043f4f0218c755c16759ebe4f543f18dad",
+    "frozen_sha256": "1189867d498472921231362f6bb3d2824dbec36cba51d6437aa21d012cc89a2a",
+    "freeze_bridge_ms": 2409574914.0785,
+    "selected_rows": 66,
+    "selection": "epoch1012 or1013, received_ms<=frozen recovery03 bridge_ms; original line bytes kept",
+    "source_map": [
+      {
+        "source_line": 62597,
+        "source_byte_offset": 7466619,
+        "epoch": 1012,
+        "received_ms": 2409210567.181833
+      },
+      {
+        "source_line": 62598,
+        "source_byte_offset": 7466921,
+        "epoch": 1012,
+        "received_ms": 2409210606.364083
+      },
+      {
+        "source_line": 62599,
+        "source_byte_offset": 7467001,
+        "epoch": 1012,
+        "received_ms": 2409210607.820375
+      },
+      {
+        "source_line": 62600,
+        "source_byte_offset": 7467305,
+        "epoch": 1012,
+        "received_ms": 2409210609.090875
+      },
+      {
+        "source_line": 62601,
+        "source_byte_offset": 7467609,
+        "epoch": 1012,
+        "received_ms": 2409210610.386541
+      },
+      {
+        "source_line": 62602,
+        "source_byte_offset": 7467913,
+        "epoch": 1012,
+        "received_ms": 2409210611.577541
+      },
+      {
+        "source_line": 62603,
+        "source_byte_offset": 7468217,
+        "epoch": 1012,
+        "received_ms": 2409210612.784625
+      },
+      {
+        "source_line": 62604,
+        "source_byte_offset": 7468521,
+        "epoch": 1012,
+        "received_ms": 2409210614.213916
+      },
+      {
+        "source_line": 62605,
+        "source_byte_offset": 7468825,
+        "epoch": 1012,
+        "received_ms": 2409210615.861333
+      },
+      {
+        "source_line": 62606,
+        "source_byte_offset": 7469413,
+        "epoch": 1012,
+        "received_ms": 2409210617.083958
+      },
+      {
+        "source_line": 62607,
+        "source_byte_offset": 7470118,
+        "epoch": 1012,
+        "received_ms": 2409210618.094791
+      },
+      {
+        "source_line": 62608,
+        "source_byte_offset": 7470204,
+        "epoch": 1012,
+        "received_ms": 2409210618.094791
+      },
+      {
+        "source_line": 62609,
+        "source_byte_offset": 7470272,
+        "epoch": 1012,
+        "received_ms": 2409210619.197791
+      },
+      {
+        "source_line": 62610,
+        "source_byte_offset": 7470378,
+        "epoch": 1012,
+        "received_ms": 2409210642.312208
+      },
+      {
+        "source_line": 62611,
+        "source_byte_offset": 7470472,
+        "epoch": 1012,
+        "received_ms": 2409210658.984666
+      },
+      {
+        "source_line": 62612,
+        "source_byte_offset": 7470566,
+        "epoch": 1012,
+        "received_ms": 2409210672.047208
+      },
+      {
+        "source_line": 62613,
+        "source_byte_offset": 7470660,
+        "epoch": 1012,
+        "received_ms": 2409210685.160458
+      },
+      {
+        "source_line": 62614,
+        "source_byte_offset": 7470754,
+        "epoch": 1012,
+        "received_ms": 2409314911.366583
+      },
+      {
+        "source_line": 62615,
+        "source_byte_offset": 7470834,
+        "epoch": 1012,
+        "received_ms": 2409315318.657416
+      },
+      {
+        "source_line": 62616,
+        "source_byte_offset": 7470928,
+        "epoch": 1012,
+        "received_ms": 2409315359.3375
+      },
+      {
+        "source_line": 62617,
+        "source_byte_offset": 7471020,
+        "epoch": 1012,
+        "received_ms": 2409315387.739125
+      },
+      {
+        "source_line": 62618,
+        "source_byte_offset": 7471114,
+        "epoch": 1012,
+        "received_ms": 2409315415.477666
+      },
+      {
+        "source_line": 62619,
+        "source_byte_offset": 7471208,
+        "epoch": 1012,
+        "received_ms": 2409315428.579208
+      },
+      {
+        "source_line": 62620,
+        "source_byte_offset": 7471276,
+        "epoch": 1012,
+        "received_ms": 2409315751.158
+      },
+      {
+        "source_line": 62621,
+        "source_byte_offset": 7471341,
+        "epoch": 1012,
+        "received_ms": 2409315753.234333
+      },
+      {
+        "source_line": 62622,
+        "source_byte_offset": 7471435,
+        "epoch": 1012,
+        "received_ms": 2409315766.340041
+      },
+      {
+        "source_line": 62623,
+        "source_byte_offset": 7471503,
+        "epoch": 1012,
+        "received_ms": 2409315768.328875
+      },
+      {
+        "source_line": 62624,
+        "source_byte_offset": 7471571,
+        "epoch": 1012,
+        "received_ms": 2409315769.874041
+      },
+      {
+        "source_line": 62625,
+        "source_byte_offset": 7471639,
+        "epoch": 1012,
+        "received_ms": 2409352984.8025
+      },
+      {
+        "source_line": 62626,
+        "source_byte_offset": 7471717,
+        "epoch": 1012,
+        "received_ms": 2409353355.675875
+      },
+      {
+        "source_line": 62627,
+        "source_byte_offset": 7471811,
+        "epoch": 1012,
+        "received_ms": 2409353383.918125
+      },
+      {
+        "source_line": 62628,
+        "source_byte_offset": 7471905,
+        "epoch": 1012,
+        "received_ms": 2409353416.511916
+      },
+      {
+        "source_line": 62629,
+        "source_byte_offset": 7471999,
+        "epoch": 1012,
+        "received_ms": 2409353438.130583
+      },
+      {
+        "source_line": 62630,
+        "source_byte_offset": 7472067,
+        "epoch": 1012,
+        "received_ms": 2409354957.266125
+      },
+      {
+        "source_line": 62631,
+        "source_byte_offset": 7472135,
+        "epoch": 1012,
+        "received_ms": 2409354959.400666
+      },
+      {
+        "source_line": 62632,
+        "source_byte_offset": 7472203,
+        "epoch": 1012,
+        "received_ms": 2409375360.954458
+      },
+      {
+        "source_line": 62633,
+        "source_byte_offset": 7472283,
+        "epoch": 1012,
+        "received_ms": 2409375955.711
+      },
+      {
+        "source_line": 62634,
+        "source_byte_offset": 7472374,
+        "epoch": 1012,
+        "received_ms": 2409375969.645708
+      },
+      {
+        "source_line": 62635,
+        "source_byte_offset": 7472468,
+        "epoch": 1012,
+        "received_ms": 2409375983.38375
+      },
+      {
+        "source_line": 62636,
+        "source_byte_offset": 7472561,
+        "epoch": 1012,
+        "received_ms": 2409375996.973083
+      },
+      {
+        "source_line": 62637,
+        "source_byte_offset": 7472629,
+        "epoch": 1012,
+        "received_ms": 2409504008.514166
+      },
+      {
+        "source_line": 62638,
+        "source_byte_offset": 7472697,
+        "epoch": 1012,
+        "received_ms": 2409504010.397375
+      },
+      {
+        "source_line": 62639,
+        "source_byte_offset": 7472789,
+        "epoch": 1013,
+        "received_ms": 2409557531.662125
+      },
+      {
+        "source_line": 62640,
+        "source_byte_offset": 7473091,
+        "epoch": 1013,
+        "received_ms": 2409557571.547
+      },
+      {
+        "source_line": 62641,
+        "source_byte_offset": 7473168,
+        "epoch": 1013,
+        "received_ms": 2409557572.707208
+      },
+      {
+        "source_line": 62642,
+        "source_byte_offset": 7473472,
+        "epoch": 1013,
+        "received_ms": 2409557574.075791
+      },
+      {
+        "source_line": 62643,
+        "source_byte_offset": 7473776,
+        "epoch": 1013,
+        "received_ms": 2409557575.615125
+      },
+      {
+        "source_line": 62644,
+        "source_byte_offset": 7474080,
+        "epoch": 1013,
+        "received_ms": 2409557576.896708
+      },
+      {
+        "source_line": 62645,
+        "source_byte_offset": 7474384,
+        "epoch": 1013,
+        "received_ms": 2409557578.302833
+      },
+      {
+        "source_line": 62646,
+        "source_byte_offset": 7474688,
+        "epoch": 1013,
+        "received_ms": 2409557579.591041
+      },
+      {
+        "source_line": 62647,
+        "source_byte_offset": 7474992,
+        "epoch": 1013,
+        "received_ms": 2409557580.838916
+      },
+      {
+        "source_line": 62648,
+        "source_byte_offset": 7475580,
+        "epoch": 1013,
+        "received_ms": 2409557582.404375
+      },
+      {
+        "source_line": 62649,
+        "source_byte_offset": 7476285,
+        "epoch": 1013,
+        "received_ms": 2409557583.836916
+      },
+      {
+        "source_line": 62650,
+        "source_byte_offset": 7476371,
+        "epoch": 1013,
+        "received_ms": 2409557583.836916
+      },
+      {
+        "source_line": 62651,
+        "source_byte_offset": 7476439,
+        "epoch": 1013,
+        "received_ms": 2409557585.122416
+      },
+      {
+        "source_line": 62652,
+        "source_byte_offset": 7476545,
+        "epoch": 1013,
+        "received_ms": 2409557620.488791
+      },
+      {
+        "source_line": 62653,
+        "source_byte_offset": 7476639,
+        "epoch": 1013,
+        "received_ms": 2409557633.886375
+      },
+      {
+        "source_line": 62654,
+        "source_byte_offset": 7476733,
+        "epoch": 1013,
+        "received_ms": 2409557647.14325
+      },
+      {
+        "source_line": 62655,
+        "source_byte_offset": 7476826,
+        "epoch": 1013,
+        "received_ms": 2409557660.045125
+      },
+      {
+        "source_line": 62656,
+        "source_byte_offset": 7476920,
+        "epoch": 1013,
+        "received_ms": 2409557673.043083
+      },
+      {
+        "source_line": 62657,
+        "source_byte_offset": 7477014,
+        "epoch": 1013,
+        "received_ms": 2409557686.283708
+      },
+      {
+        "source_line": 62658,
+        "source_byte_offset": 7477108,
+        "epoch": 1013,
+        "received_ms": 2409557699.462958
+      },
+      {
+        "source_line": 62659,
+        "source_byte_offset": 7477202,
+        "epoch": 1013,
+        "received_ms": 2409557712.610708
+      },
+      {
+        "source_line": 62660,
+        "source_byte_offset": 7477296,
+        "epoch": 1013,
+        "received_ms": 2409557725.647791
+      },
+      {
+        "source_line": 62661,
+        "source_byte_offset": 7477390,
+        "epoch": 1013,
+        "received_ms": 2409557739.148708
+      },
+      {
+        "source_line": 62662,
+        "source_byte_offset": 7477484,
+        "epoch": 1013,
+        "received_ms": 2409557752.351333
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "parent": "dc76bb03ede68194e3214c81d0f00056d941a339",
+  "source_sha256": {
+    "web/world-player.js": "8f28f50418ededbe34faf7a635e2520e32c4d8bba5a333aeb21f8cf5749280d1",
+    "web/index.html": "15be6572eec1e7f93504fdfcfe33946244996e40cf98abc44289cb0db31d2f94",
+    "web/daily-route.js": "3dc9502470ff92071ad77a7f5ece2836d8090d60de6f498a7613b63be67b9f4f",
+    "tests/js/test_daily_walk.js": "be9f4cca8546f653f48652a3dbdf14c5ce0cc41ec3a2b7355f30458d660f81fd",
+    "tests/js/test_daily_route.js": "4f129def0378592d5452011c115588967cc3c86e4a21e59187f7876f3bc77125",
+    "tests/js/test_party_navigation.js": "0beb0739854f19052723fa8d7ccc63f35e5ba4ccc5471e4d6db9c9f551b72f0a"
+  },
+  "scope": "Final root UI integration; agent preintegration fingerprints remain immutable",
+  "checks": {
+    "node_check_world_player": 0,
+    "daily_walk_final": 0,
+    "party_navigation": 0,
+    "daily_route": 0,
+    "movement_unknown": 0
+  },
+  "original_failure": "supply-integration04-fixture-failure.log",
+  "real_service_acceptance": "pending"
+}

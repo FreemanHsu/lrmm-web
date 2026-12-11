@@ -2,15 +2,25 @@
 // Production shared walker; synthetic transport only, never contacts a service.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const source=fs.readFileSync('web/world-player.js','utf8');
-const code=source.slice(source.indexOf('async function walkBoundedDestination('),source.indexOf('async function travelToTeleporter('));
-function fixture(tick=()=>{}){
- let time=0,sends=0,progress='reached';
- const ctx={live:{ready:true,epoch:1,pending:new Set()},liveWorld:{},travelGeneration:0,sim:{player:{cell:{x:1,y:1},action:0,route:[],segment:null},pets:[]},activePartyMove:null,
-  requireRewardIdle(){},performance:{now:()=>time},setTimeout(fn){time+=100;tick(ctx);fn()},moveProgress:()=>progress,
+const code=source.slice(source.indexOf('const WALK_FRAME_LIMIT_MS='),source.indexOf('async function travelToTeleporter('));
+function fixture(tick=()=>{},manual=false){
+ let time=0,sends=0,progress='reached';const timers=[];
+ const ctx={document:{hidden:false},window:{},live:{ready:true,epoch:1,pending:new Set()},liveWorld:{},travelGeneration:0,sim:{player:{cell:{x:1,y:1},action:0,route:[],segment:null},pets:[]},activePartyMove:null,
+  requireRewardIdle(){},performance:{now:()=>time},setTimeout(fn){if(manual){timers.push(fn);return}time+=100;ctx.recordWalkFrame();tick(ctx);fn()},moveProgress:()=>progress,
   command(goal,options,selection,validate){const p={status:'ok',actors:[{slot:0,target:[goal.x,goal.y]}]};if(validate&&!validate(p))return {status:'invalidated'};sends++;ctx.activePartyMove={id:sends};return p}};
- vm.createContext(ctx);vm.runInContext(code,ctx);
- return {ctx,run:o=>ctx.walkBoundedDestination({chooseNext:()=>({status:'ok',goal:{x:2,y:2}}),arrived:()=>false,...o}),get sends(){return sends},set progress(v){progress=v}};
+ vm.createContext(ctx);vm.runInContext(code,ctx);ctx.recordWalkFrame();
+ return {ctx,timers,run:o=>ctx.walkBoundedDestination({chooseNext:()=>({status:'ok',goal:{x:2,y:2}}),arrived:()=>false,...o}),get sends(){return sends},get time(){return time},set progress(v){progress=v},advance(ms){time+=ms},frame(){ctx.recordWalkFrame()},visibility(hidden){ctx.document.hidden=hidden;ctx.walkVisibilityChanged()},wake(){assert.ok(timers.length,'a real walker timer is pending');timers.shift()()}};
 }
+const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve()};
+function uiFixture(){
+ const x=fixture(()=>{},true),nodes=new Map();
+ const el=id=>{if(!nodes.has(id))nodes.set(id,{textContent:'',value:'003'});return nodes.get(id)};
+ Object.assign(x.ctx,{el,nav:{},data:{map:'057',label:'起点'},worlds:{'003':{label:'出口'}},N:{same:(a,b)=>a.x===b.x&&a.y===b.y},followCamera:false,talkToTeleporter:async()=>{x.talks++}});
+ x.talks=0;x.ctx.live.collision={current:{}};x.ctx.window.DailyRoute={edge:()=>({to:'003'}),arrived:()=>false,plan:()=>({status:'ok',goal:{x:2,y:2}}),valid:()=>true};
+ vm.runInContext(source.slice(source.indexOf('async function travelToTeleporter('),source.indexOf("el('live-delay').onchange=")),x.ctx);
+ return Object.assign(x,{node:el});
+}
+let schedulingGroups=0;async function scheduling(name,run){await run();schedulingGroups++;console.log('PASS '+name)}
 (async()=>{
  let x=fixture();await assert.rejects(x.run({chooseNext:()=>({status:'no-route'})}),/未发送/);assert.equal(x.sends,0);
  x=fixture();await assert.rejects(x.run({guard:()=>false}),/状态变化/);assert.equal(x.sends,0);
@@ -32,4 +42,67 @@ function fixture(tick=()=>{}){
  x.ctx.live.movingPost=null;assert.equal(x.ctx.dailyIdle(true),false,'unknown after HTTP completion cannot continue');
  x.ctx.live.movementUncertain=null;assert.equal(x.ctx.dailyIdle(),true);
  console.log('Daily shared walk: 13 walker and movement reservation refusal/cancel/timeout/map-change/budget cases passed; no service traffic.');
+ await scheduling('hidden and missing fresh rendered frame refuse before dispatch',async()=>{
+  const x=fixture();x.visibility(true);await assert.rejects(x.run({}),/页面已隐藏.*后续移动计划已取消/);assert.equal(x.sends,0);
+  x.visibility(false);await assert.rejects(x.run({}),/画面更新中断/);assert.equal(x.sends,0);
+  x.frame();assert.equal(await x.run({arrived:()=>true}),'arrived');assert.equal(x.sends,0);
+ });
+ await scheduling('hidden cancellation preserves sent segment, HTTP reservation, ACK wait and unknown marker',async()=>{
+  const x=fixture(()=>{},true),notes=[];x.progress='pending';const running=x.run({onCancel:s=>notes.push(s)}),failed=assert.rejects(running,/页面已隐藏/);
+  const movement=x.ctx.activePartyMove,post={epoch:1},unknown={epoch:1},route=[{x:2,y:2}],segment=route[0];
+  x.ctx.live.pending.add(0);x.ctx.live.movingPost=post;x.ctx.live.movementUncertain=unknown;Object.assign(x.ctx.sim.player,{route,segment,action:1});
+  const token=x.ctx.travelGeneration;x.visibility(true);assert.equal(notes.length,1);assert.match(notes[0],/已发送的移动段仍由服务器完成/);
+  assert.equal(x.ctx.activePartyMove,movement);assert.equal(x.ctx.travelGeneration,token);assert.equal(x.ctx.live.movingPost,post);assert.equal(x.ctx.live.movementUncertain,unknown);assert.deepEqual([...x.ctx.live.pending],[0]);assert.equal(x.ctx.sim.player.route,route);assert.equal(x.ctx.sim.player.segment,segment);
+  x.visibility(false);x.frame();x.progress='reached';x.wake();await failed;assert.equal(x.sends,1);assert.equal(x.ctx.live.movementUncertain,unknown);assert.equal(x.ctx.live.movingPost,post);assert.deepEqual([...x.ctx.live.pending],[0]);
+ });
+ for(const order of ['timer-first','raf-first'])await scheduling(order+' long rendering interruption cancels even when ACK and projection finish',async()=>{
+  const x=fixture(()=>{},true),notes=[];x.progress='moving';const running=x.run({onCancel:s=>notes.push(s)}),failed=assert.rejects(running,/画面更新中断/);
+  x.advance(16000);x.progress='reached';if(order==='raf-first'){x.frame();assert.equal(notes.length,1)}x.wake();await failed;
+  if(order==='timer-first')x.frame();assert.equal(notes.length,1);assert.equal(x.sends,1);assert.equal(x.timers.length,0);
+  x.visibility(false);x.advance(100);x.frame();await flush();assert.equal(x.sends,1,'visibility/frame recovery cannot resume the old plan');
+ });
+ await scheduling('long planning work is refused at the actual command validation boundary',async()=>{
+  const x=fixture(),original=x.ctx.command;x.ctx.command=(...args)=>{x.advance(1001);return original(...args)};
+  await assert.rejects(x.run({}),/画面更新中断/);assert.equal(x.sends,0);
+ });
+ await scheduling('normal frames preserve the original 15 second ACK timeout',async()=>{
+  const x=fixture();x.progress='pending';await assert.rejects(x.run({}),/结果超时.*不会重发/);assert.equal(x.time,15100);assert.equal(x.sends,1);
+ });
+ await scheduling('town supply arrival does not dispatch movement or open a historical NPC',async()=>{
+  const x=uiFixture();x.ctx.window.DailyRoute.edge=()=>({from:'057',to:'057',kind:'supply'});x.ctx.window.DailyRoute.arrived=()=>true;
+  x.ctx.window.DailyRoute.plan=()=>{throw Error('already arrived must not plan another segment')};
+  await x.ctx.startDailyRoute();assert.equal(x.sends,0);assert.equal(x.talks,0);assert.match(x.node('daily-route-status').textContent,/已到补给点附近.*当前可见/);assert.equal(x.node('daily-route-start').textContent,'步行到补给点');
+ });
+ await scheduling('daily UI shows cancellation immediately and visible recovery never resumes it',async()=>{
+  const x=uiFixture();x.progress='moving';const running=x.ctx.startDailyRoute();assert.equal(x.sends,1);
+  x.visibility(true);assert.match(x.node('daily-route-status').textContent,/页面已隐藏.*后续移动计划已取消/);
+  x.visibility(false);x.frame();x.progress='reached';x.wake();await running;assert.equal(x.sends,1);assert.equal(x.node('daily-route-start').disabled,false);assert.match(x.node('daily-route-status').textContent,/页面已隐藏/);
+ });
+ await scheduling('old daily promise cannot clear a newer lifecycle or overwrite its status',async()=>{
+  const x=uiFixture();x.progress='moving';const old=x.ctx.startDailyRoute();x.visibility(true);x.node('daily-route-stop').onclick();x.visibility(false);x.frame();
+  const current=x.ctx.startDailyRoute();assert.equal(x.sends,2);const text=x.node('daily-route-status').textContent;
+  x.wake();await old;assert.equal(x.node('daily-route-status').textContent,text);assert.equal(x.node('daily-route-start').disabled,true);
+  x.visibility(true);assert.match(x.node('daily-route-status').textContent,/页面已隐藏/);x.wake();await current;assert.equal(x.sends,2);
+ });
+ await scheduling('legacy travel cancels before NPC dialogue, including a hidden return after local arrival',async()=>{
+  const x=uiFixture();x.progress='moving';const old=x.ctx.travelToTeleporter(),failed=assert.rejects(old,/页面已隐藏/);
+  x.ctx.sim.player.cell={x:157,y:101};x.progress='reached';x.visibility(true);x.visibility(false);x.frame();x.wake();await failed;assert.equal(x.talks,0);assert.equal(x.sends,1);
+  const y=uiFixture();y.ctx.sim.player.cell={x:157,y:101};const completed=y.ctx.travelToTeleporter(),cancelled=assert.rejects(completed,/后续移动计划已取消/);
+  y.visibility(true);y.visibility(false);y.frame();await cancelled;assert.equal(y.talks,0);assert.equal(y.sends,0);
+  const z=uiFixture();z.ctx.sim.player.cell={x:157,y:101};await z.ctx.travelToTeleporter();assert.equal(z.talks,1,'normal visible arrival still opens the original NPC dialogue');assert.equal(z.sends,0);
+ });
+ await scheduling('legacy old promise cannot overwrite the new travel status',async()=>{
+  const x=uiFixture();x.progress='moving';const old=x.ctx.travelToTeleporter(),failed=assert.rejects(old,/已停止/);
+  const current=x.ctx.travelToTeleporter(),cancelled=assert.rejects(current,/页面已隐藏/);const text=x.node('travel-status').textContent;
+  x.wake();await failed;assert.equal(x.node('travel-status').textContent,text);x.visibility(true);x.wake();await cancelled;assert.equal(x.talks,0);assert.equal(x.sends,2);
+ });
+ await scheduling('production lifecycle wiring and RTT label retain animation and transport semantics',async()=>{
+  assert.match(source,/visibilitychange',\(\)=>\{walkVisibilityChanged\(\);last=null;accumulator=0\}/);
+  assert.match(source,/render\(\);recordWalkFrame\(\);requestAnimationFrame\(loop\)/);
+  assert.match(source,/accumulator\+=Math\.min\(time-last,200\)/);
+  const line=source.split('\n').find(l=>l.includes('最近一次画面追赶事件'));
+  let text;vm.runInNewContext(line,{liveMode:true,live:{ready:true,metrics:[{rtt_ms:50.2}],pending:new Set()},sim:{catchupEvents:[{lateMs:12084,budget:32,base:4}]},networkStatus:s=>text=s});
+  assert.match(text,/RTT 50.2 ms/);assert.match(text,/最近一次画面追赶事件：落后 12084 ms/);
+ });
+ console.log(`Daily navigation lifecycle: ${schedulingGroups} synthetic scheduling/UI groups passed; no HTTP, browser or service traffic.`);
 })().catch(e=>{console.error(e);process.exitCode=1});

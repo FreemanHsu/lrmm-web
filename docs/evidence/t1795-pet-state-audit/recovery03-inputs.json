@@ -1,0 +1,21 @@
+{
+  "docs/evidence/t1795-pet-state-audit/recovery03-frozen/bag-move03-state.json": "e9512e2607ca504641f66be11518c3f78fdc49a6c164af0c19fccc793ccf7024",
+  "docs/evidence/t1795-pet-state-audit/recovery03-frozen/town-path-refusal03-state.json": "11da19510c08336032077a813f559f07a1b3fc4417086596739d6ba1701ecd95",
+  "docs/evidence/t1795-pet-state-audit/recovery03-frozen/recovery03-state.json": "356c852c9d5811f7ea5b63b64ff7382651e4deb85613e5654aa3a59c92188425",
+  "docs/evidence/t1795-pet-state-audit/recovery03-frozen/transition-1012-1013.ndjson": "1189867d498472921231362f6bb3d2824dbec36cba51d6437aa21d012cc89a2a",
+  "docs/evidence/t1795-pet-state-audit/recovery03-frozen/recovery03-packets.ndjson": "a819bfb95aa0d34f3e024c9eacb6aa66ac9ead274e4994ce273c4d9849ae1e3a",
+  "docs/evidence/t1795-pet-state-audit/recovery03-frozen/bag-move03-packets.ndjson": "5f4192ae1ff1eac0970b2482874843b23eb38fa6b68c4baee3fa488ec14bd1e2",
+  "docs/evidence/t1795-pet-state-audit/recovery03-frozen/manifest.json": "dbb593ef6f49e4442660db4a713f4e38b63cbde55863f1818aa67e15ff7aba6a",
+  "gateway/entry.py": "9e973597e7f2e2f71f28f4d9eda0bc5c81fb5d0aacc16419398f1939788403e6",
+  "gateway/protocol.py": "d020533e47da6110ae1c55d3c4aa90332973c480972efad1176c4682ae591135",
+  "gateway/gameplay.py": "35bb4291ac4787cbcac597645d9c6774b8f0654426875a04b05236395acc15fe",
+  "gateway/inventory_ops.py": "f504f5e244d982349b1ec927a3533646aa64796061da16b64e6c37848f3066ea",
+  "gateway/pet_view.py": "297befd82e9890784e37b922d834a125a032b6cda053116250f501e89040a83c",
+  "gateway/pet_lifecycle.py": "e19432c35481b96d1235e93c54969a136fb76f1d5d8c9fad4b99ffbb3f3b779e",
+  "gateway/owner_pet_session.py": "f4a01568dddc73c7f1943ef7b565a100a7cea9fa594fd0e21b873da30e7ca2cb",
+  "gateway/skills.py": "c5f01b4480c3c4b9a7cad0ae8605f318c5ea268ac06a6bc7712bb34ef5ca7955",
+  "gateway/quest_state.py": "56b7879ed17222fe3e87caa91fc8871c95a800194c94b21cff06a01e8226c866",
+  "gateway/pet_synthesis_technique.py": "0772e311e460f492993fa70ab5037eee3c83ef16db091a7f6506b43cc761e918",
+  "gateway/standalone.py": "58ecf0fe567f82ad5878d0e072e7890a8be9452164845367db9641fd15dbfdc6",
+  "gateway/cipher-table.json": "6518eedc5346ad3f3bd07fe051a7235e63a5a18888cec212fb1b2fb071927792"
+}

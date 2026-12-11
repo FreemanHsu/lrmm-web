@@ -1,0 +1,1435 @@
+{
+  "status": "1012_bag_move_and1013_recovery_selected_assets_verified",
+  "baseline_declared": "dc76bb03",
+  "inputs": {
+    "docs/evidence/t1795-pet-state-audit/recovery03-frozen/bag-move03-state.json": "e9512e2607ca504641f66be11518c3f78fdc49a6c164af0c19fccc793ccf7024",
+    "docs/evidence/t1795-pet-state-audit/recovery03-frozen/town-path-refusal03-state.json": "11da19510c08336032077a813f559f07a1b3fc4417086596739d6ba1701ecd95",
+    "docs/evidence/t1795-pet-state-audit/recovery03-frozen/recovery03-state.json": "356c852c9d5811f7ea5b63b64ff7382651e4deb85613e5654aa3a59c92188425",
+    "docs/evidence/t1795-pet-state-audit/recovery03-frozen/transition-1012-1013.ndjson": "1189867d498472921231362f6bb3d2824dbec36cba51d6437aa21d012cc89a2a",
+    "docs/evidence/t1795-pet-state-audit/recovery03-frozen/recovery03-packets.ndjson": "a819bfb95aa0d34f3e024c9eacb6aa66ac9ead274e4994ce273c4d9849ae1e3a",
+    "docs/evidence/t1795-pet-state-audit/recovery03-frozen/bag-move03-packets.ndjson": "5f4192ae1ff1eac0970b2482874843b23eb38fa6b68c4baee3fa488ec14bd1e2",
+    "docs/evidence/t1795-pet-state-audit/recovery03-frozen/manifest.json": "dbb593ef6f49e4442660db4a713f4e38b63cbde55863f1818aa67e15ff7aba6a",
+    "gateway/entry.py": "9e973597e7f2e2f71f28f4d9eda0bc5c81fb5d0aacc16419398f1939788403e6",
+    "gateway/protocol.py": "d020533e47da6110ae1c55d3c4aa90332973c480972efad1176c4682ae591135",
+    "gateway/gameplay.py": "35bb4291ac4787cbcac597645d9c6774b8f0654426875a04b05236395acc15fe",
+    "gateway/inventory_ops.py": "f504f5e244d982349b1ec927a3533646aa64796061da16b64e6c37848f3066ea",
+    "gateway/pet_view.py": "297befd82e9890784e37b922d834a125a032b6cda053116250f501e89040a83c",
+    "gateway/pet_lifecycle.py": "e19432c35481b96d1235e93c54969a136fb76f1d5d8c9fad4b99ffbb3f3b779e",
+    "gateway/owner_pet_session.py": "f4a01568dddc73c7f1943ef7b565a100a7cea9fa594fd0e21b873da30e7ca2cb",
+    "gateway/skills.py": "c5f01b4480c3c4b9a7cad0ae8605f318c5ea268ac06a6bc7712bb34ef5ca7955",
+    "gateway/quest_state.py": "56b7879ed17222fe3e87caa91fc8871c95a800194c94b21cff06a01e8226c866",
+    "gateway/pet_synthesis_technique.py": "0772e311e460f492993fa70ab5037eee3c83ef16db091a7f6506b43cc761e918",
+    "gateway/standalone.py": "58ecf0fe567f82ad5878d0e072e7890a8be9452164845367db9641fd15dbfdc6",
+    "gateway/cipher-table.json": "6518eedc5346ad3f3bd07fe051a7235e63a5a18888cec212fb1b2fb071927792"
+  },
+  "frozen_transition_meta": {
+    "frozen": "docs/evidence/t1795-pet-state-audit/recovery03-frozen/transition-1012-1013.ndjson",
+    "stable_source_prefix_bytes": 7477578,
+    "source_size_at_read": 7477578,
+    "source_prefix_sha256": "7273cbaa9d68993b36e7c7bac09467043f4f0218c755c16759ebe4f543f18dad",
+    "frozen_sha256": "1189867d498472921231362f6bb3d2824dbec36cba51d6437aa21d012cc89a2a",
+    "freeze_bridge_ms": 2409574914.0785,
+    "selected_rows": 66,
+    "selection": "epoch1012 or1013, received_ms<=frozen recovery03 bridge_ms; original line bytes kept",
+    "source_map": [
+      {
+        "source_line": 62597,
+        "source_byte_offset": 7466619,
+        "epoch": 1012,
+        "received_ms": 2409210567.181833
+      },
+      {
+        "source_line": 62598,
+        "source_byte_offset": 7466921,
+        "epoch": 1012,
+        "received_ms": 2409210606.364083
+      },
+      {
+        "source_line": 62599,
+        "source_byte_offset": 7467001,
+        "epoch": 1012,
+        "received_ms": 2409210607.820375
+      },
+      {
+        "source_line": 62600,
+        "source_byte_offset": 7467305,
+        "epoch": 1012,
+        "received_ms": 2409210609.090875
+      },
+      {
+        "source_line": 62601,
+        "source_byte_offset": 7467609,
+        "epoch": 1012,
+        "received_ms": 2409210610.386541
+      },
+      {
+        "source_line": 62602,
+        "source_byte_offset": 7467913,
+        "epoch": 1012,
+        "received_ms": 2409210611.577541
+      },
+      {
+        "source_line": 62603,
+        "source_byte_offset": 7468217,
+        "epoch": 1012,
+        "received_ms": 2409210612.784625
+      },
+      {
+        "source_line": 62604,
+        "source_byte_offset": 7468521,
+        "epoch": 1012,
+        "received_ms": 2409210614.213916
+      },
+      {
+        "source_line": 62605,
+        "source_byte_offset": 7468825,
+        "epoch": 1012,
+        "received_ms": 2409210615.861333
+      },
+      {
+        "source_line": 62606,
+        "source_byte_offset": 7469413,
+        "epoch": 1012,
+        "received_ms": 2409210617.083958
+      },
+      {
+        "source_line": 62607,
+        "source_byte_offset": 7470118,
+        "epoch": 1012,
+        "received_ms": 2409210618.094791
+      },
+      {
+        "source_line": 62608,
+        "source_byte_offset": 7470204,
+        "epoch": 1012,
+        "received_ms": 2409210618.094791
+      },
+      {
+        "source_line": 62609,
+        "source_byte_offset": 7470272,
+        "epoch": 1012,
+        "received_ms": 2409210619.197791
+      },
+      {
+        "source_line": 62610,
+        "source_byte_offset": 7470378,
+        "epoch": 1012,
+        "received_ms": 2409210642.312208
+      },
+      {
+        "source_line": 62611,
+        "source_byte_offset": 7470472,
+        "epoch": 1012,
+        "received_ms": 2409210658.984666
+      },
+      {
+        "source_line": 62612,
+        "source_byte_offset": 7470566,
+        "epoch": 1012,
+        "received_ms": 2409210672.047208
+      },
+      {
+        "source_line": 62613,
+        "source_byte_offset": 7470660,
+        "epoch": 1012,
+        "received_ms": 2409210685.160458
+      },
+      {
+        "source_line": 62614,
+        "source_byte_offset": 7470754,
+        "epoch": 1012,
+        "received_ms": 2409314911.366583
+      },
+      {
+        "source_line": 62615,
+        "source_byte_offset": 7470834,
+        "epoch": 1012,
+        "received_ms": 2409315318.657416
+      },
+      {
+        "source_line": 62616,
+        "source_byte_offset": 7470928,
+        "epoch": 1012,
+        "received_ms": 2409315359.3375
+      },
+      {
+        "source_line": 62617,
+        "source_byte_offset": 7471020,
+        "epoch": 1012,
+        "received_ms": 2409315387.739125
+      },
+      {
+        "source_line": 62618,
+        "source_byte_offset": 7471114,
+        "epoch": 1012,
+        "received_ms": 2409315415.477666
+      },
+      {
+        "source_line": 62619,
+        "source_byte_offset": 7471208,
+        "epoch": 1012,
+        "received_ms": 2409315428.579208
+      },
+      {
+        "source_line": 62620,
+        "source_byte_offset": 7471276,
+        "epoch": 1012,
+        "received_ms": 2409315751.158
+      },
+      {
+        "source_line": 62621,
+        "source_byte_offset": 7471341,
+        "epoch": 1012,
+        "received_ms": 2409315753.234333
+      },
+      {
+        "source_line": 62622,
+        "source_byte_offset": 7471435,
+        "epoch": 1012,
+        "received_ms": 2409315766.340041
+      },
+      {
+        "source_line": 62623,
+        "source_byte_offset": 7471503,
+        "epoch": 1012,
+        "received_ms": 2409315768.328875
+      },
+      {
+        "source_line": 62624,
+        "source_byte_offset": 7471571,
+        "epoch": 1012,
+        "received_ms": 2409315769.874041
+      },
+      {
+        "source_line": 62625,
+        "source_byte_offset": 7471639,
+        "epoch": 1012,
+        "received_ms": 2409352984.8025
+      },
+      {
+        "source_line": 62626,
+        "source_byte_offset": 7471717,
+        "epoch": 1012,
+        "received_ms": 2409353355.675875
+      },
+      {
+        "source_line": 62627,
+        "source_byte_offset": 7471811,
+        "epoch": 1012,
+        "received_ms": 2409353383.918125
+      },
+      {
+        "source_line": 62628,
+        "source_byte_offset": 7471905,
+        "epoch": 1012,
+        "received_ms": 2409353416.511916
+      },
+      {
+        "source_line": 62629,
+        "source_byte_offset": 7471999,
+        "epoch": 1012,
+        "received_ms": 2409353438.130583
+      },
+      {
+        "source_line": 62630,
+        "source_byte_offset": 7472067,
+        "epoch": 1012,
+        "received_ms": 2409354957.266125
+      },
+      {
+        "source_line": 62631,
+        "source_byte_offset": 7472135,
+        "epoch": 1012,
+        "received_ms": 2409354959.400666
+      },
+      {
+        "source_line": 62632,
+        "source_byte_offset": 7472203,
+        "epoch": 1012,
+        "received_ms": 2409375360.954458
+      },
+      {
+        "source_line": 62633,
+        "source_byte_offset": 7472283,
+        "epoch": 1012,
+        "received_ms": 2409375955.711
+      },
+      {
+        "source_line": 62634,
+        "source_byte_offset": 7472374,
+        "epoch": 1012,
+        "received_ms": 2409375969.645708
+      },
+      {
+        "source_line": 62635,
+        "source_byte_offset": 7472468,
+        "epoch": 1012,
+        "received_ms": 2409375983.38375
+      },
+      {
+        "source_line": 62636,
+        "source_byte_offset": 7472561,
+        "epoch": 1012,
+        "received_ms": 2409375996.973083
+      },
+      {
+        "source_line": 62637,
+        "source_byte_offset": 7472629,
+        "epoch": 1012,
+        "received_ms": 2409504008.514166
+      },
+      {
+        "source_line": 62638,
+        "source_byte_offset": 7472697,
+        "epoch": 1012,
+        "received_ms": 2409504010.397375
+      },
+      {
+        "source_line": 62639,
+        "source_byte_offset": 7472789,
+        "epoch": 1013,
+        "received_ms": 2409557531.662125
+      },
+      {
+        "source_line": 62640,
+        "source_byte_offset": 7473091,
+        "epoch": 1013,
+        "received_ms": 2409557571.547
+      },
+      {
+        "source_line": 62641,
+        "source_byte_offset": 7473168,
+        "epoch": 1013,
+        "received_ms": 2409557572.707208
+      },
+      {
+        "source_line": 62642,
+        "source_byte_offset": 7473472,
+        "epoch": 1013,
+        "received_ms": 2409557574.075791
+      },
+      {
+        "source_line": 62643,
+        "source_byte_offset": 7473776,
+        "epoch": 1013,
+        "received_ms": 2409557575.615125
+      },
+      {
+        "source_line": 62644,
+        "source_byte_offset": 7474080,
+        "epoch": 1013,
+        "received_ms": 2409557576.896708
+      },
+      {
+        "source_line": 62645,
+        "source_byte_offset": 7474384,
+        "epoch": 1013,
+        "received_ms": 2409557578.302833
+      },
+      {
+        "source_line": 62646,
+        "source_byte_offset": 7474688,
+        "epoch": 1013,
+        "received_ms": 2409557579.591041
+      },
+      {
+        "source_line": 62647,
+        "source_byte_offset": 7474992,
+        "epoch": 1013,
+        "received_ms": 2409557580.838916
+      },
+      {
+        "source_line": 62648,
+        "source_byte_offset": 7475580,
+        "epoch": 1013,
+        "received_ms": 2409557582.404375
+      },
+      {
+        "source_line": 62649,
+        "source_byte_offset": 7476285,
+        "epoch": 1013,
+        "received_ms": 2409557583.836916
+      },
+      {
+        "source_line": 62650,
+        "source_byte_offset": 7476371,
+        "epoch": 1013,
+        "received_ms": 2409557583.836916
+      },
+      {
+        "source_line": 62651,
+        "source_byte_offset": 7476439,
+        "epoch": 1013,
+        "received_ms": 2409557585.122416
+      },
+      {
+        "source_line": 62652,
+        "source_byte_offset": 7476545,
+        "epoch": 1013,
+        "received_ms": 2409557620.488791
+      },
+      {
+        "source_line": 62653,
+        "source_byte_offset": 7476639,
+        "epoch": 1013,
+        "received_ms": 2409557633.886375
+      },
+      {
+        "source_line": 62654,
+        "source_byte_offset": 7476733,
+        "epoch": 1013,
+        "received_ms": 2409557647.14325
+      },
+      {
+        "source_line": 62655,
+        "source_byte_offset": 7476826,
+        "epoch": 1013,
+        "received_ms": 2409557660.045125
+      },
+      {
+        "source_line": 62656,
+        "source_byte_offset": 7476920,
+        "epoch": 1013,
+        "received_ms": 2409557673.043083
+      },
+      {
+        "source_line": 62657,
+        "source_byte_offset": 7477014,
+        "epoch": 1013,
+        "received_ms": 2409557686.283708
+      },
+      {
+        "source_line": 62658,
+        "source_byte_offset": 7477108,
+        "epoch": 1013,
+        "received_ms": 2409557699.462958
+      },
+      {
+        "source_line": 62659,
+        "source_byte_offset": 7477202,
+        "epoch": 1013,
+        "received_ms": 2409557712.610708
+      },
+      {
+        "source_line": 62660,
+        "source_byte_offset": 7477296,
+        "epoch": 1013,
+        "received_ms": 2409557725.647791
+      },
+      {
+        "source_line": 62661,
+        "source_byte_offset": 7477390,
+        "epoch": 1013,
+        "received_ms": 2409557739.148708
+      },
+      {
+        "source_line": 62662,
+        "source_byte_offset": 7477484,
+        "epoch": 1013,
+        "received_ms": 2409557752.351333
+      }
+    ]
+  },
+  "snapshot_proofs": {
+    "town-path-refusal03": {
+      "epoch": 1012,
+      "raw_prefix_rows": 40,
+      "logical_rows": 39,
+      "dual46": [
+        [
+          11,
+          12
+        ]
+      ],
+      "raw66_line": 1,
+      "raw68_line": 9,
+      "owner": {
+        "entity_id": 22,
+        "name": "1707120702",
+        "type": 0,
+        "cell": [
+          176,
+          89
+        ],
+        "level": 22,
+        "gold": 20941575,
+        "experience": "103639",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "free_points": 84,
+        "nickname": 1,
+        "budget": 4,
+        "stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          79,
+          15,
+          79,
+          15
+        ],
+        "color": 22176,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": [],
+        "hp": 79,
+        "max_hp": 79
+      },
+      "pet_records": [
+        {
+          "key": "1:0",
+          "line": 3,
+          "record_hex": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800786365020001000000000000000000000000000000000000",
+          "stats": [
+            0,
+            23,
+            27,
+            30,
+            23,
+            4,
+            4,
+            4,
+            12,
+            11,
+            6,
+            26,
+            116,
+            33
+          ],
+          "level": 16,
+          "experience": "23569"
+        },
+        {
+          "key": "1:1",
+          "line": 4,
+          "record_hex": "0101d000b1e4d2ecb0eeb5cf000000000000000000000000000000000000000000290016006db3010000000000e08f010000000000a8f00100000000000300001e0012002a00340005000500060012000e00d3003e00d3003e000400d2dab3b0786365020000000000000000000000000000000000000000",
+          "stats": [
+            0,
+            30,
+            18,
+            42,
+            52,
+            5,
+            5,
+            6,
+            18,
+            14,
+            211,
+            62,
+            211,
+            62
+          ],
+          "level": 22,
+          "experience": "111469"
+        },
+        {
+          "key": "1:2",
+          "line": 5,
+          "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0786365020000000000000000000000000000000000000000",
+          "stats": [
+            0,
+            23,
+            12,
+            36,
+            25,
+            4,
+            4,
+            4,
+            12,
+            24,
+            121,
+            35,
+            121,
+            35
+          ],
+          "level": 16,
+          "experience": "23569"
+        },
+        {
+          "key": "1:3",
+          "line": 6,
+          "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0786365020000000000000000000000000000000000000000",
+          "stats": [
+            0,
+            60,
+            28,
+            96,
+            64,
+            8,
+            8,
+            9,
+            36,
+            54,
+            606,
+            74,
+            606,
+            74
+          ],
+          "level": 38,
+          "experience": "1772989"
+        },
+        {
+          "key": "1:4",
+          "line": 7,
+          "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0786365020000000000000000000000000000000000000000",
+          "stats": [
+            0,
+            60,
+            28,
+            129,
+            58,
+            8,
+            8,
+            9,
+            36,
+            16,
+            699,
+            68,
+            699,
+            68
+          ],
+          "level": 38,
+          "experience": "1772989"
+        },
+        {
+          "key": "1:5",
+          "line": 8,
+          "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0786365020000000000000000000000000000000000000000",
+          "stats": [
+            0,
+            92,
+            29,
+            83,
+            55,
+            7,
+            7,
+            8,
+            32,
+            14,
+            610,
+            65,
+            610,
+            65
+          ],
+          "level": 35,
+          "experience": "1184451"
+        }
+      ],
+      "inventory_updates": [],
+      "capture_tail": [
+        {
+          "epoch": 1012,
+          "received_ms": 2409504008.514166,
+          "data": "851300"
+        },
+        {
+          "epoch": 1012,
+          "received_ms": 2409504010.397375,
+          "data": "851401650102000000000000000000"
+        }
+      ]
+    },
+    "bag-move03": {
+      "epoch": 1012,
+      "raw_prefix_rows": 42,
+      "logical_rows": 41,
+      "dual46": [
+        [
+          11,
+          12
+        ]
+      ],
+      "raw66_line": 1,
+      "raw68_line": 9,
+      "owner": {
+        "entity_id": 22,
+        "name": "1707120702",
+        "type": 0,
+        "cell": [
+          176,
+          89
+        ],
+        "level": 22,
+        "gold": 20941575,
+        "experience": "103639",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "free_points": 84,
+        "nickname": 1,
+        "budget": 4,
+        "stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          79,
+          15,
+          79,
+          15
+        ],
+        "color": 22176,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": [],
+        "hp": 79,
+        "max_hp": 79
+      },
+      "pet_records": [
+        {
+          "key": "1:0",
+          "line": 3,
+          "record_hex": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800786365020001000000000000000000000000000000000000",
+          "stats": [
+            0,
+            23,
+            27,
+            30,
+            23,
+            4,
+            4,
+            4,
+            12,
+            11,
+            6,
+            26,
+            116,
+            33
+          ],
+          "level": 16,
+          "experience": "23569"
+        },
+        {
+          "key": "1:1",
+          "line": 4,
+          "record_hex": "0101d000b1e4d2ecb0eeb5cf000000000000000000000000000000000000000000290016006db3010000000000e08f010000000000a8f00100000000000300001e0012002a00340005000500060012000e00d3003e00d3003e000400d2dab3b0786365020000000000000000000000000000000000000000",
+          "stats": [
+            0,
+            30,
+            18,
+            42,
+            52,
+            5,
+            5,
+            6,
+            18,
+            14,
+            211,
+            62,
+            211,
+            62
+          ],
+          "level": 22,
+          "experience": "111469"
+        },
+        {
+          "key": "1:2",
+          "line": 5,
+          "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0786365020000000000000000000000000000000000000000",
+          "stats": [
+            0,
+            23,
+            12,
+            36,
+            25,
+            4,
+            4,
+            4,
+            12,
+            24,
+            121,
+            35,
+            121,
+            35
+          ],
+          "level": 16,
+          "experience": "23569"
+        },
+        {
+          "key": "1:3",
+          "line": 6,
+          "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0786365020000000000000000000000000000000000000000",
+          "stats": [
+            0,
+            60,
+            28,
+            96,
+            64,
+            8,
+            8,
+            9,
+            36,
+            54,
+            606,
+            74,
+            606,
+            74
+          ],
+          "level": 38,
+          "experience": "1772989"
+        },
+        {
+          "key": "1:4",
+          "line": 7,
+          "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0786365020000000000000000000000000000000000000000",
+          "stats": [
+            0,
+            60,
+            28,
+            129,
+            58,
+            8,
+            8,
+            9,
+            36,
+            16,
+            699,
+            68,
+            699,
+            68
+          ],
+          "level": 38,
+          "experience": "1772989"
+        },
+        {
+          "key": "1:5",
+          "line": 8,
+          "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0786365020000000000000000000000000000000000000000",
+          "stats": [
+            0,
+            92,
+            29,
+            83,
+            55,
+            7,
+            7,
+            8,
+            32,
+            14,
+            610,
+            65,
+            610,
+            65
+          ],
+          "level": 35,
+          "experience": "1184451"
+        }
+      ],
+      "inventory_updates": [
+        {
+          "line": 41,
+          "raw": {
+            "epoch": 1012,
+            "received_ms": 2409504008.514166,
+            "data": "851300"
+          },
+          "slot": 19,
+          "item": null
+        },
+        {
+          "line": 42,
+          "raw": {
+            "epoch": 1012,
+            "received_ms": 2409504010.397375,
+            "data": "851401650102000000000000000000"
+          },
+          "slot": 20,
+          "item": {
+            "slot": 20,
+            "item": 357,
+            "count": 2,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      ],
+      "capture_tail": []
+    },
+    "recovery03": {
+      "epoch": 1013,
+      "raw_prefix_rows": 24,
+      "logical_rows": 23,
+      "dual46": [
+        [
+          11,
+          12
+        ]
+      ],
+      "raw66_line": 1,
+      "raw68_line": 9,
+      "owner": {
+        "entity_id": 22,
+        "name": "1707120702",
+        "type": 0,
+        "cell": [
+          154,
+          91
+        ],
+        "level": 22,
+        "gold": 20941575,
+        "experience": "103639",
+        "base_experience": "102368",
+        "next_experience": "127144",
+        "free_points": 84,
+        "nickname": 1,
+        "budget": 4,
+        "stats": [
+          0,
+          17,
+          5,
+          15,
+          5,
+          3,
+          3,
+          1,
+          5,
+          0,
+          79,
+          15,
+          79,
+          15
+        ],
+        "color": 22176,
+        "appearance": 0,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": [],
+        "hp": 79,
+        "max_hp": 79
+      },
+      "pet_records": [
+        {
+          "key": "1:0",
+          "line": 3,
+          "record_hex": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800786365020001000000000000000000000000000000000000",
+          "stats": [
+            0,
+            23,
+            27,
+            30,
+            23,
+            4,
+            4,
+            4,
+            12,
+            11,
+            6,
+            26,
+            116,
+            33
+          ],
+          "level": 16,
+          "experience": "23569"
+        },
+        {
+          "key": "1:1",
+          "line": 4,
+          "record_hex": "0101d000b1e4d2ecb0eeb5cf000000000000000000000000000000000000000000290016006db3010000000000e08f010000000000a8f00100000000000300001e0012002a00340005000500060012000e00d3003e00d3003e000400d2dab3b0786365020000000000000000000000000000000000000000",
+          "stats": [
+            0,
+            30,
+            18,
+            42,
+            52,
+            5,
+            5,
+            6,
+            18,
+            14,
+            211,
+            62,
+            211,
+            62
+          ],
+          "level": 22,
+          "experience": "111469"
+        },
+        {
+          "key": "1:2",
+          "line": 5,
+          "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0786365020000000000000000000000000000000000000000",
+          "stats": [
+            0,
+            23,
+            12,
+            36,
+            25,
+            4,
+            4,
+            4,
+            12,
+            24,
+            121,
+            35,
+            121,
+            35
+          ],
+          "level": 16,
+          "experience": "23569"
+        },
+        {
+          "key": "1:3",
+          "line": 6,
+          "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0786365020000000000000000000000000000000000000000",
+          "stats": [
+            0,
+            60,
+            28,
+            96,
+            64,
+            8,
+            8,
+            9,
+            36,
+            54,
+            606,
+            74,
+            606,
+            74
+          ],
+          "level": 38,
+          "experience": "1772989"
+        },
+        {
+          "key": "1:4",
+          "line": 7,
+          "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0786365020000000000000000000000000000000000000000",
+          "stats": [
+            0,
+            60,
+            28,
+            129,
+            58,
+            8,
+            8,
+            9,
+            36,
+            16,
+            699,
+            68,
+            699,
+            68
+          ],
+          "level": 38,
+          "experience": "1772989"
+        },
+        {
+          "key": "1:5",
+          "line": 8,
+          "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0786365020000000000000000000000000000000000000000",
+          "stats": [
+            0,
+            92,
+            29,
+            83,
+            55,
+            7,
+            7,
+            8,
+            32,
+            14,
+            610,
+            65,
+            610,
+            65
+          ],
+          "level": 35,
+          "experience": "1184451"
+        }
+      ],
+      "inventory_updates": [],
+      "capture_tail": []
+    }
+  },
+  "move_chain": [
+    {
+      "line": 41,
+      "raw": {
+        "epoch": 1012,
+        "received_ms": 2409504008.514166,
+        "data": "851300"
+      },
+      "slot": 19,
+      "item": null,
+      "result": null
+    },
+    {
+      "line": 42,
+      "raw": {
+        "epoch": 1012,
+        "received_ms": 2409504010.397375,
+        "data": "851401650102000000000000000000"
+      },
+      "slot": 20,
+      "item": {
+        "slot": 20,
+        "item": 357,
+        "count": 2,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "result": "confirmed"
+    }
+  ],
+  "move_receipt": {
+    "request_id": "80337718-6d3c-4f27-bbe3-da1aad9c84ba",
+    "source_slot": 19,
+    "target_slot": 20,
+    "item": {
+      "slot": 19,
+      "item": 357,
+      "count": 2,
+      "option": 0,
+      "option_level": 0,
+      "duration": 0,
+      "synergy": 0,
+      "synergy_level": 0
+    },
+    "status": "confirmed"
+  },
+  "same_attempt_business_send_delta": {
+    "zone:send:131": 1
+  },
+  "same_attempt_RX_delta": {
+    "zone:receive:133": 2
+  },
+  "old_sends": {
+    "zone:send:100": 2,
+    "zone:send:105": 4,
+    "zone:send:114": 80,
+    "zone:send:131": 1
+  },
+  "new_attempt_sends": {
+    "zone:send:100": 1,
+    "zone:send:105": 1
+  },
+  "old_attempt_counters_cumulative_across_entries": true,
+  "new_attempt_counters_reset": true,
+  "new_attempt83_count": 0,
+  "new_attempt85_count": 0,
+  "frozen_original85_count": 2,
+  "raw_TX_body_captured": false,
+  "old_gap_no_additional_send_proven": false,
+  "end_to_end_no_duplicate_send_proven": false,
+  "old_snapshot_to_recovery_raw_no_duplicate85": true,
+  "position_bridge": {
+    "old_cached_cell": [
+      176,
+      89
+    ],
+    "last_original75": {
+      "line": 36,
+      "raw": {
+        "epoch": 1012,
+        "received_ms": 2409375360.954458,
+        "data": "759f569a5bf1142b22"
+      },
+      "decoded": {
+        "slot": 0,
+        "cell": [
+          159,
+          86
+        ],
+        "target": [
+          154,
+          91
+        ],
+        "deadline": 573248753,
+        "budget": null
+      }
+    },
+    "new66_cell": [
+      154,
+      91
+    ],
+    "new_map": "057",
+    "old_arrival_inferred": false
+  },
+  "six_pets120B_exact": true,
+  "pet_changes": [
+    {
+      "key": "1:0",
+      "raw_changed_offsets": [],
+      "stats_before": [
+        0,
+        23,
+        27,
+        30,
+        23,
+        4,
+        4,
+        4,
+        12,
+        11,
+        6,
+        26,
+        116,
+        33
+      ],
+      "stats_after": [
+        0,
+        23,
+        27,
+        30,
+        23,
+        4,
+        4,
+        4,
+        12,
+        11,
+        6,
+        26,
+        116,
+        33
+      ]
+    },
+    {
+      "key": "1:1",
+      "raw_changed_offsets": [],
+      "stats_before": [
+        0,
+        30,
+        18,
+        42,
+        52,
+        5,
+        5,
+        6,
+        18,
+        14,
+        211,
+        62,
+        211,
+        62
+      ],
+      "stats_after": [
+        0,
+        30,
+        18,
+        42,
+        52,
+        5,
+        5,
+        6,
+        18,
+        14,
+        211,
+        62,
+        211,
+        62
+      ]
+    },
+    {
+      "key": "1:2",
+      "raw_changed_offsets": [],
+      "stats_before": [
+        0,
+        23,
+        12,
+        36,
+        25,
+        4,
+        4,
+        4,
+        12,
+        24,
+        121,
+        35,
+        121,
+        35
+      ],
+      "stats_after": [
+        0,
+        23,
+        12,
+        36,
+        25,
+        4,
+        4,
+        4,
+        12,
+        24,
+        121,
+        35,
+        121,
+        35
+      ]
+    },
+    {
+      "key": "1:3",
+      "raw_changed_offsets": [],
+      "stats_before": [
+        0,
+        60,
+        28,
+        96,
+        64,
+        8,
+        8,
+        9,
+        36,
+        54,
+        606,
+        74,
+        606,
+        74
+      ],
+      "stats_after": [
+        0,
+        60,
+        28,
+        96,
+        64,
+        8,
+        8,
+        9,
+        36,
+        54,
+        606,
+        74,
+        606,
+        74
+      ]
+    },
+    {
+      "key": "1:4",
+      "raw_changed_offsets": [],
+      "stats_before": [
+        0,
+        60,
+        28,
+        129,
+        58,
+        8,
+        8,
+        9,
+        36,
+        16,
+        699,
+        68,
+        699,
+        68
+      ],
+      "stats_after": [
+        0,
+        60,
+        28,
+        129,
+        58,
+        8,
+        8,
+        9,
+        36,
+        16,
+        699,
+        68,
+        699,
+        68
+      ]
+    },
+    {
+      "key": "1:5",
+      "raw_changed_offsets": [],
+      "stats_before": [
+        0,
+        92,
+        29,
+        83,
+        55,
+        7,
+        7,
+        8,
+        32,
+        14,
+        610,
+        65,
+        610,
+        65
+      ],
+      "stats_after": [
+        0,
+        92,
+        29,
+        83,
+        55,
+        7,
+        7,
+        8,
+        32,
+        14,
+        610,
+        65,
+        610,
+        65
+      ]
+    }
+  ],
+  "complete_inventory_all_fields_exact": true,
+  "exact_non_inventory_assets": true,
+  "initial_sections_changes": {
+    "0x68": {
+      "before": {
+        "bytes": 262,
+        "payload_hex": "1400862001000000302a000000000191216100000000000000000002b31f07000000000000000000031117010000000000000000000410170100000000000000000005121701000000000000000000061317010000000000000000000714170100000000000000000008141701000000000000000000091517010000000000000000000a1517010000000000000000000b1617010001010000000000000cc900010001010000000000000d1d17010000000000000000000ec900010001020000000000000fc9000100000000000000000010c9000100000000000000000011c90001000000000000000000123f01030000000000000000001365010200000000000000000000"
+      },
+      "after": {
+        "bytes": 262,
+        "payload_hex": "1400862001000000302a000000000191216100000000000000000002b31f07000000000000000000031117010000000000000000000410170100000000000000000005121701000000000000000000061317010000000000000000000714170100000000000000000008141701000000000000000000091517010000000000000000000a1517010000000000000000000b1617010001010000000000000cc900010001010000000000000d1d17010000000000000000000ec900010001020000000000000fc9000100000000000000000010c9000100000000000000000011c90001000000000000000000123f01030000000000000000001465010200000000000000000000"
+      }
+    }
+  },
+  "initial68_note": "Old cached entry68 contains slot19. Two original85s move it; new1013 entry68 directly contains slot20. All other initial sections exact.",
+  "new_inventory_operation": null,
+  "UI_selection_and_disabled_independently_verified": false,
+  "old_close": {
+    "epoch": 1009,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone",
+      "zone"
+    ]
+  },
+  "new_online_epoch": 1013,
+  "selected_recovery_verified": true,
+  "SQL_queue_or_long_term_save_verified": false,
+  "global_vital_rollback_resolved": false,
+  "limitations": [
+    "RX-only archives do not prove absence of sends with no reply. No original TX bytes available.",
+    "1012 counters include earlier entries in same attempt; no total1012 RX closure inferred from only1012 rows.",
+    "Town->bag within same attempt gives exactly one83 count increment and two85 replies. Old final counters immediately before disconnect are absent.",
+    "1013 fresh attempt counts reset; only64/69 observed by snapshot, no83/85. Do not subtract counters across attempts.",
+    "Root-observed selection clearing/disabled button and1.5s fault duration lack DOM/timing capture in these inputs.",
+    "last_close epoch1009 is attempt start, not last map epoch1012; static run_session attribution retained."
+  ]
+}

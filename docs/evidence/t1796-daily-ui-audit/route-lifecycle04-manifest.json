@@ -1,0 +1,23 @@
+{
+  "baseline": "dc76bb03ede68194e3214c81d0f00056d941a339",
+  "offlineOnly": true,
+  "productionChanges": [
+    "web/world-player.js"
+  ],
+  "testChanges": [
+    "tests/js/test_daily_walk.js",
+    "tests/js/test_party_navigation.js"
+  ],
+  "sha256": {
+    "web/world-player.js": "5a49ea0c1a4050b4c44866d2c2b76e800fdb3b4e820f063474a40ec52937f61e",
+    "tests/js/test_daily_walk.js": "35d67c56fe7d9a39a79b35a9b07e39b238c6b89ba8e24294481d49d4158121d9",
+    "tests/js/test_party_navigation.js": "0beb0739854f19052723fa8d7ccc63f35e5ba4ccc5471e4d6db9c9f551b72f0a",
+    "web/live-connection.js": "e927c59985f8ed13b93fdfd424c56e54c6aad261336f176bf2a7be4e31897483",
+    "web/navigation.js": "b679eddc11368cb43249330d7ece41ebfe430de721e7657cb1781c0d42593030",
+    "docs/evidence/t1796-daily-ui-audit/route-timeout-review03.md": "5323d624350c3a1ad5b60dd992ce1d30fa90cba501cde4700634ef1cf8105c64",
+    "docs/evidence/t1796-daily-ui-audit/route-lifecycle04-final-daily-walk.log": "8936d216edbc07db20316c2f59320984996437f1fe4dc3ea4095e192200fbcea",
+    "docs/evidence/t1796-daily-ui-audit/route-lifecycle04-handoff.md": "60d3bc3534894a140aba9b728d1ad00029593ae3c4022468548ae7f158bafcdb",
+    "docs/evidence/t1796-daily-ui-audit/route-lifecycle04-regressions.json": "7d7af0e279f77b2f99c90eaff4c6ddb6e70c830e3ffb831b049beb665f10fc82",
+    "docs/evidence/t1796-daily-ui-audit/route-lifecycle04-regressions.log": "8566e1fc79b8c4ab7699ec943d8e813772571fa79b0c622494cd4f8bae89419a"
+  }
+}

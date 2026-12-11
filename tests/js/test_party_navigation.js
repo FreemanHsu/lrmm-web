@@ -142,7 +142,8 @@ const settle=()=>new Promise(setImmediate);
    now+=100;applyPlan(h.sim,h.ctx.activePartyMove.plan);h.live.pending.clear();
    h.live.motion.set(2,{generation:2,motion_revision:2,cell:[175,126],target:[175,126]});fn();
   }});
-  vm.runInContext(source.slice(source.indexOf('async function walkBoundedDestination('),source.indexOf('let dailyWalking=')),h.ctx);
+  h.ctx.document={hidden:false};
+  vm.runInContext(source.slice(source.indexOf('const WALK_FRAME_LIMIT_MS='),source.indexOf('let dailyWalking=')),h.ctx);h.ctx.recordWalkFrame();
   await assert.rejects(h.ctx.travelToTeleporter(true),/本段未到/);assert.equal(h.sent.length,1);
  }
  console.log('Party navigation: archived fifth segment, two-part arrival, native channels, all sparse subsets/variant1, production preview/body, cancellation/context changes and stopped travel passed');

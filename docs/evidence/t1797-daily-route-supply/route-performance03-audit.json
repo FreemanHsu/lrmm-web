@@ -1,0 +1,774 @@
+{
+  "scope": "offline frozen state hydrate; no C=T rewrite; same shared pure module; no live proof",
+  "sources": {
+    "state": {
+      "path": "var/daily-loop/route-timeout03/state.json",
+      "sha256": "0c18ee867f03b70c20da375e22d27946b9e93713fd11c4de225275e466b83777"
+    },
+    "module": {
+      "path": "web/daily-route.js",
+      "sha256": "029af97f80d00062b98813aa378cdb894b227c7fe8a04da5cc3d9b0b9e377eab"
+    },
+    "navigation": {
+      "path": "web/navigation.js",
+      "sha256": "b679eddc11368cb43249330d7ece41ebfe430de721e7657cb1781c0d42593030"
+    },
+    "data": {
+      "path": "web/maps/006/world.json",
+      "sha256": "82effc32c8ee132d7717603e39f31ffd2e52f0e49e661fc7eac6e4c79ab8c1ac"
+    }
+  },
+  "frozen": {
+    "map": "006",
+    "epoch": 1010,
+    "entry_generation": 5,
+    "bridge_elapsed_ms": 182708.55074977875
+  },
+  "results": [
+    {
+      "instrumented": false,
+      "collision_input": "frozen actual projection",
+      "plan_ms": 97.244167,
+      "status": "ok",
+      "goal": {
+        "x": 179,
+        "y": 193
+      },
+      "remaining": 134.62741699796948,
+      "previousRemaining": 142.6274169979695,
+      "local_cell": {
+        "x": 187,
+        "y": 193
+      },
+      "local_action": 0,
+      "local_route_length": 0,
+      "reported_C": [
+        195,
+        193
+      ],
+      "reported_T": [
+        187,
+        193
+      ],
+      "raw_motion_unchanged": true,
+      "valid": true,
+      "actual_and_valid_ms": 3.501792000000023,
+      "actual_local_path": [
+        {
+          "x": 187,
+          "y": 193
+        },
+        {
+          "x": 186,
+          "y": 193
+        },
+        {
+          "x": 185,
+          "y": 193
+        },
+        {
+          "x": 184,
+          "y": 193
+        },
+        {
+          "x": 183,
+          "y": 193
+        },
+        {
+          "x": 182,
+          "y": 193
+        },
+        {
+          "x": 181,
+          "y": 193
+        },
+        {
+          "x": 180,
+          "y": 193
+        },
+        {
+          "x": 179,
+          "y": 193
+        }
+      ],
+      "actual_reported_path": [
+        {
+          "x": 195,
+          "y": 193
+        },
+        {
+          "x": 194,
+          "y": 193
+        },
+        {
+          "x": 193,
+          "y": 193
+        },
+        {
+          "x": 192,
+          "y": 193
+        },
+        {
+          "x": 191,
+          "y": 193
+        },
+        {
+          "x": 190,
+          "y": 193
+        },
+        {
+          "x": 189,
+          "y": 193
+        },
+        {
+          "x": 188,
+          "y": 193
+        },
+        {
+          "x": 187,
+          "y": 193
+        },
+        {
+          "x": 186,
+          "y": 193
+        },
+        {
+          "x": 185,
+          "y": 193
+        },
+        {
+          "x": 184,
+          "y": 193
+        },
+        {
+          "x": 183,
+          "y": 193
+        },
+        {
+          "x": 182,
+          "y": 193
+        },
+        {
+          "x": 181,
+          "y": 193
+        },
+        {
+          "x": 180,
+          "y": 193
+        },
+        {
+          "x": 179,
+          "y": 193
+        }
+      ]
+    },
+    {
+      "instrumented": false,
+      "collision_input": "frozen actual projection",
+      "plan_ms": 89.18795800000001,
+      "status": "ok",
+      "goal": {
+        "x": 179,
+        "y": 193
+      },
+      "remaining": 134.62741699796948,
+      "previousRemaining": 142.6274169979695,
+      "local_cell": {
+        "x": 187,
+        "y": 193
+      },
+      "local_action": 0,
+      "local_route_length": 0,
+      "reported_C": [
+        195,
+        193
+      ],
+      "reported_T": [
+        187,
+        193
+      ],
+      "raw_motion_unchanged": true,
+      "valid": true,
+      "actual_and_valid_ms": 3.1277080000000126,
+      "actual_local_path": [
+        {
+          "x": 187,
+          "y": 193
+        },
+        {
+          "x": 186,
+          "y": 193
+        },
+        {
+          "x": 185,
+          "y": 193
+        },
+        {
+          "x": 184,
+          "y": 193
+        },
+        {
+          "x": 183,
+          "y": 193
+        },
+        {
+          "x": 182,
+          "y": 193
+        },
+        {
+          "x": 181,
+          "y": 193
+        },
+        {
+          "x": 180,
+          "y": 193
+        },
+        {
+          "x": 179,
+          "y": 193
+        }
+      ],
+      "actual_reported_path": [
+        {
+          "x": 195,
+          "y": 193
+        },
+        {
+          "x": 194,
+          "y": 193
+        },
+        {
+          "x": 193,
+          "y": 193
+        },
+        {
+          "x": 192,
+          "y": 193
+        },
+        {
+          "x": 191,
+          "y": 193
+        },
+        {
+          "x": 190,
+          "y": 193
+        },
+        {
+          "x": 189,
+          "y": 193
+        },
+        {
+          "x": 188,
+          "y": 193
+        },
+        {
+          "x": 187,
+          "y": 193
+        },
+        {
+          "x": 186,
+          "y": 193
+        },
+        {
+          "x": 185,
+          "y": 193
+        },
+        {
+          "x": 184,
+          "y": 193
+        },
+        {
+          "x": 183,
+          "y": 193
+        },
+        {
+          "x": 182,
+          "y": 193
+        },
+        {
+          "x": 181,
+          "y": 193
+        },
+        {
+          "x": 180,
+          "y": 193
+        },
+        {
+          "x": 179,
+          "y": 193
+        }
+      ]
+    },
+    {
+      "instrumented": false,
+      "collision_input": "frozen actual projection",
+      "plan_ms": 86.72704200000001,
+      "status": "ok",
+      "goal": {
+        "x": 179,
+        "y": 193
+      },
+      "remaining": 134.62741699796948,
+      "previousRemaining": 142.6274169979695,
+      "local_cell": {
+        "x": 187,
+        "y": 193
+      },
+      "local_action": 0,
+      "local_route_length": 0,
+      "reported_C": [
+        195,
+        193
+      ],
+      "reported_T": [
+        187,
+        193
+      ],
+      "raw_motion_unchanged": true,
+      "valid": true,
+      "actual_and_valid_ms": 2.998874999999998,
+      "actual_local_path": [
+        {
+          "x": 187,
+          "y": 193
+        },
+        {
+          "x": 186,
+          "y": 193
+        },
+        {
+          "x": 185,
+          "y": 193
+        },
+        {
+          "x": 184,
+          "y": 193
+        },
+        {
+          "x": 183,
+          "y": 193
+        },
+        {
+          "x": 182,
+          "y": 193
+        },
+        {
+          "x": 181,
+          "y": 193
+        },
+        {
+          "x": 180,
+          "y": 193
+        },
+        {
+          "x": 179,
+          "y": 193
+        }
+      ],
+      "actual_reported_path": [
+        {
+          "x": 195,
+          "y": 193
+        },
+        {
+          "x": 194,
+          "y": 193
+        },
+        {
+          "x": 193,
+          "y": 193
+        },
+        {
+          "x": 192,
+          "y": 193
+        },
+        {
+          "x": 191,
+          "y": 193
+        },
+        {
+          "x": 190,
+          "y": 193
+        },
+        {
+          "x": 189,
+          "y": 193
+        },
+        {
+          "x": 188,
+          "y": 193
+        },
+        {
+          "x": 187,
+          "y": 193
+        },
+        {
+          "x": 186,
+          "y": 193
+        },
+        {
+          "x": 185,
+          "y": 193
+        },
+        {
+          "x": 184,
+          "y": 193
+        },
+        {
+          "x": 183,
+          "y": 193
+        },
+        {
+          "x": 182,
+          "y": 193
+        },
+        {
+          "x": 181,
+          "y": 193
+        },
+        {
+          "x": 180,
+          "y": 193
+        },
+        {
+          "x": 179,
+          "y": 193
+        }
+      ]
+    },
+    {
+      "instrumented": true,
+      "collision_input": "frozen actual projection",
+      "plan_ms": 89.91162500000002,
+      "status": "ok",
+      "goal": {
+        "x": 179,
+        "y": 193
+      },
+      "remaining": 134.62741699796948,
+      "previousRemaining": 142.6274169979695,
+      "local_cell": {
+        "x": 187,
+        "y": 193
+      },
+      "local_action": 0,
+      "local_route_length": 0,
+      "reported_C": [
+        195,
+        193
+      ],
+      "reported_T": [
+        187,
+        193
+      ],
+      "raw_motion_unchanged": true,
+      "valid": true,
+      "actual_and_valid_ms": 2.99679100000003,
+      "actual_local_path": [
+        {
+          "x": 187,
+          "y": 193
+        },
+        {
+          "x": 186,
+          "y": 193
+        },
+        {
+          "x": 185,
+          "y": 193
+        },
+        {
+          "x": 184,
+          "y": 193
+        },
+        {
+          "x": 183,
+          "y": 193
+        },
+        {
+          "x": 182,
+          "y": 193
+        },
+        {
+          "x": 181,
+          "y": 193
+        },
+        {
+          "x": 180,
+          "y": 193
+        },
+        {
+          "x": 179,
+          "y": 193
+        }
+      ],
+      "actual_reported_path": [
+        {
+          "x": 195,
+          "y": 193
+        },
+        {
+          "x": 194,
+          "y": 193
+        },
+        {
+          "x": 193,
+          "y": 193
+        },
+        {
+          "x": 192,
+          "y": 193
+        },
+        {
+          "x": 191,
+          "y": 193
+        },
+        {
+          "x": 190,
+          "y": 193
+        },
+        {
+          "x": 189,
+          "y": 193
+        },
+        {
+          "x": 188,
+          "y": 193
+        },
+        {
+          "x": 187,
+          "y": 193
+        },
+        {
+          "x": 186,
+          "y": 193
+        },
+        {
+          "x": 185,
+          "y": 193
+        },
+        {
+          "x": 184,
+          "y": 193
+        },
+        {
+          "x": 183,
+          "y": 193
+        },
+        {
+          "x": 182,
+          "y": 193
+        },
+        {
+          "x": 181,
+          "y": 193
+        },
+        {
+          "x": 180,
+          "y": 193
+        },
+        {
+          "x": 179,
+          "y": 193
+        }
+      ],
+      "profile": {
+        "find": {
+          "calls": 99,
+          "ms": 86.92654299999964,
+          "visited": 262385,
+          "by_start": {
+            "187,193": {
+              "calls": 98,
+              "ms": 85.92162599999966,
+              "visited": 259781,
+              "statuses": {
+                "ok": 98
+              }
+            },
+            "179,193": {
+              "calls": 1,
+              "ms": 1.0049169999999776,
+              "visited": 2604,
+              "statuses": {
+                "ok": 1
+              }
+            }
+          }
+        },
+        "findNative": {
+          "calls": 10,
+          "ms": 0.10929099999992786,
+          "visited": 768
+        }
+      }
+    }
+  ],
+  "comparison": {
+    "instrumented": true,
+    "collision_input": "synthetic static-resource comparison",
+    "plan_ms": 85.20945800000004,
+    "status": "ok",
+    "goal": {
+      "x": 179,
+      "y": 193
+    },
+    "remaining": 134.62741699796948,
+    "previousRemaining": 142.6274169979695,
+    "local_cell": {
+      "x": 187,
+      "y": 193
+    },
+    "local_action": 0,
+    "local_route_length": 0,
+    "reported_C": [
+      195,
+      193
+    ],
+    "reported_T": [
+      187,
+      193
+    ],
+    "raw_motion_unchanged": true,
+    "valid": true,
+    "actual_and_valid_ms": 3.1673340000000962,
+    "actual_local_path": [
+      {
+        "x": 187,
+        "y": 193
+      },
+      {
+        "x": 186,
+        "y": 193
+      },
+      {
+        "x": 185,
+        "y": 193
+      },
+      {
+        "x": 184,
+        "y": 193
+      },
+      {
+        "x": 183,
+        "y": 193
+      },
+      {
+        "x": 182,
+        "y": 193
+      },
+      {
+        "x": 181,
+        "y": 193
+      },
+      {
+        "x": 180,
+        "y": 193
+      },
+      {
+        "x": 179,
+        "y": 193
+      }
+    ],
+    "actual_reported_path": [
+      {
+        "x": 195,
+        "y": 193
+      },
+      {
+        "x": 194,
+        "y": 193
+      },
+      {
+        "x": 193,
+        "y": 193
+      },
+      {
+        "x": 192,
+        "y": 193
+      },
+      {
+        "x": 191,
+        "y": 193
+      },
+      {
+        "x": 190,
+        "y": 193
+      },
+      {
+        "x": 189,
+        "y": 193
+      },
+      {
+        "x": 188,
+        "y": 193
+      },
+      {
+        "x": 187,
+        "y": 193
+      },
+      {
+        "x": 186,
+        "y": 193
+      },
+      {
+        "x": 185,
+        "y": 193
+      },
+      {
+        "x": 184,
+        "y": 193
+      },
+      {
+        "x": 183,
+        "y": 193
+      },
+      {
+        "x": 182,
+        "y": 193
+      },
+      {
+        "x": 181,
+        "y": 193
+      },
+      {
+        "x": 180,
+        "y": 193
+      },
+      {
+        "x": 179,
+        "y": 193
+      }
+    ],
+    "profile": {
+      "find": {
+        "calls": 99,
+        "ms": 83.04546300000027,
+        "visited": 262385,
+        "by_start": {
+          "187,193": {
+            "calls": 98,
+            "ms": 82.21762900000022,
+            "visited": 259781,
+            "statuses": {
+              "ok": 98
+            }
+          },
+          "179,193": {
+            "calls": 1,
+            "ms": 0.8278340000000526,
+            "visited": 2604,
+            "statuses": {
+              "ok": 1
+            }
+          }
+        }
+      },
+      "findNative": {
+        "calls": 10,
+        "ms": 0.08520899999996345,
+        "visited": 768
+      }
+    }
+  }
+}

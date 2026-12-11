@@ -1,4 +1,4 @@
-/* Six evidenced ordinary exits. Pure planning only: no UI, timers or transport. */
+/* Six evidenced exits and one town approach. Pure planning, never a service request. */
 (function(root){
 'use strict';
 const N=typeof module==='object'&&module.exports?require('./navigation.js'):root.WorldNavigation;
@@ -21,6 +21,10 @@ const rows={
  '006:023':[101,[230,234,182,193],104,[28,35,168,177]]
 };
 function edge(map,destination){
+ // T691 actual03 observed NPC90 here. This is a planning landmark only:
+ // no historical entity key or permission to open its service is retained.
+ if(map==='057'&&destination==='supply')return Object.freeze({from:'057',to:'057',destination,kind:'supply',
+  anchor:Object.freeze({x:100,y:104}),radius:4,bounds:Object.freeze([96,104,100,108])});
  const from=chain.indexOf(map),end=chain.indexOf(destination);
  if(from<0||!['023','057'].includes(destination)||from===end)return null;
  const to=chain[from+Math.sign(end-from)],[attr,bounds,arrivalLayer,arrival]=rows[map+':'+to];
@@ -72,10 +76,28 @@ function read(frame,e){
   members.push({actor:a,motion:m,motionRevision,pet,variant:a.serverSlot?pet.variant:0});
  }
  if(sim.player.serverSlot!==0)return null;
+ if(e.kind==='supply'&&(members[0].motion.position_valid!==true||members[0].motion.position_requires_resync))return null;
  const metadata=new DataView(collision.metadata.buffer,collision.metadata.byteOffset,collision.metadata.byteLength);
  const allowed=p=>point(p)&&(metadata.getUint16(2*(p.x*256+p.y),true)<100||
-    metadata.getUint16(2*(p.x*256+p.y),true)===e.attr&&inBox(p,e.bounds));
+    e.kind!=='supply'&&metadata.getUint16(2*(p.x*256+p.y),true)===e.attr&&inBox(p,e.bounds));
  return {frame,members,allowed,metadata};
+}
+function supplyEnvelope(r,e){
+ const m=r.members[0].motion,near=p=>Math.max(Math.abs(p[0]-e.anchor.x),Math.abs(p[1]-e.anchor.y));
+ const [c,t]=[m.cell,m.target],a=r.frame.sim.player.cell;
+ if(t[0]!==a.x||t[1]!==a.y||!r.frame.nav.walkable({x:c[0],y:c[1]})||
+    !r.frame.nav.walkable({x:t[0],y:t[1]})||near(c)>16||near(t)>16)return false;
+ // Existing reported_near radius16 bound. This proves only a planning
+ // envelope around the landmark; fresh NPC identity/catalog remain required.
+ const dx=Math.abs(c[0]-t[0]),dy=Math.abs(c[1]-t[1]);
+ return Math.max(dx,dy)<=1||near(t)+Math.floor((Math.max(dx,dy)+dx+dy)/2)<=16;
+}
+function arrived(frame,e){
+ try{
+  if(e?.kind!=='supply')return false;
+  const r=read(frame,e),p=frame?.sim?.player?.cell;
+  return !!r&&inBox(p,e.bounds)&&r.allowed(p)&&frame.nav.walkable(p)&&supplyEnvelope(r,e);
+ }catch(_){return false}
 }
 const actorState=a=>({slot:a.serverSlot,generation:a.generation,cell:a.cell,target:a.target,pos:a.pos,history:a.history,
  action:a.action,route:a.route,segment:a.segment,motionRevision:a.motionRevision,budget:a.budget,deadline:a.deadline});
@@ -143,12 +165,14 @@ function plan(frame,e){
  try{
   const r=read(frame,e);if(!r)return {status:'unavailable',reason:'current-frame'};
   const {nav,sim}=frame,from=sim.player.cell;
-  if(inBox(from,e.bounds)&&r.metadata.getUint16(2*(from.x*256+from.y),true)===e.attr)return {status:'at-exit',edge:e};
+  const destination=p=>inBox(p,e.bounds)&&(e.kind==='supply'?r.allowed(p)&&nav.walkable(p):r.metadata.getUint16(2*(p.x*256+p.y),true)===e.attr);
+  if(destination(from))return e.kind==='supply'?(supplyEnvelope(r,e)?{status:'at-service',edge:e,requiresFreshService:true}:
+   {status:'unavailable',reason:'service-motion-unconfirmed',edge:e}):{status:'at-exit',edge:e};
   const safe=new N.Navigation(256,256,nav.flags);
   for(let x=0;x<256;x++)for(let y=0;y<256;y++)if(!r.allowed({x,y}))safe.flags[x*256+y]|=7;
   const routes=[];
   for(let x=e.bounds[0];x<=e.bounds[1];x++)for(let y=e.bounds[2];y<=e.bounds[3];y++){
-   const g={x,y};if(r.metadata.getUint16(2*(x*256+y),true)!==e.attr||!safe.walkable(g))continue;
+   const g={x,y};if(!destination(g)||!safe.walkable(g))continue;
    const path=safe.find(from,g);if(path.status==='ok'&&path.path.length>1)routes.push(path);
   }
   const cost=path=>path.slice(1).reduce((n,b,i)=>n+Math.hypot(b.x-path[i].x,b.y-path[i].y),0);
@@ -210,6 +234,6 @@ function valid(frame,p,actualPlan){
   });
  }catch(_){return false}
 }
-const api=Object.freeze({edge,plan,valid});
+const api=Object.freeze({edge,plan,valid,arrived});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.DailyRoute=api;
 })(typeof window==='object'?window:globalThis);

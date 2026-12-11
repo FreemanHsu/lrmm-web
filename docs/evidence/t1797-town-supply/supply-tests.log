@@ -1,0 +1,95 @@
+{
+  "suite": "daily-route",
+  "scope": "offline synthetic actors over actual generated map resources",
+  "sixEdges": [
+    {
+      "map": "023",
+      "to": "006",
+      "start": {
+        "x": 214,
+        "y": 120
+      },
+      "status": "ok",
+      "goal": {
+        "x": 206,
+        "y": 124
+      },
+      "ms": 124.24
+    },
+    {
+      "map": "006",
+      "to": "003",
+      "start": {
+        "x": 226,
+        "y": 186
+      },
+      "status": "ok",
+      "goal": {
+        "x": 218,
+        "y": 186
+      },
+      "ms": 139.84
+    },
+    {
+      "map": "003",
+      "to": "057",
+      "start": {
+        "x": 73,
+        "y": 35
+      },
+      "status": "ok",
+      "goal": {
+        "x": 80,
+        "y": 43
+      },
+      "ms": 74.84
+    },
+    {
+      "map": "057",
+      "to": "003",
+      "start": {
+        "x": 101,
+        "y": 85
+      },
+      "status": "ok",
+      "goal": {
+        "x": 109,
+        "y": 85
+      },
+      "ms": 3.7
+    },
+    {
+      "map": "003",
+      "to": "006",
+      "start": {
+        "x": 24,
+        "y": 182
+      },
+      "status": "ok",
+      "goal": {
+        "x": 32,
+        "y": 179
+      },
+      "ms": 75.93
+    },
+    {
+      "map": "006",
+      "to": "023",
+      "start": {
+        "x": 56,
+        "y": 217
+      },
+      "status": "ok",
+      "goal": {
+        "x": 62,
+        "y": 209
+      },
+      "ms": 26.31
+    }
+  ],
+  "driftCases": 20,
+  "entryRejectCases": 15,
+  "frozenEntry": null,
+  "supply": "planning/arrival/envelope/obstacle/exit-mask/fresh-guard passed",
+  "result": "passed"
+}
