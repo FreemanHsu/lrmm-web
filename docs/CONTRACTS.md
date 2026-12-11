@@ -24,6 +24,8 @@ T1668显式023接口覆盖旧003硬编码范围描述，默认003不变；`map_i
 
 T1684 `approach_visible_monster(..., resources=None)`默认保持；显式非空唯一真int tuple只筛当前实体（023用`(197,)`），原24格/17点goal/双native及最多4普通步不变。hint不能作为攻击绑定，无合格当前实体/路径零移动。见[evidence](evidence/t1684-current-monster-approach/ROOT-REVIEW.md)。
 
+T1694新增显式`max_path_points=17`，仅17/33两种总A*目标预算；默认17的实际JS不变。33允许现有四段walker接近较绕的当前怪物，逐段maxSteps8/native9、双native17/49、内侧门和24格实体范围均保持，不保证后续段可达。见[evidence](evidence/t1694-bounded-approach-goal/ROOT-REVIEW.md)。
+
 ## T1589 完成态地图范围（当前有效）
 
 公共owner_pet_asset_scope/reentry复用冻结纯库，资产范围仅057/003，原66地图及完整保护字段仍核同。owner_pet_positive_target新增map_id默认057；所有现施法默认保持057。CompletedOwnerPetAssets._adopt明确completed=True，使只读已完成结果桥可用于003；该模式observe必须cast=None，不能授权新施法。替代旧公共helper对var1413/1417直接导入；历史var与执行证据不改。来源t1589-completed-map-scope。

@@ -255,8 +255,10 @@ def ensure_monster_visibility(x, state):
             state=x.state()
     raise AssertionError('Survey exhausted')
 
-def approach_visible_monster(x, s, *, walker=None, resources=None):
+def approach_visible_monster(x, s, *, walker=None, resources=None, max_path_points=17):
     """One bounded current-entity approach; callers retain recovery/asset policy."""
+    require(type(max_path_points) is int and max_path_points in (17,33),
+            'Explicit approach goal budget17 or33 points required')
     if resources is not None:
         require(type(resources) is tuple and len(resources)>0 and all(type(v) is int and 1<=v<=65535 for v in resources) and len(set(resources))==len(resources),
                 'Explicit resources require a nonempty unique tuple of true integers1..65535')
@@ -276,7 +278,7 @@ def approach_visible_monster(x, s, *, walker=None, resources=None):
         }
       }
       options.sort((a,b)=>a.length-b.length||a.key.localeCompare(b.key));return options[0]||null;
-    }'''.replace('__INTERIOR__',INTERIOR_PARTY),entities)
+    }'''.replace('__INTERIOR__',INTERIOR_PARTY).replace('r.path.length<=17',f'r.path.length<={max_path_points}'),entities)
     require(goal is not None,'No bounded approach to a current visible monster; no cast')
     x.report['approach_hint']=goal;x.save()
     return (walk if walker is None else walker)(x,goal['cell'],limit=4)

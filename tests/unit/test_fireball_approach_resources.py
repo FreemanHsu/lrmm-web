@@ -51,5 +51,22 @@ class ApproachResourcesTests(unittest.TestCase):
         with patch.object(driver,'walk',return_value=s)as walker:
             self.assertIs(driver.approach_visible_monster(x,s,resources=(197,)),s)
             walker.assert_called_once_with(x,[12,10],limit=4)
+    def test_goal_budget33_keeps_segment_native_limits_and_four_moves(self):
+        x,s,walker=self.fixture()
+        driver.approach_visible_monster(x,s,resources=(197,),walker=walker,max_path_points=33)
+        script=x.page.evaluate.call_args.args[0]
+        self.assertIn('r.path.length<=33',script)
+        self.assertIn('maxSteps:8,maxNativeSteps:9',script)
+        self.assertIn('local.path.length>17||reported.path.length>49',script)
+        walker.assert_called_once_with(x,[12,10],limit=4)
+        y,t,other=self.fixture();driver.approach_visible_monster(y,t,walker=other)
+        self.assertEqual(script.replace('r.path.length<=33','r.path.length<=17'),y.page.evaluate.call_args.args[0])
+    def test_other_goal_budgets_reject_before_planning(self):
+        for limit in (True,False,None,0,16,18,32,34,17.0,'33'):
+            with self.subTest(limit=limit):
+                x,s,walker=self.fixture()
+                with self.assertRaisesRegex(AssertionError,'goal budget'):
+                    driver.approach_visible_monster(x,s,walker=walker,max_path_points=limit)
+                x.page.evaluate.assert_not_called();walker.assert_not_called();x.write.assert_not_called()
 
 if __name__=='__main__':unittest.main()
