@@ -1,0 +1,23 @@
+{
+  "status": "root_fixed1001_saved_two_settlements_and_existing_recall_reviewed",
+  "previous_game_epoch": 1001,
+  "latest_offline_epoch": 1002,
+  "actual_future": false,
+  "source_count": 616,
+  "opaque_count": 1,
+  "unchanged_functions": [
+    "module",
+    "sources",
+    "attest",
+    "safe_events",
+    "growth_hooks",
+    "build_session",
+    "safe_failure",
+    "CurrentActiveEntry",
+    "aligned_fresh",
+    "run_growth",
+    "main"
+  ],
+  "wrapper_sha256": "2af8249ada8fa3baf19b31efd811dde751c949380a2933083f8556cda723cbca",
+  "original_HTTP409_preserved": true
+}

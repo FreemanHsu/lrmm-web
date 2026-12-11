@@ -1,0 +1,12 @@
+{
+  "matrix_rows": 102,
+  "matrix_sections": 9,
+  "verbatim_matrix_preserved": true,
+  "contract_headings": 199,
+  "all_history_anchors_present": true,
+  "links_checked": 124,
+  "preexisting_missing_links": [],
+  "original_documents_sha256_verified": true,
+  "new_game_POSTs": 0,
+  "code_tests": "T1791 30 related offline passed; T1793 6 disabled synthetic passed; no full rerun"
+}

@@ -1,0 +1,1 @@
+First documentation checker raised AssertionError on the whole-file CONTRACTS-HISTORY link because it incorrectly required an anchor even when no fragment was supplied. No document content or game operation failed. Checker corrected to validate anchors only when a fragment is present.

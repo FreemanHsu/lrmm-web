@@ -1,0 +1,22 @@
+{
+  "CURRENT.md": {
+    "original_sha256": "6823b5172dbbebba37335a7ffd47f97bbf378a44c9e8e8323d2b0561850c6a22",
+    "gzip_file": "CURRENT.md.gz"
+  },
+  "FEATURES.md": {
+    "original_sha256": "5c4ec618fb7fcbc68d5ded14b407ccbef1669a7929b158bb3605ce62eaba1620",
+    "gzip_file": "FEATURES.md.gz"
+  },
+  "CONTRACTS.md": {
+    "original_sha256": "7718a9b27c0d5d65b0d5377553cdfa49827502de4a7a5c5b605b94b2da3f2337",
+    "gzip_file": "CONTRACTS.md.gz"
+  },
+  "HANDOFF.md": {
+    "original_sha256": "dca14ecd58caa1403226d2ee1798d3f9baaf57b8aeea3c864da6322740938bdc",
+    "gzip_file": "HANDOFF.md.gz"
+  },
+  "PROGRESS.md": {
+    "original_sha256": "2afaa1e4dbf56cede6e0173b90e1ba81716039c51eaecdc05d5a6faa4affaa1e",
+    "gzip_file": "PROGRESS.md.gz"
+  }
+}
