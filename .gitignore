@@ -17,6 +17,7 @@ web/*
 !web/animation.html
 !web/comparison.html
 !web/gameplay-ui.js
+!web/combat-approach.js
 !web/inventory-transfer-ui.js
 !web/inventory-drag-ui.js
 !web/pet-stat-item-ui.js
