@@ -1,0 +1,39 @@
+{
+  "status": "root_actual970_reference_and_bounded_reapproach_reviewed",
+  "actual_future": false,
+  "source_count": 615,
+  "opaque_count": 1,
+  "unchanged_functions": [
+    "safe_events",
+    "current_growth_targets",
+    "attest",
+    "safe_failure",
+    "sources",
+    "growth_hooks",
+    "build_session",
+    "run_growth"
+  ],
+  "synthetic_reapproach": [
+    {
+      "case": "ready_after_second_current_hint",
+      "calls": 2,
+      "moves": 2,
+      "actual": false
+    },
+    {
+      "case": "four_move_budget_only",
+      "calls": 4,
+      "moves": 4,
+      "actual": false
+    },
+    {
+      "case": "zero_progress_stops",
+      "calls": 1,
+      "moves": 0,
+      "actual": false
+    }
+  ],
+  "previous_online": 970,
+  "previous_offline": 971,
+  "wrapper_sha256": "775d2007362499f2c8eee0df1cc90dad58cb412dbc4074101006ec6002db1102"
+}

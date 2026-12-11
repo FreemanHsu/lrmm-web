@@ -1,0 +1,2 @@
+{"recorded_proofs": 30, "prewrite_count": 10, "original_status": "observed_requires_root_review", "sources": 615, "raw": 323, "recorded_prefix_only": true}
+{"status": "root_actual972_bounded_growth_and_no_target_recall_verified", "raw_count": 323, "moves": 2, "attacks": 1, "owner_xp": [84139, 85439], "pet_xp": [91969, 93269], "gold": [14032594, 14542653], "offline_epoch": 973}
