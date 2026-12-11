@@ -1,0 +1,73 @@
+{
+  "status": "root_actual937_saved_entry_and_assets_verified",
+  "execution_status": "failed",
+  "failure": {
+    "type": "AssertionError",
+    "message": "No current living197; no approach or summon",
+    "known_browser_error": null,
+    "code_frames": [
+      {
+        "file": "var/t1699/growth_root.py",
+        "line": 380,
+        "function": "main"
+      },
+      {
+        "file": "var/t1699/growth_root.py",
+        "line": 328,
+        "function": "run_growth"
+      },
+      {
+        "file": "var/t1699/growth_root.py",
+        "line": 291,
+        "function": "approach_growth"
+      },
+      {
+        "file": "var/t1699/growth_root.py",
+        "line": 284,
+        "function": "current_growth_targets"
+      },
+      {
+        "file": "tests/browser/live_owned_session.py",
+        "line": 21,
+        "function": "require"
+      }
+    ]
+  },
+  "report_sha256": "e5adf1edbcdbe2c603ef642e9ad9ed5ab76be4267df0eb9bb380c38f5ef2e248",
+  "raw_sha256": "85487d0261f11f6bc17e0c8819604898111a1f5ab1b9d260a33592c65164c09c",
+  "source_archive_sha256": "e585b76e3c6cca78cb7ba785a4ba25659b49b8c3a985fc039ed5fca83543c16e",
+  "source_count": 615,
+  "raw_count": 30,
+  "root_checks": 2,
+  "post_count": 3,
+  "full_assets_verified": true,
+  "normal_close_verified": true,
+  "offline_epoch": 938,
+  "original_attempt": 937,
+  "moves": 0,
+  "summons": 0,
+  "attacks": 0,
+  "prior935_saved_target_verified": true,
+  "latest937_save_verified": false,
+  "tail": [
+    {
+      "epoch": 937,
+      "received_ms": 2374546974.642791,
+      "data": "78e68002ba87b9845aa31720"
+    },
+    {
+      "epoch": 937,
+      "received_ms": 2374547045.771791,
+      "data": "78d08002bb83b687b4a31720"
+    },
+    {
+      "epoch": 937,
+      "received_ms": 2374547048.226208,
+      "data": "78d48002bb90c296b4a31720"
+    }
+  ],
+  "tail_visibility_verified": true,
+  "full_world_after_tail_verified": false,
+  "global_vital_rollback_resolved": false,
+  "elapsed_ms": 8726.867416858673
+}

@@ -1,0 +1,7 @@
+{
+  "disabled_sha256": "1f4e2164ab0cfc396aa048221b889ecad38f92c5733f94763068d96dc1df79e9",
+  "enabled_sha256": "37a0920e53d5e5fb070f494adc4a2da1fd3d375d4f47f6286100f588b86562e2",
+  "root_check": "var/t1699/root-check.json",
+  "independent_review": "var/t1700/REVIEW.md",
+  "game_POSTs": 0
+}

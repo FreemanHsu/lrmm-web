@@ -140,22 +140,30 @@ def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_ind
             context(s,initial,map_id=map_id);p.wait_for_timeout(100)
 
     def pet_action(kind,before):
+        # Preserve the original observation before UI work; never reuse it as
+        # the request source after panel/select/preview may have received BD.
+        record('before_'+kind+'_ui_prepare',before)
         x.panel('pets')
         if kind=='summon':
             p.locator('#pet-summon-source').select_option('1');p.locator('#pet-summon-target').select_option('0')
+            selector,path='#pet-summon-confirm',SUMMON
+        else:
+            p.locator('#pet-recall-source').select_option('0')
+            require('当前首空口袋槽 1' in p.locator('#pet-recall-preview').text_content(),'Current normal first-empty preview required')
+            selector,path='#pet-recall-confirm',RECALL
+        before=x.state()
+        record('before_'+kind,before)
+        context(before,initial,map_id=map_id)
+        if kind=='summon':
             expected=dict(epoch=before['epoch'],pocket_slot=1,active_slot=0,
                 expected_source=deepcopy(before['world']['pets']['1:1']),expected_target=None)
-            selector,path='#pet-summon-confirm',SUMMON
         else:
             require(next(i for i in range(20) if '1:'+str(i) not in before['world']['pets'])==1,
                     'Current first empty pocket must be1')
             require(not before['world']['combat']['target'] and before['pending'] is None,
                     'No recall while combat/movement unresolved')
-            p.locator('#pet-recall-source').select_option('0')
-            require('当前首空口袋槽 1' in p.locator('#pet-recall-preview').text_content(),'Current normal first-empty preview required')
             expected=dict(epoch=before['epoch'],active_slot=0,expected_source=deepcopy(before['world']['pets']['0:0']))
-            selector,path='#pet-recall-confirm',RECALL
-        record('before_'+kind,before);checked('before_'+kind,before,before,expected)
+        checked('before_'+kind,before,before,expected)
         count=len(x.report['requests'])
         reply=x.click(selector,path,expected,fresh=True)
         require(len(x.report['requests'])==count+1,'Exactly one pet HTTP intent required')

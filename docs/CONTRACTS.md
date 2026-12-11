@@ -6,6 +6,8 @@
 
 T1688修正成长运动证明的召唤种子：完整已证普通75可保留主人C≠T，必须沿生产种子取C并保留`owner_projection/position_valid=False`；不能填成T或静止。原主人valid/noresync/无combat、完整route前缀与localidle外部前件保持，成长段内仍不允许新owner75。见[evidence](evidence/t1688-summon-after-owner-move/ROOT-REVIEW.md)。
 
+T1705召唤/召回完整source在正常panel/select/preview之后重新读取与保存，再经同一完整资产/运动回调及arm/dispatch严格核对。UI前观察另保留；后续竞态仍拒绝，不能通过补写body或自动重试绕过。真实939原失败未改，修复后尚无新实际召回。见[T1703/T1705](tasks/T1703-first-map023-growth.md)。
+
 # T1602 首次战后位置与已证经验桥
 
 [T1602](tasks/T1602-completed-attack-reentry.md)：CompletedOwnerPetAssets新增互斥owner_attack_move，仅已审907固定完整输入且重算证明；原自动75目标42,198/已证B6到新67八字节XP严格比较。非空旧combat保留，单78尾窄核，原全资产/生命债不放宽，后续recover不带例外。默认与旧两位置族保持；不是新实服或保存结论。

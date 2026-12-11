@@ -1,0 +1,175 @@
+{
+  "status": "root_actual939_growth_settlement_and_unsent_recall_verified",
+  "original_status": "failed",
+  "failure": {
+    "type": "AssertionError",
+    "message": "Current full pet prewrite selection differs",
+    "known_browser_error": null,
+    "code_frames": [
+      {
+        "file": "var/t1703/growth_root.py",
+        "line": 386,
+        "function": "main"
+      },
+      {
+        "file": "var/t1703/growth_root.py",
+        "line": 339,
+        "function": "run_growth"
+      },
+      {
+        "file": "tests/browser/fireball_growth_once.py",
+        "line": 240,
+        "function": "run_growth_once"
+      },
+      {
+        "file": "tests/browser/fireball_growth_once.py",
+        "line": 160,
+        "function": "pet_action"
+      },
+      {
+        "file": "tests/browser/live_owned_session.py",
+        "line": 133,
+        "function": "click"
+      },
+      {
+        "file": "var/t1060_root_runner.py",
+        "line": 432,
+        "function": "write"
+      },
+      {
+        "file": "var/t1703/growth_root.py",
+        "line": 253,
+        "function": "prewrite"
+      },
+      {
+        "file": "tests/browser/fireball_growth_assets.py",
+        "line": 413,
+        "function": "prewrite"
+      },
+      {
+        "file": "tests/browser/fireball_growth_assets.py",
+        "line": 363,
+        "function": "check"
+      },
+      {
+        "file": "tests/browser/live_owned_session.py",
+        "line": 21,
+        "function": "require"
+      }
+    ]
+  },
+  "source_sha256": {
+    "var/t1703-growth01/report.json": "e23db46932c8ab37fac1e6f04c077cba9edb5f968137a0dfe5c6807a3b1cb84d",
+    "var/t1703-growth01/packets.ndjson": "c34bc8d651c578a9e3e461b537184395f4c19626259c5af6dfc90267039016ba",
+    "var/t1703-growth01/execution-sources.tar.gz": "90e19f09683e54dceb0a055eaf286d220843329c84c4a55fa7ded92dce3dfc21",
+    "var/t1703-growth01/growth-safe-events.json": "32e1dd13de4b502247ab2fcf367678dcb5158d575ea3af3e5a6f4d72d135eebb",
+    "var/t1703/growth_root.py": "1c0c570568050580f16bb1874f59dcfaeec1e335d1de2607d79eebe0cd618b83",
+    "var/t1702/reentry_assets.py": "9a98c796f271a86dfe3df374ed676c45c928d18ce1dfe431b7773319b1c86b53",
+    "var/t1702/pins.json": "746e258458b507b162e3de0049dadcf2b054b22e9661e6139807303c0eb91299",
+    "var/t1703-lease01-active.json": "29e81e5fd70614fc16def12694f6b1e506cf91b4bb9027b374c98d7ebad38922",
+    "var/t1703-runtime01.json": "fee30442c86e5b7590a09eb58089ed360a9248a653a744313288684979125bbd"
+  },
+  "source_member_count": 615,
+  "current_reducer_files_verified": 615,
+  "opaque_evidence_external_only": {
+    "var/t1699-growth01/execution-sources.tar.gz": "e585b76e3c6cca78cb7ba785a4ba25659b49b8c3a985fc039ed5fca83543c16e",
+    "var/t1695-growth01/execution-sources.tar.gz": "85353a5b8a60607f728e8bef0665e8e5c0760c898435463937d1d5b1d5893c9a",
+    "var/t1683-growth01/execution-sources.tar.gz": "dc397d11ae6b045477e20e0cfbfc53cb749e62f38a8e8d67f4c04bbd52cdaf39"
+  },
+  "raw_count": 77,
+  "logical_rows": 76,
+  "uncaptured_rx": {
+    "0xce": 1,
+    "0x65": 1
+  },
+  "raw_opcode_counts": {
+    "0x43": 1,
+    "0x44": 1,
+    "0x46": 1,
+    "0x4a": 1,
+    "0x5f": 1,
+    "0x66": 1,
+    "0x67": 6,
+    "0x68": 1,
+    "0x6a": 6,
+    "0x6c": 7,
+    "0x6d": 3,
+    "0x6e": 1,
+    "0x70": 4,
+    "0x76": 2,
+    "0x78": 29,
+    "0x7b": 2,
+    "0x7c": 1,
+    "0x8f": 1,
+    "0xb6": 2,
+    "0xbc": 1,
+    "0xbd": 3,
+    "0xbe": 1
+  },
+  "fresh_mapping_equal": true,
+  "initial_route_proofs": 4,
+  "root_growth_proofs": 17,
+  "prewrite_proofs": 4,
+  "settlement_proofs": 1,
+  "actual_http_count": 5,
+  "moves": 0,
+  "summons": 1,
+  "attacks": 1,
+  "recalls": 0,
+  "own_hit_damage": [
+    42,
+    48
+  ],
+  "target": "4:170",
+  "target_resource": 197,
+  "target_generation": 1,
+  "owner_xp": [
+    65939,
+    67239
+  ],
+  "pet_xp": [
+    73769,
+    75069
+  ],
+  "gold": [
+    8004624,
+    8375576
+  ],
+  "original_recall_before_hp": 178,
+  "actual_natural_hp_packet": {
+    "epoch": 939,
+    "received_ms": 2374823795.953083,
+    "data": "bd000ab400"
+  },
+  "last_active_pet_hp": 180,
+  "last_active_pet_mp": 58,
+  "failed_arm_state_independently_saved": false,
+  "stale_source_rejection_reproduced_on_actual_last": true,
+  "active208_remains": true,
+  "last_full_asset_motion_replayed": true,
+  "tail": [
+    {
+      "epoch": 939,
+      "received_ms": 2374825082.529,
+      "data": "78a58002b69db69dc8e11b20"
+    }
+  ],
+  "tail_owned_assets_changed": false,
+  "full_world_after_tail_verified": false,
+  "offline_epoch": 940,
+  "close_epoch": 939,
+  "normal_close_verified": true,
+  "elapsed_ms": 20843.06095790863,
+  "release_binding": "pending root record",
+  "persistence_verified": false,
+  "global_vital_rollback_resolved": false,
+  "report_sha256": "e23db46932c8ab37fac1e6f04c077cba9edb5f968137a0dfe5c6807a3b1cb84d",
+  "raw_sha256": "c34bc8d651c578a9e3e461b537184395f4c19626259c5af6dfc90267039016ba",
+  "source_archive_sha256": "90e19f09683e54dceb0a055eaf286d220843329c84c4a55fa7ded92dce3dfc21",
+  "source_count": 615,
+  "full_assets_verified": true,
+  "full_motion_verified": true,
+  "prior937_saved_target_verified": true,
+  "latest939_persistence_verified": false,
+  "root_replay_sha256": "f3f88e9588ddb1b87a15088e5da17fa1b20993c28d119f7370ce2034f10facd4"
+}

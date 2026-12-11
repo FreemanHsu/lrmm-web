@@ -1,0 +1,31 @@
+{
+  "status": "actual937_empty_then_current_entities_readonly_predicate_verified",
+  "unchanged_functions": [
+    "build_session",
+    "growth_hooks",
+    "safe_events",
+    "approach_growth",
+    "current_growth_targets",
+    "attest",
+    "safe_failure",
+    "sources"
+  ],
+  "readonly_observations": [
+    "current197_visibility",
+    "current197_visibility"
+  ],
+  "visibility_results": [
+    false,
+    true
+  ],
+  "timeout_seconds": 5,
+  "source_count": 615,
+  "source_sha256": "609555b0b40b836baa7604a976a061cb668d4ace929e6154deb5e5fa94db4c0e",
+  "predecessor_epoch": 938,
+  "expected_next_cell": [
+    177,
+    140
+  ],
+  "future_actual": false,
+  "game_actions": 0
+}
