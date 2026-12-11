@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1738/check.py", line 48, in <module>
+    p=continuation.entry_after_fresh(s0,raw,s,rows);assert p['initial_active_stats'][10:12]==[77,19]and p['current_active_stats'][10:12]==[79,19]
+  File "/Users/jun/Repos/lrmm-web/var/t1738/entry_after_saved948.py", line 32, in entry_after_fresh
+    oldprefix=base.c.prefix(fresh,fresh_rows);prefix=base.c.prefix(state,rows)
+                                                     ~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/counter_learning_assets.py", line 63, in prefix
+    require(when >= last, 'Original RX order regressed'); last = when
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/live_owned_session.py", line 21, in require
+    raise AssertionError(message)
+AssertionError: Original RX order regressed

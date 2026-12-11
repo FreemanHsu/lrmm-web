@@ -1,0 +1,19 @@
+{
+  "actual_future": false,
+  "root950_release_pinned": true,
+  "cases": [
+    {
+      "name": "future_new67_strict77_19",
+      "status": "synthetic_accepted"
+    },
+    {
+      "name": "future_raw75_17_thenBD77_19_refused",
+      "status": "rejected",
+      "reason": "Fixed actual950 active208 Lv21 HP77/MP19/XP82869"
+    },
+    {
+      "name": "future_initial77_to_current79_then_continuation81",
+      "status": "synthetic_accepted"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "status": "root950_acceptance_and_released951_bound_after_frozen_audit",
+  "root_audit_sha256": "842809eb1d3028c667794de905395c957c4c82b0f665b23d49ccc77ae8a2ac11",
+  "released_lease_sha256": "9b57461264946318517b389c8f22b9a1300643f37c1bfe52e1f7c50bcfa7ac75",
+  "original_audit_unchanged": true,
+  "independent_onsite_attestation": false
+}

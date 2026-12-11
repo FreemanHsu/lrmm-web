@@ -1,0 +1,85 @@
+{
+  "status": "root_actual950_zero_business_entry_verified",
+  "original_status": "failed",
+  "original_failure_reproduced": true,
+  "source_count": 633,
+  "opaque_external": {
+    "var/t1683-growth01/execution-sources.tar.gz": "dc397d11ae6b045477e20e0cfbfc53cb749e62f38a8e8d67f4c04bbd52cdaf39",
+    "var/t1695-growth01/execution-sources.tar.gz": "85353a5b8a60607f728e8bef0665e8e5c0760c898435463937d1d5b1d5893c9a",
+    "var/t1699-growth01/execution-sources.tar.gz": "e585b76e3c6cca78cb7ba785a4ba25659b49b8c3a985fc039ed5fca83543c16e",
+    "var/t1703-growth01/execution-sources.tar.gz": "90e19f09683e54dceb0a055eaf286d220843329c84c4a55fa7ded92dce3dfc21",
+    "var/t1711-growth01/execution-sources.tar.gz": "d1774091bfa779e12ab2fbfc0906a1a0920020704a6625faa5275ce5e66bfcd3",
+    "var/t1718-growth01/execution-sources.tar.gz": "b7d3f9384cbcbbb48cf4b34f9e4711042345fe7297729b4c06e7de0944b8c6a4",
+    "var/t1726-growth01/execution-sources.tar.gz": "f1f4dac72fd3c56a7fcc1f19dfd1e00ec29ab629128574a38891bd16da51f2e4",
+    "var/t1730-growth01/execution-sources.tar.gz": "8a5898751170d5bd4d9ec285531e31a6342ef14e81f8dba81fae5697d7b9e925"
+  },
+  "raw_count": 30,
+  "logical_raw_count": 29,
+  "rx_payload_gaps": {
+    "0xce": 1,
+    "0x65": 1
+  },
+  "input_sha256": {
+    "var/t1736-growth01/report.json": "caab2af5589ccdb69175ef1a702200183aaf49e305966c7158c5dd93a2a2bcd2",
+    "var/t1736-growth01/packets.ndjson": "86a99b562e9c827197ccabaa2b1b4ac5f65c9a36c6853bbeb1106c7fb5dfecce",
+    "var/t1736-growth01/execution-sources.tar.gz": "04be2a288743e46e4b09631f064ea7775dbfd98221feba760b6abb9ec79eef1e",
+    "var/t1736/growth_root.py": "ad2f5fe0a4e793e8e1d5873fc157e87d882659425c46a697d974ed0e6425ebb8",
+    "var/t1736-lease01-active.json": "199facbffda27ff9c03ff9ac17dd14da3d0f5a481d89e3bd5df374e9d0efe028",
+    "var/t1736-runtime01.json": "bb03192566ff449c4fbc83be4bcf3c06d85752d6e6689e636d48253a5ea43f87",
+    "var/t1738/saved948_entry.py": "5b1ff08d474343e2fe03fa97ec83642095b8b947a806fa207e9c7ad40cf5d40e",
+    "var/t1738/pins948.json": "80fdd74fa248cd29ef4faa25f92802771db326bc012379f2c0aa94ce7e6b9ecf",
+    "var/t1736/post-failure-review/growth-safe-events.json": "d95a3e37a92ca554277cf48aabd42b4ca4e37a4696d306071f06b57dc3198fd7",
+    "var/t1736/post-failure-review/collection.json": "1a3c19806b4a0b37053191bbbdf811ffc25d6ec596cfd7dc7c4c685176544ca8",
+    "var/t1736/post-failure-review/growth_journal_boundary.json": "cdc8afe4d14932d802f3d796b639444ccab7236a9b880a4ca176815ec9eede84",
+    "var/t1736/collect_failed_events.py": "460186f960d0a517826f16754d1af7d6ea2c420a02e0221b2bf2b7bd0e514782"
+  },
+  "prior_epoch": 948,
+  "fresh_epoch": 950,
+  "strict_initial_active_stats": [
+    75,
+    17,
+    196,
+    60
+  ],
+  "current_active_stats": [
+    77,
+    19,
+    196,
+    60
+  ],
+  "full_assets_verified": true,
+  "canonical_raw_sse_lifecycle": true,
+  "bounded_journal_sha_verified": true,
+  "initial_natural_pet_updates": [
+    {
+      "raw": {
+        "epoch": 950,
+        "received_ms": 2379486536.552125,
+        "data": "bd000a4d00"
+      },
+      "index": 10,
+      "before": 75,
+      "after": 77
+    },
+    {
+      "raw": {
+        "epoch": 950,
+        "received_ms": 2379486538.729083,
+        "data": "bd000b1300"
+      },
+      "index": 11,
+      "before": 17,
+      "after": 19
+    }
+  ],
+  "original_snapshots_modified": false,
+  "http_count": 3,
+  "business_count": 0,
+  "tail": [],
+  "offline_epoch": 951,
+  "close_epoch": 950,
+  "normal_close_verified": true,
+  "latest950_persistence_verified": false,
+  "global_vital_rollback_resolved": false,
+  "root_release_pending": true
+}
