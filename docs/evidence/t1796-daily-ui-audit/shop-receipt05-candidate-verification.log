@@ -1,0 +1,29 @@
+{
+  "scope": "offline frozen buy states and synthetic sale only",
+  "results": [
+    {
+      "capture": "hp-buy03",
+      "epoch": 1013,
+      "status": "confirmed",
+      "initial": "恢复的购买记录：服务器已确认购买，背包与金币已同步。HP药水 · 数量2 · 单价5000 GP · 总价10000 GP。此记录不代表本页新的购买成功；不会自动重发。",
+      "afterSameReceipt": "恢复的购买记录：服务器已确认购买，背包与金币已同步。HP药水 · 数量2 · 单价5000 GP · 总价10000 GP。此记录不代表本页新的购买成功；不会自动重发。",
+      "calls": 0
+    },
+    {
+      "capture": "mp-buy03",
+      "epoch": 1013,
+      "status": "confirmed",
+      "initial": "恢复的购买记录：服务器已确认购买，背包与金币已同步。未知物品 3705 · 数量2 · 单价5000 GP · 总价10000 GP。此记录不代表本页新的购买成功；不会自动重发。",
+      "afterSameReceipt": "恢复的购买记录：服务器已确认购买，背包与金币已同步。未知物品 3705 · 数量2 · 单价5000 GP · 总价10000 GP。此记录不代表本页新的购买成功；不会自动重发。",
+      "calls": 0
+    },
+    {
+      "capture": "synthetic sale (not a live sale)",
+      "epoch": 3,
+      "status": "confirmed",
+      "initial": "恢复的出售记录：物品槽 3 · 奇卡头盔 <img onerror=bad> · 数量 1 · 收入 275 GP：服务器已确认出售，背包与金币已同步。 此记录不代表本页新的出售成功；不会自动重发。",
+      "afterSameReceipt": "恢复的出售记录：物品槽 3 · 奇卡头盔 <img onerror=bad> · 数量 1 · 收入 275 GP：服务器已确认出售，背包与金币已同步。 此记录不代表本页新的出售成功；不会自动重发。",
+      "calls": 0
+    }
+  ]
+}

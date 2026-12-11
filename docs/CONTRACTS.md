@@ -87,3 +87,8 @@ T1792/T1793是暂停前生成的**禁用离线候选**，没有runtime/租约/�
 T1797增量：`edge('057','supply')`只定义普通道具商人附近的规划地标，`arrived(frame,edge)`仅判当前通行近点与原reported_near包络，`plan`可返回`at-service`；不携带历史NPC实体、不自动打开服务、不承诺NPC实际可用。全部出口对城内规划屏蔽。普通页面到达后必须重新选择当前可见商人并读取fresh目录。
 
 共享walker在页面隐藏或完成渲染心跳超过1秒时停止未来段；1秒是本地可观察门，不是服务器RTT规则。已发段、pending、movingPost、unknown门与原动画保持，恢复不自动续走。原15秒等待界限未增加。网络栏把RTT与最近一次画面追赶事件分开标识；历史追赶值不能作为当前传输延迟。
+
+
+T1797出售接近修正：普通057/NPC90出售沿用与购买相同的`reported_near(...,16)`整个运动包络；不再额外要求75的C=T。仍须当前motion_proof、非attack污染、position_valid、当前可走端点、完整NPC身份/位置、资产前像与写前重验。Stop不保证到达75，不能将等待或本地模拟到达当服务器新回执。原T372距离规则与本次冻结反例、71相关测试见[t1797-sale-movement](evidence/t1797-sale-movement/delivery.md)；非C=T实服出售仍待。
+
+T1796商店恢复文案：购买/出售本页显示来源独立绑定request_id/epoch/world，sync与clear清除；恢复的同epoch收据及其后SSE继续显示恢复记录。原未决/收据归属/双证规则不变，无自动重发。详[交付与边界](evidence/t1796-daily-ui-audit/shop-receipt05-handoff.md)。

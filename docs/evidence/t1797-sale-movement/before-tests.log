@@ -1,0 +1,55 @@
+======================================================================
+ERROR: test_unchanged_reported_motion_inside_envelope_and_inclusive_boundary (test_shop_sale_movement.SaleMovementBounds.test_unchanged_reported_motion_inside_envelope_and_inclusive_boundary)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_shop_sale_movement.py", line 27, in test_unchanged_reported_motion_inside_envelope_and_inclusive_boundary
+    self.assertIs(ShopSaleSession._sale_entity(b, '5:16'), b.world['entities']['5:16'])
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/shop_sale_session.py", line 255, in _sale_entity
+    raise ValueError('请靠近商人并等待服务器位置确认')
+ValueError: 请靠近商人并等待服务器位置确认
+
+======================================================================
+ERROR: test_one_open_and_sale_still_require_actual_dual_evidence_and_dedup (test_shop_sale_movement.SaleMovementSession.test_one_open_and_sale_still_require_actual_dual_evidence_and_dedup)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_shop_sale_movement.py", line 74, in test_one_open_and_sale_still_require_actual_dual_evidence_and_dedup
+    await fixture.SaleSessionTests.opened(self)
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_shop_sale_session.py", line 75, in opened
+    await self.b.open_shop_sale(self.open_obj)
+  File "/Users/jun/Repos/lrmm-web/gateway/shop_sale_session.py", line 294, in open_shop_sale
+    entity = self._sale_entity(obj['npc_key'])
+  File "/Users/jun/Repos/lrmm-web/gateway/shop_sale_session.py", line 255, in _sale_entity
+    raise ValueError('请靠近商人并等待服务器位置确认')
+ValueError: 请靠近商人并等待服务器位置确认
+
+======================================================================
+ERROR: test_outside_motion_while_waiting_for_write_lock_never_sends (test_shop_sale_movement.SaleMovementSession.test_outside_motion_while_waiting_for_write_lock_never_sends)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_shop_sale_movement.py", line 85, in test_outside_motion_while_waiting_for_write_lock_never_sends
+    await fixture.SaleSessionTests.opened(self)
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_shop_sale_session.py", line 75, in opened
+    await self.b.open_shop_sale(self.open_obj)
+  File "/Users/jun/Repos/lrmm-web/gateway/shop_sale_session.py", line 294, in open_shop_sale
+    entity = self._sale_entity(obj['npc_key'])
+  File "/Users/jun/Repos/lrmm-web/gateway/shop_sale_session.py", line 255, in _sale_entity
+    raise ValueError('请靠近商人并等待服务器位置确认')
+ValueError: 请靠近商人并等待服务器位置确认
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.044s
+
+FAILED (errors=3)

@@ -250,7 +250,9 @@ class ShopSaleSession(ShopPurchaseSession):
                 or captured is not None and tuple(cell) != captured['cell']
                 or self.motion_proof is not True or self.motion_attack_tainted is not False
                 or not motion or motion.get('position_valid') is not True
-                or motion.get('cell') != motion.get('target')
+                # 75 reports a movement segment, not an arrival acknowledgement.
+                # The shared radius16 envelope keeps the entire possible path
+                # in range; Stop need not produce a later C=T report.
                 or not reported_near(motion, cell, 16, self.flags, self.width, self.height)):
             raise ValueError('请靠近商人并等待服务器位置确认')
         return entity

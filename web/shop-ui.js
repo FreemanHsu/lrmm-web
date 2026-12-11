@@ -13,6 +13,7 @@ class ShopUI {
  reset(){
   this.world=null;this.flow={};this.capabilities={};this.selected=null;this.intent=null;this.openFlight=null;this.closeFlight=null;
   this.choice=null;this.purchase=null;this.buyFlight=null;this.buyRequest=null;this.buyUncertain=false;this.purchaseNote='';this.buyVersion=0;
+  this.localPurchaseRequest=null;
   this.hidden=new Set();this.invalid=new Set();this.receipts=new Map();this.uncertain=false;
  }
  status(text){this.$('shop-status').textContent=text}
@@ -159,6 +160,7 @@ class ShopUI {
   this.paint();const choice=this.choice;
   if(!this.choiceValid(choice)||this.locked()||this.quantityReason(choice))return;
   const c=this.context(),version=this.buyVersion,request_id=crypto.randomUUID(),token={request_id},d=this.flow.catalog;
+  this.localPurchaseRequest={request_id,epoch:c.epoch,world:this.world};
   this.buyFlight=token;this.buyRequest=request_id;this.buyUncertain=true;this.purchaseNote='已发送购买请求，等待服务器背包与金币双证确认；发送后不能撤销。';this.paint();
   // Catalog close/replacement invalidates selection, not the result of an already sent purchase.
   const current=()=>this.current(c)&&this.world===choice.world&&this.buyRequest===request_id&&this.buyFlight===token&&this.buyVersion===version;
@@ -185,7 +187,8 @@ class ShopUI {
   const $=this.$,choice=this.choice,op=this.purchase;
   const messages={pending:'购买待确认：等待服务器背包与金币双证。',confirmed:'服务器已确认购买，背包与金币已同步。',conflict:'购买结果冲突；等待权威状态恢复，不会自动重发。',unconfirmed:'购买未完整确认；等待权威状态恢复，不会自动重发。'};
   const detail=op?`${this.itemName(op.item)} · 数量${op.quantity} · 单价${op.kind==='shop_buy_one'?op.total_price:op.unit_price} GP · 总价${op.total_price} GP。`:'';
-  $('shop-purchase-status').textContent=this.purchaseNote||(op?(op.prior_session?'上次购买记录：':'')+messages[op.status]+detail:'');
+  const local=this.localPurchaseRequest,own=op&&!op.prior_session&&local&&local.request_id===op.request_id&&local.epoch===op.epoch&&local.epoch===this.v.live.epoch&&local.world===this.world;
+  $('shop-purchase-status').textContent=this.purchaseNote||(op?(own?'':op.prior_session?'上次购买记录：':'恢复的购买记录：')+messages[op.status]+detail+(own?'':'此记录不代表本页新的购买成功；不会自动重发。'):'');
   $('shop-confirmation').hidden=!choice||this.purchaseLocked();
   const reason=choice?this.quantityReason(choice):'',total=choice&&this.integer(choice.quantity,65535)&&choice.quantity>0?choice.quantity*choice.unit:null;
   $('shop-confirmation-detail').textContent=choice?`${this.itemName(choice.item)} · 数量${Number.isInteger(choice.quantity)?choice.quantity:'待填写'} · 单价${choice.unit} GP · 费用${total===null?'待填写':total} GP · 买入不使用。`:'';

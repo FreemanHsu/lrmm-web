@@ -426,5 +426,35 @@ let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS
   for(const extra of [{item:3704},{quantity:0},{total_price:1},{unit_price:-1},{profile_id:''}]){f.operation('confirmed',undefined,extra);assert.equal(f.ui.purchase,null);assert.equal(f.ui.purchaseLocked(),true)}
   f.operation('confirmed');f.calls[0].resolve({status:'pending'});await p;assert.equal(f.ui.purchaseLocked(),false);
  });
+ await check('restored confirmed purchase and repeated same-epoch SSE remain history without posts',async()=>{
+  const f=ordinaryFixture();f.operation('confirmed','saved-purchase');const op={...f.ui.purchase},w={...f.ui.world,shop_operation:op};
+  f.ui.sync({world:w,shop_capabilities:f.ui.capabilities,shop_session:f.ui.flow});const before=JSON.stringify(w);
+  assert.match(f.node('purchase-status').textContent,/恢复的购买记录.*不代表本页新的购买成功/);assert.equal(f.ui.purchaseLocked(),false);
+  f.operation('confirmed',op.request_id);assert.match(f.node('purchase-status').textContent,/恢复的购买记录/);assert.equal(f.calls.length,0);assert.equal(JSON.stringify(w),before);
+ });
+ await check('restored pending purchase keeps its lock and later SSE terminal stays historical',async()=>{
+  for(const status of ['confirmed','conflict','unconfirmed']){
+   const f=ordinaryFixture();f.operation('pending','saved-pending');f.ui.sync({world:{...f.ui.world,shop_operation:f.ui.purchase},shop_capabilities:f.ui.capabilities,shop_session:f.ui.flow});
+   assert.match(f.node('purchase-status').textContent,/恢复的购买记录.*待确认/);assert.equal(f.ui.purchaseLocked(),true);await f.ui.confirmBuy();assert.equal(f.calls.length,0);
+   f.operation(status,'saved-pending');assert.match(f.node('purchase-status').textContent,/恢复的购买记录/);assert.equal(f.ui.purchaseLocked(),status!=='confirmed');assert.equal(f.calls.length,0);
+  }
+ });
+ await check('local purchase is fresh until sync; a later explicit request has its own fresh receipt',async()=>{
+  const f=ordinaryFixture();f.choose();f.quantity(4);const first=f.ui.confirmBuy();f.operation('pending');f.operation('confirmed');f.calls[0].resolve({status:'pending'});await first;
+  assert.match(f.node('purchase-status').textContent,/^服务器已确认购买/);assert.doesNotMatch(f.node('purchase-status').textContent,/恢复的/);
+  f.ui.sync({world:{...f.ui.world,shop_operation:f.ui.purchase},shop_capabilities:f.ui.capabilities,shop_session:f.ui.flow});assert.match(f.node('purchase-status').textContent,/恢复的购买记录/);
+  f.choose();f.quantity(4);const next=f.ui.confirmBuy(),id=f.calls[1].body.request_id;assert.notEqual(id,f.calls[0].body.request_id);f.operation('confirmed',id);f.calls[1].resolve({status:'pending'});await next;
+  assert.match(f.node('purchase-status').textContent,/^服务器已确认购买/);assert.doesNotMatch(f.node('purchase-status').textContent,/恢复的/);assert.equal(f.calls.length,2);
+ });
+ await check('purchase unknown sync preserves pending lock and never relabels recovered confirmation as fresh',async()=>{
+  const f=ordinaryFixture();f.choose();f.quantity(4);const p=f.ui.confirmBuy();f.operation('pending');f.calls[0].reject(Error('unknown'));await p;assert.equal(f.ui.purchaseLocked(),true);
+  f.ui.sync({world:{...f.ui.world,shop_operation:f.ui.purchase},shop_capabilities:f.ui.capabilities,shop_session:f.ui.flow});assert.equal(f.ui.purchaseLocked(),true);await f.ui.confirmBuy();assert.equal(f.calls.length,1);
+  f.operation('confirmed');assert.match(f.node('purchase-status').textContent,/恢复的购买记录/);assert.equal(f.ui.purchaseLocked(),false);assert.equal(f.calls.length,1);
+ });
+ await check('new epoch cannot reuse local purchase provenance even with the same request id',async()=>{
+  const f=ordinaryFixture();f.choose();f.quantity(4);const p=f.ui.confirmBuy(),id=f.calls[0].body.request_id;f.operation('pending');const op={...f.ui.purchase,status:'confirmed',epoch:++f.live.epoch};
+  f.ui.sync({world:{...f.ui.world,shop_operation:op},shop_capabilities:f.ui.capabilities,shop_session:f.ui.flow});const note=f.node('purchase-status').textContent;assert.match(note,/恢复的购买记录/);
+  f.calls[0].reject(Error('old HTTP'));await p;f.operation('confirmed',id);assert.equal(f.node('purchase-status').textContent,note);assert.equal(f.calls.length,1);
+ });
  console.log(`Shop UI: ${groups} offline behavioral groups passed; no game/network calls`);
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -88,3 +88,21 @@ b4e22dbc前端仅daily-route变化，backend仍1f2ecf34；web-update03核96HTTP�
 T1796加入共享walker视图生命周期门：hidden立即停止未来段，独立渲染心跳间断1秒时停止，timer先/raf先都先取消；保持原15秒/25ms/200ms动画与运输未知门，回到可见不续发。原等待超时根因仍未从现场确证；该变更修复已证代码计时口径缺口。UI不再把已发移动说成被取消，RTT与最近一次画面追赶明确区分。
 
 主集成新增arrived调用后，daily_walk旧UI夹具缺该方法，原检查0发送≠1失败已保存supply-integration04-fixture-failure.log；补齐真实接口的false普通出口stub，新增补给到达零移动/零自动NPC检查。复验原13walker+12生命周期/UI组通过。party_navigation、movement_unknown24与daily_route相关检查通过；新前端待提交后HTTP指纹核验与正常刷新，未重启在线网关。
+
+
+## 实际补给购买、刷新与出售阻塞
+
+前端23e13667提交后核316生产文件与HEAD、96实际HTTP一致，仅daily-route/index/world-player相对runtime03源变化，后端未变。1013正常刷新保持154,91及恢复后的槽20叶×2。普通页面选择补给目的地，依fresh碰撞分段到104,106；新NPC出现导致数次安全停止，正常重新规划继续；视图心跳中断也实际出现并停止后续段，已发段完成。将IAB显示在前台后仍出现一次，不能断言仅后台导致，也不宣称1秒阈值来自实测服务器规则。最终当前商人90可见100,104，正常打开fresh9C。
+
+当次目录HP3704、MP3705均单价5000/tax100，余额20941575、空槽已核。分别购买2件，各唯一9D、85+BE双证：HP新槽19×2/GP20931575，MP新槽21×2/GP20921575。全部原库存和六宠未变。购买后正常同标签刷新仍同资产，包数仍78，旧购买操作文案误显示当前成功，正在修复独立本页来源标识，无重复购买。
+
+普通出售服务在商品目录后点击被写前拒绝，原因_sale_entity额外要求C=T。最新原75 C107,106/T104,106、motion_proof true/position_valid true，与商人100,104的既有reported_near16包络实际成立；正常停止按钮唯一发送72（计数9→10），服务器未发新的75，站定原C/T保持，未重发停止。该限制不影响前述正常购买，属于需修复的出售接近前提，不能靠重登/改位置掩盖。T1797核原服务合同后补最小包络校验；5917尚未出售。
+
+关闭目录、核槽13银铃×1/19HP×2/20叶×2/21MP×2后正常退出offline1014，last_close1013 complete/login-manager-zone均关、zone0；lease03已释放。新购买保存待下次正常登录核验。随后fresh PID/lstart/cwd/端口/零HTTP与游戏连接核对通过，仅停止本任务网关3064，SSH/共享服务不动，59695进程session exit0。新会话1009..1013完整3874行原RX已归档，恢复映射recovery-map03-supplies.json；不等同捕获完整TX。
+
+
+## 出售前提与恢复记录修复05
+
+T1797对照原T372距离≤16及已有reported_near完整路径包络，移除_sale_entity额外C=T条件；原proof/position_valid/attack污染/NPC/资产与写前复核保留。五份冻结现场旧guard均拒绝、同reported_near为true；最小修复新5+相关66项通过，root新5复验通过。实际新非C=T商人服务和唯一5917出售待下次验收，不能用重登入图C=T替代。
+
+T1796仅增加商店购买与出售的本页显示来源token，不改变unknown、request/buyRequest或receipt归属。冻结购买旧版本新页0POST显示成功的原失败保留；修复后同步/重复SSE保持恢复文案，当前真实confirm仍新成功。59购买/29出售及5917 JS检查通过（root复验同通过）。两agent已交还停止编辑，root顺序集成。

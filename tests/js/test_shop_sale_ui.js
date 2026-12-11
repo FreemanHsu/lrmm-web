@@ -142,4 +142,27 @@ test('production sibling locks block requests; busy getter is independent and sa
 test('real dispatcher source changes invalidate preview; old stream callback and duplicate event id ignored',async()=>{
  const x=setup();x.choose();x.ui.world.inventory.pocket[3].option=1;await x.live.event({type:'inventory_delta',id:1,epoch:3,slot:3},0);assert.notEqual(x.ui.choice,null);await x.live.event({type:'inventory_delta',id:1,epoch:3,slot:3});assert.equal(x.ui.choice,null);x.ui.world.inventory.pocket[3].option=0;x.choose();x.ui.world.player.gold=1;await x.live.event({type:'gold',id:1,epoch:3});assert.notEqual(x.ui.choice,null);await x.live.event({type:'gold',id:2,epoch:3});assert.equal(x.ui.choice,null);assert.equal(x.calls.length,0);
 });
+const savedReceipt=(status='confirmed',id='saved-sale',epoch=3)=>receipt({request_id:id,epoch,item_slot:3,expected_item:item(),expected_quote:quote(),expected_gold:0,npc_key:'5:3',expected_resource:90,service_request_id:'service-a',revision:1},status);
+test('restored confirmed sale and repeated same-epoch SSE stay historical without posts',async()=>{
+ const s=state();s.shop_sale_operation=savedReceipt();const x=setup(s),before=JSON.stringify(x.ui.world);assert.match(x.node('status').textContent,/恢复的出售记录.*不代表本页新的出售成功/);assert.equal(x.ui.busy,false);
+ x.event(s.shop_sale_operation);assert.match(x.node('status').textContent,/恢复的出售记录/);assert.equal(x.calls.length,0);assert.equal(JSON.stringify(x.ui.world),before);
+});
+test('restored pending sale keeps its lock and subsequent terminal SSE stays historical',async()=>{
+ for(const status of ['confirmed','conflict','unconfirmed']){const s=state();s.shop_sale_operation=savedReceipt('pending');const x=setup(s);assert.equal(x.ui.busy,true);assert.match(x.node('status').textContent,/恢复的出售记录/);await x.ui.confirm();assert.equal(x.calls.length,0);
+  x.event(savedReceipt(status));assert.match(x.node('status').textContent,/恢复的出售记录/);assert.equal(x.ui.busy,status!=='confirmed');assert.equal(x.calls.length,0)}
+});
+test('local sale receipt is fresh until sync; a later explicit sale gets fresh provenance',async()=>{
+ const x=setup();x.choose();const p=x.ui.confirm(),r=x.calls[0];x.event(receipt(r.body,'confirmed'));r.resolve({});await p;assert.doesNotMatch(x.node('status').textContent,/恢复的/);assert.match(x.node('status').textContent,/服务器已确认出售/);
+ const s=state();s.shop_sale_operation=receipt(r.body,'confirmed');x.ui.sync(s);assert.match(x.node('status').textContent,/恢复的出售记录/);
+ x.choose();const next=x.ui.confirm(),n=x.calls[1];assert.notEqual(n.body.request_id,r.body.request_id);x.event(receipt(n.body,'confirmed'));n.resolve({});await next;assert.doesNotMatch(x.node('status').textContent,/恢复的/);assert.equal(x.calls.length,2);
+});
+test('sale unknown sync preserves receipt owner and lock while recovered pending and success are history',async()=>{
+ const x=setup();x.choose();const p=x.ui.confirm(),r=x.calls[0];r.reject(Error('unknown'));await p;assert.equal(x.ui.busy,true);const bound=x.ui.request;x.ui.sync(state());assert.equal(x.ui.request,bound);assert.equal(x.ui.unknown,true);assert.match(x.node('status').textContent,/恢复的出售请求/);
+ await x.ui.confirm();assert.equal(x.calls.length,1);x.event(receipt({...r.body,request_id:'unrelated'},'confirmed'));assert.equal(x.ui.request,bound);assert.equal(x.ui.busy,true);
+ x.event(receipt(r.body));assert.match(x.node('status').textContent,/恢复的出售记录/);assert.equal(x.ui.busy,true);x.event(receipt(r.body,'confirmed'));assert.match(x.node('status').textContent,/恢复的出售记录/);assert.equal(x.ui.busy,false);assert.equal(x.calls.length,1);
+});
+test('new epoch never inherits local sale provenance or accepts late HTTP as a new success',async()=>{
+ const x=setup();x.choose();const p=x.ui.confirm(),r=x.calls[0];x.live.epoch=4;x.live.generation++;const s=state();s.epoch=4;s.shop_sale_operation=savedReceipt('confirmed',r.body.request_id,4);x.ui.sync(s);const note=x.node('status').textContent;assert.match(note,/恢复的出售记录/);
+ r.reject(Error('old HTTP'));await p;x.event(s.shop_sale_operation);assert.equal(x.node('status').textContent,note);assert.equal(x.calls.length,1);assert.equal(x.ui.busy,false);
+});
 (async()=>{for(const [name,fn]of tests){await fn();console.log('PASS '+name)}console.log(`${tests.length} sale UI groups passed; synthetic UI/transport only, no live sale.`)})().catch(e=>{console.error(e);process.exitCode=1});

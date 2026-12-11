@@ -37,7 +37,7 @@ class ShopSaleUI {
   this.$('open').onclick=()=>this.open();this.$('close').onclick=()=>this.close();this.$('source').onchange=()=>this.choose();
   this.$('confirm').onclick=()=>this.confirm();this.$('cancel').onclick=()=>this.cancel();
  }
- clear(){this.serial++;this.world=null;this.selected=null;this.choice=null;this.flow=emptyFlow();this.note='等待完整入图同步。';this.paint()}
+ clear(){this.serial++;this.localSaleRequest=null;this.world=null;this.selected=null;this.choice=null;this.flow=emptyFlow();this.note='等待完整入图同步。';this.paint()}
  context(){return {serial:this.serial,epoch:this.v.live.epoch,stream:this.v.live.generation,world:this.world,map:this.world?.map,owner:this.world?.player?.entity_id}}
  current(c){return c.serial===this.serial&&c.epoch===this.v.live.epoch&&c.stream===this.v.live.generation&&c.world===this.world&&c.map===this.world?.map&&c.owner===this.world?.player?.entity_id}
  get busy(){return !!(this.openFlight||this.closeFlight||this.intent||this.flow.pending||this.flow.uncertain||this.serviceUnknown||this.flight||this.request||this.unknown||['pending','conflict','unconfirmed'].includes(this.operation?.status))}
@@ -134,6 +134,7 @@ class ShopSaleUI {
  }
  sync(state){
   if(state.epoch!==this.v.live.epoch)return;
+  this.localSaleRequest=null;
   const same=this.boundEpoch===state.epoch;this.serial++;this.boundEpoch=state.epoch;this.boundStream=this.v.live.generation;this.world=state.world;this.boundMap=this.world?.map;this.boundOwner=this.world?.player?.entity_id;this.selected=null;this.choice=null;this.note='';
   if(!same){this.openFlight=null;this.closeFlight=null;this.intent=null;this.serviceUnknown=false;this.hidden.clear();this.retiredServices.clear();this.serviceReceipts.clear();this.flight=null;this.request=null;this.unknown=false;this.operation=null;this.previousOperation=null;this.superseded.clear()}
   this.applyFlow(state.shop_sale_session||emptyFlow(),null,true);
@@ -148,6 +149,7 @@ class ShopSaleUI {
   const c=this.choice,id=crypto.randomUUID(),o=c.offer,q=c.quote;
   const body={epoch:c.epoch,request_id:id,npc_key:c.npc.key,expected_resource:c.npc.resource,service_request_id:o.request_id,revision:o.revision,item_slot:c.item.slot,expected_item:copy(c.item),expected_gold:c.gold,expected_quote:copy(q)};
   const token={...c,request_id:id};
+  this.localSaleRequest={request_id:id,epoch:c.epoch,world:this.world};
   this.request={kind:'shop_sell_one',request_id:id,epoch:c.epoch,item_slot:c.item.slot,item:c.item.item,quantity:1,item_count_before:1,offer:{npc:o.npc,mode:o.mode,sell_type:o.sell_type,sell_ratio:o.sell_ratio},base_price:q.base_price,revenue:q.revenue,gold_before:c.gold,npc_key:c.npc.key,npc_resource:c.npc.resource,service_request_id:o.request_id,service_revision:o.revision};
   if(this.operation)this.superseded.add(this.operation.request_id);
   this.operation=null;this.flight=token;this.choice=null;this.unknown=false;this.note='出售请求发送中，等待服务器确认；发送后不能撤销。';this.paint();let refresh=false;
@@ -173,7 +175,12 @@ class ShopSaleUI {
   this.paint();
  }
  name(item){return root.GAME_CATALOG?.items?.[item]?.name||`物品 ${item}`}
- operationText(){const op=this.operation;if(op)return `物品槽 ${op.item_slot} · ${this.name(op.item)} · 数量 ${op.quantity} · 收入 ${op.revenue} GP：${labels[op.status]}`;if(this.request)return '出售等待服务器背包与金币完整确认；收起不会撤销。';const old=this.previousOperation;return old?`上次出售记录（物品槽 ${old.item_slot}）：${labels[old.status]} 此记录不确认当前操作。`:''}
+ operationText(){
+  const op=this.operation,local=this.localSaleRequest,record=op||this.request,own=record&&local&&local.request_id===record.request_id&&local.epoch===record.epoch&&local.epoch===this.v.live.epoch&&local.world===this.world;
+  if(op)return `${own?'':'恢复的出售记录：'}物品槽 ${op.item_slot} · ${this.name(op.item)} · 数量 ${op.quantity} · 收入 ${op.revenue} GP：${labels[op.status]}${own?'':' 此记录不代表本页新的出售成功；不会自动重发。'}`;
+  if(this.request)return `${own?'':'恢复的出售请求：'}出售等待服务器背包与金币完整确认；收起不会撤销。`;
+  const old=this.previousOperation;return old?`上次出售记录（物品槽 ${old.item_slot}）：${labels[old.status]} 此记录不确认当前操作。`:'';
+ }
  paint(){
   if(this.choice&&!this.choiceValid()){this.choice=null;this.note='物品、金币或出售服务已变化，请重新选择。'}
   const a=this.active();if(a&&!this.matches(a)){this.hidden.add(a.request_id);this.choice=null}
