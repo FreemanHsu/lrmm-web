@@ -1,0 +1,15 @@
+{
+  "status": "final_narrow_root_changes_verified",
+  "source_sha256": "f4c7f7954f4c8f7a43347314e2ffc8eba3c0d3653aab71b508bc9d358fb069ac",
+  "business_start_before_ms": 30000,
+  "movement_send_opcodes_zero": [
+    114,
+    115,
+    116
+  ],
+  "remote77_retained": true,
+  "selected_character_cancel_is_cleanup": true,
+  "hard_180_second_abort_claim": false,
+  "timeout_overrun_must_be_reported_false": true,
+  "remaining_T1707_T1708_combination": true
+}

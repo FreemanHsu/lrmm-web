@@ -1,0 +1,94 @@
+{
+  "status": "root_actual942_strict_reentry_and_normal_recall_verified",
+  "original_status": "failed",
+  "failure": {
+    "type": "AssertionError",
+    "message": "Recall-only active208 changes require natural BD",
+    "known_browser_error": null,
+    "code_frames": [
+      {
+        "file": "var/t1711/growth_root.py",
+        "line": 300,
+        "function": "main"
+      },
+      {
+        "file": "var/t1711/growth_root.py",
+        "line": 261,
+        "function": "run_growth"
+      },
+      {
+        "file": "tests/browser/fireball_growth_once.py",
+        "line": 254,
+        "function": "run_growth_once"
+      },
+      {
+        "file": "tests/browser/fireball_growth_once.py",
+        "line": 179,
+        "function": "pet_action"
+      },
+      {
+        "file": "tests/browser/fireball_growth_once.py",
+        "line": 140,
+        "function": "wait_operation"
+      },
+      {
+        "file": "tests/browser/fireball_growth_once.py",
+        "line": 118,
+        "function": "checked"
+      },
+      {
+        "file": "var/t1711/growth_root.py",
+        "line": 145,
+        "function": "check"
+      },
+      {
+        "file": "tests/browser/fireball_growth_assets.py",
+        "line": 339,
+        "function": "check"
+      },
+      {
+        "file": "tests/browser/live_owned_session.py",
+        "line": 21,
+        "function": "require"
+      }
+    ]
+  },
+  "report_sha256": "57c1ffa116c75085e5b13260363ac37831593bc9e529c5fc43f49a28cf1d8a50",
+  "raw_sha256": "727e63f85c19dd9d60c7f1df2cecf131addd9b221e894753e0add0b8d1fed0fa",
+  "source_archive_sha256": "d1774091bfa779e12ab2fbfc0906a1a0920020704a6625faa5275ce5e66bfcd3",
+  "source_count": 616,
+  "raw_count": 39,
+  "post_count": 4,
+  "root_checks": 6,
+  "full_assets_verified": true,
+  "full_motion_verified": true,
+  "prior939_saved_fields_verified": true,
+  "fresh_active_hp": 180,
+  "natural_BD_current_hp": 182,
+  "normal_recall_performed": true,
+  "complete_six_pockets": true,
+  "pet_XP": 75069,
+  "owner_XP": 67239,
+  "gold": 8375576,
+  "full_world_after_tail_verified": false,
+  "tail": [
+    {
+      "epoch": 942,
+      "received_ms": 2376138104.479916,
+      "data": "78ca8002b988ba88beea2f20"
+    },
+    {
+      "epoch": 942,
+      "received_ms": 2376138260.244166,
+      "data": "78dc8002b878b57257eb2f20"
+    }
+  ],
+  "offline_epoch": 943,
+  "original_attempt": 942,
+  "normal_close_verified": true,
+  "latest942_persistence_verified": false,
+  "global_vital_rollback_resolved": false,
+  "elapsed_ms": 12259.545958042145,
+  "corrected_asset_sha256": "8912eed8f4ba49ccfe323fce31a4511db1b4bb7e8a5ba38348c99f1f670682fa",
+  "root_hook_sha256": "b84360ae4343ee23bdb7b92ab6abcca080300adecf1a9b222f48334fb832f351"
+}

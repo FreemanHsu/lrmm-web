@@ -1,0 +1,65 @@
+{
+  "status": "original616_sources_and_raw_verified",
+  "report_sha256": "57c1ffa116c75085e5b13260363ac37831593bc9e529c5fc43f49a28cf1d8a50",
+  "raw_sha256": "727e63f85c19dd9d60c7f1df2cecf131addd9b221e894753e0add0b8d1fed0fa",
+  "source_archive_sha256": "d1774091bfa779e12ab2fbfc0906a1a0920020704a6625faa5275ce5e66bfcd3",
+  "count": 616,
+  "opaque": {
+    "var/t1703-growth01/execution-sources.tar.gz": "90e19f09683e54dceb0a055eaf286d220843329c84c4a55fa7ded92dce3dfc21",
+    "var/t1699-growth01/execution-sources.tar.gz": "e585b76e3c6cca78cb7ba785a4ba25659b49b8c3a985fc039ed5fca83543c16e",
+    "var/t1695-growth01/execution-sources.tar.gz": "85353a5b8a60607f728e8bef0665e8e5c0760c898435463937d1d5b1d5893c9a",
+    "var/t1683-growth01/execution-sources.tar.gz": "dc397d11ae6b045477e20e0cfbfc53cb749e62f38a8e8d67f4c04bbd52cdaf39"
+  },
+  "original_failure": {
+    "type": "AssertionError",
+    "message": "Recall-only active208 changes require natural BD",
+    "known_browser_error": null,
+    "code_frames": [
+      {
+        "file": "var/t1711/growth_root.py",
+        "line": 300,
+        "function": "main"
+      },
+      {
+        "file": "var/t1711/growth_root.py",
+        "line": 261,
+        "function": "run_growth"
+      },
+      {
+        "file": "tests/browser/fireball_growth_once.py",
+        "line": 254,
+        "function": "run_growth_once"
+      },
+      {
+        "file": "tests/browser/fireball_growth_once.py",
+        "line": 179,
+        "function": "pet_action"
+      },
+      {
+        "file": "tests/browser/fireball_growth_once.py",
+        "line": 140,
+        "function": "wait_operation"
+      },
+      {
+        "file": "tests/browser/fireball_growth_once.py",
+        "line": 118,
+        "function": "checked"
+      },
+      {
+        "file": "var/t1711/growth_root.py",
+        "line": 145,
+        "function": "check"
+      },
+      {
+        "file": "tests/browser/fireball_growth_assets.py",
+        "line": 339,
+        "function": "check"
+      },
+      {
+        "file": "tests/browser/live_owned_session.py",
+        "line": 21,
+        "function": "require"
+      }
+    ]
+  }
+}

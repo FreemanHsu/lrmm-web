@@ -8,7 +8,7 @@ T1688修正成长运动证明的召唤种子：完整已证普通75可保留主�
 
 T1705召唤/召回完整source在正常panel/select/preview之后重新读取与保存，再经同一完整资产/运动回调及arm/dispatch严格核对。UI前观察另保留；后续竞态仍拒绝，不能通过补写body或自动重试绕过。真实939原失败未改，修复后尚无新实际召回。见[T1703/T1705](tasks/T1703-first-map023-growth.md)。
 
-T1708显式`recall_only=True`仅与`prepared_active=True/map_id='023'`组合：固定活动0普通208Lv20、HP180..182/MP58、owner20/SP3和五口袋，三入口一致传入。完全跳过目标扫描/召唤/攻击，资产与运动stage/register硬拒非recall；仅原BD单调回复可连续变化。新登录初始HP/XP由独立完整桥严格核对，范围门不能代替保存证明。默认003/普通023成长门保持；6组有限组合及273相关unit通过，未执行新的实服召回。见[evidence](evidence/t1708-recall-only/README.md)。
+T1708显式`recall_only=True`仅与`prepared_active=True/map_id='023'`组合：固定活动0普通208Lv20、HP180..182/MP58、owner20/SP3和五口袋，三入口一致传入。完全跳过目标扫描/召唤/攻击，资产与运动stage/register硬拒非recall；仅原BD单调回复可连续变化。新登录初始HP/XP由独立完整桥严格核对，范围门不能代替保存证明。默认003/普通023成长门保持；6组有限组合及273相关unit通过；后续T1711已真实完成942仅召回，T1715仅放行完整confirmed召回区间内、53前唯一等值BC，所有14stats/synergy严格一致，原失败保留。见[T1711](tasks/T1711-normal-map023-recall.md)及[初始候选](evidence/t1708-recall-only/README.md)。
 
 # T1602 首次战后位置与已证经验桥
 

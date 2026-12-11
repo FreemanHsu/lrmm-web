@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1716/audit.py", line 19, in <module>
+    assert sha(p)==h,p;verified.append(p)
+           ^^^^^^^^^
+AssertionError: tests/browser/fireball_growth_assets.py

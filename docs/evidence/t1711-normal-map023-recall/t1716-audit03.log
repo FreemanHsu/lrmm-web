@@ -1,0 +1,83 @@
+{
+  "status": "independent_actual942_recall_and_equal_bc_verified",
+  "original_status": "failed",
+  "original_error": "Recall-only active208 changes require natural BD",
+  "source_count": 616,
+  "original_reducer_files_bound": 488,
+  "original_asset_loaded_from_tar": true,
+  "opaque_external_only": {
+    "var/t1703-growth01/execution-sources.tar.gz": "90e19f09683e54dceb0a055eaf286d220843329c84c4a55fa7ded92dce3dfc21",
+    "var/t1699-growth01/execution-sources.tar.gz": "e585b76e3c6cca78cb7ba785a4ba25659b49b8c3a985fc039ed5fca83543c16e",
+    "var/t1695-growth01/execution-sources.tar.gz": "85353a5b8a60607f728e8bef0665e8e5c0760c898435463937d1d5b1d5893c9a",
+    "var/t1683-growth01/execution-sources.tar.gz": "dc397d11ae6b045477e20e0cfbfc53cb749e62f38a8e8d67f4c04bbd52cdaf39"
+  },
+  "raw_count": 39,
+  "logical_rows": 38,
+  "uncaptured_rx": {
+    "0xce": 1,
+    "0x65": 1
+  },
+  "strict_fresh_mapping_equal": true,
+  "raw_initial_active67_hp": 180,
+  "initial_fresh_hp": 180,
+  "post_fresh_natural_bd": [
+    {
+      "epoch": 942,
+      "received_ms": 2376134619.216458,
+      "data": "bd000ab600"
+    }
+  ],
+  "ledger_initial_hp": 182,
+  "saved_root_proofs_replayed": 4,
+  "saved_prewrite_proofs_replayed": 2,
+  "original_guard_error_reproduced": true,
+  "original_registration_reached": false,
+  "recall_bc": {
+    "epoch": 942,
+    "received_ms": 2376137311.69525,
+    "data": "bc0000001c001000280030000400040005000f000c00b6003a00b6003a0000"
+  },
+  "recall_bc_14stats_equal": true,
+  "recall_bc_synergy_equal": true,
+  "independent_final_full_assets_and_motion": true,
+  "final_six_pockets": true,
+  "final208_hp": 182,
+  "final208_mp": 58,
+  "final208_xp": 75069,
+  "http_count": 4,
+  "recalls": 1,
+  "summons": 0,
+  "attacks": 0,
+  "moves": 0,
+  "tail": [
+    {
+      "epoch": 942,
+      "received_ms": 2376138104.479916,
+      "data": "78ca8002b988ba88beea2f20"
+    },
+    {
+      "epoch": 942,
+      "received_ms": 2376138260.244166,
+      "data": "78dc8002b878b57257eb2f20"
+    }
+  ],
+  "tail_owned_assets_changed": false,
+  "full_world_after_tail_verified": false,
+  "offline_epoch": 943,
+  "close_epoch": 942,
+  "normal_close_verified": true,
+  "release_binding": "root released record bound to original report/raw/rootaudit; no independent onsite attestation",
+  "authentication_manager_results": [
+    [
+      941,
+      0
+    ],
+    [
+      942,
+      1
+    ]
+  ],
+  "elapsed_ms": 12259.545958042145,
+  "persistence_scope": "strict939 to942 fresh boundary only; postrecall persistence untested",
+  "global_vital_debt_resolved": false
+}

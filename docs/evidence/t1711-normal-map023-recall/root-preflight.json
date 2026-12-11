@@ -1,0 +1,20 @@
+{
+  "status": "pure_finite_scope_and_reference_closure_verified",
+  "wrapper_sha256": "b84360ae4343ee23bdb7b92ab6abcca080300adecf1a9b222f48334fb832f351",
+  "source_count": 616,
+  "source_sha256": "86aab43c6305b10ec47eb5f3c82db997dccb33a661f5115e35e591a502052e11",
+  "opaque_evidence_sha256": {
+    "var/t1703-growth01/execution-sources.tar.gz": "90e19f09683e54dceb0a055eaf286d220843329c84c4a55fa7ded92dce3dfc21",
+    "var/t1699-growth01/execution-sources.tar.gz": "e585b76e3c6cca78cb7ba785a4ba25659b49b8c3a985fc039ed5fca83543c16e",
+    "var/t1695-growth01/execution-sources.tar.gz": "85353a5b8a60607f728e8bef0665e8e5c0760c898435463937d1d5b1d5893c9a",
+    "var/t1683-growth01/execution-sources.tar.gz": "dc397d11ae6b045477e20e0cfbfc53cb749e62f38a8e8d67f4c04bbd52cdaf39"
+  },
+  "latest_prior": 939,
+  "offline940": true,
+  "business_start_before_seconds": 30,
+  "total_budget_seconds": 180,
+  "exception_owned_close_retained": true,
+  "root_combination_pending": true,
+  "actual_future_entry": false,
+  "game_actions": 0
+}

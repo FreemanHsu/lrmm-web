@@ -1,0 +1,9 @@
+test_actual_corrected_fullchain (__main__.Tests.test_actual_corrected_fullchain) ... ok
+test_default_actual_proofs_unchanged (__main__.Tests.test_default_actual_proofs_unchanged) ... ok
+test_exact_gate_rejects_unbound_duplicate_changed_and_outside_BC (__main__.Tests.test_exact_gate_rejects_unbound_duplicate_changed_and_outside_BC) ... ok
+test_original_actual_failure_retained (__main__.Tests.test_original_actual_failure_retained) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.305s
+
+OK
