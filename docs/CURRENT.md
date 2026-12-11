@@ -4,9 +4,11 @@
 
 ## 当前现场与操作权
 
-当前没有活动游戏操作权。T1767实际974为零业务失败，根核并fresh只读核进程/源/缓存/HTTP/无人使用后released975、完整close974；租约`var/t1767-lease01.json`。初始候选原包已到第13个怪入口而world只发布12，Exact current visibility generation拒绝；此候选未接受。后续原root_failed_current快照完整15代，原66严格核972最后75目标196135，六67/完整库存时效/技能/44/任务与主人宠经验GPHPMP均核同，原主人静止种子精确匹配新66。仅login/select/logout三HTTP200，零move/summon/attack/recall；615源/1opaque/36raw，8.4447秒正常关闭，尾后一远端78。原failed保留，不改成成功成长。
+当前无实服操作权持有者。T1768认证976/977 manager拒绝、978接受后因旧选角上限停止，原failed_cleanup保留；后续纯认证超时重试至980，根另行正常取消当前自有认证连接，fresh核完整close980/offline981并released，租约`var/t1768-lease01.json`。全过程未选角、零地图连接、零游戏业务；最新角色完整前像仍974，不将981称新保存。首个取消因缺本机令牌HTTP403在业务前被拒，后续沿正常令牌流程HTTP200取消；令牌未记录。旧缺少早期close观察不补造。T1769只修测试驱动的cancel-only清理边界，原选角采用限制不变。其他执行者无实服权限。
 
-T1768复用T1593有界只读readiness模式，完整entry校验仅对已观察到的生命周期/visibility generation发布时序返回等待，保留原候选、最多20次/总20秒，未知错误仍抛出。既有snapshot/业务/守卫函数保持，4组原974及有限错误检查通过。下一次沿已根核零业务974明确绑定latest975，再比对已由974确认的972完整资产参考；无隐式采用旧离线状态，原974失败不回填。普通攻击显式16格C/T双位置及双native保持，下一实服待。
+T1767实际974为零业务失败，根核并fresh只读核进程/源/缓存/HTTP/无人使用后released975、完整close974；租约`var/t1767-lease01.json`。初始候选原包已到第13个怪入口而world只发布12，Exact current visibility generation拒绝；此候选未接受。后续原root_failed_current快照完整15代，原66严格核972最后75目标196135，六67/完整库存时效/技能/44/任务与主人宠经验GPHPMP均核同，原主人静止种子精确匹配新66。仅login/select/logout三HTTP200，零move/summon/attack/recall；615源/1opaque/36raw，8.4447秒正常关闭，尾后一远端78。原failed保留，不改成成功成长。
+
+T1768复用T1593有界只读readiness模式，完整entry校验仅对已观察到的生命周期/visibility generation发布时序返回等待，保留原候选、最多20次/总20秒，未知错误仍抛出。既有snapshot/业务/守卫函数保持，4组原974及有限错误检查通过。下一次沿已根核零业务974明确绑定latest975，再比对已由974确认的972完整资产参考；无隐式采用旧离线状态，原974失败不回填。普通攻击显式16格C/T双位置及双native保持；T1768尚未进入地图，因此新16格业务实测仍待。
 
 最近真实成长T1766/972仍为一次kill、双XP1300/GP510059与两正常recall；第二周期无8格目标未攻击。旧966目标移除、961缺BA及全局生命回退债保留。
 

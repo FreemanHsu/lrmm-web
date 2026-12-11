@@ -1,0 +1,1313 @@
+[
+  {
+    "type": "starter_reward",
+    "epoch": 976,
+    "bridge_ms": 2390854014.966208,
+    "id": 1417
+  },
+  {
+    "type": "storage_session",
+    "epoch": 976,
+    "bridge_ms": 2390854015.13175,
+    "id": 1418,
+    "result": null
+  },
+  {
+    "type": "shop_session",
+    "epoch": 976,
+    "bridge_ms": 2390854015.233875,
+    "id": 1419,
+    "result": null
+  },
+  {
+    "type": "pet_revive_service",
+    "epoch": 976,
+    "bridge_ms": 2390854015.297416,
+    "id": 1420,
+    "result": null
+  },
+  {
+    "type": "pet_synthesis_service",
+    "epoch": 976,
+    "bridge_ms": 2390854015.361208,
+    "id": 1421,
+    "result": null
+  },
+  {
+    "type": "phase",
+    "epoch": 976,
+    "bridge_ms": 2390854015.4225,
+    "phase": "login",
+    "id": 1422,
+    "retry": 0
+  },
+  {
+    "type": "protocol",
+    "epoch": 976,
+    "bridge_ms": 2390854018.861458,
+    "role": "login",
+    "opcode": 10,
+    "id": 1423,
+    "direction": "send",
+    "bytes": 5
+  },
+  {
+    "type": "protocol",
+    "epoch": 976,
+    "bridge_ms": 2390854030.686708,
+    "role": "login",
+    "opcode": 11,
+    "id": 1424,
+    "direction": "receive",
+    "bytes": 1
+  },
+  {
+    "type": "protocol",
+    "epoch": 976,
+    "bridge_ms": 2390854030.97775,
+    "role": "login",
+    "opcode": 21,
+    "id": 1425,
+    "direction": "send",
+    "bytes": 55
+  },
+  {
+    "type": "protocol",
+    "epoch": 976,
+    "bridge_ms": 2390854049.093833,
+    "role": "login",
+    "opcode": 22,
+    "id": 1426,
+    "direction": "receive",
+    "bytes": 41
+  },
+  {
+    "type": "protocol",
+    "epoch": 976,
+    "bridge_ms": 2390854049.452583,
+    "role": "login",
+    "opcode": 27,
+    "id": 1427,
+    "direction": "send",
+    "bytes": 2
+  },
+  {
+    "type": "protocol",
+    "epoch": 976,
+    "bridge_ms": 2390854057.2285,
+    "role": "login",
+    "opcode": 28,
+    "id": 1428,
+    "direction": "receive",
+    "bytes": 9
+  },
+  {
+    "type": "storage_session",
+    "epoch": 976,
+    "bridge_ms": 2390854057.969166,
+    "id": 1429,
+    "result": null
+  },
+  {
+    "type": "shop_session",
+    "epoch": 976,
+    "bridge_ms": 2390854058.20775,
+    "id": 1430,
+    "result": null
+  },
+  {
+    "type": "pet_revive_service",
+    "epoch": 976,
+    "bridge_ms": 2390854058.285125,
+    "id": 1431,
+    "result": null
+  },
+  {
+    "type": "pet_synthesis_service",
+    "epoch": 976,
+    "bridge_ms": 2390854058.351125,
+    "id": 1432,
+    "result": null
+  },
+  {
+    "type": "phase",
+    "epoch": 976,
+    "bridge_ms": 2390854058.412833,
+    "phase": "characters",
+    "id": 1433,
+    "retry": 0
+  },
+  {
+    "type": "protocol",
+    "epoch": 976,
+    "bridge_ms": 2390854059.282458,
+    "role": "manager",
+    "opcode": 0,
+    "id": 1434,
+    "direction": "send",
+    "bytes": 45
+  },
+  {
+    "type": "protocol",
+    "epoch": 976,
+    "bridge_ms": 2390854076.669583,
+    "role": "manager",
+    "opcode": 0,
+    "id": 1435,
+    "direction": "receive",
+    "bytes": 2
+  },
+  {
+    "type": "login_status",
+    "epoch": 976,
+    "bridge_ms": 2390854076.95025,
+    "stage": "manager_auth",
+    "shape": "valid",
+    "id": 1436,
+    "result": 0
+  },
+  {
+    "type": "storage_session",
+    "epoch": 976,
+    "bridge_ms": 2390854077.441333,
+    "id": 1437,
+    "result": null
+  },
+  {
+    "type": "shop_session",
+    "epoch": 976,
+    "bridge_ms": 2390854077.600041,
+    "id": 1438,
+    "result": null
+  },
+  {
+    "type": "pet_revive_service",
+    "epoch": 976,
+    "bridge_ms": 2390854077.687125,
+    "id": 1439,
+    "result": null
+  },
+  {
+    "type": "pet_synthesis_service",
+    "epoch": 976,
+    "bridge_ms": 2390854077.761166,
+    "id": 1440,
+    "result": null
+  },
+  {
+    "type": "phase",
+    "epoch": 976,
+    "reason": "LoginRejected",
+    "bridge_ms": 2390854077.827791,
+    "phase": "reconnecting",
+    "id": 1441,
+    "retry": 1,
+    "attempt": 1
+  },
+  {
+    "type": "starter_reward",
+    "epoch": 977,
+    "bridge_ms": 2390855118.226458,
+    "id": 1442
+  },
+  {
+    "type": "storage_session",
+    "epoch": 977,
+    "bridge_ms": 2390855118.3575,
+    "id": 1443,
+    "result": null
+  },
+  {
+    "type": "shop_session",
+    "epoch": 977,
+    "bridge_ms": 2390855118.4525,
+    "id": 1444,
+    "result": null
+  },
+  {
+    "type": "pet_revive_service",
+    "epoch": 977,
+    "bridge_ms": 2390855118.515791,
+    "id": 1445,
+    "result": null
+  },
+  {
+    "type": "pet_synthesis_service",
+    "epoch": 977,
+    "bridge_ms": 2390855118.579333,
+    "id": 1446,
+    "result": null
+  },
+  {
+    "type": "phase",
+    "epoch": 977,
+    "bridge_ms": 2390855118.638,
+    "phase": "login",
+    "id": 1447,
+    "retry": 1
+  },
+  {
+    "type": "protocol",
+    "epoch": 977,
+    "bridge_ms": 2390855121.932916,
+    "role": "login",
+    "opcode": 10,
+    "id": 1448,
+    "direction": "send",
+    "bytes": 5
+  },
+  {
+    "type": "protocol",
+    "epoch": 977,
+    "bridge_ms": 2390855133.756125,
+    "role": "login",
+    "opcode": 11,
+    "id": 1449,
+    "direction": "receive",
+    "bytes": 1
+  },
+  {
+    "type": "protocol",
+    "epoch": 977,
+    "bridge_ms": 2390855134.048458,
+    "role": "login",
+    "opcode": 21,
+    "id": 1450,
+    "direction": "send",
+    "bytes": 55
+  },
+  {
+    "type": "protocol",
+    "epoch": 977,
+    "bridge_ms": 2390855151.65225,
+    "role": "login",
+    "opcode": 22,
+    "id": 1451,
+    "direction": "receive",
+    "bytes": 41
+  },
+  {
+    "type": "protocol",
+    "epoch": 977,
+    "bridge_ms": 2390855151.979166,
+    "role": "login",
+    "opcode": 27,
+    "id": 1452,
+    "direction": "send",
+    "bytes": 2
+  },
+  {
+    "type": "protocol",
+    "epoch": 977,
+    "bridge_ms": 2390855155.462125,
+    "role": "login",
+    "opcode": 28,
+    "id": 1453,
+    "direction": "receive",
+    "bytes": 9
+  },
+  {
+    "type": "storage_session",
+    "epoch": 977,
+    "bridge_ms": 2390855156.09925,
+    "id": 1454,
+    "result": null
+  },
+  {
+    "type": "shop_session",
+    "epoch": 977,
+    "bridge_ms": 2390855156.3475,
+    "id": 1455,
+    "result": null
+  },
+  {
+    "type": "pet_revive_service",
+    "epoch": 977,
+    "bridge_ms": 2390855156.428958,
+    "id": 1456,
+    "result": null
+  },
+  {
+    "type": "pet_synthesis_service",
+    "epoch": 977,
+    "bridge_ms": 2390855156.497708,
+    "id": 1457,
+    "result": null
+  },
+  {
+    "type": "phase",
+    "epoch": 977,
+    "bridge_ms": 2390855156.562041,
+    "phase": "characters",
+    "id": 1458,
+    "retry": 1
+  },
+  {
+    "type": "protocol",
+    "epoch": 977,
+    "bridge_ms": 2390855157.374958,
+    "role": "manager",
+    "opcode": 0,
+    "id": 1459,
+    "direction": "send",
+    "bytes": 45
+  },
+  {
+    "type": "protocol",
+    "epoch": 977,
+    "bridge_ms": 2390855174.24925,
+    "role": "manager",
+    "opcode": 0,
+    "id": 1460,
+    "direction": "receive",
+    "bytes": 2
+  },
+  {
+    "type": "login_status",
+    "epoch": 977,
+    "bridge_ms": 2390855174.538708,
+    "stage": "manager_auth",
+    "shape": "valid",
+    "id": 1461,
+    "result": 0
+  },
+  {
+    "type": "storage_session",
+    "epoch": 977,
+    "bridge_ms": 2390855174.9895,
+    "id": 1462,
+    "result": null
+  },
+  {
+    "type": "shop_session",
+    "epoch": 977,
+    "bridge_ms": 2390855175.0925,
+    "id": 1463,
+    "result": null
+  },
+  {
+    "type": "pet_revive_service",
+    "epoch": 977,
+    "bridge_ms": 2390855175.158375,
+    "id": 1464,
+    "result": null
+  },
+  {
+    "type": "pet_synthesis_service",
+    "epoch": 977,
+    "bridge_ms": 2390855175.273333,
+    "id": 1465,
+    "result": null
+  },
+  {
+    "type": "phase",
+    "epoch": 977,
+    "reason": "LoginRejected",
+    "bridge_ms": 2390855175.377458,
+    "phase": "reconnecting",
+    "id": 1466,
+    "retry": 2,
+    "attempt": 2
+  },
+  {
+    "type": "starter_reward",
+    "epoch": 978,
+    "bridge_ms": 2390857221.488,
+    "id": 1467
+  },
+  {
+    "type": "storage_session",
+    "epoch": 978,
+    "bridge_ms": 2390857221.620208,
+    "id": 1468,
+    "result": null
+  },
+  {
+    "type": "shop_session",
+    "epoch": 978,
+    "bridge_ms": 2390857221.714833,
+    "id": 1469,
+    "result": null
+  },
+  {
+    "type": "pet_revive_service",
+    "epoch": 978,
+    "bridge_ms": 2390857221.776583,
+    "id": 1470,
+    "result": null
+  },
+  {
+    "type": "pet_synthesis_service",
+    "epoch": 978,
+    "bridge_ms": 2390857221.836041,
+    "id": 1471,
+    "result": null
+  },
+  {
+    "type": "phase",
+    "epoch": 978,
+    "bridge_ms": 2390857221.894166,
+    "phase": "login",
+    "id": 1472,
+    "retry": 2
+  },
+  {
+    "type": "protocol",
+    "epoch": 978,
+    "bridge_ms": 2390857225.244166,
+    "role": "login",
+    "opcode": 10,
+    "id": 1473,
+    "direction": "send",
+    "bytes": 5
+  },
+  {
+    "type": "protocol",
+    "epoch": 978,
+    "bridge_ms": 2390857236.176291,
+    "role": "login",
+    "opcode": 11,
+    "id": 1474,
+    "direction": "receive",
+    "bytes": 1
+  },
+  {
+    "type": "protocol",
+    "epoch": 978,
+    "bridge_ms": 2390857236.491583,
+    "role": "login",
+    "opcode": 21,
+    "id": 1475,
+    "direction": "send",
+    "bytes": 55
+  },
+  {
+    "type": "protocol",
+    "epoch": 978,
+    "bridge_ms": 2390857259.918416,
+    "role": "login",
+    "opcode": 22,
+    "id": 1476,
+    "direction": "receive",
+    "bytes": 41
+  },
+  {
+    "type": "protocol",
+    "epoch": 978,
+    "bridge_ms": 2390857260.205166,
+    "role": "login",
+    "opcode": 27,
+    "id": 1477,
+    "direction": "send",
+    "bytes": 2
+  },
+  {
+    "type": "protocol",
+    "epoch": 978,
+    "bridge_ms": 2390857264.526916,
+    "role": "login",
+    "opcode": 28,
+    "id": 1478,
+    "direction": "receive",
+    "bytes": 9
+  },
+  {
+    "type": "storage_session",
+    "epoch": 978,
+    "bridge_ms": 2390857265.283166,
+    "id": 1479,
+    "result": null
+  },
+  {
+    "type": "shop_session",
+    "epoch": 978,
+    "bridge_ms": 2390857265.479958,
+    "id": 1480,
+    "result": null
+  },
+  {
+    "type": "pet_revive_service",
+    "epoch": 978,
+    "bridge_ms": 2390857265.554541,
+    "id": 1481,
+    "result": null
+  },
+  {
+    "type": "pet_synthesis_service",
+    "epoch": 978,
+    "bridge_ms": 2390857265.619458,
+    "id": 1482,
+    "result": null
+  },
+  {
+    "type": "phase",
+    "epoch": 978,
+    "bridge_ms": 2390857265.680041,
+    "phase": "characters",
+    "id": 1483,
+    "retry": 2
+  },
+  {
+    "type": "protocol",
+    "epoch": 978,
+    "bridge_ms": 2390857266.482458,
+    "role": "manager",
+    "opcode": 0,
+    "id": 1484,
+    "direction": "send",
+    "bytes": 45
+  },
+  {
+    "type": "protocol",
+    "epoch": 978,
+    "bridge_ms": 2390857290.615416,
+    "role": "manager",
+    "opcode": 7,
+    "id": 1485,
+    "direction": "receive",
+    "bytes": 7
+  },
+  {
+    "type": "protocol",
+    "epoch": 978,
+    "bridge_ms": 2390857307.741333,
+    "role": "manager",
+    "opcode": 0,
+    "id": 1486,
+    "direction": "receive",
+    "bytes": 2
+  },
+  {
+    "type": "login_status",
+    "epoch": 978,
+    "bridge_ms": 2390857308.0065,
+    "stage": "manager_auth",
+    "shape": "valid",
+    "id": 1487,
+    "result": 1
+  },
+  {
+    "type": "protocol",
+    "epoch": 978,
+    "bridge_ms": 2390857308.1145,
+    "role": "manager",
+    "opcode": 2,
+    "id": 1488,
+    "direction": "send",
+    "bytes": 1
+  },
+  {
+    "type": "protocol",
+    "epoch": 978,
+    "bridge_ms": 2390857325.40575,
+    "role": "manager",
+    "opcode": 2,
+    "id": 1489,
+    "direction": "receive",
+    "bytes": 91
+  },
+  {
+    "type": "storage_session",
+    "epoch": 978,
+    "bridge_ms": 2390857326.219791,
+    "id": 1490,
+    "result": null
+  },
+  {
+    "type": "shop_session",
+    "epoch": 978,
+    "bridge_ms": 2390857326.351541,
+    "id": 1491,
+    "result": null
+  },
+  {
+    "type": "pet_revive_service",
+    "epoch": 978,
+    "bridge_ms": 2390857326.430125,
+    "id": 1492,
+    "result": null
+  },
+  {
+    "type": "pet_synthesis_service",
+    "epoch": 978,
+    "bridge_ms": 2390857326.505583,
+    "id": 1493,
+    "result": null
+  },
+  {
+    "type": "phase",
+    "epoch": 978,
+    "bridge_ms": 2390857326.582875,
+    "phase": "selecting",
+    "id": 1494,
+    "retry": 2
+  },
+  {
+    "type": "character_selection",
+    "epoch": 978,
+    "bridge_ms": 2390857327.140875,
+    "id": 1495,
+    "selection": {
+      "epoch": 978,
+      "selection_id": 9,
+      "status": "waiting"
+    }
+  },
+  {
+    "type": "protocol",
+    "epoch": 978,
+    "bridge_ms": 2390857343.276125,
+    "role": "manager",
+    "opcode": 9,
+    "id": 1496,
+    "direction": "receive",
+    "bytes": 5
+  },
+  {
+    "type": "character_selection",
+    "epoch": 978,
+    "bridge_ms": 2390947346.787375,
+    "id": 1497,
+    "selection": null
+  },
+  {
+    "type": "storage_session",
+    "epoch": 978,
+    "bridge_ms": 2390947354.592125,
+    "id": 1498,
+    "result": null
+  },
+  {
+    "type": "shop_session",
+    "epoch": 978,
+    "bridge_ms": 2390947355.06675,
+    "id": 1499,
+    "result": null
+  },
+  {
+    "type": "pet_revive_service",
+    "epoch": 978,
+    "bridge_ms": 2390947355.271833,
+    "id": 1500,
+    "result": null
+  },
+  {
+    "type": "pet_synthesis_service",
+    "epoch": 978,
+    "bridge_ms": 2390947355.455291,
+    "id": 1501,
+    "result": null
+  },
+  {
+    "type": "phase",
+    "epoch": 978,
+    "reason": "TimeoutError",
+    "bridge_ms": 2390947355.645333,
+    "phase": "reconnecting",
+    "id": 1502,
+    "retry": 3,
+    "attempt": 3
+  },
+  {
+    "type": "starter_reward",
+    "epoch": 979,
+    "bridge_ms": 2390951406.858708,
+    "id": 1503
+  },
+  {
+    "type": "storage_session",
+    "epoch": 979,
+    "bridge_ms": 2390951406.982875,
+    "id": 1504,
+    "result": null
+  },
+  {
+    "type": "shop_session",
+    "epoch": 979,
+    "bridge_ms": 2390951407.080041,
+    "id": 1505,
+    "result": null
+  },
+  {
+    "type": "pet_revive_service",
+    "epoch": 979,
+    "bridge_ms": 2390951407.149541,
+    "id": 1506,
+    "result": null
+  },
+  {
+    "type": "pet_synthesis_service",
+    "epoch": 979,
+    "bridge_ms": 2390951407.217708,
+    "id": 1507,
+    "result": null
+  },
+  {
+    "type": "phase",
+    "epoch": 979,
+    "bridge_ms": 2390951407.279791,
+    "phase": "login",
+    "id": 1508,
+    "retry": 3
+  },
+  {
+    "type": "protocol",
+    "epoch": 979,
+    "bridge_ms": 2390951408.034166,
+    "role": "login",
+    "opcode": 10,
+    "id": 1509,
+    "direction": "send",
+    "bytes": 5
+  },
+  {
+    "type": "protocol",
+    "epoch": 979,
+    "bridge_ms": 2390951421.928958,
+    "role": "login",
+    "opcode": 11,
+    "id": 1510,
+    "direction": "receive",
+    "bytes": 1
+  },
+  {
+    "type": "protocol",
+    "epoch": 979,
+    "bridge_ms": 2390951422.067791,
+    "role": "login",
+    "opcode": 21,
+    "id": 1511,
+    "direction": "send",
+    "bytes": 55
+  },
+  {
+    "type": "protocol",
+    "epoch": 979,
+    "bridge_ms": 2390951453.29025,
+    "role": "login",
+    "opcode": 22,
+    "id": 1512,
+    "direction": "receive",
+    "bytes": 41
+  },
+  {
+    "type": "protocol",
+    "epoch": 979,
+    "bridge_ms": 2390951453.447041,
+    "role": "login",
+    "opcode": 27,
+    "id": 1513,
+    "direction": "send",
+    "bytes": 2
+  },
+  {
+    "type": "protocol",
+    "epoch": 979,
+    "bridge_ms": 2390951457.365583,
+    "role": "login",
+    "opcode": 28,
+    "id": 1514,
+    "direction": "receive",
+    "bytes": 9
+  },
+  {
+    "type": "storage_session",
+    "epoch": 979,
+    "bridge_ms": 2390951457.903208,
+    "id": 1515,
+    "result": null
+  },
+  {
+    "type": "shop_session",
+    "epoch": 979,
+    "bridge_ms": 2390951458.001458,
+    "id": 1516,
+    "result": null
+  },
+  {
+    "type": "pet_revive_service",
+    "epoch": 979,
+    "bridge_ms": 2390951458.079375,
+    "id": 1517,
+    "result": null
+  },
+  {
+    "type": "pet_synthesis_service",
+    "epoch": 979,
+    "bridge_ms": 2390951458.150125,
+    "id": 1518,
+    "result": null
+  },
+  {
+    "type": "phase",
+    "epoch": 979,
+    "bridge_ms": 2390951458.220125,
+    "phase": "characters",
+    "id": 1519,
+    "retry": 3
+  },
+  {
+    "type": "protocol",
+    "epoch": 979,
+    "bridge_ms": 2390951458.972791,
+    "role": "manager",
+    "opcode": 0,
+    "id": 1520,
+    "direction": "send",
+    "bytes": 45
+  },
+  {
+    "type": "protocol",
+    "epoch": 979,
+    "bridge_ms": 2390951488.923,
+    "role": "manager",
+    "opcode": 7,
+    "id": 1521,
+    "direction": "receive",
+    "bytes": 7
+  },
+  {
+    "type": "protocol",
+    "epoch": 979,
+    "bridge_ms": 2390951500.630208,
+    "role": "manager",
+    "opcode": 0,
+    "id": 1522,
+    "direction": "receive",
+    "bytes": 2
+  },
+  {
+    "type": "login_status",
+    "epoch": 979,
+    "bridge_ms": 2390951500.721458,
+    "stage": "manager_auth",
+    "shape": "valid",
+    "id": 1523,
+    "result": 1
+  },
+  {
+    "type": "protocol",
+    "epoch": 979,
+    "bridge_ms": 2390951500.82075,
+    "role": "manager",
+    "opcode": 2,
+    "id": 1524,
+    "direction": "send",
+    "bytes": 1
+  },
+  {
+    "type": "protocol",
+    "epoch": 979,
+    "bridge_ms": 2390951524.624125,
+    "role": "manager",
+    "opcode": 2,
+    "id": 1525,
+    "direction": "receive",
+    "bytes": 91
+  },
+  {
+    "type": "storage_session",
+    "epoch": 979,
+    "bridge_ms": 2390951525.451875,
+    "id": 1526,
+    "result": null
+  },
+  {
+    "type": "shop_session",
+    "epoch": 979,
+    "bridge_ms": 2390951525.56625,
+    "id": 1527,
+    "result": null
+  },
+  {
+    "type": "pet_revive_service",
+    "epoch": 979,
+    "bridge_ms": 2390951525.661333,
+    "id": 1528,
+    "result": null
+  },
+  {
+    "type": "pet_synthesis_service",
+    "epoch": 979,
+    "bridge_ms": 2390951525.753958,
+    "id": 1529,
+    "result": null
+  },
+  {
+    "type": "phase",
+    "epoch": 979,
+    "bridge_ms": 2390951525.841791,
+    "phase": "selecting",
+    "id": 1530,
+    "retry": 3
+  },
+  {
+    "type": "character_selection",
+    "epoch": 979,
+    "bridge_ms": 2390951526.474708,
+    "id": 1531,
+    "selection": {
+      "epoch": 979,
+      "selection_id": 10,
+      "status": "waiting"
+    }
+  },
+  {
+    "type": "protocol",
+    "epoch": 979,
+    "bridge_ms": 2390951542.965666,
+    "role": "manager",
+    "opcode": 9,
+    "id": 1532,
+    "direction": "receive",
+    "bytes": 5
+  },
+  {
+    "type": "character_selection",
+    "epoch": 979,
+    "bridge_ms": 2391041545.409708,
+    "id": 1533,
+    "selection": null
+  },
+  {
+    "type": "storage_session",
+    "epoch": 979,
+    "bridge_ms": 2391041546.198708,
+    "id": 1534,
+    "result": null
+  },
+  {
+    "type": "shop_session",
+    "epoch": 979,
+    "bridge_ms": 2391041546.319875,
+    "id": 1535,
+    "result": null
+  },
+  {
+    "type": "pet_revive_service",
+    "epoch": 979,
+    "bridge_ms": 2391041546.410958,
+    "id": 1536,
+    "result": null
+  },
+  {
+    "type": "pet_synthesis_service",
+    "epoch": 979,
+    "bridge_ms": 2391041546.486708,
+    "id": 1537,
+    "result": null
+  },
+  {
+    "type": "phase",
+    "epoch": 979,
+    "reason": "TimeoutError",
+    "bridge_ms": 2391041546.560541,
+    "phase": "reconnecting",
+    "id": 1538,
+    "retry": 4,
+    "attempt": 4
+  },
+  {
+    "type": "starter_reward",
+    "epoch": 980,
+    "bridge_ms": 2391049607.583541,
+    "id": 1539
+  },
+  {
+    "type": "storage_session",
+    "epoch": 980,
+    "bridge_ms": 2391049607.705,
+    "id": 1540,
+    "result": null
+  },
+  {
+    "type": "shop_session",
+    "epoch": 980,
+    "bridge_ms": 2391049607.810583,
+    "id": 1541,
+    "result": null
+  },
+  {
+    "type": "pet_revive_service",
+    "epoch": 980,
+    "bridge_ms": 2391049607.882875,
+    "id": 1542,
+    "result": null
+  },
+  {
+    "type": "pet_synthesis_service",
+    "epoch": 980,
+    "bridge_ms": 2391049607.951541,
+    "id": 1543,
+    "result": null
+  },
+  {
+    "type": "phase",
+    "epoch": 980,
+    "bridge_ms": 2391049608.019083,
+    "phase": "login",
+    "id": 1544,
+    "retry": 4
+  },
+  {
+    "type": "protocol",
+    "epoch": 980,
+    "bridge_ms": 2391049608.81725,
+    "role": "login",
+    "opcode": 10,
+    "id": 1545,
+    "direction": "send",
+    "bytes": 5
+  },
+  {
+    "type": "protocol",
+    "epoch": 980,
+    "bridge_ms": 2391049618.870875,
+    "role": "login",
+    "opcode": 11,
+    "id": 1546,
+    "direction": "receive",
+    "bytes": 1
+  },
+  {
+    "type": "protocol",
+    "epoch": 980,
+    "bridge_ms": 2391049618.97175,
+    "role": "login",
+    "opcode": 21,
+    "id": 1547,
+    "direction": "send",
+    "bytes": 55
+  },
+  {
+    "type": "protocol",
+    "epoch": 980,
+    "bridge_ms": 2391049646.5375,
+    "role": "login",
+    "opcode": 22,
+    "id": 1548,
+    "direction": "receive",
+    "bytes": 41
+  },
+  {
+    "type": "protocol",
+    "epoch": 980,
+    "bridge_ms": 2391049646.754125,
+    "role": "login",
+    "opcode": 27,
+    "id": 1549,
+    "direction": "send",
+    "bytes": 2
+  },
+  {
+    "type": "protocol",
+    "epoch": 980,
+    "bridge_ms": 2391049655.729458,
+    "role": "login",
+    "opcode": 28,
+    "id": 1550,
+    "direction": "receive",
+    "bytes": 9
+  },
+  {
+    "type": "storage_session",
+    "epoch": 980,
+    "bridge_ms": 2391049656.301,
+    "id": 1551,
+    "result": null
+  },
+  {
+    "type": "shop_session",
+    "epoch": 980,
+    "bridge_ms": 2391049656.407125,
+    "id": 1552,
+    "result": null
+  },
+  {
+    "type": "pet_revive_service",
+    "epoch": 980,
+    "bridge_ms": 2391049656.487583,
+    "id": 1553,
+    "result": null
+  },
+  {
+    "type": "pet_synthesis_service",
+    "epoch": 980,
+    "bridge_ms": 2391049656.564041,
+    "id": 1554,
+    "result": null
+  },
+  {
+    "type": "phase",
+    "epoch": 980,
+    "bridge_ms": 2391049656.6405,
+    "phase": "characters",
+    "id": 1555,
+    "retry": 4
+  },
+  {
+    "type": "protocol",
+    "epoch": 980,
+    "bridge_ms": 2391049657.412708,
+    "role": "manager",
+    "opcode": 0,
+    "id": 1556,
+    "direction": "send",
+    "bytes": 45
+  },
+  {
+    "type": "protocol",
+    "epoch": 980,
+    "bridge_ms": 2391049681.834708,
+    "role": "manager",
+    "opcode": 7,
+    "id": 1557,
+    "direction": "receive",
+    "bytes": 7
+  },
+  {
+    "type": "protocol",
+    "epoch": 980,
+    "bridge_ms": 2391049702.942875,
+    "role": "manager",
+    "opcode": 0,
+    "id": 1558,
+    "direction": "receive",
+    "bytes": 2
+  },
+  {
+    "type": "login_status",
+    "epoch": 980,
+    "bridge_ms": 2391049703.052708,
+    "stage": "manager_auth",
+    "shape": "valid",
+    "id": 1559,
+    "result": 1
+  },
+  {
+    "type": "protocol",
+    "epoch": 980,
+    "bridge_ms": 2391049703.163458,
+    "role": "manager",
+    "opcode": 2,
+    "id": 1560,
+    "direction": "send",
+    "bytes": 1
+  },
+  {
+    "type": "protocol",
+    "epoch": 980,
+    "bridge_ms": 2391049727.03575,
+    "role": "manager",
+    "opcode": 2,
+    "id": 1561,
+    "direction": "receive",
+    "bytes": 91
+  },
+  {
+    "type": "storage_session",
+    "epoch": 980,
+    "bridge_ms": 2391049727.832833,
+    "id": 1562,
+    "result": null
+  },
+  {
+    "type": "shop_session",
+    "epoch": 980,
+    "bridge_ms": 2391049727.948,
+    "id": 1563,
+    "result": null
+  },
+  {
+    "type": "pet_revive_service",
+    "epoch": 980,
+    "bridge_ms": 2391049728.044375,
+    "id": 1564,
+    "result": null
+  },
+  {
+    "type": "pet_synthesis_service",
+    "epoch": 980,
+    "bridge_ms": 2391049728.137416,
+    "id": 1565,
+    "result": null
+  },
+  {
+    "type": "phase",
+    "epoch": 980,
+    "bridge_ms": 2391049728.226083,
+    "phase": "selecting",
+    "id": 1566,
+    "retry": 4
+  },
+  {
+    "type": "character_selection",
+    "epoch": 980,
+    "bridge_ms": 2391049728.8435,
+    "id": 1567,
+    "selection": {
+      "epoch": 980,
+      "selection_id": 11,
+      "status": "waiting"
+    }
+  },
+  {
+    "type": "protocol",
+    "epoch": 980,
+    "bridge_ms": 2391049744.870833,
+    "role": "manager",
+    "opcode": 9,
+    "id": 1568,
+    "direction": "receive",
+    "bytes": 5
+  },
+  {
+    "type": "character_selection",
+    "epoch": 981,
+    "bridge_ms": 2391085607.937458,
+    "id": 1569,
+    "selection": null
+  },
+  {
+    "type": "starter_reward",
+    "epoch": 981,
+    "bridge_ms": 2391085608.556833,
+    "id": 1570
+  },
+  {
+    "type": "storage_session",
+    "epoch": 981,
+    "bridge_ms": 2391085608.649,
+    "id": 1571,
+    "result": null
+  },
+  {
+    "type": "shop_session",
+    "epoch": 981,
+    "bridge_ms": 2391085608.734708,
+    "id": 1572,
+    "result": null
+  },
+  {
+    "type": "pet_revive_service",
+    "epoch": 981,
+    "bridge_ms": 2391085608.802666,
+    "id": 1573,
+    "result": null
+  },
+  {
+    "type": "pet_synthesis_service",
+    "epoch": 981,
+    "bridge_ms": 2391085608.859333,
+    "id": 1574,
+    "result": null
+  },
+  {
+    "type": "phase",
+    "epoch": 981,
+    "bridge_ms": 2391085608.913708,
+    "phase": "offline",
+    "id": 1575,
+    "retry": 4
+  }
+]

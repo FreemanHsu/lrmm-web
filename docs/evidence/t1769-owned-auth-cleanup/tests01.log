@@ -1,0 +1,10 @@
+test_actual_five_attempts_allow_only_current_cancel (test_owned_auth_cancel.OwnedAuthCancelTests.test_actual_five_attempts_allow_only_current_cancel) ... ok
+test_any_business_or_non_authentication_evidence_rejected (test_owned_auth_cancel.OwnedAuthCancelTests.test_any_business_or_non_authentication_evidence_rejected) ... ok
+test_initial_boundary_must_be_owned_offline (test_owned_auth_cancel.OwnedAuthCancelTests.test_initial_boundary_must_be_owned_offline) ... ok
+test_original_selection_still_rejects (test_owned_auth_cancel.OwnedAuthCancelTests.test_original_selection_still_rejects) ... ok
+test_world_ownership_selection_and_retry_mutations_rejected (test_owned_auth_cancel.OwnedAuthCancelTests.test_world_ownership_selection_and_retry_mutations_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.065s
+
+OK

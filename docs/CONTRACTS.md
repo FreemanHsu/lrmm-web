@@ -1,3 +1,7 @@
+# T1769 自有认证取消清理（当前有效补充）
+
+`tests/browser/owned_auth_cancel.cancel_boundary(initial,current,requests,rows)`仅证明正常取消自有无世界认证连接，最多六次连续原认证链；沿既有脱敏2MiB读取器，不接收凭据。返回cleanup_only=true、character_selection_authorized=false、earlier_close_observations_complete=false。不得用于select/adopt或写入其known边界。旧T1033选角限制保持；仍由原页面disconnect和正常close验证实际完成。见[tasks/T1769](tasks/T1769-owned-auth-cleanup.md)。
+
 # 当前普通成长复用接口 · T1647 / T1668
 
 `tests/browser/fireball_growth_assets.py`、`fireball_growth_motion.py`、`fireball_growth_motion_ledger.py`、`fireball_growth_once.py`承接实际923所用单次完整流程；只清理原var导入与EXTRA路径，候选观察沿已验5秒/100ms。默认六口袋，显式prepared_active仅接受完整已证活动208；独立资产与运动证据不可用bool替代，实际HTTP登记后才校响应。正常段无认证/重登/经济/技能能力，默认禁用，root须明确复核开启并提供来源、独占权和完整回调。
