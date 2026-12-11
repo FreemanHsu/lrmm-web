@@ -17,7 +17,7 @@ from shop import gold_update
 _GOLD_CAP = 4200000000
 _SEQUENCE_CAP = 2 ** 53 - 1
 _PRICES = {5904: 550, 5905: 550, 5906: 550, 5907: 550,
-           5908: 825, 5909: 825, 5910: 825}
+           5908: 825, 5909: 825, 5910: 825, 5917: 2750}
 _ZERO = ('option', 'option_level', 'duration', 'synergy', 'synergy_level')
 
 

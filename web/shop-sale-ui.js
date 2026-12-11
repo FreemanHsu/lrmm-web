@@ -16,14 +16,15 @@ const quoteKeys=['item','quantity','base_price','sell_ratio','revenue'];
 const operationKeys=['kind','request_id','epoch','item_slot','item','quantity','item_count_before','offer','base_price','revenue','gold_before','npc_key','npc_resource','service_request_id','service_revision'];
 const labels={pending:'出售已提交，等待服务器背包与金币完整确认；发送后不能撤销。',confirmed:'服务器已确认出售，背包与金币已同步。',conflict:'出售结果冲突，请同步当前连接核对；不会自动重发。',unconfirmed:'出售结果未确认，请同步当前连接核对；不会自动重发。'};
 const emptyFlow=()=>({pending:null,offer:null,uncertain:false});
-function validQuote(q){return exact(q,quoteKeys)&&integer(q.item,5910)&&q.item>=5904&&q.quantity===1&&integer(q.base_price,4294967295)&&q.base_price>0&&integer(q.sell_ratio,255)&&integer(q.revenue,4200000000)&&q.revenue>0}
+const supportedItem=id=>integer(id,5917)&&(id===5917||id>=5904&&id<=5910);
+function validQuote(q){return exact(q,quoteKeys)&&supportedItem(q.item)&&q.quantity===1&&integer(q.base_price,4294967295)&&q.base_price>0&&integer(q.sell_ratio,255)&&integer(q.revenue,4200000000)&&q.revenue>0}
 function validFlow(f){
  if(!object(f)||typeof f.uncertain!=='boolean'||f.pending&&f.offer)return false;
  for(const [type,r]of [['pending',f.pending],['offer',f.offer]]){
   if(r===null)continue;
   if(!object(r)||!requestId(r.request_id)||!integer(r.npc,63)||r.resource!==90)return false;
   if(type==='pending'){if(r.status!=='pending'||typeof r.closed!=='boolean')return false}
-  else if(!integer(r.revision)||r.revision<1||r.mode!==1||!integer(r.sell_type,255)||!integer(r.sell_ratio,255)||!Array.isArray(r.quotes)||r.quotes.length>7||!r.quotes.every(q=>validQuote(q)&&q.sell_ratio===r.sell_ratio)||new Set(r.quotes.map(q=>q.item)).size!==r.quotes.length)return false;
+  else if(!integer(r.revision)||r.revision<1||r.mode!==1||!integer(r.sell_type,255)||!integer(r.sell_ratio,255)||!Array.isArray(r.quotes)||r.quotes.length>8||!r.quotes.every(q=>validQuote(q)&&q.sell_ratio===r.sell_ratio)||new Set(r.quotes.map(q=>q.item)).size!==r.quotes.length)return false;
  }
  return true;
 }
@@ -54,7 +55,7 @@ class ShopSaleUI {
   if(this.busy||this.externalBusy())return '请等待当前操作完成或同步未确认结果。';
   return '';
  }
- itemSupported(i,slot){return exact(i,itemKeys)&&integer(slot,79)&&i.slot===slot&&integer(i.item,5910)&&i.item>=5904&&i.count===1&&itemKeys.slice(3).every(k=>i[k]===0)}
+ itemSupported(i,slot){return exact(i,itemKeys)&&integer(slot,79)&&i.slot===slot&&supportedItem(i.item)&&i.count===1&&itemKeys.slice(3).every(k=>i[k]===0)}
  quoteFor(i){return this.serviceReady()?this.flow.offer.quotes.find(q=>q.item===i?.item):null}
  choiceValid(){const c=this.choice;return !!c&&this.current(c)&&this.serviceReady()&&equal(c.offer,this.flow.offer)&&c.npc===this.world.entities?.[c.npc.key]&&equal(c.item,this.world.inventory?.pocket?.[c.item.slot])&&this.itemSupported(c.item,c.item.slot)&&equal(c.quote,this.quoteFor(c.item))&&c.gold===this.world.player?.gold}
  choose(){
@@ -118,7 +119,7 @@ class ShopSaleUI {
   if(refresh)await this.refreshOnce(token);
  }
  validOperation(op,epoch=this.v.live.epoch){
-  return object(op)&&op.kind==='shop_sell_one'&&requestId(op.request_id)&&integer(op.epoch)&&op.epoch===epoch&&integer(op.item_slot,79)&&integer(op.item,5910)&&op.item>=5904&&op.quantity===1&&op.item_count_before===1&&exact(op.offer,['npc','mode','sell_type','sell_ratio'])&&integer(op.offer.npc,63)&&op.offer.mode===1&&op.offer.sell_type===2&&integer(op.offer.sell_ratio,255)&&op.npc_key===`5:${op.offer.npc}`&&op.npc_resource===90&&requestId(op.service_request_id)&&integer(op.service_revision)&&op.service_revision>0&&integer(op.base_price,4294967295)&&op.base_price>0&&integer(op.revenue,4200000000)&&op.revenue>0&&integer(op.gold_before,4200000000)&&integer(op.expected_gold_after,4200000000)&&op.expected_gold_after>op.gold_before&&typeof op.inventory_observed==='boolean'&&typeof op.gold_received==='boolean'&&typeof op.status==='string'&&Object.hasOwn(labels,op.status)&&(op.status!=='confirmed'||op.inventory_observed&&op.gold_received);
+  return object(op)&&op.kind==='shop_sell_one'&&requestId(op.request_id)&&integer(op.epoch)&&op.epoch===epoch&&integer(op.item_slot,79)&&supportedItem(op.item)&&op.quantity===1&&op.item_count_before===1&&exact(op.offer,['npc','mode','sell_type','sell_ratio'])&&integer(op.offer.npc,63)&&op.offer.mode===1&&op.offer.sell_type===2&&integer(op.offer.sell_ratio,255)&&op.npc_key===`5:${op.offer.npc}`&&op.npc_resource===90&&requestId(op.service_request_id)&&integer(op.service_revision)&&op.service_revision>0&&integer(op.base_price,4294967295)&&op.base_price>0&&integer(op.revenue,4200000000)&&op.revenue>0&&integer(op.gold_before,4200000000)&&integer(op.expected_gold_after,4200000000)&&op.expected_gold_after>op.gold_before&&typeof op.inventory_observed==='boolean'&&typeof op.gold_received==='boolean'&&typeof op.status==='string'&&Object.hasOwn(labels,op.status)&&(op.status!=='confirmed'||op.inventory_observed&&op.gold_received);
  }
  applyOperation(op){
   if(!this.validOperation(op)||op.prior_session===true||this.superseded.has(op.request_id))return false;

@@ -1,0 +1,82 @@
+{
+  "task": "T1796",
+  "phase": "root-authorized-production-fix",
+  "base_commit": "1dc5f096bd1f3801ac7511a0d4fea96c19d4b023",
+  "synthetic_only": true,
+  "real_network": false,
+  "service_operations": false,
+  "git_commit": false,
+  "files": {
+    "web/gameplay-ui.js": "0b727cdfd7697be36bff041771c0b66261d522b040b0cb9a50ba7999dd3ba5d5",
+    "tests/js/test_daily_combat_safety.js": "94fdb9ade3abbcc36e1b27b066a2f67da8a74a2d4a816dc29eb0e5d570073f4e",
+    "tests/js/test_attack_members_ui.js": "82c879bc6e484b02d415533a941a8dd663fa58746847e990166cbf43a7dceab0",
+    "tests/js/test_member_selection_attack.js": "eb3400e8038acbbc98bd2041d54e1be9a24d575e9e857d4d20173b3eeb529174",
+    "tests/js/test_member_refresh_selection.js": "b335061af871d27677429dd17234c6c765ff9bb84d63e6f277165bee91771fbf"
+  },
+  "checks": [
+    {
+      "command": "node tests/js/test_daily_combat_safety.js",
+      "exit_code": 0,
+      "groups": 17
+    },
+    {
+      "command": "node tests/js/test_attack_members_ui.js",
+      "exit_code": 0,
+      "groups": 40
+    },
+    {
+      "command": "node tests/js/test_member_selection_attack.js",
+      "exit_code": 0,
+      "groups": 10
+    },
+    {
+      "command": "node tests/js/test_member_refresh_selection.js",
+      "exit_code": 0,
+      "groups": 14
+    },
+    {
+      "command": "node tests/js/test_ordinary_pickup_ui.js",
+      "exit_code": 0
+    },
+    {
+      "command": "node tests/js/test_core_ui.js",
+      "exit_code": 0
+    },
+    {
+      "command": "node tests/js/test_inventory_ui.js",
+      "exit_code": 0
+    },
+    {
+      "command": "node tests/js/test_stat_item_ui.js",
+      "exit_code": 0
+    },
+    {
+      "command": "node tests/js/test_delayed_consumable_ui.js",
+      "exit_code": 0
+    },
+    {
+      "command": "node tests/js/test_hard_reload_resume.js",
+      "exit_code": 0,
+      "groups": 19
+    },
+    {
+      "command": "node tests/js/test_live_connection.js",
+      "exit_code": 0
+    }
+  ],
+  "retained_failures": [
+    {
+      "phase": "baseline",
+      "file": "regressions.json",
+      "failure": "original member-refresh fixture expected no identity property"
+    },
+    {
+      "phase": "new test first run",
+      "failure": "TypeError assigning getter-only statItemBusy in the test fixture; production not at fault",
+      "correction": "test now sets the real growthUI busy gate and verifies pre-dispatch zero POST"
+    }
+  ],
+  "scope": "D1 removal, D2 unknown attack lock, D3 local cancellation of future member sends; bounded approach left to root",
+  "authoritative_unlock_rule": "non-null sync after transport settled, or authoritative new epoch. Same-epoch snapshots while HTTP remains outstanding retain a lock; no event hint, target reselection, phase clear or elapsed time releases it.",
+  "review_status": "rejected by root: settled browser HTTP does not prove old POST cannot arrive after same-epoch snapshot"
+}

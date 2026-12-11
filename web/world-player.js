@@ -710,6 +710,7 @@ function currentOwnerEnvelope(owner,monster){
 }
 function moveSegmentMessage(plan){return plan.shortened?`本次仅走到${plan.single||plan.subset?'所选成员':'整队'}安全下一段 (${plan.target.x}, ${plan.target.y})；尚未到达所点目标 (${plan.requested.x}, ${plan.requested.y})，请再次点击继续。`:''}
 function reportMoveProgress(){
+ window.combatApproachUI?.paint();
  if(!activePartyMove||activePartyMove.reported)return;
  const progress=moveProgress();
  if(['pending','moving'].includes(progress))return;
@@ -866,6 +867,7 @@ window.petReviveAllUI=new window.PetReviveAllUI(window.worldPreview);
 window.petSynthesisUI=new window.PetSynthesisUI(window.worldPreview);
 window.petReviveScrollUI=new window.PetReviveScrollUI(window.worldPreview);
 window.gameplay=new window.GameplayUI(window.worldPreview,ctx);
+window.combatApproachUI=new window.CombatApproachUI(window.worldPreview);
 el('world').tabIndex=0;el('world').addEventListener('pointerdown',()=>el('world').focus({preventScroll:true}));
 window.memberSelectionUI=window.MemberSelectionUI?new window.MemberSelectionUI({container:el('member-selection'),gameSurface:el('world'),context:memberContext,changed:()=>{}}):null;
 if(window.memberSelectionUI){el('owner-attack').parentElement.hidden=true;el('pets-attack').parentElement.hidden=true;}

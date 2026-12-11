@@ -1,0 +1,15 @@
+{
+  "docs/evidence/t1795-pet-state-audit/1003-inputs.json": "60dd8d30b967d5b4ba645b1713d3b89632bd1549da6b170a47290a9e83faf326",
+  "docs/evidence/t1795-pet-state-audit/1003-recall-check.json": "2e543f25b3571c9e6d1d6799a6819dc0b4299882e89d5a811b27af82395b5808",
+  "docs/evidence/t1795-pet-state-audit/1003-recall-failed01.txt": "f89df6314e3d52941c38bcce443998a3ef083d7eecef715bd0ae572eb5fbb10e",
+  "docs/evidence/t1795-pet-state-audit/1003-recall-inputs.json": "e1a5aa770109c93e6e32de343551efcad29176a3efc2c00d87d53602b2b79778",
+  "docs/evidence/t1795-pet-state-audit/1003-save-check.json": "e672c7f0bca3ef5eab9b91dc4f82a7dd7198f9c805a05e6015f83964aa4102df",
+  "docs/evidence/t1795-pet-state-audit/README.md": "142a380f2c9866099164094824391f81e1c6b30c273d630a80bea948e89c94b1",
+  "docs/evidence/t1795-pet-state-audit/check_1003.py": "bacec1e7100d4441973f5903b9e35336cfdaca070d7e50764ff9b4927e79d651",
+  "docs/evidence/t1795-pet-state-audit/check_1003_recall.failed01.py": "a9a19c7240083521b21fc3a28d98c3707c40d405d3844f9161de090127bbdbe0",
+  "docs/evidence/t1795-pet-state-audit/check_1003_recall.py": "103547bd872e9fdb2639dc07fa286a6599e78ddaef5ad9ed588569b7393403ea",
+  "docs/evidence/t1795-pet-state-audit/inputs.json": "a1947ad99892e48d992b6a489e4e8c7b144851665a95471a4237666d25d631d3",
+  "docs/evidence/t1795-pet-state-audit/replay.py": "23864408ca7f0b6a0555abd1137d95690124c8848e9e23e0f658dde040f52d71",
+  "docs/evidence/t1795-pet-state-audit/result.json": "86eeb8d09c243848ae89c3b2d5c438cbe1a8c6969535c9d8e0f85cc4f5c665f7",
+  "docs/tasks/T1795-pet-state-audit.md": "3b19d9e49d1321116e9182403c2e9f0fb27b903d9b7d1ffe22154f5436974e69"
+}

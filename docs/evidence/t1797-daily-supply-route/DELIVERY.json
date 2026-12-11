@@ -1,0 +1,22 @@
+{
+  "task": "T1797",
+  "status": "offline_delivered_waiting_root_review",
+  "live_actions": false,
+  "validation": {
+    "task_links": "all_exist",
+    "cleanup_synthetic_checks": 6,
+    "configuration_candidate_tests": 4,
+    "candidate_digest": "b53730d508ef659089904af5f26712901c03b7033c895042bcbb503a64c63779"
+  },
+  "sha256": {
+    "docs/tasks/T1797-daily-supply-route.md": "ce9746fb5d02a695bc2ecba0f89ceb8506b2f369c28303d288255170c8a4e0a3",
+    "docs/evidence/t1797-daily-supply-route/check_5917_configuration_candidate.py": "d2c9558dabb93cb7e67c45f319ed574ff2538e2b14a7076300c2f0ea4046dc25",
+    "docs/evidence/t1797-daily-supply-route/check_cleanup_offline.py": "e0b444c8bb8703a50ac426829ad9705342f5601a4657de1c814635a7eb02a452",
+    "docs/evidence/t1797-daily-supply-route/cleanup-probes.json": "b640618161548f57a3b24f70883c1b6464757b372fc7b89b2ca46eb0401b9a2c",
+    "docs/evidence/t1797-daily-supply-route/cleanup-review.md": "0dd517a9375f35ff8721cf98f34b1a9fa5704233974da59159d8ad74336c5ead",
+    "docs/evidence/t1797-daily-supply-route/collect_offline.py": "f952fd98ab8033c66f7eab7c3f2620d818fabcdc62d405c15e01c67c53b2f5e9",
+    "docs/evidence/t1797-daily-supply-route/offline-excerpts.json": "5053e43564e261a21bbbc420418c4c3782d2352d1eb4a3833d3f2dea1e7b8c37",
+    "docs/evidence/t1797-daily-supply-route/source-sha256.json": "18c419f9987771f7cec1e40536e94562a6be1d39d896f588b482446e983a6bb1",
+    "docs/evidence/t1797-daily-supply-route/test_5917_configuration_candidate.py": "9eca35afef8b5133552e4027fa3c76c02fb1221eab9d977fa7b199c5c0c89488"
+  }
+}

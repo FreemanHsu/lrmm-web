@@ -1,0 +1,12 @@
+{
+  "scope": "offline new-test expectation failure; no product correction",
+  "command": "python3 -B -m unittest discover -s tests/unit -p test_daily_drop_sale.py -v",
+  "exit_code": 1,
+  "tests_run": 7,
+  "errors": 1,
+  "test": "DailyDropSaleSessionTests.test_one_source_packet_then_invalidation_never_replays",
+  "actual": "ValueError: 请等待重新入图",
+  "cause": "The new test expected an unconfirmed cached reply after explicit service invalidation; the unchanged adapter correctly rejected the request before its dedup branch because the entry context was revoked.",
+  "correction": "Assert the existing ValueError and retain exact single9E assertion; no production gate changed.",
+  "rerun": "sale-test-0.log: 7 tests passed"
+}

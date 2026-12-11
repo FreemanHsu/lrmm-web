@@ -1,0 +1,131 @@
+PASS first ready entry defaults all
+PASS real refresh closes authority; opaque context; none blocks normal command
+PASS same epoch/entry and exact member after refresh stay none
+PASS sync alone clears selection during hydration render
+PASS stream failure has identical opaque context and revokes selection
+PASS same stream recovery never restores selection
+PASS owner death has identical opaque context; revival cannot restore selection
+PASS owner death status with positive HP revokes selection
+PASS pet death and same-generation healing never restore selected identity
+PASS slot replacement never restores old selected identity
+PASS incomplete roster has identical opaque context and revokes selection
+PASS new entry defaults all without resurrecting old single intent
+PASS new epoch defaults all with current members
+PASS no POST/login/network/fallback
+{
+  "groups": 14,
+  "calls": 0,
+  "trace": [
+    {
+      "point": "hydration-render",
+      "ready": false,
+      "selection": {
+        "mode": "none",
+        "epoch": null,
+        "entry_generation": null,
+        "revision": 1,
+        "actors": []
+      }
+    },
+    {
+      "point": "selected",
+      "selection": {
+        "mode": "single",
+        "epoch": 5,
+        "entry_generation": 7,
+        "revision": 3,
+        "actors": [
+          {
+            "slot": 1,
+            "generation": 11
+          }
+        ]
+      }
+    },
+    {
+      "point": "hydration-render",
+      "ready": false,
+      "selection": {
+        "mode": "none",
+        "epoch": null,
+        "entry_generation": null,
+        "revision": 4,
+        "actors": []
+      }
+    },
+    {
+      "point": "refresh-recovered",
+      "ready": true,
+      "selection": {
+        "mode": "none",
+        "epoch": 5,
+        "entry_generation": 7,
+        "revision": 5,
+        "actors": []
+      }
+    },
+    {
+      "point": "hydration-render",
+      "ready": false,
+      "selection": {
+        "mode": "none",
+        "epoch": null,
+        "entry_generation": null,
+        "revision": 7,
+        "actors": []
+      }
+    },
+    {
+      "point": "hydration-render",
+      "ready": false,
+      "selection": {
+        "mode": "none",
+        "epoch": null,
+        "entry_generation": null,
+        "revision": 10,
+        "actors": []
+      }
+    },
+    {
+      "point": "hydration-render",
+      "ready": false,
+      "selection": {
+        "mode": "none",
+        "epoch": null,
+        "entry_generation": null,
+        "revision": 24,
+        "actors": []
+      }
+    },
+    {
+      "point": "hydration-render",
+      "ready": false,
+      "selection": {
+        "mode": "none",
+        "epoch": null,
+        "entry_generation": null,
+        "revision": 27,
+        "actors": []
+      }
+    },
+    {
+      "point": "new-epoch",
+      "selection": {
+        "mode": "all",
+        "epoch": 6,
+        "entry_generation": 8,
+        "revision": 28,
+        "actors": [
+          {
+            "slot": 0,
+            "generation": 10
+          },
+          {
+            "slot": 1,
+            "generation": 11
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -56,41 +56,41 @@ async function test(name,fn){await fn();count++;console.log('ok '+name)}
   ['pet slot mismatch',f=>f.ui.world.pets['0:0'].slot=1],['owner checkbox',f=>f.node('owner-attack').checked=false],['pets checkbox',f=>f.node('pets-attack').checked=false],
  ];
  for(const [name,change] of changes)await test(`${name} during await stops remaining members`,async()=>{
-  const f=fixture(true,true),pending=gate();f.live.post=async(path,data)=>{f.calls.push({path,...plain(data)});await pending.promise};
+  const f=fixture(true,true),pending=gate();f.live.post=async(path,data)=>{f.calls.push({path,...plain(data)});await pending.promise;return {sent:true}};
   const result=assert.rejects(f.ui.attack(),/已变化.*后续攻击已取消/);assert.equal(f.calls.length,1);change(f);pending.resolve();await result;assert.equal(f.calls.length,1);
  });
  await test('already-sent pet death stops later pet-only members',async()=>{
-  const f=fixture(false,true);f.live.post=async(path,data)=>{f.calls.push(plain(data));f.ui.world.pets['0:0'].hp=0};
+  const f=fixture(false,true);f.live.post=async(path,data)=>{f.calls.push(plain(data));f.ui.world.pets['0:0'].hp=0;return {sent:true}};
   await assert.rejects(f.ui.attack(),/出战宠物已变化/);assert.deepEqual(f.calls.map(c=>c.actor),[0]);
  });
  await test('pet-only owner death also cancels remaining members',async()=>{
-  const f=fixture(false,true);f.live.post=async(path,data)=>{f.calls.push(plain(data));f.ui.world.player.hp=0};
+  const f=fixture(false,true);f.live.post=async(path,data)=>{f.calls.push(plain(data));f.ui.world.player.hp=0;return {sent:true}};
   await assert.rejects(f.ui.attack(),/主人状态已变化/);assert.deepEqual(f.calls.map(c=>c.actor),[0]);
  });
  await test('same target and pet generation ordinary HP updates continue',async()=>{
-  const f=fixture(true,true);f.live.post=async(path,data)=>{f.calls.push(plain(data));f.ui.world.entities['4:176']={...f.ui.world.entities['4:176'],hp:51};f.ui.world.pets['0:0']={...f.ui.world.pets['0:0'],hp:49};f.ui.world.player.hp=9};
+  const f=fixture(true,true);f.live.post=async(path,data)=>{f.calls.push(plain(data));f.ui.world.entities['4:176']={...f.ui.world.entities['4:176'],hp:51};f.ui.world.pets['0:0']={...f.ui.world.pets['0:0'],hp:49};f.ui.world.player.hp=9;return {sent:true}};
   await f.ui.attack();assert.deepEqual(f.calls.map(c=>c.actor),[3,0,1,2]);
  });
  await test('new pet cannot join a captured member batch',async()=>{
-  const f=fixture(false,true);f.ui.world.pets={'0:0':pet(0)};f.live.post=async(path,data)=>{f.calls.push(plain(data));f.ui.world.pets['0:1']=pet(1)};
+  const f=fixture(false,true);f.ui.world.pets={'0:0':pet(0)};f.live.post=async(path,data)=>{f.calls.push(plain(data));f.ui.world.pets['0:1']=pet(1);return {sent:true}};
   await f.ui.attack();assert.deepEqual(f.calls.map(c=>c.actor),[0]);
  });
  await test('toggle off then back still cancels captured batch',async()=>{
-  const f=fixture(true,true),pending=gate();f.live.post=async(path,data)=>{f.calls.push(plain(data));await pending.promise};
+  const f=fixture(true,true),pending=gate();f.live.post=async(path,data)=>{f.calls.push(plain(data));await pending.promise;return {sent:true}};
   const running=f.node('battle-attack').onclick();assert.equal(f.calls.length,1);
   for(const checked of [false,true]){f.node('pets-attack').checked=checked;f.node('pets-attack').onchange()}
   pending.resolve();await running;assert.equal(f.calls.length,1);assert.match(f.node('battle-status').textContent,/后续攻击已取消/);
  });
  await test('target removal and same-key reselect cannot resume old batch',async()=>{
-  const f=fixture(true,true);f.live.post=async(path,data)=>{f.calls.push(plain(data));f.ui.event({type:'entity_removed',epoch:5,key:'4:176'});f.ui.world.entities['4:176']=world().entities['4:176'];f.ui.selected='4:176'};
+  const f=fixture(true,true);f.live.post=async(path,data)=>{f.calls.push(plain(data));f.ui.event({type:'entity_removed',epoch:5,key:'4:176'});f.ui.world.entities['4:176']=world().entities['4:176'];f.ui.selected='4:176';return {sent:true}};
   await assert.rejects(f.ui.attack(),/会话或目标已变化/);assert.equal(f.calls.length,1);
  });
  await test('HTTP failure surfaces without retry or later member POST',async()=>{
   const f=fixture(true,true);f.live.post=async(path,data)=>{f.calls.push(plain(data));throw Error('发送结果不明')};
-  await f.node('battle-attack').onclick();assert.equal(f.calls.length,1);assert.equal(f.node('battle-status').textContent,'发送结果不明');
+  await f.node('battle-attack').onclick();assert.equal(f.calls.length,1);assert.match(f.node('battle-status').textContent,/发送结果不明.*正常退出并重新登录/);assert.ok(f.ui.attackUncertain);
  });
  await test('late response after resync cannot write new UI or clear new busy',async()=>{
-  const f=fixture(true,true),pending=gate();f.live.post=async(path,data)=>{f.calls.push(plain(data));await pending.promise};
+  const f=fixture(true,true),pending=gate();f.live.post=async(path,data)=>{f.calls.push(plain(data));await pending.promise;return {sent:true}};
   const running=f.node('battle-attack').onclick();assert.equal(f.calls.length,1);
   f.live.epoch++;f.live.generation++;f.ui.sync(world());f.ui.busy=true;f.node('battle-status').textContent='新会话操作';
   pending.resolve();await running;assert.equal(f.calls.length,1);assert.equal(f.ui.busy,true);assert.equal(f.node('battle-status').textContent,'新会话操作');

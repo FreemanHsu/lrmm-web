@@ -1,0 +1,22 @@
+{
+  "status": "root_accepted_current5917_configuration_only",
+  "sha256": "02f7604cfcf16e7e7ab406d254d01bf7ee7dd9723f058526174e7489c15d46d6",
+  "observed_fields": {
+    "idx": 5917,
+    "type": 1,
+    "price": 2750,
+    "maxCnt": 0,
+    "duration": 0,
+    "duration_type": 0,
+    "restrict_type": 2,
+    "make_synergy_type": 0,
+    "make_synergy_level": 0
+  },
+  "live_price_or_transaction_verified": false,
+  "backend_loaded_commit": "1dc5f096bd1f3801ac7511a0d4fea96c19d4b023",
+  "frontend_modified_during_offline_development": true,
+  "gameplay_writes": 0,
+  "console_logged_out": true,
+  "offline_epoch": 1004,
+  "reviewed_at_utc": "2026-12-11T09:03:33.497561+00:00"
+}

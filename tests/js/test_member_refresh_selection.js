@@ -34,7 +34,7 @@ const none=()=>{assert.equal(selection.snapshot().mode,'none');assert.deepEqual(
  check('first ready entry defaults all',()=>assert.equal(selection.snapshot().mode,'all'));
  selection.choose(1);const before=selection.snapshot();trace.push({point:'selected',selection:before});live.refresh();
  check('real refresh closes authority; opaque context; none blocks normal command',()=>{
-  assert.equal(live.ready,false);assert.equal(live.motion.size,0);assert.deepEqual(plain(scope.memberContext()),{ready:false});none();
+  assert.equal(live.ready,false);assert.equal(live.motion.size,0);assert.deepEqual(plain(scope.memberContext()),{ready:false,identity:''});none();
   assert.ok(selection.buttons.every(b=>b.disabled));assert.equal(scope.commandSelected({x:3,y:2}).status,'invalid-selection');
  });
  await sources.at(-1).onopen();
@@ -47,10 +47,10 @@ const none=()=>{assert.equal(selection.snapshot().mode,'none');assert.deepEqual(
  selection.choose(1);await live.sync(structuredClone(seed),live.generation);
  check('sync alone clears selection during hydration render',none);
  selection.choose(1);sources.at(-1).onerror();
- check('stream failure has identical opaque context and revokes selection',()=>{assert.deepEqual(plain(scope.memberContext()),{ready:false});none()});
+ check('stream failure has identical opaque context and revokes selection',()=>{assert.deepEqual(plain(scope.memberContext()),{ready:false,identity:''});none()});
  await sources.at(-1).onopen();check('same stream recovery never restores selection',none);
  selection.choose(1);scope.liveWorld.player.hp=0;
- check('owner death has identical opaque context; revival cannot restore selection',()=>{assert.deepEqual(plain(scope.memberContext()),{ready:false});none();scope.liveWorld.player.hp=100;none()});
+ check('owner death has identical opaque context; revival cannot restore selection',()=>{assert.deepEqual(plain(scope.memberContext()),{ready:false,identity:''});none();scope.liveWorld.player.hp=100;none()});
  selection.choose(1);scope.liveWorld.player.status=1;
  check('owner death status with positive HP revokes selection',()=>{none();scope.liveWorld.player.status=0;none()});
  selection.choose(1);live.ownerPets['0:0'].hp=0;
@@ -58,7 +58,7 @@ const none=()=>{assert.equal(selection.snapshot().mode,'none');assert.deepEqual(
  selection.choose(1);live.ownerPets['0:0'].generation++;live.motion.get(1).generation++;scope.sim.pets[0].generation++;
  check('slot replacement never restores old selected identity',none);
  selection.choose(1);delete live.ownerPets['0:0'];
- check('incomplete roster has identical opaque context and revokes selection',()=>{assert.deepEqual(plain(scope.memberContext()),{ready:false});none()});
+ check('incomplete roster has identical opaque context and revokes selection',()=>{assert.deepEqual(plain(scope.memberContext()),{ready:false,identity:''});none()});
  seed.entry_generation++;await live.sync(structuredClone(seed),live.generation);
  check('new entry defaults all without resurrecting old single intent',()=>assert.equal(selection.snapshot().mode,'all'));
  selection.choose(1);seed.epoch++;await live.sync(structuredClone(seed),live.generation);

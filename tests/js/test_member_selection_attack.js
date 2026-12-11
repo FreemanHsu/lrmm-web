@@ -7,7 +7,7 @@ window.memberSelectionUI={snapshot:()=>structuredClone(selected)};
 function fixture(){
  const ui=Object.create(window.GameplayUI.prototype);
  Object.assign(ui,{world:{player:{entity_id:22,hp:100,status:0},entities:{'4:9':{kind:4,id:9,resource:2,entry_generation:3,hp:100,status:0}},pets:{'0:0':{storage:0,slot:0,generation:9,resource:543,variant:0,hp:100,status:0},'0:2':{storage:0,slot:2,generation:11,resource:545,variant:0,hp:100,status:0}}},selected:'4:9',generation:0,v:{live:{epoch:7,generation:3,ready:true}}});
- const sent=[];ui.post=async(path,body)=>{sent.push({path,body})};ui.note=()=>{};
+ const sent=[];ui.post=async(path,body)=>{sent.push({path,body})};ui.note=()=>{};ui.paint=()=>{};
  return {ui,sent};
 }
 const choose=(mode,actors)=>{selected={mode,epoch:7,entry_generation:4,revision:1,actors}};

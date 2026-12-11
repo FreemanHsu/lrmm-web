@@ -19,6 +19,7 @@ from shop_sale import SaleIntent, sale_offer, sale_offer_request
 SEND_TIMEOUT = REPLY_TIMEOUT = 3
 REQUIRED = frozenset((0x66, 0x68, 0x4a, 0x46, 0x44, 0xce))
 PRICES = {item: 550 if item < 5908 else 825 for item in range(5904, 5911)}
+PRICES[5917] = 2750  # T1797 separately observed ordinary silver-bell gloves.
 PROFILE_FIELDS = {'item', 'base_price', 'max_count', 'duration', 'duration_type',
                   'restrict_type', 'price_profile'}
 

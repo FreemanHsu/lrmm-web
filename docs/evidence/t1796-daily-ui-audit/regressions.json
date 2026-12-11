@@ -1,0 +1,19 @@
+{
+  "task": "T1796",
+  "base_commit": "1dc5f096bd1f3801ac7511a0d4fea96c19d4b023",
+  "synthetic_only": true,
+  "real_server": false,
+  "production_modified": false,
+  "checks": [
+    {"command":"node tests/js/test_attack_members_ui.js","exit_code":0,"scenarios":40},
+    {"command":"node tests/js/test_member_selection_attack.js","exit_code":0,"groups":10},
+    {"command":"node tests/js/test_ordinary_pickup_ui.js","exit_code":0,"scope":"UUID/expected, generation-bound approach, position proof, shared lock, receipts, old context, cancellation and unknown refresh"},
+    {"command":"node tests/js/test_hard_reload_resume.js","exit_code":0,"regressions":19},
+    {"command":"node tests/js/test_live_connection.js","exit_code":0,"scope":"owner pet lifecycle and browser transport/session hydration"},
+    {"command":"node tests/js/test_member_refresh_selection.js","exit_code":1,"original_failure":"AssertionError at tests/js/test_member_refresh_selection.js:37:74: expected {ready:false}; actual {ready:false,identity:''}","classification":"stale exact fixture shape; does not establish a product refresh failure"},
+    {"command":"node docs/evidence/t1796-daily-ui-audit/check-refresh-fixture.js","exit_code":0,"groups":14,"http_calls":0,"scope":"test-only in-memory replacement of {ready:false} with {ready:false,identity:''}; production and original test unchanged","log":"refresh-fixture-adjusted.log"},
+    {"command":"node docs/evidence/t1796-daily-ui-audit/audit.js","exit_code":0,"groups":10,"report":"baseline.json","note":"D1/D2/D3 observations confirm defects; passing audit does not mean those defects are fixed"},
+    {"command":"node docs/evidence/t1796-daily-ui-audit/audit.js --candidate","exit_code":0,"groups":10,"report":"candidate.json","note":"in-memory removal candidate fixes D1 only; D2/D3 intentionally remain reported"},
+    {"command":"git apply --check docs/evidence/t1796-daily-ui-audit/entity-removed-candidate.patch","exit_code":0,"mutation":false}
+  ]
+}
