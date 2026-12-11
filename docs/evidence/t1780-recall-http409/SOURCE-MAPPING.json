@@ -1,0 +1,167 @@
+{
+  "report.json.gz": {
+    "source": "var/t1780-growth01/report.json",
+    "uncompressed_sha256": "7f9e01a11e13487f694bcbaa83c8942aa728988a6799234f807e4e817dac1bde",
+    "gzip": true
+  },
+  "packets.ndjson": {
+    "source": "var/t1780-growth01/packets.ndjson",
+    "uncompressed_sha256": "517d10f42b42743a22ddcc1ba2a28009269dc69fa87d3f55227f7c0aec655558",
+    "gzip": false
+  },
+  "execution-sources.tar.gz": {
+    "source": "var/t1780-growth01/execution-sources.tar.gz",
+    "uncompressed_sha256": "61aa04c43b3bc450c3eed09573b4e07c7744bab9b0917bb6ceedbec05485a6c0",
+    "gzip": false
+  },
+  "growth-safe-events.json": {
+    "source": "var/t1780-growth01/growth-safe-events.json",
+    "uncompressed_sha256": "3b74f5cef373c9e0131f8a925c20dd61a5141a2d6c33c7d442a34598d36be286",
+    "gzip": false
+  },
+  "lease-released.json": {
+    "source": "var/t1780-lease01.json",
+    "uncompressed_sha256": "b5da4217607b9cc58a54eb795bd236440dac9d1d4491811871be58ccabcfab9c",
+    "gzip": false
+  },
+  "t1780/archive.py": {
+    "source": "var/t1780/archive.py",
+    "uncompressed_sha256": "88c6915c1c2ea87303c037a421adc5332b1c5fe145e0d8338748adbb2e721993",
+    "gzip": false
+  },
+  "t1780/audit-release01.log": {
+    "source": "var/t1780/audit-release01.log",
+    "uncompressed_sha256": "ff20df4ca0531dce6fbc719e1af995d935ba6ecf73c1e82306842c695b07e651",
+    "gzip": false
+  },
+  "t1780/audit01.log": {
+    "source": "var/t1780/audit01.log",
+    "uncompressed_sha256": "81ec5cc3902631305ec63d7e0d2a105f1285fbaf1308a23600339f013a451761",
+    "gzip": false
+  },
+  "t1780/audit_release.py": {
+    "source": "var/t1780/audit_release.py",
+    "uncompressed_sha256": "632df48057b46a25bc90616cdd694a8bdfac5575c0b580f99ac918e0756f0648",
+    "gzip": false
+  },
+  "t1780/closure01.log": {
+    "source": "var/t1780/closure01.log",
+    "uncompressed_sha256": "ebe349504ac24201f228df52fd370ced4bdb7431b8e38df1053fe6b2a05e1240",
+    "gzip": false
+  },
+  "t1780/closure02.log": {
+    "source": "var/t1780/closure02.log",
+    "uncompressed_sha256": "ebe349504ac24201f228df52fd370ced4bdb7431b8e38df1053fe6b2a05e1240",
+    "gzip": false
+  },
+  "t1780/combination01.log": {
+    "source": "var/t1780/combination01.log",
+    "uncompressed_sha256": "72c7c7f8a97444f9b66020cb054431bae2abf17704ac9d6561d9ce98e66c4357",
+    "gzip": false
+  },
+  "t1780/execute01.log": {
+    "source": "var/t1780/execute01.log",
+    "uncompressed_sha256": "903e4270e903c8a2c961c9d5cf2dbec9c6d92131d59c20afa12941ac9e5ddd7d",
+    "gzip": false
+  },
+  "t1780/growth_root-before-enable-scope-fix.py": {
+    "source": "var/t1780/growth_root-before-enable-scope-fix.py",
+    "uncompressed_sha256": "b11d940eb958aa4a286e133e12ea1d4cb400b654df8f4f339618b15b983c33b0",
+    "gzip": false
+  },
+  "t1780/growth_root.py": {
+    "source": "var/t1780/growth_root.py",
+    "uncompressed_sha256": "3ab9b1eddbb1184928a05ff55f69728286817fac7ffb51b8fa32a8a57b3d48d2",
+    "gzip": false
+  },
+  "t1780/inputs.json": {
+    "source": "var/t1780/inputs.json",
+    "uncompressed_sha256": "da031b83edcd7919dc430e7f842ae5a9d54bb4eb9dbe7df6fc6399a0e67379c6",
+    "gzip": false
+  },
+  "t1780/inspect_closure.py": {
+    "source": "var/t1780/inspect_closure.py",
+    "uncompressed_sha256": "d14ec29bf3a273c7413e3e77f23dae1178aa8d2cd0bda882928a15d768fdce27",
+    "gzip": false
+  },
+  "t1780/one-unsent-refresh.json.gz": {
+    "source": "var/t1780/one-unsent-refresh.json",
+    "uncompressed_sha256": "2b98f2cb52c0e7646a98339c0601c0e5d5260b622a0efd6b0af729b7fde95fac",
+    "gzip": true
+  },
+  "t1780/preflight.py": {
+    "source": "var/t1780/preflight.py",
+    "uncompressed_sha256": "bfb574abe2579b6a12204bed6b19942525c8e8e518012d55ee16de8cedcfb6a1",
+    "gzip": false
+  },
+  "t1780/preflight01.log": {
+    "source": "var/t1780/preflight01.log",
+    "uncompressed_sha256": "a7e6abdb4e6dbe0b559c74c10f2e6d16e9d513f7530b9c758bc8aa1a2efcb6d1",
+    "gzip": false
+  },
+  "t1780/preflight02.log": {
+    "source": "var/t1780/preflight02.log",
+    "uncompressed_sha256": "3d9111e607fb3bdc8371c213519ac2175d768d7c2f53c590732f3ac30d74abea",
+    "gzip": false
+  },
+  "t1780/prepare01.log": {
+    "source": "var/t1780/prepare01.log",
+    "uncompressed_sha256": "0766c0f94cca5edec8e431a877399ca5b86bbbef6c2b663c3a8d05a3b00799a5",
+    "gzip": false
+  },
+  "t1780/root-audit.json": {
+    "source": "var/t1780/root-audit.json",
+    "uncompressed_sha256": "387f2b2319f74fdfc592160479bb22df9ef91da30590497502fe78ead7c7ed83",
+    "gzip": false
+  },
+  "t1780/root-check.json": {
+    "source": "var/t1780/root-check.json",
+    "uncompressed_sha256": "e4c64e81277bc794d48750e0833dd41813d37a362fb2ddb6ca4128b5470428d5",
+    "gzip": false
+  },
+  "t1780/root-enable.json": {
+    "source": "var/t1780/root-enable.json",
+    "uncompressed_sha256": "f2647a6004450cfd94afbf6dac000bdf29dd47e5ad2c0c71496f3cb9d6c0c250",
+    "gzip": false
+  },
+  "t1780/root-extracted.py": {
+    "source": "var/t1780/root-extracted.py",
+    "uncompressed_sha256": "5e8ea7642cc73af5682c6d4e2340679d5f40cfb9b05aa256b85eb689b3faaf2e",
+    "gzip": false
+  },
+  "t1780/root-replay/audit.py": {
+    "source": "var/t1780/root-replay/audit.py",
+    "uncompressed_sha256": "2b8ce8d9ccf1a5e98e2b015b4ac555759d14ac80d2a91bb86c9099f75bdfd590",
+    "gzip": false
+  },
+  "t1780/root-replay/journal-extension.ndjson": {
+    "source": "var/t1780/root-replay/journal-extension.ndjson",
+    "uncompressed_sha256": "933e1578ec8bca715f7e171054f3329a6eed73784da600ac9abd9b2766bef2d5",
+    "gzip": false
+  },
+  "t1780/root-replay/replayed.json": {
+    "source": "var/t1780/root-replay/replayed.json",
+    "uncompressed_sha256": "92487ab653da6ba921b48757946b0914d0e112df97afb4a9222af9d3eeb93760",
+    "gzip": false
+  },
+  "t1780/root-synthetic79.json.gz": {
+    "source": "var/t1780/root-synthetic79.json",
+    "uncompressed_sha256": "a75230afd55ba9f1a722998c67d782e0cefbc819506f8e84fa7031007b9bcdb0",
+    "gzip": true
+  },
+  "t1780/root-synthetic81.json.gz": {
+    "source": "var/t1780/root-synthetic81.json",
+    "uncompressed_sha256": "9512ef114dc6a76dcba40c7d3e43267d745ade42fa62351f69e55bb6febfc01f",
+    "gzip": true
+  },
+  "t1780/root_combination.py": {
+    "source": "var/t1780/root_combination.py",
+    "uncompressed_sha256": "dcd4cc68a5db18ac62394fe989940fe19d9c1de4eb6fc5ecf07e1c373a99d826",
+    "gzip": false
+  },
+  "t1780/runtime-release-readonly01.json.gz": {
+    "source": "var/t1780/runtime-release-readonly01.json",
+    "uncompressed_sha256": "bb85d27059ee524cd5822d75ca67eb9244a50beb9f0b9cbd4327ac02638a43ce",
+    "gzip": true
+  }
+}

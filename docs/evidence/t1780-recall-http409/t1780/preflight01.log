@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1780/preflight.py", line 15, in <module>
+    for name in unchanged:assert ast.dump(fn(a,name))==ast.dump(fn(b,name)),name
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: run_growth
