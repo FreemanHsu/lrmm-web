@@ -79,7 +79,7 @@ class QuickbarIntegration {
   }
   return result;
  }
- gate(){
+ gate(ownerConsumable=false){
   if(!this.context().ready)return '请等待当前角色完整同步。';
   if(root.gameplay?.statItemBusy)return '请先同步此次用药结果；结果未明时不会重发。';
   // Clear invalid previews in both families before checking their shared lock.
@@ -88,7 +88,7 @@ class QuickbarIntegration {
   this.checkingGate=true;
   try{root.petTargetUI?.paint();root.petPositiveUI?.paint()}finally{this.checkingGate=false}
   if(root.petPositiveUI?.busy||root.petTargetUI?.busy||((root.monsterStunUI?.busy||root.ownerWeakenUI?.busy||root.ownerBindUI?.busy)||root.areaStunUI?.busy||root.areaHealUI?.busy||root.areaDamageUI?.busy)||root.ownerCleanseUI?.busy||root.ownerSnatcherUI?.busy||root.fireballUI?.busy||root.petHealUI?.busy||root.selfEvasionUI?.busy||root.gameplay?.skillPanel?.selected)return '请先确认或取消当前技能选择。';
-  return this.v.selfEvasionGate?.()??'等待操作状态同步。';
+  return ownerConsumable?(this.v.quickbarConsumableGate?.()??'等待角色用药状态同步。'):(this.v.selfEvasionGate?.()??'等待操作状态同步。');
  }
  clear(){this.directFlight=null;this.petDrag=null}
  directContext(){return {world:this.v.liveWorld,epoch:this.v.live.epoch,stream:this.v.live.generation,entry:this.v.memberContext?.().entry_generation,game:root.gameplay,generation:root.gameplay?.generation}}
@@ -99,6 +99,9 @@ class QuickbarIntegration {
   if(!this.context().ready||!natural(this.v.live.epoch)||!natural(this.v.live.generation)||!natural(p?.entity_id)||p.entity_id>1023||!roster?.ready||roster.epoch!==this.v.live.epoch||!natural(roster.entry_generation)||!selection||!natural(selection.revision)||selection.epoch!==roster.epoch||selection.entry_generation!==roster.entry_generation||!['single','subset','all'].includes(selection.mode)||!Array.isArray(selection.actors)||selection.actors.length!==1)return null;
   const actor=selection.actors[0];
   if(!natural(actor?.slot)||actor.slot>3||!natural(actor.generation)||!Array.isArray(roster.actors)||roster.actors.filter(a=>a.slot===actor.slot&&a.generation===actor.generation).length!==1)return null;
+  // Recheck request barriers during every frozen/prewrite comparison, including
+  // the paint inside game.run; its own busy flag must not reject itself.
+  if(actor.slot===0&&(this.v.live.pending?.size||this.v.live.movingPost||this.v.live.movementUncertain||root.gameplay?.attackFlight||root.gameplay?.attackUncertain))return null;
   const stats=p.stats;
   if(!Array.isArray(stats)||stats.length!==14||!stats.every(n=>natural(n)&&n<=65535)||p.hp!==stats[10]||p.max_hp!==stats[12]||p.hp<=0||p.hp>p.max_hp||stats[11]>stats[13]||p.status!==undefined&&p.status!==0)return null;
   const first=firstItem(w,id);
@@ -175,7 +178,10 @@ class QuickbarIntegration {
  }
  activateChoice(binding,flight){
   if(!binding||Array.isArray(binding)||Object.keys(binding).length!==3||!['kind','id','caster'].every(k=>Object.hasOwn(binding,k))||!Number.isInteger(binding.id)||binding.id<1||binding.id>65535||!(binding.kind==='pet-skill'?[15,18,19,20,21].includes(binding.id)&&Number.isInteger(binding.caster)&&binding.caster>=0&&binding.caster<=2:['skill','item'].includes(binding.kind)&&binding.caster===0))return {ok:false,message:'快捷项格式无效，请重新绑定。'};
-  const reason=this.gate();if(reason)return {ok:false,message:reason};
+  // Only a frozen, unique owner potion uses the combat-compatible item gate.
+  // Pet medicine and skills keep their existing, stricter server contracts.
+  const ownerConsumable=!!flight?.frozen&&!flight.frozen.pet&&flight.frozen.data.profile.target===3;
+  const reason=this.gate(ownerConsumable);if(reason)return {ok:false,message:reason};
   if(!this.sources().some(s=>s.kind===binding.kind&&s.id===binding.id&&s.caster===binding.caster&&s.available))return {ok:false,message:'当前技能或物品不可用，请核对服务器状态。'};
   if(binding.kind==='pet-skill'){
    const ui=this.petUI(binding.id),token=this.context().token,w=this.v.liveWorld,context=ui.context();

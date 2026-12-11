@@ -1,4 +1,4 @@
-/* Six evidenced exits and one town approach. Pure planning, never a service request. */
+/* Six evidenced exits, a town approach and a practice landmark. Pure planning. */
 (function(root){
 'use strict';
 const N=typeof module==='object'&&module.exports?require('./navigation.js'):root.WorldNavigation;
@@ -25,12 +25,17 @@ function edge(map,destination){
  // no historical entity key or permission to open its service is retained.
  if(map==='057'&&destination==='supply')return Object.freeze({from:'057',to:'057',destination,kind:'supply',
   anchor:Object.freeze({x:100,y:104}),radius:4,bounds:Object.freeze([96,104,100,108])});
- const from=chain.indexOf(map),end=chain.indexOf(destination);
- if(from<0||!['023','057'].includes(destination)||from===end)return null;
+ // Original 023 XMP layer4 south region x194..213/y137..162 and mob197
+ // birth-layer provenance. This point neither identifies nor selects a monster.
+ if(map==='023'&&destination==='practice')return Object.freeze({from:'023',to:'023',destination,kind:'practice',
+  anchor:Object.freeze({x:203,y:149}),radius:2,bounds:Object.freeze([201,205,147,151])});
+ const from=chain.indexOf(map),end=chain.indexOf(destination==='practice'?'023':destination);
+ if(from<0||!['023','057','practice'].includes(destination)||from===end)return null;
  const to=chain[from+Math.sign(end-from)],[attr,bounds,arrivalLayer,arrival]=rows[map+':'+to];
  return Object.freeze({from:map,to,destination,attr,bounds:Object.freeze([...bounds]),arrivalLayer,arrival:Object.freeze([...arrival])});
 }
 const canonical=e=>e&&equal(e,edge(e.from,e.destination));
+const pointEdge=e=>e.kind==='supply'||e.kind==='practice';
 function read(frame,e){
  if(!canonical(e)||!frame||!N||!C)return null;
  const {live,world,data,nav,sim,collision}=frame,p=collision?.projection;
@@ -76,10 +81,10 @@ function read(frame,e){
   members.push({actor:a,motion:m,motionRevision,pet,variant:a.serverSlot?pet.variant:0});
  }
  if(sim.player.serverSlot!==0)return null;
- if(e.kind==='supply'&&(members[0].motion.position_valid!==true||members[0].motion.position_requires_resync))return null;
+ if(pointEdge(e)&&(members[0].motion.position_valid!==true||members[0].motion.position_requires_resync))return null;
  const metadata=new DataView(collision.metadata.buffer,collision.metadata.byteOffset,collision.metadata.byteLength);
  const allowed=p=>point(p)&&(metadata.getUint16(2*(p.x*256+p.y),true)<100||
-    e.kind!=='supply'&&metadata.getUint16(2*(p.x*256+p.y),true)===e.attr&&inBox(p,e.bounds));
+    !pointEdge(e)&&metadata.getUint16(2*(p.x*256+p.y),true)===e.attr&&inBox(p,e.bounds));
  return {frame,members,allowed,metadata};
 }
 function supplyEnvelope(r,e){
@@ -92,11 +97,20 @@ function supplyEnvelope(r,e){
  const dx=Math.abs(c[0]-t[0]),dy=Math.abs(c[1]-t[1]);
  return Math.max(dx,dy)<=1||near(t)+Math.floor((Math.max(dx,dy)+dx+dy)/2)<=16;
 }
+function practiceEnvelope(r){
+ const m=r.members[0].motion,a=r.frame.sim.player.cell,c={x:m.cell[0],y:m.cell[1]};
+ if(m.target[0]!==a.x||m.target[1]!==a.y||!r.allowed(c)||!r.frame.nav.walkable(c))return false;
+ // A practice landmark has no NPC service radius. Preserve the reported
+ // segment and the same native/mask budget used before dispatch instead.
+ const reported=r.frame.nav.findNative(c,a,0);
+ return reported.status==='ok'&&reported.path.length<=49&&reported.path.every(r.allowed);
+}
+const pointEnvelope=(r,e)=>e.kind==='practice'?practiceEnvelope(r):supplyEnvelope(r,e);
 function arrived(frame,e){
  try{
-  if(e?.kind!=='supply')return false;
+  if(!e||!pointEdge(e))return false;
   const r=read(frame,e),p=frame?.sim?.player?.cell;
-  return !!r&&inBox(p,e.bounds)&&r.allowed(p)&&frame.nav.walkable(p)&&supplyEnvelope(r,e);
+  return !!r&&inBox(p,e.bounds)&&r.allowed(p)&&frame.nav.walkable(p)&&pointEnvelope(r,e);
  }catch(_){return false}
 }
 const actorState=a=>({slot:a.serverSlot,generation:a.generation,cell:a.cell,target:a.target,pos:a.pos,history:a.history,
@@ -165,9 +179,10 @@ function plan(frame,e){
  try{
   const r=read(frame,e);if(!r)return {status:'unavailable',reason:'current-frame'};
   const {nav,sim}=frame,from=sim.player.cell;
-  const destination=p=>inBox(p,e.bounds)&&(e.kind==='supply'?r.allowed(p)&&nav.walkable(p):r.metadata.getUint16(2*(p.x*256+p.y),true)===e.attr);
-  if(destination(from))return e.kind==='supply'?(supplyEnvelope(r,e)?{status:'at-service',edge:e,requiresFreshService:true}:
-   {status:'unavailable',reason:'service-motion-unconfirmed',edge:e}):{status:'at-exit',edge:e};
+  const destination=p=>inBox(p,e.bounds)&&(pointEdge(e)?r.allowed(p)&&nav.walkable(p):r.metadata.getUint16(2*(p.x*256+p.y),true)===e.attr);
+  if(destination(from))return pointEdge(e)?(pointEnvelope(r,e)?
+   (e.kind==='practice'?{status:'at-practice',edge:e}:{status:'at-service',edge:e,requiresFreshService:true}):
+   {status:'unavailable',reason:e.kind==='practice'?'practice-motion-unconfirmed':'service-motion-unconfirmed',edge:e}):{status:'at-exit',edge:e};
   const safe=new N.Navigation(256,256,nav.flags);
   for(let x=0;x<256;x++)for(let y=0;y<256;y++)if(!r.allowed({x,y}))safe.flags[x*256+y]|=7;
   const routes=[];

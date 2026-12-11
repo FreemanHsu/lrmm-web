@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/docs/evidence/t1795-pet-state/session04-check.py", line 50, in <module>
+    assert difference=={'65':2 if s['epoch']==1019 else 3,'ce':4 if s['epoch']==1019 else 5},(n,difference)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('practice-entry04', {'ce': 4, '9c': -1, '65': 2, 'b1': 1})

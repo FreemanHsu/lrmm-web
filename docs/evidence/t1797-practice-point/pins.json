@@ -1,0 +1,20 @@
+{
+  "scope": "read-only original197 region and offline point-candidate planning; no product API or real walk claim",
+  "sha256": {
+    "docs/evidence/t1797-practice-point/review.md": "22a12d3637d0b5644b3e0808560ff0015428473ca50cce52a32d44416a4aadb4",
+    "docs/evidence/t1797-practice-point/source-audit.py": "47316c44c9e3e2b1689a97bf06eb29d1b1b1ada2b58458ea165529c7db5ba859",
+    "docs/evidence/t1797-practice-point/source-audit.json": "80d13031e97c76228efe48dcc8f7fe572b1e869d81d0b4aca195b83a11482b1e",
+    "docs/evidence/t1797-practice-point/source-audit.log": "8792f63113cda4d6f6d0fee6fabe21c0fa01f08d957f8a7163ec92def415e8b2",
+    "docs/evidence/t1797-practice-point/plan-probe.js": "715ab8d4bc761e153692e9cc3d84950c531bee531a4a340009f37eecf2c33f35",
+    "docs/evidence/t1797-practice-point/plan-probe.json": "e0cd4dfb764b140fee20c30b356d4569d81d62cf10f64454b0dbc582a744be53",
+    "web/daily-route.js": "3dc9502470ff92071ad77a7f5ece2836d8090d60de6f498a7613b63be67b9f4f",
+    "web/navigation.js": "b679eddc11368cb43249330d7ece41ebfe430de721e7657cb1781c0d42593030",
+    "web/map-collision.js": "551a13779b153e5e5f6120a8ff93d7b2c469ca7524dcd2a2dcb1ced0a7470258",
+    "web/maps/023/world.json": "cfd9c83122d2efff21914c6fffff887f7d2b0f859c7b6adf7b11cebc878cceb9",
+    "tools/map_registered_regions.py": "4b00aa3c461ea14edf4ee1904446a394322cfc0ec2c4a881422e3c72a26c1d8d",
+    "tools/map-registered-regions.json": "45a30af8a5c1306a68d950c5e458c2a2ff5a5f713b5c8cad74c6f900aec4e5a5",
+    "docs/tasks/T611-leaf-collection-constraints.md": "4f1b18a320e345ed595092cb941eee03d901be381b647d2bf59eb91e7711a6fb",
+    "var/daily-loop/practice-entry04/state.json": "28be16f12bdb43b29b9bbffa2c0bfd48fd0e203da79a92d526773c47d6a5eca4",
+    "var/daily-loop/practice-entry04/packets.ndjson": "7fee1943f794bcb1aac69574b28cb0727868073663d6bbd40a4c98cb2deb90a5"
+  }
+}

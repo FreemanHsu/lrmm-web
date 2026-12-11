@@ -588,18 +588,20 @@ async function travelToTeleporter(coast=false){
 let dailyWalking=false,dailyWalkId=0,dailyPaintKey='';
 function dailyFrame(){return {live,world:liveWorld,data,nav,sim,collision:live.collision?.current}}
 function dailyEdge(){return window.DailyRoute?.edge(liveWorld?.map,el('daily-destination').value)}
+const practiceArrivalMessage='已到草原练级点附近。请召唤并选择参战宠物，再从当前怪物中选择目标；导航不会自动攻击或拾取。';
 function paintDailyRoute(){
  const edge=dailyEdge(),ready=live.ready&&!!edge,key=JSON.stringify([live.ready,liveWorld?.map,el('daily-destination').value,dailyWalking]);
  if(key===dailyPaintKey)return;dailyPaintKey=key;
  el('daily-route-start').disabled=!ready||dailyWalking;el('daily-route-preview').disabled=!ready||dailyWalking;el('daily-route-stop').disabled=!dailyWalking;el('daily-destination').disabled=dailyWalking;
- el('daily-route-start').textContent=edge?.kind==='supply'?'步行到补给点':'步行到本图出口';
- el('daily-route-next').textContent=!live.ready?'进入游戏后显示日常路线。':edge?.kind==='supply'?'前往普通道具商人附近；到达后请在商店面板选择当前商人查看商品。':edge?`${data.label} → ${worlds[edge.to]?.label||edge.to}；每次只走到本图出口，切图后请再次选择继续。`:el('daily-destination').value==='supply'?'补给点在马吉利塔，请先选择返回城镇。':'已在所选目的地，或当前地图不在日常路线上。';
+ el('daily-route-start').textContent=edge?.kind==='supply'?'步行到补给点':edge?.kind==='practice'?'步行到练级点':'步行到本图出口';
+ el('daily-route-next').textContent=!live.ready?'进入游戏后显示日常路线。':edge?.kind==='supply'?'前往普通道具商人附近；到达后请在商店面板选择当前商人查看商品。':edge?.kind==='practice'?'前往草原南侧练级点；怪物出现与位置以现场为准，请确认参战成员和补给。':edge?`${data.label} → ${worlds[edge.to]?.label||edge.to}；每次只走到本图出口，切图后请再次选择继续。`:el('daily-destination').value==='supply'?'补给点在马吉利塔，请先选择返回城镇。':'已在所选目的地，或当前地图不在日常路线上。';
 }
 function dailyIdle(allowOwnMovement=false){return (!live.movementUncertain||allowOwnMovement&&!!live.movingPost)&&!window.gameplay?.busy&&!window.gameplay?.attackFlight&&!window.gameplay?.attackUncertain&&!liveWorld?.combat?.target}
 function previewDailyRoute(){
  travelGeneration++;const edge=dailyEdge();if(!edge||!dailyIdle()){el('daily-route-status').textContent=live.movementUncertain?live.movementRecoveryMessage():'请结束当前操作并等待结果，再查看路线。';return}
  const checked=window.DailyRoute.plan(dailyFrame(),edge);
  if(checked.status==='at-service'){el('daily-route-status').textContent='已到补给点附近。请在商店面板选择当前可见的普通道具商人查看商品。';return}
+ if(checked.status==='at-practice'){el('daily-route-status').textContent=practiceArrivalMessage;return}
  if(checked.status!=='ok'){el('daily-route-status').textContent='暂无安全下一段；未发送移动，可手动调整位置后重新规划。';return}
  const p=N.gridToWorld(checked.goal.x,checked.goal.y);camera={x:p.x-canvas.width/2,y:p.y-canvas.height/2};followCamera=false;marker={...checked.goal,valid:true};
  el('daily-route-status').textContent='已标出当前安全下一段。查看路线不会移动；点击步行才开始。';
@@ -612,8 +614,8 @@ async function startDailyRoute(){
    onCancel:message=>{if(id===dailyWalkId)el('daily-route-status').textContent=message},
    guard:()=>dailyIdle(true)&&live.collision.current===collision,
    validatePlan:(checked,plan)=>window.DailyRoute.valid(dailyFrame(),checked,plan),
-   onStep:step=>{el('daily-route-status').textContent=`正在前往${edge.kind==='supply'?'普通道具商人附近':(worlds[edge.to]?.label||edge.to)+'出口'}（第${step}段）。可停止后续导航。`}});
-  if(id===dailyWalkId)el('daily-route-status').textContent=result==='connection-changed'?'连接或地图已变化，导航已停止。等待同步后核对所在地图，再继续下一段。':edge.kind==='supply'?'已到补给点附近。请在商店面板选择当前可见的普通道具商人查看商品。':'本次步行结束，请核对当前位置。';
+   onStep:step=>{el('daily-route-status').textContent=`正在前往${edge.kind==='supply'?'普通道具商人附近':edge.kind==='practice'?'草原练级点':(worlds[edge.to]?.label||edge.to)+'出口'}（第${step}段）。可停止后续导航。`}});
+  if(id===dailyWalkId)el('daily-route-status').textContent=result==='connection-changed'?'连接或地图已变化，导航已停止。等待同步后核对所在地图，再继续下一段。':edge.kind==='supply'?'已到补给点附近。请在商店面板选择当前可见的普通道具商人查看商品。':edge.kind==='practice'?practiceArrivalMessage:'本次步行结束，请核对当前位置。';
  }catch(error){if(id===dailyWalkId)el('daily-route-status').textContent=error.message}
  finally{if(id===dailyWalkId){dailyWalking=false;paintDailyRoute()}}
 }
@@ -956,7 +958,7 @@ window.inventoryTransferUI=new window.InventoryTransferUI(window.worldPreview);
 window.starterRewardUI=new window.StarterRewardUI(window.worldPreview);
 // Inspect only other UI owners here: calling shared locked() methods would
 // feed our own preview back into this gate and prevent its confirmation.
-const allocationSharedGate=(storageOwner=false,petStatOwner=false,revivalOwner=false,dyeOwner=false,enchantOwner=false,returnOwner=false,petTargetOwner=false,petPositiveOwner=false,synergyOwner=false,ownerPetPositiveOwner=false)=>{
+const allocationSharedGate=(storageOwner=false,petStatOwner=false,revivalOwner=false,dyeOwner=false,enchantOwner=false,returnOwner=false,petTargetOwner=false,petPositiveOwner=false,synergyOwner=false,ownerPetPositiveOwner=false,ordinaryStatOwner=false)=>{
  if(!ownerPetPositiveOwner&&window.ownerPetPositiveUI?.busy)return '请先结束出战宠物技能选择或同步结果';
  if(!petPositiveOwner&&window.petPositiveUI?.busy)return '请先结束遮蔽术选择或同步结果';
  if(!petTargetOwner&&window.petTargetUI?.busy)return '请先结束宠物技能选择或同步结果';
@@ -972,9 +974,17 @@ const allocationSharedGate=(storageOwner=false,petStatOwner=false,revivalOwner=f
  if(window.gameplay?.statItemBusy||window.gameplay?.busy||window.petUI?.busy||window.petReviveUI?.busy||window.petSynthesisUI?.busy||window.petReviveScrollUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||(window.equipmentUI?.busy||window.petEquipmentUI?.busy||window.petUnequipUI?.busy)||window.inventoryTransferUI?.localBusy?.())return '请先结束其它操作';
  const shop=window.shopUI,npc=window.npcUI;
  if(shop?.openFlight||shop?.closeFlight||shop?.intent||shop?.uncertain||shop?.flow?.pending||shop?.flow?.uncertain||shop?.purchaseLocked?.()||shop?.choice||npc?.busy||npc?.flow?.pending||npc?.flow?.uncertain)return '请先结束商店或NPC操作';
- if((!revivalOwner&&(live.pending.size||w.combat?.target))||Object.keys(w.pickup_pending||{}).length)return '请先停止移动、战斗或拾取';
+ if((!revivalOwner&&(live.pending.size||!ordinaryStatOwner&&w.combat?.target))||Object.keys(w.pickup_pending||{}).length)return '请先停止移动、战斗或拾取';
  if(['inventory_operation','shop_operation','pet_operation','skill_operation'].some(k=>w[k]&&!w[k].prior_session&&['pending','unconfirmed','conflict'].includes(w[k].status)))return '请等待当前操作重新同步';
  return '';
+};
+// Ordinary owner potions do not require ending a confirmed ongoing attack.
+// Request uncertainty, movement ACKs, economic locks and skill previews remain
+// blockers. Pet potions retain their separate, stricter server contract.
+window.worldPreview.quickbarConsumableGate=()=>{
+ if(live.movementUncertain||live.movingPost||window.gameplay?.attackFlight||window.gameplay?.attackUncertain)return '请等待当前移动或攻击请求确认；结果未明时不会使用药品。';
+ if([window.selfEvasionUI,window.petHealUI,window.ownerPetPositiveUI,window.ownerCleanseUI,window.ownerSnatcherUI,window.fireballUI,window.monsterStunUI,window.ownerWeakenUI,window.ownerBindUI,window.areaStunUI,window.areaHealUI,window.areaDamageUI,window.growthUI,window.skillAllocationUI,window.skillLearningUI,window.questActionUI].some(ui=>ui?.busy)||window.gameplay?.skillPanel?.selected)return '请先结束其它角色或技能操作';
+ return allocationSharedGate(false,false,false,false,false,false,false,false,false,false,true);
 };
 window.worldPreview.heroRevivalGate=()=>[window.growthUI,window.skillAllocationUI,window.skillLearningUI,window.questActionUI,window.selfEvasionUI,window.petHealUI,window.ownerPetPositiveUI,window.ownerCleanseUI,window.ownerSnatcherUI,window.fireballUI,window.monsterStunUI,window.ownerWeakenUI,window.ownerBindUI,window.areaStunUI,window.areaHealUI,window.areaDamageUI].some(ui=>ui?.busy)?'请先取消其它操作预览或等待结果同步':allocationSharedGate(false,false,true);
 window.heroRevivalUI=window.HeroRevivalUI?new window.HeroRevivalUI(window.worldPreview):null;

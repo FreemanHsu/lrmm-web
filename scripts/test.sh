@@ -98,6 +98,7 @@ node tests/js/test_skill_ui.js
 node tests/js/test_quickbar_ui.js
 node tests/js/test_quickbar_integration.js
 node tests/js/test_quickbar_member_item.js
+node tests/js/test_quickbar_combat_item.js
 node tests/js/test_quickbar_item_dispatch.js
 node tests/js/test_play_shell.js
 node tests/js/test_minimap_ui.js
@@ -149,6 +150,7 @@ node tests/js/test_attack_members_ui.js
 node tests/js/test_daily_combat_safety.js
 node tests/js/test_combat_approach.js
 node tests/js/test_daily_route.js
+node tests/js/test_daily_practice_route.js
 node tests/js/test_daily_walk.js
 node tests/js/test_movement_unknown.js
 node tests/js/test_daily_drop_sale.js

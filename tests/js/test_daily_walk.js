@@ -79,6 +79,12 @@ let schedulingGroups=0;async function scheduling(name,run){await run();schedulin
   x.ctx.window.DailyRoute.plan=()=>{throw Error('already arrived must not plan another segment')};
   await x.ctx.startDailyRoute();assert.equal(x.sends,0);assert.equal(x.talks,0);assert.match(x.node('daily-route-status').textContent,/已到补给点附近.*当前可见/);assert.equal(x.node('daily-route-start').textContent,'步行到补给点');
  });
+ await scheduling('practice arrival requires current combat selection and never auto dispatches',async()=>{
+  const x=uiFixture();x.ctx.window.DailyRoute.edge=()=>({from:'023',to:'023',kind:'practice'});x.ctx.window.DailyRoute.arrived=()=>true;
+  x.ctx.window.DailyRoute.plan=()=>({status:'at-practice'});
+  x.ctx.previewDailyRoute();assert.match(x.node('daily-route-status').textContent,/已到草原练级点.*当前怪物/);
+  await x.ctx.startDailyRoute();assert.equal(x.sends,0);assert.equal(x.talks,0);assert.match(x.node('daily-route-status').textContent,/不会自动攻击或拾取/);assert.equal(x.node('daily-route-start').textContent,'步行到练级点');
+ });
  await scheduling('daily UI shows cancellation immediately and visible recovery never resumes it',async()=>{
   const x=uiFixture();x.progress='moving';const running=x.ctx.startDailyRoute();assert.equal(x.sends,1);
   x.visibility(true);assert.match(x.node('daily-route-status').textContent,/页面已隐藏.*后续移动计划已取消/);
