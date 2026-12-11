@@ -1,0 +1,67 @@
+test_natural_BD_then_unique_recall (__main__.Tests.test_natural_BD_then_unique_recall) ... FAIL
+test_reject_unproved_initial182_and_bad_HTTP_binding (__main__.Tests.test_reject_unproved_initial182_and_bad_HTTP_binding) ... FAIL
+test_strict79_17_unique_recall (__main__.Tests.test_strict79_17_unique_recall) ... FAIL
+
+======================================================================
+FAIL: test_natural_BD_then_unique_recall (__main__.Tests.test_natural_BD_then_unique_recall)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1776/root_combination.py", line 148, in test_natural_BD_then_unique_recall
+    result=run_case(natural=True);(D/'root-synthetic81.json').write_text(json.dumps(result,indent=2)+'\n')
+  File "/Users/jun/Repos/lrmm-web/var/t1776/root_combination.py", line 134, in run_case
+    result=flow.run_growth_once(owned,hooks=owned.hooks,enabled=True,prepared_active=True,cycle_index=0,map_id='023',recall_only=True)
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_once.py", line 234, in run_growth_once
+    record('fresh',initial);checked('fresh',initial,initial)
+                            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_once.py", line 170, in checked
+    evidence=hooks.check(stage,deepcopy(before),deepcopy(after),deepcopy(body))
+  File "root growth_hooks only", line 147, in check
+  File "root growth_hooks only", line 137, in init
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_motion_ledger.py", line 40, in __init__
+    require(set(pets)=={"0:0","1:0","1:2","1:3","1:4","1:5"} and p.get("resource")==208 and p.get("variant")==0 and (_recall_source(p) if recall_only else p.get("level")==20 and p.get("hp")==182 and p.get("stats",[])[11:12]==[58]),"Prepared six-pet active208 layout")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_motion.py", line 23, in require
+    if not v: raise AssertionError(message)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Prepared six-pet active208 layout
+
+======================================================================
+FAIL: test_reject_unproved_initial182_and_bad_HTTP_binding (__main__.Tests.test_reject_unproved_initial182_and_bad_HTTP_binding)
+----------------------------------------------------------------------
+AssertionError: Prepared six-pet active208 layout
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1776/root_combination.py", line 153, in test_reject_unproved_initial182_and_bad_HTTP_binding
+    with self.assertRaisesRegex(AssertionError,'Actual operation/dispatch/request body must agree'):run_case(wrong_dispatch=True)
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "Actual operation/dispatch/request body must agree" does not match "Prepared six-pet active208 layout"
+
+======================================================================
+FAIL: test_strict79_17_unique_recall (__main__.Tests.test_strict79_17_unique_recall)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1776/root_combination.py", line 146, in test_strict79_17_unique_recall
+    result=run_case();(D/'root-synthetic79.json').write_text(json.dumps(result,indent=2)+'\n')
+  File "/Users/jun/Repos/lrmm-web/var/t1776/root_combination.py", line 134, in run_case
+    result=flow.run_growth_once(owned,hooks=owned.hooks,enabled=True,prepared_active=True,cycle_index=0,map_id='023',recall_only=True)
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_once.py", line 234, in run_growth_once
+    record('fresh',initial);checked('fresh',initial,initial)
+                            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_once.py", line 170, in checked
+    evidence=hooks.check(stage,deepcopy(before),deepcopy(after),deepcopy(body))
+  File "root growth_hooks only", line 147, in check
+  File "root growth_hooks only", line 137, in init
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_motion_ledger.py", line 40, in __init__
+    require(set(pets)=={"0:0","1:0","1:2","1:3","1:4","1:5"} and p.get("resource")==208 and p.get("variant")==0 and (_recall_source(p) if recall_only else p.get("level")==20 and p.get("hp")==182 and p.get("stats",[])[11:12]==[58]),"Prepared six-pet active208 layout")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_motion.py", line 23, in require
+    if not v: raise AssertionError(message)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Prepared six-pet active208 layout
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.583s
+
+FAILED (failures=3)

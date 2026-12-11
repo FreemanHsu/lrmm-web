@@ -1,0 +1,157 @@
+{
+  "report.json.gz": {
+    "source": "var/t1776-growth01/report.json",
+    "uncompressed_sha256": "237d69a00a4385d9dc43ec60eed2633f232954392a2a2518fb3696a2a4ab90fa",
+    "gzip": true
+  },
+  "packets.ndjson": {
+    "source": "var/t1776-growth01/packets.ndjson",
+    "uncompressed_sha256": "687bb4a42cdecaa175aca032ae3d714b605e4286e66e5f56d9f97ae51819030b",
+    "gzip": false
+  },
+  "execution-sources.tar.gz": {
+    "source": "var/t1776-growth01/execution-sources.tar.gz",
+    "uncompressed_sha256": "ad5fe642930442a5c94c3f015f4110643be4d30510bbd3e67350a61c62440fa5",
+    "gzip": false
+  },
+  "growth-safe-events.json.gz": {
+    "source": "var/t1776-growth01/growth-safe-events.json",
+    "uncompressed_sha256": "7981d3eab77182f507f682d5930dff90ed0f2dce6befc139ab941057fe2cb7cb",
+    "gzip": true
+  },
+  "lease-released.json": {
+    "source": "var/t1776-lease01.json",
+    "uncompressed_sha256": "eadf2a89bb5e850985d5b74c12a14fcd5fb16ce1387d0dd56569d20e80de59d8",
+    "gzip": false
+  },
+  "t1776/archive.py": {
+    "source": "var/t1776/archive.py",
+    "uncompressed_sha256": "0e009116657c2d41a57c97e95d32a8e9001a0a3ac0ac86e18094212ad6d77b44",
+    "gzip": false
+  },
+  "t1776/audit-release01.log": {
+    "source": "var/t1776/audit-release01.log",
+    "uncompressed_sha256": "4ed14c5f774213e7c630a543d8aae3817d0268f8556c5f000752fa53e3a60ea1",
+    "gzip": false
+  },
+  "t1776/audit01.log": {
+    "source": "var/t1776/audit01.log",
+    "uncompressed_sha256": "354313bbd4e17ad003a080a1f363a849525a76d0072e8bb490b49a8b508ef8f0",
+    "gzip": false
+  },
+  "t1776/audit_release.py": {
+    "source": "var/t1776/audit_release.py",
+    "uncompressed_sha256": "68484ee0827d1b72970ffe3b4375d09b70c400789b03e985bd89b4f1c3c2e7d3",
+    "gzip": false
+  },
+  "t1776/closure01.log": {
+    "source": "var/t1776/closure01.log",
+    "uncompressed_sha256": "a0f69adad755714e465d1e262aef966e4a952ea2bd6c39e623586cd6f8cafcad",
+    "gzip": false
+  },
+  "t1776/combination01.log": {
+    "source": "var/t1776/combination01.log",
+    "uncompressed_sha256": "8b701f94b166e15eeac6b2dee24856e0885180db92d88dc5903f7218606e8b14",
+    "gzip": false
+  },
+  "t1776/combination02.log": {
+    "source": "var/t1776/combination02.log",
+    "uncompressed_sha256": "4d382b9dc00bc603c6005a000f1fa16dfc0c339303b220b80482b051eca19dfd",
+    "gzip": false
+  },
+  "t1776/execute01.log": {
+    "source": "var/t1776/execute01.log",
+    "uncompressed_sha256": "5dd7e489958c9494387e019fc7912cf1ecfd88eb134e5798007867aa5b390144",
+    "gzip": false
+  },
+  "t1776/growth_root.py": {
+    "source": "var/t1776/growth_root.py",
+    "uncompressed_sha256": "3fcfadcd87ccadf3f9bb89a358cb654817ace71d880e46c295a0f2cbeb0a2d6c",
+    "gzip": false
+  },
+  "t1776/inputs.json": {
+    "source": "var/t1776/inputs.json",
+    "uncompressed_sha256": "6b3634648d4e6aa32ca39de04b0fa83afe40a61b2061634e8c58d5d92b00688e",
+    "gzip": false
+  },
+  "t1776/inspect_closure.py": {
+    "source": "var/t1776/inspect_closure.py",
+    "uncompressed_sha256": "63797e8b3d5ae68d1f59510a59d47a6bf3a7a8f8702031d4657b2a7c3637d3e1",
+    "gzip": false
+  },
+  "t1776/preflight.py": {
+    "source": "var/t1776/preflight.py",
+    "uncompressed_sha256": "42453a261a7338677d1c3c4f5d5f98493597a42b36fe4e2bf83ad88bbe952014",
+    "gzip": false
+  },
+  "t1776/preflight01.log": {
+    "source": "var/t1776/preflight01.log",
+    "uncompressed_sha256": "9f3661e06f6a02eaeff3954cddab2e9f32419bfce14e84aadbacee1197abe03c",
+    "gzip": false
+  },
+  "t1776/prepare01.log": {
+    "source": "var/t1776/prepare01.log",
+    "uncompressed_sha256": "03f71424a365b6f4d85ee71a01d677be20f5ba3e6e46b35a4e976e687878b65c",
+    "gzip": false
+  },
+  "t1776/related01.log": {
+    "source": "var/t1776/related01.log",
+    "uncompressed_sha256": "2c1b78227dc057c534b88da5e9e0cd8a73d6dc76468ac606511e56f7529c8c9a",
+    "gzip": false
+  },
+  "t1776/root-audit.json": {
+    "source": "var/t1776/root-audit.json",
+    "uncompressed_sha256": "746999685c372158dc95e05ad7ec287421c1f92f86ff190e84fa90f939f29c3f",
+    "gzip": false
+  },
+  "t1776/root-check.json": {
+    "source": "var/t1776/root-check.json",
+    "uncompressed_sha256": "fd480e6acfb22ada2f662737a7fd988a234dbd223465eda473b51180d9992228",
+    "gzip": false
+  },
+  "t1776/root-enable.json": {
+    "source": "var/t1776/root-enable.json",
+    "uncompressed_sha256": "8f23dab41b2313b5f12407566c8ff1fceb3c13936732d106ee309cd343cb91de",
+    "gzip": false
+  },
+  "t1776/root-extracted.py": {
+    "source": "var/t1776/root-extracted.py",
+    "uncompressed_sha256": "5e8ea7642cc73af5682c6d4e2340679d5f40cfb9b05aa256b85eb689b3faaf2e",
+    "gzip": false
+  },
+  "t1776/root-replay/audit.py": {
+    "source": "var/t1776/root-replay/audit.py",
+    "uncompressed_sha256": "cfbef5a20fb41c4a59cca6379fb9d015310427f908e411860229cc5b579bcd5d",
+    "gzip": false
+  },
+  "t1776/root-replay/journal-extension.ndjson": {
+    "source": "var/t1776/root-replay/journal-extension.ndjson",
+    "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gzip": false
+  },
+  "t1776/root-replay/replayed.json": {
+    "source": "var/t1776/root-replay/replayed.json",
+    "uncompressed_sha256": "af6a60ca3af4833c836949679569564ca9cd47faa3efc4fd81fa439cdf2fa7d5",
+    "gzip": false
+  },
+  "t1776/root-synthetic79.json.gz": {
+    "source": "var/t1776/root-synthetic79.json",
+    "uncompressed_sha256": "4bd6b0166c02a0c266dd44ad520236eb47c6520b0121c4e26bddf4d097a12fb6",
+    "gzip": true
+  },
+  "t1776/root-synthetic81.json.gz": {
+    "source": "var/t1776/root-synthetic81.json",
+    "uncompressed_sha256": "42ee45221262fd81aa76dac0dd5bc05df05f43e204a54f5ce7a049c66abc5833",
+    "gzip": true
+  },
+  "t1776/root_combination.py": {
+    "source": "var/t1776/root_combination.py",
+    "uncompressed_sha256": "d3907117caf10966cb3469dbe82c4778abc0c91a856c7e34138111546b518fe1",
+    "gzip": false
+  },
+  "t1776/runtime-release-readonly01.json.gz": {
+    "source": "var/t1776/runtime-release-readonly01.json",
+    "uncompressed_sha256": "0dd14fdf7c62c1a2bae7fb81e2a6f4c74bc8622ae1cb85f93f0b30651d20c67d",
+    "gzip": true
+  }
+}
