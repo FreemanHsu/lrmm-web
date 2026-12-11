@@ -1,0 +1,22 @@
+{
+  "status": "root_fixed961_owner21_startup_recall_only_reviewed",
+  "actual_future": false,
+  "game_actions": 0,
+  "source_count": 618,
+  "opaque_count": 1,
+  "unchanged_functions": [
+    "sources",
+    "attest",
+    "safe_events",
+    "growth_hooks",
+    "build_session",
+    "safe_failure",
+    "CurrentActiveEntry",
+    "run_growth",
+    "main"
+  ],
+  "previous_online": 961,
+  "previous_offline": 962,
+  "startup_epoch": 963,
+  "wrapper_sha256": "d10f0288ba0f88a02d273ef004097de9ffa45f4f514181071d7ed507a8691114"
+}

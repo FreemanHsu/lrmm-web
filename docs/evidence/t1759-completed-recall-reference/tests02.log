@@ -1,0 +1,9 @@
+test_actual_growth_and_recall_endpoints (test_slot2_completed_growth_reference.CompletedGrowthReferenceTests.test_actual_growth_and_recall_endpoints) ... ok
+test_explicit_pin_and_acceptance_required (test_slot2_completed_growth_reference.CompletedGrowthReferenceTests.test_explicit_pin_and_acceptance_required) ... ok
+test_reference_flow_is_explicit_and_not_inferred (test_slot2_completed_growth_reference.CompletedGrowthReferenceTests.test_reference_flow_is_explicit_and_not_inferred) ... ok
+test_strict_new_entry_cannot_hide_save_changes (test_slot2_completed_growth_reference.CompletedGrowthReferenceTests.test_strict_new_entry_cannot_hide_save_changes) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 7.314s
+
+OK

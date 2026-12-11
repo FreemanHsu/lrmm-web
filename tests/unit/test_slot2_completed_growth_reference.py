@@ -12,6 +12,8 @@ ROOT = Path(__file__).resolve().parents[2]
 CASES = (
     ('t1726-three-cycle-map023-growth', 't1726', 946, 947,
      'root_actual946_complete_growth_and_recall_verified', 72439, 80269, 182, 58),
+    ('t1758-level21-save-recall', 't1758', 964, 965,
+     'root_actual964_strict_save_and_normal_recall_verified', 82839, 90669, 196, 60),
     ('t1752-three-cycle-growth', 't1752', 959, 960,
      'root_actual959_three_complete_growth_cycles_verified', 80239, 88069, 196, 60),
 )
@@ -64,9 +66,9 @@ def future(ref):
 class CompletedGrowthReferenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.references = [(case, m.CompletedGrowthReference(config(case))) for case in CASES]
+        cls.references = [(case, m.CompletedGrowthReference(config(case), flow='recall_only' if case[1]=='t1758' else 'growth')) for case in CASES]
 
-    def test_two_distinct_actual_saved_endpoints(self):
+    def test_actual_growth_and_recall_endpoints(self):
         for case, reference in self.references:
             with self.subTest(epoch=case[2]):
                 ref = reference.load_reference()
@@ -84,6 +86,12 @@ class CompletedGrowthReferenceTests(unittest.TestCase):
                 self.assertFalse(proof['authorization_granted'])
                 self.assertFalse(proof['global_vital_rollback_resolved'])
                 self.assertTrue(m.equal(frozen, (s, rows, clocks)))
+
+    def test_reference_flow_is_explicit_and_not_inferred(self):
+        for case in CASES:
+            wrong = 'growth' if case[1]=='t1758' else 'recall_only'
+            with self.subTest(epoch=case[2], wrong=wrong), self.assertRaises(AssertionError):
+                m.CompletedGrowthReference(config(case), flow=wrong).load_reference()
 
     def test_strict_new_entry_cannot_hide_save_changes(self):
         reference = self.references[-1][1]

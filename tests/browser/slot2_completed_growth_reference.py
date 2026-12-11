@@ -1,4 +1,4 @@
-"""Reuse a pinned, root-accepted, zero-owner-move growth endpoint for new entry.
+"""Reuse a pinned, root-accepted, zero-owner-move six-pocket endpoint for entry.
 
 No transport, authentication or business actions. Earlier opaque archives are
 historical inputs to the accepted run, not executable dependencies of this one.
@@ -46,8 +46,10 @@ def entry(state, rows):
 
 
 class CompletedGrowthReference:
-    """A caller must choose exact evidence and SHA pins; never discover 'latest'."""
-    def __init__(self, config, *, root=ROOT):
+    """Explicit growth or one recall-only completion, pinned by the caller."""
+    def __init__(self, config, *, root=ROOT, flow='growth'):
+        require(flow in ('growth', 'recall_only'), 'Explicit completed growth or recall-only reference')
+        self.flow = flow
         require(type(config) is dict and set(config) == {'files', 'pins', 'audit_status', 'online_epoch', 'offline_epoch'}, 'Explicit complete reference configuration')
         self.root = Path(root); self.config = deepcopy(config); self.PINS = deepcopy(config['pins'])
         self.files = deepcopy(config['files'])
@@ -86,13 +88,20 @@ class CompletedGrowthReference:
         require(lease['status'] == 'released' and lease['slot'] == 2 and lease['offline_epoch'] == a['offline_epoch'] == offline and lease['normal_close_verified'] is True, 'Root released exact prior entry')
         require(lease['root_audit_sha256'] == hashlib.sha256(self.fixed_bytes(f['audit'])).hexdigest(), 'Release binds exact root audit')
         cycles = r['growth_cycles']; count = len(cycles)
-        require(1 <= count <= 3 and all(v['cycle_index'] == i and v['status'] == 'business_segment_observed' and v['attack_count'] == 1 for i, v in enumerate(cycles)), 'One to three complete single-attack cycles')
-        batch = r['growth_batch']
-        require(batch['cycles'] == batch['attacks'] == batch['settled'] == count and batch['moves'] == 0 and batch['poisoned'] is False, 'Only complete zero-owner-move batch; navigation needs its existing separate bridge')
-        require(all(a[k] == count for k in ('cycles', 'attacks', 'summons', 'recalls')) and a['moves'] == 0, 'Accepted actual business counts')
-        require(equal(replay['checks'], r['root_growth_checks']) and equal(replay['settlement'], r['root_settlement_checks']) and equal(replay['registration'], r['motion_http_registration']) and equal(replay['checkpoints'], r.get('cycle_checkpoints', [])), 'Root replay of every actual recorded proof')
-        require(a['root_growth_proofs'] == len(replay['checks']) and a['prewrite_proofs'] == len(r['business_prewrite_checks']) and a['settlement_proofs'] == len(replay['settlement']) == count and len(replay['registration']) == 3*count and len(replay['checkpoints']) == count-1, 'Exact accepted proof boundaries')
-        require([q['path'] for q in r['requests']] == ['/api/login', '/api/characters/select'] + ['/api/pets/summon', '/api/attack', '/api/pets/recall']*count + ['/api/logout'] and all(type(q['http_status']) is int and q['http_status'] == 200 for q in r['requests']), 'Only actual normal lifecycle and attacks')
+        attacks = 1 if self.flow == 'growth' else 0
+        require(1 <= count <= 3 and all(v['cycle_index'] == i and v['status'] == 'business_segment_observed' and v['attack_count'] == attacks for i, v in enumerate(cycles)), 'Complete cycles for the explicitly selected reference flow')
+        if self.flow == 'growth':
+            batch = r['growth_batch']
+            require(batch['cycles'] == batch['attacks'] == batch['settled'] == count and batch['moves'] == 0 and batch['poisoned'] is False, 'Only complete zero-owner-move batch; navigation needs its existing separate bridge')
+            require(all(a[k] == count for k in ('cycles', 'attacks', 'summons', 'recalls')) and a['moves'] == 0, 'Accepted actual business counts')
+            require(a['settlement_proofs'] == count, 'Every attack has an accepted settlement')
+            business = ['/api/pets/summon', '/api/attack', '/api/pets/recall']*count
+        else:
+            require(count == 1 and not r.get('growth_batch') and not cycles[0].get('summon') and not cycles[0].get('attack'), 'Exactly one completed recall, no growth business')
+            business = ['/api/pets/recall']
+        require(equal(replay['checks'], r['root_growth_checks']) and equal(replay.get('settlement', []), r.get('root_settlement_checks', [])) and equal(replay['registration'], r['motion_http_registration']) and equal(replay.get('checkpoints', []), r.get('cycle_checkpoints', [])), 'Root replay of every actual recorded proof')
+        require(a['root_growth_proofs'] == len(replay['checks']) and a['prewrite_proofs'] == len(r['business_prewrite_checks']) and len(replay.get('settlement', [])) == attacks*count and len(replay['registration']) == len(business) and len(replay.get('checkpoints', [])) == count-1, 'Exact accepted proof boundaries')
+        require([q['path'] for q in r['requests']] == ['/api/login', '/api/characters/select'] + business + ['/api/logout'] and all(type(q['http_status']) is int and q['http_status'] == 200 for q in r['requests']), 'Only actual normal lifecycle and attacks')
         states = [v['state'] for v in r['steps'] if v['step'] == 'growth_before_close']; require(len(states) == 1, 'Unique actual completed endpoint')
         last = deepcopy(states[0]); w = last['world']; rows = [json.loads(v) for v in raw_bytes.splitlines() if v.strip()]
         require(last['epoch'] == online and w['map'] == '023' and w['player']['name'] == '1707120702' and set(w['pets']) == KEYS, 'Current accepted slot2 six-pocket endpoint')
@@ -103,9 +112,10 @@ class CompletedGrowthReference:
         require(dispatch['kind'] == 'recall' and equal(body, cycles[-1]['recall']['body']) and equal(body, r['requests'][-2]['body']), 'Final actual recall HTTP/body binding')
         recall = positive_lifecycle(dispatch['before'], last, body, body['request_id'], preparation_lifecycle(dispatch['before'], rows), rows, summon=False, pocket_slot=1, active_slot=0)
         require(recall['receipt']['status'] == 'confirmed' and equal(cycles[-1]['recall']['after']['world']['pets'], w['pets']), 'Actual complete recall and canonical six-pet endpoint')
-        final = replay['last_full_proof']
+        final = replay['last_full_proof'] if self.flow == 'growth' else replay['checks'][-1]['proof']
         require(final['stage'] == 'complete' and final['epoch'] == online and final['full_assets_verified'] is True and final['motion']['full_motion_verified'] is True and final['raw_count'] == len(c.prefix(last, rows)), 'Pinned root complete endpoint proof')
-        require([int(w['player']['experience']), int(w['pets']['1:1']['experience']), w['player']['gold']] == [a['owner_xp'][-1], a['pet_xp'][-1], a['gold'][-1]], 'Actual accepted growth endpoint')
+        endpoint = [a['owner_xp'][-1], a['pet_xp'][-1], a['gold'][-1]] if self.flow == 'growth' else [a['owner_XP'], a['pet_XP'], a['gold']]
+        require([int(w['player']['experience']), int(w['pets']['1:1']['experience']), w['player']['gold']] == endpoint, 'Actual accepted completed endpoint')
         tail = [q for q in rows if q['received_ms'] > last['bridge_ms']]
         require(equal(tail, a['tail']), 'Exact original captured tail')
         entities = deepcopy(w['entities']); generation = w['entity_generation']; tailproof = []
