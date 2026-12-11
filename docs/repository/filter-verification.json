@@ -1,0 +1,14 @@
+{
+  "original_head": "e7bc532c05037b790b99307964fd149147736d94",
+  "filtered_head": "fd5bac46e0b48a44ad48e0ed5685c9bc178c0e9a",
+  "original_main_base": "143063a1a999fe590d74010ddf374dbb3346bd84",
+  "mapped_main_base": "50e0cd520feece97b5532f89d6b035f44dbe920f",
+  "commits": 1741,
+  "rewritten_commits": 1741,
+  "all_commit_tree_diffs_only_authorized_deletions": true,
+  "topology_preserved": true,
+  "over100MiB_reachable_blobs": [],
+  "max_reachable_blob_bytes": 46420552,
+  "cold_repository_has_no_alternates": true,
+  "game_source_unchanged": true
+}

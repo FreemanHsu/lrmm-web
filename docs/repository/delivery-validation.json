@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-11",
+  "candidate_commit": "d9520688f7fd564d56c2f08bdfdf8daad5fb2657",
+  "cold_git_repository": true,
+  "original_commit_objects_absent": true,
+  "installed_history_aliases": 1741,
+  "generated_cache": "379 copied existing web cache files; no private config copied",
+  "python_discovery_first_run": {
+    "tests_run": 9060,
+    "seconds": 691.766,
+    "errors": 9,
+    "skipped": 7,
+    "exit_code": 1,
+    "single_run_pass": false
+  },
+  "failures_and_resolution": [
+    "Equipment offline fixture assumed original checkout path; only in-memory fixture cwd adjusted",
+    "Pocket swap offline fixture assumed old var/t310 existed; use independent temporary directory under var",
+    "Two dynamically read archives t1764/t1785 restored byte-exact; no test assertion weakened"
+  ],
+  "related_module_rechecks": [
+    {
+      "log": "slim-equipment-followup.log",
+      "tests_run": 26,
+      "errors": 0,
+      "failures": 0
+    },
+    {
+      "log": "slim-swap-followup.log",
+      "tests_run": 31,
+      "errors": 0,
+      "failures": 0
+    },
+    {
+      "log": "slim-growth-followup.log",
+      "tests_run": 9,
+      "errors": 0,
+      "failures": 0
+    }
+  ],
+  "all_observed_python_failures_resolved_by_related_rechecks": true,
+  "python_skips": [
+    "setUpClass (test_forest_attached_effect.ForestBuildTests) ... skipped 'Explicit LRMM_CLIENT_ROOT absent; fixture pixel test still runs'",
+    "test_original_pixels_anchors_hidden_steps_actors_wavs_and_determinism (test_pet_family_assets.PetFamilyAssetsTests.test_original_pixels_anchors_hidden_steps_actors_wavs_and_determinism) ... skipped 'explicit original source path required'",
+    "test_every_sparse_pixel_against_independent_record_walk (test_pet_positive_assets.OriginalTests.test_every_sparse_pixel_against_independent_record_walk) ... skipped 'explicit LRMM_T1023_CLIENT_ROOT required for original resources'",
+    "test_fresh_build_determinism_manifest_and_js (test_pet_positive_assets.OriginalTests.test_fresh_build_determinism_manifest_and_js) ... skipped 'explicit LRMM_T1023_CLIENT_ROOT required for original resources'",
+    "test_only_success_family_audio_and_target_idle_metadata (test_pet_positive_assets.OriginalTests.test_only_success_family_audio_and_target_idle_metadata) ... skipped 'explicit LRMM_T1023_CLIENT_ROOT required for original resources'",
+    "test_parser_limits_mutations_and_complete_ina (test_pet_positive_assets.OriginalTests.test_parser_limits_mutations_and_complete_ina) ... skipped 'explicit LRMM_T1023_CLIENT_ROOT required for original resources'",
+    "test_explicit_original_pack_pixels_hidden_steps_audio_and_determinism (test_pet_target_assets.PetTargetAssetsTests.test_explicit_original_pack_pixels_hidden_steps_audio_and_determinism) ... skipped 'explicit original client not requested'"
+  ],
+  "javascript": {
+    "initial_exit_code": 1,
+    "cause": "Default haste presentation entry used retired var/t980 cache path",
+    "fix": "Explicit OWNER_HASTE_ASSETS=web/owner-haste/owner-haste-assets.js",
+    "remaining_default_entry_checks_exit_code": 0,
+    "whole_entry_coverage": "Initial checks through owner-speed presentation plus resumed haste-to-end block cover the unchanged complete JS sequence",
+    "optional_original_asset_check_skipped": true,
+    "pet543_mock_canvas_comparisons": 3000
+  },
+  "tested_delivery_source_sha256": {
+    "tools/restore_history_aliases.py": "e5bad4499b7cf7a7eb4e7f09cf3045b16abb5b7825587205343d129e2f062265",
+    "scripts/test.sh": "d6020654507135c6a8f0311ad878e0000de3504c24f8329495db468a61e6f20a",
+    "tests/unit/test_owner_speed_live_driver.py": "7bfea9d1964f3d694a546f97722979af6b4cd39c36b11da05ffddbbe3986f064",
+    "tests/unit/test_dye807_live_driver.py": "aef581051add0b29aeab22861f9f0f20ca0c741ebf1938ea0601708dca2eb233",
+    "tests/unit/test_pet_positive_live_driver.py": "83c7a54c7f85cbb04675f48b51feab4f1cea5fcd5b81eb39150f898892fe3423",
+    "tests/unit/test_owner_speed_end_observer.py": "b3f7fd30472f808571950135f067804ae7dc24d3fa92eedf4c9e8b78c40f9014",
+    "tests/unit/test_pet_pocket_swap_save_driver.py": "7f2e50608dca4394f39e05f9a7ccb6e3ee408a480a7ee2e71567b10f8c008879",
+    "tests/unit/test_slot2_growth_live_driver.py": "b8d2901c56b006f5f41e32f7f3ecabeb2113074cdc1ab5b81e77ab2e48910aca",
+    "tests/unit/test_self_effect_family_live_driver.py": "525ca193024bd2497e29bc92d7754db78897efe3a8fbc0f76e7fb31e90849edd",
+    "tests/unit/test_equipment_save_driver.py": "fb21bdea280ce9e6b74da4a68551f24e1f6508d929da2c3dde157adc4dad286d",
+    "tests/unit/test_owner_cleanse_live_driver.py": "2a1d7dc5db133548637f03e5fa90be19fa21cf876fe897d675611ccbbdf32fb0",
+    "tests/assets/test_map_region_integration_review.py": "bcc1feba12530c989b5624c001e7f8709abc7d7e52033d35f7ae4e2bd781185f"
+  },
+  "log_sha256": {
+    "slim-default-regression.log": "1dae21d1d2af8221ff866be926935239755e062f1a48018b55cf8e35e2377365",
+    "slim-environment-check.log": "9a370b5fe876d3a79df8095a553ebf39787a174e1f4fe0b62e75ecca39bd3bf2",
+    "slim-equipment-followup.log": "45ab503c5c49e52dda98b8bc0ead80fffb58fe2a8295dbeae2ab51fddbd460f7",
+    "slim-swap-environment-check.log": "e27da39920373c927216a1525a3ba525386441f6103fa9b4ecd34d52feabfd08",
+    "slim-swap-followup.log": "aa1cccc0f52f9bd3aab2f99a40695a8323d184f78de0f99745decf296be1b1c9",
+    "slim-growth-dependency-check.log": "436437886da0950a8acb11a682f8d792466bfb12f2bd9ab657141f96f51a8d13",
+    "slim-growth-followup.log": "86e7976bb3d0e95cf0e6e542a00f057f1dea25ac000eb3c7621b715b1bb8e7b7",
+    "slim-js-regression.log": "044ff5c5911eea8b94218980fc7ebe78c4ad14e95930ee427480a88b54eff25a",
+    "slim-js-followup.log": "3b3ed016791ea5cbf9a33f59a5ea25a92e09b11710203ba8c39d739f75a8c7c2"
+  },
+  "log_directory": "var/github-publish-20261211",
+  "not_run": [
+    "new live server actions",
+    "new persistence checks",
+    "new random game samples",
+    "original-resource tests whose explicit paths were not supplied"
+  ],
+  "game_source_unchanged": true,
+  "persistent_goal": "paused"
+}

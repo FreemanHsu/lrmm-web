@@ -131,3 +131,5 @@ web/*
 !/docs/evidence/t1726-three-cycle-map023-growth/execution-sources.tar.gz
 !/docs/evidence/t1752-three-cycle-growth/execution-sources.tar.gz
 !/docs/evidence/t1758-level21-save-recall/execution-sources.tar.gz
+!/docs/evidence/t1764-nearby-no-target/execution-sources.tar.gz
+!/docs/evidence/t1785-noncombat-recovery/execution-sources.tar.gz

@@ -328,7 +328,7 @@ class SwapSaveDriverTests(unittest.TestCase):
             @classmethod
             def now(cls,tz=None):return at
         for failure in (False,True):
-            with self.subTest(failure=failure),tempfile.TemporaryDirectory(dir=driver.ROOT/'var/t310') as folder:
+            with self.subTest(failure=failure),tempfile.TemporaryDirectory(prefix='t310-offline-',dir=driver.ROOT/'var') as folder:
                 output=Path(folder)/'offline-synthetic-result.json'
                 replies=self.replies[:3]+[driver.transport.transport_failure('ssh_timeout')] if failure else self.replies
                 args=['--exclusive-root-lease','--loaded-source-attested','--read-only',

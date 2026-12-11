@@ -79,6 +79,8 @@ class EquipmentSaveTests(unittest.TestCase):
 
     def test_preflight_preserves_cipher_freeze_but_loaded_python_scope(self):
         report=d.read_evidence()
+        # This offline preflight fixture follows the checkout; immutable evidence stays unchanged.
+        report['gateway_owner_cwd']=str(d.ROOT)
         sources=dict(report['source_sha256_start'])
         sources.update({p:'a'*64 for p in d.OWN})
         sources['gateway/cipher-table.json']='b'*64

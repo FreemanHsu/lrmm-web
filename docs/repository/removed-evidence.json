@@ -1,7 +1,7 @@
 {
   "source_head": "e7bc532c05037b790b99307964fd149147736d94",
   "pre_expansion_main": "740acac5f1e61e8379217db72b2d85ee1c005b8b",
-  "policy": "Remove docs/evidence PNG and tar.gz from published history except six default-regression archives; preserve all JSON, packet traces, text and source snapshots",
+  "policy": "Historical filter keeps six default-regression archives; delivery restores two additional dynamically loaded archives byte-exact. Final main retains eight archives and removes other docs/evidence PNG/tar.gz; all JSON, packet traces, text and source snapshots remain.",
   "files": [
     {
       "path": "docs/evidence/gameplay-final-inventory.png",
@@ -4771,13 +4771,6 @@
       "backup": "var/github-publish-20261211/expanded-original-files/docs/evidence/t1763-target-loss-save-recall/execution-sources.tar.gz"
     },
     {
-      "path": "docs/evidence/t1764-nearby-no-target/execution-sources.tar.gz",
-      "bytes": 7311687,
-      "git_blob": "1e0888aaa20e32e6a6b6c35b3719945c663e74d2",
-      "sha256": "365ecced5b07eace6c1054ea2caa0eb75920f3041d4c5b80a31a184ffed5a2a1",
-      "backup": "var/github-publish-20261211/expanded-original-files/docs/evidence/t1764-nearby-no-target/execution-sources.tar.gz"
-    },
-    {
       "path": "docs/evidence/t1766-nearby-growth-recall/execution-sources.tar.gz",
       "bytes": 8701863,
       "git_blob": "84d11d871bc0ff4447553433ad655cbaef6eb616",
@@ -4839,13 +4832,6 @@
       "git_blob": "55ea502654191fcf2c3f496a165fdc713b1198f3",
       "sha256": "cf86d830bc73c0c5952001ae592e64eebcf11fbf02da42cbbbbb2e874fa817ab",
       "backup": "var/github-publish-20261211/expanded-original-files/docs/evidence/t1782-normal-recall22/execution-sources.tar.gz"
-    },
-    {
-      "path": "docs/evidence/t1785-noncombat-recovery/execution-sources.tar.gz",
-      "bytes": 7347310,
-      "git_blob": "a89fc75622e5b9eb608ff19cde75b0d2d8d5ba9e",
-      "sha256": "fe30e7f44fdf437fa5cbca27402042b0f0c78b41e0a7cb6f6df3a8e3576cfc09",
-      "backup": "var/github-publish-20261211/expanded-original-files/docs/evidence/t1785-noncombat-recovery/execution-sources.tar.gz"
     },
     {
       "path": "docs/evidence/t1787-partial-growth-recall409/execution-sources.tar.gz",
@@ -13502,11 +13488,73 @@
       "path": "docs/evidence/t1758-level21-save-recall/execution-sources.tar.gz",
       "bytes": 8734077,
       "git_blob": "ba738ce8e8e5d508eeb0bb4ce6ace4361308591b"
+    },
+    {
+      "path": "docs/evidence/t1764-nearby-no-target/execution-sources.tar.gz",
+      "bytes": 7311687,
+      "git_blob": "1e0888aaa20e32e6a6b6c35b3719945c663e74d2",
+      "sha256": "365ecced5b07eace6c1054ea2caa0eb75920f3041d4c5b80a31a184ffed5a2a1",
+      "backup": "var/github-publish-20261211/expanded-original-files/docs/evidence/t1764-nearby-no-target/execution-sources.tar.gz"
+    },
+    {
+      "path": "docs/evidence/t1785-noncombat-recovery/execution-sources.tar.gz",
+      "bytes": 7347310,
+      "git_blob": "a89fc75622e5b9eb608ff19cde75b0d2d8d5ba9e",
+      "sha256": "fe30e7f44fdf437fa5cbca27402042b0f0c78b41e0a7cb6f6df3a8e3576cfc09",
+      "backup": "var/github-publish-20261211/expanded-original-files/docs/evidence/t1785-noncombat-recovery/execution-sources.tar.gz"
     }
   ],
-  "removed_current_bytes": 3705510354,
+  "removed_current_bytes": 3690851357,
   "original_history_backup": "var/github-publish-20261211/original-history.bundle",
   "backup_bundle_sha256": "2c8e6def453871dadf7480070fa898cdecf2ae926f67a032a72591b3a3d0dce1",
   "interim_main_backup": "var/github-publish-20261211/before-expanded-cleanup.bundle",
-  "interim_main_backup_sha256": "d93bbcf9f898c887b040bdd3e1ad023323437d0420b83fa40f2dab65efb2a11f"
+  "interim_main_backup_sha256": "d93bbcf9f898c887b040bdd3e1ad023323437d0420b83fa40f2dab65efb2a11f",
+  "restored_at_delivery": [
+    {
+      "path": "docs/evidence/t1764-nearby-no-target/execution-sources.tar.gz",
+      "bytes": 7311687,
+      "git_blob": "1e0888aaa20e32e6a6b6c35b3719945c663e74d2",
+      "sha256": "365ecced5b07eace6c1054ea2caa0eb75920f3041d4c5b80a31a184ffed5a2a1",
+      "backup": "var/github-publish-20261211/expanded-original-files/docs/evidence/t1764-nearby-no-target/execution-sources.tar.gz"
+    },
+    {
+      "path": "docs/evidence/t1785-noncombat-recovery/execution-sources.tar.gz",
+      "bytes": 7347310,
+      "git_blob": "a89fc75622e5b9eb608ff19cde75b0d2d8d5ba9e",
+      "sha256": "fe30e7f44fdf437fa5cbca27402042b0f0c78b41e0a7cb6f6df3a8e3576cfc09",
+      "backup": "var/github-publish-20261211/expanded-original-files/docs/evidence/t1785-noncombat-recovery/execution-sources.tar.gz"
+    }
+  ],
+  "history_retained_archives": [
+    {
+      "path": "docs/evidence/t1201-acquisition-actual01/execution-sources.tar.gz",
+      "bytes": 7423290,
+      "git_blob": "3ed83a16266a0a052d4315c51fb399c6447df6ba"
+    },
+    {
+      "path": "docs/evidence/t1201-prepared-actual01/execution-sources.tar.gz",
+      "bytes": 8605579,
+      "git_blob": "8be1015ab2885e6f7137d480dd8168ab615782ba"
+    },
+    {
+      "path": "docs/evidence/t1670-map023-approach/execution-sources.tar.gz",
+      "bytes": 46420552,
+      "git_blob": "8c63b7c5251c30479929f80c87b3357953fdb5c5"
+    },
+    {
+      "path": "docs/evidence/t1726-three-cycle-map023-growth/execution-sources.tar.gz",
+      "bytes": 8114984,
+      "git_blob": "2b583b5771b75a11200e4738d07a1777128374ee"
+    },
+    {
+      "path": "docs/evidence/t1752-three-cycle-growth/execution-sources.tar.gz",
+      "bytes": 7330774,
+      "git_blob": "ac6c1ec5de270429b05df718f89a036ee8ed80c1"
+    },
+    {
+      "path": "docs/evidence/t1758-level21-save-recall/execution-sources.tar.gz",
+      "bytes": 8734077,
+      "git_blob": "ba738ce8e8e5d508eeb0bb4ce6ace4361308591b"
+    }
+  ]
 }
