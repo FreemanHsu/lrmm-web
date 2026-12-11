@@ -1,0 +1,24 @@
+{
+  "status": "root_completed984_reference_and_unchanged_growth_reviewed",
+  "actual_future": false,
+  "source_count": 616,
+  "opaque_count": 1,
+  "unchanged_functions": [
+    "module",
+    "sources",
+    "prior_reference",
+    "attest",
+    "safe_events",
+    "growth_hooks",
+    "build_session",
+    "safe_failure",
+    "current_growth_targets",
+    "approach_growth",
+    "aligned_fresh",
+    "run_growth",
+    "main"
+  ],
+  "previous_game_epoch": 984,
+  "previous_offline": 985,
+  "wrapper_sha256": "8663a927e2f1c2f1b94cf8ed78658e1d7588b4a567f76e754ba0a71f4922588f"
+}

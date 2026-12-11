@@ -1,0 +1,21 @@
+{
+  "files": {
+    "report": "docs/evidence/t1771-three-growth-cycles/report.json.gz",
+    "raw": "docs/evidence/t1771-three-growth-cycles/packets.ndjson",
+    "archive": "docs/evidence/t1771-three-growth-cycles/execution-sources.tar.gz",
+    "audit": "docs/evidence/t1771-three-growth-cycles/t1771/root-audit.json",
+    "replay": "docs/evidence/t1771-three-growth-cycles/t1771/root-replay/replayed.json.gz",
+    "lease": "docs/evidence/t1771-three-growth-cycles/lease-released.json"
+  },
+  "pins": {
+    "docs/evidence/t1771-three-growth-cycles/report.json.gz": "7c6f7ded40842331d1279adaad5eae885eb181cdf4a129fe90cc5f552ef70ed0",
+    "docs/evidence/t1771-three-growth-cycles/packets.ndjson": "c678b60c883229801ded67cff7fe3405765b88aa07a200291346f0caf85e596e",
+    "docs/evidence/t1771-three-growth-cycles/execution-sources.tar.gz": "91db273ed4a029ce426f4c95cabf15499d0d67972ea12944461541de3b95c098",
+    "docs/evidence/t1771-three-growth-cycles/t1771/root-audit.json": "7e9c1ad0058c2de173f58bfc0641084597dd9883ccf4653c709ada570d139e91",
+    "docs/evidence/t1771-three-growth-cycles/t1771/root-replay/replayed.json.gz": "07bfacc8a09aae944e4f6ecbe14ad8cbd04f44da2386bb34519456721b7db575",
+    "docs/evidence/t1771-three-growth-cycles/lease-released.json": "a274466df60babfafd1fd642c4dbfd2b6280e679886ed01f1591f47488308b7b"
+  },
+  "audit_status": "root_actual984_three_growth_cycles_verified",
+  "online_epoch": 984,
+  "offline_epoch": 985
+}
