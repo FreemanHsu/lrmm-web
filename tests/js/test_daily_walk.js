@@ -9,7 +9,7 @@ function fixture(tick=()=>{},manual=false){
   requireRewardIdle(){},performance:{now:()=>time},setTimeout(fn){if(manual){timers.push(fn);return}time+=100;ctx.recordWalkFrame();tick(ctx);fn()},moveProgress:()=>progress,
   command(goal,options,selection,validate){const p={status:'ok',actors:[{slot:0,target:[goal.x,goal.y]}]};if(validate&&!validate(p))return {status:'invalidated'};sends++;ctx.activePartyMove={id:sends};return p}};
  vm.createContext(ctx);vm.runInContext(code,ctx);ctx.recordWalkFrame();
- return {ctx,timers,run:o=>ctx.walkBoundedDestination({chooseNext:()=>({status:'ok',goal:{x:2,y:2}}),arrived:()=>false,...o}),get sends(){return sends},get time(){return time},set progress(v){progress=v},advance(ms){time+=ms},frame(){ctx.recordWalkFrame()},visibility(hidden){ctx.document.hidden=hidden;ctx.walkVisibilityChanged()},wake(){assert.ok(timers.length,'a real walker timer is pending');timers.shift()()}};
+ return {ctx,timers,frameLimit:vm.runInContext('WALK_FRAME_LIMIT_MS',ctx),run:o=>ctx.walkBoundedDestination({chooseNext:()=>({status:'ok',goal:{x:2,y:2}}),arrived:()=>false,...o}),get sends(){return sends},get time(){return time},set progress(v){progress=v},advance(ms){time+=ms},frame(){ctx.recordWalkFrame()},visibility(hidden){ctx.document.hidden=hidden;ctx.walkVisibilityChanged()},wake(){assert.ok(timers.length,'a real walker timer is pending');timers.shift()()}};
 }
 const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve()};
 function uiFixture(){
@@ -58,12 +58,18 @@ let schedulingGroups=0;async function scheduling(name,run){await run();schedulin
  for(const order of ['timer-first','raf-first'])await scheduling(order+' long rendering interruption cancels even when ACK and projection finish',async()=>{
   const x=fixture(()=>{},true),notes=[];x.progress='moving';const running=x.run({onCancel:s=>notes.push(s)}),failed=assert.rejects(running,/画面更新中断/);
   x.advance(16000);x.progress='reached';if(order==='raf-first'){x.frame();assert.equal(notes.length,1)}x.wake();await failed;
-  if(order==='timer-first')x.frame();assert.equal(notes.length,1);assert.equal(x.sends,1);assert.equal(x.timers.length,0);
+  if(order==='timer-first')x.frame();assert.equal(notes.length,1);assert.match(notes[0],/距上次画面更新 16000 ms/);assert.equal(x.sends,1);assert.equal(x.timers.length,0);
   x.visibility(false);x.advance(100);x.frame();await flush();assert.equal(x.sends,1,'visibility/frame recovery cannot resume the old plan');
  });
  await scheduling('long planning work is refused at the actual command validation boundary',async()=>{
-  const x=fixture(),original=x.ctx.command;x.ctx.command=(...args)=>{x.advance(1001);return original(...args)};
-  await assert.rejects(x.run({}),/画面更新中断/);assert.equal(x.sends,0);
+  const x=fixture(),original=x.ctx.command;assert.equal(x.frameLimit,5000);x.ctx.command=(...args)=>{x.advance(x.frameLimit+1);return original(...args)};
+  await assert.rejects(x.run({}),/画面更新中断.*5001 ms/);assert.equal(x.sends,0);
+ });
+ for(const order of ['timer-first','raf-first'])await scheduling(order+' acknowledged arrival after a sub-5s rendering delay continues only to the next segment',async()=>{
+  const x=fixture(()=>{},true),notes=[];x.progress='moving';const running=x.run({maxSegments:2,arrived:()=>x.ctx.sim.player.cell.x===3,onCancel:s=>notes.push(s)});
+  x.ctx.live.pending.add(0);x.advance(x.frameLimit-1);x.ctx.live.pending.clear();x.ctx.sim.player.cell.x=2;x.progress='reached';
+  if(order==='raf-first')x.frame();x.wake();await flush();assert.equal(x.sends,2,'confirmed first segment permits exactly one new segment');assert.deepEqual(notes,[]);
+  if(order==='timer-first')x.frame();x.advance(100);x.frame();x.ctx.sim.player.cell.x=3;x.wake();assert.equal(await running,'arrived');assert.equal(x.sends,2);assert.equal(x.timers.length,0);
  });
  await scheduling('normal frames preserve the original 15 second ACK timeout',async()=>{
   const x=fixture();x.progress='pending';await assert.rejects(x.run({}),/结果超时.*不会重发/);assert.equal(x.time,15100);assert.equal(x.sends,1);

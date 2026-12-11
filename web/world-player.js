@@ -516,10 +516,10 @@ async function talkToTeleporter(){requireRewardIdle();return live.post('/api/tel
 el('live-talk').onclick=()=>talkToTeleporter().catch(e=>networkStatus(e.message));
 // One bounded walker shared by the original travel buttons and daily exits.
 // This is a local observation limit, independent of HTTP/ACK and animation time.
-const WALK_FRAME_LIMIT_MS=1000;
+const WALK_FRAME_LIMIT_MS=5000;
 let walkFrameAt=null,walkViewRevision=0,activeWalk=null,legacyTravelId=0;
 const walkHiddenMessage='页面已隐藏，后续移动计划已取消；已发送的移动段仍由服务器完成。返回页面后请核对位置并重新规划。';
-const walkFrameMessage='画面更新中断，后续移动计划已取消；已发送的移动段仍由服务器完成。画面恢复后请核对位置并重新规划。';
+const walkFrameMessage=gap=>`画面更新中断${Number.isFinite(gap)?`（距上次画面更新 ${Math.ceil(gap)} ms）`:''}，后续移动计划已取消；已发送的移动段仍由服务器完成。画面恢复后请核对位置并重新规划。`;
 function cancelWalkForView(message){
  walkViewRevision++;
  if(activeWalk&&!activeWalk.cancelled){activeWalk.cancelled=message;activeWalk.onCancel?.(message)}
@@ -527,11 +527,12 @@ function cancelWalkForView(message){
 function walkVisibilityChanged(){if(document.hidden){walkFrameAt=null;cancelWalkForView(walkHiddenMessage)}}
 function recordWalkFrame(){
  const now=performance.now();
- if(walkFrameAt!==null&&now-walkFrameAt>WALK_FRAME_LIMIT_MS)cancelWalkForView(walkFrameMessage);
+ if(walkFrameAt!==null&&now-walkFrameAt>WALK_FRAME_LIMIT_MS)cancelWalkForView(walkFrameMessage(now-walkFrameAt));
  walkFrameAt=document.hidden?null:now;
 }
 function checkWalkView(){
- const message=document.hidden?walkHiddenMessage:walkFrameAt===null||performance.now()-walkFrameAt>WALK_FRAME_LIMIT_MS?walkFrameMessage:null;
+ const gap=walkFrameAt===null?null:performance.now()-walkFrameAt;
+ const message=document.hidden?walkHiddenMessage:gap===null||gap>WALK_FRAME_LIMIT_MS?walkFrameMessage(gap):null;
  if(message){cancelWalkForView(message);throw Error(message)}
 }
 async function walkBoundedDestination({chooseNext,arrived,onStep,onCancel,maxSegments=64,maxMs=600000,allowTransition=false,validatePlan=null,guard=()=>true}){

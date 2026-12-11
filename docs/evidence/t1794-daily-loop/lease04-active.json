@@ -1,0 +1,28 @@
+{
+  "owner": "root",
+  "status": "active",
+  "character": "1707120702",
+  "slot": 2,
+  "issued_at_utc": "2026-12-11T10:29:59.648340+00:00",
+  "gateway_pid": 11987,
+  "gateway_lstart": "Fri Dec 11 18:29:41 2026",
+  "before_offline_epoch": 1015,
+  "source_commit": "7203b954b4e744938814208cdfd92ca1bb82d16d",
+  "purpose": "Verify saved purchased assets; fresh non-C=T shop sale; normal town-practice-town daily loop with actual HP/MP consumption, loot, recall and normal logout",
+  "baseline": "New entry mandatory; prelogout03 comparison only",
+  "limits": {
+    "max_session_kills": 4,
+    "pet_resource": 208,
+    "monster_resource": 197,
+    "purchase_units_max": 8,
+    "purchase_gp_max": 40000,
+    "sale_items": [
+      5917
+    ],
+    "max_sale_units": 3,
+    "skill_learning": 0,
+    "allocation": 0,
+    "server_writes": 0
+  },
+  "expected_end": "Normal owned logout after full loop or unresolved external blocker; verify all economic results, never retry ambiguous writes; release with ledger"
+}

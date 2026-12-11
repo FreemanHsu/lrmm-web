@@ -1,0 +1,21 @@
+{
+  "var/daily-loop/prelogout03/state.json": "443bc0d3f1bb590ffadcaa8278b5aad4d06e7f895bdb12e547369582eed0ba7f",
+  "var/daily-loop/prelogout03/packets.ndjson": "2e32dcacc0e968f2a3c876f02dcbb379f24f05bc41656b2339690b7aa6f76380",
+  "var/daily-loop/prelogout03/manifest.json": "7fb57fb08562fd75c2d5987a8647f977c1f75d2a48503f88c686b08ad2c237b9",
+  "var/daily-loop/entry04/state.json": "44c332b9c21f505117c8e712f1a796fcb93f237bb2e45810f19ac1ebec4716ba",
+  "var/daily-loop/entry04/packets.ndjson": "0453f6d38fcbbd9ede512b62640ce827e449c517e3e88679d488e9adfc4af5ed",
+  "var/daily-loop/entry04/manifest.json": "271e5525ed280be918c5530d83967363d3b9b64a8b4174794e8371feea840720",
+  "var/daily-loop/offline03/state.json": "4a555467317866a5b51a698fafb39dbda97e88cb5fbdbbeeac9ae8c35ce09f51",
+  "docs/evidence/t1795-pet-state-audit/recovery03-frozen/recovery03-state.json": "356c852c9d5811f7ea5b63b64ff7382651e4deb85613e5654aa3a59c92188425",
+  "docs/evidence/t1795-pet-state-audit/recovery03-inputs.json": "95c2ec03409c508199a59b823015d232d492e2c470b93df356868f3c1a1a9ee8",
+  "gateway/entry.py": "9e973597e7f2e2f71f28f4d9eda0bc5c81fb5d0aacc16419398f1939788403e6",
+  "gateway/protocol.py": "d020533e47da6110ae1c55d3c4aa90332973c480972efad1176c4682ae591135",
+  "gateway/gameplay.py": "35bb4291ac4787cbcac597645d9c6774b8f0654426875a04b05236395acc15fe",
+  "gateway/pet_lifecycle.py": "e19432c35481b96d1235e93c54969a136fb76f1d5d8c9fad4b99ffbb3f3b779e",
+  "gateway/pet_view.py": "297befd82e9890784e37b922d834a125a032b6cda053116250f501e89040a83c",
+  "gateway/owner_pet_session.py": "f4a01568dddc73c7f1943ef7b565a100a7cea9fa594fd0e21b873da30e7ca2cb",
+  "gateway/skills.py": "c5f01b4480c3c4b9a7cad0ae8605f318c5ea268ac06a6bc7712bb34ef5ca7955",
+  "gateway/quest_state.py": "56b7879ed17222fe3e87caa91fc8871c95a800194c94b21cff06a01e8226c866",
+  "gateway/pet_synthesis_technique.py": "0772e311e460f492993fa70ab5037eee3c83ef16db091a7f6506b43cc761e918",
+  "gateway/cipher-table.json": "6518eedc5346ad3f3bd07fe051a7235e63a5a18888cec212fb1b2fb071927792"
+}

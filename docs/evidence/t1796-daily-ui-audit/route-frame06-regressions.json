@@ -1,0 +1,38 @@
+[
+  {
+    "command": [
+      "node",
+      "--check",
+      "web/world-player.js"
+    ],
+    "exitCode": 0
+  },
+  {
+    "command": [
+      "node",
+      "tests/js/test_daily_walk.js"
+    ],
+    "exitCode": 0
+  },
+  {
+    "command": [
+      "node",
+      "tests/js/test_party_navigation.js"
+    ],
+    "exitCode": 0
+  },
+  {
+    "command": [
+      "node",
+      "tests/js/test_movement_unknown.js"
+    ],
+    "exitCode": 0
+  },
+  {
+    "command": [
+      "node",
+      "tests/js/test_catchup.js"
+    ],
+    "exitCode": 0
+  }
+]

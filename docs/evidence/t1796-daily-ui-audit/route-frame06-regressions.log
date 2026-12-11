@@ -1,0 +1,59 @@
+Offline synthetic checks only; no HTTP/browser/service.
+
+$ node --check web/world-player.js
+exit=0
+
+$ node tests/js/test_daily_walk.js
+Daily shared walk: 13 walker and movement reservation refusal/cancel/timeout/map-change/budget cases passed; no service traffic.
+PASS hidden and missing fresh rendered frame refuse before dispatch
+PASS hidden cancellation preserves sent segment, HTTP reservation, ACK wait and unknown marker
+PASS timer-first long rendering interruption cancels even when ACK and projection finish
+PASS raf-first long rendering interruption cancels even when ACK and projection finish
+PASS long planning work is refused at the actual command validation boundary
+PASS timer-first acknowledged arrival after a sub-5s rendering delay continues only to the next segment
+PASS raf-first acknowledged arrival after a sub-5s rendering delay continues only to the next segment
+PASS normal frames preserve the original 15 second ACK timeout
+PASS town supply arrival does not dispatch movement or open a historical NPC
+PASS daily UI shows cancellation immediately and visible recovery never resumes it
+PASS old daily promise cannot clear a newer lifecycle or overwrite its status
+PASS legacy travel cancels before NPC dialogue, including a hidden return after local arrival
+PASS legacy old promise cannot overwrite the new travel status
+PASS production lifecycle wiring and RTT label retain animation and transport semantics
+Daily navigation lifecycle: 14 synthetic scheduling/UI groups passed; no HTTP, browser or service traffic.
+exit=0
+
+$ node tests/js/test_party_navigation.js
+Party navigation: archived fifth segment, two-part arrival, native channels, all sparse subsets/variant1, production preview/body, cancellation/context changes and stopped travel passed
+exit=0
+
+$ node tests/js/test_movement_unknown.js
+PASS party unknown blocks all movement entries and direct business posts
+PASS single unknown blocks all movement entries and direct business posts
+PASS subset unknown blocks all movement entries and direct business posts
+PASS normal logout, read-only GET, resync and recovery remain available
+PASS local parameter, beforePost and serialization refusals register no possible send
+PASS movement HTTP 400 is not proof no packet was sent
+PASS movement HTTP 500 is not proof no packet was sent
+PASS party exact success clears HTTP marker but keeps normal confirmation barrier
+PASS single exact success clears HTTP marker but keeps normal confirmation barrier
+PASS subset exact success clears HTTP marker but keeps normal confirmation barrier
+PASS legacy bridge success accepts request_id without standalone epoch
+PASS missing or wrong-epoch movement receipt keeps marker
+PASS missing or wrong-epoch movement receipt keeps marker
+PASS subset partial or incomplete success body remains uncertain
+PASS same epoch stream replacement and repeated snapshots never release unknown
+PASS hard reload restores minimal epoch only; valid new epoch releases it
+PASS stale or rejected new snapshot cannot release a marker
+PASS late old success cannot erase a newer epoch in-flight marker
+PASS late old failure cannot erase a newer epoch in-flight marker
+PASS partial-write SSE remains uncertain even if its HTTP later says success
+PASS storage failure keeps page lock and instructs normal exit before reload
+PASS storage failure keeps page lock and instructs normal exit before reload
+PASS attack and stop HTTP errors are unknown; economic endpoint classification remains
+PASS real GameplayUI retains attack marker after real post returns non-2xx
+Movement unknown: 24 synthetic transport/storage/epoch/error classification groups passed; zero real network
+exit=0
+
+$ node tests/js/test_catchup.js
+Native catch-up: integer ratio, cap, shared clock adjustment, no teleport, UINT32 wrap passed
+exit=0
