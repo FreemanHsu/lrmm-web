@@ -1,0 +1,1119 @@
+{
+  "status": "strict_slot2_six_pocket_fresh_assets_verified",
+  "prior_epoch": 972,
+  "fresh_epoch": 974,
+  "full_assets": true,
+  "full_assets_verified": true,
+  "entry_proof": {
+    "epoch": 974,
+    "raw_count": 35,
+    "player66": {
+      "entity_id": 22,
+      "name": "1707120702",
+      "type": 0,
+      "cell": [
+        196,
+        135
+      ],
+      "level": 21,
+      "gold": 14542653,
+      "experience": "85439",
+      "base_experience": "81751",
+      "next_experience": "102368",
+      "free_points": 79,
+      "nickname": 1,
+      "budget": 4,
+      "stats": [
+        0,
+        17,
+        5,
+        15,
+        5,
+        3,
+        3,
+        1,
+        5,
+        0,
+        76,
+        15,
+        76,
+        15
+      ],
+      "color": 22176,
+      "appearance": 0,
+      "guild": {
+        "id": 0,
+        "name": "",
+        "rank": 0
+      },
+      "effects": []
+    },
+    "roster": {
+      "1:0": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+      "1:1": "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001500556c010000000000573f010000000000e08f0100000000000300001d001100290032000500050005000f000d00c4003c00c4003c000400d2dab3b0000000000000000000000000000000000000000000000000",
+      "1:2": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+      "1:3": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+      "1:4": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+      "1:5": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000"
+    },
+    "full_entry": true,
+    "filtered_entry_raw_count": 29,
+    "remote_visibility": {
+      "entities": {
+        "4:161": {
+          "kind": 4,
+          "id": 161,
+          "direction": 4,
+          "resource": 197,
+          "budget": 2,
+          "status": 0,
+          "cell": [
+            184,
+            116
+          ],
+          "level": 11,
+          "key": "4:161",
+          "hp": 64,
+          "max_hp": 64,
+          "received_ms": 2390410873.093875,
+          "entry_generation": 1,
+          "motion_revision": 0
+        },
+        "4:166": {
+          "kind": 4,
+          "id": 166,
+          "direction": 5,
+          "resource": 197,
+          "budget": 2,
+          "status": 0,
+          "cell": [
+            188,
+            118
+          ],
+          "level": 11,
+          "key": "4:166",
+          "hp": 63,
+          "max_hp": 63,
+          "received_ms": 2390412725.231375,
+          "entry_generation": 2,
+          "motion_revision": 1,
+          "target": [
+            184,
+            111
+          ],
+          "deadline": 554285961
+        },
+        "4:238": {
+          "kind": 4,
+          "id": 238,
+          "direction": 6,
+          "resource": 256,
+          "budget": 2,
+          "status": 0,
+          "cell": [
+            204,
+            115
+          ],
+          "level": 11,
+          "key": "4:238",
+          "hp": 63,
+          "max_hp": 63,
+          "received_ms": 2390412509.384541,
+          "entry_generation": 4,
+          "motion_revision": 1,
+          "target": [
+            211,
+            110
+          ],
+          "deadline": 554285745
+        },
+        "4:175": {
+          "kind": 4,
+          "id": 175,
+          "direction": 7,
+          "resource": 197,
+          "budget": 2,
+          "status": 0,
+          "cell": [
+            179,
+            126
+          ],
+          "level": 11,
+          "key": "4:175",
+          "hp": 57,
+          "max_hp": 57,
+          "received_ms": 2390410950.706708,
+          "entry_generation": 5,
+          "motion_revision": 1,
+          "target": [
+            181,
+            123
+          ],
+          "deadline": 554284186
+        },
+        "4:179": {
+          "kind": 4,
+          "id": 179,
+          "direction": 5,
+          "resource": 197,
+          "budget": 2,
+          "status": 0,
+          "cell": [
+            188,
+            130
+          ],
+          "level": 11,
+          "key": "4:179",
+          "hp": 55,
+          "max_hp": 55,
+          "received_ms": 2390412446.456541,
+          "entry_generation": 6,
+          "motion_revision": 1,
+          "target": [
+            184,
+            136
+          ],
+          "deadline": 554285682
+        },
+        "4:201": {
+          "kind": 4,
+          "id": 201,
+          "resource": 247,
+          "budget": 2,
+          "status": 0,
+          "cell": [
+            183,
+            139
+          ],
+          "target": [
+            190,
+            146
+          ],
+          "deadline": 554283336,
+          "level": 11,
+          "key": "4:201",
+          "hp": 64,
+          "max_hp": 64,
+          "received_ms": 2390410896.033291,
+          "entry_generation": 7,
+          "motion_revision": 0
+        },
+        "4:221": {
+          "kind": 4,
+          "id": 221,
+          "resource": 256,
+          "budget": 2,
+          "status": 0,
+          "cell": [
+            182,
+            143
+          ],
+          "target": [
+            182,
+            145
+          ],
+          "deadline": 554283714,
+          "level": 11,
+          "key": "4:221",
+          "hp": 57,
+          "max_hp": 57,
+          "received_ms": 2390410897.52325,
+          "entry_generation": 8,
+          "motion_revision": 0
+        },
+        "4:232": {
+          "kind": 4,
+          "id": 232,
+          "direction": 3,
+          "resource": 256,
+          "budget": 2,
+          "status": 0,
+          "cell": [
+            196,
+            140
+          ],
+          "level": 11,
+          "key": "4:232",
+          "hp": 52,
+          "max_hp": 52,
+          "received_ms": 2390410898.956458,
+          "entry_generation": 9,
+          "motion_revision": 0
+        },
+        "4:200": {
+          "kind": 4,
+          "id": 200,
+          "direction": 6,
+          "resource": 247,
+          "budget": 2,
+          "status": 0,
+          "cell": [
+            180,
+            146
+          ],
+          "level": 11,
+          "key": "4:200",
+          "hp": 52,
+          "max_hp": 52,
+          "received_ms": 2390412607.934541,
+          "entry_generation": 10,
+          "motion_revision": 1,
+          "target": [
+            173,
+            144
+          ],
+          "deadline": 554285844
+        },
+        "4:220": {
+          "kind": 4,
+          "id": 220,
+          "direction": 1,
+          "resource": 256,
+          "budget": 2,
+          "status": 0,
+          "cell": [
+            178,
+            147
+          ],
+          "level": 11,
+          "key": "4:220",
+          "hp": 55,
+          "max_hp": 55,
+          "received_ms": 2390412727.331,
+          "entry_generation": 11,
+          "motion_revision": 1,
+          "target": [
+            173,
+            151
+          ],
+          "deadline": 554285961
+        },
+        "4:205": {
+          "kind": 4,
+          "id": 205,
+          "resource": 247,
+          "budget": 2,
+          "status": 0,
+          "cell": [
+            191,
+            146
+          ],
+          "target": [
+            193,
+            146
+          ],
+          "deadline": 554283975,
+          "level": 11,
+          "key": "4:205",
+          "hp": 63,
+          "max_hp": 63,
+          "received_ms": 2390410904.665791,
+          "entry_generation": 12,
+          "motion_revision": 0
+        },
+        "4:178": {
+          "kind": 4,
+          "id": 178,
+          "direction": 5,
+          "resource": 197,
+          "budget": 2,
+          "status": 0,
+          "cell": [
+            193,
+            149
+          ],
+          "level": 11,
+          "key": "4:178",
+          "hp": 63,
+          "max_hp": 63,
+          "received_ms": 2390410906.465375,
+          "entry_generation": 13,
+          "motion_revision": 0
+        },
+        "4:225": {
+          "kind": 4,
+          "id": 225,
+          "resource": 256,
+          "budget": 2,
+          "status": 0,
+          "cell": [
+            200,
+            112
+          ],
+          "target": [
+            194,
+            115
+          ],
+          "deadline": 554284322,
+          "level": 11,
+          "key": "4:225",
+          "hp": 52,
+          "max_hp": 52,
+          "received_ms": 2390411086.338375,
+          "entry_generation": 14,
+          "motion_revision": 0
+        },
+        "4:212": {
+          "kind": 4,
+          "id": 212,
+          "resource": 247,
+          "budget": 2,
+          "status": 0,
+          "cell": [
+            176,
+            145
+          ],
+          "target": [
+            178,
+            139
+          ],
+          "deadline": 554285889,
+          "level": 11,
+          "key": "4:212",
+          "hp": 57,
+          "max_hp": 57,
+          "received_ms": 2390412652.9345,
+          "entry_generation": 15,
+          "motion_revision": 0
+        }
+      },
+      "entity_generation": 15,
+      "events": [
+        {
+          "kind": "remote_monster_entry",
+          "raw": {
+            "epoch": 974,
+            "received_ms": 2390410873.093875,
+            "data": "6a0c85a21800b8740b0000000000004000400001"
+          },
+          "entity": {
+            "kind": 4,
+            "id": 161,
+            "direction": 4,
+            "resource": 197,
+            "budget": 2,
+            "status": 0,
+            "cell": [
+              184,
+              116
+            ],
+            "level": 11,
+            "key": "4:161",
+            "hp": 64,
+            "max_hp": 64
+          }
+        },
+        {
+          "kind": "remote_monster_entry",
+          "raw": {
+            "epoch": 974,
+            "received_ms": 2390410887.847958,
+            "data": "6a3585a21800bc760b0000000000003f003f0003"
+          },
+          "entity": {
+            "kind": 4,
+            "id": 166,
+            "direction": 5,
+            "resource": 197,
+            "budget": 2,
+            "status": 0,
+            "cell": [
+              188,
+              118
+            ],
+            "level": 11,
+            "key": "4:166",
+            "hp": 63,
+            "max_hp": 63
+          }
+        },
+        {
+          "kind": "remote_monster_entry",
+          "raw": {
+            "epoch": 974,
+            "received_ms": 2390410889.82725,
+            "data": "6cad80a21800c770c36ea7b209210b0000000000004000400001"
+          },
+          "entity": {
+            "kind": 4,
+            "id": 173,
+            "resource": 197,
+            "budget": 2,
+            "status": 0,
+            "cell": [
+              199,
+              112
+            ],
+            "target": [
+              195,
+              110
+            ],
+            "deadline": 554283687,
+            "level": 11,
+            "key": "4:173",
+            "hp": 64,
+            "max_hp": 64
+          }
+        },
+        {
+          "kind": "remote_monster_entry",
+          "raw": {
+            "epoch": 974,
+            "received_ms": 2390410891.436833,
+            "data": "6a7687022000cc730b0000000000003f003f0003"
+          },
+          "entity": {
+            "kind": 4,
+            "id": 238,
+            "direction": 6,
+            "resource": 256,
+            "budget": 2,
+            "status": 0,
+            "cell": [
+              204,
+              115
+            ],
+            "level": 11,
+            "key": "4:238",
+            "hp": 63,
+            "max_hp": 63
+          }
+        },
+        {
+          "kind": "remote_monster_entry",
+          "raw": {
+            "epoch": 974,
+            "received_ms": 2390410892.980833,
+            "data": "6a7f85a21800b37e0b0000000000003900390004"
+          },
+          "entity": {
+            "kind": 4,
+            "id": 175,
+            "direction": 7,
+            "resource": 197,
+            "budget": 2,
+            "status": 0,
+            "cell": [
+              179,
+              126
+            ],
+            "level": 11,
+            "key": "4:175",
+            "hp": 57,
+            "max_hp": 57
+          }
+        },
+        {
+          "kind": "remote_monster_entry",
+          "raw": {
+            "epoch": 974,
+            "received_ms": 2390410894.52325,
+            "data": "6a9d85a21800bc820b0000000000003700370002"
+          },
+          "entity": {
+            "kind": 4,
+            "id": 179,
+            "direction": 5,
+            "resource": 197,
+            "budget": 2,
+            "status": 0,
+            "cell": [
+              188,
+              130
+            ],
+            "level": 11,
+            "key": "4:179",
+            "hp": 55,
+            "max_hp": 55
+          }
+        },
+        {
+          "kind": "remote_monster_entry",
+          "raw": {
+            "epoch": 974,
+            "received_ms": 2390410896.033291,
+            "data": "6cc980e21e00b78bbe9248b109210b0000000000004000400001"
+          },
+          "entity": {
+            "kind": 4,
+            "id": 201,
+            "resource": 247,
+            "budget": 2,
+            "status": 0,
+            "cell": [
+              183,
+              139
+            ],
+            "target": [
+              190,
+              146
+            ],
+            "deadline": 554283336,
+            "level": 11,
+            "key": "4:201",
+            "hp": 64,
+            "max_hp": 64
+          }
+        },
+        {
+          "kind": "remote_monster_entry",
+          "raw": {
+            "epoch": 974,
+            "received_ms": 2390410897.52325,
+            "data": "6cdd80022000b68fb691c2b209210b0000000000003900390004"
+          },
+          "entity": {
+            "kind": 4,
+            "id": 221,
+            "resource": 256,
+            "budget": 2,
+            "status": 0,
+            "cell": [
+              182,
+              143
+            ],
+            "target": [
+              182,
+              145
+            ],
+            "deadline": 554283714,
+            "level": 11,
+            "key": "4:221",
+            "hp": 57,
+            "max_hp": 57
+          }
+        },
+        {
+          "kind": "remote_monster_entry",
+          "raw": {
+            "epoch": 974,
+            "received_ms": 2390410898.956458,
+            "data": "6a4387022000c48c0b0000000000003400340005"
+          },
+          "entity": {
+            "kind": 4,
+            "id": 232,
+            "direction": 3,
+            "resource": 256,
+            "budget": 2,
+            "status": 0,
+            "cell": [
+              196,
+              140
+            ],
+            "level": 11,
+            "key": "4:232",
+            "hp": 52,
+            "max_hp": 52
+          }
+        },
+        {
+          "kind": "remote_monster_entry",
+          "raw": {
+            "epoch": 974,
+            "received_ms": 2390410900.563375,
+            "data": "6a4686e21e00b4920b0000000000003400340005"
+          },
+          "entity": {
+            "kind": 4,
+            "id": 200,
+            "direction": 6,
+            "resource": 247,
+            "budget": 2,
+            "status": 0,
+            "cell": [
+              180,
+              146
+            ],
+            "level": 11,
+            "key": "4:200",
+            "hp": 52,
+            "max_hp": 52
+          }
+        },
+        {
+          "kind": "remote_monster_entry",
+          "raw": {
+            "epoch": 974,
+            "received_ms": 2390410902.735416,
+            "data": "6ae186022000b2930b0000000000003700370002"
+          },
+          "entity": {
+            "kind": 4,
+            "id": 220,
+            "direction": 1,
+            "resource": 256,
+            "budget": 2,
+            "status": 0,
+            "cell": [
+              178,
+              147
+            ],
+            "level": 11,
+            "key": "4:220",
+            "hp": 55,
+            "max_hp": 55
+          }
+        },
+        {
+          "kind": "remote_monster_entry",
+          "raw": {
+            "epoch": 974,
+            "received_ms": 2390410904.665791,
+            "data": "6ccd80e21e00bf92c192c7b309210b0000000000003f003f0003"
+          },
+          "entity": {
+            "kind": 4,
+            "id": 205,
+            "resource": 247,
+            "budget": 2,
+            "status": 0,
+            "cell": [
+              191,
+              146
+            ],
+            "target": [
+              193,
+              146
+            ],
+            "deadline": 554283975,
+            "level": 11,
+            "key": "4:205",
+            "hp": 63,
+            "max_hp": 63
+          }
+        },
+        {
+          "kind": "remote_monster_entry",
+          "raw": {
+            "epoch": 974,
+            "received_ms": 2390410906.465375,
+            "data": "6a9585a21800c1950b0000000000003f003f0003"
+          },
+          "entity": {
+            "kind": 4,
+            "id": 178,
+            "direction": 5,
+            "resource": 197,
+            "budget": 2,
+            "status": 0,
+            "cell": [
+              193,
+              149
+            ],
+            "level": 11,
+            "key": "4:178",
+            "hp": 63,
+            "max_hp": 63
+          }
+        },
+        {
+          "kind": "remote_monster_motion",
+          "raw": {
+            "epoch": 974,
+            "received_ms": 2390410950.706708,
+            "data": "78af8002b37eb57b9ab40921"
+          },
+          "entity": {
+            "kind": 4,
+            "id": 175,
+            "direction": 7,
+            "resource": 197,
+            "budget": 2,
+            "status": 0,
+            "cell": [
+              179,
+              126
+            ],
+            "level": 11,
+            "key": "4:175",
+            "hp": 57,
+            "max_hp": 57,
+            "received_ms": 2390410950.706708,
+            "entry_generation": 5,
+            "motion_revision": 1,
+            "target": [
+              181,
+              123
+            ],
+            "deadline": 554284186
+          }
+        },
+        {
+          "kind": "remote_monster_entry",
+          "raw": {
+            "epoch": 974,
+            "received_ms": 2390411086.338375,
+            "data": "6ce180022000c870c27322b509210b0000000000003400340005"
+          },
+          "entity": {
+            "kind": 4,
+            "id": 225,
+            "resource": 256,
+            "budget": 2,
+            "status": 0,
+            "cell": [
+              200,
+              112
+            ],
+            "target": [
+              194,
+              115
+            ],
+            "deadline": 554284322,
+            "level": 11,
+            "key": "4:225",
+            "hp": 52,
+            "max_hp": 52
+          }
+        },
+        {
+          "kind": "remote_monster_removed",
+          "raw": {
+            "epoch": 974,
+            "received_ms": 2390411256.612916,
+            "data": "6d6885"
+          },
+          "key": "4:173"
+        },
+        {
+          "kind": "remote_monster_motion",
+          "raw": {
+            "epoch": 974,
+            "received_ms": 2390412446.456541,
+            "data": "78b38002bc82b88872ba0921"
+          },
+          "entity": {
+            "kind": 4,
+            "id": 179,
+            "direction": 5,
+            "resource": 197,
+            "budget": 2,
+            "status": 0,
+            "cell": [
+              188,
+              130
+            ],
+            "level": 11,
+            "key": "4:179",
+            "hp": 55,
+            "max_hp": 55,
+            "received_ms": 2390412446.456541,
+            "entry_generation": 6,
+            "motion_revision": 1,
+            "target": [
+              184,
+              136
+            ],
+            "deadline": 554285682
+          }
+        },
+        {
+          "kind": "remote_monster_motion",
+          "raw": {
+            "epoch": 974,
+            "received_ms": 2390412509.384541,
+            "data": "78ee8002cc73d36eb1ba0921"
+          },
+          "entity": {
+            "kind": 4,
+            "id": 238,
+            "direction": 6,
+            "resource": 256,
+            "budget": 2,
+            "status": 0,
+            "cell": [
+              204,
+              115
+            ],
+            "level": 11,
+            "key": "4:238",
+            "hp": 63,
+            "max_hp": 63,
+            "received_ms": 2390412509.384541,
+            "entry_generation": 4,
+            "motion_revision": 1,
+            "target": [
+              211,
+              110
+            ],
+            "deadline": 554285745
+          }
+        },
+        {
+          "kind": "remote_monster_motion",
+          "raw": {
+            "epoch": 974,
+            "received_ms": 2390412607.934541,
+            "data": "78c88002b492ad9014bb0921"
+          },
+          "entity": {
+            "kind": 4,
+            "id": 200,
+            "direction": 6,
+            "resource": 247,
+            "budget": 2,
+            "status": 0,
+            "cell": [
+              180,
+              146
+            ],
+            "level": 11,
+            "key": "4:200",
+            "hp": 52,
+            "max_hp": 52,
+            "received_ms": 2390412607.934541,
+            "entry_generation": 10,
+            "motion_revision": 1,
+            "target": [
+              173,
+              144
+            ],
+            "deadline": 554285844
+          }
+        },
+        {
+          "kind": "remote_monster_entry",
+          "raw": {
+            "epoch": 974,
+            "received_ms": 2390412652.9345,
+            "data": "6cd480e21e00b091b28b41bb09210b0000000000003900390004"
+          },
+          "entity": {
+            "kind": 4,
+            "id": 212,
+            "resource": 247,
+            "budget": 2,
+            "status": 0,
+            "cell": [
+              176,
+              145
+            ],
+            "target": [
+              178,
+              139
+            ],
+            "deadline": 554285889,
+            "level": 11,
+            "key": "4:212",
+            "hp": 57,
+            "max_hp": 57
+          }
+        },
+        {
+          "kind": "remote_monster_motion",
+          "raw": {
+            "epoch": 974,
+            "received_ms": 2390412725.231375,
+            "data": "78a68002bc76b86f89bb0921"
+          },
+          "entity": {
+            "kind": 4,
+            "id": 166,
+            "direction": 5,
+            "resource": 197,
+            "budget": 2,
+            "status": 0,
+            "cell": [
+              188,
+              118
+            ],
+            "level": 11,
+            "key": "4:166",
+            "hp": 63,
+            "max_hp": 63,
+            "received_ms": 2390412725.231375,
+            "entry_generation": 2,
+            "motion_revision": 1,
+            "target": [
+              184,
+              111
+            ],
+            "deadline": 554285961
+          }
+        },
+        {
+          "kind": "remote_monster_motion",
+          "raw": {
+            "epoch": 974,
+            "received_ms": 2390412727.331,
+            "data": "78dc8002b293ad9789bb0921"
+          },
+          "entity": {
+            "kind": 4,
+            "id": 220,
+            "direction": 1,
+            "resource": 256,
+            "budget": 2,
+            "status": 0,
+            "cell": [
+              178,
+              147
+            ],
+            "level": 11,
+            "key": "4:220",
+            "hp": 55,
+            "max_hp": 55,
+            "received_ms": 2390412727.331,
+            "entry_generation": 11,
+            "motion_revision": 1,
+            "target": [
+              173,
+              151
+            ],
+            "deadline": 554285961
+          }
+        }
+      ],
+      "proved78": [
+        {
+          "epoch": 974,
+          "received_ms": 2390410950.706708,
+          "data": "78af8002b37eb57b9ab40921"
+        },
+        {
+          "epoch": 974,
+          "received_ms": 2390412446.456541,
+          "data": "78b38002bc82b88872ba0921"
+        },
+        {
+          "epoch": 974,
+          "received_ms": 2390412509.384541,
+          "data": "78ee8002cc73d36eb1ba0921"
+        },
+        {
+          "epoch": 974,
+          "received_ms": 2390412607.934541,
+          "data": "78c88002b492ad9014bb0921"
+        },
+        {
+          "epoch": 974,
+          "received_ms": 2390412725.231375,
+          "data": "78a68002bc76b86f89bb0921"
+        },
+        {
+          "epoch": 974,
+          "received_ms": 2390412727.331,
+          "data": "78dc8002b293ad9789bb0921"
+        }
+      ],
+      "visibility_only": true,
+      "owner_or_pet_projection_changed": false
+    },
+    "lifecycle_revision": 6,
+    "missing_empty_entity_generation": false,
+    "original_snapshot_modified": false
+  },
+  "raw_changes": [
+    {
+      "key": "1:0",
+      "before": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+      "after": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+      "offsets": []
+    },
+    {
+      "key": "1:2",
+      "before": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+      "after": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+      "offsets": []
+    },
+    {
+      "key": "1:3",
+      "before": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+      "after": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+      "offsets": []
+    },
+    {
+      "key": "1:4",
+      "before": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+      "after": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+      "offsets": []
+    },
+    {
+      "key": "1:5",
+      "before": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+      "after": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+      "offsets": []
+    },
+    {
+      "key": "1:1",
+      "before": "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001500556c010000000000573f010000000000e08f0100000000000300001d001100290032000500050005000f000d00c4003c00c4003c000400d2dab3b0000000000000000000000000000000000000000000000000",
+      "after": "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001500556c010000000000573f010000000000e08f0100000000000300001d001100290032000500050005000f000d00c4003c00c4003c000400d2dab3b0000000000000000000000000000000000000000000000000",
+      "offsets": []
+    }
+  ],
+  "prior_pet_operation": {
+    "kind": "pet_recall",
+    "request_id": "a2138f66-8362-4d11-988a-33245c762363",
+    "active_slot": 0,
+    "pocket_slot": 1,
+    "source_generation": 10,
+    "epoch": 972,
+    "status": "confirmed"
+  },
+  "tail": [
+    {
+      "epoch": 972,
+      "received_ms": 2390154337.468708,
+      "data": "6dd886"
+    },
+    {
+      "epoch": 972,
+      "received_ms": 2390155071.048,
+      "data": "78de8002c282c48112cd0521"
+    },
+    {
+      "epoch": 972,
+      "received_ms": 2390155512.213916,
+      "data": "78d08002b497b09556ce0521"
+    },
+    {
+      "epoch": 972,
+      "received_ms": 2390155514.205,
+      "data": "6ca680a21800c070be70a7ce05210b0000000000003f003f0003"
+    },
+    {
+      "epoch": 972,
+      "received_ms": 2390155584.877625,
+      "data": "78e88002d272d97713cf0521"
+    },
+    {
+      "epoch": 972,
+      "received_ms": 2390155832.569583,
+      "data": "78d28002c571c27006d00521"
+    },
+    {
+      "epoch": 972,
+      "received_ms": 2390155872.114833,
+      "data": "6ca980a21800d776d17633d005210b0000000000003700370002"
+    },
+    {
+      "epoch": 972,
+      "received_ms": 2390156200.651375,
+      "data": "78b38002b587b98077d10521"
+    },
+    {
+      "epoch": 972,
+      "received_ms": 2390156434.14875,
+      "data": "78ee8002d787db8461d20521"
+    }
+  ],
+  "original_snapshots_modified": false,
+  "previous_cached_cell": [
+    187,
+    130
+  ],
+  "expected_saved_cell": [
+    196,
+    135
+  ],
+  "original_last75": {
+    "epoch": 972,
+    "received_ms": 2390101309.999666,
+    "data": "75c287c48710fb0421"
+  },
+  "owner_position_exception_used": true,
+  "persistence_verified": false,
+  "global_vital_rollback_resolved": false,
+  "authorization_granted": false
+}
