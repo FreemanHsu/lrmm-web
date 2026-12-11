@@ -1,0 +1,21 @@
+{
+  "status": "root_fixed991_save_and_normal_recall_with_fresh_BD_window_reviewed",
+  "previous_game_epoch": 991,
+  "latest_offline_epoch": 992,
+  "actual_future": false,
+  "source_count": 616,
+  "opaque_count": 1,
+  "unchanged_functions": [
+    "sources",
+    "attest",
+    "safe_events",
+    "safe_failure",
+    "CurrentActiveEntry",
+    "main",
+    "aligned_fresh",
+    "run_growth",
+    "build_session"
+  ],
+  "only_hook_change": "Existing8s read-only idle also waits for fully proved new naturalBD unless full vitals",
+  "wrapper_sha256": "6cb214a646652722d5e1abcdebe44255ca13ce37376c0abb6ca62ef7e21006c6"
+}
