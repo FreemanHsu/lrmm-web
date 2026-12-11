@@ -5,6 +5,8 @@ python_bin="${LRMM_PYTHON:-}"
 if [ -z "$python_bin" ]; then
   if [ -x .venv/bin/python ]; then python_bin=.venv/bin/python; else python_bin=python3; fi
 fi
+# Preserve original source lookups on clones of the cleaned Git history.
+"$python_bin" tools/restore_history_aliases.py --install
 "$python_bin" -m unittest discover -s tests/unit -v
 node --test tests/js/test_battle_feedback.js
 node tests/js/test_live_connection.js

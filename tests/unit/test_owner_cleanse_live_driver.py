@@ -221,7 +221,7 @@ class OwnerCleanseLiveTests(unittest.TestCase):
 
     def test_import_help_and_original_functions_ast(self):
         script=_paths.ROOT/'tests/browser/test_self_effect_family_live.py'
-        old=subprocess.check_output(['git','show','a68ddf2b:'+str(script.relative_to(_paths.ROOT))],cwd=_paths.ROOT,text=True)
+        old=subprocess.check_output(['git','show','a68ddf2b07bfe60bcf4909762910b12a6572918c:'+str(script.relative_to(_paths.ROOT))],cwd=_paths.ROOT,text=True)
         old_nodes={n.name:ast.dump(n,include_attributes=False) for n in ast.parse(old).body if isinstance(n,(ast.FunctionDef,ast.ClassDef))}
         new_nodes={n.name:ast.dump(n,include_attributes=False) for n in ast.parse(script.read_text()).body if isinstance(n,(ast.FunctionDef,ast.ClassDef))}
         self.assertTrue(old_nodes);self.assertTrue(all(new_nodes[k]==v for k,v in old_nodes.items()))

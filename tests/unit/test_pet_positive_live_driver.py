@@ -95,7 +95,7 @@ def session():
 
 class PositiveLiveTests(unittest.TestCase):
     def test_default_all_original_function_class_asts_unchanged(self):
-        old=subprocess.check_output(['git','show','67b58db3:tests/browser/test_pet_target_live.py'],cwd=d.ROOT,text=True)
+        old=subprocess.check_output(['git','show','67b58db3708014ad80c558956482ef18725f3da2:tests/browser/test_pet_target_live.py'],cwd=d.ROOT,text=True)
         current=Path(d.__file__).read_text()
         definitions=lambda text:{n.name:ast.dump(n,include_attributes=False) for n in ast.parse(text).body if isinstance(n,(ast.FunctionDef,ast.ClassDef))}
         a,b=definitions(old),definitions(current)

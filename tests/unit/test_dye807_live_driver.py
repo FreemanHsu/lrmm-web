@@ -168,7 +168,7 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(s,original);self.assertTrue(pacing.call_args.kwargs['pacing'])
 
     def test_old806_functions_byte_exact(self):
-        path='tests/browser/test_dye_item_live.py';old=subprocess.check_output(['git','show','3e056a43:'+path],cwd=ROOT,text=True)
+        path='tests/browser/test_dye_item_live.py';old=subprocess.check_output(['git','show','3e056a43a98c247c29b73c92cd39d7c9bb648ae9:'+path],cwd=ROOT,text=True)
         new=(ROOT/path).read_text()
         def funcs(s):return {n.name:ast.get_source_segment(s,n) for n in ast.parse(s).body if isinstance(n,ast.FunctionDef)}
         a,b=funcs(old),funcs(new)

@@ -1,10 +1,12 @@
 # 当前事实 · 2026-12-11阶段暂停
 
+仓库交付补充（2026-12-11）：用户已授权清理历史截图与非默认回归依赖归档的上传历史并合入`main`推送GitHub；原集成分支e7bc532c与完整本地恢复包保留。下文阶段提交号指原历史；新旧映射和恢复入口见[GitHub交付说明](repository/GITHUB-PUBLISH.md)。游戏开发目标继续暂停，本次交付不授权新实服批次。
+
 完整目标：复现本项目1707原客户端在现有测试服的全部功能，交付长期可用猎人MM网页新客户端。**目标未完成；用户明确要求本次收尾后暂停，不再开新批次。** 恢复等用户明确指令。完整矩阵/双队列见[FEATURES](FEATURES.md)，有效接口见[CONTRACTS](CONTRACTS.md)，恢复顺序见[HANDOFF](HANDOFF.md)。
 
 ## 代码与本地运行
 
-主库`/Users/jun/Repos/lrmm-web`，分支`codex/1707-complete-client`；最新功能提交`10fe400b`，阶段文档提交以`git log -1`为准。main保持`143063a1`，只有这两个分支和主工作树，无聊天工作树附件；无push或发布。原资料`/Users/jun/Documents/lrmm`仅研究来源。
+主库`/Users/jun/Repos/lrmm-web`，当前分支`main`；已合入清理后的完整提交链及Git交付兼容补充，实际HEAD以`git log -1`为准。原集成分支`codex/1707-complete-client`保留在`e7bc532c`，原main基线`143063a1`的清理后对应提交仍为当前main祖先。只有这两个本地分支和主工作树，无聊天工作树附件。origin为用户指定的`git@github.com:FreemanHsu/lrmm-web.git`，本次主线推送已授权；没有游戏服务发布。原资料`/Users/jun/Documents/lrmm`仅研究来源。阶段最新功能提交的原ID为`10fe400b`，清理后的对应ID见历史映射。
 
 2026-12-11 14:38:22 CST只读实核：自有gateway20031/SSH20030、启动记录T1774，加载`e4b5763a`；220后端、286缓存、56HTTP与磁盘/部署记录逐字一致，gateway/web/assets-manifest在该加载提交至功能HEAD无差异。网关仅127.0.0.1:18800，零已建立HTTP使用者、零地图连接。保留运行，不中断服务；command session69808只是当时工具记录，不可作为恢复依据。
 

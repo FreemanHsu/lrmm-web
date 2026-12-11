@@ -173,7 +173,7 @@ class OwnerSpeedEndObserverTests(unittest.TestCase):
             self.assertEqual(self.s, original)
 
     def test_default_and_resync_main_ast_unchanged(self):
-        old = ast.parse(subprocess.check_output(['git','show','0ab15d0a:tests/browser/observe_owned_session.py'],cwd=d.ROOT,text=True))
+        old = ast.parse(subprocess.check_output(['git','show','0ab15d0a1fd397ff57100599a15e64addb4aff88:tests/browser/observe_owned_session.py'],cwd=d.ROOT,text=True))
         new = ast.parse(Path(d.__file__).read_text())
         old_main = next(n for n in old.body if isinstance(n,ast.FunctionDef) and n.name=='main')
         new_main = next(n for n in new.body if isinstance(n,ast.FunctionDef) and n.name=='main')

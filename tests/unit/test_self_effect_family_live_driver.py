@@ -225,7 +225,7 @@ class ExistingFamilyTests(unittest.TestCase):
     def test_original_functions_ast_preserved(self):
         import ast
         import subprocess
-        old=ast.parse(subprocess.check_output(['git','show','73e87ed:tests/browser/test_self_effect_family_live.py'],cwd=ROOT,text=True))
+        old=ast.parse(subprocess.check_output(['git','show','73e87ed33962b86ad859ced6a8bd992182de8db2:tests/browser/test_self_effect_family_live.py'],cwd=ROOT,text=True))
         new=ast.parse((ROOT/'tests/browser/test_self_effect_family_live.py').read_text())
         functions={n.name:ast.dump(n,include_attributes=False) for n in new.body if isinstance(n,ast.FunctionDef)}
         for node in old.body:

@@ -121,3 +121,13 @@ web/*
 !web/member-marquee.js
 
 !web/battle-feedback.js
+
+# Historical screenshots and bulk execution archives live in independent backups.
+/docs/evidence/**/*.png
+/docs/evidence/**/*.tar.gz
+!/docs/evidence/t1201-acquisition-actual01/execution-sources.tar.gz
+!/docs/evidence/t1201-prepared-actual01/execution-sources.tar.gz
+!/docs/evidence/t1670-map023-approach/execution-sources.tar.gz
+!/docs/evidence/t1726-three-cycle-map023-growth/execution-sources.tar.gz
+!/docs/evidence/t1752-three-cycle-growth/execution-sources.tar.gz
+!/docs/evidence/t1758-level21-save-recall/execution-sources.tar.gz

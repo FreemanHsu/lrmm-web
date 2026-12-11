@@ -119,7 +119,7 @@ def synthetic_fresh_active(before):
 
 class GrowthTests(unittest.TestCase):
     def test_default_original_ast_is_unchanged(self):
-        old=subprocess.check_output(['git','show','a19f02cc:tests/browser/test_pet_leaf_collection_live.py'],cwd=ROOT,text=True)
+        old=subprocess.check_output(['git','show','a19f02cc8ca1a145d7e8a224cd7dd5a1c7646641:tests/browser/test_pet_leaf_collection_live.py'],cwd=ROOT,text=True)
         now=(ROOT/'tests/browser/test_pet_leaf_collection_live.py').read_text()
         original=[n for n in ast.parse(old).body if isinstance(n,(ast.FunctionDef,ast.ClassDef))]
         current={n.name:n for n in ast.parse(now).body if isinstance(n,(ast.FunctionDef,ast.ClassDef))}

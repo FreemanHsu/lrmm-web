@@ -171,7 +171,7 @@ class OwnerSpeedLiveTests(unittest.TestCase):
             with self.assertRaises(AssertionError):d.speed_arguments(bad)
 
     def test_old_modes_ast_unchanged_and_bounded_flow(self):
-        old=ast.parse(subprocess.check_output(['git','show','1142355d:tests/browser/test_self_effect_family_live.py'],cwd=d.ROOT,text=True))
+        old=ast.parse(subprocess.check_output(['git','show','1142355d188f114bcdf7566a4fd5b9e6de0b07aa:tests/browser/test_self_effect_family_live.py'],cwd=d.ROOT,text=True))
         new=ast.parse(Path(d.__file__).read_text()); funcs={n.name:n for n in new.body if isinstance(n,ast.FunctionDef)}
         for node in old.body:
             if isinstance(node,ast.FunctionDef):self.assertEqual(ast.dump(node),ast.dump(funcs[node.name]),node.name)

@@ -6,6 +6,12 @@
 
 [当前任务与运行状态](docs/CURRENT.md) · [功能矩阵](docs/FEATURES.md) · [历史进展](docs/PROGRESS.md) · [架构与目录](docs/ARCHITECTURE.md) · [协议与复现](docs/VALIDATION.md) · [仓库迁移记录](docs/MIGRATION.md)
 
+## GitHub 仓库与历史证据
+
+主线为 `main`。历史截图和大部分执行归档已从上传历史剔除；保留六份默认回归依赖归档、源码、JSON报告、原包记录及摘要，不使用 Git LFS。原始完整历史与归档在本机保全，见[清理范围与恢复说明](docs/repository/GITHUB-PUBLISH.md)。
+
+部分历史测试使用旧提交号；`scripts/test.sh` 会先安装缺失旧提交的本地只读源码查询别名。单独运行这些测试前可执行 `python3 tools/restore_history_aliases.py --install`。已有原提交的本地仓库不会被替换。
+
 ## 本机启动
 
 本机已有 `config.local.json` 和 `web/` 资源缓存，可直接：

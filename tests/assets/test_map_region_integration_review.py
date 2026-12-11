@@ -231,7 +231,7 @@ class RegionIntegrationReview(unittest.TestCase):
                     build_world.build('176', output_dir=OUT/'rejected', **args)
         # Compare all five default outputs with the pre-T322 builder, not a copied expected function.
         baseline = types.ModuleType('_t325_pre_region_builder')
-        source = subprocess.run(['git', 'show', '6b0f2e1:tools/build_world.py'], cwd=REPO,
+        source = subprocess.run(['git', 'show', '6b0f2e132cb4a53a8b49282a66161a64aef0cc4a:tools/build_world.py'], cwd=REPO,
                                 check=True, capture_output=True, text=True).stdout
         exec(compile(source, 'baseline_build_world.py', 'exec'), baseline.__dict__)
         original_read = Path.read_bytes
