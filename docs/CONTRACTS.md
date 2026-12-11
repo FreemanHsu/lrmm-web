@@ -1,3 +1,7 @@
+# T1778 未发送召回前像刷新（当前有效补充）
+
+`fireball_growth_once.recheck_unsent_recall(owned,current,body,dispatch=False)`仅可在root已经核租约、源、时限与scope之后、尚未ARM/UI动作时使用。只接受recall_only同一源的单调BD，并沿现full-assets/motion原包回调证明。成功记录后抛`UnsentRecallSourceChanged`，原pet_action最多三次完整正常UI准备；dispatch或任何已发送/不确定请求均不刷新。覆盖T1705“所有后续竞态都直接停止”中的这一已证未发送自然回复窄例外，不放宽其余严格源/HTTP/健康守卫。见[tasks/T1778](tasks/T1778-unsent-recall-refresh.md)。
+
 # T1773 升级通知与仅召回范围（当前有效）
 
 `player_growth.level_alarm`接受原4B BA/source0..3，其中0..2为宠槽、u16为主人ID，3为主人域；仅采集/原包完整性验证，不增加任何资产或表现支持声明。旧`player_level_alarm`保持仅3。T1755仅BA03采集范围由本补充覆盖，原961/986缺包不回填。`recall_only`普通208活动0等级上限仅从21扩到22，所有真实字段/生命/非战斗/保存守卫保持；不改变成长健康门。见[tasks/T1773](tasks/T1773-level-alarm-recall22.md)。

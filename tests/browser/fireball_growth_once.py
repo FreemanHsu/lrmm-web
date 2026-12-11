@@ -14,6 +14,53 @@ SUMMON='/api/pets/summon'
 ATTACK='/api/attack'
 RECALL='/api/pets/recall'
 
+
+class UnsentRecallSourceChanged(AssertionError):
+    """Root proved a natural BD update before arming or invoking the UI action."""
+
+
+def recheck_unsent_recall(owned, current, body, *, dispatch=False):
+    """Optional root ARM hook for recall-only. Never call from dispatch.
+
+    The root must first enforce its lease, source, time and operation scope.
+    A changed source is eligible only after the existing complete raw/assets/
+    motion ledger accepts it. This exception does not authorize a new HTTP.
+    """
+    if dispatch or not owned.growth.recall_only:
+        return
+    previous=owned.growth.previous
+    source=current['world']['pets'].get('0:0')
+    if strict_equal(body.get('expected_source'),source):
+        return
+    require(owned.armed is None and not owned.report['errors']
+            and not any(q['path']==RECALL for q in owned.report['requests'])
+            and not owned.report.get('dispatch_business'),
+            'Source refresh requires no armed, attempted or dispatched recall')
+    old=previous['world']['pets']['0:0']
+    require(strict_equal(body,dict(epoch=previous['epoch'],active_slot=0,expected_source=old)),
+            'Source refresh requires the last fully accepted recall intent')
+    context(current,previous,map_id='023')
+    require(_recall_source(old) and _recall_source(source), 'Living current recall source required')
+    require(old.get('provenance')in ('packet','stat_delta') and source.get('provenance')=='stat_delta',
+            'Source refresh requires the original lifecycle BD provenance')
+    excluded={'hp','stats','projection_revision','provenance'}
+    require(strict_equal({k:v for k,v in old.items()if k not in excluded},
+                         {k:v for k,v in source.items()if k not in excluded}),
+            'Source refresh cannot change pet identity or other fields')
+    require(strict_equal(old['stats'][:10]+old['stats'][12:],source['stats'][:10]+source['stats'][12:])
+            and all(a<=b for a,b in zip(old['stats'][10:12],source['stats'][10:12]))
+            and old['stats'][10:12]!=source['stats'][10:12]
+            and type(old['projection_revision'])is int and type(source['projection_revision'])is int
+            and source['projection_revision']>old['projection_revision'],
+            'Only monotone HP/MP with a new projection can refresh')
+    proof=owned.hooks.check('recall_eligibility',current,current)
+    require(proof.get('full_assets_verified')is True and proof.get('motion',{}).get('full_motion_verified')is True,
+            'Source refresh requires full current raw assets and motion proof')
+    owned.report.setdefault('unsent_recall_source_refreshes',[]).append(
+        dict(before=deepcopy(previous),current=deepcopy(current),body=deepcopy(body),proof=deepcopy(proof)))
+    owned.save()
+    raise UnsentRecallSourceChanged('Natural BD source changed before ARM; no UI action or HTTP invoked')
+
 CANDIDATE="key=>{const w=window.worldPreview,l=w.live,c=w.memberContext(),selection=window.memberSelectionUI.snapshot(),bytes=Uint8Array.from(atob(w.liveWorld.map_collision.metadata_b64),c=>c.charCodeAt(0));if(bytes.length!==131072||!c.ready)return {candidates:[]};const dv=new DataView(bytes.buffer),inside=p=>p.x>=0&&p.y>=0&&p.x<256&&p.y<256&&dv.getUint16(2*(p.x*256+p.y),true)<100,a=w.sim.pets.find(a=>a.serverSlot===1),motion=l.motion.get(1);if(!a||!motion||a.generation!==motion.generation||selection.mode!=='single'||JSON.stringify(selection.actors)!==JSON.stringify([{slot:1,generation:a.generation}]))return {selection,candidates:[]};\nconst entities=Object.values(w.liveWorld.entities).filter(e=>e.kind===4&&Number.isInteger(e.id)&&e.id>=0&&e.id<=1023&&e.key===`4:${e.id}`&&Number.isInteger(e.resource)&&e.resource>0&&Number.isInteger(e.entry_generation)&&e.entry_generation>0&&e.hp>0&&e.status!==1&&e.cell&&(!key||e.key===key));\nconst candidates=entities.map(e=>{const goals=[e.cell,...(e.target?[e.target]:[])].map(p=>({x:p[0],y:p[1]})),distances=[Math.max(Math.abs(a.cell.x-e.cell[0]),Math.abs(a.cell.y-e.cell[1]))],paths=goals.flatMap(g=>[a.cell,{x:motion.cell[0],y:motion.cell[1]}].map(start=>w.nav.findNative(start,g,1)));return {entity:e,distances,paths};}).filter(e=>e.distances.every(d=>d<=24)&&e.paths.every(p=>p.status==='ok'&&p.path.length>0&&p.path.length<=25&&p.path.every(inside))).sort((a,b)=>a.distances[0]-b.distances[0]||a.entity.id-b.entity.id);return {selection,actors:[{slot:1,generation:a.generation,cell:a.cell,action:a.action,route:a.route,segment:a.segment}],candidates};}"
 
 
@@ -195,7 +242,7 @@ def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_ind
                 record(kind+'_timeout',s);raise AssertionError('Pet result unknown; no retry')
             context(s,initial,map_id=map_id);p.wait_for_timeout(100)
 
-    def pet_action(kind,before):
+    def pet_action_attempt(kind,before):
         require(not recall_only or kind=='recall','Recall-only rejects non-recall action')
         # Preserve the original observation before UI work; never reuse it as
         # the request source after panel/select/preview may have received BD.
@@ -229,6 +276,24 @@ def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_ind
                 and strict_equal({k:v for k,v in body.items() if k!='request_id'},expected), 'One exact current pet HTTP200')
         result[kind]=dict(before=deepcopy(before),body=body,reply=deepcopy(reply));x.save()
         after=wait_operation(kind,body,before);result[kind]['after']=deepcopy(after);x.save();return after
+
+    def pet_action(kind,before):
+        for attempt in range(3):
+            count=len(x.report['requests'])
+            refreshes=len(x.report.get('unsent_recall_source_refreshes',[]))
+            try:
+                return pet_action_attempt(kind,before)
+            except UnsentRecallSourceChanged:
+                require(recall_only and kind=='recall' and x.armed is None
+                        and len(x.report['requests'])==count and not x.report['errors']
+                        and not x.report.get('dispatch_business') and 'recall'not in result,
+                        'Cannot refresh an armed, attempted or uncertain recall')
+                require(len(x.report.get('unsent_recall_source_refreshes',[]))==refreshes+1,
+                        'Only a recorded full root proof permits an unsent preparation')
+                require(attempt<2,'Natural BD source did not stabilize in three unsent preparations')
+                before=x.state()
+                # Rebuild from normal UI and a new complete proof; never change
+                # the recorded old body or reuse an operation ID.
 
     try:
         record('fresh',initial);checked('fresh',initial,initial)
