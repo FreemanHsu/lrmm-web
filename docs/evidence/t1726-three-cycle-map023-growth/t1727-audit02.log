@@ -1,0 +1,171 @@
+{
+  "status": "independent_actual946_three_cycle_growth_recall_verified",
+  "original_status": "observed_requires_root_review",
+  "source_member_count": 616,
+  "current_reducer_files_verified": 487,
+  "opaque_evidence_external_only": {
+    "var/t1683-growth01/execution-sources.tar.gz": "dc397d11ae6b045477e20e0cfbfc53cb749e62f38a8e8d67f4c04bbd52cdaf39",
+    "var/t1695-growth01/execution-sources.tar.gz": "85353a5b8a60607f728e8bef0665e8e5c0760c898435463937d1d5b1d5893c9a",
+    "var/t1699-growth01/execution-sources.tar.gz": "e585b76e3c6cca78cb7ba785a4ba25659b49b8c3a985fc039ed5fca83543c16e",
+    "var/t1703-growth01/execution-sources.tar.gz": "90e19f09683e54dceb0a055eaf286d220843329c84c4a55fa7ded92dce3dfc21",
+    "var/t1711-growth01/execution-sources.tar.gz": "d1774091bfa779e12ab2fbfc0906a1a0920020704a6625faa5275ce5e66bfcd3",
+    "var/t1718-growth01/execution-sources.tar.gz": "b7d3f9384cbcbbb48cf4b34f9e4711042345fe7297729b4c06e7de0944b8c6a4"
+  },
+  "raw_count": 600,
+  "logical_rows": 599,
+  "uncaptured_rx": {
+    "0xce": 1,
+    "0x65": 1
+  },
+  "raw_opcode_counts": {
+    "0x43": 1,
+    "0x44": 1,
+    "0x46": 1,
+    "0x4a": 1,
+    "0x53": 3,
+    "0x5f": 3,
+    "0x66": 1,
+    "0x67": 9,
+    "0x68": 1,
+    "0x6a": 12,
+    "0x6c": 26,
+    "0x6d": 30,
+    "0x6e": 3,
+    "0x70": 12,
+    "0x76": 6,
+    "0x78": 450,
+    "0x7b": 6,
+    "0x7c": 3,
+    "0x8e": 3,
+    "0x8f": 3,
+    "0xb6": 6,
+    "0xbc": 6,
+    "0xbd": 9,
+    "0xbe": 3
+  },
+  "fresh_mapping_equal": true,
+  "prior_epoch": 944,
+  "fresh_epoch": 946,
+  "strict_initial_raw67_hp": 177,
+  "root_route_proofs": 4,
+  "root_growth_proofs": 53,
+  "prewrite_proofs": 18,
+  "settlement_proofs": 3,
+  "actual_http_registrations": 9,
+  "actual_http_count": 12,
+  "heartbeat_none_sends": 3,
+  "moves": 0,
+  "summons": 3,
+  "attacks": 3,
+  "recalls": 3,
+  "cycle_count": 3,
+  "checkpoints": 2,
+  "shared_budgets": [
+    {
+      "cycle": 0,
+      "attacks": 1,
+      "settled": 1,
+      "moves": 0,
+      "pending": null,
+      "poisoned": false,
+      "request_floor": 2,
+      "registered": [
+        "attack",
+        "recall",
+        "summon"
+      ],
+      "wounded023_growth": true
+    },
+    {
+      "cycle": 1,
+      "attacks": 2,
+      "settled": 2,
+      "moves": 0,
+      "pending": null,
+      "poisoned": false,
+      "request_floor": 5,
+      "registered": [
+        "attack",
+        "recall",
+        "summon"
+      ],
+      "wounded023_growth": true
+    },
+    {
+      "cycle": 2,
+      "attacks": 3,
+      "settled": 3,
+      "moves": 0,
+      "pending": null,
+      "poisoned": false,
+      "request_floor": 8,
+      "registered": [
+        "attack",
+        "recall",
+        "summon"
+      ],
+      "wounded023_growth": true
+    }
+  ],
+  "owner_xp": [
+    68539,
+    72439
+  ],
+  "pet_xp": [
+    76369,
+    80269
+  ],
+  "gold": [
+    8746528,
+    9998491
+  ],
+  "pet_hp": [
+    177,
+    182
+  ],
+  "pet_mp": 58,
+  "display_damage_not_used_to_derive_hp": true,
+  "final_six_pockets": true,
+  "last_full_asset_motion_replayed": true,
+  "tail": [
+    {
+      "epoch": 946,
+      "received_ms": 2377683916.471833,
+      "data": "78e28002b18fb88df7804720"
+    },
+    {
+      "epoch": 946,
+      "received_ms": 2377684109.7515,
+      "data": "6a7e85a21800c7910b0000000000003900390004"
+    },
+    {
+      "epoch": 946,
+      "received_ms": 2377684979.719791,
+      "data": "6d3885"
+    },
+    {
+      "epoch": 946,
+      "received_ms": 2377685080.456375,
+      "data": "78e78002ab91ab96a5854720"
+    },
+    {
+      "epoch": 946,
+      "received_ms": 2377685236.399291,
+      "data": "6a7785a21800c7860b0000000000003f003f0003"
+    },
+    {
+      "epoch": 946,
+      "received_ms": 2377686066.540666,
+      "data": "6cdc80022000c478c479bd8847200b0000000000003700370002"
+    }
+  ],
+  "tail_owned_assets_changed": false,
+  "full_world_after_tail_verified": false,
+  "offline_epoch": 947,
+  "close_epoch": 946,
+  "normal_close_verified": true,
+  "elapsed_ms": 120183.3720831871,
+  "release_binding": "pending root record",
+  "persistence_scope": "strict944 to946 fresh only; latest946 end persistence untested",
+  "global_vital_rollback_resolved": false
+}
