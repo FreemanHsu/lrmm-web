@@ -4,7 +4,7 @@
 
 ## 当前现场与操作权
 
-当前无实服操作权持有者。T1703实际939已正常offline940/close939，root全615源、完整资产/运动/真实结算重放及fresh进程/缓存/HTTP/无使用者核对完成，租约`var/t1703-lease01.json`已released。当前活动208仍在场，召回未发；不得重发旧攻击或旧召回。下一步严格核新登录保存前像后，仅正常召回，不追加攻击。
+当前无实服操作权持有者。T1703实际939已正常offline940/close939，root全615源、完整资产/运动/真实结算重放及fresh进程/缓存/HTTP/无使用者核对完成，租约`var/t1703-lease01.json`已released。当前活动208仍在场，召回未发；不得重发旧攻击或旧召回。T1705 UI后完整前像修复已集成；T1708显式仅召回模块已集成，273相关unit通过，尚无新实际。下一步严格核新登录保存前像后，仅正常召回，不追加攻击。
 
 T1603当前自有网关66799、SSH66798、command session15310，仅127.0.0.1:18800和四本机转发。已加载e36b3e7f，220后端/286缓存/56HTTP逐字核同。启动验收offline909、world/latest空、pending空、零地图连接、last_close null，无新游戏POST。此前T1559的57417/57416经fresh身份/空闲/无使用者核对后正常退出并清转发，再核端口空闲后启动。记录见[evidence/t1603-local-deployment](evidence/t1603-local-deployment/ROOT-ACCEPTANCE.md)。旧907完整close是历史原证，不要求新runtime保留。
 

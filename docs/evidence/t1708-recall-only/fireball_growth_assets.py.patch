@@ -1,0 +1,67 @@
+--- a/tests/browser/fireball_growth_assets.py
++++ b/tests/browser/fireball_growth_assets.py
+@@ -197,23 +197,27 @@
+  return proof
+ 
+ class GrowthAssets:
+- def __init__(self,fresh,rows,events,*,entry_check,motion_check,prepared_active=False,map_id='003'):
++ def __init__(self,fresh,rows,events,*,entry_check,motion_check,prepared_active=False,map_id='003',recall_only=False):
+   require(callable(entry_check) and callable(motion_check),'Real entry and motion callbacks are mandatory')
++  require(type(recall_only)is bool and (not recall_only or prepared_active is True and map_id=='023'),'Recall-only requires prepared023')
++  self.recall_only=recall_only
+   self.map_id=growth.growth_map(map_id)
+   require(fresh['world']['map']==self.map_id and fresh['world']['player']['name']=='1707120702' and fresh['world']['player']['type']==0,'Only selected slot2 growth map')
+   require(type(prepared_active)is bool,'Explicit prepared_active boolean')
+-  require(self.map_id=='003' or not prepared_active,'Map023 starts from six pockets only')
++  require(recall_only or self.map_id=='003' or not prepared_active,'Map023 starts from six pockets only')
+   self.prepared_active=prepared_active
+   wanted={f'1:{i}'for i in range(6)}
+   if prepared_active:wanted.remove('1:1');wanted.add('0:0')
+   require(set(fresh['world']['pets'])==wanted,'Exact six-pet initial layout')
+   p=fresh['world']['pets']['0:0'if prepared_active else'1:1'];owner=fresh['world']['player']
+   if prepared_active:
+-   require(p['storage']==0 and p['slot']==0 and p['hp']==182 and p['stats'][11]==58 and p['stats_current']is True and type(p['generation'])is int and p['generation']>0,'Prepared current active208 HP182/MP58')
++   require(p['storage']==0 and p['slot']==0 and (type(p['hp'])is int and 180<=p['hp']<=182 if recall_only else p['hp']==182) and p['stats'][11]==58 and p['stats_current']is True and type(p['generation'])is int and p['generation']>0,'Prepared current active208 HP182/MP58')
+    require(fresh['pending']is None and not fresh['world']['combat']['target'] and not fresh['world']['pickup_pending'],'Peaceful prepared entry')
+   pet_level=(type(p['level'])is int and 20<=p['level']<=65535) if self.map_id=='023' else p['level']==20
+-  require((p['resource'],p['variant'])==(208,0) and pet_level and p['hp']==p['max_hp']>0 and p['stats'][11]==p['stats'][13],'Ordinary full208 source for selected map')
+-  if self.map_id=='023':
++  require((p['resource'],p['variant'])==(208,0) and pet_level and (0<p['hp']<=p['max_hp'] if recall_only else p['hp']==p['max_hp']>0) and p['stats'][11]==p['stats'][13],'Ordinary full208 source for selected map')
++  if recall_only:
++   require(type(p['level'])is int and p['level']==20 and type(p['stats'][11])is int and p['stats'][11]==58 and p['stats'][10]==p['hp'] and (owner['level'],fresh['world']['skill_points'])==(20,3),'Fixed living208 recall-only source and owner20/SP3')
++  elif self.map_id=='023':
+    require(type(owner['level'])is int and type(fresh['world']['skill_points'])is int and (owner['level'],fresh['world']['skill_points'])in((20,3),(21,4)),'Map023 owner20/SP3 or21/SP4')
+    require(p['storage']==1 and p['slot']==1 and p['stats_current']is True and type(p['generation'])is int and p['generation']>0,'Map023 current pocket1 source')
+   else:require(owner['level']==20 and fresh['world']['skill_points']==3,'Fresh owner20/SP3')
+@@ -247,7 +251,9 @@
+   require(owner['hp']==owner['max_hp']>0 and pet['hp']==pet['max_hp']>0 and pet['stats'][11]==pet['stats'][13],'Next round requires full owner HP and full pet HP/MP')
+   result=cls.__new__(cls)
+   result.map_id=previous.map_id
++  require(not previous.recall_only,'Recall-only cannot start another growth cycle')
+   result.prepared_active=False
++  result.recall_only=False
+   result.entry=dict(kind='same_entry_completed_checkpoint',new_entry_verified=False,
+    checkpoint_sha256=digest(fresh),previous_initial_sha256=digest(previous.initial),complete=deepcopy(complete))
+   result.motion_check=motion_check;result.initial=deepcopy(fresh);result.previous=deepcopy(fresh)
+@@ -319,10 +325,21 @@
+ 
+  def check(self,stage,before,after,body,rows,events,binding=None):
+   require(stage in STAGES,'Closed root hook stage')
++  require(not self.recall_only or stage in ('fresh','recall_eligibility','before_recall','recall_prewrite','recall','complete'),'Recall-only rejects non-recall stage')
+   require(not self.prepared_active or stage not in('before_summon','summon_prewrite','summon'),'Prepared active cannot summon')
+   self._context(before);self._context(after)
+   require(self.previous['bridge_ms']<=after['bridge_ms'],'Observation order')
+   raw,logical,es=self._raw(after,rows,events)
++  if self.recall_only:
++   vitals=list(self.initial['world']['pets']['0:0']['stats'])
++   for row in logical:
++    if row['received_ms']<=self.initial['bridge_ms']:continue
++    wire=bytes.fromhex(row['data'])
++    if wire[0] in (0xbc,0xbd,0xb6,0xb8) and len(wire)>1 and wire[1]==0:
++     require(wire[0]==0xbd and len(wire)==5 and wire[2] in (10,11),'Recall-only active208 changes require natural BD')
++     index=wire[2];value=int.from_bytes(wire[3:],'little')
++     require(vitals[index]<=value<=vitals[index+2],'Recall-only active208 vital decrease or overflow')
++     vitals[index]=value
+   summon,attack,recall=deepcopy(self.summon),deepcopy(self.attack),deepcopy(self.recall)
+   if stage=='fresh':require(equal(before,self.initial) and equal(after,self.initial),'Only original fresh hook')
+   attack_sent=self.attack_sent or stage in('attack_observation','settled')

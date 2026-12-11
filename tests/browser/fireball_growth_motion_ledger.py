@@ -18,14 +18,18 @@ def event_prefix(state,events):
     return deepcopy([e for e in events if e.get('epoch')==state['epoch'] and e.get('id',0)<=state['last_event_id']])
 
 class MotionLedger:
-    def __init__(self,fresh,rows,events,*,prepared_active=False,map_id='003'):
+    def __init__(self,fresh,rows,events,*,prepared_active=False,map_id='003',recall_only=False):
         require(type(prepared_active)is bool,"Explicit prepared_active boolean")
         require(type(map_id)is str and map_id in ('003','023'),'Explicit supported ledger map')
+        require(type(recall_only)is bool and (not recall_only or prepared_active is True and map_id=='023'),'Recall-only requires prepared023')
+        self.recall_only=recall_only
         self.map_id=map_id
         self.prepared_active=prepared_active
         if prepared_active:
             pets=fresh["world"]["pets"];p=pets.get("0:0",{})
-            require(set(pets)=={"0:0","1:0","1:2","1:3","1:4","1:5"} and p.get("resource")==208 and p.get("level")==20 and p.get("variant")==0 and p.get("hp")==182 and p.get("stats",[])[11:12]==[58],"Prepared six-pet active208 layout")
+            require(set(pets)=={"0:0","1:0","1:2","1:3","1:4","1:5"} and p.get("resource")==208 and p.get("level")==20 and p.get("variant")==0 and (type(p.get("hp"))is int and 180<=p["hp"]<=182 if recall_only else p.get("hp")==182) and p.get("stats",[])[11:12]==[58],"Prepared six-pet active208 layout")
+        if recall_only:
+            require(type(p.get('level'))is int and p['level']==20 and type(p['stats'][11])is int and p['stats'][11]==58 and p['stats'][10]==p['hp'] and p['storage']==0 and p['slot']==0,'Fixed living208 recall-only source')
         proof=motion.motion_proof(fresh,fresh,rows,events,phase='idle',map_id=self.map_id)
         self.initial=deepcopy(fresh)
         key=digest(fresh);self._nodes={key:deepcopy(fresh)};self._chain=[key];self._edges=[]
@@ -121,6 +125,7 @@ class MotionLedger:
         `before` must be latest fully checked dispatch boundary. Request shape
         and real reply are revalidated by original phase proof, not trusted here.
         """
+        require(not self.recall_only or phase=='recall','Recall-only rejects non-recall registration')
         require(phase in PATHS and phase not in self._registered,'One actual HTTP exchange per phase')
         require(not self.prepared_active or phase!='summon','Prepared active cannot register summon')
         require(type(http_status)is int and http_status==200,'Actual HTTP200 required')
@@ -138,6 +143,7 @@ class MotionLedger:
 
     def _stage(self,stage,body):
         require(stage in STAGES,'Closed growth callback stage')
+        require(not self.recall_only or stage in ('fresh','recall_eligibility','before_recall','recall_prewrite','recall','complete'),'Recall-only rejects non-recall stage')
         require(not self.prepared_active or stage not in('before_summon','summon_prewrite','summon'),'Prepared active cannot prove summon')
         if stage in ('fresh','before_summon','summon_prewrite'):
             require(not self._registered,'No repeated initial stage after actual write')

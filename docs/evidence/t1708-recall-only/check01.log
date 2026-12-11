@@ -1,0 +1,20 @@
+test_health_inventory_and_complete_without_recall_fail (__main__.Tests.test_health_inventory_and_complete_without_recall_fail) ... FAIL
+test_natural_BD_and_stale_body_rejected_no_mask (__main__.Tests.test_natural_BD_and_stale_body_rejected_no_mask) ... ok
+test_nonrecall_stages_register_and_actual_write_rejected (__main__.Tests.test_nonrecall_stages_register_and_actual_write_rejected) ... ok
+test_old_real_archives_default_replay (__main__.Tests.test_old_real_archives_default_replay) ... ok
+test_real_modules_flow_recall_only_without_candidate_or_summon (__main__.Tests.test_real_modules_flow_recall_only_without_candidate_or_summon) ... ok
+test_scope_closed_and_default_prepared023_still_rejected (__main__.Tests.test_scope_closed_and_default_prepared023_still_rejected) ... ok
+
+======================================================================
+FAIL: test_health_inventory_and_complete_without_recall_fail (__main__.Tests.test_health_inventory_and_complete_without_recall_fail)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1708/check.py", line 120, in test_health_inventory_and_complete_without_recall_fail
+    with self.assertRaises(AssertionError):assets.check('recall_eligibility',assets.initial,fixture.s,None,fixture.rows,fixture.events)
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: AssertionError not raised
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.319s
+
+FAILED (failures=1)
