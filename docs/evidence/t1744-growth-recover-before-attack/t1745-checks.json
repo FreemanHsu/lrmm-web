@@ -1,0 +1,295 @@
+{
+  "status": "finite_ast_checks_passed",
+  "synthetic_only": true,
+  "source_sha256": "47c6f8437ad3fa6c3dcfd2cc3e8a9a1ef7410ada05d1aa75eb7319905b5054de",
+  "helper_cases": {
+    "already_full": {
+      "value": true,
+      "error": null,
+      "result": {
+        "passive_recovery_observations": [
+          {
+            "state": {
+              "world": {
+                "pets": {
+                  "0:0": {
+                    "hp": 196,
+                    "max_hp": 196,
+                    "stats": [
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      196,
+                      60,
+                      196,
+                      60
+                    ]
+                  }
+                }
+              }
+            },
+            "elapsed_ms": 0
+          }
+        ],
+        "passive_recovery_status": "full_from_server"
+      },
+      "actions": [],
+      "checks": [
+        "recall_eligibility"
+      ],
+      "records": [
+        "passive_recovery"
+      ],
+      "http_count": 0,
+      "end": 0
+    },
+    "late_ready_no_attack": {
+      "value": false,
+      "error": null,
+      "result": {
+        "passive_recovery_observations": [
+          {
+            "state": {
+              "world": {
+                "pets": {
+                  "0:0": {
+                    "hp": 196,
+                    "max_hp": 196,
+                    "stats": [
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      196,
+                      60,
+                      196,
+                      60
+                    ]
+                  }
+                }
+              }
+            },
+            "elapsed_ms": 150001
+          }
+        ],
+        "passive_recovery_status": "deadline_without_attack"
+      },
+      "actions": [],
+      "checks": [
+        "recall_eligibility"
+      ],
+      "records": [
+        "passive_recovery"
+      ],
+      "http_count": 0,
+      "end": 150001
+    },
+    "exact_inclusive_limit": {
+      "value": true,
+      "error": null,
+      "result": {
+        "passive_recovery_observations": [
+          {
+            "state": {
+              "world": {
+                "pets": {
+                  "0:0": {
+                    "hp": 196,
+                    "max_hp": 196,
+                    "stats": [
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      196,
+                      60,
+                      196,
+                      60
+                    ]
+                  }
+                }
+              }
+            },
+            "elapsed_ms": 150000
+          }
+        ],
+        "passive_recovery_status": "full_from_server"
+      },
+      "actions": [],
+      "checks": [
+        "recall_eligibility"
+      ],
+      "records": [
+        "passive_recovery"
+      ],
+      "http_count": 0,
+      "end": 150000
+    },
+    "not_full_timeout": {
+      "value": false,
+      "error": null,
+      "result": {
+        "passive_recovery_observations": [
+          {
+            "state": {
+              "world": {
+                "pets": {
+                  "0:0": {
+                    "hp": 121,
+                    "max_hp": 196,
+                    "stats": [
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      121,
+                      60,
+                      196,
+                      60
+                    ]
+                  }
+                }
+              }
+            },
+            "elapsed_ms": 149500
+          }
+        ],
+        "passive_recovery_status": "deadline_without_attack"
+      },
+      "actions": [
+        [
+          "wait",
+          500
+        ]
+      ],
+      "checks": [
+        "recall_eligibility",
+        "recall_eligibility"
+      ],
+      "records": [
+        "passive_recovery",
+        "passive_recovery"
+      ],
+      "http_count": 0,
+      "end": 150000
+    },
+    "proof_error_propagates": {
+      "value": null,
+      "error": "synthetic full proof rejection",
+      "result": {},
+      "actions": [],
+      "checks": [
+        "recall_eligibility"
+      ],
+      "records": [
+        "passive_recovery"
+      ],
+      "http_count": 0,
+      "end": 0
+    },
+    "unexpected_request_rejected": {
+      "value": null,
+      "error": "Passive recovery must send zero HTTP intents",
+      "result": {},
+      "actions": [],
+      "checks": [
+        "recall_eligibility"
+      ],
+      "records": [
+        "passive_recovery"
+      ],
+      "http_count": 1,
+      "end": 0
+    },
+    "clock_regression": {
+      "value": null,
+      "error": "Passive recovery clock regressed",
+      "result": {},
+      "actions": [],
+      "checks": [
+        "recall_eligibility"
+      ],
+      "records": [
+        "passive_recovery"
+      ],
+      "http_count": 0,
+      "end": 9
+    },
+    "late_cycle_global_budget_boundary": {
+      "value": false,
+      "error": null,
+      "result": {
+        "passive_recovery_observations": [
+          {
+            "state": {
+              "world": {
+                "pets": {
+                  "0:0": {
+                    "hp": 196,
+                    "max_hp": 196,
+                    "stats": [
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      196,
+                      60,
+                      196,
+                      60
+                    ]
+                  }
+                }
+              }
+            },
+            "elapsed_ms": 150001
+          }
+        ],
+        "passive_recovery_status": "deadline_without_attack"
+      },
+      "actions": [],
+      "checks": [
+        "recall_eligibility"
+      ],
+      "records": [
+        "passive_recovery"
+      ],
+      "http_count": 0,
+      "end": 600001,
+      "existing_root_recall_gate": "Reserve final30seconds for normal cleanup"
+    }
+  },
+  "default_and_recall_only_branch_static_verified": true,
+  "exception_has_no_business_cleanup": true,
+  "late_cycle_budget_risk_reproduced": true
+}

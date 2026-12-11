@@ -1,0 +1,6 @@
+{
+  "status": "unchanged_after_removing_only_new_helper_and_its_two_callsite_changes",
+  "head": "7a32f5618c86fbb41fb256f2300ce17bafb58c4e",
+  "head_file_sha256": "7b62273ae3107e2457be403b805059a4bf90ca0a42f080ce8d097778e67c966f",
+  "reviewed_file_sha256": "47c6f8437ad3fa6c3dcfd2cc3e8a9a1ef7410ada05d1aa75eb7319905b5054de"
+}

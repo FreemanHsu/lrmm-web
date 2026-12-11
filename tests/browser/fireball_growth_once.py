@@ -85,6 +85,31 @@ def terminal(state,binding,*,map_id='003'):
     return 'dead' if target.get('status')==1 or target['hp']==0 else None
 
 
+def _recover_before_attack(x, hooks, summoned, checked, record, result):
+    """Read real snapshots only; the existing full prefix proof owns health safety.
+
+    A timeout skips the attack and returns to the normal recall path. Invalid
+    assets/history still raise, so healing cannot erase an earlier health stop.
+    """
+    started=hooks.clock();request_floor=len(x.report['requests']);previous=None
+    while True:
+        current=x.state();record('passive_recovery',current)
+        checked('recall_eligibility',summoned,current)
+        require(len(x.report['requests'])==request_floor,'Passive recovery must send zero HTTP intents')
+        elapsed=hooks.clock()-started
+        require(elapsed>=0,'Passive recovery clock regressed')
+        pet=current['world']['pets']['0:0'];vitals=pet['stats'][10:14]
+        if vitals!=previous:
+            result.setdefault('passive_recovery_observations',[]).append(dict(state=deepcopy(current),elapsed_ms=elapsed))
+            previous=deepcopy(vitals);x.save()
+        full=pet['hp']==pet['max_hp'] and vitals[1]==vitals[3]
+        if elapsed>150000 or not full and elapsed==150000:
+            result['passive_recovery_status']='deadline_without_attack';x.save();return False
+        if full:
+            result['passive_recovery_status']='full_from_server';x.save();return True
+        x.page.wait_for_timeout(min(1000,150000-elapsed))
+
+
 def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_index=None, checkpoint=False, map_id='003', recall_only=False, wounded023_growth=False):
     """hooks.check(stage,before,after,body), rows(s), events(s), settle(...), clock().
 
@@ -193,7 +218,8 @@ def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_ind
     try:
         record('fresh',initial);checked('fresh',initial,initial)
         summoned=initial if prepared_active else pet_action('summon',initial)
-        if not recall_only:
+        ready_for_attack=(not wounded023_growth or _recover_before_attack(x,hooks,summoned,checked,record,result))
+        if not recall_only and ready_for_attack:
             x.panel('battle')
             p.locator('#member-selection [aria-label="选择移动与普通攻击成员"] button').nth(2).click()
             # Entity snapshots arrive asynchronously after summon/entry. Observe only;

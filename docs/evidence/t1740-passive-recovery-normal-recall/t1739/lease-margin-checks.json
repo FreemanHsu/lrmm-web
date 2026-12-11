@@ -1,0 +1,27 @@
+{
+  "single_statement_only": true,
+  "source_sha256": "d58fbc04fd9f0b9dc52c27aac90c1dae9fa3359f22d4a164b2265a3738adfc28",
+  "old_reviewed_sha256": "d1bccfe06566a7ca5cabe985ac19b570a4a292f942b16531b5208f31f00b8353",
+  "still_disabled": true,
+  "cases": [
+    {
+      "remaining_seconds": 149.999,
+      "accepted": false,
+      "expected": false,
+      "synthetic": true
+    },
+    {
+      "remaining_seconds": 150,
+      "accepted": true,
+      "expected": true,
+      "synthetic": true
+    },
+    {
+      "remaining_seconds": 150.001,
+      "accepted": true,
+      "expected": true,
+      "synthetic": true
+    }
+  ],
+  "wrapper_imported": false
+}

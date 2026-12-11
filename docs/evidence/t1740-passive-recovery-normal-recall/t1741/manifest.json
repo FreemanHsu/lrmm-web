@@ -1,0 +1,16 @@
+{
+  "status": "frozen_finite_delivery",
+  "files": {
+    "var/t1741/REVIEW.md": "94d9f0f5eeae0b1e192c92bd60e5f21114a95fc54712d84007199cb91ca555b9",
+    "var/t1741/audit-before-tail-import-fix.py": "762e1459fe9f8bb67f218458d2d450c78949b19989a786cad6f6d672fc946dbd",
+    "var/t1741/audit.json": "d5d8ddc575e1a037fe7b91444575a37cdc6e18d7c4841a6f6ddddcdf9b011d15",
+    "var/t1741/audit.py": "95877f875316d710948faf4d01cdbeb4865a45952dca9270265fe84eb7ac1f6e",
+    "var/t1741/audit01.log": "0a6d93b54f61855925cf3801b9d95f549e186ca8930c6b42111910e565e46064",
+    "var/t1741/audit02.log": "89e4ae068320233eab3dabced044a6297647db2ba36c5828e330ccc80e8134f4",
+    "var/t1741/audit03.log": "467ec1c2f5ca8ba35a4d217d553ed656b68c2c6122842dc1335a4489f40e7db9",
+    "var/t1741/bind_release.py": "99efc715310045e9e66c381e435f202ef8ee03fc5fb1c0643a947290c6ba7936",
+    "var/t1741/release-binding.json": "23e0ff3fedb259719a9fa9df8448f350346bafe584d43619565657e7cf7f7baa",
+    "var/t1741/release-binding01.log": "23e0ff3fedb259719a9fa9df8448f350346bafe584d43619565657e7cf7f7baa",
+    "var/t1741/replayed.json": "6d18e190090f6e6c58b37ca13cabf7050dca0a517cd12892bf76cb3b5f60b5d4"
+  }
+}

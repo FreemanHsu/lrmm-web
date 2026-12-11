@@ -1,0 +1,250 @@
+{
+  "status": "independent_actual952_passive_recovery_and_recall_verified",
+  "original_status": "observed_requires_root_review",
+  "source_count": 642,
+  "all_disk_sources_same": true,
+  "opaque_external_only": {
+    "var/t1683-growth01/execution-sources.tar.gz": "dc397d11ae6b045477e20e0cfbfc53cb749e62f38a8e8d67f4c04bbd52cdaf39",
+    "var/t1695-growth01/execution-sources.tar.gz": "85353a5b8a60607f728e8bef0665e8e5c0760c898435463937d1d5b1d5893c9a",
+    "var/t1699-growth01/execution-sources.tar.gz": "e585b76e3c6cca78cb7ba785a4ba25659b49b8c3a985fc039ed5fca83543c16e",
+    "var/t1703-growth01/execution-sources.tar.gz": "90e19f09683e54dceb0a055eaf286d220843329c84c4a55fa7ded92dce3dfc21",
+    "var/t1711-growth01/execution-sources.tar.gz": "d1774091bfa779e12ab2fbfc0906a1a0920020704a6625faa5275ce5e66bfcd3",
+    "var/t1718-growth01/execution-sources.tar.gz": "b7d3f9384cbcbbb48cf4b34f9e4711042345fe7297729b4c06e7de0944b8c6a4",
+    "var/t1726-growth01/execution-sources.tar.gz": "f1f4dac72fd3c56a7fcc1f19dfd1e00ec29ab629128574a38891bd16da51f2e4",
+    "var/t1730-growth01/execution-sources.tar.gz": "8a5898751170d5bd4d9ec285531e31a6342ef14e81f8dba81fae5697d7b9e925",
+    "var/t1736-growth01/execution-sources.tar.gz": "04be2a288743e46e4b09631f064ea7775dbfd98221feba760b6abb9ec79eef1e"
+  },
+  "input_sha256": {
+    "var/t1740-growth01/report.json": "bb281a78cc8a84e943c0f91891e08e9a7bb4858b149e257d7185b8ab5fe0d034",
+    "var/t1740-growth01/packets.ndjson": "cd4f406329d8b686e03a0efe6753e72574b69aff796575b77086e2a6b2439870",
+    "var/t1740-growth01/execution-sources.tar.gz": "acae0184a3bfb67b258a92d64eedbf5732385567b7ea8bfc321e285b9aee4e4f",
+    "var/t1740-growth01/growth-safe-events.json": "9a49c8945b13082472481a20db497f225f674b9d99360155657a05253ca4c543",
+    "var/t1740/growth_root.py": "b4d90e165de6211ea0d2d2cdcbad2fd2b540f4df45786e3f093245da6503be98",
+    "var/t1740/root-check.json": "b7a3ca5e8636deb3b373b157054e553d1ff1b2bde388855e4be5a41acf609e88",
+    "var/t1738/reentry_assets.py": "2b9b3dafd137a104fd25bb2c0aa743223fa2b950a7fc37077ae8a057339dd81c",
+    "var/t1738/entry_after_fresh.py": "2d48988334555ebfb8939da42ce72c20db486bc5bed3bc205712be455b37ba67",
+    "var/t1740-lease01-active.json": "668d321f754531fc75369c73e73d1872f4c7cc9be77b753e686cec0979170bd4",
+    "var/t1740-runtime01.json": "0ea01e0dfbc7740cb11dbfff1d84e9b004b87116de1c564d2dfe98772cd50fde"
+  },
+  "raw_count": 252,
+  "logical_count": 251,
+  "rx_payload_gaps": {
+    "0xce": 1,
+    "0x65": 1
+  },
+  "heartbeat_none": 2,
+  "prior_epoch": 950,
+  "current_epoch": 952,
+  "initial_raw_active_stats": [
+    77,
+    19,
+    196,
+    60
+  ],
+  "fresh_active_stats": [
+    79,
+    21,
+    196,
+    60
+  ],
+  "passive_observations": [
+    {
+      "bridge_ms": 2380296190.380375,
+      "hp": 79,
+      "mp": 21,
+      "last_event_id": 5918,
+      "full_assets_verified": true
+    },
+    {
+      "bridge_ms": 2380298326.160583,
+      "hp": 81,
+      "mp": 23,
+      "last_event_id": 5930,
+      "full_assets_verified": true
+    },
+    {
+      "bridge_ms": 2380301565.354375,
+      "hp": 83,
+      "mp": 25,
+      "last_event_id": 5945,
+      "full_assets_verified": true
+    },
+    {
+      "bridge_ms": 2380303734.973833,
+      "hp": 85,
+      "mp": 27,
+      "last_event_id": 5951,
+      "full_assets_verified": true
+    },
+    {
+      "bridge_ms": 2380307046.900125,
+      "hp": 87,
+      "mp": 29,
+      "last_event_id": 5961,
+      "full_assets_verified": true
+    },
+    {
+      "bridge_ms": 2380310371.140458,
+      "hp": 89,
+      "mp": 31,
+      "last_event_id": 5970,
+      "full_assets_verified": true
+    },
+    {
+      "bridge_ms": 2380313602.7345,
+      "hp": 91,
+      "mp": 33,
+      "last_event_id": 5981,
+      "full_assets_verified": true
+    },
+    {
+      "bridge_ms": 2380315870.017,
+      "hp": 93,
+      "mp": 35,
+      "last_event_id": 5990,
+      "full_assets_verified": true
+    },
+    {
+      "bridge_ms": 2380319108.144041,
+      "hp": 95,
+      "mp": 37,
+      "last_event_id": 5999,
+      "full_assets_verified": true
+    },
+    {
+      "bridge_ms": 2380322422.390375,
+      "hp": 97,
+      "mp": 39,
+      "last_event_id": 6014,
+      "full_assets_verified": true
+    },
+    {
+      "bridge_ms": 2380324851.044125,
+      "hp": 99,
+      "mp": 41,
+      "last_event_id": 6022,
+      "full_assets_verified": true
+    },
+    {
+      "bridge_ms": 2380328185.286083,
+      "hp": 101,
+      "mp": 43,
+      "last_event_id": 6032,
+      "full_assets_verified": true
+    },
+    {
+      "bridge_ms": 2380331466.431291,
+      "hp": 103,
+      "mp": 45,
+      "last_event_id": 6042,
+      "full_assets_verified": true
+    },
+    {
+      "bridge_ms": 2380334721.379958,
+      "hp": 105,
+      "mp": 47,
+      "last_event_id": 6053,
+      "full_assets_verified": true
+    },
+    {
+      "bridge_ms": 2380337041.090541,
+      "hp": 107,
+      "mp": 49,
+      "last_event_id": 6061,
+      "full_assets_verified": true
+    },
+    {
+      "bridge_ms": 2380340302.800083,
+      "hp": 109,
+      "mp": 51,
+      "last_event_id": 6072,
+      "full_assets_verified": true
+    },
+    {
+      "bridge_ms": 2380343583.298541,
+      "hp": 111,
+      "mp": 53,
+      "last_event_id": 6081,
+      "full_assets_verified": true
+    },
+    {
+      "bridge_ms": 2380346829.902875,
+      "hp": 113,
+      "mp": 55,
+      "last_event_id": 6091,
+      "full_assets_verified": true
+    },
+    {
+      "bridge_ms": 2380349095.99725,
+      "hp": 115,
+      "mp": 57,
+      "last_event_id": 6098,
+      "full_assets_verified": true
+    },
+    {
+      "bridge_ms": 2380352403.828791,
+      "hp": 117,
+      "mp": 59,
+      "last_event_id": 6109,
+      "full_assets_verified": true
+    },
+    {
+      "bridge_ms": 2380355726.345166,
+      "hp": 119,
+      "mp": 60,
+      "last_event_id": 6118,
+      "full_assets_verified": true
+    }
+  ],
+  "passive_elapsed_ms": 59655.75316572189,
+  "full_assets_verified": true,
+  "root_asset_proofs": 2,
+  "root_growth_proofs": 7,
+  "prewrite_proofs": 2,
+  "http_registration": 1,
+  "canonical_pet_raw_sse": true,
+  "natural_bd_count": 43,
+  "journal_bound": true,
+  "authentication_manager_results": [
+    [
+      952,
+      1
+    ]
+  ],
+  "recall_equal_bc": {
+    "epoch": 952,
+    "received_ms": 2380359880.996583,
+    "data": "bc0000001d001100290032000500050005000f000d0079003c00c4003c0000"
+  },
+  "final_pocket208_stats": [
+    121,
+    60,
+    196,
+    60
+  ],
+  "owner_xp": "75039",
+  "owner_gold": 10925871,
+  "pet208_xp": "82869",
+  "http_paths": [
+    "/api/login",
+    "/api/characters/select",
+    "/api/pets/recall",
+    "/api/logout"
+  ],
+  "attacks": 0,
+  "summons": 0,
+  "moves": 0,
+  "recalls": 1,
+  "tail": [],
+  "tail_proof": [],
+  "tail_owned_changes": false,
+  "full_world_after_tail_verified": false,
+  "offline_epoch": 953,
+  "close_epoch": 952,
+  "normal_close_verified": true,
+  "root_release_pending": true,
+  "elapsed_ms": 77268.11254167557,
+  "persistence_scope": "strict950 to952 initial entry only; latest recalled pocket persistence pending",
+  "global_vital_rollback_resolved": false,
+  "old948_second_settlement_accepted": false
+}

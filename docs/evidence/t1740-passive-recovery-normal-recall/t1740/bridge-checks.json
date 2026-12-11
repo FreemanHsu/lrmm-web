@@ -1,0 +1,54 @@
+{
+  "actual950_observation": true,
+  "actual_future": false,
+  "cases": [
+    {
+      "name": "actual950_untrimmed_full_fresh75_17_to77_19",
+      "status": "accepted_actual950"
+    },
+    {
+      "name": "rawHP73_then_actualBD77_cannot_mask",
+      "status": "rejected",
+      "reason": "Full captured RX counts differ"
+    },
+    {
+      "name": "rawMP15_then_actualBD19_cannot_mask",
+      "status": "rejected",
+      "reason": "Full captured RX counts differ"
+    },
+    {
+      "name": "rawHP77_is_not_saved948_75",
+      "status": "rejected",
+      "reason": "Full captured RX counts differ"
+    },
+    {
+      "name": "BD_HP_decrease",
+      "status": "rejected",
+      "reason": "Full captured RX counts differ"
+    },
+    {
+      "name": "BD_MP_overflow",
+      "status": "rejected",
+      "reason": "Full captured RX counts differ"
+    },
+    {
+      "name": "BC_after67_not_naturalBD",
+      "status": "rejected",
+      "reason": "Full captured RX counts differ"
+    },
+    {
+      "name": "nonexcepted_origin95",
+      "status": "rejected",
+      "reason": "Full captured RX counts differ"
+    },
+    {
+      "name": "new_business_count",
+      "status": "rejected",
+      "reason": "Zero-business fresh only"
+    },
+    {
+      "name": "actual_full77_19_anchor_then_syntheticBD79",
+      "status": "synthetic_accepted"
+    }
+  ]
+}

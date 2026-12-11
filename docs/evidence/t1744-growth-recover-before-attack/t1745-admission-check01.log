@@ -1,0 +1,39 @@
+{
+  "status": "two_actual_admission_predicates_verified",
+  "synthetic_only": true,
+  "root_disabled_sha256": "ad34d4ac659df3af67c858302f8beaeaffefcbdce01ee5add1fd6e5f0850d11b",
+  "cases": [
+    {
+      "elapsed_ms": 359999,
+      "lease_remaining": 240,
+      "allows_summon": true,
+      "loop_stops": false
+    },
+    {
+      "elapsed_ms": 360000,
+      "lease_remaining": 240,
+      "allows_summon": false,
+      "loop_stops": true
+    },
+    {
+      "elapsed_ms": 359999,
+      "lease_remaining": 239.999,
+      "allows_summon": false,
+      "loop_stops": true
+    },
+    {
+      "elapsed_ms": 450000,
+      "lease_remaining": 300,
+      "allows_summon": false,
+      "loop_stops": true
+    },
+    {
+      "elapsed_ms": 0,
+      "lease_remaining": 240.001,
+      "allows_summon": true,
+      "loop_stops": false
+    }
+  ],
+  "same_gate_at_arm_and_dispatch": true,
+  "stop_before_empty_cycle_or_summon": true
+}

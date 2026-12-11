@@ -10,6 +10,8 @@ T1705召唤/召回完整source在正常panel/select/preview之后重新读取与
 
 T1734覆盖T1708/T1715仅召回入口的旧固定Lv20/HP180..182/MP58范围。`recall_only=True`仍仅与`prepared_active=True/map_id='023'`组合，主人20/SP3/fullHP；活动0普通208允许实际20..21级，14stats全部真整数、0<HP<=maxHP、0<=MP<=maxMP及完整五口袋。该范围只允许一次正常recall，零目标扫描/召唤/攻击；不能派生成长checkpoint。低生命不再套战斗半血门，但同entry只允许HP/MP单调BD，拒任何新增XP/B8/SP、ownerBC、真实owned伤害/死亡，后来恢复也不豁免。7B/7C/6E按实际kind+owner entity ID识别自有角色/宠物，不使用存储slot当战斗ID。T1715的confirmed召回区间内、53前唯一等值BC继续严格核全部14stats/synergy；其他完整资产/原包/SSE/运动/HTTP守卫不变。独立严格fresh桥必须先核新67原值，范围门不代替保存证明；默认003、prepared普通成长、wounded023成长健康史不变。历史T1711实际942召回证明逐值重放保持；本次21/75/17完整召回检查仍为合成，真实仅召回另验。见[T1734](tasks/T1734-living-recall-scope.md)。
 
+T1744收紧显式`wounded023_growth=True`的开战时机：既有正常召唤完成后，只读当前状态并逐次沿原完整资产/运动/健康历史证明，最多150秒等活动宠HP/MP回满；原raw才是回复来源，不发送治疗/攻击/移动。迟到满值不授权攻击；限时未满则跳过扫描与攻击，沿正常recall结束本轮，root停止后续轮次。验证异常直接原错误退出，不发业务补救。root新轮次在六口袋时及summon arm/dispatch均要求执行elapsed<360秒、真实租约余量>=240秒；原570秒业务门/600秒总门不放宽。默认003/普通023、recall_only保持。此为有限验收驱动的保守等待，不是游戏召回规则或生命问题修复；实服新流程待验。
+
 T1724 `wounded023_growth=False`覆盖此前“023初始/每轮宠必须满HP”的可选范围：只在显式023六口袋成长、非prepared/非recall_only时可设true；当前宠真整数HP必须高于原半血底线且不越max，主人满HP/宠满MP仍要求。from_checkpoint只能继承同模式，不重置600秒起点；原owner首伤/宠曾半血或死亡/未决的历史停止门不变，MotionLedger无需变化。只是已有验证健康边界的复用，不是新游戏规则。默认003/普通023与仅召回保持；严格新67保存比较不放宽。见[T1724](tasks/T1724-wounded023-growth.md)。
 
 # T1602 首次战后位置与已证经验桥
