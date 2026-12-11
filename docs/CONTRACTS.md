@@ -1,3 +1,7 @@
+# T1791 攻击前有限目标观察（当前有效补充）
+
+现有`fireball_growth_once.prepare_growth_attack`在原5秒/最多51次观察窗口内完成正常列表选择、当前身份、完整资产运动及最终native路径检查，期间仅使用recall_eligibility，不创建攻击预留。仅路径候选为空可继续当前窗口；最终候选身份变化、资产失败、意外HTTP/ARM仍停止。窗口内无目标返回None，原流程正常召回；只有返回已核候选后才建立唯一before_attack预留。已ARM/dispatch/HTTP后的原失败不重发规则保持，根写前与发送时路径守卫不变。见[tasks/T1791](tasks/T1791-unreserved-candidate-wait.md)。
+
 # T1786 已完成无战斗回复参考（当前有效补充）
 
 `CompletedGrowthReference(...,flow='recovery_only')`仅接受根审成功的一次正常summon/被动回复/recall及全部recovery-only前缀证明，保留六项归档绑定、原包尾、正常关闭与严格新66/六67保存规则。与growth/bounded_growth/recall_only显式区分，不授予新的业务权限。见[tasks/T1786](tasks/T1786-completed-recovery-reference.md)。

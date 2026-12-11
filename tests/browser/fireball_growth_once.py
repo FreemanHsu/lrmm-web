@@ -87,6 +87,63 @@ def candidate_for(map_id='003', *, max_distance=None):
     return candidate
 
 
+def prepare_growth_attack(x,hooks,summoned,initial,checked,record,result,candidate,*,map_id):
+    """Observe/select within the existing five seconds; never reserve or send.
+
+    A moving monster can leave the native-path predicate while the normal UI
+    selection and full snapshot checks run. Reobserve it before creating the
+    single attack reservation. ARM/dispatch still perform their own checks.
+    """
+    p=x.page;deadline=hooks.clock()+5000;floor=len(x.report['requests'])
+    for poll in range(51):
+        if poll and hooks.clock()>=deadline:break
+        state=x.state();record('candidate_wait',state)
+        checked('recall_eligibility',summoned,state)
+        require(len(x.report['requests'])==floor,'Candidate observation must send zero HTTP intents')
+        diagnostic=p.evaluate(candidate,None)
+        result.setdefault('candidate_wait',[]).append(dict(poll=poll,state=deepcopy(state),
+            diagnostic=deepcopy(diagnostic),observed_ms=hooks.clock()))
+        result['candidate_geometry']=deepcopy(diagnostic);x.save()
+        require(len(x.report['requests'])==floor,'Candidate geometry must send zero HTTP intents')
+        require(all(not a['action'] and not a['route'] and a['segment'] is None for a in diagnostic.get('actors',[])),
+                'Selected active0 must be locally idle before candidate selection')
+        if hooks.clock()>=deadline:
+            result['candidate_wait_expired']=True;x.save();break
+        if diagnostic.get('candidates'):
+            target=deepcopy(diagnostic['candidates'][0]['entity'])
+            p.locator('#monster-list').select_option(target['key'])
+            before=x.state();context(before,initial,map_id=map_id)
+            binding=current_target(before,target['key'],map_id=map_id)
+            require(all(strict_equal(binding['entity'][k],target[k]) for k in ('resource','entry_generation')),
+                    'Candidate identity changed before attack')
+            require(before['world']['pets']['0:0']['resource']==208
+                    and before['world']['pets']['0:0']['generation']==summoned['world']['pets']['0:0']['generation'],
+                    'Current summoned208 generation required')
+            body=dict(epoch=before['epoch'],target=target['key'],expected_target={k:target[k] for k in ('resource','entry_generation')},
+                actor=0,generation=before['world']['pets']['0:0']['generation'])
+            record('candidate_selected',before);checked('recall_eligibility',summoned,before)
+            diagnostic=p.evaluate(candidate,target['key'])
+            result.setdefault('candidate_rechecks',[]).append(dict(poll=poll,state=deepcopy(before),
+                target=deepcopy(target),diagnostic=deepcopy(diagnostic),observed_ms=hooks.clock()))
+            x.save()
+            require(len(x.report['requests'])==floor and not getattr(x,'armed',None),
+                    'Unreserved candidate recheck must send no HTTP or arm an intent')
+            candidates=diagnostic.get('candidates',[])
+            require(type(candidates)is list and len(candidates)<=1,'Selected candidate predicate must be unique')
+            if hooks.clock()>=deadline:
+                result['candidate_wait_expired']=True;x.save();break
+            if candidates:
+                require(all(strict_equal(candidates[0]['entity'][k],target[k]) for k in ('key','resource','entry_generation')),
+                        'Selected native-path identity changed')
+                require(all(not a['action'] and not a['route'] and a['segment'] is None for a in diagnostic.get('actors',[])),
+                        'Selected active0 must remain locally idle')
+                return before,body,binding,diagnostic
+        remaining=deadline-hooks.clock()
+        if remaining<=0:break
+        p.wait_for_timeout(min(100,remaining))
+    return None
+
+
 def context(s, initial, *, map_id='003'):
     require(type(map_id)is str and map_id in ('003','023'),'Explicit supported growth map')
     require(type(s['epoch']) is int and s['epoch']==initial['epoch']
@@ -308,41 +365,10 @@ def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_ind
         if not recall_only and not recovery_only and ready_for_attack:
             x.panel('battle')
             p.locator('#member-selection [aria-label="选择移动与普通攻击成员"] button').nth(2).click()
-            # Entity snapshots arrive asynchronously after summon/entry. Observe only;
-            # each unsent candidate poll still proves the complete asset/motion prefix.
-            candidate_deadline=hooks.clock()+5000;candidate_request_floor=len(x.report['requests'])
-            for candidate_poll in range(51):
-                if candidate_poll and hooks.clock()>=candidate_deadline:break
-                candidate_state=x.state();record('candidate_wait',candidate_state)
-                checked('recall_eligibility',summoned,candidate_state)
-                require(len(x.report['requests'])==candidate_request_floor,'Candidate observation must send zero HTTP intents')
-                diagnostic=p.evaluate(candidate,None)
-                result.setdefault('candidate_wait',[]).append(dict(poll=candidate_poll,state=deepcopy(candidate_state),
-                    diagnostic=deepcopy(diagnostic),observed_ms=hooks.clock()))
-                result['candidate_geometry']=deepcopy(diagnostic);x.save()
-                require(len(x.report['requests'])==candidate_request_floor,'Candidate geometry must send zero HTTP intents')
-                require(all(not a['action'] and not a['route'] and a['segment'] is None for a in diagnostic.get('actors',[])),
-                        'Selected active0 must be locally idle before candidate selection')
-                if hooks.clock()>=candidate_deadline:
-                    # Retain the real late observation but do not spend an attack on it.
-                    diagnostic=dict(diagnostic,candidates=[]);result['candidate_wait_expired']=True;x.save();break
-                if diagnostic.get('candidates'):break
-                p.wait_for_timeout(min(100,candidate_deadline-hooks.clock()))
-            if diagnostic.get('candidates'):
-                target=deepcopy(diagnostic['candidates'][0]['entity'])
-                p.locator('#monster-list').select_option(target['key'])
-                before=x.state();context(before,initial,map_id=map_id)
-                binding=current_target(before,target['key'],map_id=map_id)
-                require(all(strict_equal(binding['entity'][k],target[k]) for k in ('resource','entry_generation')),
-                        'Candidate identity changed before attack')
-                require(before['world']['pets']['0:0']['resource']==208
-                        and before['world']['pets']['0:0']['generation']==summoned['world']['pets']['0:0']['generation'],
-                        'Current summoned208 generation required')
-                body=dict(epoch=before['epoch'],target=target['key'],expected_target={k:target[k] for k in ('resource','entry_generation')},
-                    actor=0,generation=before['world']['pets']['0:0']['generation'])
+            prepared=prepare_growth_attack(x,hooks,summoned,initial,checked,record,result,candidate,map_id=map_id)
+            if prepared is not None:
+                before,body,binding,diagnostic=prepared
                 record('before_attack',before);checked('before_attack',before,before,body)
-                diagnostic=p.evaluate(candidate,target['key'])
-                require(len(diagnostic['candidates'])==1,'Current local/reported C/T native paths required')
                 result['attack']=dict(before=deepcopy(before),body=deepcopy(body),binding=deepcopy(binding),geometry=deepcopy(diagnostic))
                 x.save();count=len(x.report['requests']);reply=x.click('#battle-attack',ATTACK,body)
                 require(len(x.report['requests'])==count+1 and x.report['requests'][-1]['path']==ATTACK

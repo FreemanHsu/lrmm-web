@@ -1,0 +1,21 @@
+{
+  "files": {
+    "report": "docs/evidence/t1789-saved-growth-normal-recall/report.json.gz",
+    "raw": "docs/evidence/t1789-saved-growth-normal-recall/packets.ndjson",
+    "archive": "docs/evidence/t1789-saved-growth-normal-recall/execution-sources.tar.gz",
+    "audit": "docs/evidence/t1789-saved-growth-normal-recall/t1789/root-audit.json",
+    "replay": "docs/evidence/t1789-saved-growth-normal-recall/t1789/root-replay/replayed.json.gz",
+    "lease": "docs/evidence/t1789-saved-growth-normal-recall/lease-released.json"
+  },
+  "pins": {
+    "docs/evidence/t1789-saved-growth-normal-recall/report.json.gz": "e1ec442c97e2da649170d6d098019509b7198873dcf1f7f67031314b3162ed5d",
+    "docs/evidence/t1789-saved-growth-normal-recall/packets.ndjson": "e19d6690e4d5a872756fe3abd671c7f1dcff9d4387c5cf3fed9aedc5fe9051ca",
+    "docs/evidence/t1789-saved-growth-normal-recall/execution-sources.tar.gz": "e7d29893838cf69bef44efb0bc4c5dee10a030ca48785b1045715e3fd86fc4be",
+    "docs/evidence/t1789-saved-growth-normal-recall/t1789/root-audit.json": "c8e5655d2dcb57b5eb91f8ec0d1de685695fb1b3f660fb6f3bae734616ea6b6f",
+    "docs/evidence/t1789-saved-growth-normal-recall/t1789/root-replay/replayed.json.gz": "fc493035412a21a2835df3777303aa5374759ab5e43241c76ca173726427589b",
+    "docs/evidence/t1789-saved-growth-normal-recall/lease-released.json": "484252f37a7b50e860306c1d134105fcec32f31b91398b6f373264ef579ca541"
+  },
+  "audit_status": "root_actual999_strict_save_and_normal_recall_verified",
+  "online_epoch": 999,
+  "offline_epoch": 1000
+}
