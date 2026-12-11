@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1733/check.py", line 37, in <module>
+    assert (final['level'],final['experience'],final['stats'][10:14])==(21,82869,[75,17,196,60])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

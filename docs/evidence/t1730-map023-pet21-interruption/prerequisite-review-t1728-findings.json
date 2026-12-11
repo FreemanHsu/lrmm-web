@@ -1,0 +1,836 @@
+{
+  "original_static_windows_verified": 8,
+  "historical_real_b8": [
+    {
+      "archive": "docs/evidence/t1019-actual02",
+      "packet": {
+        "epoch": 669,
+        "received_ms": 2252332897.261333,
+        "data": "b800110000002178000000000000a89b000000000000000019000d0025002a000400040004000c0009008f0034008f003400"
+      },
+      "decoded": {
+        "opcode": 184,
+        "active_slot": 0,
+        "kind": "level",
+        "level": 17,
+        "reserved_hex": "0000",
+        "base_experience": 30753,
+        "next_experience": 39848,
+        "stats": [
+          0,
+          25,
+          13,
+          37,
+          42,
+          4,
+          4,
+          4,
+          12,
+          9,
+          143,
+          52,
+          143,
+          52
+        ]
+      },
+      "observed": {
+        "level": [
+          16,
+          17
+        ],
+        "mp": [
+          50,
+          52
+        ],
+        "maxmp": [
+          50,
+          52
+        ],
+        "hp": 143,
+        "maxhp": 143,
+        "next_experience": "39848"
+      }
+    },
+    {
+      "archive": "docs/evidence/t1019-actual06",
+      "packet": {
+        "epoch": 679,
+        "received_ms": 2254697969.970708,
+        "data": "b80012000000a89b00000000000063c800000000000000001a000e0026002c000400040005000f000a009b0036009b003600"
+      },
+      "decoded": {
+        "opcode": 184,
+        "active_slot": 0,
+        "kind": "level",
+        "level": 18,
+        "reserved_hex": "0000",
+        "base_experience": 39848,
+        "next_experience": 51299,
+        "stats": [
+          0,
+          26,
+          14,
+          38,
+          44,
+          4,
+          4,
+          5,
+          15,
+          10,
+          155,
+          54,
+          155,
+          54
+        ]
+      },
+      "observed": {
+        "level": [
+          17,
+          18
+        ],
+        "mp": [
+          52,
+          54
+        ],
+        "maxmp": [
+          52,
+          54
+        ],
+        "hp": 155,
+        "maxhp": 155,
+        "next_experience": "51299"
+      }
+    },
+    {
+      "archive": "docs/evidence/t1019-actual08",
+      "packet": {
+        "epoch": 685,
+        "received_ms": 2255017648.135916,
+        "data": "b8001300000063c800000000000070fe00000000000000001b000f0027002e000400040005000f000b00a8003800a8003800"
+      },
+      "decoded": {
+        "opcode": 184,
+        "active_slot": 0,
+        "kind": "level",
+        "level": 19,
+        "reserved_hex": "0000",
+        "base_experience": 51299,
+        "next_experience": 65136,
+        "stats": [
+          0,
+          27,
+          15,
+          39,
+          46,
+          4,
+          4,
+          5,
+          15,
+          11,
+          168,
+          56,
+          168,
+          56
+        ]
+      },
+      "observed": {
+        "level": [
+          18,
+          19
+        ],
+        "mp": [
+          54,
+          56
+        ],
+        "maxmp": [
+          54,
+          56
+        ],
+        "hp": 168,
+        "maxhp": 168,
+        "next_experience": "65136"
+      }
+    },
+    {
+      "archive": "docs/evidence/t1019-actual10",
+      "packet": {
+        "epoch": 692,
+        "received_ms": 2255427898.674791,
+        "data": "b8001400000070fe000000000000573f01000000000000001c001000280030000400040005000f000c00b6003a00b6003a00"
+      },
+      "decoded": {
+        "opcode": 184,
+        "active_slot": 0,
+        "kind": "level",
+        "level": 20,
+        "reserved_hex": "0000",
+        "base_experience": 65136,
+        "next_experience": 81751,
+        "stats": [
+          0,
+          28,
+          16,
+          40,
+          48,
+          4,
+          4,
+          5,
+          15,
+          12,
+          182,
+          58,
+          182,
+          58
+        ]
+      },
+      "observed": {
+        "level": [
+          19,
+          20
+        ],
+        "mp": [
+          56,
+          58
+        ],
+        "maxmp": [
+          56,
+          58
+        ],
+        "hp": 182,
+        "maxhp": 182,
+        "next_experience": "81751"
+      }
+    }
+  ],
+  "actual692_full_raw_sse_replayed": true,
+  "raw_proof": {
+    "ledger": [
+      {
+        "event_id": 4585,
+        "received_ms": 2255398610.355541,
+        "opcode": 103,
+        "data": "6701000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000"
+      },
+      {
+        "event_id": 4586,
+        "received_ms": 2255398611.434,
+        "opcode": 103,
+        "data": "670101d000b1e4d2ecb0eeb5cf0000000000000000000000000000000000000000002900130035ec00000000000063c800000000000070fe0000000000000300001b000f0027002e000400040005000f000b00a8003800a80038000400d2dab3b0000000000000000000000000000000000000000000000000"
+      },
+      {
+        "event_id": 4587,
+        "received_ms": 2255398612.362,
+        "opcode": 103,
+        "data": "670102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000"
+      },
+      {
+        "event_id": 4588,
+        "received_ms": 2255398613.391666,
+        "opcode": 103,
+        "data": "6701035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000100003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000"
+      },
+      {
+        "event_id": 4589,
+        "received_ms": 2255398614.379458,
+        "opcode": 103,
+        "data": "6701044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000100003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000"
+      },
+      {
+        "event_id": 4590,
+        "received_ms": 2255398615.602333,
+        "opcode": 103,
+        "data": "6701051601cde7c6a4c7f200000000000000000000000000000000000000000100003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000"
+      },
+      {
+        "event_id": 4619,
+        "received_ms": 2255400125.398791,
+        "opcode": 143,
+        "data": "8f0100"
+      },
+      {
+        "event_id": 4620,
+        "received_ms": 2255400142.088291,
+        "opcode": 188,
+        "data": "bc0000001b000f0027002e000400040005000f000b00a8003800a800380000"
+      },
+      {
+        "event_id": 4639,
+        "received_ms": 2255405866.13325,
+        "opcode": 123,
+        "data": "7ba5100126000800"
+      },
+      {
+        "event_id": 4649,
+        "received_ms": 2255407196.006541,
+        "opcode": 189,
+        "data": "bd000aa300"
+      },
+      {
+        "event_id": 4650,
+        "received_ms": 2255407197.647791,
+        "opcode": 124,
+        "data": "7ca58016000104000100"
+      },
+      {
+        "event_id": 4657,
+        "received_ms": 2255407230.286875,
+        "opcode": 182,
+        "data": "b60344de000000000000"
+      },
+      {
+        "event_id": 4658,
+        "received_ms": 2255407231.675958,
+        "opcode": 182,
+        "data": "b6005df6000000000000"
+      },
+      {
+        "event_id": 4659,
+        "received_ms": 2255407233.532583,
+        "opcode": 190,
+        "data": "beda6c5c00"
+      },
+      {
+        "event_id": 4662,
+        "received_ms": 2255407237.466666,
+        "opcode": 123,
+        "data": "7ba510012e000e00"
+      },
+      {
+        "event_id": 4664,
+        "received_ms": 2255407247.693625,
+        "opcode": 189,
+        "data": "bd000aa500"
+      },
+      {
+        "event_id": 4794,
+        "received_ms": 2255410260.553708,
+        "opcode": 189,
+        "data": "bd000aa700"
+      },
+      {
+        "event_id": 4877,
+        "received_ms": 2255413286.268166,
+        "opcode": 189,
+        "data": "bd000aa800"
+      },
+      {
+        "event_id": 4942,
+        "received_ms": 2255426685.785416,
+        "opcode": 123,
+        "data": "7ba2100130000600"
+      },
+      {
+        "event_id": 4943,
+        "received_ms": 2255426687.671083,
+        "opcode": 124,
+        "data": "7ca28016000000000000"
+      },
+      {
+        "event_id": 4953,
+        "received_ms": 2255427897.109166,
+        "opcode": 182,
+        "data": "b6036ce8000000000000"
+      },
+      {
+        "event_id": 4954,
+        "received_ms": 2255427898.674791,
+        "opcode": 184,
+        "data": "b8001400000070fe000000000000573f01000000000000001c001000280030000400040005000f000c00b6003a00b6003a00",
+        "reserved_hex": "0000"
+      },
+      {
+        "event_id": 4955,
+        "received_ms": 2255427901.264083,
+        "opcode": 182,
+        "data": "b6008500010000000000"
+      },
+      {
+        "event_id": 4956,
+        "received_ms": 2255427903.154208,
+        "opcode": 188,
+        "data": "bc0000001c001000280030000400040005000f000c0046000f00b6003a0000"
+      },
+      {
+        "event_id": 4957,
+        "received_ms": 2255427904.903791,
+        "opcode": 190,
+        "data": "be03cb6200"
+      },
+      {
+        "event_id": 4960,
+        "received_ms": 2255427908.4505,
+        "opcode": 123,
+        "data": "7ba2100132000a00"
+      },
+      {
+        "event_id": 4961,
+        "received_ms": 2255427915.261041,
+        "opcode": 189,
+        "data": "bd000a4900"
+      },
+      {
+        "event_id": 4962,
+        "received_ms": 2255427917.190666,
+        "opcode": 189,
+        "data": "bd000b1100"
+      },
+      {
+        "event_id": 4978,
+        "received_ms": 2255430929.07325,
+        "opcode": 189,
+        "data": "bd000a4c00"
+      },
+      {
+        "event_id": 4979,
+        "received_ms": 2255430931.0645,
+        "opcode": 189,
+        "data": "bd000b1300"
+      },
+      {
+        "event_id": 4995,
+        "received_ms": 2255433928.143916,
+        "opcode": 189,
+        "data": "bd000a4f00"
+      },
+      {
+        "event_id": 4996,
+        "received_ms": 2255433930.696791,
+        "opcode": 189,
+        "data": "bd000b1500"
+      },
+      {
+        "event_id": 5007,
+        "received_ms": 2255436937.331916,
+        "opcode": 189,
+        "data": "bd000a5200"
+      },
+      {
+        "event_id": 5008,
+        "received_ms": 2255436939.553208,
+        "opcode": 189,
+        "data": "bd000b1700"
+      },
+      {
+        "event_id": 5018,
+        "received_ms": 2255439965.599041,
+        "opcode": 189,
+        "data": "bd000a5500"
+      },
+      {
+        "event_id": 5019,
+        "received_ms": 2255439967.687541,
+        "opcode": 189,
+        "data": "bd000b1900"
+      },
+      {
+        "event_id": 5028,
+        "received_ms": 2255442969.861583,
+        "opcode": 189,
+        "data": "bd000a5800"
+      },
+      {
+        "event_id": 5029,
+        "received_ms": 2255442971.852208,
+        "opcode": 189,
+        "data": "bd000b1b00"
+      },
+      {
+        "event_id": 5039,
+        "received_ms": 2255446068.419875,
+        "opcode": 189,
+        "data": "bd000a5b00"
+      },
+      {
+        "event_id": 5040,
+        "received_ms": 2255446070.36575,
+        "opcode": 189,
+        "data": "bd000b1d00"
+      },
+      {
+        "event_id": 5051,
+        "received_ms": 2255448992.097916,
+        "opcode": 189,
+        "data": "bd000a5e00"
+      },
+      {
+        "event_id": 5052,
+        "received_ms": 2255448994.353958,
+        "opcode": 189,
+        "data": "bd000b1f00"
+      },
+      {
+        "event_id": 5065,
+        "received_ms": 2255452002.449958,
+        "opcode": 189,
+        "data": "bd000a6100"
+      },
+      {
+        "event_id": 5066,
+        "received_ms": 2255452004.623625,
+        "opcode": 189,
+        "data": "bd000b2100"
+      },
+      {
+        "event_id": 5076,
+        "received_ms": 2255455005.660125,
+        "opcode": 189,
+        "data": "bd000a6400"
+      },
+      {
+        "event_id": 5077,
+        "received_ms": 2255455007.822291,
+        "opcode": 189,
+        "data": "bd000b2300"
+      },
+      {
+        "event_id": 5085,
+        "received_ms": 2255458028.720291,
+        "opcode": 189,
+        "data": "bd000a6700"
+      },
+      {
+        "event_id": 5086,
+        "received_ms": 2255458030.658916,
+        "opcode": 189,
+        "data": "bd000b2500"
+      },
+      {
+        "event_id": 5098,
+        "received_ms": 2255461042.751833,
+        "opcode": 189,
+        "data": "bd000a6a00"
+      },
+      {
+        "event_id": 5099,
+        "received_ms": 2255461045.065875,
+        "opcode": 189,
+        "data": "bd000b2700"
+      },
+      {
+        "event_id": 5110,
+        "received_ms": 2255464047.550833,
+        "opcode": 189,
+        "data": "bd000a6d00"
+      },
+      {
+        "event_id": 5111,
+        "received_ms": 2255464049.327958,
+        "opcode": 189,
+        "data": "bd000b2900"
+      },
+      {
+        "event_id": 5120,
+        "received_ms": 2255467052.834125,
+        "opcode": 189,
+        "data": "bd000a7000"
+      },
+      {
+        "event_id": 5121,
+        "received_ms": 2255467054.754708,
+        "opcode": 189,
+        "data": "bd000b2b00"
+      },
+      {
+        "event_id": 5134,
+        "received_ms": 2255470076.880041,
+        "opcode": 189,
+        "data": "bd000a7300"
+      },
+      {
+        "event_id": 5135,
+        "received_ms": 2255470079.053625,
+        "opcode": 189,
+        "data": "bd000b2d00"
+      },
+      {
+        "event_id": 5149,
+        "received_ms": 2255473106.103375,
+        "opcode": 189,
+        "data": "bd000a7600"
+      },
+      {
+        "event_id": 5150,
+        "received_ms": 2255473108.186125,
+        "opcode": 189,
+        "data": "bd000b2f00"
+      },
+      {
+        "event_id": 5159,
+        "received_ms": 2255476127.242541,
+        "opcode": 189,
+        "data": "bd000a7900"
+      },
+      {
+        "event_id": 5160,
+        "received_ms": 2255476129.191625,
+        "opcode": 189,
+        "data": "bd000b3100"
+      },
+      {
+        "event_id": 5169,
+        "received_ms": 2255479247.620875,
+        "opcode": 189,
+        "data": "bd000a7c00"
+      },
+      {
+        "event_id": 5170,
+        "received_ms": 2255479249.762208,
+        "opcode": 189,
+        "data": "bd000b3300"
+      },
+      {
+        "event_id": 5185,
+        "received_ms": 2255482176.420458,
+        "opcode": 189,
+        "data": "bd000a7f00"
+      },
+      {
+        "event_id": 5186,
+        "received_ms": 2255482178.541291,
+        "opcode": 189,
+        "data": "bd000b3500"
+      },
+      {
+        "event_id": 5199,
+        "received_ms": 2255485201.695666,
+        "opcode": 189,
+        "data": "bd000a8200"
+      },
+      {
+        "event_id": 5200,
+        "received_ms": 2255485203.767666,
+        "opcode": 189,
+        "data": "bd000b3700"
+      },
+      {
+        "event_id": 5211,
+        "received_ms": 2255488226.663916,
+        "opcode": 189,
+        "data": "bd000a8500"
+      },
+      {
+        "event_id": 5212,
+        "received_ms": 2255488228.583916,
+        "opcode": 189,
+        "data": "bd000b3900"
+      },
+      {
+        "event_id": 5224,
+        "received_ms": 2255491251.046666,
+        "opcode": 189,
+        "data": "bd000a8800"
+      },
+      {
+        "event_id": 5225,
+        "received_ms": 2255491253.136083,
+        "opcode": 189,
+        "data": "bd000b3a00"
+      },
+      {
+        "event_id": 5238,
+        "received_ms": 2255494248.769375,
+        "opcode": 189,
+        "data": "bd000a8b00"
+      },
+      {
+        "event_id": 5249,
+        "received_ms": 2255497261.325708,
+        "opcode": 189,
+        "data": "bd000a8e00"
+      },
+      {
+        "event_id": 5262,
+        "received_ms": 2255500266.708,
+        "opcode": 189,
+        "data": "bd000a9100"
+      },
+      {
+        "event_id": 5274,
+        "received_ms": 2255503271.60125,
+        "opcode": 189,
+        "data": "bd000a9400"
+      },
+      {
+        "event_id": 5283,
+        "received_ms": 2255506291.472833,
+        "opcode": 189,
+        "data": "bd000a9700"
+      },
+      {
+        "event_id": 5299,
+        "received_ms": 2255509316.37725,
+        "opcode": 189,
+        "data": "bd000a9a00"
+      },
+      {
+        "event_id": 5311,
+        "received_ms": 2255512323.876916,
+        "opcode": 189,
+        "data": "bd000a9d00"
+      },
+      {
+        "event_id": 5324,
+        "received_ms": 2255515327.964375,
+        "opcode": 189,
+        "data": "bd000aa000"
+      },
+      {
+        "event_id": 5333,
+        "received_ms": 2255518331.379041,
+        "opcode": 189,
+        "data": "bd000aa300"
+      },
+      {
+        "event_id": 5348,
+        "received_ms": 2255521343.20975,
+        "opcode": 189,
+        "data": "bd000aa600"
+      },
+      {
+        "event_id": 5359,
+        "received_ms": 2255524353.201916,
+        "opcode": 189,
+        "data": "bd000aa900"
+      },
+      {
+        "event_id": 5375,
+        "received_ms": 2255527366.46175,
+        "opcode": 189,
+        "data": "bd000aac00"
+      },
+      {
+        "event_id": 5385,
+        "received_ms": 2255530363.785083,
+        "opcode": 189,
+        "data": "bd000aaf00"
+      },
+      {
+        "event_id": 5395,
+        "received_ms": 2255533382.557541,
+        "opcode": 189,
+        "data": "bd000ab200"
+      },
+      {
+        "event_id": 5408,
+        "received_ms": 2255536392.147583,
+        "opcode": 189,
+        "data": "bd000ab500"
+      },
+      {
+        "event_id": 5419,
+        "received_ms": 2255539399.25225,
+        "opcode": 189,
+        "data": "bd000ab600"
+      }
+    ],
+    "original66_player": {
+      "entity_id": 22,
+      "name": "1707120702",
+      "type": 0,
+      "cell": [
+        180,
+        122
+      ],
+      "level": 19,
+      "gold": 5686226,
+      "experience": "54300",
+      "base_experience": "51299",
+      "next_experience": "65136",
+      "free_points": 69,
+      "nickname": 1,
+      "budget": 4,
+      "stats": [
+        0,
+        17,
+        5,
+        15,
+        5,
+        3,
+        3,
+        1,
+        5,
+        0,
+        70,
+        15,
+        70,
+        15
+      ],
+      "color": 8569,
+      "appearance": 0,
+      "guild": {
+        "id": 0,
+        "name": "",
+        "rank": 0
+      },
+      "effects": []
+    },
+    "original46_values": [
+      7,
+      7
+    ],
+    "original6E_states": [
+      {
+        "key": "4:165",
+        "status": 1,
+        "cell": [
+          192,
+          136
+        ]
+      },
+      {
+        "key": "4:162",
+        "status": 1,
+        "cell": [
+          203,
+          117
+        ]
+      }
+    ],
+    "pet_b8_reserved_are_not_free_points": true
+  },
+  "current946": {
+    "epoch": 946,
+    "owner": {
+      "level": 20,
+      "experience": "72439",
+      "next_experience": "81751",
+      "hp": 73,
+      "max_hp": 73
+    },
+    "sp": 3,
+    "pet": {
+      "resource": 208,
+      "level": 20,
+      "experience": "80269",
+      "next_experience": "81751",
+      "hp": 182,
+      "max_hp": 182,
+      "stats": [
+        0,
+        28,
+        16,
+        40,
+        48,
+        4,
+        4,
+        5,
+        15,
+        12,
+        182,
+        58,
+        182,
+        58
+      ]
+    },
+    "batch": {
+      "cycles": 3,
+      "moves": 0,
+      "attacks": 3,
+      "settled": 3,
+      "reached": false,
+      "poisoned": false
+    }
+  },
+  "new_pet21_stats_predicted": false,
+  "new_gameplay": false
+}

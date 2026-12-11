@@ -1,0 +1,3708 @@
+{
+  "scope": "local actual948 raw + production lifecycle + original static bytes; no future/save/live causality claim",
+  "checks_passed": [
+    "fixed original ELF/ASM SHA",
+    "exact B8/B6/BC/BD lifecycle agrees with original complete candidate",
+    "original safe SSE prefix preserved and supplemented real11 events separately",
+    "6D precedes original rewards, no invented6E",
+    "MP17 is before last complete snapshot, remote-only true4rowtail"
+  ],
+  "failure_preserved": {
+    "type": "AssertionError",
+    "message": "Current monster identity required",
+    "known_browser_error": null,
+    "code_frames": [
+      {
+        "file": "var/t1730/growth_root.py",
+        "line": 387,
+        "function": "main"
+      },
+      {
+        "file": "var/t1730/growth_root.py",
+        "line": 340,
+        "function": "run_growth"
+      },
+      {
+        "file": "tests/browser/fireball_growth_once.py",
+        "line": 233,
+        "function": "run_growth_once"
+      },
+      {
+        "file": "tests/browser/fireball_growth_once.py",
+        "line": 120,
+        "function": "checked"
+      },
+      {
+        "file": "var/t1730/growth_root.py",
+        "line": 149,
+        "function": "check"
+      },
+      {
+        "file": "tests/browser/fireball_growth_assets.py",
+        "line": 413,
+        "function": "check"
+      },
+      {
+        "file": "tests/browser/test_pet_leaf_collection_live.py",
+        "line": 1137,
+        "function": "growth_assets"
+      },
+      {
+        "file": "tests/browser/fireball_growth_assets.py",
+        "line": 30,
+        "function": "_settlement_batch"
+      },
+      {
+        "file": "tests/browser/fireball_prerequisite_growth.py",
+        "line": 102,
+        "function": "settlement_batch"
+      },
+      {
+        "file": "tests/browser/fireball_prerequisite_growth.py",
+        "line": 55,
+        "function": "current_target"
+      },
+      {
+        "file": "tests/browser/fireball_prerequisite_growth.py",
+        "line": 17,
+        "function": "require"
+      }
+    ]
+  },
+  "status_preserved": "failed",
+  "raw_rows": 142,
+  "snapshot_bridge_ms": 2378490333.260958,
+  "snapshot_last_event_id": 5728,
+  "second_request": {
+    "id": 5694,
+    "type": "attack_requested",
+    "bridge_ms": 2378481349.442333,
+    "epoch": 948,
+    "target": "4:162",
+    "actor": 0
+  },
+  "actual_removed": {
+    "id": 5710,
+    "type": "entity_removed",
+    "bridge_ms": 2378488264.686458,
+    "epoch": 948,
+    "key": "4:162"
+  },
+  "raw_timeline": [
+    {
+      "row": 107,
+      "epoch": 948,
+      "received_ms": 2378481386.254166,
+      "data": "7604b18cc29d32ac5320"
+    },
+    {
+      "row": 121,
+      "epoch": 948,
+      "received_ms": 2378488264.366208,
+      "data": "6d1085"
+    },
+    {
+      "row": 123,
+      "epoch": 948,
+      "received_ms": 2378488380.938,
+      "data": "7604c29dbaa186c75320"
+    },
+    {
+      "row": 124,
+      "epoch": 948,
+      "received_ms": 2378488408.233833,
+      "data": "6d7087"
+    },
+    {
+      "row": 128,
+      "epoch": 948,
+      "received_ms": 2378489559.541666,
+      "data": "b6031f25010000000000"
+    },
+    {
+      "row": 129,
+      "epoch": 948,
+      "received_ms": 2378489561.515041,
+      "data": "b80015000000573f010000000000e08f01000000000000001d001100290032000500050005000f000d00c4003c00c4003c00"
+    },
+    {
+      "row": 130,
+      "epoch": 948,
+      "received_ms": 2378489563.650208,
+      "data": "b600b543010000000000"
+    },
+    {
+      "row": 131,
+      "epoch": 948,
+      "received_ms": 2378489565.461291,
+      "data": "bc0000001d001100290032000500050005000f000d0049000f00c4003c0000"
+    },
+    {
+      "row": 132,
+      "epoch": 948,
+      "received_ms": 2378489567.573958,
+      "data": "be2fb7a600"
+    },
+    {
+      "row": 133,
+      "epoch": 948,
+      "received_ms": 2378489569.29475,
+      "data": "5f0101"
+    },
+    {
+      "row": 134,
+      "epoch": 948,
+      "received_ms": 2378489569.643791,
+      "data": "7ba210012c001600"
+    },
+    {
+      "row": 135,
+      "epoch": 948,
+      "received_ms": 2378489585.432291,
+      "data": "bd000a4b00"
+    },
+    {
+      "row": 136,
+      "epoch": 948,
+      "received_ms": 2378489587.781083,
+      "data": "bd000b1100"
+    }
+  ],
+  "pet_reducer_trace": [
+    {
+      "row": 129,
+      "raw": {
+        "epoch": 948,
+        "received_ms": 2378489561.515041,
+        "data": "b80015000000573f010000000000e08f01000000000000001d001100290032000500050005000f000d00c4003c00c4003c00"
+      },
+      "decoded": {
+        "opcode": 184,
+        "active_slot": 0,
+        "kind": "level",
+        "level": 21,
+        "reserved_hex": "0000",
+        "base_experience": 81751,
+        "next_experience": 102368,
+        "stats": [
+          0,
+          29,
+          17,
+          41,
+          50,
+          5,
+          5,
+          5,
+          15,
+          13,
+          196,
+          60,
+          196,
+          60
+        ]
+      },
+      "current": {
+        "level": 21,
+        "experience": "81569",
+        "stats": [
+          0,
+          29,
+          17,
+          41,
+          50,
+          5,
+          5,
+          5,
+          15,
+          13,
+          196,
+          60,
+          196,
+          60
+        ]
+      }
+    },
+    {
+      "row": 130,
+      "raw": {
+        "epoch": 948,
+        "received_ms": 2378489563.650208,
+        "data": "b600b543010000000000"
+      },
+      "decoded": {
+        "opcode": 182,
+        "active_slot": 0,
+        "kind": "experience",
+        "experience": 82869
+      },
+      "current": {
+        "level": 21,
+        "experience": "82869",
+        "stats": [
+          0,
+          29,
+          17,
+          41,
+          50,
+          5,
+          5,
+          5,
+          15,
+          13,
+          196,
+          60,
+          196,
+          60
+        ]
+      }
+    },
+    {
+      "row": 131,
+      "raw": {
+        "epoch": 948,
+        "received_ms": 2378489565.461291,
+        "data": "bc0000001d001100290032000500050005000f000d0049000f00c4003c0000"
+      },
+      "decoded": {
+        "opcode": 188,
+        "kind": "active_stats",
+        "active_slot": 0,
+        "stats": [
+          0,
+          29,
+          17,
+          41,
+          50,
+          5,
+          5,
+          5,
+          15,
+          13,
+          73,
+          15,
+          196,
+          60
+        ],
+        "synergy": 0
+      },
+      "current": {
+        "level": 21,
+        "experience": "82869",
+        "stats": [
+          0,
+          29,
+          17,
+          41,
+          50,
+          5,
+          5,
+          5,
+          15,
+          13,
+          73,
+          15,
+          196,
+          60
+        ]
+      }
+    },
+    {
+      "row": 135,
+      "raw": {
+        "epoch": 948,
+        "received_ms": 2378489585.432291,
+        "data": "bd000a4b00"
+      },
+      "decoded": {
+        "opcode": 189,
+        "kind": "active_stat_delta",
+        "active_slot": 0,
+        "index": 10,
+        "value": 75
+      },
+      "current": {
+        "level": 21,
+        "experience": "82869",
+        "stats": [
+          0,
+          29,
+          17,
+          41,
+          50,
+          5,
+          5,
+          5,
+          15,
+          13,
+          75,
+          15,
+          196,
+          60
+        ]
+      }
+    },
+    {
+      "row": 136,
+      "raw": {
+        "epoch": 948,
+        "received_ms": 2378489587.781083,
+        "data": "bd000b1100"
+      },
+      "decoded": {
+        "opcode": 189,
+        "kind": "active_stat_delta",
+        "active_slot": 0,
+        "index": 11,
+        "value": 17
+      },
+      "current": {
+        "level": 21,
+        "experience": "82869",
+        "stats": [
+          0,
+          29,
+          17,
+          41,
+          50,
+          5,
+          5,
+          5,
+          15,
+          13,
+          75,
+          17,
+          196,
+          60
+        ]
+      }
+    }
+  ],
+  "true_tail": [
+    {
+      "epoch": 948,
+      "received_ms": 2378490335.91325,
+      "data": "78db8002b795bd9c27cf5320"
+    },
+    {
+      "epoch": 948,
+      "received_ms": 2378490390.643291,
+      "data": "78d68002c396be945dcf5320"
+    },
+    {
+      "epoch": 948,
+      "received_ms": 2378490939.926,
+      "data": "6a6486e21e00bc9f0b0000000000003f003f0003"
+    },
+    {
+      "epoch": 948,
+      "received_ms": 2378491011.189166,
+      "data": "78e88002c585c188cbd15320"
+    }
+  ],
+  "supplemental_sse": [
+    {
+      "id": 5718,
+      "type": "player_growth",
+      "bridge_ms": 2378489559.960875,
+      "epoch": 948,
+      "actor_kind": 3,
+      "received_ms": 2378489559.541666,
+      "experience": "75039"
+    },
+    {
+      "id": 5719,
+      "type": "owner_pets",
+      "bridge_ms": 2378489562.023875,
+      "epoch": 948,
+      "revision": 16,
+      "pets": {
+        "1:0": {
+          "storage": 1,
+          "slot": 0,
+          "resource": 269,
+          "name": "马尔伊诺",
+          "level": 16,
+          "budget": 3,
+          "stats": [
+            0,
+            23,
+            27,
+            30,
+            23,
+            4,
+            4,
+            4,
+            12,
+            11,
+            6,
+            26,
+            116,
+            33
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "23569",
+          "base_experience": "23569",
+          "next_experience": "30753",
+          "hp": 6,
+          "max_hp": 116,
+          "synergy": 0,
+          "equipment_slots": 1,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 1,
+          "origin": {
+            "record_hex": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+            "raw_hash": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b",
+            "storage": 1,
+            "slot": 0
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+          "raw_hash": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b"
+        },
+        "1:2": {
+          "storage": 1,
+          "slot": 2,
+          "resource": 208,
+          "name": "变异邦迪",
+          "level": 16,
+          "budget": 3,
+          "stats": [
+            0,
+            23,
+            12,
+            36,
+            25,
+            4,
+            4,
+            4,
+            12,
+            24,
+            121,
+            35,
+            121,
+            35
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "23569",
+          "base_experience": "23569",
+          "next_experience": "30753",
+          "hp": 121,
+          "max_hp": 121,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 3,
+          "origin": {
+            "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca",
+            "storage": 1,
+            "slot": 2
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca"
+        },
+        "1:3": {
+          "storage": 1,
+          "slot": 3,
+          "resource": 341,
+          "name": "变异大眼",
+          "level": 38,
+          "budget": 3,
+          "stats": [
+            0,
+            60,
+            28,
+            96,
+            64,
+            8,
+            8,
+            9,
+            36,
+            54,
+            606,
+            74,
+            606,
+            74
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "1772989",
+          "base_experience": "1772989",
+          "next_experience": "2007498",
+          "hp": 606,
+          "max_hp": 606,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 4,
+          "origin": {
+            "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "65cdb54ab4aec0ac12ba18f41733709d7db7edded78a7f440d1f3369dde45016",
+            "storage": 1,
+            "slot": 3
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "65cdb54ab4aec0ac12ba18f41733709d7db7edded78a7f440d1f3369dde45016"
+        },
+        "1:4": {
+          "storage": 1,
+          "slot": 4,
+          "resource": 327,
+          "name": "斯芬克思",
+          "level": 38,
+          "budget": 3,
+          "stats": [
+            0,
+            60,
+            28,
+            129,
+            58,
+            8,
+            8,
+            9,
+            36,
+            16,
+            699,
+            68,
+            699,
+            68
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "1772989",
+          "base_experience": "1772989",
+          "next_experience": "2007498",
+          "hp": 699,
+          "max_hp": 699,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 5,
+          "origin": {
+            "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "5d495a3b2626553c786d0c4be5c44345d2d2893830f720a92bb3894a7ed32ecf",
+            "storage": 1,
+            "slot": 4
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "5d495a3b2626553c786d0c4be5c44345d2d2893830f720a92bb3894a7ed32ecf"
+        },
+        "1:5": {
+          "storage": 1,
+          "slot": 5,
+          "resource": 278,
+          "name": "顽皮球",
+          "level": 35,
+          "budget": 3,
+          "stats": [
+            0,
+            92,
+            29,
+            83,
+            55,
+            7,
+            7,
+            8,
+            32,
+            14,
+            610,
+            65,
+            610,
+            65
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "1184451",
+          "base_experience": "1184451",
+          "next_experience": "1363170",
+          "hp": 610,
+          "max_hp": 610,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 6,
+          "origin": {
+            "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "8c852a54b6a53c864f89ed62f0fc59605980179ee7ba4badedb9d333be8a13df",
+            "storage": 1,
+            "slot": 5
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "8c852a54b6a53c864f89ed62f0fc59605980179ee7ba4badedb9d333be8a13df"
+        },
+        "0:0": {
+          "storage": 0,
+          "slot": 0,
+          "resource": 208,
+          "name": "变异邦迪",
+          "level": 21,
+          "budget": 3,
+          "stats": [
+            0,
+            29,
+            17,
+            41,
+            50,
+            5,
+            5,
+            5,
+            15,
+            13,
+            196,
+            60,
+            196,
+            60
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "81569",
+          "base_experience": "81751",
+          "next_experience": "102368",
+          "hp": 196,
+          "max_hp": 196,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 10,
+          "origin": {
+            "record_hex": "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001400a13e01000000000070fe000000000000573f0100000000000300001c001000280030000400040005000f000c00b6003a00b6003a000400d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "13dbed8aa09d4d137f7b9e236923c29dd247357d79ecfa7d002ee2e34a9566b0",
+            "storage": 1,
+            "slot": 1
+          },
+          "projection_revision": 3,
+          "provenance": "level",
+          "stats_current": true
+        }
+      },
+      "opcode": 184,
+      "sequence": 3834,
+      "received_ms": 2378489561.515041,
+      "actors_added": [],
+      "actors_removed": [],
+      "pending_cancelled_slots": []
+    },
+    {
+      "id": 5720,
+      "type": "owner_pets",
+      "bridge_ms": 2378489563.969333,
+      "epoch": 948,
+      "revision": 17,
+      "pets": {
+        "1:0": {
+          "storage": 1,
+          "slot": 0,
+          "resource": 269,
+          "name": "马尔伊诺",
+          "level": 16,
+          "budget": 3,
+          "stats": [
+            0,
+            23,
+            27,
+            30,
+            23,
+            4,
+            4,
+            4,
+            12,
+            11,
+            6,
+            26,
+            116,
+            33
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "23569",
+          "base_experience": "23569",
+          "next_experience": "30753",
+          "hp": 6,
+          "max_hp": 116,
+          "synergy": 0,
+          "equipment_slots": 1,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 1,
+          "origin": {
+            "record_hex": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+            "raw_hash": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b",
+            "storage": 1,
+            "slot": 0
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+          "raw_hash": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b"
+        },
+        "1:2": {
+          "storage": 1,
+          "slot": 2,
+          "resource": 208,
+          "name": "变异邦迪",
+          "level": 16,
+          "budget": 3,
+          "stats": [
+            0,
+            23,
+            12,
+            36,
+            25,
+            4,
+            4,
+            4,
+            12,
+            24,
+            121,
+            35,
+            121,
+            35
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "23569",
+          "base_experience": "23569",
+          "next_experience": "30753",
+          "hp": 121,
+          "max_hp": 121,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 3,
+          "origin": {
+            "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca",
+            "storage": 1,
+            "slot": 2
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca"
+        },
+        "1:3": {
+          "storage": 1,
+          "slot": 3,
+          "resource": 341,
+          "name": "变异大眼",
+          "level": 38,
+          "budget": 3,
+          "stats": [
+            0,
+            60,
+            28,
+            96,
+            64,
+            8,
+            8,
+            9,
+            36,
+            54,
+            606,
+            74,
+            606,
+            74
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "1772989",
+          "base_experience": "1772989",
+          "next_experience": "2007498",
+          "hp": 606,
+          "max_hp": 606,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 4,
+          "origin": {
+            "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "65cdb54ab4aec0ac12ba18f41733709d7db7edded78a7f440d1f3369dde45016",
+            "storage": 1,
+            "slot": 3
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "65cdb54ab4aec0ac12ba18f41733709d7db7edded78a7f440d1f3369dde45016"
+        },
+        "1:4": {
+          "storage": 1,
+          "slot": 4,
+          "resource": 327,
+          "name": "斯芬克思",
+          "level": 38,
+          "budget": 3,
+          "stats": [
+            0,
+            60,
+            28,
+            129,
+            58,
+            8,
+            8,
+            9,
+            36,
+            16,
+            699,
+            68,
+            699,
+            68
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "1772989",
+          "base_experience": "1772989",
+          "next_experience": "2007498",
+          "hp": 699,
+          "max_hp": 699,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 5,
+          "origin": {
+            "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "5d495a3b2626553c786d0c4be5c44345d2d2893830f720a92bb3894a7ed32ecf",
+            "storage": 1,
+            "slot": 4
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "5d495a3b2626553c786d0c4be5c44345d2d2893830f720a92bb3894a7ed32ecf"
+        },
+        "1:5": {
+          "storage": 1,
+          "slot": 5,
+          "resource": 278,
+          "name": "顽皮球",
+          "level": 35,
+          "budget": 3,
+          "stats": [
+            0,
+            92,
+            29,
+            83,
+            55,
+            7,
+            7,
+            8,
+            32,
+            14,
+            610,
+            65,
+            610,
+            65
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "1184451",
+          "base_experience": "1184451",
+          "next_experience": "1363170",
+          "hp": 610,
+          "max_hp": 610,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 6,
+          "origin": {
+            "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "8c852a54b6a53c864f89ed62f0fc59605980179ee7ba4badedb9d333be8a13df",
+            "storage": 1,
+            "slot": 5
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "8c852a54b6a53c864f89ed62f0fc59605980179ee7ba4badedb9d333be8a13df"
+        },
+        "0:0": {
+          "storage": 0,
+          "slot": 0,
+          "resource": 208,
+          "name": "变异邦迪",
+          "level": 21,
+          "budget": 3,
+          "stats": [
+            0,
+            29,
+            17,
+            41,
+            50,
+            5,
+            5,
+            5,
+            15,
+            13,
+            196,
+            60,
+            196,
+            60
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "82869",
+          "base_experience": "81751",
+          "next_experience": "102368",
+          "hp": 196,
+          "max_hp": 196,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 10,
+          "origin": {
+            "record_hex": "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001400a13e01000000000070fe000000000000573f0100000000000300001c001000280030000400040005000f000c00b6003a00b6003a000400d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "13dbed8aa09d4d137f7b9e236923c29dd247357d79ecfa7d002ee2e34a9566b0",
+            "storage": 1,
+            "slot": 1
+          },
+          "projection_revision": 4,
+          "provenance": "experience",
+          "stats_current": true
+        }
+      },
+      "opcode": 182,
+      "sequence": 3835,
+      "received_ms": 2378489563.650208,
+      "actors_added": [],
+      "actors_removed": [],
+      "pending_cancelled_slots": []
+    },
+    {
+      "id": 5721,
+      "type": "owner_pets",
+      "bridge_ms": 2378489565.940875,
+      "epoch": 948,
+      "revision": 18,
+      "pets": {
+        "1:0": {
+          "storage": 1,
+          "slot": 0,
+          "resource": 269,
+          "name": "马尔伊诺",
+          "level": 16,
+          "budget": 3,
+          "stats": [
+            0,
+            23,
+            27,
+            30,
+            23,
+            4,
+            4,
+            4,
+            12,
+            11,
+            6,
+            26,
+            116,
+            33
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "23569",
+          "base_experience": "23569",
+          "next_experience": "30753",
+          "hp": 6,
+          "max_hp": 116,
+          "synergy": 0,
+          "equipment_slots": 1,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 1,
+          "origin": {
+            "record_hex": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+            "raw_hash": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b",
+            "storage": 1,
+            "slot": 0
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+          "raw_hash": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b"
+        },
+        "1:2": {
+          "storage": 1,
+          "slot": 2,
+          "resource": 208,
+          "name": "变异邦迪",
+          "level": 16,
+          "budget": 3,
+          "stats": [
+            0,
+            23,
+            12,
+            36,
+            25,
+            4,
+            4,
+            4,
+            12,
+            24,
+            121,
+            35,
+            121,
+            35
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "23569",
+          "base_experience": "23569",
+          "next_experience": "30753",
+          "hp": 121,
+          "max_hp": 121,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 3,
+          "origin": {
+            "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca",
+            "storage": 1,
+            "slot": 2
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca"
+        },
+        "1:3": {
+          "storage": 1,
+          "slot": 3,
+          "resource": 341,
+          "name": "变异大眼",
+          "level": 38,
+          "budget": 3,
+          "stats": [
+            0,
+            60,
+            28,
+            96,
+            64,
+            8,
+            8,
+            9,
+            36,
+            54,
+            606,
+            74,
+            606,
+            74
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "1772989",
+          "base_experience": "1772989",
+          "next_experience": "2007498",
+          "hp": 606,
+          "max_hp": 606,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 4,
+          "origin": {
+            "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "65cdb54ab4aec0ac12ba18f41733709d7db7edded78a7f440d1f3369dde45016",
+            "storage": 1,
+            "slot": 3
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "65cdb54ab4aec0ac12ba18f41733709d7db7edded78a7f440d1f3369dde45016"
+        },
+        "1:4": {
+          "storage": 1,
+          "slot": 4,
+          "resource": 327,
+          "name": "斯芬克思",
+          "level": 38,
+          "budget": 3,
+          "stats": [
+            0,
+            60,
+            28,
+            129,
+            58,
+            8,
+            8,
+            9,
+            36,
+            16,
+            699,
+            68,
+            699,
+            68
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "1772989",
+          "base_experience": "1772989",
+          "next_experience": "2007498",
+          "hp": 699,
+          "max_hp": 699,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 5,
+          "origin": {
+            "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "5d495a3b2626553c786d0c4be5c44345d2d2893830f720a92bb3894a7ed32ecf",
+            "storage": 1,
+            "slot": 4
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "5d495a3b2626553c786d0c4be5c44345d2d2893830f720a92bb3894a7ed32ecf"
+        },
+        "1:5": {
+          "storage": 1,
+          "slot": 5,
+          "resource": 278,
+          "name": "顽皮球",
+          "level": 35,
+          "budget": 3,
+          "stats": [
+            0,
+            92,
+            29,
+            83,
+            55,
+            7,
+            7,
+            8,
+            32,
+            14,
+            610,
+            65,
+            610,
+            65
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "1184451",
+          "base_experience": "1184451",
+          "next_experience": "1363170",
+          "hp": 610,
+          "max_hp": 610,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 6,
+          "origin": {
+            "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "8c852a54b6a53c864f89ed62f0fc59605980179ee7ba4badedb9d333be8a13df",
+            "storage": 1,
+            "slot": 5
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "8c852a54b6a53c864f89ed62f0fc59605980179ee7ba4badedb9d333be8a13df"
+        },
+        "0:0": {
+          "storage": 0,
+          "slot": 0,
+          "resource": 208,
+          "name": "变异邦迪",
+          "level": 21,
+          "budget": 3,
+          "stats": [
+            0,
+            29,
+            17,
+            41,
+            50,
+            5,
+            5,
+            5,
+            15,
+            13,
+            73,
+            15,
+            196,
+            60
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "82869",
+          "base_experience": "81751",
+          "next_experience": "102368",
+          "hp": 73,
+          "max_hp": 196,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 10,
+          "origin": {
+            "record_hex": "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001400a13e01000000000070fe000000000000573f0100000000000300001c001000280030000400040005000f000c00b6003a00b6003a000400d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "13dbed8aa09d4d137f7b9e236923c29dd247357d79ecfa7d002ee2e34a9566b0",
+            "storage": 1,
+            "slot": 1
+          },
+          "projection_revision": 5,
+          "provenance": "stats",
+          "stats_current": true
+        }
+      },
+      "opcode": 188,
+      "sequence": 3836,
+      "received_ms": 2378489565.461291,
+      "actors_added": [],
+      "actors_removed": [],
+      "pending_cancelled_slots": []
+    },
+    {
+      "id": 5722,
+      "type": "gold",
+      "bridge_ms": 2378489567.820208,
+      "epoch": 948,
+      "gold": 10925871,
+      "received_ms": 2378489567.573958
+    },
+    {
+      "id": 5723,
+      "type": "battle_feedback",
+      "bridge_ms": 2378489569.488375,
+      "epoch": 948,
+      "entry_generation": 96,
+      "received_ms": 2378489569.29475,
+      "feedback": {
+        "kind": "drop_sound",
+        "item_result": 1,
+        "core_result": 1
+      }
+    },
+    {
+      "id": 5724,
+      "type": "combat",
+      "bridge_ms": 2378489569.91575,
+      "epoch": 948,
+      "source": "0:22",
+      "target": "4:162",
+      "flags": 1,
+      "damage": 44,
+      "extra": 22,
+      "opcode": 123,
+      "received_ms": 2378489569.643791
+    },
+    {
+      "id": 5725,
+      "type": "owner_pets",
+      "bridge_ms": 2378489585.967541,
+      "epoch": 948,
+      "revision": 19,
+      "pets": {
+        "1:0": {
+          "storage": 1,
+          "slot": 0,
+          "resource": 269,
+          "name": "马尔伊诺",
+          "level": 16,
+          "budget": 3,
+          "stats": [
+            0,
+            23,
+            27,
+            30,
+            23,
+            4,
+            4,
+            4,
+            12,
+            11,
+            6,
+            26,
+            116,
+            33
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "23569",
+          "base_experience": "23569",
+          "next_experience": "30753",
+          "hp": 6,
+          "max_hp": 116,
+          "synergy": 0,
+          "equipment_slots": 1,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 1,
+          "origin": {
+            "record_hex": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+            "raw_hash": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b",
+            "storage": 1,
+            "slot": 0
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+          "raw_hash": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b"
+        },
+        "1:2": {
+          "storage": 1,
+          "slot": 2,
+          "resource": 208,
+          "name": "变异邦迪",
+          "level": 16,
+          "budget": 3,
+          "stats": [
+            0,
+            23,
+            12,
+            36,
+            25,
+            4,
+            4,
+            4,
+            12,
+            24,
+            121,
+            35,
+            121,
+            35
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "23569",
+          "base_experience": "23569",
+          "next_experience": "30753",
+          "hp": 121,
+          "max_hp": 121,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 3,
+          "origin": {
+            "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca",
+            "storage": 1,
+            "slot": 2
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca"
+        },
+        "1:3": {
+          "storage": 1,
+          "slot": 3,
+          "resource": 341,
+          "name": "变异大眼",
+          "level": 38,
+          "budget": 3,
+          "stats": [
+            0,
+            60,
+            28,
+            96,
+            64,
+            8,
+            8,
+            9,
+            36,
+            54,
+            606,
+            74,
+            606,
+            74
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "1772989",
+          "base_experience": "1772989",
+          "next_experience": "2007498",
+          "hp": 606,
+          "max_hp": 606,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 4,
+          "origin": {
+            "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "65cdb54ab4aec0ac12ba18f41733709d7db7edded78a7f440d1f3369dde45016",
+            "storage": 1,
+            "slot": 3
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "65cdb54ab4aec0ac12ba18f41733709d7db7edded78a7f440d1f3369dde45016"
+        },
+        "1:4": {
+          "storage": 1,
+          "slot": 4,
+          "resource": 327,
+          "name": "斯芬克思",
+          "level": 38,
+          "budget": 3,
+          "stats": [
+            0,
+            60,
+            28,
+            129,
+            58,
+            8,
+            8,
+            9,
+            36,
+            16,
+            699,
+            68,
+            699,
+            68
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "1772989",
+          "base_experience": "1772989",
+          "next_experience": "2007498",
+          "hp": 699,
+          "max_hp": 699,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 5,
+          "origin": {
+            "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "5d495a3b2626553c786d0c4be5c44345d2d2893830f720a92bb3894a7ed32ecf",
+            "storage": 1,
+            "slot": 4
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "5d495a3b2626553c786d0c4be5c44345d2d2893830f720a92bb3894a7ed32ecf"
+        },
+        "1:5": {
+          "storage": 1,
+          "slot": 5,
+          "resource": 278,
+          "name": "顽皮球",
+          "level": 35,
+          "budget": 3,
+          "stats": [
+            0,
+            92,
+            29,
+            83,
+            55,
+            7,
+            7,
+            8,
+            32,
+            14,
+            610,
+            65,
+            610,
+            65
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "1184451",
+          "base_experience": "1184451",
+          "next_experience": "1363170",
+          "hp": 610,
+          "max_hp": 610,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 6,
+          "origin": {
+            "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "8c852a54b6a53c864f89ed62f0fc59605980179ee7ba4badedb9d333be8a13df",
+            "storage": 1,
+            "slot": 5
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "8c852a54b6a53c864f89ed62f0fc59605980179ee7ba4badedb9d333be8a13df"
+        },
+        "0:0": {
+          "storage": 0,
+          "slot": 0,
+          "resource": 208,
+          "name": "变异邦迪",
+          "level": 21,
+          "budget": 3,
+          "stats": [
+            0,
+            29,
+            17,
+            41,
+            50,
+            5,
+            5,
+            5,
+            15,
+            13,
+            75,
+            15,
+            196,
+            60
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "82869",
+          "base_experience": "81751",
+          "next_experience": "102368",
+          "hp": 75,
+          "max_hp": 196,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 10,
+          "origin": {
+            "record_hex": "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001400a13e01000000000070fe000000000000573f0100000000000300001c001000280030000400040005000f000c00b6003a00b6003a000400d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "13dbed8aa09d4d137f7b9e236923c29dd247357d79ecfa7d002ee2e34a9566b0",
+            "storage": 1,
+            "slot": 1
+          },
+          "projection_revision": 6,
+          "provenance": "stat_delta",
+          "stats_current": true
+        }
+      },
+      "opcode": 189,
+      "sequence": 3840,
+      "received_ms": 2378489585.432291,
+      "actors_added": [],
+      "actors_removed": [],
+      "pending_cancelled_slots": []
+    },
+    {
+      "id": 5726,
+      "type": "owner_pets",
+      "bridge_ms": 2378489588.174,
+      "epoch": 948,
+      "revision": 20,
+      "pets": {
+        "1:0": {
+          "storage": 1,
+          "slot": 0,
+          "resource": 269,
+          "name": "马尔伊诺",
+          "level": 16,
+          "budget": 3,
+          "stats": [
+            0,
+            23,
+            27,
+            30,
+            23,
+            4,
+            4,
+            4,
+            12,
+            11,
+            6,
+            26,
+            116,
+            33
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "23569",
+          "base_experience": "23569",
+          "next_experience": "30753",
+          "hp": 6,
+          "max_hp": 116,
+          "synergy": 0,
+          "equipment_slots": 1,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 1,
+          "origin": {
+            "record_hex": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+            "raw_hash": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b",
+            "storage": 1,
+            "slot": 0
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+          "raw_hash": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b"
+        },
+        "1:2": {
+          "storage": 1,
+          "slot": 2,
+          "resource": 208,
+          "name": "变异邦迪",
+          "level": 16,
+          "budget": 3,
+          "stats": [
+            0,
+            23,
+            12,
+            36,
+            25,
+            4,
+            4,
+            4,
+            12,
+            24,
+            121,
+            35,
+            121,
+            35
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "23569",
+          "base_experience": "23569",
+          "next_experience": "30753",
+          "hp": 121,
+          "max_hp": 121,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 3,
+          "origin": {
+            "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca",
+            "storage": 1,
+            "slot": 2
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca"
+        },
+        "1:3": {
+          "storage": 1,
+          "slot": 3,
+          "resource": 341,
+          "name": "变异大眼",
+          "level": 38,
+          "budget": 3,
+          "stats": [
+            0,
+            60,
+            28,
+            96,
+            64,
+            8,
+            8,
+            9,
+            36,
+            54,
+            606,
+            74,
+            606,
+            74
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "1772989",
+          "base_experience": "1772989",
+          "next_experience": "2007498",
+          "hp": 606,
+          "max_hp": 606,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 4,
+          "origin": {
+            "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "65cdb54ab4aec0ac12ba18f41733709d7db7edded78a7f440d1f3369dde45016",
+            "storage": 1,
+            "slot": 3
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "65cdb54ab4aec0ac12ba18f41733709d7db7edded78a7f440d1f3369dde45016"
+        },
+        "1:4": {
+          "storage": 1,
+          "slot": 4,
+          "resource": 327,
+          "name": "斯芬克思",
+          "level": 38,
+          "budget": 3,
+          "stats": [
+            0,
+            60,
+            28,
+            129,
+            58,
+            8,
+            8,
+            9,
+            36,
+            16,
+            699,
+            68,
+            699,
+            68
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "1772989",
+          "base_experience": "1772989",
+          "next_experience": "2007498",
+          "hp": 699,
+          "max_hp": 699,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 5,
+          "origin": {
+            "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "5d495a3b2626553c786d0c4be5c44345d2d2893830f720a92bb3894a7ed32ecf",
+            "storage": 1,
+            "slot": 4
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "5d495a3b2626553c786d0c4be5c44345d2d2893830f720a92bb3894a7ed32ecf"
+        },
+        "1:5": {
+          "storage": 1,
+          "slot": 5,
+          "resource": 278,
+          "name": "顽皮球",
+          "level": 35,
+          "budget": 3,
+          "stats": [
+            0,
+            92,
+            29,
+            83,
+            55,
+            7,
+            7,
+            8,
+            32,
+            14,
+            610,
+            65,
+            610,
+            65
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "1184451",
+          "base_experience": "1184451",
+          "next_experience": "1363170",
+          "hp": 610,
+          "max_hp": 610,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 6,
+          "origin": {
+            "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "8c852a54b6a53c864f89ed62f0fc59605980179ee7ba4badedb9d333be8a13df",
+            "storage": 1,
+            "slot": 5
+          },
+          "projection_revision": 0,
+          "provenance": "packet",
+          "stats_current": true,
+          "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "8c852a54b6a53c864f89ed62f0fc59605980179ee7ba4badedb9d333be8a13df"
+        },
+        "0:0": {
+          "storage": 0,
+          "slot": 0,
+          "resource": 208,
+          "name": "变异邦迪",
+          "level": 21,
+          "budget": 3,
+          "stats": [
+            0,
+            29,
+            17,
+            41,
+            50,
+            5,
+            5,
+            5,
+            15,
+            13,
+            75,
+            17,
+            196,
+            60
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "experience": "82869",
+          "base_experience": "81751",
+          "next_experience": "102368",
+          "hp": 75,
+          "max_hp": 196,
+          "synergy": 0,
+          "equipment_slots": 0,
+          "equipment_items": [
+            0,
+            0,
+            0
+          ],
+          "equipment_durations": [
+            0,
+            0,
+            0
+          ],
+          "generation": 10,
+          "origin": {
+            "record_hex": "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001400a13e01000000000070fe000000000000573f0100000000000300001c001000280030000400040005000f000c00b6003a00b6003a000400d2dab3b0000000000000000000000000000000000000000000000000",
+            "raw_hash": "13dbed8aa09d4d137f7b9e236923c29dd247357d79ecfa7d002ee2e34a9566b0",
+            "storage": 1,
+            "slot": 1
+          },
+          "projection_revision": 7,
+          "provenance": "stat_delta",
+          "stats_current": true
+        }
+      },
+      "opcode": 189,
+      "sequence": 3841,
+      "received_ms": 2378489587.781083,
+      "actors_added": [],
+      "actors_removed": [],
+      "pending_cancelled_slots": []
+    },
+    {
+      "id": 5727,
+      "type": "entity",
+      "bridge_ms": 2378489629.802666,
+      "epoch": 948,
+      "entity": {
+        "kind": 4,
+        "id": 215,
+        "resource": 247,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          189,
+          141
+        ],
+        "target": [
+          185,
+          140
+        ],
+        "deadline": 542362729,
+        "level": 11,
+        "key": "4:215",
+        "hp": 64,
+        "max_hp": 64,
+        "received_ms": 2378489629.406833,
+        "entry_generation": 10,
+        "motion_revision": 6,
+        "skill_observations": {
+          "epoch": 948,
+          "target": {
+            "key": "4:215",
+            "resource": 247,
+            "entry_generation": 10
+          },
+          "complete": false,
+          "active_skills": [],
+          "ended_skills": [],
+          "sequence": 0
+        },
+        "area_skill_observations": {
+          "epoch": 948,
+          "target": {
+            "key": "4:215",
+            "resource": 247,
+            "entry_generation": 10
+          },
+          "complete": false,
+          "reported_success": false,
+          "end_observed": false,
+          "sequence": 0
+        }
+      }
+    },
+    {
+      "id": 5728,
+      "type": "entity",
+      "bridge_ms": 2378490003.239791,
+      "epoch": 948,
+      "entity": {
+        "kind": 4,
+        "id": 229,
+        "resource": 256,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          187,
+          124
+        ],
+        "target": [
+          185,
+          124
+        ],
+        "deadline": 542363080,
+        "level": 11,
+        "key": "4:229",
+        "hp": 57,
+        "max_hp": 57,
+        "received_ms": 2378490002.87275,
+        "entry_generation": 12,
+        "motion_revision": 6,
+        "skill_observations": {
+          "epoch": 948,
+          "target": {
+            "key": "4:229",
+            "resource": 256,
+            "entry_generation": 12
+          },
+          "complete": false,
+          "active_skills": [],
+          "ended_skills": [],
+          "sequence": 0
+        },
+        "area_skill_observations": {
+          "epoch": 948,
+          "target": {
+            "key": "4:229",
+            "resource": 256,
+            "entry_generation": 12
+          },
+          "complete": false,
+          "reported_success": false,
+          "end_observed": false,
+          "sequence": 0
+        }
+      }
+    }
+  ],
+  "source_windows": [
+    {
+      "label": "DivideExp_owner_and_active0",
+      "start": "0x80b4bb0",
+      "end_exclusive": "0x80b4c4a",
+      "hex": "c404d835c07b1208dec9d91c24e8567df9ff8944240489542408891c24e8eefbffff80bb1802000000747580bb4202000001746c0fb783fc0500006685c00f85a001000089f089fa0fb78b460200006683bb2a0600000066894dec0f8527020000894424048d831402000089042489542408e8594efeff0fb783460200008944240c0fb745ecc744240400000000891c2489442408e8d675ffff",
+      "sha256": "29d8df42045bb8531f2c9b21b513f2112dab53f0f73f94c48c0eadc08ba7ea6c",
+      "assembly": [
+        {
+          "line": 113324,
+          "text": " 80b4bb2:      \tfdiv\tdword ptr [0x8127bc0]"
+        },
+        {
+          "line": 113325,
+          "text": " 80b4bb8:      \tfmulp\tst(1), st"
+        },
+        {
+          "line": 113326,
+          "text": " 80b4bba:      \tfstp\tdword ptr [esp]"
+        },
+        {
+          "line": 113327,
+          "text": " 80b4bbd:      \tcall\t0x804c918 <__fixunssfdi@plt>"
+        },
+        {
+          "line": 113328,
+          "text": " 80b4bc2:      \tmov\tdword ptr [esp + 0x4], eax"
+        },
+        {
+          "line": 113329,
+          "text": " 80b4bc6:      \tmov\tdword ptr [esp + 0x8], edx"
+        },
+        {
+          "line": 113330,
+          "text": " 80b4bca:      \tmov\tdword ptr [esp], ebx"
+        },
+        {
+          "line": 113331,
+          "text": " 80b4bcd:      \tcall\t0x80b47c0 <XHERO::AddExp(unsigned long long)>"
+        },
+        {
+          "line": 113332,
+          "text": " 80b4bd2:      \tcmp\tbyte ptr [ebx + 0x218], 0x0"
+        },
+        {
+          "line": 113333,
+          "text": " 80b4bd9:      \tje\t0x80b4c50 <XHERO::DivideExp(unsigned long long, unsigned short)+0x140>"
+        },
+        {
+          "line": 113334,
+          "text": " 80b4bdb:      \tcmp\tbyte ptr [ebx + 0x242], 0x1"
+        },
+        {
+          "line": 113335,
+          "text": " 80b4be2:      \tje\t0x80b4c50 <XHERO::DivideExp(unsigned long long, unsigned short)+0x140>"
+        },
+        {
+          "line": 113336,
+          "text": " 80b4be4:      \tmovzx\teax, word ptr [ebx + 0x5fc]"
+        },
+        {
+          "line": 113337,
+          "text": " 80b4beb:      \ttest\tax, ax"
+        },
+        {
+          "line": 113338,
+          "text": " 80b4bee:      \tjne\t0x80b4d94 <XHERO::DivideExp(unsigned long long, unsigned short)+0x284>"
+        },
+        {
+          "line": 113339,
+          "text": " 80b4bf4:      \tmov\teax, esi"
+        },
+        {
+          "line": 113340,
+          "text": " 80b4bf6:      \tmov\tedx, edi"
+        },
+        {
+          "line": 113341,
+          "text": " 80b4bf8:      \tmovzx\tecx, word ptr [ebx + 0x246]"
+        },
+        {
+          "line": 113342,
+          "text": " 80b4bff:      \tcmp\tword ptr [ebx + 0x62a], 0x0"
+        },
+        {
+          "line": 113343,
+          "text": " 80b4c07:      \tmov\tword ptr [ebp - 0x14], cx"
+        },
+        {
+          "line": 113344,
+          "text": " 80b4c0b:      \tjne\t0x80b4e38 <XHERO::DivideExp(unsigned long long, unsigned short)+0x328>"
+        },
+        {
+          "line": 113345,
+          "text": " 80b4c11:      \tmov\tdword ptr [esp + 0x4], eax"
+        },
+        {
+          "line": 113346,
+          "text": " 80b4c15:      \tlea\teax, [ebx + 0x214]"
+        },
+        {
+          "line": 113347,
+          "text": " 80b4c1b:      \tmov\tdword ptr [esp], eax"
+        },
+        {
+          "line": 113348,
+          "text": " 80b4c1e:      \tmov\tdword ptr [esp + 0x8], edx"
+        },
+        {
+          "line": 113349,
+          "text": " 80b4c22:      \tcall\t0x8099a80 <XBATTLE_HENCH::AddExp(unsigned long long)>"
+        },
+        {
+          "line": 113350,
+          "text": " 80b4c27:      \tmovzx\teax, word ptr [ebx + 0x246]"
+        },
+        {
+          "line": 113351,
+          "text": " 80b4c2e:      \tmov\tdword ptr [esp + 0xc], eax"
+        },
+        {
+          "line": 113352,
+          "text": " 80b4c32:      \tmovzx\teax, word ptr [ebp - 0x14]"
+        },
+        {
+          "line": 113353,
+          "text": " 80b4c36:      \tmov\tdword ptr [esp + 0x4], 0x0"
+        },
+        {
+          "line": 113354,
+          "text": " 80b4c3e:      \tmov\tdword ptr [esp], ebx"
+        },
+        {
+          "line": 113355,
+          "text": " 80b4c41:      \tmov\tdword ptr [esp + 0x8], eax"
+        },
+        {
+          "line": 113356,
+          "text": " 80b4c45:      \tcall\t0x80ac220 <XHERO::HenchLevelUp(unsigned char, unsigned short, unsigned short)>"
+        }
+      ]
+    },
+    {
+      "label": "AddExp_level_refresh_full_vitals_B8",
+      "start": "0x8099b80",
+      "end_exclusive": "0x8099c01",
+      "hex": "938a0000000fb714853469d1086689938c0000000fb704853669d1086689838e000000891c24e8c5fcffff0fb7437a668943760fb7437c66894378c744241400000000897c24100fb743328944240c0fb74312c74424040200000069c0980000000fb6809dcf250889442408a1c0ae2508890424e8770ffeff891c24e88f8effff",
+      "sha256": "6a1559f51315eeb0c4d4c9c774a01b1a3bcb4be0f62098eaffb6123d4a723c35",
+      "assembly": [
+        {
+          "line": 86244,
+          "text": " 8099b85:      \tmovzx\tedx, word ptr [4*eax + 0x8d16934]"
+        },
+        {
+          "line": 86245,
+          "text": " 8099b8d:      \tmov\tword ptr [ebx + 0x8c], dx"
+        },
+        {
+          "line": 86246,
+          "text": " 8099b94:      \tmovzx\teax, word ptr [4*eax + 0x8d16936]"
+        },
+        {
+          "line": 86247,
+          "text": " 8099b9c:      \tmov\tword ptr [ebx + 0x8e], ax"
+        },
+        {
+          "line": 86248,
+          "text": " 8099ba3:      \tmov\tdword ptr [esp], ebx"
+        },
+        {
+          "line": 86249,
+          "text": " 8099ba6:      \tcall\t0x8099870 <XBATTLE_HENCH::Refresh()>"
+        },
+        {
+          "line": 86250,
+          "text": " 8099bab:      \tmovzx\teax, word ptr [ebx + 0x7a]"
+        },
+        {
+          "line": 86251,
+          "text": " 8099baf:      \tmov\tword ptr [ebx + 0x76], ax"
+        },
+        {
+          "line": 86252,
+          "text": " 8099bb3:      \tmovzx\teax, word ptr [ebx + 0x7c]"
+        },
+        {
+          "line": 86253,
+          "text": " 8099bb7:      \tmov\tword ptr [ebx + 0x78], ax"
+        },
+        {
+          "line": 86254,
+          "text": " 8099bbb:      \tmov\tdword ptr [esp + 0x14], 0x0"
+        },
+        {
+          "line": 86255,
+          "text": " 8099bc3:      \tmov\tdword ptr [esp + 0x10], edi"
+        },
+        {
+          "line": 86256,
+          "text": " 8099bc7:      \tmovzx\teax, word ptr [ebx + 0x32]"
+        },
+        {
+          "line": 86257,
+          "text": " 8099bcb:      \tmov\tdword ptr [esp + 0xc], eax"
+        },
+        {
+          "line": 86258,
+          "text": " 8099bcf:      \tmovzx\teax, word ptr [ebx + 0x12]"
+        },
+        {
+          "line": 86259,
+          "text": " 8099bd3:      \tmov\tdword ptr [esp + 0x4], 0x2"
+        },
+        {
+          "line": 86260,
+          "text": " 8099bdb:      \timul\teax, eax, 0x98"
+        },
+        {
+          "line": 86261,
+          "text": " 8099be1:      \tmovzx\teax, byte ptr [eax + 0x825cf9d]"
+        },
+        {
+          "line": 86262,
+          "text": " 8099be8:      \tmov\tdword ptr [esp + 0x8], eax"
+        },
+        {
+          "line": 86263,
+          "text": " 8099bec:      \tmov\teax, dword ptr [0x825aec0]"
+        },
+        {
+          "line": 86264,
+          "text": " 8099bf1:      \tmov\tdword ptr [esp], eax"
+        },
+        {
+          "line": 86265,
+          "text": " 8099bf4:      \tcall\t0x807ab70 <CSkillDriver::SetUsableMonsterSkills(unsigned char, unsigned char, unsigned short, st_CreatureSkillData*, unsigned char)>"
+        },
+        {
+          "line": 86266,
+          "text": " 8099bf9:      \tmov\tdword ptr [esp], ebx"
+        },
+        {
+          "line": 86267,
+          "text": " 8099bfc:      \tcall\t0x8092a90 <XBATTLE_HENCH::SendLevelUpData()>"
+        }
+      ]
+    },
+    {
+      "label": "AddExp_B6",
+      "start": "0x8099cf0",
+      "end_exclusive": "0x8099d08",
+      "hex": "3b53400f83d5fdffff8db42600000000891c24e8088dffff",
+      "sha256": "70c75e69933d7b28d953baed76d7115ce3a3daf162e661fbc264448c719e39a1",
+      "assembly": [
+        {
+          "line": 86324,
+          "text": " 8099cf0:      \tcmp\tedx, dword ptr [ebx + 0x40]"
+        },
+        {
+          "line": 86325,
+          "text": " 8099cf3:      \tjae\t0x8099ace <XBATTLE_HENCH::AddExp(unsigned long long)+0x4e>"
+        },
+        {
+          "line": 86326,
+          "text": " 8099cf9:      \tlea\tesi, [esi + eiz]"
+        },
+        {
+          "line": 86327,
+          "text": " 8099d00:      \tmov\tdword ptr [esp], ebx"
+        },
+        {
+          "line": 86328,
+          "text": " 8099d03:      \tcall\t0x8092a10 <XBATTLE_HENCH::SendRefreshExpPercentData()>"
+        }
+      ]
+    },
+    {
+      "label": "HenchLevelUp_changed_level_gate",
+      "start": "0x80ac220",
+      "end_exclusive": "0x80ac250",
+      "hex": "5589e557565381ec8c0000000fb6450c0fb75d148b7d088845870fb745106639d80f840c0200000fb7c00fb655870fb7",
+      "sha256": "482f0e093add5eae094a6333e7607d2b1be75332a303abd1e727e21b36f89c40",
+      "assembly": [
+        {
+          "line": 105201,
+          "text": " 80ac220:      \tpush\tebp"
+        },
+        {
+          "line": 105202,
+          "text": " 80ac221:      \tmov\tebp, esp"
+        },
+        {
+          "line": 105203,
+          "text": " 80ac223:      \tpush\tedi"
+        },
+        {
+          "line": 105204,
+          "text": " 80ac224:      \tpush\tesi"
+        },
+        {
+          "line": 105205,
+          "text": " 80ac225:      \tpush\tebx"
+        },
+        {
+          "line": 105206,
+          "text": " 80ac226:      \tsub\tesp, 0x8c"
+        },
+        {
+          "line": 105207,
+          "text": " 80ac22c:      \tmovzx\teax, byte ptr [ebp + 0xc]"
+        },
+        {
+          "line": 105208,
+          "text": " 80ac230:      \tmovzx\tebx, word ptr [ebp + 0x14]"
+        },
+        {
+          "line": 105209,
+          "text": " 80ac234:      \tmov\tedi, dword ptr [ebp + 0x8]"
+        },
+        {
+          "line": 105210,
+          "text": " 80ac237:      \tmov\tbyte ptr [ebp - 0x79], al"
+        },
+        {
+          "line": 105211,
+          "text": " 80ac23a:      \tmovzx\teax, word ptr [ebp + 0x10]"
+        },
+        {
+          "line": 105212,
+          "text": " 80ac23e:      \tcmp\tax, bx"
+        },
+        {
+          "line": 105213,
+          "text": " 80ac241:      \tje\t0x80ac453 <XHERO::HenchLevelUp(unsigned char, unsigned short, unsigned short)+0x233>"
+        },
+        {
+          "line": 105214,
+          "text": " 80ac247:      \tmovzx\teax, ax"
+        },
+        {
+          "line": 105215,
+          "text": " 80ac24a:      \tmovzx\tedx, byte ptr [ebp - 0x79]"
+        },
+        {
+          "line": 105216,
+          "text": " 80ac24e:      \tmovzx\tebx, bx"
+        }
+      ]
+    },
+    {
+      "label": "HenchLevelUp_branch_to_join",
+      "start": "0x80ac320",
+      "end_exclusive": "0x80ac345",
+      "hex": "00000000c745bf00000000c745c300000000c745c70000000066c745cb00000f841b010000",
+      "sha256": "7a3c01ab4f4854f56132115ff56fd95473c268254e6bd60967eeb3e43d9a4899",
+      "assembly": [
+        {
+          "line": 105263,
+          "text": " 80ac324:      \tmov\tdword ptr [ebp - 0x41], 0x0"
+        },
+        {
+          "line": 105264,
+          "text": " 80ac32b:      \tmov\tdword ptr [ebp - 0x3d], 0x0"
+        },
+        {
+          "line": 105265,
+          "text": " 80ac332:      \tmov\tdword ptr [ebp - 0x39], 0x0"
+        },
+        {
+          "line": 105266,
+          "text": " 80ac339:      \tmov\tword ptr [ebp - 0x35], 0x0"
+        },
+        {
+          "line": 105267,
+          "text": " 80ac33f:      \tje\t0x80ac460 <XHERO::HenchLevelUp(unsigned char, unsigned short, unsigned short)+0x240>"
+        }
+      ]
+    },
+    {
+      "label": "HenchLevelUp_owner_max_copy_pet_current",
+      "start": "0x80ac415",
+      "end_exclusive": "0x80ac45b",
+      "hex": "8b558c893c2489542404e8dcfaffff69558c540500000fb7476a8d0c3a6689818a0200000fb7476c8d943a140200006689818c020000891424e83d67feff8d65f45b5e5f5dc3",
+      "sha256": "b482cc9cc8178267f70cb9c2df5d0c15fdd5f7236b163793ae81041c47f2a499",
+      "assembly": [
+        {
+          "line": 105319,
+          "text": " 80ac415:      \tmov\tedx, dword ptr [ebp - 0x74]"
+        },
+        {
+          "line": 105320,
+          "text": " 80ac418:      \tmov\tdword ptr [esp], edi"
+        },
+        {
+          "line": 105321,
+          "text": " 80ac41b:      \tmov\tdword ptr [esp + 0x4], edx"
+        },
+        {
+          "line": 105322,
+          "text": " 80ac41f:      \tcall\t0x80abf00 <XHERO::BattleOnHench(unsigned char)>"
+        },
+        {
+          "line": 105323,
+          "text": " 80ac424:      \timul\tedx, dword ptr [ebp - 0x74], 0x554"
+        },
+        {
+          "line": 105324,
+          "text": " 80ac42b:      \tmovzx\teax, word ptr [edi + 0x6a]"
+        },
+        {
+          "line": 105325,
+          "text": " 80ac42f:      \tlea\tecx, [edx + edi]"
+        },
+        {
+          "line": 105326,
+          "text": " 80ac432:      \tmov\tword ptr [ecx + 0x28a], ax"
+        },
+        {
+          "line": 105327,
+          "text": " 80ac439:      \tmovzx\teax, word ptr [edi + 0x6c]"
+        },
+        {
+          "line": 105328,
+          "text": " 80ac43d:      \tlea\tedx, [edx + edi + 0x214]"
+        },
+        {
+          "line": 105329,
+          "text": " 80ac444:      \tmov\tword ptr [ecx + 0x28c], ax"
+        },
+        {
+          "line": 105330,
+          "text": " 80ac44b:      \tmov\tdword ptr [esp], edx"
+        },
+        {
+          "line": 105331,
+          "text": " 80ac44e:      \tcall\t0x8092b90 <XBATTLE_HENCH::SendRefreshSTS()>"
+        },
+        {
+          "line": 105332,
+          "text": " 80ac453:      \tlea\tesp, [ebp - 0xc]"
+        },
+        {
+          "line": 105333,
+          "text": " 80ac456:      \tpop\tebx"
+        },
+        {
+          "line": 105334,
+          "text": " 80ac457:      \tpop\tesi"
+        },
+        {
+          "line": 105335,
+          "text": " 80ac458:      \tpop\tedi"
+        },
+        {
+          "line": 105336,
+          "text": " 80ac459:      \tpop\tebp"
+        },
+        {
+          "line": 105337,
+          "text": " 80ac45a:      \tret"
+        }
+      ]
+    },
+    {
+      "label": "HenchLevelUp_same_synergy_join",
+      "start": "0x80ac460",
+      "end_exclusive": "0x80ac527",
+      "hex": "8d55af895424148d45ce8d55eb894424108954240c895c24080fb74616894424048b4590890424e8a4f8fbff84c074940fb655873855ef758b0fb6558c8d87eeae010089459869c2540500008955948d9c3840050000c64308018db43814020000893424e8a7d3feff807b080174368b45988b5594893c248944240889542404e8bb66ffffe93affffff8d55af8d45ce8954240889442404893424e8b094feffe9e1feffff8d45af8d55ce8944240889542404893424e89594feffebb2890424e8330bfaffebf6",
+      "sha256": "dde71ac5ddd1e4868de95b1a7c6e0a642b97e033b353a33d38bf8944e77f97ee",
+      "assembly": [
+        {
+          "line": 105340,
+          "text": " 80ac460:      \tlea\tedx, [ebp - 0x51]"
+        },
+        {
+          "line": 105341,
+          "text": " 80ac463:      \tmov\tdword ptr [esp + 0x14], edx"
+        },
+        {
+          "line": 105342,
+          "text": " 80ac467:      \tlea\teax, [ebp - 0x32]"
+        },
+        {
+          "line": 105343,
+          "text": " 80ac46a:      \tlea\tedx, [ebp - 0x15]"
+        },
+        {
+          "line": 105344,
+          "text": " 80ac46d:      \tmov\tdword ptr [esp + 0x10], eax"
+        },
+        {
+          "line": 105345,
+          "text": " 80ac471:      \tmov\tdword ptr [esp + 0xc], edx"
+        },
+        {
+          "line": 105346,
+          "text": " 80ac475:      \tmov\tdword ptr [esp + 0x8], ebx"
+        },
+        {
+          "line": 105347,
+          "text": " 80ac479:      \tmovzx\teax, word ptr [esi + 0x16]"
+        },
+        {
+          "line": 105348,
+          "text": " 80ac47d:      \tmov\tdword ptr [esp + 0x4], eax"
+        },
+        {
+          "line": 105349,
+          "text": " 80ac481:      \tmov\teax, dword ptr [ebp - 0x70]"
+        },
+        {
+          "line": 105350,
+          "text": " 80ac484:      \tmov\tdword ptr [esp], eax"
+        },
+        {
+          "line": 105351,
+          "text": " 80ac487:      \tcall\t0x806bd30 <COptionSynergyTable::GetDivideList(unsigned short, unsigned short, SYENRGY_DIVIDE&, CHARACTER_STS&, HIT_DICE_LIST&)>"
+        },
+        {
+          "line": 105352,
+          "text": " 80ac48c:      \ttest\tal, al"
+        },
+        {
+          "line": 105353,
+          "text": " 80ac48e:      \tje\t0x80ac424 <XHERO::HenchLevelUp(unsigned char, unsigned short, unsigned short)+0x204>"
+        },
+        {
+          "line": 105354,
+          "text": " 80ac490:      \tmovzx\tedx, byte ptr [ebp - 0x79]"
+        },
+        {
+          "line": 105355,
+          "text": " 80ac494:      \tcmp\tbyte ptr [ebp - 0x11], dl"
+        },
+        {
+          "line": 105356,
+          "text": " 80ac497:      \tjne\t0x80ac424 <XHERO::HenchLevelUp(unsigned char, unsigned short, unsigned short)+0x204>"
+        },
+        {
+          "line": 105357,
+          "text": " 80ac499:      \tmovzx\tedx, byte ptr [ebp - 0x74]"
+        },
+        {
+          "line": 105358,
+          "text": " 80ac49d:      \tlea\teax, [edi + 0x1aeee]"
+        },
+        {
+          "line": 105359,
+          "text": " 80ac4a3:      \tmov\tdword ptr [ebp - 0x68], eax"
+        },
+        {
+          "line": 105360,
+          "text": " 80ac4a6:      \timul\teax, edx, 0x554"
+        },
+        {
+          "line": 105361,
+          "text": " 80ac4ac:      \tmov\tdword ptr [ebp - 0x6c], edx"
+        },
+        {
+          "line": 105362,
+          "text": " 80ac4af:      \tlea\tebx, [eax + edi + 0x540]"
+        },
+        {
+          "line": 105363,
+          "text": " 80ac4b6:      \tmov\tbyte ptr [ebx + 0x8], 0x1"
+        },
+        {
+          "line": 105364,
+          "text": " 80ac4ba:      \tlea\tesi, [eax + edi + 0x214]"
+        },
+        {
+          "line": 105365,
+          "text": " 80ac4c1:      \tmov\tdword ptr [esp], esi"
+        },
+        {
+          "line": 105366,
+          "text": " 80ac4c4:      \tcall\t0x8099870 <XBATTLE_HENCH::Refresh()>"
+        },
+        {
+          "line": 105367,
+          "text": " 80ac4c9:      \tcmp\tbyte ptr [ebx + 0x8], 0x1"
+        },
+        {
+          "line": 105368,
+          "text": " 80ac4cd:      \tje\t0x80ac505 <XHERO::HenchLevelUp(unsigned char, unsigned short, unsigned short)+0x2e5>"
+        },
+        {
+          "line": 105369,
+          "text": " 80ac4cf:      \tmov\teax, dword ptr [ebp - 0x68]"
+        },
+        {
+          "line": 105370,
+          "text": " 80ac4d2:      \tmov\tedx, dword ptr [ebp - 0x6c]"
+        },
+        {
+          "line": 105371,
+          "text": " 80ac4d5:      \tmov\tdword ptr [esp], edi"
+        },
+        {
+          "line": 105372,
+          "text": " 80ac4d8:      \tmov\tdword ptr [esp + 0x8], eax"
+        },
+        {
+          "line": 105373,
+          "text": " 80ac4dc:      \tmov\tdword ptr [esp + 0x4], edx"
+        },
+        {
+          "line": 105374,
+          "text": " 80ac4e0:      \tcall\t0x80a2ba0 <XHERO::RefreshEffectOfHench(unsigned char, short*)>"
+        },
+        {
+          "line": 105375,
+          "text": " 80ac4e5:      \tjmp\t0x80ac424 <XHERO::HenchLevelUp(unsigned char, unsigned short, unsigned short)+0x204>"
+        },
+        {
+          "line": 105376,
+          "text": " 80ac4ea:      \tlea\tedx, [ebp - 0x51]"
+        },
+        {
+          "line": 105377,
+          "text": " 80ac4ed:      \tlea\teax, [ebp - 0x32]"
+        },
+        {
+          "line": 105378,
+          "text": " 80ac4f0:      \tmov\tdword ptr [esp + 0x8], edx"
+        },
+        {
+          "line": 105379,
+          "text": " 80ac4f4:      \tmov\tdword ptr [esp + 0x4], eax"
+        },
+        {
+          "line": 105380,
+          "text": " 80ac4f8:      \tmov\tdword ptr [esp], esi"
+        },
+        {
+          "line": 105381,
+          "text": " 80ac4fb:      \tcall\t0x80959b0 <XBATTLE_HENCH::SetSynergyValue(CHARACTER_STS const&, HIT_DICE_LIST const&)>"
+        },
+        {
+          "line": 105382,
+          "text": " 80ac500:      \tjmp\t0x80ac3e6 <XHERO::HenchLevelUp(unsigned char, unsigned short, unsigned short)+0x1c6>"
+        },
+        {
+          "line": 105383,
+          "text": " 80ac505:      \tlea\teax, [ebp - 0x51]"
+        },
+        {
+          "line": 105384,
+          "text": " 80ac508:      \tlea\tedx, [ebp - 0x32]"
+        },
+        {
+          "line": 105385,
+          "text": " 80ac50b:      \tmov\tdword ptr [esp + 0x8], eax"
+        },
+        {
+          "line": 105386,
+          "text": " 80ac50f:      \tmov\tdword ptr [esp + 0x4], edx"
+        },
+        {
+          "line": 105387,
+          "text": " 80ac513:      \tmov\tdword ptr [esp], esi"
+        },
+        {
+          "line": 105388,
+          "text": " 80ac516:      \tcall\t0x80959b0 <XBATTLE_HENCH::SetSynergyValue(CHARACTER_STS const&, HIT_DICE_LIST const&)>"
+        },
+        {
+          "line": 105389,
+          "text": " 80ac51b:      \tjmp\t0x80ac4cf <XHERO::HenchLevelUp(unsigned char, unsigned short, unsigned short)+0x2af>"
+        },
+        {
+          "line": 105390,
+          "text": " 80ac51d:      \tmov\tdword ptr [esp], eax"
+        },
+        {
+          "line": 105391,
+          "text": " 80ac520:      \tcall\t0x804d058 <_Unwind_Resume@plt>"
+        },
+        {
+          "line": 105392,
+          "text": " 80ac525:      \tjmp\t0x80ac51d <XHERO::HenchLevelUp(unsigned char, unsigned short, unsigned short)+0x2fd>"
+        }
+      ]
+    },
+    {
+      "label": "SendRefreshSTS_clamp_and_direct_BC",
+      "start": "0x8092b90",
+      "end_exclusive": "0x8092c81",
+      "hex": "5589e5565383ec308b75080fb7467a663946767604668946760fb7467c663946787604668946788b46628d56628d5ddc8945dc8b42048945e08b42088945e48b420c8945e88b42108945ec8b42148945f08b42188945f40fb786ae000000668945ea0fb786b0000000c7042480e92408668945ece8879b0300c7442404bc000000c7042480e92408e8b39b03000fb64611c7042480e9240889442404e89f9b0300895c2404c74424081c000000c7042480e92408e867a703000fb68634030000c7042480e9240889442404e8709b0300c744240480e924088b86b40400000fb74002890424e8461b050083c4305b5e5dc3",
+      "sha256": "0ed43721bf17df7598cc0efc5c056d3ea3568adb4e696f96973a31e7c04e5345",
+      "assembly": [
+        {
+          "line": 79313,
+          "text": " 8092b90:      \tpush\tebp"
+        },
+        {
+          "line": 79314,
+          "text": " 8092b91:      \tmov\tebp, esp"
+        },
+        {
+          "line": 79315,
+          "text": " 8092b93:      \tpush\tesi"
+        },
+        {
+          "line": 79316,
+          "text": " 8092b94:      \tpush\tebx"
+        },
+        {
+          "line": 79317,
+          "text": " 8092b95:      \tsub\tesp, 0x30"
+        },
+        {
+          "line": 79318,
+          "text": " 8092b98:      \tmov\tesi, dword ptr [ebp + 0x8]"
+        },
+        {
+          "line": 79319,
+          "text": " 8092b9b:      \tmovzx\teax, word ptr [esi + 0x7a]"
+        },
+        {
+          "line": 79320,
+          "text": " 8092b9f:      \tcmp\tword ptr [esi + 0x76], ax"
+        },
+        {
+          "line": 79321,
+          "text": " 8092ba3:      \tjbe\t0x8092ba9 <XBATTLE_HENCH::SendRefreshSTS()+0x19>"
+        },
+        {
+          "line": 79322,
+          "text": " 8092ba5:      \tmov\tword ptr [esi + 0x76], ax"
+        },
+        {
+          "line": 79323,
+          "text": " 8092ba9:      \tmovzx\teax, word ptr [esi + 0x7c]"
+        },
+        {
+          "line": 79324,
+          "text": " 8092bad:      \tcmp\tword ptr [esi + 0x78], ax"
+        },
+        {
+          "line": 79325,
+          "text": " 8092bb1:      \tjbe\t0x8092bb7 <XBATTLE_HENCH::SendRefreshSTS()+0x27>"
+        },
+        {
+          "line": 79326,
+          "text": " 8092bb3:      \tmov\tword ptr [esi + 0x78], ax"
+        },
+        {
+          "line": 79327,
+          "text": " 8092bb7:      \tmov\teax, dword ptr [esi + 0x62]"
+        },
+        {
+          "line": 79328,
+          "text": " 8092bba:      \tlea\tedx, [esi + 0x62]"
+        },
+        {
+          "line": 79329,
+          "text": " 8092bbd:      \tlea\tebx, [ebp - 0x24]"
+        },
+        {
+          "line": 79330,
+          "text": " 8092bc0:      \tmov\tdword ptr [ebp - 0x24], eax"
+        },
+        {
+          "line": 79331,
+          "text": " 8092bc3:      \tmov\teax, dword ptr [edx + 0x4]"
+        },
+        {
+          "line": 79332,
+          "text": " 8092bc6:      \tmov\tdword ptr [ebp - 0x20], eax"
+        },
+        {
+          "line": 79333,
+          "text": " 8092bc9:      \tmov\teax, dword ptr [edx + 0x8]"
+        },
+        {
+          "line": 79334,
+          "text": " 8092bcc:      \tmov\tdword ptr [ebp - 0x1c], eax"
+        },
+        {
+          "line": 79335,
+          "text": " 8092bcf:      \tmov\teax, dword ptr [edx + 0xc]"
+        },
+        {
+          "line": 79336,
+          "text": " 8092bd2:      \tmov\tdword ptr [ebp - 0x18], eax"
+        },
+        {
+          "line": 79337,
+          "text": " 8092bd5:      \tmov\teax, dword ptr [edx + 0x10]"
+        },
+        {
+          "line": 79338,
+          "text": " 8092bd8:      \tmov\tdword ptr [ebp - 0x14], eax"
+        },
+        {
+          "line": 79339,
+          "text": " 8092bdb:      \tmov\teax, dword ptr [edx + 0x14]"
+        },
+        {
+          "line": 79340,
+          "text": " 8092bde:      \tmov\tdword ptr [ebp - 0x10], eax"
+        },
+        {
+          "line": 79341,
+          "text": " 8092be1:      \tmov\teax, dword ptr [edx + 0x18]"
+        },
+        {
+          "line": 79342,
+          "text": " 8092be4:      \tmov\tdword ptr [ebp - 0xc], eax"
+        },
+        {
+          "line": 79343,
+          "text": " 8092be7:      \tmovzx\teax, word ptr [esi + 0xae]"
+        },
+        {
+          "line": 79344,
+          "text": " 8092bee:      \tmov\tword ptr [ebp - 0x16], ax"
+        },
+        {
+          "line": 79345,
+          "text": " 8092bf2:      \tmovzx\teax, word ptr [esi + 0xb0]"
+        },
+        {
+          "line": 79346,
+          "text": " 8092bf9:      \tmov\tdword ptr [esp], 0x824e980"
+        },
+        {
+          "line": 79347,
+          "text": " 8092c00:      \tmov\tword ptr [ebp - 0x14], ax"
+        },
+        {
+          "line": 79348,
+          "text": " 8092c04:      \tcall\t0x80cc790 <XPACKET::Clean()>"
+        },
+        {
+          "line": 79349,
+          "text": " 8092c09:      \tmov\tdword ptr [esp + 0x4], 0xbc"
+        },
+        {
+          "line": 79350,
+          "text": " 8092c11:      \tmov\tdword ptr [esp], 0x824e980"
+        },
+        {
+          "line": 79351,
+          "text": " 8092c18:      \tcall\t0x80cc7d0 <XPACKET::AddByte(unsigned char)>"
+        },
+        {
+          "line": 79352,
+          "text": " 8092c1d:      \tmovzx\teax, byte ptr [esi + 0x11]"
+        },
+        {
+          "line": 79353,
+          "text": " 8092c21:      \tmov\tdword ptr [esp], 0x824e980"
+        },
+        {
+          "line": 79354,
+          "text": " 8092c28:      \tmov\tdword ptr [esp + 0x4], eax"
+        },
+        {
+          "line": 79355,
+          "text": " 8092c2c:      \tcall\t0x80cc7d0 <XPACKET::AddByte(unsigned char)>"
+        },
+        {
+          "line": 79356,
+          "text": " 8092c31:      \tmov\tdword ptr [esp + 0x4], ebx"
+        },
+        {
+          "line": 79357,
+          "text": " 8092c35:      \tmov\tdword ptr [esp + 0x8], 0x1c"
+        },
+        {
+          "line": 79358,
+          "text": " 8092c3d:      \tmov\tdword ptr [esp], 0x824e980"
+        },
+        {
+          "line": 79359,
+          "text": " 8092c44:      \tcall\t0x80cd3b0 <XPACKET::AddStruct(void*, unsigned short)>"
+        },
+        {
+          "line": 79360,
+          "text": " 8092c49:      \tmovzx\teax, byte ptr [esi + 0x334]"
+        },
+        {
+          "line": 79361,
+          "text": " 8092c50:      \tmov\tdword ptr [esp], 0x824e980"
+        },
+        {
+          "line": 79362,
+          "text": " 8092c57:      \tmov\tdword ptr [esp + 0x4], eax"
+        },
+        {
+          "line": 79363,
+          "text": " 8092c5b:      \tcall\t0x80cc7d0 <XPACKET::AddByte(unsigned char)>"
+        },
+        {
+          "line": 79364,
+          "text": " 8092c60:      \tmov\tdword ptr [esp + 0x4], 0x824e980"
+        },
+        {
+          "line": 79365,
+          "text": " 8092c68:      \tmov\teax, dword ptr [esi + 0x4b4]"
+        },
+        {
+          "line": 79366,
+          "text": " 8092c6e:      \tmovzx\teax, word ptr [eax + 0x2]"
+        },
+        {
+          "line": 79367,
+          "text": " 8092c72:      \tmov\tdword ptr [esp], eax"
+        },
+        {
+          "line": 79368,
+          "text": " 8092c75:      \tcall\t0x80e47c0 <AddTo_ZC_SendQ(unsigned short, XPACKET*)>"
+        },
+        {
+          "line": 79369,
+          "text": " 8092c7a:      \tadd\tesp, 0x30"
+        },
+        {
+          "line": 79370,
+          "text": " 8092c7d:      \tpop\tebx"
+        },
+        {
+          "line": 79371,
+          "text": " 8092c7e:      \tpop\tesi"
+        },
+        {
+          "line": 79372,
+          "text": " 8092c7f:      \tpop\tebp"
+        },
+        {
+          "line": 79373,
+          "text": " 8092c80:      \tret"
+        }
+      ]
+    },
+    {
+      "label": "GiveExp_direct_hero_award",
+      "start": "0x80c1ea4",
+      "end_exclusive": "0x80c1ee0",
+      "hex": "8b4d0831d20fb741328944240c8b81c00400005250df2c2483c408d80dbc7b1208d91c24e84baaf8ff894424048d436c89542408890424e8b02fffff",
+      "sha256": "228e8edb734c92774b880da60ea63a7628e967338436c738e366d814b6ac8029",
+      "assembly": [
+        {
+          "line": 126464,
+          "text": " 80c1ea4:      \tmov\tecx, dword ptr [ebp + 0x8]"
+        },
+        {
+          "line": 126465,
+          "text": " 80c1ea7:      \txor\tedx, edx"
+        },
+        {
+          "line": 126466,
+          "text": " 80c1ea9:      \tmovzx\teax, word ptr [ecx + 0x32]"
+        },
+        {
+          "line": 126467,
+          "text": " 80c1ead:      \tmov\tdword ptr [esp + 0xc], eax"
+        },
+        {
+          "line": 126468,
+          "text": " 80c1eb1:      \tmov\teax, dword ptr [ecx + 0x4c0]"
+        },
+        {
+          "line": 126469,
+          "text": " 80c1eb7:      \tpush\tedx"
+        },
+        {
+          "line": 126470,
+          "text": " 80c1eb8:      \tpush\teax"
+        },
+        {
+          "line": 126471,
+          "text": " 80c1eb9:      \tfild\tqword ptr [esp]"
+        },
+        {
+          "line": 126472,
+          "text": " 80c1ebc:      \tadd\tesp, 0x8"
+        },
+        {
+          "line": 126473,
+          "text": " 80c1ebf:      \tfmul\tdword ptr [0x8127bbc]"
+        },
+        {
+          "line": 126474,
+          "text": " 80c1ec5:      \tfstp\tdword ptr [esp]"
+        },
+        {
+          "line": 126475,
+          "text": " 80c1ec8:      \tcall\t0x804c918 <__fixunssfdi@plt>"
+        },
+        {
+          "line": 126476,
+          "text": " 80c1ecd:      \tmov\tdword ptr [esp + 0x4], eax"
+        },
+        {
+          "line": 126477,
+          "text": " 80c1ed1:      \tlea\teax, [ebx + 0x6c]"
+        },
+        {
+          "line": 126478,
+          "text": " 80c1ed4:      \tmov\tdword ptr [esp + 0x8], edx"
+        },
+        {
+          "line": 126479,
+          "text": " 80c1ed8:      \tmov\tdword ptr [esp], eax"
+        },
+        {
+          "line": 126480,
+          "text": " 80c1edb:      \tcall\t0x80b4e90 <XHERO::GiveTeamMobExp(unsigned long long, unsigned short)>"
+        }
+      ]
+    },
+    {
+      "label": "GiveTeamMobExp_to_DivideExp",
+      "start": "0x80b4f56",
+      "end_exclusive": "0x80b4f71",
+      "hex": "0fb787faae0100895c240489742408893c248944240ce89ffbffff",
+      "sha256": "ead37c2043e2f2006dc03e248f38b263004ea1d90d8d2da35d5f5420aa316868",
+      "assembly": [
+        {
+          "line": 113565,
+          "text": " 80b4f56:      \tmovzx\teax, word ptr [edi + 0x1aefa]"
+        },
+        {
+          "line": 113566,
+          "text": " 80b4f5d:      \tmov\tdword ptr [esp + 0x4], ebx"
+        },
+        {
+          "line": 113567,
+          "text": " 80b4f61:      \tmov\tdword ptr [esp + 0x8], esi"
+        },
+        {
+          "line": 113568,
+          "text": " 80b4f65:      \tmov\tdword ptr [esp], edi"
+        },
+        {
+          "line": 113569,
+          "text": " 80b4f68:      \tmov\tdword ptr [esp + 0xc], eax"
+        },
+        {
+          "line": 113570,
+          "text": " 80b4f6c:      \tcall\t0x80b4b10 <XHERO::DivideExp(unsigned long long, unsigned short)>"
+        }
+      ]
+    },
+    {
+      "label": "death_reward_order_direct_5F",
+      "start": "0x80c6a74",
+      "end_exclusive": "0x80c6b4e",
+      "hex": "8b45088d95f0fdffff8974240889542404890424e813f9ffff8b45088d95f0fdffff8974240889542404890424e86ab1ffff8b45088d95f0fdffff8974240889542404890424e8c1adffff8d95f0fdffff897424088b750889542404893424e888e7ffff6683bdcefdffff0089c3745fc70424202a2508e8a05c0000c74424045f000000c70424202a2508e8cc5c000089fa0fb6c289442404c70424202a2508e8b75c00000fb6c389442404c70424202a2508e8a45c00000fb785cefdffffc7442404202a2508890424e87ddc010081c44c0200005b5e5f5dc3",
+      "sha256": "bdb081b46d78bc4b3c50443e7977fc9743e8482e34b8bf366356e907ff9df304",
+      "assembly": [
+        {
+          "line": 131219,
+          "text": " 80c6a74:      \tmov\teax, dword ptr [ebp + 0x8]"
+        },
+        {
+          "line": 131220,
+          "text": " 80c6a77:      \tlea\tedx, [ebp - 0x210]"
+        },
+        {
+          "line": 131221,
+          "text": " 80c6a7d:      \tmov\tdword ptr [esp + 0x8], esi"
+        },
+        {
+          "line": 131222,
+          "text": " 80c6a81:      \tmov\tdword ptr [esp + 0x4], edx"
+        },
+        {
+          "line": 131223,
+          "text": " 80c6a85:      \tmov\tdword ptr [esp], eax"
+        },
+        {
+          "line": 131224,
+          "text": " 80c6a88:      \tcall\t0x80c63a0 <XMOB::EventDropItem(XSORTDATA*, int)>"
+        },
+        {
+          "line": 131225,
+          "text": " 80c6a8d:      \tmov\teax, dword ptr [ebp + 0x8]"
+        },
+        {
+          "line": 131226,
+          "text": " 80c6a90:      \tlea\tedx, [ebp - 0x210]"
+        },
+        {
+          "line": 131227,
+          "text": " 80c6a96:      \tmov\tdword ptr [esp + 0x8], esi"
+        },
+        {
+          "line": 131228,
+          "text": " 80c6a9a:      \tmov\tdword ptr [esp + 0x4], edx"
+        },
+        {
+          "line": 131229,
+          "text": " 80c6a9e:      \tmov\tdword ptr [esp], eax"
+        },
+        {
+          "line": 131230,
+          "text": " 80c6aa1:      \tcall\t0x80c1c10 <XMOB::GiveExp(XSORTDATA*, int)>"
+        },
+        {
+          "line": 131231,
+          "text": " 80c6aa6:      \tmov\teax, dword ptr [ebp + 0x8]"
+        },
+        {
+          "line": 131232,
+          "text": " 80c6aa9:      \tlea\tedx, [ebp - 0x210]"
+        },
+        {
+          "line": 131233,
+          "text": " 80c6aaf:      \tmov\tdword ptr [esp + 0x8], esi"
+        },
+        {
+          "line": 131234,
+          "text": " 80c6ab3:      \tmov\tdword ptr [esp + 0x4], edx"
+        },
+        {
+          "line": 131235,
+          "text": " 80c6ab7:      \tmov\tdword ptr [esp], eax"
+        },
+        {
+          "line": 131236,
+          "text": " 80c6aba:      \tcall\t0x80c1880 <XMOB::GiveGold(XSORTDATA*, int)>"
+        },
+        {
+          "line": 131237,
+          "text": " 80c6abf:      \tlea\tedx, [ebp - 0x210]"
+        },
+        {
+          "line": 131238,
+          "text": " 80c6ac5:      \tmov\tdword ptr [esp + 0x8], esi"
+        },
+        {
+          "line": 131239,
+          "text": " 80c6ac9:      \tmov\tesi, dword ptr [ebp + 0x8]"
+        },
+        {
+          "line": 131240,
+          "text": " 80c6acc:      \tmov\tdword ptr [esp + 0x4], edx"
+        },
+        {
+          "line": 131241,
+          "text": " 80c6ad0:      \tmov\tdword ptr [esp], esi"
+        },
+        {
+          "line": 131242,
+          "text": " 80c6ad3:      \tcall\t0x80c5260 <XMOB::DropCore(XSORTDATA*, int)>"
+        },
+        {
+          "line": 131243,
+          "text": " 80c6ad8:      \tcmp\tword ptr [ebp - 0x232], 0x0"
+        },
+        {
+          "line": 131244,
+          "text": " 80c6ae0:      \tmov\tebx, eax"
+        },
+        {
+          "line": 131245,
+          "text": " 80c6ae2:      \tje\t0x80c6b43 <XMOB::ProcDeath()+0x3a3>"
+        },
+        {
+          "line": 131246,
+          "text": " 80c6ae4:      \tmov\tdword ptr [esp], 0x8252a20"
+        },
+        {
+          "line": 131247,
+          "text": " 80c6aeb:      \tcall\t0x80cc790 <XPACKET::Clean()>"
+        },
+        {
+          "line": 131248,
+          "text": " 80c6af0:      \tmov\tdword ptr [esp + 0x4], 0x5f"
+        },
+        {
+          "line": 131249,
+          "text": " 80c6af8:      \tmov\tdword ptr [esp], 0x8252a20"
+        },
+        {
+          "line": 131250,
+          "text": " 80c6aff:      \tcall\t0x80cc7d0 <XPACKET::AddByte(unsigned char)>"
+        },
+        {
+          "line": 131251,
+          "text": " 80c6b04:      \tmov\tedx, edi"
+        },
+        {
+          "line": 131252,
+          "text": " 80c6b06:      \tmovzx\teax, dl"
+        },
+        {
+          "line": 131253,
+          "text": " 80c6b09:      \tmov\tdword ptr [esp + 0x4], eax"
+        },
+        {
+          "line": 131254,
+          "text": " 80c6b0d:      \tmov\tdword ptr [esp], 0x8252a20"
+        },
+        {
+          "line": 131255,
+          "text": " 80c6b14:      \tcall\t0x80cc7d0 <XPACKET::AddByte(unsigned char)>"
+        },
+        {
+          "line": 131256,
+          "text": " 80c6b19:      \tmovzx\teax, bl"
+        },
+        {
+          "line": 131257,
+          "text": " 80c6b1c:      \tmov\tdword ptr [esp + 0x4], eax"
+        },
+        {
+          "line": 131258,
+          "text": " 80c6b20:      \tmov\tdword ptr [esp], 0x8252a20"
+        },
+        {
+          "line": 131259,
+          "text": " 80c6b27:      \tcall\t0x80cc7d0 <XPACKET::AddByte(unsigned char)>"
+        },
+        {
+          "line": 131260,
+          "text": " 80c6b2c:      \tmovzx\teax, word ptr [ebp - 0x232]"
+        },
+        {
+          "line": 131261,
+          "text": " 80c6b33:      \tmov\tdword ptr [esp + 0x4], 0x8252a20"
+        },
+        {
+          "line": 131262,
+          "text": " 80c6b3b:      \tmov\tdword ptr [esp], eax"
+        },
+        {
+          "line": 131263,
+          "text": " 80c6b3e:      \tcall\t0x80e47c0 <AddTo_ZC_SendQ(unsigned short, XPACKET*)>"
+        },
+        {
+          "line": 131264,
+          "text": " 80c6b43:      \tadd\tesp, 0x24c"
+        },
+        {
+          "line": 131265,
+          "text": " 80c6b49:      \tpop\tebx"
+        },
+        {
+          "line": 131266,
+          "text": " 80c6b4a:      \tpop\tesi"
+        },
+        {
+          "line": 131267,
+          "text": " 80c6b4b:      \tpop\tedi"
+        },
+        {
+          "line": 131268,
+          "text": " 80c6b4c:      \tpop\tebp"
+        },
+        {
+          "line": 131269,
+          "text": " 80c6b4d:      \tret"
+        }
+      ]
+    },
+    {
+      "label": "death_state_subzone_and_ProcDeath",
+      "start": "0x80c6d79",
+      "end_exclusive": "0x80c6e1a",
+      "hex": "c744241c00000000c7442418000000000fb683cc040000894424140fb683cb040000c744240c01000000894424100fb703c744240404000000c70424202a250889442408e8ee740000c744241802000000c744241402000000c7442410ffffffff0fb683d80400008944240c0fb683d7040000c7442404202a2508894424088b83c4040000890424e8aa9500008b75f8895d088b7dfc8b5df489ec5de986f9ffff",
+      "sha256": "36bdf16a9d71d0d4b3c6bc86de1c059f6f209540b2f0a949b46691ce60393e63",
+      "assembly": [
+        {
+          "line": 131394,
+          "text": " 80c6d79:      \tmov\tdword ptr [esp + 0x1c], 0x0"
+        },
+        {
+          "line": 131395,
+          "text": " 80c6d81:      \tmov\tdword ptr [esp + 0x18], 0x0"
+        },
+        {
+          "line": 131396,
+          "text": " 80c6d89:      \tmovzx\teax, byte ptr [ebx + 0x4cc]"
+        },
+        {
+          "line": 131397,
+          "text": " 80c6d90:      \tmov\tdword ptr [esp + 0x14], eax"
+        },
+        {
+          "line": 131398,
+          "text": " 80c6d94:      \tmovzx\teax, byte ptr [ebx + 0x4cb]"
+        },
+        {
+          "line": 131399,
+          "text": " 80c6d9b:      \tmov\tdword ptr [esp + 0xc], 0x1"
+        },
+        {
+          "line": 131400,
+          "text": " 80c6da3:      \tmov\tdword ptr [esp + 0x10], eax"
+        },
+        {
+          "line": 131401,
+          "text": " 80c6da7:      \tmovzx\teax, word ptr [ebx]"
+        },
+        {
+          "line": 131402,
+          "text": " 80c6daa:      \tmov\tdword ptr [esp + 0x4], 0x4"
+        },
+        {
+          "line": 131403,
+          "text": " 80c6db2:      \tmov\tdword ptr [esp], 0x8252a20"
+        },
+        {
+          "line": 131404,
+          "text": " 80c6db9:      \tmov\tdword ptr [esp + 0x8], eax"
+        },
+        {
+          "line": 131405,
+          "text": " 80c6dbd:      \tcall\t0x80ce2b0 <MakeCreatureChangeStatePacket(XPACKET*, unsigned char, unsigned short, unsigned char, unsigned char, unsigned char, unsigned int, unsigned char)>"
+        },
+        {
+          "line": 131406,
+          "text": " 80c6dc2:      \tmov\tdword ptr [esp + 0x18], 0x2"
+        },
+        {
+          "line": 131407,
+          "text": " 80c6dca:      \tmov\tdword ptr [esp + 0x14], 0x2"
+        },
+        {
+          "line": 131408,
+          "text": " 80c6dd2:      \tmov\tdword ptr [esp + 0x10], 0xffffffff"
+        },
+        {
+          "line": 131409,
+          "text": " 80c6dda:      \tmovzx\teax, byte ptr [ebx + 0x4d8]"
+        },
+        {
+          "line": 131410,
+          "text": " 80c6de1:      \tmov\tdword ptr [esp + 0xc], eax"
+        },
+        {
+          "line": 131411,
+          "text": " 80c6de5:      \tmovzx\teax, byte ptr [ebx + 0x4d7]"
+        },
+        {
+          "line": 131412,
+          "text": " 80c6dec:      \tmov\tdword ptr [esp + 0x4], 0x8252a20"
+        },
+        {
+          "line": 131413,
+          "text": " 80c6df4:      \tmov\tdword ptr [esp + 0x8], eax"
+        },
+        {
+          "line": 131414,
+          "text": " 80c6df8:      \tmov\teax, dword ptr [ebx + 0x4c4]"
+        },
+        {
+          "line": 131415,
+          "text": " 80c6dfe:      \tmov\tdword ptr [esp], eax"
+        },
+        {
+          "line": 131416,
+          "text": " 80c6e01:      \tcall\t0x80d03b0 <X_ZONE::SendPacketToCompanySubZone(XPACKET*, unsigned char, unsigned char, int, unsigned char, unsigned char)>"
+        },
+        {
+          "line": 131417,
+          "text": " 80c6e06:      \tmov\tesi, dword ptr [ebp - 0x8]"
+        },
+        {
+          "line": 131418,
+          "text": " 80c6e09:      \tmov\tdword ptr [ebp + 0x8], ebx"
+        },
+        {
+          "line": 131419,
+          "text": " 80c6e0c:      \tmov\tedi, dword ptr [ebp - 0x4]"
+        },
+        {
+          "line": 131420,
+          "text": " 80c6e0f:      \tmov\tebx, dword ptr [ebp - 0xc]"
+        },
+        {
+          "line": 131421,
+          "text": " 80c6e12:      \tmov\tesp, ebp"
+        },
+        {
+          "line": 131422,
+          "text": " 80c6e14:      \tpop\tebp"
+        },
+        {
+          "line": 131423,
+          "text": " 80c6e15:      \tjmp\t0x80c67a0 <XMOB::ProcDeath()>"
+        }
+      ]
+    }
+  ],
+  "source_sha256": {
+    "var/research-sources/ZoneServer": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb",
+    "var/research-sources/ZoneServer.asm": "dbe1821a4583aade4e683a6f4bb54a0e67f5abb2d42d6472a5305c8b7d524dea",
+    "tools/research_inventory.py": "36a659f67d1213a41e609cb90b7e1a769326058ae33af028aa20d9fa68d065e8",
+    "var/t1730-growth01/report.json": "79581814996281014ad87033f36bf04f250f3c80dba528ccfdc72cccfa91192c",
+    "var/t1730-growth01/packets.ndjson": "6ab69b06d82d2ca200d37a34469237de04105398b82142213ed2d4b828774807",
+    "var/t1730-growth01/growth-safe-events.json": "de0f1ac717199c727ef3a8ae31aacacfee2c7818de89de33d9a70efc8caec291",
+    "var/t1730/post-failure-review/growth-safe-events.json": "003b682b9de9dfae7fd545f1ff9f3e0629d4fef6d53beb6a2122897de36a99f8",
+    "var/t1730/post-failure-review/collection.json": "432158ad6b895f19760e71f48e5a096e87cf1e65e46363174028134110685818",
+    "gateway/pet_growth.py": "e67358646e965c9c9e5c11ecc5027d461b1183ad5e8369debe62f1cbb552924a",
+    "gateway/pet_control.py": "9ef02e4ba39d45d3c65ab6835bab5983cab1aebb8a5d1689b58e40d1d1eea8b5",
+    "gateway/pet_lifecycle.py": "e19432c35481b96d1235e93c54969a136fb76f1d5d8c9fad4b99ffbb3f3b779e",
+    "gateway/pet_view.py": "297befd82e9890784e37b922d834a125a032b6cda053116250f501e89040a83c",
+    "gateway/pet_recall.py": "70572c37e43ddb53492009d399e4b1f4c5b410bba364a6863ae391897f5a82f9",
+    "tests/browser/test_pet_target_live.py": "f5a78ea260b3cfbcd033bfe81d92a14c2aadd0916ce3bb9bfb1651839f80d894",
+    "tests/browser/fireball_prerequisite_growth.py": "08d53b8606eb31bf86ea554a2936ac9d0064adb269e5ffb2bb82595977e3c2fa",
+    "docs/evidence/t619-pet-growth-source.json": "66f469303f090a832c6a058c412bdd1a041979eee0c0dbc92c5ad73cd1e454e6",
+    "docs/evidence/t1212-active-vital-mechanism/REVIEW.md": "ae0bc5e6a1773227b226f9d5477947a32c82c52e2914c780b03216e9ec8efb0a",
+    "var/t1596/evidence.json": "a8b9b33125f92e46b9cf41089e864b9b1c1bdddfa6c288f450d0346b5e793cd7"
+  }
+}

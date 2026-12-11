@@ -1,0 +1,6 @@
+{
+  "status": "root_reviewed",
+  "wrapper_sha256": "fa5e7bee060cad3817efa97e4d41152c33049632785ef1d7ea582de24db80897",
+  "fixed946_bridge_sha256": "a326e3c1713f3f72ae3e58eed644e5c750f63f1f901a577a2b3ccf215eb144af",
+  "scope": "same three-cycle 600s budget; strict saved182; no new live yet"
+}

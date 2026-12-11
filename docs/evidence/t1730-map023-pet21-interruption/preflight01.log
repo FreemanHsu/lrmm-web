@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1730/preflight.py", line 11, in <module>
+    for name in unchanged:assert ast.dump(fn(old,name))==ast.dump(fn(new,name)),name
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: main
