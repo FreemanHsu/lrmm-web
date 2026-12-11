@@ -91,6 +91,12 @@ class HeroRevivalUI {
   if(e.type==='hero_revival'){
    if(!revival(e.state)||e.state.death_revision<(this.state?.death_revision||0))return;
    const op=e.state.operation;
+   // A previous session's receipt can accompany a new, current death. It is
+   // history only: never acknowledge or replace an active local intention.
+   if(op?.prior_session===true){
+    if(!terminal(op)||op.epoch>=this.v.live.epoch||op.character!==this.character||this.flight||this.operation)return;
+    this.state=copy(e.state);this.previousOperation=copy(op);this.eventId=e.id;this.paint();return;
+   }
    if(op&&(op.character!==this.character||op.prior_session===true||(op.status==='confirmed'?op.to.epoch!==this.v.live.epoch:op.epoch!==this.v.live.epoch)))return;
    if(op&&this.retired.has(op.epoch+':'+op.request_id))return;
    if(op&&this.operation&&op.request_id===this.operation.request_id&&!this.matches(op,this.operation))return;

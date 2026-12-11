@@ -78,6 +78,36 @@ test('prior confirmed is historical; unrelated character history never displays'
  const s=state();s.epoch=8;s.hero_revival.operation={...receipt({epoch:3,request_id:'prior'},'confirmed'),prior_session:true};const x=setup(s);assert.equal(x.ui.operation,null);assert.match(x.node('status').textContent,/上次回城记录.*历史记录/);
  s.hero_revival.operation.character='Other';assert.equal(setup(s).ui.previousOperation,null);
 });
+test('a new death event retains eligibility beside a prior-session receipt, exactly as sync does',async()=>{
+ for(const status of ['confirmed','unconfirmed']){
+  const s=state();s.epoch=8;s.world.player.status=0;s.world.player.hp=59;s.hero_revival={eligible:false,death_revision:1,operation:{...receipt({epoch:3,request_id:'history'},status),prior_session:true}};
+  const x=setup(s);x.ui.world.player.status=1;x.ui.world.player.hp=0;
+  const death={eligible:true,death_revision:2,operation:copy(s.hero_revival.operation)};
+  x.event(death.operation,{state:death});assert.equal(x.ui.state.eligible,true);assert.equal(x.ui.state.death_revision,2);assert.equal(x.node('select').disabled,false);assert.equal(x.ui.operation,null);assert.equal(x.ui.flight,null);assert.equal(x.calls.length,0);assert.match(x.node('status').textContent,/上次回城记录.*历史记录/);
+  x.sync({...s,last_event_id:10,hero_revival:death});assert.equal(x.node('select').disabled,false);assert.equal(x.ui.select(),true);
+  const p=x.ui.confirm(),r=x.calls[0];assert.deepEqual(r.body,{epoch:8,request_id:'revive-1',death_revision:2});assert.equal(x.ui.operation,null);assert.equal(x.ui.world.player.hp,0);
+  r.reject(Error('synthetic unknown'));await p;assert.equal(x.ui.busy,true);assert.equal(x.calls.length,1);
+ }
+});
+test('historical events preserve epoch, stream, identity, revision and receipt-shape guards',()=>{
+ const s=state();s.epoch=8;s.hero_revival={eligible:false,death_revision:2,operation:{...receipt({epoch:3,request_id:'history'},'confirmed'),prior_session:true}};
+ const cases=[
+  {epoch:7},{stream:0},{id:5},{state:{eligible:true,death_revision:1,operation:s.hero_revival.operation}},
+  ...[{character:'Other'},{epoch:8,to:{...s.hero_revival.operation.to,epoch:9}},{status:'pending',to:null},{status:'confirmed',to:null},{extra:1}].map(change=>({state:{eligible:true,death_revision:3,operation:{...s.hero_revival.operation,...change}}}))
+ ];
+ for(const patch of cases){const x=setup(copy(s)),before=copy(x.ui.state);x.event(s.hero_revival.operation,{state:{eligible:true,death_revision:3,operation:s.hero_revival.operation},...patch});assert.deepEqual(copy(x.ui.state),before);assert.equal(x.node('select').disabled,true);assert.equal(x.calls.length,0)}
+ const x=setup(copy(s));x.view.liveWorld=copy(s.world);x.event(s.hero_revival.operation,{state:{eligible:true,death_revision:3,operation:s.hero_revival.operation}});assert.equal(x.ui.state.eligible,false);
+});
+test('old history cannot release or acknowledge a current unknown flight across event and sync',async()=>{
+ const s=state();s.epoch=8;const x=setup(s);x.ui.select();const p=x.ui.confirm(),r=x.calls[0];r.reject(Error('synthetic unknown'));await p;const flight=x.ui.flight;
+ const historical={eligible:true,death_revision:3,operation:{...receipt({epoch:3,request_id:'history'},'confirmed'),prior_session:true}};
+ x.event(historical.operation,{state:historical});assert.equal(x.ui.flight,flight);assert.equal(x.ui.state.death_revision,2);assert.equal(x.ui.operation,null);assert.equal(x.ui.previousOperation,null);
+ x.live.generation++;x.sync({...s,last_event_id:20,hero_revival:historical});assert.equal(x.ui.flight,flight);assert.equal(x.node('select').disabled,true);assert.equal(x.ui.operation,null);assert.match(x.node('status').textContent,/结果未明时不要重复提交/);await x.ui.confirm();assert.equal(x.calls.length,1);
+});
+test('historical event cannot replace an active confirmed receipt',()=>{
+ const s=state();s.epoch=4;s.hero_revival={eligible:false,death_revision:2,operation:receipt({epoch:3,request_id:'current'},'confirmed')};const x=setup(s),before=copy(x.ui.state),op=copy(x.ui.operation);
+ x.event({...receipt({epoch:1,request_id:'history'},'confirmed'),prior_session:true},{state:{eligible:true,death_revision:3,operation:{...receipt({epoch:1,request_id:'history'},'confirmed'),prior_session:true}}});assert.deepEqual(copy(x.ui.operation),op);assert.deepEqual(copy(x.ui.state),before);assert.equal(x.calls.length,0);
+});
 test('server timeout stays unconfirmed through same-epoch snapshots and late replies',async()=>{
  const x=setup();x.ui.select();const p=x.ui.confirm(),r=x.calls[0];x.event(receipt(r.body,'unconfirmed'));x.event(receipt(r.body));assert.equal(x.ui.operation.status,'unconfirmed');assert.equal(x.ui.busy,true);
  const s=state();s.last_event_id=20;x.live.generation++;x.sync(s);await x.ui.confirm();r.reject(Object.assign(Error('late reject'),{serverRejected:true}));await p;assert.equal(x.ui.operation.status,'unconfirmed');assert.equal(x.calls.length,1);assert.equal(x.refreshes,0);

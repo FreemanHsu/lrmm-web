@@ -1,0 +1,34 @@
+{
+  "owner": "root",
+  "status": "released",
+  "character": "1707120702",
+  "slot": 2,
+  "issued_at_utc": "2026-12-11T11:09:54.858199+00:00",
+  "gateway_pid": 11987,
+  "gateway_lstart": "Fri Dec 11 18:29:41 2026",
+  "before_offline_epoch": 1021,
+  "backend_source": "7203b954b4e744938814208cdfd92ca1bb82d16d",
+  "frontend_source": "419512ce9bb3d33f7d123233c6727950ddbf8ecc",
+  "purpose": "Verify saved death-recovery assets, normal town-practice-point combat with208, real owner HP potion during confirmed attack, loot, return restock, recall and logout",
+  "baseline": "Require fresh66/67/68 comparison to revived04 before new assets",
+  "limits": {
+    "max_session_kills": 4,
+    "pet_resource": 208,
+    "monster_resources": [
+      197
+    ],
+    "purchase_units_max": 4,
+    "purchase_gp_max": 20000,
+    "sale_items": [
+      5917
+    ],
+    "max_sale_units": 3,
+    "skill_learning": 0,
+    "allocation": 0,
+    "database_or_server_rule_writes": 0
+  },
+  "end": "Normal logout after complete loop or unresolved blocker; preserve all failures and unknown writes; release ownership",
+  "released_at_utc": "2026-12-11T11:26:55.418151+00:00",
+  "end_epoch": 1027,
+  "result": "Practice point reached using normal UI; owner solo combat failed during CUA timeout, no kill/loot/potion. Old revival receipt wrongly blocked new death UI until normal sync. Normal revive1026,208recall,offline1027. GP20922950 XP102368 HP2 MP1 unchanged."
+}

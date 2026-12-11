@@ -1,0 +1,23 @@
+{
+  "baseline": "63952acbe474511ce24762a0f6834e6ba45981be",
+  "scope": "Offline frozen-state plus synthetic event/transport only. Original artifacts unchanged; no service access or commit.",
+  "exitCodes": {
+    "baselineProbe": 1,
+    "fixedProbe": 0,
+    "heroRevival25Groups": 0,
+    "syntax": 0,
+    "diffCheck": 0
+  },
+  "sha256": {
+    "web/hero-revival-ui.js": "9390164ce1b85a41f8810d51f8eb4497e63bbd4b06a5b6f146e62cec233aa944",
+    "tests/js/hero-revival-ui.test.js": "b8864ee37408db70c6cdbd01d346456ff6cbfa0ecc960ea9f289eafa53a8984b",
+    "docs/evidence/t1796-repeat-death-recovery/REPORT.md": "84d517f9a8a01abb0d80698424ffaac7939fc82503cd635ea1f84b7a5e5973db",
+    "docs/evidence/t1796-repeat-death-recovery/baseline-failure.log": "c8497a212bab98e18a39528bb690334aa6b44b800b281ed1114923cec60291ae",
+    "docs/evidence/t1796-repeat-death-recovery/frozen-probe.log": "05f3fa6043612e3587e0bfe0583d1edcde820747352608eddb8ad1b6bc13a1e8",
+    "docs/evidence/t1796-repeat-death-recovery/probe.js": "5eda02e0d09bb04e4560265d65649324d646856e6446df0c15ac7218671e7e47",
+    "docs/evidence/t1796-repeat-death-recovery/regressions.log": "7027839645f15109b94a1928701dd8a88350b6645aa7ffd848bf663fbeb79b0e",
+    "var/daily-loop/owner-death05/manifest.json": "3cfecc15afc31944e78a8785cf6d067603c2d5ac9e08d5d0e71b1271add6dd30",
+    "var/daily-loop/owner-death05/packets.ndjson": "5dbd78abc2b756ff502616d2dbd225f66bead3ebf391c16ed1349b2266b7f333",
+    "var/daily-loop/owner-death05/state.json": "f27e89b07de178db91bcd86d882e9de345c191a1d1124e8300e643a1821d046d"
+  }
+}

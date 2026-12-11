@@ -1,0 +1,26 @@
+PASS normal death preview/cancel send nothing and explain original cost without a countdown
+PASS living, HP0 without status1, missing state and incomplete identity never send
+PASS 13-bit own identity permits IDs above the old 1023 assumption
+PASS strict body single POST, no optimistic world change, cancellation cannot undo sent request
+PASS shared operation lock fails closed and busy does not recurse into it
+PASS revision, world, stream and identity changes invalidate preview before POST
+PASS HTTP confirmed is only transport; one read refresh and no inferred result
+PASS normal B0 same-map and cross-map new entry confirms the original epoch operation
+PASS new login alive shows current HP and prior unconfirmed without upgrading or retrying
+PASS new-epoch empty-world handoff snapshots retain the flight and accept final full entry
+PASS a fresh tab hydrated during B0 retains old-epoch transitioning until complete entry
+PASS empty-world reconnect snapshot cannot discard a flight before its prior-session record
+PASS prior confirmed is historical; unrelated character history never displays
+PASS a new death event retains eligibility beside a prior-session receipt, exactly as sync does
+PASS historical events preserve epoch, stream, identity, revision and receipt-shape guards
+PASS old history cannot release or acknowledge a current unknown flight across event and sync
+PASS historical event cannot replace an active confirmed receipt
+PASS server timeout stays unconfirmed through same-epoch snapshots and late replies
+PASS unknown HTTP refreshes once, keeps send lock and handles read failure
+PASS explicit gateway rejection releases only before authoritative receipt
+PASS old epoch, stream and ID events cannot modify current preview or receipt
+PASS same-epoch refresh or clear invalidates late HTTP without clearing unresolved request
+PASS wrong ID, epoch, character, source and malformed receipt cannot acknowledge a flight
+PASS a subsequent death uses its new revision and retired receipt cannot replace it
+PASS no timers or automatic writes are installed by a fresh death snapshot or clear
+25 hero revival UI groups passed; synthetic state/transport only, no live revival.
