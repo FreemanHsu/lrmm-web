@@ -49,7 +49,7 @@ def entry(state, rows):
 class CompletedGrowthReference:
     """Explicit growth or one recall-only completion, pinned by the caller."""
     def __init__(self, config, *, root=ROOT, flow='growth'):
-        require(flow in ('growth', 'bounded_growth', 'recall_only'), 'Explicit completed growth, bounded growth or recall-only reference')
+        require(flow in ('growth', 'bounded_growth', 'recall_only', 'recovery_only'), 'Explicit completed growth, recall-only or recovery-only reference')
         self.flow = flow
         require(type(config) is dict and set(config) == {'files', 'pins', 'audit_status', 'online_epoch', 'offline_epoch'}, 'Explicit complete reference configuration')
         self.root = Path(root); self.config = deepcopy(config); self.PINS = deepcopy(config['pins'])
@@ -89,7 +89,7 @@ class CompletedGrowthReference:
         require(lease['status'] == 'released' and lease['slot'] == 2 and lease['offline_epoch'] == a['offline_epoch'] == offline and lease['normal_close_verified'] is True, 'Root released exact prior entry')
         require(lease['root_audit_sha256'] == hashlib.sha256(self.fixed_bytes(f['audit'])).hexdigest(), 'Release binds exact root audit')
         cycles = r['growth_cycles']; count = len(cycles)
-        growth_flow = self.flow != 'recall_only'
+        growth_flow = self.flow in ('growth', 'bounded_growth')
         require(1 <= count <= 3 and all(v['cycle_index'] == i and v['status'] == 'business_segment_observed' and type(v['attack_count']) is int and v['attack_count'] in (0, 1) for i, v in enumerate(cycles)), 'Complete cycles with exact single-attack counts')
         attacks = sum(v['attack_count'] for v in cycles)
         moves = 0
@@ -105,9 +105,20 @@ class CompletedGrowthReference:
                 if cycle['attack_count'] == 0:
                     require(self.flow == 'bounded_growth' and i == count-1 and not cycle.get('attack') and (cycle.get('no_current_reachable_target') is True or cycle.get('passive_recovery_status') == 'deadline_without_attack'), 'Only explicit final no-target or recovery-timeout recall may omit attack')
             business = [path for cycle in cycles for path in (['/api/pets/summon'] + (['/api/attack'] if cycle['attack_count'] else []) + ['/api/pets/recall'])]
-        else:
+        elif self.flow == 'recall_only':
             require(count == 1 and attacks == 0 and not r.get('growth_batch') and not cycles[0].get('summon') and not cycles[0].get('attack'), 'Exactly one completed recall, no growth business')
             business = ['/api/pets/recall']
+        else:
+            require(count == 1 and attacks == 0 and not r.get('growth_batch') and cycles[0].get('summon')
+                    and not cycles[0].get('attack') and cycles[0].get('recovery_only') is True,
+                    'Exactly one completed noncombat summon/recovery/recall')
+            require(cycles[0].get('passive_recovery_status') in ('full_from_server', 'deadline_without_attack')
+                    and a.get('recovery_only') is True and a.get('summons') == a.get('recalls') == 1
+                    and a.get('attacks') == a.get('moves') == 0,
+                    'Explicit accepted noncombat result and counts')
+            require(all(v['proof'].get('recovery_only') is True and type(v['proof'].get('pet_recovery_history')) is dict
+                        for v in r['root_growth_checks']), 'Every accepted prefix retains noncombat recovery history')
+            business = ['/api/pets/summon', '/api/pets/recall']
         require(equal(replay['checks'], r['root_growth_checks']) and equal(replay.get('settlement', []), r.get('root_settlement_checks', [])) and equal(replay['registration'], r['motion_http_registration']) and equal(replay.get('checkpoints', []), r.get('cycle_checkpoints', [])), 'Root replay of every actual recorded proof')
         require(a['root_growth_proofs'] == len(replay['checks']) and a['prewrite_proofs'] == len(r['business_prewrite_checks']) and len(replay.get('settlement', [])) == attacks and len(replay['registration']) == len(business) and len(replay.get('checkpoints', [])) == count-1, 'Exact accepted proof boundaries')
         require([q['path'] for q in r['requests']] == ['/api/login', '/api/characters/select'] + ['/api/move']*moves + business + ['/api/logout'] and all(type(q['http_status']) is int and q['http_status'] == 200 for q in r['requests']), 'Only bounded preparation then actual normal lifecycle and attacks')

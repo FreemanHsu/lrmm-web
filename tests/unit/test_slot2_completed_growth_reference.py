@@ -93,6 +93,23 @@ class CompletedGrowthReferenceTests(unittest.TestCase):
             with self.subTest(epoch=case[2], wrong=wrong), self.assertRaises(AssertionError):
                 m.CompletedGrowthReference(config(case), flow=wrong).load_reference()
 
+    def test_actual_noncombat_recovery_needs_explicit_flow_and_strict_save(self):
+        case=('t1785-noncombat-recovery','t1785',995,996,
+              'root_actual995_complete_noncombat_recovery_verified')
+        cfg=config(case);reference=m.CompletedGrowthReference(cfg,flow='recovery_only')
+        ref=reference.load_reference()
+        self.assertEqual(ref['state']['world']['pets']['1:1']['stats'][10:14],[211,62,211,62])
+        s,rows,clocks=future(ref)
+        proof=reference.compare_fresh(s,rows,**clocks)
+        self.assertEqual(proof['prior_epoch'],995)
+        self.assertTrue(proof['full_assets_verified'])
+        for wrong in ('growth','bounded_growth','recall_only'):
+            with self.subTest(flow=wrong),self.assertRaises(AssertionError):
+                m.CompletedGrowthReference(cfg,flow=wrong).load_reference()
+        row=next(q for q in rows if q['data'].startswith('670101'))
+        raw=bytearray.fromhex(row['data']);raw[83:85]=(91).to_bytes(2,'little');row['data']=raw.hex()
+        with self.assertRaises(AssertionError):reference.compare_fresh(s,rows,**clocks)
+
     def test_strict_new_entry_cannot_hide_save_changes(self):
         reference = self.references[-1][1]
         ref = reference.load_reference()

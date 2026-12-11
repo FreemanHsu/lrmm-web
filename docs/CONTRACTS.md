@@ -1,3 +1,7 @@
+# T1786 已完成无战斗回复参考（当前有效补充）
+
+`CompletedGrowthReference(...,flow='recovery_only')`仅接受根审成功的一次正常summon/被动回复/recall及全部recovery-only前缀证明，保留六项归档绑定、原包尾、正常关闭与严格新66/六67保存规则。与growth/bounded_growth/recall_only显式区分，不授予新的业务权限。见[tasks/T1786](tasks/T1786-completed-recovery-reference.md)。
+
 # T1784 无战斗回复范围（当前有效补充）
 
 现有`fireball_growth_once.run_growth_once`、`GrowthAssets`、`MotionLedger`的`recovery_only=True`仅支持023六口袋普通208 Lv20..22活宠，不能与prepared/recall_only/wounded/checkpoint混用。一次正常summon→最多240秒原BD观察→正常recall，无目标扫描/攻击/结算/后续checkpoint；满值也不攻击。完整原包与不可抹去的伤害/下降历史、等值生命周期BC和所有保护资产守卫继续。默认成长及其150秒回复上限保持。见[tasks/T1784](tasks/T1784-passive-recovery-only.md)。
