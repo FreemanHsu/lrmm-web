@@ -73,7 +73,7 @@ def fresh_scope(s, *, prepared_active=False, checkpoint=False, map_id='003', rec
             and (type(pet['hp'])is int and type(pet['max_hp'])is int and 0<pet['hp']<=pet['max_hp'] and 2*pet['hp']>pet['max_hp'] if wounded023_growth else (0<pet['hp']<=pet['max_hp'] if recall_only else pet['hp']==pet['max_hp']>0)) and (_recall_source(pet) if recall_only else pet['stats'][11]==pet['stats'][13]),
             'Fresh complete ordinary pocket1/208 Lv20 full HPMP required')
     if recall_only:
-        require(_recall_source(pet) and (p['level'],w['skill_points'])==(20,3),'Fixed living208 recall-only source and owner20/SP3')
+        require(_recall_source(pet) and (p['level'],w['skill_points'])in((20,3),(21,4)),'Living208 recall-only source and owner20/SP3 or21/SP4')
     require(p['hp']==p['max_hp']>0 and p.get('status')!=1,'Fresh owner fullHP required')
     return s
 

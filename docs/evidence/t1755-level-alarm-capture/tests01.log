@@ -1,0 +1,65 @@
+test_capture_off_keeps_existing_no_projection_behavior (test_player_level_alarm_capture.PlayerLevelAlarmCaptureTests.test_capture_off_keeps_existing_no_projection_behavior) ... /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/tmpfeq0vfrz'>
+  _warnings.warn(warn_message, ResourceWarning)
+ok
+test_exact_own_or_remote_alarm_records_body_without_asset_change (test_player_level_alarm_capture.PlayerLevelAlarmCaptureTests.test_exact_own_or_remote_alarm_records_body_without_asset_change) ... /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/tmp5zmp4s4s'>
+  _warnings.warn(warn_message, ResourceWarning)
+ok
+test_non_bytes_and_other_domains_rejected (test_player_level_alarm_capture.PlayerLevelAlarmCaptureTests.test_non_bytes_and_other_domains_rejected) ... /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/tmp7q31rrq3'>
+  _warnings.warn(warn_message, ResourceWarning)
+ok
+test_unrecognized_body_retains_metadata_without_payload (test_player_level_alarm_capture.PlayerLevelAlarmCaptureTests.test_unrecognized_body_retains_metadata_without_payload) ... /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/tmp90gssqrt'>
+  _warnings.warn(warn_message, ResourceWarning)
+ERROR
+test_b8_distinct_layout_has_no_budget_or_current_experience (test_player_growth.PlayerGrowthTests.test_b8_distinct_layout_has_no_budget_or_current_experience) ... ok
+test_own_record_truncation_and_extra_tail_are_rejected (test_player_growth.PlayerGrowthTests.test_own_record_truncation_and_extra_tail_are_rejected) ... ok
+test_pet_domain_never_projects_into_player (test_player_growth.PlayerGrowthTests.test_pet_domain_never_projects_into_player) ... ok
+test_u64_experience_stays_exact_decimal_string (test_player_growth.PlayerGrowthTests.test_u64_experience_stays_exact_decimal_string) ... ok
+test_actual_api_packet_snapshot_and_shared_lock (test_growth_integration.GrowthIntegrationTests.test_actual_api_packet_snapshot_and_shared_lock) ... ok
+test_b8_without_pending_projects_next_selection_not_stale_level (test_growth_integration.GrowthIntegrationTests.test_b8_without_pending_projects_next_selection_not_stale_level) ... ok
+test_bc_before_http_completion_is_terminal (test_growth_integration.GrowthIntegrationTests.test_bc_before_http_completion_is_terminal) ... ok
+test_concurrent_experience_cannot_confirm_pending_allocation (test_growth_integration.GrowthIntegrationTests.test_concurrent_experience_cannot_confirm_pending_allocation) ... ok
+test_real_api_zero_points_and_arbitrary_index_send_nothing (test_growth_integration.GrowthIntegrationTests.test_real_api_zero_points_and_arbitrary_index_send_nothing) ... ok
+test_same_level_same_value_b8_still_conflicts_pending (test_growth_integration.GrowthIntegrationTests.test_same_level_same_value_b8_still_conflicts_pending) ... ok
+test_same_points_refresh_is_not_success (test_growth_integration.GrowthIntegrationTests.test_same_points_refresh_is_not_success) ... ok
+test_transition_retains_latest_unknown_not_older_confirmed_history (test_growth_integration.GrowthIntegrationTests.test_transition_retains_latest_unknown_not_older_confirmed_history) ... ok
+
+======================================================================
+ERROR: test_unrecognized_body_retains_metadata_without_payload (test_player_level_alarm_capture.PlayerLevelAlarmCaptureTests.test_unrecognized_body_retains_metadata_without_payload)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/gateway/standalone.py", line 570, in on_packet
+    try:player_level_alarm(b)
+        ~~~~~~~~~~~~~~~~~~^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/player_growth.py", line 9, in player_level_alarm
+    raise ValueError('Unsupported or malformed player level alarm')
+ValueError: Unsupported or malformed player level alarm
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_player_level_alarm_capture.py", line 50, in test_unrecognized_body_retains_metadata_without_payload
+    await self.b.on_packet(body, 1234)
+  File "/Users/jun/Repos/lrmm-web/gateway/standalone.py", line 571, in on_packet
+    except ValueError:self.emit('level_alarm_ignored',opcode=b[0],bytes=len(b))
+                      ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/standalone.py", line 389, in emit
+    def emit(self,kind,**data):return super().emit(kind,epoch=self.epoch,**data)
+                                      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/bridge.py", line 24, in emit
+    with self.log.open('a')as f:f.write(json.dumps(logged,separators=(',',':'))+'\n')
+         ~~~~~~~~~~~~~^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/tmp90gssqrt/events'
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.233s
+
+FAILED (errors=1)

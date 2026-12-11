@@ -1,0 +1,22 @@
+{
+  "status": "root_completed959_growth_reference_integration_reviewed",
+  "actual_future": false,
+  "source_count": 615,
+  "opaque_count": 1,
+  "unchanged_functions": [
+    "safe_events",
+    "approach_growth",
+    "current_growth_targets",
+    "attest",
+    "safe_failure",
+    "sources",
+    "growth_hooks",
+    "run_growth",
+    "build_session"
+  ],
+  "only_behavior_change": "Reuse pinned completed-growth reference; all business and geometry gates unchanged",
+  "previous_online": 959,
+  "previous_offline": 960,
+  "historical_opaque_rehashed": false,
+  "wrapper_sha256": "e34db9a2567f8fdbe03082b1d22678dd4bceed5ecd238cd2327434a2322991af"
+}

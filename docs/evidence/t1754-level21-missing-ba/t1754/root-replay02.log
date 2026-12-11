@@ -1,0 +1,2 @@
+{"recorded_proofs": 24, "prewrite_count": 10, "original_status": "failed", "sources": 615, "raw": 419, "recorded_prefix_only": true}
+{"status": "root_actual961_level21_observed_with_missing_BA_payload", "source_count": 615, "raw_count": 419, "owner_level": 21, "SP": 4, "GP": 13476166, "offline_epoch": 962}

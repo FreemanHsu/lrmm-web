@@ -35,6 +35,25 @@ class LivingRecallScopeTests(unittest.TestCase):
                 fresh_scope(state, **options)
         # This validates only the scope predicate. Original948 is not a new entry.
 
+    def test_actual961_owner21_sp4_has_recall_scope_only(self):
+        folder = ROOT / 'docs/evidence/t1754-level21-missing-ba'
+        data = (folder / 'report.json.gz').read_bytes()
+        pins = json.loads((folder / 'PINS.json').read_text())
+        self.assertEqual(hashlib.sha256(data).hexdigest(), pins['report.json.gz'])
+        report = json.loads(gzip.decompress(data))
+        actual = next(x['state'] for x in report['steps']
+                      if x['step'] == 'root_failed_current_candidate_unvalidated')
+        self.assertEqual((actual['world']['player']['level'], actual['world']['skill_points']), (21,4))
+        self.assertIs(fresh_scope(actual, **OPTS), actual)
+        # A scope predicate is not a fresh saved-state or missing-BA proof.
+        for level, points in ((21,3), (20,4), (22,5), (True,4)):
+            bad = deepcopy(actual); bad['world']['player']['level'] = level
+            bad['world']['skill_points'] = points
+            with self.subTest(level=level, points=points), self.assertRaises(AssertionError):
+                fresh_scope(bad, **OPTS)
+        with self.assertRaises(AssertionError):
+            fresh_scope(actual, prepared_active=True, map_id='023')
+
     def test_dead_variant_or_invalid_source_cannot_enter_recall_scope(self):
         for patch in ({'hp': 0}, {'variant': 1}, {'level': 22}, {'level': True},
                       {'stats_current': False}, {'slot': 1}):

@@ -1,0 +1,15 @@
+{
+  "epoch": 961,
+  "through_id": 8071,
+  "through_ms": 2387285123.6825,
+  "max_moves": 4,
+  "moves": 0,
+  "events_verified": 0,
+  "groups": [],
+  "initial_sha256": "703f6d4318736066be73e8497316091f5a0bf67baa339c50c3cb8a952fcbb1ad",
+  "navigation_prefix_verified": true,
+  "post_initial_events_allowed": false,
+  "original_inputs_modified": false,
+  "full_assets_independently_recomputed": false,
+  "authorization_granted": false
+}

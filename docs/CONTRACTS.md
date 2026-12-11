@@ -12,6 +12,8 @@ T1734覆盖T1708/T1715仅召回入口的旧固定Lv20/HP180..182/MP58范围。`r
 
 T1744收紧显式`wounded023_growth=True`的开战时机：既有正常召唤完成后，只读当前状态并逐次沿原完整资产/运动/健康历史证明，最多150秒等活动宠HP/MP回满；原raw才是回复来源，不发送治疗/攻击/移动。迟到满值不授权攻击；限时未满则跳过扫描与攻击，沿正常recall结束本轮，root停止后续轮次。验证异常直接原错误退出，不发业务补救。root新轮次在六口袋时及summon arm/dispatch均要求执行elapsed<360秒、真实租约余量>=240秒；原570秒业务门/600秒总门不放宽。默认003/普通023、recall_only保持。此为有限验收驱动的保守等待，不是游戏召回规则或生命问题修复；实际955已逐次核原BD等待回满再完成一轮，959已完成三轮；955第二轮派发前拒绝未发保持，不以后续通过抹去原失败。
 
+T1755补充：原1707 `player_level_alarm`仅接受BA/03/4B，返回裸actor身份，不是自身B8等级或加点ACK。网关在显式capture_packets时保留其原包；不认识的形状只保留opcode/长度诊断，既有业务守卫继续执行。成长RX闭合门不豁免BA，原961缺包仍为缺包；新严格有效BA无资产投影。原表现资源/UI仍待。recall_only主人范围覆盖T1734固定20/SP3为20/SP3或21/SP4，仍仅一次正常recall、零战斗、完整严格保存，宠物范围与其它门不变。见[T1755](tasks/T1755-level-alarm-capture.md)。
+
 T1753 `slot2_completed_growth_reference.CompletedGrowthReference(config)`只复用已根验收、零主人移动、1..3轮完整单次攻击与正常召回的023六口袋末态。调用者显式固定report/raw/执行源archive/root-audit/replay/released六文件和SHA、原在线/关闭epoch、接受状态；不寻找“最新”。完整历史资产/motion逐项重放结果与原报告、实际HTTP/recall/尾包/正常关闭绑定；新入图仍核原66完整主人和六67完整120B、库存时效等，不让后来的BD掩盖保存回退。不接部分失败、活动宠或移动后位置例外，这些仍走已有专用桥。
 
 历史依赖边界：只重新核这六件接受材料；此前根审已核的更早opaque archive保留其记录与SHA，不递归重读它们，不声称重新执行全部祖先代码。当前执行依赖另由root完整来源封存。接口无认证、HTTP或游戏权限，`compare_fresh`本身不授权操作；两批真实历史复核和未来合成入口测试均不等于新的实服保存。见[T1753](tasks/T1753-completed-growth-reference.md)。

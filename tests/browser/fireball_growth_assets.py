@@ -15,7 +15,7 @@ from dye807_assets import command_writes,heartbeat_progress
 from test_pet_target_live import preparation_lifecycle,positive_lifecycle
 from battle_feedback import decode_battle_feedback
 from protocol import decode_update
-from player_growth import player_growth_notice
+from player_growth import player_growth_notice,player_level_alarm
 from entry import entity_entry,entity_motion
 from gameplay import attack_event,ground_entry
 from skills import skill_points
@@ -31,7 +31,7 @@ def _settlement_batch(s,events,**kwargs):
 g.settlement_batch=_settlement_batch
 require,equal=c.require,c.raw_equal
 REMOTE={0x6a,0x6b,0x6c,0x6d,0x70,0x71,0x77,0x78}
-BUSINESS={0x8f,0xbc,0xbd,0x53,0x8e,0x67,0xb6,0xb8,0x46,0xbe,0x6e,0x7b,0x7c,0x75,0x76,0x92,0x5f}
+BUSINESS={0x8f,0xbc,0xbd,0x53,0x8e,0x67,0xb6,0xb8,0xba,0x46,0xbe,0x6e,0x7b,0x7c,0x75,0x76,0x92,0x5f}
 STAGES={'summon_prewrite','attack_prewrite','recall_prewrite','fresh','before_summon','summon','before_attack','attack_observation','settled','recall_eligibility','before_recall','recall','complete'}
 
 def digest(s):return hashlib.sha256(json.dumps(s,sort_keys=True,allow_nan=False).encode()).hexdigest()
@@ -229,7 +229,7 @@ class GrowthAssets:
   pet_level=(type(p['level'])is int and 20<=p['level']<=65535) if self.map_id=='023' else p['level']==20
   require((p['resource'],p['variant'])==(208,0) and pet_level and (type(p['hp'])is int and type(p['max_hp'])is int and 0<p['hp']<=p['max_hp'] and 2*p['hp']>p['max_hp'] if wounded023_growth else (0<p['hp']<=p['max_hp'] if recall_only else p['hp']==p['max_hp']>0)) and (_recall_source(p) if recall_only else p['stats'][11]==p['stats'][13]),'Ordinary full208 source for selected map')
   if recall_only:
-   require(_recall_source(p) and type(owner['level'])is int and type(fresh['world']['skill_points'])is int and (owner['level'],fresh['world']['skill_points'])==(20,3),'Fixed living208 recall-only source and owner20/SP3')
+   require(_recall_source(p) and type(owner['level'])is int and type(fresh['world']['skill_points'])is int and (owner['level'],fresh['world']['skill_points'])in((20,3),(21,4)),'Living208 recall-only source and owner20/SP3 or21/SP4')
   elif self.map_id=='023':
    require(type(owner['level'])is int and type(fresh['world']['skill_points'])is int and (owner['level'],fresh['world']['skill_points'])in((20,3),(21,4)),'Map023 owner20/SP3 or21/SP4')
    require(p['storage']==1 and p['slot']==1 and p['stats_current']is True and type(p['generation'])is int and p['generation']>0,'Map023 current pocket1 source')
@@ -314,6 +314,7 @@ class GrowthAssets:
    if row['received_ms']<=self.initial['bridge_ms']:continue
    b=bytes.fromhex(row['data']);op=b[0]
    require(op in REMOTE|BUSINESS,'Unknown/new business RX '+hex(op))
+   if op==0xba:player_level_alarm(b) # Presentation only, no asset/event inference.
    if op in(0x92,0x5f):decode_battle_feedback(b)
    if op in(0x6a,0x6b,0x6c):
     entity=entity_entry(b)
