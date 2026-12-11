@@ -1,0 +1,25 @@
+{
+  "status": "independent_actual944_growth_settlement_recall_verified",
+  "files": {
+    "var/t1721/REVIEW.md": "b669a6b859ab1980ab39185aefa25d323ca7ede5dd15d638030b07a76b3a7da5",
+    "var/t1721/audit-before-be-literal-fix.py": "aa3330689ca033ac59ea5681d1dacac3e99c8cfad1fc6939b305f356d2e28b0c",
+    "var/t1721/audit.json": "6f2cb192c59125b44f24b04cbfe62dc6772a90bf2e2ef61027553c640f376aa2",
+    "var/t1721/audit.py": "464a37282a5a8df7d9372cb12adaaa7435c5613b255aeaf37d77ab64cb74f9b3",
+    "var/t1721/audit01.log": "e2c02bab7a110e5c01515085879f2713eefa65ea121d8f5c94d5d249b85be8c9",
+    "var/t1721/audit02.log": "55efeb209da925fac80a8647feb89b481389b2dcf3b2bb52596bedc00a18056a",
+    "var/t1721/audit03.log": "1f1858e4ea2da607877b81ecf75083f7372efc3112f9bb956fa89b39662f94a0",
+    "var/t1721/replayed.json": "2a350766b95f87830d0ed94c6efb99130edb53315e4db82d01a12df58f68f373"
+  },
+  "input_sha256": {
+    "var/t1718-growth01/report.json": "30abe8cd546fd95ed510291815a5b8a353c96b430a0566b98bfbc82e5e89ad04",
+    "var/t1718-growth01/packets.ndjson": "a15b06a2972531ab4c47f2e2f8de36d45b00829afea59c57bc7f80680ed7f825",
+    "var/t1718-growth01/execution-sources.tar.gz": "b7d3f9384cbcbbb48cf4b34f9e4711042345fe7297729b4c06e7de0944b8c6a4",
+    "var/t1718-growth01/growth-safe-events.json": "fce504ebe8ecb7063673a8cb3488e4d5b8fe005367f32ce8c6a6a60bf07e4398",
+    "var/t1718/growth_root.py": "4a18b0bf780a71db74e18cb7d377b68e67a220f8543bee5dd4aed09db4c1709b",
+    "var/t1717/reentry_assets.py": "0a86d788d868765072cff1bbcc04a4c4a010e67111c42007127c808f96f904d3",
+    "var/t1717/pins.json": "be3f7d041782474005de5dc3e2cc37d8952d6a2444f129577eb56cb1b36a6684",
+    "var/t1718-lease01-active.json": "414247c95955e1d08faf2e4f4f6b2ed3ca67e1f547a56bc42e2ea44cd3055ebc",
+    "var/t1718-runtime01.json": "5b5883c38d138124a19744e4cdbc5e9ae3ace117c460e95169d6b0ca776bbe07"
+  },
+  "inputs_unchanged_at_freeze": true
+}

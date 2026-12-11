@@ -1,0 +1,21 @@
+{
+  "status": "fixed942_three_cycle_continuation_reviewed",
+  "source_count": 619,
+  "source_sha256": "027408689227b01968f99c9f8b5136e02c652de425041e0b4257a077fff05ced",
+  "unchanged_functions": [
+    "growth_hooks",
+    "safe_events",
+    "run_growth",
+    "approach_growth",
+    "current_growth_targets",
+    "attest",
+    "safe_failure",
+    "sources"
+  ],
+  "only_business_change": "preserve prewrite candidate before strict proof",
+  "previous_selected": 942,
+  "previous_offline": 943,
+  "actual_future": false,
+  "game_actions": 0,
+  "wrapper_sha256": "4a18b0bf780a71db74e18cb7d377b68e67a220f8543bee5dd4aed09db4c1709b"
+}

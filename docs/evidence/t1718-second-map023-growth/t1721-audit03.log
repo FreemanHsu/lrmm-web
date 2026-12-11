@@ -1,0 +1,306 @@
+{
+  "status": "independent_actual944_growth_settlement_recall_verified",
+  "original_status": "observed_requires_root_review",
+  "source_member_count": 619,
+  "current_reducer_files_verified": 488,
+  "opaque_evidence_external_only": {
+    "var/t1683-growth01/execution-sources.tar.gz": "dc397d11ae6b045477e20e0cfbfc53cb749e62f38a8e8d67f4c04bbd52cdaf39",
+    "var/t1695-growth01/execution-sources.tar.gz": "85353a5b8a60607f728e8bef0665e8e5c0760c898435463937d1d5b1d5893c9a",
+    "var/t1699-growth01/execution-sources.tar.gz": "e585b76e3c6cca78cb7ba785a4ba25659b49b8c3a985fc039ed5fca83543c16e",
+    "var/t1703-growth01/execution-sources.tar.gz": "90e19f09683e54dceb0a055eaf286d220843329c84c4a55fa7ded92dce3dfc21",
+    "var/t1711-growth01/execution-sources.tar.gz": "d1774091bfa779e12ab2fbfc0906a1a0920020704a6625faa5275ce5e66bfcd3"
+  },
+  "raw_count": 86,
+  "logical_rows": 85,
+  "uncaptured_rx": {
+    "0xce": 1,
+    "0x65": 1
+  },
+  "raw_opcode_counts": {
+    "0x43": 1,
+    "0x44": 1,
+    "0x46": 1,
+    "0x4a": 1,
+    "0x53": 1,
+    "0x5f": 1,
+    "0x66": 1,
+    "0x67": 7,
+    "0x68": 1,
+    "0x6a": 6,
+    "0x6c": 8,
+    "0x6d": 4,
+    "0x6e": 1,
+    "0x70": 4,
+    "0x76": 1,
+    "0x78": 33,
+    "0x7b": 2,
+    "0x7c": 1,
+    "0x8e": 1,
+    "0x8f": 1,
+    "0xb6": 2,
+    "0xbc": 2,
+    "0xbd": 3,
+    "0xbe": 1
+  },
+  "fresh_mapping_equal": true,
+  "prior_epoch": 942,
+  "fresh_epoch": 944,
+  "root_route_proofs": 4,
+  "root_growth_proofs": 19,
+  "prewrite_proofs": 6,
+  "settlement_proofs": 1,
+  "actual_http_registrations": 3,
+  "actual_http_count": 6,
+  "moves": 0,
+  "summons": 1,
+  "attacks": 1,
+  "recalls": 1,
+  "cycle_count": 1,
+  "stop_reason": "checkpoint_not_full_health_or_mp",
+  "shared_budget": {
+    "attacks": 1,
+    "settled": 1,
+    "pending": null,
+    "poisoned": false,
+    "moves": 0
+  },
+  "own_hit_damage": [
+    44,
+    36
+  ],
+  "target": "4:166",
+  "target_resource": 197,
+  "target_generation": 5,
+  "owner_xp": [
+    67239,
+    68539
+  ],
+  "pet_xp": [
+    75069,
+    76369
+  ],
+  "gold": [
+    8375576,
+    8746528
+  ],
+  "pet_hp": [
+    182,
+    177
+  ],
+  "pet_mp": 58,
+  "pet_hp_authoritative_bd": [
+    {
+      "epoch": 944,
+      "received_ms": 2376635681.212416,
+      "data": "bd000aad00"
+    },
+    {
+      "epoch": 944,
+      "received_ms": 2376636924.449583,
+      "data": "bd000aaf00"
+    },
+    {
+      "epoch": 944,
+      "received_ms": 2376639948.498083,
+      "data": "bd000ab100"
+    }
+  ],
+  "display_damage_not_used_to_derive_hp": true,
+  "final_six_pockets": true,
+  "last_full_asset_motion_replayed": true,
+  "tail": [
+    {
+      "epoch": 944,
+      "received_ms": 2376645178.90325,
+      "data": "78ae8002be78b97483a73720"
+    },
+    {
+      "epoch": 944,
+      "received_ms": 2376645333.003541,
+      "data": "78e78002b381b57b1da83720"
+    },
+    {
+      "epoch": 944,
+      "received_ms": 2376645682.483916,
+      "data": "78cf8002be81bd7c6aa93720"
+    }
+  ],
+  "tailproof": [
+    {
+      "kind": "remote_monster_motion",
+      "raw": {
+        "epoch": 944,
+        "received_ms": 2376645178.90325,
+        "data": "78ae8002be78b97483a73720"
+      },
+      "entity": {
+        "kind": 4,
+        "id": 174,
+        "direction": 2,
+        "resource": 197,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          190,
+          120
+        ],
+        "level": 11,
+        "key": "4:174",
+        "hp": 63,
+        "max_hp": 63,
+        "received_ms": 2376645178.90325,
+        "entry_generation": 13,
+        "motion_revision": 1,
+        "skill_observations": {
+          "epoch": 944,
+          "target": {
+            "key": "4:174",
+            "resource": 197,
+            "entry_generation": 13
+          },
+          "complete": false,
+          "active_skills": [],
+          "ended_skills": [],
+          "sequence": 0
+        },
+        "area_skill_observations": {
+          "epoch": 944,
+          "target": {
+            "key": "4:174",
+            "resource": 197,
+            "entry_generation": 13
+          },
+          "complete": false,
+          "reported_success": false,
+          "end_observed": false,
+          "sequence": 0
+        },
+        "target": [
+          185,
+          116
+        ],
+        "deadline": 540518275
+      }
+    },
+    {
+      "kind": "remote_monster_motion",
+      "raw": {
+        "epoch": 944,
+        "received_ms": 2376645333.003541,
+        "data": "78e78002b381b57b1da83720"
+      },
+      "entity": {
+        "kind": 4,
+        "id": 231,
+        "direction": 1,
+        "resource": 256,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          179,
+          129
+        ],
+        "level": 11,
+        "key": "4:231",
+        "hp": 55,
+        "max_hp": 55,
+        "received_ms": 2376645333.003541,
+        "entry_generation": 3,
+        "motion_revision": 5,
+        "skill_observations": {
+          "epoch": 944,
+          "target": {
+            "key": "4:231",
+            "resource": 256,
+            "entry_generation": 3
+          },
+          "complete": false,
+          "active_skills": [],
+          "ended_skills": [],
+          "sequence": 0
+        },
+        "area_skill_observations": {
+          "epoch": 944,
+          "target": {
+            "key": "4:231",
+            "resource": 256,
+            "entry_generation": 3
+          },
+          "complete": false,
+          "reported_success": false,
+          "end_observed": false,
+          "sequence": 0
+        },
+        "target": [
+          181,
+          123
+        ],
+        "deadline": 540518429
+      }
+    },
+    {
+      "kind": "remote_monster_motion",
+      "raw": {
+        "epoch": 944,
+        "received_ms": 2376645682.483916,
+        "data": "78cf8002be81bd7c6aa93720"
+      },
+      "entity": {
+        "kind": 4,
+        "id": 207,
+        "resource": 247,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          190,
+          129
+        ],
+        "target": [
+          189,
+          124
+        ],
+        "deadline": 540518762,
+        "level": 11,
+        "key": "4:207",
+        "hp": 55,
+        "max_hp": 55,
+        "received_ms": 2376645682.483916,
+        "entry_generation": 4,
+        "motion_revision": 3,
+        "skill_observations": {
+          "epoch": 944,
+          "target": {
+            "key": "4:207",
+            "resource": 247,
+            "entry_generation": 4
+          },
+          "complete": false,
+          "active_skills": [],
+          "ended_skills": [],
+          "sequence": 0
+        },
+        "area_skill_observations": {
+          "epoch": 944,
+          "target": {
+            "key": "4:207",
+            "resource": 247,
+            "entry_generation": 4
+          },
+          "complete": false,
+          "reported_success": false,
+          "end_observed": false,
+          "sequence": 0
+        }
+      }
+    }
+  ],
+  "tail_owned_assets_changed": false,
+  "full_world_after_tail_verified": false,
+  "offline_epoch": 945,
+  "close_epoch": 944,
+  "normal_close_verified": true,
+  "elapsed_ms": 25617.211874961853,
+  "release_binding": "pending root record",
+  "persistence_scope": "strict942 to944 fresh only; current944 end persistence untested",
+  "global_vital_rollback_resolved": false
+}

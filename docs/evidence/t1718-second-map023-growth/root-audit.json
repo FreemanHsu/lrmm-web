@@ -1,0 +1,67 @@
+{
+  "status": "root_actual944_complete_growth_and_recall_verified",
+  "original_status": "observed_requires_root_review",
+  "report_sha256": "30abe8cd546fd95ed510291815a5b8a353c96b430a0566b98bfbc82e5e89ad04",
+  "raw_sha256": "a15b06a2972531ab4c47f2e2f8de36d45b00829afea59c57bc7f80680ed7f825",
+  "source_archive_sha256": "b7d3f9384cbcbbb48cf4b34f9e4711042345fe7297729b4c06e7de0944b8c6a4",
+  "source_count": 619,
+  "raw_count": 86,
+  "root_growth_proofs": 19,
+  "prewrite_proofs": 6,
+  "settlement_proofs": 1,
+  "full_assets_verified": true,
+  "full_motion_verified": true,
+  "normal_recall_performed": true,
+  "complete_six_pockets": true,
+  "prior942_saved_fields_verified": true,
+  "owner_xp": [
+    67239,
+    68539
+  ],
+  "pet_xp": [
+    75069,
+    76369
+  ],
+  "gold": [
+    8375576,
+    8746528
+  ],
+  "pet_HP": 177,
+  "pet_MP": 58,
+  "owner_level": 20,
+  "SP": 3,
+  "own_hit_damage": [
+    44,
+    36
+  ],
+  "cycles": 1,
+  "moves": 0,
+  "attacks": 1,
+  "summons": 1,
+  "recalls": 1,
+  "stop_reason": "checkpoint_not_full_health_or_mp",
+  "tail": [
+    {
+      "epoch": 944,
+      "received_ms": 2376645178.90325,
+      "data": "78ae8002be78b97483a73720"
+    },
+    {
+      "epoch": 944,
+      "received_ms": 2376645333.003541,
+      "data": "78e78002b381b57b1da83720"
+    },
+    {
+      "epoch": 944,
+      "received_ms": 2376645682.483916,
+      "data": "78cf8002be81bd7c6aa93720"
+    }
+  ],
+  "full_world_after_tail_verified": false,
+  "normal_close_verified": true,
+  "offline_epoch": 945,
+  "original_attempt": 944,
+  "latest944_persistence_verified": false,
+  "global_vital_rollback_resolved": false,
+  "elapsed_ms": 25617.211874961853
+}
