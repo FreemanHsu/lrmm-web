@@ -1,0 +1,12 @@
+{
+  "first_final_freeze_error": "AssertionError: tests/browser/fireball_growth_once.py",
+  "reason": "Public two modules now exactly match previously frozen candidates; no agent public write",
+  "baseline": {
+    "tests/browser/fireball_growth_once.py": "8cd05332108eb971b8074b600d0cc0f4a256e79cf9cf01eea94f6c177fec6fda",
+    "tests/browser/fireball_growth_assets.py": "8912eed8f4ba49ccfe323fce31a4511db1b4bb7e8a5ba38348c99f1f670682fa"
+  },
+  "current": {
+    "tests/browser/fireball_growth_once.py": "becf5962083971ec2deef02b6a7602505e6ddaea85c97454e3b473fbade3b20e",
+    "tests/browser/fireball_growth_assets.py": "6da3cb7e2e8a51060e4ec954c6c1192cbc816bdb5e3856a455d33c8302910f1f"
+  }
+}

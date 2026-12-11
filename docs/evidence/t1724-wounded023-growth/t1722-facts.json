@@ -1,0 +1,107 @@
+{
+  "scope": "Original helper policy only; not independent full raw/asset audit",
+  "original_status": "observed_requires_root_review",
+  "epoch": 944,
+  "step": "growth_before_close",
+  "growth_batch": {
+    "cycles": 1,
+    "moves": 0,
+    "attacks": 1,
+    "settled": 1,
+    "reached": false,
+    "poisoned": false,
+    "stop_reason": "checkpoint_not_full_health_or_mp"
+  },
+  "owner": {
+    "level": 20,
+    "hp": 73,
+    "max_hp": 73,
+    "experience": "68539",
+    "gold": 8746528
+  },
+  "sp": 3,
+  "pet": {
+    "resource": 208,
+    "variant": 0,
+    "level": 20,
+    "hp": 177,
+    "max_hp": 182,
+    "experience": "76369"
+  },
+  "pet_mp": 58,
+  "pet_max_mp": 58,
+  "actual_active_hp_min": 173,
+  "original_health_result": null,
+  "policy_cases": [
+    {
+      "name": "above_half_177",
+      "synthetic_health_predicate_only": true,
+      "hp_history": [
+        177
+      ],
+      "result": null
+    },
+    {
+      "name": "exact_half_91_then_restored",
+      "synthetic_health_predicate_only": true,
+      "hp_history": [
+        91,
+        182
+      ],
+      "result": "pet_half_health_or_death_stop"
+    },
+    {
+      "name": "above_half_92",
+      "synthetic_health_predicate_only": true,
+      "hp_history": [
+        92
+      ],
+      "result": null
+    },
+    {
+      "name": "death_then_restored",
+      "synthetic_health_predicate_only": true,
+      "hp_history": [
+        0,
+        182
+      ],
+      "result": "pet_half_health_or_death_stop"
+    }
+  ],
+  "inventory_pet_consumables": [],
+  "skills": [
+    {
+      "skill": 1,
+      "level": 2,
+      "allocated_sp": 8
+    },
+    {
+      "skill": 2,
+      "level": 1,
+      "allocated_sp": 3
+    },
+    {
+      "skill": 3,
+      "level": 0,
+      "allocated_sp": 0
+    },
+    {
+      "skill": 4,
+      "level": 0,
+      "allocated_sp": 0
+    },
+    {
+      "skill": 7,
+      "level": 1,
+      "allocated_sp": 5
+    },
+    {
+      "skill": 8,
+      "level": 0,
+      "allocated_sp": 0
+    }
+  ],
+  "revive_scroll_count": 7,
+  "current_target_variant": 0,
+  "actual_inputs_modified": false
+}

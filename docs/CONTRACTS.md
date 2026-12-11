@@ -10,6 +10,8 @@ T1705召唤/召回完整source在正常panel/select/preview之后重新读取与
 
 T1708显式`recall_only=True`仅与`prepared_active=True/map_id='023'`组合：固定活动0普通208Lv20、HP180..182/MP58、owner20/SP3和五口袋，三入口一致传入。完全跳过目标扫描/召唤/攻击，资产与运动stage/register硬拒非recall；仅原BD单调回复可连续变化。新登录初始HP/XP由独立完整桥严格核对，范围门不能代替保存证明。默认003/普通023成长门保持；6组有限组合及273相关unit通过；后续T1711已真实完成942仅召回，T1715仅放行完整confirmed召回区间内、53前唯一等值BC，所有14stats/synergy严格一致，原失败保留。见[T1711](tasks/T1711-normal-map023-recall.md)及[初始候选](evidence/t1708-recall-only/README.md)。
 
+T1724 `wounded023_growth=False`覆盖此前“023初始/每轮宠必须满HP”的可选范围：只在显式023六口袋成长、非prepared/非recall_only时可设true；当前宠真整数HP必须高于原半血底线且不越max，主人满HP/宠满MP仍要求。from_checkpoint只能继承同模式，不重置600秒起点；原owner首伤/宠曾半血或死亡/未决的历史停止门不变，MotionLedger无需变化。只是已有验证健康边界的复用，不是新游戏规则。默认003/普通023与仅召回保持；严格新67保存比较不放宽。见[T1724](tasks/T1724-wounded023-growth.md)。
+
 # T1602 首次战后位置与已证经验桥
 
 [T1602](tasks/T1602-completed-attack-reentry.md)：CompletedOwnerPetAssets新增互斥owner_attack_move，仅已审907固定完整输入且重算证明；原自动75目标42,198/已证B6到新67八字节XP严格比较。非空旧combat保留，单78尾窄核，原全资产/生命债不放宽，后续recover不带例外。默认与旧两位置族保持；不是新实服或保存结论。

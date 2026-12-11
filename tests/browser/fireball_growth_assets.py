@@ -198,10 +198,12 @@ def positive_pet_experience(before,after,rows):
  return proof
 
 class GrowthAssets:
- def __init__(self,fresh,rows,events,*,entry_check,motion_check,prepared_active=False,map_id='003',recall_only=False):
+ def __init__(self,fresh,rows,events,*,entry_check,motion_check,prepared_active=False,map_id='003',recall_only=False,wounded023_growth=False):
   require(callable(entry_check) and callable(motion_check),'Real entry and motion callbacks are mandatory')
   require(type(recall_only)is bool and (not recall_only or prepared_active is True and map_id=='023'),'Recall-only requires prepared023')
   self.recall_only=recall_only
+  require(type(wounded023_growth)is bool and (not wounded023_growth or map_id=='023' and prepared_active is False and recall_only is False),'Wounded growth requires explicit six-pocket023 without recall-only')
+  self.wounded023_growth=wounded023_growth
   self.map_id=growth.growth_map(map_id)
   require(fresh['world']['map']==self.map_id and fresh['world']['player']['name']=='1707120702' and fresh['world']['player']['type']==0,'Only selected slot2 growth map')
   require(type(prepared_active)is bool,'Explicit prepared_active boolean')
@@ -215,7 +217,7 @@ class GrowthAssets:
    require(p['storage']==0 and p['slot']==0 and (type(p['hp'])is int and 180<=p['hp']<=182 if recall_only else p['hp']==182) and p['stats'][11]==58 and p['stats_current']is True and type(p['generation'])is int and p['generation']>0,'Prepared current active208 HP182/MP58')
    require(fresh['pending']is None and not fresh['world']['combat']['target'] and not fresh['world']['pickup_pending'],'Peaceful prepared entry')
   pet_level=(type(p['level'])is int and 20<=p['level']<=65535) if self.map_id=='023' else p['level']==20
-  require((p['resource'],p['variant'])==(208,0) and pet_level and (0<p['hp']<=p['max_hp'] if recall_only else p['hp']==p['max_hp']>0) and p['stats'][11]==p['stats'][13],'Ordinary full208 source for selected map')
+  require((p['resource'],p['variant'])==(208,0) and pet_level and (type(p['hp'])is int and type(p['max_hp'])is int and 0<p['hp']<=p['max_hp'] and 2*p['hp']>p['max_hp'] if wounded023_growth else (0<p['hp']<=p['max_hp'] if recall_only else p['hp']==p['max_hp']>0)) and p['stats'][11]==p['stats'][13],'Ordinary full208 source for selected map')
   if recall_only:
    require(type(p['level'])is int and p['level']==20 and type(p['stats'][11])is int and p['stats'][11]==58 and p['stats'][10]==p['hp'] and (owner['level'],fresh['world']['skill_points'])==(20,3),'Fixed living208 recall-only source and owner20/SP3')
   elif self.map_id=='023':
@@ -249,9 +251,11 @@ class GrowthAssets:
   require(type(owner['level'])is int and type(fresh['world']['skill_points'])is int and (owner['level'],fresh['world']['skill_points'])in((20,3),(21,4)),'Proved owner20/SP3 or21/SP4 only')
   require(fresh['pending']is None and not fresh['world']['combat']['target'],'Peaceful completed checkpoint required')
   require(pet['resource']==208 and pet['variant']==0 and pet['storage']==1 and pet['slot']==1 and pet['stats_current']is True and type(pet['level'])is int and pet['level']>=20,'Current recalled ordinary208 required')
-  require(owner['hp']==owner['max_hp']>0 and pet['hp']==pet['max_hp']>0 and pet['stats'][11]==pet['stats'][13],'Next round requires full owner HP and full pet HP/MP')
+  require(owner['hp']==owner['max_hp']>0 and (type(pet['hp'])is int and type(pet['max_hp'])is int and 0<pet['hp']<=pet['max_hp'] and 2*pet['hp']>pet['max_hp'] if previous.wounded023_growth else pet['hp']==pet['max_hp']>0) and pet['stats'][11]==pet['stats'][13],'Next round requires full owner HP and full pet HP/MP')
   result=cls.__new__(cls)
   result.map_id=previous.map_id
+  result.wounded023_growth=previous.wounded023_growth
+  require(not result.wounded023_growth or result.map_id=='023' and not previous.prepared_active and not previous.recall_only,'Wounded checkpoint inherits only six-pocket023 mode')
   require(not previous.recall_only,'Recall-only cannot start another growth cycle')
   result.prepared_active=False
   result.recall_only=False

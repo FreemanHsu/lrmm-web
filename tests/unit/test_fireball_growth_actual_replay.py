@@ -34,19 +34,26 @@ def read_case(directory):
     return report, rows, events
 
 
-def replay(directory, prepared):
+def replay(directory, prepared, *, map_id="003", wounded023_growth=False, cycle_index=None):
     report, rows, events = read_case(directory)
     state = lambda name: deepcopy(next(x['state'] for x in report['steps'] if x['step'] == name))
-    initial = state('growth_once_fresh_candidate_unvalidated')
-    motion = MotionLedger(initial, rows, events, prepared_active=prepared)
+    if cycle_index is None:
+        operations = report['growth_once']
+        initial = state('growth_once_fresh_candidate_unvalidated')
+    else:
+        assert cycle_index == 0 and len(report['growth_cycles']) == 1
+        operations = report['growth_cycles'][0]
+        initial = state('growth_cycle_0_fresh_candidate_unvalidated')
+    motion = MotionLedger(initial, rows, events, prepared_active=prepared, map_id=map_id)
     def anchor(s, rs):
         assert s == initial and rs == rows
         return {'archived_entry_anchor': True, 'entry_verified_separately': True}
     assets = GrowthAssets(initial, rows, events, entry_check=anchor,
-                          motion_check=motion.check, prepared_active=prepared)
+                          motion_check=motion.check, prepared_active=prepared, map_id=map_id,
+                          wounded023_growth=wounded023_growth)
     proofs = [assets.check('fresh', initial, initial, None, rows, events)]
     for kind in (('recall',) if prepared else ('summon', 'attack', 'recall')):
-        op = report['growth_once'][kind]
+        op = operations[kind]
         before, body, after = op['before'], op['body'], op['after']
         arm = {k: v for k, v in body.items() if k != 'request_id'}
         proofs.append(assets.check('before_' + kind, before, before, arm, rows, events))

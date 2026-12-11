@@ -1,0 +1,48 @@
+--- a/tests/browser/fireball_growth_once.py
++++ b/tests/browser/fireball_growth_once.py
+@@ -38,8 +38,9 @@
+             'Exactly six complete current pets required')
+ 
+ 
+-def fresh_scope(s, *, prepared_active=False, checkpoint=False, map_id='003', recall_only=False):
++def fresh_scope(s, *, prepared_active=False, checkpoint=False, map_id='003', recall_only=False, wounded023_growth=False):
+     require(type(prepared_active)is bool,"Explicit prepared_active boolean")
++    require(type(wounded023_growth)is bool and (not wounded023_growth or map_id=='023' and prepared_active is False and recall_only is False), 'Wounded growth requires explicit six-pocket023 without recall-only')
+     require(type(checkpoint)is bool and not(checkpoint and prepared_active),"Explicit six-pocket checkpoint only")
+     require(type(recall_only)is bool and (not recall_only or prepared_active is True and map_id=='023' and not checkpoint),'Recall-only requires prepared023 without checkpoint')
+     context(s,s,map_id=map_id);w=s['world'];p=w['player']
+@@ -59,7 +60,7 @@
+         require(type(pet['storage']) is int and pet['storage']==1 and type(pet['slot']) is int and pet['slot']==1,'Checkpoint current pocket1 address')
+     require(pet['resource']==208 and pet_level and pet['variant']==0
+             and pet['stats_current'] is True and type(pet['generation']) is int and pet['generation']>0
+-            and (0<pet['hp']<=pet['max_hp'] if recall_only else pet['hp']==pet['max_hp']>0) and pet['stats'][11]==pet['stats'][13],
++            and (type(pet['hp'])is int and type(pet['max_hp'])is int and 0<pet['hp']<=pet['max_hp'] and 2*pet['hp']>pet['max_hp'] if wounded023_growth else (0<pet['hp']<=pet['max_hp'] if recall_only else pet['hp']==pet['max_hp']>0)) and pet['stats'][11]==pet['stats'][13],
+             'Fresh complete ordinary pocket1/208 Lv20 full HPMP required')
+     if recall_only:
+         require(type(pet['level'])is int and pet['level']==20 and type(pet['stats'][11])is int and pet['stats'][11]==58 and pet['stats'][10]==pet['hp'] and (p['level'],w['skill_points'])==(20,3),'Fixed living208 recall-only source and owner20/SP3')
+@@ -74,7 +75,7 @@
+     return 'dead' if target.get('status')==1 or target['hp']==0 else None
+ 
+ 
+-def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_index=None, checkpoint=False, map_id='003', recall_only=False):
++def run_growth_once(x, *, hooks, enabled=False, prepared_active=False, cycle_index=None, checkpoint=False, map_id='003', recall_only=False, wounded023_growth=False):
+     """hooks.check(stage,before,after,body), rows(s), events(s), settle(...), clock().
+ 
+     check must prove complete prefix/assets/owner+pet motion and health history.
+@@ -100,7 +101,7 @@
+                 and all(type(v)is dict and v.get('status')=='business_segment_observed' for v in cycles[:cycle_index]),
+                 'Root pre-registered empty current cycle after completed predecessors required')
+     candidate=candidate_for(map_id)
+-    p=x.page; started=hooks.clock(); initial=x.state();fresh_scope(initial,prepared_active=prepared_active,checkpoint=checkpoint,map_id=map_id,recall_only=recall_only)
++    p=x.page; started=hooks.clock(); initial=x.state();fresh_scope(initial,prepared_active=prepared_active,checkpoint=checkpoint,map_id=map_id,recall_only=recall_only,wounded023_growth=wounded023_growth)
+     initial_result=dict(status='started',attack_count=0,explicit_moves=0,
+         resync_count=0,source_pocket=1,active_slot=0,root_cleanup_required=False)
+     if cycle_index is None:
+@@ -110,6 +111,7 @@
+         result.update(cycle_index=cycle_index,checkpoint=checkpoint)
+     if prepared_active:result['prepared_active']=True
+     if recall_only:result['recall_only']=True
++    if wounded023_growth:result['wounded023_growth']=True
+     request_floor=len(x.report['requests']);x.save()
+ 
+     def checked(stage,before,after,body=None):

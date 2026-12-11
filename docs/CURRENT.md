@@ -4,7 +4,7 @@
 
 ## 当前现场与操作权
 
-当前无实服操作权持有者。T1718实际944正常一整轮成长/召回已完成，offline945/close944；root和T1721完整619源、19成长/6写前/3 HTTP登记/结算/末态核同，fresh来源/缓存/HTTP及无使用者核对后`var/t1718-lease01.json`released。当前六口袋，208在pocket1/XP76369/HP177MP58，主人XP68539/GP8746528/SP3。满HP checkpoint政策正常停在1/3轮，原observed状态不改；这是普通战斗减血，不当作跨entry回退。下一步沿严格177保存桥，评估显式复用既有>半血健康底线继续有限成长；全局生命回退债仍未解决。
+当前无实服操作权持有者。T1718实际944正常一整轮成长/召回已完成，offline945/close944；root和T1721完整619源、19成长/6写前/3 HTTP登记/结算/末态核同，fresh来源/缓存/HTTP及无使用者核对后`var/t1718-lease01.json`released。当前六口袋，208在pocket1/XP76369/HP177MP58，主人XP68539/GP8746528/SP3。满HP checkpoint政策正常停在1/3轮，原observed状态不改；这是普通战斗减血，不当作跨entry回退。T1724显式复用既有>半血健康底线已集成，相关273及新增3个持久unit通过；下一步沿严格177保存桥继续有限成长；全局生命回退债仍未解决。
 
 
 T1603当前自有网关66799、SSH66798、command session15310，仅127.0.0.1:18800和四本机转发。已加载e36b3e7f，220后端/286缓存/56HTTP逐字核同。启动验收offline909、world/latest空、pending空、零地图连接、last_close null，无新游戏POST。此前T1559的57417/57416经fresh身份/空闲/无使用者核对后正常退出并清转发，再核端口空闲后启动。记录见[evidence/t1603-local-deployment](evidence/t1603-local-deployment/ROOT-ACCEPTANCE.md)。旧907完整close是历史原证，不要求新runtime保留。
