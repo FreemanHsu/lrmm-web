@@ -1,0 +1,6 @@
+{
+  "enabled": true,
+  "root_check_sha256": "e3c36ac0c6a288170af16919ae0d97c440581a434c5ffa4c306696bb6432762f",
+  "wrapper_sha256": "e943e3986578e82f549ceae01ef3f85d8446ee1a5bf07f554a28fbd444dcdc05",
+  "scope": "strict993 six-pocket save; one summon, at most240s zero-HTTP recovery, one recall;360s total; no attack or retry"
+}

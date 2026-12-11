@@ -1,0 +1,57 @@
+test_damage_is_not_healed_away (__main__.Tests.test_damage_is_not_healed_away) ... FAIL
+test_full_recovery_and_recall (__main__.Tests.test_full_recovery_and_recall) ... FAIL
+
+======================================================================
+FAIL: test_damage_is_not_healed_away (__main__.Tests.test_damage_is_not_healed_away)
+----------------------------------------------------------------------
+AssertionError: Exact lifecycle/seed/removal SSE projection
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1785/combination.py", line 96, in test_damage_is_not_healed_away
+    with self.assertRaisesRegex(AssertionError,'vital decrease'):run(damage=True)
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "vital decrease" does not match "Exact lifecycle/seed/removal SSE projection"
+
+======================================================================
+FAIL: test_full_recovery_and_recall (__main__.Tests.test_full_recovery_and_recall)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/var/t1785/combination.py", line 94, in test_full_recovery_and_recall
+    p=run();(R/'var/t1785/synthetic-full.json').write_text(json.dumps(p,indent=2)+'\n')
+  File "/Users/jun/Repos/lrmm-web/var/t1785/combination.py", line 85, in run
+    with patch.object(flow,'ROOT_REVIEWED',True),patch.object(OwnedSession,'snapshot',lambda o,label,s:s):result=flow.run_growth_once(o,hooks=o.hooks,enabled=True,cycle_index=0,map_id='023',recovery_only=True)
+                                                                                                                 ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_once.py", line 305, in run_growth_once
+    summoned=initial if prepared_active else pet_action('summon',initial)
+                                             ~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_once.py", line 290, in pet_action
+    return pet_action_attempt(kind,before)
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_once.py", line 283, in pet_action_attempt
+    after=wait_operation(kind,body,before);result[kind]['after']=deepcopy(after);x.save();return after
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_once.py", line 244, in wait_operation
+    checked(kind,before,s,body)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_once.py", line 222, in checked
+    evidence=hooks.check(stage,deepcopy(before),deepcopy(after),deepcopy(body))
+  File "<root callbacks>", line 141, in check
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_assets.py", line 503, in check
+    motion=self.motion_check(stage,deepcopy(motion_before),deepcopy(after),deepcopy(body),deepcopy(rows),deepcopy(es))
+  File "<root callbacks>", line 125, in motion_check
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_motion_ledger.py", line 206, in check
+    proof=motion.motion_proof(anchor,after,rows,events,record['body'],record['reply'],phase=phase,map_id=self.map_id)
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_motion.py", line 152, in motion_proof
+    return _core(before,after,rows,events,body,reply,phase)
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_motion.py", line 111, in _core
+    require(e['bridge_ms']>=t and equal(payload(e),want),'Exact lifecycle/seed/removal SSE projection')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/fireball_growth_motion.py", line 23, in require
+    if not v: raise AssertionError(message)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Exact lifecycle/seed/removal SSE projection
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.506s
+
+FAILED (failures=2)
