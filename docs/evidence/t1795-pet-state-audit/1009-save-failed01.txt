@@ -1,0 +1,3 @@
+First offline audit asserted all cached initial_sections equal across1006 growth and1009 entry. Need distinguish the historical initial46 SP4 section from later actual46 SP5 and new entry SP5. This assertion failure is audit metadata scope, not yet a persistence failure. Original files retained; inspect exact differing section and require raw provenance before correction.
+
+Exact inspection: the sole differing section is0x68, not46. Old original68 has18 slots (before the three85 pickups); new original68 has20 slots and equals old current inventory exactly. Corrected script validates both raw68 payloads, the exact18->20 counts, and requires every other initial section equal. Initial provisional46 hypothesis is retained above as failed audit reasoning, not a game fact.

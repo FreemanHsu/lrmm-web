@@ -1,0 +1,403 @@
+{
+  "status": "1006_growth_pickups_recall_to_1009_selected_save_verified",
+  "inputs": {
+    "var/daily-loop/recall02/state.json": "d2cddd0989f0a5965df566086bf08d394f890900d2ac51a270b85e47bb728174",
+    "var/daily-loop/recall02/packets.ndjson": "907a84d98748722fd224180c5de7e6501138c134a6785349f509439eb6fc96c2",
+    "var/daily-loop/recall02/manifest.json": "561afdf9b60e1374094e8f10ede239e4580780d3b12cf48256bb87ae6e99c1c0",
+    "var/daily-loop/entry03/state.json": "808907cf584db7112b51b861bdde3d7cdac0da5c32ece973707e53794422a984",
+    "var/daily-loop/entry03/packets.ndjson": "728e710f47d8e4cf99a71e9fa26173d305ff1612dde81d1d0b777d4d25e89be0",
+    "var/daily-loop/entry03/manifest.json": "dbdbf62f555a4eee715c1428c8a3c8385eb4834884242191ec8fe33b6ae928ef",
+    "docs/evidence/t1795-pet-state-audit/1006-cycle-inputs.json": "658434e0e3a24ec6ce52f6e8df3c12775a42752f7a26399751acba04c0ffa132",
+    "gateway/entry.py": "9e973597e7f2e2f71f28f4d9eda0bc5c81fb5d0aacc16419398f1939788403e6",
+    "gateway/protocol.py": "d020533e47da6110ae1c55d3c4aa90332973c480972efad1176c4682ae591135",
+    "gateway/pet_lifecycle.py": "e19432c35481b96d1235e93c54969a136fb76f1d5d8c9fad4b99ffbb3f3b779e",
+    "gateway/pet_view.py": "297befd82e9890784e37b922d834a125a032b6cda053116250f501e89040a83c",
+    "gateway/owner_pet_session.py": "f4a01568dddc73c7f1943ef7b565a100a7cea9fa594fd0e21b873da30e7ca2cb",
+    "gateway/gameplay.py": "35bb4291ac4787cbcac597645d9c6774b8f0654426875a04b05236395acc15fe",
+    "gateway/skills.py": "c5f01b4480c3c4b9a7cad0ae8605f318c5ea268ac06a6bc7712bb34ef5ca7955",
+    "gateway/quest_state.py": "56b7879ed17222fe3e87caa91fc8871c95a800194c94b21cff06a01e8226c866",
+    "gateway/pet_synthesis_technique.py": "0772e311e460f492993fa70ab5037eee3c83ef16db091a7f6506b43cc761e918",
+    "gateway/cipher-table.json": "6518eedc5346ad3f3bd07fe051a7235e63a5a18888cec212fb1b2fb071927792"
+  },
+  "scope": "Only frozen recall02 and entry03; no later1009 state or runtime access.",
+  "prior_epoch": 1006,
+  "new_epoch": 1009,
+  "RX_checks": [
+    {
+      "folder": "recall02",
+      "epoch": 1006,
+      "raw_rows": 3279,
+      "prefix_rows": 3278,
+      "logical_rows": 3276,
+      "dual46": [
+        [
+          11,
+          12
+        ],
+        [
+          2825,
+          2826
+        ]
+      ],
+      "snapshot_bridge_ms": 2406665192.782208,
+      "capture_tail": [
+        {
+          "line": 3279,
+          "epoch": 1006,
+          "received_ms": 2406665205.641375,
+          "data": "78e78002d374d37059ba0122"
+        }
+      ]
+    },
+    {
+      "folder": "entry03",
+      "epoch": 1009,
+      "raw_rows": 112,
+      "prefix_rows": 112,
+      "logical_rows": 111,
+      "dual46": [
+        [
+          11,
+          12
+        ]
+      ],
+      "snapshot_bridge_ms": 2408245782.512958,
+      "capture_tail": []
+    }
+  ],
+  "raw66_line": 1,
+  "raw68_line": 9,
+  "complete_new66_player": {
+    "entity_id": 22,
+    "name": "1707120702",
+    "type": 0,
+    "cell": [
+      214,
+      120
+    ],
+    "level": 22,
+    "gold": 20941575,
+    "experience": "103639",
+    "base_experience": "102368",
+    "next_experience": "127144",
+    "free_points": 84,
+    "nickname": 1,
+    "budget": 4,
+    "stats": [
+      0,
+      17,
+      5,
+      15,
+      5,
+      3,
+      3,
+      1,
+      5,
+      0,
+      79,
+      15,
+      79,
+      15
+    ],
+    "color": 22176,
+    "appearance": 0,
+    "guild": {
+      "id": 0,
+      "name": "",
+      "rank": 0
+    },
+    "effects": [],
+    "hp": 79,
+    "max_hp": 79
+  },
+  "position_bridge": {
+    "old_cached_player_cell": [
+      196,
+      135
+    ],
+    "last_original75": {
+      "line": 2427,
+      "raw": {
+        "epoch": 1006,
+        "received_ms": 2406519894.832625,
+        "data": "75e27bd678b982ff21"
+      },
+      "decoded": {
+        "slot": 0,
+        "cell": [
+          226,
+          123
+        ],
+        "target": [
+          214,
+          120
+        ],
+        "deadline": 570393273,
+        "budget": null
+      }
+    },
+    "old_latest0": {
+      "slot": 0,
+      "cell": [
+        226,
+        123
+      ],
+      "target": [
+        214,
+        120
+      ],
+      "deadline": 570393273,
+      "budget": 4,
+      "generation": 0,
+      "motion_revision": 8,
+      "position_valid": true,
+      "position_requires_resync": false,
+      "received_ms": 2406519894.832625,
+      "delay_ms": 0,
+      "request_id": 2573,
+      "rtt_ms": 39.48204183578491
+    },
+    "new_original66_cell": [
+      214,
+      120
+    ],
+    "new_entry_position_verified": true,
+    "prior_server_arrival_inferred": false
+  },
+  "six_pets120B_exact": true,
+  "pets": [
+    {
+      "key": "1:0",
+      "prior_original67": {
+        "line": 3,
+        "raw": {
+          "epoch": 1006,
+          "received_ms": 2405886466.867625,
+          "data": "6701000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000"
+        }
+      },
+      "new67_line": 3,
+      "record_hex": "01000d01c2edb6fbd2c1c5b500000000000000000000000000000000000000010033001000115c000000000000115c000000000000217800000000000003000017001b001e0017000400040004000c000b0006001a0074002100020000023800000000000001000000000000000000000000000000000000",
+      "raw_changed_offsets": [],
+      "resource": 269,
+      "level": 16,
+      "experience": "23569",
+      "stats": [
+        0,
+        23,
+        27,
+        30,
+        23,
+        4,
+        4,
+        4,
+        12,
+        11,
+        6,
+        26,
+        116,
+        33
+      ]
+    },
+    {
+      "key": "1:1",
+      "prior_original67": {
+        "line": 3257,
+        "raw": {
+          "epoch": 1006,
+          "received_ms": 2406657808.304166,
+          "data": "670101d000b1e4d2ecb0eeb5cf000000000000000000000000000000000000000000290016006db3010000000000e08f010000000000a8f00100000000000300001e0012002a00340005000500060012000e00d3003e00d3003e000400d2dab3b0000000000000000000000000000000000000000000000000"
+        }
+      },
+      "new67_line": 4,
+      "record_hex": "0101d000b1e4d2ecb0eeb5cf000000000000000000000000000000000000000000290016006db3010000000000e08f010000000000a8f00100000000000300001e0012002a00340005000500060012000e00d3003e00d3003e000400d2dab3b0000000000000000000000000000000000000000000000000",
+      "raw_changed_offsets": [],
+      "resource": 208,
+      "level": 22,
+      "experience": "111469",
+      "stats": [
+        0,
+        30,
+        18,
+        42,
+        52,
+        5,
+        5,
+        6,
+        18,
+        14,
+        211,
+        62,
+        211,
+        62
+      ]
+    },
+    {
+      "key": "1:2",
+      "prior_original67": {
+        "line": 5,
+        "raw": {
+          "epoch": 1006,
+          "received_ms": 2405886469.809916,
+          "data": "670102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000"
+        }
+      },
+      "new67_line": 5,
+      "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000000000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+      "raw_changed_offsets": [],
+      "resource": 208,
+      "level": 16,
+      "experience": "23569",
+      "stats": [
+        0,
+        23,
+        12,
+        36,
+        25,
+        4,
+        4,
+        4,
+        12,
+        24,
+        121,
+        35,
+        121,
+        35
+      ]
+    },
+    {
+      "key": "1:3",
+      "prior_original67": {
+        "line": 6,
+        "raw": {
+          "epoch": 1006,
+          "received_ms": 2405886471.160083,
+          "data": "6701035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000"
+        }
+      },
+      "new67_line": 6,
+      "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+      "raw_changed_offsets": [],
+      "resource": 341,
+      "level": 38,
+      "experience": "1772989",
+      "stats": [
+        0,
+        60,
+        28,
+        96,
+        64,
+        8,
+        8,
+        9,
+        36,
+        54,
+        606,
+        74,
+        606,
+        74
+      ]
+    },
+    {
+      "key": "1:4",
+      "prior_original67": {
+        "line": 7,
+        "raw": {
+          "epoch": 1006,
+          "received_ms": 2405886472.757541,
+          "data": "6701044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000"
+        }
+      },
+      "new67_line": 7,
+      "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000000003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+      "raw_changed_offsets": [],
+      "resource": 327,
+      "level": 38,
+      "experience": "1772989",
+      "stats": [
+        0,
+        60,
+        28,
+        129,
+        58,
+        8,
+        8,
+        9,
+        36,
+        16,
+        699,
+        68,
+        699,
+        68
+      ]
+    },
+    {
+      "key": "1:5",
+      "prior_original67": {
+        "line": 8,
+        "raw": {
+          "epoch": 1006,
+          "received_ms": 2405886474.201875,
+          "data": "6701051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000"
+        }
+      },
+      "new67_line": 8,
+      "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000000003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+      "raw_changed_offsets": [],
+      "resource": 278,
+      "level": 35,
+      "experience": "1184451",
+      "stats": [
+        0,
+        92,
+        29,
+        83,
+        55,
+        7,
+        7,
+        8,
+        32,
+        14,
+        610,
+        65,
+        610,
+        65
+      ]
+    }
+  ],
+  "complete_inventory_timers_equipment_equal": true,
+  "skills_SP_quests_44_equal": true,
+  "initial_new67_and_current_projection_equal": true,
+  "initial_sections_changes": {
+    "0x68": {
+      "before": {
+        "bytes": 236,
+        "payload_hex": "1200862001000000302a000000000191216100000000000000000002b31f07000000000000000000031117010000000000000000000410170100000000000000000005121701000000000000000000061317010000000000000000000714170100000000000000000008141701000000000000000000091517010000000000000000000a1517010000000000000000000b1617010001010000000000000cc900010001010000000000000ec900010001020000000000000fc9000100000000000000000010c9000100000000000000000011c90001000000000000000000123f010300000000000000000000"
+      },
+      "after": {
+        "bytes": 262,
+        "payload_hex": "1400862001000000302a000000000191216100000000000000000002b31f07000000000000000000031117010000000000000000000410170100000000000000000005121701000000000000000000061317010000000000000000000714170100000000000000000008141701000000000000000000091517010000000000000000000a1517010000000000000000000b1617010001010000000000000cc900010001010000000000000d1d17010000000000000000000ec900010001020000000000000fc9000100000000000000000010c9000100000000000000000011c90001000000000000000000123f01030000000000000000001365010200000000000000000000"
+      }
+    }
+  },
+  "section68_change_reason": "Old initial68 is pre-pickup18-slot wire evidence; old current inventory already has20 slots after real85 updates. New68 directly serializes the same20-slot current inventory. Other initial sections exact.",
+  "no_regeneration_used_as_save_evidence": true,
+  "zero_business_at_entry_snapshot": true,
+  "saved_acquisitions": [
+    {
+      "slot": 13,
+      "item": 5917,
+      "count": 1
+    },
+    {
+      "slot": 19,
+      "item": 357,
+      "count": 2
+    }
+  ],
+  "selected_save_verified": true,
+  "SQL_or_queue_ACK_verified": false,
+  "complete_cycle_verified": false,
+  "third_battle_death_gap_resolved": false,
+  "global_vital_rollback_resolved": false
+}

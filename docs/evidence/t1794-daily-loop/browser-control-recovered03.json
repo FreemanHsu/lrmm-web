@@ -1,0 +1,13 @@
+{
+  "observed_at_utc": "2026-12-11T09:51:07.892511+00:00",
+  "recovery": "cua.getBrowser same iab with timeout_ms60000 completed in30.2601s; existing tab1 reused, reload then normal selection",
+  "initial_failures": "browser-control-failure03.json",
+  "actual_epoch": 1009,
+  "entry_saved_asset_snapshot": "entry03/state.json",
+  "route_preview_and_start": "both safely refused before movement",
+  "zone_send_counts": {
+    "zone:send:100": 1,
+    "zone:send:105": 1,
+    "zone:send:None": 4
+  }
+}

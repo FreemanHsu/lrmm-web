@@ -53,12 +53,23 @@ function read(frame,e){
  const members=[];
  for(const a of actors){
   const m=live.motion?.get(a?.serverSlot),pet=a?.serverSlot?live.ownerPets?.['0:'+(a.serverSlot-1)]:null;
+  const proof=world.owner_motion_eligibility;
+  // Real 66 entry seed has no revision. Only this exact stationary owner
+  // envelope shares the existing hydrate/track comparison baseline of zero.
+  // Keep the raw record untouched: null, malformed and ordinary missing
+  // revisions are not entry seeds, and later raw drift still invalidates.
+  const entrySeed=a?.serverSlot===0&&a.generation===0&&a.motionRevision===0&&m?.slot===0&&m.generation===0&&
+   m.motion_revision===undefined&&m.position_valid===true&&!m.position_requires_resync&&pair(m.cell)&&pair(m.target)&&
+   equal(m.cell,m.target)&&point(a.cell)&&a.cell.x===m.cell[0]&&a.cell.y===m.cell[1]&&
+   proof.kind==='entry'&&integer(proof.generation,1)&&proof.confirmed===false&&proof.target===null&&proof.motion_revision===null&&
+   proof.epoch===live.epoch&&proof.entry_generation===p.entry_generation;
+  const motionRevision=integer(m?.motion_revision)?m.motion_revision:entrySeed?0:null;
   if(!a||!integer(a.serverSlot,0,3)||!live.slots.includes(a.serverSlot)||actors.filter(v=>v.serverSlot===a.serverSlot).length!==1||
      !integer(a.generation)||!point(a.cell)||!point(a.target)||!Array.isArray(a.history)||!a.history.length||!a.history.every(point)||
      a.action||a.segment||!Array.isArray(a.route)||a.route.length||!m||m.generation!==a.generation||
-     !integer(m.motion_revision)||!pair(m.cell)||!pair(m.target)||
+     motionRevision===null||!pair(m.cell)||!pair(m.target)||
      pet&&(![0,1].includes(pet.variant)||pet.generation!==a.generation)||a.serverSlot&&!pet)return null;
-  members.push({actor:a,motion:m,pet,variant:a.serverSlot?pet.variant:0});
+  members.push({actor:a,motion:m,motionRevision,pet,variant:a.serverSlot?pet.variant:0});
  }
  if(sim.player.serverSlot!==0)return null;
  const metadata=new DataView(collision.metadata.buffer,collision.metadata.byteOffset,collision.metadata.byteLength);

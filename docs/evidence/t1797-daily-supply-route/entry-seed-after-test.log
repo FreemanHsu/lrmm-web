@@ -1,0 +1,104 @@
+{
+  "suite": "daily-route",
+  "scope": "offline synthetic actors over actual generated map resources",
+  "sixEdges": [
+    {
+      "map": "023",
+      "to": "006",
+      "start": {
+        "x": 214,
+        "y": 120
+      },
+      "status": "ok",
+      "goal": {
+        "x": 206,
+        "y": 124
+      },
+      "ms": 91.8
+    },
+    {
+      "map": "006",
+      "to": "003",
+      "start": {
+        "x": 226,
+        "y": 186
+      },
+      "status": "ok",
+      "goal": {
+        "x": 218,
+        "y": 186
+      },
+      "ms": 138.86
+    },
+    {
+      "map": "003",
+      "to": "057",
+      "start": {
+        "x": 73,
+        "y": 35
+      },
+      "status": "ok",
+      "goal": {
+        "x": 80,
+        "y": 43
+      },
+      "ms": 78.92
+    },
+    {
+      "map": "057",
+      "to": "003",
+      "start": {
+        "x": 101,
+        "y": 85
+      },
+      "status": "ok",
+      "goal": {
+        "x": 109,
+        "y": 85
+      },
+      "ms": 4.54
+    },
+    {
+      "map": "003",
+      "to": "006",
+      "start": {
+        "x": 24,
+        "y": 182
+      },
+      "status": "ok",
+      "goal": {
+        "x": 32,
+        "y": 179
+      },
+      "ms": 77.84
+    },
+    {
+      "map": "006",
+      "to": "023",
+      "start": {
+        "x": 56,
+        "y": 217
+      },
+      "status": "ok",
+      "goal": {
+        "x": 62,
+        "y": 209
+      },
+      "ms": 26.52
+    }
+  ],
+  "driftCases": 20,
+  "entryRejectCases": 15,
+  "frozenEntry": {
+    "sha256": "808907cf584db7112b51b861bdde3d7cdac0da5c32ece973707e53794422a984",
+    "epoch": 1009,
+    "status": "ok",
+    "goal": {
+      "x": 206,
+      "y": 124
+    },
+    "plan_ms": 88.021,
+    "raw_revision_unchanged": true
+  },
+  "result": "passed"
+}

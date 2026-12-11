@@ -98,4 +98,49 @@ for(const [start,reported,forbidden] of [
  assert.equal(p.status,'no-route');assert.equal(p.reason,'native-segment-unavailable');
  assert.deepEqual(f.live.motion.get(0).cell,[112,143],'no synthetic C=T bridge at the corner');
 }
-console.log(JSON.stringify({suite:'daily-route',scope:'offline synthetic actors over actual generated map resources',sixEdges:measured,driftCases:20,result:'passed'},null,2));
+const entrySeed=()=>{
+ const f=frame('023',{x:40,y:173},{open:true});
+ const m=f.live.motion.get(0);delete m.motion_revision;m.slot=0;m.position_valid=true;
+ f.sim.player.motionRevision=0;
+ f.world.owner_motion_eligibility={epoch:f.live.epoch,entry_generation:f.collision.projection.entry_generation,
+  generation:1,kind:'entry',confirmed:false,target:null,motion_revision:null};
+ return f;
+};
+{
+ const f=entrySeed(),raw=JSON.stringify(f.live.motion.get(0)),p=D.plan(f,e);
+ assert.equal(p.status,'ok','owner entry missing revision is a comparison baseline of zero');
+ assert(D.valid(f,p,actual(f,p)));assert.equal(JSON.stringify(f.live.motion.get(0)),raw,'entry raw motion must remain unchanged');
+ f.live.motion.get(0).motion_revision=0;assert.equal(D.valid(f,p,actual(f,p)),false,'raw missing-to-zero drift still invalidates');
+}
+for(const [name,mutate] of [
+ ['null',f=>f.live.motion.get(0).motion_revision=null],['negative',f=>f.live.motion.get(0).motion_revision=-1],
+ ['string',f=>f.live.motion.get(0).motion_revision='0'],['NaN',f=>f.live.motion.get(0).motion_revision=NaN],
+ ['ordinary move',f=>f.world.owner_motion_eligibility.kind='move'],['confirmed',f=>f.world.owner_motion_eligibility.confirmed=true],
+ ['proof target',f=>f.world.owner_motion_eligibility.target=[40,173]],['proof revision',f=>f.world.owner_motion_eligibility.motion_revision=0],
+ ['invalid position',f=>f.live.motion.get(0).position_valid=false],['needs resync',f=>f.live.motion.get(0).position_requires_resync=true],
+ ['C differs T',f=>f.live.motion.get(0).target=[41,173]],['owner generation',f=>{f.sim.player.generation=1;f.live.motion.get(0).generation=1}],
+ ['entry mismatch',f=>f.world.owner_motion_eligibility.entry_generation++],['epoch mismatch',f=>f.world.owner_motion_eligibility.epoch++]
+]){const f=entrySeed();mutate(f);assert.equal(D.plan(f,e).status,'unavailable','entry exception rejects '+name)}
+{
+ const f=frame('023',{x:40,y:173},{open:true,pet:true});delete f.live.motion.get(1).motion_revision;
+ assert.equal(D.plan(f,e).status,'unavailable','pet missing revision never uses owner entry exception');
+}
+let frozenEntry=null;
+if(process.env.DAILY_ROUTE_ENTRY_FIXTURE){
+ // Explicit offline fixture input. This reads a frozen file, never a service.
+ const raw=fs.readFileSync(process.env.DAILY_ROUTE_ENTRY_FIXTURE),state=JSON.parse(raw),data=dataFor(state.map);
+ assert.equal(state.latest.length,1);assert.equal(state.latest[0].slot,0);
+ const collision=C.decode(state.world.map_collision,data,state.epoch),nav=new N.Navigation(256,256,collision.flags);nav.replaceCollision(collision.flags);
+ const u=structuredClone(state.latest[0]),start={x:u.cell[0],y:u.cell[1]},sim=new N.Simulation(nav,start,start,{petCount:0});
+ Object.assign(sim.player,{serverSlot:u.slot,generation:u.generation,motionRevision:u.motion_revision??0,budget:u.budget,storedBudget:u.budget,deadline:u.deadline});
+ sim.plan(sim.player,{x:u.target[0],y:u.target[1]});
+ const f={data,nav,sim,collision,world:structuredClone(state.world),live:{ready:state.ready,epoch:state.epoch,generation:2,
+  collision:{status:'active',current:collision},pending:new Set(),movingPost:false,slots:[0],motion:new Map([[0,u]]),
+  ownerPets:structuredClone(state.world.pets),ownerRevision:state.world.pet_roster_revision}};
+ const before=JSON.stringify(u),began=performance.now(),p=D.plan(f,D.edge(state.map,'057'));
+ assert.equal(p.status,'ok','frozen actual entry hydrates into a usable next-segment plan');assert(D.valid(f,p,actual(f,p)));
+ assert.equal(JSON.stringify(u),before);assert.equal(Object.hasOwn(u,'motion_revision'),false);
+ frozenEntry={sha256:require('node:crypto').createHash('sha256').update(raw).digest('hex'),epoch:state.epoch,
+  status:p.status,goal:p.goal,plan_ms:Number((performance.now()-began).toFixed(3)),raw_revision_unchanged:true};
+}
+console.log(JSON.stringify({suite:'daily-route',scope:'offline synthetic actors over actual generated map resources',sixEdges:measured,driftCases:20,entryRejectCases:15,frozenEntry,result:'passed'},null,2));

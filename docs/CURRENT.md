@@ -12,7 +12,7 @@
 
 新核旧网关不存在、18800连接拒绝；原自有SSH转发仍在且无游戏连接。保留该转发，启动本机回环网关；新来源记录 `var/daily-loop/startup01.json`、`runtime01.json`。314源码、286缓存及94HTTP文件核同，旧部署后端零差异。初始offline1002，无world/pending/地图连接。PID仅观察值，不作下次操作依据。
 
-**无实服操作权持有者**。lease02已正常结束：1006→offline1007，login/manager/zone全部关闭，zone_connections=0。新网关加载源为本地 `ae23e38a`，315源码/286缓存/95HTTP核同；PID仅在runtime02观察记录，后续操作必须fresh核对。当前离线改进普通旅行入口和刷新历史回执提示。
+**root持有slot2新租约lease03**（`var/daily-loop/lease03-active.json`）。前lease02已释放。新加载源 `1f2ecf34`，316源码/286缓存/96HTTP核同，起始offline1008，zone连接0；新PID仅runtime03观察值，后续须fresh核对。目的为保存、普通页面日常路线与补给/整理/恢复；禁止旧经济操作重放。默认回归02在稳定提交运行中。
 
 ## 新观察与尚待核验
 
