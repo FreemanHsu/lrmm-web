@@ -1,0 +1,280 @@
+{
+  "source": "Chrome slot2, only actual measured windows. move is the final URL component for both walking and pet reordering.",
+  "selectToLogoutSec": 568.613,
+  "observations": [
+    {
+      "window": [
+        "huntTalk02",
+        "huntAccepted02"
+      ],
+      "epoch": 1216,
+      "page": [
+        "action"
+      ],
+      "zoneSendsDecimal": {
+        "166": 1
+      },
+      "confirmed": {
+        "quest": 139,
+        "state": 1
+      },
+      "action": "accept",
+      "npc": 26,
+      "reply": "OK。马吉利塔的一个暴发户想用怪物的皮制作地毯。但是他需要的是一种特殊怪物的皮——拳击兔的皮。所以你的任务是到彼斯克罗猎杀拳击兔收集10张拳击兔的皮。祝你好运。",
+      "inventoryAndPlayerUnchanged": true
+    },
+    {
+      "window": [
+        "eckert02",
+        "necklace-start"
+      ],
+      "epoch": 1218,
+      "page": [
+        "action"
+      ],
+      "zoneSendsDecimal": {
+        "166": 1
+      },
+      "confirmed": {
+        "quest": 104,
+        "state": 1
+      },
+      "action": "accept",
+      "npc": 1,
+      "reply": "好，我相信你。祝你好运。",
+      "inventoryAndPlayerUnchanged": true
+    },
+    {
+      "window": [
+        "east247b",
+        "pig1end"
+      ],
+      "epoch": 1218,
+      "page": [
+        "move",
+        "attack",
+        "attack",
+        "attack"
+      ],
+      "zoneSendsDecimal": {
+        "114": 1,
+        "122": 3
+      }
+    },
+    {
+      "window": [
+        "before-178",
+        "got-178"
+      ],
+      "epoch": 1219,
+      "page": [
+        "move",
+        "move",
+        "pickup"
+      ],
+      "zoneSendsDecimal": {
+        "114": 2,
+        "129": 1
+      },
+      "lastConfirmedDrop": {
+        "id": 1,
+        "kind": 0,
+        "item": 178,
+        "count": 1,
+        "cell": [
+          184,
+          139
+        ],
+        "generation": 2
+      }
+    },
+    {
+      "window": [
+        "got-178",
+        "pig-core"
+      ],
+      "epoch": 1219,
+      "page": [
+        "pickup",
+        "pickup"
+      ],
+      "zoneSendsDecimal": {
+        "129": 2
+      },
+      "lastConfirmedDrop": {
+        "id": 2,
+        "kind": 1,
+        "resource": 93,
+        "variant": 1,
+        "cell": [
+          184,
+          140
+        ],
+        "generation": 3
+      }
+    },
+    {
+      "window": [
+        "return-178",
+        "necklace-done"
+      ],
+      "epoch": 1219,
+      "page": [
+        "action"
+      ],
+      "zoneSendsDecimal": {
+        "166": 1
+      },
+      "confirmed": {
+        "quest": 104,
+        "state": 2
+      },
+      "action": "submit",
+      "npc": 1,
+      "reply": "好东西！不错小伙子！你需要的其他东西可以到伊斯拉布湿地去找凌柏林(X:214, Y:165)，他会想办法帮助你的",
+      "inventoryAndPlayerUnchanged": true
+    },
+    {
+      "window": [
+        "east-reselect",
+        "east-got4367"
+      ],
+      "epoch": 1221,
+      "page": [
+        "move",
+        "move",
+        "pickup"
+      ],
+      "zoneSendsDecimal": {
+        "114": 2,
+        "129": 1
+      },
+      "lastConfirmedDrop": {
+        "id": 3,
+        "kind": 0,
+        "item": 4367,
+        "count": 1,
+        "cell": [
+          183,
+          95
+        ],
+        "generation": 1
+      }
+    },
+    {
+      "window": [
+        "east-got4367",
+        "stored93"
+      ],
+      "epoch": 1221,
+      "page": [
+        "move"
+      ],
+      "zoneSendsDecimal": {
+        "131": 1
+      }
+    },
+    {
+      "window": [
+        "stored93",
+        "back247b"
+      ],
+      "epoch": 1221,
+      "page": [
+        "recall",
+        "recall"
+      ],
+      "zoneSendsDecimal": {
+        "140": 2
+      }
+    }
+  ],
+  "preExit": {
+    "epoch": 1221,
+    "map": "017",
+    "xp": "191014",
+    "gold": 51494261,
+    "level": 24,
+    "quests": {
+      "1": 2,
+      "2": 2,
+      "104": 2,
+      "138": 2,
+      "139": 1
+    },
+    "certificate": 4417
+  },
+  "close": {
+    "phase": "offline",
+    "epoch": 1222,
+    "world_present": false,
+    "pending_present": false,
+    "zone_connections": 0,
+    "closed": true
+  },
+  "save": {
+    "epoch": 1223,
+    "map": "017",
+    "xp": "191014",
+    "gold": 51494261,
+    "level": 24,
+    "quests": {
+      "1": 2,
+      "2": 2,
+      "104": 2,
+      "138": 2,
+      "139": 1
+    },
+    "certificate": 4417
+  },
+  "cell": [
+    184,
+    95
+  ],
+  "fullMatch": [
+    "player using last reported target",
+    "quests",
+    "inventory",
+    "skills",
+    "skill_points"
+  ],
+  "pets": {
+    "parsedMatchAll": 11,
+    "raw120Match": 9,
+    "rawDifferences": {
+      "1:1": {
+        "region": [
+          96,
+          99
+        ],
+        "before": "20415300",
+        "after": "00000000",
+        "sha256": [
+          "8a1af5b10a4a407519217df7a066374f5e9a25077c7a05dc6a758cddae7e37bc",
+          "893013efe64d043b8a1cb316bdd9ae8e991b2f546947c2d1bd2f1a453ea1375e"
+        ]
+      },
+      "1:7": {
+        "region": [
+          96,
+          99
+        ],
+        "before": "20415300",
+        "after": "00000000",
+        "sha256": [
+          "24accb91468fff97ff9bccc416f06850ae1b87ef91e81faf5b8f5b6a1aecf027",
+          "958ad9d98efeef47fab6ea157f6d75adb88e132415178b6265a090a4443de8ad"
+        ]
+      }
+    },
+    "otherDifferences": "session generation only"
+  },
+  "verifyClose": {
+    "phase": "offline",
+    "epoch": 1224,
+    "world_present": false,
+    "pending_present": false,
+    "zone_connections": 0,
+    "closed": true
+  }
+}
