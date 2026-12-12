@@ -1,0 +1,461 @@
+{
+  "scope": "槽0授权的口袋5穿脱复登与恢复。other 是本次操作前后辅助摘要，跨登录含计时和回复差异。",
+  "samples": {
+    "in": {
+      "epoch": 1165,
+      "map": "003",
+      "time": "2026-12-12 12:03:24",
+      "actor": "arlen1707",
+      "pet": {
+        "slot": 5,
+        "resource": 1318,
+        "level": 200,
+        "experience": "1965491745603608",
+        "variant": 0,
+        "equipment_slots": 3,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "stats": [
+          0,
+          229,
+          214,
+          244,
+          229,
+          42,
+          42,
+          135,
+          1079,
+          444,
+          30813,
+          239,
+          30813,
+          239
+        ]
+      },
+      "bag": {
+        "17": {
+          "slot": 17,
+          "item": 3709,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 36000,
+          "synergy": 0,
+          "synergy_level": 0
+        }
+      },
+      "firstFree": 25,
+      "ops": {},
+      "other": "2abb70eba8330ae8d694d5710a8ae9cf32232f55c01fc85aa4df177844b746d6",
+      "petRecord": "90b92baa677fca5ced134cee6a25c1eb1a2cfe961172f02dd5bb3314a6447f9a",
+      "pending": false
+    },
+    "on": {
+      "epoch": 1165,
+      "map": "003",
+      "time": "2026-12-12 12:03:45",
+      "actor": "arlen1707",
+      "pet": {
+        "slot": 5,
+        "resource": 1318,
+        "level": 200,
+        "experience": "1965491745603608",
+        "variant": 0,
+        "equipment_slots": 3,
+        "equipment_items": [
+          3709,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          36000,
+          0,
+          0
+        ],
+        "stats": [
+          0,
+          229,
+          214,
+          244,
+          229,
+          42,
+          42,
+          135,
+          1079,
+          444,
+          30813,
+          239,
+          30813,
+          239
+        ]
+      },
+      "bag": {},
+      "firstFree": 17,
+      "ops": {
+        "pet_equipment_operation": {
+          "kind": "pet_equipment",
+          "epoch": 1165,
+          "pocket_slot": 5,
+          "equipment_slot": 0,
+          "bag_slot": 17,
+          "status": "confirmed",
+          "inventory_observed": true,
+          "equipment_observed": true,
+          "stats_observed": true
+        }
+      },
+      "other": "2abb70eba8330ae8d694d5710a8ae9cf32232f55c01fc85aa4df177844b746d6",
+      "petRecord": "90b92baa677fca5ced134cee6a25c1eb1a2cfe961172f02dd5bb3314a6447f9a",
+      "pending": false
+    },
+    "close1": {
+      "epoch": 1166,
+      "phase": "offline",
+      "world_present": false,
+      "pending_present": false,
+      "zone_connections": 0,
+      "closed": true
+    },
+    "reopen": {
+      "epoch": 1167,
+      "map": "003",
+      "time": "2026-12-12 12:03:49",
+      "actor": "arlen1707",
+      "pet": {
+        "slot": 5,
+        "resource": 1318,
+        "level": 200,
+        "experience": "1965491745603608",
+        "variant": 0,
+        "equipment_slots": 3,
+        "equipment_items": [
+          3709,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          36000,
+          0,
+          0
+        ],
+        "stats": [
+          0,
+          229,
+          214,
+          244,
+          229,
+          42,
+          42,
+          135,
+          1079,
+          444,
+          30813,
+          239,
+          30813,
+          239
+        ]
+      },
+      "bag": {},
+      "firstFree": 17,
+      "ops": {
+        "pet_equipment_operation": {
+          "kind": "pet_equipment",
+          "epoch": 1165,
+          "pocket_slot": 5,
+          "equipment_slot": 0,
+          "bag_slot": 17,
+          "status": "confirmed",
+          "inventory_observed": true,
+          "equipment_observed": true,
+          "stats_observed": true,
+          "prior_session": true
+        }
+      },
+      "other": "4b98f6060e261d6f265e3d5a1677e9a0ece7c5707f90652a5d181c8fec9b1e0e",
+      "petRecord": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+      "pending": false
+    },
+    "off": {
+      "epoch": 1167,
+      "map": "003",
+      "time": "2026-12-12 12:04:24",
+      "actor": "arlen1707",
+      "pet": {
+        "slot": 5,
+        "resource": 1318,
+        "level": 200,
+        "experience": "1965491745603608",
+        "variant": 0,
+        "equipment_slots": 3,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "stats": [
+          0,
+          229,
+          214,
+          244,
+          229,
+          42,
+          42,
+          135,
+          1079,
+          444,
+          30813,
+          239,
+          30813,
+          239
+        ]
+      },
+      "bag": {
+        "17": {
+          "slot": 17,
+          "item": 3709,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 36000,
+          "synergy": 0,
+          "synergy_level": 0
+        }
+      },
+      "firstFree": 25,
+      "ops": {
+        "pet_unequip_operation": {
+          "kind": "pet_equipment_unequip",
+          "epoch": 1167,
+          "pocket_slot": 5,
+          "equipment_slot": 0,
+          "expected_bag_slot": 17,
+          "duration": 36000,
+          "status": "confirmed",
+          "inventory_observed": true,
+          "stats_before_observed": true,
+          "removal_observed": true,
+          "stats_after_observed": true
+        }
+      },
+      "other": "4b98f6060e261d6f265e3d5a1677e9a0ece7c5707f90652a5d181c8fec9b1e0e",
+      "petRecord": "7e978028fc32910362213179facb527b468ef03734048d28c8d61311d861f465",
+      "pending": false
+    },
+    "close2": {
+      "epoch": 1168,
+      "phase": "offline",
+      "world_present": false,
+      "pending_present": false,
+      "zone_connections": 0,
+      "closed": true
+    },
+    "final": {
+      "epoch": 1169,
+      "map": "003",
+      "time": "2026-12-12 12:04:38",
+      "actor": "arlen1707",
+      "pet": {
+        "slot": 5,
+        "resource": 1318,
+        "level": 200,
+        "experience": "1965491745603608",
+        "variant": 0,
+        "equipment_slots": 3,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "stats": [
+          0,
+          229,
+          214,
+          244,
+          229,
+          42,
+          42,
+          135,
+          1079,
+          444,
+          30813,
+          239,
+          30813,
+          239
+        ]
+      },
+      "bag": {
+        "17": {
+          "slot": 17,
+          "item": 3709,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 36000,
+          "synergy": 0,
+          "synergy_level": 0
+        }
+      },
+      "firstFree": 25,
+      "ops": {
+        "pet_unequip_operation": {
+          "kind": "pet_equipment_unequip",
+          "epoch": 1167,
+          "pocket_slot": 5,
+          "equipment_slot": 0,
+          "expected_bag_slot": 17,
+          "duration": 36000,
+          "status": "confirmed",
+          "inventory_observed": true,
+          "stats_before_observed": true,
+          "removal_observed": true,
+          "stats_after_observed": true,
+          "prior_session": true
+        }
+      },
+      "other": "c070df4589f2b62ad6d6ed9f7bbb56b7e92c4d6d0d170faca48c65478c899041",
+      "petRecord": "90b92baa677fca5ced134cee6a25c1eb1a2cfe961172f02dd5bb3314a6447f9a",
+      "pending": false
+    },
+    "close3": {
+      "epoch": 1170,
+      "phase": "offline",
+      "world_present": false,
+      "pending_present": false,
+      "zone_connections": 0,
+      "closed": true
+    }
+  },
+  "normalPage": [
+    [
+      2473895.424,
+      "login"
+    ],
+    [
+      2473896.259,
+      "select"
+    ],
+    [
+      2473918.572,
+      "equip"
+    ],
+    [
+      2473919.6,
+      "logout"
+    ],
+    [
+      2473921.01,
+      "login"
+    ],
+    [
+      2473921.344,
+      "select"
+    ],
+    [
+      2473957.836,
+      "unequip"
+    ],
+    [
+      2473958.913,
+      "logout"
+    ],
+    [
+      2473969.775,
+      "login"
+    ],
+    [
+      2473970.108,
+      "select"
+    ],
+    [
+      2473972.513,
+      "logout"
+    ]
+  ],
+  "nonTargetComparisonAgainst1165": {
+    "1167": {
+      "nonTarget68ExceptDuration": true,
+      "nonTarget67ExceptDurationAndHPMP": true,
+      "durationDeltas": [
+        -26,
+        -26,
+        -26,
+        -26,
+        -26,
+        -26,
+        -24,
+        -24,
+        -24,
+        -24,
+        -24,
+        -24
+      ],
+      "changedVitalDeltas": [
+        [
+          80,
+          0
+        ]
+      ]
+    },
+    "1169": {
+      "nonTarget68ExceptDuration": true,
+      "nonTarget67ExceptDurationAndHPMP": true,
+      "durationDeltas": [
+        -75,
+        -75,
+        -75,
+        -75,
+        -75,
+        -75,
+        -61,
+        -61,
+        -61,
+        -61,
+        -61,
+        -61
+      ],
+      "changedVitalDeltas": [
+        [
+          210,
+          0
+        ]
+      ]
+    }
+  },
+  "rx": [
+    [
+      1165,
+      [
+        "851100",
+        "4e05007d0ea08c0000",
+        "bc0f0000e500d600f400e5002a002a0087003704bc015d78ef005d78ef0000"
+      ]
+    ],
+    [
+      1167,
+      [
+        "8511017d0e01000000a08c00000000",
+        "bc0f0000e500d600f400e5002a002a0087003704bc015d78ef005d78ef0000",
+        "4c01050000",
+        "bc0f0000e500d600f400e5002a002a0087003704bc015d78ef005d78ef0000"
+      ]
+    ]
+  ]
+}
