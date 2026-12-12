@@ -1,0 +1,912 @@
+{
+  "scope": "Ordinary Chrome UI, one character selection. Counts are page requests only, including resync where shown. Local UI interactions do not count as requests.",
+  "fromLocal": "2026-12-12 17:00:45",
+  "toLocal": "2026-12-12 18:37:58",
+  "firstEpoch": 1226,
+  "lastEpoch": 1286,
+  "secondsBetweenFirstLastRequest": 5799.506,
+  "requests": {
+    "pets/summon": 9,
+    "skill/fireball": 5,
+    "inventory/use-stat": 4,
+    "move": 906,
+    "core/pickup": 6,
+    "pickup": 25,
+    "shop/open": 5,
+    "shop/close": 5,
+    "attack": 81,
+    "stop": 1,
+    "resync": 25,
+    "npc/open": 9,
+    "quests/action": 5,
+    "npc/close": 9,
+    "shop/buy": 5,
+    "pets/recall": 9,
+    "pets/revive/scroll": 2,
+    "shop/sell/open": 1,
+    "shop/sell/one": 1,
+    "shop/sell/close": 1,
+    "pets/move": 1,
+    "skill/pet-positive": 2,
+    "teleporter": 1,
+    "pets/synthesis/open": 1,
+    "pets/synthesis/close": 1,
+    "storage/open": 2,
+    "storage/close": 1,
+    "equipment/unequip": 1,
+    "equipment/equip": 1,
+    "move-actor": 1,
+    "npc/select": 4,
+    "inventory/use-return-scroll": 2,
+    "fault": 1
+  },
+  "sampledPageErrors": 0,
+  "longestGapsSecondsWithPageActionsAndOffset": [
+    [
+      148.394,
+      "core/pickup",
+      "attack",
+      3903.328
+    ],
+    [
+      124.892,
+      "move",
+      "move",
+      3060.39
+    ],
+    [
+      88.876,
+      "core/pickup",
+      "move",
+      820.599
+    ],
+    [
+      72.28,
+      "quests/action",
+      "npc/close",
+      3353.051
+    ],
+    [
+      68.952,
+      "storage/close",
+      "equipment/unequip",
+      4987.835
+    ]
+  ],
+  "fiveMinuteWindows": [
+    {
+      "minute": 0,
+      "requests": {
+        "core/pickup": 1,
+        "inventory/use-stat": 1,
+        "move": 46,
+        "pets/summon": 3,
+        "pickup": 2,
+        "shop/close": 1,
+        "shop/open": 1,
+        "skill/fireball": 2
+      },
+      "samples": 26,
+      "maps": [
+        "017",
+        "059"
+      ],
+      "xp": "191414"
+    },
+    {
+      "minute": 5,
+      "requests": {
+        "attack": 8,
+        "core/pickup": 1,
+        "move": 58,
+        "pickup": 2,
+        "resync": 2,
+        "stop": 1
+      },
+      "samples": 36,
+      "maps": [
+        "059",
+        "023",
+        "014"
+      ],
+      "xp": "192714"
+    },
+    {
+      "minute": 10,
+      "requests": {
+        "attack": 4,
+        "core/pickup": 1,
+        "move": 39,
+        "npc/close": 1,
+        "npc/open": 1,
+        "quests/action": 1,
+        "resync": 1
+      },
+      "samples": 20,
+      "maps": [
+        "014"
+      ],
+      "xp": "197014"
+    },
+    {
+      "minute": 15,
+      "requests": {
+        "attack": 8,
+        "core/pickup": 1,
+        "move": 59,
+        "npc/close": 1,
+        "npc/open": 1,
+        "pickup": 1,
+        "quests/action": 1,
+        "resync": 2
+      },
+      "samples": 28,
+      "maps": [
+        "014",
+        "025"
+      ],
+      "xp": "213314"
+    },
+    {
+      "minute": 20,
+      "requests": {
+        "attack": 12,
+        "inventory/use-stat": 1,
+        "move": 24,
+        "pickup": 5,
+        "resync": 3
+      },
+      "samples": 22,
+      "maps": [
+        "025",
+        "063"
+      ],
+      "xp": "231314"
+    },
+    {
+      "minute": 25,
+      "requests": {
+        "move": 37,
+        "pets/recall": 3,
+        "pets/revive/scroll": 1,
+        "pets/summon": 3,
+        "shop/buy": 1,
+        "shop/close": 1,
+        "shop/open": 1
+      },
+      "samples": 23,
+      "maps": [
+        "063",
+        "002"
+      ],
+      "xp": "231314"
+    },
+    {
+      "minute": 30,
+      "requests": {
+        "attack": 8,
+        "core/pickup": 1,
+        "move": 26,
+        "npc/close": 1,
+        "npc/open": 2,
+        "pickup": 3,
+        "quests/action": 1,
+        "resync": 2,
+        "skill/fireball": 1
+      },
+      "samples": 24,
+      "maps": [
+        "002"
+      ],
+      "xp": "251114"
+    },
+    {
+      "minute": 35,
+      "requests": {
+        "attack": 8,
+        "move": 53,
+        "npc/close": 1,
+        "pickup": 1,
+        "quests/action": 1,
+        "resync": 1
+      },
+      "samples": 24,
+      "maps": [
+        "002",
+        "063",
+        "025"
+      ],
+      "xp": "257114"
+    },
+    {
+      "minute": 40,
+      "requests": {
+        "attack": 12,
+        "inventory/use-stat": 1,
+        "move": 18,
+        "pickup": 4,
+        "resync": 4,
+        "skill/fireball": 1
+      },
+      "samples": 24,
+      "maps": [
+        "025"
+      ],
+      "xp": "289514"
+    },
+    {
+      "minute": 45,
+      "requests": {
+        "attack": 8,
+        "move": 53,
+        "pickup": 2,
+        "resync": 2
+      },
+      "samples": 21,
+      "maps": [
+        "025",
+        "014"
+      ],
+      "xp": "301514"
+    },
+    {
+      "minute": 50,
+      "requests": {
+        "move": 85
+      },
+      "samples": 24,
+      "maps": [
+        "023",
+        "006",
+        "003",
+        "057"
+      ],
+      "xp": "301514"
+    },
+    {
+      "minute": 55,
+      "requests": {
+        "move": 11,
+        "npc/close": 1,
+        "npc/open": 1,
+        "pets/move": 1,
+        "pets/recall": 3,
+        "quests/action": 1,
+        "shop/buy": 2,
+        "shop/close": 1,
+        "shop/open": 1,
+        "shop/sell/close": 1,
+        "shop/sell/one": 1,
+        "shop/sell/open": 1
+      },
+      "samples": 16,
+      "maps": [
+        "057"
+      ],
+      "xp": "301514"
+    },
+    {
+      "minute": 60,
+      "requests": {
+        "attack": 4,
+        "move": 68,
+        "pets/revive/scroll": 1,
+        "pets/summon": 3,
+        "pickup": 1,
+        "resync": 1,
+        "skill/pet-positive": 1
+      },
+      "samples": 27,
+      "maps": [
+        "057",
+        "003",
+        "006",
+        "002"
+      ],
+      "xp": "308714"
+    },
+    {
+      "minute": 65,
+      "requests": {
+        "attack": 4,
+        "core/pickup": 1,
+        "move": 32,
+        "pickup": 1,
+        "resync": 1,
+        "skill/pet-positive": 1
+      },
+      "samples": 23,
+      "maps": [
+        "002",
+        "006"
+      ],
+      "xp": "315914"
+    },
+    {
+      "minute": 70,
+      "requests": {
+        "attack": 4,
+        "move": 94,
+        "pickup": 1,
+        "resync": 1,
+        "shop/buy": 1,
+        "shop/close": 1,
+        "shop/open": 1
+      },
+      "samples": 33,
+      "maps": [
+        "006",
+        "023",
+        "059"
+      ],
+      "xp": "316814"
+    },
+    {
+      "minute": 75,
+      "requests": {
+        "move": 81,
+        "npc/close": 2,
+        "npc/open": 2,
+        "pets/recall": 3,
+        "teleporter": 1
+      },
+      "samples": 32,
+      "maps": [
+        "017",
+        "003",
+        "057"
+      ],
+      "xp": "316814"
+    },
+    {
+      "minute": 80,
+      "requests": {
+        "equipment/equip": 1,
+        "equipment/unequip": 1,
+        "move": 12,
+        "npc/close": 1,
+        "pets/synthesis/close": 1,
+        "pets/synthesis/open": 1,
+        "resync": 1,
+        "storage/close": 1,
+        "storage/open": 2
+      },
+      "samples": 18,
+      "maps": [
+        "057"
+      ],
+      "xp": "316814"
+    },
+    {
+      "minute": 85,
+      "requests": {
+        "attack": 1,
+        "inventory/use-stat": 1,
+        "move": 58,
+        "move-actor": 1,
+        "npc/close": 1,
+        "npc/open": 1,
+        "npc/select": 3,
+        "pickup": 2,
+        "resync": 2,
+        "skill/fireball": 1
+      },
+      "samples": 31,
+      "maps": [
+        "057",
+        "003",
+        "006"
+      ],
+      "xp": "318514"
+    },
+    {
+      "minute": 90,
+      "requests": {
+        "inventory/use-return-scroll": 1,
+        "move": 46,
+        "npc/open": 1,
+        "npc/select": 1,
+        "resync": 1,
+        "shop/buy": 1,
+        "shop/close": 1,
+        "shop/open": 1
+      },
+      "samples": 38,
+      "maps": [
+        "006",
+        "057",
+        "111",
+        "112",
+        "113"
+      ],
+      "xp": "318514"
+    },
+    {
+      "minute": 95,
+      "requests": {
+        "fault": 1,
+        "inventory/use-return-scroll": 1,
+        "move": 6,
+        "resync": 1
+      },
+      "samples": 15,
+      "maps": [
+        "111",
+        "057"
+      ],
+      "xp": "318514"
+    }
+  ],
+  "frame120Fields": [
+    "medianMs",
+    "p95Ms",
+    "maxMs",
+    "totalMs",
+    "DOMElements",
+    "usedJSHeapBytesEstimate"
+  ],
+  "samples": [
+    {
+      "tag": "east03",
+      "map": "017",
+      "epoch": 1226,
+      "seconds": 43.06,
+      "frame120": [
+        16.7,
+        18.8,
+        23.3,
+        1991,
+        2010,
+        480837249
+      ]
+    },
+    {
+      "tag": "03-migrita",
+      "map": "059",
+      "epoch": 1227,
+      "seconds": 161.06,
+      "frame120": [
+        16.7,
+        18,
+        18.9,
+        1990.3,
+        2006,
+        482406383
+      ]
+    },
+    {
+      "tag": "03-grass",
+      "map": "023",
+      "epoch": 1229,
+      "seconds": 479.98,
+      "frame120": [
+        16.7,
+        17.6,
+        20.1,
+        1992,
+        2019,
+        318786185
+      ]
+    },
+    {
+      "tag": "03-wetland",
+      "map": "014",
+      "epoch": 1231,
+      "seconds": 770.5,
+      "frame120": [
+        16.7,
+        19.7,
+        20.4,
+        1992.8,
+        2048,
+        311571565
+      ]
+    },
+    {
+      "tag": "03-ling",
+      "map": "014",
+      "epoch": 1234,
+      "seconds": 1077.09,
+      "frame120": [
+        16.8,
+        19.7,
+        21.1,
+        1991.9,
+        2048,
+        284483544
+      ]
+    },
+    {
+      "tag": "03-piskro",
+      "map": "025",
+      "epoch": 1235,
+      "seconds": 1132.53,
+      "frame120": [
+        16.7,
+        20,
+        25.9,
+        1989.4,
+        2052,
+        345469818
+      ]
+    },
+    {
+      "tag": "03-box04",
+      "map": "025",
+      "epoch": 1239,
+      "seconds": 1471.75,
+      "frame120": [
+        16.7,
+        18.9,
+        22.9,
+        1985,
+        2072,
+        307415387
+      ]
+    },
+    {
+      "tag": "03-hell-entry",
+      "map": "063",
+      "epoch": 1240,
+      "seconds": 1509.63,
+      "frame120": [
+        16.7,
+        19,
+        21.8,
+        1987.8,
+        2062,
+        292999423
+      ]
+    },
+    {
+      "tag": "03-after-reload",
+      "map": "063",
+      "epoch": 1240,
+      "seconds": 1613.59,
+      "frame120": [
+        16.8,
+        20.7,
+        22.6,
+        1988.5,
+        2064,
+        778943625
+      ]
+    },
+    {
+      "tag": "03-map002",
+      "map": "002",
+      "epoch": 1241,
+      "seconds": 1775.82,
+      "frame120": [
+        16.7,
+        17.9,
+        21.6,
+        1994.8,
+        2081,
+        531108277
+      ]
+    },
+    {
+      "tag": "03-hell-return",
+      "map": "063",
+      "epoch": 1244,
+      "seconds": 2175.51,
+      "frame120": [
+        16.7,
+        18.3,
+        18.8,
+        1987,
+        2087,
+        321416336
+      ]
+    },
+    {
+      "tag": "03-box07",
+      "map": "025",
+      "epoch": 1248,
+      "seconds": 2526.31,
+      "frame120": [
+        16.7,
+        20,
+        21.2,
+        2000.1,
+        2099,
+        309563885
+      ]
+    },
+    {
+      "tag": "03-south",
+      "map": "025",
+      "epoch": 1249,
+      "seconds": 2653.42,
+      "frame120": [
+        16.7,
+        17.8,
+        28.4,
+        1996.7,
+        2106,
+        315629468
+      ]
+    },
+    {
+      "tag": "03-full-hd",
+      "map": "025",
+      "epoch": 1250,
+      "seconds": 2715.45,
+      "frame120": [
+        16.7,
+        18.7,
+        22.5,
+        1993.4,
+        2105,
+        295118894
+      ]
+    },
+    {
+      "tag": "03-wet-return",
+      "map": "014",
+      "epoch": 1254,
+      "seconds": 2956.94,
+      "frame120": [
+        16.7,
+        20.9,
+        23.3,
+        1987.1,
+        2102,
+        344972376
+      ]
+    },
+    {
+      "tag": "03-townfps",
+      "map": "057",
+      "epoch": 1258,
+      "seconds": 3284.11,
+      "frame120": [
+        16.7,
+        20.1,
+        20.8,
+        2000.8,
+        2101,
+        330466428
+      ]
+    },
+    {
+      "tag": "03-restock",
+      "map": "057",
+      "epoch": 1258,
+      "seconds": 3526.97,
+      "frame120": [
+        16.6,
+        20.7,
+        22.6,
+        1989.8,
+        2141,
+        503360993
+      ]
+    },
+    {
+      "tag": "03-coast",
+      "map": "006",
+      "epoch": 1261,
+      "seconds": 3694.57,
+      "frame120": [
+        16.7,
+        17,
+        17.5,
+        1988.3,
+        2111,
+        615459643
+      ]
+    },
+    {
+      "tag": "03-whale-skill",
+      "map": "002",
+      "epoch": 1263,
+      "seconds": 3907.41,
+      "frame120": [
+        16.7,
+        20.6,
+        26.5,
+        1990.4,
+        2117,
+        352786885
+      ]
+    },
+    {
+      "tag": "03-after-level",
+      "map": "002",
+      "epoch": 1264,
+      "seconds": 4096.57,
+      "frame120": [
+        16.7,
+        20.2,
+        27.1,
+        2002.6,
+        2119,
+        363437272
+      ]
+    },
+    {
+      "tag": "03-023again",
+      "map": "023",
+      "epoch": 1266,
+      "seconds": 4217.59,
+      "frame120": [
+        16.7,
+        17,
+        23.1,
+        1999.4,
+        2112,
+        374123803
+      ]
+    },
+    {
+      "tag": "03-merchant59",
+      "map": "059",
+      "epoch": 1268,
+      "seconds": 4431.89,
+      "frame120": [
+        16.8,
+        19.1,
+        21.6,
+        1999.3,
+        2109,
+        391562298
+      ]
+    },
+    {
+      "tag": "03-017again",
+      "map": "017",
+      "epoch": 1269,
+      "seconds": 4549.14,
+      "frame120": [
+        16.6,
+        18.1,
+        22.2,
+        1985.2,
+        2111,
+        369444510
+      ]
+    },
+    {
+      "tag": "03-003again",
+      "map": "003",
+      "epoch": 1270,
+      "seconds": 4654.94,
+      "frame120": [
+        16.7,
+        20.5,
+        27.6,
+        1997.9,
+        2116,
+        377472956
+      ]
+    },
+    {
+      "tag": "03-057again",
+      "map": "057",
+      "epoch": 1271,
+      "seconds": 4715.2,
+      "frame120": [
+        16.8,
+        19.9,
+        22.5,
+        1991.3,
+        2122,
+        398000555
+      ]
+    },
+    {
+      "tag": "03-warehouse",
+      "map": "057",
+      "epoch": 1272,
+      "seconds": 4978.79,
+      "frame120": [
+        16.7,
+        17.2,
+        17.5,
+        1989.5,
+        2132,
+        354370765
+      ]
+    },
+    {
+      "tag": "03-gear-057",
+      "map": "057",
+      "epoch": 1272,
+      "seconds": 5127.69,
+      "frame120": [
+        16.7,
+        17.9,
+        18,
+        1989.3,
+        2159,
+        382728497
+      ]
+    },
+    {
+      "tag": "03-last-west",
+      "map": "006",
+      "epoch": 1274,
+      "seconds": 5288.3,
+      "frame120": [
+        16.6,
+        17.3,
+        17.7,
+        2000.1,
+        2127,
+        384745781
+      ]
+    },
+    {
+      "tag": "03-late-coast",
+      "map": "006",
+      "epoch": 1276,
+      "seconds": 5395.8,
+      "frame120": [
+        16.7,
+        17.8,
+        25.1,
+        2000.9,
+        2146,
+        387817425
+      ]
+    },
+    {
+      "tag": "03-111",
+      "map": "111",
+      "epoch": 1279,
+      "seconds": 5545.34,
+      "frame120": [
+        16.7,
+        17.3,
+        18.8,
+        1991.8,
+        2132,
+        357851524
+      ]
+    },
+    {
+      "tag": "03-forest113",
+      "map": "113",
+      "epoch": 1282,
+      "seconds": 5663.74,
+      "frame120": [
+        16.7,
+        17,
+        18.5,
+        1998.6,
+        2136,
+        356339229
+      ]
+    },
+    {
+      "tag": "03-after-snow",
+      "map": "057",
+      "epoch": 1284,
+      "seconds": 5738.47,
+      "frame120": [
+        16.7,
+        17.9,
+        18.5,
+        1996.1,
+        2156,
+        384481208
+      ]
+    },
+    {
+      "tag": "03-reconnected",
+      "map": "057",
+      "epoch": 1285,
+      "seconds": 5784.28,
+      "frame120": [
+        16.7,
+        17,
+        17.3,
+        1996.9,
+        2156,
+        369845550
+      ]
+    }
+  ]
+}
