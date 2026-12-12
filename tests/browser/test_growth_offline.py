@@ -108,7 +108,9 @@ def scenarios(page, out, report):
     page.keyboard.press('y')
     assert role.is_hidden()
     check('document.activeElement===document.querySelector(\'[data-panel-target="role-panel"]\')')
-    page.locator('#pets-attack').focus()
+    # The legacy pet checkbox is hidden when the party selector is mounted.
+    page.locator('#bgm-enabled').focus()
+    check('document.activeElement.id==="bgm-enabled"')
     page.keyboard.press('y')
     assert role.is_hidden()
     toolbar.focus()

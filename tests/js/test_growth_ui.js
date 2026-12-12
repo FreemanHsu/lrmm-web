@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const copy=x=>JSON.parse(JSON.stringify(x));
 const fields=['power','quick','accuracy','luck'];
 const combatFields=['role-attack','role-hit-rate','role-evasion'];
-const ids=['role-panel','role-name','role-level','role-vitals','role-free-points',...combatFields,...fields.map(x=>'role-'+x),...fields.map(x=>'growth-'+x),'growth-preview','growth-confirm','growth-cancel','growth-status'];
+const ids=['role-experience','role-panel','role-name','role-level','role-vitals','role-free-points',...combatFields,...fields.map(x=>'role-'+x),...fields.map(x=>'growth-'+x),'growth-preview','growth-confirm','growth-cancel','growth-status'];
 class Element{constructor(){this.textContent='';this.disabled=false}set innerHTML(_){throw Error('Unsafe HTML')}}
 const state=()=>({epoch:3,last_event_id:5,ready:true,metrics:[{server_tick:0,received_ms:0,rtt_ms:0}],latest:[],world:{map:'057',player:{name:'<角色>',entity_id:22,level:7,free_points:3,hp:16,max_hp:19,stats:[99,12,23,34,45,6,7,8,9,10,16,11,19,21]},inventory:{pocket:{},equipment:{}},pets_snapshot_complete:true,skills_snapshot_complete:true},growth_operation:null,growth_operations:[]});
 const receipt=(body,status='pending')=>({kind:'allocate_stat',...copy(body),status,observed:status==='confirmed'?{stats:[99,82,23,34,45,6,7,8,9,10,16,11,29,21],free_points:body.expected.free_points-1,budget:0}:null});
@@ -25,6 +25,22 @@ test('browser and CommonJS exports, original labels and actual four fields',()=>
  assert.equal(typeof require('../../web/growth-ui.js'),'function');
  const x=setup();assert.equal(x.node('role-name').textContent,'<角色>');assert.equal(x.node('role-level').textContent,'7');assert.equal(x.node('role-free-points').textContent,'3');assert.equal(x.node('role-vitals').textContent,'HP 16/19 · MP 11/21');
  for(const [i,label] of ['力量','敏捷','准确','幸运'].entries()){assert.equal(x.node('growth-'+fields[i]).textContent,label+' +1');assert.equal(x.node('role-'+fields[i]).textContent,String(state().world.player.stats[i+1]))}
+});
+test('exact experience remaining and safe intermediate level updates',()=>{
+ const x=setup(),p=x.ui.world.player,read=()=>x.node('role-experience').textContent;
+ assert.equal(read(),'经验待同步');
+ Object.assign(p,{experience:'9007199254740993',base_experience:'9007199254740900',next_experience:'9007199254740996'});
+ x.ui.paint();assert.equal(read(),'累计经验 9007199254740993 · 距离升级还需 3');
+ p.experience=p.next_experience;x.ui.paint();assert.match(read(),/等待等级同步/);
+ p.experience='18446744073709551616';x.ui.paint();assert.equal(read(),'经验待同步');
+ x.ui.clear();assert.equal(read(),'经验待同步');
+});
+test('confirmed deltas use exact receipt pair, never preview or later projections',async()=>{
+ const x=setup();x.choose();const submit=x.ui.confirm(),call=x.calls[0],status=()=>x.node('growth-status').textContent;
+ x.event(receipt(call.body));assert.doesNotMatch(status(),/→/);
+ x.event(receipt(call.body,'confirmed'));call.resolve();await submit;
+ assert.match(status(),/力量 12 → 82 · 攻击力 16~17 → 44~45 · HP 上限 19 → 29/);
+ const old=status();x.ui.world.player.stats[1]=88;x.ui.paint();assert.equal(status(),old);
 });
 test('original combat totals use authoritative stats, native integer rounding and no percent suffix',()=>{
  const cases=[

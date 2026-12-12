@@ -106,3 +106,14 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
  .hud{font-size:10px;max-width:calc(100% - 12px);padding:4px;top:5px;left:5px}
  .panel-fold{float:none;margin:0 0 8px}
 }
+
+#role-panel{font-variant-numeric:tabular-nums}
+#role-panel .controls,#role-panel p{margin:8px 0}
+.role-summary,.role-attributes>div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.role-summary{clear:both;color:#b8d9d5}
+.role-attributes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:6px;margin:12px 0}
+.role-attributes>div{background:#12292e;border-radius:6px;padding:6px 10px}
+.role-attributes strong,.role-points{color:#ffdfa2}
+.role-attributes button{padding:5px 9px}
+#growth-confirm:enabled,.role-attributes button:enabled:hover{background:#236453;border-color:#6baa87}
+#growth-status{color:#a7dfbc}

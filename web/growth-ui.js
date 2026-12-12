@@ -12,6 +12,27 @@ const expected=x=>exact(x,['level','free_points','stats'])&&integer(x.level,6553
 const requestId=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(x);
 const labels={pending:'已提交，等待服务器确认；发送后不能撤销。',confirmed:'服务器已确认消耗 1 自由属性点，实际属性以同步数值为准。',unconfirmed:'结果未确认，请同步当前连接核对；不会自动重发。',conflict:'状态变化使结果无法确认，请同步当前连接核对；不会自动重发。'};
 const unsettled=op=>op&&['pending','unconfirmed','conflict'].includes(op.status);
+// T821 display totals. Keep receipt comparisons independent of later world changes.
+function combatStats(s){
+ const base=Math.floor((2*s[1]+Math.floor(s[3]/2))/5);
+ return [`${s[7]+base}~${s[8]+base}`,String(s[5]+s[3]),String(s[6]+s[2])];
+}
+function changes(op){
+ if(op.status!=='confirmed'||op.prior_session)return '';
+ const values=s=>[...s.slice(1,5),...combatStats(s),s[12],s[13]];
+ const before=values(op.expected.stats),after=values(op.observed.stats);
+ const names=[...Object.values(fields).map(([,label])=>label),'攻击力','命中率','回避率','HP 上限','MP 上限'];
+ return names.flatMap((name,i)=>before[i]===after[i]?[]:[`${name} ${before[i]} → ${after[i]}`]).join(' · ');
+}
+function experienceText(p){
+ const u64=x=>typeof x==='string'&&/^(0|[1-9]\d{0,19})$/.test(x)&&BigInt(x)<=18446744073709551615n;
+ if(!u64(p?.experience))return '经验待同步';
+ const text='累计经验 '+p.experience;
+ if(!u64(p.base_experience)||!u64(p.next_experience))return text;
+ const [xp,base,next]=[p.experience,p.base_experience,p.next_experience].map(BigInt);
+ if(xp<base||xp>=next)return text+' · 等待等级同步';
+ return text+' · 距离升级还需 '+(next-xp);
+}
 class GrowthUI {
  constructor(view){
   this.v=view;this.$=id=>document.getElementById(id);this.serial=0;this.eventId=0;
@@ -117,7 +138,7 @@ class GrowthUI {
  }
  operationText(){
   const describe=op=>`${fields[op.attribute][1]}单点分配：${labels[op.status]}`;
-  if(this.operation)return describe(this.operation);
+  if(this.operation)return [describe(this.operation),changes(this.operation)].filter(Boolean).join(' ');
   if(this.request)return '加点操作等待服务器结果；收起角色面板不会撤销操作。';
   return this.previousOperation?'上次操作记录：'+describe(this.previousOperation)+' 此记录不确认当前操作。':'';
  }
@@ -128,11 +149,9 @@ class GrowthUI {
   this.$('role-level').textContent=known(p?.level);
   this.$('role-free-points').textContent=known(p?.free_points);
   this.$('role-vitals').textContent=valid?`HP ${p.stats[10]}/${p.stats[12]} · MP ${p.stats[11]}/${p.stats[13]}`:'HP 待同步 · MP 待同步';
-  // Original Y-panel display only (T821): never write these totals into player.stats.
-  const attackBase=valid?Math.floor((2*p.stats[1]+Math.floor(p.stats[3]/2))/5):0;
-  this.$('role-attack').textContent=valid?`${p.stats[7]+attackBase}~${p.stats[8]+attackBase}`:'待同步';
-  this.$('role-hit-rate').textContent=valid?String(p.stats[5]+p.stats[3]):'待同步';
-  this.$('role-evasion').textContent=valid?String(p.stats[6]+p.stats[2]):'待同步';
+  this.$('role-experience').textContent=experienceText(p);
+  const totals=valid?combatStats(p.stats):[];
+  ['attack','hit-rate','evasion'].forEach((name,i)=>this.$('role-'+name).textContent=totals[i]??'待同步');
   const gate=this.gate(),confirmGate=this.gate(true);
   for(const [attribute,[index,label]] of Object.entries(fields)){
    this.$('role-'+attribute).textContent=valid?String(p.stats[index]):'待同步';
