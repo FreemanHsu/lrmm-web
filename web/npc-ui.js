@@ -91,6 +91,25 @@ class NpcUI {
   const hit=Object.values(this.world.entities).filter(e=>e.kind===5).map(n=>({n,p:WorldNavigation.gridToWorld(...n.cell)})).find(({p})=>Math.abs(p.x-x)<30&&y>p.y-70&&y<p.y+15);
   if(!hit)return false;this.selected=hit.n.key;this.status('已选择NPC；靠近后点击“对话”。');this.paint();return true;
  }
+ // Use the speaker in the received dialog. Changing the nearby list
+ // does not relabel an earlier reply or authorize a service.
+ paintSpeaker(dialog){
+  const id=dialog?.resource;
+  if(this.speaker===id)return;
+  this.speaker=id;
+  const pack=root.NPC_ASSETS?.['npc:'+id],box=this.$('npc-speaker');
+  const step=pack?.clips?.['0:0']?.steps?.[0],f=pack?.textures?.[step?.texture];
+  const valid=Number.isSafeInteger(id)&&id>0&&pack?.resource===id&&pack.atlas==='npc/'+id+'.png'&&
+   f&&[f.sx,f.sy,f.w,f.h].every(v=>Number.isSafeInteger(v)&&v>=0)&&f.w>0&&f.h>0;
+  box.hidden=!valid;
+  const portrait=this.$('npc-figure');
+  this.$('npc-name').textContent=valid?pack.name:'';
+  if(!valid){portrait.style.backgroundImage='';return}
+  portrait.style.width=f.w+'px';portrait.style.height=f.h+'px';
+  portrait.style.backgroundImage='url("'+pack.atlas+'")';
+  portrait.style.backgroundPosition=(-f.sx)+'px '+(-f.sy)+'px';
+  portrait.style.zoom=String(Math.min(1,98/f.w,112/f.h));
+ }
  paint(){
   const $=this.$,ready=!!this.world&&this.v.live.ready,d=this.flow.dialog,pending=this.flow.pending;
   const npcs=Object.values(this.world?.entities||{}).filter(e=>e.kind===5).sort((a,b)=>a.id-b.id);
@@ -106,6 +125,7 @@ class NpcUI {
   $('npc-list').disabled=!ready||this.busy||!!pending;
   $('npc-coverage').textContent=treeStage?'当前阶段请在任务面板预览“向神树询问后续”，确认前不会提交。':npc&&!canOpen?'此NPC服务尚未接入。':'当前开放已确认的对话；未完成核验的选项暂不可选。';
   $('npc-dialog').hidden=!d&&!pending;
+  this.paintSpeaker(d);
   paintText($('npc-text'),d?d.text:(pending?.closed?'对话窗口已关闭，等待旧回复结束。':pending?'正在等待服务器…':''),d?.text_encoding_valid);
   $('npc-close').disabled=!ready||this.busy||!(d||pending)||!!pending?.closed;
   const options=(d?.options||[]).map(option=>{

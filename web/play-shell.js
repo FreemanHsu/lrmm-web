@@ -125,6 +125,10 @@
   let hidden=$(child).hidden;
   new MutationObserver(()=>{
    const next=$(child).hidden;
+   if(child==='npc-dialog'&&hidden!==next&&$('npc-routes')){
+    $('npc-routes').open=next;
+    if(!next)$('npc-panel').scrollTop=0;
+   }
    if(hidden&&!next)show(parent,true);
    hidden=next;
   }).observe($(child),{attributes:true,attributeFilter:['hidden']});
@@ -141,7 +145,7 @@
   const control=$('daily-route-stop'),panel=$('npc-panel');
   let timer;
   details.onclick=()=>{
-   show('npc-panel',true);panel.scrollTop=0;
+   $('npc-routes').open=true;show('npc-panel',true);panel.scrollTop=0;
    if(control.disabled)walk.hidden=true;
   };
   stop.onclick=()=>{if(!control.disabled)control.click()};
@@ -187,7 +191,7 @@
     button.onclick=()=>{
      if(signature!==next||button.disabled)return;
      if(!select.disabled&&$('quest-action-preview').hidden)show('quest-panel',false);
-     show('npc-panel',true);$('npc-panel').scrollTop=0;
+     $('npc-routes').open=true;show('npc-panel',true);$('npc-panel').scrollTop=0;
      // Never cancel a walk, start moving or open a dialogue here.
      if(select.disabled)return;
      select.value=row.destination;select.dispatchEvent(new Event('change'));

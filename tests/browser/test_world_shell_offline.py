@@ -249,6 +249,25 @@ def check(page, results, baseline):
         assert panel.evaluate('el=>el.scrollWidth<=el.clientWidth+1'),panel_id
         if panel_id=='npc-panel':
             page.screenshot(path=OUT/'npc.png')
+            page.evaluate("""()=>{
+              const opt={id:999,text:'未核验分支',text_encoding_valid:true};
+              window.__speakerTest=npcUI.flow;
+              npcUI.flow={dialog:{npc:1,resource:263,revision:2,request_id:'offline',text_encoding_valid:true,
+                text:'合成对话@去飞天猪附近找一找。@'+('离线长文本测试。'.repeat(80)),options:Array(10).fill(opt)}};
+              npcUI.paint();
+            }""")
+            assert page.locator('#npc-name').inner_text()=='埃克特'
+            assert not page.locator('#npc-routes').evaluate('n=>n.open')
+            assert page.locator('#npc-options button:disabled').count()==10
+            assert page.locator('#npc-figure').evaluate("n=>getComputedStyle(n).backgroundImage.includes('npc/263.png')")
+            assert page.evaluate("""()=>['npc-text','npc-options'].every(id=>{
+               const n=document.getElementById(id);return n.scrollHeight>n.clientHeight
+            })""")
+            assert panel.evaluate("""p=>document.getElementById('npc-close').getBoundingClientRect().bottom<=p.getBoundingClientRect().bottom""")
+            page.screenshot(path=OUT/'npc-dialog.png')
+            page.evaluate('npcUI.flow=window.__speakerTest;npcUI.paint()')
+            assert page.locator('#npc-speaker').is_hidden()
+            assert page.locator('#npc-routes').evaluate('n=>n.open')
         panel.locator('.panel-fold').click()
         assert panel.is_hidden(),panel_id
     page.set_viewport_size(dict(width=1440,height=900))

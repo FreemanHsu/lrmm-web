@@ -268,3 +268,18 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
 #walk-hud #walk-stop{background:#593b35;flex:none}
 #walk-dismiss{flex:none}
 @media(max-width:740px){#walk-hud:not([hidden]){top:auto;bottom:48px;max-width:92%}}
+
+#npc-routes{margin:5px 0;padding:8px;background:#142e32;border:1px solid #426662}
+#npc-routes summary{cursor:pointer;color:#f4dca5;font-weight:600}
+#npc-panel:has(#npc-dialog:not([hidden]))>:is(.panel-hint,h3,#npc-coverage){display:none}
+#play-windows #npc-panel:has(#npc-dialog:not([hidden]))>.controls>label:has(#npc-list){display:flex;align-items:center;gap:7px;white-space:nowrap}
+#play-windows #npc-panel #npc-list{min-width:0;flex:1}
+#play-windows #npc-panel #npc-status{font-size:13px;margin:4px 0}
+.npc-speech{display:flex;align-items:center;gap:10px;background:#10282b;border:1px solid #b99564;border-radius:6px;padding:8px 10px}
+#npc-speaker{flex:0 0 102px;color:#ffd891;text-align:center;font-size:13px;overflow-wrap:anywhere}
+#npc-figure{margin:0 auto 4px;image-rendering:pixelated;background-repeat:no-repeat}
+#play-windows #npc-text{min-width:0;max-height:clamp(110px,20dvh,220px);overflow:auto;overscroll-behavior:contain;font-size:15px;line-height:1.7;color:#f2f2db;margin:0}
+#npc-panel #npc-options{max-height:clamp(80px,16dvh,180px);overflow:auto;overscroll-behavior:contain}
+#npc-options button{width:100%;text-align:left;line-height:1.6;overflow-wrap:anywhere}
+#npc-options button:enabled:is(:focus-visible,:hover){background:#275749;outline:1px solid #9cdc8a;outline-offset:-2px}
+@media(max-width:520px){#npc-speaker{flex-basis:70px}#npc-figure{display:none}}
