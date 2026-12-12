@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from PIL import Image
-from build_avatar import UnsupportedAppearance, build_avatar, read_an
+from build_avatar import UnsupportedAppearance, _equipment, build_avatar, read_an
 from decode import CLIENT
 from ina import FormatError, parse_ina, resolve
 from protocol import TABLE, crypt
@@ -54,6 +54,36 @@ class AvatarRejectionTests(unittest.TestCase):
             with self.subTest(data=data), self.assertRaises(FormatError):
                 path.write_bytes(data)
                 read_an(path)
+
+
+class StarterArmorTests(unittest.TestCase):
+    def test_zero_image_exception_is_only_for_verified_armor(self):
+        for kind, item, visual_type, image in [('weapon', 5905, 0, 0), ('armor', 5904, 0, 0),
+                                              ('armor', 5905, 5, 0), ('armor', 5905, 0, 1)]:
+            row = {'item': item, 'item_type': visual_type, 'image_number': image}
+            with self.subTest(kind=kind, row=row), self.assertRaises(UnsupportedAppearance):
+                _equipment({item: row}, item, kind)
+
+    def test_equipped_5905_matches_pinned_body_bank_zero(self):
+        required = ['data/script/item.sct', 'data/sprite/hg000.ina', 'data/sprite/hb000.an',
+                    'data/sprite/he000.an', 'data/sprite/hh000.an']
+        if not all((CLIENT_ROOT / p).is_file() for p in required):
+            self.skipTest('Original type0 client resources unavailable')
+        catalog = crypt((CLIENT_ROOT / required[0]).read_bytes(), 123, TABLE[500]).decode('gb18030')
+        row, = [line.split('\t') for line in catalog.splitlines() if line.startswith('5905\t')]
+        self.assertEqual((row[5], row[6], row[13], row[14]), ('0', '0', '15', '3'))
+        with tempfile.TemporaryDirectory() as temp:
+            actor = build_avatar(CLIENT_ROOT, temp, 0, 0, 5905, 8569)
+            self.assertEqual(actor['key'], 'type0-hb000-unarmed-a5905-w0-c8569-hair-layer4-v2')
+            self.assertEqual(actor['equipment']['armor'], {'item': 5905, 'item_type': 0, 'image_number': 0})
+            self.assertEqual(actor['layer_mapping']['1']['file'], 'hb000.an')
+            self.assertEqual(len(actor['clips']), 72)
+            self.assertEqual(sum(len(c['steps']) for c in actor['clips']), 1224)
+            files = json.loads((PROJECT / 'assets-manifest.json').read_text())['files']
+            base = 'appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/'
+            for name in ('atlas.png', 'contact-sheet.png'):
+                self.assertEqual(hashlib.sha256((Path(temp) / name).read_bytes()).hexdigest(),
+                                 files[base + name]['sha256'])
 
 
 class AvatarSourceTests(unittest.TestCase):

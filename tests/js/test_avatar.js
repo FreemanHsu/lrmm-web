@@ -46,6 +46,31 @@ async function test(name,run){await run();passed++;console.log('Avatar: '+name)}
   const load=start(avatar,naked);await complete(load);assert.equal(avatar.current,nakedPack);
   await avatar.select({...naked,pets_snapshot_complete:false});assert.equal(avatar.current,null);assert.equal(avatar.image,null);
  });
+ await test('5905 keeps the equipped identity on the exact unarmed hb000 atlas',async()=>{
+  const baseKey='type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2',id='0:0:5905:8569';
+  const base={...pack,key:baseKey,atlas:`appearance/${baseKey}/atlas.png`,character_type:0,color:8569,
+   color_rendering:{layer:4,mode:'hair_tint'},equipment:{weapon:{item:0},armor:{item:0}}};
+  const loadCatalog=(body,other={})=>{
+   const w={LRMM_AVATARS:{'0:0:0:8569':body,...other}};
+   vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/avatar.js','utf8'),{window:w,Image:global.Image});
+   return w;
+  };
+  for(const change of [{color:23017},{render_profile:'body-layer1'},{atlas:'unrelated.png'},
+   {equipment:{weapon:{item:9315},armor:{item:0}}},{color_rendering:{layer:1,mode:'body_tint'}},{supported:false}]){
+   assert.equal(loadCatalog({...base,...change}).LRMM_AVATARS[id],undefined);
+  }
+  assert.equal(loadCatalog(base,{[id]:nextPack}).LRMM_AVATARS[id],nextPack,'preserve dedicated art');
+  const w=loadCatalog(base),avatar=new w.AvatarRenderer(w.LRMM_AVATARS);
+  const equipped={...world,pets_snapshot_complete:true,inventory:{pocket:{},equipment:{3:{item:5905}}}};
+  await avatar.select({...equipped,pets_snapshot_complete:false});assert.equal(avatar.current,null);
+  const load=start(avatar,equipped);assert.equal(load.image.path,base.atlas);await complete(load);
+  assert.equal(avatar.selectionKey,id);assert.equal(avatar.current,w.LRMM_AVATARS[id]);
+  assert.equal(avatar.current.key,'type0-hb000-unarmed-a5905-w0-c8569-hair-layer4-v2');
+  assert.equal(avatar.current.equipment.armor.item,5905);assert.equal(base.equipment.armor.item,0);
+  await avatar.select({...equipped,player:{type:0,color:23017}});assert.equal(avatar.current,null);
+  await complete(start(avatar,{...equipped,inventory:{pocket:{},equipment:{}}}));
+  assert.equal(avatar.current,base);assert.equal(avatar.selectionKey,'0:0:0:8569');
+ });
  await test('old wrong-layer cache cannot display even with matching equipment identity',async()=>{
   for(const profile of [undefined,'body-layer1','hair-layer4-v1']){
    const old={...pack,render_profile:profile},avatar=new window.AvatarRenderer({[key]:old}),count=images.length;

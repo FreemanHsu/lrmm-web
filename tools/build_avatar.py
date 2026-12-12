@@ -101,6 +101,11 @@ def _equipment(catalog, item, kind):
     if item not in catalog:
         raise UnsupportedAppearance(f'{kind}: item {item!r} is absent from item.sct')
     entry = catalog[item]
+    # 0x418c56..0x418d02: 5905 is equipped in slot 3, but its SCT visual
+    # type 0 selects body bank zero, without disabling face or hair layers.
+    # Keep the item's identity. No other zero-image item is implied here.
+    if kind == 'armor' and item == 5905 and entry == {'item': 5905, 'item_type': 0, 'image_number': 0}:
+        return entry
     limit = 28 if kind == 'weapon' else 19
     if entry['item_type'] != 1 or not 1 <= entry['image_number'] <= limit:
         raise UnsupportedAppearance(f'{kind}: unsupported item_type/image_number '

@@ -23,7 +23,7 @@ class EquipmentProfileTests(unittest.TestCase):
         self.assertEqual(profiles.hero_mask(0), report['configuration']['hero']['equip_able'])
 
     def test_unknown_types_and_mutable_callers_cannot_grant_profiles(self):
-        for item in (None, True, 5910.0, '5910', 5905, 8326, 9485):
+        for item in (None, True, 5910.0, '5910', 5905.0, '5905', 5903, 5911, 8326, 9485):
             self.assertIsNone(profiles.profile(item))
         for hero in (None, False, 0.0, '0', 1, 255):
             self.assertIsNone(profiles.hero_mask(hero))

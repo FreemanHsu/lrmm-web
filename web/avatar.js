@@ -1,6 +1,22 @@
 /* Exact equipment cache selection. Missing art never uses the demo as real art. */
 (function(root){
 'use strict';
+// 5905 has its own equipment identity, but the original slot-3 selector
+// (0x418cdc) uses the same hb000 body as an empty slot. The offline compiler
+// verifies identical tiles and timing. Share only this exact, tinted atlas.
+const base=root.LRMM_AVATARS?.['0:0:0:8569'];
+const baseKey='type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2';
+if(base?.supported===true&&base.key===baseKey&&base.atlas===`appearance/${baseKey}/atlas.png`&&
+   base.render_profile==='hair-layer4-v2'&&base.character_type===0&&base.color===8569&&
+   base.color_rendering?.layer===4&&base.color_rendering.mode==='hair_tint'&&
+   base.equipment?.weapon?.item===0&&base.equipment?.armor?.item===0&&
+   !Object.hasOwn(root.LRMM_AVATARS,'0:0:5905:8569')){
+ root.LRMM_AVATARS={...root.LRMM_AVATARS,'0:0:5905:8569':{
+  ...base,key:'type0-hb000-unarmed-a5905-w0-c8569-hair-layer4-v2',
+  equipment:{weapon:base.equipment.weapon,armor:{item:5905,item_type:0,image_number:0}},
+  build_basis:'Ordinary slot-3 armor 5905 uses the original type0 body bank zero.'
+ }};
+}
 class AvatarRenderer {
  constructor(catalog){this.catalog=catalog||{};this.current=null;this.image=null;this.reason='外观尚未同步';this.cache=new Map();this.selectionRevision=0;this.selectionKey=null}
  clear(){this.selectionRevision++;this.selectionKey=null;this.current=null;this.image=null;this.reason='外观尚未同步'}

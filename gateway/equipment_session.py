@@ -11,11 +11,12 @@ import struct
 from client import ProtocolError
 from equipment import equipment_event
 from equipment_intent import EquipmentIntent
+from equipment_profiles import STARTER_ITEMS, profile as verified_profile
 from pet_summon_session import SAFE_INTEGER, strict_equal
 from shop_sale_session import ShopSaleSession
 
 SEND_TIMEOUT = REPLY_TIMEOUT = 3
-ITEMS = (5910, 6162, 9004, 9003)
+ITEMS = (5910, 6162, 9004, 9003, *STARTER_ITEMS)
 PROFILE_FIELDS = {'idx', 'type', 'maxCnt', 'require_level', 'require_type',
                   'require_value', 'equip_type', 'equip_part0', 'equip_part1',
                   'equip_part2', 'block_part0', 'block_part1', 'duration',
@@ -124,6 +125,8 @@ class EquipmentSession(ShopSaleSession):
         if (not allowed or len(set(allowed)) != len(allowed)
                 or any(not 0 <= slot <= 10 for slot in slots + blocks)):
             return None
+        if item in STARTER_ITEMS and not strict_equal(profile, verified_profile(item)):
+            return None
         return deepcopy(profile)
 
     def _equipment_mask(self):
@@ -218,6 +221,11 @@ class EquipmentSession(ShopSaleSession):
             level = player.get('level')
             first = next((slot for slot in allowed if str(slot) not in inventory['equipment']), None)
             blocks = [profile[f'block_part{i}'] for i in range(2) if profile[f'block_part{i}']]
+            # The two verified paired profiles have alternative slots. Ordinary
+            # EquipItem checks and sets the requested slot only. SendEquipOff
+            # clears both block flags but removes only its own item.
+            if profile['idx'] in (5908, 5909):
+                blocks = [obj['equipment_slot']]
             if first != obj['equipment_slot'] or any(str(slot) in inventory['equipment'] for slot in blocks):
                 raise ValueError('装备位置已占用，请先脱下；不会自动交换')
             if type(level) is not int or not 0 <= level <= 65535 or level < profile['require_level']:
