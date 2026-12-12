@@ -1,6 +1,8 @@
 """Reviewed quest adapters, selected by original NPC resource, never client quest ID."""
 from quest_action import QuestActionIntent
 from quest_goddess import PROFILES as GODDESS_PROFILES, GoddessQuestIntent
+from quest_guild import GuildQuestIntent, check_menu as guild_menu
+from quest_guild_hunt import PROFILE as HUNT, GuildHuntIntent, check_hunt_menu
 
 PROFILES = {
     **GODDESS_PROFILES,
@@ -9,20 +11,28 @@ PROFILES = {
     251: dict(quest=2, map='017', name='神树', choices={'accept':101, 'submit':32}, reads=(1,2,33)),
 }
 
-def profile(resource):
+def profile(resource, quests=None):
     if type(resource) is not int or resource not in PROFILES:
         raise ValueError('当前任务NPC身份不符')
+    if resource == 250 and type(quests) is dict and quests.get('138') == 2:
+        return HUNT
     return PROFILES[resource]
 
 
+def check_belle_menu(menu, choice, quests):
+    check = check_hunt_menu if profile(250, quests) is HUNT else guild_menu
+    check(menu, choice, quests)
+
+
 def intent(resource, request_id, action, expected, *, npc, sequence):
-    spec=profile(resource)
+    spec=profile(resource, expected.get('quests') if type(expected) is dict else None)
     if spec['quest']==1:
         return QuestActionIntent(request_id,action,expected,npc=npc,sequence=sequence)
     if resource in GODDESS_PROFILES:
         return GoddessQuestIntent(resource, request_id, action, expected, npc=npc, sequence=sequence)
+    if spec is HUNT:
+        return GuildHuntIntent(request_id, action, expected, npc=npc, sequence=sequence)
     if spec['quest']==138:
-        from quest_guild import GuildQuestIntent
         return GuildQuestIntent(request_id,action,expected,npc=npc,sequence=sequence)
     from quest_consumption import ConsumptionQuestIntent
     return ConsumptionQuestIntent(request_id,action,expected,npc=npc,sequence=sequence)
@@ -39,8 +49,8 @@ def menu_allowed(resource, world):
     if resource in GODDESS_PROFILES:
         return world.get('map') == profile(resource)['map'] and world.get('quests_snapshot_complete') is True
     if resource == 250:
-        # Opening after completion can expose the next stage. Its choices
-        # remain outside the enabled policy and the action adapter.
+        # Only an exact current read can authorize the next stage's 62.
+        # Delivery (72) is unavailable even with ten hides.
         return world.get('map') == '057' and world.get('quests_snapshot_complete') is True
     if resource != 251:
         return True

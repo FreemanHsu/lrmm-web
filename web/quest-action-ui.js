@@ -22,7 +22,12 @@ const profiles={
  250:{quest:138,map:'057',name:'贝乐 合成员',title:'勇士工会任务第1阶段',accept:42,submit:52},
  251:{quest:2,map:'017',name:'神树',title:'繁殖之树',accept:101,submit:32}
 };
-const questProfile=q=>Object.values(profiles).find(p=>p.quest===q);
+const hunt=root.QuestGuildHunt;
+const questProfile=q=>q===139?hunt?.profile:Object.values(profiles).find(p=>p.quest===q);
+// The two guild stages share an NPC. The frozen preimage selects the stage,
+// even if the live 138 log has changed since submitting the first one.
+const candidateProfile=c=>c?.expected_resource===250&&c.expected?.quests?.['138']===2?
+ hunt?.profile:profiles[c?.expected_resource];
 const heroFields=['name','level','experience','next_experience'];
 const counter=x=>typeof x==='string'&&/^(0|[1-9][0-9]{0,19})$/.test(x)&&BigInt(x)<(1n<<64n);
 function heroBefore(x){
@@ -42,6 +47,7 @@ function guildBefore(action,x){
 const goddess=q=>q===104||q===105;
 function actionBefore(action,x,q=1){
  if(q===138)return guildBefore(action,x);
+ if(q===139)return heroBefore(x)&&hunt?.eligible(action,x)===true;
  if(goddess(q)){
   if(!heroBefore(x)||x.hero.level<6||q===105&&x.quests['104']!==2||
      [105,106,107].some(later=>later>q&&Object.hasOwn(x.quests,later)))return false;
@@ -50,8 +56,9 @@ function actionBefore(action,x,q=1){
  return before(x)&&!!questProfile(q)&&(q!==2||x.quests['1']===2)&&(action==='accept'?!Object.hasOwn(x.quests,String(q))&&(q!==2||[354,355,356].every(id=>Object.values(x.inventory.pocket).some(r=>r.item===id&&r.count>0))):action==='submit'&&x.quests[String(q)]===1);
 }
 const materialCount=(bag,p)=>Object.values(bag.pocket).filter(r=>r.item===p.item).reduce((n,r)=>n+r.count,0);
-const candidate=x=>exact(x,['epoch','npc_key','expected_resource','revision','action','expected'])&&positive(x.epoch)&&npcKey(x.npc_key)&&Object.hasOwn(profiles,x.expected_resource)&&int(x.expected_resource)&&positive(x.revision)&&actionBefore(x.action,x.expected,profiles[x.expected_resource].quest);
-const choice=d=>object(d)&&Array.isArray(d.options)&&d.options.every(o=>object(o)&&int(o.id))&&Object.hasOwn(profiles,d.resource)&&int(d.resource)&&d.options.filter(o=>[profiles[d.resource].accept,profiles[d.resource].submit].includes(o.id)).length===1;
+const candidate=x=>exact(x,['epoch','npc_key','expected_resource','revision','action','expected'])&&positive(x.epoch)&&npcKey(x.npc_key)&&Object.hasOwn(profiles,x.expected_resource)&&int(x.expected_resource)&&positive(x.revision)&&!!candidateProfile(x)&&actionBefore(x.action,x.expected,candidateProfile(x).quest);
+const choice=d=>object(d)&&Array.isArray(d.options)&&d.options.every(o=>object(o)&&int(o.id))&&Object.hasOwn(profiles,d.resource)&&int(d.resource)&&
+ (hunt?.menu(d)===true||d.options.filter(o=>[profiles[d.resource].accept,profiles[d.resource].submit].includes(o.id)).length===1);
 const labels={pending:'已提交，等待服务器确认；发送后不能撤销。',confirmed:'服务器已确认任务操作。',rejected:'服务器未接受此次提交，请查看NPC的回复。',conflict:'任务结果存在差异，请同步当前连接；不会自动重发。',unconfirmed:'任务结果未确认，请同步当前连接；不会自动重发。'};
 const unsettled=op=>op&&['pending','conflict','unconfirmed'].includes(op.status);
 const dialogItem=x=>exact(x,['id','text','text_encoding_valid'])&&int(x.id)&&typeof x.text==='string'&&typeof x.text_encoding_valid==='boolean';
@@ -95,6 +102,7 @@ function operation(op){
  if(o!==null&&(!exact(o,op.quest===138?['quest','dialog','item','experience']:op.quest===2?['quest','dialog','consumed']:['quest','dialog'])||o.quest!==null&&(!exact(o.quest,['quest','state'])||!int(o.quest.quest)||!int(o.quest.state,255))||o.dialog!==null&&!observedDialog(o.dialog)))return false;
  if(o!==null&&!op.write_started)return false;
  if(op.quest===138)return guildReceipt(op);
+ if(op.quest===139)return hunt.receipt(op);
  if(op.quest===2&&!consumption(op))return false;
  const d=o?.dialog,finishedDialog=d?.npc===op.npc&&d.text_encoding_valid===true&&d.items.length===1&&d.items[0].id===0;
  if(goddess(op.quest)){
@@ -128,11 +136,11 @@ class QuestActionUI {
   const shared=this.v.questActionGate();return shared===''?'':typeof shared==='string'?shared:'请等待当前操作完成。';
  }
  matches(d){
-  const c=this.candidate,w=this.world,n=w?.entities?.[c?.npc_key],p=profiles[c?.expected_resource];
+  const c=this.candidate,w=this.world,n=w?.entities?.[c?.npc_key],p=candidateProfile(c);
   const assets={quests:w?.quests,gold:w?.player?.gold,inventory:w?.inventory};
-  if(p?.quest===138||goddess(p?.quest))assets.hero=Object.fromEntries(heroFields.map(k=>[k,w?.player?.[k]]));
+  if(p?.quest===138||p?.quest===139||goddess(p?.quest))assets.hero=Object.fromEntries(heroFields.map(k=>[k,w?.player?.[k]]));
   return !!(candidate(c)&&c.epoch===this.v.live.epoch&&this.bound()&&w.map===p.map&&choice(d)&&int(d.npc,63)&&d.resource===c.expected_resource&&d.revision===c.revision&&c.npc_key===`5:${d.npc}`&&
-   d.options.some(o=>o.id===p[c.action])&&n?.key===c.npc_key&&n.kind===5&&n.id===d.npc&&n.resource===c.expected_resource&&w.quests_snapshot_complete===true&&
+   (p.quest===139?hunt.menu(d):d.options.some(o=>o.id===p[c.action]))&&n?.key===c.npc_key&&n.kind===5&&n.id===d.npc&&n.resource===c.expected_resource&&w.quests_snapshot_complete===true&&
    equal(c.expected,assets));
  }
  sameDialog(d){return choice(d)&&choice(this.dialog)&&['npc','resource','revision'].every(k=>d[k]===this.dialog[k])&&equal(d.options,this.dialog.options)}
@@ -143,7 +151,7 @@ class QuestActionUI {
  }
  draftValid(){return !!this.draft&&this.current(this.draft)&&this.matches(this.dialog)&&equal(this.draft.candidate,this.candidate)&&this.draft.npc===this.world.entities[this.candidate.npc_key]&&equal(this.draft.cell,this.draft.npc.cell||null)}
  cancel(){this.draft=null;this.note=this.busy?'已收起预览；已提交的任务操作仍等待服务器结果。':'已取消预览，未提交任务操作。';this.paint()}
- sameIntent(a,b){const resource=x=>x.expected_resource??Object.keys(profiles).map(Number).find(r=>profiles[r].quest===x.quest);return resource(a)===resource(b)&&['epoch','request_id','action','npc_key','revision'].every(k=>a[k]===b[k])&&equal(a.expected,b.expected)}
+ sameIntent(a,b){const quest=x=>x.quest??candidateProfile(x)?.quest;return quest(a)===quest(b)&&['epoch','request_id','action','npc_key','revision'].every(k=>a[k]===b[k])&&equal(a.expected,b.expected)}
  applyOperation(op){
   if(!operation(op)||op.epoch!==this.v.live.epoch||op.prior_session===true||this.retired.has(op.epoch+':'+op.request_id)||this.request&&!this.sameIntent(this.request,op))return false;
   const old=this.operation;
@@ -289,7 +297,10 @@ class QuestActionUI {
   if(stage===undefined)return w.map==='057'?`${title}可向${where}询问。接取后达到 10 级即可返回提交。`:'';
   if(stage===2){
    const count=inventory(w.inventory)?Object.values(w.inventory.pocket).filter(r=>r.item===4417).reduce((n,r)=>n+r.count,0):null;
-   return `${title}已完成。当前背包认证书 ${count===null?'待同步':'× '+count}。下一阶段需 15 级，可向贝乐询问，暂未开放接取。`;
+   const uncertain=[this.operation,this.previousOperation].some(o=>[138,139].includes(o?.quest)&&unsettled(o));
+   const next=uncertain&&w.quests['139']===undefined?'请先核对工会任务结果。':
+    hunt?.progress(w,this.v.live.ready===true&&inventory(w.inventory))||'';
+   return `${title}已完成。当前背包认证书 ${count===null?'待同步':'× '+count}。${next}`;
   }
   if(stage!==1)return '勇士工会任务状态待核对。';
   const h=w.player;
@@ -305,8 +316,10 @@ class QuestActionUI {
  paint(){
   if(this.draft&&!this.draftValid()){this.draft=null;this.note='菜单、角色状态或连接已变化，请重新选择任务操作。'}
   const c=this.draft?.candidate,gate=this.gate();this.$('preview').hidden=!c;
-  const p=profiles[c?.expected_resource];
-  if(goddess(p?.quest)){
+  const p=candidateProfile(c);
+  if(p?.quest===139){
+   this.$('details').textContent=hunt.preview;
+  }else if(goddess(p?.quest)){
    const count=materialCount(c.expected.inventory,p),accept=c.action==='accept';
    const next=accept?`在地图 ${p.map} 击败${p.target}，找到一件后返回${p.name}处。`:
     count?'提交后保留物品。':'背包尚无所需物品，可提交查看服务器回复。';

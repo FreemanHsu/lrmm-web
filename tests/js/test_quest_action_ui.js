@@ -14,7 +14,8 @@ const receipt=(body,status='pending')=>{
 function setup(s=state()){
  const nodes=new Map(['preview','details','confirm','cancel','status'].map(k=>['quest-action-'+k,new Element])),calls=[];let count=0,eventId=5,refreshes=0,shared='';
  const context=vm.createContext({window:{},document:{getElementById:id=>{assert.ok(nodes.has(id),'semantic ID '+id);return nodes.get(id)}},crypto:{randomUUID:()=>'quest-'+(++count)},performance,clearTimeout});
- vm.runInContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','utf8'),context);vm.runInContext(fs.readFileSync(__dirname+'/../../web/quest-action-ui.js','utf8'),context);
+ for(const file of ['live-connection','quest-guild-hunt','quest-action-ui'])
+  vm.runInContext(fs.readFileSync(__dirname+'/../../web/'+file+'.js','utf8'),context);
  const root=vm.runInContext('window',context);let ui;
  const live=new root.LiveConnection(s=>ui.sync(s),()=>{},()=>{},e=>ui.event(e));Object.assign(live,{epoch:3,generation:1,lastId:5,ready:true});
  live.post=(path,body)=>new Promise((resolve,reject)=>calls.push({path,body:copy(body),resolve,reject}));live.refresh=()=>{refreshes++;return Promise.resolve()};
@@ -232,6 +233,65 @@ test('guild reentry displays actual quest and bag after an unconfirmed delivery 
  x.live.generation++;x.ui.clear();x.ui.sync(s);
  assert.match(x.node('status').textContent,/上次任务操作记录.*未确认.*勇士工会任务第1阶段已完成.*当前背包认证书 × 0/);
  assert.doesNotMatch(x.node('status').textContent,/交付已确认/);assert.equal(x.calls.length,1);
+});
+function huntState(){
+ const s=guildState('accept'),c=s.quest_action.candidate;
+ c.expected.quests['138']=2;
+ c.expected.inventory.pocket['2']=item(2,4417);
+ s.world.quests=copy(c.expected.quests);s.world.inventory=copy(c.expected.inventory);
+ const text='哇，你很幸运的，我们为新人准备了一些东西，但是，是什么呢？你想拥有它们吗？';
+ const choice={id:62,text:'想啊',text_encoding_valid:true};
+ Object.assign(s.npc_session.dialog,{text,text_encoding_valid:true,
+  items:[{id:0,text,text_encoding_valid:true},choice],options:[choice]});
+ return s;
+}
+function huntOperation(body){
+ const op=receipt(body,'confirmed');
+ op.quest=op.observed.quest.quest=139;
+ op.observed.dialog=reply('OK。马吉利塔的一个暴发户想用怪物的皮制作地毯。但是他需要的是一种特殊怪物的皮——拳击兔的皮。所以你的任务是到彼斯克罗猎杀拳击兔收集10张拳击兔的皮。祝你好运。');
+ return op;
+}
+test('guild stage two preview binds exact menu 62 and requires both 139 and character reply',async()=>{
+ const x=setup(huntState());
+ assert.match(x.node('status').textContent,/第2阶段需要 15 级/);
+ assert.equal(x.preview(),true);assert.match(x.node('details').textContent,/第2阶段.*025.*拳击兔.*10 张/);
+ x.ui.cancel();await x.ui.confirm();assert.equal(x.calls.length,0);
+ assert.equal(x.preview(),true);const wait=x.ui.confirm();await x.ui.confirm();
+ const r=x.calls[0];assert.deepEqual(r.body,{...huntState().quest_action.candidate,request_id:'quest-1'});
+ const op=huntOperation(r.body),partial=copy(op);
+ partial.status='pending';partial.observed.dialog=null;
+ x.ui.world.quests['139']=1;x.event(partial);
+ assert.equal(x.ui.operation.status,'pending');assert.ok(x.ui.busy);
+ assert.doesNotMatch(x.node('status').textContent,/已确认领取任务139/);
+ x.event(op);r.resolve(op);await wait;
+ assert.equal(x.ui.busy,false);assert.equal(x.ui.operation.quest,139);
+ assert.match(x.node('status').textContent,/已确认领取任务139.*0 \/ 10/);
+ assert.equal(x.calls.length,1);
+});
+test('guild second-stage malformed replies, menu replacements and forged submissions cannot confirm',async()=>{
+ for(const change of [s=>s.npc_session.dialog.text+=' ',s=>s.npc_session.dialog.items[0].text='相似',
+  s=>s.npc_session.dialog.options[0].id=72,s=>s.quest_action.candidate.action='submit',
+  s=>s.quest_action.candidate.expected.hero.level=s.world.player.level=14,
+  s=>s.quest_action.candidate.expected.quests['139']=s.world.quests['139']=1]){
+  const s=huntState();change(s);const x=setup(s);assert.equal(x.preview(),false);assert.equal(x.calls.length,0);
+ }
+ for(const change of [o=>o.dialog=null,o=>o.quest=null,o=>o.dialog=reply('近似回复'),o=>o.quest.quest=138]){
+  const x=setup(huntState());x.preview();const wait=x.ui.confirm(),r=x.calls[0],op=huntOperation(r.body);
+  change(op.observed);x.event(op);r.resolve(op);await wait;
+  assert.equal(x.ui.operation,null);assert.equal(x.ui.busy,true);assert.equal(x.calls.length,1);
+  assert.doesNotMatch(x.node('status').textContent,/已确认领取任务139/);
+ }
+});
+test('guild hunt progress after reentry tracks current bag and never enables delivery',async()=>{
+ const s=huntState(),op=huntOperation({...s.quest_action.candidate,request_id:'old'});
+ op.status='unconfirmed';op.observed.dialog=null;op.prior_session=true;
+ s.quest_action={candidate:null,operation:op};s.npc_session.dialog.options[0].id=72;
+ s.world.map='025';s.world.quests['139']=1;s.world.drops={a:{item:4418,count:5}};
+ const x=setup(s);
+ assert.match(x.node('status').textContent,/上次任务操作记录.*未确认.*0 \/ 10/);
+ x.ui.world.inventory.pocket['6']=item(6,4418,10);x.ui.event({type:'inventory',epoch:3,id:6});
+ assert.match(x.node('status').textContent,/10 \/ 10.*暂未开放交付/);
+ assert.equal(x.preview(),false);await x.ui.confirm();assert.equal(x.calls.length,0);
 });
 const goddessReplies={
  104:['好，我相信你。祝你好运。','好东西！不错小伙子！你需要的其他东西可以到伊斯拉布湿地去找凌柏林(X:214, Y:165)，他会想办法帮助你的','如果你忘记了自己需要做什么任务，你可以点击屏幕右下角的“任务”按钮'],
