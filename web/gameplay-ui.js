@@ -181,7 +181,7 @@ class GameplayUI {
   if(world&&this.attackUncertain&&this.attackUncertain.epoch!==this.v.live.epoch){this.clearAttackPending(this.attackUncertain.epoch);this.attackUncertain=null}
  }
  sync(world){
-  this.bindDropHint(world);this.ownerHitDue=null;this.selectedDropContext=null;
+  this.bindDropHint(world);this.ownerHitDue=null;this.selectedDropContext=null;this.sceneSelection=null;
   this.lastCounterattack=null;this.petSignature=null;this.selectedIdentity=null;this.activeIdentity=null;this.targetReplaced=false;this.localPickupRequest=null;this.syncAttack(world);this.forestSuspended=false;this.forestGeneration++;this.forestLayer?.clear();this.resetConsumableDelay();this.selectedPet=null;this.inventorySelection=null;this.inventoryDestination=null;this.generation++;this.world=world;this.receiveConsumableDelay(world?.consumable_delay_state);this.selected=null;this.selectedDrop=null;this.selectedDropSnapshot=null;this.busy=false;this.attacks.clear();this.fighting.clear();this.observedActors?.clear();this.hits=[];this.log=[];this.paint();this.note(world?'角色已入图。附近怪物和地面物品可能稍后出现，请重新选择成员与目标。':'角色、背包和宠物状态待同步；请查看连接提示。');this.inventoryNote(world?'背包已从服务器同步。点击物品，再选择一个空槽。':'背包等待同步，数量尚未确认；不会重发操作。');const history=world?.inventory_previous,previous=history?.operation;if(history?.prior_session===true&&Number.isSafeInteger(history.original_epoch)&&history.original_epoch<this.v.live.epoch&&previous?.kind==='pickup_item'){const status={pending:'等待确认',confirmed:'已确认',rejected:'已拒绝',conflict:'结果冲突',unconfirmed:'确认不完整'}[previous.status]||'结果待核对';const message=`上次普通拾取记录：${status}，${previous.recovery_required?'后续消息与原结果矛盾，请核对恢复后的背包；':''}仅供核对；新快照不会补记旧请求成功。`;this.note(message);this.inventoryNote(message)}if(history?.prior_session===true&&Number.isSafeInteger(history.original_epoch)&&history.original_epoch<this.v.live.epoch&&previous?.kind==='use_stat'){this.inventoryNote(`上次${previous.stat==='mp'?'MP':'HP'}物品使用未完整确认；当前背包和属性已重新同步，请核对后重新选择，不会自动重发。`)}if(['pickup_item','pickup_core'].includes(world?.inventory_operation?.kind)&&!world.inventory_operation.prior_session)this.event({type:'inventory_operation',epoch:this.v.live.epoch,operation:world.inventory_operation});if(this.attackUncertain)this.note(this.attackRecoveryMessage())}
  clear(){this.sync(null);this.note('连接变化，已清除旧目标与操作；等待入图。')}
  event(e){
@@ -731,10 +731,52 @@ class GameplayUI {
  }
  drawDrops(){if(!this.world)return;const ctx=this.ctx,c=this.v.camera;for(const d of Object.values(this.world.drops)){const p=WorldNavigation.gridToWorld(...d.cell),x=p.x-c.x,y=p.y-c.y;ctx.strokeStyle=String(d.id)===this.selectedDrop?'#fff0a0':'#ceba85';ctx.beginPath();ctx.ellipse(x,y,20,9,0,0,Math.PI*2);ctx.stroke();const idx=GAME_CATALOG.items[d.item]?.icon;if(d.kind===0&&idx!==undefined&&this.icons.complete)ctx.drawImage(this.icons,idx%32*40,Math.floor(idx/32)*40,40,40,x-20,y-34,40,40);else if(!(d.kind===1&&this.coreIcons?.draw(ctx,this.coreIcons.select(d.resource,d.variant,'ground'),x,y).ok)){ctx.fillStyle='#9bdfff';ctx.fillRect(x-6,y-12,12,12)}}}
  overlay(){for(const {selection,canvas} of this.petIconNodes)if(selection.tint==='random16_mod65535'&&canvas.isConnected)this.coreIcons.render(selection,canvas);const now=performance.now(),ctx=this.ctx,c=this.v.camera;this.hits=this.hits.filter(e=>now-e.time<1200);for(const e of this.hits){const p=this.pos(e.target);if(!p)continue;ctx.fillStyle=e.target.startsWith('4:')?'#ffe193':'#ff9b9b';ctx.font='bold 20px system-ui';ctx.fillText(e.damage?'-'+e.damage:'MISS',p.x-c.x,p.y-c.y-60-(now-e.time)/25)}}
- pickAt(x,y){if(!this.world||!this.v.live.ready)return false;
-  const monsters=Object.values(this.world.entities).filter(e=>e.kind===4).map(e=>({e,p:this.pos(e.key)})).filter(({p})=>p&&Math.abs(p.x-x)<32&&y>p.y-80&&y<p.y+12).sort((a,b)=>Math.abs(a.p.y-y)-Math.abs(b.p.y-y));
-  if(monsters.length){this.generation++;this.chooseMonster(monsters[0].e.key);this.paint();return true}
-  const drops=Object.values(this.world.drops).filter(d=>{const p=WorldNavigation.gridToWorld(...d.cell);return Math.abs(p.x-x)<24&&Math.abs(p.y-y)<30});if(drops.length){this.selectDrop(String(drops[0].id));return true}this.generation++;return false;
+ sceneHit(x,y){
+  if(!this.world||!this.v.live.ready)return null;
+  let monster=null,best=Infinity;
+  for(const e of Object.values(this.world.entities)){
+   if(e.kind!==4)continue;
+   const p=this.pos(e.key);
+   if(!p||Math.abs(p.x-x)>=32||y<=p.y-80||y>=p.y+12||Math.abs(p.y-y)>=best)continue;
+   best=Math.abs(p.y-y);monster=e;
+  }
+  if(monster)return monster;
+  return Object.values(this.world.drops).find(d=>{
+   const p=WorldNavigation.gridToWorld(...d.cell);
+   return Math.abs(p.x-x)<24&&Math.abs(p.y-y)<30;
+  })||null;
+ }
+ sceneStamp(hit){
+  if(!hit)return null;
+  const live=this.v.live;
+  const identity=hit.kind===4?[hit.key,hit.resource,hit.entry_generation]:this.dropExpected(hit);
+  return JSON.stringify([live.epoch,live.generation,live.entryGeneration,this.world.map,identity]);
+ }
+ pickAt(x,y,press){
+  const previous=this.sceneSelection;this.sceneSelection=null;
+  if(!this.world||!this.v.live.ready)return false;
+  const hit=this.sceneHit(x,y),stamp=this.sceneStamp(hit);
+  // A vanishing target under the pointer must not turn into a walk.
+  if(press&&press!==stamp){this.note('目标已变化，请重新选择。');return true}
+  if(!hit){this.generation++;return false}
+  const paired=press===stamp&&previous?.stamp===stamp&&previous.generation===this.generation;
+  if(hit.kind===4){this.generation++;this.chooseMonster(hit.key);this.paint()}
+  else this.selectDrop(String(hit.id));
+  if(press===stamp)this.sceneSelection={stamp,paired,generation:this.generation};
+  return true;
+ }
+ activateScene(x,y){
+  const selected=this.sceneSelection;this.sceneSelection=null;
+  if(!selected?.paired||selected.generation!==this.generation||this.busy||
+     this.attackFlight||this.attackUncertain||this.v.live.movementUncertain||
+     this.v.live.pending?.size||window.fireballUI?.preview)return;
+  const hit=this.sceneHit(x,y);
+  if(!hit||this.sceneStamp(hit)!==selected.stamp)return;
+  const monster=hit.kind===4;
+  if(monster?this.selected!==hit.key:this.selectedDrop!==String(hit.id))return;
+  // Reuse the ordinary buttons, including their busy and preimage checks.
+  const button=document.getElementById(monster?'battle-attack':'drop-pickup');
+  if(!button.disabled)button.click();
  }
 }
 window.GameplayUI=GameplayUI;

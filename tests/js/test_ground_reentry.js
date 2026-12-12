@@ -51,6 +51,32 @@ function fixture(drop=item){
   tick(ms){now+=ms;hud.motionChanged(sim)},request(){return $('drop-pickup').onclick()}};
 }
 (async()=>{
+ // Only two intact presses on the same incarnation may reuse the normal
+ // button. A replacement or a vanished target must never send a command.
+ for(const kind of [0,1,4])for(const race of ['none','press','between','after','busy','lost','disabled','stream']){
+  const x=fixture(kind===1?core:item),g=x.game;
+  const row={key:'4:2',kind:4,id:2,resource:93,entry_generation:1,hp:31,max_hp:31,status:0,cell:[10,10]};
+  if(kind===4)x.original.entities[row.key]=row;
+  let hit=kind===4?row:x.original.drops[0],clicked=0;
+  const replace=()=>{hit[kind===4?'entry_generation':'generation']++};
+  const button=x.$(kind===4?'battle-attack':'drop-pickup');
+  button.click=()=>clicked++;
+  g.sceneHit=()=>hit;
+  const tap=()=>g.pickAt(10,10,g.sceneStamp(hit));
+  assert.equal(tap(),true);
+  if(race==='between')replace();
+  const press=g.sceneStamp(hit);
+  if(race==='press')replace();
+  if(race==='lost')hit=null;
+  assert.equal(g.pickAt(10,10,press),true);
+  if(race==='after')replace();
+  if(race==='busy')g.busy=true;
+  if(race==='disabled')button.disabled=true;
+  if(race==='stream')x.live.generation++;
+  g.activateScene(10,10);g.activateScene(10,10);
+  assert.equal(clicked,race==='none'?1:0,kind+' '+race);
+  assert.equal(x.calls.length,0);
+ }
  for(const d of [item,core]){
   const x=fixture(d);await x.request();
   assert.deepEqual(x.calls,[{path:'/api/resync',data:{epoch:12}}]);

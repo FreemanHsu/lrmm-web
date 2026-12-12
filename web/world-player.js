@@ -1022,7 +1022,9 @@ canvas.addEventListener('pointerdown',e=>{
  if(marqueePointer!==null){cancelMemberMarquee();return}
  if(e.button!==0||e.buttons!==1)return;
  if(el('world-map-panel').open){dragging=null;return;}
- travelGeneration++;const p=pointer(e);dragging={start:p,camera:{...camera},moved:false,pointerId:e.pointerId};canvas.setPointerCapture(e.pointerId);
+ travelGeneration++;const p=pointer(e),game=window.gameplay;
+ const press=game?.sceneStamp?.(game.sceneHit(p.x+camera.x,p.y+camera.y));
+ dragging={start:p,camera:{...camera},moved:false,pointerId:e.pointerId,press};canvas.setPointerCapture(e.pointerId);
 });
 canvas.addEventListener('pointermove',e=>{
  if(marqueePointer!==null){e.preventDefault();marqueeEvent=marqueeInput(e);if(!memberMarquee.update(marqueeEvent,marqueeFrame()))cancelMemberMarquee();return}
@@ -1042,7 +1044,18 @@ canvas.addEventListener('pointerup',e=>{
  }
  if(e.button!==0||e.buttons!==0||dragging&&e.pointerId!==dragging.pointerId){dragging=null;return}
  if(el('world-map-panel').open){dragging=null;return;}
- if(dragging&&!dragging.moved){const p=pointer(e);if(!window.npcUI?.pickAt(p.x+camera.x,p.y+camera.y)&&!window.gameplay?.pickAt(p.x+camera.x,p.y+camera.y))commandSelected(N.worldToGrid(p.x+camera.x,p.y+camera.y))}dragging=null;
+ if(dragging&&!dragging.moved){
+  const p=pointer(e),x=p.x+camera.x,y=p.y+camera.y;
+  if(window.npcUI?.pickAt(x,y)){if(window.gameplay)window.gameplay.sceneSelection=null}
+  else if(!window.gameplay?.pickAt(x,y,dragging.press))commandSelected(N.worldToGrid(x,y));
+ }
+ dragging=null;
+});
+canvas.addEventListener('dblclick',e=>{
+ if(e.button!==0||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey||dragging||
+    marqueePointer!==null||el('world-map-panel').open||document.hidden)return;
+ const p=pointer(e);
+ window.gameplay?.activateScene(p.x+camera.x,p.y+camera.y);
 });
 canvas.addEventListener('pointercancel',()=>{dragging=null;cancelMemberMarquee()});
 canvas.addEventListener('lostpointercapture',e=>{if(e.pointerId===marqueePointer)cancelMemberMarquee()});

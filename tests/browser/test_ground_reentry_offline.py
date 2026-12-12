@@ -25,8 +25,13 @@ def verify(page, out, report):
       live.motion.get(0).position_requires_resync=true;
       await __localEvent({type:'drop',drop:__item});
     }""")
-    page.locator('#drop-list').select_option('7')
-    page.locator('#drop-pickup').click()
+    point = page.evaluate("""()=>{
+      const p=WorldNavigation.gridToWorld(...__item.cell),canvas=document.getElementById('world');
+      const c=gameplay.v.camera,rect=canvas.getBoundingClientRect();
+      return {x:(p.x-c.x)*rect.width/canvas.width,y:(p.y-c.y)*rect.height/canvas.height};
+    }""")
+    page.locator('#world').dblclick(position=point)
+    assert page.evaluate('__localCalls[0]==="/api/resync"')
     assert page.evaluate('__localCalls.length===1&&gameplay.selectedDrop===null')
     page.evaluate("""async()=>{
       for(const phase of ['reconnecting','reconnecting'])await __localEvent({type:'phase',phase});
@@ -54,7 +59,7 @@ def verify(page, out, report):
     assert page.locator('#drop-reselect').is_hidden()
     assert page.evaluate('__localCalls.length===1&&worldPreview.liveWorld.inventory_operation===null')
     page.screenshot(path=out/'selected.png')
-    report['checks']+=['synthetic owner position resync only','late drop without automatic selection',
+    report['checks']+=['double click routes to ordinary pickup', 'synthetic owner position resync only','late drop without automatic selection',
         'manual reselect takes fresh generation with no pickup or movement']
     report['synthetic']=True
 
