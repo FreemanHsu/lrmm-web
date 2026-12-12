@@ -1,6 +1,7 @@
 """Normal renderer with original area assets and explicitly synthetic multi-target95."""
 import argparse,json
 from offline_page import ROOT,run_page
+from experience_controls import front,close,SOURCE
 from test_fireball_offline import SETUP
 HISTORY='docs/evidence/t774-area-stun-actual01/report.json'
 
@@ -25,7 +26,8 @@ def verify(page,out,r):
  tick='''async ms=>{__visualMs=ms;__draws=[];worldPreview.render();await new Promise(resolve=>requestAnimationFrame(resolve))}'''
  def logical(ms):
   page.evaluate('ms=>{__visualMs=ms;worldPreview.setPaused(false)}',ms);page.wait_for_timeout(70);page.evaluate('worldPreview.setPaused(true)')
- page.locator('#sound-enabled').check();page.locator('#skills-toggle').click();page.locator('#area-stun-select').click();page.locator('#area-stun-confirm').click()
+ front(page,'system-panel');page.locator('#sound-enabled').check();close(page,'system-panel')
+ page.locator('#skills-toggle').click();page.locator('#area-stun-select').click();page.locator('#area-stun-confirm').click()
  page.evaluate('''()=>{__fireEvent({type:'skill_operation',operation:__receipt()});__fireEvent({type:'vitals',actor_kind:3,index:11,value:20});window.__confirmed=__receipt('confirmed');__fireEvent({type:'skill_operation',operation:__confirmed})}''')
  check('!!areaStunPresentation.pack && areaStunPresentation.instances.length===2 && areaStunPresentation.casterPose()?.action===3','normal confirmed multi-target event creates two independent original chains')
  check('__sounds.length===2 && __sounds.every(s=>s.url==="area-stun/0092.wav"&&s.plays===1)','each supported target creates its own first sound once')
@@ -53,9 +55,9 @@ def verify(page,out,r):
  check('areaStunPresentation.instances.length===0&&__calls.length===1&&worldPreview.liveWorld.player.stats[11]===20&&Object.values(worldPreview.liveWorld.entities).every(e=>e.hp===100)','finite animation never debits, damages or resends')
  page.evaluate('''async()=>{__fireState.world.skill_operation=__confirmed;await __seedFire();__fireEvent({type:'skill_operation',operation:__confirmed})}''')
  check('areaStunPresentation.instances.length===0&&__sounds.length===4','snapshot and terminal duplicate never replay the multi-target effects')
- page.evaluate("window.dispatchEvent(new Event('pagehide'))")
- check('areaStunPresentation.context===null&&areaStunPresentation.sounds.size===0','pagehide releases group context and all sounds')
+ page.evaluate("window.__released=areaStunPresentation;window.dispatchEvent(new Event('pagehide'))")
+ check('areaStunPresentation===null && __released.destroyed && __released.context===null&&__released.sounds.size===0','pagehide releases group context and all sounds')
 
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True);a=p.parse_args()
- raise SystemExit(run_page(a.output,'t782-area-stun-presentation-browser-',(__file__,HISTORY,'tests/browser/test_fireball_offline.py'),verify))
+ raise SystemExit(run_page(a.output,'t782-area-stun-presentation-browser-',(__file__,SOURCE,HISTORY,'tests/browser/test_fireball_offline.py'),verify))

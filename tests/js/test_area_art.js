@@ -1,0 +1,49 @@
+'use strict';
+const assert=require('node:assert/strict');
+const pending=[],created=[];
+class Presentation {
+ constructor(pack,areaPack){this.pack=pack?.valid?pack:null;this.areaPack=areaPack;created.push(this)}
+ reset(context){this.context=context}
+ destroy(){this.destroyed=true}
+}
+const w=global.window={document:{
+ createElement(tag){assert.equal(tag,'script');return {remove(){this.removed=true}}},
+ head:{append(s){pending.push(s)}}
+},AreaHealPresentation:Presentation,AreaStunPresentation:Presentation,AreaDamagePresentation:Presentation,
+ LRMM_LOW_FIREBALL_ASSETS:{valid:true}};
+require('../../web/area-art.js');
+const art=w.AreaArt;
+const cap={area_heal_capability:{skill:12}},valid=()=>true;
+async function run(){
+ await art.sync({},valid);assert.equal(pending.length,0);
+ await art.sync({area_stun_capability:{skill:'11'}},valid);assert.equal(pending.length,0);
+ const a=art.sync(cap,valid),b=art.sync(cap,valid);
+ assert.equal(pending.length,1);
+ const s=pending.shift();assert.equal(s.src,'area-heal/area-heal-assets.js');
+ w.LRMM_AREA_HEAL_ASSETS={valid:true};s.onload();
+ await Promise.all([a,b]);
+ assert.equal(created.length,1);assert.ok(s.removed);
+ assert.equal(w.LRMM_AREA_HEAL_ASSETS,undefined);
+ const heal=w.areaHealPresentation;
+ await art.sync(cap,valid);assert.equal(w.areaHealPresentation,heal);
+ await art.sync({},valid,{});assert.equal(w.areaHealPresentation,heal);
+ await art.sync({},valid);assert.ok(heal.destroyed);assert.equal(w.areaHealPresentation,null);
+ const c=art.sync(cap,valid);art.clear();
+ w.LRMM_AREA_HEAL_ASSETS={valid:true};pending.shift().onload();await c;
+ assert.equal(w.areaHealPresentation,null);assert.equal(created.length,1);
+ let live=true;
+ const d=art.sync(cap,()=>live);
+ live=false;w.LRMM_AREA_HEAL_ASSETS={valid:true};pending.shift().onload();await d;
+ assert.equal(w.areaHealPresentation,null);assert.equal(created.length,1);
+ const e=art.sync(cap,valid);pending.shift().onerror();
+ assert.deepEqual(await e,[12]);assert.equal(w.areaHealPresentation,null);
+ const f=art.sync(cap,valid);
+ w.LRMM_AREA_HEAL_ASSETS={valid:false};pending.shift().onload();
+ assert.deepEqual(await f,[12]);assert.ok(created.at(-1).destroyed);
+ const ctx={},g=art.sync({area_damage_capability:{skill:13}},valid,ctx);
+ w.LRMM_AREA_DAMAGE_ASSETS={valid:true};pending.shift().onload();
+ assert.deepEqual(await g,[]);assert.equal(w.areaDamagePresentation.context,ctx);
+ art.clear();assert.ok(created.at(-1).destroyed);
+ console.log('Area art demand, deduplication, stale events, errors, active skill deltas and teardown verified');
+}
+run().catch(e=>{console.error(e);process.exitCode=1});

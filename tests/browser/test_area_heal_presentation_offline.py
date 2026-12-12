@@ -11,10 +11,13 @@ def verify(page,out,r):
  def check(js,label):
   assert page.evaluate(js),label;r['checks'].append(label)
  page.evaluate('''()=>{
-  window.__healTime=0;areaHealPresentation.now=()=>__healTime;
-  window.__visualLog=[];window.__collect=false;
-  const draw=areaHealPresentation.draw.bind(areaHealPresentation);
-  areaHealPresentation.draw=(pass,ctx,binding,camera)=>{const ok=draw(pass,ctx,binding,camera);if(__collect&&ok)__visualLog.push([pass,binding.kind]);return ok};
+  window.__collect=false;
+  window.__hookPresentation=()=>{
+   window.__healTime=0;areaHealPresentation.now=()=>__healTime;
+   window.__visualLog=[];window.__collect=false;
+   const draw=areaHealPresentation.draw.bind(areaHealPresentation);
+   areaHealPresentation.draw=(pass,ctx,binding,camera)=>{const ok=draw(pass,ctx,binding,camera);if(__collect&&ok)__visualLog.push([pass,binding.kind]);return ok};
+  };
   const avatarDraw=liveAvatar.draw.bind(liveAvatar);liveAvatar.draw=(...args)=>{const v=avatarDraw(...args);if(__collect)__visualLog.push(['body',3]);return v};
   const petDraw=gameplay.pet.bind(gameplay);gameplay.pet=(actor,...args)=>{const v=petDraw(actor,...args);if(__collect)__visualLog.push(['body',actor.serverSlot-1]);return v};
   window.__renderVisual=()=>{__visualLog=[];__collect=true;worldPreview.render();__collect=false};
@@ -27,7 +30,7 @@ def verify(page,out,r):
    w.skills=w.skills.filter(x=>x.skill!==12);w.skills.push({skill:12,level,allocated_sp:45});w.player.stats[11]=130;
    const c=s.latest.find(x=>x.slot===0).cell,offsets=[[0,0],[-2,-1],[1,-2],[2,1]];
    for(const u of s.latest){u.cell=[c[0]+offsets[u.slot][0],c[1]+offsets[u.slot][1]];u.target=[...u.cell]}
-   await __seedFire();window.__calls=[];window.__healTime=0;areaHealPresentation.setSoundEnabled(false);
+   await __seedFire();__hookPresentation();window.__calls=[];window.__healTime=0;areaHealPresentation.setSoundEnabled(false);
    document.querySelector('#skills-panel div[style]').textContent='OFFLINE / SYNTHETIC · 原资源群体治疗表现 · 无测试服请求';
   }''',dict(level=level,cost=cost))
   page.wait_for_load_state('networkidle')
@@ -51,8 +54,8 @@ def verify(page,out,r):
   page.locator('#world').screenshot(path=str(out/('area-heal-lv%d-400ms.png'%level)))
   page.evaluate('''()=>{const old=worldPreview.sim.pets[0];worldPreview.sim.pets[0]={...old,pos:{...old.pos}};worldPreview.render()}''')
   check('areaHealPresentation.instances.length===3','same-slot actor replacement releases only that effect')
-  page.evaluate('''()=>{window.dispatchEvent(new Event('pagehide'));worldPreview.render()}''')
-  check('areaHealPresentation.instances.length===0 && areaHealPresentation.context===null','pagehide releases presentation and RAF cannot recreate it')
+  page.evaluate('''()=>{window.__released=areaHealPresentation;window.dispatchEvent(new Event('pagehide'));worldPreview.render()}''')
+  check('areaHealPresentation===null && __released.destroyed && __released.instances.length===0 && __released.context===null','pagehide releases presentation and RAF cannot recreate it')
  r['normal_cancel_and_cast_cycles']=2
 
 if __name__=='__main__':

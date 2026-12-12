@@ -11,12 +11,15 @@ def verify(page,out,r):
  def check(js,label):
   assert page.evaluate(js),label;r['checks'].append(label)
  page.evaluate('''()=>{
-  window.__damageTime=0;areaDamagePresentation.now=()=>__damageTime;
-  window.__visualLog=[];window.__collect=false;
-  for(const method of ['drawBackground','drawCasterAfterBody','drawTargetAfterBody']){
-   const old=areaDamagePresentation[method].bind(areaDamagePresentation);
-   areaDamagePresentation[method]=(...args)=>{const ok=old(...args);if(__collect&&ok)__visualLog.push([method,args[1]?.key||'']);return ok};
-  }
+  window.__collect=false;
+  window.__hookPresentation=()=>{
+   window.__damageTime=0;areaDamagePresentation.now=()=>__damageTime;
+   window.__visualLog=[];window.__collect=false;
+   for(const method of ['drawBackground','drawCasterAfterBody','drawTargetAfterBody']){
+    const old=areaDamagePresentation[method].bind(areaDamagePresentation);
+    areaDamagePresentation[method]=(...args)=>{const ok=old(...args);if(__collect&&ok)__visualLog.push([method,args[1]?.key||'']);return ok};
+   }
+  };
   const avatarDraw=liveAvatar.draw.bind(liveAvatar);liveAvatar.draw=(...args)=>{const v=avatarDraw(...args);if(__collect)__visualLog.push(['body','owner']);return v};
   const entityDraw=gameplay.drawEntity.bind(gameplay);gameplay.drawEntity=(entity,...args)=>{const v=entityDraw(entity,...args);if(__collect)__visualLog.push(['body',entity.key]);return v};
   window.__renderVisual=()=>{__visualLog=[];__collect=true;worldPreview.render();__collect=false};
@@ -28,7 +31,7 @@ def verify(page,out,r):
    w.skills=w.skills.filter(x=>x.skill!==13);w.skills.push({skill:13,level,allocated_sp:45});w.player.stats[11]=130;
    const c=s.latest.find(x=>x.slot===0).cell;
    w.entities={};for(const [id,dx,dy] of [[23,2,0],[2048,-2,1]])w.entities['4:'+id]={key:'4:'+id,id,kind:4,resource:419,entry_generation:900000+id,cell:[c[0]+dx,c[1]+dy],hp:1000,max_hp:1000,status:0,direction:0,budget:0,received_ms:performance.now()};
-   await __seedFire();window.__calls=[];window.__damageTime=0;areaDamagePresentation.setSoundEnabled(false);
+   await __seedFire();__hookPresentation();window.__calls=[];window.__damageTime=0;areaDamagePresentation.setSoundEnabled(false);
    document.querySelector('#skills-panel div[style]').textContent='OFFLINE / SYNTHETIC · 原资源爆裂火焰多目标表现 · 无测试服请求';
   }''',dict(level=level,cost=cost))
   page.wait_for_load_state('networkidle')
@@ -63,8 +66,8 @@ def verify(page,out,r):
    page.wait_for_function('areaDamagePresentation.instances.length===0')
    page.evaluate('worldPreview.setPaused(true)')
    check('areaDamagePresentation.instances.length===0','normal RAF phases finish target and independent center without extra writes')
-  page.evaluate("window.dispatchEvent(new Event('pagehide'));worldPreview.render()")
-  check('areaDamagePresentation.instances.length===0 && areaDamagePresentation.context===null','pagehide releases effects without redraw resurrection')
+  page.evaluate("window.__released=areaDamagePresentation;window.dispatchEvent(new Event('pagehide'));worldPreview.render()")
+  check('areaDamagePresentation===null && __released.destroyed && __released.instances.length===0 && __released.context===null','pagehide releases effects without redraw resurrection')
  r['normal_cancel_and_cast_cycles']=2
 
 if __name__=='__main__':

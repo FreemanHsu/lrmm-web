@@ -151,6 +151,39 @@
       "status": "passed",
       "sha256": "4e1dd2f507ef2a3f15d91ebcc3f2c219abe380c95b195407d5c08e074569c6d8",
       "checks": 36
+    },
+    "t1801-load-before": {
+      "status": "passed",
+      "sha256": "03fce5ee0ab1fd94edcd7e7b0559c1cf16835c21623860b8b1ecfbce87ee72e7",
+      "checks": 0,
+      "script_count": 139,
+      "decoded_script_bytes": 108088632,
+      "heap_bytes": 495405866,
+      "dom_ms": 629.4
+    },
+    "t1801-load-after01": {
+      "status": "passed",
+      "sha256": "bd76f2842a723537b84975c5acf1cd27976932a8d95afcacd99b99a7ed022b26",
+      "checks": 0,
+      "script_count": 137,
+      "decoded_script_bytes": 71622328,
+      "heap_bytes": 319686625,
+      "dom_ms": 499.7
+    },
+    "t782-area-stun-presentation-browser-p5c": {
+      "status": "passed",
+      "sha256": "8ac4bafe3eaa9a6de5affe84abd447b7c96981b42fc49e1bea3641d7731cc491",
+      "checks": 14
+    },
+    "t873-area-heal-visual-p5c": {
+      "status": "passed",
+      "sha256": "b9be3bc54a5a197e9afb5d36d520c7d11229f9cf90c31ebd6cf51dcbc565cbfc",
+      "checks": 15
+    },
+    "t887-area-damage-visual-p5c": {
+      "status": "passed",
+      "sha256": "bf1e6ab6d0272dce6f90f9839d8a2daba2682c20af4e43bd24ac8ec02f4e7ff7",
+      "checks": 19
     }
   }
 }

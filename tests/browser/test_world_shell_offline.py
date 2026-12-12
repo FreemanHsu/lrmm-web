@@ -547,7 +547,7 @@ def main():
     allowed = {'/' + str(path.relative_to(ROOT / 'web')):path for path in static_files()}
     sources = [ROOT / 'web' / name for name in ('index.html', 'battle-hud.css', 'battle-hud.js', 'pet-ui.js',
                                                 'play-shell.js', 'play-shell.css', 'skill-ui.js','experience.js','experience.css','native-skin.css','world-player.js')]
-    sources.extend(ROOT / 'web' / name for name in ('native-windows.css','native-entry.css','gameplay-ui.js','equipment-ui.js'))
+    sources.extend(ROOT / 'web' / name for name in ('native-windows.css','area-art.js','native-entry.css','gameplay-ui.js','equipment-ui.js'))
     sources.append(ROOT / 'tests/browser/test_world_shell_offline.py')
     results['source_sha256'] = {
         str(path.relative_to(ROOT)):hashlib.sha256(path.read_bytes()).hexdigest() for path in sources
@@ -577,6 +577,13 @@ def main():
             page.wait_for_function('!!window.worldPreview && !!window.gameplay')
             if not args.baseline:
                 assert page.evaluate('gameplay.actorImages.size') == 0
+                results['startup'] = page.evaluate("""()=>({
+                  scripts:performance.getEntriesByType('resource').filter(r=>r.name.endsWith('.js')).length,
+                  heap:performance.memory?.usedJSHeapSize,dom_ms:performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd,
+                  area:performance.getEntriesByType('resource').filter(r=>r.name.match(/area-(stun|heal|damage)-assets/)).length
+                })""")
+                assert results['startup']['area'] == 0
+                assert page.evaluate('!window.areaStunPresentation && !window.areaHealPresentation && !window.areaDamagePresentation')
             check(page, results, args.baseline)
             if not args.baseline:
                 count, total = page.evaluate('[gameplay.actorImages.size,Object.keys(gameplay.actorAssets).length]')
