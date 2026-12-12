@@ -92,11 +92,44 @@ for(const [start,reported,forbidden] of [
  }
  assert.deepEqual(f.live.motion.get(0).cell,reported,'reported C must never be rewritten as local T');
 }
-{
- const f=frame('003',{x:116,y:142});f.live.motion.get(0).cell=[112,143];
+for(const x of [111,112]){
+ const f=frame('003',{x:116,y:142});f.live.motion.get(0).cell=[x,143];
  const p=D.plan(f,D.edge('003','023'));
  assert.equal(p.status,'no-route');assert.equal(p.reason,'native-segment-unavailable');
- assert.deepEqual(f.live.motion.get(0).cell,[112,143],'no synthetic C=T bridge at the corner');
+ assert.deepEqual(f.live.motion.get(0).cell,[x,143],'no synthetic C=T bridge at the corner');
+}
+// Reproduce the T1798 north bridge approach with a fresh synthetic motion
+// after each local animation. The previous start stays in C, even at turns.
+{
+ const f=frame('003',{x:24,y:183}),edge=D.edge('003','practice'),owner=f.sim.player,m=f.live.motion.get(0);
+ const stops=[],seen=new Set();
+ for(let i=0;i<=64;i++){
+  const from={...owner.cell},raw=JSON.stringify(m),p=D.plan(f,edge);
+  assert.equal(JSON.stringify(m),raw,'planner cannot advance the reported position');
+  if(p.status==='at-exit'){
+   assert.equal(new DataView(f.collision.metadata.buffer).getUint16(2*f.nav.id(from),true),edge.attr);
+   break;
+  }
+  assert(i<64,'must reach the 006 exit within the daily walk budget');
+  assert.equal(p.status,'ok',`bridge approach at ${from.x},${from.y}: ${p.reason}`);
+  assert(p.remaining<p.previousRemaining-1e-6);
+  const next=actual(f,p);
+  assert(D.valid(f,p,next));
+  const key=f.nav.id(p.goal);assert(!seen.has(key),'no cycle before the exit');seen.add(key);
+  if(from.x===116&&from.y===142){
+   assert.deepEqual(m.cell,[116,143],'the turn needs a fresh report from the bridge mouth');
+   m.cell=[112,143];assert(!D.valid(f,p,next),'stale bridge reports must invalidate the step');
+   m.cell=[116,143];
+  }
+  stops.push(p.goal);
+  f.sim.plan(owner,p.goal);
+  for(let tick=0;tick<1000&&N.partyMoveProgress(next,[owner])==='moving';tick++)f.sim.move(owner);
+  assert.equal(N.partyMoveProgress(next,[owner]),'reached');
+  m.cell=[from.x,from.y];m.target=[p.goal.x,p.goal.y];owner.motionRevision=++m.motion_revision;
+ }
+ const turn=stops.findIndex(p=>p.x===116&&p.y===143);
+ assert(turn>=0,'stop before turning into the bridge');
+ assert.deepEqual(stops.slice(turn+1,turn+3),[{x:116,y:142},{x:116,y:134}]);
 }
 const entrySeed=()=>{
  const f=frame('023',{x:40,y:173},{open:true});

@@ -219,8 +219,17 @@ function plan(frame,e){
    if(!candidateCache.has(key))candidateCache.set(key,progress(checked(r,e,goal,null)));
    return candidateCache.get(key);
   };
-  for(const route of routes)for(let i=Math.min(8,route.path.length-1);i>0;i--){
-   const p=candidate(route.path[i]);if(p)return p;
+  for(const {path} of routes)for(let i=Math.min(8,path.length-1);i>0;i--){
+   const p=candidate(path[i]);if(!p)continue;
+   // At a tight bend, the next report can still name this segment's start
+   // as C. If native steering from here stalls just beyond the proposed
+   // endpoint, leave one A* cell in reserve for the turn. This only ranks
+   // fully checked current moves; the next frame must supply its own C/T.
+   if(i>1&&path[i+1]&&same(p.goal,path[i])&&nav.findNative(from,path[i+1]).status==='stalled'){
+    const shorter=candidate(path[i-1]);
+    if(shorter&&same(shorter.goal,path[i-1]))return shorter;
+   }
+   return p;
   }
   // Existing T944 eight-neighbour progress fallback; no hypothetical position bridge.
   const alternatives=[];
