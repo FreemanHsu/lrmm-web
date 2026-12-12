@@ -94,6 +94,25 @@ function fixture(drop=item){
   g.activateScene(10,10,true);g.activateScene(10,10,true);
   assert.equal(clicks,race==='none'?1:0,'single '+kind+' '+race);
  }
+ // Either press may become ambiguous even if the scene clears by dblclick.
+ for(const kind of [0,1,4])for(const race of ['first-down','first-up','last-down','last-up','activate']){
+  const x=fixture(kind===1?core:item),g=x.game,w=x.original;
+  if(kind===4){
+   w.drops={};w.entities['4:2']={key:'4:2',kind:4,id:2,resource:93,entry_generation:1,hp:31,max_hp:31,status:0,cell:[10,10]};
+   g.pos=()=>({x:10,y:10});
+  }
+  let clicks=0;
+  x.$(kind===4?'battle-attack':'drop-pickup').click=()=>clicks++;
+  for(const step of ['first','last']){
+   const press=g.sceneStamp(g.sceneHit(10,10));
+   if(race===step+'-up')w.drops[3]={...item,id:3};
+   assert.equal(g.pickAt(10,10,press,race!==step+'-down'),true);
+   delete w.drops[3];
+  }
+  if(race==='activate')w.drops[3]={...item,id:3};
+  g.activateScene(10,10);
+  assert.equal(clicks,0,'double '+kind+' '+race);
+ }
  for(const d of [item,core]){
   const x=fixture(d);await x.request();
   assert.deepEqual(x.calls,[{path:'/api/resync',data:{epoch:12}}]);

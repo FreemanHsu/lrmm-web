@@ -900,7 +900,7 @@ class GameplayUI {
   const identity=hit.kind===4?[hit.key,hit.resource,hit.entry_generation,window.memberSelectionUI?.snapshot()]:this.dropExpected(hit);
   return JSON.stringify([live.epoch,live.generation,live.entryGeneration,this.world.map,this.world.player.entity_id,identity]);
  }
- pickAt(x,y,press){
+ pickAt(x,y,press,uniquePress=true){
   window.combatApproachUI?.cancel?.();
   const previous=this.sceneSelection;this.sceneSelection=null;
   if(!this.world||!this.v.live.ready)return false;
@@ -911,7 +911,11 @@ class GameplayUI {
   const paired=press===stamp&&previous?.stamp===stamp&&previous.generation===this.generation;
   if(hit.kind===4){this.generation++;this.chooseMonster(hit.key);this.paint()}
   else this.selectDrop(String(hit.id));
-  if(press===stamp)this.sceneSelection={stamp,paired,generation:this.generation};
+  if(press===stamp){
+   if(uniquePress&&this.sceneStamp(this.sceneHit(x,y,true))===stamp)
+    this.sceneSelection={stamp,paired,generation:this.generation};
+   else this.note('目标重叠，仅选中。请从战斗与编组中核对目标。');
+  }
   return true;
  }
  activateScene(x,y,single=false){
@@ -919,7 +923,7 @@ class GameplayUI {
   if(!selected||(!single&&!selected.paired)||selected.generation!==this.generation||this.busy||
      this.attackFlight||this.attackUncertain||this.v.live.movementUncertain&&!this.v.live.movingPost||
      window.fireballUI?.preview)return;
-  const hit=this.sceneHit(x,y,single);
+  const hit=this.sceneHit(x,y,true);
   if(!hit||this.sceneStamp(hit)!==selected.stamp)return;
   const monster=hit.kind===4;
   if(monster?this.selected!==hit.key:this.selectedDrop!==String(hit.id))return;

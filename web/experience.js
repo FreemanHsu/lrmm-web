@@ -270,15 +270,29 @@
   watch('quickbar-status',text=>{if(game)message(text,'quickbar-status')});
  }
 
- function hover(event,x,y){
+ // Retain coordinates only. A stationary pointer can acquire or lose a
+ // target when the camera pans or the server moves an actor.
+ let cursor=null;
+ function refreshHover(camera){
+  if(!cursor||performance.now()<cursor.next)return;
+  if(document.elementFromPoint(cursor.clientX,cursor.clientY)!==$('world'))return hover(null);
+  hover(cursor,cursor.x+camera.x,cursor.y+camera.y,cursor);
+ }
+ window.addEventListener('resize',()=>hover(null));
+ function hover(event,x,y,point){
+  cursor=event&&point&&game?{clientX:event.clientX,clientY:event.clientY,x:point.x,y:point.y,next:performance.now()+100}:null;
   const box=$('field-hover'),canvas=$('world');
   const npc=event&&game&&window.npcUI?.hitAt(x,y);
-  const hit=npc||event&&game&&window.gameplay?.sceneHit(x,y);
+  const entity=event&&game&&window.gameplay?.sceneHit(x,y);
+  const hit=npc||entity;
   const kind=!hit?'':npc?'npc':hit.kind===4?'monster':'drop';
   if(canvas.dataset.hover!==kind)canvas.dataset.hover=kind;
   if(!hit){if(!box.hidden)box.hidden=true;return}
-  const label=npc?window.NPC_ASSETS?.['npc:'+hit.resource]?.name||'NPC':
+  const overlap=npc?entity||!window.npcUI.hitAt(x,y,true):!window.gameplay.sceneHit(x,y,true);
+  let label=npc?window.NPC_ASSETS?.['npc:'+hit.resource]?.name||'NPC':
    kind==='monster'?window.gameplay.name(hit.resource)+' · Lv.'+(hit.level??'?'):window.gameplay.itemName(hit);
+  if(overlap)label+=' · 目标重叠，仅选择';
+  if(!box.hidden&&box.textContent===label&&event.next)return;
   if(box.textContent!==label)box.textContent=label;
   box.hidden=false;
   box.style.left=Math.max(0,Math.min(event.clientX+15,innerWidth-box.offsetWidth-5))+'px';
@@ -352,5 +366,5 @@
  $('technique-first').onclick=()=>techniques(false);
  $('technique-second').onclick=()=>techniques(true);
  new MutationObserver(()=>techniques()).observe($('pet-synthesis-status'),{childList:true});
- window.Experience={aimMedicine,canAimMedicine,phase,projectParty,quickbar,hover,growth,drawParty,techniques};
+ window.Experience={aimMedicine,canAimMedicine,phase,projectParty,quickbar,hover,refreshHover,growth,drawParty,techniques};
 })();

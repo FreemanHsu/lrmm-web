@@ -166,6 +166,34 @@ def check(page, results, baseline):
     page.evaluate("()=>{gameplay.world.pets['0:0'].stats_current=true;gameplay.paint();battleHUD.paint()}")
     assert first_pet.locator('.hp').inner_text() == before_hp
     page.locator('[data-panel-close="command-panel"]').click()
+    # Keep the physical mouse stationary as server projections move underneath.
+    pos=page.evaluate('''()=>{
+      const p=gameplay.pos('4:23'),c=worldPreview.camera;
+      return [p.x-c.x,p.y-c.y-13];
+    }''')
+    page.mouse.move(*pos)
+    label=page.locator('#field-hover')
+    label.wait_for(state='visible',timeout=2500)
+    assert 'Lv.19' in label.inner_text()
+    page.evaluate('''()=>{
+      const w=gameplay.world;
+      w.entities['4:24']={...w.entities['4:23'],id:24,key:'4:24',entry_generation:900002};
+    }''')
+    page.wait_for_function("document.getElementById('field-hover').textContent.includes('目标重叠')")
+    page.mouse.down()
+    page.evaluate("delete gameplay.world.entities['4:24']")
+    page.mouse.up()
+    assert page.evaluate('!gameplay.sceneSelection && !combatApproachUI.intent && !__offlineForbidden.length')
+    page.mouse.down()
+    page.locator('#field-draft').focus()
+    page.mouse.up()
+    assert page.evaluate('!gameplay.sceneSelection && !combatApproachUI.intent && !__offlineForbidden.length')
+    page.evaluate("window.offscreenActor=gameplay.world.entities['4:23'];delete gameplay.world.entities['4:23']")
+    label.wait_for(state='hidden',timeout=2500)
+    page.evaluate("gameplay.world.entities['4:23']=offscreenActor;delete window.offscreenActor")
+    label.wait_for(state='visible',timeout=2500)
+    page.mouse.move(400,200)
+    results['scene_hit']=['stationary cursor','overlap on press','focus changed','actor removed and restored']
     check_pet_gestures(page, results)
     results['pet_vitals']=['stale bars cleared','current bars restored','inactive core with stored HP']
     assert page.locator('[data-item-icon]').count() == 2

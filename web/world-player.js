@@ -923,6 +923,7 @@ function render(){
  const fireBinding=retainFireball(),stunBinding=currentStunBinding(),weakenBinding=currentWeakenBinding(),bindBinding=currentBindBinding(),snatchBinding=currentSnatcherBinding(),areaStunBindings=currentAreaStunBindings(),areaHealBindings=currentAreaHealBindings(),areaDamageBindings=currentAreaDamageBindings(),petTargetBindings=currentPetTargetBindings();currentPetPositiveBindings();
  window.minimapUI?.paint({data,ground,liveMode,ready:live?.ready,epoch:live?.epoch,generation:live?.generation,world:liveWorld,player:sim?.player,pets:sim?.pets});
  if(followCamera){camera.x=sim.player.pos.x-canvas.width/2;camera.y=sim.player.pos.y-canvas.height/2}
+ window.Experience?.refreshHover?.(camera);
  ctx.imageSmoothingEnabled=false;ctx.fillStyle='#263331';ctx.fillRect(0,0,canvas.width,canvas.height);
  window.MapObjectRenderer.drawGround(ctx,ground,data,camera);
  const layers=[[],[],[]];
@@ -1197,8 +1198,13 @@ function directSceneClick(e){
 canvas.addEventListener('mousedown',e=>{
  if(dragging&&e.button===0&&el('direct-scene')?.checked&&e.detail>1)dragging.repeat=true;
 });
+function clearScenePress(){
+ dragging=null;
+ if(window.gameplay)window.gameplay.sceneSelection=null;
+}
 canvas.addEventListener('pointerdown',e=>{
  if(e.button===2){
+  clearScenePress();
   e.preventDefault();cancelMemberMarquee();dragging=null;
   const input=marqueeInput(e);
   if(memberMarquee?.begin(input,marqueeFrame())){marqueePointer=e.pointerId;marqueeEvent=input;marqueeConnectionGeneration=live.generation;canvas.setPointerCapture(e.pointerId)}
@@ -1215,8 +1221,9 @@ canvas.addEventListener('pointerdown',e=>{
  const press=game?.sceneStamp?.(game.sceneHit(p.x+camera.x,p.y+camera.y));
  const npc=window.npcUI?.hitAt(p.x+camera.x,p.y+camera.y);
  const directNPC=npc&&!press&&directSceneClick(e)&&window.npcUI.hitAt(p.x+camera.x,p.y+camera.y,true)===npc;
- const direct=!npc&&press&&directSceneClick(e)&&game.sceneStamp(game.sceneHit(p.x+camera.x,p.y+camera.y,true))===press;
- dragging={start:p,camera:{...camera},moved:false,pointerId:e.pointerId,press,direct,npc,directNPC,started:performance.now(),epoch:live.epoch,stream:live.generation,world:liveWorld};canvas.setPointerCapture(e.pointerId);
+ const uniquePress=!!press&&!npc&&game.sceneStamp(game.sceneHit(p.x+camera.x,p.y+camera.y,true))===press;
+ const direct=uniquePress&&directSceneClick(e);
+ dragging={start:p,camera:{...camera},moved:false,pointerId:e.pointerId,press,uniquePress,direct,npc,directNPC,started:performance.now(),epoch:live.epoch,stream:live.generation,world:liveWorld};canvas.setPointerCapture(e.pointerId);
  dragging.selection=JSON.stringify(window.memberSelectionUI?.snapshot());
 });
 canvas.addEventListener('pointermove',e=>{
@@ -1224,7 +1231,7 @@ canvas.addEventListener('pointermove',e=>{
  if(el('world-map-panel').open){dragging=null;return;}
  if(dragging&&(e.buttons!==1||e.pointerId!==dragging.pointerId)){const id=dragging.pointerId;dragging=null;if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);return}
  const p=pointer(e);if(dragging){const dx=p.x-dragging.start.x,dy=p.y-dragging.start.y;if(Math.hypot(dx,dy)>6)dragging.moved=true;if(dragging.moved){followCamera=false;camera.x=dragging.camera.x-dx;camera.y=dragging.camera.y-dy}}
- window.Experience?.hover(dragging?null:e,p.x+camera.x,p.y+camera.y);
+ window.Experience?.hover(dragging?null:e,p.x+camera.x,p.y+camera.y,p);
  hover=N.worldToGrid(p.x+camera.x,p.y+camera.y);const inside=hover.x>=0&&hover.x<data.width&&hover.y>=0&&hover.y<data.height;el('hover').textContent=inside?`格子 (${hover.x}, ${hover.y}) · ${liveMode&&!live.ready?'通行情况尚未同步':nav.walkable(hover)?'可通行':'此处受阻'}`:'地图边界之外';
 });
 canvas.addEventListener('pointerup',e=>{
@@ -1251,7 +1258,7 @@ canvas.addEventListener('pointerup',e=>{
       !window.gameplay?.sceneHit(x,y)&&!window.shopUI?.supported(npc)&&!window.storageUI?.supported(npc))
     window.npcUI.directTalk(npc);
   }
-  else if(!window.gameplay?.pickAt(x,y,dragging.press))groundClick(N.worldToGrid(x,y),dragging.selection);
+  else if(!window.gameplay?.pickAt(x,y,dragging.press,dragging.uniquePress))groundClick(N.worldToGrid(x,y),dragging.selection);
   else if(direct)window.gameplay.activateScene(x,y,true);
  }
  dragging=null;
@@ -1262,14 +1269,16 @@ canvas.addEventListener('dblclick',e=>{
  const p=pointer(e);
  window.gameplay?.activateScene(p.x+camera.x,p.y+camera.y);
 });
-canvas.addEventListener('pointercancel',()=>{dragging=null;cancelMemberMarquee()});
+canvas.addEventListener('pointercancel',()=>{clearScenePress();cancelMemberMarquee()});
+document.addEventListener('focusin',e=>{if(e.target!==canvas)clearScenePress()},true);
+document.addEventListener('keydown',clearScenePress,true);
 function discardRedirect(){if(activePartyMove)activePartyMove.redirect=null}
 for(const name of ['pointerdown','keydown','visibilitychange','focusin'])document.addEventListener(name,discardRedirect,true);
 window.addEventListener('blur',discardRedirect);
-canvas.addEventListener('lostpointercapture',e=>{if(e.pointerId===marqueePointer)cancelMemberMarquee()});
+canvas.addEventListener('lostpointercapture',e=>{if(e.pointerId===dragging?.pointerId)clearScenePress();if(e.pointerId===marqueePointer)cancelMemberMarquee()});
 canvas.addEventListener('pointerleave',()=>{hover=null;window.Experience?.hover(null)});
-window.addEventListener('blur',()=>{dragging=null;window.Experience?.hover(null)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)dragging=null});
+window.addEventListener('blur',()=>{clearScenePress();window.Experience?.hover(null)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearScenePress();window.Experience?.hover(null)}});
 window.addEventListener('blur',cancelMemberMarquee);window.addEventListener('pagehide',cancelMemberMarquee);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelMemberMarquee()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)cancelMemberMarquee()});
