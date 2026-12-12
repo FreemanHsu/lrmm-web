@@ -115,7 +115,7 @@ let schedulingGroups=0;async function scheduling(name,run){await run();schedulin
   route.edge=require('../../web/daily-route.js').edge;
   const select=x.node('daily-destination'),button=x.node('daily-route-start'),hint=x.node('daily-route-next');
   select.value='migrita-shop';x.ctx.paintDailyRoute();
-  assert.match(hint.textContent,/057 → 出口 → 017 → 059/);
+  assert.match(hint.textContent,/057 → 北部 → 017 → 059/);
   select.value='forest-guide';x.ctx.paintDailyRoute();
   assert(button.disabled);assert.match(hint.textContent,/无法直接步行/);
   for(const [map,id,text] of [
