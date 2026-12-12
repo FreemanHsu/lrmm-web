@@ -77,8 +77,8 @@ class FireballUI {
   if(owner?.slot!==0||owner.generation!==0||owner.position_valid!==true||owner.position_requires_resync===true||
      moving&&(!stationaryMonster(m)||!revision(m.motion_revision)||!revision(proof?.generation)||
               !this.v.ownerMotionEnvelope?.(owner,m)))return '主人静止位置待确认。走完并停战后，可重新入图核对位置。';
-  if(!stationaryMonster(m)&&(!revision(m.motion_revision)||!cell(m.cell)||!cell(m.target)||
-     distance(m.cell,m.target)>1))return '目标静止位置待确认，可选择附近已停下的怪物。';
+  if(!stationaryMonster(m)&&(!revision(m.motion_revision)||!cell(m.cell)||!cell(m.target)))
+   return '目标移动信息待确认，请重新选择。';
   if(distance(owner.cell,m.cell)>8||m.target&&distance(owner.cell,m.target)>8)return '目标怪物距离超过 8 格；请正常移动后重新选择。';
   if(w.combat?.target)return '请先停止普通攻击，再选择火球术。';
   if(typeof this.v.fireballGate!=='function')return '等待操作状态同步。';
@@ -88,7 +88,7 @@ class FireballUI {
   if(this.gate())return false;const p=this.selected();
   const motion=revision(p.motion_revision)?{target_motion_revision:p.motion_revision}:{};
   if(!stationary(this.v.live.motion.get(0)))motion.move_generation=this.world.owner_motion_eligibility.generation;
-  this.preview={...this.context(),target:identity(p),motion,position:this.positionStamp(p),mp:this.world.player.stats[11],level:this.capability.level,cost:this.capability.mp_cost,name:this.name(p)};this.note='';this.paint();return true;
+  this.preview={...this.context(),target:identity(p),motion,position:this.positionStamp(p),movingTarget:!stationaryMonster(p),mp:this.world.player.stats[11],level:this.capability.level,cost:this.capability.mp_cost,name:this.name(p)};this.note='';this.paint();return true;
  }
  previewValid(){const s=this.preview,p=this.selected();return !!s&&this.current(s)&&capability(this.capability)&&s.level===this.capability.level&&s.cost===this.capability.mp_cost&&sameTarget(s.target,p)&&s.position===this.positionStamp(p)&&s.mp===this.world.player?.stats?.[11]&&this.learned()&&p.hp>0&&p.status!==1}
  cancel(){this.preview=null;this.note=this.flight?'已收起预览；已发送的火球术不能撤销。':'已取消预览，未发送技能请求。';this.paint()}

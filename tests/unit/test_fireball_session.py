@@ -392,33 +392,35 @@ class FireballSessionTests(unittest.IsolatedAsyncioTestCase):
             await self.submit()
         self.assertEqual((await self.submit())['status'], 'pending')
 
-    async def test_adjacent_step_binds_current_target_revision_and_both_endpoints(self):
+    async def test_moving_target_binds_current_revision_and_both_endpoints(self):
         x, y = self.cell
         self.entity().update(cell=[x-8,y], target=[x-7,y])
         with self.assertRaises(ValueError):
             await self.submit()
         self.obj['expected']['target_motion_revision'] = self.entity()['motion_revision']
-        for endpoint in ([x-9,y], [x-6,y]):
+        for endpoint in ([x-9,y], [x+3,y+9]):
             with patch.dict(self.entity(), target=endpoint), self.assertRaises(ValueError):
                 await self.submit()
         with patch.dict(self.entity(), motion_revision=99), self.assertRaises(ValueError):
             await self.submit()
         self.assertFalse(self.frames)
+        self.entity()['target'] = [x-2,y+4]
         lock, task = await self.queued()
         self.entity()['motion_revision'] += 1
         lock.release()
         self.assertEqual((await task)['status'], 'unconfirmed')
         self.assertFalse(self.frames)
 
-    async def test_in_range_step_can_hit_without_changing_reported_coordinates(self):
+    async def test_in_range_segment_can_hit_without_changing_reported_coordinates(self):
         x, y = self.cell
-        self.entity().update(cell=[x-8,y], target=[x-7,y])
+        self.entity().update(cell=[x-8,y], target=[x-2,y+6])
         self.obj['expected']['target_motion_revision'] = self.entity()['motion_revision']
         await self.submit()
         await self.mp()
         await self.alarm()
         self.assertEqual(self.result()['status'], 'confirmed')
         self.assertEqual(self.entity()['cell'], [x-8,y])
+        self.assertEqual(self.entity()['target'], [x-2,y+6])
         self.assertEqual(len(self.frames), 1)
 
     async def prepare_owner_segment(self):

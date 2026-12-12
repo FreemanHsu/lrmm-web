@@ -52,7 +52,7 @@ for(const f of families){
   x.ui.cancel();await x.ui.confirm();assert.equal(x.calls.length,0);
   assert.equal(x.ui.select(),true);const pending=x.ui.confirm(),r=x.calls[0];await x.ui.confirm();
   assert.equal(r.path,'/api/skill/'+f.prefix);
-  assert.deepEqual(r.body,{epoch:3,request_id:'cast-1',expected:{skill:f.skill,level:p.level,mp:p.mp_cost,...(f.skill===9?{target_motion_revision:0}:{})},target:identity});
+  assert.deepEqual(r.body,{epoch:3,request_id:'cast-1',expected:{skill:f.skill,level:p.level,mp:p.mp_cost,...([8,9].includes(f.skill)?{target_motion_revision:0}:{})},target:identity});
   x.event(receipt(f,r.body));r.resolve({status:'pending'});await pending;assert.equal(x.ui.busy,true);
   x.event(receipt(f,r.body,'confirmed'));assert.equal(x.ui.busy,false);assert.equal(x.ui.operation.level,p.level);
   assert.match(x.node('status').textContent,new RegExp(p.level+' 级'+f.name+'记录.*'+p.mp_cost+' MP.*服务器已确认'));

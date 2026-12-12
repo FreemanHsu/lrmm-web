@@ -160,12 +160,12 @@ class FireballSession(OwnerPetPositiveSession):
                 raise ValueError('移动命令已变化，请重新选择')
         elif 'move_generation' in expected:
             raise ValueError('主人位置已变化，请重新选择')
-        if cell != target:
-            # A single adjacent step has no intermediate grid cells. Both
-            # endpoints must be in range, regardless of animation progress.
-            if (max(abs(a-b) for a, b in zip(cell, target)) > 1
-                    or max(abs(a-b) for a, b in zip(owner['cell'], target)) > radius):
-                raise ValueError('请等待目标进入火球术范围')
+        # As for skill 9 the server checks current range and line of sight
+        # when processing the cast (T975). For 8 require BOTH reported
+        # endpoints in range of a stationary owner. Neither point is a
+        # prediction of where the monster will be when the cast resolves.
+        if cell != target and max(abs(a-b) for a, b in zip(owner['cell'], target)) > radius:
+            raise ValueError('请等待目标进入火球术范围')
         current['owner_motion'] = motion
         positions = [deepcopy(owner['cell']), deepcopy(cell)]
         target_state = deepcopy(entity)

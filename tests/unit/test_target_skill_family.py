@@ -192,11 +192,12 @@ async def success(self,skill,level):
 async def failure(self,skill,level,result):
     await self.select(skill,level);await self.submit();await self.alarm(result=result)
     receipt=self.result()
-    self.assertEqual(receipt['status'],'unconfirmed')
+    clean_miss = skill == 8 and result == 0
+    self.assertEqual(receipt['status'],'rejected' if clean_miss else 'unconfirmed')
     self.assertEqual(receipt['level'],level)
     self.assertEqual(self.b.skill_cooldown_until,receipt['started_ms']+self.profile['cooldown_ms'])
     self.assertNotIn('damage',receipt)
-    self.assertTrue(self.aborted)
+    self.assertEqual(bool(self.aborted), not clean_miss)
 
 async def changed(self,skill,queued):
     await self.select(skill,1)

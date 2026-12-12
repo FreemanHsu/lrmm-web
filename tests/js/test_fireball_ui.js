@@ -20,13 +20,14 @@ test('distinguishes an unsettled owner from a moving target without sending',()=
  const x=setup(),owner=x.live.motion.get(0);
  owner.target=[101,100];assert.match(x.ui.gate(),/主人静止位置/);
  owner.target=owner.cell;x.ui.world.entities['4:17'].target=[104,101];
- assert.match(x.ui.gate(),/目标静止位置/);assert.equal(x.ui.select(),false);assert.equal(x.calls.length,0);
+ assert.match(x.ui.gate(),/目标移动信息/);assert.equal(x.ui.select(),false);assert.equal(x.calls.length,0);
 });
-test('adjacent target steps require both endpoints and bind the motion revision through confirmation',async()=>{
+test('moving targets require both endpoints and bind the motion revision through confirmation',async()=>{
  const x=setup(),m=x.ui.selected();m.motion_revision=4;m.cell=[108,100];m.target=[109,100];
  assert.equal(x.ui.select(),false);
- m.target=[106,100];assert.equal(x.ui.select(),false);
- m.target=[107,100];assert.equal(x.ui.select(),true);
+ m.target=[102,106];assert.equal(x.ui.select(),true);assert.equal(x.ui.preview.movingTarget,true);
+ m.target=[107,100];await x.ui.confirm();assert.equal(x.calls.length,0);
+ assert.equal(x.ui.select(),true);
  m.motion_revision++;await x.ui.confirm();assert.equal(x.calls.length,0);assert.equal(x.ui.preview,null);
  assert.equal(x.ui.select(),true);const p=x.ui.confirm(),r=x.calls[0];
  assert.equal(r.body.expected.target_motion_revision,5);r.resolve({});await p;
