@@ -79,9 +79,11 @@ def verify(page, out, report, recording=False):
     assert page.evaluate('__t382.posts.length===0')
     page.evaluate("""()=>worldPreview.live.event({type:'phase',phase:'transitioning',epoch:383})""")
     assert page.evaluate('!worldPreview.live.ready')
+    assert page.locator('main').get_attribute('data-game-phase')=='transitioning'
     scene('transition','#field-wait')
     seed(page)
     assert page.locator('#field-wait').is_hidden()
+    assert page.locator('main').get_attribute('data-game-phase')=='ready'
     assert page.locator('.native-face:enabled').count()==4
     scene('party','.native-portraits')
     page.locator('#world').focus()

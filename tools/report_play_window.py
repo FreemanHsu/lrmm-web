@@ -9,6 +9,14 @@ import re
 import sys
 
 SHANGHAI = timezone(timedelta(hours=8))
+# Keep a closed list of route names. Never copy arbitrary paths, form fields,
+# click coordinates, character names or private chat into the digest.
+ROUTES = frozenset('''
+move move-actor move-members teleporter attack stop pickup core/pickup resync
+pets/summon pets/recall pets/revive/scroll pets/move skill/fireball skill/pet-positive
+inventory/use-stat inventory/use-hp shop/open shop/close shop/buy shop/sell/open
+shop/sell/one shop/sell/close npc/open npc/close npc/select quests/action fault
+'''.split())
 
 
 def finite(value):
@@ -58,12 +66,15 @@ def report(rows):
         elif kind == 'request' and row.get('path') == 'login':
             if not held:
                 raise ValueError('login outside lease')
-            current = {'records': [], 'closed': False, 'reloads': 0, 'errors': 0}
+            current = {'records': [], 'closed': False, 'reloads': 0, 'errors': 0, 'requests': Counter()}
             windows.append(current)
         elif current is not None:
             if kind == 'request' and row.get('path') in ('logout', 'characters/cancel'):
                 current['closed'] = True
                 current = None
+            elif kind == 'request' and row.get('path') != 'characters/select':
+                path = row.get('path')
+                current['requests'][path if path in ROUTES else 'other'] += 1
             elif kind == 'performance':
                 current['records'].append(row)
             elif kind == 'reload':
@@ -73,11 +84,41 @@ def report(rows):
     return [summarize(**window) for window in windows]
 
 
-def summarize(records, closed, reloads, errors):
-    result = dict(exit_requested=closed, reloads=reloads, errors=errors, inputs=0, span_s=0)
+def transitions(events):
+    # Separate browser phase observations from network timings. A new
+    # navigation, losing visibility, or recovery breaks the measurement.
+    last = pending = None
+    output = []
+    for event in events:
+        phase = event.get('phase')
+        nav = event['navigation']
+        if (event.get('visible') is not True or event.get('event') == 'pagehide'
+                or phase in ('reconnecting', 'failed', 'offline', 'login', 'selecting')
+                or last and last['navigation'] != nav):
+            pending = last = None
+        if phase == 'transitioning' and last and not pending:
+            pending = dict(start=local(event['stamp']), source=last['map'],
+                           destination=None, ready_frame_ms=None)
+            since = event['stamp']
+            output.append(pending)
+        if not world(event) or event.get('event') != 'state' or phase != 'ready':
+            continue
+        if pending:
+            if (event['entry'] != last['entry'] and event['map'] != last['map']
+                    and event.get('collision') == 'active'):
+                pending.update(destination=event['map'], ready_frame_ms=round(event['stamp'] - since, 2))
+            pending = None
+        last = event
+    return output
+
+
+def summarize(records, closed, reloads, errors, requests):
+    result = dict(exit_requested=closed, reloads=reloads, errors=errors, inputs=0, span_s=0,
+                  page_requests=dict(requests))
     if any(not finite(row.get('stamp')) or not finite(row.get('navigation')) for row in records):
         return dict(result, review='incomplete browser clock or legacy recording')
     events = sorted(records, key=lambda row: row['stamp'])
+    result['transitions'] = transitions(events)
     actions = [r for r in events if world(r) and r.get('input') in ('pointerdown', 'keydown')
                and r.get('id') not in ('character-login', 'live-connect', 'live-disconnect', 'live-fault')]
     if not actions:

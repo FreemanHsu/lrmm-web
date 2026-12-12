@@ -50,6 +50,25 @@ class PlayWindow(unittest.TestCase):
                       row(6) | dict(id='live-disconnect'))
         self.assertEqual(window['inputs'], 1)
 
+    def test_request_allowlist_does_not_claim_receipts(self):
+        window, = run(row(1), dict(kind='request', path='attack'),
+                      dict(kind='request', path='private-name'), row(2))
+        self.assertEqual(window['page_requests'], {'attack': 1, 'other': 1})
+        self.assertNotIn('private-name', json.dumps(window))
+
+    def test_transition_requires_new_ready_frame(self):
+        base = dict(input=None, event='state', phase='ready', collision='active')
+        before = row(1) | base
+        wait = row(2) | base | dict(phase='transitioning', ready=False)
+        after = row(3) | base | dict(map='003', entry=2)
+        valid, = run(before, wait, wait | dict(stamp=wait['stamp']+50), after)
+        edge, = valid['transitions']
+        self.assertEqual((edge['source'], edge['destination'], edge['ready_frame_ms']), ('057','003',1000))
+        for changes in (dict(entry=1), dict(map='057'), dict(navigation=3),
+                        dict(visible=False), dict(collision='invalid'), dict(phase='reconnecting')):
+            invalid, = run(before, wait, after | changes)
+            self.assertIsNone(invalid['transitions'][0]['ready_frame_ms'])
+
     def test_missing_clock_and_mixed_leases(self):
         window, = run(row(1), row(12) | dict(stamp=None))
         self.assertEqual(window['span_s'], 0)

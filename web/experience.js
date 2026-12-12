@@ -173,6 +173,7 @@
   update();waitingTimer=setInterval(update,1000);
  }
  function phase(name){
+  main.dataset.gamePhase=name;
   cancelAim();
   const active=name==='ready';
   if(active!==game&&(active||['selecting','offline','failed'].includes(name))){
