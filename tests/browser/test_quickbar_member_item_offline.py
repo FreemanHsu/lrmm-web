@@ -88,6 +88,37 @@ def verify(page,out,r):
  page.evaluate("gameplay.world.pets['0:0'].generation++")
  page.mouse.up()
  check('!__calls.length','pet replacement between press and release does not use medicine')
+ # Place synthetic party members apart, then project two onto one another.
+ mark=page.locator('[data-recipient="0"]')
+ def spread():
+  page.evaluate("""()=>{const {sim}=worldPreview;
+    sim.pets.forEach((a,i)=>{a.pos={x:sim.player.pos.x+100+i*70,y:sim.player.pos.y}});
+    worldPreview.render()}""")
+ seed();bind();key('Backquote');spread();aim()
+ check('!document.querySelector(".field-recipients button").hidden','owner has a separate scene medicine marker')
+ page.evaluate("()=>{const {sim}=worldPreview;sim.pets[0].pos={...sim.player.pos};worldPreview.render()}")
+ check("document.querySelectorAll('.field-recipients button:not([hidden])').length===worldPreview.sim.pets.length-1",'overlapping scene marks both disappear')
+ page.mouse.click(540,455)
+ check('!__calls.length && document.querySelector(".field-recipients").hidden','missing a marker consumes neither a potion nor a movement request')
+ spread();aim()
+ box=mark.bounding_box()
+ page.mouse.move(box['x']+23,box['y']+13);page.mouse.down()
+ page.evaluate("gameplay.world.inventory.pocket[79].count--")
+ page.mouse.up()
+ check('!__calls.length','stack changed during scene gesture cannot be used')
+ seed();bind();key('Backquote');spread();aim()
+ pet_mark=page.locator('[data-recipient="1"]')
+ box=pet_mark.bounding_box()
+ page.mouse.move(box['x']+20,box['y']+15);page.mouse.down()
+ page.evaluate("()=>{const {sim}=worldPreview;sim.pets[0].pos.x+=60;worldPreview.render()}")
+ page.mouse.up()
+ check('!__calls.length','a pet moving out from under the cursor cannot receive an unintended dose')
+ spread();aim()
+ page.screenshot(path=out/'scene-recipient-synthetic.png')
+ mark.dblclick()
+ check("__calls.length===1 && __calls[0].path==='/api/inventory/use-stat' && memberSelectionUI.snapshot().mode==='all'",'a double click on the owner marker consumes once with no ground click or selection change')
+ page.evaluate("()=>__calls[0].reject(Object.assign(Error('synthetic refusal'),{serverRejected:true}))")
+ page.wait_for_function('!gameplay.busy && !gameplay.statItemBusy')
  seed();bind();key('2');aim()
  faces.first.dblclick()
  check("__calls.length===1 && __calls[0].path==='/api/inventory/use-stat' && __calls[0].body.source_slot===79 && memberSelectionUI.snapshot().actors[0].slot===1",'owner portrait dispatches once even on double click')
@@ -221,4 +252,4 @@ def verify_delayed(page,out,r):
 
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True);p.add_argument('--delayed',action='store_true');a=p.parse_args()
- raise SystemExit(run_page(a.output,'t1100-delayed-quick-item-' if a.delayed else 't1051-quick-item-browser-',(__file__,SOURCE,HISTORY,'tests/browser/test_fireball_offline.py','web/quickbar-ui.js','web/quickbar-integration.js','web/member-selection-ui.js','web/gameplay-ui.js','web/pet-stat-item-ui.js','web/world-player.js'),verify_delayed if a.delayed else verify))
+ raise SystemExit(run_page(a.output,'t1100-delayed-quick-item-' if a.delayed else 't1051-quick-item-browser-',(__file__,SOURCE,HISTORY,'web/experience.js','web/experience.css','tests/browser/test_fireball_offline.py','web/quickbar-ui.js','web/quickbar-integration.js','web/member-selection-ui.js','web/gameplay-ui.js','web/pet-stat-item-ui.js','web/world-player.js'),verify_delayed if a.delayed else verify))

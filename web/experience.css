@@ -24,6 +24,9 @@
  main{display:block;overflow:clip;max-width:none;width:100vw;padding:0;position:relative}
  #play-area,.map-area,.stage,#world{display:block;width:100%;height:100%;border:0;border-radius:0;box-shadow:none}
  #world{aspect-ratio:auto;cursor:default;outline:0}
+ .field-recipients{position:absolute;inset:0;overflow:hidden;cursor:default}
+ .field-recipients button{position:absolute;top:0;left:0;box-sizing:border-box;width:48px;height:28px;padding:0;border:1px solid #fff4aa;border-radius:14px;background:#145340ed;color:#fff8cc;font:bold 13px system-ui;box-shadow:0 1px 4px #101e32;cursor:crosshair}
+ .field-recipients button:hover{background:#227754;outline:2px solid #fff4aa}
  #world[data-hover=monster],#world.aim-fireball[data-hover]{cursor:crosshair}
  #world[data-hover=drop]{cursor:grab}
  #world[data-hover=npc]{cursor:pointer}

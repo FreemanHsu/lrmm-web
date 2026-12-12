@@ -268,7 +268,7 @@ class QuickbarIntegration {
   };
   const name=this.ui.source(binding)?.label||'药品';
   root.Experience.aimMedicine({name,press,release});
-  return {ok:true,message:name+' · 点击队员头像使用 1 件，满值仍消耗。Esc 取消。'};
+  return {ok:true,message:name+' · 点击头像或场景加号使用 1 件，满值仍消耗。Esc 取消。'};
  }
  activate(binding,source='pointer',inspect=false){
   if(this.destroyed)return {ok:false,message:'快捷栏已关闭。'};

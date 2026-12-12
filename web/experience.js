@@ -18,7 +18,7 @@
    if(aim){
     const use=aim,down=medicineDown;
     cancelAim();
-    if(canAim()&&!document.hidden&&document.hasFocus()&&down?.slot===slot&&e.detail===1&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey)
+    if(canAim()&&!document.hidden&&document.hasFocus()&&down?.slot===slot&&!down.mark&&performance.now()-down.at<650&&e.detail===1&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey)
      use.release(down.frozen);
     return;
    }
@@ -30,12 +30,47 @@
   return face;
  });
  const medicine=$('field-medicine');
+ const recipients=document.createElement('div');
+ recipients.className='field-recipients';recipients.hidden=true;
+ $('world').after(recipients);
+ // Only visibly marked party members are usable here. The transparent
+ // space between them consumes a miss instead of walking or attacking.
+ const marks=faces.map((face,slot)=>{
+  const b=document.createElement('button');
+  b.type='button';b.hidden=true;b.tabIndex=-1;
+  b.textContent=slot?'＋宠'+slot:'＋主人';
+  b.dataset.recipient=String(slot);
+  recipients.append(b);
+  return b;
+ });
+ function placeRecipients(){
+  if(!aim)return;
+  const view=window.worldPreview,roster=view.memberContext();
+  const actors=[view.sim.player,...view.sim.pets];
+  const points=marks.map((b,slot)=>{
+   const row=roster.ready&&roster.actors.find(a=>a.slot===slot);
+   const actor=row&&actors.find(a=>a.serverSlot===slot&&a.generation===row.generation);
+   if(!actor||faces[slot].button.disabled||slot&&actor.generation!==faces[slot].generation)return null;
+   const x=Math.round(actor.pos.x-view.camera.x),y=Math.round(actor.pos.y-view.camera.y)-25;
+   return Number.isFinite(x)&&Number.isFinite(y)?{x,y}:null;
+  });
+  marks.forEach((b,slot)=>{
+   const p=points[slot];
+   const overlap=p&&points.some(q=>q&&q!==p&&Math.abs(p.x-q.x)<52&&Math.abs(p.y-q.y)<32);
+   const hide=!p||overlap||p.x<24||p.y<14||p.x>$('world').width-24||p.y>$('world').height-14;
+   if(b.hidden!==hide)b.hidden=hide;
+   if(b.hidden)return;
+   const pos='translate('+(p.x-24)+'px,'+(p.y-14)+'px)';
+   if(b.style.transform!==pos)b.style.transform=pos;
+  });
+ }
  let aim=null,spell=null,medicineDown=null,aimTimer;
  function canAim(){
   return game&&desktop.matches&&window.worldPreview?.live.ready&&!$('world-map-panel').open;
  }
  function cancelAim(){
   clearTimeout(aimTimer);aim=spell=medicineDown=null;medicine.hidden=true;
+  recipients.hidden=true;
   $('world').classList.remove('aim-fireball');
   hud.classList.remove('aiming');
  }
@@ -73,18 +108,40 @@
   cancelAim();aim=choice;
   hud.classList.remove('folded');fold.setAttribute('aria-expanded','true');
   hud.classList.add('aiming');
-  medicine.textContent=choice.name+' · 点头像使用 1 件 · 满值仍消耗 · Esc 取消';
+  recipients.hidden=false;placeRecipients();
+  medicine.textContent=choice.name+' · 点头像或场景加号使用 1 件 · 满值仍消耗 · Esc 取消';
   medicine.hidden=false;aimTimer=setTimeout(cancelAim,10000);
  }
+ let lastMark=null;
+ recipients.addEventListener('click',e=>{
+  if(!aim)return;
+  const use=aim,down=medicineDown;
+  placeRecipients();
+  const ok=down?.mark===e.target&&!e.target.hidden&&document.elementFromPoint(e.clientX,e.clientY)===down.mark&&
+   performance.now()-down.at<650&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<=6;
+  cancelAim();
+  if(e.detail===1)lastMark={x:e.clientX,y:e.clientY,at:performance.now()};
+  if(ok&&canAim()&&!document.hidden&&document.hasFocus()&&e.detail===1&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey)
+   use.release(down.frozen);
+ });
  document.addEventListener('pointerdown',e=>{
+  if(lastMark){
+   const last=lastMark;lastMark=null;
+   if(e.target===$('world')&&e.button===0&&performance.now()-last.at<450&&Math.hypot(e.clientX-last.x,e.clientY-last.y)<=6){
+    e.preventDefault();e.stopImmediatePropagation();return;
+   }
+  }
   if(spell){
    if(e.target!==$('world')||e.button!==0||!e.isPrimary)cancelAim();
    return;
   }
   if(!aim)return;
-  const slot=faces.findIndex(f=>f.button.contains(e.target));
+  // A second pointer or an expired press must never rebind the dose.
+  if(medicineDown)return cancelAim();
+  const mark=marks.includes(e.target)?e.target:null;
+  const slot=mark?marks.indexOf(mark):faces.findIndex(f=>f.button.contains(e.target));
   if(slot<0||!e.isPrimary||e.button!==0||e.shiftKey||e.altKey||e.metaKey||e.ctrlKey)return cancelAim();
-  medicineDown={slot,frozen:aim.press(slot)};
+  medicineDown={slot,mark,frozen:aim.press(slot),at:performance.now(),x:e.clientX,y:e.clientY};
  },true);
  document.addEventListener('keydown',e=>{
   if(!aim&&!spell)return;
@@ -357,6 +414,7 @@
  }
  function drawParty(ctx,sim,camera,world,foreground){
   if(!game||!world||!window.worldPreview?.live.ready)return;
+  if(foreground&&aim)placeRecipients();
   ctx.save();
   if(!foreground){
    for(const actor of [sim.player,...sim.pets]){
