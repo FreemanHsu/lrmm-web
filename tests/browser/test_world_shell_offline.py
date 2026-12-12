@@ -253,7 +253,37 @@ def check(page, results, baseline):
     bag.locator('.window-title select').select_option('top')
     page.locator('#bag-grid [data-slot="0"]').dblclick()
     assert page.evaluate('!equipmentUI.choice && !__offlineForbidden.length')
-    results['bag']=['visible 80 + 15', 'inspect without selection', 'wear / remove preview only','no double-click potion']
+    page.evaluate("""()=>{
+      const live=worldPreview.live;
+      window.gearCheck={post:live.post,calls:[],worn:equipmentUI.world.inventory.equipment[6]};
+      live.post=async(path,b)=>{
+        if(!path.startsWith('/api/equipment/'))return gearCheck.post(path,b);
+        gearCheck.calls.push([path,b.equipment_slot,b.pocket_slot??null,b.expected_item.item]);
+        throw Object.assign(Error('offline refusal'),{serverRejected:true});
+      };
+    }""")
+    worn.drag_to(slot)
+    assert not page.evaluate('gearCheck.calls.length')
+    worn.drag_to(page.locator('#bag-grid [data-slot]:not([data-item])').last)
+    assert page.evaluate('gearCheck.calls')==[['/api/equipment/unequip',6,None,5917]],page.evaluate('[equipmentUI.gate(),equipmentUI.stationary()]')
+    page.evaluate("""()=>{
+      delete equipmentUI.world.inventory.equipment[6];gameplay.paint();equipmentUI.paint();
+      document.querySelector('#bag-grid [data-slot="79"]').addEventListener('click',()=>equipmentUI.serial++,{once:true});
+    }""")
+    slot.dblclick()
+    assert page.evaluate('gearCheck.calls.length')==1
+    if page.evaluate('!!equipmentUI.choice'):
+        page.locator('#equipment-cancel').click()
+        bag.locator('.window-title select').select_option('top')
+    slot.dblclick()
+    assert page.evaluate('gearCheck.calls.slice(1)')==[['/api/equipment/equip',6,79,5917]]
+    page.evaluate("""()=>{
+      worldPreview.live.post=gearCheck.post;equipmentUI.world.inventory.equipment[6]=gearCheck.worn;
+      delete window.gearCheck;gameplay.paint();equipmentUI.paint();
+    }""")
+    results['bag']=['visible 80 + 15', 'inspect without selection', 'occupied slot preview only',
+                    'no double-click potion','occupied drag blocked','stale double click blocked',
+                    'direct unequip to first available','direct equip, synthetic refusal']
     page.locator('#bag-panel .window-title select').select_option('equipment-panel')
     assert page.locator('#bag-panel').evaluate('p=>p.scrollTop>0&&scrollY===0')
     page.screenshot(path=OUT/'bag-gear.png')

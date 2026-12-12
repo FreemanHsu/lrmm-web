@@ -6,7 +6,7 @@ from offline_page import run_page
 from test_world_map_offline import SYNC
 HISTORY='docs/evidence/t1593-ordinary-pair-partial/var__t1593-pair01__report.json.gz'
 def verify(page,out,report):
- report.update(synthetic_events=True,actual_media_decode=True,limits=['907 historical state shape only; these92/5F notifications are synthetic, never recovered907 payloads.','Original WAV decode/playback is a browser check, not game sound occurrence or Windows listening proof.'])
+ report.update(synthetic_events=True,actual_media_decode=True,limits=['907 historical state shape only; 92/5F/6E notifications are synthetic, never recovered907 payloads.','Original WAV decode/playback is a browser check, not game sound occurrence or Windows listening proof.'])
  def check(js,label):
   assert page.evaluate(js),label;report['checks'].append(label)
  seed=next(x['state']for x in json.loads(gzip.decompress((ROOT/HISTORY).read_bytes()))['steps']if x['step']=='fresh_entry')
@@ -54,6 +54,24 @@ def verify(page,out,report):
  page.evaluate("__sendFeedback({kind:'pet_level_limit',active_slot:0,resource:543,generation:1,name:'离线测试宠'})")
  page.locator('#battle-status').screenshot(path=str(out/'pet-level-limit-mobile.png'))
  check("document.querySelector('#battle-status').textContent.includes('离线测试宠')",'current pet notice survives normal narrow layout')
+ page.evaluate('''async()=>{
+  const live=worldPreview.live, factory=battleFeedback.audioFactory;
+  window.__petDeathAudio=[];
+  battleFeedback.audioFactory=url=>{const a=factory(url);__petDeathAudio.push(a);return a};
+  const emit=e=>live.event({epoch:live.epoch,id:++__feedbackId,...e});
+  const key='0:'+gameplay.world.player.entity_id;
+  for(let i=0;i<2;i++){
+   const pets=structuredClone(gameplay.world.pets),pet=pets['0:0'];
+   pet.status=pet.variant=1;pet.hp=pet.stats[10]=0;
+   pet.projection_revision++;pet.provenance='state';
+   await emit({type:'owner_pets',revision:live.ownerRevision+1,pets,opcode:0x6e,
+    actors_added:[],actors_removed:[],pending_cancelled_slots:[]});
+   await emit({type:'entity_state',key,status:1,cell:live.motion.get(1).cell});
+  }
+ }''')
+ page.wait_for_function('__petDeathAudio[0]?.ended')
+ check("__petDeathAudio.length===1 && __petDeathAudio[0].src.endsWith('/0053.wav') && !battleFeedback.sounds.size",
+       'same active pet generation, two matching state projections, one actual 53 playback')
  page.evaluate('window.dispatchEvent(new Event("pagehide"))')
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--output',required=True);a=p.parse_args()

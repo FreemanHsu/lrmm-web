@@ -93,6 +93,7 @@ class EquipmentUI {
   const panel=document.getElementById('bag-panel'),detail=document.getElementById('bag-inspect');
   if(!panel?.querySelector?.('.bag-overview')||!detail)return;
   this.detail=detail;
+  this.mountGestures(panel);
   const inspect=e=>{
    const cell=e.target.closest('[data-slot][data-item]'),grid=cell?.parentElement;
    if(!grid||!['bag-grid','equipment-grid'].includes(grid.id)||!this.world||panel.hidden)return;
@@ -102,9 +103,9 @@ class EquipmentUI {
    if(e.type==='contextmenu')e.preventDefault();
    this.inspected={cell,worn,slot,serial:this.serial};
    this.paintInspection();
-   // Only open the existing preview. Never consume, exchange or dispatch.
    if(e.type!=='dblclick'||e.button!==0||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey||this.gate())return;
    if(!worn){
+    if(this.finishGesture(cell,'equip'))return;
     if(this.selected()?.item.slot===slot)this.previewSelected();
    }else if(slot>=1&&slot<=10&&this.profile(item)){
     this.$('worn').value=String(slot);
@@ -113,6 +114,58 @@ class EquipmentUI {
    }
   };
   for(const type of ['mouseover','focusin','contextmenu','dblclick'])panel.addEventListener(type,inspect);
+ }
+ mountGestures(panel){
+  const mime='application/x-lrmm-worn',plain=e=>!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey;
+  const reset=()=>{this.gesture=null};
+  document.addEventListener('mousedown',e=>{
+   const cell=e.target.closest?.('#equipment-grid [data-item],#bag-grid [data-item]');
+   if(!cell||e.button||!plain(e)||panel.hidden)return reset();
+   if(e.detail===2&&cell===this.gesture?.cell&&!this.gesture.drag){
+    this.gesture.second=true;return;
+   }
+   reset();
+   if(e.detail!==1||!this.world||this.gate()||!this.stationary())return;
+   const kind=cell.parentElement.id==='equipment-grid'?'unequip':'equip';
+   const item=this.world.inventory[kind==='equip'?'pocket':'equipment'][cell.dataset.slot];
+   if(!item||!equal(item,cell.slotItem)||this.inspect(kind,item).reason)return;
+   this.gesture={...this.context(),cell,kind,item:copy(item),inventory:copy(this.world.inventory),
+    player:copy(this.world.player),profiles:copy(this.profiles),started:performance.now()};
+  },true);
+  root.addEventListener('blur',reset);
+  document.addEventListener('keydown',reset);
+  document.addEventListener('dragend',reset);
+  new MutationObserver(reset).observe(panel,{attributes:true,attributeFilter:['hidden']});
+  panel.addEventListener('dragstart',e=>{
+   const c=this.gesture;
+   if(!e.target.closest('#equipment-grid [data-item]'))return reset();
+   if(!c||c.kind!=='unequip'||c.cell!==e.target||!plain(e)||!e.dataTransfer){
+    reset();e.preventDefault();return;
+   }
+   c.drag=crypto.randomUUID();
+   e.dataTransfer.setData(mime,c.drag);e.dataTransfer.effectAllowed='move';
+  });
+  const empty=e=>plain(e)&&this.gesture?.drag&&e.dataTransfer?.types.includes(mime)&&
+   e.target.closest('#bag-grid [data-slot]:not([data-item])');
+  panel.addEventListener('dragover',e=>{
+   if(empty(e)){e.preventDefault();e.dataTransfer.dropEffect='move'}
+  });
+  panel.addEventListener('drop',e=>{
+   const cell=empty(e),c=this.gesture;
+   if(!cell||e.dataTransfer.getData(mime)!==c.drag)return reset();
+   e.preventDefault();
+   if(!panel.hidden&&!this.world?.inventory?.pocket?.[cell.dataset.slot])this.finishGesture(c.cell,'unequip');
+   reset();
+  });
+ }
+ finishGesture(cell,kind){
+  const c=this.gesture;this.gesture=null;
+  if(!c||c.cell!==cell||c.kind!==kind||!cell.isConnected||!equal(cell.slotItem,c.item)||
+    (kind==='equip'?(!c.second||this.selected()?.item.slot!==c.item.slot):!c.drag)||
+    performance.now()-c.started>(c.drag?12000:900)||this.gate()||!this.canSubmit(c)||
+    root.gameplay?.world!==c.world||this.inspect(kind,c.item).reason)return false;
+  // Use the original preimage and the same submission lock as the detail panel.
+  this.choice=c;this.note='';void this.confirm();return true;
  }
  paintInspection(){
   if(!this.inspected)return;
@@ -123,7 +176,10 @@ class EquipmentUI {
   }
   const profile=this.profile(item);
   const lines=[`${worn?'装备':'背包'} ${slot} · ${this.name(item.item)} × ${item.count}`];
-  if(profile)lines.push(`需要 ${profile.required_level} 级 · 角色类型${profile.can_equip_type?'符合':'不符'} · 槽 ${profile.allowed_slots.join('、')}`);
+  if(profile){
+   lines.push(`需要 ${profile.required_level} 级 · 角色类型${profile.can_equip_type?'符合':'不符'} · 槽 ${profile.allowed_slots.join('、')}`);
+   lines.push(this.inspect(worn?'unequip':'equip',item).reason||(worn?'拖至背包空格脱下，放入首个空格':'双击穿上'));
+  }
   if(item.option||item.option_level)lines.push(`附加 ${item.option} · 等级 ${item.option_level}`);
   if(item.synergy||item.synergy_level)lines.push(`协同 ${item.synergy} · 等级 ${item.synergy_level}`);
   if(item.duration)lines.push(`时效记录 ${item.duration}（剩余时间待核对）`);

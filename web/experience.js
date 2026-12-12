@@ -145,7 +145,7 @@
   new MutationObserver(run).observe(node,{childList:true,characterData:true,subtree:true});
   run();
  }
- for(const id of ['battle-status','status','npc-status','drop-recovery','battle-no-hit','chat-status','daily-route-status']){
+ for(const id of ['battle-status','status','npc-status','equipment-status','drop-recovery','battle-no-hit','chat-status','daily-route-status']){
   watch(id,text=>{if(game)message(text,id)});
  }
  watch('combat-log',text=>{if(game)message(text.split('\n').at(-1),'damage')});
