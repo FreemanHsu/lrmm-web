@@ -175,7 +175,7 @@ class InventoryTransferUI {
   if(this.source!==null&&(!same(this.sourceItem,this.pocket[this.source]??null)||(this.target!==null&&!this.selectionValid()))){this.resetChoice();if(!this.operationLocked(this.operation))this.note='源槽或目标槽已变化，请重新选择并输入数量。'}
   if(this.choice&&!this.choiceValid(this.choice))this.choice=null;
   const ready=this.ready(),locked=this.locked(),$=this.$;
-  const options=(id,rows,value)=>{const node=$(id);node.replaceChildren(...rows.map(([value,label])=>{const el=document.createElement('option');el.value=String(value);el.textContent=label;return el}));node.value=value===null?'':String(value)};
+  const options=(id,rows,value)=>{const node=$(id),signature=JSON.stringify(rows);if(node.transferRows!==signature){node.transferRows=signature;node.replaceChildren(...rows.map(([value,label])=>{const el=document.createElement('option');el.value=String(value);el.textContent=label;return el}))}node.value=value===null?'':String(value)};
   options('inventory-transfer-source',[['','请选择源槽…'],...Object.entries(this.pocket).filter(([index,item])=>this.sourceAllowed(item,Number(index))).sort((a,b)=>Number(a[0])-Number(b[0])).map(([index,item])=>[index,`槽 ${index} · ${itemName(item)} × ${item.count}`])],this.source);
   options('inventory-transfer-target',[['','请选择目标槽…'],...Array.from({length:80},(_,i)=>i).filter(i=>this.source!==null&&this.targetAllowed(i)).map(i=>[i,this.pocket[i]?`槽 ${i} · ${itemName(this.pocket[i])} × ${this.pocket[i].count}`:`槽 ${i} · 空槽`])],this.target);
   $('inventory-transfer-source').disabled=!ready||locked;

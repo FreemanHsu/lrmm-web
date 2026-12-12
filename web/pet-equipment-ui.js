@@ -162,7 +162,13 @@ class PetEquipmentUI{
  }
  paint(){
   if(this.choice&&!this.choiceValid()){this.choice=null;this.source='';this.target='';this.note='完整来源、角色或连接已变化，请重新选择。'}
-  const option=(value,text,disabled=false)=>{const n=document.createElement('option');n.value=value;n.textContent=text;n.disabled=disabled;return n};
+  const option=(value,textContent,disabled=false)=>({value,textContent,disabled});
+  const update=(node,...rows)=>{
+   const signature=JSON.stringify(rows);
+   if(node.gearRows===signature)return;
+   node.replaceChildren(...rows.map(row=>Object.assign(document.createElement('option'),row)));
+   node.gearRows=signature;
+  };
   const sources=[],targets=[];
   for(let slot=0;slot<80;slot++){
    const i=this.world?.inventory?.pocket?.[slot];if(!obj(i))continue;
@@ -175,8 +181,8 @@ class PetEquipmentUI{
    targets.push(option(String(slot),`口袋 ${slot} · ${String(p.name||'未命名宠物')}${reason?' · '+reason:' · 首空装备槽 '+firstEmpty(p)}`,!!reason));
   }
   const gate=this.gate();
-  this.$('source').replaceChildren(option('','请选择一件背包宠物装备…'),...sources);this.$('source').value=this.source;this.$('source').disabled=!!gate||!sources.length;
-  this.$('target').replaceChildren(option('','请选择当前口袋宠物…'),...targets);this.$('target').value=this.target;this.$('target').disabled=!!gate||!targets.length;
+  update(this.$('source'),option('','请选择一件背包宠物装备…'),...sources);this.$('source').value=this.source;this.$('source').disabled=!!gate||!sources.length;
+  update(this.$('target'),option('','请选择当前口袋宠物…'),...targets);this.$('target').value=this.target;this.$('target').disabled=!!gate||!targets.length;
   const c=this.choice;
   this.$('preview').textContent=c?`背包 ${c.data.item.slot} · ${this.itemName(c.data.item.item)} × 1 · 实际时长 ${c.data.item.duration} → ${c.data.pet.name}（口袋 ${c.data.pet.slot}）首空装备槽 ${c.data.equipment_slot}。确认后等待背包、装备与宠物属性确认，不自动替换或脱下。`:'选择单件装备与口袋宠物，核对首空槽后确认一次。';
   this.$('confirm').disabled=!!gate||!c;this.$('cancel').disabled=!c&&!this.source&&!this.target;

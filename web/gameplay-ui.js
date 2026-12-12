@@ -92,7 +92,7 @@ class GameplayUI {
   this.attackFlight=null;
   if(world&&this.attackUncertain&&this.attackUncertain.epoch!==this.v.live.epoch){this.clearAttackPending(this.attackUncertain.epoch);this.attackUncertain=null}
  }
- sync(world){this.petSignature=null;this.selectedIdentity=null;this.activeIdentity=null;this.targetReplaced=false;this.localPickupRequest=null;this.syncAttack(world);this.forestSuspended=false;this.forestGeneration++;this.forestLayer?.clear();this.resetConsumableDelay();this.selectedPet=null;this.inventorySelection=null;this.inventoryDestination=null;this.generation++;this.world=world;this.receiveConsumableDelay(world?.consumable_delay_state);this.selected=null;this.selectedDrop=null;this.selectedDropSnapshot=null;this.busy=false;this.attacks.clear();this.fighting.clear();this.observedActors?.clear();this.hits=[];this.log=[];this.paint();this.note(world?'已从服务器重建战斗、地面物品、背包和宠物口袋；请重新选择成员与目标。':'角色、背包和宠物状态待同步；请查看连接提示。');this.inventoryNote(world?'背包已从服务器同步。点击物品，再选择一个空槽。':'背包等待同步，数量尚未确认；不会重发操作。');const history=world?.inventory_previous,previous=history?.operation;if(history?.prior_session===true&&Number.isSafeInteger(history.original_epoch)&&history.original_epoch<this.v.live.epoch&&previous?.kind==='pickup_item'){const status={pending:'等待确认',confirmed:'已确认',rejected:'已拒绝',conflict:'结果冲突',unconfirmed:'确认不完整'}[previous.status]||'结果待核对';const message=`上次普通拾取记录：${status}，${previous.recovery_required?'后续消息与原结果矛盾，请核对恢复后的背包；':''}仅供核对；新快照不会补记旧请求成功。`;this.note(message);this.inventoryNote(message)}if(history?.prior_session===true&&Number.isSafeInteger(history.original_epoch)&&history.original_epoch<this.v.live.epoch&&previous?.kind==='use_stat'){this.inventoryNote(`上次${previous.stat==='mp'?'MP':'HP'}物品使用未完整确认；当前背包和属性已重新同步，请核对后重新选择，不会自动重发。`)}if(['pickup_item','pickup_core'].includes(world?.inventory_operation?.kind)&&!world.inventory_operation.prior_session)this.event({type:'inventory_operation',epoch:this.v.live.epoch,operation:world.inventory_operation});if(this.attackUncertain)this.note(this.attackRecoveryMessage())}
+ sync(world){this.lastCounterattack=null;this.petSignature=null;this.selectedIdentity=null;this.activeIdentity=null;this.targetReplaced=false;this.localPickupRequest=null;this.syncAttack(world);this.forestSuspended=false;this.forestGeneration++;this.forestLayer?.clear();this.resetConsumableDelay();this.selectedPet=null;this.inventorySelection=null;this.inventoryDestination=null;this.generation++;this.world=world;this.receiveConsumableDelay(world?.consumable_delay_state);this.selected=null;this.selectedDrop=null;this.selectedDropSnapshot=null;this.busy=false;this.attacks.clear();this.fighting.clear();this.observedActors?.clear();this.hits=[];this.log=[];this.paint();this.note(world?'已从服务器重建战斗、地面物品、背包和宠物口袋；请重新选择成员与目标。':'角色、背包和宠物状态待同步；请查看连接提示。');this.inventoryNote(world?'背包已从服务器同步。点击物品，再选择一个空槽。':'背包等待同步，数量尚未确认；不会重发操作。');const history=world?.inventory_previous,previous=history?.operation;if(history?.prior_session===true&&Number.isSafeInteger(history.original_epoch)&&history.original_epoch<this.v.live.epoch&&previous?.kind==='pickup_item'){const status={pending:'等待确认',confirmed:'已确认',rejected:'已拒绝',conflict:'结果冲突',unconfirmed:'确认不完整'}[previous.status]||'结果待核对';const message=`上次普通拾取记录：${status}，${previous.recovery_required?'后续消息与原结果矛盾，请核对恢复后的背包；':''}仅供核对；新快照不会补记旧请求成功。`;this.note(message);this.inventoryNote(message)}if(history?.prior_session===true&&Number.isSafeInteger(history.original_epoch)&&history.original_epoch<this.v.live.epoch&&previous?.kind==='use_stat'){this.inventoryNote(`上次${previous.stat==='mp'?'MP':'HP'}物品使用未完整确认；当前背包和属性已重新同步，请核对后重新选择，不会自动重发。`)}if(['pickup_item','pickup_core'].includes(world?.inventory_operation?.kind)&&!world.inventory_operation.prior_session)this.event({type:'inventory_operation',epoch:this.v.live.epoch,operation:world.inventory_operation});if(this.attackUncertain)this.note(this.attackRecoveryMessage())}
  clear(){this.sync(null);this.note('连接变化，已清除旧目标与操作；等待入图。')}
  event(e){
   if(e.epoch!==undefined&&e.epoch!==this.v.live.epoch)return;
@@ -169,6 +169,7 @@ class GameplayUI {
    }
   }
   if(e.type==='attack_stopped'){if(Number.isInteger(e.actor)&&e.actor>=0&&e.actor<=3){this.fighting.delete(e.actor);this.observedActors?.delete(e.actor)}else{w.combat.target=null;this.targetReplaced=false;this.activeIdentity=null;this.fighting.clear()}}
+  if(e.type==='entity_removed'&&e.key===this.lastCounterattack||e.type==='entity'&&e.entity.key===this.lastCounterattack&&e.entity.status===1)this.lastCounterattack=null;
   if(e.type==='entity_removed'){
    if(e.key===this.selected){this.generation++;this.selected=null}
    if(e.key===w.combat.target){this.targetReplaced=false;this.activeIdentity=null;w.combat.target=null;this.fighting.clear();this.observedActors?.clear();this.note('战斗目标已离开视野，攻击结束；请选择当前目标。')}
@@ -180,6 +181,7 @@ class GameplayUI {
   if(e.type==='vitals'){const a=e.actor_kind===3?w.player:e.actor_kind<3?w.pets[`0:${e.actor_kind}`]:w.entities[`4:${e.entity_id}`];if(a){if(Array.isArray(a.stats)&&Number.isInteger(e.index)&&e.index>=0&&e.index<14)a.stats[e.index]=e.value;if(e.index===10)a.hp=e.value;if(e.index===12)a.max_hp=e.value}}
   if(e.type==='combat'){
    const [actor,id]=e.source.split(':').map(Number);
+   if(e.target==='3:'+w.player.entity_id&&actor===4&&e.damage>0)this.lastCounterattack=e.source;
    if(id===w.player.entity_id&&this.fighting.has(actor)&&e.target===w.combat.target)this.observedActors?.add(actor);
    const now=performance.now();this.attacks.set(e.source,now);this.hits.push({...e,time:now});this.hits=this.hits.slice(-30);
    const line=`${this.actorName(e.source)} → ${this.actorName(e.target)}：${e.damage?'-'+e.damage:'未造成伤害'}`;this.log.push(line);this.log=this.log.slice(-8);
@@ -201,7 +203,7 @@ class GameplayUI {
    this.attackFlight=flight;
    try{
     await this.post('/api/stop',{});
-    if(this.attackFlight===flight)this.note('停止攻击请求已发送，请留意后续战况。');
+    if(this.attackFlight===flight)this.note('已请求全队停攻。怪物仍可能追击，请留意血量并移动脱离。');
    }catch(error){
     if(this.attackFlight===flight&&flight.mayHaveSent&&!error.serverRejected){
      this.attackUncertain={epoch,stream,stop:true};
@@ -232,7 +234,9 @@ class GameplayUI {
    else if(document.getElementById('owner-attack').checked!==owner||document.getElementById('pets-attack').checked!==includePets)throw Error('参战选择已变化，后续攻击已取消');
    for(const p of pets){const current=world.pets[`0:${p.slot}`];if(!Number.isSafeInteger(p.generation)||p.generation<=0||!current||current.storage!==0||current.slot!==p.slot||current.generation!==p.generation||current.resource!==p.resource||!(current.hp>0)||current.status===1)throw Error('出战宠物已变化，后续攻击已取消')}
   };
-  const members=[...(owner?[{actor:3}]:[]),...pets.map(p=>({actor:p.slot,generation:p.generation}))];
+  const members=[...(owner?[{actor:3}]:[]),...pets.map(p=>({actor:p.slot,generation:p.generation}))]
+   .filter(m=>world.combat?.target!==target||!this.fighting.has(m.actor));
+  if(!members.length){this.note('所选成员已收到攻击命令。请等待战果或停止攻击。');return}
   const flight={world,epoch,stream,target,cancelled:false,mayHaveSent:false,settled:false};this.attackFlight=flight;this.paint();
   const current=()=>this.attackFlight===flight&&this.world===world&&this.v.live.epoch===epoch&&this.v.live.generation===stream;
   try{

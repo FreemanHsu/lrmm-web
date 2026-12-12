@@ -138,11 +138,17 @@ class EquipmentUI {
  }
  paint(){
   if(this.choice&&!this.choiceValid()){this.choice=null;this.note='装备、背包、角色或能力已变化，请重新选择。'}
-  const option=(value,text)=>{const n=document.createElement('option');n.value=value;n.textContent=text;return n};
+  const option=(value,textContent,disabled=false)=>({value,textContent,disabled});
+  const update=(node,...rows)=>{
+   const signature=JSON.stringify(rows);
+   if(node.gearRows===signature)return;
+   node.replaceChildren(...rows.map(row=>Object.assign(document.createElement('option'),row)));
+   node.gearRows=signature;
+  };
   const rows=(kind,max)=>{const result=[];for(let s=kind==='equip'?0:1;s<=max;s++){const i=this.world?.inventory?.[kind==='equip'?'pocket':'equipment']?.[s];if(object(i)){const restriction=this.inspect(kind,i).reason;result.push(option(String(s),`${kind==='equip'?'背包':'装备'}槽 ${s} · ${this.name(i.item)} × ${i.count}`+(restriction?' · '+restriction:'')))}}return result};
   const sources=rows('equip',79),worn=rows('unequip',10),gate=this.gate(),c=this.choice,check=c?this.inspect(c.kind,c.item):null;
-  this.$('source').replaceChildren(option('','请选择背包装备…'),...sources);this.$('source').value=c?.kind==='equip'?String(c.item.slot):'';this.$('source').disabled=!!gate||!sources.length;
-  this.$('worn').replaceChildren(option('','请选择已穿装备…'),...worn);this.$('worn').value=c?.kind==='unequip'?String(c.item.slot):'';this.$('worn').disabled=!!gate||!worn.length;
+  update(this.$('source'),option('','请选择背包装备…'),...sources);this.$('source').value=c?.kind==='equip'?String(c.item.slot):'';this.$('source').disabled=!!gate||!sources.length;
+  update(this.$('worn'),option('','请选择已穿装备…'),...worn);this.$('worn').value=c?.kind==='unequip'?String(c.item.slot):'';this.$('worn').disabled=!!gate||!worn.length;
   this.$('preview').textContent=c?`${c.kind==='equip'?'穿上':'脱下'}「${this.name(c.item.item)}」：${check.reason||(c.kind==='equip'?`背包槽 ${c.item.slot} → 装备槽 ${check.equipment_slot}。不会自动交换。`:`装备槽 ${c.item.slot} → 由服务器选择首个空背包格。`)} 附加 ${c.item.option}/${c.item.option_level}，协同 ${c.item.synergy}/${c.item.synergy_level}；属性以服务器同步为准。`:'选择一件背包装备或已穿装备，查看限制并确认单次操作。';
   this.$('confirm').disabled=!!gate||!c||!!check?.reason;this.$('cancel').disabled=!c;
   this.$('status').textContent=[this.operationText(),this.note,gate].filter(Boolean).join(' ');

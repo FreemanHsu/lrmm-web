@@ -171,3 +171,15 @@ test('returning for an authoritative position requires idle, living, settled par
   f.game.v.fireballGate=()=>'pending';assert.ok(gate());
   assert.equal(f.calls.length,0);
 });
+
+test('adding owner via all does not replay pet; stopping does not erase evidence of retaliation',async()=>{
+  const f=fixture();
+  await openWithPet(f);
+  await f.attack('all');
+  assert.deepEqual(f.calls.map(c=>c.actor),[0,3]);
+  f.event({type:'combat',source:'4:1',target:'3:22',damage:12});
+  f.event({type:'attack_stopped'});
+  assert.equal(f.game.lastCounterattack,'4:1');
+  f.event({type:'entity_removed',key:'4:1'});
+  assert.equal(f.game.lastCounterattack,null);
+});

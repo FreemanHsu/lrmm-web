@@ -41,7 +41,7 @@ function mount(game){
   const card=make(team,'div','party-card'),line=make(card,'div','party-line');
   return {card,name:make(line,'strong',''),state:make(line,'span',''),hp:make(card,'div','party-bar hp'),mp:make(card,'div','party-bar mp')};
  });
- const selection=make(team,'div','party-hint'),command=make(focus,'div','party-command');
+ const selection=make(team,'div','party-hint'),alert=make(team,'div','party-warning'),command=make(focus,'div','party-command');
  const controls=make(focus,'div','party-cast'),cast=make(controls,'button',''),confirm=make(controls,'button',''),cancel=make(controls,'button','');
  cast.type=confirm.type=cancel.type='button';confirm.id='battle-fireball-confirm';cast.id='battle-fireball';cancel.id='battle-fireball-cancel';
  set(cancel,'取消');const reason=make(focus,'div','party-reason'),result=make(focus,'div','party-result');
@@ -83,6 +83,9 @@ function mount(game){
   const chosen=rows.filter(x=>x.chosen);
   const drug=chosen.length===1?(chosen[0].slot?'宠物 '+chosen[0].slot:'主人'):'请单选成员';
   set(selection,!rows.length?'队伍等待同步':('已选 '+chosen.length+' 人 · 药水 → '+drug));
+  const hero=rows[0];
+  set(alert,hero?.hp===0?'角色已死亡，请返回复活点。':
+   game.lastCounterattack&&hero?.hp<hero?.maxHP?'主人刚受击！停攻也会停止宠物支援。可单选主人用药或移动脱离。':'');
   const active=w?.entities[w.combat?.target],m=w?.entities[game.selected];
   const f=root.fireballUI,profile=f?.getProfile(),preview=f?.preview;
   const pending=game.attackUncertain||live.movementUncertain;
@@ -105,6 +108,8 @@ function mount(game){
   const feedback=f?.flight?'等待火球术确认，勿重复施放':op?.status==='confirmed'?'上次火球术 · 伤害 '+op.damage:
    op?f.describe(op):f?.previousOperation?'有历史施法记录，请在技能面板核对':'';
   set(result,feedback);
+  const stop=document.getElementById('battle-stop');
+  stop.title=game.attackFlight?'只取消接下来的攻击，已发命令仍可能生效。':'停止全队攻击，包括宠物支援。怪物仍可能追击。';
  }
  let lastMotion='';
  function motionChanged(sim){

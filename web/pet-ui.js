@@ -309,25 +309,37 @@ class PetUI {
  paint(){
   this.validatePocketDrag();
   const source=this.el('pet-summon-source'),target=this.el('pet-summon-target'),keepSource=source.value,keepTarget=target.value;
-  const option=(value,text)=>{const o=document.createElement('option');o.value=value;o.textContent=text;return o};
-  source.replaceChildren(option('','请选择宠物'));
-  for(let slot=0;slot<20;slot++){const p=this.world?.pets?.[`1:${slot}`];if(!p)continue;const o=option(String(slot),`槽 ${slot} · ${p.name||'宠物 #'+p.resource} · Lv.${p.level??'?'} · HP ${p.hp}/${p.max_hp}`);o.disabled=!this.sourceSupported(p);source.append(o)}
-  target.replaceChildren(option('','请选择空出战槽'));
-  for(let slot=0;slot<3;slot++){const p=this.world?.pets?.[`0:${slot}`],o=option(String(slot),`出战槽 ${slot+1}${p?' · 已占用':' · 空'}`);o.disabled=!!p;target.append(o)}
+  const option=(value,text)=>({value,textContent:text,disabled:false});
+  // Re-evaluate availability every time. Change the DOM only for changed rows.
+  const update=(node,rows)=>{
+   const signature=JSON.stringify(rows);
+   if(node.petRows===signature)return;
+   node.replaceChildren(...rows.map(row=>Object.assign(document.createElement('option'),row)));
+   node.petRows=signature;
+  };
+  const sourceRows=[option('','请选择宠物')];
+  for(let slot=0;slot<20;slot++){const p=this.world?.pets?.[`1:${slot}`];if(!p)continue;const o=option(String(slot),`槽 ${slot} · ${p.name||'宠物 #'+p.resource} · Lv.${p.level??'?'} · HP ${p.hp}/${p.max_hp}`);o.disabled=!this.sourceSupported(p);sourceRows.push(o)}
+  update(source,sourceRows);
+  const targetRows=[option('','请选择空出战槽')];
+  for(let slot=0;slot<3;slot++){const p=this.world?.pets?.[`0:${slot}`],o=option(String(slot),`出战槽 ${slot+1}${p?' · 已占用':' · 空'}`);o.disabled=!!p;targetRows.push(o)}
+  update(target,targetRows);
   source.value=keepSource;target.value=keepTarget;
   const reason=this.gate();source.disabled=target.disabled=!!reason;
   const recall=this.el('pet-recall-source'),keepRecall=recall.value;
-  recall.replaceChildren(option('','请选择出战宠物'));
-  for(let slot=0;slot<3;slot++){const p=this.world?.pets?.[`0:${slot}`];if(!p)continue;const o=option(String(slot),`出战槽 ${slot+1} · ${p.name||'宠物 #'+p.resource} · Lv.${p.level??'?'} · HP ${p.hp}/${p.max_hp} · 经验 ${p.experience??'?'} / ${p.next_experience??'?'}`);o.disabled=!this.recallSupported(p);recall.append(o)}
+  const recallRows=[option('','请选择出战宠物')];
+  for(let slot=0;slot<3;slot++){const p=this.world?.pets?.[`0:${slot}`];if(!p)continue;const o=option(String(slot),`出战槽 ${slot+1} · ${p.name||'宠物 #'+p.resource} · Lv.${p.level??'?'} · HP ${p.hp}/${p.max_hp} · 经验 ${p.experience??'?'} / ${p.next_experience??'?'}`);o.disabled=!this.recallSupported(p);recallRows.push(o)}
+  update(recall,recallRows);
   recall.value=keepRecall;const pocket=this.firstPocket();recall.disabled=!!reason||pocket===null;
   const moveSource=this.el('pet-move-source'),moveTarget=this.el('pet-move-target'),keepMoveSource=moveSource.value,keepMoveTarget=moveTarget.value;
   const petName=p=>p.name||'宠物 #'+p.resource;
-  moveSource.replaceChildren(option('','请选择源宠物'));
-  for(let slot=0;slot<20;slot++){const p=this.world?.pets?.[`1:${slot}`];if(!p)continue;const supported=this.moveSupported(p),o=option(String(slot),`槽 ${slot} · ${petName(p)} · HP ${p.hp}/${p.max_hp}${supported?'':' · 待完整记录'}`);o.disabled=!supported;moveSource.append(o)}
+  const moveSourceRows=[option('','请选择源宠物')];
+  for(let slot=0;slot<20;slot++){const p=this.world?.pets?.[`1:${slot}`];if(!p)continue;const supported=this.moveSupported(p),o=option(String(slot),`槽 ${slot} · ${petName(p)} · HP ${p.hp}/${p.max_hp}${supported?'':' · 待完整记录'}`);o.disabled=!supported;moveSourceRows.push(o)}
+  update(moveSource,moveSourceRows);
   moveSource.value=keepMoveSource;
   const selectedSource=this.world?.pets?.[`1:${moveSource.value}`];
-  moveTarget.replaceChildren(option('','请选择目标口袋槽'));
-  for(let slot=0;slot<20;slot++){const p=this.world?.pets?.[`1:${slot}`],o=option(String(slot),`槽 ${slot} · ${p?petName(p)+'（交换）':'空（整只移动）'}`);o.disabled=!this.movePair(selectedSource,p,slot);moveTarget.append(o)}
+  const moveTargetRows=[option('','请选择目标口袋槽')];
+  for(let slot=0;slot<20;slot++){const p=this.world?.pets?.[`1:${slot}`],o=option(String(slot),`槽 ${slot} · ${p?petName(p)+'（交换）':'空（整只移动）'}`);o.disabled=!this.movePair(selectedSource,p,slot);moveTargetRows.push(o)}
+  update(moveTarget,moveTargetRows);
   moveTarget.value=keepMoveTarget;moveSource.disabled=!!reason;moveTarget.disabled=!!reason||!this.moveSupported(selectedSource);
   const choice=this.selection?.kind==='pet_pocket_move'&&this.validSelection()?this.selection:null;
   this.el('pet-move-preview').textContent=choice?(choice.target?`交换双方：槽 ${choice.source.slot}「${petName(choice.source)}」→ 槽 ${choice.targetSlot}；槽 ${choice.targetSlot}「${petName(choice.target)}」→ 槽 ${choice.source.slot}。`:`整只移动：槽 ${choice.source.slot}「${petName(choice.source)}」→ 空口袋槽 ${choice.targetSlot}。`):'选择源与目标后显示整只移动或交换双方的预览；未确认不会发送。';

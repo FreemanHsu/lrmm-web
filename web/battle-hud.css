@@ -14,3 +14,6 @@
 #battle-fireball{flex:1;background:#733c30;color:#fff1cf;border-color:#bb8058}
 #battle-fireball:disabled{opacity:.75}
 .party-result{color:#9ee6be}
+.party-warning:empty{display:none}
+.party-warning{padding:5px 8px;color:#ffe3c5;background:#642e24;border-left:3px solid #ff946b;line-height:1.5}
+.party-position{padding:4px 8px;font-size:12px}
