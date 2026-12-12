@@ -493,5 +493,6 @@ class PetUI {
  }
 }
 PetUI.POCKET_MIME=POCKET_MIME;
+PetUI.levelProgress=growth;
 window.PetUI=PetUI;
 })();

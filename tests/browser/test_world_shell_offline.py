@@ -21,6 +21,8 @@ def seed(page):
                  chat=dict(epoch=state['epoch'], active=True, messages=[], request_count=0, request_limit=256, message_limit=128))
     world = state['world']
     world['player']['name'] = '离线测试'
+    world['player'].update(base_experience='9007199254740992', experience='9007199254740995',
+                           next_experience='9007199254740996')
     for pet in world['pets'].values():
         pet['name'] = ''
     world.update(entities={}, drops={}, inventory_operation=None, skill_operation=None, combat={'target': None, 'events': []})
@@ -92,6 +94,10 @@ def check(page, results, baseline):
     if not baseline:
         check_keys(page)
     seed(page)
+    if not baseline:
+        bars = page.locator('#battle-hud .party-card:visible .xp')
+        assert bars.count() == 4 and bars.first.inner_text() == 'EXP 75%'
+        assert '升级还需 1 经验' in page.locator('.party-card').first.get_attribute('title')
     for width, height in VIEWPORTS:
         page.set_viewport_size(dict(width=width, height=height))
         page.screenshot(path=OUT / f'{"before" if baseline else "after"}-{width}x{height}.png')
@@ -250,7 +256,8 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     results = {'baseline':args.baseline, 'synthetic':True, 'actual_server':False, 'screens':[], 'errors':[], 'blocked':[]}
     allowed = {'/' + str(path.relative_to(ROOT / 'web')):path for path in static_files()}
-    sources = [ROOT / 'web' / name for name in ('index.html', 'battle-hud.css', 'play-shell.js', 'play-shell.css', 'skill-ui.js')]
+    sources = [ROOT / 'web' / name for name in ('index.html', 'battle-hud.css', 'battle-hud.js', 'pet-ui.js',
+                                                'play-shell.js', 'play-shell.css', 'skill-ui.js')]
     sources.append(ROOT / 'tests/browser/test_world_shell_offline.py')
     results['source_sha256'] = {
         str(path.relative_to(ROOT)):hashlib.sha256(path.read_bytes()).hexdigest() for path in sources

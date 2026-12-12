@@ -39,7 +39,7 @@ function mount(game){
  }
  const cards=Array.from({length:4},()=>{
   const card=make(team,'div','party-card'),line=make(card,'div','party-line');
-  return {card,name:make(line,'strong',''),state:make(line,'span',''),hp:make(card,'div','party-bar hp'),mp:make(card,'div','party-bar mp')};
+  return {card,name:make(line,'strong',''),state:make(line,'span',''),hp:make(card,'div','party-bar hp'),mp:make(card,'div','party-bar mp'),xp:make(card,'div','party-bar xp')};
  });
  const selection=make(team,'div','party-hint'),alert=make(team,'div','party-warning'),command=make(focus,'div','party-command');
  const controls=make(focus,'div','party-cast'),cast=make(controls,'button',''),confirm=make(controls,'button',''),cancel=make(controls,'button','');
@@ -106,6 +106,15 @@ function mount(game){
    set(c.name,(r.slot?'宠'+r.slot+' ':'')+(r.name||'待同步')+' Lv.'+r.level);
    set(c.state,(r.chosen?'选中 · ':'')+r.state);
    meter(c.hp,'HP',r.hp,r.maxHP);meter(c.mp,'MP',r.mp,r.maxMP);
+   const actor=r.slot?w.pets['0:'+(r.slot-1)]:w.player;
+   const progress=root.PetUI?.levelProgress?.(actor);
+   c.xp.hidden=!progress;
+   if(progress){
+    const width=(progress.percent??0)+'%';
+    if(c.xp.style.getPropertyValue('--fill')!==width)c.xp.style.setProperty('--fill',width);
+    set(c.xp,progress.percent===undefined?'EXP 待同步':'EXP '+width);
+    if(c.card.title!==progress.label)c.card.title=progress.label;
+   }
   }
   const chosen=rows.filter(x=>x.chosen);
   const drug=chosen.length===1?(chosen[0].slot?'宠物 '+chosen[0].slot:'主人'):'请单选成员';
