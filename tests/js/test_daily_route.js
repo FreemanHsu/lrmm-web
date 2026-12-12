@@ -179,6 +179,16 @@ if(process.env.DAILY_ROUTE_ENTRY_FIXTURE){
 const supply=D.edge('057','supply'),serviceFrame=(start={x:110,y:104})=>{
  const f=frame('057',start,{open:true});f.live.motion.get(0).position_valid=true;return f;
 };
+{
+ const mix=D.edge('057','synthesis'),f=serviceFrame({x:104,y:106}),plan=D.plan(f,mix);
+ assert.equal(D.edge('003','synthesis'),null);
+ assert.deepEqual(mix.anchor,{x:119,y:108});assert.equal(plan.status,'ok');
+ assert(D.valid(f,plan,actual(f,plan)));assert(!D.arrived(f,mix));
+ const near=serviceFrame({x:116,y:106});
+ assert(D.arrived(near,mix));assert(!D.arrived(near,supply));
+ assert.equal(D.plan(near,mix).requiresFreshService,true);
+ near.live.motion.get(0).position_valid=false;assert(!D.arrived(near,mix));
+}
 assert.equal(supply.kind,'supply');assert.deepEqual(supply.anchor,{x:100,y:104});assert.equal(supply.radius,4);
 assert.equal(D.edge('003','supply'),null);assert.equal(D.edge('057','unknown-service'),null);
 {

@@ -1,4 +1,4 @@
-/* Six evidenced exits, a town approach and two practice landmarks. Pure planning. */
+/* Six evidenced exits, two town approaches and two practice landmarks. Pure planning. */
 (function(root){
 'use strict';
 const N=typeof module==='object'&&module.exports?require('./navigation.js'):root.WorldNavigation;
@@ -25,6 +25,10 @@ function edge(map,destination){
  // no historical entity key or permission to open its service is retained.
  if(map==='057'&&destination==='supply')return Object.freeze({from:'057',to:'057',destination,kind:'supply',
   anchor:Object.freeze({x:100,y:104}),radius:4,bounds:Object.freeze([96,104,100,108])});
+ // NPC 28 was visible here on 057. Reuse the reported service envelope,
+ // leaving current NPC selection and all synthesis actions to the player.
+ if(map==='057'&&destination==='synthesis')return Object.freeze({from:'057',to:'057',destination,kind:'supply',
+  anchor:Object.freeze({x:119,y:108}),radius:4,bounds:Object.freeze([115,123,104,112])});
  // Original 023 XMP layer4 south region x194..213/y137..162 and mob197
  // birth-layer provenance. This point neither identifies nor selects a monster.
  if(map==='023'&&destination==='practice')return Object.freeze({from:'023',to:'023',destination,kind:'practice',

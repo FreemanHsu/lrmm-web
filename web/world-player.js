@@ -599,13 +599,16 @@ async function travelToTeleporter(coast=false){
 let dailyWalking=false,dailyWalkId=0,dailyPaintKey='';
 function dailyFrame(){return {live,world:liveWorld,data,nav,sim,collision:live.collision?.current}}
 function dailyEdge(){return window.DailyRoute?.edge(liveWorld?.map,el('daily-destination').value)}
+function serviceArrival(edge){
+ return edge.destination==='synthesis'?'已到合成师附近。请在宠物合成面板选择当前合成师，查询配方和费用。':'已到补给点附近。请在商店面板选择当前可见的普通道具商人查看商品。';
+}
 const practiceArrivalMessage='已到草原练级点附近。请召唤并选择参战宠物，再从当前怪物中选择目标；导航不会自动攻击或拾取。';
 function paintDailyRoute(){
  const edge=dailyEdge(),ready=live.ready&&!!edge,key=JSON.stringify([live.ready,liveWorld?.map,el('daily-destination').value,dailyWalking]);
  if(key===dailyPaintKey)return;dailyPaintKey=key;
  el('daily-route-start').disabled=!ready||dailyWalking;el('daily-route-preview').disabled=!ready||dailyWalking;el('daily-route-stop').disabled=!dailyWalking;el('daily-destination').disabled=dailyWalking;
- el('daily-route-start').textContent=edge?.kind==='supply'?'步行到补给点':edge?.kind==='practice'?'步行到练级点':'步行到本图出口';
- el('daily-route-next').textContent=!live.ready?'进入游戏后显示日常路线。':edge?.kind==='supply'?'前往普通道具商人附近；到达后请在商店面板选择当前商人查看商品。':edge?.destination==='chinchilla'&&edge.kind==='practice'?'前往草原西南侧。到达后从附近怪物中寻找龙猫。':edge?.kind==='practice'?'前往草原南侧练级点；怪物出现与位置以现场为准，请确认参战成员和补给。':edge?`${data.label} → ${worlds[edge.to]?.label||edge.to}；每次只走到本图出口，切图后请再次选择继续。`:el('daily-destination').value==='supply'?'补给点在马吉利塔，请先选择返回城镇。':'已在所选目的地，或当前地图不在日常路线上。';
+ el('daily-route-start').textContent=edge?.destination==='synthesis'?'步行到合成师':edge?.kind==='supply'?'步行到补给点':edge?.kind==='practice'?'步行到练级点':'步行到本图出口';
+ el('daily-route-next').textContent=!live.ready?'进入游戏后显示日常路线。':edge?.destination==='synthesis'?'前往宠物合成师附近。到达后可查询合成条件，不会自动消耗宠物。':edge?.kind==='supply'?'前往普通道具商人附近；到达后请在商店面板选择当前商人查看商品。':edge?.destination==='chinchilla'&&edge.kind==='practice'?'前往草原西南侧。到达后从附近怪物中寻找龙猫。':edge?.kind==='practice'?'前往草原南侧练级点；怪物出现与位置以现场为准，请确认参战成员和补给。':edge?`${data.label} → ${worlds[edge.to]?.label||edge.to}；每次只走到本图出口，切图后请再次选择继续。`:el('daily-destination').value==='synthesis'?'合成师在马吉利塔，请先选择返回城镇。':el('daily-destination').value==='supply'?'补给点在马吉利塔，请先选择返回城镇。':'已在所选目的地，或当前地图不在日常路线上。';
 }
 function dailyIdle(allowOwnMovement=false){return (!live.movementUncertain||allowOwnMovement&&!!live.movingPost)&&!window.gameplay?.busy&&!window.gameplay?.attackFlight&&!window.gameplay?.attackUncertain&&!liveWorld?.combat?.target}
 // The route identity spans segments; collision identity belongs to one segment.
@@ -689,7 +692,7 @@ function dailyMovementObserver(checked,move){
 function previewDailyRoute(){
  travelGeneration++;const edge=dailyEdge();if(!edge||!dailyIdle()){el('daily-route-status').textContent=live.movementUncertain?live.movementRecoveryMessage():'请结束当前操作并等待结果，再查看路线。';return}
  const checked=window.DailyRoute.plan(dailyFrame(),edge);
- if(checked.status==='at-service'){el('daily-route-status').textContent='已到补给点附近。请在商店面板选择当前可见的普通道具商人查看商品。';return}
+ if(checked.status==='at-service'){el('daily-route-status').textContent=serviceArrival(edge);return}
  if(checked.status==='at-practice'){el('daily-route-status').textContent=practiceArrivalMessage;return}
  if(checked.status!=='ok'){el('daily-route-status').textContent='暂无安全下一段；未发送移动，可手动调整位置后重新规划。';return}
  const p=N.gridToWorld(checked.goal.x,checked.goal.y);camera={x:p.x-canvas.width/2,y:p.y-canvas.height/2};followCamera=false;marker={...checked.goal,valid:true};
@@ -703,8 +706,8 @@ async function startDailyRoute(){
    onCancel:message=>{if(id===dailyWalkId)el('daily-route-status').textContent=message},
    guard,observeSegment:dailyMovementObserver,
    validatePlan:(checked,plan)=>window.DailyRoute.valid(dailyFrame(),checked,plan),
-   onStep:step=>{el('daily-route-status').textContent=`正在前往${edge.kind==='supply'?'普通道具商人附近':edge.kind==='practice'?'草原练级点':(worlds[edge.to]?.label||edge.to)+'出口'}（第${step}段）。可停止后续导航。`}});
-  if(id===dailyWalkId)el('daily-route-status').textContent=result==='connection-changed'?'地图或连接已变化。同步后请查看当前地图，按上方路线继续步行。':edge.kind==='supply'?'已到补给点附近。请在商店面板选择当前可见的普通道具商人查看商品。':edge.kind==='practice'?practiceArrivalMessage:'本次步行结束，请核对当前位置。';
+   onStep:step=>{el('daily-route-status').textContent=`正在前往${edge.destination==='synthesis'?'宠物合成师附近':edge.kind==='supply'?'普通道具商人附近':edge.kind==='practice'?'草原练级点':(worlds[edge.to]?.label||edge.to)+'出口'}（第${step}段）。可停止后续导航。`}});
+  if(id===dailyWalkId)el('daily-route-status').textContent=result==='connection-changed'?'地图或连接已变化。同步后请查看当前地图，按上方路线继续步行。':edge.kind==='supply'?serviceArrival(edge):edge.kind==='practice'?practiceArrivalMessage:'本次步行结束，请核对当前位置。';
  }catch(error){if(id===dailyWalkId)el('daily-route-status').textContent=error.message}
  finally{if(id===dailyWalkId){dailyWalking=false;paintDailyRoute()}}
 }
