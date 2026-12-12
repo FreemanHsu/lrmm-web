@@ -99,7 +99,20 @@ MAP014_VERIFIED={
  226:(104,'dc81e8eefd062c12d2e91006bd05be010b39d861d824d753aea11a03c4d69beb','0c3db491102a9f4d5aa3c9283c5cc53e5c4d2247f79d91110d5158fe1bb23d5b'),
  228:(83,'7da4e21b8243fcd3214e83bf2026d10b640b0cdc0551cc970ec15e9a56cabe79','4883d9231edc5734c3024ca764e987564373d5ee078da26e2db8a0540a4facc0'),
 }
-DEFAULT_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS+QUEST_ROUTE_ACTORS+QUEST2_ROUTE_ACTORS+MAP023_ACTORS+SYNTHESIS_PARTNER_ACTORS+SYNTHESIS_RESULT_ACTORS+MAP114_ACTORS+FOREST_ACTORS+PET_TARGET_ACTORS+CURRENT_PET_ACTORS+MAP014_ACTORS
+# Pinned original s_mob rows on 017 and 014. Static map selections only.
+# Resources 247 and 256 on map 023 already have MAP023_ACTORS coverage.
+HUNTING_MAP_SOURCES={
+ 53:'s_mob.MYD offset 15943, row 25, map 017 layer 4',
+ 93:'s_mob.MYD offset 16819, row 35, map 017 layer 2',
+ 203:'s_mob.MYD offset 13116, row 71, map 014 layer 1',
+}
+HUNTING_MAP_ACTORS=tuple(HUNTING_MAP_SOURCES)
+HUNTING_MAP_VERIFIED={
+ 53:(20,'c4984e0c50f7b9915e6aedfdbee2b4f1b2c5bbd44efb57588d202155649da0ed','a38acac9f93d7f0ad5508d4239b7022624f2693b3bfd774a11090e9ee4d0e28a'),
+ 93:(30,'2bbf57b2602f697bb52d4d8c4508516f823a84b2f9219a6c9e322cc513d46991','217f3cb104b5d3bea2a9cd3e856f99affaafa64d427ac12d26c961b286d2c887'),
+ 203:(64,'b73b9fb78c964c80889be0ba264b20359d9fc53340a2128b8471c5469c5dcae8','92abd0f03bb889fbeb14e3d588b0e852d0325fc9a85741bf809bedd218548c29'),
+}
+DEFAULT_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS+QUEST_ROUTE_ACTORS+QUEST2_ROUTE_ACTORS+MAP023_ACTORS+SYNTHESIS_PARTNER_ACTORS+SYNTHESIS_RESULT_ACTORS+MAP114_ACTORS+FOREST_ACTORS+PET_TARGET_ACTORS+CURRENT_PET_ACTORS+MAP014_ACTORS+HUNTING_MAP_ACTORS
 
 
 def rows(name):
@@ -126,7 +139,7 @@ def positive_id(value):
 
 def load_actor(resource,meta):
  name=f"mh{meta['sprite']:03d}"
- verified=QUEST_ROUTE_VERIFIED | MAP023_VERIFIED | SYNTHESIS_PARTNER_VERIFIED | SYNTHESIS_RESULT_VERIFIED | FOREST_VERIFIED | MAP114_VERIFIED | PET_TARGET_VERIFIED | CURRENT_PET_VERIFIED | MAP014_VERIFIED
+ verified=QUEST_ROUTE_VERIFIED | MAP023_VERIFIED | SYNTHESIS_PARTNER_VERIFIED | SYNTHESIS_RESULT_VERIFIED | FOREST_VERIFIED | MAP114_VERIFIED | PET_TARGET_VERIFIED | CURRENT_PET_VERIFIED | MAP014_VERIFIED | HUNTING_MAP_VERIFIED
  if resource in verified:
   sprite,ina_sha,an_sha=verified[resource]
   if meta['sprite']!=sprite or sha256(ROOT/'script/monster.sct')!=QUEST_MONSTER_SCT_SHA256:
@@ -265,17 +278,20 @@ def build(actors=None,output_dir=None):
                  if step['events']!=[-1]*5],
    'events_played':False,'timing':'existing generic pet profile: 50ms per step; not original combat-speed validation'
   }for r in selected if r in MAP114_ACTORS}
- if any(r in MAP014_ACTORS for r in selected):
-  report['map014_selection_sources']={str(r):MAP014_SOURCE for r in selected if r in MAP014_ACTORS}
+ for family,sources in (('map014',dict.fromkeys(MAP014_ACTORS,MAP014_SOURCE)),
+                        ('hunting_map',HUNTING_MAP_SOURCES)):
+  group=[r for r in selected if r in sources]
+  if not group:continue
+  report[family+'_selection_sources']={str(r):sources[r] for r in group}
   monster_rows={int(row[0]):row for row in rows('monster')}
-  report['map014_base_scope']={str(r):{
+  report[family+'_base_scope']={str(r):{
    'sct_attached_effect':int(monster_rows[r][8]),
    'attached_effect_exported':False,
    'ina_events':[{'action':act['id'],'step':i,'events':step['events']}
                  for act in loaded[r][1]['actions'] for i,step in enumerate(act['steps'])
                  if step['events']!=[-1]*5],
    'events_played':False,'timing':'existing generic pet profile: 50ms per step; not original combat-speed validation'
-  }for r in selected if r in MAP014_ACTORS}
+  }for r in group}
  (out/'gameplay-assets-validation.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
  print(f'Exported {len(packs)} actors; validation: {out / "gameplay-assets-validation.json"}')
  return report

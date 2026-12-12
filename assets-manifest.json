@@ -146,12 +146,12 @@
       "sha256": "ad0695665853abcda990e53a7f52b0a0a206cb93c469af0d0b60569a73143108"
     },
     "gameplay-assets-validation.json": {
-      "bytes": 44270,
-      "sha256": "a4e7b9542c38f3b5143516ad9c0cba8e2b5bf9a6249dd3770c8f5625c7c1401c"
+      "bytes": 48095,
+      "sha256": "d7c69fd109f5b2c66afeafc592c7641867de918c14b24c1e048fa4cabcc6cf08"
     },
     "gameplay-assets.js": {
-      "bytes": 1620973,
-      "sha256": "32878aeeb6bfed98825597e33a0a79c9f9c516c1804ead4e032e4fc4e50dfdac"
+      "bytes": 1710400,
+      "sha256": "de0f7c2b184cfcc50fc68c895ae675f9d3922e9e22062421e262cea04d815e8b"
     },
     "gameplay/1.png": {
       "bytes": 311306,
@@ -1184,6 +1184,18 @@
     "npc/263.png": {
       "bytes": 27601,
       "sha256": "a267ac1bd2be85cab68a66339bf719d10b1df0f6c44e87b5b84af69f81a297c1"
+    },
+    "gameplay/53.png": {
+      "bytes": 243002,
+      "sha256": "138c226bf1c81e70ba34a1450015a5fc5771609aa53be50bb9b78f34a64b02b9"
+    },
+    "gameplay/93.png": {
+      "bytes": 288921,
+      "sha256": "b31ea5c48616cc03f5d7bf961c310be19b5ef0861e1a61b27465d3c16224251e"
+    },
+    "gameplay/203.png": {
+      "bytes": 463755,
+      "sha256": "0a30c7358dc945de8fef7832b3e197894f9695b6ae42f058ba2a1aa50c5cdedd"
     }
   },
   "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate. T956 adds fixed owner9lv1 dual ef090/091, type0 action3 and WAV97; target action2/species audio and Windows parity remain partial. T958 adds owner10lv1 ef060 plus local cosmetic CRT-mod3 ef061/062/063 and two WAV98 creation requests; original RNG seed sequence and Windows mixer remain unverified."
