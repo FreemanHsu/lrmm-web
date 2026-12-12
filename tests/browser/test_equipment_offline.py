@@ -41,7 +41,7 @@ SETUP = """()=>{
   state(epoch=391,variant="normal"){
    const cell=[...worldPreview.data.spawn],map=worldPreview.data.map;check(map==='057','normal map 057');
    const s={epoch,ready:true,phase:'online',mode:'standalone',map,delay_ms:0,last_event_id:h.eventId,metrics:[],
-    latest:[{slot:0,generation:0,motion_revision:0,cell,target:cell,budget:4,deadline:0,received_ms:performance.now()}],
+    latest:[{slot:0,generation:0,motion_revision:0,position_valid:true,cell,target:variant==='walking'?[cell[0]+1,cell[1]]:cell,budget:4,deadline:0,received_ms:performance.now()}],
     world:{map,map_collision:{schema:1,status:'active',map,epoch,entry_generation:1,revision:0,profile:MapCollision.PROFILE,map_sha256:worldPreview.data.region_metadata.source_sha256['map/'+map+'.xmp'],width:256,height:256,flags_b64:worldPreview.data.flags_b64,metadata_b64:worldPreview.data.metadata_b64,initial_list_observed:false,complete:false,scope:MapCollision.SCOPE},clock:{server_tick:1,received_ms:performance.now(),source:'map_entry'},player:{entity_id:9,name:'SYNTHETIC T391',type:0,color:8569,level:200,hp:16,max_hp:16,mp:0,max_mp:0,gold:1000,appearance:0},
      pets_snapshot_complete:true,skills_snapshot_complete:true,skills:[],skill_points:0,pet_roster_revision:1,pets:{},
      inventory:{pocket:{3:h.item(3)},equipment:{}},
@@ -100,6 +100,7 @@ def scenarios(page, out, report):
 
     page.locator('[data-panel-target="bag-panel"]').click()
     for epoch, variant, kind, slot, reason in [
+        (390, 'walking', 'source', '3', '重新入图核对位置'),
         (391, 'level', 'source', '3', '需要 5 级，当前 1 级'),
         (392, 'type', 'source', '3', '角色类型不能'),
         (393, 'occupied', 'source', '3', '装备槽已占用'),
@@ -114,7 +115,7 @@ def scenarios(page, out, report):
     choose()
     page.locator('#equipment-cancel').click()
     check('__t391.posts.length===0')
-    done('normal bag controls enforce level, type, occupied slot and full-bag unequip; full-bag equip preview allowed; all cancels zero POST')
+    done('normal bag controls enforce reported position, level, type, occupied slot and full-bag unequip; full-bag equip preview allowed; all cancels zero POST')
 
     seed(396)
     page.locator('[data-panel-target="shop-panel"]').click()
