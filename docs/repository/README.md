@@ -1,6 +1,8 @@
 # 仓库交付索引 · 2026-12-12
 
-第二阶段从 da15968d 开始，只在本地 codex/combat-loop 开发。接管时本地 main、origin/main、codex/daily-loop 与远端 main 均已到 da15968d。第一阶段的19个提交已快进并推送。历史 codex/1707-complete-client 保留在 e7bc532c。最新阶段交接见[当前事实](../CURRENT.md)与[交接入口](../HANDOFF.md)。
+第一阶段的 19 个提交已快进合并并推送至 `main` 的 `da15968d`。第二阶段从该提交建立 `codex/combat-loop`，通过快进合并交付至 `main`。历史分支 `codex/1707-complete-client` 保留在 `e7bc532c`。最新阶段交接见[当前事实](../CURRENT.md)与[交接入口](../HANDOFF.md)。
+
+第二阶段保留全部 8 个开发与验收提交，另附本次交付文档整理。产品提交为 `61422afc`，[阶段验收](../evidence/t1798-combat-loop/stage-acceptance.md)提交为 `22507b2c`。交付前复跑 44 项 Python 测试和 5 个 JS 脚本，覆盖攻击代次、实服回包重放、成员移动、技能目标、页面布局与战中用药。此次整理未更改产品代码，也未重新登录。
 
 - [历史瘦身和首次发布](GITHUB-PUBLISH.md)与[交付校验](delivery-validation.json)是当时结果。
 - [第一阶段分支交付](DAILY-LOOP-DELIVERY.md)中的1dc5f096和“不合并”适用于合并前的那次分支发布。原始报告和校验不改。
