@@ -1,6 +1,7 @@
-"""Original-source acceptance for exact NPC16/17/28/383 SCT/INA/AN files."""
+"""Original-source acceptance for registered NPC scripts, sprites and animations."""
 import _paths
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -8,8 +9,8 @@ from PIL import Image
 from build_npc_assets import build_npc_assets, parse_npc, digest, VERIFIED
 from research_core_icons import an_frames, pixels
 
-CLIENT = Path('/Users/jun/Documents/lrmm/client-test/猎人mm客户端')
 ROOT = Path(__file__).resolve().parents[2]
+CLIENT = Path(os.environ.get('LRMM_CLIENT_ROOT', ROOT / 'client-data')).expanduser()
 EVIDENCE = ROOT/'tests/fixtures/t265-npc-art/source-evidence.json'
 
 

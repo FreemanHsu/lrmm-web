@@ -17,7 +17,7 @@ from unittest import mock
 import build_map_bgm_assets as builder
 
 ROOT = Path(__file__).resolve().parents[2]
-CLIENT = Path(os.environ.get('LRMM_CLIENT_ROOT', '/Users/jun/Documents/lrmm/client-test/猎人mm客户端'))
+CLIENT = Path(os.environ.get('LRMM_CLIENT_ROOT', ROOT / 'client-data')).expanduser()
 TEST_BASE = ROOT / 'var/t1483/integration-tests'
 PREVIEW = ROOT / 'tools/build_preview.py'
 MANIFEST = ROOT / 'assets-manifest.json'

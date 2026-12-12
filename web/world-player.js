@@ -639,20 +639,15 @@ function dailyEdge(){return window.DailyRoute?.edge(liveWorld?.map,el('daily-des
 // Only a local landmark has an arrival prompt. Earlier maps share the same
 // destination but must still guide the player to the current map's exit.
 function dailyRouteText(edge){
+ const label=edge.kind&&window.DailyRoute.landmarkLabel(edge.from,edge.destination);
  if(edge.kind==='supply'){
   if(edge.destination==='warehouse')return {
    button:'步行到仓库',target:'仓库管理员附近',
    hint:'到达后打开仓库，选择附近的仓库管理员。',
    arrival:'已到仓库附近。若位置仍待确认，请先核对位置，再打开仓库。'
   };
-  const npc={teleporter:'瞬移能手',guild:'贝乐',eckert:'埃克特',ling:'凌柏林',lovid:'洛维德',tree:'神树','forest-guide':'卡勒尼'}[edge.destination];
-  if(npc)return {
-   button:'步行到'+npc,target:npc+'附近',
-   hint:'步行到'+npc+'附近，按当前任务进度查看可用对话。',
-   arrival:'已到'+npc+'附近。请在下方选择当前可见的 NPC 并对话。'
-  };
   if(['bumai-shop','migrita-shop','hells-shop'].includes(edge.destination))return {
-   button:'步行到杂货商人',target:'杂货商人附近',
+   button:'步行到'+label,target:label+'附近',
    hint:'到达后打开商店，向当地杂货商人查看商品和价格。',
    arrival:'已到杂货商人附近。请在商店中选择当前商人。'
   };
@@ -661,22 +656,26 @@ function dailyRouteText(edge){
    hint:'前往宠物合成师附近。到达后可查询合成条件，不会自动消耗宠物。',
    arrival:'已到合成师附近。请在宠物合成面板选择当前合成师，查询配方和费用。'
   };
+  if(label&&edge.destination!=='supply')return {
+   button:'步行到'+label,target:label+'附近',
+   hint:'步行到'+label+'附近，按当前任务进度查看可用对话。',
+   arrival:'已到'+label+'附近。请在下方选择当前可见的 NPC 并对话。'
+  };
   return {
    button:'步行到补给点',target:'普通道具商人附近',
    hint:'前往普通道具商人附近；到达后请在商店面板选择当前商人查看商品。',
    arrival:'已到补给点附近。请在商店面板选择当前可见的普通道具商人查看商品。'
   };
  }
- const hunt={'green-veg':'绿蔬','boxing-rabbit':'拳击兔','flying-pig':'飞天猪','flying-dragon':'飞天龙'}[edge.destination];
- if(hunt&&edge.kind==='practice')return {
-  button:'步行到活动区',target:hunt+'活动区',
-  hint:'前往'+hunt+'活动区。怪物位置和掉落以现场为准。',
-  arrival:'已到'+hunt+'活动区附近。请查看附近怪物，手动选择目标。'
- };
  if(edge.destination==='wetland'&&edge.kind==='practice')return {
   button:'步行到练级点',target:'湿地南侧',
   hint:'前往湿地南侧。请检查队员血量和药水。',
   arrival:'已到湿地南侧。请查看附近怪物并选择战斗目标。'
+ };
+ if(edge.kind==='practice'&&label&&edge.destination!=='practice'&&edge.destination!=='chinchilla')return {
+  button:'步行到活动区',target:label,
+  hint:'前往'+label+'。怪物位置和掉落以现场为准。',
+  arrival:'已到'+label+'附近。请查看附近怪物，手动选择目标。'
  };
  if(edge.kind==='practice')return {
   button:'步行到练级点',target:'草原练级点',

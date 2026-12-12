@@ -313,7 +313,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--baseline', required=True, help='Reviewed production web Git commit')
     parser.add_argument('--output', required=True, help='Fresh var/t606-quest2-browser-* in this checkout')
-    parser.add_argument('--asset-root', type=Path, help='Read-only populated production web directory, e.g. /Users/jun/Repos/lrmm-web/web')
+    parser.add_argument('--asset-root', type=Path, help='Read-only populated production web directory, e.g. ./web')
     args = parser.parse_args(argv)
     try:
         fresh_output(args.output)

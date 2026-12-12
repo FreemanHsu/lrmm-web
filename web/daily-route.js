@@ -74,15 +74,20 @@ const landmarks=new Map([
  // T1800 observed green vegetables near the belt drop. The southern
  // practice ground is a separate destination, not a reliable quest marker.
  ['green-veg',  {map:'014',x:173,y:122,label:'绿蔬活动区',practice:true}],
- // Original mob 85 uses resource 101 on layer 1. The southern rectangle
- // is shared with other monsters. Check current visible targets on arrival.
  ['hells-shop', {map:'063',x:145,y:174,label:'杂货商人'}],
  ['lovid',      {map:'002',x:134,y:121,label:'洛维德'}],
  ['flying-dragon',{map:'002',x:179,y:203,label:'飞天龙活动区',practice:true}],
+ // Original mob 85 uses resource 101 on layer 1. The southern rectangle
+ // is shared with other monsters. Check current visible targets on arrival.
  ['boxing-rabbit',{map:'025',x:78,y:208,label:'拳击兔活动区',practice:true}],
  ['practice',   {map:'023',x:203,y:149,label:'南侧练级点',practice:true}],
  ['chinchilla', {map:'023',x:98,y:196,label:'龙猫活动区',practice:true}]
 ]);
+// Presentation only. An intermediate map must still describe its own exit.
+function landmarkLabel(map,destination){
+ const site=landmarks.get(destination);
+ return site&&site.map===map?site.label:null;
+}
 function itinerary(map,destination){
  const site=landmarks.get(destination),end=site?.map??destination;
  if(!neighbors.has(map)||!neighbors.has(end)||site?.local&&map!==end)return [];
@@ -358,6 +363,6 @@ function valid(frame,p,actualPlan){
   });
  }catch(_){return false}
 }
-const api=Object.freeze({edge,plan,valid,arrived,atExit,itinerary,markers});
+const api=Object.freeze({edge,plan,valid,arrived,atExit,itinerary,landmarkLabel,markers});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.DailyRoute=api;
 })(typeof window==='object'?window:globalThis);
