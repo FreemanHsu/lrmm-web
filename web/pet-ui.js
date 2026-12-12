@@ -49,7 +49,7 @@ class PetUI {
   this.pocketHandlers={
    click:e=>{
     this.paint();
-    if(e.detail===1)this.firstClick=this.careContext;
+    if(e?.detail!==2)this.firstClick=e?.detail===1?this.careContext:null;
    },
    dblclick:e=>this.previewFirstFree(e),
    dragstart:e=>this.startPocketDrag(e),dragover:e=>this.overPocketDrag(e),drop:e=>this.dropPocketDrag(e)
