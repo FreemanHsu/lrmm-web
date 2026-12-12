@@ -159,12 +159,24 @@ def check(page, results, baseline):
       row.stats_current=false;
       gameplay.paint();battleHUD.paint();
     }""")
+    badge=page.locator('.native-face .native-state').nth(1)
+    assert badge.inner_text()=='同步中'
     assert first_pet.locator('.hp').inner_text() == 'HP 待同步'
     assert first_pet.locator('.mp').inner_text() == 'MP 待同步'
     assert '属性同步中' in first_pet.inner_text()
     assert first_pet.locator('.hp').evaluate("el=>el.style.getPropertyValue('--fill')==='0%'")
     page.evaluate("()=>{gameplay.world.pets['0:0'].stats_current=true;gameplay.paint();battleHUD.paint()}")
     assert first_pet.locator('.hp').inner_text() == before_hp
+    assert page.evaluate("""()=>{
+      const p=gameplay.world.pets['0:0'], hp=p.hp, badge=document.querySelectorAll('.native-state')[1];
+      const test=(value,label,urgent)=>{
+        p.hp=value;battleHUD.paint();
+        return badge.textContent===label && badge.parentElement.classList.contains('urgent')===urgent;
+      };
+      const ok=test(1,'低血量',true)&&test(0,'死亡',true);
+      p.hp=hp;battleHUD.paint();
+      return ok;
+    }""")
     page.locator('[data-panel-close="command-panel"]').click()
     # Keep the physical mouse stationary as server projections move underneath.
     pos=page.evaluate('''()=>{

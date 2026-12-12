@@ -107,7 +107,7 @@
  #field-chat input{flex:auto;font:13px system-ui;padding:1px 7px;color:#282329;background:transparent;border:0}
  #field-chat input::placeholder{color:#454649}
  .native-portraits{display:flex;position:absolute;top:3px;right:2px;z-index:2}
- #field-medicine:not([hidden]){position:absolute;top:89px;right:10px;padding:5px 9px;color:#fff5bd;background:#18334dfa;border:1px solid #ffeba7;border-radius:6px;font:bold 13px system-ui}
+ #field-medicine:not([hidden]){position:absolute;top:101px;right:52px;padding:5px 9px;color:#fff5bd;background:#18334dfa;border:1px solid #ffeba7;border-radius:6px;font:bold 13px system-ui}
  .native-portraits.aiming .native-face:enabled{filter:drop-shadow(0 0 3px #ffe772);cursor:crosshair}
  .native-portraits.aiming .native-face:enabled:hover{outline:2px solid #ffef98;border-radius:50%}
  .native-portraits.folded .native-face{visibility:hidden}

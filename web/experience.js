@@ -10,10 +10,10 @@
  const faces=Array.from({length:4},(_,slot)=>{
   const button=document.createElement('button');
   button.type='button';button.className='native-face';
-  button.innerHTML='<span class="native-exp"></span><span class="native-hp"></span><span class="native-mp"></span><span class="native-level"></span>';
+  button.innerHTML='<span class="native-exp"></span><span class="native-hp"></span><span class="native-mp"></span><span class="native-level"></span><span class="native-state" aria-hidden="true"></span>';
   hud.append(button);
-  const [xp,hp,mp,lv]=button.children;
-  const face={button,xp,hp,mp,lv};
+  const [xp,hp,mp,lv,state]=button.children;
+  const face={button,xp,hp,mp,lv,state};
   button.onclick=e=>{
    if(aim){
     const use=aim,down=medicineDown;
@@ -102,8 +102,10 @@
   for(const [slot,f] of faces.entries()){
    const i=rows.findIndex(r=>r.slot===slot),row=rows[i],card=cards[i];
    const actor=slot?world?.pets?.['0:'+(slot-1)]:world?.player;
+   const warning=slot&&row?window.petUI?.growthWarning?.(slot-1):'';
+   const low=row&&Number.isInteger(row.hp)&&row.hp>0&&row.maxHP>0&&row.hp*3<=row.maxHP;
    const label=row?[card.name.textContent,card.state.textContent,card.hp.textContent,card.mp.textContent,
-    card.xp.hidden?'':card.xp.textContent,card.xp.hidden?'':card.card.title].filter(Boolean).join(' · '):'空出战槽 '+slot;
+    card.xp.hidden?'':card.xp.textContent,card.xp.hidden?'':card.card.title,warning,low?'生命偏低':''].filter(Boolean).join(' · '):'空出战槽 '+slot;
    const key=[label,row?.chosen,actor?.type,actor?.generation,actor?.resource,actor?.record91,actor?.variant,window.gameplay?.coreIcons?.ready].join('|');
    if(key===f.key)continue;
    f.key=key;f.generation=slot?actor?.generation:0;f.chosen=!!row?.chosen;
@@ -111,6 +113,13 @@
    b.disabled=!row;b.title=label;b.setAttribute('aria-label',label);
    b.setAttribute('aria-pressed',String(!!row?.chosen));
    f.lv.textContent=row?'Lv.'+row.level:'';
+   const signal=!row?'':row.state==='死亡'?'死亡':row.hp==='?'||row.mp==='?'?'同步中':
+    warning?'属性回落':low?'低血量':row.state==='待命'?'':row.state;
+   f.state.textContent=signal;
+   f.state.hidden=!signal;
+   b.classList.toggle('urgent',!!row&&(row.hp===0||row.state==='死亡'||!!warning||low));
+   if(warning&&f.warning!==warning)message('宠物 '+slot+' · '+warning,'damage');
+   f.warning=warning;
    for(const part of ['hp','mp','xp']){
     const src=card?.[part];
     f[part].style.setProperty('--fill',src&&!src.hidden?src.style.getPropertyValue('--fill'):'0%');
