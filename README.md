@@ -4,7 +4,7 @@
 
 项目以原客户端、配套资源和实际协议为依据，将地图探索、角色战斗、宠物管理与物品操作带到浏览器中。网页通过本地 Python 网关连接游戏服务，使用 Canvas 绘制场景；进入游戏时无需运行原 Windows 客户端。
 
-**当前为实验性版本。** 可按[日常玩法](docs/DAILY-LOOP.md)出城练级、返城补给，学习[主宠战斗与技能操作](docs/COMBAT-LOOP.md)，再查看[角色成长、装备与宠物培养](docs/GROWTH-LOOP.md)。[第三阶段验收](docs/evidence/t1799-growth-loop/stage-acceptance.md)覆盖两次独立登录练级、一次超过 60 分钟的连续游玩和重登存档核对。完整功能、资源覆盖与长期稳定性仍有缺口，详见[功能矩阵](docs/FEATURES.md)与[当前进展](docs/CURRENT.md)。
+**当前为实验性版本。** 第四阶段正在开发[任务、地图与窗口操作](docs/WORLD-LOOP.md)，[现场记录](docs/evidence/t1800-world-loop/stage-acceptance.md)按轮次列出服务器结果与重登核验。 可按[日常玩法](docs/DAILY-LOOP.md)出城练级、返城补给，学习[主宠战斗与技能操作](docs/COMBAT-LOOP.md)，再查看[角色成长、装备与宠物培养](docs/GROWTH-LOOP.md)。[第三阶段验收](docs/evidence/t1799-growth-loop/stage-acceptance.md)覆盖两次独立登录练级、一次超过 60 分钟的连续游玩和重登存档核对。完整功能、资源覆盖与长期稳定性仍有缺口，详见[功能矩阵](docs/FEATURES.md)与[当前进展](docs/CURRENT.md)。
 
 [功能与进度](docs/FEATURES.md) · [快速开始](#快速开始) · [技术架构](#技术架构) · [开发与测试](#开发与测试) · [项目文档](#项目文档)
 

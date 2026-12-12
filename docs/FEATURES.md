@@ -7,6 +7,7 @@
 |一|[日常玩法](DAILY-LOOP.md)|[普通宠物主战、往返补给与重登保存](evidence/t1794-daily-loop/stage-acceptance.md)|
 |二|[主宠战斗](COMBAT-LOOP.md)|[主宠协同、技能成长与连续战斗](evidence/t1798-combat-loop/stage-acceptance.md)|
 |三|[成长与装备](GROWTH-LOOP.md)|[角色加点、装备、宠物获取与培养、两轮练级及存档核对](evidence/t1799-growth-loop/stage-acceptance.md)|
+|四 · 开发中|[任务与探索](WORLD-LOOP.md)|[工会、女神任务、地图、快捷键、战斗恢复与存档](evidence/t1800-world-loop/stage-acceptance.md)|
 
 ## 状态与证据规则
 

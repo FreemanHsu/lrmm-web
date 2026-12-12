@@ -1,4 +1,8 @@
-# 第三阶段交接 · 2026-12-12
+# 第四阶段接续 · 2026-12-12
+
+开发分支 codex/world-loop，参阅[当前事实](CURRENT.md)、[玩家说明](WORLD-LOOP.md)和[本轮证据](evidence/t1800-world-loop/stage-acceptance.md)。当前只由主代理通过网页操作槽 2。接管前先核对独占权、网关、工作树与未决。原版研究工作树独立保留。未完成长时实测和收尾前不得判为通过。
+
+## 第三阶段交接归档 · 2026-12-12
 
 第三阶段已从 `codex/growth-loop` 快进合入 `main`。先看[当前事实](CURRENT.md)、[验收记录](evidence/t1799-growth-loop/stage-acceptance.md)与[主线交付记录](repository/README.md)。下次开发前重新核对本地和远端 `main`、工作树与未提交修改，从核实后的最新主线建立阶段分支。按阶段设定持续开发目标，达到该阶段的验收和收尾条件后标为 `completed`。
 
