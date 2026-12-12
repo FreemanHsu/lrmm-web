@@ -32,6 +32,8 @@ with sync_playwright() as p:
     route=page.evaluate('JSON.stringify(worldPreview.sim.player.route)')
     click(candidates['blocked']);assert '不可通行' in page.locator('#status').inner_text()
     assert page.evaluate('JSON.stringify(worldPreview.sim.player.route)')==route
+    if not page.locator('#debug-tools').evaluate('(node) => node.open'):
+        page.locator('#debug-tools > summary').click()
     page.locator('#collision').check();page.locator('#anchors').check()
     page.evaluate('worldPreview.render()')
     page.screenshot(path=str(out/'world-debug-check.png'),full_page=True)
