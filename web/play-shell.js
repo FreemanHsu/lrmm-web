@@ -133,6 +133,38 @@
   if($('npc-status').textContent.startsWith('已选择NPC'))show('npc-panel',true);
  }).observe($('npc-status'),{childList:true,characterData:true,subtree:true});
 
+ const tracker=$('tracked-quest'),routes=$('quest-routes');
+ if(tracker&&routes){
+  let signature='';
+  tracker.onclick=()=>{show('quest-panel',true);$('quest-panel').scrollTop=0};
+  window.paintQuestRoutes=(rows,busy)=>{
+   const next=JSON.stringify([rows,busy]);
+   if(signature===next)return;
+   signature=next;
+   tracker.hidden=routes.hidden=!rows.length;
+   tracker.textContent=rows.map(row=>row.progress).join(' · ');
+   tracker.title='查看任务与路线 (Q)';
+   routes.replaceChildren();
+   for(const row of rows){
+    const line=document.createElement('div'),label=document.createElement('strong');
+    label.textContent=row.title+' · '+row.progress;line.append(label);
+    const button=document.createElement('button'),select=$('daily-destination');
+    button.type='button';
+    button.textContent=row.destination?'查看路线 · '+row.goal:row.goal;
+    button.disabled=busy||!row.destination||![...select.options].some(o=>o.value===row.destination);
+    button.onclick=()=>{
+     if(signature!==next||button.disabled)return;
+     show('npc-panel',true);$('npc-panel').scrollTop=0;
+     // Never cancel a walk, start moving or open a dialogue here.
+     if(select.disabled)return;
+     select.value=row.destination;select.dispatchEvent(new Event('change'));
+     select.focus({preventScroll:true});
+    };
+    line.append(button);routes.append(line);
+   }
+  };
+ }
+
  // Window geometry stays local to this page. Reflow on resize, text wrapping,
  // and service responses that increase or decrease a window's content height.
  const positions=new WeakMap();

@@ -258,6 +258,27 @@ class QuestActionUI {
    return `${name} × ${count}`;
   }).join('；')+(all?'。以上为当前背包匹配物品数量，按首个物品槽消耗，待服务器核验。':'。以上为当前背包普通物品数量，待服务器核验。');
  }
+ // Only active log entries. Counts are read from the bag, never inferred
+ // from kills, ground records or submitted actions.
+ objectives(){
+  const w=this.world;
+  if(!this.v.live.ready||!this.bound()||this.invalid||w.quests_snapshot_complete!==true||
+     !quests(w.quests)||!inventory(w.inventory))return [];
+  const q=w.quests,rows=[];
+  for(const [id,area,npc] of [[104,'flying-pig','eckert'],[105,'wetland','ling'],[106,'flying-dragon','lovid']]){
+   const p=questProfile(id);
+   if(!p||q[id]!==1||id>104&&q[id-1]!==2)continue;
+   const n=materialCount(w.inventory,p);
+   rows.push({title:p.title,progress:p.material+' '+n+'/1',goal:n?p.name:p.target,destination:n?npc:area});
+  }
+  if(q[138]===1&&int(w.player.level))
+   rows.push({title:profiles[250].title,progress:'等级 '+w.player.level+'/10',goal:'贝乐',destination:'guild'});
+  if(q[138]===2&&q[139]===1&&hunt){
+   const n=materialCount(w.inventory,{item:4418});
+   rows.push({title:hunt.profile.title,progress:'莱皮恩的皮 '+n+'/10',goal:n>=10?'暂未开放交付':'拳击兔',destination:n>=10?null:'boxing-rabbit'});
+  }
+  return rows;
+ }
  questText(){
   const w=this.world;
   if(!this.bound()||w.quests_snapshot_complete!==true||!quests(w.quests))return '任务等待完整任务列表同步。';
@@ -333,6 +354,7 @@ class QuestActionUI {
   this.$('details').textContent=c?`${c.action==='accept'?'领取':'提交'}任务${p.quest}「${p.title}」。${p.quest===1||c.action==='accept'?this.beadText(p.quest===2):this.leafText()} ${p.quest===2?(c.action==='accept'?'领取会消耗三颗珠子各一颗。寻找恢复之叶后返回神树。':'提交成功会消耗一片恢复之叶；缺少时由服务器决定拒绝。'):(c.action==='accept'?'前往马吉利塔北部，从天使蜜蜂、刺球和尖甲虫处寻找三颗珠子，再返回德比处提交。':'提交后由服务器检查任务条件；缺少物品时仍可提交查看德比的回复。')} 确认后提交一次，实际任务状态与资产以服务器为准。`:'';
   this.$('confirm').disabled=!c||!!gate;this.$('cancel').disabled=!c;
   this.$('status').textContent=[this.operationText(),this.goddessText(),this.guildText(),this.questText(),this.note,gate].filter(Boolean).join(' ');
+  root.paintQuestRoutes?.(this.objectives(),this.busy);
   this.handoff?.paint();this.guidance?.paint();
  }
 

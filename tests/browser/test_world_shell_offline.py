@@ -21,6 +21,7 @@ def seed(page):
                  chat=dict(epoch=state['epoch'], active=True, messages=[], request_count=0, request_limit=256, message_limit=128))
     world = state['world']
     world['player']['name'] = '离线测试'
+    world.update(quests_snapshot_complete=True, quests={'104':1,'138':2,'139':1})
     world['player'].update(base_experience='9007199254740992', experience='9007199254740995',
                            next_experience='9007199254740996')
     for pet in world['pets'].values():
@@ -128,6 +129,30 @@ def check(page, results, baseline):
     assert page.locator('[data-item-icon]').count() == 2
     assert page.locator('#target-health').evaluate("el=>el.style.getPropertyValue('--target-hp')==='75%'")
     page.set_viewport_size(dict(width=1280,height=720))
+    tracker = page.locator('#tracked-quest')
+    assert tracker.inner_text() == '祝福项链 0/1 · 莱皮恩的皮 0/10'
+    tracker.click()
+    page.screenshot(path=OUT/'objectives.png')
+    page.locator('#quest-routes button').first.click()
+    assert page.locator('#daily-destination').input_value() == 'flying-pig'
+    assert page.locator('#npc-panel[data-front]').count() == 1
+    page.locator('[data-panel-close="npc-panel"]').click()
+    page.evaluate("""()=>{
+      const w=questActionUI.world;
+      Object.assign(w.inventory.pocket[0],{item:178,count:1});
+      questActionUI.paint();
+    }""")
+    assert tracker.inner_text().startswith('祝福项链 1/1')
+    assert '埃克特' in page.locator('#quest-routes button').first.inner_text()
+    page.locator('[data-panel-close="quest-panel"]').click()
+    page.evaluate("""()=>{
+      const w=questActionUI.world;
+      Object.assign(w.inventory.pocket[0],{item:3704,count:3});
+      w.quests_snapshot_complete=false;
+      questActionUI.paint();
+    }""")
+    assert tracker.is_hidden()
+    results.setdefault('tracking', []).append('bag count, quest route selection, no walk, incomplete snapshot')
     page.keyboard.press('u')
     page.screenshot(path=OUT/'bag.png')
     page.locator('#bag-panel .window-title select').select_option('equipment-panel')

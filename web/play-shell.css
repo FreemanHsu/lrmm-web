@@ -56,6 +56,9 @@ button:enabled:hover{border-color:#a7dfbc;filter:brightness(1.14)}
 #status{font-size:13px;min-height:0;line-height:19px;max-height:38px;overflow:auto}
 .hud{font-size:12px;padding:4px 8px;top:7px;left:7px;line-height:1.55}
 #minimap-toggle{font-size:13px;padding:5px 10px;background:#16353ce8}
+#tracked-quest{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 130px);font-size:12px;padding:5px 10px;background:#16353ce8;color:#ffe5ad;border-color:#b99564}
+#quest-routes>div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0;padding:8px;background:#10292e;border-left:3px solid var(--brass);color:#ffe5ad}
+#quest-routes button{padding:5px 8px}
 #hero-revival-panel{position:absolute;left:5px;bottom:24px;margin:0;padding:8px;max-width:min(95%,470px);max-height:85%;overflow:auto;background:#29393e;z-index:4;box-shadow:0 6px 16px #0007}
 #hero-revival-panel summary{color:#ffd593;font-weight:bold}
 #hero-revival-panel p{margin:6px 0;font-size:13px}
