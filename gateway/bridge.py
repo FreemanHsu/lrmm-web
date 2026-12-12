@@ -139,8 +139,8 @@ class Bridge:
     origin=headers.get('origin')
     if origin and origin not in [f'http://127.0.0.1:{HTTP_PORT}',f'http://localhost:{HTTP_PORT}']:await reply('403 Forbidden',{'error':'Invalid Origin'});return
     n=int(headers.get('content-length','0'))
-    if path=='/api/pets/revive/all':
-     # Full20-slot expected sources exceed the legacy small-operation limit.
+    if path in ('/api/pets/revive/all','/api/quests/action','/api/quests/npc300-guidance'):
+     # Full revive sources and quest log, inventory and roster preimages can exceed 4 KiB.
      if n>65536:await reply('413 Payload Too Large',{'error':'Request body exceeds 65536 bytes'});return
      if n<=0:raise ValueError('Invalid request size')
     elif not 0<n<4096:raise ValueError('Invalid request size')
