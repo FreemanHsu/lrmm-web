@@ -38,12 +38,12 @@ for(const [map,destination,start,to] of [
  assert(p.remaining<p.previousRemaining-1e-6,'actual native target must strictly decrease fresh gate cost');
 }
 assert.equal(D.edge('999','057'),null);assert.equal(D.edge('023','003').to,'006');assert.equal(D.edge('057','057'),null);
-// The selected 20 directed rows from original s_gate.MYD. The alternate
+// The selected 22 directed rows from original s_gate.MYD. The alternate
 // 023/103 wetland entrance and NPC-only travel are deliberately absent.
 const gates=[
  ['057',101,'003',103],['003',102,'006',103],['006',101,'023',104],
  ['003',101,'017',102],['017',101,'059',102],['059',101,'023',101],['023',102,'014',103],
- ['111',152,'112',101],['111',151,'113',151],['113',152,'114',101]
+ ['014',101,'025',103],['111',152,'112',101],['111',151,'113',151],['113',152,'114',101]
 ];
 for(const [a,attr,b,layer] of gates)for(const [from,code,to,label] of [[a,attr,b,layer],[b,layer,a,attr]]){
  const edge=D.edge(from,to),map=dataFor(from),metadata=Buffer.from(map.metadata_b64,'base64');
@@ -57,6 +57,8 @@ for(const [a,attr,b,layer] of gates)for(const [from,code,to,label] of [[a,attr,b
  assert(D.markers(from).some(m=>m.to===to));
 }
 for(const [map,destination,expected] of [
+ ['057','boxing-rabbit',['057','003','006','023','014','025']],
+ ['025','guild',['025','014','023','006','003','057']],
  ['057','tree',['057','003','017']],['057','migrita-shop',['057','003','017','059']],
  ['057','wetland',['057','003','006','023','014']],['014','guild',['014','023','006','003','057']],
  ['059','guild',['059','017','003','057']],['112','114',['112','111','113','114']],
@@ -77,6 +79,10 @@ const walks=[
  ['113','forest-guide',121,226,63,41],['014','wetland',151,221,133,198],
  ['003','017',24,183],['017','003',195,30],['017','059',37,136],['059','017',29,65],
  ['059','023',73,229],['023','059',162,39],['023','014',30,172],['014','023',133,198],
+ ['017','eckert',33,135,202,164],['017','flying-pig',202,160,181,90],
+ ['014','ling',151,221,37,61],
+ ['014','025',151,221],['025','boxing-rabbit',162,225,78,208],
+ ['025','014',78,208],['014','023',180,35],
  ['111','112',165,28],['112','111',27,178],['111','113',204,122],['113','111',221,63],
  ['113','114',121,226],['114','113',31,200]
 ];

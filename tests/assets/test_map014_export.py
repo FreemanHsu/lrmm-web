@@ -4,6 +4,7 @@ Reuses the established T604 reference checks, including independent object RLE.
 Only reads isolated LRMM_MAP014_EXPORT_ROOT (or the configured web cache).
 """
 import _paths
+import map_registered_regions as regions
 import json
 import os
 from pathlib import Path
@@ -37,5 +38,25 @@ class Map014ExportTest(RouteMapChecks, unittest.TestCase):
         self.assertEqual(len(self.report['source_sha256']),19)
         self.assertEqual(set(self.evidence['output_sha256']),
                          {'world.json','world-data.js','world-validation.json','ground-atlas.png','objects-atlas.png'})
+        expected = regions.prepare('014', self.raw, self.original,
+                                   lambda relative: (ROOT/relative).read_bytes(), profile=regions.PROFILE)
         for name,digest in self.evidence['output_sha256'].items():
-            self.assertEqual(sha256((self.folder/name).read_bytes()).hexdigest(),digest,name)
+            raw = (self.folder/name).read_bytes()
+            if name in ('world.json', 'world-data.js', 'world-validation.json'):
+                if name == 'world-data.js':
+                    prefix = b'window.MAP_WORLDS = window.MAP_WORLDS || {}; window.MAP_WORLDS["014"] = '
+                    self.assertTrue(raw.startswith(prefix))
+                    self.assertTrue(raw.endswith(b';\n'))
+                    value = json.loads(raw[len(prefix):-2])
+                else:
+                    value = json.loads(raw)
+                self.assertEqual(value['region_metadata'], expected)
+                current = regions.MANIFEST_SHA256.encode('ascii')
+                historical = self.evidence['manifest_sha256'].encode('ascii')
+                self.assertEqual(raw.count(current), 1, name)
+                if current != historical:
+                    self.assertNotIn(historical, raw, name)
+                # Restore this sole provenance value; every other original byte
+                # still has to match the complete pinned T942 output digest.
+                raw = raw.replace(current, historical, 1)
+            self.assertEqual(sha256(raw).hexdigest(),digest,name)

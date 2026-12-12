@@ -44,6 +44,16 @@ VERIFIED = {
         'data/sprite/np024.ina': '9524aaddfd4f934e122af641e56c015c531a2458bdc8b7552e9bcde90c6df9eb',
         'data/sprite/np024.an': 'b71e7c5ac13c6afbba24f6ffaecf653e064b0d836ea43cbdfe8e0d26c4dd7d07',
     }},
+    220: {'sprite': 24, 'menu_type': 51, 'files': {
+        'data/script/N0220.sct': '00fde6d56018bf47a20e245d631a1247c90d6c24f960519d1b1574ea4ea1f9b3',
+        'data/sprite/np024.ina': '9524aaddfd4f934e122af641e56c015c531a2458bdc8b7552e9bcde90c6df9eb',
+        'data/sprite/np024.an': 'b71e7c5ac13c6afbba24f6ffaecf653e064b0d836ea43cbdfe8e0d26c4dd7d07',
+    }},
+    263: {'sprite': 24, 'menu_type': 51, 'files': {
+        'data/script/N0263.sct': '1eb6f7ef150ee2a6084f919b66e4b72bbc1bff6a91492e59e7763ba37f6eb877',
+        'data/sprite/np024.ina': '9524aaddfd4f934e122af641e56c015c531a2458bdc8b7552e9bcde90c6df9eb',
+        'data/sprite/np024.an': 'b71e7c5ac13c6afbba24f6ffaecf653e064b0d836ea43cbdfe8e0d26c4dd7d07',
+    }},
     # T1069: actual entity5:29 is resource265; art grants no NPC service.
     265: {'sprite': 12, 'menu_type': 51, 'files': {
         'data/script/N0265.sct': '6ea91327c879a2f4db6cd4bbf9a04732f1098e355b20f4ac2d7e68a27df0a2df',

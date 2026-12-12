@@ -27,9 +27,12 @@ const rows={
  '059:017':[102,[71,78,232,233],101,[188,201,29,32]],
  '059:023':[101,[25,26,62,71],101,[219,225,63,66]],
  '023:059':[101,[228,233,63,70],101,[28,30,62,71]],
- // T944 traversed this pair. Keep the other wetland gate masked.
+ // T944 traversed this pair. Only registered approaches are provided.
  '023:014':[102,[160,167,28,35],103,[149,154,217,225]],
  '014:023':[103,[147,155,226,231],102,[160,167,37,42]],
+ // Original gate records at byte offsets 81 and 234.
+ '014:025':[101,[179,194,18,32],103,[151,173,224,226]],
+ '025:014':[103,[151,172,227,231],101,[176,184,31,38]],
  '111:112':[152,[208,214,118,132],101,[25,29,174,182]],
  '112:111':[101,[20,24,174,182],152,[199,207,114,129]],
  '111:113':[151,[159,173,21,25],151,[117,129,224,229]],
@@ -49,6 +52,9 @@ const landmarks=new Map([
  ['supply',     {map:'057',x:100,y:104,label:'道具商人',local:true}],
  ['synthesis',  {map:'057',x:119,y:108,label:'合成师',local:true}],
  ['guild',      {map:'057',x:70,y:151,label:'贝乐'}],
+ ['eckert',    {map:'017',x:202,y:164,label:'埃克特'}],
+ ['flying-pig',{map:'017',x:181,y:90,label:'飞天猪活动区',practice:true}],
+ ['ling',      {map:'014',x:37,y:61,label:'凌柏林'}],
  ['tree',       {map:'017',x:125,y:87,label:'神树'}],
  ['migrita-shop',{map:'059',x:212,y:101,label:'杂货商人'}],
  ['bumai-shop', {map:'111',x:175,y:120,label:'杂货商人'}],
@@ -56,6 +62,9 @@ const landmarks=new Map([
  // T950 observed several species nearby. The point lies within southern
  // XMP layer 1 (128..138,187..208) and never selects or promises a spawn.
  ['wetland',    {map:'014',x:133,y:198,label:'湿地练级点',practice:true}],
+ // Original mob 85 uses resource 101 on layer 1. The southern rectangle
+ // is shared with other monsters. Check current visible targets on arrival.
+ ['boxing-rabbit',{map:'025',x:78,y:208,label:'拳击兔活动区',practice:true}],
  ['practice',   {map:'023',x:203,y:149,label:'南侧练级点',practice:true}],
  ['chinchilla', {map:'023',x:98,y:196,label:'龙猫活动区',practice:true}]
 ]);

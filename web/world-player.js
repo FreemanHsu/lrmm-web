@@ -603,7 +603,7 @@ function dailyEdge(){return window.DailyRoute?.edge(liveWorld?.map,el('daily-des
 // destination but must still guide the player to the current map's exit.
 function dailyRouteText(edge){
  if(edge.kind==='supply'){
-  const npc={guild:'贝乐',tree:'神树','forest-guide':'卡勒尼'}[edge.destination];
+  const npc={guild:'贝乐',eckert:'埃克特',ling:'凌柏林',tree:'神树','forest-guide':'卡勒尼'}[edge.destination];
   if(npc)return {
    button:'步行到'+npc,target:npc+'附近',
    hint:'步行到'+npc+'附近，按当前任务进度查看可用对话。',
@@ -625,6 +625,12 @@ function dailyRouteText(edge){
    arrival:'已到补给点附近。请在商店面板选择当前可见的普通道具商人查看商品。'
   };
  }
+ const hunt={'boxing-rabbit':'拳击兔','flying-pig':'飞天猪'}[edge.destination];
+ if(hunt&&edge.kind==='practice')return {
+  button:'步行到活动区',target:hunt+'活动区',
+  hint:'前往'+hunt+'出没的区域。怪物位置和掉落以现场为准。',
+  arrival:'已到'+hunt+'活动区附近。请查看附近怪物，手动选择目标。'
+ };
  if(edge.destination==='wetland'&&edge.kind==='practice')return {
   button:'步行到练级点',target:'湿地南侧',
   hint:'前往湿地南侧。请检查队员血量和药水。',

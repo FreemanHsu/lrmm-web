@@ -84,6 +84,9 @@ MAPS = {'057': {'label':'马吉利塔','spawn':[101,85],'pet_spawn':[99,85]},
         '006': {'label':'马吉利塔西海岸','preview': {
             'purpose':'offline preview only, not server spawn',
             'selection':'nearest-center-clear-3x3', 'blocked_mask':7}},
+        '025': {'label':'彼斯克罗','reference_profile':initial_reference.PROFILE,'preview': {
+            'purpose':'offline preview only, not server spawn',
+            'selection':'nearest-center-clear-3x3', 'blocked_mask':7}},
         '014': {'label':'伊斯拉布湿地','preview': {
             'purpose':'offline preview only, not server spawn',
             'selection':'nearest-center-clear-3x3', 'blocked_mask':7}}}
@@ -133,6 +136,10 @@ def build(map_id='057', output_dir=None, *, ina_profile=None, reference_profile=
     path = ROOT/'map'/f'{map_id}.xmp'; map_data = path.read_bytes(); m = parse_map(map_data)
     regions = region_export.prepare(map_id, map_data, m,
         lambda relative: (ROOT/relative).read_bytes(), profile=region_profile)
+    # Only registered 025 needs T306's pinned initial-action projection.
+    # The raw audit path (no regions) still rejects the missing actions.
+    if regions and 'reference_profile' in spec:
+        reference_profile = spec['reference_profile']
     references = initial_reference.prepare(map_id, map_data, m,
         lambda relative: (ROOT/relative).read_bytes(), profile=reference_profile)
     preview = preview_positions(m, spec)
