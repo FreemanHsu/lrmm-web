@@ -605,7 +605,7 @@ function paintDailyRoute(){
  if(key===dailyPaintKey)return;dailyPaintKey=key;
  el('daily-route-start').disabled=!ready||dailyWalking;el('daily-route-preview').disabled=!ready||dailyWalking;el('daily-route-stop').disabled=!dailyWalking;el('daily-destination').disabled=dailyWalking;
  el('daily-route-start').textContent=edge?.kind==='supply'?'步行到补给点':edge?.kind==='practice'?'步行到练级点':'步行到本图出口';
- el('daily-route-next').textContent=!live.ready?'进入游戏后显示日常路线。':edge?.kind==='supply'?'前往普通道具商人附近；到达后请在商店面板选择当前商人查看商品。':edge?.kind==='practice'?'前往草原南侧练级点；怪物出现与位置以现场为准，请确认参战成员和补给。':edge?`${data.label} → ${worlds[edge.to]?.label||edge.to}；每次只走到本图出口，切图后请再次选择继续。`:el('daily-destination').value==='supply'?'补给点在马吉利塔，请先选择返回城镇。':'已在所选目的地，或当前地图不在日常路线上。';
+ el('daily-route-next').textContent=!live.ready?'进入游戏后显示日常路线。':edge?.kind==='supply'?'前往普通道具商人附近；到达后请在商店面板选择当前商人查看商品。':edge?.destination==='chinchilla'&&edge.kind==='practice'?'前往草原西南侧。到达后从附近怪物中寻找龙猫。':edge?.kind==='practice'?'前往草原南侧练级点；怪物出现与位置以现场为准，请确认参战成员和补给。':edge?`${data.label} → ${worlds[edge.to]?.label||edge.to}；每次只走到本图出口，切图后请再次选择继续。`:el('daily-destination').value==='supply'?'补给点在马吉利塔，请先选择返回城镇。':'已在所选目的地，或当前地图不在日常路线上。';
 }
 function dailyIdle(allowOwnMovement=false){return (!live.movementUncertain||allowOwnMovement&&!!live.movingPost)&&!window.gameplay?.busy&&!window.gameplay?.attackFlight&&!window.gameplay?.attackUncertain&&!liveWorld?.combat?.target}
 // The route identity spans segments; collision identity belongs to one segment.

@@ -59,7 +59,8 @@ for(const [name,change] of [
  assert.equal(D.plan(f,e).status,'no-route','practice never bypasses native failure');
  assert.equal(D.plan(frame(),{...e,radius:16}).status,'unavailable','fixed landmark cannot be widened');
 }
-function simulate(f,label){
+const defaultPractice=e;
+function simulate(f,label,e=defaultPractice){
  const rows=[],seen=new Set(),m=f.live.motion.get(0),originalFlags=f.nav.flags.slice();
  for(let i=0;i<=64;i++){
   const start={...f.sim.player.cell},raw=JSON.stringify(m),began=performance.now(),p=D.plan(f,e),ms=performance.now()-began;
@@ -84,6 +85,13 @@ function simulate(f,label){
  throw Error('simulation limit');
 }
 const simulations=[simulate(frame({x:33,y:170}),'generated map, synthetic owner entry')];
+const southwest=D.edge('023','chinchilla');
+assert.equal(D.edge('057','chinchilla').to,'003');
+assert.equal(D.edge('006','chinchilla').to,'023');
+assert.equal(D.edge('023','chinchilla').kind,'practice');
+assert(!D.arrived(frame({x:203,y:149}),southwest));
+simulations.push(simulate(frame({x:33,y:176}),'southwest from entry',southwest));
+simulations.push(simulate(frame({x:201,y:147}),'southwest from southern field',southwest));
 if(process.env.DAILY_PRACTICE_FIXTURE){
  const raw=fs.readFileSync(process.env.DAILY_PRACTICE_FIXTURE),state=JSON.parse(raw);
  assert.equal(state.map,'023');assert.equal(state.latest.length,1);const u=structuredClone(state.latest[0]);assert.equal(u.slot,0);

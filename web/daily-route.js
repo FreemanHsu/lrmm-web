@@ -1,4 +1,4 @@
-/* Six evidenced exits, a town approach and a practice landmark. Pure planning. */
+/* Six evidenced exits, a town approach and two practice landmarks. Pure planning. */
 (function(root){
 'use strict';
 const N=typeof module==='object'&&module.exports?require('./navigation.js'):root.WorldNavigation;
@@ -29,8 +29,11 @@ function edge(map,destination){
  // birth-layer provenance. This point neither identifies nor selects a monster.
  if(map==='023'&&destination==='practice')return Object.freeze({from:'023',to:'023',destination,kind:'practice',
   anchor:Object.freeze({x:203,y:149}),radius:2,bounds:Object.freeze([201,205,147,151])});
- const from=chain.indexOf(map),end=chain.indexOf(destination==='practice'?'023':destination);
- if(from<0||!['023','057','practice'].includes(destination)||from===end)return null;
+ // Original 023 layer 1 (T660). The landmark is not an entity or a spawn guarantee.
+ if(map==='023'&&destination==='chinchilla')return Object.freeze({from:'023',to:'023',destination,kind:'practice',
+  anchor:Object.freeze({x:98,y:196}),radius:2,bounds:Object.freeze([96,100,194,198])});
+ const from=chain.indexOf(map),end=chain.indexOf(['practice','chinchilla'].includes(destination)?'023':destination);
+ if(from<0||!['023','057','practice','chinchilla'].includes(destination)||from===end)return null;
  const to=chain[from+Math.sign(end-from)],[attr,bounds,arrivalLayer,arrival]=rows[map+':'+to];
  return Object.freeze({from:map,to,destination,attr,bounds:Object.freeze([...bounds]),arrivalLayer,arrival:Object.freeze([...arrival])});
 }
