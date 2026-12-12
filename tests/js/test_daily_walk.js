@@ -15,7 +15,7 @@ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve()};
 function uiFixture(){
  const x=fixture(()=>{},true),nodes=new Map();
  const el=id=>{if(!nodes.has(id))nodes.set(id,{textContent:'',value:'003'});return nodes.get(id)};
- Object.assign(x.ctx,{el,nav:{},data:{map:'057',label:'起点'},worlds:{'003':{label:'出口'}},N:{same:(a,b)=>a.x===b.x&&a.y===b.y},followCamera:false,talkToTeleporter:async()=>{x.talks++}});
+ Object.assign(x.ctx,{el,nav:{},data:{map:'057',label:'起点'},worlds:{'003':{label:'北部'}},N:{same:(a,b)=>a.x===b.x&&a.y===b.y},followCamera:false,talkToTeleporter:async()=>{x.talks++}});
  x.talks=0;Object.assign(x.ctx.live,{generation:2,slots:[0],ownerRevision:1,ownerPets:{}});
  Object.assign(x.ctx.sim,{updates:[]});Object.assign(x.ctx.sim.player,{serverSlot:0,generation:0});
  Object.assign(x.ctx.liveWorld,{map:'057',player:{entity_id:22,type:0,name:'fixture'}});
@@ -142,9 +142,13 @@ let schedulingGroups=0;async function scheduling(name,run){await run();schedulin
   x.visibility(false);x.frame();x.progress='reached';x.wake();await running;assert.equal(x.sends,1);assert.equal(x.node('daily-route-start').disabled,false);assert.match(x.node('daily-route-status').textContent,/页面已隐藏/);
  });
  await scheduling('old daily promise cannot clear a newer lifecycle or overwrite its status',async()=>{
-  const x=uiFixture();x.progress='moving';const old=x.ctx.startDailyRoute();x.visibility(true);x.node('daily-route-stop').onclick();x.visibility(false);x.frame();
+  const x=uiFixture(),hud=[];
+  x.ctx.window.paintWalkStep=(target,n)=>hud.push([target,n]);
+  x.ctx.window.finishWalk=()=>hud.push('end');
+  x.progress='moving';const old=x.ctx.startDailyRoute();x.visibility(true);x.node('daily-route-stop').onclick();x.visibility(false);x.frame();
+  assert.deepEqual(hud,[['北部出口',1],'end']);
   const current=x.ctx.startDailyRoute();assert.equal(x.sends,2);const text=x.node('daily-route-status').textContent;
-  x.wake();await old;assert.equal(x.node('daily-route-status').textContent,text);assert.equal(x.node('daily-route-start').disabled,true);
+  x.wake();await old;assert.deepEqual(hud.at(-1),['北部出口',1]);assert.equal(x.node('daily-route-status').textContent,text);assert.equal(x.node('daily-route-start').disabled,true);
   x.visibility(true);assert.match(x.node('daily-route-status').textContent,/页面已隐藏/);x.wake();await current;assert.equal(x.sends,2);
  });
  await scheduling('legacy travel cancels before NPC dialogue, including a hidden return after local arrival',async()=>{

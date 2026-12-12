@@ -762,15 +762,15 @@ async function startDailyRoute(){
    onCancel:message=>{if(id===dailyWalkId)el('daily-route-status').textContent=message},
    guard,observeSegment:dailyMovementObserver,
    validatePlan:(checked,plan)=>window.DailyRoute.valid(dailyFrame(),checked,plan),
-   onStep:step=>{el('daily-route-status').textContent=`正在前往${route.target}（第${step}段）。可停止后续导航。`}});
+   onStep:step=>{el('daily-route-status').textContent=`正在前往${route.target}（第${step}段）。可停止后续导航。`;window.paintWalkStep?.(route.target,step)}});
   if(id===dailyWalkId)el('daily-route-status').textContent=result==='connection-changed'?'地图或连接已变化。同步后请查看当前地图，按上方路线继续步行。':route.arrival;
  }catch(error){if(id===dailyWalkId)el('daily-route-status').textContent=error.message}
- finally{if(id===dailyWalkId){dailyWalking=false;paintDailyRoute()}}
+ finally{if(id===dailyWalkId){dailyWalking=false;paintDailyRoute();window.finishWalk?.()}}
 }
 window.dailyRoutePaint=paintDailyRoute;
 el('daily-route-start').onclick=()=>startDailyRoute();
 el('daily-route-preview').onclick=()=>previewDailyRoute();
-el('daily-route-stop').onclick=()=>{travelGeneration++;dailyWalkId++;dailyWalking=false;el('daily-route-status').textContent='已停止后续导航；当前已发送的移动段仍由服务器完成。';paintDailyRoute()};
+el('daily-route-stop').onclick=()=>{travelGeneration++;dailyWalkId++;dailyWalking=false;el('daily-route-status').textContent='已停止后续导航；当前已发送的移动段仍由服务器完成。';paintDailyRoute();window.finishWalk?.()};
 el('daily-destination').onchange=()=>{travelGeneration++;el('daily-route-status').textContent='目的地已选择，请查看路线或开始步行。';paintDailyRoute()};
 el('live-coast').onclick=()=>travelToTeleporter(true).catch(()=>{});
 el('live-travel').onclick=()=>travelToTeleporter().catch(()=>{});

@@ -133,6 +133,38 @@
   if($('npc-status').textContent.startsWith('已选择NPC'))show('npc-panel',true);
  }).observe($('npc-status'),{childList:true,characterData:true,subtree:true});
 
+ // Keep travel progress and cancellation accessible with the route window folded.
+ // A completed or interrupted leg can only open details, never start the next leg.
+ const walk=$('walk-hud');
+ if(walk){
+  const details=$('walk-details'),stop=$('walk-stop'),dismiss=$('walk-dismiss');
+  const control=$('daily-route-stop'),panel=$('npc-panel');
+  let timer;
+  details.onclick=()=>{
+   show('npc-panel',true);panel.scrollTop=0;
+   if(control.disabled)walk.hidden=true;
+  };
+  stop.onclick=()=>{if(!control.disabled)control.click()};
+  dismiss.onclick=()=>{walk.hidden=true};
+  window.paintWalkStep=(target,step)=>{
+   clearTimeout(timer);
+   if(step===1&&panel===stack.at(-1)&&$('npc-dialog').hidden){
+    show('npc-panel',false);notice(false);$('world').focus({preventScroll:true});
+   }
+   walk.hidden=false;stop.hidden=false;dismiss.hidden=true;
+   details.textContent=target+' · 第 '+step+' 段';
+   details.title='查看路线，停止导航只取消后续步行';
+  };
+  window.finishWalk=()=>{
+   if(walk.hidden)return;
+   stop.hidden=true;dismiss.hidden=false;
+   const result=$('daily-route-status').textContent;
+   details.textContent=result.split(/[。；]/,1)[0]+' · 查看路线';
+   details.title=result;
+   clearTimeout(timer);timer=setTimeout(()=>{walk.hidden=true},8000);
+  };
+ }
+
  const tracker=$('tracked-quest'),routes=$('quest-routes');
  if(tracker&&routes){
   let signature='';
@@ -154,6 +186,7 @@
     button.disabled=busy||!row.destination||![...select.options].some(o=>o.value===row.destination);
     button.onclick=()=>{
      if(signature!==next||button.disabled)return;
+     if(!select.disabled&&$('quest-action-preview').hidden)show('quest-panel',false);
      show('npc-panel',true);$('npc-panel').scrollTop=0;
      // Never cancel a walk, start moving or open a dialogue here.
      if(select.disabled)return;

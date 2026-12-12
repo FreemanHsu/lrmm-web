@@ -140,6 +140,19 @@ def check(page, results, baseline):
     page.locator('#quest-routes button').first.click()
     assert page.locator('#daily-destination').input_value() == 'flying-pig'
     assert page.locator('#npc-panel[data-front]').count() == 1
+    # Shell projection only. No movement or game request in this fixture.
+    page.evaluate("""()=>{
+      document.getElementById('daily-route-stop').disabled=false;
+      paintWalkStep('飞天猪活动区',1);
+    }""")
+    assert page.locator('#npc-panel').is_hidden() and page.locator('#quest-panel').is_hidden()
+    page.screenshot(path=OUT/'walking.png')
+    assert '第 1 段' in page.locator('#walk-details').inner_text()
+    page.locator('#walk-stop').click()
+    assert page.locator('#walk-stop').is_hidden()
+    assert '已停止后续导航' in page.locator('#walk-details').inner_text()
+    page.locator('#walk-details').click()
+    assert page.locator('#npc-panel[data-front]').count()
     page.locator('[data-panel-close="npc-panel"]').click()
     page.evaluate("""()=>{
       const w=questActionUI.world;
@@ -147,6 +160,7 @@ def check(page, results, baseline):
       questActionUI.paint();
     }""")
     assert tracker.inner_text().startswith('祝福项链 1/1')
+    tracker.click()
     assert '埃克特' in page.locator('#quest-routes button').first.inner_text()
     page.locator('[data-panel-close="quest-panel"]').click()
     page.evaluate("""()=>{
