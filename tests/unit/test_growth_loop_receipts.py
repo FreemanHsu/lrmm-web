@@ -54,3 +54,36 @@ class GrowthLoopReceipts(unittest.TestCase):
         self.assertEqual(int.from_bytes(xp[2:], 'little'), 156969)
         self.assertEqual(level[42:50], bytes.fromhex('f2004200f2004200'))
         self.assertEqual(stats[22:30], bytes.fromhex('c7002400f2004200'))
+
+    def test_fresh_skill_recovery_and_new_pet_solo_then_heal(self):
+        report = evidence('third-outing')
+        current, recovered = report['fire']
+        self.assertEqual(current['raw_result'], 0)
+        self.assertFalse(current['mp_observed'])
+        self.assertEqual(current['status'], 'unconfirmed')
+        self.assertEqual(recovered, dict(current, prior_session=True))
+        for epoch, expected in [(1156, [13, 15]), (1157, [0, 21, 14])]:
+            hits = [attack_event(bytes.fromhex(raw), 22)
+                    for e, _, raw in report['rx'] if e == epoch and raw.startswith('7b')]
+            self.assertEqual({h['source'] for h in hits}, {'1:22'})
+            self.assertEqual([h['damage'] for h in hits], expected)
+        hp = report['hp']
+        self.assertEqual((hp['target']['slot'], hp['target']['resource']), (1, 197))
+        self.assertEqual(hp['observed'], dict(source=True, stat=True, value=96))
+        self.assertEqual(hp['state_before']['before'], 89)
+
+    def test_one_random_failure_preserves_other_pets(self):
+        from pet_synthesis_execution import parse_synthesis_execution_result
+        report = evidence('synthesis')
+        before, after = report['before'], report['after']
+        self.assertEqual(report['a0Delta'], 1)
+        bodies = [bytes.fromhex(b) for _, _, b in report['rx']]
+        self.assertEqual([b[0] for b in bodies], [0xc2, 0x91, 0x91, 0xbe, 0xa3])
+        self.assertEqual([b[1] for b in bodies[1:3]], [2, 9])
+        result = parse_synthesis_execution_result(bodies[-1])
+        self.assertEqual(result['outcome'], 'random_failure')
+        self.assertEqual(result, report['receipt']['evidence']['result'])
+        self.assertEqual(after['player']['gold'], int.from_bytes(bodies[-2][1:], 'little'))
+        self.assertEqual(before['player']['gold'] - after['player']['gold'], 2500)
+        self.assertEqual({k:v for k,v in before['pets'].items() if k not in ('1:2', '1:9')},
+                         after['pets'])

@@ -7,6 +7,15 @@ const uint=(x,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=0&&x<=ma
 const id=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(x);
 const equal=(a,b)=>{if(a===b)return true;if(Array.isArray(a)||Array.isArray(b))return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>equal(v,b[i]));if(!object(a)||!object(b))return false;const keys=Object.keys(a);return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&equal(a[k],b[k]))};
 const empty=()=>({service:null,pending:null,result:null,candidate:null,uncertain:false,revision:0});
+function failureDetail(op){
+ const e=op.evidence,effects=e?.source_effects;
+ if(e?.status!=='confirmed'||e.gold_observed!==true||e.result?.outcome!=='random_failure'||
+    e.new_pet!==null||!Array.isArray(effects)||effects.length!==2||
+    ![op.main_slot,op.sub_slot].every((slot,i)=>effects[i]?.slot===slot&&effects[i].kind==='removed')){
+  return '宠物可能降级、死亡或消失，请查看当前宠物。';
+ }
+ return `本次主宠（口袋 ${op.main_slot}）与副宠（口袋 ${op.sub_slot}）均已消失，未获得新宠。`;
+}
 const operationKeys=['kind','request_id','epoch','main_slot','sub_slot','fee','gold_before'];
 const lockedStatus=s=>['pending','conflict','unconfirmed'].includes(s);
 const serviceKeys=['service','npc','resource','mode','tax_ratio_raw','request_id','revision'];
@@ -200,7 +209,7 @@ class PetSynthesisUI {
  }
  operationText(){
   const op=this.operation||(!this.executionRequest?this.previousOperation:null);if(!op)return this.executionRequest?'合成已提交，等待服务器完整确认；发送后不能撤销。':'';
-  let text=op.status==='pending'?'合成已提交，等待服务器完整确认；发送后不能撤销。':op.status==='confirmed'?(op.outcome==='success'?`服务器已完整确认合成成功，扣除 ${op.fee} GP；请查看当前宠物。`:`服务器已完整确认本次随机合成失败，仍扣除 ${op.fee} GP；宠物可能降级、死亡或消失，请查看当前宠物。`):op.status==='rejected'?'服务器拒绝本次合成；这不是随机合成失败。':op.status==='conflict'?'合成证据存在冲突，请同步并核对当前金币与宠物；不会自动重发。':'合成结果未确认，请同步并核对当前金币与宠物；不会自动重发。';
+  let text=op.status==='pending'?'合成已提交，等待服务器完整确认；发送后不能撤销。':op.status==='confirmed'?(op.outcome==='success'?`服务器已完整确认合成成功，扣除 ${op.fee} GP；请查看当前宠物。`:`服务器已完整确认本次随机合成失败，仍扣除 ${op.fee} GP；${failureDetail(op)}`):op.status==='rejected'?'服务器拒绝本次合成；这不是随机合成失败。':op.status==='conflict'?'合成证据存在冲突，请同步并核对当前金币与宠物；不会自动重发。':'合成结果未确认，请同步并核对当前金币与宠物；不会自动重发。';
   return op.prior_session===true?`上次操作记录（主宠槽 ${op.main_slot} / 副宠槽 ${op.sub_slot}）：${text} 此记录不确认当前资产，不会补发。`:text;
  }
  paintExecution(){
@@ -208,7 +217,7 @@ class PetSynthesisUI {
   const candidate=this.candidate(),c=this.executionChoice,gate=this.executionGate();
   this.$('cost').textContent=candidate?`按等级和当前税计算的合成费用：${candidate.fee} GP · 当前金币：${this.world?.player?.gold??'待同步'} GP。${candidate.affordable?'':'金币不足。'}`:'当前没有可执行的合成费用；查询不消耗宠物或金币。';
   this.$('execute').disabled=!!gate;this.$('confirm').disabled=!!gate||!c;this.$('cancel-execution').disabled=!c||this.executionBusy();
-  this.$('execution-preview').textContent=c?`主宠槽 ${c.main.slot}「${c.main.name||'宠物 #'+c.main.resource}」与副宠槽 ${c.sub.slot}「${c.sub.name||'宠物 #'+c.sub.resource}」。费用 ${c.candidate.fee} GP，当前金币 ${c.candidate.gold} GP。本次不使用辅助物品。成功后两只原宠被新宠替换；随机失败仍扣费，两宠可能降级、死亡或消失。结果由服务器决定，确认发送后不能撤销。`:'';
+  this.$('execution-preview').textContent=c?`主宠槽 ${c.main.slot}「${c.main.name||'宠物 #'+c.main.resource}」与副宠槽 ${c.sub.slot}「${c.sub.name||'宠物 #'+c.sub.resource}」。费用 ${c.candidate.fee} GP，当前金币 ${c.candidate.gold} GP。本次不使用辅助物品。成功后两只原宠被新宠替换；随机失败仍扣费，两宠可能降级、死亡或消失。若降到基础等级以下，两只素材都可能失去。结果由服务器决定，确认发送后不能撤销。`:'';
   this.$('execution-status').textContent=[this.operationText(),this.executionNote,candidate&&gate?gate:''].filter(Boolean).join(' ');
  }
  paint(){

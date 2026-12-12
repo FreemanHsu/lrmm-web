@@ -203,6 +203,19 @@ let groups=0;async function check(name,run){await run();groups++;console.log('PA
   }
   const f=executionFixture();f.ui.previewExecution();const p=f.ui.confirm();f.calls[0].resolve(f.op('confirmed'));await p;assert.equal(f.ui.operation,null);assert.equal(f.ui.busy,true);assert.equal(f.refreshes,1);assert.doesNotMatch(f.node('execution-status').textContent,/确认合成成功/);
  });
+ await check('show lost pets only for two matched removals on a confirmed random failure',async()=>{
+  const evidence={status:'confirmed',gold_observed:true,new_pet:null,result:{outcome:'random_failure'},
+   source_effects:[{kind:'removed',slot:0},{kind:'removed',slot:1}]};
+  const render=patch=>{
+   const f=executionFixture();f.receipt(f.op('confirmed',{outcome:'failure',evidence:{...evidence,...patch}}));
+   assert.equal(f.calls.length,0);return f.node('execution-status').textContent;
+  };
+  assert.match(render({}),/口袋 0.*口袋 1.*均已消失，未获得新宠/);
+  for(const patch of [{gold_observed:false},{new_pet:{}},{status:'pending'},{result:{outcome:'success'}},
+    {source_effects:evidence.source_effects.slice(1)},{source_effects:evidence.source_effects.slice().reverse()}]){
+   assert.doesNotMatch(render(patch),/均已消失/);
+  }
+ });
  await check('receipt identity, prior session and unknown confirmed outcome cannot impersonate the sent operation',async()=>{
   const f=executionFixture();f.ui.previewExecution();const p=f.ui.confirm();
   for(const patch of [{request_id:'other'},{epoch:2},{main_slot:2},{fee:1},{gold_before:6000},{prior_session:true},{outcome:'unknown'}])f.receipt(f.op('confirmed',patch));

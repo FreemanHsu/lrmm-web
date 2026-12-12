@@ -1,11 +1,10 @@
 """T661 OFFLINE/SYNTHETIC synthesis DOM acceptance; only root runs Chrome.
 
-Reuse T342 runner with independent globals. Its fresh-output prefix remains
+Reuse the T342 static runner. Its fresh-output prefix remains
 var/t342-pet-revive-browser-t661-*. No game/RNG/assets/save evidence is produced.
 """
 import importlib.util
 from pathlib import Path
-import types
 
 HARNESS = Path(__file__).with_name('test_pet_revive_payment_offline.py').resolve()
 _spec = importlib.util.spec_from_file_location('_t661_static_harness', HARNESS)
@@ -183,9 +182,11 @@ def scenarios(page, out, report):
     assert not report['synthetic_results']['forbidden']
 
 
-# Independent globals; the imported module and runner are never patched.
-_runner_globals = dict(vars(_base), __file__=__file__, __doc__=__doc__, SETUP=SETUP, scenarios=scenarios)
-main = types.FunctionType(_base.main.__code__, _runner_globals, 'main', _base.main.__defaults__)
+def main(argv=None):
+    return _base.main(argv, setup=SETUP, scenario=scenarios,
+                      output_prefix='t342-pet-revive-browser-t661-',
+                      evidence_sources=(Path(__file__),))
+
 
 if __name__ == '__main__':
     raise SystemExit(main())
