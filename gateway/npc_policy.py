@@ -5,6 +5,7 @@ The transport/state machinery is generic; only individually evidenced actions
 are enabled until economic postconditions for the remaining branches exist.
 """
 POLICY={
+    250:{'open':'read_only','choices':{n:'read_only' for n in (2,12,22,32)},'basis':'NPC_QUEST_250 guild introduction only. 42 and 52 require quest 138 intent.'},
     300:{'open':'read_only','choices':{12:'read_only'},'basis':'T1053/T817 quest54: open1 and12 only read menus;2/32 require bound NPC300 intent;22/116 not enabled'},
     256:{'open':'read_only','choices':{n:'read_only' for n in (3,22,23,203)},'basis':'T935/T949 NPC_QUEST_256 original advanced9/10 paths; paid202 requires bound learning intent and group2 prerequisite'},
     251:{'open':'quest_menu','choices':{n:'quest_menu' for n in (2,33)},'basis':'T598 quest251; stage guard excludes completed hidden-switch10 write;101/32 require consumption intent'},

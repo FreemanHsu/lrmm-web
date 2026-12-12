@@ -12,7 +12,8 @@ from client import ProtocolError
 from movement_guard import reported_near
 from npc import npc_request
 from pet_summon_session import SAFE_INTEGER, strict_equal
-from quest_action_profile import profile, intent, menu_allowed
+from quest_action_profile import PROFILES, profile, intent, menu_allowed
+from quest_guild import HERO_FIELDS, check_menu
 from quest_state import parse_quest_update
 from skill_learning_session import SkillLearningSession
 
@@ -104,7 +105,8 @@ class QuestActionSession(SkillLearningSession):
                 or any(type(n) is not int or not 0 <= n <= 255 for n in cell)
                 or self.motion_proof is not True or self.motion_attack_tainted is not False
                 or not reported_near(self.latest.get(0), cell, 16, self.flags, self.width, self.height)
-                or frozen is not None and (entity is not frozen['entity'] or cell != frozen['cell'])):
+                or frozen is not None and (entity is not frozen['entity'] or cell != frozen['cell']
+                    or entity['resource'] != frozen['resource'])):
             raise ValueError('请靠近任务NPC并等待服务器位置确认')
         return entity
 
@@ -118,6 +120,15 @@ class QuestActionSession(SkillLearningSession):
                     role=deepcopy(self.world['player']), skills=deepcopy(self.world['skills']),
                     points=self.world['skill_points'], entry_map=self.world['map'],
                     quests=deepcopy(self.world['quests']))
+
+    def _guild_identity(self):
+        selected = getattr(self.client, 'character', None)
+        slot, name, kind = self._learning_character()
+        if (type(selected) is not dict or type(slot) is not int or not 0 <= slot <= 2
+                or type(kind) is not int or type(selected.get('type')) is not int
+                or selected['type'] != kind or selected.get('name') != name):
+            raise ValueError('请等待当前角色身份同步')
+        return slot, name, kind
 
     def _quest_action_candidate(self):
         if self.quest_action_pending is not None or self._quest_action_uncertain:
@@ -145,6 +156,17 @@ class QuestActionSession(SkillLearningSession):
         entity = self._quest_action_entity(key, binding)
         action = next(action for action, choice in spec['choices'].items() if choice == choices[0])
         expected = dict(quests=frozen['quests'], gold=frozen['role']['gold'], inventory=frozen['inventory'])
+        if menu['resource'] == 250:
+            check_menu(menu, binding['request']['choice'], frozen['quests'])
+            character = self._guild_identity()
+            # Keep a may-have-written latch even if a new entry shows a stale
+            # preimage. A new request ID or a replaced menu cannot retry it.
+            for previous in self.quest_action_requests.values():
+                old = previous['result']
+                if (previous['character'] == character and old['quest'] == 138
+                        and old['write_started'] and (old['action'] == action or old['status'] != 'confirmed')):
+                    raise ValueError('已有勇士工会任务提交记录，请核对任务和奖励')
+            expected['hero'] = {k: frozen['role'][k] for k in HERO_FIELDS}
         intent(menu['resource'], 'candidate', action, expected, npc=entity['id'], sequence=self.skill_rx_seq)
         return dict(epoch=self.epoch, npc_key=key, expected_resource=menu['resource'],
                     revision=menu['revision'], action=action, expected=expected), frozen, entity
@@ -207,7 +229,7 @@ class QuestActionSession(SkillLearningSession):
                     or type(obj['epoch']) is not int or not 0 <= obj['epoch'] <= SAFE_INTEGER
                     or obj['epoch'] != self.epoch or type(obj['revision']) is not int
                     or not 1 <= obj['revision'] <= SAFE_INTEGER
-                    or type(obj['expected_resource']) is not int or obj['expected_resource'] not in (210,251)
+                    or type(obj['expected_resource']) is not int or obj['expected_resource'] not in PROFILES
                     or type(obj['action']) is not str or obj['action'] not in CHOICES
                     or type(obj['npc_key']) is not str or type(obj['request_id']) is not str
                     or re.fullmatch(r'[A-Za-z0-9_-]{1,80}', obj['request_id']) is None):
@@ -242,6 +264,7 @@ class QuestActionSession(SkillLearningSession):
             operation = dict(frozen, pure=pure, request=obj, receipt=receipt,
                 context=self._quest_action_context, owner_context=self.owner_pet_context,
                 character=self._learning_character(), entity=entity, cell=list(entity['cell']),
+                resource=obj['expected_resource'], dialog_request=deepcopy(result),
                 write_started=False, sequence=self.skill_rx_seq, dialog_result=None,
                 observed_quests=deepcopy(frozen['quests']))
             receipt['result'] = self._quest_action_public(operation)
@@ -259,7 +282,9 @@ class QuestActionSession(SkillLearningSession):
                     if any(not strict_equal(actual[k], operation[k]) for k in actual):
                         raise ValueError('Quest preimage changed')
                     self._quest_action_entity(obj['npc_key'], operation)
-                    if (flow.pending is None or flow.pending.get('closed') is not False
+                    if operation['resource'] == 250 and self._guild_identity() != operation['character']:
+                        raise ValueError('Guild quest character changed')
+                    if (not strict_equal(flow.pending, dict(result, closed=False))
                             or flow.revision != obj['revision']
                             or not strict_equal(flow.requests.get(obj['request_id']), result)
                             or flow.pending.get('request_id') != obj['request_id']):
@@ -332,10 +357,19 @@ class QuestActionSession(SkillLearningSession):
                 raise ValueError('Unowned quest read menu')
             if result.get('status') == 'pending':
                 entity = self._quest_action_entity(f"5:{result['npc']}")
+                if entity['resource'] != result['resource']:
+                    raise ValueError('Quest resource changed')
+                if result['resource'] == 250 and result['choice'] != 1:
+                    prior = self._quest_action_menu
+                    if (prior is None or prior['context'] is not self._quest_action_context
+                            or prior['entity'] is not entity or prior['cell'] != entity['cell']
+                            or prior['resource'] != 250 or prior['menu']['revision'] != result['requested_revision']
+                            or prior['menu']['options'][0]['id'] != result['choice']):
+                        raise ValueError('Noncontiguous guild quest read')
                 self._quest_action_menu = None
                 self._quest_action_menu_request = dict(context=self._quest_action_context,
                     entity=entity, cell=list(entity['cell']), request=deepcopy(result),
-                    revision=flow.revision)
+                    resource=result['resource'], revision=flow.revision)
             elif result.get('status') == 'received':
                 read = self._quest_action_menu_request
                 menu = flow.dialog
@@ -345,6 +379,8 @@ class QuestActionSession(SkillLearningSession):
                         or menu['revision'] != flow.revision or flow.revision != read['revision'] + 1):
                     raise ValueError('Noncurrent quest menu reply')
                 self._quest_action_entity(f"5:{result['npc']}", read)
+                if result['resource'] == 250:
+                    check_menu(menu, result['choice'], self.world['quests'])
                 self._quest_action_menu = dict(read, menu=menu)
                 self._quest_action_menu_request = None
             else:
@@ -352,13 +388,26 @@ class QuestActionSession(SkillLearningSession):
         except (ValueError, KeyError, TypeError):
             self._quest_action_menu = self._quest_action_menu_request = None
 
-    def _quest_action_continuity(self, operation, quests, *, inventory=None):
+    def _quest_action_continuity(self, operation, quests, *, inventory=None, experience=None):
         actual = self._quest_action_snapshot(operation)
         self._quest_action_entity(operation['request']['npc_key'], operation)
         if inventory is None:
-            inventory = operation['pure'].inventory() if operation['request']['expected_resource'] == 251 else operation['inventory']
+            inventory = operation['pure'].inventory() if operation['resource'] in (250, 251) else operation['inventory']
+        role = operation['role']
+        if operation['resource'] == 250:
+            if self._guild_identity() != operation['character']:
+                raise ValueError('Guild quest character changed')
+            role = dict(role, experience=operation['pure'].experience if experience is None else experience)
+            if operation['request']['action'] == 'accept':
+                # This branch never returns A7. Until the actual log update,
+                # keep the same dialog reservation (even if hidden locally).
+                flow, request = operation['context'][5], operation['dialog_request']
+                if (not strict_equal(flow.requests.get(request['request_id']), request)
+                        or not any(strict_equal(flow.pending, dict(request, closed=closed))
+                                   for closed in (False, True))):
+                    raise ValueError('Guild quest dialog reservation changed')
         for key, value in actual.items():
-            expected = quests if key == 'quests' else inventory if key == 'inventory' else operation[key]
+            expected = quests if key == 'quests' else inventory if key == 'inventory' else role if key == 'role' else operation[key]
             if not strict_equal(value, expected):
                 raise ValueError('Unexpected quest asset or owner change')
 
@@ -379,11 +428,14 @@ class QuestActionSession(SkillLearningSession):
                     raise ValueError('Unexpected quest transition')
                 quests[str(row['quest'])] = row['state']
             # Check complete applied state BEFORE a model observe can confirm.
-            consuming = operation['request']['expected_resource'] == 251
-            # Consumption model verifies this applied inventory against the actual85.
-            # All other assets are checked before it can confirm.
-            inventory = deepcopy(self.world['inventory']) if consuming else None
-            self._quest_action_continuity(operation, quests, inventory=inventory)
+            # Models with rewards or costs independently replay the applied
+            # fields against this exact packet. Freeze every other field.
+            applied = {}
+            if operation['resource'] in (250, 251):
+                applied['inventory'] = deepcopy(self.world['inventory'])
+            if operation['resource'] == 250:
+                applied['experience'] = self.world['player']['experience']
+            self._quest_action_continuity(operation, quests, **applied)
             if body[0] == 0xa7:
                 token = operation['dialog_result']
                 flow = operation['context'][5]
@@ -391,15 +443,25 @@ class QuestActionSession(SkillLearningSession):
                         or flow.requests.get(operation['request']['request_id']) is not token[1]
                         or not strict_equal(token[1], token[2])):
                     raise ValueError('Unattributed quest dialog')
-            outcome = (operation['pure'].observe(body, sequence=t, inventory=inventory) if consuming
-                       else operation['pure'].observe(body, sequence=t))
+            outcome = operation['pure'].observe(body, sequence=t, **applied)
         except (ValueError, KeyError, TypeError):
             self._finish_quest_action(operation, 'conflict')
             self._recover_quest_action(operation)
             return
         operation.update(sequence=t, observed_quests=quests)
         if outcome is not None:
+            # Lua PC493 returns zero values after StartQuest. Settle only
+            # the reserved request checked above, without manufacturing A7.
+            silent = (outcome == 'confirmed' and operation['resource'] == 250
+                      and operation['request']['action'] == 'accept')
+            if silent:
+                flow, request = operation['context'][5], operation['dialog_request']
+                flow.requests[request['request_id']] = dict(request, status='quest_log')
+                flow.pending = None
+                flow.close()
             self._finish_quest_action(operation, outcome)
+            if silent:
+                self.publish_dialog()
             if outcome in ('conflict', 'unconfirmed'):
                 self._recover_quest_action(operation)
         else:

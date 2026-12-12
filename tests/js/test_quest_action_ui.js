@@ -169,4 +169,68 @@ test('task2 wrong stage, map, missing beads and completed menu are unavailable w
  }
  const s=treeState();s.world.quests['2']=2;s.quest_action={candidate:null,operation:null};s.npc_session={dialog:null};const x=setup(s);assert.match(x.node('status').textContent,/任务2「繁殖之树」已完成.*后续.*写入/);assert.equal(x.calls.length,0);
 });
+function guildState(action='accept'){
+ const s=state(action),c=s.quest_action.candidate;
+ const hero={name:'冒险家',level:24,experience:'165614',next_experience:'193506'};
+ Object.assign(c,{expected_resource:250});
+ c.expected.hero=copy(hero);
+ c.expected.quests=action==='submit'?{'1':2,'2':2,'138':1}:{'1':2,'2':2};
+ s.world.quests=copy(c.expected.quests);Object.assign(s.world.player,hero);
+ s.world.entities['5:7'].resource=250;
+ Object.assign(s.npc_session.dialog,{resource:250,options:[{id:action==='accept'?42:52,text:'确认',text_encoding_valid:true}]});
+ return s;
+}
+function guildOperation(body){
+ const op=receipt(body,'confirmed'),o=op.observed;
+ op.quest=o.quest.quest=138;o.item=o.experience=o.dialog=null;
+ if(body.action==='submit'){
+  o.item=item(2,4417);o.experience='166214';
+  o.dialog=reply('恭喜你,冒险家 ，你已经是我们工会的一员了。作为一个新人，你还有更多的事情要做，如果你努力了，你将成为一个更强大勇士。好了，15级的时候再来找我吧');
+ }
+ return op;
+}
+test('guild acceptance is log-only, submission binds hero and exact award after explicit preview',async()=>{
+ for(const action of ['accept','submit']){
+  const x=setup(guildState(action));assert.equal(x.preview(),true);
+  assert.match(x.node('details').textContent,action==='accept'?/勇士工会任务第1阶段.*10 级/:/认证书 × 1.*600 经验/);
+  x.ui.cancel();await x.ui.confirm();assert.equal(x.calls.length,0);
+  assert.equal(x.preview(),true);const pending=x.ui.confirm();await x.ui.confirm();
+  assert.equal(x.calls.length,1);const r=x.calls[0],op=guildOperation(r.body);
+  assert.equal(r.body.expected.hero.experience,'165614');
+  x.ui.world.quests['138']=action==='accept'?1:2;
+  if(action==='submit'){x.ui.world.player.experience='166214';x.ui.world.inventory.pocket['2']=item(2,4417)}
+  x.event(op);r.resolve(op);await pending;
+  assert.equal(x.ui.busy,false);assert.equal(x.ui.operation.status,'confirmed');
+  assert.match(x.node('status').textContent,action==='accept'?/任务日志已确认接取/:/165614 → 166214.*当前背包认证书 × 1/);
+  assert.equal(x.calls.length,1);
+ }
+});
+test('guild preview invalidates on experience, level, identity or next level change',async()=>{
+ for(const patch of [{experience:'165615'},{next_experience:'193507'},{name:'其他角色'},{level:25}]){
+  const x=setup(guildState('submit'));assert.equal(x.preview(),true);Object.assign(x.ui.world.player,patch);
+  await x.ui.confirm();assert.equal(x.calls.length,0);
+ }
+ for(const patch of [{experience:'0165614'},{next_experience:'166214'},{level:9}]){
+  const s=guildState('submit');Object.assign(s.world.player,patch);Object.assign(s.quest_action.candidate.expected.hero,patch);
+  const x=setup(s);assert.equal(x.preview(),false);assert.equal(x.calls.length,0);
+ }
+});
+test('guild missing evidence, wrong inventory slot, malformed XP or another hero cannot show a confirmed receipt',async()=>{
+ for(const change of [o=>o.dialog=null,o=>o.item=null,o=>o.experience=null,o=>o.quest=null,o=>o.item.slot=5,o=>o.item.count=2,o=>o.experience='166213',o=>o.dialog=reply('恭喜你,其他人')]){
+  const x=setup(guildState('submit'));x.preview();const pending=x.ui.confirm(),r=x.calls[0],op=guildOperation(r.body);
+  change(op.observed);x.event(op);r.resolve(op);await pending;
+  assert.equal(x.ui.operation,null);assert.equal(x.ui.busy,true);assert.doesNotMatch(x.node('status').textContent,/交付已确认/);
+  assert.equal(x.calls.length,1);
+ }
+});
+test('guild reentry displays actual quest and bag after an unconfirmed delivery without replay',async()=>{
+ const x=setup(guildState('submit'));x.preview();const pending=x.ui.confirm(),r=x.calls[0],op=guildOperation(r.body);
+ op.status='unconfirmed';op.observed.item=null;
+ x.event(op);r.resolve(op);await pending;
+ const s=guildState('submit');s.last_event_id=20;s.npc_session.dialog=null;s.world.quests['138']=2;
+ s.quest_action={candidate:null,operation:{...op,prior_session:true}};
+ x.live.generation++;x.ui.clear();x.ui.sync(s);
+ assert.match(x.node('status').textContent,/上次任务操作记录.*未确认.*勇士工会任务第1阶段已完成.*当前背包认证书 × 0/);
+ assert.doesNotMatch(x.node('status').textContent,/交付已确认/);assert.equal(x.calls.length,1);
+});
 (async()=>{for(const [name,fn] of tests){let timeout;try{await Promise.race([fn(),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Unfinished test: '+name)),5000)})])}finally{clearTimeout(timeout)}console.log('PASS '+name)}console.log(tests.length+' QuestActionUI groups passed; synthetic DOM/authority, no live quest actions.')})().catch(error=>{console.error(error);process.exitCode=1});

@@ -390,7 +390,7 @@ class QuestHandoffSession(QuestActionSession):
                 self.publish_quest_handoff()
                 raise
             operation = dict(context=self._handoff_context, owner_context=self.owner_pet_context,
-                identity=identity, request=obj, baseline=baseline, entity=entity, cell=list(entity['cell']),
+                identity=identity, request=obj, baseline=baseline, entity=entity, resource=251, cell=list(entity['cell']),
                 pure=pure, record=record, dialog_revision=flow.revision, dialog_request=deepcopy(result),
                 write_started=False)
             self.quest_handoff_pending = operation

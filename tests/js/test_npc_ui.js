@@ -25,6 +25,20 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
  global.Option=class extends Element {constructor(text,value){super('option');this.textContent=text;this.value=value}};
  const ui=new window.NpcUI({live:{ready:true,epoch:7,async post(path,body){posts.push({path,body})}}});
  ui.sync({world:{entities:{'5:32':{key:'5:32',kind:5,id:32,resource:281,cell:[1,2]}}},npc_capabilities:{281:{open:true,choices:[]}}});
+ // Guild writes must pass through the quest preview, never generic NPC select.
+ const guildPreviews=[];
+ window.questActionUI={canPreview:()=>true};
+ ui.previewQuest=d=>guildPreviews.push(d.revision);
+ for(const id of [42,52,62]){
+  ui.flow={dialog:{npc:32,resource:250,revision:id,options:[{id,text:'工会'}],text:'贝乐'}};
+  ui.paint();
+  const option=nodes.get('npc-options').children[0];
+  assert.equal(option.disabled,id===62);
+  if(!option.disabled)option.onclick();
+ }
+ assert.deepEqual(guildPreviews,[42,52]);assert.deepEqual(posts,[]);
+ delete window.questActionUI;
+ delete ui.previewQuest;
  const body='arlen1707：@    您好,欢迎您来到<<猎人mm单机版>>@@    我是传送师，可以让您传送到想去的地方，但您必须携带传送戒指，而且每次传送需要收取500GP的费用。';
  const labels=['传送至 贝赫鲁','传送至 黑尔斯波','传送至 米格瑞塔','传送至 马吉利塔','传送至 罗林克斯平原','传送至 鲁狄斯'];
  const menu={npc:32,resource:281,request_id:'text-menu',revision:12,text:body,text_encoding_valid:true,options:labels.map((text,i)=>({id:i+2,text,text_encoding_valid:true}))};

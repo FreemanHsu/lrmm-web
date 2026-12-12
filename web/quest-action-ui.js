@@ -11,9 +11,26 @@ const itemBounds={slot:79,item:65535,count:65535,option:255,option_level:255,dur
 const inventory=x=>exact(x,['pocket','equipment'])&&['pocket','equipment'].every(name=>object(x[name])&&Object.entries(x[name]).every(([key,row])=>exact(row,Object.keys(itemBounds))&&Object.entries(itemBounds).every(([field,max])=>int(row[field],field==='slot'&&name==='equipment'?14:max))&&key===String(row.slot)));
 const quests=x=>object(x)&&Object.keys(x).length<=1865&&Object.entries(x).every(([key,state])=>/^(0|[1-9][0-9]{0,4})$/.test(key)&&Number(key)<=65535&&int(state,255));
 const before=x=>exact(x,['quests','gold','inventory'])&&quests(x.quests)&&int(x.gold,4294967295)&&inventory(x.inventory);
-const profiles={210:{quest:1,map:'057',name:'德比',title:'传说的序章',accept:6,submit:12},251:{quest:2,map:'017',name:'神树',title:'繁殖之树',accept:101,submit:32}};
+const profiles={
+ 210:{quest:1,map:'057',name:'德比',title:'传说的序章',accept:6,submit:12},
+ 250:{quest:138,map:'057',name:'贝乐 合成员',title:'勇士工会任务第1阶段',accept:42,submit:52},
+ 251:{quest:2,map:'017',name:'神树',title:'繁殖之树',accept:101,submit:32}
+};
 const questProfile=q=>Object.values(profiles).find(p=>p.quest===q);
-const actionBefore=(action,x,q=1)=>before(x)&&!!questProfile(q)&&(q!==2||x.quests['1']===2)&&(action==='accept'?!Object.hasOwn(x.quests,String(q))&&(q!==2||[354,355,356].every(id=>Object.values(x.inventory.pocket).some(r=>r.item===id&&r.count>0))):action==='submit'&&x.quests[String(q)]===1);
+const heroFields=['name','level','experience','next_experience'];
+const counter=x=>typeof x==='string'&&/^(0|[1-9][0-9]{0,19})$/.test(x)&&BigInt(x)<(1n<<64n);
+function guildBefore(action,x){
+ if(!exact(x,['quests','gold','inventory','hero']))return false;
+ const {hero:h,...assets}=x;
+ if(!before(assets)||!exact(h,heroFields)||typeof h.name!=='string'||!h.name||!int(h.level)||!h.level||
+    !counter(h.experience)||!counter(h.next_experience)||BigInt(h.experience)>=BigInt(h.next_experience)||
+    [139,140,141,142].some(q=>Object.hasOwn(x.quests,q)))return false;
+ const items=Object.values(x.inventory.pocket);
+ if(items.some(r=>!r.item||!r.count||r.item===4417))return false;
+ return action==='accept'?!Object.hasOwn(x.quests,'138'):action==='submit'&&x.quests['138']===1&&
+  h.level>=10&&items.length<80&&BigInt(h.experience)+600n<BigInt(h.next_experience);
+}
+const actionBefore=(action,x,q=1)=>q===138?guildBefore(action,x):before(x)&&!!questProfile(q)&&(q!==2||x.quests['1']===2)&&(action==='accept'?!Object.hasOwn(x.quests,String(q))&&(q!==2||[354,355,356].every(id=>Object.values(x.inventory.pocket).some(r=>r.item===id&&r.count>0))):action==='submit'&&x.quests[String(q)]===1);
 const candidate=x=>exact(x,['epoch','npc_key','expected_resource','revision','action','expected'])&&positive(x.epoch)&&npcKey(x.npc_key)&&Object.hasOwn(profiles,x.expected_resource)&&int(x.expected_resource)&&positive(x.revision)&&actionBefore(x.action,x.expected,profiles[x.expected_resource].quest);
 const choice=d=>object(d)&&Array.isArray(d.options)&&d.options.every(o=>object(o)&&int(o.id))&&Object.hasOwn(profiles,d.resource)&&int(d.resource)&&d.options.filter(o=>[profiles[d.resource].accept,profiles[d.resource].submit].includes(o.id)).length===1;
 const labels={pending:'已提交，等待服务器确认；发送后不能撤销。',confirmed:'服务器已确认任务操作。',rejected:'服务器未接受此次提交，请查看NPC的回复。',conflict:'任务结果存在差异，请同步当前连接；不会自动重发。',unconfirmed:'任务结果未确认，请同步当前连接；不会自动重发。'};
@@ -37,13 +54,28 @@ function consumption(op){
  }
  return op.status==='confirmed'?rows.length===wanted.length:op.status==='rejected'?rows.length===0:true;
 }
+function guildReceipt(op){
+ const o=op.observed,accept=op.action==='accept',complete=op.status==='confirmed';
+ if(op.status==='rejected')return false;
+ if(o===null)return !complete;
+ if(o.quest!==null&&!equal(o.quest,{quest:138,state:accept?1:2}))return false;
+ if(accept)return o.dialog===null&&o.item===null&&o.experience===null&&(!complete||o.quest!==null);
+ const h=op.expected.hero;
+ if(o.experience!==null&&o.experience!==String(BigInt(h.experience)+600n))return false;
+ let slot=0;while(Object.hasOwn(op.expected.inventory.pocket,slot))slot++;
+ if(o.item!==null&&!equal(o.item,{slot,item:4417,count:1,option:0,option_level:0,duration:0,synergy:0,synergy_level:0}))return false;
+ if(o.dialog!==null&&(o.dialog.npc!==op.npc||!o.dialog.text_encoding_valid||o.dialog.items.length!==1||
+    o.dialog.items[0].id!==0||o.dialog.text!==`恭喜你,${h.name} ，你已经是我们工会的一员了。作为一个新人，你还有更多的事情要做，如果你努力了，你将成为一个更强大勇士。好了，15级的时候再来找我吧`))return false;
+ return !complete||Object.values(o).every(value=>value!==null);
+}
 function operation(op){
  const keys=['kind','request_id','action','quest','npc','expected','status','observed','epoch','npc_key','revision','write_started'];
  if(object(op)&&Object.hasOwn(op,'prior_session'))keys.push('prior_session');
  if(!exact(op,keys)||op.kind!=='quest_action'||typeof op.request_id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(op.request_id)||!questProfile(op.quest)||!int(op.npc,63)||op.npc_key!==`5:${op.npc}`||!actionBefore(op.action,op.expected,op.quest)||!positive(op.epoch)||!positive(op.revision)||typeof op.status!=='string'||!Object.hasOwn(labels,op.status)||typeof op.write_started!=='boolean'||Object.hasOwn(op,'prior_session')&&typeof op.prior_session!=='boolean')return false;
  const o=op.observed;
- if(o!==null&&(!exact(o,op.quest===2?['quest','dialog','consumed']:['quest','dialog'])||o.quest!==null&&(!exact(o.quest,['quest','state'])||!int(o.quest.quest)||!int(o.quest.state,255))||o.dialog!==null&&!observedDialog(o.dialog)))return false;
+ if(o!==null&&(!exact(o,op.quest===138?['quest','dialog','item','experience']:op.quest===2?['quest','dialog','consumed']:['quest','dialog'])||o.quest!==null&&(!exact(o.quest,['quest','state'])||!int(o.quest.quest)||!int(o.quest.state,255))||o.dialog!==null&&!observedDialog(o.dialog)))return false;
  if(o!==null&&!op.write_started)return false;
+ if(op.quest===138)return guildReceipt(op);
  if(op.quest===2&&!consumption(op))return false;
  const d=o?.dialog,finishedDialog=d?.npc===op.npc&&d.text_encoding_valid===true&&d.items.length===1&&d.items[0].id===0;
  if(op.status==='confirmed')return op.write_started&&o?.quest?.quest===op.quest&&o.quest.state===(op.action==='accept'?1:2)&&finishedDialog;
@@ -73,9 +105,11 @@ class QuestActionUI {
  }
  matches(d){
   const c=this.candidate,w=this.world,n=w?.entities?.[c?.npc_key],p=profiles[c?.expected_resource];
+  const assets={quests:w?.quests,gold:w?.player?.gold,inventory:w?.inventory};
+  if(p?.quest===138)assets.hero=Object.fromEntries(heroFields.map(k=>[k,w?.player?.[k]]));
   return !!(candidate(c)&&c.epoch===this.v.live.epoch&&this.bound()&&w.map===p.map&&choice(d)&&int(d.npc,63)&&d.resource===c.expected_resource&&d.revision===c.revision&&c.npc_key===`5:${d.npc}`&&
    d.options.some(o=>o.id===p[c.action])&&n?.key===c.npc_key&&n.kind===5&&n.id===d.npc&&n.resource===c.expected_resource&&w.quests_snapshot_complete===true&&
-   equal(c.expected,{quests:w.quests,gold:w.player?.gold,inventory:w.inventory}));
+   equal(c.expected,assets));
  }
  sameDialog(d){return choice(d)&&choice(this.dialog)&&['npc','resource','revision'].every(k=>d[k]===this.dialog[k])&&equal(d.options,this.dialog.options)}
  canPreview(d){return !this.busy&&!this.gate()&&this.sameDialog(d)&&this.matches(this.dialog)}
@@ -174,6 +208,9 @@ class QuestActionUI {
    const action=op.action==='accept'?'领取':'提交',p=questProfile(op.quest);
    const result=op.status==='confirmed'?`服务器已确认${action}任务${op.quest}「${p.title}」。`:labels[op.status];
    const partial=op.status!=='confirmed'&&op.observed?.quest?.quest===op.quest?`已收到任务日志状态${op.observed.quest.state===1?'：进行中':op.observed.quest.state===2?'：已完成':'更新'}；本次操作仍以完整服务器结果为准。`:'';
+   if(op.quest===138&&op.status==='confirmed')return op.action==='accept'?
+    '任务日志已确认接取「勇士工会任务第1阶段」。重新与贝乐对话，达到 10 级即可提交。':
+    `任务 138 交付已确认，获得勇士工会认证书 × 1，经验 ${op.expected.hero.experience} → ${op.observed.experience}（+600）。`;
    const reply=op.observed?.dialog?.text;
    return [result,partial,typeof reply==='string'&&reply?p.name+'的回复：'+reply:''].filter(Boolean).join(' ');
   };
@@ -205,13 +242,39 @@ class QuestActionUI {
   return `恢复之叶 × ${count}，待服务器核验。`;
  }
 
+ guildText(){
+  const w=this.world;
+  if(!this.bound()||w.quests_snapshot_complete!==true||!quests(w.quests))return '';
+  const stage=w.quests['138'],title='勇士工会任务第1阶段',where='马吉利塔（057）贝乐（70，151）';
+  if(stage===undefined)return w.map==='057'?`${title}可向${where}询问。接取后达到 10 级即可返回提交。`:'';
+  if(stage===2){
+   const count=inventory(w.inventory)?Object.values(w.inventory.pocket).filter(r=>r.item===4417).reduce((n,r)=>n+r.count,0):null;
+   return `${title}已完成。当前背包认证书 ${count===null?'待同步':'× '+count}。下一阶段需 15 级，可向贝乐询问，暂未开放接取。`;
+  }
+  if(stage!==1)return '勇士工会任务状态待核对。';
+  const h=w.player;
+  let advice='重新对话，选择「是的」预览交付。';
+  if(!int(h.level)||!counter(h.experience)||!counter(h.next_experience)||!inventory(w.inventory))advice='等待角色与背包同步。';
+  else if(h.level<10)advice='达到 10 级后返回。';
+  else if(Object.values(w.inventory.pocket).some(r=>r.item===4417))advice='背包已有认证书，请先核对任务与奖励。';
+  else if(Object.keys(w.inventory.pocket).length>=80)advice='请先留出一格背包空间。';
+  else if(BigInt(h.experience)+600n>=BigInt(h.next_experience))advice='本次奖励可能触发升级，请先练级后再提交。';
+  return `${title}进行中，当前 ${int(h.level)?h.level:'?'} 级，目标 10 级。返回${where}。${advice}`;
+ }
+
  paint(){
   if(this.draft&&!this.draftValid()){this.draft=null;this.note='菜单、角色状态或连接已变化，请重新选择任务操作。'}
   const c=this.draft?.candidate,gate=this.gate();this.$('preview').hidden=!c;
   const p=profiles[c?.expected_resource];
+  if(p?.quest===138){
+   const h=c.expected.hero;
+   this.$('details').textContent=c.action==='accept'?
+    `接取「${p.title}」。当前 ${h.level} 级，达到 10 级后再次与贝乐对话。接取只更新任务日志。`:
+    `提交「${p.title}」。当前 ${h.level} 级，预计获得勇士工会认证书 × 1 和 600 经验。当前经验 ${h.experience}。确认后只提交一次，以服务器实际发放为准。`;
+  }else
   this.$('details').textContent=c?`${c.action==='accept'?'领取':'提交'}任务${p.quest}「${p.title}」。${p.quest===1||c.action==='accept'?this.beadText(p.quest===2):this.leafText()} ${p.quest===2?(c.action==='accept'?'领取会消耗三颗珠子各一颗。寻找恢复之叶后返回神树。':'提交成功会消耗一片恢复之叶；缺少时由服务器决定拒绝。'):(c.action==='accept'?'前往马吉利塔北部，从天使蜜蜂、刺球和尖甲虫处寻找三颗珠子，再返回德比处提交。':'提交后由服务器检查任务条件；缺少物品时仍可提交查看德比的回复。')} 确认后提交一次，实际任务状态与资产以服务器为准。`:'';
   this.$('confirm').disabled=!c||!!gate;this.$('cancel').disabled=!c;
-  this.$('status').textContent=[this.operationText(),this.questText(),this.note,gate].filter(Boolean).join(' ');
+  this.$('status').textContent=[this.operationText(),this.guildText(),this.questText(),this.note,gate].filter(Boolean).join(' ');
   this.handoff?.paint();this.guidance?.paint();
  }
 
