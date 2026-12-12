@@ -17,6 +17,8 @@ web/*
 !web/animation.html
 !web/comparison.html
 !web/gameplay-ui.js
+!web/battle-hud.js
+!web/battle-hud.css
 !web/combat-approach.js
 !web/daily-route.js
 !web/inventory-transfer-ui.js

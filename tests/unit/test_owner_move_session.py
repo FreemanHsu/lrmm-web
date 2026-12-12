@@ -8,6 +8,7 @@ from client import ProtocolError
 class OwnerMoveSessionTests(unittest.IsolatedAsyncioTestCase):
  async def asyncSetUp(self):
   await test_standalone.SessionTests.asyncSetUp(self)
+  self.b.world['player'].update(hp=100,status=0)
   self.b.world.update(clock={'server_tick':100},pets={},entities={'4:27':dict(kind=4,id=27,status=0,hp=100,resource=1,entry_generation=1)})
   self.b.latest={0:self.b.latest[0]};self.b.latest[0]['position_valid']=True
   self.b.reset_owner_pet_entry()

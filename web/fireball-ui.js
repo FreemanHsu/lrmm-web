@@ -50,6 +50,10 @@ class FireballUI {
  learned(){return capability(this.capability)&&this.world?.skills_snapshot_complete===true&&Array.isArray(this.world.skills)&&this.world.skills.filter(r=>r?.skill===8).length===1&&this.world.skills.some(r=>r?.skill===8&&r.level===this.capability.level)}
  // Read-only source for host titles/quickbar; deliberately independent of shared gate.
  getProfile(){return this.v.live.ready&&this.bound()&&this.learned()?copy(this.capability):null}
+ cooldown(){
+  if(!this.bound()||!Number.isFinite(this.cooldownUntil)||typeof this.v.live.bridgeNow!=='function')return 0;
+  return Math.max(0,Math.ceil((this.cooldownUntil-this.v.live.bridgeNow())/1000));
+ }
  gate(){
   const w=this.world,p=w?.player,m=this.selected();
   if(!this.v.live.ready||!this.bound()||!int(this.v.live.epoch,Number.MAX_SAFE_INTEGER)||typeof w.map!=='string'||!w.map||!int(p?.entity_id,1023))return '等待当前连接同步。';
@@ -57,6 +61,7 @@ class FireballUI {
   if(!capability(this.capability))return '当前火球术配置能力未确认，暂不能施放。';
   if(!this.learned())return '需完整同步本人已学火球术等级及对应配置。';
   if(!stats(p))return '等待存活角色的完整 HP、MP 同步。';
+  if(this.cooldown())return '共享冷却剩余 '+this.cooldown()+' 秒。';
   if(p.stats[11]<this.capability.mp_cost)return `火球术需要主人 ${this.capability.mp_cost} MP，当前 MP 不足。`;
   if(!m||!int(m.hp)||m.hp===0||!int(m.max_hp)||m.hp>m.max_hp||m.status===1)return '请在地图或怪物列表选择当前存活的怪物。';
   const owner=this.v.live.motion?.get(0);
@@ -93,6 +98,7 @@ class FireballUI {
   this.capability=capability(state.fireball_capability)?copy(state.fireball_capability):null;
   this.eventId=int(state.last_event_id,Number.MAX_SAFE_INTEGER)?state.last_event_id:(this.v.live.lastId||0);
   if(!same){for(const op of [this.flight,this.operation])if(op)this.retired.add(op.epoch+':'+op.request_id);this.flight=null;this.operation=null;this.previousOperation=null;this.refreshed.clear()}
+  this.cooldownUntil=state.skill_cooldown_until;
   const op=this.world?.skill_operation;
   if(op?.prior_session===true){if(receipt(op)&&op.epoch<state.epoch&&op.status!=='pending')this.previousOperation=copy(op)}
   else if(hasContext&&op)this.applyOperation(op);
@@ -131,7 +137,9 @@ class FireballUI {
   }
   if(e.type==='skill_operation'){
    if(e.epoch!==this.v.live.epoch||!int(e.id,Number.MAX_SAFE_INTEGER))return;
-   this.eventId=e.id;const changed=this.applyOperation(e.operation);this.paint();if(changed&&this.needsRefresh(this.operation))void this.refreshOnce(this.operation);return;
+   this.eventId=e.id;
+   if(Number.isFinite(e.skill_cooldown_until)&&!e.operation?.prior_session)this.cooldownUntil=e.skill_cooldown_until;
+   const changed=this.applyOperation(e.operation);this.paint();if(changed&&this.needsRefresh(this.operation))void this.refreshOnce(this.operation);return;
   }
   if(e.id!==undefined)this.eventId=e.id;this.paint();
  }
@@ -145,6 +153,10 @@ class FireballUI {
  }
  paint(){
   if(this.preview&&!this.previewValid()){this.preview=null;this.note='目标、技能、MP 或连接已变化，请重新选择。'}
+  const remaining=this.cooldown();
+  if(remaining&&this.cooldownTimer==null){
+   this.cooldownTimer=setTimeout(()=>{this.cooldownTimer=null;this.paint()},Math.min(1000,Math.max(16,this.cooldownUntil-this.v.live.bridgeNow()-(remaining-1)*1000)));
+  }
   const gate=this.gate(),p=this.preview,m=this.bound()?this.selected():null,op=this.bound()?this.operation:null;
   this.$('target').textContent=m?`${this.name(m)} · ${m.key} · HP ${m.hp}/${m.max_hp}${m.status===1||m.hp===0?' · 已死亡':''}`:'请在地图或怪物列表选择目标。';
   this.$('select').disabled=!!gate;this.$('confirm').disabled=!!gate||!p;this.$('cancel').disabled=!p;

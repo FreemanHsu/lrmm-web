@@ -1037,7 +1037,7 @@ window.petReviveScrollUI=new window.PetReviveScrollUI(window.worldPreview);
 window.gameplay=new window.GameplayUI(window.worldPreview,ctx);
 window.combatApproachUI=new window.CombatApproachUI(window.worldPreview);
 el('world').tabIndex=0;el('world').addEventListener('pointerdown',()=>el('world').focus({preventScroll:true}));
-window.memberSelectionUI=window.MemberSelectionUI?new window.MemberSelectionUI({container:el('member-selection'),gameSurface:el('world'),context:memberContext,changed:()=>{}}):null;
+window.memberSelectionUI=window.MemberSelectionUI?new window.MemberSelectionUI({container:el('member-selection'),gameSurface:el('world'),context:memberContext,changed:()=>window.battleHUD?.paint()}):null;
 if(window.memberSelectionUI){el('owner-attack').parentElement.hidden=true;el('pets-attack').parentElement.hidden=true;}
 
 window.inventoryTransferUI=new window.InventoryTransferUI(window.worldPreview);
@@ -1188,6 +1188,7 @@ if(window.petTargetUI)actionUIs.push(window.petTargetUI);
 if(window.petPositiveUI)actionUIs.push(window.petPositiveUI);
 if(window.equipmentEnchantUI)actionUIs.push(window.equipmentEnchantUI);
 if(window.synergyUpgradeUI)actionUIs.push(window.synergyUpgradeUI);
+window.battleHUD=window.BattleHUD?.mount(window.gameplay);
 const actionPaints=actionUIs.map(ui=>ui.paint.bind(ui));
 function paintTargetSkillTitles(){
  for(const [id,name,ui] of [['owner-cleanse-title','解毒术',window.ownerCleanseUI],['owner-snatcher-title','抢夺术',window.ownerSnatcherUI],['fireball-title','火球术',window.fireballUI],['monster-stun-title','昏迷术',window.monsterStunUI],['owner-weaken-title','虚弱术',window.ownerWeakenUI],['owner-bind-title','束缚术',window.ownerBindUI],['area-stun-title','群体昏迷术',window.areaStunUI],['area-heal-title','群体治疗术',window.areaHealUI],['area-damage-title','爆裂火焰',window.areaDamageUI]]){
@@ -1198,7 +1199,7 @@ let actionPainting=false;
 function paintActionGroup(){
  if(actionPainting)return;
  actionPainting=true;
- try{for(const paint of actionPaints)paint();window.quickbarIntegration?.paint();window.inventoryDragUI?.paint();paintPetStatSource();paintDyeSource();paintReturnScrollSource();paintTargetSkillTitles()}finally{actionPainting=false}
+ try{for(const paint of actionPaints)paint();window.quickbarIntegration?.paint();window.inventoryDragUI?.paint();paintPetStatSource();paintDyeSource();paintReturnScrollSource();paintTargetSkillTitles();window.battleHUD?.paint()}finally{actionPainting=false}
 }
 for(const [index,ui] of actionUIs.entries())ui.paint=()=>{
  if(actionPainting)return;
@@ -1209,7 +1210,7 @@ for(const [index,ui] of actionUIs.entries())ui.paint=()=>{
  batch.dirty=true;actionPainting=true;
  try{return actionPaints[index]()}finally{actionPainting=false}
 };
-window.quickbarIntegration?.paint();window.inventoryDragUI?.paint();paintPetStatSource();paintDyeSource();paintReturnScrollSource();paintTargetSkillTitles();
+window.quickbarIntegration?.paint();window.inventoryDragUI?.paint();paintPetStatSource();paintDyeSource();paintReturnScrollSource();paintTargetSkillTitles();window.battleHUD?.paint();
 function loop(time){if(last!==null&&!paused){accumulator+=Math.min(time-last,200);while(accumulator>=25){sim.tick(25);window.gameplay?.stepForest();for(const r of remoteActors.values())r.tick(25);lowFireball?.step25ms(currentLowFireballBinding());window.monsterStunPresentation?.targetCompletedCheck(currentStunBinding());window.areaStunPresentation?.targetCompletedCheck(currentAreaStunBindings());window.areaHealPresentation?.targetCompletedCheck(currentAreaHealBindings());window.areaDamagePresentation?.step25ms(currentAreaDamageBindings());window.ownerWeakenPresentation?.step25ms(currentWeakenBinding());window.ownerBindPresentation?.step25ms(currentBindBinding());window.ownerSnatcherPresentation?.step25ms(currentSnatcherBinding());window.ownerSpeedPresentation?.step25ms(currentSpeedBinding());window.ownerHastePresentation?.step25ms(currentHasteBinding());window.ownerShieldPresentation?.step25ms(currentShieldBinding());window.petTargetPresentation?.step25ms(currentPetTargetBindings());window.petFamilyPresentation?.step25ms(currentPetTargetBindings());window.petPositivePresentation?.step25ms(currentPetPositiveBindings());accumulator-=25}}last=time;frames++;if(time-fpsStart>=1000){fps=Math.round(frames*1000/(time-fpsStart));frames=0;fpsStart=time}render();recordWalkFrame();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 live.resumeIfRequested().catch(e=>networkStatus('同步尚未完成：'+e.message));

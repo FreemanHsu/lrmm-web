@@ -1,0 +1,80 @@
+/* The selection, outstanding command and observed hit are different facts. */
+(function(root){
+'use strict';
+const value=v=>Number.isInteger(v)&&v>=0?v:'?';
+const set=(node,text)=>{if(node.textContent!==text)node.textContent=text};
+function project(game,selection){
+ const w=game.world,live=game.v.live;
+ if(!live.ready||!w)return [];
+ const selected=selection?.epoch===live.epoch?selection.actors:[];
+ return [w.player,...[0,1,2].map(i=>w.pets['0:'+i])].filter(Boolean).map(a=>{
+  const owner=a===w.player,slot=owner?0:a.slot+1,actor=owner?3:a.slot;
+  const chosen=selected.some(x=>x.slot===slot&&(owner||a.generation===x.generation));
+  const motion=live.motion?.get(slot);
+  const moving=motion?.cell?.some((n,i)=>n!==motion.target?.[i])&&Array.isArray(motion.target);
+  const ordered=game.fighting.has(actor);
+  const state=a.hp===0||a.status===1?'死亡':
+   game.attackFlight?.actor===actor?'发送中':
+   ordered?(game.observedActors.has(actor)?'已出手':moving?'接近中':'已下令'):
+   moving?'移动中':w.combat.target&&!game.fighting.size?'参战待核':'待命';
+  return {slot,chosen,ordered,state,name:owner?a.name:(a.name||game.name(a.resource)),level:value(a.level),
+   hp:value(a.hp),maxHP:value(a.max_hp),mp:value(a.stats?.[11]),maxMP:value(a.stats?.[13])};
+ });
+}
+function mount(game){
+ const team=document.getElementById('battle-hud'),focus=document.getElementById('battle-focus');
+ if(!team||!focus)return;
+ function make(parent,tag,cls){
+  const n=document.createElement(tag);n.className=cls;parent.append(n);return n;
+ }
+ const cards=Array.from({length:4},()=>{
+  const card=make(team,'div','party-card'),line=make(card,'div','party-line');
+  return {card,name:make(line,'strong',''),state:make(line,'span',''),hp:make(card,'div','party-bar hp'),mp:make(card,'div','party-bar mp')};
+ });
+ const selection=make(team,'div','party-hint'),command=make(focus,'div','party-command');
+ const controls=make(focus,'div','party-cast'),cast=make(controls,'button',''),cancel=make(controls,'button','');
+ cast.type=cancel.type='button';cast.id='battle-fireball';cancel.id='battle-fireball-cancel';
+ set(cancel,'取消');const reason=make(focus,'div','party-reason'),result=make(focus,'div','party-result');
+ result.setAttribute('role','status');
+ // Keep preview and commit on the normal skill lifecycle including its final identity check.
+ cast.onclick=()=>{const f=root.fireballUI;if(f?.preview)void f.confirm();else f?.select()};
+ cancel.onclick=()=>root.fireballUI?.cancel();
+ function meter(node,label,n,max){
+  set(node,label+' '+n+' / '+max);
+  const width=n!=='?'&&max>0?Math.min(100,100*n/max)+'%':'0%';
+  if(node.style.getPropertyValue('--fill')!==width)node.style.setProperty('--fill',width);
+ }
+ function paint(){
+  const live=game.v.live,w=game.world,rows=project(game,root.memberSelectionUI?.snapshot());
+  for(const [i,c] of cards.entries()){
+   const r=rows[i];c.card.hidden=!r;if(!r)continue;
+   c.card.classList.toggle('selected',r.chosen);
+   c.card.classList.toggle('danger',r.hp!=='?'&&r.hp*3<=r.maxHP);
+   set(c.name,(r.slot?'宠'+r.slot+' ':'')+(r.name||'待同步')+' Lv.'+r.level);
+   set(c.state,(r.chosen?'选中 · ':'')+r.state);
+   meter(c.hp,'HP',r.hp,r.maxHP);meter(c.mp,'MP',r.mp,r.maxMP);
+  }
+  const chosen=rows.filter(x=>x.chosen);
+  const drug=chosen.length===1?(chosen[0].slot?'宠物 '+chosen[0].slot:'主人'):'请单选成员';
+  set(selection,!rows.length?'队伍等待同步':('已选 '+chosen.length+' 人 · 药水 → '+drug));
+  const active=w?.entities[w.combat?.target],m=w?.entities[game.selected];
+  const f=root.fireballUI,profile=f?.getProfile(),preview=f?.preview;
+  const pending=game.attackUncertain||live.movementUncertain;
+  const gate=pending?'结果未明，请同步核对，勿重发。':!rows.length?'等待连接同步。':
+    !profile?'请在技能面板查看火球术等级。':f.gate();
+  const message=game.attackBlock()||(!chosen.length?'请选择成员':live.pending?.size?'移动待确认':
+   !m?'请选择怪物':m.hp===0||m.status===1?'目标已死亡，请重选':game.attackFlight?'等待请求确认':
+   game.busy?'等待操作完成':rows[0]?.hp===0?'请先复活':'');
+  set(command,(active&&!game.targetReplaced?'攻击目标 '+game.name(active.resource)+' #'+active.id+' · ':'')+message);
+  cast.disabled=!!gate;cancel.hidden=!preview;
+  set(cast,(preview?'确认施放':'火球术')+(profile?' · Lv.'+profile.level+' · '+profile.mp_cost+' MP':''));
+  set(reason,gate||(preview?'主人 → '+preview.name+' #'+m.id+'，确认后扣除魔力':'主人施放 · 范围 '+profile.max_distance+' 格 · 点击预览'));
+  const op=f?.operation;
+  const feedback=f?.flight?'等待火球术确认，勿重复施放':op?.status==='confirmed'?'上次火球术 · 伤害 '+op.damage:
+   op?f.describe(op):f?.previousOperation?'有历史施法记录，请在技能面板核对':'';
+  set(result,feedback);
+ }
+ return {paint};
+}
+root.BattleHUD={mount,project};
+})(typeof window==='object'?window:globalThis);

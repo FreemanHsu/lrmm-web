@@ -125,6 +125,7 @@ node tests/js/test_entity_resource_namespace.js
 node tests/js/test_npc_marked_renderer.js
 node tests/js/test_attack_members_ui.js
 node tests/js/test_daily_combat_safety.js
+node --test tests/js/combat_party_regression.mjs
 node tests/js/test_combat_approach.js
 node tests/js/test_daily_route.js
 node tests/js/test_daily_practice_route.js

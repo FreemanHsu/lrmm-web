@@ -116,6 +116,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   self.init_starter_snapshot_adapter();self.starter_snapshot_error=None
   self.gold_context=None;self.init_shop_session();self.init_shop_purchase();self.init_pet_summon_session();self.init_pet_revive_session();self.init_pet_synthesis_session()
   self.motion_proof=True;self.motion_seen_targets=set();self.motion_refresh=None;self.motion_attack_tainted=False
+  self._attack_target_identity=None
   self.owner_motion_commands=OwnerMotionCommands();self.owner_motion_context=None
   self.init_starter_reward_session(RUNTIME/'starter-reward-journal.json',directory=RUNTIME/'starter-reward-characters')
   self.init_quest_handoff(RUNTIME/'tree-handoff-journal')
@@ -386,7 +387,9 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    if view['storage']!=0 or view['slot']!=slot:return
    feedback={**feedback,'resource':view['resource'],'generation':record['generation'],'name':view['name']}
   self.emit('battle_feedback',entry_generation=self.entry_generation,received_ms=t,feedback=feedback)
- def emit(self,kind,**data):return super().emit(kind,epoch=self.epoch,**data)
+ def emit(self,kind,**data):
+  if kind=='skill_operation':data['skill_cooldown_until']=self.skill_cooldown_until
+  return super().emit(kind,epoch=self.epoch,**data)
  def set_phase(self,phase,**data):
   if phase!='online':self.invalidate_quest_handoff()
   self.pet_target_phase(phase);self.pet_positive_phase(phase)
@@ -435,7 +438,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    'shop_sale_session':self.shop_sale_session_view(),'shop_sale_operation':self.shop_sale_operation_view(),'shop_sale_operations':self.shop_sale_operations_view(),
    'character_selection':copy.deepcopy(self.character_selection),
    'creation_operation':copy.deepcopy(self.creation_operation),**self.creation_summary(),
-   'latest':list(self.latest.values()),'bridge_ms':now(),'map':self.world['map']if self.world else None,
+   'latest':list(self.latest.values()),'bridge_ms':now(),'skill_cooldown_until':self.skill_cooldown_until,'map':self.world['map']if self.world else None,
    'delay_ms':self.delay_ms,'pending':self.pending,'metrics':self.metrics[-40:],
    'last_event_id':self.serial,'dropped_old_updates':self.dropped_old_updates,
    'transition':self.transition,'transitions':self.transitions,'dialog':self.dialog,'npc_session':self.dialog_session.view(),'npc_capabilities':capabilities(),'shop_session':self.shop_session.view(),'shop_capabilities':shop_capabilities(),'pet_synthesis_service':self.pet_synthesis_service_view(),'pet_synthesis_operation':self.pet_synthesis_operation_view(),'pet_synthesis_operations':self.pet_synthesis_operations_view(),'pet_synthesis_capabilities':pet_synthesis_capabilities(execution=True),'pet_revive_service':self.pet_revive_service_view(),'pet_revive_operation':self.pet_revive_operation_view(),'pet_revive_operations':self.pet_revive_operations_view(),'pet_revive_all_operation':self.pet_revive_all_operation_view(),'pet_revive_all_operations':self.pet_revive_all_operations_view(),'pet_revive_scroll_operation':self.pet_revive_scroll_operation_view(),'pet_revive_scroll_operations':self.pet_revive_scroll_operations_view(),'pet_revive_capabilities':pet_revive_capabilities(single_revive=True,all_revive=True),'packet_counts':self.packet_counts,
@@ -665,6 +668,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    self.reset_map_collision(data)
    self.gold_context=(self.epoch,self.client,self.world)
    self.world.update(inventory={'pocket':{},'equipment':{}},drops={},drop_generation=0,combat={'target':None,'events':[]},pickup_pending={},inventory_operation=None,npc_block_centers=[],pets_snapshot_complete=False,skills=[],skill_points=None,skills_snapshot_complete=False)
+   self._attack_target_identity=None
    self.restore_inventory_history();self.init_ordinary_pickup()
    self.reset_skill_entry();self.reset_skill_effect_entry();self.reset_shop_entry();self.reset_shop_purchase_entry();self.reset_storage_entry()
    p=self.world['player'];p.update(hp=p['stats'][10],max_hp=p['stats'][12]);self.latest={0:{'slot':0,'cell':p['cell'],'target':p['cell'],'budget':p['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0,'position_valid':True}}
@@ -1576,6 +1580,13 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
      def target_current():
       return target_identity_current() and type(e.get('hp'))is int and e['hp']>0 and e.get('status')!=1
      if not target_current():raise ValueError('怪物身份或生命已变化，请重新选择')
+     # The public combat projection tracks one target for the entire party.
+     # It can be joined, but not overwritten while another member may be fighting.
+     identity=(key,target_resource,target_generation)
+     def can_join():
+      active=self.world['combat']['target']
+      return active is None or (active==key and self._attack_target_identity in (None,identity))
+     if not can_join():raise ValueError('请先停止当前战斗再更换攻击目标')
      actor=obj.get('actor',3)
      if type(actor)is not int or not 0<=actor<=3:raise ValueError('无效攻击成员')
      pet_generation=None
@@ -1587,16 +1598,26 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
        if expected is None and self.owner_roster_legacy_safe:expected=pet_generation
        if type(expected)is not int or expected!=pet_generation:raise ValueError('出战宠物已变化，请重新选择')
      pet_current=lambda:pet_generation is None or self._owner_pet_current() and self.world['pets'].get(f'0:{actor}',{}).get('generation')==pet_generation
-     actor_current=lambda:target_current() and pet_current()
+     def actor_alive():
+      owner=self.world['player']
+      if type(owner.get('hp'))is not int or owner['hp']<=0 or owner.get('status')==1:return False
+      if actor==3:return True
+      current=self.world['pets'].get(f'0:{actor}',{})
+      return (type(current.get('variant'))is int and current['variant']==0
+              and type(current.get('hp'))is int and current['hp']>0 and current.get('status')!=1)
+     actor_current=lambda:target_current() and can_join() and pet_current() and actor_alive()
      actor_after=lambda:target_identity_current() and pet_current()
+     if not actor_alive():raise ValueError('主人或出战宠物当前不可攻击，请重新选择')
      if actor==3:
       self.motion_proof=False;self.motion_refresh=None;self.motion_attack_tainted=True
       self.motion_seen_targets.add(tuple(self.latest[0]['target']));self.latest[0].update(position_valid=False,position_requires_resync=True)
      await self.send_motion_action(attack_request(target_id,actor),actor_current,motion_ticket=ticket,after_guard=actor_after)
      if actor<3:self.pet_target_attack(actor);self.check_pet_positive_continuity()
      # A normal same-identity death during drain does not undo a written 7A.
-     # Preserve the death reducer's cleared target; never resurrect reservation.
-     if target_current():self.world['combat']['target']=key;self.emit('attack_requested',target=key,actor=actor)
+     # Never announce a new reservation for a dead target or member.
+     if actor_current():
+      self._attack_target_identity=identity
+      self.world['combat']['target']=key;self.emit('attack_requested',target=key,actor=actor)
      return {'sent':True}
     if path=='/api/stop':
      if self.pending:raise ValueError('请等待移动确认后停止攻击')

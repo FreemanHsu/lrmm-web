@@ -43,7 +43,7 @@ class GameplayParsers(unittest.TestCase):
 class GameplaySession(unittest.IsolatedAsyncioTestCase):
  async def asyncSetUp(self):
   await test_standalone.SessionTests.asyncSetUp(self);self.b.loaded=True
-  self.b.world.update(player={'budget':5,'entity_id':22},pets={'0:0':{}},entities={'4:27':{'id':27,'kind':4,'status':0,'hp':100,'key':'4:27','resource':1,'entry_generation':1}},inventory={'pocket':{},'equipment':{}},drops={'0':{'id':0,'kind':0,'item':6162}},pickup_pending={})
+  self.b.world.update(player={'budget':5,'entity_id':22,'hp':100,'status':0},pets={'0:0':{}},entities={'4:27':{'id':27,'kind':4,'status':0,'hp':100,'key':'4:27','resource':1,'entry_generation':1}},inventory={'pocket':{},'equipment':{}},drops={'0':{'id':0,'kind':0,'item':6162}},pickup_pending={})
  async def asyncTearDown(self):await test_standalone.SessionTests.asyncTearDown(self)
  async def test_pickup_only_changes_inventory_on_server_update(self):
   obj=prepare_ordinary(self.b)

@@ -8,7 +8,7 @@ const state=()=>({epoch:3,last_event_id:5,fireball_capability:{skill:8,level:5,t
 const receipt=(body,status='pending')=>({kind:'fireball',epoch:body.epoch,request_id:body.request_id,skill:8,level:5,target:copy(body.target),expected:{mp:body.expected.mp,cost:65},status,mp_observed:status==='confirmed',success_observed:status==='confirmed',death_observed:false,started_ms:123.5,...(status==='confirmed'?{raw_result:1,damage:30}:status==='rejected'?{raw_result:4}:{})});
 function setup(s=state()){
  const nodes=new Map(['target','select','confirm','cancel','preview','status'].map(k=>['fireball-'+k,new Element])),calls=[];let count=0,eventId=5,refreshes=0,shared='',chosen=s.world?.entities?.['4:17'];
- const context=vm.createContext({window:{},document:{getElementById:id=>{assert.ok(nodes.has(id),'semantic ID '+id);return nodes.get(id)}},crypto:{randomUUID:()=>'fireball-'+(++count)}});
+ const context=vm.createContext({setTimeout:()=>1,window:{},document:{getElementById:id=>{assert.ok(nodes.has(id),'semantic ID '+id);return nodes.get(id)}},crypto:{randomUUID:()=>'fireball-'+(++count)}});
  vm.runInContext(fs.readFileSync(__dirname+'/../../web/fireball-ui.js','utf8'),context);
  const live={ready:true,epoch:3,generation:1,lastId:5,pending:new Set(),motion:new Map([[0,{slot:0,generation:0,cell:[100,100],target:[100,100],position_valid:true}]])};
  live.post=(path,body)=>new Promise((resolve,reject)=>calls.push({path,body:copy(body),resolve,reject}));live.refresh=()=>{refreshes++;return Promise.resolve()};
@@ -16,6 +16,17 @@ function setup(s=state()){
  return {ui,live,view,calls,node:id=>nodes.get('fireball-'+id),choose:p=>{chosen=p;ui.paint()},event:(op,patch={},generation=live.generation)=>ui.event({type:'skill_operation',epoch:live.epoch,id:++eventId,operation:op,...patch},generation),get refreshes(){return refreshes},set shared(x){shared=x}};
 }
 const tests=[];const test=(name,fn)=>tests.push([name,fn]);
+test('level 1 restored cooldown uses bridge time, stale events never unlock; zero MP rejects',async()=>{
+ const s=state();s.world.skills.find(r=>r.skill===8).level=1;
+ Object.assign(s.fireball_capability,{level:1,mp_cost:15,cooldown_ms:5500});
+ s.world.player.stats[11]=15;s.skill_cooldown_until=6500;
+ const x=setup(s);let clock=1000;x.live.bridgeNow=()=>clock;x.ui.paint();
+ assert.equal(x.ui.cooldown(),6);assert.equal(x.ui.select(),false);
+ x.ui.event({type:'skill_operation',epoch:2,id:100,skill_cooldown_until:0});clock=6499;
+ assert.equal(x.ui.select(),false);clock=6500;assert.equal(x.ui.select(),true);
+ x.ui.cancel();x.ui.world.player.stats[11]=0;assert.equal(x.ui.select(),false);
+ assert.match(x.ui.gate(),/15 MP/);assert.equal(x.calls.length,0);
+});
 test('normal selection displays name, current HP and cost safely; cancel sends zero POST',async()=>{
  assert.equal(typeof require('../../web/fireball-ui.js'),'function');const x=setup(),before=copy(x.ui.world);
  x.node('select').onclick();assert.match(x.node('target').textContent,/怪物 <img onerror=x>.*40\/120/);assert.match(x.node('preview').textContent,/65 MP/);
