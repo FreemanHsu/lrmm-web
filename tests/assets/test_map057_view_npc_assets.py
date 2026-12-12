@@ -1,5 +1,6 @@
 """T695 finite actual325/326 NPC view, original sources and existing renderer."""
 import _paths
+from _npc_catalog import ORDINARY_KEYS
 import json
 import os
 from pathlib import Path
@@ -109,7 +110,7 @@ class CurrentViewNpcAssetsTests(unittest.TestCase):
 
     def test_old_fifteen_unchanged_and_complete_catalog_serialization(self):
         baseline = self.evidence['old_actors']
-        self.assertEqual(set(self.actors), set(baseline)|{f'npc:{r}' for r in NEW}|{'npc:89','npc:271'} | {'npc:77','npc:269','npc:686','npc:256','npc:260','npc:38','npc:963'})
+        self.assertEqual(set(self.actors), ORDINARY_KEYS)
         for key, old in baseline.items():
             actor = self.actors[key]
             self.assertEqual(npc.digest(json.dumps(actor,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()), old['actor_sha256'])

@@ -1,5 +1,6 @@
 """T434 exact original stone sprite; writes only its own isolated build directory."""
 import _paths
+from _npc_catalog import ORDINARY_KEYS
 import json
 from pathlib import Path
 import tempfile
@@ -89,7 +90,7 @@ class SkillNpcAssetTests(unittest.TestCase):
         self.assertEqual(self.actor['placement_offset'], [0,-7])
 
     def test_catalog_identity_and_static_tick_model(self):
-        self.assertEqual(set(self.actors), {'npc:16','npc:17','npc:201','npc:207','npc:18','npc:19','npc:28','npc:39','npc:84','npc:90','npc:210','npc:223','npc:251','npc:267','npc:383'} | {'npc:9','npc:10','npc:32','npc:33','npc:57','npc:70','npc:80','npc:91','npc:377','npc:742','npc:978','npc:981','npc:1152','npc:1577','npc:89','npc:271'} | {'npc:77','npc:269','npc:686','npc:256','npc:260','npc:38','npc:963'})
+        self.assertEqual(set(self.actors), ORDINARY_KEYS)
         actor = self.actor
         self.assertEqual((actor['key'],actor['resource'],actor['source'],actor['name'],actor['directions']),
                          ('npc:267',267,'np056','光荣石碑',1))

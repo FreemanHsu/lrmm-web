@@ -1,5 +1,6 @@
 """Original-source acceptance for registered NPC scripts, sprites and animations."""
 import _paths
+from _npc_catalog import ORDINARY_KEYS
 import json
 import os
 from pathlib import Path
@@ -99,11 +100,7 @@ class NpcAssetTests(unittest.TestCase):
 
     def test_catalog_namespace_and_manifest_hashes(self):
         payload = json.loads((self.out/'npc-assets.json').read_text())
-        resources = (9, 10, 16, 17, 18, 19, 28, 29, 32, 33, 38, 39, 57, 58, 60, 66,
-                     70, 77, 80, 84, 89, 90, 91, 201, 207, 210, 217, 220, 223, 250,
-                     251, 256, 260, 263, 265, 267, 269, 271, 300, 377, 383, 686, 742,
-                     963, 978, 981, 1152, 1577)
-        self.assertEqual(set(payload), {f'npc:{r}' for r in resources})
+        self.assertEqual(set(payload), ORDINARY_KEYS)
         for resource in (58, 60, 66, 217, 220, 250, 263):
             entry = payload[f'npc:{resource}']
             self.assertEqual((entry['resource'], entry['atlas']), (resource, f'npc/{resource}.png'))

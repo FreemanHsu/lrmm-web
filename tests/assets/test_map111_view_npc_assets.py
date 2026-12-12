@@ -1,5 +1,6 @@
 """T721 finite actual338/339 map111 NPC view, original sources and existing renderer."""
 import _paths
+from _npc_catalog import ORDINARY_KEYS, LATER_RESOURCES
 import json
 import os
 from pathlib import Path
@@ -110,7 +111,7 @@ class Map111ViewNpcAssetsTests(unittest.TestCase):
     def test_old_twenty_nine_actors_and_pngs_unchanged_and_new_catalog_exact(self):
         baseline = self.evidence['old_actors']
         self.assertEqual(len(baseline), 29)
-        self.assertEqual(set(self.actors), set(baseline)|{'npc:89','npc:271'} | {'npc:77','npc:269','npc:686','npc:256','npc:260','npc:38','npc:963'})
+        self.assertEqual(set(self.actors), ORDINARY_KEYS)
         for key, previous in baseline.items():
             actor = self.actors[key]
             self.assertEqual(npc.digest(json.dumps(actor,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()), previous['actor_sha256'])
@@ -118,11 +119,11 @@ class Map111ViewNpcAssetsTests(unittest.TestCase):
         self.assertEqual(json.loads((self.out/'npc-assets.json').read_text()), self.actors)
         files = {str(p.relative_to(self.out)):dict(bytes=p.stat().st_size,sha256=npc.digest(p.read_bytes()))
                  for p in self.out.rglob('*') if p.is_file()}
-        self.assertEqual(len(files),41)
+        self.assertEqual(len(files), len(ORDINARY_KEYS) + 3)
         # Remove only later explicit additions before comparing historical
         # output bytes; original actor/PNG assertions stay unchanged.
         normalized=dict(files)
-        additions = (77, 269, 686, 256, 260, 38, 963)
+        additions = LATER_RESOURCES
         for resource in additions:
             del normalized[f'npc/{resource}.png']
         actors={k:v for k,v in self.actors.items() if v['resource'] not in additions}
