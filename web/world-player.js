@@ -78,7 +78,28 @@ async function switchMap(id,valid=()=>true,musicState=null){
 }
 const liveControls=['map','planner','movement-budget','pet-delay','reset','replay','pause'];
 function liveUI(enabled){liveMode=enabled;for(const id of liveControls)el(id).disabled=enabled;el('live-connect').disabled=enabled;el('character-login').disabled=enabled;el('live-disconnect').disabled=!enabled;el('live-delay').disabled=!enabled}
-function networkStatus(message){el('network-status').textContent=message}
+function networkStatus(message){hudText('network-status',message)}
+function hudText(id,text){
+ const node=el(id);
+ if(node.textContent!==text)node.textContent=text;
+}
+// A movement target is not a report that the owner has stopped on that tile.
+// Presentation only: action-specific guards still check their own evidence.
+function ownerPositionLabel(connection,actor,world){
+ if(!connection?.ready||!world)return '位置同步中';
+ if(world.player?.hp===0||world.player?.status===1)return '等待复活';
+ if(connection.movingPost)return '移动发送中';
+ if(connection.movementUncertain)return '移动结果未明';
+ if(connection.pending?.size)return '等待移动回执';
+ const m=connection.motion?.get(0);
+ if(!m||m.slot!==0||m.generation!==0||actor.serverSlot!==0||actor.generation!==0||
+    (m.motion_revision??0)!==actor.motionRevision)return '位置同步中';
+ if(actor.route?.length||actor.segment||actor.action===1)return '行走中';
+ if(m.position_requires_resync===true)return world.combat?.target?'战斗中':'战后位置待核对';
+ const same=p=>Array.isArray(p)&&p.length===2&&p[0]===actor.cell.x&&p[1]===actor.cell.y;
+ if(m.position_valid===true&&same(m.cell)&&same(m.target))return '静止位置已确认';
+ return '已停步 · 位置待确认';
+}
 function paintSessionStatus(epoch){
  el('session-status').textContent=liveWorld?`${liveWorld.player.name} · Lv.${liveWorld.player.level} · 地图 ${data.map}`:'';
 }
@@ -831,14 +852,20 @@ function render(){
   for(const a of replay.actors){const samples=a.samples;let p=a.initial.world;for(const sample of samples){if(sample.ms>sim.time)break;p=sample.world}ctx.beginPath();ctx.arc(p[0]-camera.x,p[1]-camera.y,5,0,Math.PI*2);ctx.stroke()}
  }
  const rewardBusy=!!(window.starterRewardUI?.busy||window.shopSaleUI?.busy||(window.equipmentUI?.busy||window.petEquipmentUI?.busy||window.petUnequipUI?.busy)||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||((window.petHealUI?.busy||window.ownerPetPositiveUI?.busy)||window.ownerCleanseUI?.busy||window.ownerSnatcherUI?.busy||window.fireballUI?.busy||((window.monsterStunUI?.busy||window.ownerWeakenUI?.busy||window.ownerBindUI?.busy)||(window.areaStunUI?.busy||(window.areaHealUI?.busy||window.areaDamageUI?.busy)))))||window.skillLearningUI?.busy||window.questActionUI?.busy));
- el('live-coast').disabled=rewardBusy||!liveMode||!live.ready||data.map!=='111';el('live-travel').disabled=rewardBusy||!liveMode||!live.ready||data.map!=='057';el('live-talk').disabled=rewardBusy||!liveMode||!live.ready||data.map!=='057';
- el('position').textContent=`角色 (${sim.player.cell.x}, ${sim.player.cell.y}) · 宠物 ${sim.pets.map(a=>'('+a.cell.x+','+a.cell.y+')').join(' ')}`;
- el('motion').textContent=`${paused?'已暂停':sim.player.action?'行走中':'待机'} · ${followCamera?'镜头跟随':'自由查看'} · ${liveMode?'在线':replay?'实测回放':'离线模拟'}`;
- if(liveMode&&live.ready&&live.metrics.length){const m=live.metrics.at(-1),c=sim.catchupEvents.at(-1);networkStatus(`请求→角色确认 RTT ${m.rtt_ms.toFixed(1)} ms · 待确认 ${live.pending.size} · ${c?'最近一次画面追赶事件：落后 '+c.lateMs+' ms，预算 '+c.budget+' / 基础 '+c.base:'尚未触发画面追赶'}`)}
+ const travelBlocked=rewardBusy||!liveMode||!live.ready;
+ for(const id of ['live-coast','live-travel','live-talk']){
+  const control=el(id),disabled=travelBlocked||data.map!==(id==='live-coast'?'111':'057');
+  if(control.disabled!==disabled)control.disabled=disabled;
+ }
+ const pets=sim.pets.map(a=>'('+a.cell.x+','+a.cell.y+')').join(' ');
+ hudText('position',`角色 (${sim.player.cell.x}, ${sim.player.cell.y})`+(pets?' · 宠物 '+pets:''));
+ const activity=liveMode?ownerPositionLabel(live,sim.player,liveWorld):sim.player.action?'行走中':'待机';
+ hudText('motion',`${paused?'已暂停 · ':''}${activity} · ${followCamera?'镜头跟随':'自由查看'} · ${liveMode?(live.ready?'在线':'同步中'):replay?'实测回放':'离线模拟'}`);
+ if(liveMode&&live.ready&&!live.movementUncertain&&live.metrics.length){const m=live.metrics.at(-1),c=sim.catchupEvents.at(-1);networkStatus(`请求→角色确认 RTT ${m.rtt_ms.toFixed(1)} ms · 待确认 ${live.pending.size} · ${c?'最近一次画面追赶事件：落后 '+c.lateMs+' ms，预算 '+c.budget+' / 基础 '+c.base:'尚未触发画面追赶'}`)}
  window.memberSelectionUI?.sync();
  window.battleHUD?.motionChanged(sim);
  paintMemberMarquee();
- el('performance').textContent=`${fps} FPS · 画面对象 ${layers.flat().length} / ${data.objects.length}${liveWorld?' · 已同步周边实体 '+Object.keys(liveWorld.entities).length+' · 会话第 '+live.epoch+' 代':''} · 剩余 ${sim.player.route.length} 格 · 主轴 ${sim.player.budget*40} px/s · 待应用更新 ${sim.updates.length}`;
+ hudText('performance',`${fps} FPS · 画面对象 ${layers[0].length+layers[1].length+layers[2].length} / ${data.objects.length}${liveWorld?' · 已同步周边实体 '+Object.keys(liveWorld.entities).length+' · 会话第 '+live.epoch+' 代':''} · 剩余 ${sim.player.route.length} 格 · 主轴 ${sim.player.budget*40} px/s · 待应用更新 ${sim.updates.length}`);
 }
 function planMove(cell,options={}){
  const members=[sim.player,...sim.pets],slots=live.slots;

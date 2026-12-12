@@ -18,6 +18,26 @@ const source=fs.readFileSync(__dirname+'/../../web/world-player.js','utf8');
 function section(start,end){const a=source.indexOf(start),b=source.indexOf(end,a);assert.ok(a>=0&&b>a);return source.slice(a,b)}
 // Keep the real functions intact; stub only unrelated rendering dependencies.
 vm.runInContext(section('function networkStatus(', 'function applyMapCollision(')+section('function liveEvent(', 'live=new window.LiveConnection('),context);
+{
+ const still={slot:0,generation:0,position_valid:true,cell:[12,12],target:[12,12],motion_revision:8};
+ const actor={serverSlot:0,generation:0,cell:{x:12,y:12},motionRevision:8,action:0,route:[]};
+ const world={player:{hp:5},combat:{target:null}};
+ const label=(patch={},client={},player={},state=world)=>context.ownerPositionLabel(
+  {ready:true,motion:new Map([[0,{...still,...patch}]]),...client},{...actor,...player},state);
+ assert.equal(label(),'静止位置已确认');
+ for(const patch of [{cell:[9,9]},{target:[13,12]},{position_valid:false},{position_valid:undefined}]){
+  assert.equal(label(patch),'已停步 · 位置待确认');
+ }
+ for(const patch of [{generation:7},{motion_revision:9},{slot:1}])assert.equal(label(patch),'位置同步中');
+ assert.equal(label({position_requires_resync:true}),'战后位置待核对');
+ assert.equal(label({position_requires_resync:true},{},{},{...world,combat:{target:'4:9'}}),'战斗中');
+ assert.equal(label({},{},{segment:{}}),'行走中');
+ assert.equal(label({},{pending:new Set([0])}),'等待移动回执');
+ assert.equal(label({},{movingPost:{},movementUncertain:{}}),'移动发送中');
+ assert.equal(label({},{movementUncertain:{}}),'移动结果未明');
+ assert.equal(label({},{ready:false}),'位置同步中');
+ assert.equal(label({},{},{},{player:{hp:0}}),'等待复活');
+}
 (async()=>{
  const live=context.live=new context.window.LiveConnection(context.hydrateLive,noop,noop,context.liveEvent);
  const ui=context.window.gameplay=Object.create(context.window.GameplayUI.prototype);

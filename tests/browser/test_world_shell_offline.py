@@ -276,7 +276,9 @@ def check(page, results, baseline):
     assert tip.text_content() == ''
     assert page.evaluate("""()=>{
         const observer=new MutationObserver(()=>{});
-        observer.observe(minimapUI.panel,{attributes:true,childList:true,subtree:true});
+        for(const node of [minimapUI.panel,...document.querySelectorAll(
+            '.hud,#live-coast,#live-travel,#live-talk,#performance,#network-status')])
+            observer.observe(node,{attributes:true,childList:true,subtree:true});
         for(let i=0;i<5;i++)worldPreview.render();
         const count=observer.takeRecords().length;
         observer.disconnect();
