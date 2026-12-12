@@ -25,7 +25,7 @@ class Evidence(unittest.TestCase):
    for path,key in [('docs/evidence/t798-enchant-shop-generation.json','generation_evidence_sha256'),(p['current_configuration_evidence'],'current_configuration_sha256')]:self.assertEqual(hashlib.sha256((ROOT/path).read_bytes()).hexdigest(),p[key])
  def test_two_menu_entries_are_pinned_and_do_not_enable_other_merchants(self):
   e=json.loads((ROOT/'docs/evidence/t792-enchant-shop-config-01.json').read_text());self.assertTrue(e['complete'] and e['console_logged_out'])
-  self.assertEqual(set(POLICY),{90,66,33,57,77});caps=shop_capabilities()
+  self.assertEqual(set(POLICY),{90,66,33,57,77,58});caps=shop_capabilities()
   for npc in (33,57):
    self.assertEqual((POLICY[npc]['map'],POLICY[npc]['menu_type'],POLICY[npc]['server_type']),('057',2,2))
    self.assertEqual(set(caps[str(npc)]['purchase_profiles'])&{'201','875','5910'},{'201','875'})

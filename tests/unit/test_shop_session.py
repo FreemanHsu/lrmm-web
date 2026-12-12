@@ -107,6 +107,23 @@ class ShopTransportTests(unittest.IsolatedAsyncioTestCase):
         with patch('shop_session.asyncio.sleep', immediate):
             await h.timers.pop(0)
 
+    async def test_migrita_catalog_is_bound_to_live_resource_and_map(self):
+        h = self.make()
+        h.world['entities']['5:7']['resource'] = 58
+        with self.assertRaises(ValueError):
+            await h.open(expected_resource=58)
+        h.world['map'] = '059'
+        with self.assertRaises(ValueError):
+            await h.open()
+        self.assertFalse(h.client.sent)
+        await h.open(expected_resource=58)
+        self.assertEqual(len(h.client.sent), 1)
+        self.assertIsNone(h.shop_session.view()['catalog'])
+        h.observe_shop_catalog(catalog(items=[(2, 806, 112)]), 100)
+        result = h.shop_session.view()['catalog']
+        self.assertEqual((result['npc'], result['resource']), (7, 58))
+        self.assertEqual(result['items'][0]['base_price'], 112)
+
     async def test_empty_and_multi_catalog_are_complete_raw_snapshots(self):
         for rows in ((), ((255, 0xffffffff, 0xf0000000), (2, 93, 0))):
             h = self.make()

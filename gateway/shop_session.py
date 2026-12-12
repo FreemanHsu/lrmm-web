@@ -18,6 +18,9 @@ from shop_purchase_profile import ordinary_purchase_profiles
 POLICY = MappingProxyType({90: MappingProxyType({
     'service': 'ordinary_shop', 'menu_type': 2, 'server_type': 2,
     'map': '057', 'name': '普通道具商人', 'evidence': 'T077',
+}), 58: MappingProxyType({
+    'service': 'ordinary_shop', 'menu_type': 2, 'server_type': 2,
+    'map': '059', 'name': '杂货商人', 'evidence': 'T1800 N0058 and s_npc row 2718',
 }), 66: MappingProxyType({
     'service': 'ordinary_shop', 'menu_type': 2, 'server_type': 2,
     'map': '111', 'name': '杂货商人', 'evidence': 'T089',

@@ -454,16 +454,16 @@
       "sha256": "2ec0eea4d62bb2e6a9556f46c0a4b392ce851974fe2ce81cece5e3a4cd1d73f4"
     },
     "npc-assets-validation.json": {
-      "bytes": 10757,
-      "sha256": "c5b236e203e611ec2178abc28f796dbaea525d8c868bed60c2f2a16eebb414e8"
+      "bytes": 11459,
+      "sha256": "ed6e656e171fa422f5c2af0986008d196f833d7783441093c32b7f7d44e05b3a"
     },
     "npc-assets.js": {
-      "bytes": 235689,
-      "sha256": "6b6313275fd103b2d4f8791962773a9fc3f2a0275370d1a0579cf17efe3be223"
+      "bytes": 250481,
+      "sha256": "35c06c9fcf30b05df7a86a93746bf71d33c973051ba14ffde8f170e0c0b05805"
     },
     "npc-assets.json": {
-      "bytes": 235670,
-      "sha256": "63ba59fb995c5fdfad14a46a7e1c73ba212d3398af5a9bdb82e3467ae7a2ab24"
+      "bytes": 250462,
+      "sha256": "984ea9caffa8227b45dde386856d7a0502edd48045b24b3e8fd5d926ee25c3ec"
     },
     "npc-marked-assets.js": {
       "bytes": 18037576,
@@ -1144,6 +1144,18 @@
     "drop-notice/manifest.json": {
       "bytes": 1202,
       "sha256": "a615a50f015faa6ed346b9ccbbb65af51e992c0ca725d0e57390880602cb558d"
+    },
+    "npc/250.png": {
+      "bytes": 27601,
+      "sha256": "a267ac1bd2be85cab68a66339bf719d10b1df0f6c44e87b5b84af69f81a297c1"
+    },
+    "npc/58.png": {
+      "bytes": 19511,
+      "sha256": "f8d1c1893ad196f8a37641ebe8707a2b4f05518dd6f66be49037aac84afe851f"
+    },
+    "npc/66.png": {
+      "bytes": 33602,
+      "sha256": "70a96c4459a12a73000db6780c3a2b32fc57fb06fb4fb6fcea2a764ba37dc575"
     }
   },
   "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate. T956 adds fixed owner9lv1 dual ef090/091, type0 action3 and WAV97; target action2/species audio and Windows parity remain partial. T958 adds owner10lv1 ef060 plus local cosmetic CRT-mod3 ef061/062/063 and two WAV98 creation requests; original RNG seed sequence and Windows mixer remain unverified."

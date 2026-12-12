@@ -29,6 +29,21 @@ NP005_FILES = {
     'data/sprite/np005.an': '4c4aec91fa64b0372fe4c72f15d12eafcc3b62bf47206d672e1b48ebb584cc37',
 }
 VERIFIED = {
+    58: {'sprite': 2, 'menu_type': 2, 'files': {
+        'data/script/N0058.sct': '1fb4f43109f9a85531e55f587cf481f785d0d150ff00e79c8663d07fd7d79d6c',
+        'data/sprite/np002.ina': 'f55d86553c211c8d8819a675981b61336a2ba9f897ed7dddf2ddd78acbe9b050',
+        'data/sprite/np002.an': '129848bdfaeef18e709cf615a66ed84a83fb075287010b534ba165590744e869',
+    }},
+    66: {'sprite': 68, 'menu_type': 2, 'files': {
+        'data/script/N0066.sct': '926b3e8583d2fd74ea853f2291d3a9676914bed5bdf663045da3ddec443f2b39',
+        'data/sprite/np068.ina': '838c19b168668fa446060405dfc37811cad9ea93b5e3ade85b3880a1a8b25047',
+        'data/sprite/np068.an': '6a71b2b7757858e81a84daf6946f161e3d339a40f0c8c035eed771745d706427',
+    }},
+    250: {'sprite': 24, 'menu_type': 51, 'files': {
+        'data/script/N0250.sct': '2efd738dbd45dd75da1883a95fd51f98d00097a8588ed3bd06bec50b9aac071b',
+        'data/sprite/np024.ina': '9524aaddfd4f934e122af641e56c015c531a2458bdc8b7552e9bcde90c6df9eb',
+        'data/sprite/np024.an': 'b71e7c5ac13c6afbba24f6ffaecf653e064b0d836ea43cbdfe8e0d26c4dd7d07',
+    }},
     # T1069: actual entity5:29 is resource265; art grants no NPC service.
     265: {'sprite': 12, 'menu_type': 51, 'files': {
         'data/script/N0265.sct': '6ea91327c879a2f4db6cd4bbf9a04732f1098e355b20f4ac2d7e68a27df0a2df',
@@ -226,6 +241,8 @@ MARKED_VERIFIED = {
 # (type, body count, row widths, blank-row indexes, menu rows).
 # Type 1 has body text only; types 2/3/5/12 include a final menu row.
 ART_TEXT_LAYOUTS = {
+    58: (2, 7, [7]*8, [], 1),
+    66: (2, 1, [7, 7], [], 1),
     29: (2, 6, [7]*7, [], 1),
     963: (1, 6, [7]*6, [], 0),
     89: (3, 5, [7]*6, [], 1),
