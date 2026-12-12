@@ -2,6 +2,12 @@
 
 最新阶段交接见[当前事实](../CURRENT.md)与[交接入口](../HANDOFF.md)。
 
+## 原客户端研究 · R1–R6
+
+[研究报告](../original-client/REPORT.md)汇总 352 条核对项、16 条玩家流程和 76 份本轮实机证据的索引。94 条核对项有本轮实机依据，适用范围见[证据表](../original-client/evidence-index/live.tsv)。原图、录像、声音和原始客户端留在本机。
+
+研究与第四阶段并行开展。[差异矩阵](../original-client/PARITY.md)保留研究开始时的网页版本 `4de48598`，另列第四阶段交付版 `d44c8f42` 的变化。按[复验说明](../original-client/README.md)可检查目录、映射与证据，并从原基准重建 29 份索引。
+
 ## 第四阶段 · 游戏世界、任务系统与原版操作体验
 
 `codex/world-loop` 从 `4de48598` 开始，快进合入 `main`。保留截至 `b1d96cc9` 的 49 个开发与验收提交，另有代码整理 `90730c47` 和本次交付文档。[玩家指南](../WORLD-LOOP.md)说明快捷键、任务路线和常用窗口。[阶段验收](../evidence/t1800-world-loop/stage-acceptance.md)记录四轮网页操作、工会和女神任务、三张新增地图、96 分 39 秒连续游玩与独立保存。[任务记录](../tasks/T1800-world-loop.md)保留验收边界。

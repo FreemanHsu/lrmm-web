@@ -174,6 +174,7 @@ LRMM_CLIENT_ROOT=/path/to/original-client \
 - [接口约定](docs/CONTRACTS.md)：当前有效的协议与公共接口索引。
 - [验证说明](docs/VALIDATION.md)：协议、资源与运行行为的验证方式。
 - [当前进展](docs/CURRENT.md)：最新阶段状态和已知问题。
+- [1707 原客户端研究](docs/original-client/README.md)收录玩家操作、实机证据索引和[网页差异与验收建议](docs/original-client/PARITY.md)。
 - [仓库交付索引](docs/repository/README.md)记录各阶段主线交付、历史映射和归档恢复方式。
 
 Git 保存源码、构建与测试工具、必要回归数据及验证报告。大型历史截图和非必要执行归档已从发布历史中移出，原始材料另行保全；资源、凭据与本机运行记录由本地环境管理。
