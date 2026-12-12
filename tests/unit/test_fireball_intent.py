@@ -129,8 +129,20 @@ class FireballEvidenceTests(unittest.TestCase):
             self.assertFalse(use.public()['success_observed'])
             self.assertNotIn('damage', use.public())
 
+    def test_miss_latches_only_without_conflicting_damage_death_or_mp(self):
+        for first in ('mp', 'alarm', 'death', 'small_debit', 'recovery'):
+            use = intent()
+            if first in ('small_debit', 'recovery'):
+                use.observe_owner_stats({11: 99 if first == 'small_debit' else 101}, 11)
+            else:
+                event(use, first, 11)
+            status = 'rejected' if first == 'recovery' else 'conflict'
+            self.assertEqual(use.observe_alarm(alarm(0, damage=object()), 12), status)
+            self.assertEqual(event(use, 'alarm', 13), status)
+            self.assertEqual('damage' in use.public(), first == 'alarm')
+
     def test_every_other_result_unconfirmed_and_failure_tail_never_read(self):
-        for result, success_first in itertools.product(set(range(256)) - set(range(1, 9)),
+        for result, success_first in itertools.product(range(9, 256),
                                                       (False, True)):
             use = intent()
             if success_first:

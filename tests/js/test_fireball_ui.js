@@ -132,11 +132,22 @@ test('snapshot HP/MP values cannot complete a partial receipt; matching authorit
  s.last_event_id=22;s.world.skill_operation=receipt(r.body,'confirmed');x.ui.sync(s);assert.equal(x.ui.busy,false);
  s.world.skill_operation.damage=999;assert.equal(x.ui.operation.damage,30);r.resolve({});await p;assert.equal(x.calls.length,1);
 });
-test('only explicit early refusal codes release; random and resisted results remain unresolved',async()=>{
+test('a clean miss releases only the cast, keeps cooldown, and never refreshes or retries',async()=>{
+ const x=setup();x.live.bridgeNow=()=>1100;x.ui.select();const p=x.ui.confirm(),r=x.calls[0];
+ const op={...receipt(r.body,'rejected'),raw_result:0};
+ for(const bad of [{mp_observed:true},{success_observed:true},{death_observed:true},{damage:2}]){
+  x.event({...op,...bad});assert.equal(x.ui.operation,null);
+ }
+ x.event(op,{skill_cooldown_until:4600});r.resolve({});await p;
+ assert.equal(x.ui.busy,false);assert.equal(x.refreshes,0);assert.equal(x.ui.cooldown(),4);
+ assert.match(x.node('status').textContent,/未生效.*冷却/);assert.equal(x.ui.select(),false);
+ await x.ui.confirm();assert.equal(x.calls.length,1);
+});
+test('only explicit early refusal codes or clean misses release; resisted results remain unresolved',async()=>{
  for(const code of [2,3,4,5,6,7,8]){const x=setup();x.ui.select();const p=x.ui.confirm(),r=x.calls[0];x.event({...receipt(r.body,'rejected'),raw_result:code});r.resolve({});await p;assert.equal(x.ui.busy,false);assert.equal(x.refreshes,0);assert.match(x.node('status').textContent,/服务器拒绝/);if(code===5)assert.match(x.node('status').textContent,/目标条件/)}
- for(const code of [0,9,14,255]){const x=setup();x.ui.select();const p=x.ui.confirm(),r=x.calls[0];x.event({...receipt(r.body,'rejected'),raw_result:code});assert.equal(x.ui.operation,null);
+ for(const code of [9,14,255]){const x=setup();x.ui.select();const p=x.ui.confirm(),r=x.calls[0];x.event({...receipt(r.body,'rejected'),raw_result:code});assert.equal(x.ui.operation,null);
   const op={...receipt(r.body,'unconfirmed'),raw_result:code};x.event({...op,damage:123});assert.equal(x.ui.operation,null);x.event(op);r.resolve({});await p;
-  assert.equal(x.ui.busy,true);assert.equal(x.refreshes,1);if(code===0)assert.match(x.node('status').textContent,/未生效.*冷却/);if(code===14)assert.match(x.node('status').textContent,/抵挡.*MP/);await x.ui.confirm();assert.equal(x.calls.length,1);
+  assert.equal(x.ui.busy,true);assert.equal(x.refreshes,1);if(code===14)assert.match(x.node('status').textContent,/抵挡.*MP/);await x.ui.confirm();assert.equal(x.calls.length,1);
  }
 });
 test('successful damage before MP stays pending; observed values survive conflict without local projection',async()=>{

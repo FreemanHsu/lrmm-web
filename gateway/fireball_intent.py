@@ -53,6 +53,7 @@ class Fireball:
         self._last_sequence = barrier
         self._state = 'pending'
         self._mp_observed = False
+        self._mp_decreased = False
         self._success_observed = False
         self._death_observed = False
         self._raw_result = None
@@ -94,6 +95,7 @@ class Fireball:
             raise ValueError('Invalid fireball stat observation')
         self._last_sequence = seq
         if 11 in values:
+            self._mp_decreased |= values[11] < self._last_mp
             self._mp_observed |= self._last_mp - values[11] == self._profile['mp_cost']
             self._last_mp = values[11]
         return self._result()
@@ -127,11 +129,16 @@ class Fireball:
             else:
                 self._success_observed = True
                 self._damage = parsed99['damage']
+        elif result == 0:
+            # T722: a failed activation starts cooldown before returning 99,
+            # without damage or debit. Any contrary evidence needs recovery.
+            self._state = ('conflict' if self._mp_decreased or self._success_observed
+                           or self._death_observed else 'rejected')
         elif 2 <= result <= 8:
             self._state = ('conflict' if self._mp_observed or self._success_observed
                            else 'rejected')
         else:
-            # 0 may spend cooldown; 14 may spend MP; 9 requires skill recovery.
+            # 14 may spend MP; 9 requires skill recovery.
             self._state = 'unconfirmed'
         return self._result()
 

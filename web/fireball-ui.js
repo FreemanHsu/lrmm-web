@@ -29,7 +29,7 @@ function receipt(op){
   (!Object.hasOwn(op,'raw_result')||int(op.raw_result,255))&&
   (!Object.hasOwn(op,'damage')||int(op.damage)&&op.success_observed&&(op.raw_result===1||['conflict','unconfirmed'].includes(op.status)&&int(op.raw_result,255)))&&
   (op.status!=='confirmed'||op.mp_observed&&op.success_observed&&op.raw_result===1&&int(op.damage))&&
-  (op.status!=='rejected'||[2,3,4,5,6,7,8].includes(op.raw_result)&&!op.success_observed&&!op.mp_observed);
+  (op.status!=='rejected'||([2,3,4,5,6,7,8].includes(op.raw_result)||op.raw_result===0&&!op.death_observed)&&!op.success_observed&&!op.mp_observed);
 }
 function stats(p){const s=p?.stats;return Array.isArray(s)&&s.length===14&&s.every(n=>int(n))&&s[10]>0&&s[10]<=s[12]&&s[11]<=s[13]&&p.hp===s[10]&&p.max_hp===s[12]&&p.status!==1}
 class FireballUI {
@@ -155,6 +155,7 @@ class FireballUI {
   if(e.id!==undefined)this.eventId=e.id;this.paint();
  }
  describe(op){
+  if(op.status==='rejected'&&op.raw_result===0)return '火球术未生效，已进入共享冷却。可以继续普通攻击。';
   let text=`${op.level} 级火球术记录（本级需 ${op.expected.cost} MP）：`+labels[op.status];
   if(op.status==='confirmed')text+=` 服务器伤害 ${op.damage}；${op.death_observed?'已观察所选怪物死亡。':'目标当前 HP 以地图同步为准。'}`;
   else if(op.raw_result===0)text+=' 服务器报告本次未生效；共享冷却可能已发生。';

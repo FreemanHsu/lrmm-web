@@ -406,13 +406,27 @@ class FireballSessionTests(unittest.IsolatedAsyncioTestCase):
             await self.b.cast_self_heal(dict(epoch=self.b.epoch, request_id='cd', expected=dict(skill=6, level=5)))
         self.assertEqual(len(self.frames), 1)
 
-    async def test_unknown_zero_sets_cd_and_preserves_failure_tail_privacy(self):
+    async def test_miss_keeps_connection_and_cooldown_and_ignores_failure_tail(self):
         await self.submit()
         with patch('fireball_session.fireball_damage_alarm', side_effect=AssertionError('failure tail')):
             await self.alarm(result=0, damage=65535)
-        self.assertEqual(self.result()['status'], 'unconfirmed')
+        self.assertEqual(self.result()['status'], 'rejected')
         self.assertNotIn('damage', self.result())
         self.assertEqual(self.b.skill_cooldown_until, self.result()['started_ms'] + 3500)
+        self.assertFalse(self.aborted)
+        self.assertEqual(self.entity()['hp'], 100)
+        self.assertEqual(self.b.world['player']['stats'][11], 100)
+        self.assertEqual(await self.submit(), self.result())
+        self.b.check_skill_idle()
+        with self.assertRaises(ValueError):
+            await self.submit(request_id='during-cooldown')
+        self.assertEqual(len(self.frames), 1)
+
+    async def test_miss_after_debit_is_a_conflict_and_recovers(self):
+        await self.submit()
+        await self.mp()
+        await self.alarm(result=0)
+        self.assertEqual(self.result()['status'], 'conflict')
         self.assertTrue(self.aborted)
 
     async def test_unknown_nine_recovers_without_cd(self):
