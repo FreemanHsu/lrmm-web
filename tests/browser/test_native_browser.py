@@ -5,15 +5,30 @@ import os
 CHROME=os.environ.get('LRMM_CHROME','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
 import json,io
 from PIL import Image,ImageChops
-out=Path(__file__).resolve().parents[2]/'web'
+from argparse import ArgumentParser
+parser=ArgumentParser(description=__doc__)
+parser.add_argument('--output',type=Path)
+root=Path(__file__).resolve().parents[2]
+web=root/'web'
+out=parser.parse_args().output
+if out:
+    out=out.resolve()
+    if out.parent!=root/'var':
+        raise ValueError('Choose a fresh directory in var')
+    out.mkdir()
+else:
+    out=web
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=CHROME,headless=True)
     page=browser.new_page(viewport={'width':1440,'height':1200});errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
+    page.set_default_timeout(6000)
     cases=[]
     for scene,cell,faded in [('tree-back',[57,107],True),('tree-front',[54,110],False)]:
-        page.goto((out/'index.html').as_uri()+'?scene='+scene)
-        page.wait_for_function('!!window.worldPreview');page.evaluate('worldPreview.setPaused(true);worldPreview.render()')
+        page.goto((web/'index.html').as_uri()+'?scene='+scene)
+        page.wait_for_function('!!window.worldPreview')
+        page.locator('#entry-show-map').check()
+        page.evaluate('worldPreview.setPaused(true);worldPreview.render()')
         assert page.evaluate('[worldPreview.sim.player.cell.x,worldPreview.sim.player.cell.y]')==cell
         assert page.evaluate('worldPreview.fadedObjects.includes(506)')==faded
         assert page.evaluate('worldPreview.sim.pets.length')==3
@@ -44,6 +59,7 @@ with sync_playwright() as p:
           return {map:w.data.map,target,player:w.sim.player.cell,targets,pets:w.sim.pets.map(a=>a.cell),samples};}''')
         assert result['player']==result['target'];assert result['pets']==result['targets'];follows.append(result)
         if map_id=='111':assert not page.evaluate('worldPreview.fadedObjects.length')
+    page.locator('#debug-tools > summary').click()
     page.locator('#movement-budget').select_option('4')
     assert page.evaluate('[worldPreview.sim.player,...worldPreview.sim.pets].every(a=>a.budget===4&&a.carry===0)')
     page.locator('#reset').click();assert page.evaluate('worldPreview.sim.player.budget')==4

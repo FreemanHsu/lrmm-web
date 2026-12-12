@@ -101,5 +101,23 @@ function draw(ctx,atlas,o,t,camera,opacity){
  }
  ctx.putImageData(region,left,top);
 }
-root.MapObjectRenderer={validateWorld,draw};
+// Native 0x44f205 puts the top left of a 128×64 tile at
+// ((x+y)*64, (y-x)*32-16). Clip the sum and difference independently,
+// then traverse visible rows in the same x-major order as the full atlas.
+function drawGround(ctx,atlas,world,camera){
+ const {width,height}=ctx.canvas,rows=world.height/2;
+ const left=Math.ceil((camera.x-128)/64),right=Math.floor((camera.x+width)/64);
+ const top=Math.ceil((camera.y-48)/32),bottom=Math.floor((camera.y+height+16)/32);
+ const first=Math.max(0,Math.ceil((left-bottom)/2));
+ const last=Math.min(world.width/2-1,Math.floor((right-top)/2));
+ for(let x=first;x<=last;x++){
+  const start=Math.max(0,left-x,top+x),end=Math.min(rows-1,right-x,bottom+x);
+  for(let y=start;y<=end;y++){
+   const tile=world.ground[x*rows+y];
+   ctx.drawImage(atlas,tile%16*128,Math.floor(tile/16)*64,128,64,
+    Math.round((x+y)*64-camera.x),Math.round((y-x)*32-16-camera.y),128,64);
+  }
+ }
+}
+root.MapObjectRenderer={validateWorld,draw,drawGround};
 })(window);

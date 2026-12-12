@@ -916,11 +916,7 @@ function render(){
  window.minimapUI?.paint({data,ground,liveMode,ready:live?.ready,epoch:live?.epoch,generation:live?.generation,world:liveWorld,player:sim?.player,pets:sim?.pets});
  if(followCamera){camera.x=sim.player.pos.x-canvas.width/2;camera.y=sim.player.pos.y-canvas.height/2}
  ctx.imageSmoothingEnabled=false;ctx.fillStyle='#263331';ctx.fillRect(0,0,canvas.width,canvas.height);
- // Native 0x44f205: tile top-left = ((tx+ty)*64, (ty-tx)*32-16).
- for(let x=0;x<data.width/2;x++)for(let y=0;y<data.height/2;y++){
-  const wx=(x+y)*64,wy=(y-x)*32-16;if(!visible(wx,wy,128,64))continue;
-  const t=data.ground[x*(data.height/2)+y];ctx.drawImage(ground,t%16*128,Math.floor(t/16)*64,128,64,Math.round(wx-camera.x),Math.round(wy-camera.y),128,64);
- }
+ window.MapObjectRenderer.drawGround(ctx,ground,data,camera);
  const layers=[[],[],[]];
  for(const o of data.objects){if(!o.visible)continue;const t=data.textures[o.texture];if(!visible(o.x+t.dx,o.y+t.dy,t.w,t.h))continue;layers[o.category].push(o)}
  layers[2].sort((a,b)=>a.y-b.y||a.id-b.id);

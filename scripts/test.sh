@@ -25,6 +25,7 @@ node tests/js/test_character_selection_transport.js
 node tests/js/test_character_selection_review.js
 node tests/js/test_avatar.js
 node tests/js/test_map_object_renderer.js
+node tests/js/test_visible_ground.js
 node tests/js/test_inventory_ui.js
 node tests/js/test_stat_item_ui.js
 node tests/js/test_delayed_consumable_ui.js
