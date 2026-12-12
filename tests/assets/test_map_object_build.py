@@ -4,6 +4,7 @@ Run with explicit LRMM_CLIENT_ROOT and LRMM_CONFIG pointing to a missing path.
 Outputs intentionally stay in this checkout's ignored var/t286 for Chrome checks.
 """
 import _paths
+from _map_catalog import REGISTERED_MAPS
 import contextlib
 import hashlib
 import io
@@ -23,7 +24,7 @@ EXPECTED={
 
 class MapObjectBuildTest(unittest.TestCase):
  def test_ordinary_four_maps_unchanged(self):
-  self.assertEqual(set(MAPS),set(EXPECTED) | {'002', '003', '006', '014', '017', '023', '025', '059', '063', '113', '114'})
+  self.assertEqual(set(MAPS), REGISTERED_MAPS)
   for mid,(world_hash,atlas_hash) in EXPECTED.items():
    with self.subTest(map=mid),contextlib.redirect_stdout(io.StringIO()):build(mid,output_dir=OUT/'current')
    folder=OUT/'current' if mid=='057' else OUT/'current/maps'/mid
@@ -40,6 +41,6 @@ class MapObjectBuildTest(unittest.TestCase):
      seen.add(t['source']);self.assertNotIn('sx',t);self.assertNotIn('sy',t)
      if t['source']=='ob902.an':self.assertEqual((t['w'],t['h'],t['sparse_frame']['pixels']),(0,0,[]))
   self.assertEqual(seen,{'ob881.an','ob900.an','ob901.an','ob902.an'})
-  self.assertEqual(set(MAPS),set(EXPECTED) | {'002', '003', '006', '014', '017', '023', '025', '059', '063', '113', '114'})
+  self.assertEqual(set(MAPS), REGISTERED_MAPS)
 
 if __name__=='__main__':unittest.main()

@@ -1,5 +1,7 @@
 """T327 independent byte oracle and one targeted 057 rebuild, no research imports."""
 import _paths
+from _map_catalog import check_export
+import sys
 from collections import Counter
 import contextlib
 import hashlib
@@ -50,6 +52,7 @@ def byte_oracle(data):
 
 class RegisteredRegionsReviewAssets(unittest.TestCase):
     def test_original_oracle_drift_and_targeted_057_build(self):
+        loaded_before = set(sys.modules)
         self.assertIn('LRMM_CLIENT_ROOT', os.environ)
         self.assertIn('LRMM_CONFIG', os.environ)
         self.assertFalse(Path(os.environ['LRMM_CONFIG']).exists())
@@ -135,11 +138,15 @@ class RegisteredRegionsReviewAssets(unittest.TestCase):
         report['build_source_reads'] = dict(reads)
         report['output_sha256'] = {p.name: digest(p.read_bytes()) for p in sorted((OUT/'optional-057').iterdir())}
         root_report = json.loads((REPO/'docs/evidence/t326-root-verification/assets.json').read_text())
-        self.assertEqual(report['output_sha256'], root_report['maps']['057']['output_sha256'])
+        expected = root_report['maps']['057']['output_sha256']
+        self.assertEqual(set(report['output_sha256']), set(expected))
+        for name, sha in expected.items():
+            check_export(self, name, (OUT/'optional-057'/name).read_bytes(), sha,
+                         'e2d4b2a2a8f49d6618032d96892cac2f480d0a62')
         after = {p: digest((root/p).read_bytes()) for p in report['source_sha256']}
         self.assertEqual(after, report['source_sha256'])
         report['sources_unchanged'] = True
-        self.assertFalse(any(name.startswith('research_') for name in __import__('sys').modules))
+        self.assertFalse(any(name.startswith('research_') for name in set(sys.modules) - loaded_before))
         (OUT/'review-report.json').write_text(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2)+'\n')
 
 

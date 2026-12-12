@@ -1,5 +1,6 @@
 """T604 original gate cells, resource197 source guards and old byte preservation."""
 import _paths
+from _map_catalog import check_export
 import contextlib
 import io
 import json
@@ -61,8 +62,12 @@ class Quest2RouteAssetsTest(unittest.TestCase):
         for name,digest in self.evidence['unchanged_shared_outputs'].items():
             self.assertEqual(sha((self.actor_out/name).read_bytes()),digest)
         for name,digest in self.evidence['output_sha256'].items():
-            root=self.out if name.startswith('maps/') else self.actor_out
-            self.assertEqual(sha((root/name).read_bytes()),digest,name)
+            if name.startswith('maps/'):
+                check_export(self, name, (self.out/name).read_bytes(), digest,
+                             '99048f23cf19191583ebeb90f5aa6055babd0590',
+                             archived='LRMM_ROUTE_EXPORT_ROOT' in os.environ)
+            else:
+                self.assertEqual(sha((self.actor_out/name).read_bytes()), digest, name)
 
     def test_all_original_exit_cells_and_arrival_regions(self):
         for key,expected in self.evidence['gates'].items():

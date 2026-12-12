@@ -231,6 +231,13 @@ class StunAssetsTests(unittest.TestCase):
             'build_character_creation_preview': ['build_character_creation_preview'],
             'build_character_name_policy': ['build_policy'], 'stage_evidence': ['stage'],
             'build_map_bgm_assets': ['build'],
+            'build_panel_icons': ['build', 'install'],
+            'build_native_hud': ['build', 'install'],
+            'build_native_entry': ['build', 'install'],
+            'build_field_audio': ['build'],
+            'build_minimap_assets': ['build'],
+            'build_quest_journal': ['build'],
+            'build_drop_notice_assets': ['build'],
             'build_counter_assets': ['build_counter_assets'],
             'build_owner_shield_assets': ['build'],
             'build_world_map_assets': ['build'],
@@ -255,6 +262,9 @@ class StunAssetsTests(unittest.TestCase):
         with mock.patch.dict(sys.modules, modules), mock.patch.object(builder, 'ROOT', project):
             runpy.run_path(str(ROOT / 'tools/build_preview.py'), run_name='__main__')
         self.assertIn('build_fireball_assets', calls)
+        for module in ('build_panel_icons', 'build_native_hud', 'build_native_entry'):
+            self.assertEqual(calls.count(module), 2, module)
+        self.assertEqual(calls.count('build_field_audio'), 1)
         for name in FILES:
             self.assertEqual((web / 'stun' / name).read_bytes(), (self.output / name).read_bytes())
         self.assertFalse((project / 'assets-manifest.json').exists(), 'preview does not generate root cache index')

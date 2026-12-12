@@ -1,5 +1,6 @@
 """T322 original-source rebuild; explicit source root, isolated var/t322 outputs."""
 import _paths
+from _map_catalog import REGISTERED_MAPS
 import base64
 import contextlib
 import copy
@@ -96,7 +97,7 @@ class MapRegionAssetsTest(unittest.TestCase):
         self.assertEqual(report['unparsed_tail_bytes'],0)
         self.assertEqual(json.loads((old/'world-validation.json').read_text())['unparsed_tail_bytes'],412)
         for p,digest in metadata['source_sha256'].items():self.assertEqual(report['source_sha256'][p],digest)
-        self.assertEqual(set(MAPS),set(EXPECTED) | {'002', '003', '006', '014', '017', '023', '025', '059', '063', '113', '114'})
+        self.assertEqual(set(MAPS), REGISTERED_MAPS)
         self.report['preview']=dict(objects=180,regions=41,static_label=0,
             flags_sha256=region.sha(flags),attr16_sha256=region.sha(attrs),
             output_sha256={p.name:region.sha(p.read_bytes()) for p in sorted(folder.iterdir()) if p.is_file()})
@@ -112,7 +113,7 @@ class MapRegionAssetsTest(unittest.TestCase):
             self.assertEqual(observed['world.json'],world_hash)
             self.assertEqual(observed['objects-atlas.png'],atlas_hash)
             self.report['registered'][mid]=observed
-        self.assertEqual(set(MAPS),set(EXPECTED) | {'002', '003', '006', '014', '017', '023', '025', '059', '063', '113', '114'})
+        self.assertEqual(set(MAPS), REGISTERED_MAPS)
 
 
 if __name__=='__main__':unittest.main()
