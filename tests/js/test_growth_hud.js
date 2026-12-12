@@ -8,7 +8,7 @@ const context={window:{},performance:{now:()=>0},setTimeout,clearTimeout,el,
  selfHeal:presentation,selfEvasion:presentation,counter:null,petHeal:null,petHealTarget:null,
  fireball:null,fireballTarget:null,lowFireball:null,effects:presentation,
  avatar:{select:async()=>{},reason:''},applyMapCollision:noop,render:noop,
- liveUI:noop,sim:null,liveWorld:null,live:null,
+ soundSettings:noop,liveUI:noop,sim:null,liveWorld:null,live:null,
  N:{gridToWorld:(x,y)=>({x,y}),Simulation:class{
   constructor(){this.player={};this.pets=[]}plan(){}move(){}
  }}};

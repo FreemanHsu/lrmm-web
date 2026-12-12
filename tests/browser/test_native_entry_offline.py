@@ -37,6 +37,7 @@ def run_checks(page):
     for w, h in SIZES:
         page.set_viewport_size(dict(width=w, height=h))
         page.evaluate("document.getElementById('network-status').textContent='连接失败，未取得服务器列表。请核对本地网关连接后再试。'")
+        assert page.locator('#field-tools').is_hidden()
         assert accessible('#character-login,#live-connect,#live-refresh,#entry-show-map,#network-status')
         page.evaluate("""()=>{
             const notice=document.getElementById('login-progress');

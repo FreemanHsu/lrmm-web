@@ -17,7 +17,7 @@
   mask-image:linear-gradient(90deg,transparent calc(50% - 66.67dvh),#000 calc(50% - 63dvh),
                               #000 calc(50% + 63dvh),transparent calc(50% + 66.67dvh));
  }
- main:not(.in-world):not(:has(#entry-show-map:checked,#debug-tools[open])) #play-tools .native-menu { visibility:hidden }
+ main:not(.in-world):not(:has(#entry-show-map:checked,#debug-tools[open])) #play-tools :is(.native-menu,#field-tools) { visibility:hidden }
  main:not(.in-world)>#entry {
   --paper:#d2c6ad; position:absolute; top:max(28px,calc(50dvh - 183px)); right:6vw; width:334px;
   padding:80px 22px 28px; background:linear-gradient(transparent 70px,var(--paper) 70px);
