@@ -121,7 +121,7 @@
  });
  // NPC selection exposes the existing explicit dialogue button. A repaint of
  // an already visible dialog must not reopen a folded parent.
- for(const [child,parent] of [['npc-dialog','npc-panel'],['starter-reward-preview','starter-reward-panel']]){
+ for(const [child,parent] of [['npc-dialog','npc-panel'],['starter-reward-preview','starter-reward-panel'],['quest-action-preview','quest-panel']]){
   let hidden=$(child).hidden;
   new MutationObserver(()=>{
    const next=$(child).hidden;
@@ -129,7 +129,10 @@
     $('npc-routes').open=next;
     if(!next)$('npc-panel').scrollTop=0;
    }
-   if(hidden&&!next)show(parent,true);
+   if(hidden&&!next){
+    show(parent,true);
+    if(child==='quest-action-preview')$(parent).scrollTop=0;
+   }
    hidden=next;
   }).observe($(child),{attributes:true,attributeFilter:['hidden']});
  }

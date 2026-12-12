@@ -384,8 +384,12 @@ class QuestActionUI {
   }else
   this.$('details').textContent=c?`${c.action==='accept'?'领取':'提交'}任务${p.quest}「${p.title}」。${p.quest===1||c.action==='accept'?this.beadText(p.quest===2):this.leafText()} ${p.quest===2?(c.action==='accept'?'领取会消耗三颗珠子各一颗。寻找恢复之叶后返回神树。':'提交成功会消耗一片恢复之叶；缺少时由服务器决定拒绝。'):(c.action==='accept'?'前往马吉利塔北部，从天使蜜蜂、刺球和尖甲虫处寻找三颗珠子，再返回德比处提交。':'提交后由服务器检查任务条件；缺少物品时仍可提交查看德比的回复。')} 确认后提交一次，实际任务状态与资产以服务器为准。`:'';
   this.$('confirm').disabled=!c||!!gate;this.$('cancel').disabled=!c;
-  this.$('status').textContent=[this.operationText(),this.goddessText(),this.guildText(),this.questText(),this.note,gate].filter(Boolean).join(' ');
+  const status=[this.operationText(),this.goddessText(),this.guildText(),this.questText(),this.note,gate].filter(Boolean).join(' ');
+  if(this.$('status').textContent!==status)this.$('status').textContent=status;
   root.paintQuestRoutes?.(this.objectives(),this.busy);
+  const synced=this.v.live.ready&&this.bound()&&!this.invalid&&
+   this.world.quests_snapshot_complete===true&&quests(this.world.quests);
+  root.paintQuestJournal?.(synced?this.world:null,this.busy);
   this.handoff?.paint();this.guidance?.paint();
  }
 

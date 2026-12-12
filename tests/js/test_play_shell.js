@@ -54,8 +54,10 @@ assert.equal(dragOpen,1);assert.equal(dragClose,1,'bag close invalidates only it
 $('shop-purchase-status').textContent='正在等待服务器确认';$('shop-catalog').hidden=false;
 button('shop-panel').events.click();close('shop-panel').events.click();
 assert.equal($('shop-purchase-status').textContent,'正在等待服务器确认');assert.equal($('shop-catalog').hidden,false);
-for(const [child,parent] of [['npc-dialog','npc-panel'],['starter-reward-preview','starter-reward-panel']]){
+for(const [child,parent] of [['npc-dialog','npc-panel'],['starter-reward-preview','starter-reward-panel'],['quest-action-preview','quest-panel']]){
+ $(parent).scrollTop=240;
  $(child).hidden=false;mutate(child);assert.equal($(parent).hidden,false);
+ if(child==='quest-action-preview')assert.equal($(parent).scrollTop,0);
  close(parent).events.click();mutate(child);assert.equal($(parent).hidden,true,'ordinary repaint must not reopen a folded panel');
  $(child).hidden=true;mutate(child);$(child).hidden=false;mutate(child);assert.equal($(parent).hidden,false,'new preview/dialog stays reachable');
  close(parent).events.click();

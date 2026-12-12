@@ -1,0 +1,67 @@
+/* Read-only log. Only server rows populate the list. The client catalog is a
+   label lookup, never evidence of eligibility, rewards, or a state change. */
+(function(root){
+ 'use strict';
+ const kinds={1:'进行中',2:'已完成'};
+ const priority=state=>state===1?0:state===2?1:2;
+ function entries(log,catalog){
+  return Object.entries(log).map(([id,state])=>{
+   const entry=catalog?.[id];
+   return {id,state,status:kinds[state]||'状态待核对',
+    category:['世界','一般'][entry?.group]||'其他',
+    title:entry?.name||'未收录任务',sheet:entry?.sheet===true};
+  }).sort((a,b)=>priority(a.state)-priority(b.state)||Number(a.id)-Number(b.id));
+ }
+ function caption(id){
+  if(['104','105','106'].includes(id))return '图示 1000 GP 在本服未启用。请保留取得的圣物。';
+  if(id==='139')return '按背包里的莱皮恩的皮计数。交付会消耗 10 张。';
+  return '原版任务说明 · 奖励以服务器实际发放为准';
+ }
+ function mount(panel){
+  const list=panel.querySelector('.journal-list'),sheet=panel.querySelector('figure');
+  let selected=null,session=null,signature=null;
+  function choose(row){
+   selected=row.id;
+   for(const node of list.children)node.setAttribute('aria-pressed',String(node.dataset.quest===selected));
+   const note=document.createElement('figcaption');
+   if(!row.sheet){
+    note.textContent=row.title+' · 暂无对应的原版任务页。';
+    sheet.replaceChildren(note);return;
+   }
+   const image=document.createElement('img');
+   image.alt=row.title+' · 原版任务页';
+   image.width=305;image.height=252;image.loading='lazy';
+   image.onerror=()=>{if(image.parentNode===sheet)image.replaceWith('原版任务页未载入。')};
+   image.src='quest-journal/'+row.id+'.png';
+   note.textContent=caption(row.id);
+   sheet.replaceChildren(image,note);
+  }
+  return (world,busy)=>{
+   const log=world?.quests;
+   const next=log?JSON.stringify(log):null;
+   const hidden=!!busy||!log||next==='{}';
+   if(panel.hidden!==hidden)panel.hidden=hidden;
+   if(session===world&&signature===next)return;
+   if(session!==world)selected=null;
+   session=world;signature=next;
+   list.replaceChildren();sheet.replaceChildren();
+   const rows=log?entries(log,root.QUEST_CATALOG):[];
+   if(!rows.length){selected=null;return}
+   for(const row of rows){
+    const button=document.createElement('button'),meta=document.createElement('span');
+    button.type='button';button.dataset.quest=row.id;
+    meta.textContent=row.status+' · '+row.category+' #'+row.id;
+    button.append(meta,row.title);
+    button.onclick=()=>{if(button.parentNode===list)choose(row)};
+    list.append(button);
+   }
+   const choice=rows.find(row=>row.id===selected)||rows[0];
+   choose(choice);
+   const current=list.querySelector('[aria-pressed=true]');
+   list.scrollTop=Math.max(0,current.offsetTop-list.offsetTop);
+  };
+ }
+ if(typeof module==='object'&&module.exports)module.exports={entries,caption};
+ const panel=root.document?.getElementById('quest-journal');
+ if(panel)root.paintQuestJournal=mount(panel);
+})(typeof window!=='undefined'?window:globalThis);

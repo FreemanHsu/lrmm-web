@@ -35,6 +35,8 @@ if __name__ == '__main__':
     build_world_map(CLIENT, OUT/'world-map')
     from build_minimap_assets import build as build_minimap
     build_minimap(CLIENT)
+    from build_quest_journal import build as build_quest_journal
+    build_quest_journal(CLIENT)
     from build_drop_notice_assets import build as build_drop_notice
     build_drop_notice(CLIENT, OUT/'drop-notice')
     from build_map_bgm_assets import build as build_map_bgm

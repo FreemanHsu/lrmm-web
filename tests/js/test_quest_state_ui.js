@@ -32,3 +32,16 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
  assert.equal(posts,0);
  console.log('Quest/nickname: absolute server projection, complete barrier, strict epoch/stream, malformed isolation, no requests or reward claims passed');
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+{
+ const {entries,caption}=require('../../web/quest-journal.js');
+ const catalog={1:{group:0,name:'开端',sheet:true},104:{group:1,name:'同名',sheet:true},105:{group:1,name:'同名'},106:{group:1,name:'未接'}};
+ const rows=entries({1:2,104:1,105:1,65535:255,0:0},catalog);
+ assert.deepEqual(rows.map(r=>r.id),['104','105','1','0','65535']);
+ assert.deepEqual(rows.map(r=>r.status),['进行中','进行中','已完成','状态待核对','状态待核对']);
+ assert.deepEqual(rows.map(r=>r.category),['一般','一般','世界','其他','其他']);
+ assert.deepEqual(rows.map(r=>r.sheet),[true,false,true,false,false]);
+ assert.equal(rows.at(-1).title,'未收录任务');
+ assert.match(caption('106'),/1000 GP 在本服未启用/);
+ assert.match(caption('139'),/消耗 10 张/);
+}

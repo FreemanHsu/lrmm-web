@@ -40,6 +40,7 @@ web/*
 
 !web/npc-ui.js
 !web/quest-guild-hunt.js
+!web/quest-journal.js
 
 !web/skill-catalog.js
 !web/skill-ui.js

@@ -136,6 +136,20 @@ def check(page, results, baseline):
     tracker = page.locator('#tracked-quest')
     assert tracker.inner_text() == '祝福项链 0/1 · 莱皮恩的皮 0/10'
     tracker.click()
+    journal = page.locator('#quest-journal')
+    sheet = journal.locator('img')
+    assert journal.locator('button').count() == 3
+    assert '进行中 · 一般 #104' in journal.locator('button').first.inner_text()
+    assert '1000 GP 在本服未启用' in journal.locator('figcaption').inner_text()
+    for ident in (104, 138, 139):
+        button = journal.locator(f'button[data-quest="{ident}"]')
+        button.click()
+        assert button.get_attribute('aria-pressed') == 'true'
+        assert sheet.get_attribute('src') == f'quest-journal/{ident}.png'
+        assert sheet.evaluate('async el=>{await el.decode();return el.naturalWidth===305&&el.naturalHeight===252}')
+    assert '已完成' in journal.locator('button[data-quest="138"]').inner_text()
+    assert '消耗 10 张' in journal.locator('figcaption').inner_text()
+    assert sheet.evaluate('el=>el.getBoundingClientRect().bottom<=el.closest(".play-panel").getBoundingClientRect().bottom')
     page.screenshot(path=OUT/'objectives.png')
     page.locator('#quest-routes button').first.click()
     assert page.locator('#daily-destination').input_value() == 'flying-pig'
@@ -162,6 +176,7 @@ def check(page, results, baseline):
     assert tracker.inner_text().startswith('祝福项链 1/1')
     tracker.click()
     assert '埃克特' in page.locator('#quest-routes button').first.inner_text()
+    assert sheet.get_attribute('src') == 'quest-journal/139.png'
     page.locator('[data-panel-close="quest-panel"]').click()
     page.evaluate("""()=>{
       const w=questActionUI.world;
@@ -170,6 +185,7 @@ def check(page, results, baseline):
       questActionUI.paint();
     }""")
     assert tracker.is_hidden()
+    assert journal.is_hidden() and not journal.locator('button,img').count()
     results.setdefault('tracking', []).append('bag count, quest route selection, no walk, incomplete snapshot')
     page.keyboard.press('u')
     bag=page.locator('#bag-panel')

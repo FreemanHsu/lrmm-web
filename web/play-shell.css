@@ -283,3 +283,17 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
 #npc-options button{width:100%;text-align:left;line-height:1.6;overflow-wrap:anywhere}
 #npc-options button:enabled:is(:focus-visible,:hover){background:#275749;outline:1px solid #9cdc8a;outline-offset:-2px}
 @media(max-width:520px){#npc-speaker{flex-basis:70px}#npc-figure{display:none}}
+
+/* Q: native 305 x 252 sheet beside the current server log. */
+#quest-journal:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 305px;gap:12px;margin:9px 0}
+#quest-journal .journal-list{display:flex;flex-direction:column;gap:4px;max-height:282px;overflow:auto;overscroll-behavior:contain}
+#quest-journal button{padding:6px 9px;line-height:1.4;text-align:left;overflow-wrap:anywhere;white-space:normal}
+#quest-journal button span{display:block;font-size:12px;color:#accec9}
+#quest-journal button[aria-pressed=true]{background:#453b2c;color:#ffeaad;border-color:#ebca8c}
+#quest-journal button[aria-pressed=true] span{color:#f0cc8a}
+#quest-journal figure{margin:0;color:#f3d999;font-size:13px;line-height:1.5}
+#quest-journal img{display:block;max-width:100%;height:auto;margin:0 auto 5px}
+@media(max-width:580px){
+ #quest-journal:not([hidden]){grid-template-columns:1fr}
+ #quest-journal .journal-list{max-height:136px}
+}

@@ -1,0 +1,60 @@
+"""Read the original QuestLog directory and the seven supported 1707 task sheets."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT/'tools'), str(ROOT/'gateway')]
+from build_panel_icons import png, rgba, require
+from protocol import crypt, TABLE
+from research_core_icons import an_frames
+
+SHEETS = (1, 2, 104, 105, 106, 138, 139)
+# QuestLog.sct followed by the selected quNNNN.an files in SHEETS order.
+SOURCE = '05cc566c2c5c3e713c46cf92561c6648b5b4d2e17e2753123ceb9844ab98f7e2'
+
+
+def assets(client):
+    data = Path(client)/'data'
+    paths = [data/'script/QuestLog.sct', *(data/f'interface/qu{i:04d}.an' for i in SHEETS)]
+    require(all(p.is_file() and not p.is_symlink() for p in paths), 'Missing original quest resources')
+    raw, *frames = (p.read_bytes() for p in paths)
+    require(hashlib.sha256(raw+b''.join(frames)).hexdigest() == SOURCE, 'Quest resources changed')
+    entries = {}
+    for row in crypt(raw, 123, TABLE[500]).decode('gb18030').splitlines():
+        key, category, name = row.split('\t')
+        require(key == str(int(key)) and key not in entries and category in ('0','1') and name,
+                'Invalid quest directory row')
+        entries[key] = dict(group=int(category), name=name)
+    require(len(entries) == 228, 'Incomplete quest directory')
+    files = {}
+    for key, blob in zip(SHEETS, frames):
+        frame, = an_frames(blob)
+        require((frame['x'], frame['y']) == (-152, -126), 'Unexpected quest sheet origin')
+        entries[str(key)]['sheet'] = True
+        files[f'{key}.png'] = png(rgba(frame, (305, 252)))
+    directory = json.dumps(entries, ensure_ascii=False, separators=(',', ':'))
+    files['catalog.js'] = ('window.QUEST_CATALOG='+directory+';\n').encode()
+    return files
+
+
+def build(client):
+    files = assets(client)
+    output = ROOT/'web/quest-journal'
+    require(output.resolve() == output and not output.is_relative_to(Path(client).resolve()),
+            'Unsafe quest cache directory')
+    output.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output) as tmp:
+        for name, data in files.items():
+            path = Path(tmp)/name
+            path.write_bytes(data)
+            path.replace(output/name)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--client-root', type=Path, required=True)
+    build(parser.parse_args().client_root)

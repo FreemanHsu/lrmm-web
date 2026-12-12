@@ -1332,6 +1332,38 @@
     "minimap/maps.js": {
       "bytes": 3325,
       "sha256": "d02109244ccbecdcccea20081c7915c7098202cc4418bdbfb57f98d0766c1c73"
+    },
+    "quest-journal/1.png": {
+      "bytes": 36017,
+      "sha256": "f1dec01c4f61f3c6e5fcecc079c2319d53c88f7a990c919a500fb2bb02a7687e"
+    },
+    "quest-journal/104.png": {
+      "bytes": 33507,
+      "sha256": "0c65d1960f832bc8e7a1b56928e9a74606f518b5d8551544d6ded9df624226e6"
+    },
+    "quest-journal/105.png": {
+      "bytes": 31164,
+      "sha256": "0688523b6d931422d1c2044e4b7d450d0f7bcc5f66d253f63d4e7dfc7a970cc4"
+    },
+    "quest-journal/106.png": {
+      "bytes": 33496,
+      "sha256": "7c5ca0e462805dfb9e0799cbf153fefa30c1165c9650dc3f6ed88dec33f033b5"
+    },
+    "quest-journal/138.png": {
+      "bytes": 31988,
+      "sha256": "d07bfce28eed2e0ca6b4914088123bf16fcc20a85d4cdc5fc2d7ef89ed594fd2"
+    },
+    "quest-journal/139.png": {
+      "bytes": 34146,
+      "sha256": "4c7febdbc18f8145698c557b094f0dce1f0f9c5260dae05036fded1d1131b873"
+    },
+    "quest-journal/2.png": {
+      "bytes": 32429,
+      "sha256": "7ac9e4d3dd04f2b9373cc7514272e46631d391969ccdb4cacb610c6d52627718"
+    },
+    "quest-journal/catalog.js": {
+      "bytes": 15391,
+      "sha256": "9c5d1f8f193974106d420558e506f3b3f9431173fe0db1b43257fdb65305abb4"
     }
   },
   "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate. T956 adds fixed owner9lv1 dual ef090/091, type0 action3 and WAV97; target action2/species audio and Windows parity remain partial. T958 adds owner10lv1 ef060 plus local cosmetic CRT-mod3 ef061/062/063 and two WAV98 creation requests; original RNG seed sequence and Windows mixer remain unverified."

@@ -1,0 +1,37 @@
+"""Rebuild the QuestLog directory and supported sheets in memory."""
+from collections import Counter
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import sys
+import unittest
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'tools'))
+import build_quest_journal as journal
+
+CLIENT = Path(os.environ.get('LRMM_CLIENT_ROOT', ROOT/'client-data'))
+
+
+@unittest.skipUnless((CLIENT/'data').is_dir(), 'Set LRMM_CLIENT_ROOT for original quests')
+class JournalTest(unittest.TestCase):
+    def test_quest_catalog_and_seven_sheets(self):
+        files = journal.assets(CLIENT)
+        records = json.loads((ROOT/'assets-manifest.json').read_text())['files']
+        for name, raw in files.items():
+            self.assertEqual(records['quest-journal/'+name], dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest()))
+        catalog = json.loads(files.pop('catalog.js').decode().removeprefix('window.QUEST_CATALOG=').removesuffix(';\n'))
+        self.assertEqual(Counter(r['group'] for r in catalog.values()), {0:113, 1:115})
+        self.assertEqual(len(set(r['name'] for r in catalog.values())), 170)
+        self.assertEqual(catalog['139']['name'], '勇士工会任务第2阶段')
+        ids = {key for key,row in catalog.items() if row.get('sheet')}
+        self.assertEqual(ids, set('1 2 104 105 106 138 139'.split()))
+        self.assertEqual(set(files), {key+'.png' for key in ids})
+        for raw in files.values():
+            with Image.open(io.BytesIO(raw)) as im:
+                self.assertEqual(im.size, (305,252))
+                self.assertEqual(im.mode, 'RGBA')
+                im.verify()

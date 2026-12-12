@@ -143,7 +143,7 @@ def scenarios(page, out, report, api):
     def check(expression):
         page.evaluate('()=>__t606.check(' + expression + ',' + json.dumps(expression) + ')')
     def panel(name):
-        if page.locator('#' + name).is_hidden():
+        if not page.locator('#' + name + '[data-front]').count():
             page.locator('[data-panel-target="' + name + '"]').click()
     def capture(name, full=False):
         panel('quest-panel')
@@ -172,9 +172,18 @@ def scenarios(page, out, report, api):
             page.wait_for_function('!npcUI.busy')
         page.evaluate('(c)=>__t606.menuEvent(c)', 101 if action == 'accept' else 32)
     def preview(choice):
+        # Leave the log behind the NPC window and scrolled away from confirmation.
+        panel('quest-panel')
+        page.locator('#quest-panel').evaluate('p=>p.scrollTop=p.scrollHeight')
         panel('npc-panel')
         page.locator(f'#npc-options [data-choice="{choice}"]').click()
+        assert page.locator('#quest-panel[data-front]').count() == 1
         assert page.locator('#quest-action-preview').is_visible()
+        assert page.locator('#quest-journal').is_hidden()
+        assert page.locator('#quest-action-confirm').evaluate('''b=>{
+            const r=b.getBoundingClientRect();
+            return b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+        }''')
         assert page.locator('#quest-action-confirm').is_enabled()
     def send():
         expected = page.evaluate('structuredClone(questActionUI.draft.candidate)')
