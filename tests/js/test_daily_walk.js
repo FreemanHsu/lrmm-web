@@ -85,6 +85,31 @@ let schedulingGroups=0;async function scheduling(name,run){await run();schedulin
   x.ctx.window.DailyRoute.plan=()=>{throw Error('already arrived must not plan another segment')};
   await x.ctx.startDailyRoute();assert.equal(x.sends,0);assert.equal(x.talks,0);assert.match(x.node('daily-route-status').textContent,/已到补给点附近.*当前可见/);assert.equal(x.node('daily-route-start').textContent,'步行到补给点');
  });
+ await scheduling('synthesis preview and arrival show the same instructions without opening a service',async()=>{
+  const x=uiFixture(),route=x.ctx.window.DailyRoute;
+  route.edge=require('../../web/daily-route.js').edge;
+  route.plan=()=>({status:'at-service'});route.arrived=()=>true;
+  x.node('daily-destination').value='synthesis';x.ctx.paintDailyRoute();
+  assert.equal(x.node('daily-route-start').textContent,'步行到合成师');
+  assert.match(x.node('daily-route-next').textContent,/不会自动消耗宠物/);
+  x.ctx.previewDailyRoute();const preview=x.node('daily-route-status').textContent;
+  assert.match(preview,/合成师附近.*查询配方和费用/);
+  await x.ctx.startDailyRoute();assert.equal(x.node('daily-route-status').textContent,preview);
+  x.ctx.liveWorld.map='023';x.ctx.paintDailyRoute();
+  assert.equal(x.node('daily-route-start').disabled,true);
+  assert.match(x.node('daily-route-next').textContent,/合成师在马吉利塔/);
+  assert.equal(x.sends,0);assert.equal(x.talks,0);
+ });
+ await scheduling('chinchilla guidance switches from the current exit to the local landmark only on grassland',async()=>{
+  const x=uiFixture();x.ctx.window.DailyRoute.edge=require('../../web/daily-route.js').edge;
+  x.node('daily-destination').value='chinchilla';x.ctx.paintDailyRoute();
+  assert.equal(x.node('daily-route-start').textContent,'步行到本图出口');
+  assert.match(x.node('daily-route-next').textContent,/切图后/);
+  x.ctx.liveWorld.map='023';x.ctx.paintDailyRoute();
+  assert.equal(x.node('daily-route-start').textContent,'步行到练级点');
+  assert.match(x.node('daily-route-next').textContent,/西南侧.*龙猫/);
+  assert.equal(x.sends,0);assert.equal(x.talks,0);
+ });
  await scheduling('practice arrival requires current combat selection and never auto dispatches',async()=>{
   const x=uiFixture();x.ctx.window.DailyRoute.edge=()=>({from:'023',to:'023',kind:'practice'});x.ctx.window.DailyRoute.arrived=()=>true;
   x.ctx.window.DailyRoute.plan=()=>({status:'at-practice'});
