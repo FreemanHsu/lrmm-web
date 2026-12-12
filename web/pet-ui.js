@@ -46,7 +46,14 @@ class PetUI {
   this.destroyPocketDrag();
   const element=this.el('pet-pocket-grid'),panel=this.el('pets-panel');
   this.pocketDragOptions={...options,element,panel};
-  this.pocketHandlers={click:()=>this.paint(),dragstart:e=>this.startPocketDrag(e),dragover:e=>this.overPocketDrag(e),drop:e=>this.dropPocketDrag(e)};
+  this.pocketHandlers={
+   click:e=>{
+    this.paint();
+    if(e.detail===1)this.firstClick=this.careContext;
+   },
+   dblclick:e=>this.previewFirstFree(e),
+   dragstart:e=>this.startPocketDrag(e),dragover:e=>this.overPocketDrag(e),drop:e=>this.dropPocketDrag(e)
+  };
   this.coreGuide=document.createElement('p');this.coreGuide.id='pet-core-guide';
   this.el('pet-pocket-status').after?.(this.coreGuide);
   this.care=document.createElement('div');this.care.id='pet-care';
@@ -78,6 +85,14 @@ class PetUI {
   return node&&element?.contains(node)&&/^(?:[0-9]|1[0-9])$/.test(node.dataset.slot)?Number(node.dataset.slot):null;
  }
  isPocketDrag(e){return !!this.pocketDrag&&Array.from(e.dataTransfer?.types||[]).includes(POCKET_MIME)}
+ previewFirstFree(e){
+  const context=this.firstClick;this.firstClick=null;
+  if(e.button!==0||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey||!context||
+     context!==this.careContext||this.pocketDrag||!this.pocketDragAllowed())return;
+  const slot=this.pocketCell(e);
+  if(slot===null||window.gameplay.selectedPet!==`1:${slot}`)return;
+  context.previewFirst?.();
+ }
  startPocketDrag(e){
   const slot=this.pocketCell(e);if(slot===null)return false;
   this.closePocketDrag(false);
@@ -143,7 +158,7 @@ class PetUI {
   this.pocketDragOptions.onSummonPreview?.();return true;
  }
  closePocketDrag(repaint=true){
-  this.pocketDrag=null;const p=this.pocketPreview;this.pocketPreview=null;
+  this.firstClick=null;this.pocketDrag=null;const p=this.pocketPreview;this.pocketPreview=null;
   // Closing a preview never clears an already submitted flight or receipt.
   if(p&&this.selection?.dragGuard===p.guard&&!this.selection.request_id){
    this.selection=null;this.setMessage('预览已关闭，请重新选择宠物和目标槽。');
@@ -233,6 +248,8 @@ class PetUI {
    const note=document.createElement('span');note.textContent=reason;this.care.append(note);return;
   }
   const source=copy(p);
+  // Use the first click's pet and empty slot. Never retarget on a roster change.
+  context.previewFirst=()=>this.stageSummon(context,source,targets[0],key);
   for(const slot of targets){
    const button=document.createElement('button');
    button.type='button';button.textContent=`预览召唤到出战槽 ${slot+1}`;

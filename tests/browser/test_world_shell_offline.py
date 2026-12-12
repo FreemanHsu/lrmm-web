@@ -146,6 +146,26 @@ def check(page, results, baseline):
     core.click()
     detail=page.locator('#pet-detail').inner_text()
     assert '核心待复活' in detail and 'HP 5006' not in detail
+    pet = page.locator('#pet-pocket-grid button[data-slot="0"]')
+    confirm = page.locator('#pet-summon-confirm')
+    pet.dblclick()
+    assert confirm.is_disabled()  # full party
+    page.evaluate("""()=>{
+      window.removedPet=petUI.world.pets['0:1'];
+      delete petUI.world.pets['0:1'];petUI.paint();
+    }""")
+    core.dblclick()
+    assert confirm.is_disabled()
+    pet.dblclick()
+    assert page.locator('#pet-summon-source').input_value() == '0'
+    assert page.locator('#pet-summon-target').input_value() == '1'
+    assert confirm.is_enabled() and confirm.evaluate('el=>el===document.activeElement')
+    page.locator('#pet-summon-cancel').click()
+    assert confirm.is_disabled()
+    page.evaluate("""()=>{
+      petUI.world.pets['0:1']=window.removedPet;delete window.removedPet;petUI.paint();
+    }""")
+    results['pet_double_click']=['full','inactive','preview slot 2','cancel']
     page.locator('[data-panel-close="pets-panel"]').click()
     results['pet_vitals']=['stale bars cleared','current bars restored','inactive core with stored HP']
     assert page.locator('[data-item-icon]').count() == 2

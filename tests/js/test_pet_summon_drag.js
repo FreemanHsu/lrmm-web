@@ -54,6 +54,32 @@ const summonReceipt=(body,status='pending')=>({kind:'pet_summon',epoch:body.epoc
 const finish=async(f,promise,status='pending')=>{f.calls.at(-1).resolve(summonReceipt(f.calls.at(-1).body,status));await promise};
 let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS '+name)}
 (async()=>{
+ await check('double click stages only the first free slot and never retargets a changed pet or roster',async()=>{
+  const active=slot=>({storage:0,slot,generation:10+slot});
+  const click=(f,detail)=>{
+   f.grid.children[0].onclick();
+   f.grid.dispatch('click',f.gesture(0,undefined,{detail}));
+  };
+  const finishClick=(f,extra={})=>{
+   click(f,2);
+   f.grid.dispatch('dblclick',f.gesture(0,undefined,{button:0,...extra}));
+  };
+  const f=fixture();f.w.pets['0:0']=active(0);
+  click(f,1);assert.equal(f.pet.selection,null);finishClick(f);
+  assert.equal(f.summonPreviews.length,1);assert.equal(f.pet.selection.active,1);
+  assert.equal(f.calls.length,0);
+  f.w.pets['0:1']=active(1);await f.pet.submit();assert.equal(f.calls.length,0);
+  for(const change of [
+   g=>g.w.pets['1:0'].generation++,g=>g.w.pets['0:0']=active(0),
+   g=>g.live.epoch++,g=>g.setBlocked('pending'),g=>g.panel.hidden=true,
+   g=>g.w.pets['1:0'].variant=1,g=>g.pet.closePocketDrag(),
+  ]){
+   const g=fixture();click(g,1);change(g);finishClick(g);
+   assert.equal(g.summonPreviews.length,0);assert.equal(g.calls.length,0);
+  }
+  const h=fixture();click(h,1);finishClick(h,{shiftKey:true});
+  assert.equal(h.summonPreviews.length,0);
+ });
  await check('each static empty active slot stages existing summon, zero POST until exactly one confirmation',async()=>{
   for(const active of [0,1,2]){
    const f=fixture(),before=clone(f.w),nodes=f.summon.children.slice(),e=f.start();
