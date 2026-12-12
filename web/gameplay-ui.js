@@ -292,7 +292,7 @@ class GameplayUI {
    const now=performance.now();this.attacks.set(e.source,now);this.hits.push({...e,time:now});this.hits=this.hits.slice(-30);
    const line=`${this.actorName(e.source)} → ${this.actorName(e.target)}：${e.damage?'-'+e.damage:'未造成伤害'}`;this.log.push(line);this.log=this.log.slice(-8);
   }
-  if(!this.fighting.has(3))this.ownerHitDue=null;
+  if(!this.fighting?.has(3))this.ownerHitDue=null;
   this.paint();
  }
  actorName(key){const [kind,id]=key.split(':').map(Number);if(id===this.world?.player.entity_id&&kind<=3)return kind===3?'角色':`宠物 ${kind+1}`;const e=this.world?.entities[key];return e?this.name(e.resource):key}

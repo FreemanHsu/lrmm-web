@@ -10,6 +10,7 @@ const nodes=new Map(),observers=[];
 class Node {
  constructor(id,hidden=false){this.id=id;this.hidden=hidden;this.dataset={};this.attrs={};this.events={};this.textContent='';this.focusCount=0;this.scrollCount=0}
  addEventListener(name,fn){this.events[name]=fn}
+ click(){this.onclick?.()}
  setAttribute(name,value){this.attrs[name]=value}
  focus(){this.focusCount++}
  scrollIntoView(){this.scrollCount++}
@@ -88,7 +89,29 @@ for(const [letter,id] of [['u','bag-panel'],['t','pets-panel']]){
  assert.equal($('shop-purchase-status').textContent,'正在等待服务器确认');
  assert.equal(originalCalls,0);
 }
-const beforeUnknown=prevented;key({key:'q'});key({key:'i'});assert.equal($('minimap-panel').hidden,true);assert.equal(prevented,beforeUnknown);
+// Even when localStorage is unavailable, layout changes work for this page.
+const layout=$('change-window-keys');
+assert.equal(layout.checked,false);
+for(const alternate of [false,true,false]){
+ layout.checked=alternate;layout.events.change();
+ const inactive=prevented;
+ for(const letter of alternate?'ytu':'chs')key({key:letter});
+ assert.equal(prevented,inactive);
+ const letters=alternate?'chi':'ytu';
+ for(const [letter,id] of [[letters[0],'role-panel'],[letters[1],'pets-panel'],[letters[2],'bag-panel'],['n','minimap-panel'],['q','quest-panel']]){
+  assert.equal(button(id).attrs['aria-keyshortcuts'],letter.toUpperCase());
+  assert.match(button(id).textContent,new RegExp('（'+letter.toUpperCase()+'）'));
+  assert.equal($(id).hidden,true);
+  key({key:letter});assert.equal($(id).hidden,false);
+  key({key:letter});assert.equal($(id).hidden,true);
+ }
+ const shortcut=alternate?'s':'i',calls=originalCalls;
+ assert.equal($('skills-toggle').attrs['aria-keyshortcuts'],shortcut.toUpperCase());
+ for(const extra of [{defaultPrevented:true},{keyCode:229},{ctrlKey:true},{altKey:true},{metaKey:true},{repeat:true},{isComposing:true},{target:{isContentEditable:true}}])key({key:shortcut,...extra});
+ assert.equal(originalCalls,calls);
+ key({key:shortcut});assert.equal(originalCalls,calls+1);
+ assert.equal($('bag-panel').hidden,true);
+}
 // M controls the separate original world map; modal keys cannot trigger game panels.
 const beforeMap=prevented;
 key({key:'M'});assert.equal($('world-map-panel').open,true);assert.equal($('minimap-panel').hidden,true);
@@ -97,4 +120,4 @@ key({key:'m',repeat:true});assert.equal($('world-map-panel').open,true);
 key({key:'m'});assert.equal($('world-map-panel').open,false);assert.equal(prevented,beforeMap+2);
 key({key:'m'});$('world-map-panel').events.cancel({preventDefault(){}});assert.equal($('world-map-panel').open,false);
 assert.equal(mapOpens,3,'button and two M opens emit local pointer-release notification');
-console.log('Play shell: registered local panels, Y/U/T/M focus and modal guards, pending-state preservation, dialog/reward transitions, repeated NPC selection, skill visibility and original handlers passed; no game requests.');
+console.log('Play shell: both key layouts, M/N/Q, focus and modal guards, pending-state preservation, dialog/reward transitions, repeated NPC selection, skill visibility and original handlers passed; no game requests.');

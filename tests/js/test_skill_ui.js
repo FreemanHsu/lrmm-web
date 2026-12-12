@@ -27,8 +27,10 @@ const $=id=>document.getElementById(id);
  await c.event({id:++id,epoch:7,type:'vitals',actor_kind:3,index:11,value:432});assert.equal(world.player.stats[11],432);assert.equal($('skills-mp').textContent,'角色 MP 432');
  const key=patch=>{let prevented=false;handlers.keydown({key:'i',preventDefault(){prevented=true},target:{closest(){return null}},...patch});return prevented};
  assert.equal(key({}),true);assert.equal($('skills-panel').hidden,false);assert.equal($('skills-toggle')['aria-expanded'],'true');
- for(const patch of [{repeat:true},{ctrlKey:true},{altKey:true},{metaKey:true},{isComposing:true},{target:{closest(){return {}}}},{key:'x'}]){assert.equal(key(patch),false);assert.equal($('skills-panel').hidden,false)}
+ for(const patch of [{defaultPrevented:true},{keyCode:229},{repeat:true},{ctrlKey:true},{altKey:true},{metaKey:true},{isComposing:true},{target:{closest(){return {}}}},{key:'x'}]){assert.equal(key(patch),false);assert.equal($('skills-panel').hidden,false)}
  $('skills-toggle').onclick();assert.equal($('skills-panel').hidden,true);
+ $('skills-toggle').hasAttribute=name=>name==='aria-keyshortcuts';
+ assert.equal(key({}),false);assert.equal($('skills-panel').hidden,true,'shell handles I when present');
  await event({complete:false,skills:[],skill_points:null});assert.equal($('skills-list').children.length,0);assert.match($('skills-status').textContent,/等待/);
  await event({skills:[],skill_points:0});assert.match($('skills-status').textContent,/没有角色技能/);assert.match($('skills-points').textContent,/0/);
  panel.paint(null,false);assert.equal($('skills-list').children.length,0);assert.equal($('skills-mp').textContent,'角色 MP —');assert.equal(posts,0);

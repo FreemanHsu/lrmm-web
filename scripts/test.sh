@@ -67,6 +67,7 @@ node tests/js/test_player_growth_ui.js
 node tests/js/test_growth_hud.js
 node tests/js/test_gold_ui.js
 node tests/js/test_quest_state_ui.js
+node tests/js/test_quest_guild_hunt.js
 node tests/js/test_quest_action_ui.js
 node tests/js/test_quest_action_transport.js
 node tests/js/test_quest_handoff_ui.js
@@ -134,6 +135,7 @@ node tests/js/test_daily_practice_route.js
 node tests/js/test_daily_walk.js
 node tests/js/test_daily_collision_replan.js
 node tests/js/test_movement_unknown.js
+node tests/js/test_ground_reentry.js
 node tests/js/test_daily_drop_sale.js
 node tests/js/test_pet_growth_ui.js
 node tests/js/test_owner_pet_presentation.js

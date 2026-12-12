@@ -47,5 +47,7 @@ class CombatLoopReceipts(unittest.TestCase):
         cast = Fireball('replay', dict(key='4:176', resource=197, entry_generation=7),
                         15, 0, profile=profile(1))
         self.assertNotIn('damage', parsed)
-        self.assertEqual(cast.observe_alarm(parsed, 1), 'unconfirmed')
+        self.assertEqual(cast.observe_alarm(parsed, 1), 'rejected')
+        self.assertEqual(cast.public()['raw_result'], 0)
+        self.assertNotIn('damage', cast.public())
         self.assertFalse(cast.public()['mp_observed'])

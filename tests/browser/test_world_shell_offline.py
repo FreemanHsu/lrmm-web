@@ -46,7 +46,51 @@ def seed(page):
     page.wait_for_load_state('networkidle')
 
 
+def check_keys(page):
+    settings = page.locator('#play-help > summary')
+    layout = page.locator('#change-window-keys')
+    panels = page.locator('#play-windows > .play-panel:visible')
+    assert not layout.is_checked()
+    for alternate in (False, True):
+        letters = 'chis' if alternate else 'ytui'
+        for char in ('ytu' if alternate else 'chs'):
+            page.keyboard.press(char)
+        assert not panels.count()
+        for char, panel in zip(letters + 'nqm', ('role', 'pets', 'bag', 'skills', 'minimap', 'quest', 'world-map')):
+            button = page.locator(f'button[aria-keyshortcuts="{char.upper()}"]')
+            assert button.get_attribute('aria-controls') == panel + '-panel'
+            assert button.inner_text().endswith('（' + char.upper() + '）')
+            page.keyboard.press(char)
+            assert page.locator('#' + panel + '-panel').is_visible(), (char, panel)
+            if char == 'm':
+                for blocked in letters + 'nq':
+                    page.keyboard.press(blocked)
+                assert page.locator('#world-map-panel:modal').count() == 1
+            assert panels.count() == 1, (char, panels.evaluate_all('ps=>ps.map(p=>p.id)'))
+            page.keyboard.press(char)
+            assert not panels.count(), char
+        page.locator('#bgm-volume').focus()
+        for char in letters + 'nqm':
+            page.keyboard.press(char)
+        assert not panels.count()
+        settings.click()
+        layout.set_checked(not alternate)
+        page.keyboard.press('i')
+        assert not panels.count()
+        assert ('背包 I' if not alternate else '技能 I') in page.locator('#window-keys-current').inner_text()
+        if not alternate:
+            page.screenshot(path=OUT/'alternate-keys.png')
+        page.keyboard.press('Escape')
+        assert layout.is_hidden() and settings.evaluate('el=>document.activeElement===el')
+        assert not page.evaluate('__offlineForbidden')
+        page.reload(wait_until='networkidle')
+        page.wait_for_function('!!window.worldPreview && !!window.gameplay')
+        assert layout.is_checked() == (not alternate)
+
+
 def check(page, results, baseline):
+    if not baseline:
+        check_keys(page)
     seed(page)
     for width, height in VIEWPORTS:
         page.set_viewport_size(dict(width=width, height=height))
@@ -110,12 +154,12 @@ def check(page, results, baseline):
     page.keyboard.press('Escape')
     assert page.locator('#skills-panel').is_hidden()
     page.locator('[data-panel-target="chat-panel"]').click()
-    page.locator('#chat-text').press_sequentially('itmyu')
-    assert page.locator('#chat-text').input_value()=='itmyu'
+    page.locator('#chat-text').press_sequentially('itmyunqchs')
+    assert page.locator('#chat-text').input_value()=='itmyunqchs'
     assert page.locator('#play-windows>.play-panel:visible').count()==1
     page.locator('[data-panel-close="chat-panel"]').click()
     page.locator('[data-panel-target="chat-panel"]').click()
-    assert page.locator('#chat-text').input_value()=='itmyu'
+    assert page.locator('#chat-text').input_value()=='itmyunqchs'
     page.keyboard.press('Escape')
     page.locator('#debug-tools>summary').click()
     assert page.locator('#movement-budget').is_visible()
@@ -180,7 +224,7 @@ def check(page, results, baseline):
     page.screenshot(path=OUT/'narrow-bag.png')
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.locator('[data-panel-close="bag-panel"]').click()
-    results['checks']=['4 desktop sizes','4 party members','10 F slots','target HP','original item sprites',
+    results['checks']=['2 exclusive key layouts + reload','M/N/Q','focus guards','4 desktop sizes','4 party members','10 F slots','target HP','original item sprites',
         'panel stacking and scrolling','M modal isolation','Esc and focus','retained chat draft',
         'pending shop status','diagnostics','minimap','resize after dragging','390px narrow window',
         'long recovery notices','Tab rotates original item sprites','pet portraits','skill jumps','unique IDs']
@@ -206,7 +250,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     results = {'baseline':args.baseline, 'synthetic':True, 'actual_server':False, 'screens':[], 'errors':[], 'blocked':[]}
     allowed = {'/' + str(path.relative_to(ROOT / 'web')):path for path in static_files()}
-    sources = [ROOT / 'web' / name for name in ('index.html', 'battle-hud.css', 'play-shell.js', 'play-shell.css')]
+    sources = [ROOT / 'web' / name for name in ('index.html', 'battle-hud.css', 'play-shell.js', 'play-shell.css', 'skill-ui.js')]
     sources.append(ROOT / 'tests/browser/test_world_shell_offline.py')
     results['source_sha256'] = {
         str(path.relative_to(ROOT)):hashlib.sha256(path.read_bytes()).hexdigest() for path in sources

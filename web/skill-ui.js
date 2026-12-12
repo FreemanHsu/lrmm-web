@@ -16,6 +16,9 @@ class SkillPanel {
   document.getElementById('skill-self-cancel').onclick=()=>{this.selected=false;this.note('已取消选择，未发送施放请求。');this.paint(this.world,this.ready,this.busy);this.onSelectionChange()};
   document.getElementById('skill-self-cast').onclick=()=>{if(this.selected&&!document.getElementById('skill-self-cast').disabled){this.selected=false;this.note('满HP施放仍会消耗MP；发送后不能撤销。');this.onCast()}};
   document.addEventListener('keydown',e=>{
+   // The shell binds the selected layout to the button, including I for bag.
+   // Keep the standalone panel's default only when no shell has claimed it.
+   if(this.toggle.hasAttribute?.('aria-keyshortcuts')||e.defaultPrevented||e.keyCode===229)return;
    if(e.key.toLowerCase()!=='i'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
    if(e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))return;
    e.preventDefault();this.open(this.panel.hidden);

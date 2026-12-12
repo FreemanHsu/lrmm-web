@@ -31,6 +31,10 @@ header>details>div{position:absolute;right:0;top:100%;border-radius:8px;border:1
 header>details h2{font-size:16px;margin:0}
 header>details p{margin:7px 0}
 #play-help>div{width:min(100%,480px)}
+.window-keys{padding:8px 10px;background:#14292d;border:1px solid var(--rim);border-radius:5px}
+.window-keys label{display:inline-flex;align-items:center;gap:4px;color:#ffe5ad;cursor:pointer}
+#window-keys-hint{font-size:12px;color:#b6d1c9;margin-inline-start:6px}
+#window-keys-current{margin-bottom:0;line-height:1.6}
 #play-tools{gap:4px;margin:0}
 #play-tools button{flex:1 0 auto;background:linear-gradient(#29484f,#1b323a);border-color:#466765;border-radius:5px}
 #play-tools button:nth-child(-n+5){color:#ffe5ad;border-color:#88775c}

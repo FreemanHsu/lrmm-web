@@ -61,7 +61,7 @@
  for(const button of document.querySelectorAll('[data-panel-close]')){
   button.addEventListener('click',()=>show(button.dataset.panelClose,false));
  }
- // SkillPanel owns both its I shortcut and the cancellation lifecycle.
+ // Use the existing skill button so SkillPanel retains its cancellation lifecycle.
  buttons.set(skills.id,$('skills-toggle'));
  $('skills-fold').addEventListener('click',()=>$('skills-toggle').click());
  let skillsHidden=skills.hidden;
@@ -75,10 +75,36 @@
   skillsHidden=next;
  }).observe(skills,{attributes:true,attributeFilter:['hidden']});
 
- // Original help shortcuts. Keep background keyboard commands out of the
- // native map modal without intercepting its Tab, Escape or button activation.
- const panelKeys=new Map([['y','role-panel'],['u','bag-panel'],['t','pets-panel'],['m','world-map-panel']]);
- const skip=e=>e.defaultPrevented||e.repeat||e.isComposing||e.keyCode===229||e.ctrlKey||e.altKey||e.metaKey||editable(e.target);
+ // The original setting replaces a layout. I belongs to exactly one window.
+ const layout=$('change-window-keys'),storageKey='lrmm.window-keys.v1',panelKeys=new Map();
+ const shortcuts=[
+  ['role-panel','角色','Y','C'],['pets-panel','宠物','T','H'],
+  ['bag-panel','背包','U','I'],['skills-panel','技能','I','S'],
+  ['world-map-panel','大地图','M'],['minimap-panel','小地图','N'],['quest-panel','任务','Q']
+ ];
+ function applyKeys(){
+  panelKeys.clear();
+  const labels=[];
+  for(const [id,name,normal,alternate=normal] of shortcuts){
+   const key=layout.checked?alternate:normal,button=buttons.get(id);
+   panelKeys.set(key.toLowerCase(),id);
+   button.textContent=name+'（'+key+'）';
+   button.setAttribute('aria-keyshortcuts',key);
+   labels.push(name+' '+key);
+  }
+  $('window-keys-current').textContent=labels.join('　');
+ }
+ try{layout.checked=window.localStorage.getItem(storageKey)==='1'}catch{layout.checked=false}
+ applyKeys();
+ layout.addEventListener('change',()=>{
+  applyKeys();
+  try{window.localStorage.setItem(storageKey,layout.checked?'1':'0')}
+  catch{$('window-keys-hint').textContent='浏览器未保存，本次页面有效'}
+ });
+ // Keep background commands out of the map modal without intercepting Tab,
+ // Escape or button activation. Also guard focused inputs on synthetic events.
+ const skip=e=>e.defaultPrevented||e.repeat||e.isComposing||e.keyCode===229||e.ctrlKey||e.altKey||e.metaKey||
+  (e.key!=='Escape'||e.target!==layout)&&(editable(e.target)||editable(document.activeElement));
  document.addEventListener('keydown',event=>{
   if(worldMap.open&&(String(event.key).toLowerCase()!=='m'||skip(event)))event.stopImmediatePropagation();
  },true);
@@ -89,7 +115,9 @@
   if(skip(event))return;
   const id=panelKeys.get(String(event.key).toLowerCase());
   if(!id||!buttons.has(id))return;
-  event.preventDefault();toggle(id);
+  event.preventDefault();
+  if(id===skills.id)buttons.get(id).click();
+  else toggle(id);
  });
  // NPC selection exposes the existing explicit dialogue button. A repaint of
  // an already visible dialog must not reopen a folded parent.
