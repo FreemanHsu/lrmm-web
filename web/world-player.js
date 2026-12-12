@@ -376,6 +376,10 @@ function liveEvent(e){
  window.starterRewardUI?.event(e);window.skillLearningUI?.event(e);
  if(e.type==='phase'){
   characterSelectionPhase=e.phase;
+  // Record only the invalidation caused by this map handoff. The movement
+  // token itself stays invalid and a manual cancellation is never adopted.
+  if(e.phase==='transitioning'&&typeof activeWalk!=='undefined'&&activeWalk?.token===travelGeneration)
+   activeWalk.exitToken=travelGeneration+1;
   const state=e.state||{phase:e.phase,epoch:e.epoch??live.epoch,character_selection:null};
   window.characterSelectionUI?.setState(state);window.characterCreationUI?.setState(state);
  }else if(e.type==='character_selection'){
@@ -564,7 +568,7 @@ function checkWalkView(){
  const message=document.hidden?walkHiddenMessage:gap===null||gap>WALK_FRAME_LIMIT_MS?walkFrameMessage(gap):null;
  if(message){cancelWalkForView(message);throw Error(message)}
 }
-async function walkBoundedDestination({chooseNext,arrived,onStep,onCancel,maxSegments=64,maxMs=600000,allowTransition=false,validatePlan=null,observeSegment=null,guard=()=>true}){
+async function walkBoundedDestination({chooseNext,arrived,onStep,onCancel,maxSegments=64,maxMs=600000,allowTransition=false,waitForExit=null,validatePlan=null,observeSegment=null,guard=()=>true}){
  const token=++travelGeneration,epoch=live.epoch,world=liveWorld,started=performance.now();
  const walk={token,onCancel,cancelled:null};activeWalk=walk;
  const visits=new Map();
@@ -580,7 +584,9 @@ async function walkBoundedDestination({chooseNext,arrived,onStep,onCancel,maxSeg
   check(true);if(arrived())return 'arrived';
   const position=JSON.stringify(sim.player.cell),seen=(visits.get(position)||0)+1;visits.set(position,seen);
   if(seen>=3)throw Error('路线重复经过同一位置，自动步行已停止；请重新规划或手动调整位置。');
-  const next=chooseNext();if(!next||next.status!=='ok')throw Error('暂无安全下一段；未发送移动，可重新规划或手动调整位置。');
+  const next=chooseNext();
+  if(next?.status==='at-exit'&&waitForExit)return await waitForExit(walk);
+  if(!next||next.status!=='ok')throw Error('暂无安全下一段；未发送移动，可重新规划或手动调整位置。');
   check();const plan=command(next.goal,next.options||{route:'native',maxSteps:8,maxNativeSteps:9},null,r=>{check();return !validatePlan||validatePlan(next,r)}),movement=activePartyMove;
   if(plan.status!=='ok')throw Error('本段路径或操作条件已变化，自动步行已停止。');
   const completion=observeSegment?.(next,movement);
@@ -589,7 +595,7 @@ async function walkBoundedDestination({chooseNext,arrived,onStep,onCancel,maxSeg
    await new Promise(r=>setTimeout(r,100));
    // A phase change also cancels local movement. Report the transition
    // without treating it as a player's stop or carrying a step across maps.
-   if(allowTransition&&changed()&&!walk.cancelled)return 'connection-changed';
+   if(allowTransition&&changed()&&!walk.cancelled)return waitForExit?await waitForExit(walk):'connection-changed';
    checkView();
    if(changed())throw Error('连接或地图已变化，自动步行停止');
    check();const progress=completion?completion():moveProgress(movement);
@@ -600,6 +606,10 @@ async function walkBoundedDestination({chooseNext,arrived,onStep,onCancel,maxSeg
  }
  checkView();
  if(arrived())return 'arrived';
+ if(waitForExit){
+  check(true);
+  if(chooseNext()?.status==='at-exit')return await waitForExit(walk);
+ }
  throw Error('本次导航已到步数上限，请核对位置后重新规划。');
  }finally{if(activeWalk===walk)activeWalk=null}
 }
@@ -608,24 +618,34 @@ async function travelToTeleporter(coast=false){
  try{
  requireRewardIdle();
  if(!live.ready||data.map!==(coast?'111':'057'))throw Error('请先进入出发地图');
- const goal=coast?{x:209,y:120}:{x:157,y:101};
+ const goal={x:209,y:120};
+ const path=coast?{
+  chooseNext:()=>({status:'ok',goal,options:{route:'astar',maxSteps:8,maxNativeSteps:9}}),
+  arrived:()=>N.same(sim.player.cell,goal)
+ }:checkedDailyPath(window.DailyRoute.edge('057','teleporter'));
  const token=travelGeneration+1,viewRevision=walkViewRevision;
- const result=await walkBoundedDestination({chooseNext:()=>({status:'ok',goal,options:{route:'astar',maxSteps:8,maxNativeSteps:9}}),arrived:()=>N.same(sim.player.cell,goal),maxSegments:150,allowTransition:coast,
+ const result=await walkBoundedDestination({...path,maxSegments:150,allowTransition:coast,
   onCancel:status,onStep:()=>status(coast?'正在步行到象牙海岸出口；点击地图可取消。':'正在步行到瞬移能手；点击地图可取消。')});
  if(id!==legacyTravelId||token!==travelGeneration||viewRevision!==walkViewRevision)throw Error('后续移动计划已取消；已发送的移动段仍由服务器完成，请核对位置后重新规划。');
  checkWalkView();
  if(coast){status(result==='arrived'?'已走入出口，等待服务器切图。':'连接或地图已变化，步行停止；请核对当前位置。');return}
+ if(!path.guard(true)||!path.arrived())throw Error('传送点附近状态已变化，请核对当前位置。');
  status('已到传送点，正在读取真实 NPC 对话。');await talkToTeleporter();
  }catch(error){status(error.message);throw error}
 }
-let dailyWalking=false,dailyWalkId=0,dailyPaintKey='';
+let dailyWalking=false,dailyWalkId=0,dailyPaintKey='',dailyMap=null;
 function dailyFrame(){return {live,world:liveWorld,data,nav,sim,collision:live.collision?.current}}
 function dailyEdge(){return window.DailyRoute?.edge(liveWorld?.map,el('daily-destination').value)}
 // Only a local landmark has an arrival prompt. Earlier maps share the same
 // destination but must still guide the player to the current map's exit.
 function dailyRouteText(edge){
  if(edge.kind==='supply'){
-  const npc={guild:'贝乐',eckert:'埃克特',ling:'凌柏林',lovid:'洛维德',tree:'神树','forest-guide':'卡勒尼'}[edge.destination];
+  if(edge.destination==='warehouse')return {
+   button:'步行到仓库',target:'仓库管理员附近',
+   hint:'到达后打开仓库，选择附近的仓库管理员。',
+   arrival:'已到仓库附近。若位置仍待确认，请先核对位置，再打开仓库。'
+  };
+  const npc={teleporter:'瞬移能手',guild:'贝乐',eckert:'埃克特',ling:'凌柏林',lovid:'洛维德',tree:'神树','forest-guide':'卡勒尼'}[edge.destination];
   if(npc)return {
    button:'步行到'+npc,target:npc+'附近',
    hint:'步行到'+npc+'附近，按当前任务进度查看可用对话。',
@@ -647,10 +667,10 @@ function dailyRouteText(edge){
    arrival:'已到补给点附近。请在商店面板选择当前可见的普通道具商人查看商品。'
   };
  }
- const hunt={'boxing-rabbit':'拳击兔','flying-pig':'飞天猪','flying-dragon':'飞天龙'}[edge.destination];
+ const hunt={'green-veg':'绿蔬','boxing-rabbit':'拳击兔','flying-pig':'飞天猪','flying-dragon':'飞天龙'}[edge.destination];
  if(hunt&&edge.kind==='practice')return {
   button:'步行到活动区',target:hunt+'活动区',
-  hint:'前往'+hunt+'出没的区域。怪物位置和掉落以现场为准。',
+  hint:'前往'+hunt+'活动区。怪物位置和掉落以现场为准。',
   arrival:'已到'+hunt+'活动区附近。请查看附近怪物，手动选择目标。'
  };
  if(edge.destination==='wetland'&&edge.kind==='practice')return {
@@ -681,6 +701,13 @@ function dailyRouteUnavailable(destination){
 function paintDailyRoute(){
  const edge=dailyEdge(),ready=live.ready&&!!edge,key=JSON.stringify([live.ready,liveWorld?.map,el('daily-destination').value,dailyWalking]);
  if(key===dailyPaintKey)return;dailyPaintKey=key;
+ if(live.ready&&liveWorld?.map){
+  if(dailyMap&&dailyMap!==liveWorld.map&&!dailyWalking){
+   el('daily-route-status').textContent='已切换地图。请按当前位置重新选择路线。';
+   el('travel-status').textContent='';
+  }
+  dailyMap=liveWorld.map;
+ }
  el('daily-route-start').disabled=!ready||dailyWalking;el('daily-route-preview').disabled=!ready||dailyWalking;el('daily-route-stop').disabled=!dailyWalking;el('daily-destination').disabled=dailyWalking;
  const route=edge&&dailyRouteText(edge);
  el('daily-route-start').textContent=route?.button||'步行到本图出口';
@@ -767,26 +794,84 @@ function dailyMovementObserver(checked,move){
   return N.partyMoveProgress(plan,[sim.player,...sim.pets]);
  };
 }
+// An exit is a one-way stop for this walk. Observe the existing snapshot
+// stream only, including transitions that start before the last movement tick.
+const DAILY_EXIT_WAIT_MS=3000;
+const dailyExitPending='已到出口，正在等待服务器切图。不会重复发送移动。';
+function dailyExitObserver(edge,id,guard){
+ if(edge.kind)return null;
+ const world=liveWorld,epoch=live.epoch,generation=live.generation,entry=live.collision?.current?.projection.entry_generation;
+ const name=world.player?.name,type=world.player?.type;
+ return async walk=>{
+  const end=performance.now()+DAILY_EXIT_WAIT_MS;
+  let shown=false;
+  while(true){
+   if(walk.cancelled)throw Error(walk.cancelled);
+   if(id!==dailyWalkId||travelGeneration!==(walk.exitToken??walk.token))throw Error('步行已停止，未继续导航。');
+   checkWalkView();
+   if(live.generation!==generation)return 'connection-changed';
+   if(live.ready&&live.epoch===epoch&&liveWorld===world){
+    requireRewardIdle();
+    if(!guard(true)||!window.DailyRoute.atExit(dailyFrame(),edge))
+     throw Error('出口位置或通行状态已变化，请核对当前位置。');
+   }else{
+    if(live.epoch!==epoch+1)return 'connection-changed';
+    if(live.ready){
+     const p=live.collision?.current?.projection,proof=liveWorld?.owner_motion_eligibility;
+     return liveWorld!==world&&liveWorld?.map===edge.to&&data.map===edge.to&&liveWorld.player?.name===name&&liveWorld.player?.type===type&&
+      live.entryGeneration===entry+1&&live.collision?.status==='active'&&p?.status==='active'&&p.map===edge.to&&p.epoch===live.epoch&&
+      p.entry_generation===live.entryGeneration&&proof?.epoch===live.epoch&&proof.entry_generation===live.entryGeneration&&
+      dailyIdle()&&!live.pending.size&&!live.movingPost?'entered-map':'connection-changed';
+    }
+    if(!['transitioning','online'].includes(characterSelectionPhase))return 'connection-changed';
+   }
+   if(!shown){
+    shown=true;
+    el('daily-route-status').textContent=dailyExitPending;
+    window.paintWalkWait?.(dailyExitPending);
+   }
+   if(performance.now()>=end)return 'waiting-map';
+   await new Promise(resolve=>setTimeout(resolve,100));
+  }
+ };
+}
 function previewDailyRoute(){
  travelGeneration++;const edge=dailyEdge();if(!edge||!dailyIdle()){el('daily-route-status').textContent=live.movementUncertain?live.movementRecoveryMessage():'请结束当前操作并等待结果，再查看路线。';return}
  const checked=window.DailyRoute.plan(dailyFrame(),edge);
+ if(checked.status==='at-exit'){
+  el('daily-route-status').textContent=window.DailyRoute.atExit(dailyFrame(),edge)?dailyExitPending:'出口位置尚未确认，请核对当前状态。';return
+ }
  if(checked.status==='at-service'||checked.status==='at-practice'){el('daily-route-status').textContent=dailyRouteText(edge).arrival;return}
  if(checked.status!=='ok'){el('daily-route-status').textContent='暂无安全下一段；未发送移动，可手动调整位置后重新规划。';return}
  const p=N.gridToWorld(checked.goal.x,checked.goal.y);camera={x:p.x-canvas.width/2,y:p.y-canvas.height/2};followCamera=false;marker={...checked.goal,valid:true};
  el('daily-route-status').textContent='已标出当前安全下一段。查看路线不会移动；点击步行才开始。';
 }
+function checkedDailyPath(edge){
+ return {
+  chooseNext:()=>window.DailyRoute.plan(dailyFrame(),edge),
+  arrived:()=>window.DailyRoute.arrived(dailyFrame(),edge),
+  guard:dailyRouteGuard(),observeSegment:dailyMovementObserver,
+  validatePlan:(checked,plan)=>window.DailyRoute.valid(dailyFrame(),checked,plan)
+ };
+}
 async function startDailyRoute(){
  if(dailyWalking)return;const edge=dailyEdge();if(!edge)return;if(!dailyIdle()){el('daily-route-status').textContent=live.movementUncertain?live.movementRecoveryMessage():'请结束当前操作并等待结果，再开始步行。';return}
- const id=++dailyWalkId,guard=dailyRouteGuard(),route=dailyRouteText(edge);dailyWalking=true;paintDailyRoute();followCamera=true;
+ const id=++dailyWalkId,path=checkedDailyPath(edge),route=dailyRouteText(edge);dailyWalking=true;paintDailyRoute();followCamera=true;
  try{
-  const result=await walkBoundedDestination({chooseNext:()=>window.DailyRoute.plan(dailyFrame(),edge),arrived:()=>window.DailyRoute.arrived(dailyFrame(),edge),allowTransition:true,
+  const result=await walkBoundedDestination({...path,allowTransition:true,
    onCancel:message=>{if(id===dailyWalkId)el('daily-route-status').textContent=message},
-   guard,observeSegment:dailyMovementObserver,
-   validatePlan:(checked,plan)=>window.DailyRoute.valid(dailyFrame(),checked,plan),
+   waitForExit:dailyExitObserver(edge,id,path.guard),
    onStep:step=>{el('daily-route-status').textContent=`正在前往${route.target}（第${step}段）。可停止后续导航。`;window.paintWalkStep?.(route.target,step)}});
-  if(id===dailyWalkId)el('daily-route-status').textContent=result==='connection-changed'?'地图或连接已变化。同步后请查看当前地图，按上方路线继续步行。':route.arrival;
+  if(id===dailyWalkId)el('daily-route-status').textContent=result==='entered-map'?`已进入${worlds[edge.to]?.label||edge.to}。本次步行结束，如需继续请再次选择步行。`:
+   result==='waiting-map'?'仍在等待服务器切图。请核对当前地图，不会自动续走或补发移动。':
+   result==='connection-changed'?'地图或连接已变化。同步后请查看当前地图，按上方路线继续步行。':route.arrival;
  }catch(error){if(id===dailyWalkId)el('daily-route-status').textContent=error.message}
- finally{if(id===dailyWalkId){dailyWalking=false;paintDailyRoute();window.finishWalk?.()}}
+ finally{
+  if(id===dailyWalkId){
+   if(live.ready&&liveWorld?.map)dailyMap=liveWorld.map;
+   dailyWalking=false;paintDailyRoute();window.finishWalk?.();
+  }
+ }
 }
 window.dailyRoutePaint=paintDailyRoute;
 el('daily-route-start').onclick=()=>startDailyRoute();

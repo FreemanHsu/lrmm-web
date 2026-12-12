@@ -133,6 +133,7 @@ node tests/js/test_combat_approach.js
 node tests/js/test_daily_route.js
 node tests/js/test_daily_practice_route.js
 node tests/js/test_daily_walk.js
+node tests/js/test_daily_gate_wait.js
 node tests/js/test_daily_collision_replan.js
 node tests/js/test_movement_unknown.js
 node tests/js/test_ground_reentry.js

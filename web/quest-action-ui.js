@@ -285,7 +285,7 @@ class QuestActionUI {
   if(!this.v.live.ready||!this.bound()||this.invalid||w.quests_snapshot_complete!==true||
      !quests(w.quests)||!inventory(w.inventory))return [];
   const q=w.quests,rows=[];
-  for(const [id,area,npc] of [[104,'flying-pig','eckert'],[105,'wetland','ling'],[106,'flying-dragon','lovid']]){
+  for(const [id,area,npc] of [[104,'flying-pig','eckert'],[105,'green-veg','ling'],[106,'flying-dragon','lovid']]){
    const p=questProfile(id);
    if(!p||q[id]!==1||id>104&&q[id-1]!==2)continue;
    const n=materialCount(w.inventory,p);

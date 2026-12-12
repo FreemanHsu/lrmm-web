@@ -19,7 +19,8 @@ function uiFixture(){
  x.talks=0;Object.assign(x.ctx.live,{generation:2,slots:[0],ownerRevision:1,ownerPets:{}});
  Object.assign(x.ctx.sim,{updates:[]});Object.assign(x.ctx.sim.player,{serverSlot:0,generation:0});
  Object.assign(x.ctx.liveWorld,{map:'057',player:{entity_id:22,type:0,name:'fixture'}});
- x.ctx.live.collision={status:'active',current:{projection:{status:'active',epoch:1,entry_generation:3,revision:0,map:'057'}}};x.ctx.window.DailyRoute={edge:()=>({from:'057',to:'003',destination:'003'}),itinerary:require('../../web/daily-route.js').itinerary,arrived:()=>false,plan:()=>({status:'ok',goal:{x:2,y:2}}),valid:()=>true};
+ x.ctx.live.collision={status:'active',current:{projection:{status:'active',epoch:1,entry_generation:3,revision:0,map:'057'}}};x.ctx.window.DailyRoute={edge:(map,id)=>id==='teleporter'?require('../../web/daily-route.js').edge(map,id):{from:'057',to:'003',destination:'003'},itinerary:require('../../web/daily-route.js').itinerary,
+  arrived:(f,e)=>e.destination==='teleporter'&&x.ctx.N.same(f.sim.player.cell,{x:157,y:101}),plan:()=>({status:'ok',goal:{x:2,y:2}}),valid:()=>true};
  vm.runInContext(source.slice(source.indexOf('async function travelToTeleporter('),source.indexOf("el('live-delay').onchange=")),x.ctx);
  return Object.assign(x,{node:el});
 }
@@ -119,11 +120,11 @@ let schedulingGroups=0;async function scheduling(name,run){await run();schedulin
   select.value='forest-guide';x.ctx.paintDailyRoute();
   assert(button.disabled);assert.match(hint.textContent,/无法直接步行/);
   for(const [map,id,text] of [
-   ['057','guild','贝乐'],['017','tree','神树'],['059','migrita-shop','杂货商人'],
-   ['111','bumai-shop','杂货商人'],['113','forest-guide','卡勒尼'],['014','wetland','湿地南侧']
+   ['057','guild','贝乐'],['057','warehouse','仓库'],['057','teleporter','瞬移能手'],['017','tree','神树'],['059','migrita-shop','杂货商人'],
+   ['111','bumai-shop','杂货商人'],['113','forest-guide','卡勒尼'],['014','wetland','湿地南侧'],['014','green-veg','绿蔬活动区']
   ]){
    x.ctx.liveWorld.map=x.ctx.data.map=x.ctx.live.collision.current.projection.map=map;select.value=id;
-   route.arrived=()=>true;route.plan=()=>({status:id==='wetland'?'at-practice':'at-service'});
+   route.arrived=()=>true;route.plan=()=>({status:map==='014'?'at-practice':'at-service'});
    x.ctx.paintDailyRoute();assert(!button.disabled);assert(hint.textContent.includes(text));
    x.ctx.previewDailyRoute();assert(x.node('daily-route-status').textContent.includes(text));
    await x.ctx.startDailyRoute();assert(x.node('daily-route-status').textContent.includes(text));
@@ -150,6 +151,24 @@ let schedulingGroups=0;async function scheduling(name,run){await run();schedulin
   const current=x.ctx.startDailyRoute();assert.equal(x.sends,2);const text=x.node('daily-route-status').textContent;
   x.wake();await old;assert.deepEqual(hud.at(-1),['北部出口',1]);assert.equal(x.node('daily-route-status').textContent,text);assert.equal(x.node('daily-route-start').disabled,true);
   x.visibility(true);assert.match(x.node('daily-route-status').textContent,/页面已隐藏/);x.wake();await current;assert.equal(x.sends,2);
+ });
+ await scheduling('a map change outside a walk clears stale service guidance',async()=>{
+  const x=uiFixture();
+  x.ctx.paintDailyRoute();
+  x.node('daily-route-status').textContent='已到合成师附近。';
+  x.node('travel-status').textContent='已到传送点';
+  x.ctx.liveWorld.map=x.ctx.data.map='111';
+  x.ctx.paintDailyRoute();
+  assert.match(x.node('daily-route-status').textContent,/已切换地图/);
+  assert.equal(x.node('travel-status').textContent,'');
+  assert.equal(x.sends,0);assert.equal(x.talks,0);
+ });
+ await scheduling('teleporter arrival is rechecked before opening the menu',async()=>{
+  const x=uiFixture();x.ctx.sim.player.cell={x:157,y:101};
+  const read=x.ctx.travelToTeleporter();
+  x.ctx.live.ownerRevision++;
+  await assert.rejects(read,/状态已变化/);
+  assert.equal(x.talks,0);assert.equal(x.sends,0);
  });
  await scheduling('legacy travel cancels before NPC dialogue, including a hidden return after local arrival',async()=>{
   const x=uiFixture();x.progress='moving';const old=x.ctx.travelToTeleporter(),failed=assert.rejects(old,/页面已隐藏/);

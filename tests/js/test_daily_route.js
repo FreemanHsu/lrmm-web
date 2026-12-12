@@ -78,13 +78,14 @@ assert.equal(D.edge('014','023').attr,103);
 // Retain an occupied NPC footprint and the previous segment's reported C.
 // Crossing a gate ends a case: no synthesized cross-map arrival or dispatch.
 const walks=[
+ ['057','warehouse',96,108,72,82],['057','teleporter',88,112,159,101],
  ['057','guild',174,85,70,151],['017','tree',37,136,125,87],
  ['059','migrita-shop',73,229,212,101],['111','bumai-shop',128,110,175,120],
  ['113','forest-guide',121,226,63,41],['014','wetland',151,221,133,198],
  ['003','017',24,183],['017','003',195,30],['017','059',37,136],['059','017',29,65],
  ['059','023',73,229],['023','059',162,39],['023','014',30,172],['014','023',133,198],
  ['017','eckert',33,135,202,164],['017','flying-pig',202,160,181,90],
- ['014','ling',151,221,37,61],
+ ['014','ling',151,221,37,61],['014','green-veg',38,65,173,122],['014','ling',173,122,37,61],
  ['014','025',151,221],['025','boxing-rabbit',162,225,78,208],
  // Static NPC rows 5378 (217) and 2818 (60). Map 002 spawn layer 3 is
  // the flying dragon area, independent of any current monster position.

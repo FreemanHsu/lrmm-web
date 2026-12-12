@@ -58,6 +58,8 @@ for(const key of Object.keys(rows)){
 const landmarks=new Map([
  ['supply',     {map:'057',x:100,y:104,label:'道具商人',local:true}],
  ['synthesis',  {map:'057',x:119,y:108,label:'合成师',local:true}],
+ ['warehouse', {map:'057',x:72,y:82,label:'仓库管理员'}],
+ ['teleporter',{map:'057',x:159,y:101,label:'瞬移能手'}],
  ['guild',      {map:'057',x:70,y:151,label:'贝乐'}],
  ['eckert',    {map:'017',x:202,y:164,label:'埃克特'}],
  ['flying-pig',{map:'017',x:181,y:90,label:'飞天猪活动区',practice:true}],
@@ -69,6 +71,9 @@ const landmarks=new Map([
  // T950 observed several species nearby. The point lies within southern
  // XMP layer 1 (128..138,187..208) and never selects or promises a spawn.
  ['wetland',    {map:'014',x:133,y:198,label:'湿地练级点',practice:true}],
+ // T1800 observed green vegetables near the belt drop. The southern
+ // practice ground is a separate destination, not a reliable quest marker.
+ ['green-veg',  {map:'014',x:173,y:122,label:'绿蔬活动区',practice:true}],
  // Original mob 85 uses resource 101 on layer 1. The southern rectangle
  // is shared with other monsters. Check current visible targets on arrival.
  ['hells-shop', {map:'063',x:145,y:174,label:'杂货商人'}],
@@ -187,6 +192,20 @@ function practiceEnvelope(r){
  return reported.status==='ok'&&reported.path.length<=49&&reported.path.every(r.allowed);
 }
 const pointEnvelope=(r,e)=>e.kind==='practice'?practiceEnvelope(r):supplyEnvelope(r,e);
+function exitCell(r,e,p){
+ return inBox(p,e.bounds)&&r.metadata.getUint16(2*(p.x*256+p.y),true)===e.attr;
+}
+// Being on a gate is evidence for waiting only. Local landmarks retain
+// their own arrival contract and no gate observation can produce a command.
+function atExit(frame,e){
+ try{
+  if(!e||pointEdge(e))return false;
+  const r=read(frame,e);if(!r)return false;
+  const p=frame.sim.player.cell,m=r.members[0].motion;
+  return m.position_valid===true&&!m.position_requires_resync&&exitCell(r,e,p)&&
+   frame.nav.walkable(p)&&m.target[0]===p.x&&m.target[1]===p.y;
+ }catch(_){return false}
+}
 function arrived(frame,e){
  try{
   if(!e||!pointEdge(e))return false;
@@ -260,7 +279,7 @@ function plan(frame,e){
  try{
   const r=read(frame,e);if(!r)return {status:'unavailable',reason:'current-frame'};
   const {nav,sim}=frame,from=sim.player.cell;
-  const destination=p=>inBox(p,e.bounds)&&(pointEdge(e)?r.allowed(p)&&nav.walkable(p):r.metadata.getUint16(2*(p.x*256+p.y),true)===e.attr);
+  const destination=p=>pointEdge(e)?inBox(p,e.bounds)&&r.allowed(p)&&nav.walkable(p):exitCell(r,e,p);
   if(destination(from))return pointEdge(e)?(pointEnvelope(r,e)?
    (e.kind==='practice'?{status:'at-practice',edge:e}:{status:'at-service',edge:e,requiresFreshService:true}):
    {status:'unavailable',reason:e.kind==='practice'?'practice-motion-unconfirmed':'service-motion-unconfirmed',edge:e}):{status:'at-exit',edge:e};
@@ -339,6 +358,6 @@ function valid(frame,p,actualPlan){
   });
  }catch(_){return false}
 }
-const api=Object.freeze({edge,plan,valid,arrived,itinerary,markers});
+const api=Object.freeze({edge,plan,valid,arrived,atExit,itinerary,markers});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.DailyRoute=api;
 })(typeof window==='object'?window:globalThis);

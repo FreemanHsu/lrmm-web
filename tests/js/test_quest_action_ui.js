@@ -399,6 +399,9 @@ test('goddess progress follows the bag and server log only',()=>{
  assert.match(x.node('status').textContent,/第1阶段已完成.*第2阶段.*凌柏林（37，61）/);
  x.ui.world.quests['105']=1;x.ui.paint();
  assert.match(x.node('status').textContent,/女神的腰带 × 0.*绿蔬/);
+ assert.equal(x.ui.objectives()[0].destination,'green-veg');
+ x.ui.world.inventory.pocket['3']=item(3,179);
+ assert.equal(x.ui.objectives()[0].destination,'ling');
  x.ui.world.quests['105']=2;x.ui.paint();
  assert.match(x.node('status').textContent,/前两个阶段已完成.*第3阶段.*洛维德（134，121）/);
  x.ui.world.quests['106']=1;x.ui.world.drops={1:{item:180,count:1}};x.ui.paint();

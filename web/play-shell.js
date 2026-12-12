@@ -162,6 +162,12 @@
    details.textContent=target+' · 第 '+step+' 段';
    details.title='查看路线，停止导航只取消后续步行';
   };
+  window.paintWalkWait=message=>{
+   clearTimeout(timer);
+   walk.hidden=false;stop.hidden=false;dismiss.hidden=true;
+   details.textContent=message.split('。',1)[0]+' · 查看路线';
+   details.title=message;
+  };
   window.finishWalk=()=>{
    if(walk.hidden)return;
    stop.hidden=true;dismiss.hidden=false;
