@@ -33,6 +33,7 @@ function advance(old,next){return !old||(fixedEqual(old,next)&&(old.status==='pe
 class PetEquipmentUI{
  constructor(view){
   this.v=view;this.$=key=>document.getElementById('pet-equipment-'+key);this.serial=0;this.flight=null;this.request=null;this.unknown=false;this.operation=null;this.history=null;this.focus=null;this.receipts=new Map();this.confirming=false;this.clear();
+  this.updateHistory=root.EquipmentUI?.mountHistory?.(this.$('receipts'));
   this.$('source').onchange=()=>this.choose('source');this.$('target').onchange=()=>this.choose('target');
   this.$('confirm').onclick=()=>this.confirm();this.$('cancel').onclick=()=>this.cancel();
  }
@@ -52,24 +53,46 @@ class PetEquipmentUI{
   return '';
  }
  profile(){const p=this.profiles?.['3709'];return validProfile(p)?p:null}
- sourceReason(i){if(!this.profile())return '缺少可信穿装能力';return validItem(i)?'':'仅支持当前普通3709单件及正的实际时长'}
+ sourceReason(i){
+  if(!this.profile())return '当前未开放穿装';
+  if(i?.item!==3709||i.count!==1)return '需单件普通宠物装备';
+  if(!uint(i.duration,4294967295)||!i.duration)return '缺少有效时长';
+  return validItem(i)?'':'物品附加字段不受支持';
+ }
  targetReason(p){
-  if(!validPet(p))return '等待当前完整、存活的口袋宠物来源';
+  if(p?.hp===0)return '宠物已死亡，请先复活';
+  if(!validPet(p))return '等待完整的口袋宠物状态';
   const profile=this.profile();if(!profile)return '缺少可信穿装能力';
   if(p.level<profile.required_level)return `需要宠物等级 ${profile.required_level}`;
   if(!p.equipment_slots)return '尚未开放装备槽';
-  if(firstEmpty(p)<0)return '开放装备槽已满或时长未清空';
+  if(firstEmpty(p)<0)return p.equipment_items.slice(0,p.equipment_slots).every(Boolean)?'装备槽已满，请先单独脱下':'空槽时长尚未清零';
   return '';
  }
  candidate(source=this.source,target=this.target){
   if(!/^(?:[0-9]|[1-7][0-9])$/.test(source)||! /^(?:[0-9]|1[0-9])$/.test(target))return null;
   const i=this.world?.inventory?.pocket?.[source],p=this.world?.pets?.[`1:${target}`];
   if(this.sourceReason(i)||this.targetReason(p)||i.slot!==Number(source)||p.slot!==Number(target))return null;
-  return {item:i,pet:p,profile:this.profile(),equipment_slot:firstEmpty(p),player:this.world.player};
+  return {item:i,pet:p,profile:this.profile(),equipment_slot:firstEmpty(p),player:this.world.player,inventory:this.world.inventory};
  }
  choiceValid(c=this.choice){return !!c&&this.current(c)&&equal(c.data,this.candidate(c.source,c.target))}
+ previewSource(item){
+  if(this.gate()||!equal(this.world.inventory.pocket[item.slot],item))return false;
+  // A new hand-off from the bag must not silently retain an earlier pet.
+  this.target='';this.$('source').value=String(item.slot);this.choose('source');
+  return this.source===String(item.slot);
+ }
+ selected(kind){
+  return kind==='source'?this.world?.inventory?.pocket?.[this.source]:this.world?.pets?.['1:'+this.target];
+ }
+ selectionValid(){
+  return ['source','target'].every(kind=>!this[kind]||equal(this[kind+'Before'],this.selected(kind)));
+ }
  choose(kind){
+  if(!this.selectionValid()){
+   this.source='';this.target='';this.choice=null;this.note='所选装备或宠物已变化，请重新选择。';this.paint();return;
+  }
   this[kind]=this.$(kind).value;this.choice=null;this.note='';
+  this[kind+'Before']=copy(this.selected(kind)??null);
   if(!this.gate()){
    const data=this.candidate();if(data)this.choice={...this.context(),source:this.source,target:this.target,data:copy(data)};
   }
@@ -104,6 +127,7 @@ class PetEquipmentUI{
   const cap=state.pet_equipment_capabilities;
   this.profiles=exact(cap,['items'])&&obj(cap.items)&&Object.entries(cap.items).every(([key,p])=>key==='3709'&&validProfile(p))?copy(cap.items):{};
   if(newEntry){this.flight=null;this.request=null;this.unknown=false;this.operation=null;this.history=null;this.focus=null;this.receipts.clear()}
+  this.drawnCount=null;
   const rows=state.pet_equipment_operations;
   let own=false;
   if(Array.isArray(rows)&&rows.length<=256&&rows.every(r=>this.validOperation(r)&&r.prior_session!==true&&r.entry_generation===this.entry)&&new Set(rows.map(r=>r.request_id)).size===rows.length){
@@ -158,10 +182,11 @@ class PetEquipmentUI{
  itemName(item){return typeof this.v.itemName==='function'?String(this.v.itemName(item)):`物品 ${item}`}
  describe(op){
   const o=op.observations,progress=`背包物品 ${o.inventory?'已确认':'待确认'} → 宠物装备 ${o.equipment?'已确认':'待确认'} → 宠物属性 ${o.stats?'已同步':'待同步'}`;
-  return `口袋 ${op.pocket_slot} · 装备槽 ${op.equipment_slot} · ${this.itemName(op.expected_item.item)} · ${labels[op.status]} ${progress}`+(o.rejection?` 服务器提示 kind=${o.rejection.kind} code=${o.rejection.code}。`:'');
+  const changes=op.status==='confirmed'?root.EquipmentUI?.compareStats?.(op.expected_pet,o.stats,true):'';
+  return `${op.expected_pet.name}（口袋 ${op.pocket_slot}） · 装备槽 ${op.equipment_slot} · ${this.itemName(op.expected_item.item)} · ${labels[op.status]} ${progress} ${changes||''}`+(o.rejection?` 服务器提示 kind=${o.rejection.kind} code=${o.rejection.code}。`:'');
  }
  paint(){
-  if(this.choice&&!this.choiceValid()){this.choice=null;this.source='';this.target='';this.note='完整来源、角色或连接已变化，请重新选择。'}
+  if(!this.selectionValid()||this.choice&&!this.choiceValid()){this.choice=null;this.source='';this.target='';this.note='完整来源、角色或连接已变化，请重新选择。'}
   const option=(value,textContent,disabled=false)=>({value,textContent,disabled});
   const update=(node,...rows)=>{
    const signature=JSON.stringify(rows);
@@ -171,26 +196,43 @@ class PetEquipmentUI{
   };
   const sources=[],targets=[];
   for(let slot=0;slot<80;slot++){
-   const i=this.world?.inventory?.pocket?.[slot];if(!obj(i))continue;
+   const i=this.world?.inventory?.pocket?.[slot];if(!obj(i)||i.item!==3709)continue;
    const reason=i.slot===slot?this.sourceReason(i):'源槽位不一致';
    sources.push(option(String(slot),`背包 ${slot} · ${this.itemName(i.item)} × ${i.count} · 实际时长 ${i.duration}${reason?' · '+reason:''}`,!!reason));
   }
   for(let slot=0;slot<20;slot++){
    const p=this.world?.pets?.[`1:${slot}`];if(!obj(p))continue;
    const reason=p.slot===slot?this.targetReason(p):'宠物槽位不一致';
-   targets.push(option(String(slot),`口袋 ${slot} · ${String(p.name||'未命名宠物')}${reason?' · '+reason:' · 首空装备槽 '+firstEmpty(p)}`,!!reason));
+   const slots=uint(p.equipment_slots,3)?`开放 ${p.equipment_slots} 槽`:'槽位待同步';
+   targets.push(option(String(slot),`口袋 ${slot} · ${String(p.name||'未命名宠物')} · Lv.${uint(p.level,65535)?p.level:'?'} · ${slots} · ${reason||'首空装备槽 '+firstEmpty(p)}`,!!reason));
   }
-  const gate=this.gate();
-  update(this.$('source'),option('','请选择一件背包宠物装备…'),...sources);this.$('source').value=this.source;this.$('source').disabled=!!gate||!sources.length;
+  const gate=this.gate(),profile=this.profile();
+  for(const rows of [sources,targets])rows.sort((a,b)=>Number(a.disabled)-Number(b.disabled));
+  update(this.$('source'),option('',sources.length?'请选择一件背包宠物装备…':'背包中没有支持的宠物装备'),...sources);this.$('source').value=this.source;this.$('source').disabled=!!gate||!sources.length;
   update(this.$('target'),option('','请选择当前口袋宠物…'),...targets);this.$('target').value=this.target;this.$('target').disabled=!!gate||!targets.length;
   const c=this.choice;
-  this.$('preview').textContent=c?`背包 ${c.data.item.slot} · ${this.itemName(c.data.item.item)} × 1 · 实际时长 ${c.data.item.duration} → ${c.data.pet.name}（口袋 ${c.data.pet.slot}）首空装备槽 ${c.data.equipment_slot}。确认后等待背包、装备与宠物属性确认，不自动替换或脱下。`:'选择单件装备与口袋宠物，核对首空槽后确认一次。';
+  const selected=this.selected('target');
+  const conditions=profile?`${this.itemName(profile.item)} · 宠物需 ${profile.required_level} 级 · 存活的口袋宠物 · 仅穿入首个开放空槽`:'当前未开放宠物穿装。';
+  const target=validPet(selected)?`${selected.name} · Lv.${selected.level} · HP ${selected.hp}/${selected.max_hp} · MP ${selected.stats[11]}/${selected.stats[13]} · 已开放 ${selected.equipment_slots} 槽`:'';
+  let prompt='请选择单件装备和口袋宠物。';
+  if(this.source&&this.sourceReason(this.selected('source')))prompt=this.sourceReason(this.selected('source'));
+  else if(!sources.some(r=>!r.disabled))prompt='背包中没有可穿的单件装备。';
+  else if(!targets.some(r=>!r.disabled))prompt='没有符合条件的口袋宠物。请查看宠物列表中的原因，满槽时需先单独脱下。';
+  else if(this.source)prompt='请选择要穿上装备的口袋宠物。';
+  else if(this.target)prompt='请选择一件背包装备。';
+  const preview=c?`背包 ${c.data.item.slot} · ${this.itemName(c.data.item.item)} × 1 · 实际时长 ${c.data.item.duration} → ${c.data.pet.name}（口袋 ${c.data.pet.slot}）首空装备槽 ${c.data.equipment_slot}。不自动替换或脱下。`:prompt;
+  const text=[conditions,target,preview].filter(Boolean).join('\n');
+  if(this.$('preview').textContent!==text)this.$('preview').textContent=text;
   this.$('confirm').disabled=!!gate||!c;this.$('cancel').disabled=!c&&!this.source&&!this.target;
-  this.$('status').textContent=[this.operation?this.describe(this.operation):this.request?'已提交，等待本次请求的服务器收据；不会重发。':'',this.note,gate].filter(Boolean).join(' ');
+  const status=[this.operation?this.describe(this.operation):this.request?'已提交，等待本次请求的服务器收据；不会重发。':'',this.note,gate].filter(Boolean).join(' ');
+  if(this.$('status').textContent!==status)this.$('status').textContent=status;
+  if(this.drawnHistory===this.history&&this.drawnCount===this.receipts.size&&this.drawnReceipt===this.operation)return;
+  this.drawnHistory=this.history;this.drawnCount=this.receipts.size;this.drawnReceipt=this.operation;
   const receiptNodes=[];
   if(this.history){const n=document.createElement('div');n.textContent='上次历史（不确认本次操作）：'+this.describe(this.history);receiptNodes.push(n)}
   for(const op of this.receipts.values()){const n=document.createElement('div');n.textContent=`请求 ${op.request_id}：`+this.describe(op);receiptNodes.push(n)}
   this.$('receipts').replaceChildren(...receiptNodes);
+  this.updateHistory?.(receiptNodes.length);
  }
 }
 root.PetEquipmentUI=PetEquipmentUI;

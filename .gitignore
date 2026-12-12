@@ -19,6 +19,8 @@ web/*
 !web/gameplay-ui.js
 !web/battle-hud.js
 !web/battle-hud.css
+!web/equipment.css
+!web/pet-care.css
 !web/combat-approach.js
 !web/daily-route.js
 !web/inventory-transfer-ui.js

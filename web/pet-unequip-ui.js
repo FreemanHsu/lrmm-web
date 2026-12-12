@@ -38,7 +38,10 @@ function fixedEqual(a,b){return fixedKeys.every(k=>equal(a[k],b[k]))}
 function advance(old,next){return !old||(fixedEqual(old,next)&&(old.status==='pending'?observationKeys.every(k=>old.observations[k]===null||equal(old.observations[k],next.observations[k])):equal(old,next)))}
 class PetUnequipUI{
  constructor(view){
-  this.v=view;this.$=key=>document.getElementById('pet-unequip-'+key);this.serial=0;this.flight=null;this.request=null;this.unknown=false;this.operation=null;this.history=null;this.focus=null;this.receipts=new Map();this.confirming=false;this.clear();
+  this.v=view;this.$=key=>document.getElementById('pet-unequip-'+key);this.serial=0;this.flight=null;this.request=null;this.unknown=false;this.operation=null;this.history=null;this.focus=null;this.receipts=new Map();this.confirming=false;
+  this.slots=document.createElement('div');this.slots.className='gear-slots';
+  this.$('preview').before?.(this.slots);this.clear();
+  this.updateHistory=root.EquipmentUI?.mountHistory?.(this.$('receipts'));
   this.$('source').onchange=()=>this.choose();
   this.$('confirm').onclick=()=>this.confirm();this.$('cancel').onclick=()=>this.cancel();
  }
@@ -59,15 +62,16 @@ class PetUnequipUI{
  }
  profile(){const p=this.profiles?.['3709'];return validProfile(p)?p:null}
  sourceReason(p,slot){
-  if(!validPet(p))return '等待完整、存活的当前口袋宠物';
-  if(!this.profile())return '缺少可信脱下能力';
+  if(p?.hp===0)return '宠物已死亡，请先复活';
+  if(!validPet(p))return '等待完整的口袋宠物状态';
+  if(!this.profile())return '当前未开放脱下';
   if(slot>=p.equipment_slots)return '装备槽尚未开放';
   if(p.equipment_items[slot]===0&&p.equipment_durations[slot]===0)return '装备槽为空';
   if(p.equipment_items.some((item,i)=>(item===0)!==(p.equipment_durations[i]===0)))return '装备与实际时长不一致';
   if(p.equipment_items.some((item,i)=>i>=p.equipment_slots&&item!==0))return '未开放槽存在不一致的装备数据';
   if(p.equipment_items[slot]!==3709)return '仅支持当前可信3709';
   if(p.equipment_items.some((item,i)=>i<p.equipment_slots&&item!==0&&item!==3709))return '其它已装物品的依赖配置未知';
-  if(firstBag(this.world?.inventory)<0)return '等待完整背包或腾出一个空槽';
+  if(firstBag(this.world?.inventory)<0)return '请检查背包并腾出一个空槽';
   return '';
  }
  candidate(source=this.source){
@@ -115,6 +119,7 @@ class PetUnequipUI{
   const cap=state.pet_unequip_capabilities;
   this.profiles=exact(cap,['items'])&&obj(cap.items)&&Object.entries(cap.items).every(([key,p])=>key==='3709'&&validProfile(p))?copy(cap.items):{};
   if(newEntry){this.flight=null;this.request=null;this.unknown=false;this.operation=null;this.history=null;this.focus=null;this.receipts.clear()}
+  this.drawnCount=null;
   const rows=state.pet_unequip_operations;
   let own=false;
   if(Array.isArray(rows)&&rows.length<=256&&rows.every(r=>this.validOperation(r)&&r.prior_session!==true&&r.entry_generation===this.entry)&&new Set(rows.map(r=>r.request_id)).size===rows.length){
@@ -170,7 +175,33 @@ class PetUnequipUI{
  describe(op){
   const o=op.observations,progress=`返还物品 ${o.inventory?'已确认':'待确认'} → 属性更新 ${o.stats_before?'已确认':'待确认'} → 装备移除 ${o.removal?'已确认':'待确认'} → 最终属性同步 ${o.stats_after?'已确认':'待确认'}`;
   const i=o.inventory?.item,returned=i?` 实际返还：背包 ${i.slot} · ${this.itemName(i.item)}（${i.item}）× ${i.count} · 实际时长 ${i.duration} · 附加 ${i.option}/${i.option_level} · 协同 ${i.synergy}/${i.synergy_level}。`:'';
-  return `口袋 ${op.pocket_slot} · 装备槽 ${op.equipment_slot} · ${this.itemName(op.item)} · ${labels[op.status]} ${progress}${returned}`+(o.rejection?` 服务器提示 kind=${o.rejection.kind} code=${o.rejection.code}。`:'');
+  const changes=op.status==='confirmed'?root.EquipmentUI?.compareStats?.(op.expected_pet,o.stats_after,true):'';
+  return `${op.expected_pet.name}（口袋 ${op.pocket_slot}） · 装备槽 ${op.equipment_slot} · ${this.itemName(op.item)} · ${labels[op.status]} ${progress}${returned} ${changes||''}`+(o.rejection?` 服务器提示 kind=${o.rejection.kind} code=${o.rejection.code}。`:'');
+ }
+ paintSlots(rows,gate){
+  const signature=JSON.stringify([this.serial,rows,!!gate]);
+  if(this.slots.gearRows===signature)return;
+  this.slots.gearRows=signature;
+  this.slots.replaceChildren(...rows.map(row=>{
+   const node=document.createElement('div');node.className='gear-slot';
+   const name=document.createElement('strong');name.textContent=row.label;
+   const detail=document.createElement('span');detail.className='gear-attributes';detail.textContent=row.detail;
+   if(row.reason){
+    const reason=document.createElement('small');reason.className='gear-warning';reason.textContent=row.reason;
+    node.replaceChildren(name,detail,reason);
+   }else{
+    const preview=document.createElement('button');
+    preview.type='button';preview.className='gear-shortcut';preview.textContent='预览脱下';preview.disabled=!!gate;
+    preview.onclick=()=>{
+     if(this.slots.gearRows!==signature||this.gate())return;
+     const candidate=this.candidate(row.value);
+     if(!candidate||candidate.pet.generation!==row.generation||candidate.pet.equipment_durations[candidate.equipment_slot]!==row.duration)return;
+     this.$('source').value=row.value;this.choose();this.$('source').focus?.();
+    };
+    node.replaceChildren(name,detail,preview);
+   }
+   return node;
+  }));
  }
  paint(){
   if(this.choice&&!this.choiceValid()){this.choice=null;this.source='';this.note='完整来源、背包、角色或连接已变化，请重新选择。'}
@@ -181,24 +212,38 @@ class PetUnequipUI{
    node.replaceChildren(...rows.map(row=>Object.assign(document.createElement('option'),row)));
    node.gearRows=signature;
   };
-  const sources=[];
-  for(let slot=0;slot<20;slot++){
-   const p=this.world?.pets?.[`1:${slot}`];if(!obj(p))continue;
+  const sources=[],rows=[];
+  for(const storage of [1,0])for(let slot=0;slot<(storage?20:3);slot++){
+   const p=this.world?.pets?.[`${storage}:${slot}`];if(!obj(p))continue;
    for(let equip=0;equip<3;equip++){
-    const reason=p.slot===slot?this.sourceReason(p,equip):'宠物槽位不一致';
-    sources.push(option(`${slot}:${equip}`,`口袋 ${slot} · ${String(p.name||'未命名宠物')} · 装备槽 ${equip} · ${this.itemName(p.equipment_items?.[equip]??0)} · 实际时长 ${p.equipment_durations?.[equip]??'未知'}${reason?' · '+reason:''}`,!!reason));
+    const item=p.equipment_items?.[equip],duration=p.equipment_durations?.[equip];
+    if(!item&&!duration)continue;
+    const reason=!storage?'出战中，仅供查看':p.slot===slot?this.sourceReason(p,equip):'宠物槽位不一致';
+    const label=`${storage?'口袋 '+slot:'出战 '+(slot+1)} · ${String(p.name||'未命名宠物')} · 装备槽 ${equip}`;
+    const detail=`${item?this.itemName(item):'物品待同步'} · 实际时长 ${duration??'未知'}`;
+    const value=`${slot}:${equip}`;
+    rows.push({label,detail,reason,value,generation:p.generation,duration});
+    if(storage)sources.push(option(value,`${label} · ${detail}${reason?' · '+reason:''}`,!!reason));
    }
   }
   const gate=this.gate();
-  update(this.$('source'),option('','请选择当前口袋宠物已装物品…'),...sources);this.$('source').value=this.source;this.$('source').disabled=!!gate||!sources.length;
+  this.paintSlots(rows,gate);
+  sources.sort((a,b)=>Number(a.disabled)-Number(b.disabled));
+  if(!sources.length)sources.push(option('','当前口袋宠物没有已穿装备。',true));
+  update(this.$('source'),option('','请选择当前口袋宠物已装物品…'),...sources);this.$('source').value=this.source;this.$('source').disabled=!!gate||sources.every(row=>row.disabled);
   const c=this.choice;
-  this.$('preview').textContent=c?`${c.data.pet.name}（口袋 ${c.data.pet.slot}）装备槽 ${c.data.equipment_slot} · ${this.itemName(3709)} · 实际时长 ${c.data.pet.equipment_durations[c.data.equipment_slot]} → 服务器当前首空背包 ${c.data.expected_bag_slot}。返还物品的附加字段以服务器实际结果为准；确认后等待返还、属性更新、装备移除与最终属性同步。`:'选择已装物品，核对当前首空背包后确认一次；不预测返还附加字段。';
+  const preview=c?`${c.data.pet.name}（口袋 ${c.data.pet.slot}）装备槽 ${c.data.equipment_slot} · ${this.itemName(3709)} · 实际时长 ${c.data.pet.equipment_durations[c.data.equipment_slot]} → 服务器当前首空背包 ${c.data.expected_bag_slot}。返还物品的附加字段以服务器实际结果为准；确认后等待返还、属性更新、装备移除与最终属性同步。`:!rows.length?'当前没有已穿的宠物装备。':'更换装备时，请先确认脱下，等物品返还、装备移除和属性同步后，再单独选择新装备穿上。';
+  if(this.$('preview').textContent!==preview)this.$('preview').textContent=preview;
   this.$('confirm').disabled=!!gate||!c;this.$('cancel').disabled=!c&&!this.source;
-  this.$('status').textContent=[this.operation?this.describe(this.operation):this.request?'已提交，等待本次请求的服务器收据；不会重发。':'',this.note,gate].filter(Boolean).join(' ');
+  const status=[this.operation?this.describe(this.operation):this.request?'已提交，等待本次请求的服务器收据；不会重发。':'',this.note,gate].filter(Boolean).join(' ');
+  if(this.$('status').textContent!==status)this.$('status').textContent=status;
+  if(this.drawnHistory===this.history&&this.drawnCount===this.receipts.size&&this.drawnReceipt===this.operation)return;
+  this.drawnHistory=this.history;this.drawnCount=this.receipts.size;this.drawnReceipt=this.operation;
   const receiptNodes=[];
   if(this.history){const n=document.createElement('div');n.textContent='上次历史（不确认本次操作）：'+this.describe(this.history);receiptNodes.push(n)}
   for(const op of this.receipts.values()){const n=document.createElement('div');n.textContent=`请求 ${op.request_id}：`+this.describe(op);receiptNodes.push(n)}
   this.$('receipts').replaceChildren(...receiptNodes);
+  this.updateHistory?.(receiptNodes.length);
  }
 }
 root.PetUnequipUI=PetUnequipUI;

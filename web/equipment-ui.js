@@ -16,26 +16,106 @@ const profileKeys=['item','required_level','allowed_slots','ordinary','can_equip
 const operationKeys=['kind','request_id','epoch','actor','pocket_slot','equipment_slot','item'];
 const requestId=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(x);
 const labels={pending:'已提交，等待服务器装备资产与角色状态同步；发送后不能撤销。',confirmed:'服务器已确认装备资产与角色状态同步。',unconfirmed:'装备结果未确认，请同步当前连接核对；不会自动重发。',conflict:'装备结果冲突，请同步当前连接核对；不会自动重发。'};
-function validItem(i,max){return exact(i,itemKeys)&&integer(i.slot,max)&&integer(i.item,65535)&&i.item>0&&i.count===1&&i.duration===0&&['option','option_level','synergy','synergy_level'].every(k=>integer(i[k],255))}
+function validRow(i,max){
+ return exact(i,itemKeys)&&integer(i.slot,max)&&integer(i.item,65535)&&integer(i.count,65535)&&integer(i.duration,4294967295)&&['option','option_level','synergy','synergy_level'].every(k=>integer(i[k],255));
+}
+function validInventory(inv){
+ return exact(inv,['pocket','equipment'])&&['pocket','equipment'].every(group=>object(inv[group])&&Object.entries(inv[group]).every(([key,i])=>validRow(i,group==='pocket'?79:14)&&String(i.slot)===key));
+}
+function validItem(i,max){return validRow(i,max)&&i.item>0&&i.count===1&&i.duration===0}
 function validProfile(p,key){return exact(p,profileKeys)&&integer(p.item,65535)&&p.item>0&&String(p.item)===key&&integer(p.required_level,255)&&p.ordinary===true&&typeof p.can_equip_type==='boolean'&&Array.isArray(p.allowed_slots)&&p.allowed_slots.length>0&&p.allowed_slots.length<=10&&p.allowed_slots.every(s=>integer(s,10)&&s>0)&&new Set(p.allowed_slots).size===p.allowed_slots.length}
+// Compare only the two observed records. A change in the same window may
+// have other causes (e.g. recovery), so never present a predicted item bonus.
+function compareStats(before,after,pet=false){
+ const valid=v=>Array.isArray(v)&&v.length===14&&v.every(n=>integer(n,65535));
+ if(!valid(before?.stats)||!valid(after?.stats))return '';
+ const roles={1:'力量',2:'敏捷',3:'准确',4:'幸运'};
+ const names={10:'HP',11:'MP',12:'HP 上限',13:'MP 上限',...(pet?{}:roles)};
+ const changes=[];
+ before.stats.forEach((value,i)=>{
+  if(value!==after.stats[i])changes.push(`${names[i]||'属性['+i+']'} ${value} → ${after.stats[i]}`);
+ });
+ if(pet&&before.synergy!==after.synergy)changes.push(`协同 ${before.synergy} → ${after.synergy}`);
+ return changes.length?'同步前后变化（可能含其他影响）　'+changes.join(' · '):'同步前后属性数值相同。';
+}
+function mountHistory(receipts){
+ if(!receipts?.before)return null;
+ const details=document.createElement('details');
+ details.className='gear-history';details.hidden=true;
+ const summary=document.createElement('summary');
+ receipts.before(details);details.append(summary,receipts);
+ return count=>{
+  details.hidden=!count;
+  summary.textContent=`查看操作记录（${count}）`;
+ };
+}
+function jump(panel){
+ if(!panel)return;
+ panel.tabIndex=-1;
+ panel.focus?.({preventScroll:true});
+ panel.scrollIntoView?.({block:'start'});
+}
+function element(type,textContent,className){
+ return Object.assign(document.createElement(type),{textContent,className});
+}
+function button(label,click){
+ return Object.assign(element('button',label,'gear-shortcut'),{type:'button',onclick:click});
+}
 class EquipmentUI {
  constructor(view){
   this.v=view;this.$=id=>document.getElementById('equipment-'+id);this.serial=0;
-  this.flight=null;this.request=null;this.unknown=false;this.operation=null;this.previousOperation=null;this.superseded=new Set();this.refreshed=new Set();this.clear();
+  this.flight=null;this.request=null;this.unknown=false;this.operation=null;this.previousOperation=null;this.superseded=new Set();this.refreshed=new Set();this.mount();this.clear();
   this.$('source').onchange=()=>this.choose('equip');this.$('worn').onchange=()=>this.choose('unequip');
   this.$('confirm').onclick=()=>this.confirm();this.$('cancel').onclick=()=>this.cancel();
  }
- clear(){this.serial++;this.world=null;this.profiles={};this.choice=null;this.note='等待完整入图同步。';this.paint()}
+ mount(){
+  const status=document.getElementById('inventory-status');
+  if(status?.after){
+   const links=element('div','','gear-links');
+   this.bagPreview=button('',()=>this.previewSelected());
+   links.append(button('角色装备',()=>jump(this.$('panel'))),
+    button('宠物穿装',()=>jump(document.getElementById('pet-equipment-panel'))),
+    button('宠物脱下',()=>jump(document.getElementById('pet-unequip-panel'))),this.bagPreview);
+   status.after(links);
+  }
+  this.slots=element('div','','gear-slots');
+  this.$('preview').after?.(this.slots);
+ }
+ selected(){
+  const game=root.gameplay,selection=game?.inventorySelection,s=selection?.source_slot;
+  if(!this.world||game?.world!==this.world||game.inventoryDestination!=null||!integer(s,79))return null;
+  const item=this.world.inventory?.pocket?.[s];
+  if(item?.slot!==s||!equal(selection.expected,item))return null;
+  const owner=this.profile(item)?this:item.item===3709?root.petEquipmentUI:null;
+  if(!owner||owner.world!==this.world)return null;
+  return {owner,item};
+ }
+ previewSelected(){
+  const pick=this.selected();
+  if(!pick||pick.owner.gate()||!equal(this.bagPreview.expected,pick.item))return;
+  const {owner,item}=pick;
+  if(owner===this){this.$('source').value=String(item.slot);this.choose('equip')}
+  else if(!owner.previewSource(item))return;
+  jump(owner.$('panel'));
+ }
+ clear(){this.serial++;this.changes='';this.world=null;this.profiles={};this.choice=null;this.note='等待完整入图同步。';this.paint()}
  context(){return {serial:this.serial,epoch:this.v.live.epoch,stream:this.v.live.generation,world:this.world,map:this.world?.map,actor:this.world?.player?.entity_id}}
  current(c){return c.serial===this.serial&&c.epoch===this.v.live.epoch&&c.stream===this.v.live.generation&&c.world===this.world&&c.map===this.world?.map&&c.actor===this.world?.player?.entity_id}
  // Deliberately local: sibling shared locks may call this getter themselves.
  get busy(){return !!(this.flight||this.request||this.unknown||['pending','unconfirmed','conflict'].includes(this.operation?.status))}
- externalBusy(){const w=this.world;return !!((root.growthUI?.busy||root.skillAllocationUI?.busy||(root.selfEvasionUI?.busy||root.petHealUI?.busy||root.fireballUI?.busy||root.monsterStunUI?.busy)||root.skillLearningUI?.busy||root.questActionUI?.busy)||root.shopSaleUI?.busy||root.petReviveScrollUI?.busy||root.petReviveUI?.busy||root.petSynthesisUI?.busy||root.storageUI?.busy||root.starterRewardUI?.busy||root.petUI?.busy||root.gameplay?.busy||root.inventoryTransferUI?.locked?.()||root.shopUI?.locked?.()||root.npcUI?.busy||root.npcUI?.flow?.pending||root.npcUI?.flow?.uncertain||['inventory_operation','shop_operation','pet_operation'].some(k=>['pending','unconfirmed','conflict'].includes(w?.[k]?.status))||w?.skill_operation?.status==='pending'||this.v.live.pending?.size||w?.combat?.target||Object.keys(w?.pickup_pending||{}).length)}
- gate(){
+ externalBusy(ignoreOwn=false){
+  const w=this.world,shop=root.shopUI,transfer=root.inventoryTransferUI,npc=root.npcUI;
+  const others=[root.growthUI,root.skillAllocationUI,root.skillLearningUI,root.questActionUI,root.selfEvasionUI,root.petHealUI,root.ownerPetPositiveUI,root.ownerCleanseUI,root.ownerSnatcherUI,root.fireballUI,root.monsterStunUI,root.ownerWeakenUI,root.ownerBindUI,root.areaStunUI,root.areaHealUI,root.areaDamageUI,root.shopSaleUI,root.petReviveScrollUI,root.petReviveUI,root.petReviveAllUI,root.petSynthesisUI,root.storageUI,root.starterRewardUI,root.petUI,root.gameplay,root.petEquipmentUI,root.petUnequipUI,root.petStatItemUI,root.dyeItemUI,root.returnScrollUI,root.petTargetUI,root.petPositiveUI,root.equipmentEnchantUI,root.synergyUpgradeUI,root.heroRevivalUI];
+  // Aggregate shop/transfer locks include this UI once it reserves a request.
+  if(!ignoreOwn&&(transfer?.locked?.()||shop?.locked?.()))return true;
+  return others.some(ui=>ui?.busy)||!!(root.gameplay?.statItemBusy||transfer?.localBusy?.()||shop?.purchaseLocked?.()||shop?.openFlight||shop?.closeFlight||shop?.intent||shop?.uncertain||shop?.flow?.pending||shop?.flow?.uncertain||npc?.busy||npc?.flow?.pending||npc?.flow?.uncertain||
+   ['inventory_operation','shop_operation','pet_operation','skill_operation'].some(k=>!w?.[k]?.prior_session&&['pending','unconfirmed','conflict'].includes(w?.[k]?.status))||this.v.live.pending?.size||w?.combat?.target||Object.keys(w?.pickup_pending||{}).length);
+ }
+ gate(ignoreOwn=false){
   const w=this.world,p=w?.player;
-  if(!this.v.live.ready||!w||this.boundEpoch!==this.v.live.epoch||this.boundStream!==this.v.live.generation||this.boundMap!==w.map||this.boundActor!==p?.entity_id||!integer(p?.entity_id,65535)||!object(w.inventory?.pocket)||!object(w.inventory?.equipment)||w.pets_snapshot_complete!==true||w.skills_snapshot_complete!==true)return '等待完整入图同步。';
+  if(!this.v.live.ready||!w||this.boundEpoch!==this.v.live.epoch||this.boundStream!==this.v.live.generation||this.boundMap!==w.map||this.boundActor!==p?.entity_id||!integer(p?.entity_id,65535)||!validInventory(w.inventory)||w.pets_snapshot_complete!==true||w.skills_snapshot_complete!==true)return '等待完整入图同步。';
   if(!integer(p.hp,65535)||!integer(p.max_hp,65535)||p.hp===0||p.hp>p.max_hp||p.status===1)return '角色当前无法操作，请等待存活状态同步。';
-  if(this.busy||this.externalBusy())return '请等待当前操作完成或同步未确认结果。';
+  if(!ignoreOwn&&this.busy||this.externalBusy(ignoreOwn))return '请等待当前操作完成或同步未确认结果。';
   return '';
  }
  profile(i){const p=this.profiles?.[i?.item];return validProfile(p,String(i?.item))?p:null}
@@ -55,7 +135,7 @@ class EquipmentUI {
   if(slot===undefined)return {reason:'候选装备槽已占用，请先单独脱下；不会自动交换。'};
   return {reason:'',equipment_slot:slot};
  }
- choiceValid(){const c=this.choice;return !!c&&this.current(c)&&equal(c.inventory,this.world?.inventory)&&equal(c.player,this.world?.player)&&equal(c.profiles,this.profiles)}
+ choiceValid(c=this.choice){return !!c&&this.current(c)&&equal(c.inventory,this.world?.inventory)&&equal(c.player,this.world?.player)&&equal(c.profiles,this.profiles)}
  choose(kind){
   const value=this.$(kind==='equip'?'source':'worn').value;this.choice=null;
   if(!this.gate()&&/^(?:[0-9]|[1-7][0-9])$/.test(value)){
@@ -73,9 +153,14 @@ class EquipmentUI {
   const old=this.operation,bound=this.request;
   // Unequip has no client-specified destination: bind its server pocket_slot only once received.
   if(bound&&operationKeys.some(k=>!(bound.kind==='unequip'&&k==='pocket_slot')&&!equal(bound[k],op[k])))return false;
-  if(old?.request_id===op.request_id){if(operationKeys.some(k=>!equal(old[k],op[k])))return false;if(old.status!=='pending')return false}
+  if(old?.request_id===op.request_id){
+   if(old.status!=='pending'||operationKeys.some(k=>!equal(old[k],op[k])))return false;
+   if(op.status==='pending'&&['inventory_observed','equipment_observed','assets_confirmed','stats_observed'].some(k=>old[k]&&!op[k]))return false;
+  }
   else if(old&&['pending','unconfirmed','conflict'].includes(old.status))return false;
   if(old&&old.request_id!==op.request_id)this.superseded.add(old.request_id);
+  this.changes=op.status==='confirmed'&&this.flight?.request_id===op.request_id&&this.current(this.flight)
+   ?compareStats(this.flight.player,this.flight.observed):'';
   this.operation=copy(op);this.choice=null;this.note='';this.unknown=false;
   if(op.status!=='pending'){this.request=null;if(this.flight?.request_id===op.request_id)this.flight=null}
   return true;
@@ -86,7 +171,7 @@ class EquipmentUI {
   this.serial++;this.boundEpoch=state.epoch;this.boundStream=this.v.live.generation;this.world=state.world;this.boundMap=this.world?.map;this.boundActor=this.world?.player?.entity_id;this.choice=null;this.note='';
   const cap=state.equipment_capabilities;
   this.profiles=exact(cap,['items'])&&object(cap.items)&&Object.entries(cap.items).every(([k,p])=>validProfile(p,k))?copy(cap.items):{};
-  if(!same){this.flight=null;this.request=null;this.unknown=false;this.operation=null;this.previousOperation=null;this.superseded.clear();this.refreshed.clear()}
+  if(!same){this.changes='';this.flight=null;this.request=null;this.unknown=false;this.operation=null;this.previousOperation=null;this.superseded.clear();this.refreshed.clear()}
   const waiting=this.request||(this.operation?.status==='pending'?this.operation:null),history=state.equipment_operations;
   if(waiting&&Array.isArray(history)&&history.length<=256&&history.every(r=>this.validOperation(r)&&r.prior_session!==true)&&new Set(history.map(r=>r.request_id)).size===history.length){const own=history.find(r=>r.request_id===waiting.request_id);if(own)this.applyOperation(own)}
   const op=state.equipment_operation;
@@ -99,15 +184,31 @@ class EquipmentUI {
   try{await this.v.live.refresh()}catch{if(waiting()){this.unknown=true;this.note='同步未完成，请使用“同步当前连接”核对；不要重复提交。';this.paint()}}
  }
  async confirm(){
-  this.paint();if(this.gate()||!this.choiceValid())return;
-  const c=this.choice,check=this.inspect(c.kind,c.item);if(check.reason)return;
-  const id=crypto.randomUUID(),body={epoch:c.epoch,request_id:id,equipment_slot:check.equipment_slot,expected_item:copy(c.item)};
+  if(this.confirming)return;
+  this.confirming=true;
+  let c,check,id;
+  try{
+   this.paint();if(this.gate()||!this.choiceValid())return;
+   c=this.choice;check=this.inspect(c.kind,c.item);if(check.reason)return;
+   id=crypto.randomUUID();
+   if(!requestId(id)||this.gate()||this.choice!==c||!this.choiceValid(c)){this.paint();return}
+  }finally{this.confirming=false}
+  const body={epoch:c.epoch,request_id:id,equipment_slot:check.equipment_slot,expected_item:copy(c.item)};
   if(c.kind==='equip')body.pocket_slot=c.item.slot;
   const token={...c,request_id:id};
   this.request={kind:c.kind,request_id:id,epoch:c.epoch,actor:c.actor,equipment_slot:check.equipment_slot,item:copy(c.item)};
   if(c.kind==='equip')this.request.pocket_slot=c.item.slot;
-  if(this.operation)this.superseded.add(this.operation.request_id);
+  const previous=this.operation;
+  if(previous)this.superseded.add(previous.request_id);
   this.operation=null;this.flight=token;this.choice=null;this.unknown=false;this.note='装备请求发送中，等待服务器确认；发送后不能撤销。';this.paint();let refresh=false;
+  if(this.gate(true)||this.flight!==token||this.request?.request_id!==id||this.operation||this.unknown||!this.choiceValid(c)){
+   if(this.flight===token){
+    this.flight=null;this.request=null;this.operation=previous;
+    if(previous)this.superseded.delete(previous.request_id);
+    this.note='装备或操作状态已变化，未发送请求。';this.paint();
+   }
+   return;
+  }
   try{
    const result=await this.v.live.post('/api/equipment/'+c.kind,body);
    if(this.current(token)&&this.request?.request_id===id&&(!this.operation||result?.status==='unconfirmed'&&this.operation.status==='pending'))refresh=true;
@@ -125,6 +226,9 @@ class EquipmentUI {
   if(e.epoch!==undefined&&e.epoch!==this.v.live.epoch)return;
   if(e.type==='phase'&&e.phase!=='online'){this.clear();return}
   if(!this.world||this.boundStream!==this.v.live.generation)return;
+  if(e.type==='player_stats'&&e.epoch===this.v.live.epoch&&e.actor_kind===3&&this.flight&&this.current(this.flight)&&Array.isArray(e.stats)&&equal(e.stats,this.world.player.stats)){
+   this.flight.observed={stats:[...e.stats]};
+  }
   let changed=false;if(e.type==='equipment_operation'&&e.epoch===this.v.live.epoch)changed=this.applyOperation(e.operation);
   this.paint();
   if(changed&&['unconfirmed','conflict'].includes(this.operation.status))void this.refreshOnce(this.operation);
@@ -132,9 +236,40 @@ class EquipmentUI {
  name(item){return root.GAME_CATALOG?.items?.[item]?.name||`物品 ${item}`}
  operationText(){
   const describe=op=>`${op.kind==='equip'?'穿上':'脱下'}「${this.name(op.item.item)}」· 装备槽 ${op.equipment_slot}：${labels[op.status]}`;
-  if(this.operation)return describe(this.operation)+(this.operation.status==='pending'&&this.operation.assets_confirmed?' 装备资产已到齐，仍等待角色状态。':'');
+  if(this.operation){
+   const op=this.operation;
+   const progress=op.status==='confirmed'?(op.kind==='unequip'?` 已返还到背包槽 ${op.pocket_slot}。`:'')+this.changes
+    :` 背包${op.inventory_observed?'已确认':'待确认'} · 装备${op.equipment_observed?'已确认':'待确认'} · 角色属性${op.stats_observed?'已同步':'待同步'}`;
+   return describe(op)+progress+(op.status==='pending'&&op.assets_confirmed?' 装备资产已到齐，仍等待角色状态。':'');
+  }
   if(this.request)return '装备操作等待服务器结果；收起面板不会撤销操作。';
   return this.previousOperation?'上次操作记录：'+describe(this.previousOperation)+' 此记录不确认当前操作。':'';
+ }
+ paintSlots(c,gate){
+  const profile=c?.kind==='equip'&&this.profile(c.item);
+  const slots=profile?profile.allowed_slots:[];
+  const signature=JSON.stringify([this.serial,c?.item,slots,!!gate]);
+  if(this.slots.gearRows===signature)return;
+  this.slots.gearRows=signature;
+  this.slots.replaceChildren(...slots.map(slot=>{
+   const worn=c.inventory.equipment[slot],row=element('div','','gear-slot');
+   row.append(element('strong',`槽 ${slot} · ${worn?this.name(worn.item):'空'}`,'gear-slot-name'));
+   if(worn){
+    const reason=this.inspect('unequip',worn).reason;
+    if(validItem(worn,10))row.append(element('span',`附加 ${worn.option}/${worn.option_level} · 协同 ${worn.synergy}/${worn.synergy_level}`,'gear-attributes'));
+    if(reason)row.append(element('small',reason,'gear-warning'));
+    else{
+     const preview=button('预览脱下',()=>{
+      if(this.gate()||!this.choiceValid(c)||!equal(this.choice?.item,c.item))return;
+      this.$('worn').value=String(slot);this.choose('unequip');
+      this.$('worn').focus?.();
+     });
+     preview.disabled=!!gate;
+     row.append(preview);
+    }
+   }
+   return row;
+  }));
  }
  paint(){
   if(this.choice&&!this.choiceValid()){this.choice=null;this.note='装备、背包、角色或能力已变化，请重新选择。'}
@@ -147,12 +282,31 @@ class EquipmentUI {
   };
   const rows=(kind,max)=>{const result=[];for(let s=kind==='equip'?0:1;s<=max;s++){const i=this.world?.inventory?.[kind==='equip'?'pocket':'equipment']?.[s];if(object(i)){const restriction=this.inspect(kind,i).reason;result.push(option(String(s),`${kind==='equip'?'背包':'装备'}槽 ${s} · ${this.name(i.item)} × ${i.count}`+(restriction?' · '+restriction:'')))}}return result};
   const sources=rows('equip',79),worn=rows('unequip',10),gate=this.gate(),c=this.choice,check=c?this.inspect(c.kind,c.item):null;
-  update(this.$('source'),option('','请选择背包装备…'),...sources);this.$('source').value=c?.kind==='equip'?String(c.item.slot):'';this.$('source').disabled=!!gate||!sources.length;
+  const available=[],other=[];
+  for(const row of sources)(this.profile(this.world.inventory.pocket[row.value])?available:other).push(row);
+  update(this.$('source'),option('',`背包装备 ${available.length} 件 · 选择查看条件…`),...available,...other);this.$('source').value=c?.kind==='equip'?String(c.item.slot):'';this.$('source').disabled=!!gate||!sources.length;
   update(this.$('worn'),option('','请选择已穿装备…'),...worn);this.$('worn').value=c?.kind==='unequip'?String(c.item.slot):'';this.$('worn').disabled=!!gate||!worn.length;
-  this.$('preview').textContent=c?`${c.kind==='equip'?'穿上':'脱下'}「${this.name(c.item.item)}」：${check.reason||(c.kind==='equip'?`背包槽 ${c.item.slot} → 装备槽 ${check.equipment_slot}。不会自动交换。`:`装备槽 ${c.item.slot} → 由服务器选择首个空背包格。`)} 附加 ${c.item.option}/${c.item.option_level}，协同 ${c.item.synergy}/${c.item.synergy_level}；属性以服务器同步为准。`:'选择一件背包装备或已穿装备，查看限制并确认单次操作。';
+  if(this.bagPreview){
+   const pick=this.selected();
+   this.bagPreview.hidden=!pick;
+   this.bagPreview.disabled=!pick||!!pick.owner.gate();
+   this.bagPreview.expected=pick?copy(pick.item):null;
+   if(pick)this.bagPreview.textContent=`预览「${this.name(pick.item.item)}」`;
+  }
+  const p=c&&this.profile(c.item),level=this.world?.player?.level;
+  const requirements=p?`穿戴条件 · ${p.required_level} 级（当前 ${integer(level,65535)?level+' 级':'待同步'}） · 角色类型${p.can_equip_type?'符合':'不符'} · 装备槽 ${p.allowed_slots.join('、')}`:'';
+  const preview=c?`${c.kind==='equip'?'穿上':'脱下'}「${this.name(c.item.item)}」：${check.reason||(c.kind==='equip'?`背包槽 ${c.item.slot} → 装备槽 ${check.equipment_slot}。不会自动交换。`:`装备槽 ${c.item.slot} → 由服务器选择首个空背包格。`)} 附加 ${c.item.option}/${c.item.option_level}，协同 ${c.item.synergy}/${c.item.synergy_level}；属性以服务器同步为准。`:'选择一件背包装备或已穿装备，查看限制并确认单次操作。';
+  const text=[preview,requirements].filter(Boolean).join('\n');
+  if(this.$('preview').textContent!==text)this.$('preview').textContent=text;
+  this.paintSlots(c,gate);
+  const label=c?(c.kind==='equip'?'确认穿上1件':'确认脱下1件'):'确认本次穿脱';
+  if(this.$('confirm').textContent!==label)this.$('confirm').textContent=label;
   this.$('confirm').disabled=!!gate||!c||!!check?.reason;this.$('cancel').disabled=!c;
-  this.$('status').textContent=[this.operationText(),this.note,gate].filter(Boolean).join(' ');
+  const status=[this.operationText(),this.note,gate].filter(Boolean).join(' ');
+  if(this.$('status').textContent!==status)this.$('status').textContent=status;
  }
 }
+EquipmentUI.compareStats=compareStats;
+EquipmentUI.mountHistory=mountHistory;
 root.EquipmentUI=EquipmentUI;
 })(window);

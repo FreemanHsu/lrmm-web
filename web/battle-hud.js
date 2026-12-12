@@ -84,8 +84,12 @@ function mount(game){
   const drug=chosen.length===1?(chosen[0].slot?'宠物 '+chosen[0].slot:'主人'):'请单选成员';
   set(selection,!rows.length?'队伍等待同步':('已选 '+chosen.length+' 人 · 药水 → '+drug));
   const hero=rows[0];
+  const warnings=rows.slice(1).map(r=>{
+   const text=root.petUI?.growthWarning?.(r.slot-1);
+   return text?'宠'+r.slot+' '+text:'';
+  }).filter(Boolean);
   set(alert,hero?.hp===0?'角色已死亡，请返回复活点。':
-   game.lastCounterattack&&hero?.hp<hero?.maxHP?'主人刚受击！停攻也会停止宠物支援。可单选主人用药或移动脱离。':'');
+   game.lastCounterattack&&hero?.hp<hero?.maxHP?'主人刚受击！停攻也会停止宠物支援。可单选主人用药或移动脱离。':warnings.join(' '));
   const active=w?.entities[w.combat?.target],m=w?.entities[game.selected];
   const f=root.fireballUI,profile=f?.getProfile(),preview=f?.preview;
   const pending=game.attackUncertain||live.movementUncertain;
