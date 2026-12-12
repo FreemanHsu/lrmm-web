@@ -1,18 +1,10 @@
-# 当前事实 · 2026-12-11 日常阶段收束
+# 当前事实 · 2026-12-12 主宠战斗阶段
 
-限定日常循环已跨两次独立完整会话及各自后续登录保存验收通过。已按用户授权完成收束，完整目标现为paused，**不能标记complete**。完整1707网页客户端、全部功能与长期运行仍未完成。范围与边界见[阶段验收](evidence/t1794-daily-loop/stage-acceptance.md)，正常页面步骤见[日常玩法](DAILY-LOOP.md)。
+完整目标 active。main、origin/main 和 daily-loop 均已到 da15968d，当前 codex/combat-loop，仅主工作树，历史 e7bc532c 保留。本阶段仅本地提交。过程见 [T1798](tasks/T1798-combat-loop.md)。
 
-## 仓库与执行者
+root 批次01 已释放，独立回环网关正常 offline1049，无未决。1048 已选择 slot2，技能8唯一一次5 SP已用完，Lv1、累计5、余额0，禁止再分配。其他资产与新入图不变。独立保存与施法待验。
 
-主库 `/Users/jun/Repos/lrmm-web`，分支`codex/daily-loop`；产品最新提交685e3a3a，最终文档提交HEAD以Git读取为准。main保持1dc5f096、历史分支codex/1707-complete-client保持e7bc532c；只有主工作树；本次仓库整理推送`codex/daily-loop`，不合并main或改写历史。交付范围见[本阶段仓库交付](repository/DAILY-LOOP-DELIVERY.md)。有限gpt-6-astra/high子任务均已交还停止写入，根代理顺序复验。
-
-## 操作权与最终现场
-
-**所有实服操作权已释放，无活动执行者。** lease08正常退出offline1045，lease09独立保存核对后正常offline1047/world空/pending空/zone0/close1046三个自有连接complete。没有未决经济操作，未修改共享服务或数据库。
-
-本机loopback18800网关保留；最后来源核PID11987/lstart Fri Dec 11 18:29:41 2026，后端7203b954未变，web-update09核96HTTP与685e3a3a一致。PID、epoch、工具session和坐标都只是观察，恢复必须重新核对，不能直接复用。
-
-## 最新已核保存
+## 第一阶段保存基准
 
 独立1046原入图：slot2角色1707120702，057/104,106，Lv22/XP119268/SP5/free84，HP79/MP15，GP26663206。背包HP3704槽19×2、MP3705槽13×1、恢复之叶357槽20×4，两件本轮5917已售。普通208已正常收回口袋1，Lv23/XP128369/HP226/MP64。全背包、主人所选字段、技能/SP/任务/合成技艺和六宠完整120B与prelogout08一致；不是SQL全部列或长期保存保证。
 
@@ -22,4 +14,4 @@
 
 普通208升级原B8满226/64→原BC79/15再次实证，网页准确投影；不丢低值或改服务器。正常补药/召回/重登本次一致不能关闭全局宠HP/MP债，slot0跨入图MP差值仍欠。主人单攻两次失败原样保留；重复死亡UI已用冻结反例修复，不制造第三次死亡。新主人战斗F1无实服成功，阶段只纳入普通宠主战。目标消失、刷新、历史回执和本阶段1013自有短断线可有限复用，未知不重发。
 
-默认03 Python9072/7skip；完整JS04原V8崩溃保留，精确Node兼容后160调用通过/1可选skip；最后占位改动相关检查及正常页验证通过，不称本HEAD同轮整套全过。技能8仍lv0/allocated0、首次低级施放未完成但非本阶段前置；第二账号只阻塞多人，待答问题不重复问。完整双队列/矩阵见[FEATURES](FEATURES.md)，有效接口见[CONTRACTS](CONTRACTS.md)，恢复规则见[HANDOFF](HANDOFF.md)。
+默认03 Python9072/7skip；完整JS04原V8崩溃保留，精确Node兼容后160调用通过/1可选skip；最后占位改动相关检查及正常页验证通过，不称本HEAD同轮整套全过。第二账号只阻塞多人，待答问题不重复问。完整双队列/矩阵见[FEATURES](FEATURES.md)，有效接口见[CONTRACTS](CONTRACTS.md)，恢复规则见[HANDOFF](HANDOFF.md)。

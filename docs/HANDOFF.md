@@ -1,10 +1,6 @@
-# 日常循环阶段交接 · 2026-12-11
+# 交接入口 · 2026-12-12
 
-用户授权的本阶段限定日常循环已通过并完成本地收束；按用户要求暂停完整目标，不能设为complete。完整目标仍是复现1707原客户端在现有测试服的全部功能，交付可长期使用的网页客户端。等待下一阶段明确恢复，不开启新实服或功能批次。
-
-## 交付与入口
-
-主库 `/Users/jun/Repos/lrmm-web`，开发分支 `codex/daily-loop`；main保持1dc5f096，原历史分支codex/1707-complete-client保持e7bc532c。最终HEAD以git实读为准，本地关键产品提交f39d3b48（日常碰撞确认后续段/同步paint合并/满包拒绝）和685e3a3a（第二循环证据/同步占位）。本次仓库整理推送现有`codex/daily-loop`分支，不合入main、不改写历史，仅一个工作树。交付范围与验证入口见[本阶段仓库交付](repository/DAILY-LOOP-DELIVERY.md)。
+第一阶段19个提交已快进合并并推送 main 至 da15968d。第二阶段在 codex/combat-loop 开发，目标已恢复。操作权、技能8不可重复分配等最新状态以 [CURRENT](CURRENT.md) 为准。上一阶段交接原文保留在 da15968d，以下仅为历史恢复入口。
 
 正常入口 http://127.0.0.1:18800/ 。[日常玩法](DAILY-LOOP.md)给出正常页面步骤，[阶段验收](evidence/t1794-daily-loop/stage-acceptance.md)分别报告离线、历史重放、浏览器、实服、随机、恢复和保存。README/ARCHITECTURE保留启动方式；本地私有配置、原资源、生成缓存不进交接文本。
 
@@ -34,4 +30,4 @@ slot2角色1707120702、普通变异邦迪208独自攻击大头鹰197，057→00
 4. 原始闭合RX与快照恢复映射为t1794-daily-loop下recovery-map-session06/entry07/session08/entry09.json；session08为6122行，entry09为30行。源指纹/失败/脚本与独立审查见T1794、t1795-session08-growth、t1796-session08-economy-save、t1797-route08-review。被移出的旧大文件不重入Git，旧SHA/包/报告不改。
 5. 本阶段无额外任务工作树；三个有限子任务全部交还停止写入，产物已顺序根审及本地提交。历史分支/旧恢复bundle/commit-map继续保留。旧交接原文保存在[接管前HANDOFF](evidence/t1794-daily-loop/prior-handoff.md)，不作为当前授权。
 
-现实付费、删/重置角色存档、服务端/数据库/概率/GM更改、共享服务中断、无关玩家消息交易、公开暴露游戏服务或分发原始素材仍未授权。凭据仅用已有本地安全配置。宿主goal已返回paused；本次仓库整理与推送不恢复游戏开发或实服操作，绝不标记complete。
+现实付费、删/重置角色存档、服务端/数据库/概率/GM更改、共享服务中断、无关玩家消息交易、公开暴露游戏服务或分发原始素材仍未授权。凭据仅用已有本地安全配置。
