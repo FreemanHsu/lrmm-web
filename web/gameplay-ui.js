@@ -21,6 +21,13 @@ class GameplayUI {
   for(const id of ['owner-attack','pets-attack'])document.getElementById(id).onchange=()=>{this.generation++;this.note('参战选择已更新；尚未发送的攻击已取消。已发送的攻击请用“停止攻击”结束。');this.paint()};
   document.getElementById('battle-stop').onclick=()=>this.stopAttack();
   document.getElementById('drop-pickup').onclick=()=>this.run(()=>this.pickup());
+  const nearest=document.getElementById('battle-nearest');
+  if(nearest)nearest.onclick=()=>{
+   if(nearest.disabled)return;
+   const m=this.nearestMonster();if(!m)return;
+   this.generation++;this.chooseMonster(m.key);
+   this.note('已选中附近的'+this.name(m.resource)+'，请核对目标。');this.paint();
+  };
   document.getElementById('monster-list').onchange=e=>{this.generation++;this.chooseMonster(e.target.value||null);this.paint()};
   document.getElementById('drop-list').onchange=e=>this.selectDrop(e.target.value);
   document.getElementById('drop-cancel').onclick=()=>{this.generation++;this.selectedDrop=null;this.selectedDropSnapshot=null;this.note(['pending','conflict','unconfirmed'].includes(this.world?.inventory_operation?.status)?'已离开选择；已发送的请求仍等待服务器确认，不能撤销。':'已取消选择与自动接近；未发送新的拾取请求。');this.paint()};
@@ -37,6 +44,22 @@ class GameplayUI {
   this.selected=key;
   const e=this.world?.entities[key];
   this.selectedIdentity=e?{key,resource:e.resource,entry:e.entry_generation}:null;
+ }
+ // Display distance only. Server position and cast checks stay independent.
+ displayDistance(m){
+  const from=this.v.sim?.player?.cell,to=m?.target??m?.cell;
+  if(!Array.isArray(to)||to.length!==2||![from?.x,from?.y,...to].every(n=>Number.isInteger(n)&&n>=0&&n<=255))return null;
+  return Math.max(Math.abs(from.x-to[0]),Math.abs(from.y-to[1]));
+ }
+ nearestMonster(){
+  if(!this.v.live.ready||!this.world||this.world.combat?.target||this.fighting.size||this.attackFlight||this.attackUncertain||this.busy)return null;
+  let best=null,distance=Infinity;
+  for(const m of Object.values(this.world.entities||{})){
+   if(m.kind!==4||m.key!=='4:'+m.id||!(m.hp>0)||m.status===1||!Number.isSafeInteger(m.entry_generation)||m.entry_generation<1)continue;
+   const d=this.displayDistance(m);
+   if(d!==null&&(d<distance||d===distance&&m.id<best.id)){best=m;distance=d}
+  }
+  return best;
  }
  attackBlock(){
   const active=this.world?.combat?.target;
@@ -485,7 +508,8 @@ class GameplayUI {
   const monsters=Object.values(w?.entities||{}).filter(e=>e.kind===4).sort((a,b)=>a.id-b.id);
   options('monster-list',monsters.map(e=>[e.key,`${this.name(e.resource)} #${e.id} · ${e.status===1?'死亡':e.hp+'/'+e.max_hp}`]),this.selected);
   options('drop-list',Object.values(w?.drops||{}).map(d=>[String(d.id),`${this.itemName(d)}${d.kind===1?'':' ×'+d.count} (${d.cell})`]),this.selectedDrop);
-  const target=w?.entities[this.selected];$('target-health').textContent=target?`${this.name(target.resource)} · Lv.${target.level} · HP ${target.hp}/${target.max_hp}${target.status===1?' · 已死亡':''}`:'点击怪物或从列表选择目标';
+  const nearest=$('battle-nearest');if(nearest)nearest.disabled=!ready||actionBusy||!this.nearestMonster();
+  const target=w?.entities[this.selected],distance=this.displayDistance(target);$('target-health').textContent=target?`${this.name(target.resource)} · Lv.${target.level} · HP ${target.hp}/${target.max_hp}${target.status===1?' · 已死亡':distance===null?'':' · 约 '+distance+' 格'}`:'点击怪物或从列表选择目标';
   $('battle-attack').disabled=!ready||actionBusy||!target||target.status===1||target.hp===0||w?.player.hp===0||!!this.attackBlock();
   window.combatApproachUI?.paint();
   const drop=w?.drops[this.selectedDrop],coreReason=drop?.kind===1?this.coreBlocked():drop?.kind===0?this.ordinaryPickupBlocked():'';

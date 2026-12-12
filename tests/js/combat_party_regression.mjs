@@ -71,7 +71,7 @@ function fixture(values = new Map()) {
     game.event({epoch:live.epoch, ...e});
   };
   select('4:1');
-  return {game, live, world, calls, respond, select, attack, event, stop:() => click('battle-stop')};
+  return {game, live, world, calls, respond, select, attack, event, click, stop:() => click('battle-stop')};
 }
 
 async function openWithPet(f) {
@@ -182,4 +182,17 @@ test('adding owner via all does not replay pet; stopping does not erase evidence
   assert.equal(f.game.lastCounterattack,'4:1');
   f.event({type:'entity_removed',key:'4:1'});
   assert.equal(f.game.lastCounterattack,null);
+});
+
+test('nearest button selects a current live identity without attacking, moving or stealing an active fight',()=>{
+ const {game, world, click, calls}=fixture();
+ game.v.sim={player:{cell:{x:17,y:30}}};
+ const a=world.entities['4:1'],b=world.entities['4:2'];
+ a.cell=[11,31];b.cell=[5,29];b.target=[16,30];game.paint();
+ click('battle-nearest');assert.equal(game.selected,'4:2');assert.equal(game.selectedIdentity.entry,2);
+ b.hp=0;game.paint();click('battle-nearest');assert.equal(game.selected,'4:1');
+ b.hp=10;b.entry_generation=12;world.combat.target=a.key;game.paint();
+ click('battle-nearest');assert.equal(game.selected,'4:1');
+ world.combat.target=null;game.paint();click('battle-nearest');assert.equal(game.selectedIdentity.entry,12);
+ assert.equal(calls.length,0);
 });

@@ -174,6 +174,11 @@ class PetUI {
    if(event.opcode===0xb8&&p.provenance==='level'&&p.level>old.level&&u16(hp)&&u16(mp)){
     row.levelSample={hp,mp};
    }else if(p.level===old.level){
+    // A level can arrive as B8, XP-only B6, then BC. Only bridge
+    // one unchanged XP projection on this exact generation.
+    const previous=old.levelSample;
+    if(event.opcode===0xb6&&p.provenance==='experience'&&previous&&!previous.sawXP&&
+       hp===previous.hp&&mp===previous.mp)row.levelSample={...previous,sawXP:true};
     const sample=event.opcode===0xbc&&p.provenance==='stats'&&old.levelSample;
     if(u16(hp)&&u16(p.max_hp)&&hp<p.max_hp&&(sample?hp<sample.hp:old.loss.includes('HP')))row.loss.push('HP');
     if(u16(mp)&&u16(p.stats[13])&&mp<p.stats[13]&&(sample?mp<sample.mp:old.loss.includes('MP')))row.loss.push('MP');

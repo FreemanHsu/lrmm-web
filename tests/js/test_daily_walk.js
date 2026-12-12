@@ -30,6 +30,9 @@ let schedulingGroups=0;async function scheduling(name,run){await run();schedulin
  x=fixture();await assert.rejects(x.run({validatePlan:()=>false}),/路径或操作条件/);assert.equal(x.sends,0);
  x=fixture(c=>c.travelGeneration++);await assert.rejects(x.run({}),/已停止/);assert.equal(x.sends,1,'cancel never sends the next segment');
  x=fixture(c=>{c.live.ready=false;c.live.epoch++});assert.equal(await x.run({allowTransition:true}),'connection-changed');assert.equal(x.sends,1,'transition never carries a route into the new map');
+ x=fixture(c=>{c.travelGeneration++;c.live.ready=false;c.live.epoch++});
+ assert.equal(await x.run({allowTransition:true}),'connection-changed','phase invalidation is not a manual stop');
+ assert.equal(x.sends,1);
  x=fixture();x.progress='pending';await assert.rejects(x.run({}),/结果超时.*不会重发/);assert.equal(x.sends,1);
  x=fixture();x.progress='stalled';await assert.rejects(x.run({}),/本段未到/);assert.equal(x.sends,1);
  x=fixture();x.progress='rejected';await assert.rejects(x.run({}),/本段未到/);assert.equal(x.sends,1);

@@ -565,8 +565,11 @@ async function walkBoundedDestination({chooseNext,arrived,onStep,onCancel,maxSeg
   onStep?.(step+1);const end=performance.now()+15000;
   while(true){
    await new Promise(r=>setTimeout(r,100));
+   // A phase change also cancels local movement. Report the transition
+   // without treating it as a player's stop or carrying a step across maps.
+   if(allowTransition&&changed()&&!walk.cancelled)return 'connection-changed';
    checkView();
-   if(changed()){if(allowTransition)return 'connection-changed';throw Error('连接或地图已变化，自动步行停止')}
+   if(changed())throw Error('连接或地图已变化，自动步行停止');
    check();const progress=completion?completion():moveProgress(movement);
    if(progress==='reached')break;
    if(['stalled','invalidated','rejected'].includes(progress))throw Error('本段未到目标或状态已变化，自动步行停止。');
@@ -701,7 +704,7 @@ async function startDailyRoute(){
    guard,observeSegment:dailyMovementObserver,
    validatePlan:(checked,plan)=>window.DailyRoute.valid(dailyFrame(),checked,plan),
    onStep:step=>{el('daily-route-status').textContent=`正在前往${edge.kind==='supply'?'普通道具商人附近':edge.kind==='practice'?'草原练级点':(worlds[edge.to]?.label||edge.to)+'出口'}（第${step}段）。可停止后续导航。`}});
-  if(id===dailyWalkId)el('daily-route-status').textContent=result==='connection-changed'?'连接或地图已变化，导航已停止。等待同步后核对所在地图，再继续下一段。':edge.kind==='supply'?'已到补给点附近。请在商店面板选择当前可见的普通道具商人查看商品。':edge.kind==='practice'?practiceArrivalMessage:'本次步行结束，请核对当前位置。';
+  if(id===dailyWalkId)el('daily-route-status').textContent=result==='connection-changed'?'地图或连接已变化。同步后请查看当前地图，按上方路线继续步行。':edge.kind==='supply'?'已到补给点附近。请在商店面板选择当前可见的普通道具商人查看商品。':edge.kind==='practice'?practiceArrivalMessage:'本次步行结束，请核对当前位置。';
  }catch(error){if(id===dailyWalkId)el('daily-route-status').textContent=error.message}
  finally{if(id===dailyWalkId){dailyWalking=false;paintDailyRoute()}}
 }

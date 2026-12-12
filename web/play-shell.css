@@ -38,7 +38,7 @@ header h1{font-size:21px;margin:0}
 #battle-panel .controls>label:first-child{flex-basis:100%;display:flex;gap:7px;align-items:center}
 #battle-panel select{min-width:0;flex:1;padding:6px}
 #battle-panel .controls>button{flex:auto;padding:5px 3px;font-size:13px;min-height:32px}
-#battle-panel #battle-approach{flex-basis:100%}
+#battle-panel :is(#battle-nearest,#battle-approach){flex:1 1 45%}
 #battle-attack{background:#236453;border-color:#6baa87;font-weight:600}
 #battle-stop{background:#593b35;border-color:#ae776a}
 #battle-status,#target-health,#drop-capacity-note{font-size:13px;line-height:1.5}

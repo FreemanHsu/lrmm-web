@@ -16,6 +16,12 @@ function setup(s=state(),timer=()=>1){
  return {ui,live,view,calls,node:id=>nodes.get('fireball-'+id),choose:p=>{chosen=p;ui.paint()},event:(op,patch={},generation=live.generation)=>ui.event({type:'skill_operation',epoch:live.epoch,id:++eventId,operation:op,...patch},generation),get refreshes(){return refreshes},set shared(x){shared=x}};
 }
 const tests=[];const test=(name,fn)=>tests.push([name,fn]);
+test('distinguishes an unsettled owner from a moving target without sending',()=>{
+ const x=setup(),owner=x.live.motion.get(0);
+ owner.target=[101,100];assert.match(x.ui.gate(),/主人静止位置/);
+ owner.target=owner.cell;x.ui.world.entities['4:17'].target=[104,101];
+ assert.match(x.ui.gate(),/目标静止位置/);assert.equal(x.ui.select(),false);assert.equal(x.calls.length,0);
+});
 test('level 1 restored cooldown uses bridge time, stale events never unlock; zero MP rejects',async()=>{
  const s=state();s.world.skills.find(r=>r.skill===8).level=1;
  Object.assign(s.fireball_capability,{level:1,mp_cost:15,cooldown_ms:5500});

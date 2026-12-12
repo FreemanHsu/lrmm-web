@@ -65,7 +65,9 @@ class FireballUI {
   if(p.stats[11]<this.capability.mp_cost)return `火球术需要主人 ${this.capability.mp_cost} MP，当前 MP 不足。`;
   if(!m||!int(m.hp)||m.hp===0||!int(m.max_hp)||m.hp>m.max_hp||m.status===1)return '请在地图或怪物列表选择当前存活的怪物。';
   const owner=this.v.live.motion?.get(0);
-  if(owner?.slot!==0||owner.generation!==0||owner.position_valid!==true||owner.position_requires_resync===true||!stationary(owner)||!stationaryMonster(m)||this.v.live.pending?.size)return '等待主人与目标怪物的权威静止位置。';
+  if(this.v.live.pending?.size)return '等待移动确认后再施法。';
+  if(owner?.slot!==0||owner.generation!==0||owner.position_valid!==true||owner.position_requires_resync===true||!stationary(owner))return '主人静止位置待确认。走完并停战后，可重新入图核对位置。';
+  if(!stationaryMonster(m))return '目标静止位置待确认，可选择附近已停下的怪物。';
   if(Math.max(...owner.cell.map((n,i)=>Math.abs(n-m.cell[i])))>8)return '目标怪物距离超过 8 格；请正常移动后重新选择。';
   if(w.combat?.target)return '请先停止普通攻击，再选择火球术。';
   if(typeof this.v.fireballGate!=='function')return '等待操作状态同步。';

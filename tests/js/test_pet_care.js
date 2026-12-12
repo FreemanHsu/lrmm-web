@@ -66,6 +66,12 @@ owner(0xbd,stats(100,60,'stat_delta'));assert.equal(pet.growthWarning(0),'');
 owner(0xbc,stats(1,0));assert.equal(pet.growthWarning(0),'','ordinary lower stats are not a level rollback');
 level();owner(0xbc,{...stats(40,20),generation:6});assert.equal(pet.growthWarning(0),'');
 level();owner(0xbd,stats(80,60,'stat_delta'));owner(0xbc,stats(70,40));assert.equal(pet.growthWarning(0),'');
+// Observed 1131 order, including the intervening B6. Synthetic values.
+level();owner(0xb6,{provenance:'experience',experience:'156969'});owner(0xbc,stats(88,36));
+assert.match(pet.growthWarning(0),/HP、MP 回落/);
+owner(0xbd,stats(100,60,'stat_delta'));assert.equal(pet.growthWarning(0),'');
+level();owner(0xb6,stats(90,60,'experience'));owner(0xbc,stats(75,36));
+assert.equal(pet.growthWarning(0),'','an inconsistent XP update breaks the chain');
 level();owner(0xbc,stats(30,60));assert.match(pet.growthWarning(0),/HP 回落/);
 sync();assert.equal(pet.growthWarning(0),'','snapshots never replay warnings');
 level();owner(0xbc,stats(40,60));owner(0x6e,{variant:1,status:1});assert.equal(pet.growthWarning(0),'');
