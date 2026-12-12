@@ -13,6 +13,24 @@
 #pet-care span:first-child{flex-basis:100%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 #pet-care span+span{color:#ffdfa2}
 #pet-care button{font-size:14px;background:#236453;border-color:#6baa87}
+/* Keep the drag source and all three drop targets on screen together. */
+@media(min-width:1180px){
+ #pets-panel>.panel-hint{display:none}
+ #play-windows #pets-panel>:is(#pet-pocket-status,#pet-core-guide,#pet-summon-drag-help){
+  font-size:13px;line-height:1.4;margin:4px 0;
+ }
+ .pet-roster{display:grid;grid-template-columns:minmax(0,1fr) 216px;gap:10px;margin-top:8px}
+ .pet-roster #pet-pocket-grid .bag-slot{
+  min-height:75px;padding:4px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;line-height:1.25;
+ }
+ .pet-roster #pet-pocket-grid small{font-size:10px}
+ .pet-roster #pet-pocket-grid .core-icon{order:-1;max-height:32px;max-width:32px;margin:0 auto 3px}
+ .pet-roster #pet-pocket-grid span{max-width:100%}
+ .pet-roster #pet-pocket-grid [data-pet-care]::after{font-size:11px;white-space:nowrap}
+ .pet-roster #pet-summon-slots{grid-template-columns:1fr;grid-template-rows:repeat(3,1fr);margin:0}
+ .pet-roster #pet-summon-slots .pet-summon-slot{padding:7px;line-height:1.45;display:grid;align-content:center}
+}
 @media(max-width:650px){
  #pet-summon-slots{grid-template-columns:1fr}
  #pet-pocket-grid button.bag-slot{font-size:12px}

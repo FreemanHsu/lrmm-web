@@ -119,6 +119,21 @@ def check(page, results, baseline):
         assert row['bar']['bottom'] <= height
         # Include clipping by scroll ancestors and stacking, not just CSS visibility.
         assert_reachable(page)
+        page.locator('[data-panel-target="pets-panel"]').click()
+        row['roster'] = page.locator('#pets-panel').evaluate("""panel=>{
+          const slots=[...panel.querySelectorAll('#pet-pocket-grid [data-slot], [data-summon-slot]')];
+          const top=panel.querySelector('.window-title').getBoundingClientRect().bottom;
+          const bottom=panel.getBoundingClientRect().bottom;
+          const visible=slots.filter(slot=>{
+            const r=slot.getBoundingClientRect();
+            return r.top>=top&&r.bottom<=bottom&&slot.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+          });
+          return {visible:visible.length,total:slots.length,scroll:panel.scrollTop};
+        }""")
+        if width == 1280:
+            page.screenshot(path=OUT/'roster.png')
+        assert row['roster'] == dict(visible=23, total=23, scroll=0), row['roster']
+        page.locator('[data-panel-close="pets-panel"]').click()
     if baseline:
         return
     assert page.locator('#battle-hud .party-card:visible').count() == 4
@@ -140,7 +155,7 @@ def check(page, results, baseline):
     assert first_pet.locator('.hp').inner_text() == before_hp
     page.locator('[data-panel-target="pets-panel"]').click()
     core=page.locator('#pet-pocket-grid button[data-slot="3"]')
-    assert '待复活' in core.inner_text()
+    assert '待复活' in core.get_attribute('aria-label') and '待复活' in core.get_attribute('data-pet-care')
     assert '核心待复活' in page.locator('#pet-summon-source option[value="3"]').text_content()
     assert '核心待复活' in page.locator('#pet-move-source option[value="3"]').text_content()
     core.click()

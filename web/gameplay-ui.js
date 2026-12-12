@@ -665,6 +665,10 @@ class GameplayUI {
   this.selectionSignature=selectionSignature;
   const petSignature=JSON.stringify([!!w,Object.values(w?.pets||{}).filter(p=>p.storage===1),w?.pets_snapshot_complete]);if(this.petSignature!==petSignature){this.petSignature=petSignature;this.petPocket()}
  }
+ petLabel(pet){
+  const species=this.name(pet.resource);
+  return pet.name&&pet.name!==species?pet.name+' · '+species:species;
+ }
  petPocket(){
   const w=this.world,pets=Object.values(w?.pets||{}).filter(p=>p.storage===1),nodes=[];
   this.petIconNodes=[];
@@ -674,9 +678,11 @@ class GameplayUI {
    const key=`1:${slot}`,pet=w?.pets?.[key],node=document.createElement(pet?'button':'div');node.className='bag-slot';node.dataset.slot=slot;
    const num=document.createElement('small');num.textContent=`槽 ${slot}`;node.append(num);
    const label=document.createElement('span');
-   label.textContent=pet?[pet.name,this.name(pet.resource),pet.variant===1?'待复活':''].filter(Boolean).join(' · '):'空槽';
-   node.title=label.textContent;node.append(label);
+   label.textContent=pet?(pet.name||this.name(pet.resource)):'空槽';
+   node.title=pet?this.petLabel(pet)+(pet.variant===1||pet.status===1?' · 待复活':''):'空槽';
+   node.append(label);
    if(pet){
+    node.setAttribute('aria-label',`槽 ${slot} · ${node.title} · Lv.${pet.level??'?'}`);
     node.type='button';node.onclick=()=>{if(this.world===w&&w.pets[key]?.generation===pet.generation&&w.pets[key]?.resource===pet.resource){this.selectedPet=key;this.petDetail()}};
     const selection=this.coreIcons?.select(pet.resource,pet.variant,'pocket',pet.record91??0),canvas=document.createElement('canvas');
     const result=selection&&this.coreIcons.render(selection,canvas);
@@ -694,7 +700,7 @@ class GameplayUI {
   const pet=this.world?.pets[this.selectedPet];node.replaceChildren();this.petIconNodes=this.petIconNodes.filter(n=>n.selection.usage!=='portrait');
   if(!pet){node.textContent='点击口袋中的核心查看。';return}
   const title=document.createElement('p');
-  title.textContent=[pet.name,this.name(pet.resource),'Lv.'+(pet.level??'?'),window.PetUI?.vitals?.(pet)||'属性待同步'].filter(Boolean).join(' · ');
+  title.textContent=[this.petLabel(pet),'Lv.'+(pet.level??'?'),window.PetUI?.vitals?.(pet)||'属性待同步'].join(' · ');
   node.append(title);
   const growth=document.createElement('p');growth.textContent=`累计经验：${pet.experience??'待同步'} · 本级基线：${pet.base_experience??'待同步'} · 下级阈值：${pet.next_experience??'待同步'}`;node.append(growth);
   const selection=this.coreIcons?.select(pet.resource,pet.variant,'portrait',pet.record91??0),canvas=document.createElement('canvas');
