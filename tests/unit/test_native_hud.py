@@ -25,8 +25,8 @@ class NativeHUDTests(unittest.TestCase):
             return original.copy()
 
     def test_raised_controls_and_independent_face_gauges(self):
-        self.assertEqual(len(self.assets), 21)
-        self.assertEqual(len(hud.ART), 25)
+        self.assertEqual(len(self.assets), 27)
+        self.assertEqual(len(hud.ART), 28)
         layout = hud.ace_records((CLIENT / 'data/interface/1024.ace').read_bytes())
         sheet = self.image('menu-raised')
         self.assertEqual(sheet.size, (383, 57))
@@ -50,6 +50,23 @@ class NativeHUDTests(unittest.TestCase):
         pages = [self.image(f'QSlotNum{n}{state}') for n in (1, 2) for state in ('', '_up')]
         self.assertEqual({p.size for p in pages}, {(21, 16)})
         self.assertEqual(len({p.tobytes() for p in pages}), 4)
+
+    def test_window_decoration_matches_original_pixel_bounds(self):
+        crops = {
+            'statuswin': {'window-crest': (0, 0, 52, 48), 'window-title': (151, 22, 159, 48),
+                          'window-rim': (0, 48, 329, 334)},
+            'invenwin': {'window-slot': (39, 249, 71, 281), 'window-coin': (57, 444, 88, 464)},
+            'system_window_main': {'window-section': (27, 70, 35, 90)},
+        }
+        for stem, bounds in crops.items():
+            frame, = hud.an_frames((CLIENT/'data/interface'/f'{stem}.an').read_bytes())
+            source = hud.rgba(frame, (frame['w'], frame['h']))
+            for name, rect in bounds.items():
+                expected = source.crop(rect)
+                if name == 'window-rim':
+                    expected.paste((0, 0, 0, 0), (16, 16, 313, 270))
+                self.assertEqual(self.image(name).tobytes(), expected.tobytes())
+            self.assertNotIn('native-hud/'+stem+'.png', self.assets)
 
     def test_bad_source_fingerprints(self):
         for attr in ('ACE', 'PORTRAIT_INA', 'PORTRAIT_AN'):

@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="experience.css">
 <link rel="stylesheet" href="native-skin.css">
 <link rel="stylesheet" href="native-entry.css">
+<link rel="stylesheet" href="native-windows.css">
 <main>
 <div id="entry"><div class="server-name"><strong>猎人 MM</strong><span>1707　·　测试服</span></div>
 <label id="entry-preview" hidden><input id="entry-show-map" type="checkbox" autocomplete="off">查看离线地图</label>
@@ -153,6 +154,11 @@
 <div id="field-feedback">
 <button id="field-target" aria-label="查看目标与战斗操作" hidden></button>
 <button id="field-reselect" hidden>拾取当前掉落</button>
+<div id="field-cast" hidden>
+<span id="field-cast-name"></span>
+<button id="field-cast-confirm" type="button">施放火球术</button>
+<button id="field-cast-cancel" type="button">取消</button>
+</div>
 <div id="field-map-name" role="status"></div>
 <div id="field-wait" role="status" hidden>正在同步地图…</div>
 <div id="field-hover" hidden></div>

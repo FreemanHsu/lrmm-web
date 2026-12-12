@@ -19,6 +19,8 @@ def verify(page,out,report):
  page.wait_for_function('worldMapUI.imageReady')
  check('WORLD_MAP_ASSETS.width===800 && WORLD_MAP_ASSETS.height===600 && Object.keys(WORLD_MAP_ASSETS.maps).length===212 && WORLD_MAP_ASSETS.cursor.original_available===false','original Chinese et009 background and complete212 map index loaded; native cursor gap explicit')
  page.evaluate('worldPreview.setPaused(true)')
+ page.locator('#entry-show-map').check()
+ page.locator('#entry-show-map').blur()
  # Opening and closing while an old canvas pointer is held cancels that local gesture.
  page.evaluate('window.__beforeMapTarget=JSON.stringify(worldPreview.sim.player.target)')
  bounds=page.locator('#world').bounding_box()
@@ -39,6 +41,7 @@ def verify(page,out,report):
  page.keyboard.press('m')
  check('!document.querySelector("#world-map-panel").open && document.querySelector("#map-shortcut-input").value==="m"','typing M in input is isolated from map shortcut')
  page.evaluate('document.querySelector("#map-shortcut-input").remove()')
+ page.locator('#entry-show-map').uncheck()
  actual=json.loads(gzip.decompress((ROOT/HISTORY).read_bytes()))
  seed=next(x['state']for x in actual['steps']if x['step']=='fresh_entry')
  seed=json.loads(json.dumps(seed));seed['world']['player']['name']='OFFLINE MAP'

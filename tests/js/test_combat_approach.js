@@ -48,7 +48,7 @@ function scene(slot=0){
  const dom={},$=id=>dom[id]??=new Element(),events={},window={addEventListener:(k,fn)=>events[k]=fn};
  const document=window.document={getElementById:$,createElement:()=>new Element(),addEventListener:(k,fn)=>events[k]=fn};
  let now=0,waiting=()=>{},progress='reached';
- const vmContext=vm.createContext({window,document,structuredClone,Image:Element,Option:Element,
+ const vmContext=vm.createContext({window,document,structuredClone,crypto:require('node:crypto'),Image:Element,Option:Element,
   performance:{now:()=>now},setTimeout(fn,ms){now+=ms;waiting();fn()},GAMEPLAY_ASSETS:{},GAME_CATALOG:{items:{},monsters:{}}});
  for(const file of ['gameplay-ui','combat-approach'])vm.runInContext(fs.readFileSync(__dirname+'/../../web/'+file+'.js','utf8'),vmContext);
  const calls=[],moves=[],nav=new N.Navigation(256,256,new Uint8Array(65536)),metadata=new Uint8Array(131072);
@@ -124,7 +124,7 @@ function scene(slot=0){
  const pending=scene();pending.live.movingPost={};pending.live.movementUncertain={};pending.live.pending.add(0);
  pending.wait=()=>{pending.live.pending.clear();pending.live.movingPost=null;pending.live.movementUncertain=null};
  await pending.start();assert.equal(pending.calls.length,1);
- for(const outcome of ['stopped','changed','lost','member-only','removed','delayed']){
+ for(const outcome of ['stopped','changed','lost','member-only','removed','delayed','reused-old','double-stop']){
   const f=scene();f.fighting();f.target.cell=[12,10];
   const post=f.live.post;
   f.live.post=async(path,data)=>{
@@ -133,7 +133,14 @@ function scene(slot=0){
     if(outcome==='lost')throw Error('unknown');
     if(outcome==='removed')f.game.event({type:'entity_removed',key:'4:1'});
     else if(outcome==='delayed')f.wait=()=>f.game.event({type:'attack_stopped'});
-    else f.game.event({type:'attack_stopped',...outcome==='member-only'?{actor:3}:{}});
+    else{
+     if(outcome==='reused-old'){
+      const e=f.world.entities['4:1'];e.entry_generation++;
+      f.game.event({type:'entity',entity:e});
+     }
+     if(outcome==='double-stop')f.game.event({type:'attack_stopped'});
+     f.game.event({type:'attack_stopped',...outcome==='member-only'?{actor:3}:{}});
+    }
     if(outcome==='changed')f.target.entry_generation++;
    }
    return result;
@@ -141,6 +148,57 @@ function scene(slot=0){
   await f.start();
   assert.deepEqual(f.calls.map(o=>o.path),['stopped','delayed'].includes(outcome)?['/api/stop','/api/attack']:['/api/stop'],outcome);
   assert.equal(!!f.game.attackUncertain,outcome==='lost');
+ }
+ for(const kind of [0,1])for(const outcome of ['confirmed','late-clear','rejected','conflict','unconfirmed','recovery','other-request',
+  'other-drop','other-player','previous','member','target','entry','stream','blur','stop','restored','timeout','transient-conflict']){
+  const f=scene();f.target.cell=[12,10];
+  const {world,live,game}=f;
+  world.pets_snapshot_complete=true;
+  live.motion.get(0).position_valid=true;
+  const drop=world.drops[4]={id:4,kind,...kind?{resource:197,variant:0}:{item:354,count:1},cell:[10,10],generation:2};
+  const post=live.post;
+  live.post=async(path,body)=>{
+   const result=await post(path,body);
+   if(path.endsWith('/pickup'))return {kind:kind?'pickup_core':'pickup_item',status:'pending',
+    request_id:body.request_id,drop:structuredClone(body.expected)};
+   return result;
+  };
+  game.selectDrop('4');await f.$('drop-pickup').click();
+  assert.equal(f.calls.length,1);assert.equal(world.inventory_operation.status,'pending');
+  game.event({type:'pickup_requested',drop_id:drop.id});
+  if(outcome==='restored')game.localPickupRequest=null;
+  const receipt={...world.inventory_operation,status:'confirmed'};
+  let ticks=0;
+  f.wait=()=>{
+   assert.equal(f.calls.length,1);assert.equal(f.moves.length,0);
+   ticks++;
+   if(outcome==='timeout'||ticks<2)return;
+   if(ticks===2){
+    if(['rejected','conflict','unconfirmed'].includes(outcome))receipt.status=outcome;
+    if(outcome==='recovery')receipt.recovery_required=true;
+    if(outcome==='other-request')receipt.request_id='unrelated';
+    if(outcome==='other-drop')receipt.drop={...receipt.drop,generation:3};
+    if(outcome==='previous')receipt.prior_session=true;
+    if(outcome==='other-player')world.player.entity_id++;
+    if(outcome==='entry')live.entryGeneration++;
+    if(outcome==='stream')live.generation++;
+    if(outcome==='member')f.selection.revision++;
+    if(outcome==='target')f.target.entry_generation++;
+    if(outcome==='blur')f.events.blur();
+    if(outcome==='stop')game.stopAttack();
+    if(outcome==='transient-conflict')game.event({type:'inventory_operation',operation:{...receipt,status:'conflict'}});
+    game.event({type:'inventory_operation',operation:receipt});
+   }
+   if(outcome!=='late-clear'||ticks>=4)game.event({type:'pickup',drop_id:4});
+  };
+  await f.start();
+  if(outcome==='timeout')game.event({type:'inventory_operation',operation:receipt});
+  const positive=['confirmed','late-clear'].includes(outcome);
+  assert.equal(f.calls.length,positive?2:1,kind+' '+outcome);
+  if(positive){
+   assert.equal(f.calls[1].path,'/api/attack');assert.equal(f.calls[1].expected_target.entry_generation,2);
+   assert.equal(ticks,outcome==='late-clear'?4:2);
+  }
  }
  console.log('Single-click pursuit: owner/pet, moving target, bounded legs, entry/intent races, guarded target switch and stop passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -43,18 +43,23 @@
    this.intent=null;
    return true;
   }
-  current(c){
+  observePickup(){
+   const c=this.intent;
+   if(c?.afterPickup&&!['pending','confirmed'].includes(c.g.pickupProgress(c.afterPickup)))this.cancel();
+  }
+  identityCurrent(c){
    const {g,w,key,s}=c,{live,sim}=this.v,e=w.entities[key];
    return this.intent===c&&!this.doc.hidden&&live.ready&&live.epoch===c.epoch&&live.generation===c.stream&&
     live.entryGeneration===s.entry_generation&&g.world===w&&this.game()===g&&w.map===c.map&&
     g.selected===key&&g.generation===c.revision&&w.player.entity_id===c.owner&&w.player.hp>0&&w.player.status!==1&&
-    !g.busy&&!g.attackUncertain&&!g.pickupLock()&&!g.targetReplaced&&
+    !g.busy&&!g.attackUncertain&&!g.attackFlight&&!g.statItemBusy&&!g.targetReplaced&&
     !root.fireballUI?.busy&&!root.npcUI?.busy&&!root.npcUI?.flow?.pending&&!root.npcUI?.flow?.uncertain&&
     e?.key===key&&e.kind===4&&e.hp>0&&e.status!==1&&e.resource===c.resource&&e.entry_generation===c.entry&&
     cell(e.cell)&&cell(e.target??e.cell)&&same(this.selection(),s)&&
     c.actors.every((a,i)=>a&&[sim.player,...sim.pets].includes(a)&&a.generation===s.actors[i].generation&&a.serverSlot===s.actors[i].slot)&&
     performance.now()<c.until;
   }
+  current(c){return this.identityCurrent(c)&&!c.g.pickupLock()}
   next(c,goal){
    const {v}=this,a=c.actors[0],channel=a.serverSlot?1:0;
    const to={x:goal[0],y:goal[1]},route=v.nav.find(a.cell,to,channel);
@@ -76,6 +81,7 @@
     g?.note('请先选择参战成员和存活的怪物。');return;
    }
    const actors=s.actors.map(m=>[sim.player,...sim.pets].find(a=>a.serverSlot===m.slot&&a.generation===m.generation));
+   const original=w.combat.target,originalIdentity=g.activeIdentity&&{...g.activeIdentity};
    const c=this.intent={g,w,key,s:structuredClone(s),actors,map:w.map,owner:w.player.entity_id,revision:g.generation,
     resource:e.resource,entry:e.entry_generation,epoch:live.epoch,stream:live.generation,until:performance.now()+15000,
     visited:new Set([JSON.stringify(actors[0]?.cell)])};
@@ -84,14 +90,31 @@
     if(!this.current(c)||live.movementUncertain&&!live.movingPost)throw Error('追击已取消，请核对目标、成员与连接状态。');
    };
    try{
+    // A player can click one specific monster just after the pickup POST
+    // returns pending. Wait briefly for that exact operation. No commands
+    // (including approach and stop) are allowed while the lock is present.
+    if(!original&&ready()&&g.pickupProgress(g.localPickupRequest)==='pending'){
+     c.afterPickup=g.localPickupRequest;
+     const deadline=performance.now()+1800,pending=live.pending;
+     g.note('正在等待拾取确认。确认后将接近所点的怪物，点地面可取消。');
+     for(;;){
+      if(!this.identityCurrent(c)||!ready()||live.pending!==pending||w.combat.target||g.fighting.size)return;
+      const status=g.pickupProgress(c.afterPickup);
+      if(!['pending','confirmed'].includes(status))return;
+      if(performance.now()>=deadline){g.note('拾取仍待核对，已取消追击。');return}
+      if(status==='confirmed'&&!g.pickupLock())break;
+      await wait();
+     }
+    }
     check();
     const pending=live.pending;
     while(!ready()){
      await wait();check();
      if(live.pending!==pending)return;
     }
-    if(w.combat.target&&w.combat.target!==key){
-     const original=w.combat.target,serial=g.stopSerial,active=w.entities[original];
+    if(w.combat.target!==original||original&&!same(originalIdentity,g.activeIdentity))return;
+    if(original&&original!==key){
+     const serial=g.stopSerial,active=w.entities[original];
      if(this.doc.getElementById('battle-stop').disabled||!active||g.activeIdentity?.key!==original||
         g.activeIdentity.resource!==active.resource||g.activeIdentity.entry!==active.entry_generation){
       g.note('请先核对当前战斗并停止攻击，再换目标。');return;
@@ -107,7 +130,7 @@
       if(performance.now()>=deadline){g.note('尚未收到全队停攻状态，已取消换怪。');return}
       await wait();check();
      }
-     if(!ready()||w.combat.target||g.fighting.size)return;
+     if(!ready()||w.combat.target||g.fighting.size||g.stopSerial!==serial+1)return;
     }
     for(let count=0;count<=5;count++){
      check();

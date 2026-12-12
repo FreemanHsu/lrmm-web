@@ -34,7 +34,7 @@
     card.xp.hidden?'':card.xp.textContent,card.xp.hidden?'':card.card.title].filter(Boolean).join(' · '):'空出战槽 '+slot;
    const key=[label,row?.chosen,actor?.type,actor?.generation,actor?.resource,actor?.record91,actor?.variant,window.gameplay?.coreIcons?.ready].join('|');
    if(key===f.key)continue;
-   f.key=key;f.generation=slot?actor?.generation:0;
+   f.key=key;f.generation=slot?actor?.generation:0;f.chosen=!!row?.chosen;
    const b=f.button;
    b.disabled=!row;b.title=label;b.setAttribute('aria-label',label);
    b.setAttribute('aria-pressed',String(!!row?.chosen));
@@ -92,7 +92,7 @@
  }
  function phase(name){
   const active=name==='ready';
-  if(active!==game&&(active||['selecting','offline','failed','login'].includes(name))){
+  if(active!==game&&(active||['selecting','offline','failed'].includes(name))){
    game=active;main.classList.toggle('in-world',game);
    if(game){
     $('play-help').open=$('debug-tools').open=false;
@@ -110,7 +110,7 @@
    }
   }
   waitingPhase(name);
-  if(!active)hover(null);
+  if(!active){hover(null);gains.length=0;lastCast=null;shown=pressed=null;card.hidden=true}
   if(active&&window.worldPreview?.data?.map!==map){
    const node=$('field-map-name'),data=window.worldPreview.data;
    map=data.map;node.textContent=data.label;node.hidden=false;
@@ -125,13 +125,45 @@
   if(!$(id).hasAttribute('data-front'))document.querySelector('[aria-controls="'+id+'"][data-panel-target]').click();
  }
  $('field-target').onclick=()=>open('command-panel');
+ const card=$('field-cast'),commit=$('field-cast-confirm');
+ let shown=null,pressed=null,lastCast=null;
+ function castChanged(){
+  const skill=window.fireballUI,preview=skill?.preview;
+  const active=game&&window.worldPreview?.live.ready;
+  const op=skill?.operation,flight=skill?.flight;
+  if(active&&flight&&!op)lastCast={epoch:flight.epoch,id:flight.request_id,status:'sending'};
+  if(active&&op&&lastCast&&op.epoch===lastCast.epoch&&lastCast.id===op.request_id&&
+     lastCast.status!==op.status&&!op.prior_session){
+   lastCast.status=op.status;message(skill.describe(op),'damage');
+  }
+  const next=active&&preview&&skill.previewValid()?preview:null;
+  if(shown!==next){
+   if(shown&&!next&&!flight&&active&&skill.note)message(skill.note,'damage');
+   shown=next;pressed=null;card.hidden=!next;
+   if(next)$('field-cast-name').textContent=next.name+' · '+next.cost+' MP'+(next.movingTarget?' · 移动中':'');
+  }
+  if(next)commit.disabled=$('fireball-confirm').disabled;
+ }
+ new MutationObserver(castChanged).observe($('fireball-status'),{childList:true});
+ commit.onpointerdown=e=>{pressed=e.button===0?shown:null};
+ commit.onpointercancel=()=>{pressed=null};
+ window.addEventListener('blur',()=>{pressed=null});
+ commit.onclick=e=>{
+  const valid=(e.detail===0||pressed===shown)&&!e.shiftKey&&!e.metaKey&&!e.altKey&&!e.ctrlKey;
+  pressed=null;
+  if(valid&&shown&&shown===window.fireballUI.preview&&window.fireballUI.previewValid()&&
+     !document.hidden&&document.hasFocus())$('fireball-confirm').click();
+ };
+ $('field-cast-cancel').onclick=()=>{
+  if(shown&&shown===window.fireballUI.preview)$('fireball-cancel').click();
+ };
  $('field-stop').onclick=()=>{
   if(!$('battle-stop').disabled)$('battle-stop').click();
   else if(window.combatApproachUI?.cancel())message('已取消后续追击。当前移动段仍由服务器处理。','battle-status');
  };
  const log=$('field-log');
  function message(text,kind){
-  if(!text||log.lastElementChild?.textContent===text)return;
+  if(!text||kind!=='gain'&&log.lastElementChild?.textContent===text)return;
   const follow=log.scrollHeight-log.scrollTop-log.clientHeight<8;
   const li=document.createElement('li');li.textContent=text;li.className=kind;
   log.append(li);while(log.childElementCount>80)log.firstChild.remove();
@@ -177,6 +209,12 @@
  draft.addEventListener('input',()=>{text.value=draft.value;text.dispatchEvent(new Event('input'))});
  function chat(){open('chat-panel');$('chat-recipient').focus({preventScroll:true})}
  $('field-whisper').onclick=chat;
+ document.addEventListener('keydown',e=>{
+  if(!game||!desktop.matches||!window.worldPreview?.live.ready||e.defaultPrevented||
+     e.key!=='Enter'||e.isComposing||e.keyCode===229||e.repeat||e.shiftKey||e.altKey||e.ctrlKey||e.metaKey||
+     ![$('world'),document.body].includes(e.target)||draft.disabled||$('world-map-panel').open)return;
+  e.preventDefault();draft.focus({preventScroll:true});
+ });
  draft.onkeydown=e=>{
   e.stopPropagation();if(e.isComposing||e.keyCode===229||e.repeat)return;
   if(e.key==='Enter')chat();
@@ -207,5 +245,44 @@
   box.style.left=Math.max(0,Math.min(event.clientX+15,innerWidth-box.offsetWidth-5))+'px';
   box.style.top=Math.max(0,event.clientY-32)+'px';
  }
- window.Experience={phase,projectParty,quickbar,hover};
+ const gains=[];
+ function growth(previous,current){
+  if(!game||!window.worldPreview?.live.ready)return;
+  const amount=value=>typeof value==='string'&&/^(0|[1-9][0-9]{0,19})$/.test(value)?BigInt(value):null;
+  const old=amount(previous.experience),xp=amount(current.experience);
+  let text;
+  if(old!==null&&xp!==null&&xp>old)text='经验 +'+(xp-old);
+  else if(Number.isInteger(previous.level)&&current.level>previous.level)text='升级！ Lv.'+current.level;
+  if(!text)return;
+  message(text,'gain');
+  gains.push({text,at:performance.now()});if(gains.length>4)gains.shift();
+ }
+ function drawParty(ctx,sim,camera,world,foreground){
+  if(!game||!world||!window.worldPreview?.live.ready)return;
+  ctx.save();
+  if(!foreground){
+   for(const actor of [sim.player,...sim.pets]){
+    const face=faces[actor.serverSlot];
+    if(!face||actor!==sim.player&&actor.generation!==face.generation)continue;
+    const x=Math.round(actor.pos.x-camera.x),y=Math.round(actor.pos.y-camera.y);
+    ctx.beginPath();ctx.ellipse(x,y,17,7,0,0,2*Math.PI);ctx.fillStyle='#1c1a2266';ctx.fill();
+    if(!face.chosen)continue;
+    ctx.beginPath();ctx.ellipse(x,y,actor===sim.player?27:21,actor===sim.player?12:9,0,0,2*Math.PI);
+    ctx.strokeStyle='#196c44';ctx.lineWidth=3;ctx.stroke();
+    ctx.strokeStyle='#a9ff5c';ctx.lineWidth=1.5;ctx.stroke();
+   }
+  }else{
+   const x=Math.round(sim.player.pos.x-camera.x),y=Math.round(sim.player.pos.y-camera.y);
+   ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle='#291828';
+   const label=(s,dy,color)=>{ctx.fillStyle=color;ctx.strokeText(s,x,y+dy);ctx.fillText(s,x,y+dy)};
+   ctx.font='bold 12px system-ui';
+   if(world.player.name)label(world.player.name,-77,'#ff83c7');
+   const now=performance.now();
+   while(gains.length&&now-gains[0].at>1550)gains.shift();
+   ctx.font='bold 16px system-ui';
+   gains.forEach((g,i)=>label(g.text,-100-(gains.length-i-1)*19-Math.round((now-g.at)/35),'#fff17a'));
+  }
+  ctx.restore();
+ }
+ window.Experience={phase,projectParty,quickbar,hover,growth,drawParty};
 })();

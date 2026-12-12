@@ -105,6 +105,12 @@ def scenarios(page, out, report):
 
     panel=page.locator('#skills-panel')
     toolbar=page.locator('#skills-toggle')
+    # In the 1707 layout the field menu is unavailable at the login screen.
+    # Preserve the original pre-entry exercise on the archived layout.
+    field=page.locator('.native-menu').count()>0
+    if field:
+        seed(416)
+        assert toolbar.is_visible()
     assert panel.is_hidden()
     toolbar.click()
     assert panel.is_visible()
@@ -132,6 +138,10 @@ def scenarios(page, out, report):
     page.locator('[data-panel-target="shop-panel"]').click()
     page.locator('#shop-list').select_option('5:7')
     assert page.locator('#shop-open').is_enabled()
+    if field:
+        # The toolbar brings an existing obscured skill panel to the front.
+        toolbar.click()
+        assert panel.is_visible() and panel.get_attribute('data-front') is not None
     for points,expected in [(1,{'level':1,'allocated_sp':4,'spent':1,'remaining':89}),(13,{'level':3,'allocated_sp':16,'spent':13,'remaining':77}),(90,{'level':4,'allocated_sp':24,'spent':21,'remaining':69})]:
         choose(points)
         check('JSON.stringify(__t417.ui.choice.preview)===JSON.stringify('+json.dumps(expected)+')')
@@ -159,10 +169,16 @@ def scenarios(page, out, report):
     check('__t417.ui.choice===null && !__t417.ui.busy && __t417.posts.length===0')
     assert page.locator('#shop-open').is_enabled()
     toolbar.click()
+    if field:
+        page.locator('[data-panel-target="role-panel"]').click()
     page.locator('#growth-power').click()
     assert page.locator('#skill-allocation-select').is_disabled()
     page.locator('#growth-cancel').click()
     assert page.locator('#skill-allocation-select').is_enabled()
+    if field:
+        page.locator('[data-panel-close="role-panel"]').click()
+        page.locator('[data-panel-target="shop-panel"]').click()
+        page.locator('[data-panel-close="shop-panel"]').click()
     done('unchanged-level, multi-level and capped lower-spend previews preserve actual values; cancel and I-close send nothing; shared locks repaint both ways')
 
     choose()
@@ -306,7 +322,9 @@ def main(argv=None):
             assert target.is_file() and sha(target)==digest, 'tracked production file differs: '+relative
             report['tracked_web_sha256'][relative]=digest
         report['production_baseline']=baseline_commit
-        server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)
+        class StaticServer(http.server.ThreadingHTTPServer):
+            request_queue_size=128
+        server=StaticServer(('127.0.0.1',0),Handler)
         assert server.server_port!=18800
         origin=f'http://127.0.0.1:{server.server_port}';report['static_origin']=origin
         thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()

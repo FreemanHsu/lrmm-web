@@ -2,6 +2,14 @@
 import argparse,json
 from offline_page import ROOT,run_page
 from test_fireball_offline import HISTORY,SETUP
+from experience_controls import SOURCE, front, close, focus_source
+
+def bind_item(page,item):
+ front(page,'system-panel')
+ page.locator('#quickbar-source').select_option(f'item:{item}:0')
+ page.locator('#quickbar-target').select_option('0')
+ page.locator('#quickbar-bind').click()
+ close(page,'system-panel')
 
 SETUP_ITEMS=SETUP.replace('OFFLINE FIREBALL','OFFLINE QUICK ITEM').replace('1725','2051').replace('await __seedFire();', '''
  w.inventory_operation=null;w.inventory_previous=null;w.pet_operation=null;w.combat.target=null;
@@ -23,7 +31,7 @@ def verify(page,out,r):
   page.evaluate(SETUP_ITEMS,state);page.wait_for_load_state('networkidle');page.evaluate('worldPreview.render();quickbarIntegration.paint()')
  def key(k):page.evaluate('document.activeElement?.blur()');page.keyboard.press(k)
  def bind():
-  page.locator('#quickbar-source').select_option('item:3705:0');page.locator('#quickbar-target').select_option('0');page.locator('#quickbar-bind').click();page.locator('#quickbar-bind').blur()
+  bind_item(page,3705)
  seed();bind();key('1')
  check("memberSelectionUI.snapshot().actors.length===1&&memberSelectionUI.snapshot().actors[0].slot===0",'normal digit selects sole owner')
  page.locator('[data-quickbar-slot="0"]').click();check('gameplay.inventorySelection?.source_slot===79&&__calls.length===0','pointer previews item with zero request')
@@ -34,6 +42,7 @@ def verify(page,out,r):
  key('F1');check('__calls.length===1&&gameplay.statItemBusy','HTTP before SSE preserves local unresolved lock')
  page.evaluate("""async()=>{const q=__calls[0].body;await __fireEvent({type:'inventory_delta',slot:79,item:{...q.expected,count:1}});await __fireEvent({type:'vitals',actor_kind:3,index:11,value:worldPreview.liveWorld.player.stats[13]});await __fireEvent({type:'inventory_operation',operation:{kind:'use_stat',request_id:q.request_id,source_slot:79,item:q.expected,profile_id:'ordinary-character-stat-zero-delay-v1',stat:'mp',stat_index:11,status:'confirmed',state_before:{before:130,maximum:worldPreview.liveWorld.player.stats[13],expected_after:worldPreview.liveWorld.player.stats[13]},observed:{source:true,stat:true,value:worldPreview.liveWorld.player.stats[13]}}})}""")
  check('!gameplay.statItemBusy&&__calls.length===1&&worldPreview.liveWorld.inventory.pocket[79].count===1','only current synthetic two-part authority releases local lock')
+ check("document.querySelector('#field-log').textContent.includes('本格药品 2→1，MP 130→'+gameplay.world.player.stats[13])",'in-world log shows stack and actual MP observation')
  page.locator('#bag-panel').screenshot(path=str(out/'owner-confirmed-synthetic.png'))
  seed();bind();key('Backquote');key('F1');check('__calls.length===0&&!gameplay.inventorySelection','multiple selected members do not default to owner')
  seed();bind();key('1');page.evaluate('memberSelectionUI.toggle(0)');key('F1');check('__calls.length===0&&!gameplay.inventorySelection','none remains zero request')
@@ -43,10 +52,10 @@ def verify(page,out,r):
  page.evaluate("async()=>{__calls[0].reject(Error('synthetic transport loss'));await Promise.resolve();await Promise.resolve()}");page.wait_for_function('__reads===1')
  key('F1');check('__calls.length===1&&petStatItemUI.busy','pet unknown remains owned without resend')
  page.locator('#quickbar').screenshot(path=str(out/'pet-unknown-synthetic.png'))
- seed();bind();key('1');page.locator('#quickbar-source').focus();page.keyboard.press('F1');check('__calls.length===0','editing focus does not consume F')
- page.locator('#quickbar-source').blur();page.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'F1',repeat:true,bubbles:true}))");check('__calls.length===0','repeated key event zero request')
+ seed();bind();key('1');focus_source(page);page.keyboard.press('F1');check('__calls.length===0','editing focus does not consume F')
+ close(page,'system-panel');page.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'F1',repeat:true,bubbles:true}))");check('__calls.length===0','repeated key event zero request')
  page.set_viewport_size({'width':430,'height':932});page.locator('#quickbar').screenshot(path=str(out/'quick-item-mobile-synthetic.png'))
- check("document.getElementById('quickbar').textContent.includes('满值仍消耗')",'normal pre-action help states consumption at full vitals')
+ check("document.getElementById('key-settings').textContent.includes('满值仍消耗')",'normal pre-action help states consumption at full vitals')
 
 
 # Same normal page and isolation harness, with a fixed already-approved profile.
@@ -80,7 +89,7 @@ def verify_delayed(page,out,r):
    window.__delay=remaining=>__fireEvent({type:'consumable_delay_state',state:{profile_id:'same-item-client-delay-v1',epoch:live.epoch,blocked_ms:0,capacity_remaining_ms:0,remaining_ms:{4376:remaining}}});
    worldPreview.render();quickbarIntegration.paint();
   }""")
-  page.locator('#quickbar-source').select_option('item:4376:0');page.locator('#quickbar-target').select_option('0');page.locator('#quickbar-bind').click();page.locator('#quickbar-bind').blur()
+  bind_item(page,4376)
  seed();key('1')
  check("gameplay.consumableDelayRemaining(worldPreview.liveWorld.consumable_capabilities.profiles[0])===0",'normal hydrate retains fixed delayed capability and shared ready state')
  page.locator('[data-quickbar-slot="0"]').click()
@@ -125,6 +134,7 @@ def verify_delayed(page,out,r):
  }""")
  page.wait_for_function('petStatItemUI.operation?.status==="confirmed"&&!petStatItemUI.busy')
  check('__delayedPosts.length===2&&worldPreview.liveWorld.inventory.pocket[79].count===1','synthetic pet two-part authority wins over late pending HTTP')
+ check("Array.from(document.querySelectorAll('#field-log .quickbar-status')).at(-1).textContent.includes('出战槽 1 MP · 服务器已确认，本格药品 2→1，MP '+__delayedPetReceipt.state_before.before)",'current pet stack and observed MP reach player chat')
  page.set_viewport_size({'width':430,'height':932})
  page.locator('#bag-panel').screenshot(path=str(out/'delayed-pet-mobile-synthetic.png'))
  page.locator('#quickbar').screenshot(path=str(out/'delayed-quickbar-mobile-synthetic.png'))
@@ -136,11 +146,38 @@ def verify_delayed(page,out,r):
  page.evaluate("()=>{const l=worldPreview.live;return l.event({id:l.lastId+1,type:'consumable_delay_state',epoch:l.epoch-1,state:{profile_id:'same-item-client-delay-v1',epoch:l.epoch-1,blocked_ms:967,capacity_remaining_ms:0,remaining_ms:{4376:967}}},l.generation)}")
  check('gameplay.consumableDelay.state.epoch===worldPreview.live.epoch&&__delayedPosts.length===2','old epoch interval event does not replace current anchor or resend')
  page.evaluate('__seedFire()');check('__delayedPosts.length===2&&!gameplay.statItemBusy&&!petStatItemUI.busy','normal synthetic sync hydration restores capability without replay')
- page.locator('#quickbar-source').focus();page.keyboard.press('F1');check('__delayedPosts.length===2','editing focus remains zero additional POST')
- page.locator('#quickbar-source').blur();page.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'F1',repeat:true,bubbles:true}))");check('__delayedPosts.length===2','repeat key remains zero additional POST')
+ close(page,'bag-panel')
+ focus_source(page);page.keyboard.press('F1');check('__delayedPosts.length===2','editing focus remains zero additional POST')
+ close(page,'system-panel');page.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'F1',repeat:true,bubbles:true}))");check('__delayedPosts.length===2','repeat key remains zero additional POST')
  r['synthetic_posts']=page.evaluate('__delayedPosts');r['synthetic_refresh_reads']=page.evaluate('__reads')
  if not r['narrow_controls_fit']:raise AssertionError('Normal narrow pet target control overflows viewport; public CSS fix belongs to root')
+ # The same pet slots and generations may return with lower HP/MP. Exercise
+ # the actual phase/ready sequence without a live realm or a backend edit.
+ page.set_viewport_size({'width':1280,'height':720})
+ front(page,'pets-panel')
+ for phase in ('transitioning','reconnecting'):
+  page.evaluate("phase=>__fireEvent({type:'phase',phase})",phase)
+  check("""(()=>{const slots=[...document.querySelectorAll('[data-summon-slot]')];
+    return slots.length===3&&slots.every(n=>n.textContent.includes('待同步')&&!/HP [0-9]/.test(n.textContent))
+      &&document.querySelector('#pet-recall-source').disabled
+      &&[...document.querySelectorAll('.native-face')].every(n=>n.disabled&&!/HP [0-9]/.test(n.title));
+  })()""",phase+' clears old owner/pet bars and all deployment slot readings')
+  page.evaluate("""async phase=>{
+    const w=__fireState.world,base=phase==='transitioning'?280:170;
+    [w.player,...[0,1,2].map(i=>w.pets['0:'+i])].forEach((actor,index)=>{
+      actor.hp=actor.stats[10]=base+index;actor.stats[11]=base-40+index;
+    });
+    await __seedFire();
+  }""",phase)
+  check("""(()=>{const faces=[...document.querySelectorAll('.native-face')],w=__fireState.world;
+    return faces.length===4&&faces.every((face,index)=>{
+      const p=index?w.pets['0:'+(index-1)]:w.player;
+      const slot=index&&document.querySelector('[data-summon-slot="'+(index-1)+'"]');
+      return face.title.includes('HP '+p.hp+' / ')&&face.title.includes('MP '+p.stats[11]+' / ')&&
+       (!index||slot.textContent.includes('HP '+p.hp+'/')&&slot.textContent.includes('MP '+p.stats[11]+'/'));
+    })&&__delayedPosts.length===2;
+  })()""",phase+' presents fresh readings for the owner and three unchanged pet identities, no resend')
 
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True);p.add_argument('--delayed',action='store_true');a=p.parse_args()
- raise SystemExit(run_page(a.output,'t1100-delayed-quick-item-' if a.delayed else 't1051-quick-item-browser-',(__file__,HISTORY,'tests/browser/test_fireball_offline.py','web/quickbar-ui.js','web/quickbar-integration.js','web/member-selection-ui.js','web/gameplay-ui.js','web/pet-stat-item-ui.js','web/world-player.js'),verify_delayed if a.delayed else verify))
+ raise SystemExit(run_page(a.output,'t1100-delayed-quick-item-' if a.delayed else 't1051-quick-item-browser-',(__file__,SOURCE,HISTORY,'tests/browser/test_fireball_offline.py','web/quickbar-ui.js','web/quickbar-integration.js','web/member-selection-ui.js','web/gameplay-ui.js','web/pet-stat-item-ui.js','web/world-player.js'),verify_delayed if a.delayed else verify))

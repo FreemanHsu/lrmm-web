@@ -29,7 +29,7 @@
  #world[data-hover=npc]{cursor:pointer}
  .map-area{container-type:normal}
  #play-area{--left:0px;--right:0px}
- #play-windows{inset:0 0 49px}
+ #play-windows{inset:0 0 60px}
  #play-windows>.play-panel:not(dialog){max-width:calc(100% - 52px);border:2px solid #956f41;border-radius:10px;background:linear-gradient(115deg,#314550,#172a39);box-shadow:0 0 0 1px #362314,0 8px 22px #1012186e}
  #play-windows>.play-panel[data-front]:not(dialog){border-color:#edc782}
  .window-title{background:linear-gradient(#447ba4,#235583 50%,#173c66 54%,#214e7d);border-bottom:2px solid #d5a85f;text-shadow:1px 1px #113254}
@@ -87,6 +87,9 @@
  #play-windows #minimap-panel:has(canvas:hover) :is(#minimap-tip,#minimap-legend){display:block;position:relative;z-index:2;background:#112232ed;margin:0;padding:5px 9px;font-size:13px}
  #world-map-panel::backdrop{background:#05132148}
  #field-feedback{display:block;position:absolute;inset:0;pointer-events:none;z-index:2}
+ #field-cast:not([hidden]){display:flex;align-items:center;gap:8px;position:absolute;bottom:125px;left:50%;transform:translateX(-50%);pointer-events:auto;background:#132c43ee;border:2px ridge #f8d387;border-radius:8px;box-shadow:0 3px 9px #10253868;padding:5px 9px;color:#fff1bc;font-size:14px}
+ #field-cast button{white-space:nowrap;font-size:14px;padding:6px 12px;border-color:#d6b97b}
+ #field-cast-confirm{background:linear-gradient(#b44820,#85220f)}
  #field-reselect{position:absolute;bottom:66px;left:50%;transform:translateX(-50%);pointer-events:auto;background:#244b69eb;color:#ffedbd;border-color:#efc180}
  #field-target,#field-wait,#field-map-name{position:absolute;top:13px;left:50%;transform:translateX(-50%);max-width:40vw;text-align:center}
  #field-target{pointer-events:auto;font:bold 13px system-ui;color:#fff6d9;background:linear-gradient(#e33925,#b10a05) left bottom / var(--target-hp,0%) 4px no-repeat #17314ad9;border:1px solid #f8d387;padding:5px 16px 9px;text-shadow:1px 1px #23222a}
@@ -96,11 +99,13 @@
  #field-chat{display:block;position:absolute;bottom:0;left:0;z-index:1;width:412px;background:#0d0d126e;font:13px/17px system-ui;color:#fff5ac;text-shadow:1px 1px 1px #000}
  #field-log{margin:0;list-style:none;padding:4px 8px;height:87px;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;scrollbar-color:#e6cd9b #19263075}
  #field-log .damage{color:#ffe5d1}
+ #field-log .gain{color:#fff17a;font-weight:700}
  #field-log .whisper{color:#98eeff}
  #field-log .quickbar-status{color:#92ffbc}
- #field-chat>div{display:flex;align-items:stretch;background:#f3ecdf;height:24px}
- #field-chat button{border-radius:0;background:linear-gradient(#4a8bb7,#1e406b);border:1px solid #b08a59;padding:0 12px;font-size:13px}
- #field-chat input{flex:auto;font:13px system-ui;padding:1px 7px;color:#282329;background:transparent;border:1px solid #8a7359}
+ #field-chat>div{display:flex;align-items:stretch;background:#e4dfd7 url(native-hud/chatinput.png) center / 100% 100% no-repeat;height:24px}
+ #field-chat button{border-radius:0;background:transparent;border:0;width:101px;padding:0 0 0 17px;font:bold 13px system-ui;color:#173454}
+ #field-chat input{flex:auto;font:13px system-ui;padding:1px 7px;color:#282329;background:transparent;border:0}
+ #field-chat input::placeholder{color:#454649}
  .native-portraits{display:flex;position:absolute;top:3px;right:2px;z-index:2}
  .native-portraits.folded .native-face{visibility:hidden}
  .native-face .native-level{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);color:#fff6cb;font:bold 11px system-ui;text-shadow:1px 1px #16101c;-webkit-text-stroke:2px #321a0e;paint-order:stroke fill;z-index:3}

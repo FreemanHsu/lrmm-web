@@ -87,8 +87,8 @@ def scenarios(page, out, report):
         page.screenshot(path=str(out / name))
         report['screenshots'].append(name)
 
-    page.locator('[data-panel-target="shop-panel"]').click()
     seed(382)
+    page.locator('[data-panel-target="shop-panel"]').click()
     page.locator('#shop-list').select_option('5:7')
     assert page.locator('#shop-sale-open').is_enabled()
     page.locator('#shop-sale-open').click()
@@ -242,7 +242,9 @@ def main(argv=None):
         do_HEAD=do_PUT=do_PATCH=do_DELETE=do_OPTIONS=do_CONNECT=do_POST
 
     try:
-        server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)
+        class StaticServer(http.server.ThreadingHTTPServer):
+            request_queue_size=128
+        server=StaticServer(('127.0.0.1',0),Handler)
         assert server.server_port!=18800
         origin=f'http://127.0.0.1:{server.server_port}';report['static_origin']=origin
         thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()

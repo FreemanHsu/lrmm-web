@@ -3,6 +3,7 @@ import argparse
 import json
 from offline_page import ROOT, run_page
 from test_fireball_live import PLAN
+from experience_controls import front,close,SOURCE
 
 HISTORY='docs/evidence/t716-pet-heal-actual02/report.json'
 SETUP=r'''async state=>{
@@ -36,11 +37,19 @@ def verify(page,out,r):
     check('!fireballUI.busy && __calls.length===0','closing skills cancels unsent fireball')
     panel();page.locator('#fireball-select').click();page.locator('#fireball-cancel').click()
     check('!fireballUI.busy && __calls.length===0','normal cancel sends nothing')
+    page.locator('#skills-toggle').click()
+    front(page,'system-panel')
     page.locator('#quickbar-source').select_option('skill:8:0');page.locator('#quickbar-target').select_option('0');page.locator('#quickbar-bind').click()
-    page.locator('#quickbar-bind').blur();page.keyboard.press('F1')
+    close(page,'system-panel');page.locator('#world').focus();page.keyboard.press('F1')
     check('fireballUI.preview?.target.key==="4:23" && __calls.length===0','normal F1 opens monster preview without submitting')
-    page.locator('#fireball-cancel').click()
-    page.locator('#fireball-select').click();page.locator('#fireball-confirm').click()
+    page.locator('#field-cast-cancel').click()
+    check('!fireballUI.busy && __calls.length===0','field cancel sends nothing')
+    page.keyboard.press('F1')
+    page.locator('#field-cast-confirm').wait_for()
+    check('document.getElementById("skills-panel").hidden && document.getElementById("field-cast-name").textContent.includes("65 MP")','preview visible with skills closed')
+    page.screenshot(path=str(out/'field-fireball.png'))
+    page.locator('#field-cast-confirm').click()
+    check('document.getElementById("field-cast").hidden','submitted card cannot be clicked again')
     check('__calls.length===1 && __calls[0].path==="/api/skill/fireball" && __calls[0].body.expected.mp===130 && __calls[0].body.target.entry_generation===900001','one exact monster request')
     page.evaluate('''()=>{window.__pending=__receipt();__fireEvent({type:'skill_operation',operation:__pending});const e={...worldPreview.liveWorld.entities['4:23'],status:1,hp:0};__fireEvent({type:'entity',entity:e});__fireEvent({type:'vitals',actor_kind:3,index:11,value:65});window.__confirmed=__receipt('confirmed');__fireEvent({type:'skill_operation',operation:__confirmed})}''')
     check('fireballUI.operation?.status==="confirmed" && !fireballUI.busy && worldPreview.liveWorld.entities["4:23"].hp===0','death before matching success preserves confirmed receipt')
@@ -48,6 +57,8 @@ def verify(page,out,r):
     check('fireballUI.operation?.status==="confirmed" && __calls.length===1','late pending HTTP cannot replace confirmed SSE')
     page.evaluate('''()=>{__fireEvent({type:'skill_operation',operation:__confirmed});__fireEvent({type:'skill_operation',operation:__confirmed})}''')
     check('worldPreview.liveWorld.entities["4:23"].hp===0 && worldPreview.liveWorld.player.stats[11]===65 && __calls.length===1','duplicate receipt never deducts HP or MP or resends')
+    check('document.getElementById("field-log").textContent.includes("服务器伤害")','authoritative outcome on field')
+    panel()
     page.locator('#skills-panel').screenshot(path=str(out/'fireball-confirmed-offline.png'))
     page.evaluate('''async()=>{__fireState.epoch++;__fireState.world.map_collision.epoch=__fireState.epoch;__fireState.world.skill_effects.epoch=__fireState.epoch;__fireState.world.skill_operation={...__confirmed,prior_session:true};await __seedFire()}''')
     check('__calls.length===1 && !fireballUI.busy','new entry displays history without replay')
@@ -66,4 +77,4 @@ def verify(page,out,r):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True);a=p.parse_args()
-    raise SystemExit(run_page(a.output,'t725-fireball-browser-',(__file__,HISTORY,'tests/browser/test_fireball_live.py','tests/browser/live_owned_session.py','tests/browser/test_pet_heal_live.py'),verify))
+    raise SystemExit(run_page(a.output,'t725-fireball-browser-',(__file__,SOURCE,HISTORY,'tests/browser/test_fireball_live.py','tests/browser/live_owned_session.py','tests/browser/test_pet_heal_live.py'),verify))

@@ -96,6 +96,43 @@ function harness(){
 const plain=x=>JSON.parse(JSON.stringify(x));
 const settle=()=>new Promise(setImmediate);
 (async()=>{
+ // The same transport and selection gate are used for the replacement.
+ for(const fault of ['none','expired','focus','revision','actor','epoch','unknown','stopped','swap','rejected']){
+  const h=harness(),{ctx,live,sim,sent}=h;
+  let now=100,focus=true;
+  ctx.location={origin:"offline"};ctx.performance={now:()=>now};ctx.document={hidden:false,hasFocus:()=>focus};
+  live.collision.current.projection={epoch:live.epoch,entry_generation:42};
+  const selection={mode:'all',epoch:live.epoch,entry_generation:42,revision:1,actors:[]};
+  const stamp=JSON.stringify(selection);
+  ctx.window.memberSelectionUI={snapshot:()=>selection};
+  ctx.groundClick(goal,stamp);
+  const move=ctx.activePartyMove;
+  assert.ok(move?.manual);
+  ctx.groundClick({x:175,y:128},stamp);
+  ctx.groundClick({x:176,y:128},stamp);
+  assert.equal(move.redirect.cell.x,176);
+  ctx.reportMoveProgress();await settle();
+  assert.equal(sent.length,1);
+  ctx.reportMoveProgress();assert.equal(sent.length,1);
+  for(const row of move.plan.actors){
+   live.motion.get(row.slot).target=row.target;
+   live.targets.set(row.slot,row.target);
+  }
+  live.pending.clear();applyPlan(sim,move.plan);
+  if(fault==='expired')now+=851;
+  if(fault==='focus')focus=false;
+  if(fault==='revision')selection.revision++;
+  if(fault==='actor')sim.pets[1].generation++;
+  if(fault==='epoch')live.epoch++;
+  if(fault==='unknown')live.movementUncertain={epoch:live.epoch};
+  if(fault==='stopped')live.motion.get(0).target=[0,0];
+  if(fault==='swap')live.pending=new Set();
+  if(fault==='rejected')move.error=true;
+  ctx.reportMoveProgress();ctx.reportMoveProgress();await settle();
+  assert.equal(sent.length,fault==='none'?2:1,fault);
+  if(fault==='none')assert.deepEqual(plain(ctx.activePartyMove.manual),{x:176,y:128});
+  assert.equal(move.redirect,null);
+ }
  {
   const {ctx,sent,live,sim,elements}=harness(),preview=ctx.planMove(goal);
   const command=ctx.command(goal);await settle();

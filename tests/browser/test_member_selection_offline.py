@@ -52,6 +52,66 @@ def verify(page,out,r):
        'one direct field click issues a single selected pet request for the current nearby monster')
  page.evaluate('__calls[0].resolve({sent:true})')
  page.wait_for_function('!gameplay.busy')
+ # The ordinary field route must wait for both local transport and the
+ # projected full-party stop. These are synthetic events, never live writes.
+ other=page.evaluate("""async()=>{
+  await __fireEvent({type:'attack_requested',target:'4:23',actor:2});
+  const v=worldPreview,c=v.sim.player.cell,m={...gameplay.world.entities['4:23'],key:'4:24',id:24,
+     entry_generation:900002,cell:[c.x-2,c.y]};
+  await __fireEvent({type:'entity',entity:m});
+  const canvas=document.getElementById('world'),box=canvas.getBoundingClientRect(),p=gameplay.pos(m.key);
+  return {x:(p.x-v.camera.x)*box.width/canvas.width,y:(p.y-v.camera.y-22)*box.height/canvas.height}
+ }""")
+ canvas=page.locator('#world')
+ canvas.click(position=other)
+ check("__calls.length===2&&__calls[1].path==='/api/stop'&&gameplay.world.combat.target==='4:23'",
+       'clicking the second monster requests only a stop while the first is active')
+ page.evaluate('__calls[1].resolve({sent:true})')
+ page.wait_for_function('!gameplay.busy')
+ page.evaluate("__fireEvent({type:'attack_stopped',actor:2})")
+ check("__calls.length===2&&gameplay.world.combat.target==='4:23'",
+       'local stop response and individual member stop do not release a target switch')
+ page.evaluate("__fireEvent({type:'attack_stopped'})")
+ page.wait_for_function('__calls.length===3')
+ check("__calls[2].path==='/api/attack'&&__calls[2].body.target==='4:24'&&__calls[2].body.actor===2&&__calls[2].body.expected_target.entry_generation===900002",
+       'confirmed team stop releases one attack on the clicked identity by the original selected pet')
+ page.evaluate("""async()=>{
+  await __fireEvent({type:'attack_requested',target:'4:24',actor:2});
+  __calls[2].resolve({sent:true});
+ }""")
+ page.wait_for_function('!gameplay.busy')
+ page.locator('#field-stop').click()
+ check("__calls.length===4&&__calls[3].path==='/api/stop'",'field stop sends one request')
+ drop=page.evaluate("""async()=>{
+  await __fireEvent({type:'attack_stopped'});
+  __calls[3].resolve({sent:true});
+  const v=worldPreview,c=v.sim.player.cell;
+  await __fireEvent({type:'drop',drop:{id:7,item:3704,count:2,kind:0,cell:[c.x,c.y],generation:44}});
+  const canvas=document.getElementById('world'),box=canvas.getBoundingClientRect(),p=v.screen(c);
+  return {x:(p.x-8)*box.width/canvas.width,y:p.y*box.height/canvas.height}
+ }""")
+ page.wait_for_function('!gameplay.busy')
+ canvas.click(position=drop)
+ check("__calls.length===5&&__calls[4].path==='/api/pickup'",'one field click begins a synthetic pickup')
+ page.evaluate("""async()=>{
+  const b=__calls[4].body;
+  window.__pickupResult={kind:'pickup_item',request_id:b.request_id,drop:b.expected,status:'pending'};
+  await __fireEvent({type:'pickup_requested',drop_id:7});
+  __calls[4].resolve(__pickupResult);
+ }""")
+ page.wait_for_function('!gameplay.busy')
+ canvas.click(position=other)
+ check("__calls.length===5&&!!combatApproachUI.intent?.afterPickup&&document.getElementById('battle-attack').disabled",
+       'one new field target is held while its own pickup is pending, with no attack or movement')
+ page.evaluate("""async()=>{
+  await __fireEvent({type:'pickup',drop_id:7,actor_kind:3,actor_id:gameplay.world.player.entity_id});
+  await __fireEvent({type:'inventory_operation',operation:{...__pickupResult,status:'confirmed'}});
+ }""")
+ page.wait_for_function('__calls.length===6')
+ check("__calls[5].path==='/api/attack'&&__calls[5].body.target==='4:24'&&__calls[5].body.actor===2",
+       'matching synthetic confirmation releases exactly one attack with no reselection')
+ page.evaluate('__calls[5].resolve({sent:true})')
+ page.wait_for_function('!gameplay.busy')
  seed()
  front(page,'command-panel')
  # T1535: normal button clicks; both Shift keys are explicit web compatibility.

@@ -121,6 +121,8 @@
  });
  document.addEventListener('keydown',event=>{
   if(skip(event)||window.Experience&&(!$('character-selection').hidden||!$('character-creation').hidden))return;
+  if(window.Experience&&desktop()&&!worldMap.open&&!window.worldPreview?.live?.ready&&
+     !$('entry-show-map').checked&&!$('debug-tools').open)return;
   const id=panelKeys.get(String(event.key).toLowerCase());
   if(!id||!buttons.has(id))return;
   event.preventDefault();

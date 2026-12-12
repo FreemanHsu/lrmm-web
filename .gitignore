@@ -147,3 +147,4 @@ web/*
 !web/native-skin.css
 
 !web/native-entry.css
+!web/native-windows.css

@@ -10,8 +10,16 @@ const inactive=p=>p.variant===1||p.status===1;
 const plainLeft=e=>e.button===0&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey;
 const editing=()=>document.activeElement?.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'');
 const petName=p=>p.name||window.gameplay?.name?.(p.resource)||'宠物 #'+p.resource;
-const vitals=p=>p.storage===1&&inactive(p)?'核心待复活':p.stats_current!==true?'HP / MP 待同步':
- `HP ${stat(p.hp)}/${stat(p.max_hp)} · MP ${stat(p.stats?.[11])}/${stat(p.stats?.[13])}`;
+function vitals(p){
+ const ui=window.petUI,s=p.stats;
+ // An old roster can remain in memory during map transfer and reconnect.
+ // Only display the row from the current snapshot, including in petDetail.
+ if(ui?.rosterCurrent&&(!ui.rosterCurrent()||ui.world.pets?.[p.storage+':'+p.slot]!==p))return 'HP / MP 待同步';
+ if(p.storage===1&&inactive(p))return '核心待复活';
+ if(p.stats_current!==true||!Array.isArray(s)||s.length!==14||![10,11,12,13].every(i=>u16(s[i]))||
+    s[10]!==p.hp||s[12]!==p.max_hp)return 'HP / MP 待同步';
+ return `HP ${p.hp}/${p.max_hp} · MP ${s[11]}/${s[13]}`;
+}
 // B6 carries cumulative XP. B8 supplies thresholds independently, so a
 // transient out-of-range reading cannot establish a percentage or a level.
 function growth(p){
@@ -271,13 +279,18 @@ class PetUI {
  }
  growthWarning(slot){
   const row=this.growthRows[slot],p=this.world?.pets?.[`0:${slot}`];
-  if(!this.v.live.ready||this.receiptEpoch!==this.v.live.epoch||this.growthStream!==this.v.live.generation||!row?.loss.length||
+  if(!this.rosterCurrent()||!row?.loss.length||
      row.generation!==p?.generation||row.revision!==p.projection_revision)return '';
   return `升级后 ${row.loss.join('、')} 回落，先停战核对。`;
  }
+ rosterCurrent(){
+  const live=this.v.live;
+  return live.ready&&this.world?.pets_snapshot_complete===true&&this.receiptEpoch===live.epoch&&
+   this.growthStream===live.generation&&this.rosterEntry===live.entryGeneration;
+ }
  paintCare(ready){
   const game=window.gameplay,w=this.world;
-  const complete=this.v.live.ready&&w&&game?.world===w&&w.pets_snapshot_complete===true;
+  const complete=this.rosterCurrent()&&game?.world===w;
   const full=complete&&this.firstPocket()===null;
   const op=w?.inventory_operation;
   const core=op?.kind==='pickup_core'&&!op.prior_session&&(op.epoch===undefined||op.epoch===this.v.live.epoch)&&
@@ -338,7 +351,7 @@ class PetUI {
  paintPocketDrag(){
   this.validatePocketDrag();
   const o=this.pocketDragOptions;if(!o)return;
-  const ready=this.pocketDragAllowed();
+  const current=this.rosterCurrent(),ready=current&&this.pocketDragAllowed();
   this.paintCare(ready);
   for(const node of o.element.querySelectorAll('[data-slot]')){
    const slot=Number(node.dataset.slot),pet=this.world?.pets?.[`1:${slot}`];
@@ -350,9 +363,9 @@ class PetUI {
    }
   }
   for(const node of o.summonElement?.querySelectorAll('[data-summon-slot]')||[]){
-   const value=node.dataset.summonSlot,active=Number(value),valid=/^[0-2]$/.test(value),pet=this.world?.pets?.[`0:${active}`];
+   const value=node.dataset.summonSlot,active=Number(value),valid=/^[0-2]$/.test(value),pet=current&&this.world.pets?.[`0:${active}`];
    const progress=pet&&growth(pet),warning=this.growthWarning(active);
-   const info=pet?[`${petName(pet)} · Lv.${stat(pet.level)}`,vitals(pet),progress.label,inactive(pet)?'待复活':warning].filter(Boolean).join('\n'):'空';
+   const info=!current?'待同步':pet?[`${petName(pet)} · Lv.${stat(pet.level)}`,vitals(pet),progress.label,inactive(pet)?'待复活':warning].filter(Boolean).join('\n'):'空';
    const text=valid?`出战槽 ${active+1} · ${info}`:'无效出战槽';
    const renderer=window.gameplay?.coreIcons;
    const icon=pet&&renderer?.ready?`${pet.resource}/${pet.variant}/${pet.record91??0}`:null;
@@ -413,7 +426,7 @@ class PetUI {
  firstPocket(){for(let slot=0;slot<20;slot++)if(!this.world?.pets?.[`1:${slot}`])return slot;return null}
  gate(){
   const w=this.world,p=w?.player;
-  if(!this.v.live.ready||!w||w.pets_snapshot_complete!==true||w.skills_snapshot_complete!==true)return '等待完整入图同步';
+  if(!this.rosterCurrent()||w.skills_snapshot_complete!==true)return '等待完整入图同步';
   if(!Number.isInteger(p?.hp)||!Number.isInteger(p?.max_hp)||p.hp<=0||p.hp>p.max_hp||p.status===1)return '角色未处于可操作的存活状态';
   if(this.busy)return this.sending||this.world?.pet_operation?.status==='pending'?'正在等待宠物操作结果':'请同步当前连接并核对宠物状态';
   if((window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||window.petHealUI?.busy||window.fireballUI?.busy||(window.monsterStunUI?.busy||window.petStatItemUI?.busy))||window.skillLearningUI?.busy||window.questActionUI?.busy))return '请先结束当前角色或技能操作';
@@ -458,7 +471,7 @@ class PetUI {
   if(!sameEpoch){this.superseded.clear();this.receiptEpoch=this.v.live.epoch;}
   const flight=this.flight,keep=flight&&flight.epoch===this.v.live.epoch,old=sameEpoch?this.world?.pet_operation:null;
   this.world=state?.world||null;this.selection=null;this.sending=!!keep;
-  this.growthStream=this.v.live.generation;
+  this.growthStream=this.v.live.generation;this.rosterEntry=this.v.live.entryGeneration;
   this.observeGrowth();
   if(this.world&&(keep||(sameEpoch&&this.world.pet_operation))){
    const incoming=this.world.pet_operation;
@@ -470,6 +483,7 @@ class PetUI {
  }
  clear(){this.closePocketDrag(false);this.choiceGeneration++;this.world=null;this.selection=null;this.sending=false;this.flight=null;this.receiptEpoch=null;this.superseded.clear();this.setMessage('等待服务器同步');this.paint()}
  event(e){
+  if((e.type==='phase'||e.type==='ready')&&window.gameplay?.selectedPet)window.gameplay.petDetail?.();
   if(e.epoch===undefined||e.epoch===this.v.live.epoch){
    if(e.type==='phase'&&e.phase!=='online')this.closePocketDrag(false);
    if(e.type==='owner_pets'||e.type==='pet_snapshot')this.cancelGesture?.();

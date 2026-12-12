@@ -5,7 +5,12 @@ SOURCE='tests/browser/experience_controls.py'
 def front(page, panel):
     window=page.locator('#'+panel)
     if window.is_hidden() or window.get_attribute('data-front') is None:
-        page.locator(f'#play-tools [aria-controls="{panel}"]').click()
+        target=page.locator(f'#play-tools [aria-controls="{panel}"]')
+        service=page.locator(f'#service-actions [aria-controls="{panel}"]')
+        if service.count():
+            front(page,'system-panel')
+            target=service
+        target.click()
     page.locator('#'+panel+'[data-front]').wait_for(state='visible')
 
 

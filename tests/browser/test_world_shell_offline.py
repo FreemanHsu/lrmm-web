@@ -60,6 +60,8 @@ def check_keys(page):
     panels = page.locator('#play-windows > .play-panel:visible')
     assert not layout.is_checked()
     for alternate in (False, True):
+        page.keyboard.press('m')
+        assert page.locator('#world-map-panel').is_hidden()
         page.locator('#entry-show-map').check()
         page.locator('#entry-show-map').blur()
         letters = 'chis' if alternate else 'ytui'
@@ -176,6 +178,15 @@ def check(page, results, baseline):
     page.keyboard.press('Tab')
     assert page.locator('[data-item-icon]').count() == 2
     assert page.locator('#target-health').evaluate("el=>el.style.getPropertyValue('--target-hp')==='75%'")
+    page.evaluate("""()=>{
+      const base={type:'player_growth',actor_kind:3,epoch:worldPreview.live.epoch};
+      for(const experience of ['9007199254740996','9007199254740996','invalid','9007199254740997'])
+        gameplay.event({...base,experience});
+      gameplay.event({...base,epoch:base.epoch-1,experience:'9007199254740999'});
+      worldPreview.render();
+    }""")
+    assert page.locator('#field-log .gain').all_text_contents()==['经验 +1','经验 +1']
+    page.screenshot(path=OUT/'growth.png')
     page.set_viewport_size(dict(width=1280,height=720))
     tracker = page.locator('#tracked-quest')
     assert tracker.inner_text() == '祝福项链 0/1 · 莱皮恩的皮 0/10'
@@ -315,9 +326,21 @@ def check(page, results, baseline):
     page.locator('#skills-panel .window-title select').select_option(label='火球术')
     assert page.locator('#fireball-select').evaluate('el=>{const b=el.getBoundingClientRect();return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))}')
     page.locator('#skills-panel .window-title select').select_option('skills-list')
+    page.screenshot(path=OUT/'skills.png')
     assert page.locator('#skills-panel').evaluate('p=>p.scrollTop>0&&scrollY===0')
     page.keyboard.press('Escape')
     assert page.locator('#skills-panel').is_hidden()
+    page.locator('#world').focus()
+    page.keyboard.press('Enter')
+    draft=page.locator('#field-draft')
+    assert draft.evaluate('n=>n===document.activeElement')
+    draft.fill('私聊草稿')
+    draft.dispatch_event('keydown',dict(key='Enter',isComposing=True,bubbles=True))
+    assert page.locator('#chat-panel').is_hidden()
+    assert page.locator('#chat-text').input_value()=='私聊草稿'
+    draft.fill('')
+    page.keyboard.press('Escape')
+    assert page.locator('#world').evaluate('n=>n===document.activeElement')
     page.locator('[data-panel-target="chat-panel"]').click()
     page.locator('#chat-text').press_sequentially('itmyunqchs')
     assert page.locator('#chat-text').input_value()=='itmyunqchs'
@@ -327,6 +350,7 @@ def check(page, results, baseline):
     assert page.locator('#chat-text').input_value()=='itmyunqchs'
     page.keyboard.press('Escape')
     page.locator('[data-native-menu="system"]').click()
+    page.screenshot(path=OUT/'system.png')
     page.locator('#debug-tools>summary').click()
     assert page.locator('#movement-budget').is_visible()
     page.keyboard.press('Escape')
@@ -523,6 +547,7 @@ def main():
     allowed = {'/' + str(path.relative_to(ROOT / 'web')):path for path in static_files()}
     sources = [ROOT / 'web' / name for name in ('index.html', 'battle-hud.css', 'battle-hud.js', 'pet-ui.js',
                                                 'play-shell.js', 'play-shell.css', 'skill-ui.js','experience.js','experience.css','native-skin.css','world-player.js')]
+    sources.extend(ROOT / 'web' / name for name in ('native-windows.css','native-entry.css','gameplay-ui.js','equipment-ui.js'))
     sources.append(ROOT / 'tests/browser/test_world_shell_offline.py')
     results['source_sha256'] = {
         str(path.relative_to(ROOT)):hashlib.sha256(path.read_bytes()).hexdigest() for path in sources

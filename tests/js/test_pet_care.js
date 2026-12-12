@@ -51,6 +51,31 @@ function select(){grid.children[0].onclick();grid.handlers.click()}
 sync();
 assert.match(active.textContent,/Lv\.18[\s\S]*HP 0\/100 · MP 22\/60[\s\S]*25% · 升级还需 3 经验/);
 assert.equal(active.style['--pet-xp'],'25%');
+// The roster survives a transport transition in memory. Never use it as
+// current HP/MP, including if the same slot and generation reappear.
+select();
+for(const phase of ['transitioning','reconnecting']){
+ live.ready=false;pet.event({type:'phase',phase});
+ assert.match(active.textContent,/待同步/);assert.doesNotMatch(active.textContent,/HP 0\/100/);
+ assert.match($('pet-detail').children[0].textContent,/HP \/ MP 待同步/);
+ assert.match($('pet-recall-source').children[1].textContent,/HP \/ MP 待同步/);
+ assert.match($('actor-health').textContent,/HP \/ MP 待同步/);
+ if(phase==='transitioning')live.entryGeneration=7;else live.generation++;
+ live.ready=true;pet.paint();
+ assert.match(active.textContent,/待同步/);
+ assert.equal($('pet-recall-source').disabled,true);
+ const previous=world.pets['0:0'];
+ world.pets['0:0']={...previous,...stats(37,19)};sync();
+ assert.match(active.textContent,/HP 37\/100 · MP 19\/60/);
+ assert.match(window.PetUI.vitals(previous),/待同步/);
+ select();
+}
+owner(0xbc,{...stats(31,17),stats_current:false});
+assert.match(active.textContent,/HP \/ MP 待同步/);
+owner(0xbc,{...stats(30,17),hp:31,stats_current:true});
+assert.match(active.textContent,/HP \/ MP 待同步/);
+owner(0xbc,stats(31,17));
+assert.match(active.textContent,/HP 31\/100 · MP 17\/60/);
 for(const experience of [null,30,'01','18446744073709551616','18446744073709551615','123']){
  owner(0xb6,{provenance:'experience',experience});assert.match(active.textContent,/待同步/);
  assert.doesNotMatch(active.textContent,/%/);assert.equal(active.style['--pet-xp'],'0%');

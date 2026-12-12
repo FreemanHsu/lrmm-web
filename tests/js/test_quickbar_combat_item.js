@@ -70,6 +70,41 @@ let count=0;async function test(name,fn){await fn();count++;console.log('PASS '+
   assert.match(f.adapter.ui.note,/角色 OWNER HP.*服务器已确认/);f.adapter.ui.note='下一条提示';
   await flush();f.adapter.paint();assert.equal(f.adapter.ui.note,'下一条提示');assert.equal(f.bag.opens,0);
  });
+ for(const [stat,seen,detail,waiting]of [
+  ['hp',{source:true,stat:false,value:null},/本格药品 3→2/,/等待服务器确认HP/],
+  ['mp',{source:false,stat:true,value:45},/MP 40→45/,/等待服务器确认药品数量/],
+ ])await test(stat+' partial receipt is visible separately and never releases the lock',async()=>{
+  const f=fixture(0,stat==='mp'?4376:164);f.go();f.settle();
+  const op=f.w.inventory_operation;
+  op.state_before=stat==='mp'?{before:40,maximum:80,expected_after:60}:{before:100,maximum:100,expected_after:100};
+  op.status='pending';op.observed=seen;
+  await flush();f.adapter.paint();assert.match(f.adapter.ui.note,detail);assert.match(f.adapter.ui.note,waiting);
+  assert.doesNotMatch(f.adapter.ui.note,/服务器已确认/);assert.equal(f.game.statItemBusy,true);
+  assert.equal(f.go().ok,false);assert.equal(f.posts.length,1);
+  op.status='unconfirmed';f.adapter.paint();
+  assert.match(f.adapter.ui.note,/结果未明/);assert.match(f.adapter.ui.note,detail);
+  assert.equal(f.game.statItemBusy,true);assert.equal(f.posts.length,1);
+ });
+ for(const [before,value,text]of [
+  [100,100,/HP 100（满值未变）/],[85,85,/HP 85（未变）/],
+  [80,68,/HP 80→68/],[70,92,/HP 70→92/],[12,0,/HP 12→0/]
+ ])await test('absolute BD '+before+' to '+value+' is not an inferred heal or resend trigger',async()=>{
+  const f=fixture();f.w.inventory.pocket[2].count=1;f.w.player.hp=f.w.player.stats[10]=before;
+  f.go();f.settle();const op=f.w.inventory_operation;op.state_before={before,maximum:100,expected_after:100};op.observed.value=value;
+  delete f.w.inventory.pocket[2];f.w.inventory.pocket[3]=f.item(3);
+  f.w.player.hp=f.w.player.stats[10]=14;
+  await flush();f.adapter.paint();f.adapter.paint();
+  assert.match(f.adapter.ui.note,/服务器已确认，本格药品 1→0/);
+  assert.match(f.adapter.ui.note,text);assert.doesNotMatch(f.adapter.ui.note,/回复|恢复/);
+  assert.equal(f.game.statItemBusy,false);assert.equal(f.posts.length,1);
+ });
+ await test('an unmatched partial receipt cannot claim even one observation',async()=>{
+  const f=fixture();f.go();f.settle();const op=f.w.inventory_operation;
+  op.status='pending';op.observed={source:true,stat:false,value:null};op.item.count++;
+  await flush();f.adapter.paint();
+  assert.doesNotMatch(f.adapter.ui.note,/本格药品|服务器已确认/);
+  assert.equal(f.game.statItemBusy,true);assert.equal(f.posts.length,1);
+ });
  for(const [name,change] of Object.entries({
   request:o=>o.request_id+='-old',epoch:o=>o.epoch=2,prior:o=>o.prior_session=true,
   source:o=>o.observed.source=false,stat:o=>o.observed.stat=false,quantity:o=>o.item.count++,
@@ -96,6 +131,16 @@ let count=0;async function test(name,fn){await fn();count++;console.log('PASS '+
   x.event(stale);f.adapter.paint();assert.doesNotMatch(f.adapter.ui.note,/服务器已确认/);
   x.event(op);f.adapter.paint();post.resolve({status:'pending'});await flush();
   assert.match(f.adapter.ui.note,/出战槽 1 HP.*服务器已确认/);assert.equal(f.bag.opens,0);
+ });
+ for(const slot of [1,2,3])await test('active pet '+slot+' full HP feedback is scoped to this pet generation',async()=>{
+  const pet=require('./test_pet_stat_item_ui.js'),f=helpers.fixture(slot);
+  const x=pet.setup({...pet.state(),world:f.w});f.window.petStatItemUI=x.ui;f.view.live=x.live;
+  assert.equal(f.go().ok,true);
+  const post=x.calls[0],op=pet.receipt(post.body,'confirmed');
+  x.event(op);f.adapter.paint();post.resolve({status:'pending'});await flush();
+  assert.match(f.adapter.ui.note,new RegExp('出战槽 '+slot+' HP.*服务器已确认，本格药品 3→2，HP 100（满值未变）'));
+  f.w.pets['0:'+(slot-1)].generation++;f.adapter.paint();
+  assert.equal(f.adapter.directReceipt,null);assert.equal(f.adapter.ui.note,'');assert.equal(x.calls.length,1);
  });
  console.log(`${count} owner combat potion groups passed; real production gates/sender with synthetic transport, no service traffic.`);
 })().catch(error=>{console.error(error);process.exitCode=1});

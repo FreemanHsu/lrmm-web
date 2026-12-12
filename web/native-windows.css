@@ -1,0 +1,207 @@
+/* P11–16. Keep the title, status, inventory and action controls in the DOM.
+   The 1707 skin supplies only the unlabelled parts of the frame. */
+@media (min-width:981px) and (min-height:620px) {
+ #play-windows > :is(#role-panel,#pets-panel,#bag-panel,#skills-panel,#quest-panel,#system-panel).play-panel {
+  --paper:#cec5ad;
+  --ink:#281e14;
+  --field:#ede6d2;
+  --red:#892304;
+  --teal:#1a4643;
+  padding:0 7px 7px; font:13px/18px system-ui,sans-serif; color:var(--ink);
+  background:var(--paper); border:7px ridge #f6ead6; border-radius:11px;
+  border-image:url(native-hud/window-rim.png) 16 / 10px;
+  box-shadow:0 2px 5px #1c100578; scrollbar-width:thin; scrollbar-color:#806849 #eee9d7;
+  scroll-padding-top:50px; overflow-wrap:anywhere; max-height:min(calc(100% - 26px),660px);
+  &:is([data-front],:focus-within) { box-shadow:0 0 0 1px #764c1d,0 4px 12px #20160b80 }
+  & .window-title {
+   background:#4a6665 url(native-hud/window-title.png) center/auto 100% repeat-x;
+   margin:0 -5px 7px; padding:0 5px 0 0; gap:6px; min-height:36px;
+   border:1px solid #435653; border-radius:3px; text-shadow:0 1px 2px #152425;
+  }
+  & .window-title::before {
+   background:url(native-hud/window-crest.png) center/contain no-repeat;
+   width:38px; height:35px; flex:none; pointer-events:none;
+  }
+  & .window-title h2 { margin:0; font-size:15px; line-height:20px; color:white }
+  & .window-title .panel-fold { min-width:28px; height:26px; padding:0; line-height:23px; font-size:20px }
+  & .window-title select { max-width:34%; font-size:12px; padding:3px 6px }
+  & :is(p,small,label,.panel-hint,summary,.gear-attributes,.gear-history) { color:var(--ink) }
+  & :is(p,.controls) { margin-block:5px; line-height:18px }
+  & p:empty { display:none }
+  & :is(p[role="status"],.gear-warning,[aria-live="polite"]) { color:#59290c }
+  & :is(details,.gear-slot,.window-keys) {
+   padding:5px 7px; margin:6px 0; background:var(--field);
+   border-radius:3px; border:1px solid #a59a80;
+  }
+  & summary { color:var(--teal); font-weight:600 }
+  & :is(select,input:not([type="checkbox"],[type="range"],[type="radio"])) {
+   background:#fffbe8; color:var(--ink); border:1px solid #6a644f; border-radius:3px;
+   font:inherit; padding:4px 6px;
+  }
+  & :is(select,input):disabled { color:#5b5345; opacity:1; background-color:#d7ceba }
+  & :is(#quickbar-source,#self-evasion-choice)[data-hero-icon] {
+   background-image:url(gameplay/skill-choice.png); background-repeat:no-repeat;
+   background-position:5px calc(50% + (15 - var(--skill-index)) * 48px);
+   padding-inline-start:30px; image-rendering:pixelated;
+  }
+  & button:not(.panel-fold,.bag-slot,.pet-summon-slot) {
+   color:white; background:linear-gradient(#678885,#385854 58%,#476b65);
+   border:1px solid #334c4b; border-radius:3px; padding:4px 8px; font:inherit;
+   box-shadow:inset 0 1px #fff5; text-shadow:0 1px #192f2e;
+  }
+  & button:not(.panel-fold,.bag-slot,.pet-summon-slot):disabled {
+   opacity:1; background:#bcb6a4; border-color:#9f9681; color:#514e45;
+   box-shadow:none; text-shadow:none;
+  }
+  & button:is([id$="-confirm"],#live-disconnect):enabled {
+   background:linear-gradient(#cd5829,#952b0a 55%,#ad420f); border-color:#73361e;
+  }
+  & button:not(.panel-fold,.bag-slot,.pet-summon-slot):enabled:hover { filter:brightness(1.12) }
+  & button:not(.panel-fold,.bag-slot,.pet-summon-slot):enabled:active { filter:brightness(.89) }
+  & :is(button,select,input,summary,[tabindex="0"]):focus-visible {
+   outline:2px solid #10619a; outline-offset:1px; box-shadow:0 0 0 2px #fff9c8;
+  }
+  & .window-title :focus-visible { outline-color:#fff7a9 }
+  & > section { margin-top:9px; padding:0; background:none; border:0; color:var(--ink) }
+  & h3 {
+   font-size:14px; text-align:center; line-height:23px; margin:6px 0; padding:0 5px;
+   background:#97192d url(native-hud/window-section.png) center/auto 100% repeat-x;
+   color:white; text-shadow:0 1px #410a1b; border-radius:2px;
+  }
+ }
+
+ /* Inventory stays ten columns wide. Keep the source and destination
+    visible together and leave room for the real count and slot number. */
+ #play-windows #bag-panel.play-panel { width:654px; max-height:min(calc(100% - 26px),530px) }
+ #play-windows #bag-panel .bag-overview {
+  display:grid; grid-template-columns:minmax(0,1fr) 234px; column-gap:9px; align-items:start;
+  grid-template-areas:"items worn" "items gear" "items info" "items gold" "use links" "message message";
+  grid-template-rows:auto auto 1fr auto auto auto;
+  & #bag-grid { grid-area:items }
+  & .bag-side { display:contents }
+  & .bag-worn { grid-area:worn }
+  & #equipment-grid { grid-area:gear }
+  & #bag-inspect { grid-area:info; align-self:stretch }
+  & #gold-balance { grid-area:gold }
+  & .bag-side>.controls { grid-area:use }
+  & .bag-side>.gear-links { grid-area:links }
+  & #inventory-status { grid-area:message }
+ }
+ #play-windows #bag-panel .bag-overview .bag-grid { grid-auto-rows:36px; gap:2px }
+ #play-windows #bag-panel .bag-overview .bag-slot {
+  min-width:0; min-height:0; border:0; border-radius:2px; padding:0;
+  background:#b9b69e url(native-hud/window-slot.png) center/100% 100% no-repeat;
+  box-shadow:inset 0 0 0 1px #524d37; color:#222;
+ }
+ #play-windows #bag-panel .bag-slot .item-icon {
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) scale(.93); pointer-events:none;
+ }
+ #play-windows #bag-panel .bag-slot small {
+  z-index:1; color:#625843; font:10px/11px system-ui; background:none; top:1px; left:2px;
+ }
+ #play-windows #bag-panel .bag-slot[data-item] { background:#030505; color:#fff }
+ #play-windows #bag-panel .bag-slot[data-item] small { color:#d8d7bd; background:#0009 }
+ #play-windows #bag-panel .bag-slot[data-item] b {
+  color:#fffad4; font:600 11px/12px system-ui; text-shadow:0 1px #000; background:#000a;
+ }
+ #play-windows :is(#pets-panel,#bag-panel) .bag-slot:is(:focus-visible,.selected,:enabled:hover,[data-item]:hover) {
+  outline:2px solid #9ded3f; outline-offset:-2px; box-shadow:0 0 0 1px #274814;
+ }
+ #play-windows #bag-panel .bag-slot.destination { outline:2px solid #1580d5; outline-offset:-2px }
+ #play-windows #bag-panel .bag-side {
+  & :is(.bag-worn,.bag-worn strong) { color:#363020; font-size:12px }
+  & .bag-worn strong { color:var(--teal); font-size:13px }
+  & #equipment-grid { grid-template-columns:repeat(5,minmax(0,1fr)); margin-top:3px }
+  & #bag-inspect {
+   background:var(--field); color:#292015; border:1px solid #8c7856; padding:5px 7px;
+   font-size:13px; line-height:18px; min-height:53px;
+  }
+  & #gold-balance {
+   padding:2px 5px 2px 35px; color:#2b2218; background:var(--field) url(native-hud/window-coin.png) left center no-repeat;
+   border:1px solid #595540; font-weight:600; text-align:right; font-variant-numeric:tabular-nums;
+  }
+  & button { padding:3px 5px; font-size:12px; min-height:25px }
+ }
+ #play-windows #bag-panel :is(#equipment-preview,#pet-equipment-preview,#pet-unequip-preview,.bag-help) { color:#473014 }
+ #play-windows #bag-panel .gear-slot { background:var(--field); border-left:3px solid #537671 }
+ #play-windows #bag-panel .gear-history summary+div>div { border-color:#ada385 }
+
+ /* The left column is reserved for three separate drop targets. */
+ #play-windows #pets-panel.play-panel {
+  width:640px; max-height:min(calc(100% - 26px),570px);
+  & .pet-roster { display:grid; grid-template-columns:202px minmax(0,1fr); gap:8px; margin-top:6px }
+  & #pet-pocket-grid { gap:3px; grid-auto-rows:minmax(74px,1fr) }
+  & #pet-pocket-grid .bag-slot {
+   display:flex; flex-direction:column; align-items:center; justify-content:center;
+   min-height:74px; padding:3px; font-size:12px; line-height:1.25;
+   background:#bbb69f; border:1px solid #514b3b; border-radius:3px;
+  }
+  & #pet-pocket-grid button.bag-slot { background:#141c1e; color:#fff }
+  & #pet-pocket-grid small { top:1px; left:1px; font-size:10px; color:#493e2b }
+  & #pet-pocket-grid .core-icon { order:-1; max-height:30px; max-width:30px; margin:0 auto 3px }
+  & #pet-pocket-grid button.bag-slot small { color:#ded9be; background:#000a }
+  & #pet-pocket-grid span { max-width:100% }
+  & #pet-pocket-grid [data-pet-care]::after { white-space:nowrap; font-size:11px }
+  & #pet-summon-slots {
+   order:-1; grid-template-columns:1fr; grid-template-rows:repeat(3,1fr); gap:4px; margin:0;
+  }
+  & #pet-summon-slots .pet-summon-slot {
+   padding:4px; min-height:94px; font-size:12px; line-height:1.35;
+   background:linear-gradient(#dfaf36,#dfaf36) left bottom/var(--pet-xp,0%) 4px no-repeat #345651;
+   color:#fff; border:1px solid #36473b; border-radius:3px;
+  }
+  & #pet-summon-slots .pet-warning { background-color:#78391d; color:#fff3b2 }
+  & #pet-summon-slots .pet-drop { outline:3px solid #8ff850; outline-offset:-3px }
+  & #pet-care { background:var(--field); margin:5px 0; padding:6px; border:1px solid #aa9a72 }
+  & #pet-care span+span { color:var(--red) }
+  & #pet-detail { min-height:0; padding:5px 0 }
+  & :is(#pet-core-guide,#pet-summon-drag-help,#pet-pocket-status) { color:#48331f; font-size:13px }
+ }
+
+ #play-windows #role-panel.play-panel {
+  width:385px;
+  & .role-summary { display:grid; grid-template-columns:minmax(0,1fr); gap:4px; color:var(--ink); margin:4px 0 }
+  & .role-summary span {
+   display:block; background:var(--field); border-left:5px solid #36666a; padding:4px 7px;
+  }
+  & .role-attributes { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin:8px 0 }
+  & .role-attributes>div { background:var(--field); border:1px solid #8e896b; border-radius:3px; padding:4px 6px }
+  & .role-attributes button { font-size:12px; padding:2px 5px }
+  & :is(.role-attributes strong,.role-points) { color:#65230f }
+  & .controls[aria-label] { justify-content:space-between; color:var(--teal) }
+ }
+ #play-windows #skills-panel.play-panel {
+  width:488px;
+  & #skills-list summary { cursor:pointer; color:#143936 }
+  & #skills-list details { margin:4px 0; padding:4px 6px }
+  & #skills-list details[open] { border-color:#638543; background:#f8f6de }
+  & :is(#skills-points,#skills-mp,#skills-status):not(:empty) {
+   display:inline-block; margin-right:10px; font-weight:bold; color:var(--teal);
+  }
+ }
+ #play-windows #quest-panel.play-panel {
+  width:540px;
+  & #quest-routes>div { color:#382514; background:var(--field); padding:5px 7px; border-left-color:#8c461c }
+  & #quest-journal { gap:7px }
+  & #quest-journal button { background:var(--field); color:var(--ink); text-shadow:none; border-color:#8e866a }
+  & #quest-journal button span { color:#594931 }
+  & #quest-journal button[aria-pressed="true"] { background:#355a55; color:white; border-color:#22413e }
+  & #quest-journal button[aria-pressed="true"] span { color:#fff1b4 }
+  & #quest-journal figure { color:#4e3416 }
+ }
+ #play-windows #system-panel.play-panel {
+  width:448px;
+  & header>div:first-child { display:none }
+  & #entry>.server-name, & #entry>.server-name strong { color:var(--teal); text-shadow:none; font-size:14px }
+  & #bgm-controls { display:grid; grid-template-columns:auto 1fr auto; gap:4px 8px; font-size:13px; width:100% }
+  & #bgm-controls input[type="range"] { width:100%; accent-color:#82591e }
+  & #bgm-replay { grid-column:3; grid-row:2 }
+  & :is(#service-actions,.session-controls) button { flex:1 0 auto }
+  & :is(#bgm-status,#network-status,#window-keys-hint,#window-keys-current,#appearance-status) { color:#3f351e }
+  & #system-settings header>details { background:var(--field); padding:4px 7px; margin:0 }
+  & #system-settings header>details>div { background:var(--field); color:var(--ink); padding:6px; border:0 }
+  & #system-settings .window-keys { padding:5px; background:#e4d8ba }
+  & #system-settings .session-notices { font-size:13px; margin-top:6px }
+  & #key-settings :is(select,button) { font-size:13px }
+ }
+}

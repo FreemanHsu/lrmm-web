@@ -937,11 +937,13 @@ function render(){
  if(el('paths').checked){line(sim.player,'#8ffff0');sim.pets.forEach(a=>line(a,'#ffdb83'))}
  if(marker)diamond(marker,marker.valid?'#aaf5d322':'#ef4e5755',marker.valid?'#aaf5d3':'#ff6675');
  if(hover)diamond(hover,null,nav.walkable(hover)?'#caffed':'#ff6675');
+ window.Experience?.drawParty(ctx,sim,camera,liveWorld,false);
  const queue=layers[0].map(o=>({y:o.y,id:o.id,draw:()=>drawObject(o)}));
  if(liveWorld)for(const e of Object.values(liveWorld.entities)){const p=window.gameplay?.pos(e.key);if(p)queue.push({y:p.y,id:e.key,draw:()=>{const binding=fireBinding?.key===e.key?fireBinding:null;const lowBinding=currentLowFireballBinding();const lowPose=lowBinding?.key===e.key?lowFireball?.targetPose(lowBinding):null;const damageBinding=areaDamageBindings.find(b=>b.key===e.key);const damagePose=damageBinding?window.areaDamagePresentation?.targetPose(damageBinding):null;window.gameplay.drawEntity(e,damagePose||lowPose||(binding?fireball?.targetPose(binding):null));if(binding)fireball?.draw(1,ctx,binding,camera);if(stunBinding?.key===e.key)window.monsterStunPresentation?.draw(1,ctx,stunBinding,camera);if(weakenBinding?.key===e.key)window.ownerWeakenPresentation?.drawTarget(ctx,weakenBinding,camera);if(bindBinding?.key===e.key)window.ownerBindPresentation?.drawTarget(ctx,bindBinding,camera);if(snatchBinding?.key===e.key)window.ownerSnatcherPresentation?.drawTargetAfterBody(ctx,snatchBinding,camera);const areaBinding=areaStunBindings.find(binding=>binding.key===e.key);if(areaBinding)window.areaStunPresentation?.draw(1,ctx,areaBinding,camera);if(lowBinding?.key===e.key)lowFireball?.drawTargetAfterBody(ctx,lowBinding,camera);if(damageBinding)window.areaDamagePresentation?.drawTargetAfterBody(ctx,damageBinding,camera);for(const b of petTargetBindings)if(b.target.key===e.key){window.petTargetPresentation?.drawTargetAfterBody(ctx,b,camera);window.petFamilyPresentation?.drawTargetAfterBody(ctx,b,camera)}}})}
  queue.push({y:sim.player.pos.y,id:'character',draw:()=>{actorDraw(sim.player,'character',character);const binding=areaHealBindings.find(b=>b.actor===sim.player);if(binding)window.areaHealPresentation?.draw(1,ctx,binding,camera);window.areaDamagePresentation?.drawCasterAfterBody(ctx,areaDamageBindings,camera)}});
  sim.pets.forEach((a,i)=>queue.push({y:a.pos.y,id:i?'pet-'+(i+1):'pet',draw:()=>{actorDraw(a,'pet',pet);const binding=areaHealBindings.find(b=>b.actor===a);if(binding)window.areaHealPresentation?.draw(1,ctx,binding,camera)}}));
  queue.sort((a,b)=>a.y-b.y);drawOrder=queue.map(o=>({id:o.id,y:o.y}));for(const o of queue)o.draw();for(const o of layers[1])drawObject(o);
+ window.Experience?.drawParty(ctx,sim,camera,liveWorld,true);
  window.gameplay?.overlay();
  if(replay){
   ctx.strokeStyle='#ffffff';ctx.lineWidth=2;
@@ -1018,6 +1020,46 @@ function commandSelected(cell,options={}){
  if(!selected||selected.mode==='none'){el('status').textContent='请先选择要移动的角色或出战宠物。';return {status:'invalid-selection',path:[]}}
  return command(cell,options,selected);
 }
+// Only explicit ground clicks can replace another manual destination. A
+// pending move owns its transport until both POST and projection settle.
+function groundClick(cell,pressedSelection){
+ if(!liveMode)return commandSelected(cell);
+ const selection=window.memberSelectionUI?.snapshot();
+ if(!selection||selection.mode==='none'||JSON.stringify(selection)!==pressedSelection){
+  el('status').textContent='移动成员已变化或未选中，请重新选择。';return;
+ }
+ const previous=activePartyMove;
+ if(live.pending.size||live.movingPost||previous?.manual&&moveProgress(previous)==='pending'){
+  if(!previous?.manual||!previous.current()||previous.error||previous.transportWait!==live.pending||
+    live.movementUncertain&&!live.movingPost||previous.selection!==pressedSelection){
+   el('status').textContent='上一条移动待核对，请稍后重新点击。';return;
+  }
+  previous.redirect=null;
+  if(N.same(cell,previous.manual))return;
+  previous.redirect={cell:{...cell},expires:performance.now()+850};
+  el('status').textContent='等待上一段确认后改向，按 Esc 取消。';return;
+ }
+ const result=commandSelected(cell);
+ if(result.status==='ok'&&activePartyMove!==previous){
+  activePartyMove.manual={...cell};activePartyMove.selection=pressedSelection;
+ }
+}
+function flushGroundClick(move){
+ const intent=move.redirect;
+ if(!intent)return;
+ const progress=moveProgress(move);
+ if(!document.hidden&&document.hasFocus()&&performance.now()<=intent.expires&&
+    live.pending===move.transportWait&&(!live.movementUncertain||live.movingPost)&&
+    JSON.stringify(window.memberSelectionUI?.snapshot())===move.selection){
+  if(progress==='pending')return;
+  if(['moving','reached'].includes(progress)&&!live.movingPost&&!live.pending.size&&
+     move.plan.actors.every(a=>JSON.stringify(live.motion.get(a.slot)?.target)===JSON.stringify(a.target))){
+   move.redirect=null;
+   groundClick(intent.cell,move.selection);return;
+  }
+ }
+ move.redirect=null;el('status').textContent='未改向。移动尚未确认或操作状态有变，请重新点击。';
+}
 function trackPartyMove(plan){
  const epoch=live.epoch,generation=live.generation,world=liveWorld,simulation=sim,navigation=nav,flags=nav.flags,collisionRevision=nav.collisionRevision,collision=live.collision?.current,token=travelGeneration;
  const members=[sim.player,...sim.pets].map(a=>({actor:a,slot:a.serverSlot,generation:a.generation,variant:a.serverSlot?live.ownerPets[`0:${a.serverSlot-1}`]?.variant:null}));
@@ -1061,6 +1103,7 @@ function currentOwnerEnvelope(owner,monster){
 }
 function moveSegmentMessage(plan){return plan.shortened?`本次仅走到${plan.single||plan.subset?'所选成员':'整队'}安全下一段 (${plan.target.x}, ${plan.target.y})；尚未到达所点目标 (${plan.requested.x}, ${plan.requested.y})，请再次点击继续。`:''}
 function reportMoveProgress(){
+ if(activePartyMove?.redirect)flushGroundClick(activePartyMove);
  window.dailyRoutePaint?.();
  window.combatApproachUI?.paint();
  if(!activePartyMove||activePartyMove.reported)return;
@@ -1158,12 +1201,16 @@ canvas.addEventListener('pointerdown',e=>{
  if(marqueePointer!==null){cancelMemberMarquee();return}
  if(e.button!==0||e.buttons!==1)return;
  if(el('world-map-panel').open){dragging=null;return;}
- travelGeneration++;const p=pointer(e),game=window.gameplay;
+ // Cancel outstanding routes without discarding an already observed
+ // manual motion proof on every target click.
+ if(activeWalk||dailyWalking)travelGeneration++;
+ const p=pointer(e),game=window.gameplay;
  const press=game?.sceneStamp?.(game.sceneHit(p.x+camera.x,p.y+camera.y));
  const npc=window.npcUI?.hitAt(p.x+camera.x,p.y+camera.y);
  const directNPC=npc&&!press&&directSceneClick(e)&&window.npcUI.hitAt(p.x+camera.x,p.y+camera.y,true)===npc;
  const direct=!npc&&press&&directSceneClick(e)&&game.sceneStamp(game.sceneHit(p.x+camera.x,p.y+camera.y,true))===press;
  dragging={start:p,camera:{...camera},moved:false,pointerId:e.pointerId,press,direct,npc,directNPC,started:performance.now(),epoch:live.epoch,stream:live.generation,world:liveWorld};canvas.setPointerCapture(e.pointerId);
+ dragging.selection=JSON.stringify(window.memberSelectionUI?.snapshot());
 });
 canvas.addEventListener('pointermove',e=>{
  if(marqueePointer!==null){e.preventDefault();marqueeEvent=marqueeInput(e);if(!memberMarquee.update(marqueeEvent,marqueeFrame()))cancelMemberMarquee();return}
@@ -1197,7 +1244,7 @@ canvas.addEventListener('pointerup',e=>{
       !window.gameplay?.sceneHit(x,y)&&!window.shopUI?.supported(npc)&&!window.storageUI?.supported(npc))
     window.npcUI.directTalk(npc);
   }
-  else if(!window.gameplay?.pickAt(x,y,dragging.press))commandSelected(N.worldToGrid(x,y));
+  else if(!window.gameplay?.pickAt(x,y,dragging.press))groundClick(N.worldToGrid(x,y),dragging.selection);
   else if(direct)window.gameplay.activateScene(x,y,true);
  }
  dragging=null;
@@ -1209,6 +1256,9 @@ canvas.addEventListener('dblclick',e=>{
  window.gameplay?.activateScene(p.x+camera.x,p.y+camera.y);
 });
 canvas.addEventListener('pointercancel',()=>{dragging=null;cancelMemberMarquee()});
+function discardRedirect(){if(activePartyMove)activePartyMove.redirect=null}
+for(const name of ['pointerdown','keydown','visibilitychange','focusin'])document.addEventListener(name,discardRedirect,true);
+window.addEventListener('blur',discardRedirect);
 canvas.addEventListener('lostpointercapture',e=>{if(e.pointerId===marqueePointer)cancelMemberMarquee()});
 canvas.addEventListener('pointerleave',()=>{hover=null;window.Experience?.hover(null)});
 window.addEventListener('blur',()=>{dragging=null;window.Experience?.hover(null)});

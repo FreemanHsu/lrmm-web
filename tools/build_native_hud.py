@@ -48,6 +48,9 @@ ART = {
     (10, 7): ('maindown_quest', 'ee193009596988e80ec2c70a7a877a66aa17398bc611ae6f0d868e203f193c2c'),
     (10, 8): ('maindown_map', 'e89bff612e8481263cd65e5a0cd3e26c87244d4009f6e91b1d8b108883cd41c4'),
     (10, 9): ('maindown_sytem', '1d8c87c6a6d16f2194965a85f56679a3668aaeac8315206dceb958e7cfae26be'),
+    (11, 0): ('statuswin', 'f5b2dfc4ed068942cd6a70ad7c46e944a0939f43d1775202e7573a0a571d8deb'),
+    (13, 0): ('invenwin', '4815da21eef639bea482b97ef8dbbcba421fec754a46b10cd88fb25e7acff10d'),
+    (16, 0): ('system_window_main', '0868f56690b66092ebe7f83ce24caf57f3755f76085302fef461243e1b32f0b3'),
 }
 
 
@@ -76,6 +79,23 @@ def interface_art(folder):
             raised.paste(image, (dx, 13 + dy))
         else:
             images[stem] = image
+    # P11, P13 and P16. Keep dynamic Chinese text, controls and counts
+    # in the DOM. Only unlabelled decoration is shared between windows.
+    panel = images.pop('statuswin')
+    bag = images.pop('invenwin')
+    system = images.pop('system_window_main')
+    # CSS border-image uses the outside 16 pixels only. Drop all baked
+    # attributes and buttons from the centre, including their labels.
+    rim = panel.crop((0, 48, 329, 334))
+    rim.paste((0, 0, 0, 0), (16, 16, rim.width-16, rim.height-16))
+    images.update({
+        'window-crest': panel.crop((0, 0, 52, 48)),
+        'window-title': panel.crop((151, 22, 159, 48)),
+        'window-rim': rim,
+        'window-section': system.crop((27, 70, 35, 90)),
+        'window-slot': bag.crop((39, 249, 71, 281)),
+        'window-coin': bag.crop((57, 444, 88, 464)),
+    })
     images['menu-raised'] = raised
     return images
 

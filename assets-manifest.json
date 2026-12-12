@@ -1480,6 +1480,30 @@
     "native-entry/plaque.png": {
       "bytes": 1946,
       "sha256": "828e1e1a6543e0b60d623b23f7ff419a77256f76fb6a3bebdf1a5c6ac98fbaeb"
+    },
+    "native-hud/window-crest.png": {
+      "bytes": 1602,
+      "sha256": "27130b8c19ee843e10a85d04af79a31efc8c9fd8c288b4d8805e6d8feabe040c"
+    },
+    "native-hud/window-title.png": {
+      "bytes": 130,
+      "sha256": "5dc4052174295d78919e4ad6406587d2952bc943974ed9e875be59c9b0d7ba98"
+    },
+    "native-hud/window-rim.png": {
+      "bytes": 2773,
+      "sha256": "23aab7219d01b3b33dd1a28c3dd710791350b79227004e72507b29e4b57ae9c2"
+    },
+    "native-hud/window-section.png": {
+      "bytes": 115,
+      "sha256": "32932595d5839e64c01f02c6ddfbbbec18516becf7cbbe26a30d001b7d1274f9"
+    },
+    "native-hud/window-slot.png": {
+      "bytes": 219,
+      "sha256": "30e3f8b1ed7c1ab9cf3d5db479a3ae962e3a68b97f19d134ccb336d236c9a757"
+    },
+    "native-hud/window-coin.png": {
+      "bytes": 677,
+      "sha256": "9330de5a346c6611f367f577ad6f75dae4146a92f4f0baabc81b9d8c6f89ce2b"
     }
   },
   "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate. T956 adds fixed owner9lv1 dual ef090/091, type0 action3 and WAV97; target action2/species audio and Windows parity remain partial. T958 adds owner10lv1 ef060 plus local cosmetic CRT-mod3 ef061/062/063 and two WAV98 creation requests; original RNG seed sequence and Windows mixer remain unverified."

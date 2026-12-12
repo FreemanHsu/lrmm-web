@@ -11,6 +11,27 @@ const copy=value=>JSON.parse(JSON.stringify(value));
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const natural=n=>Number.isSafeInteger(n)&&n>=0;
 const firstItem=(world,id)=>Object.entries(world?.inventory?.pocket||{}).filter(([,item])=>item?.item===id).sort((a,b)=>Number(a[0])-Number(b[0]))[0]||null;
+const samePet=(a,b)=>a&&b&&a.slot===b.slot&&a.generation===b.generation&&a.resource===b.resource;
+// 85 establishes the exact -1 on this stack only. BD is an absolute reading;
+// simultaneous damage or regeneration makes the difference a poor heal estimate.
+function medicineEvidence(r,op){
+ const {item,profile,target}=r,seen=op.observed;
+ if(op.source_slot!==item.slot||!ordinary(op.item,item.item)||!itemFields.every(k=>item[k]===op.item[k])||
+    op.profile_id!==(profile.profile_id??'ordinary-character-stat-zero-delay-v1')||
+    op.stat!==profile.stat||op.stat_index!==profile.stat_index||target&&!samePet(target,op.target)||
+    typeof seen?.source!=='boolean'||typeof seen.stat!=='boolean'||
+    (seen.stat?(!natural(seen.value)||seen.value>65535):seen.value!==null))return null;
+ const stack=seen.source?`本格药品 ${item.count}→${item.count-1}`:'';
+ let reading='';
+ if(seen.stat){
+  const {before,maximum}=op.state_before||{},value=seen.value;
+  reading=profile.stat.toUpperCase()+' ';
+  if(!natural(before)||!natural(maximum)||before>maximum||maximum>65535)reading+=value;
+  else if(before!==value)reading+=before+'→'+value;
+  else reading+=value+(value===maximum?'（满值未变）':'（未变）');
+ }
+ return {stack,reading};
+}
 class QuickbarIntegration {
  constructor(view,element){
   this.v=view;
@@ -101,7 +122,8 @@ class QuickbarIntegration {
   if(this.directFlight&&!this.sameDirectContext(this.directFlight.context))this.clear();
   const r=this.directReceipt;if(!r)return;
   const current=this.context();
-  if(!current.ready||current.token!==r.token||this.v.liveWorld.player.entity_id!==r.owner||!this.sameDirectContext(r.context)||(r.pet&&r.pet!==root.petStatItemUI))this.clearReceipt();
+  if(!current.ready||current.token!==r.token||this.v.liveWorld.player.entity_id!==r.owner||!this.sameDirectContext(r.context)||
+     r.pet&&(r.pet!==root.petStatItemUI||!samePet(r.target,this.v.liveWorld.pets?.['0:'+r.target.slot])))this.clearReceipt();
  }
  // Display only. The business senders own both locks and proof validation.
  // Neither a successful HTTP response nor a changed stat confirms consumption.
@@ -110,14 +132,22 @@ class QuickbarIntegration {
   const {game,world,epoch}=r.context,op=r.pet?r.pet.operation:world.inventory_operation;
   const match=op?.request_id===r.id&&op.kind===(r.pet?'use_pet_stat':'use_stat')&&!op.prior_session&&(op.epoch===undefined||op.epoch===epoch);
   const locked=r.pet?!!r.pet.flight:game.statItemBusy;
+  const evidence=match?medicineEvidence(r,op):null;
+  const details=[evidence?.stack,evidence?.reading].filter(Boolean).join('，');
   let text;
-  if(match&&op.status==='confirmed'&&locked===false&&op.observed?.source===true&&op.observed.stat===true){
-   text='服务器已确认消耗 1 件，数量和属性已同步。';r.done=true;
+  if(match&&op.status==='confirmed'&&locked===false&&evidence?.stack&&evidence.reading){
+   text='服务器已确认，'+details+'。';r.done=true;
+  }else if(match&&op.status==='pending'&&details){
+   const waiting=!evidence.stack?'药品数量':!evidence.reading?r.profile.stat.toUpperCase():'最终结果';
+   text=details+'，等待服务器确认'+waiting+'。';
   }else if(match&&op.status==='rejected')text='用药未完成，请核对背包和目标属性。';
   else if(match&&op.status==='conflict')text='回执不一致，请同步核对；不会自动重发。';
   else if(r.settled&&locked===false&&!match){
    text='未提交此次用药，请核对状态后重新选择。';r.done=true;
-  }else if((match&&op.status!=='pending')||(r.settled&&!match))text='用药结果未明，请同步核对；不会自动重发。';
+  }else if((match&&op.status!=='pending')||(r.settled&&!match)){
+   const partial=match&&['unknown','unconfirmed'].includes(op.status)&&details;
+   text=(partial?details+'。':'')+'用药结果未明，请核对，勿重复用药。';
+  }
   else return;
   const message=r.label+' · '+text;
   if(message!==r.message)this.ui.note=r.message=message;
@@ -192,7 +222,8 @@ class QuickbarIntegration {
   flight.pending=true;
   const id=(pet?pet.flight:game.statItemFlight)?.request_id;
   const message=id?`已请求给${label}使用 1 件；满值仍消耗。等待服务器核对数量与${data.profile.stat.toUpperCase()}。`:'未取得快捷用药请求标识，请先核对状态。';
-  this.directReceipt=id?{context:flight.context,token:this.context().token,owner:data.owner.entity_id,pet,id,label:label+' '+data.profile.stat.toUpperCase(),message}:null;
+  this.directReceipt=id?{context:flight.context,token:this.context().token,owner:data.owner.entity_id,pet,id,
+   item:data.item,profile:data.profile,target:data.target,label:label+' '+data.profile.stat.toUpperCase(),message}:null;
   const finish=()=>{
    if(this.directFlight!==flight)return;
    this.directFlight=null;this.refreshDirect();

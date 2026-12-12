@@ -1,7 +1,7 @@
 """Synthetic F-key combat in isolated Chrome. No listener or real transport."""
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 from offline_page import CHROME, GUARD, ROOT, request_kind, static_files
-from test_world_shell_offline import ORIGIN, seed
+from test_world_shell_offline import ORIGIN, VIEWPORTS, seed
 
 
 def check(page):
@@ -18,7 +18,8 @@ def check(page):
       quickbarIntegration.ui.bind(3,{kind:'item',id:3704,caster:0});
       memberSelectionUI.choose(0);
     }""")
-    status = page.locator('#quickbar-status')
+    # The in-world desktop mirrors the quickbar's live region in the chat log.
+    status = page.locator('#field-log .quickbar-status').last
     bag = page.locator('#bag-panel')
     role = page.locator('#role-panel')
     for n, key in enumerate(('F1','F2','F4')):
@@ -34,28 +35,44 @@ def check(page):
             '[worldPreview.memberContext().ready,memberSelectionUI.snapshot().mode,worldPreview.quickbarConsumableGate(),quickbarIntegration.ui.bindings[3]]'))
         assert bag.is_visible() == (n == 2)
         assert role.is_visible() == (n == 1)
-        assert status.is_visible() and '等待服务器' in status.inner_text()
+        assert status.is_visible() and '等待服务器' in status.inner_text(), status.inner_text()
         assert page.evaluate("""()=>{
           const {path,body}=posts.at(-1);
           return path==='/api/inventory/use-stat'&&body.expected.item===(posts.length===2?3705:3704);
         }""")
         if n == 1:
             page.evaluate("posts.at(-1).reject(Object.assign(Error('模拟拒绝'),{serverRejected:true}))")
-            page.wait_for_function("document.getElementById('quickbar-status').textContent.includes('未提交')")
+            expect(status).to_contain_text('未提交')
         else:
             if n == 2:
                 page.evaluate("posts.at(-1).resolve({status:'pending',request_id:posts.at(-1).body.request_id})")
                 page.wait_for_function('!gameplay.busy && gameplay.statItemBusy')
                 assert '服务器已确认' not in status.inner_text()
-            page.evaluate("""()=>{
-              const {body:r,resolve}=posts.at(-1),p=gameplay.world.consumable_capabilities.profiles[0];
-              const operation={kind:'use_stat',epoch:r.epoch,request_id:r.request_id,source_slot:r.source_slot,
+            page.evaluate("""async()=>{
+              const {body:r}=posts.at(-1),w=gameplay.world,p=w.consumable_capabilities.profiles[0];
+              const before=w.player.hp,maximum=w.player.max_hp;
+              const live=worldPreview.live;
+              window.emitMedicine=e=>live.event({id:live.lastId+1,epoch:r.epoch,...e});
+              window.operation={kind:'use_stat',epoch:r.epoch,request_id:r.request_id,source_slot:r.source_slot,
                 item:r.expected,profile_id:p.profile_id,stat:p.stat,stat_index:p.stat_index,
-                status:'confirmed',observed:{source:true,stat:true,value:gameplay.world.player.hp}};
-              worldPreview.live.onEvent({type:'inventory_operation',id:posts.length,epoch:r.epoch,operation});
+                state_before:{before,maximum,expected_after:maximum}};
+              await emitMedicine({type:'inventory_delta',slot:r.source_slot,item:{...r.expected,count:r.expected.count-1}});
+              await emitMedicine({type:'inventory_operation',operation:{...operation,status:'pending',
+                observed:{source:true,stat:false,value:null}}});
+            }""")
+            assert '等待服务器确认HP' in status.inner_text() and page.evaluate('gameplay.statItemBusy')
+            page.keyboard.press(key)
+            assert page.evaluate('posts.length') == n+1
+            page.evaluate("""async()=>{
+              const {body:r,resolve}=posts.at(-1),value=operation.state_before.before-(posts.length===1?0:17);
+              await emitMedicine({type:'vitals',actor_kind:3,index:10,value});
+              await emitMedicine({type:'inventory_operation',operation:{...operation,status:'confirmed',
+                observed:{source:true,stat:true,value}}});
               if(posts.length===1)resolve({status:'pending',request_id:r.request_id});
             }""")
-            page.wait_for_function("document.getElementById('quickbar-status').textContent.includes('服务器已确认')")
+            expect(status).to_contain_text('服务器已确认')
+            assert ('本格药品 3→2，HP 39543（满值未变）' if n==0 else '本格药品 2→1，HP 39543→39526') in status.inner_text()
+            assert page.evaluate('!gameplay.statItemBusy && gameplay.world.combat.target==="4:23"')
         assert bag.is_visible() == (n == 2)
         assert role.is_visible() == (n == 1)
         assert status.evaluate("""p=>{const r=p.getBoundingClientRect();return r.bottom<=innerHeight&&
@@ -82,7 +99,7 @@ def main():
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=CHROME,headless=True,
             args=['--disable-background-networking','--disable-component-update','--no-first-run'])
-        for width,height in ((1280,720),(1440,900)):
+        for width,height in VIEWPORTS:
             context = browser.new_context(service_workers='block',viewport=dict(width=width,height=height))
             context.route('**/*',route)
             context.route_web_socket('**/*',lambda ws:(errors.append('ws'),ws.close()))
