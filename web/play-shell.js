@@ -37,6 +37,7 @@
   const panel=$(id),button=buttons.get(id);
   if(!panel||!button)return;
   panel.hidden=!visible;
+  if(id==='technique-panel'&&visible)window.Experience?.techniques(false);
   if(pinned(panel)){
    button.setAttribute('aria-expanded',String(visible));
    if(document.activeElement&&panel.contains(document.activeElement))$('world').focus({preventScroll:true});
@@ -88,7 +89,8 @@
  const shortcuts=[
   ['role-panel','角色','Y','C'],['pets-panel','宠物','T','H'],
   ['bag-panel','背包','U','I'],['skills-panel','技能','I','S'],
-  ['world-map-panel','大地图','M'],['minimap-panel','小地图','N'],['quest-panel','任务','Q']
+  ['world-map-panel','大地图','M'],['minimap-panel','小地图','N'],['quest-panel','任务','Q'],
+  ['technique-panel','合成技能','J']
  ];
  function applyKeys(){
   panelKeys.clear();
@@ -127,6 +129,10 @@
   if(!id||!buttons.has(id))return;
   event.preventDefault();
   if(id===skills.id)buttons.get(id).click();
+  else if(id==='technique-panel'&&!$(id).hidden&&window.Experience){
+   if($('technique-outcome').hidden){window.Experience.techniques(true);focusPanel($(id))}
+   else show(id,false);
+  }
   else toggle(id);
  });
  // NPC selection exposes the existing explicit dialogue button. A repaint of
@@ -229,7 +235,7 @@
   const maxX=layer.clientWidth-panel.offsetWidth,maxY=layer.clientHeight-panel.offsetHeight;
   const map=document.querySelector('.map-area');
   const mini=panel.id==='minimap-panel';
-  const left=['npc-panel','storage-panel','pet-synthesis-panel','pet-revive-panel','skill-learning-panel','command-panel','chat-panel'].includes(panel.id);
+  const left=['npc-panel','storage-panel','pet-synthesis-panel','technique-panel','pet-revive-panel','skill-learning-panel','command-panel','chat-panel'].includes(panel.id);
   const x=desktop()?left?6:maxX-49:maxX/2;
   const pos=positions.get(panel)??{x,y:mini?0:Math.min(22,maxY/2)};
   panel.style.left=Math.max(0,Math.min(maxX,pos.x))+'px';

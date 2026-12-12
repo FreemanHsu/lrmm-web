@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 EPOCH = 526
 SOURCES = ('web/index.html', 'web/storage-ui.js', 'web/live-connection.js',
            'web/world-player.js', 'web/play-shell.js', 'web/gameplay-ui.js',
-           'tests/browser/test_storage_pet_offline.py')
+           'tests/browser/test_storage_pet_offline.py', 'tests/browser/experience_controls.py', 'web/native-windows.css')
 
 
 def digest(raw):
@@ -173,14 +173,21 @@ def scenarios(page, out, report):
         require(body['expected_source'] == {k:source[k] for k in keys}, 'expected_source from exact current owner/detail')
         return body
 
-    page.locator('[data-panel-target="storage-panel"]').click()
+    from experience_controls import front
+    front(page,'storage-panel')
     page.locator('#storage-list').select_option('5:7')
     opened = click_post('#storage-open', '/api/storage/open')
     require(set(opened) == {'epoch','request_id','npc_key','expected_resource'} and opened['epoch'] == EPOCH and opened['npc_key'] == '5:7' and opened['expected_resource'] == 84, 'exact normal open request')
     require(page.locator('#storage-open').is_disabled(), 'pending open stays locked')
     session()
     before = len(requests)
+    def pair(first, second):
+        a,b=[page.locator('#'+i).bounding_box() for i in (first,second)]
+        require(a and b and a['x']+a['width']<=b['x'] and abs(a['y']-b['y'])<=1, 'visible aligned columns')
+    pair('storage-deposit','storage-items')
     page.locator('#storage-tab-pets').click()
+    pair('storage-pet-deposit','storage-pet-stored')
+    require(page.locator('#storage-items').is_hidden() and page.locator('#storage-deposit').is_hidden(),'item columns hidden together')
     preview('deposit', 5)
     capture('01-variant1-preview.png')
     page.locator('#storage-cancel').click()
@@ -272,7 +279,7 @@ def scenarios(page, out, report):
     page.locator('[data-panel-close="storage-panel"]').click()
     check('storageUI.busy')
     require(len(requests)==before and page.locator('#storage-panel').is_hidden(), 'local fold zero POST/preserves pending')
-    page.locator('[data-panel-target="storage-panel"]').click()
+    front(page,'storage-panel')
     close = click_post('#storage-close','/api/storage/close')
     require(close == dict(epoch=EPOCH,session_id=flow['session_id']), 'strict close request')
     flow.update(closed=True)
@@ -300,7 +307,7 @@ def scenarios(page, out, report):
     check('storageUI.operation?.status==="confirmed" && !storageUI.busy')
     require(page.evaluate('storageUI.operation.request_id')==actual['storage_pet_operation']['request_id'],'actual historical receipt restored')
     require('当前仓库目录已同步' in page.locator('#storage-operation-status').inner_text(),'current directory feedback')
-    if page.locator('#storage-panel').is_hidden():page.locator('[data-panel-target="storage-panel"]').click()
+    if page.locator('#storage-panel').is_hidden():front(page,'storage-panel')
     page.locator('#storage-tab-pets').click()
     capture('08-actual138-snapshot-offline-replay.png')
     require(len(requests)==before,'actual snapshot replay never posts')

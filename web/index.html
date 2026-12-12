@@ -33,6 +33,7 @@
 <details id="play-help"><summary>操作</summary><div>
 <h2>操作说明</h2><p class="play-intro">左键点地面移动所选成员，拖动查看周边；右键拖框选择静止成员，空框保留当前选择。单击怪物接近攻击，单击掉落靠近拾取。按住 Shift 只选择目标。关闭单击后可双击同一目标攻击或拾取。</p>
 <p>数字 1 至 8 调用已保存的编组，按住 Shift 点击成员可追加选择。</p>
+<p>J 依次查看合成等级、合成现状和收起。Enter 编辑私聊草稿，Esc 返回场景。Tab 可在场景翻动快捷栏。</p>
 <div class="window-keys"><label><input id="direct-scene" type="checkbox" checked autocomplete="off">单击攻击、拾取与对话</label>
 <p>本页生效。只点一下即可对单个目标下令。按住 Shift 点击或目标重叠时只选择，药水、技能和任务仍按各自规则操作。</p></div>
 <div class="window-keys">
@@ -94,10 +95,21 @@
 <h3>城镇服务</h3><div class="controls" id="service-actions">
 <button type="button" data-panel-target="storage-panel" aria-controls="storage-panel" aria-expanded="false">仓库</button>
 <button type="button" data-panel-target="pet-synthesis-panel" aria-controls="pet-synthesis-panel" aria-expanded="false">宠物合成</button>
+<button type="button" data-panel-target="technique-panel" aria-controls="technique-panel" aria-expanded="false">合成技能（J）</button>
 <button type="button" data-panel-target="pet-revive-panel" aria-controls="pet-revive-panel" aria-expanded="false">宠物复活服务</button>
 <button type="button" data-panel-target="skill-learning-panel" aria-controls="skill-learning-panel" aria-expanded="false">学习技能</button>
 <button type="button" data-panel-target="starter-reward-panel" aria-controls="starter-reward-panel" aria-expanded="false">新手奖励</button>
 </div><h3>快捷栏设置</h3><div id="key-settings" class="controls"></div>
+</section>
+<section id="technique-panel" class="play-panel" data-shell-panel hidden tabindex="-1" aria-label="合成技能">
+<button class="panel-fold" data-panel-close="technique-panel" aria-controls="technique-panel">收起合成技能</button>
+<h2>合成技能</h2>
+<div id="technique-ranks"><table><thead><tr><th>合成等级</th><th>技巧经验</th></tr></thead><tbody id="technique-values"></tbody></table>
+<p>实际成功率请向合成师查询所选配方。</p></div>
+<div id="technique-outcome" hidden><h3>配方查询</h3><p id="technique-query"></p>
+<h3>合成记录</h3><p id="technique-receipt"></p></div>
+<div class="controls"><button id="technique-first" aria-pressed="true">合成等级</button>
+<button id="technique-second" aria-pressed="false">合成现状</button></div>
 </section>
 <section id="command-panel" class="play-panel" data-shell-panel hidden tabindex="-1" aria-label="战斗与编组">
 <button class="panel-fold" data-panel-close="command-panel" aria-controls="command-panel">关闭战斗与编组</button><h2>战斗与编组</h2>

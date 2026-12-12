@@ -284,5 +284,34 @@
   }
   ctx.restore();
  }
- window.Experience={phase,projectParty,quickbar,hover,growth,drawParty};
+ // The ten technique values are independent of battle skill points. No
+ // percentage can be inferred without an actual, still-bound recipe quote.
+ function techniques(outcome){
+  if($('technique-panel').hidden)return;
+  if(typeof outcome==='boolean'){
+   $('technique-ranks').hidden=outcome;$('technique-outcome').hidden=!outcome;
+   $('technique-first').setAttribute('aria-pressed',String(!outcome));
+   $('technique-second').setAttribute('aria-pressed',String(outcome));
+  }
+  const view=window.worldPreview,ui=window.petSynthesisUI;
+  const w=view?.live?.ready&&view.liveWorld===ui?.world?view.liveWorld:null;
+  const rows=w?.synthesis_techniques;
+  const valid=w?.synthesis_techniques_complete===true&&Array.isArray(rows)&&rows.length===10&&
+   Array.from(rows).every(v=>Number.isInteger(v)&&v>=0&&v<=65535);
+  const body=$('technique-values'),key=valid?rows.join(','):'unknown';
+  if(body.dataset.values!==key){
+   body.dataset.values=key;body.replaceChildren();
+   for(let i=0;i<10;i++){
+    const tr=body.insertRow();
+    tr.insertCell().textContent='合成等级 '+(i+1);
+    tr.insertCell().textContent=valid?rows[i]:'待同步';
+   }
+  }
+  $('technique-query').textContent=w?ui.resultText()||'请先到合成师处查询两只宠物的配方。':'等待入图同步';
+  $('technique-receipt').textContent=w?ui.operationText()||'尚无可核对的合成记录。':'等待入图同步';
+ }
+ $('technique-first').onclick=()=>techniques(false);
+ $('technique-second').onclick=()=>techniques(true);
+ new MutationObserver(()=>techniques()).observe($('pet-synthesis-status'),{childList:true});
+ window.Experience={phase,projectParty,quickbar,hover,growth,drawParty,techniques};
 })();

@@ -316,6 +316,7 @@ class StorageUI {
   const f=this.flow,s=f.state,c=s?.catalog,visible=ready&&!f.closed;
   $('storage-close').disabled=!visible||!f.session_id;
   $('storage-content').hidden=!visible;
+  $('storage-content').setAttribute('data-synced',String(visible&&s?.complete===true&&!blocked));
   $('storage-status').textContent=f.uncertain||this.uncertain?'仓库状态未明，等待重新同步；不会自动重发。':f.pending?'正在等待服务器仓库回复。':this.note||(!f.closed&&s?.complete?'仓库目录已同步。':'仓库窗口已关闭。');
   $('storage-summary').textContent=!visible?'':s?.complete?(c.unowned?'尚未开通仓库。':`物品容量 ${c.item_capacity}，已用 ${Object.keys(c.items).length}；宠物容量 ${c.pet_capacity}。`):'尚未读取完整目录。';
   if(this.goldPanel){

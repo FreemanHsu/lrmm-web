@@ -1,7 +1,7 @@
 /* P11–16. Keep the title, status, inventory and action controls in the DOM.
    The 1707 skin supplies only the unlabelled parts of the frame. */
 @media (min-width:981px) and (min-height:620px) {
- #play-windows > :is(#role-panel,#pets-panel,#bag-panel,#skills-panel,#quest-panel,#system-panel).play-panel {
+ #play-windows > :is(#role-panel,#pets-panel,#bag-panel,#skills-panel,#quest-panel,#system-panel,#technique-panel,#shop-panel,#storage-panel,#pet-synthesis-panel,#pet-revive-panel,#skill-learning-panel,#starter-reward-panel).play-panel {
   --paper:#cec5ad;
   --ink:#281e14;
   --field:#ede6d2;
@@ -203,5 +203,58 @@
   & #system-settings .window-keys { padding:5px; background:#e4d8ba }
   & #system-settings .session-notices { font-size:13px; margin-top:6px }
   & #key-settings :is(select,button) { font-size:13px }
+ }
+}
+#technique-panel table{width:100%;border-collapse:collapse;text-align:center}
+#technique-panel td,#technique-panel th{border:1px solid #8f7f62;padding:4px 6px}
+#technique-panel th,#technique-panel td:first-child{background:#436563;color:white}
+#technique-panel .controls{display:flex;justify-content:center}
+#technique-panel button[aria-pressed=true]{background:#67502c;color:#ffedbd}
+@media (min-width:981px) and (min-height:620px){
+ #play-windows #technique-panel.play-panel{width:320px}
+ #technique-panel td{background:#eee6d4;font-variant-numeric:tabular-nums}
+}
+
+/* Both columns follow one tab. Keep the fee, quantity and receipt outside
+   the scrolling inventories, including when the pocket holds 20 pets. */
+#storage-deposit::before,#storage-items::before{display:block;font-weight:bold}
+#storage-deposit::before{content:"背包 · 可存入"}
+#storage-items::before{content:"仓库 · 可查看"}
+#storage-content[data-synced="true"] #storage-items:empty::after{content:"暂无物品"}
+#storage-content[data-synced="true"] #storage-deposit:empty::after{content:"暂无可存入物品"}
+@media (min-width:981px) and (min-height:620px){
+ #play-windows #storage-panel.play-panel{width:min(650px,100%)}
+ #play-windows #storage-content:not([hidden]){
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px 7px;
+ }
+ #storage-content>:is(p,[role=tablist],#storage-gold,#storage-pets){grid-column:1/-1}
+ #storage-content #storage-buy{grid-column:2;grid-row:1;justify-self:end;align-self:start}
+ #storage-content #storage-summary{grid-column:1/-1;grid-row:1;padding-right:100px}
+ #storage-content #storage-gold{order:2}
+ #storage-content #storage-deposit{grid-column:1;order:0}
+ #storage-content #storage-items{grid-column:2;order:1}
+ #storage-content #storage-pets:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
+ #storage-content :is(#storage-items,#storage-deposit,#storage-pet-stored,#storage-pet-deposit),
+ #shop-items{
+  background:#f3ebd6;color:#382914;border:1px solid #8b785a;border-radius:4px;
+  padding:0 5px 6px;max-height:min(31vh,290px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ }
+ #storage-content :is(#storage-items,#storage-deposit)::before,
+ #storage-content #storage-pets>div>p:first-child{
+  position:sticky;top:0;margin:0 -5px 6px;padding:4px 7px;color:white;
+  background:#496664 url(native-hud/window-title.png) center/auto 100% repeat-x;
+ }
+ #storage-content button{margin:1px 3px 1px 0}
+ #storage-content [role=tablist]{display:flex;gap:4px}
+ #storage-content button[role=tab]{flex:1}
+ #play-windows #storage-panel [role=tab][aria-selected=true],
+ #play-windows #technique-panel button[aria-pressed=true]{
+  background:#95152b url(native-hud/window-section.png) center/auto 100% repeat-x;
+ }
+ #shop-items{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ #shop-items>div,#storage-items>div,#storage-pets>div>div{padding:4px 0;border-bottom:1px solid #c4af89}
+ #shop-items>div>span,#storage-pets>div>div>span{display:block}
+ #play-windows :is(#shop-panel,#storage-panel) :is(#shop-confirmation,#storage-confirmation):not([hidden]){
+  padding:6px 10px;background:#fff4c8;border:1px solid #9a6426;border-radius:4px;
  }
 }

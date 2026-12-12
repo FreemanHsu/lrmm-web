@@ -14,7 +14,7 @@ from test_hair_avatar_offline import ROOT, CHROME, static_files, request_kind
 GUARD="""(()=>{window.__offlineForbidden=[];const deny=k=>{__offlineForbidden.push(k);throw Error('Offline network blocked: '+k)};window.fetch=()=>deny('fetch');window.XMLHttpRequest=class{constructor(){deny('XHR')}};window.WebSocket=class{constructor(){deny('WebSocket')}};window.EventSource=class{constructor(){deny('EventSource')}};navigator.sendBeacon=()=>deny('sendBeacon');})()"""
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 
-def run_page(output,prefix,extra_sources,verify):
+def run_page(output,prefix,extra_sources,verify,*,record=False):
     out=(ROOT/output).resolve()
     if out.parent!=ROOT/'var' or not out.name.startswith(prefix) or out.exists():raise ValueError('Fresh dedicated var output required')
     def sources():
@@ -33,7 +33,8 @@ def run_page(output,prefix,extra_sources,verify):
         from playwright.sync_api import sync_playwright
         pw=sync_playwright().start();browser=pw.chromium.launch(executable_path=CHROME,headless=True,args=['--disable-background-networking','--disable-component-update','--no-first-run'])
         r['browser']=browser.version;r['actual_browser']=True
-        context=browser.new_context(viewport={'width':1440,'height':1100},service_workers='block')
+        video_options=dict(record_video_dir=out,record_video_size=dict(width=1280,height=720)) if record else {}
+        context=browser.new_context(viewport={'width':1440,'height':1100},service_workers='block',**video_options)
         count=0
         def route(req):
             nonlocal count
@@ -47,6 +48,12 @@ def run_page(output,prefix,extra_sources,verify):
         r['load_seconds']=round(time.monotonic()-start,3)
         verify(page,out,r)
         r['requests']=count;r['forbidden']=page.evaluate('__offlineForbidden')
+        if record:
+            video=page.video
+            context.close()
+            movie=out/'synthetic.webm'
+            video.path().rename(movie)
+            r['video']={movie.name:sha(movie)}
         if r['blocked']or r['errors']or r['forbidden']:raise AssertionError('Browser or isolation failure')
         r['status']='passed'
     except BaseException as e:r['errors'].append(type(e).__name__+': '+str(e));r['status']='failed'
