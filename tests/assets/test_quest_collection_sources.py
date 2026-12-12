@@ -11,7 +11,7 @@ import unittest
 from build_npc_assets import build_npc_assets
 from quest_goddess import MENUS, PROFILES, REPLIES, SOURCE_SHA256
 from quest_guild import SOURCE_SHA256 as GUILD_SHA
-from quest_guild_hunt import MENU_TEXT, ACCEPT_TEXT
+from quest_guild_hunt import MENU_TEXT, ACCEPT_TEXT, DELIVERY_MENU, DELIVERY_TEXT
 from research_core_save import Ext3Snapshot, SOURCES
 from research_hp_item import crypt, TABLE
 from research_npc_dialog import Lua51Reader
@@ -98,12 +98,21 @@ class QuestCollectionSources(unittest.TestCase):
         def constant(pc):
             return func['constants'][func['code'][pc - 1] >> 14]
         self.assertEqual((constant(77), constant(78), constant(79)), (MENU_TEXT, 62, '想啊'))
+        self.assertEqual((constant(84), constant(85), constant(86)), (DELIVERY_MENU, 72, '是的'))
+        self.assertEqual([constant(pc) for pc in (283, 285, 286, 292, 305, 307, 320)],
+                         ['GetItemCount', 4418, 0, '你没有带来10张拳击兔的皮', 'AddSwitchCount', 294, DELIVERY_TEXT])
+        # CALL C=1 discards results. A7/42 alone cannot establish receipt of any asset.
+        for pc in (299, 304, 309, 313, 317):
+            self.assertEqual((func['code'][pc - 1] >> 14) & 511, 1)
         self.assertEqual([constant(pc) for pc in (266, 268, 271, 273, 277)],
                          ['AddSwitchCount', 293, 'StartQuest', 139, ACCEPT_TEXT])
         self.assertEqual([constant(pc) for pc in (295, 297, 298, 300, 302, 303, 310, 312, 314, 316)],
                          ['AddItemCount', 4418, -10, 'AddHench', 101, 1, 'AddHeroExp', 8000, 'EndQuest', 139])
         self.assertEqual(row(self.table('s_item'), 236638, 50, 4418)['fields'][6], '10')
         self.verify_drop(25, 4418, 101, 18, 7928, 85, 20932, 1, 81, 7037, 5000)
+        rabbit = row(self.table('s_monster'), 7928, 31, 101)['fields']
+        self.assertEqual([int(rabbit[n]) for n in (3, 20, 21, 29, 30)], [18, 2, 62, 0, 0])
+        self.assertEqual(int(rabbit[3]) + (0 if int(rabbit[20]) & 16 else 25), 43)
 
 
 class QuestCollectionClient(unittest.TestCase):

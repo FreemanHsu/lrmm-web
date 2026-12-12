@@ -7,7 +7,7 @@ const accept='OK。马吉利塔的一个暴发户想用怪物的皮制作地毯�
 const row=(id,text)=>({id,text,text_encoding_valid:true});
 test('only the exact first-stage follow-up menu and Lv15+ qualify',()=>{
  const d={resource:250,text:menuText,text_encoding_valid:true,items:[row(0,menuText),row(62,'想啊')],options:[row(62,'想啊')]};
- assert.ok(hunt.menu(d));assert.equal(hunt.profile.accept,62);assert.equal(hunt.profile.submit,undefined);
+ assert.ok(hunt.menu(d));assert.equal(hunt.profile.accept,62);assert.equal(hunt.profile.submit,72);
  assert.ok(!hunt.menu({...d,options:[row(72,'是的')]}));
  assert.ok(!hunt.menu({...d,text:'其他任务'}));
  const expected={quests:{138:2},hero:{level:15}};
@@ -31,7 +31,7 @@ test('progress counts only actual pocket 4418 and never infers completion',()=>{
  assert.match(hunt.progress(w,true),/4 \/ 10.*彼斯克罗.*18 级拳击兔/);
  assert.match(hunt.progress(w,false),/等待背包/);
  w.inventory.pocket[2]={item:4418,count:6};
- assert.match(hunt.progress(w,true),/10 \/ 10.*暂未开放交付/);
+ assert.match(hunt.progress(w,true,true),/10 \/ 10.*暂未开放交付/);
  assert.doesNotMatch(hunt.progress(w,true),/已完成/);
  delete w.inventory.pocket[1];assert.match(hunt.progress(w,true),/6 \/ 10/);
  w.quests['139']=2;assert.match(hunt.progress(w,true),/已完成/);

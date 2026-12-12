@@ -51,7 +51,12 @@ const goddessStages=[104,105,106];
 const goddess=q=>goddessStages.includes(q);
 function actionBefore(action,x,q=1){
  if(q===138)return guildBefore(action,x);
- if(q===139)return heroBefore(x)&&hunt?.eligible(action,x)===true;
+ if(q===139){
+  if(action!=='submit')return heroBefore(x)&&hunt?.eligible(action,x)===true;
+  if(!object(x))return false;
+  const {roster,...assets}=x;
+  return heroBefore(assets)&&hunt?.eligible(action,x)===true;
+ }
  if(goddess(q)){
   if(!heroBefore(x)||x.hero.level<6||goddessStages.some(prev=>prev<q&&x.quests[prev]!==2)||
      [105,106,107].some(later=>later>q&&Object.hasOwn(x.quests,later)))return false;
@@ -103,7 +108,9 @@ function operation(op){
  if(object(op)&&Object.hasOwn(op,'prior_session'))keys.push('prior_session');
  if(!exact(op,keys)||op.kind!=='quest_action'||typeof op.request_id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(op.request_id)||!questProfile(op.quest)||!int(op.npc,63)||op.npc_key!==`5:${op.npc}`||!actionBefore(op.action,op.expected,op.quest)||!positive(op.epoch)||!positive(op.revision)||typeof op.status!=='string'||!Object.hasOwn(labels,op.status)||typeof op.write_started!=='boolean'||Object.hasOwn(op,'prior_session')&&typeof op.prior_session!=='boolean')return false;
  const o=op.observed;
- if(o!==null&&(!exact(o,op.quest===138?['quest','dialog','item','experience']:op.quest===2?['quest','dialog','consumed']:['quest','dialog'])||o.quest!==null&&(!exact(o.quest,['quest','state'])||!int(o.quest.quest)||!int(o.quest.state,255))||o.dialog!==null&&!observedDialog(o.dialog)))return false;
+ const fields=op.quest===139&&op.action==='submit'?['quest','dialog','consumed','pet','experience']:
+  op.quest===138?['quest','dialog','item','experience']:op.quest===2?['quest','dialog','consumed']:['quest','dialog'];
+ if(o!==null&&(!exact(o,fields)||o.quest!==null&&(!exact(o.quest,['quest','state'])||!int(o.quest.quest)||!int(o.quest.state,255))||o.dialog!==null&&!observedDialog(o.dialog)))return false;
  if(o!==null&&!op.write_started)return false;
  if(op.quest===138)return guildReceipt(op);
  if(op.quest===139)return hunt.receipt(op);
@@ -143,8 +150,12 @@ class QuestActionUI {
   const c=this.candidate,w=this.world,n=w?.entities?.[c?.npc_key],p=candidateProfile(c);
   const assets={quests:w?.quests,gold:w?.player?.gold,inventory:w?.inventory};
   if(p?.quest===138||p?.quest===139||goddess(p?.quest))assets.hero=Object.fromEntries(heroFields.map(k=>[k,w?.player?.[k]]));
+  if(p?.quest===139&&c.action==='submit'){
+   if(this.guildUnsettled())return false;
+   assets.roster=hunt.roster(w);
+  }
   return !!(candidate(c)&&c.epoch===this.v.live.epoch&&this.bound()&&w.map===p.map&&choice(d)&&int(d.npc,63)&&d.resource===c.expected_resource&&d.revision===c.revision&&c.npc_key===`5:${d.npc}`&&
-   (p.quest===139?hunt.menu(d):d.options.some(o=>o.id===p[c.action]))&&n?.key===c.npc_key&&n.kind===5&&n.id===d.npc&&n.resource===c.expected_resource&&w.quests_snapshot_complete===true&&
+   (p.quest===139?hunt.menu(d,c.action):d.options.some(o=>o.id===p[c.action]))&&n?.key===c.npc_key&&n.kind===5&&n.id===d.npc&&n.resource===c.expected_resource&&w.quests_snapshot_complete===true&&
    equal(c.expected,assets));
  }
  sameDialog(d){return choice(d)&&choice(this.dialog)&&['npc','resource','revision'].every(k=>d[k]===this.dialog[k])&&equal(d.options,this.dialog.options)}
@@ -247,6 +258,11 @@ class QuestActionUI {
    if(op.quest===138&&op.status==='confirmed')return op.action==='accept'?
     '任务日志已确认接取「勇士工会任务第1阶段」。重新与贝乐对话，达到 10 级即可提交。':
     `任务 138 交付已确认，获得勇士工会认证书 × 1，经验 ${op.expected.hero.experience} → ${op.observed.experience}（+600）。`;
+   if(op.quest===139&&op.action==='submit'){
+    const o=op.observed;
+    if(op.status==='confirmed')return `任务 139 交付已确认。扣除莱皮恩的皮 × 10，18 级拳击兔核心进入宠物口袋 ${o.pet.slot}。经验 ${op.expected.hero.experience} → ${o.experience}（+8000）。`;
+    return [result,partial,o?.consumed.length?'已收到扣料记录。':'',o?.pet?'已收到拳击兔记录。':'',o?.experience?'已收到经验更新。':''].filter(Boolean).join(' ');
+   }
    const reply=op.observed?.dialog?.text;
    return [result,partial,typeof reply==='string'&&reply?p.name+'的回复：'+reply:''].filter(Boolean).join(' ');
   };
@@ -279,7 +295,9 @@ class QuestActionUI {
    rows.push({title:profiles[250].title,progress:'等级 '+w.player.level+'/10',goal:'贝乐',destination:'guild'});
   if(q[138]===2&&q[139]===1&&hunt){
    const n=materialCount(w.inventory,{item:4418});
-   rows.push({title:hunt.profile.title,progress:'莱皮恩的皮 '+n+'/10',goal:n>=10?'暂未开放交付':'拳击兔',destination:n>=10?null:'boxing-rabbit'});
+   const uncertain=this.guildUnsettled();
+   rows.push({title:hunt.profile.title,progress:'莱皮恩的皮 '+n+'/10',goal:uncertain?'核对任务结果':n>=10?'贝乐':'拳击兔',
+    destination:uncertain?null:n>=10?'guild':'boxing-rabbit'});
   }
   return rows;
  }
@@ -320,6 +338,10 @@ class QuestActionUI {
     (active===106?'可在东南侧（179，203）附近寻找 20 级飞天龙。':''));
  }
 
+ guildUnsettled(){
+  return [this.operation,this.previousOperation].some(o=>[138,139].includes(o?.quest)&&
+   (unsettled(o)||o.quest===139&&o.action==='submit'&&o.status==='confirmed'&&this.world?.quests?.[139]!==2));
+ }
  guildText(){
   const w=this.world;
   if(!this.bound()||w.quests_snapshot_complete!==true||!quests(w.quests))return '';
@@ -327,9 +349,9 @@ class QuestActionUI {
   if(stage===undefined)return w.map==='057'?`${title}可向${where}询问。接取后达到 10 级即可返回提交。`:'';
   if(stage===2){
    const count=inventory(w.inventory)?Object.values(w.inventory.pocket).filter(r=>r.item===4417).reduce((n,r)=>n+r.count,0):null;
-   const uncertain=[this.operation,this.previousOperation].some(o=>[138,139].includes(o?.quest)&&unsettled(o));
+   const uncertain=this.guildUnsettled();
    const next=uncertain&&w.quests['139']===undefined?'请先核对工会任务结果。':
-    hunt?.progress(w,this.v.live.ready===true&&inventory(w.inventory))||'';
+    hunt?.progress(w,this.v.live.ready===true&&inventory(w.inventory),uncertain)||'';
    return `${title}已完成。当前背包认证书 ${count===null?'待同步':'× '+count}。${next}`;
   }
   if(stage!==1)return '勇士工会任务状态待核对。';
@@ -348,7 +370,7 @@ class QuestActionUI {
   const c=this.draft?.candidate,gate=this.gate();this.$('preview').hidden=!c;
   const p=candidateProfile(c);
   if(p?.quest===139){
-   this.$('details').textContent=hunt.preview;
+   this.$('details').textContent=c.action==='submit'?hunt.deliveryPreview(c.expected):hunt.preview;
   }else if(goddess(p?.quest)){
    const count=materialCount(c.expected.inventory,p),accept=c.action==='accept';
    const next=accept?`在地图 ${p.map} 击败${p.target}，找到一件后返回${p.name}处。`:

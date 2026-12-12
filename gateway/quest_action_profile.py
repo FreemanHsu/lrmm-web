@@ -49,8 +49,7 @@ def menu_allowed(resource, world):
     if resource in GODDESS_PROFILES:
         return world.get('map') == profile(resource)['map'] and world.get('quests_snapshot_complete') is True
     if resource == 250:
-        # Only an exact current read can authorize the next stage's 62.
-        # Delivery (72) is unavailable even with ten hides.
+        # Only an exact current read can bind 62 or 72 to a quest intent.
         return world.get('map') == '057' and world.get('quests_snapshot_complete') is True
     if resource != 251:
         return True

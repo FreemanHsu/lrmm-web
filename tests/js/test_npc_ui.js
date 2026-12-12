@@ -29,14 +29,14 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
  const guildPreviews=[];
  window.questActionUI={canPreview:()=>true};
  ui.previewQuest=d=>guildPreviews.push(d.revision);
- for(const id of [42,52,62,72]){
+ for(const id of [42,52,62,72,82]){
   ui.flow={dialog:{npc:32,resource:250,revision:id,options:[{id,text:'工会'}],text:'贝乐'}};
   ui.paint();
   const option=nodes.get('npc-options').children[0];
-  assert.equal(option.disabled,id===72);
+  assert.equal(option.disabled,id===82);
   if(!option.disabled)option.onclick();
  }
- assert.deepEqual(guildPreviews,[42,52,62]);assert.deepEqual(posts,[]);
+ assert.deepEqual(guildPreviews,[42,52,62,72]);assert.deepEqual(posts,[]);
  const goddessPreviews=[];
  ui.previewQuest=d=>goddessPreviews.push([d.resource,d.options[0].id]);
  for(const resource of [263,220,217]){

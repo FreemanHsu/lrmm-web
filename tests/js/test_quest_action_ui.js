@@ -293,6 +293,67 @@ test('guild hunt progress after reentry tracks current bag and never enables del
  assert.match(x.node('status').textContent,/10 \/ 10.*暂未开放交付/);
  assert.equal(x.preview(),false);await x.ui.confirm();assert.equal(x.calls.length,0);
 });
+function deliveryState(){
+ const s=huntState(),c=s.quest_action.candidate;
+ c.action='submit';c.expected.quests['139']=1;
+ c.expected.inventory.pocket['5']=item(5,4418,4);
+ c.expected.inventory.pocket['12']=item(12,4418,6);
+ c.expected.roster={revision:1,slots:{'1:0':[1,0,'a'.repeat(64)]}};
+ Object.assign(s.world,{quests:copy(c.expected.quests),inventory:copy(c.expected.inventory),
+  pet_roster_revision:1,pets_snapshot_complete:true,
+  pets:{'1:0':{storage:1,slot:0,generation:1,projection_revision:0,origin:{raw_hash:'a'.repeat(64)}}}});
+ const text='收集10张拳击兔的皮，这很容易...你做到了吗？',choice={id:72,text:'是的',text_encoding_valid:true};
+ Object.assign(s.npc_session.dialog,{text,text_encoding_valid:true,
+  items:[{id:0,text,text_encoding_valid:true},choice],options:[choice]});
+ return s;
+}
+function deliveryOp(body){
+ const op=receipt(body,'confirmed');op.quest=op.observed.quest.quest=139;
+ Object.assign(op.observed,{
+  dialog:reply('我已经收到了10张拳击兔的皮。这是给你的薪酬，这是不是不够，但是对于新人来说已经足够了。不要失望，当你达到更高等级的时候，你会得到更多的回报的，好好努力'),
+  consumed:[item(5,4418,4),item(12,4418,6)],pet:{resource:101,storage:1,slot:1,level:18,variant:1,raw_hash:'b'.repeat(64)},
+  experience:'173614'});
+ return op;
+}
+test('quest 139 exact 72 preview lists all costs and rewards and confirms once',async()=>{
+ const s=deliveryState(),x=setup(s),before=copy(x.ui.world);
+ assert.match(x.node('status').textContent,/10 \/ 10.*返回.*贝乐/);
+ assert.equal(x.ui.objectives().find(r=>r.title.includes('工会')).destination,'guild');
+ assert.ok(x.preview());
+ assert.match(x.node('details').textContent,/扣除 10 张.*槽位 5 × 4.*槽位 12 × 6.*8000 经验.*拳击兔.*宠物口袋 1.*无法撤销/);
+ x.ui.cancel();await x.ui.confirm();assert.equal(x.calls.length,0);
+ assert.ok(x.preview());const wait=x.ui.confirm();await x.ui.confirm();
+ assert.equal(x.calls.length,1);const r=x.calls[0];assert.deepEqual(r.body,{...s.quest_action.candidate,request_id:'quest-1'});
+ const op=deliveryOp(r.body),partial=copy(op);
+ partial.status='pending';partial.observed.pet=null;x.event(partial);
+ assert.match(x.node('status').textContent,/已收到扣料记录/);
+ assert.doesNotMatch(x.node('status').textContent,/交付已确认/);assert.ok(x.ui.busy);
+ x.event(op);r.resolve(op);await wait;assert.equal(x.calls.length,1);
+ assert.match(x.node('status').textContent,/139 交付已确认.*拳击兔.*宠物口袋 1.*173614/);
+ assert.deepEqual(copy(x.ui.world),before,'receipt never projects or creates assets');
+});
+test('quest 139 forbids stale menu, incomplete assets, changed roster and crossing a level',async()=>{
+ for(const change of [s=>s.npc_session.dialog.text+=' ',s=>s.npc_session.dialog=huntState().npc_session.dialog,
+  s=>s.world.pets_snapshot_complete=false,s=>s.world.pet_roster_revision++,s=>s.world.pets['1:0'].generation++,
+  s=>s.world.player.experience=s.quest_action.candidate.expected.hero.experience='191014',
+  s=>s.world.inventory.pocket['5'].count=s.quest_action.candidate.expected.inventory.pocket['5'].count=3]){
+  const s=deliveryState();change(s);const x=setup(s);
+  assert.equal(x.preview(),false);await x.ui.confirm();assert.equal(x.calls.length,0);
+ }
+ const x=setup(deliveryState());assert.ok(x.preview());x.ui.world.pet_roster_revision++;
+ await x.ui.confirm();assert.equal(x.calls.length,0);
+});
+test('quest 139 partial or substituted results cannot report successful delivery',async()=>{
+ for(const change of [o=>o.dialog=null,o=>o.quest=null,o=>o.experience='173615',o=>o.pet=null,
+  o=>o.pet.slot=0,o=>o.pet.resource=100,o=>o.pet.raw_hash='bad',o=>o.consumed.pop(),
+  o=>o.consumed.reverse(),o=>o.consumed[1].count++,o=>o.dialog=reply('我已经收到了')]){
+  const x=setup(deliveryState());assert.ok(x.preview());
+  const wait=x.ui.confirm(),r=x.calls[0],op=deliveryOp(r.body);change(op.observed);
+  x.event(op);r.resolve(op);await wait;
+  assert.equal(x.ui.operation,null);assert.ok(x.ui.busy);assert.equal(x.calls.length,1);
+  assert.doesNotMatch(x.node('status').textContent,/139 交付已确认/);
+ }
+});
 const goddessReplies={
  104:['好，我相信你。祝你好运。','好东西！不错小伙子！你需要的其他东西可以到伊斯拉布湿地去找凌柏林(X:214, Y:165)，他会想办法帮助你的','如果你忘记了自己需要做什么任务，你可以点击屏幕右下角的“任务”按钮'],
  105:['呵呵，我讨厌懦夫。请快帮我！','非常感谢你！我要是像你一样勇猛就好了。现在你到黑尔斯波入口找警卫兵洛维德吧(X:227, Y:62)，他需要你的帮助。','我需要你的帮助找到女神的腰带，抓住刺刺猪和绿蔬就能得到！拜托了！'],
