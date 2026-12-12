@@ -13,13 +13,15 @@ from movement_guard import reported_near
 from npc import npc_request
 from pet_summon_session import SAFE_INTEGER, strict_equal
 from quest_action_profile import PROFILES, profile, intent, menu_allowed
-from quest_guild import HERO_FIELDS, check_menu
+from quest_goddess import PROFILES as GODDESS_PROFILES, check_menu as goddess_menu
+from quest_guild import HERO_FIELDS, check_menu as guild_menu
 from quest_state import parse_quest_update
 from skill_learning_session import SkillLearningSession
 
 SEND_TIMEOUT = REPLY_TIMEOUT = 3
 FIELDS = {'epoch', 'request_id', 'npc_key', 'expected_resource', 'revision', 'action', 'expected'}
 CHOICES = {'accept': 6, 'submit': 12}  # Historical task1 imports remain compatible.
+BOUND_MENUS = {250: guild_menu, **{resource: goddess_menu for resource in GODDESS_PROFILES}}
 
 
 class QuestActionSession(SkillLearningSession):
@@ -121,7 +123,7 @@ class QuestActionSession(SkillLearningSession):
                     points=self.world['skill_points'], entry_map=self.world['map'],
                     quests=deepcopy(self.world['quests']))
 
-    def _guild_identity(self):
+    def _bound_quest_identity(self):
         selected = getattr(self.client, 'character', None)
         slot, name, kind = self._learning_character()
         if (type(selected) is not dict or type(slot) is not int or not 0 <= slot <= 2
@@ -156,16 +158,20 @@ class QuestActionSession(SkillLearningSession):
         entity = self._quest_action_entity(key, binding)
         action = next(action for action, choice in spec['choices'].items() if choice == choices[0])
         expected = dict(quests=frozen['quests'], gold=frozen['role']['gold'], inventory=frozen['inventory'])
-        if menu['resource'] == 250:
-            check_menu(menu, binding['request']['choice'], frozen['quests'])
-            character = self._guild_identity()
+        if menu['resource'] in BOUND_MENUS:
+            BOUND_MENUS[menu['resource']](menu, binding['request']['choice'], frozen['quests'])
+            character = self._bound_quest_identity()
             # Keep a may-have-written latch even if a new entry shows a stale
             # preimage. A new request ID or a replaced menu cannot retry it.
             for previous in self.quest_action_requests.values():
                 old = previous['result']
-                if (previous['character'] == character and old['quest'] == 138
-                        and old['write_started'] and (old['action'] == action or old['status'] != 'confirmed')):
-                    raise ValueError('已有勇士工会任务提交记录，请核对任务和奖励')
+                if previous['character'] != character or not old['write_started'] or old['status'] == 'rejected':
+                    continue
+                same = old['quest'] == spec['quest']
+                prerequisite = spec['quest'] == 105 and old['quest'] == 104
+                if ((same and old['action'] == action)
+                        or (same or prerequisite) and old['status'] != 'confirmed'):
+                    raise ValueError('已有任务提交记录，请核对任务与背包')
             expected['hero'] = {k: frozen['role'][k] for k in HERO_FIELDS}
         intent(menu['resource'], 'candidate', action, expected, npc=entity['id'], sequence=self.skill_rx_seq)
         return dict(epoch=self.epoch, npc_key=key, expected_resource=menu['resource'],
@@ -282,8 +288,8 @@ class QuestActionSession(SkillLearningSession):
                     if any(not strict_equal(actual[k], operation[k]) for k in actual):
                         raise ValueError('Quest preimage changed')
                     self._quest_action_entity(obj['npc_key'], operation)
-                    if operation['resource'] == 250 and self._guild_identity() != operation['character']:
-                        raise ValueError('Guild quest character changed')
+                    if operation['resource'] in BOUND_MENUS and self._bound_quest_identity() != operation['character']:
+                        raise ValueError('Quest character changed')
                     if (not strict_equal(flow.pending, dict(result, closed=False))
                             or flow.revision != obj['revision']
                             or not strict_equal(flow.requests.get(obj['request_id']), result)
@@ -379,8 +385,8 @@ class QuestActionSession(SkillLearningSession):
                         or menu['revision'] != flow.revision or flow.revision != read['revision'] + 1):
                     raise ValueError('Noncurrent quest menu reply')
                 self._quest_action_entity(f"5:{result['npc']}", read)
-                if result['resource'] == 250:
-                    check_menu(menu, result['choice'], self.world['quests'])
+                if result['resource'] in BOUND_MENUS:
+                    BOUND_MENUS[result['resource']](menu, result['choice'], self.world['quests'])
                 self._quest_action_menu = dict(read, menu=menu)
                 self._quest_action_menu_request = None
             else:
@@ -394,9 +400,9 @@ class QuestActionSession(SkillLearningSession):
         if inventory is None:
             inventory = operation['pure'].inventory() if operation['resource'] in (250, 251) else operation['inventory']
         role = operation['role']
+        if operation['resource'] in BOUND_MENUS and self._bound_quest_identity() != operation['character']:
+            raise ValueError('Quest character changed')
         if operation['resource'] == 250:
-            if self._guild_identity() != operation['character']:
-                raise ValueError('Guild quest character changed')
             role = dict(role, experience=operation['pure'].experience if experience is None else experience)
             if operation['request']['action'] == 'accept':
                 # This branch never returns A7. Until the actual log update,

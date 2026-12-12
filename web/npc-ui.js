@@ -2,6 +2,7 @@
 (function(root){
 'use strict';
 const questChoice=(d,o)=>(d.resource===210&&[6,12].includes(o.id))||
+ ([263,220].includes(d.resource)&&[12,2].includes(o.id))||
  (d.resource===251&&[101,32].includes(o.id))||(d.resource===250&&[42,52].includes(o.id));
 const guidanceChoice=(d,o)=>d.resource===300&&[2,32].includes(o.id);
 const learningChoice=(d,o)=>(d.resource===267&&o.id===201)||(d.resource===256&&o.id===202);

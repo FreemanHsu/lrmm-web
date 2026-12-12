@@ -37,6 +37,25 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
   if(!option.disabled)option.onclick();
  }
  assert.deepEqual(guildPreviews,[42,52]);assert.deepEqual(posts,[]);
+ const goddessPreviews=[];
+ ui.previewQuest=d=>goddessPreviews.push([d.resource,d.options[0].id]);
+ for(const resource of [263,220]){
+  ui.capabilities[resource]={open:true,choices:[]};
+  for(const id of [12,2,32]){
+   const dialog={npc:32,resource,revision:id,options:[{id,text:'是'}],text:'女神的祝福'};
+   ui.flow={dialog};
+   window.questActionUI.canPreview=()=>false;
+   ui.paint();
+   assert.equal(nodes.get('npc-options').children[0].disabled,true);
+   window.questActionUI.canPreview=d=>d===dialog;
+   ui.paint();
+   const option=nodes.get('npc-options').children[0];
+   assert.equal(option.disabled,id===32);
+   if(!option.disabled)option.onclick();
+  }
+ }
+ assert.deepEqual(goddessPreviews,[[263,12],[263,2],[220,12],[220,2]]);
+ assert.deepEqual(posts,[],'goddess preview must not select an option or write a quest');
  delete window.questActionUI;
  delete ui.previewQuest;
  const body='arlen1707：@    您好,欢迎您来到<<猎人mm单机版>>@@    我是传送师，可以让您传送到想去的地方，但您必须携带传送戒指，而且每次传送需要收取500GP的费用。';

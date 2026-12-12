@@ -233,4 +233,65 @@ test('guild reentry displays actual quest and bag after an unconfirmed delivery 
  assert.match(x.node('status').textContent,/上次任务操作记录.*未确认.*勇士工会任务第1阶段已完成.*当前背包认证书 × 0/);
  assert.doesNotMatch(x.node('status').textContent,/交付已确认/);assert.equal(x.calls.length,1);
 });
+const goddessReplies={
+ 104:['好，我相信你。祝你好运。','好东西！不错小伙子！你需要的其他东西可以到伊斯拉布湿地去找凌柏林(X:214, Y:165)，他会想办法帮助你的','如果你忘记了自己需要做什么任务，你可以点击屏幕右下角的“任务”按钮'],
+ 105:['呵呵，我讨厌懦夫。请快帮我！','非常感谢你！我要是像你一样勇猛就好了。现在你到黑尔斯波入口找警卫兵洛维德吧(X:227, Y:62)，他需要你的帮助。','我需要你的帮助找到女神的腰带，抓住刺刺猪和绿蔬就能得到！拜托了！']
+};
+function goddessState(q,action='accept',hasItem=false){
+ const s=guildState(action),c=s.quest_action.candidate,resource=q===104?263:220;
+ c.expected_resource=resource;c.expected.quests={'138':2};
+ if(q===105)c.expected.quests['104']=2;
+ if(action==='submit')c.expected.quests[q]=1;
+ if(hasItem)c.expected.inventory.pocket['2']=item(2,q===104?178:179);
+ s.world.map=q===104?'017':'014';
+ s.world.quests=copy(c.expected.quests);s.world.inventory=copy(c.expected.inventory);s.world.entities['5:7'].resource=resource;
+ Object.assign(s.npc_session.dialog,{resource,options:[{id:action==='accept'?12:2,text:'继续',text_encoding_valid:true}]});
+ return s;
+}
+function blessingOp(q,body,status){
+ const op=receipt(body,status);op.quest=q;
+ if(op.observed.quest)op.observed.quest.quest=q;
+ op.observed.dialog=reply(goddessReplies[q][status==='rejected'?2:op.action==='accept'?0:1]);
+ return op;
+}
+test('goddess chain previews, cancels, clearly rejects missing material and confirms a non-consuming submission',async()=>{
+ for(const q of [104,105])for(const [action,held,status] of [['accept',false,'confirmed'],['submit',false,'rejected'],['submit',true,'confirmed']]){
+  const x=setup(goddessState(q,action,held)),before=copy(x.ui.world.inventory);
+  assert.equal(x.preview(),true);const details=x.node('details').textContent;
+  assert.match(details,q===104?/女神的祝福第1阶段.*祝福项链/:/女神的祝福第2阶段.*女神的腰带/);
+  assert.match(details,/1000 GP/);if(held)assert.match(details,/保留物品/);
+  x.ui.cancel();await x.ui.confirm();assert.equal(x.calls.length,0);
+  x.preview();const pending=x.ui.confirm(),r=x.calls[0],op=blessingOp(q,r.body,status);
+  x.event(op);r.resolve(op);await pending;
+  assert.equal(x.ui.busy,false);assert.equal(x.ui.operation.status,status);assert.equal(x.calls.length,1);
+  assert.deepEqual(copy(x.ui.world.inventory),before);
+  if(status==='rejected')assert.match(x.node('status').textContent,/未接受此次提交/);
+ }
+});
+test('goddess progress follows the bag and server log only',()=>{
+ const x=setup(goddessState(104,'submit'));
+ assert.match(x.node('status').textContent,/祝福项链 × 0.*飞天猪或奶嘴鹰/);
+ x.ui.world.inventory.pocket['2']=item(2,178);x.ui.paint();
+ assert.match(x.node('status').textContent,/祝福项链 × 1.*埃克特（202，164）/);
+ x.ui.world.quests['104']=2;x.ui.paint();
+ assert.match(x.node('status').textContent,/第1阶段已完成.*第2阶段.*凌柏林（37，61）/);
+ x.ui.world.quests['105']=1;x.ui.paint();
+ assert.match(x.node('status').textContent,/女神的腰带 × 0.*绿蔬/);
+ x.ui.world.quests['105']=2;x.ui.paint();
+ assert.match(x.node('status').textContent,/前两个阶段已完成/);
+ assert.equal(x.calls.length,0);
+});
+test('goddess stage, role and item binding block mismatched requests and false confirmations',async()=>{
+ for(const patch of [s=>s.world.quests['104']=1,s=>s.quest_action.candidate.expected.quests['104']=1,
+  s=>s.world.player.level=5,s=>s.world.map='017',s=>s.world.entities['5:7'].resource=263]){
+  const s=goddessState(105);patch(s);const x=setup(s);
+  assert.equal(x.preview(),false);await x.ui.confirm();assert.equal(x.calls.length,0);
+ }
+ for(const held of [true,false]){
+  const x=setup(goddessState(105,'submit',held));x.preview();const pending=x.ui.confirm(),r=x.calls[0],op=blessingOp(105,r.body,'confirmed');
+  if(held)op.observed.dialog=reply(goddessReplies[104][1]);
+  x.event(op);r.resolve(op);await pending;
+  assert.equal(x.ui.operation,null);assert.equal(x.ui.busy,true);assert.equal(x.calls.length,1);
+ }
+});
 (async()=>{for(const [name,fn] of tests){let timeout;try{await Promise.race([fn(),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Unfinished test: '+name)),5000)})])}finally{clearTimeout(timeout)}console.log('PASS '+name)}console.log(tests.length+' QuestActionUI groups passed; synthetic DOM/authority, no live quest actions.')})().catch(error=>{console.error(error);process.exitCode=1});

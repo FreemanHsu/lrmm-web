@@ -1,7 +1,9 @@
 """Reviewed quest adapters, selected by original NPC resource, never client quest ID."""
 from quest_action import QuestActionIntent
+from quest_goddess import PROFILES as GODDESS_PROFILES, GoddessQuestIntent
 
 PROFILES = {
+    **GODDESS_PROFILES,
     210: dict(quest=1, map='057', name='德比', choices={'accept':6, 'submit':12}, reads=(1,2,3,4,5)),
     250: dict(quest=138, map='057', name='贝乐 合成员', choices={'accept':42, 'submit':52}, reads=(1,2,12,22,32)),
     251: dict(quest=2, map='017', name='神树', choices={'accept':101, 'submit':32}, reads=(1,2,33)),
@@ -17,6 +19,8 @@ def intent(resource, request_id, action, expected, *, npc, sequence):
     spec=profile(resource)
     if spec['quest']==1:
         return QuestActionIntent(request_id,action,expected,npc=npc,sequence=sequence)
+    if resource in GODDESS_PROFILES:
+        return GoddessQuestIntent(resource, request_id, action, expected, npc=npc, sequence=sequence)
     if spec['quest']==138:
         from quest_guild import GuildQuestIntent
         return GuildQuestIntent(request_id,action,expected,npc=npc,sequence=sequence)
@@ -32,6 +36,8 @@ def menu_allowed(resource, world):
     """
     if resource == 300:
         return world.get('map') == '113'
+    if resource in GODDESS_PROFILES:
+        return world.get('map') == profile(resource)['map'] and world.get('quests_snapshot_complete') is True
     if resource == 250:
         # Opening after completion can expose the next stage. Its choices
         # remain outside the enabled policy and the action adapter.

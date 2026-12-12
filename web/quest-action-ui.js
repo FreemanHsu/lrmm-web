@@ -13,24 +13,43 @@ const quests=x=>object(x)&&Object.keys(x).length<=1865&&Object.entries(x).every(
 const before=x=>exact(x,['quests','gold','inventory'])&&quests(x.quests)&&int(x.gold,4294967295)&&inventory(x.inventory);
 const profiles={
  210:{quest:1,map:'057',name:'德比',title:'传说的序章',accept:6,submit:12},
+ 263:{quest:104,map:'017',name:'埃克特',title:'女神的祝福第1阶段',accept:12,submit:2,
+  item:178,material:'祝福项链',where:'米格瑞塔东海岸（017）埃克特（202，164）',target:'飞天猪或奶嘴鹰',
+  replies:{accept:'好，我相信你。祝你好运。',submit:'好东西！不错小伙子！你需要的其他东西可以到伊斯拉布湿地去找凌柏林(X:214, Y:165)，他会想办法帮助你的',missing:'如果你忘记了自己需要做什么任务，你可以点击屏幕右下角的“任务”按钮'}},
+ 220:{quest:105,map:'014',name:'凌柏林',title:'女神的祝福第2阶段',accept:12,submit:2,
+  item:179,material:'女神的腰带',where:'伊斯拉布湿地（014）凌柏林（37，61）',target:'绿蔬',
+  replies:{accept:'呵呵，我讨厌懦夫。请快帮我！',submit:'非常感谢你！我要是像你一样勇猛就好了。现在你到黑尔斯波入口找警卫兵洛维德吧(X:227, Y:62)，他需要你的帮助。',missing:'我需要你的帮助找到女神的腰带，抓住刺刺猪和绿蔬就能得到！拜托了！'}},
  250:{quest:138,map:'057',name:'贝乐 合成员',title:'勇士工会任务第1阶段',accept:42,submit:52},
  251:{quest:2,map:'017',name:'神树',title:'繁殖之树',accept:101,submit:32}
 };
 const questProfile=q=>Object.values(profiles).find(p=>p.quest===q);
 const heroFields=['name','level','experience','next_experience'];
 const counter=x=>typeof x==='string'&&/^(0|[1-9][0-9]{0,19})$/.test(x)&&BigInt(x)<(1n<<64n);
-function guildBefore(action,x){
+function heroBefore(x){
  if(!exact(x,['quests','gold','inventory','hero']))return false;
  const {hero:h,...assets}=x;
- if(!before(assets)||!exact(h,heroFields)||typeof h.name!=='string'||!h.name||!int(h.level)||!h.level||
-    !counter(h.experience)||!counter(h.next_experience)||BigInt(h.experience)>=BigInt(h.next_experience)||
-    [139,140,141,142].some(q=>Object.hasOwn(x.quests,q)))return false;
+ return before(assets)&&exact(h,heroFields)&&typeof h.name==='string'&&!!h.name&&int(h.level)&&h.level>0&&
+  counter(h.experience)&&counter(h.next_experience)&&BigInt(h.experience)<BigInt(h.next_experience);
+}
+function guildBefore(action,x){
+ if(!heroBefore(x)||[139,140,141,142].some(q=>Object.hasOwn(x.quests,q)))return false;
+ const h=x.hero;
  const items=Object.values(x.inventory.pocket);
  if(items.some(r=>!r.item||!r.count||r.item===4417))return false;
  return action==='accept'?!Object.hasOwn(x.quests,'138'):action==='submit'&&x.quests['138']===1&&
   h.level>=10&&items.length<80&&BigInt(h.experience)+600n<BigInt(h.next_experience);
 }
-const actionBefore=(action,x,q=1)=>q===138?guildBefore(action,x):before(x)&&!!questProfile(q)&&(q!==2||x.quests['1']===2)&&(action==='accept'?!Object.hasOwn(x.quests,String(q))&&(q!==2||[354,355,356].every(id=>Object.values(x.inventory.pocket).some(r=>r.item===id&&r.count>0))):action==='submit'&&x.quests[String(q)]===1);
+const goddess=q=>q===104||q===105;
+function actionBefore(action,x,q=1){
+ if(q===138)return guildBefore(action,x);
+ if(goddess(q)){
+  if(!heroBefore(x)||x.hero.level<6||q===105&&x.quests['104']!==2||
+     [105,106,107].some(later=>later>q&&Object.hasOwn(x.quests,later)))return false;
+  return action==='accept'?!Object.hasOwn(x.quests,q):action==='submit'&&x.quests[q]===1;
+ }
+ return before(x)&&!!questProfile(q)&&(q!==2||x.quests['1']===2)&&(action==='accept'?!Object.hasOwn(x.quests,String(q))&&(q!==2||[354,355,356].every(id=>Object.values(x.inventory.pocket).some(r=>r.item===id&&r.count>0))):action==='submit'&&x.quests[String(q)]===1);
+}
+const materialCount=(bag,p)=>Object.values(bag.pocket).filter(r=>r.item===p.item).reduce((n,r)=>n+r.count,0);
 const candidate=x=>exact(x,['epoch','npc_key','expected_resource','revision','action','expected'])&&positive(x.epoch)&&npcKey(x.npc_key)&&Object.hasOwn(profiles,x.expected_resource)&&int(x.expected_resource)&&positive(x.revision)&&actionBefore(x.action,x.expected,profiles[x.expected_resource].quest);
 const choice=d=>object(d)&&Array.isArray(d.options)&&d.options.every(o=>object(o)&&int(o.id))&&Object.hasOwn(profiles,d.resource)&&int(d.resource)&&d.options.filter(o=>[profiles[d.resource].accept,profiles[d.resource].submit].includes(o.id)).length===1;
 const labels={pending:'已提交，等待服务器确认；发送后不能撤销。',confirmed:'服务器已确认任务操作。',rejected:'服务器未接受此次提交，请查看NPC的回复。',conflict:'任务结果存在差异，请同步当前连接；不会自动重发。',unconfirmed:'任务结果未确认，请同步当前连接；不会自动重发。'};
@@ -78,6 +97,11 @@ function operation(op){
  if(op.quest===138)return guildReceipt(op);
  if(op.quest===2&&!consumption(op))return false;
  const d=o?.dialog,finishedDialog=d?.npc===op.npc&&d.text_encoding_valid===true&&d.items.length===1&&d.items[0].id===0;
+ if(goddess(op.quest)){
+  const p=questProfile(op.quest);
+  if(op.status==='confirmed'&&(d?.text!==p.replies[op.action]||op.action==='submit'&&!materialCount(op.expected.inventory,p)))return false;
+  if(op.status==='rejected'&&d?.text!==p.replies.missing)return false;
+ }
  if(op.status==='confirmed')return op.write_started&&o?.quest?.quest===op.quest&&o.quest.state===(op.action==='accept'?1:2)&&finishedDialog;
  if(op.status==='rejected')return op.write_started&&op.action==='submit'&&o?.quest===null&&finishedDialog;
  return true;
@@ -106,7 +130,7 @@ class QuestActionUI {
  matches(d){
   const c=this.candidate,w=this.world,n=w?.entities?.[c?.npc_key],p=profiles[c?.expected_resource];
   const assets={quests:w?.quests,gold:w?.player?.gold,inventory:w?.inventory};
-  if(p?.quest===138)assets.hero=Object.fromEntries(heroFields.map(k=>[k,w?.player?.[k]]));
+  if(p?.quest===138||goddess(p?.quest))assets.hero=Object.fromEntries(heroFields.map(k=>[k,w?.player?.[k]]));
   return !!(candidate(c)&&c.epoch===this.v.live.epoch&&this.bound()&&w.map===p.map&&choice(d)&&int(d.npc,63)&&d.resource===c.expected_resource&&d.revision===c.revision&&c.npc_key===`5:${d.npc}`&&
    d.options.some(o=>o.id===p[c.action])&&n?.key===c.npc_key&&n.kind===5&&n.id===d.npc&&n.resource===c.expected_resource&&w.quests_snapshot_complete===true&&
    equal(c.expected,assets));
@@ -242,6 +266,22 @@ class QuestActionUI {
   return `恢复之叶 × ${count}，待服务器核验。`;
  }
 
+ goddessText(){
+  const w=this.world;
+  if(!this.bound()||w.quests_snapshot_complete!==true||!quests(w.quests))return '';
+  const q=w.quests,first=q['104'],second=q['105'];
+  if(first===undefined&&second===undefined&&!['017','014'].includes(w.map))return '';
+  if(first!==2&&second!==undefined)return '女神的祝福任务顺序待核对。';
+  const p=first===2?profiles[220]:profiles[263],stage=q[p.quest];
+  if(stage===undefined)return (first===2?'女神的祝福第1阶段已完成。':'')+`${p.title}需 6 级，可向${p.where}询问。`;
+  if(stage===2)return '女神的祝福前两个阶段已完成。';
+  if(stage!==1)return '女神的祝福任务状态待核对。';
+  if(!inventory(w.inventory))return p.title+'进行中，等待背包同步。';
+  const n=materialCount(w.inventory,p);
+  return `${p.title}进行中。${p.material} × ${n}。`+
+   (n?`返回${p.where}提交，物品保留。`:`在地图 ${p.map} 击败${p.target}，拾取一件后返回${p.name}处。`);
+ }
+
  guildText(){
   const w=this.world;
   if(!this.bound()||w.quests_snapshot_complete!==true||!quests(w.quests))return '';
@@ -266,7 +306,12 @@ class QuestActionUI {
   if(this.draft&&!this.draftValid()){this.draft=null;this.note='菜单、角色状态或连接已变化，请重新选择任务操作。'}
   const c=this.draft?.candidate,gate=this.gate();this.$('preview').hidden=!c;
   const p=profiles[c?.expected_resource];
-  if(p?.quest===138){
+  if(goddess(p?.quest)){
+   const count=materialCount(c.expected.inventory,p),accept=c.action==='accept';
+   const next=accept?`在地图 ${p.map} 击败${p.target}，找到一件后返回${p.name}处。`:
+    count?'提交后保留物品。':'背包尚无所需物品，可提交查看服务器回复。';
+   this.$('details').textContent=`${accept?'接取':'提交'}「${p.title}」。背包中${p.material} × ${count}。${next} 原对话提到的 1000 GP 奖励未启用。`;
+  }else if(p?.quest===138){
    const h=c.expected.hero;
    this.$('details').textContent=c.action==='accept'?
     `接取「${p.title}」。当前 ${h.level} 级，达到 10 级后再次与贝乐对话。接取只更新任务日志。`:
@@ -274,7 +319,7 @@ class QuestActionUI {
   }else
   this.$('details').textContent=c?`${c.action==='accept'?'领取':'提交'}任务${p.quest}「${p.title}」。${p.quest===1||c.action==='accept'?this.beadText(p.quest===2):this.leafText()} ${p.quest===2?(c.action==='accept'?'领取会消耗三颗珠子各一颗。寻找恢复之叶后返回神树。':'提交成功会消耗一片恢复之叶；缺少时由服务器决定拒绝。'):(c.action==='accept'?'前往马吉利塔北部，从天使蜜蜂、刺球和尖甲虫处寻找三颗珠子，再返回德比处提交。':'提交后由服务器检查任务条件；缺少物品时仍可提交查看德比的回复。')} 确认后提交一次，实际任务状态与资产以服务器为准。`:'';
   this.$('confirm').disabled=!c||!!gate;this.$('cancel').disabled=!c;
-  this.$('status').textContent=[this.operationText(),this.guildText(),this.questText(),this.note,gate].filter(Boolean).join(' ');
+  this.$('status').textContent=[this.operationText(),this.goddessText(),this.guildText(),this.questText(),this.note,gate].filter(Boolean).join(' ');
   this.handoff?.paint();this.guidance?.paint();
  }
 
