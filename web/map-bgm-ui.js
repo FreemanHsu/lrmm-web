@@ -1,24 +1,39 @@
-/* Fixed original057 music: one pass, explicit replay; no game requests. */
+/* Pinned 1707 route music: one pass, explicit replay; no game requests. */
 (function(root){
  'use strict';
  const integer=(v,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
- const SHA='85483ce5c917e89f48ecd7090f4ec20079432375698b713d6c53b6c190a7fc62';
- function validAssets(a){
-  return !!a&&a.profile_id==='original1707-map057-bgm-v1'&&a.maps&&Object.keys(a.maps).length===1&&a.maps['057']===101&&
-   a.tracks&&Object.keys(a.tracks).length===1&&a.tracks['101']?.src==='map-bgm/101.mp3'&&a.tracks['101'].sha256===SHA&&a.tracks['101'].bytes===1281779&&
-   a.original?.volume_max===130&&a.original.loop_count===999;
+ const legacy=Object.freeze({'057':101});
+ const route=Object.freeze({'002':4,'003':4,'006':4,'014':4,'017':4,'023':2,'025':4,'057':101,'059':3,'063':5});
+ const pins={
+  2:[4102268,'522a20204713ce5326aa2465175437daf4d71cd010c18b1a82f454e22d1f1749'],
+  3:[3722970,'8da73cf2ca6264c9bb831b916eba874b609c6e9d76bb9730498bd7aeae28b076'],
+  4:[2934488,'33a917c7100ef94c847bcff115f1549822a230229d4b53f932d736fe2716d7eb'],
+  5:[3843133,'7853d33e8bcf0b2aab67207d01a2d19faf200c12779903a6b59e7ae5f8190a7b'],
+  101:[1281779,'85483ce5c917e89f48ecd7090f4ec20079432375698b713d6c53b6c190a7fc62']
+ };
+ function verifiedMaps(a){
+  const maps=a?.profile_id==='original1707-route-bgm-v2'?route:a?.profile_id==='original1707-map057-bgm-v1'?legacy:null;
+  if(!maps||!a.maps||!a.tracks||a.original?.volume_max!==130||a.original.loop_count!==999)return null;
+  const tracks=new Set(Object.values(maps));
+  if(Object.keys(a.maps).length!==Object.keys(maps).length||Object.keys(a.tracks).length!==tracks.size)return null;
+  for(const [map,id] of Object.entries(maps))if(!Object.hasOwn(a.maps,map)||a.maps[map]!==id)return null;
+  for(const id of tracks){
+   const t=a.tracks[id],[bytes,sha]=pins[id];
+   if(!Object.hasOwn(a.tracks,id)||t?.src!=='map-bgm/'+id+'.mp3'||t.bytes!==bytes||t.sha256!==sha)return null;
+  }
+  return maps;
  }
  function live(state,generation){
   const w=state?.world,p=w?.player,m=w?.owner_motion_eligibility;
   return state?.phase==='online'&&state.ready===true&&state.connected===true&&integer(generation)&&integer(state.epoch)&&integer(state.entry_generation,1)&&
-   state.map==='057'&&w?.map==='057'&&typeof p?.name==='string'&&p.name.length>0&&p.name.length<=100&&integer(p.entity_id,0,8191)&&integer(p.type,0,255)&&
+   typeof state.map==='string'&&/^\d{3}$/.test(state.map)&&w?.map===state.map&&typeof p?.name==='string'&&p.name.length>0&&p.name.length<=100&&integer(p.entity_id,0,8191)&&integer(p.type,0,255)&&
    m?.epoch===state.epoch&&m.entry_generation===state.entry_generation&&(w.entry_generation===undefined||w.entry_generation===state.entry_generation);
  }
  function key(s,g){const p=s.world.player;return JSON.stringify([g,s.epoch,s.entry_generation,s.map,p.entity_id,p.name,p.type])}
  class MapBGMUI {
   constructor({document:doc=root.document,assets=root.MAP_BGM_ASSETS,audioFactory=()=>new root.Audio(),storage}={}){
    this.doc=doc;this.enabledNode=doc.getElementById('bgm-enabled');this.volumeNode=doc.getElementById('bgm-volume');this.replayNode=doc.getElementById('bgm-replay');this.statusNode=doc.getElementById('bgm-status');
-   this.packValid=validAssets(assets);this.audioFactory=audioFactory;this.storage=storage;
+   this.maps=verifiedMaps(assets);this.packValid=!!this.maps;this.audioFactory=audioFactory;this.storage=storage;
    if(storage===undefined){try{this.storage=root.localStorage}catch(_){this.storage=null}}
    this.enabled=this._read('enabled')==='true';const saved=this._read('volume');
    this.volume=typeof saved==='string'&&/^\d{1,3}$/.test(saved)&&integer(Number(saved),0,130)?Number(saved):65;
@@ -69,7 +84,7 @@
     r.handlers.error=()=>this._fail(r,'error');
     r.handlers.pause=()=>{if(this._active(r)&&this.mode==='playing'&&!audio.ended){this.mode='paused';this._paint()}};
     for(const [n,f] of Object.entries(r.handlers))audio.addEventListener(n,f);
-    audio.loop=false;audio.preload='none';audio.volume=this.volume/130;audio.src='map-bgm/101.mp3';
+    audio.loop=false;audio.preload='none';audio.volume=this.volume/130;audio.src='map-bgm/'+this.context.track+'.mp3';
     this._paint();
     const promise=audio.play();
     if(promise&&typeof promise.then==='function')Promise.resolve(promise).then(()=>{
@@ -81,6 +96,14 @@
     if(r)this._release();this.mode=err?.name==='NotAllowedError'?'blocked':'error';this._paint();
    }
   }
+  // 454290: already selected track. Only carry actual playback over a
+  // verified forward handoff in the same unbroken character session.
+  canContinue(state,generation){
+   if(!this.enabled||!this.record||this.mode!=='playing'||!this._valid()||!live(state,generation))return false;
+   const old=this.context.state,p=old.world.player,q=state.world.player;
+   return this.context.generation===generation&&old.epoch===state.epoch&&old.entry_generation<state.entry_generation&&
+    old.map!==state.map&&this.maps[state.map]===this.context.track&&p.entity_id===q.entity_id&&p.name===q.name&&p.type===q.type;
+  }
   sync(state,generation){
    if(this.destroyed)return;
    const last=this.watermark;
@@ -90,12 +113,14 @@
    if(last&&state?.epoch===last.epoch&&integer(state?.entry_generation,1)&&state.entry_generation<last.entry)return;
    if(integer(generation)&&integer(state?.epoch))this.watermark={generation,epoch:state.epoch,entry:integer(state.entry_generation,1)?state.entry_generation:(last?.epoch===state.epoch?last.entry:0)};
    if(!live(state,generation)){this.clear();return}
-   const next=key(state,generation),same=this.context?.key===next;
-   this.context={state,generation,key:next};
+   const track=this.maps?.[state.map];
+   if(!track){this.clear(true);return}
+   const next=key(state,generation),same=this.context?.key===next||this.canContinue(state,generation);
+   this.unsupported=false;this.context={state,generation,key:next,track};
    if(!same){this._release();this.mode='idle';if(this.enabled)this._start();else this._paint()}
    else this._paint();
   }
-  clear(){this.context=null;this._release();this.mode='idle';this._paint()}
+  clear(unsupported=false){this.unsupported=unsupported;this.context=null;this._release();this.mode='idle';this._paint()}
   _paint(){
    if(this.context&&!this._valid()){this.context=null;this._release();this.mode='idle'}
    const available=!this.destroyed&&this.packValid&&this._valid();
@@ -104,7 +129,7 @@
    let text='背景音乐已关闭。';
    if(this.destroyed)text='背景音乐已停止。';
    else if(!this.packValid)text='原背景音乐资源暂不可用。';
-   else if(!available)text='进入马吉利塔并同步后可播放背景音乐。';
+   else if(!available)text=this.unsupported?'当前地图未收录原版配乐。':'进入支持的地图并同步后可播放背景音乐。';
    else if(this.enabled)text={idle:'背景音乐待播放。',loading:'正在加载原背景音乐…',playing:'正在播放原背景音乐（本轮播放）。',ended:'本轮音乐已结束，可重新播放。',blocked:'浏览器暂未允许播放，请点击“重新播放”。',error:'背景音乐加载失败，可点击“重新播放”重试。',paused:'背景音乐已暂停，可重新播放。'}[this.mode];
    this.statusNode.textContent=text;
   }

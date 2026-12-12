@@ -1122,12 +1122,12 @@
       "sha256": "85483ce5c917e89f48ecd7090f4ec20079432375698b713d6c53b6c190a7fc62"
     },
     "map-bgm/manifest.json": {
-      "bytes": 2652,
-      "sha256": "f1a8557408193b03640beaf0aaa20058b856945dfa8406a2cb3469d2dca84618"
+      "bytes": 3448,
+      "sha256": "dedc868af885e135d18fb729fc39dcb2fac5041b83c9c7f9759a7bbaa47e9dde"
     },
     "map-bgm/map-bgm-assets.js": {
-      "bytes": 797,
-      "sha256": "df306fdb9b11defb458eec8f6ae7e72d68eb2d18699c99764a0c331343a3f43b"
+      "bytes": 1335,
+      "sha256": "23ddb665707ba4a16dd4fd7ef023780855eb4c57bc3188a2451f2f5cf35fc1cd"
     },
     "drop-notice/0051.wav": {
       "bytes": 460844,
@@ -1308,6 +1308,22 @@
     "gameplay/237.png": {
       "bytes": 495273,
       "sha256": "1efee1f8bfdeb07f931a04807ed583277ef6e1993c1ee96cc7629d8d3af2a720"
+    },
+    "map-bgm/2.mp3": {
+      "bytes": 4102268,
+      "sha256": "522a20204713ce5326aa2465175437daf4d71cd010c18b1a82f454e22d1f1749"
+    },
+    "map-bgm/3.mp3": {
+      "bytes": 3722970,
+      "sha256": "8da73cf2ca6264c9bb831b916eba874b609c6e9d76bb9730498bd7aeae28b076"
+    },
+    "map-bgm/4.mp3": {
+      "bytes": 2934488,
+      "sha256": "33a917c7100ef94c847bcff115f1549822a230229d4b53f932d736fe2716d7eb"
+    },
+    "map-bgm/5.mp3": {
+      "bytes": 3843133,
+      "sha256": "7853d33e8bcf0b2aab67207d01a2d19faf200c12779903a6b59e7ae5f8190a7b"
     }
   },
   "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate. T956 adds fixed owner9lv1 dual ef090/091, type0 action3 and WAV97; target action2/species audio and Windows parity remain partial. T958 adds owner10lv1 ef060 plus local cosmetic CRT-mod3 ef061/062/063 and two WAV98 creation requests; original RNG seed sequence and Windows mixer remain unverified."

@@ -68,3 +68,58 @@ test('entry watermark survives malformed current snapshot; mutated context canno
  f.ui.sync({...state(9,5),entry_generation:null,phase:'offline'},8);f.ui.sync(state(9,4),8);assert.equal(f.audios.length,1);assert.equal(f.nodes['bgm-replay'].disabled,true);
  const current=state(10,1);f.ui.sync(current,9);const a=f.audios[1];current.world.player.entity_id=8192;a.paused=false;a.resolve();await flush();assert(a.paused);assert.equal(a.src,'');assert.doesNotMatch(f.text(),/正在播放/);
 });
+function routePack(){
+ const p=pack();
+ p.profile_id='original1707-route-bgm-v2';
+ Object.assign(p.maps,{'002':4,'003':4,'006':4,'014':4,'017':4,'023':2,'025':4,'059':3,'063':5});
+ for(const [id,bytes,sha256] of [
+  [2,4102268,'522a20204713ce5326aa2465175437daf4d71cd010c18b1a82f454e22d1f1749'],
+  [3,3722970,'8da73cf2ca6264c9bb831b916eba874b609c6e9d76bb9730498bd7aeae28b076'],
+  [4,2934488,'33a917c7100ef94c847bcff115f1549822a230229d4b53f932d736fe2716d7eb'],
+  [5,3843133,'7853d33e8bcf0b2aab67207d01a2d19faf200c12779903a6b59e7ae5f8190a7b']
+ ])p.tracks[id]={src:'map-bgm/'+id+'.mp3',bytes,sha256};
+ return p;
+}
+test('all ten pinned maps, same music across valid handoffs, switch track with stale events',async()=>{
+ const f=setup({assets:routePack()});
+ f.enable();let prev=null,i=0;
+ for(const [map,track] of [['057',101],['003',4],['006',4],['014',4],['017',4],['025',4],['002',4],['023',2],['059',3],['063',5]]){
+  const s=state(8,++i,map),late=prev?.handlers.error,same=prev?.src==='map-bgm/'+track+'.mp3';
+  assert.equal(f.ui.canContinue(s,3),same);
+  f.ui.sync(s,3);const audio=f.ui.record.audio;
+  assert.equal(audio.src,'map-bgm/'+track+'.mp3');assert.equal(prev===audio,same);
+  if(prev&&!same){
+   assert.equal(prev.src,'');assert.ok(prev.paused);assert.deepEqual(prev.handlers,{});
+   late();prev.paused=false;prev.resolve();await flush();assert.ok(prev.paused);assert.equal(f.ui.record.audio,audio);
+  }
+  audio.emit('playing');f.ui.sync(s,3);assert.equal(f.ui.record.audio,audio);prev=audio;
+ }
+ assert.equal(f.audios.length,5);f.ui.sync(state(8,9,'059'),3);assert.equal(f.ui.record.audio,prev);
+ f.ui.sync(state(8,11,'111'),3);assert.equal(f.ui.record,null);assert.equal(prev.src,'');assert.match(f.text(),/未收录/);
+ f.ui.sync(state(8,10,'063'),3);assert.equal(f.ui.record,null);
+});
+test('same music never carries across identity, stream, reconnect, invalid state or explicit off',()=>{
+ for(const change of ['actor','epoch','generation','map','motion','disconnected','off']){
+  const f=setup({assets:routePack()});f.ui.sync(state(8,2,'003'),3);f.enable();
+  const a=f.audios[0];a.emit('playing');
+  const s=state(change==='epoch'?9:8,3,'006'),g=change==='generation'?4:3;
+  if(change==='actor')s.world.player.name='新角色';
+  if(change==='map')s.world.map='003';
+  if(change==='motion')s.world.owner_motion_eligibility.entry_generation=2;
+  if(change==='disconnected')s.connected=false;
+  if(change==='off')f.enable(false);
+  assert.equal(f.ui.canContinue(s,g),false);f.ui.sync(s,g);
+  assert.equal(a.src,'');assert.ok(a.paused);assert.deepEqual(a.handlers,{});
+  assert.equal(f.audios.length,['actor','epoch','generation'].includes(change)?2:1);
+ }
+});
+test('reject partial or substituted route packs; legacy stays 057 only; no dynamic URL trust',()=>{
+ for(const change of [p=>p.maps['017']=2,p=>delete p.maps['002'],p=>p.maps['111']=4,p=>delete p.tracks[2],
+  p=>p.tracks[3].src='map-bgm/101.mp3',p=>p.tracks[4].sha256='bad',p=>p.tracks[5].bytes++,p=>p.tracks[8]=p.tracks[2]]){
+  const assets=routePack();change(assets);const f=setup({assets});f.ui.sync(state(8,2,'003'),3);f.enable();
+  assert.equal(f.audios.length,0);assert.match(f.text(),/资源暂不可用/);
+ }
+ const f=setup();f.enable();f.ui.sync(state(8,2,'003'),3);assert.equal(f.audios.length,0);
+ const assets=routePack(),g=setup({assets});assets.maps['003']=101;assets.tracks[4].src='other';
+ g.enable();g.ui.sync(state(8,2,'003'),3);assert.equal(g.audios[0].src,'map-bgm/4.mp3');
+});

@@ -1,4 +1,4 @@
-"""Normal 057 music controls and real MP3 decode, with synthetic map state only."""
+"""Route music controls and real MP3 decode, with synthetic map state only."""
 import argparse,gzip,json,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'tests/browser'))
@@ -59,6 +59,23 @@ def verify(page,out,report):
  check('__refreshCount===1','existing BFCache handler refreshes once; music adds no second attach or login')
  page.evaluate('()=>{worldPreview.live.refresh=__oldRefresh}')
  page.evaluate(SYNC,future)
+ page.wait_for_function('mapBGMUI.mode==="playing"')
+ current=json.loads(json.dumps(future))
+ for map_id,track in [('003',4),('006',4),('014',4),('017',4),('025',4),('002',4),('023',2),('059',3),('063',5)]:
+  current['entry_generation']+=1
+  current['map']=current['world']['map']=map_id
+  current['world']['entry_generation']=current['entry_generation']
+  current['world']['owner_motion_eligibility']['entry_generation']=current['entry_generation']
+  page.evaluate('window.__lastAudio=mapBGMUI.record.audio;window.__lastTime=__lastAudio.currentTime')
+  page.evaluate(SYNC,current)
+  page.wait_for_function('mapBGMUI.mode==="playing" && mapBGMUI.record.audio.currentTime>.1')
+  assert page.evaluate("""id=>{
+    const a=mapBGMUI.record.audio,src='map-bgm/'+id+'.mp3';
+    return a.readyState>=2&&a.getAttribute('src')===src&&Math.abs(a.volume-.2)<1e-9&&!a.loop&&
+      (a===__lastAudio ? a.currentTime>=__lastTime : __lastAudio.paused&&!__lastAudio.getAttribute('src'));
+  }""",track)
+  assert page.evaluate('mapBGMUI.record.audio===__lastAudio')==(track==4 and map_id!='003')
+  report['checks'].append(f'{map_id} → original {track}.mp3 advances; previous track released or same session continues')
  page.locator('#bgm-enabled').uncheck()
  check('mapBGMUI.record===null && localStorage.getItem("lrmm.bgm.enabled")==="false"','normal toggle-off releases audio and persists only own setting')
  page.evaluate('window.dispatchEvent(new Event("pagehide"))')

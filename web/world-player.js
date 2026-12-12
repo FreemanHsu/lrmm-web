@@ -64,9 +64,10 @@ function reset(){
 }
 reset();
 let loadGeneration=0;
-async function switchMap(id,valid=()=>true){
+async function switchMap(id,valid=()=>true,musicState=null){
  const candidate=worlds[id];if(!candidate)throw Error('Unknown map '+id);
- window.minimapUI?.clear();window.worldMapUI?.clear();window.mapBGMUI?.clear();
+ window.minimapUI?.clear();window.worldMapUI?.clear();
+ if(musicState?.map!==id||!window.mapBGMUI?.canContinue?.(musicState,live.generation))window.mapBGMUI?.clear();
  const token=++loadGeneration;el('status').textContent='正在加载 '+candidate.label+'…';
  try{window.MapObjectRenderer.validateWorld(candidate);const images=await Promise.all([candidate.ground_atlas,candidate.objects_atlas].map(load));
   if(token!==loadGeneration||!valid())return;
@@ -84,7 +85,7 @@ function paintSessionStatus(epoch){
 async function hydrateLive(state,valid=()=>true){
  healContext=null;healSnapshotTerminal=null;window.battleFeedback?.reset(null);selfHeal.reset(null);selfEvasion.reset(null);counter?.reset(null);petHeal?.reset(null);petHealTarget=null;fireball?.reset(null);lowFireball?.reset(null);fireballTarget=null;window.monsterStunPresentation?.reset(null);window.ownerWeakenPresentation?.reset(null);window.ownerBindPresentation?.reset(null);window.ownerSnatcherPresentation?.reset(null);window.ownerSpeedPresentation?.reset(null);window.ownerHastePresentation?.reset(null);window.ownerShieldPresentation?.reset(null);window.areaStunPresentation?.reset(null);window.areaHealPresentation?.reset(null);window.areaDamagePresentation?.reset(null);window.petTargetPresentation?.reset(null);window.petFamilyPresentation?.reset(null);window.petPositivePresentation?.reset(null);
  const id=state.map||'057';if(!worlds[id])throw Error('地图 '+id+' 的资源尚未导出');
- if(data.map!==id)await switchMap(id,valid);
+ if(data.map!==id)await switchMap(id,valid,state);
  if(!valid())return;
  await avatar.select(state.world,valid);
  if(!valid())return;

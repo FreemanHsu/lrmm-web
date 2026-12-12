@@ -1,4 +1,4 @@
-"""Fixed original057 BGM; isolated build, preview wiring and cache import only."""
+"""Pinned route music. Isolated build, preview wiring and cache import only."""
 import _paths
 import ast
 import hashlib
@@ -43,9 +43,16 @@ class MapBgmBuildIntegrationTests(unittest.TestCase):
 
     def test_original_bytes_rebuild_and_registered_manifest(self):
         pack = builder.build(CLIENT, self.out)
-        self.assertEqual(pack['maps'], {'057': 101})
+        self.assertEqual(pack['maps'], {'002':4, '003':4, '006':4, '014':4, '017':4,
+                                        '023':2, '025':4, '057':101, '059':3, '063':5})
+        self.assertEqual(set(pack['tracks']), {'2','3','4','5','101'})
         self.assertEqual(pack['original'], {'volume_max': 130, 'loop_count': 999})
-        self.assertEqual((self.out/'101.mp3').read_bytes(), (CLIENT/'data/bgm/101.mp3').read_bytes())
+        for track, meta in pack['tracks'].items():
+            name = track + '.mp3'
+            raw = (CLIENT/'data/bgm'/name).read_bytes()
+            self.assertEqual((self.out/name).read_bytes(), raw)
+            self.assertEqual(meta, {'src':'map-bgm/'+name, 'bytes':len(raw),
+                                    'sha256':hashlib.sha256(raw).hexdigest()})
         files = {p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in self.out.iterdir()}
         builder.build(CLIENT, self.out)
         self.assertEqual(files, {p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in self.out.iterdir()})
@@ -57,6 +64,16 @@ class MapBgmBuildIntegrationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Unrelated'):
             builder.build(CLIENT, self.out)
         self.assertEqual((self.out/'unexpected').read_text(), 'keep')
+
+    def test_reject_wrong_music_or_unproven_mapping_before_output(self):
+        with mock.patch.dict(builder.MAPS, {'017': 2}), self.assertRaisesRegex(ValueError, '017'):
+            builder.build(CLIENT, self.out)
+        self.assertFalse(self.out.exists())
+        for track in (2,3,4,5,101):
+            with self.subTest(track=track), mock.patch.dict(builder.PINS, {f'data/bgm/{track}.mp3':'f'*64}):
+                with self.assertRaisesRegex(ValueError, 'Source SHA differs'):
+                    builder.build(CLIENT, self.out)
+                self.assertFalse(self.out.exists())
 
     def test_standard_preview_calls_real_bgm_and_preserves_other_call_sequence(self):
         # Every other build is an explicit pure stub; this does not rebuild art.
