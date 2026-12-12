@@ -17,7 +17,7 @@ function fixture(drop=item){
  const $=id=>{if(!dom.has(id))dom.set(id,new Element());return dom.get(id)};
  const window={},document={createElement:()=>new Element(),getElementById:$};
  const context=vm.createContext({document,window,crypto,structuredClone,Image:Element,Option:Element,
-  GAMEPLAY_ASSETS:{},GAME_CATALOG:{monsters:{},items:{354:{name:'测试物品'}}},performance:{now:()=>now}});
+  WorldNavigation:{gridToWorld:(x,y)=>({x,y})},GAMEPLAY_ASSETS:{},GAME_CATALOG:{monsters:{},items:{354:{name:'测试物品'}}},performance:{now:()=>now}});
  for(const file of ['gameplay-ui','battle-hud'])vm.runInContext(fs.readFileSync(__dirname+'/../../web/'+file+'.js','utf8'),context);
  const owner={cell:[10,10],target:[10,10],position_requires_resync:true,position_valid:true};
  const live={ready:true,epoch:12,entryGeneration:6,generation:1,motion:new Map([[0,owner]]),pending:new Set(),
@@ -76,6 +76,23 @@ function fixture(drop=item){
   g.activateScene(10,10);g.activateScene(10,10);
   assert.equal(clicked,race==='none'?1:0,kind+' '+race);
   assert.equal(x.calls.length,0);
+ }
+ for(const kind of [0,1,4])for(const race of ['none','overlap','revision','combat','flight','walking','lost']){
+  const x=fixture(kind===1?core:item),g=x.game,w=x.original;
+  const monster={key:'4:2',kind:4,id:2,resource:93,entry_generation:1,hp:31,max_hp:31,status:0,cell:[10,10]};
+  if(kind===4){w.drops={};w.entities[monster.key]=monster;g.pos=()=>({x:10,y:10})}
+  const button=x.$(kind===4?'battle-attack':'drop-pickup');
+  let clicks=0;button.click=()=>clicks++;
+  const press=g.sceneStamp(g.sceneHit(10,10,true));
+  g.pickAt(10,10,press);
+  if(race==='overlap')w.drops[3]={...item,id:3};
+  if(race==='revision')x.live.entryGeneration++;
+  if(race==='combat')w.combat.target='4:2';
+  if(race==='flight')g.attackFlight={};
+  if(race==='walking')x.live.movingPost={};
+  if(race==='lost'){w.entities={};w.drops={}}
+  g.activateScene(10,10,true);g.activateScene(10,10,true);
+  assert.equal(clicks,race==='none'?1:0,'single '+kind+' '+race);
  }
  for(const d of [item,core]){
   const x=fixture(d);await x.request();

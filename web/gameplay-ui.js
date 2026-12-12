@@ -764,20 +764,26 @@ class GameplayUI {
  }
  drawDrops(){if(!this.world)return;const ctx=this.ctx,c=this.v.camera;for(const d of Object.values(this.world.drops)){const p=WorldNavigation.gridToWorld(...d.cell),x=p.x-c.x,y=p.y-c.y;ctx.strokeStyle=String(d.id)===this.selectedDrop?'#fff0a0':'#ceba85';ctx.beginPath();ctx.ellipse(x,y,20,9,0,0,Math.PI*2);ctx.stroke();const idx=GAME_CATALOG.items[d.item]?.icon;if(d.kind===0&&idx!==undefined&&this.icons.complete)ctx.drawImage(this.icons,idx%32*40,Math.floor(idx/32)*40,40,40,x-20,y-34,40,40);else if(!(d.kind===1&&this.coreIcons?.draw(ctx,this.coreIcons.select(d.resource,d.variant,'ground'),x,y).ok)){ctx.fillStyle='#9bdfff';ctx.fillRect(x-6,y-12,12,12)}}}
  overlay(){for(const {selection,canvas} of this.petIconNodes)if(selection.tint==='random16_mod65535'&&canvas.isConnected)this.coreIcons.render(selection,canvas);const now=performance.now(),ctx=this.ctx,c=this.v.camera;this.hits=this.hits.filter(e=>now-e.time<1200);for(const e of this.hits){const p=this.pos(e.target);if(!p)continue;ctx.fillStyle=e.target.startsWith('4:')?'#ffe193':'#ff9b9b';ctx.font='bold 20px system-ui';ctx.fillText(e.damage?'-'+e.damage:'MISS',p.x-c.x,p.y-c.y-60-(now-e.time)/25)}}
- sceneHit(x,y){
+ sceneHit(x,y,unique=false){
   if(!this.world||!this.v.live.ready)return null;
   let monster=null,best=Infinity;
   for(const e of Object.values(this.world.entities)){
    if(e.kind!==4)continue;
    const p=this.pos(e.key);
-   if(!p||Math.abs(p.x-x)>=32||y<=p.y-80||y>=p.y+12||Math.abs(p.y-y)>=best)continue;
-   best=Math.abs(p.y-y);monster=e;
+   if(!p||Math.abs(p.x-x)>=32||y<=p.y-80||y>=p.y+12)continue;
+   if(unique&&monster)return null;
+   if(Math.abs(p.y-y)<best){best=Math.abs(p.y-y);monster=e}
   }
-  if(monster)return monster;
-  return Object.values(this.world.drops).find(d=>{
+  if(monster&&!unique)return monster;
+  let hit=monster;
+  for(const d of Object.values(this.world.drops)){
    const p=WorldNavigation.gridToWorld(...d.cell);
-   return Math.abs(p.x-x)<24&&Math.abs(p.y-y)<30;
-  })||null;
+   if(Math.abs(p.x-x)>=24||Math.abs(p.y-y)>=30)continue;
+   if(!unique)return d;
+   if(hit)return null;
+   hit=d;
+  }
+  return hit;
  }
  sceneStamp(hit){
   if(!hit)return null;
@@ -798,12 +804,13 @@ class GameplayUI {
   if(press===stamp)this.sceneSelection={stamp,paired,generation:this.generation};
   return true;
  }
- activateScene(x,y){
+ activateScene(x,y,single=false){
   const selected=this.sceneSelection;this.sceneSelection=null;
-  if(!selected?.paired||selected.generation!==this.generation||this.busy||
+  if(!selected||(!single&&!selected.paired)||selected.generation!==this.generation||this.busy||
      this.attackFlight||this.attackUncertain||this.v.live.movementUncertain||
      this.v.live.pending?.size||window.fireballUI?.preview)return;
-  const hit=this.sceneHit(x,y);
+  if(single&&(this.world?.combat?.target||this.v.live.movingPost))return;
+  const hit=this.sceneHit(x,y,single);
   if(!hit||this.sceneStamp(hit)!==selected.stamp)return;
   const monster=hit.kind===4;
   if(monster?this.selected!==hit.key:this.selectedDrop!==String(hit.id))return;

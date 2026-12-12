@@ -61,6 +61,25 @@ def verify(page, out, report):
     page.screenshot(path=out/'selected.png')
     report['checks']+=['double click routes to ordinary pickup', 'synthetic owner position resync only','late drop without automatic selection',
         'manual reselect takes fresh generation with no pickup or movement']
+    # Observe the ordinary button boundary, never perform another pickup.
+    page.evaluate("""()=>{
+      window.__ordinary=0;
+      document.getElementById('drop-pickup').onclick=()=>__ordinary++;
+    }""")
+    page.locator('#play-help summary').click()
+    page.locator('#direct-scene').check()
+    page.keyboard.press('Escape')
+    canvas=page.locator('#world')
+    canvas.click(position=point,modifiers=['Shift'])
+    assert page.evaluate('__ordinary===0')
+    canvas.click(position=point)
+    assert page.evaluate('__ordinary===1')
+    canvas.dblclick(position=point)
+    assert page.evaluate('__ordinary===2')
+    page.evaluate("()=>__localEvent({type:'drop',drop:{...__item,id:8,generation:3}})")
+    canvas.click(position=point)
+    assert page.evaluate('__ordinary===2&&__localCalls.length===1')
+    report['checks']+=['single-click mode, Shift select, duplicate suppression, overlapping drops select only']
     report['synthetic']=True
 
 

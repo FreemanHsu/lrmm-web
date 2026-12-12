@@ -1014,6 +1014,16 @@ function paintMemberMarquee(){
 }
 document.addEventListener('world-map-open',()=>{cancelMemberMarquee();const id=dragging?.pointerId;dragging=null;hover=null;if(id!==undefined&&canvas.hasPointerCapture(id))canvas.releasePointerCapture(id)});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
+function directSceneClick(e){
+ return el('direct-scene')?.checked&&e.pointerType==='mouse'&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&
+  !document.hidden&&!window.fireballUI?.busy&&!window.gameplay?.busy&&!dailyWalking;
+}
+// Mouse down has the native click count; pointer down alone does not.
+// A second click must not pick a replacement, walk into empty ground or
+// invalidate the first member's still-running group attack.
+canvas.addEventListener('mousedown',e=>{
+ if(dragging&&e.button===0&&el('direct-scene')?.checked&&e.detail>1)dragging.repeat=true;
+});
 canvas.addEventListener('pointerdown',e=>{
  if(e.button===2){
   e.preventDefault();cancelMemberMarquee();dragging=null;
@@ -1027,7 +1037,8 @@ canvas.addEventListener('pointerdown',e=>{
  if(el('world-map-panel').open){dragging=null;return;}
  travelGeneration++;const p=pointer(e),game=window.gameplay;
  const press=game?.sceneStamp?.(game.sceneHit(p.x+camera.x,p.y+camera.y));
- dragging={start:p,camera:{...camera},moved:false,pointerId:e.pointerId,press};canvas.setPointerCapture(e.pointerId);
+ const direct=press&&directSceneClick(e)&&game.sceneStamp(game.sceneHit(p.x+camera.x,p.y+camera.y,true))===press;
+ dragging={start:p,camera:{...camera},moved:false,pointerId:e.pointerId,press,direct};canvas.setPointerCapture(e.pointerId);
 });
 canvas.addEventListener('pointermove',e=>{
  if(marqueePointer!==null){e.preventDefault();marqueeEvent=marqueeInput(e);if(!memberMarquee.update(marqueeEvent,marqueeFrame()))cancelMemberMarquee();return}
@@ -1047,15 +1058,17 @@ canvas.addEventListener('pointerup',e=>{
  }
  if(e.button!==0||e.buttons!==0||dragging&&e.pointerId!==dragging.pointerId){dragging=null;return}
  if(el('world-map-panel').open){dragging=null;return;}
- if(dragging&&!dragging.moved){
+ if(dragging&&!dragging.moved&&!dragging.repeat){
   const p=pointer(e),x=p.x+camera.x,y=p.y+camera.y;
+  const direct=dragging.direct&&directSceneClick(e);
   if(window.npcUI?.pickAt(x,y)){if(window.gameplay)window.gameplay.sceneSelection=null}
   else if(!window.gameplay?.pickAt(x,y,dragging.press))commandSelected(N.worldToGrid(x,y));
+  else if(direct)window.gameplay.activateScene(x,y,true);
  }
  dragging=null;
 });
 canvas.addEventListener('dblclick',e=>{
- if(e.button!==0||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey||dragging||
+ if(el('direct-scene')?.checked||e.button!==0||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey||dragging||
     marqueePointer!==null||el('world-map-panel').open||document.hidden)return;
  const p=pointer(e);
  window.gameplay?.activateScene(p.x+camera.x,p.y+camera.y);
