@@ -150,6 +150,12 @@ def check(page, results, baseline):
     confirm = page.locator('#pet-summon-confirm')
     pet.dblclick()
     assert confirm.is_disabled()  # full party
+    recall = page.locator('#pet-recall-confirm')
+    page.locator('[data-summon-slot="2"]').dblclick()
+    assert page.locator('#pet-recall-source').input_value() == '2'
+    assert recall.is_enabled() and recall.evaluate('el=>el===document.activeElement')
+    page.locator('#pet-recall-cancel').click()
+    assert recall.is_disabled()
     page.evaluate("""()=>{
       window.removedPet=petUI.world.pets['0:1'];
       delete petUI.world.pets['0:1'];petUI.paint();
@@ -165,7 +171,7 @@ def check(page, results, baseline):
     page.evaluate("""()=>{
       petUI.world.pets['0:1']=window.removedPet;delete window.removedPet;petUI.paint();
     }""")
-    results['pet_double_click']=['full','inactive','preview slot 2','cancel']
+    results['pet_double_click']=['full','recall slot 3','inactive','summon slot 2','cancel']
     page.locator('[data-panel-close="pets-panel"]').click()
     results['pet_vitals']=['stale bars cleared','current bars restored','inactive core with stored HP']
     assert page.locator('[data-item-icon]').count() == 2

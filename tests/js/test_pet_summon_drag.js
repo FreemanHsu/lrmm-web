@@ -54,6 +54,35 @@ const summonReceipt=(body,status='pending')=>({kind:'pet_summon',epoch:body.epoc
 const finish=async(f,promise,status='pending')=>{f.calls.at(-1).resolve(summonReceipt(f.calls.at(-1).body,status));await promise};
 let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS '+name)}
 (async()=>{
+ await check('double click on an active pet previews recall, with the original source and first vacancy',async()=>{
+  function prepare(){
+   const f=fixture();
+   f.w.pets['0:2']={...clone(rows['1:0']),storage:0,slot:2,generation:20};
+   f.pet.paint();
+   f.tap=(detail,index=2)=>f.summon.dispatch(detail===2?'dblclick':'click',{target:f.summon.children[index],button:0,detail});
+   f.tap(1);assert.equal(f.pet.selection,null);
+   return f;
+  }
+  const f=prepare();f.tap(2);
+  assert.equal(f.calls.length,0);assert.equal(f.node('pet-recall-source').value,'2');
+  assert.equal(f.pet.selection.pocket,1);assert.equal(f.node('pet-recall-confirm').disabled,false);
+  const request=f.node('pet-recall-confirm').onclick();await f.pet.submit('pet_recall');
+  assert.equal(f.calls.length,1);
+  const {body,resolve,path}=f.calls[0];assert.equal(path,'/api/pets/recall');
+  assert.deepEqual(body.expected_source,f.w.pets['0:2']);assert.equal(body.active_slot,2);
+  assert.equal(Object.hasOwn(body,'pocket_slot'),false);
+  resolve({kind:'pet_recall',status:'confirmed',epoch:body.epoch,request_id:body.request_id,
+   active_slot:2,pocket_slot:1,source_generation:20});
+  await request;assert.equal(f.w.pet_operation.status,'confirmed');
+  for(const mutate of [g=>g.w.pets['0:2'].generation++,g=>g.w.pets['1:1']=clone(rows['1:0']),
+   g=>g.live.epoch++,g=>g.setBlocked('pending'),g=>g.panel.hidden=true,g=>g.pet.closePocketDrag()]){
+   for(const staged of [false,true]){
+    const g=prepare();if(staged)g.tap(2);mutate(g);if(!staged)g.tap(2);
+    await g.pet.submit('pet_recall');assert.equal(g.calls.length,0);
+   }
+  }
+  const g=prepare();g.tap(2,1);assert.equal(g.pet.selection,null);
+ });
  await check('double click stages only the first free slot and never retargets a changed pet or roster',async()=>{
   const active=slot=>({storage:0,slot,generation:10+slot});
   const click=(f,detail)=>{

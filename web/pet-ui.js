@@ -7,6 +7,7 @@ const pocketSlot=n=>Number.isInteger(n)&&n>=0&&n<20;
 const u16=n=>Number.isInteger(n)&&n>=0&&n<=65535;
 const stat=n=>u16(n)?n:'?';
 const inactive=p=>p.variant===1||p.status===1;
+const plainLeft=e=>e.button===0&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey;
 const petName=p=>p.name||window.gameplay?.name?.(p.resource)||'宠物 #'+p.resource;
 const vitals=p=>p.storage===1&&inactive(p)?'核心待复活':p.stats_current!==true?'HP / MP 待同步':
  `HP ${stat(p.hp)}/${stat(p.max_hp)} · MP ${stat(p.stats?.[11])}/${stat(p.stats?.[13])}`;
@@ -59,7 +60,10 @@ class PetUI {
   this.care=document.createElement('div');this.care.id='pet-care';
   this.el('pet-detail').after?.(this.care);
   for(const [type,fn]of Object.entries(this.pocketHandlers))element.addEventListener(type,fn);
-  this.summonHandlers={dragover:e=>this.overSummonDrag(e),drop:e=>this.dropSummonDrag(e)};
+  this.summonHandlers={
+   dragover:e=>this.overSummonDrag(e),drop:e=>this.dropSummonDrag(e),
+   click:e=>this.rememberRecall(e),dblclick:e=>this.previewRecall(e)
+  };
   for(const [type,fn]of Object.entries(this.summonHandlers))options.summonElement?.addEventListener(type,fn);
   this.pocketEnd=()=>{this.pocketDrag=null;this.paint()};
   this.pocketEscape=e=>{if(e.key==='Escape'&&(this.pocketDrag||this.pocketPreview)){this.closePocketDrag();e.preventDefault()}};
@@ -74,6 +78,8 @@ class PetUI {
  pocketContextCurrent(c){return this.current(c)&&c.map===this.world.map&&c.generation===this.choiceGeneration&&c.gameplayGeneration===window.gameplay.generation}
  pocketDragCurrent(c){return this.pocketDragAllowed()&&this.pocketContextCurrent(c)}
  pocketDragValid(d){
+  if(d.kind==='pet_recall')return this.pocketDragCurrent(d.context)&&
+   this.firstPocket()===d.pocket&&equal(this.world.pets?.[`0:${d.active}`],d.source);
   return this.pocketDragCurrent(d.context)&&equal(this.world.pets?.[`1:${d.source.slot}`],d.source)&&
    (d.kind==='pet_summon'?
     (d.detailKey?window.gameplay.selectedPet===d.detailKey:this.moveSupported(d.source))&&
@@ -87,7 +93,7 @@ class PetUI {
  isPocketDrag(e){return !!this.pocketDrag&&Array.from(e.dataTransfer?.types||[]).includes(POCKET_MIME)}
  previewFirstFree(e){
   const context=this.firstClick;this.firstClick=null;
-  if(e.button!==0||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey||!context||
+  if(!plainLeft(e)||!context||
      context!==this.careContext||this.pocketDrag||!this.pocketDragAllowed())return;
   const slot=this.pocketCell(e);
   if(slot===null||window.gameplay.selectedPet!==`1:${slot}`)return;
@@ -130,6 +136,25 @@ class PetUI {
   const element=this.pocketDragOptions?.summonElement,node=e.target?.closest?.('[data-summon-slot]');
   return node&&element?.contains(node)&&/^[0-2]$/.test(node.dataset.summonSlot)?Number(node.dataset.summonSlot):null;
  }
+ rememberRecall(e){
+  if(e.detail===2)return;
+  this.recallClick=null;
+  if(e.detail!==1||!plainLeft(e)||this.selection||this.pocketDrag||!this.pocketDragAllowed())return;
+  const active=this.summonCell(e),pocket=this.firstPocket(),source=this.world.pets?.[`0:${active}`];
+  if(active===null||pocket===null||!this.recallSupported(source)||source.slot!==active)return;
+  this.recallClick={kind:'pet_recall',context:this.pocketDragContext(),active,pocket,source:copy(source)};
+ }
+ previewRecall(e){
+  const p=this.recallClick;this.recallClick=null;
+  if(!p||!plainLeft(e)||this.summonCell(e)!==p.active||this.selection||this.pocketDrag||!this.pocketDragValid(p))return;
+  p.guard=()=>this.pocketPreview===p&&this.pocketDragValid(p);
+  this.pocketPreview=p;
+  this.selection={kind:p.kind,world:this.world,epoch:p.context.epoch,stream:p.context.stream,
+   pocket:p.pocket,active:p.active,source:p.source,dragGuard:p.guard};
+  this.el('pet-recall-source').value=String(p.active);
+  this.setMessage(`出战槽 ${p.active+1}「${petName(p.source)}」，请确认收回。`);this.paint();
+  if(this.pocketPreview===p)this.pocketDragOptions.onRecallPreview?.();
+ }
  overSummonDrag(e){
   const d=this.pocketDrag,active=this.summonCell(e);
   if(!d||!this.isPocketDrag(e)||active===null||!this.pocketDragValid(d)||!this.sourceSupported(d.source)||this.world.pets?.[`0:${active}`])return false;
@@ -158,7 +183,8 @@ class PetUI {
   this.pocketDragOptions.onSummonPreview?.();return true;
  }
  closePocketDrag(repaint=true){
-  this.firstClick=null;this.pocketDrag=null;const p=this.pocketPreview;this.pocketPreview=null;
+  this.recallClick=null;this.firstClick=null;this.pocketDrag=null;
+  const p=this.pocketPreview;this.pocketPreview=null;
   // Closing a preview never clears an already submitted flight or receipt.
   if(p&&this.selection?.dragGuard===p.guard&&!this.selection.request_id){
    this.selection=null;this.setMessage('预览已关闭，请重新选择宠物和目标槽。');
@@ -166,6 +192,7 @@ class PetUI {
   if(repaint)this.paint();
  }
  validatePocketDrag(){
+  if(this.recallClick&&!this.pocketDragValid(this.recallClick))this.recallClick=null;
   if(this.pocketDrag&&!this.pocketDragValid(this.pocketDrag))this.pocketDrag=null;
   const p=this.pocketPreview;
   if(p&&(!this.pocketDragValid(p)||this.selection?.dragGuard!==p.guard))this.closePocketDrag(false);
@@ -280,8 +307,10 @@ class PetUI {
    const width=`${progress?.percent??0}%`;
    if(node.style?.getPropertyValue?.('--pet-xp')!==width)node.style?.setProperty?.('--pet-xp',width);
    node.classList.toggle('pet-warning',!!warning||!!pet&&inactive(pet));
-   node.setAttribute('aria-disabled',String(!ready||!valid||!!pet));
-   node.classList.toggle('selected',valid&&this.selection?.kind==='pet_summon'&&this.selection.active===active&&this.validSelection());
+   const recall=ready&&valid&&this.recallSupported(pet)&&this.firstPocket()!==null&&!this.selection;
+   node.setAttribute('aria-disabled',String(!ready||!valid||!!pet&&!recall));
+   node.classList.toggle('can-recall',recall);
+   node.classList.toggle('selected',valid&&this.selection?.active===active&&this.validSelection());
   }
  }
  destroyPocketDrag(){

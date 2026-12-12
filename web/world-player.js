@@ -1261,6 +1261,7 @@ window.worldPreview.synergyGate=()=>{if(!window.worldPreview.equipmentStationary
 window.synergyUpgradeUI=window.SynergyUpgradeUI?new window.SynergyUpgradeUI({live,synergyGate:()=>window.worldPreview.synergyGate()}):null;
 window.petUI.configurePocketDrag({gate:()=>window.worldPreview.selfEvasionGate(),summonElement:el('pet-summon-slots'),
  onPreview:()=>{el('pet-move-panel').scrollIntoView({block:'nearest'});el('pet-move-confirm').focus({preventScroll:true})},
+ onRecallPreview:()=>{el('pet-recall-panel').scrollIntoView({block:'nearest'});el('pet-recall-confirm').focus({preventScroll:true})},
  onSummonPreview:()=>{el('pet-summon-panel').scrollIntoView({block:'nearest'});el('pet-summon-confirm').focus({preventScroll:true})}});
 function paintDyeSource(){
  const b=el('inventory-use-dye'),ui=window.dyeItemUI,s=window.gameplay?.inventorySelection;

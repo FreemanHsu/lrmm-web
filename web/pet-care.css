@@ -7,6 +7,8 @@
  color:#d7e9e3;
 }
 #pet-summon-slots .pet-warning{color:#ffdfa2;border-color:#c69465}
+#pet-summon-slots .can-recall{cursor:pointer;user-select:none}
+#pet-summon-slots .can-recall:hover{border-color:#ffdfa2}
 #pet-care{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:10px;background:#13272b;border-radius:6px}
 #pet-care span:first-child{flex-basis:100%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 #pet-care span+span{color:#ffdfa2}
