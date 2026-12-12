@@ -59,6 +59,12 @@ async function test(name,run){await run();passed++;console.log('Avatar: '+name)}
    {equipment:{weapon:{item:9315},armor:{item:0}}},{color_rendering:{layer:1,mode:'body_tint'}},{supported:false}]){
    assert.equal(loadCatalog({...base,...change}).LRMM_AVATARS[id],undefined);
   }
+  for(const color of [22176,23017]){
+   const key=baseKey.replace('8569',color),atlas=`appearance/${key}/atlas.png`;
+   const catalog=loadCatalog(base,{[`0:0:0:${color}`]:{...base,color,key,atlas}}).LRMM_AVATARS;
+   assert.equal(catalog[`0:0:5905:${color}`].atlas,atlas);
+   assert.equal(catalog[id].atlas,base.atlas);
+  }
   assert.equal(loadCatalog(base,{[id]:nextPack}).LRMM_AVATARS[id],nextPack,'preserve dedicated art');
   const w=loadCatalog(base),avatar=new w.AvatarRenderer(w.LRMM_AVATARS);
   const equipped={...world,pets_snapshot_complete:true,inventory:{pocket:{},equipment:{3:{item:5905}}}};

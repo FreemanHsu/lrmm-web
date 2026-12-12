@@ -72,18 +72,19 @@ class StarterArmorTests(unittest.TestCase):
         catalog = crypt((CLIENT_ROOT / required[0]).read_bytes(), 123, TABLE[500]).decode('gb18030')
         row, = [line.split('\t') for line in catalog.splitlines() if line.startswith('5905\t')]
         self.assertEqual((row[5], row[6], row[13], row[14]), ('0', '0', '15', '3'))
-        with tempfile.TemporaryDirectory() as temp:
-            actor = build_avatar(CLIENT_ROOT, temp, 0, 0, 5905, 8569)
-            self.assertEqual(actor['key'], 'type0-hb000-unarmed-a5905-w0-c8569-hair-layer4-v2')
-            self.assertEqual(actor['equipment']['armor'], {'item': 5905, 'item_type': 0, 'image_number': 0})
-            self.assertEqual(actor['layer_mapping']['1']['file'], 'hb000.an')
-            self.assertEqual(len(actor['clips']), 72)
-            self.assertEqual(sum(len(c['steps']) for c in actor['clips']), 1224)
-            files = json.loads((PROJECT / 'assets-manifest.json').read_text())['files']
-            base = 'appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/'
-            for name in ('atlas.png', 'contact-sheet.png'):
-                self.assertEqual(hashlib.sha256((Path(temp) / name).read_bytes()).hexdigest(),
-                                 files[base + name]['sha256'])
+        for color in (8569, 22176, 23017):
+            with tempfile.TemporaryDirectory() as temp:
+                actor = build_avatar(CLIENT_ROOT, temp, 0, 0, 5905, color)
+                self.assertEqual(actor['key'], f'type0-hb000-unarmed-a5905-w0-c{color}-hair-layer4-v2')
+                self.assertEqual(actor['equipment']['armor'], {'item': 5905, 'item_type': 0, 'image_number': 0})
+                self.assertEqual(actor['layer_mapping']['1']['file'], 'hb000.an')
+                self.assertEqual(len(actor['clips']), 72)
+                self.assertEqual(sum(len(c['steps']) for c in actor['clips']), 1224)
+                files = json.loads((PROJECT / 'assets-manifest.json').read_text())['files']
+                base = f'appearance/type0-hb000-unarmed-a0-w0-c{color}-hair-layer4-v2/'
+                for name in ('atlas.png', 'contact-sheet.png'):
+                    self.assertEqual(hashlib.sha256((Path(temp) / name).read_bytes()).hexdigest(),
+                                     files[base + name]['sha256'])
 
 
 class AvatarSourceTests(unittest.TestCase):
