@@ -441,7 +441,26 @@ def check(page, results, baseline):
                const n=document.getElementById(id);return n.scrollHeight>n.clientHeight
             })""")
             assert panel.evaluate("""p=>document.getElementById('npc-close').getBoundingClientRect().bottom<=p.getBoundingClientRect().bottom""")
+            page.wait_for_function('''()=>{
+              const r=document.getElementById('npc-panel').getBoundingClientRect();
+              const chat=document.getElementById('field-chat').getBoundingClientRect();
+              return r.width===380 && r.height===438 && r.bottom<=chat.top;
+            }''',timeout=2500)
+            assert page.evaluate('''()=>{
+              const body=document.getElementById('npc-text'),list=document.getElementById('npc-options');
+              const b=list.firstElementChild;
+              list.scrollTop=58;body.scrollTop=120;
+              npcUI.paint();
+              const same=b===list.firstElementChild && list.scrollTop===58 && body.scrollTop===120;
+              npcUI.flow.dialog.revision++;
+              npcUI.paint();
+              return same && b!==list.firstElementChild && !list.scrollTop && !body.scrollTop;
+            }''')
             page.screenshot(path=OUT/'npc-dialog.png')
+            page.locator('#npc-routes summary').click()
+            assert page.locator('#npc-list').is_visible()
+            page.locator('#npc-routes summary').click()
+            assert page.locator('#npc-text').is_visible()
             page.evaluate('npcUI.flow=window.__speakerTest;npcUI.paint()')
             assert page.locator('#npc-speaker').is_hidden()
             assert page.locator('#npc-routes').evaluate('n=>n.open')

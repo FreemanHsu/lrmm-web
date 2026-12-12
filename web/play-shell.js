@@ -237,7 +237,8 @@
   const mini=panel.id==='minimap-panel';
   const left=['npc-panel','storage-panel','pet-synthesis-panel','technique-panel','pet-revive-panel','skill-learning-panel','command-panel','chat-panel'].includes(panel.id);
   const x=desktop()?left?6:maxX-49:maxX/2;
-  const pos=positions.get(panel)??{x,y:mini?0:Math.min(22,maxY/2)};
+  const dialog=desktop()&&panel.id==='npc-panel'&&!$('npc-dialog').hidden&&!$('npc-routes').open;
+  const pos=positions.get(panel)??{x,y:dialog?Math.min(169,maxY-58):mini?0:Math.min(22,maxY/2)};
   panel.style.left=Math.max(0,Math.min(maxX,pos.x))+'px';
   panel.style.top=Math.max(0,Math.min(maxY,pos.y))+'px';
  }

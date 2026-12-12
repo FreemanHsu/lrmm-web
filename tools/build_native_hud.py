@@ -51,6 +51,9 @@ ART = {
     (11, 0): ('statuswin', 'f5b2dfc4ed068942cd6a70ad7c46e944a0939f43d1775202e7573a0a571d8deb'),
     (13, 0): ('invenwin', '4815da21eef639bea482b97ef8dbbcba421fec754a46b10cd88fb25e7acff10d'),
     (16, 0): ('system_window_main', '0868f56690b66092ebe7f83ce24caf57f3755f76085302fef461243e1b32f0b3'),
+    (17, 0): ('npcwin', '57bc44807735a70bb1e0ab06d254ca109ce30724975d2797f18c6e388153ad6b'),
+    (17, 3): ('A_scroll_bar1', 'f6834e31d67d5ad33846033479856e7fb89cade3824c5c33208bf304102006c3'),
+    (17, 8): ('npcselect', '7bbcd33c1fb50f44caac23f9f1cd04e4893a2bac958e3f1e5e7ca166239fcfe1'),
 }
 
 
@@ -69,6 +72,10 @@ def interface_art(folder):
         require(layout[9-i, 0] == ('mainupfaceout', (x, 15, 0, 0, 58, 58)), 'P6–9 bounds')
         for c in range(1, 4):
             require(layout[9-i, c] == layout[9, c], 'P6–9 gauges')
+    for child, rect in ((0, (0, 0, 304, 316)), (9, (249, 22, 39, 27)),
+                        (16, (29, 78, 227, 109)), (17, (28, 206, 227, 79))):
+        require(layout[17, child][1][2:] == rect, 'P17 dialog bounds')
+    require(layout[17, 3][0] == layout[17, 6][0], 'P17 scrollbar pair')
     raised = Image.new('RGBA', (383, 57))
     for key, (stem, sha) in ART.items():
         name, (_, _, dx, dy, w, h) = layout[key]

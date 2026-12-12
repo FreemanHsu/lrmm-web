@@ -9,7 +9,8 @@ const learningChoice=(d,o)=>(d.resource===267&&o.id===201)||(d.resource===256&&o
 // Project only proven GB18030 text; keep the server's strings and IDs intact.
 function paintText(node,text,encodingValid){
  node.dataset.textMode=encodingValid===true?'a7-at-lines-v1':'literal-fallback';
- node.textContent=encodingValid===true?text.replace(/\r\n?|\n|@/g,'\n'):text;
+ const value=encodingValid===true?text.replace(/\r\n?|\n|@/g,'\n'):text;
+ if(node.textContent!==value)node.textContent=value;
 }
 class NpcUI {
  constructor(view){
@@ -155,12 +156,41 @@ class NpcUI {
   this.paintSpeaker(d);
   paintText($('npc-text'),d?d.text:(pending?.closed?'对话窗口已关闭，等待旧回复结束。':pending?'正在等待服务器…':''),d?.text_encoding_valid);
   $('npc-close').disabled=!ready||this.busy||!(d||pending)||!!pending?.closed;
-  const options=(d?.options||[]).map(option=>{
-   const b=document.createElement('button');b.type='button';b.style.whiteSpace='pre-wrap';paintText(b,option.text,option.text_encoding_valid);
+  const list=$('npc-options'),live=this.v.live;
+  // A new reply replaces the controls. Unrelated world events keep the
+  // existing nodes so keyboard focus and both scroll positions survive.
+  const menuKey=()=>JSON.stringify([this.generation,live.epoch,live.generation,live.entryGeneration,
+    d?.request_id,d?.revision,d?.npc,d?.resource,d?.text,d?.text_encoding_valid,
+    d?.options?.map(o=>[o.id,o.text,o.text_encoding_valid])]);
+  const key=menuKey(),changed=this.menuKey!==key||this.menuDialog!==d||
+   d?.options?.some((option,i)=>this.menuOptions?.[i]!==option);
+  const options=(d?.options||[]).map((option,index)=>{
+   const b=changed?document.createElement('button'):list.children[index];
+   if(changed){
+    b.type='button';b.style.whiteSpace='pre-wrap';b.dataset.choice=option.id;
+    paintText(b,option.text,option.text_encoding_valid);
+    b.onclick=event=>{
+     if(event?.detail>1||this.flow.dialog!==d||key!==menuKey()||this.menuKey!==key||
+        list.children[index]!==b||d.options[index]!==option||b.disabled||!live.ready||this.busy||
+        this.flow.pending||this.flow.uncertain)return;
+     this.paint();
+     if(b.disabled||list.children[index]!==b)return;
+     if(guidanceChoice(d,option))return this.previewGuidance(d);
+     if(questChoice(d,option))return this.previewQuest(d);
+     if(learningChoice(d,option))return this.previewLearning(d);
+     return this.run(()=>this.select(option));
+    };
+   }
    const allowed=((this.capabilities[d.resource]?.choices||[]).includes(option.id)||guidanceChoice(d,option)&&window.npc300GuidanceUI?.canPreview(d)||d.resource===383&&option.id===2&&window.starterRewardUI?.canPreview(d)||learningChoice(d,option)&&window.skillLearningUI?.canPreview(d)||questChoice(d,option)&&window.questActionUI?.canPreview(d))&&option.id>0&&d.options.filter(o=>o.id===option.id).length===1;
-   b.disabled=!ready||this.busy||!!pending||((window.petUI?.busy||(window.petReviveUI?.busy||window.petSynthesisUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||(window.equipmentUI?.busy||window.petEquipmentUI?.busy||window.petUnequipUI?.busy)||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||window.petHealUI?.busy||window.fireballUI?.busy||(window.monsterStunUI?.busy||window.petStatItemUI?.busy))||window.skillLearningUI?.busy||window.questActionUI?.busy))))||this.world?.skill_operation?.status==='pending')||!allowed;b.dataset.choice=option.id;
-   if(!allowed)b.title='此选项的结果尚未完成核验';b.onclick=guidanceChoice(d,option)?()=>this.previewGuidance(d):questChoice(d,option)?()=>this.previewQuest(d):learningChoice(d,option)?()=>this.previewLearning(d):()=>this.run(()=>this.select(option));return b;
-  });$('npc-options').replaceChildren(...options);
+   b.disabled=!ready||this.busy||!!pending||!!this.flow.uncertain||((window.petUI?.busy||(window.petReviveUI?.busy||window.petSynthesisUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||(window.equipmentUI?.busy||window.petEquipmentUI?.busy||window.petUnequipUI?.busy)||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||window.petHealUI?.busy||window.fireballUI?.busy||(window.monsterStunUI?.busy||window.petStatItemUI?.busy))||window.skillLearningUI?.busy||window.questActionUI?.busy))))||this.world?.skill_operation?.status==='pending')||!allowed;
+   b.title=allowed?'':'此选项的结果尚未完成核验';
+   return b;
+  });
+  if(changed){
+   list.replaceChildren(...options);
+   list.scrollTop=$('npc-text').scrollTop=0;
+   this.menuKey=key;this.menuDialog=d;this.menuOptions=d?.options?.slice();
+  }
  }
 }
 root.NpcUI=NpcUI;

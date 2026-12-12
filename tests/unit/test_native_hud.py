@@ -25,8 +25,8 @@ class NativeHUDTests(unittest.TestCase):
             return original.copy()
 
     def test_raised_controls_and_independent_face_gauges(self):
-        self.assertEqual(len(self.assets), 27)
-        self.assertEqual(len(hud.ART), 28)
+        self.assertEqual(len(self.assets), 30)
+        self.assertEqual(len(hud.ART), 31)
         layout = hud.ace_records((CLIENT / 'data/interface/1024.ace').read_bytes())
         sheet = self.image('menu-raised')
         self.assertEqual(sheet.size, (383, 57))
@@ -67,6 +67,11 @@ class NativeHUDTests(unittest.TestCase):
                     expected.paste((0, 0, 0, 0), (16, 16, 313, 270))
                 self.assertEqual(self.image(name).tobytes(), expected.tobytes())
             self.assertNotIn('native-hud/'+stem+'.png', self.assets)
+
+    def test_npc_dialog_frame_selection_and_thumb(self):
+        for stem, size in [('npcwin', (304, 316)), ('npcselect', (235, 18)), ('A_scroll_bar1', (13, 18))]:
+            frame, = hud.an_frames((CLIENT/'data/interface'/f'{stem}.an').read_bytes())
+            self.assertEqual(self.image(stem).tobytes(), hud.rgba(frame, size).tobytes())
 
     def test_bad_source_fingerprints(self):
         for attr in ('ACE', 'PORTRAIT_INA', 'PORTRAIT_AN'):

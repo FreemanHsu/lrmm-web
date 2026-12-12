@@ -258,3 +258,49 @@
   padding:6px 10px;background:#fff4c8;border:1px solid #9a6426;border-radius:4px;
  }
 }
+
+/* P17. Keep the ACE body and choice rectangles at 125%, with room below
+   for a distinct close-dialogue action and the current server status. */
+@media (min-width:981px) and (min-height:620px) {
+ #play-windows #npc-panel:has(#npc-dialog:not([hidden])):has(#npc-routes:not([open])){
+  width:380px;height:438px;overflow:hidden;padding:0;margin:0;border:0;box-shadow:none;
+  border-radius:0;outline:0;background:url(native-hud/npcwin.png) top left / 380px 395px no-repeat;
+  color:#251c13;filter:drop-shadow(1px 3px 3px #26160155);
+  &>.window-title{position:absolute;inset:0 0 auto;height:62px;background:none;border:0;margin:0;padding:0}
+  &>.window-title::before,&>.window-title h2,&>.controls,#npc-figure{display:none}
+  &>.window-title .panel-fold{
+   position:absolute;top:27px;left:311px;width:49px;height:34px;padding:0;
+   border:0;background:none;color:transparent;text-shadow:none;
+  }
+  &>.window-title .panel-fold:is(:hover,:focus-visible){outline:2px solid #ffda76;outline-offset:-3px}
+  &>#npc-routes{position:absolute;top:29px;right:75px;margin:0;background:none;border:0;padding:0;z-index:4}
+  &>#npc-routes>summary{color:#fff8c0;font:13px/30px system-ui;padding:0 3px;cursor:pointer}
+  &>.window-title,&>#npc-routes{touch-action:none}
+  & .npc-speech{display:contents}
+  & #npc-speaker{position:absolute;top:31px;left:126px;max-width:92px;color:#fff;
+   text-shadow:1px 1px #213735;font:14px/26px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  & #npc-text,& #npc-options{
+   position:absolute;left:33px;width:316px;overflow-x:hidden;overflow-y:scroll;
+   overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:auto;
+   margin:0;max-height:none;overflow-wrap:anywhere;color:#1a130c;
+  }
+  & #npc-text{top:95px;height:144px;padding:0 9px 0 5px;font:15px/21px system-ui}
+  & #npc-options{top:255px;height:106px;display:block;padding:0 7px 0 0}
+  & :is(#npc-text,#npc-options)::-webkit-scrollbar{width:16px;background:transparent}
+  & :is(#npc-text,#npc-options)::-webkit-scrollbar-thumb{
+   background:url(native-hud/A_scroll_bar1.png) center / 16px 22px no-repeat;
+  }
+  & #npc-options button{
+   display:block;width:100%;border:0;background:none;border-radius:0;padding:0 4px;
+   font:14px/21.25px system-ui;color:#1b1209;
+  }
+  & #npc-options button:enabled:is(:hover,:focus-visible){
+   background:#fcffce55 url(native-hud/npcselect.png) center / 100% 100% no-repeat;outline:0;
+  }
+  & #npc-options button:disabled{opacity:1;color:#605446}
+  & #npc-close{position:absolute;right:4px;bottom:7px;color:#fff9d5;background:#6d301a;border-color:#ffe6a1}
+  &>#npc-status{position:absolute;bottom:6px;left:4px;width:286px;max-height:36px;overflow:auto;
+   border-radius:4px;margin:0;padding:2px 6px;color:#fff7d9;background:#193333ee;font:13px/16px system-ui}
+  &>#npc-status:empty{display:none}
+ }
+}
