@@ -412,7 +412,12 @@ def main(argv=None):
             report['tracked_web_sha256'][relative] = digest
             report['source_sha256'][str(target)] = digest
         report['production_baseline'] = commit
-        server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+        # The current page loads over 130 scripts in a burst. Match the other
+        # offline Chrome harnesses so the listener does not reset queued GETs.
+        class StaticServer(http.server.ThreadingHTTPServer):
+            request_queue_size = 128
+            daemon_threads = True
+        server = StaticServer(('127.0.0.1', 0), Handler)
         assert server.server_port != 18800
         origin = f'http://127.0.0.1:{server.server_port}'
         report['static_origin'] = origin
