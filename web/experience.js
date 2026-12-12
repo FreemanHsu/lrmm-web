@@ -18,7 +18,7 @@
    if(aim){
     const use=aim,down=medicineDown;
     cancelAim();
-    if(canAimMedicine()&&!document.hidden&&document.hasFocus()&&down?.slot===slot&&e.detail===1&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey)
+    if(canAim()&&!document.hidden&&document.hasFocus()&&down?.slot===slot&&e.detail===1&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey)
      use.release(down.frozen);
     return;
    }
@@ -30,13 +30,44 @@
   return face;
  });
  const medicine=$('field-medicine');
- let aim=null,medicineDown=null,aimTimer;
- function canAimMedicine(){
+ let aim=null,spell=null,medicineDown=null,aimTimer;
+ function canAim(){
   return game&&desktop.matches&&window.worldPreview?.live.ready&&!$('world-map-panel').open;
  }
  function cancelAim(){
-  clearTimeout(aimTimer);aim=medicineDown=null;medicine.hidden=true;
+  clearTimeout(aimTimer);aim=spell=medicineDown=null;medicine.hidden=true;
+  $('world').classList.remove('aim-fireball');
   hud.classList.remove('aiming');
+ }
+ function aimFireball(ui){
+  if(!canAim()||ui.busy||ui.casterGate())return false;
+  const selected=ui.selected();
+  if(selected&&selected.hp>0&&selected.status!==1)return false;
+  const context=ui.context(),profile=ui.getProfile(),mp=ui.world.player.stats[11];
+  if(!profile)return false;
+  cancelAim();
+  spell=(hit,press,x,y)=>{
+   const g=window.gameplay;
+   if(!hit||hit.kind!==4||!press||g.sceneStamp(hit)!==press||!canAim()||
+      !ui.current(context)||ui.busy||ui.world.player.stats[11]!==mp||
+      ui.getProfile()?.level!==profile.level||ui.casterGate()){
+    message('未选中唯一有效目标或施法状态已变化。未施放火球术。','damage');
+    return;
+   }
+   g.pickAt(x,y,press);
+   g.sceneSelection=null;
+   if(ui.selected()!==hit||!ui.select())message(ui.gate()||'请重新选择目标。','damage');
+  };
+  $('world').classList.add('aim-fireball');
+  medicine.textContent='火球术 · '+profile.mp_cost+' MP · 点击怪物预览 · Esc 取消';
+  medicine.hidden=false;aimTimer=setTimeout(cancelAim,10000);
+  return true;
+ }
+ function takeSpell(){
+  if(!spell)return null;
+  const target=spell;
+  cancelAim();
+  return target;
  }
  function aimMedicine(choice){
   cancelAim();aim=choice;
@@ -46,13 +77,17 @@
   medicine.hidden=false;aimTimer=setTimeout(cancelAim,10000);
  }
  document.addEventListener('pointerdown',e=>{
+  if(spell){
+   if(e.target!==$('world')||e.button!==0||!e.isPrimary)cancelAim();
+   return;
+  }
   if(!aim)return;
   const slot=faces.findIndex(f=>f.button.contains(e.target));
   if(slot<0||!e.isPrimary||e.button!==0||e.shiftKey||e.altKey||e.metaKey||e.ctrlKey)return cancelAim();
   medicineDown={slot,frozen:aim.press(slot)};
  },true);
  document.addEventListener('keydown',e=>{
-  if(!aim)return;
+  if(!aim&&!spell)return;
   if(e.repeat||e.isComposing||e.keyCode===229)return;
   cancelAim();
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation()}
@@ -292,7 +327,7 @@
   let label=npc?window.NPC_ASSETS?.['npc:'+hit.resource]?.name||'NPC':
    kind==='monster'?window.gameplay.name(hit.resource)+' · Lv.'+(hit.level??'?'):window.gameplay.itemName(hit);
   if(overlap)label+=' · 目标重叠，仅选择';
-  if(!box.hidden&&box.textContent===label&&event.next)return;
+  if(!box.hidden&&box.textContent===label&&point?.next)return;
   if(box.textContent!==label)box.textContent=label;
   box.hidden=false;
   box.style.left=Math.max(0,Math.min(event.clientX+15,innerWidth-box.offsetWidth-5))+'px';
@@ -366,5 +401,5 @@
  $('technique-first').onclick=()=>techniques(false);
  $('technique-second').onclick=()=>techniques(true);
  new MutationObserver(()=>techniques()).observe($('pet-synthesis-status'),{childList:true});
- window.Experience={aimMedicine,canAimMedicine,phase,projectParty,quickbar,hover,refreshHover,growth,drawParty,techniques};
+ window.Experience={aimFireball,takeSpell,aimMedicine,canAimMedicine:canAim,phase,projectParty,quickbar,hover,refreshHover,growth,drawParty,techniques};
 })();

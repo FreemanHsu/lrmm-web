@@ -44,7 +44,52 @@ def verify(page,out,r):
     check('fireballUI.preview?.target.key==="4:23" && __calls.length===0','normal F1 opens monster preview without submitting')
     page.locator('#field-cast-cancel').click()
     check('!fireballUI.busy && __calls.length===0','field cancel sends nothing')
-    page.keyboard.press('F1')
+    # With no current selection the first click must be exclusively a spell
+    # target attempt, even if a drop, empty ground or a new actor appears.
+    point=page.evaluate('''()=>{
+      gameplay.chooseMonster(null);gameplay.paint();
+      const p=gameplay.pos('4:23'),c=worldPreview.camera;
+      return [p.x-c.x,p.y-c.y-15];
+    }''')
+    def aim():
+        page.locator('#world').focus()
+        page.keyboard.press('F1')
+        assert page.locator('#field-medicine').is_visible(),page.evaluate('[quickbarIntegration.ui.note,fireballUI.gate()]')
+    aim()
+    page.keyboard.press('Escape')
+    check('!fireballUI.busy && __calls.length===0 && !document.querySelector(".aim-fireball")','Escape disarms before targeting')
+    aim()
+    page.mouse.click(391,218)
+    check('!fireballUI.busy && __calls.length===0 && !combatApproachUI.intent','empty ground does not move')
+    aim()
+    page.mouse.move(*point);page.mouse.down()
+    page.evaluate("gameplay.world.entities['4:23'].entry_generation++")
+    page.mouse.up()
+    check('!fireballUI.busy && __calls.length===0 && !combatApproachUI.intent','replacement at release cannot cast or pursue')
+    page.evaluate("gameplay.world.entities['4:23'].entry_generation--")
+    aim()
+    page.evaluate('''()=>{gameplay.world.drops[3]={id:3,item:354,kind:0,count:1,generation:3,cell:gameplay.world.entities['4:23'].cell}}''')
+    page.mouse.click(*point)
+    check('!fireballUI.busy && __calls.length===0 && !combatApproachUI.intent','overlap cannot pick up or attack')
+    page.evaluate("delete gameplay.world.drops[3]")
+    aim()
+    page.evaluate("gameplay.world.player.stats[11]--")
+    page.mouse.click(*point)
+    check('!fireballUI.busy && __calls.length===0 && !combatApproachUI.intent','MP change disarms instead of sending')
+    page.evaluate("gameplay.world.player.stats[11]++")
+    page.evaluate('''()=>{const m=gameplay.world.entities['4:23'];m.target=[m.cell[0]+1,m.cell[1]];m.motion_revision=9}''')
+    aim()
+    page.mouse.click(*point)
+    check('fireballUI.preview?.movingTarget && fireballUI.preview.motion.target_motion_revision===9 && !__calls.length','moving monster preview has current revision')
+    page.evaluate("gameplay.world.entities['4:23'].motion_revision++;fireballUI.paint()")
+    check('!fireballUI.previewValid() && !__calls.length','new motion invalidates earlier preview')
+    page.evaluate('''()=>{
+      const m=gameplay.world.entities['4:23'];delete m.target;delete m.motion_revision;
+      gameplay.chooseMonster(null);gameplay.paint();
+    }''')
+    aim()
+    page.mouse.click(*point)
+    check('fireballUI.preview?.target.key==="4:23" && __calls.length===0','skill first then unique monster opens preview only')
     page.locator('#field-cast-confirm').wait_for()
     check('document.getElementById("skills-panel").hidden && document.getElementById("field-cast-name").textContent.includes("65 MP")','preview visible with skills closed')
     page.screenshot(path=str(out/'field-fireball.png'))

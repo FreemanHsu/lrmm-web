@@ -61,8 +61,8 @@ class FireballUI {
   return JSON.stringify([owner?.cell,owner?.target,owner?.motion_revision,m?.cell,m?.target,m?.motion_revision,
    this.world?.owner_motion_eligibility,collision?.revision,collision?.entry_generation]);
  }
- gate(){
-  const w=this.world,p=w?.player,m=this.selected();
+ casterGate(){
+  const w=this.world,p=w?.player;
   if(!this.v.live.ready||!this.bound()||!int(this.v.live.epoch,Number.MAX_SAFE_INTEGER)||typeof w.map!=='string'||!w.map||!int(p?.entity_id,1023))return '等待当前连接同步。';
   if(this.flight)return '请等待此次火球术结果；结果未明时不会重发。';
   if(!capability(this.capability))return '当前火球术配置能力未确认，暂不能施放。';
@@ -70,6 +70,12 @@ class FireballUI {
   if(!stats(p))return '等待存活角色的完整 HP、MP 同步。';
   if(this.cooldown())return '共享冷却剩余 '+this.cooldown()+' 秒。';
   if(p.stats[11]<this.capability.mp_cost)return `火球术需要主人 ${this.capability.mp_cost} MP，当前 MP 不足。`;
+  return '';
+ }
+ gate(){
+  const blocked=this.casterGate();
+  if(blocked)return blocked;
+  const w=this.world,m=this.selected();
   if(!m||!int(m.hp)||m.hp===0||!int(m.max_hp)||m.hp>m.max_hp||m.status===1)return '请在地图或怪物列表选择当前存活的怪物。';
   const owner=this.v.live.motion?.get(0);
   if(this.v.live.pending?.size)return '等待移动确认后再施法。';

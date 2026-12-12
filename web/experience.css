@@ -24,7 +24,7 @@
  main{display:block;overflow:clip;max-width:none;width:100vw;padding:0;position:relative}
  #play-area,.map-area,.stage,#world{display:block;width:100%;height:100%;border:0;border-radius:0;box-shadow:none}
  #world{aspect-ratio:auto;cursor:default;outline:0}
- #world[data-hover=monster]{cursor:crosshair}
+ #world[data-hover=monster],#world.aim-fireball[data-hover]{cursor:crosshair}
  #world[data-hover=drop]{cursor:grab}
  #world[data-hover=npc]{cursor:pointer}
  .map-area{container-type:normal}

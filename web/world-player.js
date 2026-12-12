@@ -1217,13 +1217,13 @@ canvas.addEventListener('pointerdown',e=>{
  // Cancel outstanding routes without discarding an already observed
  // manual motion proof on every target click.
  if(activeWalk||dailyWalking)travelGeneration++;
- const p=pointer(e),game=window.gameplay;
+ const p=pointer(e),game=window.gameplay,spell=window.Experience?.takeSpell?.();
  const press=game?.sceneStamp?.(game.sceneHit(p.x+camera.x,p.y+camera.y));
  const npc=window.npcUI?.hitAt(p.x+camera.x,p.y+camera.y);
  const directNPC=npc&&!press&&directSceneClick(e)&&window.npcUI.hitAt(p.x+camera.x,p.y+camera.y,true)===npc;
  const uniquePress=!!press&&!npc&&game.sceneStamp(game.sceneHit(p.x+camera.x,p.y+camera.y,true))===press;
  const direct=uniquePress&&directSceneClick(e);
- dragging={start:p,camera:{...camera},moved:false,pointerId:e.pointerId,press,uniquePress,direct,npc,directNPC,started:performance.now(),epoch:live.epoch,stream:live.generation,world:liveWorld};canvas.setPointerCapture(e.pointerId);
+ dragging={start:p,camera:{...camera},moved:false,pointerId:e.pointerId,press,uniquePress,spell,direct,npc,directNPC,started:performance.now(),epoch:live.epoch,stream:live.generation,world:liveWorld};canvas.setPointerCapture(e.pointerId);
  dragging.selection=JSON.stringify(window.memberSelectionUI?.snapshot());
 });
 canvas.addEventListener('pointermove',e=>{
@@ -1250,6 +1250,13 @@ canvas.addEventListener('pointerup',e=>{
   if(dragging.epoch!==live.epoch||dragging.stream!==live.generation||dragging.world!==liveWorld||
      document.hidden||performance.now()-dragging.started>650){dragging=null;return}
   const direct=dragging.direct&&directSceneClick(e),npc=window.npcUI?.hitAt(x,y);
+  if(dragging.spell){
+   const {spell,uniquePress,press}=dragging;
+   clearScenePress();
+   if(!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&document.hasFocus())
+    spell(!npc&&uniquePress&&window.gameplay?.sceneHit(x,y,true),press,x,y);
+   return;
+  }
   if(npc!==dragging.npc){dragging=null;return}
   if(npc&&window.npcUI.pickAt(x,y)){
    window.combatApproachUI?.cancel();

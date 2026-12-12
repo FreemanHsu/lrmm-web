@@ -286,10 +286,10 @@ class QuickbarIntegration {
     const result=this.aimItem(binding,source,flight);
     if(result)return result;
    }
-   return this.activateChoice(binding,direct?flight:null);
+   return this.activateChoice(binding,direct?flight:null,!inspect);
   }finally{if(flight&&!flight.pending&&this.directFlight===flight)this.directFlight=null}
  }
- activateChoice(binding,flight){
+ activateChoice(binding,flight,allowAim=false){
   if(!binding||Array.isArray(binding)||Object.keys(binding).length!==3||!['kind','id','caster'].every(k=>Object.hasOwn(binding,k))||!Number.isInteger(binding.id)||binding.id<1||binding.id>65535||!(binding.kind==='pet-skill'?[15,18,19,20,21].includes(binding.id)&&Number.isInteger(binding.caster)&&binding.caster>=0&&binding.caster<=2:['skill','item'].includes(binding.kind)&&binding.caster===0))return {ok:false,message:'快捷项格式无效，请重新绑定。'};
   // Only a frozen, unique owner potion uses the combat-compatible item gate.
   // Pet medicine and skills keep their existing, stricter server contracts.
@@ -352,7 +352,11 @@ class QuickbarIntegration {
     return {ok:ui.select()===true,message:'已选择当前怪物施放抢夺术；请在技能面板确认或取消。'};
    }
    if(binding.id===8){
-    if(!root.battleHUD)panel.open(true);const ui=root.fireballUI,blocked=ui?.gate()??'等待火球术状态同步。';
+    if(!root.battleHUD)panel.open(true);
+    const ui=root.fireballUI;
+    if(allowAim&&ui&&root.Experience?.aimFireball?.(ui))
+     return {ok:true,message:'火球术 · 点击一只怪物预览，Esc 取消。'};
+    const blocked=ui?.gate()??'等待火球术状态同步。';
     if(blocked)return {ok:false,message:blocked};
     return {ok:ui.select()===true,message:root.battleHUD?'请在地图旁确认或取消火球术。':'已选择当前怪物施放火球术；请在技能面板确认或取消。'};
    }
