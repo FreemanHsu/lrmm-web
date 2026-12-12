@@ -20,7 +20,7 @@ class Map017RegistrationTest(unittest.TestCase):
         self.manifest = json.loads(regions.MANIFEST.read_bytes())
 
     def test_explicit_registration_and_manifest_pins(self):
-        self.assertEqual(set(MAPS), {'003', '006', '014', '017', '023', '025', '057', '059', '111', '112', '113', '114', '130'})
+        self.assertEqual(set(MAPS), {'002', '003', '006', '014', '017', '023', '025', '057', '059', '063', '111', '112', '113', '114', '130'})
         self.assertEqual(set(MAPS), set(regions.MAP_IDS))
         self.assertEqual(MAPS['017']['label'], '米格瑞塔东海岸')
         self.assertEqual(MAPS['017']['preview'], MAPS['130']['preview'])
@@ -39,7 +39,9 @@ class Map017RegistrationTest(unittest.TestCase):
         self.assertEqual(next_map['previous_manifest_sha256'], added['manifest_sha256'])
         successor = json.loads((REPO/'tests/fixtures/map025.json').read_text())
         self.assertEqual(successor['previous_manifest_sha256'], next_map['manifest_sha256'])
-        self.assertEqual(regions.sha(regions.MANIFEST.read_bytes()), successor['manifest_sha256'])
+        hells = json.loads((REPO/'tests/fixtures/map-hells.json').read_text())
+        self.assertEqual(hells['previous_manifest_sha256'], successor['manifest_sha256'])
+        self.assertEqual(regions.sha(regions.MANIFEST.read_bytes()), hells['manifest_sha256'])
 
     def test_preview_is_offline_and_uses_all_collision_bits(self):
         grid = dict(width=4, height=4, cells=[(0, 0, 0)]*16)

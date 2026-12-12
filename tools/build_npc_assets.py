@@ -44,6 +44,11 @@ VERIFIED = {
         'data/sprite/np024.ina': '9524aaddfd4f934e122af641e56c015c531a2458bdc8b7552e9bcde90c6df9eb',
         'data/sprite/np024.an': 'b71e7c5ac13c6afbba24f6ffaecf653e064b0d836ea43cbdfe8e0d26c4dd7d07',
     }},
+    217: {'sprite': 24, 'menu_type': 51, 'files': {
+        'data/script/N0217.sct': '83bab5083ce624f6a615bf978614c8075a189b1abb85950fbd1dddb5ee63a8a5',
+        'data/sprite/np024.ina': '9524aaddfd4f934e122af641e56c015c531a2458bdc8b7552e9bcde90c6df9eb',
+        'data/sprite/np024.an': 'b71e7c5ac13c6afbba24f6ffaecf653e064b0d836ea43cbdfe8e0d26c4dd7d07',
+    }},
     220: {'sprite': 24, 'menu_type': 51, 'files': {
         'data/script/N0220.sct': '00fde6d56018bf47a20e245d631a1247c90d6c24f960519d1b1574ea4ea1f9b3',
         'data/sprite/np024.ina': '9524aaddfd4f934e122af641e56c015c531a2458bdc8b7552e9bcde90c6df9eb',
@@ -63,6 +68,11 @@ VERIFIED = {
     # T1065: original NPC29 art only; type2 text grants no shop service.
     29: {'sprite': 10, 'menu_type': 2, 'files': {
         'data/script/N0029.sct': 'ffb53debce90dd7b0d854c13939fb9210d59e19236f20ae2757517a827b25c33',
+        'data/sprite/np010.ina': 'e60da265329cb39ac663bedf084841c6d21b630ff17c124b4ec1710312d3f962',
+        'data/sprite/np010.an': 'b5fe9573734862740870dbb4208dc843281e05538fd071c592377bef713ace2e',
+    }},
+    60: {'sprite': 10, 'menu_type': 2, 'files': {
+        'data/script/N0060.sct': 'c5ff4228be4b180174037aced4eae41df9ae3d6948226718b103333f401cfac7',
         'data/sprite/np010.ina': 'e60da265329cb39ac663bedf084841c6d21b630ff17c124b4ec1710312d3f962',
         'data/sprite/np010.an': 'b5fe9573734862740870dbb4208dc843281e05538fd071c592377bef713ace2e',
     }},
@@ -251,6 +261,7 @@ MARKED_VERIFIED = {
 # (type, body count, row widths, blank-row indexes, menu rows).
 # Type 1 has body text only; types 2/3/5/12 include a final menu row.
 ART_TEXT_LAYOUTS = {
+    60: (2, 5, [7]*6, [], 1),
     58: (2, 7, [7]*8, [], 1),
     66: (2, 1, [7, 7], [], 1),
     29: (2, 6, [7]*7, [], 1),

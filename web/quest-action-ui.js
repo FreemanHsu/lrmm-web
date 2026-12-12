@@ -19,6 +19,9 @@ const profiles={
  220:{quest:105,map:'014',name:'凌柏林',title:'女神的祝福第2阶段',accept:12,submit:2,
   item:179,material:'女神的腰带',where:'伊斯拉布湿地（014）凌柏林（37，61）',target:'绿蔬',
   replies:{accept:'呵呵，我讨厌懦夫。请快帮我！',submit:'非常感谢你！我要是像你一样勇猛就好了。现在你到黑尔斯波入口找警卫兵洛维德吧(X:227, Y:62)，他需要你的帮助。',missing:'我需要你的帮助找到女神的腰带，抓住刺刺猪和绿蔬就能得到！拜托了！'}},
+ 217:{quest:106,map:'002',name:'洛维德',title:'女神的祝福第3阶段',accept:12,submit:2,
+  item:180,material:'精灵的戒指',where:'黑尔斯波入口（002）洛维德（134，121）',target:'飞天龙或红眼蓝鲸',
+  replies:{accept:'快点...我的身体越来越弱了',submit:'哦，谢谢你，我感觉好多了！你终于找到第三件宝贝。现在去找鲁狄斯的杰里西（X：47 Y：158）吧，他会带给你女神的祝福的。',missing:'快点给我精灵的戒指，谢谢。。'}},
  250:{quest:138,map:'057',name:'贝乐 合成员',title:'勇士工会任务第1阶段',accept:42,submit:52},
  251:{quest:2,map:'017',name:'神树',title:'繁殖之树',accept:101,submit:32}
 };
@@ -44,12 +47,13 @@ function guildBefore(action,x){
  return action==='accept'?!Object.hasOwn(x.quests,'138'):action==='submit'&&x.quests['138']===1&&
   h.level>=10&&items.length<80&&BigInt(h.experience)+600n<BigInt(h.next_experience);
 }
-const goddess=q=>q===104||q===105;
+const goddessStages=[104,105,106];
+const goddess=q=>goddessStages.includes(q);
 function actionBefore(action,x,q=1){
  if(q===138)return guildBefore(action,x);
  if(q===139)return heroBefore(x)&&hunt?.eligible(action,x)===true;
  if(goddess(q)){
-  if(!heroBefore(x)||x.hero.level<6||q===105&&x.quests['104']!==2||
+  if(!heroBefore(x)||x.hero.level<6||goddessStages.some(prev=>prev<q&&x.quests[prev]!==2)||
      [105,106,107].some(later=>later>q&&Object.hasOwn(x.quests,later)))return false;
   return action==='accept'?!Object.hasOwn(x.quests,q):action==='submit'&&x.quests[q]===1;
  }
@@ -298,17 +302,22 @@ class QuestActionUI {
  goddessText(){
   const w=this.world;
   if(!this.bound()||w.quests_snapshot_complete!==true||!quests(w.quests))return '';
-  const q=w.quests,first=q['104'],second=q['105'];
-  if(first===undefined&&second===undefined&&!['017','014'].includes(w.map))return '';
-  if(first!==2&&second!==undefined)return '女神的祝福任务顺序待核对。';
-  const p=first===2?profiles[220]:profiles[263],stage=q[p.quest];
-  if(stage===undefined)return (first===2?'女神的祝福第1阶段已完成。':'')+`${p.title}需 6 级，可向${p.where}询问。`;
-  if(stage===2)return '女神的祝福前两个阶段已完成。';
+  const q=w.quests,active=goddessStages.find(id=>q[id]!==2);
+  if(Object.hasOwn(q,'107'))return '女神的祝福第4阶段未开放，请保留三件圣物。';
+  if(active===undefined)return '女神的祝福前三个阶段已完成。请保留三件圣物，后续交付会扣除全部圣物，属性点奖励未启用。';
+  if(goddessStages.some(id=>id>active&&Object.hasOwn(q,id)))return '女神的祝福任务顺序待核对。';
+  if(active===104&&q[active]===undefined&&!['017','014','002'].includes(w.map))return '';
+  const p=questProfile(active),stage=q[active];
+  if(stage===undefined){
+   const done=active===106?'女神的祝福前两个阶段已完成。':active===105?'女神的祝福第1阶段已完成。':'';
+   return done+`${p.title}需 6 级，可向${p.where}询问。`;
+  }
   if(stage!==1)return '女神的祝福任务状态待核对。';
   if(!inventory(w.inventory))return p.title+'进行中，等待背包同步。';
   const n=materialCount(w.inventory,p);
   return `${p.title}进行中。${p.material} × ${n}。`+
-   (n?`返回${p.where}提交，物品保留。`:`在地图 ${p.map} 击败${p.target}，拾取一件后返回${p.name}处。`);
+   (n?`返回${p.where}提交，物品保留。`:`在地图 ${p.map} 击败${p.target}，拾取一件后返回${p.name}处。`+
+    (active===106?'可在东南侧（179，203）附近寻找 20 级飞天龙。':''));
  }
 
  guildText(){
@@ -344,7 +353,7 @@ class QuestActionUI {
    const count=materialCount(c.expected.inventory,p),accept=c.action==='accept';
    const next=accept?`在地图 ${p.map} 击败${p.target}，找到一件后返回${p.name}处。`:
     count?'提交后保留物品。':'背包尚无所需物品，可提交查看服务器回复。';
-   this.$('details').textContent=`${accept?'接取':'提交'}「${p.title}」。背包中${p.material} × ${count}。${next} 原对话提到的 1000 GP 奖励未启用。`;
+   this.$('details').textContent=`${accept?'接取':'提交'}「${p.title}」。背包中${p.material} × ${count}。${next} 本阶段的 1000 GP 奖励未启用。`;
   }else if(p?.quest===138){
    const h=c.expected.hero;
    this.$('details').textContent=c.action==='accept'?

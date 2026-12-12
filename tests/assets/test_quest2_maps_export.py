@@ -23,6 +23,9 @@ REPO = Path(__file__).resolve().parents[2]
 
 
 class RouteMapChecks:
+    BACKGROUND_BYTE = 0
+    SUFFIX_BYTES = 0
+
     @classmethod
     def setUpClass(cls):
         cls.output = Path(os.environ.get('LRMM_ROUTE_EXPORT_ROOT', str(OUT)))
@@ -49,7 +52,7 @@ class RouteMapChecks:
         self.assertEqual(w['ground'], ground)
         self.assertEqual(self.report['flags'], self.evidence['flags'])
         self.assertEqual(self.report['object_refs_validated'], spec['object_count'])
-        self.assertEqual(self.report['unparsed_tail_bytes'], 0)
+        self.assertEqual(self.report['unparsed_tail_bytes'], self.SUFFIX_BYTES)
         self.assertEqual(self.report['source_sha256'], self.evidence['source_sha256'])
         self.assertEqual(len(self.report['source_sha256']), 3+2*len(self.evidence['actual_resources']))
 
@@ -143,7 +146,7 @@ class RouteMapChecks:
                 self.assertEqual(atlas.crop((x,y,x+pixels.width,y+pixels.height)).tobytes(),
                                  pixels.tobytes(), f'{source}/{t["frame"]}')
 
-    def test_original_regions_static_label_and_no_unparsed_suffix(self):
+    def test_original_regions_static_label_and_tail(self):
         # Sequential original table boundaries, independent of parse_map/manifest.
         at = 21+256*256*5
         names = int.from_bytes(self.raw[at:at+4], 'little')
@@ -161,11 +164,12 @@ class RouteMapChecks:
         self.assertEqual(self.report['region_metadata'], metadata)
         self.assertEqual(metadata['ordered_regions'], oracle['regions'])
         self.assertEqual(metadata['ordered_regions'], self.evidence['ordered_regions'])
-        self.assertEqual((oracle['offset'], oracle['background_offset'], oracle['background'], oracle['suffix']),
-                         (self.evidence['source']['tail_offset'], len(self.raw)-1, 0, b''))
+        self.assertEqual((oracle['offset'], oracle['background_offset'], oracle['background'], len(oracle['suffix'])),
+                         (self.evidence['source']['tail_offset'], len(self.raw)-1-self.SUFFIX_BYTES, self.BACKGROUND_BYTE, self.SUFFIX_BYTES))
         self.assertEqual(self.raw[oracle['offset']:].hex(), self.evidence['tail_hex'])
         self.assertEqual(metadata['static_label'], 0)
-        self.assertEqual(metadata['tail']['suffix_bytes'], 0)
+        self.assertEqual(metadata['tail']['suffix_bytes'], self.SUFFIX_BYTES)
+        self.assertEqual(metadata['tail']['suffix_hex'], oracle['suffix'].hex())
 
     def test_second_set_retained_in_raw_and_original_animated_placements(self):
         self.assertEqual(self.original['second_set'], self.evidence['source']['second_set'])

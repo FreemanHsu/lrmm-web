@@ -1,4 +1,4 @@
-"""Offline NPC263 and NPC220 tests. Synthetic A7 replies, no credentials or network."""
+"""Offline NPC263 / 220 / 217 tests. Synthetic A7 replies, no credentials or network."""
 import _paths
 import asyncio
 from copy import deepcopy
@@ -19,8 +19,8 @@ class GoddessEvidenceTests(unittest.TestCase):
         q = spec['quest']
         b = baseline()
         b['quests']['138'] = 2
-        if q == 105:
-            b['quests']['104'] = 2
+        for previous in range(104, q):
+            b['quests'][str(previous)] = 2
         if action == 'submit':
             b['quests'][str(q)] = 1
             b['inventory']['pocket']['0'] = dict(slot=0, item=spec['item'], count=1,
@@ -48,12 +48,13 @@ class GoddessEvidenceTests(unittest.TestCase):
         for resource in PROFILES:
             for edit in [lambda b: b['hero'].update(level=5), lambda b: b['hero'].update(level=True),
                          lambda b: b.update(reward=1000), lambda b: b['quests'].update({'106': 1}),
-                         lambda b: b['quests'].update({'105': 2})]:
+                         lambda b: b['quests'].update({'107': 2})]:
                 with self.assertRaises(ValueError):
                     self.model(resource, 'accept', edit)
-        for state in (None, 0, 1, True):
-            with self.assertRaises(ValueError):
-                self.model(220, 'accept', lambda b: b['quests'].update({'104': state}))
+        for resource, prerequisite in ((220, '104'), (217, '104'), (217, '105')):
+            for state in (None, 0, 1, True):
+                with self.assertRaises(ValueError):
+                    self.model(resource, 'accept', lambda b: b['quests'].update({prerequisite: state}))
 
     def test_only_the_actual_menu_and_exact_reply(self):
         for resource, spec in PROFILES.items():
@@ -140,8 +141,8 @@ class GoddessDispatchTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await self.b.api_post('/api/quests/action', body), self.operation())
         self.assertEqual(len(self.frames), 1)
 
-    async def test_both_stages_explicit_refusal_pickup_then_completion(self):
-        for slot, resource in enumerate((263, 220)):
+    async def test_three_stages_explicit_refusal_pickup_then_completion(self):
+        for slot, resource in enumerate((263, 220, 217)):
             self.location(resource)
             await self.perform('accept', 1, 'accept')
             await self.perform('submit', None, 'missing')
@@ -151,8 +152,55 @@ class GoddessDispatchTests(unittest.IsolatedAsyncioTestCase):
             self.assertIsNone(await self.prepare('submit'))
         self.assertEqual(self.b.world['quests']['104'], 2)
         self.assertEqual(self.b.world['quests']['105'], 2)
-        self.assertEqual([r['item'] for r in self.b.world['inventory']['pocket'].values()], [178, 179])
+        self.assertEqual(self.b.world['quests']['106'], 2)
+        self.assertNotIn('107', self.b.world['quests'])
+        self.assertEqual([r['item'] for r in self.b.world['inventory']['pocket'].values()], [178, 179, 180])
         self.assertFalse(self.aborted)
+
+    async def test_third_stage_requires_both_logs_and_does_not_enable_final_trade(self):
+        self.location(217)
+        await self.receive(update(2, 104))
+        self.assertIsNone(await self.prepare('accept'))
+        await self.receive(update(2, 105))
+        self.assertIsNone(self.b.quest_action_view()['candidate'])
+        self.assertIsNone(await self.prepare('accept', MENUS[105]['accept']))
+        body = await self.prepare('accept')
+        self.assertEqual(body['expected_resource'], 217)
+        self.b.world['entities']['5:3']['resource'] = 296
+        with self.assertRaises(ValueError):
+            await self.b.api_post('/api/quests/action', body)
+        self.b.world['map'] = '067'
+        with self.assertRaises(ValueError):
+            await self.b.api_post('/api/npc/open', dict(epoch=self.b.epoch, request_id='unavailable',
+                npc_key='5:3', expected_resource=296))
+        self.assertEqual(self.frames, [])
+
+    async def test_missing_third_stage_dialog_stays_unconfirmed_after_reentry(self):
+        self.location(217)
+        await self.receive(update(2, 104))
+        await self.receive(update(2, 105))
+        await self.receive(update(1, 106))
+        await self.receive(item(0, 180))
+        hero = deepcopy(self.b.world['player'])
+        await self.b.api_post('/api/quests/action', await self.prepare('submit'))
+        await self.receive(update(2, 106))
+        with patch('quest_action_session.REPLY_TIMEOUT', 0):
+            await self.timers.pop()
+        self.assertTrue(self.aborted)
+        self.assertEqual(self.operation()['status'], 'unconfirmed')
+        entry = json.loads((_paths.ROOT / 'tests/fixtures/transition-entry-fixture.json').read_text())
+        for packet in entry['entry_packets']:
+            await self.receive(bytes.fromhex(packet))
+        self.b.world['player'].update(hero)
+        self.location(217)
+        await self.receive(b'\x68\x01\0' + item(0, 180)[3:] + b'\0')
+        await self.receive(b'\x43\x03\0\x68\0\x02\x69\0\x02\x6a\0\x01')
+        self.assertIsNone(await self.prepare('submit'))
+        self.assertTrue(self.operation()['prior_session'])
+        await self.receive(update(2, 106))
+        self.assertEqual(self.operation()['status'], 'unconfirmed')
+        self.assertIsNone(self.operation()['observed']['dialog'])
+        self.assertEqual(self.frames, [])
 
     async def test_no_second_stage_without_first_and_no_cross_npc_menu(self):
         self.location(220)
@@ -198,6 +246,9 @@ class GoddessDispatchTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(await self.prepare('submit'))
         await self.receive(b'\x43\x01\0\x68\0\x02')
         self.location(220)
+        self.assertIsNone(await self.prepare('accept'))
+        await self.receive(update(2, 105))
+        self.location(217)
         self.assertIsNone(await self.prepare('accept'))
         self.assertEqual(self.operation()['status'], 'unconfirmed')
         self.assertIsNone(self.operation()['observed']['dialog'])

@@ -38,11 +38,12 @@ for(const [map,destination,start,to] of [
  assert(p.remaining<p.previousRemaining-1e-6,'actual native target must strictly decrease fresh gate cost');
 }
 assert.equal(D.edge('999','057'),null);assert.equal(D.edge('023','003').to,'006');assert.equal(D.edge('057','057'),null);
-// The selected 22 directed rows from original s_gate.MYD. The alternate
+// The selected 28 directed rows from original s_gate.MYD. The alternate
 // 023/103 wetland entrance and NPC-only travel are deliberately absent.
 const gates=[
  ['057',101,'003',103],['003',102,'006',103],['006',101,'023',104],
  ['003',101,'017',102],['017',101,'059',102],['059',101,'023',101],['023',102,'014',103],
+ ['025',102,'063',101],['063',104,'002',101],['002',103,'006',102],
  ['014',101,'025',103],['111',152,'112',101],['111',151,'113',151],['113',152,'114',101]
 ];
 for(const [a,attr,b,layer] of gates)for(const [from,code,to,label] of [[a,attr,b,layer],[b,layer,a,attr]]){
@@ -57,6 +58,9 @@ for(const [a,attr,b,layer] of gates)for(const [from,code,to,label] of [[a,attr,b
  assert(D.markers(from).some(m=>m.to===to));
 }
 for(const [map,destination,expected] of [
+ ['057','lovid',['057','003','006','002']],['002','guild',['002','006','003','057']],
+ ['025','flying-dragon',['025','063','002']],['002','boxing-rabbit',['002','063','025']],
+ ['057','hells-shop',['057','003','006','002','063']],['063','guild',['063','002','006','003','057']],
  ['057','boxing-rabbit',['057','003','006','023','014','025']],
  ['025','guild',['025','014','023','006','003','057']],
  ['057','tree',['057','003','017']],['057','migrita-shop',['057','003','017','059']],
@@ -82,6 +86,15 @@ const walks=[
  ['017','eckert',33,135,202,164],['017','flying-pig',202,160,181,90],
  ['014','ling',151,221,37,61],
  ['014','025',151,221],['025','boxing-rabbit',162,225,78,208],
+ // Static NPC rows 5378 (217) and 2818 (60). Map 002 spawn layer 3 is
+ // the flying dragon area, independent of any current monster position.
+ ['025','063',162,225],['025','063',78,208],['025','014',26,136],
+ ['063','hells-shop',221,188,145,174],['063','hells-shop',44,191,145,174],
+ ['063','025',44,191],['063','002',221,188],
+ ['002','lovid',130,228,134,121],['002','lovid',230,94,134,121],
+ ['002','flying-dragon',134,117,179,203],['002','lovid',179,203,134,121],
+ ['002','063',130,228],['002','006',230,94],
+ ['006','002',56,217],['006','003',47,35],
  ['025','014',78,208],['014','023',180,35],
  ['111','112',165,28],['112','111',27,178],['111','113',204,122],['113','111',221,63],
  ['113','114',121,226],['114','113',31,200]

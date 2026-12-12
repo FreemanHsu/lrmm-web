@@ -15,8 +15,10 @@ class Map025RegistrationTest(unittest.TestCase):
         evidence = json.loads((_paths.ROOT/'tests/fixtures/map025.json').read_text())
         manifest = json.loads(regions.MANIFEST.read_bytes())
         self.assertEqual(set(manifest['maps']), set(MAPS))
-        self.assertEqual(regions.sha(regions.MANIFEST.read_bytes()), evidence['manifest_sha256'])
-        self.assertEqual(regions.MANIFEST_SHA256, evidence['manifest_sha256'])
+        for mid in ('002', '063'):
+            manifest['maps'].pop(mid)
+        historical = (json.dumps(manifest, indent=2, sort_keys=True) + '\n').encode()
+        self.assertEqual(regions.sha(historical), evidence['manifest_sha256'])
         self.assertEqual(manifest['maps'].pop('025'), evidence['source'])
         previous = (json.dumps(manifest, indent=2, sort_keys=True) + '\n').encode()
         self.assertEqual(regions.sha(previous), evidence['previous_manifest_sha256'])

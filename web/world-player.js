@@ -603,13 +603,13 @@ function dailyEdge(){return window.DailyRoute?.edge(liveWorld?.map,el('daily-des
 // destination but must still guide the player to the current map's exit.
 function dailyRouteText(edge){
  if(edge.kind==='supply'){
-  const npc={guild:'贝乐',eckert:'埃克特',ling:'凌柏林',tree:'神树','forest-guide':'卡勒尼'}[edge.destination];
+  const npc={guild:'贝乐',eckert:'埃克特',ling:'凌柏林',lovid:'洛维德',tree:'神树','forest-guide':'卡勒尼'}[edge.destination];
   if(npc)return {
    button:'步行到'+npc,target:npc+'附近',
    hint:'步行到'+npc+'附近，按当前任务进度查看可用对话。',
    arrival:'已到'+npc+'附近。请在下方选择当前可见的 NPC 并对话。'
   };
-  if(['bumai-shop','migrita-shop'].includes(edge.destination))return {
+  if(['bumai-shop','migrita-shop','hells-shop'].includes(edge.destination))return {
    button:'步行到杂货商人',target:'杂货商人附近',
    hint:'到达后打开商店，向当地杂货商人查看商品和价格。',
    arrival:'已到杂货商人附近。请在商店中选择当前商人。'
@@ -625,7 +625,7 @@ function dailyRouteText(edge){
    arrival:'已到补给点附近。请在商店面板选择当前可见的普通道具商人查看商品。'
   };
  }
- const hunt={'boxing-rabbit':'拳击兔','flying-pig':'飞天猪'}[edge.destination];
+ const hunt={'boxing-rabbit':'拳击兔','flying-pig':'飞天猪','flying-dragon':'飞天龙'}[edge.destination];
  if(hunt&&edge.kind==='practice')return {
   button:'步行到活动区',target:hunt+'活动区',
   hint:'前往'+hunt+'出没的区域。怪物位置和掉落以现场为准。',

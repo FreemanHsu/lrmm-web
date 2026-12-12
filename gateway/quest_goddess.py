@@ -1,8 +1,9 @@
-"""女神的祝福 104/105, from 任务quest_220.lua lines 10..88.
+"""女神的祝福 104..106, from 任务quest_220.lua NPC263, 220 and 217.
 
 Each choice 1 is a read. Choice 12 starts one log and writes a switch.
 Choice 2 only tests item presence and changes switches + the log. Both
-AddMoney calls are comments. The host owns applied asset continuity, the
+the GP and later free point rewards are comments. NPC296 is excluded as
+its branch removes all three relics. The host owns applied asset continuity, the
 actual write floor and A7 attribution. No hidden-switch or save ACK exists.
 """
 from copy import deepcopy
@@ -18,6 +19,7 @@ SOURCE_SHA256 = '1716eae73117663d47928465c18e5e59ddc5ed8edf504e297615f13eb1a95c7
 PROFILES = {
     263: dict(quest=104, map='017', name='埃克特', item=178, choices={'accept': 12, 'submit': 2}, reads=(1,)),
     220: dict(quest=105, map='014', name='凌柏林', item=179, choices={'accept': 12, 'submit': 2}, reads=(1,)),
+    217: dict(quest=106, map='002', name='洛维德', item=180, choices={'accept': 12, 'submit': 2}, reads=(1,)),
 }
 MENUS = {
     104: {
@@ -30,6 +32,11 @@ MENUS = {
                    '我给你1000GP，如果你能帮我把它找回来的话。', 12, '我是一个经得住考验的勇士'),
         'submit': ('你找到了女神的腰带？', 2, '是的'),
     },
+    106: {
+        'accept': ('哦，你是一个新猎人吧？帮帮我吧！我被怪物攻击受伤了，我需要有精灵的戒指才能痊愈，'
+                   '抓住飞天龙和红眼蓝鲸就能找到戒指。你能找回来吗？', 12, '好的，没有问题'),
+        'submit': ('你找到了精灵的戒指？', 2, '找到了'),
+    },
 }
 REPLIES = {
     104: dict(accept='好，我相信你。祝你好运。',
@@ -38,11 +45,14 @@ REPLIES = {
     105: dict(accept='呵呵，我讨厌懦夫。请快帮我！',
               submit='非常感谢你！我要是像你一样勇猛就好了。现在你到黑尔斯波入口找警卫兵洛维德吧(X:227, Y:62)，他需要你的帮助。',
               missing='我需要你的帮助找到女神的腰带，抓住刺刺猪和绿蔬就能得到！拜托了！'),
+    106: dict(accept='快点...我的身体越来越弱了',
+              submit='哦，谢谢你，我感觉好多了！你终于找到第三件宝贝。现在去找鲁狄斯的杰里西（X：47 Y：158）吧，他会带给你女神的祝福的。',
+              missing='快点给我精灵的戒指，谢谢。。'),
 }
 
 
 def _stage(quest, quests):
-    if (type(quests) is not dict or quest == 105 and quests.get('104') != 2
+    if (type(quests) is not dict or any(quests.get(str(q)) != 2 for q in range(104, quest))
             or any(str(q) in quests for q in range(quest + 1, 108))):
         raise ValueError('Unexpected goddess quest chain')
     if str(quest) not in quests:

@@ -7,6 +7,7 @@ are enabled until economic postconditions for the remaining branches exist.
 POLICY={
     263:{'open':'read_only','choices':{},'basis':'NPC_QUEST_263 reads the switches on open. 12 and 2 require quest 104 intent.'},
     220:{'open':'read_only','choices':{},'basis':'NPC_QUEST_220 reads the switches on open. 12 and 2 require quest 105 intent.'},
+    217:{'open':'read_only','choices':{},'basis':'NPC_QUEST_217 reads the switches on open. 12 and 2 require quest 106 intent.'},
     250:{'open':'read_only','choices':{n:'read_only' for n in (2,12,22,32)},'basis':'NPC_QUEST_250 guild introduction only. 42 and 52 require quest 138 intent.'},
     300:{'open':'read_only','choices':{12:'read_only'},'basis':'T1053/T817 quest54: open1 and12 only read menus;2/32 require bound NPC300 intent;22/116 not enabled'},
     256:{'open':'read_only','choices':{n:'read_only' for n in (3,22,23,203)},'basis':'T935/T949 NPC_QUEST_256 original advanced9/10 paths; paid202 requires bound learning intent and group2 prerequisite'},

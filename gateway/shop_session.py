@@ -21,6 +21,9 @@ POLICY = MappingProxyType({90: MappingProxyType({
 }), 58: MappingProxyType({
     'service': 'ordinary_shop', 'menu_type': 2, 'server_type': 2,
     'map': '059', 'name': '杂货商人', 'evidence': 'T1800 N0058 and s_npc row 2718',
+}), 60: MappingProxyType({
+    'service': 'ordinary_shop', 'menu_type': 2, 'server_type': 2,
+    'map': '063', 'name': '杂货商人', 'evidence': 'T1800 N0060 and s_npc row 2818',
 }), 66: MappingProxyType({
     'service': 'ordinary_shop', 'menu_type': 2, 'server_type': 2,
     'map': '111', 'name': '杂货商人', 'evidence': 'T089',

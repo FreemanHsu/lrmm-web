@@ -39,7 +39,7 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
  assert.deepEqual(guildPreviews,[42,52,62]);assert.deepEqual(posts,[]);
  const goddessPreviews=[];
  ui.previewQuest=d=>goddessPreviews.push([d.resource,d.options[0].id]);
- for(const resource of [263,220]){
+ for(const resource of [263,220,217]){
   ui.capabilities[resource]={open:true,choices:[]};
   for(const id of [12,2,32]){
    const dialog={npc:32,resource,revision:id,options:[{id,text:'是'}],text:'女神的祝福'};
@@ -54,7 +54,7 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
    if(!option.disabled)option.onclick();
   }
  }
- assert.deepEqual(goddessPreviews,[[263,12],[263,2],[220,12],[220,2]]);
+ assert.deepEqual(goddessPreviews,[[263,12],[263,2],[220,12],[220,2],[217,12],[217,2]]);
  assert.deepEqual(posts,[],'goddess preview must not select an option or write a quest');
  delete window.questActionUI;
  delete ui.previewQuest;

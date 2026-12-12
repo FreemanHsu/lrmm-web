@@ -33,6 +33,13 @@ const rows={
  // Original gate records at byte offsets 81 and 234.
  '014:025':[101,[179,194,18,32],103,[151,173,224,226]],
  '025:014':[103,[151,172,227,231],101,[176,184,31,38]],
+ // s_gate.MYD offsets 225/495, 522/0 and 18/63. Each pair works both ways.
+ '025:063':[102,[19,22,130,143],101,[220,222,184,192]],
+ '063:025':[101,[220,229,188,197],102,[23,29,130,143]],
+ '063:002':[104,[38,40,187,198],101,[228,232,88,100]],
+ '002:063':[101,[233,238,84,104],104,[43,45,188,195]],
+ '002:006':[103,[120,141,231,236],102,[42,53,32,39]],
+ '006:002':[102,[42,54,29,31],103,[123,137,226,230]],
  '111:112':[152,[208,214,118,132],101,[25,29,174,182]],
  '112:111':[101,[20,24,174,182],152,[199,207,114,129]],
  '111:113':[151,[159,173,21,25],151,[117,129,224,229]],
@@ -64,6 +71,9 @@ const landmarks=new Map([
  ['wetland',    {map:'014',x:133,y:198,label:'湿地练级点',practice:true}],
  // Original mob 85 uses resource 101 on layer 1. The southern rectangle
  // is shared with other monsters. Check current visible targets on arrival.
+ ['hells-shop', {map:'063',x:145,y:174,label:'杂货商人'}],
+ ['lovid',      {map:'002',x:134,y:121,label:'洛维德'}],
+ ['flying-dragon',{map:'002',x:179,y:203,label:'飞天龙活动区',practice:true}],
  ['boxing-rabbit',{map:'025',x:78,y:208,label:'拳击兔活动区',practice:true}],
  ['practice',   {map:'023',x:203,y:149,label:'南侧练级点',practice:true}],
  ['chinchilla', {map:'023',x:98,y:196,label:'龙猫活动区',practice:true}]

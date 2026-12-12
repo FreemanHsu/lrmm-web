@@ -16,7 +16,7 @@ from map_regions import RegionGrid, NativeCounterOperation, parse_region_update
 PROFILE = 'registered-map-regions-static-label-v1'
 SCOPE = 'static_regions_and_observed_npc_primary'
 MANIFEST = Path(__file__).resolve().parents[1] / 'tools/map-registered-regions.json'
-MANIFEST_SHA256 = '30eb93366b769f75555c998c86d63a6263ef94bf2d2edae1763979c86f491849'
+MANIFEST_SHA256 = '4d6caa3277c7d28a2351ddd9f21185701a71dc1b4b77b96e8b1887bf7eda7efe'
 SCT_SHA256 = '2b120932f2d623a2e87e5df7ab197e6abb9e707e53dcb85e2540e7e1ed3e2e87'
 DECODER = dict(cipher_table='gateway/cipher-table.json',
     cipher_table_sha256='6518eedc5346ad3f3bd07fe051a7235e63a5a18888cec212fb1b2fb071927792',

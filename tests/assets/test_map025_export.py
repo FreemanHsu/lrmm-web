@@ -61,7 +61,13 @@ class Map025ExportTest(RouteMapChecks, unittest.TestCase):
 
     def test_manifest_outputs_and_gate_cells(self):
         for name, digest in self.evidence['output_sha256'].items():
-            self.assertEqual(regions.sha((self.folder/name).read_bytes()), digest, name)
+            raw = (self.folder/name).read_bytes()
+            if name in ('world.json', 'world-data.js', 'world-validation.json'):
+                current = regions.MANIFEST_SHA256.encode()
+                historical = self.evidence['manifest_sha256'].encode()
+                self.assertEqual(raw.count(current), 1)
+                raw = raw.replace(current, historical, 1)
+            self.assertEqual(regions.sha(raw), digest, name)
         _, flags, identity = load_collision(self.world, '025')
         self.assertEqual(identity, self.evidence['source']['sha256'])
         trigger = {divmod(i, 256) for i, (_, attr, _) in enumerate(self.original['cells']) if attr == 103}

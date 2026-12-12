@@ -295,15 +295,16 @@ test('guild hunt progress after reentry tracks current bag and never enables del
 });
 const goddessReplies={
  104:['好，我相信你。祝你好运。','好东西！不错小伙子！你需要的其他东西可以到伊斯拉布湿地去找凌柏林(X:214, Y:165)，他会想办法帮助你的','如果你忘记了自己需要做什么任务，你可以点击屏幕右下角的“任务”按钮'],
- 105:['呵呵，我讨厌懦夫。请快帮我！','非常感谢你！我要是像你一样勇猛就好了。现在你到黑尔斯波入口找警卫兵洛维德吧(X:227, Y:62)，他需要你的帮助。','我需要你的帮助找到女神的腰带，抓住刺刺猪和绿蔬就能得到！拜托了！']
+ 105:['呵呵，我讨厌懦夫。请快帮我！','非常感谢你！我要是像你一样勇猛就好了。现在你到黑尔斯波入口找警卫兵洛维德吧(X:227, Y:62)，他需要你的帮助。','我需要你的帮助找到女神的腰带，抓住刺刺猪和绿蔬就能得到！拜托了！'],
+ 106:['快点...我的身体越来越弱了','哦，谢谢你，我感觉好多了！你终于找到第三件宝贝。现在去找鲁狄斯的杰里西（X：47 Y：158）吧，他会带给你女神的祝福的。','快点给我精灵的戒指，谢谢。。']
 };
 function goddessState(q,action='accept',hasItem=false){
- const s=guildState(action),c=s.quest_action.candidate,resource=q===104?263:220;
+ const s=guildState(action),c=s.quest_action.candidate,resource={104:263,105:220,106:217}[q];
  c.expected_resource=resource;c.expected.quests={'138':2};
- if(q===105)c.expected.quests['104']=2;
+ for(let previous=104;previous<q;previous++)c.expected.quests[previous]=2;
  if(action==='submit')c.expected.quests[q]=1;
- if(hasItem)c.expected.inventory.pocket['2']=item(2,q===104?178:179);
- s.world.map=q===104?'017':'014';
+ if(hasItem)c.expected.inventory.pocket['2']=item(2,{104:178,105:179,106:180}[q]);
+ s.world.map={104:'017',105:'014',106:'002'}[q];
  s.world.quests=copy(c.expected.quests);s.world.inventory=copy(c.expected.inventory);s.world.entities['5:7'].resource=resource;
  Object.assign(s.npc_session.dialog,{resource,options:[{id:action==='accept'?12:2,text:'继续',text_encoding_valid:true}]});
  return s;
@@ -315,10 +316,10 @@ function blessingOp(q,body,status){
  return op;
 }
 test('goddess chain previews, cancels, clearly rejects missing material and confirms a non-consuming submission',async()=>{
- for(const q of [104,105])for(const [action,held,status] of [['accept',false,'confirmed'],['submit',false,'rejected'],['submit',true,'confirmed']]){
+ for(const q of [104,105,106])for(const [action,held,status] of [['accept',false,'confirmed'],['submit',false,'rejected'],['submit',true,'confirmed']]){
   const x=setup(goddessState(q,action,held)),before=copy(x.ui.world.inventory);
   assert.equal(x.preview(),true);const details=x.node('details').textContent;
-  assert.match(details,q===104?/女神的祝福第1阶段.*祝福项链/:/女神的祝福第2阶段.*女神的腰带/);
+  assert.match(details,{104:/女神的祝福第1阶段.*祝福项链/,105:/女神的祝福第2阶段.*女神的腰带/,106:/女神的祝福第3阶段.*精灵的戒指/}[q]);
   assert.match(details,/1000 GP/);if(held)assert.match(details,/保留物品/);
   x.ui.cancel();await x.ui.confirm();assert.equal(x.calls.length,0);
   x.preview();const pending=x.ui.confirm(),r=x.calls[0],op=blessingOp(q,r.body,status);
@@ -338,8 +339,23 @@ test('goddess progress follows the bag and server log only',()=>{
  x.ui.world.quests['105']=1;x.ui.paint();
  assert.match(x.node('status').textContent,/女神的腰带 × 0.*绿蔬/);
  x.ui.world.quests['105']=2;x.ui.paint();
- assert.match(x.node('status').textContent,/前两个阶段已完成/);
+ assert.match(x.node('status').textContent,/前两个阶段已完成.*第3阶段.*洛维德（134，121）/);
+ x.ui.world.quests['106']=1;x.ui.world.drops={1:{item:180,count:1}};x.ui.paint();
+ assert.match(x.node('status').textContent,/精灵的戒指 × 0.*飞天龙或红眼蓝鲸/);
+ x.ui.world.inventory.pocket['4']=item(4,180);x.ui.paint();
+ assert.match(x.node('status').textContent,/精灵的戒指 × 1.*洛维德（134，121）.*物品保留/);
+ x.ui.world.quests['106']=2;x.ui.paint();
+ assert.match(x.node('status').textContent,/前三个阶段已完成.*保留三件圣物.*属性点奖励未启用/);
  assert.equal(x.calls.length,0);
+});
+test('third-stage preview requires both prior stages and cannot act on the final relic trade',async()=>{
+ for(const patch of [q=>delete q['104'],q=>q['105']=1,q=>q['107']=1]){
+  const s=goddessState(106);patch(s.world.quests);patch(s.quest_action.candidate.expected.quests);
+  const x=setup(s);assert.equal(x.preview(),false);await x.ui.confirm();assert.equal(x.calls.length,0);
+ }
+ const s=goddessState(106,'submit',true);
+ s.npc_session.dialog.resource=s.world.entities['5:7'].resource=s.quest_action.candidate.expected_resource=296;
+ const x=setup(s);assert.equal(x.preview(),false);await x.ui.confirm();assert.equal(x.calls.length,0);
 });
 test('goddess stage, role and item binding block mismatched requests and false confirmations',async()=>{
  for(const patch of [s=>s.world.quests['104']=1,s=>s.quest_action.candidate.expected.quests['104']=1,

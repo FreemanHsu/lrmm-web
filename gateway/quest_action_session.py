@@ -168,7 +168,10 @@ class QuestActionSession(SkillLearningSession):
                 if previous['character'] != character or not old['write_started'] or old['status'] == 'rejected':
                     continue
                 same = old['quest'] == spec['quest']
-                prerequisite = (spec['quest'], old['quest']) in ((105, 104), (139, 138))
+                prerequisite = (104 <= old['quest'] < spec['quest'] <= 106
+                                or (spec['quest'], old['quest']) == (139, 138))
+                if 104 <= spec['quest'] < old['quest'] <= 106:
+                    raise ValueError('女神的祝福任务记录倒退，请先核对当前任务')
                 if spec['quest'] == 138 and old['quest'] == 139:
                     raise ValueError('勇士工会任务记录倒退，请先核对当前任务')
                 if ((same and old['action'] == action)
