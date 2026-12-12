@@ -68,6 +68,14 @@ let cases=0;async function test(name,fn){await fn();cases++;console.log('PASS '+
  await test('ordinary pet and owner each confirm original targets before replan',async()=>{
   const x=fixture(true),run=x.run(),post=x.post;x.bump();await x.wake();x.bump();x.http(post);x.ack(post);await x.wake();assert.equal(x.sends,2);assert.equal(x.plans,2);await x.stop(run);
  });
+ await test('a recovery-only roster update permits replan but cannot acknowledge a move',async()=>{
+  const x=fixture(true),run=x.run(),post=x.post;
+  x.live.recoverySince=1;x.live.ownerRevision=x.world.pet_roster_revision=3;
+  await x.wake();assert.equal(x.sends,1);
+  x.http(post);x.ack(post);await x.wake();assert.equal(x.sends,2);
+  x.live.recoverySince=4;x.live.ownerRevision=x.world.pet_roster_revision=4;
+  const failed=assert.rejects(run,/队伍/);await x.wake();await failed;assert.equal(x.sends,2);
+ });
  await test('new collision exit wall prevents next segment after proved completion',async()=>{
   const x=fixture(),run=x.run(),failed=assert.rejects(run,/暂无安全下一段/),post=x.post,next=x.bump();
   const dv=new DataView(next.metadata.buffer);for(let y=0;y<256;y++)dv.setUint16(2*(110*256+y),101,true);

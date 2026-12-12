@@ -676,8 +676,10 @@ function dailyRouteGuard(){
  const slots=JSON.stringify(live.slots),members=[sim.player,...sim.pets].map(actor=>({actor,slot:actor.serverSlot,generation:actor.generation,
   pet:actor.serverSlot?JSON.stringify([live.ownerPets?.['0:'+(actor.serverSlot-1)]?.generation,live.ownerPets?.['0:'+(actor.serverSlot-1)]?.variant,live.ownerPets?.['0:'+(actor.serverSlot-1)]?.resource]):null}));
  return boundary=>{
+  const recovered=live.ownerRevision>ownerRevision&&live.ownerRevision===world.pet_roster_revision&&
+   Number.isSafeInteger(live.recoverySince)&&live.recoverySince<=ownerRevision;
   if(!dailyIdle(!boundary)||!live.ready||liveWorld!==world||live.epoch!==epoch||live.generation!==generation||sim!==simulation||nav!==navigation||data!==mapData||
-     world?.player!==player||JSON.stringify([player?.entity_id,player?.type,player?.name])!==identity||live.ownerRevision!==ownerRevision||JSON.stringify(live.slots)!==slots||
+     world?.player!==player||JSON.stringify([player?.entity_id,player?.type,player?.name])!==identity||(!recovered&&live.ownerRevision!==ownerRevision)||JSON.stringify(live.slots)!==slots||
      members.length!==sim.pets.length+1||members.some(m=>![sim.player,...sim.pets].includes(m.actor)||m.actor.serverSlot!==m.slot||m.actor.generation!==m.generation||
       m.slot&&JSON.stringify([live.ownerPets?.['0:'+(m.slot-1)]?.generation,live.ownerPets?.['0:'+(m.slot-1)]?.variant,live.ownerPets?.['0:'+(m.slot-1)]?.resource])!==m.pet))return false;
   const next=live.collision?.current,p=next?.projection;

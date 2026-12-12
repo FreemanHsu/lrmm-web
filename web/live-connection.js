@@ -32,6 +32,33 @@ function ownerRoster(pets,motion){
  }
  if(active.size)ownerError();
 }
+// 0xBD also advances the roster revision while pets regain HP/MP on a walk.
+// Preserve a route only across consecutive single-stat increases. This is
+// independent of movement acknowledgements and never changes asset guards.
+function petRecovery(before,e){
+ if(e.opcode!==0xbd||e.actors_added.length||e.actors_removed.length||e.pending_cancelled_slots.length||
+    Object.keys(before).length!==Object.keys(e.pets).length)return false;
+ let changed=false;
+ for(const [key,p] of Object.entries(e.pets)){
+  const old=before[key];
+  if(!old)return false;
+  if(old.projection_revision===p.projection_revision){
+   if(JSON.stringify(old)!==JSON.stringify(p))return false;
+   continue;
+  }
+  if(changed||p.storage!==0||p.variant!==0||p.provenance!=='stat_delta'||p.stats_current!==true||
+     !integer(old.projection_revision,0)||p.projection_revision!==old.projection_revision+1||
+     ![p,old].every(r=>Array.isArray(r.stats)&&r.stats.length===14&&r.stats.every(n=>integer(n,0,65535))&&
+      r.hp===r.stats[10]&&r.hp>0&&r.hp<=r.stats[12]&&r.stats[11]<=r.stats[13]))return false;
+  const index=p.hp>old.hp?10:11;
+  if(p.stats[index]<=old.stats[index])return false;
+  const stats=old.stats.slice();stats[index]=p.stats[index];
+  const expected={...old,stats,hp:stats[10],provenance:'stat_delta',projection_revision:p.projection_revision};
+  if(JSON.stringify(expected)!==JSON.stringify(p))return false;
+  changed=true;
+ }
+ return changed;
+}
 class LiveConnection {
  constructor(onState,onUpdate,onStatus,onEvent=()=>{}){Object.assign(this,{onState,onUpdate,onStatus,onEvent,source:null,ready:false,metrics:[],lastId:0,generation:0,offset:0,pending:new Set(),received:[],motion:new Map(),ownerRevision:null,ownerPets:{},epoch:0,slots:[],queue:Promise.resolve()});this.collision=root.MapCollision&&root.MAP_WORLDS?new root.MapCollision.Store(root.MAP_WORLDS):null;this.movementStorageAvailable=true;this.movementUncertain=this.readMovementPending()}
  movementRecoveryMessage(){return '移动结果待核对，同会话同步不会解除；请正常退出并重新登录。'+(this.movementStorageAvailable?'':'当前页面无法保存待核对标记，刷新前请先正常退出。')}
@@ -123,7 +150,7 @@ class LiveConnection {
   }
   if(this.collisionCheck(()=>this.collision?.snapshot(state))===false)return;
   this.entryGeneration=state.entry_generation;this.mode=state.mode||'legacy';this.epoch=state.epoch||0;this.ready=false;this.pending.clear();this.metrics=state.metrics;this.received=[];
-  this.ownerRevision=ownerRevision;this.ownerPets=ownerPets;
+  this.ownerRevision=ownerRevision;this.ownerPets=ownerPets;this.recoverySince=ownerRevision;
   this.slots=latest.map(u=>u.slot).sort((a,b)=>a-b);
   this.targets=new Map(latest.map(u=>[u.slot,u.target]));
   this.motion=new Map(latest.map(u=>[u.slot,u]));
@@ -219,6 +246,7 @@ class LiveConnection {
    const pets=copy(e.pets);
    for(const slot of added)motion.set(slot,copy(motion.get(slot)));
    this.motion=motion;this.targets=new Map([...motion].map(([slot,actor])=>[slot,actor.target]));
+   if(e.revision!==this.ownerRevision+1||!petRecovery(this.ownerPets,e))this.recoverySince=e.revision;
    this.slots=[...motion.keys()].sort((a,b)=>a-b);this.ownerRevision=e.revision;this.ownerPets=pets;
    // Local waits can precede POST delivery or differ from the server's pending
    // set. Every retired actor cancels its local wait, without acknowledging it.

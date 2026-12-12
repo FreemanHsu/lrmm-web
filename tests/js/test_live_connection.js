@@ -57,6 +57,24 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-
  const row=(storage,slot,generation)=>({storage,slot,generation,variant:0,stats:[1,2],origin:{slot},hp:42});
  const actor=(slot,generation,motion_revision=0)=>({slot,generation,motion_revision,cell:[10,10],target:[10,10],budget:5});
  const ownerState=()=>({...state,epoch:10,world:{...state.world,pet_roster_revision:1,pets:{'0:2':row(0,2,7),'1:4':row(1,4,8)}},latest:[{slot:0,generation:0,target:[10,10]},actor(3,7)]});
+ for(const change of ['hp','mp','loss','cap','origin','other','gap','packet','double']){
+  const live=new window.LiveConnection(()=>{},()=>{},()=>{},()=>{}),s=ownerState();
+  Object.assign(s.world.pets['0:2'],{projection_revision:3,stats_current:true,provenance:'packet',
+   stats:[1,2,3,4,5,6,7,8,9,10,42,10,48,12]});
+  await live.sync(s,live.generation);
+  const pets=structuredClone(live.ownerPets),r=pets['0:2'];
+  r.projection_revision++;r.provenance='stat_delta';
+  if(change==='mp'||change==='double')r.stats[11]++;
+  if(change!=='mp')r.hp=r.stats[10]+=change==='loss'?-1:1;
+  if(change==='cap')r.stats[12]++;
+  if(change==='other')pets['1:4'].hp++;
+  if(change==='origin')r.origin.slot++;
+  const event={type:'owner_pets',opcode:change==='packet'?0xbc:0xbd,id:live.lastId+1,epoch:10,
+   revision:change==='gap'?3:2,pets,actors_added:[],actors_removed:[],pending_cancelled_slots:[]};
+  await live.event(event);
+  assert.equal(live.ownerRevision,event.revision);
+  assert.equal(live.recoverySince,['hp','mp'].includes(change)?1:event.revision,change);
+ }
  let ownerUpdates=[],ownerEvents=[],callbackState;
  const owner=new window.LiveConnection(()=>{},e=>ownerUpdates.push(e),()=>{},e=>{
   ownerEvents.push(e);
