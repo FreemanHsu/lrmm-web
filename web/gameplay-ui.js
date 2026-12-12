@@ -2,7 +2,7 @@
 'use strict';
 class GameplayUI {
  constructor(view,ctx){
-  this.v=view;this.ctx=ctx;this.selected=null;this.selectedDrop=null;this.generation=0;this.busy=false;this.hits=[];this.attacks=new Map();this.log=[];this.fighting=new Set();this.observedActors=new Set();this.images={};this.world=null;this.inventorySelection=null;this.inventoryDestination=null;
+  this.v=view;this.ctx=ctx;this.selected=null;this.selectedDrop=null;this.generation=0;this.busy=false;this.hits=[];this.attacks=new Map();this.log=[];this.fighting=new Set();this.observedActors=new Set();this.world=null;this.inventorySelection=null;this.inventoryDestination=null;
   this.attackFlight=null;this.attackStorageAvailable=true;this.attackUncertain=this.readAttackPending();
   this.localPickupRequest=null;
   this.dropHint=null;this.ownerHitDue=null;
@@ -10,7 +10,7 @@ class GameplayUI {
   this.installConsumableDelayLifecycle();
   this.actorAssets={...GAMEPLAY_ASSETS,...window.NPC_ASSETS};
   this.markedNpcAssets=window.NPC_MARKED_ASSETS||{};
-  for(const [id,a]of Object.entries(this.actorAssets)){const im=new Image();im.src=a.atlas;this.images[id]=im}
+  this.createActorImages();
   this.icons=new Image();this.icons.src='gameplay/items.png';
   this.petIconNodes=[];this.selectedPet=null;
   this.skillPanel=window.SkillPanel?new window.SkillPanel({onSelectionChange:()=>this.paint(),onCast:()=>this.selfHeal(),onClose:()=>{window.skillAllocationUI?.cancel();window.selfEvasionUI?.cancel();window.petHealUI?.cancel();window.ownerCleanseUI?.cancel();window.ownerSnatcherUI?.cancel();window.fireballUI?.cancel();window.monsterStunUI?.cancel();window.areaStunUI?.cancel();window.areaHealUI?.cancel();window.areaDamageUI?.cancel()}}):null;
@@ -172,6 +172,22 @@ class GameplayUI {
    if(!this.attackUncertain)this.clearAttackPending(epoch);return result;
   }catch(error){if(error.serverRejected)this.clearAttackPending(epoch);throw error}
  }
+ // Keep the existing images[key] renderer interface. Reading metadata and
+ // enumerating keys must not download every monster and NPC in the world.
+ createActorImages(){
+  const cache=this.actorImages=new Map();
+  this.images=Object.create(null);
+  for(const [key,pack] of Object.entries(this.actorAssets)){
+   Object.defineProperty(this.images,key,{enumerable:true,get(){
+    if(!cache.has(pack.atlas)){
+     const image=new Image();
+     image.src=pack.atlas;
+     cache.set(pack.atlas,image);
+    }
+    return cache.get(pack.atlas);
+   }});
+  }
+ }
  syncAttack(world){
   const flight=this.attackFlight;
   // Even a settled fetch can precede a delayed gateway write. Only a different
@@ -181,6 +197,7 @@ class GameplayUI {
   if(world&&this.attackUncertain&&this.attackUncertain.epoch!==this.v.live.epoch){this.clearAttackPending(this.attackUncertain.epoch);this.attackUncertain=null}
  }
  sync(world){
+  if(!world||this.world?.map!==world.map)this.actorImages?.clear();
   this.bindDropHint(world);this.ownerHitDue=null;this.selectedDropContext=null;this.sceneSelection=null;
   this.lastCounterattack=null;this.petSignature=null;this.selectedIdentity=null;this.activeIdentity=null;this.targetReplaced=false;this.localPickupRequest=null;this.syncAttack(world);this.forestSuspended=false;this.forestGeneration++;this.forestLayer?.clear();this.resetConsumableDelay();this.selectedPet=null;this.inventorySelection=null;this.inventoryDestination=null;this.generation++;this.world=world;this.receiveConsumableDelay(world?.consumable_delay_state);this.selected=null;this.selectedDrop=null;this.selectedDropSnapshot=null;this.busy=false;this.attacks.clear();this.fighting.clear();this.observedActors?.clear();this.hits=[];this.log=[];this.paint();this.note(world?'角色已入图。附近怪物和地面物品可能稍后出现，请重新选择成员与目标。':'角色、背包和宠物状态待同步；请查看连接提示。');this.inventoryNote(world?'背包已从服务器同步。点击物品，再选择一个空槽。':'背包等待同步，数量尚未确认；不会重发操作。');const history=world?.inventory_previous,previous=history?.operation;if(history?.prior_session===true&&Number.isSafeInteger(history.original_epoch)&&history.original_epoch<this.v.live.epoch&&previous?.kind==='pickup_item'){const status={pending:'等待确认',confirmed:'已确认',rejected:'已拒绝',conflict:'结果冲突',unconfirmed:'确认不完整'}[previous.status]||'结果待核对';const message=`上次普通拾取记录：${status}，${previous.recovery_required?'后续消息与原结果矛盾，请核对恢复后的背包；':''}仅供核对；新快照不会补记旧请求成功。`;this.note(message);this.inventoryNote(message)}if(history?.prior_session===true&&Number.isSafeInteger(history.original_epoch)&&history.original_epoch<this.v.live.epoch&&previous?.kind==='use_stat'){this.inventoryNote(`上次${previous.stat==='mp'?'MP':'HP'}物品使用未完整确认；当前背包和属性已重新同步，请核对后重新选择，不会自动重发。`)}if(['pickup_item','pickup_core'].includes(world?.inventory_operation?.kind)&&!world.inventory_operation.prior_session)this.event({type:'inventory_operation',epoch:this.v.live.epoch,operation:world.inventory_operation});if(this.attackUncertain)this.note(this.attackRecoveryMessage())}
  clear(){this.sync(null);this.note('连接变化，已清除旧目标与操作；等待入图。')}

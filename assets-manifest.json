@@ -146,12 +146,12 @@
       "sha256": "ad0695665853abcda990e53a7f52b0a0a206cb93c469af0d0b60569a73143108"
     },
     "gameplay-assets-validation.json": {
-      "bytes": 48095,
-      "sha256": "d7c69fd109f5b2c66afeafc592c7641867de918c14b24c1e048fa4cabcc6cf08"
+      "bytes": 65257,
+      "sha256": "7e5be376b1eb54017868de0c7234d462d745878a39ff3fbeaa29ee1bdd8a4755"
     },
     "gameplay-assets.js": {
-      "bytes": 1710400,
-      "sha256": "de0f7c2b184cfcc50fc68c895ae675f9d3922e9e22062421e262cea04d815e8b"
+      "bytes": 2073425,
+      "sha256": "44ac6482f3655575a6c57e9200dcf13a3698eaa009283643bd61c83dc920d9a2"
     },
     "gameplay/1.png": {
       "bytes": 311306,
@@ -1252,6 +1252,62 @@
     "npc/60.png": {
       "bytes": 13914,
       "sha256": "cd20a2ee45800b0f56ff2136801c0775233b1efd8a43634316c206fcab197875"
+    },
+    "gameplay/214.png": {
+      "bytes": 279093,
+      "sha256": "b7ec80bff64516415579af0fcf189fd309b3a07ac188c2afb301c08d6c44f265"
+    },
+    "gameplay/262.png": {
+      "bytes": 629473,
+      "sha256": "a08a756978dd17eaee66a57f02f246a0330e0de9364e51475d9186e50a8953fd"
+    },
+    "gameplay/65.png": {
+      "bytes": 399056,
+      "sha256": "f5e1f589e869833b5905f586e604456bf58b704f2253f53f4bdad9b6f0fb236c"
+    },
+    "gameplay/69.png": {
+      "bytes": 408476,
+      "sha256": "be235f4dad259868539c454e070028a2452c7f88e238a576b18295f77ba37698"
+    },
+    "gameplay/129.png": {
+      "bytes": 355630,
+      "sha256": "b79b1e8279eb9619d95ac2875a9bdbd4853ff83fe545b793e2b9355a823b783b"
+    },
+    "gameplay/165.png": {
+      "bytes": 272648,
+      "sha256": "30025ff224e36da4c24e595852e25bf6cc3f5555734b569666f19708bfc6a894"
+    },
+    "gameplay/234.png": {
+      "bytes": 652810,
+      "sha256": "0d2780de2feb02cbae49b02608dc62cff42c9ae675f4899fa9706952344ce8ac"
+    },
+    "gameplay/133.png": {
+      "bytes": 349186,
+      "sha256": "4324d0fdb227c596287c589a3a1883e807840bbc48142f8ddaf96f7400eaaeee"
+    },
+    "gameplay/221.png": {
+      "bytes": 328374,
+      "sha256": "ec2e3be8695207d06de2061998d7a42958ec090cd44b3e08b8ea5d845ba1cbf4"
+    },
+    "gameplay/235.png": {
+      "bytes": 577280,
+      "sha256": "944f0104ec472293c3afdb19100adc5870601551a9eeab3cd7d400faad44fcc9"
+    },
+    "gameplay/137.png": {
+      "bytes": 523240,
+      "sha256": "9f753c6aac4245526de2d56ea48139e422ab3adac22669ca00a4ae09cf1309fa"
+    },
+    "gameplay/229.png": {
+      "bytes": 693986,
+      "sha256": "8cb7bb940cc01b140e3be4dbbbc8b81bffd058b743e1ad3897463d51cf695fa4"
+    },
+    "gameplay/222.png": {
+      "bytes": 415309,
+      "sha256": "cd5e1f90b2e17831d92f9d98859f76874fb95649fa84ec89c08ec1a4500e7721"
+    },
+    "gameplay/237.png": {
+      "bytes": 495273,
+      "sha256": "1efee1f8bfdeb07f931a04807ed583277ef6e1993c1ee96cc7629d8d3af2a720"
     }
   },
   "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate. T956 adds fixed owner9lv1 dual ef090/091, type0 action3 and WAV97; target action2/species audio and Windows parity remain partial. T958 adds owner10lv1 ef060 plus local cosmetic CRT-mod3 ef061/062/063 and two WAV98 creation requests; original RNG seed sequence and Windows mixer remain unverified."

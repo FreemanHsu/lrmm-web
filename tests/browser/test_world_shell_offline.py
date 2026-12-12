@@ -310,7 +310,13 @@ def main():
             page.on('pageerror', lambda error:results['errors'].append(str(error)))
             page.goto(ORIGIN + '/index.html', wait_until='networkidle')
             page.wait_for_function('!!window.worldPreview && !!window.gameplay')
+            if not args.baseline:
+                assert page.evaluate('gameplay.actorImages.size') == 0
             check(page, results, args.baseline)
+            if not args.baseline:
+                count, total = page.evaluate('[gameplay.actorImages.size,Object.keys(gameplay.actorAssets).length]')
+                assert 0 < count < total and page.evaluate('gameplay.images[197].naturalWidth > 0')
+                results['actor_atlases'] = dict(before_entry=0, loaded=count, available=total)
             results['forbidden'] = page.evaluate('__offlineForbidden')
             assert not results['errors'] and not results['blocked'] and not results['forbidden'], results
             browser.close()

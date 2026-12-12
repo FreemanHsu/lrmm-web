@@ -80,3 +80,23 @@ for(const duplicateSlot of [1,2,3]){
  ui.v.remoteActors.set('0:22',{player:remote});ui.world.entities['0:22']={cell:[4,5]};assert.equal(ui.pos('0:22'),null);
 }
 console.log('Pet actor slots: all 8 subsets / 16 orders, resource/status/combat keys, invalid/duplicate/missing slots, zero-draw fallback and player/remote paths passed');
+
+// Lazy atlas reads must retain one Image per URL, separate NPC and pet keys
+// and let the old map's images go without losing the atlas definitions.
+{
+ const ui=Object.create(context.window.GameplayUI.prototype),requests=[];
+ context.Image=class{set src(v){requests.push(v)}};
+ ui.actorAssets={'29':{atlas:'dragon.png'},'npc:29':{atlas:'merchant.png'},'60':{atlas:'dragon.png'}};
+ ui.createActorImages();
+ assert.equal(Object.keys(ui.images).length,3);
+ assert.equal(ui.images[214],undefined);
+ assert.deepEqual(requests,[]);
+ const first=ui.images[29];
+ assert.equal(first,ui.images[29]);
+ assert.equal(first,ui.images[60]);
+ assert.notEqual(first,ui.images['npc:29']);
+ assert.deepEqual(requests,['dragon.png','merchant.png']);
+ ui.actorImages.clear();
+ assert.notEqual(first,ui.images[29]);
+ assert.deepEqual(requests,['dragon.png','merchant.png','dragon.png']);
+}

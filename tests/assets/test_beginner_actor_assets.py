@@ -59,7 +59,7 @@ class BeginnerActorAssetsTests(unittest.TestCase):
         partners = {r[k] for r in recipes for k in ('main','sub')} - existing
         self.assertEqual(builder.SYNTHESIS_PARTNER_ACTORS, (21,29,77,101,195,213,249,258,272))
         self.assertEqual(set(builder.SYNTHESIS_PARTNER_ACTORS), partners)
-        self.assertEqual(len(builder.DEFAULT_ACTORS), 54)
+        self.assertEqual(len(builder.DEFAULT_ACTORS), 68)
         for key, name in evidence['actors'].items():
             self.assertEqual(self.packs[key]['source'], name)
             self.assertEqual(self.report['actor_coverage'][key], evidence['actor_coverage'][key])
