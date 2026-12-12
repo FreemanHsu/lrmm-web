@@ -236,7 +236,12 @@ def scenarios(page, out, report, api):
     assert after['inventory']['pocket']['14']['option'] == 7 and after['inventory']['pocket']['14']['count'] == 1
     assert after['inventory']['pocket']['16'] == before['inventory']['pocket']['16']
     assert '服务器已确认领取任务2' in page.locator('#quest-action-status').inner_text()
+    assert page.locator('#quest-journal [aria-pressed=true]').get_attribute('data-quest') == '2'
+    assert page.locator('#quest-journal img').get_attribute('src') == 'quest-journal/2.png'
     capture('03-all-three85-confirmed-exact-assets.png')
+    page.locator('#quest-journal [data-quest="1"]').click()
+    page.evaluate('questActionUI.paint()')
+    assert page.locator('#quest-journal [aria-pressed=true]').get_attribute('data-quest') == '1'
     done('one accept POST; 42+A7+two85 pending; final85 confirms exact first-slot consumption; other assets unchanged')
 
     open_menu('submit')

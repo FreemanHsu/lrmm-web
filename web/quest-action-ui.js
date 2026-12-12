@@ -389,7 +389,7 @@ class QuestActionUI {
   root.paintQuestRoutes?.(this.objectives(),this.busy);
   const synced=this.v.live.ready&&this.bound()&&!this.invalid&&
    this.world.quests_snapshot_complete===true&&quests(this.world.quests);
-  root.paintQuestJournal?.(synced?this.world:null,this.busy);
+  root.paintQuestJournal?.(synced?this.world:null,this.busy,this.operation);
   this.handoff?.paint();this.guidance?.paint();
  }
 

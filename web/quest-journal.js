@@ -19,7 +19,7 @@
  }
  function mount(panel){
   const list=panel.querySelector('.journal-list'),sheet=panel.querySelector('figure');
-  let selected=null,session=null,signature=null;
+  let selected=null,session=null,signature=null,shownReceipt=null;
   function choose(row){
    selected=row.id;
    for(const node of list.children)node.setAttribute('aria-pressed',String(node.dataset.quest===selected));
@@ -36,13 +36,18 @@
    note.textContent=caption(row.id);
    sheet.replaceChildren(image,note);
   }
-  return (world,busy)=>{
+  return (world,busy,operation)=>{
    const log=world?.quests;
    const next=log?JSON.stringify(log):null;
    const hidden=!!busy||!log||next==='{}';
    if(panel.hidden!==hidden)panel.hidden=hidden;
-   if(session===world&&signature===next)return;
-   if(session!==world)selected=null;
+   if(session!==world){selected=null;shownReceipt=null}
+   // The log can arrive before the complete receipt, or vice versa.
+   // Follow a new acceptance once, then respect manual browsing.
+   if(!busy&&operation?.action==='accept'&&operation.status==='confirmed'&&
+      !operation.prior_session&&operation.request_id!==shownReceipt&&log?.[operation.quest]===1){
+    selected=String(operation.quest);shownReceipt=operation.request_id;
+   }else if(session===world&&signature===next)return;
    session=world;signature=next;
    list.replaceChildren();sheet.replaceChildren();
    const rows=log?entries(log,root.QUEST_CATALOG):[];

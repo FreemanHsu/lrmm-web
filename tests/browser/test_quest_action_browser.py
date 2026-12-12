@@ -185,7 +185,7 @@ def scenarios(page, out, report, api):
         page.evaluate('(name)=>__t568.done(name)', name)
 
     def open_panel(name):
-        if page.locator('#' + name).is_hidden():
+        if not page.locator('#' + name + '[data-front]').count():
             page.locator('[data-panel-target="' + name + '"]').click()
 
     def seed(epoch, action='accept'):
@@ -200,6 +200,7 @@ def scenarios(page, out, report, api):
         check('!npcUI.busy && questActionUI.busy && worldPreview.questActionGate()===""')
 
     def capture(name):
+        open_panel('quest-panel')
         panel = page.locator('#quest-panel')
         panel.scroll_into_view_if_needed()
         assert page.locator('#t568-banner').is_visible()
