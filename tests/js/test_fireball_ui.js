@@ -6,9 +6,9 @@ const stats=(hp=50,mp=140)=>[1,2,3,4,5,6,7,8,9,10,hp,mp,60,200];
 const monster=()=>({kind:4,id:17,key:'4:17',resource:208,entry_generation:7,name:'怪物 <img onerror=x>',hp:40,max_hp:120,status:0,cell:[101,100],target:[101,100]});
 const state=()=>({epoch:3,last_event_id:5,fireball_capability:{skill:8,level:5,target:'monster',mp_cost:65,max_distance:8,cooldown_ms:3500},world:{map:'057',player:{entity_id:22,hp:50,max_hp:60,status:0,stats:stats()},skills_snapshot_complete:true,skills:[{skill:8,level:5}],entities:{'4:17':monster()},combat:{target:null},skill_operation:null}});
 const receipt=(body,status='pending')=>({kind:'fireball',epoch:body.epoch,request_id:body.request_id,skill:8,level:5,target:copy(body.target),expected:{mp:body.expected.mp,cost:65},status,mp_observed:status==='confirmed',success_observed:status==='confirmed',death_observed:false,started_ms:123.5,...(status==='confirmed'?{raw_result:1,damage:30}:status==='rejected'?{raw_result:4}:{})});
-function setup(s=state()){
+function setup(s=state(),timer=()=>1){
  const nodes=new Map(['target','select','confirm','cancel','preview','status'].map(k=>['fireball-'+k,new Element])),calls=[];let count=0,eventId=5,refreshes=0,shared='',chosen=s.world?.entities?.['4:17'];
- const context=vm.createContext({setTimeout:()=>1,window:{},document:{getElementById:id=>{assert.ok(nodes.has(id),'semantic ID '+id);return nodes.get(id)}},crypto:{randomUUID:()=>'fireball-'+(++count)}});
+ const context=vm.createContext({setTimeout:timer,window:{},document:{getElementById:id=>{assert.ok(nodes.has(id),'semantic ID '+id);return nodes.get(id)}},crypto:{randomUUID:()=>'fireball-'+(++count)}});
  vm.runInContext(fs.readFileSync(__dirname+'/../../web/fireball-ui.js','utf8'),context);
  const live={ready:true,epoch:3,generation:1,lastId:5,pending:new Set(),motion:new Map([[0,{slot:0,generation:0,cell:[100,100],target:[100,100],position_valid:true}]])};
  live.post=(path,body)=>new Promise((resolve,reject)=>calls.push({path,body:copy(body),resolve,reject}));live.refresh=()=>{refreshes++;return Promise.resolve()};
@@ -102,6 +102,20 @@ test('removed or reincarnated target keeps old receipt as history without changi
 test('HTTP success or transport loss reads once but never serves as ACK or retries',async()=>{
  for(const success of [true,false]){const x=setup();x.ui.select();const p=x.ui.confirm(),r=x.calls[0];if(success)r.resolve(receipt(r.body,'confirmed'));else r.reject(Error('lost'));
   await p;assert.equal(x.ui.operation,null);assert.equal(x.ui.busy,true);assert.equal(x.refreshes,1);await x.ui.refreshOnce({epoch:3,request_id:r.body.request_id});await x.ui.confirm();assert.equal(x.calls.length,1);assert.equal(x.refreshes,1);
+ }
+});
+test('open stream keeps the support selection for adjacent MP and result events, reads once on a gap',async()=>{
+ for(const mode of ['confirmed','gap','replaced','unknown']){
+  const timers=[],x=setup(state(),fn=>timers.push(fn));x.live.source={readyState:1};
+  x.ui.select();const p=x.ui.confirm(),r=x.calls[0];
+  x.event({...receipt(r.body),mp_observed:true});
+  assert.equal(x.ui.busy,true);assert.equal(x.refreshes,0);assert.equal(timers.length,1);
+  if(mode==='confirmed')x.event(receipt(r.body,'confirmed'));
+  if(mode==='replaced')x.live.generation++;
+  if(mode==='unknown')x.event({...receipt(r.body,'unconfirmed'),raw_result:0});
+  timers.shift()();r.resolve({});await p;
+  assert.equal(x.refreshes,['gap','unknown'].includes(mode)?1:0);
+  assert.equal(x.ui.busy,mode!=='confirmed');assert.equal(x.calls.length,1);
  }
 });
 test('snapshot HP/MP values cannot complete a partial receipt; matching authoritative receipt can',async()=>{

@@ -103,7 +103,7 @@ function mount(game){
   set(confirm,'确认火球术 · '+(profile?.mp_cost??'?')+' MP');
   cast.disabled=!!gate;cancel.hidden=!preview;
   set(cast,'火球术'+(profile?' · Lv.'+profile.level+' · '+profile.mp_cost+' MP':''));
-  set(reason,gate||(preview?'主人 → '+preview.name+' #'+m.id+'，确认后扣除魔力':'主人施放 · 范围 '+profile.max_distance+' 格 · 点击预览'));
+  set(reason,gate||(preview?'主人 → '+preview.name+' #'+m.id+'，可能遭反击，请准备宠物支援':'主人施放 · 范围 '+profile.max_distance+' 格 · 点击预览'));
   const op=f?.operation;
   const feedback=f?.flight?'等待火球术确认，勿重复施放':op?.status==='confirmed'?'上次火球术 · 伤害 '+op.damage:
    op?f.describe(op):f?.previousOperation?'有历史施法记录，请在技能面板核对':'';

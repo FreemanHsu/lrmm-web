@@ -106,7 +106,16 @@ class FireballUI {
  }
  async refreshOnce(token){
   const key=token.epoch+':'+token.request_id,waiting=()=>token.epoch===this.v.live.epoch&&this.flight?.request_id===token.request_id;
-  if(this.refreshed.has(key)||!waiting())return;this.refreshed.add(key);
+  if(this.refreshed.has(key)||!waiting())return;
+  // MP and the outcome arrive in separate events. Reopening the stream
+  // between them resets the player's selection just as a monster counters.
+  const live=this.v.live;
+  if(live.source?.readyState===1&&(!this.operation||this.operation.status==='pending')){
+   const context=this.context();
+   await new Promise(resolve=>setTimeout(resolve,350));
+   if(!this.current(context)||!waiting()||this.refreshed.has(key))return;
+  }
+  this.refreshed.add(key);
   let c=this.context();try{const read=this.v.live.refresh();c=this.context();await read}catch{if(this.current(c)&&waiting()){this.note='同步未完成，请使用“同步当前连接”核对；不要重复施放。';this.paint()}}
  }
  async confirm(){
