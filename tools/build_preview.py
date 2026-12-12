@@ -15,7 +15,9 @@ if __name__ == '__main__':
     from build_supported_effects import build as build_effects
     build_effects()
     from build_core_icons import build_core_icons
-    from decode import CLIENT, OUT
+    from decode import CLIENT, OUT, PROJECT
+    from build_panel_icons import build as build_panel_icons, install as install_panel_icons
+    install_panel_icons(PROJECT, build_panel_icons(CLIENT), check=False)
     build_core_icons(CLIENT, OUT/'core-icons')
     from build_npc_assets import build_npc_assets
     build_npc_assets(CLIENT, OUT)
@@ -64,7 +66,6 @@ if __name__ == '__main__':
     stage()
     # Calibrated replay data is a stable, reviewed fixture, not a required Windows capture.
     import json
-    from decode import PROJECT,OUT
     replay=(PROJECT/'tests/fixtures/runtime-calibration.json').read_text()
     (OUT/'runtime-calibration.json').write_text(replay)
     (OUT/'runtime-calibration.js').write_text('window.RUNTIME_CALIBRATION='+replay+';\n')
