@@ -141,6 +141,16 @@
       "status": "passed",
       "sha256": "266d192ee63794b02a753c3e2be87a6920cd2054dd8e61b81e847384dad5e703",
       "checks": 17
+    },
+    "t1801-scenes-05": {
+      "status": "passed",
+      "sha256": "642bed40d43c89fdf39838748b9a53b5a3c3bc2e994eb1e84189ce1411aebeb2",
+      "checks": 18
+    },
+    "t1492-bgm-browser-entry01": {
+      "status": "passed",
+      "sha256": "4e1dd2f507ef2a3f15d91ebcc3f2c219abe380c95b195407d5c08e074569c6d8",
+      "checks": 36
     }
   }
 }

@@ -11,6 +11,20 @@ def verify(page,out,report):
   assert page.evaluate(js),label;report['checks'].append(label)
  page.wait_for_function('!!window.mapBGMUI')
  check('!mapBGMUI.enabled && mapBGMUI.volume===65 && !mapBGMUI.record','normal independent music defaults off')
+ page.locator('#bgm-enabled').check()
+ page.wait_for_function('mapBGMUI.mode==="playing" && mapBGMUI.record.audio.currentTime>.1')
+ check("mapBGMUI.record.audio.getAttribute('src')==='map-bgm/6.mp3'",'server screen starts the pinned selection track after opt-in')
+ page.evaluate("""async()=>{
+  const l=worldPreview.live;window.serverAudio=mapBGMUI.record.audio;
+  for(const phase of ['login','characters','selecting'])await l.event({type:'phase',phase,id:l.lastId+1,epoch:l.epoch});
+ }""")
+ page.wait_for_function('mapBGMUI.mode==="playing" && mapBGMUI.record.audio.currentTime>.1')
+ check("serverAudio.paused && !serverAudio.getAttribute('src') && mapBGMUI.record.audio.getAttribute('src')==='map-bgm/0.mp3'",'character track zero replaces the server track and advances')
+ page.evaluate("""async()=>{
+  const l=worldPreview.live;window.characterAudio=mapBGMUI.record.audio;
+  await l.event({type:'phase',phase:'entering',epoch:l.epoch,id:l.lastId+1});
+ }""")
+ check("characterAudio.paused && !characterAudio.getAttribute('src') && !mapBGMUI.record",'waiting for world releases the previous track')
  seed=next(x['state']for x in json.loads(gzip.decompress((ROOT/HISTORY).read_bytes()))['steps']if x['step']=='fresh_entry');seed=json.loads(json.dumps(seed));seed['world']['player']['name']='OFFLINE MUSIC'
  page.evaluate(SYNC,seed)
  page.locator('[data-panel-target="system-panel"]').click()
@@ -37,6 +51,12 @@ def verify(page,out,report):
  check('mapBGMUI.context===null && mapBGMUI.record===null && __secondMusic.paused && !__secondMusic.getAttribute("src")','normal map loading releases old audio immediately')
  other=json.loads(json.dumps(seed));other['epoch']+=1;other['entry_generation']+=1;other['map']=other['world']['map']='111';other['world']['owner_motion_eligibility'].update(epoch=other['epoch'],entry_generation=other['entry_generation'])
  page.evaluate(SYNC,other)
+ page.wait_for_function('mapBGMUI.mode==="playing" && mapBGMUI.record.audio.currentTime>.1')
+ check("mapBGMUI.record.audio.getAttribute('src')==='map-bgm/8.mp3'",'111 snowy map advances in actual media')
+ page.evaluate("""s=>{
+  const x=structuredClone(s);x.map=x.world.map='999';
+  mapBGMUI.sync(x,worldPreview.live.generation);
+ }""",other)
  check('mapBGMUI.record===null && document.querySelector("#bgm-replay").disabled','unsupported current map has no substituted track')
  page.evaluate('(s)=>mapBGMUI.sync(s,worldPreview.live.generation)',seed)
  check('mapBGMUI.record===null','late old057 cannot restart music in newer map')
@@ -64,7 +84,7 @@ def verify(page,out,report):
  page.evaluate(SYNC,future)
  page.wait_for_function('mapBGMUI.mode==="playing"')
  current=json.loads(json.dumps(future))
- for map_id,track in [('003',4),('006',4),('014',4),('017',4),('025',4),('002',4),('023',2),('059',3),('063',5)]:
+ for map_id,track in [('003',4),('006',4),('014',4),('017',4),('025',4),('002',4),('023',2),('059',3),('063',5),('130',1),('111',8),('112',8),('113',8),('114',8)]:
   current['entry_generation']+=1
   current['map']=current['world']['map']=map_id
   current['world']['entry_generation']=current['entry_generation']
@@ -77,7 +97,7 @@ def verify(page,out,report):
     return a.readyState>=2&&a.getAttribute('src')===src&&Math.abs(a.volume-.2)<1e-9&&!a.loop&&
       (a===__lastAudio ? a.currentTime>=__lastTime : __lastAudio.paused&&!__lastAudio.getAttribute('src'));
   }""",track)
-  assert page.evaluate('mapBGMUI.record.audio===__lastAudio')==(track==4 and map_id!='003')
+  assert page.evaluate('mapBGMUI.record.audio===__lastAudio')==((track==4 and map_id!='003') or map_id in ('112','113','114'))
   report['checks'].append(f'{map_id} → original {track}.mp3 advances; previous track released or same session continues')
  page.locator('#bgm-enabled').uncheck()
  check('mapBGMUI.record===null && localStorage.getItem("lrmm.bgm.enabled")==="false"','normal toggle-off releases audio and persists only own setting')

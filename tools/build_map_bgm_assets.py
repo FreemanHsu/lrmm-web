@@ -16,16 +16,22 @@ sys.dont_write_bytecode = True
 ROOT = next(p for p in Path(__file__).resolve().parents
             if (p / 'gateway/protocol.py').is_file()
             and (p / 'tools/research_inventory.py').is_file())
-PROFILE = 'original1707-route-bgm-v2'
+PROFILE = 'original1707-route-bgm-v3'
 # Only these exact rows are exported. The executable and complete map table
 # checks below also apply to maps which share a music number.
 MAPS = {'002': 4, '003': 4, '006': 4, '014': 4, '017': 4, '023': 2,
-        '025': 4, '057': 101, '059': 3, '063': 5}
-TRACKS = sorted(set(MAPS.values()))
+        '025': 4, '057': 101, '059': 3, '063': 5,
+        '111': 8, '112': 8, '113': 8, '114': 8, '130': 1}
+ENTRY = {'server': 6, 'characters': 0}
+TRACKS = sorted(set(MAPS.values()) | set(ENTRY.values()))
 EVIDENCE_SHA256 = '764e606451aa313dd178252f0249e829e893cd5d77f7128dccd40c38b8db6482'
 PINS = {
     'MixMaster.exe': '666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a',
     'data/script/map.sct': '2b120932f2d623a2e87e5df7ab197e6abb9e707e53dcb85e2540e7e1ed3e2e87',
+    'data/bgm/0.mp3': '94a2a1f7993f1ae6c019ff902bed0873810dfd8ca539bc9b88719024159ee1df',
+    'data/bgm/1.mp3': 'ccd71c8940142602993652ac9d97693da169071d2d19bb45d431d746d03aa7fc',
+    'data/bgm/6.mp3': '85483ce5c917e89f48ecd7090f4ec20079432375698b713d6c53b6c190a7fc62',
+    'data/bgm/8.mp3': 'a851835fd4ac26eef38514e150ea1a6d7150e08fc8c527adee521df63ed5d52a',
     'data/bgm/2.mp3': '522a20204713ce5326aa2465175437daf4d71cd010c18b1a82f454e22d1f1749',
     'data/bgm/3.mp3': '8da73cf2ca6264c9bb831b916eba874b609c6e9d76bb9730498bd7aeae28b076',
     'data/bgm/4.mp3': '33a917c7100ef94c847bcff115f1549822a230229d4b53f932d736fe2716d7eb',
@@ -33,6 +39,10 @@ PINS = {
     'data/bgm/101.mp3': '85483ce5c917e89f48ecd7090f4ec20079432375698b713d6c53b6c190a7fc62',
 }
 SIZES = {'MixMaster.exe': 1306624, 'data/script/map.sct': 6238,
+         'data/bgm/0.mp3': 2944521,
+         'data/bgm/1.mp3': 4194219,
+         'data/bgm/6.mp3': 1281779,
+         'data/bgm/8.mp3': 3683264,
          'data/bgm/2.mp3': 4102268, 'data/bgm/3.mp3': 3722970,
          'data/bgm/4.mp3': 2934488, 'data/bgm/5.mp3': 3843133,
          'data/bgm/101.mp3': 1281779}
@@ -43,6 +53,8 @@ DEPENDENCY_PINS = {
 }
 # Exact bounded EXE windows frozen in T1480; not a configurable map mapping.
 WINDOWS = {
+    'server_music': (0x497683, 0x4976b5, '4b3fd7dbca34b49740e7bc1ae532377bfaf891436f1bc00644eeba714a008458'),
+    'character_music': (0x494fa0, 0x494fd0, '3a63516f416b5cf9249e663df73dec5f44fdde29dbbcefd21bdc4e42ad2eef54'),
     'map_sct_open_decode': (0x425460, 0x425547, '86330d2e781e5ffcb42556a1b67f61882e823e4925aca4dba7ed07429e2b3008'),
     'map_columns_loader': (0x4255a0, 0x42566e, '8ab49a807f1b9cb646e36a3c21e0ee749926fde6c08cce2ec3d8f15c53d73507'),
     'current_map_to_loader': (0x480734, 0x480743, '9a7ffc7421b64b21775b679d11a05e8d13d82e55850de71cacae2f995b0cdbe6'),
@@ -55,7 +67,7 @@ LIMITS = (
     'Original Miles loop_count argument is 999; exact exhaustion/counting semantics are not verified and no browser repeat policy is selected.',
     'Gapless playback, encoder padding and browser audio timing are not verified.',
     'Windows playback, output latency and listening comparison are not verified.',
-    'Only the ten explicitly checked map rows are exported. No fallback track.',
+    'Only the checked maps and two entry screens are supported. No substitute music.',
 )
 
 
@@ -96,6 +108,9 @@ def build_pack(client_root):
     require(virtual_read(exe, 0x51c01c, 22) == b'.\\Data\\script\\map.sct\0', 'Original map table path')
     require(virtual_read(exe, 0x51c16c, 18) == b'.\\Data\\BGM\\%d.mp3\0', 'Original music path')
     require(virtual_read(exe, 0x4542cc, 5) == bytes.fromhex('68e7030000'), 'Original loop999 argument')
+    for screen, address in [('server', 0x51d694), ('characters', 0x51d658)]:
+        path = ('.\\Data\\BGM\\%d.mp3\0' % ENTRY[screen]).encode('ascii')
+        require(virtual_read(exe, address, len(path)) == path, 'Entry music path ' + screen)
     rows = [r.split('\t') for r in crypt(blobs['data/script/map.sct'], 123, TABLE[500]).decode('gb18030').splitlines()]
     require(len(rows) == 212 and all(len(r) == 8 for r in rows), 'Complete original map table')
     require([r for r in rows if r[0] == '57'] == [['57', '马吉利塔', '461', '565', '101', '0', '0', '0']], 'Exact unique057 complete row')
@@ -108,7 +123,7 @@ def build_pack(client_root):
         path = 'data/bgm/' + name
         audio[name] = blobs[path]
         tracks[str(track)] = dict(src='map-bgm/' + name, sha256=PINS[path], bytes=SIZES[path])
-    pack = dict(profile_id=PROFILE, maps=dict(MAPS), tracks=tracks,
+    pack = dict(profile_id=PROFILE, maps=dict(MAPS), entry=dict(ENTRY), tracks=tracks,
                 original=dict(volume_max=130, loop_count=999), limits=list(LIMITS))
     return pack, audio
 
@@ -147,7 +162,7 @@ def build(client_root, output_dir):
                     source_sha256=dict(PINS), decoder_sha256=dict(DEPENDENCY_PINS),
                     code_windows={name: dict(start=hex(lo), end_exclusive=hex(hi), sha256=pin)
                                   for name, (lo, hi, pin) in WINDOWS.items()},
-                    maps=pack['maps'], original=pack['original'], limits=pack['limits'],
+                    maps=pack['maps'], entry=pack['entry'], original=pack['original'], limits=pack['limits'],
                     audio_transcoded=False, output_sha256={name: digest(data) for name, data in files.items()})
     files['manifest.json'] = (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
     checked_output(client_root, output_dir)

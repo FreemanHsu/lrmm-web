@@ -1122,12 +1122,12 @@
       "sha256": "85483ce5c917e89f48ecd7090f4ec20079432375698b713d6c53b6c190a7fc62"
     },
     "map-bgm/manifest.json": {
-      "bytes": 3448,
-      "sha256": "dedc868af885e135d18fb729fc39dcb2fac5041b83c9c7f9759a7bbaa47e9dde"
+      "bytes": 4614,
+      "sha256": "b9f91624a78c58f9830fa776339e8c5e4ae10d2de17cdadac94c2ec609569f57"
     },
     "map-bgm/map-bgm-assets.js": {
-      "bytes": 1335,
-      "sha256": "23ddb665707ba4a16dd4fd7ef023780855eb4c57bc3188a2451f2f5cf35fc1cd"
+      "bytes": 1897,
+      "sha256": "903a15ca001917d939786f75fc84b0815f4c5ad7f0f3c6cb313a97e726896d4d"
     },
     "drop-notice/0051.wav": {
       "bytes": 460844,
@@ -1504,6 +1504,22 @@
     "native-hud/window-coin.png": {
       "bytes": 677,
       "sha256": "9330de5a346c6611f367f577ad6f75dae4146a92f4f0baabc81b9d8c6f89ce2b"
+    },
+    "map-bgm/0.mp3": {
+      "bytes": 2944521,
+      "sha256": "94a2a1f7993f1ae6c019ff902bed0873810dfd8ca539bc9b88719024159ee1df"
+    },
+    "map-bgm/1.mp3": {
+      "bytes": 4194219,
+      "sha256": "ccd71c8940142602993652ac9d97693da169071d2d19bb45d431d746d03aa7fc"
+    },
+    "map-bgm/6.mp3": {
+      "bytes": 1281779,
+      "sha256": "85483ce5c917e89f48ecd7090f4ec20079432375698b713d6c53b6c190a7fc62"
+    },
+    "map-bgm/8.mp3": {
+      "bytes": 3683264,
+      "sha256": "a851835fd4ac26eef38514e150ea1a6d7150e08fc8c527adee521df63ed5d52a"
     }
   },
   "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate. T956 adds fixed owner9lv1 dual ef090/091, type0 action3 and WAV97; target action2/species audio and Windows parity remain partial. T958 adds owner10lv1 ef060 plus local cosmetic CRT-mod3 ef061/062/063 and two WAV98 creation requests; original RNG seed sequence and Windows mixer remain unverified."

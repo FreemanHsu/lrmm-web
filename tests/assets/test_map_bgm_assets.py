@@ -44,8 +44,10 @@ class MapBgmBuildIntegrationTests(unittest.TestCase):
     def test_original_bytes_rebuild_and_registered_manifest(self):
         pack = builder.build(CLIENT, self.out)
         self.assertEqual(pack['maps'], {'002':4, '003':4, '006':4, '014':4, '017':4,
-                                        '023':2, '025':4, '057':101, '059':3, '063':5})
-        self.assertEqual(set(pack['tracks']), {'2','3','4','5','101'})
+                                        '023':2, '025':4, '057':101, '059':3, '063':5,
+                                        '111':8, '112':8, '113':8, '114':8, '130':1})
+        self.assertEqual(pack['entry'], {'server':6, 'characters':0})
+        self.assertEqual(set(pack['tracks']), {'0','1','2','3','4','5','6','8','101'})
         self.assertEqual(pack['original'], {'volume_max': 130, 'loop_count': 999})
         for track, meta in pack['tracks'].items():
             name = track + '.mp3'
@@ -69,7 +71,7 @@ class MapBgmBuildIntegrationTests(unittest.TestCase):
         with mock.patch.dict(builder.MAPS, {'017': 2}), self.assertRaisesRegex(ValueError, '017'):
             builder.build(CLIENT, self.out)
         self.assertFalse(self.out.exists())
-        for track in (2,3,4,5,101):
+        for track in (0,1,2,3,4,5,6,8,101):
             with self.subTest(track=track), mock.patch.dict(builder.PINS, {f'data/bgm/{track}.mp3':'f'*64}):
                 with self.assertRaisesRegex(ValueError, 'Source SHA differs'):
                     builder.build(CLIENT, self.out)

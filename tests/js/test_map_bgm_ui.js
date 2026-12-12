@@ -123,3 +123,41 @@ test('reject partial or substituted route packs; legacy stays 057 only; no dynam
  const assets=routePack(),g=setup({assets});assets.maps['003']=101;assets.tracks[4].src='other';
  g.enable();g.ui.sync(state(8,2,'003'),3);assert.equal(g.audios[0].src,'map-bgm/4.mp3');
 });
+
+function desktopPack(){
+ const p=routePack();
+ p.profile_id='original1707-route-bgm-v3';
+ Object.assign(p.maps,{'111':8,'112':8,'113':8,'114':8,'130':1});
+ p.entry={server:6,characters:0};
+ for(const [id,bytes,sha256] of [
+  [0,2944521,'94a2a1f7993f1ae6c019ff902bed0873810dfd8ca539bc9b88719024159ee1df'],
+  [1,4194219,'ccd71c8940142602993652ac9d97693da169071d2d19bb45d431d746d03aa7fc'],
+  [6,1281779,p.tracks[101].sha256],
+  [8,3683264,'a851835fd4ac26eef38514e150ea1a6d7150e08fc8c527adee521df63ed5d52a']
+ ])p.tracks[id]={src:'map-bgm/'+id+'.mp3',bytes,sha256};
+ return p;
+}
+test('entry music follows the screen, releases before loading and ignores late playback',()=>{
+ const f=setup({assets:desktopPack()});
+ f.ui.entry('offline');assert.equal(f.audios.length,0);
+ f.enable();const a=f.audios[0],late=a.handlers.ended;
+ assert.equal(a.src,'map-bgm/6.mp3');a.emit('playing');
+ f.ui.entry('login');f.ui.entry('characters');
+ assert.equal(f.audios.length,1);
+ f.ui.entry('selecting');assert.equal(a.src,'');
+ const b=f.audios[1];assert.equal(b.src,'map-bgm/0.mp3');
+ b.emit('playing');late();assert.equal(f.ui.record.audio,b);
+ f.ui.entry('entering');assert.equal(b.src,'');assert.equal(f.ui.record,null);
+ f.ui.sync(state(2,1,'130'),1);assert.equal(f.audios.at(-1).src,'map-bgm/1.mp3');
+ f.ui.entry('reconnecting');assert.equal(f.ui.record,null);
+ f.ui.destroy();f.ui.entry('offline');assert.equal(f.audios.length,3);
+});
+test('desktop pack must match the two entry paths, all map rows and all pinned tracks',()=>{
+ for(const change of [p=>delete p.entry,p=>delete p.entry.characters,p=>p.entry.server=101,
+  p=>p.entry.create=0,p=>p.tracks[0].bytes++,p=>p.tracks[8].sha256='x',p=>p.maps['130']=8,
+  p=>delete p.maps['112'],p=>p.tracks[6].src=p.tracks[101].src]){
+  const assets=desktopPack();change(assets);
+  const f=setup({assets});f.enable();f.ui.entry('offline');f.ui.sync(state(),1);
+  assert.equal(f.audios.length,0);
+ }
+});
