@@ -24,6 +24,13 @@ def sources():
 CHECKS=r'''async state=>{
  const check=(ok,label)=>{if(!ok)throw Error(label)};
  const view=worldPreview,live=view.live;
+ check(!window.NPC_MARKED_ASSETS&&!NpcMarkedRenderer.assets,'no marked pack at startup');
+ const unrelated=Object.create(GameplayUI.prototype);
+ Object.assign(unrelated,{actorAssets:{},images:{}});
+ for(const [resource,kind] of [[1348,4],[1420,0],[383,5],['1348',5]]){
+  unrelated.sprite(resource,{pos:{x:1,y:1}},0,'other',kind);
+ }
+ check(!unrelated.markedNpcLoading,'unrelated actor namespace stays cold');
  live.close();state=structuredClone(state);state.epoch=1706;
  state.world.map_collision.epoch=1706;state.world.skill_effects.epoch=1706;
  state.world.player.name='OFFLINE NPC REPLAY';
@@ -34,7 +41,13 @@ CHECKS=r'''async state=>{
  }
  for(const u of state.latest)u.received_ms=performance.now();
  state.world.clock.received_ms=performance.now();
+ const first=performance.now();
  await live.sync(state,live.generation);view.setPaused(true);
+ check(gameplay.markedNpcLoading,'automatic first encounter');
+ await gameplay.markedNpcLoading;
+ check(!!NpcMarkedRenderer.assets&&gameplay.markedNpcAssets===NPC_MARKED_ASSETS,'validated pair loaded');
+ check(!document.querySelector('script[src="npc-marked-assets.js"]'),'dynamic script released');
+ const first_ms=performance.now()-first;
  const banner=document.createElement('div');banner.textContent='OFFLINE REPLAY · 合成NPC位置 · 非实服';
  banner.style='position:absolute;top:8px;left:8px;background:#8b1616;color:white;padding:8px';document.querySelector('.stage').append(banner);
  const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
@@ -77,8 +90,8 @@ CHECKS=r'''async state=>{
  let n=calls.length;view.render();check(calls.length===n,'new snapshot removes old NPCs');
  live.close();await live.sync(state,live.generation);view.setPaused(true);
  n=calls.length;view.render();check(calls.length===n+2,'new snapshot rebuilds NPCs');
- window.__markedEvidence={calls,results,order,checks:['normal index','normal depth queue','frame0/1/29/wrap','real Canvas independent pixels','tall foot culling','state preserved','removed/rebuilt snapshot'],state};
- return {checks:__markedEvidence.checks,oracle:results,draw_calls:calls.length,draw_ms_max:Math.max(...calls.map(c=>c.ms)),heap_bytes:performance.memory?.usedJSHeapSize};
+ window.__markedEvidence={calls,results,order,checks:['ordinary page starts cold','unrelated namespace stays cold','automatic load on first sight','normal depth queue','frame0/1/29/wrap','real Canvas independent pixels','tall foot culling','state preserved','removed/rebuilt snapshot'],state};
+ return {checks:__markedEvidence.checks,first_sync_and_load_ms:first_ms,oracle:results,draw_calls:calls.length,draw_ms_max:Math.max(...calls.map(c=>c.ms)),heap_bytes:performance.memory?.usedJSHeapSize};
 }'''
 
 def main():
@@ -98,10 +111,11 @@ def main():
         from playwright.sync_api import sync_playwright
         pw=sync_playwright().start();browser=pw.chromium.launch(executable_path=CHROME,headless=True,args=['--disable-background-networking','--disable-component-update','--no-first-run'])
         report['browser']=browser.version;context=browser.new_context(viewport={'width':1440,'height':1000},service_workers='block')
-        count=0
+        count=marked=0
         def route(r):
-            nonlocal count
+            nonlocal count,marked
             count+=1
+            if r.request.url==origin+'/npc-marked-assets.js':marked+=1
             if count<=512 and time.monotonic()-start<120 and request_kind(r.request.method,r.request.url,origin,allowed)=='static':r.continue_()
             else:report['blocked'].append({'method':r.request.method,'path':r.request.url.split(origin)[-1]});r.abort()
         context.route('**/*',route);context.add_init_script(GUARD)
@@ -110,8 +124,15 @@ def main():
         page.on('console',lambda m:report['errors'].append(m.text)if m.type=='error'else None)
         page.goto(origin+'/index.html',wait_until='networkidle');page.wait_for_function('!!window.worldPreview && !!window.gameplay')
         report['load_seconds']=round(time.monotonic()-start,3)
+        cdp=context.new_cdp_session(page)
+        cdp.send('HeapProfiler.collectGarbage')
+        report['startup']=dict(requests=count,marked_requests=marked,heap_bytes=cdp.send('Runtime.getHeapUsage')['usedSize'])
+        assert marked==0, 'Eager marked NPC request'
         state=json.loads(HISTORY.read_text())['steps'][-1]['state']
         report['results']=page.evaluate(CHECKS,state);page.wait_for_load_state('networkidle')
+        cdp.send('HeapProfiler.collectGarbage')
+        report['after_replay']=dict(requests=count,marked_requests=marked,heap_bytes=cdp.send('Runtime.getHeapUsage')['usedSize'])
+        assert marked==1, 'Expected one marked NPC request across both resources and re-entry'
         page.locator('.stage').screenshot(path=str(out/'normal-map-offline-replay.png'))
         report['forbidden']=page.evaluate('__t450Forbidden');report['requests']=count
         if report['blocked']or report['errors']or report['forbidden']:raise AssertionError('Browser/isolation errors')

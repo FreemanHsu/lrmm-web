@@ -54,3 +54,52 @@ if(process.argv[2]){
  console.log(`T706 actual 60 frames × 3 backgrounds: ${writes} source writes; all gaps, anchors and RGB565 bytes exact (mock canvas).`);
 }
 console.log('T706 marked NPC renderer: strict profile, recorded black, skip, clipping, body anchor, no global alpha: PASS (mock canvas).');
+
+// Exercise the production dispatcher with a delayed local script, without a DOM,
+// actual HTTP, or game connection. Synthetic frames reuse the strict profile.
+function lazyFixture(){
+ const fs=require('node:fs'),vm=require('node:vm'),scripts=[],labels=[];
+ const document={createElement(tag){assert.equal(tag,'script');return {remove(){this.removed=true}}},head:{append(s){scripts.push(s)}}};
+ const scope={document,window:{},performance:{now:()=>0},GAMEPLAY_ASSETS:{}};
+ vm.createContext(scope);
+ for(const file of ['npc-marked-renderer','gameplay-ui'])vm.runInContext(fs.readFileSync(__dirname+'/../../web/'+file+'.js','utf8'),scope);
+ const ui=Object.create(scope.window.GameplayUI.prototype),remoteActors=new Map();
+ const ctx={...canvas(3,2,[0,0,0,255]),beginPath(){},arc(){},fill(){},strokeText(s){labels.push(s)},fillText(){}};
+ Object.assign(ui,{actorAssets:{},images:{},markedNpcAssets:{},attacks:new Map(),pos:()=>({x:1,y:1}),ctx,v:{remoteActors,camera:{x:0,y:0}}});
+ const draw=resource=>ui.drawEntity({key:'5:1',kind:5,id:1,resource,status:0,direction:0});
+ const pair={'npc:1348':actor(),'npc:1420':{...actor(),resource:1420,source:'np620',key:'npc:1420'}};
+ return {ui,draw,pair,scripts,labels,root:scope.window,renderer:scope.window.NpcMarkedRenderer};
+}
+(async()=>{
+ for(const first of [1348,1420]){
+  const f=lazyFixture();
+  for(const [id,kind] of [[1348,4],[1420,1],[383,5],['1348',5],[618,5]])assert.equal(f.ui.sprite(id,{},0,'x',kind),false);
+  assert.equal(f.scripts.length,0);
+  f.ui.pos=()=>({x:1,y:1100});f.draw(first);
+  assert.equal(f.scripts.length,1,'first tall body can be visible with feet below the normal threshold');
+  f.ui.pos=()=>({x:1,y:1});f.draw(1348);f.draw(1420);
+  assert.match(f.labels.at(-1),/临时标记/);
+  const script=f.scripts[0],promise=f.renderer.load();
+  assert.equal(f.scripts.length,1);assert.equal(script.src,'npc-marked-assets.js');
+  assert.equal(script.async,true);assert.equal(promise,f.renderer.load());
+  f.root.NPC_MARKED_ASSETS=f.pair;script.onload();await f.ui.markedNpcLoading;
+  assert.equal(script.removed,true);assert.equal(f.renderer.assets,f.pair);
+  assert.equal(f.ui.sprite(first,{pos:{x:1,y:1}},0,'5:1',5),true);
+  assert.equal(f.ui.ctx.writes,1,'loaded actor draws synchronously');
+ }
+ for(const fault of ['missing','incomplete','mismatch','bad pixel']){
+  const f=lazyFixture();f.draw(1348);const script=f.scripts[0];
+  if(fault==='missing')script.onerror();
+  else{
+   if(fault==='incomplete')delete f.pair['npc:1420'];
+   if(fault==='mismatch')f.pair['npc:1420']=f.pair['npc:1348'];
+   if(fault==='bad pixel')f.pair['npc:1420'].textures[29].pixels[0][2]=31;
+   f.root.NPC_MARKED_ASSETS=f.pair;script.onload();
+  }
+  await f.ui.markedNpcLoading;assert.equal(f.renderer.assets,null);assert.equal(script.removed,true);
+  for(let i=0;i<40;i++)f.draw(i%2?1348:1420);
+  assert.equal(f.scripts.length,1);assert.equal(f.ui.ctx.writes,0);
+  assert.match(f.labels.at(-1),/临时标记/);
+ }
+ console.log('Marked NPC loading: strict namespace, high-foot trigger, one request, validation, synchronous rendering and stable fallback passed.');
+})().catch(error=>{console.error(error);process.exitCode=1});

@@ -9,7 +9,7 @@ class GameplayUI {
   this.forestSuspended=false;this.forestGeneration=0;this.forestLayer=window.ForestAttachedEffect?new window.ForestAttachedEffect(window.LRMM_FOREST_ATTACHED_EFFECT):null;
   this.installConsumableDelayLifecycle();
   this.actorAssets={...GAMEPLAY_ASSETS,...window.NPC_ASSETS};
-  this.markedNpcAssets=window.NPC_MARKED_ASSETS||{};
+  this.markedNpcAssets=window.NpcMarkedRenderer?.assets||{};
   this.createActorImages();
   this.icons=new Image();this.icons.src='gameplay/items.png';
   this.petIconNodes=[];this.selectedPet=null;
@@ -713,6 +713,15 @@ class GameplayUI {
   if(kind===5)return `npc:${resource}`;
   return [0,1,2,4].includes(kind)?String(resource):null;
  }
+ markedNpc(resource,kind){
+  if(kind!==5||(resource!==1348&&resource!==1420))return null;
+  const actor=this.markedNpcAssets?.['npc:'+resource];
+  if(!actor&&!this.markedNpcLoading&&window.NpcMarkedRenderer?.load){
+   this.markedNpcLoading=window.NpcMarkedRenderer.load().then(pair=>{this.markedNpcAssets=pair})
+    .catch(()=>{/* Keep the ordinary NPC marker until the page is reloaded. */});
+  }
+  return actor;
+ }
  forestBindings(){
   const w=this.world;if(this.forestSuspended||!w||!this.v.live.ready)return [];
   const bind=(key,e,generation)=>({epoch:this.v.live.epoch,map:w.map,generation:this.forestGeneration,key,entity_generation:generation,resource:e.resource});
@@ -733,7 +742,7 @@ class GameplayUI {
    const action=status===1?5:this.action(key,a?.action||0),elapsed=Number.isFinite(a?.elapsed)?Math.max(0,a.elapsed):performance.now();
    return window.Pet543Renderer.draw(this.ctx,window.PET543_ASSETS,action,a?.direction??0,elapsed,a.pos,this.v.camera);
   }
-  const resourceKey=this.actorResourceKey(resource,kind),marked=kind===5&&this.markedNpcAssets?.[resourceKey],pack=marked||(resourceKey&&(this.actorAssets||GAMEPLAY_ASSETS)[resourceKey]),im=resourceKey&&this.images[resourceKey];if(!pack||(!marked&&(!im?.complete||!im.naturalWidth)))return false;
+  const resourceKey=this.actorResourceKey(resource,kind),marked=this.markedNpc(resource,kind),pack=marked||(resourceKey&&(this.actorAssets||GAMEPLAY_ASSETS)[resourceKey]),im=resourceKey&&this.images[resourceKey];if(!pack||(!marked&&(!im?.complete||!im.naturalWidth)))return false;
   const hit=kind===4&&resource===419&&pose?.action===4&&a?.action===0&&this.action(key,a.action)===0;
   const petCast=kind===4&&(([269,208].includes(resource)&&pose?.pet_skill20===true)||([327,341,2034,2035].includes(resource)&&pose?.pet_family_skill===true)||(resource===278&&pose?.pet_skill18===true))&&pose?.action===3&&a?.action===0&&this.action(key,a.action)===0&&this.petActor(a.serverSlot)===a&&this.world?.pets?.['0:'+(a.serverSlot-1)]?.generation===a.generation;
   const override=status!==1&&(pose?.action===2||hit||petCast)&&Number.isInteger(pose.direction)&&pose.direction>=0&&pose.direction<8&&Number.isInteger(pose.step)&&pose.step>=0&&pack.clips[`${pose.action}:${pose.direction}`]?.steps[pose.step]?pose:null;
@@ -753,7 +762,8 @@ class GameplayUI {
  }
  drawEntity(e,pose=null){
   const ctx=this.ctx,c=this.v.camera,p=this.pos(e.key);if(!p)return;const x=p.x-c.x,y=p.y-c.y;
-  const resourceKey=this.actorResourceKey(e.resource,e.kind),marked=e.kind===5&&this.markedNpcAssets?.[resourceKey];
+  // Check before foot culling: a tall frame may overlap the canvas from below.
+  const resourceKey=this.actorResourceKey(e.resource,e.kind),marked=this.markedNpc(e.resource,e.kind);
   if(!marked&&(x< -180||x>1460||y< -180||y>1000))return;
   const a=this.v.remoteActors.get(e.key)?.player||{pos:p,direction:e.direction};
   if(this.selected===e.key){ctx.strokeStyle='#ffe191';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,32,12,0,0,Math.PI*2);ctx.stroke()}

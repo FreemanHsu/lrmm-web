@@ -55,6 +55,30 @@ function draw(ctx,actor,textureIndex,position,camera){
  // No globalAlpha, source-over or color key. Missing records remain byte-identical.
  ctx.putImageData(region,left,top);return true;
 }
-const api={PROFILE,validateActor,draw,blend};root.NpcMarkedRenderer=api;
+// One local script contains both tall NPCs. Never publish a partial pair, or
+// issue a fresh request on every frame if this cache entry is missing.
+let loading=null,assets=null;
+function load(){
+ if(loading)return loading;
+ loading=new Promise((resolve,reject)=>{
+  function accept(){
+   const pair=root.NPC_MARKED_ASSETS;
+   require(pair&&Object.keys(pair).length===2,'pair');
+   for(const key of ['npc:1348','npc:1420']){
+    require(Object.hasOwn(pair,key)&&pair[key]?.key===key,'resource key');
+    validateActor(pair[key]);
+   }
+   assets=pair;resolve(pair);
+  }
+  if(root.NPC_MARKED_ASSETS){accept();return}
+  const script=document.createElement('script');
+  script.src='npc-marked-assets.js';script.async=true;
+  script.onerror=()=>{script.remove();reject(Error('Marked NPC resource unavailable'))};
+  script.onload=()=>{script.remove();try{accept()}catch(e){reject(e)}};
+  document.head.append(script);
+ });
+ return loading;
+}
+const api={PROFILE,validateActor,draw,blend,load,get assets(){return assets}};root.NpcMarkedRenderer=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
