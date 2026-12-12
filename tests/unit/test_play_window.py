@@ -1,0 +1,59 @@
+"""A recording can support review, but cannot earn play time by itself."""
+import json
+import unittest
+from tools.report_play_window import report
+
+
+def row(seconds, **more):
+    return dict(kind='performance', stamp=1800000000000 + seconds*1000, navigation=1,
+                epoch=12, entry=1, visible=True, stream=1, ready=True, map='057',
+                input='pointerdown', id='ignored-private-control', **more)
+
+
+def run(*events):
+    events = [dict(kind='lease'), dict(kind='request', path='login'), *events,
+              dict(kind='request', path='logout'), dict(kind='release')]
+    return report([dict(r, mono=i) for i, r in enumerate(events)])
+
+
+class PlayWindow(unittest.TestCase):
+    def test_entry_wait_does_not_count(self):
+        window, = run(row(1) | dict(ready=False), row(450) | dict(visible=False),
+                      row(460) | dict(stream=2), row(480) | dict(entry=0))
+        self.assertEqual((window['inputs'], window['span_s']), (0, 0))
+
+    def test_long_gap_is_explicit_and_empty_segments_remain(self):
+        window, = run(row(1), row(606) | dict(input='keydown', map='003', entry=3))
+        self.assertEqual([s['inputs'] for s in window['segments']], [1, 0, 1])
+        self.assertEqual(window['gaps'][0]['seconds'], 605)
+        self.assertNotIn('ignored-private', json.dumps(window))
+        self.assertNotIn('passed', window)
+
+    def test_no_stitching_logins(self):
+        a, b = run(row(0), dict(kind='request', path='logout'), row(80),
+                   dict(kind='request', path='login'), row(100), row(137))
+        self.assertEqual([a['span_s'], b['span_s']], [0, 37])
+        self.assertTrue(a['exit_requested'])
+
+    def test_refresh_changes_and_clock_order(self):
+        window, = run(row(1), row(4) | dict(input=None, seq=0, dom=78, p95=18.34),
+                      dict(kind='reload'), row(11) | dict(navigation=2),
+                      row(7) | dict(visible=False, input=None, event='pagehide'))
+        self.assertEqual(window['reloads'], 1)
+        self.assertEqual(window['changes'][-1]['navigation_changed'], True)
+        self.assertFalse(window['changes'][1]['visible'])
+        self.assertEqual(window['segments'][0]['metrics']['p95']['peak'], 18.34)
+        self.assertEqual(window['inputs'], 2)
+
+    def test_exclude_secondary_events_and_disconnect(self):
+        window, = run(row(1), row(3) | dict(input='change'), row(4) | dict(input='drop'),
+                      row(6) | dict(id='live-disconnect'))
+        self.assertEqual(window['inputs'], 1)
+
+    def test_missing_clock_and_mixed_leases(self):
+        window, = run(row(1), row(12) | dict(stamp=None))
+        self.assertEqual(window['span_s'], 0)
+        with self.assertRaises(ValueError):
+            run(dict(kind='release'), dict(kind='lease'))
+        with self.assertRaises(ValueError):
+            report([dict(kind='lease', mono=10), dict(kind='release', mono=5)])
