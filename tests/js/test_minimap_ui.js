@@ -91,3 +91,54 @@ ui.sync(state,3);ui.paint(frame);ui.destroy();blank();ui.sync(state,3);ui.paint(
  active.clear();assert.equal(legend.textContent,'● 自己');blank();
 }
 console.log('Minimap: native terrain/boundary projection, authoritative motion, folded cache, epoch/world/map isolation, cleared accessibility text, invalid resources and destroy passed; no commands or keys.');
+// 1707 minimap projection is independent of frame width and map-tile scaling.
+{
+ const listeners={},surface=nodes['minimap-canvas'],tip=nodes['minimap-tip']={};
+ surface.width=560;
+ surface.addEventListener=(key,fn)=>listeners[key]=fn;
+ surface.removeEventListener=(key,fn)=>{assert.equal(fn,listeners[key]);delete listeners[key]};
+ surface.getBoundingClientRect=()=>({left:25,top:12,width:420,height:210});
+ const hover=(x,y)=>listeners.pointermove({clientX:25+x*1.5,clientY:12+y*1.5});
+ window.Image=class{constructor(){this.complete=false;this.naturalWidth=280;this.naturalHeight=280}};
+ window.MINIMAPS={width:280,height:280,maps:{
+  '057':{y:0,hints:[[162,61,178,77,'道具制造者'],[160,59,176,75,'合成助手']]},
+  '111':{y:140,hints:[[174,37,191,54,'纯白海岸方向']]}
+ }};
+ const ui=new window.MinimapUI(),data={...map,width:256,height:256};
+ const active={...frame,data,player:actor(101,85)};
+ const calls=contexts[0].calls,marks=()=>calls.filter(c=>c[0]==='fillRect');
+ ui.sync(state,3);ui.paint(active);blank();
+ // A late image cannot paint a previous map, even when position is unchanged.
+ ui.sync({...state,map:'111',epoch:8,world:world2},4);
+ ui.atlas.complete=true;ui.paint(active);blank();
+ ui.paint({...next,data:{...data,map:'111',label:'布迈'}});
+ assert.deepEqual(calls.filter(c=>c[0]==='drawImage').at(-1).slice(2),[0,140,280,140,0,0,560,280]);
+ hover(181,43);assert.match(tip.textContent,/纯白海岸方向/);
+ ui.sync(state,3);assert.equal(tip.textContent,'');ui.paint(active);
+ // Grid (101,85) => world (5984,-240) => native (101,64), with negative Y truncated toward zero.
+ assert.deepEqual(marks().at(-1).slice(1),[196,122,14,14]);
+ hover(165,73);assert.match(tip.textContent,/道具制造者/);
+ hover(162,73);assert.match(tip.textContent,/合成助手/);
+ for(const point of [[162,75],[178,73],[164,59],[165,77],[160,73]]){
+  hover(...point);assert.equal(tip.textContent,'悬停查看原版地点提示');
+ }
+ for(const event of ['pointerleave','pointercancel']){
+  hover(165,73);listeners[event]();assert.equal(tip.textContent,'悬停查看原版地点提示');
+ }
+ const before=marks().length;
+ world.pets={'0:0':{storage:0,hp:59,generation:2}};
+ active.pets=[{...actor(111,90),serverSlot:1,generation:1}];
+ ui.paint(active);assert.equal(marks().length,before);
+ active.pets[0].generation=2;ui.paint(active);assert.equal(marks().length,before+4);
+ assert.deepEqual(marks().at(-3).slice(-2),[10,10]);
+ assert.match(nodes['minimap-legend'].textContent,/出战宠物/);
+ active.pets[0].pos.x+=120;ui.paint(active);assert.equal(marks().length,before+8);
+ world.pets={};ui.paint(active);assert.equal(marks().length,before+10);
+ assert.doesNotMatch(nodes['minimap-legend'].textContent,/出战宠物/);
+ hover(165,73);nodes['minimap-panel'].hidden=true;ui.paint(active);assert.equal(tip.textContent,'');
+ nodes['minimap-panel'].hidden=false;ui.paint(active);
+ hover(165,73);ui.paint({...active,ready:false});blank();assert.equal(tip.textContent,'');
+ ui.sync(state,3);ui.atlas.naturalWidth=279;ui.paint(active);blank();
+ ui.destroy();assert.deepEqual(listeners,{});
+}
+console.log('Minimap: original atlas, scaled strict ordered hints, authoritative pet generations and session cleanup passed.');

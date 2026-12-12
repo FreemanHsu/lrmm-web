@@ -236,10 +236,36 @@ def check(page, results, baseline):
     page.keyboard.press('Escape')
     assert page.locator('#movement-budget').is_hidden()
     page.locator('#minimap-toggle').click()
-    page.evaluate('worldPreview.render()')
-    page.screenshot(path=OUT/'minimap.png')
-    assert_reachable(page)
+    page.wait_for_function('''()=>{
+        worldPreview.render();
+        return !!minimapUI.terrain?.native && !minimapUI.canvas.hidden;
+    }''')
+    small = page.locator('#minimap-canvas')
+    tip = page.locator('#minimap-tip')
+    assert '出战宠物' in page.locator('#minimap-legend').inner_text()
+    assert '象牙海岸' in page.locator('#minimap-legend').inner_text()
+    # Locator hover waits for the floating window to settle after ResizeObserver.
+    for width, height in (*VIEWPORTS, VIEWPORTS[0]):
+        page.set_viewport_size(dict(width=width, height=height))
+        box = small.bounding_box()
+        small.hover(position=dict(x=182*box['width']/280, y=45*box['height']/140))
+        assert tip.inner_text() == '原版提示 · 纯白海岸方向', (width, height, tip.inner_text())
+        assert_reachable(page)
+        if width == 1280:
+            page.screenshot(path=OUT/'minimap.png')
+        page.mouse.move(0, 0)
+        assert tip.inner_text() == '悬停查看原版地点提示'
     page.keyboard.press('Escape')
+    page.evaluate('worldPreview.render()')
+    assert tip.text_content() == ''
+    assert page.evaluate("""()=>{
+        const observer=new MutationObserver(()=>{});
+        observer.observe(minimapUI.panel,{attributes:true,childList:true,subtree:true});
+        for(let i=0;i<5;i++)worldPreview.render();
+        const count=observer.takeRecords().length;
+        observer.disconnect();
+        return count;
+    }""") == 0
     for button in page.locator('#play-tools button:not(#world-map-toggle)').all():
         panel_id=button.get_attribute('aria-controls')
         button.click()
@@ -315,7 +341,7 @@ def check(page, results, baseline):
     page.locator('[data-panel-close="bag-panel"]').click()
     results['checks']=['2 exclusive key layouts + reload','M/N/Q','focus guards','4 desktop sizes','4 party members','10 F slots','target HP','original item sprites',
         'panel stacking and scrolling','M modal isolation','Esc and focus','retained chat draft',
-        'pending shop status','diagnostics','minimap','resize after dragging','390px narrow window',
+        'pending shop status','diagnostics','original minimap, party and hover at 4 sizes','resize after dragging','390px narrow window',
         'long recovery notices','Tab rotates original item sprites','pet portraits','skill jumps','unique IDs']
 
 

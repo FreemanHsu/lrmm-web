@@ -793,7 +793,7 @@ function render(){
  reportMoveProgress();
  retainPetHeal();
  const fireBinding=retainFireball(),stunBinding=currentStunBinding(),weakenBinding=currentWeakenBinding(),bindBinding=currentBindBinding(),snatchBinding=currentSnatcherBinding(),areaStunBindings=currentAreaStunBindings(),areaHealBindings=currentAreaHealBindings(),areaDamageBindings=currentAreaDamageBindings(),petTargetBindings=currentPetTargetBindings();currentPetPositiveBindings();
- window.minimapUI?.paint({data,ground,liveMode,ready:live?.ready,epoch:live?.epoch,generation:live?.generation,world:liveWorld,player:sim?.player});
+ window.minimapUI?.paint({data,ground,liveMode,ready:live?.ready,epoch:live?.epoch,generation:live?.generation,world:liveWorld,player:sim?.player,pets:sim?.pets});
  if(followCamera){camera.x=sim.player.pos.x-canvas.width/2;camera.y=sim.player.pos.y-canvas.height/2}
  ctx.imageSmoothingEnabled=false;ctx.fillStyle='#263331';ctx.fillRect(0,0,canvas.width,canvas.height);
  // Native 0x44f205: tile top-left = ((tx+ty)*64, (ty-tx)*32-16).

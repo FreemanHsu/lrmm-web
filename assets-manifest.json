@@ -1324,6 +1324,14 @@
     "map-bgm/5.mp3": {
       "bytes": 3843133,
       "sha256": "7853d33e8bcf0b2aab67207d01a2d19faf200c12779903a6b59e7ae5f8190a7b"
+    },
+    "minimap/atlas.png": {
+      "bytes": 438326,
+      "sha256": "6b637bc0488d34afc5e89afed5fd745cbd1b1c50238ba5de4881def48508f918"
+    },
+    "minimap/maps.js": {
+      "bytes": 3325,
+      "sha256": "d02109244ccbecdcccea20081c7915c7098202cc4418bdbfb57f98d0766c1c73"
     }
   },
   "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate. T956 adds fixed owner9lv1 dual ef090/091, type0 action3 and WAV97; target action2/species audio and Windows parity remain partial. T958 adds owner10lv1 ef060 plus local cosmetic CRT-mod3 ef061/062/063 and two WAV98 creation requests; original RNG seed sequence and Windows mixer remain unverified."

@@ -3,6 +3,16 @@
  'use strict';
  const integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
  const finitePoint=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
+ // 1707 43176f uses fixed scales even on maps with a 277 or 279 px AN.
+ const nativePoint=p=>({x:Math.trunc(p.x*278/16384),y:Math.trunc(p.y*139/8192)+68});
+ const hintPrompt='悬停查看原版地点提示';
+ function activePets(world,pets){
+  return (pets||[]).filter(a=>{
+   const slot=a.serverSlot-1,row=world.pets?.['0:'+slot];
+   return integer(slot,0,2)&&row?.storage===0&&row.hp>0&&row.status!==1&&
+    Number.isSafeInteger(row.generation)&&row.generation===a.generation&&finitePoint(a.pos);
+  });
+ }
  class MinimapUI {
   constructor({document:doc=root.document,navigation=root.WorldNavigation}={}){
    this.doc=doc;this.navigation=navigation;
@@ -11,18 +21,44 @@
    this.name=doc.getElementById('minimap-map-name');this.position=doc.getElementById('minimap-position');
    this.status=doc.getElementById('minimap-status');this.legend=doc.getElementById('minimap-legend');
    this.destination=doc.getElementById('daily-destination');
+   this.tip=doc.getElementById('minimap-tip');
+   this.hover=e=>this.showHint(e);
+   this.leave=()=>this.showHint(null);
+   this.canvas.addEventListener?.('pointermove',this.hover);
+   this.canvas.addEventListener?.('pointerleave',this.leave);
+   this.canvas.addEventListener?.('pointercancel',this.leave);
    this.destroyed=false;this.clear();
   }
+  showHint(event){
+   if(!this.tip)return;
+   const hints=this.terrain?.native?.hints;
+   if(!hints||this.panel.hidden||this.canvas.hidden||!this.context){
+    this.tip.hidden=true;this.tip.textContent='';return;
+   }
+   let text=hintPrompt;
+   if(event){
+    const box=this.canvas.getBoundingClientRect();
+    const x=Math.floor((event.clientX-box.left)*280/box.width);
+    const y=Math.floor((event.clientY-box.top)*140/box.height);
+    // File order is significant. On 057 two service rectangles overlap.
+    const hit=hints.find(([l,t,r,b])=>l<x&&x<r&&t<y&&y<b);
+    if(hit)text='原版提示 · '+hit[4];
+   }
+   this.tip.hidden=false;
+   if(this.tip.textContent!==text)this.tip.textContent=text;
+  }
   blank(message){
+   if(this.canvas.hidden&&this.status.textContent===message&&this.lastPaint===null)return;
    this.ctx.clearRect(0,0,this.canvas.width,this.canvas.height);this.canvas.hidden=true;
+   this.leave();
    this.canvas.setAttribute('aria-label','等待当前地图与位置');
    this.name.textContent='当前地图';this.position.textContent='坐标：待同步';
    this.status.textContent=message;this.legend.hidden=true;this.legend.textContent='● 自己';this.lastPaint=null;
   }
-  paintMarkers(data,destination){
+  paintMarkers(data,destination,hasPets){
    const routes=root.DailyRoute,ctx=this.ctx;
    if(!routes||data.width!==256||data.height!==256)return;
-   const edge=routes.edge(data.map,destination),labels=['● 自己'];
+   const edge=routes.edge(data.map,destination),labels=[this.terrain.native?(hasPets?'■ 自己 ▪ 出战宠物':'■ 自己'):'● 自己'];
    let highlighted=-1;
    ctx.font='bold 16px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
    routes.markers(data.map).forEach((m,i)=>{
@@ -40,7 +76,8 @@
     this.legend.replaceChildren(...labels.map((text,i)=>{
      const label=this.doc.createElement('span');
      label.style.display='inline-block';label.textContent=text+(i<labels.length-1?'　':'');
-     if(i===highlighted)label.style.color='#94ffed';
+     if(!i&&this.terrain.native)label.style.color='#76ff86';
+     else if(i===highlighted)label.style.color='#94ffed';
      return label;
     }));
    }
@@ -54,6 +91,27 @@
    this.clear();
    if(!state?.ready||!state.world||typeof state.map!=='string'||!integer(state.epoch,0,Number.MAX_SAFE_INTEGER)||!integer(generation,0,Number.MAX_SAFE_INTEGER))return;
    this.context={world:state.world,map:state.map,epoch:state.epoch,generation};
+  }
+  nativeMap(data){
+   const pack=root.MINIMAPS,map=pack?.maps?.[data.map];
+   if(data.width!==256||data.height!==256||!map||pack.width!==280||!integer(pack.height,140,32768)||
+    !integer(map.y,0,pack.height-140)||map.y%140||!Array.isArray(map.hints)||!root.Image)return null;
+   if(!this.atlas){
+    this.atlas=new root.Image();
+    this.atlas.src='minimap/atlas.png';
+   }
+   if(!this.atlas.complete)return undefined;
+   return this.atlas.naturalWidth===pack.width&&this.atlas.naturalHeight===pack.height?map:null;
+  }
+  nativeTerrain(data,ground,native){
+   const sx=this.canvas.width/280,sy=this.canvas.height/140;
+   const project=p=>{const q=nativePoint(p);return {x:q.x*sx,y:q.y*sy}};
+   const mark=(ctx,p,r)=>{
+    const x=p.x-r*sx,y=p.y-r*sy,w=(2*r+1)*sx,h=(2*r+1)*sy;
+    ctx.fillStyle='#102816';ctx.fillRect(x-1,y-1,w+2,h+2);
+    ctx.fillStyle='#00ff00';ctx.fillRect(x,y,w,h);
+   };
+   return {data,ground,native,project,mark};
   }
   // Ground placement is the existing world renderer's 1707 0x44f205 projection.
   buildTerrain(data,ground){
@@ -87,24 +145,50 @@
    if(!finitePoint(player?.cell)||!finitePoint(player?.pos)||!integer(player.cell.x,0,data.width-1)||!integer(player.cell.y,0,data.height-1)){
     this.blank('当前位置尚未同步。');return;
    }
-   this.name.textContent=`${data.label} · 地图 ${data.map}`;
-   this.position.textContent=`坐标：(${player.cell.x}, ${player.cell.y})`;
-   this.status.textContent='';
-   if(this.panel.hidden){this.lastPaint=null;return;}
-   if(!this.terrain||this.terrain.data!==data||this.terrain.ground!==ground){this.terrain=this.buildTerrain(data,ground);this.lastPaint=null;}
+   if(this.panel.hidden){
+    if(this.lastPaint!==null)this.leave();
+    this.lastPaint=null;return;
+   }
+   if(!this.terrain||this.terrain.data!==data||this.terrain.ground!==ground){
+    const native=this.nativeMap(data);
+    if(native===undefined){this.blank('正在载入小地图。');return;}
+    this.terrain=native?this.nativeTerrain(data,ground,native):this.buildTerrain(data,ground);
+    this.lastPaint=null;
+   }
    if(!this.terrain){this.blank('当前地图缩略图暂不可用。');return;}
-   const destination=this.destination?.value;
-   const key=`${player.pos.x},${player.pos.y},${player.cell.x},${player.cell.y},${destination}`;
+   const destination=this.destination?.value,{native,project,mark}=this.terrain;
+   const p=project(player.pos),pets=native?activePets(world,frame.pets).map(a=>project(a.pos)):[];
+   const key=[p.x,p.y,player.cell.x,player.cell.y,destination,...pets.flatMap(q=>[q.x,q.y])].join(',');
    if(this.lastPaint===key)return;
+   const title=`${data.label} · 地图 ${data.map}`,position=`坐标：(${player.cell.x}, ${player.cell.y})`;
+   if(this.name.textContent!==title)this.name.textContent=title;
+   if(this.position.textContent!==position)this.position.textContent=position;
+   if(this.status.textContent)this.status.textContent='';
    this.canvas.hidden=false;this.legend.hidden=false;
-   const ctx=this.ctx,p=this.terrain.project(player.pos);
-   ctx.clearRect(0,0,this.canvas.width,this.canvas.height);ctx.drawImage(this.terrain.image,0,0);
-   this.paintMarkers(data,destination);
-   ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fillStyle='#fff2a5';ctx.fill();ctx.strokeStyle='#172724';ctx.lineWidth=2;ctx.stroke();
-   this.canvas.setAttribute('aria-label',`${data.label}，当前位置 ${player.cell.x}，${player.cell.y}`);
+   if(this.lastPaint===null)this.leave();
+   const ctx=this.ctx,{width,height}=this.canvas;
+   ctx.clearRect(0,0,width,height);
+   if(native){
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(this.atlas,0,native.y,280,140,0,0,width,height);
+   }else ctx.drawImage(this.terrain.image,0,0);
+   this.paintMarkers(data,destination,pets.length>0);
+   if(native){
+    for(const pet of pets)mark(ctx,pet,2);
+    mark(ctx,p,3);
+   }else{
+    ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fillStyle='#fff2a5';ctx.fill();ctx.strokeStyle='#172724';ctx.lineWidth=2;ctx.stroke();
+   }
+   const aria=`${data.label}，当前位置 ${player.cell.x}，${player.cell.y}`;
+   if(this.canvas.getAttribute?.('aria-label')!==aria)this.canvas.setAttribute('aria-label',aria);
    this.lastPaint=key;
   }
-  destroy(){this.clear();this.destroyed=true;}
+  destroy(){
+   this.clear();this.destroyed=true;this.atlas=null;
+   this.canvas.removeEventListener?.('pointermove',this.hover);
+   this.canvas.removeEventListener?.('pointerleave',this.leave);
+   this.canvas.removeEventListener?.('pointercancel',this.leave);
+  }
  }
  root.MinimapUI=MinimapUI;
 })(typeof window!=='undefined'?window:globalThis);
