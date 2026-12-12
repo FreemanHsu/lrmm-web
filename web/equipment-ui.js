@@ -142,6 +142,7 @@ class EquipmentUI {
   if(slot===undefined)return {reason:'候选装备槽已占用，请先单独脱下；不会自动交换。'};
   return {reason:'',equipment_slot:slot};
  }
+ stationary(){return !this.v.equipmentStationary||this.v.equipmentStationary()===true}
  choiceValid(c=this.choice){return !!c&&this.current(c)&&equal(c.inventory,this.world?.inventory)&&equal(c.player,this.world?.player)&&equal(c.profiles,this.profiles)}
  choose(kind){
   const value=this.$(kind==='equip'?'source':'worn').value;this.choice=null;
@@ -190,15 +191,16 @@ class EquipmentUI {
   const key=`${token.epoch}:${token.request_id}`;if(this.refreshed.has(key)||!waiting())return;this.refreshed.add(key);
   try{await this.v.live.refresh()}catch{if(waiting()){this.unknown=true;this.note='同步未完成，请使用“同步当前连接”核对；不要重复提交。';this.paint()}}
  }
+ canSubmit(c){return this.stationary()&&this.choiceValid(c)}
  async confirm(){
   if(this.confirming)return;
   this.confirming=true;
   let c,check,id;
   try{
-   this.paint();if(this.gate()||!this.choiceValid())return;
+   this.paint();if(this.gate()||!this.canSubmit())return;
    c=this.choice;check=this.inspect(c.kind,c.item);if(check.reason)return;
    id=crypto.randomUUID();
-   if(!requestId(id)||this.gate()||this.choice!==c||!this.choiceValid(c)){this.paint();return}
+   if(!requestId(id)||this.gate()||this.choice!==c||!this.canSubmit(c)){this.paint();return}
   }finally{this.confirming=false}
   const body={epoch:c.epoch,request_id:id,equipment_slot:check.equipment_slot,expected_item:copy(c.item)};
   if(c.kind==='equip')body.pocket_slot=c.item.slot;
@@ -210,7 +212,7 @@ class EquipmentUI {
   const previous=this.operation;
   if(previous)this.superseded.add(previous.request_id);
   this.operation=null;this.flight=token;this.choice=null;this.unknown=false;this.note='装备请求发送中，等待服务器确认；发送后不能撤销。';this.paint();let refresh=false;
-  if(this.gate(true)||this.flight!==token||this.request?.request_id!==id||this.operation||this.unknown||!this.choiceValid(c)){
+  if(this.gate(true)||this.flight!==token||this.request?.request_id!==id||this.operation||this.unknown||!this.canSubmit(c)){
    if(this.flight===token){
     this.flight=null;this.request=null;this.operation=previous;
     if(previous)this.superseded.delete(previous.request_id);
@@ -305,16 +307,21 @@ class EquipmentUI {
   const p=c&&this.profile(c.item),level=this.world?.player?.level;
   const requirements=p?`穿戴条件 · ${p.required_level} 级（当前 ${integer(level,65535)?level+' 级':'待同步'}） · 角色类型${p.can_equip_type?'符合':'不符'} · 装备槽 ${p.allowed_slots.join('、')}`:'';
   const preview=c?`${c.kind==='equip'?'穿上':'脱下'}「${this.name(c.item.item)}」：${check.reason||(c.kind==='equip'?`背包槽 ${c.item.slot} → 装备槽 ${check.equipment_slot}。不会自动交换。`:`装备槽 ${c.item.slot} → 由服务器选择首个空背包格。`)} 附加 ${c.item.option}/${c.item.option_level}，协同 ${c.item.synergy}/${c.item.synergy_level}；属性以服务器同步为准。`:'选择一件背包装备或已穿装备，查看限制并确认单次操作。';
-  const text=[preview,requirements].filter(Boolean).join('\n');
+  const position=c&&!this.stationary()?'当前位置尚未确认。待机后在战斗栏选择“重新入图核对位置”，再重新选择装备。':'';
+  const text=[preview,requirements,position].filter(Boolean).join('\n');
   if(this.$('preview').textContent!==text)this.$('preview').textContent=text;
   this.paintSlots(c,gate);
   const label=c?(c.kind==='equip'?'确认穿上1件':'确认脱下1件'):'确认本次穿脱';
   if(this.$('confirm').textContent!==label)this.$('confirm').textContent=label;
-  this.$('confirm').disabled=!!gate||!c||!!check?.reason;this.$('cancel').disabled=!c;
+  this.$('confirm').disabled=!!gate||!c||!!position||!!check?.reason;this.$('cancel').disabled=!c;
   const status=[this.operationText(),this.note,gate].filter(Boolean).join(' ');
   if(this.$('status').textContent!==status)this.$('status').textContent=status;
  }
 }
+// A local idle animation does not settle the last reported movement segment.
+EquipmentUI.stationary=m=>!!m&&m.position_valid===true&&!m.position_requires_resync&&
+ Array.isArray(m.cell)&&Array.isArray(m.target)&&m.cell.length===2&&m.target.length===2&&
+ m.cell.every((v,i)=>integer(v,255)&&v===m.target[i]);
 EquipmentUI.compareStats=compareStats;
 EquipmentUI.mountHistory=mountHistory;
 root.EquipmentUI=EquipmentUI;

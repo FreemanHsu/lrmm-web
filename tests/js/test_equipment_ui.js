@@ -55,6 +55,17 @@ function setup(s=state(),siblings=false){
  return {ui,w,live,node,calls,choose,context,event:op=>ui.event({type:'equipment_operation',epoch:live.epoch,operation:op}),get refreshes(){return refreshes}};
 }
 const tests=[];const test=(name,fn)=>tests.push([name,fn]);
+test('idle after walking can preview but not submit an unsettled equipment change',async()=>{
+ const x=setup(),m={cell:[129,98],target:[123,104],position_valid:true};
+ x.ui.v.equipmentStationary=()=>x.w.EquipmentUI.stationary(m);
+ x.choose();assert.match(x.node('preview').textContent,/重新入图核对位置/);
+ assert(x.node('confirm').disabled);await x.ui.confirm();assert.equal(x.calls.length,0);
+ m.cell=[123,104];x.ui.paint();assert(!x.node('confirm').disabled);
+ for(const change of [{position_valid:false},{position_requires_resync:true},{target:null},{cell:[123]}]){
+  assert(!x.w.EquipmentUI.stationary({...m,...change}));
+ }
+ m.position_requires_resync=true;await x.ui.confirm();assert.equal(x.calls.length,0);
+});
 test('ordinary controls cancel without POST, confirm once, preserve authority and exact request fields',async()=>{
  const x=setup();x.choose();assert.equal(x.node('confirm').disabled,false);assert.match(x.node('preview').textContent,/<装备>佩斯项链.*23 → 装备槽 6/);
  x.node('cancel').onclick();await x.ui.confirm();assert.equal(x.calls.length,0);assert.match(x.node('status').textContent,/未发送/);
