@@ -80,7 +80,7 @@ def check(page):
         print(key,status.inner_text().split(' · ')[-1])
     page.keyboard.press('Escape')
     page.evaluate('gameplay.world.combat.target=null')
-    page.locator('[data-quickbar-slot="0"]').click()
+    page.locator('[data-quickbar-slot="0"]').click(modifiers=['Shift'])
     assert bag.is_visible() and page.evaluate('posts.length') == 3
 
 

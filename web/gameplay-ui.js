@@ -717,7 +717,7 @@ class GameplayUI {
   options('monster-list',monsters.map(e=>[e.key,`${this.name(e.resource)} #${e.id} · ${e.status===1?'死亡':e.hp+'/'+e.max_hp}`]),this.selected);
   options('drop-list',Object.values(w?.drops||{}).map(d=>[String(d.id),`${this.itemName(d)}${d.kind===1?'':' ×'+d.count} (${d.cell})`]),this.selectedDrop);
   const nearest=$('battle-nearest');if(nearest)nearest.disabled=!ready||actionBusy||!this.nearestMonster();
-  const target=w?.entities[this.selected],distance=this.displayDistance(target);$('target-health').textContent=target?`${this.name(target.resource)} · Lv.${target.level} · HP ${target.hp}/${target.max_hp}${target.status===1?' · 已死亡':distance===null?'':' · 约 '+distance+' 格'}`:'点击怪物或从列表选择目标';
+  const target=w?.entities[this.selected],distance=this.displayDistance(target);$('target-health').textContent=target?`${this.name(target.resource)} · Lv.${target.level??'?'} · HP ${target.hp??'?'}/${target.max_hp??'?'}${target.status===1?' · 已死亡':distance===null?'':' · 约 '+distance+' 格'}`:'点击怪物或从列表选择目标';
   $('battle-attack').disabled=!ready||actionBusy||!!this.pickupLock()||!target||target.status===1||target.hp===0||w?.player.hp===0||!!this.attackBlock();
   window.combatApproachUI?.paint();
   const drop=w?.drops[this.selectedDrop],coreReason=drop?.kind===1?this.coreBlocked():drop?.kind===0?this.ordinaryPickupBlocked():'';

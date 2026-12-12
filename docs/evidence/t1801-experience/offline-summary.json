@@ -126,6 +126,21 @@
       "status": "passed",
       "sha256": "52bc7e5382c7b567e947f16fcc062defb434f3a9d9b033e5a4ea955bf26f9748",
       "checks": 27
+    },
+    "t1051-quick-item-browser-portrait04": {
+      "status": "passed",
+      "sha256": "7b100a86a81625359804c7397f22cce47fbb68fdac8cba718a45b2d5268f6660",
+      "checks": 30
+    },
+    "t1100-delayed-quick-item-portrait04": {
+      "status": "passed",
+      "sha256": "26733f20ed0bee899827ef7790bb8fed61621d8f204b736ba1ebadd29f4a6366",
+      "checks": 29
+    },
+    "t710-quickbar-browser-portrait04": {
+      "status": "passed",
+      "sha256": "266d192ee63794b02a753c3e2be87a6920cd2054dd8e61b81e847384dad5e703",
+      "checks": 17
     }
   }
 }

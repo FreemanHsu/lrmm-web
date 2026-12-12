@@ -37,7 +37,7 @@ class QuickbarUI {
  build(){
   const bar=this.node('div',null,'quickbar-slots');bar.setAttribute('role','group');bar.setAttribute('aria-label','快捷栏当前页');
   this.slots=Array.from({length:10},(_,offset)=>{
-   const n=this.button('',()=>{if(!this.guard())return;this.selected=this.page*10+offset;this.activate(this.selected)});
+   const n=this.button('',event=>{if(!this.guard())return;this.selected=this.page*10+offset;this.activate(this.selected,'pointer',event?.shiftKey===true)});
    n.addEventListener('contextmenu',e=>{e.preventDefault();if(this.guard())this.clearSlot(this.page*10+offset)});
    n.addEventListener('dragstart',e=>{const payload=this.dragPayload(this.bindings[this.page*10+offset]);if(!payload||!e.dataTransfer){e.preventDefault();return}e.dataTransfer.setData(MIME,payload);e.dataTransfer.effectAllowed='copy'});
    n.addEventListener('dragover',e=>{if(Array.from(e.dataTransfer?.types||[]).includes(MIME)&&this.guard()){e.preventDefault();e.dataTransfer.dropEffect='copy'}});
@@ -54,7 +54,7 @@ class QuickbarUI {
   this.clearButton=this.button('清除此格',()=>{if(this.guard())this.clearSlot(this.selected)});
   for(const [name,n] of Object.entries({page:this.pageLabel,flip:this.pageButton,source:this.sourceSelect,target:this.targetSelect,bind:this.bindButton,clear:this.clearButton}))n.id='quickbar-'+name;
   this.status=this.node('p',null,'quickbar-status');this.status.id='quickbar-status';this.status.setAttribute('role','status');this.status.setAttribute('aria-live','polite');
-  const help=this.node('p','F1–F10 激活当前页快捷项：支持直用的普通 HP/MP 药对当前唯一成员使用1件，满值仍消耗；其余物品与技能进入选择。鼠标或按钮点击进入目标选择或预览，确认后才使用。Tab 翻页，右键清除。本机按角色保存。');
+  const help=this.node('p','F1–F10 激活当前页快捷项：支持直用的普通 HP/MP 药对当前唯一成员使用1件，满值仍消耗；其余物品与技能进入选择。鼠标点药格再点头像使用，Shift 点药格可到背包预览。Tab 翻页，右键清除。本机按角色保存。');
   this.element.replaceChildren(this.pageLabel,this.pageButton,bar,this.sourceSelect,this.targetSelect,this.bindButton,this.clearButton,this.status,help);
  }
  read(){
@@ -105,12 +105,12 @@ class QuickbarUI {
   if(changed){this.save();this.paint()}return changed;
  }
  // Input origin is transient; bindings, storage and drag payloads stay unchanged.
- activate(index,source='pointer'){
+ activate(index,source='pointer',inspect=false){
   if(source!=='pointer'&&source!=='function-key'||!this.guard())return false;
   const b=this.bindings[index];
   if(!b){this.note='已选择空格，可从来源列表绑定。';this.paint();return false}
   if(!this.source(b)){this.note='此快捷项当前不可用，绑定已保留。';this.paint();return false}
-  let result;try{result=this.onActivate(binding(b),source)}catch{result=null}
+  let result;try{result=this.onActivate(binding(b),source,inspect)}catch{result=null}
   const good=exact(result,['ok','message'])&&typeof result.ok==='boolean'&&typeof result.message==='string';
   this.note=good?result.message:'未能处理快捷操作，请从原面板核对当前状态。';this.paint();return good&&result.ok;
  }

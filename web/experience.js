@@ -15,13 +15,50 @@
   const [xp,hp,mp,lv]=button.children;
   const face={button,xp,hp,mp,lv};
   button.onclick=e=>{
+   if(aim){
+    const use=aim,down=medicineDown;
+    cancelAim();
+    if(canAimMedicine()&&!document.hidden&&document.hasFocus()&&down?.slot===slot&&e.detail===1&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey)
+     use.release(down.frozen);
+    return;
+   }
    const ui=window.memberSelectionUI;
-   if(button.disabled||!ui||e.ctrlKey||e.metaKey||e.altKey)return;
+   if(e.detail>1||button.disabled||!ui||e.ctrlKey||e.metaKey||e.altKey)return;
    if(e.shiftKey)ui.addMember(ui.snapshot(),{slot,generation:face.generation});
    else ui.choose(slot);
   };
   return face;
  });
+ const medicine=$('field-medicine');
+ let aim=null,medicineDown=null,aimTimer;
+ function canAimMedicine(){
+  return game&&desktop.matches&&window.worldPreview?.live.ready&&!$('world-map-panel').open;
+ }
+ function cancelAim(){
+  clearTimeout(aimTimer);aim=medicineDown=null;medicine.hidden=true;
+  hud.classList.remove('aiming');
+ }
+ function aimMedicine(choice){
+  cancelAim();aim=choice;
+  hud.classList.remove('folded');fold.setAttribute('aria-expanded','true');
+  hud.classList.add('aiming');
+  medicine.textContent=choice.name+' · 点头像使用 1 件 · 满值仍消耗 · Esc 取消';
+  medicine.hidden=false;aimTimer=setTimeout(cancelAim,10000);
+ }
+ document.addEventListener('pointerdown',e=>{
+  if(!aim)return;
+  const slot=faces.findIndex(f=>f.button.contains(e.target));
+  if(slot<0||!e.isPrimary||e.button!==0||e.shiftKey||e.altKey||e.metaKey||e.ctrlKey)return cancelAim();
+  medicineDown={slot,frozen:aim.press(slot)};
+ },true);
+ document.addEventListener('keydown',e=>{
+  if(!aim)return;
+  if(e.repeat||e.isComposing||e.keyCode===229)return;
+  cancelAim();
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation()}
+ },true);
+ for(const event of ['blur','pagehide','pointercancel','resize'])window.addEventListener(event,cancelAim);
+ document.addEventListener('visibilitychange',cancelAim);
  const fold=document.createElement('button');
  fold.className='native-fold';fold.title='收放队伍状态';fold.setAttribute('aria-label',fold.title);
  fold.onclick=()=>{fold.setAttribute('aria-expanded',String(!hud.classList.toggle('folded')))};
@@ -78,7 +115,8 @@
   clearInterval(waitingTimer);
   const inline=$('login-progress'),banner=$('field-wait');
   inline.hidden=banner.hidden=true;
-  const labels={login:'正在验证登录',characters:'正在读取角色列表',entering:'正在等待地图服入图数据',
+  if(name==='online'&&window.worldPreview?.live.ready)return;
+  const labels={online:'正在准备场景和角色',login:'正在验证登录',characters:'正在读取角色列表',entering:'正在等待地图服入图数据',
    transitioning:'正在切换地图',reconnecting:'正在恢复连接',disconnecting:'正在等待下线确认'};
   if(!Object.hasOwn(labels,name))return;
   const node=game?banner:inline,started=performance.now();
@@ -91,6 +129,7 @@
   update();waitingTimer=setInterval(update,1000);
  }
  function phase(name){
+  cancelAim();
   const active=name==='ready';
   if(active!==game&&(active||['selecting','offline','failed'].includes(name))){
    game=active;main.classList.toggle('in-world',game);
@@ -239,7 +278,7 @@
   if(canvas.dataset.hover!==kind)canvas.dataset.hover=kind;
   if(!hit){if(!box.hidden)box.hidden=true;return}
   const label=npc?window.NPC_ASSETS?.['npc:'+hit.resource]?.name||'NPC':
-   kind==='monster'?window.gameplay.name(hit.resource)+' · Lv.'+hit.level:window.gameplay.itemName(hit);
+   kind==='monster'?window.gameplay.name(hit.resource)+' · Lv.'+(hit.level??'?'):window.gameplay.itemName(hit);
   if(box.textContent!==label)box.textContent=label;
   box.hidden=false;
   box.style.left=Math.max(0,Math.min(event.clientX+15,innerWidth-box.offsetWidth-5))+'px';
@@ -313,5 +352,5 @@
  $('technique-first').onclick=()=>techniques(false);
  $('technique-second').onclick=()=>techniques(true);
  new MutationObserver(()=>techniques()).observe($('pet-synthesis-status'),{childList:true});
- window.Experience={phase,projectParty,quickbar,hover,growth,drawParty,techniques};
+ window.Experience={aimMedicine,canAimMedicine,phase,projectParty,quickbar,hover,growth,drawParty,techniques};
 })();

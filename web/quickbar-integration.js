@@ -35,7 +35,7 @@ function medicineEvidence(r,op){
 class QuickbarIntegration {
  constructor(view,element){
   this.v=view;
-  this.ui=new root.QuickbarUI({element,getContext:()=>this.context(),getSources:()=>this.sources(),onActivate:(b,source)=>this.activate(b,source)});
+  this.ui=new root.QuickbarUI({element,getContext:()=>this.context(),getSources:()=>this.sources(),onActivate:(b,source,inspect)=>this.activate(b,source,inspect)});
   // Keep transient pet identities out of the persisted slot binding and MIME.
   const dragPayload=this.ui.dragPayload.bind(this.ui),drop=this.ui.drop?.bind(this.ui);
   this.ui.dragPayload=b=>{
@@ -152,10 +152,10 @@ class QuickbarIntegration {
   const message=r.label+' · '+text;
   if(message!==r.message)this.ui.note=r.message=message;
  }
- directState(id){
+ directState(id,portrait=null){
   const w=this.v.liveWorld,p=w?.player,member=root.memberSelectionUI,selection=member?.snapshot(),roster=this.v.memberContext?.();
-  if(!this.context().ready||!natural(this.v.live.epoch)||!natural(this.v.live.generation)||!natural(p?.entity_id)||p.entity_id>1023||!roster?.ready||roster.epoch!==this.v.live.epoch||!natural(roster.entry_generation)||!selection||!natural(selection.revision)||selection.epoch!==roster.epoch||selection.entry_generation!==roster.entry_generation||!['single','subset','all'].includes(selection.mode)||!Array.isArray(selection.actors)||selection.actors.length!==1)return null;
-  const actor=selection.actors[0];
+  if(!this.context().ready||!natural(this.v.live.epoch)||!natural(this.v.live.generation)||!natural(p?.entity_id)||p.entity_id>1023||!roster?.ready||roster.epoch!==this.v.live.epoch||!natural(roster.entry_generation)||!selection||!natural(selection.revision)||selection.epoch!==roster.epoch||selection.entry_generation!==roster.entry_generation||!['single','subset','all'].includes(selection.mode)||!Array.isArray(selection.actors)||!portrait&&selection.actors.length!==1)return null;
+  const actor=portrait||selection.actors[0];
   if(!natural(actor?.slot)||actor.slot>3||!natural(actor.generation)||!Array.isArray(roster.actors)||roster.actors.filter(a=>a.slot===actor.slot&&a.generation===actor.generation).length!==1)return null;
   // Recheck request barriers during every frozen/prewrite comparison, including
   // the paint inside game.run; its own busy flag must not reject itself.
@@ -186,10 +186,10 @@ class QuickbarIntegration {
    // local timer or queued retry: becoming ready requires another user F.
    try{if((pet?pet.delayRemaining?.(profile):game.consumableDelayRemaining?.(profile))!==0)return null}catch{return null}
   }else if(profile.client_delay_ms!==undefined&&profile.client_delay_ms!==0)return null;
-  return {world:w,game,pet,member,source:item,owner:p,targetRow,data:copy({epoch:this.v.live.epoch,stream:this.v.live.generation,generation:game.generation,map:w.map,owner:{name:p.name,type:p.type,entity_id:p.entity_id,status:p.status,stats},selection,item,profile,target})};
+  return {world:w,game,pet,member,source:item,owner:p,targetRow,data:copy({epoch:this.v.live.epoch,stream:this.v.live.generation,generation:game.generation,map:w.map,owner:{name:p.name,type:p.type,entity_id:p.entity_id,status:p.status,stats},selection,portrait,item,profile,target})};
  }
  directCurrent(frozen){
-  const now=this.directState(frozen.data.item.item);
+  const now=this.directState(frozen.data.item.item,frozen.data.portrait);
   return !!now&&now.world===frozen.world&&now.game===frozen.game&&now.pet===frozen.pet&&now.member===frozen.member&&now.source===frozen.source&&now.owner===frozen.owner&&now.targetRow===frozen.targetRow&&same(now.data,frozen.data);
  }
  openBag(){const panel=document.getElementById('bag-panel');if(panel?.hidden)document.querySelector('[data-panel-target="bag-panel"]')?.click()}
@@ -233,15 +233,61 @@ class QuickbarIntegration {
   Promise.resolve(result).then(finish,finish);
   return {ok:true,message};
  }
- activate(binding,source='pointer'){
+ // A portrait names one recipient without changing the movement group. Keep
+ // transient recipient generations and the held stack out of persisted bindings.
+ aimItem(binding,source,reservation){
+  const selection=root.memberSelectionUI?.snapshot();
+  if(source!=='pointer'&&!(source==='function-key'&&selection?.actors.length>1))return null;
+  const roster=this.v.memberContext?.(),context=this.directContext(),index=this.ui.selected;
+  const held=this.ui.bindings[index],first=firstItem(context.world,binding.id);
+  if(!roster?.ready||!selection||!first||!ordinary(first[1],binding.id)||!same(held,binding))return null;
+  const stack=copy(first[1]),actors=copy(roster.actors),owner=context.world.player;
+  const identity=this.context().token,entity=owner.entity_id;
+  const current=()=>!this.destroyed&&(!this.directFlight||this.directFlight===reservation)&&this.context().ready&&this.context().token===identity&&
+    this.sameDirectContext(context)&&owner===context.world.player&&entity===owner.entity_id&&
+    this.ui.selected===index&&this.ui.bindings[index]===held&&same(held,binding)&&
+    same(selection,root.memberSelectionUI?.snapshot())&&same(actors,this.v.memberContext()?.actors)&&
+    firstItem(context.world,binding.id)?.[1]===first[1]&&same(stack,first[1]);
+  const reason=this.gate(true);
+  if(reason||!current())return {ok:false,message:reason||'快捷用药条件已变，请重新选择。'};
+  const press=slot=>{
+   const actor=actors.find(a=>a.slot===slot);
+   if(!actor||!current())return null;
+   return this.directState(binding.id,{slot,generation:actor.generation});
+  };
+  const release=frozen=>{
+   let result;
+   if(frozen&&current()){
+    const flight={context,frozen,pending:false};
+    this.directFlight=flight;
+    try{result=this.activateChoice(binding,flight)}
+    finally{if(!flight.pending&&this.directFlight===flight)this.directFlight=null}
+   }
+   this.ui.note=result?.message||'成员、药品或连接已变化，未使用药品。';
+   this.ui.paint();
+  };
+  const name=this.ui.source(binding)?.label||'药品';
+  root.Experience.aimMedicine({name,press,release});
+  return {ok:true,message:name+' · 点击队员头像使用 1 件，满值仍消耗。Esc 取消。'};
+ }
+ activate(binding,source='pointer',inspect=false){
   if(this.destroyed)return {ok:false,message:'快捷栏已关闭。'};
   this.refreshDirect();
   if(this.directFlight)return {ok:false,message:'快捷用药处理中，请等待当前结果。'};
   // Reserve before gate/snapshot/paint: any of those may synchronously reenter.
-  const direct=source==='function-key'&&binding?.kind==='item'&&directItems.has(binding.id);
-  const flight=direct?{context:this.directContext(),pending:false}:null;
+  const supported=binding?.kind==='item'&&directItems.has(binding.id);
+  const direct=source==='function-key'&&supported;
+  const aim=supported&&!inspect&&(direct||source==='pointer')&&root.Experience?.canAimMedicine?.();
+  const flight=direct||aim?{context:this.directContext(),pending:false}:null;
   if(flight)this.directFlight=flight;
-  try{if(flight)flight.frozen=this.directState(binding.id);return this.activateChoice(binding,flight)}finally{if(flight&&!flight.pending&&this.directFlight===flight)this.directFlight=null}
+  try{
+   if(direct)flight.frozen=this.directState(binding.id);
+   if(aim&&!flight.frozen){
+    const result=this.aimItem(binding,source,flight);
+    if(result)return result;
+   }
+   return this.activateChoice(binding,direct?flight:null);
+  }finally{if(flight&&!flight.pending&&this.directFlight===flight)this.directFlight=null}
  }
  activateChoice(binding,flight){
   if(!binding||Array.isArray(binding)||Object.keys(binding).length!==3||!['kind','id','caster'].every(k=>Object.hasOwn(binding,k))||!Number.isInteger(binding.id)||binding.id<1||binding.id>65535||!(binding.kind==='pet-skill'?[15,18,19,20,21].includes(binding.id)&&Number.isInteger(binding.caster)&&binding.caster>=0&&binding.caster<=2:['skill','item'].includes(binding.kind)&&binding.caster===0))return {ok:false,message:'快捷项格式无效，请重新绑定。'};
