@@ -87,3 +87,31 @@ class GrowthLoopReceipts(unittest.TestCase):
         self.assertEqual(before['player']['gold'] - after['player']['gold'], 2500)
         self.assertEqual({k:v for k,v in before['pets'].items() if k not in ('1:2', '1:9')},
                          after['pets'])
+
+    def test_same_selection_hour_and_independent_relogin(self):
+        run = evidence('continuous')
+        posts = run['posts']
+        self.assertEqual(posts[0][1], 'select')
+        self.assertEqual(posts[-1][1], 'logout')
+        self.assertGreaterEqual(posts[-2][0] - posts[1][0], 3600)
+        self.assertGreaterEqual(run['samples'][-1][0] - run['samples'][0][0], 3600)
+        self.assertFalse({'login', 'select', 'logout', 'allocate'} &
+                         {action for _, action in posts[1:-1]})
+        save = evidence('save-after-hour')
+        self.assertLess(save['before']['epoch'], save['closed']['epoch'])
+        self.assertLess(save['closed']['epoch'], save['independent']['epoch'])
+        self.assertTrue(save['closed']['closed'])
+        for field in ('player', 'skills', 'sp', 'pets', 'inventory', 'techniques', 'quests'):
+            self.assertEqual(save['before'][field], save['independent'][field])
+
+    def test_same_level_xp_between_level_and_lower_mp_then_regeneration(self):
+        sample = evidence('repeat-training')['observations']['petLevelAndRegen']
+        level, xp, stats, *regen = map(bytes.fromhex, sample['ordered'])
+        self.assertEqual([b[:2] for b in (level, xp, stats)], [b'\xb8\0', b'\xb6\0', b'\xbc\0'])
+        self.assertEqual(int.from_bytes(xp[2:], 'little'), 194169)
+        self.assertEqual(level[42:50], bytes.fromhex('0201440002014400'))
+        self.assertEqual(stats[22:30], bytes.fromhex('02013c0002014400'))
+        self.assertEqual([b[:3] for b in regen], [b'\xbd\x00\x0b'] * 4)
+        self.assertEqual([int.from_bytes(b[3:], 'little') for b in regen], [62, 64, 66, 68])
+        self.assertIn('升级后 MP 回落', sample['capture']['warning'])
+        self.assertEqual(sample['postRecovery'], [258, 68, 258, 68])
