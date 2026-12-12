@@ -34,6 +34,17 @@ function operation(w,status){return {...w.inventory_operation,status}}
  for(const mode of ['snapshot','full','dead','pending','npc']){
   ({u,w,v,sent}=setup());if(mode==='snapshot')u.event({type:'pet_snapshot',complete:false});if(mode==='full')for(let i=0;i<20;i++)w.pets[`1:${i}`]={...pet(),slot:i};if(mode==='dead')w.player.hp=0;if(mode==='pending')w.inventory_operation={status:'pending'};if(mode==='npc')context.window.npcUI={flow:{pending:{closed:true}}};u.paint();assert.equal($('drop-pickup').disabled,true,mode);await assert.rejects(u.pickup());assert.equal(sent.length,0);delete context.window.npcUI;
  }
+ for(const source of ['target','member']){
+  ({u,w,v,sent}=setup());
+  if(source==='target')w.combat.target='4:1';else u.fighting.add(0);
+  u.paint();assert.equal($('drop-pickup').disabled,true);
+  await assert.rejects(u.pickup(),/停止战斗/);assert.equal(sent.length,0);
+ }
+ for(const patch of [{kind:'pickup_item'},{epoch:6},{request_id:'different'},{prior_session:true},{drop:{...initial,generation:5}}]){
+  ({u,w,v}=setup());
+  v.live.post=async()=>({...operation(w,'confirmed'),...patch});
+  await u.pickup();assert.equal(w.inventory_operation.status,'unconfirmed');assert.equal(v.live.refreshCalls,1);
+ }
  for(const change of ['generation','resource','variant','cell','epoch','cancel']){
   ({u,w,v,sent}=setup([20,10]));let waited=0;onWait=()=>{if(waited++)return;if(change==='generation')w.drops[4]={...w.drops[4],generation:4};if(change==='resource')w.drops[4].resource=420;if(change==='variant')w.drops[4].variant=1;if(change==='cell')w.drops[4].cell=[21,10];if(change==='epoch')v.live.epoch++;if(change==='cancel')$('drop-cancel').onclick()};await assert.rejects(u.pickup(),undefined,change);assert.equal(sent.length,0,change);
  }

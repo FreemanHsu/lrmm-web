@@ -708,7 +708,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
                         or op in (0xbc,0xbd,0xb6,0xb8) and len(b)>1 and b[1]<3
                         or op==0xbc and len(b)>1 and 10<=b[1]<=29):
    pet=self.observe_owner_pet(b,t)
-   if pet is not None and isinstance(self.inventory_intent,CorePickup):
+   if pet is not None and self.core_write_started():
     self.finish_core_observation(self.inventory_intent.observe_pet(pet))
    elif op in (0x53,0x8e,0x8f,0x91) and self._owner_pet_current() and isinstance(self.inventory_intent,CorePickup):
     # A concurrent container mutation is not proof of this core's acquisition.
@@ -835,10 +835,12 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    drop=self.world['drops'].get(str(identity))
    self.world['drops'].pop(str(identity),None);pending=self.world['pickup_pending'].pop(str(identity),None)
    self.emit('pickup',actor=f'{who>>13}:{who&8191}',drop_id=identity,drop_kind=drop.get('kind') if drop else None)
-   if isinstance(self.inventory_intent,CorePickup):self.finish_core_observation(self.inventory_intent.observe_pickup(who>>13,who&8191,identity))
+   if self.core_write_started():self.finish_core_observation(self.inventory_intent.observe_pickup(who>>13,who&8191,identity))
    elif pending is not None and not isinstance(self.inventory_intent,OrdinaryPickup) and who!=(3<<13|self.world['player']['entity_id']):self.reconcile_inventory()
   elif op==0x86 and len(b)==1 and self.world:
-   if isinstance(self.inventory_intent,CorePickup):self.finish_core_observation(self.inventory_intent.reject_ownership())
+   if isinstance(self.inventory_intent,CorePickup):
+    if self.core_write_started():self.finish_core_observation(self.inventory_intent.reject_ownership())
+    else:self.finish_inventory('unconfirmed');self.reconcile_inventory()
    elif isinstance(self.inventory_intent,OrdinaryPickup) or self._ordinary_pickup_active_watch() is not None:pass
    elif len(self.world['pickup_pending'])==1:
     key=next(iter(self.world['pickup_pending']));self.world['pickup_pending'].clear()
@@ -1279,6 +1281,8 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   if self.world and isinstance(operation,(CorePickup,OrdinaryPickup)) and status!='pending':self.world['pickup_pending'].pop(str(operation.public()['drop']['id']),None)
   if status in ('confirmed','rejected'):self.inventory_intent=None
   self.emit('inventory_operation',operation=copy.deepcopy(result))
+ def core_write_started(self):
+  return isinstance(self.inventory_intent,CorePickup) and getattr(self.inventory_intent,'_gateway_write_gate_passed',False)
  def finish_core_observation(self,outcome):
   if outcome is None or self.world.get('inventory_operation',{}).get('status')!='pending':return
   self.finish_inventory(outcome)
@@ -1331,6 +1335,11 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   self.emit('inventory_operation',operation=copy.deepcopy(result))
   epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone
   entry_generation=self.entry_generation
+  core=isinstance(operation,CorePickup)
+  if core:
+   owner=self.owner_pet_context
+   revision=self.owner_pets.snapshot()['revision']
+   operation._gateway_write_gate_passed=False
   transfer_before=copy.deepcopy(world['inventory']['pocket']) if isinstance(operation,InventoryTransfer) else None
   def current():return self.epoch==epoch and self.client is client and self.world is world and getattr(self.client,'zone',None) is zone and (not isinstance(operation,(StatItemUse,PetStatItemUse,DyeItemUse,EquipmentEnchant,SynergyUpgrade)) or self.entry_generation==entry_generation) and (not isinstance(operation,EquipmentEnchant) or self.enchant_current(operation)) and (not isinstance(operation,SynergyUpgrade) or self.synergy_current(operation))
   def writable():
@@ -1342,6 +1351,14 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
           and (not isinstance(operation,EquipmentEnchant) or self.enchant_writable(operation))
           and (not isinstance(operation,SynergyUpgrade) or self.synergy_writable(operation))
           and (not isinstance(operation,PetStatItemUse) or self.pet_stat_item_writable(operation)))
+   if valid and core:
+    # The ground slot alone is not an identity. Recheck after waiting for
+    # the socket lock, before any incoming 67/87 can count for this pickup.
+    valid=(not self.core_write_started() and entry_generation==self.entry_generation
+           and owner is self.owner_pet_context and self._owner_pet_current()
+           and revision==self.owner_pets.snapshot()['revision']
+           and self.core_writable(operation))
+    if valid:operation._gateway_write_gate_passed=True
    # Connection.send calls this under its write lock, with no await before write.
    if valid and isinstance(operation,(InventoryTransfer,StatItemUse,PetStatItemUse,DyeItemUse,EquipmentEnchant,SynergyUpgrade)):
     if isinstance(operation,(StatItemUse,PetStatItemUse)):self.mark_stat_delay_write(operation)
@@ -1367,6 +1384,14 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     self.finish_inventory('unconfirmed');self.reconcile_inventory()
   if self.inventory_intent is operation and self.inventory_requests.get(request_id,{}).get('status')=='pending':self.task(expire())
   return copy.deepcopy(self.inventory_requests[request_id])
+ def core_writable(self,operation):
+  w=self.world;p=w['player'];expected=operation.public()['drop'];key=str(expected['id'])
+  drop=w['drops'].get(key)
+  return (key in w['pickup_pending'] and drop is not None and all(drop.get(k)==v for k,v in expected.items())
+          and p['entity_id']==operation.actor_id and type(p.get('hp')) is int and p['hp']>0 and p.get('status')!=1
+          and w.get('pets_snapshot_complete') is True and not self.pending and not w['combat']['target']
+          and not self.dialog_session.pending and not self.dialog_session.uncertain
+          and self.motion_proof and reported_near(self.latest[0],expected['cell'],1,self.flags,self.width,self.height))
  async def pickup_core(self,obj):
   async with self.request_lock:
    self.check_skill_idle();self.check_shop_idle()

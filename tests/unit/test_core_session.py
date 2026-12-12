@@ -23,6 +23,23 @@ class CoreSession(unittest.IsolatedAsyncioTestCase):
   self.new=pet();self.wire=b'\x67'+bytes.fromhex(self.new['record_hex']);self.ack=b'\x87'+struct.pack('<HH',3<<13|22,4)
  async def asyncTearDown(self):await test_gameplay.GameplaySession.asyncTearDown(self)
  async def pickup(self,obj=None):return await self.b.api_post('/api/core/pickup',obj or self.obj)
+ async def test_waiting_for_socket_cannot_capture_an_unrelated_pet_and_ack(self):
+  send=self.b.client.send_guarded
+  async def delayed(payload,guard):
+   await self.b.on_packet(self.wire,1)
+   await self.b.on_packet(self.ack,2)
+   await send(payload,guard)
+  self.b.client.send_guarded=delayed
+  self.assertEqual((await self.pickup())['status'],'unconfirmed')
+  self.assertEqual(self.sent,[]);self.assertTrue(self.aborted)
+ async def test_waiting_for_socket_revalidates_authoritative_range(self):
+  send=self.b.client.send_guarded
+  async def delayed(payload,guard):
+   self.b.latest[0]['cell']=[7,10]
+   await send(payload,guard)
+  self.b.client.send_guarded=delayed
+  self.assertEqual((await self.pickup())['status'],'unconfirmed')
+  self.assertEqual(self.sent,[]);self.assertTrue(self.aborted)
  async def test_pet_then_own_ack_confirms_once_without_synthetic_pocket_write(self):
   before=copy.deepcopy(self.b.world['pets']);r=await self.pickup();self.assertEqual(r['status'],'pending');self.assertEqual(self.b.world['pets'],before)
   await self.b.on_packet(self.wire,1);self.assertEqual(self.b.world['inventory_operation']['status'],'pending')
