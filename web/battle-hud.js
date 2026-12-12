@@ -65,6 +65,33 @@ function mount(game){
   });
  };
  cancel.onclick=()=>root.fireballUI?.cancel();
+ const idle=make(focus,'div','party-command'),hint=make(focus,'div','party-hint');
+ idle.id='battle-no-hit';hint.id='drop-recovery';
+ for(const n of [idle,hint])n.setAttribute('role','status');
+ const reselect=make(focus,'button','party-position');
+ reselect.id='drop-reselect';reselect.type='button';set(reselect,'重新选择此掉落');
+ reselect.title='只选择当前地面记录。请核对后再点“靠近并拾取”。';
+ let candidate=null,nextHintAt=Infinity;
+ reselect.onclick=()=>{if(candidate&&!game.reselectDrop(candidate))paint()};
+ function guidance(live,w,active){
+  const state=game.dropHintState(),owner=game.v.sim?.player;
+  set(hint,state?.text||'');
+  candidate=state?.candidate||null;reselect.hidden=!candidate;
+  const dismiss=document.getElementById('drop-cancel');
+  if(!game.selectedDrop&&dismiss){
+   dismiss.disabled=!state;
+   set(dismiss,state?'关闭提示':'取消选择／接近');
+  }else if(dismiss)set(dismiss,'取消选择／接近');
+  nextHintAt=state?.next??Infinity;
+  // A UI reminder only. Never emit an attack, stop, approach or resync.
+  const watching=live.ready&&w?.player.hp>0&&active?.hp>0&&active.status!==1&&
+   !game.targetReplaced&&!game.attackUncertain&&!game.attackFlight&&!live.movementUncertain&&
+   game.fighting.has(3)&&Number.isFinite(game.ownerHitDue);
+  const elapsed=watching&&performance.now()>=game.ownerHitDue;
+  if(watching&&!elapsed)nextHintAt=Math.min(nextHintAt,game.ownerHitDue);
+  set(idle,elapsed&&owner&&!owner.route?.length&&!owner.segment&&!live.pending?.size?
+   '主人已超过 8 秒未见命中。可先停攻，核对目标后手动靠近。':'');
+ }
  function meter(node,label,n,max){
   set(node,label+' '+n+' / '+max);
   const width=n!=='?'&&max>0?Math.min(100,100*n/max)+'%':'0%';
@@ -91,12 +118,13 @@ function mount(game){
   set(alert,hero?.hp===0?'角色已死亡，请返回复活点。':
    game.lastCounterattack&&hero?.hp<hero?.maxHP?'主人刚受击！停攻也会停止宠物支援。可单选主人用药或移动脱离。':warnings.join(' '));
   const active=w?.entities[w.combat?.target],m=w?.entities[game.selected];
+  guidance(live,w,active);
   const f=root.fireballUI,profile=f?.getProfile(),preview=f?.preview;
   const pending=game.attackUncertain||live.movementUncertain;
   const gate=pending?'结果未明，请同步核对，勿重发。':!rows.length?'等待连接同步。':
     !profile?'请在技能面板查看火球术等级。':f.gate();
   const message=game.attackBlock()||(!chosen.length?'请选择成员':live.pending?.size?'移动待确认':
-   !m?'请选择怪物':m.hp===0||m.status===1?'目标已死亡，请重选':game.attackFlight?'等待请求确认':
+   !m?(Object.values(w.entities).some(e=>e.kind===4)?'请选择怪物':''):m.hp===0||m.status===1?'目标已死亡，请重选':game.attackFlight?'等待请求确认':
    game.busy?'等待操作完成':rows[0]?.hp===0?'请先复活':'');
   set(command,[active&&!game.targetReplaced?'攻击目标 '+game.name(active.resource)+' #'+active.id:'',message].filter(Boolean).join(' · '));
   const owner=live.motion?.get(0);
@@ -118,7 +146,7 @@ function mount(game){
  let lastMotion='';
  function motionChanged(sim){
   const flags=[sim.player,...sim.pets].map(a=>a.route?.length||a.segment?'1':'0').join('');
-  if(flags!==lastMotion){lastMotion=flags;paint()}
+  if(flags!==lastMotion||nextHintAt!==Infinity&&performance.now()>=nextHintAt){lastMotion=flags;paint()}
  }
  return {paint,motionChanged};
 }
