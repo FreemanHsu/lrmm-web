@@ -58,6 +58,44 @@ let count=0;async function test(name,fn){await fn();count++;console.log('PASS '+
  });
  await test('unknown potion HTTP remains locked and no repeated key resends it',async()=>{
   const f=fixture();assert.equal(f.go().ok,true);f.posts[0].reject(Error('synthetic transport unknown'));await flush();assert.equal(f.game.statItemBusy,true);assert.equal(f.go().ok,false);assert.equal(f.posts.length,1);
+  assert.match(f.adapter.ui.note,/用药结果未明/);assert.equal(f.bag.opens,0);
+  f.settle();f.adapter.paint();assert.match(f.adapter.ui.note,/服务器已确认/);assert.equal(f.game.statItemBusy,false);
+ });
+ await test('server refusal stays visible outside the bag, no automatic retry',async()=>{
+  const f=fixture();f.go();f.posts[0].reject(Object.assign(Error('refused'),{serverRejected:true}));await flush();
+  assert.match(f.adapter.ui.note,/未提交/);assert.equal(f.bag.opens,0);assert.equal(f.game.statItemBusy,false);assert.equal(f.posts.length,1);
+ });
+ await test('receipt before HTTP wins and HTTP cannot overwrite the next quickbar note',async()=>{
+  const f=fixture();f.go();f.settle();f.adapter.paint();
+  assert.match(f.adapter.ui.note,/角色 OWNER HP.*服务器已确认/);f.adapter.ui.note='下一条提示';
+  await flush();f.adapter.paint();assert.equal(f.adapter.ui.note,'下一条提示');assert.equal(f.bag.opens,0);
+ });
+ for(const [name,change] of Object.entries({
+  request:o=>o.request_id+='-old',epoch:o=>o.epoch=2,prior:o=>o.prior_session=true,
+  source:o=>o.observed.source=false,stat:o=>o.observed.stat=false,quantity:o=>o.item.count++,
+  profile:o=>o.profile_id='invalid',value:o=>o.observed.value=65536
+ }))await test('incomplete or unrelated confirmation never reaches the quickbar: '+name,async()=>{
+  const f=fixture();f.go();f.settle();change(f.w.inventory_operation);f.adapter.paint();await flush();
+  assert.doesNotMatch(f.adapter.ui.note,/服务器已确认/);assert.equal(f.game.statItemBusy,true);
+  assert.equal(f.go().ok,false);assert.equal(f.posts.length,1);assert.equal(f.bag.opens,0);
+ });
+ for(const [status,expected] of [['rejected',/未完成/],['conflict',/回执不一致/],['unconfirmed',/结果未明/]])await test(status+' remains visible and locked',async()=>{
+  const f=fixture();f.go();f.settle();f.w.inventory_operation.status=status;f.adapter.paint();await flush();
+  assert.match(f.adapter.ui.note,expected);assert.equal(f.game.statItemBusy,true);assert.equal(f.posts.length,1);
+ });
+ for(const change of [f=>f.view.live.generation++,f=>f.roster.entry_generation++,f=>f.w.player.entity_id++])await test('old receipt cannot cross stream, entry or owner',async()=>{
+  const f=fixture();f.go();f.settle();change(f);f.adapter.ui.note='当前连接';f.adapter.paint();await flush();
+  assert.equal(f.adapter.ui.note,'当前连接');assert.equal(f.adapter.directReceipt,null);
+ });
+ await test('outside combat the pet sender must validate the exact pet before showing success',async()=>{
+  const pet=require('./test_pet_stat_item_ui.js'),f=helpers.fixture(1);
+  const x=pet.setup({...pet.state(),world:f.w});f.window.petStatItemUI=x.ui;f.view.live=x.live;
+  assert.equal(f.go().ok,true);assert.equal(x.calls.length,1);assert.equal(f.bag.opens,0);
+  const post=x.calls[0],op=pet.receipt(post.body,'confirmed');
+  const stale=structuredClone(op);stale.target.generation++;
+  x.event(stale);f.adapter.paint();assert.doesNotMatch(f.adapter.ui.note,/服务器已确认/);
+  x.event(op);f.adapter.paint();post.resolve({status:'pending'});await flush();
+  assert.match(f.adapter.ui.note,/出战槽 1 HP.*服务器已确认/);assert.equal(f.bag.opens,0);
  });
  console.log(`${count} owner combat potion groups passed; real production gates/sender with synthetic transport, no service traffic.`);
 })().catch(error=>{console.error(error);process.exitCode=1});

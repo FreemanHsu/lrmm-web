@@ -90,10 +90,38 @@ class QuickbarIntegration {
   if(root.petPositiveUI?.busy||root.petTargetUI?.busy||((root.monsterStunUI?.busy||root.ownerWeakenUI?.busy||root.ownerBindUI?.busy)||root.areaStunUI?.busy||root.areaHealUI?.busy||root.areaDamageUI?.busy)||root.ownerCleanseUI?.busy||root.ownerSnatcherUI?.busy||root.fireballUI?.busy||root.petHealUI?.busy||root.selfEvasionUI?.busy||root.gameplay?.skillPanel?.selected)return '请先确认或取消当前技能选择。';
   return ownerConsumable?(this.v.quickbarConsumableGate?.()??'等待角色用药状态同步。'):(this.v.selfEvasionGate?.()??'等待操作状态同步。');
  }
- clear(){this.directFlight=null;this.petDrag=null}
+ clear(){this.directFlight=null;this.petDrag=null;this.clearReceipt()}
+ clearReceipt(){
+  if(this.directReceipt&&this.ui.note===this.directReceipt.message)this.ui.note='';
+  this.directReceipt=null;
+ }
  directContext(){return {world:this.v.liveWorld,epoch:this.v.live.epoch,stream:this.v.live.generation,entry:this.v.memberContext?.().entry_generation,game:root.gameplay,generation:root.gameplay?.generation}}
  sameDirectContext(c){const now=this.directContext();return !!c&&Object.keys(now).every(k=>now[k]===c[k])}
- refreshDirect(){if(this.directFlight&&!this.sameDirectContext(this.directFlight.context))this.clear()}
+ refreshDirect(){
+  if(this.directFlight&&!this.sameDirectContext(this.directFlight.context))this.clear();
+  const r=this.directReceipt;if(!r)return;
+  const current=this.context();
+  if(!current.ready||current.token!==r.token||this.v.liveWorld.player.entity_id!==r.owner||!this.sameDirectContext(r.context)||(r.pet&&r.pet!==root.petStatItemUI))this.clearReceipt();
+ }
+ // Display only. The business senders own both locks and proof validation.
+ // Neither a successful HTTP response nor a changed stat confirms consumption.
+ updateReceipt(){
+  const r=this.directReceipt;if(!r||r.done)return;
+  const {game,world,epoch}=r.context,op=r.pet?r.pet.operation:world.inventory_operation;
+  const match=op?.request_id===r.id&&op.kind===(r.pet?'use_pet_stat':'use_stat')&&!op.prior_session&&(op.epoch===undefined||op.epoch===epoch);
+  const locked=r.pet?!!r.pet.flight:game.statItemBusy;
+  let text;
+  if(match&&op.status==='confirmed'&&locked===false&&op.observed?.source===true&&op.observed.stat===true){
+   text='服务器已确认消耗 1 件，数量和属性已同步。';r.done=true;
+  }else if(match&&op.status==='rejected')text='用药未完成，请核对背包和目标属性。';
+  else if(match&&op.status==='conflict')text='回执不一致，请同步核对；不会自动重发。';
+  else if(r.settled&&locked===false&&!match){
+   text='未提交此次用药，请核对状态后重新选择。';r.done=true;
+  }else if((match&&op.status!=='pending')||(r.settled&&!match))text='用药结果未明，请同步核对；不会自动重发。';
+  else return;
+  const message=r.label+' · '+text;
+  if(message!==r.message)this.ui.note=r.message=message;
+ }
  directState(id){
   const w=this.v.liveWorld,p=w?.player,member=root.memberSelectionUI,selection=member?.snapshot(),roster=this.v.memberContext?.();
   if(!this.context().ready||!natural(this.v.live.epoch)||!natural(this.v.live.generation)||!natural(p?.entity_id)||p.entity_id>1023||!roster?.ready||roster.epoch!==this.v.live.epoch||!natural(roster.entry_generation)||!selection||!natural(selection.revision)||selection.epoch!==roster.epoch||selection.entry_generation!==roster.entry_generation||!['single','subset','all'].includes(selection.mode)||!Array.isArray(selection.actors)||selection.actors.length!==1)return null;
@@ -153,7 +181,7 @@ class QuickbarIntegration {
   }
   selectedChoice=pet?pet.sourceItem:game.inventorySelection;selectedPreview=pet?.preview;
   const choiceCurrent=()=>sourceCurrent()&&(pet?pet.sourceItem===selectedChoice&&pet.preview===selectedPreview:game.inventorySelection===selectedChoice);
-  this.openBag();if(!current()||!choiceCurrent())return changed();
+  if(!current()||!choiceCurrent())return changed();
   const label=pet?`出战槽 ${data.target.slot+1}`:`角色 ${data.owner.name}`;
   this.ui.note=`快捷用药目标：${label}，使用 1 件；满值仍消耗 1 件。数量与属性等待服务器双证确认。`;this.ui.paint();
   if(!current()||!choiceCurrent())return changed();
@@ -162,9 +190,17 @@ class QuickbarIntegration {
   let result;
   try{result=pet?pet.confirm(check):game.run(()=>game.useStat(check))}catch{return changed()}
   flight.pending=true;
-  const finish=()=>{if(this.directFlight===flight)this.directFlight=null};
+  const id=(pet?pet.flight:game.statItemFlight)?.request_id;
+  const message=id?`已请求给${label}使用 1 件；满值仍消耗。等待服务器核对数量与${data.profile.stat.toUpperCase()}。`:'未取得快捷用药请求标识，请先核对状态。';
+  this.directReceipt=id?{context:flight.context,token:this.context().token,owner:data.owner.entity_id,pet,id,label:label+' '+data.profile.stat.toUpperCase(),message}:null;
+  const finish=()=>{
+   if(this.directFlight!==flight)return;
+   this.directFlight=null;this.refreshDirect();
+   if(!this.directReceipt)return;
+   this.directReceipt.settled=true;this.updateReceipt();this.ui.paint();
+  };
   Promise.resolve(result).then(finish,finish);
-  return {ok:true,message:`已请求给${label}使用 1 件；满值仍消耗。实际结果请查看用药状态，只有源数量与目标属性双证才确认。`};
+  return {ok:true,message};
  }
  activate(binding,source='pointer'){
   if(this.destroyed)return {ok:false,message:'快捷栏已关闭。'};
@@ -268,6 +304,7 @@ class QuickbarIntegration {
  }
  paint(){
   this.refreshDirect();
+  this.updateReceipt();
   this.ui.paint();
   const w=this.v.liveWorld;
   if(this.context().ready&&w.skills_snapshot_complete===true&&Array.isArray(w.skills)){
