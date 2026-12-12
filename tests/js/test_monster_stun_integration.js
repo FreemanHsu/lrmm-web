@@ -90,13 +90,13 @@ test('complete entity is projected before component event; observation-only upda
  const x=setup(),ui=x.w.monsterStunUI,m=x.s.world.entities['4:17'],actor={player:{route:['still moving']}};x.globals.remoteActors.set(m.key,actor);
  const observation={epoch:3,target:{key:m.key,resource:m.resource,entry_generation:m.entry_generation},complete:false,active_skills:[4],ended_skills:[],sequence:8};
  const event=ui.event.bind(ui);let seen;
- ui.event=(e,g)=>{if(e.type==='entity')seen=ui.selected().skill_observations;event(e,g)};
+ ui.event=(e,g)=>{if(e.type==='entity')seen=ui.selected()?.skill_observations;event(e,g)};
  await x.emit('entity',{entity:{...copy(m),skill_observations:observation}});
  assert.deepEqual(copy(seen),observation);assert.match(x.$('monster-stun-state').textContent,/已观察昏迷活动/);assert.equal(ui.select(),false);assert.equal(x.globals.remoteActors.get(m.key),actor);assert.deepEqual(actor.player.route,['still moving']);
  const ended={...observation,active_skills:[],ended_skills:[4],sequence:9};await x.emit('entity',{entity:{...copy(m),skill_observations:ended}});assert.match(x.$('monster-stun-state').textContent,/已观察昏迷结束/);assert.equal(ui.select(),true);
  const samePlayer=actor.player;await x.emit('entity',{entity:{...copy(m),cell:[102,100],target:[102,100],direction:5,skill_observations:ended}});assert.equal(x.globals.remoteActors.get(m.key).player,samePlayer);assert.equal(samePlayer.direction,5);assert.deepEqual(copy(samePlayer.route),[]);
  const before=copy(x.s.world.entities[m.key]);await x.emit('entity',{epoch:2,entity:{...copy(m),entry_generation:99}});await x.emit('entity',{entity:{...copy(m),entry_generation:99}},0);assert.deepEqual(copy(x.s.world.entities[m.key]),before);
- await x.emit('entity',{entity:{...copy(m),entry_generation:8}});assert.equal(ui.preview,null);assert.match(x.$('monster-stun-state').textContent,/未知/);assert.notEqual(x.globals.remoteActors.get(m.key),actor);
+ await x.emit('entity',{entity:{...copy(m),entry_generation:8}});assert.equal(ui.selected(),null);assert.equal(ui.preview,null);assert.match(x.$('monster-stun-state').textContent,/未知/);assert.notEqual(x.globals.remoteActors.get(m.key),actor);
  await x.emit('entity_removed',{key:m.key});assert.equal(ui.selected(),null);assert.equal(x.globals.remoteActors.has(m.key),false);
 });
 test('new entry, phase, pagehide and late HTTP cannot restore old preview or apply receipts',async()=>{

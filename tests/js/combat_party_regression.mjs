@@ -154,3 +154,20 @@ test('HUD keeps selection separate from orders, observed hits and authoritative 
   f.live.ready=false;
   assert.equal(read().length,0);
 });
+
+test('returning for an authoritative position requires idle, living, settled party', () => {
+  const f=fixture(),ctx=vm.createContext({window:{}});
+  vm.runInContext(readFileSync(new URL('../../web/battle-hud.js',import.meta.url),'utf8'),ctx);
+  const gate=()=>ctx.window.BattleHUD.positionGate(f.game);
+  f.live.motion.set(0,{cell:[1,2],target:[2,2]});
+  Object.assign(f.game.v,{sim:{player:{route:[]}},quickbarConsumableGate:()=>'',fireballGate:()=>''});
+  assert.equal(gate(),'');
+  for(const key of ['attackFlight','attackUncertain','busy']){
+    f.game[key]=true;assert.ok(gate());f.game[key]=false;
+  }
+  f.world.combat.target='4:1';assert.ok(gate());f.world.combat.target=null;
+  f.live.pending.add(0);assert.ok(gate());f.live.pending.clear();
+  f.game.v.sim.player.route.push({});assert.ok(gate());f.game.v.sim.player.route=[];
+  f.game.v.fireballGate=()=>'pending';assert.ok(gate());
+  assert.equal(f.calls.length,0);
+});

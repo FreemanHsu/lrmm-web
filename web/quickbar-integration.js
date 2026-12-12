@@ -239,9 +239,9 @@ class QuickbarIntegration {
     return {ok:ui.select()===true,message:'已选择当前怪物施放抢夺术；请在技能面板确认或取消。'};
    }
    if(binding.id===8){
-    panel.open(true);const ui=root.fireballUI,blocked=ui?.gate()??'等待火球术状态同步。';
+    if(!root.battleHUD)panel.open(true);const ui=root.fireballUI,blocked=ui?.gate()??'等待火球术状态同步。';
     if(blocked)return {ok:false,message:blocked};
-    return {ok:ui.select()===true,message:'已选择当前怪物施放火球术；请在技能面板确认或取消。'};
+    return {ok:ui.select()===true,message:root.battleHUD?'请在地图旁确认或取消火球术。':'已选择当前怪物施放火球术；请在技能面板确认或取消。'};
    }
    if(binding.id===6){
     if(!root.SkillPanel.canCast(panel.world,panel.ready,panel.busy))return {ok:false,message:'当前不能选择治愈自己，请检查等级、MP和操作状态。'};

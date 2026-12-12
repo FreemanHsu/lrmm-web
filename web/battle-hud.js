@@ -11,7 +11,8 @@ function project(game,selection){
   const owner=a===w.player,slot=owner?0:a.slot+1,actor=owner?3:a.slot;
   const chosen=selected.some(x=>x.slot===slot&&(owner||a.generation===x.generation));
   const motion=live.motion?.get(slot);
-  const moving=motion?.cell?.some((n,i)=>n!==motion.target?.[i])&&Array.isArray(motion.target);
+  const local=slot?game.v.sim?.pets?.find(x=>x.serverSlot===slot&&x.generation===a.generation):game.v.sim?.player;
+  const moving=local?local.route?.length||local.segment:motion?.cell?.some((n,i)=>n!==motion.target?.[i])&&Array.isArray(motion.target);
   const ordered=game.fighting.has(actor);
   const state=a.hp===0||a.status===1?'死亡':
    game.attackFlight?.actor===actor?'发送中':
@@ -20,6 +21,15 @@ function project(game,selection){
   return {slot,chosen,ordered,state,name:owner?a.name:(a.name||game.name(a.resource)),level:value(a.level),
    hp:value(a.hp),maxHP:value(a.max_hp),mp:value(a.stats?.[11]),maxMP:value(a.stats?.[13])};
  });
+}
+function positionGate(game){
+ const {live,sim}=game.v,w=game.world,player=sim?.player,m=live.motion?.get(0);
+ if(!live.ready||!w||!(w.player.hp>0)||!m||!player)return '等待角色同步';
+ if(live.movementUncertain||game.attackUncertain||game.attackFlight||live.movingPost||live.pending.size||
+    game.busy||game.statItemBusy||w.combat?.target||game.fighting.size||root.fireballUI?.busy||
+    game.v.quickbarConsumableGate?.()!==''||game.v.fireballGate?.()!=='')return '请先停战并等待操作确认';
+ if(player.route?.length||player.segment||sim.updates?.length)return '请等待走完当前移动';
+ return '';
 }
 function mount(game){
  const team=document.getElementById('battle-hud'),focus=document.getElementById('battle-focus');
@@ -32,12 +42,28 @@ function mount(game){
   return {card,name:make(line,'strong',''),state:make(line,'span',''),hp:make(card,'div','party-bar hp'),mp:make(card,'div','party-bar mp')};
  });
  const selection=make(team,'div','party-hint'),command=make(focus,'div','party-command');
- const controls=make(focus,'div','party-cast'),cast=make(controls,'button',''),cancel=make(controls,'button','');
- cast.type=cancel.type='button';cast.id='battle-fireball';cancel.id='battle-fireball-cancel';
+ const controls=make(focus,'div','party-cast'),cast=make(controls,'button',''),confirm=make(controls,'button',''),cancel=make(controls,'button','');
+ cast.type=confirm.type=cancel.type='button';confirm.id='battle-fireball-confirm';cast.id='battle-fireball';cancel.id='battle-fireball-cancel';
  set(cancel,'取消');const reason=make(focus,'div','party-reason'),result=make(focus,'div','party-result');
  result.setAttribute('role','status');
  // Keep preview and commit on the normal skill lifecycle including its final identity check.
- cast.onclick=()=>{const f=root.fireballUI;if(f?.preview)void f.confirm();else f?.select()};
+ cast.onclick=()=>root.fireballUI?.select();
+ confirm.onclick=()=>root.fireballUI?.confirm();
+ const reposition=make(focus,'button','party-position');
+ reposition.id='battle-position';reposition.type='button';set(reposition,'重新入图核对位置');
+ let requested=null;
+ reposition.onclick=()=>{
+  const epoch=game.v.live.epoch;
+  if(requested===epoch||reposition.hidden)return;
+  const blocked=positionGate(game);
+  if(blocked){game.note(blocked);return}
+  requested=epoch;reposition.disabled=true;
+  game.run(async()=>{
+   game.note('正在重新入图。请等待状态同步，再选择目标。');
+   const result=await game.post('/api/resync',{});
+   if(!result?.resyncing)throw Error('位置同步结果未明，请检查连接。');
+  });
+ };
  cancel.onclick=()=>root.fireballUI?.cancel();
  function meter(node,label,n,max){
   set(node,label+' '+n+' / '+max);
@@ -65,16 +91,27 @@ function mount(game){
   const message=game.attackBlock()||(!chosen.length?'请选择成员':live.pending?.size?'移动待确认':
    !m?'请选择怪物':m.hp===0||m.status===1?'目标已死亡，请重选':game.attackFlight?'等待请求确认':
    game.busy?'等待操作完成':rows[0]?.hp===0?'请先复活':'');
-  set(command,(active&&!game.targetReplaced?'攻击目标 '+game.name(active.resource)+' #'+active.id+' · ':'')+message);
+  set(command,[active&&!game.targetReplaced?'攻击目标 '+game.name(active.resource)+' #'+active.id:'',message].filter(Boolean).join(' · '));
+  const owner=live.motion?.get(0);
+  reposition.hidden=!rows.length||!owner||!!w.combat?.target||(!owner.position_requires_resync&&owner.position_valid===true&&owner.cell?.every((n,i)=>n===owner.target?.[i]));
+  reposition.disabled=requested===live.epoch;
+  reposition.title='走完后重新连接当前角色，刷新静止位置并清除原目标，不会自动施法。';
+  cast.hidden=!!preview;confirm.hidden=!preview;confirm.disabled=!!gate;
+  set(confirm,'确认火球术 · '+(profile?.mp_cost??'?')+' MP');
   cast.disabled=!!gate;cancel.hidden=!preview;
-  set(cast,(preview?'确认施放':'火球术')+(profile?' · Lv.'+profile.level+' · '+profile.mp_cost+' MP':''));
+  set(cast,'火球术'+(profile?' · Lv.'+profile.level+' · '+profile.mp_cost+' MP':''));
   set(reason,gate||(preview?'主人 → '+preview.name+' #'+m.id+'，确认后扣除魔力':'主人施放 · 范围 '+profile.max_distance+' 格 · 点击预览'));
   const op=f?.operation;
   const feedback=f?.flight?'等待火球术确认，勿重复施放':op?.status==='confirmed'?'上次火球术 · 伤害 '+op.damage:
    op?f.describe(op):f?.previousOperation?'有历史施法记录，请在技能面板核对':'';
   set(result,feedback);
  }
- return {paint};
+ let lastMotion='';
+ function motionChanged(sim){
+  const flags=[sim.player,...sim.pets].map(a=>a.route?.length||a.segment?'1':'0').join('');
+  if(flags!==lastMotion){lastMotion=flags;paint()}
+ }
+ return {paint,motionChanged};
 }
-root.BattleHUD={mount,project};
+root.BattleHUD={mount,project,positionGate};
 })(typeof window==='object'?window:globalThis);

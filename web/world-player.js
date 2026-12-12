@@ -774,6 +774,7 @@ function render(){
  el('motion').textContent=`${paused?'已暂停':sim.player.action?'行走中':'待机'} · ${followCamera?'镜头跟随':'自由查看'} · ${liveMode?'在线':replay?'实测回放':'离线模拟'}`;
  if(liveMode&&live.ready&&live.metrics.length){const m=live.metrics.at(-1),c=sim.catchupEvents.at(-1);networkStatus(`请求→角色确认 RTT ${m.rtt_ms.toFixed(1)} ms · 待确认 ${live.pending.size} · ${c?'最近一次画面追赶事件：落后 '+c.lateMs+' ms，预算 '+c.budget+' / 基础 '+c.base:'尚未触发画面追赶'}`)}
  window.memberSelectionUI?.sync();
+ window.battleHUD?.motionChanged(sim);
  paintMemberMarquee();
  el('performance').textContent=`${fps} FPS · 画面对象 ${layers.flat().length} / ${data.objects.length}${liveWorld?' · 已同步周边实体 '+Object.keys(liveWorld.entities).length+' · 会话第 '+live.epoch+' 代':''} · 剩余 ${sim.player.route.length} 格 · 主轴 ${sim.player.budget*40} px/s · 待应用更新 ${sim.updates.length}`;
 }
