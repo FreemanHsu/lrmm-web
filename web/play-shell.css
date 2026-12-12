@@ -195,3 +195,44 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
 .role-attributes button{padding:5px 9px}
 #growth-confirm:enabled,.role-attributes button:enabled:hover{background:#236453;border-color:#6baa87}
 #growth-status{color:#a7dfbc}
+
+/* 1707 skill.ina, action 0 for learned skills and live quickbar sources.
+   Keep the labels, focus and click targets intact if the art is unavailable. */
+#skills-list summary[data-hero-icon]::before,
+#quickbar button[data-hero-icon]::before{
+ content:"";display:inline-block;vertical-align:middle;width:30px;height:30px;
+ margin-right:6px;image-rendering:pixelated;border-radius:3px;
+ background:url(gameplay/panel-icons.png) calc(-30px * var(--skill-index)) 0 no-repeat
+}
+#quickbar button[data-hero-icon]::before{float:left;margin:2px 3px 0 0}
+#skills-list details{padding:5px 10px;margin:4px 0;border-radius:5px}
+/* Native 20px action 1. The vertical strip has 31 cells with a 48px pitch. */
+#quickbar #quickbar-source[data-hero-icon],#play-windows #self-evasion-choice[data-hero-icon]{
+ background-image:url(gameplay/skill-choice.png);background-repeat:no-repeat;
+ background-position:5px calc(50% + (15 - var(--skill-index)) * 48px);
+ padding-inline-start:30px;image-rendering:pixelated
+}
+#play-area:has(#skills-list [data-hero-icon="8"]) :is(#battle-fireball,#fireball-select)::before{
+ content:"";display:inline-block;vertical-align:middle;width:20px;height:20px;
+ background:url(gameplay/skill-choice.png) 0 calc(50% + (15 - 7) * 48px) no-repeat;
+ margin-right:6px;image-rendering:pixelated
+}
+
+/* game.ace P10, upper 42×36 art only. The DOM owns the button captions. */
+#play-tools [aria-controls="role-panel"]{--menu-x:0px}
+#play-tools [aria-controls="pets-panel"]{--menu-x:-21px}
+#play-tools [aria-controls="bag-panel"]{--menu-x:-42px}
+#play-tools [aria-controls="skills-panel"]{--menu-x:-63px}
+#play-tools [aria-controls="world-map-panel"]{--menu-x:-84px}
+#play-tools [aria-controls="quest-panel"]{--menu-x:-105px}
+#play-tools [aria-keyshortcuts]::before{
+ content:"";display:inline-block;vertical-align:middle;width:21px;height:18px;
+ margin-right:4px;border-radius:3px;pointer-events:none;
+ background:url(gameplay/panel-icons.png) var(--menu-x) -15px / 465px 33px no-repeat
+}
+@media(min-width:981px) and (max-width:1400px){
+ #play-tools button{padding-inline:4px}
+}
+@media(max-width:650px){
+ main #quickbar button.quickbar-slot:is([data-hero-icon],[data-item-icon])::before{float:none;display:block;margin:0 auto 2px}
+}

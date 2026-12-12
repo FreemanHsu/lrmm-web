@@ -169,6 +169,7 @@ class SelfEvasionUI {
   choice.value=this.selectedKey;choice.disabled=!this.familyMode||!this.bound()||!this.v.live.ready||!!this.flight||!options.length;
   if(this.preview&&!this.previewValid()){this.preview=null;this.note='技能、MP 或连接已变化，请重新选择。'}
   const gate=this.gate(),p=this.preview,op=this.bound()?this.operation:null,c=this.selected();
+  root.SkillPanel?.paintIcon?.(choice,this.bound()&&this.v.live.ready&&this.familyMode?c?.skill:null);
   this.$('select').textContent='选择对自己施放';this.$('cast').textContent='确认施放';
   this.$('select').disabled=!!gate;this.$('cast').disabled=!!gate||!p;this.$('cancel').disabled=!p;
   const history=this.bound()&&this.previousOperation?'上次'+skillName(this.previousOperation.skill)+'记录：'+this.operationLabel(this.previousOperation)+' 此记录不确认当前施放。':'';

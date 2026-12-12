@@ -1196,6 +1196,14 @@
     "gameplay/203.png": {
       "bytes": 463755,
       "sha256": "0a30c7358dc945de8fef7832b3e197894f9695b6ae42f058ba2a1aa50c5cdedd"
+    },
+    "gameplay/panel-icons.png": {
+      "bytes": 34003,
+      "sha256": "a2cc929aa3c143481176f211b2813794228b9de1069117181e4821919ef1ea7d"
+    },
+    "gameplay/skill-choice.png": {
+      "bytes": 12222,
+      "sha256": "5302675c4a60ca4e6247c867fa5e3f42c0f669f81354c7b719cfbb54627d534f"
     }
   },
   "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate. T956 adds fixed owner9lv1 dual ef090/091, type0 action3 and WAV97; target action2/species audio and Windows parity remain partial. T958 adds owner10lv1 ef060 plus local cosmetic CRT-mod3 ef061/062/063 and two WAV98 creation requests; original RNG seed sequence and Windows mixer remain unverified."

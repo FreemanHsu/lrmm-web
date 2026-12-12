@@ -2,6 +2,19 @@
 (function(root){
 'use strict';
 class SkillPanel {
+ // Cosmetic only. The original character art is indexed by skill ID, never by
+ // level, sprite name, quickslot position or translated text.
+ static paintIcon(node,id){
+  if(!node?.style?.setProperty)return;
+  const valid=Number.isInteger(id)&&id>=1&&id<=31&&root.SkillCatalog?.entries?.[id]?.scope==='character';
+  if(!valid){
+   if(node.dataset.heroIcon){delete node.dataset.heroIcon;node.style.removeProperty('--skill-index')}
+   return;
+  }
+  if(node.dataset.heroIcon===String(id))return;
+  node.dataset.heroIcon=String(id);
+  node.style.setProperty('--skill-index',String(id-1));
+ }
  static canCast(world,ready,busy=false){
   const p=world?.player,s=p?.stats;
   return !!ready&&!busy&&world?.skill_operation?.status!=='pending'&&world?.skills_snapshot_complete===true&&Array.isArray(world.skills)&&world.skills.some(r=>r.skill===6&&r.level===5)&&
@@ -49,6 +62,7 @@ class SkillPanel {
    const catalog=root.SkillCatalog?.entries?.[row.skill];
    const node=document.createElement('details'),name=document.createElement('summary'),description=document.createElement('p');
    node.dataset.skill=String(row.skill);
+   if(Number.isInteger(row.level)&&row.level>0)SkillPanel.paintIcon(name,row.skill);
    name.textContent=`${catalog?.name||'技能 '+row.skill} · 等级 ${row.level} · 已投入 ${row.allocated_sp} 点`;
    description.textContent=catalog?.description||'此技能的原版说明尚未收录。';
    node.append(name,description);return node;

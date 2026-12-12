@@ -148,6 +148,7 @@ class QuickbarUI {
    const index=this.page*10+offset,b=this.bindings[index],s=b?this.sources.find(s=>key(s)===key(b)):null,n=this.slots[offset];
    const text=`F${offset+1} · ${b?(s?.label||(b.kind==='pet-skill'?`出战槽 ${b.caster+1} · 宠技 `:b.kind==='skill'?'技能 ':'物品 ')+b.id)+(s?.available?'':'（暂不可用）'):'空格'}`;
    if(n.textContent!==text)n.textContent=text;
+   root.SkillPanel?.paintIcon?.(n,ready&&s?.kind==='skill'&&s.available?s.id:null);
    n.className='quickbar-slot';n.setAttribute('data-quickbar-slot',String(index));n.disabled=!ready;n.draggable=ready&&!!this.source(b);n.setAttribute('aria-pressed',String(index===this.selected));n.setAttribute('aria-label',`第 ${this.page+1} 页 · ${text}`);
   }
   const signature=JSON.stringify(this.sources);
@@ -159,6 +160,8 @@ class QuickbarUI {
   }
   if(!this.sources.some(s=>key(s)===this.selectedSource&&s.available))this.selectedSource=this.sources.find(s=>s.available)?key(this.sources.find(s=>s.available)):'';
   if(this.sourceSelect.value!==this.selectedSource)this.sourceSelect.value=this.selectedSource;
+  const skill=ready&&this.sources.find(s=>s.kind==='skill'&&s.available&&key(s)===this.selectedSource);
+  root.SkillPanel?.paintIcon?.(this.sourceSelect,skill?.id);
   if(this.targetSelect.value!==String(this.selected))this.targetSelect.value=String(this.selected);
   this.sourceSelect.disabled=!ready||!this.selectedSource;this.bindButton.disabled=!ready||!this.selectedSource;this.clearButton.disabled=!ready||!this.bindings[this.selected];
   const status=[this.note,this.storageNote,!ready?'等待当前角色和连接同步。':''].filter(Boolean).join(' ');
