@@ -86,10 +86,37 @@ class NpcUI {
   }
   this.paint();
  }
+ hitAt(x,y,unique=false){
+  if(!this.world||!this.v.live.ready)return null;
+  let hit=null;
+  for(const n of Object.values(this.world.entities)){
+   if(n.kind!==5)continue;
+   const p=WorldNavigation.gridToWorld(...n.cell);
+   if(Math.abs(p.x-x)>=30||y<=p.y-70||y>=p.y+15)continue;
+   if(!unique)return n;
+   if(hit)return null;
+   hit=n;
+  }
+  return hit;
+ }
  pickAt(x,y){
-  if(!this.world||!this.v.live.ready)return false;
-  const hit=Object.values(this.world.entities).filter(e=>e.kind===5).map(n=>({n,p:WorldNavigation.gridToWorld(...n.cell)})).find(({p})=>Math.abs(p.x-x)<30&&y>p.y-70&&y<p.y+15);
-  if(!hit)return false;this.selected=hit.n.key;this.status('已选择NPC；靠近后点击“对话”。');this.paint();return true;
+  const hit=this.hitAt(x,y);
+  if(!hit)return false;
+  this.selected=hit.key;this.status('已选择NPC；靠近后点击“对话”。');this.paint();return true;
+ }
+ // Only the existing open action is eligible. Never choose a menu line,
+ // interrupt an open dialogue or start a position resync on a scene click.
+ directTalk(npc){
+  const {live,sim,nav}=this.v,m=live.motion?.get(0),owner=sim?.player;
+  if(!npc||this.world?.entities[this.selected]!==npc||this.world!==this.v.liveWorld||
+     !live.ready||live.movementUncertain||live.movingPost||live.pending?.size||
+     this.busy||this.flow.dialog||this.flow.pending||this.flow.uncertain||this.$('npc-open').disabled||
+     !(this.world.player.hp>0)||this.world.combat?.target||this.world.inventory_operation?.status==='pending'||
+     root.gameplay?.attackFlight||root.gameplay?.attackUncertain||root.gameplay?.fighting?.size||
+     root.fireballUI?.preview||!owner||owner.segment||owner.route?.length||sim.updates?.length||
+     m?.position_requires_resync||m?.position_valid!==true||
+     !root.DailyRoute?.withinNpcRange(m,owner.cell,nav,npc.cell))return false;
+  this.$('npc-open').click();return true;
  }
  // Use the speaker in the received dialog. Changing the nearby list
  // does not relabel an earlier reply or authorize a service.

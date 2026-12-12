@@ -96,10 +96,14 @@ class CharacterSelectionUI {
   this.panel.hidden=!this.visible;this.container.hidden=!this.visible;
   const locked=this.locked(),rows=this.selection?.characters||[];
   this.fieldset.disabled=locked;this.panel.setAttribute('aria-busy',String(!!this.flight||!!this.cancelFlight||this.submitted));
-  this.slots.forEach(({input,text},slot)=>{
+  this.slots.forEach(({input,text,label},slot)=>{
    const row=rows.find(row=>row.slot===slot);
    input.hidden=!row;input.disabled=locked||!row;input.checked=!!row&&this.selectedSlot===slot;
-   const type=row&&(integer(row.type)&&row.type<TYPES.length?TYPES[row.type]:`类型 ${typeof row.type==='number'?row.type:'未知'}`);
+   // The public roster supplies a character type, not hair or worn gear.
+   // This selects a fixed CSS illustration only. Do not infer a choice.
+   const known=row&&integer(row.type)&&row.type<TYPES.length;
+   label.setAttribute('data-entry-type',known?String(row.type):'');
+   const type=row&&(known?TYPES[row.type]:`类型 ${typeof row.type==='number'?row.type:'未知'}`);
    text.textContent=row?`槽 ${slot} · ${row.name} · ${type} · 等级 ${integer(row.level)?row.level:'未知'}`:`槽 ${slot} · ${this.valid?'空槽':'等待角色列表'}`;
   });
   this.confirmButton.disabled=locked||this.selectedSlot===null||typeof this.onSelect!=='function';this.cancelButton.disabled=!this.visible||!!this.cancelFlight||typeof this.onCancel!=='function';

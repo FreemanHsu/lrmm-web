@@ -15,6 +15,7 @@ if [ "$(node -p 'process.platform+":"+process.arch+":"+process.versions.node')" 
   node() { command node --no-sparkplug "$@"; }
 fi
 node --test tests/js/test_battle_feedback.js
+node --test tests/js/test_field_audio.js
 node tests/js/test_live_connection.js
 node tests/js/test_hard_reload_resume.js
 node tests/js/test_move_ui_notification.js

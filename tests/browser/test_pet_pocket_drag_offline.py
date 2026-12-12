@@ -275,6 +275,10 @@ def verify_summon(page, out, report):
         page.mouse.move(box['x']+box['width']/2+1, box['y']+box['height']/2, steps=2)
         page.mouse.up()
 
+    def preview(active=2):
+        page.locator('#pet-pocket-grid [data-slot="19"]').click()
+        page.locator('#pet-care button').nth(active).click()
+
     page.evaluate(SETUP, state)
     page.evaluate(SUMMON_SETUP, fixture)
     open_pets()
@@ -282,33 +286,33 @@ def verify_summon(page, out, report):
           'normal production host exposes three summon destinations with the existing pocket drag controller')
     page.evaluate('window.__summonBefore=JSON.stringify(gameplay.world.pets)')
     for active in range(3):
-        drag(active=active)
+        preview(active)
         check(f'petUI.selection?.kind==="pet_summon" && petUI.selection.pocket===19 && petUI.selection.active==={active} && !!petUI.selection.dragGuard && __petPosts.length===0',
-              f'native drop to empty active {active} creates only the existing summon preview')
+              f'detail button for empty active {active} creates only the existing summon preview')
         check('document.activeElement===document.getElementById("pet-summon-confirm") && !document.getElementById("pet-summon-confirm").disabled',
               'normal root callback focuses explicit summon confirmation')
         if active == 2:
             page.locator('#pets-panel').screenshot(path=str(out / 'summon-desktop-preview-synthetic.png'))
         page.locator('#pet-summon-cancel').click()
     check('!petUI.selection && __petPosts.length===0 && JSON.stringify(gameplay.world.pets)===__summonBefore',
-          'all three cancelled native drops preserve the complete authoritative roster')
-    drag();page.keyboard.press('Escape')
+          'all three cancelled detail previews preserve the complete authoritative roster')
+    preview();page.keyboard.press('Escape')
     check('!petUI.selection && __petPosts.length===0', 'Escape cancels unsent summon preview with zero POST')
-    drag();page.locator('[data-panel-close="pets-panel"]').click();open_pets()
+    preview();page.locator('[data-panel-close="pets-panel"]').click();open_pets()
     check('!petUI.selection && __petPosts.length===0', 'normal panel close discards only unsent summon preview')
     drag(source=0)
     check('!petUI.selection && __petPosts.length===0', 'variant1 pocket source cannot be dragged into summon')
-    drag()
+    preview()
     page.evaluate('async()=>{const p=structuredClone(gameplay.world.pets);p["1:19"].projection_revision++;await __summonOwner(p)}')
     check('!petUI.selection && document.getElementById("pet-summon-confirm").disabled && __petPosts.length===0',
           'authoritative full source change revokes unsent summon preview')
-    page.evaluate('__summonSeed()');drag()
+    page.evaluate('__summonSeed()');preview()
     page.evaluate('async()=>{const p=structuredClone(gameplay.world.pets);p["1:19"].generation++;await __summonOwner(p)}')
     check('!petUI.selection && __petPosts.length===0', 'same-slot replacement generation cancels the old source preview')
-    page.evaluate('__summonSeed()');drag()
+    page.evaluate('__summonSeed()');preview()
     page.evaluate('__summonSeed(undefined,1813)')
     check('!petUI.selection && __petPosts.length===0', 'new epoch/full sync cancels old drag choice without replay')
-    page.evaluate('__summonSeed()');drag()
+    page.evaluate('__summonSeed()');preview()
     page.evaluate('__summonOwner(__summonFixture.stages[0].pets)')
     check('!petUI.selection && __petPosts.length===0', 'authoritative source conversion and target occupation invalidate preview')
     page.evaluate('__summonSeed(__summonFixture.full)');drag()
@@ -320,18 +324,31 @@ def verify_summon(page, out, report):
     page.evaluate('''()=>{const d=new DataTransfer();d.setData('application/x-lrmm-pet-pocket-preview','foreign');
       document.querySelector('#pet-summon-slots [data-summon-slot="2"]').dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:d}));}''')
     check('!petUI.selection && __petPosts.length===0', 'external synthetic MIME token cannot create an internal drag intent')
+    for active in range(3):
+        drag(active=active)
+        check(f'__petPosts.length==={active+1} && __petPosts[{active}].body.active_slot==={active} && petUI.busy',
+              f'desktop native drag to slot {active} sends immediately')
+        page.evaluate("""async()=>{
+          const b=__petPosts.at(-1).body;
+          __petPosts.at(-1).resolve({kind:'pet_summon',epoch:b.epoch,request_id:b.request_id,
+            pocket_slot:b.pocket_slot,active_slot:b.active_slot,source_generation:b.expected_source.generation,status:'rejected'});
+          await Promise.resolve();
+        }""")
+        check('!petUI.busy && JSON.stringify(gameplay.world.pets)===__summonBefore',
+              'synthetic refusal leaves the roster unchanged')
+    report['synthetic_refusals']=page.evaluate('__petPosts.splice(0).map(({path,body})=>({path,body}))')
     page.set_viewport_size({'width':430,'height':900})
     drag()
-    check('petUI.selection?.kind==="pet_summon" && petUI.selection.active===2 && __petPosts.length===0',
-          'native narrow viewport drag still produces only explicit preview')
-    page.locator('#pets-panel').screenshot(path=str(out / 'summon-narrow-preview-synthetic.png'))
-    page.locator('#pet-summon-confirm').click(click_count=2, delay=30)
+    check('petUI.flight?.kind==="pet_summon" && petUI.flight.active===2 && __petPosts.length===1',
+          'native narrow viewport drop sends directly')
+    page.locator('#pets-panel').screenshot(path=str(out / 'summon-narrow-pending-synthetic.png'))
+    drag()
     check('''(()=>{const b=__petPosts[0]?.body;return __petPosts.length===1&&__petPosts[0].path==='/api/pets/summon'&&
       Object.keys(b).sort().join(',')==='active_slot,epoch,expected_source,expected_target,pocket_slot,request_id'&&
       b.epoch===worldPreview.live.epoch&&b.pocket_slot===19&&b.active_slot===2&&b.expected_target===null&&
       /^[A-Za-z0-9_-]{1,80}$/.test(b.request_id)&&JSON.stringify(b.expected_source)===JSON.stringify(__summonFixture.initial['1:19'])&&
       JSON.stringify(gameplay.world.pets)===__summonBefore&&petUI.busy})()''',
-          'explicit double confirmation sends exactly one original six-field summon request and never optimistically changes pets')
+          'repeated drop while pending sends exactly one original six-field summon request and never optimistically changes pets')
     page.keyboard.press('Escape')
     check('petUI.busy && __petPosts.length===1', 'Escape after dispatch cannot cancel pending authority or resend')
     page.evaluate('''async()=>{await __summonOwner(__summonFixture.stages[0].pets);
@@ -366,7 +383,7 @@ SUMMON_SOURCES = [
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True)
-    parser.add_argument('--summon', action='store_true', help='T1553 native summon preview; synthetic authority only')
+    parser.add_argument('--summon', action='store_true', help='Direct native summons and detail previews; synthetic authority only')
     args = parser.parse_args()
     sources = [str(Path(__file__).relative_to(ROOT)), HISTORY, ROWS]
     if args.summon:

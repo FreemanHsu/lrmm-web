@@ -13,6 +13,7 @@ def verify(page,out,report):
  check('!mapBGMUI.enabled && mapBGMUI.volume===65 && !mapBGMUI.record','normal independent music defaults off')
  seed=next(x['state']for x in json.loads(gzip.decompress((ROOT/HISTORY).read_bytes()))['steps']if x['step']=='fresh_entry');seed=json.loads(json.dumps(seed));seed['world']['player']['name']='OFFLINE MUSIC'
  page.evaluate(SYNC,seed)
+ page.locator('[data-panel-target="system-panel"]').click()
  page.locator('#bgm-enabled').check()
  page.wait_for_function('mapBGMUI.mode==="playing" && mapBGMUI.record.audio.currentTime>.2')
  check('!mapBGMUI.record.audio.loop && mapBGMUI.record.audio.duration>79 && mapBGMUI.record.audio.duration<81 && mapBGMUI.record.audio.readyState>=2','original local MP3 really decodes and advances; no loop')
@@ -48,6 +49,8 @@ def verify(page,out,report):
  check('mapBGMUI.mode==="error" && mapBGMUI.record===null && !document.querySelector("#bgm-replay").disabled','controlled media error releases track and offers manual retry')
  page.locator('#bgm-replay').click();page.wait_for_function('mapBGMUI.mode==="playing"')
  page.set_viewport_size({'width':390,'height':844})
+ page.wait_for_function('()=>{const r=document.querySelector("#system-panel").getBoundingClientRect();return r.width>0&&r.left>=0&&r.right<=innerWidth}')
+ report['mobile_controls']=page.locator('#bgm-controls').bounding_box()
  check('(()=>{const r=document.querySelector("#bgm-controls").getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})()','music controls fit narrow viewport')
  page.locator('#bgm-controls').screenshot(path=str(out/'music-mobile.png'))
  page.evaluate('window.__beforeHideMusic=mapBGMUI;window.dispatchEvent(new Event("pagehide"))')

@@ -76,12 +76,19 @@ function mount(game){
  const reselect=make(focus,'button','party-position');
  reselect.id='drop-reselect';reselect.type='button';set(reselect,'重新选择此掉落');
  reselect.title='只选择当前地面记录。请核对后再点“靠近并拾取”。';
- let candidate=null,nextHintAt=Infinity;
- reselect.onclick=()=>{if(candidate&&!game.reselectDrop(candidate))paint()};
+ let candidate=null,nextHintAt=Infinity,direct=false;
+ const directMode=()=>document.getElementById('direct-scene')?.checked===true;
+ document.getElementById('direct-scene')?.addEventListener?.('change',paint);
+ reselect.onclick=()=>{
+  if(!candidate||direct!==directMode()||!game.reselectDrop(candidate,direct))paint();
+ };
  function guidance(live,w,active){
   const state=game.dropHintState(),owner=game.v.sim?.player;
   set(hint,state?.text||'');
   candidate=state?.candidate||null;reselect.hidden=!candidate;
+  direct=directMode();
+  set(reselect,direct?'拾取当前掉落':'重新选择此掉落');
+  reselect.title=direct?'使用本次入图后看到的记录，靠近并拾取。':'只选择当前地面记录。请核对后再点“靠近并拾取”。';
   const dismiss=document.getElementById('drop-cancel');
   if(!game.selectedDrop&&dismiss){
    dismiss.disabled=!state;
@@ -121,6 +128,7 @@ function mount(game){
     if(c.card.title!==progress.label)c.card.title=progress.label;
    }
   }
+  root.Experience?.projectParty(rows,w,cards);
   const chosen=rows.filter(x=>x.chosen);
   const drug=chosen.length===1?(chosen[0].slot?'宠物 '+chosen[0].slot:'主人'):'请单选成员';
   set(selection,!rows.length?'队伍等待同步':('已选 '+chosen.length+' 人 · 药水 → '+drug));

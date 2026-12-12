@@ -4,7 +4,7 @@
 
 项目以原客户端、配套资源和实际协议为依据，将地图探索、角色战斗、宠物管理与物品操作带到浏览器中。网页通过本地 Python 网关连接游戏服务，使用 Canvas 绘制场景；进入游戏时无需运行原 Windows 客户端。
 
-**当前为实验性版本。** 第四阶段已通过限定核心验收，覆盖两组任务共五个阶段、三张新增可玩地图和一次 96 分 39 秒的连续游玩。[验收记录](docs/evidence/t1800-world-loop/stage-acceptance.md)列出各轮服务器结果和重登核对。完整覆盖范围和已知限制见[功能矩阵](docs/FEATURES.md)与[当前进展](docs/CURRENT.md)。
+**本地第五阶段开发中。** [验证进展](docs/evidence/t1801-experience/stage-acceptance.md)区分实服与离线结果。 第四阶段已通过限定核心验收，覆盖两组任务共五个阶段、三张新增可玩地图和一次 96 分 39 秒的连续游玩。[验收记录](docs/evidence/t1800-world-loop/stage-acceptance.md)列出各轮服务器结果和重登核对。完整覆盖范围和已知限制见[功能矩阵](docs/FEATURES.md)与[当前进展](docs/CURRENT.md)。
 
 玩家可从[日常玩法](docs/DAILY-LOOP.md)开始，按需查阅[主宠战斗与技能](docs/COMBAT-LOOP.md)、[装备与宠物培养](docs/GROWTH-LOOP.md)和[任务、地图与窗口操作](docs/WORLD-LOOP.md)。
 
@@ -134,7 +134,7 @@ LRMM_SSH_HOST=game-server LRMM_PYTHON=.venv/bin/python sh scripts/start.sh
 
 ## 基本操作
 
-点击地面移动，选择怪物后发起普通攻击，选择地面物品后靠近拾取。工具栏可打开各功能面板；常用快捷键为 **Y**（角色）、**U**（背包）、**T**（宠物）、**I**（技能）和 **M**（大地图）。
+桌面端单击地面移动，单击怪物接近攻击，单击掉落靠近拾取。Shift 点击只选择。右下菜单打开功能窗口，Esc 可关闭前窗或打开系统；常用快捷键为 **Y**（角色）、**U**（背包）、**T**（宠物）、**I**（技能）和 **M**（大地图）。
 
 涉及技能、物品或交易的操作按界面提示预览并确认，提交后等待服务器结果。若结果未明，使用「同步当前连接」核对当前状态；同一账号及其角色应保持单一操作会话。
 

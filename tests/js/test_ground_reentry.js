@@ -157,6 +157,33 @@ function fixture(drop=item){
   finish();await request;
   assert.equal(!!x.hint()?.candidate,reply==='yes',reply);assert.equal(x.game.selectedDrop,null);
  }
+ // In direct mode only the new, visibly matching observation may be
+ // requested. Never carry an economic request across the resync boundary.
+ for(const drop of [item,core])for(const race of ['none','flight','resync','moving','unknown','replace','disabled','mode','entry','prior-error']){
+  const x=fixture(drop);x.$('direct-scene').checked=true;
+  x.$('drop-pickup').click=()=>x.request();
+  await x.request();x.enter();x.tick(2500);x.click();
+  assert.equal(x.calls.length,1);
+  x.arrive();
+  assert.equal(x.hudButton('drop-reselect').textContent,'拾取当前掉落');
+  assert.equal(x.calls.length,1);
+  if(race==='flight')x.game.attackFlight={};
+  if(race==='resync')x.live.motion.get(0).position_requires_resync=true;
+  if(race==='moving')x.live.movingPost={};
+  if(race==='unknown')x.next.pet_operation={status:'unknown'};
+  if(race==='replace')x.next.drops[0]={...x.next.drops[0],generation:3};
+  if(race==='disabled')x.$('drop-list').disabled=true;
+  if(race==='mode')x.$('direct-scene').checked=false;
+  if(race==='entry')x.live.entryGeneration++;
+  if(race==='prior-error')x.next.inventory_operation={status:'confirmed',recovery_required:true};
+  x.click();
+  if(race!=='none'){assert.equal(x.calls.length,1,race);continue}
+  x.click();
+  assert.equal(x.calls.length,2);
+  assert.equal(x.calls[1].path,drop.kind?'/api/core/pickup':'/api/pickup');
+  assert.equal(x.calls[1].data.epoch,13);
+  assert.deepEqual(x.calls[1].data.expected,{...drop,generation:2});
+ }
  // Only a matching owner hit resets this timer. It is strictly a visual cue.
  const x=fixture(),target='4:1',warning=()=>x.hudButton('battle-no-hit').textContent;
  x.original.entities[target]={kind:4,key:target,id:1,resource:197,entry_generation:1,hp:40,max_hp:40,status:0,cell:[12,10]};

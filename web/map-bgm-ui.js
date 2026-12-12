@@ -1,4 +1,5 @@
-/* Pinned 1707 route music: one pass, explicit replay; no game requests. */
+/* Pinned 1707 route music. Native media looping is a local preference,
+   independent of the original Miles loop-count convention. */
 (function(root){
  'use strict';
  const integer=(v,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
@@ -33,12 +34,26 @@
  class MapBGMUI {
   constructor({document:doc=root.document,assets=root.MAP_BGM_ASSETS,audioFactory=()=>new root.Audio(),storage}={}){
    this.doc=doc;this.enabledNode=doc.getElementById('bgm-enabled');this.volumeNode=doc.getElementById('bgm-volume');this.replayNode=doc.getElementById('bgm-replay');this.statusNode=doc.getElementById('bgm-status');
+   this.loopNode=doc.getElementById('bgm-loop');
    this.maps=verifiedMaps(assets);this.packValid=!!this.maps;this.audioFactory=audioFactory;this.storage=storage;
    if(storage===undefined){try{this.storage=root.localStorage}catch(_){this.storage=null}}
    this.enabled=this._read('enabled')==='true';const saved=this._read('volume');
    this.volume=typeof saved==='string'&&/^\d{1,3}$/.test(saved)&&integer(Number(saved),0,130)?Number(saved):65;
    this.context=null;this.watermark=null;this.record=null;this.mode='idle';this.destroyed=false;
    this.enabledNode.checked=this.enabled;this.enabledNode.disabled=!this.packValid;
+   this.loop=!!this.loopNode&&this._read('loop')==='true';
+   if(this.loopNode){
+    this.loopNode.checked=this.loop;this.loopNode.disabled=!this.packValid;
+    this._loopChange=()=>{
+     if(this.destroyed)return;
+     this.loop=this.loopNode.checked===true;this._save('loop',String(this.loop));
+     if(this.record){
+      try{this.record.audio.loop=this.loop}catch(_){this._fail(this.record,'error')}
+     }
+     this._paint();
+    };
+    this.loopNode.addEventListener('change',this._loopChange);
+   }
    this.volumeNode.min='0';this.volumeNode.max='130';this.volumeNode.step='1';this.volumeNode.value=String(this.volume);
    this._enabledChange=()=>{
     if(this.destroyed)return;
@@ -84,7 +99,7 @@
     r.handlers.error=()=>this._fail(r,'error');
     r.handlers.pause=()=>{if(this._active(r)&&this.mode==='playing'&&!audio.ended){this.mode='paused';this._paint()}};
     for(const [n,f] of Object.entries(r.handlers))audio.addEventListener(n,f);
-    audio.loop=false;audio.preload='none';audio.volume=this.volume/130;audio.src='map-bgm/'+this.context.track+'.mp3';
+    audio.loop=this.loop;audio.preload='none';audio.volume=this.volume/130;audio.src='map-bgm/'+this.context.track+'.mp3';
     this._paint();
     const promise=audio.play();
     if(promise&&typeof promise.then==='function')Promise.resolve(promise).then(()=>{
@@ -130,12 +145,13 @@
    if(this.destroyed)text='背景音乐已停止。';
    else if(!this.packValid)text='原背景音乐资源暂不可用。';
    else if(!available)text=this.unsupported?'当前地图未收录原版配乐。':'进入支持的地图并同步后可播放背景音乐。';
-   else if(this.enabled)text={idle:'背景音乐待播放。',loading:'正在加载原背景音乐…',playing:'正在播放原背景音乐（本轮播放）。',ended:'本轮音乐已结束，可重新播放。',blocked:'浏览器暂未允许播放，请点击“重新播放”。',error:'背景音乐加载失败，可点击“重新播放”重试。',paused:'背景音乐已暂停，可重新播放。'}[this.mode];
+   else if(this.enabled)text={idle:'背景音乐待播放。',loading:'正在加载原背景音乐…',playing:this.loop?'正在播放原背景音乐（循环）。':'正在播放原背景音乐（单次）。',ended:'本轮音乐已结束，可重新播放。',blocked:'浏览器暂未允许播放，请点击“重新播放”。',error:'背景音乐加载失败，可点击“重新播放”重试。',paused:'背景音乐已暂停，可重新播放。'}[this.mode];
    this.statusNode.textContent=text;
   }
   destroy(){
    if(this.destroyed)return;
    this.destroyed=true;this.clear();
+   this.loopNode?.removeEventListener('change',this._loopChange);
    this.enabledNode.removeEventListener('change',this._enabledChange);this.volumeNode.removeEventListener('input',this._volumeChange);this.volumeNode.removeEventListener('change',this._volumeChange);this.replayNode.removeEventListener('click',this._replay);
   }
  }

@@ -12,10 +12,13 @@ def verify(page,out,report):
  seed=next(x['state']for x in json.loads(gzip.decompress((ROOT/HISTORY).read_bytes()))['steps']if x['step']=='fresh_entry')
  seed['world']['player']['name']='OFFLINE FEEDBACK';seed['world']['pets']['0:0']['name']='离线测试宠'
  page.evaluate(SYNC,seed)
- page.evaluate('''()=>{window.__feedbackId=worldPreview.live.lastId+100;window.__sendFeedback=feedback=>worldPreview.live.event({type:'battle_feedback',id:++__feedbackId,epoch:__mapSeed.epoch,entry_generation:__mapSeed.entry_generation,feedback});window.__feedbackSounds=[];const factory=battleFeedback.audioFactory;battleFeedback.audioFactory=url=>{const a=factory(url);__feedbackSounds.push(a);return a}}''')
+ page.evaluate('''()=>{window.__feedbackId=Math.max(worldPreview.live.lastId,__mapSeed.last_event_id)+1;window.__sendFeedback=feedback=>worldPreview.live.event({type:'battle_feedback',id:++__feedbackId,epoch:__mapSeed.epoch,entry_generation:__mapSeed.entry_generation,feedback});window.__feedbackSounds=[];const factory=battleFeedback.audioFactory;battleFeedback.audioFactory=url=>{const a=factory(url);__feedbackSounds.push(a);return a}}''')
  page.evaluate("__sendFeedback({kind:'pet_level_limit',active_slot:0,resource:543,generation:1,name:'离线测试宠'})")
  check("document.querySelector('#battle-status').textContent.includes('宠物「离线测试宠」已达到当前等级上限。')",'normal current pet message appears in battle status')
+ page.locator('[data-panel-target="command-panel"]').click()
  page.locator('#battle-status').screenshot(path=str(out/'pet-level-limit.png'))
+ page.locator('[data-panel-close="command-panel"]').click()
+ page.locator('[data-panel-target="system-panel"]').click()
  page.evaluate("__sendFeedback({kind:'drop_sound',item_result:1,core_result:1})")
  check('__feedbackSounds.length===0','normal SFX default muted consumes notification')
  page.locator('#sound-enabled').check()
@@ -42,7 +45,12 @@ def verify(page,out,report):
  check('battleFeedback!==__oldFeedback && !battleFeedback.destroyed && !battleFeedback.context && __refreshCount===1','BFCache reconstructs without stale world playback and refreshes only once')
  page.evaluate('()=>{worldPreview.live.refresh=__originalRefresh}')
  page.evaluate(SYNC,seed)
+ if page.locator('#system-panel').is_visible():
+  page.locator('[data-panel-close="system-panel"]').click()
+ if page.locator('#minimap-panel').is_visible():
+  page.locator('#minimap-toggle').click()
  page.set_viewport_size({'width':390,'height':844})
+ page.locator('[data-panel-target="command-panel"]').click()
  page.evaluate("__sendFeedback({kind:'pet_level_limit',active_slot:0,resource:543,generation:1,name:'离线测试宠'})")
  page.locator('#battle-status').screenshot(path=str(out/'pet-level-limit-mobile.png'))
  check("document.querySelector('#battle-status').textContent.includes('离线测试宠')",'current pet notice survives normal narrow layout')

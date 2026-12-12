@@ -1,5 +1,6 @@
-"""Synthetic re-entry in real Chrome. No login, API, movement or pickup."""
+"""Synthetic re-entry in real Chrome. No login, API access, real movement or item changes."""
 import argparse
+from experience_controls import SOURCE, front, close, direct_mode
 from offline_page import run_page
 from test_skills_browser import snapshot
 from test_world_map_offline import SYNC
@@ -25,6 +26,8 @@ def verify(page, out, report):
       live.motion.get(0).position_requires_resync=true;
       await __localEvent({type:'drop',drop:__item});
     }""")
+    assert page.locator('#direct-scene').is_checked()
+    direct_mode(page,False)
     point = page.evaluate("""()=>{
       const p=WorldNavigation.gridToWorld(...__item.cell),canvas=document.getElementById('world');
       const c=gameplay.v.camera,rect=canvas.getBoundingClientRect();
@@ -33,17 +36,20 @@ def verify(page, out, report):
     page.locator('#world').dblclick(position=point)
     assert page.evaluate('__localCalls[0]==="/api/resync"')
     assert page.evaluate('__localCalls.length===1&&gameplay.selectedDrop===null')
-    page.evaluate("""async()=>{
-      for(const phase of ['reconnecting','reconnecting'])await __localEvent({type:'phase',phase});
-      const live=worldPreview.live;
-      await live.event({epoch:live.epoch+1,id:live.lastId+1,type:'phase',phase:'login'});
-      for(const phase of ['characters','entering'])await __localEvent({type:'phase',phase});
-    }""")
-    state['epoch']+=1
-    state['entry_generation']+=5
-    state['last_event_id']=page.evaluate('worldPreview.live.lastId')
-    page.evaluate(SYNC,state)
+    def recover():
+        page.evaluate("""async()=>{
+          for(const phase of ['reconnecting','reconnecting'])await __localEvent({type:'phase',phase});
+          const live=worldPreview.live;
+          await live.event({epoch:live.epoch+1,id:live.lastId+1,type:'phase',phase:'login'});
+          for(const phase of ['characters','entering'])await __localEvent({type:'phase',phase});
+        }""")
+        state['epoch']+=1
+        state['entry_generation']+=5
+        state['last_event_id']=page.evaluate('worldPreview.live.lastId')
+        page.evaluate(SYNC,state)
+    recover()
     page.evaluate("document.getElementById('network-status').textContent='离线合成场景 · 未连接游戏服务器'")
+    front(page,'command-panel')
     assert '等待地面同步' in page.locator('#drop-recovery').inner_text()
     assert '等待更新' in page.locator('#monster-list').inner_text()
     assert page.locator('#drop-reselect').is_hidden()
@@ -61,14 +67,45 @@ def verify(page, out, report):
     page.screenshot(path=out/'selected.png')
     report['checks']+=['double click routes to ordinary pickup', 'synthetic owner position resync only','late drop without automatic selection',
         'manual reselect takes fresh generation with no pickup or movement']
-    # Observe the ordinary button boundary, never perform another pickup.
+    close(page,'command-panel')
+    direct_mode(page,True)
+    # Another synthetic re-entry. This time the player stays on the field
+    # and the ordinary pickup sender terminates in a local pending response.
+    page.evaluate("""()=>{
+      worldPreview.live.motion.get(0).position_requires_resync=true;
+    }""")
+    page.locator('#world').click(position=point)
+    assert page.evaluate('__localCalls.length===2 && __localCalls[1]==="/api/resync"')
+    recover()
+    mirror=page.locator('#field-reselect')
+    assert page.locator('#command-panel').is_hidden() and mirror.is_hidden()
+    page.evaluate("""async()=>{
+      window.__pickupIntents=[];
+      worldPreview.live.post=async(path,body)=>{
+        __pickupIntents.push({path,body:structuredClone(body)});
+        return {kind:'pickup_item',status:'pending',request_id:body.request_id,drop:body.expected};
+      };
+      await __localEvent({type:'drop',drop:{...__item,generation:3}});
+    }""")
+    mirror.wait_for(state='visible')
+    assert mirror.inner_text()=='拾取当前掉落'
+    assert page.evaluate('__pickupIntents.length===0 && gameplay.selectedDrop===null')
+    page.screenshot(path=out/'field-reselect.png')
+    mirror.click()
+    assert page.evaluate("""__pickupIntents.length===1&&__pickupIntents[0].path==='/api/pickup'&&
+        __pickupIntents[0].body.expected.generation===3&&__pickupIntents[0].body.epoch===worldPreview.live.epoch&&
+        worldPreview.liveWorld.inventory_operation.status==='pending'""")
+    assert mirror.is_hidden() and page.locator('#command-panel').is_hidden()
+    page.locator('#world').click(position=point)
+    assert page.evaluate('__pickupIntents.length===1')
+    report['checks'].append('field-only direct button uses the new drop generation once, pending result blocks a repeated click')
+    # Start a separate synthetic observation of the ordinary button boundary.
+    page.evaluate(SYNC,state)
+    page.evaluate("()=>__localEvent({type:'drop',drop:{...__item,generation:4}})")
     page.evaluate("""()=>{
       window.__ordinary=0;
       document.getElementById('drop-pickup').onclick=()=>__ordinary++;
     }""")
-    page.locator('#play-help summary').click()
-    page.locator('#direct-scene').check()
-    page.keyboard.press('Escape')
     canvas=page.locator('#world')
     canvas.click(position=point,modifiers=['Shift'])
     assert page.evaluate('__ordinary===0')
@@ -78,7 +115,7 @@ def verify(page, out, report):
     assert page.evaluate('__ordinary===2')
     page.evaluate("()=>__localEvent({type:'drop',drop:{...__item,id:8,generation:3}})")
     canvas.click(position=point)
-    assert page.evaluate('__ordinary===2&&__localCalls.length===1')
+    assert page.evaluate('__ordinary===2&&__localCalls.length===2&&__pickupIntents.length===1')
     report['checks']+=['single-click mode, Shift select, duplicate suppression, overlapping drops select only']
     report['synthetic']=True
 
@@ -88,4 +125,4 @@ if __name__=='__main__':
     parser.add_argument('--output',required=True)
     args=parser.parse_args()
     raise SystemExit(run_page(args.output,'world-loop-drop-',[
-        __file__,'tests/browser/test_skills_browser.py','tests/browser/test_world_map_offline.py'],verify))
+        __file__,SOURCE,'tests/browser/test_skills_browser.py','tests/browser/test_world_map_offline.py'],verify))

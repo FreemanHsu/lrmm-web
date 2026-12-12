@@ -179,10 +179,14 @@ function read(frame,e){
  return {frame,members,allowed,metadata};
 }
 function supplyEnvelope(r,e){
- const m=r.members[0].motion,near=p=>Math.max(Math.abs(p[0]-e.anchor.x),Math.abs(p[1]-e.anchor.y));
- const [c,t]=[m.cell,m.target],a=r.frame.sim.player.cell;
- if(t[0]!==a.x||t[1]!==a.y||!r.frame.nav.walkable({x:c[0],y:c[1]})||
-    !r.frame.nav.walkable({x:t[0],y:t[1]})||near(c)>16||near(t)>16)return false;
+ return withinNpcRange(r.members[0].motion,r.frame.sim.player.cell,r.frame.nav,[e.anchor.x,e.anchor.y]);
+}
+function withinNpcRange(m,a,nav,destination){
+ if(!pair(m?.cell)||!pair(m.target)||!point(a)||!pair(destination)||!nav)return false;
+ const near=p=>Math.max(Math.abs(p[0]-destination[0]),Math.abs(p[1]-destination[1]));
+ const [c,t]=[m.cell,m.target];
+ if(t[0]!==a.x||t[1]!==a.y||!nav.walkable({x:c[0],y:c[1]})||
+    !nav.walkable({x:t[0],y:t[1]})||near(c)>16||near(t)>16)return false;
  // Existing reported_near radius16 bound. This proves only a planning
  // envelope around the landmark; fresh NPC identity/catalog remain required.
  const dx=Math.abs(c[0]-t[0]),dy=Math.abs(c[1]-t[1]);
@@ -363,6 +367,6 @@ function valid(frame,p,actualPlan){
   });
  }catch(_){return false}
 }
-const api=Object.freeze({edge,plan,valid,arrived,atExit,itinerary,landmarkLabel,markers});
+const api=Object.freeze({edge,plan,valid,arrived,atExit,itinerary,landmarkLabel,markers,withinNpcRange});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.DailyRoute=api;
 })(typeof window==='object'?window:globalThis);

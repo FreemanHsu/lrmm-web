@@ -1,22 +1,73 @@
-/* Original1707 RX92 notice and RX5F sound selection. No gameplay writes. */
+/* Original 1707 notifications and local WAV cues. No gameplay writes. */
 (function(root){
 'use strict';
 const integer=(n,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 const soundPins={51:'e8c6cfa908deae75941a0a553ba47e954ec4a18f6f2d1402ac5fa2c31b888d08',159:'9300734c18f8120cb72f14bf7eb22eb0108dedd43c4418b94e0c94ecb58bf365'};
+const fieldPins={
+ 16:'3df4589445a67a672ab9f30a6f0cd38790d0465b0ed19fb7d38d737ed617dcde',
+ 31:'63ea9e1813c1e3aa3fd9a48ecafbad2fbef991590719f6769e56768e0128062c',
+ 53:'38d89bb298013ab4f52f336fb7e961a3794b999af5c2f3f8ea2330e4602e66c6'
+};
+// Called before NPC projection. A folded panel or pending branch is not
+// the 48c7d4 pathway. Only a displayed conversation can actually close.
+function visibleDialog(world){
+ const npc=root.npcUI,dialog=npc?.flow?.dialog,doc=root.document;
+ return npc?.world===world&&dialog&&!npc.flow.pending&&!npc.flow.uncertain&&
+  world.entities?.['5:'+dialog.npc]?.resource===dialog.resource&&
+  doc?.getElementById('npc-panel')?.hidden===false&&doc.getElementById('npc-dialog')?.hidden===false;
+}
 class BattleFeedback {
- constructor(pack,{audioFactory=url=>new Audio(url),onNotice=()=>{},now=()=>performance.now(),soundEnabled=false,volume=.5}={}){
-  Object.assign(this,{pack,audioFactory,onNotice,now,soundEnabled,volume,context:null,identity:null,lastId:0,destroyed:false,sounds:new Map()});
+ constructor(pack,{fieldPack=root.FIELD_AUDIO_ASSETS,audioFactory=url=>new Audio(url),onNotice=()=>{},now=()=>performance.now(),soundEnabled=false,volume=.5}={}){
+  Object.assign(this,{pack,fieldPack,audioFactory,onNotice,now,soundEnabled,volume,context:null,identity:null,lastId:0,destroyed:false,sounds:new Map()});
  }
  reset(context){
   this.stop();
-  const identity=context?{world:context.world,epoch:context.epoch,entry:context.entry_generation,stream:context.generation,map:context.world?.map}:null;
+  const identity=context?{world:context.world,epoch:context.epoch,entry:context.entry_generation,stream:context.generation,map:context.world?.map,owner:context.world?.player?.entity_id}:null;
   if(!identity||!this.identity||identity.epoch!==this.identity.epoch||identity.entry!==this.identity.entry||identity.stream!==this.identity.stream)this.lastId=0;
+  if(integer(context?.last_event_id,0))this.lastId=Math.max(this.lastId,context.last_event_id);
+  this.dead=context?.world?.player?.status===1;
+  this.deadPets=[0,1,2].map(slot=>{
+   const pet=context?.world?.pets?.['0:'+slot];
+   return pet?.status===1||pet?.variant===1?pet.generation:null;
+  });
   this.context=context;this.identity=identity;
  }
- current(){const c=this.context,i=this.identity;return !this.destroyed&&!!c&&!!i&&c.world===i.world&&c.epoch===i.epoch&&c.entry_generation===i.entry&&c.generation===i.stream&&c.world?.map===i.map}
+ current(){const c=this.context,i=this.identity;return !this.destroyed&&!!c&&!!i&&c.world===i.world&&c.epoch===i.epoch&&c.entry_generation===i.entry&&c.generation===i.stream&&c.world?.map===i.map&&c.world?.player?.entity_id===i.owner}
  event(e){
-  if(!this.current()||e?.type!=='battle_feedback'||e.epoch!==this.identity.epoch||e.entry_generation!==this.identity.entry||!integer(e.id,1)||e.id<=this.lastId)return false;
+  if(!this.current()||!['battle_feedback','pickup','entity_state','npc_session'].includes(e?.type)||
+     e.epoch!==this.identity.epoch||!integer(e.id,1)||e.id<=this.lastId||
+     (e.stream!==undefined&&e.stream!==this.identity.stream)||
+     ((e.type==='battle_feedback'||e.entry_generation!==undefined)&&e.entry_generation!==this.identity.entry))return false;
   this.lastId=e.id; // Muted/unsupported notifications are consumed, never queued.
+  if(e.type!=='battle_feedback'){
+   const {world,owner}=this.identity;
+   if(!integer(owner,0,8191))return false;
+   if(e.type==='npc_session'){
+    if(e.result!==null||e.state?.dialog!==null||e.state.pending!==null||e.state.uncertain!==false||!visibleDialog(world))return false;
+    this.play(16);return true;
+   }
+   // 40e45b: RX87 self pickup. It is not proof of a bag or pet change.
+   if(e.type==='pickup'){
+    if(e.actor!=='3:'+owner||!integer(e.drop_id,0,65535))return false;
+    this.play(31);return true;
+   }
+   if(!integer(e.status,0,255))return false;
+   // 40dd35: owner pet 6E also produces an owner_pets projection before
+   // entity_state. A missing or replaced active pet is not a death cue.
+   if(e.key!=='3:'+owner){
+    const slot=[0,1,2].find(n=>e.key===n+':'+owner),pet=world.pets?.['0:'+slot];
+    if(slot===undefined||pet?.storage!==0||pet.slot!==slot||!integer(pet.generation,1)||
+       pet.provenance!=='state'||pet.status!==e.status||pet.variant!==e.status)return false;
+    const previous=this.deadPets[slot];
+    this.deadPets[slot]=e.status===1?pet.generation:null;
+    if(e.status===1&&previous!==pet.generation)this.play(53);
+    return true;
+   }
+   // 40ddd5: owner 6E status 1. Never infer death from HP or damage.
+   const wasDead=this.dead;this.dead=e.status===1;
+   if(this.dead&&!wasDead)this.play(53);
+   return true;
+  }
   const f=e.feedback;
   if(f?.kind==='pet_level_limit'){
    if(!integer(f.active_slot,0,2)||!integer(f.generation,1)||!integer(f.resource,0)||typeof f.name!=='string')return false;
@@ -38,13 +89,15 @@ class BattleFeedback {
  }
  stop(){for(const sound of [...this.sounds.keys()])this.release(sound,true)}
  play(id){
-  const asset=this.pack?.sounds?.[id];
-  if(!this.soundEnabled||!this.current()||asset?.id!==id||asset.sha256!==soundPins[id]||asset.file!==String(id).padStart(4,'0')+'.wav')return;
+  const field=Object.hasOwn(fieldPins,id),pack=field?this.fieldPack:this.pack;
+  if(field?pack?.profile!=='original1707-field-audio-v1':!Object.hasOwn(soundPins,id))return;
+  const asset=pack?.sounds?.[id];
+  if(!this.soundEnabled||!this.current()||asset?.id!==id||asset.sha256!==(field?fieldPins:soundPins)[id]||asset.file!==String(id).padStart(4,'0')+'.wav')return;
   // Browser resource bound, not an inferred native mixer limit.
   if(this.sounds.size>=16)this.release(this.sounds.keys().next().value,true);
   let sound;
   try{
-   sound=this.audioFactory('drop-notice/'+asset.file);
+   sound=this.audioFactory((field?'field-audio/':'drop-notice/')+asset.file);
    const state={context:this.context,identity:this.identity,started:this.now(),playing:false,timer:null};
    this.sounds.set(sound,state);sound.volume=this.volume;sound.loop=false;
    const playing=()=>{

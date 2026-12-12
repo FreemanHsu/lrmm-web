@@ -1,0 +1,155 @@
+/* ServerSelect.ace and selectchr.ace, adapted from the 1024×768 desktop view.
+   Only touch the detached login area. In game #entry moves to system settings. */
+@media (min-width:981px) and (min-height:620px) {
+ main:not(.in-world):has(> #entry):not(:has(#entry-show-map:checked,#debug-tools[open]))::before,
+ main:not(.in-world):has(> #entry):not(:has(#entry-show-map:checked,#debug-tools[open]))::after {
+  content:""; position:fixed; inset:0; pointer-events:none;
+  background:url(native-entry/sky.png) center / contain no-repeat; z-index:3;
+ }
+ main:not(.in-world):has(> #entry):not(:has(#entry-show-map:checked,#debug-tools[open]))::before {
+  background:
+   linear-gradient(#6aa4ee,#9ccdee 19%,#d5e6f6 26%,#83a4d5 33%,#83a4d5 42%,#fff 51%,#f6ffff 80%,#fff) left / 51% 100% no-repeat,
+   linear-gradient(#294acd,#c5d5ee 14%,#accdee 25%,#315ad5 38%,#3162d5 56%,#4a7bde 68%,#fff 82%,#fff 88%,#7ba4d5) right / 51% 100% no-repeat;
+  background-color:#1369cf;
+ }
+ main:not(.in-world):has(> #entry):not(:has(#entry-show-map:checked,#debug-tools[open]))::after {
+  /* Side colors sampled at the edge of et019. Preserve its aspect ratio. */
+  mask-image:linear-gradient(90deg,transparent calc(50% - 66.67dvh),#000 calc(50% - 63dvh),
+                              #000 calc(50% + 63dvh),transparent calc(50% + 66.67dvh));
+ }
+ main:not(.in-world):not(:has(#entry-show-map:checked,#debug-tools[open])) #play-tools .native-menu { visibility:hidden }
+ main:not(.in-world)>#entry {
+  --paper:#d2c6ad; position:absolute; top:max(28px,calc(50dvh - 183px)); right:6vw; width:334px;
+  padding:80px 22px 28px; background:linear-gradient(transparent 70px,var(--paper) 70px);
+  border:none; border-radius:0 0 14px 14px; color:#302317; box-shadow:none; z-index:6;
+  filter:drop-shadow(0 5px 10px #0004);
+ }
+ main:not(.in-world)>#entry::before {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  border-style:solid; border-width:70px 20px 20px;
+  border-image:url(native-entry/server.png) 55 16 16 / 70px 20px 20px;
+ }
+ main>#entry .server-name {
+  background:#f3ec56; color:#201709; border:1px solid #ad9358; padding:4px 8px;
+  font-size:13px; line-height:18px;
+ }
+ main>#entry .server-name strong { font-size:14px; letter-spacing:1px; text-shadow:none }
+ main>#entry header { margin:10px 0 5px; gap:8px; z-index:1 }
+ main>#entry .session-controls { gap:5px }
+ main>#entry .session-controls button {
+  font-size:13px; padding:6px 8px; color:white; background:linear-gradient(#6b8889,#39575b 50%,#638486);
+  border:1px solid #2d474c; border-radius:4px; text-shadow:0 1px #111;
+ }
+ main>#entry #character-login {
+  border:1px solid #88320e; background:linear-gradient(#de6636,#a22b0d 50%,#bd4719);
+  font-weight:700; padding:8px;
+ }
+ main>#entry .session-controls button:disabled { opacity:.72; filter:grayscale(.85) }
+ main>#entry #bgm-controls { display:grid; grid-template-columns:auto 1fr auto; gap:3px 6px; font-size:13px }
+ main>#entry #bgm-replay { grid-column:3; grid-row:2 }
+ main>#entry #bgm-controls input[type="range"] { width:100% }
+ main>#entry #bgm-controls label,main>#entry #entry-preview { color:#322512 }
+ main>#entry #entry-preview[hidden] {
+  display:flex!important; position:absolute; right:22px; top:auto; bottom:12px; gap:4px;
+  align-items:center; font-size:13px;
+ }
+ main>#entry header details { margin:0; font-size:13px }
+ main>#entry header details>summary { padding:3px 7px; color:#173a50; font-weight:600 }
+ main>#entry header details>div {
+  top:auto; bottom:0; right:calc(100% + 32px); min-width:min(484px,48vw); max-height:min(70dvh,calc(50dvh + 16px));
+  color:#eefafa; text-shadow:none;
+ }
+ main>#entry .session-notices {
+  display:block; margin:0 0 10px; max-height:92px; overflow:auto; background:#fffcdfaa;
+  border:1px solid #9e8e70; padding:6px 8px; border-radius:3px;
+ }
+ main>#entry .session-notices>* { color:#32200c; font-size:13px; line-height:18px; overflow-wrap:anywhere }
+ main>#entry .session-notices #network-status { display:block; color:#262010; margin:0 }
+ main>#entry .session-notices #login-notice { color:#7b2406; font-weight:600 }
+
+ /* R05 places one stage at the front and two behind it. Keep the radios
+    stationary during selection so a repeated input stays on its own slot. */
+ main .character-setup:has(> #character-selection:not([hidden])) {
+  position:fixed; inset:0; width:100%; max-width:none; height:100dvh; max-height:none;
+  display:grid; grid-template-columns:minmax(0,1fr) clamp(282px,23vw,360px);
+  align-items:center; padding:0; background:#101a28; border:none; border-radius:0; overflow:hidden;
+ }
+ .character-setup #character-selection {
+  width:min(100%,133.3333dvh); aspect-ratio:4/3; justify-self:center; position:relative; margin:0;
+  padding:0; border:0; border-radius:0; background:#112134 url(native-entry/workshop.png) center top/100% auto no-repeat;
+  container-type:inline-size;
+ }
+ #character-selection .character-selection-panel fieldset {
+  position:absolute; inset:0; display:block; padding:0; margin:0; border:0; min-width:0;
+ }
+ #character-selection legend {
+  position:absolute; top:3%; left:50%; transform:translateX(-50%); padding:4px 20px;
+  color:#fff0c2; text-align:center; font:bold 17px system-ui; text-shadow:0 2px 2px #000;
+  background:#192632ce; border-radius:5px;
+ }
+ #character-selection legend::after {
+  content:"人物为类型示意，装备和发色以入图为准"; display:block; margin-top:2px;
+  font:12px/18px system-ui; color:#d2e5ef;
+ }
+ #character-selection .character-selection-slot {
+  position:absolute; width:21.5%; padding:0; transform:translateX(-50%);
+ }
+ #character-selection .character-selection-slot:nth-of-type(1) { left:50%; bottom:18% }
+ #character-selection .character-selection-slot:nth-of-type(2) { left:65.75%; bottom:38.5% }
+ #character-selection .character-selection-slot:nth-of-type(3) { left:34%; bottom:38.5% }
+ #character-selection .character-selection-slot label {
+  display:flex; align-items:center; justify-content:center; gap:4px; position:relative;
+  border:1px solid #7192ac; border-radius:4px; padding:3px 5px; min-height:42px;
+  background:linear-gradient(#eff8fdbb,#e0f1fbaa),url(native-entry/plaque.png) center / 100% 100% no-repeat #e0f1fb;
+  color:#172337; line-height:17px; font-size:clamp(12px,1.5cqw,15px); text-align:center;
+ }
+ #character-selection .character-selection-slot label:has(input[hidden]) {
+  background:#142033ed; color:#c7d3db; opacity:1; cursor:default;
+ }
+ #character-selection .character-selection-slot label:has(input:checked) {
+  background-color:#ffe799; border-color:#edb445; box-shadow:0 0 0 2px #fff096,0 0 14px 4px #ffba2c88;
+ }
+ #character-selection .character-selection-slot label:has(input:focus-visible) { outline:3px solid white; outline-offset:3px }
+ #character-selection .character-selection-slot input { flex:none; margin:0; accent-color:#653610 }
+ #character-selection .character-selection-slot label span { overflow-wrap:anywhere; word-break:keep-all; text-wrap:balance }
+ #character-selection label[data-entry-type="0"] { --figure:url(character-creation/type0-head8569-rgb565.png) }
+ #character-selection label[data-entry-type="1"] { --figure:url(character-creation/type1-head10719-rgb565.png) }
+ #character-selection label[data-entry-type="2"] { --figure:url(character-creation/type2-head5624-rgb565.png) }
+ #character-selection label[data-entry-type="3"] { --figure:url(character-creation/type3-head605-rgb565.png) }
+ #character-selection label[data-entry-type]:not([data-entry-type=""])::before {
+  content:""; position:absolute; bottom:100%; left:22%; width:56%; height:10cqw;
+  background:var(--figure) center bottom/contain no-repeat; image-rendering:pixelated;
+  filter:drop-shadow(0 3px 1px #10152480);
+ }
+ #character-selection label:has(input:checked)::before { filter:drop-shadow(0 0 5px #fff880) }
+ #character-selection .character-selection-panel>p {
+  position:absolute; left:4%; bottom:7%; width:92%; max-height:9.4%; margin:0; overflow:auto;
+  font-size:14px; line-height:18px; color:#fff4cc; text-align:center;
+ }
+ #character-selection .character-selection-panel>button {
+  position:absolute; bottom:1.2%; min-width:106px; padding:4px 16px; height:clamp(28px,4cqw,40px);
+  border:1px solid #f8dec2; box-shadow:0 0 0 1px #331c15; border-radius:4px; color:white;
+  background:linear-gradient(#8aacac,#486366 50%,#577b7e); font-weight:600; text-shadow:1px 1px #301c14;
+ }
+ #character-selection .character-selection-panel>button:first-of-type {
+  right:51%; background:linear-gradient(#d6875a,#9f2904 50%,#b5340d);
+ }
+ #character-selection .character-selection-panel>button:last-of-type { left:51% }
+ #character-selection .character-selection-panel>button:disabled { opacity:.72; filter:grayscale(1) }
+ .character-setup #character-creation {
+  max-height:100dvh; overflow:auto; overscroll-behavior:contain; background:#142539;
+  border:2px ridge #bca577; padding:14px; font-size:14px; color:#f5f1e7;
+ }
+ .character-creation-panel fieldset { padding:8px 10px; margin:0 0 10px; min-width:0; border:1px solid #657888 }
+ .character-creation-panel legend { color:#f5d397; font-size:15px; font-weight:600 }
+ .character-creation-panel fieldset:first-child label { display:flex; gap:3px; align-items:center; min-height:30px }
+ .character-creation-panel fieldset:first-child label:has(input:disabled) { color:#b7c7cd }
+ .character-creation-panel select,.character-creation-panel input[type="text"] { padding:4px 6px; display:block; width:100%; margin:3px 0 6px; font-size:14px }
+ .character-creation-panel button { padding:5px 8px; margin:2px; font-size:13px }
+ .character-creation-panel button:disabled { opacity:.62 }
+ .character-creation-panel button:enabled { background:linear-gradient(#416887,#234362); border-color:#928063 }
+ .character-creation-panel p { margin:7px 0; color:#cfdae1; font-size:13px; line-height:1.5 }
+ .character-creation-panel [role="status"] { color:#ffe4aa }
+ .character-creation-panel fieldset>div:not(.character-creation-preview) { display:grid; grid-template-columns:1fr auto 44px auto; align-items:center; text-align:center }
+ .character-creation-panel .character-creation-preview { text-align:center; margin:6px 0 }
+}

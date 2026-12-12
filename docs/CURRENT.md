@@ -1,5 +1,10 @@
 # 当前事实 · 2026-12-12
 
+## 第五阶段开发中 · 2026-12-13
+
+已建联合分支与持续目标。[首轮进展](evidence/t1801-experience/stage-acceptance.md)含四档离线对照和首次地图服务等待。尚未取得新角色资产快照。
+
+
 **第四阶段限定核心验收通过。** `codex/world-loop` 从包含第三阶段全部成果的 `4de48598` 开始，已快进合入 `main`。[主线交付记录](repository/README.md)列出合入前的代码整理与复验。见[玩家说明](WORLD-LOOP.md)、[验收记录](evidence/t1800-world-loop/stage-acceptance.md)、[任务](tasks/T1800-world-loop.md)及[完整矩阵](FEATURES.md)。
 
 ## 最后一次独立选角核对

@@ -25,6 +25,26 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
  global.Option=class extends Element {constructor(text,value){super('option');this.textContent=text;this.value=value}};
  const ui=new window.NpcUI({live:{ready:true,epoch:7,async post(path,body){posts.push({path,body})}}});
  ui.sync({world:{entities:{'5:32':{key:'5:32',kind:5,id:32,resource:281,cell:[1,2]}}},npc_capabilities:{281:{open:true,choices:[]}}});
+ // A scene click can only reach the normal dialogue button with fresh, in-range evidence.
+ window.DailyRoute=require('../../web/daily-route.js');
+ const npc=ui.world.entities['5:32'],live=ui.v.live;
+ Object.assign(ui.v,{liveWorld:ui.world,sim:{player:{cell:{x:2,y:3}},updates:[]},nav:{walkable:()=>true}});
+ ui.world.player={hp:10};ui.selected=npc.key;
+ const motion={cell:[2,3],target:[2,3],position_valid:true};
+ Object.assign(live,{pending:new Set(),motion:new Map([[0,motion]])});
+ ui.paint();let opens=0;
+ nodes.get('npc-open').click=()=>opens++;
+ assert.equal(ui.directTalk(npc),true);
+ assert.equal(ui.directTalk({...npc}),false);
+ for(const changes of [{position_requires_resync:true},{position_valid:false},{cell:[20,4]},{target:[3,3]}]){
+  live.motion.set(0,{...motion,...changes});assert.equal(ui.directTalk(npc),false);
+ }
+ live.motion.set(0,motion);
+ for(const lock of ['pending','dialog','uncertain']){
+  ui.flow={[lock]:{}};assert.equal(ui.directTalk(npc),false);
+ }
+ ui.flow={};live.pending.add(1);assert.equal(ui.directTalk(npc),false);live.pending.clear();
+ assert.equal(opens,1);assert.deepEqual(posts,[]);
  // Guild writes must pass through the quest preview, never generic NPC select.
  const guildPreviews=[];
  window.questActionUI={canPreview:()=>true};

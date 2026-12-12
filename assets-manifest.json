@@ -1364,6 +1364,122 @@
     "quest-journal/catalog.js": {
       "bytes": 15391,
       "sha256": "9c5d1f8f193974106d420558e506f3b3f9431173fe0db1b43257fdb65305abb4"
+    },
+    "native-hud/chatoutline.png": {
+      "bytes": 3488,
+      "sha256": "8cec8bf5a0d2fb7aeb9cdf24db6d8df6b81ac1ccaf769bacb39dbc5545471815"
+    },
+    "native-hud/chatinput.png": {
+      "bytes": 1641,
+      "sha256": "12f36abadc4577e56f39732ceb1374b05fd0b04e2e1b45733feb6f858746e995"
+    },
+    "native-hud/minimap.png": {
+      "bytes": 986,
+      "sha256": "6538da977d2bcb1a68282b13fdfa2654c1d7d1f60f29a6b266b88bc9da9ac06e"
+    },
+    "native-hud/mainright.png": {
+      "bytes": 1505,
+      "sha256": "fea16d3048768889edcb31e0ef9b899ca03afc81f8c9d8beda7d0dd5d37f4ce4"
+    },
+    "native-hud/QSlotNum1.png": {
+      "bytes": 449,
+      "sha256": "3a3afd56005d2d3cff9d629e3b5d6b126a7e2d081f1359ee7cce946408964ede"
+    },
+    "native-hud/QSlotNum2.png": {
+      "bytes": 559,
+      "sha256": "4ed428b8312a5b73bd4c581383cb86de2f3347a8746df2230740c0eacb1b9168"
+    },
+    "native-hud/QSlotNum2_up.png": {
+      "bytes": 469,
+      "sha256": "d37bbfa28f607cbd43dea4b406b72879cb2c240f053c6240ee4a0d6a94aca330"
+    },
+    "native-hud/QSlotNum1_up.png": {
+      "bytes": 382,
+      "sha256": "388bdf9e9163dad39c99ebebd257e643b24bc693c93c4f5106ff37dab0d7df48"
+    },
+    "native-hud/outright.png": {
+      "bytes": 434,
+      "sha256": "ffa2ba7032af5b96527fe9b70bce92f63985214e6c75ec8190ccc481dfcb9dea"
+    },
+    "native-hud/outleft.png": {
+      "bytes": 418,
+      "sha256": "f0b207603b89cc7eab950eb37448b623dad1dfc699e0ee93f534ebfb8c049d27"
+    },
+    "native-hud/mainup.png": {
+      "bytes": 579,
+      "sha256": "cad5ae0b3987e713694f45be790f2905e66af14a4b77c2f4e5d8f1f79ba409a3"
+    },
+    "native-hud/mainupfaceout.png": {
+      "bytes": 1888,
+      "sha256": "bba16672d1f5bd13cc7123a458a3f6d770c68b3bfcbe0ca8941612cea6b912dc"
+    },
+    "native-hud/mainuphpbar.png": {
+      "bytes": 1111,
+      "sha256": "f58db31b6248c84b4439ca39e5cbc19bfcc65984e1a9101f859365e51a744907"
+    },
+    "native-hud/mainupmpbar.png": {
+      "bytes": 1193,
+      "sha256": "04a5787e68a8c1f43002c96aa37e303361d26837e5d35a5bd8e4ddcb23376f5b"
+    },
+    "native-hud/A_expbar.png": {
+      "bytes": 103,
+      "sha256": "2b7e7a5aafb5629f1c4b8b62406aa96bcd4689115e1167c48b5bd99a997617b4"
+    },
+    "native-hud/maindown.png": {
+      "bytes": 6897,
+      "sha256": "bc3443ae90898ccc1f35f27e93869d9d78aa70f7d38c3b4e940daf2e7cb77d2d"
+    },
+    "native-hud/menu-raised.png": {
+      "bytes": 19256,
+      "sha256": "54911baf25345e4c0d83919e235f33c28fea01a2b92dee60bb18205e6e09557f"
+    },
+    "native-hud/hero-0.png": {
+      "bytes": 1982,
+      "sha256": "4d99b509e5f3fd8252cc4dda71ae7b4f4f405f7d8c8ce3ffdce18c7c5ecb8437"
+    },
+    "native-hud/hero-1.png": {
+      "bytes": 2243,
+      "sha256": "8056290267e341c5db7621b6ad79afb9bd368365da65844ad7ad1225c8daf357"
+    },
+    "native-hud/hero-2.png": {
+      "bytes": 2448,
+      "sha256": "a851f3d0c1872d20ddc8bf6a9991ec3de7bd4298b5f6a3be9a40aaf3110a98f0"
+    },
+    "native-hud/hero-3.png": {
+      "bytes": 2099,
+      "sha256": "edd6359ab0dd59f1f5f013b438455383756c5423ca34716ff839945b29d2bbed"
+    },
+    "field-audio/0016.wav": {
+      "bytes": 10892,
+      "sha256": "3df4589445a67a672ab9f30a6f0cd38790d0465b0ed19fb7d38d737ed617dcde"
+    },
+    "field-audio/0031.wav": {
+      "bytes": 17614,
+      "sha256": "63ea9e1813c1e3aa3fd9a48ecafbad2fbef991590719f6769e56768e0128062c"
+    },
+    "field-audio/0053.wav": {
+      "bytes": 69142,
+      "sha256": "38d89bb298013ab4f52f336fb7e961a3794b999af5c2f3f8ea2330e4602e66c6"
+    },
+    "field-audio/field-audio-assets.js": {
+      "bytes": 515,
+      "sha256": "6d5569ec641cb57457854908aaa6f5aa60b8741b3372159c3a73428f177a6710"
+    },
+    "native-entry/sky.png": {
+      "bytes": 607204,
+      "sha256": "8213d5818528d3a703ef887058223e9ee09b7789b424bb90b1b09083889f934b"
+    },
+    "native-entry/server.png": {
+      "bytes": 10726,
+      "sha256": "bfa8401d4f4c5b89789e0adc7605223b6eb8770e6ecb6be20cee9047da56b49e"
+    },
+    "native-entry/workshop.png": {
+      "bytes": 757274,
+      "sha256": "4c861c31f44cd2495a56a2ea67af0065984d42107f692f951fd0e043f31ffd0e"
+    },
+    "native-entry/plaque.png": {
+      "bytes": 1946,
+      "sha256": "828e1e1a6543e0b60d623b23f7ff419a77256f76fb6a3bebdf1a5c6ac98fbaeb"
     }
   },
   "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate. T956 adds fixed owner9lv1 dual ef090/091, type0 action3 and WAV97; target action2/species audio and Windows parity remain partial. T958 adds owner10lv1 ef060 plus local cosmetic CRT-mod3 ef061/062/063 and two WAV98 creation requests; original RNG seed sequence and Windows mixer remain unverified."

@@ -1,0 +1,122 @@
+/* 1707 desktop HUD. The viewport owns anchoring. P numbers refer to 1024.ace.
+   Keep decorative art out of hit testing, including the raised P10 pictures. */
+@media (min-width:981px) and (min-height:620px) {
+ .in-world :is(.native-menu,.native-portraits,#quickbar.native-quickbar) {
+  isolation:isolate; image-rendering:pixelated; box-sizing:border-box;
+ }
+ .in-world #play-tools .native-menu {
+  width:383px; height:44px; padding:0; overflow:visible;
+ }
+ .in-world #play-tools .native-menu::before {
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:url(native-hud/maindown.png) no-repeat;
+ }
+ .native-menu [data-native-menu="store"]  { --caption:"商店"; --hit-x:0px;   --art-x:0px }
+ .native-menu [data-native-menu="master"] { --caption:"角色"; --hit-x:42px;  --art-x:43px; --hit-w:42px }
+ .native-menu [data-native-menu="core"]   { --caption:"宠物"; --hit-x:86px;  --art-x:86px }
+ .native-menu [data-native-menu="item"]   { --caption:"物品"; --hit-x:128px; --art-x:129px; --hit-w:42px }
+ .native-menu [data-native-menu="skill"]  { --caption:"技能"; --hit-x:172px; --art-x:172px }
+ .native-menu [data-native-menu="commu"]  { --caption:"社区"; --hit-x:215px; --art-x:215px }
+ .native-menu [data-native-menu="quest"]  { --caption:"任务"; --hit-x:259px; --art-x:258px }
+ .native-menu [data-native-menu="map"]    { --caption:"地图"; --hit-x:301px; --art-x:301px }
+ .native-menu [data-native-menu="system"] { --caption:"系统"; --hit-x:347px; --art-x:347px; --hit-w:36px; --hit-h:44px; --art-w:36px }
+ .in-world #play-tools .native-menu button[data-native-menu] {
+  position:absolute; top:0; left:var(--hit-x); width:var(--hit-w,41px); height:var(--hit-h,43px);
+  border:0; border-radius:0; margin:0; padding:0; background:none; filter:none;
+  white-space:nowrap; font-size:0; line-height:0;
+ }
+ /* Place fallback captions entirely under opaque parts of the artwork. The
+    original names, including shortcuts, remain available to assistive tech. */
+ .in-world #play-tools .native-menu button[data-native-menu]::before {
+  content:var(--caption); display:block; position:absolute; left:50%; top:26px;
+  transform:translateX(-50%); width:30px; height:15px; pointer-events:none;
+  color:white; background:#164574; font:bold 12px/15px system-ui; text-align:center;
+ }
+ .in-world #play-tools .native-menu button:is(:hover,:focus-visible,[aria-expanded="true"])::after {
+  content:""; position:absolute; z-index:2; top:-13px; left:calc(var(--art-x) - var(--hit-x));
+  width:var(--art-w,42px); height:57px; pointer-events:none;
+  background:url(native-hud/menu-raised.png) calc(0px - var(--art-x)) 0 no-repeat;
+ }
+ .in-world #play-tools .native-menu button:active::after { filter:brightness(.83) }
+ .in-world #play-tools .native-menu button:focus-visible::after { outline:2px solid #fff59b }
+
+ /* P5–9. The XP strip starts nine pixels above the ring. The 40px portrait
+    stays centered regardless of the HP and MP clipping. */
+ .in-world .native-portraits {
+  display:grid; grid-template-columns:66px 66px 64px 58px;
+  width:280px; height:70px; padding:12px 0 0; background:url(native-hud/mainup.png) no-repeat;
+ }
+ .in-world .native-portraits .native-face {
+  position:relative; width:58px; height:58px; border:0; padding:0; margin:0; border-radius:50%;
+  background:url(native-hud/mainupfaceout.png) no-repeat; overflow:visible; opacity:1;
+ }
+ .in-world .native-face :is(img,canvas) {
+  position:absolute; inset:9px; margin:0; width:40px; height:40px; object-fit:contain;
+  border-radius:50%; pointer-events:none;
+ }
+ .in-world .native-face :is(.native-hp,.native-mp,.native-exp) {
+  position:absolute; pointer-events:none; background-repeat:no-repeat;
+ }
+ .in-world .native-face :is(.native-hp,.native-mp) {
+  top:0; width:29px; height:58px; clip-path:inset(calc(100% - var(--fill,0%)) 0 0);
+ }
+ .in-world .native-face .native-hp { left:0; background-image:url(native-hud/mainuphpbar.png) }
+ .in-world .native-face .native-mp { right:0; background-image:url(native-hud/mainupmpbar.png) }
+ .in-world .native-face .native-exp {
+  left:1px; top:-9px; width:55px; height:5px; clip-path:inset(0 calc(100% - var(--fill,0%)) 0 0);
+  background-image:url(native-hud/A_expbar.png);
+ }
+ .in-world .native-face:is(:enabled:hover,:focus-visible,[aria-pressed="true"]) {
+  outline:1px solid #fff39d; outline-offset:1px; box-shadow:0 0 5px #7f4517;
+ }
+
+ /* P3. The grid's border and the F labels sit above the existing item and
+    skill sprites. Keep the complete descriptions in the buttons' names. */
+ .in-world #quickbar.native-quickbar {
+  width:42px; height:354px; display:block; margin:0; padding:0;
+  border:0; border-radius:0; overflow:visible; background:none;
+ }
+ .in-world #quickbar.native-quickbar .quickbar-slots {
+  position:absolute; top:21px; left:5px; display:grid; grid-template-columns:31px;
+  grid-auto-rows:31px; gap:2px; margin:0;
+ }
+ .in-world #quickbar.native-quickbar .quickbar-slots::after {
+  content:""; position:absolute; left:-5px; top:-21px; width:42px; height:354px;
+  background:url(native-hud/mainright.png) no-repeat; z-index:1; pointer-events:none;
+ }
+ .in-world #quickbar.native-quickbar button.quickbar-slot {
+  position:relative; width:31px; height:31px; min-height:0; margin:0; padding:0; overflow:hidden;
+  border:0; border-radius:0; font-size:0; line-height:0; background:none; mix-blend-mode:normal;
+ }
+ .in-world #quickbar.native-quickbar button.quickbar-slot::before {
+  position:absolute; top:0; left:0; float:none; margin:0; transform-origin:top left;
+ }
+ .in-world #quickbar.native-quickbar button.quickbar-slot[data-item-icon]::before { mix-blend-mode:normal }
+ .in-world #quickbar.native-quickbar button.quickbar-slot[data-short]:not([data-item-icon],[data-hero-icon])::before {
+  content:attr(data-short); width:100%; color:white; font:bold 12px/22px system-ui; text-shadow:0 1px 2px #000;
+ }
+ .in-world #quickbar .quickbar-slot:is(:enabled:hover,:focus-visible,[aria-pressed="true"]) {
+  outline:2px solid #ffde78; outline-offset:-2px;
+ }
+ .in-world #quickbar.native-quickbar #quickbar-flip,
+ .in-world .native-portraits .native-fold,
+ .in-world #quickbar.native-quickbar button.native-fold {
+  position:absolute; z-index:2; top:0; right:0; width:22px; height:16px; min-height:0;
+  padding:0; border:0; border-radius:0; font-size:0; background:url(native-hud/outright.png) no-repeat;
+ }
+ .in-world #quickbar.native-quickbar #quickbar-flip {
+  left:0; right:auto; width:21px; background-image:url(native-hud/QSlotNum1.png);
+ }
+ .in-world #quickbar.native-quickbar #quickbar-flip:is(:hover,:focus-visible) { background-image:url(native-hud/QSlotNum1_up.png) }
+ .in-world #quickbar.native-quickbar:has([data-quickbar-slot="10"]) #quickbar-flip,
+ .in-world #quickbar.native-quickbar #quickbar-flip[data-page="2"] { background-image:url(native-hud/QSlotNum2.png) }
+ .in-world #quickbar.native-quickbar:has([data-quickbar-slot="10"]) #quickbar-flip:is(:hover,:focus-visible),
+ .in-world #quickbar.native-quickbar #quickbar-flip[data-page="2"]:is(:hover,:focus-visible) { background-image:url(native-hud/QSlotNum2_up.png) }
+
+ .in-world .native-portraits.folded,
+ .in-world #quickbar.native-quickbar.folded { width:22px; height:16px; padding:0; background:none }
+ .in-world .native-portraits.folded .native-face,
+ .in-world #quickbar.native-quickbar.folded :is(.quickbar-slots,#quickbar-flip) { display:none }
+ .in-world .native-portraits.folded .native-fold,
+ .in-world #quickbar.native-quickbar.folded button.native-fold { background-image:url(native-hud/outleft.png) }
+}

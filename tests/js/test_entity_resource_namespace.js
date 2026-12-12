@@ -37,3 +37,16 @@ ui.drawEntity({key:'5:8',kind:5,id:8,resource:1348,status:0,direction:0});
 assert.equal(markedCalls.at(-1)[2],0);
 assert.equal(ui.sprite(1348,actor,0,'4:8',4),false,'marked resource cannot turn a monster into NPC');
 console.log('marked NPC normal dispatch: tall bounds, frame29/wrap, name and namespace passed');
+ctx.canvas={width:1920,height:1080};
+for(const [x,y,visible] of [[1850,1030,true],[2100,1260,true],[2101,900,false],[900,1261,false]]){
+ const before=calls.length;
+ ui.pos=()=>({x,y});
+ ui.drawEntity({key:'5:7',kind:5,id:7,resource:383,status:0,direction:0});
+ assert.equal(calls.length-before,Number(visible));
+}
+ctx.canvas.width=1280;
+ui.pos=()=>({x:1850,y:100});
+const before=calls.length;
+ui.drawEntity({key:'5:7',kind:5,id:7,resource:383,status:0,direction:0});
+assert.equal(calls.length,before,'resize should cull against the current viewport');
+console.log('entity culling: current canvas dimensions, wide viewport and 180 px margin passed');

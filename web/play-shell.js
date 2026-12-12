@@ -4,6 +4,8 @@
  const $=id=>document.getElementById(id);
  const buttons=new Map(),stack=[];
  const layer=$('play-windows'),skills=$('skills-panel'),worldMap=$('world-map-panel');
+ const miniMap=$('minimap-panel');
+ const pinned=panel=>panel===miniMap&&desktop()&&!!window.Experience;
  const desktop=()=>window.matchMedia?.('(min-width:981px) and (min-height:620px)').matches;
  const editable=el=>el?.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(el?.tagName);
  let noticeTimer;
@@ -14,6 +16,7 @@
   if(closed)noticeTimer=window.setTimeout?.(()=>{node.textContent=''},4000);
  }
  function restack(panel,visible){
+  if(pinned(panel)&&visible)return;
   if(panel===worldMap||visible&&stack.at(-1)===panel)return;
   const i=stack.indexOf(panel);
   if(i!==-1)stack.splice(i,1);
@@ -34,9 +37,14 @@
   const panel=$(id),button=buttons.get(id);
   if(!panel||!button)return;
   panel.hidden=!visible;
+  if(pinned(panel)){
+   button.setAttribute('aria-expanded',String(visible));
+   if(document.activeElement&&panel.contains(document.activeElement))$('world').focus({preventScroll:true});
+   return;
+  }
   if(panel===worldMap){
-   if(visible&&!panel.open){panel.showModal();document.dispatchEvent(new Event('world-map-open'));}
-   else if(!visible&&panel.open)panel.close();
+   if(visible&&!panel.open){if(pinned(miniMap))panel.append(miniMap);panel.showModal();document.dispatchEvent(new Event('world-map-open'));}
+   else if(!visible&&panel.open){panel.close();if(miniMap.parentElement===panel)layer.append(miniMap)}
   }
   if(id==='bag-panel'){
    if(visible)window.inventoryDragUI?.paint();
@@ -50,7 +58,7 @@
  }
  function toggle(id){
   const panel=$(id);
-  if(!panel.hidden&&panel!==worldMap&&stack.at(-1)!==panel)focusPanel(panel);
+  if(!pinned(panel)&&!panel.hidden&&panel!==worldMap&&stack.at(-1)!==panel)focusPanel(panel);
   else show(id,panel.hidden);
  }
  for(const button of document.querySelectorAll('[data-panel-target]')){
@@ -106,13 +114,13 @@
  const skip=e=>e.defaultPrevented||e.repeat||e.isComposing||e.keyCode===229||e.ctrlKey||e.altKey||e.metaKey||
   (e.key!=='Escape'||e.target!==layout)&&(editable(e.target)||editable(document.activeElement));
  document.addEventListener('keydown',event=>{
-  if(worldMap.open&&(String(event.key).toLowerCase()!=='m'||skip(event)))event.stopImmediatePropagation();
+  if(worldMap.open&&(!['m',...(pinned(miniMap)?['n']:[])].includes(String(event.key).toLowerCase())||skip(event)))event.stopImmediatePropagation();
  },true);
  worldMap.addEventListener('cancel',event=>{
   event.preventDefault();show('world-map-panel',false);
  });
  document.addEventListener('keydown',event=>{
-  if(skip(event))return;
+  if(skip(event)||window.Experience&&(!$('character-selection').hidden||!$('character-creation').hidden))return;
   const id=panelKeys.get(String(event.key).toLowerCase());
   if(!id||!buttons.has(id))return;
   event.preventDefault();
@@ -215,11 +223,12 @@
  // and service responses that increase or decrease a window's content height.
  const positions=new WeakMap();
  function place(panel){
-  if(panel.hidden)return;
+  if(panel.hidden||pinned(panel))return;
   const maxX=layer.clientWidth-panel.offsetWidth,maxY=layer.clientHeight-panel.offsetHeight;
   const map=document.querySelector('.map-area');
   const mini=panel.id==='minimap-panel';
-  const x=desktop()?map.offsetLeft+(map.clientWidth-panel.offsetWidth)/(mini?1:2):maxX/2;
+  const left=['npc-panel','storage-panel','pet-synthesis-panel','pet-revive-panel','skill-learning-panel','command-panel','chat-panel'].includes(panel.id);
+  const x=desktop()?left?6:maxX-49:maxX/2;
   const pos=positions.get(panel)??{x,y:mini?0:Math.min(22,maxY/2)};
   panel.style.left=Math.max(0,Math.min(maxX,pos.x))+'px';
   panel.style.top=Math.max(0,Math.min(maxY,pos.y))+'px';
@@ -300,6 +309,7 @@
    }
    else if(panel===skills)$('skills-toggle').click();
    else if(panel)show(panel.id,false);
+   else if(desktop()&&window.worldPreview?.live?.ready)show('system-panel',true);
    else return;
    event.preventDefault();
   });
@@ -344,10 +354,13 @@
    }
   });
   new MutationObserver(()=>{
+   const flip=$('quickbar-flip'),ui=window.quickbarIntegration?.ui;
+   if(flip&&ui)flip.dataset.page=String(ui.page+1);
    for(const slot of bar.querySelectorAll('[data-quickbar-slot]')){
     const item=window.quickbarIntegration?.ui.bindings[slot.dataset.quickbarSlot];
     const icon=item?.kind==='item'?window.GAME_CATALOG?.items?.[item.id]?.icon:null;
     slot.title=slot.textContent;
+    slot.dataset.short=item?(slot.textContent.split(' · ')[1]||'').slice(0,2):'';
     const valid=Number.isInteger(icon)&&icon>=0;
     slot.toggleAttribute('data-item-icon',valid);
     if(valid)slot.style.setProperty('--item-pos',(-(icon%32)*40)+'px '+(-Math.floor(icon/32)*40)+'px');

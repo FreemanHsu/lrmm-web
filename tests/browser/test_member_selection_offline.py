@@ -1,5 +1,6 @@
 """Normal page member controls with synthetic authority; zero game/API access."""
 import argparse,json
+from experience_controls import SOURCE, front, close, focus_source
 from offline_page import ROOT,run_page
 from test_fireball_offline import HISTORY,SETUP
 
@@ -9,11 +10,11 @@ def verify(page,out,r):
  setup=SETUP.replace('OFFLINE FIREBALL','OFFLINE MEMBER SELECTION').replace('1725','1987')
  def check(js,label):
   if not page.evaluate(js):
-   r['failure_context']=page.evaluate("()=>({selection:memberSelectionUI.snapshot(),context:worldPreview.memberContext(),progress:worldPreview.moveProgress(),calls:__calls.map(c=>({path:c.path,body:c.body})),status:document.getElementById('status').textContent})")
+   r['failure_context']=page.evaluate("()=>({selection:memberSelectionUI.snapshot(),context:worldPreview.memberContext(),entry:worldPreview.live.entryGeneration,progress:worldPreview.moveProgress(),calls:__calls.map(c=>({path:c.path,body:c.body})),status:document.getElementById('status').textContent,battle:document.getElementById('battle-status').textContent})")
    raise AssertionError(label)
   r['checks'].append(label)
  def seed():
-  page.evaluate(setup,state);page.wait_for_load_state('networkidle');page.evaluate('worldPreview.render()')
+  page.evaluate(setup,state);page.wait_for_load_state('networkidle');page.evaluate('worldPreview.render()');front(page,'command-panel')
  def select(code):
   page.evaluate('document.activeElement?.blur()');page.keyboard.press(code)
  def move():
@@ -21,6 +22,38 @@ def verify(page,out,r):
  def ack(plan):
   page.evaluate('''async p=>{__calls.at(-1).resolve({sent:true});await Promise.resolve();await Promise.resolve();const v=worldPreview;for(const a of p.actors){const m=v.live.motion.get(a.slot);await __fireEvent({...m,type:'update',target:a.target,motion_revision:(m.motion_revision||0)+1,received_ms:performance.now(),deadline:v.live.serverNow(),budget:5})}for(let i=0;i<300&&v.moveProgress()!=='reached';i++)v.advance(25);v.render()}''',plan)
  seed();check("memberSelectionUI.snapshot().mode==='all'&&memberSelectionUI.snapshot().actors.length===4&&__calls.length===0",'initial current entry exposes four members with zero intent')
+ close(page,'command-panel')
+ portraits=page.locator('.native-portraits .native-face')
+ portraits.nth(0).click()
+ portraits.nth(3).click(modifiers=['Shift'])
+ check("JSON.stringify(memberSelectionUI.snapshot().actors.map(a=>a.slot))==='[0,3]'&&__calls.length===0",
+       'field portraits select owner plus third pet without opening a window or sending a request')
+ check("document.querySelectorAll('.native-face[aria-pressed=true]').length===2",
+       'portrait selection indicators mirror the selected group')
+ portraits.nth(3).click()
+ point=page.evaluate("""()=>{
+  const canvas=document.getElementById('world'),box=canvas.getBoundingClientRect(),v=worldPreview;
+  const p=gameplay.pos('4:23');
+  return {x:(p.x-v.camera.x)*box.width/canvas.width,y:(p.y-v.camera.y-22)*box.height/canvas.height}
+ }""")
+ page.locator('#world').click(position=point)
+ # This historical snapshot predates the top-level entry generation. First
+ # verify it cannot authorize pursuit. Then project the fresh entry shape
+ # from the fixture's collision authority for the positive synthetic case.
+ check("worldPreview.live.entryGeneration===undefined&&__calls.length===0",
+       'missing entry identity prevents a direct field request')
+ state['entry_generation']=state['world']['map_collision']['entry_generation']
+ r['synthetic_entry_generation']=state['entry_generation']
+ seed()
+ close(page,'command-panel')
+ portraits.nth(3).click()
+ page.locator('#world').click(position=point)
+ check("__calls.length===1&&__calls[0].path==='/api/attack'&&__calls[0].body.actor===2&&__calls[0].body.expected_target.entry_generation===900001",
+       'one direct field click issues a single selected pet request for the current nearby monster')
+ page.evaluate('__calls[0].resolve({sent:true})')
+ page.wait_for_function('!gameplay.busy')
+ seed()
+ front(page,'command-panel')
  # T1535: normal button clicks; both Shift keys are explicit web compatibility.
  member_buttons=page.locator('#member-selection [aria-label="选择移动与普通攻击成员"] button')
  for shift in ('ShiftLeft','ShiftRight'):
@@ -47,8 +80,8 @@ def verify(page,out,r):
  member_buttons.nth(1).click()
  check("memberSelectionUI.snapshot().mode==='single'&&memberSelectionUI.snapshot().actors[0].slot===0&&__calls.length===0",'plain button after Shift still replaces selection')
  select('2');check("memberSelectionUI.snapshot().mode==='single'&&memberSelectionUI.snapshot().actors[0].slot===1&&__calls.length===0",'upper-row2 selects only first active pet without request')
- page.locator('#quickbar-source').focus();page.keyboard.press('1');check("memberSelectionUI.snapshot().actors[0].slot===1",'select input focus does not steal digit')
- page.locator('#quickbar-source').blur();page.keyboard.press('Control+1');check("memberSelectionUI.snapshot().actors[0].slot===1",'Ctrl group shortcut is not claimed')
+ focus_source(page);page.keyboard.press('1');check("memberSelectionUI.snapshot().actors[0].slot===1",'select input focus does not steal digit')
+ close(page,'system-panel');front(page,'command-panel');page.keyboard.press('Control+1');check("memberSelectionUI.snapshot().actors[0].slot===1",'Ctrl group shortcut is not claimed')
  before=page.evaluate('worldPreview.live.motion.get(0)');plan=move();check("__calls.length===1&&__calls[0].path==='/api/move-actor'&&__calls[0].body.actor.slot===1&&worldPreview.live.pending.size===1&&worldPreview.live.pending.has(1)",'pet normal command captures one versioned selected member intent')
  assert page.evaluate('worldPreview.live.motion.get(0)')==before;r['checks'].append('pet intent does not optimistically move owner')
  ack(plan);check("worldPreview.moveProgress()==='reached'&&worldPreview.live.pending.size===0",'only selected synthetic76 completes local pet segment')
@@ -68,9 +101,10 @@ def verify(page,out,r):
  check("memberSelectionUI.snapshot().actors[0].slot===2&&document.querySelector('#member-selection button[aria-pressed=true]').textContent.includes('宠物2')",'mobile normal panel retains chosen identity')
  # Real pointer route through the normal canvas, with a deliberately empty fixture scene.
  seed();select('1');page.set_viewport_size({'width':1440,'height':1100})
- point=page.evaluate('''()=>{const v=worldPreview;v.liveWorld.entities={};gameplay.world.entities={};gameplay.selected=null;const c=v.sim.player.cell,g={x:c.x-1,y:c.y};if(v.planSelectedMove(g,memberSelectionUI.snapshot(),{route:'native'}).status!=='ok')throw Error('Pointer route unavailable');const p=v.screen(g),box=document.getElementById('world').getBoundingClientRect();return {x:box.x+p.x*box.width/1280,y:box.y+p.y*box.height/820}}''')
+ close(page,'command-panel')
+ point=page.evaluate('''()=>{const v=worldPreview;v.liveWorld.entities={};gameplay.world.entities={};gameplay.selected=null;const c=v.sim.player.cell,g={x:c.x-1,y:c.y};if(v.planSelectedMove(g,memberSelectionUI.snapshot(),{route:'native'}).status!=='ok')throw Error('Pointer route unavailable');const p=v.screen(g),box=document.getElementById('world').getBoundingClientRect();return {x:box.x+p.x*box.width/document.getElementById('world').width,y:box.y+p.y*box.height/document.getElementById('world').height}}''')
  page.mouse.click(point['x'],point['y']);check("__calls.length===1&&__calls[0].path==='/api/move-actor'&&__calls[0].body.actor.slot===0",'actual normal canvas click respects owner-only selection')
- page.locator('#member-selection').screenshot(path=str(out/'owner-selected.png'))
+ front(page,'command-panel');page.locator('#member-selection').screenshot(path=str(out/'owner-selected.png'))
  # T1012: exercise actual public refresh + full normal-page hydration. The
  # existing setup replaces refresh; call its prototype explicitly and suppress
  # only openEvents so this never creates a transport connection.
@@ -84,11 +118,11 @@ def verify(page,out,r):
  # Re-select through the ordinary dropdown so attack reaches the none guard.
  page.locator('#monster-list').select_option('4:23')
  check("gameplay.selected==='4:23'&&gameplay.world.entities[gameplay.selected].kind===4&&gameplay.world.entities[gameplay.selected].hp>0&&gameplay.world.entities[gameplay.selected].status!==1&&memberSelectionUI.snapshot().mode==='none'&&__calls.length===0",'normal dropdown selects current living fixture target while members remain none')
- page.evaluate('gameplay.attack()')
+ page.locator('#battle-attack').click()
  check("memberSelectionUI.snapshot().mode==='none'&&document.getElementById('battle-status').textContent==='请先选择要普通攻击的角色或出战宠物；未发送请求。'&&worldPreview.commandSelected({x:1,y:1}).status==='invalid-selection'&&__calls.length===0",'recovered none with valid target cannot send ordinary attack or whole-party fallback')
  page.locator('#member-selection').screenshot(path=str(out/'same-entry-refresh-none.png'))
  select('2');check("memberSelectionUI.snapshot().mode==='single'&&memberSelectionUI.snapshot().actors[0].slot===1&&__calls.length===0",'explicit reselection restores current member with zero request')
 
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True);a=p.parse_args()
- raise SystemExit(run_page(a.output,'t987-member-browser-',(__file__,HISTORY,'tests/browser/test_fireball_offline.py','web/member-selection-ui.js','web/navigation.js','web/live-connection.js','web/world-player.js','web/gameplay-ui.js'),verify))
+ raise SystemExit(run_page(a.output,'t987-member-browser-',(__file__,SOURCE,HISTORY,'tests/browser/test_fireball_offline.py','web/member-selection-ui.js','web/navigation.js','web/live-connection.js','web/world-player.js','web/gameplay-ui.js'),verify))

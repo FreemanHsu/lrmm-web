@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 from offline_page import GUARD, ROOT, CHROME, request_kind, static_files
 
 ORIGIN = 'http://127.0.0.1:0'
-OUT = ROOT / 'var/world-loop/ui'
+OUT = ROOT / 'var/experience/ui'
 VIEWPORTS = ((1280, 720), (1366, 768), (1440, 900), (1920, 1080))
 
 
@@ -45,11 +45,12 @@ def seed(page):
       gameplay.selected='4:23';gameplay.paint();worldPreview.render();quickbarIntegration.paint();
       document.getElementById('network-status').textContent='离线合成场景 · 无游戏连接';
     }""", state)
+    page.locator('[data-native-menu="system"]').click()
     for i, source in enumerate(('item:3704:0', 'item:3705:0', 'skill:8:0')):
         page.locator('#quickbar-source').select_option(source)
         page.locator('#quickbar-target').select_option(str(i))
         page.locator('#quickbar-bind').click()
-    page.locator('#quickbar-bind').blur()
+    page.locator('[data-panel-close="system-panel"]').click()
     page.wait_for_load_state('networkidle')
 
 
@@ -59,6 +60,8 @@ def check_keys(page):
     panels = page.locator('#play-windows > .play-panel:visible')
     assert not layout.is_checked()
     for alternate in (False, True):
+        page.locator('#entry-show-map').check()
+        page.locator('#entry-show-map').blur()
         letters = 'chis' if alternate else 'ytui'
         for char in ('ytu' if alternate else 'chs'):
             page.keyboard.press(char)
@@ -70,7 +73,7 @@ def check_keys(page):
             page.keyboard.press(char)
             assert page.locator('#' + panel + '-panel').is_visible(), (char, panel)
             if char == 'm':
-                for blocked in letters + 'nq':
+                for blocked in letters + 'q':
                     page.keyboard.press(blocked)
                 assert page.locator('#world-map-panel:modal').count() == 1
             assert panels.count() == 1, (char, panels.evaluate_all('ps=>ps.map(p=>p.id)'))
@@ -100,9 +103,13 @@ def check(page, results, baseline):
         check_keys(page)
     seed(page)
     if not baseline:
+        assert page.locator('#direct-scene').is_checked()
+        assert page.locator('#minimap-panel').is_visible()
+        page.locator('[data-panel-target="command-panel"]').click()
         bars = page.locator('#battle-hud .party-card:visible .xp')
         assert bars.count() == 4 and bars.first.inner_text() == 'EXP 75%'
         assert '升级还需 1 经验' in page.locator('.party-card').first.get_attribute('title')
+        page.locator('[data-panel-close="command-panel"]').click()
     for width, height in VIEWPORTS:
         page.set_viewport_size(dict(width=width, height=height))
         page.screenshot(path=OUT / f'{"before" if baseline else "after"}-{width}x{height}.png')
@@ -115,7 +122,9 @@ def check(page, results, baseline):
         if baseline:
             continue
         assert row['scrollHeight'] == height and row['scrollWidth'] == width, row
-        assert row['map']['height'] >= 460 and abs(row['map']['width']/row['map']['height']-1280/820) < .001, row
+        assert (row['map']['x'],row['map']['y'],row['map']['width'],row['map']['height']) == (0,0,width,height), row
+        assert page.evaluate('[world.width,world.height]') == [width,height]
+        assert row['bar']['width'] == 42 and row['bar']['height'] == 354
         assert row['bar']['bottom'] <= height
         # Include clipping by scroll ancestors and stacking, not just CSS visibility.
         assert_reachable(page)
@@ -136,6 +145,7 @@ def check(page, results, baseline):
         page.locator('[data-panel-close="pets-panel"]').click()
     if baseline:
         return
+    page.locator('[data-panel-target="command-panel"]').click()
     assert page.locator('#battle-hud .party-card:visible').count() == 4
     # Short 8F/conversion can retain old numbers. Hide them until a complete
     # current projection arrives. This synthetic projection never sends a POST.
@@ -153,41 +163,8 @@ def check(page, results, baseline):
     assert first_pet.locator('.hp').evaluate("el=>el.style.getPropertyValue('--fill')==='0%'")
     page.evaluate("()=>{gameplay.world.pets['0:0'].stats_current=true;gameplay.paint();battleHUD.paint()}")
     assert first_pet.locator('.hp').inner_text() == before_hp
-    page.locator('[data-panel-target="pets-panel"]').click()
-    core=page.locator('#pet-pocket-grid button[data-slot="3"]')
-    assert '待复活' in core.get_attribute('aria-label') and '待复活' in core.get_attribute('data-pet-care')
-    assert '核心待复活' in page.locator('#pet-summon-source option[value="3"]').text_content()
-    assert '核心待复活' in page.locator('#pet-move-source option[value="3"]').text_content()
-    core.click()
-    detail=page.locator('#pet-detail').inner_text()
-    assert '核心待复活' in detail and 'HP 5006' not in detail
-    pet = page.locator('#pet-pocket-grid button[data-slot="0"]')
-    confirm = page.locator('#pet-summon-confirm')
-    pet.dblclick()
-    assert confirm.is_disabled()  # full party
-    recall = page.locator('#pet-recall-confirm')
-    page.locator('[data-summon-slot="2"]').dblclick()
-    assert page.locator('#pet-recall-source').input_value() == '2'
-    assert recall.is_enabled() and recall.evaluate('el=>el===document.activeElement')
-    page.locator('#pet-recall-cancel').click()
-    assert recall.is_disabled()
-    page.evaluate("""()=>{
-      window.removedPet=petUI.world.pets['0:1'];
-      delete petUI.world.pets['0:1'];petUI.paint();
-    }""")
-    core.dblclick()
-    assert confirm.is_disabled()
-    pet.dblclick()
-    assert page.locator('#pet-summon-source').input_value() == '0'
-    assert page.locator('#pet-summon-target').input_value() == '1'
-    assert confirm.is_enabled() and confirm.evaluate('el=>el===document.activeElement')
-    page.locator('#pet-summon-cancel').click()
-    assert confirm.is_disabled()
-    page.evaluate("""()=>{
-      petUI.world.pets['0:1']=window.removedPet;delete window.removedPet;petUI.paint();
-    }""")
-    results['pet_double_click']=['full','recall slot 3','inactive','summon slot 2','cancel']
-    page.locator('[data-panel-close="pets-panel"]').click()
+    page.locator('[data-panel-close="command-panel"]').click()
+    check_pet_gestures(page, results)
     results['pet_vitals']=['stale bars cleared','current bars restored','inactive core with stored HP']
     assert page.locator('[data-item-icon]').count() == 2
     assert page.locator('.party-portrait').count() == 3
@@ -292,6 +269,11 @@ def check(page, results, baseline):
     assert page.evaluate('document.activeElement.dataset.panelTarget==="role-panel"')
     page.keyboard.press('t')
     page.keyboard.press('m')
+    assert page.locator('#world-map-panel #minimap-canvas').is_visible()
+    page.keyboard.press('n')
+    assert page.locator('#minimap-canvas').is_hidden()
+    page.keyboard.press('n')
+    assert page.locator('#minimap-canvas').is_visible()
     page.keyboard.press('i')
     page.keyboard.press('u')
     assert page.locator('#world-map-panel:modal').count()
@@ -309,16 +291,18 @@ def check(page, results, baseline):
     page.locator('[data-panel-target="chat-panel"]').click()
     page.locator('#chat-text').press_sequentially('itmyunqchs')
     assert page.locator('#chat-text').input_value()=='itmyunqchs'
-    assert page.locator('#play-windows>.play-panel:visible').count()==1
+    assert page.locator('#play-windows>.play-panel:visible:not(#minimap-panel)').count()==1
     page.locator('[data-panel-close="chat-panel"]').click()
     page.locator('[data-panel-target="chat-panel"]').click()
     assert page.locator('#chat-text').input_value()=='itmyunqchs'
     page.keyboard.press('Escape')
+    page.locator('[data-native-menu="system"]').click()
     page.locator('#debug-tools>summary').click()
     assert page.locator('#movement-budget').is_visible()
     page.keyboard.press('Escape')
     assert page.locator('#movement-budget').is_hidden()
-    page.locator('#minimap-toggle').click()
+    page.locator('[data-panel-close="system-panel"]').click()
+    assert page.locator('#minimap-canvas').is_visible()
     page.wait_for_function('''()=>{
         worldPreview.render();
         return !!minimapUI.terrain?.native && !minimapUI.canvas.hidden;
@@ -338,7 +322,7 @@ def check(page, results, baseline):
             page.screenshot(path=OUT/'minimap.png')
         page.mouse.move(0, 0)
         assert tip.inner_text() == '悬停查看原版地点提示'
-    page.keyboard.press('Escape')
+    page.keyboard.press('n')
     page.evaluate('worldPreview.render()')
     assert tip.text_content() == ''
     assert page.evaluate("""()=>{
@@ -351,7 +335,7 @@ def check(page, results, baseline):
         observer.disconnect();
         return count;
     }""") == 0
-    for button in page.locator('#play-tools button:not(#world-map-toggle)').all():
+    for button in page.locator('#play-tools button[aria-controls]:not(#world-map-toggle)').all():
         panel_id=button.get_attribute('aria-controls')
         button.click()
         panel=page.locator('#'+panel_id)
@@ -430,11 +414,68 @@ def check(page, results, baseline):
         'long recovery notices','Tab rotates original item sprites','pet portraits','skill jumps','unique IDs']
 
 
+def check_pet_gestures(page, results):
+    page.locator('[data-panel-target="pets-panel"]').click()
+    core=page.locator('#pet-pocket-grid button[data-slot="3"]')
+    assert '待复活' in core.get_attribute('aria-label') and '待复活' in core.get_attribute('data-pet-care')
+    assert '核心待复活' in page.locator('#pet-summon-source option[value="3"]').text_content()
+    assert '核心待复活' in page.locator('#pet-move-source option[value="3"]').text_content()
+    core.click()
+    detail=page.locator('#pet-detail').inner_text()
+    assert '核心待复活' in detail and 'HP 5006' not in detail
+    pet = page.locator('#pet-pocket-grid button[data-slot="0"]')
+    confirm = page.locator('#pet-summon-confirm')
+    # Synthetic HTTP refusal keeps this roster unchanged, and verifies that
+    # ordinary gestures reach exactly one transport call without a preview.
+    page.evaluate("""()=>{
+      const live=worldPreview.live;
+      window.petCheck={post:live.post,prior:petUI.world.pet_operation,calls:[]};
+      live.post=async(path,b)=>{
+        const recall=path==='/api/pets/recall';
+        if(!recall&&path!=='/api/pets/summon')return petCheck.post(path,b);
+        petCheck.calls.push([path,b.active_slot,b.pocket_slot??null]);
+        return {kind:recall?'pet_recall':'pet_summon',status:'rejected',
+          epoch:b.epoch,request_id:b.request_id,source_generation:b.expected_source.generation,
+          active_slot:b.active_slot,pocket_slot:b.pocket_slot??petUI.firstPocket()};
+      };
+    }""")
+    pet.dblclick()
+    assert confirm.is_disabled() and not page.evaluate('petCheck.calls.length')  # full party
+    recall = page.locator('#pet-recall-confirm')
+    page.locator('[data-summon-slot="2"]').dblclick()
+    assert page.locator('#pet-recall-source').input_value() == '2'
+    assert page.evaluate('petCheck.calls') == [['/api/pets/recall', 2, None]]
+    assert recall.is_disabled() and '拒绝' in page.locator('#pet-roster-result').inner_text()
+    page.evaluate("""()=>{
+      petCheck.removed=petUI.world.pets['0:1'];
+      delete petUI.world.pets['0:1'];petUI.paint();
+    }""")
+    core.dblclick()
+    assert confirm.is_disabled() and page.evaluate('petCheck.calls.length') == 1
+    pet.dblclick()
+    assert page.locator('#pet-summon-source').input_value() == '0'
+    assert page.locator('#pet-summon-target').input_value() == '1'
+    assert page.evaluate('petCheck.calls') == [['/api/pets/recall', 2, None], ['/api/pets/summon', 1, 0]]
+    assert confirm.is_disabled() and '拒绝' in page.locator('#pet-roster-result').inner_text()
+    page.locator('#pet-care button').first.click()
+    assert confirm.is_enabled() and confirm.evaluate('el=>el===document.activeElement')
+    page.locator('#pet-summon-cancel').click()
+    assert confirm.is_disabled() and page.evaluate('petCheck.calls.length') == 2
+    page.evaluate("""()=>{
+      worldPreview.live.post=petCheck.post;petUI.world.pet_operation=petCheck.prior;
+      petUI.world.pets['0:1']=petCheck.removed;delete window.petCheck;petUI.paint();
+    }""")
+    results['pet_double_click']=['full','direct recall slot 3','inactive','direct summon slot 2','synthetic refusal','cancel detail preview']
+    page.locator('[data-panel-close="pets-panel"]').click()
+
+
+
 def assert_reachable(page):
     covered=page.evaluate("""()=>{
-      const selectors=['#battle-hud .party-card:not([hidden])','#battle-stop','#battle-attack','#target-health',
-        '#battle-fireball','#drop-pickup','[data-quickbar-slot]','#quickbar-bind','#quickbar-clear','#quickbar-flip',
-        '#play-tools button','#character-login','#live-disconnect'];
+      const selectors=['[data-quickbar-slot]','#quickbar-flip','#play-tools button[aria-controls]'];
+      if(!document.querySelector('#play-windows [data-front]')){
+        selectors.push('.native-face','#field-target','#field-draft');
+      }
       return [...document.querySelectorAll(selectors.join(','))].filter(node=>{
         const b=node.getBoundingClientRect();
         return !node.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
@@ -451,7 +492,7 @@ def main():
     results = {'baseline':args.baseline, 'synthetic':True, 'actual_server':False, 'screens':[], 'errors':[], 'blocked':[]}
     allowed = {'/' + str(path.relative_to(ROOT / 'web')):path for path in static_files()}
     sources = [ROOT / 'web' / name for name in ('index.html', 'battle-hud.css', 'battle-hud.js', 'pet-ui.js',
-                                                'play-shell.js', 'play-shell.css', 'skill-ui.js')]
+                                                'play-shell.js', 'play-shell.css', 'skill-ui.js','experience.js','experience.css','native-skin.css','world-player.js')]
     sources.append(ROOT / 'tests/browser/test_world_shell_offline.py')
     results['source_sha256'] = {
         str(path.relative_to(ROOT)):hashlib.sha256(path.read_bytes()).hexdigest() for path in sources

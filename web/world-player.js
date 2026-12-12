@@ -114,7 +114,7 @@ async function hydrateLive(state,valid=()=>true){
  el('appearance-status').textContent=avatar.reason+(effects.reason?'；'+effects.reason:'');
  el('login-notice').textContent=state.transport?.manager_login_result===2?'登录记录已切换至本次会话。':'';
  window.quickbarIntegration?.clear();
- liveWorld=state.world||null;healContext=liveWorld?{world:liveWorld,epoch:state.epoch,generation:live.generation,entry_generation:state.entry_generation}:null;window.battleFeedback?.reset(healContext);selfHeal.reset(healContext);selfEvasion.reset(healContext);counter?.reset(healContext);petHeal?.reset(healContext);fireball?.reset(healContext);lowFireball?.reset(healContext);window.monsterStunPresentation?.reset(healContext);window.ownerWeakenPresentation?.reset(healContext);window.ownerBindPresentation?.reset(healContext);window.ownerSnatcherPresentation?.reset(healContext);window.ownerSpeedPresentation?.reset(healContext);window.ownerHastePresentation?.reset(healContext);window.ownerShieldPresentation?.reset(healContext);window.areaStunPresentation?.reset(healContext);window.areaHealPresentation?.reset(healContext);window.areaDamagePresentation?.reset(healContext);window.petTargetPresentation?.reset(healContext);window.petFamilyPresentation?.reset(healContext);window.petPositivePresentation?.reset(healContext,state.pet_positive_operation);healSnapshotTerminal=liveWorld?.skill_operation?.status!=='pending'?liveWorld?.skill_operation?.request_id:null;el('travel-status').textContent=id!=='057'?'已进入'+data.label+'；坐标、宠物与周边实体来自服务器。':'可步行到瞬移能手旁，读取真实对话后选择布迈雪地。';el('live-delay').value=String(state.delay_ms);
+ liveWorld=state.world||null;healContext=liveWorld?{world:liveWorld,epoch:state.epoch,generation:live.generation,entry_generation:state.entry_generation,last_event_id:state.last_event_id}:null;window.battleFeedback?.reset(healContext);selfHeal.reset(healContext);selfEvasion.reset(healContext);counter?.reset(healContext);petHeal?.reset(healContext);fireball?.reset(healContext);lowFireball?.reset(healContext);window.monsterStunPresentation?.reset(healContext);window.ownerWeakenPresentation?.reset(healContext);window.ownerBindPresentation?.reset(healContext);window.ownerSnatcherPresentation?.reset(healContext);window.ownerSpeedPresentation?.reset(healContext);window.ownerHastePresentation?.reset(healContext);window.ownerShieldPresentation?.reset(healContext);window.areaStunPresentation?.reset(healContext);window.areaHealPresentation?.reset(healContext);window.areaDamagePresentation?.reset(healContext);window.petTargetPresentation?.reset(healContext);window.petFamilyPresentation?.reset(healContext);window.petPositivePresentation?.reset(healContext,state.pet_positive_operation);healSnapshotTerminal=liveWorld?.skill_operation?.status!=='pending'?liveWorld?.skill_operation?.request_id:null;el('travel-status').textContent=id!=='057'?'已进入'+data.label+'；坐标、宠物与周边实体来自服务器。':'可步行到瞬移能手旁，读取真实对话后选择布迈雪地。';el('live-delay').value=String(state.delay_ms);
  applyMapCollision();
  paintSessionStatus(state.epoch);
  const updates=[...state.latest].sort((a,b)=>a.slot-b.slot),point=a=>({x:a[0],y:a[1]});
@@ -362,6 +362,8 @@ function liveEvent(e){
   if(live.ready&&healContext?.world===liveWorld&&healContext.epoch===live.epoch&&healContext.generation===live.generation)window.battleFeedback?.event(e);
   return;
  }
+ if(live.ready&&['npc_session','pickup','entity_state'].includes(e.type)&&healContext?.world===liveWorld&&
+    healContext.epoch===live.epoch&&healContext.generation===live.generation)window.battleFeedback?.event(e);
  // All consumers see the complete authoritative entity before their event/paint.
  if(e.type==='owner_motion_eligibility'&&liveWorld){
   if(!live.ready||e.epoch!==live.epoch)return;
@@ -375,6 +377,7 @@ function liveEvent(e){
  window.chatUI?.event(e);
  window.starterRewardUI?.event(e);window.skillLearningUI?.event(e);
  if(e.type==='phase'){
+  window.Experience?.phase(e.phase);
   characterSelectionPhase=e.phase;
   // Record only the invalidation caused by this map handoff. The movement
   // token itself stays invalid and a manual cancellation is never adopted.
@@ -477,7 +480,7 @@ function liveEvent(e){
   if(e.phase!=='online'){window.quickbarIntegration?.clear();window.minimapUI?.clear();window.worldMapUI?.clear();window.mapBGMUI?.clear();el('login-notice').textContent='';healContext=null;healSnapshotTerminal=null;window.battleFeedback?.reset(null);selfHeal.reset(null);selfEvasion.reset(null);counter?.reset(null);petHeal?.reset(null);petHealTarget=null;fireball?.reset(null);lowFireball?.reset(null);fireballTarget=null;window.monsterStunPresentation?.reset(null);window.ownerWeakenPresentation?.reset(null);window.ownerBindPresentation?.reset(null);window.ownerSnatcherPresentation?.reset(null);window.ownerSpeedPresentation?.reset(null);window.ownerHastePresentation?.reset(null);window.ownerShieldPresentation?.reset(null);window.areaStunPresentation?.reset(null);window.areaHealPresentation?.reset(null);window.areaDamagePresentation?.reset(null);window.petTargetPresentation?.reset(null);window.petFamilyPresentation?.reset(null);window.petPositivePresentation?.reset(null);effects.active(false);avatar.clear();el('appearance-status').textContent='连接变化，等待服务器外观状态';travelGeneration++;paused=true;accumulator=0;if(e.phase==='transitioning'){liveWorld=null;remoteActors.clear()}if(liveMode)el('status').textContent='连接未就绪，已暂停移动；重新入图后替换旧状态';}
   el('live-connect').disabled=!['offline','failed'].includes(e.phase);el('character-login').disabled=!['offline','failed'].includes(e.phase);el('live-disconnect').disabled=e.phase==='offline';
   el('live-fault').disabled=e.phase!=='online';
- }else if(e.type==='ready'){effects.active(true)}
+ }else if(e.type==='ready'){effects.active(true);window.Experience?.phase('ready')}
  else if((e.type==='character_color'||e.type==='inventory'||e.type==='equipment_delta'&&e.scope==='own'&&e.actor===liveWorld?.player.entity_id&&e.epoch===live.epoch)&&liveWorld){
   const epoch=live.epoch,generation=live.generation,world=liveWorld;
   const valid=()=>live.ready&&live.epoch===epoch&&live.generation===generation&&liveWorld===world;
@@ -527,7 +530,7 @@ live.beforePost=(path)=>{
 // A BFCache return restores JavaScript objects, but must re-read server state.
 window.addEventListener('pageshow',e=>{if(e.persisted&&liveMode)live.refresh()});
 el('live-connect').onclick=async()=>{try{if(location.protocol!=='http:')throw Error('请通过本机协议网关的 HTTP 地址打开后连接');el('planner').value='native';await live.connect()}catch(e){networkStatus(e.message)}};
-async function disconnectOnline(selection=null){if(await live.disconnect(selection)===false)return;window.quickbarIntegration?.clear();el('login-notice').textContent='';healContext=null;healSnapshotTerminal=null;window.battleFeedback?.reset(null);selfHeal.reset(null);selfEvasion.reset(null);counter?.reset(null);petHeal?.reset(null);petHealTarget=null;fireball?.reset(null);lowFireball?.reset(null);fireballTarget=null;window.monsterStunPresentation?.reset(null);window.ownerWeakenPresentation?.reset(null);window.ownerBindPresentation?.reset(null);window.ownerSnatcherPresentation?.reset(null);window.ownerSpeedPresentation?.reset(null);window.ownerHastePresentation?.reset(null);window.ownerShieldPresentation?.reset(null);window.areaStunPresentation?.reset(null);window.areaHealPresentation?.reset(null);window.areaDamagePresentation?.reset(null);window.petTargetPresentation?.reset(null);window.petFamilyPresentation?.reset(null);window.petPositivePresentation?.reset(null);liveUI(false);liveWorld=null;nav.clearCollision();nav.setNpcBlocks([]);meta=new DataView(decode(data.metadata_b64).buffer);window.gameplay?.clear();window.heroRevivalUI?.clear();window.npcUI?.clear();window.shopUI?.clear();window.storageUI?.clear();window.shopSaleUI?.clear();window.equipmentUI?.clear();window.petEquipmentUI?.clear();window.petUnequipUI?.clear();window.growthUI?.clear();window.skillAllocationUI?.clear();window.skillLearningUI?.clear();window.questActionUI?.clear();window.selfEvasionUI?.clear();window.petHealUI?.clear();window.ownerPetPositiveUI?.clear();window.ownerCleanseUI?.clear();window.ownerSnatcherUI?.clear();window.fireballUI?.clear();window.monsterStunUI?.clear();window.ownerWeakenUI?.clear();window.ownerBindUI?.clear();window.areaStunUI?.clear();window.areaHealUI?.clear();window.areaDamageUI?.clear();window.gameplay?.suspendForest();window.petReviveAllUI?.clear();window.petReviveUI?.clear();window.petSynthesisUI?.clear();window.petReviveScrollUI?.clear();window.inventoryTransferUI?.clear();window.inventoryDragUI?.clear();window.petStatItemUI?.clear();window.dyeItemUI?.clear();window.returnScrollUI?.clear();window.petTargetUI?.clear();window.petPositiveUI?.clear();window.equipmentEnchantUI?.clear();window.synergyUpgradeUI?.clear();window.petUI?.clear();window.starterRewardUI?.clear();window.minimapUI?.clear();window.worldMapUI?.clear();window.mapBGMUI?.clear();window.chatUI?.clear();paused=false;reset();el('session-status').textContent='';el('live-fault').disabled=true;networkStatus('已退出在线预览并释放独立游戏会话')}
+async function disconnectOnline(selection=null){if(await live.disconnect(selection)===false)return;window.quickbarIntegration?.clear();el('login-notice').textContent='';healContext=null;healSnapshotTerminal=null;window.battleFeedback?.reset(null);selfHeal.reset(null);selfEvasion.reset(null);counter?.reset(null);petHeal?.reset(null);petHealTarget=null;fireball?.reset(null);lowFireball?.reset(null);fireballTarget=null;window.monsterStunPresentation?.reset(null);window.ownerWeakenPresentation?.reset(null);window.ownerBindPresentation?.reset(null);window.ownerSnatcherPresentation?.reset(null);window.ownerSpeedPresentation?.reset(null);window.ownerHastePresentation?.reset(null);window.ownerShieldPresentation?.reset(null);window.areaStunPresentation?.reset(null);window.areaHealPresentation?.reset(null);window.areaDamagePresentation?.reset(null);window.petTargetPresentation?.reset(null);window.petFamilyPresentation?.reset(null);window.petPositivePresentation?.reset(null);liveUI(false);window.Experience?.phase('offline');liveWorld=null;nav.clearCollision();nav.setNpcBlocks([]);meta=new DataView(decode(data.metadata_b64).buffer);window.gameplay?.clear();window.heroRevivalUI?.clear();window.npcUI?.clear();window.shopUI?.clear();window.storageUI?.clear();window.shopSaleUI?.clear();window.equipmentUI?.clear();window.petEquipmentUI?.clear();window.petUnequipUI?.clear();window.growthUI?.clear();window.skillAllocationUI?.clear();window.skillLearningUI?.clear();window.questActionUI?.clear();window.selfEvasionUI?.clear();window.petHealUI?.clear();window.ownerPetPositiveUI?.clear();window.ownerCleanseUI?.clear();window.ownerSnatcherUI?.clear();window.fireballUI?.clear();window.monsterStunUI?.clear();window.ownerWeakenUI?.clear();window.ownerBindUI?.clear();window.areaStunUI?.clear();window.areaHealUI?.clear();window.areaDamageUI?.clear();window.gameplay?.suspendForest();window.petReviveAllUI?.clear();window.petReviveUI?.clear();window.petSynthesisUI?.clear();window.petReviveScrollUI?.clear();window.inventoryTransferUI?.clear();window.inventoryDragUI?.clear();window.petStatItemUI?.clear();window.dyeItemUI?.clear();window.returnScrollUI?.clear();window.petTargetUI?.clear();window.petPositiveUI?.clear();window.equipmentEnchantUI?.clear();window.synergyUpgradeUI?.clear();window.petUI?.clear();window.starterRewardUI?.clear();window.minimapUI?.clear();window.worldMapUI?.clear();window.mapBGMUI?.clear();window.chatUI?.clear();paused=false;reset();el('session-status').textContent='';el('live-fault').disabled=true;networkStatus('已退出在线预览并释放独立游戏会话')}
 el('live-disconnect').onclick=()=>disconnectOnline().catch(e=>networkStatus('下线尚未确认：'+e.message));
 window.characterSelectionUI=new window.CharacterSelectionUI({container:el('character-selection'),
  onSelect:body=>{if(body.epoch!==live.epoch||live.ready)throw Error('角色列表已变化，请刷新状态');return live.post('/api/characters/select',body)},
@@ -893,6 +896,15 @@ function actorDraw(a,name,image){if(name==='character'&&liveWorld){const baseAct
  if(window.gameplay?.pet(a,sim.pets.indexOf(a),pose)){if(row)petHeal?.drawTarget(ctx,a,camera,row.generation,row.resource);return}
  }const action=name==='character'&&liveWorld?window.gameplay?.action(`3:${liveWorld.player.entity_id}`,a.action):a.action;const clip=clips[name].clips.find(c=>c.action===action&&c.direction===a.direction);let t=a.elapsed%clip.duration_ms,frame=clip.steps.at(-1);for(const s of clip.steps){if(t<s.ms){frame=s;break}t-=s.ms}const x=a.pos.x-camera.x,y=a.pos.y-camera.y;ctx.drawImage(image,frame.tile%10*160,Math.floor(frame.tile/10)*160,160,160,Math.round(x-80),Math.round(y-120),160,160);if(el('anchors').checked)anchor(a.pos,name==='character'?'角色':'宠物','#e7d6a0');}
 function anchor(o,label,color){const x=o.x-camera.x,y=o.y-camera.y;ctx.strokeStyle=color;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-10,y);ctx.lineTo(x+10,y);ctx.moveTo(x,y-5);ctx.lineTo(x,y+5);ctx.stroke();ctx.fillStyle=color;ctx.font='11px system-ui';ctx.fillText(label,x+7,y+12)}
+// The ground, sprite extents and pointer coordinates use the same logical pixels.
+const gameViewport=window.matchMedia?.('(min-width:981px) and (min-height:620px)');
+function resizeWorld(){
+ const w=gameViewport?.matches?window.innerWidth:1280,h=gameViewport?.matches?window.innerHeight:820;
+ if(canvas.width===w&&canvas.height===h)return;
+ if(camera){camera.x+=(canvas.width-w)/2;camera.y+=(canvas.height-h)/2}
+ canvas.width=w;canvas.height=h;dragging=null;hover=null;cancelMemberMarquee();
+}
+window.addEventListener('resize',resizeWorld);
 function render(){
  window.gameplay?.retainForest();
  reportMoveProgress();
@@ -1148,14 +1160,17 @@ canvas.addEventListener('pointerdown',e=>{
  if(el('world-map-panel').open){dragging=null;return;}
  travelGeneration++;const p=pointer(e),game=window.gameplay;
  const press=game?.sceneStamp?.(game.sceneHit(p.x+camera.x,p.y+camera.y));
- const direct=press&&directSceneClick(e)&&game.sceneStamp(game.sceneHit(p.x+camera.x,p.y+camera.y,true))===press;
- dragging={start:p,camera:{...camera},moved:false,pointerId:e.pointerId,press,direct};canvas.setPointerCapture(e.pointerId);
+ const npc=window.npcUI?.hitAt(p.x+camera.x,p.y+camera.y);
+ const directNPC=npc&&!press&&directSceneClick(e)&&window.npcUI.hitAt(p.x+camera.x,p.y+camera.y,true)===npc;
+ const direct=!npc&&press&&directSceneClick(e)&&game.sceneStamp(game.sceneHit(p.x+camera.x,p.y+camera.y,true))===press;
+ dragging={start:p,camera:{...camera},moved:false,pointerId:e.pointerId,press,direct,npc,directNPC,started:performance.now(),epoch:live.epoch,stream:live.generation,world:liveWorld};canvas.setPointerCapture(e.pointerId);
 });
 canvas.addEventListener('pointermove',e=>{
  if(marqueePointer!==null){e.preventDefault();marqueeEvent=marqueeInput(e);if(!memberMarquee.update(marqueeEvent,marqueeFrame()))cancelMemberMarquee();return}
  if(el('world-map-panel').open){dragging=null;return;}
  if(dragging&&(e.buttons!==1||e.pointerId!==dragging.pointerId)){const id=dragging.pointerId;dragging=null;if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);return}
  const p=pointer(e);if(dragging){const dx=p.x-dragging.start.x,dy=p.y-dragging.start.y;if(Math.hypot(dx,dy)>6)dragging.moved=true;if(dragging.moved){followCamera=false;camera.x=dragging.camera.x-dx;camera.y=dragging.camera.y-dy}}
+ window.Experience?.hover(dragging?null:e,p.x+camera.x,p.y+camera.y);
  hover=N.worldToGrid(p.x+camera.x,p.y+camera.y);const inside=hover.x>=0&&hover.x<data.width&&hover.y>=0&&hover.y<data.height;el('hover').textContent=inside?`格子 (${hover.x}, ${hover.y}) · ${liveMode&&!live.ready?'通行情况尚未同步':nav.walkable(hover)?'可通行':'此处受阻'}`:'地图边界之外';
 });
 canvas.addEventListener('pointerup',e=>{
@@ -1171,8 +1186,17 @@ canvas.addEventListener('pointerup',e=>{
  if(el('world-map-panel').open){dragging=null;return;}
  if(dragging&&!dragging.moved&&!dragging.repeat){
   const p=pointer(e),x=p.x+camera.x,y=p.y+camera.y;
-  const direct=dragging.direct&&directSceneClick(e);
-  if(window.npcUI?.pickAt(x,y)){if(window.gameplay)window.gameplay.sceneSelection=null}
+  if(dragging.epoch!==live.epoch||dragging.stream!==live.generation||dragging.world!==liveWorld||
+     document.hidden||performance.now()-dragging.started>650){dragging=null;return}
+  const direct=dragging.direct&&directSceneClick(e),npc=window.npcUI?.hitAt(x,y);
+  if(npc!==dragging.npc){dragging=null;return}
+  if(npc&&window.npcUI.pickAt(x,y)){
+   window.combatApproachUI?.cancel();
+   if(window.gameplay)window.gameplay.sceneSelection=null;
+   if(dragging.directNPC&&directSceneClick(e)&&window.npcUI.hitAt(x,y,true)===npc&&
+      !window.gameplay?.sceneHit(x,y)&&!window.shopUI?.supported(npc)&&!window.storageUI?.supported(npc))
+    window.npcUI.directTalk(npc);
+  }
   else if(!window.gameplay?.pickAt(x,y,dragging.press))commandSelected(N.worldToGrid(x,y));
   else if(direct)window.gameplay.activateScene(x,y,true);
  }
@@ -1186,7 +1210,9 @@ canvas.addEventListener('dblclick',e=>{
 });
 canvas.addEventListener('pointercancel',()=>{dragging=null;cancelMemberMarquee()});
 canvas.addEventListener('lostpointercapture',e=>{if(e.pointerId===marqueePointer)cancelMemberMarquee()});
-canvas.addEventListener('pointerleave',()=>{hover=null});
+canvas.addEventListener('pointerleave',()=>{hover=null;window.Experience?.hover(null)});
+window.addEventListener('blur',()=>{dragging=null;window.Experience?.hover(null)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)dragging=null});
 window.addEventListener('blur',cancelMemberMarquee);window.addEventListener('pagehide',cancelMemberMarquee);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelMemberMarquee()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)cancelMemberMarquee()});
@@ -1195,6 +1221,7 @@ document.addEventListener('visibilitychange',()=>{walkVisibilityChanged();last=n
 // Readable test interface: the exact simulation and draw ordering used on screen.
 window.worldPreview={get live(){return live},get liveMode(){return liveMode},get liveWorld(){return liveWorld},get remoteActors(){return remoteActors},playReplay,get replay(){return replay},get data(){return data},get sim(){return sim},get nav(){return nav},switchMap,get camera(){return camera},get marqueeRect(){return memberMarquee?.rect||null},get drawOrder(){return drawOrder},get fadedObjects(){return fadedObjects},planMove,planSelectedMove,moveProgress,command,commandSelected,memberContext,render,setPaused(v){paused=v;accumulator=0;el('pause').textContent=v?'继续':'暂停'},advance(ms){for(let t=0;t<ms;t+=25){const positiveTick=Math.floor(sim.time/25);sim.tick(Math.min(25,ms-t));if(Math.floor(sim.time/25)>positiveTick)window.petPositivePresentation?.step25ms(currentPetPositiveBindings());if(ms-t>=25){window.gameplay?.stepForest();window.areaHealPresentation?.targetCompletedCheck(currentAreaHealBindings());window.areaDamagePresentation?.step25ms(currentAreaDamageBindings());window.ownerWeakenPresentation?.step25ms(currentWeakenBinding());window.ownerBindPresentation?.step25ms(currentBindBinding());window.ownerSnatcherPresentation?.step25ms(currentSnatcherBinding());window.ownerSpeedPresentation?.step25ms(currentSpeedBinding());window.ownerHastePresentation?.step25ms(currentHasteBinding());window.ownerShieldPresentation?.step25ms(currentShieldBinding());window.petTargetPresentation?.step25ms(currentPetTargetBindings());window.petFamilyPresentation?.step25ms(currentPetTargetBindings())}}render()},screen(cell){const w=N.gridToWorld(cell.x,cell.y);return {x:w.x-camera.x,y:w.y-camera.y}}};
 window.chatUI=new window.ChatUI({document,getContext:()=>({epoch:live.epoch,generation:live.generation,world:liveWorld,ready:live.ready,phase:characterSelectionPhase}),onSend:body=>live.post('/api/chat/whisper',body)});
+resizeWorld();
 window.minimapUI=new window.MinimapUI({document,navigation:N});
 window.worldMapUI=new window.WorldMapUI({document,assets:window.WORLD_MAP_ASSETS});
 window.mapBGMUI=new window.MapBGMUI({document,assets:window.MAP_BGM_ASSETS});
@@ -1345,7 +1372,6 @@ window.worldPreview.synergyGate=()=>{if(!window.worldPreview.equipmentStationary
 window.synergyUpgradeUI=window.SynergyUpgradeUI?new window.SynergyUpgradeUI({live,synergyGate:()=>window.worldPreview.synergyGate()}):null;
 window.petUI.configurePocketDrag({gate:()=>window.worldPreview.selfEvasionGate(),summonElement:el('pet-summon-slots'),
  onPreview:()=>{el('pet-move-panel').scrollIntoView({block:'nearest'});el('pet-move-confirm').focus({preventScroll:true})},
- onRecallPreview:()=>{el('pet-recall-panel').scrollIntoView({block:'nearest'});el('pet-recall-confirm').focus({preventScroll:true})},
  onSummonPreview:()=>{el('pet-summon-panel').scrollIntoView({block:'nearest'});el('pet-summon-confirm').focus({preventScroll:true})}});
 function paintDyeSource(){
  const b=el('inventory-use-dye'),ui=window.dyeItemUI,s=window.gameplay?.inventorySelection;
@@ -1358,6 +1384,7 @@ function paintPetStatSource(){
 }
 el('inventory-use-pet').onclick=()=>{const s=window.gameplay?.inventorySelection;if(s&&window.petStatItemUI?.selectSource(s.source_slot,s.expected))el('pet-stat-item-target').focus()};
 window.quickbarIntegration=window.QuickbarIntegration?new window.QuickbarIntegration(window.worldPreview,el('quickbar')):null;
+window.Experience?.quickbar();
 window.inventoryDragUI=window.InventoryDragUI?new window.InventoryDragUI({
  live,gameplay:window.gameplay,transfer:window.inventoryTransferUI,
  element:el('bag-grid'),panel:el('bag-panel'),gate:()=>window.worldPreview.selfEvasionGate(),

@@ -1,5 +1,6 @@
 """Normal page eight groups and subset transport, synthetic authority only."""
 import argparse,json
+from experience_controls import SOURCE, front, close, focus_source
 from offline_page import ROOT,run_page
 from test_fireball_offline import HISTORY,SETUP
 
@@ -13,7 +14,7 @@ def verify(page,out,r):
    raise AssertionError(label)
   r['checks'].append(label)
  def seed():
-  page.evaluate(setup,state);page.wait_for_load_state('networkidle');page.evaluate('worldPreview.render()')
+  page.evaluate(setup,state);page.wait_for_load_state('networkidle');page.evaluate('worldPreview.render()');front(page,'command-panel')
  seed();check("memberSelectionUI.groupButtons.length===8&&memberSelectionUI.saveButtons.length===8&&__calls.length===0",'normal page exposes eight groups and visible save controls')
  page.evaluate('document.activeElement?.blur()');page.keyboard.press('5');check("JSON.stringify(memberSelectionUI.snapshot().actors.map(a=>a.slot))==='[0,1]'&&memberSelectionUI.snapshot().mode==='subset'&&__calls.length===0",'digit5 selects owner plus pet0 without POST')
  # Checkbox adaptation permits arbitrary sparse group, then normal visible save.
@@ -22,8 +23,8 @@ def verify(page,out,r):
  check("JSON.stringify(memberSelectionUI.snapshot().actors.map(a=>a.slot))==='[0,3]'&&__calls.length===0",'arbitrary sparse group can overwrite original group1 through visible controls')
  page.locator('#world').focus();page.keyboard.press('Control+8');page.keyboard.press('Backquote');page.keyboard.press('8')
  check("JSON.stringify(memberSelectionUI.snapshot().actors.map(a=>a.slot))==='[0,3]'&&__calls.length===0",'focused game canvas Ctrl8 saves; Backquote remains independent dynamic all')
- page.locator('#quickbar-source').focus();page.keyboard.press('2');check("memberSelectionUI.snapshot().actors.length===2",'focused editing control does not steal digits')
- page.locator('#quickbar-source').blur();page.evaluate('memberSelectionUI.choose(1)');page.keyboard.press('Control+1');page.keyboard.press('1')
+ focus_source(page);page.keyboard.press('2');check("memberSelectionUI.snapshot().actors.length===2",'focused editing control does not steal digits')
+ close(page,'system-panel');front(page,'command-panel');page.evaluate('memberSelectionUI.choose(1)');page.keyboard.press('Control+1');page.keyboard.press('1')
  check("JSON.stringify(memberSelectionUI.snapshot().actors.map(a=>a.slot))==='[0,3]'",'Ctrl outside game surface does not overwrite group1')
  # Recreate only local component to prove normal storage loading without selecting a command.
  page.evaluate("()=>{const before=memberSelectionUI.snapshot();memberSelectionUI.destroy();window.memberSelectionUI=new MemberSelectionUI({container:document.getElementById('member-selection'),gameSurface:document.getElementById('world'),context:worldPreview.memberContext});memberSelectionUI.selectGroup(1)}")
@@ -48,4 +49,4 @@ def verify(page,out,r):
 
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True);a=p.parse_args()
- raise SystemExit(run_page(a.output,'t1032-member-groups-',(__file__,HISTORY,'tests/browser/test_fireball_offline.py','web/member-selection-ui.js','web/navigation.js','web/live-connection.js','web/world-player.js','web/gameplay-ui.js'),verify))
+ raise SystemExit(run_page(a.output,'t1032-member-groups-',(__file__,SOURCE,HISTORY,'tests/browser/test_fireball_offline.py','web/member-selection-ui.js','web/navigation.js','web/live-connection.js','web/world-player.js','web/gameplay-ui.js'),verify))

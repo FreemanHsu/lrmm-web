@@ -3,7 +3,7 @@
 class GameplayUI {
  constructor(view,ctx){
   this.v=view;this.ctx=ctx;this.selected=null;this.selectedDrop=null;this.generation=0;this.busy=false;this.hits=[];this.attacks=new Map();this.log=[];this.fighting=new Set();this.observedActors=new Set();this.world=null;this.inventorySelection=null;this.inventoryDestination=null;
-  this.attackFlight=null;this.attackStorageAvailable=true;this.attackUncertain=this.readAttackPending();
+  this.attackFlight=null;this.attackStorageAvailable=true;this.attackUncertain=this.readAttackPending();this.stopSerial=0;
   this.localPickupRequest=null;
   this.dropHint=null;this.ownerHitDue=null;
   this.forestSuspended=false;this.forestGeneration=0;this.forestLayer=window.ForestAttachedEffect?new window.ForestAttachedEffect(window.LRMM_FOREST_ATTACHED_EFFECT):null;
@@ -119,21 +119,54 @@ class GameplayUI {
   if(d){h.observed=d;h.currentGeneration=d.generation}
   if(!h.accepted)return null;
   if(!d)return {text:'等待地面同步 · '+label+'。尚未请求拾取。',next:h.until};
-  const blocked=document.getElementById('drop-list').disabled||this.busy||live.movementUncertain||live.pending?.size||
+  const blocked=document.getElementById('drop-list').disabled||this.busy||live.movementUncertain||live.pending?.size||live.movingPost||
+   live.motion?.get(0)?.position_requires_resync||
    w.inventory_operation?.status==='unknown'||w.inventory_operation?.recovery_required||
    (core?this.coreBlocked():this.ordinaryPickupBlocked());
   return {text:'同位置出现匹配记录 · '+label,next:h.until,candidate:blocked?null:d};
  }
- reselectDrop(candidate){
+ reselectDrop(candidate,pickup=false){
   const state=this.dropHintState();
   if(!candidate||state?.candidate!==candidate||this.selectedDrop!==null)return false;
   this.selectDrop(String(candidate.id));
+  if(pickup){
+   const button=document.getElementById('drop-pickup');
+   if(button.disabled||this.world?.drops[candidate.id]!==candidate||this.pickupLock())return false;
+   button.click();return true;
+  }
   this.note('已重新选择当前掉落，请核对后再点“靠近并拾取”。');
   return true;
  }
- selectDrop(id){this.dropHint=null;this.generation++;this.selectedDrop=id||null;const d=this.world?.drops[this.selectedDrop];this.selectedDropSnapshot=d&&[0,1].includes(d.kind)?this.dropExpected(d):null;this.selectedDropContext={world:this.world,epoch:this.v.live.epoch,stream:this.v.live.generation};this.paint()}
- ordinaryPickupBlocked(){if(this.attackUncertain)return this.attackRecoveryMessage();const w=this.world,p=w?.player;if(!Number.isInteger(p?.hp)||p.hp<=0||p.status===1)return '角色未处于可拾取的存活状态';if(w?.combat?.target||this.fighting.size)return '请先停止战斗，再拾取物品';if(['inventory_operation','shop_operation','pet_operation','skill_operation'].some(k=>!w?.[k]?.prior_session&&['pending','conflict','unconfirmed'].includes(w?.[k]?.status))||Object.keys(w?.pickup_pending||{}).length||window.npcUI?.flow?.pending||window.npcUI?.flow?.uncertain)return '请等待当前操作结束或重新同步';if(Object.keys(w?.inventory?.pocket||{}).length>=80)return '背包已满，请先回城出售或整理出空槽，再拾取物品。';return ''}
- coreBlocked(){if(this.attackUncertain)return this.attackRecoveryMessage();const w=this.world,p=w?.player;if(w?.combat?.target||this.fighting.size)return '请先停止战斗，再拾取核心';if(w?.skill_operation?.status==='pending')return '请等待技能结果同步';if(w?.pets_snapshot_complete!==true)return '宠物口袋尚未完整同步';if(!Number.isInteger(p?.hp)||p.hp<=0||p.status===1)return '角色未处于可拾取的存活状态';if(Object.values(w.pets||{}).filter(p=>p.storage===1).length>=20)return '宠物口袋已满（20/20）';if(['pending','conflict','unconfirmed'].includes(w.inventory_operation?.status)||Object.keys(w.pickup_pending||{}).length||window.npcUI?.flow?.pending||window.npcUI?.flow?.uncertain)return '请等待当前操作结束或重新同步';return ''}
+ pickupLock(){
+  const w=this.world;
+  return this.attackFlight||this.statItemBusy||Object.keys(w?.pickup_pending||{}).length||
+   ['inventory_operation','shop_operation','pet_operation','skill_operation'].some(k=>{
+    const op=w?.[k];return op&&!op.prior_session&&(op.recovery_required||['pending','unknown','unconfirmed','conflict'].includes(op.status));
+   });
+ }
+ selectDrop(id){
+  this.dropHint=null;this.generation++;this.selectedDrop=id||null;
+  const d=this.world?.drops[this.selectedDrop],live=this.v.live;
+  this.selectedDropSnapshot=d&&[0,1].includes(d.kind)?this.dropExpected(d):null;
+  this.selectedDropContext={world:this.world,epoch:live.epoch,stream:live.generation,entry:live.entryGeneration,
+   map:this.world?.map,owner:this.world?.player.entity_id};
+  this.paint();
+ }
+ pickupBlocked(core){
+  if(this.attackUncertain)return this.attackRecoveryMessage();
+  const w=this.world,p=w?.player;
+  if(!Number.isInteger(p?.hp)||p.hp<=0||p.status===1)return '角色未处于可拾取的存活状态';
+  if(w.combat?.target||this.fighting.size)return '请先停止战斗，再拾取'+(core?'核心':'物品');
+  if(this.pickupLock()||window.npcUI?.flow?.pending||window.npcUI?.flow?.uncertain||
+     core&&['pending','conflict','unconfirmed'].includes(w.inventory_operation?.status))return '请等待当前操作结束或重新同步';
+  if(core){
+   if(w.pets_snapshot_complete!==true)return '宠物口袋尚未完整同步';
+   if(Object.values(w.pets||{}).filter(p=>p.storage===1).length>=20)return '宠物口袋已满（20/20）';
+  }else if(Object.keys(w.inventory?.pocket||{}).length>=80)return '背包已满，请先回城出售或整理出空槽，再拾取物品。';
+  return '';
+ }
+ ordinaryPickupBlocked(){return this.pickupBlocked(false)}
+ coreBlocked(){return this.pickupBlocked(true)}
  async post(path,data){if(this.attackUncertain)throw Error(this.attackRecoveryMessage());if(this.statItemBusy&&!(path==='/api/inventory/use-stat'&&data?.request_id===this.statItemFlight.request_id))throw Error('请同步当前用药结果；不会重复提交');if(!this.v.live.ready)throw Error('连接未就绪');if((window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||(window.petHealUI?.busy||window.ownerCleanseUI?.busy||window.ownerSnatcherUI?.busy||window.fireballUI?.busy||((window.monsterStunUI?.busy||(window.areaStunUI?.busy||(window.areaHealUI?.busy||window.areaDamageUI?.busy)))||(window.petStatItemUI?.busy||(window.dyeItemUI?.busy||window.equipmentEnchantUI?.busy)))))||window.skillLearningUI?.busy||window.questActionUI?.busy))throw Error('请先结束当前角色或技能操作');if((window.equipmentUI?.busy||window.petEquipmentUI?.busy||window.petUnequipUI?.busy))throw Error('请等待装备结果同步');if(window.shopSaleUI?.busy)throw Error('请等待出售结果同步');if(window.storageUI?.busy||window.starterRewardUI?.busy)throw Error('请先取消奖励预览或等待奖励状态同步');if(path==='/api/inventory/use-stat'&&data?.request_id===this.statItemFlight?.request_id)this.statItemFlight.mayHaveSent=true;if(path==='/api/attack'||path==='/api/stop')return this.postAttack(data,path);return this.v.live.post(path,{...data,epoch:this.v.live.epoch})}
  async run(fn){if(this.busy)return;const world=this.world,epoch=this.v.live.epoch,stream=this.v.live.generation,valid=()=>this.world===world&&this.v.live.epoch===epoch&&this.v.live.generation===stream;this.busy=true;this.paint();try{await fn()}catch(e){if(valid())this.note(e.message)}finally{if(valid()){this.busy=false;this.paint()}}}
  note(s){document.getElementById('battle-status').textContent=s}
@@ -290,7 +323,10 @@ class GameplayUI {
     this.targetReplaced=true;this.fighting.clear();this.observedActors?.clear();this.note('原目标已变化，请停止攻击后重新选择。');
    }
   }
-  if(e.type==='attack_stopped'){if(Number.isInteger(e.actor)&&e.actor>=0&&e.actor<=3){this.fighting.delete(e.actor);this.observedActors?.delete(e.actor)}else{w.combat.target=null;this.targetReplaced=false;this.activeIdentity=null;this.fighting.clear()}}
+  if(e.type==='attack_stopped'){
+   if(Number.isInteger(e.actor)&&e.actor>=0&&e.actor<=3){this.fighting.delete(e.actor);this.observedActors?.delete(e.actor)}
+   else if(e.actor===undefined){this.stopSerial++;w.combat.target=null;this.targetReplaced=false;this.activeIdentity=null;this.fighting.clear();this.observedActors?.clear()}
+  }
   if(e.type==='entity_removed'&&e.key===this.lastCounterattack||e.type==='entity'&&e.entity.key===this.lastCounterattack&&e.entity.status===1)this.lastCounterattack=null;
   if(e.type==='entity_removed'){
    if(e.key===this.selected){this.generation++;this.selected=null}
@@ -313,21 +349,25 @@ class GameplayUI {
   this.paint();
  }
  actorName(key){const [kind,id]=key.split(':').map(Number);if(id===this.world?.player.entity_id&&kind<=3)return kind===3?'角色':`宠物 ${kind+1}`;const e=this.world?.entities[key];return e?this.name(e.resource):key}
- stopAttack(){
+ async stopAttack(switching=false){
+  if(!switching&&window.combatApproachUI?.cancel?.()&&!this.world?.combat?.target&&!this.fighting.size&&!this.attackFlight){
+   this.note('已取消追击。当前移动段仍由服务器处理。');this.paint();return false;
+  }
   if(this.attackFlight?.stop)return;
   if(this.attackFlight){
    this.attackFlight.cancelled=true;this.generation++;
    this.note('已取消尚未发送的攻击；已发送请求仍等待结果，未发送停止请求。');this.paint();return;
   }
   if(this.attackUncertain){this.note(this.attackRecoveryMessage());return}
-  return this.run(async()=>{
+  let sent=false;
+  await this.run(async()=>{
    this.generation++;
    const {epoch,generation:stream}=this.v.live;
    const flight={epoch,stream,stop:true,mayHaveSent:false,settled:false};
    this.attackFlight=flight;
    try{
     await this.post('/api/stop',{});
-    if(this.attackFlight===flight)this.note('已请求全队停攻。怪物仍可能追击，请留意血量并移动脱离。');
+    if(this.attackFlight===flight){sent=true;this.note('已请求全队停攻。怪物仍可能追击，请留意血量并移动脱离。')}
    }catch(error){
     if(this.attackFlight===flight&&flight.mayHaveSent&&!error.serverRejected){
      this.attackUncertain={epoch,stream,stop:true};
@@ -336,6 +376,7 @@ class GameplayUI {
     throw error;
    }finally{flight.settled=true;if(this.attackFlight===flight)this.attackFlight=null}
   });
+  return sent;
  }
  async attack(){
   if(this.attackUncertain)throw Error(this.attackRecoveryMessage());
@@ -382,7 +423,7 @@ class GameplayUI {
  }
  corePositionReady(drop){
   const m=this.v.live.motion?.get(0),distance=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]));
-  return !!m&&m.position_valid!==false&&distance(m.cell,drop.cell)<=1&&distance(m.target,drop.cell)<=1&&distance(m.cell,m.target)<=1;
+  return !!m&&m.position_valid===true&&!m.position_requires_resync&&distance(m.cell,drop.cell)<=1&&distance(m.target,drop.cell)<=1&&distance(m.cell,m.target)<=1;
  }
  async pickup(){
   const id=this.selectedDrop,d=this.world?.drops[id];if(!d)throw Error('请选择仍在地面的物品');if(![0,1].includes(d.kind))throw Error('此地面对象暂不支持拾取');
@@ -390,11 +431,20 @@ class GameplayUI {
   if(!expected||expected.kind!==d.kind||!Number.isSafeInteger(expected.generation)||expected.generation<=0)throw Error('请重新选择'+label);
   const selection=this.selectedDropContext;if(!selection||selection.world!==this.world||selection.epoch!==this.v.live.epoch||selection.stream!==this.v.live.generation)throw Error('会话已变化，请重新选择'+label);
   const world=this.world,generation=++this.generation,epoch=this.v.live.epoch,stream=this.v.live.generation;
-  const contextCurrent=()=>world===this.world&&epoch===this.v.live.epoch&&stream===this.v.live.generation;
+  const contextCurrent=()=>world===this.world&&epoch===this.v.live.epoch&&stream===this.v.live.generation&&
+   selection.entry===this.v.live.entryGeneration&&selection.map===world.map&&selection.owner===world.player.entity_id;
   const valid=()=>contextCurrent()&&generation===this.generation;
-  const check=()=>{if(!valid()||!this.v.live.ready)throw Error('会话或操作已变化，已取消拾取');const current=this.world.drops[id];if(!current)throw Error('物品已离开地面');if(JSON.stringify(this.dropExpected(current))!==JSON.stringify(expected))throw Error('地面'+label+'已变化，已取消拾取；请重新选择');const reason=core?this.coreBlocked():this.ordinaryPickupBlocked();if(reason)throw Error(reason)};
+  const check=()=>{
+   if(!valid()||!this.v.live.ready||document.hidden)throw Error('会话或操作已变化，已取消拾取');
+   const current=this.world.drops[id];
+   if(!current)throw Error('物品已离开地面');
+   if(JSON.stringify(this.dropExpected(current))!==JSON.stringify(expected))throw Error('地面'+label+'已变化，已取消拾取；请重新选择');
+   const reason=core?this.coreBlocked():this.ordinaryPickupBlocked();if(reason)throw Error(reason);
+   if(this.v.live.movementUncertain&&!this.v.live.movingPost)throw Error('请先核对移动结果。');
+  };
   check();
   if(this.v.live.motion?.get(0)?.position_requires_resync){
+   if(this.v.live.pending.size||this.v.live.movingPost)throw Error('请等待当前移动确认，再核对战后位置。');
    const hint=this.dropHint=this.makeDropHint(d);
    this.selectedDrop=null;this.selectedDropContext=null;this.selectedDropSnapshot=null;
    try{
@@ -410,30 +460,46 @@ class GameplayUI {
    }catch(error){if(this.dropHint===hint)this.dropHint=null;throw error}
    return;
   }
-  this.note('正在靠近物品…');
-  let previous=null,repeated=0;
+  if(typeof this.v.live.motion?.get(0)?.position_valid!=='boolean')throw Error('服务器位置尚未确认，未开始靠近。');
+  this.note('正在靠近'+label+'…');
+  const proofTargets=new Set();
+  let previous=null,repeated=0,segment=null;
+  const approach=target=>{
+   check();
+   const plan=this.v.command(target);
+   if(plan&&plan.status!=='ok')throw Error('无法继续靠近，请核对路线。');
+   if(plan&&this.v.moveProgress)segment=this.v.live.pending;
+  };
   for(let step=0;step<300;step++){
-   check();const s=this.v.sim;if(this.v.live.pending.size||s.player.route.length){await new Promise(r=>setTimeout(r,100));continue}
+   check();const s=this.v.sim;
+   if(segment){
+    const progress=this.v.moveProgress();
+    if(segment!==this.v.live.pending||!['pending','moving','reached'].includes(progress))throw Error('移动已受阻或路线改变，已停止靠近。');
+    if(progress!=='reached'){await new Promise(r=>setTimeout(r,75));continue}
+    segment=null;
+   }
+   if(this.v.live.pending.size||this.v.live.movingPost||s.player.route.length||s.player.segment||s.updates?.length){await new Promise(r=>setTimeout(r,75));continue}
    if(Math.max(Math.abs(s.player.cell.x-d.cell[0]),Math.abs(s.player.cell.y-d.cell[1]))<=1){
     if(this.corePositionReady(d))break;
     // Natural arrival has no mandatory 75. A different nearby normal target
     // obtains a fresh movement origin; neither simulation nor tick proves arrival.
     const old=this.v.live.motion?.get(0)?.target,goal={x:d.cell[0],y:d.cell[1]};
     const candidates=[goal,...[[1,0],[-1,0],[0,1],[0,-1]].map(([x,y])=>({x:goal.x+x,y:goal.y+y}))];
-    const target=candidates.find(p=>(!old||p.x!==old[0]||p.y!==old[1])&&
+    const target=candidates.find(p=>!proofTargets.has(JSON.stringify(p))&&(!old||p.x!==old[0]||p.y!==old[1])&&
      (this.v.live.motion?.get(0)?.position_valid!==false||!this.v.live.motionTargetsSeen?.has(JSON.stringify([p.x,p.y])))&&
      this.v.nav.walkable(p)&&this.v.nav.findNative(s.player.cell,p).status==='ok');
-    if(!target)throw Error('无法确认'+label+'旁的位置，请重新选择路线');
-    if(++repeated>6)throw Error('服务器位置尚未确认，自动接近已停止');
-    this.v.command(target);await new Promise(r=>setTimeout(r,250));continue;
+    if(!target)throw Error('服务器位置尚未确认，请重新选择路线。');
+    proofTargets.add(JSON.stringify(target));
+    approach(target);await new Promise(r=>setTimeout(r,75));continue;
    }
    const position=JSON.stringify(s.player.cell);repeated=position===previous?repeated+1:0;previous=position;if(repeated>=3)throw Error('服务器连续阻止前进，自动接近已停止；请重新选择路线');
    const path=this.v.nav.find(s.player.cell,{x:d.cell[0],y:d.cell[1]});if(path.status!=='ok')throw Error('无法走到物品旁');
    let target=path.path[1];for(let i=Math.min(6,path.path.length-1);i>0;i--){const r=this.v.nav.findNative(s.player.cell,path.path[i]);if(r.status==='ok'&&r.path.length<=9){target=path.path[i];break}}
-   this.v.command(target);await new Promise(r=>setTimeout(r,250));
+   approach(target);await new Promise(r=>setTimeout(r,75));
   }
   check();if(Math.max(Math.abs(this.v.sim.player.cell.x-d.cell[0]),Math.abs(this.v.sim.player.cell.y-d.cell[1]))>1)throw Error('尚未走到物品旁，请靠近后重试');
-  if(!this.corePositionReady(d))throw Error('服务器位置尚未确认，未发送拾取请求');
+  if(segment||this.v.live.pending.size||this.v.live.movingPost||this.v.sim.player.route.length||this.v.sim.player.segment||
+     this.v.sim.updates?.length||!this.corePositionReady(d))throw Error('服务器位置尚未确认，未发送拾取请求');
   check();
   const previousOperation=world.inventory_operation||null,request_id=crypto.randomUUID(),operation={kind:core?'pickup_core':'pickup_item',request_id,drop:expected,status:'pending'};
   const currentRequest=()=>contextCurrent()&&world.inventory_operation?.request_id===request_id&&world.inventory_operation.status==='pending';
@@ -777,7 +843,8 @@ class GameplayUI {
   const ctx=this.ctx,c=this.v.camera,p=this.pos(e.key);if(!p)return;const x=p.x-c.x,y=p.y-c.y;
   // Check before foot culling: a tall frame may overlap the canvas from below.
   const resourceKey=this.actorResourceKey(e.resource,e.kind),marked=this.markedNpc(e.resource,e.kind);
-  if(!marked&&(x< -180||x>1460||y< -180||y>1000))return;
+  const width=ctx.canvas?.width??1280,height=ctx.canvas?.height??820;
+  if(!marked&&(x< -180||x>width+180||y< -180||y>height+180))return;
   const a=this.v.remoteActors.get(e.key)?.player||{pos:p,direction:e.direction};
   if(this.selected===e.key){ctx.strokeStyle='#ffe191';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,32,12,0,0,Math.PI*2);ctx.stroke()}
   if(!this.sprite(e.resource,a,e.status,e.key,e.kind,pose)){ctx.fillStyle=e.kind===5?'#71c1df':'#df9875';ctx.beginPath();ctx.arc(x,y-12,12,0,Math.PI*2);ctx.fill()}
@@ -811,10 +878,11 @@ class GameplayUI {
  sceneStamp(hit){
   if(!hit)return null;
   const live=this.v.live;
-  const identity=hit.kind===4?[hit.key,hit.resource,hit.entry_generation]:this.dropExpected(hit);
-  return JSON.stringify([live.epoch,live.generation,live.entryGeneration,this.world.map,identity]);
+  const identity=hit.kind===4?[hit.key,hit.resource,hit.entry_generation,window.memberSelectionUI?.snapshot()]:this.dropExpected(hit);
+  return JSON.stringify([live.epoch,live.generation,live.entryGeneration,this.world.map,this.world.player.entity_id,identity]);
  }
  pickAt(x,y,press){
+  window.combatApproachUI?.cancel?.();
   const previous=this.sceneSelection;this.sceneSelection=null;
   if(!this.world||!this.v.live.ready)return false;
   const hit=this.sceneHit(x,y),stamp=this.sceneStamp(hit);
@@ -830,13 +898,14 @@ class GameplayUI {
  activateScene(x,y,single=false){
   const selected=this.sceneSelection;this.sceneSelection=null;
   if(!selected||(!single&&!selected.paired)||selected.generation!==this.generation||this.busy||
-     this.attackFlight||this.attackUncertain||this.v.live.movementUncertain||
-     this.v.live.pending?.size||window.fireballUI?.preview)return;
-  if(single&&(this.world?.combat?.target||this.v.live.movingPost))return;
+     this.attackFlight||this.attackUncertain||this.v.live.movementUncertain&&!this.v.live.movingPost||
+     window.fireballUI?.preview)return;
   const hit=this.sceneHit(x,y,single);
   if(!hit||this.sceneStamp(hit)!==selected.stamp)return;
   const monster=hit.kind===4;
   if(monster?this.selected!==hit.key:this.selectedDrop!==String(hit.id))return;
+  if(single&&monster&&window.combatApproachUI?.engage)return window.combatApproachUI.engage();
+  if(this.v.live.pending?.size||this.v.live.movingPost||single&&this.world?.combat?.target)return;
   // Reuse the ordinary buttons, including their busy and preimage checks.
   const button=document.getElementById(monster?'battle-attack':'drop-pickup');
   if(!button.disabled)button.click();

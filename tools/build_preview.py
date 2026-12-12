@@ -18,6 +18,12 @@ if __name__ == '__main__':
     from decode import CLIENT, OUT, PROJECT
     from build_panel_icons import build as build_panel_icons, install as install_panel_icons
     install_panel_icons(PROJECT, build_panel_icons(CLIENT), check=False)
+    from build_native_hud import build as build_native_hud, install as install_native_hud
+    install_native_hud(PROJECT, build_native_hud(CLIENT), check=False)
+    from build_field_audio import build as build_field_audio
+    build_field_audio(CLIENT, OUT/'field-audio')
+    from build_native_entry import build as build_native_entry, install as install_native_entry
+    install_native_entry(PROJECT, build_native_entry(CLIENT), check=False)
     build_core_icons(CLIENT, OUT/'core-icons')
     from build_npc_assets import build_npc_assets
     build_npc_assets(CLIENT, OUT)

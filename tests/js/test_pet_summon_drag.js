@@ -51,43 +51,49 @@ function fixture(){
  return {win,document,node,grid,panel,summon,summonEvent,summonDrop,summonPreviews,live,w,gameplay,pet,calls,previews,sync,event,owner,gesture,start,drop,choose,setBlocked(value){blocked=value}};
 }
 const summonReceipt=(body,status='pending')=>({kind:'pet_summon',epoch:body.epoch,request_id:body.request_id,pocket_slot:body.pocket_slot,active_slot:body.active_slot,source_generation:body.expected_source.generation,status});
-const finish=async(f,promise,status='pending')=>{f.calls.at(-1).resolve(summonReceipt(f.calls.at(-1).body,status));await promise};
+const finish=async(f,promise,status='pending')=>{f.calls.at(-1).resolve(summonReceipt(f.calls.at(-1).body,status));await (promise??new Promise(setImmediate))};
 let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS '+name)}
 (async()=>{
- await check('double click on an active pet previews recall, with the original source and first vacancy',async()=>{
+ const preview=f=>{
+  f.grid.children[0].onclick();f.pet.paint();
+  f.pet.care.children[1].onclick();
+  assert.equal(f.summonPreviews.length,1);
+ };
+ await check('double click directly recalls the exact active generation once; slot is determined by the server',async()=>{
   function prepare(){
    const f=fixture();
    f.w.pets['0:2']={...clone(rows['1:0']),storage:0,slot:2,generation:20};
    f.pet.paint();
    f.tap=(detail,index=2)=>f.summon.dispatch(detail===2?'dblclick':'click',{target:f.summon.children[index],button:0,detail});
-   f.tap(1);assert.equal(f.pet.selection,null);
+   f.tap(1);assert.equal(f.pet.selection,null);assert.equal(f.gameplay.selectedPet,'0:2');
    return f;
   }
-  const f=prepare();f.tap(2);
-  assert.equal(f.calls.length,0);assert.equal(f.node('pet-recall-source').value,'2');
-  assert.equal(f.pet.selection.pocket,1);assert.equal(f.node('pet-recall-confirm').disabled,false);
-  const request=f.node('pet-recall-confirm').onclick();await f.pet.submit('pet_recall');
+  const f=prepare();f.tap(2);f.tap(1);f.tap(2);
+  assert.equal(f.node('pet-recall-source').value,'2');
+  assert.equal(f.pet.flight.pocket,1);assert.equal(f.node('pet-recall-confirm').disabled,true);
   assert.equal(f.calls.length,1);
   const {body,resolve,path}=f.calls[0];assert.equal(path,'/api/pets/recall');
   assert.deepEqual(body.expected_source,f.w.pets['0:2']);assert.equal(body.active_slot,2);
   assert.equal(Object.hasOwn(body,'pocket_slot'),false);
+  f.pet.closePocketDrag();assert.equal(f.pet.busy,true);
   resolve({kind:'pet_recall',status:'confirmed',epoch:body.epoch,request_id:body.request_id,
-   active_slot:2,pocket_slot:1,source_generation:20});
-  await request;assert.equal(f.w.pet_operation.status,'confirmed');
+   active_slot:2,pocket_slot:3,source_generation:20});
+  await new Promise(setImmediate);assert.equal(f.w.pet_operation.status,'confirmed');assert.equal(f.w.pet_operation.pocket_slot,3);
+  assert.match(f.pet.rosterResult.textContent,/已确认收回/);
+  f.tap(1);f.tap(2);assert.equal(f.calls.length,1,'confirmed generation cannot be recalled again');
   for(const mutate of [g=>g.w.pets['0:2'].generation++,g=>g.w.pets['1:1']=clone(rows['1:0']),
-   g=>g.live.epoch++,g=>g.setBlocked('pending'),g=>g.panel.hidden=true,g=>g.pet.closePocketDrag()]){
-   for(const staged of [false,true]){
-    const g=prepare();if(staged)g.tap(2);mutate(g);if(!staged)g.tap(2);
-    await g.pet.submit('pet_recall');assert.equal(g.calls.length,0);
-   }
+   g=>g.live.epoch++,g=>g.setBlocked('pending'),g=>g.panel.hidden=true,g=>g.pet.closePocketDrag(),
+   g=>g.document.dispatch('focusin',{}),g=>g.document.dispatch('visibilitychange',{}),
+   g=>g.document.dispatch('keydown',{key:'Escape'}),g=>g.w.player.entity_id=22]){
+   const g=prepare();mutate(g);g.tap(2);assert.equal(g.calls.length,0);
   }
-  const g=prepare();g.tap(2,1);assert.equal(g.pet.selection,null);
+  const g=prepare();g.tap(2,1);assert.equal(g.pet.selection,null);assert.equal(g.calls.length,0);
  });
- await check('double click stages only the first free slot and never retargets a changed pet or roster',async()=>{
+ await check('double click summons to first vacancy without preview, stale and modified clicks never retarget',async()=>{
   const active=slot=>({storage:0,slot,generation:10+slot});
-  const click=(f,detail)=>{
+  const click=(f,detail,extra={})=>{
    f.grid.children[0].onclick();
-   f.grid.dispatch('click',f.gesture(0,undefined,{detail}));
+   f.grid.dispatch('click',f.gesture(0,undefined,{detail,button:0,...extra}));
   };
   const finishClick=(f,extra={})=>{
    click(f,2);
@@ -95,33 +101,41 @@ let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS
   };
   const f=fixture();f.w.pets['0:0']=active(0);
   click(f,1);assert.equal(f.pet.selection,null);finishClick(f);
-  assert.equal(f.summonPreviews.length,1);assert.equal(f.pet.selection.active,1);
-  assert.equal(f.calls.length,0);
-  f.w.pets['0:1']=active(1);await f.pet.submit();assert.equal(f.calls.length,0);
+  assert.equal(f.summonPreviews.length,0);assert.equal(f.pet.flight.active,1);
+  assert.equal(f.calls.length,1);assert.deepEqual(f.calls[0].body.expected_source,f.w.pets['1:0']);
+  click(f,1);finishClick(f);assert.equal(f.calls.length,1);
+  await finish(f,null,'confirmed');
+  click(f,1);finishClick(f);assert.equal(f.calls.length,1);
   for(const change of [
    g=>g.w.pets['1:0'].generation++,g=>g.w.pets['0:0']=active(0),
    g=>g.live.epoch++,g=>g.setBlocked('pending'),g=>g.panel.hidden=true,
-   g=>g.w.pets['1:0'].variant=1,g=>g.pet.closePocketDrag(),
+   g=>g.w.pets['1:0'].variant=1,g=>g.pet.closePocketDrag(),g=>g.document.dispatch('focusin',{}),
+   g=>g.document.hidden=true,g=>g.w.player.entity_id=43,g=>g.document.activeElement=new Element('input'),
+   g=>g.owner(clone(g.w.pets)),g=>g.document.dispatch('keydown',{key:'Escape'})
   ]){
    const g=fixture();click(g,1);change(g);finishClick(g);
    assert.equal(g.summonPreviews.length,0);assert.equal(g.calls.length,0);
   }
-  const h=fixture();click(h,1);finishClick(h,{shiftKey:true});
-  assert.equal(h.summonPreviews.length,0);
+  for(const first of [false,true]){
+   const h=fixture();click(h,1,{shiftKey:first});finishClick(h,{shiftKey:!first});
+   assert.equal(h.calls.length,0);
+  }
  });
- await check('each static empty active slot stages existing summon, zero POST until exactly one confirmation',async()=>{
+ await check('each static empty slot accepts a single direct drop without optimistic mutation',async()=>{
   for(const active of [0,1,2]){
    const f=fixture(),before=clone(f.w),nodes=f.summon.children.slice(),e=f.start();
    const over=f.summonEvent(e,active);f.summon.dispatch('dragover',over);assert.equal(over.prevented,true);
+   assert.ok(nodes[active].classes.has('pet-drop'));
    const drop=f.summonEvent(e,active);f.summon.dispatch('drop',drop);assert.equal(drop.prevented,true);
-   assert.equal(f.calls.length,0);assert.deepEqual(clone(f.w),before);assert.equal(f.summonPreviews.length,1);assert.equal(f.previews.length,0);
-   assert.equal(f.pet.selection.kind,'pet_summon');assert.equal(f.node('pet-summon-source').value,'0');assert.equal(f.node('pet-summon-target').value,String(active));
-   assert.equal(f.node('pet-summon-confirm').disabled,false);assert.equal(f.summon.children[active].classes.has('selected'),true);
-   f.document.dispatch('dragend',{});assert.equal(f.pet.selection.kind,'pet_summon');assert.deepEqual(f.summon.children,nodes);
-   const sent=f.node('pet-summon-confirm').onclick();await f.pet.submit();assert.equal(f.calls.length,1);
+   assert.ok(!nodes[active].classes.has('pet-drop'));
+   assert.equal(f.calls.length,1);assert.equal(f.summonPreviews.length,0);assert.equal(f.previews.length,0);
+   assert.equal(f.pet.flight.kind,'pet_summon');assert.equal(f.node('pet-summon-source').value,'0');assert.equal(f.node('pet-summon-target').value,String(active));
+   assert.equal(f.node('pet-summon-confirm').disabled,true);assert.match(f.pet.rosterResult.textContent,/等待服务器/);
+   f.document.dispatch('dragend',{});assert.equal(f.pet.busy,true);assert.deepEqual(f.summon.children,nodes);
+   f.summon.dispatch('drop',drop);assert.equal(f.calls.length,1);
    const c=f.calls[0];assert.equal(c.path,'/api/pets/summon');assert.deepEqual(Object.keys(c.body).sort(),['active_slot','epoch','expected_source','expected_target','pocket_slot','request_id']);
    assert.deepEqual(c.body.expected_source,before.pets['1:0']);assert.equal(c.body.expected_target,null);assert.equal(c.body.active_slot,active);assert.deepEqual(clone(f.w.pets),before.pets);
-   await finish(f,sent,'confirmed');assert.equal(f.w.pet_operation.status,'confirmed');assert.equal(f.pet.busy,false);
+   await finish(f,null,'confirmed');assert.equal(f.w.pet_operation.status,'confirmed');assert.equal(f.pet.busy,false);
   }
  });
  await check('visible targets repaint in place; nested node resolves active identity, occupied/full slots refuse',async()=>{
@@ -129,8 +143,8 @@ let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS
   f.w.pets['0:1']={storage:0,slot:1,name:'<img onerror=bad>',generation:21};f.pet.paint();assert.equal(nodes[1]['aria-disabled'],'true');assert.match(nodes[1].textContent,/<img onerror=bad>/);assert.deepEqual(f.summon.children,nodes);
   assert.equal(f.summonDrop(f.start(),1),false);
   const label=new Element('span');nodes[2].append(label);assert.equal(f.summonDrop(f.start(),2,{target:label}),true);
-  f.node('pet-summon-cancel').onclick();for(let i=0;i<3;i++)f.w.pets[`0:${i}`]={storage:0,slot:i,generation:20+i};f.pet.paint();
-  for(let i=0;i<3;i++){assert.equal(f.summon.children[i]['aria-disabled'],'true');assert.equal(f.summonDrop(f.start(),i),false)}assert.equal(f.calls.length,0);
+  await finish(f,null,'rejected');for(let i=0;i<3;i++)f.w.pets[`0:${i}`]={storage:0,slot:i,generation:20+i};f.pet.paint();
+  for(let i=0;i<3;i++){assert.equal(f.summon.children[i]['aria-disabled'],'true');assert.equal(f.summonDrop(f.start(),i),false)}assert.equal(f.calls.length,1);
  });
  await check('summon requires both original full pocket source and existing summon qualification',async()=>{
   for(const mutate of [p=>p.variant=1,p=>p.status=1,p=>p.equipment_slots=4,p=>p.hp=-1,p=>p.provenance='derived',p=>p.projection_revision=1,p=>p.generation=true,p=>p.stats_current=false]){
@@ -144,43 +158,43 @@ let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS
   ea.dataTransfer.setData(a.win.PetUI.POCKET_MIME,'forged');assert.equal(a.summonDrop(ea),false);
   const good=a.start();assert.equal(a.summonDrop(good),true);const selected=a.pet.selection;assert.equal(a.summonDrop(good),false);assert.equal(a.pet.selection,selected);
   for(const address of ['3','-1','00','1.0','']){const f=fixture(),e=f.start();f.summon.children[0].dataset.summonSlot=address;assert.equal(f.summonDrop(e),false)}
-  const f=fixture(),outside=new Element();outside.dataset.summonSlot='0';assert.equal(f.summonDrop(f.start(),0,{target:outside}),false);assert.equal(a.calls.length+b.calls.length+f.calls.length,0);
+  const f=fixture(),outside=new Element();outside.dataset.summonSlot='0';assert.equal(f.summonDrop(f.start(),0,{target:outside}),false);assert.equal(a.calls.length+b.calls.length+f.calls.length,1);
  });
  await check('full source and whole drag roster are frozen; preview source or selected occupancy invalidates permanently',async()=>{
   for(const mutate of [f=>f.w.pets['1:0'].equipment_durations[0]++,f=>f.w.pets['1:19'].generation++,f=>f.w.pets['0:0']={storage:0,slot:0,generation:9}]){
    const f=fixture(),e=f.start();mutate(f);assert.equal(f.summonDrop(e),false);assert.equal(f.calls.length,0);
   }
   for(const source of [true,false]){
-   const f=fixture();f.summonDrop(f.start());const original=clone(f.w.pets),changed=clone(original);
+   const f=fixture();preview(f);const original=clone(f.w.pets),changed=clone(original);
    if(source)changed['1:0'].generation++;else changed['0:0']={storage:0,slot:0,generation:9};
    f.owner(changed);f.owner(original);assert.equal(f.pet.selection,null);assert.equal(f.pet.pocketPreview,null);await f.pet.submit();assert.equal(f.calls.length,0);
   }
   for(const mutate of [f=>f.w.pets['1:0'].hp++,f=>f.w.pets['0:0']={storage:0,slot:0,generation:9}]){
-   const f=fixture();f.summonDrop(f.start());mutate(f);await f.pet.submit();assert.equal(f.calls.length,0);assert.equal(f.pet.selection,null);
+   const f=fixture();preview(f);mutate(f);await f.pet.submit();assert.equal(f.calls.length,0);assert.equal(f.pet.selection,null);
   }
  });
  await check('entry stream map world and both UI generations fence staged summons',async()=>{
-  for(const mutate of [f=>f.live.epoch++,f=>f.live.generation++,f=>f.w.map=113,f=>f.pet.world=clone(f.w),f=>f.gameplay.world=clone(f.w),f=>f.pet.choiceGeneration++,f=>f.gameplay.generation++])for(const preview of [false,true]){
-   const f=fixture(),e=f.start();if(preview)f.summonDrop(e);mutate(f);f.pet.paint();assert.equal(f.pet.pocketDrag,null);assert.equal(f.pet.pocketPreview,null);assert.equal(f.pet.selection,null);assert.equal(f.summonDrop(e),false);await f.pet.submit();assert.equal(f.calls.length,0);
+  for(const mutate of [f=>f.live.epoch++,f=>f.live.generation++,f=>f.w.map=113,f=>f.pet.world=clone(f.w),f=>f.gameplay.world=clone(f.w),f=>f.pet.choiceGeneration++,f=>f.gameplay.generation++])for(const staged of [false,true]){
+   const f=fixture(),e=staged?null:f.start();if(staged)preview(f);mutate(f);f.pet.paint();assert.equal(f.pet.pocketDrag,null);assert.equal(f.pet.pocketPreview,null);assert.equal(f.pet.selection,null);if(e)assert.equal(f.summonDrop(e),false);await f.pet.submit();assert.equal(f.calls.length,0);
   }
  });
  await check('cancel Escape same-entry sync hidden panel and busy locks only clear unsent choices',async()=>{
   for(const cancel of [f=>f.node('pet-summon-cancel').onclick(),f=>f.document.dispatch('keydown',{key:'Escape',preventDefault(){}}),f=>{f.panel.hidden=true;f.pet.paint()},f=>f.sync(),f=>f.pet.clear(),f=>f.pet.destroyPocketDrag(),f=>{f.setBlocked('other UI');f.pet.paint()},f=>{f.live.pending.add(1);f.pet.paint()}]){
    const f=fixture();f.w.pet_operation={kind:'pet_summon',request_id:'prior',status:'confirmed'};const prior=clone(f.w.pet_operation);
-   f.summonDrop(f.start());cancel(f);assert.equal(f.pet.selection,null);assert.equal(f.pet.pocketPreview,null);assert.deepEqual(clone(f.w.pet_operation),prior);assert.equal(f.calls.length,0);
+   preview(f);cancel(f);assert.equal(f.pet.selection,null);assert.equal(f.pet.pocketPreview,null);assert.deepEqual(clone(f.w.pet_operation),prior);assert.equal(f.calls.length,0);
   }
-  const f=fixture();f.summonDrop(f.start());f.setBlocked('busy');await f.pet.submit();assert.equal(f.calls.length,0);assert.equal(f.pet.selection,null);f.setBlocked('');f.pet.paint();assert.equal(f.pet.selection,null);
+  const f=fixture();preview(f);f.setBlocked('busy');await f.pet.submit();assert.equal(f.calls.length,0);assert.equal(f.pet.selection,null);f.setBlocked('');f.pet.paint();assert.equal(f.pet.selection,null);
  });
  await check('sent pending survives local cleanup; terminal SSE wins over late HTTP and never clears a newer choice',async()=>{
-  const f=fixture();f.summonDrop(f.start());const sent=f.pet.submit(),c=f.calls[0],flight=f.pet.flight,op=clone(f.w.pet_operation);
+  const f=fixture();f.summonDrop(f.start());const c=f.calls[0],flight=f.pet.flight,op=clone(f.w.pet_operation);
   f.node('pet-summon-cancel').onclick();f.document.dispatch('dragend',{});f.pet.closePocketDrag();assert.equal(f.pet.flight,flight);assert.deepEqual(clone(f.w.pet_operation),op);assert.equal(f.pet.busy,true);await f.pet.submit();assert.equal(f.calls.length,1);
   f.pet.event({type:'pet_operation',epoch:f.live.epoch,operation:summonReceipt(c.body,'confirmed')});f.choose(19,1);const newer=f.pet.selection;
-  c.resolve(summonReceipt(c.body));await sent;assert.equal(f.w.pet_operation.status,'confirmed');assert.equal(f.pet.selection,newer);assert.equal(f.pet.busy,false);assert.equal(f.calls.length,1);
+  c.resolve(summonReceipt(c.body));await new Promise(setImmediate);assert.equal(f.w.pet_operation.status,'confirmed');assert.equal(f.pet.selection,newer);assert.equal(f.pet.busy,false);assert.equal(f.calls.length,1);
  });
  await check('conflict/unconfirmed remain locked and old stream HTTP cannot apply after sync',async()=>{
-  for(const status of ['conflict','unconfirmed']){const f=fixture();f.summonDrop(f.start());const sent=f.pet.submit();await finish(f,sent,status);assert.equal(f.pet.busy,true);assert.equal(f.start().prevented,true);await f.pet.submit();assert.equal(f.calls.length,1)}
-  const f=fixture();f.summonDrop(f.start());const sent=f.pet.submit(),c=f.calls[0];f.live.epoch++;f.live.generation++;f.sync({...clone(f.w),pet_operation:null});
-  c.resolve(summonReceipt(c.body,'confirmed'));await sent;assert.equal(f.pet.world.pet_operation,null);assert.equal(f.pet.selection,null);assert.equal(f.calls.length,1);
+  for(const status of ['conflict','unconfirmed']){const f=fixture();f.summonDrop(f.start());await finish(f,null,status);assert.equal(f.pet.busy,true);assert.equal(f.start().prevented,true);await f.pet.submit();assert.equal(f.calls.length,1)}
+  const f=fixture();f.summonDrop(f.start());const c=f.calls[0];f.live.epoch++;f.live.generation++;f.sync({...clone(f.w),pet_operation:null});
+  c.resolve(summonReceipt(c.body,'confirmed'));await new Promise(setImmediate);assert.equal(f.pet.world.pet_operation,null);assert.equal(f.pet.selection,null);assert.equal(f.calls.length,1);
  });
  await check('teardown removes both drop listeners; old dropdown summon and optional absence stay usable',async()=>{
   const f=fixture();f.pet.destroyPocketDrag();assert.equal(f.summon.handlers.dragover.size,0);assert.equal(f.summon.handlers.drop.size,0);
