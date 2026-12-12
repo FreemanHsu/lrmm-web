@@ -27,7 +27,10 @@ class Map130ExportTests(unittest.TestCase):
         self.assertEqual(len(w['objects']), len(m['objects']))
         for exported, original in zip(w['objects'], m['objects']):
             self.assertEqual({k: v for k, v in exported.items() if k != 'texture'}, original)
-        self.assertEqual(len(self.report['source_sha256']), 66)
+        sources = set(self.report['source_sha256'])
+        self.assertEqual({name for name in sources if not name.startswith('objects/')},
+                         {'map/130.xmp', 'tile/6.tile', 'script/map.sct'})
+        self.assertEqual(len(sources), 67)
         for path, expected in self.report['source_sha256'].items():
             self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), expected)
         self.assertEqual(w['preview']['purpose'], 'offline preview only, not server spawn')

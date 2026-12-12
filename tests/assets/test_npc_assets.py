@@ -98,7 +98,15 @@ class NpcAssetTests(unittest.TestCase):
 
     def test_catalog_namespace_and_manifest_hashes(self):
         payload = json.loads((self.out/'npc-assets.json').read_text())
-        self.assertEqual(set(payload), {'npc:16','npc:17','npc:201','npc:207','npc:18','npc:19','npc:28','npc:39','npc:84','npc:90','npc:210','npc:223','npc:251','npc:267','npc:383'} | {'npc:9','npc:10','npc:32','npc:33','npc:57','npc:70','npc:80','npc:91','npc:377','npc:742','npc:978','npc:981','npc:1152','npc:1577','npc:89','npc:271'} | {'npc:77','npc:269','npc:686','npc:256','npc:260','npc:38','npc:963','npc:300','npc:29','npc:265'})
+        resources = (9, 10, 16, 17, 18, 19, 28, 29, 32, 33, 38, 39, 57, 58, 60, 66,
+                     70, 77, 80, 84, 89, 90, 91, 201, 207, 210, 217, 220, 223, 250,
+                     251, 256, 260, 263, 265, 267, 269, 271, 300, 377, 383, 686, 742,
+                     963, 978, 981, 1152, 1577)
+        self.assertEqual(set(payload), {f'npc:{r}' for r in resources})
+        for resource in (58, 60, 66, 217, 220, 250, 263):
+            entry = payload[f'npc:{resource}']
+            self.assertEqual((entry['resource'], entry['atlas']), (resource, f'npc/{resource}.png'))
+            self.assertEqual(entry['source_sha256'], VERIFIED[resource]['files'])
         self.assertTrue((self.out/'npc-assets.js').read_text().startswith('window.NPC_ASSETS='))
         for name, expected in VERIFIED[383]['files'].items():
             self.assertEqual(digest((CLIENT/name).read_bytes()), expected)
