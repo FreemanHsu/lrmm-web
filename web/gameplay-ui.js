@@ -644,7 +644,22 @@ class GameplayUI {
   this.paintConsumableDelay($('inventory-use-hp'),this.consumableSelection(true),ready,inventoryBusy);
   $('inventory-move').disabled=!ready||inventoryBusy||!this.inventorySelection||this.inventoryDestination===null;
   $('inventory-cancel').disabled=inventoryBusy||!this.inventorySelection;
-  const signature=JSON.stringify([!!w,w?.inventory||{},this.inventorySelection,this.inventoryDestination,ready,inventoryBusy]);if(this.inventorySignature!==signature){this.inventorySignature=signature;this.inventory('bag-grid',w?.inventory?.pocket||{},w?80:0);this.inventory('equipment-grid',w?.inventory?.equipment||{},w?15:0);$('bag-count').textContent=w?`背包 ${Object.keys(w.inventory?.pocket||{}).length}/80 · 槽位编号 0–79`:'背包等待同步 · 数量待确认'}
+  // A selection change must not replace the native drag/double-click target.
+  const inventorySignature=JSON.stringify([!!w,w?.inventory||{},ready,inventoryBusy]);
+  const selectionSignature=JSON.stringify([this.inventorySelection?.source_slot,this.inventoryDestination]);
+  if(this.inventorySignature!==inventorySignature){
+   this.inventorySignature=inventorySignature;
+   this.inventory('bag-grid',w?.inventory?.pocket||{},w?80:0);
+   this.inventory('equipment-grid',w?.inventory?.equipment||{},w?15:0);
+   $('bag-count').textContent=w?`背包 ${Object.keys(w.inventory?.pocket||{}).length}/80 · 槽位编号 0–79`:'背包等待同步 · 数量待确认';
+  }else if(this.selectionSignature!==selectionSignature){
+   for(const cell of $('bag-grid').children){
+    const slot=Number(cell.dataset.slot);
+    cell.classList.toggle('selected',slot===this.inventorySelection?.source_slot);
+    cell.classList.toggle('destination',slot===this.inventoryDestination);
+   }
+  }
+  this.selectionSignature=selectionSignature;
   const petSignature=JSON.stringify([!!w,Object.values(w?.pets||{}).filter(p=>p.storage===1),w?.pets_snapshot_complete]);if(this.petSignature!==petSignature){this.petSignature=petSignature;this.petPocket()}
  }
  petPocket(){
@@ -682,7 +697,8 @@ class GameplayUI {
  inventory(id,items,count){
   const nodes=[];for(let slot=0;slot<count;slot++){
    const d=items[slot],node=document.createElement(id==='bag-grid'?'button':'div');node.className='bag-slot';if(id==='bag-grid'){node.type='button';node.disabled=!this.v.live.ready||this.busy||((window.petUI?.busy||(window.petReviveUI?.busy||window.petSynthesisUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||(window.equipmentUI?.busy||window.petEquipmentUI?.busy||window.petUnequipUI?.busy)||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||(window.petHealUI?.busy||window.ownerCleanseUI?.busy||window.ownerSnatcherUI?.busy||window.fireballUI?.busy||((window.monsterStunUI?.busy||(window.areaStunUI?.busy||(window.areaHealUI?.busy||window.areaDamageUI?.busy)))||(window.petStatItemUI?.busy||(window.dyeItemUI?.busy||window.equipmentEnchantUI?.busy)))))||window.skillLearningUI?.busy||window.questActionUI?.busy))))||this.world?.skill_operation?.status==='pending')||this.world?.inventory_operation?.status==='pending';node.classList.toggle('selected',slot===this.inventorySelection?.source_slot);node.classList.toggle('destination',slot===this.inventoryDestination);node.setAttribute('aria-label',`背包槽 ${slot}${d?' '+this.itemName(d)+' × '+d.count:' 空'}`)}node.dataset.slot=slot;const num=document.createElement('small');num.textContent=slot;node.append(num);
-   if(d){node.dataset.item=d.item;node.dataset.count=d.count;node.title=`槽位 ${slot} · ${this.itemName(d)} × ${d.count}`;const icon=document.createElement('span'),idx=GAME_CATALOG.items[d.item]?.icon;icon.className='item-icon';if(idx===undefined||idx===null){icon.textContent='?';icon.title='此物品原资源缺少图标';icon.style.backgroundImage='none'}else icon.style.backgroundPosition=`-${idx%32*40}px -${Math.floor(idx/32)*40}px`;node.append(icon);const label=document.createElement('span');label.textContent=this.itemName(d);node.append(label);const qty=document.createElement('b');qty.textContent='×'+d.count;node.append(qty)}
+   if(d&&id==='equipment-grid'){node.tabIndex=0;node.setAttribute('aria-label',`装备槽 ${slot} ${this.itemName(d)}`)}
+   if(d){node.slotItem={...d};node.dataset.item=d.item;node.dataset.count=d.count;node.title=`槽位 ${slot} · ${this.itemName(d)} × ${d.count}`;const icon=document.createElement('span'),idx=GAME_CATALOG.items[d.item]?.icon;icon.className='item-icon';if(idx===undefined||idx===null){icon.textContent='?';icon.title='此物品原资源缺少图标';icon.style.backgroundImage='none'}else icon.style.backgroundPosition=`-${idx%32*40}px -${Math.floor(idx/32)*40}px`;node.append(icon);const label=document.createElement('span');label.textContent=this.itemName(d);node.append(label);const qty=document.createElement('b');qty.textContent='×'+d.count;node.append(qty)}
    nodes.push(node);
   }document.getElementById(id).replaceChildren(...nodes);
  }

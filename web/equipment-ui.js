@@ -87,6 +87,48 @@ class EquipmentUI {
   }
   this.slots=element('div','','gear-slots');
   this.$('preview').after?.(this.slots);
+  this.mountInspection();
+ }
+ mountInspection(){
+  const panel=document.getElementById('bag-panel'),detail=document.getElementById('bag-inspect');
+  if(!panel?.querySelector?.('.bag-overview')||!detail)return;
+  this.detail=detail;
+  const inspect=e=>{
+   const cell=e.target.closest('[data-slot][data-item]'),grid=cell?.parentElement;
+   if(!grid||!['bag-grid','equipment-grid'].includes(grid.id)||!this.world||panel.hidden)return;
+   const worn=grid.id==='equipment-grid',slot=Number(cell.dataset.slot);
+   const item=this.world.inventory?.[worn?'equipment':'pocket']?.[slot];
+   if(!item||!equal(item,cell.slotItem)||root.gameplay?.world!==this.world)return;
+   if(e.type==='contextmenu')e.preventDefault();
+   this.inspected={cell,worn,slot,serial:this.serial};
+   this.paintInspection();
+   // Only open the existing preview. Never consume, exchange or dispatch.
+   if(e.type!=='dblclick'||e.button!==0||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey||this.gate())return;
+   if(!worn){
+    if(this.selected()?.item.slot===slot)this.previewSelected();
+   }else if(slot>=1&&slot<=10&&this.profile(item)){
+    this.$('worn').value=String(slot);
+    this.choose('unequip');
+    if(this.choice?.item.slot===slot)jump(this.$('panel'));
+   }
+  };
+  for(const type of ['mouseover','focusin','contextmenu','dblclick'])panel.addEventListener(type,inspect);
+ }
+ paintInspection(){
+  if(!this.inspected)return;
+  const {cell,worn,slot,serial}=this.inspected;
+  const item=this.world?.inventory?.[worn?'equipment':'pocket']?.[slot];
+  if(!cell.isConnected||this.serial!==serial||!item||!equal(cell.slotItem,item)){
+   this.inspected=null;this.detail.textContent='悬停或右击查看物品详情';return;
+  }
+  const profile=this.profile(item);
+  const lines=[`${worn?'装备':'背包'} ${slot} · ${this.name(item.item)} × ${item.count}`];
+  if(profile)lines.push(`需要 ${profile.required_level} 级 · 角色类型${profile.can_equip_type?'符合':'不符'} · 槽 ${profile.allowed_slots.join('、')}`);
+  if(item.option||item.option_level)lines.push(`附加 ${item.option} · 等级 ${item.option_level}`);
+  if(item.synergy||item.synergy_level)lines.push(`协同 ${item.synergy} · 等级 ${item.synergy_level}`);
+  if(item.duration)lines.push(`时效记录 ${item.duration}（剩余时间待核对）`);
+  const text=lines.join('\n');
+  if(text!==this.detail.textContent)this.detail.textContent=text;
  }
  selected(){
   const game=root.gameplay,selection=game?.inventorySelection,s=selection?.source_slot;
@@ -283,6 +325,7 @@ class EquipmentUI {
   }));
  }
  paint(){
+  this.paintInspection();
   if(this.choice&&!this.choiceValid()){this.choice=null;this.note='装备、背包、角色或能力已变化，请重新选择。'}
   const option=(value,textContent,disabled=false)=>({value,textContent,disabled});
   const update=(node,...rows)=>{

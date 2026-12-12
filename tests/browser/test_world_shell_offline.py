@@ -36,6 +36,10 @@ def seed(page):
         cell:[c[0]+2,c[1]],hp:90,max_hp:120,status:0,direction:0,budget:0,received_ms:performance.now()};
       w.consumable_capabilities={profiles:[3704,3705].map((item,i)=>({item,target:3,quantity:1,stat:i?'mp':'hp'}))};
       for(const [slot,item] of [[0,3704],[1,3705]])w.inventory.pocket[slot]={slot,item,count:3,option:0,option_level:0,duration:0,synergy:0,synergy_level:0};
+      const gear={...w.inventory.pocket[0],item:5917,count:1};
+      w.inventory.pocket[79]={...gear,slot:79};
+      w.inventory.equipment[6]={...gear,slot:6};
+      s.equipment_capabilities={items:{5917:{item:5917,required_level:5,allowed_slots:[6],ordinary:true,can_equip_type:true}}};
       s.fireball_capability={skill:8,level:5,target:'monster',mp_cost:65,max_distance:8,cooldown_ms:3500};
       await live.sync(s,live.generation);worldPreview.setPaused(true);
       gameplay.selected='4:23';gameplay.paint();worldPreview.render();quickbarIntegration.paint();
@@ -154,7 +158,28 @@ def check(page, results, baseline):
     assert tracker.is_hidden()
     results.setdefault('tracking', []).append('bag count, quest route selection, no walk, incomplete snapshot')
     page.keyboard.press('u')
+    bag=page.locator('#bag-panel')
+    assert bag.evaluate("""p=>['bag-grid','equipment-grid'].every(id=>{
+      const r=document.getElementById(id).getBoundingClientRect(),b=p.getBoundingClientRect();
+      return r.bottom<=b.bottom&&r.top>=b.top&&r.left>=b.left&&r.right<=b.right
+    })""")
+    slot=page.locator('#bag-grid [data-slot="79"]')
+    worn=page.locator('#equipment-grid [data-slot="6"]')
+    slot.click(button='right')
+    assert '需要 5 级' in page.locator('#bag-inspect').inner_text()
+    assert page.evaluate('!equipmentUI.choice && !gameplay.inventorySelection')
     page.screenshot(path=OUT/'bag.png')
+    slot.dblclick()
+    assert page.evaluate("equipmentUI.choice?.kind==='equip' && equipmentUI.choice.item.slot===79"),page.evaluate('equipmentUI.gate()')
+    page.locator('#equipment-cancel').click()
+    bag.locator('.window-title select').select_option('top')
+    worn.dblclick()
+    assert page.evaluate("equipmentUI.choice?.kind==='unequip' && equipmentUI.choice.item.slot===6")
+    page.locator('#equipment-cancel').click()
+    bag.locator('.window-title select').select_option('top')
+    page.locator('#bag-grid [data-slot="0"]').dblclick()
+    assert page.evaluate('!equipmentUI.choice && !__offlineForbidden.length')
+    results['bag']=['visible 80 + 15', 'inspect without selection', 'wear / remove preview only','no double-click potion']
     page.locator('#bag-panel .window-title select').select_option('equipment-panel')
     assert page.locator('#bag-panel').evaluate('p=>p.scrollTop>0&&scrollY===0')
     page.screenshot(path=OUT/'bag-gear.png')
