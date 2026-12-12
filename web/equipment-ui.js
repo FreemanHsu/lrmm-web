@@ -33,8 +33,15 @@ function compareStats(before,after,pet=false){
  const names={10:'HP',11:'MP',12:'HP 上限',13:'MP 上限',...(pet?{}:roles)};
  const changes=[];
  before.stats.forEach((value,i)=>{
+  if(!pet&&!names[i])return;
   if(value!==after.stats[i])changes.push(`${names[i]||'属性['+i+']'} ${value} → ${after.stats[i]}`);
  });
+ if(!pet&&root.GrowthUI?.combatStats){
+  const old=root.GrowthUI.combatStats(before.stats),current=root.GrowthUI.combatStats(after.stats);
+  ['攻击力','命中率','回避率'].forEach((label,i)=>{
+   if(old[i]!==current[i])changes.push(`${label} ${old[i]} → ${current[i]}`);
+  });
+ }
  if(pet&&before.synergy!==after.synergy)changes.push(`协同 ${before.synergy} → ${after.synergy}`);
  return changes.length?'同步前后变化（可能含其他影响）　'+changes.join(' · '):'同步前后属性数值相同。';
 }
@@ -159,8 +166,8 @@ class EquipmentUI {
   }
   else if(old&&['pending','unconfirmed','conflict'].includes(old.status))return false;
   if(old&&old.request_id!==op.request_id)this.superseded.add(old.request_id);
-  this.changes=op.status==='confirmed'&&this.flight?.request_id===op.request_id&&this.current(this.flight)
-   ?compareStats(this.flight.player,this.flight.observed):'';
+  this.changes=op.status==='confirmed'&&bound?.request_id===op.request_id&&this.current(bound.context)
+   ?compareStats(bound.before,bound.observed):'';
   this.operation=copy(op);this.choice=null;this.note='';this.unknown=false;
   if(op.status!=='pending'){this.request=null;if(this.flight?.request_id===op.request_id)this.flight=null}
   return true;
@@ -196,7 +203,9 @@ class EquipmentUI {
   const body={epoch:c.epoch,request_id:id,equipment_slot:check.equipment_slot,expected_item:copy(c.item)};
   if(c.kind==='equip')body.pocket_slot=c.item.slot;
   const token={...c,request_id:id};
-  this.request={kind:c.kind,request_id:id,epoch:c.epoch,actor:c.actor,equipment_slot:check.equipment_slot,item:copy(c.item)};
+  // HTTP can finish before the stats event. Keep the preimage until the
+  // authoritative terminal, independent of the lifetime of the POST.
+  this.request={context:this.context(),before:{stats:c.player.stats},kind:c.kind,request_id:id,epoch:c.epoch,actor:c.actor,equipment_slot:check.equipment_slot,item:copy(c.item)};
   if(c.kind==='equip')this.request.pocket_slot=c.item.slot;
   const previous=this.operation;
   if(previous)this.superseded.add(previous.request_id);
@@ -226,8 +235,8 @@ class EquipmentUI {
   if(e.epoch!==undefined&&e.epoch!==this.v.live.epoch)return;
   if(e.type==='phase'&&e.phase!=='online'){this.clear();return}
   if(!this.world||this.boundStream!==this.v.live.generation)return;
-  if(e.type==='player_stats'&&e.epoch===this.v.live.epoch&&e.actor_kind===3&&this.flight&&this.current(this.flight)&&Array.isArray(e.stats)&&equal(e.stats,this.world.player.stats)){
-   this.flight.observed={stats:[...e.stats]};
+  if(e.type==='player_stats'&&e.epoch===this.v.live.epoch&&e.actor_kind===3&&this.request&&this.current(this.request.context)&&Array.isArray(e.stats)&&equal(e.stats,this.world.player.stats)){
+   this.request.observed={stats:[...e.stats]};
   }
   let changed=false;if(e.type==='equipment_operation'&&e.epoch===this.v.live.epoch)changed=this.applyOperation(e.operation);
   this.paint();

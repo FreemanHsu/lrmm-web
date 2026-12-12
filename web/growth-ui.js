@@ -163,6 +163,7 @@ class GrowthUI {
   this.$('growth-status').textContent=[this.operationText(),this.note,c?'':gate].filter(Boolean).join(' ');
  }
 }
+GrowthUI.combatStats=combatStats;
 root.GrowthUI=GrowthUI;
 if(typeof module==='object'&&module.exports)module.exports=GrowthUI;
 })(typeof window==='object'?window:globalThis);

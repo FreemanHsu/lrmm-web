@@ -20,7 +20,7 @@ function setup(){
  let count=0;
  const context=vm.createContext({window,document:{getElementById:$,createElement:()=>new Node()},
   crypto:{randomUUID(){window.onUUID?.();return 'request-'+(++count)}}});
- for(const file of ['equipment-ui','pet-equipment-ui','pet-unequip-ui'])vm.runInContext(fs.readFileSync(__dirname+'/../../web/'+file+'.js','utf8'),context);
+ for(const file of ['growth-ui','equipment-ui','pet-equipment-ui','pet-unequip-ui'])vm.runInContext(fs.readFileSync(__dirname+'/../../web/'+file+'.js','utf8'),context);
  const live={ready:true,generation:1,epoch:7,pending:new Set(),post(path,body){return new Promise(resolve=>posts.push({path,body:clone(body),resolve}))}};
  const stats=[0,11,9,8,7,3,3,3,4,1,5,6,10,10];
  const origin={storage:1,slot:0,record_hex:'0'.repeat(240),raw_hash:'0'.repeat(64)};
@@ -67,16 +67,18 @@ async function heroFlow(){
   equipment_slot:6,status:'pending',assets_status:'pending',inventory_observed:true,equipment_observed:false,assets_confirmed:false,stats_observed:false};
  const emit=operation=>hero.event({type:'equipment_operation',epoch:7,operation});
  emit(op);
+ call.resolve({status:'pending'});await pending;
+ assert.ok(hero.busy);
  emit({...op,inventory_observed:false});
  assert.match($('equipment-status').textContent,/背包已确认.*装备待确认/);
  world.inventory.pocket[3]=item(3,5910);
  delete world.inventory.equipment[6];
- world.player.stats[1]=9;
+ world.player.stats[1]=9;world.player.stats[5]=2;
  hero.event({type:'player_stats',epoch:7,actor_kind:3,stats:world.player.stats});
  assert.doesNotMatch($('equipment-status').textContent,/力量/);
  emit({...op,status:'confirmed',assets_status:'assets_confirmed',equipment_observed:true,assets_confirmed:true,stats_observed:true});
- call.resolve({});await pending;
- assert.match($('equipment-status').textContent,/返还到背包槽 3.*力量 11 → 9/);
+ assert.match($('equipment-status').textContent,/返还到背包槽 3.*力量 11 → 9.*攻击力 8~9 → 7~8.*命中率 11 → 10/);
+ assert.doesNotMatch($('equipment-status').textContent,/属性\[/);
  await hero.confirm();
  assert.equal(posts.length,1);
  x.pick(1).onclick();
