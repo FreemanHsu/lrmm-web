@@ -1,13 +1,13 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
-前三阶段的限定核心流程均已通过验收并合入 `main`。下表列出玩家指南和各阶段验收记录。最新存档观察与已知问题见[当前事实](CURRENT.md)和[交接说明](HANDOFF.md)。
+前四阶段的限定核心流程均已通过验收并合入 `main`。下表列出玩家指南和各阶段验收记录。最新存档观察与已知问题见[当前事实](CURRENT.md)和[交接说明](HANDOFF.md)。
 
 |阶段|玩家步骤|验收范围与证据|
 |---|---|---|
 |一|[日常玩法](DAILY-LOOP.md)|[普通宠物主战、往返补给与重登保存](evidence/t1794-daily-loop/stage-acceptance.md)|
 |二|[主宠战斗](COMBAT-LOOP.md)|[主宠协同、技能成长与连续战斗](evidence/t1798-combat-loop/stage-acceptance.md)|
 |三|[成长与装备](GROWTH-LOOP.md)|[角色加点、装备、宠物获取与培养、两轮练级及存档核对](evidence/t1799-growth-loop/stage-acceptance.md)|
-|四 · 本地验收通过|[任务与探索](WORLD-LOOP.md)|[工会、女神任务、地图、快捷键、战斗恢复与存档](evidence/t1800-world-loop/stage-acceptance.md)|
+|四|[任务与探索](WORLD-LOOP.md)|[工会、女神任务、地图、快捷键、战斗恢复与存档](evidence/t1800-world-loop/stage-acceptance.md)|
 
 ## 第四阶段增量
 
