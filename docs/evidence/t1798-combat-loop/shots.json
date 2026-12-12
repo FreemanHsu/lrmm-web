@@ -1,0 +1,209 @@
+{
+  "fireE": {
+    "epoch": 1082,
+    "target": {
+      "key": "4:170",
+      "resource": 197,
+      "entry_generation": 5
+    },
+    "level": 1,
+    "raw_result": 1,
+    "damage": 23,
+    "started_ms": 2466695067.681541,
+    "stages": {
+      "before": {
+        "time": 2466695021.919916,
+        "cooldown": 2466645053.969708,
+        "ownerHP": 79,
+        "ownerMP": 15,
+        "targetHP": 52,
+        "targetCell": [
+          187,
+          139
+        ],
+        "ownerCell": [
+          184,
+          146
+        ]
+      },
+      "hit": {
+        "time": 2466695387.159458,
+        "cooldown": 2466700567.681541,
+        "ownerHP": 79,
+        "ownerMP": 0,
+        "targetHP": 29,
+        "targetCell": [
+          187,
+          139
+        ],
+        "ownerCell": [
+          184,
+          146
+        ]
+      },
+      "after": {
+        "time": 2466697717.15,
+        "cooldown": 2466700567.681541,
+        "ownerHP": 62,
+        "ownerMP": 1,
+        "targetHP": 29,
+        "targetCell": [
+          185,
+          143
+        ],
+        "ownerCell": [
+          184,
+          146
+        ]
+      }
+    }
+  },
+  "castB": {
+    "epoch": 1099,
+    "target": {
+      "key": "4:170",
+      "resource": 197,
+      "entry_generation": 6
+    },
+    "level": 1,
+    "raw_result": 1,
+    "damage": 23,
+    "started_ms": 2467282192.77025,
+    "stages": {
+      "before": {
+        "time": 2467282144.153208,
+        "cooldown": 2467171933.04175,
+        "ownerHP": 79,
+        "ownerMP": 15,
+        "targetHP": 29,
+        "targetCell": [
+          227,
+          118
+        ],
+        "ownerCell": [
+          223,
+          126
+        ]
+      },
+      "hit": {
+        "time": 2467282607.149,
+        "cooldown": 2467287692.77025,
+        "ownerHP": 79,
+        "ownerMP": 0,
+        "targetHP": 6,
+        "targetCell": [
+          227,
+          118
+        ],
+        "ownerCell": [
+          223,
+          126
+        ]
+      },
+      "after": {
+        "time": 2467285011.642208,
+        "cooldown": 2467287692.77025,
+        "ownerHP": 79,
+        "ownerMP": 1,
+        "targetHP": 0,
+        "targetCell": [
+          224,
+          121
+        ],
+        "ownerCell": [
+          223,
+          126
+        ]
+      },
+      "cd": {
+        "time": 2467288230.516208,
+        "cooldown": 2467287692.77025,
+        "ownerHP": 79,
+        "ownerMP": 2,
+        "targetHP": 0,
+        "targetCell": [
+          224,
+          121
+        ],
+        "ownerCell": [
+          223,
+          126
+        ]
+      }
+    }
+  },
+  "castE": {
+    "epoch": 1109,
+    "target": {
+      "key": "4:175",
+      "resource": 197,
+      "entry_generation": 7
+    },
+    "level": 1,
+    "raw_result": 1,
+    "damage": 23,
+    "started_ms": 2467517817.559291,
+    "stages": {
+      "before": {
+        "time": 2467517769.550416,
+        "cooldown": 2467444887.548,
+        "ownerHP": 79,
+        "ownerMP": 15,
+        "targetHP": 55,
+        "targetCell": [
+          183,
+          152
+        ],
+        "ownerCell": [
+          191,
+          154
+        ]
+      },
+      "hit": {
+        "time": 2467518232.418791,
+        "cooldown": 2467523317.559291,
+        "ownerHP": 79,
+        "ownerMP": 0,
+        "targetHP": 32,
+        "targetCell": [
+          183,
+          152
+        ],
+        "ownerCell": [
+          191,
+          154
+        ]
+      },
+      "after": {
+        "time": 2467520617.778375,
+        "cooldown": 2467523317.559291,
+        "ownerHP": 79,
+        "ownerMP": 1,
+        "targetHP": 0,
+        "targetCell": [
+          186,
+          153
+        ],
+        "ownerCell": [
+          191,
+          154
+        ]
+      },
+      "cd": {
+        "time": 2467523835.391041,
+        "cooldown": 2467523317.559291,
+        "ownerHP": 79,
+        "ownerMP": 2,
+        "targetHP": 0,
+        "targetCell": [
+          186,
+          153
+        ],
+        "ownerCell": [
+          191,
+          154
+        ]
+      }
+    }
+  }
+}
