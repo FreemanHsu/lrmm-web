@@ -46,7 +46,7 @@ function fixture(values = new Map()) {
   const monster = id => ({id, key:'4:' + id, kind:4, resource:197, entry_generation:id, hp:52, max_hp:52, status:0});
   const world = {
     player:{entity_id:22, hp:79, max_hp:79, status:0},
-    pets:{'0:0':{storage:0, slot:0, generation:9, variant:0, resource:208, hp:226, status:0}},
+    pets:{'0:0':{storage:0, slot:0, generation:9, variant:0, resource:208, hp:226, status:0, stats_current:true}},
     entities:{'4:1':monster(1), '4:2':monster(2)}, combat:{target:null, events:[]},
     inventory:{pocket:{}, equipment:{}}, drops:{}, pickup_pending:{}
   };
@@ -151,6 +151,16 @@ test('HUD keeps selection separate from orders, observed hits and authoritative 
   assert.deepEqual([read()[1].hp,read()[1].mp],[79,15]);
   f.event({type:'attack_stopped'});
   assert.equal(read()[1].state,'待命');
+  const pet=f.world.pets['0:0'];
+  pet.stats_current=false;
+  f.event({type:'vitals',actor_kind:0,index:10,value:80});
+  assert.equal(read()[1].state,'属性同步中');
+  assert.deepEqual([read()[1].hp,read()[1].maxHP,read()[1].mp,read()[1].maxMP],['?','?','?','?']);
+  assert.equal(read()[0].hp,79);
+  pet.status=1;
+  assert.equal(read()[1].state,'死亡');
+  pet.status=0;pet.stats_current=true;
+  assert.deepEqual([read()[1].hp,read()[1].mp],[80,15]);
   f.live.ready=false;
   assert.equal(read().length,0);
 });

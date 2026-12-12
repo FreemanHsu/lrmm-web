@@ -8,7 +8,7 @@ const u16=n=>Number.isInteger(n)&&n>=0&&n<=65535;
 const stat=n=>u16(n)?n:'?';
 const inactive=p=>p.variant===1||p.status===1;
 const petName=p=>p.name||window.gameplay?.name?.(p.resource)||'宠物 #'+p.resource;
-const vitals=p=>p.stats_current!==true?'HP / MP 待同步':
+const vitals=p=>p.storage===1&&inactive(p)?'核心待复活':p.stats_current!==true?'HP / MP 待同步':
  `HP ${stat(p.hp)}/${stat(p.max_hp)} · MP ${stat(p.stats?.[11])}/${stat(p.stats?.[13])}`;
 // B6 carries cumulative XP. B8 supplies thresholds independently, so a
 // transient out-of-range reading cannot establish a percentage or a level.
@@ -453,7 +453,7 @@ class PetUI {
    node.petRows=signature;
   };
   const sourceRows=[option('','请选择宠物')];
-  for(let slot=0;slot<20;slot++){const p=this.world?.pets?.[`1:${slot}`];if(!p)continue;const o=option(String(slot),`槽 ${slot} · ${p.name||'宠物 #'+p.resource} · Lv.${p.level??'?'} · HP ${p.hp}/${p.max_hp}`);o.disabled=!this.sourceSupported(p);sourceRows.push(o)}
+  for(let slot=0;slot<20;slot++){const p=this.world?.pets?.[`1:${slot}`];if(!p)continue;const o=option(String(slot),`槽 ${slot} · ${p.name||'宠物 #'+p.resource} · Lv.${p.level??'?'} · ${vitals(p)}`);o.disabled=!this.sourceSupported(p);sourceRows.push(o)}
   update(source,sourceRows);
   const targetRows=[option('','请选择空出战槽')];
   for(let slot=0;slot<3;slot++){const p=this.world?.pets?.[`0:${slot}`],o=option(String(slot),`出战槽 ${slot+1}${p?' · 已占用':' · 空'}`);o.disabled=!!p;targetRows.push(o)}
@@ -462,12 +462,12 @@ class PetUI {
   const reason=this.gate();source.disabled=target.disabled=!!reason;
   const recall=this.el('pet-recall-source'),keepRecall=recall.value;
   const recallRows=[option('','请选择出战宠物')];
-  for(let slot=0;slot<3;slot++){const p=this.world?.pets?.[`0:${slot}`];if(!p)continue;const o=option(String(slot),`出战槽 ${slot+1} · ${p.name||'宠物 #'+p.resource} · Lv.${p.level??'?'} · HP ${p.hp}/${p.max_hp} · 经验 ${p.experience??'?'} / ${p.next_experience??'?'}`);o.disabled=!this.recallSupported(p);recallRows.push(o)}
+  for(let slot=0;slot<3;slot++){const p=this.world?.pets?.[`0:${slot}`];if(!p)continue;const o=option(String(slot),`出战槽 ${slot+1} · ${p.name||'宠物 #'+p.resource} · Lv.${p.level??'?'} · ${vitals(p)} · 经验 ${p.experience??'?'} / ${p.next_experience??'?'}`);o.disabled=!this.recallSupported(p);recallRows.push(o)}
   update(recall,recallRows);
   recall.value=keepRecall;const pocket=this.firstPocket();recall.disabled=!!reason||pocket===null;
   const moveSource=this.el('pet-move-source'),moveTarget=this.el('pet-move-target'),keepMoveSource=moveSource.value,keepMoveTarget=moveTarget.value;
   const moveSourceRows=[option('','请选择源宠物')];
-  for(let slot=0;slot<20;slot++){const p=this.world?.pets?.[`1:${slot}`];if(!p)continue;const supported=this.moveSupported(p),o=option(String(slot),`槽 ${slot} · ${petName(p)} · HP ${p.hp}/${p.max_hp}${supported?'':' · 待完整记录'}`);o.disabled=!supported;moveSourceRows.push(o)}
+  for(let slot=0;slot<20;slot++){const p=this.world?.pets?.[`1:${slot}`];if(!p)continue;const supported=this.moveSupported(p),o=option(String(slot),`槽 ${slot} · ${petName(p)} · ${vitals(p)}${supported?'':' · 待完整记录'}`);o.disabled=!supported;moveSourceRows.push(o)}
   update(moveSource,moveSourceRows);
   moveSource.value=keepMoveSource;
   const selectedSource=this.world?.pets?.[`1:${moveSource.value}`];
@@ -494,5 +494,6 @@ class PetUI {
 }
 PetUI.POCKET_MIME=POCKET_MIME;
 PetUI.levelProgress=growth;
+PetUI.vitals=vitals;
 window.PetUI=PetUI;
 })();

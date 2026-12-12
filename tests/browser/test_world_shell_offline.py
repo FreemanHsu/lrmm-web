@@ -122,6 +122,32 @@ def check(page, results, baseline):
     if baseline:
         return
     assert page.locator('#battle-hud .party-card:visible').count() == 4
+    # Short 8F/conversion can retain old numbers. Hide them until a complete
+    # current projection arrives. This synthetic projection never sends a POST.
+    first_pet = page.locator('#battle-hud .party-card').nth(1)
+    before_hp = first_pet.locator('.hp').inner_text()
+    page.evaluate("""()=>{
+      const row=gameplay.world.pets['0:0'];
+      if(!row.stats_current)throw Error('Expected current synthetic pet stats');
+      row.stats_current=false;
+      gameplay.paint();battleHUD.paint();
+    }""")
+    assert first_pet.locator('.hp').inner_text() == 'HP 待同步'
+    assert first_pet.locator('.mp').inner_text() == 'MP 待同步'
+    assert '属性同步中' in first_pet.inner_text()
+    assert first_pet.locator('.hp').evaluate("el=>el.style.getPropertyValue('--fill')==='0%'")
+    page.evaluate("()=>{gameplay.world.pets['0:0'].stats_current=true;gameplay.paint();battleHUD.paint()}")
+    assert first_pet.locator('.hp').inner_text() == before_hp
+    page.locator('[data-panel-target="pets-panel"]').click()
+    core=page.locator('#pet-pocket-grid button[data-slot="3"]')
+    assert '待复活' in core.inner_text()
+    assert '核心待复活' in page.locator('#pet-summon-source option[value="3"]').text_content()
+    assert '核心待复活' in page.locator('#pet-move-source option[value="3"]').text_content()
+    core.click()
+    detail=page.locator('#pet-detail').inner_text()
+    assert '核心待复活' in detail and 'HP 5006' not in detail
+    page.locator('[data-panel-close="pets-panel"]').click()
+    results['pet_vitals']=['stale bars cleared','current bars restored','inactive core with stored HP']
     assert page.locator('[data-item-icon]').count() == 2
     assert page.locator('.party-portrait').count() == 3
     assert page.locator('[data-quickbar-slot]').count() == 10

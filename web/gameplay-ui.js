@@ -638,7 +638,10 @@ class GameplayUI {
   const drop=w?.drops[this.selectedDrop],coreReason=drop?.kind===1?this.coreBlocked():drop?.kind===0?this.ordinaryPickupBlocked():'';
   $('battle-stop').textContent=this.attackFlight?.stop?'正在停止…':this.attackFlight?'取消后续攻击':'停止攻击';$('battle-stop').disabled=!ready||!!this.attackUncertain||(actionBusy&&(!this.attackFlight||!!this.attackFlight.stop));$('drop-pickup').disabled=!ready||actionBusy||!drop||!!w?.pickup_pending[this.selectedDrop]||w?.inventory_operation?.status==='pending'||![0,1].includes(drop?.kind)||!!coreReason;
   const capacityNote=$('drop-capacity-note');if(capacityNote)capacityNote.textContent=ready&&Object.keys(w?.inventory?.pocket||{}).length>=80?'背包已满：请先回城出售或整理出空槽。普通拾取暂不尝试满包堆叠。':'';$('drop-pickup').title=coreReason;$('drop-cancel').disabled=!this.selectedDrop;$('drop-list').disabled=!ready||actionBusy;
-  $('actor-health').textContent=w?[`角色 ${w.player.hp}/${w.player.max_hp} · ${w.player.hp===0?'死亡':this.fighting.has(3)?'接近／攻击中':'待命'}`,...Object.values(w.pets).filter(p=>p.storage===0).map(p=>`宠物${p.slot+1} ${this.name(p.resource)} ${p.hp}/${p.max_hp} · ${p.hp===0?'死亡':this.fighting.has(p.slot)?'接近／攻击中':'跟随'}`)].join('　｜　'):'角色与宠物状态待同步；请查看连接提示。';
+  $('actor-health').textContent=w?[`角色 ${w.player.hp}/${w.player.max_hp} · ${w.player.hp===0?'死亡':this.fighting.has(3)?'接近／攻击中':'待命'}`,...Object.values(w.pets).filter(p=>p.storage===0).map(p=>{
+   const state=p.status===1||p.variant===1||p.stats_current===true&&p.hp===0?'死亡':this.fighting.has(p.slot)?'接近／攻击中':'跟随';
+   return `宠物${p.slot+1} ${this.name(p.resource)} ${window.PetUI?.vitals?.(p)||'属性待同步'} · ${state}`;
+  })].join('　｜　'):'角色与宠物状态待同步；请查看连接提示。';
   $('combat-log').textContent=this.log.join('\n')||'普通攻击结果将在这里显示';
   const inventoryBusy=actionBusy||this.statItemBusy||(!w?.inventory_operation?.prior_session&&['pending','unknown','conflict','unconfirmed'].includes(w?.inventory_operation?.status));
   this.paintConsumableDelay($('inventory-use-hp'),this.consumableSelection(true),ready,inventoryBusy);
@@ -670,7 +673,9 @@ class GameplayUI {
   for(let slot=0;w&&slot<20;slot++){
    const key=`1:${slot}`,pet=w?.pets?.[key],node=document.createElement(pet?'button':'div');node.className='bag-slot';node.dataset.slot=slot;
    const num=document.createElement('small');num.textContent=`槽 ${slot}`;node.append(num);
-   const label=document.createElement('span');label.textContent=pet?`${pet.name||this.name(pet.resource)} · ${this.name(pet.resource)}`:'空槽';node.title=label.textContent;node.append(label);
+   const label=document.createElement('span');
+   label.textContent=pet?[pet.name,this.name(pet.resource),pet.variant===1?'待复活':''].filter(Boolean).join(' · '):'空槽';
+   node.title=label.textContent;node.append(label);
    if(pet){
     node.type='button';node.onclick=()=>{if(this.world===w&&w.pets[key]?.generation===pet.generation&&w.pets[key]?.resource===pet.resource){this.selectedPet=key;this.petDetail()}};
     const selection=this.coreIcons?.select(pet.resource,pet.variant,'pocket',pet.record91??0),canvas=document.createElement('canvas');
@@ -688,7 +693,9 @@ class GameplayUI {
   const node=document.getElementById('pet-detail');if(!node)return;
   const pet=this.world?.pets[this.selectedPet];node.replaceChildren();this.petIconNodes=this.petIconNodes.filter(n=>n.selection.usage!=='portrait');
   if(!pet){node.textContent='点击口袋中的核心查看。';return}
-  const title=document.createElement('p');title.textContent=`${pet.name||this.name(pet.resource)} · ${this.name(pet.resource)} · Lv.${pet.level??'?'} · HP ${pet.hp}/${pet.max_hp}`;node.append(title);
+  const title=document.createElement('p');
+  title.textContent=[pet.name,this.name(pet.resource),'Lv.'+(pet.level??'?'),window.PetUI?.vitals?.(pet)||'属性待同步'].filter(Boolean).join(' · ');
+  node.append(title);
   const growth=document.createElement('p');growth.textContent=`累计经验：${pet.experience??'待同步'} · 本级基线：${pet.base_experience??'待同步'} · 下级阈值：${pet.next_experience??'待同步'}`;node.append(growth);
   const selection=this.coreIcons?.select(pet.resource,pet.variant,'portrait',pet.record91??0),canvas=document.createElement('canvas');
   const result=selection&&this.coreIcons.render(selection,canvas);

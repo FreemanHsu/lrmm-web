@@ -14,12 +14,17 @@ function project(game,selection){
   const local=slot?game.v.sim?.pets?.find(x=>x.serverSlot===slot&&x.generation===a.generation):game.v.sim?.player;
   const moving=local?local.route?.length||local.segment:motion?.cell?.some((n,i)=>n!==motion.target?.[i])&&Array.isArray(motion.target);
   const ordered=game.fighting.has(actor);
-  const state=a.hp===0||a.status===1?'死亡':
+  // Conversion and equipment updates can retain a previous set of stats.
+  // Only a complete current projection can supply the pet's new bars.
+  const current=owner||a.stats_current===true;
+  const state=a.status===1||a.variant===1||current&&a.hp===0?'死亡':
+   !current?'属性同步中':
    game.attackFlight?.actor===actor?'发送中':
    ordered?(game.observedActors.has(actor)?'已出手':moving?'接近中':'已下令'):
    moving?'移动中':w.combat.target&&!game.fighting.size?'参战待核':'待命';
   return {slot,chosen,ordered,state,name:owner?a.name:(a.name||game.name(a.resource)),level:value(a.level),
-   hp:value(a.hp),maxHP:value(a.max_hp),mp:value(a.stats?.[11]),maxMP:value(a.stats?.[13])};
+   hp:value(current&&a.hp),maxHP:value(current&&a.max_hp),
+   mp:value(current&&a.stats?.[11]),maxMP:value(current&&a.stats?.[13])};
  });
 }
 function positionGate(game){
@@ -93,7 +98,7 @@ function mount(game){
    '主人已超过 8 秒未见命中。可先停攻，核对目标后手动靠近。':'');
  }
  function meter(node,label,n,max){
-  set(node,label+' '+n+' / '+max);
+  set(node,label+(n==='?'||max==='?'?' 待同步':' '+n+' / '+max));
   const width=n!=='?'&&max>0?Math.min(100,100*n/max)+'%':'0%';
   if(node.style.getPropertyValue('--fill')!==width)node.style.setProperty('--fill',width);
  }
