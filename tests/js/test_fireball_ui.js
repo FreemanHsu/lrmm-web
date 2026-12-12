@@ -22,6 +22,29 @@ test('distinguishes an unsettled owner from a moving target without sending',()=
  owner.target=owner.cell;x.ui.world.entities['4:17'].target=[104,101];
  assert.match(x.ui.gate(),/目标静止位置/);assert.equal(x.ui.select(),false);assert.equal(x.calls.length,0);
 });
+test('adjacent target steps require both endpoints and bind the motion revision through confirmation',async()=>{
+ const x=setup(),m=x.ui.selected();m.motion_revision=4;m.cell=[108,100];m.target=[109,100];
+ assert.equal(x.ui.select(),false);
+ m.target=[106,100];assert.equal(x.ui.select(),false);
+ m.target=[107,100];assert.equal(x.ui.select(),true);
+ m.motion_revision++;await x.ui.confirm();assert.equal(x.calls.length,0);assert.equal(x.ui.preview,null);
+ assert.equal(x.ui.select(),true);const p=x.ui.confirm(),r=x.calls[0];
+ assert.equal(r.body.expected.target_motion_revision,5);r.resolve({});await p;
+});
+test('only a bound owner segment against a still monster may use the host range proof',async()=>{
+ const x=setup(),o=x.live.motion.get(0),m=x.ui.selected();
+ o.target=[102,100];o.motion_revision=5;m.motion_revision=2;
+ x.ui.world.owner_motion_eligibility={generation:3};
+ assert.equal(x.ui.select(),false);
+ x.view.ownerMotionEnvelope=()=>({bound:2});
+ assert.equal(x.ui.select(),true);
+ x.ui.world.owner_motion_eligibility.generation++;await x.ui.confirm();assert.equal(x.calls.length,0);
+ m.target=[102,100];assert.equal(x.ui.select(),false);
+ m.target=m.cell;assert.equal(x.ui.select(),true);
+ const p=x.ui.confirm(),r=x.calls[0];
+ assert.equal(r.body.expected.move_generation,4);assert.equal(r.body.expected.target_motion_revision,2);
+ r.resolve({});await p;
+});
 test('level 1 restored cooldown uses bridge time, stale events never unlock; zero MP rejects',async()=>{
  const s=state();s.world.skills.find(r=>r.skill===8).level=1;
  Object.assign(s.fireball_capability,{level:1,mp_cost:15,cooldown_ms:5500});

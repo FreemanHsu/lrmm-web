@@ -1,0 +1,249 @@
+"""Run directly with the project Python. Intercept every request in memory.
+No listener, game connection, configuration or account. The T716 fixture only
+supplies historical world structure. Names, target, quickslots and chat are synthetic.
+"""
+import argparse
+import hashlib
+import json
+from playwright.sync_api import sync_playwright
+from offline_page import GUARD, ROOT, CHROME, request_kind, static_files
+
+ORIGIN = 'http://127.0.0.1:0'
+OUT = ROOT / 'var/world-loop/ui'
+VIEWPORTS = ((1280, 720), (1366, 768), (1440, 900), (1920, 1080))
+
+
+def seed(page):
+    fixture = ROOT / 'docs/evidence/t716-pet-heal-actual02/report.json'
+    state = next(row['state'] for row in json.loads(fixture.read_text())['steps'] if row['step'] == 'recovered')
+    state = {k: state[k] for k in ('world', 'map', 'latest', 'epoch', 'phase', 'ready', 'bridge_ms', 'delay_ms')}
+    state.update(last_event_id=0, metrics=[], synthetic=True, offline=True,
+                 chat=dict(epoch=state['epoch'], active=True, messages=[], request_count=0, request_limit=256, message_limit=128))
+    world = state['world']
+    world['player']['name'] = '离线测试'
+    for pet in world['pets'].values():
+        pet['name'] = ''
+    world.update(entities={}, drops={}, inventory_operation=None, skill_operation=None, combat={'target': None, 'events': []})
+    page.evaluate("""async s=>{
+      const w=s.world, c=s.latest[0].cell, live=worldPreview.live;
+      live.post=live.get=()=>{__offlineForbidden.push('API');throw Error('Local interactions only')};
+      w.clock.received_ms=performance.now();
+      for(const m of s.latest)m.received_ms=performance.now();
+      w.entities['4:23']={key:'4:23',kind:4,id:23,resource:197,level:19,entry_generation:900001,
+        cell:[c[0]+2,c[1]],hp:90,max_hp:120,status:0,direction:0,budget:0,received_ms:performance.now()};
+      w.consumable_capabilities={profiles:[3704,3705].map((item,i)=>({item,target:3,quantity:1,stat:i?'mp':'hp'}))};
+      for(const [slot,item] of [[0,3704],[1,3705]])w.inventory.pocket[slot]={slot,item,count:3,option:0,option_level:0,duration:0,synergy:0,synergy_level:0};
+      s.fireball_capability={skill:8,level:5,target:'monster',mp_cost:65,max_distance:8,cooldown_ms:3500};
+      await live.sync(s,live.generation);worldPreview.setPaused(true);
+      gameplay.selected='4:23';gameplay.paint();worldPreview.render();quickbarIntegration.paint();
+      document.getElementById('network-status').textContent='离线合成场景 · 无游戏连接';
+    }""", state)
+    for i, source in enumerate(('item:3704:0', 'item:3705:0', 'skill:8:0')):
+        page.locator('#quickbar-source').select_option(source)
+        page.locator('#quickbar-target').select_option(str(i))
+        page.locator('#quickbar-bind').click()
+    page.locator('#quickbar-bind').blur()
+    page.wait_for_load_state('networkidle')
+
+
+def check(page, results, baseline):
+    seed(page)
+    for width, height in VIEWPORTS:
+        page.set_viewport_size(dict(width=width, height=height))
+        page.screenshot(path=OUT / f'{"before" if baseline else "after"}-{width}x{height}.png')
+        row = page.evaluate("""()=>{
+          const rect=id=>document.getElementById(id).getBoundingClientRect().toJSON();
+          return {width:innerWidth,height:innerHeight,scrollHeight:document.documentElement.scrollHeight,
+            scrollWidth:document.documentElement.scrollWidth,map:rect('world'),bar:rect('quickbar')};
+        }""")
+        results['screens'].append(row)
+        if baseline:
+            continue
+        assert row['scrollHeight'] == height and row['scrollWidth'] == width, row
+        assert row['map']['height'] >= 460 and abs(row['map']['width']/row['map']['height']-1280/820) < .001, row
+        assert row['bar']['bottom'] <= height
+        # Include clipping by scroll ancestors and stacking, not just CSS visibility.
+        assert_reachable(page)
+    if baseline:
+        return
+    assert page.locator('#battle-hud .party-card:visible').count() == 4
+    assert page.locator('[data-item-icon]').count() == 2
+    assert page.locator('.party-portrait').count() == 3
+    assert page.locator('[data-quickbar-slot]').count() == 10
+    assert page.evaluate('()=>{const ids=[...document.querySelectorAll("[id]")].map(n=>n.id);return new Set(ids).size===ids.length}')
+    page.locator('#quickbar-flip').focus()
+    page.keyboard.press('Tab')
+    assert page.locator('[data-item-icon]').count() == 0
+    page.keyboard.press('Tab')
+    assert page.locator('[data-item-icon]').count() == 2
+    assert page.locator('#target-health').evaluate("el=>el.style.getPropertyValue('--target-hp')==='75%'")
+    page.set_viewport_size(dict(width=1280,height=720))
+    page.keyboard.press('u')
+    page.screenshot(path=OUT/'bag.png')
+    page.locator('#bag-panel .window-title select').select_option('equipment-panel')
+    assert page.locator('#bag-panel').evaluate('p=>p.scrollTop>0&&scrollY===0')
+    page.screenshot(path=OUT/'bag-gear.png')
+    page.keyboard.press('y')
+    assert page.locator('#role-panel[data-front]').count()
+    page.locator('[data-panel-target="bag-panel"]').click()
+    assert page.locator('#bag-panel[data-front]').count()
+    page.keyboard.press('Escape')
+    assert page.locator('#bag-panel').is_hidden()
+    assert page.locator('#role-panel[data-front]').count()
+    page.keyboard.press('Escape')
+    assert page.locator('#role-panel').is_hidden()
+    assert page.evaluate('document.activeElement.dataset.panelTarget==="role-panel"')
+    page.keyboard.press('t')
+    page.keyboard.press('m')
+    page.keyboard.press('i')
+    page.keyboard.press('u')
+    assert page.locator('#world-map-panel:modal').count()
+    assert page.locator('#skills-panel').is_hidden() and page.locator('#bag-panel').is_hidden()
+    page.keyboard.press('Escape')
+    assert page.locator('#world-map-panel').is_hidden() and page.locator('#pets-panel').is_visible()
+    page.keyboard.press('Escape')
+    page.keyboard.press('i')
+    page.locator('#skills-panel .window-title select').select_option(label='火球术')
+    assert page.locator('#fireball-select').evaluate('el=>{const b=el.getBoundingClientRect();return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))}')
+    page.locator('#skills-panel .window-title select').select_option('skills-list')
+    assert page.locator('#skills-panel').evaluate('p=>p.scrollTop>0&&scrollY===0')
+    page.keyboard.press('Escape')
+    assert page.locator('#skills-panel').is_hidden()
+    page.locator('[data-panel-target="chat-panel"]').click()
+    page.locator('#chat-text').press_sequentially('itmyu')
+    assert page.locator('#chat-text').input_value()=='itmyu'
+    assert page.locator('#play-windows>.play-panel:visible').count()==1
+    page.locator('[data-panel-close="chat-panel"]').click()
+    page.locator('[data-panel-target="chat-panel"]').click()
+    assert page.locator('#chat-text').input_value()=='itmyu'
+    page.keyboard.press('Escape')
+    page.locator('#debug-tools>summary').click()
+    assert page.locator('#movement-budget').is_visible()
+    page.keyboard.press('Escape')
+    assert page.locator('#movement-budget').is_hidden()
+    page.locator('#minimap-toggle').click()
+    page.evaluate('worldPreview.render()')
+    page.screenshot(path=OUT/'minimap.png')
+    assert_reachable(page)
+    page.keyboard.press('Escape')
+    for button in page.locator('#play-tools button:not(#world-map-toggle)').all():
+        panel_id=button.get_attribute('aria-controls')
+        button.click()
+        panel=page.locator('#'+panel_id)
+        assert panel.is_visible() and button.get_attribute('aria-expanded')=='true',panel_id
+        assert_reachable(page)
+        assert panel.evaluate('el=>el.scrollWidth<=el.clientWidth+1'),panel_id
+        if panel_id=='npc-panel':
+            page.screenshot(path=OUT/'npc.png')
+        panel.locator('.panel-fold').click()
+        assert panel.is_hidden(),panel_id
+    page.set_viewport_size(dict(width=1440,height=900))
+    page.keyboard.press('y')
+    role=page.locator('#role-panel')
+    title=role.locator('.window-title').bounding_box()
+    page.mouse.move(title['x']+25,title['y']+13)
+    page.mouse.down()
+    page.mouse.move(1439,899,steps=8)
+    page.mouse.up()
+    page.screenshot(path=OUT/'role-drag.png')
+    assert role.evaluate("""el=>{
+        const pane=el.getBoundingClientRect(), area=el.parentElement.getBoundingClientRect();
+        return Math.abs(pane.right-area.right)<1&&Math.abs(pane.bottom-area.bottom)<1;
+    }""")
+    page.set_viewport_size(dict(width=1280,height=720))
+    page.wait_for_function("""()=>{
+        const pane=document.querySelector('#role-panel').getBoundingClientRect(),area=document.querySelector('#play-area').getBoundingClientRect();
+        return pane.right<=area.right+1&&pane.bottom<=area.bottom+1;
+    }""")
+    page.keyboard.press('Escape')
+    assert_reachable(page)
+    page.locator('[data-panel-target="shop-panel"]').click()
+    page.evaluate("""()=>{
+      document.querySelector('#shop-purchase-status').textContent='正在等待服务器确认';
+      document.querySelector('#shop-catalog').hidden=false;
+    }""")
+    page.keyboard.press('Escape')
+    page.locator('[data-panel-target="shop-panel"]').click()
+    assert page.locator('#shop-purchase-status').inner_text()=='正在等待服务器确认'
+    assert not page.locator('#shop-catalog').evaluate('el=>el.hidden')
+    page.keyboard.press('Escape')
+    # A long recovery notice or previous result cannot push the hotkeys out.
+    page.evaluate('''()=>{
+      for(const id of ['network-status','battle-status','quickbar-status','combat-log','status'])
+        document.getElementById(id).textContent='离线回归：请等待服务器确认，勿重发。'.repeat(24);
+    }''')
+    assert_reachable(page)
+    assert page.evaluate('document.documentElement.scrollHeight===innerHeight && window.scrollY===0')
+    page.set_viewport_size(dict(width=390,height=844))
+    page.keyboard.press('u')
+    page.locator('#bag-panel .window-title select').select_option('top')
+    page.screenshot(path=OUT/'narrow-bag.png')
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.locator('[data-panel-close="bag-panel"]').click()
+    results['checks']=['4 desktop sizes','4 party members','10 F slots','target HP','original item sprites',
+        'panel stacking and scrolling','M modal isolation','Esc and focus','retained chat draft',
+        'pending shop status','diagnostics','minimap','resize after dragging','390px narrow window',
+        'long recovery notices','Tab rotates original item sprites','pet portraits','skill jumps','unique IDs']
+
+
+def assert_reachable(page):
+    covered=page.evaluate("""()=>{
+      const selectors=['#battle-hud .party-card:not([hidden])','#battle-stop','#battle-attack','#target-health',
+        '#battle-fireball','#drop-pickup','[data-quickbar-slot]','#quickbar-bind','#quickbar-clear','#quickbar-flip',
+        '#play-tools button','#character-login','#live-disconnect'];
+      return [...document.querySelectorAll(selectors.join(','))].filter(node=>{
+        const b=node.getBoundingClientRect();
+        return !node.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+      }).map(node=>node.id||node.textContent);
+    }""")
+    assert not covered, covered
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--baseline', action='store_true', help='Capture original geometry only')
+    args = parser.parse_args()
+    OUT.mkdir(parents=True, exist_ok=True)
+    results = {'baseline':args.baseline, 'synthetic':True, 'actual_server':False, 'screens':[], 'errors':[], 'blocked':[]}
+    allowed = {'/' + str(path.relative_to(ROOT / 'web')):path for path in static_files()}
+    sources = [ROOT / 'web' / name for name in ('index.html', 'battle-hud.css', 'play-shell.js', 'play-shell.css')]
+    sources.append(ROOT / 'tests/browser/test_world_shell_offline.py')
+    results['source_sha256'] = {
+        str(path.relative_to(ROOT)):hashlib.sha256(path.read_bytes()).hexdigest() for path in sources
+    }
+
+    def route(request):
+        req = request.request
+        if request_kind(req.method, req.url, ORIGIN, allowed) == 'static':
+            request.fulfill(path=allowed[req.url[len(ORIGIN):]])
+        else:
+            results['blocked'].append(req.resource_type)
+            request.abort()
+
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=CHROME, headless=True,
+                args=['--disable-background-networking', '--disable-component-update', '--no-first-run'])
+            results['chrome'] = browser.version
+            context = browser.new_context(service_workers='block', viewport=dict(width=1280, height=720))
+            context.route('**/*', route)
+            context.route_web_socket('**/*', lambda ws:(results['blocked'].append('ws'), ws.close()))
+            context.add_init_script(GUARD)
+            page = context.new_page()
+            page.set_default_timeout(7000)
+            page.on('pageerror', lambda error:results['errors'].append(str(error)))
+            page.goto(ORIGIN + '/index.html', wait_until='networkidle')
+            page.wait_for_function('!!window.worldPreview && !!window.gameplay')
+            check(page, results, args.baseline)
+            results['forbidden'] = page.evaluate('__offlineForbidden')
+            assert not results['errors'] and not results['blocked'] and not results['forbidden'], results
+            browser.close()
+            results['passed'] = True
+    finally:
+        report = OUT / ('before.json' if args.baseline else 'after.json')
+        report.write_text(json.dumps(results, ensure_ascii=False, indent=2)+'\n')
+        print(report)
+
+
+if __name__ == '__main__':
+    main()

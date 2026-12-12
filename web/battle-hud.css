@@ -1,5 +1,5 @@
 #battle-hud{display:grid;gap:5px;align-content:start;font:13px/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.party-card{padding:5px 8px;background:#193136;border:1px solid #405e60;border-radius:8px;min-width:0}
+.party-card{position:relative;padding:5px 8px;background:#193136;border:1px solid #405e60;border-radius:8px;min-width:0}
 .party-card.selected{border-color:#ebc277;background:#233c3d;box-shadow:inset 3px 0 #ebc277}
 .party-line,.party-cast{display:flex;align-items:center;justify-content:space-between;gap:4px}
 .party-line strong{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
@@ -17,3 +17,20 @@
 .party-warning:empty{display:none}
 .party-warning{padding:5px 8px;color:#ffe3c5;background:#642e24;border-left:3px solid #ff946b;line-height:1.5}
 .party-position{padding:4px 8px;font-size:12px}
+/* Raised brass edge for selected members and original bag art in F slots. */
+.party-card{background:linear-gradient(105deg,#253f45,#172e35);border-radius:6px}
+.party-card.selected{background:linear-gradient(105deg,#35494a,#1c3439)}
+.party-bar{border-radius:5px;box-shadow:inset 0 1px 0 #ffffff24,inset 0 -1px 0 #0003}
+.party-bar.hp{--bar:#288563}
+.party-bar.mp{--bar:#386fba}
+#target-health:not(:empty){border-left:3px solid #deae71;padding:4px 7px 6px;border-radius:3px}
+#quickbar button.quickbar-slot[data-item-icon]::before{
+ content:"";float:left;margin:0 -7px 0 -5px;width:40px;height:40px;
+ background:url(gameplay/items.png) var(--item-pos);image-rendering:pixelated;transform:scale(.75);mix-blend-mode:screen
+}
+
+#battle-hud .party-portrait{position:absolute;bottom:5px;left:7px;width:32px;height:32px;object-fit:contain;image-rendering:pixelated;pointer-events:none;}
+.party-portrait~.party-bar{margin-left:35px}
+.party-line strong{min-width:0}
+.party-line span{flex:none}
+#target-health{background:linear-gradient(#d78954,#d78954) left bottom / var(--target-hp,0%) 3px no-repeat #14262e}

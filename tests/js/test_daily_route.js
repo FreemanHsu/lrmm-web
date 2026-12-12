@@ -37,7 +37,73 @@ for(const [map,destination,start,to] of [
  assert(Math.max(Math.abs(start.x-p.goal.x),Math.abs(start.y-p.goal.y))<=8,'bounded next segment');
  assert(p.remaining<p.previousRemaining-1e-6,'actual native target must strictly decrease fresh gate cost');
 }
-assert.equal(D.edge('999','057'),null);assert.equal(D.edge('023','003'),null);assert.equal(D.edge('057','057'),null);
+assert.equal(D.edge('999','057'),null);assert.equal(D.edge('023','003').to,'006');assert.equal(D.edge('057','057'),null);
+// The selected 20 directed rows from original s_gate.MYD. The alternate
+// 023/103 wetland entrance and NPC-only travel are deliberately absent.
+const gates=[
+ ['057',101,'003',103],['003',102,'006',103],['006',101,'023',104],
+ ['003',101,'017',102],['017',101,'059',102],['059',101,'023',101],['023',102,'014',103],
+ ['111',152,'112',101],['111',151,'113',151],['113',152,'114',101]
+];
+for(const [a,attr,b,layer] of gates)for(const [from,code,to,label] of [[a,attr,b,layer],[b,layer,a,attr]]){
+ const edge=D.edge(from,to),map=dataFor(from),metadata=Buffer.from(map.metadata_b64,'base64');
+ assert.equal(edge.to,to);assert.equal(edge.attr,code);assert.equal(edge.arrivalLayer,label);
+ const cells=[];
+ for(let i=0;i<65536;i++)if(metadata.readUInt16LE(i*2)===code)cells.push([i>>8,i%256]);
+ const box=points=>[0,1].flatMap(i=>[Math.min(...points.map(p=>p[i])),Math.max(...points.map(p=>p[i]))]);
+ assert.deepEqual(edge.bounds,box(cells));
+ const regions=dataFor(to).region_metadata.ordered_regions.filter(r=>r.label===label);
+ assert.deepEqual(edge.arrival,box(regions.flatMap(r=>[[r.xmin,r.ymin],[r.xmax,r.ymax]])));
+ assert(D.markers(from).some(m=>m.to===to));
+}
+for(const [map,destination,expected] of [
+ ['057','tree',['057','003','017']],['057','migrita-shop',['057','003','017','059']],
+ ['057','wetland',['057','003','006','023','014']],['014','guild',['014','023','006','003','057']],
+ ['059','guild',['059','017','003','057']],['112','114',['112','111','113','114']],
+ ['114','bumai-shop',['114','113','111']],['057','111',[]],['114','057',[]],['130','guild',[]],
+ ['057','forest-guide',[]],['003','toString',[]],['003',17,[]]
+])assert.deepEqual(D.itinerary(map,destination),expected);
+assert.equal(D.edge('057','111'),null);assert.equal(D.edge('111','057'),null);
+assert.equal(D.edge('023','014').attr,102);
+assert.equal(D.edge('014','023').attr,103);
+
+// Static source excerpts from s_npc.MYD. Offsets 6990 (250), 7038 (251),
+// 2718 (58, server type 2, N0058.sct), 3122 (66) and 9446 (300).
+// Retain an occupied NPC footprint and the previous segment's reported C.
+// Crossing a gate ends a case: no synthesized cross-map arrival or dispatch.
+const walks=[
+ ['057','guild',174,85,70,151],['017','tree',37,136,125,87],
+ ['059','migrita-shop',73,229,212,101],['111','bumai-shop',128,110,175,120],
+ ['113','forest-guide',121,226,63,41],['014','wetland',151,221,133,198],
+ ['003','017',24,183],['017','003',195,30],['017','059',37,136],['059','017',29,65],
+ ['059','023',73,229],['023','059',162,39],['023','014',30,172],['014','023',133,198],
+ ['111','112',165,28],['112','111',27,178],['111','113',204,122],['113','111',221,63],
+ ['113','114',121,226],['114','113',31,200]
+];
+for(const [map,destination,x,y,ax,ay] of walks){
+ const f=frame(map,{x,y}),edge=D.edge(map,destination),owner=f.sim.player,m=f.live.motion.get(0);
+ m.position_valid=true;
+ if(ax)assert.deepEqual(edge.anchor,{x:ax,y:ay});
+ if(edge.kind==='supply')for(let u=ax-1;u<=ax+1;u++)for(let v=ay-1;v<=ay+1;v++){
+  f.nav.flags[u*256+v]=f.collision.flags[u*256+v]=7;
+ }
+ for(let i=0;i<=64;i++){
+  const from={...owner.cell},p=D.plan(f,edge);
+  if(p.status!=='ok'){
+   assert.equal(p.status,edge.kind==='supply'?'at-service':edge.kind==='practice'?'at-practice':'at-exit',
+    `${map} to ${destination} after ${i} steps at ${from.x},${from.y}: ${p.reason}`);
+   assert.equal(D.arrived(f,edge),!!edge.kind);
+   if(edge.kind==='supply')assert(p.requiresFreshService);
+   break;
+  }
+  assert(i<64);assert(p.remaining<p.previousRemaining-1e-6);
+  const next=actual(f,p);assert(D.valid(f,p,next));
+  f.sim.plan(owner,p.goal);
+  for(let tick=0;tick<1000&&N.partyMoveProgress(next,[owner])==='moving';tick++)f.sim.move(owner);
+  assert.equal(N.partyMoveProgress(next,[owner]),'reached');
+  m.cell=[from.x,from.y];m.target=[p.goal.x,p.goal.y];owner.motionRevision=++m.motion_revision;
+ }
+}
 const e=D.edge('023','057'),fresh=()=>frame('023',{x:40,y:173},{open:true,pet:true});
 for(const [name,mutate] of [
  ['epoch',f=>f.live.epoch++],['generation',f=>f.live.generation++],['entry',f=>f.collision.projection.entry_generation++],
@@ -225,4 +291,4 @@ assert.equal(D.edge('003','supply'),null);assert.equal(D.edge('057','unknown-ser
  assert.equal(D.plan(f,supply).status,'no-route','occupied service area cannot be treated as arrived');
  assert.equal(D.plan(serviceFrame(),{...supply,radius:16}).status,'unavailable','caller cannot widen the service area');
 }
-console.log(JSON.stringify({suite:'daily-route',scope:'offline synthetic actors over actual generated map resources',sixEdges:measured,driftCases:20,entryRejectCases:15,frozenEntry,supply:'planning/arrival/envelope/obstacle/exit-mask/fresh-guard passed',result:'passed'},null,2));
+console.log(JSON.stringify({suite:'daily-route',scope:'offline synthetic actors over actual generated map resources',sixEdges:measured,gates:gates.length*2,additionalWalks:walks.length,driftCases:20,entryRejectCases:15,frozenEntry,supply:'planning/arrival/envelope/obstacle/exit-mask/fresh-guard passed',result:'passed'},null,2));

@@ -1,79 +1,252 @@
-/* Local presentation only. Original UI modules own all selections and requests. */
+/* Presentation only. Each feature keeps its own previews, locks and requests. */
 (function(){
  'use strict';
  const $=id=>document.getElementById(id);
- const buttons=new Map();
- function show(id,visible,focus=false){
+ const buttons=new Map(),stack=[];
+ const layer=$('play-windows'),skills=$('skills-panel'),worldMap=$('world-map-panel');
+ const desktop=()=>window.matchMedia?.('(min-width:981px) and (min-height:620px)').matches;
+ const editable=el=>el?.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(el?.tagName);
+ let noticeTimer;
+ function notice(closed){
+  const node=$('panel-notice');
+  node.textContent=closed?'面板已收起，已发送的操作没有撤销。可重新打开查看服务器结果。':'';
+  window.clearTimeout?.(noticeTimer);
+  if(closed)noticeTimer=window.setTimeout?.(()=>{node.textContent=''},4000);
+ }
+ function restack(panel,visible){
+  if(panel===worldMap||visible&&stack.at(-1)===panel)return;
+  const i=stack.indexOf(panel);
+  if(i!==-1)stack.splice(i,1);
+  if(visible)stack.push(panel);
+  for(const [id,button] of buttons){
+   const p=$(id),front=stack.at(-1)===p;
+   p.toggleAttribute?.('data-front',front);
+   button.toggleAttribute?.('data-front',front);
+   if(p.style)p.style.zIndex=String(stack.indexOf(p)+1);
+  }
+ }
+ function focusPanel(panel){
+  restack(panel,true);
+  if(panel!==worldMap&&panel.offsetParent)place(panel);
+  panel.focus({preventScroll:true});
+ }
+ function show(id,visible){
   const panel=$(id),button=buttons.get(id);
   if(!panel||!button)return;
   panel.hidden=!visible;
-  if(id==='world-map-panel'){
+  if(panel===worldMap){
    if(visible&&!panel.open){panel.showModal();document.dispatchEvent(new Event('world-map-open'));}
    else if(!visible&&panel.open)panel.close();
   }
-  if(id==='bag-panel'){if(visible)window.inventoryDragUI?.paint();else{window.inventoryDragUI?.close();window.petStatItemUI?.close();window.dyeItemUI?.cancel();window.returnScrollUI?.cancel();window.equipmentEnchantUI?.close()}}
+  if(id==='bag-panel'){
+   if(visible)window.inventoryDragUI?.paint();
+   else{window.inventoryDragUI?.close();window.petStatItemUI?.close();window.dyeItemUI?.cancel();window.returnScrollUI?.cancel();window.equipmentEnchantUI?.close()}
+  }
   if(id==='pets-panel'){if(visible)window.petUI?.paintPocketDrag();else window.petUI?.closePocketDrag()}
   button.setAttribute('aria-expanded',String(visible));
-  if(focus){
-   const target=visible?panel:button;
-   target.focus({preventScroll:true});
-   target.scrollIntoView({block:'nearest'});
-  }
+  if(visible)focusPanel(panel);
+  else{restack(panel,false);button.focus({preventScroll:true})}
+  notice(!visible);
+ }
+ function toggle(id){
+  const panel=$(id);
+  if(!panel.hidden&&panel!==worldMap&&stack.at(-1)!==panel)focusPanel(panel);
+  else show(id,panel.hidden);
  }
  for(const button of document.querySelectorAll('[data-panel-target]')){
-  const id=button.dataset.panelTarget;buttons.set(id,button);
-  button.addEventListener('click',()=>{
-   const visible=$(id).hidden;show(id,visible,true);
-   $('panel-notice').textContent=visible?'':'面板已收起；已发送的操作没有撤销。请重新打开相应面板查看服务器结果。';
-  });
+  const id=button.dataset.panelTarget;
+  buttons.set(id,button);
+  button.addEventListener('click',()=>toggle(id));
  }
  for(const button of document.querySelectorAll('[data-panel-close]')){
-  button.addEventListener('click',()=>{
-   show(button.dataset.panelClose,false,true);
-   $('panel-notice').textContent='面板已收起；已发送的操作没有撤销。请重新打开相应面板查看服务器结果。';
-  });
+  button.addEventListener('click',()=>show(button.dataset.panelClose,false));
  }
- // Original help shortcuts; only visibility changes, never an operation or request.
+ // SkillPanel owns both its I shortcut and the cancellation lifecycle.
+ buttons.set(skills.id,$('skills-toggle'));
+ $('skills-fold').addEventListener('click',()=>$('skills-toggle').click());
+ let skillsHidden=skills.hidden;
+ new MutationObserver(()=>{
+  const next=skills.hidden;
+  if(!skillsHidden&&next){
+   window.petTargetUI?.cancel();window.petPositiveUI?.cancel();
+   restack(skills,false);$('skills-toggle').focus({preventScroll:true});notice(true);
+  }
+  if(skillsHidden&&!next){focusPanel(skills);notice(false)}
+  skillsHidden=next;
+ }).observe(skills,{attributes:true,attributeFilter:['hidden']});
+
+ // Original help shortcuts. Keep background keyboard commands out of the
+ // native map modal without intercepting its Tab, Escape or button activation.
  const panelKeys=new Map([['y','role-panel'],['u','bag-panel'],['t','pets-panel'],['m','world-map-panel']]);
- // The map is a local modal: keep game shortcuts out while preserving native
- // Tab, button activation and Escape. Escape is a web accessibility affordance.
+ const skip=e=>e.defaultPrevented||e.repeat||e.isComposing||e.keyCode===229||e.ctrlKey||e.altKey||e.metaKey||editable(e.target);
  document.addEventListener('keydown',event=>{
-  if(!$('world-map-panel')?.open)return;
-  const target=event.target;
-  const mapKey=String(event.key).toLowerCase()==='m'&&!event.repeat&&!event.isComposing&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&!target?.isContentEditable&&!['INPUT','TEXTAREA','SELECT'].includes(target?.tagName);
-  if(!mapKey)event.stopImmediatePropagation();
+  if(worldMap.open&&(String(event.key).toLowerCase()!=='m'||skip(event)))event.stopImmediatePropagation();
  },true);
- $('world-map-panel')?.addEventListener('cancel',event=>{
-  event.preventDefault();show('world-map-panel',false,true);
+ worldMap.addEventListener('cancel',event=>{
+  event.preventDefault();show('world-map-panel',false);
  });
  document.addEventListener('keydown',event=>{
-  const target=event.target;
-  if(event.defaultPrevented||event.repeat||event.isComposing||event.ctrlKey||event.altKey||event.metaKey||target?.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(target?.tagName))return;
+  if(skip(event))return;
   const id=panelKeys.get(String(event.key).toLowerCase());
   if(!id||!buttons.has(id))return;
-  event.preventDefault();show(id,$(id).hidden,true);
-  $('panel-notice').textContent=$(id).hidden?'面板已收起；已发送的操作没有撤销。请重新打开相应面板查看服务器结果。':'';
+  event.preventDefault();toggle(id);
  });
- // Reveal newly opened nested dialogs without taking ownership of their state.
+ // NPC selection exposes the existing explicit dialogue button. A repaint of
+ // an already visible dialog must not reopen a folded parent.
  for(const [child,parent] of [['npc-dialog','npc-panel'],['starter-reward-preview','starter-reward-panel']]){
   let hidden=$(child).hidden;
   new MutationObserver(()=>{
    const next=$(child).hidden;
-   if(hidden&&!next)show(parent,true,true);
+   if(hidden&&!next)show(parent,true);
    hidden=next;
   }).observe($(child),{attributes:true,attributeFilter:['hidden']});
  }
- // A map NPC click only selects it. Expose the existing explicit dialogue button.
  new MutationObserver(()=>{
-  const next=$('npc-status').textContent;
-  if(next.startsWith('已选择NPC'))show('npc-panel',true,true);
+  if($('npc-status').textContent.startsWith('已选择NPC'))show('npc-panel',true);
  }).observe($('npc-status'),{childList:true,characterData:true,subtree:true});
- // SkillPanel retains its button and I shortcut; only bring an opened panel into view.
- let skillsHidden=$('skills-panel').hidden;
- new MutationObserver(()=>{
-  const next=$('skills-panel').hidden;
-  if(!skillsHidden&&next){window.petTargetUI?.cancel();window.petPositiveUI?.cancel();}
-  if(skillsHidden&&!next){$('skills-panel').focus({preventScroll:true});$('skills-panel').scrollIntoView({block:'nearest'})}
-  skillsHidden=next;
- }).observe($('skills-panel'),{attributes:true,attributeFilter:['hidden']});
+
+ // Window geometry stays local to this page. Reflow on resize, text wrapping,
+ // and service responses that increase or decrease a window's content height.
+ const positions=new WeakMap();
+ function place(panel){
+  if(panel.hidden)return;
+  const maxX=layer.clientWidth-panel.offsetWidth,maxY=layer.clientHeight-panel.offsetHeight;
+  const map=document.querySelector('.map-area');
+  const mini=panel.id==='minimap-panel';
+  const x=desktop()?map.offsetLeft+(map.clientWidth-panel.offsetWidth)/(mini?1:2):maxX/2;
+  const pos=positions.get(panel)??{x,y:mini?0:Math.min(22,maxY/2)};
+  panel.style.left=Math.max(0,Math.min(maxX,pos.x))+'px';
+  panel.style.top=Math.max(0,Math.min(maxY,pos.y))+'px';
+ }
+ function titleBar(panel){
+  const bar=document.createElement('div'),close=panel.querySelector('.panel-fold');
+  bar.className='window-title';
+  bar.title='拖动标题栏移动窗口，按 Esc 收起';
+  const heading=panel.querySelector(':scope > h2');
+  bar.append(heading);
+  const sections=[...panel.querySelectorAll(':scope > section')];
+  if(sections.length>2){
+   const jump=document.createElement('select');
+   jump.setAttribute('aria-label','跳至'+panel.getAttribute('aria-label')+'分区');
+   jump.add(new Option('跳至分区…',''));jump.add(new Option('回到顶部','top'));
+   for(const [i,section] of sections.entries()){
+    const label=section.querySelector('h3')?.textContent||section.getAttribute('aria-label');
+    if(label)jump.add(new Option(label,section.id||String(i)));
+   }
+   if(panel===skills)jump.add(new Option('角色技能列表','skills-list'));
+   jump.addEventListener('change',()=>{
+    const dest=sections[jump.value]||$(jump.value);
+    if(dest&&panel.contains(dest))dest.scrollIntoView({block:'start'});
+    else panel.scrollTop=0;
+    jump.selectedIndex=0;
+    panel.focus({preventScroll:true});
+   });
+   bar.append(jump);
+  }
+  close.setAttribute('aria-label',close.textContent);
+  close.title=close.textContent+' (Esc)';close.textContent='×';
+  bar.append(close);panel.prepend(bar);
+  let drag=null;
+  bar.addEventListener('pointerdown',e=>{
+   if(e.button!==0||!e.isPrimary||e.target.closest('button,select'))return;
+   e.preventDefault();bar.setPointerCapture(e.pointerId);
+   drag={pointer:e.pointerId,x:e.clientX-panel.offsetLeft,y:e.clientY-panel.offsetTop};
+  });
+  bar.addEventListener('pointermove',e=>{
+   if(drag?.pointer!==e.pointerId)return;
+   positions.set(panel,{x:e.clientX-drag.x,y:e.clientY-drag.y});place(panel);
+   positions.set(panel,{x:panel.offsetLeft,y:panel.offsetTop});
+  });
+  bar.addEventListener('lostpointercapture',()=>{drag=null});
+ }
+ if(layer.querySelectorAll){
+  // Bring an obscured skill preview back to the front before toggling it off.
+  $('skills-toggle').addEventListener('click',event=>{
+   if(skills.hidden||stack.at(-1)===skills)return;
+   event.stopImmediatePropagation();focusPanel(skills);
+  },true);
+  const resize=new ResizeObserver(()=>stack.forEach(place));
+  resize.observe(layer);
+  for(const panel of layer.querySelectorAll(':scope > .play-panel:not(dialog)')){
+   titleBar(panel);resize.observe(panel);
+   panel.addEventListener('pointerdown',()=>restack(panel,true),true);
+   panel.addEventListener('focusin',()=>restack(panel,true));
+  }
+  // An explicit SkillPanel.open(true) from the quickbar can target an
+  // existing window underneath another one, without changing hidden.
+  new MutationObserver(()=>{
+   if(!skills.hidden&&stack.at(-1)!==skills)focusPanel(skills);
+  }).observe($('skills-toggle'),{attributes:true,attributeFilter:['aria-expanded']});
+  // Existing item and pet drag handlers consume Escape first at document.
+  const popups=[$('play-help'),$('debug-tools')];
+  document.addEventListener('pointerdown',event=>{
+   for(const popup of popups)if(!popup.contains(event.target))popup.open=false;
+  },true);
+  window.addEventListener('keydown',event=>{
+   if(event.key!=='Escape'||skip(event)||worldMap.open)return;
+   const popup=popups.find(p=>p.open),panel=stack.at(-1);
+   if(popup){popup.open=false;popup.querySelector('summary').focus()}
+   else if(panel===$('pets-panel')&&window.petUI?.busy){
+    // Keep the pending receipt visible. The explicit fold button still works.
+    notice(false);
+    $('panel-notice').textContent='宠物操作仍待确认。可点 × 收起窗口，已发送的操作不会撤销。';
+    noticeTimer=window.setTimeout(()=>notice(false),4000);
+   }
+   else if(panel===skills)$('skills-toggle').click();
+   else if(panel)show(panel.id,false);
+   else return;
+   event.preventDefault();
+  });
+  // A collapsed historical record must not conceal a later death.
+  const revive=$('hero-revival-select');
+  let canReturn=!revive.disabled;
+  new MutationObserver(()=>{
+   if(!canReturn&&!revive.disabled)$('hero-revival-panel').open=true;
+   canReturn=!revive.disabled;
+  }).observe(revive,{attributes:true,attributeFilter:['disabled']});
+  // The target line is repainted by GameplayUI. Render only authoritative
+  // values and recognized active-pet portraits. Never infer a missing variant.
+  const target=$('target-health');
+  new MutationObserver(()=>{
+   const game=window.gameplay,w=game?.v.live.ready?game.world:null,m=w?.entities?.[game.selected];
+   if(Number.isInteger(m?.hp)&&m.hp>=0&&m.max_hp>0)target.style.setProperty('--target-hp',Math.min(100,100*m.hp/m.max_hp)+'%');
+   else target.style.removeProperty('--target-hp');
+   const pets=[0,1,2].map(i=>w?.pets?.['0:'+i]).filter(Boolean);
+   const cards=$('battle-hud').querySelectorAll('.party-card');
+   for(let i=1;i<cards.length;i++){
+    const card=cards[i],pet=pets[i-1],renderer=game?.coreIcons;
+    const image=card.querySelector('.party-portrait');
+    const selection=pet&&renderer?.ready&&renderer.select(pet.resource,pet.variant,'portrait',pet.record91??0);
+    if(!selection?.ok||card.hidden){image?.remove();continue}
+    const key=[selection.resource,selection.variant,selection.record91].join(':');
+    if(image?.dataset.key===key)continue;
+    const canvas=image||document.createElement('canvas');
+    if(!renderer.render(selection,canvas).ok){image?.remove();continue}
+    canvas.className='party-portrait';canvas.dataset.key=key;canvas.setAttribute('aria-hidden','true');
+    if(!image)card.prepend(canvas);
+   }
+  }).observe(target,{childList:true});
+  // Quickbar assignments are still owned by QuickbarUI. Project only a
+  // matching original 40px item sprite, never an inferred or stale binding.
+  const bar=$('quickbar');
+  bar.addEventListener('click',event=>{
+   const slot=event.target.closest('[data-quickbar-slot]'),bag=$('bag-panel');
+   if(!slot||bag.hidden)return;
+   const item=window.quickbarIntegration?.ui.bindings[slot.dataset.quickbarSlot];
+   if(item?.kind==='item'&&item.id===window.gameplay?.inventorySelection?.expected?.item){
+    focusPanel(bag);bag.scrollTop=0;
+   }
+  });
+  new MutationObserver(()=>{
+   for(const slot of bar.querySelectorAll('[data-quickbar-slot]')){
+    const item=window.quickbarIntegration?.ui.bindings[slot.dataset.quickbarSlot];
+    const icon=item?.kind==='item'?window.GAME_CATALOG?.items?.[item.id]?.icon:null;
+    slot.title=slot.textContent;
+    const valid=Number.isInteger(icon)&&icon>=0;
+    slot.toggleAttribute('data-item-icon',valid);
+    if(valid)slot.style.setProperty('--item-pos',(-(icon%32)*40)+'px '+(-Math.floor(icon/32)*40)+'px');
+    else slot.style.removeProperty('--item-pos');
+   }
+  }).observe(bar,{childList:true,subtree:true});
+ }
 })();

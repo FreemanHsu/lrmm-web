@@ -19,7 +19,7 @@ function uiFixture(){
  x.talks=0;Object.assign(x.ctx.live,{generation:2,slots:[0],ownerRevision:1,ownerPets:{}});
  Object.assign(x.ctx.sim,{updates:[]});Object.assign(x.ctx.sim.player,{serverSlot:0,generation:0});
  Object.assign(x.ctx.liveWorld,{map:'057',player:{entity_id:22,type:0,name:'fixture'}});
- x.ctx.live.collision={status:'active',current:{projection:{status:'active',epoch:1,entry_generation:3,revision:0,map:'057'}}};x.ctx.window.DailyRoute={edge:()=>({to:'003'}),arrived:()=>false,plan:()=>({status:'ok',goal:{x:2,y:2}}),valid:()=>true};
+ x.ctx.live.collision={status:'active',current:{projection:{status:'active',epoch:1,entry_generation:3,revision:0,map:'057'}}};x.ctx.window.DailyRoute={edge:()=>({from:'057',to:'003',destination:'003'}),itinerary:require('../../web/daily-route.js').itinerary,arrived:()=>false,plan:()=>({status:'ok',goal:{x:2,y:2}}),valid:()=>true};
  vm.runInContext(source.slice(source.indexOf('async function travelToTeleporter('),source.indexOf("el('live-delay').onchange=")),x.ctx);
  return Object.assign(x,{node:el});
 }
@@ -109,6 +109,26 @@ let schedulingGroups=0;async function scheduling(name,run){await run();schedulin
   assert.equal(x.node('daily-route-start').textContent,'步行到练级点');
   assert.match(x.node('daily-route-next').textContent,/西南侧.*龙猫/);
   assert.equal(x.sends,0);assert.equal(x.talks,0);
+ });
+ await scheduling('manual itinerary stops at each gate and keeps all new landmark services manual',async()=>{
+  const x=uiFixture(),route=x.ctx.window.DailyRoute;
+  route.edge=require('../../web/daily-route.js').edge;
+  const select=x.node('daily-destination'),button=x.node('daily-route-start'),hint=x.node('daily-route-next');
+  select.value='migrita-shop';x.ctx.paintDailyRoute();
+  assert.match(hint.textContent,/057 → 出口 → 017 → 059/);
+  select.value='forest-guide';x.ctx.paintDailyRoute();
+  assert(button.disabled);assert.match(hint.textContent,/无法直接步行/);
+  for(const [map,id,text] of [
+   ['057','guild','贝乐'],['017','tree','神树'],['059','migrita-shop','杂货商人'],
+   ['111','bumai-shop','杂货商人'],['113','forest-guide','卡勒尼'],['014','wetland','湿地南侧']
+  ]){
+   x.ctx.liveWorld.map=x.ctx.data.map=x.ctx.live.collision.current.projection.map=map;select.value=id;
+   route.arrived=()=>true;route.plan=()=>({status:id==='wetland'?'at-practice':'at-service'});
+   x.ctx.paintDailyRoute();assert(!button.disabled);assert(hint.textContent.includes(text));
+   x.ctx.previewDailyRoute();assert(x.node('daily-route-status').textContent.includes(text));
+   await x.ctx.startDailyRoute();assert(x.node('daily-route-status').textContent.includes(text));
+   assert.equal(x.sends,0);assert.equal(x.talks,0);
+  }
  });
  await scheduling('practice arrival requires current combat selection and never auto dispatches',async()=>{
   const x=uiFixture();x.ctx.window.DailyRoute.edge=()=>({from:'023',to:'023',kind:'practice'});x.ctx.window.DailyRoute.arrived=()=>true;

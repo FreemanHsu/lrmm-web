@@ -1,4 +1,4 @@
-/* Original world-map image and current map region only. No travel or game requests. */
+/* Original map, current region and the player's walking itinerary. Display only. */
 (function(root){
  'use strict';
  const integer=(v,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
@@ -29,6 +29,15 @@
    this.name=doc.getElementById('world-map-map-name');this.status=doc.getElementById('world-map-status');
    this.position=doc.getElementById('world-map-position');this.image=doc.getElementById('world-map-image');
    this.marker=doc.getElementById('world-map-marker');this.legend=doc.getElementById('world-map-legend');
+   this.destination=doc.getElementById('daily-destination');
+   if(this.destination&&root.DailyRoute){
+    this.overlay=doc.createElement('canvas');this.overlay.width=800;this.overlay.height=600;
+    this.overlay.setAttribute('aria-hidden','true');
+    this.overlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+    this.position.insertBefore(this.overlay,this.marker);
+    this._selection=()=>this._paint();
+    this.destination.addEventListener('change',this._selection);
+   }
    this.assets=packView(assets);this.context=null;this.watermark=null;this.destroyed=false;this.imageReady=false;this.imageFailed=false;
    this.marker.textContent='';this.marker.setAttribute('role','img');
    this.legend.textContent='当前位置标记为网页适配，表示所在地图区域，不是角色坐标。';
@@ -46,6 +55,7 @@
    else{this.image.removeAttribute('src');this.imageFailed=true;this._paint()}
   }
   _blank(){
+   if(this.overlay)this.overlay.hidden=true;
    this.marker.hidden=true;this.marker.style.left='';this.marker.style.top='';
    this.marker.removeAttribute('aria-label');this.marker.removeAttribute('title');this.legend.hidden=true;
    this.name.textContent='当前地图：待同步';
@@ -71,6 +81,29 @@
       c.state.epoch!==c.epoch||c.state.entry_generation!==c.entry||c.player.entity_id!==c.entity||c.player.name!==c.name||c.player.type!==c.type)return null;
    return c;
   }
+  _route(map){
+   if(!this.overlay)return;
+   const names=this.assets.maps,route=root.DailyRoute.itinerary(map,this.destination.value);
+   const exits=root.DailyRoute.markers(map).filter(m=>m.to&&names[m.to]).map(m=>names[m.to].name);
+   if(route.length<2){
+    if(exits.length)this.status.textContent='本图步行出口　'+exits.join('、');
+    return;
+   }
+   const points=route.map(id=>names[id]);
+   if(points.some(p=>!p?.x))return;
+   this.status.textContent='步行路线　'+points.map(p=>p.name).join(' → ');
+   const ctx=this.overlay.getContext('2d');
+   ctx.clearRect(0,0,800,600);ctx.lineCap='round';ctx.lineJoin='round';
+   ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);
+   for(const p of points.slice(1))ctx.lineTo(p.x,p.y);
+   ctx.strokeStyle='#173636';ctx.lineWidth=5;ctx.stroke();
+   ctx.strokeStyle='#94ffed';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([]);
+   for(const p of points.slice(1)){
+    ctx.beginPath();ctx.arc(p.x,p.y,p===points.at(-1)?6:3,0,2*Math.PI);
+    ctx.fillStyle='#94ffed';ctx.fill();ctx.strokeStyle='#173636';ctx.lineWidth=2;ctx.stroke();
+   }
+   this.overlay.hidden=false;
+  }
   _paint(){
    this._blank();this.image.hidden=!this.imageReady;
    const c=this._current();
@@ -85,8 +118,10 @@
    this.marker.setAttribute('aria-label',`当前地图区域：${row.name}（${c.map}），网页适配标记`);
    this.marker.setAttribute('title',`当前地图：${row.name}（${c.map}）`);this.marker.hidden=false;this.legend.hidden=false;
    this.status.textContent='';
+   this._route(c.map);
   }
   destroy(){
+   if(this.overlay){this.destination.removeEventListener('change',this._selection);this.overlay.remove()}
    this.destroyed=true;this.clear();this.image.removeEventListener('load',this._load);this.image.removeEventListener('error',this._error);this.image.removeEventListener('dragstart',this._drag);
   }
  }

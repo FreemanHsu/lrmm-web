@@ -72,4 +72,22 @@ for(const data of [{...map2,width:3},{...map2,ground:[0]},{...map2,ground:[0,100
 ui.paint({...next,ground:{naturalWidth:0,naturalHeight:0}});blank();
 ui.sync({...state,ready:false},3);ui.paint(frame);blank();
 ui.sync(state,3);ui.paint(frame);ui.destroy();blank();ui.sync(state,3);ui.paint(frame);blank();
+// Route changes repaint markers even when the player stands still.
+{
+ window.DailyRoute=require('../../web/daily-route.js');
+ window.MAP_WORLDS={'003':{label:'马吉利塔北部'}};
+ const selector=nodes['daily-destination']={value:'tree'},legend=nodes['minimap-legend'];
+ legend.replaceChildren=function(...rows){this.textContent=rows.map(row=>row.textContent).join('')};
+ document.createElement=tag=>tag==='canvas'?canvas():{style:{}};
+ const text=[];contexts[0].ctx.fillText=(...args)=>text.push(args);
+ const active=new window.MinimapUI(),data={...map,width:256,height:256,ground:Array(16384).fill(0)};
+ const current={...frame,data,player:actor(101,85)};
+ active.sync(state,3);active.paint(current);
+ assert.match(legend.textContent,/往马吉利塔北部（本段目标）/);assert.equal(text.length,4);
+ assert.deepEqual(text[3].slice(1),[209.71875,176.5703125]);
+ selector.value='guild';active.paint(current);
+ assert.match(legend.textContent,/贝乐（本段目标）/);assert.equal(text.length,8);
+ selector.value='111';active.paint(current);assert.doesNotMatch(legend.textContent,/本段目标/);
+ active.clear();assert.equal(legend.textContent,'● 自己');blank();
+}
 console.log('Minimap: native terrain/boundary projection, authoritative motion, folded cache, epoch/world/map isolation, cleared accessibility text, invalid resources and destroy passed; no commands or keys.');

@@ -603,6 +603,17 @@ function dailyEdge(){return window.DailyRoute?.edge(liveWorld?.map,el('daily-des
 // destination but must still guide the player to the current map's exit.
 function dailyRouteText(edge){
  if(edge.kind==='supply'){
+  const npc={guild:'贝乐',tree:'神树','forest-guide':'卡勒尼'}[edge.destination];
+  if(npc)return {
+   button:'步行到'+npc,target:npc+'附近',
+   hint:'步行到'+npc+'附近，按当前任务进度查看可用对话。',
+   arrival:'已到'+npc+'附近。请在下方选择当前可见的 NPC 并对话。'
+  };
+  if(['bumai-shop','migrita-shop'].includes(edge.destination))return {
+   button:'步行到杂货商人',target:'杂货商人附近',
+   hint:'到达后打开商店，向当地杂货商人查看商品和价格。',
+   arrival:'已到杂货商人附近。请在商店中选择当前商人。'
+  };
   if(edge.destination==='synthesis')return {
    button:'步行到合成师',target:'宠物合成师附近',
    hint:'前往宠物合成师附近。到达后可查询合成条件，不会自动消耗宠物。',
@@ -614,22 +625,30 @@ function dailyRouteText(edge){
    arrival:'已到补给点附近。请在商店面板选择当前可见的普通道具商人查看商品。'
   };
  }
+ if(edge.destination==='wetland'&&edge.kind==='practice')return {
+  button:'步行到练级点',target:'湿地南侧',
+  hint:'前往湿地南侧。请检查队员血量和药水。',
+  arrival:'已到湿地南侧。请查看附近怪物并选择战斗目标。'
+ };
  if(edge.kind==='practice')return {
   button:'步行到练级点',target:'草原练级点',
   hint:edge.destination==='chinchilla'?'前往草原西南侧。到达后从附近怪物中寻找龙猫。':'前往草原南侧练级点；怪物出现与位置以现场为准，请确认参战成员和补给。',
   arrival:'已到草原练级点附近。请召唤并选择参战宠物，再从当前怪物中选择目标；导航不会自动攻击或拾取。'
  };
  const next=worlds[edge.to]?.label||edge.to;
+ const path=window.DailyRoute.itinerary(edge.from,edge.destination).map(id=>worlds[id]?.label||id);
  return {
   button:'步行到本图出口',target:next+'出口',
-  hint:`${data.label} → ${next}；每次只走到本图出口，切图后请再次选择继续。`,
+  hint:`${path.join(' → ')}。每次只走到本图出口，切图后请再次选择继续。`,
   arrival:'本次步行结束，请核对当前位置。'
  };
 }
 function dailyRouteUnavailable(destination){
  if(destination==='synthesis')return '合成师在马吉利塔，请先选择返回城镇。';
  if(destination==='supply')return '补给点在马吉利塔，请先选择返回城镇。';
- return '已在所选目的地，或当前地图不在日常路线上。';
+ if(liveWorld?.map===destination)return '已到达所选地图。';
+ if(['111','112','113','114','forest-guide','bumai-shop'].includes(destination))return '无法直接步行到布迈。可先到马吉利塔，向瞬移能手询问传送。';
+ return '当前没有通往该目的地的步行路线。';
 }
 function paintDailyRoute(){
  const edge=dailyEdge(),ready=live.ready&&!!edge,key=JSON.stringify([live.ready,liveWorld?.map,el('daily-destination').value,dailyWalking]);
@@ -1141,7 +1160,7 @@ window.ownerCleanseUI=window.OwnerCleanseUI?new window.OwnerCleanseUI({live,owne
 window.worldPreview.ownerSnatcherGate=()=>[window.ownerCleanseUI,window.fireballUI,window.monsterStunUI,window.ownerWeakenUI,window.ownerBindUI,window.areaStunUI,window.areaHealUI,window.areaDamageUI,window.petHealUI,window.ownerPetPositiveUI,window.selfEvasionUI,window.growthUI,window.skillAllocationUI,window.skillLearningUI,window.questActionUI].some(ui=>ui?.busy)||window.gameplay?.skillPanel?.selected?'请先结束其它角色或技能选择':allocationSharedGate();
 window.ownerSnatcherUI=window.OwnerSnatcherUI?new window.OwnerSnatcherUI({live,ownerSnatcherGate:()=>window.worldPreview.ownerSnatcherGate(),getTarget:()=>window.gameplay?.world?.entities?.[window.gameplay.selected]||null}):null;
 window.worldPreview.fireballGate=()=>window.ownerCleanseUI?.busy||window.ownerSnatcherUI?.busy?'请先结束当前技能选择':((window.monsterStunUI?.busy||window.ownerWeakenUI?.busy||window.ownerBindUI?.busy)||(window.areaStunUI?.busy||(window.areaHealUI?.busy||window.areaDamageUI?.busy)))||(window.petHealUI?.busy||window.ownerPetPositiveUI?.busy)||window.selfEvasionUI?.busy||window.growthUI?.busy||window.skillAllocationUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy||window.gameplay?.skillPanel?.selected?'请先结束其它角色或技能选择':allocationSharedGate();
-window.fireballUI=window.FireballUI?new window.FireballUI({live,fireballGate:()=>window.worldPreview.fireballGate(),getTarget:()=>window.gameplay?.world?.entities?.[window.gameplay.selected]||null}):null;
+window.fireballUI=window.FireballUI?new window.FireballUI({live,ownerMotionEnvelope:currentOwnerEnvelope,fireballGate:()=>window.worldPreview.fireballGate(),getTarget:()=>window.gameplay?.world?.entities?.[window.gameplay.selected]||null}):null;
 window.worldPreview.monsterStunGate=()=>window.ownerWeakenUI?.busy?'请先结束虚弱术选择':window.ownerBindUI?.busy?'请先结束束缚术选择':(window.areaStunUI?.busy||(window.areaHealUI?.busy||window.areaDamageUI?.busy))||window.ownerCleanseUI?.busy||window.ownerSnatcherUI?.busy||window.fireballUI?.busy||(window.petHealUI?.busy||window.ownerPetPositiveUI?.busy)||window.selfEvasionUI?.busy||window.growthUI?.busy||window.skillAllocationUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy||window.gameplay?.skillPanel?.selected?'请先结束其它角色或技能选择':allocationSharedGate();
 window.monsterStunUI=window.MonsterStunUI?new window.MonsterStunUI({live,ownerMotionEnvelope:currentOwnerEnvelope,monsterStunGate:()=>window.worldPreview.monsterStunGate(),getTarget:()=>window.gameplay?.world?.entities?.[window.gameplay.selected]||null}):null;
 window.worldPreview.ownerWeakenGate=()=>window.monsterStunUI?.busy?'请先结束昏迷术选择':(window.ownerBindUI?.busy||window.areaStunUI?.busy||(window.areaHealUI?.busy||window.areaDamageUI?.busy))||window.ownerCleanseUI?.busy||window.ownerSnatcherUI?.busy||window.fireballUI?.busy||(window.petHealUI?.busy||window.ownerPetPositiveUI?.busy)||window.selfEvasionUI?.busy||window.growthUI?.busy||window.skillAllocationUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy||window.gameplay?.skillPanel?.selected?'请先结束其它角色或技能选择':allocationSharedGate();

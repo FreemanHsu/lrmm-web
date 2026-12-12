@@ -1,4 +1,4 @@
-/* Six evidenced exits, two town approaches and two practice landmarks. Pure planning. */
+/* Static walking routes. Each plan is scoped to the current map and collision snapshot. */
 (function(root){
 'use strict';
 const N=typeof module==='object'&&module.exports?require('./navigation.js'):root.WorldNavigation;
@@ -10,36 +10,91 @@ const same=(a,b)=>a.x===b.x&&a.y===b.y;
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const inBox=(p,b)=>p.x>=b[0]&&p.x<=b[1]&&p.y>=b[2]&&p.y<=b[3];
 const bytesEqual=(a,b)=>a?.length===b?.length&&a.every((v,i)=>v===b[i]);
-const chain=Object.freeze(['023','006','003','057']);
-// T924 original/configuration four gates; T560 original and actual057/003 pair.
+// Directed s_gate rows (T791, T924, T942 and T085) and original XMP bounds.
+// A box encloses the source cells, it never authorizes crossing another attr.
+// Arrival bounds describe a region only. In particular 017/101 spans four
+// staggered rows. A map change always requires a fresh server position.
 const rows={
  '023:006':[104,[19,26,170,177],101,[224,229,181,193]],
  '006:003':[103,[48,63,220,226],102,[70,77,33,36]],
  '003:057':[103,[19,21,179,187],101,[173,177,81,89]],
  '057:003':[101,[179,181,83,86],103,[22,26,178,186]],
  '003:006':[102,[69,78,27,30],103,[50,62,215,219]],
- '006:023':[101,[230,234,182,193],104,[28,35,168,177]]
+ '006:023':[101,[230,234,182,193],104,[28,35,168,177]],
+ '003:017':[101,[231,236,26,39],102,[32,37,132,141]],
+ '017:003':[102,[26,30,132,143],101,[226,230,29,39]],
+ '017:059':[101,[193,204,24,27],102,[71,78,228,230]],
+ '059:017':[102,[71,78,232,233],101,[188,201,29,32]],
+ '059:023':[101,[25,26,62,71],101,[219,225,63,66]],
+ '023:059':[101,[228,233,63,70],101,[28,30,62,71]],
+ // T944 traversed this pair. Keep the other wetland gate masked.
+ '023:014':[102,[160,167,28,35],103,[149,154,217,225]],
+ '014:023':[103,[147,155,226,231],102,[160,167,37,42]],
+ '111:112':[152,[208,214,118,132],101,[25,29,174,182]],
+ '112:111':[101,[20,24,174,182],152,[199,207,114,129]],
+ '111:113':[151,[159,173,21,25],151,[117,129,224,229]],
+ '113:111':[151,[117,130,230,234],151,[160,173,26,30]],
+ '113:114':[152,[226,229,57,65],101,[29,33,196,204]],
+ '114:113':[101,[25,28,198,206],152,[216,225,58,65]]
 };
+const neighbors=new Map();
+for(const key of Object.keys(rows)){
+ const [from,to]=key.split(':');
+ if(!neighbors.has(from))neighbors.set(from,[]);
+ neighbors.get(from).push(to);
+}
+// Original NPC positions and practice areas are landmarks only. They never
+// identify a current entity or grant access to its services.
+const landmarks=new Map([
+ ['supply',     {map:'057',x:100,y:104,label:'道具商人',local:true}],
+ ['synthesis',  {map:'057',x:119,y:108,label:'合成师',local:true}],
+ ['guild',      {map:'057',x:70,y:151,label:'贝乐'}],
+ ['tree',       {map:'017',x:125,y:87,label:'神树'}],
+ ['migrita-shop',{map:'059',x:212,y:101,label:'杂货商人'}],
+ ['bumai-shop', {map:'111',x:175,y:120,label:'杂货商人'}],
+ ['forest-guide',{map:'113',x:63,y:41,label:'卡勒尼'}],
+ // T950 observed several species nearby. The point lies within southern
+ // XMP layer 1 (128..138,187..208) and never selects or promises a spawn.
+ ['wetland',    {map:'014',x:133,y:198,label:'湿地练级点',practice:true}],
+ ['practice',   {map:'023',x:203,y:149,label:'南侧练级点',practice:true}],
+ ['chinchilla', {map:'023',x:98,y:196,label:'龙猫活动区',practice:true}]
+]);
+function itinerary(map,destination){
+ const site=landmarks.get(destination),end=site?.map??destination;
+ if(!neighbors.has(map)||!neighbors.has(end)||site?.local&&map!==end)return [];
+ const queue=[[map]],seen=new Set([map]);
+ for(const path of queue){
+  const current=path.at(-1);
+  if(current===end)return path;
+  for(const next of neighbors.get(current)){
+   if(seen.has(next))continue;
+   seen.add(next);queue.push([...path,next]);
+  }
+ }
+ return [];
+}
 function edge(map,destination){
- // T691 actual03 observed NPC90 here. This is a planning landmark only:
- // no historical entity key or permission to open its service is retained.
- if(map==='057'&&destination==='supply')return Object.freeze({from:'057',to:'057',destination,kind:'supply',
-  anchor:Object.freeze({x:100,y:104}),radius:4,bounds:Object.freeze([96,104,100,108])});
- // NPC 28 was visible here on 057. Reuse the reported service envelope,
- // leaving current NPC selection and all synthesis actions to the player.
- if(map==='057'&&destination==='synthesis')return Object.freeze({from:'057',to:'057',destination,kind:'supply',
-  anchor:Object.freeze({x:119,y:108}),radius:4,bounds:Object.freeze([115,123,104,112])});
- // Original 023 XMP layer4 south region x194..213/y137..162 and mob197
- // birth-layer provenance. This point neither identifies nor selects a monster.
- if(map==='023'&&destination==='practice')return Object.freeze({from:'023',to:'023',destination,kind:'practice',
-  anchor:Object.freeze({x:203,y:149}),radius:2,bounds:Object.freeze([201,205,147,151])});
- // Original 023 layer 1 (T660). The landmark is not an entity or a spawn guarantee.
- if(map==='023'&&destination==='chinchilla')return Object.freeze({from:'023',to:'023',destination,kind:'practice',
-  anchor:Object.freeze({x:98,y:196}),radius:2,bounds:Object.freeze([96,100,194,198])});
- const from=chain.indexOf(map),end=chain.indexOf(['practice','chinchilla'].includes(destination)?'023':destination);
- if(from<0||!['023','057','practice','chinchilla'].includes(destination)||from===end)return null;
- const to=chain[from+Math.sign(end-from)],[attr,bounds,arrivalLayer,arrival]=rows[map+':'+to];
+ const site=landmarks.get(destination);
+ if(site&&site.map===map){
+  const {x,y}=site,radius=site.practice?2:4;
+  return Object.freeze({from:map,to:map,destination,kind:site.practice?'practice':'supply',
+   anchor:Object.freeze({x,y}),radius,bounds:Object.freeze([x-radius,x+radius,y-radius,y+radius])});
+ }
+ const to=itinerary(map,destination)[1];
+ if(!to)return null;
+ const [attr,bounds,arrivalLayer,arrival]=rows[map+':'+to];
  return Object.freeze({from:map,to,destination,attr,bounds:Object.freeze([...bounds]),arrivalLayer,arrival:Object.freeze([...arrival])});
+}
+// Static map annotations share the planner's gate and landmark definitions.
+function markers(map){
+ const result=(neighbors.get(map)||[]).map(to=>{
+  const [, [left,right,top,bottom]]=rows[map+':'+to];
+  return {to,x:(left+right)/2,y:(top+bottom)/2};
+ });
+ for(const [destination,site] of landmarks)if(site.map===map){
+  result.push({destination,x:site.x,y:site.y,label:site.label});
+ }
+ return result;
 }
 const canonical=e=>e&&equal(e,edge(e.from,e.destination));
 const pointEdge=e=>e.kind==='supply'||e.kind==='practice';
@@ -265,6 +320,6 @@ function valid(frame,p,actualPlan){
   });
  }catch(_){return false}
 }
-const api=Object.freeze({edge,plan,valid,arrived});
+const api=Object.freeze({edge,plan,valid,arrived,itinerary,markers});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.DailyRoute=api;
 })(typeof window==='object'?window:globalThis);

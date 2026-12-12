@@ -9,6 +9,7 @@ import re
 
 from client import ProtocolError
 from fireball_intent import Fireball
+from owner_motion_envelope import skill_range_snapshot
 from owner_pet_positive_session import OwnerPetPositiveSession
 from pet_summon_session import SAFE_INTEGER, strict_equal
 from fireball_profiles import profile as family_profile, validated_profile
@@ -135,20 +136,38 @@ class FireballSession(OwnerPetPositiveSession):
         if (type(owner) is not dict or owner.get('position_valid') is not True
                 or type(owner.get('generation')) is not int or owner['generation'] != 0):
             raise ValueError('主人位置尚未完整同步')
-        positions = []
-        for actor in (owner, entity):
-            cell = actor.get('cell')
-            # Static6A/6B entry has neither target nor deadline. A moving
-            # record missing its target is never treated as stationary.
-            target_cell = (cell if actor is entity and 'target' not in actor
-                           and 'deadline' not in actor else actor.get('target'))
-            if (type(cell) is not list or len(cell) != 2
-                    or any(type(v) is not int or not 0 <= v <= 255 for v in cell)
-                    or not strict_equal(cell, target_cell)):
-                raise ValueError('请等待主人与目标怪物停止移动')
-            positions.append(deepcopy(cell))
-        if max(abs(a-b) for a, b in zip(*positions)) > current['profile']['max_distance']:
-            raise ValueError('目标怪物超出火球术距离')
+        expected = obj['expected']
+        cell = entity.get('cell')
+        target = (cell if 'target' not in entity and 'deadline' not in entity
+                  else entity.get('target'))
+        for point in (cell, target):
+            if (type(point) is not list or len(point) != 2
+                    or any(type(v) is not int or not 0 <= v <= 255 for v in point)):
+                raise ValueError('目标位置尚未完整同步')
+        if 'target_motion_revision' in expected:
+            revision = entity.get('motion_revision')
+            if (type(revision) is not int or not 0 <= revision <= SAFE_INTEGER
+                    or revision != expected['target_motion_revision']):
+                raise ValueError('目标位置已变化，请重新选择')
+        elif not strict_equal(cell, target) or not strict_equal(owner.get('cell'), owner.get('target')):
+            # Legacy clients can only select stationary participants.
+            raise ValueError('请等待主人与目标怪物停止移动')
+        radius = current['profile']['max_distance']
+        motion = skill_range_snapshot(self, owner, cell, target, radius)
+        if motion['mode'] == 'reported_motion_envelope':
+            if (expected.get('move_generation') != motion['command_generation']
+                    or self.collision_move_token() is None):
+                raise ValueError('移动命令已变化，请重新选择')
+        elif 'move_generation' in expected:
+            raise ValueError('主人位置已变化，请重新选择')
+        if cell != target:
+            # A single adjacent step has no intermediate grid cells. Both
+            # endpoints must be in range, regardless of animation progress.
+            if (max(abs(a-b) for a, b in zip(cell, target)) > 1
+                    or max(abs(a-b) for a, b in zip(owner['cell'], target)) > radius):
+                raise ValueError('请等待目标进入火球术范围')
+        current['owner_motion'] = motion
+        positions = [deepcopy(owner['cell']), deepcopy(cell)]
         target_state = deepcopy(entity)
         # Local receive timing is diagnostic metadata, not monster state.
         # It is a fractional monotonic value in production, whereas the
@@ -213,7 +232,10 @@ class FireballSession(OwnerPetPositiveSession):
                     or type(obj['epoch']) is not int or not 0 <= obj['epoch'] <= SAFE_INTEGER
                     or obj['epoch'] != self.epoch or type(obj['request_id']) is not str
                     or re.fullmatch(r'[A-Za-z0-9_-]{1,80}', obj['request_id']) is None
-                    or type(obj['expected']) is not dict or set(obj['expected']) != {'skill', 'level', 'mp'}
+                    or type(obj['expected']) is not dict or set(obj['expected']) not in (
+                        {'skill', 'level', 'mp'},
+                        {'skill', 'level', 'mp', 'target_motion_revision'},
+                        {'skill', 'level', 'mp', 'target_motion_revision', 'move_generation'})
                     or any(type(v) is not int for v in obj['expected'].values())
                     or obj['expected']['skill'] != 8 or family_profile(obj['expected']['level']) is None
                     or type(obj['target']) is not dict):
@@ -248,6 +270,8 @@ class FireballSession(OwnerPetPositiveSession):
                 owner_context=self.owner_pet_context, character=self._evasion_character(), frozen=frozen,
                 entity_id=frozen['role']['entity_id'], sequence=self.skill_rx_seq, projected=False,
                 write_started=False, started_ms=now(), requests=self.skill_requests, result=None)
+            collision = (self.collision_move_token()
+                         if frozen['owner_motion']['mode'] == 'reported_motion_envelope' else None)
             self._fireball_operation = operation
             self.skill_intent, self.skill_context, self.skill_started_ms = pure, context, operation['started_ms']
             self._fireball_requests[obj['request_id']] = dict(intent=obj, character=operation['character'])
@@ -257,6 +281,8 @@ class FireballSession(OwnerPetPositiveSession):
                 if not self._fireball_current(operation) or self._fireball_active() is not operation:
                     return False
                 try:
+                    if collision is not None and not self.collision_move_current(collision):
+                        return False
                     self._fireball_selection(obj, frozen)
                     replacement = make_intent()
                 except ValueError:

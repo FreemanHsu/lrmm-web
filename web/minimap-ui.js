@@ -10,13 +10,40 @@
    this.canvas=doc.getElementById('minimap-canvas');this.ctx=this.canvas.getContext('2d');
    this.name=doc.getElementById('minimap-map-name');this.position=doc.getElementById('minimap-position');
    this.status=doc.getElementById('minimap-status');this.legend=doc.getElementById('minimap-legend');
+   this.destination=doc.getElementById('daily-destination');
    this.destroyed=false;this.clear();
   }
   blank(message){
    this.ctx.clearRect(0,0,this.canvas.width,this.canvas.height);this.canvas.hidden=true;
    this.canvas.setAttribute('aria-label','等待当前地图与位置');
    this.name.textContent='当前地图';this.position.textContent='坐标：待同步';
-   this.status.textContent=message;this.legend.hidden=true;this.lastPaint=null;
+   this.status.textContent=message;this.legend.hidden=true;this.legend.textContent='● 自己';this.lastPaint=null;
+  }
+  paintMarkers(data,destination){
+   const routes=root.DailyRoute,ctx=this.ctx;
+   if(!routes||data.width!==256||data.height!==256)return;
+   const edge=routes.edge(data.map,destination),labels=['● 自己'];
+   let highlighted=-1;
+   ctx.font='bold 16px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+   routes.markers(data.map).forEach((m,i)=>{
+    const active=m.to?m.to===edge?.to:m.destination===edge?.destination;
+    if(active)highlighted=i+1;
+    const p=this.terrain.project(this.navigation.gridToWorld(m.x,m.y));
+    const label=m.to?'往'+(root.MAP_WORLDS?.[m.to]?.label||m.to):m.label;
+    labels.push(`${i+1} ${label}${active?'（本段目标）':''}`);
+    ctx.beginPath();ctx.arc(p.x,p.y,10,0,Math.PI*2);
+    ctx.fillStyle=active?'#94ffed':'#173636';ctx.fill();
+    ctx.strokeStyle=active?'#173636':'#d6f5e8';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle=active?'#173636':'#fff';ctx.fillText(String(i+1),p.x,p.y+.5);
+   });
+   if(this.legend.textContent!==labels.join('　')){
+    this.legend.replaceChildren(...labels.map((text,i)=>{
+     const label=this.doc.createElement('span');
+     label.style.display='inline-block';label.textContent=text+(i<labels.length-1?'　':'');
+     if(i===highlighted)label.style.color='#94ffed';
+     return label;
+    }));
+   }
   }
   clear(){
    this.context=null;this.terrain=null;
@@ -66,11 +93,13 @@
    if(this.panel.hidden){this.lastPaint=null;return;}
    if(!this.terrain||this.terrain.data!==data||this.terrain.ground!==ground){this.terrain=this.buildTerrain(data,ground);this.lastPaint=null;}
    if(!this.terrain){this.blank('当前地图缩略图暂不可用。');return;}
-   const key=`${player.pos.x},${player.pos.y},${player.cell.x},${player.cell.y}`;
+   const destination=this.destination?.value;
+   const key=`${player.pos.x},${player.pos.y},${player.cell.x},${player.cell.y},${destination}`;
    if(this.lastPaint===key)return;
    this.canvas.hidden=false;this.legend.hidden=false;
    const ctx=this.ctx,p=this.terrain.project(player.pos);
    ctx.clearRect(0,0,this.canvas.width,this.canvas.height);ctx.drawImage(this.terrain.image,0,0);
+   this.paintMarkers(data,destination);
    ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fillStyle='#fff2a5';ctx.fill();ctx.strokeStyle='#172724';ctx.lineWidth=2;ctx.stroke();
    this.canvas.setAttribute('aria-label',`${data.label}，当前位置 ${player.cell.x}，${player.cell.y}`);
    this.lastPaint=key;

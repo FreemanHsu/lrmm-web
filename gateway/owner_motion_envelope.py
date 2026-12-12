@@ -75,3 +75,40 @@ def motion_envelope(motion, destination, flags, attrs, width, height):
         checked = (2 * bound + 1) ** 2
     return MotionEnvelope('reported_motion_envelope', cell, target, destination,
                           score, bound, checked)
+
+
+def skill_range_snapshot(self, owner, cell, target_cell, max_distance):
+    """Freeze the active command and collision revision for a ranged skill.
+
+    Both target cells must already be validated by the skill. An owner
+    segment is only usable against a stationary target, never as arrival.
+    """
+    from copy import deepcopy
+    from pet_summon_session import strict_equal
+
+    owner_cell=owner.get('cell');owner_target=owner.get('target')
+    if (type(owner_cell)is not list or len(owner_cell)!=2 or any(type(v)is not int or not 0<=v<=255 for v in owner_cell)):
+        raise ValueError('主人位置尚未完整同步')
+    proof=getattr(self,'owner_motion_state',lambda:None)()
+    motion=dict(mode='reported_stationary',motion_revision=owner.get('motion_revision'),
+                command_generation=(proof or {}).get('generation'))
+    if not strict_equal(owner_cell,owner_target):
+        if not strict_equal(cell, target_cell):
+            raise ValueError('移动目标需要主人权威静止位置')
+        collision=(self.world or {}).get('map_collision') or {}
+        if (not proof or proof.get('confirmed')is not True or proof.get('epoch')!=self.epoch
+                or proof.get('entry_generation')!=self.entry_generation
+                or proof.get('motion_revision')!=owner.get('motion_revision')
+                or not strict_equal(proof.get('target'),owner_target)
+                or collision.get('status')!='active' or collision.get('epoch')!=self.epoch
+                or collision.get('entry_generation')!=self.entry_generation
+                or collision.get('map')!=self.world['map']):
+            raise ValueError('请等待当前主人移动命令与位置确认')
+        envelope=motion_envelope(owner,cell,self.flags,self.attrs,self.width,self.height)
+        if envelope is None:raise ValueError('当前报告剩余运动范围尚未全部进入8格内图区域')
+        motion.update(mode=envelope.mode,command=deepcopy(proof),collision_revision=collision.get('revision'),
+                      collision_hash=collision.get('map_sha256'),target=deepcopy(owner_target),
+                      native_score=envelope.native_score,bound=envelope.bound,checked_cells=envelope.checked_cells)
+    elif max(abs(a-b)for a,b in zip(owner_cell,cell))>max_distance:
+        raise ValueError('目标怪物超出技能距离')
+    return motion

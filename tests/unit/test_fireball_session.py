@@ -392,6 +392,73 @@ class FireballSessionTests(unittest.IsolatedAsyncioTestCase):
             await self.submit()
         self.assertEqual((await self.submit())['status'], 'pending')
 
+    async def test_adjacent_step_binds_current_target_revision_and_both_endpoints(self):
+        x, y = self.cell
+        self.entity().update(cell=[x-8,y], target=[x-7,y])
+        with self.assertRaises(ValueError):
+            await self.submit()
+        self.obj['expected']['target_motion_revision'] = self.entity()['motion_revision']
+        for endpoint in ([x-9,y], [x-6,y]):
+            with patch.dict(self.entity(), target=endpoint), self.assertRaises(ValueError):
+                await self.submit()
+        with patch.dict(self.entity(), motion_revision=99), self.assertRaises(ValueError):
+            await self.submit()
+        self.assertFalse(self.frames)
+        lock, task = await self.queued()
+        self.entity()['motion_revision'] += 1
+        lock.release()
+        self.assertEqual((await task)['status'], 'unconfirmed')
+        self.assertFalse(self.frames)
+
+    async def test_in_range_step_can_hit_without_changing_reported_coordinates(self):
+        x, y = self.cell
+        self.entity().update(cell=[x-8,y], target=[x-7,y])
+        self.obj['expected']['target_motion_revision'] = self.entity()['motion_revision']
+        await self.submit()
+        await self.mp()
+        await self.alarm()
+        self.assertEqual(self.result()['status'], 'confirmed')
+        self.assertEqual(self.entity()['cell'], [x-8,y])
+        self.assertEqual(len(self.frames), 1)
+
+    async def prepare_owner_segment(self):
+        from test_map_collision_session import resource
+        self.b.reset_map_collision(resource(self.b.world['map']))
+        target = [self.cell[0]+2, self.cell[1]]
+        actors = self.b.owner_move_plan().public()['actors']
+        actors[0]['target'] = target
+        await self.b.api_post('/api/move', dict(epoch=self.b.epoch, actors=actors))
+        await self.receive(bytes((0x75, *self.cell, *target)) + struct.pack('<I', 12345))
+        self.frames.clear()
+        proof = self.b.owner_motion_state()
+        self.assertTrue(proof['confirmed'])
+        self.obj['expected'].update(target_motion_revision=self.entity()['motion_revision'],
+                                    move_generation=proof['generation'])
+
+    async def test_postwrite_owner_range_is_not_arrival_or_a_license_to_retarget(self):
+        await self.prepare_owner_segment()
+        before = deepcopy(self.b.latest[0])
+        with patch.dict(self.obj['expected'], move_generation=77), self.assertRaises(ValueError):
+            await self.submit()
+        with patch.dict(self.entity(), target=[self.cell[0]+1,self.cell[1]]), self.assertRaises(ValueError):
+            await self.submit()
+        self.assertFalse(self.frames)
+        await self.submit()
+        await self.mp()
+        await self.alarm()
+        self.assertEqual(self.result()['status'], 'confirmed')
+        self.assertEqual(self.b.latest[0], before)
+        self.assertNotEqual(before['cell'], before['target'])
+        self.assertEqual(len(self.frames), 1)
+
+    async def test_collision_replacement_before_write_invalidates_owner_range(self):
+        await self.prepare_owner_segment()
+        lock, task = await self.queued()
+        self.b.world['map_collision'] = deepcopy(self.b.world['map_collision'])
+        lock.release()
+        self.assertEqual((await task)['status'], 'unconfirmed')
+        self.assertFalse(self.frames)
+
     async def test_distance_inclusive_eight_and_shared_cooldown(self):
         origin = self.cell
         far = [origin[0] - 9, origin[1] - 9]

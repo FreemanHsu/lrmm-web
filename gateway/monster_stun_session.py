@@ -19,7 +19,7 @@ from monster_stun_profiles import profile as family_profile, validated_profile
 from skill_cast import skill_alarm
 from skill_effects import skill_effects
 from monster_skill_observations import MonsterSkillObservations
-from owner_motion_envelope import motion_envelope
+from owner_motion_envelope import skill_range_snapshot
 
 SEND_TIMEOUT = REPLY_TIMEOUT = 3
 PROFILE = family_profile()  # Compatibility for existing fixed-level callers.
@@ -197,33 +197,8 @@ class MonsterStunSession(OwnerCleanseSession):
                 raise ValueError('目标位置记录已变化或不完整，请重新选择')
         elif not cell_ok(cell) or not strict_equal(cell, target_cell):
             raise ValueError('请等待目标怪物停止移动')
-        owner_cell=owner.get('cell');owner_target=owner.get('target')
-        if (type(owner_cell)is not list or len(owner_cell)!=2 or any(type(v)is not int or not 0<=v<=255 for v in owner_cell)):
-            raise ValueError('主人位置尚未完整同步')
-        proof=getattr(self,'owner_motion_state',lambda:None)()
-        motion=dict(mode='reported_stationary',motion_revision=owner.get('motion_revision'),
-                    command_generation=(proof or {}).get('generation'))
-        if not strict_equal(owner_cell,owner_target):
-            # Only skill9 adds a reported moving target, with a stationary owner.
-            # Keep T970's existing owner envelope for stationary targets.
-            if not strict_equal(cell, target_cell):
-                raise ValueError('移动目标需要主人权威静止位置')
-            collision=(self.world or {}).get('map_collision') or {}
-            if (not proof or proof.get('confirmed')is not True or proof.get('epoch')!=self.epoch
-                    or proof.get('entry_generation')!=self.entry_generation
-                    or proof.get('motion_revision')!=owner.get('motion_revision')
-                    or not strict_equal(proof.get('target'),owner_target)
-                    or collision.get('status')!='active' or collision.get('epoch')!=self.epoch
-                    or collision.get('entry_generation')!=self.entry_generation
-                    or collision.get('map')!=self.world['map']):
-                raise ValueError('请等待当前主人移动命令与位置确认')
-            envelope=motion_envelope(owner,cell,self.flags,self.attrs,self.width,self.height)
-            if envelope is None:raise ValueError('当前报告剩余运动范围尚未全部进入8格内图区域')
-            motion.update(mode=envelope.mode,command=deepcopy(proof),collision_revision=collision.get('revision'),
-                          collision_hash=collision.get('map_sha256'),target=deepcopy(owner_target),
-                          native_score=envelope.native_score,bound=envelope.bound,checked_cells=envelope.checked_cells)
-        elif max(abs(a-b)for a,b in zip(owner_cell,cell))>current['profile']['max_distance']:
-            raise ValueError('目标怪物超出技能距离')
+        motion=skill_range_snapshot(self,owner,cell,target_cell,current['profile']['max_distance'])
+        owner_cell=owner['cell']
         positions=[deepcopy(owner_cell),deepcopy(cell)]
         current['owner_motion']=motion
         # The received target revision binds selection to the final write,

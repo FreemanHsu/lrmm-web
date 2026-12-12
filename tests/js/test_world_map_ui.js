@@ -6,7 +6,7 @@ const pack=()=>({schema_version:1,profile:'original1707-world-map-et009-v1',widt
  image_data_url:'data:image/png;base64,aGVsbG8=',maps:{'057':{x:461,y:565,name:'马吉利塔'},'111':{x:90,y:255,name:'布迈'},'130':{x:0,y:0,name:'新手区'}}});
 function state(map='057',epoch=876,entry=50){return {phase:'online',ready:true,connected:true,epoch,entry_generation:entry,map,
  world:{map,player:{name:'1707120702',entity_id:22,type:0,cell:[1,2]},owner_motion_eligibility:{epoch,entry_generation:entry,generation:11,kind:'entry',confirmed:false,target:null,motion_revision:null}}};}
-function setup(assets=pack()){
+function setup(assets=pack(),destination){
  const nodes={};
  for(const id of ['panel','map-name','status','position','image','marker','legend']){
   const listeners=new Map();nodes['world-map-'+id]={hidden:id==='panel',style:{},attrs:{},textContent:'',naturalWidth:0,naturalHeight:0,complete:false,src:'',
@@ -16,11 +16,36 @@ function setup(assets=pack()){
  const forbidden=()=>{throw Error('WorldMap must not open network, register keys, or issue game requests')};
  const document={getElementById:id=>nodes[id],addEventListener:forbidden};
  const window={document,WORLD_MAP_ASSETS:assets,worldPreview:{live:{post:forbidden}},fetch:forbidden};
+ if(destination){
+  window.DailyRoute=require('../../web/daily-route.js');
+  nodes['daily-destination']=destination;
+  document.createElement=tag=>{
+   assert.equal(tag,'canvas');
+   const calls=[],ctx=Object.fromEntries(['clearRect','beginPath','moveTo','lineTo','stroke','setLineDash','arc','fill'].map(k=>[k,(...a)=>calls.push([k,...a])]));
+   return {style:{},setAttribute(){},getContext:()=>ctx,calls,remove(){this.removed=true}};
+  };
+  nodes['world-map-position'].insertBefore=(overlay,marker)=>assert.equal(marker,nodes['world-map-marker']);
+ }
  vm.runInNewContext(fs.readFileSync(SOURCE,'utf8'),{window,fetch:forbidden,XMLHttpRequest:forbidden,WebSocket:forbidden,EventSource:forbidden,Image:forbidden});
  const ui=new window.WorldMapUI({document,assets}),image=nodes['world-map-image'];
  const load=()=>{image.naturalWidth=800;image.naturalHeight=600;image.complete=true;image.listeners.get('load')?.()};
  return {ui,nodes,image,load,marker:nodes['world-map-marker'],name:nodes['world-map-map-name'],status:nodes['world-map-status']};
 }
+test('original region coordinates trace only the selected walking itinerary and clear on local or unreachable destinations',()=>{
+ const destination={value:'migrita-shop',addEventListener(k,fn){this[k]=fn},removeEventListener(k,fn){assert.equal(this[k],fn);delete this[k]}};
+ const assets=pack();
+ Object.assign(assets.maps,{'003':{x:487,y:538,name:'马吉利塔北部'},'017':{x:556,y:493,name:'米格瑞塔东海岸'},'059':{x:524,y:469,name:'米格瑞塔'}});
+ const f=setup(assets,destination),overlay=f.ui.overlay;
+ f.load();f.ui.sync(state(),9);assert.equal(overlay.hidden,false);
+ assert.match(f.status.textContent,/马吉利塔 → 马吉利塔北部 → 米格瑞塔东海岸 → 米格瑞塔/);
+ assert.deepEqual(overlay.calls.filter(c=>c[0]==='lineTo'),[['lineTo',487,538],['lineTo',556,493],['lineTo',524,469]]);
+ for(const id of ['111','guild']){
+  destination.value=id;destination.change();assert(overlay.hidden);assert.match(f.status.textContent,/本图步行出口.*马吉利塔北部/);
+ }
+ destination.value='tree';destination.change();assert(!overlay.hidden);
+ f.ui.clear();destination.change();assert(overlay.hidden);assert(f.marker.hidden);
+ f.ui.destroy();assert(overlay.removed);assert.equal(destination.change,undefined);
+});
 test('authoritative region percentage, original names; no cell/target inference or shell ownership',()=>{
  const f=setup(),s=state();f.ui.sync(s,9);assert(f.marker.hidden);f.load();assert.equal(f.marker.hidden,false);
  assert.equal(f.marker.style.left,`${461/800*100}%`);assert.equal(f.marker.style.top,`${565/600*100}%`);assert.equal(f.name.textContent,'马吉利塔 · 地图 057');

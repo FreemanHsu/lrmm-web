@@ -1,43 +1,67 @@
-/* Keep the backing canvas and proportional pointer mapping. Limit the width on
-   short, wide displays so that the map leaves room for the F keys below. */
+/* Canvas, HUD and hotkeys share one desktop viewport. The canvas backing
+   resolution stays at 1280 × 820 for proportional hit testing. */
 [hidden]{display:none!important}
-main{max-width:clamp(1160px,calc(156vh + 200px),1680px);padding:10px 16px}
-header{flex-wrap:wrap;gap:6px 16px}
-header>div:first-child{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
-header h1{font-size:21px;margin:0}
-.game-brand{color:#a7dfbc;font-weight:600;font-size:13px}
-.play-intro{margin:8px 0;font-size:13px}
-.session-controls{gap:6px;margin:0 0 0 auto}
-.session-controls button,#play-tools button{padding:5px 9px;font-size:13px;min-height:30px}
-.session-notices{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;margin-top:4px;overflow-wrap:anywhere}
-#network-status{line-height:1.5;margin-left:auto}
-#login-notice,#session-status,#panel-notice{margin:0;font-size:13px;line-height:1.5}
-#login-notice:empty,#session-status:empty,#panel-notice:empty{display:none}
-#panel-notice{margin-bottom:6px}
-#play-tools{position:sticky;top:0;z-index:3;gap:5px;margin:0;padding:7px 0 9px;background:#132126}
-#play-tools button{flex:1 0 auto;background:#20383d;border-color:#41605e}
+:root{--brass:#dfb575;--rim:#4e7472;--ink:#101e24}
+body{background:radial-gradient(ellipse at 48% 35%,#26464b,#0d1c22 82%);min-height:100dvh}
+main{max-width:1930px;padding:6px 10px;color:#e5f0eb}
+header,#bgm-controls,#bgm-controls label,header>div:first-child,.session-notices{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+header{position:relative;justify-content:space-between}
+header h1{font-size:19px;margin:0}
+#map-tag{color:#efd3a2;letter-spacing:1px}
+#bgm-controls{font-size:12px;gap:4px}
+#bgm-controls label{gap:1px}
+#bgm-controls input[type=range]{width:66px;cursor:pointer}
+#bgm-controls button{padding:3px 6px}
+.session-controls{gap:4px;margin:0}
+.session-controls button,#play-tools button{padding:4px 8px;font-size:13px;min-height:29px}
+#character-login:enabled{background:#276052;border-color:#88b79c}
+.session-notices{font-size:13px;line-height:18px;overflow-wrap:anywhere;max-height:38px;overflow:auto}
+.session-notices>*{margin:0;font-size:12px;line-height:18px}
+.session-notices :empty,#panel-notice:empty{display:none}
+#network-status{margin-left:auto}
+#login-notice,#panel-notice{color:#ffdfa2}
+#panel-notice{font-size:12px;margin:0;line-height:18px;max-height:36px;overflow:auto}
+.character-setup:has(> :not([hidden])){position:fixed;inset:12% 12px auto;margin:auto;max-height:80dvh;max-width:840px;overflow:auto;z-index:6;box-shadow:0 14px 40px #000a;border:1px solid var(--brass);background:var(--ink);border-radius:10px}
+.character-setup>.play-panel{margin:0}
+.character-selection-slot{padding:8px 0}
+header>details{margin:0;padding:0;background:none;font-size:13px}
+header>details>summary{padding:5px 0;color:#b6d1c9}
+header>details[open]>summary{color:var(--brass)}
+header>details>div{position:absolute;right:0;top:100%;border-radius:8px;border:1px solid var(--brass);box-shadow:0 12px 28px #081315b3;z-index:8;padding:12px 16px;background:#1c3336;width:min(100%,730px);max-height:68dvh;overflow:auto;overscroll-behavior:contain}
+header>details h2{font-size:16px;margin:0}
+header>details p{margin:7px 0}
+#play-help>div{width:min(100%,480px)}
+#play-tools{gap:4px;margin:0}
+#play-tools button{flex:1 0 auto;background:linear-gradient(#29484f,#1b323a);border-color:#466765;border-radius:5px}
+#play-tools button:nth-child(-n+5){color:#ffe5ad;border-color:#88775c}
 #play-tools button[aria-expanded="true"]{border-color:#a7dfbc;background:#355b54}
-#play-tools button:hover,.session-controls button:enabled:hover,#play-area button:enabled:hover,#quickbar button:enabled:hover{border-color:#a7dfbc;filter:brightness(1.15)}
+#play-tools button[data-front]{background:#725331;border-color:var(--brass);color:#fff3cc}
+button:enabled:hover{border-color:#a7dfbc;filter:brightness(1.14)}
 #play-area{
- display:grid;gap:8px 10px;
- grid-template-columns:clamp(240px,19vw,270px) minmax(0,1fr) clamp(290px,22vw,328px);
- grid-template-rows:auto 1fr;
+ position:relative;display:grid;gap:6px 8px;min-height:0;
+ --left:clamp(232px,16.6vw,276px);--right:clamp(267px,19vw,316px);
+ grid-template-columns:var(--left) minmax(0,1fr) var(--right);
+ grid-template-rows:auto minmax(0,1fr);
  grid-template-areas:"team map battle" "members map battle";
 }
-#play-area>*{min-width:0;overflow-wrap:anywhere}
+#play-area>*{min-width:0;min-height:0;overflow-wrap:anywhere}
 #battle-hud{grid-area:team}
-.map-area{grid-area:map}
+.map-area{grid-area:map;position:relative}
+.stage{border-color:#b99564;box-shadow:0 0 0 2px #102326,inset 0 0 0 1px #fff6}
 #world{height:auto;aspect-ratio:1280 / 820}
-#status{font-size:13px;margin-top:5px;min-height:0;line-height:1.5}
-.hud{font-size:12px;padding:5px 9px;top:8px;left:8px}
-#minimap-toggle{font-size:13px;padding:6px 10px}
-#battle-panel{grid-area:battle;margin:0;padding:10px;display:flex;flex-direction:column;gap:7px}
+#status{font-size:13px;min-height:0;line-height:19px;max-height:38px;overflow:auto}
+.hud{font-size:12px;padding:4px 8px;top:7px;left:7px;line-height:1.55}
+#minimap-toggle{font-size:13px;padding:5px 10px;background:#16353ce8}
+#hero-revival-panel{position:absolute;left:5px;bottom:24px;margin:0;padding:8px;max-width:min(95%,470px);max-height:85%;overflow:auto;background:#29393e;z-index:4;box-shadow:0 6px 16px #0007}
+#hero-revival-panel summary{color:#ffd593;font-weight:bold}
+#hero-revival-panel p{margin:6px 0;font-size:13px}
+#battle-panel{grid-area:battle;margin:0;padding:8px;display:flex;flex-direction:column;gap:6px}
 #battle-panel h2,.member-selection-panel h3{font-size:14px;margin:0;color:#c9edd9}
 #battle-panel .controls{gap:5px;margin:0;align-items:stretch}
 #battle-panel label{max-width:100%;min-width:0;font-size:13px}
 #battle-panel .controls>label:first-child{flex-basis:100%;display:flex;gap:7px;align-items:center}
 #battle-panel select{min-width:0;flex:1;padding:6px}
-#battle-panel .controls>button{flex:auto;padding:5px 3px;font-size:13px;min-height:32px}
+#battle-panel .controls>button{flex:auto;padding:5px 3px;font-size:13px;min-height:29px}
 #battle-panel :is(#battle-nearest,#battle-approach){flex:1 1 45%}
 #battle-attack{background:#236453;border-color:#6baa87;font-weight:600}
 #battle-stop{background:#593b35;border-color:#ae776a}
@@ -48,15 +72,15 @@ header h1{font-size:21px;margin:0}
 #combat-log{margin-top:auto;border-top:1px solid #44605e;padding-top:5px;max-height:86px;font-size:12px;line-height:1.5}
 /* Retain the original textual summary until the team HUD has content. */
 #battle-hud:not(:empty)~#battle-panel #actor-health{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#member-selection{grid-area:members;margin:0;padding:8px;scroll-padding-block:60px 6px;border:1px solid #44605e;border-radius:8px;background:#182c30}
+#member-selection{grid-area:members;margin:0;padding:8px;scroll-padding-block:28px 6px;border:1px solid #44605e;border-radius:8px;background:#182c30}
 .member-selection-panel{position:relative;display:flex;flex-direction:column;gap:6px}
 .member-selection-panel h3{display:flex;align-items:center;min-height:29px;padding-right:36%}
 .member-selection-panel [role="group"]{display:flex;flex-wrap:wrap;gap:4px}
 .member-selection-panel button{font-size:12px;padding:4px;min-height:29px;overflow-wrap:anywhere}
 .member-selection-panel button[aria-pressed="true"]{border-color:#ffdfa2;background:#355b54;color:#ffedc7}
-.member-selection-panel h3+[role="group"] button{flex:1 1 45%;min-width:0}
+.member-selection-panel h3+[role="group"] button{flex:1 1 45%;min-width:0;line-height:1.25}
 .member-selection-panel h3+[role="group"] button:first-child{position:absolute;right:0;top:0;width:34%}
-.member-selection-panel label{display:flex;align-items:center;font-size:12px;flex:1}
+.member-selection-panel label{display:flex;align-items:center;font-size:12px;flex:auto;white-space:nowrap}
 .member-selection-panel input{margin:3px}
 .member-selection-panel p{font-size:12px;line-height:1.5;margin:0}
 .member-selection-panel [role="status"]{position:sticky;top:0;z-index:1;color:#d7e9e3;background:#182c30}
@@ -69,44 +93,94 @@ header h1{font-size:21px;margin:0}
 #pet-stat-item-panel .controls>label,#equipment-panel .controls>label,#pet-equipment-panel .controls>label,#pet-unequip-panel .controls>label{flex:1 1 240px;max-width:100%;min-width:0}
 #pet-stat-item-panel select,#equipment-panel select,#pet-equipment-panel select,#pet-unequip-panel select{display:block;width:100%;max-width:100%;min-width:0}
 #appearance-status{font-size:12px;margin:6px 0}
-[data-shell-panel],#skills-panel{scroll-margin-top:110px}
 .panel-fold{float:right;margin:0 0 10px 12px}
 .panel-hint{font-size:12px;margin:0 0 12px}
 button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffdfa2;outline-offset:3px}
 #area-heal-results{white-space:pre-wrap;overflow-wrap:anywhere}
-@media(min-width:981px){
- /* Long saved-group lists and battle history scroll locally. */
- #member-selection{contain:size;min-height:207px;overflow:auto}
- #battle-panel{contain:size;min-height:453px;overflow:auto}
- #combat-log{flex:1;min-height:40px;max-height:none}
+
+/* Long content stays inside its window. Pointer events pass through the rest
+   of the layer so map selection and native slot drag/drop remain available. */
+#play-windows{position:absolute;inset:0;z-index:3;pointer-events:none}
+#play-windows>.play-panel{pointer-events:auto}
+#play-windows>.play-panel:not(dialog){
+ width:min(570px,100%);position:absolute;left:0;top:0;max-height:100%;overflow:auto;
+ overscroll-behavior:contain;scroll-padding-top:50px;padding:0 12px 12px;margin:0;
+ border-radius:9px;border-color:var(--rim);box-shadow:0 8px 20px #09181db0;
+ background:linear-gradient(135deg,#223f43,#182d33);font-size:14px;
 }
-@media(max-width:1160px){
- main{padding:8px}
- #play-tools button{padding-inline:5px}
+#play-windows>.play-panel[data-front]:not(dialog){border-color:var(--brass);outline:1px solid #0d181c}
+#play-windows :is(#bag-panel,#skills-panel,#pets-panel):not(dialog){width:min(790px,100%)}
+#play-windows #minimap-panel:not(dialog){width:min(312px,100%)}
+#play-windows :is(#chat-panel,#role-panel):not(dialog){width:min(475px,100%)}
+.window-title{display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:3;padding:5px 10px;margin:0 -12px 8px;min-height:40px;cursor:grab;touch-action:none;user-select:none;background:linear-gradient(#395657,#254548);border-bottom:1px solid #768877}
+.window-title::before{content:"";width:12px;height:15px;background:radial-gradient(#ebc993 1px,transparent 1.5px) 0 0/5px 5px}
+.window-title:active{cursor:grabbing}
+.window-title h2{flex:1;margin:0;color:#ffe1aa;font-size:16px;line-height:1.35}
+.window-title .panel-fold{float:none;margin:0;min-width:30px;padding:0 6px;font-size:20px;line-height:26px}
+#play-windows :is(p,.controls){margin-block:7px;line-height:1.55}
+#play-windows .controls{gap:6px}
+#play-windows label,#play-windows input,#play-windows select,#play-windows button{min-width:0;max-width:100%}
+#play-windows .controls>label:has(select){flex:1 1 210px}
+#play-windows .controls>label select{display:block;width:100%}
+#play-windows :is(button,select):not(.bag-slot,.panel-fold){padding:5px 8px}
+#play-windows .window-title select{font-size:12px;max-width:36%}
+#play-windows h3{font-size:15px;color:#b7eaca;margin:10px 0 4px}
+#play-windows .panel-hint{color:#b5c6bd}
+#bag-grid{gap:3px}
+/* Shift-drag must originate on the draggable button, including its icon. */
+#bag-grid .bag-slot{min-height:74px;padding:3px;user-select:none}
+#bag-grid .bag-slot>*{pointer-events:none}
+#bag-grid .bag-slot small{background:#13272bce}
+#bag-grid .bag-slot:enabled:hover{border-color:#ffdfa2}
+#play-windows .play-panel>section{border-top:1px solid #436561;margin-top:10px}
+@media(min-width:981px) and (min-height:620px){
+ main{height:100dvh;display:flex;flex-direction:column;gap:4px}
+ main>*{flex:none}
+ .character-setup:has(> [hidden]+[hidden]){display:none}
+ #play-area{flex:1;grid-template-rows:minmax(0,max-content) minmax(148px,1fr)}
+ #member-selection,#battle-panel,#battle-hud{overflow:auto;overscroll-behavior:contain}
+ #member-selection,#battle-panel{contain:size}
+ #battle-panel>*{flex:none}
+ #battle-status,#drop-capacity-note{max-height:60px;overflow:auto}
+ #battle-focus :is(.party-reason,.party-result,.party-command){max-height:55px;overflow:auto}
+ #combat-log{flex:1;min-height:38px;max-height:none}
+ .map-area{container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+ .stage{width:min(100%,calc((100cqh - 24px) * 1280 / 820));flex:none}
+ #panel-notice{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:#142527f5;padding:4px 8px;border-radius:4px;width:max-content;max-width:90%;max-height:52px;z-index:5;pointer-events:none}
+ #play-windows>.play-panel:not(dialog){max-width:calc(100% - var(--left) - var(--right) - 16px)}
+ main #quickbar{margin:0;padding:5px 8px;gap:3px 6px}
+ main #quickbar .quickbar-slot{height:45px;min-height:0;line-height:1.28;padding:2px 4px;overflow:auto}
+ main #quickbar :is(button,select):not(.quickbar-slot){padding-block:3px;min-height:26px}
+ main #quickbar p:last-child{font-size:12px;line-height:16px;max-height:32px;overflow:auto}
+ main #quickbar .quickbar-status{font-size:12px;line-height:16px;max-height:32px;overflow:auto}
+ main #quickbar-source{flex:1 1 135px}
 }
-@media(min-width:981px) and (max-height:700px){
- main{padding-top:4px}
- .session-notices{margin-top:1px}
- #play-tools{padding:3px 0 5px}
- #member-selection{min-height:172px;padding:6px}
- .member-selection-panel{gap:3px}
- .member-selection-panel button{min-height:26px;padding:2px}
+@media(max-width:1230px){
+ main{padding:4px}
+ header{gap:4px}
+ #play-tools button,.session-controls button{padding-inline:4px}
+ #bgm-controls input[type=range]{width:48px}
+}
+@media(max-width:980px),(max-height:619px){
+ #play-windows{position:fixed;inset:8px;z-index:5}
+ #play-tools{margin:6px 0}
+ #member-selection,#battle-panel{max-height:480px;overflow:auto}
+ #network-status{margin-left:0}
+ .session-notices{max-height:88px}
 }
 @media(max-width:980px){
  #play-area{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"map map" "team battle" "members battle";align-items:start}
- #play-tools{position:static}
- #network-status,.session-controls{margin-left:0}
- #member-selection{max-height:340px;overflow:auto}
- [data-shell-panel],#skills-panel{scroll-margin-top:12px}
 }
 @media(max-width:650px){
- header{gap:8px}
- .game-brand{font-size:12px}
  #play-area{grid-template-columns:minmax(0,1fr);grid-template-areas:"map" "team" "members" "battle"}
  .hud{font-size:10px;max-width:calc(100% - 12px);padding:4px;top:5px;left:5px}
- .panel-fold{float:none;margin:0 0 8px}
+ .window-title h2{font-size:14px}
+ #play-windows>.play-panel:not(dialog){padding-inline:7px}
+ .window-title{margin-inline:-7px}
+ #play-windows .window-title select{max-width:32%}
+ #play-windows .bag-grid{gap:2px}
+ #play-windows .controls>label{max-width:100%}
 }
-
 #role-panel{font-variant-numeric:tabular-nums}
 #role-panel .controls,#role-panel p{margin:8px 0}
 .role-summary,.role-attributes>div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
