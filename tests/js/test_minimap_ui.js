@@ -83,10 +83,18 @@ ui.sync(state,3);ui.paint(frame);ui.destroy();blank();ui.sync(state,3);ui.paint(
  const active=new window.MinimapUI(),data={...map,width:256,height:256,ground:Array(16384).fill(0)};
  const current={...frame,data,player:actor(101,85)};
  active.sync(state,3);active.paint(current);
- assert.match(legend.textContent,/往马吉利塔北部（本段目标）/);assert.equal(text.length,4);
- assert.deepEqual(text[3].slice(1),[209.71875,176.5703125]);
+ assert.match(legend.textContent,/往马吉利塔北部（本段目标）/);
+ assert.match(legend.textContent,/4 仓库管理员　5 瞬移能手　6 贝乐/);
+ assert.deepEqual(text.map(row=>row[0]),['1','2','3','4','5','6']);
+ assert.deepEqual(text[5].slice(1),[209.71875,176.5703125]);
+ const initial=text.splice(0);
+ for(const [value,label] of [['warehouse','仓库管理员'],['teleporter','瞬移能手']]){
+  selector.value=value;active.paint(current);
+  assert.ok(legend.textContent.includes(label+'（本段目标）'));
+  assert.deepEqual(text.splice(0),initial);
+ }
  selector.value='guild';active.paint(current);
- assert.match(legend.textContent,/贝乐（本段目标）/);assert.equal(text.length,8);
+ assert.match(legend.textContent,/贝乐（本段目标）/);assert.deepEqual(text,initial);
  selector.value='111';active.paint(current);assert.doesNotMatch(legend.textContent,/本段目标/);
  active.clear();assert.equal(legend.textContent,'● 自己');blank();
 }
