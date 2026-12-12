@@ -1,0 +1,131 @@
+{
+  "offline": true,
+  "server_gameplay_seconds": 0,
+  "source_scope": "Digest of each local report. Source revisions differ. Replaying these scenarios cannot establish gameplay, packet or asset outcomes.",
+  "browser": "159.0.8154.58",
+  "viewports": [
+    "1920x1080",
+    "1440x900",
+    "1366x768",
+    "1280x720"
+  ],
+  "scenes": [
+    "login",
+    "selection",
+    "entry",
+    "shop",
+    "warehouse",
+    "techniques",
+    "transition",
+    "party",
+    "pets",
+    "bag",
+    "role",
+    "skills",
+    "quest",
+    "npc",
+    "system",
+    "combat",
+    "skill-preview",
+    "moving"
+  ],
+  "full_bounds_in_view": true,
+  "screenshots_1280": {
+    "quest.png": "4fe712d8564648ed0fb50e444849db7f44fea061350c4af37cc95e9c59bc91fb",
+    "login.png": "3d3ed7a7639aff8425c17b96512ed8672e70a870bdab75699deb72a51be5a113",
+    "selection.png": "b9fd00b5d38d5d91404c836158d2fa7e1ceca37689db4a8cd330b608f0019fd1",
+    "combat.png": "09a22b3d655b4ce749e804afd9f1a36f6d45f0cbb713a4cdc634e2c859c5624d",
+    "party.png": "1efc552daa6e6004f4bb96132f5404a335af460afa8945a38a7c9d35f7ab57e1",
+    "shop.png": "1b0305b1e6b440829d09f5a1f3bda6825121abb4c815df209efe599476e96657",
+    "role.png": "7739d1373e38ed851d720fc4916b8c253c4f62971062d45c9219d052dcc219f6",
+    "moving.png": "bdb0cb5de9cb7f6db07179ccbe5705e574a455b1a9748f91d16e050f6c199fda",
+    "skill-preview.png": "65dbc41bb601f1eff98e479bf108481fc398934806649aea20bb4a5e3cf6624b",
+    "system.png": "fcbbd279dfde165cafde5f4bdc5362e9c3baf0939c161b4bb751bf06da994135",
+    "entry.png": "2ef5b84b5384f5596fadd37c7776b0fd793bd80cf607a8ea9a3511436c224677",
+    "techniques.png": "c4c1d79d4c6b18ba6064a6fc927f8adaf69b9a187f1a434758da906952ccd8f4",
+    "pets.png": "5e93f4cc8d28a6713edbd812721029e34c0a2cad897c9cb8c751460201f8c2ef",
+    "npc.png": "565dedadf9d09585cb25d873e8841c9a36aca2003bdd2dba17f2a2da9e93c6ac",
+    "warehouse.png": "ab9ad44c0af39feea4e65e482a4a1a0d303dc1ac66f3f131e656d23f549359b3",
+    "transition.png": "7d64e44e4ae0e2368a059671c6c28e4ad0ac17d01150f9f628455e952d75ce4c",
+    "skills.png": "586670c65c7ee0aa4422c2dc420845933504853ed643381de810da0f606a973c",
+    "bag.png": "8c2b2902cc0741c659c53866dd54ead3f505b37db1e09931e48e2ad2aa9c17c1"
+  },
+  "recording_1280": {
+    "synthetic.webm": "5bfa959ca56291088ee48fb1212d8aab2a32819bbcf883c6a143db789b5b56ef"
+  },
+  "reports": {
+    "t1801-scenes-03": {
+      "status": "passed",
+      "sha256": "59f5b07d3ec9f550f90a7dec1ef485397aee522c71135064627e485dca553c3a",
+      "checks": 18
+    },
+    "t1801-scenes-04": {
+      "status": "passed",
+      "sha256": "7736dbe03996c33d74a3ace14b3ac9bfbffc4fcca467663e7b5be8b5a70d78f0",
+      "checks": 18
+    },
+    "t526-storage-pet-browser-p5a": {
+      "status": "passed",
+      "sha256": "e9ddc22c2fe99b303014c7c4a446293818b821c6d47ff6fce295a015e1029c08",
+      "checks": 7
+    },
+    "storage-browser-p5b": {
+      "status": "passed",
+      "sha256": "c016027e6cbd6680fb3ac00073a35f3b07f99eaba3b94d288dd4fc6c3587781d",
+      "checks": 6
+    },
+    "t382-sale-browser-p5b": {
+      "status": "passed",
+      "sha256": "96aeb6d8763c9a17a1293d2e0ad7d7d164c356e4f23d0e8fcd89d4f1c28bb1bb"
+    },
+    "t417-skill-allocation-browser-p5exp02": {
+      "status": "passed",
+      "sha256": "a80d6d1f944beaea51de5b90ff2193e14d2237b405c61d3f591bb22ccf6ae37e"
+    },
+    "t725-fireball-browser-p5a": {
+      "status": "passed",
+      "sha256": "cda145016ba055735ebfdae01b24a81eecb2dd9e4ca2c2be1ef8e00ec604d0f1",
+      "checks": 17
+    },
+    "t987-member-browser-exp05": {
+      "status": "passed",
+      "sha256": "ec3fc7c1407a12a81ab8134d75da79d164e08e7e64c98a49cd24d4d8b4a2b506",
+      "checks": 41
+    },
+    "t1462-world-map-browser-p5b": {
+      "status": "passed",
+      "sha256": "a02dbeb5a604817d02016fffc5eeb7890c01cdf0b51057c99a156d50f1073ca7",
+      "checks": 19
+    },
+    "t973-motion-browser-p5a": {
+      "status": "passed",
+      "sha256": "15dac73c72340bb38e0894fc8373afc8099adf1151e9b5ad70865669cee431d4",
+      "checks": 39
+    },
+    "t1051-quick-item-browser-p5-04": {
+      "status": "passed",
+      "sha256": "43bd6fbc4999ff769fdd43b7576dce2f95b92621743b5a65c070f7702730b9d8",
+      "checks": 16
+    },
+    "t1100-delayed-quick-item-p5-04": {
+      "status": "passed",
+      "sha256": "aa24cfd69f05d00267d886f8122eb94d62889c9f88b43d63bf608ac1e7680692",
+      "checks": 29
+    },
+    "t1600-feedback-browser-p5-03": {
+      "status": "passed",
+      "sha256": "1648c6bf89f8e90e1bf4c52790d7b431b98c467e279a1d1c2de3f7035f592031",
+      "checks": 13
+    },
+    "field-audio-browser-p5-03": {
+      "status": "passed",
+      "sha256": "9b1988c0336e8018a2aae55081116690d053b10c931e5a3f673c54590497b591",
+      "checks": 12
+    },
+    "t1492-bgm-browser-p5-03": {
+      "status": "passed",
+      "sha256": "52bc7e5382c7b567e947f16fcc062defb434f3a9d9b033e5a4ea955bf26f9748",
+      "checks": 27
+    }
+  }
+}

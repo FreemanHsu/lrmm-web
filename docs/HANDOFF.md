@@ -1,9 +1,13 @@
-# 第四阶段交付 · 2026-12-12
+# 联合开发交接 · 2026-12-13
 
 ## 第五、六阶段联合开发
 
 [第五阶段](tasks/T1801-experience.md)进行中，第四阶段暂停与旧授权仅作历史记录。本次账号约束及待验收条件见任务页。
 
+
+先核对[地图服务排障](evidence/t1801-experience/stage-acceptance.md)及 CURRENT。历史离线存档参照 `var/world-loop/preexitverify04.json` 和第四阶段 final-checks 的七项摘要，不能直接作为新操作前像。
+
+## 第四阶段历史交付
 
 第四阶段从 `4de48598` 开始，已从 `codex/world-loop` 快进合入 `main`。实服复验版本为 `e1e12d05`，合入前的导航整理为 `90730c47`，详见[主线交付记录](repository/README.md)。[当前事实](CURRENT.md)列出最终角色和资产，[验收记录](evidence/t1800-world-loop/stage-acceptance.md)区分四轮操作、失败尝试、刷新、重连和重新选角。玩家从[任务与探索](WORLD-LOOP.md)开始。
 
