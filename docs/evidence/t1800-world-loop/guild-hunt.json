@@ -1,0 +1,15 @@
+{"scope": "Chrome on 025. Last pickup includes callbacks pumped by DOM read after the state snapshot. First attempt in town blocked before game write. Body size reconstructed from frozen candidate and UUID length.",
+ "records": [
+  {"window":["03-skin01-pre","03-skin01"],"epoch":1236,"page":["move","move","pickup"],"zoneSendCountsDecimal":{"114":2,"129":1},"status":"confirmed","count":1},
+  {"window":["03-skin02-pre","03-skin02"],"epoch":1237,"page":["move","move","pickup"],"zoneSendCountsDecimal":{"114":2,"129":1},"status":"confirmed","count":2},
+  {"window":["03-skin03-pre","03-skin03"],"epoch":1238,"page":["move","move","pickup"],"zoneSendCountsDecimal":{"114":2,"129":1},"status":"confirmed","count":3},
+  {"window":["03-skin04-pre","03-skin04"],"epoch":1239,"page":["move","move","pickup"],"zoneSendCountsDecimal":{"114":2,"129":1},"status":"confirmed","count":4},
+  {"window":["03-skin05-pre","03-skin05"],"epoch":1246,"page":["move","move","pickup"],"zoneSendCountsDecimal":{"114":2,"129":1},"status":"confirmed","count":5},
+  {"window":["03-skin06-pre","03-skin06"],"epoch":1247,"page":["move","move","pickup"],"zoneSendCountsDecimal":{"114":2,"129":1},"status":"confirmed","count":6},
+  {"window":["03-skin07-pre","03-skin07"],"epoch":1248,"page":["pickup"],"zoneSendCountsDecimal":{"129":1},"status":"confirmed","count":7},
+  {"window":["03-skin08-pre","03-skin08"],"epoch":1250,"page":["pickup"],"zoneSendCountsDecimal":{"129":1},"status":"confirmed","count":8},
+  {"window":["03-skin09-pre","03-skin09"],"epoch":1251,"page":["pickup"],"zoneSendCountsDecimal":{"129":1},"status":"confirmed","count":9},
+  {"window":["03-skin10-approach-pre","03-skin10"],"epoch":1253,"page":["move","move","move","move","move","pickup"],"zoneSendCountsDecimal":{"114":5,"129":1},"status":"confirmed","callbackBound":"03-hides10","count":10},
+  {"window":["03-139pre","03-wait-final"],"map":"057","epoch":1258,"quest":139,"page":["quests/action"],"bytes":5373,"limitExclusive":4096,"zoneDelta":{},"previousReceiptQuest":106,"previousSession":true,"unchanged":["quests","pets","player","inventory"],"state":1,"hideCount":10}
+ ]
+}
