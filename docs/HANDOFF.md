@@ -7,6 +7,8 @@
 
 先核对[地图服务排障](evidence/t1801-experience/stage-acceptance.md)及 CURRENT。历史离线存档参照 `var/world-loop/preexitverify04.json` 和第四阶段 final-checks 的七项摘要，不能直接作为新操作前像。
 
+本轮只获准重启异常地图进程，必要时可重启两张地图服务。20167 已正常停止，因磁盘只读未能启动。整台来宾的离线副本修复须另获许可。禁止把 12 月 1 日的旧快照作为本轮可恢复前像。自有账号的三槽均非空，其他预置账号未确认归属。未创建账号或角色。任务网关于 01:25 离线关闭，未动共享转发。
+
 ## 第四阶段历史交付
 
 第四阶段从 `4de48598` 开始，已从 `codex/world-loop` 快进合入 `main`。实服复验版本为 `e1e12d05`，合入前的导航整理为 `90730c47`，详见[主线交付记录](repository/README.md)。[当前事实](CURRENT.md)列出最终角色和资产，[验收记录](evidence/t1800-world-loop/stage-acceptance.md)区分四轮操作、失败尝试、刷新、重连和重新选角。玩家从[任务与探索](WORLD-LOOP.md)开始。
