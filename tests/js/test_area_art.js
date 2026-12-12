@@ -9,10 +9,10 @@ class Presentation {
 const w=global.window={document:{
  createElement(tag){assert.equal(tag,'script');return {remove(){this.removed=true}}},
  head:{append(s){pending.push(s)}}
-},AreaHealPresentation:Presentation,AreaStunPresentation:Presentation,AreaDamagePresentation:Presentation,
+},PetFamilyPresentation:Presentation,AreaHealPresentation:Presentation,AreaStunPresentation:Presentation,AreaDamagePresentation:Presentation,
  LRMM_LOW_FIREBALL_ASSETS:{valid:true}};
-require('../../web/area-art.js');
-const art=w.AreaArt;
+require('../../web/skill-art.js');
+const art=w.SkillArt;
 const cap={area_heal_capability:{skill:12}},valid=()=>true;
 async function run(){
  await art.sync({},valid);assert.equal(pending.length,0);
@@ -44,6 +44,29 @@ async function run(){
  w.LRMM_AREA_DAMAGE_ASSETS={valid:true};pending.shift().onload();
  assert.deepEqual(await g,[]);assert.equal(w.areaDamagePresentation.context,ctx);
  art.clear();assert.ok(created.at(-1).destroyed);
+ const demand={casters:[{profile:{skill:21}}]};
+ await art.syncPet({casters:[{profile:{skill:19}}]},valid);
+ assert.equal(pending.length,0);
+ const first=art.syncPet(demand,valid);
+ const second=art.syncPet(demand,valid,ctx);
+ assert.equal(pending.length,1);
+ assert.equal(pending[0].src,'pet-family/pet-family-assets.js');
+ await art.sync({},valid,ctx);
+ w.PET_FAMILY_ASSETS={valid:true};pending.shift().onload();
+ await Promise.all([first,second]);
+ const pet=w.petFamilyPresentation;
+ assert.equal(pet.context,ctx);assert.equal(w.PET_FAMILY_ASSETS,undefined);
+ await art.syncPet(null,valid,ctx);assert.equal(w.petFamilyPresentation,pet);
+ await art.syncPet(null,valid);assert.equal(w.petFamilyPresentation,null);
+ assert.ok(pet.destroyed);
+ const stale=art.syncPet(demand,valid,ctx);
+ await art.syncPet({casters:[]},valid,ctx);
+ w.PET_FAMILY_ASSETS={valid:true};pending.shift().onload();await stale;
+ assert.equal(w.petFamilyPresentation,null);
+ const late=art.syncPet(demand,valid);
+ art.clear();
+ w.PET_FAMILY_ASSETS={valid:true};pending.shift().onload();await late;
+ assert.equal(w.petFamilyPresentation,null);
  console.log('Area art demand, deduplication, stale events, errors, active skill deltas and teardown verified');
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

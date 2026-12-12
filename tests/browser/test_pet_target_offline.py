@@ -1,6 +1,7 @@
 """Normal pet20 panel, synthetic authority only; no actual skill or server."""
 import argparse,json,sys
 from offline_page import ROOT,run_page
+from experience_controls import front,close,SOURCE
 sys.path.insert(0,str(ROOT/'gateway'))
 from pet_target_skill import profile
 HISTORY='docs/evidence/t857-delayed-pet-actual01/report.json'
@@ -33,13 +34,15 @@ def verify(page,out,r):
     def select():
         page.locator('#pet-target-caster').select_option('0');page.locator('#pet-target-select').click()
     page.evaluate(SETUP,state)
+    front(page,'system-panel')
     page.locator('#quickbar-source').select_option('pet-skill:20:0')
     page.locator('#quickbar-target').select_option('0');page.locator('#quickbar-bind').click()
-    page.keyboard.press('F1')
+    close(page,'system-panel');page.locator('#world').focus();page.keyboard.press('F1')
     check('petTargetUI.busy && __calls.length===0 && !document.getElementById("skills-panel").hidden','normal F1 bound pet opens current preview without POST')
     page.locator('#pet-target-cancel').click()
+    front(page,'system-panel')
     page.locator('#quickbar-target').select_option('10');page.locator('#quickbar-bind').click()
-    page.keyboard.press('F1')
+    close(page,'system-panel');page.locator('#world').focus();page.keyboard.press('F1')
     check('quickbarIntegration.ui.page===1 && petTargetUI.preview?.caster.slot===0 && __calls.length===0','second-page F1 keeps the selected active slot and only previews')
     page.locator('#pet-target-cancel').click()
     panel();select()
@@ -67,4 +70,4 @@ def verify(page,out,r):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True);a=p.parse_args()
-    raise SystemExit(run_page(a.output,'t899-pet20-browser-',(__file__,HISTORY,'gateway/pet_target_skill.py'),verify))
+    raise SystemExit(run_page(a.output,'t899-pet20-browser-',(__file__,SOURCE,HISTORY,'gateway/pet_target_skill.py'),verify))

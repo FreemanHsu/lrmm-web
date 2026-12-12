@@ -1,4 +1,4 @@
-/* Area effects have large sparse frame tables. Only the fixed local files
+/* Owner and pet effects have large sparse frame tables. Only the fixed local files
  * below can be requested. Incoming skill data never supplies a URL. */
 (function(root){
  'use strict';
@@ -8,13 +8,14 @@
   {kind:'damage',skill:13,property:'areaDamagePresentation',create:p=>new root.AreaDamagePresentation(root.LRMM_LOW_FIREBALL_ASSETS,p)}
  ];
  const pending=new Map();
- let version=0;
+ const pet={kind:'pet',property:'petFamilyPresentation'};
+ let version=0,petVersion=0;
  function request(kind){
   if(pending.has(kind))return pending.get(kind);
   const task=new Promise(resolve=>{
-   const script=root.document.createElement('script'),key='LRMM_AREA_'+kind.toUpperCase()+'_ASSETS';
+   const script=root.document.createElement('script'),key=kind==='pet'?'PET_FAMILY_ASSETS':'LRMM_AREA_'+kind.toUpperCase()+'_ASSETS';
    script.async=true;
-   script.src='area-'+kind+'/area-'+kind+'-assets.js';
+   script.src=kind==='pet'?'pet-family/pet-family-assets.js':'area-'+kind+'/area-'+kind+'-assets.js';
    const finish=ok=>{
     script.onload=script.onerror=null;
     script.remove();
@@ -33,8 +34,34 @@
   root[family.property]?.destroy();
   root[family.property]=null;
  }
- function clear(){version++;families.forEach(release)}
+ function clear(){version++;petVersion++;families.forEach(release);release(pet)}
+ // Pet and owner capability deltas can arrive in either order. Only the
+ // corresponding family invalidates its own outstanding load.
+ async function syncPet(capabilities,current,context=null){
+  if(!current())return [];
+  const token=++petVersion;
+  const valid=()=>token===petVersion&&current();
+  const demand=capabilities?.casters?.some(row=>[15,21].includes(row.profile.skill));
+  if(!demand){
+   if(!context)release(pet);
+   return [];
+  }
+  if(root[pet.property])return [];
+  try{
+   const pack=await request(pet.kind);
+   if(!valid())return [];
+   const presentation=pack&&new root.PetFamilyPresentation(pack);
+   if(!presentation?.pack){
+    presentation?.destroy();
+    return ['pet'];
+   }
+   presentation.reset(context);
+   root[pet.property]=presentation;
+   return [];
+  }catch(_){return valid()?['pet']:[]}
+ }
  async function sync(state,current,context=null){
+  if(!current())return [];
   const token=++version,missing=[];
   const valid=()=>token===version&&current();
   await Promise.all(families.map(async family=>{
@@ -63,5 +90,5 @@
   }));
   return valid()?missing:[];
  }
- root.AreaArt={sync,clear};
+ root.SkillArt={sync,syncPet,clear};
 })(window);

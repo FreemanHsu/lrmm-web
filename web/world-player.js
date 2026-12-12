@@ -18,7 +18,7 @@ window.ownerHastePresentation=window.OwnerHastePresentation?new window.OwnerHast
 window.ownerShieldPresentation=window.OwnerShieldPresentation?new window.OwnerShieldPresentation(window.OWNER_SHIELD_ASSETS):null;
 window.monsterStunPresentation=window.MonsterStunPresentation?new window.MonsterStunPresentation(window.LRMM_STUN_ASSETS):null;
 window.petTargetPresentation=window.PetTargetPresentation?new window.PetTargetPresentation(window.PET_TARGET_ASSETS):null;
-window.petFamilyPresentation=window.PetFamilyPresentation?new window.PetFamilyPresentation(window.PET_FAMILY_ASSETS):null;
+window.petFamilyPresentation=null;
 window.petPositivePresentation=window.PetPositivePresentation?new window.PetPositivePresentation(window.PET_POSITIVE_ASSETS):null;
 function createBattleFeedback(){return window.BattleFeedback?new window.BattleFeedback(window.DROP_NOTICE_ASSETS,{onNotice:message=>window.gameplay?.note(message)}):null}
 window.battleFeedback=createBattleFeedback();
@@ -36,7 +36,7 @@ window.addEventListener('pageshow',event=>{
   // The existing pageshow handler below refreshes the authoritative connection once.
  }
 });
-window.addEventListener('pagehide',()=>{window.AreaArt?.clear();window.battleFeedback?.destroy();window.ownerPetPositiveUI?.clear();window.petEquipmentUI?.clear();window.petUnequipUI?.clear();window.quickbarIntegration?.clear();window.petUI?.closePocketDrag();window.heroRevivalUI?.clear();window.petStatItemUI?.clear();window.dyeItemUI?.clear();window.returnScrollUI?.clear();window.petTargetUI?.clear();window.petPositiveUI?.clear();window.equipmentEnchantUI?.clear();window.synergyUpgradeUI?.clear();window.inventoryDragUI?.clear();window.ownerCleanseUI?.clear();window.ownerSnatcherUI?.clear();window.fireballUI?.clear();window.monsterStunUI?.clear();window.ownerWeakenUI?.clear();window.ownerBindUI?.clear();window.areaStunUI?.clear();window.areaHealUI?.clear();window.areaDamageUI?.clear();window.gameplay?.suspendForest();window.chatUI?.clear();window.minimapUI?.clear();window.worldMapUI?.clear();window.mapBGMUI?.destroy();window.battleFeedback?.reset(null);selfHeal.reset(null);selfEvasion.reset(null);counter?.reset(null);petHeal?.reset(null);petHealTarget=null;fireball?.reset(null);lowFireball?.reset(null);fireballTarget=null;window.monsterStunPresentation?.reset(null);window.ownerWeakenPresentation?.reset(null);window.ownerBindPresentation?.reset(null);window.ownerSnatcherPresentation?.reset(null);window.ownerSpeedPresentation?.reset(null);window.ownerHastePresentation?.reset(null);window.ownerShieldPresentation?.reset(null);window.areaStunPresentation?.reset(null);window.areaHealPresentation?.reset(null);window.areaDamagePresentation?.reset(null);window.petTargetPresentation?.reset(null);window.petFamilyPresentation?.reset(null);window.petPositivePresentation?.reset(null);healContext=null;healSnapshotTerminal=null});
+window.addEventListener('pagehide',()=>{window.SkillArt?.clear();window.battleFeedback?.destroy();window.ownerPetPositiveUI?.clear();window.petEquipmentUI?.clear();window.petUnequipUI?.clear();window.quickbarIntegration?.clear();window.petUI?.closePocketDrag();window.heroRevivalUI?.clear();window.petStatItemUI?.clear();window.dyeItemUI?.clear();window.returnScrollUI?.clear();window.petTargetUI?.clear();window.petPositiveUI?.clear();window.equipmentEnchantUI?.clear();window.synergyUpgradeUI?.clear();window.inventoryDragUI?.clear();window.ownerCleanseUI?.clear();window.ownerSnatcherUI?.clear();window.fireballUI?.clear();window.monsterStunUI?.clear();window.ownerWeakenUI?.clear();window.ownerBindUI?.clear();window.areaStunUI?.clear();window.areaHealUI?.clear();window.areaDamageUI?.clear();window.gameplay?.suspendForest();window.chatUI?.clear();window.minimapUI?.clear();window.worldMapUI?.clear();window.mapBGMUI?.destroy();window.battleFeedback?.reset(null);selfHeal.reset(null);selfEvasion.reset(null);counter?.reset(null);petHeal?.reset(null);petHealTarget=null;fireball?.reset(null);lowFireball?.reset(null);fireballTarget=null;window.monsterStunPresentation?.reset(null);window.ownerWeakenPresentation?.reset(null);window.ownerBindPresentation?.reset(null);window.ownerSnatcherPresentation?.reset(null);window.ownerSpeedPresentation?.reset(null);window.ownerHastePresentation?.reset(null);window.ownerShieldPresentation?.reset(null);window.areaStunPresentation?.reset(null);window.areaHealPresentation?.reset(null);window.areaDamagePresentation?.reset(null);window.petTargetPresentation?.reset(null);window.petFamilyPresentation?.reset(null);window.petPositivePresentation?.reset(null);healContext=null;healSnapshotTerminal=null});
 let data=worlds[new URLSearchParams(location.search).get('map')] || worlds['057'];
 const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let nav=new N.Navigation(data.width,data.height,decode(data.flags_b64));
@@ -105,10 +105,14 @@ async function hydrateLive(state,valid=()=>true){
  const id=state.map||'057';if(!worlds[id])throw Error('地图 '+id+' 的资源尚未导出');
  if(data.map!==id)await switchMap(id,valid,state);
  if(!valid())return;
- const [missingArt]=await Promise.all([window.AreaArt?.sync(state,valid)??[],avatar.select(state.world,valid)]);
+ const [missingArt,missingPetArt]=await Promise.all([
+  window.SkillArt?.sync(state,valid)??[],
+  window.SkillArt?.syncPet(window.petTargetUI?.capabilities,valid)??[],
+  avatar.select(state.world,valid)
+ ]);
  if(!valid())return;
  effects.select(state.world?.player.appearance||0);
- el('appearance-status').textContent=avatar.reason+(effects.reason?'；'+effects.reason:'')+(missingArt.length?' · 部分群体技能特效未加载':'');
+ el('appearance-status').textContent=avatar.reason+(effects.reason?'；'+effects.reason:'')+(missingArt.length?' · 部分群体技能特效未加载':'')+(missingPetArt.length?' · 部分宠物技能特效未加载':'');
  soundSettings();
  el('login-notice').textContent=state.transport?.manager_login_result===2?'登录记录已切换至本次会话。':'';
  window.quickbarIntegration?.clear();
@@ -356,7 +360,7 @@ function liveEvent(e){
  if(e.type==='skills_state'&&live.ready&&healContext&&e.complete===true){
   const context=healContext;
   const current=()=>live.ready&&context===healContext&&context.epoch===live.epoch&&context.generation===live.generation;
-  window.AreaArt?.sync(e,current,context).then(missing=>{
+  window.SkillArt?.sync(e,current,context).then(missing=>{
    if(!current())return;
    soundSettings();
    if(missing.length)el('appearance-status').textContent='部分群体技能特效未加载';
@@ -399,6 +403,15 @@ function liveEvent(e){
  if(e.type==='owner_pets')ownerPetActors(e);
  const oldSkill=liveWorld?.skill_operation,oldPetTarget=window.petTargetUI?.operation,oldPetPositive=window.petPositiveUI?.operation;
  window.gameplay?.event(e);window.questActionUI?.event(e);window.inventoryTransferUI?.event(e);window.inventoryDragUI?.event(e);window.petStatItemUI?.event(e,live.generation);window.dyeItemUI?.event(e,live.generation);window.returnScrollUI?.event(e,live.generation);window.petTargetUI?.event(e,live.generation);window.petPositiveUI?.event(e,live.generation);window.equipmentEnchantUI?.event(e,live.generation);window.synergyUpgradeUI?.event(e,live.generation);window.selfEvasionUI?.event(e);window.petHealUI?.event(e,live.generation);window.ownerPetPositiveUI?.event(e,live.generation);window.ownerCleanseUI?.event(e,live.generation);window.ownerSnatcherUI?.event(e,live.generation);window.fireballUI?.event(e,live.generation);window.monsterStunUI?.event(e,live.generation);window.ownerWeakenUI?.event(e,live.generation);window.ownerBindUI?.event(e,live.generation);window.areaStunUI?.event(e,live.generation);window.areaHealUI?.event(e,live.generation);window.areaDamageUI?.event(e,live.generation);
+ if(e.type==='pet_target_state'&&live.ready&&healContext&&window.petTargetUI?.bound()){
+  const context=healContext;
+  const current=()=>live.ready&&context===healContext&&context.epoch===live.epoch&&context.generation===live.generation;
+  window.SkillArt?.syncPet(window.petTargetUI.capabilities,current,context).then(missing=>{
+   if(!current())return;
+   soundSettings();
+   if(missing.length)el('appearance-status').textContent='部分宠物技能特效未加载';
+  });
+ }
  // Only newly accepted live operation events may start visuals. Full state,
  // history and duplicate receipts never replay an earlier cast.
  if(e.type==='pet_target_operation'&&((e.operation?.skill===20&&e.operation?.level===2)||([15,21].includes(e.operation?.skill)&&[3,7].includes(e.operation?.level)))&&live.ready&&healContext?.world===liveWorld&&healContext.epoch===e.epoch&&healContext.generation===live.generation&&window.petTargetUI?.operation!==oldPetTarget&&window.petTargetUI?.operation?.request_id===e.operation?.request_id){
@@ -487,7 +500,7 @@ function liveEvent(e){
  if(petHealTarget&&(e.type==='combat'&&e.source===`${petHealTarget.slot}:${liveWorld?.player.entity_id}`||e.type==='attack_requested'&&e.actor===petHealTarget.slot))petHeal?.cancelTargetPose();
  if(e.type==='combat'&&e.source===`3:${liveWorld?.player.entity_id}`||e.type==='entity_state'&&e.key===`3:${liveWorld?.player.entity_id}`&&e.status===1||e.type==='vitals'&&e.actor_kind===3&&e.index===10&&e.value===0)cancelSkillPose();
  if(e.type==='phase'){
-  if(['offline','failed','selecting','disconnecting'].includes(e.phase))window.AreaArt?.clear();
+  if(['offline','failed','selecting','disconnecting'].includes(e.phase))window.SkillArt?.clear();
   if(e.phase!=='online'){window.quickbarIntegration?.clear();window.minimapUI?.clear();window.worldMapUI?.clear();window.mapBGMUI?.entry(e.phase);el('login-notice').textContent='';healContext=null;healSnapshotTerminal=null;window.battleFeedback?.reset(null);selfHeal.reset(null);selfEvasion.reset(null);counter?.reset(null);petHeal?.reset(null);petHealTarget=null;fireball?.reset(null);lowFireball?.reset(null);fireballTarget=null;window.monsterStunPresentation?.reset(null);window.ownerWeakenPresentation?.reset(null);window.ownerBindPresentation?.reset(null);window.ownerSnatcherPresentation?.reset(null);window.ownerSpeedPresentation?.reset(null);window.ownerHastePresentation?.reset(null);window.ownerShieldPresentation?.reset(null);window.areaStunPresentation?.reset(null);window.areaHealPresentation?.reset(null);window.areaDamagePresentation?.reset(null);window.petTargetPresentation?.reset(null);window.petFamilyPresentation?.reset(null);window.petPositivePresentation?.reset(null);effects.active(false);avatar.clear();el('appearance-status').textContent='连接变化，等待服务器外观状态';travelGeneration++;paused=true;accumulator=0;if(e.phase==='transitioning'){liveWorld=null;remoteActors.clear()}if(liveMode)el('status').textContent='连接未就绪，已暂停移动；重新入图后替换旧状态';}
   el('live-connect').disabled=!['offline','failed'].includes(e.phase);el('character-login').disabled=!['offline','failed'].includes(e.phase);el('live-disconnect').disabled=e.phase==='offline';
   el('live-fault').disabled=e.phase!=='online';

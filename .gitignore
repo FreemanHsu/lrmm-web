@@ -97,7 +97,7 @@ web/*
 
 !web/low-fireball-presentation.js
 
-!web/area-art.js
+!web/skill-art.js
 !web/area-stun-ui.js
 
 !web/area-stun-presentation.js
