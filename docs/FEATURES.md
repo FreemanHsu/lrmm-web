@@ -1,6 +1,12 @@
 # 完整功能矩阵与双队列 · 角色成长、装备与宠物培养
 
-用户2026-12-11授权的限定日常循环已跨两次独立完整会话及后续新登录保存通过，已按授权收束，[第二阶段核心流程](evidence/t1798-combat-loop/stage-acceptance.md)已通过。[第三阶段限定核心](evidence/t1799-growth-loop/stage-acceptance.md)在本地 codex/growth-loop 通过，完整目标暂停等待安排。玩家步骤见[成长与装备](GROWTH-LOOP.md)、[战斗](COMBAT-LOOP.md)与[日常玩法](DAILY-LOOP.md)，分类边界见[验收记录](evidence/t1794-daily-loop/stage-acceptance.md)。最新现场见[CURRENT](CURRENT.md)；完整A–I矩阵保留。
+前三阶段的限定核心流程均已通过验收并合入 `main`。下表列出玩家指南和各阶段验收记录。最新存档观察与已知问题见[当前事实](CURRENT.md)和[交接说明](HANDOFF.md)。
+
+|阶段|玩家步骤|验收范围与证据|
+|---|---|---|
+|一|[日常玩法](DAILY-LOOP.md)|[普通宠物主战、往返补给与重登保存](evidence/t1794-daily-loop/stage-acceptance.md)|
+|二|[主宠战斗](COMBAT-LOOP.md)|[主宠协同、技能成长与连续战斗](evidence/t1798-combat-loop/stage-acceptance.md)|
+|三|[成长与装备](GROWTH-LOOP.md)|[角色加点、装备、宠物获取与培养、两轮练级及存档核对](evidence/t1799-growth-loop/stage-acceptance.md)|
 
 ## 状态与证据规则
 

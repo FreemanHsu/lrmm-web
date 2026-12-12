@@ -4,7 +4,7 @@
 
 项目以原客户端、配套资源和实际协议为依据，将地图探索、角色战斗、宠物管理与物品操作带到浏览器中。网页通过本地 Python 网关连接游戏服务，使用 Canvas 绘制场景；进入游戏时无需运行原 Windows 客户端。
 
-**当前为实验性版本。** 已打通若干真实可玩的流程，完整功能复现、资源覆盖和长期运行验收仍在推进范围内。限定普通宠物主战日常循环已完成两次独立实服往返及重登保存核对，操作步骤见[日常玩法](docs/DAILY-LOOP.md)。第二阶段已验证[主宠战斗与技能操作](docs/COMBAT-LOOP.md)，第三阶段的玩家步骤见[成长、装备与宠物培养](docs/GROWTH-LOOP.md)。具体状态见[功能矩阵](docs/FEATURES.md)与[当前进展](docs/CURRENT.md)。
+**当前为实验性版本。** 可按[日常玩法](docs/DAILY-LOOP.md)出城练级、返城补给，学习[主宠战斗与技能操作](docs/COMBAT-LOOP.md)，再查看[角色成长、装备与宠物培养](docs/GROWTH-LOOP.md)。[第三阶段验收](docs/evidence/t1799-growth-loop/stage-acceptance.md)覆盖两次独立登录练级、一次超过 60 分钟的连续游玩和重登存档核对。完整功能、资源覆盖与长期稳定性仍有缺口，详见[功能矩阵](docs/FEATURES.md)与[当前进展](docs/CURRENT.md)。
 
 [功能与进度](docs/FEATURES.md) · [快速开始](#快速开始) · [技术架构](#技术架构) · [开发与测试](#开发与测试) · [项目文档](#项目文档)
 
@@ -172,6 +172,6 @@ LRMM_CLIENT_ROOT=/path/to/original-client \
 - [接口约定](docs/CONTRACTS.md)：当前有效的协议与公共接口索引。
 - [验证说明](docs/VALIDATION.md)：协议、资源与运行行为的验证方式。
 - [当前进展](docs/CURRENT.md)：最新阶段状态和已知问题。
-- [仓库与证据说明](docs/repository/GITHUB-PUBLISH.md)：版本管理范围、历史映射和归档恢复方式。
+- [仓库交付索引](docs/repository/README.md)记录各阶段主线交付、历史映射和归档恢复方式。
 
 Git 保存源码、构建与测试工具、必要回归数据及验证报告。大型历史截图和非必要执行归档已从发布历史中移出，原始材料另行保全；资源、凭据与本机运行记录由本地环境管理。
