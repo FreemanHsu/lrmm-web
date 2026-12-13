@@ -35,6 +35,8 @@ CAPABILITIES={k:dict(v,pet_transfer=True,pet_ids=[208,278,327,341]) for k,v in g
 # projection as a second exact version, without changing the NPC84 target.
 FRONTIER_CAPABILITIES={**CAPABILITIES, '86':dict(CAPABILITIES['84'],map='060'),
                        '88':dict(CAPABILITIES['84'],map='067')}
+# Phase 8 adds a single glove to all four keepers together. No mixed versions.
+PHASE8_CAPABILITIES={k:dict(v,item_ids=[5904,5917,8115]) for k,v in FRONTIER_CAPABILITIES.items()}
 STATIC=gold.STATIC
 OTHER_KEYS=gold.RECEIPT_KEYS
 RECEIPT_KEYS=(*OTHER_KEYS,'storage_pet_operation','storage_pet_operations')
@@ -165,7 +167,10 @@ def stable(before,after,*,pet=False,historical=False):
 
 
 def npc_target(state,near=False):
-    require(state.get('storage_capabilities') in (CAPABILITIES,FRONTIER_CAPABILITIES),'Exact ordinary pet capability required')
+    caps=state.get('storage_capabilities')
+    require(caps in (CAPABILITIES,FRONTIER_CAPABILITIES) or
+            (caps==PHASE8_CAPABILITIES and digest(caps)==digest(PHASE8_CAPABILITIES)),
+            'Exact ordinary pet capability required')
     s=copy(state);s['storage_capabilities']=gold.CAPABILITIES
     return gold.npc_target(s,near)
 
