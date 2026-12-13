@@ -1,13 +1,12 @@
 # 联合开发交接 · 2026-12-13
 
-## 第五、六阶段联合开发
+## 本地联合交付
 
-[第五阶段](tasks/T1801-experience.md)已独立通过，接续[世界扩展](tasks/T1802-world-expansion.md)。1389 下线，独立重登和最新复验末态见 CURRENT。本任务网关为后续测试保留，复用前重查归属、源码、独占与离线状态。第四阶段暂停与旧授权仅作历史记录。本次账号约束及待验收条件见任务页。
+[第五阶段](evidence/t1801-experience/stage-acceptance.md)独立验收提交 cf09141f。[第六阶段](evidence/t1802-world/stage-acceptance.md)已通过核心验收。分支 `codex/experience-world`，未合并或推送。实服账号均已下线并释放，浏览器及本地网关已关。实际末态见 [CURRENT](CURRENT.md)。本机可离线打开 var/experience/stage5.html 和 stage6.html，请勿发布。试玩从 [README](../README.md) 和[玩家指南](WORLD-LOOP.md)开始。
 
+主账号已有三名角色，本次仅使用槽 2。第二个自有账号的配置及独立运行记录在本机私有 var/expansion/account 内。只创建了一名波伊。两组运行目录不可混用。以后的操作另核授权、独占、页面版本、角色和未决。不要用历史记录重发。
 
-先核对[地图服务排障](evidence/t1801-experience/stage-acceptance.md)及 CURRENT。历史离线存档参照 `var/world-loop/preexitverify04.json` 和第四阶段 final-checks 的七项摘要，不能直接作为新操作前像。
-
-用户已授权关停测试服来宾并修复副本。12:21 原启动服务已改用验证过的独立可写副本，mini 的 recovery-20261213 保留原盘、只读备份与未启动写入的修复镜像。后续玩家存档仅在当前运行盘，切勿用旧盘覆盖。主机和共享转发未重启。自有账号三槽均非空，尚未创建第二账号或角色。
+用户授权的来宾离线副本恢复见[第五阶段原始记录](evidence/t1801-experience/stage-acceptance.md)。12:21 后新存档在当前运行盘，mini 的 recovery-20261213 保留原盘和备份，切勿以旧盘覆盖。共享 SSH 转发仍保留。独立服务端工作与历史证据整理同时在此工作树进行，不要整树清理或把它们计入客户端验收。
 
 ## 第四阶段历史交付
 
