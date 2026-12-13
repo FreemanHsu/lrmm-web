@@ -17,6 +17,7 @@ from protocol import TABLE, crypt
 from ina import parse_ina_bytes, resolve
 from research_inventory import virtual_read
 from research_core_icons import an_frames
+from review_frontier_art import npc_sources, registry
 
 PROFILE = '1707-npc-original-rgb555-v1'
 EXE_SHA256 = '666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a'
@@ -245,6 +246,11 @@ VERIFIED = {
     },
 }
 
+# The older NPC exports retain their own atlas paths, including duplicates.
+# Only the new display-only records may share a previously verified PNG.
+FRONTIER_NPCS = {r: profile for r, profile in npc_sources(registry()).items() if r not in VERIFIED}
+VERIFIED.update(FRONTIER_NPCS)
+
 # T706: separate background-dependent pipeline, never accepted by the PNG builder.
 MARKED_VERIFIED = {
     1348: {'sprite': 618, 'menu_type': 51, 'files': {
@@ -316,7 +322,12 @@ def parse_npc(data, resource):
     # Only reviewed layouts; this parser never establishes a service policy.
     menu_type, body_count = values[3:]
     text_rows = [line.split('\t') for line in lines[1:]]
-    if menu_type in (1, 2, 3, 5, 12):
+    if resource in FRONTIER_NPCS:
+        # Review tool checked the exact physical shape. N0901 has six
+        # physical lines for count five. Read only its fingerprinted art header.
+        expected = FRONTIER_NPCS[resource]['files'][f'data/script/N{resource:04d}.sct']
+        require(digest(data) == expected, 'Changed frontier NPC art source')
+    elif menu_type in (1, 2, 3, 5, 12):
         # The original tokenizer consumes TAB/CR/LF. Preserve reviewed physical
         # layouts, including uneven padding, without enabling any NPC service.
         require(resource in ART_TEXT_LAYOUTS, 'Unsupported NPC SCT layout')
@@ -435,15 +446,19 @@ def compile_actor(meta, ina, banks):
             timeline.append(dict(texture=timeline[0]['texture'], ms=3000, hold='loop_pause'))
         clips[key] = dict(steps=timeline, duration=sum(s['ms'] for s in timeline),
                           ina_steps=len(refs), loop_delay_ms=3000 if meta['loop_delay_flag'] else 0)
+    # The two large aircraft banks exceed 4096 px tall at a 2048 px
+    # shelf width. 2752 keeps both axes under 4096, with no resampling.
+    width = 2752 if meta['sprite'] in (612, 614) else 2048
     x = y = row = 0
     for tex in textures:
         require(tex['w'] <= 2048, 'NPC texture wider than atlas')
-        if x + tex['w'] > 2048:
+        if x + tex['w'] > width:
             x, y, row = 0, y + row + 2, 0
         tex.update(sx=x, sy=y)
         x += tex['w'] + 2
         row = max(row, tex['h'])
-    atlas = Image.new('RGBA', (min(2048, max(t['sx']+t['w'] for t in textures)), y+row))
+    require(y + row <= 4096, 'NPC atlas too tall')
+    atlas = Image.new('RGBA', (max(t['sx']+t['w'] for t in textures), y+row))
     for tex, im in zip(textures, images):
         atlas.alpha_composite(im, (tex['sx'], tex['sy']))
     actor = dict(key=npc_key(meta['resource']), resource=meta['resource'], source=f"np{meta['sprite']:03d}",
@@ -466,7 +481,7 @@ def build_npc_assets(client_root, output_dir, resources=None):
     require(all(type(r) is int and r in VERIFIED for r in resources), 'Unreviewed NPC resource')
     exe = (client_root / 'MixMaster.exe').read_bytes()
     verify_exe(exe)
-    actors, atlases = {}, {}
+    actors, atlases, sources = {}, {}, {}
     hashes = {'MixMaster.exe': digest(exe)}
     for resource in resources:
         registry = VERIFIED[resource]
@@ -477,6 +492,15 @@ def build_npc_assets(client_root, output_dir, resources=None):
         meta = parse_npc(blobs[f'data/script/N{resource:04d}.sct'], resource)
         require(meta['sprite'] == registry['sprite'], 'NPC sprite mapping changed')
         require(meta['menu_type'] == registry['menu_type'], 'NPC menu type changed')
+        # Match both the source bank and the original pause flag. Preserve
+        # per-resource identity, name and authenticated file provenance.
+        bank = (meta['sprite'], bool(meta['loop_delay_flag']))
+        if resource in FRONTIER_NPCS and bank in sources:
+            owner = sources[bank]
+            actors[npc_key(resource)] = dict(
+                actors[npc_key(owner)], key=npc_key(resource), name=meta['name'],
+                resource=resource, atlasResource=owner, source_sha256=dict(registry['files']))
+            continue
         ina = parse_ina_bytes(blobs[f"data/sprite/np{meta['sprite']:03d}.ina"])
         names = {ina['names'][i] for i, enabled in enumerate(ina['enabled']) if enabled}
         require(all(f'data/sprite/{name}.an' in blobs for name in names), 'Unreviewed NPC layer source')
@@ -485,6 +509,7 @@ def build_npc_assets(client_root, output_dir, resources=None):
         actor['source_sha256'] = {name: hashes[name] for name in registry['files']}
         actors[npc_key(resource)] = actor
         atlases[resource] = atlas
+        sources.setdefault(bank, resource)
     # Publish only after every selected source and reference validates.
     (output_dir/'npc').mkdir(parents=True, exist_ok=True)
     for resource, atlas in atlases.items():

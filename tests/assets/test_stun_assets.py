@@ -257,6 +257,7 @@ class StunAssetsTests(unittest.TestCase):
                 setattr(module, name, lambda *a, _name=module_name, **k: calls.append(_name))
             modules[module_name] = module
         modules['build_world'].MAPS = ['057']
+        modules['map_registered_regions'].FRONTIER_IDS = ()
         modules['map_registered_regions'].PROFILE = 'test-regions'
         modules['decode'].CLIENT, modules['decode'].OUT, modules['decode'].PROJECT = CLIENT, web, project
         with mock.patch.dict(sys.modules, modules), mock.patch.object(builder, 'ROOT', project):

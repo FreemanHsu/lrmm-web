@@ -45,9 +45,14 @@ class MapBgmBuildIntegrationTests(unittest.TestCase):
         pack = builder.build(CLIENT, self.out)
         self.assertEqual(pack['maps'], {'002':4, '003':4, '006':4, '014':4, '017':4,
                                         '023':2, '025':4, '057':101, '059':3, '063':5,
-                                        '111':8, '112':8, '113':8, '114':8, '130':1})
+                                        '111':8, '112':8, '113':8, '114':8, '130':1,
+                                        '015':2, '021':2, '031':2, '033':2, '035':6,
+                                        '036':6, '038':9, '050':6, '052':6, '060':9,
+                                        '066':6, '067':1, '081':7, '082':7, '083':7,
+                                        '084':7, '085':7, '086':7, '087':7, '131':2,
+                                        '160':4, '161':4})
         self.assertEqual(pack['entry'], {'server':6, 'characters':0})
-        self.assertEqual(set(pack['tracks']), {'0','1','2','3','4','5','6','8','101'})
+        self.assertEqual(set(pack['tracks']), {'0','1','2','3','4','5','6','7','8','9','101'})
         self.assertEqual(pack['original'], {'volume_max': 130, 'loop_count': 999})
         for track, meta in pack['tracks'].items():
             name = track + '.mp3'
@@ -71,7 +76,7 @@ class MapBgmBuildIntegrationTests(unittest.TestCase):
         with mock.patch.dict(builder.MAPS, {'017': 2}), self.assertRaisesRegex(ValueError, '017'):
             builder.build(CLIENT, self.out)
         self.assertFalse(self.out.exists())
-        for track in (0,1,2,3,4,5,6,8,101):
+        for track in (0,1,2,3,4,5,6,7,8,9,101):
             with self.subTest(track=track), mock.patch.dict(builder.PINS, {f'data/bgm/{track}.mp3':'f'*64}):
                 with self.assertRaisesRegex(ValueError, 'Source SHA differs'):
                     builder.build(CLIENT, self.out)
@@ -91,6 +96,7 @@ class MapBgmBuildIntegrationTests(unittest.TestCase):
                 for a in node.names:
                     setattr(m, a.name, lambda *args, _name=name, **kw: calls.append(_name))
         modules['build_world'].MAPS = ['057']
+        modules['map_registered_regions'].FRONTIER_IDS = ()
         modules['map_registered_regions'].PROFILE = 'synthetic-isolation'
         modules['decode'].CLIENT = CLIENT
         modules['decode'].OUT = self.project/'web'

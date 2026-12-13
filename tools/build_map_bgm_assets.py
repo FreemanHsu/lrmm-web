@@ -1,4 +1,4 @@
-"""Pinned 1707 map.sct column 5 for ten route maps. No audio transcoding.
+"""Pinned 1707 map.sct column 5 for the base and expansion maps. No audio transcoding.
 
 Explicit local source/output only. No settings, credentials, playback or network.
 Original loop_count999 is provenance, not a chosen browser repeat policy.
@@ -16,18 +16,22 @@ sys.dont_write_bytecode = True
 ROOT = next(p for p in Path(__file__).resolve().parents
             if (p / 'gateway/protocol.py').is_file()
             and (p / 'tools/research_inventory.py').is_file())
-PROFILE = 'original1707-route-bgm-v3'
+PROFILE = 'original1707-route-bgm-v4'
 # Only these exact rows are exported. The executable and complete map table
 # checks below also apply to maps which share a music number.
 MAPS = {'002': 4, '003': 4, '006': 4, '014': 4, '017': 4, '023': 2,
         '025': 4, '057': 101, '059': 3, '063': 5,
         '111': 8, '112': 8, '113': 8, '114': 8, '130': 1}
+from map_registered_regions import frontier
+MAPS.update((k, row['music']) for k, row in frontier().items())
 ENTRY = {'server': 6, 'characters': 0}
 TRACKS = sorted(set(MAPS.values()) | set(ENTRY.values()))
 EVIDENCE_SHA256 = '764e606451aa313dd178252f0249e829e893cd5d77f7128dccd40c38b8db6482'
 PINS = {
     'MixMaster.exe': '666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a',
     'data/script/map.sct': '2b120932f2d623a2e87e5df7ab197e6abb9e707e53dcb85e2540e7e1ed3e2e87',
+    'data/bgm/7.mp3': 'baeba68ce0b0aafb7a4506b17e3dd72099d791b69f9518bde761958b6159830c',
+    'data/bgm/9.mp3': '6ce46511155923dd61562a04b730ef6101a54fc73038c6b77213e90ea10f5886',
     'data/bgm/0.mp3': '94a2a1f7993f1ae6c019ff902bed0873810dfd8ca539bc9b88719024159ee1df',
     'data/bgm/1.mp3': 'ccd71c8940142602993652ac9d97693da169071d2d19bb45d431d746d03aa7fc',
     'data/bgm/6.mp3': '85483ce5c917e89f48ecd7090f4ec20079432375698b713d6c53b6c190a7fc62',
@@ -38,7 +42,7 @@ PINS = {
     'data/bgm/5.mp3': '7853d33e8bcf0b2aab67207d01a2d19faf200c12779903a6b59e7ae5f8190a7b',
     'data/bgm/101.mp3': '85483ce5c917e89f48ecd7090f4ec20079432375698b713d6c53b6c190a7fc62',
 }
-SIZES = {'MixMaster.exe': 1306624, 'data/script/map.sct': 6238,
+SIZES = {'data/bgm/7.mp3': 576784, 'data/bgm/9.mp3': 1870367, 'MixMaster.exe': 1306624, 'data/script/map.sct': 6238,
          'data/bgm/0.mp3': 2944521,
          'data/bgm/1.mp3': 4194219,
          'data/bgm/6.mp3': 1281779,

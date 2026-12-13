@@ -75,7 +75,7 @@ ui.sync(state,3);ui.paint(frame);ui.destroy();blank();ui.sync(state,3);ui.paint(
 // Route changes repaint markers even when the player stands still.
 {
  window.DailyRoute=require('../../web/daily-route.js');
- window.MAP_WORLDS={'003':{label:'马吉利塔北部'}};
+ window.MAP_WORLDS={'003':{label:'马吉利塔北部'},'160':{label:'马吉利塔东部'}};
  const selector=nodes['daily-destination']={value:'tree'},legend=nodes['minimap-legend'];
  legend.replaceChildren=function(...rows){this.textContent=rows.map(row=>row.textContent).join('')};
  document.createElement=tag=>tag==='canvas'?canvas():{style:{}};
@@ -84,11 +84,12 @@ ui.sync(state,3);ui.paint(frame);ui.destroy();blank();ui.sync(state,3);ui.paint(
  const current={...frame,data,player:actor(101,85)};
  active.sync(state,3);active.paint(current);
  assert.match(legend.textContent,/往马吉利塔北部（本段目标）/);
- assert.match(legend.textContent,/4 仓库管理员　5 瞬移能手　6 贝乐/);
- assert.deepEqual(text.map(row=>row[0]),['1','2','3','4','5','6']);
- assert.deepEqual(text[5].slice(1),[209.71875,176.5703125]);
+ assert.match(legend.textContent,/2 往马吉利塔东部/);
+ assert.match(legend.textContent,/5 仓库管理员　6 瞬移能手　7 贝乐/);
+ assert.deepEqual(text.map(row=>row[0]),['1','2','3','4','5','6','7']);
+ assert.deepEqual(text[6].slice(1),[209.71875,176.5703125]);
  const initial=text.splice(0);
- for(const [value,label] of [['warehouse','仓库管理员'],['teleporter','瞬移能手']]){
+ for(const [value,label] of [['warehouse','仓库管理员'],['teleporter','瞬移能手'],['161','往马吉利塔东部']]){
   selector.value=value;active.paint(current);
   assert.ok(legend.textContent.includes(label+'（本段目标）'));
   assert.deepEqual(text.splice(0),initial);

@@ -1,0 +1,78 @@
+/* Only install a graph node when it is actually visited. Index and script
+   digests are local build artifacts. They confer no travel permissions. */
+(function(root){
+ 'use strict';
+ if(typeof module==='object'&&module.exports)require('./frontier-index.js');
+ const maps=root.FRONTIER_MAPS;
+ const has=id=>typeof id==='string'&&/^[0-9]{3}$/.test(id)&&Object.hasOwn(maps,id);
+ const flights=new Map(),recent=new Set();
+ let active;
+ function trim(){
+  for(const key of recent){
+   if(recent.size<=3)break;
+   if(key!==active&&!flights.has(key)){
+    delete root.MAP_WORLDS[key];recent.delete(key);
+   }
+  }
+ }
+ function retain(id){active=id;trim()}
+ function load(id){
+  if(!has(id))return Promise.reject(Error('没有此地图的本地资源'));
+  const worlds=root.MAP_WORLDS;
+  if(flights.has(id))return flights.get(id);
+  if(worlds[id]){
+   recent.delete(id);recent.add(id);return Promise.resolve(worlds[id]);
+  }
+  const spec=maps[id];
+  const flight=new Promise((resolve,reject)=>{
+   const tag=document.createElement('script');
+   tag.src='maps/'+id+'/world-data.js';
+   tag.integrity=spec.integrity;
+   const fail=()=>{
+    tag.remove();delete worlds[id];
+    reject(Error('无法载入或核对'+spec.label+'的资源，请核对本地地图缓存后重新同步。'));
+   };
+   tag.onerror=fail;
+   tag.onload=()=>{
+    const data=worlds[id];
+    if(!data||data.map!==id||data.label!==spec.label||data.width!==256||data.height!==256||
+       data.ground_atlas!=='maps/'+id+'/ground-atlas.png'||data.objects_atlas!=='maps/'+id+'/objects-atlas.png'||
+       data.region_metadata?.map!==id)return fail();
+    tag.remove();recent.add(id);resolve(data);
+   };
+   document.head.append(tag);
+  }).finally(()=>{flights.delete(id);trim()});
+  flights.set(id,flight);return flight;
+ }
+ root.Frontier=Object.freeze({has,load,retain});
+ if(typeof module==='object'&&module.exports)module.exports=root.Frontier;
+ if(typeof document==='undefined')return;
+ const debug=document.getElementById('map'),daily=document.getElementById('daily-destination');
+ if(!debug||!daily)return;
+ const groups=[
+  ['马吉利塔东部与草原','160 161 015 021'],
+  ['巴尔干与鲁狄斯','033 131 031 067'],
+  ['白色荒野与贝赫鲁','035 036 038 060 066 050 052'],
+  ['劳吉塔地下 · 进入资格以现场为准','081 082 083 084 085 086 087']
+ ];
+ const landmarks={
+  '015':[['fragrant-tree','香气之树'],['mutant-mouth','变种大嘴怪活动区']],
+  '161':[['pincer','钳子怪活动区']], '050':[['sphinx','斯芬克思活动区']], '084':[['ancient-stele','久远的石碑']],
+  '060':[['beheru-shop','杂货商人'],['beheru-warehouse','仓库管理员']],
+  '067':[['rudis-shop','杂货商人'],['rudis-warehouse','仓库管理员']]
+ };
+ daily.querySelector('option[value="057"]')?.after(new Option('马吉利塔 · 合成工会罗伊','mix-guild'),new Option('马吉利塔 · 狄默亚','demia'));
+ daily.querySelector('option[value="023"]')?.after(new Option('达Q拉活动区','dracula'));
+ daily.querySelector('option[value="059"]')?.after(new Option('米格瑞塔 · 媞特','tite'),new Option('米格瑞塔 · 农场主','fruit-farm'));
+ daily.querySelector('option[value="063"]')?.after(new Option('黑尔斯波 · 水果商贩','fruit-vendor'));
+ for(const [title,list] of groups){
+  const group=document.createElement('optgroup');group.label=title;
+  for(const id of list.split(' ')){
+   const name=maps[id].label;
+   debug.add(new Option(id+' · '+name,id));
+   group.append(new Option(name,id));
+   for(const [key,who] of landmarks[id]||[])group.append(new Option(name+' · '+who,key));
+  }
+  daily.append(group);
+ }
+})(typeof window!=='undefined'?window:globalThis);

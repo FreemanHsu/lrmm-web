@@ -16,18 +16,36 @@ MANIFEST = Path(__file__).with_name('map-registered-regions.json')
 MANIFEST_SHA256 = '4d6caa3277c7d28a2351ddd9f21185701a71dc1b4b77b96e8b1887bf7eda7efe'
 
 
+# The original fifteen maps keep their historical manifest and cache identities.
+FRONTIER = MANIFEST.with_name('map-frontier.json')
+FRONTIER_SHA256 = '7ceb64343acec9e8afaf3aa0e9f233a263c29c3b848841be83cb125112d90138'
+FRONTIER_IDS = ('015', '021', '031', '033', '035', '036', '038', '050', '052', '060', '066', '067', '081', '082', '083', '084', '085', '086', '087', '131', '160', '161')
+
+
+def frontier():
+    raw = FRONTIER.read_bytes()
+    require(sha(raw) == FRONTIER_SHA256, 'frontier registry identity mismatch')
+    specs = json.loads(raw)['maps']
+    require(tuple(specs) == FRONTIER_IDS and not set(specs).intersection(MAP_IDS), 'overlapping registries')
+    return specs
+
+
 def validate_profile(profile, *, map_id=None, ina_profile=None, reference_profile=None):
     require(type(profile) is str and profile == PROFILE, 'unknown registered profile')
-    require(type(map_id) is str and map_id in MAP_IDS, 'profile requires a registered map')
+    require(type(map_id) is str and map_id in MAP_IDS + FRONTIER_IDS, 'profile requires a registered map')
     require(ina_profile is None and reference_profile is None, 'mixed profiles unsupported')
 
 
 def prepare(map_id, data, parsed, read, *, profile):
     validate_profile(profile, map_id=map_id)
-    manifest_raw = MANIFEST.read_bytes()
-    require(sha(manifest_raw) == MANIFEST_SHA256, 'registered manifest identity mismatch')
-    manifest = json.loads(manifest_raw)
-    spec = manifest['maps'][map_id]
+    if map_id in FRONTIER_IDS:
+        manifest, digest = FRONTIER, FRONTIER_SHA256
+        spec = frontier()[map_id]
+    else:
+        manifest, digest = MANIFEST, MANIFEST_SHA256
+        manifest_raw = manifest.read_bytes()
+        require(sha(manifest_raw) == digest, 'registered manifest identity mismatch')
+        spec = json.loads(manifest_raw)['maps'][map_id]
     require(type(data) is bytes and len(data) == spec['bytes'] and sha(data) == spec['sha256'],
             'registered map source identity mismatch')
     require(struct.unpack_from('<B4I2H', data) ==
@@ -78,6 +96,6 @@ def prepare(map_id, data, parsed, read, *, profile):
             scope='region_prefix_with_opaque_suffix' if suffix else 'region_background_layout'),
         decoder_provenance=dict(cipher_table='gateway/cipher-table.json',
             cipher_table_sha256=CIPHER_SHA256, nonce=123, mix_index=500,
-            plain_sha256=SCT_PLAIN_SHA256, profile_manifest='tools/map-registered-regions.json',
-            profile_manifest_sha256=MANIFEST_SHA256),
+            plain_sha256=SCT_PLAIN_SHA256, profile_manifest='tools/'+manifest.name,
+            profile_manifest_sha256=digest),
         scope='region_geometry_and_static_label_only')

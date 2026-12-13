@@ -149,3 +149,6 @@ web/*
 
 !web/native-entry.css
 !web/native-windows.css
+!web/frontier.js
+!web/frontier-index.js
+!web/quest-guild-late.js

@@ -61,10 +61,10 @@ def roster_preimage(snapshot):
     return dict(revision=snapshot['revision'], slots=slots)
 
 
-def _first_free(roster):
+def _first_free(roster, *, removing=False):
     if (type(roster) is not dict or set(roster) != {'revision', 'slots'}
-            or type(roster['slots']) is not dict or len(roster['slots']) >= 20):
-        raise ValueError('请为拳击兔保留一个宠物口袋空位')
+            or type(roster['slots']) is not dict or len(roster['slots']) > (20 if removing else 19)):
+        raise ValueError('请为任务奖励保留一个宠物口袋空位')
     _integer(roster['revision'], _SEQUENCE_CAP, 'roster revision')
     for key, token in roster['slots'].items():
         if (type(key) is not str or not re.fullmatch(r'1:(?:[0-9]|1[0-9])', key)
@@ -75,7 +75,7 @@ def _first_free(roster):
         _integer(token[1], _SEQUENCE_CAP, 'projection revision')
         if not token[0] or token[0] > roster['revision'] or token[1] > roster['revision']:
             raise ValueError('Invalid quest pet revision')
-    return next(n for n in range(20) if f'1:{n}' not in roster['slots'])
+    return next((n for n in range(20) if f'1:{n}' not in roster['slots']), None)
 
 
 def _hide_slots(inventory):
@@ -86,20 +86,21 @@ def _hide_slots(inventory):
     return sorted(r['slot'] for r in rows)
 
 
-def _rabbit(body):
+def reward_pet(body, quest=139):
+    resource, level = {139: (101, 18), 144: (29, 20)}[quest]
     projection = PetView.from_packet(body).public()
     row = projection['view']
-    if (row['storage'] != 1 or row['resource'] != 101
-            or row['variant'] != 1 or row['level'] != 18 or row['sex'] not in (0, 1)
-            or int.from_bytes(body[34:36], 'little') != 43 or any(row['equipment_items'])
+    if (row['storage'] != 1 or row['resource'] != resource
+            or row['variant'] != 1 or row['level'] != level or row['sex'] not in (0, 1)
+            or int.from_bytes(body[34:36], 'little') != level + 25 or any(row['equipment_items'])
             or any(row['equipment_durations'])):
         raise ValueError('Unexpected guild reward pet')
     return projection
 
 
-def project_reward(snapshot, body, sequence):
+def project_reward(snapshot, body, sequence, quest=139):
     """Replay exactly one fresh 67, preserving all pre-existing pet records."""
-    projection = _rabbit(body)
+    projection = reward_pet(body, quest)
     key = f"1:{projection['view']['slot']}"
     if key in snapshot['records']:
         raise ValueError('Guild reward cannot replace an existing pet')
@@ -197,7 +198,7 @@ class GuildHuntIntent:
             if receipts['pet'] is not None or pet_projection is None:
                 return self.finish('conflict')
             try:
-                parsed = _rabbit(body)
+                parsed = reward_pet(body)
             except ValueError:
                 return self.finish('conflict')
             pet = parsed['view']

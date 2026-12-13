@@ -17,6 +17,7 @@ PROFILE = 'registered-map-regions-static-label-v1'
 SCOPE = 'static_regions_and_observed_npc_primary'
 MANIFEST = Path(__file__).resolve().parents[1] / 'tools/map-registered-regions.json'
 MANIFEST_SHA256 = '4d6caa3277c7d28a2351ddd9f21185701a71dc1b4b77b96e8b1887bf7eda7efe'
+FRONTIER_SHA256 = '7ceb64343acec9e8afaf3aa0e9f233a263c29c3b848841be83cb125112d90138'
 SCT_SHA256 = '2b120932f2d623a2e87e5df7ab197e6abb9e707e53dcb85e2540e7e1ed3e2e87'
 DECODER = dict(cipher_table='gateway/cipher-table.json',
     cipher_table_sha256='6518eedc5346ad3f3bd07fe051a7235e63a5a18888cec212fb1b2fb071927792',
@@ -48,14 +49,22 @@ def load_collision(data, map_id):
     raw = MANIFEST.read_bytes()
     require(hashlib.sha256(raw).hexdigest() == MANIFEST_SHA256)
     specs = json.loads(raw)['maps']
-    require(type(map_id) is str and map_id in specs)
+    require(type(map_id) is str)
+    decoder = DECODER
+    if map_id not in specs:
+        extra = MANIFEST.with_name('map-frontier.json')
+        raw = extra.read_bytes()
+        require(hashlib.sha256(raw).hexdigest() == FRONTIER_SHA256)
+        specs = json.loads(raw)['maps']
+        decoder = dict(DECODER, profile_manifest='tools/'+extra.name, profile_manifest_sha256=FRONTIER_SHA256)
+    require(map_id in specs)
     spec = specs[map_id]
     require(type(meta) is dict and type(meta.get('schema')) is int and meta['schema'] == 1
             and meta.get('map') == map_id and data.get('map') == map_id
             and meta.get('profile') == PROFILE and type(meta.get('static_label')) is int
             and meta['static_label'] == 0 and meta.get('scope') == 'region_geometry_and_static_label_only'
             and meta.get('source_sha256') == {f'map/{map_id}.xmp': spec['sha256'], 'script/map.sct': SCT_SHA256}
-            and meta.get('decoder_provenance') == DECODER
+            and meta.get('decoder_provenance') == decoder
             and all(type(data.get(k)) is int and data[k] == 256 for k in ('width', 'height')))
     flags = decode_grid(data.get('flags_b64'), 65536)
     attrs = struct.unpack('<65536H', decode_grid(data.get('metadata_b64'), 131072))

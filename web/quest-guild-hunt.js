@@ -15,8 +15,8 @@ function menu(d,action=d?.options?.[0]?.id===72?'submit':'accept'){
   Array.isArray(d.options)&&d.options.length===1&&validRow(d.options[0],id,label);
 }
 const hash=s=>typeof s==='string'&&/^[0-9a-f]{64}$/.test(s);
-const validRoster=r=>object(r)&&Object.keys(r).length===2&&Number.isSafeInteger(r.revision)&&r.revision>=0&&
- object(r.slots)&&Object.keys(r.slots).length<20&&Object.entries(r.slots).every(([key,t])=>
+const validRoster=(r,removing=false)=>object(r)&&Object.keys(r).length===2&&Number.isSafeInteger(r.revision)&&r.revision>=0&&
+ object(r.slots)&&Object.keys(r.slots).length<=(removing?20:19)&&Object.entries(r.slots).every(([key,t])=>
  /^1:(?:[0-9]|1[0-9])$/.test(key)&&Array.isArray(t)&&t.length===3&&Number.isSafeInteger(t[0])&&
  t[0]>0&&t[0]<=r.revision&&Number.isSafeInteger(t[1])&&t[1]>=0&&t[1]<=r.revision&&hash(t[2]));
 function roster(w){
@@ -94,7 +94,7 @@ function deliveryPreview(expected){
  return `交付「${profile.title}」将扣除 10 张莱皮恩的皮（${locations}）。预计获得 8000 经验，18 级拳击兔核心进入宠物口袋 ${firstFree(expected.roster)}。奖励可能分开发放，提交后无法撤销，结果未明时请勿重试。`;
 }
 const preview='接取「勇士工会任务第2阶段」。前往彼斯克罗（025）寻找拳击兔，收集 10 张莱皮恩的皮。本次接取不扣材料，不领取奖励。';
-const api=Object.freeze({profile,eligible,menu,receipt,progress,preview,deliveryPreview,roster});
+const api=Object.freeze({profile,eligible,menu,receipt,progress,preview,deliveryPreview,roster,validRoster,firstFree});
 root.QuestGuildHunt=api;
 if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof window==='object'?window:globalThis);

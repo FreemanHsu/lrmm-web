@@ -1,6 +1,7 @@
 'use strict';
 (async function(){
 const el=id=>document.getElementById(id),canvas=el('world'),ctx=canvas.getContext('2d');
+const regionName=id=>window.FRONTIER_MAPS?.[id]?.label||worlds[id]?.label||id;
 const worlds=window.MAP_WORLDS,clips=window.INA_ANIMATIONS.actors,N=window.WorldNavigation;
 const avatar=new window.AvatarRenderer(window.LRMM_AVATARS);window.liveAvatar=avatar;
 const effects=new window.EffectRenderer(window.LRMM_EFFECTS);window.liveEffects=effects;
@@ -52,25 +53,29 @@ let activePartyMove=null;
 const comparisonScenes={'original-start':[70,104],'tree-back':[57,107],'tree-front':[54,110]};
 const sceneKey=new URLSearchParams(location.search).get('scene');
 const comparisonScene=Object.hasOwn(comparisonScenes,sceneKey)?comparisonScenes[sceneKey]:null;
-function reset(){
- const measured=data.map==='057'&&comparisonScene;
+function reset(entering=false){
+ const measured=!entering&&data.map==='057'&&comparisonScene;
  const spawn=measured||data.spawn,playerCell={x:spawn[0],y:spawn[1]};
  let petCell={x:data.pet_spawn[0],y:data.pet_spawn[1]};
  if(measured){petCell={x:playerCell.x-1,y:playerCell.y+1};if(!nav.walkable(petCell))petCell={...playerCell}}
- sim=new N.Simulation(nav,playerCell,petCell,{budget:Number(el('movement-budget').value),planner:el('planner').value,petDelay:Number(el('pet-delay').value)});camera={x:sim.player.pos.x-canvas.width/2,y:sim.player.pos.y-canvas.height/2};followCamera=true;marker=null;accumulator=0;replay=null;el('map').value=data.map;el('map-title').textContent=data.label;el('map-tag').textContent='猎人 MM · 地图 '+data.map;el('status').textContent=measured?'原版实测位置 · 预算 5 / 25 ms · 原版选路与分开更新':data.label+'地图已加载'+(data.preview?' · 当前为离线演示点':'')+' · 点击地面开始移动';
+ sim=new N.Simulation(nav,playerCell,petCell,{budget:Number(el('movement-budget').value),planner:el('planner').value,petDelay:Number(el('pet-delay').value)});camera={x:sim.player.pos.x-canvas.width/2,y:sim.player.pos.y-canvas.height/2};followCamera=true;marker=null;accumulator=0;replay=null;el('map').value=data.map;el('map-title').textContent=data.label;el('map-tag').textContent='猎人 MM · 地图 '+data.map;el('status').textContent=entering?data.label+'地图已加载 · 正在同步角色位置':measured?'原版实测位置 · 预算 5 / 25 ms · 原版选路与分开更新':data.label+'地图已加载'+(data.preview?' · 当前为离线演示点':'')+' · 点击地面开始移动';
 }
 reset();
 let loadGeneration=0;
 async function switchMap(id,valid=()=>true,musicState=null){
- const candidate=worlds[id];if(!candidate)throw Error('Unknown map '+id);
+ if(!worlds[id]&&!window.FRONTIER_MAPS?.[id])throw Error('Unknown map '+id);
  window.minimapUI?.clear();window.worldMapUI?.clear();
  if(musicState?.map!==id||!window.mapBGMUI?.canContinue?.(musicState,live.generation))window.mapBGMUI?.clear();
- const token=++loadGeneration;el('status').textContent='正在加载 '+candidate.label+'…';
- try{window.MapObjectRenderer.validateWorld(candidate);const images=await Promise.all([candidate.ground_atlas,candidate.objects_atlas].map(load));
+ const token=++loadGeneration;el('status').textContent='正在加载 '+regionName(id)+'…';
+ try{
+  if(!worlds[id])await window.Frontier.load(id);
+  if(token!==loadGeneration||!valid())return;
+  const candidate=worlds[id];
+  window.MapObjectRenderer.validateWorld(candidate);const images=await Promise.all([candidate.ground_atlas,candidate.objects_atlas].map(load));
   if(token!==loadGeneration||!valid())return;
   // Commit only after both textures load; one renderer/timer serves all maps.
   data=candidate;[ground,objects]=images;nav=new N.Navigation(data.width,data.height,decode(data.flags_b64));meta=new DataView(decode(data.metadata_b64).buffer);
-  hover=null;dragging=null;reset();return data.map;
+  hover=null;dragging=null;reset(musicState?.map===id);window.Frontier?.retain(id);return data.map;
  }catch(error){if(token===loadGeneration){el('map').value=data.map;el('status').textContent='地图加载失败，保留当前地图：'+error.message}throw error}
 }
 const liveControls=['map','planner','movement-budget','pet-delay','reset','replay','pause'];
@@ -675,12 +680,12 @@ function dailyEdge(){return window.DailyRoute?.edge(liveWorld?.map,el('daily-des
 function dailyRouteText(edge){
  const label=edge.kind&&window.DailyRoute.landmarkLabel(edge.from,edge.destination);
  if(edge.kind==='supply'){
-  if(edge.destination==='warehouse')return {
+  if(['warehouse','beheru-warehouse','rudis-warehouse'].includes(edge.destination))return {
    button:'步行到仓库',target:'仓库管理员附近',
    hint:'到达后打开仓库，选择附近的仓库管理员。',
    arrival:'已到仓库附近。若位置仍待确认，请先核对位置，再打开仓库。'
   };
-  if(['bumai-shop','migrita-shop','hells-shop'].includes(edge.destination))return {
+  if(['bumai-shop','migrita-shop','hells-shop','beheru-shop','rudis-shop'].includes(edge.destination))return {
    button:'步行到'+label,target:label+'附近',
    hint:'到达后打开商店，向当地杂货商人查看商品和价格。',
    arrival:'已到杂货商人附近。请在商店中选择当前商人。'
@@ -716,8 +721,8 @@ function dailyRouteText(edge){
   hint:edge.destination==='chinchilla'?'前往草原西南侧。到达后从附近怪物中寻找龙猫。':'前往草原南侧练级点；怪物出现与位置以现场为准，请确认参战成员和补给。',
   arrival:'已到草原练级点附近。请召唤并选择参战宠物，再从当前怪物中选择目标；导航不会自动攻击或拾取。'
  };
- const next=worlds[edge.to]?.label||edge.to;
- const path=window.DailyRoute.itinerary(edge.from,edge.destination).map(id=>worlds[id]?.label||id);
+ const next=regionName(edge.to);
+ const path=window.DailyRoute.itinerary(edge.from,edge.destination).map(regionName);
  return {
   button:'步行到本图出口',target:next+'出口',
   hint:`${path.join(' → ')}。每次只走到本图出口，切图后请再次选择继续。`,
@@ -1356,6 +1361,14 @@ window.npcUI.pickAt=(x,y)=>{
   window.shopUI.selected={key:entity.key,resource:entity.resource};window.shopUI.paint();window.shopSaleUI.select(entity);
   el('npc-status').textContent='已选择商人，可查看商品或出售物品。';
   if(el('shop-panel').hidden)document.querySelector('[data-panel-target="shop-panel"]').click();
+ }
+ if(picked&&window.petSynthesisUI?.supported(entity)&&!window.petSynthesisUI.busy){
+  const list=el('pet-synthesis-list');
+  if(!list.disabled&&Array.from(list.options).some(o=>o.value===entity.key)){
+   list.value=entity.key;list.dispatchEvent(new Event('change'));
+   if(el('pet-synthesis-panel').hidden)document.querySelector('[data-panel-target="pet-synthesis-panel"]').click();
+   el('npc-status').textContent='已选择合成助手，可查看配方，或切换到宠物复活。';
+  }
  }
  return picked;
 };

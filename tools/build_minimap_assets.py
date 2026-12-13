@@ -9,11 +9,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/'tools'), str(ROOT/'gateway')]
 from build_panel_icons import png, require, rgba
 from build_world import MAPS
+from map_registered_regions import FRONTIER_IDS
 from protocol import crypt, TABLE
 from research_core_icons import an_frames
 
 # SHA256 of sorted (ASCII map ID, SHA256 of mmNNN.an, SHA256 of NNN.sct).
-SOURCE = '86ba49e480e33ca41cf0a7a7078eecae686840e49eb9be0601951f75dce318d7'
+SOURCE = '302e1e5b1ac7f739786ce24bb737f13694ce64524669e9a15227a748f652fdd6'
 WIDTH, HEIGHT = 280, 140
 
 
@@ -32,7 +33,7 @@ def assets(client):
     from PIL import Image
     source = Path(client)/'data'
     fingerprint, inputs = hashlib.sha256(), {}
-    for key in sorted(MAPS):
+    for key in sorted((*MAPS,*FRONTIER_IDS)):
         paths = (source/f'map/mm{key}.an', source/f'script/{key}.sct')
         require(all(p.is_file() and not p.is_symlink() for p in paths), 'Missing source for '+key)
         frame, script = inputs[key] = [p.read_bytes() for p in paths]
@@ -43,10 +44,13 @@ def assets(client):
     maps = {}
     for i, (key, (raw, script)) in enumerate(inputs.items()):
         frame, = an_frames(raw)
+        # Dungeon mm frames have top-left offsets, unlike the centered surface maps.
+        dungeon = '081' <= key <= '087'
         require((frame['x'], frame['y'], frame['w'], frame['h']) in
-                ((-138, -69, 277, 139), (-139, -69, 279, 139)), 'Unexpected minimap extent')
+                (((0, 0, 276, 138),) if dungeon else
+                ((-138, -69, 277, 139), (-139, -69, 279, 139))), 'Unexpected minimap extent')
         y = i * HEIGHT
-        atlas.paste(rgba(frame, (frame['w'], frame['h'])), (139 + frame['x'], y + 69 + frame['y']))
+        atlas.paste(rgba(frame, (frame['w'], frame['h'])), (2, y+1) if dungeon else (139 + frame['x'], y + 69 + frame['y']))
         maps[key] = dict(y=y, hints=hints(script))
     data = json.dumps(dict(width=atlas.width, height=atlas.height, maps=maps),
                       ensure_ascii=False, separators=(',', ':'))

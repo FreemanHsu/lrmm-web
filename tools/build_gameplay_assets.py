@@ -9,6 +9,7 @@ import sys,json,hashlib
 from PIL import Image
 from decode import ROOT,OUT,an
 from ina import parse_ina,resolve,duration_ms
+from review_frontier_art import actor_sources, registry
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'gateway'))
 from protocol import crypt,TABLE
 
@@ -141,7 +142,13 @@ HUNTING_MAP_VERIFIED={
  222:(103,'75975c9b04478fa9da83b54993c9acb54f6677366b1ccf1e7ea2b520354cb68f','de9d4afdcd4c1fce35322a37547c7a9068902d5d2a0453ce51cf6137cf9ceede'),
  237:(87,'14baea0d761c5c3a8c4010e9c6f34d69e8bbb5fc290c3c4b13c9c36c5e77b8cd','294589cc025d4c8ab74765d010af07aa9d48d220d25e4a0b02eea7672ac22db0'),
 }
-DEFAULT_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS+QUEST_ROUTE_ACTORS+QUEST2_ROUTE_ACTORS+MAP023_ACTORS+SYNTHESIS_PARTNER_ACTORS+SYNTHESIS_RESULT_ACTORS+MAP114_ACTORS+FOREST_ACTORS+PET_TARGET_ACTORS+CURRENT_PET_ACTORS+MAP014_ACTORS+HUNTING_MAP_ACTORS
+BASE_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS+QUEST_ROUTE_ACTORS+QUEST2_ROUTE_ACTORS+MAP023_ACTORS+SYNTHESIS_PARTNER_ACTORS+SYNTHESIS_RESULT_ACTORS+MAP114_ACTORS+FOREST_ACTORS+PET_TARGET_ACTORS+CURRENT_PET_ACTORS+MAP014_ACTORS+HUNTING_MAP_ACTORS
+
+# Static display scope. A server entity or authoritative pet is still required.
+FRONTIER=registry()
+FRONTIER_VERIFIED=actor_sources(FRONTIER)
+FRONTIER_ACTORS=tuple(sorted(set(FRONTIER_VERIFIED)-set(BASE_ACTORS)))
+DEFAULT_ACTORS=BASE_ACTORS+FRONTIER_ACTORS
 
 
 def rows(name):
@@ -168,7 +175,7 @@ def positive_id(value):
 
 def load_actor(resource,meta):
  name=f"mh{meta['sprite']:03d}"
- verified=QUEST_ROUTE_VERIFIED | MAP023_VERIFIED | SYNTHESIS_PARTNER_VERIFIED | SYNTHESIS_RESULT_VERIFIED | FOREST_VERIFIED | MAP114_VERIFIED | PET_TARGET_VERIFIED | CURRENT_PET_VERIFIED | MAP014_VERIFIED | HUNTING_MAP_VERIFIED
+ verified=QUEST_ROUTE_VERIFIED | MAP023_VERIFIED | SYNTHESIS_PARTNER_VERIFIED | SYNTHESIS_RESULT_VERIFIED | FOREST_VERIFIED | MAP114_VERIFIED | PET_TARGET_VERIFIED | CURRENT_PET_VERIFIED | MAP014_VERIFIED | HUNTING_MAP_VERIFIED | FRONTIER_VERIFIED
  if resource in verified:
   sprite,ina_sha,an_sha=verified[resource]
   if meta['sprite']!=sprite or sha256(ROOT/'script/monster.sct')!=QUEST_MONSTER_SCT_SHA256:
@@ -178,6 +185,13 @@ def load_actor(resource,meta):
     raise ValueError(f'actor {resource}: changed quest sprite {name}.{ext}')
  ina=parse_ina(ROOT/'sprite'/f'{name}.ina');imgs=an(name+'.an')
  enabled=[i for i,v in enumerate(ina['enabled'])if v]
+ if resource==287:
+  # mh264 is destination-dependent RGB565, not a second opaque PNG.
+  # Export only the independent ordinary first layer of this pinned actor.
+  if (enabled!=[0,1] or ina['names'][:2]!=['mh120','mh264']
+      or sha256(ROOT/'sprite/mh264.an')!=FRONTIER['an']['mh264']):
+   raise ValueError('Changed mixed-layer actor 287')
+  enabled=[0]
  if len(enabled)!=1:
   raise ValueError(f'actor {resource} ({name}): unsupported enabled layers {enabled}')
  layer=enabled[0]
@@ -259,15 +273,27 @@ def build(actors=None,output_dir=None):
  atlas=Image.new('RGBA',(40*32,40*((len(icons)+31)//32)))
  for i,im in enumerate(icons):atlas.alpha_composite(im,(i%32*40,i//32*40))
  atlas.save(folder/'items.png')
- packs={};coverage={}
+ packs={};coverage={};by_source={}
  for resource,data in loaded.items():
-  packs[str(resource)],coverage[str(resource)]=export_actor(resource,data,folder)
+  key=str(resource)
+  # Keep historical artifact paths unchanged. Additional IDs with the exact
+  # same AN/INA can point to an atlas already exported in this invocation.
+  if resource in FRONTIER_ACTORS and data[0] in by_source:
+   owner=by_source[data[0]]
+   packs[key]=packs[owner]
+   coverage[key]=dict(coverage[owner],atlas_resource=int(owner))
+  else:
+   packs[key],coverage[key]=export_actor(resource,data,folder)
+   by_source.setdefault(data[0],key)
+  if resource==287:
+   coverage[key]['excluded_layer']='mh264.an: background-dependent marked layer, first layer only'
   print(resource,data[0],len(packs[str(resource)]['textures']),flush=True)
  (out/'game-catalog.json').write_text(json.dumps(catalog,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
  (out/'game-catalog.js').write_text('window.GAME_CATALOG='+json.dumps(catalog,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf-8')
  (out/'gameplay-assets.js').write_text('window.GAMEPLAY_ASSETS='+json.dumps(packs,separators=(',',':'))+';\n',encoding='utf-8')
  source_files=['sprite/it000.an','sprite/it000.ina']+sorted({f'sprite/{v[0]}.{ext}'for v in loaded.values()for ext in ['an','ina']})
- output_files=['game-catalog.json','game-catalog.js','gameplay-assets.js','gameplay/items.png']+[f'gameplay/{r}.png'for r in selected]
+ if 287 in selected:source_files.append('sprite/mh264.an')
+ output_files=['game-catalog.json','game-catalog.js','gameplay-assets.js','gameplay/items.png']+list(dict.fromkeys(p['atlas'] for p in packs.values()))
  report={'monsters':len(catalog['monsters']),'items':len(catalog['items']),'icon_textures':len(icons),'missing_icons':sum(i['icon']is None for i in catalog['items'].values()),
          'actors':{k:v['source']for k,v in packs.items()},'actor_coverage':coverage,
          'quest_route_selection_sources':{str(r):(QUEST2_ROUTE_SOURCE if r in QUEST2_ROUTE_ACTORS else QUEST_ROUTE_SOURCE) for r in selected if r in QUEST_ROUTE_ACTORS+QUEST2_ROUTE_ACTORS},
@@ -275,6 +301,12 @@ def build(actors=None,output_dir=None):
          'sprite_source_sha256':{n:sha256(ROOT/n)for n in source_files},
          'output_sha256':{n:sha256(out/n)for n in output_files},
          'scope':'Selected SCT mappings and INA actions 0..5; default INA timing, no claim of full combat-effect/attack-speed fidelity'}
+ if any(r in FRONTIER_ACTORS for r in selected):
+  report['frontier_art']={
+   'source':'tools/frontier-art.json (original static records, no live presence claim)',
+   'resources':[r for r in selected if r in FRONTIER_ACTORS],
+   'attached_effects_exported':False,
+  }
  if any(r in MAP023_ACTORS for r in selected):
   report['map023_selection_sources']={str(r):MAP023_SOURCE for r in selected if r in MAP023_ACTORS}
  if any(r in SYNTHESIS_PARTNER_ACTORS for r in selected):

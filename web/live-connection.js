@@ -148,6 +148,14 @@ class LiveConnection {
    ownerRoster(state.world.pets,new Map(latest.map(u=>[u.slot,u])));
    ownerPets=copy(state.world.pets);latest=copy(latest);
   }
+  const map=state.map||state.world?.map;
+  if(state.ready&&root.Frontier?.has(map)&&!root.MAP_WORLDS[map]){
+   if(this.collision?.context&&state.epoch<this.collision.context.epoch)return;
+   this.ready=false;
+   this.onStatus('正在加载 '+root.FRONTIER_MAPS[map].label+'…');
+   await root.Frontier.load(map);
+   if(generation!==this.generation||!valid())return;
+  }
   if(this.collisionCheck(()=>this.collision?.snapshot(state))===false)return;
   this.entryGeneration=state.entry_generation;this.mode=state.mode||'legacy';this.epoch=state.epoch||0;this.ready=false;this.pending.clear();this.metrics=state.metrics;this.received=[];
   this.ownerRevision=ownerRevision;this.ownerPets=ownerPets;this.recoverySince=ownerRevision;
@@ -289,7 +297,9 @@ class LiveConnection {
   if(e.type==='snapshot'){await this.sync(e.state,generation,valid);return}
   if(e.type==='phase'){
    this.epoch=e.epoch;if(e.phase!=='online'){this.collision?.clear();this.ready=false;this.pending.clear();this.motion.clear()}
-   this.onEvent(e);this.onStatus((phaseNames[e.phase]||e.phase)+(this.movementNotice?' · '+this.movementNotice:''));return;
+   const rejected=e.phase==='failed'&&e.reason==='account_rejected';
+   if(rejected)this.setResumeRequested(false,this.generation);
+   this.onEvent(e);this.onStatus((rejected?'登录服务拒绝了本次认证，已停止重试。请核对本地测试账号配置。':phaseNames[e.phase]||e.phase)+(this.movementNotice?' · '+this.movementNotice:''));return;
   }
   if(e.type==='connection'&&e.status==='closed'){this.collision?.clear();this.ready=false;this.pending.clear();this.onEvent({type:'phase',phase:'offline'});this.onStatus('原客户端已断线');return}
   if(e.type==='wire_update')this.confirmMemberMove(e);

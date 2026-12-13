@@ -1,6 +1,7 @@
 /* Full server collision snapshots. No EE/NPC replay or client-side counters. */
 (function(root){
 'use strict';
+if(typeof module==='object'&&module.exports&&typeof require==='function')require('./frontier.js');
 const PROFILE='registered-map-regions-static-label-v1',SCOPE='static_regions_and_observed_npc_primary';
 const integer=n=>Number.isSafeInteger(n)&&n>=0;
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -13,7 +14,7 @@ function bytes(value,length){
 function resource(data){
  const m=data?.region_metadata;
  if(m===undefined)return null;
- if(!object(m)||m.schema!==1||m.profile!==PROFILE||m.map!==data.map||!['002','003','006','014','017','023','025','057','059','063','111','112','113','114','130'].includes(m.map)
+ if(!object(m)||m.schema!==1||m.profile!==PROFILE||m.map!==data.map||!['002','003','006','014','017','023','025','057','059','063','111','112','113','114','130'].includes(m.map)&&!root.Frontier?.has(m.map)
   ||data.width!==256||data.height!==256||m.static_label!==0||m.scope!=='region_geometry_and_static_label_only'
   ||!object(m.source_sha256)||! /^[a-f0-9]{64}$/.test(m.source_sha256[`map/${data.map}.xmp`]||''))fail();
  return m.source_sha256[`map/${data.map}.xmp`];

@@ -6,10 +6,13 @@ const D=require('../../web/daily-route.js'),C=require('../../web/map-collision.j
 const read=file=>fs.readFileSync(__dirname+'/../../web/'+file,'utf8');
 const source=read('world-player.js'),shell=read('play-shell.js');
 const slice=(s,a,b)=>{assert(s.indexOf(b)>s.indexOf(a)&&s.indexOf(a)>=0);return s.slice(s.indexOf(a),s.indexOf(b))};
-const ui=slice(source,'const WALK_FRAME_LIMIT_MS=',"el('live-delay').onchange=");
+const ui=slice(source,'const regionName=','const worlds=')+
+ slice(source,'const WALK_FRAME_LIMIT_MS=',"el('live-delay').onchange=");
 const phase=slice(source,'  characterSelectionPhase=e.phase;','  const state=e.state||');
 const hud=slice(shell," const walk=$('walk-hud');"," const tracker=$('tracked-quest')");
-const cases=[['023','014',164,35,164,36],['063','002',40,193,41,193],['002','063',233,94,232,94]];
+const cases=[['023','014',164,35,164,36],['063','002',40,193,41,193],['002','063',233,94,232,94],
+ ['060','081',213,136,212,136],['083','084',144,126,143,126],
+ ['033','031',235,134,234,134],['066','050',41,215,41,214]];
 const tick=async()=>{for(let i=0;i<10;i++)await Promise.resolve()};
 function fixture([from,to,x,y,u,v]=cases[0],before=false){
  const data=JSON.parse(read('maps/'+from+'/world.json')),next=JSON.parse(read('maps/'+to+'/world.json'));
@@ -114,5 +117,5 @@ function fixture([from,to,x,y,u,v]=cases[0],before=false){
   const walk=x.start();x.reach();await x.wake();assert.match(x.hud,/等待服务器切图/);
   x.leave();x.enter();await x.wake();await walk;assert.equal(x.sends,1);assert.match(x.hud,/已进入/);
  }
- console.log('Daily gate wait passed: three map pairs, final segment, early and delayed transition, timeout, HUD, cancellation, stale and pending state.');
+ console.log('Daily gate wait passed: '+cases.length+' map pairs, final segment, early and delayed transition, timeout, HUD, cancellation, stale and pending state.');
 })().catch(error=>{console.error(error);process.exitCode=1});

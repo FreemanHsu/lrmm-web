@@ -119,13 +119,14 @@ class Map111ViewNpcAssetsTests(unittest.TestCase):
         self.assertEqual(json.loads((self.out/'npc-assets.json').read_text()), self.actors)
         files = {str(p.relative_to(self.out)):dict(bytes=p.stat().st_size,sha256=npc.digest(p.read_bytes()))
                  for p in self.out.rglob('*') if p.is_file()}
-        self.assertEqual(len(files), len(ORDINARY_KEYS) + 3)
+        self.assertEqual(len(files), len({v['atlas'] for v in self.actors.values()}) + 3)
         # Remove only later explicit additions before comparing historical
         # output bytes; original actor/PNG assertions stay unchanged.
         normalized=dict(files)
         additions = LATER_RESOURCES
         for resource in additions:
-            del normalized[f'npc/{resource}.png']
+            if 'atlasResource' not in self.actors[f'npc:{resource}']:
+                del normalized[f'npc/{resource}.png']
         actors={k:v for k,v in self.actors.items() if v['resource'] not in additions}
         payload=json.dumps(actors,ensure_ascii=False,separators=(',',':'))
         validation=json.loads((self.out/'npc-assets-validation.json').read_text())

@@ -84,12 +84,13 @@ def verify(page,out,report):
  page.evaluate(SYNC,future)
  page.wait_for_function('mapBGMUI.mode==="playing"')
  current=json.loads(json.dumps(future))
- for map_id,track in [('003',4),('006',4),('014',4),('017',4),('025',4),('002',4),('023',2),('059',3),('063',5),('130',1),('111',8),('112',8),('113',8),('114',8)]:
+ for map_id,track in [('003',4),('006',4),('014',4),('017',4),('025',4),('002',4),('023',2),('059',3),('063',5),('130',1),('111',8),('112',8),('113',8),('114',8),('015',2),('060',9),('081',7),('084',7),('067',1)]:
   current['entry_generation']+=1
   current['map']=current['world']['map']=map_id
   current['world']['entry_generation']=current['entry_generation']
   current['world']['owner_motion_eligibility']['entry_generation']=current['entry_generation']
   page.evaluate('window.__lastAudio=mapBGMUI.record.audio;window.__lastTime=__lastAudio.currentTime')
+  page.evaluate('async id=>{ if(Frontier.has(id)) await Frontier.load(id) }',map_id)
   page.evaluate(SYNC,current)
   page.wait_for_function('mapBGMUI.mode==="playing" && mapBGMUI.record.audio.currentTime>.1')
   assert page.evaluate("""id=>{
@@ -97,7 +98,7 @@ def verify(page,out,report):
     return a.readyState>=2&&a.getAttribute('src')===src&&Math.abs(a.volume-.2)<1e-9&&!a.loop&&
       (a===__lastAudio ? a.currentTime>=__lastTime : __lastAudio.paused&&!__lastAudio.getAttribute('src'));
   }""",track)
-  assert page.evaluate('mapBGMUI.record.audio===__lastAudio')==((track==4 and map_id!='003') or map_id in ('112','113','114'))
+  assert page.evaluate('mapBGMUI.record.audio===__lastAudio')==((track==4 and map_id!='003') or map_id in ('112','113','114','084'))
   report['checks'].append(f'{map_id} → original {track}.mp3 advances; previous track released or same session continues')
  page.locator('#bgm-enabled').uncheck()
  check('mapBGMUI.record===null && localStorage.getItem("lrmm.bgm.enabled")==="false"','normal toggle-off releases audio and persists only own setting')

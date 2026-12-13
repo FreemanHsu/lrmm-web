@@ -6,8 +6,12 @@
  const legacy=Object.freeze({'057':101});
  const route=Object.freeze({'002':4,'003':4,'006':4,'014':4,'017':4,'023':2,'025':4,'057':101,'059':3,'063':5});
  const expanded=Object.freeze({...route,'111':8,'112':8,'113':8,'114':8,'130':1});
+ const frontier=Object.freeze({...expanded,...Object.fromEntries(
+   Object.entries(root.FRONTIER_MAPS||{}).map(([id,m])=>[id,m.music]))});
  const entryTracks=Object.freeze({server:6,characters:0});
  const pins={
+  7:[576784,'baeba68ce0b0aafb7a4506b17e3dd72099d791b69f9518bde761958b6159830c'],
+  9:[1870367,'6ce46511155923dd61562a04b730ef6101a54fc73038c6b77213e90ea10f5886'],
   0:[2944521,'94a2a1f7993f1ae6c019ff902bed0873810dfd8ca539bc9b88719024159ee1df'],
   1:[4194219,'ccd71c8940142602993652ac9d97693da169071d2d19bb45d431d746d03aa7fc'],
   6:[1281779,'85483ce5c917e89f48ecd7090f4ec20079432375698b713d6c53b6c190a7fc62'],
@@ -19,10 +23,10 @@
   101:[1281779,'85483ce5c917e89f48ecd7090f4ec20079432375698b713d6c53b6c190a7fc62']
  };
  function verifiedMaps(a){
-  const maps=a?.profile_id==='original1707-route-bgm-v3'?expanded:a?.profile_id==='original1707-route-bgm-v2'?route:a?.profile_id==='original1707-map057-bgm-v1'?legacy:null;
+  const maps=a?.profile_id==='original1707-route-bgm-v4'&&root.FRONTIER_MAPS?frontier:a?.profile_id==='original1707-route-bgm-v3'?expanded:a?.profile_id==='original1707-route-bgm-v2'?route:a?.profile_id==='original1707-map057-bgm-v1'?legacy:null;
   if(!maps||!a.maps||!a.tracks||a.original?.volume_max!==130||a.original.loop_count!==999)return null;
   const tracks=new Set(Object.values(maps));
-  if(maps===expanded){
+  if(maps===expanded||maps===frontier){
    if(!a.entry||Object.keys(a.entry).length!==2)return null;
    for(const [screen,id] of Object.entries(entryTracks)){
     if(!Object.hasOwn(a.entry,screen)||a.entry[screen]!==id)return null;
@@ -90,7 +94,7 @@
   entry(phase){
    if(this.destroyed)return;
    const screen=phase==='offline'||phase==='login'||phase==='characters'?'server':phase==='selecting'?'characters':null;
-   if(!screen||this.maps!==expanded){this.clear();return}
+   if(!screen||this.maps!==expanded&&this.maps!==frontier){this.clear();return}
    if(this.context?.screen===screen)return;
    this.clear();
    this.context={screen,track:entryTracks[screen]};
@@ -98,7 +102,7 @@
   }
   _valid(){
    const c=this.context;
-   if(c?.screen)return this.maps===expanded&&Object.hasOwn(entryTracks,c.screen)&&c.track===entryTracks[c.screen];
+   if(c?.screen)return (this.maps===expanded||this.maps===frontier)&&Object.hasOwn(entryTracks,c.screen)&&c.track===entryTracks[c.screen];
    return !!c&&live(c.state,c.generation)&&key(c.state,c.generation)===c.key;
   }
   _active(r){

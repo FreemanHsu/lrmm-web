@@ -130,12 +130,15 @@ def build(map_id='057', output_dir=None, *, ina_profile=None, reference_profile=
                                    reference_profile=reference_profile)
     validate_profile(ina_profile)
     initial_reference.validate_profile(reference_profile)
-    if map_id not in MAPS: raise ValueError('Map needs an explicit preview policy')
+    spec = MAPS.get(map_id)
+    if spec is None:
+        if map_id not in registered_regions.FRONTIER_IDS or region_export is not registered_regions:
+            raise ValueError('Map needs an explicit preview policy')
+        spec = dict(label=registered_regions.frontier()[map_id]['label'], preview=MAPS['017']['preview'])
     from decode import ROOT, OUT, tiles
     from pathlib import Path
     OUT = Path(output_dir) if output_dir is not None else OUT
     from PIL import Image
-    spec=MAPS[map_id]
     folder=OUT if map_id=='057' else OUT/'maps'/map_id
     folder.mkdir(parents=True,exist_ok=True)
     prefix='' if map_id=='057' else f'maps/{map_id}/'

@@ -1,6 +1,7 @@
 """Opt-in, bounded original NPC and monster evidence. No Lua execution or network."""
 import _paths
 from hashlib import sha256
+import json
 import os
 from pathlib import Path
 import re
@@ -12,6 +13,8 @@ from build_npc_assets import build_npc_assets
 from quest_goddess import MENUS, PROFILES, REPLIES, SOURCE_SHA256
 from quest_guild import SOURCE_SHA256 as GUILD_SHA
 from quest_guild_hunt import MENU_TEXT, ACCEPT_TEXT, DELIVERY_MENU, DELIVERY_TEXT
+from quest_guild_tracks import SOURCE_207, SOURCE_248, TRACK_MENUS, TRACK_REPLIES, REFUSALS
+from quest_level_reward import NEXT
 from research_core_save import Ext3Snapshot, SOURCES
 from research_hp_item import crypt, TABLE
 from research_npc_dialog import Lua51Reader
@@ -113,6 +116,82 @@ class QuestCollectionSources(unittest.TestCase):
         rabbit = row(self.table('s_monster'), 7928, 31, 101)['fields']
         self.assertEqual([int(rabbit[n]) for n in (3, 20, 21, 29, 30)], [18, 2, 62, 0, 0])
         self.assertEqual(int(rabbit[3]) + (0 if int(rabbit[20]) & 16 else 25), 43)
+
+    def test_boy_and_synthesis_guild_branches(self):
+        def branch(name, digest, resource, pcs):
+            data = self.image.file('/root/mm2/server/zs1/script/' + name)
+            self.assertEqual(sha256(data).hexdigest(), digest)
+            func = Lua51Reader(data).prototype()['children'][0]
+            code, constants = func['code'], func['constants']
+            def k(pc):
+                return constants[code[pc - 1] >> 14]
+            menus = [menu for key, menu in TRACK_MENUS.items() if key[0] == resource]
+            self.assertEqual(len(menus), len(pcs))
+            for menu, pc in zip(menus, pcs):
+                if resource == 248 and pc in (36, 84):
+                    self.assertEqual(k(pc + 1), 'name')
+                    parts = k(pc) + '{name}' + k(pc + 2), k(pc + 4), k(pc + 5)
+                else:
+                    parts = k(pc), k(pc + 1), k(pc + 2)
+                self.assertEqual(menu, parts)
+            def compare(pc):
+                return constants[((code[pc - 1] >> 14) & 511) - 256]
+            return code, k, compare
+
+        code, k, compare = branch('quest26_波伊专用任务.lua', SOURCE_207, 207,
+                                  (64, 237, 247, 257, 71, 94, 318, 101))
+        self.assertEqual((k(5), compare(8), compare(79)), ('GetHeroType', 3, 30))
+        for q, pc, item, count, xp, switch in ((132, 265, 4410, 6, 600, 268),
+                                               (133, 326, 4411, 2, 20000, 270)):
+            self.assertEqual([k(pc + n) for n in (0, 2, 4, 6, 7)], ['StartQuest', q, 'AddSwitchCount', switch, 1])
+            jump = code[pc + 8]
+            self.assertEqual((jump & 63, pc + 10 + (jump >> 14) - 131071), (22, 838))
+            self.assertEqual((code[837] & 63, code[837] >> 23), (30, 1))  # no A7
+            self.assertEqual((k(pc + 13), k(pc + 15), compare(pc + 18), k(pc + 22)),
+                             ('GetItemCount', item, count, REFUSALS[q]))
+            self.assertEqual([k(pc + n) for n in (25, 27, 28, 30, 32, 33, 35, 37, 39, 41, 45)],
+                             ['AddItemCount', item, -count, 'AddSwitchCount', switch + 1, 1,
+                              'AddHeroExp', xp, 'EndQuest', q, TRACK_REPLIES[q, 'submit']])
+        _, k, compare = branch('quest28_合成工会任务.lua', SOURCE_248, 248, (29, 84, 97, 36, 62, 171, 69))
+        self.assertEqual((k(2), k(50), compare(53)), ('GetHeroName', 'GetHeroLv', 20))
+        for q, pc in ((143, 110), (144, 184)):
+            self.assertEqual((k(pc), k(pc + 2), k(pc + 6)), ('StartQuest', q, TRACK_REPLIES[q, 'accept']))
+        self.assertEqual([k(n) for n in (122, 124, 125, 126, 132, 135, 137, 138, 140, 142, 143, 150, 152, 154, 156)],
+                         ['GetHench', 1, 61, 1, REFUSALS[143], 'AddHench', 61, -1, 'AddItemCount', 4435, 1,
+                          'AddHeroExp', 600, 'EndQuest', 143])
+        self.assertEqual(k(160) + '{name}' + k(162), TRACK_REPLIES[143, 'submit'])
+        self.assertEqual([k(n) for n in (196, 198, 205, 213, 215, 216, 218, 220, 222, 224, 225, 227, 229, 233)],
+                         ['GetItemCount', 4436, REFUSALS[144], 'AddHench', 29, 1, 'AddHeroExp', 8100,
+                          'AddItemCount', 4436, -1, 'EndQuest', 144, TRACK_REPLIES[144, 'submit']])
+
+    def test_new_quest_places_and_drops(self):
+        npcs = self.table('s_npc')
+        for uid, at, zone, x, y in ((207, 4882, 57, 128, 86), (248, 6893, 57, 145, 192),
+                                    (205, 4786, 63, 189, 80), (206, 4834, 59, 91, 112)):
+            self.assertEqual(list(map(int, row(npcs, at, 10, uid)['fields'][3:6])), [zone, x, y])
+        items = self.table('s_item')
+        for item, at, name, maximum in ((4410, 235635, '控制装置固定板', 6), (4411, 235763, '输入装置', 2),
+                                        (4423, 237271, '水果箱子', 100), (4435, 238815, '合成助手工会认证书', 0),
+                                        (4436, 238947, '变种大嘴怪的样品', 0)):
+            fields = row(items, at, 50, item)['fields']
+            self.assertEqual((fields[1], int(fields[6])), (name, maximum))
+        self.verify_drop(161, 4410, 254, 7, 16732, 42, 85836, 3, 38, 3252, 5000)
+        self.verify_drop(50, 4411, 327, 38, 24487, 141, 29907, 4, 137, 12525, 3000)
+        self.verify_drop(15, 4436, 497, 24, 39120, 105, 14143, 1, 101, 8945, 3000)
+        spawn = row(self.table('s_mob'), 18588, 61, 44)['fields']
+        self.assertEqual([int(spawn[i]) for i in (1, 7, 14, 18)], [23, 2, 61, 40])
+        source = row(self.table('s_monster'), 5864, 31, 61)['fields']
+        self.assertEqual([int(source[i]) for i in (3, 11)], [9, 810000])
+        reward = row(self.table('s_monster'), 2832, 31, 29)['fields']
+        self.assertEqual([int(reward[i]) for i in (3, 20)], [20, 2])
+
+    def test_bounded_level_thresholds_match_gateway_and_preview(self):
+        raw = self.image.file('/var/lib/mysql/S_Data/s_LvUserInfo.MYD')
+        self.assertEqual(sha256(raw).hexdigest(), 'c55cacecf47627fb7fb610f626a28a6570f8805fc4d3fca459ef5cfe94a4e252')
+        rows = list(struct.iter_unpack('<BHQ', raw))
+        self.assertEqual(rows[:45], [(255, i, value) for i, value in enumerate(NEXT) if i])
+        js = (Path(__file__).resolve().parents[2] / 'web/quest-guild-late.js').read_text()
+        self.assertEqual(json.loads(re.search(r'const nextXP=(\[[\s\d,]+\]);', js)[1]), list(NEXT))
 
 
 class QuestCollectionClient(unittest.TestCase):

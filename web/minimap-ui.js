@@ -65,7 +65,7 @@
     const active=m.to?m.to===edge?.to:m.destination===edge?.destination;
     if(active)highlighted=i+1;
     const p=this.terrain.project(this.navigation.gridToWorld(m.x,m.y));
-    const label=m.to?'往'+(root.MAP_WORLDS?.[m.to]?.label||m.to):m.label;
+    const label=m.to?'往'+(root.MAP_WORLDS?.[m.to]?.label||root.FRONTIER_MAPS?.[m.to]?.label||m.to):m.label;
     labels.push(`${i+1} ${label}${active?'（本段目标）':''}`);
     ctx.beginPath();ctx.arc(p.x,p.y,10,0,Math.PI*2);
     ctx.fillStyle=active?'#94ffed':'#173636';ctx.fill();

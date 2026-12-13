@@ -3,7 +3,9 @@
 'use strict';
 const questChoice=(d,o)=>(d.resource===210&&[6,12].includes(o.id))||
  ([263,220,217].includes(d.resource)&&[12,2].includes(o.id))||
- (d.resource===251&&[101,32].includes(o.id))||(d.resource===250&&[42,52,62,72].includes(o.id));
+ (d.resource===251&&[101,32].includes(o.id))||(d.resource===250&&[42,52,62,72,92,102,122,132,152].includes(o.id))||
+ (d.resource===207&&[32,42,62,72].includes(o.id))||(d.resource===248&&[22,32,52,62].includes(o.id))||
+ ([320,205].includes(d.resource)&&o.id===2)||([268,311,206].includes(d.resource)&&o.id===12);
 const guidanceChoice=(d,o)=>d.resource===300&&[2,32].includes(o.id);
 const learningChoice=(d,o)=>(d.resource===267&&o.id===201)||(d.resource===256&&o.id===202);
 // Project only proven GB18030 text; keep the server's strings and IDs intact.
@@ -60,6 +62,10 @@ class NpcUI {
  }
  previewQuest(dialog){
   if(!window.questActionUI?.preview(dialog)){this.status('任务条件已变化，请重新打开当前菜单。');return}
+  // One free harvest per explicit dialog choice. Never repeat to chase a random result.
+  if(dialog.resource===320&&window.questActionUI.draft?.candidate?.action==='gather'){
+   void window.questActionUI.confirm();return;
+  }
   if(document.getElementById('quest-panel').hidden)document.querySelector('[data-panel-target="quest-panel"]').click();
  }
  previewGuidance(dialog){
@@ -139,7 +145,8 @@ class NpcUI {
   this.speaker=id;
   const pack=root.NPC_ASSETS?.['npc:'+id],box=this.$('npc-speaker');
   const step=pack?.clips?.['0:0']?.steps?.[0],f=pack?.textures?.[step?.texture];
-  const valid=Number.isSafeInteger(id)&&id>0&&pack?.resource===id&&pack.atlas==='npc/'+id+'.png'&&
+  const atlasId=pack?.atlasResource??id;
+  const valid=Number.isSafeInteger(id)&&id>0&&pack?.resource===id&&Number.isSafeInteger(atlasId)&&atlasId>0&&pack.atlas==='npc/'+atlasId+'.png'&&
    f&&[f.sx,f.sy,f.w,f.h].every(v=>Number.isSafeInteger(v)&&v>=0)&&f.w>0&&f.h>0;
   box.hidden=!valid;
   const portrait=this.$('npc-figure');

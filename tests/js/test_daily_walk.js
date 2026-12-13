@@ -24,6 +24,7 @@ function uiFixture(){
  x.ctx.window.DailyRoute={...routes,
   edge:(map,id)=>id==='teleporter'?routes.edge(map,id):{from:'057',to:'003',destination:'003'},
   arrived:(f,e)=>e.destination==='teleporter'&&x.ctx.N.same(f.sim.player.cell,{x:157,y:101}),plan:()=>({status:'ok',goal:{x:2,y:2}}),valid:()=>true};
+ vm.runInContext(source.slice(source.indexOf('const regionName='),source.indexOf('const worlds=')),x.ctx);
  vm.runInContext(source.slice(source.indexOf('async function travelToTeleporter('),source.indexOf("el('live-delay').onchange=")),x.ctx);
  return Object.assign(x,{node:el});
 }
@@ -136,6 +137,29 @@ let schedulingGroups=0;async function scheduling(name,run){await run();schedulin
    x.ctx.paintDailyRoute();assert(!button.disabled);assert(hint.textContent.includes(text));
    x.ctx.previewDailyRoute();assert(x.node('daily-route-status').textContent.includes(text));
    await x.ctx.startDailyRoute();assert(x.node('daily-route-status').textContent.includes(text));
+   assert.equal(x.sends,0);assert.equal(x.talks,0);
+  }
+ });
+ await scheduling('frontier route hints distinguish the current exit from the local service',async()=>{
+  const x=uiFixture(),route=x.ctx.window.DailyRoute;
+  x.ctx.window.FRONTIER_MAPS=globalThis.FRONTIER_MAPS;
+  route.edge=routes.edge;
+  for(const [from,map,id,label,action] of [
+   ['063','015','fragrant-tree','香气之树','对话'],['083','084','ancient-stele','久远的石碑','对话'],
+   ['017','059','tite','媞特','对话'],['038','060','beheru-shop','贝赫鲁杂货商人','商店'],
+   ['031','067','rudis-shop','鲁狄斯杂货商人','商店'],['066','060','beheru-warehouse','贝赫鲁仓库管理员','仓库'],
+   ['031','067','rudis-warehouse','鲁狄斯仓库管理员','仓库']
+  ]){
+   x.node('daily-destination').value=id;
+   x.ctx.liveWorld.map=from;x.ctx.paintDailyRoute();
+   assert.equal(x.node('daily-route-start').textContent,'步行到本图出口');
+   assert.equal(routes.landmarkLabel(from,id),null);
+   if(map!=='059')assert(x.node('daily-route-next').textContent.includes(globalThis.FRONTIER_MAPS[map].label));
+   x.ctx.liveWorld.map=map;x.ctx.paintDailyRoute();
+   assert.equal(routes.landmarkLabel(map,id),label);
+   route.plan=()=>({status:'at-service'});
+   x.ctx.previewDailyRoute();
+   assert(x.node('daily-route-status').textContent.includes(action));
    assert.equal(x.sends,0);assert.equal(x.talks,0);
   }
  });

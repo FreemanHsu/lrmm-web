@@ -11,18 +11,25 @@ import re
 from client import ProtocolError
 from movement_guard import reported_near
 from npc import npc_request
+from player_growth import player_growth_notice
 from pet_summon_session import SAFE_INTEGER, strict_equal
 from quest_action_profile import PROFILES, profile, intent, menu_allowed, check_belle_menu
 from quest_goddess import PROFILES as GODDESS_PROFILES, check_menu as goddess_menu
 from quest_guild import HERO_FIELDS
 from quest_guild_hunt import project_reward, roster_preimage
+from quest_guild_tracks import TRACKS, PET_DELIVERY, SILENT_ACCEPT, source_pet, project_removal
+from quest_guild_late import OBJECTS, EXPERIENCE, check_menu as late_menu
+from quest_level_reward import requires_levels
 from quest_state import parse_quest_update
+from skills import skill_points
 from skill_learning_session import SkillLearningSession
 
 SEND_TIMEOUT = REPLY_TIMEOUT = 3
 FIELDS = {'epoch', 'request_id', 'npc_key', 'expected_resource', 'revision', 'action', 'expected'}
 CHOICES = {'accept': 6, 'submit': 12}  # Historical task1 imports remain compatible.
-BOUND_MENUS = {250: check_belle_menu, **{resource: goddess_menu for resource in GODDESS_PROFILES}}
+BOUND_MENUS = {250: check_belle_menu, **{resource: goddess_menu for resource in GODDESS_PROFILES},
+               **{resource: late_menu for resource in (*OBJECTS, *TRACKS)}}
+DELIVERY_NPCS = {250, *OBJECTS, *TRACKS}
 
 
 class QuestActionSession(SkillLearningSession):
@@ -133,6 +140,13 @@ class QuestActionSession(SkillLearningSession):
             raise ValueError('请等待当前角色身份同步')
         return slot, name, kind
 
+    def _check_quest_menu(self, menu, choice, quests):
+        check = BOUND_MENUS[menu['resource']]
+        if menu['resource'] == 248:
+            check(menu, choice, quests, name=self._bound_quest_identity()[1])
+        else:
+            check(menu, choice, quests)
+
     def _quest_action_candidate(self):
         if self.quest_action_pending is not None or self._quest_action_uncertain:
             raise ValueError('任务仍未确认')
@@ -160,28 +174,57 @@ class QuestActionSession(SkillLearningSession):
         action = next(action for action, choice in spec['choices'].items() if choice == choices[0])
         expected = dict(quests=frozen['quests'], gold=frozen['role']['gold'], inventory=frozen['inventory'])
         if menu['resource'] in BOUND_MENUS:
-            BOUND_MENUS[menu['resource']](menu, binding['request']['choice'], frozen['quests'])
+            self._check_quest_menu(menu, binding['request']['choice'], frozen['quests'])
             character = self._bound_quest_identity()
             # Keep a may-have-written latch even if a new entry shows a stale
             # preimage. A new request ID or a replaced menu cannot retry it.
+            stone_sent = False
             for previous in self.quest_action_requests.values():
                 old = previous['result']
-                if previous['character'] != character or not old['write_started'] or old['status'] == 'rejected':
+                if previous['character'] != character or not old['write_started']:
+                    continue
+                # The stone has no wire reply. Only Belle's explicit negative
+                # check can permit another reading after a possible write.
+                if old['action'] == 'inspect':
+                    if 138 <= spec['quest'] < 141 or spec['quest'] == 141 and action == 'accept':
+                        raise ValueError('石碑阅读后任务记录倒退')
+                    stone_sent = True
+                    continue
+                if old['status'] == 'rejected':
+                    if old['quest'] == 141 and old['action'] == 'submit':
+                        stone_sent = False
                     continue
                 same = old['quest'] == spec['quest']
                 prerequisite = (104 <= old['quest'] < spec['quest'] <= 106
-                                or (spec['quest'], old['quest']) == (139, 138))
+                                or 138 <= old['quest'] < spec['quest'] <= 142
+                                or (old['quest'], spec['quest']) in ((132, 133), (143, 144)))
+                if (spec['quest'], old['quest']) in ((132, 133), (143, 144)):
+                    raise ValueError('任务记录顺序倒退')
                 if 104 <= spec['quest'] < old['quest'] <= 106:
                     raise ValueError('女神的祝福任务记录倒退，请先核对当前任务')
-                if spec['quest'] == 138 and old['quest'] == 139:
+                if 138 <= spec['quest'] < old['quest'] <= 142:
                     raise ValueError('勇士工会任务记录倒退，请先核对当前任务')
                 if same and old['quest'] == 139 and old['action'] == 'submit':
                     raise ValueError('本角色已有第二阶段交付记录，请核对任务和奖励')
-                if ((same and old['action'] == action)
+                if same and old['quest'] in (132, 133, 140, 141, 142, 143, 144, 145) and (old['action'] == 'submit' or
+                        action == 'accept' and old['action'] == 'gather'):
+                    raise ValueError('任务记录倒退，请先核对当前任务')
+                if ((same and old['action'] == action and action != 'gather')
                         or (same or prerequisite) and old['status'] != 'confirmed'):
                     raise ValueError('已有任务提交记录，请核对任务与背包')
+            if action == 'inspect' and stone_sent:
+                raise ValueError('石碑阅读已发送，请先向贝乐核对')
             expected['hero'] = {k: frozen['role'][k] for k in HERO_FIELDS}
-            if spec['quest'] == 139 and action == 'submit':
+            if (action == 'submit' and spec['quest'] in EXPERIENCE
+                    and requires_levels(expected['hero'], EXPERIENCE[spec['quest']])):
+                expected['growth'] = dict(free_points=frozen['role']['free_points'],
+                                          base_experience=frozen['role']['base_experience'],
+                                          skill_points=frozen['points'])
+            if menu['resource'] == 207:
+                expected['role_type'] = character[2]
+            if spec['quest'] in PET_DELIVERY and action == 'submit':
+                if spec['quest'] == 143:
+                    expected['source'] = source_pet(frozen['snapshot'])
                 expected['roster'] = roster_preimage(frozen['snapshot'])
                 if not strict_equal(self.world.get('pet_roster_revision'), frozen['snapshot']['revision']):
                     raise ValueError('请等待宠物口袋同步')
@@ -228,7 +271,7 @@ class QuestActionSession(SkillLearningSession):
             self._quest_action_history = deepcopy(operation['receipt']['result'])
             self._quest_action_character = operation['character']
             self.quest_action_pending = None
-            self._quest_action_uncertain = status not in ('confirmed', 'rejected')
+            self._quest_action_uncertain = status not in ('confirmed', 'rejected', 'sent')
             self._quest_action_watch = operation if status in ('confirmed', 'rejected') else None
             self._publish_quest_action()
 
@@ -248,7 +291,7 @@ class QuestActionSession(SkillLearningSession):
                     or obj['epoch'] != self.epoch or type(obj['revision']) is not int
                     or not 1 <= obj['revision'] <= SAFE_INTEGER
                     or type(obj['expected_resource']) is not int or obj['expected_resource'] not in PROFILES
-                    or type(obj['action']) is not str or obj['action'] not in CHOICES
+                    or type(obj['action']) is not str or obj['action'] not in (*CHOICES, 'gather', 'inspect')
                     or type(obj['npc_key']) is not str or type(obj['request_id']) is not str
                     or re.fullmatch(r'[A-Za-z0-9_-]{1,80}', obj['request_id']) is None):
                 raise ValueError('无效或过期的任务确认字段')
@@ -304,7 +347,7 @@ class QuestActionSession(SkillLearningSession):
                     self._quest_action_entity(obj['npc_key'], operation)
                     if operation['resource'] in BOUND_MENUS and self._bound_quest_identity() != operation['character']:
                         raise ValueError('Quest character changed')
-                    if (operation['quest'] == 139 and obj['action'] == 'submit'
+                    if (operation['quest'] in PET_DELIVERY and obj['action'] == 'submit'
                             and not strict_equal(self.world.get('pet_roster_revision'), actual['snapshot']['revision'])):
                         raise ValueError('Guild hunt roster changed')
                     if (not strict_equal(flow.pending, dict(result, closed=False))
@@ -331,6 +374,22 @@ class QuestActionSession(SkillLearningSession):
                     raise
             if not self._quest_action_operation_current(operation):
                 self._finish_quest_action(operation, 'unconfirmed')
+            if self.quest_action_pending is operation and obj['action'] == 'inspect':
+                # NPC268 PC30 -> 35 returns no values. Never synthesize an A7
+                # or a quest update. Keep the one-shot history across entries.
+                try:
+                    if not operation['write_started']:
+                        raise ValueError('Missing stone write marker')
+                    self._quest_action_continuity(operation, operation['observed_quests'])
+                except (ValueError, KeyError, TypeError):
+                    self._finish_quest_action(operation, 'unconfirmed')
+                    self._recover_quest_action(operation)
+                else:
+                    flow.requests[obj['request_id']] = dict(result, status='sent')
+                    flow.pending = None
+                    flow.close()
+                    self._finish_quest_action(operation, operation['pure'].finish('sent'))
+                    self.publish_dialog()
             if (self.quest_action_pending is operation
                     and self._quest_action_operation_current(operation)):
                 self._update_quest_action(operation)
@@ -382,11 +441,11 @@ class QuestActionSession(SkillLearningSession):
                 entity = self._quest_action_entity(f"5:{result['npc']}")
                 if entity['resource'] != result['resource']:
                     raise ValueError('Quest resource changed')
-                if result['resource'] == 250 and result['choice'] != 1:
+                if result['resource'] in DELIVERY_NPCS and result['choice'] != 1:
                     prior = self._quest_action_menu
                     if (prior is None or prior['context'] is not self._quest_action_context
                             or prior['entity'] is not entity or prior['cell'] != entity['cell']
-                            or prior['resource'] != 250 or prior['menu']['revision'] != result['requested_revision']
+                            or prior['resource'] != result['resource'] or prior['menu']['revision'] != result['requested_revision']
                             or prior['menu']['options'][0]['id'] != result['choice']):
                         raise ValueError('Noncontiguous guild quest read')
                 self._quest_action_menu = None
@@ -403,7 +462,7 @@ class QuestActionSession(SkillLearningSession):
                     raise ValueError('Noncurrent quest menu reply')
                 self._quest_action_entity(f"5:{result['npc']}", read)
                 if result['resource'] in BOUND_MENUS:
-                    BOUND_MENUS[result['resource']](menu, result['choice'], self.world['quests'])
+                    self._check_quest_menu(menu, result['choice'], self.world['quests'])
                 self._quest_action_menu = dict(read, menu=menu)
                 self._quest_action_menu_request = None
             else:
@@ -411,17 +470,19 @@ class QuestActionSession(SkillLearningSession):
         except (ValueError, KeyError, TypeError):
             self._quest_action_menu = self._quest_action_menu_request = None
 
-    def _quest_action_continuity(self, operation, quests, *, inventory=None, experience=None, reward_snapshot=None):
+    def _quest_action_continuity(self, operation, quests, *, inventory=None, experience=None, reward_snapshot=None,
+                                 level_projection=None):
         actual = self._quest_action_snapshot(operation)
         self._quest_action_entity(operation['request']['npc_key'], operation)
         if inventory is None:
-            inventory = operation['pure'].inventory() if operation['resource'] in (250, 251) else operation['inventory']
-        role = operation['role']
+            inventory = operation['pure'].inventory() if operation['resource'] in DELIVERY_NPCS or operation['resource'] == 251 else operation['inventory']
+        role, points = level_projection or operation.get('level_projection', (operation['role'], operation['points']))
         if operation['resource'] in BOUND_MENUS and self._bound_quest_identity() != operation['character']:
             raise ValueError('Quest character changed')
-        if operation['resource'] == 250:
+        if operation['resource'] in DELIVERY_NPCS:
             role = dict(role, experience=operation['pure'].experience if experience is None else experience)
-            if operation['quest'] == 138 and operation['request']['action'] == 'accept':
+            if (operation['quest'] in SILENT_ACCEPT and operation['request']['action'] == 'accept'
+                    or operation['request']['action'] == 'inspect'):
                 # This branch never returns A7. Until the actual log update,
                 # keep the same dialog reservation (even if hidden locally).
                 flow, request = operation['context'][5], operation['dialog_request']
@@ -429,8 +490,8 @@ class QuestActionSession(SkillLearningSession):
                         or not any(strict_equal(flow.pending, dict(request, closed=closed))
                                    for closed in (False, True))):
                     raise ValueError('Guild quest dialog reservation changed')
-        expected_fields = dict(quests=quests, inventory=inventory, role=role)
-        if operation['quest'] == 139 and operation['request']['action'] == 'submit':
+        expected_fields = dict(quests=quests, inventory=inventory, role=role, points=points)
+        if operation['quest'] in PET_DELIVERY and operation['request']['action'] == 'submit':
             if not strict_equal(self.world.get('pet_roster_revision'), actual['snapshot']['revision']):
                 raise ValueError('Guild hunt roster revision changed')
             expected_fields['snapshot'] = reward_snapshot or operation.get('reward_snapshot', operation['snapshot'])
@@ -459,17 +520,33 @@ class QuestActionSession(SkillLearningSession):
             # Models with rewards or costs independently replay the applied
             # fields against this exact packet. Freeze every other field.
             applied = {}
-            if operation['resource'] in (250, 251):
+            if operation['resource'] in DELIVERY_NPCS or operation['resource'] == 251:
                 applied['inventory'] = deepcopy(self.world['inventory'])
-            if operation['resource'] == 250:
+            if operation['resource'] in DELIVERY_NPCS:
                 applied['experience'] = self.world['player']['experience']
             reward_snapshot = None
-            if body[0] == 0x67 and operation['quest'] == 139 and operation['request']['action'] == 'submit':
+            if (body[0] in (0x67, 0x91) and operation['quest'] in PET_DELIVERY
+                    and operation['request']['action'] == 'submit'):
                 if 'reward_snapshot' in operation:
                     raise ValueError('Multiple guild reward pets')
-                reward_snapshot = project_reward(operation['snapshot'], body, t)
-            self._quest_action_continuity(operation, quests, reward_snapshot=reward_snapshot, **applied)
-            if reward_snapshot is not None:
+                if operation['quest'] == 143:
+                    reward_snapshot = project_removal(operation['snapshot'], body, t)
+                else:
+                    reward_snapshot = project_reward(operation['snapshot'], body, t, operation['quest'])
+            level_projection = None
+            if body[0] in (0xb8, 0x46) and 'growth' in operation['request']['expected']:
+                role, points = operation.get('level_projection', (operation['role'], operation['points']))
+                if body[0] == 0xb8:
+                    notice = player_growth_notice(body)
+                    if not notice:
+                        raise ValueError('Unexpected pet level')
+                    role = dict(role, **notice)
+                else:
+                    points = skill_points(body)
+                level_projection = role, points
+            self._quest_action_continuity(operation, quests, reward_snapshot=reward_snapshot,
+                                          level_projection=level_projection, **applied)
+            if reward_snapshot is not None and body[0] == 0x67:
                 applied['pet_projection'] = reward_snapshot['records'][f'1:{body[2]}']['projection']
             if body[0] == 0xa7:
                 token = operation['dialog_result']
@@ -484,12 +561,14 @@ class QuestActionSession(SkillLearningSession):
             self._recover_quest_action(operation)
             return
         operation.update(sequence=t, observed_quests=quests)
+        if level_projection is not None:
+            operation['level_projection'] = level_projection
         if reward_snapshot is not None:
             operation['reward_snapshot'] = reward_snapshot
         if outcome is not None:
-            # Lua PC493 returns zero values after StartQuest. Settle only
+            # These selectors return no values after StartQuest. Settle only
             # the reserved request checked above, without manufacturing A7.
-            silent = (outcome == 'confirmed' and operation['quest'] == 138
+            silent = (outcome == 'confirmed' and operation['quest'] in SILENT_ACCEPT
                       and operation['request']['action'] == 'accept')
             if silent:
                 flow, request = operation['context'][5], operation['dialog_request']

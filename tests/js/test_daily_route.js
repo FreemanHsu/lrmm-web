@@ -2,13 +2,13 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const D=require('../../web/daily-route.js'),N=require('../../web/navigation.js'),C=require('../../web/map-collision.js');
 const dataFor=map=>JSON.parse(fs.readFileSync(path.join(__dirname,'../../web',map==='057'?'world.json':`maps/${map}/world.json`),'utf8'));
-function frame(map,start,{pet=false,open=false}={}){
+function frame(map,start,{pet=false,petCount=pet?1:0,open=false}={}){
  const data=dataFor(map),flags=open?new Uint8Array(65536):Uint8Array.from(Buffer.from(data.flags_b64,'base64'));
  const metadata=Uint8Array.from(Buffer.from(data.metadata_b64,'base64'));
  const projection={schema:1,status:'active',map,epoch:10,entry_generation:3,revision:0,profile:C.PROFILE,
   map_sha256:C.resource(data),width:256,height:256,initial_list_observed:false,complete:false,scope:C.SCOPE};
  const collision={projection,flags,metadata},nav=new N.Navigation(256,256,flags);nav.replaceCollision(flags);
- const sim=new N.Simulation(nav,start,start,{petCount:pet?1:0}),motion=new Map(),ownerPets={};
+ const sim=new N.Simulation(nav,start,start,{petCount}),motion=new Map(),ownerPets={};
  [sim.player,...sim.pets].forEach((a,slot)=>{
   a.serverSlot=slot;a.generation=slot?7:0;a.variant=0;
   motion.set(slot,{generation:a.generation,motion_revision:1,cell:[start.x,start.y],target:[start.x,start.y]});
@@ -38,13 +38,20 @@ for(const [map,destination,start,to] of [
  assert(p.remaining<p.previousRemaining-1e-6,'actual native target must strictly decrease fresh gate cost');
 }
 assert.equal(D.edge('999','057'),null);assert.equal(D.edge('023','003').to,'006');assert.equal(D.edge('057','057'),null);
-// The selected 28 directed rows from original s_gate.MYD. The alternate
-// 023/103 wetland entrance and NPC-only travel are deliberately absent.
+// The selected 80 directed rows from original s_gate.MYD. The alternate
+// entrances and NPC-only travel are deliberately absent.
 const gates=[
  ['057',101,'003',103],['003',102,'006',103],['006',101,'023',104],
  ['003',101,'017',102],['017',101,'059',102],['059',101,'023',101],['023',102,'014',103],
  ['025',102,'063',101],['063',104,'002',101],['002',103,'006',102],
- ['014',101,'025',103],['111',152,'112',101],['111',151,'113',151],['113',152,'114',101]
+ ['014',101,'025',103],['111',152,'112',101],['111',151,'113',151],['113',152,'114',101],
+ ['057',102,'160',101],['160',102,'161',101],['161',102,'017',103],
+ ['025',101,'015',103],['063',102,'015',102],['015',101,'021',103],['021',101,'033',103],
+ ['033',101,'031',102],['031',101,'067',101],['033',102,'131',105],['033',104,'035',101],
+ ['035',103,'036',103],['036',102,'038',101],['038',103,'060',101],
+ ['002',102,'052',103],['063',103,'052',101],['052',102,'050',102],['050',101,'066',102],
+ ['066',101,'060',102],['060',103,'081',102],['081',101,'082',102],['082',101,'083',101],
+ ['083',102,'084',102],['084',101,'085',101],['085',102,'086',101],['086',102,'087',101]
 ];
 for(const [a,attr,b,layer] of gates)for(const [from,code,to,label] of [[a,attr,b,layer],[b,layer,a,attr]]){
  const edge=D.edge(from,to),map=dataFor(from),metadata=Buffer.from(map.metadata_b64,'base64');
@@ -55,7 +62,11 @@ for(const [a,attr,b,layer] of gates)for(const [from,code,to,label] of [[a,attr,b
  assert.deepEqual(edge.bounds,box(cells));
  const regions=dataFor(to).region_metadata.ordered_regions.filter(r=>r.label===label);
  assert.deepEqual(edge.arrival,box(regions.flatMap(r=>[[r.xmin,r.ymin],[r.xmax,r.ymax]])));
- assert(D.markers(from).some(m=>m.to===to));
+ const pins=D.markers(from).filter(m=>m.to===to);
+ assert.equal(pins.length,1);
+ const {x,y}=pins[0],id=x*256+y;
+ assert.equal(metadata.readUInt16LE(id*2),code,'marker must lie on the real exit attribute');
+ assert.equal(Buffer.from(map.flags_b64,'base64')[id]&1,0,'marker must be walkable');
 }
 for(const [map,destination,expected] of [
  ['057','lovid',['057','003','006','002']],['002','guild',['002','006','003','057']],
@@ -67,11 +78,47 @@ for(const [map,destination,expected] of [
  ['057','wetland',['057','003','006','023','014']],['014','guild',['014','023','006','003','057']],
  ['059','guild',['059','017','003','057']],['112','114',['112','111','113','114']],
  ['114','bumai-shop',['114','113','111']],['057','111',[]],['114','057',[]],['130','guild',[]],
- ['057','forest-guide',[]],['003','toString',[]],['003',17,[]]
+ ['057','forest-guide',[]],['003','toString',[]],['003',17,[]],
+ ['057','161',['057','160','161']],['161','059',['161','017','059']],
+ ['063','fragrant-tree',['063','015']],['025','fragrant-tree',['025','015']],
+ ['057','tite',['057','003','017','059']],['015','131',['015','021','033','131']],
+ ['015','rudis-shop',['015','021','033','031','067']],
+ ['033','beheru-warehouse',['033','035','036','038','060']],
+ ['057','ancient-stele',['057','003','006','002','052','050','066','060','081','082','083','084']],
+ ['087','beheru-shop',['087','086','085','084','083','082','081','060']],
+ ['087','244',[]],['111','115',[]],['130','160',[]],['114','ancient-stele',[]]
 ])assert.deepEqual(D.itinerary(map,destination),expected);
 assert.equal(D.edge('057','111'),null);assert.equal(D.edge('111','057'),null);
 assert.equal(D.edge('023','014').attr,102);
 assert.equal(D.edge('014','023').attr,103);
+for(const id of Object.keys(globalThis.FRONTIER_MAPS)){
+ for(const [from,to] of [['057',id],[id,'057']]){
+  const route=D.itinerary(from,to);
+  assert.equal(route[0],from);assert.equal(route.at(-1),to);
+  assert.equal(new Set(route).size,route.length,'no cycle in a recommended itinerary');
+  for(let i=0;i<route.length-1;i++)assert.equal(D.edge(route[i],to).to,route[i+1]);
+ }
+}
+{
+ // A saved geometry field must not authorize any movement. Mutate the
+ // snapshots in place, even without changing their object or revision.
+ const f=frame('060',{x:36,y:98},{petCount:3}),e=D.edge('060','081');
+ const p=D.plan(f,e);
+ assert.equal(p.status,'ok');assert.equal(p.actors.length,4);
+ const a=actual(f,p);assert(D.valid(f,p,a));
+ const meta=new DataView(f.collision.metadata.buffer),gates=[];
+ for(let i=0;i<65536;i++)if(meta.getUint16(2*i,true)===e.attr)gates.push(i);
+ for(const i of gates)meta.setUint16(2*i,101,true);
+ assert(!D.valid(f,p,a));assert.equal(D.plan(f,e).status,'no-route');
+ for(const i of gates)meta.setUint16(2*i,e.attr,true);
+ assert.equal(D.plan(f,e).status,'ok');
+ for(const i of gates)f.nav.flags[i]=f.collision.flags[i]=7;
+ assert.equal(D.plan(f,e).status,'no-route');
+ const other=D.edge('060','038'),reroute=D.plan(f,other);
+ assert.equal(reroute.status,'ok');assert(D.valid(f,reroute,actual(f,reroute)));
+ f.live.ownerPets['0:2'].generation++;
+ assert.equal(D.plan(f,other).status,'unavailable');
+}
 
 // Static source excerpts from s_npc.MYD. Offsets 6990 (250), 7038 (251),
 // 2718 (58, server type 2, N0058.sct), 3122 (66) and 9446 (300).
@@ -98,7 +145,32 @@ const walks=[
  ['006','002',56,217],['006','003',47,35],
  ['025','014',78,208],['014','023',180,35],
  ['111','112',165,28],['112','111',27,178],['111','113',204,122],['113','111',221,63],
- ['113','114',121,226],['114','113',31,200]
+ ['113','114',121,226],['114','113',31,200],
+ // Separate synthetic departures near the opposite arrival areas. A real
+ // map change always requires another server position and collision snapshot.
+ ['057','160',101,85],['160','161',32,83],['160','057',226,78],
+ ['161','017',65,225],['161','160',160,35],['017','161',196,30],
+ ['025','015',26,136],['063','015',44,191],['015','025',129,23],['015','063',165,206],
+ ['015','021',45,180],['021','015',175,30],['021','033',84,219],['033','021',172,35],
+ ['033','031',168,225],['031','067',32,93],['067','031',111,94],['031','033',220,146],
+ ['033','131',231,134],['131','033',221,231],['033','035',168,225],['035','033',50,54],
+ ['035','036',218,127],['036','035',34,118],['036','038',122,220],['038','036',63,220],
+ ['038','060',222,152],['060','038',209,137],['002','052',130,228],['063','052',44,191],
+ ['052','002',151,25],['052','063',151,230],['052','050',151,230],['050','052',215,30],
+ ['050','066',81,231],['066','050',235,98],['066','060',41,212],['060','066',96,36],
+ ['060','081',36,98],['081','060',143,128],['081','082',73,128],['082','081',191,200],
+ ['082','083',191,128],['083','082',142,126],['083','084',135,178],['084','083',150,145],
+ ['084','085',150,102],['085','084',148,236],['085','086',147,29],['086','085',205,176],
+ ['086','087',167,61],['087','086',104,83],
+ // Original s_npc.MYD offsets 10390, 7858, 9989, 2769, 2869, 4090, 4185.
+ ['015','fragrant-tree',45,180,86,79],['084','ancient-stele',150,102,119,124],
+ ['057','mix-guild',104,106,145,192],['057','demia',104,106,128,86],
+ ['023','dracula',203,149,55,69],['015','mutant-mouth',45,180,123,39],
+ ['161','pincer',65,225,112,84],['050','sphinx',81,231,119,66],
+ ['059','fruit-farm',74,229,91,112],['063','fruit-vendor',44,191,189,80],
+ ['059','tite',74,229,173,192],['060','beheru-shop',36,98,100,87],
+ ['067','rudis-shop',31,175,115,90],['060','beheru-warehouse',96,36,98,144],
+ ['067','rudis-warehouse',31,175,214,134]
 ];
 for(const [map,destination,x,y,ax,ay] of walks){
  const f=frame(map,{x,y}),edge=D.edge(map,destination),owner=f.sim.player,m=f.live.motion.get(0);

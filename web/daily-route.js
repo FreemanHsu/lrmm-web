@@ -10,42 +10,91 @@ const same=(a,b)=>a.x===b.x&&a.y===b.y;
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const inBox=(p,b)=>p.x>=b[0]&&p.x<=b[1]&&p.y>=b[2]&&p.y<=b[3];
 const bytesEqual=(a,b)=>a?.length===b?.length&&a.every((v,i)=>v===b[i]);
-// Directed s_gate rows (T791, T924, T942 and T085) and original XMP bounds.
-// A box encloses the source cells, it never authorizes crossing another attr.
-// Arrival bounds describe a region only. In particular 017/101 spans four
-// staggered rows. A map change always requires a fresh server position.
+// Offline, reviewed s_gate rows + registered XMP. Reproduce with
+// tools/build_daily_routes.py. [attribute, bounds, layer, arrival bounds, pin].
+// A pin marks one accessible cell. A bounding box alone never authorizes a
+// crossing, nor does an arrival region predict the server's next position.
 const rows={
- '023:006':[104,[19,26,170,177],101,[224,229,181,193]],
- '006:003':[103,[48,63,220,226],102,[70,77,33,36]],
- '003:057':[103,[19,21,179,187],101,[173,177,81,89]],
- '057:003':[101,[179,181,83,86],103,[22,26,178,186]],
- '003:006':[102,[69,78,27,30],103,[50,62,215,219]],
- '006:023':[101,[230,234,182,193],104,[28,35,168,177]],
- '003:017':[101,[231,236,26,39],102,[32,37,132,141]],
- '017:003':[102,[26,30,132,143],101,[226,230,29,39]],
- '017:059':[101,[193,204,24,27],102,[71,78,228,230]],
- '059:017':[102,[71,78,232,233],101,[188,201,29,32]],
- '059:023':[101,[25,26,62,71],101,[219,225,63,66]],
- '023:059':[101,[228,233,63,70],101,[28,30,62,71]],
- // T944 traversed this pair. Only registered approaches are provided.
- '023:014':[102,[160,167,28,35],103,[149,154,217,225]],
- '014:023':[103,[147,155,226,231],102,[160,167,37,42]],
- // Original gate records at byte offsets 81 and 234.
- '014:025':[101,[179,194,18,32],103,[151,173,224,226]],
- '025:014':[103,[151,172,227,231],101,[176,184,31,38]],
- // s_gate.MYD offsets 225/495, 522/0 and 18/63. Each pair works both ways.
- '025:063':[102,[19,22,130,143],101,[220,222,184,192]],
- '063:025':[101,[220,229,188,197],102,[23,29,130,143]],
- '063:002':[104,[38,40,187,198],101,[228,232,88,100]],
- '002:063':[101,[233,238,84,104],104,[43,45,188,195]],
- '002:006':[103,[120,141,231,236],102,[42,53,32,39]],
- '006:002':[102,[42,54,29,31],103,[123,137,226,230]],
- '111:112':[152,[208,214,118,132],101,[25,29,174,182]],
- '112:111':[101,[20,24,174,182],152,[199,207,114,129]],
- '111:113':[151,[159,173,21,25],151,[117,129,224,229]],
- '113:111':[151,[117,130,230,234],151,[160,173,26,30]],
- '113:114':[152,[226,229,57,65],101,[29,33,196,204]],
- '114:113':[101,[25,28,198,206],152,[216,225,58,65]]
+ '023:006':[104,[19,26,170,177],101,[224,229,181,193],[26,173]],
+ '006:003':[103,[48,63,220,226],102,[70,77,33,36],[55,220]],
+ '003:057':[103,[19,21,179,187],101,[173,177,81,89],[21,183]],
+ '057:003':[101,[179,181,83,86],103,[22,26,178,186],[179,84]],
+ '003:006':[102,[69,78,27,30],103,[50,62,215,219],[73,30]],
+ '006:023':[101,[230,234,182,193],104,[28,35,168,177],[230,187]],
+ '003:017':[101,[231,236,26,39],102,[32,37,132,141],[231,34]],
+ '017:003':[102,[26,30,132,143],101,[226,230,29,39],[30,137]],
+ '017:059':[101,[193,204,24,27],102,[71,78,228,230],[197,27]],
+ '059:017':[102,[71,78,232,233],101,[188,201,29,32],[74,232]],
+ '059:023':[101,[25,26,62,71],101,[219,225,63,66],[26,66]],
+ '023:059':[101,[228,233,63,70],101,[28,30,62,71],[228,64]],
+ '023:014':[102,[160,167,28,35],103,[149,154,217,225],[163,35]],
+ '014:023':[103,[147,155,226,231],102,[160,167,37,42],[151,226]],
+ '014:025':[101,[179,194,18,32],103,[151,173,224,226],[185,29]],
+ '025:014':[103,[151,172,227,231],101,[176,184,31,38],[161,227]],
+ '025:063':[102,[19,22,130,143],101,[220,222,184,192],[22,136]],
+ '063:025':[101,[220,229,188,197],102,[23,29,130,143],[224,193]],
+ '063:002':[104,[38,40,187,198],101,[228,232,88,100],[40,192]],
+ '002:063':[101,[233,238,84,104],104,[43,45,188,195],[233,95]],
+ '002:006':[103,[120,141,231,236],102,[42,53,32,39],[131,231]],
+ '006:002':[102,[42,54,29,31],103,[123,137,226,230],[47,31]],
+ '111:112':[152,[208,214,118,132],101,[25,29,174,182],[208,124]],
+ '112:111':[101,[20,24,174,182],152,[199,207,114,129],[24,178]],
+ '111:113':[151,[159,173,21,25],151,[117,129,224,229],[167,25]],
+ '113:111':[151,[117,130,230,234],151,[160,173,26,30],[122,230]],
+ '113:114':[152,[226,229,57,65],101,[29,33,196,204],[226,62]],
+ '114:113':[101,[25,28,198,206],152,[216,225,58,65],[28,202]],
+ '002:052':[102,[159,179,21,32],103,[148,155,228,232],[168,32]],
+ '015:021':[101,[125,133,17,21],103,[80,89,217,221],[129,21]],
+ '015:063':[102,[41,42,175,184],102,[211,213,61,69],[42,179]],
+ '015:025':[103,[155,169,214,218],101,[138,153,34,40],[163,214]],
+ '017:161':[103,[30,36,168,175],102,[156,164,33,38],[34,170]],
+ '021:033':[101,[171,181,23,40],103,[164,173,222,228],[176,39]],
+ '021:015':[103,[80,88,223,226],101,[126,133,22,25],[84,223]],
+ '025:015':[101,[139,153,28,33],103,[160,169,202,209],[146,33]],
+ '031:067':[101,[223,224,142,151],101,[30,32,173,178],[223,146]],
+ '031:033':[102,[28,29,89,97],101,[228,234,131,137],[29,93]],
+ '033:031':[101,[200,239,24,138],102,[31,33,90,96],[235,134]],
+ '033:021':[103,[162,174,229,233],101,[172,179,28,32],[168,229]],
+ '033:131':[102,[176,183,28,34],105,[218,225,230,232],[179,34]],
+ '033:035':[104,[53,60,140,153],101,[215,221,123,131],[60,148]],
+ '035:036':[103,[46,56,44,50],103,[119,125,218,223],[50,50]],
+ '035:033':[101,[222,227,117,137],104,[62,68,142,150],[222,127]],
+ '036:038':[102,[28,31,112,122],101,[219,225,149,156],[31,117]],
+ '036:035':[103,[115,127,224,228],103,[48,53,51,58],[121,224]],
+ '038:036':[101,[226,231,149,157],102,[32,37,115,121],[226,153]],
+ '038:060':[103,[58,68,224,229],101,[91,102,35,37],[65,224]],
+ '050:066':[101,[210,224,20,26],102,[37,46,210,214],[216,26]],
+ '050:052':[102,[77,88,235,239],102,[145,158,23,28],[82,235]],
+ '052:063':[101,[232,237,155,169],103,[41,43,66,71],[232,162]],
+ '052:050':[102,[143,161,17,22],102,[78,85,229,234],[152,22]],
+ '052:002':[103,[144,159,233,238],102,[159,173,33,37],[151,233]],
+ '057:160':[102,[179,180,137,140],101,[29,36,74,93],[179,138]],
+ '060:038':[101,[93,103,31,32],103,[60,67,218,222],[98,32]],
+ '060:066':[102,[29,31,94,106],101,[234,236,96,101],[31,100]],
+ '060:081':[103,[213,215,134,139],102,[72,74,126,130],[213,136]],
+ '063:015':[102,[216,218,59,70],102,[43,48,175,184],[216,65]],
+ '063:052':[103,[37,39,66,75],101,[226,230,159,165],[39,69]],
+ '066:060':[101,[238,239,94,102],102,[35,37,93,104],[238,98]],
+ '066:050':[102,[37,160,215,236],101,[211,219,28,33],[41,215]],
+ '067:031':[101,[26,27,173,182],101,[219,221,143,150],[27,178]],
+ '081:082':[101,[146,148,128,130],102,[190,192,126,130],[146,129]],
+ '081:060':[102,[69,70,125,131],103,[209,210,134,139],[70,128]],
+ '082:083':[101,[194,196,199,201],101,[134,136,176,180],[194,200]],
+ '082:081':[102,[194,196,126,130],101,[142,144,126,130],[194,128]],
+ '083:082':[101,[138,139,176,180],101,[190,192,198,202],[138,178]],
+ '083:084':[102,[144,147,124,128],102,[149,151,100,104],[144,126]],
+ '084:085':[101,[153,155,144,146],101,[146,148,27,31],[153,145]],
+ '084:083':[102,[153,155,100,103],102,[141,143,124,128],[153,102]],
+ '085:084':[101,[150,151,28,30],101,[149,151,143,147],[150,28]],
+ '085:086':[102,[151,153,236,238],101,[166,168,59,64],[151,237]],
+ '086:085':[101,[170,172,59,62],102,[147,149,234,238],[170,61]],
+ '086:087':[102,[208,211,175,177],101,[103,105,81,85],[208,176]],
+ '087:086':[101,[107,109,81,84],102,[204,206,174,179],[107,82]],
+ '131:033':[105,[219,223,234,238],102,[170,174,33,37],[221,234]],
+ '160:057':[101,[24,27,74,94],102,[173,177,135,143],[27,84]],
+ '160:161':[102,[232,234,69,82],101,[61,70,223,227],[232,75]],
+ '161:160':[101,[62,72,229,231],102,[223,229,73,84],[67,229]],
+ '161:017':[102,[154,167,25,31],103,[34,38,164,169],[160,31]]
 };
 const neighbors=new Map();
 for(const key of Object.keys(rows)){
@@ -75,6 +124,21 @@ const landmarks=new Map([
  // practice ground is a separate destination, not a reliable quest marker.
  ['green-veg',  {map:'014',x:173,y:122,label:'绿蔬活动区',practice:true}],
  ['hells-shop', {map:'063',x:145,y:174,label:'杂货商人'}],
+ ['beheru-shop',{map:'060',x:100,y:87,label:'贝赫鲁杂货商人'}],
+ ['rudis-shop', {map:'067',x:115,y:90,label:'鲁狄斯杂货商人'}],
+ ['beheru-warehouse',{map:'060',x:98,y:144,label:'贝赫鲁仓库管理员'}],
+ ['rudis-warehouse',{map:'067',x:214,y:134,label:'鲁狄斯仓库管理员'}],
+ ['fragrant-tree',{map:'015',x:86,y:79,label:'香气之树'}],
+ ['ancient-stele',{map:'084',x:119,y:124,label:'久远的石碑'}],
+ ['mix-guild',{map:'057',x:145,y:192,label:'合成工会罗伊'}],
+ ['demia',{map:'057',x:128,y:86,label:'狄默亚'}],
+ ['dracula',{map:'023',x:55,y:69,label:'达Q拉活动区',practice:true}],
+ ['mutant-mouth',{map:'015',x:123,y:39,label:'变种大嘴怪活动区',practice:true}],
+ ['pincer',{map:'161',x:112,y:84,label:'钳子怪活动区',practice:true}],
+ ['sphinx',{map:'050',x:119,y:66,label:'斯芬克思活动区',practice:true}],
+ ['fruit-farm',{map:'059',x:91,y:112,label:'农场主'}],
+ ['fruit-vendor',{map:'063',x:189,y:80,label:'水果商贩'}],
+ ['tite',       {map:'059',x:173,y:192,label:'媞特'}],
  ['lovid',      {map:'002',x:134,y:121,label:'洛维德'}],
  ['flying-dragon',{map:'002',x:179,y:203,label:'飞天龙活动区',practice:true}],
  // Original mob 85 uses resource 101 on layer 1. The southern rectangle
@@ -117,8 +181,8 @@ function edge(map,destination){
 // Static map annotations share the planner's gate and landmark definitions.
 function markers(map){
  const result=(neighbors.get(map)||[]).map(to=>{
-  const [, [left,right,top,bottom]]=rows[map+':'+to];
-  return {to,x:(left+right)/2,y:(top+bottom)/2};
+  const [x,y]=rows[map+':'+to][4];
+  return {to,x,y};
  });
  for(const [destination,site] of landmarks)if(site.map===map){
   result.push({destination,x:site.x,y:site.y,label:site.label});
@@ -284,6 +348,45 @@ function checked(r,e,goal,remaining){
   actors:Object.freeze(p.actors.map(a=>Object.freeze({...a,target:Object.freeze([...a.target])}))),
   targets:Object.freeze(p.targets.map(a=>Object.freeze([...a]))),remaining});
 }
+// Propagate costs backwards from all currently legal cells in one pass.
+// The undirected grid uses Navigation.edge (including blocked corners). This
+// field stores geometry only. Every step still needs a fresh native plan and
+// a complete dispatch proof for the current members and server positions.
+const costFields=new WeakMap();
+function costs(r,e,destination){
+ const {nav,collision}=r.frame,p=collision.projection;
+ const last=costFields.get(nav),key=JSON.stringify(e);
+ if(last&&last.projection===p&&last.revision===p.revision&&last.entry===p.entry_generation&&
+    last.key===key&&bytesEqual(last.flags,nav.flags)&&bytesEqual(last.metadata,collision.metadata))return last;
+ const safe=new N.Navigation(256,256,nav.flags);
+ const size=65536,cost=new Float64Array(size),nearest=new Uint16Array(size);
+ const queue=new Uint16Array(size),queued=new Uint8Array(size);
+ let head=0,tail=0;
+ cost.fill(Infinity);
+ for(let x=0;x<256;x++)for(let y=0;y<256;y++){
+  const cell={x,y},id=safe.id(cell);
+  if(!r.allowed(cell))safe.flags[id]|=7;
+  else if(inBox(cell,e.bounds)&&destination(cell)&&safe.walkable(cell)){
+   cost[id]=0;nearest[id]=id;queue[tail++]=id;queued[id]=1;
+  }
+ }
+ // A cell can improve after first discovery (diagonals cost sqrt(2)).
+ // Revisit on improvement, with at most one queued copy of each cell.
+ while(head<tail){
+  const id=queue[head++%size],a=safe.cell(id);queued[id]=0;
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+   const b={x:a.x+dx,y:a.y+dy};
+   if(!safe.edge(a,b))continue;
+   const j=safe.id(b),next=cost[id]+(dx&&dy?Math.SQRT2:1);
+   if(next>=cost[j]-1e-9)continue;
+   cost[j]=next;nearest[j]=nearest[id];
+   if(!queued[j]){queue[tail++%size]=j;queued[j]=1}
+  }
+ }
+ const field={safe,cost,nearest,key,projection:p,revision:p.revision,entry:p.entry_generation,
+  flags:nav.flags.slice(),metadata:collision.metadata.slice()};
+ costFields.set(nav,field);return field;
+}
 function plan(frame,e){
  try{
   const r=read(frame,e);if(!r)return {status:'unavailable',reason:'current-frame'};
@@ -292,43 +395,23 @@ function plan(frame,e){
   if(destination(from))return pointEdge(e)?(pointEnvelope(r,e)?
    (e.kind==='practice'?{status:'at-practice',edge:e}:{status:'at-service',edge:e,requiresFreshService:true}):
    {status:'unavailable',reason:e.kind==='practice'?'practice-motion-unconfirmed':'service-motion-unconfirmed',edge:e}):{status:'at-exit',edge:e};
-  const safe=new N.Navigation(256,256,nav.flags);
-  for(let x=0;x<256;x++)for(let y=0;y<256;y++)if(!r.allowed({x,y}))safe.flags[x*256+y]|=7;
-  const routes=[];
-  for(let x=e.bounds[0];x<=e.bounds[1];x++)for(let y=e.bounds[2];y<=e.bounds[3];y++){
-   const g={x,y};if(!destination(g)||!safe.walkable(g))continue;
-   const path=safe.find(from,g);if(path.status==='ok'&&path.path.length>1)routes.push(path);
-  }
-  const cost=path=>path.slice(1).reduce((n,b,i)=>n+Math.hypot(b.x-path[i].x,b.y-path[i].y),0);
-  routes.forEach(route=>{route.cost=cost(route.path)});
-  routes.sort((a,b)=>a.cost-b.cost);
-  if(!routes.length)return {status:'no-route',reason:'no-current-gate-path',edge:e};
-  const before=routes[0].cost,remainingCache=new Map();
+  const {safe,cost,nearest}=costs(r,e,destination),id=safe.id(from),before=cost[id];
+  if(!Number.isFinite(before))return {status:'no-route',reason:'no-current-gate-path',edge:e};
+  const route=safe.find(from,safe.cell(nearest[id]));
+  if(route.status!=='ok')return {status:'no-route',reason:'no-current-gate-path',edge:e};
   const progress=p=>{
    if(!p)return null;
-   const key=p.goal.x+','+p.goal.y;
-   if(!remainingCache.has(key)){
-    let remaining=Infinity;
-    for(const route of routes){
-     const next=safe.find(p.goal,route.path.at(-1));
-     if(next.status==='ok')remaining=Math.min(remaining,cost(next.path));
-     // A path to ANY legal gate cheaper than the current minimum proves that
-     // the actual native target strictly decreases the minimum gate distance.
-     if(remaining<before-1e-6)break;
-    }
-    remainingCache.set(key,remaining);
-   }
-   const remaining=remainingCache.get(key);
+   const remaining=cost[safe.id(p.goal)];
    return remaining<before-1e-6?Object.freeze({...p,remaining,previousRemaining:before}):null;
   };
-  // Many gate paths share their first eight cells. This frame is immutable
-  // throughout this synchronous call, so repeated candidates need one proof.
+  // Nearby fallbacks can share candidates with the primary path.
   const candidateCache=new Map(),candidate=goal=>{
    const key=goal.x+','+goal.y;
    if(!candidateCache.has(key))candidateCache.set(key,progress(checked(r,e,goal,null)));
    return candidateCache.get(key);
   };
-  for(const {path} of routes)for(let i=Math.min(8,path.length-1);i>0;i--){
+  const {path}=route;
+  for(let i=Math.min(8,path.length-1);i>0;i--){
    const p=candidate(path[i]);if(!p)continue;
    // At a tight bend, the next report can still name this segment's start
    // as C. If native steering from here stalls just beyond the proposed

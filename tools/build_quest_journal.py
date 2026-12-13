@@ -1,4 +1,4 @@
-"""Read the original QuestLog directory and the seven supported 1707 task sheets."""
+"""Read the original QuestLog directory and the supported 1707 task sheets."""
 import argparse
 import hashlib
 import json
@@ -12,9 +12,9 @@ from build_panel_icons import png, rgba, require
 from protocol import crypt, TABLE
 from research_core_icons import an_frames
 
-SHEETS = (1, 2, 104, 105, 106, 138, 139)
+SHEETS = (1, 2, 104, 105, 106, 132, 133, 138, 139, 140, 141, 142, 143, 144, 145)
 # QuestLog.sct followed by the selected quNNNN.an files in SHEETS order.
-SOURCE = '05cc566c2c5c3e713c46cf92561c6648b5b4d2e17e2753123ceb9844ab98f7e2'
+SOURCE = '24edc0faf0eb35a579144dd9dffc0a38e1f110a5ac71485da21ae324f532414e'
 
 
 def assets(client):

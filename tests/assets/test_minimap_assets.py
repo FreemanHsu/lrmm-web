@@ -35,13 +35,17 @@ class MinimapTests(unittest.TestCase):
         for name, raw in files.items():
             self.assertEqual(specs['minimap/'+name], dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest()))
         atlas = Image.open(io.BytesIO(files['atlas.png']))
-        self.assertEqual(atlas.size, (280, 2100))
+        self.assertEqual(atlas.size, (280, 5180))
         self.assertEqual(hashlib.sha256(atlas.tobytes()).hexdigest(),
+                         '92c754db0e88f98bc2024bb0241470769b68766d581c77552398ac361fc25143')
+        original = b''.join(atlas.crop((0,i*140,280,(i+1)*140)).tobytes()
+                            for i,mid in enumerate(sorted((*m.MAPS,*m.FRONTIER_IDS))) if mid in m.MAPS)
+        self.assertEqual(hashlib.sha256(original).hexdigest(),
                          '38a9616fd8faea8ce63a0052b69b17b3aef0aae483b240d6386059f23df02613')
         maps = json.loads(files['maps.js'].decode().removeprefix('window.MINIMAPS=').removesuffix(';\n'))['maps']
-        self.assertEqual(set(maps), set(m.MAPS))
-        self.assertEqual(sorted(v['y'] for v in maps.values()), list(range(0, 2100, 140)))
-        self.assertEqual(sum(len(v['hints']) for v in maps.values()), 76)
+        self.assertEqual(set(maps), set(m.MAPS) | set(m.FRONTIER_IDS))
+        self.assertEqual(sorted(v['y'] for v in maps.values()), list(range(0, 5180, 140)))
+        self.assertEqual(sum(len(v['hints']) for v in maps.values()), 144)
         self.assertEqual(maps['057']['hints'][0], [162, 61, 178, 77, '道具制造者'])
         self.assertEqual(maps['057']['hints'][6], [160, 59, 176, 75, '合成助手'])
         self.assertEqual(maps['111']['hints'][0][4], '纯白海岸方向')

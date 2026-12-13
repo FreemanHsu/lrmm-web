@@ -19,9 +19,9 @@ from research_npc_dialog import Lua51Reader, LUA_OPS
 SCRIPT = 'root/mm2/server/zs1/script/quest27_勇士工会任务.lua'
 
 
-def script(image):
+def script(image, path=SCRIPT):
     parent = 2
-    for part in SCRIPT.split('/'):
+    for part in path.split('/'):
         block = image.content(parent)
         pos = 0
         while pos < len(block):
@@ -89,3 +89,91 @@ class GuildQuestSources(unittest.TestCase):
         self.assertIn('250\t贝乐 合成员\t24\t5\t0\t51\t0', rows('N0250.sct'))
         data = json.loads((_paths.ROOT / 'docs/evidence/t014-npc-configuration.json').read_text())
         self.assertIn([250, 52, 57, 70, 151], data['rows'])
+
+    @unittest.skipUnless(os.getenv('LRMM_QUEST_IMAGE'), 'set LRMM_QUEST_IMAGE to local ext partition image')
+    def test_late_stage_bytecode_and_static_placements(self):
+        from quest_guild_late import MENUS, REPLIES, FRUIT, REFUSAL
+        from research_basic_shop import static_member
+        from research_ordinary_consumables import excerpt
+        image = RawExt(Path(os.environ['LRMM_QUEST_IMAGE']))
+        self.addCleanup(image.f.close)
+        raw = script(image)
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), SOURCE_SHA256)
+        root = Lua51Reader(raw).prototype()
+        self.assertEqual(root['constants'], [f'NPC_QUEST_{r}' for r in [250, 268, 311, 320]])
+        funcs = dict(zip((250, 268, 311, 320), root['children'], strict=True))
+
+        def literal(resource, pc, op='LOADK'):
+            f = funcs[resource]
+            word = f['code'][pc-1]
+            self.assertEqual(LUA_OPS[word & 63], op)
+            return f['constants'][(word >> 14 & 511) - 256 if op in ('LT', 'EQ') else word >> 14]
+
+        for key, pc in zip((k for k in MENUS if k[1] in (140, 141, 142)), (107, 328, 114, 137, 398, 144, 161, 462, 7, 7, 17, 18, 40), strict=True):
+            self.assertEqual(tuple(literal(key[0], pc+i) for i in range(3)), MENUS[key])
+        for q, choice, pc in [(140, 92, 334), (140, 102, 351), (141, 122, 404), (141, 132, 421), (142, 152, 468)]:
+            self.assertEqual(literal(250, pc, 'EQ'), choice)
+        for pc, key in [(347, (140, 'accept')), (390, (140, 'submit')), (417, (141, 'accept')),
+                        (454, (141, 'submit')), (486, (142, 'accept'))]:
+            self.assertEqual(literal(250, pc), REPLIES[key])
+        self.assertEqual(literal(250, 431), REFUSAL)
+        self.assertEqual(literal(311, 63), REPLIES[142, 'submit'])
+        for resource, pc, name, args in [
+                (250, 336, 'AddSwitchCount', [295, 1]), (250, 341, 'StartQuest', [140]),
+                (250, 353, 'GetItemCount', [4421, 0]), (250, 365, 'AddItemCount', [4421, -10]),
+                (250, 370, 'AddItemCount', [876, 1]), (250, 380, 'AddHeroExp', [23000]),
+                (250, 384, 'EndQuest', [140]), (250, 406, 'AddSwitchCount', [297, 1]),
+                (250, 411, 'StartQuest', [141]), (250, 423, 'GetSwitchCount', [299]),
+                (250, 434, 'AddItemCount', [875, 1]), (250, 444, 'AddHeroExp', [23000]),
+                (250, 448, 'EndQuest', [141]), (250, 470, 'AddItemCount', [4422, 1]),
+                (250, 475, 'AddSwitchCount', [300, 1]), (250, 480, 'StartQuest', [142]),
+                (268, 25, 'AddSwitchCount', [299, 1]), (311, 5, 'GetSwitchCount', [300]),
+                (311, 26, 'GetItemCount', [4422, 0]), (311, 48, 'AddItemCount', [4422, -1]),
+                (311, 53, 'AddHeroExp', [23000]), (311, 57, 'EndQuest', [142]),
+                (320, 15, 'SetRandom', [1, 1000]), (320, 24, 'AddItemCount', [4419, 1]),
+                (320, 40, 'AddItemCount', [4420, 1]), (320, 50, 'AddItemCount', [4421, 1])]:
+            self.assertEqual(literal(resource, pc, 'GETGLOBAL'), name)
+            self.assertEqual([literal(resource, pc + 2 + i) for i in range(len(args))], args)
+        self.assertEqual([literal(250, pc, 'LT') for pc in (98, 128, 152, 358)], [20, 25, 25, 10])
+        self.assertEqual([literal(320, pc, 'LT') for pc in (22, 38)], [501, 901])
+        self.assertEqual([literal(320, pc) for pc in (31, 47, 57)], list(FRUIT.values()))
+        code = funcs[268]['code']
+        self.assertEqual((LUA_OPS[code[29] & 63], 31 + (code[29] >> 14) - 131071), ('JMP', 35))
+        self.assertEqual((LUA_OPS[code[34] & 63], code[34] >> 23), ('RETURN', 1))
+
+        npcs = static_member(image, 's_npc.MYD')
+        self.assertEqual(hashlib.sha256(npcs).hexdigest(),
+                         '8920ce8cba7fc502ef6c9ee002de486d31c7ab656d84123e5bdb19e276fd1aed')
+        for at, resource, kind, zone, x, y in [(6990, 250, 52, 57, 70, 151), (7858, 268, 52, 84, 119, 124),
+                                                (9989, 311, 52, 59, 173, 192), (10390, 320, 51, 15, 86, 79)]:
+            self.assertTrue(npcs.startswith(bytes([3])+str(resource).encode(), at))
+            # NPC names in this image are not reliably GB18030. Skip exactly one length-prefixed field.
+            fields, _ = excerpt(npcs, at + 5 + npcs[at+4], 4)
+            self.assertEqual(list(map(int, fields)), [kind, zone, x, y])
+        items = image.static_table('s_item.MYD')
+        self.assertEqual(hashlib.sha256(items).hexdigest(), TABLE_HASHES['s_item.MYD'])
+        for at, item, name, maximum in [(111731, 875, '精炼的命中石', 999), (111867, 876, '精炼的攻击石', 999),
+                                       (236763, 4419, '未熟的香柚', 100), (236891, 4420, '熟透的香柚', 100),
+                                       (237019, 4421, '熟的香柚', 100), (237143, 4422, '被封印的箱子', 10)]:
+            fields, _ = excerpt(items, at, 50)
+            self.assertEqual((fields[0], fields[1], fields[6]), (str(item), name, str(maximum)))
+
+    @unittest.skipUnless(os.getenv('LRMM_QUEST_IMAGE'), 'set LRMM_QUEST_IMAGE to local ext partition image')
+    def test_fruit_box_quest_and_separate_mismatched_end(self):
+        from quest_guild_late import DELIVERY_SHA256, MENUS, REPLIES
+        image = RawExt(Path(os.environ['LRMM_QUEST_IMAGE']))
+        self.addCleanup(image.f.close)
+        raw = script(image, 'root/mm2/server/zs1/script/quest29_克拉卡斯任务.lua')
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), DELIVERY_SHA256)
+        root = Lua51Reader(raw).prototype()
+        self.assertEqual(root['constants'][:3], ['NPC_QUEST_206', 'NPC_QUEST_205', 'NPC_QUEST_219'])
+        def k(index, pc):
+            f = root['children'][index]
+            return f['constants'][f['code'][pc-1] >> 14]
+        for idx, pc, key in ((0, 13, (206, 145, False, 1)), (0, 28, (206, 145, False, 2)), (1, 24, (205, 145, True, 1))):
+            self.assertEqual(tuple(k(idx, pc+n) for n in range(3)), MENUS[key])
+        self.assertEqual([k(0, pc) for pc in (36, 38, 39, 46, 48, 52)],
+                         ['AddItemCount', 4423, 1, 'StartQuest', 145, REPLIES[145, 'accept']])
+        self.assertEqual([k(1, pc) for pc in (54, 56, 57, 59, 61, 63, 65, 69)],
+                         ['AddItemCount', 4423, -1, 'AddHeroExp', 8000, 'EndQuest', 145, REPLIES[145, 'submit']])
+        self.assertEqual([k(2, pc) for pc in (74, 76, 112, 114)], ['StartQuest', 146, 'EndQuest', 145])

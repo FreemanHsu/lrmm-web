@@ -70,6 +70,7 @@ node tests/js/test_growth_hud.js
 node tests/js/test_gold_ui.js
 node tests/js/test_quest_state_ui.js
 node tests/js/test_quest_guild_hunt.js
+node tests/js/test_quest_guild_late.js
 node tests/js/test_quest_action_ui.js
 node tests/js/test_quest_action_transport.js
 node tests/js/test_quest_handoff_ui.js

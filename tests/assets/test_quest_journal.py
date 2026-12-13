@@ -18,7 +18,7 @@ CLIENT = Path(os.environ.get('LRMM_CLIENT_ROOT', ROOT/'client-data'))
 
 @unittest.skipUnless((CLIENT/'data').is_dir(), 'Set LRMM_CLIENT_ROOT for original quests')
 class JournalTest(unittest.TestCase):
-    def test_quest_catalog_and_seven_sheets(self):
+    def test_quest_catalog_and_supported_sheets(self):
         files = journal.assets(CLIENT)
         records = json.loads((ROOT/'assets-manifest.json').read_text())['files']
         for name, raw in files.items():
@@ -28,7 +28,7 @@ class JournalTest(unittest.TestCase):
         self.assertEqual(len(set(r['name'] for r in catalog.values())), 170)
         self.assertEqual(catalog['139']['name'], '勇士工会任务第2阶段')
         ids = {key for key,row in catalog.items() if row.get('sheet')}
-        self.assertEqual(ids, set('1 2 104 105 106 138 139'.split()))
+        self.assertEqual(ids, set('1 2 104 105 106 132 133 138 139 140 141 142 143 144 145'.split()))
         self.assertEqual(set(files), {key+'.png' for key in ids})
         for raw in files.values():
             with Image.open(io.BytesIO(raw)) as im:
