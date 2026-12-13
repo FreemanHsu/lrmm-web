@@ -92,6 +92,7 @@ func (l *lease) publish(kind, requestID string) {
 		select {
 		case stream <- e:
 		default:
+			l.service.metrics.overflow()
 			// A disconnected client must open another stream and fetch a snapshot.
 			l.drop(stream)
 		}

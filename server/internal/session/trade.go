@@ -286,7 +286,9 @@ func (s *Service) exchange(ctx context.Context, o store.TradeOrder, pair [2]*lea
 	if err != nil {
 		return databaseError(err)
 	}
+	start := time.Now()
 	after, err := s.db.CommitTrade(ctx, o)
+	s.metrics.saved(start, false)
 	if err != nil {
 		if store.Code(err) != "" {
 			return databaseError(err)

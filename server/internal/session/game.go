@@ -398,6 +398,7 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 // Persist before publishing. On an ambiguous COMMIT the lease row lock forms
 // a barrier. A receipt for the first writer proves the entire batch committed.
 func (s *Service) commit(batch []store.Change) error {
+	defer s.metrics.saved(time.Now(), false)
 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
 	defer cancel()
 	err := s.db.CommitGame(ctx, batch)

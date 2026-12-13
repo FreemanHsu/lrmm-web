@@ -100,6 +100,7 @@ func databaseError(err error) Result {
 var validID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,80}$`)
 
 type Service struct {
+	metrics   meter
 	guildMu   sync.RWMutex        // membership writes vs scoped chat and history
 	multi     sync.Mutex          // acquire before locking more than one lease
 	rotations map[string]rotation // committed per-team cursors, gameMu

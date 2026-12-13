@@ -4,6 +4,7 @@ package main
 import (
 	"bufio"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -146,6 +147,11 @@ loop:
 		case err = <-done:
 			break loop
 		case <-tick.C:
+			window := service.Measurements()
+			if cfg.Profile == "e2e" && (window.Online > 0 || len(window.Commits) > 0 || len(window.Checkpoints) > 0 || window.Overflow > 0) {
+				payload, _ := json.Marshal(window)
+				log.Printf("lrmm_sample %s", payload)
+			}
 			check, cancel := context.WithTimeout(ctx, 2*time.Second)
 			err = lock.Ping(check)
 			cancel()

@@ -56,10 +56,13 @@ func (l *lease) crew() []combat.Companion {
 }
 
 func (l *lease) companions(viewer maps.Position) []publicPet {
+	return (publicActor{Pets: l.publicPets()}).forViewer(viewer, l).Pets
+}
+func (l *lease) publicPets() []publicPet {
 	out := []publicPet{}
 	for _, v := range l.crew() {
 		m := l.trails[v.ID]
-		if m == nil || !sim.Visible(viewer, m.Pos) {
+		if m == nil {
 			continue
 		}
 		target := l.target

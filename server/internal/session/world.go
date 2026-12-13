@@ -6,7 +6,7 @@ import (
 	"errors"
 	"log"
 	"log/slog"
-	"reflect"
+	stdmaps "maps"
 	"slices"
 	"time"
 
@@ -25,31 +25,60 @@ func position(c store.Character) maps.Position {
 
 // Whitelist projection for a different account. Never embed a Character here.
 type publicActor struct {
-	Pets     []publicPet `json:"pets"`
-	Weapon   int         `json:"weapon"`
-	Armor    int         `json:"armor"`
-	HP       int         `json:"hp"`
-	MaxHP    int         `json:"max_hp"`
-	TargetID string      `json:"target_id"`
-	ID       string      `json:"id"`
-	Name     string      `json:"name"`
-	Type     int         `json:"type"`
-	Head     int         `json:"head"`
-	Level    int         `json:"level"`
-	Cell     maps.Cell   `json:"cell"`
+	actorFacts
+	Pets    []publicPet `json:"pets"`
+	Preview []maps.Cell `json:"preview"`
+}
+type actorFacts struct {
+	Weapon   int       `json:"weapon"`
+	Armor    int       `json:"armor"`
+	HP       int       `json:"hp"`
+	MaxHP    int       `json:"max_hp"`
+	TargetID string    `json:"target_id"`
+	ID       string    `json:"id"`
+	Name     string    `json:"name"`
+	Type     int       `json:"type"`
+	Head     int       `json:"head"`
+	Level    int       `json:"level"`
+	Cell     maps.Cell `json:"cell"`
 
-	Moving    bool        `json:"moving"`
-	Direction int         `json:"direction"`
-	Preview   []maps.Cell `json:"preview"`
+	Moving    bool `json:"moving"`
+	Direction int  `json:"direction"`
 }
 
-func (l *lease) public(viewer maps.Position) publicActor {
+func (l *lease) public() publicActor {
 	c, m := l.actor, l.motion
 	target := l.target
 	if l.solo != "" {
 		target = ""
 	}
-	return publicActor{l.companions(viewer), l.assets.Gear["weapon"].Kind, l.assets.Gear["armor"].Kind, c.Stats.HP, combat.MaxHP(c), target, c.ID, c.Name, c.Type, c.Head, c.Level, c.Cell, m.Moving, m.Direction, m.Preview(4)}
+	return publicActor{actorFacts{l.assets.Gear["weapon"].Kind, l.assets.Gear["armor"].Kind, c.Stats.HP, combat.MaxHP(c), target, c.ID, c.Name, c.Type, c.Head, c.Level, c.Cell, m.Moving, m.Direction}, l.publicPets(), m.Preview(4)}
+}
+
+// The base projection and route never change after publication. Only copy
+// the pet slice when this observer cannot see all of the owner's pets.
+func (v publicActor) forViewer(pos maps.Position, owner *lease) publicActor {
+	var hidden uint
+	for i, p := range v.Pets {
+		m := owner.trails[p.ID]
+		if m == nil || !sim.Visible(pos, m.Pos) {
+			hidden |= 1 << i
+		}
+	}
+	if hidden != 0 {
+		kept := make([]publicPet, 0, len(v.Pets))
+		for i, p := range v.Pets {
+			if hidden&(1<<i) == 0 {
+				kept = append(kept, p)
+			}
+		}
+		v.Pets = kept
+	}
+	return v
+}
+
+func sameActor(a, b publicActor) bool {
+	return a.actorFacts == b.actorFacts && slices.Equal(a.Pets, b.Pets) && slices.Equal(a.Preview, b.Preview)
 }
 
 func (l *lease) project(kind, req string) {
@@ -161,7 +190,10 @@ func (s *Service) StartWorld() {
 			case <-ticker.C:
 				began := time.Now()
 				s.step()
-				if elapsed := time.Since(began); elapsed > time.Second/sim.TickRate {
+				elapsed := time.Since(began)
+				late := elapsed > time.Second/sim.TickRate
+				s.metrics.step(elapsed, late)
+				if late {
 					slog.Warn("world step overrun", "ms", elapsed.Milliseconds())
 				}
 			}
@@ -224,22 +256,30 @@ func (s *Service) step() {
 		active = append(active, l)
 	}
 	s.battle(active, now.UnixMilli())
+	views := make([]publicActor, len(active))
+	zones := make(map[string][]int)
+	for i, l := range active {
+		views[i] = l.public()
+		zones[l.actor.Map] = append(zones[l.actor.Map], i)
+	}
 	for _, l := range active {
-		peers := make(map[string]publicActor)
-		for _, other := range active {
+		peers := make(map[string]publicActor, len(l.peers))
+		for _, i := range zones[l.actor.Map] {
+			other := active[i]
 			if l != other && sim.Visible(l.motion.Pos, other.motion.Pos) {
-				peers[other.actor.ID] = other.public(l.motion.Pos)
+				peers[other.actor.ID] = views[i].forViewer(l.motion.Pos, other)
 			}
 		}
 		l.syncPeers(peers)
 	}
+	s.metrics.sample(active)
 	for _, l := range active {
 		l.mu.Unlock()
 	}
 }
 
 func (l *lease) syncPeers(peers map[string]publicActor) {
-	if l.dirty || !reflect.DeepEqual(l.peers, peers) {
+	if l.dirty || !stdmaps.EqualFunc(l.peers, peers, sameActor) {
 		l.peers = peers
 		kind := "world"
 		if l.state.World["map"] != l.actor.Map {
@@ -303,7 +343,10 @@ func (l *lease) queue(m sim.Motion) {
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 		defer cancel()
-		done <- db.Checkpoint(ctx, account, epoch, c)
+		start := time.Now()
+		err := db.Checkpoint(ctx, account, epoch, c)
+		l.service.metrics.saved(start, true)
+		done <- err
 	}()
 }
 
