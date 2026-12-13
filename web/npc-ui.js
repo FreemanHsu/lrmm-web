@@ -196,7 +196,7 @@ class NpcUI {
   this.paintSpeaker(d);
   const hint=$('npc-route-hint');
   if(hint){
-   const text=ready?travelHint(this.world.map,d):'';
+   const text=!ready?'':d?.resource===265?window.professionUI?.hint?.(d)||'':travelHint(this.world.map,d);
    if(hint.textContent!==text)hint.textContent=text;
    hint.hidden=!text;
   }

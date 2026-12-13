@@ -23,7 +23,7 @@ from test_profession_chain import fox, sample
 def reply(target, *, label=None, text=None, npc=3):
     rows = [(0, text or f'离线样本{target}')]
     if type(target) is int:
-        rows.append((target, label or {52: '好的，我明白了', 72: '好吧', 151: '谢谢。'}.get(target, '继续')))
+        rows.append((target, label or {52: '好的，我明白了', 72: '好吧', 150: '我不想要这个宠物蛋', 151: '谢谢。'}.get(target, '继续')))
     return struct.pack('<BHB', 0xa7, npc, len(rows)) + b''.join(
         struct.pack('<H', n) + message.encode('gb18030') + b'\0' for n, message in rows)
 
@@ -262,6 +262,14 @@ class SessionTests(unittest.TestCase):
         with patch.dict(_TEXT, self.texts):
             self.assertEqual(self.feed(host, rid, reply(150)), 'menu_observed')
         host.dialog_session.dialog['options'][0]['id'] = 151
+        with self.assertRaises(ValueError):
+            self.session.preview(host, '5:3')
+
+    def test_delivery_intro_requires_the_exact_150_label(self):
+        host = Host(3)
+        rid = self.start(host, [1])
+        with patch.dict(_TEXT, self.texts):
+            self.assertEqual(self.feed(host, rid, reply(150, label='拒绝奖励')), 'unconfirmed')
         with self.assertRaises(ValueError):
             self.session.preview(host, '5:3')
 

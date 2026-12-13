@@ -6,7 +6,7 @@
 
 使用第八阶段末提交 `2a342820` 中的[脚本索引 D009](../../../research/s0/d/scripts.tsv)、[函数 D009.0.1](../../../research/s0/d/functions.tsv)、[调用位置](../../../research/s0/d/calls.tsv)和[任务起止索引](../../../research/s0/d/quests.tsv)。任务脚本 SHA-256 为 `9b68b1c9301993ba8f1f6594ce26cc97bf76cfac6fe86e537c3cca6fd5bf037c`。模型只使用已跟踪的索引和主会话另行核对 D009 第一函数后提供的跳转与正文摘要，运行时不读取原脚本。[索引说明](../../../research/s0/d/README.md)要求将比较指令与跳转结合判断。下列 PC 能定位调用，不能独自证明分支可达、回包、原子结算或保存。
 
-[角色对照](../../research/character-options.md)和[任务卡](../../original-client/systems/quest-cards.md)将 0、1、2、3 分别对应迪特、简、芬莉、波伊。D009.0.1 PC 7 比较 GetHeroType 与 1，模型仅让类型 1 满足职业条件。其余三类和同名不同类型角色都不能通过。测试使用合成输入，待用实际角色核对原服正反回应。
+[角色对照](../../research/character-options.md)和[任务卡](../../original-client/systems/quest-cards.md)将 0、1、2、3 分别对应迪特、简、芬莉、波伊。D009.0.1 PC 7 比较 GetHeroType 与 1，模型仅让类型 1 满足职业条件。其余三类和同名不同类型角色都不能通过。单测使用合成输入。九 C 已查简和芬莉在同坐标的不同回应。
 
 [NPC 索引](../../../research/s0/d/npcs.tsv)定位资源 265 阿弗莱德，地图 057 马吉利塔，静态格 (88, 131)。[T1069](../../tasks/T1069-npc265-original-assets.md)出现过场景对象 `5:29` 对应资源 265。场景对象序号会变，后续须绑定当前地图代次、角色、同一实体和实际距离。
 
@@ -38,7 +38,7 @@
 
 - `preview(host, npc_key)` 绑定当前角色、地图代次、主人静止位置、实际 NPC 对象、宠物归属、完整任务与资产快照。仅当上一步的已归属对话仍在时才给出后续选择，不能跳过介绍。角色不符、缺物、未达等级及空位不足均不产生预览。尤其不能将任意请求 1 视为安全读取。
 - `reserve(host, request_id, revision)` 消耗预览版本。宿主自行在既有 `DialogSession` 预约同一请求，传入 NPC 实体号、资源号、选项和原菜单版本。同步调用 `preflight(host, request_id)` 复核同一对象、预约记录、原菜单和完整前像。此方法只说明前像一致，`write_guard` 一律拒绝。适配器没有发送器，不会自行改动共享对话。
-- 离线回放以 `begin_replay(host, request_id)` 固定接收序号下界，后续每个新包由宿主先归约，再调用 `observe(host, request_id, body)`。A7 须先经原 `DialogSession.receive`。菜单首项 0，每步恰有一个选项，结束仅有正文。摘要使用 UTF-8 正文 SHA-256 的前 16 个十六进制字符。52、72、151 还核选项文字，其余选项仅核编号、非空文本和有效编码。摘要只用于分支核对。
+- 离线回放以 `begin_replay(host, request_id)` 固定接收序号下界，后续每个新包由宿主先归约，再调用 `observe(host, request_id, body)`。A7 须先经原 `DialogSession.receive`。菜单首项 0，每步恰有一个选项，结束仅有正文。摘要使用 UTF-8 正文 SHA-256 的前 16 个十六进制字符。52、72、150、151 还核选项文字，其余选项仅核编号、非空文本和有效编码。摘要只用于分支核对。
 - `menu_observed` 允许核对下一步。静默接取核 42，释放共享对话仍由宿主负责。交付同时核 42、各项 85、B6 和结束正文，跨级另核 B8→46，121 还需新宠 67。只有完整前后变化一致才返回 `effects_observed`。缺包、换代或次序矛盾不能升格为成功。未核实的拒绝或异常文案按未确认处理。
 
-[离线用例](../../../tests/unit/test_profession_chain.py)以合成快照及已跟踪 TSV 为输入。执行 `python3 -B -m unittest discover -s tests/unit -p 'test_profession*.py' -v`，模型 10 项、[会话](../../../tests/unit/test_profession_session.py) 13 项通过，覆盖脚本索引、职业正反、四步候选、等级与点数、阶段倒退、异常前像、背包和宠物容量、材料歧义、错选项与部分变化。 菜单正向测试用临时合成文本与对应摘要，另验证生产摘要拒绝合成菜单。未声称已收到真实 A7。
+[离线用例](../../../tests/unit/test_profession_chain.py)以合成快照及已跟踪 TSV 为输入。执行 `python3 -B -m unittest discover -s tests/unit -p 'test_profession*.py' -v`，模型 10 项、[会话](../../../tests/unit/test_profession_session.py) 13 项通过，覆盖脚本索引、职业正反、四步候选、等级与点数、阶段倒退、异常前像、背包和宠物容量、材料歧义、错选项与部分变化。 菜单正向测试用临时合成文本与对应摘要，另验证生产摘要拒绝合成菜单。实际菜单另见九 C–E。

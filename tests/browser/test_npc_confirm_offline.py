@@ -14,12 +14,13 @@ def verify(page, out, report):
        motion:new Map([[0,{position_valid:true,cell:[134,89],target:[134,89]}]])};
       const view={live,$:id=>document.getElementById(id),render:()=>npcUI.paint(),fareGate:()=>'',professionGate:()=>''};
       window.fareUI=new FareUI(view);window.professionUI=new ProfessionUI(view);
-      window.offerTest=fee=>{
-        const key='5:6',resource=fee?281:265,choice=fee?5:151;
+      window.offerTest=mode=>{
+        const fee=mode==='fare',intro=mode==='intro';
+        const key='5:6',resource=fee?281:265,choice=fee?5:intro?150:151;
         const item=(slot,item,count=1)=>({slot,item,count,option:0,option_level:0,duration:0,synergy:0,synergy_level:0});
         const npc={id:6,key,kind:5,cell:fee?[133,89]:[88,131],resource,entry_generation:29};
         const text=fee?'传送需要收取 500 GP。':'请核对交付的物品。';
-        const options=[{id:choice,text:fee?'传送至 马吉利塔':'谢谢。',text_encoding_valid:true}];
+        const options=[{id:choice,text:fee?'传送至 马吉利塔':intro?'我不想要这个宠物蛋':'谢谢。',text_encoding_valid:true}];
         const dialog={resource,npc:6,request_id:'offer',revision:3,text,text_encoding_valid:true,options,
          items:[{id:0,text,text_encoding_valid:true},...options]};
         const ring=item(8,170),gold=104355602;
@@ -30,15 +31,22 @@ def verify(page, out, report):
         if(fee)s.fare_candidate={epoch:5,entry_generation:8,npc_key:key,resource,revision:3,choice,gold,
           price:500,ring_slot:8,ring,destination:'057',layer:253};
         else s.profession_candidate={epoch:5,npc_key:key,expected_resource:265,revision:7,choice,quest:121,
-          action:'submit',menu_revision:3,write_enabled:true};
+          action:intro?'read':'submit',menu_revision:3,write_enabled:true};
         npcUI.sync(s);fareUI.sync(s);professionUI.sync(s);npcUI.paint();
       };
     }""")
     for width,height in VIEWPORTS:
         page.set_viewport_size(dict(width=width,height=height))
-        for prefix in ('fare','profession'):
-            page.evaluate('fee=>offerTest(fee)', prefix=='fare')
+        for mode in ('fare','intro','profession'):
+            prefix='fare' if mode=='fare' else 'profession'
+            page.evaluate('mode=>offerTest(mode)', mode)
             option=page.locator('#npc-options button')
+            hint=page.locator('#npc-route-hint')
+            assert hint.is_visible()==(mode=='intro')
+            if mode=='intro':
+                assert '材料尚未提交' in hint.inner_text()
+                assert hint.evaluate('h=>h.scrollHeight<=h.clientHeight')
+                page.screenshot(path=out/f'hint-{width}.png')
             option.hover()
             option.click()
             cancel=page.locator('#'+prefix+'-cancel')
@@ -50,10 +58,10 @@ def verify(page, out, report):
              (fareUI.draft?'fare':'profession')+'-'+id),r=b.getBoundingClientRect();
              return r.top>=0&&r.left>=0&&r.bottom<=innerHeight&&r.right<=innerWidth&&
               document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b})""")
-            page.screenshot(path=out/f'{prefix}-{width}.png')
+            page.screenshot(path=out/f'{mode}-{width}.png')
             cancel.click()
             assert not cancel.is_visible() and option.is_enabled()
-            report['checks'].append(f'{width}x{height} {prefix} hover, preview, hit-test, cancel')
+            report['checks'].append(f'{width}x{height} {mode} hover, preview, hit-test, cancel')
     report.update(synthetic=True,live=False)
 
 

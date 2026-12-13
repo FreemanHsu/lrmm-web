@@ -37,7 +37,7 @@ _TEXT = {
     62: 'fce51729026a35ea', 72: 'e8c5419cd9731818', 150: '7122b20df881cb0a',
     151: 'a5b9bc8cd0df3193', 'end120': '6f351be1cb65422d', 'end121': '7151d163508c4513',
 }
-_LABELS = {52: '好的，我明白了', 72: '好吧', 151: '谢谢。'}
+_LABELS = {52: '好的，我明白了', 72: '好吧', 150: '我不想要这个宠物蛋', 151: '谢谢。'}
 _INVALID = (ValueError, TypeError, KeyError, AttributeError, IndexError)
 
 

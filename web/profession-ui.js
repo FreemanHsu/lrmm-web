@@ -11,7 +11,7 @@ const paths={
  120:{read:[1,2,12,22,32,42],accept:[52],submit:[1]},
  121:{read:[1,62,150],accept:[72],submit:[151]}
 };
-const labels={52:'好的，我明白了',72:'好吧',151:'谢谢。'};
+const labels={52:'好的，我明白了',72:'好吧',150:'我不想要这个宠物蛋',151:'谢谢。'};
 function valid(c){
  return object(c)&&Object.keys(c).length===fields.length&&fields.every(k=>Object.hasOwn(c,k))&&
   uint(c.epoch)&&uint(c.revision)&&c.revision>0&&typeof c.npc_key==='string'&&/^5:(?:[0-9]|[1-5][0-9]|6[0-3])$/.test(c.npc_key)&&
@@ -49,6 +49,7 @@ function ready(c,w){
 }
 function details(c){
  const title='阿弗莱德 · 简的英雄任务第'+(c.quest===120?'一':'二')+'阶段。';
+ if(c.action==='read'&&c.choice===150)return title+'原文为「'+c.label+'」。按已核脚本，这一步仅继续对话。下一页选择「谢谢。」并确认提交才会交出材料。奖励请以到账记录为准。';
  if(c.action==='read')return title+(c.choice===1?'向阿弗莱德询问任务。':'选择「'+c.label+'」，继续对话。')+'后续操作需另行确认。';
  if(c.action==='accept')return title+'接取后请核对任务日志。'+(c.quest===120?
   '达到 10 级后，留一个背包空位，再来对话。':'保留继承者的戒指（4427），到罗林克斯平原收集 10 个人龙的角。');
@@ -88,6 +89,10 @@ class ProfessionUI{
    matchesDialog(c,d,this.flow?.dialog)&&this.v.professionGate?.()==='';
  }
  canPreview(d){return !this.busy&&this.eligible(d)}
+ hint(d){
+  return this.candidate?.choice===150&&this.canPreview(d)?
+   '网页提示 · 这句原文按脚本只继续对话。材料尚未提交，请核对下一页预览。':'';
+ }
  // Keep an immutable local preview. Never let an identical-looking replacement
  // NPC, a changed inventory slot or a new pet generation inherit confirmation.
  snapshot(){

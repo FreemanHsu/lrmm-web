@@ -74,7 +74,10 @@ const item={slot:0,item:354,count:1,option:0,option_level:0,duration:0,synergy:0
  }
  for(const reason of ['dead','combat','shared-lock']){x=fixture();if(reason==='dead')x.world.player.hp=0;if(reason==='combat')x.world.combat.target='4:2';if(reason==='shared-lock')x.world.inventory_operation={kind:'transfer',status:'unconfirmed'};x.ui.paint();assert.equal(x.$('drop-pickup').disabled,true);await assert.rejects(x.ui.pickup());assert.equal(x.calls.length,0)}
  x=fixture();x.live.motion.get(0).cell=[2,10];await assert.rejects(x.ui.pickup(),/位置尚未确认/);assert.equal(x.calls.length,0,'predicted arrival is insufficient');
- x=fixture();x.live.motion.get(0).position_requires_resync=true;await x.ui.pickup();assert.deepEqual(x.calls.map(c=>c.path),['/api/resync']);assert.equal(x.world.inventory_operation,null);
+ x=fixture();x.live.motion.get(0).position_requires_resync=true;x.ui.paint();
+ assert.equal(x.$('drop-pickup').textContent,'先核对位置（未拾取）');
+ await x.ui.pickup();assert.deepEqual(x.calls.map(c=>c.path),['/api/resync']);assert.equal(x.world.inventory_operation,null);
+ x.ui.paint();assert.equal(x.$('drop-pickup').textContent,'靠近并拾取');
  for(const change of ['cancel','epoch','stream','world']){x=fixture([20,10]);let once=false;x.wait=()=>{if(once)return;once=true;if(change==='cancel')x.$('drop-cancel').onclick();if(change==='epoch')x.live.epoch++;if(change==='stream')x.live.generation++;if(change==='world')x.ui.sync({...x.world})};await assert.rejects(x.ui.pickup());assert.equal(x.calls.length,0)}
  for(const change of ['epoch','stream']){x=fixture();x.live[change==='epoch'?'epoch':'generation']++;await assert.rejects(x.ui.pickup(),/会话已变化/);assert.equal(x.calls.length,0,'selection belongs to the original session')}
  // Once sent, cancelling selection does not cancel or resubmit the economic operation.

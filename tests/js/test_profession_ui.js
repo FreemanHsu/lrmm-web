@@ -6,7 +6,7 @@ const row=(slot,item,count=1)=>({slot,item,count,option:0,option_level:0,duratio
 function state(quest=120,action='read',choice=1,active=false){
  const next=choice===1?null:8;
  const candidate={epoch:4,revision:7,npc_key:'5:3',expected_resource:265,quest,action,choice,menu_revision:next,write_enabled:true};
- const label={52:'好的，我明白了',72:'好吧',151:'谢谢。'}[choice]||'继续';
+ const label={52:'好的，我明白了',72:'好吧',150:'我不想要这个宠物蛋',151:'谢谢。'}[choice]||'继续';
  const items=[{id:0,text:'对话正文',text_encoding_valid:true},{id:choice,text:label,text_encoding_valid:true}];
  const dialog=next?{npc:3,resource:265,revision:next,request_id:'read',text:items[0].text,text_encoding_valid:true,items,options:[items[1]]}:null;
  const quests={},pocket={};
@@ -57,6 +57,18 @@ test('first contact binds to selected NPC. Direct reward is never an ordinary op
  const y=setup(state(121,'submit',151));
  assert.equal(y.preview(),true);
  assert.match(y.node('-details').textContent,/4427.*人龙的角 × 10.*4428.*五尾狐.*20000 经验/);
+});
+
+test('ambiguous 150 is only a read with the original label and a separate submission preview',()=>{
+ const x=setup(state(121,'read',150)),dialog=x.state.npc_session.dialog;
+ assert.match(x.ui.hint(dialog),/只继续对话.*材料尚未提交/);
+ assert.ok(x.preview());
+ assert.match(x.node('-details').textContent,/我不想要这个宠物蛋.*仅继续对话.*谢谢。.*确认提交/);
+ assert.equal(x.node('-confirm').textContent,'确认对话');
+ x.ui.cancel();assert.equal(x.calls.length,0);
+ dialog.options[0].text='拒绝奖励';
+ const y=setup(x.state);assert.equal(y.ui.hint(dialog),'');assert.equal(y.preview(),false);
+ assert.equal(y.calls.length,0);
 });
 
 test('strict branch, identity, grant, role, stock and capacity gates',()=>{
