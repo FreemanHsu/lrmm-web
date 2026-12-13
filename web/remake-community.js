@@ -3,7 +3,8 @@
 (function(root){
 'use strict';
 class RemakeCommunity {
- constructor(node,connection,create=root.RemakeSocial,partyNode,tradeNode){
+ constructor(node,connection,create=root.RemakeSocial,partyNode,tradeNode,guildNode){
+  if(guildNode)this.guild=root.RemakeGuild(guildNode,body=>this.command(body,'guild'));
   if(tradeNode)this.trade=root.RemakeTrade(tradeNode,body=>this.command(body,'trade'));
   this.connection=connection;
   if(partyNode)this.party=root.RemakeParty(partyNode,body=>this.command(body,'party'));
@@ -17,7 +18,7 @@ class RemakeCommunity {
   if((this.session?.key??null)===key)return;
   clearTimeout(this.timer);
   this.session=null;
-  this.panel.show(null);this.party?.show(null);this.trade?.show(null);
+  this.panel.show(null);this.party?.show(null);this.trade?.show(null);this.guild?.show(null);
   if(!live)return;
   const {epoch,entry_generation}=state;
   this.session={key,fields:{epoch,entry_generation},name:state.world.player.name,revision:0};
@@ -34,14 +35,15 @@ class RemakeCommunity {
   const version=session.revision;
   try{
    const page=await this.page(session);
-   session.scope=page.team_scope;
+   session.scope=page.team_scope;session.guildScope=page.guild_scope;
    this.panel.show(page);
+   this.guild?.show({...page,world:this.connection.state.world});
    this.trade?.show({...page,world:this.connection.state.world});
    this.party?.show({...page,maps:this.connection.state.world.maps});
   }catch(error){
    if(session!==this.session||version!==session.revision)return;
    if(error.status===401)return this.connection.offline('会话已失效，请重新登录。');
-   this.panel.show(null);this.party?.show(null);this.trade?.show(null);
+   this.panel.show(null);this.party?.show(null);this.trade?.show(null);this.guild?.show(null);
   }finally{
    if(session===this.session&&version===session.revision){
     this.timer=setTimeout(()=>this.refresh(session),1500);
@@ -57,7 +59,7 @@ class RemakeCommunity {
   session.revision++;
   const request_id=crypto.randomUUID();
   try{
-   const result=await this.connection.request(path,{...body,...session.fields,request_id,...(body.channel==='team'?{scope:session.scope}:{})});
+   const result=await this.connection.request(path,{...body,...session.fields,request_id,...(body.channel==='team'?{scope:session.scope}:body.channel==='guild'?{scope:session.guildScope}:{})});
    if(result.request_id!==request_id)throw Error('未能确认操作，请核对聊天和好友列表。');
   }catch(error){
    if(!error.status||error.status>=500)throw Error('操作结果未确认，请核对记录后再试。');

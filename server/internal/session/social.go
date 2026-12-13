@@ -53,7 +53,9 @@ func (l *lease) contacts() ([]presence, map[string]bool) {
 }
 
 type socialPage struct {
-	Trade trading `json:"trade"`
+	Organization store.GuildView `json:"guild_view"`
+	GuildScope   string          `json:"guild_scope"`
+	Trade        trading         `json:"trade"`
 	store.SocialView
 	Party     party.View `json:"party"`
 	TeamScope string     `json:"team_scope"`
@@ -78,6 +80,18 @@ func (l *lease) social(ctx context.Context, path string, r Request) Result {
 	}
 	s, actor := l.service, l.actor.ID
 	now := s.now()
+	if path == "/api/guild" {
+		s.guildMu.Lock()
+		defer s.guildMu.Unlock()
+		cmd := store.GuildCommand{RequestID: r.RequestID, Action: r.Action, Key: r.Key, Target: r.Target, TargetName: r.TargetName, Title: r.Title, Text: r.Text, Version: r.GuildVersion}
+		if err := s.db.GuildWrite(ctx, actor, cmd, now); err != nil {
+			if store.Code(err) == "GUILD_DENIED" {
+				return failure(403, "GUILD_DENIED")
+			}
+			return databaseError(err)
+		}
+		return Result{200, map[string]string{"request_id": r.RequestID}}
+	}
 	near, online := l.contacts()
 	if path == "/api/social/view" {
 		var before int64
@@ -92,7 +106,27 @@ func (l *lease) social(ctx context.Context, path string, r Request) Result {
 		s.updateParties(now)
 		_, keys := s.parties.Scope(actor)
 		s.partyMu.Unlock()
-		v, err := s.db.SocialRead(ctx, actor, keys[actor], "", before, now)
+		s.guildMu.RLock()
+		defer s.guildMu.RUnlock()
+		org, err := s.db.GuildRead(ctx, actor)
+		if err != nil {
+			return databaseError(err)
+		}
+		var membership string
+		if org.Guild != nil {
+			group, access, err := s.db.GuildScope(ctx, actor)
+			if err != nil {
+				return databaseError(err)
+			}
+			if org.Current != group || access[actor] == "" {
+				return failure(409, "STALE_GUILD")
+			}
+			membership = access[actor]
+			for i, m := range org.Guild.Members {
+				org.Guild.Members[i].Online = m.ID == actor || online[m.ID]
+			}
+		}
+		v, err := s.db.SocialRead(ctx, actor, keys[actor], membership, before, now)
 		if err != nil {
 			return databaseError(err)
 		}
@@ -110,10 +144,25 @@ func (l *lease) social(ctx context.Context, path string, r Request) Result {
 		if keys[actor] != current[actor] {
 			return failure(409, "PARTY_STALE")
 		}
-		return Result{200, socialPage{Trade: trade, SocialView: v, Self: l.actor.Name, Nearby: near, Party: s.parties.View(actor), Team: group != "", TeamScope: scopeLabel(current[actor])}}
+		return Result{200, socialPage{Organization: org, GuildScope: scopeLabel(membership), Guild: org.Current != "", Trade: trade, SocialView: v, Self: l.actor.Name, Nearby: near, Party: s.parties.View(actor), Team: group != "", TeamScope: scopeLabel(current[actor])}}
 	}
 	cmd := store.SocialCommand{RequestID: r.RequestID, Action: r.Action, Target: r.Target, Channel: r.Channel, Text: r.Text}
 	var audience []string
+	if r.Channel == "guild" {
+		s.guildMu.RLock()
+		defer s.guildMu.RUnlock()
+		var err error
+		cmd.Group, cmd.Membership, err = s.db.GuildScope(ctx, actor)
+		if err != nil {
+			return databaseError(err)
+		}
+		if cmd.Group == "" || scopeLabel(cmd.Membership[actor]) != r.Scope {
+			return failure(403, "SOCIAL_DENIED")
+		}
+		for id := range cmd.Membership {
+			audience = append(audience, id)
+		}
+	}
 	if r.Channel == "team" {
 		s.partyMu.Lock()
 		defer s.partyMu.Unlock()

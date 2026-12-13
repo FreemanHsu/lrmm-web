@@ -22,6 +22,8 @@ import (
 )
 
 type Request struct {
+	GuildVersion int64             `json:"guild_version,omitempty"`
+	Title        string            `json:"title,omitempty"`
 	TradeVersion int64             `json:"trade_version,omitempty"`
 	Offer        *store.TradeOffer `json:"offer,omitempty"`
 	TargetName   string            `json:"target_name,omitempty"`
@@ -98,6 +100,7 @@ func databaseError(err error) Result {
 var validID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,80}$`)
 
 type Service struct {
+	guildMu   sync.RWMutex        // membership writes vs scoped chat and history
 	multi     sync.Mutex          // acquire before locking more than one lease
 	rotations map[string]rotation // committed per-team cursors, gameMu
 	partyMu   sync.Mutex

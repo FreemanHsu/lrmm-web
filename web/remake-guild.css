@@ -1,0 +1,19 @@
+#guild-toggle{font-size:14px;padding:6px 12px}
+#guild-toggle[data-pending=true],#guild-disband-confirm{background:linear-gradient(#bd6439,#913918)}
+#guild-panel{position:fixed;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:min(550px,calc(100vw - 24px));max-height:calc(100dvh - 28px);padding:12px;display:flex;flex-direction:column;gap:8px;text-align:left;font:14px/1.5 system-ui,sans-serif;background:#13283cfc;overflow-wrap:anywhere}
+#guild-panel .guild-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#guild-panel .guild-row>span,#guild-panel .guild-row>strong{flex:1;min-width:100px}
+#guild-panel strong,#guild-status{color:#ffdf99}
+#guild-body{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);overflow:auto;overscroll-behavior:contain;padding:3px}
+#guild-body h3{margin:5px 0 0;padding-top:8px;border-top:1px solid #496780;color:#9ee6ce;font-size:14px}
+#guild-body small{font-size:13px;color:#c5ddec}
+#guild-body .guild-card{padding:8px;background:#0b2134;border-radius:6px}
+#guild-body .guild-card>small{display:block;margin-top:4px;white-space:pre-wrap}
+#guild-panel button{padding:5px 10px;min-height:36px}
+#guild-panel input{flex:1;min-width:110px;font-size:16px;padding:6px 9px}
+#guild-panel input[aria-invalid=true]{outline:2px solid #ff916e}
+#guild-review{display:grid;gap:8px;border:1px solid #ffb37b;padding:10px;border-radius:6px;background:#462720}
+#guild-status{margin:0}
+@media(pointer:coarse){
+ #guild-toggle,#guild-panel button,#guild-panel input{min-height:42px}
+}

@@ -9,8 +9,8 @@
 |S7-A|social 负责 store/007.sql 与 social*.go，social_web 负责 remake-social.* 及单测，主会话负责其余接线、进程、浏览器和提交|[三身份社交、消息及隔离](s7a/ACCEPTANCE.md)|fa9e4cad 社交通过，组织撤权另见后续联测|
 |S7-B|growth 负责 internal/growth 和模拟报告，主会话集成|四模板主宠曲线，七身份队伍边界，权限撤销与断线交接|98cd8447 七身份和双人专项通过|
 |S7-C|social 存储、social_web 贡献、growth 浏览器、主会话结算集成|[贡献窗口、守恒、重放与产出](s7c/ACCEPTANCE.md)|616c1f5b 三人两轮及重启通过|
-|S7-D|social 事务、growth 绑定和浏览器、social_web 面板、主会话接线和对账|[报价、绑定、并发、断流与对账](s7d/ACCEPTANCE.md)|三人含核心成交及重启通过|
-|S7-E|主会话|公会角色、退出、解散、连贯多人流程|待验|
+|S7-D|social 事务、growth 绑定和浏览器、social_web 面板、主会话接线和对账|[报价、绑定、并发、断流与对账](s7d/ACCEPTANCE.md)|559e63f1 三人含核心成交及重启通过|
+|S7-E|social 存储、social_web 面板、growth 浏览器、主会话联测|[公会角色、退出、解散、连贯多人流程](s7e/ACCEPTANCE.md)|三身份连贯验收通过|
 |S7-F|主会话|分级容量、慢订阅、资源与长尾|待验|
 |S8-A|主会话|内容逐项差异、验证、版本发布与回退|待验|
 |S8-B|主会话|五段成长、职业与任务可达性|待验|

@@ -71,6 +71,7 @@ func (a *API) rotateCSRF(w http.ResponseWriter) string {
 }
 
 var fields = map[string][]string{
+	"/api/guild":                {"epoch", "entry_generation", "request_id", "action", "key", "target", "target_name", "guild_version", "title", "text"},
 	"/api/trade":                {"epoch", "entry_generation", "request_id", "action", "key", "target", "trade_version", "offer"},
 	"/api/party":                {"epoch", "entry_generation", "request_id", "action", "key", "target", "target_name", "mode", "party_version"},
 	"/api/social/view":          {"epoch", "entry_generation", "before"},

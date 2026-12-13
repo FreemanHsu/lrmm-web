@@ -129,3 +129,13 @@ test('different character, logout and destroy discard outstanding reads, writes 
  const post2=click('chat-send');ui.destroy();calls[1].resolve();await post2;ui.show(data);
  assert.equal(root.children.length,0);
 });
+
+test('guild readmission between polls cancels earlier history and drafts',async()=>{
+ const initial=view({guild:true,guild_scope:'first',messages:[msg('8','guild')],more:true});
+ const {ui,get,click,pages,ids}=fixture(initial);
+ get('social-channel').input('guild');get('chat-text').input('上一次入会的草稿');
+ const read=click('social-older');
+ ui.show(view({guild:true,guild_scope:'second',messages:[msg('9','guild')]}));
+ pages[0].resolve({...initial,messages:[msg('7','guild')]});await read;
+ assert.equal(get('chat-text').value,'');assert.deepEqual(ids(),['9']);
+});
