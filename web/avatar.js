@@ -58,6 +58,25 @@ class AvatarRenderer {
   // 0x68 atomically supplies equipment and completes the pet-entry barrier.
   // An absent slot is only empty after that authoritative full snapshot.
   if((weapon===0||armor===0)&&(world.pets_snapshot_complete!==true||!plain(world.inventory.pocket))){this.reason='等待完整装备快照后显示未装备造型';return}
+  return this.loadAppearance(type,weapon,armor,color,valid);
+ }
+ // A remote entry only proves the visible slots. It carries no inventory
+ // or pet barrier and must never be treated as the local player's snapshot.
+ async selectVisible(entity,valid=()=>true){
+  this.clear();
+  const {type,color,equipment_observed:slots}=entity;
+  if(entity.kind!==3||type!==entity.resource||!Number.isInteger(type)||type<0||type>3||
+     !Number.isInteger(color)||color<0||color>65535||!slots||typeof slots!=='object'||Array.isArray(slots))return;
+  const item=slot=>{
+   if(!Object.hasOwn(slots,slot))return 0;
+   const row=slots[slot];
+   return row?.slot===slot&&Number.isInteger(row.item)&&row.item>0&&row.item<=65535?row.item:null;
+  };
+  const weapon=item(1),armor=item(3);
+  if(weapon===null||armor===null)return;
+  return this.loadAppearance(type,weapon,armor,color,valid);
+ }
+ async loadAppearance(type,weapon,armor,color,valid){
   const key=`${type}:${weapon}:${armor}:${color}`;
   const revision=this.selectionRevision;this.selectionKey=key;
   const selected=()=>this.selectionRevision===revision&&this.selectionKey===key&&valid();

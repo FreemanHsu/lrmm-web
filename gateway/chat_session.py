@@ -33,7 +33,18 @@ class ChatSession:
                 and self.chat_state.active)
 
     def chat_snapshot(self):
-        return self.chat_state.snapshot()
+        context = self.chat_context
+        if not self._chat_current(context):
+            # The journal may still be needed by an old pending writer. Never
+            # export its private history during selection, logout or re-entry.
+            return self._inactive_chat(self.epoch, self.entry_generation)
+        return dict(self.chat_state.snapshot(), entry_generation=context[4])
+
+    @staticmethod
+    def _inactive_chat(epoch, entry_generation):
+        empty = ChatState(epoch)
+        empty.close()
+        return dict(empty.snapshot(), entry_generation=entry_generation)
 
     def _publish_chat(self):
         self.emit('chat_state', chat=self.chat_snapshot())
@@ -41,7 +52,7 @@ class ChatSession:
     def reset_chat_entry(self):
         """Only a freshly parsed 66 establishes a new journal, not reconnect UI."""
         if (type(self.epoch) is not int or not 0 <= self.epoch <= SAFE_INTEGER
-                or type(self.entry_generation) is not int or self.entry_generation < 0
+                or type(self.entry_generation) is not int or not 0 <= self.entry_generation <= SAFE_INTEGER
                 or self.client is None or getattr(self.client, 'zone', None) is None
                 or type(self.world) is not dict):
             raise ValueError('Missing chat entry context')
@@ -86,11 +97,18 @@ class ChatSession:
         """Strict HTTP intent, shared request lock, one guarded write per ID."""
         context = self.chat_context
         async with self.request_lock:
+            # Existing four-field clients are epoch-bound. New clients echo
+            # the entry advertised by the gateway, never a browser counter.
+            fields = {'epoch', 'request_id', 'recipient', 'text'}
             if (type(obj) is not dict
-                    or set(obj) != {'epoch', 'request_id', 'recipient', 'text'}
+                    or set(obj) not in (fields, fields | {'entry_generation'})
                     or type(obj['epoch']) is not int
                     or not 0 <= obj['epoch'] <= SAFE_INTEGER
-                    or obj['epoch'] != self.epoch):
+                    or obj['epoch'] != self.epoch
+                    or ('entry_generation' in obj and (
+                        type(obj['entry_generation']) is not int
+                        or not 0 <= obj['entry_generation'] <= SAFE_INTEGER
+                        or obj['entry_generation'] != self.entry_generation))):
                 raise ValueError('Invalid or stale chat request fields')
             if (not self._chat_current(context) or self.ready is not True
                     or self.phase != 'online'):
@@ -125,6 +143,10 @@ class ChatSession:
                     state.uncertain(epoch, request_id)
                     if self._chat_current(context) and self.chat_state is state:
                         self._publish_chat()
-            # A late response can include the detached old message, but its
-            # epoch cannot be treated as an ACK or merged into the new journal.
+            # A late HTTP completion must not give the former caller a copy
+            # of the replacement player's inbox, even with a matching epoch.
+            if not self._chat_current(context) or self.chat_state is not state:
+                return {'message': dict(epoch=epoch, request_id=request_id,
+                                        status='unconfirmed', prior_session=True),
+                        'chat': self._inactive_chat(epoch, context[4])}
             return {'message': state.request(request_id), 'chat': self.chat_snapshot()}

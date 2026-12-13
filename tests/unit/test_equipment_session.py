@@ -28,8 +28,8 @@ def stats_frame(stats=None, free_points=0xabcd, budget=17, kind=3):
 
 
 def visible_player(actor=7):
-    # Synthetic minimum visible-player entry; not a complete appearance fixture.
-    return struct.pack('<BHHB2BH', 0x6a, (3 << 13) | (actor << 3), 5, 0, 11, 12, 1) + bytes(5) + b'remote\0'
+    # Synthetic 6A with six empty appearance slots, guild and effect fields.
+    return struct.pack('<BHHB2BH', 0x6a, (3 << 13) | (actor << 3), 5, 0, 11, 12, 1) + bytes(5) + b'remote\0' + bytes(55)
 
 
 class EquipmentSessionTests(unittest.IsolatedAsyncioTestCase):
@@ -116,7 +116,8 @@ class EquipmentSessionTests(unittest.IsolatedAsyncioTestCase):
         remote.update(target=[13, 14], deadline=1234)
         before = copy.deepcopy(remote)
         await self.b.on_packet(equip_frame(7, appearance=9), 103)
-        self.assertEqual(remote, {**before, 'appearance': 9, 'equipment_observed': {'1': {'slot': 1, **ITEM}}})
+        public = {'slot': 1, 'item': ITEM['item']}
+        self.assertEqual(remote, {**before, 'appearance': 9, 'equipment_observed': {'1': public}})
         event = self.events('equipment_delta')[-1]
         self.assertEqual((event['scope'], event['key']), ('remote', '3:7'))
         self.assertEqual(self.b.world['inventory'], self.initial['inventory'])
@@ -124,7 +125,9 @@ class EquipmentSessionTests(unittest.IsolatedAsyncioTestCase):
         await self.b.on_packet(unequip_frame(7, reason=2, appearance=0), 104)
         self.assertEqual(remote['equipment_observed'], {})
         self.assertEqual(remote['appearance'], 0)
-        self.assertEqual(event['item'], {'slot': 1, **ITEM})
+        self.assertEqual(event['item'], public)
+        self.assertFalse({'count', 'option', 'duration', 'synergy'} & event['item'].keys())
+        self.assertNotIn('reason', self.events('equipment_delta')[-1])
 
     async def test_unknown_kind_and_packed_alias_do_not_create_or_modify_actors(self):
         self.b.world['player']['entity_id'] = 0x123
@@ -154,10 +157,10 @@ class EquipmentSessionTests(unittest.IsolatedAsyncioTestCase):
         await self.b.on_packet(equip_frame(7), 105)
         self.assertNotIn('3:7', self.b.world['entities'])
         await self.b.on_packet(visible_player(), 106)
-        self.assertNotIn('equipment_observed', self.b.world['entities']['3:7'])
+        self.assertEqual(self.b.world['entities']['3:7']['equipment_observed'], {})
         await self.b.on_packet(equip_frame(7), 107)
         await self.b.on_packet(visible_player(), 108)
-        self.assertNotIn('equipment_observed', self.b.world['entities']['3:7'])
+        self.assertEqual(self.b.world['entities']['3:7']['equipment_observed'], {})
 
     async def test_complete_stats_preserve_hp_observer_speed_and_event_copy(self):
         observed = []

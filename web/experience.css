@@ -1,4 +1,12 @@
 /* Positions are in client pixels, anchored to viewport edges like 1024.ace. */
+#scene-menu{position:fixed;z-index:1500;width:min(220px,96vw);max-height:min(60vh,400px);overflow:auto;overscroll-behavior:contain;padding:6px;border:2px solid #d4ac74;border-radius:9px;background:linear-gradient(115deg,#314550,#172a39);box-shadow:0 4px 18px #10121896;color:#fff6cf}
+#scene-menu[hidden]{display:none}
+#scene-menu :is(strong,small,button){display:block;width:100%;padding:6px 9px;text-align:left;overflow-wrap:anywhere}
+#scene-menu button{margin-top:3px;border:1px solid #647e89;border-radius:4px;background:#203852;color:#fff3ce;font-size:14px}
+#scene-menu button:enabled:is(:hover,:focus-visible){background:#3c6991;border-color:#f6c978;outline:1px solid #f6c978}
+#scene-menu button:disabled{color:#a9b7be;background:#24343e;cursor:default}
+#scene-menu small{color:#c5dbe2}
+main.in-world #field-chat::before{content:"1707 · 测试服";position:absolute;bottom:100%;left:4px;padding:1px 6px;border-radius:4px 4px 0 0;background:#102936da;color:#fae0a8;font:12px/17px system-ui;pointer-events:none}
 .server-name,.native-portraits,#field-feedback,#field-chat{display:none}
 #play-tools :is(.native-menu,#field-tools){display:flex;gap:3px;flex-wrap:wrap}
 #command-body{display:grid;grid-template-columns:minmax(210px,1fr) minmax(255px,1.2fr);gap:8px}

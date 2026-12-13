@@ -5,6 +5,7 @@ from bridge import AttackTargetRejected,Bridge,HTTP_PORT,ROOT,now
 from settings import WEB,RUNTIME
 from client import GameClient,ProtocolError,LoginRejected,AccountRejected
 from entry import map_entry,pet_entry,entity_entry,npc_dialog,entity_motion
+from remote_presence import VISIBLE_SLOTS,capture_allowed,remote_equipment_delta
 from protocol import movement,decode_update
 from gameplay import inventory_entry,inventory_delta,ground_entry,attack_request,attack_event
 from equipment import equipment_event
@@ -390,6 +391,9 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   self.emit('battle_feedback',entry_generation=self.entry_generation,received_ms=t,feedback=feedback)
  def emit(self,kind,**data):
   if kind=='skill_operation':data['skill_cooldown_until']=self.skill_cooldown_until
+  # The SSE queue may drain after another entry, movement or removal. Freeze
+  # the entry snapshot at its serial so later events cannot rewrite it.
+  if kind=='snapshot':data['state']=copy.deepcopy(data['state'])
   return super().emit(kind,epoch=self.epoch,**data)
  def set_phase(self,phase,**data):
   if phase!='online':self.invalidate_quest_handoff()
@@ -584,7 +588,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    if safe_skill is not None:
     with (RUNTIME/'transition-packets.ndjson').open('a')as f:
      f.write(json.dumps({'epoch':self.epoch,'received_ms':t,**safe_skill})+'\n')
-  if self.capture_packets and b[0] in (0x3d,0x4b,0x4c,0x4e,0x53,0x66,0x67,0x8e,0x8f,0xa4,0xa3,0x44,0x46,0x6a,0x6b,0x6c,0x6d,0x6e,0x78,0xa7,0xb0,0x68,0x70,0x71,0x75,0x76,0x77,0x7b,0x7c,0x85,0x86,0x87,0x8a,0x8b,0x91,0xb6,0xb8,0xbc,0xbd,0xbe,0xc2,0xf8,0xfc,0xc4,0x9c):
+  if self.capture_packets and capture_allowed(b,self.world) and b[0] in (0x3d,0x4b,0x4c,0x4e,0x53,0x66,0x67,0x8e,0x8f,0xa4,0xa3,0x44,0x46,0x6a,0x6b,0x6c,0x6d,0x6e,0x78,0xa7,0xb0,0x68,0x70,0x71,0x75,0x76,0x77,0x7b,0x7c,0x85,0x86,0x87,0x8a,0x8b,0x91,0xb6,0xb8,0xbc,0xbd,0xbe,0xc2,0xf8,0xfc,0xc4,0x9c):
    with (RUNTIME/'transition-packets.ndjson').open('a')as f:
     f.write(json.dumps({'epoch':self.epoch,'received_ms':t,'data':b.hex()})+'\n')
   if b[0] in (0xb0,0xb1):
@@ -657,7 +661,9 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     with (RUNTIME/'transition-packets.ndjson').open('a')as f:
      f.write(json.dumps({'epoch':self.epoch,'received_ms':t,'data':b.hex()})+'\n')
   if op in (0x6c,0x6e,0x78) and len(b)>=3 and int.from_bytes(b[1:3],'little')>>13==5:return
-  if op in (0x6a,0x6b):parsed_entity=entity_entry(b)
+  if op in (0x6a,0x6b,0x6c):
+   parsed_entity=entity_entry(b)
+   if self.world and parsed_entity['kind']<=3 and parsed_entity['id']==self.world['player'].get('entity_id'):return
   self.seen.add(op)
   if op==0x66:
    self.seen={0x66};self.pet_snapshot=PetSnapshot();self.skill_change_resync=False
@@ -720,12 +726,16 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     # Preserve the actual state, close the uncertain intent, then resync only.
     self.finish_inventory('unconfirmed');self.reconcile_inventory()
   elif op in (0x6a,0x6b,0x6c) and self.world:
-   e=parsed_entity if op in (0x6a,0x6b) else entity_entry(b);e['received_ms']=t;previous=self.world['entities'].get(e['key'])
+   e=parsed_entity;e['received_ms']=t;previous=self.world['entities'].get(e['key'])
    if e['kind']==5 and previous:self.invalidate_shop_npc(e['key']);self.invalidate_quest_handoff_npc(e['key']);self.invalidate_npc300_guidance_npc(e['key']);self.invalidate_pet_revive_npc(e['key']);self.invalidate_pet_synthesis_npc(e['key']);self.invalidate_storage_npc(e['key'])
    if e['kind']==5 and previous and previous['resource']!=e['resource']:self.invalidate_npc(e['key'])
    if op==0x6a:self.observe_map_collision(b,e)
    self.world['entity_generation']=self.world.get('entity_generation',0)+1
    e['entry_generation']=self.world['entity_generation']
+   if e['kind']<3:
+    # Pet visibility is independent. Never bind a late hero entry to an old pet.
+    owner=self.world['entities'].get(f"3:{e['id']}")
+    e['owner_entry_generation']=owner.get('entry_generation') if owner else None
    if e['kind']==4:e['motion_revision']=0
    self.world['entities'][e['key']]=e
    self.reset_monster_observation(e)
@@ -749,15 +759,24 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     if e['kind']==5:self.invalidate_shop_npc(e['key']);self.invalidate_pet_revive_npc(e['key']);self.invalidate_pet_synthesis_npc(e['key'])
     if e['kind']==4:e['motion_revision']=e['motion_revision']+1 if type(e.get('motion_revision')) is int and 0<=e['motion_revision']<=9007199254740991 else None
     e.update(status=b[3],cell=list(b[4:6]),target=list(b[4:6]),received_ms=t)
+    if e['kind']<=3:
+     e.pop('deadline',None)
+     if b[3]==0:e.pop('hp',None)  # Alive, but no current HP in this packet.
     self.remember_npc_block(e)
     if b[3]==1:e['hp']=0;self.invalidate_monster_observation(e)
     self.emit('entity',entity=dict(e))
     if b[3]==1 and self.world['combat']['target']==e['key']:self.world['combat']['target']=None
-   self.emit('entity_state',key=f'{identity>>13}:{identity&8191}',status=b[3],cell=list(b[4:6]))
+   if (identity>>13)>3 or (identity&8191)==self.world['player']['entity_id'] or e:
+    generation={'entry_generation':e.get('entry_generation')} if e and e['kind']<=3 else {}
+    self.emit('entity_state',key=f'{identity>>13}:{identity&8191}',status=b[3],cell=list(b[4:6]),**generation)
   elif op==0x6d and len(b)==3 and self.world:
    identity=int.from_bytes(b[1:3],'little')
-   # 0x403040: same kind/id/direction packing as 0x6a, not ground-item opcode 0x71.
-   key=f'{identity>>13}:{(identity>>3)&1023}';self.world['entities'].pop(key,None);self.remove_monster_observation(key);self.emit('entity_removed',key=key)
+   # 0x403040: same kind/id packing as 0x6a. Low bits do not identify an instance.
+   key=f'{identity>>13}:{(identity>>3)&1023}';removed=self.world['entities'].pop(key,None)
+   if (identity>>13)<=3:
+    if removed is not None:self.emit('entity_removed',key=key,entry_generation=removed.get('entry_generation'))
+   else:
+    self.remove_monster_observation(key);self.emit('entity_removed',key=key)
    if self.world['combat']['target']==key:self.world['combat']['target']=None
    self.invalidate_npc(key);self.invalidate_shop_npc(key)
   elif op==0x68 and self.world:
@@ -809,8 +828,16 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     if actor==self.world['player']['entity_id']:
      scroll_own=True
      scope='own';key=None;target=self.world['player'];equipment=self.world['inventory']['equipment']
-    elif entity and entity.get('kind')==3:
-     scope='remote';target=entity;equipment=entity.setdefault('equipment_observed',{})
+    elif entity and entity.get('kind')==3 and entity.get('id')==actor:
+     # Keep earlier entity events immutable, including nested equipment.
+     scope='remote';target=entity
+     if event['slot'] not in VISIBLE_SLOTS:
+      if entity.get('appearance')!=event['appearance']:
+       entity['appearance']=event['appearance']
+       self.emit('entity',entity=dict(entity))
+      return
+     event=remote_equipment_delta(event,entity)
+     equipment=entity['equipment_observed']=dict(entity.get('equipment_observed',{}))
     else:
      self.emit('equipment_ignored',opcode=op,reason='unknown_actor',received_ms=t)
      return
@@ -1687,5 +1714,7 @@ async def main():
   async with server:await server.serve_forever()
  finally:await bridge.logout()
 if __name__=='__main__':
- try:asyncio.run(main())
+ from settings import gateway_lease
+ try:
+  with gateway_lease():asyncio.run(main())
  except KeyboardInterrupt:pass

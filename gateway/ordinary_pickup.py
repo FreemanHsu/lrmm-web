@@ -128,6 +128,11 @@ The caller must stop watching asset changes once a later asset intent starts.
             raise ValueError('Invalid pickup broadcast')
         if not self._sequence(sequence) or drop_id != self.drop['id']:
             return None
+        # 86 explicitly rejected our only request before either proof.
+        # A different hero can then legitimately collect the same drop.
+        # Keep watching for a late personal 85/87 without republishing 86.
+        if self.status == 'rejected' and actor_kind == 3 and actor_id != self.actor_id:
+            return None
         if actor_kind != 3 or actor_id != self.actor_id:
             return self._conflict('picked_up_by_other_actor')
         if self.status not in ('pending', 'confirmed'):

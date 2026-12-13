@@ -390,7 +390,14 @@ class GameplayUI {
   if(!this.fighting?.has(3))this.ownerHitDue=null;
   this.paint();
  }
- actorName(key){const [kind,id]=key.split(':').map(Number);if(id===this.world?.player.entity_id&&kind<=3)return kind===3?'角色':`宠物 ${kind+1}`;const e=this.world?.entities[key];return e?this.name(e.resource):kind===4?'视野外的怪物':key}
+ actorName(key){
+  const [kind,id]=key.split(':').map(Number);
+  if(id===this.world?.player.entity_id&&kind<=3)return kind===3?'角色':`宠物 ${kind+1}`;
+  const e=this.world?.entities[key];
+  if(kind===3)return e?.name||'其他玩家';
+  if(kind<3)return e?.name||(e?this.name(e.resource):'其他玩家的宠物');
+  return e?this.name(e.resource):kind===4?'视野外的怪物':key;
+ }
  async stopAttack(switching=false){
   if(!switching&&window.combatApproachUI?.cancel?.()&&!this.world?.combat?.target&&!this.fighting.size&&!this.attackFlight){
    this.note('已取消追击。当前移动段仍由服务器处理。');this.paint();return false;

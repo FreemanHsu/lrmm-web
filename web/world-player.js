@@ -135,7 +135,7 @@ async function hydrateLive(state,valid=()=>true){
  replay=null;accumulator=0;paused=false;last=null;marker=null;
  sim=new N.Simulation(nav,point(updates[0].cell),point((updates[1]||updates[0]).cell),{petCount:updates.length-1});
  for(const [index,u] of updates.entries()){const a=[sim.player,...sim.pets][index];a.serverSlot=u.slot;a.generation=u.generation;a.motionRevision=u.motion_revision??0;a.cell=point(u.cell);a.history=[{...a.cell},{...a.cell},{...a.cell}];a.pos=N.gridToWorld(a.cell.x,a.cell.y);a.target={...a.cell};a.budget=a.storedBudget=u.budget;a.deadline=u.deadline;sim.plan(a,point(u.target));for(let t=0;t<Math.min(300000,Math.max(0,live.bridgeNow()-u.received_ms));t+=25)sim.move(a)}
- remoteActors.clear();for(const e of Object.values(liveWorld?.entities||{}))upsertRemote(e);
+ window.remotePresence?.reset();remoteActors.clear();for(const e of Object.values(liveWorld?.entities||{}))upsertRemote(e);
  el('status').textContent=`${data.label}已同步 · 当前位置来自服务器 · 点击地面移动`;
  sim.serverClock=()=>live.serverNow();sim.catchupEnabled=el('catchup').checked;followCamera=true;liveUI(true);window.gameplay?.sync(liveWorld);window.heroRevivalUI?.sync(state,live.generation);window.npcUI?.sync(state);window.shopUI?.sync(state);window.storageUI?.sync(state);window.shopSaleUI?.sync(state);window.equipmentUI?.sync(state);window.petEquipmentUI?.sync(state);window.petUnequipUI?.sync(state);window.growthUI?.sync(state);window.skillAllocationUI?.sync(state);window.skillLearningUI?.sync(state);window.questActionUI?.sync(state);window.selfEvasionUI?.sync(state);window.petHealUI?.sync(state,live.generation);window.ownerPetPositiveUI?.sync(state,live.generation);window.ownerCleanseUI?.sync(state,live.generation);window.ownerSnatcherUI?.sync(state,live.generation);window.fireballUI?.sync(state,live.generation);window.monsterStunUI?.sync(state,live.generation);window.ownerWeakenUI?.sync(state,live.generation);window.ownerBindUI?.sync(state,live.generation);window.areaStunUI?.sync(state,live.generation);window.areaHealUI?.sync(state,live.generation);window.areaDamageUI?.sync(state,live.generation);window.petReviveAllUI?.sync(state);window.petReviveUI?.sync(state);window.petSynthesisUI?.sync(state);window.petReviveScrollUI?.sync(state);window.inventoryTransferUI?.sync(state);window.inventoryDragUI?.sync(state);window.petStatItemUI?.sync(state,live.generation);window.dyeItemUI?.sync(state,live.generation);window.returnScrollUI?.sync(state,live.generation);window.petTargetUI?.sync(state,live.generation);window.petPositiveUI?.sync(state,live.generation);window.equipmentEnchantUI?.sync(state,live.generation);window.synergyUpgradeUI?.sync(state,live.generation);window.petUI?.sync(state);window.starterRewardUI?.sync(state);window.minimapUI?.sync(state,live.generation);window.worldMapUI?.sync(state,live.generation);window.mapBGMUI?.sync(state,live.generation);window.chatUI?.sync(state,live.generation);render();
 }
@@ -356,19 +356,31 @@ function upsertRemote(e){
  liveWorld.entities[e.key]=e;
  // An observation-only projection must not restart or stop a moving actor.
  // All other authoritative entity changes retain the existing upsert behavior.
+ if(existing&&previous&&e.kind<=3&&previous.entry_generation===e.entry_generation&&
+    ['resource','status','direction','cell','target','deadline','budget','received_ms'].every(k=>JSON.stringify(previous[k])===JSON.stringify(e[k])))return;
  if(existing&&previous&&[...new Set([...Object.keys(previous),...Object.keys(e)])]
   .filter(k=>!['skill_observations','area_skill_observations','pet_skill_observations'].includes(k)).every(k=>JSON.stringify(previous[k])===JSON.stringify(e[k])))return;
- const cell={x:e.cell[0],y:e.cell[1]},r=new N.Simulation(nav,cell,cell,{budget:e.budget,petCount:0});
- if(Number.isInteger(e.direction)&&e.direction>=0&&e.direction<8)r.player.direction=e.direction;
+ const cell={x:e.cell[0],y:e.cell[1]},isPet=e.kind<3;
+ const r=new N.Simulation(nav,cell,cell,{budget:e.budget,petCount:isPet?1:0});
+ // Pet walkability uses the companion collision bit, even without a visible owner.
+ let actor=isPet?r.pet:r.player;
+ // 0x78 and 0x6E retain the old entry direction on the gateway. Keep the
+ // last observed walk direction when a subsequent stop has no facing.
+ if(e.kind<=3&&existing&&previous?.entry_generation===e.entry_generation&&e.target)actor.direction=existing.player.direction;
+ else if(Number.isInteger(e.direction)&&e.direction>=0&&e.direction<8)actor.direction=e.direction;
  r.catchupEnabled=false;
- if(e.target&&e.budget>0){r.plan(r.player,{x:e.target[0],y:e.target[1]});for(let t=0;t<Math.min(300000,Math.max(0,live.bridgeNow()-(e.received_ms||live.bridgeNow())))&&r.player.route.length;t+=25)r.move(r.player)}
+ if(e.target&&e.budget>0){r.plan(actor,{x:e.target[0],y:e.target[1]});for(let t=0;t<Math.min(300000,Math.max(0,live.bridgeNow()-(e.received_ms||live.bridgeNow())))&&actor.route.length;t+=25)r.move(actor)}
  // Preserve the render attachment across updates of this same incarnation;
  // movement state still comes from the newly constructed authoritative simulation.
- if(existing&&previous&&previous.kind===e.kind&&previous.resource===e.resource&&previous.entry_generation===e.entry_generation){Object.assign(existing.player,r.player);r.player=existing.player}
- remoteActors.set(e.key,r);
+ if(existing&&previous&&previous.kind===e.kind&&previous.resource===e.resource&&previous.entry_generation===e.entry_generation){Object.assign(existing.player,actor);actor=existing.player}
+ if(isPet){
+  r.pets[0]=r.pet=actor;
+  remoteActors.set(e.key,{player:actor,tick:dt=>r.tick(dt),collisionChanged:()=>r.collisionChanged()});
+ }else{r.player=actor;remoteActors.set(e.key,r)}
 }
 function liveEvent(e){
  if(e.epoch!==undefined&&e.epoch!==live.epoch||e.stream!==undefined&&e.stream!==live.generation)return;
+ if(window.remotePresence?.accept(e)===false)return;
  if(e.type==='skills_state'&&live.ready&&healContext&&e.complete===true){
   const context=healContext;
   const current=()=>live.ready&&context===healContext&&context.epoch===live.epoch&&context.generation===live.generation;
@@ -996,10 +1008,13 @@ function render(){
  if(hover)diamond(hover,null,nav.walkable(hover)?'#caffed':'#ff6675');
  window.Experience?.drawParty(ctx,sim,camera,liveWorld,false);
  const queue=layers[0].map(o=>({y:o.y,id:o.id,draw:()=>drawObject(o)}));
- if(liveWorld)for(const e of Object.values(liveWorld.entities)){const p=window.gameplay?.pos(e.key);if(p)queue.push({y:p.y,id:e.key,draw:()=>{const binding=fireBinding?.key===e.key?fireBinding:null;const lowBinding=currentLowFireballBinding();const lowPose=lowBinding?.key===e.key?lowFireball?.targetPose(lowBinding):null;const damageBinding=areaDamageBindings.find(b=>b.key===e.key);const damagePose=damageBinding?window.areaDamagePresentation?.targetPose(damageBinding):null;window.gameplay.drawEntity(e,damagePose||lowPose||(binding?fireball?.targetPose(binding):null));if(binding)fireball?.draw(1,ctx,binding,camera);if(stunBinding?.key===e.key)window.monsterStunPresentation?.draw(1,ctx,stunBinding,camera);if(weakenBinding?.key===e.key)window.ownerWeakenPresentation?.drawTarget(ctx,weakenBinding,camera);if(bindBinding?.key===e.key)window.ownerBindPresentation?.drawTarget(ctx,bindBinding,camera);if(snatchBinding?.key===e.key)window.ownerSnatcherPresentation?.drawTargetAfterBody(ctx,snatchBinding,camera);const areaBinding=areaStunBindings.find(binding=>binding.key===e.key);if(areaBinding)window.areaStunPresentation?.draw(1,ctx,areaBinding,camera);if(lowBinding?.key===e.key)lowFireball?.drawTargetAfterBody(ctx,lowBinding,camera);if(damageBinding)window.areaDamagePresentation?.drawTargetAfterBody(ctx,damageBinding,camera);for(const b of petTargetBindings)if(b.target.key===e.key){window.petTargetPresentation?.drawTargetAfterBody(ctx,b,camera);window.petFamilyPresentation?.drawTargetAfterBody(ctx,b,camera)}}})}
+ if(liveWorld)for(const e of Object.values(liveWorld.entities)){const p=window.gameplay?.pos(e.key);if(p&&e.kind<=3&&window.remotePresence){
+  queue.push({y:p.y,id:e.key,draw:()=>window.remotePresence.drawEntity(ctx,e)});continue;
+ }if(p)queue.push({y:p.y,id:e.key,draw:()=>{const binding=fireBinding?.key===e.key?fireBinding:null;const lowBinding=currentLowFireballBinding();const lowPose=lowBinding?.key===e.key?lowFireball?.targetPose(lowBinding):null;const damageBinding=areaDamageBindings.find(b=>b.key===e.key);const damagePose=damageBinding?window.areaDamagePresentation?.targetPose(damageBinding):null;window.gameplay.drawEntity(e,damagePose||lowPose||(binding?fireball?.targetPose(binding):null));if(binding)fireball?.draw(1,ctx,binding,camera);if(stunBinding?.key===e.key)window.monsterStunPresentation?.draw(1,ctx,stunBinding,camera);if(weakenBinding?.key===e.key)window.ownerWeakenPresentation?.drawTarget(ctx,weakenBinding,camera);if(bindBinding?.key===e.key)window.ownerBindPresentation?.drawTarget(ctx,bindBinding,camera);if(snatchBinding?.key===e.key)window.ownerSnatcherPresentation?.drawTargetAfterBody(ctx,snatchBinding,camera);const areaBinding=areaStunBindings.find(binding=>binding.key===e.key);if(areaBinding)window.areaStunPresentation?.draw(1,ctx,areaBinding,camera);if(lowBinding?.key===e.key)lowFireball?.drawTargetAfterBody(ctx,lowBinding,camera);if(damageBinding)window.areaDamagePresentation?.drawTargetAfterBody(ctx,damageBinding,camera);for(const b of petTargetBindings)if(b.target.key===e.key){window.petTargetPresentation?.drawTargetAfterBody(ctx,b,camera);window.petFamilyPresentation?.drawTargetAfterBody(ctx,b,camera)}}})}
  queue.push({y:sim.player.pos.y,id:'character',draw:()=>{actorDraw(sim.player,'character',character);const binding=areaHealBindings.find(b=>b.actor===sim.player);if(binding)window.areaHealPresentation?.draw(1,ctx,binding,camera);window.areaDamagePresentation?.drawCasterAfterBody(ctx,areaDamageBindings,camera)}});
  sim.pets.forEach((a,i)=>queue.push({y:a.pos.y,id:i?'pet-'+(i+1):'pet',draw:()=>{actorDraw(a,'pet',pet);const binding=areaHealBindings.find(b=>b.actor===a);if(binding)window.areaHealPresentation?.draw(1,ctx,binding,camera)}}));
  queue.sort((a,b)=>a.y-b.y);drawOrder=queue.map(o=>({id:o.id,y:o.y}));for(const o of queue)o.draw();for(const o of layers[1])drawObject(o);
+ window.remotePresence?.foreground(ctx);
  window.Experience?.drawParty(ctx,sim,camera,liveWorld,true);
  window.gameplay?.overlay();
  if(replay){
@@ -1258,8 +1273,9 @@ canvas.addEventListener('pointerdown',e=>{
  if(e.button===2){
   clearScenePress();
   e.preventDefault();cancelMemberMarquee();dragging=null;
-  const input=marqueeInput(e);
+  const input=marqueeInput(e),target=window.remotePresence?.begin(input);
   if(memberMarquee?.begin(input,marqueeFrame())){marqueePointer=e.pointerId;marqueeEvent=input;marqueeConnectionGeneration=live.generation;canvas.setPointerCapture(e.pointerId)}
+  else if(target)canvas.setPointerCapture(e.pointerId);
   else el('status').textContent='当前不能框选，请等待成员静止并结束正在进行的操作。';
   return;
  }
@@ -1279,6 +1295,7 @@ canvas.addEventListener('pointerdown',e=>{
  dragging.selection=JSON.stringify(window.memberSelectionUI?.snapshot());
 });
 canvas.addEventListener('pointermove',e=>{
+ if(window.remotePresence?.press)window.remotePresence.move(marqueeInput(e));
  if(marqueePointer!==null){e.preventDefault();marqueeEvent=marqueeInput(e);if(!memberMarquee.update(marqueeEvent,marqueeFrame()))cancelMemberMarquee();return}
  if(el('world-map-panel').open){dragging=null;return;}
  if(dragging&&(e.buttons!==1||e.pointerId!==dragging.pointerId)){const id=dragging.pointerId;dragging=null;if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);return}
@@ -1293,6 +1310,7 @@ canvas.addEventListener('pointerup',e=>{
    const applied=window.memberSelectionUI?.applyMembers(result.expected,result.members);
    el('status').textContent=applied?.applied?`已框选 ${result.members.length} 名成员；点击地面移动所选成员。`:'成员状态已变化，框选已取消。';
   }else if(result?.status==='empty')el('status').textContent='框内没有可操作成员，保留当前选择。';
+  else window.remotePresence?.finish(marqueeInput(e),e);
   return;
  }
  if(e.button!==0||e.buttons!==0||dragging&&e.pointerId!==dragging.pointerId){dragging=null;return}
@@ -1401,6 +1419,7 @@ window.petReviveAllUI=new window.PetReviveAllUI(window.worldPreview);
 window.petSynthesisUI=new window.PetSynthesisUI(window.worldPreview);
 window.petReviveScrollUI=new window.PetReviveScrollUI(window.worldPreview);
 window.gameplay=new window.GameplayUI(window.worldPreview,ctx);
+if(window.RemotePresence)window.remotePresence=new window.RemotePresence(window.worldPreview,canvas);
 window.combatApproachUI=new window.CombatApproachUI(window.worldPreview);
 el('world').tabIndex=0;el('world').addEventListener('pointerdown',()=>el('world').focus({preventScroll:true}));
 window.memberSelectionUI=window.MemberSelectionUI?new window.MemberSelectionUI({container:el('member-selection'),gameSurface:el('world'),context:memberContext,changed:()=>window.battleHUD?.paint()}):null;

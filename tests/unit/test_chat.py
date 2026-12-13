@@ -7,7 +7,7 @@ from chat import (ChatState, MAX_MESSAGES, MAX_REQUESTS, whisper_request,
 
 
 class WhisperCodecTests(unittest.TestCase):
-    def test_native_layout_and_ascii_policy(self):
+    def test_native_layout_and_recipient_policy(self):
         self.assertEqual(whisper_request('Player2', 'hello /#%'),
                          b'\x7ePlayer2\0hello /#%\0')
         self.assertEqual(len(whisper_request('A'*12, 'B'*127)), 142)
@@ -17,7 +17,32 @@ class WhisperCodecTests(unittest.TestCase):
         self.assertEqual(parse_whisper(native),
                          dict(channel='whisper', sender='小明', text='你好'))
         with self.assertRaises(ValueError): whisper_request('小明', 'hello')
-        with self.assertRaises(ValueError): whisper_request('Player2', '你好')
+        self.assertEqual(whisper_request('Player2', '你好'),
+                         b'\x7ePlayer2\0\xc4\xe3\xba\xc3\0')
+
+    def test_chinese_mixed_text_byte_limit_and_literal_prefix(self):
+        for line in ('你'*63, '你'*63+'a', 'a'*125+'好', ' /世界 你好！　',
+                     '#秘密', '$“你好，朋友……”', '【测试】１２３ＡＢＣ～'):
+            with self.subTest(line=line):
+                wire = whisper_request('A', line)
+                self.assertEqual(wire, b'\x7eA\0'+line.encode('gbk')+b'\0')
+                self.assertEqual(parse_whisper(wire)['text'], line)
+        for line in ('你'*64, 'a'*126+'好', '　 ', '\u200b', '私聊\ufffd', '你\n',
+                     '你\0', 'a\u0085', '\ufeff', '𠀀', '龦', '你🙂'):
+            with self.subTest(line=line), self.assertRaises(ValueError) as err:
+                whisper_request('A', line)
+            self.assertNotIn(line, str(err.exception))
+
+    def test_supported_double_byte_repertoire_round_trips_in_both_codecs(self):
+        chars = (''.join(chr(n) for n in range(0x4e00, 0x9fa6)) +
+                 ''.join(chr(n) for n in range(0xff01, 0xff5f)) +
+                 '　〇、。…—·“”‘’《》〈〉「」『』【】￥')
+        for start in range(0, len(chars), 63):
+            line = chars[start:start+63]
+            wire = whisper_request('A', line)
+            self.assertEqual(len(wire), 4+2*len(line))
+            self.assertEqual(wire[3:-1], line.encode('gbk'))
+            self.assertEqual(parse_whisper(wire)['text'], line)
 
     def test_no_lossy_encoding_or_command_expansion(self):
         for name, text in [('A'*13, 'b'), ('A', 'b'*128), ('', 'b'), ('A', ''),
@@ -124,14 +149,14 @@ class ExistingMultiplayerIdentityTests(unittest.TestCase):
     def test_player_and_three_pet_slots_share_owner_but_keep_distinct_keys(self):
         from entry import entity_entry, entity_motion
         # Native MakeNewHero/Hench and MakeMovingHero fixed header layouts.
-        # Opaque tails are intentionally not a claim of complete remote appearance.
+        # Empty synthetic appearance/guild/effect fields, plus 6A's extra byte/word.
         for kind in range(4):
             actor, direction, resource = 513, 7, (2 if kind == 3 else 208)
             for opcode in (0x6a, 0x6b):
                 wire = bytes([opcode]) + struct.pack('<HHBBBHI B',
                     kind << 13 | actor << 3 | direction, resource << 5 | 5,
                     0, 133, 100, 15, 0x12345678, 1) + b'Remote\0'
-                entity = entity_entry(wire)
+                entity = entity_entry(wire + bytes((55 if opcode == 0x6a else 52) if kind == 3 else 1))
                 self.assertEqual(entity['key'], f'{kind}:{actor}')
                 self.assertEqual(entity['direction'], direction)
                 self.assertEqual(entity['name'], 'Remote')
@@ -139,7 +164,7 @@ class ExistingMultiplayerIdentityTests(unittest.TestCase):
             moving = b'\x6c' + struct.pack('<HHB4BIHIB',
                 kind << 13 | actor, resource << 5 | 5, 0,
                 133, 100, 134, 101, 98765, 15, 0x12345678, 1) + b'Remote\0'
-            entity = entity_entry(moving)
+            entity = entity_entry(moving + bytes(52 if kind == 3 else 1))
             motion = entity_motion(b'\x78' + struct.pack('<HB4BI', kind << 13 | actor,
                                    5, 133, 100, 134, 101, 98765))
             self.assertEqual(entity['key'], motion['key'])

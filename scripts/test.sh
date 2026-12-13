@@ -87,6 +87,7 @@ node tests/js/test_minimap_ui.js
 node --test tests/js/test_world_map_ui.js
 node --test tests/js/test_map_bgm_ui.js
 node tests/js/test_chat_ui.js
+node tests/js/test_remote_presence.js
 node tests/js/test_selfheal_ui.js
 node tests/js/test_selfheal_presentation.js
 node tests/js/test_pet_heal_presentation.js

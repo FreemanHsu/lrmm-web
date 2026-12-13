@@ -113,6 +113,25 @@ class ChatSessionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await self.submit(), first)
         self.assertEqual(len(self.b.client.writer.frames), 1)
 
+    async def test_chinese_duplicate_and_separate_owner_journals(self):
+        peer, observer = Owner(), Owner()
+        peer.online()
+        observer.online()
+        untouched = deepcopy((observer.chat_snapshot(), observer.events))
+        line = '你好，朋友！'
+        first, second = await asyncio.gather(self.submit(text=line), self.submit(text=line))
+        self.assertEqual(first, second)
+        self.assertEqual(first['message']['status'], 'sent_unconfirmed')
+        self.assertEqual(self.b.client.attempts, [b'\x7ePlayer2\0'+line.encode('gbk')+b'\0'])
+        self.assertEqual(len(self.b.client.writer.frames), 1)
+        with self.assertRaises(ValueError):
+            await self.submit(text='其他内容')
+        self.assertEqual(peer.chat_snapshot()['messages'], [])
+        self.assertTrue(peer.observe_chat(b'\x7eOwner\0'+line.encode('gbk')+b'\0'))
+        self.assertEqual(peer.chat_snapshot()['messages'][0]['text'], line)
+        self.assertEqual(first['message']['status'], 'sent_unconfirmed')
+        self.assertEqual((observer.chat_snapshot(), observer.events), untouched)
+
     async def test_same_id_different_content_rejected(self):
         await self.submit()
         for changes in ({'text': 'different'}, {'recipient': 'Other'}):
@@ -120,13 +139,29 @@ class ChatSessionTests(unittest.IsolatedAsyncioTestCase):
                 await self.submit(**changes)
         self.assertEqual(len(self.b.client.writer.frames), 1)
 
+    async def test_entry_guard_prevents_stale_post_and_replay_after_new_66(self):
+        generation = self.b.chat_snapshot()['entry_generation']
+        tagged = dict(entry_generation=generation, text='你好')
+        self.assertEqual(await self.submit(**tagged), await self.submit(**tagged))
+        self.b.entry_generation += 1
+        self.assertEqual(self.b.chat_snapshot()['messages'], [])
+        self.b.reset_chat_entry()
+        for value in (generation, None, False, -1, 2**53, str(generation+1), generation+1.0):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                await self.submit(entry_generation=value, text='你好')
+        self.assertEqual(self.b.chat_snapshot()['request_count'], 0)
+        self.assertEqual(len(self.b.client.writer.frames), 1)
+        result = await self.submit(entry_generation=generation+1, text='再见')
+        self.assertEqual(result['chat']['entry_generation'], generation+1)
+        self.assertEqual(len(self.b.client.writer.frames), 2)
+
     async def test_schema_types_limits_extra_fields_and_encoding(self):
         bad = [None, [], {}, self.obj | {'extra': 1}]
         bad += [self.obj | {field: value} for field, values in (
             ('epoch', [True, -1, 2**53, 6, '7', 7.0]),
             ('request_id', [None, True, '', 'x y', 'x'*129, '编号']),
             ('recipient', [None, '', 'x'*13, 'a b', '甲', 'A\0B', 'A\n']),
-            ('text', [None, True, '', ' '*4, 'x'*128, '\x7f', '正文', 'hi\0x']))
+            ('text', [None, True, '', ' '*4, 'x'*128, '\x7f', '正'*64, 'hi\0x', '🙂']))
             for value in values]
         for obj in bad:
             with self.subTest(obj=obj), self.assertRaises(ValueError):
@@ -224,7 +259,10 @@ class ChatSessionTests(unittest.IsolatedAsyncioTestCase):
         result = await task
         self.assertEqual(result['message']['status'], 'unconfirmed')
         self.assertTrue(result['message']['prior_session'])
-        self.assertEqual(result['chat'], before[0])
+        self.assertFalse(result['chat']['active'])
+        self.assertEqual(result['chat']['messages'], [])
+        self.assertNotIn('new text', repr(result))
+        self.assertNotIn('hello', repr(result))
         self.assertEqual((self.b.chat_snapshot(), self.b.events), before)
         self.assertEqual(old.writer.frames, [])
 
@@ -267,7 +305,12 @@ class ChatSessionTests(unittest.IsolatedAsyncioTestCase):
             await self.submit()
         self.assertEqual((self.b.chat_snapshot(), self.b.events), before)
         self.assertFalse(before[0]['active'])
-        self.assertTrue(before[0]['messages'][0]['prior_session'])
+        self.assertEqual(before[0]['messages'], [])
+        self.assertTrue(self.b.chat_state.request('chat-1')['prior_session'])
+        self.assertNotIn('hello', repr(self.b.events[-1]))
+        self.b.epoch += 1
+        self.assertEqual(self.b.chat_snapshot()['epoch'], self.b.epoch)
+        self.assertEqual(self.b.chat_snapshot()['messages'], [])
         self.b.reset_chat_entry()
         self.assertEqual(self.b.chat_snapshot()['request_count'], 0)
         self.assertEqual(len(self.b.client.writer.frames), 1)  # no replay
@@ -354,7 +397,7 @@ class ChatSessionTests(unittest.IsolatedAsyncioTestCase):
                          ['sent_unconfirmed', 'rejected', 'received'])
 
     def test_reset_rejects_missing_context(self):
-        for field, value in (('epoch', True), ('entry_generation', -1),
+        for field, value in (('epoch', True), ('entry_generation', -1), ('entry_generation', 2**53),
                              ('client', None), ('world', None)):
             with self.subTest(field=field), patch.object(self.b, field, value):
                 with self.assertRaises(ValueError):

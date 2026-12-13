@@ -1,0 +1,218 @@
+"""Opt-in, operator-driven 1707 browser sessions. Importing does not connect.
+
+Use one Room per run and one seat per authorized account. A seat starts its
+own local gateway on existing forwards. Only the player can initiate login,
+select a character or issue a command. Evidence stays under ignored var/.
+"""
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import signal
+import subprocess
+import sys
+import time
+from urllib.request import ProxyHandler, build_opener
+
+ROOT = Path(__file__).resolve().parents[2]
+LOCAL = build_opener(ProxyHandler({}))
+
+MEASURE = """(() => {
+ let last=performance.now(), start=last, times=[];
+ const stamp=()=>performance.timeOrigin+performance.now();
+ const report=data=>window.recordSample({stamp:stamp(),...data});
+ function sample(t){
+  if(t>last)times.push(t-last);
+  last=t;
+  if(t-start>=10000){
+   times.sort((a,b)=>a-b);
+   const v=window.worldPreview, c=v?.live;
+   report({frames:times.length,p50:times[times.length>>1],p95:times[Math.floor(times.length*.95)],
+    max:times.at(-1),elapsed:t-start,dom:document.getElementsByTagName('*').length,
+    heap:performance.memory?.usedJSHeapSize,queue:c?.pending?.size,updates:v?.sim?.updates?.length,
+    map:v?.liveWorld?.map,epoch:c?.epoch,entry:c?.entryGeneration,ready:!!c?.ready,
+    visible:!document.hidden,stream:c?.source?.readyState});
+   start=t;times=[];
+  }
+  requestAnimationFrame(sample);
+ }
+ requestAnimationFrame(sample);
+ for(const type of ['pointerdown','keydown','drop','change'])
+  document.addEventListener(type,e=>{
+   if(e.isTrusted&&!e.repeat&&!e.isComposing)report({input:type,tag:e.target.tagName});
+  },true);
+})()"""
+
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
+def offline(state):
+    return (state['mode']=='standalone' and state['phase']=='offline'
+            and not any(state[k] for k in ('pending','world','connected','ready'))
+            and state['transport']['zone_connections']==0)
+
+
+def listener(port):
+    result = subprocess.run(['lsof','-nP','-t',f'-iTCP:{port}','-sTCP:LISTEN'],
+                            capture_output=True, text=True, check=False)
+    require(result.returncode in (0,1) and not result.stderr, 'Could not check port')
+    return set(map(int,result.stdout.split()))
+
+
+class Room:
+    def __init__(self, browser, run):
+        require(re.fullmatch('[a-z0-9-]+',run), 'Invalid run label')
+        self.out = ROOT/'var'/('multi-'+run)
+        self.out.mkdir(mode=0o700,exist_ok=False)
+        self.browser = browser
+        self.seats = {}
+
+    def start(self, label, port, config, runtime, *, fresh=False):
+        require(label in ('A','B','C') and label not in self.seats, 'Seat occupied')
+        require(18803<=port<=18899 and not listener(port), 'Port unavailable')
+        config, runtime = Path(config).resolve(strict=True), Path(runtime).resolve(strict=True)
+        require(config.is_file() and not config.stat().st_mode & 0o077, 'Private config required')
+        log = runtime/'standalone-events.ndjson'
+        if fresh:
+            require(all(p.name=='.gateway.lock' for p in runtime.iterdir()), 'Existing runtime')
+        else:
+            last = json.loads(subprocess.check_output(['tail','-n','1',str(log)]))
+            require(last.get('type')=='phase' and last.get('phase')=='offline', 'Review previous session')
+        seat = Seat(self,label,port)
+        env = dict(os.environ,LRMM_HTTP_PORT=str(port),LRMM_CONFIG=str(config),LRMM_RUNTIME=str(runtime))
+        with (self.out/(label+'.log')).open('xb') as output:
+            seat.process = subprocess.Popen([sys.executable,'-B','gateway/standalone.py'],
+                cwd=ROOT,env=env,stdout=output,stderr=subprocess.STDOUT,umask=0o077)
+        self.seats[label] = seat
+        try:
+            for _ in range(100):
+                require(seat.process.poll() is None,'Gateway failed to start or lease refused')
+                if listener(port)=={seat.process.pid}:
+                    break
+                time.sleep(.1)
+            state = seat.state()
+            require(offline(state),'Review gateway state')
+            hashes = {}
+            for path in (ROOT/'web').iterdir():
+                if path.suffix in ('.html','.css','.js'):
+                    content = path.read_bytes()
+                    require(content==seat.fetch(path.name),'Unexpected web source')
+                    hashes[path.name] = sha256(content).hexdigest()
+            seat.record('start',epoch=state['epoch'],pid=seat.process.pid,web=hashes,
+                        gateway={p.name:sha256(p.read_bytes()).hexdigest() for p in (ROOT/'gateway').glob('*.py')},
+                        browser=self.browser.version)
+            seat.open()
+        except BaseException:
+            # The initial page cannot initiate login. Never stop another PID.
+            if seat.context:
+                seat.context.close()
+            seat.stop_process()
+            del self.seats[label]
+            raise
+        return seat
+
+
+class Seat:
+    def __init__(self,room,label,port):
+        self.room,self.label,self.port = room,label,port
+        self.origin = f'http://127.0.0.1:{port}/'
+        self.context = None
+        self.probes = {}
+        self.stream_count = 0
+
+    def observe(self, label, phrase):
+        """Check test-only canaries without persisting private text or payloads."""
+        require(re.fullmatch('[a-z0-9-]+',label) and label not in self.probes and phrase, 'Invalid probe')
+        self.probes[label] = [phrase,self.stream_count,0]
+
+    def check(self, label):
+        phrase, start, matches = self.probes[label]
+        count = self.stream_count-start
+        require(count>0, 'No events in observation window')
+        state = self.state()
+        page_text = self.page.locator('body').inner_text()
+        result = dict(events=count,stream_matches=matches,
+                      snapshot=phrase in json.dumps(state,ensure_ascii=False),visible=phrase in page_text)
+        self.record('probe',tag=label,**result)
+        return result
+
+    def on_stream(self,event):
+        if event['eventName']!='message':
+            return
+        self.stream_count += 1
+        if self.probes:
+            value = json.dumps(json.loads(event['data']),ensure_ascii=False)
+            for probe in self.probes.values():
+                if probe[0] in value:
+                    probe[2] += 1
+
+    def record(self,kind,**values):
+        with (self.room.out/'timeline.ndjson').open('a') as out:
+            print(json.dumps(dict(at=time.time(),mono=time.monotonic(),seat=self.label,
+                                  kind=kind,**values)),file=out)
+
+    def fetch(self,path):
+        with LOCAL.open(self.origin+path,timeout=6) as response:
+            return response.read()
+
+    def state(self):
+        require(self.process.poll() is None and listener(self.port)=={self.process.pid},'Gateway changed')
+        return json.loads(self.fetch('api/state'))
+
+    def open(self):
+        self.context = self.room.browser.new_context(viewport={'width':1440,'height':900},service_workers='block')
+        self.context.route('**/*',lambda r:r.continue_() if r.request.url.startswith(self.origin) else r.abort())
+        self.context.route_web_socket('**/*',lambda ws:ws.close())
+        self.page = page = self.context.new_page()
+        network = self.context.new_cdp_session(page)
+        network.on('Network.eventSourceMessageReceived',self.on_stream)
+        network.send('Network.enable')
+        page.set_default_timeout(4000)
+        page.on('pageerror',lambda e:self.record('pageerror',name=e.name))
+        page.expose_function('recordSample',lambda data:self.record('sample',**data))
+        page.add_init_script(MEASURE)
+        def track(req,kind,**fields):
+            if req.method=='POST' and req.url.startswith(self.origin+'api/'):
+                path = req.url[len(self.origin):].split('?')[0]
+                if re.fullmatch(r'api/[a-z0-9/-]+',path):
+                    self.record(kind,path=path,**fields)
+        page.on('request',lambda r:track(r,'request'))
+        page.on('response',lambda r:track(r.request,'response',status=r.status))
+        page.on('requestfinished',lambda r:track(r,'timing',stamp=r.timing['startTime'],ms=r.timing['responseEnd']))
+        page.goto(self.origin,wait_until='domcontentloaded',timeout=45000)
+        page.locator('#character-login').wait_for(state='visible',timeout=20000)
+
+    def audit(self,tag):
+        require(re.fullmatch('[a-z0-9-]+',tag),'Invalid audit tag')
+        s = self.state()
+        w = s.get('world') or {}
+        # Never persist config, chat, raw packets or the account roster.
+        data = {k:s.get(k) for k in ('epoch','entry_generation','last_event_id','bridge_ms',
+            'phase','pending','packet_counts','latest','growth_operation','storage_operation',
+            'skill_allocation_operation','equipment_operation','pet_operation','quest_action',
+            'creation_operation','inventory_operation','shop_operation')}
+        data['world'] = {k:w.get(k) for k in ('map','player','inventory','pets','skill_points',
+            'skills','quests','combat','drops','pickup_pending','entities','inventory_operation')}
+        data['operations'] = {key:val.get('status') for key,val in s.items()
+                              if key.endswith('_operation') and isinstance(val,dict)}
+        with (self.room.out/(self.label+'-'+tag+'.json')).open('x') as out:
+            json.dump(data,out)
+        self.record('audit',tag=tag,epoch=s['epoch'],entry=s['entry_generation'],map=w.get('map'),
+                    phase=s['phase'],pending=bool(s['pending']),connections=s['transport']['zone_connections'])
+
+    def stop_process(self):
+        if self.process.poll() is None:
+            self.process.send_signal(signal.SIGINT)
+            self.process.wait(timeout=15)
+
+    def release(self):
+        state = self.state()
+        require(offline(state),'Review pending actions and log out in the page first')
+        self.context.close()
+        self.stop_process()
+        self.record('released',epoch=state['epoch'])
+        del self.room.seats[self.label]

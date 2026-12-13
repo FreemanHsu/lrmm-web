@@ -68,6 +68,23 @@ class OrdinaryDispatch(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.b.world['inventory']['pocket']['5']['item'], 6162)
         self.assertIsNone(self.b.world['inventory_operation'])
 
+    async def test_rejected_before_other_hero_wins_then_late_personal_ack(self):
+        await self.pickup()
+        await self.b.on_packet(b'\x86', 100)
+        receipt = copy.deepcopy(self.b.world['inventory_operation'])
+        self.assertEqual(receipt['status'], 'rejected')
+        other = b'\x87' + struct.pack('<HH', (3 << 13) | 21, 0)
+        await self.b.on_packet(other, 101)
+        self.assertEqual(self.b.world['inventory_operation'], receipt)
+        self.assertFalse(self.h.aborted)
+        self.assertNotIn('0', self.b.world['drops'])
+        self.assertEqual(self.b.world['inventory']['pocket'], {})
+        self.assertEqual((await self.pickup())['status'], 'rejected')
+        self.assertEqual(len(self.h.sent), 1)
+        await self.b.on_packet(self.ack, 102)
+        self.assertTrue(self.h.aborted)
+        self.assertTrue(self.b.world['inventory_operation']['recovery_required'])
+
     async def test_terminal_late_contradiction_preserves_status_and_history(self):
         await self.complete()
         await self.b.on_packet(b'\x86', 102)

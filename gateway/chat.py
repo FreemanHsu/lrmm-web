@@ -1,10 +1,12 @@
 """Bounded 1707 directed whisper codec and session-local message journal.
 
-No transport or delivery ACK exists here. See T682 for native byte limits and
-the deliberately narrower ASCII sending policy (Windows ACP is unverified).
+No transport or delivery ACK exists here. T682 established byte limits and
+forwarding, not the original Windows ACP. Outgoing Chinese text uses only a
+round-tripping one/two-byte GB18030 subset shared with GBK.
 """
 from collections import deque
 from copy import deepcopy
+import re
 
 NAME_BYTES = 12
 TEXT_BYTES = 127
@@ -12,21 +14,31 @@ MAX_MESSAGES = 128
 MAX_REQUESTS = 256
 
 
-def _outgoing(value, limit, field):
-    if type(value) is not str or not value or len(value) > limit:
-        raise ValueError(f'Invalid {field} length')
-    if any(not 0x20 <= ord(c) <= 0x7e for c in value) or not value.strip():
-        raise ValueError(f'{field} requires printable ASCII for this release')
-    return value.encode('ascii')
+# Keep this repertoire in sync with web/chat-ui.js. Explicitly exclude
+# controls, replacement characters, surrogates and four-byte extensions.
+_TEXT = re.compile(r'[\x20-\x7e\u4e00-\u9fa5\uff01-\uff5e\u3000〇、。…—·“”‘’《》〈〉「」『』【】￥]+')
+
+
+def _outgoing_text(value):
+    if (type(value) is not str or len(value) > TEXT_BYTES
+            or not _TEXT.fullmatch(value) or not value.strip()):
+        raise ValueError('Invalid whisper text')
+    try:
+        wire = value.encode('gb18030', errors='strict')
+        valid = len(wire) <= TEXT_BYTES and wire.decode('gb18030', errors='strict') == value
+    except UnicodeError:
+        valid = False
+    if not valid:
+        raise ValueError('Invalid whisper text encoding or byte length')
+    return wire
 
 
 def whisper_request(recipient, text):
     """7E, recipient NUL, text NUL; no command/broadcast interpretation."""
-    name = _outgoing(recipient, NAME_BYTES, 'recipient')
-    if ' ' in recipient:
-        raise ValueError('Recipient cannot contain spaces')
-    message = _outgoing(text, TEXT_BYTES, 'text')
-    return whisper_request_bytes(name, message)
+    if (type(recipient) is not str or not 1 <= len(recipient) <= NAME_BYTES
+            or any(not 0x21 <= ord(c) <= 0x7e for c in recipient)):
+        raise ValueError('Invalid whisper recipient')
+    return whisper_request_bytes(recipient.encode('ascii'), _outgoing_text(text))
 
 
 def whisper_request_bytes(recipient, text):

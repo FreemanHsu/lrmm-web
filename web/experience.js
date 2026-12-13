@@ -344,7 +344,11 @@
   watch(id,text=>{if(game)message(text,id)});
  }
  watch('combat-log',text=>{if(game)message(text.split('\n').at(-1),'damage')});
- watch('chat-messages',()=>{if(game)message($('chat-messages').lastElementChild?.textContent,'whisper')});
+ watch('chat-messages',()=>{
+  const latest=$('chat-messages').lastElementChild;
+  if(!latest)for(const row of log.querySelectorAll('li.whisper'))row.remove();
+  else if(game)message(latest.textContent,'whisper');
+ });
  const target=$('field-target'),stop=$('battle-stop'),reselect=$('field-reselect');
  const recovery=$('field-recovery'),drop=$('field-drop'),position=$('field-position');
  function recoveryControl(button,id,context){
@@ -393,7 +397,10 @@
  recoveryObserver.observe($('battle-panel'),{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','hidden']});
  for(const panel of ['bag-panel','skills-panel'])recoveryObserver.observe($(panel),{attributes:true,attributeFilter:['hidden']});
  const draft=$('field-draft'),text=$('chat-text');
- const mirror=()=>{draft.value=text.value;draft.disabled=text.disabled};
+ const mirror=()=>{
+  if(draft.value!==text.value)draft.value=text.value;
+  if(draft.disabled!==text.disabled)draft.disabled=text.disabled;
+ };
  new MutationObserver(mirror).observe(text,{attributes:true,attributeFilter:['disabled']});
  text.addEventListener('input',mirror);$('chat-clear').addEventListener('click',mirror);
  draft.addEventListener('input',()=>{text.value=draft.value;text.dispatchEvent(new Event('input'))});
@@ -406,7 +413,7 @@
   e.preventDefault();draft.focus({preventScroll:true});
  });
  draft.onkeydown=e=>{
-  e.stopPropagation();if(e.isComposing||e.keyCode===229||e.repeat)return;
+  e.stopPropagation();if(e.isComposing||e.keyCode===229||e.repeat||window.chatUI?.composing)return;
   if(e.key==='Enter')chat();
   if(e.key==='Escape')$('world').focus({preventScroll:true});
  };
