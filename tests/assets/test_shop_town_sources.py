@@ -1,4 +1,4 @@
-"""Recheck the two towns against the player's offline 1707 static files."""
+"""Recheck the town supplies against the player's offline 1707 static files."""
 import _paths
 import re
 import struct
@@ -8,6 +8,7 @@ from research_basic_shop import static_member
 from research_ordinary_consumables import matching_rows
 from research_quest_entry import DATA, IMAGE, TABLE, RawExt, crypt, digest, member, row
 from shop_towns import TOWNS, town_purchase_profile
+from stat_item_session import capabilities
 
 
 class TownSources(unittest.TestCase):
@@ -44,6 +45,18 @@ class TownSources(unittest.TestCase):
                     self.assertIn('开启仓库', lines[-1])
                 if kind == 4:
                     self.assertIn('恢复宠物@合成@确认合成技巧', lines[-1])
+
+    def test_growth_supplies_and_non_sale_targets(self):
+        sale = [(n, item, kind, ratio) for mark, n, kind, item, ratio in struct.iter_unpack('<BHBIH', self.sale)
+                if mark == 255]
+        potions = {p['item'] for p in capabilities()['profiles']}
+        for n, expected in ((58, (299, 4366, 4367, 4368, 4374, 4375, 4376)),
+                            (60, (4366, 4367, 4368, 4370, 4374, 4375, 4376, 4377, 4378)),
+                            (90, (3704, 3705, 4368, 4370, 4376, 4379, 4381, 8617, 8618, 8620))):
+            self.assertEqual({item for merchant, item, k, r in sale if merchant == n
+                              and (k, r) == (2, 50) and item in potions}, set(expected))
+        self.assertTrue({4410, 4411, 4419, 4420, 4421, 4422, 4423, 4435, 4436, 5914, 5925}
+                        .isdisjoint(item for _, item, _, _ in sale))
 
     def test_catalog_and_generation(self):
         self.assertEqual(digest(self.sale), '21829745513dab0aa02983073a61915701920f33cd9efac39180817374d5b9bc')

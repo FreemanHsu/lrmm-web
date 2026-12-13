@@ -1,9 +1,10 @@
-"""Two new towns, real handlers and synthetic in-memory transport only."""
+"""Town supply merchants, real handlers and synthetic in-memory transport only."""
 import _paths
 import struct
 import unittest
 
 from shop_session import shop_capabilities
+from shop_purchase_profile import ordinary_purchase_profiles
 from shop_towns import TOWNS, town_purchase_profile
 import test_shop_purchase_session as purchase
 import test_shop_sale_session as sale
@@ -51,6 +52,17 @@ class TownPurchases(unittest.IsolatedAsyncioTestCase):
         await self.catalog(55, 6050)
         self.assertEqual(self.b.shop_session.catalog['items'][0]['resource'], 6050)
 
+    async def test_057_level_12_weapon(self):
+        self.b.world['player'].update(type=3, level=12)
+        await self.confirm(33, 211)
+        self.assertEqual(self.b.world['inventory']['pocket']['0']['item'], 211)
+
+    async def test_059_level_22_weapon(self):
+        await self.confirm(11, 212)
+
+    async def test_063_armor(self):
+        await self.confirm(31, 233)
+
     async def test_060_armor_first_slot(self):
         await self.confirm(30, 6035)
 
@@ -92,12 +104,15 @@ class TownPurchases(unittest.IsolatedAsyncioTestCase):
 
     def test_npc_bound_profiles_and_wear_levels(self):
         caps = shop_capabilities()
-        self.assertEqual(set(TOWNS), {12, 14, 30, 34, 53, 55, 59, 61})
+        self.assertEqual(set(TOWNS), {12, 14, 30, 34, 53, 55, 59, 61, 11, 13, 29, 31, 33, 52, 54})
         gear = set()
         for resource, (map_id, name, _, items) in TOWNS.items():
             cap = caps[str(resource)]
             self.assertEqual((cap['map'], cap['name'], cap['sell']), (map_id, name, True))
-            self.assertEqual(set(cap['purchase_profiles']), set(map(str, items)))
+            expected = set(map(str, items))
+            if resource == 33:
+                expected.update(ordinary_purchase_profiles())
+            self.assertEqual(set(cap['purchase_profiles']), expected)
             for item in items:
                 p = town_purchase_profile(resource, item)
                 if resource not in (59, 61):
@@ -105,8 +120,14 @@ class TownPurchases(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(p['max_count'], 1)
                     self.assertEqual(cap['purchase_profiles'][str(item)]['wear_level'],
                                      p['configuration']['require_level'])
-                    self.assertNotIn(str(item), caps['90']['purchase_profiles'])
-        self.assertEqual(len(gear), 66)
+                    if item != 201:
+                        self.assertNotIn(str(item), caps['90']['purchase_profiles'])
+        self.assertEqual(len(gear), 137)
+        self.assertEqual([caps['33']['purchase_profiles'][str(i)]['wear_level'] for i in range(209, 213)], [0, 5, 12, 22])
+        self.assertNotIn('211', caps['13']['purchase_profiles'])
+        for merchant in (33, 11, 13):
+            self.assertIsNone(town_purchase_profile(merchant, 5914))
+            self.assertIsNone(town_purchase_profile(merchant, 5925))
         self.assertEqual(caps['12']['purchase_profiles']['196']['wear_level'], 62)
         self.assertEqual(caps['14']['purchase_profiles']['6053']['wear_level'], 112)
         for merchant, item in ((14, 6251), (12, 6035), (59, 4380), (61, 4366), (55, 4376), (34, 6035.0)):

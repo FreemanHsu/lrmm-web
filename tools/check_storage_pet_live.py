@@ -31,6 +31,10 @@ PINNED={PRIOR:'5509502f702ebd2150b24dc6991789ead4a5d30820e2c19829971a97a6ef6bcd'
  FAILED:'74ee62586f4001f284a82229076b29e64365af192da759ee56972349b0d03d5c'}
 USED_IDS={'4aa8ab78-7882-40a7-a09c-1713c429c241','5cbc2aef-8682-46ce-8eac-2e8b29c8d332'}
 CAPABILITIES={k:dict(v,pet_transfer=True,pet_ids=[208,278,327,341]) for k,v in gold.CAPABILITIES.items()}
+# Historical snapshots have two keepers. Accept the complete four-town
+# projection as a second exact version, without changing the NPC84 target.
+FRONTIER_CAPABILITIES={**CAPABILITIES, '86':dict(CAPABILITIES['84'],map='060'),
+                       '88':dict(CAPABILITIES['84'],map='067')}
 STATIC=gold.STATIC
 OTHER_KEYS=gold.RECEIPT_KEYS
 RECEIPT_KEYS=(*OTHER_KEYS,'storage_pet_operation','storage_pet_operations')
@@ -161,7 +165,7 @@ def stable(before,after,*,pet=False,historical=False):
 
 
 def npc_target(state,near=False):
-    require(state.get('storage_capabilities')==CAPABILITIES,'Exact ordinary pet capability required')
+    require(state.get('storage_capabilities') in (CAPABILITIES,FRONTIER_CAPABILITIES),'Exact ordinary pet capability required')
     s=copy(state);s['storage_capabilities']=gold.CAPABILITIES
     return gold.npc_target(s,near)
 

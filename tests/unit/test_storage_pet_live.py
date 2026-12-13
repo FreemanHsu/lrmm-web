@@ -73,6 +73,18 @@ def set_raw(row,raw):
 
 
 class PetDriverTests(unittest.TestCase):
+    def test_town_capabilities_are_versioned_but_target_stays_057(self):
+        s=online();original=d.npc_target(s, True)
+        s['storage_capabilities']=d.copy(d.FRONTIER_CAPABILITIES)
+        self.assertEqual(d.npc_target(s, True), original)
+        for change in (lambda caps:caps.pop('88'),
+                       lambda caps:caps['86'].update(map='057'),
+                       lambda caps:caps['88']['pet_ids'].append(29),
+                       lambda caps:caps.update({'87':caps['84']})):
+            s['storage_capabilities']=d.copy(d.FRONTIER_CAPABILITIES)
+            change(s['storage_capabilities'])
+            with self.assertRaises(d.helper.HarnessFailure):d.npc_target(s, True)
+
     def test_bounded_full_roundtrip_exact_raw_and_all_asset_protection(self):
         s=online();n=d.npc_target(s,True);initial=d.public(s,EP);b=budget()
         for direction in ('deposit','withdraw'):

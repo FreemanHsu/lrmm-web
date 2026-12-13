@@ -53,6 +53,41 @@ function zeroFixture(){
 const rejected=()=>Object.assign(Error('范围不足'),{serverRejected:true});
 let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS '+name)}
 (async()=>{
+ await check('potion hints require unique live capability, count actual stacks and never consume',async()=>{
+  const f=ordinaryFixture(),p={item:3704,target:3,quantity:1,stat:'hp',stat_index:10,amount:65535};
+  const label=()=>f.node('items').children[0].children[0].textContent;
+  f.ui.world.consumable_capabilities={profiles:[p]};
+  f.ui.world.inventory.pocket[3]={...f.ui.world.inventory.pocket[2],slot:3,count:2};
+  f.ui.paint();assert.match(label(),/每份最多恢复 65535 HP · 背包 5/);
+  f.ui.world.consumable_capabilities.profiles.push(p);f.ui.paint();assert.doesNotMatch(label(),/恢复/);
+  f.ui.world.consumable_capabilities.profiles=[{...p,target:1}];f.ui.paint();assert.doesNotMatch(label(),/恢复/);
+  assert.equal(f.calls.length,0);
+ });
+ await check('supply filter uses equipment rules and keeps duplicate service slots and fresh quotes',async()=>{
+  const f=fixture(),w=world();w.entities['5:7']=npc(33);w.player.level=12;w.player.type=3;
+  const profiles={},wear={};
+  for(const [item,level] of [[189,0],[209,0],[211,12],[212,22],[213,32]]){
+   profiles[item]={profile_id:'ordinary-'+item+'-v1',item,max_count:1,generation:'ordinary-zero-v1',wear_level:level};
+   if(item!==213)wear[item]={item,ordinary:true,can_equip_type:item!==189,required_level:level};
+  }
+  const caps={33:{open:true,map:'057',name:'武器装备商人',purchase_profiles:profiles}};
+  const rows=[189,212,209,211,213,211].map((resource,slot)=>({slot,resource,kind:2,base_price:5000+slot}));
+  const d={...catalog('starter',rows),resource:33,tax_ratio:100};
+  f.ui.sync({world:w,shop_capabilities:caps,equipment_capabilities:{items:wear},shop_session:{...empty(),catalog:d}});f.select();
+  const label=i=>f.node('items').children[i].children[0].textContent;
+  const choose=i=>f.node('items').children[i].children[1].onclick();
+  assert.match(label(0),/职业不符/);assert.match(label(1),/等级不足/);assert.match(label(2),/无等级要求/);
+  assert.match(label(4),/暂不支持穿戴/);const stale=f.node('items').children[0].children[1];
+  choose(1);assert(f.ui.choice);f.node('meta').children[1].onclick();assert.equal(f.ui.choice,null);
+  stale.onclick();assert.equal(f.ui.choice,null);assert.equal(f.calls.length,0);
+  assert.equal(f.node('items').children.length,3);assert.match(label(2),/货位 6/);
+  choose(2);assert.match(f.node('confirmation-detail').textContent,/Lv12/);
+  assert.doesNotMatch(f.node('confirmation-detail').textContent,/暂不支持穿戴/);
+  const request=f.ui.confirmBuy(),call=f.calls[0];assert.equal(call.path,'/api/shop/buy');
+  assert.equal(call.body.slot,5);assert.equal(call.body.expected_resource,33);
+  assert.equal(call.body.expected.resource,211);assert.equal(call.body.expected.total,5005);
+  call.resolve({status:'pending'});await request;assert.equal(f.calls.length,1);
+ });
  await check('town gear wear level and merchant switch invalidate purchase choice',async()=>{
   const f=fixture(),w=world();w.map='060';w.entities['5:7']=npc(30);w.entities['5:8']={...npc(12),id:8,key:'5:8'};
   const caps={30:{open:true,map:'060',name:'防具商人',purchase_profiles:{6035:{profile_id:'ordinary-6035-v1',item:6035,max_count:1,generation:'ordinary-zero-v1',wear_level:90}}},12:{open:true,map:'060',name:'武器商人'}};
