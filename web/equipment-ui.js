@@ -248,6 +248,8 @@ class EquipmentUI {
   if(profile){
    lines.push(`需要 ${profile.required_level} 级 · 角色类型${profile.can_equip_type?'符合':'不符'} · 槽 ${profile.allowed_slots.join('、')}`);
    lines.push(this.inspect(worn?'unequip':'equip',item).reason||(!this.stationary()?positionHint:worn?'拖至背包空格脱下，放入首个空格':'双击穿上'));
+  }else if(!worn&&root.petEquipmentUI?.world===this.world&&root.petEquipmentUI?.profile?.(item.item)){
+   lines.push(root.petEquipmentUI.sourceReason(item)||'宠物装备 · 选中后点击预览，再选择口袋宠物');
   }
   if(item.option||item.option_level)lines.push(`附加 ${item.option} · 等级 ${item.option_level}`);
   if(item.synergy||item.synergy_level)lines.push(`协同 ${item.synergy} · 等级 ${item.synergy_level}`);
@@ -260,7 +262,7 @@ class EquipmentUI {
   if(!this.world||game?.world!==this.world||game.inventoryDestination!=null||!integer(s,79))return null;
   const item=this.world.inventory?.pocket?.[s];
   if(item?.slot!==s||!equal(selection.expected,item))return null;
-  const owner=this.profile(item)?this:item.item===3709?root.petEquipmentUI:null;
+  const owner=this.profile(item)?this:root.petEquipmentUI?.profile?.(item.item)?root.petEquipmentUI:null;
   if(!owner||owner.world!==this.world)return null;
   return {owner,item};
  }
@@ -470,7 +472,7 @@ class EquipmentUI {
   if(this.bagPreview){
    const pick=this.selected();
    this.bagPreview.hidden=!pick;
-   this.bagPreview.disabled=!pick||!!pick.owner.gate();
+   this.bagPreview.disabled=!pick||!!pick.owner.gate()||pick.owner!==this&&!!pick.owner.sourceReason(pick.item);
    this.bagPreview.expected=pick?copy(pick.item):null;
    if(pick)this.bagPreview.textContent=`预览「${this.name(pick.item.item)}」`;
   }

@@ -368,7 +368,7 @@ class GameplayUI {
   if(e.type==='entity_removed'){
    if(e.key===this.incoming?.key)this.incoming=null;
    if(e.key===this.selected){this.generation++;this.selected=null}
-   if(e.key===w.combat.target){this.targetReplaced=false;this.activeIdentity=null;w.combat.target=null;this.fighting.clear();this.observedActors?.clear();this.note('战斗目标已离开视野，攻击结束；请选择当前目标。')}
+   if(e.key===w.combat.target){this.targetReplaced=false;this.activeIdentity=null;w.combat.target=null;this.fighting.clear();this.observedActors?.clear();this.note('目标已离开视野，仍可能收到战斗结果。请核对队伍后重新选择。')}
   }
   if(e.type==='entity'&&e.entity.key===w.combat.target&&e.entity.status===1){this.targetReplaced=false;this.activeIdentity=null;w.combat.target=null;this.fighting.clear();this.observedActors?.clear();this.note(`${this.name(e.entity.resource)}已死亡，攻击结束。`)}
   if(e.type==='entity_state'){
@@ -390,7 +390,7 @@ class GameplayUI {
   if(!this.fighting?.has(3))this.ownerHitDue=null;
   this.paint();
  }
- actorName(key){const [kind,id]=key.split(':').map(Number);if(id===this.world?.player.entity_id&&kind<=3)return kind===3?'角色':`宠物 ${kind+1}`;const e=this.world?.entities[key];return e?this.name(e.resource):key}
+ actorName(key){const [kind,id]=key.split(':').map(Number);if(id===this.world?.player.entity_id&&kind<=3)return kind===3?'角色':`宠物 ${kind+1}`;const e=this.world?.entities[key];return e?this.name(e.resource):kind===4?'视野外的怪物':key}
  async stopAttack(switching=false){
   if(!switching&&window.combatApproachUI?.cancel?.()&&!this.world?.combat?.target&&!this.fighting.size&&!this.attackFlight){
    this.note('已取消追击。当前移动段仍由服务器处理。');this.paint();return false;
@@ -826,6 +826,18 @@ class GameplayUI {
   title.textContent=[this.petLabel(pet),'Lv.'+(pet.level??'?'),window.PetUI?.vitals?.(pet)||'属性待同步'].join(' · ');
   node.append(title);
   const growth=document.createElement('p');growth.textContent=`累计经验：${pet.experience??'待同步'} · 本级基线：${pet.base_experience??'待同步'} · 下级阈值：${pet.next_experience??'待同步'}`;node.append(growth);
+  const items=pet.equipment_items,times=pet.equipment_durations;
+  if(Array.isArray(items)&&items.length===3&&Array.isArray(times)&&times.length===3){
+   const worn=[];
+   for(let slot=0;slot<3;slot++){
+    const item=items[slot],time=times[slot];
+    if(item===0&&time===0)continue;
+    const name=Number.isInteger(item)&&item>0&&item<=65535?this.itemName({item}):'物品待同步';
+    const duration=Number.isInteger(time)&&time>0&&time<=4294967295?time:'待同步';
+    worn.push(`装备槽 ${slot} · ${name} · 时长记录 ${duration}`);
+   }
+   if(worn.length){const gear=document.createElement('p');gear.textContent=worn.join(' / ');node.append(gear)}
+  }
   const selection=this.coreIcons?.select(pet.resource,pet.variant,'portrait',pet.record91??0),canvas=document.createElement('canvas');
   const result=selection&&this.coreIcons.render(selection,canvas);
   if(result?.ok){canvas.className='core-portrait';canvas.setAttribute('aria-label',this.name(pet.resource)+'肖像');node.append(canvas);this.petIconNodes.push({selection,canvas})}

@@ -18,7 +18,9 @@ const labels={pending:'等待返还、两次属性同步与装备移除；已发
 function validItem(i,maxSlot=79){return exact(i,itemKeys)&&uint(i.slot,maxSlot)&&uint(i.item,65535)&&uint(i.count,65535)&&uint(i.duration,4294967295)&&['option','option_level','synergy','synergy_level'].every(k=>uint(i[k],255))}
 function validInventory(inv){return exact(inv,['pocket','equipment'])&&['pocket','equipment'].every(g=>obj(inv[g])&&Object.entries(inv[g]).every(([k,v])=>validItem(v,g==='pocket'?79:14)&&k===String(v.slot)))}
 function firstBag(inv){if(!validInventory(inv))return -1;for(let i=0;i<80;i++)if(!Object.hasOwn(inv.pocket,String(i)))return i;return -1}
-function validProfile(p){return exact(p,profileKeys)&&p.item===3709&&typeof p.profile_id==='string'&&p.profile_id.trim().length>0&&p.source_count===1&&p.duration_type===1}
+const gogglesProfile='t1802-f7e6f5d68461127d2c080924bbf0e4a6429b26937f1c945bf181d28d00c27781';
+const profileMatches=(item,key)=>item===3306?key===gogglesProfile:item===3709&&typeof key==='string'&&!!key.trim()&&key!==gogglesProfile;
+function validProfile(p){return exact(p,profileKeys)&&profileMatches(p.item,p.profile_id)&&p.source_count===1&&p.duration_type===1}
 function validOrigin(p){
  const o=p?.origin;
  if(!obj(o)||!uint(o.storage,1)||!uint(o.slot,o.storage===0?2:19)||typeof o.record_hex!=='string'||!/^[0-9a-f]{240}$/.test(o.record_hex)||typeof o.raw_hash!=='string'||!/^[0-9a-f]{64}$/.test(o.raw_hash))return false;
@@ -31,8 +33,10 @@ function validPet(p){
  return obj(p)&&uint(p.budget,255)&&uint(p.sex,255)&&uint(p.record91,255)&&typeof p.provenance==='string'&&p.provenance.length>0&&['experience','base_experience','next_experience'].every(k=>typeof p[k]==='string'&&/^(?:0|[1-9][0-9]*)$/.test(p[k])&&p[k].length<=20&&BigInt(p[k])<=18446744073709551615n)&&p.storage===1&&uint(p.slot,19)&&pos(p.generation)&&uint(p.projection_revision)&&p.stats_current===true&&p.variant===0&&uint(p.resource,65535)&&p.resource>0&&typeof p.name==='string'&&uint(p.level,65535)&&uint(p.equipment_slots,3)&&array(p.equipment_items,3,65535)&&array(p.equipment_durations,3,4294967295)&&array(p.stats,14,65535)&&p.hp===p.stats[10]&&p.max_hp===p.stats[12]&&p.hp>0&&p.hp<=p.max_hp&&p.stats[11]<=p.stats[13]&&uint(p.synergy,255)&&validOrigin(p);
 }
 function sourceShape(p,slot){
- if(!validPet(p)||!uint(slot,2)||slot>=p.equipment_slots||p.equipment_items[slot]!==3709||!p.equipment_durations[slot])return false;
- return p.equipment_items.every((item,i)=>(item===0)===(p.equipment_durations[i]===0)&&(i>=p.equipment_slots?item===0:item===0||item===3709));
+ if(!validPet(p)||!uint(slot,2)||slot>=p.equipment_slots||!p.equipment_durations[slot])return false;
+ const selected=p.equipment_items[slot];
+ if(selected===3306)return p.equipment_durations[slot]<=54000&&p.equipment_items.every((item,i)=>i===slot||(item===0&&p.equipment_durations[i]===0));
+ return selected===3709&&p.equipment_items.every((item,i)=>(item===0)===(p.equipment_durations[i]===0)&&(i>=p.equipment_slots?item===0:item===0||item===3709));
 }
 function fixedEqual(a,b){return fixedKeys.every(k=>equal(a[k],b[k]))}
 function advance(old,next){return !old||(fixedEqual(old,next)&&(old.status==='pending'?observationKeys.every(k=>old.observations[k]===null||equal(old.observations[k],next.observations[k])):equal(old,next)))}
@@ -60,25 +64,26 @@ class PetUnequipUI{
   if((!ignoreOwn&&this.busy)||other||this.v.live.pending?.size)return '请等待当前操作完成或同步未确认结果。';
   return '';
  }
- profile(){const p=this.profiles?.['3709'];return validProfile(p)?p:null}
+ profile(item){const p=this.profiles?.[item];return validProfile(p)&&p.item===item?p:null}
  sourceReason(p,slot){
   if(p?.hp===0)return '宠物已死亡，请先复活';
   if(!validPet(p))return '等待完整的口袋宠物状态';
-  if(!this.profile())return '当前未开放脱下';
   if(slot>=p.equipment_slots)return '装备槽尚未开放';
   if(p.equipment_items[slot]===0&&p.equipment_durations[slot]===0)return '装备槽为空';
   if(p.equipment_items.some((item,i)=>(item===0)!==(p.equipment_durations[i]===0)))return '装备与实际时长不一致';
   if(p.equipment_items.some((item,i)=>i>=p.equipment_slots&&item!==0))return '未开放槽存在不一致的装备数据';
-  if(p.equipment_items[slot]!==3709)return '仅支持当前可信3709';
-  if(p.equipment_items.some((item,i)=>i<p.equipment_slots&&item!==0&&item!==3709))return '其它已装物品的依赖配置未知';
+  const item=p.equipment_items[slot];
+  if(!this.profile(item))return '该物品当前未开放脱下';
+  if(item===3306&&p.equipment_durations[slot]>54000)return '精确护镜时长异常，请同步后核对';
+  if(!sourceShape(p,slot))return '该装备组合暂不支持脱下';
   if(firstBag(this.world?.inventory)<0)return '请检查背包并腾出一个空槽';
   return '';
  }
  candidate(source=this.source){
   if(!/^(?:[0-9]|1[0-9]):[0-2]$/.test(source))return null;
   const [slot,equipment_slot]=source.split(':').map(Number),p=this.world?.pets?.[`1:${slot}`];
-  if(this.sourceReason(p,equipment_slot)||p.slot!==slot||!sourceShape(p,equipment_slot))return null;
-  return {pet:p,equipment_slot,expected_bag_slot:firstBag(this.world.inventory),profile:this.profile(),inventory:this.world.inventory,player:this.world.player};
+  if(this.sourceReason(p,equipment_slot)||p.slot!==slot)return null;
+  return {pet:p,equipment_slot,expected_bag_slot:firstBag(this.world.inventory),profile:this.profile(p.equipment_items[equipment_slot]),inventory:this.world.inventory,player:this.world.player};
  }
  choiceValid(c=this.choice){return !!c&&this.current(c)&&equal(c.data,this.candidate(c.source))}
  choose(){
@@ -90,9 +95,10 @@ class PetUnequipUI{
  }
  cancel(){this.choice=null;this.source='';this.note=this.busy?'已隐藏预览；已发送请求不能取消，仍等待服务器结果。':'已取消预览，未发送请求。';this.paint()}
  validOperation(op,epoch=this.v.live.epoch){
-  if(!obj(op)||!exact(op,Object.hasOwn(op,'prior_session')?[...opKeys,'prior_session']:opKeys)||(Object.hasOwn(op,'prior_session')&&op.prior_session!==true)||op.kind!=='pet_equipment_unequip'||!id(op.request_id)||!uint(op.epoch)||op.epoch!==epoch||!pos(op.entry_generation)||!uint(op.pocket_slot,19)||!uint(op.equipment_slot,2)||!uint(op.expected_bag_slot,79)||!pos(op.source_generation)||typeof op.profile_id!=='string'||!op.profile_id.trim()||!sourceShape(op.expected_pet,op.equipment_slot)||op.expected_pet.slot!==op.pocket_slot||op.expected_pet.generation!==op.source_generation||op.item!==3709||op.duration!==op.expected_pet.equipment_durations[op.equipment_slot]||!Object.hasOwn(labels,op.status)||![...flags,'partial_observed'].every(k=>typeof op[k]==='boolean')||op.hidden_source_fields_verified!==false||!exact(op.observations,observationKeys))return false;
+  if(!obj(op)||!exact(op,Object.hasOwn(op,'prior_session')?[...opKeys,'prior_session']:opKeys)||(Object.hasOwn(op,'prior_session')&&op.prior_session!==true)||op.kind!=='pet_equipment_unequip'||!id(op.request_id)||!uint(op.epoch)||op.epoch!==epoch||!pos(op.entry_generation)||!uint(op.pocket_slot,19)||!uint(op.equipment_slot,2)||!uint(op.expected_bag_slot,79)||!pos(op.source_generation)||typeof op.profile_id!=='string'||!op.profile_id.trim()||!sourceShape(op.expected_pet,op.equipment_slot)||op.expected_pet.slot!==op.pocket_slot||op.expected_pet.generation!==op.source_generation||op.item!==op.expected_pet.equipment_items[op.equipment_slot]||!profileMatches(op.item,op.profile_id)||op.duration!==op.expected_pet.equipment_durations[op.equipment_slot]||!Object.hasOwn(labels,op.status)||![...flags,'partial_observed'].every(k=>typeof op[k]==='boolean')||op.hidden_source_fields_verified!==false||!exact(op.observations,observationKeys))return false;
   const o=op.observations,i=o.inventory,b=o.stats_before,m=o.removal,a=o.stats_after,r=o.rejection;
   if(i!==null&&(!exact(i,['sequence','item'])||!uint(i.sequence)||!validItem(i.item)||i.item.slot!==op.expected_bag_slot||i.item.item!==op.item||i.item.count!==1||i.item.duration!==op.duration))return false;
+  if(i&&op.item===3306&&['option','option_level','synergy','synergy_level'].some(k=>i.item[k]!==0))return false;
   for(const stats of [b,a])if(stats!==null&&(!exact(stats,['sequence','stats','synergy'])||!uint(stats.sequence)||!array(stats.stats,14,65535)||!uint(stats.synergy,255)))return false;
   if(m!==null&&(!exact(m,['sequence','storage','slot','equipment_slot','reason'])||!uint(m.sequence)||m.storage!==1||m.slot!==op.pocket_slot||m.equipment_slot!==op.equipment_slot||m.reason!==0))return false;
   if(r!==null&&(!exact(r,['sequence','kind','code'])||!uint(r.sequence)||!uint(r.kind,255)||!uint(r.code,255)))return false;
@@ -117,7 +123,7 @@ class PetUnequipUI{
   const newEntry=this.boundEpoch!==state.epoch||pos(state.entry_generation)&&pos(this.entry)&&state.entry_generation!==this.entry;
   this.serial++;this.boundEpoch=state.epoch;this.boundStream=this.v.live.generation;this.entry=state.entry_generation;this.world=state.world;this.choice=null;this.source='';this.note='';
   const cap=state.pet_unequip_capabilities;
-  this.profiles=exact(cap,['items'])&&obj(cap.items)&&Object.entries(cap.items).every(([key,p])=>key==='3709'&&validProfile(p))?copy(cap.items):{};
+  this.profiles=exact(cap,['items'])&&obj(cap.items)&&Object.entries(cap.items).every(([key,p])=>validProfile(p)&&key===String(p.item))?copy(cap.items):{};
   if(newEntry){this.flight=null;this.request=null;this.unknown=false;this.operation=null;this.history=null;this.focus=null;this.receipts.clear()}
   this.drawnCount=null;
   const rows=state.pet_unequip_operations;
@@ -148,7 +154,7 @@ class PetUnequipUI{
    const d=c.data,body={epoch:c.epoch,entry_generation:c.entry,request_id:rid,pocket_slot:d.pet.slot,equipment_slot:d.equipment_slot,expected_pet:copy(d.pet),expected_bag_slot:d.expected_bag_slot};
    token={...c,request_id:rid};
    const previous=this.operation,previousFocus=this.focus;
-   this.request={kind:'pet_equipment_unequip',...copy(body),source_generation:d.pet.generation,profile_id:d.profile.profile_id,item:3709,duration:d.pet.equipment_durations[d.equipment_slot]};
+   this.request={kind:'pet_equipment_unequip',...copy(body),source_generation:d.pet.generation,profile_id:d.profile.profile_id,item:d.pet.equipment_items[d.equipment_slot],duration:d.pet.equipment_durations[d.equipment_slot]};
    this.flight=token;this.operation=null;this.focus=rid;this.unknown=false;this.choice=null;this.source='';this.note='正在提交一次脱下，等待服务器结果。';this.paint();
    // Rendering/host getters can synchronously change eligibility. No await here.
    if(this.gate(true)||this.flight!==token||this.request?.request_id!==rid||this.operation||this.unknown||!this.current(token)||!this.choiceValid(c)){
@@ -195,7 +201,7 @@ class PetUnequipUI{
     preview.onclick=()=>{
      if(this.slots.gearRows!==signature||this.gate())return;
      const candidate=this.candidate(row.value);
-     if(!candidate||candidate.pet.generation!==row.generation||candidate.pet.equipment_durations[candidate.equipment_slot]!==row.duration)return;
+     if(!candidate||candidate.pet.generation!==row.generation||candidate.profile.item!==row.item||candidate.pet.equipment_durations[candidate.equipment_slot]!==row.duration)return;
      this.$('source').value=row.value;this.choose();this.$('source').focus?.();
     };
     node.replaceChildren(name,detail,preview);
@@ -222,7 +228,7 @@ class PetUnequipUI{
     const label=`${storage?'口袋 '+slot:'出战 '+(slot+1)} · ${String(p.name||'未命名宠物')} · 装备槽 ${equip}`;
     const detail=`${item?this.itemName(item):'物品待同步'} · 实际时长 ${duration??'未知'}`;
     const value=`${slot}:${equip}`;
-    rows.push({label,detail,reason,value,generation:p.generation,duration});
+    rows.push({label,detail,reason,value,generation:p.generation,item,duration});
     if(storage)sources.push(option(value,`${label} · ${detail}${reason?' · '+reason:''}`,!!reason));
    }
   }
@@ -232,7 +238,7 @@ class PetUnequipUI{
   if(!sources.length)sources.push(option('','当前口袋宠物没有已穿装备。',true));
   update(this.$('source'),option('','请选择当前口袋宠物已装物品…'),...sources);this.$('source').value=this.source;this.$('source').disabled=!!gate||sources.every(row=>row.disabled);
   const c=this.choice;
-  const preview=c?`${c.data.pet.name}（口袋 ${c.data.pet.slot}）装备槽 ${c.data.equipment_slot} · ${this.itemName(3709)} · 实际时长 ${c.data.pet.equipment_durations[c.data.equipment_slot]} → 服务器当前首空背包 ${c.data.expected_bag_slot}。返还物品的附加字段以服务器实际结果为准；确认后等待返还、属性更新、装备移除与最终属性同步。`:!rows.length?'当前没有已穿的宠物装备。':'更换装备时，请先确认脱下，等物品返还、装备移除和属性同步后，再单独选择新装备穿上。';
+  const preview=c?`${c.data.pet.name}（口袋 ${c.data.pet.slot}）装备槽 ${c.data.equipment_slot} · ${this.itemName(c.data.profile.item)} · 实际时长 ${c.data.pet.equipment_durations[c.data.equipment_slot]} → 服务器当前首空背包 ${c.data.expected_bag_slot}。返还物品的附加字段以服务器实际结果为准；确认后等待返还、属性更新、装备移除与最终属性同步。`:!rows.length?'当前没有已穿的宠物装备。':'更换装备时，请先确认脱下，等物品返还、装备移除和属性同步后，再单独选择新装备穿上。';
   if(this.$('preview').textContent!==preview)this.$('preview').textContent=preview;
   this.$('confirm').disabled=!!gate||!c;this.$('cancel').disabled=!c&&!this.source;
   const status=[this.operation?this.describe(this.operation):this.request?'已提交，等待本次请求的服务器收据；不会重发。':'',this.note,gate].filter(Boolean).join(' ');

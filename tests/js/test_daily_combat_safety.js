@@ -43,6 +43,19 @@ function waiting(f){const gate=deferred();f.live.post=async(url,data)=>{f.calls.
   const f=fixture(),before=clone(f.world.player);f.event({type:'attack_requested',actor:3,target:'4:1'});f.event({type:'entity_removed',key:'4:1'});
   assert.equal(f.ui.selected,null);assert.equal(f.world.combat.target,null);assert.deepEqual(f.world.player,before);assert.equal(f.ui.log.length,0);assert.equal(f.calls.length,0);
  });
+ await test('out of sight pet hits stay in the log without reselecting the target',async()=>{
+  const f=fixture();
+  f.event({type:'attack_requested',actor:0,target:'4:1'});
+  f.event({type:'entity_removed',key:'4:1'});
+  const note=f.$('battle-status').textContent;
+  assert.match(note,/仍可能收到战斗结果/);
+  assert.doesNotMatch(note,/攻击结束|已死亡/);
+  f.$('monster-list').onchange({target:{value:'4:2'}});
+  f.event({type:'combat',source:'0:22',target:'4:1',damage:37});
+  assert.equal(f.ui.log.at(-1),'宠物 1 → 视野外的怪物：-37');
+  assert.equal(f.ui.selected,'4:2');assert.equal(f.world.combat.target,null);
+  assert.equal(f.world.entities['4:2'].hp,52);assert.equal(f.calls.length,0);
+ });
  await test('unknown HTTP blocks second normal attack and stop until new epoch',async()=>{
   const f=fixture();f.live.post=async(url,data)=>{f.calls.push({url,data:clone(data)});throw Error('unknown result')};
   await f.$('battle-attack').onclick();assert.ok(f.ui.attackUncertain);assert.equal(f.$('battle-attack').disabled,true);assert.equal(f.$('battle-stop').disabled,true);

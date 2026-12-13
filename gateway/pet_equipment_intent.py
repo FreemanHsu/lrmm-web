@@ -1,4 +1,4 @@
-"""One ordinary 3709 pocket-pet equip: actual 85 -> 4E -> BC receipts.
+"""One ordinary pocket-pet equip: actual 85 -> 4E -> BC receipts.
 
 No sender, asset prediction, retry, rollback, effect or persistence claim.
 The session owns full trusted-profile admission, complete entry/owner/context,
@@ -11,7 +11,7 @@ from equipment import equipment_event
 from gameplay import inventory_delta, inventory_entry
 from owner_pet_session import _rows
 from pet_equipment import equip_request, parse_pet_equipment, parse_pocket_pet_stats
-from pet_equipment_profiles import profile
+from pet_equipment_profiles import compatible_slots, ordinary_source, profile
 from pet_revive_intent import _equal, _integer, _request_id, _snapshot
 from pet_revive_scroll import _inventory, _put
 from player_growth import player_growth_notice
@@ -72,18 +72,14 @@ class PetEquipmentIntent:
         _integer(gold, 0xffffffff, 'equipment gold baseline')
         _integer(sequence, _SEQUENCE_CAP, 'equipment receive floor')
         _integer(entry_generation, _SEQUENCE_CAP, 'equipment entry generation')
-        trusted = profile(3709)
+        _inventory(inventory)
+        item = inventory['pocket'].get(str(bag_slot))
+        if item is None or not _equal(item, expected_item) or not ordinary_source(item):
+            raise ValueError('Pet equipment requires a complete ordinary single item')
+        trusted = profile(item['item'])
         if (trusted is None or type(profile_id) is not str
                 or profile_id != trusted['configuration_profile']):
             raise ValueError('Unverified pet equipment profile')
-        _inventory(inventory)
-        item = inventory['pocket'].get(str(bag_slot))
-        if (item is None or not _equal(item, expected_item)
-                or item['item'] != 3709 or item['count'] != 1
-                or item['duration'] == 0
-                or any(item[field] != 0 for field in
-                       ('option', 'option_level', 'synergy', 'synergy_level'))):
-            raise ValueError('Pet equipment requires complete ordinary single 3709')
         initial = _snapshot(lifecycle)
         _integer(initial['epoch'], _SEQUENCE_CAP, 'equipment epoch')
         key = f'1:{pocket_slot}'
@@ -99,6 +95,8 @@ class PetEquipmentIntent:
                 or projection['stats_current'] is not True or view['hp'] <= 0
                 or view['level'] < trusted['require_level'] or opened == 0):
             raise ValueError('Pet equipment requires a living complete pocket pet')
+        if not compatible_slots(item['item'], view['equipment_items'], view['equipment_durations']):
+            raise ValueError('Pet equipment has an unverified slot dependency')
         empty = [slot for slot in range(opened)
                  if view['equipment_items'][slot] == 0
                  and view['equipment_durations'][slot] == 0]

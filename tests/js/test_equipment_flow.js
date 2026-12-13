@@ -44,7 +44,7 @@ function setup(){
   window.gameplay.inventorySelection={source_slot:slot,expected:clone(world.inventory.pocket[slot])};
   hero.paint();return $('inventory-status').next.children.at(-1);
  }
- return {window,$,posts,world,hero,equip,remove,pet,choose,pick};
+ return {window,$,posts,state,world,hero,equip,remove,pet,choose,pick};
 }
 async function heroFlow(){
  const x=setup(),{$,hero,world,posts}=x;
@@ -128,6 +128,116 @@ async function petFlow(){
  assert.match($('pet-equipment-status').textContent,/HP 上限 9 → 10/);
  assert.equal(posts.length,2);
 }
+const goggles={item:3306,profile_id:'t1802-f7e6f5d68461127d2c080924bbf0e4a6429b26937f1c945bf181d28d00c27781',source_count:1,duration_type:1};
+function withGoggles(change=()=>{}){
+ const x=setup(),{pet,state,world,window}=x;
+ window.GAME_CATALOG.items[3306]={name:'精确护镜(1阶)'};
+ world.inventory.pocket[28]={...item(28,3306),duration:54000};
+ Object.assign(pet,{equipment_slots:3,equipment_items:[0,0,0],equipment_durations:[0,0,0]});
+ state.pet_equipment_capabilities.items[3306]={...goggles,required_level:0};
+ state.pet_unequip_capabilities.items[3306]={...goggles};
+ change(x);
+ for(const ui of [x.hero,x.equip,x.remove])ui.sync(state);
+ return x;
+}
+async function gogglesFlow(){
+ const x=withGoggles(),{$,pet,world,equip,remove,posts}=x;
+ x.pick(2).onclick();x.choose('pet-equipment-target','0');
+ assert.equal(equip.choice.data.profile.item,3709);
+ x.pick(28).onclick();
+ assert.equal(equip.choice,null);assert.equal(equip.target,'');
+ assert.match($('pet-equipment-preview').textContent,/精确护镜.*单独穿戴/);
+ x.choose('pet-equipment-target','0');
+ assert.match($('pet-equipment-preview').textContent,/精确护镜.*54000.*小白.*首空装备槽 0/);
+ assert.equal(posts.length,0);
+ const pending=equip.confirm(),call=posts[0];
+ assert.equal(call.path,'/api/pets/equipment/equip');
+ assert.deepEqual(call.body.expected_item,world.inventory.pocket[28]);
+ assert.deepEqual(call.body.expected_pet,pet);
+ assert.ok(remove.gate());assert.ok(x.hero.gate());
+ const stats=[...pet.stats];stats[3]+=7;
+ const op={...call.body,kind:'pet_equipment',source_generation:2,profile_id:goggles.profile_id,status:'confirmed',
+  inventory_observed:true,equipment_observed:true,stats_observed:true,partial_observed:false,
+  observations:{inventory:{sequence:1,source_after:null},equipment:{sequence:2,item:3306,duration:54000},stats:{sequence:3,stats,synergy:0},rejection:null}};
+ const emit=(ui,operation)=>ui.event({epoch:7,type:'pet_equipment_operation',operation});
+ for(const mutate of [o=>o.profile_id='test',o=>o.observations.equipment.item=3709,o=>o.observations.equipment.duration--,
+  o=>o.expected_pet.generation++,o=>o.observations.stats.sequence=2]){
+  const bad=clone(op);mutate(bad);emit(equip,bad);assert.ok(equip.busy);assert.equal(equip.operation,null);
+ }
+ delete world.inventory.pocket[28];
+ Object.assign(pet,{projection_revision:2,stats,equipment_items:[3306,0,0],equipment_durations:[54000,0,0]});
+ call.resolve(op);await pending;remove.paint();
+ assert.equal(equip.operation.status,'confirmed');
+ assert.match($('pet-equipment-status').textContent,/精确护镜.*服务器已确认/);
+ x.pick(2).onclick();x.choose('pet-equipment-target','0');
+ assert.equal(equip.choice,null);assert.equal(posts.length,1);
+ // A later projection has the actual remaining duration. Never replace it with the catalog maximum.
+ pet.equipment_durations[0]=53617;remove.paint();
+ $('pet-unequip-preview').previous.children[0].children.at(-1).onclick();
+ assert.match($('pet-unequip-preview').textContent,/精确护镜.*53617.*首空背包 3/);
+ assert.equal(posts.length,1);
+ const removing=remove.confirm(),second=posts[1];
+ assert.equal(second.path,'/api/pets/equipment/unequip');
+ assert.equal(second.body.expected_bag_slot,3);
+ assert.deepEqual(second.body.expected_pet,pet);
+ assert.equal(remove.request.item,3306);assert.equal(remove.request.duration,53617);
+ const returned={...item(3,3306),duration:53617};
+ const removed={...second.body,kind:'pet_equipment_unequip',item:3306,duration:53617,source_generation:2,profile_id:goggles.profile_id,
+  status:'confirmed',inventory_observed:true,stats_before_observed:true,removal_observed:true,stats_after_observed:true,
+  hidden_source_fields_verified:false,partial_observed:false,observations:{inventory:{sequence:4,item:returned},
+   stats_before:{sequence:5,stats,synergy:0},removal:{sequence:6,storage:1,slot:0,equipment_slot:0,reason:0},
+   stats_after:{sequence:7,stats:op.expected_pet.stats,synergy:0},rejection:null}};
+ for(const change of [{slot:28},{item:3709},{duration:54000},{option:1},{option_level:1},{synergy:1},{synergy_level:1},{count:2}]){
+  const bad=clone(removed);Object.assign(bad.observations.inventory.item,change);emit(remove,bad);
+  assert.equal(remove.operation,null);assert.ok(remove.busy);
+ }
+ emit(remove,{...removed,profile_id:'test'});assert.equal(remove.operation,null);
+ remove.cancel();await remove.confirm();assert.equal(posts.length,2);
+ world.inventory.pocket[3]=returned;
+ Object.assign(pet,{equipment_items:[0,0,0],equipment_durations:[0,0,0],projection_revision:3,stats:op.expected_pet.stats});
+ emit(remove,removed);second.resolve({});await removing;
+ assert.equal(remove.operation.status,'confirmed');assert.equal(remove.busy,false);
+ assert.match($('pet-unequip-status').textContent,/实际返还.*背包 3.*精确护镜.*53617.*附加 0\/0.*协同 0\/0/);
+ assert.equal(posts.length,2);
+}
+async function gogglesGates(){
+ for(const change of [
+  x=>delete x.state.pet_equipment_capabilities.items[3306],
+  x=>x.state.pet_equipment_capabilities.items[3306].item=3709,
+  x=>x.state.pet_equipment_capabilities.items[3306].profile_id='test',
+  x=>x.state.pet_equipment_capabilities.items[3306].required_level=1,
+  x=>x.state.pet_equipment_capabilities.items[3306].extra=true,
+  x=>delete x.pet.provenance,
+  x=>delete x.pet.budget,
+  x=>x.pet.experience='18446744073709551616',
+  x=>x.pet.equipment_durations[1]=1,
+  x=>{x.pet.equipment_items[1]=3709;x.pet.equipment_durations[1]=1},
+  ...[{duration:0},{duration:54001},{count:2},{option:1},{option_level:1},{synergy:1},{synergy_level:1},{extra:0}].map(fields=>x=>Object.assign(x.world.inventory.pocket[28],fields))
+ ]){
+  const x=withGoggles(change);
+  x.choose('pet-equipment-source','28');x.choose('pet-equipment-target','0');
+  assert.equal(x.equip.choice,null);await x.equip.confirm();assert.equal(x.posts.length,0);
+ }
+ for(const change of [
+  x=>delete x.state.pet_unequip_capabilities.items[3306],
+  x=>x.state.pet_unequip_capabilities.items[3306].item=3709,
+  x=>x.state.pet_unequip_capabilities.items[3306].profile_id='test',
+  x=>x.pet.equipment_durations[0]=54001,
+  x=>{x.pet.equipment_items[1]=3709;x.pet.equipment_durations[1]=1},
+  x=>{x.pet.equipment_items[1]=3306;x.pet.equipment_durations[1]=1}
+ ]){
+  const x=withGoggles(x=>{x.pet.equipment_items[0]=3306;x.pet.equipment_durations[0]=1;change(x)});
+  x.choose('pet-unequip-source','0:0');
+  assert.equal(x.remove.choice,null);await x.remove.confirm();assert.equal(x.posts.length,0);
+ }
+ const x=withGoggles(x=>{x.pet.equipment_items[1]=3306;x.pet.equipment_durations[1]=1});
+ const old=x.$('pet-unequip-preview').previous.children[0].children.at(-1);
+ x.pet.equipment_items[1]=3709;old.onclick();assert.equal(x.remove.choice,null);
+ x.pet.equipment_items[1]=3306;x.choose('pet-unequip-source','0:1');
+ assert.equal(x.remove.choice.data.profile.item,3306);
+ x.window.onUUID=()=>{x.pet.equipment_items[1]=3709};
+ await x.remove.confirm();assert.equal(x.posts.length,0);
+}
 async function staleAndBusy(){
  const invalid=setup();
  invalid.world.inventory.equipment[6]=null;
@@ -157,5 +267,5 @@ async function staleAndBusy(){
  assert.ok(x.hero.gate());
 }
 (async()=>{
- for(const test of [heroFlow,petFlow,staleAndBusy]){await test();console.log('PASS',test.name)}
+ for(const test of [heroFlow,petFlow,gogglesFlow,gogglesGates,staleAndBusy]){await test();console.log('PASS',test.name)}
 })().catch(error=>{console.error(error);process.exitCode=1});

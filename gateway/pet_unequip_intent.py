@@ -1,4 +1,4 @@
-"""One current 3709 pocket unequip: actual 85 -> BC -> 4C -> BC receipts.
+"""One current pocket unequip: actual 85 -> BC -> 4C -> BC receipts.
 
 The two BC packets are independent evidence even when their bytes match.
 67 has no source auxiliary fields: actual returned fields are authoritative,
@@ -12,7 +12,7 @@ from gameplay import inventory_delta, inventory_entry
 from owner_pet_session import _rows
 from pet_equipment import unequip_request, parse_pet_equipment, parse_pocket_pet_stats
 from pet_equipment_intent import _replay_pet, _SEQUENCE_CAP
-from pet_equipment_profiles import profile
+from pet_equipment_profiles import compatible_slots, ordinary_source, profile, valid_duration
 from pet_revive_intent import _equal, _integer, _request_id, _snapshot
 from pet_revive_scroll import _inventory, _put
 from shop import gold_update
@@ -38,10 +38,6 @@ class PetUnequipIntent:
         _integer(gold, 0xffffffff, 'unequip gold baseline')
         _integer(sequence, _SEQUENCE_CAP, 'unequip receive floor')
         _integer(entry_generation, _SEQUENCE_CAP, 'unequip entry generation')
-        trusted = profile(3709)
-        if (trusted is None or type(profile_id) is not str
-                or profile_id != trusted['configuration_profile']):
-            raise ValueError('Unverified pet unequip profile')
         _inventory(inventory)
         first = next((slot for slot in range(80)
                       if str(slot) not in inventory['pocket']), None)
@@ -67,13 +63,17 @@ class PetUnequipIntent:
             _integer(item, 0xffff, 'pet unequip item')
             _integer(duration, 0xffffffff, 'pet unequip duration')
             if ((item == 0) != (duration == 0)
-                    or slot >= opened and item != 0
-                    or item not in (0, 3709)):
+                    or slot >= opened and item != 0):
                 raise ValueError('Pet unequip has invalid or unverified equipment dependency')
         item = view['equipment_items'][equipment_slot]
         duration = view['equipment_durations'][equipment_slot]
-        if item != 3709 or duration == 0:
-            raise ValueError('Pet unequip requires occupied current 3709')
+        trusted = profile(item)
+        if (trusted is None or type(profile_id) is not str
+                or profile_id != trusted['configuration_profile']
+                or not valid_duration(item, duration)
+                or not compatible_slots(item, view['equipment_items'], view['equipment_durations'],
+                                        removing=equipment_slot)):
+            raise ValueError('Unverified pet unequip profile or dependency')
         if initial['last_sequence'] is None or sequence < initial['last_sequence']:
             raise ValueError('Pet unequip receive floor conflict')
         self._payload = payload
@@ -166,11 +166,12 @@ class PetUnequipIntent:
                     or public['inventory_observed'] or item is None
                     or str(slot) in inventory_before['pocket']
                     or item['item'] != public['item'] or item['count'] != 1
-                    or item['duration'] != public['duration']):
+                    or item['duration'] != public['duration']
+                    or public['item'] == 3306 and not ordinary_source(item)):
                 result = 'conflict'
             else:
                 public['inventory_observed'] = True
-                # Actual complete fields, including any nonzero auxiliary values.
+                # The original badge accepts observed nonzero auxiliary values.
                 proof['inventory'] = dict(sequence=sequence, item=copy.deepcopy(item))
         elif opcode == 0x4e:
             result = 'conflict'  # Equip/swap cannot supply an unequip receipt.

@@ -12,7 +12,8 @@ from client import ProtocolError
 from equipment_session import EquipmentSession
 from pet_equipment_intent import PetEquipmentIntent
 from pet_unequip_intent import PetUnequipIntent
-from pet_equipment_profiles import profile as verified_profile
+from pet_equipment_profiles import (SUPPORTED_ITEMS, compatible_slots, ordinary_source,
+                                    profile as verified_profile, valid_duration)
 from pet_lifecycle import PetLifecycle
 from pet_summon_session import SAFE_INTEGER, strict_equal
 
@@ -129,16 +130,24 @@ class PetEquipmentSession(EquipmentSession):
         return deepcopy(expected) if (expected is not None
             and strict_equal(supplied, expected)) else None
 
+    def _pet_equipment_capabilities(self, *, unequip):
+        items = {}
+        for item in SUPPORTED_ITEMS:
+            profile = self._pet_equipment_verified_profile(item)
+            if profile is None:
+                continue
+            cap = dict(item=item, profile_id=profile['configuration_profile'],
+                       source_count=1, duration_type=profile['duration_type'])
+            if not unequip:
+                cap['required_level'] = profile['require_level']
+            items[str(item)] = cap
+        return {'items': items}
+
     def pet_equipment_capabilities_view(self):
-        profile = self._pet_equipment_verified_profile(3709)
-        return {'items': {'3709': dict(item=3709, profile_id=profile['configuration_profile'],
-                required_level=profile['require_level'], source_count=1, duration_type=1)}
-                if profile is not None else {}}
+        return self._pet_equipment_capabilities(unequip=False)
 
     def pet_unequip_capabilities_view(self):
-        profile = self._pet_equipment_verified_profile(3709)
-        return {'items': {'3709': dict(item=3709, profile_id=profile['configuration_profile'],
-                source_count=1, duration_type=1)} if profile is not None else {}}
+        return self._pet_equipment_capabilities(unequip=True)
 
     def _pet_equipment_kind_view(self, kind):
         result = self.pet_equipment_operation
@@ -224,8 +233,7 @@ class PetEquipmentSession(EquipmentSession):
         inventory = self.world['inventory']
         pet = self.world['pets'].get('1:' + str(obj['pocket_slot']))
         if unequip:
-            profile = self._pet_equipment_verified_profile(3709)
-            if (profile is None or not strict_equal(pet, obj['expected_pet'])
+            if (not strict_equal(pet, obj['expected_pet'])
                     or pet is None or pet['stats_current'] is not True or pet['variant'] != 0
                     or pet['hp'] <= 0):
                 raise ValueError('宠物或可信脱下配置已变化，请重新选择')
@@ -234,29 +242,35 @@ class PetEquipmentSession(EquipmentSession):
             if (type(count) is not int or not 1 <= count <= 3
                     or type(items) is not list or type(durations) is not list
                     or len(items) != 3 or len(durations) != 3
-                    or any(type(i) is not int or i not in (0, 3709) for i in items)
+                    or any(type(i) is not int for i in items)
                     or any(type(d) is not int or not 0 <= d <= 0xffffffff for d in durations)
                     or any((i == 0) != (d == 0) for i, d in zip(items, durations))
                     or any(items[n] != 0 for n in range(count, 3))
-                    or obj['equipment_slot'] >= count or items[obj['equipment_slot']] != 3709):
+                    or obj['equipment_slot'] >= count):
                 raise ValueError('请选择已开放的可信装备槽，未知依赖不能脱下')
+            slot = obj['equipment_slot']
+            item = items[slot]
+            profile = self._pet_equipment_verified_profile(item)
+            if (profile is None or not valid_duration(item, durations[slot])
+                    or not compatible_slots(item, items, durations, removing=slot)):
+                raise ValueError('宠物装备配置、时效或其他槽位无法核实')
             first = next((n for n in range(80) if str(n) not in inventory['pocket']), None)
             if first is None or first != obj['expected_bag_slot']:
                 raise ValueError('背包首空位置已变化或背包已满')
         else:
             source = inventory['pocket'].get(str(obj['bag_slot']))
-            pet = self.world['pets'].get('1:' + str(obj['pocket_slot']))
             profile = self._pet_equipment_verified_profile(source['item']) if source else None
             if (profile is None or not strict_equal(source, obj['expected_item'])
                     or not strict_equal(pet, obj['expected_pet'])
-                    or source['count'] != 1 or not 0 < source['duration'] <= 0xffffffff
-                    or any(source[k] != 0 for k in ('option', 'option_level', 'synergy', 'synergy_level'))
+                    or not ordinary_source(source)
                     or pet is None or pet['stats_current'] is not True or pet['variant'] != 0
                     or pet['hp'] <= 0 or pet['level'] < profile['require_level']):
                 raise ValueError('宠物、单件源或可信配置已变化，请重新选择')
             count = pet['equipment_slots']
             if type(count) is not int or not 1 <= count <= 3:
                 raise ValueError('宠物没有已开放装备槽')
+            if not compatible_slots(source['item'], pet['equipment_items'], pet['equipment_durations']):
+                raise ValueError('请先检查宠物的其他装备槽，护镜只支持单独穿戴')
             first = next((i for i in range(count) if pet['equipment_items'][i] == 0
                           and pet['equipment_durations'][i] == 0), None)
             if first != obj['equipment_slot']:
