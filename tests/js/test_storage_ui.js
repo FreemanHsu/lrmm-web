@@ -25,6 +25,17 @@ function stored(f,records,capacity=20){
  f.ui.flow.state.item_details=records;f.ui.flow.state.catalog.items=Object.fromEntries(Object.entries(records).map(([k,r])=>[k,{slot:r.slot,item:r.item,count:r.count}]));f.ui.flow.state.catalog.item_capacity=capacity;
 }
 function quantity(f,value){f.ui.quantityInput.value=value;f.ui.quantityInput.oninput()}
+{
+ const f=stacked(),panel=f.nodes.get('storage-deposit');
+ assert.match(panel.children[0].textContent,/存入.*背包槽/);
+ f.world.inventory.pocket={};f.ui.paint();
+ assert.match(panel.children[0].textContent,/物品仓库为空.*5904.*8115/);
+ f.ui.flow.state.catalog.items={0:{slot:0,item:8115,count:3}};f.ui.paint();
+ assert.match(panel.children[0].textContent,/先查看/);
+ f.ui.flow.pending=true;f.ui.paint();
+ assert.equal(panel.children.length,0);
+ assert.equal(f.calls.length,0);
+}
 (async()=>{
  let f=fixture(),p=f.ui.read('open');assert.equal(f.calls.length,1);assert.equal(f.calls[0].path,'/api/storage/open');assert.equal(f.calls[0].body.expected_resource,84);
  f.calls[0].resolve({status:'pending'});await p;assert.ok(f.ui.busy);await f.ui.read('open');assert.equal(f.calls.length,1,'HTTP pending cannot unlock another request');

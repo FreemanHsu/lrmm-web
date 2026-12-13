@@ -346,7 +346,17 @@ class StorageUI {
   }
   const deposit=Object.values(this.world?.inventory?.pocket||{}).filter(r=>this.candidate('deposit',r.slot)).map(row=>{
    const button=document.createElement('button');button.type='button';button.textContent=`存入 ${this.itemName(row.item)}（背包槽 ${row.slot}）`;button.disabled=blocked;button.onclick=()=>this.preview('deposit',row.slot);return button;
-  });$('storage-deposit').replaceChildren(...deposit);
+  });
+  if(visible&&s?.complete&&!c.unowned&&!deposit.length&&!blocked){
+   const hint=document.createElement('p');
+   const unread=rows.some(row=>!s.item_details?.[row.slot]);
+   const ids=this.capabilities[f.resource]?.item_ids;
+   const names=Array.isArray(ids)&&ids.length?ids.map(id=>this.itemName(id)).join('、'):'';
+   hint.textContent=unread?'请先查看仓库中每件物品的详情，再选择存取。':
+    (rows.length?'':'物品仓库为空。')+'当前没有可存入的物品。'+(names?'可存的普通物品包括'+names+'，还需满足数量与容量条件。':'');
+   deposit.push(hint);
+  }
+  $('storage-deposit').replaceChildren(...deposit);
   $('storage-buy').disabled=blocked||!this.candidate('purchase');
   $('storage-confirmation').hidden=!this.choice;
   $('storage-confirm-text').textContent=this.choice?(this.choice.kind==='pet'?`确认${this.choice.body.direction==='deposit'?'存入':'取回'}一只 ${this.choice.label}？`:this.choice.kind==='gold'?(this.choice.error?'请填写金币存取金额。':`确认${this.choice.body.direction==='deposit'?'存入':'取回'} ${this.choice.body.amount} GP？`):this.choice.kind==='purchase'?`确认支付 ${this.choice.body.expected_quote.price} GP 开通／扩容仓库？`:(this.choice.error?'请填写可用的存取数量。':`确认${this.choice.kind==='deposit'?'存入':'取回'} ${this.choice.body.quantity} 件${this.itemName(this.choice.body.expected_source.item)}？`)):'';
