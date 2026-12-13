@@ -3,6 +3,7 @@ package combat
 import (
 	"cmp"
 	"crypto/rand"
+	"crypto/sha256"
 	"fmt"
 	stdmaps "maps"
 	rng "math/rand/v2"
@@ -62,20 +63,28 @@ type Monster struct {
 	Level int       `json:"level"`
 	State string    `json:"state"`
 
+	Stunned                       bool `json:"stunned,omitempty"`
+	Weakened                      bool `json:"weakened,omitempty"`
+	stunUntil, weakUntil, penalty int
 	*spawn
 	victim, victimPet string
 	nextMove, nextHit int
+	pursuit           int
 }
 
 type Arena struct {
-	atlas  *maps.Atlas
-	rates  Rates
-	tick   int
-	prefix string
-	serial int
-	mobs   []Monster
-	ready  map[string]int
-	stream rng.ChaCha8
+	atlas     *maps.Atlas
+	rates     Rates
+	tick      int
+	prefix    string
+	serial    int
+	mobs      []Monster
+	ready     map[string]int
+	casts     map[string]cast
+	cooldowns map[cooldownKey]int
+	boosts    map[string]boost
+	stream    rng.ChaCha8
+	patrol    rng.ChaCha8
 }
 
 func New(atlas *maps.Atlas) *Arena { return NewWithRates(atlas, Standard) }
@@ -88,6 +97,11 @@ func NewWithRates(atlas *maps.Atlas, rates Rates) *Arena {
 
 func newArena(atlas *maps.Atlas, rates Rates, seed [32]byte, prefix string) *Arena {
 	a := &Arena{atlas: atlas, rates: rates, prefix: prefix, stream: *rng.NewChaCha8(seed), ready: make(map[string]int)}
+	// New patrol routes must not shift combat hit and drop rolls.
+	a.patrol = *rng.NewChaCha8(sha256.Sum256(seed[:]))
+	a.casts = make(map[string]cast)
+	a.cooldowns = make(map[cooldownKey]int)
+	a.boosts = make(map[string]boost)
 	for i := range spawns {
 		s := &spawns[i]
 		if !atlas.Valid(maps.Position{Map: s.zone, Cell: s.home, Layer: s.layer}) {
@@ -109,6 +123,9 @@ func (a *Arena) Clone() *Arena {
 	b := *a
 	b.mobs = slices.Clone(a.mobs)
 	b.ready = stdmaps.Clone(a.ready)
+	b.casts = stdmaps.Clone(a.casts)
+	b.cooldowns = stdmaps.Clone(a.cooldowns)
+	b.boosts = stdmaps.Clone(a.boosts)
 	return &b
 }
 
@@ -144,12 +161,16 @@ func (a *Arena) line(zone string, from, to maps.Cell) bool {
 }
 
 func (a *Arena) target(c store.Character, id string) *Monster {
+	return a.inRange(c, id, Reach)
+}
+
+func (a *Arena) inRange(c store.Character, id string, reach int) *Monster {
 	if c.Stats.HP <= 0 {
 		return nil
 	}
 	for i := range a.mobs {
 		m := &a.mobs[i]
-		if m.ID == id && m.HP > 0 && c.Map == m.zone && distance(c.Cell, m.Cell) <= Reach && a.line(m.zone, c.Cell, m.Cell) {
+		if m.ID == id && m.HP > 0 && c.Map == m.zone && distance(c.Cell, m.Cell) <= reach && a.line(m.zone, c.Cell, m.Cell) {
 			return m
 		}
 	}
@@ -173,6 +194,7 @@ func describe(name string, damage int, critical bool) string {
 // swings precede retaliation. A lethal swing invalidates all later swings.
 func (a *Arena) Step(players []Player) []Outcome {
 	a.tick++
+	a.expire(players)
 	for id, at := range a.ready {
 		if at <= a.tick {
 			delete(a.ready, id)
@@ -186,32 +208,51 @@ func (a *Arena) Step(players []Player) []Outcome {
 		c := p.Hero
 		o := &results[i]
 		*o = Outcome{ID: c.ID, HP: c.Stats.HP, MP: c.Stats.MP}
-		if p.Paused || p.Target == "" {
+		if p.Paused {
 			continue
 		}
-		m := a.target(p.origin(), p.Target)
-		if m == nil || p.Rest {
-			o.Stop = true
-			o.say("目标无效或超出射程")
-			continue
-		}
-		if !a.swings(p, m, o, random.IntN) {
-			continue
+		var m *Monster
+		pursuit := 7
+		if x, casting := a.casts[c.ID]; casting {
+			m = a.resolve(p, x, o, random.IntN)
+			if m == nil {
+				continue
+			}
+			p.Solo = x.petID
+			pursuit = max(pursuit, x.reach)
+		} else {
+			if p.Target == "" {
+				continue
+			}
+			m = a.target(p.origin(), p.Target)
+			if m == nil || p.Rest {
+				o.Stop = true
+				o.say("目标无效或超出射程")
+				continue
+			}
+			if !a.swings(p, m, o, random.IntN) {
+				continue
+			}
 		}
 		if m.HP == 0 {
+			m.Stunned, m.Weakened = false, false
 			m.State, m.victim, m.nextMove = "dead", "", a.tick+5*second
 			o.Kill, o.Kind, o.Cell, o.Stop = m.ID, m.Kind, m.Cell, true
 			o.XP, o.Gold = m.xp*a.rates.Experience, m.gold*a.rates.Gold
 			// The first 003 route otherwise reached level 2 in 47.24 s.
+			switch m.zone {
+			case "017", "014", "002", "025":
+				if c.Level > 0 && c.Level <= 5 {
+					o.XP = min(o.XP, [...]int{0, 2, 12, 26, 55, 110}[c.Level])
+				}
+			}
 			if c.Level == 1 && m.zone == "003" {
 				o.XP = min(o.XP, 2)
 			}
 			o.Items = loot(m.drops, a.rates, random)
 			o.say(fmt.Sprintf("击败%s，获得 %d 经验、%d GP", m.Name, o.XP, o.Gold))
-		} else if m.victim == "" {
-			m.victimPet = p.Solo
-			m.victim, m.State, m.nextMove = c.ID, "alert", a.tick+second/2
-			m.nextHit = max(m.nextHit, a.tick+second)
+		} else {
+			a.alert(m, c.ID, p.Solo, pursuit)
 		}
 	}
 	for i := range a.mobs {
@@ -234,6 +275,15 @@ func (a *Arena) Step(players []Player) []Outcome {
 	return out
 }
 
+func (a *Arena) alert(m *Monster, owner, pet string, pursuit int) {
+	if m.victim != "" {
+		return
+	}
+	m.victimPet, m.pursuit = pet, pursuit
+	m.victim, m.State, m.nextMove = owner, "alert", a.tick+second/2
+	m.nextHit = max(m.nextHit, a.tick+second)
+}
+
 func (a *Arena) engaged(id string) bool {
 	for i := range a.mobs {
 		if a.mobs[i].victim == id {
@@ -251,7 +301,7 @@ func (a *Arena) advance(m *Monster, players []Player, results []Outcome, random 
 		return
 	}
 	if m.victim == "" {
-		if a.tick < m.nextMove {
+		if m.Stunned || a.tick < m.nextMove {
 			return
 		}
 		if m.State == "return" && m.Cell != m.home {
@@ -270,7 +320,7 @@ func (a *Arena) advance(m *Monster, players []Player, results []Outcome, random 
 		options := a.atlas.Steps(m.zone, m.home)
 		options = slices.DeleteFunc(options, func(c maps.Cell) bool { _, gate := a.atlas.GateAt(m.zone, c); return gate })
 		if len(options) > 0 {
-			m.Cell = options[random.IntN(len(options))]
+			m.Cell = options[rng.New(&a.patrol).IntN(len(options))]
 		}
 		return
 	}
@@ -287,11 +337,11 @@ func (a *Arena) advance(m *Monster, players []Player, results []Outcome, random 
 			c.Stats.HP = hp
 		}
 	}
-	if !ok || results[i].HP == 0 || c.Stats.HP == 0 || c.Map != m.zone || distance(c.Cell, m.home) > 9 || distance(c.Cell, m.Cell) > 7 {
+	if !ok || results[i].HP == 0 || c.Stats.HP == 0 || c.Map != m.zone || distance(c.Cell, m.home) > 9 || distance(c.Cell, m.Cell) > m.pursuit {
 		m.victim, m.State, m.nextMove = "", "return", a.tick+second/4
 		return
 	}
-	if a.tick < m.nextMove {
+	if m.Stunned || a.tick < m.nextMove {
 		return
 	}
 	o := &results[i]
@@ -312,6 +362,8 @@ func (a *Arena) advance(m *Monster, players []Player, results []Outcome, random 
 	o.HP = max(0, o.HP-damage)
 	o.say(m.Name + "攻击，" + describe("你", damage, crit))
 	if o.HP == 0 {
+		a.Interrupt(c.ID)
+		delete(a.boosts, c.ID)
 		o.Dead, o.Stop = true, true
 		m.victim, m.State, m.nextMove = "", "return", a.tick+second/4
 	}

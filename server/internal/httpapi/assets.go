@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"fmt"
 	"net/http"
 	"os"
@@ -17,9 +18,10 @@ import (
 // os.Root also prevents accidentally following a symlink outside web/.
 type Site struct {
 	*os.Root
-	page  []byte
-	files map[string]bool
-	grids map[string][]byte
+	page    []byte
+	files   map[string]bool
+	grids   map[string][]byte
+	digests map[string]string
 }
 
 func Assets(dir string) (*Site, error) {
@@ -28,7 +30,10 @@ func Assets(dir string) (*Site, error) {
 		return nil, err
 	}
 	s := &Site{Root: root, files: map[string]bool{}}
-	if err = s.prepare(); err != nil {
+	if err = s.prepare(); err == nil {
+		err = s.verifyMaps()
+	}
+	if err != nil {
 		root.Close()
 		return nil, err
 	}
@@ -41,7 +46,9 @@ func (s *Site) prepare() error {
 		return err
 	}
 	s.grids = map[string][]byte{}
-	for _, zone := range []string{"057", "003", "006", "023"} {
+	for _, info := range atlas.Zones() {
+		zone := info["map"]
+		s.files[fmt.Sprintf("map-bgm/%d.mp3", atlas.Music(zone))] = true
 		grid := make([]byte, 256*256)
 		for i := range grid {
 			if !atlas.Walkable(zone, maps.Cell{i / 256, i % 256}) {
@@ -68,18 +75,17 @@ func (s *Site) prepare() error {
 	for _, m := range regexp.MustCompile(`(?:src|href)=["']([a-zA-Z0-9_-]+\.(?:css|js))["']`).FindAllSubmatch(part[1], -1) {
 		s.files[string(m[1])] = true
 	}
-	for _, file := range []string{"ground-atlas.png", "objects-atlas.png", "native-entry/sky.png", "native-entry/workshop.png"} {
+	for _, file := range []string{"native-entry/sky.png", "native-entry/workshop.png"} {
 		s.files[file] = true
 	}
-	for _, zone := range []string{"003", "006", "023"} {
-		for _, file := range []string{"world-data.js", "ground-atlas.png", "objects-atlas.png"} {
-			s.files["maps/"+zone+"/"+file] = true
-		}
-	}
-	for _, file := range []string{"world-data.js", "minimap/maps.js", "minimap/atlas.png", "map-bgm/map-bgm-assets.js", "map-bgm/101.mp3", "map-bgm/4.mp3", "map-bgm/2.mp3"} {
+	s.digests = atlas.MapAssets()
+	for file := range s.digests {
 		s.files[file] = true
 	}
-	for _, kind := range []int{2, 85, 149, 201, 252, 216, 195, 197, 193, 53, 137, 101} {
+	for _, file := range []string{"minimap/maps.js", "minimap/atlas.png", "map-bgm/map-bgm-assets.js"} {
+		s.files[file] = true
+	}
+	for _, kind := range append([]int{2, 85, 149, 201, 252, 216, 195, 197, 193, 53, 137, 101}, extraGameplay...) {
 		s.files[fmt.Sprintf("gameplay/%d.png", kind)] = true
 	}
 	s.files["gameplay-assets.js"] = true
@@ -93,6 +99,16 @@ func (s *Site) prepare() error {
 		info, err := s.Stat(file)
 		if err != nil || !info.Mode().IsRegular() || info.Size() == 0 {
 			return fmt.Errorf("missing web asset %s", file)
+		}
+	}
+	return nil
+}
+
+func (s *Site) verifyMaps() error {
+	for file, digest := range s.digests {
+		data, err := s.ReadFile(file)
+		if err != nil || fmt.Sprintf("%x", sha256.Sum256(data)) != digest {
+			return fmt.Errorf("missing or stale map asset %s", file)
 		}
 	}
 	return nil

@@ -25,18 +25,21 @@ var economySchema string
 //go:embed 005.sql
 var petsSchema string
 
-const Schema = 5
+//go:embed 006.sql
+var adventureSchema string
+
+const Schema = 6
 
 func Migrate(ctx context.Context, pool *pgxpool.Pool) error {
 	return pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
 		if err := migrate(ctx, tx, initialSchema); err != nil {
 			return err
 		}
-		if err := upgrade(ctx, tx, []string{positionsSchema, assetsSchema, economySchema, petsSchema}); err != nil {
+		if err := upgrade(ctx, tx, []string{positionsSchema, assetsSchema, economySchema, petsSchema, adventureSchema}); err != nil {
 			return err
 		}
-		_, err := tx.Exec(ctx, `SELECT r.result,a.state,g.reward,l.delta,l.bank_delta,i.current_state,k.kill_id,d.protected_until,p.picked_by,t.current_state,m.pity_after
- FROM receipts r,item_ledger i,character_assets a,reward_grants g,gp_ledger l,kill_rewards k,ground_drops d,pickups p,pet_ledger t,pet_progress_ledger m LIMIT 0`)
+		_, err := tx.Exec(ctx, `SELECT r.result,a.state,g.reward,l.delta,l.bank_delta,i.current_state,k.kill_id,d.protected_until,p.picked_by,t.current_state,m.pity_after, q.current_state
+ FROM receipts r,item_ledger i,character_assets a,reward_grants g,gp_ledger l,kill_rewards k,ground_drops d,pickups p,pet_ledger t,pet_progress_ledger m,adventure_ledger q LIMIT 0`)
 		return err
 	})
 }

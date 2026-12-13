@@ -19,6 +19,7 @@ import (
 	"lrmm/internal/economy"
 	"lrmm/internal/maps"
 	"lrmm/internal/pets"
+	"lrmm/internal/quests"
 	"lrmm/internal/store"
 	sim "lrmm/internal/world"
 )
@@ -84,6 +85,7 @@ func (l *lease) gameView() map[string]any {
 		bag = append(bag, item{v, economy.Name(v.Kind)})
 	}
 	return map[string]any{
+		"skills": l.skills, "quests": quests.View(l.service.atlas, c, a),
 		"pets":    pets.View(l.service.atlas, c, a),
 		"economy": economy.View(l.service.atlas, c, a, l.service.now().UnixMilli()),
 		"weapon":  a.Gear["weapon"].Kind, "armor": a.Gear["armor"].Kind,
@@ -94,8 +96,16 @@ func (l *lease) gameView() map[string]any {
 func (l *lease) observe(now int64) {
 	s, c := l.service, l.actor
 	// Issue fresh quotes before even an idle visitor’s last catalog expires.
-	if c.Map == "057" && now-l.projectedAt >= 60000 {
+	if (c.Map == "057" || c.Map == "059" || c.Map == "063") && now-l.projectedAt >= 60000 {
 		l.dirty = true
+	}
+	if l.dirty || l.skills == nil || now-l.skillTime >= 500 {
+		skills := s.arena.Skills(c, l.assets)
+		if !reflect.DeepEqual(l.skills, skills) {
+			l.dirty = true
+		}
+		l.skills = skills
+		l.skillTime = now
 	}
 	monsters := s.arena.Visible(c)
 	if monsters == nil {
@@ -116,6 +126,9 @@ func (l *lease) observe(now int64) {
 }
 
 func copyAssets(a store.Assets) store.Assets {
+	a.Quests = stdmaps.Clone(a.Quests)
+	a.Skills = stdmaps.Clone(a.Skills)
+	a.Flags = stdmaps.Clone(a.Flags)
 	a.Pets = slices.Clone(a.Pets)
 	a.Pity = stdmaps.Clone(a.Pity)
 	a.Bag = slices.Clone(a.Bag)
@@ -179,6 +192,9 @@ func (s *Service) pickup(ch *store.Change, id string, automatic bool) string {
 	if !nearby(s.atlas, ch.Hero, d.Cell, 5) {
 		return "TOO_FAR"
 	}
+	if !needsMaterial(ch.Assets, d.Kind) {
+		return "MATERIAL_LIMIT"
+	}
 	if d.Kind > coreBase {
 		if d.Qty != 1 || !pets.Pickup(&ch.Assets, d.Kind-coreBase) {
 			return "POCKET_FULL"
@@ -232,7 +248,29 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 	ch := l.change(s.now().UnixMilli(), r.Action)
 	ch.Op.RequestID, ch.Op.Digest = r.RequestID, hash
 	target, rest, solo := l.target, l.resting, l.solo
+	var cast *combat.Arena
 	switch r.Action {
+	case "travel":
+		if code := travel(s.atlas, &ch, r); code != "" {
+			return failure(409, code)
+		}
+	case "learn":
+		if code := combat.Learn(&ch, r.Key); code != "" {
+			return failure(409, code)
+		}
+	case "cast":
+		cast = s.arena.Clone()
+		if code := cast.Cast(&ch, l.combatant(), r.Key, r.Target, r.Other); code != "" {
+			return failure(409, code)
+		}
+		if solo != "" {
+			target = ""
+		}
+		rest, solo = false, ""
+	case "quest_start", "quest_finish":
+		if code := quests.Apply(s.atlas, &ch, r.Action, r.Target); code != "" {
+			return failure(409, code)
+		}
 	case "pet_attack":
 		m := l.pet(r.Target)
 		if m == nil {
@@ -317,8 +355,21 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 			return failure(409, code)
 		}
 	}
+	interrupt := r.Action == "stop" || r.Action == "rest" || r.Action == "pet_attack" || position(ch.Hero) != position(l.actor)
+	if interrupt {
+		cast = s.arena.Clone()
+		if cast.Interrupt(l.actor.ID) {
+			ch.Op.Result += " · 施法中断，消耗与冷却保留"
+		}
+	}
 	if err := s.commit([]store.Change{ch}); err != nil {
 		return databaseError(err)
+	}
+	if cast != nil {
+		s.arena = cast
+		if !interrupt {
+			l.motion.Stop()
+		}
 	}
 	l.target, l.resting, l.solo = target, rest, solo
 	if r.Action == "pet_follow" || r.Action == "pet_attack" {
@@ -413,7 +464,7 @@ func (s *Service) battle(active []*lease, now int64) {
 	}
 	players := make([]combat.Player, 0, len(active))
 	for _, l := range active {
-		players = append(players, combat.Player{Team: l.crew(), Solo: l.solo, Hero: economy.Effective(l.actor, l.assets), Target: l.target, Rest: l.resting, Paused: l.pending != nil})
+		players = append(players, l.combatant())
 	}
 	candidate := s.arena.Clone()
 	hits := map[string]combat.Outcome{}
@@ -455,6 +506,9 @@ func (s *Service) battle(active []*lease, now int64) {
 					ch.Op.Result = "金币已达上限，本次仅获经验和掉落"
 				}
 				for _, kind := range o.Items {
+					if !needsMaterial(ch.Assets, kind) {
+						continue
+					}
 					ch.Spawn = append(ch.Spawn, store.Drop{ID: instance(), Kind: kind, Qty: 1, Owner: c.ID,
 						Map: c.Map, Cell: o.Cell, Protected: now + 15000, Expires: now + 120000})
 				}

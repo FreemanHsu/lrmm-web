@@ -14,13 +14,13 @@ import (
 )
 
 type counter struct {
-	id, name string
-	cell     maps.Cell
+	id, name, zone string
+	cell           maps.Cell
 }
 
 var (
-	shop    = counter{"57", "补给商人", maps.Cell{89, 110}}
-	storage = counter{"84", "仓库管理员", maps.Cell{93, 110}}
+	shop    = counter{"57", "补给商人", "057", maps.Cell{89, 110}}
+	storage = counter{"84", "仓库管理员", "057", maps.Cell{93, 110}}
 	// Restart invalidates open pages. Already committed operations are
 	// recovered by request ID in the session layer before checking a quote.
 	quoteKey = []byte(rand.Text())
@@ -35,11 +35,26 @@ type offer struct {
 // Offers are keyed by shelf, including two prices for the same kind.
 var offers = []offer{{0, 8344, 20}, {1, 8345, 20}, {2, 431, 30}, {3, 8344, 25}, {4, 434, 60}, {5, 1330, 100}}
 
+func shopAt(zone string) counter {
+	switch zone {
+	case "059":
+		return counter{"58", "米格瑞塔补给商人", "059", maps.Cell{74, 227}}
+	case "063":
+		return counter{"60", "黑尔斯波补给商人", "063", maps.Cell{46, 191}}
+	}
+	return shop
+}
+
 func (n counter) near(a *maps.Atlas, c store.Character) bool {
-	if c.Map != "057" || !a.Valid(maps.Position{Map: c.Map, Cell: c.Cell, Layer: c.EntryLayer}) {
+	return Near(a, c, n.zone, n.cell)
+}
+
+// Near requires a valid starting position and at most three legal steps to the NPC.
+func Near(a *maps.Atlas, c store.Character, zone string, target maps.Cell) bool {
+	if c.Map != zone || !a.Valid(maps.Position{Map: c.Map, Cell: c.Cell, Layer: c.EntryLayer}) {
 		return false
 	}
-	for axis, v := range n.cell {
+	for axis, v := range target {
 		if delta := v - c.Cell[axis]; delta < -3 || delta > 3 {
 			return false
 		}
@@ -47,7 +62,7 @@ func (n counter) near(a *maps.Atlas, c store.Character) bool {
 	// Follow legal steps, not straight-line distance through walls.
 	queue := []maps.Cell{c.Cell}
 	seen := map[maps.Cell]bool{c.Cell: true}
-	for depth := 0; depth < 3 && !seen[n.cell]; depth++ {
+	for depth := 0; depth < 3 && !seen[target]; depth++ {
 		var next []maps.Cell
 		for _, cell := range queue {
 			for _, to := range a.Steps(c.Map, cell) {
@@ -59,7 +74,7 @@ func (n counter) near(a *maps.Atlas, c store.Character) bool {
 		}
 		queue = next
 	}
-	return seen[n.cell]
+	return seen[target]
 }
 
 func (n counter) quote(c store.Character, version, expires int64) string {
@@ -75,7 +90,7 @@ func (n counter) view(a *maps.Atlas, c store.Character, version, now int64) map[
 	if near {
 		token = n.quote(c, version, expires)
 	}
-	return map[string]any{"npc": n.id, "name": n.name, "map": "057", "cell": n.cell, "near": near, "expires": expires, "quote": token}
+	return map[string]any{"npc": n.id, "name": n.name, "map": n.zone, "cell": n.cell, "near": near, "expires": expires, "quote": token}
 }
 
 func View(a *maps.Atlas, c store.Character, b store.Assets, now int64) map[string]any {
@@ -88,7 +103,7 @@ func View(a *maps.Atlas, c store.Character, b store.Assets, now int64) map[strin
 	if b.Bank == "" {
 		b.Bank = "0"
 	}
-	s := shop.view(a, c, b.Version, now)
+	s := shopAt(c.Map).view(a, c, b.Version, now)
 	s["lines"] = offers
 	return map[string]any{"version": RulesVersion, "shop": s, "storage": storage.view(a, c, b.Version, now),
 		"items": items, "gear": b.Gear, "vault": b.Vault, "bank": b.Bank, "effective": Effective(c, b).Stats}
@@ -97,7 +112,7 @@ func View(a *maps.Atlas, c store.Character, b store.Assets, now int64) map[strin
 func trade(a *maps.Atlas, ch *store.Change, cmd Command) string {
 	n := storage
 	if cmd.Action == "buy" || cmd.Action == "sell" {
-		n = shop
+		n = shopAt(ch.Hero.Map)
 	}
 	if n.id != cmd.NPC {
 		return "INVALID_TARGET"
@@ -257,5 +272,5 @@ func bank(ch *store.Change, cmd Command) string {
 
 // NearHome checks the same legal three-step reach as other local NPCs.
 func NearHome(a *maps.Atlas, c store.Character) bool {
-	return (counter{cell: maps.Cell{91, 110}}).near(a, c)
+	return Near(a, c, "057", maps.Cell{91, 110})
 }

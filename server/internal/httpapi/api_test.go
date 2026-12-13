@@ -88,12 +88,22 @@ func TestStaticScope(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	site, err := Assets(root)
-	if err != nil {
+	// Nonempty fixtures satisfy file scope, but must never pass the production
+	// map digest check. Exercise the handler separately without a Web cache.
+	if site, err := Assets(root); err == nil {
+		site.Close()
+		t.Fatal("accepted substituted Web maps")
+	} else if !strings.Contains(err.Error(), "stale map asset") {
 		t.Fatal(err)
 	}
-	defer site.Close()
-	for path, status := range map[string]int{"/": 302, "/?mode=remake": 200, "/entry.js": 200, "/world.json": 404, "/../config.local.json": 404, "/var/s1/test/data/PG_VERSION": 404, "/.git/config": 404, "/live-connection.js": 404, "/appearance/": 404} {
+	if err := s.prepare(); err != nil {
+		t.Fatal(err)
+	}
+	if len(s.grids) != 37 || len(s.digests) != 111 {
+		t.Fatal("incomplete movement or asset manifest")
+	}
+	site := s
+	for path, status := range map[string]int{"/maps/038/movement.bin": 200, "/maps/130/ground-atlas.png": 200, "/maps/111/world-data.js": 200, "/map-bgm/9.mp3": 200, "/map-bgm/0.mp3": 404, "/maps/039/world-data.js": 404, "/": 302, "/?mode=remake": 200, "/entry.js": 200, "/world.json": 404, "/../config.local.json": 404, "/var/s1/test/data/PG_VERSION": 404, "/.git/config": 404, "/live-connection.js": 404, "/appearance/": 404} {
 		w := httptest.NewRecorder()
 		site.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
 		if w.Code != status || strings.Contains(w.Body.String(), "legacy") {

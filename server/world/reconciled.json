@@ -1,0 +1,77 @@
+{
+  "031": {
+    "server": "95edb7098dea4acbbd40d6ac6abab3baeb9205b52b157ce78eb83539b600a13c",
+    "client": "534cb84f380fd00264b9df22f5cda6c6b3f802ab8a0767be477ef86d7e80ce14",
+    "grid": "4d55424f48ecf92267f750cb45dfa4a3b99e7ab19efd9e5e7dc43b510d53b660",
+    "objects34": "ab22e9a9381b925cc71cae8072fc3167c30afd99a264be7d2d5fc8e0392a423d",
+    "counts": [
+      1286,
+      1283
+    ],
+    "payload_deltas": [
+      7,
+      4
+    ],
+    "blocked": []
+  },
+  "038": {
+    "server": "0cac65a7d377381f2cd8fd2a9a1d4800d7a9a427a21b981e32e59f7ae6fe74aa",
+    "client": "d41f0786f76126b2f0335f9d1d959d35d6337939179aa36d7de98ce43f190acc",
+    "grid": "7eb17bb5162b8f664f2614199c24978b1bc992fc1f05abc7c04dbb74d906a200",
+    "objects34": "8010091f8457454b4b7ac72a0a69a0ef251ebc0cdb549a064903871db7567dd1",
+    "counts": [
+      1103,
+      1103
+    ],
+    "payload_deltas": [
+      3,
+      3
+    ],
+    "blocked": [
+      [
+        109,
+        68
+      ],
+      [
+        109,
+        69
+      ],
+      [
+        110,
+        68
+      ],
+      [
+        110,
+        69
+      ],
+      [
+        112,
+        68
+      ],
+      [
+        112,
+        69
+      ],
+      [
+        113,
+        67
+      ],
+      [
+        113,
+        68
+      ],
+      [
+        113,
+        69
+      ],
+      [
+        114,
+        67
+      ],
+      [
+        114,
+        68
+      ]
+    ]
+  }
+}

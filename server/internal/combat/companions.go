@@ -18,7 +18,7 @@ type Companion struct {
 func ally(p Companion) attributes {
 	l := p.Level
 	bonus := p.Bonus + p.GearPower
-	return attributes{3 + l/2 + bonus, 4 + l/3, 5 + l/3, 3 + l/4, l/6, 3 + l/2, 2, p.Race}
+	return attributes{3 + l/2 + bonus, 4 + l/3, 5 + l/3, 3 + l/4, l / 6, 3 + l/2, 2, p.Race}
 }
 func (p Player) origin() store.Character {
 	c := p.Hero
@@ -41,7 +41,7 @@ func (a *Arena) swings(p Player, m *Monster, o *Outcome, roll func(int) int) boo
 			return
 		}
 		a.ready[id] = a.tick + cooldown(attr.dex)
-		damage, crit := strike(attr, enemy(m), roll)
+		damage, crit := strike(a.empowered(p.Hero.ID, attr), enemy(m), roll)
 		m.HP = max(0, m.HP-damage)
 		o.say(label + describe(m.Name, damage, crit))
 		swung = true

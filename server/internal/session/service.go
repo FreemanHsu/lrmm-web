@@ -21,6 +21,7 @@ import (
 )
 
 type Request struct {
+	Key          string         `json:"key,omitempty"`
 	Other        string         `json:"other,omitempty"`
 	NPC          string         `json:"npc,omitempty"`
 	Quote        string         `json:"quote,omitempty"`
@@ -108,6 +109,8 @@ type Service struct {
 }
 
 type lease struct {
+	skills          map[string]any
+	skillTime       int64
 	solo            string
 	trails          map[string]*petMotion
 	assets          store.Assets
@@ -278,6 +281,7 @@ func (l *lease) revoke() {
 	if l.timer == nil {
 		return
 	}
+	l.interrupt()
 	l.timer.Stop()
 	l.timer = nil
 	l.disconnect()

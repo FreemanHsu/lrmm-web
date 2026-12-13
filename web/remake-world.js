@@ -101,7 +101,7 @@ class RemakeWorld {
   this.place=place;this.camera={x:0,y:0};this.actors=new Map();
   const bar=make('div','','travel'),dest=this.dest=make('select','','walk-destination');
   dest.setAttribute('aria-label','目的地');
-  const start=make('button','自动寻路','walk-start'),stop=el('walk-stop'),center=el('center');
+  const start=this.start=make('button','自动寻路','walk-start'),stop=el('walk-stop'),center=el('center');
   const bgm=el('bgm-controls'),mini=el('minimap-panel'),toggle=el('minimap-toggle');
   el('sound-enabled').parentNode.remove();el('sound-volume').remove();
   bgm.append(el('bgm-status'));
@@ -214,7 +214,7 @@ class RemakeWorld {
   cancelAnimationFrame(this.raf);this.token={};
   this.minimap.clear();if(!retainMusic){this.music.clear();this.music.watermark=null}
   this.assets=this.state=this.press=this.marker=this.hover=this.self=this.routes=null;this.follow=true;
-  this.game.clear();this.closeMenu();this.actors.clear();this.peers.replaceChildren();this.dest.replaceChildren();
+  this.game.clear(retainMusic);this.closeMenu();this.actors.clear();this.peers.replaceChildren();this.dest.replaceChildren();
   this.canvas.hidden=true;this.ctx.clearRect(0,0,this.canvas.width,this.canvas.height);
   for(const name of ['weapon','armor','player','map','entry','cell','layer','moving','destination','peers','pets','peerPets'])delete this.canvas.dataset[name];
   this.canvas.removeAttribute('aria-label');
@@ -244,12 +244,18 @@ class RemakeWorld {
   const {world:w}=state,now=performance.now(),gen=this.transport.generation;
   const entering=!this.state||this.state.epoch!==state.epoch||this.state.entry_generation!==state.entry_generation||this.generation!==gen;
   if(entering){
+   if(this.state?.epoch===state.epoch&&this.state.world.player.id===w.player.id&&this.generation===gen)
+    this.game.adventure.remember();
    this.clear(true);this.generation=gen;
    el('status').textContent='正在载入地图…';
    const names=new Map(w.maps.map(m=>[m.map,m.label]));
-   for(const {map,label} of w.maps){
-    if(map!==w.map)this.dest.add(new Option(map+' · '+label,map));
+   const group=w.maps.find(m=>m.map===w.map)?.walk;
+   for(const {map,label,walk} of w.maps){
+    if(map!==w.map&&walk===group)this.dest.add(new Option(map+' · '+label,map));
    }
+   const isolated=!this.dest.options.length;
+   if(isolated)this.dest.add(new Option('请到旅行站乘车',''));
+   this.dest.disabled=this.start.disabled=isolated;
    const markers=(w.exits||[]).map(({exit,to})=>({...point(exit),to,label:names.get(to)}));
    this.routes={markers:()=>markers,edge:(_,to)=>markers.find(m=>m.to===to)};
    const view={...state,source:'remake',connected:true,map:w.map,routes:this.routes};
@@ -301,7 +307,7 @@ class RemakeWorld {
  }
  hud(){
   const {world:w,entry_generation}=this.state,p=w.player,m=w.motion;
-  const place=this.assets.data.label+' '+p.map+'　('+p.cell.join(', ')+')';
+  const place=(w.maps.find(z=>z.map===p.map)?.label||this.assets.data.label)+' '+p.map+'　('+p.cell.join(', ')+')';
   const text=p.name+'　等级 '+p.level+'　·　'+place;
   root.WorldScene.hudText('position',text);
   root.WorldScene.hudText('motion',m.moving?(m.destination?'前往 '+m.destination+' · ':'')+'目标 ('+m.target.join(', ')+')':'已停下');

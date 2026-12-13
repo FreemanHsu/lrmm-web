@@ -96,6 +96,15 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string]Assets
 	if a.Pity == nil {
 		a.Pity = map[int]int{}
 	}
+	if a.Quests == nil {
+		a.Quests = map[int]int{}
+	}
+	if a.Flags == nil {
+		a.Flags = map[int]int{}
+	}
+	if a.Skills == nil {
+		a.Skills = map[string]int{}
+	}
 	if !validInventory(a) {
 		return rejection("INVALID_ASSETS")
 	}
@@ -150,6 +159,9 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string]Assets
 		return err
 	}
 	if err := recordPets(ctx, tx, id, op.Version, old, a); err != nil {
+		return err
+	}
+	if err := journal(ctx, tx, id, zone, c, old, a); err != nil {
 		return err
 	}
 	bank, err := strconv.ParseUint(a.Bank, 10, 32)

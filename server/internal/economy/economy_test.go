@@ -365,3 +365,42 @@ func TestPetOffers(t *testing.T) {
 	f.check(Command{Action: "equip", Target: bag[1].ID}, "INVALID_TARGET")
 	f.check(Command{Action: "use", Target: bag[0].ID}, "INVALID_TARGET")
 }
+
+func TestRoadsideShopsAndQuestStacks(t *testing.T) {
+	f := setup(t)
+	for _, k := range []int{178, 179, 180, 4417, 4418} {
+		limit := 1
+		if k == 4418 {
+			limit = 10
+		}
+		if StackLimit(k) != limit || items[k].Sell != 0 || !Add(&f.Assets, k, limit+1) {
+			t.Fatal(k)
+		}
+	}
+	if len(f.Assets.Bag) != 10 {
+		t.Fatal(f.Assets)
+	}
+	home := f.order("buy")
+	for _, place := range []struct {
+		zone, id string
+		layer    int
+		cell     maps.Cell
+	}{
+		{"059", "58", 102, maps.Cell{74, 229}}, {"063", "60", 104, maps.Cell{44, 191}},
+	} {
+		f.Hero.Map, f.Hero.Cell, f.Hero.EntryLayer = place.zone, place.cell, place.layer
+		order := f.order("buy")
+		if order.NPC != place.id || order.Quote == "" || f.order("deposit").Quote != "" {
+			t.Fatal(place)
+		}
+		f.check(home, "INVALID_TARGET")
+		home.NPC = place.id
+		f.check(home, "STALE_QUOTE")
+		order.Price = "20"
+		order.Lines = []Line{{Slot: 0, Price: "20", Qty: 1}}
+		f.check(order, "")
+	}
+	if f.Hero.Gold != "960" {
+		t.Fatal(f.Hero.Gold)
+	}
+}

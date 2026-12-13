@@ -3,6 +3,10 @@
 'use strict';
 const pendingKey='lrmm.remake.pending.v1';
 const errors={
+ MATERIAL_LIMIT:'本次任务材料已足够，背包和仓库合计已达所需数量。',
+ INVALID_SKILL:'未知技能。', SKILL_MAX:'技能已满级。', NO_SKILL_POINTS:'技能点不足。', SKILL_UNLEARNED:'请先学习该技能。',
+ CAST_BUSY:'正在施法。', SKILL_COOLDOWN:'技能还在冷却。', INVALID_PET:'请选择出战宠物。', INSUFFICIENT_MP:'魔法不足。',
+ QUEST_STATE:'任务阶段已变化，请核对任务簿。', QUEST_PREREQUISITE:'请先完成前置任务。', QUEST_MATERIAL:'任务材料不足。',
  TOO_FAR:'距离太远，请靠近至 5 格内。', DROP_GONE:'物品已被拾取或消失。', PROTECTED:'物品仍在归属保护期。',
  NO_POINTS:'没有可用属性点。', ALREADY_CLAIMED:'这份奖励已领取。', STALE_ASSETS:'资产已变更，请核对最新数值。',
  INVALID_ACTION:'无法执行此操作。', INVALID_AMOUNT:'请核对数量与可用余额。', INVALID_SLOT:'目标格不合适，请重新选择。',
@@ -280,14 +284,14 @@ class RemakeConnection {
    const r=body?await this.request('game',body):await this.request('operations/'+encodeURIComponent(op.id));
    if(this.gameOp!==op)return;
    if(r.request_id!==op.id||!natural(r.version)||typeof r.result!=='string')throw Error('receipt');
-   this.finishGame((body?'':'已核对 · ')+r.result);
+   this.finishGame(op.body?.action==='cast'?'':(body?'':'已核对 · ')+r.result);
   }catch(error){
    if(this.gameOp!==op)return;
    op.waiting=false;
    if(error.status===401)return this.offline(error.message);
    if(body){
     if(error.status>=400&&error.status<500){
-     const message=error.code==='TOO_FAR'&&(body.npc||body.action.startsWith('pet_'))?'请靠近至 NPC 3 格内。':error.code==='FULL'?'背包已满。':error.code==='INVALID_TARGET'?'目标已失效，请重选。':error.message;
+     const message=error.code==='TOO_FAR'&&(body.npc||body.action.startsWith('pet_')||body.action.startsWith('quest_')||body.action==='travel')?'请靠近至 NPC 3 格内。':error.code==='FULL'?'背包已满。':error.code==='INVALID_TARGET'?'目标已失效，请重选。':error.message;
      this.finishGame(message);
      return;
     }

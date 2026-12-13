@@ -101,7 +101,7 @@ class Local:
             connection.request('GET', '/healthz')
             response = connection.getresponse()
             return response.status == 200 and json.loads(response.read(512)) == {
-                'ok': True, 'mode': 'remake', 'schema': 5}
+                'ok': True, 'mode': 'remake', 'schema': 6}
         except (OSError, ValueError, http.client.HTTPException):
             return False
         finally:
@@ -131,9 +131,19 @@ class Local:
         pid = self.running()
         if pid:
             os.kill(pid, signal.SIGTERM)
+            # The owner was checked before SIGTERM. During exit macOS can
+            # return a truncated command or a zombie whose parent is still
+            # running the browser suite. Only wait for this PID, never
+            # signal a replacement or stop PG while the server may be live.
             for _ in range(150):
                 time.sleep(.1)
-                if not self.running():
+                try:
+                    os.kill(pid, 0)
+                except ProcessLookupError:
+                    break
+                state = subprocess.run(['ps', '-p', str(pid), '-o', 'state='],
+                                       capture_output=True, text=True)
+                if state.returncode == 0 and state.stdout.strip().startswith('Z'):
                     break
             else:
                 raise SystemExit('Service did not stop, leaving database running')
@@ -150,7 +160,7 @@ class Local:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=['build', 'migrate', 'account', 'demo', 'start', 'stop',
-                                            'restart', 'health', 'test', 'browser', 's2', 's3', 's4', 's5'])
+                                            'restart', 'health', 'test', 'browser', 's2', 's3', 's4', 's5', 's6', 's6-smoke'])
     parser.add_argument('profile', choices=list(PORTS), default='v03', nargs='?')
     args = parser.parse_args()
     cmd = args.command
@@ -158,7 +168,7 @@ def main():
     if HOME.is_symlink():
         raise SystemExit('S1 home must be local')
     HOME.chmod(0o700)
-    if cmd in ('browser', 's2', 's3', 's4', 's5'):
+    if cmd in ('browser', 's2', 's3', 's4', 's5', 's6', 's6-smoke'):
         suite = 's2' if cmd == 'browser' else cmd
         cmd = 'browser'
     profile = {'test': 'test', 'browser': 'e2e'}.get(cmd, args.profile)
@@ -221,7 +231,7 @@ def main():
         else:
             local.start()
     if cmd == 'browser':
-        run('.venv/bin/python', '-B', f'server/acceptance/{suite}/browser.py', env=env)
+        run('.venv/bin/python', '-B', ('server/acceptance/s6/smoke.py' if suite=='s6-smoke' else f'server/acceptance/{suite}/browser.py'), env=env)
 
 
 if __name__ == '__main__':

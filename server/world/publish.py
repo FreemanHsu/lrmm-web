@@ -11,7 +11,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 S0 = ROOT / 'research' / 's0'
-OPEN = {'057', '003', '006', '023'}
+OPEN = set('002 003 006 014 015 017 021 023 025 031 033 035 036 038 050 052 057 '
+           '059 060 063 066 067 081 082 083 084 085 086 087 111 112 113 114 130 131 160 161'.split())
+STATIONS = {'057': ['111', '130'], '111': ['057'], '130': ['057']}
 
 
 def read(path):
@@ -69,8 +71,17 @@ class Grid:
         flags = base64.b64decode(w['flags_b64'], validate=True)
         attrs = base64.b64decode(w['metadata_b64'], validate=True)
         check(len(flags) == 65536 and len(attrs) == 131072, f'{key}: invalid grid')
-        # The current player and pet masks agree for every S2 cell.
-        self.pet_compatible = all((f & 3) in (0, 3) for f in flags)
+        # Both use the player grid. 111 includes additional pet-only cells,
+        # never the reverse. A player-only cell would make following unsafe.
+        self.pet_compatible = all((f & 3) != 2 for f in flags)
+        self.pet_only = sum((f & 3) == 1 for f in flags)
+        self.objects = hashlib.sha256(b''.join(bytes(o['raw']) for o in w['objects'])).hexdigest()
+        prefix = '' if key == '057' else f'maps/{key}/'
+        check([w['ground_atlas'], w['objects_atlas']] ==
+              [prefix + name for name in ('ground-atlas.png', 'objects-atlas.png')],
+              f'{key}: texture path')
+        self.assets = {prefix + f: hashlib.sha256((path/f).read_bytes()).hexdigest()
+                       for f in ('world-data.js', 'ground-atlas.png', 'objects-atlas.png')}
         self.digest = hashlib.sha256(flags + attrs).hexdigest()
         self.label = w['label']
         self.exits = defaultdict(list)
@@ -137,6 +148,13 @@ def build(selected=OPEN):
         check(g.pin == clients[k]['client_sha256'], f'{k}: unregistered Web version')
         if g.pin == records[k]['sha256']:
             same.add(k)
+    reviewed = read(HERE / 'reconciled.json')
+    check(set(reviewed) == {'031', '038'} == grids.keys() - same, 'new version conflict')
+    for k, pair in reviewed.items():
+        g = grids[k]
+        check((g.pin, records[k]['sha256'], g.digest, g.objects) ==
+              (pair['client'], pair['server'], pair['grid'], pair['objects34']),
+              f'{k}: unreviewed map version')
     witness = {(str(r['origin']).zfill(3), r['attr']): r['pin']
                for r in read(S0 / 'c/roundtrip.json')['legs']}
     gates = {}
@@ -181,14 +199,47 @@ def build(selected=OPEN):
           'S1 birth area changed')
     full = {a for a, _ in routes(arcs, grids, home)}
     clean = {a for a, _ in routes(arcs, same, home)}
-    active = routes(arcs, selected, home)
-    check(selected <= clean and {a for a, _ in active} == selected and len(active) == len(selected),
+    active = set()
+    stops = {}
+    walk = {}
+    zone_rows = {r['idx'].zfill(3): r for r in rows(S0 / 'c/zone.csv')}
+    for k in sorted(selected & STATIONS.keys()):
+        check(zone_rows[k]['status'] == 'verified' and zone_rows[k]['revive_zone_layernum'] == '254',
+              f'{k}: station layer not verified')
+        g = grids[k]
+        cells = g.landing(254)
+        check(cells and len({g.cc[i] for i in cells}) == 1, f'{k}: unsafe station')
+        stop = center(cells)
+        stops[k] = dict(map=k, layer=254, cell=divmod(stop, 256))
+        group = routes(arcs, selected, (k, g.cc[stop]))
+        check(not group & active, f'{k}: redundant travel route')
+        active.update(group)
+        walk.update({a: k for a, _ in group})
+    check('057' in selected and selected <= same | reviewed.keys() and
+          {a for a, _ in active} == selected and len(active) == len(selected),
           'publication requires a single reachable component per map and pinned versions')
     check(all(grids[k].pet_compatible for k in selected),
           'separate pet collision grid required')
     components = dict(active)
-    zones = {k: dict(ground=g.ground(components[k]), layers=g.layers, portals=[])
-             for k, g in grids.items() if k in selected}
+    audio = ROOT / 'web/map-bgm'
+    music = read(audio / 'manifest.json')
+    script = (audio / 'map-bgm-assets.js').read_text()
+    bundled = json.JSONDecoder().raw_decode(script.split('const p=', 1)[1])[0]
+    check(music['maps'] == bundled['maps'], 'BGM map mismatch')
+    for track in {music['maps'][k] for k in selected}:
+        name = f'{track}.mp3'
+        entry = bundled['tracks'][str(track)]
+        check(entry['src'] == 'map-bgm/' + name and entry['sha256'] == music['output_sha256'][name]
+              == hashlib.sha256((audio/name).read_bytes()).hexdigest(), f'BGM mismatch: {name}')
+    zones = {}
+    for k, g in grids.items():
+        if k not in selected:
+            continue
+        label = records[k]['name'] if k == '130' else g.label
+        zones[k] = dict(label=label, walk=walk[k], bgm=music['maps'][k], assets=g.assets,
+                        ground=g.ground(components[k]), layers=g.layers, portals=[])
+        if k in stops:
+            zones[k].update(stop=stops[k], travel=[b for b in STATIONS[k] if b in stops])
     for (a, attr), (b, layer, landing, lips) in sorted(gates.items()):
         if a not in selected or b not in selected:
             continue
@@ -201,7 +252,7 @@ def build(selected=OPEN):
         zones[a]['portals'].append(dict(to=b, attr=attr, exit=exit_cell, arrival=pos,
                                         cells=[divmod(i, 256) for i in lips]))
 
-    ledger = ['map\tlabel\tweb_xmp_sha256\tserver_xmp_sha256\tgrid_sha256\tinbound\toutbound\tunbound_attr\tround_trip\tclean_round_trip\tstatus']
+    ledger = ['map\tlabel\tweb_xmp_sha256\tserver_xmp_sha256\tgrid_sha256\tinbound\toutbound\tunbound_attr\tround_trip\tclean_round_trip\tstatus\tversion_check\twalk_group\tstation_254\tpet_only']
     for k, g in grids.items():
         status = ('published' if k in selected else 'version_conflict' if k not in same else
                   'independent_entry' if k not in full else
@@ -210,12 +261,14 @@ def build(selected=OPEN):
         ledger.append('\t'.join([k, g.label, g.pin, records[k]['sha256'], g.digest,
                                  ','.join(inbound[k]) or '-', ','.join(outbound[k]) or '-',
                                  ','.join(map(str, extra)) or '-', str(int(k in full)),
-                                 str(int(k in clean)), status]))
+                                 str(int(k in clean)), status, 'same' if k in same else 'reconciled',
+                                 walk.get(k, '-'), ','.join(map(str, stops[k]['cell'])) if k in stops else '-',
+                                 str(g.pet_only)]))
     summary = (f'{len(grids)} Web maps, {len(gates)} gates, {len(same)} versions match, '
                f'{len(full)} round trips, {len(clean)} after isolation, '
                f'{len(zones)} published with {sum(len(z["portals"]) for z in zones.values())} gates')
     return {HERE.parent / 'internal/maps/atlas.json':
-            json.dumps(dict(version=2, zones=zones), separators=(',', ':'))+'\n',
+            json.dumps(dict(version=3, zones=zones), separators=(',', ':'))+'\n',
             HERE / 'maps.tsv': '\n'.join(ledger)+'\n'}, summary
 
 

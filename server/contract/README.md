@@ -66,3 +66,11 @@ buy、sell 传 npc、quote、十进制字符串总价 price，lines 每行有 sl
 world.game.pets 是本人宠物快照，list 含持久 ID、种类、位置、槽、等级、经验、HP/MP 与上限、继承和腰带。pity 按种类记录未掉次数，mix_skill 记录技巧，previews 仅列口袋内有向组合。world.pets 和 entities 各自的 pets 仅投影视野内的出战实例、类型、位置、阵位、等级、HP 条、动作和目标。独战不播主人攻击动作。商店增加 4、5 号货位。
 
 沿用 /api/game。pet_grant 的 target 为 "2" 或 "85"，其余宠物命令 target 均为持久实例号。pet_team、pet_pocket、pet_vault 用 0 起 slot，已占时双向核验后交换。pet_revive 使用出生点附近服务，pet_scroll 用 434。pet_hp、pet_mp 使用对应药水。pet_equip、pet_unequip 操作 1330。pet_mix 指定主宠和 other 副宠，提交带 confirm，随机结果和扣款同回执。pet_attack 的 other 是怪物实例，pet_follow 回到跟随。/api/move 增加 pet_move，以 target、x、y 指挥一只宠物，沿用入图和输入序号。新图重新跟随，不保存单独行走路径。参见[规则](../internal/pets/README.md)。
+
+## S6 扩展 · Schema 6
+
+world.maps 按连通区增加 walk，world.travel 提供站点 cell、near、cost 与 destinations。/api/game 的 travel 传 target 三位图号和十进制字符串 price。逐次验证站点、线路、费用与落点。旅行、回城及正常穿门均更新入图代次，旅行另写同版本 GP 和旅行记录。
+
+world.game.skills 包含已学等级 levels、可用点数 points、定义 rows、当前读条 casting 及状态倒计时。learn 使用 key 学习或升阶，cast 使用 key、敌方技能的 target 怪物实例和宠技的 other 出战实例。先提交耗魔与受理结果，后续时钟决定技能是否被打断、命中或被抵挡。重查只返回首次受理回执。冷却与增益在当前世界内存计算，持久化学习、消耗和效果所改资产。详情见[技能](../internal/combat/SKILLS.md)。
+
+world.game.quests 含 states、flags 及定义与进度合并的 rows。quest_start、quest_finish 均传 target 为十进制任务号字符串。状态 0 未接、1 进行中、2 已完成。继续使用人物资产版本和原请求号恢复。按[任务](../internal/quests/README.md)复查所在地图、三步可达范围、等级、前置、背包和口袋，完成时同事务写 quest:任务号 的唯一标记。任务、技能和开关仅发给本人。无用户提供的脚本执行入口。

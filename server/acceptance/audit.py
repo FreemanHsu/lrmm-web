@@ -32,6 +32,12 @@ def accounts(ids):
             FROM pet_ledger e WHERE e.character_id=scope.id),'[]'),
         'pet_progress',COALESCE((SELECT json_agg(to_jsonb(e)-'character_id' ORDER BY version)
             FROM pet_progress_ledger e WHERE e.character_id=scope.id),'[]'),
+        'adventure',COALESCE((SELECT json_agg(to_jsonb(e)-'character_id' ORDER BY version)
+            FROM adventure_ledger e WHERE e.character_id=scope.id),'[]'),
+        'rewards',COALESCE((SELECT json_agg(json_build_array(version,reward) ORDER BY version,reward)
+            FROM reward_grants e WHERE e.character_id=scope.id),'[]'),
+        'operations',COALESCE((SELECT json_agg(json_build_array(version,result) ORDER BY version)
+            FROM receipts e WHERE e.character_id=scope.id AND e.kind='game'),'[]'),
         'grants',COALESCE((SELECT json_agg(reward ORDER BY reward) FROM reward_grants r
             WHERE r.character_id=scope.id),'[]'),
         'receipts',(SELECT count(*) FROM receipts r WHERE r.character_id=scope.id AND r.kind='game'),
@@ -51,6 +57,21 @@ def check(rows):
     for r in rows.values():
         state = r['state']
         assert r['receipts']==state['version']
+        assert [row[0] for row in r['operations']]==list(range(1,state['version']+1))
+        journal={'skills':{},'quests':{},'flags':{}}
+        for e in r['adventure']:
+            assert journal==e['prior']
+            journal=e['current_state']
+            if e['reason']=='travel':
+                assert (e['origin'],e['destination']) in [('057','130'),('130','057'),('057','111'),('111','057')]
+                delta=sum(g['delta'] for g in r['gp'] if g['version']==e['version'])
+                assert delta==(-40 if e['origin']=='057' else 0)
+            if e['reason']=='quest_finish':
+                rewards=[k for ver,k in r['rewards'] if ver==e['version']]
+                assert len(rewards)==1 and rewards[0].startswith('quest:')
+                assert journal['quests'][rewards[0].split(':')[1]]==2
+        assert all(journal[key]==state[key] for key in journal)
+        assert all(1<=v['version']<=r['receipts'] for table in ('gp','items','pets','pet_progress','adventure') for v in r[table])
         assert sorted(r['grants'])==sorted(k for k,v in state['grants'].items() if v)
         wallet = bank = 0
         for gp in r['gp']:
@@ -107,7 +128,7 @@ def reconcile(summaries, path):
             assert r[field]==s['hero'][field],field
         for field in ('version','gear','bank','vault','grants','points','auto'):
             assert r['state'][field]==s[field],field
-        for field in ('pets','pity','mix_skill'):
+        for field in ('pets','pity','mix_skill','skills','flags','quests'):
             if field in s:
                 assert r['state'][field]==s[field],field
         assert r['state']['bag']==[{k:v for k,v in item.items() if k in ('id','kind','qty','slot')} for item in s['bag']]

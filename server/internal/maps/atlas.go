@@ -6,6 +6,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"slices"
 )
 
@@ -34,6 +35,12 @@ type portal struct {
 	Cells []Cell
 }
 type zone struct {
+	Label    string
+	Walk     string
+	BGM      int
+	Assets   map[string]string
+	Stop     *Position
+	Travel   []string
 	Ground   []byte // 256 x 256 bits, x-major, least significant bit first
 	Layers   map[int][][4]int
 	Portals  []portal
@@ -56,11 +63,11 @@ func decode(data []byte) (*Atlas, error) {
 		return nil, err
 	}
 	a := &Atlas{zones: file.Zones}
-	if file.Version != 2 || a.zones["057"] == nil {
+	if file.Version != 3 || a.zones["057"] == nil {
 		return nil, fmt.Errorf("invalid atlas version or home")
 	}
 	for id, z := range a.zones {
-		if z == nil || len(z.Ground) != 256*256/8 {
+		if z == nil || z.Label == "" || a.zones[z.Walk] == nil || len(z.Ground) != 256*256/8 {
 			return nil, fmt.Errorf("invalid ground on %s", id)
 		}
 		z.triggers = make(map[Cell]Gate)
@@ -79,8 +86,23 @@ func decode(data []byte) (*Atlas, error) {
 	}
 	a.zones[home.Map].entries[home.Layer] = true
 	for id, z := range a.zones {
+		if z.Stop != nil {
+			if z.Stop.Map != id || z.Walk != id || z.Stop.Layer != 254 || !a.landing(*z.Stop) {
+				return nil, fmt.Errorf("invalid station on %s", id)
+			}
+			z.entries[z.Stop.Layer] = true
+		}
+		if a.zones[z.Walk].Stop == nil {
+			return nil, fmt.Errorf("missing station for %s", id)
+		}
+		for _, dst := range z.Travel {
+			other := a.zones[dst]
+			if z.Stop == nil || dst == id || other == nil || other.Stop == nil || !slices.Contains(other.Travel, id) {
+				return nil, fmt.Errorf("invalid trip from %s to %s", id, dst)
+			}
+		}
 		for _, p := range z.Portals {
-			if p.Attr < 100 || p.To != p.Arrival.Map || !a.landing(p.Arrival) || !slices.Contains(p.Cells, p.Exit) {
+			if p.Attr < 100 || p.To != p.Arrival.Map || !a.landing(p.Arrival) || a.zones[p.To].Walk != z.Walk || !slices.Contains(p.Cells, p.Exit) {
 				return nil, fmt.Errorf("invalid gate on %s/%d", id, p.Attr)
 			}
 			a.zones[p.To].entries[p.Arrival.Layer] = true
@@ -181,4 +203,57 @@ func (a *Atlas) GateAt(id string, c Cell) (Gate, bool) {
 		return g, ok
 	}
 	return Gate{}, false
+}
+
+// Zones exposes labels and walking groups without exposing the mutable atlas.
+func (a *Atlas) Zones() []map[string]string {
+	out := make([]map[string]string, 0, len(a.zones))
+	for _, id := range slices.Sorted(maps.Keys(a.zones)) {
+		z := a.zones[id]
+		out = append(out, map[string]string{"map": id, "label": z.Label, "walk": z.Walk})
+	}
+	return out
+}
+
+// MapAssets returns the hashes of the same Web projections used by the importer.
+func (a *Atlas) MapAssets() map[string]string {
+	out := map[string]string{}
+	for _, z := range a.zones {
+		maps.Copy(out, z.Assets)
+	}
+	return out
+}
+
+func (a *Atlas) Music(id string) int {
+	if z := a.zones[id]; z != nil {
+		return z.BGM
+	}
+	return 0
+}
+
+func (a *Atlas) Stop(id string) (Position, bool) {
+	if z := a.zones[id]; z != nil && z.Stop != nil {
+		return *z.Stop, true
+	}
+	return Position{}, false
+}
+
+func (a *Atlas) Station(p Position) bool {
+	stop, ok := a.Stop(p.Map)
+	if !ok || !a.Valid(p) {
+		return false
+	}
+	dx, dy := p.Cell[0]-stop.Cell[0], p.Cell[1]-stop.Cell[1]
+	return max(dx, -dx, dy, -dy) <= 3
+}
+
+// Travel lists possible arrivals only. The caller checks Station at commit.
+func (a *Atlas) Travel(from string) []Position {
+	var out []Position
+	if z := a.zones[from]; z != nil {
+		for _, id := range z.Travel {
+			out = append(out, *a.zones[id].Stop)
+		}
+	}
+	return out
 }

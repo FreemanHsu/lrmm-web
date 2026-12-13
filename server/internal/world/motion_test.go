@@ -257,3 +257,63 @@ func TestTriggerAndCancel(t *testing.T) {
 		t.Fatal("invalid source", err)
 	}
 }
+
+func TestAtlasNavigation(t *testing.T) {
+	a := atlas(t)
+	for _, row := range a.Zones() {
+		id := row["map"]
+		base, ok := a.Stop(row["walk"])
+		if !ok {
+			t.Fatal("missing hub", id)
+		}
+		m := Motion{Pos: base}
+		if id != base.Map && m.Navigate(a, id) != nil {
+			t.Fatal("unreachable", id)
+		}
+		finish := func(zone string) {
+			for i := 0; i < 50000 && m.Moving; i++ {
+				m.Step(a)
+			}
+			if m.Moving || m.Pos.Map != zone || !a.Valid(m.Pos) {
+				t.Fatal("stalled", zone, m.Pos)
+			}
+		}
+		finish(id)
+		if id == "031" || id == "038" || id == "130" {
+			for _, c := range map[string][]maps.Cell{"031": {{58, 122}, {38, 150}}, "038": {{111, 68}}, "130": {{134, 151}}}[id] {
+				if err := m.Move(a, c); err != nil {
+					t.Fatal(id, c, err)
+				}
+				finish(id)
+			}
+		}
+		for _, g := range a.Gates(id) {
+			before := m
+			if err := m.Move(a, g.Exit); err != nil {
+				t.Fatal(id, g, err)
+			}
+			finish(g.To)
+			if m.Pos != g.Arrival {
+				t.Fatal("wrong arrival", g, m.Pos)
+			}
+			m = before
+		}
+		if err := m.Navigate(a, base.Map); err != nil {
+			t.Fatal("return", id, err)
+		}
+		finish(base.Map)
+		if err := m.Move(a, base.Cell); err != nil {
+			t.Fatal("station", id, err)
+		}
+		finish(base.Map)
+		if !a.Station(m.Pos) {
+			t.Fatal("outside station", m.Pos)
+		}
+	}
+	for _, id := range []string{"111", "112", "113", "114", "130"} {
+		m := Motion{Pos: spawn}
+		if err := m.Navigate(a, id); err != ErrNoRoute {
+			t.Fatal("free travel via navigation", id, err)
+		}
+	}
+}

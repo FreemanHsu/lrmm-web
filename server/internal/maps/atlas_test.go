@@ -26,7 +26,7 @@ func TestPersistentPositions(t *testing.T) {
 		}
 	}
 	for _, p := range []Position{
-		{"057", Cell{91, 110}, 255}, {"057", Cell{91, 110}, 102}, // unopened 160
+		{"057", Cell{91, 110}, 255}, {"057", Cell{91, 110}, 103}, // no such entry
 		{"057", Cell{0, 0}, 254},     // disconnected outside the playable region
 		{"057", Cell{179, 84}, 254},  // trigger
 		{"003", Cell{115, 142}, 103}, // bridge wall
@@ -117,8 +117,14 @@ func TestTriggers(t *testing.T) {
 	a := atlas(t)
 	for id, count := range map[string]int{"057": 12, "003": 57, "006": 158, "023": 64} {
 		z := a.zones[id]
-		if len(z.triggers) != count {
-			t.Fatalf("%s: got %d triggers", id, len(z.triggers))
+		core := 0
+		for _, g := range z.triggers {
+			if slices.Contains([]string{"057", "003", "006", "023"}, g.To) {
+				core++
+			}
+		}
+		if core != count || len(z.triggers) != map[string]int{"057": 20, "003": 121, "006": 194, "023": 235}[id] {
+			t.Fatalf("%s: got %d original and %d total triggers", id, core, len(z.triggers))
 		}
 		for c, g := range z.triggers {
 			actual, ok := a.GateAt(id, c)
@@ -127,7 +133,7 @@ func TestTriggers(t *testing.T) {
 			}
 		}
 	}
-	for _, id := range []string{"160", "031", "038", "57", ""} {
+	for _, id := range []string{"162", "030", "039", "57", ""} {
 		if a.Walkable(id, Cell{91, 110}) || len(a.Gates(id)) != 0 || len(a.Steps(id, Cell{91, 110})) != 0 {
 			t.Error("unpublished map", id)
 		}
@@ -136,8 +142,8 @@ func TestTriggers(t *testing.T) {
 
 func TestInvalidPublication(t *testing.T) {
 	for from, to := range map[string]string{
-		`"version":2`:     `"version":1`,
-		`"layer":103`:     `"layer":254`,
+		`"version":3`:     `"version":1`,
+		`"layer":103`:     `"layer":255`,
 		`"cell":[56,217]`: `"cell":[55,220]`,
 		`"exit":[73,30]`:  `"exit":[73,31]`,
 		`"to":"006"`:      `"to":"031"`,
@@ -147,5 +153,104 @@ func TestInvalidPublication(t *testing.T) {
 		if _, err := decode(bad); err == nil {
 			t.Errorf("accepted %s", to)
 		}
+	}
+}
+
+func TestStations(t *testing.T) {
+	a := atlas(t)
+	for _, stop := range []Position{
+		{"057", Cell{91, 110}, 254}, {"111", Cell{131, 114}, 254}, {"130", Cell{133, 158}, 254},
+	} {
+		got, ok := a.Stop(stop.Map)
+		if !ok || got != stop || !a.Station(got) {
+			t.Fatal("invalid station", stop, got)
+		}
+		expected := []string{"057"}
+		if stop.Map == "057" {
+			expected = []string{"111", "130"}
+		}
+		trips := a.Travel(stop.Map)
+		if len(trips) != len(expected) {
+			t.Fatal("destinations", stop, trips)
+		}
+		for i, arrival := range trips {
+			if arrival.Map != expected[i] || !a.Station(arrival) || !slices.Contains(a.Travel(arrival.Map), stop) {
+				t.Fatal("no return trip", arrival)
+			}
+		}
+		trips[0] = Position{}
+		if !a.Station(a.Travel(stop.Map)[0]) {
+			t.Fatal("mutable station data")
+		}
+	}
+	if !a.Station(Position{"057", Cell{94, 113}, 101}) || a.Station(Position{"057", Cell{95, 110}, 254}) ||
+		a.Station(Position{"057", Cell{91, 110}, 255}) || a.Station(Position{"111", Cell{34, 168}, 254}) {
+		t.Fatal("station radius / entry")
+	}
+	for _, id := range []string{"003", "067", "112", "114", "999"} {
+		if _, ok := a.Stop(id); ok || len(a.Travel(id)) != 0 {
+			t.Fatal("unexpected station", id)
+		}
+	}
+}
+
+func TestPublishedMapGraph(t *testing.T) {
+	a := atlas(t)
+	zones := a.Zones()
+	if len(zones) != 37 || len(a.MapAssets()) != 3*len(zones) {
+		t.Fatal("map count / assets")
+	}
+	total := 0
+	for _, z := range zones {
+		id := z["map"]
+		gates := a.Gates(id)
+		if z["label"] == "" || a.Music(id) == 0 {
+			t.Fatal("incomplete map", id)
+		}
+		start, ok := a.Stop(id)
+		if !ok {
+			if len(gates) == 0 {
+				t.Fatal("isolated map", id)
+			}
+			start = Position{Map: id, Cell: gates[0].Exit}
+			for _, back := range a.Gates(gates[0].To) {
+				if back.To == id {
+					start = back.Arrival
+					break
+				}
+			}
+		}
+		if !a.Valid(start) {
+			t.Fatal("invalid starting cell", start)
+		}
+		seen := reached(a, start)
+		for _, g := range gates {
+			total++
+			actual, ok := a.GateAt(id, g.Exit)
+			if !ok || actual != g || !seen[g.Exit] || !a.Valid(g.Arrival) || a.zones[g.To].Walk != z["walk"] {
+				t.Fatalf("%s: invalid gate %+v", id, g)
+			}
+			ret := slices.IndexFunc(a.zones[g.To].Portals, func(p portal) bool {
+				return p.To == id && p.Attr == g.Arrival.Layer && seen[p.Arrival.Cell]
+			})
+			if ret < 0 {
+				t.Fatalf("%s: missing matching return from %+v", id, g)
+			}
+		}
+	}
+	if total != 88 {
+		t.Fatal(total)
+	}
+}
+
+func TestReconciledCollision(t *testing.T) {
+	a := atlas(t)
+	for _, c := range []Cell{{109, 68}, {109, 69}, {110, 68}, {110, 69}, {112, 68}, {112, 69}, {113, 67}, {113, 68}, {113, 69}, {114, 67}, {114, 68}} {
+		if a.Walkable("038", c) {
+			t.Fatal("server opened Web obstacle", c)
+		}
+	}
+	if !a.Walkable("038", Cell{111, 68}) || a.Walkable("111", Cell{34, 168}) {
+		t.Fatal("changed passage or pet-only area")
 	}
 }

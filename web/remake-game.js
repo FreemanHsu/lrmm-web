@@ -93,11 +93,12 @@ class RemakeGame {
    make('strong','game-points'),stats,make('strong','game-capacity'),bag);
   this.economy=new root.RemakeEconomy(this,{el,make,set,button,line});
   this.pets=new root.RemakePets(this,{make,el,put,set,button,line});
+  this.adventure=new root.RemakeAdventure(this,{make,el,put,set,button,line});
   this.controls={attack,stop,rest,approach,choose,pick,reach,auto,gold,check,retry};
   panel.hidden=true;world.place.append(panel);
  }
- clear(){
-  this.economy.clear();this.pets.clear();this.companions.clear();
+ clear(retain=false){
+  this.adventure.clear(retain);this.economy.clear();this.pets.clear();this.companions.clear();
   this.w=null;this.panel.hidden=true;this.hits=[];this.enemies.clear();
   this.monsters.replaceChildren();this.drops.replaceChildren();el('game-bag').replaceChildren();
   for(const id of ['battle-status','combat-log','game-gold','game-capacity','game-points','target-health','actor-health'])set(el(id),'');
@@ -120,6 +121,7 @@ class RemakeGame {
  }
  hit(p){return hitAt(this.hits,p)}
  click(hit,selectOnly){
+  if(hit.action==='quest')return this.adventure.visit(hit.id);
   if(hit.action==='npc')return this.economy.visit(hit.id,selectOnly);
   const isDrop=hit.action==='pickup',list=isDrop?this.drops:this.monsters;
   if(![...list.options].some(o=>o.value===hit.id))return;
@@ -143,7 +145,7 @@ class RemakeGame {
   const seen=this.enemies;
   const old=this.monsters.value;
   patchList(this.monsters,enemies,(o,m)=>{
-   put(o,'hp',m.hp);put(o,'state',m.state);
+   put(o,'hp',m.hp);put(o,'stunned',!!m.stunned);put(o,'weakened',!!m.weakened);put(o,'state',m.state);
    set(o,'Lv.'+m.level+' '+m.name+' · '+distance(w.player.cell,m.cell)+' 格 ('+m.cell+')');
   });
   if(!seen.has(old)&&enemies.length)this.monsters.value=seen.has(w.game.target)?w.game.target:nearest(w.player,enemies).id;
@@ -157,7 +159,7 @@ class RemakeGame {
     set(item,'格 '+(b.slot+1)+'　'+b.name+' ×'+b.qty);
    });
   }
-  this.economy.sync(w);this.pets.sync(w);
+  this.economy.sync(w);this.pets.sync(w);this.adventure.sync(w);
   if(w.game.message&&(w.game.message!==before?.game.message||w.game.version!==before?.game.version)){
    const log=el('combat-log');
    log.prepend(make('div','',w.game.message));
@@ -205,10 +207,10 @@ class RemakeGame {
    p.map==='057'?'前往 003，寻找黑球球。':'附近没有可攻击的目标。');
   const width=(m?100*m.hp/m.max_hp:0)+'%';
   if(focus.style.getPropertyValue('--target-hp')!==width)focus.style.setProperty('--target-hp',width);
-  set(el('battle-status'),op?.note||'点击怪物或掉落，超出范围时先靠近。');
+  set(el('battle-status'),op?.note||g.message||'点击怪物或掉落，超出范围时先靠近。');
   c.check.hidden=!busy||op.waiting;c.retry.hidden=!op?.absent;
   c.choose.disabled=c.approach.disabled=!m;
-  c.attack.disabled=busy||!m;c.stop.disabled=busy||!g.target;
+  c.attack.disabled=busy||!m;c.stop.disabled=busy||(!g.target&&!g.skills?.casting);
   c.rest.disabled=c.auto.disabled=busy;
   set(c.rest,g.rest?'起身':'休息');set(c.auto,g.auto?'自动拾取 · 开':'自动拾取 · 关');
   if(c.auto.getAttribute('aria-pressed')!==String(g.auto))c.auto.setAttribute('aria-pressed',String(g.auto));
@@ -221,7 +223,7 @@ class RemakeGame {
    const b=el('stat-'+key);
    set(b,name+' '+p.stats[key]+' ＋');b.disabled=busy||!g.points;
   }
-  this.economy.paint();this.pets.paint();
+  this.economy.paint();this.pets.paint();this.adventure.paint();
   set(el('game-capacity'),'背包　'+(g.bag?.length||0)+' / 80');
  }
  queue(frame,now,label){
@@ -230,6 +232,7 @@ class RemakeGame {
   if(this.w.drops?.length&&Date.now()>=this.nextDropUpdate)this.updateDrops();
   const {ctx,camera}=this.world;
   this.economy.queue(ctx,camera,project,label,this.hits);
+  this.adventure.queue(ctx,camera,project,label,this.hits);
   for(const d of this.w.drops||[]){
    const pos=project(d.cell),x=pos.x-camera.x,y=pos.y-camera.y;
    root.WorldScene.diamond(ctx,camera,{x:d.cell[0],y:d.cell[1]},'#efb93d66','#ffe39a');
@@ -272,7 +275,7 @@ class RemakeGame {
      return;
     }
     this.hits.push({action:'attack',id:m.id,x:x-22,y:top,w:44,h:y-top+6});
-    this.tags.push({m,x,top,name:'Lv.'+m.level+' '+m.name,color:selected?'#ffe080':'#ffe6df',bar:'#fc836c'});
+    this.tags.push({m,x,top,name:(m.stunned?'眩晕 ':'')+(m.weakened?'虚弱 ':'')+'Lv.'+m.level+' '+m.name,color:selected?'#ffe080':'#ffe6df',bar:'#fc836c'});
    }});
   }
  }

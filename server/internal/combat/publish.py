@@ -2,6 +2,7 @@
 import argparse
 import csv
 import json
+from hashlib import sha256
 from pathlib import Path
 import subprocess
 
@@ -18,6 +19,30 @@ LOCATIONS = [
     (56, 23, 104, 35, 171, 79, 24, 20, {357: 50, 5917: 20}),
     (54, 23, 104, 33, 175, 84, 24, 20, {}),
 ]
+
+
+# Three adjacent patrols per destination. Preserve S3 rates and placements.
+for mob, zone, layer, cx, cy, hp, xp, gp, drops in [
+    (25, 17, 102, 37, 136, 102, 100, 18, {178: 25}),
+    (71, 14, 103, 154, 219, 162, 180, 30, {179: 25}),
+    (83, 2, 103, 133, 226, 184, 205, 34, {180: 25}),
+    (85, 25, 103, 162, 222, 210, 240, 40, {4418: 60}),
+]:
+    for dx, dy in ((-1, 0), (0, -1), (1, 0)):
+        LOCATIONS.append((mob, zone, layer, cx + dx, cy + dy, hp, xp, gp, drops))
+
+
+def check_atlases():
+    web = ROOT / 'web'
+    files = json.loads((ROOT / 'assets-manifest.json').read_text())['files']
+    coverage = json.loads((web / 'gameplay-assets-validation.json').read_text())
+    mobs = rows('mob', 'idx')
+    for kind in {mobs[row[0]]['monster_type'] for row in LOCATIONS}:
+        path = f'gameplay/{kind}.png'
+        digest = sha256((web / path).read_bytes()).hexdigest()
+        if (coverage['actor_coverage'][kind]['directions'] != 8 or
+                digest != coverage['output_sha256'][path] or digest != files[path]['sha256']):
+            raise ValueError(f'review atlas {kind}')
 
 
 def rows(name, key):
@@ -69,11 +94,14 @@ def generate():
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
+    parser.add_argument('--check-atlases', action='store_true')
     args = parser.parse_args()
+    if args.check_atlases:
+        check_atlases()
     data = generate()
     path = Path(__file__).with_name('catalog.go')
     if args.write:
         path.write_bytes(data)
     elif path.read_bytes() != data:
-        raise SystemExit('combat/catalog.go differs from S0 + combat-v1 rules')
+        raise SystemExit('combat/catalog.go differs from S0 + published spawn rules')
     print(f'199 thresholds, {len(LOCATIONS)} spawns validated')

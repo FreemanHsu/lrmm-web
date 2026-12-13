@@ -18,11 +18,6 @@ import (
 const checkpointInterval = 2 * time.Second
 const disconnectGrace = 5 * time.Second
 
-var zones = []map[string]string{
-	{"map": "057", "label": "马吉利塔"}, {"map": "003", "label": "马吉利塔北部"},
-	{"map": "006", "label": "马吉利塔西海岸"}, {"map": "023", "label": "米格瑞塔南部草原"},
-}
-
 func position(c store.Character) maps.Position {
 	return maps.Position{Map: c.Map, Cell: c.Cell, Layer: c.EntryLayer}
 }
@@ -68,7 +63,7 @@ func (l *lease) project(kind, req string) {
 	l.state.World = map[string]any{
 		"game": l.gameView(), "monsters": l.monsters, "drops": l.ground,
 		"map": c.Map, "player": c, "clock": map[string]int64{"server_tick": l.projectedAt},
-		"entities": l.peers, "pets": l.companions(position(c)), "maps": zones, "exits": l.service.atlas.Gates(c.Map),
+		"entities": l.peers, "pets": l.companions(position(c)), "maps": l.service.atlas.Zones(), "travel": l.travelView(), "exits": l.service.atlas.Gates(c.Map),
 		"motion": map[string]any{"input_seq": l.inputSeq, "direction": m.Direction, "moving": m.Moving,
 			"target": m.Target, "destination": m.Destination, "preview": m.Preview(4)},
 	}
@@ -131,6 +126,9 @@ func (s *Service) move(token string, r Request) Result {
 	}
 	if err != nil {
 		return failure(422, "NO_ROUTE")
+	}
+	if r.Action != "pet_move" && (l.motion.Moving || r.Action == "stop") {
+		l.interrupt()
 	}
 	if r.Action != "pet_move" && l.motion.Moving {
 		l.solo = ""
@@ -195,6 +193,7 @@ func (s *Service) step() {
 			continue
 		}
 		if l.detached(now) {
+			l.interrupt()
 			l.leash()
 			if l.target != "" || l.resting {
 				l.resting = false
@@ -319,6 +318,7 @@ func (l *lease) finish(wait bool) bool {
 		return false
 	}
 	if p.motion.Pos.Map != l.actor.Map {
+		l.interrupt()
 		l.state.EntryGeneration++
 		l.solo = ""
 		l.target = ""

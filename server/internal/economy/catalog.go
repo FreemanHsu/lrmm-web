@@ -11,7 +11,7 @@ import (
 
 //go:generate python3 -B publish.py --write
 
-const RulesVersion = "economy-v2"
+const RulesVersion = "economy-v3"
 
 type definition struct {
 	Name        string `json:"name"`
@@ -35,6 +35,11 @@ func potion(name, stat string, amount int) definition {
 }
 
 var items = map[int]definition{
+	178:  {Name: names[178], Limit: 1, Description: "女神的祝福 · 第一件信物，提交后保留"},
+	179:  {Name: names[179], Limit: 1, Description: "女神的祝福 · 第二件信物，提交后保留"},
+	180:  {Name: names[180], Limit: 1, Description: "女神的祝福 · 第三件信物，提交后保留"},
+	4417: {Name: names[4417], Limit: 1, Description: "勇士工会认证凭据"},
+	4418: {Name: names[4418], Limit: 10, Description: "勇士工会材料 · 收集十张交给贝乐"},
 	354:  {Name: names[354], Limit: 999, Description: "任务材料"},
 	355:  {Name: names[355], Limit: 999, Description: "任务材料"},
 	356:  {Name: names[356], Limit: 999, Description: "任务材料"},

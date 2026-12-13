@@ -1,4 +1,4 @@
-"""Validate and publish the S4–S5 subset. Run with --write to regenerate source.go."""
+"""Validate and publish the S4–S6 subset. Run with --write to regenerate source.go."""
 import argparse
 import csv
 import json
@@ -8,6 +8,8 @@ import subprocess
 DATA = Path(__file__).resolve().parents[3] / 'research/s0/c'
 # kind -> (type, original level, equip part); weapon order follows web/avatar.js.
 DEFINITIONS = {
+    178: (0, 0, 0), 179: (0, 0, 0), 180: (0, 0, 0),
+    4417: (0, 0, 0), 4418: (0, 0, 0),
     354: (0, 0, 0), 355: (0, 0, 0), 356: (0, 0, 0), 357: (0, 0, 0),
     431: (2, 0, 0), 434: (4, 0, 0), 1330: (4, 0, 0),
     5905: (1, 5, 3), 5911: (1, 8, 1), 5912: (1, 8, 1),
@@ -33,9 +35,11 @@ def subset(table, keys):
 
 def generate():
     items = subset('item', DEFINITIONS)
-    npc = subset('npc', {57, 84})
-    if any(npc[i]['birth_zone_idx'] != '57' or npc[i]['type'] != role
-           for i, role in [(57, '2'), (84, '3')]):
+    shops = {57: '57', 58: '59', 60: '63'}
+    npc = subset('npc', {*shops, 84})
+    if (npc[84]['birth_zone_idx'] != '57' or npc[84]['type'] != '3' or
+            any(npc[i]['birth_zone_idx'] != zone or npc[i]['type'] != '2' or npc[i]['sell_ratio'] != '50'
+                for i, zone in shops.items())):
         raise ValueError('invalid shop or storage')
     ratio = int(npc[57]['sell_ratio'])
     base = int(items[5917]['price'])
@@ -46,7 +50,9 @@ def generate():
     for k, expected in DEFINITIONS.items():
         row = items[k]
         signature = tuple(int(row[key]) for key in ('type', 'require_level', 'equip_part0'))
-        limit = 0 if expected[0] == 1 or k == 1330 else 999
+        limit = 0 if expected[0] == 1 or k in {178, 179, 180, 1330, 4417} else 999
+        if k == 4418:
+            limit = 10
         if signature != expected or int(row['maxCnt']) != limit or not row['name']:
             raise ValueError(f'review item {k}')
         out.append(f'{k}: {json.dumps(row["name"], ensure_ascii=False)},')
@@ -64,4 +70,4 @@ if __name__ == '__main__':
         path.write_bytes(data)
     elif path.read_bytes() != data:
         raise SystemExit('economy/source.go differs from reviewed S0 subset')
-    print(f'{len(DEFINITIONS)} items, 2 NPCs validated')
+    print(f'{len(DEFINITIONS)} items, 4 NPCs validated')

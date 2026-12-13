@@ -1,10 +1,10 @@
-# 自研游戏服务端 · S5 三宠与合成
+# 自研游戏服务端 · v0.3 本机重制版
 
 [验收报告](acceptance/s1/ACCEPTANCE.md) · [S1 开发提示词](prompts/S1.md) · [路线图](ROADMAP.md) · [四个模板](internal/store/README.md) · [Web 契约](contract/README.md) · [057 出生区](world/README.md)
 
-[S2–S6 已确认范围](prompts/S2-S6.md) · [连续验收](acceptance/S2-S6.md) · [S2 实测](acceptance/s2/ACCEPTANCE.md) · [S3 实测](acceptance/s3/ACCEPTANCE.md) · [S4 实测](acceptance/s4/ACCEPTANCE.md) · [S5 实测](acceptance/s5/ACCEPTANCE.md) · [地图发布](world/PUBLISH.md)
+[S2–S6 已确认范围](prompts/S2-S6.md) · [连续验收](acceptance/S2-S6.md) · [S2 实测](acceptance/s2/ACCEPTANCE.md) · [S3 实测](acceptance/s3/ACCEPTANCE.md) · [S4 实测](acceptance/s4/ACCEPTANCE.md) · [S5 实测](acceptance/s5/ACCEPTANCE.md) · [S6 实测](acceptance/s6/ACCEPTANCE.md) · [地图发布](world/PUBLISH.md)
 
-同一套网页有两个入口，新服由 Go 和独立 PostgreSQL 提供服务，旧入口沿用原网关。新服支持每账号三个槽、四模板、同图互见和四图往返。点击地面行走、再点改道，拖动查看远处。选择目的地后点「自动寻路」，按 Esc 或点「停止移动」取消。右键角色查看位置。
+同一套网页有两个入口，新服由 Go 和独立 PostgreSQL 提供服务，旧入口沿用原网关。新服支持每账号三个槽、四模板、同图互见、37 张地图和跨区旅行。点击地面行走、再点改道，拖动查看远处。选择目的地后点「自动寻路」，按 Esc 或点「停止移动」取消。右键角色查看位置。
 
 本版命令默认使用全新的 v03 目录和 18804。原 S1 的 play 和 18801 独立保留，勿用本版升级用户试玩档。
 
@@ -13,6 +13,19 @@
 打开背包与装备面板，分别领装备和药水。点物品后选择穿戴、用药、整理或转移。057 出生格可以直接访问商人和仓库。出城后用 431 回城，商人按货位收款，卖出银铃手套须再次确认。详见[经济规则](internal/economy/README.md)。
 
 点「宠物」选择一只初宠，选中口袋中的它再点出战。普通攻击会带领全队，单宠攻击只让选中的宠物参战。003 可取得黑球球与蹦蹦兔核心，拾取后用复活卷或回 057 花 30 GP 复活。两只都放入口袋且卸下腰带，主选黑球球、副选蹦蹦兔，在出生点核对费用和成功率，再确认合成。详见[宠物规则](internal/pets/README.md)。
+
+## 从新号走完七阶段
+
+|顺序|地点与目标|交付时核对|
+|---|---|---|
+|1|057 德比接取，在 003 打天使蜜蜂、刺球、尖甲虫|354、355、356 各看一颗，三颗保留，0 GP|
+|2|017 神树接取。去 023 找大头鹰，回 017 交付|接取扣三珠各一。交付扣 357 一件，0 GP|
+|138、139|057 贝乐，分别达到 Lv10、Lv15。到 025 (162,222) 找拳击兔|先得 4417 和 600 XP。再交 4418 十张，得 101 核心和 8000 XP，口袋留一格|
+|104、105、106|Lv6 起依次到 017 奶嘴鹰、014 绿蔬、002 红眼蓝鲸附近找 NPC|各自核对 178、179、180，信物保留|
+
+「任务」提供对话、材料进度、奖励以及寻路。先前往 NPC 所在图，到站后再点靠近。背包里才可交付，寄存的信物应先取出。057、059、063 有商人。去 111 或 130 需从 057 出生点到旅行站，出发 40 GP，返回免费。跨图导航只走同一连通区域，输入本图坐标也按正常速度步行。
+
+「技能」每级累计两点，共八种主动技。点学习后可按 1–8 施法，文字输入或下拉框聚焦时先点回场景。宠物猛咬需选择一只出战宠物及怪物。移动、停止可打断施法，消耗和冷却保留。按[技能规则](internal/combat/SKILLS.md)核查施法、落空与抵挡。任务配置与来源见[七阶段任务](internal/quests/README.md)。
 
 ## 在已准备好的 MacBook 试玩
 
@@ -46,7 +59,7 @@ LRMM_CONFIG=/dev/null LRMM_CLIENT_ROOT="/path/to/client" .venv/bin/python tools/
 server/s1 demo
 ```
 
-运行依赖 web 的源码、world-data.js、avatar-assets.js、四图的地图图集、数据脚本、小地图及背景音乐、native-entry 背景、建角预览和四张基础角色图集。缺文件时启动会报出路径，详见[静态资源白名单](internal/httpapi/assets.go)。运行不读取旧档、镜像或研究目录。无需网关、SSH 或 Windows。入口只接受 IPv6 回环主机，不能用 localhost 或旧入口地址替换。
+运行依赖 web 的源码、world-data.js、avatar-assets.js、37 图的地图图集、数据脚本、小地图及背景音乐、native-entry 背景、建角预览、四模板及穿戴外观和战斗宠物图集。缺文件时启动会报出路径，详见[静态资源白名单](internal/httpapi/assets.go)。运行不读取旧档、镜像或研究目录。无需网关、SSH 或 Windows。入口只接受 IPv6 回环主机，不能用 localhost 或旧入口地址替换。
 
 ## 代码导航
 
@@ -77,6 +90,9 @@ server/s1 browser
 server/s1 s3
 server/s1 s4
 server/s1 s5
+server/s1 s6-smoke
+server/s1 s6    # 独占 e2e，完整长测超过两小时
+python3 -B server/acceptance/s6/verify.py
 server/s1 stop e2e
 ```
 

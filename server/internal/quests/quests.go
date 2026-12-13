@@ -1,0 +1,263 @@
+// Package quests implements a closed, versioned set of NPC interactions.
+// Both the private journal and the command handler read the same stages.
+package quests
+
+import (
+	"fmt"
+	stdmaps "maps"
+	"slices"
+	"strconv"
+	"strings"
+
+	"lrmm/internal/combat"
+	"lrmm/internal/economy"
+	"lrmm/internal/maps"
+	"lrmm/internal/pets"
+	"lrmm/internal/store"
+)
+
+const RulesVersion = "quests-v1"
+
+type material struct{ kind, count int }
+type stage struct {
+	needs   []material
+	consume bool
+	flags   []int
+}
+type quest struct {
+	id               int
+	title, npc, zone string
+	cell             maps.Cell
+	dialog, route    string
+	level, previous  int
+	requires         []int
+	start, finish    stage
+	item, core, xp   int
+}
+
+var pearls = []material{{354, 1}, {355, 1}, {356, 1}}
+var catalog = []quest{
+	{id: 1, title: "传说的序章", npc: "德比", zone: "057", cell: maps.Cell{89, 108},
+		dialog: "先领新手补给，穿好武器和铠甲。带回三颗声音宝珠，让我看看它们是否完好。",
+		route:  "003 天使蜜蜂、刺球、尖甲虫分别掉落三珠，在入口 (24,182) 附近寻找。",
+		start:  stage{flags: []int{1000}}, finish: stage{needs: pearls, flags: []int{7, 8}}},
+	{id: 2, title: "繁殖之树", npc: "神树", zone: "017", cell: maps.Cell{33, 134},
+		dialog:   "三颗宝珠可以唤醒我。再带来一片恢复之叶，我就能重新生长。",
+		route:    "003 收集三珠。恢复之叶来自 023 大头鹰 (35,171)，从 006 前往。",
+		previous: 1, requires: []int{8}, start: stage{needs: pearls, consume: true, flags: []int{1001}}, finish: stage{needs: []material{{357, 1}}, consume: true, flags: []int{9}}},
+	{id: 138, title: "勇士工会任务第1阶段", npc: "贝乐", zone: "057", cell: maps.Cell{93, 108},
+		dialog: "想加入勇士工会？让我看看你的历练。", route: "可到 017 奶嘴鹰 (37,136) 附近练级。",
+		level: 10, start: stage{flags: []int{291}}, finish: stage{flags: []int{292}}, item: 4417, xp: 600},
+	{id: 139, title: "勇士工会任务第2阶段", npc: "贝乐", zone: "057", cell: maps.Cell{93, 108},
+		dialog: "工会需要一批皮革。记得给新伙伴留一个口袋空位。", route: "从 014 前往 025，拳击兔 (162,222) 掉落莱皮恩的皮。",
+		level: 15, previous: 138, requires: []int{292}, start: stage{flags: []int{293}}, finish: stage{needs: []material{{4418, 10}}, consume: true, flags: []int{294}}, core: 101, xp: 8000},
+	{id: 104, title: "女神的祝福第1阶段", npc: "埃克特", zone: "017", cell: maps.Cell{33, 138},
+		dialog: "请出示第一件信物。下一站去湿地寻找凌柏林。", route: "017 奶嘴鹰 (37,136) 掉落。",
+		level: 6, start: stage{flags: []int{1015}}, finish: stage{needs: []material{{178, 1}}, flags: []int{3, 1016}}},
+	{id: 105, title: "女神的祝福第2阶段", npc: "凌柏林", zone: "014", cell: maps.Cell{149, 220},
+		dialog: "请出示第二件信物。最后去黑尔斯波入口寻找洛维德。", route: "014 绿蔬 (154,219) 掉落。",
+		level: 6, previous: 104, requires: []int{3}, start: stage{flags: []int{1017}}, finish: stage{needs: []material{{179, 1}}, flags: []int{4, 1018}}},
+	{id: 106, title: "女神的祝福第3阶段", npc: "洛维德", zone: "002", cell: maps.Cell{128, 227},
+		dialog: "让我看看最后一件信物，见证你的旅途。", route: "002 红眼蓝鲸 (133,226) 掉落。",
+		level: 6, previous: 105, requires: []int{3, 4}, start: stage{flags: []int{1019}}, finish: stage{needs: []material{{180, 1}}, flags: []int{5, 1020}}},
+}
+
+func (q quest) reward() string {
+	var parts []string
+	if q.item != 0 {
+		parts = append(parts, economy.Name(q.item)+" ×1")
+	}
+	if q.core != 0 {
+		parts = append(parts, pets.Name(q.core)+"核心 ×1（待复活）")
+	}
+	return strings.Join(append(parts, fmt.Sprintf("%d XP · 0 GP", q.xp)), " · ")
+}
+
+func count(a store.Assets, kind int) int {
+	total := 0
+	for _, v := range a.Bag {
+		if v.Kind == kind {
+			total += v.Qty
+		}
+	}
+	return total
+}
+
+func (q quest) objective(a store.Assets) string {
+	var parts []string
+	if q.level > 0 {
+		parts = append(parts, fmt.Sprintf("Lv%d", q.level))
+	}
+	if q.previous != 0 {
+		parts = append(parts, fmt.Sprintf("完成任务 %d", q.previous))
+	}
+	for i, s := range []stage{q.start, q.finish} {
+		if len(s.needs) == 0 {
+			continue
+		}
+		label := []string{"接取", "交付"}[i]
+		if s.consume {
+			label += "扣除"
+		} else {
+			label += "查验并保留"
+		}
+		var list []string
+		for _, m := range s.needs {
+			n := fmt.Sprintf("%s ×%d", economy.Name(m.kind), m.count)
+			if a.Quests[q.id] <= i {
+				n += fmt.Sprintf("（持有 %d）", count(a, m.kind))
+			}
+			list = append(list, n)
+		}
+		parts = append(parts, label+strings.Join(list, "、"))
+	}
+	return strings.Join(append(parts, q.route), " · ")
+}
+
+func (q quest) check(c store.Character, a store.Assets, near bool) (string, string) {
+	state := a.Quests[q.id]
+	if state == 2 || a.Grants["quest:"+strconv.Itoa(q.id)] {
+		return "ALREADY_CLAIMED", "已完成"
+	}
+	if state < 0 || state > 1 {
+		return "QUEST_STATE", "任务记录异常"
+	}
+	if c.Stats.HP <= 0 {
+		return "DEAD", "请先复活"
+	}
+	if q.previous != 0 && a.Quests[q.previous] != 2 {
+		return "QUEST_PREREQUISITE", fmt.Sprintf("请先完成任务 %d", q.previous)
+	}
+	for _, flag := range q.requires {
+		if a.Flags[flag] != 1 {
+			return "QUEST_PREREQUISITE", "前置任务凭据不足"
+		}
+	}
+	if c.Level < q.level {
+		return "LEVEL_LOW", fmt.Sprintf("需要 Lv%d", q.level)
+	}
+	s := q.start
+	if state == 1 {
+		s = q.finish
+	}
+	for _, flag := range q.start.flags {
+		if a.Flags[flag] != state {
+			return "QUEST_STATE", "接取记录不符"
+		}
+	}
+	for _, flag := range q.finish.flags {
+		if a.Flags[flag] != 0 {
+			return "QUEST_STATE", "完成记录不符"
+		}
+	}
+	for _, m := range s.needs {
+		if n := count(a, m.kind); n < m.count {
+			return "QUEST_MATERIAL", fmt.Sprintf("还缺%s ×%d", economy.Name(m.kind), m.count-n)
+		}
+	}
+	if state == 1 && q.item != 0 && len(a.Bag) >= 80 {
+		return "FULL", "请留出一个背包空位"
+	}
+	if state == 1 && q.core != 0 {
+		n := 0
+		for _, p := range a.Pets {
+			if p.Place == "pocket" {
+				n++
+			}
+		}
+		if n >= 20 {
+			return "POCKET_FULL", "请留出一个口袋空位"
+		}
+	}
+	if !near {
+		return "TOO_FAR", fmt.Sprintf("前往 %s (%d,%d) 找%s", q.zone, q.cell[0], q.cell[1], q.npc)
+	}
+	return "", ""
+}
+
+func View(atlas *maps.Atlas, c store.Character, a store.Assets) map[string]any {
+	if a.Quests == nil {
+		a.Quests = map[int]int{}
+	}
+	if a.Flags == nil {
+		a.Flags = map[int]int{}
+	}
+	rows := make([]map[string]any, 0, len(catalog))
+	for _, q := range catalog {
+		near := economy.Near(atlas, c, q.zone, q.cell)
+		code, reason := q.check(c, a, near)
+		rows = append(rows, map[string]any{"id": q.id, "npc": q.npc, "map": q.zone, "cell": q.cell, "near": near, "title": q.title, "dialog": q.dialog, "objective": q.objective(a), "reward": q.reward(), "state": a.Quests[q.id], "allowed": code == "", "reason": reason})
+	}
+	return map[string]any{"version": RulesVersion, "states": a.Quests, "flags": a.Flags, "rows": rows}
+}
+
+func Apply(atlas *maps.Atlas, ch *store.Change, action, target string) string {
+	i := slices.IndexFunc(catalog, func(q quest) bool { return strconv.Itoa(q.id) == target })
+	if i < 0 || (action != "quest_start" && action != "quest_finish") {
+		return "INVALID_TARGET"
+	}
+	q := catalog[i]
+	next := *ch
+	a := &next.Assets
+	state := a.Quests[q.id]
+	if state == 2 {
+		return "ALREADY_CLAIMED"
+	}
+	if (action == "quest_start" && state != 0) || (action == "quest_finish" && state != 1) {
+		return "QUEST_STATE"
+	}
+	if code, _ := q.check(next.Hero, *a, economy.Near(atlas, next.Hero, q.zone, q.cell)); code != "" {
+		return code
+	}
+	a.Bag = slices.Clone(a.Bag)
+	a.Pets = slices.Clone(a.Pets)
+	a.Quests = stdmaps.Clone(a.Quests)
+	a.Flags = stdmaps.Clone(a.Flags)
+	if a.Quests == nil {
+		a.Quests = map[int]int{}
+	}
+	if a.Flags == nil {
+		a.Flags = map[int]int{}
+	}
+	s := q.start
+	if state == 1 {
+		s = q.finish
+	}
+	if s.consume {
+		for _, m := range s.needs {
+			for range m.count {
+				if _, ok := economy.TakeOne(a, m.kind); !ok {
+					return "QUEST_MATERIAL"
+				}
+			}
+		}
+	}
+	for _, flag := range s.flags {
+		a.Flags[flag] = 1
+	}
+	a.Quests[q.id] = state + 1
+	next.Op.Result = "已接取「" + q.title + "」"
+	if state == 1 {
+		if q.item != 0 && !economy.Add(a, q.item, 1) {
+			return "FULL"
+		}
+		if q.core != 0 && !pets.Pickup(a, q.core) {
+			return "POCKET_FULL"
+		}
+		if q.xp > 0 {
+			before := next.Hero.Experience
+			a.Points += combat.Gain(&next.Hero, q.xp)
+			if before == next.Hero.Experience {
+				return "QUEST_STATE"
+			}
+		}
+		a.Grants = stdmaps.Clone(a.Grants)
+		if a.Grants == nil {
+			a.Grants = map[string]bool{}
+		}
+		a.Grants["quest:"+target] = true
+		next.Op.Result = "已完成「" + q.title + "」 · " + q.reward()
+	}
+	*ch = next
+	return ""
+}

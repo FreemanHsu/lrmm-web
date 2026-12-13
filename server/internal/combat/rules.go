@@ -63,7 +63,11 @@ func hero(c store.Character) attributes {
 }
 func enemy(m *Monster) attributes {
 	l := m.Level
-	return attributes{3 + l/2, 4 + l/3, 4 + l/3, 3 + l/3, l / 6, 2 + l/2, 2, m.race}
+	base := 2 + l/2
+	if m.Weakened {
+		base -= m.penalty
+	}
+	return attributes{3 + l/2, 4 + l/3, 4 + l/3, 3 + l/3, l / 6, base, 2, m.race}
 }
 
 func cooldown(dex int) int { return max(7, 23-dex/2) }

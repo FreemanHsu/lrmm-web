@@ -147,3 +147,20 @@ canvas{display:block;max-width:100%;max-height:calc(100dvh - 130px);object-fit:c
 #pet-review{padding:8px;border:1px solid #ffb77b;background:#462720;border-radius:6px}
 #pet-confirm,#pet-grant-2:enabled,#pet-grant-85:enabled,#pet-move[aria-pressed=true]{background:linear-gradient(#bc643b,#893617)}
 #world[data-pet-move]{outline:2px solid #8ef9b6}
+
+#journey-nav{display:flex;gap:4px;position:sticky;top:-12px;background:#13283c;z-index:3;border-bottom:1px solid #49667e;padding:6px 0}
+#battle-panel #journey-nav button{flex:1;padding:5px 1px}
+#guide-tip{padding:6px 8px;border-left:2px solid #d7ad58;background:#17334a;font-size:12px;line-height:1.6}
+#skill-panel,#quest-panel{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);border-top:1px solid #57718c;padding-top:10px;font-size:13px;line-height:1.55;scroll-margin-top:45px}
+#skill-panel strong,#quest-panel strong,#quest-reward{color:#ffe199}
+#quest-npc{color:#9ce5c9}
+#quest-dialog{background:#0f2539;border-radius:6px;padding:8px}
+#quest-reason,#skill-detail,#quest-objective{white-space:pre-line}
+#skill-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+#battle-panel #skill-quick button{font-size:11px;padding:5px 0}
+#battle-panel #skill-quick button:enabled{border-color:#69bfc9;background:#174451}
+#skill-status:empty,#journey-status:empty{display:none}
+#skill-status,#journey-status{color:#8eecd6;font-size:12px}
+#economy-header{top:30px}
+#battle-panel button,#battle-panel select,#battle-panel input{scroll-margin-block:86px 34px}
+#quest-panel input{min-width:0;width:56px;padding:5px}

@@ -112,6 +112,9 @@ type Pet struct {
 }
 
 type Assets struct {
+	Skills   map[string]int  `json:"skills"`
+	Quests   map[int]int     `json:"quests"`
+	Flags    map[int]int     `json:"flags"`
 	Pets     []Pet           `json:"pets"`
 	Pity     map[int]int     `json:"pity"`
 	MixSkill int             `json:"mix_skill"`

@@ -74,6 +74,21 @@ func TestUpgradeWithHero(t *testing.T) {
 	if !reflect.DeepEqual(upgraded, restored) {
 		t.Fatal("S4 upgrade changed existing assets", upgraded)
 	}
+	scripts = append(scripts, adventureSchema)
+	check(t, upgrade(ctx, tx, scripts))
+	check(t, upgrade(ctx, tx, scripts))
+	var v6 Assets
+	check(t, tx.QueryRow(ctx, "SELECT state FROM character_assets WHERE character_id=1").Scan(&v6))
+	upgraded.Quests = map[int]int{}
+	upgraded.Flags = map[int]int{}
+	upgraded.Skills = map[string]int{}
+	if !reflect.DeepEqual(v6, upgraded) {
+		t.Fatal("S5 upgrade changed assets", v6)
+	}
+	scripts[4] += " "
+	if upgrade(ctx, tx, scripts) == nil {
+		t.Fatal("accepted modified quest migration")
+	}
 }
 
 func newChange(t *testing.T, s *Store) Change {
