@@ -152,3 +152,15 @@ test('a new lease only queries an old body, a definitive 404 retires it without 
  assert.equal(storage.size,0);
  assert.deepEqual(calls,['game','operations/'+id,'operations/'+id]);
 });
+
+test('economy projection rejects duplicated instances, ambiguous shelves and numeric balances',()=>{
+ const service={npc:'57',cell:[89,110],near:true,quote:'q',expires:10000};
+ const line={kind:357,price:'12',slot:0};
+ const economy={bank:'0',effective:hero.stats,items:{357:{name:'恢复之叶',limit:999,sell:'0'}},gear:{},vault:[],
+  shop:{...service,lines:[line]},storage:{...service,npc:'84'}};
+ const read=patch=>checkState({...snapshot,world:{...world,game:{...game,economy:{...economy,...patch}}}});
+ assert.ok(read({}));
+ for(const patch of [{bank:0},{vault:game.bag},{gear:{weapon:game.bag[0]}},
+  {vault:[{...game.bag[0],id:'i2',qty:1000}]},{shop:{...service,lines:[line,line]}},
+  {shop:{...service,lines:[{...line,price:5}]}}])assert.throws(()=>read(patch));
+});

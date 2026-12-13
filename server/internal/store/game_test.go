@@ -8,7 +8,7 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// Exercise both incremental migrations with an existing S1 character. Keep
+// Exercise incremental migrations with an existing S1 character. Keep
 // the sample and all failure injection in a transaction-local schema.
 func TestUpgradeWithHero(t *testing.T) {
 	ctx := t.Context()
@@ -39,6 +39,27 @@ func TestUpgradeWithHero(t *testing.T) {
 	check(t, err)
 	if a.Version != 0 || a.Auto || a.Bag == nil || a.Grants == nil || len(a.Grants) != 0 || h.ID != "1" || h.Gold != "0" || h.ContentVersion != 2 || h.Map != "057" || receipt == nil || receipt.Result != "" || receipt.Digest != "hash" {
 		t.Fatal("S1 identity, balances or receipt changed")
+	}
+	// Existing S3 characters retain instance identity and grant markers.
+	_, err = tx.Exec(ctx, `UPDATE character_assets SET state=state || '{"version":5,"auto":true,"points":3,"bag":[{"id":"leaf","kind":357,"qty":999,"slot":79}],"grants":{"gold":true}}';
+    UPDATE progress SET gold=1000;
+    INSERT INTO gp_ledger(character_id,version,reason,balance_before,balance_after) VALUES (1,1,'starter',0,1000);
+    INSERT INTO reward_grants VALUES(1,'gold',1)`)
+	check(t, err)
+	scripts := []string{positionsSchema, assetsSchema, economySchema}
+	check(t, upgrade(ctx, tx, scripts))
+	check(t, upgrade(ctx, tx, scripts))
+	if upgrade(ctx, tx, []string{positionsSchema, assetsSchema, economySchema + " "}) == nil {
+		t.Fatal("accepted changed economy migration")
+	}
+	var restored Assets
+	var intact bool
+	check(t, tx.QueryRow(ctx, `SELECT a.state, l.balance_after=g.gold AND l.bank_delta=0 AND r.reward='gold'
+    AND i.opening AND i.prior IS NULL AND i.item_id='leaf' AND i.version=5 AND i.current_state=(a.state->'bag'->0 || '{"place":"bag"}'::jsonb)
+    FROM character_assets a JOIN progress g USING(character_id) JOIN gp_ledger l USING(character_id)
+    JOIN reward_grants r USING(character_id) JOIN item_ledger i USING(character_id) WHERE a.character_id=1`).Scan(&restored, &intact))
+	if !intact || !reflect.DeepEqual(restored, Assets{Version: 5, Points: 3, Auto: true, Bag: []Item{{"leaf", 357, 999, 79}}, Gear: map[string]Item{}, Vault: []Item{}, Bank: "0", Grants: map[string]bool{"gold": true}}) {
+		t.Fatal("S3 upgrade mismatch", restored)
 	}
 }
 
@@ -74,7 +95,7 @@ func TestGameStep(t *testing.T) {
 	c.Hero.Stats.HP--
 	c.Hero.PositionRevision++
 	c.Hero.Cell[0]++
-	c.Assets.Grants["starter-gp"] = true
+	c.Assets.Grants["gold"] = true
 	c.Assets.Points = 3
 	c.Assets.Auto = true
 	c.Reason = "starter"

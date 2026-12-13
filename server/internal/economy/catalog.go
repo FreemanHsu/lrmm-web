@@ -1,0 +1,82 @@
+// Package economy applies versioned inventory and market rules to a private
+// character snapshot. Only the caller can commit a successful change.
+package economy
+
+import (
+	"fmt"
+	"strconv"
+
+	"lrmm/internal/store"
+)
+
+//go:generate python3 -B publish.py --write
+
+const RulesVersion = "economy-v1"
+
+type definition struct {
+	Name        string `json:"name"`
+	Limit       int    `json:"limit"`
+	Part        string `json:"part"`
+	Level       int    `json:"level"`
+	Description string `json:"description"`
+	Sell        int    `json:"sell,string"`
+	Rare        bool   `json:"rare"`
+	Usable      bool   `json:"usable"`
+	bonus       store.Stats
+	restore     int
+}
+
+func weapon(name string) definition {
+	return definition{Name: name, Limit: 1, Part: "weapon", Level: 1, Description: "专属武器 · 力量 +4", bonus: store.Stats{Str: 4}}
+}
+
+func potion(name, stat string, amount int) definition {
+	return definition{Name: name, Limit: 999, Description: fmt.Sprintf("恢复 %d %s", amount, stat), Usable: true, Sell: 5, restore: amount}
+}
+
+var items = map[int]definition{
+	354:  {Name: names[354], Limit: 999, Description: "任务材料"},
+	355:  {Name: names[355], Limit: 999, Description: "任务材料"},
+	356:  {Name: names[356], Limit: 999, Description: "任务材料"},
+	357:  {Name: names[357], Limit: 999, Description: "任务材料"},
+	431:  {Name: names[431], Limit: 999, Description: "返回马吉利塔出生点", Sell: 8, Usable: true},
+	5905: {Name: names[5905], Limit: 1, Part: "armor", Level: 1, Description: "敏捷 +5", bonus: store.Stats{Dex: 5}},
+	5911: weapon(names[5911]), 5912: weapon(names[5912]), 5913: weapon(names[5913]), 5914: weapon(names[5914]),
+	5917: {Name: names[5917], Limit: 1, Part: "gloves", Level: 10, Description: "准确 +3，幸运 +2", Sell: gloveSale, Rare: true, bonus: store.Stats{Aim: 3, Luck: 2}},
+	8344: potion(names[8344], "HP", 60),
+	8345: potion(names[8345], "MP", 30),
+}
+
+func Name(kind int) string {
+	if d, ok := items[kind]; ok {
+		return d.Name
+	}
+	return "物品 " + strconv.Itoa(kind)
+}
+
+func StackLimit(kind int) int {
+	if d, ok := items[kind]; ok {
+		return d.Limit
+	}
+	return 0
+}
+
+// Effective never writes derived values into the persistent base attributes.
+func Effective(c store.Character, b store.Assets) store.Character {
+	for part, item := range b.Gear {
+		d := items[item.Kind]
+		if part != d.Part || !canWear(c, item.Kind) {
+			continue
+		}
+		c.Stats.Str += d.bonus.Str
+		c.Stats.Dex += d.bonus.Dex
+		c.Stats.Aim += d.bonus.Aim
+		c.Stats.Luck += d.bonus.Luck
+	}
+	return c
+}
+
+func canWear(c store.Character, kind int) bool {
+	d := items[kind]
+	return d.Part != "" && c.Level >= d.Level && (d.Part != "weapon" || kind == 5911+c.Type)
+}

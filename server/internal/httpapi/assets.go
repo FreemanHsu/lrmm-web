@@ -85,6 +85,7 @@ func (s *Site) prepare() error {
 	s.files["gameplay-assets.js"] = true
 	for _, preset := range store.Templates() {
 		i, head := preset.Type, preset.Head
+		s.files[fmt.Sprintf("appearance/type%d-hb%d00-hw%d00-a0-w%d-c%d-hair-layer4-v2/atlas.png", i, i, i, 5911+i, head)] = true
 		s.files[fmt.Sprintf("character-creation/type%d-head%d-rgb565.png", i, head)] = true
 		s.files[fmt.Sprintf("appearance/type%d-hb%d00-unarmed-a0-w0-c%d-hair-layer4-v2/atlas.png", i, i, head)] = true
 	}

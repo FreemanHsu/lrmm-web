@@ -5,7 +5,11 @@ const pendingKey='lrmm.remake.pending.v1';
 const errors={
  TOO_FAR:'距离太远，请靠近至 5 格内。', DROP_GONE:'物品已被拾取或消失。', PROTECTED:'物品仍在归属保护期。',
  NO_POINTS:'没有可用属性点。', ALREADY_CLAIMED:'这份奖励已领取。', STALE_ASSETS:'资产已变更，请核对最新数值。',
- INVALID_ACTION:'无法执行此操作。',
+ INVALID_ACTION:'无法执行此操作。', INVALID_AMOUNT:'请核对数量与可用余额。', INVALID_SLOT:'目标格不合适，请重新选择。',
+ VAULT_FULL:'仓库已满。', WRONG_TEMPLATE:'角色无法使用这件装备。', LEVEL_LOW:'等级不足。', ALREADY_FULL:'当前已满，无需补充。',
+ ALREADY_HOME:'你已经在城内。', STALE_QUOTE:'报价已过期，请重新查看。', PRICE_CHANGED:'单价或总价已变，请重新核对。',
+ CONFIRM_RARE:'出售稀有物品须再次确认。', INSUFFICIENT_GOLD:'金币不足。', GOLD_OVERFLOW:'余额将超出上限。',
+ NOT_FOR_SALE:'该物品无法出售。',
  BLOCKED:'目标格受阻，请重新选点。', NO_ROUTE:'没有可通行的路线。', STALE_ENTRY:'已切换地图，请重新选点。',
  STALE_INPUT:'已被更新的移动指令替代。', INVALID_TARGET:'目标超出地图范围。',
  AUTH_FAILED:'账号或密码错误。', ALREADY_ACTIVE:'该账号已在线，请先退出原会话。',
@@ -35,12 +39,30 @@ function validWorld(w){
 }
 const natural=n=>Number.isSafeInteger(n)&&n>=0;
 const decimal=n=>typeof n==='string'&&/^(0|[1-9]\d*)$/.test(n);
+function validEconomy(g){
+ const e=g.economy;
+ if(!e)return true;
+ if(!decimal(e.bank)||!e.effective||!Array.isArray(e.vault)||!e.gear||!e.items)return false;
+ const item=i=>i&&typeof i.id==='string'&&i.id&&natural(i.kind)&&natural(i.qty)&&i.qty>0&&
+  decimal(e.items[i.kind]?.sell)&&i.qty<=e.items[i.kind].limit;
+ const container=items=>items.length<=80&&items.every(i=>item(i)&&natural(i.slot)&&i.slot<80)&&
+  new Set(items.map(i=>i.slot)).size===items.length;
+ const bag=g.bag??[],worn=Object.values(e.gear);
+ if(!container(bag)||!container(e.vault)||!worn.every(item))return false;
+ const owned=[...bag,...e.vault,...worn];
+ if(new Set(owned.map(i=>i.id)).size!==owned.length)return false;
+ const counter=n=>cell(n?.cell)&&typeof n.npc==='string'&&typeof n.near==='boolean'&&
+  typeof n.quote==='string'&&natural(n.expires);
+ return counter(e.storage)&&counter(e.shop)&&Array.isArray(e.shop.lines)&&
+  e.shop.lines.every(i=>natural(i.slot)&&e.items[i.kind]&&decimal(i.price))&&
+  new Set(e.shop.lines.map(i=>i.slot)).size===e.shop.lines.length;
+}
 function validGame({game:g,player:p,monsters,drops}){
  const list=(items,valid)=>Array.isArray(items)&&new Set(items.map(i=>i.id)).size===items.length&&
   items.every(i=>typeof i.id==='string'&&i.id&&natural(i.kind)&&valid(i));
  return g&&natural(g.version)&&natural(g.points)&&decimal(p.gold)&&decimal(p.experience)&&
   natural(p.stats?.hp)&&natural(p.stats.mp)&&natural(g.max_hp)&&natural(g.max_mp)&&
-  list(g.bag??[],i=>natural(i.slot)&&natural(i.qty)&&i.qty>0)&&
+  list(g.bag??[],i=>natural(i.slot)&&natural(i.qty)&&i.qty>0)&&validEconomy(g)&&
   list(monsters??[],i=>cell(i.cell)&&natural(i.hp)&&natural(i.max_hp))&&
   list(drops??[],i=>cell(i.cell)&&natural(i.qty)&&i.qty>0);
 }
@@ -239,7 +261,7 @@ class RemakeConnection {
    if(error.status===401)return this.offline(error.message);
    if(body){
     if(error.status>=400&&error.status<500){
-     const message=error.code==='FULL'?'背包已满。':error.code==='INVALID_TARGET'?'目标已失效，请重选。':error.message;
+     const message=error.code==='TOO_FAR'&&body.npc?'请靠近至 NPC 3 格内。':error.code==='FULL'?'背包已满。':error.code==='INVALID_TARGET'?'目标已失效，请重选。':error.message;
      this.finishGame(message);
      return;
     }

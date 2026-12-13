@@ -13,15 +13,21 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 	"lrmm/internal/combat"
+	"lrmm/internal/economy"
 	"lrmm/internal/maps"
 	"lrmm/internal/store"
 	sim "lrmm/internal/world"
 )
 
 type Request struct {
-	AssetVersion *int64 `json:"asset_version,omitempty"`
-	Target       string `json:"target,omitempty"`
-	Amount       int    `json:"amount,omitempty"`
+	NPC          string         `json:"npc,omitempty"`
+	Quote        string         `json:"quote,omitempty"`
+	Price        string         `json:"price,omitempty"`
+	Confirm      bool           `json:"confirm,omitempty"`
+	Lines        []economy.Line `json:"lines,omitempty"`
+	AssetVersion *int64         `json:"asset_version,omitempty"`
+	Target       string         `json:"target,omitempty"`
+	Amount       int            `json:"amount,omitempty"`
 	// omitempty preserves the canonical digest of S1 receipts.
 	InputSeq        int64  `json:"input_seq,omitempty"`
 	Action          string `json:"action,omitempty"`
@@ -122,6 +128,7 @@ type lease struct {
 	detachedAt    time.Time
 	pending       *checkpoint
 	dirty         bool
+	projectedAt   int64
 	peers         map[string]publicActor
 }
 

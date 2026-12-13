@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"lrmm/internal/economy"
 	"lrmm/internal/store"
 )
 
@@ -75,12 +76,67 @@ func TestPickupEligibilityAndCapacity(t *testing.T) {
 	ch.Now = d.Expires
 	expect(false, "DROP_GONE")
 	ch.Now = 0
-	addItem(&ch.Assets, 357, 998)
-	addItem(&ch.Assets, 5917, 79)
+	economy.Add(&ch.Assets, 357, 998)
+	economy.Add(&ch.Assets, 5917, 79)
 	expect(false, "FULL")
 	ch.Assets.Bag = ch.Assets.Bag[:79]
 	expect(true, "")
 	if ch.Assets.Bag[0].Qty != 999 || ch.Assets.Bag[79].Qty != 1 || ch.Pickup != d.ID {
 		t.Fatal("stack overflow")
+	}
+}
+
+func TestTradeRecoveryAndConcurrentSort(t *testing.T) {
+	ctx, db := t.Context(), database(t)
+	now := time.Now()
+	s := New(db, world, func() time.Time { return now }, time.Hour)
+	defer s.Close()
+	tok, _, _ := activePlayer(t, s, db)
+	l := s.leases[tok]
+	play := func(r Request) Result { return s.Action(ctx, tok, "/api/game", r) }
+	req := func(action string) Request {
+		v := l.assets.Version
+		return Request{Epoch: 1, EntryGeneration: 1, Version: 4, RequestID: nonce(), Action: action, AssetVersion: &v}
+	}
+	grant := req("grant")
+	grant.Target = "gold"
+	check(t, play(grant), 200, "")
+	purchase := req("buy")
+	purchase.NPC = "57"
+	purchase.Price = "40"
+	purchase.Quote = economy.View(s.atlas, l.actor, l.assets, now.UnixMilli())["shop"].(map[string]any)["quote"].(string)
+	purchase.Lines = []economy.Line{{Slot: 0, Qty: 2, Price: "20"}}
+	check(t, play(purchase), 200, "")
+	now = now.Add(3 * time.Minute)
+	l.observe(now.UnixMilli())
+	if !l.dirty {
+		t.Fatal("idle quote not refreshed")
+	}
+	check(t, s.Operation(ctx, tok, purchase.RequestID), 200, "")
+	if !play(purchase).Replayed() {
+		t.Fatal("purchase not recovered")
+	}
+	purchase.Lines[0].Qty++
+	check(t, play(purchase), 409, "ID_CONFLICT")
+	if l.actor.Gold != "960" || len(l.assets.Bag) != 1 || l.assets.Bag[0].Qty != 2 {
+		t.Fatal("purchase applied twice")
+	}
+	type result struct {
+		r   Request
+		res Result
+	}
+	done := make(chan result, 2)
+	sorts := []Request{req("sort"), req("sort")}
+	for _, r := range sorts {
+		go func() { done <- result{r, play(r)} }()
+	}
+	a, b := <-done, <-done
+	if b.res.Status == 200 {
+		a, b = b, a
+	}
+	check(t, a.res, 200, "")
+	check(t, b.res, 409, "STALE_ASSETS")
+	if !play(a.r).Replayed() || l.assets.Version != 3 {
+		t.Fatal("duplicate sort")
 	}
 }

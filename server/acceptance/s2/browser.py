@@ -102,7 +102,7 @@ def reset(p):
 def check_public(snapshot,cid):
     peers=snapshot['world']['entities']
     assert list(peers)==[cid]
-    assert set(peers[cid])=={'id','name','head','type','level','direction','moving','cell','preview','hp','max_hp','target_id'}
+    assert set(peers[cid])=={'id','name','head','type','level','direction','moving','cell','preview','hp','max_hp','target_id','weapon','armor'}
     own={c['id'] for c in snapshot['characters']}
     assert cid not in own and all(not r['character_id'] or r['character_id'] in own for r in snapshot['receipts'])
 
@@ -265,7 +265,7 @@ def run(browser):
     (ART/'report.json').write_text(json.dumps(summary,indent=2)+'\n')
 
 def main(test=run):
-    ui.credentials={k:(os.environ.pop('S1_USER_'+k),os.environ.pop('S1_PASS_'+k)) for k in 'AB'}
+    ui.credentials={k:(os.environ.pop('S1_USER_'+k),os.environ.pop('S1_PASS_'+k)) for k in 'ABCD' if 'S1_USER_'+k in os.environ}
     with sync_playwright() as pw:
         chrome=pw.chromium.launch(executable_path=ui.CHROME,headless=True,args=['--no-proxy-server'])
         try:test(chrome)

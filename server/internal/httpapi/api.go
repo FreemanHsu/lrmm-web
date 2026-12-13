@@ -71,7 +71,7 @@ func (a *API) rotateCSRF(w http.ResponseWriter) string {
 }
 
 var fields = map[string][]string{
-	"/api/game":                 {"epoch", "version", "entry_generation", "asset_version", "request_id", "action", "target", "amount"},
+	"/api/game":                 {"epoch", "version", "entry_generation", "asset_version", "request_id", "action", "target", "amount", "npc", "quote", "price", "confirm", "slot", "lines"},
 	"/api/move":                 {"epoch", "version", "entry_generation", "input_seq", "action", "x", "y", "destination"},
 	"/api/login":                {"account", "password", "request_id"},
 	"/api/characters/templates": {"epoch", "selection_id"},
@@ -108,8 +108,42 @@ func decode(raw []byte, allowed []string, req *session.Request) bool {
 		if d.Decode(&v) != nil || string(v) == "null" {
 			return false
 		}
+		if k == "lines" {
+			var lines []json.RawMessage
+			if json.Unmarshal(v, &lines) != nil || len(lines) < 1 || len(lines) > 80 {
+				return false
+			}
+			for _, line := range lines {
+				if !validLine(line) {
+					return false
+				}
+			}
+		}
 	}
 	return json.Unmarshal(raw, req) == nil
+}
+
+// Validate line-level keys too. A repeated quantity must not be silently
+// overwritten before hashing a cart.
+func validLine(raw json.RawMessage) bool {
+	d := json.NewDecoder(bytes.NewReader(raw))
+	if token, err := d.Token(); err != nil || token != json.Delim('{') {
+		return false
+	}
+	seen := map[string]bool{}
+	for d.More() {
+		token, err := d.Token()
+		key, ok := token.(string)
+		if err != nil || !ok || seen[key] || !slices.Contains([]string{"id", "slot", "qty", "price"}, key) {
+			return false
+		}
+		seen[key] = true
+		var value json.RawMessage
+		if d.Decode(&value) != nil || string(value) == "null" {
+			return false
+		}
+	}
+	return seen["slot"] && seen["qty"] && seen["price"]
 }
 
 func (a *API) ServeHTTP(w http.ResponseWriter, r *http.Request) {

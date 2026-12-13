@@ -76,30 +76,19 @@ func (s *Store) CommitGame(ctx context.Context, changes []Change) error {
 	})
 }
 
-func validInventory(a Assets) bool {
-	if a.Points < 0 || len(a.Bag) > 80 {
-		return false
-	}
-	var used [80]bool
-	ids := make(map[string]bool, len(a.Bag))
-	for _, item := range a.Bag {
-		if item.Slot < 0 || item.Slot >= len(used) || used[item.Slot] || item.ID == "" || ids[item.ID] || item.Kind <= 0 || item.Qty <= 0 || item.Qty > 2147483647 {
-			return false
-		}
-		ids[item.ID], used[item.Slot] = true, true
-	}
-	for key, claimed := range a.Grants {
-		if key == "" || !claimed {
-			return false
-		}
-	}
-	return true
-}
-
 func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string][]Item) error {
 	h, a, op := c.Hero, c.Assets, c.Op
 	if op.Kind != "game" || op.CharacterID != h.ID || op.Slot != h.Slot || op.Version != a.Version+1 {
 		return rejection("INVALID_REQUEST")
+	}
+	if a.Bank == "" {
+		a.Bank = "0"
+	}
+	if a.Gear == nil {
+		a.Gear = map[string]Item{}
+	}
+	if a.Vault == nil {
+		a.Vault = []Item{}
 	}
 	if !validInventory(a) {
 		return rejection("INVALID_ASSETS")
@@ -151,9 +140,20 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string][]Item
 			}
 		}
 	}
+	if err := recordItems(ctx, tx, id, op.Version, old, a); err != nil {
+		return err
+	}
+	bank, err := strconv.ParseUint(a.Bank, 10, 32)
+	if err != nil || strconv.FormatUint(bank, 10) != a.Bank {
+		return rejection("INVALID_ASSETS")
+	}
+	priorBank, err := strconv.ParseUint(old.Bank, 10, 32)
+	if err != nil || (bank != priorBank && int64(bank)-int64(priorBank) != previous-int64(gold)) {
+		return rejection("INVALID_ASSETS")
+	}
 	if int64(gold) != previous {
-		if _, err := tx.Exec(ctx, `INSERT INTO gp_ledger(character_id,version,reason,balance_before,balance_after)
- VALUES ($1,$2,$3,$4,$5)`, id, op.Version, c.Reason, previous, int64(gold)); err != nil {
+		if _, err := tx.Exec(ctx, `INSERT INTO gp_ledger(character_id,version,reason,balance_before,balance_after,bank_before,bank_after)
+ VALUES ($1,$2,$3,$4,$5,$6,$7)`, id, op.Version, c.Reason, previous, int64(gold), int64(priorBank), int64(bank)); err != nil {
 			return err
 		}
 	}

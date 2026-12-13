@@ -54,3 +54,9 @@ S1 的样例固定作为历史兼容输入。现版健康检查和 config 的 sc
 成功 200 回应 request_id、version（新资产版本）、result（中文摘要）。GET /api/operations/原号 仅能取回本账号 game 回执，重放有 replayed。传输异常只查原号，404 无法断言未提交。同代次要恢复同一操作只能用原号原体。新 epoch 核实原号无回执后旧租约已失效。提交结果未知时服务器通过锁定租约并查回执判定，存储持续不可用时终止该服务实例，需重启后查原号。变更批次先提交再发布，自动步进也记录独立编号。最近 32 条供快照查看，单号查询不受此限。
 
 world.game 仅发给自己，含 version、points、grants、auto、bag、target、rest、message、max_hp、max_mp、next_xp。公开实体只加 hp、max_hp、target_id。world.monsters 按视野投影怪物实例与动作，world.drops 仅列附近掉落实例、数量、坐标、保护及截止毫秒时间，mine 和 locked 逐收件人计算。保护 15 秒，120 秒过期。手动拾取须 5 步内可达，自动只拾本人。死亡回 057 安全点并更新入图代次。
+
+## S4 扩展 · Schema 4
+
+继续使用 /api/game 和同一套资产版本、回执。grant 增加 equipment、supplies 两个独立 target。split、merge、move 的 target 是背包实例号，slot 是从 0 开始的目标格，拆合用 amount。sort 整理，equip、use 指向背包实例，unequip 指向装备部位。回城沿用切图代次和原子落点。world.game.economy 含装备、重算属性、仓库、存款、定义及周边 NPC 报价。对方只增加 weapon 和 armor 两个外观编号。
+
+buy、sell 传 npc、quote、十进制字符串总价 price，lines 每行有 slot、qty、单价 price，卖出再带 id，稀有确认 confirm。deposit、withdraw 传仓管 npc、quote、target 和 amount，bank_in、bank_out 传仓管、报价和 amount。到期、离开范围和改价分别返回 STALE_QUOTE、TOO_FAR、PRICE_CHANGED。静止在 057 每分钟更新一次投影，打开的交易单保留原报价至到期，重新打开取新报价。旧回执优先于报价判定。参见[交易规则](../internal/economy/README.md)。

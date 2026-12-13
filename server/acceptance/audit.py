@@ -1,0 +1,88 @@
+"""Read-only accounting for the local 18802 acceptance characters."""
+import json
+import os
+from pathlib import Path
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[2]
+SOCKET = ROOT/'var/s1/e2e/socket'
+
+
+def accounts(ids):
+    assert ids and all(type(i) is str and i.isascii() and i.isdecimal() for i in ids)
+    # Never inherit a connection string or accept database selection from CLI.
+    env = {k: v for k, v in os.environ.items() if not k.startswith('PG')}
+    env['PGOPTIONS'] = '-c default_transaction_read_only=on'
+    sql = """
+    WITH scope AS (
+        SELECT c.id,g.gold,g.experience,a.state,g.level,p.zone,p.x,p.y,p.entry_layer,
+          json_build_object('hp',g.hp,'mp',g.mp,'str',g.str,'dex',g.dex,'aim',g.aim,'luck',g.luck) AS stats
+        FROM characters c JOIN positions p ON p.character_id=c.id
+        JOIN progress g ON g.character_id=c.id JOIN character_assets a ON a.character_id=c.id
+        WHERE current_database()='lrmm_s1_e2e' AND c.id IN (%s)
+    )
+    SELECT json_build_object('id',id::text,'wallet',gold::text,'bank',state->>'bank',
+        'experience',experience::text,'state',state,'stats',stats,'level',level,
+        'map',zone,'cell',json_build_array(x,y),'entry_layer',entry_layer,
+        'gp',COALESCE((SELECT json_agg(to_jsonb(l)-'character_id' ORDER BY version)
+            FROM gp_ledger l WHERE l.character_id=scope.id),'[]'),
+        'items',COALESCE((SELECT json_agg(to_jsonb(e)-'character_id' ORDER BY version,item_id)
+            FROM item_ledger e WHERE e.character_id=scope.id),'[]'),
+        'grants',COALESCE((SELECT json_agg(reward ORDER BY reward) FROM reward_grants r
+            WHERE r.character_id=scope.id),'[]'),
+        'receipts',(SELECT count(*) FROM receipts r WHERE r.character_id=scope.id AND r.kind='game'),
+        'kills',(SELECT count(*) FROM kill_rewards k WHERE k.character_id=scope.id),
+        'picks',(SELECT count(*) FROM pickups p WHERE p.picked_by=scope.id))
+    FROM scope ORDER BY id
+    """ % ','.join(ids)
+    result = subprocess.run(['psql','-XAt','-v','ON_ERROR_STOP=1','-w','-h',str(SOCKET),
+        '-U','lrmm_s1','-p','55437','-d','lrmm_s1_e2e','-c',sql],env=env,check=True,text=True,capture_output=True)
+    rows = {r['id']:r for r in map(json.loads,result.stdout.splitlines())}
+    assert set(rows) == set(ids)
+    return rows
+
+
+def check(rows):
+    seen = set()
+    for r in rows.values():
+        state = r['state']
+        assert r['receipts']==state['version']
+        assert sorted(r['grants'])==sorted(k for k,v in state['grants'].items() if v)
+        wallet = bank = 0
+        for gp in r['gp']:
+            assert (gp['balance_before'],gp['bank_before']) == (wallet,bank)
+            assert gp['delta']+gp['counterpart']==0
+            assert not gp['bank_delta'] or gp['delta']+gp['bank_delta']==0
+            wallet += gp['delta']
+            bank += gp['bank_delta']
+            assert (wallet,bank)==(gp['balance_after'],gp['bank_after'])
+        assert (str(wallet),str(bank))==(r['wallet'],r['bank'])
+        inventory = {}
+        for e in r['items']:
+            key = e['item_id']
+            assert inventory.get(key)==e['prior']
+            if e['prior'] is None:
+                assert key not in seen
+                seen.add(key)
+            if e['current_state'] is None:
+                del inventory[key]
+            else:
+                inventory[key]=e['current_state']
+        current = [dict(v,place=k) for k in ['bag','vault'] for v in state[k]]
+        current.extend(dict(v,place=k) for k,v in state['gear'].items())
+        assert len(inventory)==len(current) and inventory=={v['id']:v for v in current}
+
+
+def reconcile(summaries, path):
+    rows=accounts([s['hero']['id'] for s in summaries])
+    check(rows)
+    for s in summaries:
+        r=rows[s['hero']['id']]
+        assert r['wallet']==s['hero']['gold'] and r['experience']==s['hero']['experience']
+        for field in ('map','cell','entry_layer','stats','level'):
+            assert r[field]==s['hero'][field],field
+        for field in ('version','gear','bank','vault','grants','points','auto'):
+            assert r['state'][field]==s[field],field
+        assert r['state']['bag']==[{k:v for k,v in item.items() if k in ('id','kind','qty','slot')} for item in s['bag']]
+    path.write_text(json.dumps(rows,ensure_ascii=False,indent=2)+'\n')
+    return rows

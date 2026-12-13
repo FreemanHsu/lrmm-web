@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"lrmm/internal/combat"
+	"lrmm/internal/economy"
 	"lrmm/internal/maps"
 	"lrmm/internal/store"
 	sim "lrmm/internal/world"
@@ -71,15 +72,6 @@ type visibleDrop struct {
 	Locked    bool      `json:"locked"`
 }
 
-var itemNames = map[int]string{354: "声音的起源", 355: "声音的传播", 356: "声音的消失", 357: "恢复之叶", 5917: "银铃手套"}
-
-func itemName(kind int) string {
-	if name := itemNames[kind]; name != "" {
-		return name
-	}
-	return fmt.Sprintf("物品 %d", kind)
-}
-
 func (l *lease) gameView() map[string]any {
 	a, c := l.assets, l.actor
 	type item struct {
@@ -88,14 +80,21 @@ func (l *lease) gameView() map[string]any {
 	}
 	bag := make([]item, 0, len(a.Bag))
 	for _, v := range a.Bag {
-		bag = append(bag, item{v, itemName(v.Kind)})
+		bag = append(bag, item{v, economy.Name(v.Kind)})
 	}
-	return map[string]any{"version": a.Version, "points": a.Points, "auto": a.Auto, "bag": bag, "grants": a.Grants,
+	return map[string]any{
+		"economy": economy.View(l.service.atlas, c, a, l.service.now().UnixMilli()),
+		"weapon":  a.Gear["weapon"].Kind, "armor": a.Gear["armor"].Kind,
+		"version": a.Version, "points": a.Points, "auto": a.Auto, "bag": bag, "grants": a.Grants,
 		"target": l.target, "rest": l.resting, "message": l.message, "max_hp": combat.MaxHP(c), "max_mp": combat.MaxMP(c), "next_xp": combat.NextXP(c.Level)}
 }
 
 func (l *lease) observe(now int64) {
 	s, c := l.service, l.actor
+	// Issue fresh quotes before even an idle visitor’s last catalog expires.
+	if c.Map == "057" && now-l.projectedAt >= 60000 {
+		l.dirty = true
+	}
 	monsters := s.arena.Visible(c)
 	if monsters == nil {
 		monsters = []combat.Monster{}
@@ -105,7 +104,7 @@ func (l *lease) observe(now int64) {
 		if d.Expires <= now || !sim.Visible(position(c), maps.Position{Map: d.Map, Cell: d.Cell}) {
 			continue
 		}
-		ground = append(ground, visibleDrop{d.ID, d.Kind, d.Qty, d.Cell, d.Owner == c.ID, d.Protected, d.Expires, itemName(d.Kind), d.Owner != c.ID && d.Protected > now})
+		ground = append(ground, visibleDrop{d.ID, d.Kind, d.Qty, d.Cell, d.Owner == c.ID, d.Protected, d.Expires, economy.Name(d.Kind), d.Owner != c.ID && d.Protected > now})
 	}
 	slices.SortFunc(ground, func(a, b visibleDrop) int { return strings.Compare(a.ID, b.ID) })
 	if !reflect.DeepEqual(l.monsters, monsters) || !reflect.DeepEqual(l.ground, ground) {
@@ -116,53 +115,13 @@ func (l *lease) observe(now int64) {
 
 func copyAssets(a store.Assets) store.Assets {
 	a.Bag = slices.Clone(a.Bag)
+	a.Vault = slices.Clone(a.Vault)
+	a.Gear = stdmaps.Clone(a.Gear)
 	a.Grants = stdmaps.Clone(a.Grants)
 	if a.Grants == nil {
 		a.Grants = map[string]bool{}
 	}
 	return a
-}
-
-func stackLimit(kind int) int {
-	if kind == 5917 {
-		return 1
-	}
-	return 999
-}
-
-// Build a replacement slice first. Even a partially stackable drop stays
-// on the ground intact if the remainder would overflow the bag.
-func addItem(a *store.Assets, kind, qty int) bool {
-	if qty <= 0 {
-		return false
-	}
-	next := slices.Clone(a.Bag)
-	var occupied [80]bool
-	limit := stackLimit(kind)
-	for i, v := range next {
-		occupied[v.Slot] = true
-		if v.Kind == kind && v.Qty < limit {
-			n := min(limit-v.Qty, qty)
-			next[i].Qty += n
-			qty -= n
-		}
-	}
-	for slot, used := range occupied {
-		if qty == 0 {
-			break
-		}
-		if used {
-			continue
-		}
-		n := min(limit, qty)
-		next = append(next, store.Item{ID: instance(), Kind: kind, Qty: n, Slot: slot})
-		qty -= n
-	}
-	if qty != 0 {
-		return false
-	}
-	a.Bag = next
-	return true
 }
 
 func cash(c *store.Character, delta int) bool {
@@ -216,11 +175,11 @@ func (s *Service) pickup(ch *store.Change, id string, automatic bool) string {
 	if !nearby(s.atlas, ch.Hero, d.Cell, 5) {
 		return "TOO_FAR"
 	}
-	if !addItem(&ch.Assets, d.Kind, d.Qty) {
+	if !economy.Add(&ch.Assets, d.Kind, d.Qty) {
 		return "FULL"
 	}
 	ch.Pickup = id
-	ch.Op.Result = fmt.Sprintf("拾取 %s ×%d", itemName(d.Kind), d.Qty)
+	ch.Op.Result = fmt.Sprintf("拾取 %s ×%d", economy.Name(d.Kind), d.Qty)
 	return ""
 }
 
@@ -283,7 +242,10 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 		}
 	case "grant":
 		if r.Target != "gold" {
-			return failure(422, "INVALID_TARGET")
+			if code := l.economy(&ch, r); code != "" {
+				return failure(409, code)
+			}
+			break
 		}
 		if ch.Assets.Grants["gold"] {
 			return failure(409, "ALREADY_CLAIMED")
@@ -316,7 +278,9 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 		ch.Assets.Points--
 		ch.Op.Result = "属性提升 1 点"
 	default:
-		return failure(422, "INVALID_ACTION")
+		if code := l.economy(&ch, r); code != "" {
+			return failure(409, code)
+		}
 	}
 	if err := s.commit([]store.Change{ch}); err != nil {
 		return databaseError(err)
@@ -327,7 +291,11 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 	}
 	l.acceptGame(ch)
 	l.observe(ch.Now)
-	l.project("world", r.RequestID)
+	kind := "world"
+	if l.state.EntryGeneration != r.EntryGeneration {
+		kind = "snapshot"
+	}
+	l.project(kind, r.RequestID)
 	return response(ch.Op, false)
 }
 
@@ -400,7 +368,7 @@ func (s *Service) battle(active []*lease, now int64) {
 	}
 	players := make([]combat.Player, 0, len(active))
 	for _, l := range active {
-		players = append(players, combat.Player{Hero: l.actor, Target: l.target, Rest: l.resting, Paused: l.pending != nil})
+		players = append(players, combat.Player{Hero: economy.Effective(l.actor, l.assets), Target: l.target, Rest: l.resting, Paused: l.pending != nil})
 	}
 	candidate := s.arena.Clone()
 	hits := map[string]combat.Outcome{}
@@ -482,4 +450,14 @@ func (s *Service) battle(active []*lease, now int64) {
 	for _, l := range active {
 		l.observe(now)
 	}
+}
+
+func (l *lease) economy(ch *store.Change, r Request) string {
+	slot := -1
+	if r.Slot != nil {
+		slot = *r.Slot
+	}
+	cmd := economy.Command{Action: r.Action, Target: r.Target, NPC: r.NPC, Quote: r.Quote, Price: r.Price,
+		Amount: r.Amount, Slot: slot, Confirm: r.Confirm, Lines: r.Lines}
+	return economy.Apply(l.service.atlas, ch, cmd)
 }

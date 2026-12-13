@@ -54,7 +54,13 @@ function separate(actors){
  }
  for(const a of actors)a.shift=Math.max(-24,Math.min(24,a.shift));
 }
-if(typeof module==='object'&&module.exports){module.exports={Motion,sample,separate};return}
+function appearance({type,head,weapon,armor}){
+ const equipment={};
+ if(weapon)equipment[1]={item:weapon};
+ if(armor)equipment[3]={item:armor};
+ return {player:{type,color:head},inventory:{equipment,pocket:{}},pets_snapshot_complete:true};
+}
+if(typeof module==='object'&&module.exports){module.exports={Motion,sample,separate,appearance};return}
 const loading=new Map();
 function mapData(id){
  if(loading.has(id))return loading.get(id);
@@ -207,7 +213,7 @@ class RemakeWorld {
   this.assets=this.state=this.press=this.marker=this.hover=this.self=this.routes=null;this.follow=true;
   this.game.clear();this.closeMenu();this.actors.clear();this.peers.replaceChildren();this.dest.replaceChildren();
   this.canvas.hidden=true;this.ctx.clearRect(0,0,this.canvas.width,this.canvas.height);
-  for(const name of ['player','map','entry','cell','layer','moving','destination','peers'])delete this.canvas.dataset[name];
+  for(const name of ['weapon','armor','player','map','entry','cell','layer','moving','destination','peers'])delete this.canvas.dataset[name];
   this.canvas.removeAttribute('aria-label');
   el('position').textContent=el('motion').textContent=el('status').textContent='';
  }
@@ -215,8 +221,15 @@ class RemakeWorld {
   const data=await mapData(this.state.world.map);
   if(token!==this.token)return;
   root.MapObjectRenderer.validateWorld(data);
-  const [ground,objects,flags]=await Promise.all([image(data.ground_atlas),image(data.objects_atlas),movement(data.map),this.self.ready]);
+  const [ground,objects,flags]=await Promise.all([image(data.ground_atlas),image(data.objects_atlas),movement(data.map)]);
+  // A gear change may supersede the first sprite while map assets load.
   if(token!==this.token)return;
+  let selected;
+  do{
+   selected=this.self.ready;
+   await selected;
+   if(token!==this.token)return;
+  }while(selected!==this.self.ready);
   if(!this.self.avatar.current)throw Error('avatar');
   const nav=new root.WorldNavigation.Navigation(data.width,data.height,flags);
   this.assets={data,ground,objects,nav};
@@ -241,7 +254,7 @@ class RemakeWorld {
   }
   const previous=this.state?.world.motion;
   this.state=state;
-  const rows=[{...w.player,...w.motion},...Object.values(w.entities||{})];
+  const rows=[{...w.player,...w.motion,weapon:w.game?.weapon,armor:w.game?.armor},...Object.values(w.entities||{})];
   const visible=new Set(rows.map(row=>row.id));
   for(const [id,a] of this.actors)if(!visible.has(id)){
    if(a===this.selected)this.closeMenu();
@@ -249,11 +262,16 @@ class RemakeWorld {
   }
   for(const row of rows){
    let actor=this.actors.get(row.id);
-   if(actor){actor.update(row,now);continue}
+   if(actor){
+    const changed=actor.row.weapon!==row.weapon||actor.row.armor!==row.armor;
+    actor.update(row,now);
+    if(changed)actor.ready=actor.avatar.select(appearance(row),()=>this.actors.get(row.id)===actor);
+    continue;
+   }
    actor=new Motion(row,now);
    this.actors.set(row.id,actor);
    actor.avatar=new root.AvatarRenderer(root.LRMM_AVATARS);
-   actor.ready=actor.avatar.select({player:{type:row.type,color:row.head},inventory:{equipment:{},pocket:{}},pets_snapshot_complete:true},
+   actor.ready=actor.avatar.select(appearance(row),
     ()=>this.actors.get(row.id)===actor);
    if(row.id===w.player.id)this.self=actor;
    else{
@@ -265,6 +283,7 @@ class RemakeWorld {
   for(const a of this.actors.values())if(a.button){
    const target=this.game.enemies.get(a.row.target_id)?.row;
    const text=a.row.name+(target?' · 攻击 '+target.name:'');
+   a.button.dataset.weapon=a.row.weapon||0;a.button.dataset.armor=a.row.armor||0;
    if(a.button.textContent!==text)a.button.textContent=text;
    if(a.button.dataset.target!==a.row.target_id)a.button.dataset.target=a.row.target_id||'';
   }
@@ -283,7 +302,7 @@ class RemakeWorld {
   const text=p.name+'　等级 '+p.level+'　·　'+place;
   root.WorldScene.hudText('position',text);
   root.WorldScene.hudText('motion',m.moving?(m.destination?'前往 '+m.destination+' · ':'')+'目标 ('+m.target.join(', ')+')':'已停下');
-  const fields={player:p.id,map:p.map,entry:entry_generation,cell:p.cell.join(','),layer:p.entry_layer,
+  const fields={weapon:w.game?.weapon||0,armor:w.game?.armor||0,player:p.id,map:p.map,entry:entry_generation,cell:p.cell.join(','),layer:p.entry_layer,
    moving:m.moving,destination:m.destination||'',peers:this.actors.size-1};
   for(const [key,value] of Object.entries(fields))if(this.canvas.dataset[key]!==String(value))this.canvas.dataset[key]=value;
   if(this.canvas.getAttribute('aria-label')!==text)this.canvas.setAttribute('aria-label',text);

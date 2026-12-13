@@ -1,0 +1,304 @@
+package economy
+
+import (
+	"crypto/rand"
+	"encoding/hex"
+	"fmt"
+	stdmaps "maps"
+	"slices"
+
+	"lrmm/internal/combat"
+	"lrmm/internal/maps"
+	"lrmm/internal/store"
+)
+
+const capacity = 80
+
+type Command struct {
+	Action  string `json:"action"`
+	Target  string `json:"target"`
+	NPC     string `json:"npc"`
+	Quote   string `json:"quote"`
+	Price   string `json:"price"`
+	Amount  int    `json:"amount"`
+	Slot    int    `json:"slot"`
+	Confirm bool   `json:"confirm"`
+	Lines   []Line `json:"lines"`
+}
+type Line struct {
+	ID    string `json:"id"`
+	Slot  int    `json:"slot"`
+	Qty   int    `json:"qty"`
+	Price string `json:"price"`
+}
+
+func newID() string {
+	var id [16]byte
+	rand.Read(id[:])
+	return hex.EncodeToString(id[:])
+}
+
+func byID(bag []store.Item, id string) int {
+	return slices.IndexFunc(bag, func(x store.Item) bool { return x.ID == id })
+}
+func bySlot(bag []store.Item, slot int) int {
+	return slices.IndexFunc(bag, func(x store.Item) bool { return x.Slot == slot })
+}
+
+// insert is called only on a private working copy. Preserve the source ID
+// when transferring a whole stack unless all units merge into existing stacks.
+func insert(bag *[]store.Item, kind, qty int, id string) bool {
+	limit := StackLimit(kind)
+	if qty <= 0 || qty > capacity*limit {
+		return false
+	}
+	var used [capacity]bool
+	for i, v := range *bag {
+		used[v.Slot] = true
+		if v.Kind == kind && v.Qty < limit {
+			n := min(qty, limit-v.Qty)
+			(*bag)[i].Qty += n
+			qty -= n
+		}
+	}
+	for slot, taken := range used {
+		if qty == 0 {
+			break
+		}
+		if taken {
+			continue
+		}
+		if id == "" {
+			id = newID()
+		}
+		n := min(qty, limit)
+		*bag = append(*bag, store.Item{ID: id, Kind: kind, Qty: n, Slot: slot})
+		id = ""
+		qty -= n
+	}
+	return qty == 0
+}
+
+func Add(b *store.Assets, kind, qty int) bool {
+	next := slices.Clone(b.Bag)
+	if !insert(&next, kind, qty, "") {
+		return false
+	}
+	b.Bag = next
+	return true
+}
+
+func take(bag *[]store.Item, i, qty int) {
+	(*bag)[i].Qty -= qty
+	if (*bag)[i].Qty == 0 {
+		*bag = slices.Delete(*bag, i, i+1)
+	}
+}
+
+// Apply publishes no mutation at all on rejection, even for a late failure
+// in a batch or for a caller sharing the original slices with a live lease.
+func Apply(a *maps.Atlas, ch *store.Change, cmd Command) string {
+	next := *ch
+	b := &next.Assets
+	b.Bag = slices.Clone(b.Bag)
+	b.Vault = slices.Clone(b.Vault)
+	b.Gear = stdmaps.Clone(b.Gear)
+	b.Grants = stdmaps.Clone(b.Grants)
+	if code := apply(a, &next, cmd); code != "" {
+		return code
+	}
+	*ch = next
+	return ""
+}
+
+func apply(a *maps.Atlas, ch *store.Change, cmd Command) string {
+	b, c := &ch.Assets, &ch.Hero
+	switch cmd.Action {
+	case "grant":
+		if b.Grants[cmd.Target] {
+			return "ALREADY_CLAIMED"
+		}
+		switch cmd.Target {
+		case "equipment":
+			if c.Type < 0 || c.Type > 3 {
+				return "INVALID_TARGET"
+			}
+			if !insert(&b.Bag, 5911+c.Type, 1, "") || !insert(&b.Bag, 5905, 1, "") {
+				return "FULL"
+			}
+			ch.Op.Result = "领取" + Name(5911+c.Type) + "与奇卡铠甲"
+		case "supplies":
+			if !insert(&b.Bag, 8344, 10, "") || !insert(&b.Bag, 8345, 10, "") || !insert(&b.Bag, 431, 1, "") {
+				return "FULL"
+			}
+			ch.Op.Result = "领取 HP、MP 药水各 10 瓶及回城卷轴 1 张"
+		default:
+			return "INVALID_TARGET"
+		}
+		if b.Grants == nil {
+			b.Grants = map[string]bool{}
+		}
+		b.Grants[cmd.Target] = true
+	case "sort":
+		slices.SortFunc(b.Bag, func(x, y store.Item) int {
+			if x.Kind != y.Kind {
+				return x.Kind - y.Kind
+			}
+			return x.Slot - y.Slot
+		})
+		var sorted []store.Item
+		for _, v := range b.Bag {
+			if !insert(&sorted, v.Kind, v.Qty, v.ID) {
+				return "FULL"
+			}
+		}
+		b.Bag = sorted
+		ch.Op.Result = "背包已整理"
+	case "split", "merge", "move":
+		return rearrange(ch, cmd)
+	case "equip", "unequip":
+		return equip(ch, cmd)
+	case "use":
+		return use(a, ch, cmd.Target)
+	case "buy", "sell", "deposit", "withdraw", "bank_in", "bank_out":
+		return trade(a, ch, cmd)
+	default:
+		return "INVALID_ACTION"
+	}
+	return ""
+}
+
+func rearrange(ch *store.Change, cmd Command) string {
+	bag := ch.Assets.Bag
+	i, j := byID(bag, cmd.Target), bySlot(bag, cmd.Slot)
+	if i < 0 {
+		return "INVALID_TARGET"
+	}
+	if cmd.Slot < 0 || cmd.Slot >= capacity || i == j {
+		return "INVALID_SLOT"
+	}
+	x := bag[i]
+	n := cmd.Amount
+	switch cmd.Action {
+	case "split":
+		if j >= 0 {
+			return "INVALID_SLOT"
+		}
+		if n <= 0 || n >= x.Qty {
+			return "INVALID_AMOUNT"
+		}
+		bag[i].Qty -= n
+		ch.Assets.Bag = append(bag, store.Item{ID: newID(), Kind: x.Kind, Qty: n, Slot: cmd.Slot})
+		ch.Op.Result = "已拆分" + Name(x.Kind)
+	case "merge":
+		if j < 0 || x.Kind != bag[j].Kind || StackLimit(x.Kind) == 1 {
+			return "INVALID_SLOT"
+		}
+		room := StackLimit(x.Kind) - bag[j].Qty
+		if room == 0 {
+			return "FULL"
+		}
+		if n == 0 {
+			n = min(x.Qty, room)
+		}
+		if n < 1 || n > x.Qty || n > room {
+			return "INVALID_AMOUNT"
+		}
+		bag[j].Qty += n
+		take(&ch.Assets.Bag, i, n)
+		ch.Op.Result = "已合并" + Name(x.Kind)
+	case "move":
+		if n != 0 && n != x.Qty {
+			return "INVALID_AMOUNT"
+		}
+		if j >= 0 {
+			bag[j].Slot = x.Slot
+		}
+		bag[i].Slot = cmd.Slot
+		ch.Op.Result = "已移动" + Name(x.Kind)
+	}
+	return ""
+}
+
+func equip(ch *store.Change, cmd Command) string {
+	b := &ch.Assets
+	if cmd.Action == "unequip" {
+		for part, x := range b.Gear {
+			if x.ID != cmd.Target {
+				continue
+			}
+			if !insert(&b.Bag, x.Kind, 1, x.ID) {
+				return "FULL"
+			}
+			delete(b.Gear, part)
+			ch.Op.Result = "已卸下" + Name(x.Kind)
+			return ""
+		}
+		return "INVALID_TARGET"
+	}
+	i := byID(b.Bag, cmd.Target)
+	if i < 0 {
+		return "INVALID_TARGET"
+	}
+	x := b.Bag[i]
+	d := items[x.Kind]
+	if d.Part == "" || x.Qty != 1 {
+		return "INVALID_TARGET"
+	}
+	if ch.Hero.Level < d.Level {
+		return "LEVEL_LOW"
+	}
+	if !canWear(ch.Hero, x.Kind) {
+		return "WRONG_TEMPLATE"
+	}
+	if b.Gear == nil {
+		b.Gear = map[string]store.Item{}
+	}
+	if old, ok := b.Gear[d.Part]; ok {
+		old.Slot = x.Slot
+		b.Bag[i] = old
+	} else {
+		take(&b.Bag, i, 1)
+	}
+	x.Slot = -1
+	b.Gear[d.Part] = x
+	ch.Op.Result = "已装备" + d.Name
+	return ""
+}
+
+func use(a *maps.Atlas, ch *store.Change, id string) string {
+	b, c := &ch.Assets, &ch.Hero
+	i := byID(b.Bag, id)
+	if i < 0 || c.Stats.HP <= 0 {
+		return "INVALID_TARGET"
+	}
+	kind := b.Bag[i].Kind
+	switch kind {
+	case 8344, 8345:
+		value, limit, label := &c.Stats.HP, combat.MaxHP(*c), "HP"
+		if kind == 8345 {
+			value, limit, label = &c.Stats.MP, combat.MaxMP(*c), "MP"
+		}
+		if *value >= limit {
+			return "ALREADY_FULL"
+		}
+		n := min(limit-*value, items[kind].restore)
+		*value += n
+		ch.Op.Result = fmt.Sprintf("恢复 %d %s", n, label)
+	case 431:
+		home := maps.Position{Map: "057", Cell: maps.Cell{91, 110}, Layer: 254}
+		if c.Map == home.Map {
+			return "ALREADY_HOME"
+		}
+		if !a.Valid(home) {
+			return "INVALID_TARGET"
+		}
+		c.Map, c.Cell, c.EntryLayer = home.Map, home.Cell, home.Layer
+		c.PositionRevision++
+		ch.Op.Result = "已返回马吉利塔"
+	default:
+		return "INVALID_TARGET"
+	}
+	take(&b.Bag, i, 1)
+	return ""
+}

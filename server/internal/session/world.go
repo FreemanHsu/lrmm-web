@@ -29,6 +29,8 @@ func position(c store.Character) maps.Position {
 
 // Whitelist projection for a different account. Never embed a Character here.
 type publicActor struct {
+	Weapon   int       `json:"weapon"`
+	Armor    int       `json:"armor"`
 	HP       int       `json:"hp"`
 	MaxHP    int       `json:"max_hp"`
 	TargetID string    `json:"target_id"`
@@ -46,7 +48,7 @@ type publicActor struct {
 
 func (l *lease) public() publicActor {
 	c, m := l.actor, l.motion
-	return publicActor{c.Stats.HP, combat.MaxHP(c), l.target, c.ID, c.Name, c.Type, c.Head, c.Level, c.Cell, m.Moving, m.Direction, m.Preview(4)}
+	return publicActor{l.assets.Gear["weapon"].Kind, l.assets.Gear["armor"].Kind, c.Stats.HP, combat.MaxHP(c), l.target, c.ID, c.Name, c.Type, c.Head, c.Level, c.Cell, m.Moving, m.Direction, m.Preview(4)}
 }
 
 func (l *lease) project(kind, req string) {
@@ -57,9 +59,10 @@ func (l *lease) project(kind, req string) {
 			l.state.Characters[i] = c
 		}
 	}
+	l.projectedAt = l.service.now().UnixMilli()
 	l.state.World = map[string]any{
 		"game": l.gameView(), "monsters": l.monsters, "drops": l.ground,
-		"map": c.Map, "player": c, "clock": map[string]int64{"server_tick": l.service.now().UnixMilli()},
+		"map": c.Map, "player": c, "clock": map[string]int64{"server_tick": l.projectedAt},
 		"entities": l.peers, "pets": map[string]any{}, "maps": zones, "exits": l.service.atlas.Gates(c.Map),
 		"motion": map[string]any{"input_seq": l.inputSeq, "direction": m.Direction, "moving": m.Moving,
 			"target": m.Target, "destination": m.Destination, "preview": m.Preview(4)},

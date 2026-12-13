@@ -1,0 +1,256 @@
+package economy
+
+import (
+	"crypto/hmac"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"strconv"
+	"strings"
+
+	"lrmm/internal/maps"
+	"lrmm/internal/store"
+)
+
+type counter struct {
+	id, name string
+	cell     maps.Cell
+}
+
+var (
+	shop    = counter{"57", "补给商人", maps.Cell{89, 110}}
+	storage = counter{"84", "仓库管理员", maps.Cell{93, 110}}
+	// Restart invalidates open pages. Already committed operations are
+	// recovered by request ID in the session layer before checking a quote.
+	quoteKey = []byte(rand.Text())
+)
+
+type offer struct {
+	Slot  int `json:"slot"`
+	Kind  int `json:"kind"`
+	Price int `json:"price,string"`
+}
+
+// Offers are keyed by shelf, including two prices for the same kind.
+var offers = []offer{{0, 8344, 20}, {1, 8345, 20}, {2, 431, 30}, {3, 8344, 25}}
+
+func (n counter) near(a *maps.Atlas, c store.Character) bool {
+	if c.Map != "057" || !a.Valid(maps.Position{Map: c.Map, Cell: c.Cell, Layer: c.EntryLayer}) {
+		return false
+	}
+	for axis, v := range n.cell {
+		if delta := v - c.Cell[axis]; delta < -3 || delta > 3 {
+			return false
+		}
+	}
+	// Follow legal steps, not straight-line distance through walls.
+	queue := []maps.Cell{c.Cell}
+	seen := map[maps.Cell]bool{c.Cell: true}
+	for depth := 0; depth < 3 && !seen[n.cell]; depth++ {
+		var next []maps.Cell
+		for _, cell := range queue {
+			for _, to := range a.Steps(c.Map, cell) {
+				if !seen[to] {
+					seen[to] = true
+					next = append(next, to)
+				}
+			}
+		}
+		queue = next
+	}
+	return seen[n.cell]
+}
+
+func (n counter) quote(c store.Character, version, expires int64) string {
+	mac := hmac.New(sha256.New, quoteKey)
+	fmt.Fprintf(mac, "%s/%s/%s/%d/%d", RulesVersion, n.id, c.ID, version, expires)
+	return strconv.FormatInt(expires, 10) + "." + hex.EncodeToString(mac.Sum(nil))
+}
+
+func (n counter) view(a *maps.Atlas, c store.Character, version, now int64) map[string]any {
+	near := n.near(a, c)
+	expires := now - now%30000 + 120000
+	token := ""
+	if near {
+		token = n.quote(c, version, expires)
+	}
+	return map[string]any{"npc": n.id, "name": n.name, "map": "057", "cell": n.cell, "near": near, "expires": expires, "quote": token}
+}
+
+func View(a *maps.Atlas, c store.Character, b store.Assets, now int64) map[string]any {
+	if b.Gear == nil {
+		b.Gear = map[string]store.Item{}
+	}
+	if b.Vault == nil {
+		b.Vault = []store.Item{}
+	}
+	if b.Bank == "" {
+		b.Bank = "0"
+	}
+	s := shop.view(a, c, b.Version, now)
+	s["lines"] = offers
+	return map[string]any{"version": RulesVersion, "shop": s, "storage": storage.view(a, c, b.Version, now),
+		"items": items, "gear": b.Gear, "vault": b.Vault, "bank": b.Bank, "effective": Effective(c, b).Stats}
+}
+
+func trade(a *maps.Atlas, ch *store.Change, cmd Command) string {
+	n := storage
+	if cmd.Action == "buy" || cmd.Action == "sell" {
+		n = shop
+	}
+	if n.id != cmd.NPC {
+		return "INVALID_TARGET"
+	}
+	if !n.near(a, ch.Hero) {
+		return "TOO_FAR"
+	}
+	raw, _, _ := strings.Cut(cmd.Quote, ".")
+	expires, err := strconv.ParseInt(raw, 10, 64)
+	if err != nil || ch.Now >= expires || !hmac.Equal([]byte(cmd.Quote), []byte(n.quote(ch.Hero, ch.Assets.Version, expires))) {
+		return "STALE_QUOTE"
+	}
+	switch cmd.Action {
+	case "buy", "sell":
+		return exchange(ch, cmd)
+	case "deposit", "withdraw":
+		return transfer(ch, cmd)
+	default:
+		return bank(ch, cmd)
+	}
+}
+
+// Both wallet balances are unsigned 32-bit GP represented as decimal strings.
+// Bound each term before adding, including native-int input from JSON.
+func balance(value string, delta int) (string, string) {
+	v, err := strconv.ParseUint(value, 10, 32)
+	if err != nil {
+		return "", "INVALID_AMOUNT"
+	}
+	if delta < -int(v) {
+		return "", "INSUFFICIENT_GOLD"
+	}
+	if delta > 4294967295-int(v) {
+		return "", "GOLD_OVERFLOW"
+	}
+	return strconv.Itoa(int(v) + delta), ""
+}
+
+func exchange(ch *store.Change, cmd Command) string {
+	if len(cmd.Lines) == 0 || len(cmd.Lines) > capacity {
+		return "INVALID_AMOUNT"
+	}
+	b := &ch.Assets
+	seen := map[int]bool{}
+	total, count := 0, 0
+	for _, l := range cmd.Lines {
+		if l.Qty < 1 || l.Qty > 999 {
+			return "INVALID_AMOUNT"
+		}
+		if seen[l.Slot] {
+			return "INVALID_SLOT"
+		}
+		seen[l.Slot] = true
+		if cmd.Action == "buy" {
+			if l.ID != "" || l.Slot < 0 || l.Slot >= len(offers) {
+				return "INVALID_SLOT"
+			}
+			o := offers[l.Slot]
+			if l.Price != strconv.Itoa(o.Price) {
+				return "PRICE_CHANGED"
+			}
+			if !insert(&b.Bag, o.Kind, l.Qty, "") {
+				return "FULL"
+			}
+			total += l.Qty * o.Price
+		} else {
+			i := byID(b.Bag, l.ID)
+			if i < 0 || b.Bag[i].Slot != l.Slot {
+				return "INVALID_TARGET"
+			}
+			if l.Qty > b.Bag[i].Qty {
+				return "INVALID_AMOUNT"
+			}
+			d := items[b.Bag[i].Kind]
+			if d.Sell <= 0 {
+				return "NOT_FOR_SALE"
+			}
+			if l.Price != strconv.Itoa(d.Sell) {
+				return "PRICE_CHANGED"
+			}
+			if d.Rare && !cmd.Confirm {
+				return "CONFIRM_RARE"
+			}
+			take(&b.Bag, i, l.Qty)
+			total += l.Qty * d.Sell
+		}
+		count += l.Qty
+	}
+	if cmd.Price != strconv.Itoa(total) {
+		return "PRICE_CHANGED"
+	}
+	label, delta := "出售", total
+	if cmd.Action == "buy" {
+		label, delta = "购买", -total
+	}
+	value, code := balance(ch.Hero.Gold, delta)
+	if code != "" {
+		return code
+	}
+	ch.Hero.Gold = value
+	ch.Op.Result = fmt.Sprintf("%s %d 件物品，%+d GP", label, count, delta)
+	return ""
+}
+
+func transfer(ch *store.Change, cmd Command) string {
+	from, to := &ch.Assets.Bag, &ch.Assets.Vault
+	label, full := "存入", "VAULT_FULL"
+	if cmd.Action == "withdraw" {
+		from, to = to, from
+		label, full = "取出", "FULL"
+	}
+	i := byID(*from, cmd.Target)
+	if i < 0 {
+		return "INVALID_TARGET"
+	}
+	x := (*from)[i]
+	if cmd.Amount <= 0 || cmd.Amount > x.Qty {
+		return "INVALID_AMOUNT"
+	}
+	id := ""
+	if cmd.Amount == x.Qty {
+		id = x.ID
+	}
+	if !insert(to, x.Kind, cmd.Amount, id) {
+		return full
+	}
+	take(from, i, cmd.Amount)
+	ch.Op.Result = fmt.Sprintf("%s%s ×%d", label, Name(x.Kind), cmd.Amount)
+	return ""
+}
+
+func bank(ch *store.Change, cmd Command) string {
+	if cmd.Amount <= 0 || cmd.Amount > 4294967295 {
+		return "INVALID_AMOUNT"
+	}
+	if ch.Assets.Bank == "" {
+		ch.Assets.Bank = "0"
+	}
+	from, to := &ch.Hero.Gold, &ch.Assets.Bank
+	label := "存入"
+	if cmd.Action == "bank_out" {
+		from, to = to, from
+		label = "取出"
+	}
+	left, code := balance(*from, -cmd.Amount)
+	if code != "" {
+		return code
+	}
+	right, code := balance(*to, cmd.Amount)
+	if code != "" {
+		return code
+	}
+	*from, *to = left, right
+	ch.Op.Result = fmt.Sprintf("%s %d GP", label, cmd.Amount)
+	return ""
+}

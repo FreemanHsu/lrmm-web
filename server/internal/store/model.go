@@ -102,6 +102,9 @@ type Assets struct {
 	Points  int             `json:"points"`
 	Auto    bool            `json:"auto"`
 	Bag     []Item          `json:"bag"`
+	Gear    map[string]Item `json:"gear"`
+	Vault   []Item          `json:"vault"`
+	Bank    string          `json:"bank"`
 	Grants  map[string]bool `json:"grants"`
 }
 type Item struct {

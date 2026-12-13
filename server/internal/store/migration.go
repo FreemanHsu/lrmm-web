@@ -19,18 +19,21 @@ var positionsSchema string
 //go:embed 003.sql
 var assetsSchema string
 
-const Schema = 3
+//go:embed 004.sql
+var economySchema string
+
+const Schema = 4
 
 func Migrate(ctx context.Context, pool *pgxpool.Pool) error {
 	return pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
 		if err := migrate(ctx, tx, initialSchema); err != nil {
 			return err
 		}
-		if err := upgrade(ctx, tx, []string{positionsSchema, assetsSchema}); err != nil {
+		if err := upgrade(ctx, tx, []string{positionsSchema, assetsSchema, economySchema}); err != nil {
 			return err
 		}
-		_, err := tx.Exec(ctx, `SELECT r.result,a.state,g.reward,l.delta,k.kill_id,d.protected_until,p.picked_by
- FROM receipts r,character_assets a,reward_grants g,gp_ledger l,kill_rewards k,ground_drops d,pickups p LIMIT 0`)
+		_, err := tx.Exec(ctx, `SELECT r.result,a.state,g.reward,l.delta,l.bank_delta,i.current_state,k.kill_id,d.protected_until,p.picked_by
+ FROM receipts r,item_ledger i,character_assets a,reward_grants g,gp_ledger l,kill_rewards k,ground_drops d,pickups p LIMIT 0`)
 		return err
 	})
 }

@@ -261,3 +261,22 @@ func TestPostgresBrowserContract(t *testing.T) {
 	call("characters/cancel", map[string]any{"epoch": epoch, "version": 1, "selection_id": 1, "request_id": "cancel"}, 200)
 	call("state", nil, 401)
 }
+
+func TestCartJSON(t *testing.T) {
+	for _, tc := range []struct {
+		body string
+		ok   bool
+	}{
+		{`{"lines":[{"id":"stack","slot":0,"qty":2,"price":"20"}]}`, true},
+		{`{"lines":[{"slot":0,"qty":1,"qty":3,"price":"20"}]}`, false},
+		{`{"lines":[{"slot":0,"qty":1,"price":null}]}`, false},
+		{`{"lines":[{"slot":0,"qty":1,"price":"1","gold":50}]}`, false},
+		{`{"lines":[null]}`, false},
+		{`{"lines":[]}`, false},
+	} {
+		var r session.Request
+		if decode([]byte(tc.body), fields["/api/game"], &r) != tc.ok {
+			t.Errorf("cart validation %s", tc.body)
+		}
+	}
+}

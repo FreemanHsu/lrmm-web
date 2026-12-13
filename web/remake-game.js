@@ -91,10 +91,12 @@ class RemakeGame {
    el('battle-status'),line(check,retry),el('combat-log'),
    line(this.drops),line(reach,pick,auto),line(make('b','game-gold'),gold),
    make('strong','game-points'),stats,make('strong','game-capacity'),bag);
+  this.economy=new root.RemakeEconomy(this,{el,make,set,button,line});
   this.controls={attack,stop,rest,approach,choose,pick,reach,auto,gold,check,retry};
   panel.hidden=true;world.place.append(panel);
  }
  clear(){
+  this.economy.clear();
   this.w=null;this.panel.hidden=true;this.hits=[];this.enemies.clear();
   this.monsters.replaceChildren();this.drops.replaceChildren();el('game-bag').replaceChildren();
   for(const id of ['battle-status','combat-log','game-gold','game-capacity','game-points','target-health','actor-health'])set(el(id),'');
@@ -117,6 +119,7 @@ class RemakeGame {
  }
  hit(p){return hitAt(this.hits,p)}
  click(hit,selectOnly){
+  if(hit.action==='npc')return this.economy.visit(hit.id,selectOnly);
   const isDrop=hit.action==='pickup',list=isDrop?this.drops:this.monsters;
   if(![...list.options].some(o=>o.value===hit.id))return;
   list.value=hit.id;this.paint();
@@ -157,12 +160,13 @@ class RemakeGame {
    put(o,'locked',d.locked);put(o,'qty',d.qty);put(o,'mine',d.mine);put(o,'protected',d.protected);put(o,'expires',d.expires);
   });
   this.updateDrops();
-  if(!before||before.game.version!==w.game.version){
+  if(!w.game.economy&&(!before||before.game.version!==w.game.version)){
    patchList(el('game-bag'),w.game.bag||[],(item,b)=>{
     put(item,'qty',b.qty);put(item,'slot',b.slot);
     set(item,'格 '+(b.slot+1)+'　'+b.name+' ×'+b.qty);
    });
   }
+  this.economy.sync(w);
   if(w.game.message&&(w.game.message!==before?.game.message||w.game.version!==before?.game.version)){
    const log=el('combat-log');
    log.prepend(make('div','',w.game.message));
@@ -207,6 +211,7 @@ class RemakeGame {
    const b=el('stat-'+key);
    set(b,name+' '+p.stats[key]+' ＋');b.disabled=busy||!g.points;
   }
+  this.economy.paint();
   set(el('game-capacity'),'背包　'+(g.bag?.length||0)+' / 80');
  }
  queue(frame,now,label){
@@ -214,6 +219,7 @@ class RemakeGame {
   this.hits=[];
   if(this.w.drops?.length&&Date.now()>=this.nextDropUpdate)this.updateDrops();
   const {ctx,camera}=this.world;
+  this.economy.queue(ctx,camera,project,label,this.hits);
   for(const d of this.w.drops||[]){
    const pos=project(d.cell),x=pos.x-camera.x,y=pos.y-camera.y;
    root.WorldScene.diamond(ctx,camera,{x:d.cell[0],y:d.cell[1]},'#efb93d66','#ffe39a');
