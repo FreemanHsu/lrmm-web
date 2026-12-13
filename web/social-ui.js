@@ -22,7 +22,7 @@
   }
   clear(){
    if(this.binding?.world)delete this.binding.world.party;
-   this.binding=this.party=this.trade=this.flight=this.review=this.uncertain=null;
+   this.guild=this.binding=this.party=this.trade=this.flight=this.review=this.uncertain=null;
    this.show('chat');this.note('');this.paint();
   }
   show(tab){
@@ -51,8 +51,10 @@
       this.binding?.entry!==state.entry_generation||this.binding?.generation!==generation){
     this.clear();
     this.binding={world:state.world,epoch:state.epoch,entry:state.entry_generation,generation};
+    if(root.GuildView)this.guild=new root.GuildView(this.binding);
    }
    for(const kind in key)this.apply(kind,state[key[kind]]);
+   this.guild?.apply(state.guild_view);
    this.paint();
   }
   apply(kind,value){
@@ -75,6 +77,12 @@
    if(e.type==='ready'&&this.current()){this.paint();return}
    if(!this.binding||e.epoch!==this.binding.epoch||
       (e.generation!==undefined&&e.generation!==this.binding.generation))return;
+   if(e.type==='guild_state'){
+    if(this.current()&&this.guild&&e.entry_generation===this.binding.entry){
+     this.guild.apply(e.guild_view);this.paintGuild();
+    }
+    return;
+   }
    if(this.tab==='guild'&&(e.type==='gold'||(e.type==='player_growth'&&e.actor_kind===3))){
     const binding=this.binding;
     // Read only the world projection after GameplayUI validates the event.
@@ -176,6 +184,9 @@
    node.replaceChildren();
    if(this.tab!=='guild')return;
    const player=this.current()?this.binding.world.player:null,g=player?.guild;
+   if(player&&this.guild?.revision){
+    this.guild.paint(node,this.add.bind(this));return;
+   }
    const known=integer(g?.id,0,65535)&&integer(g.rank,0,255)&&typeof g.name==='string'&&
     !/[\x00-\x1f\x7f]/.test(g.name);
    const available=known&&g.id===0&&g.rank===0&&g.name==='';

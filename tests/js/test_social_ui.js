@@ -14,6 +14,7 @@ function fixture(){
  const document={getElementById:el,querySelectorAll:()=>[],createElement:()=>new Node()};
  const target={key:'3:9',name:'Other',entry_generation:4,kind:3};
  const window={crypto:require('node:crypto').webcrypto,chatUI:{chat:{contacts:{peers:[{...target,generation:4}]}}}};
+ vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/guild-view.js','utf8'),{window});
  vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/social-ui.js','utf8'),{window});
  const c={epoch:3,phase:'online',generation:11,world:{entities:{'3:9':target},player:{gold:20},inventory:{pocket:{}}},ready:true};
  const base={epoch:3,entry_generation:8,revision:1};
@@ -43,6 +44,47 @@ function grouped(){
  return {...f,player,mine,peer,roster,initial,panel,text,delta};
 }
 (async()=>{
+ {
+  const {ui,c,el,calls}=fixture();
+  const name=c.world.player.name='Self';
+  const scope={epoch:3,entry_generation:9},state={...c,...scope};
+  ui.sync(state,c.generation);ui.show('guild');
+  const text=n=>[n.textContent,...n.children.map(text)].join('');
+  const info=()=>text(el('social-guild'));
+  const base={...scope,owner:name,revision:1,mode:'member',name:'北风',channel:true,sequence:1,
+   members:[{name,online:true,leader:true},{name:'East',leader:false,online:true}],
+   messages:[{sender:'East',text:'仅会员'}]};
+  const event=(patch,outer={})=>ui.event({type:'guild_state',...scope,...outer,guild_view:{...base,...patch}});
+  event({});assert.match(info(),/会长 · Self（我）.*仅会员/);
+  event({sequence:2,messages:[{sender:'Self',text:'新消息'}]});
+  event({});assert.match(info(),/新消息/);assert.doesNotMatch(info(),/仅会员/);
+  event({revision:2,owner:'Other'},{generation:5});assert.match(info(),/新消息/);
+  event({revision:2,entry_generation:8});assert.match(info(),/新消息/);
+  event({revision:2,channel:false,sequence:0,messages:[]});
+  assert.match(info(),/北风/);assert.doesNotMatch(info(),/新消息|公会频道/);
+  event({revision:2});event({revision:1});assert.doesNotMatch(info(),/北风|新消息/);
+  event({revision:3});assert.match(info(),/仅会员/);
+  const image=(mode,revision,more={})=>ui.event({type:'guild_state',...scope,
+   guild_view:{...scope,mode,revision,owner:name,...more}});
+  image('outside',4);event({revision:3});assert.doesNotMatch(info(),/北风|East|仅会员/);
+  image('invited',5,{inviter:'East',name:'新会'});assert.match(info(),/East.*新会/);
+  image('outside',6);assert.doesNotMatch(info(),/East|新会/);
+  for(const invalid of [{owner:'Other'},{members:base.members.slice(1)},{members:base.members.concat(base.members)},
+    {members:base.members.map(m=>({...m,leader:true}))},{channel:false},{messages:[{sender:'West',text:'外来'}]},
+    {members:[{name:'Other',online:true,leader:true}]},{private_id:9}]){
+   event({revision:ui.guild.revision+1,...invalid});assert.doesNotMatch(info(),/北风|East|仅会员|外来/);
+  }
+  event({revision:18});ui.show('party');assert.equal(info(),'');
+  ui.show('guild');assert.match(info(),/北风/);
+  ui.sync(state,c.generation);assert.doesNotMatch(info(),/北风/);
+  event({revision:18});assert.doesNotMatch(info(),/北风/);
+  event({revision:19});assert.match(info(),/北风/);
+  ui.event({type:'guild_state',...scope});assert.doesNotMatch(info(),/北风/);
+  event({revision:19});assert.doesNotMatch(info(),/北风/);
+  event({revision:20});assert.match(info(),/北风/);
+  c.ready=false;ui.paint();assert.doesNotMatch(info(),/北风/);
+  ui.clear();event({revision:20});assert.equal(info(),'');assert.equal(calls.length,0);
+ }
  {
   const {ui,c,el,calls}=fixture(),p=c.world.player;
   const info=()=>el('social-guild').children.map(n=>n.textContent).join('');

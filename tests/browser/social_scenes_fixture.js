@@ -67,6 +67,8 @@ async () => {
  const fixture=window.socialFixture={
   posts,
   reset(){
+   // An independent session for each viewport, including the guild revision.
+   socialUI.clear();
    chat=emptyChat();party=roster('idle');player_trade=exchange('idle');
    const state={...scope,phase:'online',ready:true,world:w,...structuredClone({chat,party,player_trade})};
    chatUI.sync(state,l.generation);socialUI.sync(state,l.generation);v.render();
@@ -74,6 +76,13 @@ async () => {
   heroPoint(){
    v.render();const p=gameplay.pos(peer.key);
    return {x:p.x-v.camera.x,y:p.y-v.camera.y-28};
+  },
+  async guild(mode){
+   const guild_view={...scope,owner:w.player.name,revision:++serial,mode};
+   if(mode==='member')Object.assign(guild_view,{name:'北风',channel:true,sequence:1,
+    members:[{name:peer.name,leader:true,online:true},{name:w.player.name,leader:false,online:true}],
+    messages:[{sender:peer.name,text:'只给会员'}]});
+   await emit('guild_state',{entry_generation,guild_view});
   },
   async party(mode){
    party=roster(mode);

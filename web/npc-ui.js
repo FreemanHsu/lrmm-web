@@ -8,6 +8,22 @@ const questChoice=(d,o)=>(d.resource===210&&[6,12].includes(o.id))||
  ([320,205].includes(d.resource)&&o.id===2)||([268,311,206].includes(d.resource)&&o.id===12);
 const guidanceChoice=(d,o)=>d.resource===300&&[2,32].includes(o.id);
 const learningChoice=(d,o)=>(d.resource===267&&o.id===201)||(d.resource===256&&o.id===202);
+// Service hints only. A missing capability says nothing about the server calendar.
+function unavailable(resource){
+ if(resource>=70&&resource<=74||[93,128].includes(resource))
+  return '公会事务暂不可办。可在「社交 → 公会」查看自己的公会记录。';
+ if(resource>=36&&resource<=41||resource===64||resource===65)
+  return '当前无法办理城战、领地或税率事务。';
+ if(resource>=43&&resource<=47||resource>=360&&resource<=363||[1200,1201].includes(resource))
+  return '商城包裹暂不可查。查询可能触发发货，未提交订单请求。';
+ if(resource===1582)return '暂不能在这里更改复活点。';
+ if(resource>=229&&resource<=233||resource===1128)
+  return '对战区域的入场条件与返程尚未确认，暂不可前往。';
+ if(resource>=290&&resource<=292||resource>=351&&resource<=354||resource>=543&&resource<=556||
+    resource>=1621&&resource<=1623||[531,1147,1197,1583,1800].includes(resource))
+  return '活动时间和资格尚未确认，暂不能参加或领取奖励。';
+ return '此NPC服务尚未接入。';
+}
 // Project only proven GB18030 text; keep the server's strings and IDs intact.
 function paintText(node,text,encodingValid){
  node.dataset.textMode=encodingValid===true?'a7-at-lines-v1':'literal-fallback';
@@ -65,6 +81,7 @@ class NpcUI {
  }
  async open(){
   const npc=this.world?.entities[this.selected];if(!npc||npc.kind!==5)throw Error('请选择当前可见NPC');
+  if(this.capabilities[npc.resource]?.open!==true)throw Error(unavailable(npc.resource));
   if(this.v.live.motion?.get(0)?.position_requires_resync){await this.post('/api/resync',{});this.status('正在同步战斗后的位置；恢复后请重新选择NPC。');return}
   if(npc.resource===265&&this.world.player.type===1||npc.resource===322){
    if(npc.resource===322&&this.world.player.type!==2)throw Error('赫斯的英雄任务仅限芬莉。');
@@ -149,7 +166,9 @@ class NpcUI {
  pickAt(x,y){
   const hit=this.hitAt(x,y);
   if(!hit)return false;
-  this.selected=hit.key;this.status('已选择NPC；靠近后点击“对话”。');this.paint();return true;
+  this.selected=hit.key;
+  this.status(this.capabilities[hit.resource]?.open===true?'已选择NPC；靠近后点击“对话”。':unavailable(hit.resource));
+  this.paint();return true;
  }
  // Only the existing open action is eligible. Never choose a menu line,
  // interrupt an open dialogue or start a position resync on a scene click.
@@ -195,10 +214,10 @@ class NpcUI {
   const signature=JSON.stringify(npcs.map((n,i)=>[n.key,n.resource,n.cell,labels[i]]));
   if(this.listSignature!==signature){this.listSignature=signature;$('npc-list').replaceChildren(new Option('请选择…',''),...npcs.map((n,i)=>new Option(labels[i],n.key)))}
   if(!npcs.some(n=>n.key===this.selected))this.selected=null;$('npc-list').value=this.selected||'';
-  const npc=this.world?.entities[this.selected],treeStage=npc?.resource===251&&(this.world?.quests_snapshot_complete!==true||this.world?.map!=='017'||this.world?.quests?.['1']!==2||Object.hasOwn(this.world?.quests||{},'2')&&this.world.quests['2']!==1),canOpen=!!this.capabilities[npc?.resource]?.open&&!treeStage&&(npc?.resource!==300||this.world?.map==='113');
+  const npc=this.world?.entities[this.selected],treeStage=npc?.resource===251&&(this.world?.quests_snapshot_complete!==true||this.world?.map!=='017'||this.world?.quests?.['1']!==2||Object.hasOwn(this.world?.quests||{},'2')&&this.world.quests['2']!==1),canOpen=this.capabilities[npc?.resource]?.open===true&&!treeStage&&(npc?.resource!==300||this.world?.map==='113');
   $('npc-open').disabled=!ready||this.busy||!!pending||!!this.flow.uncertain||((window.petUI?.busy||(window.petReviveUI?.busy||window.petSynthesisUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||(window.equipmentUI?.busy||window.petEquipmentUI?.busy||window.petUnequipUI?.busy)||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||window.petHealUI?.busy||window.fireballUI?.busy||(window.monsterStunUI?.busy||window.petStatItemUI?.busy))||window.skillLearningUI?.busy||window.questActionUI?.busy))))||this.world?.skill_operation?.status==='pending')||!canOpen;
   $('npc-list').disabled=!ready||this.busy||!!pending;
-  $('npc-coverage').textContent=treeStage?'当前阶段请在任务面板预览“向神树询问后续”，确认前不会提交。':npc&&!canOpen?'此NPC服务尚未接入。':'当前开放已确认的对话；未完成核验的选项暂不可选。';
+  $('npc-coverage').textContent=treeStage?'当前阶段请在任务面板预览“向神树询问后续”，确认前不会提交。':npc&&!canOpen?unavailable(npc.resource):'当前开放已确认的对话；未完成核验的选项暂不可选。';
   $('npc-dialog').hidden=!d&&!pending;
   this.paintSpeaker(d);
   const hint=$('npc-route-hint');

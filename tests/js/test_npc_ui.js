@@ -45,6 +45,19 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
  }
  ui.flow={};live.pending.add(1);assert.equal(ui.directTalk(npc),false);live.pending.clear();
  assert.equal(opens,1);assert.deepEqual(posts,[]);
+ // Neither a stale click nor a post-combat resync may open an unreviewed service.
+ for(const [resource,hint] of [[70,/公会事务/],[38,/城战/],[43,/包裹/],[229,/对战区域/],
+    [290,/活动/],[1147,/活动/],[555,/活动/],[9000,/尚未接入/]]){
+  npc.resource=resource;ui.paint();
+  assert.equal(nodes.get('npc-open').disabled,true);
+  assert.match(nodes.get('npc-coverage').textContent,hint);
+  assert.equal(ui.directTalk(npc),false);
+  live.motion.set(0,{...motion,position_requires_resync:true});
+  await ui.run(()=>ui.open());
+  assert.match(nodes.get('npc-status').textContent,hint);
+  assert.deepEqual(posts,[]);live.motion.set(0,motion);
+ }
+ npc.resource=281;ui.paint();assert.equal(nodes.get('npc-open').disabled,false);
  // Guild writes must pass through the quest preview, never generic NPC select.
  const guildPreviews=[];
  window.questActionUI={canPreview:()=>true};

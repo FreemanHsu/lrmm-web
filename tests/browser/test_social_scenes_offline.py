@@ -89,10 +89,20 @@ def exercise(page, out, report, size):
     front(page, 'chat-panel')
     tab(page, 'chat')
     tab(page, 'guild')
-    assert '未加入公会' in visible(page, '#social-guild').inner_text()
+    summary = visible(page, '#social-guild').inner_text()
+    assert '未加入公会' in summary, (size, summary)
     assert '400 GP' in page.locator('#social-guild').inner_text()
     assert not page.locator('#social-guild :is(button,input,select,a)').count()
     shot('guild')
+    page.evaluate("socialFixture.guild('member')")
+    guild = page.locator('#social-guild')
+    assert '会长 · East' in guild.inner_text() and '只给会员' in guild.inner_text(), (size, guild.inner_text())
+    assert not guild.locator('button,input,select,a').count()
+    shot('guild-member')
+    page.evaluate("socialFixture.guild('outside')")
+    assert '当前未加入公会' in guild.inner_text()
+    assert 'East' not in guild.text_content() and '只给会员' not in guild.text_content()
+    shot('guild-outside')
     assert page.evaluate('socialFixture.posts.length') == start
     tab(page, 'chat')
     visible(page, '#chat-clear', scroll=True).click()
@@ -224,7 +234,8 @@ def exercise(page, out, report, size):
     assert posts[1]['path'] == '/api/chat/contact' and posts[1]['body']['name'] == 'East'
     assert not page.evaluate('__offlineForbidden')
     report['checks'].append(dict(viewport=size, synthetic_posts=['local', 'friend_invite'],
-                                 trade_writes=0, party_writes=0, stale_commit=False))
+                                 trade_writes=0, party_writes=0, guild_writes=0,
+                                 guild_revoked=True, stale_commit=False))
 
 
 def verify(page, out, report):
