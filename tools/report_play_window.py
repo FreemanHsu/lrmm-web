@@ -20,7 +20,10 @@ storage/open storage/pet storage/item storage/detail storage/close
 inventory/use-pet-stat inventory/use-return-scroll inventory/use-dye equipment/unequip equipment/equip
 skill/self-effect skill/pet-target skills/allocate player/allocate pets/revive/open pets/revive/close
 storage/gold inventory/transfer inventory/enchant
-pets/synthesis/open pets/synthesis/close
+pets/synthesis/open pets/synthesis/close pets/synthesis/query pets/synthesis/execute
+pets/equipment/equip pets/equipment/unequip pets/revive/all pets/revive/one
+inventory/move inventory/synergy-upgrade skills/learn npc/starter-reward
+characters/templates characters/create skill/owner-pet-positive skill/monster-stun
 '''.split())
 
 

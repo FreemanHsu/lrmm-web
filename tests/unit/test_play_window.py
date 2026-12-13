@@ -17,6 +17,15 @@ def run(*events):
 
 
 class PlayWindow(unittest.TestCase):
+    def test_world_expansion_requests_are_counts_only(self):
+        paths = ['characters/create', 'npc/starter-reward', 'pets/synthesis/query',
+                 'pets/synthesis/execute', 'skills/learn']
+        window, = run(row(1), *(dict(kind='request', path=path, body='not-public')
+                               for path in paths + ['skills/learn/private']), row(5))
+        self.assertEqual(window['page_requests'], dict.fromkeys(paths + ['other'], 1))
+        self.assertNotIn('private', json.dumps(window))
+        self.assertNotIn('not-public', json.dumps(window))
+
     def test_entry_wait_does_not_count(self):
         window, = run(row(1) | dict(ready=False), row(450) | dict(visible=False),
                       row(460) | dict(stream=2), row(480) | dict(entry=0))
