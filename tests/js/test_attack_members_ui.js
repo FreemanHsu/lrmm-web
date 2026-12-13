@@ -89,6 +89,19 @@ async function test(name,fn){await fn();count++;console.log('ok '+name)}
   await f.ui.attack();assert.equal(f.calls.length,1);
   assert.match(f.node('battle-status').textContent,/已死亡，攻击结束/);
  });
+ await test('two members sent then a proven stale target rejection does not lock the next fight',async()=>{
+  const f=fixture(true,true);
+  f.live.post=async(path,data)=>{
+   f.calls.push(plain(data));
+   if(f.calls.length===3)throw Object.assign(Error('target changed'),{serverRejected:true,attackTargetChanged:true});
+   return {sent:true};
+  };
+  await f.ui.attack();assert.deepEqual(f.calls.map(c=>c.actor),[3,0,1]);
+  assert.match(f.node('battle-status').textContent,/已发送 2 .*已取消剩余攻击/);
+  assert.equal(f.ui.attackUncertain,null);
+  f.ui.world.entities['4:176'].entry_generation++;
+  await f.ui.attack();assert.deepEqual(f.calls.slice(3).map(c=>c.actor),[3,0,1,2]);
+ });
  await test('target removal and same-key reselect cannot resume old batch',async()=>{
   const f=fixture(true,true);f.live.post=async(path,data)=>{f.calls.push(plain(data));f.ui.event({type:'entity_removed',epoch:5,key:'4:176'});f.ui.world.entities['4:176']=world().entities['4:176'];f.ui.selected='4:176';return {sent:true}};
   await assert.rejects(f.ui.attack(),/会话或目标已变化/);assert.equal(f.calls.length,1);

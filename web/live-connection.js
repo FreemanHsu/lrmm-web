@@ -10,6 +10,18 @@ const movementRecoveryPaths=new Set(['/api/logout','/api/characters/cancel','/ap
 const ownerError=()=>{throw Error('Invalid owner pet state')};
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const integer=(value,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(value)&&value>=min&&value<=max;
+// Only the pre-write dispatcher can prove a stale target rejected this member.
+// A generic 409 can also follow a write. Never infer delivery from UI text.
+function attackNotSent(data,value){
+ const expected=data.expected_target;
+ return value?.reason==='attack_target_changed'&&value.sent===false&&
+  integer(data.epoch,1)&&value.epoch===data.epoch&&
+  typeof data.target==='string'&&/^4:\d+$/.test(data.target)&&value.target===data.target&&
+  integer(expected?.resource,1,65535)&&value.resource===expected.resource&&
+  integer(expected.entry_generation,1)&&value.entry_generation===expected.entry_generation&&
+  integer(data.actor,0,3)&&value.actor===data.actor&&
+  (data.actor===3?value.generation===null:integer(data.generation,1)&&value.generation===data.generation);
+}
 const copy=value=>JSON.parse(JSON.stringify(value));
 function ownerActor(actor){
  if(!object(actor)||!integer(actor.slot,1,3)||!integer(actor.generation,1)||!integer(actor.motion_revision,0)
@@ -115,7 +127,14 @@ class LiveConnection {
   if(marker&&!this.movementStorageAvailable)this.onStatus(this.movementRecoveryMessage());
   try{
    const r=await fetch(path,options),value=await r.json();
-   if(!r.ok){const error=Error(value.error||'协议网关拒绝请求');if(!writeMayHaveStarted.has(path))error.serverRejected=true;throw error}
+   if(!r.ok){
+    const error=Error(value.error||'协议网关拒绝请求');
+    if(!writeMayHaveStarted.has(path))error.serverRejected=true;
+    if(standalone&&path==='/api/attack'&&r.status===409&&attackNotSent(data,value)){
+     error.serverRejected=true;error.attackTargetChanged=true;
+    }
+    throw error;
+   }
    if(moving){
     if(!integer(value?.request_id,0)||standalone&&value.epoch!==data.epoch)throw Error('移动回执不完整');
     if(path==='/api/move-members'){

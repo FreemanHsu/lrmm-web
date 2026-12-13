@@ -8,6 +8,15 @@ from protocol import Framer,crypt,frame,infer_movement,movement,decode_update
 from settings import ROOT,WEB,RUNTIME,HTTP_PORT
 PORTS={22005:34005,21286:33286,20167:33167,20168:33168}
 now=lambda:time.monotonic_ns()/1e6
+
+class AttackTargetRejected(ValueError):
+ """The dispatcher rejected this member before entering the socket writer."""
+ def __init__(self,message,obj):
+  super().__init__(message)
+  self.reply=dict(error=message,reason='attack_target_changed',sent=False,
+                  epoch=obj['epoch'],target=obj['target'],actor=obj.get('actor',3),
+                  generation=obj.get('generation'),**obj['expected_target'])
+
 class Bridge:
  def __init__(self):
   RUNTIME.mkdir(parents=True,exist_ok=True)
@@ -148,6 +157,7 @@ class Bridge:
     try:
      result=await self.api_post(path,obj)
      await reply('200 OK',result)
+    except AttackTargetRejected as e:await reply('409 Conflict',e.reply)
     except (ValueError,KeyError,TypeError)as e:await reply('409 Conflict',{'error':str(e)})
    elif method=='GET' and not path.startswith('/api/'):
     file=(WEB/unquote(path.lstrip('/') or 'index.html')).resolve();allowed=WEB.resolve()

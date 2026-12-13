@@ -53,6 +53,22 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-
  await assert.rejects(transport.post('/api/core/pickup',{}),e=>e.serverRejected===true&&e.message==='local validation rejected');
  global.fetch=async()=>{throw Error('network interrupted')};
  await assert.rejects(transport.post('/api/core/pickup',{}),e=>e.serverRejected===undefined);
+ const combat=new window.LiveConnection(()=>{},()=>{},()=>{});combat.mode='standalone';
+ const command={epoch:68,target:'4:26',actor:1,generation:5,expected_target:{resource:14,entry_generation:31}};
+ const rejection={error:'target changed',sent:false,reason:'attack_target_changed',epoch:68,target:'4:26',actor:1,generation:5,...command.expected_target};
+ const refuses=async(path,status,value,expected)=>{
+  global.fetch=async()=>({ok:false,status,json:async()=>value});
+  await assert.rejects(combat.post(path,command),e=>e.serverRejected===expected&&e.attackTargetChanged===expected);
+ };
+ await refuses('/api/attack',409,rejection,true);
+ for(const key of Object.keys(rejection).filter(k=>k!=='error')){
+  await refuses('/api/attack',409,{...rejection,[key]:undefined},undefined);
+  await refuses('/api/attack',409,{...rejection,[key]:true},undefined);
+ }
+ await refuses('/api/stop',409,rejection,undefined);
+ await refuses('/api/attack',500,rejection,undefined);
+ await refuses('/api/attack',409,{error:'target changed'},undefined);
+ combat.mode='proxy';await refuses('/api/attack',409,rejection,undefined);
  // T136: full owner rosters and sparse actor identity are one atomic projection.
  const row=(storage,slot,generation)=>({storage,slot,generation,variant:0,stats:[1,2],origin:{slot},hp:42});
  const actor=(slot,generation,motion_revision=0)=>({slot,generation,motion_revision,cell:[10,10],target:[10,10],budget:5});

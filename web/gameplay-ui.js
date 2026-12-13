@@ -426,6 +426,10 @@ class GameplayUI {
     check();flight.actor=member.actor;flight.mayHaveSent=false;
     try{await this.post('/api/attack',{target,expected_target:{resource,entry_generation:entry},...member})}
     catch(error){
+     if(current()&&error.serverRejected&&error.attackTargetChanged){
+      const sent=members.indexOf(member);
+      this.note((sent?'已发送 '+sent+' 名成员的攻击指令。':'')+'目标已死亡、离开或换代，已取消剩余攻击。');return;
+     }
      if(current()&&flight.mayHaveSent&&!error.serverRejected){
       this.attackUncertain={epoch,stream,target,actor:member.actor};
       throw Error(`${error.message}；${this.attackRecoveryMessage()}`);

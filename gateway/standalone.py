@@ -1,7 +1,7 @@
 """Loopback web gateway owning its own game session; no Windows/native relay."""
 import asyncio,copy,base64,contextlib,json,time,struct
 from pathlib import Path
-from bridge import Bridge,HTTP_PORT,ROOT,now
+from bridge import AttackTargetRejected,Bridge,HTTP_PORT,ROOT,now
 from settings import WEB,RUNTIME
 from client import GameClient,ProtocolError,LoginRejected,AccountRejected
 from entry import map_entry,pet_entry,entity_entry,npc_dialog,entity_motion
@@ -1599,7 +1599,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     if path=='/api/attack':
      e=self.world['entities'].get(key)
      if (not e or type(e.get('id'))is not int or not 0<=e['id']<=1023
-         or key!=f"4:{e['id']}" or e.get('kind')!=4):raise ValueError('目标已死亡或离开视野')
+         or key!=f"4:{e['id']}" or e.get('kind')!=4):raise AttackTargetRejected('目标已死亡或离开视野',obj)
      target_id=e['id']
      def target_identity_current():
       current=self.world['entities'].get(key)
@@ -1609,7 +1609,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
               and type(current.get('entry_generation'))is int and current['entry_generation']==target_generation)
      def target_current():
       return target_identity_current() and type(e.get('hp'))is int and e['hp']>0 and e.get('status')!=1
-     if not target_current():raise ValueError('怪物身份或生命已变化，请重新选择')
+     if not target_current():raise AttackTargetRejected('怪物身份或生命已变化，请重新选择',obj)
      # The public combat projection tracks one target for the entire party.
      # It can be joined, but not overwritten while another member may be fighting.
      identity=(key,target_resource,target_generation)
