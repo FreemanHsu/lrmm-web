@@ -3,7 +3,7 @@ import itertools
 import json
 import sys
 from pathlib import Path
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from gateway.pet_positive_skill import PetPositiveCast, profile
 caster = dict(slot=0, generation=7, resource=278, level=35)

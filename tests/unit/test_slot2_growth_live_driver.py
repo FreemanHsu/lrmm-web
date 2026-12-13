@@ -2,6 +2,8 @@
 import argparse
 import ast
 from copy import deepcopy
+import gzip
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -22,7 +24,7 @@ from pet_view import PetView
 
 
 def fixture():
-    source=json.loads((ROOT/'var/t1019/original664.json').read_text())
+    source=json.loads((ROOT/'tests/fixtures/t1019-original664.json').read_text())
     s=f.f.state();s['epoch']=501;s['world']['player']=map_entry(bytes.fromhex(source['original66']['data']),1000)['player']
     s['world']['player'].update(cell=[50,50],hp=59,max_hp=59)
     s['world'].update(synthesis_techniques=[0,2,0,0,0,0,0,0,0,0],synthesis_techniques_complete=True,
@@ -70,32 +72,35 @@ def budget(max_kills=1):
     return b
 
 
+def archive_bytes(attempt, name, expected):
+    folder=ROOT/'docs/evidence'/f't1019-actual{attempt}'
+    path=folder/name
+    data=path.read_bytes() if path.is_file() else gzip.decompress((folder/(name+'.gz')).read_bytes())
+    d.require(hashlib.sha256(data).hexdigest()==expected, f'Original actual{attempt} {name} changed')
+    return data
+
+
 def actual01():
-    folder=ROOT/'var/t1019-actual01'
-    if not folder.is_dir():folder=Path('/Users/jun/Repos/lrmm-web/var/t1019-actual01')
-    expected={'report.json':'442017456477eec1f8888cc621eee319204532cf96cac81418fefcce263ebe07',
-        'packets.ndjson':'154fbd127c1f423da20dc5f46a19541cbc896c65900fa6baccac87bce71dbae2',
-        'root-review.json':'40247b5abfa0a1658ab7e9c43eca606b9e191d639f55b86d68b3d65438ee4eba'}
-    for name,value in expected.items():d.require(d.sha(folder/name)==value,'Original actual01 archive changed')
-    report=d.read(folder/'report.json');review=d.read(folder/'root-review.json')
+    report=json.loads(archive_bytes('01','report.json','442017456477eec1f8888cc621eee319204532cf96cac81418fefcce263ebe07'))
+    packets=archive_bytes('01','packets.ndjson','154fbd127c1f423da20dc5f46a19541cbc896c65900fa6baccac87bce71dbae2')
+    review=json.loads(archive_bytes('01','root-review.json','40247b5abfa0a1658ab7e9c43eca606b9e191d639f55b86d68b3d65438ee4eba'))
     d.require(review['raw_replay_verified'] and review['full_assets_equal'],'Actual01 independent root replay required')
     before=next(x['state'] for x in report['steps'] if x['step']=='before_pet_recall')
     after=next(x['state'] for x in report['steps'] if x['step']=='pet_recall_result')
-    raw=[json.loads(line) for line in (folder/'packets.ndjson').read_text().splitlines()]
+    raw=[json.loads(line) for line in packets.splitlines()]
     return report,before,after,raw
 
 
 def actual02():
-    folder=ROOT/'var/t1019-actual02'
-    if not folder.is_dir():folder=Path('/Users/jun/Repos/lrmm-web/var/t1019-actual02')
-    for name,value in {'report.json':'b7514e57e7284b19923b789095fa1664488e33a72c30963fa9eea456b6d30300',
-        'packets.ndjson':'c21edc1c4a29edfd503818679d086cd729a4569e31fe1a149b6368fe719f006e',
-        'root-review.json':'cd76cf781d8d40cf94ee60b5886b986ed425a863dabc8842316ca7be083cc57a'}.items():
-        d.require(d.sha(folder/name)==value,'Original actual02 archive changed')
-    report=d.read(folder/'report.json');raw=[json.loads(line) for line in (folder/'packets.ndjson').read_text().splitlines()]
+    report_bytes=archive_bytes('02','report.json','b7514e57e7284b19923b789095fa1664488e33a72c30963fa9eea456b6d30300')
+    packets=archive_bytes('02','packets.ndjson','c21edc1c4a29edfd503818679d086cd729a4569e31fe1a149b6368fe719f006e')
+    archive_bytes('02','root-review.json','cd76cf781d8d40cf94ee60b5886b986ed425a863dabc8842316ca7be083cc57a')
+    report=json.loads(report_bytes)
+    raw=[json.loads(line) for line in packets.splitlines()]
     after=next(x['state'] for x in report['steps'] if x['step']=='before_owned_cleanup')
-    proof=d.read(Path('/Users/jun/Repos/lrmm-web/var/t1019-actual02/recall-baseline-proof.json'))
-    args=argparse.Namespace(growth_baseline_source_commit=report['source_commit'],growth_baseline_report_sha256=d.sha(folder/'report.json'),
+    # Attempt 03 archived the baseline proof from attempt 02 as its input.
+    proof=json.loads(archive_bytes('03','input-baseline-proof.json','0bb5c1192288fe0f40f944df5ca1b293b2f381614bd4b3864fdd2ba14668add7'))
+    args=argparse.Namespace(growth_baseline_source_commit=report['source_commit'],growth_baseline_report_sha256=hashlib.sha256(report_bytes).hexdigest(),
         growth_baseline_step='before_owned_cleanup',resume_recall_only=True)
     return report,after,raw,proof,args
 

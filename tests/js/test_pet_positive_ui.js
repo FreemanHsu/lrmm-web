@@ -81,7 +81,7 @@ test('six evidence orders remain pending until all three; never mutate world',as
  }
 });
 test('T1016 Python-generated profile and all six public receipt sequences interoperate',()=>{
- const fixture=JSON.parse(fs.readFileSync(__dirname+'/../../var/t1020/primitives-fixture.json','utf8'));
+ const fixture=JSON.parse(fs.readFileSync(__dirname+'/../fixtures/t1020-primitives-fixture.json','utf8'));
  assert.deepEqual(fixture.profile,profile(caster(0)));
  for(const sequence of fixture.orders){const x=setup();for(const op of sequence.states){assert.equal(x.ui.applyOperation({...op,epoch:3,started_ms:100.25,write_started_ms:100.5,cooldown_until:5100.5}),true);assert.equal(x.ui.operation.status,op.status)}assert.equal(x.ui.operation.status,'confirmed')}
 });

@@ -1,1 +1,0 @@
-{"status": "passed", "sources": 12, "windows": 45, "source_sha256": "ced8d68d9b46006dcab279e43745647e660e4c9bd805706aca5dea4ee91e2329", "strict_ina_rejection": "<bytes>: truncated at 2553, need 7", "missing_enabled_steps": [28, 29, 30, 31, 32, 33], "an_pixels": {"ef552": 129552, "ef553": 54066}, "sound234_ms": 1905.4648526077096}

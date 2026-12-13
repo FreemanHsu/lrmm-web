@@ -1,9 +1,0 @@
-{
-  "web/quickbar-ui.js": "8162a5f4762a6f3858ab03a60a7963681aa81be3dfef542d3ccf332d4b666548",
-  "web/quickbar-integration.js": "f021fcc96eaaa41c84f926257932b9e9aef7b7484a4abb0a2e915115c6dbdeed",
-  "tests/js/test_pet_positive_quickbar.js": "94afca12d8005c30d5b41bd6161cd7b6bcf2936fd8bcd0ecc27d44157ae4ea72",
-  "tests/js/test_pet_target_quickbar.js": "b342eb137ae26f5c974cd4652a7c9b1f948b1e346696dea25ee9a0e1e8fbdca5",
-  "web/pet-positive-ui.js": "6f8ad3c2b37f386f5cea57da407bdd6c5f97e9d2198b0b157813453ea40f3df1",
-  "web/pet-target-ui.js": "d142499180f3da692027701dc1f47be1d148a268af53f709aa8234af231e5d30",
-  "docs/tasks/T1026-pet18-quickbar.md": "b41aaa8b5395d6b818f0bb7a878a47e9f878211148a1db4bc8297e2f0e1550dd"
-}

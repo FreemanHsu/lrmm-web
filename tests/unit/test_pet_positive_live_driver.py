@@ -279,7 +279,7 @@ class PositiveLiveTests(unittest.TestCase):
 
 
     def test_t1019_actual_close_projection_requires_explicit_root_signature(self):
-        fixture=json.loads((d.ROOT/'var/t1021/t1019-close-schema.json').read_text())
+        fixture=json.loads((d.ROOT/'tests/fixtures/t1021-t1019-close-schema.json').read_text())
         report=fixture['report'];proof=dict(normal_close_verified=True)  # synthetic signature input, not a real baseline proof
         self.assertEqual(report['normal_close_verified'],False)
         self.assertTrue(d.positive_normal_close(report,proof))
