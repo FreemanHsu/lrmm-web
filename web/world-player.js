@@ -617,6 +617,9 @@ async function walkBoundedDestination({chooseNext,arrived,onStep,onCancel,maxSeg
   check();const plan=command(next.goal,next.options||{route:'native',maxSteps:8,maxNativeSteps:9},null,r=>{check();return !validatePlan||validatePlan(next,r)}),movement=activePartyMove;
   if(plan.status!=='ok')throw Error('本段路径或操作条件已变化，自动步行已停止。');
   const completion=observeSegment?.(next,movement);
+  // Only this observer can verify a segment across collision revisions.
+  // Its terminal message belongs to the route, not the manual move HUD.
+  if(completion)movement.observedByRoute=true;
   onStep?.(step+1);const end=performance.now()+15000;
   while(true){
    await new Promise(r=>setTimeout(r,100));
@@ -627,7 +630,11 @@ async function walkBoundedDestination({chooseNext,arrived,onStep,onCancel,maxSeg
    if(changed())throw Error('连接或地图已变化，自动步行停止');
    check();const progress=completion?completion():moveProgress(movement);
    if(progress==='reached')break;
-   if(['stalled','invalidated','rejected'].includes(progress))throw Error('本段未到目标或状态已变化，自动步行停止。');
+   if(['stalled','invalidated','rejected'].includes(progress)){
+    if(progress==='invalidated'&&live.motion?.get(0)?.position_requires_resync)
+     throw Error('战后位置尚待核对，步行已停止。请先重新入图核对位置，再规划路线。');
+    throw Error('本段未到目标或状态已变化，自动步行停止。');
+   }
    if(performance.now()>end)throw Error('等待移动结果超时；不会重发，请同步并核对当前位置。');
   }
  }
@@ -1133,6 +1140,7 @@ function reportMoveProgress(){
  activePartyMove.reported=true;
  // Local completion can enable the bounded range gate without another packet.
  window.monsterStunUI?.paint();
+ if(activePartyMove.observedByRoute&&progress==='invalidated')return;
  if(progress==='stalled')el('status').textContent='所选移动成员已停步但未到本段目标，请重新选择路线。';
  else if(progress==='invalidated')el('status').textContent=activePartyMove.manual?
   '地图或队伍状态已变化，无法继续跟踪这次点击。请查看当前位置，已发送的移动仍由服务器处理。':
@@ -1276,7 +1284,9 @@ canvas.addEventListener('pointerup',e=>{
   if(npc&&window.npcUI.pickAt(x,y)){
    window.combatApproachUI?.cancel();
    if(window.gameplay)window.gameplay.sceneSelection=null;
-   if(dragging.directNPC&&directSceneClick(e)&&window.npcUI.hitAt(x,y,true)===npc&&
+   // Selecting a merchant or warehouse opens a panel synchronously. Focus
+   // leaving the canvas cancels the press, including any direct talk.
+   if(dragging?.directNPC&&directSceneClick(e)&&window.npcUI.hitAt(x,y,true)===npc&&
       !window.gameplay?.sceneHit(x,y)&&!window.shopUI?.supported(npc)&&!window.storageUI?.supported(npc))
     window.npcUI.directTalk(npc);
   }

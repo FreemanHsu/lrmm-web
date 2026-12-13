@@ -69,6 +69,7 @@
  #play-tools button[aria-keyshortcuts]::before{display:none}
  #play-tools .native-menu{position:absolute;bottom:2px;right:2px;z-index:5;gap:0;flex-wrap:nowrap}
  #play-tools #field-tools{position:absolute;z-index:5;right:394px;bottom:4px}
+ main:not(.in-world) #play-tools #field-tools{bottom:51px;right:8px}
  #play-tools #field-tools button,#tracked-quest,#walk-hud button{background:linear-gradient(#37597ed9,#122c43ed);border:1px solid #d4ac74;color:#ffe5ad;min-height:24px;font-size:13px;padding:3px 9px}
  #play-tools #field-tools #field-stop{background:#8e291e;color:white}
  #tracked-quest{left:4px;top:152px;bottom:auto;max-width:276px;text-align:left}

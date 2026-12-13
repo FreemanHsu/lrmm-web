@@ -90,11 +90,14 @@ def main():
             # Check useful visible canvas area, not the historical shorter toolbar offset.
             assert bounds and bounds['height'] >= 350 and bounds['y'] + 300 <= page.viewport_size['height'], bounds
             assert page.locator('#character-login').is_visible()
-            assert page.locator('#center').is_visible()
+            assert page.locator('#center').is_hidden()
+            page.locator('#entry-show-map').check()
+            page.locator('#entry-show-map').blur()
+            assert page.locator('[data-panel-target="bag-panel"]').is_visible()
             assert not page.locator('#live-fault').is_visible()
             assert not page.locator('#movement-budget').is_visible()
             assert not page.locator('#replay').is_visible()
-            report['checks'].append('Desktop canvas has at least300px initially visible; login/camera present; debug closed; unique IDs')
+            report['checks'].append('Desktop entry hides camera until in world, offline preview exposes menu, debug closed, unique IDs')
             report['desktop_canvas'] = bounds
             page.screenshot(path=str(out / 'desktop.png'))
 
@@ -109,12 +112,13 @@ def main():
             report['checks'].append('Actual resized canvas click moves offline actor to the selected cell; no game request')
 
             # SkillPanel owns this shortcut; wrapping it must not conceal its panel.
-            page.locator('body').click(position={'x': 5, 'y': 5})
+            page.locator('#world').focus()
             page.keyboard.press('i')
             assert page.locator('#skills-panel').is_visible(), 'I must reveal skills'
             page.keyboard.press('i')
             assert not page.locator('#skills-panel').is_visible()
             page.locator('#sound-volume').focus()
+            assert page.locator('#sound-volume').evaluate('n=>n===document.activeElement')
             page.keyboard.press('i')
             assert not page.locator('#skills-panel').is_visible(), 'I inside input must not open skills'
             report['checks'].append('Existing I shortcut works and preserves input focus exclusion without API')
@@ -127,10 +131,16 @@ def main():
                 button = triggers.nth(i)
                 controlled = button.get_attribute('aria-controls')
                 assert controlled
+                if button.evaluate("n=>!!n.closest('#service-actions')"):
+                    from experience_controls import front
+                    front(page,'system-panel')
+                closer=button if controlled=='minimap-panel' else page.locator('[data-panel-close="' + controlled + '"]')
+                if button.get_attribute('aria-expanded')=='true':
+                    closer.click()
                 button.click()
                 assert page.locator('#' + controlled).is_visible(), controlled
                 report['checks'].append('Panel navigation: ' + controlled)
-                page.locator('[data-panel-close="' + controlled + '"]').click()
+                closer.click()
                 assert not page.locator('#' + controlled).is_visible()
                 assert button.get_attribute('aria-expanded') == 'false'
 

@@ -259,6 +259,8 @@
  }
 }
 
+#npc-route-hint{margin:4px 0;color:#ffd891;font:14px/19px system-ui;overflow-wrap:anywhere}
+.npc-speech:has(#npc-route-hint:not([hidden])){flex-wrap:wrap}
 /* P17. Keep the ACE body and choice rectangles at 125%, with room below
    for a distinct close-dialogue action and the current server status. */
 @media (min-width:981px) and (min-height:620px) {
@@ -285,6 +287,9 @@
    margin:0;max-height:none;overflow-wrap:anywhere;color:#1a130c;
   }
   & #npc-text{top:95px;height:144px;padding:0 9px 0 5px;font:15px/21px system-ui}
+  & #npc-text:has(+#npc-route-hint:not([hidden])){height:81px}
+  & #npc-route-hint{position:absolute;top:177px;left:38px;width:302px;max-height:59px;
+   overflow:auto;margin:0;color:#234f37;border-top:1px solid #977742}
   & #npc-options{top:255px;height:106px;display:block;padding:0 7px 0 0}
   & :is(#npc-text,#npc-options)::-webkit-scrollbar{width:16px;background:transparent}
   & :is(#npc-text,#npc-options)::-webkit-scrollbar-thumb{

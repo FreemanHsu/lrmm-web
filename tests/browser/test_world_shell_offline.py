@@ -5,6 +5,7 @@ supplies historical world structure. Names, target, quickslots and chat are synt
 import argparse
 import hashlib
 import json
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 from offline_page import GUARD, ROOT, CHROME, request_kind, static_files
 
@@ -598,9 +599,15 @@ def assert_reachable(page):
 
 
 def main():
+    global OUT
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--baseline', action='store_true', help='Capture original geometry only')
+    parser.add_argument('--output',type=Path,help='Fresh directory under var for an independent run')
     args = parser.parse_args()
+    if args.output:
+        OUT=args.output.resolve()
+        if OUT.parent!=ROOT/'var' or OUT.exists():
+            parser.error('A fresh directory under var/ is required')
     OUT.mkdir(parents=True, exist_ok=True)
     results = {'baseline':args.baseline, 'synthetic':True, 'actual_server':False, 'screens':[], 'errors':[], 'blocked':[]}
     allowed = {'/' + str(path.relative_to(ROOT / 'web')):path for path in static_files()}

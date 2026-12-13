@@ -26,6 +26,7 @@ test('cast sends strict body exactly once; pending is not cancellable and MP sta
  assert.equal(r.path,'/api/skill/self-evasion');assert.deepEqual(r.body,{epoch:3,request_id:'evasion-1',expected:{skill:1,level:1,mp:15}});assert.equal(x.calls.length,1);
  x.event(receipt(r.body));r.resolve({status:'pending'});await p;assert.equal(x.ui.busy,true);assert.equal(x.refreshes,0);assert.deepEqual(copy(x.ui.world),before);
  x.event(receipt(r.body,'confirmed'));assert.equal(x.ui.busy,false);assert.match(x.node('status').textContent,/MP、施放回复与效果开始均已观察/);assert.deepEqual(copy(x.ui.world),before);
+  const success=x.node('status').textContent;x.ui.cancel();assert.equal(x.node('status').textContent,success);
 });
 test('shared gate fails closed; busy reads only local preview or flight without recursion',async()=>{
  const x=setup();delete x.view.selfEvasionGate;assert.equal(x.ui.select(),false);x.view.selfEvasionGate=()=>'';x.ui.select();

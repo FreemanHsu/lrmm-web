@@ -433,6 +433,13 @@ class GameplayUI {
      throw error;
     }
     if(current()&&flight.cancelled){this.note('已取消后续攻击；已发送的攻击请用“停止攻击”结束。');return}
+    // The authoritative death can arrive before the HTTP reply. Keep the
+    // observed outcome, without letting any remaining actor attack a new spawn.
+    const ended=world.entities[target];
+    if(current()&&this.v.live.ready&&this.generation===generation&&this.selected===target&&
+       ended?.kind===4&&ended.resource===resource&&ended.entry_generation===entry&&ended.status===1&&ended.hp===0){
+     this.note(this.name(resource)+'已死亡，攻击结束。');return;
+    }
     check();
    }
    this.note('普通攻击已请求；接近、命中、伤害及死亡由服务器决定。');

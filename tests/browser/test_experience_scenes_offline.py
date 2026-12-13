@@ -58,6 +58,12 @@ def verify(page, out, report, recording=False):
     front(page,'shop-panel')
     scene('shop','#shop-panel')
     assert page.locator('#shop-sale-source').is_visible()
+    front(page,'bag-panel')
+    shop=page.locator('#shop-panel').bounding_box()
+    bag=page.locator('#bag-panel').bounding_box()
+    assert bag['x']+bag['width']<=shop['x'],(bag,shop)
+    scene('goods-and-bag','#bag-panel')
+    close(page,'bag-panel')
     close(page,'shop-panel')
     front(page,'storage-panel')
     close(page,'system-panel')
@@ -112,6 +118,16 @@ def verify(page, out, report, recording=False):
     }""")
     # This is an invented NPC placement and capability, not a map registration.
     canvas=page.locator('#world')
+    page.evaluate("""()=>{
+      dialogCheck.supported=shopUI.supported;
+      shopUI.supported=n=>n===dialogCheck.npc;
+    }""")
+    canvas.click(position=point)
+    assert page.locator('#shop-panel').is_visible()
+    assert page.evaluate('!dialogCheck.calls.length && shopUI.selected?.key==="5:11"')
+    close(page,'shop-panel')
+    page.evaluate('()=>{shopUI.supported=dialogCheck.supported}')
+    report['checks'].append('merchant focus cancels the scene press without extra dialogue or request')
     canvas.click(position=point,modifiers=['Shift'])
     assert page.evaluate('!dialogCheck.calls.length && npcUI.selected==="5:11"')
     close(page,'npc-panel')

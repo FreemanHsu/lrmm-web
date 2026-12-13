@@ -31,6 +31,7 @@ test('confirm posts one exact bounded body; duplicate confirm and cancel never r
   const x=setup(),before=copy(x.ui.world);x.ui.selectCaster(slot);x.ui.select();const p=x.ui.confirm(),r=x.calls[0];await x.ui.confirm();x.ui.cancel();assert.equal(x.ui.select(),false);
   assert.equal(r.path,'/api/skill/pet-target');assert.deepEqual(r.body,{epoch:3,request_id:'pet-target-1',caster:caster(slot),target:target(),expected:{skill:20,level:2,mp_cost:10}});
   x.event(receipt(r.body));r.resolve({});await p;assert.equal(x.ui.busy,true);x.event(receipt(r.body,'confirmed'));assert.equal(x.ui.busy,false);assert.equal(x.calls.length,1);assert.deepEqual(copy(x.ui.world),before);
+  const success=x.node('status').textContent;x.ui.cancel();assert.equal(x.node('status').textContent,success);
  }
 });
 test('strict trusted capability and pet identity/stats fail closed, including booleans',()=>{

@@ -15,7 +15,7 @@ function receipt(body,status='pending',epoch=false){
 class Element{constructor(){this.textContent='';this.value='';this.disabled=false;this.children=[]}replaceChildren(...children){this.children=children}set innerHTML(_){throw Error('Unsafe HTML')}}
 function setup(s=state(),options={}){
  const nodes=new Map(['source','target','select','confirm','cancel','preview','status'].map(k=>['pet-stat-item-'+k,new Element])),calls=[];let count=0,eventId=5,refreshes=0,shared='';
- const context=vm.createContext({...options.runtime,window:{...options.window},document:{createElement:()=>new Element,getElementById:id=>{assert.ok(nodes.has(id),'semantic DOM '+id);return nodes.get(id)}},crypto:{randomUUID:()=>'pet-stat-'+(++count)}});
+ const context=vm.createContext({setTimeout,clearTimeout,...options.runtime,window:{...options.window},document:{createElement:()=>new Element,getElementById:id=>{assert.ok(nodes.has(id),'semantic DOM '+id);return nodes.get(id)}},crypto:{randomUUID:()=>'pet-stat-'+(++count)}});
  vm.runInContext(fs.readFileSync(__dirname+'/../../web/pet-stat-item-ui.js','utf8'),context);
  const live={ready:true,epoch:3,generation:1,post:(path,body)=>new Promise((resolve,reject)=>calls.push({path,body:copy(body),resolve,reject})),refresh:()=>{refreshes++;return Promise.resolve()}};
  const view={live,gate:()=>shared,...options.view},ui=new context.window.PetStatItemUI(view);ui.sync(s);
@@ -38,10 +38,23 @@ test('HP and MP body exactness, one POST and no optimistic state writes',async()
 });
 test('source85/statBD receipt halves in either order, no numbers alone can ACK',async()=>{
  for(const first of ['source','stat']){
-  const x=setup();x.select();const done=x.ui.confirm(),r=x.calls[0],partial=receipt(r.body);partial.observed[first]=true;if(first==='stat')partial.observed.value=120;x.event(partial);assert.equal(x.ui.busy,true);assert.equal(x.refreshes,1);
+  const timers=[],x=setup(state(),{runtime:{setTimeout:fn=>timers.push(fn)}});
+  x.select();const done=x.ui.confirm(),r=x.calls[0],partial=receipt(r.body);partial.observed[first]=true;if(first==='stat')partial.observed.value=120;x.event(partial);assert.equal(x.ui.busy,true);assert.equal(x.refreshes,0);
   x.ui.world.inventory.pocket[0].count--;x.ui.world.pets['0:0'].hp=120;x.ui.world.pets['0:0'].stats[10]=120;x.ui.event({type:'owner_pets',epoch:3,id:7});assert.equal(x.ui.operation.status,'pending');
   const bad=receipt(r.body,'confirmed');bad.observed[first==='source'?'stat':'source']=false;if(!bad.observed.stat)bad.observed.value=null;x.event(bad,{id:8});assert.equal(x.ui.operation.status,'pending');
-  x.event(receipt(r.body,'confirmed'),{id:9});r.resolve({status:'unconfirmed'});await done;assert.equal(x.ui.operation.status,'confirmed');assert.equal(x.refreshes,1);
+  x.event(receipt(r.body,'confirmed'),{id:9});r.resolve({status:'unconfirmed'});await done;assert.equal(x.ui.operation.status,'confirmed');
+  assert.equal(timers.length,1);timers[0]();assert.equal(x.refreshes,0);
+ }
+});
+test('an incomplete pet receipt gets one delayed read in the same stream and no retry',async()=>{
+ for(const switched of [false,true]){
+  const timers=[],x=setup(state(),{runtime:{setTimeout:fn=>timers.push(fn)}});
+  x.select();const done=x.ui.confirm(),r=x.calls[0],partial=receipt(r.body);
+  partial.observed.source=true;x.event(partial);x.event(partial);
+  assert.equal(timers.length,1);assert.equal(x.refreshes,0);
+  if(switched)x.live.generation++;
+  timers[0]();r.resolve({status:'pending'});await done;
+  assert.equal(x.refreshes,switched?0:1);assert.equal(x.calls.length,1);assert.ok(x.ui.busy);
  }
 });
 test('full HP, HP0/status0, MP0/maxMP0 remain valid and never infer extra restrictions',async()=>{

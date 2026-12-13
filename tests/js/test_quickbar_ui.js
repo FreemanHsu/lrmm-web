@@ -120,6 +120,12 @@ function fixture(saved=new Map()){
 }
 // Character identity separation and reconnect/reload persistence, with no token stored.
 {
+ const f=fixture();f.ui.bind(0,skill(1));f.ui.note='请点击目标';
+ f.state.context.token='epoch2/stream1';f.ui.paint();
+ assert.equal(f.ui.note,'');assert.deepEqual(f.ui.bindings[0],skill(1));
+ f.ui.note='请再次选择';f.state.context.ready=false;f.ui.paint();assert.equal(f.ui.note,'');
+}
+{
  const f=fixture();f.ui.bind(0,skill(1));f.state.context={ready:true,identity:'角色二',token:'epoch2/stream1'};f.ui.paint();assert.equal(f.ui.bindings[0],null);f.ui.bind(0,item(3705));
  f.state.context={ready:false,identity:'角色一',token:'epoch3/stream1'};f.ui.paint();assert.deepEqual(f.ui.bindings[0],skill(1));assert.equal(f.ui.slots[0].disabled,true);
  f.state.context.ready=true;f.ui.paint();f.key('F1');assert.deepEqual(f.calls,[skill(1)]);

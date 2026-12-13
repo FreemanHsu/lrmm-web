@@ -220,10 +220,15 @@ class ShopUI {
   $('shop-catalog').hidden=!show;
   $('shop-close').disabled=!ready||!active||!!hidden||!!this.closeFlight;
   $('shop-meta').textContent=show?`税率（服务器原值）：${d.tax_ratio}`:'';
+  // Some catalogs repeat only part of a page. Each server slot is
+  // independently addressable, even when the two prices are identical.
+  const counts=new Map(),key=item=>item.kind+':'+item.resource;
+  if(show)for(const item of d.items)counts.set(key(item),(counts.get(key(item))||0)+1);
   const rows=show?d.items.map(item=>{
    const row=document.createElement('div');
    const name=item.kind===2?(root.GAME_CATALOG?.items?.[item.resource]?.name||`未知物品 ${item.resource}`):`未知类型 ${item.kind} · 资源 ${item.resource}`;
    row.textContent=`${name} · 基础价格：${item.base_price}`;
+   if(counts.get(key(item))>1)row.textContent+=' · 货位 '+(item.slot+1);
    if(this.buyCapability(d,item)){
     const button=document.createElement('button'),label=document.createElement('span');
     const choice=this.bindChoice(d,item);

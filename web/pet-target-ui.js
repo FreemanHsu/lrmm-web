@@ -116,7 +116,7 @@ class PetTargetUI {
   const p=this.preview,row=this.selected(),m=this.monster();
   return !!p&&this.current(p)&&!!row&&!!m&&sameCaster(p.caster,row.caster)&&sameTarget(p.target,identity(m))&&equal(p.profile,row.profile)&&equal(p.positions,this.positions(row,m))&&p.mp===this.world.pets['0:'+row.caster.slot]?.stats?.[11]&&!this.gate();
  }
- cancel(){this.preview=null;this.note=this.flight?'已收起预览；已发送请求不能撤销。':'已取消预览，未发送宠技请求。';this.paint()}
+ cancel(){if(!this.preview&&!this.flight)return;this.preview=null;this.note=this.flight?'已收起预览；已发送请求不能撤销。':'已取消预览，未发送宠技请求。';this.paint()}
  matches(a,b){return a.epoch===b.epoch&&a.request_id===b.request_id&&sameCaster(a.caster,b.caster)&&sameTarget(a.target,b.target)}
  applyOperation(op){
   if(!receipt(op)||op.epoch!==this.epoch||op.prior_session===true||this.retired.has(op.epoch+':'+op.request_id)||this.flight&&!this.matches(this.flight,op))return false;

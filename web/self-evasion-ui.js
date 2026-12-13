@@ -75,7 +75,7 @@ class SelfEvasionUI {
  }
  select(){if(this.gate())return false;this.preview={...this.context(),mp:this.world.player.stats[11],profile:copy(this.selected()),kind:this.familyMode?'self_effect':'self_evasion'};this.note='';this.paint();return true}
  previewValid(){const c=this.selected();return !!this.preview&&this.current(this.preview)&&!!c&&JSON.stringify(this.preview.profile)===JSON.stringify(c)&&this.preview.kind===(this.familyMode?'self_effect':'self_evasion')&&this.preview.mp===this.world?.player?.stats?.[11]&&this.world?.skills_snapshot_complete===true&&this.world.skills?.filter(r=>r?.skill===c.skill).length===1&&this.world.skills.some(r=>r.skill===c.skill&&r.level===c.level)}
- cancel(){this.preview=null;this.note=this.flight?'已收起预览；已发送的技能不能撤销。':'已取消选择，未发送技能请求。';this.paint()}
+ cancel(){if(!this.preview&&!this.flight)return;this.preview=null;this.note=this.flight?'已收起预览；已发送的技能不能撤销。':'已取消选择，未发送技能请求。';this.paint()}
  sameIntent(a,b){return a.epoch===b.epoch&&a.request_id===b.request_id&&a.mp===b.expected.mp&&a.kind===b.kind&&a.profile.skill===b.skill&&a.profile.level===b.level&&a.profile.mp_cost===b.expected.cost&&a.profile.effect===b.expected.effect}
  operationLabel(op){return op?labels[op.status].replaceAll('回避术',skillName(op.skill)):''}
  applyOperation(op){

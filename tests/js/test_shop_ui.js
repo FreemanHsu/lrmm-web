@@ -65,6 +65,10 @@ let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS
   assert.match(rows[0],/HP药水 · 基础价格：10000/);assert.match(rows[1],/未知物品 4294967295.*4294967295/);assert.match(rows[2],/未知类型 255/);assert.doesNotMatch(rows[2],/HP药水/);assert.equal(JSON.stringify(d),before);
   assert.doesNotMatch(f.node('meta').textContent+rows.join(' '),/mode|revision|base_price|tax_ratio|kind|resource/);
   assert.match(rows[2],/未知类型 255 · 资源 3704/);
+  d.items.push({...d.items[0],slot:29});f.ui.paint();
+  const repeated=f.node('items').children.map(n=>n.textContent);
+  assert.match(repeated[0],/货位 1 /);assert.match(repeated[3],/货位 30 /);
+  assert.equal(repeated[1],rows[1]);assert.equal(repeated[2],rows[2]);
   d.items=[];f.ui.paint();assert.equal(f.node('items').children[0].textContent,'服务器返回空目录。');
   assert.ok(f.created.every(tag=>['option','div'].includes(tag)));assert.equal(f.ui.world.player.gold,4172224935);
  });

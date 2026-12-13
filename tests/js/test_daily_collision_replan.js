@@ -24,6 +24,7 @@ function fixture(pet=false){
  vm.runInContext(source.slice(source.indexOf('const WALK_FRAME_LIMIT_MS='),source.indexOf('async function travelToTeleporter(')),ctx);
  vm.runInContext(source.slice(source.indexOf('function dailyIdle('),source.indexOf('function previewDailyRoute(')),ctx);
  vm.runInContext(source.slice(source.indexOf('function trackPartyMove('),source.indexOf('function validOwnerMotionProof(')),ctx);
+ vm.runInContext(source.slice(source.indexOf('function reportMoveProgress('),source.indexOf('function command(cell,')),ctx);
  ctx.command=(goal,options,selection,validate)=>{
   const p=N.planPartyMove(nav,sim.player,sim.pets,goal,options);if(p.status!=='ok'||!validate(p))return {status:'invalidated'};
   sends++;const move=ctx.trackPartyMove(p);ctx.activePartyMove=move;
@@ -52,6 +53,15 @@ function fixture(pet=false){
 }
 let cases=0;async function test(name,fn){await fn();cases++;console.log('PASS '+name)}
 (async()=>{
+ await test('only the route observer reports progress during a collision revision',async()=>{
+  const x=fixture(),run=x.run(),post=x.post,status={textContent:'前往补给点'};
+  x.ctx.el=()=>status;
+  assert.equal(x.ctx.activePartyMove.observedByRoute,true);
+  x.bump();x.ctx.reportMoveProgress();
+  assert.equal(status.textContent,'前往补给点');
+  x.http(post);x.ack(post);await x.wake();assert.equal(x.sends,2);
+  await x.stop(run);
+ });
  await test('new collision waits for HTTP, attributed ACK, local arrival then fresh second plan',async()=>{
   const x=fixture(),run=x.run(),post=x.post;assert.equal(x.sends,1);x.bump();assert.equal(x.ctx.moveProgress(),'invalidated','shared contract remains strict');
   await x.wake();assert.equal(x.sends,1);assert.equal(x.plans,1);

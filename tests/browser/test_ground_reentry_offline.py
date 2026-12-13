@@ -23,6 +23,22 @@ def verify(page, out, report):
       };
       window.__localEvent=fields=>live.event({...fields,id:live.lastId+1,epoch:live.epoch});
       window.__item={id:7,item:3704,count:2,kind:0,cell:live.motion.get(0).cell,generation:44};
+      const m=live.motion.get(0);
+      m.position_requires_resync=false;
+      m.target=[m.cell[0]^1,m.cell[1]];
+      battleHUD.paint();
+    }""")
+    sync=page.locator('#field-position')
+    assert sync.is_hidden()
+    for key in ['u','i']:
+        page.keyboard.press(key)
+        sync.wait_for(state='visible')
+        page.keyboard.press('Escape')
+        sync.wait_for(state='hidden')
+    assert page.evaluate('__localCalls.length===0')
+    report['checks'].append('gear and skill windows offer a manual position check without issuing a request')
+    page.evaluate("""async()=>{
+      const live=worldPreview.live;
       live.motion.get(0).position_requires_resync=true;
       await __localEvent({type:'drop',drop:__item});
     }""")

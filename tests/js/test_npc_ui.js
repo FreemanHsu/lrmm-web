@@ -158,6 +158,17 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
  window.skillLearningUI.canPreview=()=>false;ui.paint();assert.equal(nodes.get('npc-options').children[0].disabled,true);
  await nodes.get('npc-options').children[1].onclick();assert.equal(posts.length,2);assert.equal(posts[1].body.choice,202);
  window.skillLearningUI.busy=true;ui.paint();assert.ok(nodes.get('npc-options').children.every(b=>b.disabled));
+ window.DailyRoute=require('../../web/daily-route.js');
+ const hint=nodes.get('npc-route-hint');
+ for(const [map,resource,name,coords] of [['017',263,'凌柏林','37，61'],['014',220,'洛维德','134，121']]){
+  ui.world.map=map;
+  Object.assign(menu,{resource,text:'请找'+name,text_encoding_valid:true,options:[]});
+  ui.paint();assert.equal(hint.hidden,false);assert.ok(hint.textContent.includes(coords));
+  assert.equal(nodes.get('npc-text').textContent,menu.text);assert.equal(posts.length,2);
+  menu.text_encoding_valid=false;ui.paint();assert.equal(hint.hidden,true);
+  menu.text_encoding_valid=true;ui.world.map='057';ui.paint();assert.equal(hint.hidden,true);
+  ui.world.map=map;menu.text='再见';ui.paint();assert.equal(hint.hidden,true);
+ }
  ui.event({type:'phase',phase:'offline'});assert.equal(nodes.get('npc-text').textContent,'');
  assert.equal(nodes.get('npc-options').children.length,0);assert.equal(nodes.get('npc-dialog').hidden,true);
  console.log('NPC UI: safe A7 projection, encoding fallback, original IDs, capability checks, receipt precedence and epoch isolation passed');

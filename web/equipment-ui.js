@@ -140,6 +140,10 @@ class EquipmentUI {
    const c=this.gesture;
    if(!e.target.closest('#equipment-grid [data-item]'))return reset();
    if(!c||c.kind!=='unequip'||c.cell!==e.target||!plain(e)||!e.dataTransfer){
+    if(!c&&plain(e)&&this.world&&!this.gate()&&!this.stationary()){
+     this.note='未脱下装备。请先停步，点击“重新入图核对位置”，同步后再拖动。';
+     this.paint();
+    }
     reset();e.preventDefault();return;
    }
    c.drag=crypto.randomUUID();
@@ -413,7 +417,14 @@ class EquipmentUI {
   const label=c?(c.kind==='equip'?'确认穿上1件':'确认脱下1件'):'确认本次穿脱';
   if(this.$('confirm').textContent!==label)this.$('confirm').textContent=label;
   this.$('confirm').disabled=!!gate||!c||!!position||!!check?.reason;this.$('cancel').disabled=!c;
-  const status=[this.operationText(),this.note,gate].filter(Boolean).join(' ');
+  const receipt=this.operationText();
+  const status=[receipt,this.note,gate].filter(Boolean).join(' ');
+  // A lock changing elsewhere must not replay a historical receipt.
+  const feedback=[this.operation||this.request?receipt:'',this.note].filter(Boolean).join(' ');
+  if(this.fieldFeedback!==feedback){
+   this.fieldFeedback=feedback;
+   if(feedback)root.Experience?.equipmentFeedback?.(feedback);
+  }
   if(this.$('status').textContent!==status)this.$('status').textContent=status;
  }
 }

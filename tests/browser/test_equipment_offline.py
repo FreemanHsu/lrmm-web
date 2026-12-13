@@ -98,6 +98,7 @@ def scenarios(page, out, report):
         page.screenshot(path=str(out / name))
         report['screenshots'].append(name)
 
+    seed(389)
     page.locator('[data-panel-target="bag-panel"]').click()
     for epoch, variant, kind, slot, reason in [
         (390, 'walking', 'source', '3', '重新入图核对位置'),

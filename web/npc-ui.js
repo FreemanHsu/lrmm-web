@@ -12,6 +12,18 @@ function paintText(node,text,encodingValid){
  const value=encodingValid===true?text.replace(/\r\n?|\n|@/g,'\n'):text;
  if(node.textContent!==value)node.textContent=value;
 }
+// Keep the received text intact. A named landmark is an optional direction,
+// never a new dialog option or evidence of quest progress.
+function travelHint(map,d){
+ if(d?.text_encoding_valid!==true||typeof d.text!=='string')return '';
+ const next=map==='017'&&d.resource===263?['014','ling','伊斯拉布湿地']:
+  map==='014'&&d.resource===220?['002','lovid','黑尔斯波入口']:null;
+ if(!next||!root.DailyRoute)return '';
+ const [target,key,region]=next;
+ const label=root.DailyRoute.landmarkLabel(target,key),anchor=root.DailyRoute.edge(target,key)?.anchor;
+ if(!label||!anchor||!d.text.includes(label))return '';
+ return '本服位置 · '+label+'在'+region+'（'+anchor.x+'，'+anchor.y+'）。关闭对话后，可在日常路线中选择「'+region+' · '+label+'」。';
+}
 class NpcUI {
  constructor(view){
   this.v=view;this.world=null;this.flow={};this.capabilities={};this.selected=null;this.busy=false;this.generation=0;this.stateVersion=0;this.receipts=new Map();
@@ -154,6 +166,12 @@ class NpcUI {
   $('npc-coverage').textContent=treeStage?'当前阶段请在任务面板预览“向神树询问后续”，确认前不会提交。':npc&&!canOpen?'此NPC服务尚未接入。':'当前开放已确认的对话；未完成核验的选项暂不可选。';
   $('npc-dialog').hidden=!d&&!pending;
   this.paintSpeaker(d);
+  const hint=$('npc-route-hint');
+  if(hint){
+   const text=ready?travelHint(this.world.map,d):'';
+   if(hint.textContent!==text)hint.textContent=text;
+   hint.hidden=!text;
+  }
   paintText($('npc-text'),d?d.text:(pending?.closed?'对话窗口已关闭，等待旧回复结束。':pending?'正在等待服务器…':''),d?.text_encoding_valid);
   $('npc-close').disabled=!ready||this.busy||!(d||pending)||!!pending?.closed;
   const list=$('npc-options'),live=this.v.live;

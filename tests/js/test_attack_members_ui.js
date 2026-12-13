@@ -12,7 +12,7 @@ function fixture(owner=true,pets=false){
  const nodes=new Map();
  const node=id=>{if(!nodes.has(id))nodes.set(id,{checked:false,textContent:''});return nodes.get(id)};
  node('owner-attack').checked=owner;node('pets-attack').checked=pets;
- const context={window:{},GAMEPLAY_ASSETS:{},Image:class{},document:{getElementById:node},performance:{now:()=>0},structuredClone};
+ const context={window:{},GAMEPLAY_ASSETS:{},GAME_CATALOG:{monsters:{}},Image:class{},document:{getElementById:node},performance:{now:()=>0},structuredClone};
  vm.createContext(context);vm.runInContext(source,context);
  const UI=context.window.GameplayUI;UI.prototype.paint=function(){};
  const calls=[],live={ready:true,epoch:5,generation:9,post:async(path,data)=>{calls.push({path,...plain(data)});return {sent:true}}};
@@ -80,6 +80,14 @@ async function test(name,fn){await fn();count++;console.log('ok '+name)}
   const running=f.node('battle-attack').onclick();assert.equal(f.calls.length,1);
   for(const checked of [false,true]){f.node('pets-attack').checked=checked;f.node('pets-attack').onchange()}
   pending.resolve();await running;assert.equal(f.calls.length,1);assert.match(f.node('battle-status').textContent,/后续攻击已取消/);
+ });
+ await test('death observed before the HTTP reply ends the batch without a connection alarm',async()=>{
+  const f=fixture(true,true);
+  f.live.post=async(path,data)=>{
+   f.calls.push(plain(data));Object.assign(f.ui.world.entities['4:176'],{status:1,hp:0});return {sent:true};
+  };
+  await f.ui.attack();assert.equal(f.calls.length,1);
+  assert.match(f.node('battle-status').textContent,/已死亡，攻击结束/);
  });
  await test('target removal and same-key reselect cannot resume old batch',async()=>{
   const f=fixture(true,true);f.live.post=async(path,data)=>{f.calls.push(plain(data));f.ui.event({type:'entity_removed',epoch:5,key:'4:176'});f.ui.world.entities['4:176']=world().entities['4:176'];f.ui.selected='4:176';return {sent:true}};

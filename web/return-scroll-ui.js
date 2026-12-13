@@ -49,7 +49,7 @@ class ReturnScrollUI {
   if(this.flight||this.operation&&this.operation.status!=='confirmed')return '请先核对本次回城结果；结果未明时不要重复提交。';
   if(!this.owner(w))return '等待角色存活状态同步。';
   const motion=this.motion();
-  if(w.combat?.target||!cell(motion?.cell)||!cell(motion?.target)||motion.position_valid===false||!same(motion.cell,motion.target))return '请先停止移动和战斗，等待位置同步。';
+  if(w.combat?.target||!cell(motion?.cell)||!cell(motion?.target)||motion.position_valid===false||!same(motion.cell,motion.target))return '请先停止移动和战斗，等待位置同步。停步后若仍未同步，请点击“重新入图核对位置”。';
   if(typeof this.v.returnScrollGate!=='function')return '等待共享操作状态同步。';
   const reason=this.v.returnScrollGate();return reason===''?'':typeof reason==='string'?reason:'请等待其他操作完成。';
  }

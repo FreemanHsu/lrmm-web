@@ -146,6 +146,23 @@ class PetStatItemUI {
   const key=token&&token.epoch+':'+token.request_id;if(!waiting()||this.refreshed.has(key))return;this.refreshed.add(key);
   try{await this.v.live.refresh()}catch{if(waiting()){this.note='同步未完成，请使用“同步当前连接”核对；不要重复用药。';this.paint()}}
  }
+ reconcileReceipt(){
+  const op=this.operation,token=this.flight;
+  if(!token||!op||op.status==='confirmed')return;
+  if(op.status!=='pending'){void this.refreshOnce(token);return}
+  if(!op.observed.source&&!op.observed.stat)return;
+  // Source and pet stats travel in separate events. A full snapshot between
+  // those events tears down the party selection and the shortcut receipt.
+  // Keep the lock; the timer can only start the existing one-shot read.
+  if(this.partial?.id===op.request_id&&this.current(this.partial))return;
+  const hold=this.partial={...this.context(),id:op.request_id};
+  setTimeout(()=>{
+   if(this.partial!==hold)return;
+   this.partial=null;
+   if(this.current(hold)&&this.flight?.request_id===hold.id&&this.operation?.status==='pending')
+    void this.refreshOnce(token);
+  },350);
+ }
  async confirm(beforeDispatch=null){
   this.paint();if(this.gate()||!this.previewValid()||this.delayRemaining(this.preview.profile)!==0)return false;
   const token={...this.preview,request_id:crypto.randomUUID()};
@@ -182,7 +199,7 @@ class PetStatItemUI {
   if(e.type==='phase'){if(object(e.state)){this.sync(e.state,stream);return}this.eventId=e.id;if(e.phase!=='online')this.clear();return}
   if(!this.bound()||!this.v.live.ready)return;this.eventId=e.id;
   if(e.type==='inventory_operation'){
-   const changed=this.applyOperation(e.operation);this.paint();if(changed&&this.operation.status!=='confirmed'&&(this.operation.status!=='pending'||this.operation.observed.source||this.operation.observed.stat))void this.refreshOnce(this.flight);return;
+   const changed=this.applyOperation(e.operation);this.paint();if(changed)this.reconcileReceipt();return;
   }
   // Root applies server inventory/owner projections before forwarding events.
   this.paint();

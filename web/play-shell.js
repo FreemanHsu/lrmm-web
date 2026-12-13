@@ -236,7 +236,12 @@
   const map=document.querySelector('.map-area');
   const mini=panel.id==='minimap-panel';
   const left=['npc-panel','storage-panel','pet-synthesis-panel','technique-panel','pet-revive-panel','skill-learning-panel','command-panel','chat-panel'].includes(panel.id);
-  const x=desktop()?left?6:maxX-49:maxX/2;
+  // Keep the right-hand shop anchored. Use the opposite edge for inventory
+  // when both fit, unless the player has dragged it to a custom position.
+  const shop=$('shop-panel');
+  const paired=panel.id==='bag-panel'&&shop&&!shop.hidden&&!positions.has(shop)&&
+    maxX>=shop.offsetWidth+55;
+  const x=desktop()?left||paired?6:maxX-49:maxX/2;
   const dialog=desktop()&&panel.id==='npc-panel'&&!$('npc-dialog').hidden&&!$('npc-routes').open;
   const pos=positions.get(panel)??{x,y:dialog?Math.min(169,maxY-58):mini?0:Math.min(22,maxY/2)};
   panel.style.left=Math.max(0,Math.min(maxX,pos.x))+'px';
@@ -291,6 +296,7 @@
   },true);
   const resize=new ResizeObserver(()=>stack.forEach(place));
   resize.observe(layer);
+  new MutationObserver(()=>place($('bag-panel'))).observe($('shop-panel'),{attributes:true,attributeFilter:['hidden']});
   for(const panel of layer.querySelectorAll(':scope > .play-panel:not(dialog)')){
    titleBar(panel);resize.observe(panel);
    panel.addEventListener('pointerdown',()=>restack(panel,true),true);

@@ -60,6 +60,9 @@ class QuickbarUI {
  read(){
   let c;try{c=this.getContext()}catch{c=null}
   const identity=typeof c?.identity==='string'?c.identity:'',token=typeof c?.token==='string'?c.token:'';
+  // A transient aiming instruction expires with its connection. Bindings
+  // still belong to the character and receipts live in the source panels.
+  if(token!==this.context.token||!c?.ready&&this.context.ready)this.note='';
   this.context={identity,token,ready:c?.ready===true&&!!identity&&!!token};
   if(identity!==this.identity){this.identity=identity;this.bindings=empty();this.page=0;this.selected=0;this.selectedSource='';this.note='';this.load()}
   let rows;try{rows=this.getSources()}catch{rows=[]}

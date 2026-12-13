@@ -327,7 +327,8 @@
   new MutationObserver(run).observe(node,{childList:true,characterData:true,subtree:true});
   run();
  }
- for(const id of ['battle-status','status','npc-status','equipment-status','drop-recovery','battle-no-hit','chat-status','daily-route-status']){
+ function equipmentFeedback(text){if(game)message(text,'equipment-status')}
+ for(const id of ['battle-status','status','npc-status','drop-recovery','battle-no-hit','chat-status','daily-route-status']){
   watch(id,text=>{if(game)message(text,id)});
  }
  watch('combat-log',text=>{if(game)message(text.split('\n').at(-1),'damage')});
@@ -351,7 +352,7 @@
  }
  recoveryControl(reselect,'drop-reselect',()=>window.gameplay?.dropHintState()?.candidate);
  recoveryControl(position,'battle-position',()=>window.worldPreview?.live.motion.get(0));
- new MutationObserver(()=>{
+ const paintRecovery=()=>{
   const valid=window.gameplay?.world?.entities?.[window.gameplay.selected];
   target.hidden=!valid;
   if(valid){
@@ -366,13 +367,19 @@
    reselect.hidden=source.hidden;
    if(!source.hidden&&reselect.textContent!==source.textContent)reselect.textContent=source.textContent;
    const sync=$('battle-position'),live=window.worldPreview?.live;
+   // An idle sprite can still have two different server coordinates.
+   // Offer the existing explicit check while inspecting gear or spells.
+   const needsStillness=!$('bag-panel').hidden||!$('skills-panel').hidden;
    position.hidden=!!text||!sync||sync.hidden||sync.disabled||!live?.ready||
-    !live.motion.get(0)?.position_requires_resync;
+    (!live.motion.get(0)?.position_requires_resync&&!needsStillness);
    if(!position.hidden)position.title=sync.title;
    recovery.hidden=!text&&position.hidden;
   }
   $('field-stop').hidden=stop.disabled&&!window.combatApproachUI?.intent;
- }).observe($('battle-panel'),{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','hidden']});
+ };
+ const recoveryObserver=new MutationObserver(paintRecovery);
+ recoveryObserver.observe($('battle-panel'),{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','hidden']});
+ for(const panel of ['bag-panel','skills-panel'])recoveryObserver.observe($(panel),{attributes:true,attributeFilter:['hidden']});
  const draft=$('field-draft'),text=$('chat-text');
  const mirror=()=>{draft.value=text.value;draft.disabled=text.disabled};
  new MutationObserver(mirror).observe(text,{attributes:true,attributeFilter:['disabled']});
@@ -499,5 +506,5 @@
  $('technique-first').onclick=()=>techniques(false);
  $('technique-second').onclick=()=>techniques(true);
  new MutationObserver(()=>techniques()).observe($('pet-synthesis-status'),{childList:true});
- window.Experience={aimFireball,takeSpell,aimMedicine,canAimMedicine:canAim,phase,projectParty,quickbar,hover,refreshHover,growth,drawParty,techniques};
+ window.Experience={aimFireball,takeSpell,aimMedicine,canAimMedicine:canAim,phase,projectParty,quickbar,hover,refreshHover,growth,drawParty,techniques,equipmentFeedback};
 })();
