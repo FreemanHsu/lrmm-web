@@ -17,6 +17,10 @@ def caster(resource=327, **changes):
     return dict(slot=0, generation=3, resource=resource, level=38) | changes
 
 
+def growth(level):
+    return struct.pack('<BBHHQQ14H', 0xb8, 0, level, 0, 100, 200, *([0] * 10 + [40, 40, 100, 100]))
+
+
 def effect(skill=15, effect=4, action=1, entity=37, kind=4):
     return struct.pack('<BBHBBBB', 0x45, kind, entity, action, 1, skill, effect)
 
@@ -33,6 +37,21 @@ def use(resource=327, mp=40):
 
 
 class PetDebuffPureTests(unittest.TestCase):
+    def test_reviewed_growth_rows_only(self):
+        for resource, first, skill in ((208, 16, 20), (327, 38, 15), (341, 38, 21)):
+            for value in range(first, 60):
+                actor = caster(resource, level=value)
+                rank, mp = (2, 10) if value < 30 else (3, 16) if value < 45 else (4, 23)
+                p = profile(actor)
+                self.assertEqual(p, dict(profile_id=f'own-pet{skill}-level{rank}-v1',
+                    skill=skill, level=rank, resource=resource, pet_level=value, pet_generation=3,
+                    mp_cost=mp, cooldown_ms=5000, max_distance=8, target='monster'))
+                self.assertEqual(caster_variant(actor), 0)
+            for value in (first - 1, 60, 200, '45', 39.0, True):
+                self.assertIsNone(profile(caster(resource, level=value)))
+        for resource in (269, 278, 543, 2034, 2035):
+            self.assertIsNone(profile(caster(resource, level=45)))
+
     def test_exact_profiles_variant_and_11_byte_codec(self):
         old_keys = set(profile(dict(slot=0, generation=1, resource=269, level=16)))
         for resource, skill in ((327, 15), (341, 21)):
@@ -45,7 +64,7 @@ class PetDebuffPureTests(unittest.TestCase):
             for slot, target in itertools.product(range(3), (0, 37, 1023)):
                 self.assertEqual(pet_target_request(slot, target, skill),
                     struct.pack('<BBBBH', 0x98, slot, skill, 4, target) + b'\0' * 5)
-            for level in (16, 37, 39, True, 38.0):
+            for level in (16, 37, 60, True, 38.0):
                 self.assertIsNone(profile(caster(resource, level=level)))
         self.assertIsNone(profile(caster(278, level=35)))
         for skill in (18, 4, 8, True, 15.0, None, '21'):
@@ -129,6 +148,52 @@ class PetDebuffSessionTests(unittest.IsolatedAsyncioTestCase):
 
     def observation(self, b):
         return b.world['entities']['4:37'].get('pet_skill_observations')
+
+    async def test_growth_updates_capability_without_reusing_old_intent(self):
+        for resource, old, skill, rank, cost in ((327, 38, 15, 3, 16), (341, 38, 21, 3, 16),
+                (208, 25, 20, 2, 10), (208, 29, 20, 3, 16),
+                (208, 44, 20, 4, 23), (327, 44, 15, 4, 23), (341, 44, 21, 4, 23)):
+            b, stale = self.fresh(resource, level=old)
+            b.pet(growth(old + 1))
+            row, = [r for r in b.pet_target_capability_view()['casters'] if r['caster']['slot'] == 0]
+            self.assertEqual(row['caster'], stale['caster'] | {'level': old + 1})
+            with self.assertRaises(ValueError):
+                await b.cast_pet_target(stale)
+            current = b.intent(request_id='grown') | {'expected': dict(skill=skill, level=rank, mp_cost=cost)}
+            if stale['expected'] != current['expected']:
+                with self.assertRaises(ValueError):
+                    await b.cast_pet_target(current | {'expected': stale['expected']})
+            self.assertFalse(b.client.attempts)
+            await b.cast_pet_target(current)
+            b.result(alarm(1, skill=skill))
+            b.pet(delta(value=40 - cost))
+            self.assertEqual(b.result()['status'], 'confirmed')
+            self.assertEqual(b.result()['expected'], {'mp': 40, 'cost': cost})
+            self.assertEqual(b.result()['cooldown_until'], 6000.25)
+            await b.cast_pet_target(current)
+            self.assertEqual(len(b.client.zone.writer.frames), 1)
+
+    async def test_growth_during_write_lock_and_wrong_cost_never_confirm(self):
+        for resource, old in ((327, 38), (341, 44), (208, 29)):
+            b, obj = self.fresh(resource, level=old)
+            async with b.client.zone.lock:
+                task = asyncio.create_task(b.cast_pet_target(obj))
+                await b.client.entered.wait()
+                b.pet(growth(old + 1))
+            await task
+            self.assertFalse(b.client.zone.writer.frames)
+            for changes in ({'mp': 22}, {'variant': 1}):
+                b, obj = self.fresh(resource, level=45, **changes)
+                with self.assertRaises(ValueError):
+                    await b.cast_pet_target(obj)
+                self.assertFalse(b.client.attempts)
+            b, obj = self.fresh(resource, level=45)
+            await b.cast_pet_target(obj)
+            b.pet(delta(value=24))
+            b.result(alarm(14, skill=obj['expected']['skill']))
+            self.assertEqual(b.result()['status'], 'pending')
+            b.pet(delta(value=1))
+            self.assertEqual(b.result()['status'], 'resisted')
 
     async def test_strict_profile_expected_variant_and_insufficient_mp_no_write(self):
         for resource in (327, 341):

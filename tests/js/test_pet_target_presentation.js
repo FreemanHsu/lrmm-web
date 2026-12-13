@@ -66,6 +66,12 @@ test('82/74/58 phases reset then next owner phase removes independently',()=>{
  assert.equal(f.sounds[0].pauses,0); // 97 naturally outlives all particles.
  f.p.retainActors([]);assert.equal(f.sounds[0].pauses,1);
 });
+test('only 208 may grow within rank 2, higher ranks do not borrow its layers',()=>{
+ for(const [resource,level,ok] of [[208,26,true],[208,29,true],[208,30,false],[208,45,false],[269,17,false]]){
+  const f=fixture(resource);f.b.caster.level=f.op.caster.level=level;
+  assert.equal(f.p.observe(f.op,f.c,f.b),ok);
+ }
+});
 test('pet269 400ms and pet208 600ms actions with independent original departure-step sounds',()=>{
  for(const [resource,steps,soundTicks] of [[269,8,[12]],[208,12,[6,14,22]]]){
   const f=fixture(resource);f.p.observe(f.op,f.c,f.b);assert.deepEqual(f.p.casterPose(f.b),{action:3,direction:2,step:0,pet_skill20:true});assert.equal(f.sounds[0].url,'pet-target/0097.wav');

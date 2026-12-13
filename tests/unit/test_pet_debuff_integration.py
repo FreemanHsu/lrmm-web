@@ -4,7 +4,7 @@ from copy import deepcopy
 import struct,unittest
 from pet_target_skill import profile
 import test_pet_target_integration as legacy
-from test_pet_debuff_family import family_pet,effect
+from test_pet_debuff_family import family_pet,effect,growth
 
 class PetDebuffIntegrationTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
@@ -24,6 +24,27 @@ class PetDebuffIntegrationTests(unittest.IsolatedAsyncioTestCase):
     async def alarm(self,skill):await self.b.on_packet(struct.pack('<BHBHH',0x99,(4<<10)|23,1,skill,0xbeef),120)
     async def apply_mp(self):await self.b.on_packet(struct.pack('<BBBH',0xbd,0,11,24),121)
     def observation(self):return self.b.world['entities']['4:23'].get('pet_skill_observations')
+
+    async def test_same_generation_growth_keeps_cooldown_and_attack_exclusion(self):
+        await self.use();await self.apply_mp();await self.alarm(15)
+        until=self.result()['cooldown_until']
+        await self.b.on_packet(growth(39),122)
+        row,=self.b.state()['pet_target_capabilities']['casters']
+        self.assertEqual(row['caster'],self.obj['caster']|{'level':39})
+        self.assertEqual(row['cooldown_until'],until)
+        self.assertEqual(self.result()['caster']['level'],38)
+        self.b.pet_target_attack(0)
+        await self.b.on_packet(growth(40),123)
+        self.assertFalse(self.b.state()['pet_target_capabilities']['casters'])
+        self.assertEqual(len(self.frames),1)
+
+    async def test_inflight_growth_prevents_late_alarm_and_mp_from_confirming(self):
+        await self.use()
+        await self.b.on_packet(growth(39),122)
+        self.assertEqual(self.result()['status'],'unconfirmed')
+        await self.alarm(15);await self.apply_mp()
+        self.assertEqual(self.result()['status'],'unconfirmed')
+        self.assertEqual(len(self.frames),1)
 
     async def test_dispatch_45_end_before_mp_and_wrong_skill_isolation(self):
         await self.use();await self.alarm(15)

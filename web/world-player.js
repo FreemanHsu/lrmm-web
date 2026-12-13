@@ -423,7 +423,7 @@ function liveEvent(e){
  }
  // Only newly accepted live operation events may start visuals. Full state,
  // history and duplicate receipts never replay an earlier cast.
- if(e.type==='pet_target_operation'&&((e.operation?.skill===20&&e.operation?.level===2)||([15,21].includes(e.operation?.skill)&&[3,7].includes(e.operation?.level)))&&live.ready&&healContext?.world===liveWorld&&healContext.epoch===e.epoch&&healContext.generation===live.generation&&window.petTargetUI?.operation!==oldPetTarget&&window.petTargetUI?.operation?.request_id===e.operation?.request_id){
+ if(e.type==='pet_target_operation'&&((e.operation?.skill===20&&e.operation?.level===2)||([15,21].includes(e.operation?.skill)&&[3,4,7].includes(e.operation?.level)))&&live.ready&&healContext?.world===liveWorld&&healContext.epoch===e.epoch&&healContext.generation===live.generation&&window.petTargetUI?.operation!==oldPetTarget&&window.petTargetUI?.operation?.request_id===e.operation?.request_id){
   const op=window.petTargetUI.operation,t=op.target,identities={caster:{...op.caster},target:{key:'4:'+t.id,resource:t.resource,entry_generation:t.generation}},binding=petTargetBinding(identities);
   const presentation=op.skill===20?window.petTargetPresentation:window.petFamilyPresentation;
   if(presentation?.observe(op,healContext,binding)&&binding){

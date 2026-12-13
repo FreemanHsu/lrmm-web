@@ -46,6 +46,21 @@ const resisted=f=>{f.op.raw_result=14;f.op.status='resisted';return f};
 const resources=f=>f.p.instances[0]?.effects.map(e=>e.spec.resource);
 const soundIDs=f=>f.sounds.map(s=>Number(s.url.slice(-8,-4)));
 
+test('growth preserves the original 15/21 layers but requires exact current level, rank and cost',()=>{
+ for(const resource of [327,341])for(const level of [39,44,45,59]){
+  const f=fixture(resource);
+  f.b.caster.level=f.op.caster.level=level;
+  if(level>=45){
+   assert.equal(f.p.observe(f.op,f.c,f.b),false);
+   f.op.level=4;assert.equal(f.p.observe(f.op,f.c,f.b),false);
+   f.op.expected.cost=23;
+  }
+  assert(f.p.observe(f.op,f.c,f.b));
+  assert.deepEqual(resources(f),resource===327?['ef160']:['ef070','ef071']);
+  f.b.caster.level++;f.p.retainActors([f.b]);assert.equal(f.p.instances.length,0);
+ }
+});
+
 test('strict source pins, original resource metadata, family slots, actor frames and sound formats',()=>{
  assert.equal(Object.keys(source.source_sha256).length,53);assert(Presentation.validPack(pack()));
  const changes=[p=>p.profile='pet20lv2-ef090-ef091-v1',p=>p.evidence_sha256='0'.repeat(64),p=>p.source_sha256.extra='x',p=>p.source_sha256['MixMaster.exe']='0'.repeat(64),

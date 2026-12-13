@@ -10,13 +10,18 @@ const cell=x=>Array.isArray(x)&&x.length===2&&x.every(n=>uint(n,255));
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const families={
  '269:16':{skill:20,level:2,mp_cost:10,cooldown_ms:5000,variant:0,name:'虚弱术'},
- '208:16':{skill:20,level:2,mp_cost:10,cooldown_ms:5000,variant:0,name:'虚弱术'},
- '327:38':{skill:15,level:3,mp_cost:16,cooldown_ms:5000,variant:0,name:'昏迷术'},
- '341:38':{skill:21,level:3,mp_cost:16,cooldown_ms:5000,variant:0,name:'大地之力'},
  '2035:200':{skill:15,level:7,mp_cost:50,cooldown_ms:5500,variant:0,name:'昏迷术'},
  '2034:200':{skill:21,level:7,mp_cost:50,cooldown_ms:5000,variant:0,name:'大地之力'},
  '543:200':{skill:19,level:7,mp_cost:50,cooldown_ms:5000,variant:0,name:'火球术'}
 };
+// Mirror the bounded gateway rows. Each capability still needs the exact current
+// pet level and generation, even when a level-up leaves the skill rank unchanged.
+for(const [resource,first,skill,name] of [[208,16,20,'虚弱术'],[327,38,15,'昏迷术'],[341,38,21,'大地之力']]){
+ for(const [level,mp_cost] of [[2,10],[3,16],[4,23]]){
+  const row={skill,level,mp_cost,cooldown_ms:5000,variant:0,name};
+  for(let petLevel=Math.max(first,(level-1)*15);petLevel<level*15;petLevel++)families[resource+':'+petLevel]=row;
+ }
+}
 const family=c=>uint(c?.resource,65535)&&uint(c?.level,65535)?families[c.resource+':'+c.level]||null:null;
 const caster=x=>exact(x,['slot','generation','resource','level'])&&uint(x.slot,2)&&uint(x.generation)&&x.generation>0&&!!family(x);
 const target=x=>exact(x,['kind','id','generation','resource'])&&x.kind===4&&uint(x.id,1023)&&uint(x.generation)&&x.generation>0&&uint(x.resource,65535)&&x.resource>0;

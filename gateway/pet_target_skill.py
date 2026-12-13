@@ -12,10 +12,17 @@ import struct
 _SAFE_INTEGER = 2 ** 53 - 1
 # resource/current pet level -> skill/skill level/MP/accepted variant/cooldown ms.
 # Pocket state 1 is dormant; revival and normal summon require state 0.
-_PROFILES = {(269, 16): (20, 2, 10, 0, 5000), (208, 16): (20, 2, 10, 0, 5000),
-             (327, 38): (15, 3, 16, 0, 5000), (341, 38): (21, 3, 16, 0, 5000),
-             (2035, 200): (15, 7, 50, 0, 5500), (2034, 200): (21, 7, 50, 0, 5000),
-             (543, 200): (19, 7, 50, 0, 5000)}
+# Only the verified ranks of these three growing pets. The original recalculates
+# rank from current level on growth (tools/review_pet_skill_growth.py).
+_PROFILES = {
+    (resource, pet_level): (skill, rank, cost, 0, 5000)
+    for resource, first, skill in ((208, 16, 20), (327, 38, 15), (341, 38, 21))
+    for rank, cost in ((2, 10), (3, 16), (4, 23))
+    for pet_level in range(max(first, (rank - 1) * 15), rank * 15)
+}
+_PROFILES.update({(269, 16): (20, 2, 10, 0, 5000),
+                  (2035, 200): (15, 7, 50, 0, 5500), (2034, 200): (21, 7, 50, 0, 5000),
+                  (543, 200): (19, 7, 50, 0, 5000)})
 
 
 def _integer(value, low, high):

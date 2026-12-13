@@ -50,6 +50,51 @@ function transport(f){
  f.live.refresh=()=>{refreshes++;return Promise.resolve()};
  return {calls,event:op=>f.pet.event({type:'pet_target_operation',epoch:f.live.epoch,id:++id,operation:op}),get refreshes(){return refreshes}};
 }
+test('growth invalidates preview and drag, quickbar reads new rank and MP, stale receipts stay pending',async()=>{
+ for(const [slot,before,after,rank,cost] of [[0,38,39,3,16],[1,38,39,3,16],[2,25,26,2,10],[2,29,30,3,16],
+   [0,44,45,4,23],[1,44,45,4,23],[2,44,45,4,23],[1,58,59,4,23]]){
+  const f=fixture(),skill=petBinding(slot).id;
+  const grow=(value,level,mp_cost,id)=>{
+   const c={...caster(slot),level:value},p={...profile(c),profile_id:`own-pet${skill}-level${level}-v1`,level,mp_cost};
+   Object.assign(f.w.pets['0:'+slot],c);
+   f.cap.casters[slot]={caster:c,profile:p,cooldown_until:0};
+   f.pet.event({type:'pet_target_state',capabilities:f.cap,epoch:3,id});
+  };
+  f.bind(0,slot);f.pet.selectCaster(slot);
+  grow(before,before<30?2:before<45?3:4,before<30?10:before<45?16:23,6);
+  const drag=start(f);assert.ok(drag.raw);assert(f.pet.select());
+  grow(after,rank,cost,7);
+  assert.equal(f.pet.preview,null);assert.equal(await f.pet.confirm(),false);
+  assert.equal(f.ui.drop(11,drag.raw),false);assert.equal(f.posts.length,0);
+  f.key('F1');assert.equal(f.pet.preview.profile.level,rank);
+  assert.match(node(f,'preview').textContent,new RegExp(`消耗此宠 ${cost} MP`));
+  const t=transport(f),pending=f.pet.confirm(),call=t.calls[0];
+  assert.deepEqual(call.body.expected,{skill,level:rank,mp_cost:cost});assert.equal(call.body.caster.level,after);
+  const stale=receipt(call.body,'confirmed');stale.caster.level=before;
+  f.pet.event({type:'pet_target_operation',epoch:3,id:8,operation:stale});assert.equal(f.pet.busy,true);
+  f.pet.event({type:'pet_target_operation',epoch:3,id:9,operation:receipt(call.body,'confirmed')});
+  call.resolve({});await pending;assert.equal(f.pet.operation.status,'confirmed');assert.equal(t.calls.length,1);
+ }
+});
+test('grown capabilities reject unsupported ranks, stale prices, cooldowns and resources',()=>{
+ for(const slot of [0,1,2]){
+  const f=fixture(),row=f.cap.casters[slot],skill=row.profile.skill;
+  row.caster.level=45;
+  Object.assign(row.profile,{profile_id:`own-pet${skill}-level4-v1`,level:4,pet_level:45,mp_cost:23});
+  let id=5;
+  const sync=capabilities=>f.pet.event({type:'pet_target_state',epoch:3,id:++id,capabilities});
+  const pet=f.w.pets['0:'+slot];Object.assign(pet,row.caster);
+  sync(f.cap);f.pet.selectCaster(slot);
+  pet.stats[11]=22;assert.equal(f.pet.select(),false);
+  pet.stats[11]=23;assert(f.pet.select());f.pet.cancel();
+  for(const edit of [r=>r.profile.mp_cost=16,r=>r.profile.level=3,r=>r.profile.cooldown_ms=5500,
+    r=>r.caster.level=r.profile.pet_level=60,r=>r.caster.resource=r.profile.resource=269]){
+   const cap=copy(f.cap);edit(cap.casters[slot]);Object.assign(pet,cap.casters[slot].caster);
+   sync(cap);assert.equal(f.pet.select(),false);assert.equal(f.pet.available().length,0);
+  }
+  assert.equal(f.posts.length,0);
+ }
+});
 test('both new profiles and legacy20 render exact labels, preview costs and cancel without writes',()=>{
  const f=fixture(),before=copy(f.w);
  for(const [slot,name,cost] of [[0,'昏迷术3级',16],[1,'大地之力3级',16],[2,'虚弱术2级',10]]){

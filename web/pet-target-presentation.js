@@ -58,7 +58,9 @@ function drawOrdinary(ctx,frame,position,camera){
  }
  ctx.putImageData(region,left,top);return true;
 }
-const validCaster=c=>exactKeys(c,['slot','generation','resource','level'])&&uint(c.slot,2)&&uint(c.generation)&&c.generation>0&&[269,208].includes(c.resource)&&c.level===16;
+// Only skill20 rank 2 uses this pair of layers. Rank 3/4 needs other art.
+const validCaster=c=>exactKeys(c,['slot','generation','resource','level'])&&uint(c.slot,2)&&uint(c.generation)&&c.generation>0&&
+ ((c.resource===269&&c.level===16)||(c.resource===208&&uint(c.level,29)&&c.level>=16));
 const validTarget=t=>exactKeys(t,['key','resource','entry_generation'])&&typeof t.key==='string'&&/^4:(0|[1-9][0-9]{0,3})$/.test(t.key)&&Number(t.key.slice(2))<=1023&&uint(t.resource,65535)&&t.resource>0&&uint(t.entry_generation)&&t.entry_generation>0;
 const sameCaster=(a,b)=>!!a&&!!b&&['slot','generation','resource','level'].every(k=>a[k]===b[k]);
 const sameTarget=(a,b)=>!!a&&!!b&&['key','resource','entry_generation'].every(k=>a[k]===b[k]);
