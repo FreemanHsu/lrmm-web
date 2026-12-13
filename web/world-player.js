@@ -372,6 +372,10 @@ function liveEvent(e){
   });
  }
  const previousPaintBatch=liveEvent.paintBatch,batch={dirty:false};
+ // Every motion event still reaches every reducer. Only an idle set of
+ // action controls can share the next frame's redraw.
+ if(!previousPaintBatch&&(e.type==='update'||e.type==='owner_motion_eligibility')&&
+    typeof canShareMotionPaint==='function'&&canShareMotionPaint())batch.motion=true;
  liveEvent.paintBatch=batch;
  try{
  if(e.type==='battle_feedback'){
@@ -534,6 +538,7 @@ function liveEvent(e){
  if(window.areaDamagePresentation)currentAreaDamageBindings();
  if(window.petTargetPresentation||window.petFamilyPresentation)currentPetTargetBindings();
  if(window.petPositivePresentation)currentPetPositiveBindings();
+ if(batch.motion&&batch.dirty){requestMotionPaint();batch.dirty=false}
  }finally{
   liveEvent.paintBatch=previousPaintBatch;
   if(batch.dirty)paintActionGroup();
@@ -1539,8 +1544,37 @@ function paintTargetSkillTitles(){
  }
 }
 let actionPainting=false;
+let motionPaintQueued=false,motionPaintContext=null;
+function canShareMotionPaint(){
+ if(!live.ready||!liveWorld||typeof window.requestAnimationFrame!=='function')return false;
+ // Some paints revoke invalid selections even when their panel is hidden.
+ // Keep those checks (and all pending/unknown locks) on the event stack.
+ const drag=window.inventoryDragUI;
+ if(drag?.drag||drag?.preview||window.gameplay?.inventoryMoveGuard||
+    window.inventoryTransferUI?.localBusy?.()||window.shopUI?.locked?.())return false;
+ return !actionUIs.some(ui=>ui.busy||ui.choice||ui.draft||ui.selection||ui.gesture||
+  ui.itemSelection||ui.sourceItem||ui.pocketDrag||ui.queryBinding||ui.resultBinding||
+  ui.inventorySelection||ui.preview&&typeof ui.preview!=='function');
+}
+function requestMotionPaint(){
+ if(!motionPaintContext||motionPaintContext.world!==liveWorld||
+    motionPaintContext.epoch!==live.epoch||motionPaintContext.generation!==live.generation)
+  motionPaintContext={world:liveWorld,epoch:live.epoch,generation:live.generation};
+ if(motionPaintQueued)return;
+ motionPaintQueued=true;
+ window.requestAnimationFrame(()=>{
+  motionPaintQueued=false;
+  const context=motionPaintContext;
+  motionPaintContext=null;
+  if(context&&live.ready&&context.world===liveWorld&&context.epoch===live.epoch&&
+     context.generation===live.generation)paintActionGroup();
+ });
+}
 function paintActionGroup(){
  if(actionPainting)return;
+ // An intervening receipt, user gesture or phase change already repaints
+ // the full group, including its latest movement-dependent controls.
+ motionPaintContext=null;
  actionPainting=true;
  try{for(const paint of actionPaints)paint();window.quickbarIntegration?.paint();window.inventoryDragUI?.paint();paintPetStatSource();paintDyeSource();paintReturnScrollSource();paintTargetSkillTitles();window.battleHUD?.paint()}finally{actionPainting=false}
 }
@@ -1548,11 +1582,23 @@ for(const [index,ui] of actionUIs.entries())ui.paint=()=>{
  if(actionPainting)return;
  const batch=typeof liveEvent==='function'?liveEvent.paintBatch:null;
  if(!batch)return paintActionGroup();
- // Preserve this handler's synchronous qualification/preview checks. Only
- // sibling fanout waits until this same liveEvent stack finishes its reducers.
- batch.dirty=true;actionPainting=true;
+ // Except for idle motion, keep this handler's qualification/preview checks
+ // synchronous and flush siblings before liveEvent returns.
+ batch.dirty=true;
+ if(batch.motion)return;
+ actionPainting=true;
  try{return actionPaints[index]()}finally{actionPainting=false}
 };
+// Drag validation is not part of the group wrapper. Its event handler still
+// advances the stream cursor, but idle movement needn't rewrite 80 slots.
+if(window.inventoryDragUI){
+ const drag=window.inventoryDragUI,paint=drag.paint.bind(drag);
+ drag.paint=()=>{
+  const batch=typeof liveEvent==='function'?liveEvent.paintBatch:null;
+  if(!actionPainting&&batch?.motion&&!drag.drag&&!drag.preview){batch.dirty=true;return}
+  return paint();
+ };
+}
 window.quickbarIntegration?.paint();window.inventoryDragUI?.paint();paintPetStatSource();paintDyeSource();paintReturnScrollSource();paintTargetSkillTitles();window.battleHUD?.paint();
 function loop(time){if(last!==null&&!paused){accumulator+=Math.min(time-last,200);while(accumulator>=25){sim.tick(25);window.gameplay?.stepForest();for(const r of remoteActors.values())r.tick(25);lowFireball?.step25ms(currentLowFireballBinding());window.monsterStunPresentation?.targetCompletedCheck(currentStunBinding());window.areaStunPresentation?.targetCompletedCheck(currentAreaStunBindings());window.areaHealPresentation?.targetCompletedCheck(currentAreaHealBindings());window.areaDamagePresentation?.step25ms(currentAreaDamageBindings());window.ownerWeakenPresentation?.step25ms(currentWeakenBinding());window.ownerBindPresentation?.step25ms(currentBindBinding());window.ownerSnatcherPresentation?.step25ms(currentSnatcherBinding());window.ownerSpeedPresentation?.step25ms(currentSpeedBinding());window.ownerHastePresentation?.step25ms(currentHasteBinding());window.ownerShieldPresentation?.step25ms(currentShieldBinding());window.petTargetPresentation?.step25ms(currentPetTargetBindings());window.petFamilyPresentation?.step25ms(currentPetTargetBindings());window.petPositivePresentation?.step25ms(currentPetPositiveBindings());accumulator-=25}}last=time;frames++;if(time-fpsStart>=1000){fps=Math.round(frames*1000/(time-fpsStart));frames=0;fpsStart=time}render();recordWalkFrame();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);

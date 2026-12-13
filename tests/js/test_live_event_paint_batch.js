@@ -10,28 +10,110 @@ const fixtureContext={fs,vm,assert,performance,clearTimeout,__dirname:path.join(
 vm.createContext(fixtureContext);vm.runInContext(defs+'\nglobalThis.fixture={setup,state,receipt};',fixtureContext);
 const action=source.slice(source.indexOf('const actionUIs='),source.indexOf('function loop(time)'));
 const dispatch=source.slice(source.indexOf('function liveEvent(e){'),source.indexOf('\nlive=new window.LiveConnection'));
-function setup(){
- const x=fixtureContext.fixture.setup(),w=x.w,c=x.context,painted={};
+function setup(siblings=false){
+ const x=fixtureContext.fixture.setup(undefined,siblings),w=x.w,c=x.context,painted={};
  const names=[...new Set([...action.matchAll(/window\.([A-Za-z]+UI|gameplay)/g)].map(m=>m[1]))];
  const equipPaint=x.ui.paint.bind(x.ui);
  for(const name of names)if(!w[name])w[name]={paint(){painted[name]=(painted[name]||0)+1;this.sawEquipmentLock=x.ui.busy},event(){}};
- for(const name of ['chatUI','npc300GuidanceUI','inventoryDragUI'])w[name]={paint(){},event(){}};
+ for(const name of ['chatUI','npc300GuidanceUI'])w[name]={paint(){},event(){}};
+ w.inventoryDragUI={paints:0,paint(){this.paints++},event(e){this.lastId=e.id;this.paint()}};
  w.quickbarIntegration={paint(){}};
  x.ui.paint=()=>{painted.equipmentUI=(painted.equipmentUI||0)+1;equipPaint()};
- for(const p of ['web/gameplay-ui.js','web/npc-ui.js'])vm.runInContext(read(p),c,{filename:p});
+ if(!siblings)for(const p of ['web/gameplay-ui.js','web/npc-ui.js'])vm.runInContext(read(p),c,{filename:p});
  Object.assign(w.gameplay,{world:x.ui.world,v:{live:x.live},hits:[],attacks:new Map(),log:[],fighting:new Set(),event:w.GameplayUI.prototype.event});
  w.npcUI.event=w.NpcUI.prototype.event;
  Object.assign(c,{live:x.live,liveWorld:x.ui.world,fireballTarget:null,petHealTarget:null,
    upsertRemote:e=>{x.ui.world.entities[e.key]=e},el:id=>c.document.getElementById(id),
    paintPetStatSource(){},paintDyeSource(){},paintReturnScrollSource(){}});
+ vm.runInContext(source.slice(source.indexOf('function validOwnerMotionProof('),source.indexOf('let ownerEnvelopeCache=')),c);
  vm.runInContext(dispatch,c);vm.runInContext(action,c);
  let id=0;
  const emit=(type='entity',body={})=>c.liveEvent({id:++id,epoch:3,type,...(type==='entity'?{entity:{kind:4,id:1,key:'4:1',resource:197,cell:[1,1],hp:50,max_hp:50}}:{}),...body});
  return {...x,c,w,painted,emit};
 }
+function frames(x){
+ const queue=[];
+ x.w.requestAnimationFrame=draw=>{queue.push(draw);assert.equal(queue.length,1)};
+ return ()=>{for(const draw of queue.splice(0))draw()};
+}
+const proof=revision=>({epoch:3,entry_generation:1,generation:1,kind:'move',confirmed:true,target:[12,12],motion_revision:revision});
+// Optional trace-shaped stress case. No game data or transport. One simulated
+// frame per four-member group. Timing is diagnostic, assertions are on work.
+async function stress(shared){
+ const x=setup(true),{live,w,c}=x,draw=shared?frames(x):()=>{};
+ const actors=[0,1,2,3].map(slot=>({serverSlot:slot,generation:slot,motionRevision:0}));
+ const pets=Object.fromEntries([0,1,2].map(slot=>['0:'+slot,{slot,storage:0,generation:slot+1}]));
+ let applied=0,dispatched=0,id=0;
+ Object.assign(c,{structuredClone,liveMode:true,sim:{player:actors[0],pets:actors.slice(1),applyUpdate(){applied++}},
+  cancelSkillPose(){},remoteActors:new Map()});
+ vm.runInContext(source.slice(source.indexOf('function liveUpdate('),source.indexOf('function upsertRemote(')),c);
+ w.GAME_CATALOG.monsters={};
+ Object.assign(live,{ownerRevision:0,ownerPets:pets,targets:new Map(),onUpdate:c.liveUpdate,
+  onEvent(e){dispatched++;c.liveEvent(e)}});
+ for(const a of actors)live.motion.set(a.serverSlot,{generation:a.generation,motion_revision:0});
+ const send=(type,body)=>live.event({id:++id,epoch:3,type,...body});
+ const start=performance.now();
+ for(let t=1;t<=3887;t++){
+  for(let slot=0;slot<4&&applied<15546;slot++){
+   const u={slot,generation:slot,motion_revision:t,cell:[11,11],target:[12,12],budget:5};
+   await send('wire_update',u);await send('update',u);
+  }
+  if(t<=3875)await send('owner_motion_eligibility',{state:proof(t)});
+  if(t%8===0&&t<=3680)await send('entity',{entity:{kind:4,key:'4:1',resource:197,entry_generation:1}});
+  if(t%64===0&&t<=3648)await send('entity_removed',{key:'4:2'});
+  if(t%600===0)await send('owner_pets',{revision:t/600,pets,actors_added:[],actors_removed:[],pending_cancelled_slots:[]});
+  if(t<=4)await send('attack_requested',{actor:t-1,target:'4:1'});
+  if(t%1800===0)await send('quest_handoff',{});
+  draw();
+ }
+ const ms=Math.round(performance.now()-start);
+ assert.equal(id,35496);assert.equal(live.lastId,id);assert.equal(dispatched,19950);assert.equal(applied,15546);
+ assert.deepEqual(actors.map(a=>a.motionRevision),[3887,3887,3886,3886]);
+ assert.equal(x.ui.world.pet_roster_revision,6);assert.equal(x.ui.world.owner_motion_eligibility.motion_revision,3875);
+ assert.equal(x.calls.length,0);
+ return {shared,ms,id,applied,dispatched,groups:x.painted.storageUI,equipment:x.painted.equipmentUI};
+}
 const passes=[];
 function test(name,fn){return Promise.resolve().then(fn).then(()=>passes.push(name))}
 (async()=>{
+ await test('motion reducers run in order, revoke bad proof immediately, share one frame with no previews',()=>{
+  const x=setup(true),draw=frames(x),seen=[];
+  x.ui.bagPreview={disabled:true}; // The mounted button is not a pending preview.
+  x.w.storageUI.event=e=>{seen.push(e.id);x.w.storageUI.paint()};
+  x.emit('update');x.emit('owner_motion_eligibility',{state:proof(1)});
+  assert.equal(x.ui.world.owner_motion_eligibility.motion_revision,1);
+  x.emit('owner_motion_eligibility',{state:{}});assert.equal(x.ui.world.owner_motion_eligibility,null);
+  x.emit('update');assert.deepEqual(seen,[1,2,3,4]);assert.equal(x.painted.storageUI,undefined);
+  draw();assert.equal(x.painted.storageUI,1);assert.equal(x.painted.equipmentUI,1);assert.equal(x.calls.length,0);
+ });
+ await test('motion during hidden preview, unknown lock and user input stays synchronous',()=>{
+  const x=setup(),draw=frames(x);
+  x.choose();x.node('panel').hidden=true;x.ui.world.inventory.pocket[23].count=2;
+  x.emit('update');assert.equal(x.ui.choice,null);assert.equal(x.node('confirm').disabled,true);
+  x.ui.unknown=true;x.emit('update');assert.equal(x.w.storageUI.sawEquipmentLock,true);
+  x.ui.unknown=false;x.emit('update');x.ui.paint();assert.equal(x.w.storageUI.sawEquipmentLock,false);
+  const count=x.painted.storageUI;draw();assert.equal(x.painted.storageUI,count);
+ });
+ await test('idle bag drag affordances share a frame, active gesture still checks each update',()=>{
+  const x=setup(),draw=frames(x),drag=x.w.inventoryDragUI,n=drag.paints;
+  x.emit('update');x.emit('update');assert.equal(drag.lastId,2);assert.equal(drag.paints,n);
+  draw();assert.equal(drag.paints,n+1);
+  drag.drag={};x.emit('update');assert.equal(drag.lastId,3);assert(drag.paints>n+1);
+  const painted=drag.paints;draw();assert.equal(drag.paints,painted);
+ });
+ await test('receipt supersedes a motion paint and stale frames cannot cross world, stream or epoch',()=>{
+  const x=setup(),draw=frames(x);
+  x.emit('update');x.emit();assert.equal(x.painted.storageUI,1);draw();
+  x.emit('update');x.live.generation++;draw();x.live.generation--;
+  x.emit('update');x.live.epoch++;draw();x.live.epoch--;
+  x.emit('update');x.c.liveWorld={};draw();x.c.liveWorld=x.ui.world;
+  x.emit('update');x.live.ready=false;draw();x.live.ready=true;
+  assert.equal(x.painted.storageUI,1);x.emit('update');draw();assert.equal(x.painted.storageUI,2);
+ });
+ if(process.env.LRMM_MOTION_STRESS==='1')await test('35496 synthetic events preserve all revisions and reducers',async()=>{
+  const before=await stress(false),after=await stress(true);
+  assert(after.groups<before.groups/4);console.log(JSON.stringify({before,after}));
+ });
  await test('real source preview invalidation remains synchronous; hidden panel qualification preserved',()=>{
   const x=setup();x.choose();assert(x.ui.choice);x.node('panel').hidden=true;
   x.ui.world.inventory.pocket[23].count=2;
