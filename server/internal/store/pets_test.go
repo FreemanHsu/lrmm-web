@@ -23,7 +23,7 @@ func TestPetLimits(t *testing.T) {
 		t.Fatal("rejected full containers")
 	}
 	p := samplePet(2, "team", 0)
-	p.Gear = Item{unique(), 1330, 1, -1}
+	p.Gear = Item{ID: unique(), Kind: 1330, Qty: 1, Slot: -1}
 	q := samplePet(85, "pocket", 0)
 	q.Gear = p.Gear
 	sameID := p
@@ -32,8 +32,8 @@ func TestPetLimits(t *testing.T) {
 	for _, bad := range []Assets{
 		{Pets: []Pet{p, q}}, {Pets: []Pet{p, sameID}},
 		{Pets: []Pet{p, samplePet(85, "team", 0)}},
-		{Pets: []Pet{p}, Bag: []Item{{p.Gear.ID, 1330, 1, 0}}},
-		{Vault: []Item{{unique(), 1330, 2, 0}}},
+		{Pets: []Pet{p}, Bag: []Item{{ID: p.Gear.ID, Kind: 1330, Qty: 1, Slot: 0}}},
+		{Vault: []Item{{ID: unique(), Kind: 1330, Qty: 2, Slot: 0}}},
 		{Pity: map[int]int{0: 1}}, {Pity: map[int]int{2: -1}}, {MixSkill: -1},
 	} {
 		if validInventory(bad) {
@@ -63,7 +63,7 @@ func TestPetCommit(t *testing.T) {
 	c := newChange(t, s)
 	p := samplePet(2, "team", 0)
 	p.HP, p.MP = 20, 7
-	gear := Item{unique(), 1330, 1, 0}
+	gear := Item{ID: unique(), Kind: 1330, Qty: 1, Slot: 0}
 	c.Assets.Bag = []Item{gear}
 	c.Assets.Pets = []Pet{p}
 	c.Assets.Pity[85] = 9

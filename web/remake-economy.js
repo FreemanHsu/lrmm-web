@@ -163,7 +163,7 @@ class RemakeEconomy {
    const rows=[...items].sort(bySlot).map(i=>{
     const li=make('li'),name=e.items[i.kind].name;
     Object.assign(li.dataset,{id:i.id,kind:i.kind,slot:i.slot,qty:i.qty});
-    const b=make('button','','格 '+(i.slot+1)+'　'+name+' ×'+i.qty);
+    const b=make('button','','格 '+(i.slot+1)+'　'+name+' ×'+i.qty+(i.bound?' · 绑定':''));
     b.onclick=()=>{
      this[selection]=i.id;
      el(selection==='stored'?'vault-amount':'item-amount').value=1;
@@ -180,7 +180,7 @@ class RemakeEconomy {
   gear.replaceChildren();
   for(const [key,title] of Object.entries(parts)){
    const i=e.gear?.[key];
-   const row=line(make('span','',title+' · '+(i?e.items[i.kind].name:'未装备')));
+   const row=line(make('span','',title+' · '+(i?e.items[i.kind].name+(i.bound?' · 绑定':''):'未装备')));
    if(i){
     row.dataset.kind=i.kind;row.dataset.id=i.id;
     row.append(button('unequip-'+key,'卸下',()=>this.game.net.game('unequip',{target:i.id})));
@@ -189,7 +189,7 @@ class RemakeEconomy {
   }
   const s=e.effective;
   el('gear-effective').textContent='含装备　力 '+s.str+'　敏 '+s.dex+'　准 '+s.aim+'　幸 '+s.luck;
-  el('bank-balance').textContent='存款 '+e.bank+' GP';
+  el('bank-balance').textContent='存款 '+e.bank+' GP · 其中绑定 '+(e.bound_bank||0)+' GP，存取优先转移绑定金币';
   el('vault-capacity').textContent='仓库 '+vault.length+' / 80';
   this.catalog('buy',this.data.shop?.lines||[]);
   this.catalog('sell',bag.filter(i=>e.items[i.kind].sell!=='0'));
@@ -203,7 +203,7 @@ class RemakeEconomy {
    input.max=key==='sell'?i.qty:999;
    Object.assign(input.dataset,{kind:i.kind,slot:i.slot,price});
    if(i.id)input.dataset.id=i.id;
-   const text=(i.slot+1)+' · '+(def.rare?'★':'')+def.name+(i.id?' ×'+i.qty:'')+' · '+price+' GP';
+   const text=(i.slot+1)+' · '+(def.rare?'★':'')+def.name+(i.id?' ×'+i.qty:'')+' · '+price+' GP'+(i.bound?' · 售得绑定金币':'');
    input.setAttribute('aria-label',text);
    input.oninput=()=>{this.cancel();this.paint()};
    const row=line(make('span','',text),input);
@@ -292,7 +292,7 @@ class RemakeEconomy {
   disable('item-merge',destination||!valid(amount)||amount>selected.qty);
   disable('item-equip',!def?.part);disable('item-use',!def?.usable);
   set(el('item-use'),selected?.kind===431?'回城':'使用');
-  set(el('economy-status'),player.gold+' GP · '+(op?.note||'请核对数量后操作'));
+  set(el('economy-status'),player.gold+' GP · 其中绑定 '+(e.bound_gold||0)+' GP · '+(op?.note||'请核对数量后操作'));
   for(const key in services){
    const n=e[key],active=key===this.service;
    el(key+'-open').setAttribute('aria-pressed',String(active));
@@ -309,7 +309,7 @@ class RemakeEconomy {
   if(this.service==='shop'){
    for(const key of ['buy','sell']){
     const draft=this.draft(key);
-    set(el(key+'-total'),draft?draft.price+' GP':'核对数量');
+    set(el(key+'-total'),draft?draft.price+' GP'+(key==='buy'&&BigInt(draft.price)>BigInt(player.gold)-BigInt(e.bound_gold||0)?' · 用到绑定金币，整单绑定':''):'核对数量');
     disable(key+'-submit',!draft?.lines.length||!this.ready('shop'));
    }
    if(!this.ready('shop'))this.cancel();

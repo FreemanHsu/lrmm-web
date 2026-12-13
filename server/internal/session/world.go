@@ -1,6 +1,7 @@
 package session
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"log"
@@ -173,13 +174,16 @@ func (l *lease) detached(now time.Time) bool {
 }
 
 func (s *Service) step() {
+	s.multi.Lock()
+	defer s.multi.Unlock()
 	s.mu.Lock()
 	list := make([]*lease, 0, len(s.leases))
 	for _, l := range s.leases {
 		list = append(list, l)
 	}
 	s.mu.Unlock()
-	// Only this goroutine locks multiple leases. Never take registry -> lease.
+	// Match the trade command lock order. Never take registry -> lease.
+	slices.SortFunc(list, func(a, b *lease) int { return cmp.Compare(a.account, b.account) })
 	now := s.now()
 	active := list[:0]
 	for _, l := range list {
@@ -265,6 +269,9 @@ func (l *lease) advance(now time.Time) {
 }
 
 func (l *lease) acceptMotion(m sim.Motion) {
+	if position(l.actor) != m.Pos {
+		l.endTrade()
+	}
 	l.actor = at(l.actor, m.Pos)
 	l.motion = m
 	l.dirty = true

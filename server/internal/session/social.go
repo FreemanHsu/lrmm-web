@@ -53,6 +53,7 @@ func (l *lease) contacts() ([]presence, map[string]bool) {
 }
 
 type socialPage struct {
+	Trade trading `json:"trade"`
 	store.SocialView
 	Party     party.View `json:"party"`
 	TeamScope string     `json:"team_scope"`
@@ -95,6 +96,10 @@ func (l *lease) social(ctx context.Context, path string, r Request) Result {
 		if err != nil {
 			return databaseError(err)
 		}
+		trade, err := l.tradePage(ctx)
+		if err != nil {
+			return databaseError(err)
+		}
 		for i, f := range v.Friends {
 			v.Friends[i].Online = online[f.ID]
 		}
@@ -105,7 +110,7 @@ func (l *lease) social(ctx context.Context, path string, r Request) Result {
 		if keys[actor] != current[actor] {
 			return failure(409, "PARTY_STALE")
 		}
-		return Result{200, socialPage{SocialView: v, Self: l.actor.Name, Nearby: near, Party: s.parties.View(actor), Team: group != "", TeamScope: scopeLabel(current[actor])}}
+		return Result{200, socialPage{Trade: trade, SocialView: v, Self: l.actor.Name, Nearby: near, Party: s.parties.View(actor), Team: group != "", TeamScope: scopeLabel(current[actor])}}
 	}
 	cmd := store.SocialCommand{RequestID: r.RequestID, Action: r.Action, Target: r.Target, Channel: r.Channel, Text: r.Text}
 	var audience []string

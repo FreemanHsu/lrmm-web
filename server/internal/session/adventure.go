@@ -66,6 +66,7 @@ func travel(a *maps.Atlas, ch *store.Change, r Request) string {
 		if !cash(&ch.Hero, -cost) {
 			return "INSUFFICIENT_GOLD"
 		}
+		ch.Assets.BoundGold -= min(cost, ch.Assets.BoundGold)
 		ch.Hero = at(ch.Hero, dst)
 		ch.Op.Result = fmt.Sprintf("抵达 %s，旅费 %d GP", dst.Map, cost)
 		return ""

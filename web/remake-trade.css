@@ -1,0 +1,24 @@
+#trade-toggle{font-size:14px;padding:6px 12px}
+#trade-toggle[data-active=true],#trade-confirm:enabled{background:linear-gradient(#bd6439,#913918)}
+#trade-panel{position:fixed;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 28px);padding:12px;display:flex;flex-direction:column;gap:8px;text-align:left;font:14px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;background:#13283cfc;overflow-wrap:anywhere}
+#trade-panel .trade-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#trade-panel .trade-row>span,#trade-panel .trade-row>strong{flex:1;min-width:96px}
+#trade-panel strong,#trade-status{color:#ffdf99}
+#trade-panel small,#trade-capacity{color:#c2dfed;font-size:13px}
+#trade-panel button{padding:5px 10px;min-height:36px}
+#trade-body{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;overflow:auto;overscroll-behavior:contain;padding:3px}
+#trade-body label{display:flex;gap:8px;align-items:center;justify-content:space-between;padding-block:4px}
+#trade-body input{width:80px;font-size:16px;padding:5px 8px;flex:none}
+#trade-body input[type=checkbox]{width:24px;height:24px;accent-color:#50c29e}
+#trade-body input:disabled{opacity:.5}
+#trade-body #trade-gp{width:130px}
+#trade-body .trade-sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#trade-body .trade-side{padding:9px;display:grid;align-content:start;gap:5px;background:#0c2133;border:1px solid #425e75;border-radius:7px}
+#trade-body .trade-side[data-locked=true]{border-color:#7dd1ac;background:#173b3c}
+#trade-body summary{padding:5px 0;cursor:pointer;color:#9ee6ce}
+#trade-body details{border-top:1px solid #415a73}
+#trade-body #trade-items,#trade-body #trade-pets{max-height:185px;overflow:auto;padding-inline:4px}
+#trade-body label+label{border-top:1px solid #2e485e}
+#trade-status{margin:0;max-height:16dvh;overflow:auto}
+@media(max-width:480px){#trade-body .trade-sides{grid-template-columns:minmax(0,1fr)}}
+@media(pointer:coarse){#trade-toggle,#trade-panel button,#trade-panel label{min-height:42px}}

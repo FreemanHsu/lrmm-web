@@ -88,6 +88,7 @@ func Learn(ch *store.Change, key string) string {
 		return "INSUFFICIENT_GOLD"
 	}
 	ch.Hero.Gold = strconv.FormatUint(gold-uint64(cost), 10)
+	ch.Assets.BoundGold -= min(cost, ch.Assets.BoundGold)
 	if ch.Assets.Skills == nil {
 		ch.Assets.Skills = map[string]int{}
 	}

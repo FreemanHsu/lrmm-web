@@ -323,6 +323,7 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 		if !cash(&ch.Hero, 1000) {
 			return failure(409, "FULL")
 		}
+		ch.Assets.BoundGold += 1000
 		ch.Assets.Grants["gold"] = true
 		ch.Op.Result = "领取新手补给 1000 GP"
 	case "auto":
@@ -425,6 +426,7 @@ func (s *Service) commit(batch []store.Change) error {
 }
 
 func (l *lease) acceptGame(ch store.Change) {
+	l.endTrade()
 	s := l.service
 	for _, r := range ch.Settlements {
 		for _, d := range r.Drops {

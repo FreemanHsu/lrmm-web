@@ -238,11 +238,14 @@ func Apply(atlas *maps.Atlas, ch *store.Change, action, target string) string {
 	a.Quests[q.id] = state + 1
 	next.Op.Result = "已接取「" + q.title + "」"
 	if state == 1 {
-		if q.item != 0 && !economy.Add(a, q.item, 1) {
+		if q.item != 0 && !economy.AddBound(a, q.item, 1) {
 			return "FULL"
 		}
-		if q.core != 0 && !pets.Pickup(a, q.core) {
-			return "POCKET_FULL"
+		if q.core != 0 {
+			if !pets.Pickup(a, q.core) {
+				return "POCKET_FULL"
+			}
+			a.Pets[len(a.Pets)-1].Bound = true
 		}
 		if q.xp > 0 {
 			before := next.Hero.Experience

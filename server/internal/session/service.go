@@ -22,23 +22,25 @@ import (
 )
 
 type Request struct {
-	TargetName   string         `json:"target_name,omitempty"`
-	Mode         string         `json:"mode,omitempty"`
-	PartyVersion int64          `json:"party_version,omitempty"`
-	Scope        string         `json:"scope,omitempty"`
-	Text         string         `json:"text,omitempty"`
-	Channel      string         `json:"channel,omitempty"`
-	Before       string         `json:"before,omitempty"`
-	Key          string         `json:"key,omitempty"`
-	Other        string         `json:"other,omitempty"`
-	NPC          string         `json:"npc,omitempty"`
-	Quote        string         `json:"quote,omitempty"`
-	Price        string         `json:"price,omitempty"`
-	Confirm      bool           `json:"confirm,omitempty"`
-	Lines        []economy.Line `json:"lines,omitempty"`
-	AssetVersion *int64         `json:"asset_version,omitempty"`
-	Target       string         `json:"target,omitempty"`
-	Amount       int            `json:"amount,omitempty"`
+	TradeVersion int64             `json:"trade_version,omitempty"`
+	Offer        *store.TradeOffer `json:"offer,omitempty"`
+	TargetName   string            `json:"target_name,omitempty"`
+	Mode         string            `json:"mode,omitempty"`
+	PartyVersion int64             `json:"party_version,omitempty"`
+	Scope        string            `json:"scope,omitempty"`
+	Text         string            `json:"text,omitempty"`
+	Channel      string            `json:"channel,omitempty"`
+	Before       string            `json:"before,omitempty"`
+	Key          string            `json:"key,omitempty"`
+	Other        string            `json:"other,omitempty"`
+	NPC          string            `json:"npc,omitempty"`
+	Quote        string            `json:"quote,omitempty"`
+	Price        string            `json:"price,omitempty"`
+	Confirm      bool              `json:"confirm,omitempty"`
+	Lines        []economy.Line    `json:"lines,omitempty"`
+	AssetVersion *int64            `json:"asset_version,omitempty"`
+	Target       string            `json:"target,omitempty"`
+	Amount       int               `json:"amount,omitempty"`
 	// omitempty preserves the canonical digest of S1 receipts.
 	InputSeq        int64  `json:"input_seq,omitempty"`
 	Action          string `json:"action,omitempty"`
@@ -96,6 +98,7 @@ func databaseError(err error) Result {
 var validID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,80}$`)
 
 type Service struct {
+	multi     sync.Mutex          // acquire before locking more than one lease
 	rotations map[string]rotation // committed per-team cursors, gameMu
 	partyMu   sync.Mutex
 	parties   *party.Engine
@@ -120,6 +123,8 @@ type Service struct {
 }
 
 type lease struct {
+	trade           *bargain
+	tradeOps        map[string]string
 	partyOps        map[string]string
 	listed          presence // protected by service.mu, never exposes a lease to another actor
 	skills          map[string]any

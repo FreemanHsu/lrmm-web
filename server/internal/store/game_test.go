@@ -58,7 +58,7 @@ func TestUpgradeWithHero(t *testing.T) {
     AND i.opening AND i.prior IS NULL AND i.item_id='leaf' AND i.version=5 AND i.current_state=(a.state->'bag'->0 || '{"place":"bag"}'::jsonb)
     FROM character_assets a JOIN progress g USING(character_id) JOIN gp_ledger l USING(character_id)
     JOIN reward_grants r USING(character_id) JOIN item_ledger i USING(character_id) WHERE a.character_id=1`).Scan(&restored, &intact))
-	if !intact || !reflect.DeepEqual(restored, Assets{Version: 5, Points: 3, Auto: true, Bag: []Item{{"leaf", 357, 999, 79}}, Gear: map[string]Item{}, Vault: []Item{}, Bank: "0", Grants: map[string]bool{"gold": true}}) {
+	if !intact || !reflect.DeepEqual(restored, Assets{Version: 5, Points: 3, Auto: true, Bag: []Item{{ID: "leaf", Kind: 357, Qty: 999, Slot: 79}}, Gear: map[string]Item{}, Vault: []Item{}, Bank: "0", Grants: map[string]bool{"gold": true}}) {
 		t.Fatal("S3 upgrade mismatch", restored)
 	}
 	scripts = append(scripts, petsSchema)
@@ -251,7 +251,7 @@ func TestBagInvariants(t *testing.T) {
 	if !validInventory(a) {
 		t.Fatal("rejected full bag")
 	}
-	for _, bad := range []Item{{unique(), 357, 1, 80}, {unique(), 357, 1, -1}, {unique(), 357, 1, 1}, {a.Bag[1].ID, 357, 1, 0}, {unique(), 357, 0, 0}, {"", 357, 1, 0}} {
+	for _, bad := range []Item{{ID: unique(), Kind: 357, Qty: 1, Slot: 80}, {ID: unique(), Kind: 357, Qty: 1, Slot: -1}, {ID: unique(), Kind: 357, Qty: 1, Slot: 1}, {ID: a.Bag[1].ID, Kind: 357, Qty: 1, Slot: 0}, {ID: unique(), Kind: 357, Qty: 0, Slot: 0}, {ID: "", Kind: 357, Qty: 1, Slot: 0}} {
 		a.Bag[0] = bad
 		if validInventory(a) {
 			t.Fatal("accepted invalid item", bad)

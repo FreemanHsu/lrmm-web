@@ -35,6 +35,8 @@ web/*
 !web/remake-social.js
 !web/remake-party.js
 !web/remake-party.css
+!web/remake-trade.js
+!web/remake-trade.css
 !web/remake-social.css
 !web/remake-community.js
 !web/remake-world.js

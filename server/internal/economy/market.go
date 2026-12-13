@@ -106,7 +106,7 @@ func View(a *maps.Atlas, c store.Character, b store.Assets, now int64) map[strin
 	s := shopAt(c.Map).view(a, c, b.Version, now)
 	s["lines"] = offers
 	return map[string]any{"version": RulesVersion, "shop": s, "storage": storage.view(a, c, b.Version, now),
-		"items": items, "gear": b.Gear, "vault": b.Vault, "bank": b.Bank, "effective": Effective(c, b).Stats}
+		"bound_gold": b.BoundGold, "bound_bank": b.BoundBank, "items": items, "gear": b.Gear, "vault": b.Vault, "bank": b.Bank, "effective": Effective(c, b).Stats}
 }
 
 func trade(a *maps.Atlas, ch *store.Change, cmd Command) string {
@@ -151,13 +151,36 @@ func balance(value string, delta int) (string, string) {
 	return strconv.Itoa(int(v) + delta), ""
 }
 
+// Spend charges a production cost. A fully transferable payment is
+// preferred. Otherwise use bound funds first and bind the entire output.
+func Spend(ch *store.Change, cost int) (bool, string) {
+	if cost < 0 {
+		return false, "INVALID_AMOUNT"
+	}
+	left, code := balance(ch.Hero.Gold, -cost)
+	if code != "" {
+		return false, code
+	}
+	remaining, _ := strconv.Atoi(left)
+	bound := ch.Assets.BoundGold
+	if bound < 0 || bound > remaining+cost {
+		return false, "INVALID_AMOUNT"
+	}
+	usesBound := bound > remaining
+	if usesBound {
+		ch.Assets.BoundGold -= min(bound, cost)
+	}
+	ch.Hero.Gold = left
+	return usesBound, ""
+}
+
 func exchange(ch *store.Change, cmd Command) string {
 	if len(cmd.Lines) == 0 || len(cmd.Lines) > capacity {
 		return "INVALID_AMOUNT"
 	}
 	b := &ch.Assets
 	seen := map[int]bool{}
-	total, count := 0, 0
+	total, count, boundProceeds := 0, 0, 0
 	for _, l := range cmd.Lines {
 		if l.Qty < 1 || l.Qty > 999 {
 			return "INVALID_AMOUNT"
@@ -173,9 +196,6 @@ func exchange(ch *store.Change, cmd Command) string {
 			o := offers[l.Slot]
 			if l.Price != strconv.Itoa(o.Price) {
 				return "PRICE_CHANGED"
-			}
-			if !insert(&b.Bag, o.Kind, l.Qty, "") {
-				return "FULL"
 			}
 			total += l.Qty * o.Price
 		} else {
@@ -196,6 +216,9 @@ func exchange(ch *store.Change, cmd Command) string {
 			if d.Rare && !cmd.Confirm {
 				return "CONFIRM_RARE"
 			}
+			if b.Bag[i].Bound {
+				boundProceeds += l.Qty * d.Sell
+			}
 			take(&b.Bag, i, l.Qty)
 			total += l.Qty * d.Sell
 		}
@@ -207,12 +230,24 @@ func exchange(ch *store.Change, cmd Command) string {
 	label, delta := "出售", total
 	if cmd.Action == "buy" {
 		label, delta = "购买", -total
+
+		bound, code := Spend(ch, total)
+		if code != "" {
+			return code
+		}
+		for _, l := range cmd.Lines {
+			if !insert(&b.Bag, offers[l.Slot].Kind, l.Qty, "", bound) {
+				return "FULL"
+			}
+		}
+	} else {
+		value, code := balance(ch.Hero.Gold, total)
+		if code != "" {
+			return code
+		}
+		ch.Hero.Gold = value
+		b.BoundGold += boundProceeds
 	}
-	value, code := balance(ch.Hero.Gold, delta)
-	if code != "" {
-		return code
-	}
-	ch.Hero.Gold = value
 	ch.Op.Result = fmt.Sprintf("%s %d 件物品，%+d GP", label, count, delta)
 	return ""
 }
@@ -236,7 +271,7 @@ func transfer(ch *store.Change, cmd Command) string {
 	if cmd.Amount == x.Qty {
 		id = x.ID
 	}
-	if !insert(to, x.Kind, cmd.Amount, id) {
+	if !insert(to, x.Kind, cmd.Amount, id, x.Bound) {
 		return full
 	}
 	take(from, i, cmd.Amount)
@@ -252,9 +287,11 @@ func bank(ch *store.Change, cmd Command) string {
 		ch.Assets.Bank = "0"
 	}
 	from, to := &ch.Hero.Gold, &ch.Assets.Bank
+	sourceBound, targetBound := &ch.Assets.BoundGold, &ch.Assets.BoundBank
 	label := "存入"
 	if cmd.Action == "bank_out" {
 		from, to = to, from
+		sourceBound, targetBound = targetBound, sourceBound
 		label = "取出"
 	}
 	left, code := balance(*from, -cmd.Amount)
@@ -265,6 +302,10 @@ func bank(ch *store.Change, cmd Command) string {
 	if code != "" {
 		return code
 	}
+	// Move bound units first. Storage never changes the combined bound total.
+	moved := min(cmd.Amount, *sourceBound)
+	*sourceBound -= moved
+	*targetBound += moved
 	*from, *to = left, right
 	ch.Op.Result = fmt.Sprintf("%s %d GP", label, cmd.Amount)
 	return ""

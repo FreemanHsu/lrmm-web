@@ -65,6 +65,7 @@ func (l *lease) drop(stream chan Event) {
 	if _, ok := l.streams[stream]; ok {
 		delete(l.streams, stream)
 		if len(l.streams) == 0 {
+			l.endTrade()
 			l.detachedAt = l.service.now()
 			l.listPresence()
 			l.service.connectionChanged()

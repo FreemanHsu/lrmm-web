@@ -161,6 +161,7 @@ func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 			return "POCKET_FULL"
 		}
 		p := &a.Pets[len(a.Pets)-1]
+		p.Bound = true
 		p.HP, p.MP = p.MaxHP, p.MaxMP
 		if a.Grants == nil {
 			a.Grants = map[string]bool{}
@@ -194,16 +195,18 @@ func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 			if !near {
 				return "TOO_FAR"
 			}
-			gold, ok := pay(ch.Hero.Gold, reviveCost)
-			if !ok {
-				return "INSUFFICIENT_GOLD"
+			bound, code := economy.Spend(ch, reviveCost)
+			if code != "" {
+				return code
 			}
-			ch.Hero.Gold = gold
+			p.Bound = p.Bound || bound
 			ch.Op.Result = fmt.Sprintf("复活%s，-%d GP", name, reviveCost)
 		} else {
-			if _, ok := economy.TakeOne(a, 434); !ok {
+			scroll, ok := economy.TakeOne(a, 434)
+			if !ok {
 				return "NO_ITEM"
 			}
+			p.Bound = p.Bound || scroll.Bound
 			ch.Op.Result = "使用卷轴复活" + name
 		}
 		p.HP, p.MP = p.MaxHP, p.MaxMP
@@ -282,12 +285,4 @@ func move(ch *store.Change, p *store.Pet, cmd Command, near bool) string {
 	p.Place, p.Slot = place, cmd.Slot
 	ch.Op.Result = fmt.Sprintf("%s已移至%s %d", Name(p.Kind), label, p.Slot+1)
 	return ""
-}
-
-func pay(value string, cost int) (string, bool) {
-	gold, err := strconv.ParseUint(value, 10, 32)
-	if err != nil || gold < uint64(cost) {
-		return "", false
-	}
-	return strconv.FormatUint(gold-uint64(cost), 10), true
 }

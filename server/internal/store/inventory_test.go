@@ -8,24 +8,24 @@ import (
 func TestInventoryLimits(t *testing.T) {
 	a := Assets{Gear: map[string]Item{}}
 	for i := range 80 {
-		a.Vault = append(a.Vault, Item{unique(), 357, 999, i})
-		a.Bag = append(a.Bag, Item{unique(), 8345, 999, i})
+		a.Vault = append(a.Vault, Item{ID: unique(), Kind: 357, Qty: 999, Slot: i})
+		a.Bag = append(a.Bag, Item{ID: unique(), Kind: 8345, Qty: 999, Slot: i})
 	}
 	for _, kind := range []int{5911, 5912, 5913, 5914, 5905, 5917} {
 		place := equipmentSlot(kind)
-		a.Gear[place] = Item{unique(), kind, 1, -1}
+		a.Gear[place] = Item{ID: unique(), Kind: kind, Qty: 1, Slot: -1}
 		if !validInventory(a) {
 			t.Fatal("rejected equipped item", kind)
 		}
 		bad := a
-		bad.Vault = []Item{{unique(), kind, 2, 0}}
+		bad.Vault = []Item{{ID: unique(), Kind: kind, Qty: 2, Slot: 0}}
 		if validInventory(bad) {
 			t.Fatal("stacked equipment", kind)
 		}
 	}
 	for _, kind := range []int{354, 355, 356, 357, 431, 8344, 8345} {
 		bad := a
-		bad.Bag = []Item{{unique(), kind, 1000, 0}}
+		bad.Bag = []Item{{ID: unique(), Kind: kind, Qty: 1000, Slot: 0}}
 		if validInventory(bad) {
 			t.Fatal("overflow", kind)
 		}
@@ -35,13 +35,13 @@ func TestInventoryLimits(t *testing.T) {
 		}
 	}
 	for _, bad := range []Assets{
-		{Vault: append(a.Vault, Item{unique(), 357, 1, 80})},
-		{Vault: []Item{{unique(), 357, 1, 79}, {unique(), 431, 1, 79}}},
+		{Vault: append(a.Vault, Item{ID: unique(), Kind: 357, Qty: 1, Slot: 80})},
+		{Vault: []Item{{ID: unique(), Kind: 357, Qty: 1, Slot: 79}, {ID: unique(), Kind: 431, Qty: 1, Slot: 79}}},
 		{Vault: []Item{a.Bag[0]}, Bag: a.Bag},
-		{Gear: a.Gear, Bag: []Item{{a.Gear["armor"].ID, 5905, 1, 0}}},
+		{Gear: a.Gear, Bag: []Item{{ID: a.Gear["armor"].ID, Kind: 5905, Qty: 1, Slot: 0}}},
 		{Gear: map[string]Item{"armor": a.Gear["weapon"]}},
-		{Gear: map[string]Item{"weapon": {unique(), 5911, 1, 0}}},
-		{Gear: map[string]Item{"": {unique(), 357, 1, -1}}},
+		{Gear: map[string]Item{"weapon": {ID: unique(), Kind: 5911, Qty: 1, Slot: 0}}},
+		{Gear: map[string]Item{"": {ID: unique(), Kind: 357, Qty: 1, Slot: -1}}},
 	} {
 		if validInventory(bad) {
 			t.Fatal("accepted invalid inventory")
@@ -58,8 +58,8 @@ func TestEconomyCommit(t *testing.T) {
 	c.Reason = "fixture"
 	c.Hero.Gold = "1000"
 	c.Assets.Bank = ""
-	gloves := Item{unique(), 5917, 1, 12}
-	leaf := Item{unique(), 357, 999, 79}
+	gloves := Item{ID: unique(), Kind: 5917, Qty: 1, Slot: 12}
+	leaf := Item{ID: unique(), Kind: 357, Qty: 999, Slot: 79}
 	c.Assets.Bag = []Item{gloves, leaf}
 	commit := func(x Change) error { return s.CommitGame(ctx, []Change{x}) }
 	check(t, commit(c))
@@ -77,7 +77,7 @@ func TestEconomyCommit(t *testing.T) {
 		wantCode(t, commit(bad), "INVALID_ASSETS")
 	}
 	bad := c
-	bad.Assets.Vault = []Item{{leaf.ID, 354, 1, 0}}
+	bad.Assets.Vault = []Item{{ID: leaf.ID, Kind: 354, Qty: 1, Slot: 0}}
 	wantCode(t, commit(bad), "INVALID_ASSETS")
 	// A late receipt constraint failure must roll back the snapshot,
 	// instance changes and both balances, leaving the request retryable.
@@ -151,7 +151,7 @@ func TestConcurrentInventory(t *testing.T) {
 	ctx := t.Context()
 	s := New(testPool(t))
 	check(t, Migrate(ctx, s.pool))
-	item := Item{unique(), 357, 999, 79}
+	item := Item{ID: unique(), Kind: 357, Qty: 999, Slot: 79}
 	a, b := newChange(t, s), newChange(t, s)
 	a.Assets.Bag = []Item{item}
 	b.Assets.Vault = []Item{item}

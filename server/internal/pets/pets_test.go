@@ -276,7 +276,7 @@ func TestSecondRoute(t *testing.T) {
 	if f.Hero.Gold != "800" || f.Assets.Pets[0].Kind != 137 {
 		t.Fatal(f.Change)
 	}
-	upgraded := inspect(create(2, 0, 14, 4), create(85, 1, 11, 1), true, 10, "100")
+	upgraded := inspect(create(2, 0, 14, 4), create(85, 1, 11, 1), true, 10, "100", 0)
 	if !upgraded.Allowed || upgraded.Level != 12 || upgraded.Bonus != 3 || upgraded.Chance != 90 {
 		t.Fatal(upgraded)
 	}

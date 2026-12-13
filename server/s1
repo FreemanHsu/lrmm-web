@@ -101,7 +101,7 @@ class Local:
             connection.request('GET', '/healthz')
             response = connection.getresponse()
             return response.status == 200 and json.loads(response.read(512)) == {
-                'ok': True, 'mode': 'remake', 'schema': 8}
+                'ok': True, 'mode': 'remake', 'schema': 9}
         except (OSError, ValueError, http.client.HTTPException):
             return False
         finally:
@@ -160,7 +160,7 @@ class Local:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=['build', 'migrate', 'account', 'demo', 'start', 'stop',
-                                            'restart', 'health', 'test', 'browser', 's2', 's3', 's4', 's5', 's6', 's6-smoke', 's7a', 's7b', 's7c'])
+                                            'restart', 'health', 'test', 'browser', 's2', 's3', 's4', 's5', 's6', 's6-smoke', 's7a', 's7b', 's7c', 's7d'])
     parser.add_argument('profile', choices=list(PORTS), default='v03', nargs='?')
     args = parser.parse_args()
     cmd = args.command
@@ -168,7 +168,7 @@ def main():
     if HOME.is_symlink():
         raise SystemExit('S1 home must be local')
     HOME.chmod(0o700)
-    if cmd in ('browser', 's2', 's3', 's4', 's5', 's6', 's6-smoke', 's7a', 's7b', 's7c'):
+    if cmd in ('browser', 's2', 's3', 's4', 's5', 's6', 's6-smoke', 's7a', 's7b', 's7c', 's7d'):
         suite = 's2' if cmd == 'browser' else cmd
         cmd = 'browser'
     profile = {'test': 'test', 'browser': 'e2e'}.get(cmd, args.profile)
@@ -223,7 +223,7 @@ def main():
         elif cmd == 'browser':
             # No credentials in argv, fixtures, logs, screenshots or saved browser state.
             env = dict(os.environ)
-            for letter in ('ABCDEFG' if suite=='s7b' else 'ABCD' if suite == 's4' else 'ABC' if suite in ('s7a','s7c') else 'AB'):
+            for letter in ('ABCDEFG' if suite=='s7b' else 'ABCD' if suite == 's4' else 'ABC' if suite in ('s7a','s7c','s7d') else 'AB'):
                 user, password = 'web' + secrets.token_hex(6), secrets.token_urlsafe(20)
                 local.add(user, password)
                 env['S1_USER_' + letter], env['S1_PASS_' + letter] = user, password

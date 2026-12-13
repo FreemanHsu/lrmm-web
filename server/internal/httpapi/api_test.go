@@ -293,3 +293,22 @@ func TestCartJSON(t *testing.T) {
 		}
 	}
 }
+
+func TestOfferJSON(t *testing.T) {
+	for _, row := range []struct {
+		offer string
+		ok    bool
+	}{
+		{`{"gp":2,"items":[{"id":"one","qty":2}],"pets":["pet"]}`, true},
+		{`{"gp":2,"gp":9,"items":[],"pets":[]}`, false},
+		{`{"gp":2,"items":[{"id":"one","qty":2,"qty":0}],"pets":[]}`, false},
+		{`{"gp":2,"items":[{"id":"one","qty":2,"bound":false}],"pets":[]}`, false},
+		{`{"gp":1,"items":[],"pets":[null]}`, false},
+		{`{"gp":1,"items":[],"pets":null}`, false},
+	} {
+		var r session.Request
+		if decode([]byte(`{"offer":`+row.offer+`}`), fields["/api/trade"], &r) != row.ok {
+			t.Fatal(row.offer)
+		}
+	}
+}

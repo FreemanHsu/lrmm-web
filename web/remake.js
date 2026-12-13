@@ -143,9 +143,9 @@ root.startRemake=function(){
   }
  });
  const world=new root.RemakeWorld(place,transport);
- const party=make('div');
- const social=new root.RemakeCommunity(community,transport,root.RemakeSocial,party);
- entry.replaceChildren(brand,party,login,notice,progress);
+ const party=make('div'),trade=make('div');
+ const social=new root.RemakeCommunity(community,transport,root.RemakeSocial,party,trade);
+ entry.replaceChildren(brand,party,trade,login,notice,progress);
  place.className='place';
  main.replaceChildren(entry,selection,creation,place,community);
  main.className='remake';

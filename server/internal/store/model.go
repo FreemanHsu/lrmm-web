@@ -97,6 +97,7 @@ func normalizeName(input string) (string, string, error) {
 }
 
 type Pet struct {
+	Bound bool   `json:"bound,omitempty"`
 	ID    string `json:"id"`
 	Kind  int    `json:"kind"`
 	Place string `json:"place"`
@@ -112,6 +113,8 @@ type Pet struct {
 }
 
 type Assets struct {
+	BoundGold int             `json:"bound_gold,omitempty"`
+	BoundBank int             `json:"bound_bank,omitempty"`
 	PetCursor int             `json:"pet_cursor,omitempty"`
 	Skills    map[string]int  `json:"skills"`
 	Quests    map[int]int     `json:"quests"`
@@ -129,10 +132,11 @@ type Assets struct {
 	Grants    map[string]bool `json:"grants"`
 }
 type Item struct {
-	ID   string `json:"id"`
-	Kind int    `json:"kind"`
-	Qty  int    `json:"qty"`
-	Slot int    `json:"slot"`
+	Bound bool   `json:"bound,omitempty"`
+	ID    string `json:"id"`
+	Kind  int    `json:"kind"`
+	Qty   int    `json:"qty"`
+	Slot  int    `json:"slot"`
 }
 type Drop struct {
 	ID        string `json:"id"`

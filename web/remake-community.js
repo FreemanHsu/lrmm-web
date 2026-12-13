@@ -3,7 +3,8 @@
 (function(root){
 'use strict';
 class RemakeCommunity {
- constructor(node,connection,create=root.RemakeSocial,partyNode){
+ constructor(node,connection,create=root.RemakeSocial,partyNode,tradeNode){
+  if(tradeNode)this.trade=root.RemakeTrade(tradeNode,body=>this.command(body,'trade'));
   this.connection=connection;
   if(partyNode)this.party=root.RemakeParty(partyNode,body=>this.command(body,'party'));
   this.panel=create(node,body=>this.command(body),before=>this.page(this.session,before));
@@ -16,7 +17,7 @@ class RemakeCommunity {
   if((this.session?.key??null)===key)return;
   clearTimeout(this.timer);
   this.session=null;
-  this.panel.show(null);this.party?.show(null);
+  this.panel.show(null);this.party?.show(null);this.trade?.show(null);
   if(!live)return;
   const {epoch,entry_generation}=state;
   this.session={key,fields:{epoch,entry_generation},name:state.world.player.name,revision:0};
@@ -35,11 +36,12 @@ class RemakeCommunity {
    const page=await this.page(session);
    session.scope=page.team_scope;
    this.panel.show(page);
+   this.trade?.show({...page,world:this.connection.state.world});
    this.party?.show({...page,maps:this.connection.state.world.maps});
   }catch(error){
    if(session!==this.session||version!==session.revision)return;
    if(error.status===401)return this.connection.offline('会话已失效，请重新登录。');
-   this.panel.show(null);this.party?.show(null);
+   this.panel.show(null);this.party?.show(null);this.trade?.show(null);
   }finally{
    if(session===this.session&&version===session.revision){
     this.timer=setTimeout(()=>this.refresh(session),1500);

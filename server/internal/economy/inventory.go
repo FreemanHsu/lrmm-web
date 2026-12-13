@@ -47,7 +47,7 @@ func bySlot(bag []store.Item, slot int) int {
 
 // insert is called only on a private working copy. Preserve the source ID
 // when transferring a whole stack unless all units merge into existing stacks.
-func insert(bag *[]store.Item, kind, qty int, id string) bool {
+func insert(bag *[]store.Item, kind, qty int, id string, bound bool) bool {
 	limit := StackLimit(kind)
 	if qty <= 0 || qty > capacity*limit {
 		return false
@@ -55,7 +55,7 @@ func insert(bag *[]store.Item, kind, qty int, id string) bool {
 	var used [capacity]bool
 	for i, v := range *bag {
 		used[v.Slot] = true
-		if v.Kind == kind && v.Qty < limit {
+		if v.Kind == kind && v.Bound == bound && v.Qty < limit {
 			n := min(qty, limit-v.Qty)
 			(*bag)[i].Qty += n
 			qty -= n
@@ -72,7 +72,7 @@ func insert(bag *[]store.Item, kind, qty int, id string) bool {
 			id = newID()
 		}
 		n := min(qty, limit)
-		*bag = append(*bag, store.Item{ID: id, Kind: kind, Qty: n, Slot: slot})
+		*bag = append(*bag, store.Item{ID: id, Kind: kind, Qty: n, Slot: slot, Bound: bound})
 		id = ""
 		qty -= n
 	}
@@ -80,8 +80,21 @@ func insert(bag *[]store.Item, kind, qty int, id string) bool {
 }
 
 func Add(b *store.Assets, kind, qty int) bool {
+	switch kind {
+	case 178, 179, 180, 354, 355, 356, 357, 4417, 4418:
+		return AddBound(b, kind, qty)
+	}
+	return add(b, kind, qty, false)
+}
+
+// AddBound gives quest and other non-transferable rewards a separate stack.
+func AddBound(b *store.Assets, kind, qty int) bool {
+	return add(b, kind, qty, true)
+}
+
+func add(b *store.Assets, kind, qty int, bound bool) bool {
 	next := slices.Clone(b.Bag)
-	if !insert(&next, kind, qty, "") {
+	if !insert(&next, kind, qty, "", bound) {
 		return false
 	}
 	b.Bag = next
@@ -123,12 +136,12 @@ func apply(a *maps.Atlas, ch *store.Change, cmd Command) string {
 			if c.Type < 0 || c.Type > 3 {
 				return "INVALID_TARGET"
 			}
-			if !insert(&b.Bag, 5911+c.Type, 1, "") || !insert(&b.Bag, 5905, 1, "") {
+			if !insert(&b.Bag, 5911+c.Type, 1, "", true) || !insert(&b.Bag, 5905, 1, "", true) {
 				return "FULL"
 			}
 			ch.Op.Result = "领取" + Name(5911+c.Type) + "与奇卡铠甲"
 		case "supplies":
-			if !insert(&b.Bag, 8344, 10, "") || !insert(&b.Bag, 8345, 10, "") || !insert(&b.Bag, 431, 1, "") {
+			if !insert(&b.Bag, 8344, 10, "", true) || !insert(&b.Bag, 8345, 10, "", true) || !insert(&b.Bag, 431, 1, "", true) {
 				return "FULL"
 			}
 			ch.Op.Result = "领取 HP、MP 药水各 10 瓶及回城卷轴 1 张"
@@ -148,7 +161,7 @@ func apply(a *maps.Atlas, ch *store.Change, cmd Command) string {
 		})
 		var sorted []store.Item
 		for _, v := range b.Bag {
-			if !insert(&sorted, v.Kind, v.Qty, v.ID) {
+			if !insert(&sorted, v.Kind, v.Qty, v.ID, v.Bound) {
 				return "FULL"
 			}
 		}
@@ -188,11 +201,14 @@ func rearrange(ch *store.Change, cmd Command) string {
 			return "INVALID_AMOUNT"
 		}
 		bag[i].Qty -= n
-		ch.Assets.Bag = append(bag, store.Item{ID: newID(), Kind: x.Kind, Qty: n, Slot: cmd.Slot})
+		ch.Assets.Bag = append(bag, store.Item{ID: newID(), Kind: x.Kind, Qty: n, Slot: cmd.Slot, Bound: x.Bound})
 		ch.Op.Result = "已拆分" + Name(x.Kind)
 	case "merge":
 		if j < 0 || x.Kind != bag[j].Kind || StackLimit(x.Kind) == 1 {
 			return "INVALID_SLOT"
+		}
+		if x.Bound != bag[j].Bound {
+			return "BOUND_MISMATCH"
 		}
 		room := StackLimit(x.Kind) - bag[j].Qty
 		if room == 0 {
@@ -227,7 +243,7 @@ func equip(ch *store.Change, cmd Command) string {
 			if x.ID != cmd.Target {
 				continue
 			}
-			if !insert(&b.Bag, x.Kind, 1, x.ID) {
+			if !insert(&b.Bag, x.Kind, 1, x.ID, x.Bound) {
 				return "FULL"
 			}
 			delete(b.Gear, part)
@@ -327,7 +343,7 @@ func TakeOne(b *store.Assets, kind int) (store.Item, bool) {
 
 // ReturnSingle returns unequipped gear with its original identity.
 func ReturnSingle(b *store.Assets, item store.Item) bool {
-	return item.ID != "" && item.Qty == 1 && StackLimit(item.Kind) == 1 && insert(&b.Bag, item.Kind, 1, item.ID)
+	return item.ID != "" && item.Qty == 1 && StackLimit(item.Kind) == 1 && insert(&b.Bag, item.Kind, 1, item.ID, item.Bound)
 }
 
 func RestoreAmount(kind int) int { return items[kind].restore }

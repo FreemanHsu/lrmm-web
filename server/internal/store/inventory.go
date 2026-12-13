@@ -78,10 +78,10 @@ func inventory(a Assets) map[string]locatedItem {
 
 // One row per changed instance, including both sides of a container move.
 // Sorting new IDs in SQL gives concurrent origin checks a stable lock order.
-func recordItems(ctx context.Context, tx pgx.Tx, id, version int64, old, a Assets) error {
+func recordItems(ctx context.Context, tx pgx.Tx, id, version int64, old, a Assets, incoming map[string]any) error {
 	type delta struct {
 		ID      string       `json:"id"`
-		Prior   *locatedItem `json:"prior"`
+		Prior   any          `json:"prior"`
 		Current *locatedItem `json:"current_state"`
 	}
 	var changes []delta
@@ -91,8 +91,8 @@ func recordItems(ctx context.Context, tx pgx.Tx, id, version int64, old, a Asset
 		delete(before, key)
 		switch {
 		case !ok:
-			changes = append(changes, delta{key, nil, &item})
-		case prior.Kind != item.Kind:
+			changes = append(changes, delta{key, incoming[key], &item})
+		case prior.Kind != item.Kind || prior.Bound && !item.Bound:
 			return rejection("INVALID_ASSETS")
 		case prior != item:
 			changes = append(changes, delta{key, &prior, &item})

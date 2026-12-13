@@ -1,4 +1,4 @@
-"""Read-only accounting for the local 18802 acceptance characters."""
+"""Read-only accounting for the isolated 18872 acceptance characters."""
 import json
 import os
 from pathlib import Path
@@ -36,6 +36,13 @@ def accounts(ids):
             FROM adventure_ledger e WHERE e.character_id=scope.id),'[]'),
         'rewards',COALESCE((SELECT json_agg(json_build_array(version,reward) ORDER BY version,reward)
             FROM reward_grants e WHERE e.character_id=scope.id),'[]'),
+        'opening',(SELECT to_jsonb(b)-'character_id' FROM binding_openings b WHERE b.character_id=scope.id),
+        'trades',COALESCE((SELECT json_agg(json_build_object(
+          'id',s.trade_id,'version',s.version,'gp',s.gp,'peer',p.character_id::text,'other',p.gp,
+          'peer_version',p.version,'moves',COALESCE((SELECT json_agg(to_jsonb(m) ORDER BY m.category,m.source_id)
+            FROM trade_moves m WHERE m.trade_id=s.trade_id),'[]')) ORDER BY s.version)
+          FROM trade_sides s JOIN trade_sides p USING(trade_id)
+          WHERE s.character_id=scope.id AND p.character_id<>scope.id),'[]'),
         'operations',COALESCE((SELECT json_agg(json_build_array(version,result) ORDER BY version)
             FROM receipts e WHERE e.character_id=scope.id AND e.kind='game'),'[]'),
         'grants',COALESCE((SELECT json_agg(reward ORDER BY reward) FROM reward_grants r
@@ -50,6 +57,39 @@ def accounts(ids):
     rows = {r['id']:r for r in map(json.loads,result.stdout.splitlines())}
     assert set(rows) == set(ids)
     return rows
+
+
+def opening_bound(v):
+    bound=dict(v,bound=True)
+    if v.get('gear',{}).get('id'):
+        bound['gear']=dict(v['gear'],bound=True)
+    return bound
+
+
+def ownership(events, identity, opening, seen, r):
+    current = {}
+    cut = opening['version'] if opening else -1
+    for e in events:
+        if cut>=0 and e['version']>cut:
+            current={k:opening_bound(v) for k,v in current.items()}
+            cut=-1
+        key=e[identity]
+        prior=e['prior']
+        if prior and 'transfer_from' in prior:
+            assert key not in current
+            side=next(s for s in r['trades'] if s['version']==e['version'])
+            assert prior['transfer_from']==side['peer'] and side['id']==prior['trade_id']
+            assert any(mv['source_id']==key==mv['destination_id'] and str(mv['recipient'])==r['id'] for mv in side['moves'])
+        else:
+            assert current.get(key)==prior
+            if prior is None:
+                assert key not in seen
+                seen.add(key)
+        if e['current_state'] is None:
+            del current[key]
+        else:
+            current[key]=e['current_state']
+    return current if cut<0 else {k:opening_bound(v) for k,v in current.items()}
 
 
 def check(rows):
@@ -82,30 +122,29 @@ def check(rows):
             bank += gp['bank_delta']
             assert (wallet,bank)==(gp['balance_after'],gp['bank_after'])
         assert (str(wallet),str(bank))==(r['wallet'],r['bank'])
-        inventory = {}
-        for e in r['items']:
-            key = e['item_id']
-            assert inventory.get(key)==e['prior']
-            if e['prior'] is None:
-                assert key not in seen
-                seen.add(key)
-            if e['current_state'] is None:
-                del inventory[key]
-            else:
-                inventory[key]=e['current_state']
+
+        opening=r.get('opening')
+        bound=opening['wallet'] if opening else 0
+        vault=int(opening['prior']['bank']) if opening else 0
+        for gp in r['gp']:
+            if opening and gp['version']<=opening['version']:
+                assert gp['bound_before'] is None
+                continue
+            assert (bound,vault)==(gp['bound_before'],gp['bound_bank_before'])
+            bound,vault=gp['bound_after'],gp['bound_bank_after']
+            assert 0<=bound<=gp['balance_after'] and 0<=vault<=gp['bank_after']
+        assert (bound,vault)==(state.get('bound_gold',0),state.get('bound_bank',0))
+        for side in r.get('trades',[]):
+            assert side['peer']!=r['id']
+            assert sum(g['delta'] for g in r['gp'] if g['version']==side['version'])==side['other']-side['gp']
+            if side['peer'] in rows:
+                opposite=next(t for t in rows[side['peer']]['trades'] if t['id']==side['id'])
+                assert opposite['gp']==side['other'] and opposite['version']==side['peer_version']
+                assert opposite['moves']==side['moves']
+        inventory=ownership(r['items'],'item_id',opening,seen,r)
         current = [dict(v,place=k) for k in ['bag','vault'] for v in state[k]]
         current.extend(dict(v,place=k) for k,v in state['gear'].items())
-        roster = {}
-        for e in r['pets']:
-            key = e['pet_id']
-            assert roster.get(key)==e['prior']
-            if e['prior'] is None:
-                assert key not in seen
-                seen.add(key)
-            if e['current_state'] is None:
-                del roster[key]
-            else:
-                roster[key]=e['current_state']
+        roster=ownership(r['pets'],'pet_id',opening,seen,r)
         assert len(roster)==len(state['pets']) and roster=={p['id']:p for p in state['pets']}
         locations={(p['place'],p['slot']) for p in state['pets']}
         assert len(locations)==len(roster)
@@ -144,6 +183,6 @@ def reconcile(summaries, path):
         for field in ('pity','mix_skill','skills','flags','quests'):
             if field in s:
                 assert r['state'][field]==s[field],field
-        assert r['state']['bag']==[{k:v for k,v in item.items() if k in ('id','kind','qty','slot')} for item in s['bag']]
+        assert r['state']['bag']==[{k:v for k,v in item.items() if k in ('id','kind','qty','slot','bound')} for item in s['bag']]
     path.write_text(json.dumps(rows,ensure_ascii=False,indent=2)+'\n')
     return rows

@@ -71,6 +71,7 @@ func (a *API) rotateCSRF(w http.ResponseWriter) string {
 }
 
 var fields = map[string][]string{
+	"/api/trade":                {"epoch", "entry_generation", "request_id", "action", "key", "target", "trade_version", "offer"},
 	"/api/party":                {"epoch", "entry_generation", "request_id", "action", "key", "target", "target_name", "mode", "party_version"},
 	"/api/social/view":          {"epoch", "entry_generation", "before"},
 	"/api/social":               {"epoch", "entry_generation", "request_id", "action", "target", "channel", "text", "scope"},
@@ -111,6 +112,9 @@ func decode(raw []byte, allowed []string, req *session.Request) bool {
 		if d.Decode(&v) != nil || string(v) == "null" {
 			return false
 		}
+		if k == "offer" && !validOffer(v, false) {
+			return false
+		}
 		if k == "lines" {
 			var lines []json.RawMessage
 			if json.Unmarshal(v, &lines) != nil || len(lines) < 1 || len(lines) > 80 {
@@ -124,6 +128,43 @@ func decode(raw []byte, allowed []string, req *session.Request) bool {
 		}
 	}
 	return json.Unmarshal(raw, req) == nil
+}
+
+// Only exact, unique field names enter a trade digest, including each item.
+func validOffer(raw json.RawMessage, item bool) bool {
+	d := json.NewDecoder(bytes.NewReader(raw))
+	if t, err := d.Token(); err != nil || t != json.Delim('{') {
+		return false
+	}
+	allowed := []string{"gp", "items", "pets"}
+	if item {
+		allowed = []string{"id", "qty"}
+	}
+	seen := map[string]bool{}
+	for d.More() {
+		token, err := d.Token()
+		key, ok := token.(string)
+		if err != nil || !ok || seen[key] || !slices.Contains(allowed, key) {
+			return false
+		}
+		seen[key] = true
+		var x json.RawMessage
+		if d.Decode(&x) != nil || string(x) == "null" {
+			return false
+		}
+		if key == "items" || key == "pets" {
+			var rows []json.RawMessage
+			if json.Unmarshal(x, &rows) != nil || len(rows) > 80 || key == "pets" && len(rows) > 20 {
+				return false
+			}
+			for _, r := range rows {
+				if string(r) == "null" || key == "items" && !validOffer(r, true) {
+					return false
+				}
+			}
+		}
+	}
+	return len(seen) == len(allowed)
 }
 
 // Validate line-level keys too. A repeated quantity must not be silently

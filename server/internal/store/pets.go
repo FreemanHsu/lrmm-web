@@ -60,7 +60,7 @@ func pickedCore(before, after []Pet, species int) bool {
 	return found
 }
 
-func recordPets(ctx context.Context, tx pgx.Tx, id, version int64, old, a Assets) error {
+func recordPets(ctx context.Context, tx pgx.Tx, id, version int64, old, a Assets, incoming map[string]any) error {
 	if old.MixSkill != a.MixSkill || !maps.Equal(old.Pity, a.Pity) {
 		if _, err := tx.Exec(ctx, `INSERT INTO pet_progress_ledger(character_id,version,pity_before,pity_after,mix_before,mix_after)
  VALUES ($1,$2,$3,$4,$5,$6)`, id, version, old.Pity, a.Pity, old.MixSkill, a.MixSkill); err != nil {
@@ -69,7 +69,7 @@ func recordPets(ctx context.Context, tx pgx.Tx, id, version int64, old, a Assets
 	}
 	type delta struct {
 		ID      string `json:"id"`
-		Prior   *Pet   `json:"prior"`
+		Prior   any    `json:"prior"`
 		Current *Pet   `json:"current_state"`
 	}
 	var changes []delta
@@ -82,8 +82,8 @@ func recordPets(ctx context.Context, tx pgx.Tx, id, version int64, old, a Assets
 		delete(before, pet.ID)
 		switch {
 		case !ok:
-			changes = append(changes, delta{pet.ID, nil, &pet})
-		case prior.Kind != pet.Kind:
+			changes = append(changes, delta{pet.ID, incoming[pet.ID], &pet})
+		case prior.Kind != pet.Kind || prior.Bound && !pet.Bound:
 			return rejection("INVALID_ASSETS")
 		case pet != prior:
 			changes = append(changes, delta{pet.ID, &prior, &pet})

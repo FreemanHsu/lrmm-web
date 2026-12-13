@@ -158,10 +158,10 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string]Assets
 			}
 		}
 	}
-	if err := recordItems(ctx, tx, id, op.Version, old, a); err != nil {
+	if err := recordItems(ctx, tx, id, op.Version, old, a, nil); err != nil {
 		return err
 	}
-	if err := recordPets(ctx, tx, id, op.Version, old, a); err != nil {
+	if err := recordPets(ctx, tx, id, op.Version, old, a, nil); err != nil {
 		return err
 	}
 	if err := journal(ctx, tx, id, zone, c, old, a); err != nil {
@@ -175,9 +175,12 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string]Assets
 	if err != nil || (bank != priorBank && int64(bank)-int64(priorBank) != previous-int64(gold)) {
 		return rejection("INVALID_ASSETS")
 	}
+	if !validBoundChange(old, a, previous, int64(gold), int64(priorBank), int64(bank)) {
+		return rejection("INVALID_ASSETS")
+	}
 	if int64(gold) != previous {
-		if _, err := tx.Exec(ctx, `INSERT INTO gp_ledger(character_id,version,reason,balance_before,balance_after,bank_before,bank_after)
- VALUES ($1,$2,$3,$4,$5,$6,$7)`, id, op.Version, c.Reason, previous, int64(gold), int64(priorBank), int64(bank)); err != nil {
+		if _, err := tx.Exec(ctx, `INSERT INTO gp_ledger(character_id,version,reason,balance_before,balance_after,bank_before,bank_after,bound_before,bound_after,bound_bank_before,bound_bank_after)
+ VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`, id, op.Version, c.Reason, previous, int64(gold), int64(priorBank), int64(bank), old.BoundGold, a.BoundGold, old.BoundBank, a.BoundBank); err != nil {
 			return err
 		}
 	}

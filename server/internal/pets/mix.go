@@ -25,6 +25,8 @@ type rosterEntry struct {
 }
 
 type preview struct {
+	Bound          bool `json:"bound"`
+	boundBalance   int
 	EffectiveLevel int    `json:"effective_level"`
 	Main           string `json:"main"`
 	Sub            string `json:"sub"`
@@ -43,7 +45,7 @@ type preview struct {
 var costs = map[[2]int]int{{2, 85}: 100, {197, 193}: 200}
 
 // Never infer the other direction or fall back to an ambiguous key.
-func inspect(main, sub store.Pet, near bool, skill int, gold string) preview {
+func inspect(main, sub store.Pet, near bool, skill int, gold string, boundGold int) preview {
 	key := [2]int{main.Kind, sub.Kind}
 	r, ok := recipes[key]
 	if !ok || main.ID == sub.ID {
@@ -56,7 +58,12 @@ func inspect(main, sub store.Pet, near bool, skill int, gold string) preview {
 		return v
 	}
 	v.Chance = 80 + min(skill, 10)
-	v.balance, ok = pay(gold, v.Cost)
+	// Price the exact same wallet copy for the preview, a failed roll,
+	// and the eventual successful mix. Failure consumes only the fee.
+	quote := store.Change{Hero: store.Character{Gold: gold}, Assets: store.Assets{BoundGold: boundGold}}
+	bound, code := economy.Spend(&quote, v.Cost)
+	v.Bound = main.Bound || sub.Bound || bound
+	v.balance, v.boundBalance = quote.Hero.Gold, quote.Assets.BoundGold
 	switch {
 	case !near:
 		v.code, v.Reason = "TOO_FAR", "请前往 057 出生点附近"
@@ -68,8 +75,8 @@ func inspect(main, sub store.Pet, near bool, skill int, gold string) preview {
 		v.code, v.Reason = "PET_EQUIPPED", "请先卸下宠物装备"
 	case main.Level < species[main.Kind].level || sub.Level < species[sub.Kind].level:
 		v.code, v.Reason = "LEVEL_LOW", "素材低于初始等级"
-	case !ok:
-		v.code, v.Reason = "INSUFFICIENT_GOLD", "随身金币不足"
+	case code != "":
+		v.code, v.Reason = code, "随身金币不足"
 	default:
 		v.Allowed = true
 	}
@@ -100,7 +107,7 @@ func View(atlas *maps.Atlas, c store.Character, a store.Assets) map[string]any {
 			if sub.Place != "pocket" {
 				continue
 			}
-			if v := inspect(main, sub, near, a.MixSkill, c.Gold); v.Kind != 0 {
+			if v := inspect(main, sub, near, a.MixSkill, c.Gold, a.BoundGold); v.Kind != 0 {
 				v.EffectiveLevel = growth.EffectiveLevel(c.Level, v.Level)
 				previews = append(previews, v)
 			}
@@ -116,19 +123,20 @@ func mix(ch *store.Change, i int, cmd Command, near bool, roll func(int) int) st
 		return "INVALID_TARGET"
 	}
 	main, sub := a.Pets[i], a.Pets[j]
-	v := inspect(main, sub, near, a.MixSkill, ch.Hero.Gold)
+	v := inspect(main, sub, near, a.MixSkill, ch.Hero.Gold, a.BoundGold)
 	if !v.Allowed {
 		return v.code
 	}
 	if !cmd.Confirm {
 		return "CONFIRM_MIX"
 	}
-	ch.Hero.Gold = v.balance
+	ch.Hero.Gold, a.BoundGold = v.balance, v.boundBalance
 	if roll(100) >= v.Chance {
 		ch.Op.Result = fmt.Sprintf("合成失败，保留两只素材，-%d GP，技巧 %d", v.Cost, a.MixSkill)
 		return ""
 	}
 	a.Pets[i] = create(v.Kind, main.Slot, v.Level, v.Bonus)
+	a.Pets[i].Bound = v.Bound
 	a.Pets = slices.Delete(a.Pets, j, j+1)
 	a.MixSkill = min(10, a.MixSkill+1)
 	ch.Op.Result = fmt.Sprintf("合成成功，获得 Lv%d %s，力量 +%d，-%d GP，技巧 %d", v.Level, Name(v.Kind), v.Bonus, v.Cost, a.MixSkill)

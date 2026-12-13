@@ -44,6 +44,9 @@ func response(op store.Operation, replayed bool) Result {
 }
 
 func (s *Service) Action(ctx context.Context, token, path string, r Request) Result {
+	if path == "/api/trade" {
+		return s.tradeCommand(ctx, token, r)
+	}
 	if path == "/api/move" {
 		return s.move(token, r)
 	}
