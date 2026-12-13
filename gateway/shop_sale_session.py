@@ -14,14 +14,13 @@ from owner_pet_session import _rows
 from pet_summon_session import SAFE_INTEGER, strict_equal
 from pet_revive_scroll import _inventory
 from shop_purchase_session import ShopPurchaseSession
+from shop_sale_price import PRICES
 from shop_sale import SaleIntent, sale_offer, sale_offer_request
 from shop_session import POLICY
 from shop_towns import SELLERS
 
 SEND_TIMEOUT = REPLY_TIMEOUT = 3
 REQUIRED = frozenset((0x66, 0x68, 0x4a, 0x46, 0x44, 0xce))
-PRICES = {item: 550 if item < 5908 else 825 for item in range(5904, 5911)}
-PRICES[5917] = 2750  # T1797 separately observed ordinary silver-bell gloves.
 PROFILE_FIELDS = {'item', 'base_price', 'max_count', 'duration', 'duration_type',
                   'restrict_type', 'price_profile'}
 

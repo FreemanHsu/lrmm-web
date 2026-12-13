@@ -54,8 +54,9 @@ test('normal source, exact quote preview, cancel zero POST and one confirmed req
  x.event(receipt(r.body,'confirmed'));r.resolve({status:'pending'});await p;assert.equal(x.ui.busy,false);assert.equal(x.refreshes,0);assert.deepEqual(copy(x.ui.world),before);assert.doesNotMatch(x.node('status').textContent,/请核对物品|已关闭选择/);assert.match(x.node('status').textContent,/服务器已确认出售/);
 });
 test('prices are displayed and echoed only from offers; all supported item ids/slots work',async()=>{
- for(let id=5904;id<=5910;id++){
-  const s=state();s.world.inventory.pocket={79:item(79,id)};s.shop_sale_session.offer.quotes=[quote(id,123)];const x=setup(s);x.choose(79);assert.match(x.node('preview').textContent,/收入 123 GP/);
+ const supported=[5904,5905,5906,5907,5908,5909,5910,5917,5926,5927,5928,5929,5930,5931,5932,5933,5934,5935,5936];
+ for(const id of supported){
+  const s=state();s.world.inventory.pocket={79:item(79,id)};s.shop_sale_session.offer.quotes=supported.map(i=>quote(i,123));const x=setup(s);x.choose(79);assert.match(x.node('preview').textContent,/收入 123 GP/);
   const p=x.ui.confirm(),r=x.calls[0];assert.equal(r.body.expected_quote.revenue,123);assert.equal(r.body.item_slot,79);r.reject(Object.assign(Error('pre-submit'),{serverRejected:true}));await p;
  }
 });

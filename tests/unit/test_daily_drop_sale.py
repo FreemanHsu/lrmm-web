@@ -28,6 +28,25 @@ class DailyDropSaleTests(unittest.TestCase):
         for item in (357,5911,5916,5918,True,'5917',5917.0):
             self.assertIsNone(shop_sale_price.profile(item))
 
+    def test_petal_deployment_and_dual_evidence(self):
+        raw=(Path(__file__).resolve().parents[2]/'docs/evidence/t1802-world/sale-proof.json').read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),shop_sale_price.PETAL_EVIDENCE_SHA256)
+        report=json.loads(raw)
+        self.assertEqual(report['count'],[3782,11])
+        self.assertEqual(len(report['rows']),11)
+        for item,data in enumerate(report['rows'],5926):
+            price=3000 if item<5930 else 4500 if item<5933 else 5500
+            self.assertEqual(data,[3781,item,1,price,0,0,0,2,0,0])
+            self.assertEqual(shop_sale_price.profile(item)['price_profile'],shop_sale_price.PETAL_PROFILE)
+            inv=inventory(item=item)
+            with self.assertRaises(ValueError):intent(inventory=inv,base_price=price+1)
+            op=intent(inventory=inv,base_price=price)
+            self.assertIsNone(remove(op,inv))
+            gold=1000+price//2
+            self.assertEqual(observe(op,be(gold),sold(inv),gold_after=gold,sequence=12),'confirmed')
+        for item in (5925,5937,5936.0,'5936'):
+            self.assertIsNone(shop_sale_price.profile(item))
+
     def test_current_ratio_and_exact_dual_evidence(self):
         inv=inventory(item=5917)
         for ratio in (1,49,50,100,255):
@@ -71,7 +90,7 @@ class DailyDropSaleSessionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_production_quote_dual_packets_and_request_dedup(self):
         offer=await self.opened()
-        self.assertEqual(len(offer['quotes']),8)
+        self.assertEqual(len(offer['quotes']),19)
         self.assertEqual(self.obj['expected_quote']['revenue'],1375)
         self.assertEqual((await self.b.sell_shop_item(self.obj))['status'],'pending')
         await self.b.on_packet(delta(3),104)

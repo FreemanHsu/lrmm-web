@@ -16,7 +16,7 @@ const quoteKeys=['item','quantity','base_price','sell_ratio','revenue'];
 const operationKeys=['kind','request_id','epoch','item_slot','item','quantity','item_count_before','offer','base_price','revenue','gold_before','npc_key','npc_resource','service_request_id','service_revision'];
 const labels={pending:'出售已提交，等待服务器背包与金币完整确认；发送后不能撤销。',confirmed:'服务器已确认出售，背包与金币已同步。',conflict:'出售结果冲突，请同步当前连接核对；不会自动重发。',unconfirmed:'出售结果未确认，请同步当前连接核对；不会自动重发。'};
 const emptyFlow=()=>({pending:null,offer:null,uncertain:false});
-const supportedItem=id=>integer(id,5917)&&(id===5917||id>=5904&&id<=5910);
+const supportedItem=id=>integer(id,5936)&&(id===5917||id>=5904&&id<=5910||id>=5926);
 function validQuote(q){return exact(q,quoteKeys)&&supportedItem(q.item)&&q.quantity===1&&integer(q.base_price,4294967295)&&q.base_price>0&&integer(q.sell_ratio,255)&&integer(q.revenue,4200000000)&&q.revenue>0}
 function validFlow(f,seller){
  if(!object(f)||typeof f.uncertain!=='boolean'||f.pending&&f.offer)return false;
@@ -24,7 +24,7 @@ function validFlow(f,seller){
   if(r===null)continue;
   if(!object(r)||!requestId(r.request_id)||!integer(r.npc,63)||!seller(r.resource))return false;
   if(type==='pending'){if(r.status!=='pending'||typeof r.closed!=='boolean')return false}
-  else if(!integer(r.revision)||r.revision<1||r.mode!==1||!integer(r.sell_type,255)||!integer(r.sell_ratio,255)||!Array.isArray(r.quotes)||r.quotes.length>8||!r.quotes.every(q=>validQuote(q)&&q.sell_ratio===r.sell_ratio)||new Set(r.quotes.map(q=>q.item)).size!==r.quotes.length)return false;
+  else if(!integer(r.revision)||r.revision<1||r.mode!==1||!integer(r.sell_type,255)||!integer(r.sell_ratio,255)||!Array.isArray(r.quotes)||r.quotes.length>19||!r.quotes.every(q=>validQuote(q)&&q.sell_ratio===r.sell_ratio)||new Set(r.quotes.map(q=>q.item)).size!==r.quotes.length)return false;
  }
  return true;
 }
