@@ -17,7 +17,7 @@ ART = ROOT / 'var/s1/browser'
 HEADS = [8569, 10719, 5624, 605]
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 SALT = secrets.token_hex(3)
-NAMES = [name + SALT for name in ['晨星', '夏树', '秋月', '冬雪']]
+NAMES = [name + SALT for name in ['晨星', '夏树', '秋月', '冬雪', '清茶', '小满', '远山']]
 errors = []
 paths = Counter()
 creations = {}
@@ -84,7 +84,7 @@ def create(page, index):
     buttons.first.wait_for()
     assert buttons.count() == 4
     page.wait_for_function("Array.from(document.querySelectorAll('.templates img')).every(i=>i.naturalWidth>0)")
-    page.locator(f'button[data-template="{index}"]').click()
+    page.locator(f'button[data-template="{index%4}"]').click()
     page.get_by_placeholder('输入角色名称').fill(NAMES[index])
     if index == 0:
         shot(page, '02-templates')

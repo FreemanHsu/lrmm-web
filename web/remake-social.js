@@ -201,7 +201,7 @@ global.RemakeSocial=function(root,send,older){
   try{
    const page=await older(before);
    if(paging!==token)return;
-   if(page?.self!==view.self||!!page.team!==!!view.team||!!page.guild!==!!view.guild)throw Error('聊天权限已变化，请重试。');
+   if(page?.self!==view.self||page.team_scope!==view.team_scope||!!page.team!==!!view.team||!!page.guild!==!!view.guild)throw Error('聊天权限已变化，请重试。');
    const prefix=messages(page,before);
    rows=prefix.concat(rows);more=!!page.more&&!!prefix.length;paintMessages(true);
   }catch(error){
@@ -213,6 +213,10 @@ global.RemakeSocial=function(root,send,older){
  function show(next){
   if(dead)return;
   if(!next?.self||view&&view.self!==next.self)reset();
+  if(view&&view.team_scope!==next?.team_scope){
+   paging=null;head='';
+   if(channel.value==='team')text.value='';
+  }
   if(!next?.self)return;
   view=next;root.hidden=false;
   // Never carry a restricted draft into a public channel on permission loss.

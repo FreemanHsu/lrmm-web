@@ -4,24 +4,39 @@ import (
 	"fmt"
 	"slices"
 
+	"lrmm/internal/combat"
 	"lrmm/internal/economy"
+	"lrmm/internal/growth"
 	"lrmm/internal/maps"
 	"lrmm/internal/store"
 )
 
 type recipe struct{ result, mainGrade, subGrade int }
+
+// Keep the durable fields at the root of each private roster entry.
+type rosterEntry struct {
+	store.Pet
+	EffectiveLevel int `json:"effective_level"`
+	EffectiveHP    int `json:"effective_hp"`
+	EffectiveMP    int `json:"effective_mp"`
+	EffectiveMaxHP int `json:"effective_max_hp"`
+	EffectiveMaxMP int `json:"effective_max_mp"`
+	NextXP         int `json:"next_xp"`
+}
+
 type preview struct {
-	Main    string `json:"main"`
-	Sub     string `json:"sub"`
-	Kind    int    `json:"kind"`
-	Allowed bool   `json:"allowed"`
-	Reason  string `json:"reason"`
-	Cost    int    `json:"cost"`
-	Chance  int    `json:"chance"`
-	Level   int    `json:"level"`
-	Bonus   int    `json:"bonus"`
-	code    string
-	balance string
+	EffectiveLevel int    `json:"effective_level"`
+	Main           string `json:"main"`
+	Sub            string `json:"sub"`
+	Kind           int    `json:"kind"`
+	Allowed        bool   `json:"allowed"`
+	Reason         string `json:"reason"`
+	Cost           int    `json:"cost"`
+	Chance         int    `json:"chance"`
+	Level          int    `json:"level"`
+	Bonus          int    `json:"bonus"`
+	code           string
+	balance        string
 }
 
 // Only reviewed zero-grade directions have a price in this version.
@@ -63,8 +78,11 @@ func inspect(main, sub store.Pet, near bool, skill int, gold string) preview {
 
 func View(atlas *maps.Atlas, c store.Character, a store.Assets) map[string]any {
 	near := economy.NearHome(atlas, c)
-	if a.Pets == nil {
-		a.Pets = []store.Pet{}
+	list := make([]rosterEntry, len(a.Pets))
+	for i, p := range a.Pets {
+		e := Effective(p, c.Level)
+		list[i] = rosterEntry{Pet: p, EffectiveLevel: e.Level, EffectiveHP: e.HP, EffectiveMP: e.MP,
+			EffectiveMaxHP: e.MaxHP, EffectiveMaxMP: e.MaxMP, NextXP: growth.PetNextXP(p.Level, combat.NextXP)}
 	}
 	if a.Pity == nil {
 		a.Pity = map[int]int{}
@@ -83,11 +101,12 @@ func View(atlas *maps.Atlas, c store.Character, a store.Assets) map[string]any {
 				continue
 			}
 			if v := inspect(main, sub, near, a.MixSkill, c.Gold); v.Kind != 0 {
+				v.EffectiveLevel = growth.EffectiveLevel(c.Level, v.Level)
 				previews = append(previews, v)
 			}
 		}
 	}
-	return map[string]any{"version": RulesVersion, "list": a.Pets, "names": names, "pity": a.Pity, "mix_skill": a.MixSkill, "granted": a.Grants["pet"], "near": near, "revive_cost": reviveCost, "previews": previews}
+	return map[string]any{"version": RulesVersion, "list": list, "names": names, "pity": a.Pity, "mix_skill": a.MixSkill, "granted": a.Grants["pet"], "near": near, "revive_cost": reviveCost, "previews": previews}
 }
 
 func mix(ch *store.Change, i int, cmd Command, near bool, roll func(int) int) string {

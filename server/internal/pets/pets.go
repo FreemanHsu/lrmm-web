@@ -1,4 +1,4 @@
-// Package pets applies the local pets-v1 companion rules to an owner's assets.
+// Package pets applies the local pets-v2 companion rules to an owner's assets.
 package pets
 
 import (
@@ -9,7 +9,9 @@ import (
 	"slices"
 	"strconv"
 
+	"lrmm/internal/combat"
 	"lrmm/internal/economy"
+	"lrmm/internal/growth"
 	"lrmm/internal/maps"
 	"lrmm/internal/store"
 )
@@ -17,10 +19,9 @@ import (
 //go:generate python3 -B publish.py --write
 
 const (
-	RulesVersion = "pets-v1"
+	RulesVersion = "pets-v2"
 	reviveCost   = 30
 	pocketSize   = 20
-	levelCap     = 200
 )
 
 type definition struct {
@@ -68,10 +69,23 @@ func Roll(a *store.Assets, kind int, roll func(int) int) bool {
 	return false
 }
 
+func maxHP(level int) int { return 44 + 6*level }
+func maxMP(level int) int { return 18 + 2*level }
+
+// Effective projects a copy. Never save this copy as the owner's durable pet.
+func Effective(p store.Pet, owner int) store.Pet {
+	p.Level = growth.EffectiveLevel(owner, p.Level)
+	hp, mp := min(p.MaxHP, maxHP(p.Level)), min(p.MaxMP, maxMP(p.Level))
+	p.HP = growth.Project(p.HP, p.MaxHP, hp)
+	p.MP = growth.Project(p.MP, p.MaxMP, mp)
+	p.MaxHP, p.MaxMP = hp, mp
+	return p
+}
+
 func create(kind, slot, level, bonus int) store.Pet {
 	var id [16]byte
 	rand.Read(id[:])
-	p := store.Pet{ID: hex.EncodeToString(id[:]), Kind: kind, Place: "pocket", Slot: slot, Level: level, Bonus: bonus, MaxHP: 44 + level*6, MaxMP: 18 + level*2}
+	p := store.Pet{ID: hex.EncodeToString(id[:]), Kind: kind, Place: "pocket", Slot: slot, Level: level, Bonus: bonus, MaxHP: maxHP(level), MaxMP: maxMP(level)}
 	p.HP, p.MP = p.MaxHP, p.MaxMP
 	return p
 }
@@ -101,22 +115,17 @@ func Pickup(a *store.Assets, kind int) bool {
 
 // Gain preserves missing HP and MP, even across multiple level gains.
 func Gain(p *store.Pet, xp int) {
-	if p.Place != "team" || p.HP <= 0 || xp <= 0 || p.Level >= levelCap {
+	if p.Place != "team" || p.HP <= 0 {
 		return
 	}
-	for p.Level < levelCap {
-		needed := p.Level*10 - p.XP
-		if xp < needed {
-			p.XP += xp
-			return
-		}
-		xp -= needed
-		p.XP = 0
-		p.Level++
-		p.MaxHP += 6
-		p.HP += 6
-		p.MaxMP += 2
-		p.MP += 2
+	old := p.Level
+	p.Level, p.XP = growth.Advance(old, p.XP, xp, combat.NextXP)
+	if p.Level != old {
+		hp, mp := maxHP(p.Level)-maxHP(old), maxMP(p.Level)-maxMP(old)
+		p.MaxHP += hp
+		p.HP += hp
+		p.MaxMP += mp
+		p.MP += mp
 	}
 }
 
@@ -202,18 +211,21 @@ func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 		if p.HP == 0 {
 			return "PET_DEAD"
 		}
-		kind, value, limit, label := 8344, &p.HP, p.MaxHP, "HP"
+		e := Effective(*p, ch.Hero.Level)
+		kind, value, limit, label := 8344, e.HP, e.MaxHP, "HP"
+		stored, maximum := &p.HP, p.MaxHP
 		if cmd.Action == "pet_mp" {
-			kind, value, limit, label = 8345, &p.MP, p.MaxMP, "MP"
+			kind, value, limit, label = 8345, e.MP, e.MaxMP, "MP"
+			stored, maximum = &p.MP, p.MaxMP
 		}
-		if *value >= limit {
+		if value >= limit {
 			return "ALREADY_FULL"
 		}
 		if _, ok := economy.TakeOne(a, kind); !ok {
 			return "NO_ITEM"
 		}
-		n := min(economy.RestoreAmount(kind), limit-*value)
-		*value += n
+		n := min(economy.RestoreAmount(kind), limit-value)
+		*stored = growth.Restore(*stored, maximum, limit, value+n)
 		ch.Op.Result = fmt.Sprintf("%s恢复 %d %s", name, n, label)
 	case "pet_equip":
 		if p.Gear.ID != "" {

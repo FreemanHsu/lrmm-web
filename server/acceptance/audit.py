@@ -128,7 +128,20 @@ def reconcile(summaries, path):
             assert r[field]==s['hero'][field],field
         for field in ('version','gear','bank','vault','grants','points','auto'):
             assert r['state'][field]==s[field],field
-        for field in ('pets','pity','mix_skill','skills','flags','quests'):
+        if 'pets' in s:
+            derived={'effective_level','effective_hp','effective_mp','effective_max_hp','effective_max_mp','next_xp'}
+            persisted=[]
+            for pet in s['pets']:
+                if 'effective_level' in pet:
+                    level=min(200,s['hero']['level']+2,pet['level'])
+                    assert level==pet['effective_level']
+                    for key,limit in [('hp',44+6*level),('mp',18+2*level)]:
+                        actual=pet['max_'+key]
+                        assert min(actual,limit)==pet['effective_max_'+key]
+                        assert pet['effective_'+key]==(pet[key]*min(actual,limit)+actual-1)//actual
+                persisted.append({k:v for k,v in pet.items() if k not in derived})
+            assert r['state']['pets']==persisted
+        for field in ('pity','mix_skill','skills','flags','quests'):
             if field in s:
                 assert r['state'][field]==s[field],field
         assert r['state']['bag']==[{k:v for k,v in item.items() if k in ('id','kind','qty','slot')} for item in s['bag']]

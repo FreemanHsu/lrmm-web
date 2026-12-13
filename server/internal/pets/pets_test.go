@@ -161,6 +161,7 @@ func TestSwapRevive(t *testing.T) {
 
 func TestCareAndEquipment(t *testing.T) {
 	f := setup(t)
+	f.Hero.Level = 11 // Unrestricted potions restore their nominal values.
 	a := &f.Assets
 	a.Pets = []store.Pet{create(197, 0, 11, 0)}
 	id := a.Pets[0].ID
@@ -278,5 +279,75 @@ func TestSecondRoute(t *testing.T) {
 	upgraded := inspect(create(2, 0, 14, 4), create(85, 1, 11, 1), true, 10, "100")
 	if !upgraded.Allowed || upgraded.Level != 12 || upgraded.Bonus != 3 || upgraded.Chance != 90 {
 		t.Fatal(upgraded)
+	}
+}
+
+func TestLegacyRosterAndProjectedCare(t *testing.T) {
+	f := setup(t)
+	f.Hero.Level = 20
+	p := create(2, 0, 115, 4)
+	p.HP, p.MP, p.XP = 367, 124, 1033
+	f.Assets.Pets = []store.Pet{p}
+	data := View(f.Atlas, f.Hero, f.Assets)
+	row := data["list"].([]rosterEntry)[0]
+	if row.Pet != p || row.EffectiveLevel != 22 || row.EffectiveHP != 88 || row.EffectiveMaxHP != 176 || row.EffectiveMP != 31 || row.EffectiveMaxMP != 62 || row.NextXP <= 1150 {
+		t.Fatal(row)
+	}
+	raw, err := json.Marshal(row)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var wire map[string]any
+	if err = json.Unmarshal(raw, &wire); err != nil || wire["level"] != float64(115) || wire["effective_level"] != float64(22) || wire["xp"] != float64(1033) || wire["next_xp"] != float64(row.NextXP) {
+		t.Fatalf("%s %v", raw, err)
+	}
+	if Effective(p, 21).Level != 23 || Effective(p, 1).Level != 3 || Effective(p, 115) != p || f.Assets.Pets[0] != p {
+		t.Fatal("projection changed stored pet")
+	}
+	economy.Add(&f.Assets, 8344, 2)
+	economy.Add(&f.Assets, 8345, 1)
+	f.check(Command{Action: "pet_hp", Target: p.ID}, "")
+	f.check(Command{Action: "pet_mp", Target: p.ID}, "")
+	got := f.Assets.Pets[0]
+	e := Effective(got, 20)
+	if e.HP != 148 || e.MP != 61 || got.HP != 148*734/176 || got.MP != 61*248/62 || got.Level != 115 || got.XP != 1033 {
+		t.Fatal(got, e)
+	}
+	f.Assets.Pets[0].HP = p.MaxHP - 1
+	f.check(Command{Action: "pet_hp", Target: p.ID}, "ALREADY_FULL")
+	if f.Assets.Pets[0].HP != 733 || f.Assets.Bag[0].Qty != 1 {
+		t.Fatal("rounded full HP changed durable wound or consumed potion")
+	}
+	f.Hero.Level = 115
+	f.check(Command{Action: "pet_hp", Target: p.ID}, "")
+	if f.Assets.Pets[0].HP != 734 {
+		t.Fatal("owner increase did not unlock healing")
+	}
+}
+
+func TestNewThresholdAndActualInheritance(t *testing.T) {
+	p := create(2, 0, 10, 0)
+	p.Place = "team"
+	p.XP = 99
+	Gain(&p, 72)
+	if p.Level != 10 || p.XP != 171 {
+		t.Fatal(p)
+	}
+	Gain(&p, 1)
+	if p.Level != 11 || p.XP != 0 || p.HP != 110 || p.MP != 40 {
+		t.Fatal(p)
+	}
+
+	f := setup(t)
+	main, sub := create(2, 0, 115, 0), create(85, 1, 4, 0)
+	f.Assets.Pets = []store.Pet{main, sub}
+	r := View(f.Atlas, f.Hero, f.Assets)["previews"].([]preview)[0]
+	if !r.Allowed || r.Level != 59 || r.EffectiveLevel != 3 {
+		t.Fatal(r)
+	}
+	f.check(Command{Action: "pet_mix", Target: main.ID, Other: sub.ID, Confirm: true}, "", 0)
+	out := f.Assets.Pets[0]
+	if out.Level != 59 || out.XP != 0 || Effective(out, 1).Level != 3 || Effective(out, 57) != out {
+		t.Fatal(out)
 	}
 }

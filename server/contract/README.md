@@ -82,3 +82,11 @@ world.game.quests 含 states、flags 及定义与进度合并的 rows。quest_st
 POST /api/social 携带同样的代次和 request_id、action。request、accept、reject、cancel、remove、block、unblock 的 target 为完整角色名。deny、allow 切换陌生私聊。clear 只提高本人全部频道的清除水位。send 指定 channel 和 text，private 另需 target。nearby 由服务端冻结当时视野，world 为全服，team、guild 需组织授权，announcement 仅限管理事务。每条 1–200 个 Unicode 字符，禁止控制字符。每角色每十秒成功发送至多 5 条，其他写入至多 20 次。操作摘要按角色与请求号去重，改文重放返回 409。重试不扩展原收件集合。
 
 世界、附近和公告保留一天，私聊、队伍和公会保留 30 天，到期即不可读，发送时分批清理。首轮研发值优先兼顾离线留言和短期隐私。黑名单同时删除好友或申请，屏蔽对方历史，解除后恢复未过期且未清除的记录。浏览器每 1.5 秒获取本人授权页，发送后立即刷新。断流、切图或换号清除显示，废弃先前请求。聊天正文不写入世界快照、SSE、浏览器存储或操作回执。
+
+## S7-B · party v1 和 pets-v2
+
+POST /api/party 使用 epoch、entry_generation、request_id、action。create 自动成为队长。invite、leave、remove、transfer、mode 带 key（当前队伍号）及 party_version。邀请传 target 角色 ID 或 target_name 完整角色名，双方未屏蔽且同图或为好友，限已在线目标。移除、转交用 target。装备分配 mode 取 round 或 random。accept、reject、cancel 用 key 指定邀请号，60 秒过期。同一登录重复提交同号同体返回原确认。临时队伍和操作号只存在于当前进程，服务重启后解散，旧会话失效。
+
+社交个人页增加 party。最多六席，断开最后一个订阅立即撤销在线资格，保留席位 120 秒。仅队员可见当前成员的地图、坐标和状态，离线时只保留名称、身份和期限。保留期届满或队长退出后按入队顺序优先交给在线成员，最后一人退出时解散。队长、模式、成员与在线变更推进队伍版本。每次加入生成新的内部成员期，队伍消息须带当前 team_scope 摘要，浏览器仅凭摘要不能加入或读取频道。本人离队后立即失去整个旧成员期的查询权限。
+
+宠物私有列表保留原等级、经验和生命法力，另有 effective_level、effective_hp、effective_mp、effective_max_hp、effective_max_mp 和 next_xp。战斗和旁观用有效属性，战斗修改按比例换回存档。合成继承取实际等级，见[校准](../acceptance/s7b/growth.md)。

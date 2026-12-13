@@ -17,6 +17,7 @@ import (
 
 	"lrmm/internal/combat"
 	"lrmm/internal/economy"
+	"lrmm/internal/growth"
 	"lrmm/internal/maps"
 	"lrmm/internal/pets"
 	"lrmm/internal/quests"
@@ -260,7 +261,7 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 		}
 	case "cast":
 		cast = s.arena.Clone()
-		if code := cast.Cast(&ch, l.combatant(), r.Key, r.Target, r.Other); code != "" {
+		if code := l.castSpell(cast, &ch, r); code != "" {
 			return failure(409, code)
 		}
 		if solo != "" {
@@ -488,20 +489,19 @@ func (s *Service) battle(active []*lease, now int64) {
 			ch.Hero.Stats.HP, ch.Hero.Stats.MP = o.HP, o.MP
 			for i, p := range ch.Assets.Pets {
 				if hp, ok := o.PetHP[p.ID]; ok {
-					ch.Assets.Pets[i].HP = hp
+					ch.Assets.Pets[i].HP = growth.Restore(p.HP, p.MaxHP, pets.Effective(p, c.Level).MaxHP, hp)
 				}
 			}
 			if o.Kill != "" {
-				for i, p := range ch.Assets.Pets {
-					if p.Place == "team" && p.HP > 0 && (l.solo == "" || l.solo == p.ID) {
-						pets.Gain(&ch.Assets.Pets[i], o.XP)
-					}
+				heroXP := splitKillXP(&ch.Assets, l.solo, o.XP, int(l.assets.Version))
+				if heroXP != o.XP {
+					ch.Op.Result = strings.Replace(ch.Op.Result, fmt.Sprintf("获得 %d 经验", o.XP), fmt.Sprintf("获得 %d 经验，宠物合计 %d", heroXP, o.XP-heroXP), 1)
 				}
 				if pets.Roll(&ch.Assets, o.Kind, s.roll) {
 					o.Items = append(o.Items, coreBase+o.Kind)
 				}
 				ch.Kill = o.Kill
-				ch.Assets.Points += combat.Gain(&ch.Hero, o.XP)
+				ch.Assets.Points += combat.Gain(&ch.Hero, heroXP)
 				if !cash(&ch.Hero, o.Gold) {
 					ch.Op.Result = "金币已达上限，本次仅获经验和掉落"
 				}

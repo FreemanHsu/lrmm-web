@@ -5,6 +5,7 @@ import (
 
 	"lrmm/internal/combat"
 	"lrmm/internal/economy"
+	"lrmm/internal/growth"
 	"lrmm/internal/maps"
 	"lrmm/internal/pets"
 	"lrmm/internal/store"
@@ -48,7 +49,7 @@ func (l *lease) crew() []combat.Companion {
 		if m != nil {
 			cell = m.Pos.Cell
 		}
-		team = append(team, combat.Companion{Pet: v, Cell: cell, Race: pets.Race(v.Kind), GearPower: pets.GearBonus(v)})
+		team = append(team, combat.Companion{Pet: pets.Effective(v, l.actor.Level), Cell: cell, Race: pets.Race(v.Kind), GearPower: pets.GearBonus(v)})
 	}
 	slices.SortFunc(team, func(a, b combat.Companion) int { return a.Slot - b.Slot })
 	return team
@@ -177,4 +178,38 @@ func (l *lease) petCommand(ch *store.Change, r Request) string {
 		slot = *r.Slot
 	}
 	return pets.Apply(l.service.atlas, ch, pets.Command{Action: r.Action, Target: r.Target, Other: r.Other, Slot: slot, Confirm: r.Confirm}, l.service.roll)
+}
+
+// Cast against effective mana without ever replacing the persistent pet.
+func (l *lease) castSpell(a *combat.Arena, ch *store.Change, r Request) string {
+	if r.Other == "" {
+		return a.Cast(ch, l.combatant(), r.Key, r.Target, r.Other)
+	}
+	for i, p := range ch.Assets.Pets {
+		if p.ID != r.Other {
+			continue
+		}
+		visible := pets.Effective(p, l.actor.Level)
+		ch.Assets.Pets[i] = visible
+		code := a.Cast(ch, l.combatant(), r.Key, r.Target, r.Other)
+		p.MP = growth.Restore(p.MP, p.MaxMP, visible.MaxMP, ch.Assets.Pets[i].MP)
+		ch.Assets.Pets[i] = p
+		return code
+	}
+	return "INVALID_PET"
+}
+
+func splitKillXP(a *store.Assets, solo string, xp, cursor int) int {
+	var eligible []*store.Pet
+	for i, p := range a.Pets {
+		if p.Place == "team" && p.HP > 0 && p.Level < growth.MaxLevel && (solo == "" || p.ID == solo) {
+			eligible = append(eligible, &a.Pets[i])
+		}
+	}
+	slices.SortFunc(eligible, func(a, b *store.Pet) int { return a.Slot - b.Slot })
+	hero, shares := growth.SplitXP(xp, len(eligible), cursor)
+	for i, p := range eligible {
+		pets.Gain(p, shares[i])
+	}
+	return hero
 }

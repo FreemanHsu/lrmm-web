@@ -16,11 +16,16 @@ import (
 	"lrmm/internal/combat"
 	"lrmm/internal/economy"
 	"lrmm/internal/maps"
+	"lrmm/internal/party"
 	"lrmm/internal/store"
 	sim "lrmm/internal/world"
 )
 
 type Request struct {
+	TargetName   string         `json:"target_name,omitempty"`
+	Mode         string         `json:"mode,omitempty"`
+	PartyVersion int64          `json:"party_version,omitempty"`
+	Scope        string         `json:"scope,omitempty"`
 	Text         string         `json:"text,omitempty"`
 	Channel      string         `json:"channel,omitempty"`
 	Before       string         `json:"before,omitempty"`
@@ -91,7 +96,9 @@ func databaseError(err error) Result {
 var validID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,80}$`)
 
 type Service struct {
-	roll func(int) int
+	partyMu sync.Mutex
+	parties *party.Engine
+	roll    func(int) int
 	// Lock order: lease(s), then gameMu. Only step acquires multiple leases.
 	gameMu    sync.Mutex
 	arena     *combat.Arena
@@ -112,6 +119,7 @@ type Service struct {
 }
 
 type lease struct {
+	partyOps        map[string]string
 	listed          presence // protected by service.mu, never exposes a lease to another actor
 	skills          map[string]any
 	skillTime       int64
@@ -161,7 +169,7 @@ func New(db *store.Store, worldPath string, now func() time.Time, ttl time.Durat
 	if err != nil {
 		panic(err)
 	}
-	return &Service{roll: rng.IntN, arena: combat.New(atlas), drops: map[string]store.Drop{}, emergency: make(chan struct{}), atlas: atlas, db: db, worldPath: worldPath, now: now, ttl: ttl, dummy: dummy, leases: make(map[string]*lease)}
+	return &Service{parties: party.New(), roll: rng.IntN, arena: combat.New(atlas), drops: map[string]store.Drop{}, emergency: make(chan struct{}), atlas: atlas, db: db, worldPath: worldPath, now: now, ttl: ttl, dummy: dummy, leases: make(map[string]*lease)}
 }
 
 func (s *Service) Login(ctx context.Context, r Request) (string, Result) {

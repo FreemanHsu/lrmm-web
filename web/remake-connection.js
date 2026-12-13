@@ -3,6 +3,10 @@
 'use strict';
 const pendingKey='lrmm.remake.pending.v1';
 const errors={
+ PARTY_DENIED:'只有当前队长可执行此操作。', PARTY_OFFLINE:'玩家未在线，请检查角色名。',
+ PARTY_STALE:'队伍已变化，请重新选择。', PARTY_FULL:'队伍已满，包括离线保留席位。',
+ PARTY_BUSY:'对方已在队伍中或有待处理的邀请。', PARTY_RANGE:'只能邀请同图玩家或在线好友。',
+ PARTY_INVITE:'邀请已失效，请重新邀请。',
  SOCIAL_TARGET:'请核对对方的完整角色名。',SOCIAL_DENIED:'对方拒收消息或你没有该频道的权限。',
  SOCIAL_STATE:'好友关系已变化，请核对名单。',RATE_LIMITED:'操作过于频繁，请稍后再试。',
  INVALID_REQUEST:'请检查输入内容。',ID_CONFLICT:'请求号已用于其他操作。',

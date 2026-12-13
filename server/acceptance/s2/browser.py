@@ -265,7 +265,7 @@ def run(browser):
     (ART/'report.json').write_text(json.dumps(summary,indent=2)+'\n')
 
 def main(test=run):
-    ui.credentials={k:(os.environ.pop('S1_USER_'+k),os.environ.pop('S1_PASS_'+k)) for k in 'ABCD' if 'S1_USER_'+k in os.environ}
+    ui.credentials={k:(os.environ.pop('S1_USER_'+k),os.environ.pop('S1_PASS_'+k)) for k in 'ABCDEFG' if 'S1_USER_'+k in os.environ}
     with sync_playwright() as pw:
         chrome=pw.chromium.launch(executable_path=ui.CHROME,headless=True,args=['--no-proxy-server'])
         try:test(chrome)

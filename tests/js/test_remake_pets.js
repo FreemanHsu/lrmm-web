@@ -124,3 +124,29 @@ test('companions and monster labels avoid the hero and stack without obscuring e
  assert.ok(ys[0]<105);
  assert.ok(ys[0]-ys[1]>=36);
 });
+
+test('battle bars and potions use effective stats while XP and synthesis retain actual levels',t=>{
+ const {ui}=fixture(),els={},paint=[],meters=[];
+ const previous=global.BattleHUD;
+ t.after(()=>{if(previous)global.BattleHUD=previous;else delete global.BattleHUD});
+ global.BattleHUD={paintCard:(_,p)=>paint.push(p),meter:(_,label,n,max)=>meters.push([label,n,max])};
+ ui.ui={el:k=>els[k]??={setAttribute(){}},set:(n,text)=>n.textContent=text,put(){}};
+ ui.game.w={map:'057',player:{gold:'100'},game:{bag:[{kind:8344,qty:1},{kind:8345,qty:1}]}};
+ ui.cards=[{card:{},xp:{}}];
+ const p={...first,level:115,bonus:1,hp:733,max_hp:734,mp:100,max_mp:248,xp:1033,next_xp:12345678,
+  effective_level:22,effective_hp:176,effective_max_hp:176,effective_mp:25,effective_max_mp:62};
+ ui.data.list=[p,core];
+ Object.assign(ui.data.previews[0],{level:59,effective_level:22,bonus:1});
+ RemakePets.prototype.paint.call(ui);
+ assert.deepEqual([paint[0].level,paint[0].hp,paint[0].maxHP,paint[0].mp,paint[0].maxMP],[22,176,176,25,62]);
+ assert.deepEqual(meters,[['实际 Lv.115',1033,12345678]]);
+ assert.equal(els['pet-hp'].disabled,true);
+ assert.equal(els['pet-mp'].disabled,false);
+ assert.match(els['pet-vitals'].textContent,/实际 Lv.115.*1033\/12345678\n有效 Lv.22.*176\/176.*25\/62\n.*733\/734/);
+ assert.match(els['pet-preview'].textContent,/实际 Lv.59 · 有效 Lv.22/);
+ p.next_xp=0;p.level=200;
+ RemakePets.prototype.paint.call(ui);
+ assert.equal(ui.cards[0].xp.hidden,true);
+ assert.match(els['pet-vitals'].textContent,/满级/);
+ assert.equal(meters.length,1);
+});

@@ -6,7 +6,9 @@ import (
 	"slices"
 	"strconv"
 
+	"lrmm/internal/combat"
 	"lrmm/internal/maps"
+	"lrmm/internal/party"
 	"lrmm/internal/store"
 	sim "lrmm/internal/world"
 )
@@ -14,9 +16,10 @@ import (
 // An entry is advertised only while subscribed. Snapshot the sender's visible
 // audience without acquiring any other lease or performing IO under service.mu.
 type presence struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
-	pos  maps.Position
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	pos    maps.Position
+	player party.Player
 }
 
 func (l *lease) listPresence() {
@@ -24,7 +27,8 @@ func (l *lease) listPresence() {
 	defer l.service.mu.Unlock()
 	l.listed = presence{}
 	if l.state.Ready && len(l.streams) > 0 {
-		l.listed = presence{l.actor.ID, l.actor.Name, position(l.actor)}
+		c := l.actor
+		l.listed = presence{c.ID, c.Name, position(c), party.Player{ID: c.ID, Name: c.Name, Map: c.Map, Cell: c.Cell, Level: c.Level, HP: c.Stats.HP, MP: c.Stats.MP, MaxHP: combat.MaxHP(c), MaxMP: combat.MaxMP(c)}}
 	}
 }
 
@@ -50,10 +54,12 @@ func (l *lease) contacts() ([]presence, map[string]bool) {
 
 type socialPage struct {
 	store.SocialView
-	Self   string     `json:"self"`
-	Nearby []presence `json:"nearby"`
-	Team   bool       `json:"team"`
-	Guild  bool       `json:"guild"`
+	Party     party.View `json:"party"`
+	TeamScope string     `json:"team_scope"`
+	Self      string     `json:"self"`
+	Nearby    []presence `json:"nearby"`
+	Team      bool       `json:"team"`
+	Guild     bool       `json:"guild"`
 }
 
 func (l *lease) social(ctx context.Context, path string, r Request) Result {
@@ -65,6 +71,9 @@ func (l *lease) social(ctx context.Context, path string, r Request) Result {
 	}
 	if r.EntryGeneration != l.state.EntryGeneration {
 		return failure(409, "STALE_ENTRY")
+	}
+	if path == "/api/party" {
+		return l.partyCommand(ctx, r)
 	}
 	s, actor := l.service, l.actor.ID
 	now := s.now()
@@ -78,17 +87,40 @@ func (l *lease) social(ctx context.Context, path string, r Request) Result {
 			}
 			before = n
 		}
-		v, err := s.db.SocialRead(ctx, actor, "", "", before, now)
+		s.partyMu.Lock()
+		s.updateParties(now)
+		_, keys := s.parties.Scope(actor)
+		s.partyMu.Unlock()
+		v, err := s.db.SocialRead(ctx, actor, keys[actor], "", before, now)
 		if err != nil {
 			return databaseError(err)
 		}
 		for i, f := range v.Friends {
 			v.Friends[i].Online = online[f.ID]
 		}
-		return Result{200, socialPage{SocialView: v, Self: l.actor.Name, Nearby: near}}
+		s.partyMu.Lock()
+		defer s.partyMu.Unlock()
+		s.updateParties(s.now())
+		group, current := s.parties.Scope(actor)
+		if keys[actor] != current[actor] {
+			return failure(409, "PARTY_STALE")
+		}
+		return Result{200, socialPage{SocialView: v, Self: l.actor.Name, Nearby: near, Party: s.parties.View(actor), Team: group != "", TeamScope: scopeLabel(current[actor])}}
 	}
 	cmd := store.SocialCommand{RequestID: r.RequestID, Action: r.Action, Target: r.Target, Channel: r.Channel, Text: r.Text}
 	var audience []string
+	if r.Channel == "team" {
+		s.partyMu.Lock()
+		defer s.partyMu.Unlock()
+		s.updateParties(now)
+		cmd.Group, cmd.Membership = s.parties.Scope(actor)
+		if cmd.Group == "" || scopeLabel(cmd.Membership[actor]) != r.Scope {
+			return failure(403, "SOCIAL_DENIED")
+		}
+		for id := range cmd.Membership {
+			audience = append(audience, id)
+		}
+	}
 	if r.Channel == "nearby" {
 		audience = append(audience, actor)
 		for _, p := range near {

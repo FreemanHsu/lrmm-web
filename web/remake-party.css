@@ -1,0 +1,22 @@
+/* The launcher stays in the entry toolbar. Only the expanded panel floats. */
+#party-toggle{font-size:14px;padding:6px 12px}
+#party-toggle[data-pending=true]{background:linear-gradient(#bb6238,#883617)}
+#party-panel{position:fixed;z-index:7;top:clamp(10px,8dvh,72px);left:50%;transform:translateX(-50%);width:min(480px,calc(100vw - 24px));max-height:calc(90dvh - 12px);display:flex;flex-direction:column;gap:8px;padding:12px;text-align:left;font:14px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums;background:#13283cfb}
+#party-panel .party-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#party-panel .party-row>span,#party-panel .party-row>strong{margin-right:auto;overflow-wrap:anywhere}
+#party-panel .party-row>strong,#party-status{color:#ffdf99}
+#party-panel button{padding:5px 10px;min-height:35px}
+#party-panel button[aria-pressed=true]{background:#24594e;border-color:#84d9bc;opacity:1}
+#party-body{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);overflow:auto;overscroll-behavior:contain;padding:3px}
+#party-body h3{font-size:14px;margin:4px 0 0;padding-top:8px;color:#9ee6ce;border-top:1px solid #48667b}
+#party-body small{color:#c5ddec}
+#party-body .party-line{flex-wrap:wrap}
+#party-body .party-line span{font-size:13px}
+#party-body .party-bar{font-size:12px;line-height:17px}
+#party-body .party-card .party-row{margin-top:5px;justify-content:flex-end}
+#party-body .party-card[data-online=false]{background:#1a2a36;border-color:#42617a}
+#party-status{margin:0;overflow-wrap:anywhere}
+@media(pointer:coarse){
+ #party-toggle,#party-panel button{min-height:42px}
+}
+#party-name{min-width:0;flex:1;padding:6px 10px;font-size:16px}

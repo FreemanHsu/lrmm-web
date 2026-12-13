@@ -33,6 +33,8 @@ web/*
 !web/remake-connection.js
 !web/remake.js
 !web/remake-social.js
+!web/remake-party.js
+!web/remake-party.css
 !web/remake-social.css
 !web/remake-community.js
 !web/remake-world.js

@@ -5,6 +5,13 @@
 const places={team:'出战',pocket:'口袋',vault:'仓库'};
 const capacity={team:3,pocket:20,vault:80};
 const life=p=>p.hp>0;
+function battle(p){
+ return {level:p.effective_level??p.level,hp:p.effective_hp??p.hp,maxHP:p.effective_max_hp??p.max_hp,
+  mp:p.effective_mp??p.mp,maxMP:p.effective_max_mp??p.max_mp};
+}
+function levels(p){
+ return '实际 Lv.'+p.level+(p.effective_level!=null&&p.effective_level!==p.level?' · 有效 Lv.'+p.effective_level:'');
+}
 const compare=(a,b)=>Object.keys(places).indexOf(a.place)-Object.keys(places).indexOf(b.place)||a.slot-b.slot;
 function destination(list,pet,place,input,near){
  if(!pet||(!near&&(pet.place==='vault'||place==='vault'))||(!life(pet)&&place==='team'))return;
@@ -97,7 +104,7 @@ class RemakePets {
   delete this.game.world.canvas.dataset.petMove;
  }
  name(kind){return this.data.names?.[kind]||'宠物 #'+kind}
- label(p){return places[p.place]+(p.slot+1)+' · '+this.name(p.kind)+' Lv.'+p.level+(life(p)?'':' · 待复活')}
+ label(p){return places[p.place]+(p.slot+1)+' · '+this.name(p.kind)+' '+levels(p)+(life(p)?'':' · 待复活')}
  selected(){return this.data?.list?.find(p=>p.id===this.list.value)}
  sync(w){
   const data=w.game.pets;
@@ -113,7 +120,8 @@ class RemakePets {
     const options=choices.map(p=>{
      const o=make('option','',this.label(p));o.value=p.id;
      Object.assign(o.dataset,{id:p.id,kind:p.kind,place:p.place,slot:p.slot,hp:p.hp,mp:p.mp,
-      maxHp:p.max_hp,maxMp:p.max_mp,level:p.level,xp:p.xp,bonus:p.bonus,gear:p.gear?.kind||0,gearId:p.gear?.id||''});
+      maxHp:p.max_hp,maxMp:p.max_mp,level:p.level,xp:p.xp,nextXp:p.next_xp??'',
+      effectiveLevel:p.effective_level??p.level,effectiveHp:p.effective_hp??p.hp,effectiveMp:p.effective_mp??p.mp,bonus:p.bonus,gear:p.gear?.kind||0,gearId:p.gear?.id||''});
      return o;
     });
     select.replaceChildren(new Option(select===this.list?'请选择宠物':'选择素材',''),...options);
@@ -189,10 +197,10 @@ class RemakePets {
    if(!r){delete c.card.dataset.id;continue}
    const actor=w.pets?.find(a=>a.id===r.id);
    put(c.card,'id',r.id);
-   root.BattleHUD.paintCard(c,{name:this.name(r.kind),slot:slot+1,level:r.level,hp:r.hp,maxHP:r.max_hp,mp:r.mp,maxMP:r.max_mp,
+   root.BattleHUD.paintCard(c,{name:this.name(r.kind),slot:slot+1,...battle(r),
     chosen:r.id===p?.id,state:!life(r)?'待复活':actor?.target?'攻击中':actor?.moving?'移动中':'待命'});
-   root.BattleHUD.meter(c.xp,'经验',r.xp,r.level*10);
-   c.xp.hidden=r.level>=200;
+   c.xp.hidden=!r.next_xp;
+   if(r.next_xp)root.BattleHUD.meter(c.xp,'实际 Lv.'+r.level,r.xp,r.next_xp);
   }
   set(el('pet-location'),'057 (91, 110) · 复活、仓库、合成'+(data.near?' · 可用':' · 请靠近至 3 格内'));
   set(el('pet-approach'),w.map==='057'?'靠近服务点':'前往 057');
@@ -201,7 +209,10 @@ class RemakePets {
   for(const k of [2,85]){
    set(el('pet-grant-'+k),'领取'+this.name(k));allow('grant-'+k,!data.granted);
   }
-  set(el('pet-vitals'),p?'HP '+p.hp+'/'+p.max_hp+'　MP '+p.mp+'/'+p.max_mp+'　经验 '+(p.level>=200?'满级':p.xp+'/'+p.level*10)+
+  const e=p&&battle(p);
+  set(el('pet-vitals'),p?'实际 Lv.'+p.level+' · 经验 '+(p.level>=200?'满级':p.xp+'/'+(p.next_xp??'待同步'))+
+   '\n有效 Lv.'+e.level+' · HP '+e.hp+'/'+e.maxHP+'　MP '+e.mp+'/'+e.maxMP+
+   (p.level!==e.level?'\n受主人等级限制 · 实际 HP '+p.hp+'/'+p.max_hp+'　MP '+p.mp+'/'+p.max_mp:'')+
    '\n额外力量 +'+p.bonus+' · '+(p.gear?.kind?'宠物腰带 +3 力量':'未穿腰带')+(active?'':' · 请先取出'):'请选择要操作的宠物。');
   allow('attack',onField&&game.enemy());allow('follow',onField);allow('move',onField);
   set(el('pet-move'),this.walk?'取消移动':'单宠移动');
@@ -217,8 +228,8 @@ class RemakePets {
   set(el('pet-revive'),'复活 '+data.revive_cost+' GP');
   allow('revive',active&&!life(p)&&data.near&&BigInt(w.player.gold)>=BigInt(data.revive_cost));
   allow('scroll',active&&!life(p)&&qty(434));
-  allow('hp',active&&life(p)&&p.hp<p.max_hp&&qty(8344));
-  allow('mp',active&&life(p)&&p.mp<p.max_mp&&qty(8345));
+  allow('hp',active&&life(p)&&e.hp<e.maxHP&&qty(8344));
+  allow('mp',active&&life(p)&&e.mp<e.maxMP&&qty(8345));
   allow('equip',active&&!p.gear?.kind&&qty(1330));allow('unequip',active&&p.gear?.kind);
   set(el('pet-stock'),'背包 · 复活卷 ×'+qty(434)+'　HP 药 ×'+qty(8344)+'　MP 药 ×'+qty(8345)+'　腰带 ×'+qty(1330));
   set(el('pet-skill'),'定向合成 · 技巧 '+data.mix_skill+'/10');
@@ -226,9 +237,9 @@ class RemakePets {
   const r=preview(data,this.main.value,this.sub.value);
   const token=signature(data,r,this.version);
   if(this.pending&&(this.pending!==token||op?.id))this.cancel();
-  set(el('pet-preview'),r?'→ '+this.name(r.kind)+' Lv.'+r.level+' · 额外力量 +'+r.bonus+
+  set(el('pet-preview'),r?'→ '+this.name(r.kind)+' '+levels(r)+' · 额外力量 +'+r.bonus+
    '\n成功率 '+r.chance+'% · '+r.cost+' GP · '+(r.reason||'符合条件')+
-   '\n继承双亲平均等级（不低于物种初始等级），额外力量取双亲平均再加 1，均向下取整。'+
+   '\n继承双亲实际等级的平均值（不低于物种初始等级），额外力量取双亲平均再加 1，均向下取整。'+
    '\n成功消耗双宠，产物满血进入主格，技巧 +1（上限 10）。随机失败仅扣费用，双宠保留。拒绝不扣费。':
    !this.main.value||!this.sub.value?'先选主宠，再选副宠。':this.main.value===this.sub.value?'请选择两只不同的宠物。':'此方向暂无可用配方。');
   allow('mix',token&&!this.pending);
