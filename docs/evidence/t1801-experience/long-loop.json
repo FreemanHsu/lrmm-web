@@ -1,0 +1,4075 @@
+{
+  "sha256": "80afc9d88072d92125331a75c7320da1b1efcdb6f4f4117d461ef58f947ad748",
+  "windows": [
+    {
+      "exit_requested": true,
+      "reloads": 1,
+      "errors": 1,
+      "inputs": 1142,
+      "span_s": 7887.172,
+      "page_requests": {
+        "move": 1281,
+        "storage/open": 11,
+        "storage/pet": 6,
+        "storage/close": 5,
+        "pets/recall": 5,
+        "pets/summon": 5,
+        "npc/open": 8,
+        "npc/close": 8,
+        "move-actor": 7,
+        "attack": 65,
+        "resync": 23,
+        "skill/self-effect": 3,
+        "move-members": 16,
+        "core/pickup": 3,
+        "pickup": 25,
+        "inventory/use-stat": 4,
+        "stop": 2,
+        "shop/open": 10,
+        "shop/buy": 5,
+        "shop/close": 9,
+        "pets/revive/scroll": 1,
+        "fault": 1,
+        "inventory/use-pet-stat": 3,
+        "skill/fireball": 3,
+        "teleporter": 1,
+        "npc/select": 5,
+        "inventory/use-return-scroll": 1,
+        "skills/allocate": 1,
+        "player/allocate": 1,
+        "shop/sell/open": 2,
+        "shop/sell/close": 2,
+        "equipment/unequip": 2,
+        "equipment/equip": 2,
+        "storage/item": 2,
+        "storage/detail": 1,
+        "pets/revive/open": 1,
+        "pets/revive/close": 1,
+        "pets/synthesis/open": 1,
+        "pets/synthesis/close": 1,
+        "inventory/use-dye": 1,
+        "storage/gold": 2,
+        "skill/pet-target": 1,
+        "inventory/transfer": 2,
+        "inventory/enchant": 1
+      },
+      "transitions": [
+        {
+          "start": "2026-12-13T12:50:24.074+08:00",
+          "source": "057",
+          "destination": "003",
+          "ready_frame_ms": 211.1
+        },
+        {
+          "start": "2026-12-13T12:53:09.624+08:00",
+          "source": "003",
+          "destination": "006",
+          "ready_frame_ms": 291.2
+        },
+        {
+          "start": "2026-12-13T12:54:48.268+08:00",
+          "source": "006",
+          "destination": "002",
+          "ready_frame_ms": 221.9
+        },
+        {
+          "start": "2026-12-13T13:01:29.483+08:00",
+          "source": "002",
+          "destination": "063",
+          "ready_frame_ms": 219.4
+        },
+        {
+          "start": "2026-12-13T13:05:56.474+08:00",
+          "source": "063",
+          "destination": "002",
+          "ready_frame_ms": 182.3
+        },
+        {
+          "start": "2026-12-13T13:07:45.156+08:00",
+          "source": "002",
+          "destination": "006",
+          "ready_frame_ms": 213.6
+        },
+        {
+          "start": "2026-12-13T13:10:52.558+08:00",
+          "source": "006",
+          "destination": "003",
+          "ready_frame_ms": 314.3
+        },
+        {
+          "start": "2026-12-13T13:11:56.605+08:00",
+          "source": "003",
+          "destination": "017",
+          "ready_frame_ms": 307.8
+        },
+        {
+          "start": "2026-12-13T13:14:04.718+08:00",
+          "source": "017",
+          "destination": "059",
+          "ready_frame_ms": 223.0
+        },
+        {
+          "start": "2026-12-13T13:15:56.805+08:00",
+          "source": "059",
+          "destination": "023",
+          "ready_frame_ms": 222.4
+        },
+        {
+          "start": "2026-12-13T13:19:25.821+08:00",
+          "source": "023",
+          "destination": "014",
+          "ready_frame_ms": 169.8
+        },
+        {
+          "start": "2026-12-13T13:21:52.535+08:00",
+          "source": "014",
+          "destination": "025",
+          "ready_frame_ms": 403.6
+        },
+        {
+          "start": "2026-12-13T13:25:47.189+08:00",
+          "source": "025",
+          "destination": "014",
+          "ready_frame_ms": 294.9
+        },
+        {
+          "start": "2026-12-13T13:26:54.194+08:00",
+          "source": "014",
+          "destination": "023",
+          "ready_frame_ms": 197.2
+        },
+        {
+          "start": "2026-12-13T13:27:49.784+08:00",
+          "source": "023",
+          "destination": "006",
+          "ready_frame_ms": 205.8
+        },
+        {
+          "start": "2026-12-13T13:28:42.678+08:00",
+          "source": "006",
+          "destination": "003",
+          "ready_frame_ms": 306.3
+        },
+        {
+          "start": "2026-12-13T13:29:46.712+08:00",
+          "source": "003",
+          "destination": "057",
+          "ready_frame_ms": 228.7
+        },
+        {
+          "start": "2026-12-13T13:30:57.014+08:00",
+          "source": "057",
+          "destination": "111",
+          "ready_frame_ms": 222.4
+        },
+        {
+          "start": "2026-12-13T13:31:29.433+08:00",
+          "source": "111",
+          "destination": "113",
+          "ready_frame_ms": 207.3
+        },
+        {
+          "start": "2026-12-13T13:34:13.852+08:00",
+          "source": "113",
+          "destination": "114",
+          "ready_frame_ms": 352.1
+        },
+        {
+          "start": "2026-12-13T13:34:46.791+08:00",
+          "source": "114",
+          "destination": "113",
+          "ready_frame_ms": 325.9
+        },
+        {
+          "start": "2026-12-13T13:35:41.826+08:00",
+          "source": "113",
+          "destination": "111",
+          "ready_frame_ms": 223.7
+        },
+        {
+          "start": "2026-12-13T13:37:26.184+08:00",
+          "source": "111",
+          "destination": "112",
+          "ready_frame_ms": 418.5
+        },
+        {
+          "start": "2026-12-13T13:38:00.805+08:00",
+          "source": "112",
+          "destination": "111",
+          "ready_frame_ms": 363.4
+        },
+        {
+          "start": "2026-12-13T13:39:48.040+08:00",
+          "source": "111",
+          "destination": "057",
+          "ready_frame_ms": 263.0
+        },
+        {
+          "start": "2026-12-13T13:52:25.782+08:00",
+          "source": "057",
+          "destination": "003",
+          "ready_frame_ms": 217.1
+        },
+        {
+          "start": "2026-12-13T13:53:28.589+08:00",
+          "source": "003",
+          "destination": "006",
+          "ready_frame_ms": 377.0
+        },
+        {
+          "start": "2026-12-13T13:54:17.019+08:00",
+          "source": "006",
+          "destination": "023",
+          "ready_frame_ms": 194.2
+        },
+        {
+          "start": "2026-12-13T13:58:48.140+08:00",
+          "source": "023",
+          "destination": "014",
+          "ready_frame_ms": 224.0
+        },
+        {
+          "start": "2026-12-13T14:02:15.468+08:00",
+          "source": "014",
+          "destination": "025",
+          "ready_frame_ms": 368.5
+        },
+        {
+          "start": "2026-12-13T14:06:55.535+08:00",
+          "source": "025",
+          "destination": "063",
+          "ready_frame_ms": 415.3
+        },
+        {
+          "start": "2026-12-13T14:09:46.274+08:00",
+          "source": "063",
+          "destination": "002",
+          "ready_frame_ms": 245.3
+        },
+        {
+          "start": "2026-12-13T14:15:25.983+08:00",
+          "source": "002",
+          "destination": "006",
+          "ready_frame_ms": 210.7
+        },
+        {
+          "start": "2026-12-13T14:16:34.951+08:00",
+          "source": "006",
+          "destination": "003",
+          "ready_frame_ms": 400
+        },
+        {
+          "start": "2026-12-13T14:17:38.014+08:00",
+          "source": "003",
+          "destination": "057",
+          "ready_frame_ms": 236.4
+        },
+        {
+          "start": "2026-12-13T14:23:50.716+08:00",
+          "source": "057",
+          "destination": "003",
+          "ready_frame_ms": 193.9
+        },
+        {
+          "start": "2026-12-13T14:28:25.256+08:00",
+          "source": "003",
+          "destination": "017",
+          "ready_frame_ms": 443.2
+        },
+        {
+          "start": "2026-12-13T14:32:10.929+08:00",
+          "source": "017",
+          "destination": "003",
+          "ready_frame_ms": 375.4
+        },
+        {
+          "start": "2026-12-13T14:33:18.519+08:00",
+          "source": "003",
+          "destination": "057",
+          "ready_frame_ms": 207.7
+        },
+        {
+          "start": "2026-12-13T14:42:29.726+08:00",
+          "source": "057",
+          "destination": "003",
+          "ready_frame_ms": 198.3
+        },
+        {
+          "start": "2026-12-13T14:43:37.329+08:00",
+          "source": "003",
+          "destination": "017",
+          "ready_frame_ms": 376.8
+        },
+        {
+          "start": "2026-12-13T14:44:23.291+08:00",
+          "source": "017",
+          "destination": "059",
+          "ready_frame_ms": 241.2
+        },
+        {
+          "start": "2026-12-13T14:49:06.772+08:00",
+          "source": "059",
+          "destination": "023",
+          "ready_frame_ms": 276.4
+        },
+        {
+          "start": "2026-12-13T14:52:27.732+08:00",
+          "source": "023",
+          "destination": "006",
+          "ready_frame_ms": 276.0
+        },
+        {
+          "start": "2026-12-13T14:53:13.176+08:00",
+          "source": "006",
+          "destination": "003",
+          "ready_frame_ms": 438.6
+        },
+        {
+          "start": "2026-12-13T14:55:52.005+08:00",
+          "source": "003",
+          "destination": "057",
+          "ready_frame_ms": 296.7
+        }
+      ],
+      "first": "2026-12-13T12:46:45.098+08:00",
+      "last": "2026-12-13T14:58:12.269+08:00",
+      "gaps": [
+        {
+          "start": "2026-12-13T13:47:45.875+08:00",
+          "seconds": 146.511
+        },
+        {
+          "start": "2026-12-13T13:52:34.164+08:00",
+          "seconds": 64.497
+        },
+        {
+          "start": "2026-12-13T14:16:42.684+08:00",
+          "seconds": 62.415
+        },
+        {
+          "start": "2026-12-13T14:28:33.957+08:00",
+          "seconds": 72.876
+        },
+        {
+          "start": "2026-12-13T14:45:25.838+08:00",
+          "seconds": 145.662
+        },
+        {
+          "start": "2026-12-13T14:48:19.830+08:00",
+          "seconds": 60.833
+        },
+        {
+          "start": "2026-12-13T14:54:56.994+08:00",
+          "seconds": 66.953
+        }
+      ],
+      "segments": [
+        {
+          "start": "2026-12-13T12:46:45.098+08:00",
+          "maps": {
+            "057": 47,
+            "003": 9
+          },
+          "inputs": 56,
+          "samples": 20,
+          "metrics": {
+            "p95": {
+              "first": 16.8,
+              "last": 16.7,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 116.6,
+              "last": 33.3,
+              "peak": 116.7
+            },
+            "heap": {
+              "first": 261288000,
+              "last": 237435531,
+              "peak": 467209780
+            },
+            "dom": {
+              "first": 2264,
+              "last": 2326,
+              "peak": 2342
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 0,
+          "uncertain_samples": 0
+        },
+        {
+          "start": "2026-12-13T12:51:45.098+08:00",
+          "maps": {
+            "003": 16,
+            "006": 27,
+            "002": 16
+          },
+          "inputs": 59,
+          "samples": 20,
+          "metrics": {
+            "p95": {
+              "first": 16.7,
+              "last": 16.7,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 16.8,
+              "last": 16.8,
+              "peak": 116.7
+            },
+            "heap": {
+              "first": 243516414,
+              "last": 248384712,
+              "peak": 265869321
+            },
+            "dom": {
+              "first": 2323,
+              "last": 2340,
+              "peak": 2340
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 1,
+          "uncertain_samples": 0
+        },
+        {
+          "start": "2026-12-13T12:56:45.098+08:00",
+          "maps": {
+            "002": 49,
+            "063": 3
+          },
+          "inputs": 52,
+          "samples": 20,
+          "metrics": {
+            "p95": {
+              "first": 16.8,
+              "last": 16.8,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 66.7,
+              "last": 83.3,
+              "peak": 150.1
+            },
+            "heap": {
+              "first": 237852458,
+              "last": 238415124,
+              "peak": 259641327
+            },
+            "dom": {
+              "first": 2340,
+              "last": 2353,
+              "peak": 2368
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 2,
+          "uncertain_samples": 0
+        },
+        {
+          "start": "2026-12-13T13:01:45.098+08:00",
+          "maps": {
+            "063": 40,
+            "002": 7
+          },
+          "inputs": 47,
+          "samples": 20,
+          "metrics": {
+            "p95": {
+              "first": 16.7,
+              "last": 16.7,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 33.3,
+              "last": 50,
+              "peak": 100.1
+            },
+            "heap": {
+              "first": 236000974,
+              "last": 265570651,
+              "peak": 303021555
+            },
+            "dom": {
+              "first": 2352,
+              "last": 2362,
+              "peak": 2392
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 0,
+          "uncertain_samples": 0
+        },
+        {
+          "start": "2026-12-13T13:06:45.098+08:00",
+          "maps": {
+            "002": 10,
+            "006": 25,
+            "003": 5
+          },
+          "inputs": 40,
+          "samples": 19,
+          "metrics": {
+            "p95": {
+              "first": 16.7,
+              "last": 16.8,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 16.8,
+              "last": 83.3,
+              "peak": 133.4
+            },
+            "heap": {
+              "first": 226681235,
+              "last": 200345105,
+              "peak": 226681235
+            },
+            "dom": {
+              "first": 2365,
+              "last": 2368,
+              "peak": 2368
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 0,
+          "uncertain_samples": 0
+        },
+        {
+          "start": "2026-12-13T13:11:45.098+08:00",
+          "maps": {
+            "017": 7,
+            "059": 14,
+            "023": 4
+          },
+          "inputs": 25,
+          "samples": 20,
+          "metrics": {
+            "p95": {
+              "first": 16.8,
+              "last": 16.7,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 50.1,
+              "last": 33.4,
+              "peak": 116.6
+            },
+            "heap": {
+              "first": 191874636,
+              "last": 170930363,
+              "peak": 224565990
+            },
+            "dom": {
+              "first": 2369,
+              "last": 2368,
+              "peak": 2449
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 4
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 0,
+          "uncertain_samples": 1
+        },
+        {
+          "start": "2026-12-13T13:16:45.098+08:00",
+          "maps": {
+            "023": 17,
+            "014": 11
+          },
+          "inputs": 28,
+          "samples": 20,
+          "metrics": {
+            "p95": {
+              "first": 16.8,
+              "last": 16.8,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 33.3,
+              "last": 100,
+              "peak": 100
+            },
+            "heap": {
+              "first": 183333740,
+              "last": 176034807,
+              "peak": 212076707
+            },
+            "dom": {
+              "first": 2360,
+              "last": 2358,
+              "peak": 2380
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 1,
+          "uncertain_samples": 0
+        },
+        {
+          "start": "2026-12-13T13:21:45.098+08:00",
+          "maps": {
+            "025": 25,
+            "014": 5
+          },
+          "inputs": 30,
+          "samples": 20,
+          "metrics": {
+            "p95": {
+              "first": 16.8,
+              "last": 16.7,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 50.1,
+              "last": 33.4,
+              "peak": 150.1
+            },
+            "heap": {
+              "first": 170211875,
+              "last": 211208066,
+              "peak": 220298494
+            },
+            "dom": {
+              "first": 2362,
+              "last": 2384,
+              "peak": 2384
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 2,
+          "uncertain_samples": 0
+        },
+        {
+          "start": "2026-12-13T13:26:45.098+08:00",
+          "maps": {
+            "023": 3,
+            "006": 5,
+            "003": 5,
+            "057": 6,
+            "111": 2
+          },
+          "inputs": 21,
+          "samples": 20,
+          "metrics": {
+            "p95": {
+              "first": 16.7,
+              "last": 16.7,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 50,
+              "last": 66.7,
+              "peak": 116.7
+            },
+            "heap": {
+              "first": 166726909,
+              "last": 258084257,
+              "peak": 345375130
+            },
+            "dom": {
+              "first": 2390,
+              "last": 2366,
+              "peak": 2393
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 4
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 0,
+          "uncertain_samples": 1
+        },
+        {
+          "start": "2026-12-13T13:31:45.098+08:00",
+          "maps": {
+            "113": 16,
+            "114": 10,
+            "111": 6
+          },
+          "inputs": 32,
+          "samples": 20,
+          "metrics": {
+            "p95": {
+              "first": 16.8,
+              "last": 16.7,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 16.8,
+              "last": 16.8,
+              "peak": 150.1
+            },
+            "heap": {
+              "first": 236846483,
+              "last": 216800498,
+              "peak": 299912938
+            },
+            "dom": {
+              "first": 2367,
+              "last": 2425,
+              "peak": 2425
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 0,
+          "uncertain_samples": 0
+        },
+        {
+          "start": "2026-12-13T13:36:45.098+08:00",
+          "maps": {
+            "111": 30,
+            "112": 10,
+            "057": 12
+          },
+          "inputs": 52,
+          "samples": 20,
+          "metrics": {
+            "p95": {
+              "first": 16.7,
+              "last": 16.8,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 16.8,
+              "last": 16.8,
+              "peak": 116.7
+            },
+            "heap": {
+              "first": 241325255,
+              "last": 229044342,
+              "peak": 247360835
+            },
+            "dom": {
+              "first": 2425,
+              "last": 2395,
+              "peak": 2425
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 0,
+          "uncertain_samples": 0
+        },
+        {
+          "start": "2026-12-13T13:41:45.098+08:00",
+          "maps": {
+            "057": 51
+          },
+          "inputs": 51,
+          "samples": 20,
+          "metrics": {
+            "p95": {
+              "first": 16.8,
+              "last": 16.7,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 16.8,
+              "last": 16.8,
+              "peak": 100
+            },
+            "heap": {
+              "first": 233757188,
+              "last": 248392477,
+              "peak": 252410713
+            },
+            "dom": {
+              "first": 2395,
+              "last": 2390,
+              "peak": 2480
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 0,
+          "uncertain_samples": 0
+        },
+        {
+          "start": "2026-12-13T13:46:45.098+08:00",
+          "maps": {
+            "057": 38
+          },
+          "inputs": 38,
+          "samples": 20,
+          "metrics": {
+            "p95": {
+              "first": 16.8,
+              "last": 16.8,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 16.8,
+              "last": 33.4,
+              "peak": 83.3
+            },
+            "heap": {
+              "first": 221475019,
+              "last": 244001156,
+              "peak": 277292156
+            },
+            "dom": {
+              "first": 2394,
+              "last": 2427,
+              "peak": 2427
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 0,
+          "uncertain_samples": 0
+        },
+        {
+          "start": "2026-12-13T13:51:45.098+08:00",
+          "maps": {
+            "057": 11,
+            "003": 3,
+            "006": 3,
+            "023": 22
+          },
+          "inputs": 39,
+          "samples": 20,
+          "metrics": {
+            "p95": {
+              "first": 16.7,
+              "last": 16.7,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 16.8,
+              "last": 16.8,
+              "peak": 133.3
+            },
+            "heap": {
+              "first": 237169389,
+              "last": 239465925,
+              "peak": 258136954
+            },
+            "dom": {
+              "first": 2427,
+              "last": 2406,
+              "peak": 2427
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 1,
+          "uncertain_samples": 0
+        },
+        {
+          "start": "2026-12-13T13:56:45.098+08:00",
+          "maps": {
+            "023": 26,
+            "014": 29
+          },
+          "inputs": 55,
+          "samples": 20,
+          "metrics": {
+            "p95": {
+              "first": 16.8,
+              "last": 16.7,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 16.8,
+              "last": 16.8,
+              "peak": 133.3
+            },
+            "heap": {
+              "first": 230966605,
+              "last": 225528600,
+              "peak": 289418907
+            },
+            "dom": {
+              "first": 2405,
+              "last": 2413,
+              "peak": 2425
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 4
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 1,
+          "uncertain_samples": 1
+        },
+        {
+          "start": "2026-12-13T14:01:45.098+08:00",
+          "maps": {
+            "014": 7,
+            "025": 39
+          },
+          "inputs": 46,
+          "samples": 20,
+          "metrics": {
+            "p95": {
+              "first": 16.7,
+              "last": 16.8,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 16.8,
+              "last": 33.3,
+              "peak": 133.4
+            },
+            "heap": {
+              "first": 225847921,
+              "last": 263042433,
+              "peak": 306741639
+            },
+            "dom": {
+              "first": 2418,
+              "last": 2426,
+              "peak": 2427
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 0,
+          "uncertain_samples": 0
+        },
+        {
+          "start": "2026-12-13T14:06:45.098+08:00",
+          "maps": {
+            "025": 2,
+            "063": 23,
+            "002": 24
+          },
+          "inputs": 49,
+          "samples": 20,
+          "metrics": {
+            "p95": {
+              "first": 16.7,
+              "last": 16.7,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 33.3,
+              "last": 16.8,
+              "peak": 83.2
+            },
+            "heap": {
+              "first": 257990259,
+              "last": 217186716,
+              "peak": 257990259
+            },
+            "dom": {
+              "first": 2417,
+              "last": 2417,
+              "peak": 2458
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 0,
+          "uncertain_samples": 0
+        },
+        {
+          "start": "2026-12-13T14:11:45.098+08:00",
+          "maps": {
+            "002": 39,
+            "006": 5,
+            "003": 3
+          },
+          "inputs": 47,
+          "samples": 20,
+          "metrics": {
+            "p95": {
+              "first": 16.8,
+              "last": 16.7,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 66.7,
+              "last": 33.4,
+              "peak": 150.1
+            },
+            "heap": {
+              "first": 220529153,
+              "last": 280683021,
+              "peak": 280683021
+            },
+            "dom": {
+              "first": 2419,
+              "last": 2409,
+              "peak": 2431
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 1,
+          "uncertain_samples": 0
+        },
+        {
+          "start": "2026-12-13T14:16:45.098+08:00",
+          "maps": {
+            "057": 42
+          },
+          "inputs": 42,
+          "samples": 20,
+          "metrics": {
+            "p95": {
+              "first": 16.8,
+              "last": 16.7,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 83.3,
+              "last": 16.8,
+              "peak": 100.1
+            },
+            "heap": {
+              "first": 233007726,
+              "last": 242298686,
+              "peak": 249184793
+            },
+            "dom": {
+              "first": 2419,
+              "last": 2442,
+              "peak": 2445
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 0,
+              "peak": 3
+            }
+          },
+          "combat_samples": 0,
+          "uncertain_samples": 0
+        },
+        {
+          "start": "2026-12-13T14:21:45.098+08:00",
+          "maps": {
+            "057": 29,
+            "003": 58
+          },
+          "inputs": 87,
+          "samples": 20,
+          "metrics": {
+            "p95": {
+              "first": 16.7,
+              "last": 16.7,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 33.3,
+              "last": 33.3,
+              "peak": 150
+            },
+            "heap": {
+              "first": 231753046,
+              "last": 242456607,
+              "peak": 254786963
+            },
+            "dom": {
+              "first": 2432,
+              "last": 2426,
+              "peak": 2439
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 1,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 0,
+          "uncertain_samples": 0
+        },
+        {
+          "start": "2026-12-13T14:26:45.098+08:00",
+          "maps": {
+            "003": 20,
+            "017": 21
+          },
+          "inputs": 41,
+          "samples": 20,
+          "metrics": {
+            "p95": {
+              "first": 16.8,
+              "last": 16.8,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 16.8,
+              "last": 16.8,
+              "peak": 183.3
+            },
+            "heap": {
+              "first": 223330201,
+              "last": 225267675,
+              "peak": 270568259
+            },
+            "dom": {
+              "first": 2423,
+              "last": 2419,
+              "peak": 2432
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 1,
+          "uncertain_samples": 0
+        },
+        {
+          "start": "2026-12-13T14:31:45.098+08:00",
+          "maps": {
+            "017": 2,
+            "003": 5,
+            "057": 30
+          },
+          "inputs": 37,
+          "samples": 20,
+          "metrics": {
+            "p95": {
+              "first": 16.7,
+              "last": 16.7,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 16.8,
+              "last": 16.8,
+              "peak": 100
+            },
+            "heap": {
+              "first": 308876920,
+              "last": 218943740,
+              "peak": 340899898
+            },
+            "dom": {
+              "first": 2419,
+              "last": 2454,
+              "peak": 2532
+            },
+            "queue": {
+              "first": 4,
+              "last": 0,
+              "peak": 4
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 0,
+          "uncertain_samples": 1
+        },
+        {
+          "start": "2026-12-13T14:36:45.098+08:00",
+          "maps": {
+            "057": 58
+          },
+          "inputs": 58,
+          "samples": 20,
+          "metrics": {
+            "p95": {
+              "first": 16.7,
+              "last": 16.8,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 16.8,
+              "last": 266.7,
+              "peak": 266.7
+            },
+            "heap": {
+              "first": 222009533,
+              "last": 237448784,
+              "peak": 250218904
+            },
+            "dom": {
+              "first": 2532,
+              "last": 2442,
+              "peak": 2532
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 0,
+          "uncertain_samples": 0
+        },
+        {
+          "start": "2026-12-13T14:41:45.098+08:00",
+          "maps": {
+            "057": 9,
+            "003": 5,
+            "017": 5,
+            "059": 5
+          },
+          "inputs": 24,
+          "samples": 20,
+          "metrics": {
+            "p95": {
+              "first": 16.8,
+              "last": 16.7,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 266.6,
+              "last": 16.8,
+              "peak": 266.7
+            },
+            "heap": {
+              "first": 239620383,
+              "last": 226427091,
+              "peak": 338712312
+            },
+            "dom": {
+              "first": 2442,
+              "last": 2510,
+              "peak": 2510
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 3
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 0,
+          "uncertain_samples": 0
+        },
+        {
+          "start": "2026-12-13T14:46:45.098+08:00",
+          "maps": {
+            "059": 9,
+            "023": 30
+          },
+          "inputs": 39,
+          "samples": 20,
+          "metrics": {
+            "p95": {
+              "first": 16.7,
+              "last": 16.8,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 16.8,
+              "last": 200.1,
+              "peak": 283.4
+            },
+            "heap": {
+              "first": 241674204,
+              "last": 245832558,
+              "peak": 255550263
+            },
+            "dom": {
+              "first": 2510,
+              "last": 2438,
+              "peak": 2510
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 1,
+          "uncertain_samples": 0
+        },
+        {
+          "start": "2026-12-13T14:51:45.098+08:00",
+          "maps": {
+            "006": 3,
+            "003": 17,
+            "057": 7
+          },
+          "inputs": 27,
+          "samples": 20,
+          "metrics": {
+            "p95": {
+              "first": 16.8,
+              "last": 16.7,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 50,
+              "last": 116.7,
+              "peak": 133.4
+            },
+            "heap": {
+              "first": 255762121,
+              "last": 229679164,
+              "peak": 273905523
+            },
+            "dom": {
+              "first": 2428,
+              "last": 2431,
+              "peak": 2432
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 3
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 0,
+          "uncertain_samples": 0
+        },
+        {
+          "start": "2026-12-13T14:56:45.098+08:00",
+          "maps": {
+            "057": 20
+          },
+          "inputs": 20,
+          "samples": 6,
+          "metrics": {
+            "p95": {
+              "first": 16.7,
+              "last": 16.8,
+              "peak": 16.8
+            },
+            "max": {
+              "first": 116.7,
+              "last": 166.7,
+              "peak": 166.7
+            },
+            "heap": {
+              "first": 232593666,
+              "last": 223499432,
+              "peak": 233424714
+            },
+            "dom": {
+              "first": 2431,
+              "last": 2439,
+              "peak": 2439
+            },
+            "queue": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "updates": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pickup": {
+              "first": 0,
+              "last": 0,
+              "peak": 0
+            },
+            "pets": {
+              "first": 3,
+              "last": 3,
+              "peak": 3
+            }
+          },
+          "combat_samples": 0,
+          "uncertain_samples": 0
+        }
+      ],
+      "changes": [
+        {
+          "time": "2026-12-13T12:46:45.098+08:00",
+          "navigation_changed": false,
+          "epoch": 1314,
+          "entry": 28,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "057"
+        },
+        {
+          "time": "2026-12-13T12:50:24.074+08:00",
+          "navigation_changed": false,
+          "epoch": 1315,
+          "entry": 28,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T12:50:24.196+08:00",
+          "navigation_changed": false,
+          "epoch": 1315,
+          "entry": 29,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T12:50:24.285+08:00",
+          "navigation_changed": false,
+          "epoch": 1315,
+          "entry": 29,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "003"
+        },
+        {
+          "time": "2026-12-13T12:52:08.854+08:00",
+          "navigation_changed": false,
+          "epoch": 1315,
+          "entry": 29,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T12:52:09.852+08:00",
+          "navigation_changed": false,
+          "epoch": 1316,
+          "entry": 29,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T12:52:10.809+08:00",
+          "navigation_changed": false,
+          "epoch": 1316,
+          "entry": 34,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "003"
+        },
+        {
+          "time": "2026-12-13T12:53:09.624+08:00",
+          "navigation_changed": false,
+          "epoch": 1317,
+          "entry": 34,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T12:53:09.830+08:00",
+          "navigation_changed": false,
+          "epoch": 1317,
+          "entry": 35,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T12:53:09.915+08:00",
+          "navigation_changed": false,
+          "epoch": 1317,
+          "entry": 35,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "006"
+        },
+        {
+          "time": "2026-12-13T12:54:48.268+08:00",
+          "navigation_changed": false,
+          "epoch": 1318,
+          "entry": 35,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T12:54:48.389+08:00",
+          "navigation_changed": false,
+          "epoch": 1318,
+          "entry": 36,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T12:54:48.490+08:00",
+          "navigation_changed": false,
+          "epoch": 1318,
+          "entry": 36,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "002"
+        },
+        {
+          "time": "2026-12-13T12:58:01.601+08:00",
+          "navigation_changed": false,
+          "epoch": 1318,
+          "entry": 36,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T12:58:02.589+08:00",
+          "navigation_changed": false,
+          "epoch": 1319,
+          "entry": 36,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T12:58:03.490+08:00",
+          "navigation_changed": false,
+          "epoch": 1319,
+          "entry": 41,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "002"
+        },
+        {
+          "time": "2026-12-13T12:59:44.076+08:00",
+          "navigation_changed": false,
+          "epoch": 1319,
+          "entry": 41,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T12:59:45.083+08:00",
+          "navigation_changed": false,
+          "epoch": 1320,
+          "entry": 41,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T12:59:46.023+08:00",
+          "navigation_changed": false,
+          "epoch": 1320,
+          "entry": 46,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "002"
+        },
+        {
+          "time": "2026-12-13T13:01:29.483+08:00",
+          "navigation_changed": false,
+          "epoch": 1321,
+          "entry": 46,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:01:29.596+08:00",
+          "navigation_changed": false,
+          "epoch": 1321,
+          "entry": 47,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:01:29.702+08:00",
+          "navigation_changed": false,
+          "epoch": 1321,
+          "entry": 47,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "063"
+        },
+        {
+          "time": "2026-12-13T13:03:44.797+08:00",
+          "navigation_changed": true,
+          "epoch": null,
+          "entry": null,
+          "stream": null,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:03:45.109+08:00",
+          "navigation_changed": false,
+          "epoch": 0,
+          "entry": null,
+          "stream": null,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:03:45.249+08:00",
+          "navigation_changed": false,
+          "epoch": 0,
+          "entry": null,
+          "stream": 0,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:03:45.257+08:00",
+          "navigation_changed": false,
+          "epoch": 0,
+          "entry": null,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:03:45.275+08:00",
+          "navigation_changed": false,
+          "epoch": 1321,
+          "entry": 47,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:03:45.436+08:00",
+          "navigation_changed": false,
+          "epoch": 1321,
+          "entry": 47,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "063"
+        },
+        {
+          "time": "2026-12-13T13:04:52.920+08:00",
+          "navigation_changed": false,
+          "epoch": 1321,
+          "entry": 47,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:04:54.437+08:00",
+          "navigation_changed": false,
+          "epoch": 1322,
+          "entry": 47,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:04:55.277+08:00",
+          "navigation_changed": false,
+          "epoch": 1322,
+          "entry": 52,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "063"
+        },
+        {
+          "time": "2026-12-13T13:05:56.474+08:00",
+          "navigation_changed": false,
+          "epoch": 1323,
+          "entry": 52,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:05:56.575+08:00",
+          "navigation_changed": false,
+          "epoch": 1323,
+          "entry": 53,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:05:56.656+08:00",
+          "navigation_changed": false,
+          "epoch": 1323,
+          "entry": 53,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "002"
+        },
+        {
+          "time": "2026-12-13T13:06:35.628+08:00",
+          "navigation_changed": false,
+          "epoch": 1323,
+          "entry": 53,
+          "stream": 0,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:06:35.634+08:00",
+          "navigation_changed": false,
+          "epoch": 1323,
+          "entry": 53,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:06:35.711+08:00",
+          "navigation_changed": false,
+          "epoch": 1323,
+          "entry": 53,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "002"
+        },
+        {
+          "time": "2026-12-13T13:07:45.156+08:00",
+          "navigation_changed": false,
+          "epoch": 1324,
+          "entry": 53,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:07:45.287+08:00",
+          "navigation_changed": false,
+          "epoch": 1324,
+          "entry": 54,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:07:45.369+08:00",
+          "navigation_changed": false,
+          "epoch": 1324,
+          "entry": 54,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "006"
+        },
+        {
+          "time": "2026-12-13T13:09:47.587+08:00",
+          "navigation_changed": false,
+          "epoch": 1324,
+          "entry": 54,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:09:48.578+08:00",
+          "navigation_changed": false,
+          "epoch": 1325,
+          "entry": 54,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:09:49.454+08:00",
+          "navigation_changed": false,
+          "epoch": 1325,
+          "entry": 59,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "006"
+        },
+        {
+          "time": "2026-12-13T13:10:52.558+08:00",
+          "navigation_changed": false,
+          "epoch": 1326,
+          "entry": 59,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:10:52.794+08:00",
+          "navigation_changed": false,
+          "epoch": 1326,
+          "entry": 60,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:10:52.872+08:00",
+          "navigation_changed": false,
+          "epoch": 1326,
+          "entry": 60,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "003"
+        },
+        {
+          "time": "2026-12-13T13:11:56.605+08:00",
+          "navigation_changed": false,
+          "epoch": 1327,
+          "entry": 60,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:11:56.839+08:00",
+          "navigation_changed": false,
+          "epoch": 1327,
+          "entry": 61,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:11:56.913+08:00",
+          "navigation_changed": false,
+          "epoch": 1327,
+          "entry": 61,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "017"
+        },
+        {
+          "time": "2026-12-13T13:14:04.718+08:00",
+          "navigation_changed": false,
+          "epoch": 1328,
+          "entry": 61,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:14:04.841+08:00",
+          "navigation_changed": false,
+          "epoch": 1328,
+          "entry": 62,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:14:04.941+08:00",
+          "navigation_changed": false,
+          "epoch": 1328,
+          "entry": 62,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "059"
+        },
+        {
+          "time": "2026-12-13T13:15:56.805+08:00",
+          "navigation_changed": false,
+          "epoch": 1329,
+          "entry": 62,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:15:56.948+08:00",
+          "navigation_changed": false,
+          "epoch": 1329,
+          "entry": 63,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:15:57.028+08:00",
+          "navigation_changed": false,
+          "epoch": 1329,
+          "entry": 63,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "023"
+        },
+        {
+          "time": "2026-12-13T13:19:25.821+08:00",
+          "navigation_changed": false,
+          "epoch": 1330,
+          "entry": 63,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:19:25.915+08:00",
+          "navigation_changed": false,
+          "epoch": 1330,
+          "entry": 64,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:19:25.991+08:00",
+          "navigation_changed": false,
+          "epoch": 1330,
+          "entry": 64,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "014"
+        },
+        {
+          "time": "2026-12-13T13:21:52.535+08:00",
+          "navigation_changed": false,
+          "epoch": 1331,
+          "entry": 64,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:21:52.869+08:00",
+          "navigation_changed": false,
+          "epoch": 1331,
+          "entry": 65,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:21:52.939+08:00",
+          "navigation_changed": false,
+          "epoch": 1331,
+          "entry": 65,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "025"
+        },
+        {
+          "time": "2026-12-13T13:23:39.003+08:00",
+          "navigation_changed": false,
+          "epoch": 1331,
+          "entry": 65,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:23:39.961+08:00",
+          "navigation_changed": false,
+          "epoch": 1332,
+          "entry": 65,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:23:41.078+08:00",
+          "navigation_changed": false,
+          "epoch": 1332,
+          "entry": 70,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "025"
+        },
+        {
+          "time": "2026-12-13T13:25:02.110+08:00",
+          "navigation_changed": false,
+          "epoch": 1332,
+          "entry": 70,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:25:03.040+08:00",
+          "navigation_changed": false,
+          "epoch": 1333,
+          "entry": 70,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:25:03.979+08:00",
+          "navigation_changed": false,
+          "epoch": 1333,
+          "entry": 75,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "025"
+        },
+        {
+          "time": "2026-12-13T13:25:47.189+08:00",
+          "navigation_changed": false,
+          "epoch": 1334,
+          "entry": 75,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:25:47.413+08:00",
+          "navigation_changed": false,
+          "epoch": 1334,
+          "entry": 76,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:25:47.484+08:00",
+          "navigation_changed": false,
+          "epoch": 1334,
+          "entry": 76,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "014"
+        },
+        {
+          "time": "2026-12-13T13:26:54.194+08:00",
+          "navigation_changed": false,
+          "epoch": 1335,
+          "entry": 76,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:26:54.314+08:00",
+          "navigation_changed": false,
+          "epoch": 1335,
+          "entry": 77,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:26:54.391+08:00",
+          "navigation_changed": false,
+          "epoch": 1335,
+          "entry": 77,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "023"
+        },
+        {
+          "time": "2026-12-13T13:27:49.784+08:00",
+          "navigation_changed": false,
+          "epoch": 1336,
+          "entry": 77,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:27:49.903+08:00",
+          "navigation_changed": false,
+          "epoch": 1336,
+          "entry": 78,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:27:49.989+08:00",
+          "navigation_changed": false,
+          "epoch": 1336,
+          "entry": 78,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "006"
+        },
+        {
+          "time": "2026-12-13T13:28:42.678+08:00",
+          "navigation_changed": false,
+          "epoch": 1337,
+          "entry": 78,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:28:42.909+08:00",
+          "navigation_changed": false,
+          "epoch": 1337,
+          "entry": 79,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:28:42.984+08:00",
+          "navigation_changed": false,
+          "epoch": 1337,
+          "entry": 79,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "003"
+        },
+        {
+          "time": "2026-12-13T13:29:46.712+08:00",
+          "navigation_changed": false,
+          "epoch": 1338,
+          "entry": 79,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:29:46.831+08:00",
+          "navigation_changed": false,
+          "epoch": 1338,
+          "entry": 80,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:29:46.941+08:00",
+          "navigation_changed": false,
+          "epoch": 1338,
+          "entry": 80,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "057"
+        },
+        {
+          "time": "2026-12-13T13:30:57.014+08:00",
+          "navigation_changed": false,
+          "epoch": 1339,
+          "entry": 80,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:30:57.148+08:00",
+          "navigation_changed": false,
+          "epoch": 1339,
+          "entry": 81,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:30:57.237+08:00",
+          "navigation_changed": false,
+          "epoch": 1339,
+          "entry": 81,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "111"
+        },
+        {
+          "time": "2026-12-13T13:31:29.433+08:00",
+          "navigation_changed": false,
+          "epoch": 1340,
+          "entry": 81,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:31:29.562+08:00",
+          "navigation_changed": false,
+          "epoch": 1340,
+          "entry": 82,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:31:29.641+08:00",
+          "navigation_changed": false,
+          "epoch": 1340,
+          "entry": 82,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "113"
+        },
+        {
+          "time": "2026-12-13T13:34:13.852+08:00",
+          "navigation_changed": false,
+          "epoch": 1341,
+          "entry": 82,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:34:14.121+08:00",
+          "navigation_changed": false,
+          "epoch": 1341,
+          "entry": 83,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:34:14.204+08:00",
+          "navigation_changed": false,
+          "epoch": 1341,
+          "entry": 83,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "114"
+        },
+        {
+          "time": "2026-12-13T13:34:46.791+08:00",
+          "navigation_changed": false,
+          "epoch": 1342,
+          "entry": 83,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:34:47.039+08:00",
+          "navigation_changed": false,
+          "epoch": 1342,
+          "entry": 84,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:34:47.117+08:00",
+          "navigation_changed": false,
+          "epoch": 1342,
+          "entry": 84,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "113"
+        },
+        {
+          "time": "2026-12-13T13:35:41.826+08:00",
+          "navigation_changed": false,
+          "epoch": 1343,
+          "entry": 84,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:35:41.958+08:00",
+          "navigation_changed": false,
+          "epoch": 1343,
+          "entry": 85,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:35:42.050+08:00",
+          "navigation_changed": false,
+          "epoch": 1343,
+          "entry": 85,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "111"
+        },
+        {
+          "time": "2026-12-13T13:37:26.184+08:00",
+          "navigation_changed": false,
+          "epoch": 1344,
+          "entry": 85,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:37:26.507+08:00",
+          "navigation_changed": false,
+          "epoch": 1344,
+          "entry": 86,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:37:26.602+08:00",
+          "navigation_changed": false,
+          "epoch": 1344,
+          "entry": 86,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "112"
+        },
+        {
+          "time": "2026-12-13T13:38:00.805+08:00",
+          "navigation_changed": false,
+          "epoch": 1345,
+          "entry": 86,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:38:01.070+08:00",
+          "navigation_changed": false,
+          "epoch": 1345,
+          "entry": 87,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:38:01.168+08:00",
+          "navigation_changed": false,
+          "epoch": 1345,
+          "entry": 87,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "111"
+        },
+        {
+          "time": "2026-12-13T13:39:26.812+08:00",
+          "navigation_changed": false,
+          "epoch": 1345,
+          "entry": 87,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:39:27.826+08:00",
+          "navigation_changed": false,
+          "epoch": 1346,
+          "entry": 87,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:39:28.785+08:00",
+          "navigation_changed": false,
+          "epoch": 1346,
+          "entry": 92,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "111"
+        },
+        {
+          "time": "2026-12-13T13:39:48.040+08:00",
+          "navigation_changed": false,
+          "epoch": 1347,
+          "entry": 92,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:39:48.169+08:00",
+          "navigation_changed": false,
+          "epoch": 1347,
+          "entry": 93,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:39:48.303+08:00",
+          "navigation_changed": false,
+          "epoch": 1347,
+          "entry": 93,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "057"
+        },
+        {
+          "time": "2026-12-13T13:44:57.617+08:00",
+          "navigation_changed": false,
+          "epoch": 1347,
+          "entry": 93,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:44:58.642+08:00",
+          "navigation_changed": false,
+          "epoch": 1348,
+          "entry": 93,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:44:59.609+08:00",
+          "navigation_changed": false,
+          "epoch": 1348,
+          "entry": 98,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "057"
+        },
+        {
+          "time": "2026-12-13T13:52:25.782+08:00",
+          "navigation_changed": false,
+          "epoch": 1349,
+          "entry": 98,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:52:25.904+08:00",
+          "navigation_changed": false,
+          "epoch": 1349,
+          "entry": 99,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:52:25.999+08:00",
+          "navigation_changed": false,
+          "epoch": 1349,
+          "entry": 99,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "003"
+        },
+        {
+          "time": "2026-12-13T13:53:28.589+08:00",
+          "navigation_changed": false,
+          "epoch": 1350,
+          "entry": 99,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:53:28.874+08:00",
+          "navigation_changed": false,
+          "epoch": 1350,
+          "entry": 100,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:53:28.966+08:00",
+          "navigation_changed": false,
+          "epoch": 1350,
+          "entry": 100,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "006"
+        },
+        {
+          "time": "2026-12-13T13:54:17.019+08:00",
+          "navigation_changed": false,
+          "epoch": 1351,
+          "entry": 100,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:54:17.128+08:00",
+          "navigation_changed": false,
+          "epoch": 1351,
+          "entry": 101,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:54:17.213+08:00",
+          "navigation_changed": false,
+          "epoch": 1351,
+          "entry": 101,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "023"
+        },
+        {
+          "time": "2026-12-13T13:58:48.140+08:00",
+          "navigation_changed": false,
+          "epoch": 1352,
+          "entry": 101,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:58:48.288+08:00",
+          "navigation_changed": false,
+          "epoch": 1352,
+          "entry": 102,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:58:48.364+08:00",
+          "navigation_changed": false,
+          "epoch": 1352,
+          "entry": 102,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "014"
+        },
+        {
+          "time": "2026-12-13T13:59:46.344+08:00",
+          "navigation_changed": false,
+          "epoch": 1352,
+          "entry": 102,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:59:47.292+08:00",
+          "navigation_changed": false,
+          "epoch": 1353,
+          "entry": 102,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T13:59:48.050+08:00",
+          "navigation_changed": false,
+          "epoch": 1353,
+          "entry": 107,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "014"
+        },
+        {
+          "time": "2026-12-13T14:00:46.321+08:00",
+          "navigation_changed": false,
+          "epoch": 1353,
+          "entry": 107,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:00:47.288+08:00",
+          "navigation_changed": false,
+          "epoch": 1354,
+          "entry": 107,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:00:48.233+08:00",
+          "navigation_changed": false,
+          "epoch": 1354,
+          "entry": 112,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "014"
+        },
+        {
+          "time": "2026-12-13T14:02:15.468+08:00",
+          "navigation_changed": false,
+          "epoch": 1355,
+          "entry": 112,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:02:15.763+08:00",
+          "navigation_changed": false,
+          "epoch": 1355,
+          "entry": 113,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:02:15.836+08:00",
+          "navigation_changed": false,
+          "epoch": 1355,
+          "entry": 113,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "025"
+        },
+        {
+          "time": "2026-12-13T14:03:29.502+08:00",
+          "navigation_changed": false,
+          "epoch": 1355,
+          "entry": 113,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:03:30.447+08:00",
+          "navigation_changed": false,
+          "epoch": 1356,
+          "entry": 113,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:03:31.437+08:00",
+          "navigation_changed": false,
+          "epoch": 1356,
+          "entry": 118,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "025"
+        },
+        {
+          "time": "2026-12-13T14:05:38.431+08:00",
+          "navigation_changed": false,
+          "epoch": 1356,
+          "entry": 118,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:05:39.364+08:00",
+          "navigation_changed": false,
+          "epoch": 1357,
+          "entry": 118,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:05:40.369+08:00",
+          "navigation_changed": false,
+          "epoch": 1357,
+          "entry": 123,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "025"
+        },
+        {
+          "time": "2026-12-13T14:06:55.535+08:00",
+          "navigation_changed": false,
+          "epoch": 1358,
+          "entry": 123,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:06:55.834+08:00",
+          "navigation_changed": false,
+          "epoch": 1358,
+          "entry": 124,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:06:55.951+08:00",
+          "navigation_changed": false,
+          "epoch": 1358,
+          "entry": 124,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "063"
+        },
+        {
+          "time": "2026-12-13T14:09:46.274+08:00",
+          "navigation_changed": false,
+          "epoch": 1359,
+          "entry": 124,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:09:46.419+08:00",
+          "navigation_changed": false,
+          "epoch": 1359,
+          "entry": 125,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:09:46.519+08:00",
+          "navigation_changed": false,
+          "epoch": 1359,
+          "entry": 125,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "002"
+        },
+        {
+          "time": "2026-12-13T14:11:55.914+08:00",
+          "navigation_changed": false,
+          "epoch": 1359,
+          "entry": 125,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:11:56.911+08:00",
+          "navigation_changed": false,
+          "epoch": 1360,
+          "entry": 125,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:11:57.939+08:00",
+          "navigation_changed": false,
+          "epoch": 1360,
+          "entry": 130,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "002"
+        },
+        {
+          "time": "2026-12-13T14:12:58.926+08:00",
+          "navigation_changed": false,
+          "epoch": 1360,
+          "entry": 130,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:12:59.009+08:00",
+          "navigation_changed": false,
+          "epoch": 1360,
+          "entry": 130,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "002"
+        },
+        {
+          "time": "2026-12-13T14:13:28.251+08:00",
+          "navigation_changed": false,
+          "epoch": 1360,
+          "entry": 130,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:13:29.207+08:00",
+          "navigation_changed": false,
+          "epoch": 1361,
+          "entry": 130,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:13:30.152+08:00",
+          "navigation_changed": false,
+          "epoch": 1361,
+          "entry": 135,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "002"
+        },
+        {
+          "time": "2026-12-13T14:14:16.256+08:00",
+          "navigation_changed": false,
+          "epoch": 1361,
+          "entry": 135,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:14:17.222+08:00",
+          "navigation_changed": false,
+          "epoch": 1362,
+          "entry": 135,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:14:18.213+08:00",
+          "navigation_changed": false,
+          "epoch": 1362,
+          "entry": 140,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "002"
+        },
+        {
+          "time": "2026-12-13T14:15:25.983+08:00",
+          "navigation_changed": false,
+          "epoch": 1363,
+          "entry": 140,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:15:26.107+08:00",
+          "navigation_changed": false,
+          "epoch": 1363,
+          "entry": 141,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:15:26.194+08:00",
+          "navigation_changed": false,
+          "epoch": 1363,
+          "entry": 141,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "006"
+        },
+        {
+          "time": "2026-12-13T14:16:34.951+08:00",
+          "navigation_changed": false,
+          "epoch": 1364,
+          "entry": 141,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:16:35.256+08:00",
+          "navigation_changed": false,
+          "epoch": 1364,
+          "entry": 142,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:16:35.351+08:00",
+          "navigation_changed": false,
+          "epoch": 1364,
+          "entry": 142,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "003"
+        },
+        {
+          "time": "2026-12-13T14:17:38.014+08:00",
+          "navigation_changed": false,
+          "epoch": 1365,
+          "entry": 142,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:17:38.140+08:00",
+          "navigation_changed": false,
+          "epoch": 1365,
+          "entry": 143,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:17:38.250+08:00",
+          "navigation_changed": false,
+          "epoch": 1365,
+          "entry": 143,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "057"
+        },
+        {
+          "time": "2026-12-13T14:21:52.557+08:00",
+          "navigation_changed": false,
+          "epoch": 1365,
+          "entry": 143,
+          "stream": 0,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:21:52.570+08:00",
+          "navigation_changed": false,
+          "epoch": 1365,
+          "entry": 143,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:21:52.653+08:00",
+          "navigation_changed": false,
+          "epoch": 1365,
+          "entry": 143,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "057"
+        },
+        {
+          "time": "2026-12-13T14:23:50.716+08:00",
+          "navigation_changed": false,
+          "epoch": 1366,
+          "entry": 143,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:23:50.824+08:00",
+          "navigation_changed": false,
+          "epoch": 1366,
+          "entry": 144,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:23:50.909+08:00",
+          "navigation_changed": false,
+          "epoch": 1366,
+          "entry": 144,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "003"
+        },
+        {
+          "time": "2026-12-13T14:24:45.170+08:00",
+          "navigation_changed": false,
+          "epoch": 1366,
+          "entry": 144,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:24:46.131+08:00",
+          "navigation_changed": false,
+          "epoch": 1367,
+          "entry": 144,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:24:47.110+08:00",
+          "navigation_changed": false,
+          "epoch": 1367,
+          "entry": 149,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "003"
+        },
+        {
+          "time": "2026-12-13T14:25:12.530+08:00",
+          "navigation_changed": false,
+          "epoch": 1367,
+          "entry": 149,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:25:13.447+08:00",
+          "navigation_changed": false,
+          "epoch": 1368,
+          "entry": 149,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:25:15.580+08:00",
+          "navigation_changed": false,
+          "epoch": 1369,
+          "entry": 149,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:25:16.617+08:00",
+          "navigation_changed": false,
+          "epoch": 1369,
+          "entry": 157,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "003"
+        },
+        {
+          "time": "2026-12-13T14:26:53.303+08:00",
+          "navigation_changed": false,
+          "epoch": 1369,
+          "entry": 157,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:26:54.244+08:00",
+          "navigation_changed": false,
+          "epoch": 1370,
+          "entry": 157,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:26:55.413+08:00",
+          "navigation_changed": false,
+          "epoch": 1370,
+          "entry": 162,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "003"
+        },
+        {
+          "time": "2026-12-13T14:28:25.256+08:00",
+          "navigation_changed": false,
+          "epoch": 1371,
+          "entry": 162,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:28:25.623+08:00",
+          "navigation_changed": false,
+          "epoch": 1371,
+          "entry": 163,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:28:25.699+08:00",
+          "navigation_changed": false,
+          "epoch": 1371,
+          "entry": 163,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "017"
+        },
+        {
+          "time": "2026-12-13T14:30:06.243+08:00",
+          "navigation_changed": false,
+          "epoch": 1371,
+          "entry": 163,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:30:07.217+08:00",
+          "navigation_changed": false,
+          "epoch": 1372,
+          "entry": 163,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:30:08.100+08:00",
+          "navigation_changed": false,
+          "epoch": 1372,
+          "entry": 168,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "017"
+        },
+        {
+          "time": "2026-12-13T14:32:10.929+08:00",
+          "navigation_changed": false,
+          "epoch": 1373,
+          "entry": 168,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:32:11.224+08:00",
+          "navigation_changed": false,
+          "epoch": 1373,
+          "entry": 169,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:32:11.304+08:00",
+          "navigation_changed": false,
+          "epoch": 1373,
+          "entry": 169,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "003"
+        },
+        {
+          "time": "2026-12-13T14:33:18.519+08:00",
+          "navigation_changed": false,
+          "epoch": 1374,
+          "entry": 169,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:33:18.612+08:00",
+          "navigation_changed": false,
+          "epoch": 1374,
+          "entry": 170,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:33:18.726+08:00",
+          "navigation_changed": false,
+          "epoch": 1374,
+          "entry": 170,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "057"
+        },
+        {
+          "time": "2026-12-13T14:37:53.987+08:00",
+          "navigation_changed": false,
+          "epoch": 1374,
+          "entry": 170,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:37:55.001+08:00",
+          "navigation_changed": false,
+          "epoch": 1375,
+          "entry": 170,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:37:56.057+08:00",
+          "navigation_changed": false,
+          "epoch": 1375,
+          "entry": 175,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "057"
+        },
+        {
+          "time": "2026-12-13T14:42:29.726+08:00",
+          "navigation_changed": false,
+          "epoch": 1376,
+          "entry": 175,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:42:29.830+08:00",
+          "navigation_changed": false,
+          "epoch": 1376,
+          "entry": 176,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:42:29.924+08:00",
+          "navigation_changed": false,
+          "epoch": 1376,
+          "entry": 176,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "003"
+        },
+        {
+          "time": "2026-12-13T14:43:37.329+08:00",
+          "navigation_changed": false,
+          "epoch": 1377,
+          "entry": 176,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:43:37.611+08:00",
+          "navigation_changed": false,
+          "epoch": 1377,
+          "entry": 177,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:43:37.706+08:00",
+          "navigation_changed": false,
+          "epoch": 1377,
+          "entry": 177,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "017"
+        },
+        {
+          "time": "2026-12-13T14:44:23.291+08:00",
+          "navigation_changed": false,
+          "epoch": 1378,
+          "entry": 177,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:44:23.414+08:00",
+          "navigation_changed": false,
+          "epoch": 1378,
+          "entry": 178,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:44:23.532+08:00",
+          "navigation_changed": false,
+          "epoch": 1378,
+          "entry": 178,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "059"
+        },
+        {
+          "time": "2026-12-13T14:49:06.772+08:00",
+          "navigation_changed": false,
+          "epoch": 1379,
+          "entry": 178,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:49:06.900+08:00",
+          "navigation_changed": false,
+          "epoch": 1379,
+          "entry": 179,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:49:07.048+08:00",
+          "navigation_changed": false,
+          "epoch": 1379,
+          "entry": 179,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "023"
+        },
+        {
+          "time": "2026-12-13T14:50:41.687+08:00",
+          "navigation_changed": false,
+          "epoch": 1379,
+          "entry": 179,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:50:42.655+08:00",
+          "navigation_changed": false,
+          "epoch": 1380,
+          "entry": 179,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:50:43.549+08:00",
+          "navigation_changed": false,
+          "epoch": 1380,
+          "entry": 184,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "023"
+        },
+        {
+          "time": "2026-12-13T14:52:27.732+08:00",
+          "navigation_changed": false,
+          "epoch": 1381,
+          "entry": 184,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:52:27.901+08:00",
+          "navigation_changed": false,
+          "epoch": 1381,
+          "entry": 185,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:52:28.008+08:00",
+          "navigation_changed": false,
+          "epoch": 1381,
+          "entry": 185,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "006"
+        },
+        {
+          "time": "2026-12-13T14:53:13.176+08:00",
+          "navigation_changed": false,
+          "epoch": 1382,
+          "entry": 185,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:53:13.518+08:00",
+          "navigation_changed": false,
+          "epoch": 1382,
+          "entry": 186,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:53:13.615+08:00",
+          "navigation_changed": false,
+          "epoch": 1382,
+          "entry": 186,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "003"
+        },
+        {
+          "time": "2026-12-13T14:54:06.126+08:00",
+          "navigation_changed": false,
+          "epoch": 1382,
+          "entry": 186,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:54:07.094+08:00",
+          "navigation_changed": false,
+          "epoch": 1383,
+          "entry": 186,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:54:08.036+08:00",
+          "navigation_changed": false,
+          "epoch": 1383,
+          "entry": 191,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "003"
+        },
+        {
+          "time": "2026-12-13T14:55:52.005+08:00",
+          "navigation_changed": false,
+          "epoch": 1384,
+          "entry": 191,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:55:52.171+08:00",
+          "navigation_changed": false,
+          "epoch": 1384,
+          "entry": 192,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:55:52.301+08:00",
+          "navigation_changed": false,
+          "epoch": 1384,
+          "entry": 192,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "057"
+        },
+        {
+          "time": "2026-12-13T14:57:53.459+08:00",
+          "navigation_changed": false,
+          "epoch": 1384,
+          "entry": 192,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:57:54.484+08:00",
+          "navigation_changed": false,
+          "epoch": 1385,
+          "entry": 192,
+          "stream": 1,
+          "ready": false,
+          "visible": true,
+          "map": null
+        },
+        {
+          "time": "2026-12-13T14:57:55.278+08:00",
+          "navigation_changed": false,
+          "epoch": 1385,
+          "entry": 197,
+          "stream": 1,
+          "ready": true,
+          "visible": true,
+          "map": "057"
+        }
+      ],
+      "review": "inspect gaps, state changes, gameplay and server evidence separately"
+    }
+  ]
+}
