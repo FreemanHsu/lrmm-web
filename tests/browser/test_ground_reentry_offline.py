@@ -79,6 +79,9 @@ def verify(page, out, report):
     recover()
     mirror=page.locator('#field-reselect')
     assert page.locator('#command-panel').is_hidden() and mirror.is_hidden()
+    field=page.locator('#field-drop')
+    assert field.is_visible() and '等待地面同步' in field.inner_text()
+    assert page.locator('#field-position').is_hidden()
     page.evaluate("""async()=>{
       window.__pickupIntents=[];
       worldPreview.live.post=async(path,body)=>{
@@ -89,8 +92,15 @@ def verify(page, out, report):
     }""")
     mirror.wait_for(state='visible')
     assert mirror.inner_text()=='拾取当前掉落'
+    assert field.inner_text()==page.locator('#drop-recovery').text_content()
+    assert '×2' in field.inner_text() and '同位置' in field.inner_text()
     assert page.evaluate('__pickupIntents.length===0 && gameplay.selectedDrop===null')
     page.screenshot(path=out/'field-reselect.png')
+    mirror.hover()
+    page.mouse.down()
+    page.evaluate("window.dispatchEvent(new Event('blur'))")
+    page.mouse.up()
+    assert page.evaluate('__pickupIntents.length===0 && gameplay.selectedDrop===null')
     mirror.click()
     assert page.evaluate("""__pickupIntents.length===1&&__pickupIntents[0].path==='/api/pickup'&&
         __pickupIntents[0].body.expected.generation===3&&__pickupIntents[0].body.epoch===worldPreview.live.epoch&&
@@ -117,6 +127,27 @@ def verify(page, out, report):
     canvas.click(position=point)
     assert page.evaluate('__ordinary===2&&__localCalls.length===2&&__pickupIntents.length===1')
     report['checks']+=['single-click mode, Shift select, duplicate suppression, overlapping drops select only']
+    page.evaluate(SYNC,state)
+    page.evaluate("""()=>{
+      const live=worldPreview.live;
+      live.post=async(path,body)=>{
+        __localCalls.push(path);
+        if(path!=='/api/resync'||body.epoch!==live.epoch)throw Error('unexpected position request');
+        return {resyncing:true,epoch:live.epoch};
+      };
+      live.motion.get(0).position_requires_resync=true;
+      battleHUD.paint();
+      document.getElementById('status').textContent='收到服务器 宠物 3 移动确认 · 目标 (1,2) · 附加延迟 0 ms';
+    }""")
+    sync=page.locator('#field-position')
+    sync.wait_for(state='visible')
+    assert '宠物 3 移动确认' not in page.locator('#field-log').inner_text()
+    assert page.evaluate('__localCalls.length===2')
+    sync.click()
+    assert page.evaluate('__localCalls.length===3 && __localCalls[2]==="/api/resync"'), (
+        page.evaluate('__localCalls'),page.locator('#battle-status').text_content())
+    assert sync.is_hidden() and page.locator('#command-panel').is_hidden()
+    report['checks'].append('manual field position refresh uses the existing command exactly once')
     report['synthetic']=True
 
 

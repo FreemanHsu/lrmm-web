@@ -93,7 +93,9 @@
  #field-cast:not([hidden]){display:flex;align-items:center;gap:8px;position:absolute;bottom:125px;left:50%;transform:translateX(-50%);pointer-events:auto;background:#132c43ee;border:2px ridge #f8d387;border-radius:8px;box-shadow:0 3px 9px #10253868;padding:5px 9px;color:#fff1bc;font-size:14px}
  #field-cast button{white-space:nowrap;font-size:14px;padding:6px 12px;border-color:#d6b97b}
  #field-cast-confirm{background:linear-gradient(#b44820,#85220f)}
- #field-reselect{position:absolute;bottom:66px;left:50%;transform:translateX(-50%);pointer-events:auto;background:#244b69eb;color:#ffedbd;border-color:#efc180}
+ #field-recovery:not([hidden]){position:absolute;bottom:68px;left:50%;transform:translateX(-50%);max-width:min(400px,calc(100% - 850px));display:flex;align-items:center;gap:6px;padding:4px 7px;background:#102739eb;border:1px solid #efc180;border-radius:6px;color:#fff1b4;font:13px/17px system-ui}
+ #field-recovery button{pointer-events:auto;background:#244b69;color:#ffedbd;border-color:#efc180;font-size:13px;white-space:nowrap;padding:5px 8px}
+ @media(max-width:1179px){#field-recovery:not([hidden]){bottom:165px;max-width:50vw}}
  #field-target,#field-wait,#field-map-name{position:absolute;top:13px;left:50%;transform:translateX(-50%);max-width:40vw;text-align:center}
  #field-target{pointer-events:auto;font:bold 13px system-ui;color:#fff6d9;background:linear-gradient(#e33925,#b10a05) left bottom / var(--target-hp,0%) 4px no-repeat #17314ad9;border:1px solid #f8d387;padding:5px 16px 9px;text-shadow:1px 1px #23222a}
  #field-map-name{top:18%;color:#ffe420;font:bold 34px system-ui;letter-spacing:2px;-webkit-text-stroke:3px #331800;paint-order:stroke fill;text-shadow:2px 3px #32172b}

@@ -1134,7 +1134,9 @@ function reportMoveProgress(){
  // Local completion can enable the bounded range gate without another packet.
  window.monsterStunUI?.paint();
  if(progress==='stalled')el('status').textContent='所选移动成员已停步但未到本段目标，请重新选择路线。';
- else if(progress==='invalidated')el('status').textContent='后续移动计划已取消或地图、队伍状态已变化；已发送的移动段仍由服务器完成，请核对位置后重新选择路线。';
+ else if(progress==='invalidated')el('status').textContent=activePartyMove.manual?
+  '地图或队伍状态已变化，无法继续跟踪这次点击。请查看当前位置，已发送的移动仍由服务器处理。':
+  '后续移动计划已取消或地图、队伍状态已变化；已发送的移动段仍由服务器完成，请核对位置后重新选择路线。';
  else if(progress==='reached')el('status').textContent='本段移动已结束（位置以服务器为准）。'+moveSegmentMessage(activePartyMove.plan);
 }
 function command(cell,options={},selected=null,validatePlan=null){

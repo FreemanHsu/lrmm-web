@@ -131,6 +131,7 @@ const settle=()=>new Promise(setImmediate);
   ctx.reportMoveProgress();ctx.reportMoveProgress();await settle();
   assert.equal(sent.length,fault==='none'?2:1,fault);
   if(fault==='none')assert.deepEqual(plain(ctx.activePartyMove.manual),{x:176,y:128});
+  if(fault==='actor')assert.match(h.elements.get('status').textContent,/无法继续跟踪这次点击/);
   assert.equal(move.redirect,null);
  }
  {

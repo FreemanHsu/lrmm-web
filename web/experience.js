@@ -230,6 +230,8 @@
   update();waitingTimer=setInterval(update,1000);
  }
  function phase(name){
+  // A transport notification can arrive just after the scene became ready.
+  if(name==='online'&&game&&window.worldPreview?.live.ready&&main.dataset.gamePhase==='ready')return;
   main.dataset.gamePhase=name;
   cancelAim();
   const active=name==='ready';
@@ -303,8 +305,15 @@
   else if(window.combatApproachUI?.cancel())message('已取消后续追击。当前移动段仍由服务器处理。','battle-status');
  };
  const log=$('field-log');
+ const quiet=new Set([
+  '请等待当前操作完成或同步未确认结果。','等待完整入图同步。','聊天暂不可用，等待当前会话同步。',
+  '本段移动已结束（位置以服务器为准）。','移动请求已发送，等待真实服务器确认。'
+ ]);
  function message(text,kind){
   if(!text||kind!=='gain'&&log.lastElementChild?.textContent===text)return;
+  // Keep transient panel gates and routine movement packets in their own
+  // controls. Never filter chat, damage, receipts or a shortened path.
+  if(kind!=='whisper'&&(quiet.has(text)||kind==='status'&&/^收到服务器 (?:角色|宠物 [123]) 移动确认 · 目标 /.test(text)))return;
   const follow=log.scrollHeight-log.scrollTop-log.clientHeight<8;
   const li=document.createElement('li');li.textContent=text;li.className=kind;
   log.append(li);while(log.childElementCount>80)log.firstChild.remove();
@@ -324,10 +333,24 @@
  watch('combat-log',text=>{if(game)message(text.split('\n').at(-1),'damage')});
  watch('chat-messages',()=>{if(game)message($('chat-messages').lastElementChild?.textContent,'whisper')});
  const target=$('field-target'),stop=$('battle-stop'),reselect=$('field-reselect');
- reselect.onclick=()=>{
-  const source=$('drop-reselect');
-  if(!source.hidden&&source.textContent===reselect.textContent)source.click();
- };
+ const recovery=$('field-recovery'),drop=$('field-drop'),position=$('field-position');
+ function recoveryControl(button,id,context){
+  let down;
+  const reset=()=>{down=null};
+  button.onpointerdown=e=>{down=e.isPrimary&&e.button===0?context():null};
+  button.onpointercancel=reset;
+  window.addEventListener('blur',reset);
+  document.addEventListener('visibilitychange',reset);
+  button.onclick=e=>{
+   const current=context(),source=$(id),pressed=down;reset();
+   if(!current||document.hidden||!document.hasFocus()||button.hidden||recovery.hidden||
+      e.detail>1||e.detail===1&&current!==pressed||!source||source.disabled||source.hidden||
+      button.textContent!==source.textContent)return;
+   source.click();
+  };
+ }
+ recoveryControl(reselect,'drop-reselect',()=>window.gameplay?.dropHintState()?.candidate);
+ recoveryControl(position,'battle-position',()=>window.worldPreview?.live.motion.get(0));
  new MutationObserver(()=>{
   const valid=window.gameplay?.world?.entities?.[window.gameplay.selected];
   target.hidden=!valid;
@@ -338,8 +361,15 @@
   }
   const source=$('drop-reselect');
   if(source){
+   const text=$('drop-recovery').textContent;
+   if(drop.textContent!==text)drop.textContent=text;
    reselect.hidden=source.hidden;
    if(!source.hidden&&reselect.textContent!==source.textContent)reselect.textContent=source.textContent;
+   const sync=$('battle-position'),live=window.worldPreview?.live;
+   position.hidden=!!text||!sync||sync.hidden||sync.disabled||!live?.ready||
+    !live.motion.get(0)?.position_requires_resync;
+   if(!position.hidden)position.title=sync.title;
+   recovery.hidden=!text&&position.hidden;
   }
   $('field-stop').hidden=stop.disabled&&!window.combatApproachUI?.intent;
  }).observe($('battle-panel'),{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','hidden']});
