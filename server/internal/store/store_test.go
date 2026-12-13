@@ -233,7 +233,7 @@ func TestCreateReload(t *testing.T) {
 		req := op(unique())
 		c, err := s.Create(ctx, a, 1, req, slot, " "+name+" ", preset.ID)
 		check(t, err)
-		want := Character{ID: c.ID, Slot: slot, Name: name, Level: 1, Experience: "0", Gold: "0", Map: "057", Cell: [2]int{91, 110}, Template: preset.ID, Type: i, Head: []int{8569, 10719, 5624, 605}[i], Stats: preset.Stats, EntryLayer: 254, ContentVersion: 1}
+		want := Character{ID: c.ID, Slot: slot, Name: name, Level: 1, Experience: "0", Gold: "0", Map: "057", Cell: [2]int{91, 110}, Template: preset.ID, Type: i, Head: []int{8569, 10719, 5624, 605}[i], Stats: preset.Stats, EntryLayer: 254, ContentVersion: 2}
 		if c != want || c.ID == "" {
 			t.Fatalf("bad spawn %+v", c)
 		}
@@ -331,5 +331,34 @@ func TestRollbackAndRaces(t *testing.T) {
 		if len(list) != len(ops) || id == a && len(list) != 3 {
 			t.Fatal("race leaked partial writes")
 		}
+	}
+}
+
+func TestPositionFences(t *testing.T) {
+	ctx := t.Context()
+	s := New(testPool(t))
+	check(t, Migrate(ctx, s.pool))
+	a, b := active(t, s), active(t, s)
+	c, err := s.Create(ctx, a, 1, op("create"), 0, unique(), "1")
+	check(t, err)
+	old := c
+	c.Cell[0]++
+	c.PositionRevision++
+	wantCode(t, s.Checkpoint(ctx, b, 1, c), "STALE_POSITION")
+	wantCode(t, s.Checkpoint(ctx, a, 2, c), "SESSION_EXPIRED")
+	check(t, s.Checkpoint(ctx, a, 1, c))
+	check(t, s.Checkpoint(ctx, a, 1, c))
+	wantCode(t, s.Checkpoint(ctx, a, 1, old), "STALE_POSITION")
+	old.PositionRevision++
+	wantCode(t, s.ReleaseAt(ctx, a, 1, Operation{}, &old), "STALE_POSITION")
+	check(t, s.Renew(ctx, a, 1, now, now.Add(time.Minute)))
+	c.Cell[1]++
+	c.PositionRevision++
+	check(t, s.ReleaseAt(ctx, a, 1, Operation{}, &c))
+	wantCode(t, s.Checkpoint(ctx, a, 1, c), "SESSION_EXPIRED")
+	rows, err := s.List(ctx, a)
+	check(t, err)
+	if len(rows) != 1 || rows[0] != c {
+		t.Fatal("lost final position")
 	}
 }

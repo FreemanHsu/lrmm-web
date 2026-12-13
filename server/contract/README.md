@@ -38,3 +38,11 @@ S1 在 `http://[::1]:18801` 运行，验收端口 18802。只接同源 JSON 与 
 |私聊及未来交易|收件人权限、双方报价和确认版本|仅当事人收取私有事件，改价清空确认，退出有明确取消或已提交结果|
 
 路由表以阶段为最早可接入时间。当前未有网页路径的好友、组队、交易、公会等纳入 S7 设计，不能按既有接口验收。
+
+## S2 扩展 · Schema 2
+
+S1 的样例固定作为历史兼容输入。现版健康检查和 config 的 schema 为 2。选角读取原位，首次仍为 057。角色增加 entry_layer，content_version 为 2。只有通过地图发布包校验的普通格可存档。入图、自动走门后的新图都用 snapshot，entry_generation 加一。从源图走进触发格时先确认新图存档。
+
+在线 features 包含 move、navigate、logout。POST /api/move 的移动示例为 `{"epoch":1,"version":4,"entry_generation":1,"input_seq":1,"action":"move","x":97,"y":110}`。navigate 将 x、y 换成 destination 三位字符串，stop 不带目标。200 只确认输入序号。相同租约按输入序号严格递增，迟到输入 409 STALE_INPUT，旧图 409 STALE_ENTRY，目的地不可走 422 BLOCKED，无路 422 NO_ROUTE。只接受已见过的正版本号，在线 SSE 推进不会让当前地图的连续点击失效。退出在当前入图代次内允许较早版本，返回实际保存版本。断流后查询快照，无自动重发。
+
+每 50 ms 推进一次，变化时发布 world 事件。保留完整 state 和连续水位，静止无变化不发。world.motion 含 input_seq、target、moving、direction、destination 和 preview，后者最多四个相邻格。world.maps 为目的地列表，exits 为本图已开放出口，浏览器按需获取 /maps/三位图号/movement.bin，65536 字节按 x×256+y 排列，0 可走、7 阻挡。world.entities 仅含同图视野内其他玩家的公开身份、外观、等级、当前位置和短动作预览。离开视野从下一版删除。断流留五秒重订窗口，超时停止并移出视野。两分钟租约规则不变。

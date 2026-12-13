@@ -13,9 +13,17 @@ import (
 //go:embed 001.sql
 var initialSchema string
 
+//go:embed 002.sql
+var positionsSchema string
+
+const Schema = 2
+
 func Migrate(ctx context.Context, pool *pgxpool.Pool) error {
 	return pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
-		return migrate(ctx, tx, initialSchema)
+		if err := migrate(ctx, tx, initialSchema); err != nil {
+			return err
+		}
+		return upgrade(ctx, tx, []string{positionsSchema})
 	})
 }
 
@@ -59,5 +67,43 @@ func migrate(ctx context.Context, tx pgx.Tx, sql string) error {
 }
 
 func allowedDB(database, encoding string) bool {
-	return encoding == "UTF8" && (database == "lrmm_s1_play" || database == "lrmm_s1_e2e" || database == "lrmm_s1_test")
+	return encoding == "UTF8" && (database == "lrmm_s1_play" || database == "lrmm_s1_e2e" || database == "lrmm_s1_test" || database == "lrmm_s1_v03")
+}
+
+// Keep the bootstrap checksum immutable. Later migrations are append-only,
+// ordered and checked even when no DDL needs to run.
+func upgrade(ctx context.Context, tx pgx.Tx, scripts []string) error {
+	if _, err := tx.Exec(ctx, `CREATE TABLE IF NOT EXISTS migrations (
+        version integer PRIMARY KEY CHECK(version>=2), checksum bytea NOT NULL)`); err != nil {
+		return err
+	}
+	var count, last int
+	if err := tx.QueryRow(ctx, `SELECT count(*),COALESCE(max(version),1) FROM migrations`).Scan(&count, &last); err != nil {
+		return err
+	}
+	if count != last-1 || count > len(scripts) {
+		return errors.New("unexpected migration sequence")
+	}
+	for i, script := range scripts {
+		v := i + 2
+		hash := sha256.Sum256([]byte(script))
+		if v <= last {
+			var ok bool
+			if err := tx.QueryRow(ctx, `SELECT checksum=$2 FROM migrations WHERE version=$1`, v, hash[:]).Scan(&ok); err != nil {
+				return err
+			}
+			if !ok {
+				return errors.New("migration checksum mismatch")
+			}
+			continue
+		}
+		if _, err := tx.Exec(ctx, script); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `INSERT INTO migrations(version,checksum) VALUES($1,$2)`, v, hash[:]); err != nil {
+			return err
+		}
+	}
+	_, err := tx.Exec(ctx, `SELECT position_revision FROM positions LIMIT 0`)
+	return err
 }

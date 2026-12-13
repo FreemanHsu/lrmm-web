@@ -88,10 +88,7 @@ async function switchMap(id,valid=()=>true,musicState=null){
 const liveControls=['map','planner','movement-budget','pet-delay','reset','replay','pause'];
 function liveUI(enabled){liveMode=enabled;for(const id of liveControls)el(id).disabled=enabled;el('live-connect').disabled=enabled;el('character-login').disabled=enabled;el('live-disconnect').disabled=!enabled;el('live-delay').disabled=!enabled}
 function networkStatus(message){hudText('network-status',message)}
-function hudText(id,text){
- const node=el(id);
- if(node.textContent!==text)node.textContent=text;
-}
+function hudText(id,text){window.WorldScene.hudText(id,text)}
 // A movement target is not a report that the owner has stopped on that tile.
 // Presentation only: action-specific guards still check their own evidence.
 function ownerPositionLabel(connection,actor,world){
@@ -948,8 +945,7 @@ el('catchup').onchange=()=>{sim.catchupEnabled=el('catchup').checked};
 el('movement-budget').onchange=()=>{replay=null;sim.setBudget(Number(el('movement-budget').value));el('status').textContent='已切换像素预算 · 5 是本次读取值，其他档位用于对照'};
 el('planner').onchange=reset;el('pet-delay').onchange=()=>{sim.petDelay=Number(el('pet-delay').value)};
 el('map').onchange=()=>switchMap(el('map').value).catch(console.error);
-const visible=(x,y,w,h)=>x+w>=camera.x&&x<=camera.x+canvas.width&&y+h>=camera.y&&y<=camera.y+canvas.height;
-function diamond(p,fill,stroke){const w=N.gridToWorld(p.x,p.y),x=w.x-camera.x,y=w.y-camera.y;ctx.beginPath();ctx.moveTo(x,y-16);ctx.lineTo(x+32,y);ctx.lineTo(x,y+16);ctx.lineTo(x-32,y);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
+function diamond(p,fill,stroke){window.WorldScene.diamond(ctx,camera,p,fill,stroke)}
 function line(a,color){if(!a.route.length)return;ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash(a!==sim.player?[5,5]:[]);ctx.beginPath();ctx.moveTo(a.pos.x-camera.x,a.pos.y-camera.y);for(const c of a.route){const w=N.gridToWorld(c.x,c.y);ctx.lineTo(w.x-camera.x,w.y-camera.y)}ctx.stroke();ctx.setLineDash([])}
 function actorDraw(a,name,image){if(name==='character'&&liveWorld){const baseAction=liveWorld.player.hp===0?5:window.gameplay?.action(`3:${liveWorld.player.entity_id}`,a.action)||a.action;if(a.action!==0||liveWorld.player.hp===0)cancelSkillPose();if(liveWorld.player.hp===0)counter?.reset(healContext);const pose=liveWorld.player.type===0?(window.areaDamagePresentation?.casterPose()||window.areaHealPresentation?.casterPose()||window.areaStunPresentation?.casterPose()||window.ownerShieldPresentation?.casterPose(currentShieldBinding())||window.ownerHastePresentation?.casterPose(currentHasteBinding())||window.ownerSpeedPresentation?.casterPose(currentSpeedBinding())||window.ownerSnatcherPresentation?.casterPose()||window.ownerBindPresentation?.casterPose()||window.ownerWeakenPresentation?.casterPose()||window.monsterStunPresentation?.casterPose()||lowFireball?.casterPose()||fireball?.casterPose()||petHeal?.casterPose()||counter?.pose()||selfEvasion.pose()||selfHeal.pose()||currentPetPositiveBindings().map(b=>window.petPositivePresentation?.targetPose(b)).find(Boolean)):null,action=pose?.action??baseAction;effects.draw(ctx,a.pos,camera,action);avatar.draw(ctx,a,camera,action,pose);for(const binding of currentPetPositiveBindings())window.petPositivePresentation?.drawTargetAfterBody(ctx,binding,camera);const lowBinding=currentLowFireballBinding();if(lowBinding)lowFireball?.drawCasterAfterBody(ctx,lowBinding,camera);selfHeal.draw(ctx,a.pos,camera);selfEvasion.draw(ctx,a.pos,camera);window.ownerSpeedPresentation?.drawAfterBody(ctx,currentSpeedBinding(),camera);window.ownerHastePresentation?.drawAfterBody(ctx,currentHasteBinding(),camera);window.ownerShieldPresentation?.drawAfterBody(ctx,currentShieldBinding(),camera);counter?.draw(ctx,a.pos,camera);if(el('anchors').checked)anchor(a.pos,'角色','#e7d6a0');return;}if(name==='pet'){
  const row=liveWorld?.pets?.['0:'+(a.serverSlot-1)],petBinding=currentPetTargetBindings().find(b=>b.casterActor===a),positiveBinding=currentPetPositiveBindings().find(b=>b.casterActor===a),pose=(positiveBinding?window.petPositivePresentation?.casterPose(positiveBinding):null)||(petBinding?(window.petFamilyPresentation?.casterPose(petBinding)||window.petTargetPresentation?.casterPose(petBinding)):null)||(row?petHeal?.targetPose(a,row.generation,row.resource):null);
@@ -973,14 +969,12 @@ function render(){
  window.minimapUI?.paint({data,ground,liveMode,ready:live?.ready,epoch:live?.epoch,generation:live?.generation,world:liveWorld,player:sim?.player,pets:sim?.pets});
  if(followCamera){camera.x=sim.player.pos.x-canvas.width/2;camera.y=sim.player.pos.y-canvas.height/2}
  window.Experience?.refreshHover?.(camera);
- ctx.imageSmoothingEnabled=false;ctx.fillStyle='#263331';ctx.fillRect(0,0,canvas.width,canvas.height);
- window.MapObjectRenderer.drawGround(ctx,ground,data,camera);
- const layers=[[],[],[]];
- for(const o of data.objects){if(!o.visible)continue;const t=data.textures[o.texture];if(!visible(o.x+t.dx,o.y+t.dy,t.w,t.h))continue;layers[o.category].push(o)}
- layers[2].sort((a,b)=>a.y-b.y||a.id-b.id);
  fadedObjects=[];
- function drawObject(o){const t=data.textures[o.texture],opacity=N.objectOpacity(o,t,sim.player.pos);if(opacity<1)fadedObjects.push(o.id);window.MapObjectRenderer.draw(ctx,objects,o,t,camera,opacity);if(el('anchors').checked)anchor(o,`#${o.id} · ${o.category} · Y${o.y}`,'#8be6d0')}
- for(const o of layers[2])drawObject(o);
+ const scene=window.WorldScene.begin({ctx,data,ground,objects,camera,player:sim.player,inspect(o,opacity){
+  if(opacity<1)fadedObjects.push(o.id);
+  if(el('anchors').checked)anchor(o,`#${o.id} · ${o.category} · Y${o.y}`,'#8be6d0');
+ }});
+ const {layers,queue}=scene;
  if(fireBinding)fireball?.draw(4,ctx,fireBinding,camera);
  for(const binding of areaStunBindings)window.areaStunPresentation?.draw(4,ctx,binding,camera);
  for(const binding of areaHealBindings)window.areaHealPresentation?.draw(4,ctx,binding,camera);
@@ -995,11 +989,10 @@ function render(){
  if(marker)diamond(marker,marker.valid?'#aaf5d322':'#ef4e5755',marker.valid?'#aaf5d3':'#ff6675');
  if(hover)diamond(hover,null,nav.walkable(hover)?'#caffed':'#ff6675');
  window.Experience?.drawParty(ctx,sim,camera,liveWorld,false);
- const queue=layers[0].map(o=>({y:o.y,id:o.id,draw:()=>drawObject(o)}));
  if(liveWorld)for(const e of Object.values(liveWorld.entities)){const p=window.gameplay?.pos(e.key);if(p)queue.push({y:p.y,id:e.key,draw:()=>{const binding=fireBinding?.key===e.key?fireBinding:null;const lowBinding=currentLowFireballBinding();const lowPose=lowBinding?.key===e.key?lowFireball?.targetPose(lowBinding):null;const damageBinding=areaDamageBindings.find(b=>b.key===e.key);const damagePose=damageBinding?window.areaDamagePresentation?.targetPose(damageBinding):null;window.gameplay.drawEntity(e,damagePose||lowPose||(binding?fireball?.targetPose(binding):null));if(binding)fireball?.draw(1,ctx,binding,camera);if(stunBinding?.key===e.key)window.monsterStunPresentation?.draw(1,ctx,stunBinding,camera);if(weakenBinding?.key===e.key)window.ownerWeakenPresentation?.drawTarget(ctx,weakenBinding,camera);if(bindBinding?.key===e.key)window.ownerBindPresentation?.drawTarget(ctx,bindBinding,camera);if(snatchBinding?.key===e.key)window.ownerSnatcherPresentation?.drawTargetAfterBody(ctx,snatchBinding,camera);const areaBinding=areaStunBindings.find(binding=>binding.key===e.key);if(areaBinding)window.areaStunPresentation?.draw(1,ctx,areaBinding,camera);if(lowBinding?.key===e.key)lowFireball?.drawTargetAfterBody(ctx,lowBinding,camera);if(damageBinding)window.areaDamagePresentation?.drawTargetAfterBody(ctx,damageBinding,camera);for(const b of petTargetBindings)if(b.target.key===e.key){window.petTargetPresentation?.drawTargetAfterBody(ctx,b,camera);window.petFamilyPresentation?.drawTargetAfterBody(ctx,b,camera)}}})}
  queue.push({y:sim.player.pos.y,id:'character',draw:()=>{actorDraw(sim.player,'character',character);const binding=areaHealBindings.find(b=>b.actor===sim.player);if(binding)window.areaHealPresentation?.draw(1,ctx,binding,camera);window.areaDamagePresentation?.drawCasterAfterBody(ctx,areaDamageBindings,camera)}});
  sim.pets.forEach((a,i)=>queue.push({y:a.pos.y,id:i?'pet-'+(i+1):'pet',draw:()=>{actorDraw(a,'pet',pet);const binding=areaHealBindings.find(b=>b.actor===a);if(binding)window.areaHealPresentation?.draw(1,ctx,binding,camera)}}));
- queue.sort((a,b)=>a.y-b.y);drawOrder=queue.map(o=>({id:o.id,y:o.y}));for(const o of queue)o.draw();for(const o of layers[1])drawObject(o);
+ scene.finish();drawOrder=queue.map(o=>({id:o.id,y:o.y}));
  window.Experience?.drawParty(ctx,sim,camera,liveWorld,true);
  window.gameplay?.overlay();
  if(replay){
@@ -1211,7 +1204,7 @@ async function playReplay(index){
 }
 el('replay').onclick=()=>playReplay(Number(el('replay-case').value)).catch(console.error);
 
-function pointer(e){const rect=canvas.getBoundingClientRect();return {x:(e.clientX-rect.left)*canvas.width/rect.width,y:(e.clientY-rect.top)*canvas.height/rect.height}}
+function pointer(e){return window.WorldScene.pointer(canvas,e)}
 const memberMarquee=window.MemberMarquee?new window.MemberMarquee():null;
 let marqueePointer=null,marqueeEvent=null,marqueeConnectionGeneration=null;
 function marqueeInput(e){return {pointerId:e.pointerId,button:e.button,buttons:e.buttons,...pointer(e),altKey:e.altKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey,shiftKey:e.shiftKey}}
@@ -1282,7 +1275,7 @@ canvas.addEventListener('pointermove',e=>{
  if(marqueePointer!==null){e.preventDefault();marqueeEvent=marqueeInput(e);if(!memberMarquee.update(marqueeEvent,marqueeFrame()))cancelMemberMarquee();return}
  if(el('world-map-panel').open){dragging=null;return;}
  if(dragging&&(e.buttons!==1||e.pointerId!==dragging.pointerId)){const id=dragging.pointerId;dragging=null;if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);return}
- const p=pointer(e);if(dragging){const dx=p.x-dragging.start.x,dy=p.y-dragging.start.y;if(Math.hypot(dx,dy)>6)dragging.moved=true;if(dragging.moved){followCamera=false;camera.x=dragging.camera.x-dx;camera.y=dragging.camera.y-dy}}
+ const p=pointer(e);if(dragging&&window.WorldScene.drag(camera,dragging,p))followCamera=false;
  window.Experience?.hover(dragging?null:e,p.x+camera.x,p.y+camera.y,p);
  hover=N.worldToGrid(p.x+camera.x,p.y+camera.y);const inside=hover.x>=0&&hover.x<data.width&&hover.y>=0&&hover.y<data.height;el('hover').textContent=inside?`格子 (${hover.x}, ${hover.y}) · ${liveMode&&!live.ready?'通行情况尚未同步':nav.walkable(hover)?'可通行':'此处受阻'}`:'地图边界之外';
 });

@@ -3,19 +3,44 @@
 'use strict';
 const pendingKey='lrmm.remake.pending.v1';
 const errors={
+ BLOCKED:'目标格受阻，请重新选点。', NO_ROUTE:'没有可通行的路线。', STALE_ENTRY:'已切换地图，请重新选点。',
+ STALE_INPUT:'已被更新的移动指令替代。', INVALID_TARGET:'目标超出地图范围。',
  AUTH_FAILED:'账号或密码错误。', ALREADY_ACTIVE:'该账号已在线，请先退出原会话。',
  SESSION_EXPIRED:'会话已过期，请重新登录。', INVALID_NAME:'名称限 2–12 个字母、汉字或数字。',
  NAME_TAKEN:'角色名已被使用。', FULL:'三个角色槽已满。', SLOT_TAKEN:'该角色槽已被使用。',
  STALE_SELECTION:'角色列表已更新，请重新选择。', SPAWN_UNAVAILABLE:'出生地图暂不可用，请重新选择角色。',
  STALE_SESSION:'会话已变更，请刷新。', NOT_OWNED:'角色不属于当前账号。', UNAVAILABLE:'该功能尚未开放。'
 };
+const cell=a=>Array.isArray(a)&&a.length===2&&a.every(n=>Number.isInteger(n)&&n>=0&&n<256);
+function validMotion(m,from){
+ if(!m||!cell(from)||typeof m.moving!=='boolean'||
+    !Number.isInteger(m.direction)||m.direction<0||m.direction>7)return false;
+ const path=m.preview??[];
+ if(!Array.isArray(path)||path.length>4||m.moving!==(path.length>0))return false;
+ for(const step of path){
+  if(!cell(step)||Math.max(...step.map((v,i)=>Math.abs(v-from[i])))!==1)return false;
+  from=step;
+ }
+ return true;
+}
+function validWorld(w){
+ const m=w.motion;
+ return Array.isArray(w.maps)&&w.maps.some(r=>r.map===w.map)&&w.maps.every(r=>/^\d{3}$/.test(r.map))&&
+  validMotion(m,w.player.cell)&&cell(m.target)&&Number.isSafeInteger(m.input_seq)&&m.input_seq>=0&&
+  w.entities&&Object.entries(w.entities).every(([id,p])=>id!==w.player.id&&p.id===id&&validMotion(p,p.cell))&&
+  (w.exits??[]).every(g=>cell(g.exit)&&w.maps.some(r=>r.map===g.to));
+}
 function checkState(s){
  if(!s||!['selecting','entering','online'].includes(s.phase)||
     ![s.epoch,s.version,s.selection_id,s.last_event_id,s.entry_generation].every(n=>Number.isSafeInteger(n)&&n>=0)||
     !Array.isArray(s.characters)||!Array.isArray(s.features)||s.ready!==(s.phase==='online'))throw Error('snapshot');
  if(s.ready){
   const p=s.world?.player;
-  if(s.world?.map!=='057'||p?.map!=='057'||p.cell?.join(',')!=='91,110'||
+  const w=s.world;
+  if(!p||w.map!==p.map||!/^\d{3}$/.test(p.map)||!cell(p.cell)||!s.entry_generation||
+     (s.features.includes('move')?
+       !validWorld(w):
+       p.map!=='057'||p.cell.join(',')!=='91,110')||
      !s.characters.some(c=>c.id===p.id&&c.slot===p.slot&&c.head===p.head&&c.type===p.type&&c.name===p.name))throw Error('entry');
  }
  return s;
@@ -27,8 +52,11 @@ function advance(s,message){
  if(e.id<=s.last_event_id)return s;
  if(e.id!==s.last_event_id+1||e.version!==s.version+1||
     e.state?.version!==e.version||e.state.epoch!==e.epoch||e.state.last_event_id!==e.id||
-    e.entry_generation!==e.state.entry_generation||e.entry_generation<s.entry_generation||
+    e.entry_generation!==e.state.entry_generation||e.entry_generation<s.entry_generation||e.entry_generation>s.entry_generation+1||
     (e.type!=='snapshot'&&e.entry_generation!==s.entry_generation))throw Error('gap');
+ if(s.ready&&e.state.ready&&s.entry_generation===e.entry_generation&&
+    (e.state.world?.map!==s.world.map||e.state.world.player?.id!==s.world.player.id||
+     e.state.world.motion?.input_seq<s.world.motion?.input_seq))throw Error('entry');
  return checkState(e.state);
 }
 class RemakeConnection {
@@ -39,6 +67,7 @@ class RemakeConnection {
   this.busy=false;
   this.connected=false;
   this.pending=null;
+  this.inputSeq=0;
   try{this.pending=sessionStorage.getItem(pendingKey)}catch{}
  }
  remember(id){
@@ -137,6 +166,23 @@ class RemakeConnection {
   clearTimeout(this.timer);
   if(next.phase==='entering')this.timer=setTimeout(()=>this.sync(),5000);
  }
+ // Movement is supersedable. Never lock the UI or replay it as a durable operation.
+ async move(action,fields={}){
+  const s=this.state,g=this.generation;
+  if(this.busy||!this.connected||!s?.ready||!s.features.includes(action==='navigate'?'navigate':'move'))return;
+  const input_seq=this.inputSeq=Math.max(this.inputSeq,s.world.motion.input_seq)+1;
+  const {epoch,version,entry_generation}=s;
+  const current=()=>g===this.generation&&input_seq===this.inputSeq&&this.state?.entry_generation===entry_generation;
+  try{
+   const result=await this.request('move',{...fields,epoch,version,entry_generation,input_seq,action});
+   if(result.input_seq!==input_seq)throw Error('ack');
+  }catch(error){
+   if(!current())return;
+   if(error.status===401)this.offline(error.message);
+   else if(error.code==='STALE_INPUT'||error.code==='STALE_ENTRY'||!(error.status<500))this.sync('正在重新核对当前位置…');
+   else this.view.movementError(error.message);
+  }
+ }
  async send(path,fields={}){
   if(this.busy||(!this.connected&&path!=='login'))return;
   const s=this.state;
@@ -164,7 +210,7 @@ class RemakeConnection {
     return;
    }
    if(path==='logout'||path==='characters/cancel'){
-    if(!answer.revoked||answer.replayed||path==='logout'&&answer.saved_version!==s.version)throw Error('revocation');
+    if(!answer.revoked||answer.replayed||path==='logout'&&(!Number.isSafeInteger(answer.saved_version)||answer.saved_version<s.version))throw Error('revocation');
     this.offline(path==='logout'?'已保存并下线。':'已取消选角并下线。');
     return;
    }

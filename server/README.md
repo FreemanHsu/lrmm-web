@@ -1,19 +1,23 @@
-# 自研游戏服务端 · S1 本机试玩
+# 自研游戏服务端 · S2 四图双人世界
 
 [验收报告](acceptance/s1/ACCEPTANCE.md) · [S1 开发提示词](prompts/S1.md) · [路线图](ROADMAP.md) · [四个模板](internal/store/README.md) · [Web 契约](contract/README.md) · [057 出生区](world/README.md)
 
-同一份网页现有两个入口。S1 由 Go 单进程直接提供网页与九条 API，独立 PostgreSQL 保存新档。旧入口继续使用原网关。S1 本机服只开放登录、建角、选角、057 静止展示、刷新恢复和退出。每个账号有三个槽，同账号一次只能登录一处。多人互见、移动和传送从 S2 开始。
+[S2–S6 已确认范围](prompts/S2-S6.md) · [连续验收](acceptance/S2-S6.md) · [S2 实测](acceptance/s2/ACCEPTANCE.md) · [地图发布](world/PUBLISH.md)
+
+同一套网页有两个入口，新服由 Go 和独立 PostgreSQL 提供服务，旧入口沿用原网关。新服支持每账号三个槽、四模板、同图互见和四图往返。点击地面行走、再点改道，拖动查看远处。选择目的地后点「自动寻路」，按 Esc 或点「停止移动」取消。右键角色查看位置。
+
+本版命令默认使用全新的 v03 目录和 18804。原 S1 的 play 和 18801 独立保留，勿用本版升级用户试玩档。
 
 ## 在已准备好的 MacBook 试玩
 
-从仓库根运行。第一次 `demo` 会建库、迁移并生成两个随机账号，以后复用。账号和密码每行一组，只保存在本机 `var/s1/play/accounts.txt`，权限 0600。不要共享这个文件。
+从仓库根运行。第一次 `demo` 会建库、迁移并生成两个随机账号，以后复用。账号和密码每行一组，只保存在本机 `var/s1/v03/accounts.txt`，权限 0600。不要共享这个文件。
 
 ```sh
 server/s1 demo
 server/s1 health
 ```
 
-打开 [本机试玩服](http://[::1]:18801/?mode=remake)，输入一个账号和密码，点「创建新角色」，选空槽、模板并命名，创建后选择角色、点「进入游戏」。第二个账号使用独立浏览器配置或无痕窗口。可刷新页面，退出时等到「已保存并下线」。在选角页点「取消选角」也会下线。关掉所有标签而未退出时，租约在最后一次续期后两分钟失效。
+打开 [本机试玩服](http://[::1]:18804/?mode=remake)，输入一个账号和密码，点「创建新角色」，选空槽、模板并命名，创建后选择角色、点「进入游戏」。第二个账号使用独立浏览器配置或无痕窗口。可刷新页面，退出时等到「已保存并下线」。在选角页点「取消选角」也会下线。关掉所有标签而未退出时，租约在最后一次续期后两分钟失效。
 
 ```sh
 server/s1 account     # 可选，交互创建自己的新账号，密码不回显
@@ -36,7 +40,7 @@ LRMM_CONFIG=/dev/null LRMM_CLIENT_ROOT="/path/to/client" .venv/bin/python tools/
 server/s1 demo
 ```
 
-运行依赖 web 的源码、world-data.js、avatar-assets.js、057 两张地图图集、native-entry 背景、建角预览和四张基础角色图集。缺文件时启动会报出路径，详见[静态资源白名单](internal/httpapi/assets.go)。运行不读取旧档、镜像或研究目录。无需网关、SSH 或 Windows。入口只接受 IPv6 回环主机，不能用 localhost 或旧入口地址替换。
+运行依赖 web 的源码、world-data.js、avatar-assets.js、四图的地图图集、数据脚本、小地图及背景音乐、native-entry 背景、建角预览和四张基础角色图集。缺文件时启动会报出路径，详见[静态资源白名单](internal/httpapi/assets.go)。运行不读取旧档、镜像或研究目录。无需网关、SSH 或 Windows。入口只接受 IPv6 回环主机，不能用 localhost 或旧入口地址替换。
 
 ## 代码导航
 
@@ -52,7 +56,7 @@ server/s1 demo
 
 |用途|HTTP|本地目录与数据库|
 |---|---|---|
-|试玩|[18801](http://[::1]:18801/?mode=remake)|var/s1/play · lrmm_s1_play|
+|试玩|[18804](http://[::1]:18804/?mode=remake)|var/s1/v03 · lrmm_s1_v03|
 |浏览器验收|[18802](http://[::1]:18802/?mode=remake)|var/s1/e2e · lrmm_s1_e2e|
 |Go 集成|临时 HTTP 监听|var/s1/test · lrmm_s1_test|
 
@@ -67,4 +71,4 @@ server/s1 browser
 server/s1 stop e2e
 ```
 
-[浏览器验收](acceptance/s1/browser.py)使用仓库 .venv 中的 Playwright 和应用程序目录的 Chrome。Go 包测试若直接运行且没有 S1_TEST_DSN，会跳过 PG 测试，完整验收应使用上面的脚本。历史基线另见 [S0 验收](../research/s0/ACCEPTANCE.md)、[设计](design/README.md)、[存档映射](migration/README.md)和[行为对照](regression/README.md)。S0 的 SQLite 练习不参与运行。
+[浏览器验收](acceptance/s2/browser.py)使用仓库 .venv 中的 Playwright 和应用程序目录的 Chrome。Go 包测试若直接运行且没有 S1_TEST_DSN，会跳过 PG 测试，完整验收应使用上面的脚本。历史基线另见 [S0 验收](../research/s0/ACCEPTANCE.md)、[设计](design/README.md)、[存档映射](migration/README.md)和[行为对照](regression/README.md)。S0 的 SQLite 练习不参与运行。

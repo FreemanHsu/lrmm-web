@@ -45,7 +45,8 @@ func TestHTTPBoundary(t *testing.T) {
 		{host, "/api/login", "http://" + host, "valid", "application/json", `{"account":null}`, 400},
 		{host, "/api/login", "http://" + host, "valid", "application/json", strings.Repeat(" ", 8193), 400},
 		{host, "/api/characters/select", "http://" + host, "valid", "application/json", `{"gold":"1"}`, 400},
-		{host, "/api/move", "", "", "", "", 501},
+		{host, "/api/move", "", "", "", "", 403},
+		{host, "/api/move", "http://" + host, "valid", "application/json", `{"speed":99}`, 400},
 		{host, "/api/attack", "", "", "", "", 501},
 		{host, "/api/arm", "", "", "", "", 404},
 	} {

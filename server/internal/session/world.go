@@ -1,0 +1,318 @@
+package session
+
+import (
+	"context"
+	"errors"
+	"log"
+	"reflect"
+	"slices"
+	"time"
+
+	"lrmm/internal/maps"
+	"lrmm/internal/store"
+	sim "lrmm/internal/world"
+)
+
+const checkpointInterval = 2 * time.Second
+const disconnectGrace = 5 * time.Second
+
+var zones = []map[string]string{
+	{"map": "057", "label": "马吉利塔"}, {"map": "003", "label": "马吉利塔北部"},
+	{"map": "006", "label": "马吉利塔西海岸"}, {"map": "023", "label": "米格瑞塔南部草原"},
+}
+
+func position(c store.Character) maps.Position {
+	return maps.Position{Map: c.Map, Cell: c.Cell, Layer: c.EntryLayer}
+}
+
+// Whitelist projection for a different account. Never embed a Character here.
+type publicActor struct {
+	ID    string    `json:"id"`
+	Name  string    `json:"name"`
+	Type  int       `json:"type"`
+	Head  int       `json:"head"`
+	Level int       `json:"level"`
+	Cell  maps.Cell `json:"cell"`
+
+	Moving    bool        `json:"moving"`
+	Direction int         `json:"direction"`
+	Preview   []maps.Cell `json:"preview"`
+}
+
+func (l *lease) public() publicActor {
+	c, m := l.actor, l.motion
+	return publicActor{c.ID, c.Name, c.Type, c.Head, c.Level, c.Cell, m.Moving, m.Direction, m.Preview(4)}
+}
+
+func (l *lease) project(kind, req string) {
+	c, m := l.actor, l.motion
+	l.state.Characters = slices.Clone(l.state.Characters)
+	for i, v := range l.state.Characters {
+		if v.ID == c.ID {
+			l.state.Characters[i] = c
+		}
+	}
+	l.state.World = map[string]any{
+		"map": c.Map, "player": c, "clock": map[string]int64{"server_tick": l.service.now().UnixMilli()},
+		"entities": l.peers, "pets": map[string]any{}, "maps": zones, "exits": l.service.atlas.Gates(c.Map),
+		"motion": map[string]any{"input_seq": l.inputSeq, "direction": m.Direction, "moving": m.Moving,
+			"target": m.Target, "destination": m.Destination, "preview": m.Preview(4)},
+	}
+	l.state.Latest = []map[string]any{{"slot": 0, "cell": c.Cell, "target": m.Target}}
+	l.dirty = false
+	l.publish(kind, req)
+}
+
+// Input ordering is independent of presentation events. Movement never
+// extends a lease on its own. The authenticated stream maintains its TTL.
+func (s *Service) move(token string, r Request) Result {
+	s.mu.Lock()
+	l := s.leases[token]
+	s.mu.Unlock()
+	if l == nil {
+		return failure(401, "SESSION_EXPIRED")
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.timer == nil || !s.now().Before(l.expires) {
+		return failure(401, "SESSION_EXPIRED")
+	}
+	if l.uncertain != "" || !l.resolvePosition() {
+		return failure(503, "STORAGE_UNAVAILABLE")
+	}
+	if !l.state.Ready || l.detached(s.now()) {
+		return failure(409, "INVALID_PHASE")
+	}
+	if r.Epoch != l.state.Epoch {
+		return failure(409, "STALE_SESSION")
+	}
+	if r.EntryGeneration != l.state.EntryGeneration {
+		return failure(409, "STALE_ENTRY")
+	}
+	if r.Version <= 0 || r.Version > l.state.Version {
+		return failure(409, "STALE_VERSION")
+	}
+	if r.InputSeq <= l.inputSeq || r.InputSeq > 9007199254740991 {
+		return failure(409, "STALE_INPUT")
+	}
+	var err error
+	switch {
+	case r.Action == "move" && r.X != nil && r.Y != nil && r.Destination == "":
+		err = l.motion.Move(s.atlas, maps.Cell{*r.X, *r.Y})
+	case r.Action == "navigate" && r.X == nil && r.Y == nil && len(r.Destination) == 3:
+		err = l.motion.Navigate(s.atlas, r.Destination)
+	case r.Action == "stop" && r.X == nil && r.Y == nil && r.Destination == "":
+		l.motion.Stop()
+	default:
+		return failure(422, "INVALID_INPUT")
+	}
+	// Even a rejected click supersedes older in-flight input, but it does
+	// not cancel the previously accepted path.
+	l.inputSeq = r.InputSeq
+	l.dirty = true
+	if errors.Is(err, sim.ErrBlocked) {
+		return failure(422, "BLOCKED")
+	}
+	if err != nil {
+		return failure(422, "NO_ROUTE")
+	}
+	return Result{200, map[string]any{"input_seq": l.inputSeq}}
+}
+
+// StartWorld runs one fixed-step simulation. A delayed tick slows the world
+// instead of granting unbounded catch-up credit.
+func (s *Service) StartWorld() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.closed || s.stop != nil {
+		return
+	}
+	s.stop = make(chan struct{})
+	s.stopped = make(chan struct{})
+	go func() {
+		defer close(s.stopped)
+		ticker := time.NewTicker(time.Second / sim.TickRate)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-s.stop:
+				return
+			case <-ticker.C:
+				s.step()
+			}
+		}
+	}()
+}
+
+func (l *lease) detached(now time.Time) bool {
+	return !l.detachedAt.IsZero() && now.Sub(l.detachedAt) >= disconnectGrace
+}
+
+func (s *Service) step() {
+	s.mu.Lock()
+	list := make([]*lease, 0, len(s.leases))
+	for _, l := range s.leases {
+		list = append(list, l)
+	}
+	s.mu.Unlock()
+	// Only this goroutine locks multiple leases. Never take registry -> lease.
+	now := s.now()
+	active := list[:0]
+	for _, l := range list {
+		l.mu.Lock()
+		if l.timer == nil || !now.Before(l.expires) {
+			l.revoke()
+			l.mu.Unlock()
+			continue
+		}
+		if !l.state.Ready || l.uncertain != "" {
+			l.mu.Unlock()
+			continue
+		}
+		if l.detached(now) {
+			if l.pending != nil {
+				l.finish(false)
+			}
+			if l.motion.Moving {
+				l.motion.Stop()
+				l.dirty = true
+			}
+			if l.pending == nil && l.actor.PositionRevision != l.savedRevision {
+				l.queue(l.motion)
+			}
+			l.syncPeers(map[string]publicActor{})
+			l.mu.Unlock()
+			continue
+		}
+		l.advance(now)
+		active = append(active, l)
+	}
+	for _, l := range active {
+		peers := make(map[string]publicActor)
+		for _, other := range active {
+			if l != other && sim.Visible(l.motion.Pos, other.motion.Pos) {
+				peers[other.actor.ID] = other.public()
+			}
+		}
+		l.syncPeers(peers)
+	}
+	for _, l := range active {
+		l.mu.Unlock()
+	}
+}
+
+func (l *lease) syncPeers(peers map[string]publicActor) {
+	if l.dirty || !reflect.DeepEqual(l.peers, peers) {
+		l.peers = peers
+		kind := "world"
+		if l.state.World["map"] != l.actor.Map {
+			kind = "snapshot"
+		}
+		l.project(kind, "")
+	}
+}
+
+func (l *lease) advance(now time.Time) {
+	if l.pending != nil && !l.finish(false) {
+		return
+	}
+	next := l.motion
+	if next.Step(l.service.atlas) {
+		if next.Pos.Map != l.actor.Map {
+			l.queue(next)
+			return
+		}
+		l.acceptMotion(next)
+	} else {
+		l.motion = next
+	}
+	if l.actor.PositionRevision != l.savedRevision && now.Sub(l.savedAt) >= checkpointInterval {
+		l.queue(l.motion)
+	}
+}
+
+func (l *lease) acceptMotion(m sim.Motion) {
+	l.actor = at(l.actor, m.Pos)
+	l.motion = m
+	l.dirty = true
+}
+
+func at(c store.Character, p maps.Position) store.Character {
+	if position(c) != p {
+		c.Map, c.Cell, c.EntryLayer = p.Map, p.Cell, p.Layer
+		c.PositionRevision++
+	}
+	return c
+}
+
+// Waiting for a slow checkpoint must not hold other players' locks. Freeze
+// only the submitting actor until the same revision has been acknowledged.
+// The worker never reads mutable session state or publishes a projection.
+type checkpoint struct {
+	motion sim.Motion
+	done   chan error
+}
+
+func (l *lease) queue(m sim.Motion) {
+	if l.pending != nil {
+		panic("overlapping position writes")
+	}
+	done := make(chan error, 1)
+	l.pending = &checkpoint{m, done}
+	db, account, epoch, c := l.service.db, l.account, l.state.Epoch, at(l.actor, m.Pos)
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+		defer cancel()
+		done <- db.Checkpoint(ctx, account, epoch, c)
+	}()
+}
+
+func (l *lease) finish(wait bool) bool {
+	p := l.pending
+	var err error
+	if wait {
+		err = <-p.done
+	} else {
+		select {
+		case err = <-p.done:
+		default:
+			return false
+		}
+	}
+	l.pending = nil
+	if err != nil {
+		log.Print("position checkpoint unconfirmed; freezing movement")
+		l.queue(p.motion)
+		return false
+	}
+	if p.motion.Pos.Map != l.actor.Map {
+		l.state.EntryGeneration++
+		l.acceptMotion(p.motion)
+	}
+	l.savedAt = l.service.now()
+	l.savedRevision = l.actor.PositionRevision
+	return true
+}
+
+func (l *lease) flush() {
+	if l.pending == nil && l.actor.PositionRevision != l.savedRevision {
+		l.queue(l.motion)
+	}
+	if l.pending != nil && !l.finish(true) {
+		log.Print("shutdown with unconfirmed position checkpoint")
+	}
+}
+
+// Called under the actor's lease lock before serving an HTTP action.
+func (l *lease) resolvePosition() bool {
+	if l.pending == nil {
+		return true
+	}
+	if !l.finish(true) {
+		return false
+	}
+	if l.actor.Map != l.state.World["map"] {
+		l.syncPeers(map[string]publicActor{})
+	}
+	return true
+}

@@ -39,20 +39,21 @@ func Templates() []Template {
 }
 
 type Character struct {
-	ID             string `json:"id"`
-	Slot           int    `json:"slot"`
-	Name           string `json:"name"`
-	Level          int    `json:"level"`
-	Experience     string `json:"experience"`
-	Gold           string `json:"gold"`
-	Map            string `json:"map"`
-	Cell           [2]int `json:"cell"`
-	Template       string `json:"template"`
-	Type           int    `json:"type"`
-	Head           int    `json:"head"`
-	Stats          Stats  `json:"stats"`
-	EntryLayer     int    `json:"-"`
-	ContentVersion int    `json:"content_version"`
+	ID               string `json:"id"`
+	Slot             int    `json:"slot"`
+	Name             string `json:"name"`
+	Level            int    `json:"level"`
+	Experience       string `json:"experience"`
+	Gold             string `json:"gold"`
+	Map              string `json:"map"`
+	Cell             [2]int `json:"cell"`
+	Template         string `json:"template"`
+	Type             int    `json:"type"`
+	Head             int    `json:"head"`
+	Stats            Stats  `json:"stats"`
+	EntryLayer       int    `json:"entry_layer"`
+	PositionRevision int64  `json:"-"`
+	ContentVersion   int    `json:"content_version"`
 }
 
 type Operation struct {

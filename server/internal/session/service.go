@@ -12,10 +12,18 @@ import (
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
+	"lrmm/internal/maps"
 	"lrmm/internal/store"
+	sim "lrmm/internal/world"
 )
 
 type Request struct {
+	// omitempty preserves the canonical digest of S1 receipts.
+	InputSeq        int64  `json:"input_seq,omitempty"`
+	Action          string `json:"action,omitempty"`
+	X               *int   `json:"x,omitempty"`
+	Y               *int   `json:"y,omitempty"`
+	Destination     string `json:"destination,omitempty"`
 	Account         string `json:"account"`
 	Password        string `json:"password"`
 	RequestID       string `json:"request_id"`
@@ -67,6 +75,9 @@ func databaseError(err error) Result {
 var validID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,80}$`)
 
 type Service struct {
+	atlas     *maps.Atlas
+	stop      chan struct{}
+	stopped   chan struct{}
 	db        *store.Store
 	worldPath string
 	now       func() time.Time
@@ -88,7 +99,16 @@ type lease struct {
 	state          Snapshot
 	// Resolve uncertain transactions under the same lease before serving reads
 	// or accepting further writes.
-	uncertain string
+	uncertain     string
+	actor         store.Character
+	motion        sim.Motion
+	inputSeq      int64
+	savedRevision int64
+	savedAt       time.Time
+	detachedAt    time.Time
+	pending       *checkpoint
+	dirty         bool
+	peers         map[string]publicActor
 }
 
 func New(db *store.Store, worldPath string, now func() time.Time, ttl time.Duration) *Service {
@@ -104,7 +124,11 @@ func New(db *store.Store, worldPath string, now func() time.Time, ttl time.Durat
 	if err != nil {
 		panic(err)
 	}
-	return &Service{db: db, worldPath: worldPath, now: now, ttl: ttl, dummy: dummy, leases: make(map[string]*lease)}
+	atlas, err := maps.Load()
+	if err != nil {
+		panic(err)
+	}
+	return &Service{atlas: atlas, db: db, worldPath: worldPath, now: now, ttl: ttl, dummy: dummy, leases: make(map[string]*lease)}
 }
 
 func (s *Service) Login(ctx context.Context, r Request) (string, Result) {
@@ -215,6 +239,9 @@ func (l *lease) renew(ctx context.Context) Result {
 		return databaseError(err)
 	}
 	l.expires = expires
+	if !l.resolvePosition() {
+		return failure(503, "STORAGE_UNAVAILABLE")
+	}
 	if l.uncertain != "" {
 		return l.reconcile(ctx)
 	}
@@ -235,14 +262,27 @@ func (l *lease) revoke() {
 
 func (s *Service) Close() {
 	s.mu.Lock()
+	if s.closed {
+		s.mu.Unlock()
+		return
+	}
 	s.closed = true
+	if s.stop != nil {
+		close(s.stop)
+	}
 	active := make([]*lease, 0, len(s.leases))
 	for _, l := range s.leases {
 		active = append(active, l)
 	}
 	s.mu.Unlock()
+	if s.stopped != nil {
+		<-s.stopped
+	}
 	for _, l := range active {
 		l.mu.Lock()
+		if l.timer != nil && l.state.Ready && l.uncertain == "" {
+			l.flush()
+		}
 		l.revoke()
 		l.mu.Unlock()
 	}

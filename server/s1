@@ -15,7 +15,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 HOME = ROOT / 'var' / 's1'
 BINARY = HOME / 'lrmm'
-PORTS = {'play': 18801, 'e2e': 18802, 'test': 18803}
+PORTS = {'play': 18801, 'e2e': 18802, 'test': 18803, 'v03': 18804}
 os.chdir(ROOT)
 os.umask(0o077)
 # Do not inherit a remote database, a service definition or proxy for localhost.
@@ -101,7 +101,7 @@ class Local:
             connection.request('GET', '/healthz')
             response = connection.getresponse()
             return response.status == 200 and json.loads(response.read(512)) == {
-                'ok': True, 'mode': 'remake', 'schema': 1}
+                'ok': True, 'mode': 'remake', 'schema': 2}
         except (OSError, ValueError, http.client.HTTPException):
             return False
         finally:
@@ -150,17 +150,23 @@ class Local:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=['build', 'migrate', 'account', 'demo', 'start', 'stop',
-                                            'restart', 'health', 'test', 'browser'])
-    parser.add_argument('profile', choices=list(PORTS), default='play', nargs='?')
+                                            'restart', 'health', 'test', 'browser', 's2'])
+    parser.add_argument('profile', choices=list(PORTS), default='v03', nargs='?')
     args = parser.parse_args()
     cmd = args.command
     HOME.mkdir(exist_ok=True, parents=True)
     if HOME.is_symlink():
         raise SystemExit('S1 home must be local')
     HOME.chmod(0o700)
+    if cmd in ('browser', 's2'):
+        suite = 's2' if cmd == 'browser' else cmd
+        cmd = 'browser'
     profile = {'test': 'test', 'browser': 'e2e'}.get(cmd, args.profile)
-    if cmd == 'demo' and profile != 'play':
-        parser.error('demo is only for the play profile')
+    if cmd == 'build':
+        build()
+        return
+    if cmd == 'demo' and profile not in ('play', 'v03'):
+        parser.error('demo requires play or v03')
     if cmd in ('start', 'restart', 'health') and profile == 'test':
         parser.error('test has no HTTP service')
     local = Local(profile)
@@ -174,9 +180,6 @@ def main():
             if not local.running() or not local.healthy():
                 raise SystemExit('S1 offline')
             print('S1 OK')
-            return
-        if cmd == 'build':
-            build()
             return
         if cmd != 'test':
             build()
@@ -218,7 +221,7 @@ def main():
         else:
             local.start()
     if cmd == 'browser':
-        run('.venv/bin/python', '-B', 'server/acceptance/s1/browser.py', env=env)
+        run('.venv/bin/python', '-B', f'server/acceptance/{suite}/browser.py', env=env)
 
 
 if __name__ == '__main__':

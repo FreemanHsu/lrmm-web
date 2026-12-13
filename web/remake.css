@@ -44,3 +44,39 @@ canvas{display:block;max-width:100%;max-height:calc(100dvh - 130px);object-fit:c
  img{height:68px;width:52px}
  .hud{position:static;font-size:13px}
 }
+[data-phase=online]{gap:8px;padding:8px}
+[data-phase=online] #entry{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+[data-phase=online] .server-name{justify-content:flex-start}
+[data-phase=online] .server-name strong{font-size:18px}
+[data-phase=online] p{margin:0}
+.place{width:min(1280px,100%);font-size:14px}
+.place button,.place select{padding:6px 12px;white-space:nowrap}
+.place select{background:#fef4d8;border-radius:5px;color:#203456;font:inherit;max-width:100%}
+#world{touch-action:none;margin:auto;max-height:calc(100dvh - 174px);cursor:crosshair;border-radius:10px}
+.place:has(#world[hidden]) .hud{position:static}
+.place:has(#world:not([hidden])) .hud{position:absolute}
+.hud{pointer-events:none;box-shadow:0 3px 9px #11233940;width:fit-content;padding:6px 12px;gap:18px;background:#13283ce6}
+.hud button{pointer-events:auto}
+#position{color:#ffe6a8}
+#motion,#status{color:#bceee6}
+#travel,#nearby-players,#bgm-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#travel{margin:8px 0}
+#walk-start{background:linear-gradient(#b45e35,#883617)}
+#nearby-players:not(:empty)::before{content:"附近玩家";color:#a1dcd8}
+#bgm-controls{float:right;font-size:13px;color:#b7d0e4}
+#bgm-volume{padding:0;width:86px}
+#bgm-controls button{padding:3px 8px}
+#status{display:inline-block}
+#player-menu,#minimap-panel{position:absolute;z-index:1;top:64px;right:10px;max-width:calc(100% - 20px)}
+#minimap-panel{width:440px;max-height:65dvh;overflow:auto;padding:12px}
+#minimap-panel h2{margin:0;text-align:left;font-size:18px}
+#minimap-panel button{float:right}
+#minimap-panel #minimap-canvas{width:100%;height:auto}
+#minimap-legend,#minimap-tip{font-size:13px;color:#abe5de}
+#player-menu{display:grid;gap:8px;top:24%;right:22%;padding:14px;background:#14293bf5;border:2px solid #dbb879;border-radius:10px;box-shadow:0 5px 16px #0005}
+#player-menu strong{color:#ffe6a8}
+@media(max-width:800px){
+ .place:has(#world:not([hidden])) .hud{position:static;gap:6px;margin-top:6px;width:100%}
+ #world{max-height:unset}
+ #bgm-controls{float:none}
+}

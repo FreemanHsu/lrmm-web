@@ -70,14 +70,14 @@ func (s *Store) Renew(ctx context.Context, account string, epoch int64, now, exp
 }
 
 const characterSQL = `SELECT c.id::text,c.slot,c.name,g.level,g.experience::text,g.gold::text,p.zone,p.x,p.y,
- c.hero_type::text,c.hero_type,c.head,g.str,g.dex,g.aim,g.luck,g.hp,g.mp,p.entry_layer,p.content_version
+ c.hero_type::text,c.hero_type,c.head,g.str,g.dex,g.aim,g.luck,g.hp,g.mp,p.entry_layer,p.content_version,p.position_revision
  FROM characters c LEFT JOIN progress g ON g.character_id=c.id LEFT JOIN positions p ON p.character_id=c.id
  WHERE c.account=$1`
 
 func readCharacter(row pgx.Row) (Character, error) {
 	var c Character
 	err := row.Scan(&c.ID, &c.Slot, &c.Name, &c.Level, &c.Experience, &c.Gold, &c.Map, &c.Cell[0], &c.Cell[1],
-		&c.Template, &c.Type, &c.Head, &c.Stats.Str, &c.Stats.Dex, &c.Stats.Aim, &c.Stats.Luck, &c.Stats.HP, &c.Stats.MP, &c.EntryLayer, &c.ContentVersion)
+		&c.Template, &c.Type, &c.Head, &c.Stats.Str, &c.Stats.Dex, &c.Stats.Aim, &c.Stats.Luck, &c.Stats.HP, &c.Stats.MP, &c.EntryLayer, &c.ContentVersion, &c.PositionRevision)
 	return c, err
 }
 
@@ -137,6 +137,9 @@ func (s *Store) write(ctx context.Context, account string, epoch int64, op *Oper
 		if err != nil {
 			return err
 		}
+		if *op == (Operation{}) {
+			return apply(tx, nil)
+		}
 		prior, err := lookup(ctx, tx, account, op.RequestID)
 		if err != nil {
 			return err
@@ -150,9 +153,6 @@ func (s *Store) write(ctx context.Context, account string, epoch int64, op *Oper
 		if err = apply(tx, nil); err != nil {
 			return err
 		}
-		if *op == (Operation{}) {
-			return nil
-		}
 		_, err = tx.Exec(ctx, `INSERT INTO receipts(account,epoch,request_id,digest,kind,version,selection_id,character_id,slot)
   VALUES ($1,$2,$3,$4,$5,$6,$7,NULLIF($8,'')::bigint,$9)`, account, epoch, op.RequestID, op.Digest, op.Kind, op.Version, op.SelectionID, op.CharacterID, op.Slot)
 		return err
@@ -160,6 +160,10 @@ func (s *Store) write(ctx context.Context, account string, epoch int64, op *Oper
 }
 
 func (s *Store) Release(ctx context.Context, account string, epoch int64, op Operation) error {
+	return s.ReleaseAt(ctx, account, epoch, op, nil)
+}
+
+func (s *Store) ReleaseAt(ctx context.Context, account string, epoch int64, op Operation, c *Character) error {
 	if op != (Operation{}) && op.Kind != "logout" && op.Kind != "cancel" {
 		return rejection("INVALID_REQUEST")
 	}
@@ -167,6 +171,11 @@ func (s *Store) Release(ctx context.Context, account string, epoch int64, op Ope
 		// A previous epoch's receipt can never release the current lease.
 		if prior != nil {
 			return rejection("ID_CONFLICT")
+		}
+		if c != nil {
+			if err := savePosition(ctx, tx, account, *c); err != nil {
+				return err
+			}
 		}
 		_, err := tx.Exec(ctx, `UPDATE login_leases SET expires_at=NULL WHERE account=$1`, account)
 		return err

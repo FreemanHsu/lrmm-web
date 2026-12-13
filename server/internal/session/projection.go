@@ -3,8 +3,10 @@ package session
 import (
 	"context"
 	"encoding/json"
+	sim "lrmm/internal/world"
 	"os"
 	"slices"
+	"time"
 
 	"lrmm/internal/store"
 )
@@ -49,6 +51,7 @@ func (s *Service) Subscribe(ctx context.Context, token string) (<-chan Event, fu
 	defer l.mu.Unlock()
 	stream := make(chan Event, 16)
 	l.streams[stream] = struct{}{}
+	l.detachedAt = time.Time{}
 	return stream, func() {
 		l.mu.Lock()
 		defer l.mu.Unlock()
@@ -59,6 +62,9 @@ func (s *Service) Subscribe(ctx context.Context, token string) (<-chan Event, fu
 func (l *lease) drop(stream chan Event) {
 	if _, ok := l.streams[stream]; ok {
 		delete(l.streams, stream)
+		if len(l.streams) == 0 {
+			l.detachedAt = l.service.now()
+		}
 		close(stream)
 		// Discard any pending private projection after revocation/overflow.
 		for range stream {
@@ -119,7 +125,7 @@ func validSpawn(path string, c store.Character) bool {
 func (l *lease) enter(c store.Character, requestID string) {
 	l.state.Phase = "entering"
 	l.publish("phase", requestID)
-	if !validSpawn(l.service.worldPath, c) {
+	if c.ContentVersion != 2 || !l.service.atlas.Valid(position(c)) || !validSpawn(l.service.worldPath, store.Character{Map: "057", Cell: [2]int{91, 110}, EntryLayer: 254, ContentVersion: 1}) {
 		l.state.Phase = "selecting"
 		l.state.SelectionID++
 		l.state.Code = "SPAWN_UNAVAILABLE"
@@ -129,12 +135,15 @@ func (l *lease) enter(c store.Character, requestID string) {
 	l.state.Phase = "online"
 	l.state.Ready = true
 	l.state.EntryGeneration++
-	l.state.Features = []string{"logout"}
-	l.state.World = map[string]any{
-		"map": c.Map, "player": c, "clock": map[string]int64{"server_tick": l.service.now().UnixMilli()},
-		"entities": map[string]any{}, "pets": map[string]any{},
+	l.state.Features = []string{"logout", "move", "navigate"}
+	l.actor = c
+	l.motion = sim.Motion{Pos: position(c)}
+	l.motion.Stop()
+	l.savedAt = l.service.now()
+	l.savedRevision = c.PositionRevision
+	if len(l.streams) == 0 {
+		l.detachedAt = l.savedAt
 	}
-	// latest indexes the local party, not the account's three character slots.
-	l.state.Latest = []map[string]any{{"slot": 0, "cell": c.Cell, "target": c.Cell}}
-	l.publish("snapshot", requestID)
+	l.peers = map[string]publicActor{}
+	l.project("snapshot", requestID)
 }

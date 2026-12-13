@@ -42,6 +42,9 @@ func response(op store.Operation, replayed bool) Result {
 }
 
 func (s *Service) Action(ctx context.Context, token, path string, r Request) Result {
+	if path == "/api/move" {
+		return s.move(token, r)
+	}
 	l, fail := s.lock(ctx, token)
 	if l == nil {
 		return fail
@@ -96,7 +99,7 @@ func (s *Service) Action(ctx context.Context, token, path string, r Request) Res
 	if kind == "templates" {
 		return Result{200, map[string]any{"templates": store.Templates(), "rules": "local-v1"}}
 	}
-	if r.Version != l.state.Version {
+	if r.Version != l.state.Version && !(kind == "logout" && l.state.Ready && r.Version > 0 && r.Version < l.state.Version) {
 		return failure(409, "STALE_VERSION")
 	}
 	if r.EntryGeneration != l.state.EntryGeneration {
@@ -131,9 +134,11 @@ func (s *Service) Action(ctx context.Context, token, path string, r Request) Res
 		}
 		err = s.db.Record(tx, l.account, r.Epoch, op)
 	case "cancel", "logout":
-		// S1 has no movement or asset writes. Release commits the receipt and
-		// revocation atomically; every visible position is already durable.
-		err = s.db.Release(tx, l.account, r.Epoch, op)
+		var position *store.Character
+		if l.state.Ready {
+			position = &l.actor
+		}
+		err = s.db.ReleaseAt(tx, l.account, r.Epoch, op, position)
 	}
 	if err != nil {
 		if store.Code(err) == "" {

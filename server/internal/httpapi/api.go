@@ -18,6 +18,7 @@ import (
 	"unicode/utf8"
 
 	"lrmm/internal/session"
+	"lrmm/internal/store"
 )
 
 type API struct {
@@ -70,6 +71,7 @@ func (a *API) rotateCSRF(w http.ResponseWriter) string {
 }
 
 var fields = map[string][]string{
+	"/api/move":                 {"epoch", "version", "entry_generation", "input_seq", "action", "x", "y", "destination"},
 	"/api/login":                {"account", "password", "request_id"},
 	"/api/characters/templates": {"epoch", "selection_id"},
 	"/api/characters/create":    {"epoch", "version", "selection_id", "request_id", "slot", "template", "name"},
@@ -207,14 +209,14 @@ func (a *API) read(ctx context.Context, w http.ResponseWriter, r *http.Request, 
 			reject(w, 503, "UNHEALTHY")
 			return
 		}
-		send(w, 200, map[string]any{"ok": true, "schema": 1, "mode": "remake"})
+		send(w, 200, map[string]any{"ok": true, "schema": store.Schema, "mode": "remake"})
 	case "/api/config":
 		csrf := cookie(r, a.csrf)
 		if _, err := hex.DecodeString(csrf); len(csrf) != 64 || err != nil {
 			csrf = a.rotateCSRF(w)
 		}
 		send(w, 200, map[string]any{
-			"csrf": csrf, "schema": 1, "mode": "remake", "phase": "offline",
+			"csrf": csrf, "schema": store.Schema, "mode": "remake", "phase": "offline",
 			"environment": "local-test", "features": []string{"characters", "enter057"},
 		})
 	case "/api/state":

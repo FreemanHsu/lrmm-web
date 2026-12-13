@@ -1,0 +1,309 @@
+/* Authoritative snapshots drive the shared world scene. The only extrapolation
+   allowed is along adjacent cells already chosen by the server. */
+(function(root){
+'use strict';
+const el=id=>document.getElementById(id);
+const make=(tag,text='',id='')=>Object.assign(document.createElement(tag),{textContent:text,id});
+const project=cell=>root.WorldNavigation.gridToWorld(...cell);
+const point=([x,y])=>({x,y});
+const distance=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]));
+function sample(path,steps){
+ const index=Math.min(path.length-1,Math.max(0,Math.floor(steps)));
+ const a=project(path[index]),b=project(path[index+1]||path[index]);
+ const t=Math.max(0,steps-index);
+ return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
+}
+class Motion {
+ constructor(row,now){
+  this.pos=project(row.cell);this.since=now;
+  this.update(row,now);
+ }
+ update(row,now){
+  const old=this.row;
+  this.row=row;this.direction=row.direction||0;
+  const path=[row.cell,...(row.moving?row.preview||[]:[])];
+  if(old&&old.moving===row.moving&&JSON.stringify(path)===JSON.stringify(this.path))return;
+  if(old?.moving!==row.moving)this.since=now;
+  this.path=path;this.at=now;
+  const p=project(row.cell);
+  const snap=!old||distance(old.cell,row.cell)>2||Math.hypot(this.pos.x-p.x,this.pos.y-p.y)>96;
+  this.offset=snap?{x:0,y:0}:{x:this.pos.x-p.x,y:this.pos.y-p.y};
+  if(snap)this.pos=p;
+ }
+ frame(now){
+  const dt=Math.max(0,now-this.at);
+  // Cap the lead even during a silent connection. Do not continue to a target
+  // through unconfirmed terrain. Ease a stop or small correction over 100 ms.
+  const p=sample(this.path,Math.min(dt/125,1.4)),blend=Math.max(0,1-dt/100);
+  this.pos={x:p.x+this.offset.x*blend,y:p.y+this.offset.y*blend};
+  this.elapsed=now-this.since;
+  return this;
+ }
+}
+// A shared spawn has a single authoritative foot point. Fan the two sprites
+// within that diamond, easing the visual separation away when they walk apart.
+// Cell selection, minimap, camera and path interpolation keep the exact foot.
+function separate(actors){
+ for(const a of actors)a.shift=0;
+ for(let i=0;i<actors.length;i++)for(let j=i+1;j<actors.length;j++){
+  const a=actors[i],b=actors[j],dx=b.pos.x-a.pos.x,dy=b.pos.y-a.pos.y;
+  const amount=Math.max(0,24-Math.hypot(dx,2*dy)/2);
+  if(!amount)continue;
+  const sign=dx<0?-1:1;
+  a.shift-=sign*amount;b.shift+=sign*amount;
+ }
+ for(const a of actors)a.shift=Math.max(-24,Math.min(24,a.shift));
+}
+if(typeof module==='object'&&module.exports){module.exports={Motion,sample,separate};return}
+const loading=new Map();
+function mapData(id){
+ if(loading.has(id))return loading.get(id);
+ const promise=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src=(id==='057'?'':'maps/'+id+'/')+'world-data.js';
+  script.onload=()=>{
+   const data=root.MAP_WORLDS?.[id];
+   if(data)delete root.MAP_WORLDS[id];
+   if(root.MAP_WORLD===data)delete root.MAP_WORLD;
+   script.remove();
+   if(data?.map===id)resolve(data);else reject(Error('map'));
+  };
+  script.onerror=()=>{script.remove();reject(Error('map'))};
+  document.head.append(script);
+ }).finally(()=>loading.delete(id));
+ loading.set(id,promise);
+ return promise;
+}
+async function movement(id){
+ const response=await fetch('/maps/'+id+'/movement.bin',{mode:'same-origin',redirect:'error',cache:'no-store'});
+ if(!response.ok)throw Error('movement');
+ const flags=new Uint8Array(await response.arrayBuffer());
+ if(flags.length!==256*256||flags.some(flag=>flag!==0&&flag!==7))throw Error('movement');
+ return flags;
+}
+async function image(url){
+ const im=new Image();im.src=url;await im.decode();return im;
+}
+function label(ctx,text,x,y,color){
+ ctx.textAlign='center';ctx.font='bold 16px system-ui';ctx.lineWidth=4;
+ ctx.strokeStyle='#172138';ctx.strokeText(text,x,y);
+ ctx.fillStyle=color;ctx.fillText(text,x,y);
+}
+class RemakeWorld {
+ constructor(place,transport){
+  this.transport=transport;this.canvas=el('world');this.ctx=this.canvas.getContext('2d');
+  this.place=place;this.camera={x:0,y:0};this.actors=new Map();
+  const bar=make('div','','travel'),dest=this.dest=make('select','','walk-destination');
+  dest.setAttribute('aria-label','目的地');
+  const start=make('button','自动寻路','walk-start'),stop=el('walk-stop'),center=el('center');
+  const bgm=el('bgm-controls'),mini=el('minimap-panel'),toggle=el('minimap-toggle');
+  el('sound-enabled').parentNode.remove();el('sound-volume').remove();
+  bgm.append(el('bgm-status'));
+  this.music=new root.MapBGMUI({storage:null});this.minimap=new root.MinimapUI();
+  this.menu=make('div','','player-menu');this.menu.hidden=true;
+  this.peers=make('div','','nearby-players');
+  const hud=el('position').parentElement;
+  hud.append(el('live-disconnect'));
+  bar.append(dest,start,stop,center,toggle,this.peers);
+  place.append(this.canvas,hud,bar,el('status'),bgm,mini,this.menu);
+  this.canvas.hidden=true;
+  start.onclick=()=>this.move('navigate',{destination:dest.value});
+  stop.onclick=()=>this.move('stop');stop.textContent='停止移动';
+  center.onclick=()=>{this.follow=true};
+  toggle.onclick=()=>{mini.hidden=!mini.hidden;toggle.setAttribute('aria-expanded',String(!mini.hidden))};
+  mini.querySelector('button').onclick=()=>toggle.click();
+  this.bind();
+ }
+ closeMenu(){
+  this.selected=null;this.menu.hidden=true;this.menu.replaceChildren();
+ }
+ openMenu(actor){
+  if(!actor||this.actors.get(actor.row.id)!==actor)return;
+  this.selected=actor;
+  const title=make('strong',actor.row.name+' · Lv.'+actor.row.level);
+  const close=make('button','关闭'),focus=make('button','查看位置');
+  close.onclick=()=>this.closeMenu();
+  focus.onclick=()=>{
+   if(this.selected!==actor)return;
+   this.follow=false;this.center(actor.pos);this.closeMenu();
+  };
+  this.menu.replaceChildren(title,make('span'),focus,close);this.menu.hidden=false;
+  this.menuPosition();
+ }
+ menuPosition(){
+  if(this.selected){
+   const row=this.selected.row;
+   const text='('+row.cell.join(', ')+') · '+(row.moving?'行走中':'停留中');
+   if(this.menu.children[1].textContent!==text)this.menu.children[1].textContent=text;
+  }
+ }
+ center(pos){
+  this.camera.x=Math.round(pos.x-this.canvas.width/2);this.camera.y=Math.round(pos.y-this.canvas.height/2);
+ }
+ error(message){
+  this.errorUntil=performance.now()+3000;
+  el('status').textContent=message;
+ }
+ move(action,fields){
+  if(!this.state||!this.transport.connected||this.transport.busy)return;
+  this.closeMenu();this.follow=true;this.errorUntil=0;
+  this.marker=action==='move'?{...fields,time:performance.now()}:null;
+  el('status').textContent=action==='stop'?'正在停止…':action==='navigate'?'正在规划路线…':'目标格 ('+fields.x+', '+fields.y+')';
+  this.transport.move(action,fields);
+ }
+ bind(){
+  const c=this.canvas,scene=root.WorldScene;
+  c.oncontextmenu=e=>{
+   e.preventDefault();this.press=null;
+   const p=scene.pointer(c,e);
+   const hits=[...this.actors.values()].filter(a=>{
+    const dy=a.pos.y-this.camera.y-p.y;
+    return Math.abs(a.pos.x+(a.shift||0)-this.camera.x-p.x)<30&&dy>-12&&dy<80;
+   });
+   this.closeMenu();
+   this.openMenu(hits.find(a=>a!==this.self)||hits[0]);
+  };
+  c.onpointerdown=e=>{
+   this.closeMenu();
+   if(e.button!==0||e.buttons!==1||!this.assets)return;
+   this.press={pointerId:e.pointerId,start:scene.pointer(c,e),camera:{...this.camera},time:performance.now()};
+   c.setPointerCapture(e.pointerId);
+  };
+  c.onpointermove=e=>{
+   const p=scene.pointer(c,e);
+   if(this.press?.pointerId===e.pointerId&&scene.drag(this.camera,this.press,p))this.follow=false;
+   const cell=root.WorldNavigation.worldToGrid(p.x+this.camera.x,p.y+this.camera.y);
+   if(this.assets)this.hover={...cell,valid:this.assets.nav.walkable(cell)};
+  };
+  c.onpointerleave=()=>{this.hover=null};
+  c.onpointercancel=c.onlostpointercapture=()=>{this.press=null};
+  c.onpointerup=e=>{
+   const press=this.press;this.press=null;
+   if(!press||e.button!==0||press.pointerId!==e.pointerId||press.moved||performance.now()-press.time>650)return;
+   const p=scene.pointer(c,e),goal=root.WorldNavigation.worldToGrid(p.x+this.camera.x,p.y+this.camera.y);
+   this.move('move',goal);
+  };
+  document.addEventListener('keydown',e=>{
+   if(!this.state||e.key!=='Escape')return;
+   if(!this.menu.hidden)this.closeMenu();
+   else if(!el('minimap-panel').hidden)el('minimap-toggle').click();
+   else this.move('stop');
+  });
+ }
+ clear(retainMusic=false){
+  cancelAnimationFrame(this.raf);this.token={};
+  this.minimap.clear();if(!retainMusic){this.music.clear();this.music.watermark=null}
+  this.assets=this.state=this.press=this.marker=this.hover=this.self=this.routes=null;this.follow=true;
+  this.closeMenu();this.actors.clear();this.peers.replaceChildren();this.dest.replaceChildren();
+  this.canvas.hidden=true;this.ctx.clearRect(0,0,this.canvas.width,this.canvas.height);
+  for(const name of ['player','map','entry','cell','layer','moving','destination','peers'])delete this.canvas.dataset[name];
+  this.canvas.removeAttribute('aria-label');
+  el('position').textContent=el('motion').textContent=el('status').textContent='';
+ }
+ async load(token){
+  const data=await mapData(this.state.world.map);
+  if(token!==this.token)return;
+  root.MapObjectRenderer.validateWorld(data);
+  const [ground,objects,flags]=await Promise.all([image(data.ground_atlas),image(data.objects_atlas),movement(data.map),this.self.ready]);
+  if(token!==this.token)return;
+  if(!this.self.avatar.current)throw Error('avatar');
+  const nav=new root.WorldNavigation.Navigation(data.width,data.height,flags);
+  this.assets={data,ground,objects,nav};
+  this.draw(performance.now());
+  this.canvas.hidden=false;
+  this.hud();
+ }
+ sync(state){
+  const {world:w}=state,now=performance.now(),gen=this.transport.generation;
+  const entering=!this.state||this.state.epoch!==state.epoch||this.state.entry_generation!==state.entry_generation||this.generation!==gen;
+  if(entering){
+   this.clear(true);this.generation=gen;
+   el('status').textContent='正在载入地图…';
+   const names=new Map(w.maps.map(m=>[m.map,m.label]));
+   for(const {map,label} of w.maps){
+    if(map!==w.map)this.dest.add(new Option(map+' · '+label,map));
+   }
+   const markers=(w.exits||[]).map(({exit,to})=>({...point(exit),to,label:names.get(to)}));
+   this.routes={markers:()=>markers,edge:(_,to)=>markers.find(m=>m.to===to)};
+   const view={...state,source:'remake',connected:true,map:w.map,routes:this.routes};
+   this.minimap.sync(view,gen);this.music.sync(view,gen);
+  }
+  const previous=this.state?.world.motion;
+  this.state=state;
+  const rows=[{...w.player,...w.motion},...Object.values(w.entities||{})];
+  const visible=new Set(rows.map(row=>row.id));
+  for(const [id,a] of this.actors)if(!visible.has(id)){
+   if(a===this.selected)this.closeMenu();
+   this.actors.delete(id);a.button?.remove();
+  }
+  for(const row of rows){
+   let actor=this.actors.get(row.id);
+   if(actor){actor.update(row,now);continue}
+   actor=new Motion(row,now);
+   this.actors.set(row.id,actor);
+   actor.avatar=new root.AvatarRenderer(root.LRMM_AVATARS);
+   actor.ready=actor.avatar.select({player:{type:row.type,color:row.head},inventory:{equipment:{},pocket:{}},pets_snapshot_complete:true},
+    ()=>this.actors.get(row.id)===actor);
+   if(row.id===w.player.id)this.self=actor;
+   else{
+    const button=actor.button=make('button',row.name);
+    button.dataset.peer=row.id;button.onclick=()=>this.openMenu(actor);this.peers.append(button);
+   }
+  }
+  this.menuPosition();
+  if(entering){
+   const token=this.token;
+   this.load(token).catch(()=>{if(token===this.token)el('status').textContent='地图或角色资源加载失败，请刷新重试。'});
+  }else if(this.assets)this.hud();
+  if(entering||now>=this.errorUntil&&(previous?.input_seq!==w.motion.input_seq||previous?.moving!==w.motion.moving)){
+   el('status').textContent=w.motion.moving?'点击地面改道 · 按 Esc 停止':'点击地面移动 · 拖动查看周边 · 右键查看角色';
+  }
+ }
+ hud(){
+  const {world:w,entry_generation}=this.state,p=w.player,m=w.motion;
+  const place=this.assets.data.label+' '+p.map+'　('+p.cell.join(', ')+')';
+  const text=p.name+'　等级 '+p.level+'　·　'+place;
+  root.WorldScene.hudText('position',text);
+  root.WorldScene.hudText('motion',m.moving?(m.destination?'前往 '+m.destination+' · ':'')+'目标 ('+m.target.join(', ')+')':'已停下');
+  const fields={player:p.id,map:p.map,entry:entry_generation,cell:p.cell.join(','),layer:p.entry_layer,
+   moving:m.moving,destination:m.destination||'',peers:this.actors.size-1};
+  for(const [key,value] of Object.entries(fields))if(this.canvas.dataset[key]!==String(value))this.canvas.dataset[key]=value;
+  if(this.canvas.getAttribute('aria-label')!==text)this.canvas.setAttribute('aria-label',text);
+ }
+ draw(now){
+  const {canvas,ctx,camera,self,assets,state}=this,scene=root.WorldScene;
+  const actors=[...this.actors.values()];
+  for(const actor of actors)actor.frame(now);
+  separate(actors);
+  if(this.follow)this.center(self.pos);
+  const frame=scene.begin({ctx,...assets,camera,player:self});
+  for(const m of this.routes.markers()){
+   scene.diamond(ctx,camera,m,'#ffe38c55','#ffe38c');
+   const pos=root.WorldNavigation.gridToWorld(m.x,m.y);
+   label(ctx,'前往 '+m.label,pos.x-camera.x,pos.y-camera.y-19,'#ffe68c');
+  }
+  if(this.hover)scene.diamond(ctx,camera,this.hover,this.hover.valid?'#e2ffea22':'#ff472e66',this.hover.valid?'#fff9':'#ffa082');
+  if(this.marker&&now-this.marker.time<600)scene.diamond(ctx,camera,this.marker,'#8affea88','#bcffff');
+  if(self.row.moving)for(const cell of self.path.slice(1))scene.diamond(ctx,camera,point(cell),'#62ffe233','#82ffe6aa');
+  for(const actor of this.actors.values()){
+   const view=actor.shift?{x:camera.x-actor.shift,y:camera.y}:camera;
+   frame.queue.push({y:actor.pos.y,draw:()=>{
+    ctx.fillStyle='#17102655';ctx.beginPath();
+    ctx.ellipse(actor.pos.x-view.x,actor.pos.y-camera.y,16,6,0,0,2*Math.PI);ctx.fill();
+    actor.avatar.draw(ctx,actor,view,actor.row.moving?1:0);
+   }});
+  }
+  frame.finish();
+  const labels=[];
+  for(const a of this.actors.values()){
+   const x=a.pos.x+a.shift-camera.x;let y=a.pos.y-camera.y+27;
+   while(labels.some(p=>Math.abs(p.x-x)<120&&Math.abs(p.y-y)<21))y+=22;
+   labels.push({x,y});label(ctx,a.row.name,x,y,a===self?'#fff7bd':'#99f6ff');
+  }
+  this.minimap.paint({...assets,liveMode:true,ready:true,generation:this.generation,epoch:state.epoch,
+   world:this.minimap.context.world,player:{pos:self.pos,cell:point(self.row.cell)},destination:self.row.destination||this.dest.value});
+  this.raf=requestAnimationFrame(t=>this.draw(t));
+ }
+}
+root.RemakeWorld=RemakeWorld;
+})(globalThis);

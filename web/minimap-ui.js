@@ -56,7 +56,7 @@
    this.status.textContent=message;this.legend.hidden=true;this.legend.textContent='● 自己';this.lastPaint=null;
   }
   paintMarkers(data,destination,hasPets){
-   const routes=root.DailyRoute,ctx=this.ctx;
+   const routes=this.context?.routes||root.DailyRoute,ctx=this.ctx;
    if(!routes||data.width!==256||data.height!==256)return;
    const edge=routes.edge(data.map,destination),labels=[this.terrain.native?(hasPets?'■ 自己 ▪ 出战宠物':'■ 自己'):'● 自己'];
    let highlighted=-1;
@@ -65,7 +65,7 @@
     const active=m.to?m.to===edge?.to:m.destination===edge?.destination;
     if(active)highlighted=i+1;
     const p=this.terrain.project(this.navigation.gridToWorld(m.x,m.y));
-    const label=m.to?'往'+(root.MAP_WORLDS?.[m.to]?.label||root.FRONTIER_MAPS?.[m.to]?.label||m.to):m.label;
+    const label=m.to?'往'+(m.label||root.MAP_WORLDS?.[m.to]?.label||root.FRONTIER_MAPS?.[m.to]?.label||m.to):m.label;
     labels.push(`${i+1} ${label}${active?'（本段目标）':''}`);
     ctx.beginPath();ctx.arc(p.x,p.y,10,0,Math.PI*2);
     ctx.fillStyle=active?'#94ffed':'#173636';ctx.fill();
@@ -90,7 +90,7 @@
    if(this.destroyed)return;
    this.clear();
    if(!state?.ready||!state.world||typeof state.map!=='string'||!integer(state.epoch,0,Number.MAX_SAFE_INTEGER)||!integer(generation,0,Number.MAX_SAFE_INTEGER))return;
-   this.context={world:state.world,map:state.map,epoch:state.epoch,generation};
+   this.context={world:state.world,map:state.map,epoch:state.epoch,generation,routes:state.routes};
   }
   nativeMap(data){
    const pack=root.MINIMAPS,map=pack?.maps?.[data.map];
@@ -156,7 +156,7 @@
     this.lastPaint=null;
    }
    if(!this.terrain){this.blank('当前地图缩略图暂不可用。');return;}
-   const destination=this.destination?.value,{native,project,mark}=this.terrain;
+   const destination=frame.destination??this.destination?.value,{native,project,mark}=this.terrain;
    const p=project(player.pos),pets=native?activePets(world,frame.pets).map(a=>project(a.pos)):[];
    const key=[p.x,p.y,player.cell.x,player.cell.y,destination,...pets.flatMap(q=>[q.x,q.y])].join(',');
    if(this.lastPaint===key)return;

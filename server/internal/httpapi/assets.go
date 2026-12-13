@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"lrmm/internal/maps"
 	"lrmm/internal/store"
 )
 
@@ -18,6 +19,7 @@ type Site struct {
 	*os.Root
 	page  []byte
 	files map[string]bool
+	grids map[string][]byte
 }
 
 func Assets(dir string) (*Site, error) {
@@ -34,6 +36,20 @@ func Assets(dir string) (*Site, error) {
 }
 
 func (s *Site) prepare() error {
+	atlas, err := maps.Load()
+	if err != nil {
+		return err
+	}
+	s.grids = map[string][]byte{}
+	for _, zone := range []string{"057", "003", "006", "023"} {
+		grid := make([]byte, 256*256)
+		for i := range grid {
+			if !atlas.Walkable(zone, maps.Cell{i / 256, i % 256}) {
+				grid[i] = 7
+			}
+		}
+		s.grids["/maps/"+zone+"/movement.bin"] = grid
+	}
 	raw, err := s.ReadFile("index.html")
 	if err != nil {
 		return err
@@ -53,6 +69,14 @@ func (s *Site) prepare() error {
 		s.files[string(m[1])] = true
 	}
 	for _, file := range []string{"ground-atlas.png", "objects-atlas.png", "native-entry/sky.png", "native-entry/workshop.png"} {
+		s.files[file] = true
+	}
+	for _, zone := range []string{"003", "006", "023"} {
+		for _, file := range []string{"world-data.js", "ground-atlas.png", "objects-atlas.png"} {
+			s.files["maps/"+zone+"/"+file] = true
+		}
+	}
+	for _, file := range []string{"world-data.js", "minimap/maps.js", "minimap/atlas.png", "map-bgm/map-bgm-assets.js", "map-bgm/101.mp3", "map-bgm/4.mp3", "map-bgm/2.mp3"} {
 		s.files[file] = true
 	}
 	for _, preset := range store.Templates() {
@@ -83,6 +107,12 @@ func (s *Site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
 		http.ServeContent(w, r, "index.html", time.Time{}, bytes.NewReader(s.page))
+		return
+	}
+	if grid, ok := s.grids[r.URL.Path]; ok {
+		w.Header().Set("Content-Type", "application/octet-stream")
+		w.Header().Set("Cache-Control", "no-store")
+		w.Write(grid)
 		return
 	}
 	file := strings.TrimPrefix(r.URL.Path, "/")

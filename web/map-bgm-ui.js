@@ -43,11 +43,15 @@
  }
  function live(state,generation){
   const w=state?.world,p=w?.player,m=w?.owner_motion_eligibility;
+  if(state?.source==='remake')return state.phase==='online'&&state.ready===true&&state.connected===true&&
+   integer(generation)&&integer(state.epoch)&&integer(state.entry_generation,1)&&
+   w?.map===state.map&&p?.map===state.map&&typeof p.id==='string'&&p.id.length>0&&
+   w.maps?.some(row=>row.map===state.map)&&integer(p.type,0,3);
   return state?.phase==='online'&&state.ready===true&&state.connected===true&&integer(generation)&&integer(state.epoch)&&integer(state.entry_generation,1)&&
    typeof state.map==='string'&&/^\d{3}$/.test(state.map)&&w?.map===state.map&&typeof p?.name==='string'&&p.name.length>0&&p.name.length<=100&&integer(p.entity_id,0,8191)&&integer(p.type,0,255)&&
    m?.epoch===state.epoch&&m.entry_generation===state.entry_generation&&(w.entry_generation===undefined||w.entry_generation===state.entry_generation);
  }
- function key(s,g){const p=s.world.player;return JSON.stringify([g,s.epoch,s.entry_generation,s.map,p.entity_id,p.name,p.type])}
+ function key(s,g){const p=s.world.player;return JSON.stringify([g,s.epoch,s.entry_generation,s.map,p.id??p.entity_id,p.name,p.type])}
  class MapBGMUI {
   constructor({document:doc=root.document,assets=root.MAP_BGM_ASSETS,audioFactory=()=>new root.Audio(),storage}={}){
    this.doc=doc;this.enabledNode=doc.getElementById('bgm-enabled');this.volumeNode=doc.getElementById('bgm-volume');this.replayNode=doc.getElementById('bgm-replay');this.statusNode=doc.getElementById('bgm-status');
@@ -147,7 +151,7 @@
    if(this.context?.screen||!this.enabled||!this.record||this.mode!=='playing'||!this._valid()||!live(state,generation))return false;
    const old=this.context.state,p=old.world.player,q=state.world.player;
    return this.context.generation===generation&&old.epoch===state.epoch&&old.entry_generation<state.entry_generation&&
-    old.map!==state.map&&this.maps[state.map]===this.context.track&&p.entity_id===q.entity_id&&p.name===q.name&&p.type===q.type;
+    old.map!==state.map&&this.maps[state.map]===this.context.track&&(p.id??p.entity_id)===(q.id??q.entity_id)&&p.name===q.name&&p.type===q.type;
   }
   sync(state,generation){
    if(this.destroyed)return;
