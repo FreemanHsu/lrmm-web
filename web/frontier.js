@@ -58,8 +58,8 @@
  const landmarks={
   '015':[['fragrant-tree','香气之树'],['mutant-mouth','变种大嘴怪活动区']],
   '161':[['pincer','钳子怪活动区']], '050':[['sphinx','斯芬克思活动区']], '084':[['ancient-stele','久远的石碑']],
-  '060':[['beheru-shop','杂货商人'],['beheru-warehouse','仓库管理员']],
-  '067':[['rudis-shop','杂货商人'],['rudis-warehouse','仓库管理员']]
+  '060':[['beheru-shop','杂货商人'],['beheru-warehouse','仓库管理员'],['beheru-helper','合成助手'],['beheru-weapon','武器商人'],['beheru-armor','防具商人'],['beheru-jewel','饰品商人']],
+  '067':[['rudis-shop','杂货商人'],['rudis-warehouse','仓库管理员'],['rudis-helper','合成助手'],['rudis-weapon','武器商人'],['rudis-armor','防具商人'],['rudis-jewel','饰品商人']]
  };
  daily.querySelector('option[value="057"]')?.after(
   new Option('马吉利塔 · 武器装备商人','town-gear'),

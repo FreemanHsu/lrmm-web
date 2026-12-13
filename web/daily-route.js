@@ -105,6 +105,14 @@ for(const key of Object.keys(rows)){
 // Original NPC positions and practice areas are landmarks only. They never
 // identify a current entity or grant access to its services.
 const landmarks=new Map([
+ ['rudis-jewel',{map:'067',x:234,y:33,label:'鲁狄斯饰品商人'}],
+ ['rudis-armor',{map:'067',x:222,y:23,label:'鲁狄斯防具商人'}],
+ ['rudis-weapon',{map:'067',x:225,y:28,label:'鲁狄斯武器商人'}],
+ ['rudis-helper',{map:'067',x:171,y:204,label:'鲁狄斯合成助手'}],
+ ['beheru-jewel',{map:'060',x:98,y:161,label:'贝赫鲁饰品商人'}],
+ ['beheru-armor',{map:'060',x:100,y:171,label:'贝赫鲁防具商人'}],
+ ['beheru-weapon',{map:'060',x:98,y:169,label:'贝赫鲁武器商人'}],
+ ['beheru-helper',{map:'060',x:179,y:53,label:'贝赫鲁合成助手'}],
  ['supply',     {map:'057',x:100,y:104,label:'道具商人',local:true}],
  ['synthesis',  {map:'057',x:119,y:108,label:'合成师',local:true}],
  ['warehouse', {map:'057',x:72,y:82,label:'仓库管理员'}],

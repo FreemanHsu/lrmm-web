@@ -685,6 +685,16 @@ function dailyEdge(){return window.DailyRoute?.edge(liveWorld?.map,el('daily-des
 function dailyRouteText(edge){
  const label=edge.kind&&window.DailyRoute.landmarkLabel(edge.from,edge.destination);
  if(edge.kind==='supply'){
+  if(['beheru-helper','rudis-helper'].includes(edge.destination))return {
+   button:'步行到合成助手',target:label+'附近',
+   hint:'到达后可在系统菜单选择宠物复活服务或宠物合成，查看条件和费用。',
+   arrival:'已到合成助手附近。请在系统菜单选择复活或合成，再核对宠物和费用。'
+  };
+  if(/^(beheru|rudis)-(weapon|armor|jewel)$/.test(edge.destination))return {
+   button:'步行到'+label,target:label+'附近',
+   hint:'到达后打开商店，选择对应的装备商人。',
+   arrival:'已到'+label+'附近。请在商店中核对商人和穿戴限制。'
+  };
   if(['warehouse','beheru-warehouse','rudis-warehouse'].includes(edge.destination))return {
    button:'步行到仓库',target:'仓库管理员附近',
    hint:'到达后打开仓库，选择附近的仓库管理员。',

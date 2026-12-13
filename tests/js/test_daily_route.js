@@ -178,7 +178,15 @@ const walks=[
  ['059','fruit-farm',74,229,91,112],['063','fruit-vendor',44,191,189,80],
  ['059','tite',74,229,173,192],['060','beheru-shop',36,98,100,87],
  ['067','rudis-shop',31,175,115,90],['060','beheru-warehouse',96,36,98,144],
- ['067','rudis-warehouse',31,175,214,134]
+ ['067','rudis-warehouse',31,175,214,134],
+ ['060','beheru-helper',95,148,179,53],
+ ['060','beheru-weapon',95,148,98,169],
+ ['060','beheru-armor',95,148,100,171],
+ ['060','beheru-jewel',95,148,98,161],
+ ['067','rudis-helper',31,175,171,204],
+ ['067','rudis-weapon',31,175,225,28],
+ ['067','rudis-armor',31,175,222,23],
+ ['067','rudis-jewel',31,175,234,33]
 ];
 for(const [map,destination,x,y,ax,ay] of walks){
  const f=frame(map,{x,y}),edge=D.edge(map,destination),owner=f.sim.player,m=f.live.motion.get(0);
