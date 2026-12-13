@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"lrmm/internal/admin"
+	"lrmm/internal/release"
 	"net"
 	"net/http"
 	"os"
@@ -33,8 +35,11 @@ func main() {
 }
 
 func run() error {
-	if len(os.Args) != 3 || (os.Args[1] != "migrate" && os.Args[1] != "account" && os.Args[1] != "serve") {
-		return errors.New("usage: lrmm migrate|account|serve play|e2e|test")
+	if len(os.Args) == 2 && os.Args[1] == "operators" {
+		return operatorFile(os.Stdin, os.Stdout)
+	}
+	if len(os.Args) != 3 || (os.Args[1] != "activate" && os.Args[1] != "migrate" && os.Args[1] != "account" && os.Args[1] != "serve") {
+		return errors.New("usage: lrmm migrate|account|activate|serve play|e2e|test")
 	}
 	root, err := os.Getwd()
 	if err != nil {
@@ -65,6 +70,8 @@ func run() error {
 	}
 	db := store.New(pool)
 	switch os.Args[1] {
+	case "activate":
+		return activate(ctx, pool, db)
 	case "account":
 		return addAccount(ctx, db, os.Stdin)
 	case "serve":
@@ -122,6 +129,32 @@ func serve(ctx context.Context, cfg config.Config, pool *pgxpool.Pool, db *store
 	if err = service.Restore(ctx); err != nil {
 		return err
 	}
+	fingerprint, err := release.Compile()
+	if err != nil {
+		return err
+	}
+	if _, err = fingerprint.Start(ctx, db); err != nil {
+		return err
+	}
+	service.Configure()
+	adminExit := make(chan error, 1)
+	if path := os.Getenv("LRMM_OPS_FILE"); path != "" {
+		if cfg.Profile != "e2e" {
+			return errors.New("operator interface is unavailable for this profile")
+		}
+		host := "127.0.0.1:18873"
+		control, e := admin.New(host, path, db, service, fingerprint, nil)
+		if e != nil {
+			return e
+		}
+		socket, e := net.Listen("tcp4", host)
+		if e != nil {
+			return e
+		}
+		manager := &http.Server{Handler: control, ReadHeaderTimeout: 4 * time.Second, ReadTimeout: 10 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 8192}
+		defer manager.Close()
+		go func() { adminExit <- manager.Serve(socket) }()
+	}
 	service.StartWorld()
 	api := httpapi.New(cfg.Addr, service, assets, pool.Ping)
 	server := &http.Server{
@@ -139,6 +172,8 @@ func serve(ctx context.Context, cfg config.Config, pool *pgxpool.Pool, db *store
 loop:
 	for {
 		select {
+		case err = <-adminExit:
+			break loop
 		case <-service.Emergency():
 			err = errors.New("uncertain game commit; restart to recover")
 			break loop

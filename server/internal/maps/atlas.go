@@ -3,6 +3,7 @@
 package maps
 
 import (
+	"crypto/sha256"
 	_ "embed"
 	"encoding/json"
 	"fmt"
@@ -51,6 +52,8 @@ type zone struct {
 type Atlas struct {
 	zones map[string]*zone
 }
+
+func Digest() string { return fmt.Sprintf("%x", sha256.Sum256(publication)) }
 
 func Load() (*Atlas, error) { return decode(publication) }
 

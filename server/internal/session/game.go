@@ -96,6 +96,10 @@ func (l *lease) gameView() map[string]any {
 
 func (l *lease) observe(now int64) {
 	s, c := l.service, l.actor
+	if l.edition != s.edition {
+		l.edition = s.edition
+		l.dirty = true
+	}
 	// Issue fresh quotes before even an idle visitor’s last catalog expires.
 	if (c.Map == "057" || c.Map == "059" || c.Map == "063") && now-l.projectedAt >= 60000 {
 		l.dirty = true

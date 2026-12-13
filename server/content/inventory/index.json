@@ -1,0 +1,4478 @@
+{
+  "items": [
+    {
+      "equip": 0,
+      "id": 178,
+      "level": 0,
+      "limit": 1,
+      "name": "祝福项链"
+    },
+    {
+      "equip": 0,
+      "id": 179,
+      "level": 0,
+      "limit": 1,
+      "name": "女神的腰带"
+    },
+    {
+      "equip": 0,
+      "id": 180,
+      "level": 0,
+      "limit": 1,
+      "name": "精灵的戒指"
+    },
+    {
+      "equip": 21,
+      "id": 242,
+      "level": 20,
+      "limit": 1,
+      "name": "兽骨手套"
+    },
+    {
+      "equip": 21,
+      "id": 244,
+      "level": 40,
+      "limit": 1,
+      "name": "纯银手套"
+    },
+    {
+      "equip": 21,
+      "id": 246,
+      "level": 60,
+      "limit": 1,
+      "name": "优雅之手甲"
+    },
+    {
+      "equip": 21,
+      "id": 248,
+      "level": 80,
+      "limit": 1,
+      "name": "神秘之手甲"
+    },
+    {
+      "equip": 15,
+      "id": 262,
+      "level": 20,
+      "limit": 1,
+      "name": "兽骨软甲"
+    },
+    {
+      "equip": 15,
+      "id": 264,
+      "level": 40,
+      "limit": 1,
+      "name": "全银铠甲"
+    },
+    {
+      "equip": 15,
+      "id": 266,
+      "level": 60,
+      "limit": 1,
+      "name": "优雅之甲胄装"
+    },
+    {
+      "equip": 15,
+      "id": 268,
+      "level": 80,
+      "limit": 1,
+      "name": "神秘之甲胄装"
+    },
+    {
+      "equip": 0,
+      "id": 354,
+      "level": 0,
+      "limit": 999,
+      "name": "声音的起源"
+    },
+    {
+      "equip": 0,
+      "id": 355,
+      "level": 0,
+      "limit": 999,
+      "name": "声音的传播"
+    },
+    {
+      "equip": 0,
+      "id": 356,
+      "level": 0,
+      "limit": 999,
+      "name": "声音的消失"
+    },
+    {
+      "equip": 0,
+      "id": 357,
+      "level": 0,
+      "limit": 999,
+      "name": "恢复之叶"
+    },
+    {
+      "equip": 0,
+      "id": 431,
+      "level": 0,
+      "limit": 999,
+      "name": "回城卷轴"
+    },
+    {
+      "equip": 5,
+      "id": 434,
+      "level": 0,
+      "limit": 999,
+      "name": "宠物完全复活卷轴"
+    },
+    {
+      "equip": 5,
+      "id": 1330,
+      "level": 0,
+      "limit": 1,
+      "name": "宠物腰带"
+    },
+    {
+      "equip": 0,
+      "id": 4417,
+      "level": 0,
+      "limit": 1,
+      "name": "勇士工会认证书"
+    },
+    {
+      "equip": 0,
+      "id": 4418,
+      "level": 0,
+      "limit": 10,
+      "name": "莱皮恩的皮"
+    },
+    {
+      "equip": 15,
+      "id": 5905,
+      "level": 5,
+      "limit": 1,
+      "name": "奇卡铠甲"
+    },
+    {
+      "equip": 1,
+      "id": 5911,
+      "level": 8,
+      "limit": 1,
+      "name": "奇卡剑"
+    },
+    {
+      "equip": 4,
+      "id": 5912,
+      "level": 8,
+      "limit": 1,
+      "name": "奇卡拳套"
+    },
+    {
+      "equip": 2,
+      "id": 5913,
+      "level": 8,
+      "limit": 1,
+      "name": "奇卡弓"
+    },
+    {
+      "equip": 3,
+      "id": 5914,
+      "level": 8,
+      "limit": 1,
+      "name": "奇卡枪"
+    },
+    {
+      "equip": 21,
+      "id": 5917,
+      "level": 10,
+      "limit": 1,
+      "name": "银铃手套"
+    },
+    {
+      "equip": 15,
+      "id": 6179,
+      "level": 100,
+      "limit": 1,
+      "name": "伯加索斯铠甲"
+    },
+    {
+      "equip": 21,
+      "id": 6180,
+      "level": 100,
+      "limit": 1,
+      "name": "伯加索斯手套"
+    },
+    {
+      "equip": 15,
+      "id": 6245,
+      "level": 120,
+      "limit": 1,
+      "name": "三叶草铠甲"
+    },
+    {
+      "equip": 21,
+      "id": 6246,
+      "level": 120,
+      "limit": 1,
+      "name": "三叶草手套"
+    },
+    {
+      "equip": 15,
+      "id": 6267,
+      "level": 140,
+      "limit": 1,
+      "name": "四角魔法铠甲"
+    },
+    {
+      "equip": 21,
+      "id": 6268,
+      "level": 140,
+      "limit": 1,
+      "name": "四角魔法手套"
+    },
+    {
+      "equip": 15,
+      "id": 6278,
+      "level": 160,
+      "limit": 1,
+      "name": "凡尔赛铠甲"
+    },
+    {
+      "equip": 21,
+      "id": 6279,
+      "level": 160,
+      "limit": 1,
+      "name": "凡尔赛手套"
+    },
+    {
+      "equip": 15,
+      "id": 6300,
+      "level": 180,
+      "limit": 1,
+      "name": "迪奥尼索斯铠甲"
+    },
+    {
+      "equip": 21,
+      "id": 6301,
+      "level": 180,
+      "limit": 1,
+      "name": "迪奥尼索斯手套"
+    },
+    {
+      "equip": 0,
+      "id": 8344,
+      "level": 0,
+      "limit": 999,
+      "name": "HP补充药水"
+    },
+    {
+      "equip": 0,
+      "id": 8345,
+      "level": 0,
+      "limit": 999,
+      "name": "MP补充药水"
+    }
+  ],
+  "maps": [
+    {
+      "entry": [
+        230,
+        94
+      ],
+      "id": "002",
+      "layer": 101,
+      "name": "黑尔斯波入口",
+      "spawns": [
+        29,
+        65,
+        214,
+        262,
+        272
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        24,
+        182
+      ],
+      "id": "003",
+      "layer": 103,
+      "name": "马吉利塔北部",
+      "spawns": [
+        1,
+        2,
+        5,
+        85,
+        113,
+        149,
+        201,
+        204,
+        243,
+        252,
+        494
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        47,
+        35
+      ],
+      "id": "006",
+      "layer": 102,
+      "name": "马吉利塔西海岸",
+      "spawns": [
+        194,
+        195,
+        208,
+        216,
+        248,
+        249,
+        257,
+        258
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        151,
+        221
+      ],
+      "id": "014",
+      "layer": 103,
+      "name": "伊斯拉布湿地",
+      "spawns": [
+        199,
+        202,
+        203,
+        219,
+        220,
+        225,
+        226,
+        228
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        45,
+        179
+      ],
+      "id": "015",
+      "layer": 102,
+      "name": "欧文草原",
+      "spawns": [
+        141,
+        181,
+        185,
+        200,
+        210,
+        212,
+        223,
+        227,
+        230,
+        231,
+        236,
+        238,
+        239,
+        497
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        34,
+        136
+      ],
+      "id": "017",
+      "layer": 102,
+      "name": "米格瑞塔东海岸",
+      "spawns": [
+        53,
+        93,
+        245
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        84,
+        219
+      ],
+      "id": "021",
+      "layer": 103,
+      "name": "古德草原",
+      "spawns": [
+        105,
+        169,
+        224,
+        240,
+        241,
+        242,
+        340
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        222,
+        64
+      ],
+      "id": "023",
+      "layer": 101,
+      "name": "米格瑞塔南部草原",
+      "spawns": [
+        21,
+        25,
+        61,
+        97,
+        125,
+        153,
+        177,
+        193,
+        197,
+        198,
+        215,
+        233,
+        246,
+        247,
+        255,
+        256
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        162,
+        225
+      ],
+      "id": "025",
+      "layer": 103,
+      "name": "彼斯克罗",
+      "spawns": [
+        101,
+        129,
+        133,
+        137,
+        165,
+        221,
+        222,
+        229,
+        234,
+        235,
+        237
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        32,
+        93
+      ],
+      "id": "031",
+      "layer": 102,
+      "name": "鲁狄斯南部",
+      "spawns": [
+        264,
+        267,
+        270,
+        333
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        168,
+        225
+      ],
+      "id": "033",
+      "layer": 103,
+      "name": "巴尔干入口",
+      "spawns": [
+        109,
+        145,
+        173,
+        211,
+        271
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        218,
+        127
+      ],
+      "id": "035",
+      "layer": 101,
+      "name": "白色荒野",
+      "spawns": [
+        281,
+        287,
+        329
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        221,
+        219
+      ],
+      "id": "036",
+      "layer": 104,
+      "name": "双子峡谷",
+      "spawns": [
+        268
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        222,
+        70
+      ],
+      "id": "038",
+      "layer": 102,
+      "name": "命运的沙漠岔道",
+      "spawns": [
+        45,
+        81,
+        209,
+        260
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        215,
+        30
+      ],
+      "id": "050",
+      "layer": 101,
+      "name": "罗林克斯平原",
+      "spawns": [
+        41,
+        73,
+        77,
+        266,
+        327
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        151,
+        25
+      ],
+      "id": "052",
+      "layer": 102,
+      "name": "芝士堡遗址",
+      "spawns": [
+        33,
+        259,
+        263,
+        269,
+        273,
+        341
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        91,
+        110
+      ],
+      "id": "057",
+      "layer": 254,
+      "name": "马吉利塔",
+      "spawns": [
+        860,
+        862,
+        863,
+        1301,
+        1311,
+        1909,
+        1911
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        74,
+        229
+      ],
+      "id": "059",
+      "layer": 102,
+      "name": "米格瑞塔",
+      "spawns": [],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        96,
+        36
+      ],
+      "id": "060",
+      "layer": 101,
+      "name": "贝赫鲁",
+      "spawns": [],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        221,
+        188
+      ],
+      "id": "063",
+      "layer": 101,
+      "name": "黑尔斯波",
+      "spawns": [],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        235,
+        98
+      ],
+      "id": "066",
+      "layer": 101,
+      "name": "贝赫鲁南部",
+      "spawns": [
+        37,
+        196,
+        251,
+        265
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        31,
+        175
+      ],
+      "id": "067",
+      "layer": 101,
+      "name": "鲁狄斯",
+      "spawns": [],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        73,
+        128
+      ],
+      "id": "081",
+      "layer": 102,
+      "name": "劳吉塔地下1层",
+      "spawns": [
+        208
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        191,
+        128
+      ],
+      "id": "082",
+      "layer": 102,
+      "name": "劳吉塔地下2层",
+      "spawns": [
+        212
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        135,
+        178
+      ],
+      "id": "083",
+      "layer": 101,
+      "name": "劳吉塔地下3层",
+      "spawns": [
+        210
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        150,
+        102
+      ],
+      "id": "084",
+      "layer": 102,
+      "name": "劳吉塔地下4层",
+      "spawns": [],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        147,
+        29
+      ],
+      "id": "085",
+      "layer": 101,
+      "name": "劳吉塔地下5层",
+      "spawns": [
+        265
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        167,
+        61
+      ],
+      "id": "086",
+      "layer": 101,
+      "name": "劳吉塔地下6层",
+      "spawns": [
+        207
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        104,
+        83
+      ],
+      "id": "087",
+      "layer": 101,
+      "name": "劳吉塔地下7层",
+      "spawns": [
+        218
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        131,
+        114
+      ],
+      "id": "111",
+      "layer": 254,
+      "name": "布迈",
+      "spawns": [],
+      "walk": "111"
+    },
+    {
+      "entry": [
+        27,
+        178
+      ],
+      "id": "112",
+      "layer": 101,
+      "name": "象牙海岸",
+      "spawns": [
+        372,
+        373,
+        374,
+        419
+      ],
+      "walk": "111"
+    },
+    {
+      "entry": [
+        123,
+        226
+      ],
+      "id": "113",
+      "layer": 151,
+      "name": "伊斯凯森林",
+      "spawns": [
+        381,
+        421,
+        422
+      ],
+      "walk": "111"
+    },
+    {
+      "entry": [
+        31,
+        200
+      ],
+      "id": "114",
+      "layer": 101,
+      "name": "寂静废墟",
+      "spawns": [
+        385,
+        386,
+        423
+      ],
+      "walk": "111"
+    },
+    {
+      "entry": [
+        133,
+        158
+      ],
+      "id": "130",
+      "layer": 254,
+      "name": "新手区",
+      "spawns": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        204,
+        205
+      ],
+      "walk": "130"
+    },
+    {
+      "entry": [
+        221,
+        231
+      ],
+      "id": "131",
+      "layer": 105,
+      "name": "巴尔干峡谷",
+      "spawns": [
+        277,
+        322,
+        326,
+        329,
+        354,
+        355
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        32,
+        83
+      ],
+      "id": "160",
+      "layer": 101,
+      "name": "马吉利塔东部",
+      "spawns": [
+        3,
+        4,
+        9,
+        149,
+        205,
+        252
+      ],
+      "walk": "057"
+    },
+    {
+      "entry": [
+        65,
+        225
+      ],
+      "id": "161",
+      "layer": 101,
+      "name": "米格瑞塔中部草原",
+      "spawns": [
+        53,
+        57,
+        93,
+        117,
+        121,
+        232,
+        254
+      ],
+      "walk": "057"
+    }
+  ],
+  "monsters": [
+    {
+      "atlas": "gameplay/1.png",
+      "id": 1,
+      "level": 1,
+      "name": "泡泡龙",
+      "race": 0
+    },
+    {
+      "atlas": "gameplay/2.png",
+      "id": 2,
+      "level": 1,
+      "name": "黑球球",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/3.png",
+      "id": 3,
+      "level": 1,
+      "name": "猫尾球",
+      "race": 2
+    },
+    {
+      "atlas": "gameplay/4.png",
+      "id": 4,
+      "level": 1,
+      "name": "天使球",
+      "race": 3
+    },
+    {
+      "atlas": "gameplay/5.png",
+      "id": 5,
+      "level": 1,
+      "name": "琥珀球",
+      "race": 4
+    },
+    {
+      "atlas": "gameplay/9.png",
+      "id": 9,
+      "level": 3,
+      "name": "小泥鳅",
+      "race": 0
+    },
+    {
+      "atlas": "gameplay/21.png",
+      "id": 21,
+      "level": 9,
+      "name": "龙猫",
+      "race": 0
+    },
+    {
+      "atlas": "gameplay/25.png",
+      "id": 25,
+      "level": 11,
+      "name": "ET宝宝",
+      "race": 0
+    },
+    {
+      "atlas": "gameplay/29.png",
+      "id": 29,
+      "level": 20,
+      "name": "飞天龙",
+      "race": 0
+    },
+    {
+      "atlas": "gameplay/33.png",
+      "id": 33,
+      "level": 29,
+      "name": "年兽",
+      "race": 0
+    },
+    {
+      "atlas": "gameplay/37.png",
+      "id": 37,
+      "level": 48,
+      "name": "肥肥",
+      "race": 0
+    },
+    {
+      "atlas": "gameplay/41.png",
+      "id": 41,
+      "level": 36,
+      "name": "人龙",
+      "race": 0
+    },
+    {
+      "atlas": "gameplay/45.png",
+      "id": 45,
+      "level": 52,
+      "name": "绿尾云龙",
+      "race": 0
+    },
+    {
+      "atlas": "gameplay/53.png",
+      "id": 53,
+      "level": 5,
+      "name": "奶嘴鹰",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/57.png",
+      "id": 57,
+      "level": 7,
+      "name": "邦迪",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/61.png",
+      "id": 61,
+      "level": 9,
+      "name": "达Q拉",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/65.png",
+      "id": 65,
+      "level": 19,
+      "name": "阿呆",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/73.png",
+      "id": 73,
+      "level": 35,
+      "name": "大脚怪",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/77.png",
+      "id": 77,
+      "level": 38,
+      "name": "恶灵",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/81.png",
+      "id": 81,
+      "level": 52,
+      "name": "万圣恶魔",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/85.png",
+      "id": 85,
+      "level": 3,
+      "name": "蹦蹦兔",
+      "race": 2
+    },
+    {
+      "atlas": "gameplay/93.png",
+      "id": 93,
+      "level": 7,
+      "name": "飞天猪",
+      "race": 2
+    },
+    {
+      "atlas": "gameplay/97.png",
+      "id": 97,
+      "level": 9,
+      "name": "馒头猪",
+      "race": 2
+    },
+    {
+      "atlas": "gameplay/101.png",
+      "id": 101,
+      "level": 18,
+      "name": "拳击兔",
+      "race": 2
+    },
+    {
+      "atlas": "gameplay/105.png",
+      "id": 105,
+      "level": 34,
+      "name": "白虎",
+      "race": 2
+    },
+    {
+      "atlas": "gameplay/109.png",
+      "id": 109,
+      "level": 47,
+      "name": "雪橇狗",
+      "race": 2
+    },
+    {
+      "atlas": "gameplay/113.png",
+      "id": 113,
+      "level": 3,
+      "name": "尖嘴鸡",
+      "race": 3
+    },
+    {
+      "atlas": "gameplay/117.png",
+      "id": 117,
+      "level": 5,
+      "name": "荷包蛋",
+      "race": 3
+    },
+    {
+      "atlas": "gameplay/121.png",
+      "id": 121,
+      "level": 7,
+      "name": "扇尾鸟",
+      "race": 3
+    },
+    {
+      "atlas": "gameplay/125.png",
+      "id": 125,
+      "level": 9,
+      "name": "乖乖蛋",
+      "race": 3
+    },
+    {
+      "atlas": "gameplay/129.png",
+      "id": 129,
+      "level": 17,
+      "name": "气球鹦",
+      "race": 3
+    },
+    {
+      "atlas": "gameplay/133.png",
+      "id": 133,
+      "level": 19,
+      "name": "蓝气球鹦",
+      "race": 3
+    },
+    {
+      "atlas": "gameplay/137.png",
+      "id": 137,
+      "level": 21,
+      "name": "博士鹰",
+      "race": 3
+    },
+    {
+      "atlas": "gameplay/141.png",
+      "id": 141,
+      "level": 30,
+      "name": "红嘴豚",
+      "race": 3
+    },
+    {
+      "atlas": "gameplay/145.png",
+      "id": 145,
+      "level": 48,
+      "name": "大红鹰",
+      "race": 3
+    },
+    {
+      "atlas": "gameplay/149.png",
+      "id": 149,
+      "level": 3,
+      "name": "天使蜜蜂",
+      "race": 4
+    },
+    {
+      "atlas": "gameplay/153.png",
+      "id": 153,
+      "level": 9,
+      "name": "喇叭蜂",
+      "race": 4
+    },
+    {
+      "atlas": "gameplay/165.png",
+      "id": 165,
+      "level": 18,
+      "name": "红鼻瓢虫",
+      "race": 4
+    },
+    {
+      "atlas": "gameplay/169.png",
+      "id": 169,
+      "level": 37,
+      "name": "小新",
+      "race": 4
+    },
+    {
+      "atlas": "gameplay/173.png",
+      "id": 173,
+      "level": 53,
+      "name": "瓦斯蛋",
+      "race": 4
+    },
+    {
+      "atlas": "gameplay/177.png",
+      "id": 177,
+      "level": 11,
+      "name": "吉祥龟",
+      "race": 2
+    },
+    {
+      "atlas": "gameplay/181.png",
+      "id": 181,
+      "level": 24,
+      "name": "臭臭",
+      "race": 2
+    },
+    {
+      "atlas": "gameplay/185.png",
+      "id": 185,
+      "level": 27,
+      "name": "大象露比",
+      "race": 2
+    },
+    {
+      "atlas": "gameplay/193.png",
+      "id": 193,
+      "level": 11,
+      "name": "绿叶宝宝",
+      "race": 5
+    },
+    {
+      "atlas": "gameplay/194.png",
+      "id": 194,
+      "level": 15,
+      "name": "憨豆龙",
+      "race": 0
+    },
+    {
+      "atlas": "gameplay/195.png",
+      "id": 195,
+      "level": 14,
+      "name": "蝠翼龙",
+      "race": 0
+    },
+    {
+      "atlas": "gameplay/196.png",
+      "id": 196,
+      "level": 48,
+      "name": "假面鬼",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/197.png",
+      "id": 197,
+      "level": 11,
+      "name": "大头鹰",
+      "race": 3
+    },
+    {
+      "atlas": "gameplay/198.png",
+      "id": 198,
+      "level": 11,
+      "name": "小可爱",
+      "race": 4
+    },
+    {
+      "atlas": "gameplay/199.png",
+      "id": 199,
+      "level": 13,
+      "name": "铁甲虫",
+      "race": 4
+    },
+    {
+      "atlas": "gameplay/200.png",
+      "id": 200,
+      "level": 27,
+      "name": "领路甲虫",
+      "race": 4
+    },
+    {
+      "atlas": "gameplay/201.png",
+      "id": 201,
+      "level": 3,
+      "name": "刺球",
+      "race": 5
+    },
+    {
+      "atlas": "gameplay/202.png",
+      "id": 202,
+      "level": 13,
+      "name": "木茄",
+      "race": 5
+    },
+    {
+      "atlas": "gameplay/203.png",
+      "id": 203,
+      "level": 15,
+      "name": "绿蔬",
+      "race": 5
+    },
+    {
+      "atlas": "gameplay/204.png",
+      "id": 204,
+      "level": 1,
+      "name": "苹果球",
+      "race": 5
+    },
+    {
+      "atlas": "gameplay/205.png",
+      "id": 205,
+      "level": 1,
+      "name": "灵球",
+      "race": 6
+    },
+    {
+      "atlas": "gameplay/207.png",
+      "id": 207,
+      "level": 58,
+      "name": "变异肥肥",
+      "race": 0
+    },
+    {
+      "atlas": "gameplay/208.png",
+      "id": 208,
+      "level": 16,
+      "name": "变异邦迪",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/209.png",
+      "id": 209,
+      "level": 62,
+      "name": "布热迪连特",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/210.png",
+      "id": 210,
+      "level": 31,
+      "name": "变异博士鹰",
+      "race": 3
+    },
+    {
+      "atlas": "gameplay/211.png",
+      "id": 211,
+      "level": 58,
+      "name": "变异大红鹰",
+      "race": 3
+    },
+    {
+      "atlas": "gameplay/212.png",
+      "id": 212,
+      "level": 28,
+      "name": "变异拳击兔",
+      "race": 2
+    },
+    {
+      "atlas": "gameplay/214.png",
+      "id": 214,
+      "level": 17,
+      "name": "红眼蓝鲸",
+      "race": 0
+    },
+    {
+      "atlas": "gameplay/215.png",
+      "id": 215,
+      "level": 11,
+      "name": "小鬼",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/216.png",
+      "id": 216,
+      "level": 13,
+      "name": "幽灵狗",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/218.png",
+      "id": 218,
+      "level": 65,
+      "name": "巨灵恶魔",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/219.png",
+      "id": 219,
+      "level": 13,
+      "name": "甜心小子",
+      "race": 2
+    },
+    {
+      "atlas": "gameplay/220.png",
+      "id": 220,
+      "level": 15,
+      "name": "刺刺猪",
+      "race": 2
+    },
+    {
+      "atlas": "gameplay/221.png",
+      "id": 221,
+      "level": 20,
+      "name": "甜心宝贝",
+      "race": 2
+    },
+    {
+      "atlas": "gameplay/222.png",
+      "id": 222,
+      "level": 22,
+      "name": "甜心队长",
+      "race": 2
+    },
+    {
+      "atlas": "gameplay/223.png",
+      "id": 223,
+      "level": 30,
+      "name": "水镜",
+      "race": 2
+    },
+    {
+      "atlas": "gameplay/224.png",
+      "id": 224,
+      "level": 43,
+      "name": "运动猫",
+      "race": 2
+    },
+    {
+      "atlas": "gameplay/225.png",
+      "id": 225,
+      "level": 13,
+      "name": "百合鸟",
+      "race": 3
+    },
+    {
+      "atlas": "gameplay/226.png",
+      "id": 226,
+      "level": 15,
+      "name": "杰弗德",
+      "race": 3
+    },
+    {
+      "atlas": "gameplay/227.png",
+      "id": 227,
+      "level": 25,
+      "name": "罗基仁",
+      "race": 3
+    },
+    {
+      "atlas": "gameplay/228.png",
+      "id": 228,
+      "level": 15,
+      "name": "呆头蝇",
+      "race": 4
+    },
+    {
+      "atlas": "gameplay/229.png",
+      "id": 229,
+      "level": 21,
+      "name": "哈普斯",
+      "race": 4
+    },
+    {
+      "atlas": "gameplay/230.png",
+      "id": 230,
+      "level": 24,
+      "name": "酷基马",
+      "race": 4
+    },
+    {
+      "atlas": "gameplay/231.png",
+      "id": 231,
+      "level": 30,
+      "name": "蜗牛叮铛",
+      "race": 4
+    },
+    {
+      "atlas": "gameplay/232.png",
+      "id": 232,
+      "level": 5,
+      "name": "山参",
+      "race": 5
+    },
+    {
+      "atlas": "gameplay/233.png",
+      "id": 233,
+      "level": 9,
+      "name": "白草",
+      "race": 5
+    },
+    {
+      "atlas": "gameplay/234.png",
+      "id": 234,
+      "level": 18,
+      "name": "托娜西",
+      "race": 5
+    },
+    {
+      "atlas": "gameplay/235.png",
+      "id": 235,
+      "level": 20,
+      "name": "波理莫斯",
+      "race": 5
+    },
+    {
+      "atlas": "gameplay/236.png",
+      "id": 236,
+      "level": 24,
+      "name": "大嘴怪",
+      "race": 5
+    },
+    {
+      "atlas": "gameplay/237.png",
+      "id": 237,
+      "level": 22,
+      "name": "花妖宝宝",
+      "race": 5
+    },
+    {
+      "atlas": "gameplay/238.png",
+      "id": 238,
+      "level": 27,
+      "name": "树精宝宝",
+      "race": 5
+    },
+    {
+      "atlas": "gameplay/239.png",
+      "id": 239,
+      "level": 30,
+      "name": "椰蛋树",
+      "race": 5
+    },
+    {
+      "atlas": "gameplay/240.png",
+      "id": 240,
+      "level": 33,
+      "name": "节节高",
+      "race": 5
+    },
+    {
+      "atlas": "gameplay/241.png",
+      "id": 241,
+      "level": 43,
+      "name": "木偶人",
+      "race": 5
+    },
+    {
+      "atlas": "gameplay/242.png",
+      "id": 242,
+      "level": 46,
+      "name": "木牌怪",
+      "race": 5
+    },
+    {
+      "atlas": "gameplay/243.png",
+      "id": 243,
+      "level": 3,
+      "name": "护卫",
+      "race": 6
+    },
+    {
+      "atlas": "gameplay/245.png",
+      "id": 245,
+      "level": 7,
+      "name": "灵灵",
+      "race": 6
+    },
+    {
+      "atlas": "gameplay/246.png",
+      "id": 246,
+      "level": 9,
+      "name": "大眼",
+      "race": 6
+    },
+    {
+      "atlas": "gameplay/247.png",
+      "id": 247,
+      "level": 11,
+      "name": "绿幽灵",
+      "race": 6
+    },
+    {
+      "atlas": "gameplay/248.png",
+      "id": 248,
+      "level": 13,
+      "name": "酷日波伊",
+      "race": 6
+    },
+    {
+      "atlas": "gameplay/249.png",
+      "id": 249,
+      "level": 15,
+      "name": "小丑怪",
+      "race": 6
+    },
+    {
+      "atlas": "gameplay/251.png",
+      "id": 251,
+      "level": 45,
+      "name": "亘马立奥",
+      "race": 6
+    },
+    {
+      "atlas": "gameplay/252.png",
+      "id": 252,
+      "level": 3,
+      "name": "尖甲虫",
+      "race": 7
+    },
+    {
+      "atlas": "gameplay/254.png",
+      "id": 254,
+      "level": 7,
+      "name": "钳子怪",
+      "race": 7
+    },
+    {
+      "atlas": "gameplay/255.png",
+      "id": 255,
+      "level": 9,
+      "name": "尤葆德",
+      "race": 7
+    },
+    {
+      "atlas": "gameplay/256.png",
+      "id": 256,
+      "level": 11,
+      "name": "小滚珠",
+      "race": 7
+    },
+    {
+      "atlas": "gameplay/257.png",
+      "id": 257,
+      "level": 13,
+      "name": "那莎波",
+      "race": 7
+    },
+    {
+      "atlas": "gameplay/258.png",
+      "id": 258,
+      "level": 15,
+      "name": "望远镜晃晃",
+      "race": 7
+    },
+    {
+      "atlas": "gameplay/259.png",
+      "id": 259,
+      "level": 25,
+      "name": "牛牛龟",
+      "race": 7
+    },
+    {
+      "atlas": "gameplay/260.png",
+      "id": 260,
+      "level": 50,
+      "name": "卡梅拉克",
+      "race": 7
+    },
+    {
+      "atlas": "gameplay/262.png",
+      "id": 262,
+      "level": 17,
+      "name": "猫巫",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/263.png",
+      "id": 263,
+      "level": 26,
+      "name": "阿莫布",
+      "race": 0
+    },
+    {
+      "atlas": "gameplay/264.png",
+      "id": 264,
+      "level": 69,
+      "name": "黑暗守护犬",
+      "race": 2
+    },
+    {
+      "atlas": "gameplay/265.png",
+      "id": 265,
+      "level": 49,
+      "name": "暗恶灵",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/266.png",
+      "id": 266,
+      "level": 46,
+      "name": "暗人龙",
+      "race": 0
+    },
+    {
+      "atlas": "gameplay/267.png",
+      "id": 267,
+      "level": 69,
+      "name": "翁克来斯",
+      "race": 3
+    },
+    {
+      "atlas": "gameplay/268.png",
+      "id": 268,
+      "level": 68,
+      "name": "苏夫来克",
+      "race": 7
+    },
+    {
+      "atlas": "gameplay/269.png",
+      "id": 269,
+      "level": 26,
+      "name": "马尔伊诺",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/270.png",
+      "id": 270,
+      "level": 60,
+      "name": "斯凯波",
+      "race": 5
+    },
+    {
+      "atlas": "gameplay/271.png",
+      "id": 271,
+      "level": 56,
+      "name": "苏德特日",
+      "race": 3
+    },
+    {
+      "atlas": "gameplay/272.png",
+      "id": 272,
+      "level": 20,
+      "name": "莫诺阿伊",
+      "race": 7
+    },
+    {
+      "atlas": "gameplay/273.png",
+      "id": 273,
+      "level": 30,
+      "name": "达特凯彬",
+      "race": 6
+    },
+    {
+      "atlas": "gameplay/277.png",
+      "id": 277,
+      "level": 73,
+      "name": "变异运动猫",
+      "race": 2
+    },
+    {
+      "atlas": "gameplay/278.png",
+      "id": 278,
+      "level": 35,
+      "name": "顽皮球",
+      "race": 5
+    },
+    {
+      "atlas": "gameplay/281.png",
+      "id": 281,
+      "level": 80,
+      "name": "伊夫来克",
+      "race": 7
+    },
+    {
+      "atlas": "gameplay/287.png",
+      "id": 287,
+      "level": 93,
+      "name": "毒骨龙",
+      "race": 0
+    },
+    {
+      "atlas": "gameplay/322.png",
+      "id": 322,
+      "level": 74,
+      "name": "毒针王蜂",
+      "race": 4
+    },
+    {
+      "atlas": "gameplay/326.png",
+      "id": 326,
+      "level": 76,
+      "name": "特工螳螂",
+      "race": 5
+    },
+    {
+      "atlas": "gameplay/327.png",
+      "id": 327,
+      "level": 38,
+      "name": "斯芬克思",
+      "race": 7
+    },
+    {
+      "atlas": "gameplay/328.png",
+      "id": 328,
+      "level": 69,
+      "name": "胖头龙",
+      "race": 0
+    },
+    {
+      "atlas": "gameplay/329.png",
+      "id": 329,
+      "level": 79,
+      "name": "小恶魔",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/333.png",
+      "id": 333,
+      "level": 65,
+      "name": "皇翼蜂",
+      "race": 4
+    },
+    {
+      "atlas": "gameplay/340.png",
+      "id": 340,
+      "level": 47,
+      "name": "变异领路甲虫",
+      "race": 4
+    },
+    {
+      "atlas": "gameplay/341.png",
+      "id": 341,
+      "level": 38,
+      "name": "变异大眼",
+      "race": 6
+    },
+    {
+      "atlas": "gameplay/374.png",
+      "id": 354,
+      "level": 75,
+      "name": "呀呀鸟",
+      "race": 7
+    },
+    {
+      "atlas": "gameplay/373.png",
+      "id": 355,
+      "level": 78,
+      "name": "库玛",
+      "race": 6
+    },
+    {
+      "atlas": "gameplay/372.png",
+      "id": 372,
+      "level": 120,
+      "name": "蓝龙",
+      "race": 0
+    },
+    {
+      "atlas": "gameplay/373.png",
+      "id": 373,
+      "level": 107,
+      "name": "超级库玛",
+      "race": 6
+    },
+    {
+      "atlas": "gameplay/374.png",
+      "id": 374,
+      "level": 101,
+      "name": "超级呀呀鸟",
+      "race": 7
+    },
+    {
+      "atlas": "gameplay/381.png",
+      "id": 381,
+      "level": 126,
+      "name": "树妖长老",
+      "race": 5
+    },
+    {
+      "atlas": "gameplay/385.png",
+      "id": 385,
+      "level": 135,
+      "name": "超级生化赛普",
+      "race": 4
+    },
+    {
+      "atlas": "gameplay/386.png",
+      "id": 386,
+      "level": 137,
+      "name": "死亡女仆",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/418.png",
+      "id": 418,
+      "level": 150,
+      "name": "死神",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/419.png",
+      "id": 419,
+      "level": 106,
+      "name": "雪地狮",
+      "race": 2
+    },
+    {
+      "atlas": "gameplay/421.png",
+      "id": 421,
+      "level": 125,
+      "name": "蓝猪",
+      "race": 2
+    },
+    {
+      "atlas": "gameplay/422.png",
+      "id": 422,
+      "level": 120,
+      "name": "超级变异小恶魔",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/423.png",
+      "id": 423,
+      "level": 135,
+      "name": "雪地狮王",
+      "race": 2
+    },
+    {
+      "atlas": "gameplay/494.png",
+      "id": 494,
+      "level": 110,
+      "name": "五尾狐",
+      "race": 2
+    },
+    {
+      "atlas": "gameplay/497.png",
+      "id": 497,
+      "level": 24,
+      "name": "变种大嘴怪",
+      "race": 5
+    },
+    {
+      "atlas": "gameplay/860.png",
+      "id": 860,
+      "level": 101,
+      "name": "紫女仆",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/862.png",
+      "id": 862,
+      "level": 135,
+      "name": "红女仆",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/863.png",
+      "id": 863,
+      "level": 165,
+      "name": "黄女仆",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/1301.png",
+      "id": 1301,
+      "level": 165,
+      "name": "泰民",
+      "race": 7
+    },
+    {
+      "atlas": "gameplay/1318.png",
+      "id": 1311,
+      "level": 165,
+      "name": "樱子",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/1318.png",
+      "id": 1318,
+      "level": 200,
+      "name": "樱子",
+      "race": 1
+    },
+    {
+      "atlas": "gameplay/1909.png",
+      "id": 1909,
+      "level": 180,
+      "name": "米雅莉",
+      "race": 3
+    },
+    {
+      "atlas": "gameplay/1911.png",
+      "id": 1911,
+      "level": 180,
+      "name": "沙耶少女",
+      "race": 5
+    },
+    {
+      "atlas": "gameplay/2034.png",
+      "id": 2034,
+      "level": 200,
+      "name": "异次元波伊",
+      "race": 6
+    },
+    {
+      "atlas": "gameplay/2035.png",
+      "id": 2035,
+      "level": 200,
+      "name": "异次元简",
+      "race": 7
+    }
+  ],
+  "recipes": [
+    {
+      "main": 25,
+      "main_grade": 0,
+      "result": 29,
+      "sub": 121,
+      "sub_grade": 0
+    },
+    {
+      "main": 194,
+      "main_grade": 0,
+      "result": 29,
+      "sub": 257,
+      "sub_grade": 0
+    },
+    {
+      "main": 194,
+      "main_grade": 0,
+      "result": 29,
+      "sub": 226,
+      "sub_grade": 0
+    },
+    {
+      "main": 194,
+      "main_grade": 0,
+      "result": 29,
+      "sub": 216,
+      "sub_grade": 0
+    },
+    {
+      "main": 29,
+      "main_grade": 0,
+      "result": 33,
+      "sub": 208,
+      "sub_grade": 0
+    },
+    {
+      "main": 29,
+      "main_grade": 0,
+      "result": 33,
+      "sub": 165,
+      "sub_grade": 0
+    },
+    {
+      "main": 194,
+      "main_grade": 0,
+      "result": 33,
+      "sub": 220,
+      "sub_grade": 0
+    },
+    {
+      "main": 33,
+      "main_grade": 0,
+      "result": 37,
+      "sub": 240,
+      "sub_grade": 0
+    },
+    {
+      "main": 33,
+      "main_grade": 0,
+      "result": 37,
+      "sub": 141,
+      "sub_grade": 0
+    },
+    {
+      "main": 41,
+      "main_grade": 0,
+      "result": 37,
+      "sub": 77,
+      "sub_grade": 0
+    },
+    {
+      "main": 266,
+      "main_grade": 1,
+      "result": 37,
+      "sub": 77,
+      "sub_grade": 0
+    },
+    {
+      "main": 266,
+      "main_grade": 1,
+      "result": 37,
+      "sub": 73,
+      "sub_grade": 0
+    },
+    {
+      "main": 266,
+      "main_grade": 1,
+      "result": 37,
+      "sub": 224,
+      "sub_grade": 1
+    },
+    {
+      "main": 29,
+      "main_grade": 0,
+      "result": 41,
+      "sub": 129,
+      "sub_grade": 0
+    },
+    {
+      "main": 33,
+      "main_grade": 0,
+      "result": 41,
+      "sub": 259,
+      "sub_grade": 0
+    },
+    {
+      "main": 33,
+      "main_grade": 0,
+      "result": 41,
+      "sub": 227,
+      "sub_grade": 0
+    },
+    {
+      "main": 33,
+      "main_grade": 0,
+      "result": 41,
+      "sub": 269,
+      "sub_grade": 0
+    },
+    {
+      "main": 41,
+      "main_grade": 0,
+      "result": 45,
+      "sub": 266,
+      "sub_grade": 1
+    },
+    {
+      "main": 41,
+      "main_grade": 0,
+      "result": 45,
+      "sub": 141,
+      "sub_grade": 0
+    },
+    {
+      "main": 41,
+      "main_grade": 0,
+      "result": 45,
+      "sub": 81,
+      "sub_grade": 1
+    },
+    {
+      "main": 2,
+      "main_grade": 0,
+      "result": 53,
+      "sub": 85,
+      "sub_grade": 0
+    },
+    {
+      "main": 65,
+      "main_grade": 0,
+      "result": 77,
+      "sub": 248,
+      "sub_grade": 0
+    },
+    {
+      "main": 73,
+      "main_grade": 0,
+      "result": 77,
+      "sub": 41,
+      "sub_grade": 0
+    },
+    {
+      "main": 77,
+      "main_grade": 0,
+      "result": 81,
+      "sub": 169,
+      "sub_grade": 0
+    },
+    {
+      "main": 185,
+      "main_grade": 0,
+      "result": 105,
+      "sub": 272,
+      "sub_grade": 0
+    },
+    {
+      "main": 185,
+      "main_grade": 0,
+      "result": 105,
+      "sub": 200,
+      "sub_grade": 0
+    },
+    {
+      "main": 185,
+      "main_grade": 0,
+      "result": 105,
+      "sub": 240,
+      "sub_grade": 0
+    },
+    {
+      "main": 185,
+      "main_grade": 0,
+      "result": 105,
+      "sub": 181,
+      "sub_grade": 0
+    },
+    {
+      "main": 185,
+      "main_grade": 0,
+      "result": 105,
+      "sub": 165,
+      "sub_grade": 0
+    },
+    {
+      "main": 105,
+      "main_grade": 0,
+      "result": 109,
+      "sub": 41,
+      "sub_grade": 0
+    },
+    {
+      "main": 105,
+      "main_grade": 0,
+      "result": 109,
+      "sub": 340,
+      "sub_grade": 1
+    },
+    {
+      "main": 105,
+      "main_grade": 0,
+      "result": 109,
+      "sub": 240,
+      "sub_grade": 0
+    },
+    {
+      "main": 105,
+      "main_grade": 0,
+      "result": 109,
+      "sub": 73,
+      "sub_grade": 0
+    },
+    {
+      "main": 105,
+      "main_grade": 0,
+      "result": 109,
+      "sub": 224,
+      "sub_grade": 1
+    },
+    {
+      "main": 129,
+      "main_grade": 0,
+      "result": 137,
+      "sub": 234,
+      "sub_grade": 0
+    },
+    {
+      "main": 129,
+      "main_grade": 0,
+      "result": 137,
+      "sub": 165,
+      "sub_grade": 0
+    },
+    {
+      "main": 197,
+      "main_grade": 0,
+      "result": 137,
+      "sub": 57,
+      "sub_grade": 0
+    },
+    {
+      "main": 197,
+      "main_grade": 0,
+      "result": 137,
+      "sub": 193,
+      "sub_grade": 0
+    },
+    {
+      "main": 226,
+      "main_grade": 0,
+      "result": 137,
+      "sub": 199,
+      "sub_grade": 0
+    },
+    {
+      "main": 129,
+      "main_grade": 0,
+      "result": 141,
+      "sub": 228,
+      "sub_grade": 0
+    },
+    {
+      "main": 129,
+      "main_grade": 0,
+      "result": 141,
+      "sub": 65,
+      "sub_grade": 0
+    },
+    {
+      "main": 141,
+      "main_grade": 0,
+      "result": 145,
+      "sub": 169,
+      "sub_grade": 0
+    },
+    {
+      "main": 141,
+      "main_grade": 0,
+      "result": 145,
+      "sub": 41,
+      "sub_grade": 0
+    },
+    {
+      "main": 165,
+      "main_grade": 0,
+      "result": 169,
+      "sub": 129,
+      "sub_grade": 0
+    },
+    {
+      "main": 165,
+      "main_grade": 0,
+      "result": 169,
+      "sub": 237,
+      "sub_grade": 0
+    },
+    {
+      "main": 165,
+      "main_grade": 0,
+      "result": 169,
+      "sub": 133,
+      "sub_grade": 0
+    },
+    {
+      "main": 165,
+      "main_grade": 0,
+      "result": 169,
+      "sub": 234,
+      "sub_grade": 0
+    },
+    {
+      "main": 165,
+      "main_grade": 0,
+      "result": 169,
+      "sub": 229,
+      "sub_grade": 0
+    },
+    {
+      "main": 229,
+      "main_grade": 0,
+      "result": 169,
+      "sub": 137,
+      "sub_grade": 0
+    },
+    {
+      "main": 231,
+      "main_grade": 0,
+      "result": 169,
+      "sub": 239,
+      "sub_grade": 0
+    },
+    {
+      "main": 169,
+      "main_grade": 0,
+      "result": 173,
+      "sub": 340,
+      "sub_grade": 1
+    },
+    {
+      "main": 169,
+      "main_grade": 0,
+      "result": 173,
+      "sub": 240,
+      "sub_grade": 0
+    },
+    {
+      "main": 169,
+      "main_grade": 0,
+      "result": 173,
+      "sub": 77,
+      "sub_grade": 0
+    },
+    {
+      "main": 169,
+      "main_grade": 0,
+      "result": 173,
+      "sub": 242,
+      "sub_grade": 1
+    },
+    {
+      "main": 169,
+      "main_grade": 0,
+      "result": 173,
+      "sub": 224,
+      "sub_grade": 1
+    },
+    {
+      "main": 101,
+      "main_grade": 0,
+      "result": 181,
+      "sub": 341,
+      "sub_grade": 0
+    },
+    {
+      "main": 101,
+      "main_grade": 0,
+      "result": 181,
+      "sub": 273,
+      "sub_grade": 0
+    },
+    {
+      "main": 101,
+      "main_grade": 0,
+      "result": 181,
+      "sub": 133,
+      "sub_grade": 0
+    },
+    {
+      "main": 101,
+      "main_grade": 0,
+      "result": 181,
+      "sub": 29,
+      "sub_grade": 0
+    },
+    {
+      "main": 101,
+      "main_grade": 0,
+      "result": 181,
+      "sub": 165,
+      "sub_grade": 0
+    },
+    {
+      "main": 220,
+      "main_grade": 0,
+      "result": 181,
+      "sub": 193,
+      "sub_grade": 0
+    },
+    {
+      "main": 101,
+      "main_grade": 0,
+      "result": 185,
+      "sub": 259,
+      "sub_grade": 0
+    },
+    {
+      "main": 101,
+      "main_grade": 0,
+      "result": 185,
+      "sub": 129,
+      "sub_grade": 0
+    },
+    {
+      "main": 101,
+      "main_grade": 0,
+      "result": 185,
+      "sub": 247,
+      "sub_grade": 0
+    },
+    {
+      "main": 101,
+      "main_grade": 0,
+      "result": 185,
+      "sub": 234,
+      "sub_grade": 0
+    },
+    {
+      "main": 222,
+      "main_grade": 0,
+      "result": 185,
+      "sub": 235,
+      "sub_grade": 0
+    },
+    {
+      "main": 222,
+      "main_grade": 0,
+      "result": 185,
+      "sub": 137,
+      "sub_grade": 0
+    },
+    {
+      "main": 73,
+      "main_grade": 0,
+      "result": 196,
+      "sub": 169,
+      "sub_grade": 0
+    },
+    {
+      "main": 73,
+      "main_grade": 0,
+      "result": 196,
+      "sub": 241,
+      "sub_grade": 1
+    },
+    {
+      "main": 73,
+      "main_grade": 0,
+      "result": 196,
+      "sub": 105,
+      "sub_grade": 0
+    },
+    {
+      "main": 77,
+      "main_grade": 0,
+      "result": 196,
+      "sub": 327,
+      "sub_grade": 0
+    },
+    {
+      "main": 77,
+      "main_grade": 0,
+      "result": 196,
+      "sub": 73,
+      "sub_grade": 0
+    },
+    {
+      "main": 198,
+      "main_grade": 0,
+      "result": 200,
+      "sub": 101,
+      "sub_grade": 0
+    },
+    {
+      "main": 198,
+      "main_grade": 0,
+      "result": 200,
+      "sub": 226,
+      "sub_grade": 0
+    },
+    {
+      "main": 266,
+      "main_grade": 1,
+      "result": 207,
+      "sub": 260,
+      "sub_grade": 1
+    },
+    {
+      "main": 266,
+      "main_grade": 1,
+      "result": 207,
+      "sub": 251,
+      "sub_grade": 1
+    },
+    {
+      "main": 81,
+      "main_grade": 1,
+      "result": 209,
+      "sub": 242,
+      "sub_grade": 1
+    },
+    {
+      "main": 81,
+      "main_grade": 1,
+      "result": 209,
+      "sub": 224,
+      "sub_grade": 1
+    },
+    {
+      "main": 196,
+      "main_grade": 1,
+      "result": 209,
+      "sub": 251,
+      "sub_grade": 1
+    },
+    {
+      "main": 196,
+      "main_grade": 1,
+      "result": 209,
+      "sub": 265,
+      "sub_grade": 1
+    },
+    {
+      "main": 196,
+      "main_grade": 1,
+      "result": 209,
+      "sub": 224,
+      "sub_grade": 1
+    },
+    {
+      "main": 133,
+      "main_grade": 0,
+      "result": 210,
+      "sub": 194,
+      "sub_grade": 0
+    },
+    {
+      "main": 133,
+      "main_grade": 0,
+      "result": 210,
+      "sub": 220,
+      "sub_grade": 0
+    },
+    {
+      "main": 226,
+      "main_grade": 0,
+      "result": 210,
+      "sub": 202,
+      "sub_grade": 0
+    },
+    {
+      "main": 271,
+      "main_grade": 1,
+      "result": 211,
+      "sub": 266,
+      "sub_grade": 1
+    },
+    {
+      "main": 271,
+      "main_grade": 1,
+      "result": 211,
+      "sub": 145,
+      "sub_grade": 1
+    },
+    {
+      "main": 196,
+      "main_grade": 1,
+      "result": 218,
+      "sub": 37,
+      "sub_grade": 1
+    },
+    {
+      "main": 101,
+      "main_grade": 0,
+      "result": 221,
+      "sub": 214,
+      "sub_grade": 0
+    },
+    {
+      "main": 177,
+      "main_grade": 0,
+      "result": 221,
+      "sub": 256,
+      "sub_grade": 0
+    },
+    {
+      "main": 177,
+      "main_grade": 0,
+      "result": 221,
+      "sub": 125,
+      "sub_grade": 0
+    },
+    {
+      "main": 220,
+      "main_grade": 0,
+      "result": 221,
+      "sub": 220,
+      "sub_grade": 0
+    },
+    {
+      "main": 220,
+      "main_grade": 0,
+      "result": 221,
+      "sub": 258,
+      "sub_grade": 0
+    },
+    {
+      "main": 219,
+      "main_grade": 0,
+      "result": 222,
+      "sub": 225,
+      "sub_grade": 0
+    },
+    {
+      "main": 219,
+      "main_grade": 0,
+      "result": 222,
+      "sub": 199,
+      "sub_grade": 0
+    },
+    {
+      "main": 219,
+      "main_grade": 0,
+      "result": 222,
+      "sub": 113,
+      "sub_grade": 0
+    },
+    {
+      "main": 101,
+      "main_grade": 0,
+      "result": 223,
+      "sub": 33,
+      "sub_grade": 0
+    },
+    {
+      "main": 185,
+      "main_grade": 0,
+      "result": 223,
+      "sub": 263,
+      "sub_grade": 0
+    },
+    {
+      "main": 185,
+      "main_grade": 0,
+      "result": 223,
+      "sub": 238,
+      "sub_grade": 0
+    },
+    {
+      "main": 222,
+      "main_grade": 0,
+      "result": 223,
+      "sub": 237,
+      "sub_grade": 0
+    },
+    {
+      "main": 222,
+      "main_grade": 0,
+      "result": 223,
+      "sub": 245,
+      "sub_grade": 0
+    },
+    {
+      "main": 222,
+      "main_grade": 0,
+      "result": 223,
+      "sub": 133,
+      "sub_grade": 0
+    },
+    {
+      "main": 222,
+      "main_grade": 0,
+      "result": 223,
+      "sub": 229,
+      "sub_grade": 0
+    },
+    {
+      "main": 223,
+      "main_grade": 0,
+      "result": 224,
+      "sub": 227,
+      "sub_grade": 0
+    },
+    {
+      "main": 223,
+      "main_grade": 0,
+      "result": 224,
+      "sub": 258,
+      "sub_grade": 0
+    },
+    {
+      "main": 223,
+      "main_grade": 0,
+      "result": 224,
+      "sub": 141,
+      "sub_grade": 0
+    },
+    {
+      "main": 223,
+      "main_grade": 0,
+      "result": 224,
+      "sub": 236,
+      "sub_grade": 0
+    },
+    {
+      "main": 223,
+      "main_grade": 0,
+      "result": 224,
+      "sub": 238,
+      "sub_grade": 0
+    },
+    {
+      "main": 223,
+      "main_grade": 0,
+      "result": 224,
+      "sub": 105,
+      "sub_grade": 0
+    },
+    {
+      "main": 121,
+      "main_grade": 0,
+      "result": 227,
+      "sub": 245,
+      "sub_grade": 0
+    },
+    {
+      "main": 121,
+      "main_grade": 0,
+      "result": 227,
+      "sub": 216,
+      "sub_grade": 0
+    },
+    {
+      "main": 129,
+      "main_grade": 0,
+      "result": 227,
+      "sub": 237,
+      "sub_grade": 0
+    },
+    {
+      "main": 129,
+      "main_grade": 0,
+      "result": 227,
+      "sub": 133,
+      "sub_grade": 0
+    },
+    {
+      "main": 226,
+      "main_grade": 0,
+      "result": 227,
+      "sub": 225,
+      "sub_grade": 0
+    },
+    {
+      "main": 199,
+      "main_grade": 0,
+      "result": 229,
+      "sub": 220,
+      "sub_grade": 0
+    },
+    {
+      "main": 199,
+      "main_grade": 0,
+      "result": 229,
+      "sub": 249,
+      "sub_grade": 0
+    },
+    {
+      "main": 199,
+      "main_grade": 0,
+      "result": 229,
+      "sub": 202,
+      "sub_grade": 0
+    },
+    {
+      "main": 199,
+      "main_grade": 0,
+      "result": 229,
+      "sub": 232,
+      "sub_grade": 0
+    },
+    {
+      "main": 199,
+      "main_grade": 0,
+      "result": 229,
+      "sub": 226,
+      "sub_grade": 0
+    },
+    {
+      "main": 228,
+      "main_grade": 0,
+      "result": 230,
+      "sub": 257,
+      "sub_grade": 0
+    },
+    {
+      "main": 228,
+      "main_grade": 0,
+      "result": 230,
+      "sub": 201,
+      "sub_grade": 0
+    },
+    {
+      "main": 228,
+      "main_grade": 0,
+      "result": 230,
+      "sub": 225,
+      "sub_grade": 0
+    },
+    {
+      "main": 228,
+      "main_grade": 0,
+      "result": 230,
+      "sub": 203,
+      "sub_grade": 0
+    },
+    {
+      "main": 228,
+      "main_grade": 0,
+      "result": 230,
+      "sub": 226,
+      "sub_grade": 0
+    },
+    {
+      "main": 229,
+      "main_grade": 0,
+      "result": 231,
+      "sub": 101,
+      "sub_grade": 0
+    },
+    {
+      "main": 229,
+      "main_grade": 0,
+      "result": 231,
+      "sub": 237,
+      "sub_grade": 0
+    },
+    {
+      "main": 229,
+      "main_grade": 0,
+      "result": 231,
+      "sub": 235,
+      "sub_grade": 0
+    },
+    {
+      "main": 229,
+      "main_grade": 0,
+      "result": 231,
+      "sub": 221,
+      "sub_grade": 0
+    },
+    {
+      "main": 229,
+      "main_grade": 0,
+      "result": 231,
+      "sub": 177,
+      "sub_grade": 0
+    },
+    {
+      "main": 193,
+      "main_grade": 0,
+      "result": 235,
+      "sub": 198,
+      "sub_grade": 0
+    },
+    {
+      "main": 193,
+      "main_grade": 0,
+      "result": 235,
+      "sub": 197,
+      "sub_grade": 0
+    },
+    {
+      "main": 193,
+      "main_grade": 0,
+      "result": 235,
+      "sub": 177,
+      "sub_grade": 0
+    },
+    {
+      "main": 203,
+      "main_grade": 0,
+      "result": 235,
+      "sub": 256,
+      "sub_grade": 0
+    },
+    {
+      "main": 203,
+      "main_grade": 0,
+      "result": 235,
+      "sub": 199,
+      "sub_grade": 0
+    },
+    {
+      "main": 203,
+      "main_grade": 0,
+      "result": 235,
+      "sub": 228,
+      "sub_grade": 0
+    },
+    {
+      "main": 203,
+      "main_grade": 0,
+      "result": 235,
+      "sub": 226,
+      "sub_grade": 0
+    },
+    {
+      "main": 202,
+      "main_grade": 0,
+      "result": 236,
+      "sub": 194,
+      "sub_grade": 0
+    },
+    {
+      "main": 202,
+      "main_grade": 0,
+      "result": 236,
+      "sub": 225,
+      "sub_grade": 0
+    },
+    {
+      "main": 202,
+      "main_grade": 0,
+      "result": 236,
+      "sub": 199,
+      "sub_grade": 0
+    },
+    {
+      "main": 234,
+      "main_grade": 0,
+      "result": 236,
+      "sub": 221,
+      "sub_grade": 0
+    },
+    {
+      "main": 234,
+      "main_grade": 0,
+      "result": 236,
+      "sub": 165,
+      "sub_grade": 0
+    },
+    {
+      "main": 202,
+      "main_grade": 0,
+      "result": 237,
+      "sub": 57,
+      "sub_grade": 0
+    },
+    {
+      "main": 234,
+      "main_grade": 0,
+      "result": 237,
+      "sub": 129,
+      "sub_grade": 0
+    },
+    {
+      "main": 203,
+      "main_grade": 0,
+      "result": 238,
+      "sub": 225,
+      "sub_grade": 0
+    },
+    {
+      "main": 234,
+      "main_grade": 0,
+      "result": 238,
+      "sub": 101,
+      "sub_grade": 0
+    },
+    {
+      "main": 236,
+      "main_grade": 0,
+      "result": 238,
+      "sub": 101,
+      "sub_grade": 0
+    },
+    {
+      "main": 234,
+      "main_grade": 0,
+      "result": 239,
+      "sub": 249,
+      "sub_grade": 0
+    },
+    {
+      "main": 235,
+      "main_grade": 0,
+      "result": 239,
+      "sub": 101,
+      "sub_grade": 0
+    },
+    {
+      "main": 235,
+      "main_grade": 0,
+      "result": 239,
+      "sub": 133,
+      "sub_grade": 0
+    },
+    {
+      "main": 235,
+      "main_grade": 0,
+      "result": 239,
+      "sub": 249,
+      "sub_grade": 0
+    },
+    {
+      "main": 235,
+      "main_grade": 0,
+      "result": 239,
+      "sub": 230,
+      "sub_grade": 0
+    },
+    {
+      "main": 235,
+      "main_grade": 0,
+      "result": 239,
+      "sub": 165,
+      "sub_grade": 0
+    },
+    {
+      "main": 236,
+      "main_grade": 0,
+      "result": 240,
+      "sub": 210,
+      "sub_grade": 0
+    },
+    {
+      "main": 236,
+      "main_grade": 0,
+      "result": 240,
+      "sub": 227,
+      "sub_grade": 0
+    },
+    {
+      "main": 236,
+      "main_grade": 0,
+      "result": 240,
+      "sub": 263,
+      "sub_grade": 0
+    },
+    {
+      "main": 236,
+      "main_grade": 0,
+      "result": 241,
+      "sub": 272,
+      "sub_grade": 0
+    },
+    {
+      "main": 236,
+      "main_grade": 0,
+      "result": 241,
+      "sub": 185,
+      "sub_grade": 0
+    },
+    {
+      "main": 240,
+      "main_grade": 0,
+      "result": 241,
+      "sub": 185,
+      "sub_grade": 0
+    },
+    {
+      "main": 238,
+      "main_grade": 0,
+      "result": 242,
+      "sub": 101,
+      "sub_grade": 0
+    },
+    {
+      "main": 239,
+      "main_grade": 0,
+      "result": 242,
+      "sub": 169,
+      "sub_grade": 0
+    },
+    {
+      "main": 240,
+      "main_grade": 0,
+      "result": 242,
+      "sub": 230,
+      "sub_grade": 0
+    },
+    {
+      "main": 273,
+      "main_grade": 0,
+      "result": 251,
+      "sub": 240,
+      "sub_grade": 0
+    },
+    {
+      "main": 273,
+      "main_grade": 0,
+      "result": 251,
+      "sub": 105,
+      "sub_grade": 0
+    },
+    {
+      "main": 257,
+      "main_grade": 0,
+      "result": 259,
+      "sub": 248,
+      "sub_grade": 0
+    },
+    {
+      "main": 257,
+      "main_grade": 0,
+      "result": 259,
+      "sub": 216,
+      "sub_grade": 0
+    },
+    {
+      "main": 258,
+      "main_grade": 0,
+      "result": 259,
+      "sub": 199,
+      "sub_grade": 0
+    },
+    {
+      "main": 258,
+      "main_grade": 0,
+      "result": 259,
+      "sub": 249,
+      "sub_grade": 0
+    },
+    {
+      "main": 259,
+      "main_grade": 0,
+      "result": 260,
+      "sub": 269,
+      "sub_grade": 0
+    },
+    {
+      "main": 259,
+      "main_grade": 0,
+      "result": 260,
+      "sub": 263,
+      "sub_grade": 0
+    },
+    {
+      "main": 259,
+      "main_grade": 0,
+      "result": 260,
+      "sub": 242,
+      "sub_grade": 1
+    },
+    {
+      "main": 259,
+      "main_grade": 0,
+      "result": 260,
+      "sub": 33,
+      "sub_grade": 0
+    },
+    {
+      "main": 259,
+      "main_grade": 0,
+      "result": 260,
+      "sub": 224,
+      "sub_grade": 1
+    },
+    {
+      "main": 29,
+      "main_grade": 0,
+      "result": 263,
+      "sub": 220,
+      "sub_grade": 0
+    },
+    {
+      "main": 29,
+      "main_grade": 0,
+      "result": 263,
+      "sub": 272,
+      "sub_grade": 0
+    },
+    {
+      "main": 194,
+      "main_grade": 0,
+      "result": 263,
+      "sub": 258,
+      "sub_grade": 0
+    },
+    {
+      "main": 109,
+      "main_grade": 1,
+      "result": 264,
+      "sub": 266,
+      "sub_grade": 1
+    },
+    {
+      "main": 109,
+      "main_grade": 1,
+      "result": 264,
+      "sub": 211,
+      "sub_grade": 1
+    },
+    {
+      "main": 109,
+      "main_grade": 1,
+      "result": 264,
+      "sub": 271,
+      "sub_grade": 1
+    },
+    {
+      "main": 109,
+      "main_grade": 1,
+      "result": 264,
+      "sub": 145,
+      "sub_grade": 1
+    },
+    {
+      "main": 109,
+      "main_grade": 1,
+      "result": 264,
+      "sub": 196,
+      "sub_grade": 1
+    },
+    {
+      "main": 109,
+      "main_grade": 1,
+      "result": 264,
+      "sub": 173,
+      "sub_grade": 1
+    },
+    {
+      "main": 41,
+      "main_grade": 0,
+      "result": 266,
+      "sub": 260,
+      "sub_grade": 1
+    },
+    {
+      "main": 41,
+      "main_grade": 0,
+      "result": 266,
+      "sub": 169,
+      "sub_grade": 0
+    },
+    {
+      "main": 41,
+      "main_grade": 0,
+      "result": 266,
+      "sub": 73,
+      "sub_grade": 0
+    },
+    {
+      "main": 211,
+      "main_grade": 1,
+      "result": 267,
+      "sub": 109,
+      "sub_grade": 1
+    },
+    {
+      "main": 211,
+      "main_grade": 1,
+      "result": 267,
+      "sub": 271,
+      "sub_grade": 1
+    },
+    {
+      "main": 211,
+      "main_grade": 1,
+      "result": 267,
+      "sub": 145,
+      "sub_grade": 1
+    },
+    {
+      "main": 211,
+      "main_grade": 1,
+      "result": 267,
+      "sub": 81,
+      "sub_grade": 1
+    },
+    {
+      "main": 211,
+      "main_grade": 1,
+      "result": 267,
+      "sub": 173,
+      "sub_grade": 1
+    },
+    {
+      "main": 260,
+      "main_grade": 1,
+      "result": 268,
+      "sub": 45,
+      "sub_grade": 1
+    },
+    {
+      "main": 260,
+      "main_grade": 1,
+      "result": 268,
+      "sub": 271,
+      "sub_grade": 1
+    },
+    {
+      "main": 260,
+      "main_grade": 1,
+      "result": 268,
+      "sub": 81,
+      "sub_grade": 1
+    },
+    {
+      "main": 65,
+      "main_grade": 0,
+      "result": 269,
+      "sub": 29,
+      "sub_grade": 0
+    },
+    {
+      "main": 65,
+      "main_grade": 0,
+      "result": 269,
+      "sub": 165,
+      "sub_grade": 0
+    },
+    {
+      "main": 208,
+      "main_grade": 0,
+      "result": 269,
+      "sub": 272,
+      "sub_grade": 0
+    },
+    {
+      "main": 208,
+      "main_grade": 0,
+      "result": 269,
+      "sub": 21,
+      "sub_grade": 0
+    },
+    {
+      "main": 208,
+      "main_grade": 0,
+      "result": 269,
+      "sub": 195,
+      "sub_grade": 0
+    },
+    {
+      "main": 242,
+      "main_grade": 1,
+      "result": 270,
+      "sub": 340,
+      "sub_grade": 1
+    },
+    {
+      "main": 242,
+      "main_grade": 1,
+      "result": 270,
+      "sub": 263,
+      "sub_grade": 0
+    },
+    {
+      "main": 145,
+      "main_grade": 1,
+      "result": 271,
+      "sub": 145,
+      "sub_grade": 1
+    },
+    {
+      "main": 145,
+      "main_grade": 1,
+      "result": 271,
+      "sub": 241,
+      "sub_grade": 1
+    },
+    {
+      "main": 145,
+      "main_grade": 1,
+      "result": 271,
+      "sub": 196,
+      "sub_grade": 1
+    },
+    {
+      "main": 257,
+      "main_grade": 0,
+      "result": 272,
+      "sub": 25,
+      "sub_grade": 0
+    },
+    {
+      "main": 257,
+      "main_grade": 0,
+      "result": 272,
+      "sub": 220,
+      "sub_grade": 0
+    },
+    {
+      "main": 258,
+      "main_grade": 0,
+      "result": 272,
+      "sub": 208,
+      "sub_grade": 0
+    },
+    {
+      "main": 258,
+      "main_grade": 0,
+      "result": 272,
+      "sub": 195,
+      "sub_grade": 0
+    },
+    {
+      "main": 249,
+      "main_grade": 0,
+      "result": 273,
+      "sub": 237,
+      "sub_grade": 0
+    },
+    {
+      "main": 249,
+      "main_grade": 0,
+      "result": 273,
+      "sub": 272,
+      "sub_grade": 0
+    },
+    {
+      "main": 264,
+      "main_grade": 1,
+      "result": 277,
+      "sub": 333,
+      "sub_grade": 1
+    },
+    {
+      "main": 264,
+      "main_grade": 1,
+      "result": 277,
+      "sub": 270,
+      "sub_grade": 1
+    },
+    {
+      "main": 264,
+      "main_grade": 1,
+      "result": 277,
+      "sub": 267,
+      "sub_grade": 1
+    },
+    {
+      "main": 264,
+      "main_grade": 1,
+      "result": 277,
+      "sub": 242,
+      "sub_grade": 1
+    },
+    {
+      "main": 239,
+      "main_grade": 0,
+      "result": 278,
+      "sub": 231,
+      "sub_grade": 0
+    },
+    {
+      "main": 239,
+      "main_grade": 0,
+      "result": 278,
+      "sub": 227,
+      "sub_grade": 0
+    },
+    {
+      "main": 239,
+      "main_grade": 0,
+      "result": 278,
+      "sub": 272,
+      "sub_grade": 0
+    },
+    {
+      "main": 239,
+      "main_grade": 0,
+      "result": 278,
+      "sub": 141,
+      "sub_grade": 0
+    },
+    {
+      "main": 239,
+      "main_grade": 0,
+      "result": 278,
+      "sub": 223,
+      "sub_grade": 0
+    },
+    {
+      "main": 239,
+      "main_grade": 0,
+      "result": 278,
+      "sub": 185,
+      "sub_grade": 0
+    },
+    {
+      "main": 268,
+      "main_grade": 1,
+      "result": 281,
+      "sub": 328,
+      "sub_grade": 1
+    },
+    {
+      "main": 268,
+      "main_grade": 1,
+      "result": 281,
+      "sub": 264,
+      "sub_grade": 1
+    },
+    {
+      "main": 333,
+      "main_grade": 1,
+      "result": 322,
+      "sub": 271,
+      "sub_grade": 1
+    },
+    {
+      "main": 333,
+      "main_grade": 1,
+      "result": 322,
+      "sub": 270,
+      "sub_grade": 1
+    },
+    {
+      "main": 333,
+      "main_grade": 1,
+      "result": 322,
+      "sub": 145,
+      "sub_grade": 1
+    },
+    {
+      "main": 333,
+      "main_grade": 1,
+      "result": 322,
+      "sub": 264,
+      "sub_grade": 1
+    },
+    {
+      "main": 270,
+      "main_grade": 1,
+      "result": 326,
+      "sub": 328,
+      "sub_grade": 1
+    },
+    {
+      "main": 270,
+      "main_grade": 1,
+      "result": 326,
+      "sub": 271,
+      "sub_grade": 1
+    },
+    {
+      "main": 270,
+      "main_grade": 1,
+      "result": 326,
+      "sub": 268,
+      "sub_grade": 1
+    },
+    {
+      "main": 258,
+      "main_grade": 0,
+      "result": 327,
+      "sub": 273,
+      "sub_grade": 0
+    },
+    {
+      "main": 258,
+      "main_grade": 0,
+      "result": 327,
+      "sub": 141,
+      "sub_grade": 0
+    },
+    {
+      "main": 272,
+      "main_grade": 0,
+      "result": 327,
+      "sub": 231,
+      "sub_grade": 0
+    },
+    {
+      "main": 272,
+      "main_grade": 0,
+      "result": 327,
+      "sub": 239,
+      "sub_grade": 0
+    },
+    {
+      "main": 207,
+      "main_grade": 1,
+      "result": 328,
+      "sub": 260,
+      "sub_grade": 1
+    },
+    {
+      "main": 207,
+      "main_grade": 1,
+      "result": 328,
+      "sub": 251,
+      "sub_grade": 1
+    },
+    {
+      "main": 207,
+      "main_grade": 1,
+      "result": 328,
+      "sub": 210,
+      "sub_grade": 0
+    },
+    {
+      "main": 173,
+      "main_grade": 1,
+      "result": 333,
+      "sub": 333,
+      "sub_grade": 1
+    },
+    {
+      "main": 173,
+      "main_grade": 1,
+      "result": 333,
+      "sub": 207,
+      "sub_grade": 1
+    },
+    {
+      "main": 231,
+      "main_grade": 0,
+      "result": 340,
+      "sub": 169,
+      "sub_grade": 0
+    },
+    {
+      "main": 231,
+      "main_grade": 0,
+      "result": 340,
+      "sub": 240,
+      "sub_grade": 0
+    },
+    {
+      "main": 231,
+      "main_grade": 0,
+      "result": 340,
+      "sub": 141,
+      "sub_grade": 0
+    },
+    {
+      "main": 231,
+      "main_grade": 0,
+      "result": 340,
+      "sub": 223,
+      "sub_grade": 0
+    },
+    {
+      "main": 273,
+      "main_grade": 0,
+      "result": 341,
+      "sub": 231,
+      "sub_grade": 0
+    },
+    {
+      "main": 260,
+      "main_grade": 1,
+      "result": 354,
+      "sub": 241,
+      "sub_grade": 1
+    },
+    {
+      "main": 260,
+      "main_grade": 1,
+      "result": 354,
+      "sub": 264,
+      "sub_grade": 1
+    },
+    {
+      "main": 355,
+      "main_grade": 1,
+      "result": 373,
+      "sub": 354,
+      "sub_grade": 1
+    },
+    {
+      "main": 354,
+      "main_grade": 1,
+      "result": 374,
+      "sub": 326,
+      "sub_grade": 1
+    },
+    {
+      "main": 354,
+      "main_grade": 1,
+      "result": 374,
+      "sub": 267,
+      "sub_grade": 1
+    },
+    {
+      "main": 386,
+      "main_grade": 2,
+      "result": 418,
+      "sub": 385,
+      "sub_grade": 2
+    }
+  ],
+  "schema": 1,
+  "stages": [
+    {
+      "encounters": [
+        {
+          "boss": false,
+          "kind": 1,
+          "level": 1,
+          "map": "130",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 3,
+          "level": 1,
+          "map": "130",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 4,
+          "level": 1,
+          "map": "160",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 9,
+          "level": 3,
+          "map": "160",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 57,
+          "level": 7,
+          "map": "161",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 121,
+          "level": 7,
+          "map": "161",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 2,
+          "level": 1,
+          "map": "003",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 85,
+          "level": 3,
+          "map": "003",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 149,
+          "level": 3,
+          "map": "003",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 201,
+          "level": 3,
+          "map": "003",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 252,
+          "level": 3,
+          "map": "003",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 53,
+          "level": 5,
+          "map": "017",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 93,
+          "level": 7,
+          "map": "017",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 197,
+          "level": 11,
+          "map": "023",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 193,
+          "level": 11,
+          "map": "023",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 25,
+          "level": 11,
+          "map": "023",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 216,
+          "level": 13,
+          "map": "006",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 195,
+          "level": 14,
+          "map": "006",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 208,
+          "level": 16,
+          "map": "006",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 203,
+          "level": 15,
+          "map": "014",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 220,
+          "level": 15,
+          "map": "014",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 214,
+          "level": 17,
+          "map": "002",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 29,
+          "level": 20,
+          "map": "002",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 101,
+          "level": 18,
+          "map": "025",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 129,
+          "level": 17,
+          "map": "025",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 165,
+          "level": 18,
+          "map": "025",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 208,
+          "level": 16,
+          "map": "081",
+          "relocated": false
+        }
+      ],
+      "gear": [
+        242,
+        262
+      ],
+      "maps": [
+        "057",
+        "059",
+        "063",
+        "130",
+        "160",
+        "161",
+        "003",
+        "017",
+        "023",
+        "006",
+        "014",
+        "002",
+        "025",
+        "081"
+      ],
+      "max": 20,
+      "min": 1,
+      "recipes": [
+        [
+          2,
+          85
+        ],
+        [
+          197,
+          193
+        ],
+        [
+          25,
+          121
+        ]
+      ],
+      "services": [
+        "057",
+        "059",
+        "063"
+      ]
+    },
+    {
+      "encounters": [
+        {
+          "boss": false,
+          "kind": 229,
+          "level": 21,
+          "map": "025",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 222,
+          "level": 22,
+          "map": "025",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 141,
+          "level": 30,
+          "map": "015",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 185,
+          "level": 27,
+          "map": "015",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 200,
+          "level": 27,
+          "map": "015",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 33,
+          "level": 29,
+          "map": "052",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 259,
+          "level": 25,
+          "map": "052",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 41,
+          "level": 36,
+          "map": "050",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 77,
+          "level": 38,
+          "map": "050",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 105,
+          "level": 34,
+          "map": "021",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 169,
+          "level": 37,
+          "map": "021",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 240,
+          "level": 33,
+          "map": "021",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 109,
+          "level": 47,
+          "map": "033",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 145,
+          "level": 48,
+          "map": "033",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 260,
+          "level": 50,
+          "map": "038",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 196,
+          "level": 48,
+          "map": "066",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 37,
+          "level": 48,
+          "map": "066",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 212,
+          "level": 28,
+          "map": "082",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 210,
+          "level": 31,
+          "map": "083",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 327,
+          "level": 38,
+          "map": "084",
+          "relocated": true
+        },
+        {
+          "boss": true,
+          "kind": 265,
+          "level": 49,
+          "map": "085",
+          "relocated": false
+        }
+      ],
+      "gear": [
+        244,
+        264
+      ],
+      "maps": [
+        "063",
+        "060",
+        "025",
+        "015",
+        "052",
+        "050",
+        "021",
+        "033",
+        "038",
+        "066",
+        "082",
+        "083",
+        "084",
+        "085"
+      ],
+      "max": 50,
+      "min": 21,
+      "recipes": [
+        [
+          29,
+          208
+        ],
+        [
+          33,
+          259
+        ],
+        [
+          41,
+          77
+        ],
+        [
+          41,
+          141
+        ],
+        [
+          77,
+          169
+        ],
+        [
+          185,
+          200
+        ],
+        [
+          105,
+          41
+        ],
+        [
+          141,
+          41
+        ],
+        [
+          165,
+          129
+        ],
+        [
+          169,
+          240
+        ]
+      ],
+      "services": [
+        "063",
+        "060"
+      ]
+    },
+    {
+      "encounters": [
+        {
+          "boss": false,
+          "kind": 173,
+          "level": 53,
+          "map": "033",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 211,
+          "level": 58,
+          "map": "033",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 45,
+          "level": 52,
+          "map": "038",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 81,
+          "level": 52,
+          "map": "038",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 264,
+          "level": 69,
+          "map": "031",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 267,
+          "level": 69,
+          "map": "031",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 270,
+          "level": 60,
+          "map": "031",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 333,
+          "level": 65,
+          "map": "031",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 268,
+          "level": 68,
+          "map": "036",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 328,
+          "level": 69,
+          "map": "036",
+          "relocated": true
+        },
+        {
+          "boss": false,
+          "kind": 277,
+          "level": 73,
+          "map": "131",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 322,
+          "level": 74,
+          "map": "131",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 326,
+          "level": 76,
+          "map": "131",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 281,
+          "level": 80,
+          "map": "035",
+          "relocated": false
+        },
+        {
+          "boss": true,
+          "kind": 287,
+          "level": 93,
+          "map": "035",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 207,
+          "level": 58,
+          "map": "086",
+          "relocated": false
+        },
+        {
+          "boss": true,
+          "kind": 218,
+          "level": 65,
+          "map": "087",
+          "relocated": false
+        }
+      ],
+      "gear": [
+        246,
+        266,
+        248,
+        268,
+        6179,
+        6180
+      ],
+      "maps": [
+        "060",
+        "067",
+        "033",
+        "038",
+        "031",
+        "036",
+        "131",
+        "035",
+        "086",
+        "087"
+      ],
+      "max": 100,
+      "min": 51,
+      "recipes": [
+        [
+          196,
+          37
+        ],
+        [
+          109,
+          145
+        ],
+        [
+          211,
+          145
+        ],
+        [
+          260,
+          45
+        ],
+        [
+          264,
+          270
+        ],
+        [
+          268,
+          264
+        ],
+        [
+          333,
+          270
+        ],
+        [
+          270,
+          268
+        ]
+      ],
+      "services": [
+        "060",
+        "067"
+      ]
+    },
+    {
+      "encounters": [
+        {
+          "boss": false,
+          "kind": 374,
+          "level": 101,
+          "map": "112",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 419,
+          "level": 106,
+          "map": "112",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 373,
+          "level": 107,
+          "map": "112",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 372,
+          "level": 120,
+          "map": "112",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 422,
+          "level": 120,
+          "map": "113",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 421,
+          "level": 125,
+          "map": "113",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 381,
+          "level": 126,
+          "map": "113",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 385,
+          "level": 135,
+          "map": "114",
+          "relocated": false
+        },
+        {
+          "boss": false,
+          "kind": 386,
+          "level": 137,
+          "map": "114",
+          "relocated": false
+        },
+        {
+          "boss": true,
+          "kind": 418,
+          "level": 150,
+          "map": "114",
+          "relocated": true
+        }
+      ],
+      "gear": [
+        6245,
+        6246,
+        6267,
+        6268
+      ],
+      "maps": [
+        "111",
+        "112",
+        "113",
+        "114"
+      ],
+      "max": 150,
+      "min": 101,
+      "recipes": [
+        [
+          386,
+          385
+        ]
+      ],
+      "services": [
+        "111"
+      ]
+    },
+    {
+      "encounters": [
+        {
+          "boss": false,
+          "kind": 863,
+          "level": 165,
+          "map": "112",
+          "relocated": true
+        },
+        {
+          "boss": false,
+          "kind": 1301,
+          "level": 165,
+          "map": "112",
+          "relocated": true
+        },
+        {
+          "boss": false,
+          "kind": 1909,
+          "level": 180,
+          "map": "113",
+          "relocated": true
+        },
+        {
+          "boss": false,
+          "kind": 1911,
+          "level": 180,
+          "map": "113",
+          "relocated": true
+        },
+        {
+          "boss": false,
+          "kind": 2034,
+          "level": 200,
+          "map": "114",
+          "relocated": true
+        },
+        {
+          "boss": true,
+          "kind": 2035,
+          "level": 200,
+          "map": "114",
+          "relocated": true
+        }
+      ],
+      "gear": [
+        6278,
+        6279,
+        6300,
+        6301
+      ],
+      "maps": [
+        "111",
+        "112",
+        "113",
+        "114"
+      ],
+      "max": 200,
+      "min": 151,
+      "recipes": [],
+      "services": [
+        "111"
+      ]
+    }
+  ]
+}

@@ -4,6 +4,7 @@ package quests
 
 import (
 	"fmt"
+	"lrmm/internal/tuning"
 	stdmaps "maps"
 	"slices"
 	"strconv"
@@ -70,7 +71,7 @@ func (q quest) reward() string {
 	if q.core != 0 {
 		parts = append(parts, pets.Name(q.core)+"核心 ×1（待复活）")
 	}
-	return strings.Join(append(parts, fmt.Sprintf("%d XP · 0 GP", q.xp)), " · ")
+	return strings.Join(append(parts, fmt.Sprintf("%d XP · 0 GP", tuning.Scale(q.xp, tuning.Current().QuestPercent))), " · ")
 }
 
 func count(a store.Assets, kind int) int {
@@ -249,7 +250,7 @@ func Apply(atlas *maps.Atlas, ch *store.Change, action, target string) string {
 		}
 		if q.xp > 0 {
 			before := next.Hero.Experience
-			a.Points += combat.Gain(&next.Hero, q.xp)
+			a.Points += combat.Gain(&next.Hero, tuning.Scale(q.xp, tuning.Current().QuestPercent))
 			if before == next.Hero.Experience {
 				return "QUEST_STATE"
 			}

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="same-origin">
+  <title>世界管理 · LRMM</title>
+  <link rel="stylesheet" href="/ops/admin.css">
+  <script src="/ops/admin.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap line">
+      <h1><span>LRMM</span> 世界管理</h1>
+      <div class="line" id="session" hidden>
+        <strong id="identity"></strong>
+        <button id="logout" class="quiet">退出登录</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <p id="status" role="status" aria-live="polite">请使用管理账号登录。</p>
+    <form id="login" class="panel" autocomplete="off" method="post">
+      <h2>管理登录</h2>
+      <label>管理员<input name="name" required autocomplete="off" spellcheck="false" autocapitalize="none"></label>
+      <label>密码<input name="password" required type="password" autocomplete="off"></label>
+      <button>登录</button>
+    </form>
+
+    <div id="workspace" hidden>
+      <nav aria-label="功能导航">
+        <a href="#overview">概览</a>
+        <a href="#players">存档</a>
+        <a href="#operate" data-access="operator">运营</a>
+        <a href="#release">规则</a>
+        <a href="#history">审计</a>
+        <a href="#recovery" data-access="maintainer">备份</a>
+        <button id="refresh" class="quiet">刷新数据</button>
+      </nav>
+      <section id="overview">
+        <h2>世界概览</h2>
+        <dl id="metrics" class="tiles accent"></dl>
+        <dl id="stats" class="tiles"></dl>
+        <details>
+          <summary>内容清单</summary>
+          <p id="build"></p>
+          <dl id="counts" class="tiles"></dl>
+        </details>
+      </section>
+      <section id="players">
+        <h2>玩家存档</h2>
+        <form id="search" class="line" autocomplete="off">
+          <label>精确查询<input id="query" placeholder="账号、角色名或角色 ID" maxlength="64" spellcheck="false"></label>
+          <button>查询</button>
+        </form>
+        <div id="characters"></div>
+        <details>
+          <summary>账号与角色</summary>
+          <div id="accounts"></div>
+        </details>
+      </section>
+      <section id="operate" data-access="operator">
+        <h2>运营操作</h2>
+        <div class="columns">
+          <div class="panel">
+            <h3>玩家账号</h3>
+            <label>目标账号<input id="account" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32" placeholder="3–32 位字母、数字、下划线或短横线"></label>
+            <label>初始密码（仅创建时填写）<input id="password" type="password" autocomplete="off" placeholder="8–72 个 UTF-8 字节"></label>
+            <div class="line">
+              <button data-action="create">预览创建</button>
+              <button data-action="enable" class="quiet">启用</button>
+              <button data-action="disable" class="danger">停用</button>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>全服公告</h3>
+            <label>正文<input id="announcement" autocomplete="off" placeholder="最多 200 字，不含换行" spellcheck="false"></label>
+            <button data-action="announce">预览公告</button>
+          </div>
+        </div>
+      </section>
+      <section id="release">
+        <h2>数值规则 <span id="version"></span></h2>
+        <div id="values" class="fields"></div>
+        <button data-access="maintainer" data-action="publish">预览发布</button>
+        <h3>版本记录</h3>
+        <div id="rules"></div>
+      </section>
+      <section id="history">
+        <h2>最近操作</h2>
+        <div id="audit"></div>
+      </section>
+      <section id="recovery" data-access="maintainer">
+        <h2>备份与恢复</h2>
+        <p>恢复操作仅写入隔离库，当前世界保留所有进度。</p>
+        <button data-action="backup">预览备份</button>
+        <div id="backups"></div>
+      </section>
+    </div>
+  </main>
+  <dialog id="preview" aria-labelledby="preview-title">
+    <h2 id="preview-title">确认操作</h2>
+    <p id="summary"></p>
+    <div id="diff"></div>
+    <div class="line">
+      <button id="cancel" class="quiet" autofocus>取消</button>
+      <button id="confirm">确认执行</button>
+    </div>
+  </dialog>
+</body>
+</html>

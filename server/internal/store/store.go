@@ -31,7 +31,7 @@ func (s *Store) Password(ctx context.Context, account string) ([]byte, error) {
 		return nil, rejection("AUTH_FAILED")
 	}
 	var hash []byte
-	err := s.pool.QueryRow(ctx, `SELECT password_hash FROM accounts WHERE account=$1`, account).Scan(&hash)
+	err := s.pool.QueryRow(ctx, `SELECT password_hash FROM accounts WHERE account=$1 AND EXISTS(SELECT FROM login_leases l WHERE l.account=accounts.account AND NOT l.disabled)`, account).Scan(&hash)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, rejection("AUTH_FAILED")
 	}
@@ -50,7 +50,7 @@ func (s *Store) Acquire(ctx context.Context, account string, now, expires time.T
 	}
 	var epoch int64
 	err := s.pool.QueryRow(ctx, `UPDATE login_leases SET epoch=epoch+1,expires_at=$3
-  WHERE account=$1 AND (expires_at IS NULL OR expires_at <= $2) RETURNING epoch`, account, now, expires).Scan(&epoch)
+  WHERE account=$1 AND NOT disabled AND (expires_at IS NULL OR expires_at <= $2) RETURNING epoch`, account, now, expires).Scan(&epoch)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return 0, rejection("ALREADY_ACTIVE")
 	}
@@ -62,7 +62,7 @@ func (s *Store) Renew(ctx context.Context, account string, epoch int64, now, exp
 		return rejection("SESSION_EXPIRED")
 	}
 	tag, err := s.pool.Exec(ctx, `UPDATE login_leases SET expires_at=GREATEST(expires_at,$4)
-  WHERE account=$1 AND epoch=$2 AND expires_at > $3`, account, epoch, now, expires)
+  WHERE account=$1 AND NOT disabled AND epoch=$2 AND expires_at > $3`, account, epoch, now, expires)
 	if err == nil && tag.RowsAffected() == 0 {
 		return rejection("SESSION_EXPIRED")
 	}
@@ -154,7 +154,7 @@ func (s *Store) write(ctx context.Context, account string, epoch int64, op *Oper
 
 func lockLease(ctx context.Context, tx pgx.Tx, account string, epoch int64) error {
 	var valid bool
-	err := tx.QueryRow(ctx, `SELECT epoch=$2 AND expires_at IS NOT NULL FROM login_leases WHERE account=$1 FOR UPDATE`, account, epoch).Scan(&valid)
+	err := tx.QueryRow(ctx, `SELECT epoch=$2 AND expires_at IS NOT NULL AND NOT disabled FROM login_leases WHERE account=$1 FOR UPDATE`, account, epoch).Scan(&valid)
 	if errors.Is(err, pgx.ErrNoRows) || (err == nil && !valid) {
 		return rejection("SESSION_EXPIRED")
 	}

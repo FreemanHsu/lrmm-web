@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"fmt"
+	"lrmm/internal/tuning"
 	stdmaps "maps"
 	"slices"
 	"strconv"
@@ -20,8 +21,8 @@ import (
 
 const (
 	RulesVersion = "pets-v2"
-	reviveCost   = 30
-	pocketSize   = 20
+
+	pocketSize = 20
 )
 
 type definition struct {
@@ -195,12 +196,12 @@ func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 			if !near {
 				return "TOO_FAR"
 			}
-			bound, code := economy.Spend(ch, reviveCost)
+			bound, code := economy.Spend(ch, tuning.Current().ReviveGP)
 			if code != "" {
 				return code
 			}
 			p.Bound = p.Bound || bound
-			ch.Op.Result = fmt.Sprintf("复活%s，-%d GP", name, reviveCost)
+			ch.Op.Result = fmt.Sprintf("复活%s，-%d GP", name, tuning.Current().ReviveGP)
 		} else {
 			scroll, ok := economy.TakeOne(a, 434)
 			if !ok {

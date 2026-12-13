@@ -1,0 +1,9 @@
+source	status	key	name	refs	resource	reachable	playable	proof	reason	batch
+skills-v1:fireball	verified	fireball	火球术	8:1	custom-ui	1	1	S6	-	v0.3
+skills-v1:heal	verified	heal	治疗术	-	custom-ui	1	1	S6	-	v0.3
+skills-v1:nova	verified	nova	烈焰风暴	-	custom-ui	1	1	S6	-	v0.3
+skills-v1:chorus	verified	chorus	生命合唱	-	custom-ui	1	1	S6	-	v0.3
+skills-v1:focus	verified	focus	战意	-	custom-ui	1	1	S6	-	v0.3
+skills-v1:weaken	verified	weaken	虚弱术	-	custom-ui	1	1	S6	-	v0.3
+skills-v1:stun	verified	stun	震慑	-	custom-ui	1	1	S6	-	v0.3
+skills-v1:bite	verified	bite	宠物猛咬	-	custom-ui	1	1	S6	-	v0.3

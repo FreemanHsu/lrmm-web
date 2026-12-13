@@ -1,0 +1,321 @@
+{
+  "drops": {
+    "batches": {
+      "later": 634
+    },
+    "playable": 0,
+    "proof": {
+      "-": 634
+    },
+    "reachable": 0,
+    "resources": {
+      "definition": 634
+    },
+    "rows": 634,
+    "status": {
+      "partial": 561,
+      "verified": 73
+    }
+  },
+  "extra_maps": {
+    "batches": {
+      "excluded": 27
+    },
+    "playable": 0,
+    "proof": {
+      "-": 27
+    },
+    "reachable": 0,
+    "resources": {
+      "same-xmp": 27
+    },
+    "rows": 27,
+    "status": {
+      "excluded": 27
+    }
+  },
+  "gates": {
+    "batches": {
+      "frontier": 18,
+      "later": 34,
+      "v0.3": 88
+    },
+    "playable": 88,
+    "proof": {
+      "-": 52,
+      "WALKS": 88
+    },
+    "reachable": 88,
+    "resources": {
+      "published": 88,
+      "xmp": 52
+    },
+    "rows": 140,
+    "status": {
+      "partial": 26,
+      "verified": 114
+    }
+  },
+  "items": {
+    "batches": {
+      "later": 4570,
+      "proposal": 18,
+      "v0.3": 20
+    },
+    "playable": 20,
+    "proof": {
+      "-": 4588,
+      "S4": 9,
+      "S5": 2,
+      "S6": 9
+    },
+    "reachable": 20,
+    "resources": {
+      "custom-ui": 20,
+      "text-only": 4588
+    },
+    "rows": 4608,
+    "status": {
+      "partial": 1,
+      "verified": 4607
+    }
+  },
+  "maps": {
+    "batches": {
+      "frontier": 10,
+      "later": 10,
+      "repair": 87,
+      "restricted": 57,
+      "v0.3": 37
+    },
+    "playable": 37,
+    "proof": {
+      "-": 164,
+      "WALKS": 37
+    },
+    "reachable": 37,
+    "resources": {
+      "published": 37,
+      "review": 67,
+      "same-xmp": 97
+    },
+    "rows": 201,
+    "status": {
+      "partial": 22,
+      "verified": 179
+    }
+  },
+  "mix": {
+    "batches": {
+      "later": 692,
+      "proposal": 20,
+      "quarantine": 6,
+      "v0.3": 2
+    },
+    "playable": 2,
+    "proof": {
+      "-": 718,
+      "S5-domain": 1,
+      "S6": 1
+    },
+    "reachable": 3,
+    "resources": {
+      "atlases": 246,
+      "review": 474
+    },
+    "rows": 720,
+    "status": {
+      "partial": 6,
+      "verified": 714
+    }
+  },
+  "mob": {
+    "batches": {
+      "later": 889
+    },
+    "playable": 0,
+    "proof": {
+      "-": 889
+    },
+    "reachable": 0,
+    "resources": {
+      "definition": 889
+    },
+    "rows": 889,
+    "status": {
+      "partial": 8,
+      "verified": 881
+    }
+  },
+  "monsters": {
+    "batches": {
+      "later": 1337,
+      "proposal": 67,
+      "v0.3": 14
+    },
+    "playable": 14,
+    "proof": {
+      "-": 1406,
+      "S5-domain": 1,
+      "S6": 11
+    },
+    "reachable": 14,
+    "resources": {
+      "atlas": 159,
+      "missing": 1259
+    },
+    "rows": 1418,
+    "status": {
+      "verified": 1418
+    }
+  },
+  "npc": {
+    "batches": {
+      "later": 1042,
+      "v0.3": 10
+    },
+    "playable": 10,
+    "proof": {
+      "-": 1044,
+      "S4": 2,
+      "S6": 6
+    },
+    "reachable": 10,
+    "resources": {
+      "marker": 10,
+      "unverified": 1042
+    },
+    "rows": 1052,
+    "status": {
+      "partial": 20,
+      "verified": 1032
+    }
+  },
+  "production": {
+    "batches": {
+      "later": 167
+    },
+    "playable": 0,
+    "proof": {
+      "-": 167
+    },
+    "reachable": 0,
+    "resources": {
+      "definition": 167
+    },
+    "rows": 167,
+    "status": {
+      "partial": 41,
+      "verified": 126
+    }
+  },
+  "quests": {
+    "batches": {
+      "later": 234,
+      "v0.3": 7
+    },
+    "playable": 7,
+    "proof": {
+      "-": 234,
+      "S6": 7
+    },
+    "reachable": 7,
+    "resources": {
+      "custom-ui": 7,
+      "script-index": 234
+    },
+    "rows": 241,
+    "status": {
+      "partial": 25,
+      "unknown": 133,
+      "verified": 83
+    }
+  },
+  "remake_skills": {
+    "batches": {
+      "v0.3": 8
+    },
+    "playable": 8,
+    "proof": {
+      "S6": 8
+    },
+    "reachable": 8,
+    "resources": {
+      "custom-ui": 8
+    },
+    "rows": 8,
+    "status": {
+      "verified": 8
+    }
+  },
+  "sales": {
+    "batches": {
+      "later": 1792
+    },
+    "playable": 0,
+    "proof": {
+      "-": 1792
+    },
+    "reachable": 0,
+    "resources": {
+      "definition": 1792
+    },
+    "rows": 1792,
+    "status": {
+      "partial": 37,
+      "verified": 1755
+    }
+  },
+  "scripts": {
+    "batches": {
+      "later": 681
+    },
+    "playable": 0,
+    "proof": {
+      "-": 681
+    },
+    "reachable": 0,
+    "resources": {
+      "script-index": 681
+    },
+    "rows": 681,
+    "status": {
+      "partial": 217,
+      "verified": 464
+    }
+  },
+  "skill_levels": {
+    "batches": {
+      "later": 140
+    },
+    "playable": 0,
+    "proof": {
+      "-": 140
+    },
+    "reachable": 0,
+    "resources": {
+      "definition": 140
+    },
+    "rows": 140,
+    "status": {
+      "verified": 140
+    }
+  },
+  "skills": {
+    "batches": {
+      "later": 31
+    },
+    "playable": 0,
+    "proof": {
+      "-": 31
+    },
+    "reachable": 0,
+    "resources": {
+      "definition": 31
+    },
+    "rows": 31,
+    "status": {
+      "verified": 31
+    }
+  }
+}

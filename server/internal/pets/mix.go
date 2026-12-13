@@ -2,6 +2,7 @@ package pets
 
 import (
 	"fmt"
+	"lrmm/internal/tuning"
 	"slices"
 
 	"lrmm/internal/combat"
@@ -52,7 +53,7 @@ func inspect(main, sub store.Pet, near bool, skill int, gold string, boundGold i
 		return preview{code: "NO_RECIPE"}
 	}
 	v := preview{Main: main.ID, Sub: sub.ID, Kind: r.result, Level: max(species[r.result].level, (main.Level+sub.Level)/2), Bonus: 1 + (main.Bonus+sub.Bonus)/2}
-	v.Cost = costs[key]
+	v.Cost = tuning.Scale(costs[key], tuning.Current().MixPercent)
 	if v.Cost == 0 || !species[v.Kind].enabled || r.mainGrade != 0 || r.subGrade != 0 {
 		v.code, v.Reason = "NO_RECIPE", "本版尚未开放此配方"
 		return v
@@ -113,7 +114,7 @@ func View(atlas *maps.Atlas, c store.Character, a store.Assets) map[string]any {
 			}
 		}
 	}
-	return map[string]any{"version": RulesVersion, "list": list, "names": names, "pity": a.Pity, "mix_skill": a.MixSkill, "granted": a.Grants["pet"], "near": near, "revive_cost": reviveCost, "previews": previews}
+	return map[string]any{"version": RulesVersion, "list": list, "names": names, "pity": a.Pity, "mix_skill": a.MixSkill, "granted": a.Grants["pet"], "near": near, "revive_cost": tuning.Current().ReviveGP, "previews": previews}
 }
 
 func mix(ch *store.Change, i int, cmd Command, near bool, roll func(int) int) string {

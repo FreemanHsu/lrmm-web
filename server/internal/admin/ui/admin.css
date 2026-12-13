@@ -1,0 +1,77 @@
+:root {
+  color-scheme: light;
+  --ink: #152e32;
+  --soft: #4c6567;
+  --line: #d7e2dc;
+  --green: #006354;
+  --red: #a3341f;
+  font: 16px/1.6 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  background: #f2f5ef;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, dl, dd, h1, h2, h3, p { margin: 0 }
+.wrap { width: min(1120px, 94%); margin: auto }
+.line, nav { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem }
+header { background: #103f3c; color: white; padding: 1rem 0 }
+header .wrap { justify-content: space-between }
+h1 { font-size: 1.22rem }
+h1 span { letter-spacing: .13em; font-weight: 800; color: #c1e7b1; margin-right: .4rem }
+h2 { font-size: 1.28rem; margin-bottom: 1rem }
+h3 { font-size: 1.04rem; margin: 1.2rem 0 .6rem }
+h3:first-child { margin-top: 0 }
+p, dt, label, th, #version { color: var(--soft) }
+p, td, strong { overflow-wrap: anywhere }
+#status { padding: .65rem 0; font-size: .92rem; color: var(--green) }
+#status.error { color: var(--red); font-weight: 600 }
+nav { position: sticky; top: 0; background: #f2f5ef; padding: .55rem 0; z-index: 1 }
+a, summary { font-weight: 600; color: var(--green); cursor: pointer; text-underline-offset: .25rem }
+a { padding: .25rem }
+nav button { margin-left: auto }
+section, .panel, dialog { border: 1px solid var(--line); border-radius: .85rem; background: white; padding: clamp(.9rem, 3vw, 1.6rem); min-width: 0 }
+section { margin-bottom: 1rem; scroll-margin-top: 5rem }
+.panel { background: #fafcf9 }
+#login { background: white; max-width: 25rem; margin: 7vh auto; padding: 2rem; box-shadow: 0 .75rem 3rem #15332f0a }
+#login button { width: 100% }
+input, button { font: inherit; border: 1px solid #b5c8c0; border-radius: .48rem; padding: .5rem .85rem }
+button { background: var(--green); color: white; border-color: transparent; font-weight: 600; cursor: pointer }
+button.quiet { background: white; color: var(--green); border-color: #b5c8c0 }
+button.danger { background: var(--red) }
+button:hover { filter: brightness(.92) }
+button:disabled { opacity: .55; cursor: wait }
+:focus-visible { outline: 3px solid #ce8630; outline-offset: 2px }
+label, input { display: block }
+label { font-size: .92rem; margin-bottom: 1rem; min-width: 0 }
+input { width: 100%; background: white; margin-top: .3rem; font-size: 1rem; color: var(--ink) }
+input:read-only { background: #f3f6f4 }
+#search { align-items: end; margin-bottom: 1rem }
+#search label { flex: 1 1 14rem; max-width: 26rem; margin: 0 }
+.columns, .fields, .tiles { display: grid; gap: .7rem }
+.columns { grid-template-columns: repeat(auto-fit, minmax(min(23rem,100%),1fr)) }
+.fields { grid-template-columns: repeat(auto-fit, minmax(min(17rem,100%),1fr)) }
+.tiles { grid-template-columns: repeat(auto-fit, minmax(min(9rem,100%),1fr)); margin-top: .7rem }
+.tiles div { background: #f4f7f4; border-radius: .55rem; padding: .65rem .9rem }
+.accent div { background: #e1f2e9 }
+dt, th { font-size: .87rem }
+dd { font-size: 1.15rem; font-variant-numeric: tabular-nums; font-weight: 650; overflow-wrap: anywhere }
+details { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: .7rem }
+details p, section > p { margin-bottom: .8rem }
+article { border-left: .22rem solid #78ab96; padding-left: 1rem; margin-top: 1.3rem; min-width: 0 }
+.scroll { overflow: auto; max-height: 28rem; margin-top: .7rem }
+table { border-collapse: collapse; min-width: 100%; font-size: .92rem; font-variant-numeric: tabular-nums }
+td, th { text-align: left; border-bottom: 1px solid var(--line); padding: .6rem; white-space: nowrap }
+th { background: #f2f5ef; position: sticky; top: 0 }
+tr:hover td { background: #f7faf5 }
+td button { font-size: .9rem; padding: .28rem .55rem }
+dialog { color: var(--ink); width: min(94%,42rem); max-height: 90vh }
+dialog::backdrop { background: #09232990 }
+#summary { white-space: pre-wrap; color: var(--ink) }
+dialog .line { margin-top: 1.2rem; justify-content: end }
+@media (max-width: 620px) {
+  nav { position: static; gap: .45rem }
+  section { scroll-margin-top: .5rem }
+  .tiles { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .tiles div { padding: .5rem }
+  article { padding-left: .5rem }
+}

@@ -2,6 +2,7 @@ package combat
 
 import (
 	"fmt"
+	"lrmm/internal/tuning"
 	stdmaps "maps"
 	"strconv"
 
@@ -63,7 +64,7 @@ func training(rank int) (level, cost int) {
 	if rank >= maxRank {
 		return 0, 0
 	}
-	return rank + 1, (rank + 1) * 10
+	return rank + 1, tuning.Scale((rank+1)*10, tuning.Current().SkillPercent)
 }
 
 // Learn mutates only the caller's candidate change after all checks pass.

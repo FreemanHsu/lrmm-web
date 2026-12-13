@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"lrmm/internal/tuning"
 	"strconv"
 	"strings"
 
@@ -80,6 +81,7 @@ func Near(a *maps.Atlas, c store.Character, zone string, target maps.Cell) bool 
 func (n counter) quote(c store.Character, version, expires int64) string {
 	mac := hmac.New(sha256.New, quoteKey)
 	fmt.Fprintf(mac, "%s/%s/%s/%d/%d", RulesVersion, n.id, c.ID, version, expires)
+	fmt.Fprint(mac, "/", tuning.Current().MarketPercent)
 	return strconv.FormatInt(expires, 10) + "." + hex.EncodeToString(mac.Sum(nil))
 }
 
@@ -104,7 +106,7 @@ func View(a *maps.Atlas, c store.Character, b store.Assets, now int64) map[strin
 		b.Bank = "0"
 	}
 	s := shopAt(c.Map).view(a, c, b.Version, now)
-	s["lines"] = offers
+	s["lines"] = shelf()
 	return map[string]any{"version": RulesVersion, "shop": s, "storage": storage.view(a, c, b.Version, now),
 		"bound_gold": b.BoundGold, "bound_bank": b.BoundBank, "items": items, "gear": b.Gear, "vault": b.Vault, "bank": b.Bank, "effective": Effective(c, b).Stats}
 }
@@ -193,7 +195,7 @@ func exchange(ch *store.Change, cmd Command) string {
 			if l.ID != "" || l.Slot < 0 || l.Slot >= len(offers) {
 				return "INVALID_SLOT"
 			}
-			o := offers[l.Slot]
+			o := shelf()[l.Slot]
 			if l.Price != strconv.Itoa(o.Price) {
 				return "PRICE_CHANGED"
 			}

@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"fmt"
+	"lrmm/internal/tuning"
 	stdmaps "maps"
 	rng "math/rand/v2"
 	"slices"
@@ -249,7 +250,7 @@ func (a *Arena) Step(players []Player) []Outcome {
 		}
 		if m.HP == 0 {
 			m.Stunned, m.Weakened = false, false
-			m.State, m.victim, m.nextMove = "dead", "", a.tick+5*second
+			m.State, m.victim, m.nextMove = "dead", "", a.tick+tuning.Current().RespawnSeconds*second
 			o.Kill, o.Kind, o.Cell, o.Stop = m.ID, m.Kind, m.Cell, true
 			a.settle(m, p, players, o, random)
 			o.say("击败" + m.Name)

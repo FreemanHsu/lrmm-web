@@ -100,6 +100,8 @@ func databaseError(err error) Result {
 var validID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,80}$`)
 
 type Service struct {
+	admission sync.RWMutex
+	edition   int64
 	metrics   meter
 	guildMu   sync.RWMutex        // membership writes vs scoped chat and history
 	multi     sync.Mutex          // acquire before locking more than one lease
@@ -127,6 +129,7 @@ type Service struct {
 }
 
 type lease struct {
+	edition         int64
 	trade           *bargain
 	tradeOps        map[string]string
 	partyOps        map[string]string
@@ -186,6 +189,8 @@ func (s *Service) Login(ctx context.Context, r Request) (string, Result) {
 	if !validID.MatchString(r.RequestID) {
 		return "", failure(422, "INVALID_REQUEST_ID")
 	}
+	s.admission.RLock()
+	defer s.admission.RUnlock()
 	hash, err := s.db.Password(ctx, r.Account)
 	if err != nil {
 		if store.Code(err) != "AUTH_FAILED" {

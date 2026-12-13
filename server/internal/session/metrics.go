@@ -22,6 +22,7 @@ type Window struct {
 type meter struct {
 	mu   sync.Mutex
 	data Window
+	last Window
 }
 
 func (m *meter) push(dst *[]int64, d time.Duration) {
@@ -79,6 +80,7 @@ func (s *Service) Measurements() Window {
 	defer m.mu.Unlock()
 	w := m.data
 	w.End = time.Now().UnixMilli()
-	m.data = Window{}
+	m.last = w
+	m.data = Window{Online: w.Online}
 	return w
 }

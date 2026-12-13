@@ -1,0 +1,51 @@
+// Package tuning holds the immutable numeric edition for this single-world process.
+package tuning
+
+import (
+	"errors"
+	"sync/atomic"
+)
+
+type Values struct {
+	Experience     int `json:"experience"`
+	Gold           int `json:"gold"`
+	DropPercent    int `json:"drop_percent"`
+	RespawnSeconds int `json:"respawn_seconds"`
+	MarketPercent  int `json:"market_percent"`
+	MixPercent     int `json:"mix_percent"`
+	SkillPercent   int `json:"skill_percent"`
+	QuestPercent   int `json:"quest_percent"`
+	ReviveGP       int `json:"revive_gp"`
+}
+
+var active atomic.Pointer[Values]
+
+func Defaults() Values { return Values{2, 2, 100, 5, 100, 100, 100, 100, 30} }
+func Current() Values {
+	if v := active.Load(); v != nil {
+		return *v
+	}
+	return Defaults()
+}
+func (v Values) Validate() error {
+	if v.Experience < 1 || v.Experience > 5 || v.Gold < 1 || v.Gold > 5 || v.DropPercent < 25 || v.DropPercent > 200 ||
+		v.RespawnSeconds < 3 || v.RespawnSeconds > 120 || v.MarketPercent < 80 || v.MarketPercent > 300 ||
+		v.MixPercent < 50 || v.MixPercent > 300 || v.SkillPercent < 50 || v.SkillPercent > 300 ||
+		v.QuestPercent < 50 || v.QuestPercent > 200 || v.ReviveGP < 1 || v.ReviveGP > 1000 {
+		return errors.New("数值超出发布边界")
+	}
+	return nil
+}
+func Apply(v Values) error {
+	if err := v.Validate(); err != nil {
+		return err
+	}
+	active.Store(&v)
+	return nil
+}
+func Scale(cost, percent int) int {
+	if cost <= 0 {
+		return 0
+	}
+	return cost/100*percent + (cost%100*percent+99)/100
+}
