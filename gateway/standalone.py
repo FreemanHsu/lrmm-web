@@ -1524,6 +1524,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    if not isinstance(obj.get('npc_key'),str) or type(obj.get('expected_resource'))is not int:raise ValueError('无效NPC身份')
    entity=self.world['entities'].get(obj.get('npc_key'))
    if not entity or entity['kind']!=5 or entity['resource']!=obj.get('expected_resource'):raise ValueError('NPC已离开或身份已变化')
+   if entity['resource']==322:raise ValueError('请使用赫斯职业任务预览')
    restricted=entity['resource']==265
    proof=refusal(self,obj['npc_key'],obj.get('npc_generation')) if restricted else None
    if restricted and (not proof or path!='/api/npc/open'):raise ValueError('请使用职业任务专用预览')

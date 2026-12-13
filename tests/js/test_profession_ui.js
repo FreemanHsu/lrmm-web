@@ -34,6 +34,22 @@ function setup(s=state()){
 const op=(call,status,patch={})=>({...call.body,status,...patch});
 const tests=[];
 const test=(name,fn)=>tests.push([name,fn]);
+test('Hess grants are isolated by profession, item and menu',()=>{
+ const s=state(126,'submit');
+ s.profession_candidate.expected_resource=322;
+ const w=s.world;
+ w.player.type=2;w.quests={126:1};
+ Object.assign(w.entities['5:3'],{resource:322,cell:[70,126]});
+ w.inventory.pocket={1:row(1,4437,10)};
+ const x=setup(s);
+ assert.equal(x.preview(),true);
+ assert.match(x.node('-details').textContent,/赫斯.*芬莉.*交出.*泡泡龙.*600/);
+ w.inventory.pocket[1].count=9;x.ui.paint();
+ assert.equal(x.ui.busy,false);assert.equal(x.preview(),false);
+ w.inventory.pocket[1].count=10;w.player.type=1;assert.equal(x.preview(),false);
+ w.player.type=2;s.profession_candidate.expected_resource=265;assert.equal(setup(s).preview(),false);
+ assert.equal(x.calls.length,0);
+});
 
 test('all reviewed paths explicitly preview and cancel with zero writes',()=>{
  for(const s of [state(),...([2,12,22,32,42].map(n=>state(120,'read',n))),state(120,'accept',52),state(120,'submit'),

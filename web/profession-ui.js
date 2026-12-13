@@ -1,4 +1,4 @@
-/* NPC265 uses one explicit preview per action. No generic dialogue fallback. */
+/* One explicit profession preview per action. No generic dialogue fallback. */
 (function(root){
 'use strict';
 const fields=['epoch','revision','npc_key','expected_resource','quest','action','choice','menu_revision','write_enabled'];
@@ -9,33 +9,54 @@ const equal=(a,b)=>a===b||Array.isArray(a)&&Array.isArray(b)&&a.length===b.lengt
  object(a)&&object(b)&&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>Object.hasOwn(b,k)&&equal(a[k],b[k]));
 const paths={
  120:{read:[1,2,12,22,32,42],accept:[52],submit:[1]},
- 121:{read:[1,62,150],accept:[72],submit:[151]}
+ 121:{read:[1,62,150],accept:[72],submit:[151]},
+ 126:{read:[1,2,12,22,32],accept:[42],submit:[1]},
+ 127:{read:[1,52,62,72],accept:[82],submit:[92]}
 };
+const finnLabels={2:'是的，我做到了。对我来说太容易了。',12:'谢谢你，叔叔。但是，你为什么在这里？',
+ 22:'哦。谢谢！.',32:'好吧。我该怎么做？',42:'好吧。这很容易的。',52:'希望如此。',
+ 62:'哦，我看到过。',72:'....',82:'嗯......好吧。',92:'是。我收集全了'};
 const labels={52:'好的，我明白了',72:'好吧',150:'我不想要这个宠物蛋',151:'谢谢。'};
 function valid(c){
  return object(c)&&Object.keys(c).length===fields.length&&fields.every(k=>Object.hasOwn(c,k))&&
   uint(c.epoch)&&uint(c.revision)&&c.revision>0&&typeof c.npc_key==='string'&&/^5:(?:[0-9]|[1-5][0-9]|6[0-3])$/.test(c.npc_key)&&
-  c.expected_resource===265&&[120,121].includes(c.quest)&&['read','accept','submit'].includes(c.action)&&
+  (c.expected_resource===265&&[120,121].includes(c.quest)||c.expected_resource===322&&[126,127].includes(c.quest))&&
+  ['read','accept','submit'].includes(c.action)&&
   paths[c.quest][c.action].includes(c.choice)&&c.write_enabled===true&&
   (c.choice===1?c.menu_revision===null:uint(c.menu_revision)&&c.menu_revision>0);
 }
 function matchesDialog(c,d,current){
  if(c.choice===1)return !current&&(d==null||d===c.npc_key);
  const o=d?.options?.[0];
- return object(d)&&equal(d,current)&&d.resource===265&&uint(d.npc)&&'5:'+d.npc===c.npc_key&&
+ const label=(c.expected_resource===322?finnLabels:labels)[c.choice];
+ return object(d)&&equal(d,current)&&d.resource===c.expected_resource&&uint(d.npc)&&'5:'+d.npc===c.npc_key&&
   d.revision===c.menu_revision&&d.text_encoding_valid===true&&typeof d.text==='string'&&d.text.length>0&&
   Array.isArray(d.options)&&d.options.length===1&&o?.id===c.choice&&o.text_encoding_valid===true&&
-  typeof o.text==='string'&&o.text.length>0&&(!labels[o.id]||labels[o.id]===o.text)&&
+  typeof o.text==='string'&&o.text.length>0&&(!label||label===o.text)&&
   equal(d.items,[{id:0,text:d.text,text_encoding_valid:true},o]);
 }
 function ready(c,w){
  const p=w?.player,q=w?.quests,n=w?.entities?.[c.npc_key],bag=w?.inventory?.pocket;
- if(w?.map!=='057'||p?.type!==1||!uint(p.entity_id)||!uint(p.hp)||!p.hp||!uint(p.level)||!p.level||
-    n?.key!==c.npc_key||n.kind!==5||n.resource!==265||!uint(n.id)||'5:'+n.id!==n.key||
-    w.quests_snapshot_complete!==true||!object(q)||!object(bag)||[122,123,124,125].some(k=>Object.hasOwn(q,k)))return false;
+ const finn=c.expected_resource===322;
+ if(w?.map!=='057'||p?.type!==(finn?2:1)||!uint(p.entity_id)||!uint(p.hp)||!p.hp||!uint(p.level)||!p.level||
+    n?.key!==c.npc_key||n.kind!==5||n.resource!==c.expected_resource||!uint(n.id)||'5:'+n.id!==n.key||
+    w.quests_snapshot_complete!==true||!object(q)||!object(bag)||
+    (finn?[128,129,130,131]:[122,123,124,125]).some(k=>Object.hasOwn(q,k)))return false;
  const rows=Object.values(bag),rings=rows.filter(r=>r?.item===4427);
  const plain=(r,count)=>r.count===count&&['duration','option','option_level','synergy','synergy_level'].every(k=>r[k]===0);
- if(rows.length>80||rows.some(r=>!object(r)||r.item===4428))return false;
+ if(rows.length>80||rows.some(r=>!object(r)||r.item===(finn?4439:4428)))return false;
+ const space=()=>rows.length<80&&w.pets_snapshot_complete===true&&object(w.pets)&&
+  Object.keys(w.pets).length<20&&Object.values(w.pets).every(pet=>pet?.storage===1);
+ if(finn){
+  const has=(item,count)=>{const xs=rows.filter(r=>r.item===item);return xs.length===1&&plain(xs[0],count)};
+  if(c.quest===126){
+   if(Object.hasOwn(q,127)||rows.some(r=>r.item===4438))return false;
+   return c.action==='submit'?q[126]===1&&rows.length<80&&has(4437,10):!Object.hasOwn(q,126);
+  }
+  if(q[126]!==2||p.level<30||!has(4438,1))return false;
+  if(!Object.hasOwn(q,127))return c.action!=='submit';
+  return q[127]===1&&(c.choice===1||c.action==='submit')&&has(4444,5)&&space();
+ }
  if(c.quest===120){
   if(rings.length||Object.hasOwn(q,121))return false;
   return c.action==='submit'?q[120]===1&&p.level>=10&&rows.length<80:!Object.hasOwn(q,120);
@@ -44,10 +65,17 @@ function ready(c,w){
  if(!Object.hasOwn(q,121))return c.action==='accept'||c.action==='read'&&c.choice!==150;
  if(q[121]!==1||c.action==='accept'||c.choice===62)return false;
  const horns=rows.filter(r=>r.item===4432);
- return horns.length===1&&plain(horns[0],10)&&rows.length<80&&w.pets_snapshot_complete===true&&
-  object(w.pets)&&Object.keys(w.pets).length<20&&Object.values(w.pets).every(pet=>pet?.storage===1);
+ return horns.length===1&&plain(horns[0],10)&&space();
 }
 function details(c){
+ if(c.expected_resource===322){
+  const first=c.quest===126,title='赫斯 · 芬莉的英雄任务第'+(first?'一':'二')+'阶段。';
+  if(c.action==='read')return title+(c.choice===1?'向赫斯询问任务。':'选择「'+c.label+'」，继续对话。')+'后续操作需另行确认。';
+  if(c.action==='accept')return title+(first?'需收集 10 个泡泡龙的角。本服掉落来源待核。':'保留第一枚印章，收集 5 张变异大眼的皮。');
+  return title+(first?'再次对话会直接交出 10 个泡泡龙的角。预计获得做的好印章(1) 和 600 经验。':
+   '交出做的好印章(1) 和 5 张变异大眼的皮。预计获得做的好印章(2)、博士鹰王和 20000 经验。')+
+   '提交后不能撤销，请以实际到账为准。';
+ }
  const title='阿弗莱德 · 简的英雄任务第'+(c.quest===120?'一':'二')+'阶段。';
  if(c.action==='read'&&c.choice===150)return title+'原文为「'+c.label+'」。按已核脚本，这一步仅继续对话。下一页选择「谢谢。」并确认提交才会交出材料。奖励请以到账记录为准。';
  if(c.action==='read')return title+(c.choice===1?'向阿弗莱德询问任务。':'选择「'+c.label+'」，继续对话。')+'后续操作需另行确认。';
@@ -61,7 +89,7 @@ const waiting='正在等待服务器返回职业任务结果。';
 const unknown='结果未确认，请同步当前连接并核对任务和奖励。不会自动重发。';
 const stale='当前任务或对话已变化，请重新核对。';
 const titles={read:'确认对话',accept:'确认接取',submit:'确认提交'};
-const results={pending:waiting,menu_observed:'已收到阿弗莱德的对话，请查看选项。',rejected:'此次操作未获接受，请核对任务条件。',
+const results={pending:waiting,menu_observed:'已收到职业导师的对话，请查看选项。',rejected:'此次操作未获接受，请核对任务条件。',
  unconfirmed:unknown,conflict:'任务和资产记录不一致。请同步后核对，勿重复提交。'};
 
 class ProfessionUI{

@@ -23,6 +23,7 @@ def field_read_current(world, entity, generation):
 
 
 POLICY={
+    322:{'open':'restricted','choices':{},'basis':'D010.0.1: even choice 1 requires the profession preview.'},
     **{r: {'open':'read_only','choices':{},
            'basis':'D050.0.1 and D009.0.2–4, initial dialogue only'} for r in FIELD_READS},
     265:{'open':'restricted','choices':{},'basis':'D009.0.1: only non-Jane refusal. Jane requires a separate preview even for choice 1.'},

@@ -1,4 +1,4 @@
-"""Dedicated NPC265 transport. Never treat A6 or a timeout as a quest receipt."""
+"""Profession transport. Never treat A6 or a timeout as a quest receipt."""
 import asyncio
 from copy import deepcopy
 import re
@@ -6,7 +6,7 @@ import re
 from client import ProtocolError
 from durable_json_store import AtomicJSONStore
 from npc import npc_request
-from profession_chain import plan
+from profession_chain import MENTORS, plan
 from profession_session import ProfessionSession, _INVALID, _require, strict_equal
 from region_travel import _character, _contact, _integer
 from types import SimpleNamespace
@@ -29,9 +29,11 @@ def ledger(rows):
     for index, row in enumerate(rows):
         _require(type(row) is dict and set(row) == {'owner', 'before', 'receipt'})
         owner, before, op = row['owner'], row['before'], row['receipt']
-        step = plan(before)
+        kind = before['role_type']
+        _require(type(kind) is int and kind in MENTORS)
+        step = plan(before, MENTORS[kind][0])
         _require(type(owner) is list and len(owner) == 3 and _integer(owner[0], 0, 2)
-                 and strict_equal(owner[1:], [before['hero']['name'], 1]) and step['ready']
+                 and strict_equal(owner[1:], [before['hero']['name'], kind]) and step['ready']
                  and type(op) is dict and set(op) == {'epoch', 'request_id', 'expected', 'status'}
                  and _integer(op['epoch']) and type(op['request_id']) is str
                  and re.fullmatch(r'[a-zA-Z0-9_-]{1,80}', op['request_id'])
@@ -43,7 +45,7 @@ def ledger(rows):
                  and type(c['npc_key']) is str and re.fullmatch(r'5:(?:[0-9]|[1-5][0-9]|6[0-3])', c['npc_key'])
                  and (c['menu_revision'] is None if step['choice_candidate']==1 else _integer(c['menu_revision']))
                  and strict_equal(c, dict(epoch=op['epoch'], revision=c['revision'], npc_key=c['npc_key'],
-                     expected_resource=265, quest=step['quest'], action=step['action'],
+                     expected_resource=step['resource'], quest=step['quest'], action=step['action'],
                      choice=step['choice_candidate'], menu_revision=c['menu_revision'], write_enabled=True)))
         stage = (*owner, c['quest'], c['action'])
         _require(stage not in seen)
@@ -104,7 +106,7 @@ class ProfessionLive:
         try:
             candidate = self.core.preview(host, key)
         except _INVALID as exc:
-            raise ValueError('请靠近阿弗莱德并停稳，核对职业任务日志、等级、背包和宠物。') from exc
+            raise ValueError('请靠近本职业导师并停稳，核对职业任务日志、等级、背包和宠物。') from exc
         return dict(candidate, write_enabled=True)
 
     async def preview(self, host, obj):
@@ -181,7 +183,7 @@ class ProfessionLive:
                 # No dialog reservation and no transport call for a stale offer.
                 return dict(request_id=rid, expected=deepcopy(c), status='rejected', epoch=host.epoch)
             try:
-                actual, send = flow.request(rid, request['npc'], 265, c['choice'], c['menu_revision'])
+                actual, send = flow.request(rid, request['npc'], request['resource'], c['choice'], c['menu_revision'])
                 _require(send and strict_equal(actual, request))
             except ValueError:
                 self.core.invalidate()

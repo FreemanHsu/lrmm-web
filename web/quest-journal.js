@@ -12,14 +12,15 @@
     title:entry?.name||'未收录任务',sheet:entry?.sheet===true};
   }).sort((a,b)=>priority(a.state)-priority(b.state)||Number(a.id)-Number(b.id));
  }
- const profession=id=>id==='120'||id==='121';
+ const profession=id=>['120','121','126','127'].includes(id);
  const mentor='马吉利塔（057）阿弗莱德（88，131）';
  function professionText(id,state,world){
-  const lines=['简专属 · 网页指引'];
+  const finn=id==='126'||id==='127',role=finn?'芬莉':'简';
+  const lines=[role+'专属 · 网页指引'];
   if(state!==1&&state!==2)return lines.concat('任务状态待核对，请先同步任务日志。').join('\n');
   lines.push(state===1?'已接取':'已完成');
   if(!Number.isInteger(world?.player?.type))return lines.concat('角色类型待同步。').join('\n');
-  if(world.player.type!==1)return lines.concat('请切换到接取任务的简，再核对进度。').join('\n');
+  if(world.player.type!==(finn?2:1))return lines.concat('请切换到接取任务的'+role+'，再核对进度。').join('\n');
   const level=world.player.level,log=world.quests;
   const at=needed=>Number.isInteger(level)&&level>0?'当前 '+level+' 级，'+(level>=needed?'已满足 '+needed+' 级要求。':'还需升到 '+needed+' 级。'):'需要 '+needed+' 级，当前等级待同步。';
   const bag=world.inventory?.pocket;
@@ -29,7 +30,15 @@
    const stacks=rows.filter(r=>r?.item===item);
    return stacks.every(r=>Number.isSafeInteger(r.count)&&r.count>0)?stacks.reduce((n,r)=>n+r.count,0):'待同步';
   };
-  if(id==='120'&&state===1){
+  if(finn){
+   lines.push('马吉利塔的赫斯（70，126）');
+   if(id==='126'&&state===1)lines.push('背包中泡泡龙的角 '+count(4437)+' / 10。本服掉落来源待核。',
+    '十个普通角放成一堆，留一个空位。再次对话并确认后会直接交出十个角，预计获得做的好印章(1) 和 600 经验。');
+   else if(id==='126')lines.push(log?.[127]?'请查看第二阶段日志。':at(30)+'保留做的好印章(1)，达到 30 级后再来。');
+   else if(state===1)lines.push('做的好印章(1) '+count(4438)+' / 1，变异大眼的皮 '+count(4444)+' / 5。',
+    '到芝士堡遗址收集皮，整理成一堆。收回宠物，背包和口袋各留一格。交出第一枚印章和五张皮，预计获得第二枚印章、博士鹰王和 20000 经验。');
+   else lines.push('请核对做的好印章(2)、博士鹰王和经验变动。');
+  }else if(id==='120'&&state===1){
    lines.push(at(10),'背包留一格，找'+mentor+'。再次对话并确认后会直接交付。',
     '预计获得继承者的戒指（4427）和 600 经验。保留戒指，30 级后找他接第二阶段。');
   }else if(id==='120'){

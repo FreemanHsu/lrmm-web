@@ -10,7 +10,9 @@ from unittest.mock import patch
 import _paths
 from client import ProtocolError
 from profession_live import ProfessionLive, refusal
-from profession_session import _TEXT
+from profession_session import _TEXT, _FINN_TEXT, _FINN_LABELS
+from test_profession_chain import item, fox
+from quest_level_reward import NEXT
 from test_profession_session import Host, log, reply, stack, xp
 from test_region_travel import fixture
 from types import SimpleNamespace
@@ -27,8 +29,24 @@ class LiveTests(unittest.IsolatedAsyncioTestCase):
         self.addCleanup(hashes.stop)
         self.sent = []
 
-    async def make(self, phase):
+    async def make(self, phase, finn=False):
         h = self.host = Host(phase)
+        if finn:
+            hashes = patch.dict(_FINN_TEXT, {k:sha256(f'离线样本{k}'.encode()).hexdigest()[:16] for k in _FINN_TEXT})
+            hashes.start()
+            self.addCleanup(hashes.stop)
+            h.world['player'].update(name='芬莉', type=2)
+            h.client.character.update(name='芬莉', type=2)
+            h.world['entities']['5:3'].update(resource=322, cell=[70,126])
+            h.latest[0].update(cell=[71,126], target=[71,126])
+            h.world['quests'] = {str(int(k)+6):v for k,v in h.world['quests'].items() if k!='1'}
+            bag = h.world['inventory']['pocket']
+            if phase == 1:
+                bag['1'] = item(1,4437,10)
+            if phase >= 2:
+                bag['1'] = item(1,4438)
+            if phase == 3:
+                bag['7'] = item(7,4444,5)
         h.ready = True
         h.request_lock = asyncio.Lock()
         h.world['entities']['5:3'].update(entry_generation=11,received_ms=2612510061.68575)
@@ -69,6 +87,80 @@ class LiveTests(unittest.IsolatedAsyncioTestCase):
         new.check_idle()
         with self.assertRaises(ValueError):
             new.offer(Host(0),'5:3')
+
+    async def finn_path(self, phase, targets):
+        c = await self.make(phase, finn=True)
+        for target in targets:
+            self.assertEqual(c['expected_resource'],322)
+            self.assertEqual((await self.submit(c))['status'],'pending')
+            self.feed(reply(target,label=_FINN_LABELS[target]))
+            c = self.session.view(self.host)['profession_candidate']
+            self.assertEqual(c['choice'],target)
+        await self.submit(c)
+        return c
+
+    async def test_finn_accept_waits_for_both(self):
+        c = await self.finn_path(0,[2,12,22,32,42])
+        self.feed(log(126,1))
+        self.assertIsNotNone(self.session.active)
+        with self.assertRaises(ValueError):
+            ProfessionLive(self.path).check_idle()
+        self.feed(reply('accept126'))
+        self.assertEqual((await self.submit(c))['status'],'effects_observed')
+        self.assertEqual(len(self.sent),6)
+        ProfessionLive(self.path).check_idle()
+
+    async def test_finn_second_accept_dialog_first(self):
+        await self.finn_path(2,[52,62,72,82])
+        self.feed(reply('accept127'))
+        self.assertIsNotNone(self.session.active)
+        self.feed(log(127,1))
+        self.assertEqual(self.session.receipt['status'],'effects_observed')
+        ProfessionLive(self.path).check_idle()
+
+    async def test_finn_consumption_before_reward(self):
+        c = await self.finn_path(1,[])
+        self.assertEqual((c['action'],c['choice']),('submit',1))
+        for packet in (b'\x85\x01\x00', stack(1,4438), xp(3628),log(126,2)):
+            self.feed(packet)
+            self.assertIsNotNone(self.session.active)
+        self.feed(reply('end126'))
+        self.assertEqual(self.session.receipt['status'],'effects_observed')
+        ProfessionLive(self.path).check_idle()
+
+    async def test_finn_second_log_first_not_enough(self):
+        await self.finn_path(3,[92])
+        for packet in (log(127,2),b'\x85\x07\x00',b'\x85\x01\x00',stack(6,4439),
+                       xp(NEXT[29]+20000),fox(resource=539)):
+            self.feed(packet)
+            self.assertIsNotNone(self.session.active)
+        self.feed(reply('end127'))
+        self.assertEqual(self.session.receipt['status'],'effects_observed')
+        ProfessionLive(self.path).check_idle()
+
+    async def test_finn_wrong_dialog_or_quantity(self):
+        c = await self.make(1, finn=True)
+        self.host.world['inventory']['pocket']['1']['count'] = 9
+        self.assertEqual((await self.submit(c))['status'],'rejected')
+        with self.assertRaises(ValueError):
+            self.session.offer(self.host,'5:3')
+        self.assertFalse(self.sent)
+        await self.finn_path(0,[])
+        self.feed(reply(2,label='不是本次对话'))
+        self.assertEqual(self.session.receipt['status'],'unconfirmed')
+        self.assertEqual(len(self.sent),1)
+
+    async def test_finn_changed_role_and_missing_debit(self):
+        c = await self.make(1, finn=True)
+        self.host.world['player']['type'] = 1
+        with self.assertRaisesRegex(ValueError,'身份同步'):
+            await self.submit(c)
+        self.assertFalse(self.sent)
+        await self.finn_path(1,[])
+        self.feed(stack(5,4438))
+        self.assertEqual(self.session.receipt['status'],'unconfirmed')
+        with self.assertRaises(ValueError):
+            ProfessionLive(self.path).check_idle()
 
     async def test_initial_contact_is_delivery(self):
         candidate = await self.make(1)

@@ -15,29 +15,33 @@ def verify(page, out, report):
       const view={live,$:id=>document.getElementById(id),render:()=>npcUI.paint(),fareGate:()=>'',professionGate:()=>''};
       window.fareUI=new FareUI(view);window.professionUI=new ProfessionUI(view);
       window.offerTest=mode=>{
-        const fee=mode==='fare',intro=mode==='intro';
-        const key='5:6',resource=fee?281:265,choice=fee?5:intro?150:151;
+        const fee=mode==='fare',intro=mode==='intro',finn=mode==='finn';
+        const key='5:6',resource=fee?281:finn?322:265,choice=fee?5:intro?150:finn?92:151;
         const item=(slot,item,count=1)=>({slot,item,count,option:0,option_level:0,duration:0,synergy:0,synergy_level:0});
         const npc={id:6,key,kind:5,cell:fee?[133,89]:[88,131],resource,entry_generation:29};
         const text=fee?'传送需要收取 500 GP。':'请核对交付的物品。';
-        const options=[{id:choice,text:fee?'传送至 马吉利塔':intro?'我不想要这个宠物蛋':'谢谢。',text_encoding_valid:true}];
+        const options=[{id:choice,text:fee?'传送至 马吉利塔':intro?'我不想要这个宠物蛋':finn?'是。我收集全了':'谢谢。',text_encoding_valid:true}];
         const dialog={resource,npc:6,request_id:'offer',revision:3,text,text_encoding_valid:true,options,
          items:[{id:0,text,text_encoding_valid:true},...options]};
         const ring=item(8,170),gold=104355602;
         const world={map:fee?'111':'057',entities:{[key]:npc},quests_snapshot_complete:true,quests:{120:2,121:1},
           player:{name:'离线',type:1,hp:62,entity_id:1,level:30,gold},pets:{},pets_snapshot_complete:true,
           skills_snapshot_complete:true,inventory:{pocket:fee?{8:ring}:{7:item(7,4427),9:item(9,4432,10)}}};
+        if(finn){
+          npc.cell=[70,126];world.player.type=2;world.quests={126:2,127:1};
+          world.inventory.pocket={7:item(7,4438),9:item(9,4444,5)};
+        }
         const s={epoch:5,entry_generation:8,ready:true,world,npc_session:{dialog}};
         if(fee)s.fare_candidate={epoch:5,entry_generation:8,npc_key:key,resource,revision:3,choice,gold,
           price:500,ring_slot:8,ring,destination:'057',layer:253};
-        else s.profession_candidate={epoch:5,npc_key:key,expected_resource:265,revision:7,choice,quest:121,
+        else s.profession_candidate={epoch:5,npc_key:key,expected_resource:resource,revision:7,choice,quest:finn?127:121,
           action:intro?'read':'submit',menu_revision:3,write_enabled:true};
         npcUI.sync(s);fareUI.sync(s);professionUI.sync(s);npcUI.paint();
       };
     }""")
     for width,height in VIEWPORTS:
         page.set_viewport_size(dict(width=width,height=height))
-        for mode in ('fare','intro','profession'):
+        for mode in ('fare','intro','profession','finn'):
             prefix='fare' if mode=='fare' else 'profession'
             page.evaluate('mode=>offerTest(mode)', mode)
             option=page.locator('#npc-options button')

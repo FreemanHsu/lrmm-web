@@ -59,6 +59,13 @@ class FieldReads(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.sent)
 
     async def test_first_page_only(self):
+        # Hess can consume materials on the first contact. No generic open.
+        self.place(339)
+        self.b.world['map'] = '057'
+        self.npc.update(resource=322, cell=[70,126])
+        self.b.latest[0].update(cell=[71,126], target=[71,126])
+        with self.assertRaisesRegex(ValueError,'赫斯'):
+            await self.b.api_post('/api/npc/open', dict(self.obj, expected_resource=322))
         self.place(339)
         await self.b.api_post('/api/npc/open', self.obj)
         await self.b.on_packet(fixtures.NpcSessionTests.packet(self), 1)

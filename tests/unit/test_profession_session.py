@@ -93,7 +93,7 @@ class Host:
         self.skill_rx_seq += 1
         world = self.world
         if body[0] == 0xa7:
-            self.dialog_session.receive(npc_dialog(body), 265)
+            self.dialog_session.receive(npc_dialog(body), world['entities']['5:3']['resource'])
         if body[0] == 0x42:
             row = parse_quest_update(body)
             world['quests'][str(row['quest'])] = row['state']

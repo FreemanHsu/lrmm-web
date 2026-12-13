@@ -1,4 +1,4 @@
-"""Read-only D009.0.1 review. No dialog builder, dispatch, ACK or persistence.
+"""Read-only D009.0.1 and D010.0.1 review. No dispatch, ACK or persistence.
 
 Reviewed static branch paths are in profession_session. Even the initial
 contact (choice 1) can award a quest. Never use this
@@ -13,6 +13,14 @@ from quest_level_reward import NEXT, check_growth
 
 SOURCE_SHA256 = '9b68b1c9301993ba8f1f6594ce26cc97bf76cfac6fe86e537c3cca6fd5bf037c'
 RESOURCE = 265
+MENTORS = {1: (RESOURCE, (88, 131)), 2: (322, (70, 126))}
+FINN_SHA256 = '55f9b8dec241410b7792160151b85b48f132d80b3aa30230794832d09c97f9b4'
+_FINN = {
+    (None, None): (126, 'accept', 42, 320, 1, 0),
+    (1, None): (126, 'submit', 1, 321, 1, 600),
+    (2, None): (127, 'accept', 82, 322, 30, 0),
+    (2, 1): (127, 'submit', 92, 323, 30, 20000),
+}
 # (120 state, 121 state) -> quest, action, candidate selector, switch, level, XP
 _STEPS = {
     (None, None): (120, 'accept', 52, 303, 1, 0),
@@ -62,7 +70,7 @@ def _plain(row):
     return not any(row[field] for field in _ATTRS)
 
 
-def plan(expected):
+def plan(expected, resource=RESOURCE):
     """Return the next local candidate, conditional on complete host snapshots.
 
     ready only describes the bounded local checks. Switches are not readable
@@ -70,33 +78,43 @@ def plan(expected):
     """
     _snapshot(expected)
     log = expected['quests']
-    state = (log.get('120'), log.get('121'))
-    if state not in _STEPS or any(str(q) in log for q in range(122, 126)):
+    if type(resource) is not int or resource not in (265, 322):
+        raise ValueError('职业任务对象未知')
+    finn = resource == 322
+    steps, first = (_FINN, 126) if finn else (_STEPS, 120)
+    state = (log.get(str(first)), log.get(str(first+1)))
+    if state not in steps or any(str(q) in log for q in range(first+2, first+6)):
         raise ValueError('当前记录不属于可核对的职业任务阶段')
-    quest, action, choice, switch, level, xp = _STEPS[state]
+    quest, action, choice, switch, level, xp = steps[state]
     hero, pocket = expected['hero'], expected['inventory']['pocket']
     submit = action == 'submit'
-    pet = submit and quest == 121
-    reward = (4427 if quest == 120 else 4428) if submit else None
+    pet = submit and quest == first+1
+    token = 4438 if finn else 4427
+    reward = token + int(pet) if submit else None
     blockers = []
-    if expected['role_type'] != 1:
-        blockers.append('仅限简')
+    if expected['role_type'] != (2 if finn else 1):
+        blockers.append('仅限芬莉' if finn else '仅限简')
     if hero['level'] < level:
         blockers.append(f'需要角色达到 {level} 级')
-    rings = _items(pocket, 4427)
-    if _items(pocket, 4428) or len(rings) != int(quest == 121) or any(
-            row['count'] != 1 or not _plain(row) for row in rings):
-        blockers.append('请核对继承者的戒指编号与任务记录')
+    tokens = _items(pocket, token)
+    if _items(pocket, token+1) or len(tokens) != int(quest == first+1) or any(
+            row['count'] != 1 or not _plain(row) for row in tokens):
+        blockers.append('请核对印章编号与任务记录' if finn else '请核对继承者的戒指编号与任务记录')
     if submit and len(pocket) == 80:
         blockers.append('交付前需留一个背包空位')
-    horns = _items(pocket, 4432)
-    count = sum(row['count'] for row in horns)
+    material, needed, label = ((4437, 10, '泡泡龙的角') if quest == 126 else
+                                (4444, 5, '变异大眼的皮') if finn else (4432, 10, '人龙的角'))
+    stacks = _items(pocket, material)
+    count = sum(row['count'] for row in stacks)
+    consumes = {}
+    if submit and (finn or pet):
+        consumes[material] = needed
+        if count < needed:
+            blockers.append(f'还缺 {needed - count} 个{label}')
+        elif count != needed or len(stacks) != 1 or not _plain(stacks[0]):
+            blockers.append(f'请核对单堆 {needed} 个普通{label}' if finn else '仅核对单堆十个普通人龙的角')
     if pet:
-        # GetItemCount sums stacks. Do not assume how the debit spans them.
-        if count < 10:
-            blockers.append(f'还缺 {10 - count} 个人龙的角')
-        elif count != 10 or len(horns) != 1 or not _plain(horns[0]):
-            blockers.append('仅核对单堆十个普通人龙的角')
+        consumes[token] = 1
         if 'roster' not in expected or len(expected['roster']['slots']) >= 20:
             blockers.append('请同步宠物口袋并留一个空位')
     target = hero['level']
@@ -106,10 +124,10 @@ def plan(expected):
         except ValueError:
             blockers.append('升级前像或奖励阈值未核实')
             target = None
-    return dict(resource=RESOURCE, map='057', quest=quest, action=action,
+    return dict(resource=resource, map='057', quest=quest, action=action,
                 choice_candidate=choice, switch_increment=switch, min_level=level,
-                consumes={4427: 1, 4432: 10} if pet else {}, horn_count=count,
-                reward_item=reward, reward_pet=537 if pet else None,
+                consumes=consumes, horn_count=count if material != 4444 else 0, material_count=count,
+                reward_item=reward, reward_pet=(539 if finn else 537) if pet else None,
                 experience=xp, target_level=target, blockers=blockers,
                 ready=not blockers, write_enabled=False)
 
@@ -168,14 +186,14 @@ def compare_action(before, after, *, resource, choice, reward_packet=None):
     Caller must bind the same session, actor, NPC generation and complete
     snapshots. An unchanged or partial after-image does not prove refusal.
     """
-    step = plan(before)
+    step = plan(before, MENTORS.get(before['role_type'], (RESOURCE,))[0])
     _snapshot(after)
     if not step['ready']:
         raise ValueError('职业任务候选前像未满足')
     log = dict(before['quests'])
     log[str(step['quest'])] = 1 if step['action'] == 'accept' else 2
     checks = dict(
-        action=(type(resource) is int and resource == RESOURCE
+        action=(type(resource) is int and resource == step['resource']
                 and type(choice) is int and choice == step['choice_candidate']),
         role=(before['role_type'] == after['role_type']
               and before['hero']['name'] == after['hero']['name']),

@@ -1,4 +1,4 @@
-"""NPC265 projection. No transport, request encoding, timers or host writes.
+"""Profession dialogue projection. No transport, timers or host writes.
 
 The host supplies already-applied snapshots and DialogSession events. A replay
 marker is never a send authorization. ProfessionLive owns the durable ledger,
@@ -15,7 +15,7 @@ from npc import npc_dialog
 from pet_summon_session import strict_equal
 from pet_view import PetView
 from player_growth import player_growth_notice
-from profession_chain import RESOURCE, compare_action, plan
+from profession_chain import MENTORS, compare_action, plan
 from quest_action import _integer, _SEQUENCE_CAP
 from quest_guild import HERO_FIELDS
 from quest_guild_hunt import roster_preimage
@@ -28,6 +28,22 @@ _PATHS = {
     (120, 'submit'): (1,),
     (121, 'accept'): (1, 62, 72),
     (121, 'submit'): (1, 150, 151),
+    (126, 'accept'): (1, 2, 12, 22, 32, 42),
+    (126, 'submit'): (1,),
+    (127, 'accept'): (1, 52, 62, 72, 82),
+    (127, 'submit'): (1, 92),
+}
+_FINN_TEXT = {
+    2:'b5cd31c5711e8063', 12:'2a82c97e2fc3e57a', 22:'b748f2ee45ae2f37',
+    32:'a38c31e00cad3c9c', 42:'bf8a9e3af6378535', 'accept126':'6065ddd993f3f4bf',
+    'end126':'724726a4e1e18415', 52:'413bae3f0c7a271c', 62:'015a17129ce9b35c',
+    72:'45eb40648ea3a53f', 82:'79b58f5bd702e3b7', 'accept127':'1a79fec900c4c11e',
+    92:'626e167efdad8a8f', 'end127':'411fa68a983a7d27',
+}
+_FINN_LABELS = {
+    2:'是的，我做到了。对我来说太容易了。', 12:'谢谢你，叔叔。但是，你为什么在这里？',
+    22:'哦。谢谢！.', 32:'好吧。我该怎么做？', 42:'好吧。这很容易的。',
+    52:'希望如此。', 62:'哦，我看到过。', 72:'....', 82:'嗯......好吧。', 92:'是。我收集全了',
 }
 # First 16 hex digits of the reviewed UTF-8 dialog text hash, keyed by
 # offered choice or the terminal script branch. Not an authenticity proof.
@@ -58,7 +74,7 @@ def _capture(host, key, operation=None):
     identity = host._bound_quest_identity()
     slot, name, kind = identity
     _integer(slot, 2, 'character slot')
-    _require(type(kind) is int and kind == 1 and role['name'] == name
+    _require(type(kind) is int and kind in MENTORS and role['name'] == name
              and type(role['type']) is int and role['type'] == kind
              and type(role['hp']) is int and role['hp'] > 0
              and strict_equal(role.get('status', 0), 0)
@@ -68,10 +84,11 @@ def _capture(host, key, operation=None):
              and strict_equal(world['pet_roster_revision'], frozen['snapshot']['revision']))
     _require(type(key) is str and key in world['entities'])
     entity, motion = world['entities'][key], host.latest[0]
+    resource, cell = MENTORS[kind]
     _integer(entity['id'], 63, 'npc')
     _require(key == f"5:{entity['id']}"
-             and strict_equal(entity['kind'], 5) and strict_equal(entity['resource'], RESOURCE)
-             and strict_equal(entity['cell'], [88, 131]) and motion['position_valid'] is True
+             and strict_equal(entity['kind'], 5) and strict_equal(entity['resource'], resource)
+             and strict_equal(entity['cell'], list(cell)) and motion['position_valid'] is True
              and strict_equal(motion['cell'], motion['target'])
              and motion.get('position_requires_resync', False) is False
              and host.motion_proof is True and host.motion_attack_tainted is False
@@ -104,7 +121,8 @@ def _expected(frozen, *, roster=None):
                  inventory=frozen['inventory'], quests=frozen['quests'], gold=role['gold'],
                  growth=dict(base_experience=role['base_experience'], free_points=role['free_points'],
                              skill_points=frozen['points']))
-    if roster is True or (roster is None and value['quests'].get('120') == 2 and value['quests'].get('121') == 1):
+    final = '127' if role['type'] == 2 else '121'
+    if roster is True or (roster is None and value['quests'].get(final) == 1):
         value['roster'] = roster_preimage(frozen['snapshot'])
     return value
 
@@ -113,19 +131,22 @@ def _dialog(flow, op, body):
     """Require a current applied A7 owned by the exact pending request."""
     parsed, request = npc_dialog(body), op['request']
     step = op['view']
-    terminal = step['action'] == 'submit'
-    _require(step['action'] != 'accept' and parsed['npc'] == request['npc']
+    finn = request['resource'] == 322
+    terminal = step['action'] != 'read'
+    _require((finn or step['action'] != 'accept') and parsed['npc'] == request['npc']
              and len(parsed['items']) == (1 if terminal else 2)
              and parsed['items'][0]['id'] == 0
              and all(row['text_encoding_valid'] and row['text'] for row in parsed['items']))
-    target = 'end' + str(step['quest']) if terminal else op['path'][op['index'] + 1]
-    _require(sha256(parsed['text'].encode('utf-8')).hexdigest()[:16] == _TEXT[target])
+    prefix = 'accept' if step['action'] == 'accept' else 'end'
+    target = prefix + str(step['quest']) if terminal else op['path'][op['index'] + 1]
+    texts, labels = (_FINN_TEXT, _FINN_LABELS) if finn else (_TEXT, _LABELS)
+    _require(sha256(parsed['text'].encode('utf-8')).hexdigest()[:16] == texts[target])
     if not terminal:
         option = parsed['options'][0]
-        _require(option['id'] == target and (target not in _LABELS or option['text'] == _LABELS[target]))
+        _require(option['id'] == target and (target not in labels or option['text'] == labels[target]))
     _require(flow.revision == op['dialog_revision'] + 1 and flow.pending is None
              and strict_equal(flow.requests[request['request_id']], dict(request, status='received'))
-             and strict_equal(flow.dialog, dict(parsed, resource=RESOURCE, revision=flow.revision,
+             and strict_equal(flow.dialog, dict(parsed, resource=request['resource'], revision=flow.revision,
                                                  request_id=request['request_id'])))
 
 
@@ -154,7 +175,7 @@ class ProfessionSession:
         _require(self._pending is None and host.dialog_session.pending is None)
         current = _capture(host, npc_key)
         expected = _expected(current['frozen'])
-        step = plan(expected)
+        step = plan(expected, current['stamp']['entity']['resource'])
         character = tuple(current['stamp']['identity'])
         stage = (step['quest'], step['action'])
         _require(step['ready'] and character not in self._uncertain
@@ -176,7 +197,7 @@ class ProfessionSession:
         _integer(self._revision, _SEQUENCE_CAP, 'candidate revision')
         action = step['action'] if index == len(path) - 1 else 'read'
         view = dict(epoch=host.epoch, revision=self._revision, npc_key=npc_key,
-                    expected_resource=RESOURCE, quest=step['quest'], action=action,
+                    expected_resource=step['resource'], quest=step['quest'], action=action,
                     choice=path[index], menu_revision=flow.revision if index else None,
                     write_enabled=False)
         self._preview = dict(current, expected=expected, step=step, path=path, index=index,
@@ -200,7 +221,7 @@ class ProfessionSession:
         if op['index']:
             _require(strict_equal(flow.requests[op['reply']['request_id']], self._menu['received']))
             op.update(prior_menu=op['menu'], prior_reply=op['reply'], prior_received=self._menu['received'])
-        request = dict(request_id=request_id, npc=op['stamp']['entity']['id'], resource=RESOURCE,
+        request = dict(request_id=request_id, npc=op['stamp']['entity']['id'], resource=view['expected_resource'],
                        choice=view['choice'], requested_revision=view['menu_revision'], status='pending')
         op.update(request=request, context=host._quest_action_context, sequence=current['sequence'],
                   replay=False, evidence=set(), progress=deepcopy(op['frozen']), growth=None, pet=None)
@@ -288,7 +309,7 @@ class ProfessionSession:
             if not _complete(op):
                 return None
             after = _expected(op['progress'], roster='roster' in op['expected'])
-            result = compare_action(op['expected'], after, resource=RESOURCE,
+            result = compare_action(op['expected'], after, resource=op['request']['resource'],
                                     choice=op['request']['choice'], reward_packet=op['pet'])
             _require(result['candidate_match'])
             self._pending = None
@@ -352,8 +373,11 @@ def _apply(op, body):
 
 def _complete(op):
     required = {'log'}
+    if op['step']['resource'] == 322:
+        required.add('dialog')
     if op['step']['action'] == 'submit':
         required.update(('dialog', 'reward', 'xp'))
+        required.update(op['step']['consumes'])
         if op['step']['reward_pet']:
-            required.update(('pet', 4427, 4432))
+            required.add('pet')
     return required == op['evidence']

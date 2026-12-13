@@ -51,6 +51,10 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
 {
  const {caption}=require('../../web/quest-journal.js');
  const w={player:{type:1,level:9},quests:{120:1},inventory:{pocket:{},equipment:{}}};
+ const f={player:{type:2,level:30},quests:{126:1},inventory:{pocket:{0:{item:4437,count:3}}}};
+ assert.match(caption('126',1,f),/赫斯[\s\S]*泡泡龙的角 3 \/ 10.*来源待核/);
+ assert.doesNotMatch(caption('126',1,w),/交出/);
+ assert.match(caption('127',1,f),/变异大眼的皮 0 \/ 5[\s\S]*博士鹰王/);
  assert.match(caption('120',1,w),/网页指引[\s\S]*已接取[\s\S]*当前 9 级，还需升到 10 级/);
  w.player.level=10;
  const text=caption('120',1,w);
