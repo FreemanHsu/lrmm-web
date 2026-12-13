@@ -1,6 +1,6 @@
 # 第九阶段 · 简的英雄任务 120 → 121
 
-[只读模型](../../../gateway/profession_chain.py)按已有日志给出四个候选动作，并可比较调用方提供的前后快照。**本页没有新增实玩阶段。** 模型不发送请求，不改变角色、任务或背包，不登记 NPC 权限。即使本地条件齐备，`write_enabled` 也始终为假。下表列的是已经核对的脚本分支。网关保持关闭，不会自动对话。
+[只读模型](../../../gateway/profession_chain.py)按已有日志给出四个候选动作，并可比较调用方提供的前后快照。实服第一阶段已完成，见[九 C](stage-acceptance.md)。 模型不发送请求，不改变角色、任务或背包，不登记 NPC 权限。即使本地条件齐备，`write_enabled` 也始终为假。下表列的是已经核对的脚本分支。单独的[网关适配](../../../gateway/profession_live.py)负责写入授权。
 
 ## 脚本位置与角色对照
 
@@ -32,7 +32,7 @@
 1. 调用 `plan(expected)` 前，由宿主核对角色与当前连接，提供完整的 `role_type`、`hero`、`quests`、`gold`、`inventory`。英雄字段沿用 [HERO_FIELDS](../../../gateway/quest_guild.py)，经验值为十进制字符串。121 交付须附 [roster_preimage](../../../gateway/quest_guild_hunt.py) 产生的 `roster`，保留一个口袋空位。跨等级时再附 [growth](../../../gateway/quest_level_reward.py) 的基础经验、自由点和技能点。缺失完整快照时不要把空对象当成已授信前像。
 2. 只读界面可展示 `quest`、`action`、`min_level`、`horn_count`、`consumes`、`reward_item`、`reward_pet`、`experience` 与 `blockers`。条件不足时 `ready=False`，格式异常或没有可核对阶段时抛出 `ValueError`。每次变更重新计算，禁止缓存旧候选用于发送。
 3. 已有被独立归属的动作和前后快照时，可用 `compare_action(before, after, resource=..., choice=..., reward_packet=...)` 逐项查看 `checks`。121 交付提供新宠完整 67，其余动作不提供。跨级须同时核实两侧点数。只有全部可见变化符合才返回 `candidate_match=True`。无变化、局部变化及重登恢复均不能据此判定原服接受或拒绝。
-4. [独立会话](../../../gateway/profession_session.py)仅供离线核查。既有[任务分派](../../../gateway/quest_action_profile.py)保持不变。每个宿主持有一个 `ProfessionSession`，跨图和重入沿用同一对象。收到离场、角色切换、目标消失、取消、超时或断流通知时调用 `invalidate()`。开始回放后的中断保留未确认，当前对象禁止同角色重试。此保护只有进程内效力，后续实装还需持久防重、共享操作锁、独占 A7 和独立保存核验。
+4. [独立会话](../../../gateway/profession_session.py)由回放与网关共用。既有[任务分派](../../../gateway/quest_action_profile.py)保持不变。每个宿主持有一个 `ProfessionSession`，跨图和重入时清除菜单和预览，保留已用编号和尝试过的任务阶段。收到离场、角色切换、目标消失、取消、超时或断流通知时调用 `invalidate()`。开始回放后的中断保留未确认，当前对象禁止同角色重试。宿主在同一请求锁内预约，写入前复核并持久保留接取及交付的前像和回执。未决、损坏或中断会冻结操作。一般 NPC 通道对 265 仅允许非简的拒绝说明。
 
 ## 会话回放顺序
 

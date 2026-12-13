@@ -171,5 +171,21 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
  }
  ui.event({type:'phase',phase:'offline'});assert.equal(nodes.get('npc-text').textContent,'');
  assert.equal(nodes.get('npc-options').children.length,0);assert.equal(nodes.get('npc-dialog').hidden,true);
+ // Even the first click for Jane can pay out. No generic NPC request.
+ window.skillLearningUI.busy=false;
+ const alfred={kind:5,resource:265,id:3,key:'5:3',entry_generation:11,cell:[88,131]};
+ ui.sync({world:{map:'057',player:{type:1},entities:{'5:3':alfred}},npc_capabilities:{265:{open:true,choices:[]}}});
+ ui.selected=alfred.key;
+ let checked=0;
+ window.professionUI={apply(){},preview(key){
+  assert.equal(key,'5:3');assert.equal(ui.busy,false);checked++;return true;
+ }};
+ await ui.run(()=>ui.open());
+ assert.equal(checked,1);
+ assert.deepEqual(posts.at(-1),{path:'/api/quests/profession-preview',body:{npc_key:'5:3',npc_generation:11,epoch:7}});
+ const total=posts.length;
+ live.motion.set(0,{...motion,target:[88,129]});
+ await ui.run(()=>ui.open());
+ assert.equal(checked,1);assert.equal(posts.length,total);
  console.log('NPC UI: safe A7 projection, encoding fallback, original IDs, capability checks, receipt precedence and epoch isolation passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

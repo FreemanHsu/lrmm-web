@@ -141,7 +141,7 @@ class ProfessionUI{
   if(!this.bound()||e.entry_generation!==undefined&&e.entry_generation!==this.entry)return;
   if(uint(e.id)){if(e.id<=this.eventId)return;this.eventId=e.id}
   if(e.type==='npc_session')this.flow=copy(e.state||{});
-  if(e.type==='profession_state')this.apply(e);
+  if(e.type==='profession_state'){this.apply(e);this.paint();this.v.render();return}
   else if(!this.draft)return;
   this.paint();
  }

@@ -167,6 +167,7 @@ const landmarks=new Map([
  ['rooney',{map:'059',x:160,y:69,label:'鲁尼'}],
  ['saruni',{map:'115',x:148,y:119,label:'萨鲁你',local:true}],
  ['barret-057',{map:'057',x:159,y:104,label:'巴勒特'}],
+ ['alfred-057',{map:'057',x:88,y:131,label:'阿弗莱德'}],
  ['barret-183',{map:'183',x:206,y:126,label:'巴勒特',local:true}],
  ['barret-184',{map:'184',x:206,y:126,label:'巴勒特',local:true}]
 ]);

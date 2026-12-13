@@ -1,11 +1,12 @@
-"""Offline NPC265 adapter. No transport, request encoding, timers or host writes.
+"""NPC265 projection. No transport, request encoding, timers or host writes.
 
 The host supplies already-applied snapshots and DialogSession events. A replay
-marker is never a send authorization. A live adapter would additionally need
-durable no-replay storage and exclusive ownership of the dialog/asset channels.
+marker is never a send authorization. ProfessionLive owns the durable ledger,
+write guard and exclusive dialog/asset channels.
 """
 from copy import deepcopy
 from hashlib import sha256
+import math
 import re
 
 from gameplay import inventory_delta
@@ -80,8 +81,14 @@ def _capture(host, key, operation=None):
     frozen.update(synthesis_techniques=deepcopy(world['synthesis_techniques']),
                   skill_effects=deepcopy(world['skill_effects']))
     binding = (host, context, owner, host.dialog_session, entity)
+    speaker = deepcopy(entity)
+    if 'received_ms' in speaker:
+        ms = speaker['received_ms']
+        _require(type(ms) in (int, float) and 0 <= ms < 2**53 and math.isfinite(ms))
+        if type(ms) is float:
+            speaker['received_ms'] = ms.hex()
     stamp = dict(epoch=host.epoch, entry=host.entry_generation, identity=list(identity),
-                 entity=deepcopy(entity), position=list(motion['cell']))
+                 entity=speaker, position=list(motion['cell']))
     return dict(binding=binding, stamp=stamp, frozen=frozen, sequence=host.skill_rx_seq)
 
 
@@ -224,7 +231,10 @@ class ProfessionSession:
         return False
 
     def begin_replay(self, host, request_id):
-        """Offline attribution only. Fence out everything received before this point."""
+        self.begin_observation(host, request_id)
+
+    def begin_observation(self, host, request_id):
+        """Fence out everything received before this point."""
         _require(self.preflight(host, request_id))
         op = self._pending
         op['replay'] = True
@@ -242,7 +252,7 @@ class ProfessionSession:
         return 'not_sent'
 
     def observe(self, host, request_id, body):
-        """After host projection, consume a single fresh packet of the offline replay."""
+        """After host projection, consume a single fresh packet."""
         op = self._pending
         if op is None or not op['replay'] or op['request']['request_id'] != request_id:
             return None

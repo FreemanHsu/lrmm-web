@@ -12,7 +12,42 @@
     title:entry?.name||'未收录任务',sheet:entry?.sheet===true};
   }).sort((a,b)=>priority(a.state)-priority(b.state)||Number(a.id)-Number(b.id));
  }
- function caption(id,state){
+ const profession=id=>id==='120'||id==='121';
+ const mentor='马吉利塔（057）阿弗莱德（88，131）';
+ function professionText(id,state,world){
+  const lines=['简专属 · 网页指引'];
+  if(state!==1&&state!==2)return lines.concat('任务状态待核对，请先同步任务日志。').join('\n');
+  lines.push(state===1?'已接取':'已完成');
+  if(!Number.isInteger(world?.player?.type))return lines.concat('角色类型待同步。').join('\n');
+  if(world.player.type!==1)return lines.concat('请切换到接取任务的简，再核对进度。').join('\n');
+  const level=world.player.level,log=world.quests;
+  const at=needed=>Number.isInteger(level)&&level>0?'当前 '+level+' 级，'+(level>=needed?'已满足 '+needed+' 级要求。':'还需升到 '+needed+' 级。'):'需要 '+needed+' 级，当前等级待同步。';
+  const bag=world.inventory?.pocket;
+  const rows=bag&&typeof bag==='object'&&!Array.isArray(bag)?Object.values(bag):null;
+  const count=item=>{
+   if(!rows)return '待同步';
+   const stacks=rows.filter(r=>r?.item===item);
+   return stacks.every(r=>Number.isSafeInteger(r.count)&&r.count>0)?stacks.reduce((n,r)=>n+r.count,0):'待同步';
+  };
+  if(id==='120'&&state===1){
+   lines.push(at(10),'背包留一格，找'+mentor+'。再次对话并确认后会直接交付。',
+    '预计获得继承者的戒指（4427）和 600 经验。保留戒指，30 级后找他接第二阶段。');
+  }else if(id==='120'){
+   if(log?.[121]===1)lines.push('第二阶段已接取，请查看任务 121 的收集进度。');
+   else if(log?.[121]===2)lines.push('第二阶段也已完成，请保留新戒指。');
+   else if(log&&Object.hasOwn(log,121))lines.push('请核对任务 121 的状态。');
+   else lines.push(at(30),'背包中继承者的戒指（4427）'+count(4427)+' / 1。','达到 30 级后带上戒指，找'+mentor+'接第二阶段。');
+  }else if(state===1){
+   lines.push(at(30),'背包中继承者的戒指（4427）'+count(4427)+' / 1，人龙的角（4432）'+count(4432)+' / 10。',
+    '罗林克斯平原（050）的人龙会掉落角。将 10 个普通角整理成一堆，收回出战宠物，背包和宠物口袋各留一格。',
+    '回到'+mentor+'交出戒指和 10 个角。预计获得新戒指（4428）、五尾狐和 20000 经验。');
+  }else{
+   lines.push('请核对新戒指（4428）、五尾狐和经验变动，保留新戒指。后续任务以服务器日志为准。');
+  }
+  return lines.join('\n');
+ }
+ function caption(id,state,world){
+  if(profession(id))return professionText(id,state,world);
   if(id==='141'&&state===2)return '勇士工会第4阶段已完成，石碑无需再读。';
   if(['104','105','106'].includes(id))return '图示 1000 GP 在本服未启用。请保留取得的圣物。';
   if(id==='139')return '按背包里的莱皮恩的皮计数。交付会消耗 10 张。';
@@ -28,13 +63,21 @@
  }
  function mount(panel){
   const list=panel.querySelector('.journal-list'),sheet=panel.querySelector('figure');
-  let selected=null,session=null,signature=null,shownReceipt=null;
+  let selected=null,session=null,signature=null,shownReceipt=null,guide=null;
+  function refreshGuide(){
+   if(!guide)return;
+   const text=caption(selected,session.quests[selected],session);
+   if(guide.textContent!==text)guide.textContent=text;
+  }
   function choose(row){
    selected=row.id;
    for(const node of list.children)node.setAttribute('aria-pressed',String(node.dataset.quest===selected));
    const note=document.createElement('figcaption');
+   guide=null;
    if(!row.sheet){
-    note.textContent=row.title+' · 暂无对应的原版任务页。';
+    if(profession(row.id)){
+     guide=note;note.style.whiteSpace='pre-line';refreshGuide();
+    }else note.textContent=row.title+' · 暂无对应的原版任务页。';
     sheet.replaceChildren(note);return;
    }
    const image=document.createElement('img');
@@ -42,7 +85,7 @@
    image.width=305;image.height=252;image.loading='lazy';
    image.onerror=()=>{if(image.parentNode===sheet)image.replaceWith('原版任务页未载入。')};
    image.src='quest-journal/'+row.id+'.png';
-   note.textContent=caption(row.id,row.state);
+   note.textContent=caption(row.id,row.state,session);
    sheet.replaceChildren(image,note);
   }
   return (world,busy,operation)=>{
@@ -56,8 +99,12 @@
    if(!busy&&operation?.action==='accept'&&operation.status==='confirmed'&&
       !operation.prior_session&&operation.request_id!==shownReceipt&&log?.[operation.quest]===1){
     selected=String(operation.quest);shownReceipt=operation.request_id;
-   }else if(session===world&&signature===next)return;
-   session=world;signature=next;
+   }else if(session===world&&signature===next){
+    // Levels and bag counts can change without a new quest packet.
+    if(!hidden)refreshGuide();
+    return;
+   }
+   session=world;signature=next;guide=null;
    list.replaceChildren();sheet.replaceChildren();
    const rows=log?entries(log,root.QUEST_CATALOG):[];
    if(!rows.length){selected=null;return}

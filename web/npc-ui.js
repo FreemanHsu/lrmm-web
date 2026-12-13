@@ -40,7 +40,9 @@ class NpcUI {
  async run(fn){
   if(this.busy)return;const generation=this.generation,epoch=this.v.live.epoch,stateVersion=this.stateVersion;
   const valid=()=>generation===this.generation&&epoch===this.v.live.epoch;
-  this.busy=true;this.paint();try{await fn()}catch(e){if(valid()&&stateVersion===this.stateVersion)this.status(e.message)}finally{if(valid()){this.busy=false;this.paint()}}
+  let after;
+  this.busy=true;this.paint();try{after=await fn()}catch(e){if(valid()&&stateVersion===this.stateVersion)this.status(e.message)}finally{if(valid()){this.busy=false;this.paint()}}
+  if(valid()&&typeof after==='function')after();
  }
  async post(path,body){
   if(!this.v.live.ready)throw Error('请等待重新入图');
@@ -58,6 +60,23 @@ class NpcUI {
  async open(){
   const npc=this.world?.entities[this.selected];if(!npc||npc.kind!==5)throw Error('请选择当前可见NPC');
   if(this.v.live.motion?.get(0)?.position_requires_resync){await this.post('/api/resync',{});this.status('正在同步战斗后的位置；恢复后请重新选择NPC。');return}
+  if(npc.resource===265&&this.world.player.type===1){
+   const service=window.professionUI,world=this.world,epoch=this.v.live.epoch,generation=this.generation;
+   if(!service||service.busy||this.flow.dialog)throw Error('请先结束当前对话或确认。');
+   const motion=this.v.live.motion?.get(0);
+   if(motion?.cell&&motion?.target&&motion.cell.some((v,i)=>motion.target[i]!==v)){
+    this.status('对话可能直接发奖。请停稳后重新入图核对位置，再选择阿弗莱德。');return;
+   }
+   const candidate=await this.post('/api/quests/profession-preview',{npc_key:npc.key,npc_generation:npc.entry_generation});
+   if(generation!==this.generation||epoch!==this.v.live.epoch||world!==this.world||
+     world.entities[this.selected]!==npc||service.busy||this.flow.dialog)return;
+   // The shared gate checks npc.busy. Only present a preview once run() releases it.
+   return ()=>{
+    if(this.flow.dialog||this.flow.pending||service.busy||world.entities[this.selected]!==npc)return;
+    service.apply({profession_candidate:candidate});
+    this.status(service.preview(npc.key)?'请核对本次对话的结果，再决定是否确认。':'职业任务条件已变化，请核对当前日志和位置。');
+   };
+  }
   await this.post('/api/npc/open',{npc_key:npc.key,expected_resource:npc.resource,npc_generation:npc.entry_generation,request_id:crypto.randomUUID()});
  }
  previewQuest(dialog){
@@ -103,7 +122,7 @@ class NpcUI {
    this.stateVersion++;this.flow=e.state;
    const status=e.result?.status;
    if(['received','closed'].includes(status)){if(this.receipts.size>=256)this.receipts.delete(this.receipts.keys().next().value);this.receipts.set(e.result.request_id,status)}
-   this.status(status==='pending'?'正在等待NPC对话。':status==='received'?'已收到NPC对话；请选择可用选项或关闭。':status==='unconfirmed'?'未收到完整对话，正在重新同步；不会自动重发。':e.state.pending?.closed?'已关闭窗口，等待旧回复结束。':!e.state.dialog?'对话已关闭；未发送游戏取消包。':'');
+   this.status(status==='effects_observed'?'任务日志已更新，请核对进度。':status==='pending'?'正在等待NPC对话。':status==='received'?'已收到NPC对话；请选择可用选项或关闭。':status==='unconfirmed'?'未收到完整对话，正在重新同步；不会自动重发。':e.state.pending?.closed?'已关闭窗口，等待旧回复结束。':!e.state.dialog?'对话已关闭；未发送游戏取消包。':'');
   }
   this.paint();
  }

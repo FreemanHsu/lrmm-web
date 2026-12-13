@@ -7,6 +7,7 @@ are enabled until economic postconditions for the remaining branches exist.
 from region_travel import CHOICES, DIRECTIONS
 
 POLICY={
+    265:{'open':'restricted','choices':{},'basis':'D009.0.1: only non-Jane refusal. Jane requires a separate preview even for choice 1.'},
     **{r: {'open':'read_only',
            'choices':{i:('transition' if any(d.resource==r and d.candidate==i for d in DIRECTIONS)
                          else 'read_only') for i in ids},

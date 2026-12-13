@@ -47,3 +47,71 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
  assert.match(caption('141',2),/已完成/);
  assert.match(caption('139'),/消耗 10 张/);
 }
+
+{
+ const {caption}=require('../../web/quest-journal.js');
+ const w={player:{type:1,level:9},quests:{120:1},inventory:{pocket:{},equipment:{}}};
+ assert.match(caption('120',1,w),/网页指引[\s\S]*已接取[\s\S]*当前 9 级，还需升到 10 级/);
+ w.player.level=10;
+ const text=caption('120',1,w);
+ assert.match(text,/马吉利塔（057）阿弗莱德（88，131）.*直接交付/);
+ assert.match(text,/预计获得.*4427.*600 经验.*30 级/);
+ w.quests[120]=2;
+ assert.match(caption('120',2,w),/已完成[\s\S]*4427）0 \/ 1[\s\S]*接第二阶段/);
+ w.inventory.pocket={1:{item:4427,count:1},2:{item:4432,count:3},4:{item:4432,count:4}};
+ w.inventory.equipment[1]={item:4432,count:3};
+ assert.match(caption('120',2,w),/4427）1 \/ 1/);
+ w.quests[121]=1;w.player.level=30;
+ assert.match(caption('120',2,w),/第二阶段已接取/);
+ const second=caption('121',1,w);
+ assert.match(second,/已满足 30 级要求/);
+ assert.match(second,/4427）1 \/ 1.*人龙的角（4432）7 \/ 10/);
+ assert.match(second,/罗林克斯平原（050）.*整理成一堆.*宠物口袋/);
+ assert.match(second,/阿弗莱德（88，131）.*交出戒指和 10 个角.*4428.*五尾狐.*20000 经验/);
+ assert.match(caption('121',1,{...w,inventory:null}),/待同步/);
+ assert.doesNotMatch(caption('121',1,{...w,player:{type:3}}),/交出|预计获得/);
+ assert.doesNotMatch(caption('121',255,w),/已接取|已完成|交出/);
+ w.quests[121]=2;
+ assert.match(caption('121',2,w),/已完成[\s\S]*核对新戒指.*后续任务以服务器日志为准/);
+ assert.doesNotMatch(caption('121',2,w),/交出|已获得|已到账/);
+}
+
+{
+ // Exercise the actual journal renderer with no browser, network or asset reads.
+ class Node{
+  constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.style={};this.offsetTop=0}
+  setAttribute(k,v){this[k]=v}
+  append(...children){for(const c of children){if(typeof c==='object')c.parentNode=this;this.children.push(c)}}
+  replaceChildren(...children){for(const c of this.children)if(typeof c==='object')c.parentNode=null;this.children=[];this.append(...children)}
+  querySelector(){return this.children.find(c=>c['aria-pressed']==='true')}
+ }
+ const list=new Node('list'),sheet=new Node('figure');
+ const panel={querySelector:key=>key==='figure'?sheet:list};
+ const document={getElementById:()=>panel,createElement:tag=>new Node(tag)};
+ const context=vm.createContext({document,window:{document,QUEST_CATALOG:{
+  120:{group:1,name:'英雄任务第1阶段'},121:{group:1,name:'英雄任务第2阶段'},
+  132:{group:1,name:'英雄任务第1阶段',sheet:true}}}});
+ vm.runInContext(fs.readFileSync(__dirname+'/../../web/quest-journal.js','utf8'),context);
+ const paint=context.window.paintQuestJournal;
+ const w={player:{type:1,level:8},quests:{120:1,132:2},inventory:{pocket:{}}};
+ paint(w,false);
+ const note=sheet.children[0],button=list.children[0];
+ assert.equal(note.tag,'figcaption');assert.match(note.textContent,/当前 8 级/);
+ w.player.level=10;paint(w,false);
+ assert.equal(list.children[0],button);assert.equal(sheet.children[0],note);
+ assert.match(note.textContent,/当前 10 级/);
+ list.children[1].onclick();
+ const original=sheet.children[0];assert.equal(original.src,'quest-journal/132.png');
+ w.player.level=11;paint(w,false);assert.equal(sheet.children[0],original);
+ w.quests={120:2,121:1,999:2};w.player.level=30;
+ paint(w,false);assert.equal(list.children[0].dataset.quest,'121');
+ const selected=list.children[0],second=sheet.children[0];
+ assert.match(second.textContent,/4432）0 \/ 10/);
+ w.inventory.pocket[3]={item:4432,count:10};paint(w,false);
+ assert.equal(list.children[0],selected);assert.equal(sheet.children[0],second);
+ assert.match(second.textContent,/4432）10 \/ 10/);
+ list.children.at(-1).onclick();
+ assert.match(sheet.children[0].textContent,/暂无对应的原版任务页/);
+ paint(null,false);assert.equal(panel.hidden,true);assert.equal(list.children.length,0);
+ console.log('Profession journal: 120/121 level, live bag counts, old sheet and selection isolation passed');
+}

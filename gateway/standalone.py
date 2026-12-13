@@ -73,6 +73,7 @@ from dialogs import DialogSession
 from npc_policy import POLICY,capabilities
 from region_travel import prepare_travel,arrival_matches
 from fare_session import FareSession
+from profession_live import ProfessionLive, refusal
 from navigation_blocks import apply_npc_block
 from pet_snapshot import PetSnapshot
 from owner_pet_session import OwnerPetSession
@@ -134,6 +135,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   self.init_chat_session()
   self.init_social_party()
   self.init_player_trade(RUNTIME/'player-trade-journal.json')
+  self.profession=ProfessionLive(RUNTIME/'profession-journal.json')
   self.fare=FareSession(RUNTIME/'fare-journal.json')
   self.init_hero_revival()
   self.init_return_scroll()
@@ -166,12 +168,12 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    self.invalidate_starter_snapshot_context();self.starter_snapshot_error='entry_evidence_unavailable'
    self.emit('starter_snapshot_unavailable',reason=self.starter_snapshot_error,opcode=body[0])
  def check_skill_idle(self,*,trade_owner=None):
-  self.fare.check_idle()
+  self.fare.check_idle();self.profession.check_idle()
   if trade_owner is None or trade_owner is not getattr(self,'_trade',None):self.check_player_trade_idle()
   self.check_pet_target_idle();self.check_pet_positive_idle()
   super().check_skill_idle()
  def check_shop_idle(self):
-  self.fare.check_idle()
+  self.fare.check_idle();self.profession.check_idle()
   self.check_player_trade_idle()
   # Historical shop gate is shared by all mutually exclusive asset/actions.
   super().check_shop_idle();self.check_pet_summon_idle();self.check_pet_revive_idle();self.check_pet_synthesis_idle();self.check_starter_reward_idle();self.check_storage_idle();self.check_hero_revival_idle();self.check_return_scroll_idle();self.check_pet_target_idle();self.check_pet_positive_idle()
@@ -416,7 +418,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
  def set_phase(self,phase,**data):
   if phase!='online':self.invalidate_quest_handoff()
   self.pet_target_phase(phase);self.pet_positive_phase(phase)
-  self.fare.phase(self,phase)
+  self.fare.phase(self,phase);self.profession.phase(self,phase)
   self.return_scroll_phase(phase)
   self.hero_revival_phase(phase)
   if phase!='online':self.invalidate_map_collision();self.invalidate_starter_reward('disconnected')
@@ -445,7 +447,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
  def state(self):
   if self.world:self.world['owner_motion_eligibility']=self.owner_motion_state()
   if self.world:self.world['consumable_delay_state']=self.stat_item_delay_state()
-  return {**self.fare.view(self),'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
+  return {**self.fare.view(self),**self.profession.view(self),'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
    'epoch':self.epoch,'entry_generation':self.entry_generation,'retry':self.retry,'chat':self.chat_snapshot(),'party':self.party_snapshot(),'player_trade':self.player_trade_snapshot(),'hero_revival':self.hero_revival_snapshot(),'world':self.world,'characters':self.characters,
    'inventory_transfer_capability':transfer_capability(),'inventory_transfer_capability_v2':transfer_capability(version=2),'enchant_capability':enchant_capability(),'enchant_capabilities':enchant_capabilities(),'synergy_upgrade_capability':synergy_capability(),'synergy_upgrade_capabilities':synergy_capabilities(),'dye_item_capabilities':{'profiles':dye_profiles()},'pet_target_capabilities':self.pet_target_capability_view(),'pet_target_operation':self.pet_target_operation_view(),'pet_positive_capabilities':self.pet_positive_capability_view(),'pet_positive_operation':self.pet_positive_operation_view(),'return_scroll_capabilities':self.return_scroll_capability_view(),'return_scroll_operation':self.return_scroll_operation_view(),'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),'self_effect_capabilities':self.self_effect_capability_view(),'pet_heal_capability':self.pet_heal_capability_view(),'owner_pet_positive_capability':self.owner_pet_positive_capability_view(),'owner_pet_positive_capabilities':self.owner_pet_positive_capabilities_view(),'owner_cleanse_capability':self.owner_cleanse_capability_view(),'owner_snatcher_capability':self.owner_snatcher_capability_view(),'fireball_capability':self.fireball_capability_view(),'monster_stun_capability':self.monster_stun_capability_view(),'owner_weaken_capability':self.owner_weaken_capability_view(),'owner_bind_capability':self.owner_bind_capability_view(),'area_stun_capability':self.area_stun_capability_view(),'area_heal_capability':self.area_heal_capability_view(),'area_damage_capability':self.area_damage_capability_view(),
    'storage_session':self.storage_session_view(),'storage_capabilities':self.storage_capabilities_view(),
@@ -1037,6 +1039,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    if self.starter_snapshot_error is None:self.compare_starter_reward_entry()
    self._starter_reward_publish()
    self.publish_hero_revival()
+  if self.world:self.profession.observe(self,b)
   if self.world and not self.loaded and self.pet_snapshot.complete and self.world['skills_snapshot_complete'] and REQUIRED.issubset(self.seen):
    if not self._entry_pet_motion_ready():return
    map_file=WEB/('world.json'if self.world['map']=='057'else f'maps/{self.world["map"]}/world.json')
@@ -1521,6 +1524,9 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    if not isinstance(obj.get('npc_key'),str) or type(obj.get('expected_resource'))is not int:raise ValueError('无效NPC身份')
    entity=self.world['entities'].get(obj.get('npc_key'))
    if not entity or entity['kind']!=5 or entity['resource']!=obj.get('expected_resource'):raise ValueError('NPC已离开或身份已变化')
+   restricted=entity['resource']==265
+   proof=refusal(self,obj['npc_key'],obj.get('npc_generation')) if restricted else None
+   if restricted and (not proof or path!='/api/npc/open'):raise ValueError('请使用职业任务专用预览')
    policy=POLICY.get(entity['resource'])
    if not policy:raise ValueError('此NPC服务尚未完成行为核验')
    if not menu_allowed(entity['resource'],self.world):raise ValueError('此NPC的后续任务阶段尚未开放；不会重复写入进度')
@@ -1541,7 +1547,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    if entity['resource']==281:flow.fare_speaker=(result['request_id'],entity.get('entry_generation'))
    self.publish_dialog(result);epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone;request_id=result['request_id']
    owned=lambda:self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone and self.dialog_session is flow
-   allowed=lambda:owned() and self.ready and menu_allowed(entity['resource'],world) and world['entities'].get(obj['npc_key']) is entity and flow.pending is not None and flow.pending['request_id']==request_id and (not travel or travel.current(self,request_id))
+   allowed=lambda:owned() and self.ready and (not restricted or proof==refusal(self,obj['npc_key'],obj.get('npc_generation'))) and menu_allowed(entity['resource'],world) and world['entities'].get(obj['npc_key']) is entity and flow.pending is not None and flow.pending['request_id']==request_id and (not travel or travel.current(self,request_id))
    try:await asyncio.wait_for(client.send_guarded(npc_request(entity['id'],choice),allowed),3)
    except (OSError,ProtocolError,TimeoutError,asyncio.CancelledError) as error:
     if owned():
@@ -1558,9 +1564,11 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
      if uncertain:self.publish_dialog(uncertain);self.reconcile_inventory()
    self.task(expire());return copy.deepcopy(flow.requests[request_id])
  async def api_post(self,path,obj):
+  if path=='/api/quests/profession':return await self.profession.submit(self,obj)
+  if path=='/api/quests/profession-preview':return await self.profession.preview(self,obj)
   if path=='/api/npc/fare':return await self.fare.submit(self,obj)
   if path not in ('/api/login','/api/logout','/api/resync','/api/fault','/api/characters/select','/api/characters/cancel'):
-   self.fare.check_idle()
+   self.fare.check_idle();self.profession.check_idle()
   if path=='/api/player-trade':return await self.player_trade(obj)
   if path=='/api/chat/channel':return await self.channel_chat(obj)
   if path=='/api/chat/contact':return await self.contact_chat(obj)
