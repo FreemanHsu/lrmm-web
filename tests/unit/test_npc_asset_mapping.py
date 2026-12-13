@@ -89,9 +89,13 @@ class NpcMappingTests(unittest.TestCase):
                          valid.replace(f'\t{kind}\t{count}',f'\t{kind}\t{count+1}',1)):
                 with self.subTest(resource=resource,text=text), self.assertRaises(ValueError):
                     parse_npc(encode(text),resource)
-            other = 37 if resource == 38 else 962
+            other = 37 if resource == 38 else 960
             with self.assertRaisesRegex(ValueError,'Unsupported'):
                 parse_npc(encode(valid.replace(str(resource)+'\t',str(other)+'\t',1)),other)
+            if resource == 963:
+                # N0962 is now displayable, but never with N0963's substituted body.
+                with self.assertRaisesRegex(ValueError, 'Changed frontier NPC art source'):
+                    parse_npc(encode(valid.replace('963\t', '962\t', 1)), 962)
 
     def fixture(self):
         layers = [dict(frame=-1, flags=0, raw_aux=[0,0,0], rotation=0, order=[i]*8) for i in range(8)]

@@ -12,7 +12,7 @@ from unittest.mock import patch
 from PIL import Image
 import build_gameplay_assets as game
 import build_npc_assets as npc
-from _npc_catalog import FRONTIER_RESOURCES
+from _npc_catalog import FRONTIER_RESOURCES, RETURN_RESOURCES
 from review_frontier_art import registry
 
 
@@ -31,9 +31,9 @@ class FrontierArtAssets(unittest.TestCase):
 
     def test_shared_npc_banks_keep_actual_name_and_digest(self):
         self.assertEqual(set(npc.FRONTIER_NPCS), set(FRONTIER_RESOURCES))
-        self.assertEqual(len(self.npcs), 141)
+        self.assertEqual(len(self.npcs), 236)
         paths = {a['atlas'] for a in self.npcs.values()}
-        self.assertEqual(len(paths), 69)
+        self.assertEqual(len(paths), 76)
         self.assertEqual({str(p.relative_to(self.root)) for p in (self.root/'npc').glob('*.png')}, paths)
         self.assertNotIn('npc:1147', self.npcs)
         for r in FRONTIER_RESOURCES:
@@ -52,6 +52,24 @@ class FrontierArtAssets(unittest.TestCase):
         for r, name in ((205, '水果商贩'), (206, '农场主'), (248, '合成员'), (268, '久远的石碑'),
                         (271, '沃普'), (311, '媞特'), (320, '香气之树'), (86, '仓库管理员'), (88, '仓库管理员')):
             self.assertEqual(self.npcs[f'npc:{r}']['name'], name)
+
+    def test_return_route_npcs_reuse_only_graphics_and_preserve_prior_exports(self):
+        self.assertEqual(set(npc.RETURN_NPCS), set(RETURN_RESOURCES))
+        old = {k: v for k, v in self.npcs.items() if v['resource'] not in RETURN_RESOURCES}
+        self.assertEqual(len(old), 141)
+        raw = 'window.NPC_ASSETS=' + json.dumps(old, ensure_ascii=False, separators=(',', ':')) + ';\n'
+        self.assertEqual(npc.digest(raw.encode()), '74302ac8cd39ed77af6b0a533d8c05992ad2e9cd5dbd567659870d9f48be85ef')
+        self.assertEqual({r for r in RETURN_RESOURCES if 'atlasResource' not in self.npcs[f'npc:{r}']},
+                         {218, 323, 331, 355, 917, 975, 1153})
+        for r in (1128, 1348, 1420):
+            self.assertNotIn(f'npc:{r}', self.npcs)
+        for r, name, owner in ((11, '武器商人', 10), (13, '武器商人', 33), (20, '合成助手', 19),
+                               (31, '防具商人', 19), (52, '饰品商人', 33), (54, '饰品商人', 42),
+                               (85, '仓库管理员', 9), (87, '仓库管理员', 265), (687, '宠物管理员', 33),
+                               (688, '宠物管理员', 33), (317, '皮斯科', 38), (961, '新手引导', 38)):
+            pack = self.npcs[f'npc:{r}']
+            self.assertEqual((pack['name'], pack['atlasResource']), (name, owner))
+        self.assertEqual(self.npcs['npc:85']['source'], 'np004')
 
     def test_quest_icons_and_monsters(self):
         catalog = json.loads((self.root/'game-catalog.json').read_text())
@@ -81,13 +99,13 @@ class FrontierArtAssets(unittest.TestCase):
 
     def test_changed_shared_sources_never_publish(self):
         original = Path.read_bytes
-        for source in ('N0320.sct', 'np079.an', 'mh571.ina', 'mh264.an'):
+        for source in ('N0320.sct', 'np079.an', 'mh571.ina', 'mh264.an', 'mh028.an', 'N0085.sct', 'np066.ina'):
             def changed(path):
                 return original(path) + (b'!' if path.name == source else b'')
             output = self.root/source
             with self.subTest(source=source), patch.object(Path, 'read_bytes', changed), self.assertRaises(ValueError):
                 if source.startswith('mh'):
-                    game.build([287, 497], output)
+                    game.build([287, 497, 85], output)
                 else:
-                    npc.build_npc_assets(game.ROOT.parent, output, [308, 320])
+                    npc.build_npc_assets(game.ROOT.parent, output, [308, 320, 9, 85, 218])
             self.assertFalse(output.exists())

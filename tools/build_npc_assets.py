@@ -250,6 +250,14 @@ VERIFIED = {
 # Only the new display-only records may share a previously verified PNG.
 FRONTIER_NPCS = {r: profile for r, profile in npc_sources(registry()).items() if r not in VERIFIED}
 VERIFIED.update(FRONTIER_NPCS)
+# Append after existing exports: even a lower resource ID must reuse an
+# existing atlas instead of taking its place. Keep legacy SCT parsers intact.
+RETURN_PROFILES = npc_sources(registry(routes=True))
+if any(profile != VERIFIED[r] for r, profile in RETURN_PROFILES.items() if r in VERIFIED):
+    raise ValueError('Conflicting original NPC mappings')
+RETURN_NPCS = {r: profile for r, profile in RETURN_PROFILES.items() if r not in VERIFIED}
+FRONTIER_NPCS.update(RETURN_NPCS)
+VERIFIED.update(RETURN_NPCS)
 
 # T706: separate background-dependent pipeline, never accepted by the PNG builder.
 MARKED_VERIFIED = {

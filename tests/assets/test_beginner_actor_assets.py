@@ -1,6 +1,7 @@
 """T425: real SCT/INA references and independent AN pixel acceptance."""
 import _paths
 import contextlib
+from hashlib import sha256
 import io
 import json
 import os
@@ -50,6 +51,17 @@ class BeginnerActorAssetsTests(unittest.TestCase):
         for rid, sprite in zip(builder.BEGINNER_ACTORS, range(1, 9)):
             self.assertEqual(self.packs[str(rid)]['source'], f'mh{sprite:03d}')
 
+    def test_return_route_additions_keep_all_133_earlier_actors(self):
+        additions = (25, 49, 85, 97, 113, 125, 153, 177, 193, 194, 216, 233, 243, 246, 248, 255,
+                     257, 494, 860, 862, 863, 1301, 1311, 1909, 1911)
+        self.assertEqual(builder.RETURN_ACTORS, additions)
+        prior = {k: v for k, v in self.packs.items() if int(k) not in additions}
+        self.assertEqual(len(prior), 133)
+        raw = 'window.GAMEPLAY_ASSETS=' + json.dumps(prior, separators=(',', ':')) + ';\n'
+        self.assertEqual(sha256(raw.encode()).hexdigest(), '8a05bbfd38be3585bff85d9c0005796b0db16a26e2a119fbbb8cfeb74f989d7d')
+        for r, bank in ((85, 28), (193, 55), (194, 56), (216, 75), (257, 117)):
+            self.assertEqual(self.packs[str(r)]['source'], f'mh{bank:03d}')
+
     def test_synthesis_partners_match_recipe_selection_and_reused_original_exports(self):
         evidence = json.loads((PROJECT/'docs/evidence/t659-synthesis-partner-art.json').read_text())
         source = PROJECT/evidence['selection_source']
@@ -59,7 +71,7 @@ class BeginnerActorAssetsTests(unittest.TestCase):
         partners = {r[k] for r in recipes for k in ('main','sub')} - existing
         self.assertEqual(builder.SYNTHESIS_PARTNER_ACTORS, (21,29,77,101,195,213,249,258,272))
         self.assertEqual(set(builder.SYNTHESIS_PARTNER_ACTORS), partners)
-        self.assertEqual(len(builder.DEFAULT_ACTORS), 133)
+        self.assertEqual(len(builder.DEFAULT_ACTORS), 158)
         for key, name in evidence['actors'].items():
             self.assertEqual(self.packs[key]['source'], name)
             self.assertEqual(self.report['actor_coverage'][key], evidence['actor_coverage'][key])

@@ -146,12 +146,12 @@
       "sha256": "ad0695665853abcda990e53a7f52b0a0a206cb93c469af0d0b60569a73143108"
     },
     "gameplay-assets-validation.json": {
-      "bytes": 103495,
-      "sha256": "bf09f46ff59f90aa69599764992e1cf6577820052d3e35977a214beb4a8968cf"
+      "bytes": 118056,
+      "sha256": "48971af5332310134832a1e021eefe71dec7117af42e5b274e738c0d55446b3b"
     },
     "gameplay-assets.js": {
-      "bytes": 4058778,
-      "sha256": "8a05bbfd38be3585bff85d9c0005796b0db16a26e2a119fbbb8cfeb74f989d7d"
+      "bytes": 4761621,
+      "sha256": "409cbbf3dcb20f9af79b86001913782c1d0f3e875f4dede6bb2366048798aca2"
     },
     "gameplay/1.png": {
       "bytes": 311306,
@@ -454,16 +454,16 @@
       "sha256": "37daa840e789191371ce0467b82d34ef4766a6ba03c80789c6b224ffd391d5cf"
     },
     "npc-assets-validation.json": {
-      "bytes": 25773,
-      "sha256": "d91885928e13ccda2aafb4a50e15c9dc050a1c998a72e4da8f2fc1679a5bcb71"
+      "bytes": 37173,
+      "sha256": "06af1726f30beaa7aae765a701b4996b089a844350f9b63faaa022f9cfdf8ccd"
     },
     "npc-assets.js": {
-      "bytes": 744040,
-      "sha256": "74302ac8cd39ed77af6b0a533d8c05992ad2e9cd5dbd567659870d9f48be85ef"
+      "bytes": 1188163,
+      "sha256": "a0c2e0a8815c261aad2c4b0bb7fe187a04b999f1477b3a722dacc6d1e60b016e"
     },
     "npc-assets.json": {
-      "bytes": 744021,
-      "sha256": "5e3c70118a2e94eb996f1e4786ecc8d7d290c18c5138538554712c5c6ddfcc4e"
+      "bytes": 1188144,
+      "sha256": "1a6164dfae1b0a6e70e406816d65466e77e1114c19671296fcb542499d00a78c"
     },
     "npc-marked-assets.js": {
       "bytes": 18037576,
@@ -2744,6 +2744,130 @@
     "quest-journal/144.png": {
       "bytes": 33878,
       "sha256": "8f79713cb6ceab5be329c3d693eba96b5c7052a1dfd5661d0acd5724534795a6"
+    },
+    "gameplay/177.png": {
+      "bytes": 290794,
+      "sha256": "b5fb8b64498a59b2a45901732ad7df4b5ea85145e60e45430e604c3492c187c2"
+    },
+    "gameplay/216.png": {
+      "bytes": 442277,
+      "sha256": "98f4d5e8c2b573bff2c4e67afbb4310d6f5d1d6cf9f0a7277891c791c89643d6"
+    },
+    "gameplay/49.png": {
+      "bytes": 254137,
+      "sha256": "1ef984ba69bee50329fc5de5243465ed0debece6fc03a196127c377341778256"
+    },
+    "gameplay/248.png": {
+      "bytes": 438802,
+      "sha256": "d32e77d0c4833ba676951f7b9380bf5673b67fce4f090b629399a99f598b8618"
+    },
+    "gameplay/1911.png": {
+      "bytes": 978227,
+      "sha256": "dab362b7659330af871395ec6fd16e752f251423167418e81347e03f48433ad7"
+    },
+    "gameplay/113.png": {
+      "bytes": 217517,
+      "sha256": "0d50abdd628ba31a15a040bef9194c3563ede82c6733d488e530f6885637cf18"
+    },
+    "gameplay/257.png": {
+      "bytes": 222422,
+      "sha256": "b0f97a2731d9a322289c86a4d472b6477bbb02038abfb3ae7e310e76c1c6cf40"
+    },
+    "gameplay/243.png": {
+      "bytes": 413963,
+      "sha256": "fd72da68b21361c5b63a59a037e12bb931537562b8a54203bcadc1d740711af2"
+    },
+    "gameplay/860.png": {
+      "bytes": 1222350,
+      "sha256": "aa95bc6eecb8ed44ca2f18c896586d300f35570e889be87573009f585d1eca08"
+    },
+    "gameplay/862.png": {
+      "bytes": 1207762,
+      "sha256": "c9c6cedce08521edabb712704b8bfc498f0508ddf3e8830f49ab2b1453190984"
+    },
+    "gameplay/255.png": {
+      "bytes": 265425,
+      "sha256": "966553c270e1eca5c875ccd4adb5f7d878401fc0d3a3c725081ddbc64127a912"
+    },
+    "gameplay/863.png": {
+      "bytes": 1212065,
+      "sha256": "f026c9ced19668915cdb970284ab4586ddcd9b9db6fdaca3cd402143ea5fbb9e"
+    },
+    "gameplay/1909.png": {
+      "bytes": 571303,
+      "sha256": "e02b9c98e8b610e734f3e6a9fad231e425f062aa3379dba330f45d370c6fd163"
+    },
+    "gameplay/494.png": {
+      "bytes": 1122942,
+      "sha256": "2541421159f9b7b81249e60a3ad0a4c46f48d1285b631cd89bedfd99722adb25"
+    },
+    "gameplay/125.png": {
+      "bytes": 218735,
+      "sha256": "c9e47281cc1441236d0cd92da9bcc1a98495e72553af0465469a2da5fa618bad"
+    },
+    "gameplay/246.png": {
+      "bytes": 448688,
+      "sha256": "26e8cde6f013e6b4967855310d810a7e382a5c6732b768424205f1d0d454ccc5"
+    },
+    "gameplay/25.png": {
+      "bytes": 249523,
+      "sha256": "c393344d64259b3c6655abf0a43dfc7cbacb7b12a781734852bfb1a81abbc291"
+    },
+    "gameplay/1301.png": {
+      "bytes": 747685,
+      "sha256": "52c75fec71e9a5999bf2e9d002611acfe2fd063e5b6748d9ef1429f6f36d36d3"
+    },
+    "gameplay/194.png": {
+      "bytes": 292750,
+      "sha256": "ac2d583ac6a16f50caeb4e174bb39e6107b95ba751e4ad2ae4033eae798a2b89"
+    },
+    "gameplay/97.png": {
+      "bytes": 226469,
+      "sha256": "ba5527c7bbc84258e259d87f2f3f11a39516c983830ec7f221c6f07310daf8bb"
+    },
+    "gameplay/233.png": {
+      "bytes": 439333,
+      "sha256": "8c79300d7732e0574d63ff559527a4c28e1fe26611d519f360ab4925ca63ba36"
+    },
+    "gameplay/193.png": {
+      "bytes": 235342,
+      "sha256": "199c242b0dbfb84003a1333855de1b5c964ceab66068a8161d4aef7892dada7e"
+    },
+    "gameplay/85.png": {
+      "bytes": 224890,
+      "sha256": "85b1457071c95d52cf8ed276e773f2a8df6993b3166ba21d0bde8c902faf1879"
+    },
+    "gameplay/153.png": {
+      "bytes": 207108,
+      "sha256": "26ec69af952305016fed64c7cc70b35fd2fb3da53aba422ffba71c0d234354f2"
+    },
+    "npc/1153.png": {
+      "bytes": 37897,
+      "sha256": "23b02988040abe5caa46330e5664be64943381c5a74d605f497524ca26cdc970"
+    },
+    "npc/323.png": {
+      "bytes": 54102,
+      "sha256": "f8ed0bbc2792edba35b78e659dadf11a7314909d5e7bb63c80fe8deba36bfc1c"
+    },
+    "npc/917.png": {
+      "bytes": 17841,
+      "sha256": "3e0be4f5b3a48766ea135008b709d754354ce9bc884361ed4f763c376fc23c4a"
+    },
+    "npc/331.png": {
+      "bytes": 73984,
+      "sha256": "98a0c9fb249d29074cd5d8650026e4e0630807c9d3f6052a4da8caa4bb1f1178"
+    },
+    "npc/355.png": {
+      "bytes": 38979,
+      "sha256": "cc78ee0d9df8668fbb4c7ecd609acd35f527095cafe28bdeedf18221440938ff"
+    },
+    "npc/975.png": {
+      "bytes": 13641,
+      "sha256": "9c3e64970f4ee4b488c71f962cfe6f0e053f83772cb10eb68ffb082cb08bb536"
+    },
+    "npc/218.png": {
+      "bytes": 22248,
+      "sha256": "cd8ba14df7ebf32dda5a27499b29b40bc5e73bd92606db4b8030a7e454f96e67"
     }
   },
   "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate. T956 adds fixed owner9lv1 dual ef090/091, type0 action3 and WAV97; target action2/species audio and Windows parity remain partial. T958 adds owner10lv1 ef060 plus local cosmetic CRT-mod3 ef061/062/063 and two WAV98 creation requests; original RNG seed sequence and Windows mixer remain unverified."

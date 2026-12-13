@@ -10,6 +10,8 @@ import re
 
 HERE = Path(__file__).resolve().parent
 REGISTRY = HERE / 'frontier-art.json'
+ROUTE_REGISTRY = HERE / 'return-route-art.json'
+RETURN_MAPS = ('003', '006', '023', '057', '059', '063')
 QUEST_NPCS = (205, 206, 248, 268, 271, 311, 320)
 
 
@@ -23,9 +25,13 @@ def formatted(data):
     return re.sub(r'\[[^\[\]{}]+\]', lambda m: json.dumps(json.loads(m[0])), text)
 
 
-def registry():
-    data = json.loads(REGISTRY.read_text())
-    if sorted(data['maps']) != sorted(json.loads((HERE/'map-frontier.json').read_text())['maps']):
+def map_keys(routes):
+    return list(RETURN_MAPS) if routes else sorted(json.loads((HERE/'map-frontier.json').read_text())['maps'])
+
+
+def registry(*, routes=False):
+    data = json.loads((ROUTE_REGISTRY if routes else REGISTRY).read_text())
+    if sorted(data['maps']) != map_keys(routes):
         raise ValueError('Review the changed map selection before exporting art')
     return data
 
@@ -61,13 +67,13 @@ def records(blob, count, name):
         pos = following
 
 
-def review(root, image):
+def review(root, image, *, routes=False):
     from research_core_save import Ext3Snapshot
     from research_quest_entry import PINS
     from protocol import crypt, TABLE
     from ina import parse_ina_bytes
     source = Path(root)/'data'
-    selected = sorted(json.loads((HERE/'map-frontier.json').read_text())['maps'])
+    selected = map_keys(routes)
     maps = {k: {'mobs': [], 'npcs': []} for k in selected}
     fs = Ext3Snapshot(image)
     try:
@@ -88,7 +94,7 @@ def review(root, image):
     for offset, row in mob_rows:
         for i, zone in enumerate(row[1:7]):
             key = f'{zone:03d}'
-            if (zone, row[14]) == (23, 61):
+            if not routes and (zone, row[14]) == (23, 61):
                 quest_mobs.append([key, row[14], row[0], offset, i, row[7+i], row[19+i]])
                 monsters.add(row[14])
             if key in maps:
@@ -99,10 +105,10 @@ def review(root, image):
         if key in maps:
             maps[key]['npcs'].append([row[0], offset])
             npcs.add(row[0])
-        elif row[0] in QUEST_NPCS:
+        elif not routes and row[0] in QUEST_NPCS:
             extra[str(row[0])] = [key, offset]
             npcs.add(row[0])
-    if not set(QUEST_NPCS) <= npcs:
+    if not routes and not set(QUEST_NPCS) <= npcs:
         raise ValueError('Missing quest NPC record')
     monster_raw = (source/'script/monster.sct').read_bytes()
     monster_sct = crypt(monster_raw, 123, TABLE[500]).decode('gb18030')
@@ -117,18 +123,33 @@ def review(root, image):
         raise ValueError('Missing monster SCT entry')
     headers, rejected = {}, {}
     for r in sorted(npcs):
-        raw = (source/f'script/N{r:04d}.sct').read_bytes()
+        path = source/f'script/N{r:04d}.sct'
+        if routes and r == 1128 and not path.exists():
+            rejected[str(r)] = ['missing N1128.sct']
+            continue
+        raw = path.read_bytes()
         head, *body = crypt(raw, 123, TABLE[500]).decode('gb18030').splitlines()
         identity, name, bank, loop, field, menu, count = head.split('\t')
         if int(identity) != r:
             rejected[str(r)] = [int(identity), digest(raw)]
+            continue
+        if routes and r in (1348, 1420):
+            # The marked pipeline owns these SCTs; never export ordinary PNGs.
+            rejected[str(r)] = ['marked', digest(raw)]
+            continue
+        if routes and r in (9, 10, 32, 33, 84, 90):
+            # Existing per-NPC parsers check these irregular text layouts.
+            # The ordinary builder verifies the complete profiles match.
+            headers[str(r)] = [int(bank), int(menu), digest(raw)]
             continue
         if not name or any(not line.split('\t')[0] or line.split('\t')[1:] != ['']*6 for line in body):
             raise ValueError(f'Unexpected physical NPC rows: {r}')
         if len(body) != int(count) + (int(menu) not in (1, 51)) and (r, int(menu), int(count), len(body)) != (901, 1, 5, 6):
             raise ValueError(f'Unexpected NPC text count: {r}')
         headers[str(r)] = [int(bank), int(menu), digest(raw)]
-    if set(rejected) != {'1147'} or rejected['1147'][0] != 1800:
+    rejected_ids = {k: v[0] for k, v in rejected.items()}
+    expected = {'1128': 'missing N1128.sct', '1348': 'marked', '1420': 'marked'} if routes else {'1147': 1800}
+    if rejected_ids != expected:
         raise ValueError('Review NPC identity differences')
     banks, images = {}, {}
     names = {f'mh{v:03d}' for v in actors.values()} | {f'np{v[0]:03d}' for v in headers.values()}
@@ -169,11 +190,12 @@ if __name__ == '__main__':
     parser.add_argument('--client-root', type=Path, default=DATA.parent)
     parser.add_argument('--root-image', type=Path, default=IMAGE)
     parser.add_argument('--print-records', action='store_true')
+    parser.add_argument('--routes', action='store_true', help='audit the six older areas on the return routes')
     args = parser.parse_args()
-    result = review(args.client_root, args.root_image)
+    result = review(args.client_root, args.root_image, routes=args.routes)
     if args.print_records:
         print(formatted(result))
-    elif result != registry():
+    elif result != registry(routes=args.routes):
         parser.error('Reviewed records differ from the pinned files')
     else:
         print(json.dumps({k: len(result[k]) for k in ('maps', 'monsters', 'npcs', 'rejected', 'ina', 'an')}))

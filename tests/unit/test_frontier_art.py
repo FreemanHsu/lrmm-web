@@ -37,6 +37,22 @@ class FrontierArtTests(unittest.TestCase):
             self.assertIn(f'data/script/N{key:04d}.sct', record['files'])
         self.assertEqual(set(data['an'])-set(data['ina']), {'mh264'})
 
+    def test_return_route_map_rows_namespaces_and_exclusions(self):
+        d = registry(routes=True)
+        self.assertEqual({k: (len(v['mobs']), len(v['npcs'])) for k, v in d['maps'].items()},
+                         {'003': (13, 7), '006': (9, 1), '023': (16, 2), '057': (7, 62),
+                          '059': (0, 36), '063': (0, 32)})
+        for key, row in [('003', [85, 16, 2328, 0, 4, 20]), ('023', [193, 54, 19900, 0, 6, 13]),
+                         ('006', [194, 70, 5251, 0, 1, 25]), ('006', [216, 64, 4671, 0, 3, 17]),
+                         ('006', [257, 68, 4963, 0, 2, 25])]:
+            self.assertIn(row, d['maps'][key]['mobs'])
+        mobs, npcs = actor_sources(d), npc_sources(d)
+        self.assertEqual((len(mobs), len(npcs)), (45, 137))
+        self.assertEqual((mobs[85][0], npcs[85]['sprite']), (28, 4))
+        self.assertEqual(set(d['rejected']), {'1128', '1348', '1420'})
+        self.assertFalse(set(npcs) & {1128, 1348, 1420})
+        self.assertEqual(d['static'], registry()['static'])
+
     def test_reject_fragmented_bad_bitmap_non_numeric_and_incomplete_rows(self):
         payload = b'\0\xfc' + b'\x011' * 10
         one = b'\x01\0\x16' + payload

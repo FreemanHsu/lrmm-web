@@ -148,6 +148,19 @@ BASE_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS+QUEST_ROUTE_ACTORS+QUEST2_ROUTE_ACTORS
 FRONTIER=registry()
 FRONTIER_VERIFIED=actor_sources(FRONTIER)
 FRONTIER_ACTORS=tuple(sorted(set(FRONTIER_VERIFIED)-set(BASE_ACTORS)))
+# Append older areas after the original frontier export so existing shared
+# banks retain their owner and URL.
+RETURN_ROUTES=registry(routes=True)
+RETURN_VERIFIED=actor_sources(RETURN_ROUTES)
+VERIFIED_ACTORS=(QUEST_ROUTE_VERIFIED | MAP023_VERIFIED | SYNTHESIS_PARTNER_VERIFIED | SYNTHESIS_RESULT_VERIFIED |
+                 FOREST_VERIFIED | MAP114_VERIFIED | PET_TARGET_VERIFIED | CURRENT_PET_VERIFIED |
+                 MAP014_VERIFIED | HUNTING_MAP_VERIFIED | FRONTIER_VERIFIED)
+if (RETURN_ROUTES['monster_sct']!=QUEST_MONSTER_SCT_SHA256 or
+    any(v!=VERIFIED_ACTORS[r] for r,v in RETURN_VERIFIED.items() if r in VERIFIED_ACTORS)):
+ raise ValueError('Conflicting original monster mappings')
+RETURN_ACTORS=tuple(sorted(set(RETURN_VERIFIED)-set(BASE_ACTORS)-set(FRONTIER_ACTORS)))
+FRONTIER_ACTORS+=RETURN_ACTORS
+VERIFIED_ACTORS.update(RETURN_VERIFIED)
 DEFAULT_ACTORS=BASE_ACTORS+FRONTIER_ACTORS
 
 
@@ -175,9 +188,8 @@ def positive_id(value):
 
 def load_actor(resource,meta):
  name=f"mh{meta['sprite']:03d}"
- verified=QUEST_ROUTE_VERIFIED | MAP023_VERIFIED | SYNTHESIS_PARTNER_VERIFIED | SYNTHESIS_RESULT_VERIFIED | FOREST_VERIFIED | MAP114_VERIFIED | PET_TARGET_VERIFIED | CURRENT_PET_VERIFIED | MAP014_VERIFIED | HUNTING_MAP_VERIFIED | FRONTIER_VERIFIED
- if resource in verified:
-  sprite,ina_sha,an_sha=verified[resource]
+ if resource in VERIFIED_ACTORS:
+  sprite,ina_sha,an_sha=VERIFIED_ACTORS[resource]
   if meta['sprite']!=sprite or sha256(ROOT/'script/monster.sct')!=QUEST_MONSTER_SCT_SHA256:
    raise ValueError(f'actor {resource}: changed quest Monster SCT mapping')
   for ext,expected in (('ina',ina_sha),('an',an_sha)):
@@ -303,7 +315,7 @@ def build(actors=None,output_dir=None):
          'scope':'Selected SCT mappings and INA actions 0..5; default INA timing, no claim of full combat-effect/attack-speed fidelity'}
  if any(r in FRONTIER_ACTORS for r in selected):
   report['frontier_art']={
-   'source':'tools/frontier-art.json (original static records, no live presence claim)',
+   'source':'tools/frontier-art.json and tools/return-route-art.json (original static records, no live presence claim)',
    'resources':[r for r in selected if r in FRONTIER_ACTORS],
    'attached_effects_exported':False,
   }
