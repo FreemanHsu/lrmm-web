@@ -153,7 +153,7 @@ class StarterEquipmentSession(unittest.IsolatedAsyncioTestCase):
             self.b.world['player']['level'] = 4
             with self.assertRaisesRegex(ValueError, '等级'):
                 await self.wear(item, slot)
-            self.b.world['player'].update(level=5, type=1)
+            self.b.world['player'].update(level=5, type=4)
             with self.assertRaisesRegex(ValueError, '类型'):
                 await self.wear(item, slot)
             self.b.world['player']['type'] = 0

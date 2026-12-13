@@ -11,12 +11,11 @@ import struct
 from client import ProtocolError
 from equipment import equipment_event
 from equipment_intent import EquipmentIntent
-from equipment_profiles import STARTER_ITEMS, profile as verified_profile
+from equipment_profiles import ITEMS, hero_mask as verified_mask, profile as verified_profile
 from pet_summon_session import SAFE_INTEGER, strict_equal
 from shop_sale_session import ShopSaleSession
 
 SEND_TIMEOUT = REPLY_TIMEOUT = 3
-ITEMS = (5910, 6162, 9004, 9003, *STARTER_ITEMS)
 PROFILE_FIELDS = {'idx', 'type', 'maxCnt', 'require_level', 'require_type',
                   'require_value', 'equip_type', 'equip_part0', 'equip_part1',
                   'equip_part2', 'block_part0', 'block_part1', 'duration',
@@ -114,7 +113,7 @@ class EquipmentSession(ShopSaleSession):
                 or not 0 <= profile['require_level'] <= 255
                 or not 0 <= profile['equip_type'] < 32
                 # Bounded ordinary profile only: no restrict5 replacement path.
-                or profile['restrict_type'] != 2
+                or profile['restrict_type'] not in (0, 2, 14)
                 or any(profile[k] != 0 for k in ('ech_type6', 'ech_typenum6', 'ech_x6'))
                 or type(profile['configuration_profile']) is not str
                 or not profile['configuration_profile'].strip()):
@@ -125,14 +124,14 @@ class EquipmentSession(ShopSaleSession):
         if (not allowed or len(set(allowed)) != len(allowed)
                 or any(not 0 <= slot <= 10 for slot in slots + blocks)):
             return None
-        if item in STARTER_ITEMS and not strict_equal(profile, verified_profile(item)):
+        if not strict_equal(profile, verified_profile(item)):
             return None
         return deepcopy(profile)
 
     def _equipment_mask(self):
         hero_type = self.world['player'].get('type') if self.world else None
         mask = self._equipment_hero_mask(hero_type) if type(hero_type) is int else None
-        return mask if type(mask) is int and 0 <= mask <= 0xffffffff else None
+        return mask if type(mask) is int and mask == verified_mask(hero_type) else None
 
     def equipment_capabilities_view(self):
         items = {}
@@ -221,10 +220,10 @@ class EquipmentSession(ShopSaleSession):
             level = player.get('level')
             first = next((slot for slot in allowed if str(slot) not in inventory['equipment']), None)
             blocks = [profile[f'block_part{i}'] for i in range(2) if profile[f'block_part{i}']]
-            # The two verified paired profiles have alternative slots. Ordinary
+            # The verified bracelet and ring profiles have alternative slots. Ordinary
             # EquipItem checks and sets the requested slot only. SendEquipOff
             # clears both block flags but removes only its own item.
-            if profile['idx'] in (5908, 5909):
+            if profile['equip_type'] in (24, 25):
                 blocks = [obj['equipment_slot']]
             if first != obj['equipment_slot'] or any(str(slot) in inventory['equipment'] for slot in blocks):
                 raise ValueError('装备位置已占用，请先脱下；不会自动交换')

@@ -11,6 +11,7 @@ import tempfile
 from build_avatar import RENDER_PROFILE, build_avatar
 from entry import map_entry
 from gameplay import inventory_entry
+from character_creation_draft import HEAD_OPTIONS
 
 PROJECT = Path(__file__).resolve().parents[1]
 OUT = PROJECT / 'web'
@@ -47,13 +48,17 @@ def build(client_root=None, output_dir=None):
                      'reviewed historical packet fixtures' if color in (65535, player['color']) else
                      'reviewed historical packet fixture equipment; fixed dye resource support; not live dye state')
                     for color in sorted({65535, player['color'], *FIXED_DYE_COLORS})]
-    # Conditional resource support only: the chosen creation head is known, but
-    # this build does not assert any live or initial Zone equipment snapshot.
-    combinations.extend((0, 0, 0, color,
-                         'conditional ordinary type0 empty equipment; chosen creation head8569; not live state'
-                         if color == 8569 else
-                         'conditional ordinary type0 empty equipment; fixed dye resource support; not live state')
-                        for color in sorted(FIXED_DYE_COLORS))
+    # One atlas per actual AN bank, hero and original creation color.
+    # avatar.js retains each equivalent item's identity when sharing the atlas.
+    for kind, colors in enumerate(HEAD_OPTIONS):
+        for color in sorted(colors):
+            for weapon in (0, 5911 + kind, (192, 202, 222, 212)[kind]):
+                basis = f'conditional ordinary type{kind} original head and gear bank; not live state'
+                if kind == 0 and weapon == 0:
+                    # Preserve the original seven packs byte for byte.
+                    source = 'chosen creation head8569' if color == 8569 else 'fixed dye resource support'
+                    basis = f'conditional ordinary type0 empty equipment; {source}; not live state'
+                combinations.append((kind, weapon, 0, color, basis))
     for character_type, weapon, armor, color, basis in combinations:
         with tempfile.TemporaryDirectory(dir=folder, prefix='.build-') as temporary:
             actor = build_avatar(CLIENT, temporary, character_type, weapon, armor, color)
@@ -99,4 +104,4 @@ if __name__ == '__main__':
     parser.add_argument('--output-dir', type=Path)
     args = parser.parse_args()
     print(json.dumps({'built_combinations': list(build(**vars(args))),
-                      'basis': 'reviewed historical fixtures and conditional type0 fixed dye resource support'}))
+                      'basis': 'reviewed historical fixtures and conditional ordinary hero and equipment banks'}))

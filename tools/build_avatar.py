@@ -1,4 +1,4 @@
-"""Compile the evidenced type-0 ordinary equipment layers, entirely offline.
+"""Compile ordinary equipment layers for the four original hero types, entirely offline.
 
 The pixel codec is shared with decode.py; the bounded AN container reader here
 uses the explicit client_root, never decode.ROOT/OUT. No network or cache writes.
@@ -101,10 +101,18 @@ def _equipment(catalog, item, kind):
     if item not in catalog:
         raise UnsupportedAppearance(f'{kind}: item {item!r} is absent from item.sct')
     entry = catalog[item]
-    # 0x418c56..0x418d02: 5905 is equipped in slot 3, but its SCT visual
-    # type 0 selects body bank zero, without disabling face or hair layers.
-    # Keep the item's identity. No other zero-image item is implied here.
-    if kind == 'armor' and item == 5905 and entry == {'item': 5905, 'item_type': 0, 'image_number': 0}:
+    # In 0x418bc4..0x418d02 the weapon bank uses column 6 alone,
+    # whereas ordinary visual type 0 armor selects body bank zero.
+    # Keep the actual item identity even when two appearances coincide.
+    if kind == 'armor' and item in (5905, 5916, 5927, 5938, 8353, 8364):
+        expected = {'item': item, 'item_type': 0, 'image_number': 0}
+        if entry != expected:
+            raise UnsupportedAppearance(f'armor: unexpected body bank for {item}')
+        return entry
+    if kind == 'weapon' and any(first <= item < first + 4 for first in (5911, 5922, 5933, 5944)):
+        expected = {'item': item, 'item_type': 0, 'image_number': 1}
+        if entry != expected:
+            raise UnsupportedAppearance(f'weapon: unexpected weapon bank for {item}')
         return entry
     limit = 28 if kind == 'weapon' else 19
     if entry['item_type'] != 1 or not 1 <= entry['image_number'] <= limit:
@@ -147,8 +155,8 @@ def build_avatar(client_root, output_dir, character_type, weapon_item, armor_ite
     `supported` means the ordinary resource combination is compiled; it does not
     claim complete live appearance fidelity (see limitations/unsupported fields).
     """
-    if type(character_type) is not int or character_type != 0:
-        raise UnsupportedAppearance(f'character_type={character_type!r}: only type 0 is verified')
+    if type(character_type) is not int or character_type not in range(4):
+        raise UnsupportedAppearance(f'character_type={character_type!r}: expected hero type 0..3')
     if type(color) is not int or not 0 <= color <= 65535:
         raise UnsupportedAppearance(f'color={color!r}: expected an integer in 0..65535 (not bool)')
     root, output = Path(client_root).expanduser(), Path(output_dir).expanduser()
@@ -156,6 +164,16 @@ def build_avatar(client_root, output_dir, character_type, weapon_item, armor_ite
     for kind, item in (('weapon', weapon_item), ('armor', armor_item)):
         if type(item) is not int or item < 0:
             raise UnsupportedAppearance(f'{kind}: expected an explicit nonnegative integer item (not bool/None)')
+    # Imported historical appearance records are type 0. For the additional
+    # types accept only ordinary slots and independently verified hero masks.
+    from equipment_profiles import hero_mask, profile
+    for slot, item in ((1, weapon_item), (3, armor_item)):
+        if not item or (character_type == 0 and (slot, item) in ((1, 9315), (3, 9001))):
+            continue
+        rule = profile(item)
+        if (not rule or rule['equip_part0'] != slot
+                or not hero_mask(character_type) & (1 << rule['equip_type'])):
+            raise UnsupportedAppearance(f'Unverified hero, slot and item: {character_type}/{slot}/{item}')
     catalog = _catalog(catalog_path) if weapon_item or armor_item else {}
     weapon = _equipment(catalog, weapon_item, 'weapon')
     armor = _equipment(catalog, armor_item, 'armor')
@@ -175,7 +193,7 @@ def build_avatar(client_root, output_dir, character_type, weapon_item, armor_ite
     sprite = root / 'data/sprite'
     ina = parse_ina(sprite / source)
     if ina['directions'] != 8 or [a['id'] for a in ina['actions']] != list(range(9)):
-        raise UnsupportedAppearance('Only the verified 9-action, 8-direction type-0 INA is supported')
+        raise UnsupportedAppearance('Expected a 9-action, 8-direction hero INA')
     assets = {name: read_an(sprite / name) for name in sorted({m['file'] for m in mapping.values()})}
     # Keep source images untouched; only hair layer 4 receives this map (T194/T196).
     tinted_hair = ({index: _tint_hair(frame['image'], color)

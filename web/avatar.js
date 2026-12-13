@@ -1,24 +1,42 @@
 /* Exact equipment cache selection. Missing art never uses the demo as real art. */
 (function(root){
 'use strict';
-// 5905 has its own equipment identity, but the original slot-3 selector
-// (0x418cdc) uses the same hb000 body as an empty slot. The offline compiler
-// verifies identical tiles and timing. Share only this exact, tinted atlas.
-for(const color of [8569,22176,23017]){
- const base=root.LRMM_AVATARS?.[`0:0:0:${color}`];
- const baseKey=`type0-hb000-unarmed-a0-w0-c${color}-hair-layer4-v2`;
- if(base?.supported===true&&base.key===baseKey&&base.atlas===`appearance/${baseKey}/atlas.png`&&
-    base.render_profile==='hair-layer4-v2'&&base.character_type===0&&base.color===color&&
-    base.color_rendering?.layer===4&&base.color_rendering.mode==='hair_tint'&&
-    base.equipment?.weapon?.item===0&&base.equipment?.armor?.item===0&&
-    !Object.hasOwn(root.LRMM_AVATARS,`0:0:5905:${color}`)){
-  root.LRMM_AVATARS={...root.LRMM_AVATARS,[`0:0:5905:${color}`]:{
-   ...base,key:`type0-hb000-unarmed-a5905-w0-c${color}-hair-layer4-v2`,
-   equipment:{weapon:base.equipment.weapon,armor:{item:5905,item_type:0,image_number:0}},
-   build_basis:'Ordinary slot-3 armor 5905 uses the original type0 body bank zero.'
-  }};
+// 0x418bc4..0x418d02. Six ordinary armor records select hb{type}00.
+// Only the listed weapons of the same hero share a weapon bank. Keep the
+// selected item IDs, exact head color and original direction/action timeline.
+const heroes=[
+ {colors:[8569,22176,23017],low:189,warrior:8346},
+ {colors:[10719,23938,32736],low:199,warrior:8347},
+ {colors:[5624,19848,19008],low:219,warrior:8349},
+ {colors:[605,21928,24288],low:209,warrior:8348}
+];
+function shareBanks(catalog){
+ const aliases={};
+ for(const [type,{colors,low,warrior}] of heroes.entries()){
+  const series=[5911,5922,5933,5944].map(i=>i+type);
+  const weapons=[...series,low,low+1,low+2,warrior,warrior+11];
+  for(const color of colors)for(const [bank,ids] of [[0,[0]],[1,weapons],[2,[low+3]]]){
+   const base=catalog[`${type}:${ids[0]}:0:${color}`];
+   const stem=bank?`hw${type}0${bank-1}`:'unarmed';
+   const name=(w,a)=>`type${type}-hb${type}00-${stem}-a${a}-w${w}-c${color}-hair-layer4-v2`;
+   if(base?.supported!==true||base.key!==name(ids[0],0)||base.atlas!==`appearance/${base.key}/atlas.png`||
+      base.render_profile!=='hair-layer4-v2'||base.character_type!==type||base.color!==color||
+      base.color_rendering?.layer!==4||base.color_rendering.mode!=='hair_tint'||
+      base.equipment?.weapon?.item!==ids[0]||base.equipment?.armor?.item!==0||
+      bank&&(base.equipment.weapon.image_number!==bank||base.equipment.weapon.item_type!==bank-1))continue;
+   for(const w of ids)for(const a of [0,5905,5916,5927,5938,8353,8364]){
+    const id=`${type}:${w}:${a}:${color}`;
+    if(Object.hasOwn(catalog,id))continue;
+    aliases[id]={...base,key:name(w,a),equipment:{
+     weapon:w?{item:w,item_type:series.includes(w)?0:1,image_number:bank}:base.equipment.weapon,
+     armor:a?{item:a,item_type:0,image_number:0}:base.equipment.armor
+    },build_basis:'Verified ordinary equipment sharing the same original body and weapon banks.'};
+   }
+  }
  }
+ return {...catalog,...aliases};
 }
+if(root.LRMM_AVATARS)root.LRMM_AVATARS=shareBanks(root.LRMM_AVATARS);
 class AvatarRenderer {
  constructor(catalog){this.catalog=catalog||{};this.current=null;this.image=null;this.reason='外观尚未同步';this.cache=new Map();this.selectionRevision=0;this.selectionKey=null}
  clear(){this.selectionRevision++;this.selectionKey=null;this.current=null;this.image=null;this.reason='外观尚未同步'}
@@ -27,13 +45,17 @@ class AvatarRenderer {
   const plain=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
   const equipment=world.inventory?.equipment;
   if(!plain(equipment)||!plain(world.player)){this.reason='外观尚未同步';return}
+  const {type,color}=world.player;
+  if(!Number.isInteger(type)||type<0||type>3||!Number.isInteger(color)||color<0||color>65535){
+   this.reason='角色类型或发色无效，等待服务器同步';return;
+  }
   const item=slot=>Object.hasOwn(equipment,slot)?(Number.isInteger(equipment[slot]?.item)&&equipment[slot].item>0?equipment[slot].item:null):0;
   const weapon=item(1),armor=item(3);
   if(weapon===null||armor===null){this.reason='装备记录无效，等待服务器同步';return}
   // 0x68 atomically supplies equipment and completes the pet-entry barrier.
   // An absent slot is only empty after that authoritative full snapshot.
   if((weapon===0||armor===0)&&(world.pets_snapshot_complete!==true||!plain(world.inventory.pocket))){this.reason='等待完整装备快照后显示未装备造型';return}
-  const key=`${world.player.type}:${weapon}:${armor}:${world.player.color}`;
+  const key=`${type}:${weapon}:${armor}:${color}`;
   const revision=this.selectionRevision;this.selectionKey=key;
   const selected=()=>this.selectionRevision===revision&&this.selectionKey===key&&valid();
   const pack=this.catalog[key];

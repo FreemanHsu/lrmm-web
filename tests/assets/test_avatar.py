@@ -1,4 +1,4 @@
-"""Offline checks for the bounded type-0 equipment compiler; no live service."""
+"""Offline checks for the bounded ordinary equipment compiler; no live service."""
 import _paths
 import hashlib
 import json
@@ -27,22 +27,30 @@ class AvatarRejectionTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
 
-    def test_other_character_types_are_rejected_before_source_access(self):
-        for value in (1, 2, 3, -1, True, '0'):
-            with self.subTest(value=value), self.assertRaisesRegex(UnsupportedAppearance, 'only type 0'):
+    def test_unknown_character_types_are_rejected_before_source_access(self):
+        for value in (4, 255, -1, True, '0'):
+            with self.subTest(value=value), self.assertRaisesRegex(UnsupportedAppearance, 'expected hero type 0..3'):
                 build_avatar(self.root, self.root / 'out', value, 9315, 9001)
+        self.assertFalse((self.root / 'out').exists())
+
+    def test_cross_type_and_unverified_equipment_rejected_before_source_access(self):
+        for kind, weapon, armor in ((0, 5925, 0), (3, 5911, 0), (1, 9315, 9001),
+                                    (2, 219, 5917), (3, 5925, 9001)):
+            with self.subTest(kind=kind, weapon=weapon, armor=armor), self.assertRaisesRegex(
+                    UnsupportedAppearance, 'Unverified hero'):
+                build_avatar(self.root, self.root / 'out', kind, weapon, armor)
         self.assertFalse((self.root / 'out').exists())
 
     def test_missing_items_and_transformations_do_not_fall_back(self):
         script = self.root / 'data/script'
         script.mkdir(parents=True)
         # Only columns 0/5/6 matter for the proven mapping; unknown items fail.
-        rows = '1\tx\t0\t0\t0\t1\t25\n2\tx\t0\t0\t0\t2\t18\n'
+        rows = '9315\tx\t0\t0\t0\t1\t25\n9001\tx\t0\t0\t0\t2\t18\n'
         (script / 'item.sct').write_bytes(crypt(rows.encode(), 123, TABLE[500]))
         with self.assertRaisesRegex(UnsupportedAppearance, 'absent'):
-            build_avatar(self.root, self.root / 'out', 0, 99, 2)
+            build_avatar(self.root, self.root / 'out', 0, 5911, 9001)
         with self.assertRaisesRegex(UnsupportedAppearance, 'unsupported item_type'):
-            build_avatar(self.root, self.root / 'out', 0, 1, 2)
+            build_avatar(self.root, self.root / 'out', 0, 9315, 9001)
         self.assertFalse((self.root / 'out').exists())
 
     def test_an_corruption_and_unknown_pixel_encoding_fail_explicitly(self):
@@ -85,6 +93,46 @@ class StarterArmorTests(unittest.TestCase):
                 for name in ('atlas.png', 'contact-sheet.png'):
                     self.assertEqual(hashlib.sha256((Path(temp) / name).read_bytes()).hexdigest(),
                                      files[base + name]['sha256'])
+
+
+class WorldGearTests(unittest.TestCase):
+    def test_original_render_banks_for_every_ordinary_weapon_and_body(self):
+        from equipment_profiles import ITEMS, hero_mask, profile
+        from build_avatar import _catalog
+        source = CLIENT_ROOT / 'data/script/item.sct'
+        if not source.is_file():
+            self.skipTest('Original client resources unavailable')
+        catalog = _catalog(source)
+        for kind, low, warrior in ((0, 189, 8346), (1, 199, 8347), (2, 219, 8349), (3, 209, 8348)):
+            weapons = {i for i in ITEMS if profile(i)['equip_part0'] == 1 and
+                       hero_mask(kind) & (1 << profile(i)['equip_type'])}
+            series = {base + kind for base in (5911, 5922, 5933, 5944)}
+            self.assertEqual(weapons, series | {low, low + 1, low + 2, low + 3, warrior, warrior + 11})
+            for item in weapons:
+                self.assertEqual(_equipment(catalog, item, 'weapon'),
+                                 dict(item=item, item_type=0 if item in series else 1,
+                                      image_number=2 if item == low + 3 else 1))
+        armor = {i for i in ITEMS if profile(i)['equip_part0'] == 3}
+        self.assertEqual(armor, {5905, 5916, 5927, 5938, 8353, 8364})
+        for item in armor:
+            self.assertEqual(_equipment(catalog, item, 'armor'), dict(item=item, item_type=0, image_number=0))
+
+    def test_type3_silver_weapon_and_lotus_armor_equal_the_selected_banks(self):
+        if not (CLIENT_ROOT / 'data/sprite/hg300.ina').is_file():
+            self.skipTest('Original type3 client resources unavailable')
+        OUTPUT.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=OUTPUT) as tmp:
+            a, b = Path(tmp) / 'a', Path(tmp) / 'b'
+            base = build_avatar(CLIENT_ROOT, a, 3, 5914, 0, 605)
+            worn = build_avatar(CLIENT_ROOT, b, 3, 5925, 5927, 605)
+            self.assertNotEqual(base['key'], worn['key'])
+            self.assertEqual(worn['layer_mapping']['1']['file'], 'hb300.an')
+            self.assertEqual(worn['layer_mapping']['0']['file'], 'hw300.an')
+            self.assertEqual(worn['layer_mapping']['4']['file'], 'hh300.an')
+            self.assertEqual(len(worn['clips']), 72)
+            self.assertEqual(sum(len(c['steps']) for c in worn['clips']), 1368)
+            self.assertEqual(base['clips'], worn['clips'])
+            self.assertEqual((a / 'atlas.png').read_bytes(), (b / 'atlas.png').read_bytes())
 
 
 class AvatarSourceTests(unittest.TestCase):

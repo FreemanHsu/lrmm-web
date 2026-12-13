@@ -25,8 +25,9 @@ class DyeOutputTests(unittest.TestCase):
                 self.assertEqual(client, root / 'client')
                 self.assertTrue(Path(output).is_relative_to(root / 'explicit/appearance'))
                 value = actor(color)
+                value['character_type'] = kind
                 value['equipment'] = {'weapon': {'item': weapon}, 'armor': {'item': armor}}
-                value['key'] = f'type0-a{armor}-w{weapon}' + (f'-c{color}-hair-layer4-v2' if color != 65535 else '')
+                value['key'] = f'type{kind}-a{armor}-w{weapon}' + (f'-c{color}-hair-layer4-v2' if color != 65535 else '')
                 value['atlas'] = f'appearance/{value["key"]}/atlas.png'
                 return value
             with patch.object(supported, 'PROJECT', root), patch.object(supported, 'OUT', root / 'forbidden'), \
@@ -35,9 +36,10 @@ class DyeOutputTests(unittest.TestCase):
                  patch.object(supported, 'build_avatar', side_effect=render):
                 catalog = supported.build(root / 'client', str(root / 'explicit'))
             expected = {(0, 9315, 9001, c) for c in (65535, 8569, 23017, 22176)} | {
-                (0, 0, 0, c) for c in (8569, 23017, 22176)}
+                (kind, weapon, 0, color) for kind, colors in enumerate(supported.HEAD_OPTIONS)
+                for color in colors for weapon in (0, 5911 + kind, (192, 202, 222, 212)[kind])}
             self.assertEqual(set(calls), expected)
-            self.assertEqual(len(calls), 7)
+            self.assertEqual(len(calls), 40)
             self.assertEqual(set(catalog), {':'.join(map(str, row)) for row in expected})
             self.assertFalse((root / 'forbidden').exists())
             self.assertTrue((root / 'explicit/avatar-assets.js').is_file())

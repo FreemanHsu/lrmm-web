@@ -97,8 +97,9 @@ class CatalogProfileTests(unittest.TestCase):
         def build(client, output, kind, weapon, armor, color):
             calls.append((kind, weapon, armor, color))
             value = actor(color)
+            value['character_type'] = kind
             value['equipment'] = {'weapon': {'item': weapon}, 'armor': {'item': armor}}
-            value['key'] = f'type0-a{armor}-w{weapon}' + (f'-c{color}-{RENDER_PROFILE}' if color != 65535 else '')
+            value['key'] = f'type{kind}-a{armor}-w{weapon}' + (f'-c{color}-{RENDER_PROFILE}' if color != 65535 else '')
             return value
         with patch.object(supported, 'PROJECT', self.root), patch.object(supported, 'OUT', self.root / 'out'), \
              patch.object(supported, 'map_entry', return_value={'player': {'type': 0, 'color': 8569}}), \
@@ -106,12 +107,13 @@ class CatalogProfileTests(unittest.TestCase):
              patch.object(supported, 'build_avatar', side_effect=build):
             catalog = supported.build(client_root=self.root / 'not-read-client')
         expected = {(0, 9315, 9001, color) for color in (65535, 8569, 23017, 22176)} | {
-            (0, 0, 0, color) for color in (8569, 23017, 22176)}
+            (kind, weapon, 0, color) for kind, colors in enumerate(supported.HEAD_OPTIONS)
+            for color in colors for weapon in (0, 5911 + kind, (192, 202, 222, 212)[kind])}
         self.assertEqual(set(calls), expected)
         self.assertEqual(len(calls), len(expected))
         self.assertEqual(set(catalog), {':'.join(map(str, key)) for key in expected})
         self.assertIn('not live state', catalog['0:0:0:8569']['build_basis'])
-        self.assertEqual(len(catalog), 7)
+        self.assertEqual(len(catalog), 40)
         self.assertTrue((self.root / 'out/avatar-assets.js').is_file())
 
 

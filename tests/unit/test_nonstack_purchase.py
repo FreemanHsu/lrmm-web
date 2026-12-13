@@ -128,7 +128,9 @@ class NonstackPurchase(unittest.TestCase):
         self.assertEqual(approved['configuration']['equip_type'], 4)
         self.assertEqual(approved['configuration']['require_level'], 12)
         self.assertEqual(equipment_profiles.hero_mask(0) & (1 << 4), 0)
-        self.assertIsNone(equipment_profiles.profile(201))
+        # Wear permission is separately sourced from s_hero and s_item.
+        self.assertEqual(equipment_profiles.profile(201)['equip_type'], 4)
+        self.assertTrue(equipment_profiles.hero_mask(1) & (1 << 4))
         use = intent(pocket=before, profile=approved)
         before['2']['option_level'] = 0
         approved['configuration']['equip_type'] = 0

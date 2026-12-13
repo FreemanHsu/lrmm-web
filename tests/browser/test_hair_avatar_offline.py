@@ -24,7 +24,8 @@ CASES = ('0:9315:9001:8569', '0:9315:9001:65535', '0:0:0:8569')
 SENTINEL_ATLAS_SHA256 = '14838db062b07d5d976ca5959b66173e7081a4fb83cb53c40dbf5f66801b9cc2'
 MAX_REQUESTS = 512
 MAX_FILES = 1024
-MAX_STATIC_BYTES = 512 * 1024 * 1024
+# Local tree includes 22 route maps and 40 on-demand appearances.
+MAX_STATIC_BYTES = 800 * 1024 * 1024
 MAX_REPORT_BYTES = 2 * 1024 * 1024
 MAX_SCREENSHOT_BYTES = 16 * 1024 * 1024
 MAX_SECONDS = 180
@@ -220,7 +221,9 @@ def main(argv=None):
             do_HEAD = do_PUT = do_DELETE = do_OPTIONS = do_PATCH = do_POST
 
         stage = 'static_server'
-        server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler, directory=str(web)))
+        class StaticServer(http.server.ThreadingHTTPServer):
+            request_queue_size = 128
+        server = StaticServer(('127.0.0.1', 0), functools.partial(Handler, directory=str(web)))
         assert server.server_port != 18800
         origin = f'http://127.0.0.1:{server.server_port}'
         report['static_origin'] = origin
