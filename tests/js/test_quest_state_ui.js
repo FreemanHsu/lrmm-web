@@ -54,6 +54,13 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
  const f={player:{type:2,level:30},quests:{126:1},inventory:{pocket:{0:{item:4437,count:3}}}};
  assert.match(caption('126',1,f),/赫斯[\s\S]*泡泡龙的角 3 \/ 10.*来源待核/);
  assert.doesNotMatch(caption('126',1,w),/交出/);
+ const complete={...f,quests:{126:2},inventory:{pocket:{12:{item:4438,count:1}}}};
+ assert.match(caption('126',2,complete),/已满足 30 级要求[\s\S]*找赫斯接第二阶段/);
+ assert.doesNotMatch(caption('126',2,{...complete,player:{type:2,level:29}}),/找赫斯接/);
+ assert.doesNotMatch(caption('126',2,{...complete,inventory:{pocket:{1:{item:4438,count:1},2:{item:4438,count:1}}}}),/找赫斯接/);
+ assert.doesNotMatch(caption('126',2,{...complete,inventory:f.inventory}),/找赫斯接/);
+ assert.match(caption('126',2,{...complete,quests:{126:2,127:1}}),/查看第二阶段日志/);
+ assert.match(caption('127',1,f),/南、东、中、北/);
  assert.match(caption('127',1,f),/变异大眼的皮 0 \/ 5[\s\S]*博士鹰王/);
  assert.match(caption('120',1,w),/网页指引[\s\S]*已接取[\s\S]*当前 9 级，还需升到 10 级/);
  w.player.level=10;
