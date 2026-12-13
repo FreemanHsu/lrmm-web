@@ -7,19 +7,20 @@ class ShopUI {
   this.reset();
   this.$('shop-list').onchange=e=>{const n=this.world?.entities[e.target.value];this.selected=n?{key:n.key,resource:n.resource}:null;this.paint()};
   this.$('shop-buy-quantity').oninput=e=>this.changeQuantity(e.target.value);
-  this.$('shop-buy-confirm').onclick=()=>this.confirmBuy();this.$('shop-buy-cancel').onclick=()=>this.cancelBuy();
+  this.$('shop-buy-cancel').onclick=()=>this.cancelBuy();
   this.$('shop-open').onclick=()=>this.open();this.$('shop-close').onclick=()=>this.close();this.paint();
  }
  reset(){
   this.world=null;this.flow={};this.capabilities={};this.wearProfiles={};this.filteredCatalog=null;this.selected=null;this.intent=null;this.openFlight=null;this.closeFlight=null;
   this.choice=null;this.purchase=null;this.buyFlight=null;this.buyRequest=null;this.buyUncertain=false;this.purchaseNote='';this.buyVersion=0;
-  this.localPurchaseRequest=null;
+  this.snapshot=null;this.localPurchaseRequest=null;this.cart=new Map();
   this.hidden=new Set();this.invalid=new Set();this.receipts=new Map();this.uncertain=false;
  }
  status(text){this.$('shop-status').textContent=text}
  clear(){const previous=this.purchase,uncertain=this.buyFlight||this.buyUncertain;this.generation++;this.stateVersion++;this.reset();if(previous)this.purchase={...previous,status:previous.status==='pending'?'unconfirmed':previous.status,prior_session:true};if(uncertain&&!previous)this.purchaseNote='购买结果未明，等待权威状态恢复；不会自动重发购买。';this.status('连接变化，商店目录已失效。');this.paint()}
  sync(state){
   this.generation++;this.stateVersion++;this.reset();this.world=state.world;this.wearProfiles=state.equipment_capabilities?.items||{};
+  this.snapshot={epoch:this.v.live.epoch,stream:this.v.live.generation,entry:this.v.live.entryGeneration,owner:this.world?.player?.entity_id};
   this.flow=state.shop_session||{};this.capabilities=state.shop_capabilities||{};this.purchase=this.validOperation(state.world?.shop_operation)?{...state.world.shop_operation}:null;
   this.status(this.flow.uncertain?'目录结果未明，请等待权威状态恢复；不会自动重发。':this.flow.pending?.closed?'目录已关闭，等待旧回复结束。':this.flow.pending?'正在等待服务器目录。':this.flow.catalog?'已同步商品目录。':'靠近商店后选择并打开商品目录。');this.paint();
  }
@@ -80,9 +81,14 @@ class ShopUI {
    if(operation.epoch!==this.v.live.epoch&&!operation.prior_session)return;
    // An older operation cannot unlock a newer local request or upgrade a terminal record.
    if((this.buyFlight||this.buyUncertain)&&this.buyRequest!==operation.request_id)return;
-   if(this.purchase?.status==='pending'&&!this.purchase.prior_session&&this.purchase.request_id!==operation.request_id)return;
+   if(this.purchase&&!this.purchase.prior_session&&this.purchase.status!=='confirmed'&&this.purchase.request_id!==operation.request_id)return;
    if(this.purchase?.request_id===operation.request_id&&this.purchase.status!=='pending')return;
    const terminal=operation.status!=='pending',owned=this.buyRequest===operation.request_id;
+   if(owned){
+    const local=this.localPurchaseRequest;
+    if(!this.matchesPurchase(local,operation))return;
+    if(operation.status==='confirmed'&&local.line&&this.cart.get(local.slot)===local.line)this.cart.delete(local.slot);
+   }
    this.purchase={...operation};if(terminal){this.buyVersion++;this.buyFlight=null}this.buyUncertain=false;if(!terminal||owned)this.choice=null;this.purchaseNote='';
   }
   if(e.type==='shop_session'){
@@ -103,6 +109,16 @@ class ShopUI {
   if(!op||typeof op.request_id!=='string'||!['pending','confirmed','conflict','unconfirmed'].includes(op.status))return false;
   if(op.kind==='shop_buy_one')return op.item===806&&op.quantity===1&&op.total_price===100;
   return op.kind==='shop_purchase'&&this.integer(op.item)&&op.item>0&&this.integer(op.quantity,65535)&&op.quantity>0&&this.integer(op.unit_price)&&(op.unit_price>0||[311,319].includes(op.item))&&this.integer(op.total_price)&&op.total_price===op.quantity*op.unit_price&&typeof op.profile_id==='string'&&!!op.profile_id;
+ }
+ matchesPurchase(local,op){
+  // The receipt's slot is the inventory destination. Only catalog_slot identifies the offer.
+  return !!local&&this.snapshotCurrent()&&!op.prior_session&&local.epoch===op.epoch&&local.world===this.world&&
+   op.item===local.item&&op.quantity===local.quantity&&op.total_price===local.unit*local.quantity&&
+   (local.profile.legacy||op.kind==='shop_purchase'&&op.unit_price===local.unit&&op.profile_id===local.profile.profile_id)&&
+   (op.catalog_slot===undefined||op.catalog_slot===local.slot)&&
+   (op.catalog_revision===undefined||op.catalog_revision===local.revision)&&
+   (op.npc_key===undefined||op.npc_key===local.npcKey)&&
+   (op.npc_resource===undefined||op.npc_resource===local.serviceResource);
  }
  purchaseLocked(){return !!(this.buyFlight||this.buyUncertain||(this.purchase&&!this.purchase.prior_session&&['pending','conflict','unconfirmed'].includes(this.purchase.status)))}
  purchaseProfile(d,item){
@@ -128,12 +144,25 @@ class ShopUI {
   return '';
  }
  buyCapability(d,item){return !this.buyReason(d,item)}
- catalogVisible(d){const active=this.active();return !!this.v.live.ready&&!!d&&active?.request_id===d.request_id&&!this.hidden.has(d.request_id)&&!this.invalid.has(d.request_id)&&!this.flow.pending?.closed&&this.matches(d)}
+ snapshotCurrent(){
+  const s=this.snapshot,live=this.v.live;
+  return !!s&&s.epoch===live.epoch&&s.stream===live.generation&&s.entry===live.entryGeneration&&s.owner===this.world?.player?.entity_id;
+ }
+ catalogVisible(d){
+  return !!this.v.live.ready&&!!d&&this.snapshotCurrent()&&this.active()?.request_id===d.request_id&&
+   !this.hidden.has(d.request_id)&&!this.invalid.has(d.request_id)&&!this.flow.pending?.closed&&this.matches(d);
+ }
  rowKey(item){return JSON.stringify([item?.slot,item?.kind,item?.resource,item?.base_price])}
  bindChoice(d,item){const profile=this.purchaseProfile(d,item);return {...this.context(),world:this.world,npc:this.world.entities[`5:${d.npc}`],catalog:d,map:this.world.map,serviceResource:d.resource,npcKey:`5:${d.npc}`,request_id:d.request_id,revision:d.revision,slot:item.slot,row:this.rowKey(item),profile,profileKey:JSON.stringify(profile),tax:d.tax_ratio,item:item.resource,unit:item.base_price,quantity:1,quantityText:'1'}}
- choiceValid(choice){
-  const d=this.flow.catalog,item=d?.items.find(row=>row.slot===choice?.slot);
-  return !!choice&&(this.filteredCatalog!==d||this.suitable(choice.profile))&&this.current(choice)&&choice.world===this.world&&choice.map===this.world.map&&choice.serviceResource===d?.resource&&choice.npcKey===`5:${d?.npc}`&&choice.catalog===d&&choice.request_id===d?.request_id&&choice.revision===d?.revision&&choice.npc===this.world?.entities[`5:${d?.npc}`]&&choice.row===this.rowKey(item)&&choice.tax===d.tax_ratio&&choice.profileKey===JSON.stringify(this.purchaseProfile(d,item))&&this.catalogVisible(d)&&this.buyCapability(d,item);
+ choiceValid(choice,ignoreFilter=false){
+  const d=this.flow.catalog;
+  if(!choice||!d||!this.unchanged(choice)||choice.catalog!==d||!this.catalogVisible(d))return false;
+  const rows=d.items.filter(row=>row.slot===choice.slot),item=rows[0];
+  return rows.length===1&&(ignoreFilter||this.filteredCatalog!==d||this.suitable(choice.profile))&&
+   choice.world===this.world&&choice.map===this.world.map&&choice.serviceResource===d.resource&&
+   choice.npcKey===`5:${d.npc}`&&choice.request_id===d.request_id&&choice.revision===d.revision&&
+   choice.npc===this.world.entities[choice.npcKey]&&choice.row===this.rowKey(item)&&choice.tax===d.tax_ratio&&
+   choice.profileKey===JSON.stringify(this.purchaseProfile(d,item))&&this.buyCapability(d,item);
  }
  affordableMax(choice){const gold=this.world?.player?.gold;return choice&&this.integer(gold)?(choice.unit===0?([311,319].includes(choice.profile.item)?choice.profile.max_count:0):Math.min(choice.profile.max_count,Math.floor(gold/choice.unit),Math.floor(4294967295/choice.unit))):0}
  pocketReason(){
@@ -150,18 +179,86 @@ class ShopUI {
  }
  chooseBuy(choice){
   this.paint();if(this.locked()||!this.choiceValid(choice)||this.quantityReason(choice))return;
-  this.choice=choice;this.purchaseNote='';this.paint();
+  this.choice={...(this.cart.get(choice.slot)||choice)};this.purchaseNote='';this.paint();
  }
  changeQuantity(value){
   if(!this.choiceValid(this.choice)||this.locked())return;
   this.choice.quantityText=String(value);this.choice.quantity=/^[0-9]+$/.test(this.choice.quantityText)?Number(this.choice.quantityText):NaN;this.paintPurchase();
  }
  cancelBuy(){if(!this.choice||this.purchaseLocked())return;this.choice=null;this.purchaseNote='已取消选择，未发送购买请求。';this.paint()}
- async confirmBuy(){
+ // A list is a set of local drafts for one quote. Editing a preview never edits
+ // the saved line, and selecting any line still requires the normal confirmation.
+ mountCart(){
+  const make=tag=>document.createElement(tag),add=make('button'),box=make('details'),summary=make('summary');
+  const rows=make('div'),note=make('small'),clear=make('button');
+  add.type=clear.type='button';add.id='shop-cart-add';box.id='shop-cart';rows.id='shop-cart-rows';
+  clear.textContent='清空清单';clear.id='shop-cart-clear';box.open=true;
+  if(rows.style)Object.assign(rows.style,{maxHeight:'15vh',overflow:'auto',overscrollBehavior:'contain'});
+  box.replaceChildren(summary,rows,note,clear);
+  this.$('shop-buy-cancel').after?.(add);this.$('shop-meta').before?.(box);
+  this.cartView={box,summary,rows,note,add,clear};
+ }
+ paintCart(choice,quantity){
+  if(!this.cartView){
+   if(!choice)return;
+   this.mountCart();
+  }
+  const {box,summary,rows,note,add,clear}=this.cartView,locked=this.locked();
+  for(const [slot,line] of this.cart)if(!this.choiceValid(line,true))this.cart.delete(slot);
+  add.textContent=this.cart.has(choice?.slot)?'更新清单':'加入清单';
+  add.disabled=this.$('shop-buy-confirm').disabled;
+  add.onclick=()=>{
+   this.paint();
+   if(this.choice!==choice||!this.choiceValid(choice)||this.locked()||choice.quantity!==quantity||this.quantityReason(choice))return;
+   this.cart.set(choice.slot,{...choice});this.choice=null;box.open=true;this.paint();
+  };
+  const lines=[...this.cart.values()];
+  box.hidden=!lines.length;
+  if(box.hidden){
+   if(this.cartView.lines){rows.replaceChildren();this.cartView.lines=null;clear.onclick=null;summary.textContent=note.textContent=''}
+   return;
+  }
+  const total=lines.reduce((sum,line)=>sum+line.quantity*line.unit,0),gold=this.world.player?.gold;
+  summary.textContent=`购物清单 · ${lines.length} 行 · 合计 ${total} GP · 余额 ${this.integer(gold)?gold+' GP':'待同步'}`;
+  const pocket=this.pocketReason(),space=pocket?0:80-Object.keys(this.world.inventory.pocket).length;
+  note.textContent='逐行预览并确认。'+(this.integer(gold)&&total>gold?'整单余额不足。':'')+
+   (pocket||(lines.length>space?`仅余 ${space} 个空格，少于清单行数。`:''));
+  // World updates can arrive between pointer down and click or during keyboard navigation.
+  const previous=this.cartView.lines,available=lines.map(line=>this.filteredCatalog!==line.catalog||this.suitable(line.profile));
+  if(previous?.length===lines.length&&clear.disabled===locked&&
+     lines.every((line,i)=>previous[i]===line&&this.cartView.available[i]===available[i]))return;
+  this.cartView.lines=lines;this.cartView.available=available;
+  clear.disabled=locked;
+  clear.onclick=()=>{
+   if(this.locked()||lines.length!==this.cart.size||lines.some(line=>this.cart.get(line.slot)!==line))return;
+   this.cart.clear();this.choice=null;this.paint();
+  };
+  rows.replaceChildren(...lines.map((line,i)=>{
+   const row=document.createElement('div'),preview=document.createElement('button'),remove=document.createElement('button');
+   row.className='controls';preview.type=remove.type='button';remove.disabled=locked;preview.disabled=locked||!available[i];
+   preview.textContent=`${available[i]?'预览':'显示全部后预览'} · 货位 ${line.slot+1} · ${this.itemName(line.item)} × ${line.quantity} · ${line.quantity*line.unit} GP`;
+   remove.textContent='移除';remove.title=`移除货位 ${line.slot+1}`;
+   preview.onclick=()=>{
+    this.paint();
+    if(this.locked()||this.cart.get(line.slot)!==line||!this.choiceValid(line))return;
+    this.choice={...line};this.purchaseNote='';this.paint();
+    this.$('shop-confirmation').scrollIntoView?.({block:'nearest'});
+   };
+   remove.onclick=()=>{
+    if(this.locked()||this.cart.get(line.slot)!==line)return;
+    if(this.choice?.slot===line.slot)this.choice=null;
+    this.cart.delete(line.slot);this.paint();
+   };
+   row.replaceChildren(preview,remove);return row;
+  }));
+ }
+ async confirmBuy(preview=this.choice,quantity=preview?.quantity){
   this.paint();const choice=this.choice;
-  if(!this.choiceValid(choice)||this.locked()||this.quantityReason(choice))return;
+  if(choice!==preview||!this.choiceValid(choice)||quantity!==choice.quantity||this.locked()||this.quantityReason(choice))return;
   const c=this.context(),version=this.buyVersion,request_id=crypto.randomUUID(),token={request_id},d=this.flow.catalog;
-  this.localPurchaseRequest={request_id,epoch:c.epoch,world:this.world};
+  if(this.cart.has(choice.slot))this.cart.set(choice.slot,{...choice});
+  const line=this.cart.get(choice.slot);
+  this.localPurchaseRequest={...choice,request_id,line};
   this.buyFlight=token;this.buyRequest=request_id;this.buyUncertain=true;this.purchaseNote='已发送购买请求，等待服务器背包与金币双证确认；发送后不能撤销。';this.paint();
   // Catalog close/replacement invalidates selection, not the result of an already sent purchase.
   const current=()=>this.current(c)&&this.world===choice.world&&this.buyRequest===request_id&&this.buyFlight===token&&this.buyVersion===version;
@@ -179,7 +276,7 @@ class ShopUI {
    else {this.choice=null;this.buyUncertain=true;this.purchaseNote='购买请求已提交，等待服务器背包与金币双证确认。'}
   }catch(error){
    if(!current())return;
-   if(error.serverRejected){this.buyUncertain=false;this.purchaseNote=error.message;if(this.choiceValid(choice))this.choice=choice;else this.choice=null}
+   if(error.serverRejected){this.buyUncertain=false;this.purchaseNote=error.message;this.choice=this.choiceValid(choice)?{...choice}:null}
    else await unknown();
   }finally{if(this.current(c)&&this.buyFlight===token){this.buyFlight=null;this.paint()}}
  }
@@ -187,17 +284,22 @@ class ShopUI {
   if(this.choice&&!this.choiceValid(this.choice))this.choice=null;
   const $=this.$,choice=this.choice,op=this.purchase;
   const messages={pending:'购买待确认：等待服务器背包与金币双证。',confirmed:'服务器已确认购买，背包与金币已同步。',conflict:'购买结果冲突；等待权威状态恢复，不会自动重发。',unconfirmed:'购买未完整确认；等待权威状态恢复，不会自动重发。'};
-  const detail=op?`${this.itemName(op.item)} · 数量${op.quantity} · 单价${op.kind==='shop_buy_one'?op.total_price:op.unit_price} GP · 总价${op.total_price} GP。`:'';
+  const slot=this.integer(op?.catalog_slot,99)?`货位 ${op.catalog_slot+1} · `:'';
+  const detail=op?`${slot}${this.itemName(op.item)} · 数量${op.quantity} · 单价${op.kind==='shop_buy_one'?op.total_price:op.unit_price} GP · 总价${op.total_price} GP。`:'';
   const local=this.localPurchaseRequest,own=op&&!op.prior_session&&local&&local.request_id===op.request_id&&local.epoch===op.epoch&&local.epoch===this.v.live.epoch&&local.world===this.world;
   $('shop-purchase-status').textContent=this.purchaseNote||(op?(own?'':op.prior_session?'上次购买记录：':'恢复的购买记录：')+messages[op.status]+detail+(own?'':'此记录不代表本页新的购买成功；不会自动重发。'):'');
   $('shop-confirmation').hidden=!choice||this.purchaseLocked();
   const reason=choice?this.quantityReason(choice):'',total=choice&&this.integer(choice.quantity,65535)&&choice.quantity>0?choice.quantity*choice.unit:null;
   const wear=choice&&this.wearHint(choice.profile);
-  $('shop-confirmation-detail').textContent=choice?`${this.itemName(choice.item)} · 数量${Number.isInteger(choice.quantity)?choice.quantity:'待填写'} · 单价${choice.unit} GP · 费用${total===null?'待填写':total} GP · 买入不使用。${wear||''}`:'';
+  $('shop-confirmation-detail').textContent=choice?`货位 ${choice.slot+1} · ${this.itemName(choice.item)} · 数量${Number.isInteger(choice.quantity)?choice.quantity:'待填写'} · 单价${choice.unit} GP · 费用${total===null?'待填写':total} GP · 买入不使用。${wear||''}`:'';
   const quantity=$('shop-buy-quantity');quantity.value=choice?.quantityText||'';quantity.min='1';quantity.max=String(choice?this.affordableMax(choice):0);quantity.disabled=!choice||this.locked()||choice.profile.max_count===1;
   $('shop-quantity-status').textContent=choice?`按余额与商品上限最多可选${this.affordableMax(choice)}件；商品单次数量上限${choice.profile.max_count}。${reason}`:'';
   $('shop-buy-confirm').disabled=!choice||this.locked()||!!reason;
   $('shop-buy-cancel').disabled=!choice||this.purchaseLocked();
+  const count=choice?.quantity;
+  // Opening a preview moves controls under the pointer. Do not spend on the second click.
+  $('shop-buy-confirm').onclick=event=>{if(!(event?.detail>1))return this.confirmBuy(choice,count)};
+  this.paintCart(choice,count);
  }
  supplyHint(item){
   const profiles=this.world?.consumable_capabilities?.profiles;
@@ -267,9 +369,9 @@ class ShopUI {
   $('shop-list').value=this.selected?.key||'';$('shop-list').disabled=!ready||this.locked();
   $('shop-open').disabled=!ready||this.locked()||!this.selected||!this.supported(selected);
   const buyEnabled=Object.values(this.capabilities).some(cap=>Object.hasOwn(cap,'purchase_profiles')?Object.keys(cap.purchase_profiles||{}).length:cap.buy_one);
-  $('shop-coverage').textContent=buyEnabled?'选择已开放的普通商品与数量，确认后等待服务器背包与金币结果；买入不使用。':'靠近已核验的商人后查看商品；当前只开放目录，尚不能购买。';
+  $('shop-coverage').textContent=buyEnabled?'可先加入清单，逐行确认购买。关闭或重开目录会清空清单。':'靠近已核验的商人后查看商品；当前只开放目录，尚不能购买。';
   const d=this.flow.catalog,hidden=active&&(this.hidden.has(active.request_id)||this.invalid.has(active.request_id)||this.flow.pending?.closed);
-  const show=ready&&d&&d.request_id===active?.request_id&&!hidden&&this.matches(d);
+  const show=ready&&this.catalogVisible(d);
   $('shop-catalog').hidden=!show;
   $('shop-close').disabled=!ready||!active||!!hidden||!!this.closeFlight;
   const items=this.catalogRows(show?d:null);
