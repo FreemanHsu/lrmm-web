@@ -87,8 +87,9 @@ class MapRegistryTests(unittest.TestCase):
 
     def test_full_build_uses_registry_once_without_separate_map_list(self):
         tree = ast.parse((_paths.ROOT / 'tools/build_preview.py').read_text())
+        sources = ast.parse('(*MAPS, *FRONTIER_IDS)', mode='eval').body
         loops = [node for node in ast.walk(tree) if isinstance(node, ast.For)
-                 and isinstance(node.iter, ast.Name) and node.iter.id == 'MAPS']
+                 and ast.dump(node.iter) == ast.dump(sources)]
         self.assertEqual(len(loops), 1)
         calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)
                  and isinstance(node.func, ast.Name) and node.func.id == 'build_world']

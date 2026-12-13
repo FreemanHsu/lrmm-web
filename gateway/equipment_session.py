@@ -133,6 +133,14 @@ class EquipmentSession(ShopSaleSession):
         mask = self._equipment_hero_mask(hero_type) if type(hero_type) is int else None
         return mask if type(mask) is int and mask == verified_mask(hero_type) else None
 
+    @staticmethod
+    def _wearable_for(mask, profile):
+        # T387 and T1243 reviewed the legacy high-level profiles on type 0.
+        # The new ordinary and beginner rows have independent four-type evidence.
+        if profile['idx'] in (6162, 9003, 9004) and mask != verified_mask(0):
+            return False
+        return mask is not None and bool(mask & (1 << profile['equip_type']))
+
     def equipment_capabilities_view(self):
         items = {}
         mask = self._equipment_mask()
@@ -142,7 +150,7 @@ class EquipmentSession(ShopSaleSession):
                 items[str(item)] = dict(item=item, required_level=profile['require_level'],
                     allowed_slots=[profile[f'equip_part{i}'] for i in range(3)
                                    if profile[f'equip_part{i}']], ordinary=True,
-                    can_equip_type=mask is not None and bool(mask & (1 << profile['equip_type'])))
+                    can_equip_type=self._wearable_for(mask, profile))
         return {'items': items}
 
     def equipment_operation_view(self):
@@ -229,7 +237,7 @@ class EquipmentSession(ShopSaleSession):
                 raise ValueError('装备位置已占用，请先脱下；不会自动交换')
             if type(level) is not int or not 0 <= level <= 65535 or level < profile['require_level']:
                 raise ValueError('角色等级不足或尚未同步')
-            if mask is None or not mask & (1 << profile['equip_type']):
+            if not self._wearable_for(mask, profile):
                 raise ValueError('当前角色类型不能穿上该装备')
         result = dict(snapshot=snapshot, inventory=deepcopy(inventory), role=deepcopy(player),
                       profile=profile, mask=mask)
