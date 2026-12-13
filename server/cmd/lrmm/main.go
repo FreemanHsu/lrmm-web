@@ -1,0 +1,160 @@
+// Command lrmm starts the single-writer local remake service.
+package main
+
+import (
+	"bufio"
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"log"
+	"net"
+	"net/http"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"regexp"
+	"syscall"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+	"golang.org/x/crypto/bcrypt"
+	"lrmm/internal/config"
+	"lrmm/internal/httpapi"
+	"lrmm/internal/session"
+	"lrmm/internal/store"
+)
+
+func main() {
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func run() error {
+	if len(os.Args) != 3 || (os.Args[1] != "migrate" && os.Args[1] != "account" && os.Args[1] != "serve") {
+		return errors.New("usage: lrmm migrate|account|serve play|e2e|test")
+	}
+	root, err := os.Getwd()
+	if err != nil {
+		return err
+	}
+	cfg, err := config.Local(root, os.Args[2])
+	if err != nil {
+		return err
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	pc, err := pgxpool.ParseConfig(cfg.DSN)
+	if err != nil {
+		return err
+	}
+	// The application accepts no connection overrides from shell profiles.
+	if pc.ConnConfig.Host != cfg.Socket || len(pc.ConnConfig.Fallbacks) != 0 || pc.ConnConfig.Database != cfg.Database {
+		return errors.New("unexpected database configuration")
+	}
+	pc.MaxConns = 12
+	pool, err := pgxpool.NewWithConfig(ctx, pc)
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+	if err = store.Migrate(ctx, pool); err != nil {
+		return fmt.Errorf("S1 migration: %w", err)
+	}
+	db := store.New(pool)
+	switch os.Args[1] {
+	case "account":
+		return addAccount(ctx, db, os.Stdin)
+	case "serve":
+		return serve(ctx, cfg, pool, db)
+	}
+	return nil // migrate
+}
+
+func addAccount(ctx context.Context, db *store.Store, r io.Reader) error {
+	input := bufio.NewScanner(r)
+	if !input.Scan() || !regexp.MustCompile(`^[a-zA-Z0-9_-]{3,32}$`).Match(input.Bytes()) {
+		return errors.New("account: use 3-32 letters, numbers, _ or -")
+	}
+	name := input.Text()
+	if !input.Scan() || len(input.Bytes()) < 8 || len(input.Bytes()) > 72 {
+		return errors.New("password must be 8–72 bytes")
+	}
+	hash, err := bcrypt.GenerateFromPassword(input.Bytes(), bcrypt.DefaultCost)
+	if err != nil {
+		return errors.New("could not hash password")
+	}
+	if err = db.AddAccount(ctx, name, hash); err != nil {
+		return errors.New("account could not be created (already exists or database unavailable)")
+	}
+	return nil
+}
+
+func serve(ctx context.Context, cfg config.Config, pool *pgxpool.Pool, db *store.Store) error {
+	if cfg.Profile == "test" {
+		return errors.New("unit test database is not a web profile")
+	}
+	assets, err := httpapi.Assets(filepath.Join(cfg.Root, "web"))
+	if err != nil {
+		return err
+	}
+	defer assets.Close()
+	listener, err := net.Listen("tcp6", cfg.Addr)
+	if err != nil {
+		return err
+	}
+	defer listener.Close()
+	lock, err := pool.Acquire(ctx)
+	if err != nil {
+		return err
+	}
+	defer lock.Release()
+	var acquired bool
+	if err = lock.QueryRow(ctx, "SELECT pg_try_advisory_lock(18801, 57)").Scan(&acquired); err != nil || !acquired {
+		return errors.New("cannot acquire exclusive S1 server lease")
+	}
+	if err = db.ResetLeases(ctx); err != nil {
+		return err
+	}
+	service := session.New(db, filepath.Join(cfg.Root, "server", "world", "057.json"), time.Now, 2*time.Minute)
+	api := httpapi.New(cfg.Addr, service, assets, pool.Ping)
+	server := &http.Server{
+		Handler:           api,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		IdleTimeout:       60 * time.Second,
+		MaxHeaderBytes:    16 << 10,
+	}
+	done := make(chan error, 1)
+	go func() { done <- server.Serve(listener) }()
+	log.Printf("S1 %s http://%s/?mode=remake", cfg.Profile, cfg.Addr)
+	tick := time.NewTicker(2 * time.Second)
+	defer tick.Stop()
+loop:
+	for {
+		select {
+		case <-ctx.Done():
+			break loop
+		case err = <-done:
+			break loop
+		case <-tick.C:
+			check, cancel := context.WithTimeout(ctx, 2*time.Second)
+			err = lock.Ping(check)
+			cancel()
+			if err != nil {
+				break loop
+			}
+		}
+	}
+	server.SetKeepAlivesEnabled(false)
+	service.Close()
+	drain, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+	defer cancel()
+	if shutdownErr := server.Shutdown(drain); shutdownErr != nil {
+		server.Close()
+		return shutdownErr
+	}
+	log.Print("S1 stopped")
+	return err
+}

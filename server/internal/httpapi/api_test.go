@@ -1,0 +1,262 @@
+package httpapi
+
+import (
+	"bufio"
+	"bytes"
+	"crypto/rand"
+	"encoding/hex"
+	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/cookiejar"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+	"golang.org/x/crypto/bcrypt"
+	"lrmm/internal/session"
+	"lrmm/internal/store"
+)
+
+func randomID() string {
+	var data [6]byte
+	rand.Read(data[:])
+	return hex.EncodeToString(data[:])
+}
+
+func TestHTTPBoundary(t *testing.T) {
+	const host = "[::1]:18801"
+	a := New(host, nil, http.NotFoundHandler(), nil)
+	for _, row := range []struct {
+		host, path, origin, csrf, mime, body string
+		status                               int
+	}{
+		{"localhost:18801", "/api/config", "", "", "", "", 403},
+		{host, "/api/config?password=x", "", "", "", "", 400},
+		{host, "/api/login", "http://127.0.0.1:18800", "", "", "", 403},
+		{host, "/api/login", "http://" + host, "", "", "", 403},
+		{host, "/api/login", "http://" + host, "valid", "text/plain", "{}", 415},
+		{host, "/api/login", "http://" + host, "valid", "application/json", `{"account":"a","account":"b"}`, 400},
+		{host, "/api/login", "http://" + host, "valid", "application/json", `{"proof":"x"}`, 400},
+		{host, "/api/login", "http://" + host, "valid", "application/json", `{"account":null}`, 400},
+		{host, "/api/login", "http://" + host, "valid", "application/json", strings.Repeat(" ", 8193), 400},
+		{host, "/api/characters/select", "http://" + host, "valid", "application/json", `{"gold":"1"}`, 400},
+		{host, "/api/move", "", "", "", "", 501},
+		{host, "/api/attack", "", "", "", "", 501},
+		{host, "/api/arm", "", "", "", "", 404},
+	} {
+		req := httptest.NewRequest("POST", "http://"+row.host+row.path, strings.NewReader(row.body))
+		req.Header.Set("Origin", row.origin)
+		req.Header.Set("Content-Type", row.mime)
+		csrf := strings.Repeat("a", 64)
+		req.AddCookie(&http.Cookie{Name: a.csrf, Value: csrf})
+		if row.csrf == "valid" {
+			req.Header.Set("X-CSRF-Token", csrf)
+		}
+		w := httptest.NewRecorder()
+		a.ServeHTTP(w, req)
+		if w.Code != row.status || !strings.Contains(w.Body.String(), `"committed":false`) {
+			t.Fatalf("%s %d", row.path, w.Code)
+		}
+	}
+}
+
+func TestStaticScope(t *testing.T) {
+	root := t.TempDir()
+	html := `<!-- legacy-begin -->legacy<!-- legacy-end --><!-- legacy-begin -->old<!-- legacy-end --><!-- remake-assets <script src='entry.js'></script> -->`
+	if err := os.WriteFile(filepath.Join(root, "index.html"), []byte(html), 0600); err != nil {
+		t.Fatal(err)
+	}
+	s := &Site{}
+	s.Root, _ = os.OpenRoot(root)
+	defer s.Close()
+	s.files = make(map[string]bool)
+	if s.prepare() == nil {
+		t.Fatal("accepted missing assets")
+	}
+	for path := range s.files {
+		file := filepath.Join(root, path)
+		if err := os.MkdirAll(filepath.Dir(file), 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(file, []byte("ok"), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	site, err := Assets(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer site.Close()
+	for path, status := range map[string]int{"/": 302, "/?mode=remake": 200, "/entry.js": 200, "/world.json": 404, "/../config.local.json": 404, "/var/s1/test/data/PG_VERSION": 404, "/.git/config": 404, "/live-connection.js": 404, "/appearance/": 404} {
+		w := httptest.NewRecorder()
+		site.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+		if w.Code != status || strings.Contains(w.Body.String(), "legacy") {
+			t.Errorf("asset %q %d", path, w.Code)
+		}
+	}
+}
+
+// Exercise the real HTTP stack, stream framing and durable lost-reply path.
+// Browser tests separately drive the visible controls on the actual S1 origin.
+func TestPostgresBrowserContract(t *testing.T) {
+	dsn := os.Getenv("S1_TEST_DSN")
+	if dsn == "" {
+		t.Skip("server/s1 test enables PostgreSQL")
+	}
+	cfg, err := pgxpool.ParseConfig(dsn)
+	if err != nil || !filepath.IsAbs(cfg.ConnConfig.Host) || cfg.ConnConfig.Database != "lrmm_s1_test" || len(cfg.ConnConfig.Fallbacks) != 0 {
+		t.Fatal("wrong test database")
+	}
+	ctx := t.Context()
+	pool, err := pgxpool.NewWithConfig(ctx, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	if err := store.Migrate(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	db := store.New(pool)
+	name, secret := randomID(), randomID()
+	hash, err := bcrypt.GenerateFromPassword([]byte(secret), bcrypt.MinCost)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = db.AddAccount(ctx, name, hash); err != nil {
+		t.Fatal(err)
+	}
+	service := session.New(db, "../../world/057.json", time.Now, time.Minute)
+	defer service.Close()
+	srv := httptest.NewUnstartedServer(nil)
+	srv.Config.Handler = New(srv.Listener.Addr().String(), service, http.NotFoundHandler(), pool.Ping)
+	srv.Start()
+	defer srv.Close()
+	client := srv.Client()
+	client.Jar, _ = cookiejar.New(nil)
+	client.Timeout = 8 * time.Second
+	csrf := ""
+	call := func(path string, body map[string]any, want int) map[string]any {
+		t.Helper()
+		method := "GET"
+		var data []byte
+		if body != nil {
+			method = "POST"
+			data, _ = json.Marshal(body)
+		}
+		req, _ := http.NewRequest(method, srv.URL+"/api/"+path, bytes.NewReader(data))
+		req.Header.Set("Origin", srv.URL)
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("X-CSRF-Token", csrf)
+		res, err := client.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer res.Body.Close()
+		if res.StatusCode != want || res.Header.Get("Cache-Control") != "no-store" {
+			t.Fatalf("%s got %d want %d", path, res.StatusCode, want)
+		}
+		for _, c := range res.Cookies() {
+			if !c.HttpOnly || c.SameSite != http.SameSiteStrictMode || c.Domain != "" || c.Path != "/api/" {
+				t.Fatal("unsafe cookie")
+			}
+		}
+		if !strings.HasPrefix(res.Header.Get("Content-Type"), "application/json") {
+			t.Fatal("expected JSON")
+		}
+		var m map[string]any
+		raw, _ := io.ReadAll(res.Body)
+		if json.Unmarshal(raw, &m) != nil || bytes.Contains(raw, []byte(secret)) || bytes.Contains(raw, []byte("digest")) {
+			t.Fatalf("invalid or private response %s", path)
+		}
+		return m
+	}
+	csrf = call("config", nil, 200)["csrf"].(string)
+	call("state", nil, 401)
+	login := map[string]any{"account": name, "password": secret, "request_id": "first"}
+	state := call("login", login, 200)
+	version := state["version"]
+	epoch := state["epoch"]
+	list := state["selection_id"]
+	templates := map[string]any{"epoch": epoch, "selection_id": list}
+	call("characters/templates", templates, 403) // superseded CSRF
+	csrf = call("config", nil, 200)["csrf"].(string)
+	if len(call("characters/templates", templates, 200)["templates"].([]any)) != 4 {
+		t.Fatal("templates")
+	}
+	stream, err := client.Get(srv.URL + "/api/events")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stream.Body.Close()
+	rd := bufio.NewReader(stream.Body)
+	if line, _ := rd.ReadString('\n'); line != ": subscribed\n" || stream.Header.Get("Content-Type") != "text/event-stream" {
+		t.Fatal("missing stream")
+	}
+	rd.ReadString('\n')
+	event := func(id string, kind string) {
+		t.Helper()
+		frame, _ := rd.ReadString('\n')
+		line, _ := rd.ReadString('\n')
+		end, _ := rd.ReadString('\n')
+		var e session.Event
+		if frame != "id: "+id+"\n" || end != "\n" || json.Unmarshal([]byte(strings.TrimPrefix(line, "data: ")), &e) != nil || e.ID != e.State.LastEventID || e.Type != kind || e.Version != e.ID {
+			t.Fatalf("bad event %s", id)
+		}
+	}
+	call("state", nil, 200)
+	create := map[string]any{"epoch": epoch, "version": version, "selection_id": list, "request_id": "lost", "slot": 0, "template": "1", "name": randomID()}
+	// Close the response without decoding it. Recover from the stream and state.
+	data, _ := json.Marshal(create)
+	req, _ := http.NewRequest("POST", srv.URL+"/api/characters/create", bytes.NewReader(data))
+	req.Header.Set("Origin", srv.URL)
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("X-CSRF-Token", csrf)
+	res, err := client.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	res.Body.Close()
+	event("2", "character_selection")
+	next := call("state", nil, 200)
+	id := next["characters"].([]any)[0].(map[string]any)["id"]
+	if next["receipts"].([]any)[0].(map[string]any)["request_id"] != "lost" {
+		t.Fatal("missing receipt")
+	}
+	if replay := call("characters/create", create, 201); replay["id"] != id || replay["replayed"] != true {
+		t.Fatal("duplicate")
+	}
+	create["name"] = randomID()
+	if call("characters/create", create, 409)["code"] != "ID_CONFLICT" {
+		t.Fatal("digest")
+	}
+	selectReq := map[string]any{"epoch": epoch, "version": 2, "selection_id": 2, "request_id": "enter", "character_id": id, "slot": 0}
+	call("characters/select", selectReq, 202)
+	event("3", "phase")
+	event("4", "snapshot")
+	state = call("state", nil, 200)
+	if state["phase"] != "online" || state["ready"] != true {
+		t.Fatal("not ready")
+	}
+	logout := map[string]any{"epoch": epoch, "version": 4, "entry_generation": 1, "request_id": "leave"}
+	if call("logout", logout, 200)["revoked"] != true {
+		t.Fatal("logout")
+	}
+	if _, err = rd.ReadByte(); err != io.EOF {
+		t.Fatal("old stream did not close")
+	}
+	call("state", nil, 401)
+	login["request_id"] = "again"
+	epoch = call("login", login, 200)["epoch"]
+	csrf = call("config", nil, 200)["csrf"].(string)
+	if call("logout", logout, 200)["replayed"] != true {
+		t.Fatal("cross epoch receipt")
+	}
+	call("state", nil, 200)
+	call("characters/cancel", map[string]any{"epoch": epoch, "version": 1, "selection_id": 1, "request_id": "cancel"}, 200)
+	call("state", nil, 401)
+}

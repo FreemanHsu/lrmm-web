@@ -1,5 +1,12 @@
 'use strict';
 (async function(){
+// Never run the gateway bootstrap or the offline simulator on the remake origin.
+const remakeOrigin=window.location?.hostname==='[::1]'&&['18801','18802'].includes(window.location.port);
+if(remakeOrigin||window.location?.search&&new URLSearchParams(window.location.search).get('mode')==='remake'){
+ if(remakeOrigin&&window.startRemake)return window.startRemake();
+ document.querySelector('main').textContent='重制版请通过独立本机入口打开。';
+ return;
+}
 const el=id=>document.getElementById(id),canvas=el('world'),ctx=canvas.getContext('2d');
 const regionName=id=>window.FRONTIER_MAPS?.[id]?.label||worlds[id]?.label||id;
 const worlds=window.MAP_WORLDS,clips=window.INA_ANIMATIONS.actors,N=window.WorldNavigation;

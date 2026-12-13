@@ -1,0 +1,105 @@
+package httpapi
+
+import (
+	"bytes"
+	"fmt"
+	"net/http"
+	"os"
+	"regexp"
+	"strings"
+	"time"
+
+	"lrmm/internal/store"
+)
+
+// Only assets referenced by the remake section and its four sprites are public.
+// os.Root also prevents accidentally following a symlink outside web/.
+type Site struct {
+	*os.Root
+	page  []byte
+	files map[string]bool
+}
+
+func Assets(dir string) (*Site, error) {
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return nil, err
+	}
+	s := &Site{Root: root, files: map[string]bool{}}
+	if err = s.prepare(); err != nil {
+		root.Close()
+		return nil, err
+	}
+	return s, nil
+}
+
+func (s *Site) prepare() error {
+	raw, err := s.ReadFile("index.html")
+	if err != nil {
+		return err
+	}
+	legacy := regexp.MustCompile(`(?s)<!-- legacy-begin -->.*?<!-- legacy-end -->`)
+	remake := regexp.MustCompile(`(?s)<!-- remake-assets(.*?)-->`)
+	if len(legacy.FindAll(raw, -1)) != 2 || len(remake.FindAll(raw, -1)) != 1 {
+		return fmt.Errorf("missing S1 entry points in web/index.html")
+	}
+	raw = legacy.ReplaceAll(raw, nil)
+	part := remake.FindSubmatch(raw)
+	if part == nil {
+		return fmt.Errorf("remake entry hidden by legacy section")
+	}
+	s.page = remake.ReplaceAll(raw, []byte("$1"))
+	for _, m := range regexp.MustCompile(`(?:src|href)=["']([a-zA-Z0-9_-]+\.(?:css|js))["']`).FindAllSubmatch(part[1], -1) {
+		s.files[string(m[1])] = true
+	}
+	for _, file := range []string{"ground-atlas.png", "objects-atlas.png", "native-entry/sky.png", "native-entry/workshop.png"} {
+		s.files[file] = true
+	}
+	for _, preset := range store.Templates() {
+		i, head := preset.Type, preset.Head
+		s.files[fmt.Sprintf("character-creation/type%d-head%d-rgb565.png", i, head)] = true
+		s.files[fmt.Sprintf("appearance/type%d-hb%d00-unarmed-a0-w0-c%d-hair-layer4-v2/atlas.png", i, i, head)] = true
+	}
+	for file := range s.files {
+		info, err := s.Stat(file)
+		if err != nil || !info.Mode().IsRegular() || info.Size() == 0 {
+			return fmt.Errorf("missing web asset %s", file)
+		}
+	}
+	return nil
+}
+
+func (s *Site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "GET" && r.Method != "HEAD" {
+		http.Error(w, "method", 405)
+		return
+	}
+	if r.URL.Path == "/" || r.URL.Path == "/index.html" {
+		if r.URL.RawQuery != "mode=remake" || r.URL.Path != "/" {
+			http.Redirect(w, r, "/?mode=remake", http.StatusFound)
+			return
+		}
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		http.ServeContent(w, r, "index.html", time.Time{}, bytes.NewReader(s.page))
+		return
+	}
+	file := strings.TrimPrefix(r.URL.Path, "/")
+	if !s.files[file] {
+		http.NotFound(w, r)
+		return
+	}
+	f, err := s.Open(file)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	defer f.Close()
+	stat, err := f.Stat()
+	if err != nil || !stat.Mode().IsRegular() {
+		http.NotFound(w, r)
+		return
+	}
+	http.ServeContent(w, r, file, stat.ModTime(), f)
+}

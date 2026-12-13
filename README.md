@@ -1,8 +1,10 @@
 # 猎人 MM Web Client
 
-面向《猎人 MM》1707 客户端与现有测试服的浏览器客户端实现。
+同一套网页支持两个独立入口，分别连接原 1707 测试服和本机重制版。
 
-项目以原客户端、配套资源和实际协议为依据，将地图探索、角色战斗、宠物管理与物品操作带到浏览器中。网页通过本地 Python 网关连接游戏服务，使用 Canvas 绘制场景；进入游戏时无需运行原 Windows 客户端。
+**独立重制版 S1 已可本机试玩。** 在资源已就绪的 MacBook 上运行 `server/s1 demo`，打开[重制版入口](http://[::1]:18801/?mode=remake)。[启动与账号说明](server/README.md) · [S1 验收](server/acceptance/s1/ACCEPTANCE.md)。下方原服玩法和网关说明仅适用于旧入口。
+
+原服入口以原客户端、配套资源和实际协议为依据，将地图探索、角色战斗、宠物管理与物品操作带到浏览器中。网页通过本地 Python 网关连接游戏服务，使用 Canvas 绘制场景；进入游戏时无需运行原 Windows 客户端。
 
 **第五、六阶段已合入本地 main。** 桌面版支持全屏场景、三宠编组、双页快捷栏和左右窗口。相对第四阶段，实服新增 13 张可玩地图、18 种战斗目标和 8 个已完成任务阶段。详见[操作体验验收](docs/evidence/t1801-experience/stage-acceptance.md)、[世界扩展验收](docs/evidence/t1802-world/stage-acceptance.md)与[主线交付记录](docs/repository/README.md)。
 
@@ -48,16 +50,20 @@
 flowchart LR
     browser["浏览器<br/>Canvas / JavaScript"] <-->|HTTP / SSE| gateway["本地网关<br/>Python / asyncio"]
     gateway <-->|游戏协议 / SSH 转发| server["1707 游戏服务"]
+    browser <-->|独立入口 HTTP / SSE| remake["重制版 S1 · Go"]
+    remake <-->|Unix 套接字| pg[("独立 PostgreSQL")]
 ```
 
 浏览器负责显示世界和提交操作意图，本地网关负责协议编解码、会话管理、条件校验与状态同步。伤害、掉落、物品数量和操作结果均以服务器为准。
 
-资源构建工具在本地读取原客户端文件，导出网页需要的地图、图集、动作与音频缓存。日常运行使用生成缓存，账号凭据由网关读取，不传给页面。默认 HTTP 入口仅监听本机回环地址。
+资源构建工具在本地读取原客户端文件，导出网页需要的地图、图集、动作与音频缓存。两个入口都使用本机生成缓存，默认只监听回环地址。原服凭据由网关读取。重制版在独立页面登录，只使用本地新账号和新档，连接失败不会切换到原服。
 
 | 目录 | 内容 |
 | --- | --- |
 | `web/` | 页面、渲染、交互与浏览器会话管理；生成缓存也输出到此目录 |
 | `gateway/` | 游戏协议、登录选角、世界状态及 HTTP/SSE 网关 |
+| [`server/`](server/README.md) | 重制版 Go 服务、PostgreSQL 迁移、地图数据、网页契约与验收用例 |
+| [`research/`](research/README.md) | 服务端重构期间的研究笔记、分析脚本和对照实验，重构完成后可独立移除 |
 | `tools/` | 原资源解析、缓存构建与验证工具 |
 | `scripts/` | 环境准备、本地配置、启动和默认测试入口 |
 | `tests/` | Python、JavaScript、资源与浏览器测试 |
@@ -66,6 +72,8 @@ flowchart LR
 更详细的模块划分见[架构说明](docs/ARCHITECTURE.md)。
 
 ## 快速开始
+
+重制版按[本机试玩说明](server/README.md)启动。下面的环境、账号和网关步骤只适用于原服入口。
 
 ### 环境准备
 

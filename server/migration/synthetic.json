@@ -1,0 +1,21 @@
+{
+  "scope": "synthetic-projection-v1",
+  "accounts": [{"id_idx": 4000000007}],
+  "hero": {"id_idx": 4000000007, "hero_order": 1, "serial": "18446744073709551615", "name": "合成旅人", "now_zone_idx": 57, "now_zone_x": 91, "now_zone_y": 110, "gold": 4294967295, "exp": "9007199254740993"},
+  "store": {"id_idx": 4000000007, "store_gold": 123},
+  "items": [
+    {"id_idx": 4000000007, "hero_order": 1, "serial": "0", "item_idx": 3704, "socket_type": 0, "socket_num": 0, "count": 2},
+    {"id_idx": 4000000007, "hero_order": 1, "serial": "9100000000000000002", "item_idx": 9004, "socket_type": 2, "socket_num": 6, "count": 1}
+  ],
+  "pets": [
+    {"id_idx": 4000000007, "hero_order": 1, "serial": "9200000000000000001", "monster_type": 208, "position": 0, "hench_order": 0, "exp": "5", "table": "u_hench_7"},
+    {"id_idx": 4000000007, "hero_order": 1, "serial": "9200000000000000002", "monster_type": 208, "position": 1, "hench_order": 0, "exp": "7", "table": "u_hench_7"}
+  ],
+  "stored_pets": [{"id_idx": 4000000007, "serial": "9200000000000000003", "monster_type": 208, "hench_order": 59, "exp": "9", "table": "u_store_hench_7"}],
+  "quests": [{"id_idx": 4000000007, "hero_order": 1, "quest_index": 1, "quest_state": 2, "end_count": 1}],
+  "switches": [
+    {"id_idx": 4000000007, "hero_order": 1, "switch_number": 7, "success_count": 1},
+    {"id_idx": 4000000007, "hero_order": 1, "switch_number": 8, "success_count": 1},
+    {"id_idx": 4000000007, "hero_order": 1, "switch_number": 1000, "success_count": 1}
+  ]
+}

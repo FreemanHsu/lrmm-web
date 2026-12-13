@@ -2,6 +2,10 @@
 
 最新阶段交接见[当前事实](../CURRENT.md)与[交接入口](../HANDOFF.md)。
 
+## 独立服务端 · S0 与 S1
+
+在第五、六阶段客户端交付 `a2166b4d` 之后，主线合入服务端研究基线 `b766a82e` 与首次独立登录 `2a8434e9`。两个入口共用网页和本机资源缓存，重制版使用独立的 Go 服务、PostgreSQL 和新账号。见[启动说明](../../server/README.md)和[双账号验收记录](../../server/acceptance/s1/ACCEPTANCE.md)。
+
 ## 第五、六阶段 · 桌面操作与世界扩展
 
 本地 `main` 从 `a8b3efca` 快进至 `codex/client-delivery-56`。保留截至 `ad569f43` 的 72 笔客户端提交，其中[第五阶段独立验收](../evidence/t1801-experience/stage-acceptance.md)为 `cf09141f`。[第六阶段验收](../evidence/t1802-world/stage-acceptance.md)涵盖新旧角色、13 张新增可玩地图和 8 个完成的任务阶段。两阶段分别记录 120 分 04 秒和 181 分 40 秒实际活跃时间。

@@ -1,0 +1,11 @@
+id,source,status,rank,ect_broken_rate,ect_up_rate,ect_up_down_rate,ect_up_broken_rate,g_rank_rate,g_opt_rate,issues
+ItemRankInfo:0,s_ItemRankInfo@0,verified,1,70,150,20,50,52100,30,
+ItemRankInfo:11,s_ItemRankInfo@11,verified,2,65,140,27,45,31500,35,
+ItemRankInfo:22,s_ItemRankInfo@22,verified,3,60,130,34,40,21707,40,
+ItemRankInfo:33,s_ItemRankInfo@33,verified,4,55,120,41,35,10000,45,
+ItemRankInfo:44,s_ItemRankInfo@44,verified,5,50,110,48,30,5500,50,
+ItemRankInfo:55,s_ItemRankInfo@55,verified,6,45,100,55,25,3500,55,
+ItemRankInfo:66,s_ItemRankInfo@66,verified,7,40,90,62,20,1500,60,
+ItemRankInfo:77,s_ItemRankInfo@77,verified,8,35,80,69,15,500,65,
+ItemRankInfo:88,s_ItemRankInfo@88,verified,9,30,70,76,10,100,70,
+ItemRankInfo:99,s_ItemRankInfo@99,verified,10,25,60,83,5,20,75,
