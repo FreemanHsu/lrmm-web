@@ -95,6 +95,11 @@
     "label": "劳吉塔地下7层",
     "music": 7
   },
+  "115": {
+    "integrity": "sha256-NYYk+4mA27CVl8ePQdJl/SyyBTQfDrZ+ctzzRVEn7QA=",
+    "label": "夏日雪原",
+    "music": 8
+  },
   "131": {
     "integrity": "sha256-h4RVXaf7+KV+BIp32IDwPJkH97O3yex4MJAkQhw/zM8=",
     "label": "巴尔干峡谷",
@@ -108,6 +113,16 @@
   "161": {
     "integrity": "sha256-QVsF/oz6BCrdx824oLS/pvj+rmrRTdGxfoIlI0CzBSk=",
     "label": "米格瑞塔中部草原",
+    "music": 4
+  },
+  "183": {
+    "integrity": "sha256-n7d3uf+Vp1hvuFlkYLURBDgW+l7VRB7GhJYTQkK6slo=",
+    "label": "巴尔克牧场",
+    "music": 4
+  },
+  "184": {
+    "integrity": "sha256-GEm0lHkdjv2CpqJiuUHijVps+DXxrMXdh6SoE40dSCY=",
+    "label": "巴尔克牧场",
     "music": 4
   }
 });

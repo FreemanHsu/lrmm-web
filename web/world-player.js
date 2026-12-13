@@ -391,7 +391,7 @@ function liveEvent(e){
   });
  }
  const previousPaintBatch=liveEvent.paintBatch,batch={dirty:false};
- // Every motion event still reaches every reducer. Only an idle set of
+ // Every motion event still reaches every reducer. Only eligible
  // action controls can share the next frame's redraw.
  if(!previousPaintBatch&&(e.type==='update'||e.type==='owner_motion_eligibility')&&
     typeof canShareMotionPaint==='function'&&canShareMotionPaint())batch.motion=true;
@@ -1591,7 +1591,14 @@ function canShareMotionPaint(){
  const drag=window.inventoryDragUI;
  if(drag?.drag||drag?.preview||window.gameplay?.inventoryMoveGuard||
     window.inventoryTransferUI?.localBusy?.()||window.shopUI?.locked?.())return false;
- return !actionUIs.some(ui=>ui.busy||ui.choice||ui.draft||ui.selection||ui.gesture||
+ // The attack already painted its lock synchronously. Movement cannot
+ // acknowledge it. Repaint its controls once per frame until a receipt,
+ // invalidation or another UI intent forces an immediate group refresh.
+ const game=window.gameplay,flight=game?.attackFlight;
+ const attacking=flight&&flight.world===liveWorld&&flight.epoch===live.epoch&&
+  flight.stream===live.generation&&!flight.settled&&!flight.cancelled&&
+  !game.attackUncertain&&!game.statItemBusy&&typeof flight.target==='string'&&flight.target===game.selected;
+ return !actionUIs.some(ui=>(ui.busy&&!(ui===game&&attacking))||ui.choice||ui.draft||ui.selection||ui.gesture||
   ui.itemSelection||ui.sourceItem||ui.pocketDrag||ui.queryBinding||ui.resultBinding||
   ui.inventorySelection||ui.preview&&typeof ui.preview!=='function');
 }
@@ -1628,6 +1635,17 @@ for(const [index,ui] of actionUIs.entries())ui.paint=()=>{
  actionPainting=true;
  try{return actionPaints[index]()}finally{actionPainting=false}
 };
+// These subpanels consume serials on every event. QuestActionUI.paint
+// already refreshes both, so defer their duplicate DOM writes only.
+for(const panel of [window.questHandoffUI,window.npc300GuidanceUI]){
+ if(!panel?.paint)continue;
+ const paint=panel.paint.bind(panel);
+ panel.paint=()=>{
+  const batch=typeof liveEvent==='function'?liveEvent.paintBatch:null;
+  if(!actionPainting&&batch?.motion&&!panel.busy&&!panel.draft){batch.dirty=true;return}
+  return paint();
+ };
+}
 // Drag validation is not part of the group wrapper. Its event handler still
 // advances the stream cursor, but idle movement needn't rewrite 80 slots.
 if(window.inventoryDragUI){

@@ -20,6 +20,15 @@ function setup(s=state()){
 }
 function nextState(op){const s=state();s.epoch=4;s.last_event_id=30;s.world.map=op.to?.map||'057';s.world.player.cell=copy(op.to?.cell||[101,90]);s.world.player.target=copy(s.world.player.cell);s.return_scroll_operation=copy(op);if(op.expected_after.source)s.world.inventory.pocket[7]=copy(op.expected_after.source);else delete s.world.inventory.pocket[7];return s}
 const tests=[],test=(name,fn)=>tests.push([name,fn]);
+test('motion does not clone scene assets, changed inventory still revokes a live preview',()=>{
+ const s=state(),forbidden={toJSON(){throw Error('unrelated scene was read')}};
+ s.world.map_collision=forbidden;s.world.entities=forbidden;s.world.combat.events=forbidden;
+ const x=setup(s);x.select();assert(x.ui.preview);
+ s.world.inventory.pocket[7].count--;
+ assert.equal(x.ui.world.inventory.pocket[7].count,99);
+ x.ui.event({epoch:3,id:6,type:'update',slot:0},1);
+ assert.equal(x.ui.preview,null);assert(x.node('confirm').disabled);assert.equal(x.calls.length,0);
+});
 test('fresh count 1 and 99 preview/cancel are zero-write and source eligibility is read-only',async()=>{
  assert.equal(typeof require('../../web/return-scroll-ui.js'),'function');
  for(const count of [1,99]){const x=setup(state(count)),before=copy(x.s),serial=x.ui.serial;

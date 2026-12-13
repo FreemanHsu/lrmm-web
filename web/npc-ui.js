@@ -58,7 +58,7 @@ class NpcUI {
  async open(){
   const npc=this.world?.entities[this.selected];if(!npc||npc.kind!==5)throw Error('请选择当前可见NPC');
   if(this.v.live.motion?.get(0)?.position_requires_resync){await this.post('/api/resync',{});this.status('正在同步战斗后的位置；恢复后请重新选择NPC。');return}
-  await this.post('/api/npc/open',{npc_key:npc.key,expected_resource:npc.resource,request_id:crypto.randomUUID()});
+  await this.post('/api/npc/open',{npc_key:npc.key,expected_resource:npc.resource,npc_generation:npc.entry_generation,request_id:crypto.randomUUID()});
  }
  previewQuest(dialog){
   if(!window.questActionUI?.preview(dialog)){this.status('任务条件已变化，请重新打开当前菜单。');return}
@@ -85,7 +85,7 @@ class NpcUI {
    if(!window.starterRewardUI?.preview(d))throw Error('首次奖励条件已变化，请同步后重新打开菜单');
    return;
   }
-  await this.post('/api/npc/select',{npc_key:`5:${d.npc}`,expected_resource:d.resource,request_id:crypto.randomUUID(),revision:d.revision,choice:option.id});
+  await this.post('/api/npc/select',{npc_key:`5:${d.npc}`,expected_resource:d.resource,npc_generation:this.world.entities['5:'+d.npc]?.entry_generation,request_id:crypto.randomUUID(),revision:d.revision,choice:option.id});
  }
  async close(){
   const active=this.flow.pending||this.flow.dialog;if(!active)return;
@@ -206,9 +206,12 @@ class NpcUI {
      return this.run(()=>this.select(option));
     };
    }
-   const allowed=((this.capabilities[d.resource]?.choices||[]).includes(option.id)||guidanceChoice(d,option)&&window.npc300GuidanceUI?.canPreview(d)||d.resource===383&&option.id===2&&window.starterRewardUI?.canPreview(d)||learningChoice(d,option)&&window.skillLearningUI?.canPreview(d)||questChoice(d,option)&&window.questActionUI?.canPreview(d))&&option.id>0&&d.options.filter(o=>o.id===option.id).length===1;
+   const level=this.world?.player?.level;
+   const wrongLevel=d.resource===355&&[2,3].includes(option.id)&&
+     !(Number.isInteger(level)&&level>=1+50*(option.id-2)&&level<=50*(option.id-1));
+   const allowed=!wrongLevel&&((this.capabilities[d.resource]?.choices||[]).includes(option.id)||guidanceChoice(d,option)&&window.npc300GuidanceUI?.canPreview(d)||d.resource===383&&option.id===2&&window.starterRewardUI?.canPreview(d)||learningChoice(d,option)&&window.skillLearningUI?.canPreview(d)||questChoice(d,option)&&window.questActionUI?.canPreview(d))&&option.id>0&&d.options.filter(o=>o.id===option.id).length===1;
    b.disabled=!ready||this.busy||!!pending||!!this.flow.uncertain||((window.petUI?.busy||(window.petReviveUI?.busy||window.petSynthesisUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||(window.equipmentUI?.busy||window.petEquipmentUI?.busy||window.petUnequipUI?.busy)||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||window.petHealUI?.busy||window.fireballUI?.busy||(window.monsterStunUI?.busy||window.petStatItemUI?.busy))||window.skillLearningUI?.busy||window.questActionUI?.busy))))||this.world?.skill_operation?.status==='pending')||!allowed;
-   b.title=allowed?'':'此选项的结果尚未完成核验';
+   b.title=wrongLevel?'请选择当前等级对应的牧场':allowed?'':'此选项的结果尚未完成核验';
    return b;
   });
   if(changed){

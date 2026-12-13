@@ -9,7 +9,7 @@ import sys,json,hashlib
 from PIL import Image
 from decode import ROOT,OUT,an
 from ina import parse_ina,resolve,duration_ms
-from review_frontier_art import actor_sources, registry
+from review_frontier_art import actor_sources, registry, TRAVEL_EFFECTS
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'gateway'))
 from protocol import crypt,TABLE
 
@@ -165,6 +165,13 @@ if RECIPE_ACTORS!=(245,) or RETURN_VERIFIED[245][0]!=112:
 RETURN_ACTORS=tuple(sorted(set(RETURN_VERIFIED)-set(BASE_ACTORS)-set(FRONTIER_ACTORS)-set(RECIPE_ACTORS)))
 FRONTIER_ACTORS+=RETURN_ACTORS+RECIPE_ACTORS
 VERIFIED_ACTORS.update(RETURN_VERIFIED)
+TRAVEL=registry(travel=True)
+TRAVEL_VERIFIED=actor_sources(TRAVEL)
+if any(v!=VERIFIED_ACTORS[r] for r,v in TRAVEL_VERIFIED.items() if r in VERIFIED_ACTORS):
+ raise ValueError('Conflicting travel monster mapping')
+TRAVEL_ACTORS=tuple(sorted(set(TRAVEL_VERIFIED)-set(BASE_ACTORS)-set(FRONTIER_ACTORS)))
+FRONTIER_ACTORS+=TRAVEL_ACTORS
+VERIFIED_ACTORS.update(TRAVEL_VERIFIED)
 DEFAULT_ACTORS=BASE_ACTORS+FRONTIER_ACTORS
 
 
@@ -207,6 +214,13 @@ def load_actor(resource,meta):
   if (enabled!=[0,1] or ina['names'][:2]!=['mh120','mh264']
       or sha256(ROOT/'sprite/mh264.an')!=FRONTIER['an']['mh264']):
    raise ValueError('Changed mixed-layer actor 287')
+  enabled=[0]
+ if resource in TRAVEL_ACTORS and name in TRAVEL_EFFECTS:
+  # Only the independently decoded base layer is opaque sprite art.
+  effect=TRAVEL_EFFECTS[name]
+  if (enabled!=[0,1] or ina['names'][:2]!=[name,effect]
+      or sha256(ROOT/'sprite'/f'{effect}.an')!=TRAVEL['an'][effect]):
+   raise ValueError(f'Changed travel effect layer for {name}')
   enabled=[0]
  if len(enabled)!=1:
   raise ValueError(f'actor {resource} ({name}): unsupported enabled layers {enabled}')
@@ -309,6 +323,9 @@ def build(actors=None,output_dir=None):
  (out/'gameplay-assets.js').write_text('window.GAMEPLAY_ASSETS='+json.dumps(packs,separators=(',',':'))+';\n',encoding='utf-8')
  source_files=['sprite/it000.an','sprite/it000.ina']+sorted({f'sprite/{v[0]}.{ext}'for v in loaded.values()for ext in ['an','ina']})
  if 287 in selected:source_files.append('sprite/mh264.an')
+ for r in selected:
+  if r in TRAVEL_ACTORS and loaded[r][0] in TRAVEL_EFFECTS:
+   source_files.append('sprite/'+TRAVEL_EFFECTS[loaded[r][0]]+'.an')
  output_files=['game-catalog.json','game-catalog.js','gameplay-assets.js','gameplay/items.png']+list(dict.fromkeys(p['atlas'] for p in packs.values()))
  report={'monsters':len(catalog['monsters']),'items':len(catalog['items']),'icon_textures':len(icons),'missing_icons':sum(i['icon']is None for i in catalog['items'].values()),
          'actors':{k:v['source']for k,v in packs.items()},'actor_coverage':coverage,
@@ -319,7 +336,7 @@ def build(actors=None,output_dir=None):
          'scope':'Selected SCT mappings and INA actions 0..5; default INA timing, no claim of full combat-effect/attack-speed fidelity'}
  if any(r in FRONTIER_ACTORS for r in selected):
   report['frontier_art']={
-   'source':'tools/frontier-art.json and tools/return-route-art.json (original static records, no live presence claim)',
+   'source':'tools/frontier-art.json, tools/return-route-art.json and tools/travel-art.json (original static records, no live presence claim)',
    'resources':[r for r in selected if r in FRONTIER_ACTORS],
    'attached_effects_exported':False,
   }

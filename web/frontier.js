@@ -53,9 +53,11 @@
   ['马吉利塔东部与草原','160 161 015 021'],
   ['巴尔干与鲁狄斯','033 131 031 067'],
   ['白色荒野与贝赫鲁','035 036 038 060 066 050 052'],
-  ['劳吉塔地下 · 进入资格以现场为准','081 082 083 084 085 086 087']
+  ['劳吉塔地下 · 进入资格以现场为准','081 082 083 084 085 086 087'],
+  ['需先到达当地 · 仅本图步行','115 183 184',true]
  ];
  const landmarks={
+  '115':[['saruni','萨鲁你']], '183':[['barret-183','巴勒特']], '184':[['barret-184','巴勒特']],
   '015':[['fragrant-tree','香气之树'],['mutant-mouth','变种大嘴怪活动区']],
   '161':[['pincer','钳子怪活动区']], '050':[['sphinx','斯芬克思活动区']], '084':[['ancient-stele','久远的石碑']],
   '060':[['beheru-shop','杂货商人'],['beheru-warehouse','仓库管理员'],['beheru-helper','合成助手'],['beheru-weapon','武器商人'],['beheru-armor','防具商人'],['beheru-jewel','饰品商人']],
@@ -64,25 +66,28 @@
  daily.querySelector('option[value="057"]')?.after(
   new Option('马吉利塔 · 武器装备商人','town-gear'),
   new Option('马吉利塔 · 光荣石碑','glory'),
-  new Option('马吉利塔 · 合成工会罗伊','mix-guild'),new Option('马吉利塔 · 狄默亚','demia'));
+  new Option('马吉利塔 · 合成工会罗伊','mix-guild'),new Option('马吉利塔 · 狄默亚','demia'),
+  new Option('马吉利塔 · 巴勒特','barret-057'));
  daily.querySelector('option[value="023"]')?.after(new Option('达Q拉活动区','dracula'));
  daily.querySelector('option[value="059"]')?.after(
   new Option('米格瑞塔 · 武器商人','migrita-arms'),
   new Option('米格瑞塔 · 防具商人','migrita-armor'),
   new Option('米格瑞塔 · 饰品商人','migrita-accessory'),
-  new Option('米格瑞塔 · 媞特','tite'),new Option('米格瑞塔 · 农场主','fruit-farm'));
+  new Option('米格瑞塔 · 媞特','tite'),new Option('米格瑞塔 · 农场主','fruit-farm'),
+  new Option('米格瑞塔 · 鲁尼','rooney'));
  daily.querySelector('option[value="063"]')?.after(
   new Option('黑尔斯波 · 武器商人','hells-arms'),
   new Option('黑尔斯波 · 防具商人','hells-armor'),
   new Option('黑尔斯波 · 饰品商人','hells-accessory'),
   new Option('黑尔斯波 · 水果商贩','fruit-vendor'));
- for(const [title,list] of groups){
+ for(const [title,list,localOnly] of groups){
   const group=document.createElement('optgroup');group.label=title;
   for(const id of list.split(' ')){
    const name=maps[id].label;
    debug.add(new Option(id+' · '+name,id));
-   group.append(new Option(name,id));
-   for(const [key,who] of landmarks[id]||[])group.append(new Option(name+' · '+who,key));
+   if(!localOnly)group.append(new Option(name,id));
+   const town=localOnly?name+'（'+id+'）':name;
+   for(const [key,who] of landmarks[id]||[])group.append(new Option(town+' · '+who,key));
   }
   daily.append(group);
  }

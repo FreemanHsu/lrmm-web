@@ -202,12 +202,12 @@
       "sha256": "ad0695665853abcda990e53a7f52b0a0a206cb93c469af0d0b60569a73143108"
     },
     "gameplay-assets-validation.json": {
-      "bytes": 118647,
-      "sha256": "fc87ded3481a4ff0dca851878d6076f6b6493f41f818cf8bb3465c320d58685c"
+      "bytes": 125643,
+      "sha256": "369f180678ff01850c1f3614c473ec4be77cf440dc7ab5315bbf1efb4635d4c9"
     },
     "gameplay-assets.js": {
-      "bytes": 4789471,
-      "sha256": "6688116753e1299c6c6e3ed7fc9ff5d88f6f0b2a211c57d01585a711372a2161"
+      "bytes": 5207586,
+      "sha256": "c4adc52f5f2a953b1acf0797437e485c8e7cc0a91dc250e844db834c0dcdc390"
     },
     "gameplay/1.png": {
       "bytes": 311306,
@@ -510,16 +510,16 @@
       "sha256": "37daa840e789191371ce0467b82d34ef4766a6ba03c80789c6b224ffd391d5cf"
     },
     "npc-assets-validation.json": {
-      "bytes": 37173,
-      "sha256": "06af1726f30beaa7aae765a701b4996b089a844350f9b63faaa022f9cfdf8ccd"
+      "bytes": 38727,
+      "sha256": "0aa2df16edbb783c6ed286a888f084a14b2b7f76e68f77320492cbb45d9c4532"
     },
     "npc-assets.js": {
-      "bytes": 1188163,
-      "sha256": "a0c2e0a8815c261aad2c4b0bb7fe187a04b999f1477b3a722dacc6d1e60b016e"
+      "bytes": 1241523,
+      "sha256": "672623c5ec87bc75e6c8286c9d692efe57a9bf61ffc0a3b5e9dd86d578ca1e25"
     },
     "npc-assets.json": {
-      "bytes": 1188144,
-      "sha256": "1a6164dfae1b0a6e70e406816d65466e77e1114c19671296fcb542499d00a78c"
+      "bytes": 1241504,
+      "sha256": "0ca24197f171b12d08a938436aa7aae7450e55b874440629b9929815fe6b4a6e"
     },
     "npc-marked-assets.js": {
       "bytes": 18037576,
@@ -1178,12 +1178,12 @@
       "sha256": "85483ce5c917e89f48ecd7090f4ec20079432375698b713d6c53b6c190a7fc62"
     },
     "map-bgm/manifest.json": {
-      "bytes": 5264,
-      "sha256": "4e57486de98c217e15b1376b241cd3ed69f5c6bde2b980e6423e23d55fcd1213"
+      "bytes": 5306,
+      "sha256": "2cb1a8157815a32ae910b2e09b0443df8014ccec366284497e55d60101a35b8f"
     },
     "map-bgm/map-bgm-assets.js": {
-      "bytes": 2312,
-      "sha256": "054ff1d6d3508b0d52809f2feec79788a2f1e11d58da9da901182740f53e6dcc"
+      "bytes": 2336,
+      "sha256": "d25160655acac21fdc03102714f2cdc8c68253d99bbc4ed1f170d28914db5f80"
     },
     "drop-notice/0051.wav": {
       "bytes": 460844,
@@ -1382,12 +1382,12 @@
       "sha256": "7853d33e8bcf0b2aab67207d01a2d19faf200c12779903a6b59e7ae5f8190a7b"
     },
     "minimap/atlas.png": {
-      "bytes": 878505,
-      "sha256": "9118431ed9319e9b10d128ac08c99932f6c181d1898cc0cef02084b00af2e6d2"
+      "bytes": 962370,
+      "sha256": "7f3fbad40c1aa6ea6322d7727a5e38e30e59eb5a7dc02ebdb7cf748735d8a737"
     },
     "minimap/maps.js": {
-      "bytes": 6611,
-      "sha256": "de8693321ec52e0753ee48e2cfe3e1398feb2daf844715db027a702f600957c9"
+      "bytes": 6722,
+      "sha256": "25c36f3604a06a14786a1b3933543d9fd76ffd121c304a288d7b3947e22f911f"
     },
     "quest-journal/1.png": {
       "bytes": 36017,
@@ -3072,6 +3072,118 @@
     "appearance/type0-hb000-hw002-a0-w6108-c8569-hair-layer4-v2/contact-sheet.png": {
       "bytes": 328151,
       "sha256": "be6d0066c68c7f90092a61b3f619a0d13f70e65ebdf0eec477d585277bdca1bb"
+    },
+    "maps/115/ground-atlas.png": {
+      "bytes": 961828,
+      "sha256": "529d51fac6d0accd3728b4065d3e19c6490e01a0e43ef7f4c9c209db21ec1901"
+    },
+    "maps/115/objects-atlas.png": {
+      "bytes": 806813,
+      "sha256": "fb3576619c883bb08e0260f9922373c3ce7227a92ab0be58f3796fb61a4d6a4e"
+    },
+    "maps/115/world-data.js": {
+      "bytes": 452675,
+      "sha256": "358624fb8980dbb09597c78f41d265fd2cb205341f0eb67e72dcf3455127ed00"
+    },
+    "maps/115/world-validation.json": {
+      "bytes": 8469,
+      "sha256": "2aabf0b4a09c09c5232f6a6c4618a5e8a84f49f549d7b133e156e4275c2e366d"
+    },
+    "maps/115/world.json": {
+      "bytes": 452601,
+      "sha256": "e30ee7d65e54e50728dc1aa5245de1e38226ca0b4aa7a513b13781f022951c69"
+    },
+    "maps/183/ground-atlas.png": {
+      "bytes": 1126038,
+      "sha256": "579ac1f7a71a298533904ced667a35af2261abb29ebb3e68869ab40172a28844"
+    },
+    "maps/183/objects-atlas.png": {
+      "bytes": 2168303,
+      "sha256": "1d9befde38ab8c64d89e4e62e0027f9923f9737ba17c75848e095187350795fd"
+    },
+    "maps/183/world-data.js": {
+      "bytes": 678614,
+      "sha256": "9fb777b9ff95a7586fb8596460b511043816fa5ed5441ec68496134242bab25a"
+    },
+    "maps/183/world-validation.json": {
+      "bytes": 7683,
+      "sha256": "e0a6895995885e0e870d265fb8551d5fe862bc33635a40896b50c8bb3dec37d3"
+    },
+    "maps/183/world.json": {
+      "bytes": 678540,
+      "sha256": "2514f2023ee1a1d6cadb3ca61b7b110256d7121d81219e20ea96a582a26a1dc8"
+    },
+    "maps/184/ground-atlas.png": {
+      "bytes": 1126038,
+      "sha256": "579ac1f7a71a298533904ced667a35af2261abb29ebb3e68869ab40172a28844"
+    },
+    "maps/184/objects-atlas.png": {
+      "bytes": 2168303,
+      "sha256": "1d9befde38ab8c64d89e4e62e0027f9923f9737ba17c75848e095187350795fd"
+    },
+    "maps/184/world-data.js": {
+      "bytes": 678614,
+      "sha256": "1849b494791d8efd82a6a262b941e28d5a6cf835f1acc5dd87a4a8138d1d4826"
+    },
+    "maps/184/world-validation.json": {
+      "bytes": 7683,
+      "sha256": "49afe65d672d0633efe7c20e2e5e921631f52e8a41edfc6d922c89bdeec2d749"
+    },
+    "maps/184/world.json": {
+      "bytes": 678540,
+      "sha256": "0d352a7719d8ee2abd0aef649791d251e8cd77141fe28f9f952a7bfeff87e96b"
+    },
+    "npc/364.png": {
+      "bytes": 19720,
+      "sha256": "7237bb63d8b1c84d4ade878c645729d01f9770eb70eb0a015bd7fa2c676ee373"
+    },
+    "npc/254.png": {
+      "bytes": 17451,
+      "sha256": "cf98480ede82e99a11715c619e8d6547200a8cff8d8a40809f2abd8d782c5a92"
+    },
+    "gameplay/1026.png": {
+      "bytes": 2780194,
+      "sha256": "570ee2b6583b4440c7c2f0eddb826e0aa717c4712c91b55e89ef751a88a745cc"
+    },
+    "gameplay/833.png": {
+      "bytes": 828519,
+      "sha256": "0d9f52b21f319ef407a060eff77306d848d3a7e44a94ef9bd6d1c7ad5b2a868d"
+    },
+    "gameplay/1054.png": {
+      "bytes": 1930480,
+      "sha256": "565bb61f5cc4c661902b833faa9da3d1dc5ff5f9f2f94f3d61588f833e360341"
+    },
+    "gameplay/299.png": {
+      "bytes": 1073325,
+      "sha256": "54bb02dd4f2ec30dfcf1ea67b4c6ca73d3aca21f15c10f1f2d6b67c669265d67"
+    },
+    "gameplay/282.png": {
+      "bytes": 2563467,
+      "sha256": "3faf147c51ecd1ef28bd9b0e1013b880512174b254f929846661bdc0ea1b5f5b"
+    },
+    "gameplay/250.png": {
+      "bytes": 731537,
+      "sha256": "aa2f58d1e664d30e216a1b5a4c15cc1e61405bed6d70b4870b9b795496c3589f"
+    },
+    "gameplay/284.png": {
+      "bytes": 1761254,
+      "sha256": "bf22ba9c96f6eb6f8f4182f5df1143579c3b0543d5cfa6294233e297c9e3af07"
+    },
+    "gameplay/157.png": {
+      "bytes": 358012,
+      "sha256": "2facc70f4661c938733ca7b8a9bc7e251fc91f6f82750c45349dfdca50b243da"
+    },
+    "gameplay/1005.png": {
+      "bytes": 3105643,
+      "sha256": "11433f570e859335d215712a2da40c0b3cbf84a7377459c9fad3b4b1cf4f0fae"
+    },
+    "gameplay/1016.png": {
+      "bytes": 1458869,
+      "sha256": "6e8ee505c18947bed463eef5da6927848eac440fae5a150d22127786dac2b325"
+    },
+    "gameplay/1029.png": {
+      "bytes": 3230916,
+      "sha256": "cb11ce7e5e52dcf42b9e16b31189c696a075552d3781fc08edb195af8327c9b0"
     }
   },
   "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate. T956 adds fixed owner9lv1 dual ef090/091, type0 action3 and WAV97; target action2/species audio and Windows parity remain partial. T958 adds owner10lv1 ef060 plus local cosmetic CRT-mod3 ef061/062/063 and two WAV98 creation requests; original RNG seed sequence and Windows mixer remain unverified."

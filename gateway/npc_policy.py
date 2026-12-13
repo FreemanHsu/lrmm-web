@@ -4,7 +4,14 @@ Source: docs/research/npc-dialog.md and t014-npc-deployment/configuration eviden
 The transport/state machinery is generic; only individually evidenced actions
 are enabled until economic postconditions for the remaining branches exist.
 """
+from region_travel import CHOICES, DIRECTIONS
+
 POLICY={
+    **{r: {'open':'read_only',
+           'choices':{i:('transition' if any(d.resource==r and d.candidate==i for d in DIRECTIONS)
+                         else 'read_only') for i in ids},
+           'basis':'D060, D062, D063 require the original menu and same speaker at write time'}
+       for r,ids in CHOICES.items()},
     263:{'open':'read_only','choices':{},'basis':'NPC_QUEST_263 reads the switches on open. 12 and 2 require quest 104 intent.'},
     220:{'open':'read_only','choices':{},'basis':'NPC_QUEST_220 reads the switches on open. 12 and 2 require quest 105 intent.'},
     217:{'open':'read_only','choices':{},'basis':'NPC_QUEST_217 reads the switches on open. 12 and 2 require quest 106 intent.'},

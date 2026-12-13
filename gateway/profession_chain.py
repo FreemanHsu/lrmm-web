@@ -1,0 +1,188 @@
+"""Read-only D009.0.1 review. No dialog builder, dispatch, ACK or persistence.
+
+Reviewed static branch paths are in profession_session. Even the initial
+contact (choice 1) can award a quest. Never use this
+module to authorize a request. See docs/evidence/client-phase-9/profession.md.
+"""
+from pet_view import PetView
+from quest_action import _expected, _integer
+from quest_consumption import _complete_inventory
+from quest_guild import HERO_FIELDS, _counter
+from quest_guild_hunt import _first_free
+from quest_level_reward import NEXT, check_growth
+
+SOURCE_SHA256 = '9b68b1c9301993ba8f1f6594ce26cc97bf76cfac6fe86e537c3cca6fd5bf037c'
+RESOURCE = 265
+# (120 state, 121 state) -> quest, action, candidate selector, switch, level, XP
+_STEPS = {
+    (None, None): (120, 'accept', 52, 303, 1, 0),
+    (1, None): (120, 'submit', 1, 304, 10, 600),
+    (2, None): (121, 'accept', 72, 305, 30, 0),
+    (2, 1): (121, 'submit', 151, 306, 30, 20000),
+}
+_ATTRS = ('option', 'option_level', 'duration', 'synergy', 'synergy_level')
+
+
+def _snapshot(value):
+    required = {'role_type', 'quests', 'hero', 'inventory', 'gold'}
+    if (type(value) is not dict or not required <= value.keys()
+            or value.keys() - required - {'roster', 'growth'}):
+        raise ValueError('请核对职业任务前像')
+    _expected({key: value[key] for key in ('quests', 'inventory', 'gold')})
+    _complete_inventory(value['inventory'])
+    _integer(value['role_type'], 3, 'role type')
+    hero = value['hero']
+    if (type(hero) is not dict or set(hero) != set(HERO_FIELDS)
+            or type(hero['name']) is not str or not 1 <= len(hero['name'].encode('gb18030')) <= 12
+            or '\x00' in hero['name'] or '\ufffd' in hero['name']):
+        raise ValueError('请核对任务角色')
+    level = hero['level']
+    _integer(level, 65535, 'level')
+    xp, limit = _counter(hero['experience']), _counter(hero['next_experience'])
+    if (not level or xp >= limit or
+            level < len(NEXT) and (xp < NEXT[level - 1] or limit != NEXT[level])):
+        raise ValueError('请核对等级与经验')
+    if 'growth' in value:
+        growth = value['growth']
+        if (type(growth) is not dict or set(growth) != {'base_experience', 'free_points', 'skill_points'}
+                or _counter(growth['base_experience']) > xp):
+            raise ValueError('请核对升级前像')
+        for field in ('free_points', 'skill_points'):
+            _integer(growth[field], 65535, field)
+    if 'roster' in value:
+        # Allow a full snapshot here. Only the last delivery needs a free slot.
+        _first_free(value['roster'], removing=True)
+
+
+def _items(pocket, item):
+    return [row for row in pocket.values() if row['item'] == item]
+
+
+def _plain(row):
+    return not any(row[field] for field in _ATTRS)
+
+
+def plan(expected):
+    """Return the next local candidate, conditional on complete host snapshots.
+
+    ready only describes the bounded local checks. Switches are not readable
+    from the quest log. No candidate is available for completed or later logs.
+    """
+    _snapshot(expected)
+    log = expected['quests']
+    state = (log.get('120'), log.get('121'))
+    if state not in _STEPS or any(str(q) in log for q in range(122, 126)):
+        raise ValueError('当前记录不属于可核对的职业任务阶段')
+    quest, action, choice, switch, level, xp = _STEPS[state]
+    hero, pocket = expected['hero'], expected['inventory']['pocket']
+    submit = action == 'submit'
+    pet = submit and quest == 121
+    reward = (4427 if quest == 120 else 4428) if submit else None
+    blockers = []
+    if expected['role_type'] != 1:
+        blockers.append('仅限简')
+    if hero['level'] < level:
+        blockers.append(f'需要角色达到 {level} 级')
+    rings = _items(pocket, 4427)
+    if _items(pocket, 4428) or len(rings) != int(quest == 121) or any(
+            row['count'] != 1 or not _plain(row) for row in rings):
+        blockers.append('请核对继承者的戒指编号与任务记录')
+    if submit and len(pocket) == 80:
+        blockers.append('交付前需留一个背包空位')
+    horns = _items(pocket, 4432)
+    count = sum(row['count'] for row in horns)
+    if pet:
+        # GetItemCount sums stacks. Do not assume how the debit spans them.
+        if count < 10:
+            blockers.append(f'还缺 {10 - count} 个人龙的角')
+        elif count != 10 or len(horns) != 1 or not _plain(horns[0]):
+            blockers.append('仅核对单堆十个普通人龙的角')
+        if 'roster' not in expected or len(expected['roster']['slots']) >= 20:
+            blockers.append('请同步宠物口袋并留一个空位')
+    target = hero['level']
+    if _counter(hero['experience']) + xp >= _counter(hero['next_experience']):
+        try:
+            target = check_growth(expected, xp)
+        except ValueError:
+            blockers.append('升级前像或奖励阈值未核实')
+            target = None
+    return dict(resource=RESOURCE, map='057', quest=quest, action=action,
+                choice_candidate=choice, switch_increment=switch, min_level=level,
+                consumes={4427: 1, 4432: 10} if pet else {}, horn_count=count,
+                reward_item=reward, reward_pet=537 if pet else None,
+                experience=xp, target_level=target, blockers=blockers,
+                ready=not blockers, write_enabled=False)
+
+
+def _inventory_matches(before, after, step):
+    if before['equipment'] != after['equipment']:
+        return False
+    # Require exact removals, permit any actually observed free reward slot.
+    remaining = {k: row for k, row in before['pocket'].items() if row['item'] not in step['consumes']}
+    actual = dict(after['pocket'])
+    reward = step['reward_item']
+    if reward:
+        added = _items(actual, reward)
+        if len(added) != 1 or added[0]['count'] != 1 or not _plain(added[0]):
+            return False
+        del actual[str(added[0]['slot'])]
+    return remaining == actual
+
+
+def _pet_matches(before, after, step, packet):
+    if step['reward_pet'] is None:
+        return packet is None and before == after
+    if packet is None or after is None or after['revision'] != before['revision'] + 1:
+        return False
+    projection = PetView.from_packet(packet).public()
+    pet = projection['view']
+    key = f"1:{pet['slot']}"
+    if (pet['storage'] != 1 or pet['resource'] != step['reward_pet']
+            or key in before['slots'] or key not in after['slots']):
+        return False
+    actual = dict(after['slots'])
+    generation, revision, digest = actual.pop(key)
+    return (actual == before['slots'] and revision == 0
+            and generation > max((r[0] for r in actual.values()), default=0)
+            and digest == projection['origin']['raw_hash'])
+
+
+def _growth_matches(before, after, step):
+    hero, observed = before['hero'], after['hero']
+    if (observed['level'] != step['target_level']
+            or _counter(observed['experience']) != _counter(hero['experience']) + step['experience']):
+        return False
+    levels = observed['level'] - hero['level']
+    if not levels:
+        return (before.get('growth') == after.get('growth')
+                and observed['next_experience'] == hero['next_experience'])
+    return after.get('growth') == dict(
+        base_experience=str(NEXT[observed['level'] - 1]),
+        free_points=before['growth']['free_points'] + 5 * levels,
+        skill_points=before['growth']['skill_points'] + levels)
+
+
+def compare_action(before, after, *, resource, choice, reward_packet=None):
+    """Compare observed action and deltas, never infer a successful transaction.
+
+    Caller must bind the same session, actor, NPC generation and complete
+    snapshots. An unchanged or partial after-image does not prove refusal.
+    """
+    step = plan(before)
+    _snapshot(after)
+    if not step['ready']:
+        raise ValueError('职业任务候选前像未满足')
+    log = dict(before['quests'])
+    log[str(step['quest'])] = 1 if step['action'] == 'accept' else 2
+    checks = dict(
+        action=(type(resource) is int and resource == RESOURCE
+                and type(choice) is int and choice == step['choice_candidate']),
+        role=(before['role_type'] == after['role_type']
+              and before['hero']['name'] == after['hero']['name']),
+        quests=log == after['quests'],
+        inventory=_inventory_matches(before['inventory'], after['inventory'], step),
+        growth=_growth_matches(before, after, step),
+        gold=before['gold'] == after['gold'],
+        pets=_pet_matches(before.get('roster'), after.get('roster'), step, reward_packet))
+    return dict(quest=step['quest'], action=step['action'], checks=checks,
+                candidate_match=all(checks.values()), write_enabled=False)

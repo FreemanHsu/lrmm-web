@@ -71,6 +71,7 @@ from pet_positive_skill import profile as pet_positive_profile
 from npc import npc_request,system_message
 from dialogs import DialogSession
 from npc_policy import POLICY,capabilities
+from region_travel import prepare_travel,arrival_matches
 from navigation_blocks import apply_npc_block
 from pet_snapshot import PetSnapshot
 from owner_pet_session import OwnerPetSession
@@ -550,6 +551,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   if self.transition and not self.loaded:return
   self.invalidate_quest_handoff();self.invalidate_chat_context();self.invalidate_party_context();self.invalidate_player_trade();self.invalidate_starter_reward('entry_changed');self.invalidate_starter_snapshot_context();self.invalidate_pet_summon();self.invalidate_pet_revive_payment();self.invalidate_pet_synthesis_execution();self.invalidate_quest_context()
   if self.inventory_intent and self.inventory_requests.get(self.inventory_intent.request_id,{}).get('status')=='pending':self.finish_inventory('unconfirmed')
+  self._travel_arrival=getattr(self.dialog_session,'travel_observation',None) if self.dialog_session.pending else None
   self.transition={'from_map':self.world['map']if self.world else None,'started_ms':t,'previous_epoch':self.epoch}
   self.epoch+=1;self.advance_owned_epoch();self.world=None;self.latest={};self.seen=set();self.loaded=False;self.metrics=[];self.dialog=None
   self.inventory_intent=None;self.inventory_requests={};self.dialog_session=DialogSession()
@@ -1048,6 +1050,10 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    if not current() or not self.ready or self.phase!='online':return
    if self.transition:
     self.transition.update(to_map=self.world['map'],cell=self.world['player']['cell'],epoch=self.epoch,completed_ms=now())
+    travel=getattr(self,'_travel_arrival',None)
+    if travel is not None:
+     self.transition.update(expected_map=travel.route.destination,arrival_matches=arrival_matches(self,travel))
+     self._travel_arrival=None
     self.transitions.append(dict(self.transition));self.transitions=self.transitions[-20:]
    self.emit('snapshot',state=self.state());self.emit('phase',phase='online',retry=self.retry)
  def _entry_pet_motion_ready(self):
@@ -1517,11 +1523,15 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    if self.pending or self.world['combat']['target']:raise ValueError('请先停止移动和战斗')
    if not self.motion_proof or not reported_near(self.latest[0],entity['cell'],16,self.flags,self.width,self.height):raise ValueError('请靠近NPC并等待服务器位置确认')
    self.close_shop_sale_for_handoff()
+   travel=prepare_travel(self,entity,obj.get('npc_generation'),choice,revision)
    result,send=flow.request(obj.get('request_id'),entity['id'],entity['resource'],choice,revision)
    if not send:return result
+   if travel:
+    flow.travel_binding=(result['request_id'],travel.contact)
+    flow.travel_observation=travel.observation
    self.publish_dialog(result);epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone;request_id=result['request_id']
    owned=lambda:self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone and self.dialog_session is flow
-   allowed=lambda:owned() and self.ready and menu_allowed(entity['resource'],world) and world['entities'].get(obj['npc_key']) is entity and flow.pending is not None and flow.pending['request_id']==request_id
+   allowed=lambda:owned() and self.ready and menu_allowed(entity['resource'],world) and world['entities'].get(obj['npc_key']) is entity and flow.pending is not None and flow.pending['request_id']==request_id and (not travel or travel.current(self,request_id))
    try:await asyncio.wait_for(client.send_guarded(npc_request(entity['id'],choice),allowed),3)
    except (OSError,ProtocolError,TimeoutError,asyncio.CancelledError) as error:
     if owned():

@@ -258,6 +258,11 @@ if any(profile != VERIFIED[r] for r, profile in RETURN_PROFILES.items() if r in 
 RETURN_NPCS = {r: profile for r, profile in RETURN_PROFILES.items() if r not in VERIFIED}
 FRONTIER_NPCS.update(RETURN_NPCS)
 VERIFIED.update(RETURN_NPCS)
+TRAVEL_NPCS = npc_sources(registry(travel=True))
+if TRAVEL_NPCS.keys() & VERIFIED.keys():
+    raise ValueError('Travel NPC identity already assigned')
+FRONTIER_NPCS.update(TRAVEL_NPCS)
+VERIFIED.update(TRAVEL_NPCS)
 
 # T706: separate background-dependent pipeline, never accepted by the PNG builder.
 MARKED_VERIFIED = {

@@ -91,7 +91,12 @@ for(const [map,destination,expected] of [
 assert.equal(D.edge('057','111'),null);assert.equal(D.edge('111','057'),null);
 assert.equal(D.edge('023','014').attr,102);
 assert.equal(D.edge('014','023').attr,103);
-for(const id of Object.keys(globalThis.FRONTIER_MAPS)){
+const walkMaps=Object.keys(require('../../tools/map-frontier.json').maps);
+const travelMaps=Object.keys(require('../../tools/map-travel.json').maps);
+assert.equal(walkMaps.length,22);
+assert.deepEqual(travelMaps,['115','183','184']);
+assert.deepEqual(Object.keys(globalThis.FRONTIER_MAPS).sort(),[...walkMaps,...travelMaps].sort());
+for(const id of walkMaps){
  for(const [from,to] of [['057',id],[id,'057']]){
   const route=D.itinerary(from,to);
   assert.equal(route[0],from);assert.equal(route.at(-1),to);
@@ -120,11 +125,69 @@ for(const id of Object.keys(globalThis.FRONTIER_MAPS)){
  assert.equal(D.plan(f,other).status,'unavailable');
 }
 
+// Each start is a synthetic free cell in layer 254, never a prediction of a live arrival.
+// NPC coordinates come from research/s0/d/npcs.tsv. The two ranch IDs share geometry.
+const waypoints=[
+ ['059','rooney',143,140,160,69,'鲁尼'],
+ ['115','saruni',63,60,148,119,'萨鲁你'],
+ ['057','barret-057',91,110,159,104,'巴勒特'],
+ ['183','barret-183',198,127,206,126,'巴勒特'],
+ ['184','barret-184',198,127,206,126,'巴勒特']
+];
+assert.deepEqual(D.itinerary('057','rooney'),['057','003','017','059']);
+assert.deepEqual(D.itinerary('059','barret-057'),['059','017','003','057']);
+{
+ // Exercise the actual destination-menu projection without loading any map asynchronously.
+ const options=[],debug=[],daily={
+  querySelector(selector){return ['057','059'].some(m=>selector==='option[value="'+m+'"]')?
+    {after:(...nodes)=>options.push(...nodes)}:null},
+  append(group){options.push(...group.rows)}
+ };
+ const document={getElementById:id=>id==='daily-destination'?daily:{add:option=>debug.push(option)},
+  createElement(tag){assert.equal(tag,'optgroup');return {rows:[],append(n){this.rows.push(n)}}}};
+ const window={FRONTIER_MAPS:globalThis.FRONTIER_MAPS};
+ require('node:vm').runInNewContext(fs.readFileSync(path.join(__dirname,'../../web/frontier.js'),'utf8'),
+   {document,window,Option:class{constructor(text,value){this.text=text;this.value=value}}});
+ for(const [map,key,x,y,ax,ay,label] of waypoints){
+  const data=dataFor(map),e=D.edge(map,key),match=options.filter(o=>o.value===key);
+  assert.equal(match.length,1);
+  assert.equal(match[0].text,(travelMaps.includes(map)?data.label+'（'+map+'）':data.label)+' · '+label);
+  assert.deepEqual(D.itinerary(map,key),[map]);assert.equal(D.landmarkLabel(map,key),label);
+  assert.deepEqual(D.markers(map).filter(m=>m.destination===key),[{destination:key,x:ax,y:ay,label}]);
+  assert.equal(e.kind,'supply');assert.equal(e.to,map);assert.equal(e.radius,4);
+  assert(data.region_metadata.ordered_regions.some(r=>r.label===254&&x>=r.xmin&&x<=r.xmax&&y>=r.ymin&&y<=r.ymax));
+  if(!travelMaps.includes(map))continue;
+  assert.equal(debug.filter(o=>o.value===map).length,1);
+  assert(!options.some(o=>o.value===map),'no walking menu for an NPC-only crossing');
+  assert(!D.markers(map).some(m=>m.to),'no invented exit');
+  for(const from of [...walkMaps,...travelMaps,'057','059','111']){
+   if(from===map)continue;
+   assert.deepEqual(D.itinerary(from,key),[]);assert.equal(D.edge(from,key),null);
+   assert.equal(D.edge(from,map),null);assert.equal(D.edge(map,from),null);
+  }
+ }
+}
+
+// A short arrival may already be in range. Identical ranch map bytes never
+// give the other map's marker, or a frame awaiting position sync, authority.
+for(const map of ['183','184']){
+ const f=frame(map,{x:202,y:127}),m=f.live.motion.get(0),e=D.edge(map,'barret-'+map);
+ m.position_valid=true;
+ assert.equal(D.plan(f,e).status,'at-service');
+ assert.equal(D.plan(f,D.edge('057','barret-057')).status,'unavailable');
+ const other=map==='183'?'184':'183';
+ assert.equal(D.plan(f,D.edge(other,'barret-'+other)).status,'unavailable');
+ m.position_requires_resync=true;
+ assert.equal(D.plan(f,e).status,'unavailable');
+ assert(!D.arrived(f,e));
+}
+
 // Static source excerpts from s_npc.MYD. Offsets 6990 (250), 7038 (251),
 // 2718 (58, server type 2, N0058.sct), 3122 (66) and 9446 (300).
 // Retain an occupied NPC footprint and the previous segment's reported C.
 // Crossing a gate ends a case: no synthesized cross-map arrival or dispatch.
 const walks=[
+ ...waypoints,
  ['057','warehouse',96,108,72,82],['057','teleporter',88,112,159,101],
  ['057','guild',174,85,70,151],['017','tree',37,136,125,87],
  ['059','migrita-shop',73,229,212,101],['111','bumai-shop',128,110,175,120],
@@ -188,12 +251,22 @@ const walks=[
  ['067','rudis-armor',31,175,222,23],
  ['067','rudis-jewel',31,175,234,33]
 ];
-for(const [map,destination,x,y,ax,ay] of walks){
+const localWalks=[];
+for(const [map,destination,x,y,ax,ay,label] of walks){
  const f=frame(map,{x,y}),edge=D.edge(map,destination),owner=f.sim.player,m=f.live.motion.get(0);
  m.position_valid=true;
  if(ax)assert.deepEqual(edge.anchor,{x:ax,y:ay});
- if(edge.kind==='supply')for(let u=ax-1;u<=ax+1;u++)for(let v=ay-1;v<=ay+1;v++){
-  f.nav.flags[u*256+v]=f.collision.flags[u*256+v]=7;
+ if(label){
+  assert(f.nav.walkable({x,y}));
+  assert(new DataView(f.collision.metadata.buffer).getUint16(2*(x*256+y),true)<100);
+ }
+ if(edge.kind==='supply'){
+  const occupied=[[ax,ay]];
+  // Nearby configured NPCs 283, 323, 975 and 1128, close to the 057 rancher.
+  if(destination==='barret-057')occupied.push([159,101],[162,105],[160,105],[159,99]);
+  for(const [cx,cy] of occupied)for(let u=cx-1;u<=cx+1;u++)for(let v=cy-1;v<=cy+1;v++){
+   f.nav.flags[u*256+v]=f.collision.flags[u*256+v]=7;
+  }
  }
  for(let i=0;i<=64;i++){
   const from={...owner.cell},p=D.plan(f,edge);
@@ -202,10 +275,20 @@ for(const [map,destination,x,y,ax,ay] of walks){
     `${map} to ${destination} after ${i} steps at ${from.x},${from.y}: ${p.reason}`);
    assert.equal(D.arrived(f,edge),!!edge.kind);
    if(edge.kind==='supply')assert(p.requiresFreshService);
+   if(label){
+    const distance=Math.max(Math.abs(from.x-ax),Math.abs(from.y-ay));
+    assert(i>0&&distance>=2&&distance<=4&&f.nav.walkable(from));
+    assert(D.withinNpcRange(m,from,f.nav,[ax,ay]));
+    localWalks.push({map,destination,segments:i,end:[from.x,from.y]});
+   }
    break;
   }
   assert(i<64);assert(p.remaining<p.previousRemaining-1e-6);
   const next=actual(f,p);assert(D.valid(f,p,next));
+  if(label){
+   const metadata=new DataView(f.collision.metadata.buffer);
+   assert(next.path.every(q=>f.nav.walkable(q)&&metadata.getUint16(2*f.nav.id(q),true)<100));
+  }
   f.sim.plan(owner,p.goal);
   for(let tick=0;tick<1000&&N.partyMoveProgress(next,[owner])==='moving';tick++)f.sim.move(owner);
   assert.equal(N.partyMoveProgress(next,[owner]),'reached');
@@ -399,4 +482,4 @@ assert.equal(D.edge('003','supply'),null);assert.equal(D.edge('057','unknown-ser
  assert.equal(D.plan(f,supply).status,'no-route','occupied service area cannot be treated as arrived');
  assert.equal(D.plan(serviceFrame(),{...supply,radius:16}).status,'unavailable','caller cannot widen the service area');
 }
-console.log(JSON.stringify({suite:'daily-route',scope:'offline synthetic actors over actual generated map resources',sixEdges:measured,gates:gates.length*2,additionalWalks:walks.length,driftCases:20,entryRejectCases:15,frozenEntry,supply:'planning/arrival/envelope/obstacle/exit-mask/fresh-guard passed',result:'passed'},null,2));
+console.log(JSON.stringify({suite:'daily-route',scope:'offline synthetic actors over actual generated map resources',sixEdges:measured,gates:gates.length*2,additionalWalks:walks.length,localWalks,driftCases:20,entryRejectCases:15,frozenEntry,supply:'planning/arrival/envelope/obstacle/exit-mask/fresh-guard passed',result:'passed'},null,2));

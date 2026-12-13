@@ -86,18 +86,20 @@ ui.sync(state,3);ui.paint(frame);ui.destroy();blank();ui.sync(state,3);ui.paint(
  assert.match(legend.textContent,/往马吉利塔北部（本段目标）/);
  assert.match(legend.textContent,/2 往马吉利塔东部/);
  assert.match(legend.textContent,/5 仓库管理员　6 瞬移能手　7 贝乐/);
- assert.match(legend.textContent,/8 合成工会罗伊　9 武器装备商人　10 光荣石碑　11 狄默亚/);
- assert.deepEqual(text.map(row=>row[0]),Array.from({length:11},(_,i)=>String(i+1)));
+ assert.match(legend.textContent,/8 合成工会罗伊　9 武器装备商人　10 光荣石碑　11 狄默亚　12 巴勒特/);
+ assert.deepEqual(text.map(row=>row[0]),Array.from({length:12},(_,i)=>String(i+1)));
  assert.deepEqual(text[6].slice(1),[209.71875,176.5703125]);
  const initial=text.splice(0);
- for(const [value,label] of [['warehouse','仓库管理员'],['teleporter','瞬移能手'],['161','往马吉利塔东部']]){
+ for(const [value,label] of [['warehouse','仓库管理员'],['teleporter','瞬移能手'],['barret-057','巴勒特'],['161','往马吉利塔东部']]){
   selector.value=value;active.paint(current);
   assert.ok(legend.textContent.includes(label+'（本段目标）'));
   assert.deepEqual(text.splice(0),initial);
  }
  selector.value='guild';active.paint(current);
  assert.match(legend.textContent,/贝乐（本段目标）/);assert.deepEqual(text,initial);
- selector.value='111';active.paint(current);assert.doesNotMatch(legend.textContent,/本段目标/);
+ for(const key of ['111','barret-183','barret-184','saruni']){
+  selector.value=key;active.paint(current);assert.doesNotMatch(legend.textContent,/本段目标/);
+ }
  active.clear();assert.equal(legend.textContent,'● 自己');blank();
 }
 console.log('Minimap: native terrain/boundary projection, authoritative motion, folded cache, epoch/world/map isolation, cleared accessibility text, invalid resources and destroy passed; no commands or keys.');

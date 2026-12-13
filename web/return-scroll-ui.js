@@ -41,7 +41,16 @@ class ReturnScrollUI {
  context(){return {serial:this.serial,epoch:this.v.live.epoch,stream:this.v.live.generation,world:this.worldSource,character:this.world?.player?.name,map:this.world?.map,actor:this.world?.player?.entity_id,entry:this.world?.entry_generation,playerEntry:this.world?.player?.entry_generation,from:{map:this.world?.map,cell:copy(this.motion()?.cell)}}}
  bound(w=this.world){return !!w&&this.epoch===this.v.live.epoch&&this.stream===this.v.live.generation&&this.character===w.player?.name&&(!('liveWorld' in this.v)||this.v.liveWorld===this.worldSource)}
  current(t){const c=this.context();return !!t&&this.bound()&&['serial','epoch','stream','world','character','map','actor','entry','playerEntry'].every(k=>t[k]===c[k])}
- readWorld(){this.world=copy(this.worldSource)}
+ // The collision arrays, visible entities and combat history are unrelated
+ // to a scroll. Keep a detached copy of every field used for validation.
+ scrollSnapshot(){
+  const w=this.worldSource;
+  if(!w)return null;
+  return copy({map:w.map,entry_generation:w.entry_generation,player:w.player,
+    inventory:w.inventory,pets_snapshot_complete:w.pets_snapshot_complete,
+    skills_snapshot_complete:w.skills_snapshot_complete,combat:{target:w.combat?.target}});
+ }
+ readWorld(){this.world=this.scrollSnapshot()}
  owner(w=this.world){const p=w?.player,s=p?.stats;return !!p&&typeof p.name==='string'&&!!p.name&&uint(p.entity_id,8191)&&cell(p.cell)&&(!Object.hasOwn(p,'status')||p.status===0)&&Array.isArray(s)&&s.length===14&&s.every(n=>uint(n,65535))&&p.hp===s[10]&&p.max_hp===s[12]&&p.hp>0&&p.hp<=p.max_hp&&s[11]<=s[13]}
  getProfile(){const list=this.capabilities?.profiles;return exact(this.capabilities,['profiles'])&&Array.isArray(list)&&list.length===1&&profile(list[0])?copy(list[0]):null}
  gate(w=this.world){
@@ -55,7 +64,7 @@ class ReturnScrollUI {
  }
  previewValid(){const p=this.preview;return !!p&&this.current(p)&&this.owner()&&same(p.from,{map:this.world.map,cell:this.motion()?.cell})&&record(p.expected,this.world.inventory?.pocket?.[p.source_slot])&&same(p.profile,this.getProfile())}
  canSelectSource(value,expected){
-  const w=copy(this.worldSource),slot=slotNumber(value),item=slot===null?null:w?.inventory?.pocket?.[slot];
+  const w=this.scrollSnapshot(),slot=slotNumber(value),item=slot===null?null:w?.inventory?.pocket?.[slot];
   return !this.gate(w)&&source(item)&&item.slot===slot&&!!this.getProfile()&&(expected===undefined||record(item,expected));
  }
  selectSource(value,expected){

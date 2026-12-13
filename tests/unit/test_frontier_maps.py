@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import build_playable_maps
 from frontier_index import checked_integrity, index
-from map_registered_regions import frontier, MAP_IDS, FRONTIER_IDS
+from map_registered_regions import frontier, MAP_IDS, FRONTIER_IDS, WALK_IDS, TRAVEL_IDS
 from map_collision import load_collision
 
 WEB = Path(__file__).resolve().parents[2] / 'web'
@@ -15,8 +15,10 @@ WEB = Path(__file__).resolve().parents[2] / 'web'
 
 class FrontierTests(unittest.TestCase):
     def test_no_overlap(self):
-        self.assertEqual(len(frontier()), 22)
-        self.assertEqual(len(set(MAP_IDS + FRONTIER_IDS)), 37)
+        self.assertEqual(len(WALK_IDS), 22)
+        self.assertEqual(TRAVEL_IDS, ('115', '183', '184'))
+        self.assertEqual(len(frontier()), 25)
+        self.assertEqual(len(set(MAP_IDS + FRONTIER_IDS)), 40)
 
     def test_frontier_build_scope(self):
         with patch.object(build_playable_maps, 'build') as build:

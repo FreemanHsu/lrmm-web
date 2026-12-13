@@ -161,7 +161,13 @@ const landmarks=new Map([
  // is shared with other monsters. Check current visible targets on arrival.
  ['boxing-rabbit',{map:'025',x:78,y:208,label:'拳击兔活动区',practice:true}],
  ['practice',   {map:'023',x:203,y:149,label:'南侧练级点',practice:true}],
- ['chinchilla', {map:'023',x:98,y:196,label:'龙猫活动区',practice:true}]
+ ['chinchilla', {map:'023',x:98,y:196,label:'龙猫活动区',practice:true}],
+ // NPC travel is a separate interaction. None of these landmarks is a gate.
+ ['rooney',{map:'059',x:160,y:69,label:'鲁尼'}],
+ ['saruni',{map:'115',x:148,y:119,label:'萨鲁你',local:true}],
+ ['barret-057',{map:'057',x:159,y:104,label:'巴勒特'}],
+ ['barret-183',{map:'183',x:206,y:126,label:'巴勒特',local:true}],
+ ['barret-184',{map:'184',x:206,y:126,label:'巴勒特',local:true}]
 ]);
 // Presentation only. An intermediate map must still describe its own exit.
 function landmarkLabel(map,destination){
@@ -170,7 +176,9 @@ function landmarkLabel(map,destination){
 }
 function itinerary(map,destination){
  const site=landmarks.get(destination),end=site?.map??destination;
- if(!neighbors.has(map)||!neighbors.has(end)||site?.local&&map!==end)return [];
+ // A local landmark needs no walking connection to another map.
+ if(site?.local)return map===end?[map]:[];
+ if(!neighbors.has(map)||!neighbors.has(end))return [];
  const queue=[[map]],seen=new Set([map]);
  for(const path of queue){
   const current=path.at(-1);
