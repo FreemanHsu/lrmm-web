@@ -38,6 +38,13 @@ class PlayWindow(unittest.TestCase):
         self.assertNotIn('ignored-private', json.dumps(window))
         self.assertNotIn('passed', window)
 
+    def test_review_deductions_keep_overlapping_gaps_separate(self):
+        window, = run(row(1), row(3) | dict(input=None, ready=False),
+                      row(8) | dict(input=None, visible=False),
+                      row(9.75) | dict(input=None), row(61), row(64))
+        self.assertEqual(window['deductions'], dict(input_gap_s=60, unavailable_s=6.75))
+        self.assertNotIn('accepted', window)
+
     def test_no_stitching_logins(self):
         a, b = run(row(0), dict(kind='request', path='logout'), row(80),
                    dict(kind='request', path='login'), row(100), row(137))

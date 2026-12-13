@@ -151,6 +151,14 @@ def summarize(records, closed, reloads, errors, requests):
                                 stream=state[3] if type(state[3]) is int else None,
                                 ready=state[4], visible=state[5], map=r['map'] if state[6] else None))
             last = state
+    # Follow the conservative T1801 review convention. Do not credit an
+    # overlap between a long input gap and a non-playable loading interval.
+    # This is a deduction ledger only. Activity still needs manual review.
+    wait_ms = sum((datetime.fromisoformat(b['time']) - datetime.fromisoformat(a['time']))
+                  // timedelta(milliseconds=1)
+                  for a, b in zip(changes, changes[1:]) if a['map'] is None)
+    result['deductions'] = dict(input_gap_s=round(sum(g['seconds'] for g in gaps), 3),
+                                unavailable_s=wait_ms / 1000)
     segments = []
     for i in range(int((end - start)//300000) + 1):
         left = start + i * 300000
