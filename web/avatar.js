@@ -1,7 +1,7 @@
 /* Exact equipment cache selection. Missing art never uses the demo as real art. */
 (function(root){
 'use strict';
-// 0x418bc4..0x418d02. Six ordinary armor records select hb{type}00.
+// 0x418bc4..0x418d02. Seven ordinary armor records select hb{type}00.
 // Only the listed weapons of the same hero share a weapon bank. Keep the
 // selected item IDs, exact head color and original direction/action timeline.
 const heroes=[
@@ -15,7 +15,10 @@ function shareBanks(catalog){
  for(const [type,{colors,low,warrior}] of heroes.entries()){
   const series=[5911,5922,5933,5944].map(i=>i+type);
   const weapons=[...series,low,low+1,low+2,warrior,warrior+11];
-  for(const color of colors)for(const [bank,ids] of [[0,[0]],[1,weapons],[2,[low+3]]]){
+  // The base weapon's SCT visual type is independent of its image number.
+  // Tiger equipment uses type 0 and image 3. Older indexes lack that bank.
+  const banks=[[0,[0],null],[1,weapons,0],[2,[low+3],1],[3,[6108+type],0]];
+  for(const color of colors)for(const [bank,ids,visualType] of banks){
    const base=catalog[`${type}:${ids[0]}:0:${color}`];
    const stem=bank?`hw${type}0${bank-1}`:'unarmed';
    const name=(w,a)=>`type${type}-hb${type}00-${stem}-a${a}-w${w}-c${color}-hair-layer4-v2`;
@@ -23,12 +26,12 @@ function shareBanks(catalog){
       base.render_profile!=='hair-layer4-v2'||base.character_type!==type||base.color!==color||
       base.color_rendering?.layer!==4||base.color_rendering.mode!=='hair_tint'||
       base.equipment?.weapon?.item!==ids[0]||base.equipment?.armor?.item!==0||
-      bank&&(base.equipment.weapon.image_number!==bank||base.equipment.weapon.item_type!==bank-1))continue;
-   for(const w of ids)for(const a of [0,5905,5916,5927,5938,8353,8364]){
+      bank&&(base.equipment.weapon.image_number!==bank||base.equipment.weapon.item_type!==visualType))continue;
+   for(const w of ids)for(const a of [0,5905,5916,5927,5938,6102,8353,8364]){
     const id=`${type}:${w}:${a}:${color}`;
     if(Object.hasOwn(catalog,id))continue;
     aliases[id]={...base,key:name(w,a),equipment:{
-     weapon:w?{item:w,item_type:series.includes(w)?0:1,image_number:bank}:base.equipment.weapon,
+     weapon:w?{item:w,item_type:series.includes(w)||bank===3?0:1,image_number:bank}:base.equipment.weapon,
      armor:a?{item:a,item_type:0,image_number:0}:base.equipment.armor
     },build_basis:'Verified ordinary equipment sharing the same original body and weapon banks.'};
    }

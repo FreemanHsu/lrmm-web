@@ -1,9 +1,10 @@
-"""Seven exact packs, independent raw-pixel composition, and isolated rebuilds."""
+"""Seven historical dye packs, independent raw pixels, and full isolated rebuilds."""
 import _paths
 import hashlib
 import json
 import os
 from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -13,10 +14,14 @@ from test_avatar_tint import independent_an_frames
 import test_avatar_tint as tint_reference
 
 PROJECT = Path(__file__).resolve().parents[2]
-OUTPUT = PROJECT / 'var/t787-build'
 CLIENT = Path(os.environ.get('LRMM_CLIENT_ROOT', PROJECT / 'client-data'))
 COLORS = (8569, 23017, 22176)
 EXPECTED = {f'0:9315:9001:{c}' for c in (*COLORS, 65535)} | {f'0:0:0:{c}' for c in COLORS}
+FULL = EXPECTED | {
+    f'{hero}:{item}:0:{color}'
+    for hero, colors in enumerate(supported.HEAD_OPTIONS)
+    for color in colors for item in (0, 5911 + hero, (192, 202, 222, 212)[hero], 6108 + hero)
+}
 
 
 def hashes(folder):
@@ -34,8 +39,11 @@ class DyeAvatarCacheTests(unittest.TestCase):
         if missing:
             raise unittest.SkipTest('Original resources unavailable; set LRMM_CLIENT_ROOT: ' + ', '.join(missing))
         cls.source_before = {p: hashlib.sha256((CLIENT / p).read_bytes()).hexdigest() for p in required}
-        cls.catalog = supported.build(CLIENT, OUTPUT / 'first')
-        cls.second = supported.build(CLIENT, OUTPUT / 'second')
+        temp = tempfile.TemporaryDirectory(prefix='dye-rebuild-', dir=os.environ.get('LRMM_ASSET_TEST_TMP'))
+        cls.addClassCleanup(temp.cleanup)
+        cls.output = Path(temp.name)
+        cls.catalog = supported.build(CLIENT, cls.output / 'first')
+        cls.second = supported.build(CLIENT, cls.output / 'second')
         cls.raw = {name: independent_an_frames(CLIENT / 'data/sprite' / name, tinted=False) for name in names}
         cls.hair = {}
         for color in COLORS:
@@ -49,28 +57,31 @@ class DyeAvatarCacheTests(unittest.TestCase):
                 cls.hair[color] = independent_an_frames(CLIENT / 'data/sprite/hh000.an')
 
     def test_exact_index_and_all_rebuild_bytes(self):
-        self.assertEqual(set(self.catalog), EXPECTED)
+        self.assertEqual(set(self.catalog), FULL)
+        self.assertEqual(len(FULL), 52)
         self.assertEqual(self.catalog, self.second)
-        self.assertEqual(hashes(OUTPUT / 'first'), hashes(OUTPUT / 'second'))
-        self.assertEqual(len(hashes(OUTPUT / 'first')), 22)
-        script = (OUTPUT / 'first/avatar-assets.js').read_text()
+        first = hashes(self.output / 'first')
+        self.assertEqual(first, hashes(self.output / 'second'))
+        self.assertEqual(len(first), 3 * len(FULL) + 1)
+        script = (self.output / 'first/avatar-assets.js').read_text()
         self.assertEqual(json.loads(script.removeprefix('window.LRMM_AVATARS=').removesuffix(';\n')), self.catalog)
         for key, actor in self.catalog.items():
-            self.assertTrue((OUTPUT / 'first' / actor['atlas']).is_file())
+            self.assertTrue((self.output / 'first' / actor['atlas']).is_file())
             self.assertEqual(actor['render_profile'], 'hair-layer4-v2')
             self.assertEqual(key, f"{actor['character_type']}:{actor['equipment']['weapon']['item']}:{actor['equipment']['armor']['item']}:{actor['color']}")
         self.assertNotIn('0:0:0:65535', self.catalog)
         self.assertNotIn('0:0:9001:23017', self.catalog)
 
-    def test_each_atlas_uses_only_original_layers_and_expected_hair_pixels(self):
-        for key, runtime in self.catalog.items():
+    def test_seven_original_dye_packs_use_only_original_layers_and_expected_hair_pixels(self):
+        for key in sorted(EXPECTED):
+            runtime = self.catalog[key]
             with self.subTest(key=key):
-                folder = OUTPUT / 'first/appearance' / runtime['key']
+                folder = self.output / 'first/appearance' / runtime['key']
                 actor = json.loads((folder / 'avatar.json').read_text())
                 color = actor['color']
                 weapon = actor['equipment']['weapon']['item']
                 baseline_key = f'0:{weapon}:{actor["equipment"]["armor"]["item"]}:8569'
-                baseline = json.loads((OUTPUT / 'first/appearance' / self.catalog[baseline_key]['key'] / 'avatar.json').read_text())
+                baseline = json.loads((self.output / 'first/appearance' / self.catalog[baseline_key]['key'] / 'avatar.json').read_text())
                 for field in ('source_sha256', 'bounds', 'layer_mapping', 'anchor'):
                     self.assertEqual(actor[field], baseline[field])
                 self.assertEqual(len(actor['clips']), 72)
@@ -108,7 +119,7 @@ class DyeAvatarCacheTests(unittest.TestCase):
 
     def test_three_existing_packs_remain_byte_identical(self):
         historical = json.loads((PROJECT / 'docs/evidence/t197-avatar-hair-offline.json').read_text())
-        actual = hashes(OUTPUT / 'first')
+        actual = hashes(self.output / 'first')
         previous = {name: digest for name, digest in historical['output_sha256'].items()
                     if name.startswith('appearance/')}
         self.assertEqual(len(previous), 9)

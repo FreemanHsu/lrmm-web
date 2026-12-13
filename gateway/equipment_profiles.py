@@ -18,6 +18,10 @@ STARTER_ITEMS = (5904, 5905, 5906, 5907, 5908, 5909)
 # source verification in tools/review_world_equipment.py. No live DB claim.
 WORLD_EVIDENCE_SHA256 = 'ad3de647498faa0e91aa04a4706de3a66c606baf7c16428458824311e8d377e2'
 WORLD_PROFILE = 'world-static-' + WORLD_EVIDENCE_SHA256
+# Keep the original 75 identities stable. This digest covers only 6101..6111
+# and the same four masks, using review_world_equipment.fingerprint.
+TIGER_EVIDENCE_SHA256 = '364881d290e384732fde88dd14ca9c667f794e409518373b79787a363add1676'
+TIGER_PROFILE = 'tiger-static-' + TIGER_EVIDENCE_SHA256
 # First and alternate slot, in original order. For these records only,
 # block_part0/1 equal equip_part0/1 and equip_part2 is always zero.
 _SLOTS = MappingProxyType({
@@ -43,6 +47,9 @@ def _world_rules():
     for base, level in ((8346, 0), (8357, 10)):
         for offset, kind in enumerate((1, 4, 3, 2, 14, 21, 20, 15, 25, 23, 24)):
             rows[base + offset] = (level, kind, 14, WORLD_PROFILE)
+    for item, kind in enumerate((14, 15, 21, 20, 24, 25, 23, 1, 4, 2, 3), start=6101):
+        level = 31 if item <= 6104 else 32 if item <= 6107 else 33
+        rows[item] = (level, kind, 2, TIGER_PROFILE)
     return rows
 
 

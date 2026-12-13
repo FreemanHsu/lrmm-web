@@ -81,13 +81,13 @@ async function test(name,run){await run();passed++;console.log('Avatar: '+name)}
  await test('four hero banks share verified art only, preserving separate armor and weapon identities',async()=>{
   const catalog={},expected=new Map();
   for(const [kind,color,low,second,warrior] of [[0,8569,189,192,8346],[1,10719,199,202,8347],[2,5624,219,222,8349],[3,605,209,212,8348]]){
-   for(const [weapon,bank] of [[0,0],[5911+kind,1],[second,2]]){
+   for(const [weapon,bank] of [[0,0],[5911+kind,1],[second,2],[6108+kind,3]]){
     const file=bank?`hw${kind}0${bank-1}`:'unarmed',name=`type${kind}-hb${kind}00-${file}-a0-w${weapon}-c${color}-hair-layer4-v2`;
     const src={...pack,character_type:kind,key:name,color,atlas:`appearance/${name}/atlas.png`,
-     color_rendering:{layer:4,mode:'hair_tint'},equipment:{armor:{item:0},weapon:{item:weapon,image_number:bank,item_type:bank-1}}};
+     color_rendering:{layer:4,mode:'hair_tint'},equipment:{armor:{item:0},weapon:{item:weapon,image_number:bank,item_type:bank===3?0:bank-1}}};
     catalog[`${kind}:${weapon}:0:${color}`]=src;
     for(const w of bank===1?[5911+kind,5922+kind,5933+kind,5944+kind,low,low+1,low+2,warrior,warrior+11]:[weapon]){
-     for(const a of [0,5905,5916,5927,5938,8353,8364])expected.set(`${kind}:${w}:${a}:${color}`,src.atlas);
+     for(const a of [0,5905,5916,5927,5938,6102,8353,8364])expected.set(`${kind}:${w}:${a}:${color}`,src.atlas);
     }
    }
   }
@@ -105,6 +105,23 @@ async function test(name,run){await run();passed++;console.log('Avatar: '+name)}
   assert.equal(avatar.current.key,'type3-hb300-hw300-a5927-w5925-c605-hair-layer4-v2');
   await avatar.select({...silver,player:{type:0,color:8569}});assert.equal(avatar.current,null);
   await avatar.select({...silver,player:{type:3,color:8569}});assert.equal(avatar.current,null);
+  const tiger={player:{type:3,color:605},inventory:{equipment:{1:{item:6111},3:{item:6102}}}};
+  await complete(start(avatar,tiger));
+  assert.equal(avatar.current.key,'type3-hb300-hw302-a6102-w6111-c605-hair-layer4-v2');
+  assert.equal(avatar.current.equipment.weapon.item_type,0);
+  assert.equal(avatar.current.equipment.weapon.image_number,3);
+  assert.equal(avatar.current.atlas,catalog['3:6111:0:605'].atlas);
+  assert.notEqual(avatar.current.atlas,catalog['3:5914:0:605'].atlas);
+  await avatar.select({...tiger,player:{type:0,color:8569}});assert.equal(avatar.current,null);
+  for(const change of [null,{item_type:2},{image_number:1}]){
+   const old={...catalog},bank=old['3:6111:0:605'];
+   if(!change)delete old['3:6111:0:605'];
+   else old['3:6111:0:605']={...bank,equipment:{...bank.equipment,weapon:{...bank.equipment.weapon,...change}}};
+   const oldWindow={LRMM_AVATARS:old};
+   vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/avatar.js','utf8'),{window:oldWindow,Image:global.Image});
+   assert.equal(oldWindow.LRMM_AVATARS['3:6111:6102:605'],undefined);
+   assert.equal(oldWindow.LRMM_AVATARS['3:5925:6102:605'].atlas,catalog['3:5914:0:605'].atlas);
+  }
  });
  await test('old wrong-layer cache cannot display even with matching equipment identity',async()=>{
   for(const profile of [undefined,'body-layer1','hair-layer4-v1']){

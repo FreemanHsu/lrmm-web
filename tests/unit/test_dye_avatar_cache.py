@@ -37,9 +37,9 @@ class DyeOutputTests(unittest.TestCase):
                 catalog = supported.build(root / 'client', str(root / 'explicit'))
             expected = {(0, 9315, 9001, c) for c in (65535, 8569, 23017, 22176)} | {
                 (kind, weapon, 0, color) for kind, colors in enumerate(supported.HEAD_OPTIONS)
-                for color in colors for weapon in (0, 5911 + kind, (192, 202, 222, 212)[kind])}
+                for color in colors for weapon in (0, 5911 + kind, (192, 202, 222, 212)[kind], 6108 + kind)}
             self.assertEqual(set(calls), expected)
-            self.assertEqual(len(calls), 40)
+            self.assertEqual(len(calls), 52)
             self.assertEqual(set(catalog), {':'.join(map(str, row)) for row in expected})
             self.assertFalse((root / 'forbidden').exists())
             self.assertTrue((root / 'explicit/avatar-assets.js').is_file())

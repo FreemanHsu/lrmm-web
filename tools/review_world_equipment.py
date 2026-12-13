@@ -9,7 +9,8 @@ from research_core_save import Ext3Snapshot
 from research_hp_item import TABLE_HASHES, ROOT_IMAGE, SCT, TABLE, crypt
 from research_basic_shop import lp_fields
 from research_ordinary_consumables import matching_rows
-from equipment_profiles import WORLD_EVIDENCE_SHA256, WORLD_PROFILE, ITEMS, profile, hero_mask
+from equipment_profiles import (WORLD_EVIDENCE_SHA256, WORLD_PROFILE, TIGER_EVIDENCE_SHA256,
+                                TIGER_PROFILE, ITEMS, profile, hero_mask)
 
 PINS = {
     's_item.frm': TABLE_HASHES['s_item.frm'],
@@ -26,6 +27,7 @@ SERVER = ('idx', 'maxCnt', *COMMON, 'duration', 'restrict_type',
 # Fixed sets checked independently of which items the gateway exposes.
 GROUPS = {0: [base + i for base in (189, 199, 209, 219) for i in range(4)],
           2: list(range(5911, 5948)), 14: list(range(8346, 8368))}
+TIGER_IDS = range(6101, 6112)
 
 
 def fingerprint(rows, masks):
@@ -54,6 +56,9 @@ def review(tables):
     scope = {i: restrict for restrict, ids in GROUPS.items() for i in ids}
     if set(scope) != {i for i in ITEMS if profile(i)['configuration_profile'] == WORLD_PROFILE}:
         raise ValueError('Reviewed IDs differ from gateway')
+    if set(TIGER_IDS) != {i for i in ITEMS if profile(i)['configuration_profile'] == TIGER_PROFILE}:
+        raise ValueError('Reviewed tiger IDs differ from gateway')
+    scope.update(dict.fromkeys(TIGER_IDS, 2))
     items = {}
     for line in crypt(tables['item.sct'], 123, TABLE[500]).decode('gb18030').splitlines():
         row = line.split('\t')
@@ -69,16 +74,21 @@ def review(tables):
                 or values['restrict_type'] != scope[item] or int(row[20]) != 2
                 or (values['restrict_type'] | int(row[20])) & (1 << 5)):
             raise ValueError(f'Wear fields mismatch: {item}')
-        if profile(item) != values | {'configuration_profile': WORLD_PROFILE}:
+        tiger = item in TIGER_IDS
+        if tiger and list(map(int, row[5:7])) != [0, 3 if item >= 6108 else 0]:
+            raise ValueError(f'Tiger appearance mapping mismatch: {item}')
+        if profile(item) != values | {'configuration_profile': TIGER_PROFILE if tiger else WORLD_PROFILE}:
             raise ValueError(f'Gateway profile mismatch: {item}')
         items[item] = values
     if items.keys() != scope.keys():
         raise ValueError('Incomplete client item set')
-    digest = fingerprint([items[i] for i in sorted(items)], masks)
-    if digest != WORLD_EVIDENCE_SHA256:
-        raise ValueError(f'Incorrect profile digest: {digest}')
-    return {'static_items': len(items), 'masks': masks, 'sha256': digest,
-            'server_restrict_counts': {k: len(v) for k, v in GROUPS.items()},
+    digest = fingerprint([items[i] for i in sorted(items) if i not in TIGER_IDS], masks)
+    tiger_digest = fingerprint([items[i] for i in TIGER_IDS], masks)
+    if digest != WORLD_EVIDENCE_SHA256 or tiger_digest != TIGER_EVIDENCE_SHA256:
+        raise ValueError(f'Incorrect profile digest: {digest} / {tiger_digest}')
+    return {'static_items': len(items), 'masks': masks, 'sha256': fingerprint([items[i] for i in sorted(items)], masks),
+            'world_sha256': digest, 'tiger_sha256': tiger_digest,
+            'server_restrict_counts': {k: list(scope.values()).count(k) for k in GROUPS},
             'client_restrict': 2, 'live_verified': False}
 
 

@@ -46,8 +46,8 @@
       "sha256": "e2f9769fbf32400057391127d24016639068a9b999f6ba3a37aba3014fa28560"
     },
     "avatar-assets.js": {
-      "bytes": 1336068,
-      "sha256": "5ded76d51a958bca06299d88344b9e10ecc4f53af4a8d0dc5667d50350e7f9cd"
+      "bytes": 1740308,
+      "sha256": "8ed9c52dcd895e3754e209eca9aabee39032c84374b26676533b4258d7e23526"
     },
     "character-ina-atlas.png": {
       "bytes": 1614785,
@@ -2872,6 +2872,150 @@
     "gameplay/245.png": {
       "bytes": 359046,
       "sha256": "22d67b15fa90510fd4e285529aa50ab92b49968499f6bd292bbfdcac043cbd06"
+    },
+    "appearance/type3-hb300-hw302-a0-w6111-c605-hair-layer4-v2/atlas.png": {
+      "bytes": 1231497,
+      "sha256": "b3ad87e9580f6b15e4197f452a37a05c654c56295a0839e9ec9405c9df13d449"
+    },
+    "appearance/type3-hb300-hw302-a0-w6111-c605-hair-layer4-v2/avatar.json": {
+      "bytes": 4215352,
+      "sha256": "027376d25aaa180895afbd02aee007ef21d32213898a40c8dc3700374e920404"
+    },
+    "appearance/type3-hb300-hw302-a0-w6111-c605-hair-layer4-v2/contact-sheet.png": {
+      "bytes": 238840,
+      "sha256": "0cd94174356002f0d6f75f9cbcf238304ab10554ac164055fda26bfb2d76d38d"
+    },
+    "appearance/type2-hb200-hw202-a0-w6110-c5624-hair-layer4-v2/atlas.png": {
+      "bytes": 1499003,
+      "sha256": "1fcd90ff33d51f16c0cb3569010dbc0ffa410e5507ea5f20bd0bad500120015e"
+    },
+    "appearance/type2-hb200-hw202-a0-w6110-c5624-hair-layer4-v2/avatar.json": {
+      "bytes": 4492864,
+      "sha256": "ce1e917856ad171ea51c38fa2410de047d83f95f0de801d3c4007ca1c1fa240c"
+    },
+    "appearance/type2-hb200-hw202-a0-w6110-c5624-hair-layer4-v2/contact-sheet.png": {
+      "bytes": 296402,
+      "sha256": "6c5458129d6e5901c93f712fc9f671d9d835c16d481940850a54e0dc5744a79e"
+    },
+    "appearance/type3-hb300-hw302-a0-w6111-c24288-hair-layer4-v2/atlas.png": {
+      "bytes": 1198268,
+      "sha256": "4a9d7c1e1d4caa78a14e58307fd752dc75630f0158a3ea99c554ba0e404a5a86"
+    },
+    "appearance/type3-hb300-hw302-a0-w6111-c24288-hair-layer4-v2/avatar.json": {
+      "bytes": 4215358,
+      "sha256": "a9f7cee6650c7ec7d5bbff6bd4b8a5d7fd4bf1ee84ebb8dbf7388c71f1d4ed97"
+    },
+    "appearance/type3-hb300-hw302-a0-w6111-c24288-hair-layer4-v2/contact-sheet.png": {
+      "bytes": 234852,
+      "sha256": "8c6796ad01d77dbbc75a5f7e3ee9bfa2d51fa6680f962e53db9cb1bedc60b9a9"
+    },
+    "appearance/type1-hb100-hw102-a0-w6109-c32736-hair-layer4-v2/atlas.png": {
+      "bytes": 1299931,
+      "sha256": "190c066a943345f47ef42f9029856d84e7cee6fa7edb92d3d84f3894f5a6071d"
+    },
+    "appearance/type1-hb100-hw102-a0-w6109-c32736-hair-layer4-v2/avatar.json": {
+      "bytes": 4291813,
+      "sha256": "884bb086ce27197f884edace8781c65ed7a9d137c125115b1461acec2a990918"
+    },
+    "appearance/type1-hb100-hw102-a0-w6109-c32736-hair-layer4-v2/contact-sheet.png": {
+      "bytes": 261562,
+      "sha256": "6a0c7af03d599cc7e551f12894750474234ef58e80544bcd0490afb942085293"
+    },
+    "appearance/type0-hb000-hw002-a0-w6108-c22176-hair-layer4-v2/atlas.png": {
+      "bytes": 1608094,
+      "sha256": "d9cb80b81c2f21e906f29d2390c905dc0e559159330ea9338ec1b7fbbdcb697e"
+    },
+    "appearance/type0-hb000-hw002-a0-w6108-c22176-hair-layer4-v2/avatar.json": {
+      "bytes": 3775389,
+      "sha256": "179d22286c4cadb8bbac613470f4a6ac3e609e0f5fec0adf397708e8160c0dce"
+    },
+    "appearance/type0-hb000-hw002-a0-w6108-c22176-hair-layer4-v2/contact-sheet.png": {
+      "bytes": 315694,
+      "sha256": "c2b0765c881a686b08d03641ab9a78ac01bc9232cd83778ff75f798d7d9d23f5"
+    },
+    "appearance/type0-hb000-hw002-a0-w6108-c23017-hair-layer4-v2/atlas.png": {
+      "bytes": 1698132,
+      "sha256": "dc81597b48acf61f15810bcc78852de9e9e07e6a5070826d8557db3906789885"
+    },
+    "appearance/type0-hb000-hw002-a0-w6108-c23017-hair-layer4-v2/avatar.json": {
+      "bytes": 3775389,
+      "sha256": "2ac8363c438a7aa778d939ea7a98972eb2b503ac955ab1ec6cfce71a8cd79837"
+    },
+    "appearance/type0-hb000-hw002-a0-w6108-c23017-hair-layer4-v2/contact-sheet.png": {
+      "bytes": 331546,
+      "sha256": "69d9dd6fa76365385f80998dfb51badbdb02d61ecd4387e59783e7188c6225ae"
+    },
+    "appearance/type1-hb100-hw102-a0-w6109-c10719-hair-layer4-v2/atlas.png": {
+      "bytes": 1350174,
+      "sha256": "f5b4bb09994b32ea159899b45b1afcbf5012f987ceae46a5e7042bbf5f19c2d1"
+    },
+    "appearance/type1-hb100-hw102-a0-w6109-c10719-hair-layer4-v2/avatar.json": {
+      "bytes": 4291813,
+      "sha256": "d2f226af89f38902da176cfaf2b5c0bd9d0420faf98911fb877472c8a66bf4fc"
+    },
+    "appearance/type1-hb100-hw102-a0-w6109-c10719-hair-layer4-v2/contact-sheet.png": {
+      "bytes": 270202,
+      "sha256": "3634d530c0731a17aaf05a7526c380004a67fcdf56c544725af7e26b277acec9"
+    },
+    "appearance/type2-hb200-hw202-a0-w6110-c19848-hair-layer4-v2/atlas.png": {
+      "bytes": 1507316,
+      "sha256": "79fbce195a89cb68e619927c2fbbc0b957edd4b0782f62ea4ac43e92cb63bd81"
+    },
+    "appearance/type2-hb200-hw202-a0-w6110-c19848-hair-layer4-v2/avatar.json": {
+      "bytes": 4492867,
+      "sha256": "c1af1105f5fad9c05c7615f3e97492701fcdb3061759c24f2aad4793bd925b1b"
+    },
+    "appearance/type2-hb200-hw202-a0-w6110-c19848-hair-layer4-v2/contact-sheet.png": {
+      "bytes": 297544,
+      "sha256": "edafbb8f2321c9f09b65e6ffc395857da1d5548e893faa136d988c754f097ac1"
+    },
+    "appearance/type1-hb100-hw102-a0-w6109-c23938-hair-layer4-v2/atlas.png": {
+      "bytes": 1300156,
+      "sha256": "dc2d69968419fa8aba5112316667c2297f7db37905e564f4a5d1110fb22aed19"
+    },
+    "appearance/type1-hb100-hw102-a0-w6109-c23938-hair-layer4-v2/avatar.json": {
+      "bytes": 4291813,
+      "sha256": "910a22a5130b43da9cb03ede1abb8771c864b38e38262a0b22a39ca1e6e6166b"
+    },
+    "appearance/type1-hb100-hw102-a0-w6109-c23938-hair-layer4-v2/contact-sheet.png": {
+      "bytes": 261012,
+      "sha256": "70d0de344c47bb6abe2240a7718070e7a0bee51ac7eea9cbfb6d8facc37c54e4"
+    },
+    "appearance/type2-hb200-hw202-a0-w6110-c19008-hair-layer4-v2/atlas.png": {
+      "bytes": 1378794,
+      "sha256": "c4bd4dde175156c6523d6804e28f8927c841ebe76c2d9851322e98b096327c69"
+    },
+    "appearance/type2-hb200-hw202-a0-w6110-c19008-hair-layer4-v2/avatar.json": {
+      "bytes": 4492867,
+      "sha256": "d5339dacfb6b63abf7ca52cb6be69d8a7be6434e1595d6565bd068ec7f5e6e84"
+    },
+    "appearance/type2-hb200-hw202-a0-w6110-c19008-hair-layer4-v2/contact-sheet.png": {
+      "bytes": 275956,
+      "sha256": "5dc9e582ee7b6c7e3cad56f4fa656621a38ecf14712a6fc64038a4da2ce05a05"
+    },
+    "appearance/type3-hb300-hw302-a0-w6111-c21928-hair-layer4-v2/atlas.png": {
+      "bytes": 1236452,
+      "sha256": "6df93d3734d4b76aff543a1304860238808f502f0a908043266b77ce4880f71f"
+    },
+    "appearance/type3-hb300-hw302-a0-w6111-c21928-hair-layer4-v2/avatar.json": {
+      "bytes": 4215358,
+      "sha256": "6e4329bd4356fb76c2ad181c85f4006759f852293e212b247a5f928dd0f04164"
+    },
+    "appearance/type3-hb300-hw302-a0-w6111-c21928-hair-layer4-v2/contact-sheet.png": {
+      "bytes": 241325,
+      "sha256": "03f508f8eceeea179a3652045d6a11bd28653ac4b86eee6644d751b5adf9b2ad"
+    },
+    "appearance/type0-hb000-hw002-a0-w6108-c8569-hair-layer4-v2/atlas.png": {
+      "bytes": 1680248,
+      "sha256": "c0672ab8d1d33748024001dd9488570564cee124f9766611dadfe27830422728"
+    },
+    "appearance/type0-hb000-hw002-a0-w6108-c8569-hair-layer4-v2/avatar.json": {
+      "bytes": 3775386,
+      "sha256": "884b10bf16e561cce70597c91f5b5c15d439db82b416ab35a39c25bf0a594e50"
+    },
+    "appearance/type0-hb000-hw002-a0-w6108-c8569-hair-layer4-v2/contact-sheet.png": {
+      "bytes": 328151,
+      "sha256": "be6d0066c68c7f90092a61b3f619a0d13f70e65ebdf0eec477d585277bdca1bb"
     }
   },
   "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate. T956 adds fixed owner9lv1 dual ef090/091, type0 action3 and WAV97; target action2/species audio and Windows parity remain partial. T958 adds owner10lv1 ef060 plus local cosmetic CRT-mod3 ef061/062/063 and two WAV98 creation requests; original RNG seed sequence and Windows mixer remain unverified."

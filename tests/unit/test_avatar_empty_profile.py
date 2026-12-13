@@ -14,6 +14,16 @@ OUTPUT = Path(__file__).resolve().parents[2] / 'var/t197-avatar-unit'
 
 
 class EmptyEquipmentTests(unittest.TestCase):
+    def test_tiger_appearance_fields_fail_closed(self):
+        for item, kind, fields in ((6102, 'armor', (1, 0)), (6111, 'weapon', (0, 1)),
+                                   (6111, 'weapon', (1, 3)), (6108, 'weapon', (0, 2))):
+            value = dict(item=item, item_type=fields[0], image_number=fields[1])
+            with self.subTest(item=item, fields=fields), self.assertRaises(UnsupportedAppearance):
+                _equipment({item: value}, item, kind)
+        for hero in range(3):
+            with self.assertRaisesRegex(UnsupportedAppearance, 'Unverified hero'):
+                build_avatar('/missing', OUTPUT/'invalid', hero, 6111, 6102)
+
     def test_zero_bypasses_catalog_even_if_a_row_zero_exists(self):
         for kind in ('weapon', 'armor'):
             self.assertEqual(_equipment({0: {'item': 0, 'item_type': 5, 'image_number': 19}}, 0, kind),
@@ -108,12 +118,12 @@ class CatalogProfileTests(unittest.TestCase):
             catalog = supported.build(client_root=self.root / 'not-read-client')
         expected = {(0, 9315, 9001, color) for color in (65535, 8569, 23017, 22176)} | {
             (kind, weapon, 0, color) for kind, colors in enumerate(supported.HEAD_OPTIONS)
-            for color in colors for weapon in (0, 5911 + kind, (192, 202, 222, 212)[kind])}
+            for color in colors for weapon in (0, 5911 + kind, (192, 202, 222, 212)[kind], 6108 + kind)}
         self.assertEqual(set(calls), expected)
         self.assertEqual(len(calls), len(expected))
         self.assertEqual(set(catalog), {':'.join(map(str, key)) for key in expected})
         self.assertIn('not live state', catalog['0:0:0:8569']['build_basis'])
-        self.assertEqual(len(catalog), 40)
+        self.assertEqual(len(catalog), 52)
         self.assertTrue((self.root / 'out/avatar-assets.js').is_file())
 
 

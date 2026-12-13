@@ -106,14 +106,14 @@ class WorldGearTests(unittest.TestCase):
         for kind, low, warrior in ((0, 189, 8346), (1, 199, 8347), (2, 219, 8349), (3, 209, 8348)):
             weapons = {i for i in ITEMS if profile(i)['equip_part0'] == 1 and
                        hero_mask(kind) & (1 << profile(i)['equip_type'])}
-            series = {base + kind for base in (5911, 5922, 5933, 5944)}
+            series = {base + kind for base in (5911, 5922, 5933, 5944, 6108)}
             self.assertEqual(weapons, series | {low, low + 1, low + 2, low + 3, warrior, warrior + 11})
             for item in weapons:
                 self.assertEqual(_equipment(catalog, item, 'weapon'),
                                  dict(item=item, item_type=0 if item in series else 1,
-                                      image_number=2 if item == low + 3 else 1))
+                                      image_number=3 if item == 6108 + kind else 2 if item == low + 3 else 1))
         armor = {i for i in ITEMS if profile(i)['equip_part0'] == 3}
-        self.assertEqual(armor, {5905, 5916, 5927, 5938, 8353, 8364})
+        self.assertEqual(armor, {5905, 5916, 5927, 5938, 6102, 8353, 8364})
         for item in armor:
             self.assertEqual(_equipment(catalog, item, 'armor'), dict(item=item, item_type=0, image_number=0))
 
@@ -133,6 +133,30 @@ class WorldGearTests(unittest.TestCase):
             self.assertEqual(sum(len(c['steps']) for c in worn['clips']), 1368)
             self.assertEqual(base['clips'], worn['clips'])
             self.assertEqual((a / 'atlas.png').read_bytes(), (b / 'atlas.png').read_bytes())
+
+    def test_tiger_gear_keeps_the_third_weapon_bank_and_original_body(self):
+        if not (CLIENT_ROOT / 'data/sprite/hg300.ina').is_file():
+            self.skipTest('Original client resources unavailable')
+        OUTPUT.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=OUTPUT) as tmp:
+            base, worn = Path(tmp)/'base', Path(tmp)/'worn'
+            for hero, color in enumerate((8569, 10719, 5624, 605)):
+                weapon = 6108 + hero
+                actor = build_avatar(CLIENT_ROOT, worn, hero, weapon, 6102, color)
+                self.assertEqual(actor['equipment']['weapon'], dict(item=weapon, item_type=0, image_number=3))
+                self.assertEqual(actor['layer_mapping']['1']['file'], f'hb{hero}00.an')
+                for layer in ('0', '5'):
+                    self.assertEqual(actor['layer_mapping'][layer]['file'], f'hw{hero}02.an')
+                self.assertEqual(len(actor['clips']), 72)
+                self.assertEqual(sum(len(c['steps']) for c in actor['clips']), (1224, 1392, 1456, 1368)[hero])
+            unarmored = build_avatar(CLIENT_ROOT, base, 3, 6111, 0, 605)
+            self.assertEqual(actor['clips'], unarmored['clips'])
+            self.assertEqual((base/'atlas.png').read_bytes(), (worn/'atlas.png').read_bytes())
+            read = Path.read_bytes
+            with patch.object(Path, 'read_bytes', lambda p: read(p) + (b'!' if p.name == 'hw302.an' else b'')):
+                with self.assertRaisesRegex(UnsupportedAppearance, 'tiger weapon layer'):
+                    build_avatar(CLIENT_ROOT, Path(tmp)/'changed', 3, 6111, 0, 605)
+                self.assertFalse((Path(tmp)/'changed').exists())
 
 
 class AvatarSourceTests(unittest.TestCase):

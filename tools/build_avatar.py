@@ -20,6 +20,12 @@ from protocol import TABLE, crypt
 
 
 RENDER_PROFILE = 'hair-layer4-v2'
+TIGER_WEAPON_SHA256 = (
+    '13a46afbf2061c7cbeb7993eba5ec78624b0370d03b77f847485c36d39e56984',
+    'ee97d73db41960a41404510700abe8a1058e9bb1688336c290f3690484d0d147',
+    '2c65151df2c34c29acfca0ee1617e3349964516e57fde368a6cfe7699a90a2b0',
+    'd775317043529e63311cd8f3ccf44f72e3376b2e3418ec1f017cbfcc5929eeb0',
+)
 
 
 def decode_pixels(payload, width, height):
@@ -104,13 +110,13 @@ def _equipment(catalog, item, kind):
     # In 0x418bc4..0x418d02 the weapon bank uses column 6 alone,
     # whereas ordinary visual type 0 armor selects body bank zero.
     # Keep the actual item identity even when two appearances coincide.
-    if kind == 'armor' and item in (5905, 5916, 5927, 5938, 8353, 8364):
+    if kind == 'armor' and item in (5905, 5916, 5927, 5938, 6102, 8353, 8364):
         expected = {'item': item, 'item_type': 0, 'image_number': 0}
         if entry != expected:
             raise UnsupportedAppearance(f'armor: unexpected body bank for {item}')
         return entry
-    if kind == 'weapon' and any(first <= item < first + 4 for first in (5911, 5922, 5933, 5944)):
-        expected = {'item': item, 'item_type': 0, 'image_number': 1}
+    if kind == 'weapon' and any(first <= item < first + 4 for first in (5911, 5922, 5933, 5944, 6108)):
+        expected = {'item': item, 'item_type': 0, 'image_number': 3 if 6108 <= item <= 6111 else 1}
         if entry != expected:
             raise UnsupportedAppearance(f'weapon: unexpected weapon bank for {item}')
         return entry
@@ -191,6 +197,10 @@ def build_avatar(client_root, output_dir, character_type, weapon_item, armor_ite
         mapping[0] = {'file': weapon_file, 'timeline_layer': 2, 'directions': list(range(1, 8))}
         mapping[5] = {'file': weapon_file, 'timeline_layer': 2, 'directions': [0]}
     sprite = root / 'data/sprite'
+    if 6108 <= weapon_item <= 6111:
+        if (weapon_item != 6108 + character_type or
+                hashlib.sha256((sprite / weapon_file).read_bytes()).hexdigest() != TIGER_WEAPON_SHA256[character_type]):
+            raise UnsupportedAppearance('Unverified tiger weapon layer')
     ina = parse_ina(sprite / source)
     if ina['directions'] != 8 or [a['id'] for a in ina['actions']] != list(range(9)):
         raise UnsupportedAppearance('Expected a 9-action, 8-direction hero INA')
