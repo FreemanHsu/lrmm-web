@@ -10,6 +10,34 @@ const inactive=p=>p.variant===1||p.status===1;
 const plainLeft=e=>e.button===0&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey;
 const editing=()=>document.activeElement?.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'');
 const petName=p=>p.name||window.gameplay?.name?.(p.resource)||'宠物 #'+p.resource;
+// Display only. [main, sub, result] mirrors gateway/pet_synthesis_recipes.py
+// (checked by test_pet_recipe_hints.py). It never participates in a query.
+const recipePairs=[
+ [29,208,33],[77,327,196],[101,341,181],[208,21,269],[208,195,269],
+ [208,213,69],[208,249,69],[208,272,269],[258,208,272],
+ [2,85,53],[194,213,29],[194,216,29],[258,249,259],[257,216,259],
+ [197,193,137],[236,227,240],[213,215,263],[121,216,227],[197,57,137],
+ [121,245,227],[25,121,29]
+];
+const recipePet=(p,slot)=>p?.storage===1&&p.slot===slot&&pocketSlot(slot)&&
+ Number.isSafeInteger(p.generation)&&p.generation>0&&u16(p.resource)&&p.resource>0;
+function recipeHints(game,selected){
+ const rows=[],label=p=>`${p.slot} ${game.name(p.resource)}${inactive(p)?'（待复活）':''}`;
+ const sexKnown=p=>p.sex===0||p.sex===1;
+ for(const [main,sub,result] of recipePairs){
+  if(main!==selected.resource&&sub!==selected.resource)continue;
+  for(let slot=0;slot<20;slot++){
+   const other=game.world.pets[`1:${slot}`];
+   if(slot===selected.slot||!recipePet(other,slot))continue;
+   const [a,b]=main===selected.resource?[selected,other]:[other,selected];
+   if(a.resource!==main||b.resource!==sub)continue;
+   const sex=!sexKnown(a)||!sexKnown(b)?'性别未知':a.sex===b.sex?'同性':'异性';
+   rows.push({slot,sex,text:`主槽 ${label(a)} ＋ 副槽 ${label(b)} → ${game.name(result)} · ${sex}`});
+  }
+ }
+ rows.sort((a,b)=>(b.sex==='异性')-(a.sex==='异性')||a.slot-b.slot);
+ return rows.map(row=>row.text);
+}
 function vitals(p){
  const ui=window.petUI,s=p.stats;
  // An old roster can remain in memory during map transfer and reconnect.
@@ -77,6 +105,8 @@ class PetUI {
   this.el('pet-summon-drag-help').after?.(this.rosterResult);
   this.care=document.createElement('div');this.care.id='pet-care';
   this.el('pet-detail').after?.(this.care);
+  this.recipes=document.createElement('div');this.recipes.id='pet-recipe-hints';
+  this.care.after?.(this.recipes);
   for(const [type,fn]of Object.entries(this.pocketHandlers))element.addEventListener(type,fn);
   this.summonHandlers={
    dragover:e=>this.overSummonDrag(e),dragleave:()=>this.markSummonSlot(null),drop:e=>this.dropSummonDrag(e),
@@ -90,7 +120,8 @@ class PetUI {
    else this.cancelGesture();
   }};
   window.addEventListener?.('blur',this.cancelGesture);
-  document.addEventListener('visibilitychange',this.cancelGesture);
+  this.pocketVisibility=()=>{this.cancelGesture();this.paintRecipeHints()};
+  document.addEventListener('visibilitychange',this.pocketVisibility);
   document.addEventListener('focusin',this.cancelGesture);
   document.addEventListener('dragend',this.pocketEnd);document.addEventListener('keydown',this.pocketEscape);
   this.paintPocketDrag();
@@ -288,6 +319,30 @@ class PetUI {
   return live.ready&&this.world?.pets_snapshot_complete===true&&this.receiptEpoch===live.epoch&&
    this.growthStream===live.generation&&this.rosterEntry===live.entryGeneration;
  }
+ paintRecipeHints(){
+  const game=window.gameplay,node=this.recipes;
+  const visible=!document.hidden&&!this.pocketDragOptions.panel.hidden&&this.rosterCurrent()&&game?.world===this.world;
+  const key=visible&&game.selectedPet,p=key&&this.world.pets?.[key];
+  if(!recipePet(p,p?.slot)||key!==`1:${p.slot}`){
+   if(!node.hidden){node.hidden=true;node.replaceChildren();node.signature=null}
+   return;
+  }
+  // A partner can change without invalidating the selected pet or its summon
+  // buttons. Update this sibling independently of the gesture context.
+  const rows=recipeHints(game,p),signature=JSON.stringify([key,p.generation,rows]);
+  if(node.signature===signature)return;
+  node.signature=signature;node.hidden=false;
+  const line=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
+  if(!rows.length){
+   node.replaceChildren(line('small','当前口袋没有匹配的已知配方。'));return;
+  }
+  node.replaceChildren(line('small','口袋配方仅供参考，普通合成需异性，请向合成师查询。'),line('div',rows[0]));
+  if(rows.length>1){
+   const more=document.createElement('details');
+   more.append(line('summary',`另有 ${rows.length-1} 组口袋配方`),...rows.slice(1).map(text=>line('div',text)));
+   node.append(more);
+  }
+ }
  paintCare(ready){
   const game=window.gameplay,w=this.world;
   const complete=this.rosterCurrent()&&game?.world===w;
@@ -353,6 +408,7 @@ class PetUI {
   const o=this.pocketDragOptions;if(!o)return;
   const current=this.rosterCurrent(),ready=current&&this.pocketDragAllowed();
   this.paintCare(ready);
+  this.paintRecipeHints();
   for(const node of o.element.querySelectorAll('[data-slot]')){
    const slot=Number(node.dataset.slot),pet=this.world?.pets?.[`1:${slot}`];
    node.draggable=ready&&this.moveSupported(pet)&&pet.slot===slot;
@@ -398,12 +454,12 @@ class PetUI {
   this.closePocketDrag(false);
   const o=this.pocketDragOptions;
   if(o){
-   this.coreGuide.remove?.();this.rosterResult.remove?.();this.care.remove?.();this.careContext=null;
+   this.coreGuide.remove?.();this.rosterResult.remove?.();this.care.remove?.();this.recipes.remove?.();this.careContext=null;
    for(const [type,fn]of Object.entries(this.pocketHandlers))o.element.removeEventListener(type,fn);
    for(const [type,fn]of Object.entries(this.summonHandlers))o.summonElement?.removeEventListener(type,fn);
    document.removeEventListener('dragend',this.pocketEnd);document.removeEventListener('keydown',this.pocketEscape);
    window.removeEventListener?.('blur',this.cancelGesture);
-   document.removeEventListener('visibilitychange',this.cancelGesture);
+   document.removeEventListener('visibilitychange',this.pocketVisibility);
    document.removeEventListener('focusin',this.cancelGesture);
    for(const node of o.element.querySelectorAll('[data-slot]'))node.draggable=false;
   }
