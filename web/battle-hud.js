@@ -168,6 +168,11 @@ function mount(game){
  }
  let lastMotion='';
  function motionChanged(sim){
+  if(game.incoming&&performance.now()>=game.incoming.until){
+   game.incoming=null;
+   const source=document.getElementById('battle-aggressor');
+   if(source)source.disabled=true;
+  }
   const flags=[sim.player,...sim.pets].map(a=>a.route?.length||a.segment?'1':'0').join('');
   if(flags!==lastMotion||nextHintAt!==Infinity&&performance.now()>=nextHintAt){lastMotion=flags;paint()}
  }

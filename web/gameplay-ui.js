@@ -23,6 +23,18 @@ class GameplayUI {
   document.getElementById('battle-stop').onclick=()=>this.stopAttack();
   document.getElementById('drop-pickup').onclick=()=>this.run(()=>this.pickup());
   const nearest=document.getElementById('battle-nearest');
+  const aggressor=document.getElementById('battle-aggressor');
+  if(aggressor){
+   let press=null;
+   aggressor.onpointerdown=()=>{press=this.recentAttacker()};
+   aggressor.onpointercancel=()=>{press=null};
+   aggressor.onclick=e=>{
+    const m=this.recentAttacker(),down=press;press=null;
+    if(!m||aggressor.disabled||e.detail>1||e.detail===1&&down!==m)return;
+    this.generation++;this.chooseMonster(m.key);
+    this.note('已选中刚才攻击主人的'+this.name(m.resource)+'，请核对目标。');this.paint();
+   };
+  }
   if(nearest)nearest.onclick=()=>{
    if(nearest.disabled)return;
    const m=this.nearestMonster();if(!m)return;
@@ -55,6 +67,13 @@ class GameplayUI {
   const from=this.v.sim?.player?.cell,to=m?.target??m?.cell;
   if(!Array.isArray(to)||to.length!==2||![from?.x,from?.y,...to].every(n=>Number.isInteger(n)&&n>=0&&n<=255))return null;
   return Math.max(Math.abs(from.x-to[0]),Math.abs(from.y-to[1]));
+ }
+ recentAttacker(){
+  const a=this.incoming,w=this.world,m=w?.entities?.[a?.key];
+  if(!a||!m||!this.v.live.ready||w.player?.status===1||!(w.player?.hp>0)||w.combat?.target||
+     this.fighting.size||this.attackFlight||this.attackUncertain||this.busy||performance.now()>=a.until)return null;
+  return m.kind===4&&m.key===a.key&&m.key==='4:'+m.id&&m.resource===a.resource&&
+   Number.isSafeInteger(a.entry)&&a.entry>0&&m.entry_generation===a.entry&&m.status!==1&&m.hp>0?m:null;
  }
  nearestMonster(){
   if(!this.v.live.ready||!this.world||this.world.combat?.target||this.fighting.size||this.attackFlight||this.attackUncertain||this.busy)return null;
@@ -241,6 +260,7 @@ class GameplayUI {
   if(world&&this.attackUncertain&&this.attackUncertain.epoch!==this.v.live.epoch){this.clearAttackPending(this.attackUncertain.epoch);this.attackUncertain=null}
  }
  sync(world){
+  this.incoming=null;
   if(!world||this.world?.map!==world.map)this.actorImages?.clear();
   this.bindDropHint(world);this.ownerHitDue=null;this.selectedDropContext=null;this.sceneSelection=null;
   this.lastCounterattack=null;this.petSignature=null;this.selectedIdentity=null;this.activeIdentity=null;this.targetReplaced=false;this.localPickupRequest=null;this.syncAttack(world);this.forestSuspended=false;this.forestGeneration++;this.forestLayer?.clear();this.resetConsumableDelay();this.selectedPet=null;this.inventorySelection=null;this.inventoryDestination=null;this.generation++;this.world=world;this.receiveConsumableDelay(world?.consumable_delay_state);this.selected=null;this.selectedDrop=null;this.selectedDropSnapshot=null;this.busy=false;this.attacks.clear();this.fighting.clear();this.observedActors?.clear();this.hits=[];this.log=[];this.paint();this.note(world?'角色已入图。附近怪物和地面物品可能稍后出现，请重新选择成员与目标。':'角色、背包和宠物状态待同步；请查看连接提示。');this.inventoryNote(world?'背包已从服务器同步。点击物品，再选择一个空槽。':'背包等待同步，数量尚未确认；不会重发操作。');const history=world?.inventory_previous,previous=history?.operation;if(history?.prior_session===true&&Number.isSafeInteger(history.original_epoch)&&history.original_epoch<this.v.live.epoch&&previous?.kind==='pickup_item'){const status={pending:'等待确认',confirmed:'已确认',rejected:'已拒绝',conflict:'结果冲突',unconfirmed:'确认不完整'}[previous.status]||'结果待核对';const message=`上次普通拾取记录：${status}，${previous.recovery_required?'后续消息与原结果矛盾，请核对恢复后的背包；':''}仅供核对；新快照不会补记旧请求成功。`;this.note(message);this.inventoryNote(message)}if(history?.prior_session===true&&Number.isSafeInteger(history.original_epoch)&&history.original_epoch<this.v.live.epoch&&previous?.kind==='use_stat'){this.inventoryNote(`上次${previous.stat==='mp'?'MP':'HP'}物品使用未完整确认；当前背包和属性已重新同步，请核对后重新选择，不会自动重发。`)}if(['pickup_item','pickup_core'].includes(world?.inventory_operation?.kind)&&!world.inventory_operation.prior_session)this.event({type:'inventory_operation',epoch:this.v.live.epoch,operation:world.inventory_operation});if(this.attackUncertain)this.note(this.attackRecoveryMessage())}
@@ -332,6 +352,7 @@ class GameplayUI {
   }
   if(e.type==='entity'){
    const m=e.entity,replaced=id=>id&&id.key===m.key&&(id.resource!==m.resource||id.entry!==m.entry_generation);
+   if(replaced(this.incoming)||m.key===this.incoming?.key&&(m.status===1||m.hp===0))this.incoming=null;
    if(replaced(this.selectedIdentity)){this.generation++;this.chooseMonster(null);this.note('原目标已离开，请重新选择。')}
    if(w.combat.target===m.key&&replaced(this.activeIdentity)){
     // A later full-stop event must not revive a switch involving a reused id.
@@ -345,6 +366,7 @@ class GameplayUI {
   }
   if(e.type==='entity_removed'&&e.key===this.lastCounterattack||e.type==='entity'&&e.entity.key===this.lastCounterattack&&e.entity.status===1)this.lastCounterattack=null;
   if(e.type==='entity_removed'){
+   if(e.key===this.incoming?.key)this.incoming=null;
    if(e.key===this.selected){this.generation++;this.selected=null}
    if(e.key===w.combat.target){this.targetReplaced=false;this.activeIdentity=null;w.combat.target=null;this.fighting.clear();this.observedActors?.clear();this.note('战斗目标已离开视野，攻击结束；请选择当前目标。')}
   }
@@ -355,6 +377,10 @@ class GameplayUI {
   if(e.type==='vitals'){const a=e.actor_kind===3?w.player:e.actor_kind<3?w.pets[`0:${e.actor_kind}`]:w.entities[`4:${e.entity_id}`];if(a){if(Array.isArray(a.stats)&&Number.isInteger(e.index)&&e.index>=0&&e.index<14)a.stats[e.index]=e.value;if(e.index===10)a.hp=e.value;if(e.index===12)a.max_hp=e.value}}
   if(e.type==='combat'){
    const [actor,id]=e.source.split(':').map(Number);
+   if(e.target==='3:'+w.player.entity_id&&actor===4){
+    const m=w.entities[e.source];
+    this.incoming=m?{key:e.source,resource:m.resource,entry:m.entry_generation,until:performance.now()+8000}:null;
+   }
    if(e.target==='3:'+w.player.entity_id&&actor===4&&e.damage>0)this.lastCounterattack=e.source;
    if(id===w.player.entity_id&&this.fighting.has(actor)&&e.target===w.combat.target)this.observedActors?.add(actor);
    if(actor===3&&id===w.player.entity_id&&this.fighting.has(3)&&e.target===w.combat.target&&e.damage>0)this.ownerHitDue=performance.now()+8000;
@@ -728,6 +754,7 @@ class GameplayUI {
   options('monster-list',monsters.map(e=>[e.key,`${this.name(e.resource)} #${e.id} · ${e.status===1?'死亡':e.hp+'/'+e.max_hp}`]),this.selected);
   options('drop-list',Object.values(w?.drops||{}).map(d=>[String(d.id),`${this.itemName(d)}${d.kind===1?'':' ×'+d.count} (${d.cell})`]),this.selectedDrop);
   const nearest=$('battle-nearest');if(nearest)nearest.disabled=!ready||actionBusy||!this.nearestMonster();
+  const aggressor=$('battle-aggressor');if(aggressor)aggressor.disabled=!ready||actionBusy||!this.recentAttacker();
   const target=w?.entities[this.selected],distance=this.displayDistance(target);$('target-health').textContent=target?`${this.name(target.resource)} · Lv.${target.level??'?'} · HP ${target.hp??'?'}/${target.max_hp??'?'}${target.status===1?' · 已死亡':distance===null?'':' · 约 '+distance+' 格'}`:'点击怪物或从列表选择目标';
   $('battle-attack').disabled=!ready||actionBusy||!!this.pickupLock()||!target||target.status===1||target.hp===0||w?.player.hp===0||!!this.attackBlock();
   window.combatApproachUI?.paint();

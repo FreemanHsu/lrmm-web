@@ -150,6 +150,25 @@ def check(page, results, baseline):
         return
     page.locator('[data-panel-target="command-panel"]').click()
     assert page.locator('#battle-hud .party-card:visible').count() == 4
+    source = page.locator('#battle-aggressor')
+    assert source.is_disabled()
+    page.evaluate("""()=>{
+      const g=gameplay,w=g.world;
+      g.chooseMonster(null);
+      g.event({type:'combat',source:'4:23',target:'3:'+w.player.entity_id,damage:0,epoch:g.v.live.epoch});
+    }""")
+    source.click()
+    assert page.locator('#monster-list').input_value() == '4:23'
+    page.evaluate("""()=>{
+      const g=gameplay,m=g.world.entities['4:23'];
+      m.entry_generation++;g.paint();
+    }""")
+    assert source.is_disabled()
+    page.evaluate("""()=>{
+      const g=gameplay,m=g.world.entities['4:23'];
+      m.entry_generation--;g.incoming.until=performance.now()-1;g.chooseMonster(m.key);g.paint();
+    }""")
+    assert source.is_disabled()
     # Short 8F/conversion can retain old numbers. Hide them until a complete
     # current projection arrives. This synthetic projection never sends a POST.
     first_pet = page.locator('#battle-hud .party-card').nth(1)

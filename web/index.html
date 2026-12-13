@@ -84,7 +84,7 @@
 <p id="hero-revival-status" role="status" aria-live="polite"></p></details>
 </section>
 <section class="play-panel" id="battle-panel">
-<h2>战斗与拾取</h2><div id="actor-health"></div><div class="controls"><label>附近怪物 <select id="monster-list"></select></label><button id="battle-nearest" type="button" title="按主人画面位置与怪物上报落点选择，只选中，不会移动或攻击" disabled>选最近活怪</button><button id="battle-approach" disabled>靠近目标（一段）</button><button id="battle-attack" disabled>普通攻击</button><button id="battle-stop" disabled>停止攻击</button><label><input id="owner-attack" type="checkbox" checked>主人参战</label><label><input id="pets-attack" type="checkbox">出战宠物参战（最多三只）</label></div>
+<h2>战斗与拾取</h2><div id="actor-health"></div><div class="controls"><label>附近怪物 <select id="monster-list"></select></label><button id="battle-nearest" type="button" title="按主人画面位置与怪物上报落点选择，只选中，不会移动或攻击" disabled>选最近活怪</button><button id="battle-aggressor" type="button" title="只选择近 8 秒内最后攻击主人的存活怪物，不移动或反击" disabled>选攻击者</button><button id="battle-approach" disabled>靠近目标（一段）</button><button id="battle-attack" disabled>普通攻击</button><button id="battle-stop" disabled>停止攻击</button><label><input id="owner-attack" type="checkbox" checked>主人参战</label><label><input id="pets-attack" type="checkbox">出战宠物参战（最多三只）</label></div>
 <div id="target-health"></div>
 <div class="battle-focus" id="battle-focus"></div>
 <div class="controls"><label>地面物品 <select id="drop-list"></select></label><button id="drop-pickup" disabled>靠近并拾取</button><button id="drop-cancel" disabled>取消选择／接近</button></div><div id="drop-capacity-note" role="status"></div><div id="battle-status" role="status"></div><div id="combat-log"></div></section>
