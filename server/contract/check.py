@@ -36,6 +36,14 @@ def check():
             assert k and k not in ids
             ids.add(k)
     before=d['login']['response']
+    for key in ('login','login_denied','duplicate_login'):
+        req=d[key]['request']
+        assert set(req)=={'account','password','request_id'} and req['password']=='<redacted>'
+    assert d['config']['response']['csrf']=='<redacted>'
+    templates=d['templates']['response']['templates']
+    assert [(t['id'],t['type'],t['name'],t['head']) for t in templates]==[
+        ('0',0,'迪特',8569),('1',1,'简',10719),('2',2,'芬莉',5624),('3',3,'波伊',605)]
+    assert d['create']['request']['template'] in {t['id'] for t in templates}
     select=d['select']['request']
     assert all(before[k]==select[k] for k in ('epoch','selection_id','version'))
     assert before['characters'][0]['id']==select['character_id']
@@ -45,6 +53,13 @@ def check():
     assert d['select']['response']['phase']=='entering' and s['ready']
     assert s['world']['player']['id']==select['character_id'] and s['world']['map']=='057'
     assert s['latest'][0]['cell']==s['world']['player']['cell']==[91,110]
+    assert s['characters']==before['characters']==[s['world']['player']]
+    assert s['receipts'][0]['request_id']==select['request_id']
+    assert s['entry_generation']==d['logout']['request']['entry_generation']==1
+    for event in (d['enter']['event'],d['enter_failed']['event']):
+        assert event['id']==event['state']['last_event_id']
+        for k in ('version','phase','ready','entry_generation','epoch','selection_id'):
+            assert event[k]==event['state'][k]
     assert d['logout']['response']['saved_version']==s['version']
     e=dict(epoch=7,id=4,version=4,entry_generation=1)
     for delta,want in [({},'apply'),({'epoch':6},'ignore'),({'id':3},'ignore'),

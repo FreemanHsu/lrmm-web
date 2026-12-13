@@ -17,6 +17,7 @@ fi
 node --test tests/js/test_battle_feedback.js
 node --test tests/js/test_field_audio.js
 node tests/js/test_live_connection.js
+node --test tests/js/test_remake_connection.js
 node tests/js/test_hard_reload_resume.js
 node tests/js/test_move_ui_notification.js
 node tests/js/test_character_selection_ui.js

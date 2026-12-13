@@ -30,6 +30,9 @@ web/*
 !web/equipment-enchant-ui.js
 !web/index.html
 !web/live-connection.js
+!web/remake-connection.js
+!web/remake.js
+!web/remake.css
 !web/navigation.js
 !web/player.js
 !web/world-player.js

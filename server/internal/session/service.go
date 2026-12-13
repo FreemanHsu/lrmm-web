@@ -1,0 +1,258 @@
+// Package session owns the in-memory projection of each authenticated PG lease.
+// Only one service process owns the database at a time. Restart invalidates all
+// cookies, but the account's epoch, characters and receipts survive.
+package session
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"regexp"
+	"sync"
+	"time"
+
+	"golang.org/x/crypto/bcrypt"
+	"lrmm/internal/store"
+)
+
+type Request struct {
+	Account         string `json:"account"`
+	Password        string `json:"password"`
+	RequestID       string `json:"request_id"`
+	CharacterID     string `json:"character_id"`
+	Name            string `json:"name"`
+	Template        string `json:"template"`
+	Epoch           int64  `json:"epoch"`
+	Version         int64  `json:"version"`
+	SelectionID     int64  `json:"selection_id"`
+	EntryGeneration int64  `json:"entry_generation"`
+	Slot            *int   `json:"slot"`
+}
+
+type Result struct {
+	Status int
+	Body   any
+}
+
+// Replaying a previous lease's logout must not clear the new cookie.
+func (r Result) Replayed() bool {
+	m, _ := r.Body.(map[string]any)
+	return m["replayed"] == true
+}
+
+func failure(status int, code string) Result {
+	body := map[string]any{"code": code}
+	if status < 500 || status == 501 {
+		body["committed"] = false
+	}
+	return Result{status, body}
+}
+
+func databaseError(err error) Result {
+	code := store.Code(err)
+	switch code {
+	case "AUTH_FAILED", "SESSION_EXPIRED":
+		return failure(401, code)
+	case "NOT_OWNED":
+		return failure(403, code)
+	case "INVALID_SLOT", "INVALID_NAME", "INVALID_TEMPLATE":
+		return failure(422, code)
+	case "":
+		return failure(503, "STORAGE_UNAVAILABLE")
+	default:
+		return failure(409, code)
+	}
+}
+
+var validID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,80}$`)
+
+type Service struct {
+	db        *store.Store
+	worldPath string
+	now       func() time.Time
+	ttl       time.Duration
+	dummy     []byte
+	// Never wait on a lease or perform I/O while holding the registry mutex.
+	mu     sync.Mutex
+	leases map[string]*lease
+	closed bool
+}
+
+type lease struct {
+	mu             sync.Mutex
+	service        *Service
+	account, token string
+	expires        time.Time
+	timer          *time.Timer
+	streams        map[chan Event]struct{}
+	state          Snapshot
+	// Resolve uncertain transactions under the same lease before serving reads
+	// or accepting further writes.
+	uncertain string
+}
+
+func New(db *store.Store, worldPath string, now func() time.Time, ttl time.Duration) *Service {
+	if now == nil {
+		now = time.Now
+	}
+	if ttl <= 0 {
+		panic("session lease duration must be positive")
+	}
+	var secret [32]byte
+	rand.Read(secret[:])
+	dummy, err := bcrypt.GenerateFromPassword(secret[:], bcrypt.DefaultCost)
+	if err != nil {
+		panic(err)
+	}
+	return &Service{db: db, worldPath: worldPath, now: now, ttl: ttl, dummy: dummy, leases: make(map[string]*lease)}
+}
+
+func (s *Service) Login(ctx context.Context, r Request) (string, Result) {
+	if !validID.MatchString(r.RequestID) {
+		return "", failure(422, "INVALID_REQUEST_ID")
+	}
+	hash, err := s.db.Password(ctx, r.Account)
+	if err != nil {
+		if store.Code(err) != "AUTH_FAILED" {
+			return "", databaseError(err)
+		}
+		hash = s.dummy
+	}
+	if bcrypt.CompareHashAndPassword(hash, []byte(r.Password)) != nil || err != nil || len(r.Password) == 0 || len(r.Password) > 72 {
+		return "", failure(401, "AUTH_FAILED")
+	}
+	now := s.now()
+	expires := now.Add(s.ttl)
+	epoch, err := s.db.Acquire(ctx, r.Account, now, expires)
+	if err != nil {
+		return "", databaseError(err)
+	}
+	var key [32]byte
+	rand.Read(key[:])
+	l := &lease{service: s, account: r.Account, token: hex.EncodeToString(key[:]), expires: expires, streams: make(map[chan Event]struct{})}
+	l.state = Snapshot{Epoch: epoch, Phase: "selecting", SelectionID: 1, Version: 1, LastEventID: 1, Features: []string{"characters", "enter057"}}
+	l.state.Characters, err = s.db.List(ctx, l.account)
+	if err == nil {
+		l.state.Receipts, err = s.db.Recent(ctx, l.account)
+	}
+	s.mu.Lock()
+	if err != nil || s.closed || !s.now().Before(expires) {
+		s.mu.Unlock()
+		cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), 3*time.Second)
+		defer cancel()
+		_ = s.db.Release(cleanup, l.account, epoch, store.Operation{})
+		return "", failure(503, "STORAGE_UNAVAILABLE")
+	}
+	if l.state.Characters == nil {
+		l.state.Characters = []store.Character{}
+	}
+	if l.state.Receipts == nil {
+		l.state.Receipts = []store.Operation{}
+	}
+	initial := l.state
+	s.leases[l.token] = l
+	l.mu.Lock()
+	l.timer = time.AfterFunc(s.interval(), l.tick)
+	l.mu.Unlock()
+	s.mu.Unlock()
+	return l.token, Result{200, initial}
+}
+
+func (s *Service) interval() time.Duration {
+	return max(time.Millisecond, min(s.ttl/3, 30*time.Second))
+}
+
+func (l *lease) tick() {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.timer == nil {
+		return
+	}
+	if !l.service.now().Before(l.expires) {
+		l.revoke()
+		return
+	}
+	if len(l.streams) > 0 {
+		ctx, cancel := context.WithTimeout(context.Background(), min(l.service.interval(), 5*time.Second))
+		defer cancel()
+		if l.renew(ctx).Status != 0 {
+			l.disconnect()
+		}
+	}
+	if l.timer != nil {
+		l.timer.Reset(l.service.interval())
+	}
+}
+
+// All calls that expose private state are serialized per lease, including
+// registration of a new stream and construction of the snapshot watermark.
+func (s *Service) lock(ctx context.Context, token string) (*lease, Result) {
+	s.mu.Lock()
+	l := s.leases[token]
+	s.mu.Unlock()
+	if l == nil {
+		return nil, failure(401, "SESSION_EXPIRED")
+	}
+	l.mu.Lock()
+	if err := l.renew(ctx); err.Status != 0 {
+		l.mu.Unlock()
+		return nil, err
+	}
+	return l, Result{}
+}
+
+func (l *lease) renew(ctx context.Context) Result {
+	now := l.service.now()
+	if l.timer == nil || !now.Before(l.expires) {
+		l.revoke()
+		return failure(401, "SESSION_EXPIRED")
+	}
+	expires := now.Add(l.service.ttl)
+	if err := l.service.db.Renew(ctx, l.account, l.state.Epoch, now, expires); err != nil {
+		if store.Code(err) == "SESSION_EXPIRED" {
+			l.revoke()
+		}
+		return databaseError(err)
+	}
+	l.expires = expires
+	if l.uncertain != "" {
+		return l.reconcile(ctx)
+	}
+	return Result{}
+}
+
+func (l *lease) revoke() {
+	if l.timer == nil {
+		return
+	}
+	l.timer.Stop()
+	l.timer = nil
+	l.disconnect()
+	l.service.mu.Lock()
+	delete(l.service.leases, l.token)
+	l.service.mu.Unlock()
+}
+
+func (s *Service) Close() {
+	s.mu.Lock()
+	s.closed = true
+	active := make([]*lease, 0, len(s.leases))
+	for _, l := range s.leases {
+		active = append(active, l)
+	}
+	s.mu.Unlock()
+	for _, l := range active {
+		l.mu.Lock()
+		l.revoke()
+		l.mu.Unlock()
+	}
+}
+
+func (s *Service) State(ctx context.Context, token string) Result {
+	l, err := s.lock(ctx, token)
+	if l == nil {
+		return err
+	}
+	defer l.mu.Unlock()
+	return Result{200, l.state}
+}

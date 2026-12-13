@@ -2,21 +2,31 @@
 
 [路由](routes.tsv)　[快照字段](state.tsv)　[SSE 事件](events.tsv)　[18 个合成样例](examples.json)
 
-索引给出旧侧位置和新侧取舍。保留沿用动作与路径，统一套用新会话规则。调整需要客户端与服务端同步改造。淘汰只适用于新入口。S1 只开放 9 条列为 S1 的路径。根目录运行 `python3 -B server/contract/check.py` 校验样例与事件反例。没有启动服务。样例中的失败、创建、取消是从同一个前态分出的独立用例。
+索引给出旧侧位置和新侧取舍。保留沿用动作与路径，统一套用新会话规则。调整需要客户端与服务端同步改造。淘汰只适用于新入口。S1 只开放 9 条列为 S1 的路径。根目录运行 `python3 -B server/contract/check.py` 校验样例与事件反例。该命令只做静态检查。真实接口由 `server/s1 test` 与 `server/s1 browser` 验证。样例中的失败、创建、取消是从同一个前态分出的独立用例。
 
 ## 请求与响应
 
-只接同源 JSON 与 text/event-stream。新入口使用独立 origin、HttpOnly 同站会话、来源检查和独立防伪值，测试账号由 S1 本地初始化。proof 为测试认证占位符，不进 URL、日志或持久状态。config 只公开 schema、环境和能力，禁止继承原网关的共享令牌或在失败时联系旧服。操作 ID 为客户端生成的唯一字符串，持久实体 ID、经验和金额为十进制字符串或不透明字符串，坐标为 [x,y] 整数，地图为三位字符串。epoch、version、entry_generation、事件 id 均为非负安全整数，耗尽前换会话。
+S1 在 `http://[::1]:18801` 运行，验收端口 18802。只接同源 JSON 与 text/event-stream。账号由本地 CLI 创建。登录以 account、password 和 request_id 替代 S0 的 proof。仅在请求体传密码，服务端用 bcrypt。样例中的尖括号字段均为打码占位。禁止复用旧网关令牌、跨入口回落、提供 URL 凭据和持久化登录材料到 Web Storage。
+
+每次同步先读 config。所有 POST 均需精确 Origin、application/json、X-CSRF-Token 等于 config.csrf 和独立防伪 Cookie。登录成功随机轮换防伪值，须重新读 config。会话及防伪 Cookie 均为 HttpOnly、SameSite=Strict、host-only、Path=/api/，名字含端口。旧入口主机 127.0.0.1 不会收到它们。同一 IPv6 主机的两个测试端口须使用隔离的浏览器上下文。S1 本机 HTTP 未启用 TLS。请求体最多 8192 字节，重复键、未知字段、null 与尾随数据均拒绝。请求号只允许 1–80 位 ASCII 字母、数字、下划线和连字符。
+
+操作 ID 为客户端生成的唯一字符串，持久实体 ID、经验和金额为十进制字符串或不透明字符串，坐标为 [x,y] 整数，地图为三位字符串。epoch、version、entry_generation、事件 id 均为非负安全整数，耗尽前换会话。
 
 1. GET /api/config → POST /api/login。验证身份后独占账号租约并增加 epoch，返回 selecting、槽 0–2、selection_id。并发新登录 409，不踢旧会话。鉴权失败 401 不泄露账号存在性。刷新走 state，绝不自动登录。登录丢回执先查已有 cookie 和状态，无会话则由用户重新认证，不能仅凭操作号恢复登录。
-2. POST /api/characters/templates 在 selecting 只读。create 绑定列表代次、空槽、服务端模板，名称用 NFC、去首尾空白、拒绝控制字符和空名，规范名唯一，展示保留大小写。新建与刷新列表同事务，版本和 selection_id 自增。占槽、满槽、重名、过时列表分别为 SLOT_TAKEN、FULL、NAME_TAKEN、STALE_SELECTION，均 409。模板或格式错误 422。cancel 校验列表并撤销会话。
+2. POST /api/characters/templates 在 selecting 只读。create 绑定列表代次、空槽、服务端模板，名称拒绝控制字符，再去首尾空白、做 NFC，限 2–12 个 Unicode 字母或十进制数字，大小写折叠后全服唯一，展示保留大小写。新建角色、位置、进度和回执同事务，提交后按租约发布列表，版本和 selection_id 自增。占槽、满槽、重名、过时列表分别为 SLOT_TAKEN、FULL、NAME_TAKEN、STALE_SELECTION，均 409。模板或格式错误 422。cancel 校验列表并撤销会话。
 3. POST /api/characters/select 绑定 character_id、槽、列表和版本。验证所有权与租约。202 仅代表进入 entering。服务端核对地图版本、出生点和角色快照后才发布 ready 的 snapshot。首次入图 057，示例使用 (91,110)。地图不可用时回到 selecting、刷新列表代次并报告 SPAWN_UNAVAILABLE，禁止写入临时位置或同时进入两图。等待超时查询 state，不重发选角。
 4. GET /api/events 打开后先缓存事件，GET /api/state 同一读视图取得快照与 last_event_id，丢弃水位内重复。流中每个 `id: n` 与 data JSON 的 id 一致。每会话独立连续编号，只向授权收件人发送。一批相关变化合并一个版本和一个事件，心跳为注释。页面仅接受当前连接对象及本地 generation。旧 epoch 忽略，租约被撤销时服务端关流。相同代次 id 跳号、版本不连续、跨图增量、缓存超过 512 条或断流均暂停输入，重开流并重取完整快照。全量 snapshot 可替换入图代次，普通增量必须同图同代。401 清空私有投影。S1 只依赖 phase、snapshot 和 character_selection，不要求旧网页的完整宠物、技能和封包屏障。Web 适配层需识别 mode=remake，使用 features 隐藏未实现能力。
 5. POST /api/logout 拒绝旧代次。冻结新动作，完成或确认已提交操作、保存位置、释放角色并撤销租约，成功后清 cookie。失败返回可查询的操作状态，断线时不能向用户声称已保存。服务重启后旧写权失效，重新认证后才能读同账号记录。
 
+## S1 快照与流
+
+登录成功和 state 返回相同结构，characters 为当前账号的已占槽列表。模板字符串 ID 为 0–3，含义、外观及固定属性见[模板表](../internal/store/README.md)。客户端不能提交自定属性。state 包含最近 32 条已提交 receipts。选角与建角都需 selection_id。选角时使用 character_id 和 slot 双重核对。online 退出还需 entry_generation。latest.slot=0 表示队伍首位，与账号槽无关。S1 角色无装备、背包物品和宠物，尚无相关写接口。
+
+登录起始版本和水位为 1。每个 SSE 是默认 message，含完整 state。建角只产生 character_selection，选角先发 phase，再发 snapshot 或失败 phase。服务端每 10 秒写心跳注释，订阅者队列为 16 项，满时断开。客户端不请求历史增量，重新订阅并取快照。租约有效期 120 秒，有订阅时每 30 秒续期，状态查询和已鉴权操作也会续期。旧 Cookie 返回 401，当前 Cookie 配旧 epoch 的新操作返回 409。登录、取消与退出之外，不依据单次 HTTP 成功直接绘制角色。
+
 ## 写入与未知结果
 
-登录后所有写携带 epoch、version、request_id，世界操作加 entry_generation 和对象修订。校验身份在先。同账号、同一操作号按方法、路径、规范正文摘要比对，跨代也不得再次结算。相同请求返回已存回执，不同正文 409 ID_CONFLICT，未完成返回 202 pending。重复检查早于旧版本拒绝，过期身份不得读取回执。已拒绝 4xx 带 committed=false，未知传输或 5xx 只允许查询。新侧 state 按本人可见范围返回最近未决及完成回执，另预留 GET /api/operations/{request_id} 给 S3 起的持久资产流水，结果过期转人工对账，禁止换号盲重试。不可用能力 501，禁用路由 404。旧 arm/delay/fault 仅用于历史实验，resync 合入快照恢复，teleporter 和两条任务特例改走普通 NPC 与任务，buy-one 合并到 buy。
+登录后所有写携带 epoch、version、request_id，世界操作加 entry_generation 和对象修订。校验身份在先。同账号、同一操作号按方法、路径、规范正文摘要比对，跨代也不得再次结算。相同请求返回已存回执并带 replayed=true，不同正文 409 ID_CONFLICT。重放旧退出回执不撤销当前租约。S1 同一租约串行处理，无独立 pending 队列，202 仅用于选角。重复检查早于旧版本拒绝，过期身份不得读取回执。已拒绝 4xx 带 committed=false，未知传输或 5xx 只允许查询。数据库写入结果未知时，下一次读取先锁定租约并核对回执，网页仅查 state，另预留 GET /api/operations/{request_id} 给 S3 起的持久资产流水，结果过期转人工对账，禁止换号盲重试。不可用能力 501，禁用路由 404。旧 arm/delay/fault 仅用于历史实验，resync 合入快照恢复，teleporter 和两条任务特例改走普通 NPC 与任务，buy-one 合并到 buy。
 
 |后续动作（完整路径见索引）|前像与权威判断|成功与拒绝的最小检查|
 |---|---|---|

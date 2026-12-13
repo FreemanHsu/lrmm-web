@@ -1,0 +1,225 @@
+#!/usr/bin/env python3
+"""Local S1 process manager. Run from any directory. Never manages a system cluster."""
+import argparse
+import fcntl
+import getpass
+import http.client
+import json
+import os
+from pathlib import Path
+import secrets
+import signal
+import subprocess
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+HOME = ROOT / 'var' / 's1'
+BINARY = HOME / 'lrmm'
+PORTS = {'play': 18801, 'e2e': 18802, 'test': 18803}
+os.chdir(ROOT)
+os.umask(0o077)
+# Do not inherit a remote database, a service definition or proxy for localhost.
+for key in list(os.environ):
+    if key.startswith(('PG', 'S1_USER_', 'S1_PASS_')):
+        del os.environ[key]
+os.environ.update(GOPATH=str(HOME / 'go'), GOCACHE=str(HOME / 'buildcache'), GOENV='off')
+for prefix in ('/opt/homebrew', '/usr/local'):
+    pg = Path(prefix) / 'opt/postgresql@17/bin'
+    if pg.is_dir():
+        os.environ['PATH'] = str(pg) + os.pathsep + os.environ['PATH']
+        break
+
+
+def run(*args, **kwargs):
+    return subprocess.run(args, check=True, **kwargs)
+
+
+def build():
+    run('go', 'build', '-trimpath', '-o', BINARY, './cmd/lrmm', cwd='server')
+
+
+class Local:
+    def __init__(self, profile):
+        self.name = profile
+        self.dir = HOME / profile
+        self.db = 'lrmm_s1_' + profile
+        self.data = self.dir / 'data'
+        self.socket = self.dir / 'socket'
+        self.pid = self.dir / 'server.pid'
+        self.port = PORTS[profile]
+        self.dir.mkdir(exist_ok=True)
+        if self.dir.is_symlink() or self.data.is_symlink() or self.socket.is_symlink():
+            raise SystemExit('S1 profile must use local directories')
+        self.socket.mkdir(exist_ok=True)
+        self.socket.chmod(0o700)
+
+    def pg(self, *args, **kwargs):
+        return run('pg_ctl', '-D', self.data, *args, **kwargs)
+
+    def postgres(self):
+        if not (self.data / 'PG_VERSION').exists():
+            run('initdb', '-D', self.data, '-U', 'lrmm_s1', '-E', 'UTF8', '--locale=C',
+                '--auth-local=trust', '--auth-host=reject', stdout=subprocess.DEVNULL)
+        if (self.data / 'PG_VERSION').read_text().strip() != '17':
+            raise SystemExit('Expected PostgreSQL 17')
+        if not (self.data / 'postmaster.pid').exists() or subprocess.call(
+                ['pg_ctl', '-D', self.data, 'status'], stdout=subprocess.DEVNULL) != 0:
+            import shlex
+            options = f"-c listen_addresses='' -k {shlex.quote(str(self.socket))} -p 55437"
+            self.pg('-l', self.dir / 'postgres.log', '-o', options, '-w', 'start')
+        common = ['-h', self.socket, '-p', '55437', '-U', 'lrmm_s1', '-w']
+        exists = run('psql', '-XAt', *common, '-d', 'postgres', '-c',
+                     f"SELECT 1 FROM pg_database WHERE datname='{self.db}'",
+                     capture_output=True, text=True).stdout.strip()
+        if not exists:
+            run('createdb', *common, self.db)
+
+    def running(self):
+        if not self.pid.exists():
+            return None
+        pid = int(self.pid.read_text())
+        if pid <= 1:
+            raise SystemExit('Invalid PID')
+        process = subprocess.run(['ps', '-ww', '-p', str(pid), '-o', 'command='],
+                                 capture_output=True, text=True)
+        command = process.stdout.strip()
+        if not command:
+            try:
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                return None
+            raise SystemExit('Could not verify process ownership')
+        if command == '<defunct>':
+            return None
+        if command != f'{BINARY} serve {self.name}':
+            raise SystemExit('PID no longer belongs to S1, refusing to signal it')
+        return pid
+
+    def healthy(self):
+        connection = http.client.HTTPConnection('::1', self.port, timeout=1)
+        try:
+            connection.request('GET', '/healthz')
+            response = connection.getresponse()
+            return response.status == 200 and json.loads(response.read(512)) == {
+                'ok': True, 'mode': 'remake', 'schema': 1}
+        except (OSError, ValueError, http.client.HTTPException):
+            return False
+        finally:
+            connection.close()
+
+    def start(self):
+        if self.running():
+            if not self.healthy():
+                raise SystemExit('Existing S1 service failed health check')
+        else:
+            with (self.dir / 'service.log').open('ab') as log:
+                proc = subprocess.Popen([BINARY, 'serve', self.name], start_new_session=True,
+                                        stdin=subprocess.DEVNULL, stdout=log, stderr=log)
+            self.pid.write_text(str(proc.pid))
+            for _ in range(100):
+                time.sleep(.1)
+                if proc.poll() is not None:
+                    raise SystemExit(f'S1 start failed, see {self.dir}/service.log')
+                if self.healthy():
+                    break
+            else:
+                proc.terminate()
+                raise SystemExit('S1 health check timed out')
+        print(f'http://[::1]:{self.port}/?mode=remake')
+
+    def stop(self):
+        pid = self.running()
+        if pid:
+            os.kill(pid, signal.SIGTERM)
+            for _ in range(150):
+                time.sleep(.1)
+                if not self.running():
+                    break
+            else:
+                raise SystemExit('Service did not stop, leaving database running')
+        self.pid.unlink(missing_ok=True)
+        if (self.data / 'postmaster.pid').exists():
+            self.pg('-m', 'fast', '-w', 'stop')
+
+    def add(self, name, password):
+        if any(c in name + password for c in '\r\n\0'):
+            raise SystemExit('Invalid input')
+        run(BINARY, 'account', self.name, input=f'{name}\n{password}\n', text=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('command', choices=['build', 'migrate', 'account', 'demo', 'start', 'stop',
+                                            'restart', 'health', 'test', 'browser'])
+    parser.add_argument('profile', choices=list(PORTS), default='play', nargs='?')
+    args = parser.parse_args()
+    cmd = args.command
+    HOME.mkdir(exist_ok=True, parents=True)
+    if HOME.is_symlink():
+        raise SystemExit('S1 home must be local')
+    HOME.chmod(0o700)
+    profile = {'test': 'test', 'browser': 'e2e'}.get(cmd, args.profile)
+    if cmd == 'demo' and profile != 'play':
+        parser.error('demo is only for the play profile')
+    if cmd in ('start', 'restart', 'health') and profile == 'test':
+        parser.error('test has no HTTP service')
+    local = Local(profile)
+    with (local.dir / 'control.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if cmd in ('stop', 'restart', 'browser'):
+            local.stop()
+            if cmd == 'stop':
+                return
+        if cmd == 'health':
+            if not local.running() or not local.healthy():
+                raise SystemExit('S1 offline')
+            print('S1 OK')
+            return
+        if cmd == 'build':
+            build()
+            return
+        if cmd != 'test':
+            build()
+        local.postgres()
+        if cmd == 'test':
+            os.environ['S1_TEST_DSN'] = (f"host='{local.socket}' port=55437 user=lrmm_s1 "
+                                         'dbname=lrmm_s1_test sslmode=disable')
+            run('go', 'test', '-count=1', '-race', '-v', './...', cwd='server')
+            return
+        if cmd == 'migrate':
+            run(BINARY, 'migrate', profile)
+        elif cmd == 'account':
+            name = input('新账号（3–32 位英文、数字、_ 或 -）: ')
+            password = getpass.getpass('独立密码（8–72 字节）: ')
+            if getpass.getpass('再输入一次: ') != password:
+                raise SystemExit('密码不一致')
+            local.add(name, password)
+            print('账号已创建')
+        elif cmd == 'demo':
+            # Local-only convenience accounts. Never rotate a player's password.
+            path = local.dir / 'accounts.txt'
+            if not path.exists():
+                with path.open('x', encoding='utf-8') as output:
+                    for _ in range(2):
+                        user = 'play' + secrets.token_hex(4)
+                        password = secrets.token_urlsafe(16)
+                        local.add(user, password)
+                        output.write(f'{user}  {password}\n')
+            print(f'本地试玩账号与密码仅保存在 {path}')
+            local.start()
+        elif cmd == 'browser':
+            # No credentials in argv, fixtures, logs, screenshots or saved browser state.
+            env = dict(os.environ)
+            for letter in 'AB':
+                user, password = 'web' + secrets.token_hex(6), secrets.token_urlsafe(20)
+                local.add(user, password)
+                env['S1_USER_' + letter], env['S1_PASS_' + letter] = user, password
+            local.start()
+        else:
+            local.start()
+    if cmd == 'browser':
+        run('.venv/bin/python', '-B', 'server/acceptance/s1/browser.py', env=env)
+
+
+if __name__ == '__main__':
+    main()

@@ -1,6 +1,6 @@
 # 现代重制版 · 服务端设计基线
 
-**本版是 S0 设计，尚无运行中的新服。** 用户已确定现代重制、研究覆盖全玩法、只服务新 Web。下述技术路线、首发集合和数值均为工程建议。现役入口和正式存档不参与试服。
+**本文保留 S0 设计基线。** 已实现的功能以 [S1 验收](../acceptance/s1/ACCEPTANCE.md)和[当前契约](../contract/README.md)为准。后续技术路线、首发范围和数值仍为工程建议。现役入口和正式存档不参与试服。
 
 [规则决策表](rules.tsv)覆盖原版 352 个操作，每行列出决策、历史锚点、理由、Web 变化、旧档处置及测试。编号 B、I、K、L、V、W 对应原版战斗、界面、经济、登录、表现、世界目录，区间含两端，BROWSER 表示本地呈现。stage 表示首次实施或暂缓项最早复审阶段。复查可用 [原版目录](../../docs/original-client/FEATURE-CATALOG.md)。[Web 契约](../contract/README.md)、[导入隔离](../migration/README.md)、[回归](../regression/README.md) 与 [最小 057](../world/README.md) 均在本目录树内维护。
 

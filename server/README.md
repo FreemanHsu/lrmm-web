@@ -1,15 +1,70 @@
-# 自研游戏服务端
+# 自研游戏服务端 · S1 本机试玩
 
-[S0–S9 开发计划](ROADMAP.md) · [S0 验收](../research/s0/ACCEPTANCE.md) · [首版设计与 S1 顺序](design/README.md)
+[验收报告](acceptance/s1/ACCEPTANCE.md) · [路线图](ROADMAP.md) · [四个模板](internal/store/README.md) · [Web 契约](contract/README.md) · [057 出生区](world/README.md)
 
-服务端与 Web 客户端共用 `lrmm-web` 仓库。这里将维护服务端源码、游戏规则、数据库迁移和回归测试。目前尚无可运行的新服，现有网页仍通过 [Python 网关](../gateway/) 连接 1707 测试服。
+同一份网页现有两个入口。S1 由 Go 单进程直接提供网页与九条 API，独立 PostgreSQL 保存新档。旧入口继续使用原网关。S1 本机服只开放登录、建角、选角、057 静止展示、刷新恢复和退出。每个账号有三个槽，同账号一次只能登录一处。多人互见、移动和传送从 S2 开始。
 
-**产品方向为现代重制版，新服只支持 Web 客户端。** 全面研究 1707 的数据、玩法和存档，逐项决定哪些规则保留、修复或重做。新服使用独立的测试存档。首版优先沿用浏览器已有的 HTTP/SSE 接口，网页和服务端可一起调整接口。旧版 TCP 协议留在现有网关，供原服对照使用。
+## 在已准备好的 MacBook 试玩
 
-服务端的构建、运行和回归测试应能在没有临时研究目录和原服镜像的环境中完成。已确认的规则和必要的测试样例随实现一起维护。
+从仓库根运行。第一次 `demo` 会建库、迁移并生成两个随机账号，以后复用。账号和密码每行一组，只保存在本机 `var/s1/play/accounts.txt`，权限 0600。不要共享这个文件。
 
-## 已交付的 S0 基线
+```sh
+server/s1 demo
+server/s1 health
+```
 
-[玩法决策](design/rules.tsv) · [网页接口](contract/README.md) · [存档映射](migration/README.md) · [057 出生点](world/README.md) · [历史行为对照](regression/README.md)
+打开 [本机试玩服](http://[::1]:18801/?mode=remake)，输入一个账号和密码，点「创建新角色」，选空槽、模板并命名，创建后选择角色、点「进入游戏」。第二个账号使用独立浏览器配置或无痕窗口。可刷新页面，退出时等到「已保存并下线」。在选角页点「取消选角」也会下线。关掉所有标签而未退出时，租约在最后一次续期后两分钟失效。
 
-在仓库根执行 `python3 -B server/check.py`，或将整个 server 目录复制到空目录，在其中执行 `python3 -B check.py`。只需 Python 3.11+ 标准库。S0 已通过离线研究验收，可进入 S1。运行新服、接入页面和迁移真实存档仍属于后续阶段。
+```sh
+server/s1 account     # 可选，交互创建自己的新账号，密码不回显
+server/s1 stop        # 先关闭 Go，再正常停本项目的试玩库
+server/s1 start       # 使用同一个数据目录，需要重新登录
+server/s1 restart     # 更新代码后重建并重启
+```
+
+账号限 3–32 位 ASCII 字母、数字、下划线或连字符，密码 8–72 字节。账号不可覆盖。仅供本机开发，不要在公网暴露或使用其他服务的密码。不要清理 `var/s1/play/`，其中包含试玩存档。若只想初始化数据库，运行 `server/s1 migrate`。仅构建可用 `server/s1 build`，或在 server 目录执行 `go build ./...`。
+
+## 从空环境准备
+
+1. macOS ARM64，Python 3.11+、Go 1.26+、PostgreSQL 17，前端回归另需 Node 与 Chrome。可用 Homebrew 安装 Go 与 PostgreSQL 17。无需启动 brew services。若安装时跳过了 Homebrew 的 post-install，请检查 `pg_config --sharedir` 和 `pg_config --pkglibdir` 是否指向本版本的资源与库目录。首次构建按 [go.mod](go.mod) 与 go.sum 下载模块。
+2. 已有生成缓存时直接运行 `server/s1 demo`。干净检出需要先准备自有客户端资源。仓库不分发原始客户端和生成图集。以下命令使用现有离线资源工具，指定资源目录并避开旧账号配置。仅在缺少缓存的独立检出执行构建，它会更新 web 下的生成文件。
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+LRMM_CONFIG=/dev/null LRMM_CLIENT_ROOT="/path/to/client" .venv/bin/python tools/build_preview.py
+server/s1 demo
+```
+
+运行依赖 web 的源码、world-data.js、avatar-assets.js、057 两张地图图集、native-entry 背景、建角预览和四张基础角色图集。缺文件时启动会报出路径，详见[静态资源白名单](internal/httpapi/assets.go)。运行不读取旧档、镜像或研究目录。无需网关、SSH 或 Windows。入口只接受 IPv6 回环主机，不能用 localhost 或旧入口地址替换。
+
+## 代码导航
+
+|入口|职责|
+|---|---|
+|[server/s1](s1) 与 [cmd/lrmm](cmd/lrmm/main.go)|管理本地实例、初始化账号、独占运行与正常关停|
+|[config](internal/config/config.go) 与 [httpapi](internal/httpapi/api.go)|限定回环地址、套接字与库名，处理同源请求、Cookie、JSON 和 SSE|
+|[session](internal/session/service.go)|管理租约，校验[选角与写入](internal/session/actions.go)，发布[地图快照](internal/session/projection.go)|
+|[store](internal/store/README.md)|执行数据库迁移，原子保存新角色、位置、进度和操作回执|
+|[连接层](../web/remake-connection.js) 与 [画面](../web/remake.js)|订阅事件、恢复快照，复用现有建角控件、地图和角色渲染|
+
+## 隔离与复验
+
+|用途|HTTP|本地目录与数据库|
+|---|---|---|
+|试玩|[18801](http://[::1]:18801/?mode=remake)|var/s1/play · lrmm_s1_play|
+|浏览器验收|[18802](http://[::1]:18802/?mode=remake)|var/s1/e2e · lrmm_s1_e2e|
+|Go 集成|临时 HTTP 监听|var/s1/test · lrmm_s1_test|
+
+每个集群只开放自己的 Unix 套接字。首次使用自动 initdb，后续核对库名、编码、迁移版本和摘要。脚本不接收外部连接地址。日志在各目录的 service.log、postgres.log，Go 模块缓存、构建与截图也留在被忽略的 var/s1 下。浏览器验收会重启 e2e 两个进程，使用新随机账号，保留已写入的数据。不要将验收和试玩放在同一浏览器配置中，端口不隔离 Cookie。
+
+```sh
+python3 -B server/check.py
+server/s1 test
+server/s1 stop test
+node --no-sparkplug --test tests/js/test_remake_connection.js
+server/s1 browser
+server/s1 stop e2e
+```
+
+[浏览器验收](acceptance/s1/browser.py)使用仓库 .venv 中的 Playwright 和应用程序目录的 Chrome。Go 包测试若直接运行且没有 S1_TEST_DSN，会跳过 PG 测试，完整验收应使用上面的脚本。历史基线另见 [S0 验收](../research/s0/ACCEPTANCE.md)、[设计](design/README.md)、[存档映射](migration/README.md)和[行为对照](regression/README.md)。S0 的 SQLite 练习不参与运行。
