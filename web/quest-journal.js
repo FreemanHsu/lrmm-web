@@ -12,15 +12,15 @@
     title:entry?.name||'未收录任务',sheet:entry?.sheet===true};
   }).sort((a,b)=>priority(a.state)-priority(b.state)||Number(a.id)-Number(b.id));
  }
- const profession=id=>['120','121','126','127'].includes(id);
+ const profession=id=>['115','120','121','126','127'].includes(id);
  const mentor='马吉利塔（057）阿弗莱德（88，131）';
  function professionText(id,state,world){
-  const finn=id==='126'||id==='127',role=finn?'芬莉':'简';
+  const finn=id==='126'||id==='127',ditt=id==='115',role=ditt?'迪特':finn?'芬莉':'简';
   const lines=[role+'专属 · 网页指引'];
   if(state!==1&&state!==2)return lines.concat('任务状态待核对，请先同步任务日志。').join('\n');
   lines.push(state===1?'已接取':'已完成');
   if(!Number.isInteger(world?.player?.type))return lines.concat('角色类型待同步。').join('\n');
-  if(world.player.type!==(finn?2:1))return lines.concat('请切换到接取任务的'+role+'，再核对进度。').join('\n');
+  if(world.player.type!==(ditt?0:finn?2:1))return lines.concat('请切换到接取任务的'+role+'，再核对进度。').join('\n');
   const level=world.player.level,log=world.quests;
   const at=needed=>Number.isInteger(level)&&level>0?'当前 '+level+' 级，'+(level>=needed?'已满足 '+needed+' 级要求。':'还需升到 '+needed+' 级。'):'需要 '+needed+' 级，当前等级待同步。';
   const bag=world.inventory?.pocket;
@@ -30,7 +30,10 @@
    const stacks=rows.filter(r=>r?.item===item);
    return stacks.every(r=>Number.isSafeInteger(r.count)&&r.count>0)?stacks.reduce((n,r)=>n+r.count,0):'待同步';
   };
-  if(finn){
+  if(ditt){
+   lines.push('马吉利塔（057）合成能手（152，47）。请核对接取时的 600 经验和红蝙蝠龙。若口袋显示待复活，请先复活再召唤。');
+   if(state===1)lines.push(at(30),'后续交付会移除口袋中的红蝙蝠龙。请保留这只宠物，当前未开放交付。');
+  }else if(finn){
    lines.push('马吉利塔的赫斯（70，126）');
    if(id==='126'&&state===1)lines.push('背包中泡泡龙的角 '+count(4437)+' / 10。本服掉落来源待核。',
     '十个普通角放成一堆，留一个空位。再次对话并确认后会直接交出十个角，预计获得做的好印章(1) 和 600 经验。');

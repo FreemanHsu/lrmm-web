@@ -83,7 +83,8 @@ class NpcUI {
   const npc=this.world?.entities[this.selected];if(!npc||npc.kind!==5)throw Error('请选择当前可见NPC');
   if(this.capabilities[npc.resource]?.open!==true)throw Error(unavailable(npc.resource));
   if(this.v.live.motion?.get(0)?.position_requires_resync){await this.post('/api/resync',{});this.status('正在同步战斗后的位置；恢复后请重新选择NPC。');return}
-  if(npc.resource===265&&this.world.player.type===1||npc.resource===322){
+  if(npc.resource===265&&this.world.player.type===1||npc.resource===322||npc.resource===269){
+   if(npc.resource===269&&this.world.player.type!==0)throw Error('合成能手的英雄任务仅限迪特。');
    if(npc.resource===322&&this.world.player.type!==2)throw Error('赫斯的英雄任务仅限芬莉。');
    const service=window.professionUI,world=this.world,epoch=this.v.live.epoch,generation=this.generation;
    if(!service||service.busy||this.flow.dialog)throw Error('请先结束当前对话或确认。');
@@ -122,7 +123,7 @@ class NpcUI {
  async select(option){
   const d=this.flow.dialog;if(!d)throw Error('对话已失效');
   if(d.resource===281&&option.id===5)return window.fareUI?.preview(d);
-  if([265,322].includes(d.resource))return window.professionUI?.preview(d);
+  if([265,269,322].includes(d.resource))return window.professionUI?.preview(d);
   if(questChoice(d,option)){this.previewQuest(d);return}
   if(guidanceChoice(d,option)){this.previewGuidance(d);return}
   if(learningChoice(d,option)){this.previewLearning(d);return}
@@ -208,7 +209,7 @@ class NpcUI {
   const $=this.$,ready=!!this.world&&this.v.live.ready,d=this.flow.dialog,pending=this.flow.pending;
   const npcs=Object.values(this.world?.entities||{}).filter(e=>e.kind===5).sort((a,b)=>a.id-b.id);
   const labels=npcs.map(n=>{
-   const name=window.NPC_ASSETS?.[`npc:${n.resource}`]?.name||({281:'莫纳斯',265:'阿弗莱德',322:'赫斯'})[n.resource];
+   const name=window.NPC_ASSETS?.[`npc:${n.resource}`]?.name||({281:'莫纳斯',265:'阿弗莱德',269:'合成能手',322:'赫斯'})[n.resource];
    return `${typeof name==='string'&&name?name:`NPC #${n.id}`} · (${n.cell})`;
   });
   const signature=JSON.stringify(npcs.map((n,i)=>[n.key,n.resource,n.cell,labels[i]]));
@@ -222,7 +223,7 @@ class NpcUI {
   this.paintSpeaker(d);
   const hint=$('npc-route-hint');
   if(hint){
-   const text=!ready?'':[265,322].includes(d?.resource)?window.professionUI?.hint?.(d)||'':travelHint(this.world.map,d);
+   const text=!ready?'':[265,269,322].includes(d?.resource)?window.professionUI?.hint?.(d)||'':travelHint(this.world.map,d);
    if(hint.textContent!==text)hint.textContent=text;
    hint.hidden=!text;
   }
@@ -248,7 +249,7 @@ class NpcUI {
      this.paint();
      if(b.disabled||list.children[index]!==b)return;
      if(d.resource===281&&option.id===5)return window.fareUI?.preview(d);
-     if([265,322].includes(d.resource))return window.professionUI?.preview(d);
+     if([265,269,322].includes(d.resource))return window.professionUI?.preview(d);
      if(guidanceChoice(d,option))return this.previewGuidance(d);
      if(questChoice(d,option))return this.previewQuest(d);
      if(learningChoice(d,option))return this.previewLearning(d);
@@ -258,7 +259,7 @@ class NpcUI {
    const level=this.world?.player?.level;
    const wrongLevel=d.resource===355&&[2,3].includes(option.id)&&
      !(Number.isInteger(level)&&level>=1+50*(option.id-2)&&level<=50*(option.id-1));
-   const allowed=!wrongLevel&&(d.resource===281&&option.id===5&&window.fareUI?.canPreview(d)||[265,322].includes(d.resource)&&window.professionUI?.canPreview(d)||(this.capabilities[d.resource]?.choices||[]).includes(option.id)||guidanceChoice(d,option)&&window.npc300GuidanceUI?.canPreview(d)||d.resource===383&&option.id===2&&window.starterRewardUI?.canPreview(d)||learningChoice(d,option)&&window.skillLearningUI?.canPreview(d)||questChoice(d,option)&&window.questActionUI?.canPreview(d))&&option.id>0&&d.options.filter(o=>o.id===option.id).length===1;
+   const allowed=!wrongLevel&&(d.resource===281&&option.id===5&&window.fareUI?.canPreview(d)||[265,269,322].includes(d.resource)&&window.professionUI?.canPreview(d)||(this.capabilities[d.resource]?.choices||[]).includes(option.id)||guidanceChoice(d,option)&&window.npc300GuidanceUI?.canPreview(d)||d.resource===383&&option.id===2&&window.starterRewardUI?.canPreview(d)||learningChoice(d,option)&&window.skillLearningUI?.canPreview(d)||questChoice(d,option)&&window.questActionUI?.canPreview(d))&&option.id>0&&d.options.filter(o=>o.id===option.id).length===1;
    b.disabled=!ready||this.busy||!!pending||!!this.flow.uncertain||((window.petUI?.busy||(window.petReviveUI?.busy||window.petSynthesisUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||(window.equipmentUI?.busy||window.petEquipmentUI?.busy||window.petUnequipUI?.busy)||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||window.petHealUI?.busy||window.fireballUI?.busy||(window.monsterStunUI?.busy||window.petStatItemUI?.busy))||window.skillLearningUI?.busy||window.questActionUI?.busy))))||this.world?.skill_operation?.status==='pending')||!allowed;
    b.title=wrongLevel?'请选择当前等级对应的牧场':allowed?'':'此选项的结果尚未完成核验';
    return b;

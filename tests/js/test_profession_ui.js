@@ -34,6 +34,27 @@ function setup(s=state()){
 const op=(call,status,patch={})=>({...call.body,status,...patch});
 const tests=[];
 const test=(name,fn)=>tests.push([name,fn]);
+test('Ditt uses the last pocket slot and never offers a pet hand-in',()=>{
+ const s=state(115,'accept',3),w=s.world,d=s.npc_session.dialog;
+ w.player.type=0;
+ d.resource=s.profession_candidate.expected_resource=269;
+ d.options[0].text='怎么才能使它足够强大？';
+ Object.assign(w.entities['5:3'],{resource:269,cell:[152,47]});
+ for(const storage of [0,1])for(let slot=0;slot<(storage?19:3);slot++)
+  w.pets[storage+':'+slot]={storage,slot,resource:220+slot};
+ const x=setup(s);
+ assert.ok(x.preview());
+ assert.match(x.node('-details').textContent,/迪特.*115.*红蝙蝠龙.*600.*不交出/);
+ w.pets['0:0'].resource++;x.ui.paint();
+ assert.equal(x.ui.busy,false);assert.equal(x.calls.length,0);
+ for(const change of [v=>v.world.quests[114]=2,v=>v.world.quests[115]=1,v=>v.world.player.type=1,
+  v=>v.world.pets['1:19']={resource:221,slot:19,storage:1},v=>v.world.pets['0:2'].resource=488,
+  v=>v.world.pets_snapshot_complete=false,v=>v.world.entities['5:3'].cell.reverse(),
+  v=>v.profession_candidate.choice=12,v=>v.npc_session.dialog.options[0].text='继续']){
+  const altered=copy(s);change(altered);assert.equal(setup(altered).preview(),false);
+ }
+});
+
 test('Hess grants are isolated by profession, item and menu',()=>{
  const s=state(126,'submit');
  s.profession_candidate.expected_resource=322;
@@ -84,6 +105,9 @@ test('ambiguous 150 is only a read with the original label and a separate submis
  x.ui.cancel();assert.equal(x.calls.length,0);
  dialog.options[0].text='拒绝奖励';
  const y=setup(x.state);assert.equal(y.ui.hint(dialog),'');assert.equal(y.preview(),false);
+ assert.equal(x.ui.hint(dialog),'');
+ const next=state(121,'submit',151);x.ui.sync(next);
+ assert.equal(x.ui.hint(next.npc_session.dialog),'');
  assert.equal(y.calls.length,0);
 });
 

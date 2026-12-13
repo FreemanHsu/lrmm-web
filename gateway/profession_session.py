@@ -24,6 +24,7 @@ from quest_state import parse_quest_update
 
 # D009.0.1, verified static paths. A fresh choice 1 may grant 120 directly.
 _PATHS = {
+    (115, 'accept'): (1, 2, 3),
     (120, 'accept'): (1, 2, 12, 22, 32, 42, 52),
     (120, 'submit'): (1,),
     (121, 'accept'): (1, 62, 72),
@@ -33,6 +34,8 @@ _PATHS = {
     (127, 'accept'): (1, 52, 62, 72, 82),
     (127, 'submit'): (1, 92),
 }
+_DITT_TEXT = {2: '65120a2d0ae63794', 3: '79fc05e0b1f449cf', 'accept115': '7759acd8d56d9085'}
+_DITT_LABELS = {2: '你的大馋嘴？', 3: '怎么才能使它足够强大？'}
 _FINN_TEXT = {
     2:'b5cd31c5711e8063', 12:'2a82c97e2fc3e57a', 22:'b748f2ee45ae2f37',
     32:'a38c31e00cad3c9c', 42:'bf8a9e3af6378535', 'accept126':'6065ddd993f3f4bf',
@@ -122,7 +125,21 @@ def _expected(frozen, *, roster=None):
                  growth=dict(base_experience=role['base_experience'], free_points=role['free_points'],
                              skill_points=frozen['points']))
     final = '127' if role['type'] == 2 else '121'
-    if roster is True or (roster is None and value['quests'].get(final) == 1):
+    if role['type'] == 0:
+        snapshot = frozen['snapshot']
+        pocket, active = {}, {}
+        for key, record in snapshot['records'].items():
+            p = record['projection']
+            view = p['view']
+            _require(view['resource'] != 488 or value['quests'].get('115') == 1)
+            if view['storage'] == 0:
+                _require(key == f"0:{view['slot']}")
+                active[key] = [record['generation'], p['revision'], p['origin']['raw_hash']]
+            else:
+                pocket[key] = record
+        value['roster'] = roster_preimage(dict(records=pocket, revision=snapshot['revision']))
+        value['deployed'] = active
+    elif roster is True or (roster is None and value['quests'].get(final) == 1):
         value['roster'] = roster_preimage(frozen['snapshot'])
     return value
 
@@ -133,13 +150,15 @@ def _dialog(flow, op, body):
     step = op['view']
     finn = request['resource'] == 322
     terminal = step['action'] != 'read'
-    _require((finn or step['action'] != 'accept') and parsed['npc'] == request['npc']
+    _require((finn or request['resource'] == 269 or step['action'] != 'accept') and parsed['npc'] == request['npc']
              and len(parsed['items']) == (1 if terminal else 2)
              and parsed['items'][0]['id'] == 0
              and all(row['text_encoding_valid'] and row['text'] for row in parsed['items']))
     prefix = 'accept' if step['action'] == 'accept' else 'end'
     target = prefix + str(step['quest']) if terminal else op['path'][op['index'] + 1]
     texts, labels = (_FINN_TEXT, _FINN_LABELS) if finn else (_TEXT, _LABELS)
+    if request['resource'] == 269:
+        texts, labels = _DITT_TEXT, _DITT_LABELS
     _require(sha256(parsed['text'].encode('utf-8')).hexdigest()[:16] == texts[target])
     if not terminal:
         option = parsed['options'][0]
@@ -373,7 +392,9 @@ def _apply(op, body):
 
 def _complete(op):
     required = {'log'}
-    if op['step']['resource'] == 322:
+    if op['step']['resource'] == 269:
+        required.update(('dialog', 'pet', 'xp'))
+    elif op['step']['resource'] == 322:
         required.add('dialog')
     if op['step']['action'] == 'submit':
         required.update(('dialog', 'reward', 'xp'))

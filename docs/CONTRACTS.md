@@ -6,6 +6,7 @@
 |---|---|---|
 |确认收费旅行|仅本人，/api/npc/fare 提交 request_id、epoch、expected。fare_state 分开报 landed、charged、ring_unchanged，任一未决不再次提交|S2、S4、S8 按报价和落点核账，避免跨入口复用收据|
 |询问英雄任务|/api/quests/profession-preview 绑定 npc_key、npc_generation。本人确认 /api/quests/profession 携带 request_id、epoch、expected。profession_state 和 quests_state 对照对话、日志及实际资产。换代须重新预览|S6、S8 按角色、任务阶段与前像版本校验，不复用 1707 对话摘要|
+|迪特接取毕业礼物|本人 expected_resource 269、quest 115、action accept、choice 3。只读对话两步不落接取账。单次接取需收到日志、宠物、经验与对应终页，账本隔离同账号不同角色。示例见[九 N](evidence/client-phase-9/stage-acceptance.md)|S6 用操作标识和角色版本核对奖励。出战三槽与口袋二十槽分开计算，不从任务名推定扣宠|
 |查看公会身份|仅本人 world.player.guild 的 id、name、rank。示例为 0、空串、0。缺值或矛盾不推定会籍。没有请求或角色管理能力。可选 guild_view 与 guild_state 的[完整版本示例](evidence/client-phase-10/guild-research.md)仅经离线验证，不从入图职级派生权限|S7 另发名单版本、权限和可见范围，成员信息不得投递给会外人|
 
 回归用例见[职业](../tests/unit/test_profession_session.py)、[社交](../tests/js/test_social_ui.js)与[多端回放](../tests/js/test_social_crowd.js)。

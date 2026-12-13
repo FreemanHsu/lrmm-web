@@ -7,7 +7,9 @@ const uint=x=>Number.isSafeInteger(x)&&x>=0;
 const copy=x=>JSON.parse(JSON.stringify(x));
 const equal=(a,b)=>a===b||Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>equal(v,b[i]))||
  object(a)&&object(b)&&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>Object.hasOwn(b,k)&&equal(a[k],b[k]));
+const dittLabels={2:'你的大馋嘴？',3:'怎么才能使它足够强大？'};
 const paths={
+ 115:{read:[1,2],accept:[3],submit:[]},
  120:{read:[1,2,12,22,32,42],accept:[52],submit:[1]},
  121:{read:[1,62,150],accept:[72],submit:[151]},
  126:{read:[1,2,12,22,32],accept:[42],submit:[1]},
@@ -20,7 +22,7 @@ const labels={52:'好的，我明白了',72:'好吧',150:'我不想要这个宠�
 function valid(c){
  return object(c)&&Object.keys(c).length===fields.length&&fields.every(k=>Object.hasOwn(c,k))&&
   uint(c.epoch)&&uint(c.revision)&&c.revision>0&&typeof c.npc_key==='string'&&/^5:(?:[0-9]|[1-5][0-9]|6[0-3])$/.test(c.npc_key)&&
-  (c.expected_resource===265&&[120,121].includes(c.quest)||c.expected_resource===322&&[126,127].includes(c.quest))&&
+  (c.expected_resource===269&&c.quest===115||c.expected_resource===265&&[120,121].includes(c.quest)||c.expected_resource===322&&[126,127].includes(c.quest))&&
   ['read','accept','submit'].includes(c.action)&&
   paths[c.quest][c.action].includes(c.choice)&&c.write_enabled===true&&
   (c.choice===1?c.menu_revision===null:uint(c.menu_revision)&&c.menu_revision>0);
@@ -28,7 +30,7 @@ function valid(c){
 function matchesDialog(c,d,current){
  if(c.choice===1)return !current&&(d==null||d===c.npc_key);
  const o=d?.options?.[0];
- const label=(c.expected_resource===322?finnLabels:labels)[c.choice];
+ const label=(c.expected_resource===269?dittLabels:c.expected_resource===322?finnLabels:labels)[c.choice];
  return object(d)&&equal(d,current)&&d.resource===c.expected_resource&&uint(d.npc)&&'5:'+d.npc===c.npc_key&&
   d.revision===c.menu_revision&&d.text_encoding_valid===true&&typeof d.text==='string'&&d.text.length>0&&
   Array.isArray(d.options)&&d.options.length===1&&o?.id===c.choice&&o.text_encoding_valid===true&&
@@ -37,11 +39,18 @@ function matchesDialog(c,d,current){
 }
 function ready(c,w){
  const p=w?.player,q=w?.quests,n=w?.entities?.[c.npc_key],bag=w?.inventory?.pocket;
- const finn=c.expected_resource===322;
- if(w?.map!=='057'||p?.type!==(finn?2:1)||!uint(p.entity_id)||!uint(p.hp)||!p.hp||!uint(p.level)||!p.level||
+ const finn=c.expected_resource===322,ditt=c.expected_resource===269;
+ if(w?.map!=='057'||p?.type!==(ditt?0:finn?2:1)||!uint(p.entity_id)||!uint(p.hp)||!p.hp||!uint(p.level)||!p.level||
     n?.key!==c.npc_key||n.kind!==5||n.resource!==c.expected_resource||!uint(n.id)||'5:'+n.id!==n.key||
     w.quests_snapshot_complete!==true||!object(q)||!object(bag)||
-    (finn?[128,129,130,131]:[122,123,124,125]).some(k=>Object.hasOwn(q,k)))return false;
+    (ditt?[114,115,116,117,118,119]:finn?[128,129,130,131]:[122,123,124,125]).some(k=>Object.hasOwn(q,k)))return false;
+ if(ditt){
+  if(!equal(n.cell,[152,47])||w.pets_snapshot_complete!==true||!object(w.pets))return false;
+  const pets=Object.entries(w.pets);
+  return pets.every(([key,v])=>uint(v?.resource)&&v.resource>0&&v.resource!==488&&
+   uint(v.slot)&&key===v.storage+':'+v.slot&&(v.storage===0&&v.slot<3||v.storage===1&&v.slot<20))&&
+   pets.filter(([,v])=>v.storage===1).length<20;
+ }
  const rows=Object.values(bag),rings=rows.filter(r=>r?.item===4427);
  const plain=(r,count)=>r.count===count&&['duration','option','option_level','synergy','synergy_level'].every(k=>r[k]===0);
  if(rows.length>80||rows.some(r=>!object(r)||r.item===(finn?4439:4428)))return false;
@@ -68,6 +77,11 @@ function ready(c,w){
  return horns.length===1&&plain(horns[0],10)&&space();
 }
 function details(c){
+ if(c.quest===115){
+  const title='合成能手 · 迪特的英雄任务。';
+  if(c.action==='read')return title+(c.choice===1?'向合成能手询问任务。':'选择「'+c.label+'」，继续对话。')+'接取前会再次确认。';
+  return title+'接取后预计记录任务 115，获得红蝙蝠龙和 600 经验。需占用一个宠物口袋空位，不交出宠物。接取后不能撤销。';
+ }
  if(c.expected_resource===322){
   const first=c.quest===126,title='赫斯 · 芬莉的英雄任务第'+(first?'一':'二')+'阶段。';
   if(c.action==='read')return title+(c.choice===1?'向赫斯询问任务。':'选择「'+c.label+'」，继续对话。')+'后续操作需另行确认。';
@@ -102,7 +116,7 @@ class ProfessionUI{
  clear(){
   this.world=this.flow=this.candidate=this.draft=this.request=this.operation=null;
   this.epoch=this.stream=this.entry=null;this.eventId=0;this.blocked=false;this.note='';
-  this.retired=new Set();this.used=new Set();this.paint();
+  this.cancelledDialog=null;this.retired=new Set();this.used=new Set();this.paint();
  }
  get busy(){return !!(this.draft||this.request||this.blocked)}
  bound(){
@@ -118,7 +132,14 @@ class ProfessionUI{
  }
  canPreview(d){return !this.busy&&this.eligible(d)}
  hint(d){
-  return this.candidate?.choice===150&&this.canPreview(d)?
+  // The native dialog folds the preview section, including its status line.
+  if(!d||this.draft||!this.bound()||!equal(d,this.flow?.dialog))return '';
+  const preview=this.canPreview(d),op=this.operation;
+  if(this.note&&this.note!==results.menu_observed&&
+     (this.cancelledDialog?preview&&equal(this.cancelledDialog,d):
+       op?.request_id===d.request_id&&op?.expected.expected_resource===d.resource))
+   return this.note;
+  return this.candidate?.choice===150&&preview?
    '网页提示 · 这句原文按脚本只继续对话。材料尚未提交，请核对下一页预览。':'';
  }
  // Keep an immutable local preview. Never let an identical-looking replacement
@@ -126,15 +147,17 @@ class ProfessionUI{
  snapshot(){
   const w=this.world;
   return {player:w.player,quests:w.quests,inventory:w.inventory,roster:w.pet_roster_revision??null,
+   pets:this.candidate.quest===115?w.pets:null,
    npc:w.entities[this.candidate.npc_key],motion:this.v.live.motion?.get(0)?.cell??null};
  }
  preview(d=null){
   if(!this.canPreview(d))return false;
   this.draft={candidate:copy(this.candidate),dialog:copy(d),npc:this.world.entities[this.candidate.npc_key],snapshot:copy(this.snapshot())};
-  this.note='';this.paint();this.v.render();return true;
+  this.cancelledDialog=null;this.note='';this.paint();this.v.render();return true;
  }
  cancel(){
   if(!this.draft)return;
+  this.cancelledDialog=this.draft.dialog;
   this.draft=null;this.note='已取消，未提交。';this.paint();this.v.render();
  }
  paint(){
@@ -190,8 +213,8 @@ class ProfessionUI{
   if(typeof status!=='string'||this.blocked&&status==='pending')return false;
   if(!Object.hasOwn(results,status)&&status!=='effects_observed'||status==='menu_observed'&&c.action!=='read'||
      status==='effects_observed'&&c.action==='read')return false;
-  this.operation=copy(op);this.used.add(c.revision);this.draft=null;
-  this.note=status==='effects_observed'?(c.action==='accept'?'任务日志已更新，已接取本阶段。':'已核对任务日志和本次奖励。'):results[status];
+  this.cancelledDialog=null;this.operation=copy(op);this.used.add(c.revision);this.draft=null;
+  this.note=status==='effects_observed'?(c.quest===115?'已核对接取日志、红蝙蝠龙和 600 经验。':c.action==='accept'?'任务日志已更新，已接取本阶段。':'已核对任务日志和本次奖励。'):results[status];
   this.blocked=status==='conflict'||status==='unconfirmed';
   if(status==='pending'||this.blocked)this.request={request_id:op.request_id,epoch:this.epoch,expected:copy(c)};
   else{this.request=null;this.retired.add(op.request_id)}

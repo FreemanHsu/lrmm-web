@@ -1,4 +1,4 @@
-"""Read-only D009.0.1 and D010.0.1 review. No dispatch, ACK or persistence.
+"""Read-only D008–D010 profession plans. No dispatch, ACK or persistence.
 
 Reviewed static branch paths are in profession_session. Even the initial
 contact (choice 1) can award a quest. Never use this
@@ -13,7 +13,8 @@ from quest_level_reward import NEXT, check_growth
 
 SOURCE_SHA256 = '9b68b1c9301993ba8f1f6594ce26cc97bf76cfac6fe86e537c3cca6fd5bf037c'
 RESOURCE = 265
-MENTORS = {1: (RESOURCE, (88, 131)), 2: (322, (70, 126))}
+MENTORS = {0: (269, (152, 47)), 1: (RESOURCE, (88, 131)), 2: (322, (70, 126))}
+DITT_SHA256 = 'c03e7c9a955e48fd7699b48b472b7703e1de5c7372e5f6c0804b8431baf7704d'
 FINN_SHA256 = '55f9b8dec241410b7792160151b85b48f132d80b3aa30230794832d09c97f9b4'
 _FINN = {
     (None, None): (126, 'accept', 42, 320, 1, 0),
@@ -34,8 +35,18 @@ _ATTRS = ('option', 'option_level', 'duration', 'synergy', 'synergy_level')
 def _snapshot(value):
     required = {'role_type', 'quests', 'hero', 'inventory', 'gold'}
     if (type(value) is not dict or not required <= value.keys()
-            or value.keys() - required - {'roster', 'growth'}):
+            or value.keys() - required - {'roster', 'growth', 'deployed'}):
         raise ValueError('请核对职业任务前像')
+    if 'roster' in value:
+        _first_free(value['roster'], removing=True)
+    if 'deployed' in value:
+        active = value['deployed']
+        if (value['role_type'] != 0 or 'roster' not in value or type(active) is not dict
+                or not active.keys() <= {'0:0', '0:1', '0:2'}):
+            raise ValueError('请核对出战宠物前像')
+        # Validate the three compact identity tokens separately from pocket capacity.
+        _first_free(dict(revision=value['roster']['revision'],
+                         slots={'1:'+key[-1]: token for key, token in active.items()}))
     _expected({key: value[key] for key in ('quests', 'inventory', 'gold')})
     _complete_inventory(value['inventory'])
     _integer(value['role_type'], 3, 'role type')
@@ -57,9 +68,6 @@ def _snapshot(value):
             raise ValueError('请核对升级前像')
         for field in ('free_points', 'skill_points'):
             _integer(growth[field], 65535, field)
-    if 'roster' in value:
-        # Allow a full snapshot here. Only the last delivery needs a free slot.
-        _first_free(value['roster'], removing=True)
 
 
 def _items(pocket, item):
@@ -78,8 +86,25 @@ def plan(expected, resource=RESOURCE):
     """
     _snapshot(expected)
     log = expected['quests']
-    if type(resource) is not int or resource not in (265, 322):
+    if type(resource) is not int or resource not in (265, 322, 269):
         raise ValueError('职业任务对象未知')
+    if resource == 269:
+        # D008 PCs 266–298 start 115, not 114. Never follow the hand-in
+        # branch (12), which consumes a pet without completing this log.
+        if any(str(q) in log for q in range(114, 120)):
+            raise ValueError('请核对迪特的英雄任务日志，不可重复接取或交出红蝙蝠龙')
+        blockers = []
+        if expected['role_type'] != 0:
+            blockers.append('仅限迪特')
+        if 'deployed' not in expected or len(expected['roster']['slots']) >= 20:
+            blockers.append('请同步全部宠物并留一个口袋空位')
+        hero = expected['hero']
+        if _counter(hero['experience']) + 600 >= _counter(hero['next_experience']):
+            blockers.append('本次接取可能跨级，请先核对升级奖励')
+        return dict(resource=269, map='057', quest=115, action='accept', choice_candidate=3,
+                    switch_increment=280, min_level=1, consumes={}, horn_count=0, material_count=0,
+                    reward_item=None, reward_pet=488, experience=600, target_level=hero['level'],
+                    blockers=blockers, ready=not blockers, write_enabled=False)
     finn = resource == 322
     steps, first = (_FINN, 126) if finn else (_STEPS, 120)
     state = (log.get(str(first)), log.get(str(first+1)))
@@ -201,6 +226,7 @@ def compare_action(before, after, *, resource, choice, reward_packet=None):
         inventory=_inventory_matches(before['inventory'], after['inventory'], step),
         growth=_growth_matches(before, after, step),
         gold=before['gold'] == after['gold'],
-        pets=_pet_matches(before.get('roster'), after.get('roster'), step, reward_packet))
+        pets=(before.get('deployed') == after.get('deployed')
+              and _pet_matches(before.get('roster'), after.get('roster'), step, reward_packet)))
     return dict(quest=step['quest'], action=step['action'], checks=checks,
                 candidate_match=all(checks.values()), write_enabled=False)

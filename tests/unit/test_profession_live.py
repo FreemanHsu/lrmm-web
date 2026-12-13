@@ -10,7 +10,7 @@ from unittest.mock import patch
 import _paths
 from client import ProtocolError
 from profession_live import ProfessionLive, refusal
-from profession_session import _TEXT, _FINN_TEXT, _FINN_LABELS
+from profession_session import _TEXT, _FINN_TEXT, _FINN_LABELS, _DITT_TEXT, _DITT_LABELS
 from test_profession_chain import item, fox
 from quest_level_reward import NEXT
 from test_profession_session import Host, log, reply, stack, xp
@@ -29,8 +29,21 @@ class LiveTests(unittest.IsolatedAsyncioTestCase):
         self.addCleanup(hashes.stop)
         self.sent = []
 
-    async def make(self, phase, finn=False):
+    async def make(self, phase, finn=False, ditt=False):
         h = self.host = Host(phase)
+        if ditt:
+            hashes = patch.dict(_DITT_TEXT, {k:sha256(f'离线样本{k}'.encode()).hexdigest()[:16] for k in _DITT_TEXT})
+            hashes.start()
+            self.addCleanup(hashes.stop)
+            h.world['player'].update(name='迪特', type=0, level=31, experience=str(NEXT[30]),
+                                     next_experience=str(NEXT[31]), base_experience=str(NEXT[30]))
+            h.client.character.update(name='迪特', type=0)
+            h.world['entities']['5:3'].update(resource=269, cell=[152,47])
+            h.latest[0].update(cell=[151,47], target=[151,47])
+            for slot in range(3):
+                h.apply(b'\x67\x00'+fox(201+slot, slot)[2:])
+            for slot in range(19):
+                h.apply(fox(340+slot, slot))
         if finn:
             hashes = patch.dict(_FINN_TEXT, {k:sha256(f'离线样本{k}'.encode()).hexdigest()[:16] for k in _FINN_TEXT})
             hashes.start()
@@ -67,6 +80,56 @@ class LiveTests(unittest.IsolatedAsyncioTestCase):
     async def submit(self, candidate):
         self.intent = dict(epoch=5,request_id=f"job-{candidate['revision']}",expected=candidate)
         return await self.session.submit(self.host, self.intent)
+
+    async def ditt_path(self):
+        c = await self.make(0, ditt=True)
+        for target in (2, 3):
+            self.assertEqual((c['quest'], c['action'], c['expected_resource']), (115, 'read', 269))
+            await self.submit(c)
+            self.feed(reply(target,label=_DITT_LABELS[target]))
+            c = self.session.view(self.host)['profession_candidate']
+            self.assertEqual(c['choice'],target)
+        self.assertEqual(c['action'],'accept')
+        await self.submit(c)
+        return c
+
+    async def test_ditt_last_pocket_slot_with_three_deployed(self):
+        c = await self.ditt_path()
+        for packet in (log(115,1),fox(488,19),xp(NEXT[30]+600)):
+            self.feed(packet)
+            self.assertIsNotNone(self.session.active)
+            with self.assertRaises(ValueError):
+                ProfessionLive(self.path).check_idle()
+        self.feed(reply('accept115'))
+        self.assertEqual((await self.submit(c))['status'],'effects_observed')
+        self.assertEqual(len(self.sent),3)
+        ProfessionLive(self.path).check_idle()
+        with self.assertRaises(ValueError):
+            self.session.offer(self.host,'5:3')
+
+    async def test_ditt_wrong_reward_quarantined(self):
+        await self.ditt_path()
+        self.feed(fox(489,19))
+        self.assertEqual(self.session.receipt['status'],'unconfirmed')
+        with self.assertRaises(ValueError):
+            ProfessionLive(self.path).check_idle()
+
+    async def test_ditt_closed_branches_before_send(self):
+        await self.make(0,ditt=True)
+        h = self.host
+        for key in range(114,120):
+            h.world['quests'][str(key)] = 1
+            with self.assertRaises(ValueError):
+                self.session.offer(h,'5:3')
+            del h.world['quests'][str(key)]
+        h.apply(fox(488,4))
+        with self.assertRaises(ValueError):
+            self.session.offer(h,'5:3')
+        h.apply(fox(450,4))
+        h.apply(fox(451,19))
+        with self.assertRaises(ValueError):
+            self.session.offer(h,'5:3')
+        self.assertFalse(self.sent)
 
     async def test_silent_accept_and_duplicate(self):
         view = await self.make(0)

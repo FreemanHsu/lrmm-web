@@ -1,6 +1,6 @@
 # 联合开发交接 · 2026-12-13
 
-并行主目录只读核至 bc8e0c9a，6f3ad76c 已交付自研 S6。其 S2–S6 验收采用独立代码、数据库和账号，尚未与本分支联调。整合时优先保留主线场景加载顺序与连接隔离，再追加社交标签、角色穿脱文案和地图加载依赖。README、FEATURES 两处另有并行编辑，逐段对照，不替换整页。原服地图与职业行动见[九](evidence/client-phase-9/stage-acceptance.md)。公会与活动见[十](evidence/client-phase-10/stage-acceptance.md)，缺少名单版本与服务能力时保留只读。
+并行主目录只读核至 40c5cf93，另有面板拆分，保留其加载次序和技能提示。本分支与主目录同改 .gitignore、web/index.html、web/world-player.js 和 web/battle-hud.js。HUD 合并时保留主目录 createCard、paintCard、meter 共享渲染及本分支 project 的代次检查、宠物实时数值与 positionIssue。6f3ad76c 已交付自研 S6。其 S2–S6 验收采用独立代码、数据库和账号，尚未与本分支联调。整合时优先保留主线场景加载顺序与连接隔离，再追加社交标签、角色穿脱文案和地图加载依赖。README、FEATURES 两处另有并行编辑，逐段对照，不替换整页。原服地图与职业行动见[九](evidence/client-phase-9/stage-acceptance.md)。公会与活动见[十](evidence/client-phase-10/stage-acceptance.md)，缺少名单版本与服务能力时保留只读。
 
 ## 独立客户端分支
 

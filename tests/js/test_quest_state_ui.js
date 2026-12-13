@@ -126,6 +126,10 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
  assert.match(second.textContent,/4432）10 \/ 10/);
  list.children.at(-1).onclick();
  assert.match(sheet.children[0].textContent,/暂无对应的原版任务页/);
+ w.quests={115:1};w.player.type=0;paint(w,false);
+ assert.match(sheet.children[0].textContent,/迪特[\s\S]*合成能手.*600 经验.*红蝙蝠龙[\s\S]*未开放交付/);
+ w.player.type=3;paint(w,false);
+ assert.doesNotMatch(sheet.children[0].textContent,/600 经验/);
  paint(null,false);assert.equal(panel.hidden,true);assert.equal(list.children.length,0);
  console.log('Profession journal: 120/121 level, live bag counts, old sheet and selection isolation passed');
 }

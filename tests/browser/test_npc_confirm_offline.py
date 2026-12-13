@@ -15,18 +15,24 @@ def verify(page, out, report):
       const view={live,$:id=>document.getElementById(id),render:()=>npcUI.paint(),fareGate:()=>'',professionGate:()=>''};
       window.fareUI=new FareUI(view);window.professionUI=new ProfessionUI(view);
       window.offerTest=mode=>{
-        const fee=mode==='fare',intro=mode==='intro',finn=mode==='finn';
-        const key='5:6',resource=fee?281:finn?322:265,choice=fee?5:intro?150:finn?92:151;
+        professionUI.clear();
+        const fee=mode==='fare',intro=mode==='intro',finn=mode==='finn',ditt=mode==='ditt';
+        const key='5:6',resource=fee?281:ditt?269:finn?322:265,choice=fee?5:ditt?3:intro?150:finn?92:151;
         const item=(slot,item,count=1)=>({slot,item,count,option:0,option_level:0,duration:0,synergy:0,synergy_level:0});
         const npc={id:6,key,kind:5,cell:fee?[133,89]:[88,131],resource,entry_generation:29};
         const text=fee?'传送需要收取 500 GP。':'请核对交付的物品。';
-        const options=[{id:choice,text:fee?'传送至 马吉利塔':intro?'我不想要这个宠物蛋':finn?'是。我收集全了':'谢谢。',text_encoding_valid:true}];
+        const options=[{id:choice,text:fee?'传送至 马吉利塔':ditt?'怎么才能使它足够强大？':intro?'我不想要这个宠物蛋':finn?'是。我收集全了':'谢谢。',text_encoding_valid:true}];
         const dialog={resource,npc:6,request_id:'offer',revision:3,text,text_encoding_valid:true,options,
          items:[{id:0,text,text_encoding_valid:true},...options]};
         const ring=item(8,170),gold=104355602;
         const world={map:fee?'111':'057',entities:{[key]:npc},quests_snapshot_complete:true,quests:{120:2,121:1},
           player:{name:'离线',type:1,hp:62,entity_id:1,level:30,gold},pets:{},pets_snapshot_complete:true,
           skills_snapshot_complete:true,inventory:{pocket:fee?{8:ring}:{7:item(7,4427),9:item(9,4432,10)}}};
+        if(ditt){
+          npc.cell=[152,47];world.player.type=0;world.quests={};world.inventory.pocket={};
+          for(const storage of [0,1])for(let slot=0;slot<(storage?19:3);slot++)
+           world.pets[storage+':'+slot]={storage,slot,resource:220+slot};
+        }
         if(finn){
           npc.cell=[70,126];world.player.type=2;world.quests={126:2,127:1};
           world.inventory.pocket={7:item(7,4438),9:item(9,4444,5)};
@@ -34,14 +40,14 @@ def verify(page, out, report):
         const s={epoch:5,entry_generation:8,ready:true,world,npc_session:{dialog}};
         if(fee)s.fare_candidate={epoch:5,entry_generation:8,npc_key:key,resource,revision:3,choice,gold,
           price:500,ring_slot:8,ring,destination:'057',layer:253};
-        else s.profession_candidate={epoch:5,npc_key:key,expected_resource:resource,revision:7,choice,quest:finn?127:121,
-          action:intro?'read':'submit',menu_revision:3,write_enabled:true};
+        else s.profession_candidate={epoch:5,npc_key:key,expected_resource:resource,revision:7,choice,quest:ditt?115:finn?127:121,
+          action:ditt?'accept':intro?'read':'submit',menu_revision:3,write_enabled:true};
         npcUI.sync(s);fareUI.sync(s);professionUI.sync(s);npcUI.paint();
       };
     }""")
     for width,height in VIEWPORTS:
         page.set_viewport_size(dict(width=width,height=height))
-        for mode in ('fare','intro','profession','finn'):
+        for mode in ('fare','intro','profession','finn','ditt'):
             prefix='fare' if mode=='fare' else 'profession'
             page.evaluate('mode=>offerTest(mode)', mode)
             option=page.locator('#npc-options button')
@@ -55,6 +61,8 @@ def verify(page, out, report):
             option.click()
             cancel=page.locator('#'+prefix+'-cancel')
             confirm=page.locator('#'+prefix+'-confirm')
+            if mode=='ditt':
+                assert '红蝙蝠龙和 600 经验' in page.locator('#profession-details').inner_text()
             confirm.click(trial=True)
             cancel.click(trial=True)
             assert page.evaluate("""()=>!scrollY&&document.documentElement.scrollHeight<=innerHeight&&
@@ -65,6 +73,17 @@ def verify(page, out, report):
             page.screenshot(path=out/f'{mode}-{width}.png')
             cancel.click()
             assert not cancel.is_visible() and option.is_enabled()
+            if mode!='fare':
+                assert hint.is_visible() and '已取消' in hint.inner_text()
+            if mode=='ditt':
+                page.evaluate("""()=>{
+                  const ui=professionUI;
+                  ui.receive({epoch:5,expected:ui.candidate,request_id:'offer',status:'effects_observed'});
+                  ui.paint();npcUI.paint();
+                }""")
+                assert hint.is_visible() and '已核对接取日志' in hint.inner_text()
+                assert hint.evaluate('h=>h.scrollHeight<=h.clientHeight')
+                page.screenshot(path=out/f'ditt-feedback-{width}.png')
             report['checks'].append(f'{width}x{height} {mode} hover, preview, hit-test, cancel')
     report.update(synthetic=True,live=False)
 
