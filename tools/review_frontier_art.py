@@ -86,7 +86,7 @@ def review(root, image, *, routes=False):
     finally:
         fs.handle.close()
     monsters, npcs, extra = set(), set(), {}
-    quest_mobs = []
+    quest_mobs, recipe_mobs = [], []
     mob_rows = list(records(tables['s_mob.MYD'], 61, 15))
     npc_rows = list(records(tables['s_npc.MYD'], 10, 1))
     if (len(mob_rows), len(npc_rows)) != (889, 1052):
@@ -96,6 +96,9 @@ def review(root, image, *, routes=False):
             key = f'{zone:03d}'
             if not routes and (zone, row[14]) == (23, 61):
                 quest_mobs.append([key, row[14], row[0], offset, i, row[7+i], row[19+i]])
+                monsters.add(row[14])
+            if routes and (zone, row[14]) == (17, 245):
+                recipe_mobs.append([key, row[14], row[0], offset, i, row[7+i], row[19+i]])
                 monsters.add(row[14])
             if key in maps:
                 maps[key]['mobs'].append([row[14], row[0], offset, i, row[7+i], row[19+i]])
@@ -162,9 +165,14 @@ def review(root, image, *, routes=False):
         banks[name] = digest(raw)
         for layer in layers:
             images[layer] = digest((source/f'sprite/{layer}.an').read_bytes())
-    return dict(maps=maps, quest_mobs=quest_mobs, extra=extra, rejected=rejected, monster_sct=digest(monster_raw),
-                monsters=actors, npcs=headers, ina=banks, an=images,
-                static={k: digest(v) for k, v in tables.items()})
+    result = dict(maps=maps, quest_mobs=quest_mobs, extra=extra, rejected=rejected, monster_sct=digest(monster_raw),
+                  monsters=actors, npcs=headers, ina=banks, an=images,
+                  static={k: digest(v) for k, v in tables.items()})
+    if routes:
+        if recipe_mobs != [['017', 245, 41, 17260, 0, 4, 15]]:
+            raise ValueError('Unexpected recipe material 245 source')
+        result['recipe_mobs'] = recipe_mobs
+    return result
 
 
 def npc_sources(data):

@@ -158,8 +158,12 @@ VERIFIED_ACTORS=(QUEST_ROUTE_VERIFIED | MAP023_VERIFIED | SYNTHESIS_PARTNER_VERI
 if (RETURN_ROUTES['monster_sct']!=QUEST_MONSTER_SCT_SHA256 or
     any(v!=VERIFIED_ACTORS[r] for r,v in RETURN_VERIFIED.items() if r in VERIFIED_ACTORS)):
  raise ValueError('Conflicting original monster mappings')
-RETURN_ACTORS=tuple(sorted(set(RETURN_VERIFIED)-set(BASE_ACTORS)-set(FRONTIER_ACTORS)))
-FRONTIER_ACTORS+=RETURN_ACTORS
+# Keep art2 ordering intact. The recipe source is only a display selection.
+RECIPE_ACTORS=tuple(row[1] for row in RETURN_ROUTES['recipe_mobs'])
+if RECIPE_ACTORS!=(245,) or RETURN_VERIFIED[245][0]!=112:
+ raise ValueError('Unexpected recipe material sprite')
+RETURN_ACTORS=tuple(sorted(set(RETURN_VERIFIED)-set(BASE_ACTORS)-set(FRONTIER_ACTORS)-set(RECIPE_ACTORS)))
+FRONTIER_ACTORS+=RETURN_ACTORS+RECIPE_ACTORS
 VERIFIED_ACTORS.update(RETURN_VERIFIED)
 DEFAULT_ACTORS=BASE_ACTORS+FRONTIER_ACTORS
 

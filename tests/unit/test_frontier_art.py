@@ -47,7 +47,9 @@ class FrontierArtTests(unittest.TestCase):
                          ('006', [257, 68, 4963, 0, 2, 25])]:
             self.assertIn(row, d['maps'][key]['mobs'])
         mobs, npcs = actor_sources(d), npc_sources(d)
-        self.assertEqual((len(mobs), len(npcs)), (45, 137))
+        self.assertEqual((len(mobs), len(npcs)), (46, 137))
+        self.assertEqual(d['recipe_mobs'], [['017', 245, 41, 17260, 0, 4, 15]])
+        self.assertEqual(mobs[245][0], 112)
         self.assertEqual((mobs[85][0], npcs[85]['sprite']), (28, 4))
         self.assertEqual(set(d['rejected']), {'1128', '1348', '1420'})
         self.assertFalse(set(npcs) & {1128, 1348, 1420})

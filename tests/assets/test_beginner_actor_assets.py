@@ -55,12 +55,46 @@ class BeginnerActorAssetsTests(unittest.TestCase):
         additions = (25, 49, 85, 97, 113, 125, 153, 177, 193, 194, 216, 233, 243, 246, 248, 255,
                      257, 494, 860, 862, 863, 1301, 1311, 1909, 1911)
         self.assertEqual(builder.RETURN_ACTORS, additions)
-        prior = {k: v for k, v in self.packs.items() if int(k) not in additions}
+        prior = {k: v for k, v in self.packs.items() if int(k) not in additions + (245,)}
         self.assertEqual(len(prior), 133)
         raw = 'window.GAMEPLAY_ASSETS=' + json.dumps(prior, separators=(',', ':')) + ';\n'
         self.assertEqual(sha256(raw.encode()).hexdigest(), '8a05bbfd38be3585bff85d9c0005796b0db16a26e2a119fbbb8cfeb74f989d7d')
         for r, bank in ((85, 28), (193, 55), (194, 56), (216, 75), (257, 117)):
             self.assertEqual(self.packs[str(r)]['source'], f'mh{bank:03d}')
+
+    def test_synthesis_species_and_only_one_new_actor_after_return_routes(self):
+        evidence = PROJECT/'docs/evidence'
+        original = json.loads((evidence/'t655-synthesis-partners-01.json').read_text())
+        data = (evidence/'t1802-world/recipe-proof.json').read_bytes()
+        self.assertEqual(sha256(data).hexdigest(), '08fa1e9a612259f79d1685a531e7201bda511d18f4bf1876144766c6b6c0c969')
+        rows = json.loads(data)['rows']
+        known = {row['resource'] for row in original['related_monsters']}
+        added = {row[0] for row in rows[25:-2]}
+        self.assertEqual(added, {r[i] for r in rows[13:25] for i in (1, 3, 5)})
+        # Include the reverse result, no-recipe example and quest variant in recipes.md.
+        scope = known | added | {235, 254, 497}
+        self.assertEqual((len(known), len(added), len(scope)), (18, 23, 40))
+        self.assertEqual(builder.RECIPE_ACTORS, (245,))
+        self.assertEqual(self.packs['245']['atlas'], 'gameplay/245.png')
+        prior = {k: v for k, v in self.packs.items() if k != '245'}
+        raw = 'window.GAMEPLAY_ASSETS=' + json.dumps(prior, separators=(',', ':')) + ';\n'
+        self.assertEqual(sha256(raw.encode()).hexdigest(), '409cbbf3dcb20f9af79b86001913782c1d0f3e875f4dede6bb2366048798aca2')
+        catalog = json.loads((self.out/'game-catalog.json').read_text())['monsters']
+        scripts = {int(row[0]): row for row in builder.rows('monster') if row[0].isdigit()}
+        self.assertEqual(scripts[245][:6], ['245', '灵灵', '112', '112', '6', '7'])
+        for resource in scope:
+            key = str(resource)
+            self.assertEqual(catalog[key]['name'], scripts[resource][1])
+            self.assertEqual(self.packs[key]['source'], f'mh{int(scripts[resource][2]):03d}')
+            self.assertEqual(len(self.packs[key]['clips']), 48)
+        read = Path.read_bytes
+        for ext in ('ina', 'an'):
+            def changed(path):
+                return read(path) + (b'!' if path.name == f'mh112.{ext}' else b'')
+            target = self.out.parent/f'changed-245-{ext}'
+            with patch.object(Path, 'read_bytes', changed), self.assertRaises(ValueError):
+                builder.build([245], target)
+            self.assertFalse(target.exists())
 
     def test_synthesis_partners_match_recipe_selection_and_reused_original_exports(self):
         evidence = json.loads((PROJECT/'docs/evidence/t659-synthesis-partner-art.json').read_text())
@@ -71,7 +105,7 @@ class BeginnerActorAssetsTests(unittest.TestCase):
         partners = {r[k] for r in recipes for k in ('main','sub')} - existing
         self.assertEqual(builder.SYNTHESIS_PARTNER_ACTORS, (21,29,77,101,195,213,249,258,272))
         self.assertEqual(set(builder.SYNTHESIS_PARTNER_ACTORS), partners)
-        self.assertEqual(len(builder.DEFAULT_ACTORS), 158)
+        self.assertEqual(len(builder.DEFAULT_ACTORS), 159)
         for key, name in evidence['actors'].items():
             self.assertEqual(self.packs[key]['source'], name)
             self.assertEqual(self.report['actor_coverage'][key], evidence['actor_coverage'][key])

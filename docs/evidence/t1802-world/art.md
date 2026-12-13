@@ -77,6 +77,20 @@
 
 隔离增量校验表 `var/expansion/art2.sha256` 含 5 个替换文件及 31 张新 PNG，表自身 SHA-256 为 `c46ebbb32aa201ce77b18a6fa712e4dfe3f107578eca1ce229e3e829b1bc654a`。该表只供本地复核，不入库。
 
+## 第三批只补灵灵
+
+对照 [普通合成配方复核](recipes.md)、T655 固定报告及 [T1802 配方证明](recipe-proof.json)，旧 18 种相关物种和新 23 种去重共 37 种。加上文中用于区分的 235 波理莫斯、254 钳子怪及 497 变种大嘴怪，共核对 40 种。第二批仅缺 245 灵灵。补齐后逐项核对客户端名字、图组、48 组动作方向以及 240 个核心图标选择。此处只验证显示资源，不验证配方可用性、出现、掉落或合成结果。
+
+原始 s_mob 行 41 首字段偏移 17260，地图列 0 对应 017 第四区，出现率字段为 15。[来源清单](../../../tools/return-route-art.json) 的 `recipe_mobs` 单列此行，未追加其他 017 资源。monster.sct 中灵灵的图组和头像均为 112，种族 6，基础等级 7。mh112.ina 只启用 mh112.an，成图可见浅色身体、金色螺旋纹、红色顶珠和黄绿色环。原始 115 帧，含镜像共 164 份纹理，6 个动作 × 8 个方向共 544 次引用，无空帧引用。动作 2 和 3 的零基步骤 5 均记录事件 186，本次未触发或推定音效。
+
+原 158 个身份的序列化记录、155 张角色图、物品图集和目录均保持一致。第三批只新增一张 PNG，替换下列两份元数据。`var/expansion/art3.sha256` 的 SHA-256 为 `e36aea30108f568064e92fb364ffae9fd261e021514c0b5a34eacd80589c1125`。
+
+|增量文件|字节|SHA-256|
+|---|---:|---|
+|gameplay/245.png|359046|`22d67b15fa90510fd4e285529aa50ab92b49968499f6bd292bbfdcac043cbd06`|
+|gameplay-assets.js|4789471|`6688116753e1299c6c6e3ed7fc9ff5d88f6f0b2a211c57d01585a711372a2161`|
+|gameplay-assets-validation.json|118647|`fc87ded3481a4ff0dca851878d6076f6b6493f41f818cf8bb3465c320d58685c`|
+
 ## 离线复核
 
 在项目根目录设置 `LRMM_CLIENT_ROOT` 指向自有原版客户端。复核工具默认使用本地原始分区镜像，也可传 `--root-image`。以下输出均写入隔离目录。正式整合仍需重建资产清单。
@@ -87,7 +101,7 @@ export LRMM_ASSET_TEST_TMP="$PWD/var/expansion/art-tests"
 mkdir -p "$LRMM_ASSET_TEST_TMP"
 .venv/bin/python -B tools/review_frontier_art.py --client-root "$LRMM_CLIENT_ROOT"
 .venv/bin/python -B tools/review_frontier_art.py --routes --client-root "$LRMM_CLIENT_ROOT"
-.venv/bin/python -B tools/build_gameplay_assets.py --output-dir var/expansion/art2
+.venv/bin/python -B tools/build_gameplay_assets.py --output-dir var/expansion/art3
 .venv/bin/python -B tools/build_npc_assets.py --client-root "$LRMM_CLIENT_ROOT" --output-dir var/expansion/art2
 .venv/bin/python -B -m unittest discover -s tests/unit -p test_frontier_art.py
 .venv/bin/python -B -m unittest discover -s tests/unit -p test_npc_asset_mapping.py
@@ -99,3 +113,5 @@ mkdir -p "$LRMM_ASSET_TEST_TMP"
 首轮单测误把怪物 268 图组写成 136，回查原始 monster.sct 后修正为苏夫来克 mh231。NPC 268 仍为石碑 np056。复跑 3 + 9 项单测、21 + 30 项原件测试全部通过，覆盖整组怪物逐帧像素、镜像锚点和动作引用、共享来源、身份隔离及原件变动时拒绝发布。
 
 第二批初测的旧断言把 N0962 当未支持编号。复核后保留 N0960 未支持用例，并明确检验 N0963 文本改号为 N0962 时因摘要不匹配被拒绝。第二批 4 + 9 项单测与 22 + 31 + 33 项原件测试通过，含首批两个脚本的原样还原、158 个怪物逐帧像素与锚点检查。
+
+第三批通过 test_frontier_art 4 项、test_expansion_recipes 5 项及 test_beginner_actor_assets、test_map023_actor_assets、test_quest2_route_assets 合计 16 项。配方原件测试另设 `LRMM_SYNTHESIS_IMAGE` 指向原始离线分区镜像。逐帧检查覆盖 159 种怪物，mh112 的 AN 或 INA 变动时均在写出前拒绝。
