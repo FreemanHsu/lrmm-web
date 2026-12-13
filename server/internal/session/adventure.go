@@ -80,6 +80,13 @@ func needsMaterial(a store.Assets, kind int) bool {
 	need := 1
 	switch kind {
 	case 178, 179, 180:
+	case 8624, 8627, 8630, 8633:
+		need = 0
+		for i, n := range [...]int{3, 5, 3, 5, 3, 5, 3, 5, 7} {
+			if a.Quests[201+i] != 2 && kind == 8624+3*min(3, i/2) {
+				need += n
+			}
+		}
 	case 4418:
 		if a.Quests[139] == 2 {
 			return false

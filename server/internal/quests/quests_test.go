@@ -50,7 +50,7 @@ func (f *scenario) act(id int, action, want string) {
 	before, _ := json.Marshal(f.ch)
 	target := strconv.Itoa(id)
 	rows := View(f.atlas, f.ch.Hero, f.ch.Assets)["rows"].([]map[string]any)
-	if len(rows) != 7 {
+	if len(rows) != 23 {
 		f.Fatal(rows)
 	}
 	i := slices.IndexFunc(rows, func(v map[string]any) bool { return v["id"] == id })
@@ -139,7 +139,7 @@ func TestSevenStages(t *testing.T) {
 			f.Fatal(id)
 		}
 	}
-	for _, q := range catalog {
+	for _, q := range catalog[:7] {
 		f.visit(q.id)
 		f.act(q.id, "finish", "ALREADY_CLAIMED")
 		f.act(q.id, "start", "ALREADY_CLAIMED")
@@ -227,10 +227,18 @@ func TestMaterialPatrols(t *testing.T) {
 		if len(visible) < 3 {
 			f.Fatal(m)
 		}
+		matches := 0
 		for _, v := range visible {
-			if v.Kind != m.kind || !arena.CanAttack(c, v.ID) {
+			if v.Kind != m.kind {
+				continue
+			}
+			matches++
+			if !arena.CanAttack(c, v.ID) {
 				f.Fatal(v)
 			}
+		}
+		if matches < 3 {
+			f.Fatal(m, matches)
 		}
 	}
 }

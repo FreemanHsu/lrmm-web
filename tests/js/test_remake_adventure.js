@@ -50,3 +50,13 @@ test('shared entry opens the remake only on the local game profiles',async()=>{
   assert.equal(main.textContent==='',allowed);
  }
 });
+test('quest markers use the current floor and separate overlapping contacts',()=>{
+ const {markers}=require('../../web/remake-adventure.js');
+ const board={id:301,map:'085',cell:[31,72],npc:'悬赏官',state:0};
+ const local={...board,id:306,map:'094'};
+ const guide={...local,id:208,npc:'夜巡队长'};
+ const rows=markers([board,guide,local,{...local,id:309}],'094');
+ assert.deepEqual(rows.map(x=>x.q.id),[208,306]);
+ assert.ok(rows[1].offset-rows[0].offset>=26);
+ assert.equal(markers([{...local,state:2},{...local,id:309}],'094')[0].q.id,309);
+});

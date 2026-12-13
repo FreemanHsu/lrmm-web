@@ -66,7 +66,7 @@ func validBoundChange(old, a Assets, wallet, next, bank, nextBank int64) bool {
 // or manually reconstructed instances.
 func TradeableItem(x Item) bool {
 	switch x.Kind {
-	case 178, 179, 180, 354, 355, 356, 357, 4417, 4418:
+	case 178, 179, 180, 354, 355, 356, 357, 4417, 4418, 8624, 8627, 8630, 8633:
 		return false
 	}
 	return !x.Bound && x.Slot >= 0 && x.Kind > 0 && x.Kind < coreBase

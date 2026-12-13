@@ -97,6 +97,9 @@ func Compile() (*Build, error) {
 		}
 	}
 	for _, q := range missions {
+		if kind := q["boss"].(int); kind != 0 && !combat.IsBoss(q["map"].(string), kind) {
+			return nil, fmt.Errorf("unknown bounty %d", kind)
+		}
 		for _, stage := range q["materials"].([][][2]int) {
 			for _, v := range stage {
 				if !drops[v[0]] {

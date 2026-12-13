@@ -13,7 +13,10 @@ ROOT = HERE.parents[1]
 S0 = ROOT / 'research' / 's0'
 OPEN = set('002 003 006 014 015 017 021 023 025 031 033 035 036 038 050 052 057 '
            '059 060 063 066 067 081 082 083 084 085 086 087 111 112 113 114 130 131 160 161'.split())
-STATIONS = {'057': ['111', '130'], '111': ['057'], '130': ['057']}
+FRONTIER = set('072 073 074 075 091 092 093 094 244 245'.split())
+OPEN |= FRONTIER
+STATIONS = {'057': ['111', '130', '072', '091', '244'], '111': ['057'], '130': ['057'],
+            '072': ['057'], '091': ['057'], '244': ['057']}
 
 
 def read(path):
@@ -140,6 +143,10 @@ def build(selected=OPEN):
         group = read(ROOT / 'tools' / f'{name}.json')['maps']
         check(pins.keys().isdisjoint(group), 'duplicate map registration')
         pins.update(group)
+    extension = read(HERE.parent/'content/inventory/frontier.json')
+    extra = {r['id']: r for r in extension['maps']}
+    check(set(extra) == FRONTIER and not FRONTIER.intersection(pins), 'invalid remake registry')
+    pins.update(extra)
     records = {r['id']: r for r in rows(S0 / 'c/maps.csv')}
     clients = {r['id']: r for r in rows(S0 / 'h/client-maps.tsv', '\t')}
     grids = {k: Grid(k, pins[k], records[k]) for k in sorted(pins)}
@@ -165,6 +172,10 @@ def build(selected=OPEN):
         a, b = row['origin'].zfill(3), row['destination'].zfill(3)
         if a not in grids and b not in grids:
             continue
+        if a not in grids:
+            check((row['id'], row['status'], a, b, row['attr'], row['layer']) ==
+                  ('gate:819', 'partial', '095', '094', '102', '101'), 'unknown external inbound')
+            continue  # No matching reverse. 095 stays closed.
         src, dst = grids[a], grids[b]
         attr, layer = int(row['attr']), int(row['layer'])
         cells, landing = src.exits[attr], dst.landing(layer)
@@ -226,6 +237,13 @@ def build(selected=OPEN):
     script = (audio / 'map-bgm-assets.js').read_text()
     bundled = json.JSONDecoder().raw_decode(script.split('const p=', 1)[1])[0]
     check(music['maps'] == bundled['maps'], 'BGM map mismatch')
+    remake = json.JSONDecoder().raw_decode((ROOT/'web/remake-frontier.js').read_text().split('=', 1)[1])[0]
+    check(remake['music'] == {k: 4 if k < '091' else 7 for k in FRONTIER}, 'remake BGM mismatch')
+    extra_assets = {name: hashlib.sha256((ROOT/'web'/name).read_bytes()).hexdigest()
+                    for name in ('remake-frontier.js', 'remake-frontier.png')}
+    check(set(remake['maps']) == FRONTIER and remake['sha256'] == extra_assets['remake-frontier.png'],
+          'remake minimap mismatch')
+    music['maps'].update(remake['music'])
     for track in {music['maps'][k] for k in selected}:
         name = f'{track}.mp3'
         entry = bundled['tracks'][str(track)]
@@ -240,6 +258,8 @@ def build(selected=OPEN):
                         ground=g.ground(components[k]), layers=g.layers, portals=[])
         if k in stops:
             zones[k].update(stop=stops[k], travel=[b for b in STATIONS[k] if b in stops])
+    if selected & FRONTIER:
+        zones[min(selected & FRONTIER)]['assets'].update(extra_assets)
     for (a, attr), (b, layer, landing, lips) in sorted(gates.items()):
         if a not in selected or b not in selected:
             continue

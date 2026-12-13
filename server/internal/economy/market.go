@@ -36,8 +36,22 @@ type offer struct {
 // Offers are keyed by shelf, including two prices for the same kind.
 var offers = []offer{{0, 8344, 20}, {1, 8345, 20}, {2, 431, 30}, {3, 8344, 25}, {4, 434, 60}, {5, 1330, 100}}
 
+func HasShop(zone string) bool { return shopAt(zone).zone == zone }
+
 func shopAt(zone string) counter {
 	switch zone {
+	case "060":
+		return counter{"8060", "贝赫鲁军需官", "060", maps.Cell{98, 36}}
+	case "067":
+		return counter{"8067", "鲁狄斯军需官", "067", maps.Cell{33, 175}}
+	case "111":
+		return counter{"8111", "布迈军需官", "111", maps.Cell{133, 114}}
+	case "072":
+		return counter{"8072", "森林补给员", "072", maps.Cell{100, 164}}
+	case "091":
+		return counter{"8091", "鲁那特补给员", "091", maps.Cell{137, 130}}
+	case "244":
+		return counter{"8244", "劳吉塔补给员", "244", maps.Cell{88, 160}}
 	case "059":
 		return counter{"58", "米格瑞塔补给商人", "059", maps.Cell{74, 227}}
 	case "063":
@@ -181,6 +195,7 @@ func exchange(ch *store.Change, cmd Command) string {
 		return "INVALID_AMOUNT"
 	}
 	b := &ch.Assets
+	lines := shelf()
 	seen := map[int]bool{}
 	total, count, boundProceeds := 0, 0, 0
 	for _, l := range cmd.Lines {
@@ -195,7 +210,7 @@ func exchange(ch *store.Change, cmd Command) string {
 			if l.ID != "" || l.Slot < 0 || l.Slot >= len(offers) {
 				return "INVALID_SLOT"
 			}
-			o := shelf()[l.Slot]
+			o := lines[l.Slot]
 			if l.Price != strconv.Itoa(o.Price) {
 				return "PRICE_CHANGED"
 			}

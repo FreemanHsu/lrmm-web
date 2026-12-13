@@ -50,7 +50,7 @@ func TestTradePlan(t *testing.T) {
 		x.Assets.Version != 2 || y.Receipt.Version != 2 {
 		t.Fatal("nonconserving trade")
 	}
-	for _, kind := range []int{178, 179, 180, 354, 355, 356, 357, 4417, 4418} {
+	for _, kind := range []int{178, 179, 180, 354, 355, 356, 357, 4417, 4418, 8624, 8627, 8630, 8633} {
 		if TradeableItem(Item{Kind: kind}) {
 			t.Fatal("quest item tradeable", kind)
 		}

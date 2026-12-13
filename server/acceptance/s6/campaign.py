@@ -129,8 +129,8 @@ def farm(g,kind,until,limit=60):
 
 def start(g):
     a,b=g.pages
-    market.starter(a,0)
-    market.starter(b,1)
+    for i,p in enumerate((a,b)):
+        market.starter(p,i,**getattr(g,'starter_options',{}).get(i,{}))
     pets.stock(a)
     market.inventory(a)
     g.arrive(a,'057')
@@ -159,7 +159,8 @@ def start(g):
 def field(g):
     a,b=g.pages
     submit(g,2)
-    assert g.cmd('quest-submit',status=409)['code']=='QUEST_MATERIAL'
+    if not market.count(a,357):
+        assert g.cmd('quest-submit',status=409)['code']=='QUEST_MATERIAL'
     g.walk('023')
     g.move(35,171)
     farm(g,197,lambda:market.count(a,357) and market.count(a,5917))

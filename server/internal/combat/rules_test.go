@@ -51,7 +51,9 @@ func verifyRate(t *testing.T, count, n int, p float64) {
 func TestRates(t *testing.T) {
 	const n = 20000
 	a, p := fixture(t)
-	for _, m := range a.mobs {
+	// Original v0.3 seeded sample. Expansion tables are tested over
+	// every possible draw in TestHuntDropBoundaries.
+	for _, m := range a.mobs[:len(spawns)] {
 		r := rand.New(rand.NewPCG(uint64(m.Kind), 17))
 		triggers := map[int]int{}
 		empty := 0
@@ -157,7 +159,9 @@ func TestClassic(t *testing.T) {
 		t.Fatal(got)
 	}
 	const n = 20000
-	for _, m := range a.mobs {
+	// Original v0.3 seeded sample. Expansion tables are tested over
+	// every possible draw in TestHuntDropBoundaries.
+	for _, m := range a.mobs[:len(spawns)] {
 		if len(m.drops) == 0 {
 			continue
 		}

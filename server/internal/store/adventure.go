@@ -9,15 +9,8 @@ import (
 )
 
 func journal(ctx context.Context, tx pgx.Tx, id int64, zone string, c Change, old, a Assets) error {
-	for key, level := range old.Skills {
-		if level > a.Skills[key] {
-			return rejection("INVALID_SKILLS")
-		}
-	}
-	for key, level := range a.Skills {
-		if key == "" || level < 1 || level > old.Skills[key]+1 {
-			return rejection("INVALID_SKILLS")
-		}
+	if !validSkills(c.Hero, old.Skills, a.Skills) {
+		return rejection("INVALID_SKILLS")
 	}
 	for k, v := range old.Quests {
 		if a.Quests[k] < v {

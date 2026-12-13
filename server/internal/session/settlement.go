@@ -10,6 +10,7 @@ import (
 	"lrmm/internal/economy"
 	"lrmm/internal/growth"
 	"lrmm/internal/pets"
+	"lrmm/internal/quests"
 	"lrmm/internal/store"
 )
 
@@ -94,6 +95,7 @@ func divideXP(a *store.Assets, solo string, row *store.Settlement) {
 
 func (s *Service) applyShare(ch *store.Change, solo string, award payout) {
 	r := award.row
+	quests.Credit(&ch.Assets, ch.Hero.Map, r.Kind)
 	r.PetCursor = ch.Assets.PetCursor
 	pool := r.HeroXP
 	divideXP(&ch.Assets, solo, &r)

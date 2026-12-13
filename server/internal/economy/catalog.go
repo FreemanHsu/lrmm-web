@@ -11,7 +11,7 @@ import (
 
 //go:generate python3 -B publish.py --write
 
-const RulesVersion = "economy-v3"
+const RulesVersion = "economy-v4"
 
 type definition struct {
 	Name        string `json:"name"`
@@ -22,12 +22,13 @@ type definition struct {
 	Sell        int    `json:"sell,string"`
 	Rare        bool   `json:"rare"`
 	Usable      bool   `json:"usable"`
+	Template    string `json:"template,omitempty"`
 	bonus       store.Stats
 	restore     int
 }
 
-func weapon(name string) definition {
-	return definition{Name: name, Limit: 1, Part: "weapon", Level: 1, Description: "专属武器 · 力量 +4", bonus: store.Stats{Str: 4}}
+func weapon(name string, template int) definition {
+	return definition{Name: name, Template: strconv.Itoa(template), Limit: 1, Part: "weapon", Level: 1, Description: "专属武器 · 力量 +4", bonus: store.Stats{Str: 4}}
 }
 
 func potion(name, stat string, amount int) definition {
@@ -48,7 +49,7 @@ var items = map[int]definition{
 	434:  {Name: names[434], Limit: 999, Description: "宠物面板使用，复活并恢复全部 HP、MP"},
 	1330: {Name: names[1330], Limit: 1, Description: "宠物面板穿戴，力量 +3"},
 	5905: {Name: names[5905], Limit: 1, Part: "armor", Level: 1, Description: "敏捷 +5", bonus: store.Stats{Dex: 5}},
-	5911: weapon(names[5911]), 5912: weapon(names[5912]), 5913: weapon(names[5913]), 5914: weapon(names[5914]),
+	5911: weapon(names[5911], 0), 5912: weapon(names[5912], 1), 5913: weapon(names[5913], 2), 5914: weapon(names[5914], 3),
 	5917: {Name: names[5917], Limit: 1, Part: "gloves", Level: 10, Description: "准确 +3，幸运 +2", Sell: gloveSale, Rare: true, bonus: store.Stats{Aim: 3, Luck: 2}},
 	8344: potion(names[8344], "HP", 60),
 	8345: potion(names[8345], "MP", 30),
@@ -85,7 +86,7 @@ func Effective(c store.Character, b store.Assets) store.Character {
 
 func canWear(c store.Character, kind int) bool {
 	d := items[kind]
-	return d.Part != "" && c.Level >= d.Level && (d.Part != "weapon" || kind == 5911+c.Type)
+	return d.Part != "" && c.Level >= d.Level && (d.Part != "weapon" || d.Template == strconv.Itoa(c.Type))
 }
 
 // DropPolicy returns whether an item is equipment and whether its award

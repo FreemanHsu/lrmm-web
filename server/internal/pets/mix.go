@@ -26,6 +26,8 @@ type rosterEntry struct {
 }
 
 type preview struct {
+	MainLevel      int  `json:"main_required_level"`
+	SubLevel       int  `json:"sub_required_level"`
 	Bound          bool `json:"bound"`
 	boundBalance   int
 	EffectiveLevel int    `json:"effective_level"`
@@ -42,19 +44,22 @@ type preview struct {
 	balance        string
 }
 
-// Only reviewed zero-grade directions have a price in this version.
+// The generated expansion registers only reviewed, obtainable directions.
 var costs = map[[2]int]int{{2, 85}: 100, {197, 193}: 200}
 
 // Never infer the other direction or fall back to an ambiguous key.
 func inspect(main, sub store.Pet, near bool, skill int, gold string, boundGold int) preview {
 	key := [2]int{main.Kind, sub.Kind}
 	r, ok := recipes[key]
-	if !ok || main.ID == sub.ID {
+	if !ok || main.ID == sub.ID || species[r.result].name == "" {
 		return preview{code: "NO_RECIPE"}
 	}
 	v := preview{Main: main.ID, Sub: sub.ID, Kind: r.result, Level: max(species[r.result].level, (main.Level+sub.Level)/2), Bonus: 1 + (main.Bonus+sub.Bonus)/2}
+	// Each legacy grade maps to two trained levels above the species floor.
+	v.MainLevel = species[main.Kind].level + 2*r.mainGrade
+	v.SubLevel = species[sub.Kind].level + 2*r.subGrade
 	v.Cost = tuning.Scale(costs[key], tuning.Current().MixPercent)
-	if v.Cost == 0 || !species[v.Kind].enabled || r.mainGrade != 0 || r.subGrade != 0 {
+	if v.Cost == 0 || !species[v.Kind].enabled {
 		v.code, v.Reason = "NO_RECIPE", "本版尚未开放此配方"
 		return v
 	}
@@ -74,8 +79,8 @@ func inspect(main, sub store.Pet, near bool, skill int, gold string, boundGold i
 		v.code, v.Reason = "PET_DEAD", "请先复活两只素材宠物"
 	case main.Gear.ID != "" || sub.Gear.ID != "":
 		v.code, v.Reason = "PET_EQUIPPED", "请先卸下宠物装备"
-	case main.Level < species[main.Kind].level || sub.Level < species[sub.Kind].level:
-		v.code, v.Reason = "LEVEL_LOW", "素材低于初始等级"
+	case main.Level < v.MainLevel || sub.Level < v.SubLevel:
+		v.code, v.Reason = "LEVEL_LOW", fmt.Sprintf("主宠需 Lv.%d，副宠需 Lv.%d（按实际等级）", v.MainLevel, v.SubLevel)
 	case code != "":
 		v.code, v.Reason = code, "随身金币不足"
 	default:

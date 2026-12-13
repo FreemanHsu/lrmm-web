@@ -115,7 +115,7 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string]Assets
 	if err != nil {
 		return rejection("INVALID_ASSETS")
 	}
-	if _, err := strconv.ParseUint(h.Experience, 10, 64); err != nil {
+	if !validProgress(h) {
 		return rejection("INVALID_ASSETS")
 	}
 
@@ -123,17 +123,20 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string]Assets
 	var id, previous, revision int64
 	var zone string
 	var cell [2]int
-	var layer, content int
-	err = tx.QueryRow(ctx, `SELECT c.id,a.state,g.gold,p.position_revision,p.zone,p.x,p.y,p.entry_layer,p.content_version
+	var layer, content, template int
+	err = tx.QueryRow(ctx, `SELECT c.id,a.state,g.gold,p.position_revision,p.zone,p.x,p.y,p.entry_layer,p.content_version,c.hero_type
  FROM characters c JOIN character_assets a ON a.character_id=c.id
  JOIN progress g ON g.character_id=c.id JOIN positions p ON p.character_id=c.id
  WHERE c.account=$1 AND c.slot=$2 AND c.id::text=$3 FOR UPDATE OF a,g,p`, c.Account, h.Slot, h.ID).
-		Scan(&id, &old, &previous, &revision, &zone, &cell[0], &cell[1], &layer, &content)
+		Scan(&id, &old, &previous, &revision, &zone, &cell[0], &cell[1], &layer, &content, &template)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return rejection("NOT_OWNED")
 	}
 	if err != nil {
 		return err
+	}
+	if template != h.Type {
+		return rejection("INVALID_ASSETS")
 	}
 	if old.Version != a.Version {
 		return rejection("STALE_ASSETS")

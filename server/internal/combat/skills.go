@@ -2,16 +2,16 @@ package combat
 
 import (
 	"fmt"
-	"lrmm/internal/tuning"
 	stdmaps "maps"
 	"strconv"
 
 	"lrmm/internal/maps"
 	"lrmm/internal/store"
+	"lrmm/internal/tuning"
 )
 
 const (
-	SkillsVersion = "skills-v1"
+	SkillsVersion = "skills-v2"
 	maxRank       = 3
 	castTicks     = 600 * second / 1000
 )
@@ -31,6 +31,20 @@ var spells = [...]spell{
 	{"weaken", "虚弱术", "目标攻击底数降低 2/4/6，持续 8 秒。", 5, 5, 9000, true, false},
 	{"stun", "震慑", "令目标停止移动与攻击 2/3/4 秒。", 6, 5, 8000, true, false},
 	{"bite", "宠物猛咬", "指定出战宠物消耗自身 MP 猛咬目标，每级提高威力。", 4, 5, 3500, true, true},
+}
+
+var specializations = [...]spell{
+	{"cleave", "破阵斩", "迪特专属，斩击追加 60/90/120% 力量与 15 点伤害。", 18, 5, 4500, true, false},
+	{"siphon", "回生拳", "简专属，按实际伤害的 40/60/80% 回复自身生命。", 16, 5, 5000, true, false},
+	{"pierce", "穿云箭", "芬莉专属，远射追加 50/75/100% 准确与目标护甲值。", 17, 8, 4500, true, false},
+	{"renewal", "星泉", "波伊专属，自身和 5 格内存活出战宠物各恢复最大生命的 12/18/24%。", 23, 5, 8500, false, false},
+}
+
+func knownSpell(key string, template int) (spell, bool) {
+	if key != "" && key == store.CareerKey(template) {
+		return specializations[template], true
+	}
+	return lookupSpell(key)
 }
 
 func lookupSpell(key string) (spell, bool) {
@@ -60,16 +74,20 @@ func points(c store.Character, assets store.Assets) int {
 	return max(0, n)
 }
 
-func training(rank int) (level, cost int) {
+func training(key string, template, rank int) (level, cost int) {
 	if rank >= maxRank {
 		return 0, 0
 	}
-	return rank + 1, tuning.Scale((rank+1)*10, tuning.Current().SkillPercent)
+	level = store.SkillRequirement(key, template, rank+1)
+	if key == store.CareerKey(template) {
+		return level, tuning.Scale([...]int{200, 600, 1200}[rank], tuning.Current().SkillPercent)
+	}
+	return level, tuning.Scale((rank+1)*10, tuning.Current().SkillPercent)
 }
 
 // Learn mutates only the caller's candidate change after all checks pass.
 func Learn(ch *store.Change, key string) string {
-	s, ok := lookupSpell(key)
+	s, ok := knownSpell(key, ch.Hero.Type)
 	if !ok {
 		return "INVALID_SKILL"
 	}
@@ -77,7 +95,7 @@ func Learn(ch *store.Change, key string) string {
 	if rank >= maxRank {
 		return "SKILL_MAX"
 	}
-	level, cost := training(rank)
+	level, cost := training(s.key, ch.Hero.Type, rank)
 	if ch.Hero.Level < level {
 		return "LEVEL_LOW"
 	}
@@ -107,9 +125,13 @@ func (a *Arena) Skills(c store.Character, assets store.Assets) map[string]any {
 	if levels == nil {
 		levels = map[string]int{}
 	}
-	for _, s := range spells {
+	visible := spells[:]
+	if store.CareerKey(c.Type) != "" {
+		visible = append(visible, specializations[c.Type])
+	}
+	for _, s := range visible {
 		rank := levels[s.key]
-		level, cost := training(rank)
+		level, cost := training(s.key, c.Type, rank)
 		left := max(0, a.cooldowns[cooldownKey{c.ID, s.key}]-a.tick)
 		rows = append(rows, map[string]any{
 			"key": s.key, "name": s.name, "description": s.description, "level": rank, "max_level": maxRank,
@@ -125,7 +147,7 @@ func (a *Arena) Skills(c store.Character, assets store.Assets) map[string]any {
 // Cast reserves the single owner channel and spends MP at admission. The
 // caller commits this Arena clone together with ch before publishing either.
 func (a *Arena) Cast(ch *store.Change, p Player, key, target, petID string) string {
-	s, ok := lookupSpell(key)
+	s, ok := knownSpell(key, ch.Hero.Type)
 	if !ok {
 		return "INVALID_SKILL"
 	}
@@ -134,7 +156,7 @@ func (a *Arena) Cast(ch *store.Change, p Player, key, target, petID string) stri
 		return "INVALID_STATE"
 	}
 	rank := ch.Assets.Skills[key]
-	if rank < 1 || rank > maxRank {
+	if rank < 1 || rank > maxRank || ch.Hero.Level < store.SkillRequirement(key, ch.Hero.Type, rank) {
 		return "SKILL_UNLEARNED"
 	}
 	if _, busy := a.casts[id]; busy {
@@ -245,7 +267,7 @@ func (a *Arena) resolve(p Player, x cast, o *Outcome, roll func(int) int) *Monst
 		a.boosts[c.ID] = boost{x.rank, a.tick + 10*second}
 		o.say("战意生效 10 秒")
 		return nil
-	case "heal", "chorus":
+	case "heal", "chorus", "renewal":
 		a.heal(p, x, o)
 		return nil
 	}
@@ -264,7 +286,11 @@ func (a *Arena) resolve(p Player, x cast, o *Outcome, roll func(int) int) *Monst
 		}
 	}
 	attr = a.empowered(c.ID, attr)
+	before := m.HP
 	if a.impact(x, attr, m, o, roll, false) {
+		if x.key == "siphon" {
+			a.healOwner(p, x, o, (before-m.HP)*(1+x.rank)/5)
+		}
 		a.credit(m, p)
 	}
 	if x.key == "nova" {
@@ -282,24 +308,34 @@ func (a *Arena) resolve(p Player, x cast, o *Outcome, roll func(int) int) *Monst
 	return m
 }
 
-func (a *Arena) heal(p Player, x cast, o *Outcome) {
-	n := 15 * (1 + x.rank)
-	if x.key == "chorus" {
-		n = 10 * (1 + x.rank)
-	}
+func (a *Arena) healOwner(p Player, x cast, o *Outcome, n int) {
 	before := o.HP
 	o.HP = min(MaxHP(p.Hero), before+n)
 	if o.HP > before {
 		a.creditHeal(p, "")
 	}
 	o.say(fmt.Sprintf("%s · 自身 +%d HP", x.name, o.HP-before))
-	if x.key != "chorus" {
+}
+
+func (a *Arena) heal(p Player, x cast, o *Outcome) {
+	n := 15 * (1 + x.rank)
+	if x.key == "chorus" {
+		n = 10 * (1 + x.rank)
+	}
+	if x.key == "renewal" {
+		n = MaxHP(p.Hero) * 6 * (1 + x.rank) / 100
+	}
+	a.healOwner(p, x, o, n)
+	if x.key != "chorus" && x.key != "renewal" {
 		return
 	}
 	o.PetHP = map[string]int{}
 	for _, v := range p.Team {
 		if v.HP <= 0 || distance(p.Hero.Cell, v.Cell) > x.reach || !a.line(p.Hero.Map, p.Hero.Cell, v.Cell) {
 			continue
+		}
+		if x.key == "renewal" {
+			n = v.MaxHP * 6 * (1 + x.rank) / 100
 		}
 		hp := min(v.MaxHP, v.HP+n)
 		o.PetHP[v.ID] = hp
@@ -332,6 +368,10 @@ func (a *Arena) impact(x cast, attr attributes, m *Monster, o *Outcome, roll fun
 		m.penalty = 2 * x.rank
 		o.say(m.Name + "陷入虚弱 8 秒")
 		return true
+	case "cleave":
+		damage += 15 + attr.power*3*(1+x.rank)/10
+	case "pierce":
+		damage += enemy(m).armor + attr.aim*(1+x.rank)/4
 	case "fireball":
 		damage += 10 * x.rank
 	case "nova":

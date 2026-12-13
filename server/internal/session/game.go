@@ -101,7 +101,7 @@ func (l *lease) observe(now int64) {
 		l.dirty = true
 	}
 	// Issue fresh quotes before even an idle visitor’s last catalog expires.
-	if (c.Map == "057" || c.Map == "059" || c.Map == "063") && now-l.projectedAt >= 60000 {
+	if economy.HasShop(c.Map) && now-l.projectedAt >= 60000 {
 		l.dirty = true
 	}
 	if l.dirty || l.skills == nil || now-l.skillTime >= 500 {

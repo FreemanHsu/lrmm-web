@@ -1,4 +1,4 @@
-"""Validate and publish the S4–S6 subset. Run with --write to regenerate source.go."""
+"""Validate and publish the S4–S8 subset. Run with --write to regenerate source.go."""
 import argparse
 import csv
 import json
@@ -16,6 +16,29 @@ DEFINITIONS = {
     5913: (1, 8, 1), 5914: (1, 8, 1), 5917: (1, 10, 5),
     8344: (2, 0, 0), 8345: (2, 0, 0)
 }
+
+
+# Inventory v1 defenses. Weapon order is hero type, not increasing ID.
+TIERS = [
+    (20, 262, 242, 20, [8368, 8369, 8371, 8370]),
+    (40, 264, 244, 40, [8390, 8391, 8393, 8392]),
+    (60, 266, 246, 60, [8412, 8413, 8415, 8414]),
+    (80, 268, 248, 82, [198, 208, 228, 218]),
+    (100, 6179, 6180, 102, [6185, 6186, 6187, 6188]),
+    (120, 6245, 6246, 122, [6251, 6252, 6253, 6254]),
+    (140, 6267, 6268, 142, [6273, 6274, 6275, 6276]),
+    (160, 6278, 6279, 162, [6284, 6285, 6286, 6287]),
+    (180, 6300, 6301, 182, [6306, 6307, 6308, 6309]),
+]
+for level, armor, gloves, weapon_level, weapons in TIERS:
+    DEFINITIONS[armor] = (1, level, 3)
+    DEFINITIONS[gloves] = (1, level, 5)
+    for key in weapons:
+        DEFINITIONS[key] = (1, weapon_level, 1)
+for key in (4338, 4339):
+    DEFINITIONS[key] = (2, 0, 0)
+for key in (8624, 8627, 8630, 8633):
+    DEFINITIONS[key] = (0, 0, 0)
 
 
 def subset(table, keys):
@@ -56,6 +79,13 @@ def generate():
         if signature != expected or int(row['maxCnt']) != limit or not row['name']:
             raise ValueError(f'review item {k}')
         out.append(f'{k}: {json.dumps(row["name"], ensure_ascii=False)},')
+    out.append('}')
+    out.append('var tiers = [...]tier{')
+    for level, armor, gloves, weapon_level, weapons in TIERS:
+        if [int(items[i]['equip_type']) for i in [armor, gloves, *weapons]] != [15, 21, 1, 4, 2, 3]:
+            raise ValueError(f'wrong template or armor at {level}')
+        out.append('{%d,%d,%d,%d,[4]int{%s}},' %
+                   (level, armor, gloves, weapon_level, ','.join(map(str, weapons))))
     out.append('}')
     return subprocess.run(['gofmt'], input='\n'.join(out).encode(), stdout=subprocess.PIPE,
                           check=True).stdout

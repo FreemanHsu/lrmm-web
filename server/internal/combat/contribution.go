@@ -87,7 +87,10 @@ func (a *Arena) settle(m *Monster, killer Player, players []Player, o *Outcome, 
 	if len(o.Eligible) == 0 {
 		return
 	}
-	o.XP, o.Gold = m.xp*a.rates.Experience, m.gold*a.rates.Gold
+	o.XP, o.Gold = RouteXP(m.xp, m.Level, lowest, a.rates.Experience), m.gold*a.rates.Gold
+	if isHunt(m.zone, m.Kind) && m.Level <= 20 && lowest <= 5 {
+		o.XP = min(o.XP, [...]int{0, 2, 12, 26, 55, 110}[lowest])
+	}
 	// Preserve the starter-route limits before the party multiplier is applied.
 	switch m.zone {
 	case "017", "014", "002", "025":
@@ -120,7 +123,7 @@ func (a *Arena) settle(m *Monster, killer Player, players []Player, o *Outcome, 
 // quest progress and per-species core pity are checked by the settlement layer.
 func PersonalMaterial(kind int) bool {
 	switch kind {
-	case 178, 179, 180, 354, 355, 356, 357, 4418:
+	case 178, 179, 180, 354, 355, 356, 357, 4418, 8624, 8627, 8630, 8633:
 		return true
 	}
 	return false

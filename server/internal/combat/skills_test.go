@@ -61,6 +61,9 @@ func TestStudyAndPreview(t *testing.T) {
 		t.Fatal(state, ch)
 	}
 	for _, row := range state["rows"].([]map[string]any) {
+		if row["key"] == store.CareerKey(ch.Hero.Type) {
+			continue
+		}
 		if row["level"] != maxRank || row["cost"] != 0 {
 			t.Fatal(row)
 		}

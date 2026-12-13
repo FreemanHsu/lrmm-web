@@ -4,7 +4,7 @@
 'use strict';
 const natural=n=>Number.isSafeInteger(n)&&n>=0;
 const maxGP=4294967295;
-const taskItem=i=>[178,179,180,354,355,356,357,4417,4418].includes(i.kind);
+const taskItem=i=>[178,179,180,354,355,356,357,4417,4418,8624,8627,8630,8633].includes(i.kind);
 const freeItem=i=>!i.bound&&!taskItem(i);
 const freePet=p=>!p.bound&&p.place==='pocket'&&!p.gear?.id&&!p.gear?.kind;
 const nameOf=(sides,id)=>sides.find(s=>s.character_id===id);

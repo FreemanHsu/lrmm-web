@@ -1,4 +1,4 @@
-// Package pets applies the local pets-v2 companion rules to an owner's assets.
+// Package pets applies the local pets-v3 companion rules to an owner's assets.
 package pets
 
 import (
@@ -20,7 +20,7 @@ import (
 //go:generate python3 -B publish.py --write
 
 const (
-	RulesVersion = "pets-v2"
+	RulesVersion = "pets-v3"
 
 	pocketSize = 20
 )
@@ -45,19 +45,43 @@ func GearBonus(p store.Pet) int {
 	return 0
 }
 
+// CoreOdds reports per-thousand odds and a personal hard pity count.
+// A zero guarantee on the legacy rare species means no forced award.
+func CoreOdds(kind int) (int, int) {
+	switch kind {
+	case 2, 85, 149, 201, 252:
+		return 80, 15
+	case 193, 197, 216, 101:
+		return 40, 25
+	case 195:
+		return 5, 0
+	}
+	if !newCores[kind] {
+		return 0, 0
+	}
+	switch l := species[kind].level; {
+	case l <= 20:
+		return 40, 25
+	case l <= 50:
+		return 35, 30
+	case l <= 100:
+		return 30, 35
+	case l <= 150:
+		return 25, 40
+	default:
+		return 20, 50
+	}
+}
+
 // Roll is called once per credited kill, before the ground drop exists.
 // Counters track consecutive misses by owner and species, independent of pickup.
 func Roll(a *store.Assets, kind int, roll func(int) int) bool {
-	var perThousand, guarantee int
-	switch kind {
-	case 2, 85, 149, 201, 252:
-		perThousand, guarantee = 80, 15
-	case 193, 197, 216, 101:
-		perThousand, guarantee = 40, 25
-	case 195:
-		return roll(1000) < 5
-	default:
+	perThousand, guarantee := CoreOdds(kind)
+	if perThousand == 0 {
 		return false
+	}
+	if guarantee == 0 {
+		return roll(1000) < perThousand
 	}
 	if a.Pity == nil {
 		a.Pity = map[int]int{}

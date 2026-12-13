@@ -1,0 +1,159 @@
+package combat
+
+import (
+	"lrmm/internal/maps"
+	"math/rand/v2"
+	"reflect"
+	"testing"
+)
+
+func TestHuntDropBoundaries(t *testing.T) {
+	for _, h := range huntSites {
+		rows := huntDrops(h)
+		for _, scale := range []int{25, 50, 100, 200} {
+			hits := map[int]int{}
+			draws := 0
+			for n := range 10000 {
+				for _, k := range rollLoot(rows, Rates{1, 1, scale}, func(limit int) int {
+					if limit != 10000 {
+						t.Fatal(limit)
+					}
+					draws++
+					return n
+				}) {
+					hits[k]++
+				}
+			}
+			if draws != len(rows)*10000 || len(hits) != len(rows) {
+				t.Fatal(h, hits, draws)
+			}
+			for _, d := range rows {
+				if hits[d.kind] != min(10000, d.percent*scale) {
+					t.Fatal(h, d, scale, hits)
+				}
+			}
+		}
+	}
+}
+
+func TestHuntAtlas(t *testing.T) {
+	a, _ := fixture(t)
+	rows, skills, err := Publication(a.atlas)
+	if err != nil || len(rows) != 102 || len(skills) != 12 || len(a.mobs) != len(rows) {
+		t.Fatal(err, len(rows), len(skills))
+	}
+	if !reflect.DeepEqual(allSpawns()[:len(spawns)], spawns[:]) {
+		t.Fatal("v0.3 spawns moved")
+	}
+	bosses := map[string]int{"035": 287, "075": 423, "085": 265, "087": 218, "094": 1911, "114": 418, "245": 2035}
+	wild := map[int]bool{}
+	for _, r := range rows {
+		wild[r.Kind] = true
+	}
+	if len(wild) != 81 {
+		t.Fatal(len(wild))
+	}
+	for _, h := range huntSites {
+		if !a.atlas.Valid(maps.Position{Map: h.zone, Cell: h.anchor, Layer: h.layer}) || distance(h.anchor, h.home) < 10 {
+			t.Fatal(h)
+		}
+		if h.boss != IsBoss(h.zone, h.kind) || h.boss != (bosses[h.zone] == h.kind) {
+			t.Fatal(h)
+		}
+		if h.boss {
+			delete(bosses, h.zone)
+		}
+		// Recompute walkability using Go's exact no-corner-cutting rules.
+		frontier := []maps.Cell{h.anchor}
+		seen := map[maps.Cell]bool{h.anchor: true}
+		for n := 0; n < 60 && !seen[h.home]; n++ {
+			next := []maps.Cell{}
+			for _, v := range frontier {
+				for _, to := range a.atlas.Steps(h.zone, v) {
+					if _, gate := a.atlas.GateAt(h.zone, to); !gate && !seen[to] {
+						seen[to] = true
+						next = append(next, to)
+					}
+				}
+			}
+			frontier = next
+		}
+		if !seen[h.home] {
+			t.Fatal("unreachable", h)
+		}
+	}
+	if len(bosses) != 0 {
+		t.Fatal(bosses)
+	}
+}
+
+func TestHuntPartyAndRespawn(t *testing.T) {
+	a, p, q := partyFixture(t)
+	for i := range a.mobs {
+		m := &a.mobs[i]
+		if !IsBoss(m.zone, m.Kind) {
+			continue
+		}
+		if respawnDelay(m, 5) != 30*second {
+			t.Fatal(m)
+		}
+		for _, u := range []*Player{&p, &q} {
+			u.Hero.Level = m.Level
+			u.Hero.Map = m.zone
+			u.Hero.Cell = m.home
+			a.credit(m, *u)
+		}
+		var o Outcome
+		a.settle(m, p, []Player{p, q}, &o, rand.New(rand.NewPCG(1, 1)))
+		if len(o.Eligible) != 2 || len(o.Items) < 1 || !reflect.DeepEqual(o.Personal[p.Hero.ID], o.Personal[q.Hero.ID]) || len(o.Personal[p.Hero.ID]) != 1 || !PersonalMaterial(o.Personal[p.Hero.ID][0]) {
+			t.Fatal(m, o)
+		}
+		if o.XP != 8*PlannedXP(m.Level) || o.Gold != 8*(15+m.Level/5) {
+			t.Fatal(o)
+		}
+		again := Outcome{}
+		a.settle(m, p, []Player{p, q}, &again, rand.New(rand.NewPCG(1, 1)))
+		if len(again.Eligible) != 0 || again.XP != 0 || again.Gold != 0 {
+			t.Fatal(again)
+		}
+	}
+}
+
+func TestHuntBossDeathAndReentry(t *testing.T) {
+	a, p := fixture(t)
+	for i := range a.mobs {
+		m := &a.mobs[i]
+		if !m.Boss || m.zone != "245" {
+			continue
+		}
+		p.Hero.Map, p.Hero.Cell, p.Hero.Level, p.Hero.Stats.Aim = m.zone, m.home, 200, 500
+		p.Target = m.ID
+		m.HP = 1
+		for range 50 {
+			a.Step([]Player{p})
+			if m.State == "dead" {
+				break
+			}
+		}
+		if m.State != "dead" || m.nextMove != a.tick+30*second {
+			t.Fatal(m)
+		}
+		deadID := m.ID
+		for range 30*second - 1 {
+			a.Step(nil)
+		}
+		if m.State != "dead" || m.ID != deadID {
+			t.Fatal("early respawn")
+		}
+		a.Step(nil)
+		if m.ID == deadID || !m.Boss || m.State != "patrol" || m.HP != m.MaxHP || m.Cell != m.home {
+			t.Fatal(m)
+		}
+		p.Target = deadID
+		if got := a.Step([]Player{p}); len(got) != 1 || !got[0].Stop || got[0].Kill != "" {
+			t.Fatal(got)
+		}
+		return
+	}
+	t.Fatal("245 boss missing")
+}

@@ -94,6 +94,7 @@ def ownership(events, identity, opening, seen, r):
 
 def check(rows):
     seen = set()
+    zones = json.loads((ROOT/'server/internal/maps/atlas.json').read_bytes())['zones']
     for r in rows.values():
         state = r['state']
         assert r['receipts']==state['version']
@@ -103,7 +104,8 @@ def check(rows):
             assert journal==e['prior']
             journal=e['current_state']
             if e['reason']=='travel':
-                assert (e['origin'],e['destination']) in [('057','130'),('130','057'),('057','111'),('111','057')]
+                assert e['destination'] in zones[e['origin']]['travel']
+                assert e['origin'] in zones[e['destination']]['travel']
                 delta=sum(g['delta'] for g in r['gp'] if g['version']==e['version'])
                 assert delta==(-40 if e['origin']=='057' else 0)
             if e['reason']=='quest_finish':

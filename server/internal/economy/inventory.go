@@ -81,7 +81,7 @@ func insert(bag *[]store.Item, kind, qty int, id string, bound bool) bool {
 
 func Add(b *store.Assets, kind, qty int) bool {
 	switch kind {
-	case 178, 179, 180, 354, 355, 356, 357, 4417, 4418:
+	case 178, 179, 180, 354, 355, 356, 357, 4417, 4418, 8624, 8627, 8630, 8633:
 		return AddBound(b, kind, qty)
 	}
 	return add(b, kind, qty, false)
@@ -290,9 +290,9 @@ func use(a *maps.Atlas, ch *store.Change, id string) string {
 	}
 	kind := b.Bag[i].Kind
 	switch kind {
-	case 8344, 8345:
+	case 8344, 8345, 4338, 4339:
 		value, limit, label := &c.Stats.HP, combat.MaxHP(*c), "HP"
-		if kind == 8345 {
+		if kind == 8345 || kind == 4339 {
 			value, limit, label = &c.Stats.MP, combat.MaxMP(*c), "MP"
 		}
 		if *value >= limit {

@@ -13,7 +13,7 @@ class PublicationTests(unittest.TestCase):
 
     def test_isolation(self):
         ledger = rows(HERE / 'maps.tsv', '\t')
-        self.assertEqual(len(ledger), 37)
+        self.assertEqual(len(ledger), 47)
         clean = {r['map'] for r in ledger if r['clean_round_trip'] == '1'}
         self.assertEqual(len(clean), 29)
         self.assertEqual({r['map'] for r in ledger if r['version_check'] == 'reconciled'},

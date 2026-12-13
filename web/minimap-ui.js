@@ -93,12 +93,14 @@
    this.context={world:state.world,map:state.map,epoch:state.epoch,generation,routes:state.routes};
   }
   nativeMap(data){
-   const pack=root.MINIMAPS,map=pack?.maps?.[data.map];
+   const extra=root.REMAKE_FRONTIER?.maps?.[data.map];
+   const pack=extra?root.REMAKE_FRONTIER:root.MINIMAPS,map=pack?.maps?.[data.map];
    if(data.width!==256||data.height!==256||!map||pack.width!==280||!integer(pack.height,140,32768)||
     !integer(map.y,0,pack.height-140)||map.y%140||!Array.isArray(map.hints)||!root.Image)return null;
-   if(!this.atlas){
+   if(!this.atlas||this.atlasPack!==pack){
+    this.atlasPack=pack;
     this.atlas=new root.Image();
-    this.atlas.src='minimap/atlas.png';
+    this.atlas.src=extra?'remake-frontier.png':'minimap/atlas.png';
    }
    if(!this.atlas.complete)return undefined;
    return this.atlas.naturalWidth===pack.width&&this.atlas.naturalHeight===pack.height?map:null;

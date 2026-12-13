@@ -71,6 +71,7 @@ type Monster struct {
 	Level int       `json:"level"`
 	State string    `json:"state"`
 
+	Boss                          bool `json:"boss,omitempty"`
 	Stunned                       bool `json:"stunned,omitempty"`
 	Weakened                      bool `json:"weakened,omitempty"`
 	stunUntil, weakUntil, penalty int
@@ -112,8 +113,9 @@ func newArena(atlas *maps.Atlas, rates Rates, seed [32]byte, prefix string) *Are
 	a.casts = make(map[string]cast)
 	a.cooldowns = make(map[cooldownKey]int)
 	a.boosts = make(map[string]boost)
-	for i := range spawns {
-		s := &spawns[i]
+	all := allSpawns()
+	for i := range all {
+		s := &all[i]
 		if !atlas.Valid(maps.Position{Map: s.zone, Cell: s.home, Layer: s.layer}) {
 			panic("invalid published combat spawn: " + s.name)
 		}
@@ -124,7 +126,7 @@ func newArena(atlas *maps.Atlas, rates Rates, seed [32]byte, prefix string) *Are
 
 func (a *Arena) birth(s *spawn) Monster {
 	a.serial++
-	return Monster{ID: fmt.Sprintf("%s-%d", a.prefix, a.serial), Name: s.name, Kind: s.kind, Cell: s.home, HP: s.hp, MaxHP: s.hp, Level: s.level, State: "patrol", spawn: s, nextMove: a.tick + 3*second + a.serial%second}
+	return Monster{Boss: IsBoss(s.zone, s.kind), ID: fmt.Sprintf("%s-%d", a.prefix, a.serial), Name: s.name, Kind: s.kind, Cell: s.home, HP: s.hp, MaxHP: s.hp, Level: s.level, State: "patrol", spawn: s, nextMove: a.tick + 3*second + a.serial%second}
 }
 
 // Clone also checkpoints randomness, cooldowns and the next instance number.
@@ -250,7 +252,7 @@ func (a *Arena) Step(players []Player) []Outcome {
 		}
 		if m.HP == 0 {
 			m.Stunned, m.Weakened = false, false
-			m.State, m.victim, m.nextMove = "dead", "", a.tick+tuning.Current().RespawnSeconds*second
+			m.State, m.victim, m.nextMove = "dead", "", a.tick+respawnDelay(m, tuning.Current().RespawnSeconds)
 			o.Kill, o.Kind, o.Cell, o.Stop = m.ID, m.Kind, m.Cell, true
 			a.settle(m, p, players, o, random)
 			o.say("击败" + m.Name)

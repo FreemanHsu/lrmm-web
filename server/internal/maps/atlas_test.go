@@ -160,6 +160,7 @@ func TestStations(t *testing.T) {
 	a := atlas(t)
 	for _, stop := range []Position{
 		{"057", Cell{91, 110}, 254}, {"111", Cell{131, 114}, 254}, {"130", Cell{133, 158}, 254},
+		{"072", Cell{98, 164}, 254}, {"091", Cell{135, 130}, 254}, {"244", Cell{86, 160}, 254},
 	} {
 		got, ok := a.Stop(stop.Map)
 		if !ok || got != stop || !a.Station(got) {
@@ -167,7 +168,7 @@ func TestStations(t *testing.T) {
 		}
 		expected := []string{"057"}
 		if stop.Map == "057" {
-			expected = []string{"111", "130"}
+			expected = []string{"111", "130", "072", "091", "244"}
 		}
 		trips := a.Travel(stop.Map)
 		if len(trips) != len(expected) {
@@ -197,7 +198,7 @@ func TestStations(t *testing.T) {
 func TestPublishedMapGraph(t *testing.T) {
 	a := atlas(t)
 	zones := a.Zones()
-	if len(zones) != 37 || len(a.MapAssets()) != 3*len(zones) {
+	if len(zones) != 47 || len(a.MapAssets()) != 3*len(zones)+2 {
 		t.Fatal("map count / assets")
 	}
 	total := 0
@@ -238,7 +239,7 @@ func TestPublishedMapGraph(t *testing.T) {
 			}
 		}
 	}
-	if total != 88 {
+	if total != 106 {
 		t.Fatal(total)
 	}
 }

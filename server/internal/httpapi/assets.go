@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"lrmm/internal/maps"
+
 	"lrmm/internal/store"
 )
 
@@ -85,8 +86,8 @@ func (s *Site) prepare() error {
 	for _, file := range []string{"minimap/maps.js", "minimap/atlas.png", "map-bgm/map-bgm-assets.js"} {
 		s.files[file] = true
 	}
-	for _, kind := range append([]int{2, 85, 149, 201, 252, 216, 195, 197, 193, 53, 137, 101}, extraGameplay...) {
-		s.files[fmt.Sprintf("gameplay/%d.png", kind)] = true
+	if err := s.gameplay(atlas); err != nil {
+		return err
 	}
 	s.files["gameplay-assets.js"] = true
 	for _, preset := range store.Templates() {

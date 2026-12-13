@@ -32,6 +32,19 @@ function skillDetails(row){
   button:max?'已满级':action+' · '+row.cost+' GP'
  };
 }
+function markers(rows,zone){
+ const names=new Map(),slots=new Map();
+ for(const q of rows){
+  if(q.map!==zone)continue;
+  const key=q.npc+'@'+q.cell;
+  if(!names.has(key)||names.get(key).state===2)names.set(key,q);
+ }
+ return [...names.values()].map(q=>{
+  const cell=String(q.cell),slot=slots.get(cell)||0;
+  slots.set(cell,slot+1);
+  return {q,offset:72+30*slot};
+ });
+}
 class Adventure{
  constructor(game,ui){
   this.game=game;this.ui=ui;
@@ -62,7 +75,7 @@ class Adventure{
   skills.append(make('strong','skill-points'),line(this.skill),make('div','skill-detail'),
     line(button('skill-learn','',()=>game.net.game('learn',{key:this.skill.value})),
      button('skill-cast','施法',()=>this.cast(this.row()))),
-    make('small','','选择上方的怪物或出战宠物。数字键 1–8 使用对应快捷技能，移动可中断读条。'));
+    make('small','','选择上方的怪物或出战宠物。数字键 1–9 使用对应快捷技能，移动可中断读条。'));
   const journal=make('section','quest-panel');
   journal.append(make('strong','quest-title'),line(this.quest),make('b','quest-npc'),
    make('div','quest-dialog'),make('div','quest-objective'),make('div','quest-reward'),make('small','quest-reason'),
@@ -86,7 +99,7 @@ class Adventure{
   game.panel.append(skills,journal,this.status);
   this.visit=id=>{this.quest.value=String(id);this.paint();jump('quest-panel')};
   document.addEventListener('keydown',e=>{
-   if(!this.data||e.repeat||e.altKey||e.ctrlKey||e.metaKey||!/^[1-8]$/.test(e.key)||
+   if(!this.data||e.repeat||e.altKey||e.ctrlKey||e.metaKey||!/^[1-9]$/.test(e.key)||
     e.target.closest?.('select,input,textarea,[contenteditable]')||!this.game.net.connected)return;
    this.cast(this.data.skills.rows[Number(e.key)-1]);
   });
@@ -184,7 +197,7 @@ class Adventure{
  }
  paintTravel(travel,busy){
   const {el,set}=this.ui;
-  set(el('travel-tip'),travel?'站点 ('+travel.cell+') · 由 057 出发收费，返程免费。':'前往 057、111 或 130 的旅行站，跨区往返。');
+  set(el('travel-tip'),travel?'站点 ('+travel.cell+') · 由 057 出发收费，返程免费。':'返回本区旅行站，再从 057 转乘 072、091、111、130 或 244。');
   el('travel-go').disabled=!travel||travel.near;
   el('travel-submit').disabled=busy||!travel?.near||!this.to.value;
   set(el('travel-submit'),'出发 · '+(travel?.cost||0)+' GP');
@@ -192,15 +205,11 @@ class Adventure{
  }
  queue(ctx,camera,project,label,hits){
   if(!this.data)return;
-  const seen=new Set();
-  for(const q of this.data.quests.rows){
-   if(q.map!==this.zone||seen.has(q.npc))continue;
-   seen.add(q.npc);
+  for(const {q,offset} of markers(this.data.quests.rows,this.zone)){
    const pos=project(q.cell),x=pos.x-camera.x,y=pos.y-camera.y;
    root.WorldScene.diamond(ctx,camera,{x:q.cell[0],y:q.cell[1]},'#ffcd6688','#ffdc83');
-   label(ctx,'◆ '+q.npc,x,y-40,'#ffe4a0');
-   const active=this.data.quests.rows.find(r=>r.npc===q.npc&&r.state!==2)||q;
-   hits.push({action:'quest',id:active.id,x:x-30,y:y-60,w:60,h:26});
+   label(ctx,'◆ '+q.npc,x,y-offset,'#ffe4a0');
+   hits.push({action:'quest',id:q.id,x:x-40,y:y-offset-20,w:80,h:26});
   }
   const s=this.data.skills;
   if(!s.casting&&!s.buff_seconds)return;
@@ -210,6 +219,6 @@ class Adventure{
   ctx.beginPath();ctx.arc(0,0,25+5*Math.sin(performance.now()/95),0,2*Math.PI);ctx.stroke();ctx.restore();
  }
 }
-if(typeof module==='object'&&module.exports)module.exports={castFields,advice,skillDetails,Adventure};
+if(typeof module==='object'&&module.exports)module.exports={castFields,advice,skillDetails,Adventure,markers};
 root.RemakeAdventure=Adventure;
 })(globalThis);

@@ -17,7 +17,7 @@ import (
 	"lrmm/internal/store"
 )
 
-const RulesVersion = "quests-v1"
+const RulesVersion = "quests-v2"
 
 type material struct{ kind, count int }
 type stage struct {
@@ -26,18 +26,18 @@ type stage struct {
 	flags   []int
 }
 type quest struct {
-	id               int
-	title, npc, zone string
-	cell             maps.Cell
-	dialog, route    string
-	level, previous  int
-	requires         []int
-	start, finish    stage
-	item, core, xp   int
+	id                   int
+	title, npc, zone     string
+	cell                 maps.Cell
+	dialog, route        string
+	level, previous      int
+	requires             []int
+	start, finish        stage
+	item, core, xp, boss int
 }
 
 var pearls = []material{{354, 1}, {355, 1}, {356, 1}}
-var catalog = []quest{
+var catalog = append([]quest{
 	{id: 1, title: "传说的序章", npc: "德比", zone: "057", cell: maps.Cell{89, 108},
 		dialog: "先领新手补给，穿好武器和铠甲。带回三颗声音宝珠，让我看看它们是否完好。",
 		route:  "003 天使蜜蜂、刺球、尖甲虫分别掉落三珠，在入口 (24,182) 附近寻找。",
@@ -61,7 +61,7 @@ var catalog = []quest{
 	{id: 106, title: "女神的祝福第3阶段", npc: "洛维德", zone: "002", cell: maps.Cell{128, 227},
 		dialog: "让我看看最后一件信物，见证你的旅途。", route: "002 红眼蓝鲸 (133,226) 掉落。",
 		level: 6, previous: 105, requires: []int{3, 4}, start: stage{flags: []int{1019}}, finish: stage{needs: []material{{180, 1}}, flags: []int{5, 1020}}},
-}
+}, expedition()...)
 
 func (q quest) reward() string {
 	var parts []string
@@ -86,6 +86,13 @@ func count(a store.Assets, kind int) int {
 
 func (q quest) objective(a store.Assets) string {
 	var parts []string
+	if q.boss > 0 {
+		progress := "未讨伐"
+		if a.Flags[4000+q.id] == 1 {
+			progress = "已讨伐"
+		}
+		parts = append(parts, progress)
+	}
 	if q.level > 0 {
 		parts = append(parts, fmt.Sprintf("Lv%d", q.level))
 	}
@@ -139,6 +146,9 @@ func (q quest) check(c store.Character, a store.Assets, near bool) (string, stri
 	}
 	s := q.start
 	if state == 1 {
+		if q.boss > 0 && a.Flags[4000+q.id] != 1 {
+			return "QUEST_BOSS", "接取后参与击败指定首领"
+		}
 		s = q.finish
 	}
 	for _, flag := range q.start.flags {

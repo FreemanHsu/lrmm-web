@@ -62,12 +62,23 @@ func hero(c store.Character) attributes {
 	return attributes{s.Str, s.Dex, s.Aim, s.Luck, c.Level/3 + s.Dex/5, 4 + c.Level/2, 3, 2 * c.Type}
 }
 func enemy(m *Monster) attributes {
+	return enemyStats(m, m.spawn != nil && IsBoss(m.zone, m.Kind))
+}
+func enemyStats(m *Monster, boss bool) attributes {
 	l := m.Level
 	base := 2 + l/2
+	armor := l / 6
+	if l > 20 {
+		base += l / 5
+		if boss {
+			base += l / 3
+			armor += l / 10
+		}
+	}
 	if m.Weakened {
 		base -= m.penalty
 	}
-	return attributes{3 + l/2, 4 + l/3, 4 + l/3, 3 + l/3, l / 6, base, 2, m.race}
+	return attributes{3 + l/2, 4 + l/3, 4 + l/3, 3 + l/3, armor, base, 2, m.race}
 }
 
 func cooldown(dex int) int { return max(7, 23-dex/2) }
@@ -123,9 +134,13 @@ func strike(a, b attributes, roll func(int) int) (damage int, crit bool) {
 type drop struct{ kind, percent int }
 
 func loot(table []drop, rates Rates, random *rand.Rand) []int {
+	return rollLoot(table, rates, random.IntN)
+}
+
+func rollLoot(table []drop, rates Rates, draw func(int) int) []int {
 	var items []int
 	for _, entry := range table {
-		if random.IntN(10000) < entry.percent*rates.DropPercent {
+		if draw(10000) < entry.percent*rates.DropPercent {
 			items = append(items, entry.kind)
 		}
 	}

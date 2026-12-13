@@ -46,13 +46,13 @@ def gold(p):
     return battle.meter(p,'#game-gold')[0]
 
 
-def starter(p, i):
+def starter(p, i, *, prior_gold=0, auto=False):
     command(p,'grant-gold')
     panel(p)
     command(p,'grant-equipment')
     command(p,'grant-supplies')
     assert count(p,8344)==count(p,8345)==10
-    assert count(p,431)==1 and gold(p)==1000
+    assert count(p,431)==1 and gold(p)==prior_gold+1000
     for kind in (5911+i,5905):
         choose(p,kind)
         command(p,'item-equip')
@@ -60,7 +60,9 @@ def starter(p, i):
     choose(p,5911+i)
     command(p,'item-equip')
     panel(p,False)
-    command(p,'game-auto')
+    if not auto:
+        command(p,'game-auto')
+    p.locator('#game-auto[aria-pressed="true"]').wait_for()
     p.wait_for_timeout(250)
     armed = world.reset(p)['world']['game']
     assert (armed['weapon'],armed['armor']) == (5911+i,5905)

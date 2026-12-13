@@ -3,6 +3,7 @@ package economy
 import (
 	"fmt"
 	"lrmm/internal/maps"
+	"lrmm/internal/store"
 	"lrmm/internal/tuning"
 	"slices"
 )
@@ -34,6 +35,9 @@ func Publication(a *maps.Atlas) (map[string]any, error) {
 	}
 	bonuses := map[int]any{}
 	for id, d := range items {
+		if d.Part != store.EquipmentSlot(id) || (d.Part == "weapon" && d.Template == "") {
+			return nil, fmt.Errorf("invalid equipment slot %d", id)
+		}
 		bonuses[id] = []any{d.bonus, d.restore}
 	}
 	return map[string]any{"items": items, "effects": bonuses, "shelves": offers, "npcs": counters}, nil

@@ -12,6 +12,7 @@ type Encounter struct {
 	Cell                    maps.Cell
 	Kind, Level, HP, XP, GP int
 	Drops                   [][2]int
+	Boss                    bool
 }
 type Ability struct {
 	Key, Name           string
@@ -20,11 +21,11 @@ type Ability struct {
 
 func Publication(atlas *maps.Atlas) ([]Encounter, []Ability, error) {
 	rows := []Encounter{}
-	for _, v := range spawns {
+	for _, v := range allSpawns() {
 		if !atlas.Valid(maps.Position{Map: v.zone, Cell: v.home, Layer: v.layer}) || v.kind <= 0 || v.level < 1 || v.level > 200 || v.hp <= 0 || v.xp < 1 || v.gold < 0 {
 			return nil, nil, fmt.Errorf("invalid spawn %s/%d", v.zone, v.kind)
 		}
-		x := Encounter{v.zone, v.layer, v.home, v.kind, v.level, v.hp, v.xp, v.gold, nil}
+		x := Encounter{v.zone, v.layer, v.home, v.kind, v.level, v.hp, v.xp, v.gold, nil, IsBoss(v.zone, v.kind)}
 		for _, d := range v.drops {
 			if d.percent < 1 || d.percent > 100 {
 				return nil, nil, fmt.Errorf("invalid drop %d", d.kind)
@@ -35,7 +36,7 @@ func Publication(atlas *maps.Atlas) ([]Encounter, []Ability, error) {
 	}
 	skills := []Ability{}
 	keys := map[string]bool{}
-	for _, s := range spells {
+	for _, s := range append(spells[:], specializations[:]...) {
 		if keys[s.key] || s.key == "" || s.name == "" || s.mp <= 0 || s.cooldownMS <= 0 {
 			return nil, nil, fmt.Errorf("invalid skill %s", s.key)
 		}

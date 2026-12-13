@@ -147,11 +147,17 @@
   }
   // 454290: already selected track. Only carry actual playback over a
   // verified forward handoff in the same unbroken character session.
+  routeTrack(state){
+   const track=this.maps?.[state.map];
+   if(track||state.source!=='remake'||this.maps!==frontier)return track;
+   const extra=root.REMAKE_FRONTIER?.music?.[state.map];
+   return extra===4||extra===7?extra:null;
+  }
   canContinue(state,generation){
    if(this.context?.screen||!this.enabled||!this.record||this.mode!=='playing'||!this._valid()||!live(state,generation))return false;
    const old=this.context.state,p=old.world.player,q=state.world.player;
    return this.context.generation===generation&&old.epoch===state.epoch&&old.entry_generation<state.entry_generation&&
-    old.map!==state.map&&this.maps[state.map]===this.context.track&&(p.id??p.entity_id)===(q.id??q.entity_id)&&p.name===q.name&&p.type===q.type;
+    old.map!==state.map&&this.routeTrack(state)===this.context.track&&(p.id??p.entity_id)===(q.id??q.entity_id)&&p.name===q.name&&p.type===q.type;
   }
   sync(state,generation){
    if(this.destroyed)return;
@@ -162,7 +168,7 @@
    if(last&&state?.epoch===last.epoch&&integer(state?.entry_generation,1)&&state.entry_generation<last.entry)return;
    if(integer(generation)&&integer(state?.epoch))this.watermark={generation,epoch:state.epoch,entry:integer(state.entry_generation,1)?state.entry_generation:(last?.epoch===state.epoch?last.entry:0)};
    if(!live(state,generation)){this.clear();return}
-   const track=this.maps?.[state.map];
+   const track=this.routeTrack(state);
    if(!track){this.clear(true);return}
    const next=key(state,generation),same=this.context?.key===next||this.canContinue(state,generation);
    this.unsupported=false;this.context={state,generation,key:next,track};

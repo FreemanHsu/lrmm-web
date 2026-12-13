@@ -69,7 +69,13 @@ class RemakeEconomy {
   const confirm=make('div','rare-sale');
   confirm.append(make('strong','','确认出售稀有物品？'),make('p','sale-details'),
    line(button('sell-cancel','取消',()=>this.cancel()),button('sell-confirm','确认出售',()=>this.submit('sell',true))));
-  shop.append(make('b','','购买 · 货位 / 单价 / 数量'),make('div','shop-buy'),trade('buy'),
+  this.shelf=make('select','shop-tier');
+  this.shelf.setAttribute('aria-label','商店等级与补给');
+  for(const [i,label] of ['全部货位','补给与宠物','装备 Lv.1–20','装备 Lv.21–50','装备 Lv.51–100','装备 Lv.101–150','装备 Lv.151–200'].entries()){
+   this.shelf.add(new Option(label,String(i)));
+  }
+  this.shelf.onchange=()=>this.filterShop();
+  shop.append(make('b','','购买 · 货位 / 单价 / 数量'),this.shelf,make('div','shop-buy'),trade('buy'),
    make('b','','出售 · 背包格 / 单价 / 数量'),make('div','shop-sell'),trade('sell'),confirm);
   storage.append(line(make('strong','vault-capacity'),action('deposit','存入选中物品')),
    make('ul','vault-list'),line('数量',amount('vault-amount','取出数量'),action('withdraw','取出物品')),
@@ -90,6 +96,7 @@ class RemakeEconomy {
    el(id).replaceChildren();
   }
   for(const id of ['item-amount','item-slot','bank-amount','vault-amount'])el(id).value=1;
+  this.shelf.value='0';
   this.toggle.hidden=true;
  }
  open(show){
@@ -203,14 +210,25 @@ class RemakeEconomy {
    input.max=key==='sell'?i.qty:999;
    Object.assign(input.dataset,{kind:i.kind,slot:i.slot,price});
    if(i.id)input.dataset.id=i.id;
-   const text=(i.slot+1)+' · '+(def.rare?'★':'')+def.name+(i.id?' ×'+i.qty:'')+' · '+price+' GP'+(i.bound?' · 售得绑定金币':'');
+   const wear=def.part?' Lv.'+def.level+(def.template!=null?' · '+['迪特','简','芬莉','波伊'][Number(def.template)]:''):'';
+   const text=(i.slot+1)+' · '+(def.rare?'★':'')+def.name+wear+(i.id?' ×'+i.qty:'')+' · '+price+' GP'+(i.bound?' · 售得绑定金币':'');
    input.setAttribute('aria-label',text);
    input.oninput=()=>{this.cancel();this.paint()};
    const row=line(make('span','',text),input);
    row.title=def.description||'';
+   row.dataset.tier=String(def.part?2+[20,50,100,150,200].findIndex(l=>def.level<=l):1);
    return row;
   });
   el('shop-'+key).replaceChildren(...rows);
+  if(key==='buy')this.filterShop();
+ }
+ filterShop(){
+  // Never hide a draft amount from the buyer.
+  const tier=this.shelf.value;
+  for(const row of this.ui.el('shop-buy').children){
+   const input=row.querySelector('input');
+   row.hidden=tier!=='0'&&row.dataset.tier!==tier&&!input.value&&!input.validity.badInput;
+  }
  }
  draft(key){
   return order([...this.ui.el('shop-'+key).querySelectorAll('input')].map(input=>{
@@ -222,6 +240,7 @@ class RemakeEconomy {
  }
  resetDraft(key){
   for(const input of this.ui.el('shop-'+key).querySelectorAll('input'))input.value='';
+  if(key==='buy')this.filterShop();
   this.cancel();this.paint();
  }
  ready(key){
@@ -284,7 +303,7 @@ class RemakeEconomy {
   const selected=g.bag?.find(i=>i.id===this.selection);
   const def=selected&&e.items[selected.kind];
   set(el('item-name'),selected?'格 '+(selected.slot+1)+' · '+def.name:'先选择背包物品');
-  set(el('item-description'),def?[def.description,def.level?'Lv.'+def.level:'',def.limit>1?'堆叠上限 '+def.limit:''].filter(Boolean).join(' · '):'移动整格物品，拆分或合堆时填写数量。');
+  set(el('item-description'),def?[def.description,def.level>=20&&['armor','weapon'].includes(def.part)?'沿用职业基础造型':'',def.level?'Lv.'+def.level:'',def.limit>1?'堆叠上限 '+def.limit:''].filter(Boolean).join(' · '):'移动整格物品，拆分或合堆时填写数量。');
   const amount=el('item-amount').valueAsNumber,slot=el('item-slot').valueAsNumber;
   const destination=!selected||!valid(slot)||slot>80||slot===selected.slot+1;
   disable('item-sort');disable('item-move',destination);
