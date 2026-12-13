@@ -69,6 +69,17 @@ class PlayWindow(unittest.TestCase):
             invalid, = run(before, wait, after | changes)
             self.assertIsNone(invalid['transitions'][0]['ready_frame_ms'])
 
+    def test_online_can_follow_scene_ready_before_frame(self):
+        base = dict(input=None, event='state', phase='online', collision='active')
+        before = row(1) | base
+        wait = row(2) | base | dict(phase='transitioning', ready=False)
+        after = row(3) | base | dict(map='003', entry=2)
+        loading = after | dict(ready=False)
+        incomplete, = run(before, wait, loading)
+        self.assertIsNone(incomplete['transitions'][0]['ready_frame_ms'])
+        complete, = run(before, wait, loading, after | dict(stamp=after['stamp']+50))
+        self.assertEqual(complete['transitions'][0]['ready_frame_ms'], 1050)
+
     def test_missing_clock_and_mixed_leases(self):
         window, = run(row(1), row(12) | dict(stamp=None))
         self.assertEqual(window['span_s'], 0)

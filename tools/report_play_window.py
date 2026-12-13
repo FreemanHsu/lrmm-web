@@ -16,6 +16,7 @@ move move-actor move-members teleporter attack stop pickup core/pickup resync
 pets/summon pets/recall pets/revive/scroll pets/move skill/fireball skill/pet-positive
 inventory/use-stat inventory/use-hp shop/open shop/close shop/buy shop/sell/open
 shop/sell/one shop/sell/close npc/open npc/close npc/select quests/action fault
+storage/open storage/pet storage/close
 '''.split())
 
 
@@ -101,7 +102,9 @@ def transitions(events):
                            destination=None, ready_frame_ms=None)
             since = event['stamp']
             output.append(pending)
-        if not world(event) or event.get('event') != 'state' or phase != 'ready':
+        # The transport's online notification may follow the scene's ready
+        # event within one frame. Neither label replaces the live.ready gate.
+        if not world(event) or event.get('event') != 'state' or phase not in ('ready', 'online'):
             continue
         if pending:
             if (event['entry'] != last['entry'] and event['map'] != last['map']
