@@ -79,9 +79,9 @@ root.startRemake=function(){
  const brand=entry.querySelector('.server-name'),notice=el('login-notice'),progress=el('login-progress');
  const login=make('form'),account=make('input'),password=make('input'),submit=el('character-login');
  const create=make('button','创建新角色');
- const place=make('div');
+ const place=make('div'),community=make('div');
  document.title='猎人 MM · 本机重制版';
- brand.querySelector('span').textContent=location.port==='18802'?'重制版 · 本机验收服':'重制版 · 本机试玩服';
+ brand.querySelector('span').textContent=location.port==='18872'?'重制版 · 本机验收服':'重制版 · 本机试玩服';
  account.placeholder='账号';
  account.autocomplete='username';
  password.placeholder='密码';
@@ -98,6 +98,7 @@ root.startRemake=function(){
   lock(busy,note){
    main.inert=busy;
    if(busy){world.closeMenu();world.press=null}
+   if(!transport.connected)social.sync(null);
    progress.hidden=!busy||!note;
    progress.textContent=note||'';
    main.dataset.sync=busy?'waiting':'ready';
@@ -106,6 +107,7 @@ root.startRemake=function(){
   movementError(message){world.error(message)},
   show(state,note){
    const selecting=state?.phase==='selecting',online=!!state?.ready;
+   social.sync(state);
    main.dataset.phase=state?.phase||'offline';
    notice.textContent=note||'';
    login.hidden=!!state;
@@ -141,9 +143,10 @@ root.startRemake=function(){
   }
  });
  const world=new root.RemakeWorld(place,transport);
+ const social=new root.RemakeCommunity(community,transport);
  entry.replaceChildren(brand,login,notice,progress);
  place.className='place';
- main.replaceChildren(entry,selection,creation,place);
+ main.replaceChildren(entry,selection,creation,place,community);
  main.className='remake';
  const openCreator=creationControls(creation,transport),creatorName=creation.querySelector('input[type=text]');
  login.onsubmit=event=>{

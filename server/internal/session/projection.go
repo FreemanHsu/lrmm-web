@@ -52,6 +52,7 @@ func (s *Service) Subscribe(ctx context.Context, token string) (<-chan Event, fu
 	stream := make(chan Event, 16)
 	l.streams[stream] = struct{}{}
 	l.detachedAt = time.Time{}
+	l.listPresence()
 	return stream, func() {
 		l.mu.Lock()
 		defer l.mu.Unlock()
@@ -64,6 +65,7 @@ func (l *lease) drop(stream chan Event) {
 		delete(l.streams, stream)
 		if len(l.streams) == 0 {
 			l.detachedAt = l.service.now()
+			l.listPresence()
 		}
 		close(stream)
 		// Discard any pending private projection after revocation/overflow.
@@ -146,7 +148,7 @@ func (l *lease) enter(c store.Character, requestID string) {
 	l.state.Phase = "online"
 	l.state.Ready = true
 	l.state.EntryGeneration++
-	l.state.Features = []string{"logout", "move", "navigate", "game", "economy", "pets", "skills", "quests", "travel"}
+	l.state.Features = []string{"logout", "move", "navigate", "game", "economy", "pets", "skills", "quests", "travel", "social"}
 	l.actor = c
 	l.resetTeam()
 	l.motion = sim.Motion{Pos: position(c)}

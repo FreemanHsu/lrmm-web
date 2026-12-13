@@ -74,3 +74,11 @@ world.maps 按连通区增加 walk，world.travel 提供站点 cell、near、cos
 world.game.skills 包含已学等级 levels、可用点数 points、定义 rows、当前读条 casting 及状态倒计时。learn 使用 key 学习或升阶，cast 使用 key、敌方技能的 target 怪物实例和宠技的 other 出战实例。先提交耗魔与受理结果，后续时钟决定技能是否被打断、命中或被抵挡。重查只返回首次受理回执。冷却与增益在当前世界内存计算，持久化学习、消耗和效果所改资产。详情见[技能](../internal/combat/SKILLS.md)。
 
 world.game.quests 含 states、flags 及定义与进度合并的 rows。quest_start、quest_finish 均传 target 为十进制任务号字符串。状态 0 未接、1 进行中、2 已完成。继续使用人物资产版本和原请求号恢复。按[任务](../internal/quests/README.md)复查所在地图、三步可达范围、等级、前置、背包和口袋，完成时同事务写 quest:任务号 的唯一标记。任务、技能和开关仅发给本人。无用户提供的脚本执行入口。
+
+## S7-A · Schema 7 · social v1
+
+仅有在线角色、有效 SSE 订阅和 social 能力时可用。沿用同源 Cookie、防伪和严格请求字段。POST /api/social/view 只读，携带 epoch、entry_generation 及可选 before（十进制字符串，排他上界）。按收件人返回最近 50 条可读消息，按递增 ID 排序，more 只计算本人可读消息。另含 self、nearby、friends、incoming、outgoing、blocked、deny_strangers 及队伍、公会可用性。好友在线仅指在世界内有订阅，附近只返回同图 16 格视野内的角色名和 ID。
+
+POST /api/social 携带同样的代次和 request_id、action。request、accept、reject、cancel、remove、block、unblock 的 target 为完整角色名。deny、allow 切换陌生私聊。clear 只提高本人全部频道的清除水位。send 指定 channel 和 text，private 另需 target。nearby 由服务端冻结当时视野，world 为全服，team、guild 需组织授权，announcement 仅限管理事务。每条 1–200 个 Unicode 字符，禁止控制字符。每角色每十秒成功发送至多 5 条，其他写入至多 20 次。操作摘要按角色与请求号去重，改文重放返回 409。重试不扩展原收件集合。
+
+世界、附近和公告保留一天，私聊、队伍和公会保留 30 天，到期即不可读，发送时分批清理。首轮研发值优先兼顾离线留言和短期隐私。黑名单同时删除好友或申请，屏蔽对方历史，解除后恢复未过期且未清除的记录。浏览器每 1.5 秒获取本人授权页，发送后立即刷新。断流、切图或换号清除显示，废弃先前请求。聊天正文不写入世界快照、SSE、浏览器存储或操作回执。

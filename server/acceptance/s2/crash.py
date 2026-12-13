@@ -25,7 +25,7 @@ def run(browser, local):
     wait(p, moving='true')
     p.wait_for_timeout(3350)
     pid = local.running()
-    assert pid and local.name == 'e2e' and local.port == 18802
+    assert pid and local.name == 'e2e' and local.port == 18872
     os.kill(pid, signal.SIGKILL)
     p.wait_for_timeout(150)
     path = p.evaluate('path')

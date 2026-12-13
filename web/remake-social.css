@@ -1,0 +1,29 @@
+/* Scope all overrides to the remake. The gateway shares the chat controls. */
+.remake-social{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:6;font-size:14px;text-align:left}
+.remake-social #chat-panel{width:min(420px,calc(100vw - 24px));height:min(550px,calc(100dvh - 26px));display:flex;flex-direction:column;gap:9px;text-align:left;padding:12px;overflow:auto;overscroll-behavior:contain;background:#13283cfb}
+.remake-social button,.remake-social input,.remake-social select,.remake-social textarea{font:inherit;padding:6px 10px;min-height:36px}
+.remake-social textarea,.remake-social select{color:#162b3d;background:#fff9ea;border-radius:6px;border:1px solid #af986d}
+.remake-social input,.remake-social textarea{min-width:0;flex:1 1 0}
+.remake-social #chat-text{height:54px;resize:none}
+.remake-social .social-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.remake-social .social-line>strong{color:#ffdc8a;margin-right:auto;overflow-wrap:anywhere}
+.remake-social button[aria-pressed=true]{background:#24594e;border-color:#84d9bc}
+.remake-social #chat-send,.remake-social #social-toggle{background:linear-gradient(#bb6238,#883617)}
+.remake-social #chat-status{color:#ffdd97;overflow-wrap:anywhere;margin:0}
+.remake-social #chat-policy{color:#b8d6e9}
+.remake-social #social-feed,.remake-social #chat-contacts{display:flex;flex-direction:column;gap:8px;min-height:180px;flex:1}
+.remake-social #chat-messages,.remake-social #social-list{margin:0;padding:4px 9px;list-style:none;flex:1;overflow:auto;overscroll-behavior:contain;border-radius:6px;background:#0b2033;overflow-anchor:none}
+.remake-social li{padding:6px 0;border-bottom:1px solid #29455e;overflow-wrap:anywhere}
+.remake-social li:last-child{border-bottom:0}
+.remake-social li small{color:#bbdaef}
+.remake-social li[data-channel=private] small{color:#f7bff4}
+.remake-social li[data-channel=announcement] small{color:#ffe298}
+.remake-social #chat-messages p{white-space:pre-wrap;margin:0}
+.remake-social #social-list h3{font-size:14px;color:#93e4ca;margin:8px 0 0}
+.remake-social #social-list ul{list-style:none;padding:0}
+.remake-social #social-list button{padding:5px 8px}
+.remake-social #social-list span{margin-right:auto}
+@media(pointer:coarse){
+ .remake-social button,.remake-social input,.remake-social select,.remake-social textarea{min-height:42px}
+ .remake-social input,.remake-social select,.remake-social textarea{font-size:16px}
+}

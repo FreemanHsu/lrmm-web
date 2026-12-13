@@ -21,6 +21,9 @@ import (
 )
 
 type Request struct {
+	Text         string         `json:"text,omitempty"`
+	Channel      string         `json:"channel,omitempty"`
+	Before       string         `json:"before,omitempty"`
 	Key          string         `json:"key,omitempty"`
 	Other        string         `json:"other,omitempty"`
 	NPC          string         `json:"npc,omitempty"`
@@ -109,6 +112,7 @@ type Service struct {
 }
 
 type lease struct {
+	listed          presence // protected by service.mu, never exposes a lease to another actor
 	skills          map[string]any
 	skillTime       int64
 	solo            string

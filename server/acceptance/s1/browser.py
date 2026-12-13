@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[3]
-BASE = 'http://[::1]:18802'
+BASE = 'http://[::1]:18872'
 URL = BASE + '/?mode=remake'
 ART = ROOT / 'var/s1/browser'
 HEADS = [8569, 10719, 5624, 605]

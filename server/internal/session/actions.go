@@ -55,6 +55,9 @@ func (s *Service) Action(ctx context.Context, token, path string, r Request) Res
 	if r.Account != "" || r.Password != "" {
 		return failure(422, "INVALID_REQUEST")
 	}
+	if path == "/api/social" || path == "/api/social/view" {
+		return l.social(ctx, path, r)
+	}
 	if path == "/api/game" {
 		return l.game(ctx, r)
 	}

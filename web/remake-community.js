@@ -1,0 +1,65 @@
+/* A personal page is fetched separately. Never include chat in world events,
+   movement caches, Web Storage, credentials, or command diagnostics. */
+(function(root){
+'use strict';
+class RemakeCommunity {
+ constructor(node,connection,create=root.RemakeSocial){
+  this.connection=connection;
+  this.panel=create(node,body=>this.command(body),before=>this.page(this.session,before));
+  this.session=null;
+ }
+ sync(state){
+  const c=this.connection;
+  const live=c.connected&&state?.ready&&state.features.includes('social');
+  const key=live?[c.generation,state.epoch,state.world.player.id,state.entry_generation].join('/'):null;
+  if((this.session?.key??null)===key)return;
+  clearTimeout(this.timer);
+  this.session=null;
+  this.panel.show(null);
+  if(!live)return;
+  const {epoch,entry_generation}=state;
+  this.session={key,fields:{epoch,entry_generation},name:state.world.player.name,revision:0};
+  this.refresh(this.session);
+ }
+ async page(session,before=''){
+  if(!session||session!==this.session)throw Error('请等待重新连接。');
+  const version=session.revision;
+  const page=await this.connection.request('social/view',{...session.fields,before});
+  if(session!==this.session||session.revision!==version||page.self!==session.name)throw Error('社交状态已变化。');
+  return page;
+ }
+ async refresh(session){
+  const version=session.revision;
+  try{
+   const page=await this.page(session);
+   this.panel.show(page);
+  }catch(error){
+   if(session!==this.session||version!==session.revision)return;
+   if(error.status===401)return this.connection.offline('会话已失效，请重新登录。');
+   this.panel.show(null);
+  }finally{
+   if(session===this.session&&version===session.revision){
+    this.timer=setTimeout(()=>this.refresh(session),1500);
+   }
+  }
+ }
+ async command(body){
+  const session=this.session;
+  if(!session)throw Error('请等待重新连接。');
+  clearTimeout(this.timer);
+  session.revision++;
+  const request_id=crypto.randomUUID();
+  try{
+   const result=await this.connection.request('social',{...body,...session.fields,request_id});
+   if(result.request_id!==request_id)throw Error('未能确认操作，请核对聊天和好友列表。');
+  }catch(error){
+   if(!error.status||error.status>=500)throw Error('操作结果未确认，请核对记录后再试。');
+   throw error;
+  }finally{
+   if(session===this.session)await this.refresh(session);
+  }
+ }
+}
+if(typeof module==='object'&&module.exports)module.exports=RemakeCommunity;
+else root.RemakeCommunity=RemakeCommunity;
+})(globalThis);

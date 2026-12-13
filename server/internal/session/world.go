@@ -59,6 +59,7 @@ func (l *lease) project(kind, req string) {
 			l.state.Characters[i] = c
 		}
 	}
+	l.listPresence()
 	l.projectedAt = l.service.now().UnixMilli()
 	l.state.World = map[string]any{
 		"game": l.gameView(), "monsters": l.monsters, "drops": l.ground,

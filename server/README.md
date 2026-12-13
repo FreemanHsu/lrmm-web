@@ -1,5 +1,9 @@
 # 自研游戏服务端 · v0.3 本机重制版
 
+[多人世界开发与验收](acceptance/S7-S8E.md) · [S7–S8-E 执行约定](prompts/S7-S8E.md)
+
+服务端独立工作树的浏览器验收改用 18872，运行 `server/s1 s7a` 可验证三身份聊天和好友。下文保留 v0.3 的历史入口与命令。
+
 [打开本机试玩服](http://[::1]:18804/?mode=remake) · [S2–S6 验收总表](acceptance/S2-S6.md) · [双人长测与对账](acceptance/s6/ACCEPTANCE.md) · [逐图实走记录](acceptance/s6/WALKS.md)
 
 S2–S6 已完成本机验收。当前开放 37 张地图、三宠协战、两组合成、八种主动技能和七个任务阶段。玩法范围和已知差异见验收总表，后续工作见[开发路线图](ROADMAP.md)。

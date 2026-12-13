@@ -3,6 +3,9 @@
 'use strict';
 const pendingKey='lrmm.remake.pending.v1';
 const errors={
+ SOCIAL_TARGET:'请核对对方的完整角色名。',SOCIAL_DENIED:'对方拒收消息或你没有该频道的权限。',
+ SOCIAL_STATE:'好友关系已变化，请核对名单。',RATE_LIMITED:'操作过于频繁，请稍后再试。',
+ INVALID_REQUEST:'请检查输入内容。',ID_CONFLICT:'请求号已用于其他操作。',
  MATERIAL_LIMIT:'本次任务材料已足够，背包和仓库合计已达所需数量。',
  INVALID_SKILL:'未知技能。', SKILL_MAX:'技能已满级。', NO_SKILL_POINTS:'技能点不足。', SKILL_UNLEARNED:'请先学习该技能。',
  CAST_BUSY:'正在施法。', SKILL_COOLDOWN:'技能还在冷却。', INVALID_PET:'请选择出战宠物。', INSUFFICIENT_MP:'魔法不足。',

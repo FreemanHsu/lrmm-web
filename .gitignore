@@ -32,6 +32,9 @@ web/*
 !web/live-connection.js
 !web/remake-connection.js
 !web/remake.js
+!web/remake-social.js
+!web/remake-social.css
+!web/remake-community.js
 !web/remake-world.js
 !web/remake-game.js
 !web/remake-economy.js
