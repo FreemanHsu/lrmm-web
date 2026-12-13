@@ -1,6 +1,6 @@
 # 自研游戏服务端 · S1 本机试玩
 
-[验收报告](acceptance/s1/ACCEPTANCE.md) · [路线图](ROADMAP.md) · [四个模板](internal/store/README.md) · [Web 契约](contract/README.md) · [057 出生区](world/README.md)
+[验收报告](acceptance/s1/ACCEPTANCE.md) · [S1 开发提示词](prompts/S1.md) · [路线图](ROADMAP.md) · [四个模板](internal/store/README.md) · [Web 契约](contract/README.md) · [057 出生区](world/README.md)
 
 同一份网页现有两个入口。S1 由 Go 单进程直接提供网页与九条 API，独立 PostgreSQL 保存新档。旧入口继续使用原网关。S1 本机服只开放登录、建角、选角、057 静止展示、刷新恢复和退出。每个账号有三个槽，同账号一次只能登录一处。多人互见、移动和传送从 S2 开始。
 
