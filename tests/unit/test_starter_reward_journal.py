@@ -309,6 +309,38 @@ class StarterRewardJournalTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.journal.record_postcondition('reward_1', destination(epoch=13), 'reentry')
 
+    def test_followup_after_wearing_and_quest_keeps_both_comparisons_and_tombstone(self):
+        self.marked()
+        self.journal.seal_source('reward_1', 'entry_changed')
+        self.journal.record_postcondition('reward_1', destination(), 'destination_entry')
+        later = destination(epoch=12, generation=1)
+        world = later['world']
+        world.update(map='161', quests={'132': 1}, skill_points=6)
+        bag = world['inventory']['pocket']
+        key = next(k for k,v in bag.items() if v['item'] == 5905)
+        world['inventory']['equipment']['3'] = dict(bag.pop(key), slot=3)
+        self.journal.record_postcondition('reward_1', later, 'reentry')
+        for journal in (self.journal, StarterRewardJournal(self.path)):
+            r = journal.get('reward_1')
+            self.assertEqual(r['postcondition']['reentry']['state'], 'mismatch')
+            self.assertEqual(r['postcondition']['destination_entry']['state'], 'visible_targets_match')
+            self.assertFalse(r['blocks_actions'])
+            self.assertTrue(r['prevents_profile_repeat'])
+            self.assertEqual(r['persistence']['state'], 'unverified')
+            with self.assertRaises(ValueError):
+                self.prepare('another', journal)
+
+    def test_progress_does_not_explain_missing_scroll_without_living_pet(self):
+        self.marked()
+        self.journal.seal_source('reward_1', 'entry_changed')
+        self.journal.record_postcondition('reward_1', destination(), 'destination_entry')
+        later = destination(epoch=12, generation=1)
+        later['world'].update(map='161', quests={'132': 1}, skill_points=6)
+        bag = later['world']['inventory']['pocket']
+        next(v for v in bag.values() if v['item'] == 8115)['count'] -= 1
+        self.journal.record_postcondition('reward_1', later, 'reentry')
+        self.assertTrue(self.journal.state()['blocks_actions'])
+
     def test_inputs_receipts_and_state_are_detached(self):
         req, base, config = request(), deepcopy(self.baseline), deepcopy(self.manifest)
         result, _ = self.journal.prepare(req, base, config)

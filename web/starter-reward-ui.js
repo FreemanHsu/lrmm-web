@@ -118,6 +118,11 @@ class StarterRewardUI {
    const result=p?.state==='visible_targets_match'?'可见目标匹配':p?.state==='mismatch'?'可见目标存在差异':'结果待核';
    const phase=p?.stage==='reentry'?'重登后态':p?'目的入图后态':'尚无完整后态';
    const differences=p?.differences?.map(d=>typeof d?.path==='string'?d.path:'未标识字段').join('、');
+   if(r.postcondition.destination_entry?.state==='visible_targets_match'&&p?.stage==='reentry'&&
+      p.state==='mismatch'&&!r.blocks_actions&&r.prevents_profile_repeat){
+    el.textContent='首次到达时奖励清单已匹配。重登时有变化，背包、装备和宠物合计可核对。不会重复领取。存档和复活点需另行核实。';
+    el.title=differences||'';return el;
+   }
    el.textContent=`${r.original_epoch===this.v.live.epoch?'当前':'历史'}记录 ${r.request_id} · ${delivery}。${phase}：${result}${differences?'（'+differences+'）':''}。存档未核；复活点未知。口袋宠物需另行复活。`;return el;
   });this.$('history').replaceChildren(...rows);
  }

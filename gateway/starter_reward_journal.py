@@ -5,6 +5,7 @@ It must authenticate snapshots/configuration and validate source ownership befor
 calling this module. JSON identities and digests cannot authenticate a client.
 A successful mark is a write-before-send prerequisite, never a grant receipt.
 """
+from collections import Counter
 from copy import deepcopy
 import json
 import re
@@ -275,6 +276,50 @@ def _validate_journal(value, *, selected_identity=None):
     return value
 
 
+def _accounted_after_play(operation):
+    """A later comparison is not another attempt to receive the starter kit.
+
+    Keep both exact comparisons, including every mismatch. Only an already
+    matched arrival can use this narrower conservation check on a later login.
+    It proves neither individual pet identity nor persistence of the grant.
+    """
+    posts = operation['postcondition']
+    arrival, later = posts['destination_entry'], posts['reentry']
+    if (not arrival or arrival['state'] != 'visible_targets_match'
+            or not later or later['state'] != 'mismatch'
+            or operation['source']['state'] != 'sealed'
+            or operation['source']['reason'] != 'entry_changed'):
+        return False
+    before, after = arrival['snapshot'], later['snapshot']
+    a, b = before['world'], after['world']
+    if (before['identity'] != after['identity'] or b['map'] == '130'
+            or b['player']['nickname'] != a['player']['nickname']):
+        return False
+
+    def pet_counts(world, alive_only=False):
+        return Counter(row['resource'] for row in world['pets'].values()
+                       if not alive_only or row['variant'] == 0)
+
+    expected = pet_counts(a)
+    if expected - pet_counts(b):
+        return False
+    revived = sum((pet_counts(b, True) & expected).values())
+
+    def items(world):
+        totals = Counter()
+        for section in ('pocket', 'equipment'):
+            for row in world['inventory'][section].values():
+                totals[row['item']] += row['count']
+        return totals
+
+    missing = items(a) - items(b)
+    # One scroll can account for at most one living pet of a granted type.
+    if missing.pop(8115, 0) > revived or missing:
+        return False
+    return bool(b['inventory']['equipment'] or revived or b['quests'] or b['skills']
+                or b['skill_points'] > a['skill_points'])
+
+
 def _empty_source():
     return dict(state='unobserved', reason=None, write_sequence=None,
                 last_sequence=None, events=[])
@@ -393,7 +438,8 @@ class StarterRewardJournal:
                     persistence={'state': 'unverified'}, prior_session=prior,
                     storage_fault=self.faulted,
                     blocks_actions=(self.faulted or delivery['state'] == 'prepared' or
-                                    (marked and (latest is None or latest['state'] != 'visible_targets_match'))),
+                                    (marked and (latest is None or latest['state'] != 'visible_targets_match')
+                                     and not _accounted_after_play(operation))),
                     prevents_profile_repeat=(self._data['tombstone'] is not None or self._uncertain_mark is not None))
 
     def get(self, request_id):
