@@ -173,7 +173,8 @@
    const level=integer(p?.level,1,65535)?p.level:m.level;
    const hp=integer(p?.max_hp,1,65535)&&integer(p.hp,0,p.max_hp)?p:m;
    const name=(m.leader?'队长 · ':'')+m.name+'  Lv.'+level;
-   const health='地图 '+m.map+(hp.max_hp?'  生命 '+hp.hp+'/'+hp.max_hp:'');
+   const health='地图 '+m.map+(hp===m&&m.hp_pending===true?'  生命待同步':
+    hp.max_hp?'  生命 '+hp.hp+'/'+hp.max_hp:'');
    if(title.textContent!==name)title.textContent=name;
    if(detail.textContent!==health)detail.textContent=health;
   }

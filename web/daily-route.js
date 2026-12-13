@@ -153,6 +153,8 @@ const landmarks=new Map([
  ['mutant-mouth',{map:'015',x:123,y:39,label:'变种大嘴怪活动区',practice:true}],
  ['pincer',{map:'161',x:112,y:84,label:'钳子怪活动区',practice:true}],
  ['sphinx',{map:'050',x:119,y:66,label:'斯芬克思活动区',practice:true}],
+ ['eye-south',{map:'052',x:122,y:176,label:'变异大眼活动区（南）',practice:true}],
+ ['eye-east',{map:'052',x:167,y:115,label:'变异大眼活动区（东）',practice:true}],
  ['fruit-farm',{map:'059',x:91,y:112,label:'农场主'}],
  ['fruit-vendor',{map:'063',x:189,y:80,label:'水果商贩'}],
  ['tite',       {map:'059',x:173,y:192,label:'媞特'}],

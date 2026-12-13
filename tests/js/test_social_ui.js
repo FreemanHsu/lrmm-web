@@ -44,6 +44,17 @@ function grouped(){
 }
 (async()=>{
  {
+  const {roster,mine,peer,text,panel,calls}=grouped();
+  const revived={...peer,map:'057',hp:0,max_hp:595,hp_pending:true};
+  roster(3,[{...mine,hp_pending:true},revived]);
+  assert.equal(text(1)[1],'地图 057  生命待同步');
+  assert.equal(text(0)[1],'地图 023  生命 280/345');
+  assert.equal(panel.find('transfer'),undefined);
+  roster(4,[mine,{...revived,hp_pending:false,hp:595}]);
+  assert.equal(text(1)[1],'地图 057  生命 595/595');
+  assert.equal(calls.length,0);
+ }
+ {
   const {c,delta,panel,target,calls}=grouped(),first=panel.find('transfer');
   for(const key of ['3:98','0:9','5:9','3:2','3:9'])delta('entity',{entity:{key}});
   assert.equal(panel.find('transfer'),first);

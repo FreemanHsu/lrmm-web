@@ -23,6 +23,7 @@ class _Entry:
     actor: int
     peers: dict = field(default_factory=dict)
     members: dict = field(default_factory=dict)
+    awaiting_hp: set = field(default_factory=set)
     requests: dict = field(default_factory=dict)
     number: int | None = None
     invitation: dict | None = None
@@ -163,6 +164,8 @@ class SocialPartySession:
             for index in sorted(p.members):
                 row = p.members[index]
                 members.append({k: copy.deepcopy(row[k]) for k in _PUBLIC})
+                if index in p.awaiting_hp:
+                    members[-1]['hp_pending'] = True
             if p.invitation and p.invitation['name'] in self.social_allowed_names:
                 invitation = {k: p.invitation[k] for k in ('id', 'name', 'entity_id')}
         return dict(epoch=self.epoch, entry_generation=self.entry_generation,
@@ -207,8 +210,11 @@ class SocialPartySession:
                 or not any(r['identity'] == p.owner and r['name'] == p.name
                            and r['entity_id'] == p.actor for r in rows)):
             raise ValueError('Unverified party membership')
-        if p.number == event['number'] and p.members == members and not p.uncertain:
+        if (p.number == event['number'] and p.members == members and not p.uncertain
+                and not (event['op'] == 9 and p.awaiting_hp)):
             return False
+        if event['op'] == 9:
+            p.awaiting_hp.clear()
         p.number, p.members, p.uncertain = event['number'], members, False
         p.invitation = None
         p.notice = '原服已更新队伍名单。'
@@ -237,6 +243,7 @@ class SocialPartySession:
                 if not p.members and not p.uncertain:
                     return False
                 p.members, p.number, p.invitation, p.uncertain = {}, None, None, False
+                p.awaiting_hp.clear()
                 p.notice = '已离开队伍。' if op == 2 else '队伍已解散。'
                 self._party_observed(p)
                 if p.pending():
@@ -259,6 +266,7 @@ class SocialPartySession:
                     if row['identity'] == p.owner or event['count'] != len(p.members)-1:
                         raise ValueError('Inconsistent party removal')
                     del p.members[index]
+                    p.awaiting_hp.discard(index)
                     p.notice = '队员已离开。'
                 elif op == 6:
                     if row['leader']:
@@ -268,8 +276,15 @@ class SocialPartySession:
                     p.notice = '原服已更新队长。'
                     self._party_observed(p)
                 else:
-                    if all(row[k] == v for k, v in event['update'].items()):
+                    # A zone change does not carry HP. On revival the previous
+                    # zero may outlive the transfer. A new 07 counts even if
+                    # both numbers happen to equal those from the prior map.
+                    if op == 7 and index in p.awaiting_hp:
+                        p.awaiting_hp.remove(index)
+                    elif all(row[k] == v for k, v in event['update'].items()):
                         return False
+                    if event['update'].get('map', row['map']) != row['map']:
+                        p.awaiting_hp.add(index)
                     row.update(event['update'])
         except ValueError:
             # No packet bytes, account keys or malformed names in diagnostics.
@@ -278,6 +293,7 @@ class SocialPartySession:
             if len(body) > 1 and body[1] in (2, 3, 4, 5, 6, 9):
                 p.uncertain = True
                 p.members, p.number, p.invitation = {}, None, None
+                p.awaiting_hp.clear()
                 p.notice = '队伍信息不完整，等待原服名单。'
                 self._party_publish(p)
             return False

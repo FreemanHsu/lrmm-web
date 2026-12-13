@@ -678,7 +678,12 @@ class GameplayUI {
  selectInventory(slot){
   if(!this.world||!this.v.live.ready||this.busy||((window.petUI?.busy||(window.petReviveUI?.busy||window.petSynthesisUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||(window.equipmentUI?.busy||window.petEquipmentUI?.busy||window.petUnequipUI?.busy)||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||(window.petHealUI?.busy||window.ownerCleanseUI?.busy||window.ownerSnatcherUI?.busy||window.fireballUI?.busy||((window.monsterStunUI?.busy||(window.areaStunUI?.busy||(window.areaHealUI?.busy||window.areaDamageUI?.busy)))||(window.petStatItemUI?.busy||(window.dyeItemUI?.busy||window.equipmentEnchantUI?.busy)))))||window.skillLearningUI?.busy||window.questActionUI?.busy))))||this.world.skill_operation?.status==='pending')||this.world.inventory_operation?.status==='pending')return;
   this.inventoryMoveGuard=null;const item=this.world.inventory.pocket[slot];
-  if(item){this.inventorySelection={source_slot:slot,expected:JSON.parse(JSON.stringify(item))};this.inventoryDestination=null;this.inventoryNote(`已选择槽 ${slot} 的 ${this.itemName(item)} × ${item.count}；可选择空槽移动${this.consumableSelection(true)?`，或使用1件回复角色${this.consumableSelection(true).profile.stat.toUpperCase()}，加${this.consumableSelection(true).profile.amount}并受上限限制（满值仍消耗）`:''}。`)}
+  if(item){
+   this.inventorySelection={source_slot:slot,expected:JSON.parse(JSON.stringify(item))};this.inventoryDestination=null;
+   const profile=this.consumableSelection(true)?.profile;
+   const use=profile?`点「使用1件」回复角色 ${profile.stat.toUpperCase()}，最多 +${profile.amount}。满值仍消耗，双击不会用药。`:'';
+   this.inventoryNote(`${use}已选择槽 ${slot} 的 ${this.itemName(item)} × ${item.count}，可选择空槽移动。`);
+  }
   else if(this.inventorySelection){this.inventoryDestination=slot;this.inventoryNote(`整堆从槽 ${this.inventorySelection.source_slot} 移至 ${slot}，点击“移动整堆”发送。`)}
   this.paint();
  }

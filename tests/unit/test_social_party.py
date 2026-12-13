@@ -317,6 +317,29 @@ class PartySession(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(b.party_chat_guard())
         self.assertEqual(b.party_snapshot()['operation']['status'], 'observed')
 
+    async def test_cross_map_death_does_not_imply_zero_hp_after_revival(self):
+        b = self.b
+        b.observe_party(LIST)
+        hp = b'\xc9\x07\x01' + struct.pack('<HH',595,0)
+        member = lambda: b.party_snapshot()['members'][1]
+        self.assertTrue(b.observe_party(hp))
+        self.assertTrue(b.observe_party(b'\xc9\x0e\x01\x73\x00'))
+        self.assertTrue(member()['hp_pending'])
+        self.assertEqual(member()['hp'],0)
+        self.assertTrue(b.observe_party(b'\xc9\x08\x01\x73\x00\x07\x06'))
+        self.assertTrue(member()['hp_pending'])
+        self.assertTrue(b.observe_party(hp))
+        self.assertNotIn('hp_pending',member())
+        self.assertFalse(b.observe_party(hp))
+        self.assertTrue(b.observe_party(b'\xc9\x08\x01\x39\x00\x01\x02'))
+        self.assertTrue(member()['hp_pending'])
+        self.assertTrue(b.observe_party(b'\xc9\x07\x01' + struct.pack('<HH',595,595)))
+        self.assertNotIn('hp_pending',member())
+        self.assertEqual(member()['hp'],595)
+        b.observe_party(b'\xc9\x0e\x01\x73\x00')
+        self.assertTrue(b.observe_party(LIST))
+        self.assertNotIn('hp_pending',member())
+
     async def test_cross_map_drops_privileges_and_waits_for_roster(self):
         b = self.b
         b.observe_party(LIST)
