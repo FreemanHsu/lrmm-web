@@ -105,7 +105,10 @@ class RemakeWorld {
   const hud=el('position').parentElement;
   hud.append(el('live-disconnect'));
   bar.append(dest,start,stop,center,toggle,this.peers);
-  place.append(this.canvas,hud,bar,el('status'),bgm,mini,this.menu);
+  const scene=make('div','','game-scene');
+  scene.append(this.canvas,hud,bar,el('status'),bgm,mini,this.menu);
+  place.append(scene);
+  this.game=new root.RemakeGame(this);
   this.canvas.hidden=true;
   start.onclick=()=>this.move('navigate',{destination:dest.value});
   stop.onclick=()=>this.move('stop');stop.textContent='停止移动';
@@ -133,7 +136,9 @@ class RemakeWorld {
  menuPosition(){
   if(this.selected){
    const row=this.selected.row;
-   const text='('+row.cell.join(', ')+') · '+(row.moving?'行走中':'停留中');
+   const active=this.game.enemies.get(row.target_id)?.row;
+   const text='('+row.cell.join(', ')+') · '+(row.moving?'行走中':active?'攻击 '+active.name:'停留中')+
+    (row.max_hp?' · HP '+row.hp+' / '+row.max_hp:'');
    if(this.menu.children[1].textContent!==text)this.menu.children[1].textContent=text;
   }
  }
@@ -167,6 +172,7 @@ class RemakeWorld {
    this.closeMenu();
    if(e.button!==0||e.buttons!==1||!this.assets)return;
    this.press={pointerId:e.pointerId,start:scene.pointer(c,e),camera:{...this.camera},time:performance.now()};
+   this.press.hit=this.game.hit(this.press.start);
    c.setPointerCapture(e.pointerId);
   };
   c.onpointermove=e=>{
@@ -181,6 +187,11 @@ class RemakeWorld {
    const press=this.press;this.press=null;
    if(!press||e.button!==0||press.pointerId!==e.pointerId||press.moved||performance.now()-press.time>650)return;
    const p=scene.pointer(c,e),goal=root.WorldNavigation.worldToGrid(p.x+this.camera.x,p.y+this.camera.y);
+   if(press.hit){
+    const hit=this.game.hit(p);
+    if(hit?.id===press.hit.id&&hit.action===press.hit.action)this.game.click(hit,e.shiftKey);
+    return;
+   }
    this.move('move',goal);
   };
   document.addEventListener('keydown',e=>{
@@ -194,7 +205,7 @@ class RemakeWorld {
   cancelAnimationFrame(this.raf);this.token={};
   this.minimap.clear();if(!retainMusic){this.music.clear();this.music.watermark=null}
   this.assets=this.state=this.press=this.marker=this.hover=this.self=this.routes=null;this.follow=true;
-  this.closeMenu();this.actors.clear();this.peers.replaceChildren();this.dest.replaceChildren();
+  this.game.clear();this.closeMenu();this.actors.clear();this.peers.replaceChildren();this.dest.replaceChildren();
   this.canvas.hidden=true;this.ctx.clearRect(0,0,this.canvas.width,this.canvas.height);
   for(const name of ['player','map','entry','cell','layer','moving','destination','peers'])delete this.canvas.dataset[name];
   this.canvas.removeAttribute('aria-label');
@@ -250,6 +261,13 @@ class RemakeWorld {
     button.dataset.peer=row.id;button.onclick=()=>this.openMenu(actor);this.peers.append(button);
    }
   }
+  this.game.sync(w,now);
+  for(const a of this.actors.values())if(a.button){
+   const target=this.game.enemies.get(a.row.target_id)?.row;
+   const text=a.row.name+(target?' · 攻击 '+target.name:'');
+   if(a.button.textContent!==text)a.button.textContent=text;
+   if(a.button.dataset.target!==a.row.target_id)a.button.dataset.target=a.row.target_id||'';
+  }
   this.menuPosition();
   if(entering){
    const token=this.token;
@@ -285,12 +303,13 @@ class RemakeWorld {
   if(this.hover)scene.diamond(ctx,camera,this.hover,this.hover.valid?'#e2ffea22':'#ff472e66',this.hover.valid?'#fff9':'#ffa082');
   if(this.marker&&now-this.marker.time<600)scene.diamond(ctx,camera,this.marker,'#8affea88','#bcffff');
   if(self.row.moving)for(const cell of self.path.slice(1))scene.diamond(ctx,camera,point(cell),'#62ffe233','#82ffe6aa');
+  this.game.queue(frame,now,label);
   for(const actor of this.actors.values()){
    const view=actor.shift?{x:camera.x-actor.shift,y:camera.y}:camera;
    frame.queue.push({y:actor.pos.y,draw:()=>{
     ctx.fillStyle='#17102655';ctx.beginPath();
     ctx.ellipse(actor.pos.x-view.x,actor.pos.y-camera.y,16,6,0,0,2*Math.PI);ctx.fill();
-    actor.avatar.draw(ctx,actor,view,actor.row.moving?1:0);
+    this.game.drawHero(actor,view);
    }});
   }
   frame.finish();

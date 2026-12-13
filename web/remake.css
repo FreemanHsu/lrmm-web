@@ -80,3 +80,31 @@ canvas{display:block;max-width:100%;max-height:calc(100dvh - 130px);object-fit:c
  #world{max-height:unset}
  #bgm-controls{float:none}
 }
+
+/* Keep the full map surface available for panning and pointer projection. */
+#game-scene{position:relative;min-width:0}
+.place:has(#battle-panel:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) 304px;gap:12px;align-items:start}
+#battle-panel{display:grid;gap:8px;text-align:left;padding:12px;min-width:0;grid-template-columns:minmax(0,1fr);max-height:calc(100dvh - 92px);overflow:auto;scrollbar-gutter:stable;font-variant-numeric:tabular-nums}
+#battle-panel .game-line{display:flex;align-items:center;gap:6px;justify-content:space-between}
+#battle-panel .game-line:has(#game-check[hidden]),#battle-panel .game-line:has(#drop-list[hidden]),#battle-panel #actor-health:empty{display:none}
+#battle-panel select{flex:1;min-width:0;padding:5px;font-size:13px}
+#battle-panel button{font-size:13px;padding:5px 8px}
+#battle-panel .party-bar{font-size:12px;line-height:17px}
+#battle-hud{text-align:left}
+#battle-attack,#grant-gold:enabled{background:linear-gradient(#bc643b,#893617)}
+#battle-panel #game-auto[aria-pressed=true]{background:#276756;border-color:#78d2aa}
+#battle-panel small,#battle-status{color:#c6ddec}
+#game-gold,#game-capacity,#game-points{color:#ffe199}
+#actor-health{color:#ffa698}
+#target-health{font-size:13px;color:#ffeac8}
+#combat-log{height:60px;overflow:auto;color:#a1e5c9;border-block:1px solid #406079;padding:3px 0;font-size:12px;line-height:18px}
+#combat-log>div:first-child{color:#fff7dc}
+#game-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#game-stats button:disabled{opacity:.82;background:#193551;border-color:#355370}
+#game-bag{margin:0;padding:0;list-style:none;font-size:13px}
+#game-bag:empty::before{content:'还没有物品';color:#bacbde}
+#game-bag li{padding:4px 8px;background:#0d2136;border-bottom:1px solid #2c455a}
+@media(max-width:1000px){
+ .place:has(#battle-panel:not([hidden])){grid-template-columns:minmax(0,1fr)}
+ #battle-panel{max-height:none;scrollbar-gutter:auto}
+}

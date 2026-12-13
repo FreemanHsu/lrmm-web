@@ -89,12 +89,12 @@ func (s *Store) List(ctx context.Context, account string) ([]Character, error) {
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (Character, error) { return readCharacter(row) })
 }
 
-const receiptSQL = `SELECT request_id,digest,kind,version,selection_id,COALESCE(character_id::text,''),slot
+const receiptSQL = `SELECT request_id,digest,kind,version,selection_id,COALESCE(character_id::text,''),slot,result
  FROM receipts WHERE account=$1`
 
 func readOperation(row pgx.Row) (Operation, error) {
 	var op Operation
-	err := row.Scan(&op.RequestID, &op.Digest, &op.Kind, &op.Version, &op.SelectionID, &op.CharacterID, &op.Slot)
+	err := row.Scan(&op.RequestID, &op.Digest, &op.Kind, &op.Version, &op.SelectionID, &op.CharacterID, &op.Slot, &op.Result)
 	return op, err
 }
 
@@ -129,12 +129,7 @@ func (s *Store) Recent(ctx context.Context, account string) ([]Operation, error)
 // stale writers if another login acquires a new epoch before the write starts.
 func (s *Store) write(ctx context.Context, account string, epoch int64, op *Operation, apply func(pgx.Tx, *Operation) error) error {
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
-		var valid bool
-		err := tx.QueryRow(ctx, `SELECT epoch=$2 AND expires_at IS NOT NULL FROM login_leases WHERE account=$1 FOR UPDATE`, account, epoch).Scan(&valid)
-		if errors.Is(err, pgx.ErrNoRows) || (err == nil && !valid) {
-			return rejection("SESSION_EXPIRED")
-		}
-		if err != nil {
+		if err := lockLease(ctx, tx, account, epoch); err != nil {
 			return err
 		}
 		if *op == (Operation{}) {
@@ -153,10 +148,26 @@ func (s *Store) write(ctx context.Context, account string, epoch int64, op *Oper
 		if err = apply(tx, nil); err != nil {
 			return err
 		}
-		_, err = tx.Exec(ctx, `INSERT INTO receipts(account,epoch,request_id,digest,kind,version,selection_id,character_id,slot)
-  VALUES ($1,$2,$3,$4,$5,$6,$7,NULLIF($8,'')::bigint,$9)`, account, epoch, op.RequestID, op.Digest, op.Kind, op.Version, op.SelectionID, op.CharacterID, op.Slot)
-		return err
+		return insertReceipt(ctx, tx, account, epoch, *op)
 	})
+}
+
+func lockLease(ctx context.Context, tx pgx.Tx, account string, epoch int64) error {
+	var valid bool
+	err := tx.QueryRow(ctx, `SELECT epoch=$2 AND expires_at IS NOT NULL FROM login_leases WHERE account=$1 FOR UPDATE`, account, epoch).Scan(&valid)
+	if errors.Is(err, pgx.ErrNoRows) || (err == nil && !valid) {
+		return rejection("SESSION_EXPIRED")
+	}
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func insertReceipt(ctx context.Context, tx pgx.Tx, account string, epoch int64, op Operation) error {
+	_, err := tx.Exec(ctx, `INSERT INTO receipts(account,epoch,request_id,digest,kind,version,selection_id,character_id,slot,result)
+  VALUES ($1,$2,$3,$4,$5,$6,$7,NULLIF($8,'')::bigint,$9,$10)`, account, epoch, op.RequestID, op.Digest, op.Kind, op.Version, op.SelectionID, op.CharacterID, op.Slot, op.Result)
+	return err
 }
 
 func (s *Store) Release(ctx context.Context, account string, epoch int64, op Operation) error {
@@ -268,6 +279,9 @@ func create(ctx context.Context, tx pgx.Tx, account string, slot int, name, temp
 	stats := preset.Stats
 	if _, err = tx.Exec(ctx, `INSERT INTO progress(character_id,str,dex,aim,luck,hp,mp) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
 		id, stats.Str, stats.Dex, stats.Aim, stats.Luck, stats.HP, stats.MP); err != nil {
+		return Character{}, err
+	}
+	if _, err = tx.Exec(ctx, `INSERT INTO character_assets(character_id) VALUES ($1)`, id); err != nil {
 		return Character{}, err
 	}
 	if _, err = tx.Exec(ctx, `INSERT INTO positions(character_id) VALUES ($1)`, id); err != nil {

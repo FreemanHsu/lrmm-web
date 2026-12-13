@@ -33,6 +33,7 @@ web/*
 !web/remake-connection.js
 !web/remake.js
 !web/remake-world.js
+!web/remake-game.js
 !web/world-scene.js
 !web/remake.css
 !web/navigation.js

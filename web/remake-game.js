@@ -1,0 +1,258 @@
+/* The shared battle controls and party cards consume the remake projection.
+   An enemy selection is never an attack order or evidence of a hit. */
+(function(root){
+'use strict';
+const el=id=>document.getElementById(id);
+const make=(tag,id='',textContent='')=>Object.assign(document.createElement(tag),{id,textContent});
+const set=(node,text)=>{if(node.textContent!==text)node.textContent=text};
+const put=(node,key,value)=>{if(node.dataset[key]!==String(value))node.dataset[key]=value};
+const distance=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]));
+const project=cell=>root.WorldNavigation.gridToWorld(...cell);
+const direction=(a,b)=>(Math.round(Math.atan2(b.x-a.x,b.y-a.y)/(Math.PI/4))+8)%8;
+const attributes={str:'力量',dex:'敏捷',aim:'准确',luck:'幸运'};
+const activity={patrol:'巡逻',alert:'警戒',chase:'追击',attack:'攻击',return:'返回',dead:'倒地'};
+const live=m=>m.hp>0&&m.state!=='dead';
+function nearest(player,rows){
+ return rows.reduce((a,b)=>!a||distance(player.cell,b.cell)<distance(player.cell,a.cell)?b:a,null);
+}
+function dropText(d,now){
+ const seconds=t=>Math.max(0,Math.ceil((t-now)/1000));
+ const owner=d.mine?'本人':d.protected>now?'保护 '+seconds(d.protected)+' 秒':'公开';
+ return d.name+' ×'+d.qty+' · '+owner+' · '+seconds(d.expires)+' 秒后消失';
+}
+function patchList(node,rows,render){
+ const old=new Map([...node.children].map(n=>[n.dataset.id,n]));
+ for(const row of rows){
+  let item=old.get(row.id);
+  if(item)old.delete(row.id);
+  else{
+   item=make(node.tagName==='SELECT'?'option':'li');
+   item.dataset.id=row.id;
+   if(node.tagName==='SELECT')item.value=row.id;
+   node.append(item);
+  }
+  put(item,'kind',row.kind);
+  if(row.cell)put(item,'cell',row.cell);
+  render(item,row);
+ }
+ for(const item of old.values())item.remove();
+}
+function line(...children){
+ const row=make('div');row.className='game-line';row.append(...children);return row;
+}
+function button(id,text,action){
+ const b=el(id)||make('button',id);
+ b.textContent=text;b.onclick=action;return b;
+}
+function hitAt(hits,p){
+ return hits.findLast(h=>p.x>=h.x&&p.y>=h.y&&p.x<h.x+h.w&&p.y<h.y+h.h);
+}
+function health(ctx,x,y,hp,max,color){
+ ctx.fillStyle='#15222d';ctx.fillRect(x-28,y-1,56,7);
+ ctx.fillStyle=color;ctx.fillRect(x-27,y,Math.round(54*hp/max),5);
+}
+class RemakeGame {
+ constructor(world){
+  this.world=world;this.net=world.transport;
+  this.images=new Map();this.enemies=new Map();this.hits=[];
+  const panel=this.panel=el('battle-panel'),team=el('battle-hud');
+  this.card=root.BattleHUD.createCard(team);
+  this.card.xp.id='game-xp';
+  this.monsters=el('monster-list');this.drops=el('drop-list');
+  this.monsters.setAttribute('aria-label','附近怪物');
+  this.drops.setAttribute('aria-label','地面物品');
+  this.monsters.onchange=this.drops.onchange=()=>this.paint();
+  const action=(a,fields)=>this.net.game(a,fields);
+  const choose=button('battle-nearest','选最近',()=>{
+   const row=nearest(this.w.player,(this.w.monsters||[]).filter(live));
+   if(row){this.monsters.value=row.id;this.paint()}
+  });
+  choose.removeAttribute('title');
+  const attack=button('battle-attack','普通攻击',()=>action('attack',{target:this.monsters.value}));
+  const stop=button('battle-stop','停止攻击',()=>action('stop'));
+  const rest=button('game-rest','休息',()=>action('rest'));
+  const approach=button('battle-approach','靠近',()=>this.approach(this.enemy()));
+  const pick=button('drop-pickup','拾取',()=>action('pickup',{target:this.drops.value}));
+  const reach=button('drop-approach','靠近物品',()=>this.approach(this.drop()));
+  const auto=button('game-auto','自动拾取',()=>action('auto'));
+  auto.title='仅拾取本人所属、符合拾取条件的掉落';
+  const gold=button('grant-gold','领取 1000 GP',()=>action('grant',{target:'gold'}));
+  const check=button('game-check','再查回执',()=>this.net.checkGame());
+  const retry=button('game-retry','按原操作号重提',()=>{
+   if(this.net.gameOp?.absent&&confirm('原请求可能尚在处理。确认按原操作号提交完全相同的请求？'))this.net.retryGame();
+  });
+  const stats=make('div','game-stats');
+  for(const key of Object.keys(attributes)){
+   stats.append(button('stat-'+key,'',()=>action('stat',{target:key,amount:1})));
+  }
+  const bag=make('ul','game-bag');
+  panel.replaceChildren(team,el('actor-health'),line(attack,stop,rest),line(this.monsters,choose),
+   el('target-health'),line(approach,make('small','','直线无遮挡 · 射程 5 格')),
+   el('battle-status'),line(check,retry),el('combat-log'),
+   line(this.drops),line(reach,pick,auto),line(make('b','game-gold'),gold),
+   make('strong','game-points'),stats,make('strong','game-capacity'),bag);
+  this.controls={attack,stop,rest,approach,choose,pick,reach,auto,gold,check,retry};
+  panel.hidden=true;world.place.append(panel);
+ }
+ clear(){
+  this.w=null;this.panel.hidden=true;this.hits=[];this.enemies.clear();
+  this.monsters.replaceChildren();this.drops.replaceChildren();el('game-bag').replaceChildren();
+  for(const id of ['battle-status','combat-log','game-gold','game-capacity','game-points','target-health','actor-health'])set(el(id),'');
+  for(const key of Object.keys(attributes))set(el('stat-'+key),'');
+  for(const n of ['name','state','hp','mp','xp'])set(this.card[n],'');
+  for(const n of ['hp','mp','xp'])this.card[n].style.removeProperty('--fill');
+  this.card.card.classList.remove('danger');
+  el('target-health').style.removeProperty('--target-hp');
+  for(const n of ['auto','rest','gold'])set(this.controls[n],'');
+  this.controls.auto.removeAttribute('aria-pressed');
+  delete this.panel.dataset.target;delete this.panel.dataset.version;
+ }
+ enemy(){return this.w.monsters?.find(m=>m.id===this.monsters.value&&live(m))}
+ drop(){return this.w.drops?.find(d=>d.id===this.drops.value)}
+ approach(row){
+  if(row){
+   const [x,y]=row.cell;
+   this.world.move('move',{x,y});
+  }
+ }
+ hit(p){return hitAt(this.hits,p)}
+ click(hit,selectOnly){
+  const isDrop=hit.action==='pickup',list=isDrop?this.drops:this.monsters;
+  if(![...list.options].some(o=>o.value===hit.id))return;
+  list.value=hit.id;this.paint();
+  const row=isDrop?this.drop():this.enemy();
+  if(selectOnly||!row)return;
+  if(distance(this.w.player.cell,row.cell)>5)this.approach(row);
+  else (isDrop?this.controls.pick:this.controls.attack).click();
+ }
+ sync(w,now){
+  if(!w.game)return;
+  const before=this.w;
+  this.w=w;this.panel.hidden=false;this.clockOffset=(w.clock?.server_tick??Date.now())-Date.now();
+  const enemies=(w.monsters||[]).filter(live),drops=w.drops||[];
+  const seen=new Set();
+  for(const m of enemies){
+   seen.add(m.id);
+   const pack=root.GAMEPLAY_ASSETS[m.kind];
+   if(pack&&!this.images.has(m.kind)){
+    const image=new Image();image.src=pack.atlas;this.images.set(m.kind,image);
+   }
+   const a=this.enemies.get(m.id),to=project(m.cell);
+   if(!a)this.enemies.set(m.id,{pos:to,to,from:to,at:now-200,direction:0,row:m});
+   else{
+    if(a.to.x!==to.x||a.to.y!==to.y){
+     a.from=a.pos;a.to=to;a.at=now;a.direction=direction(a.from,to);
+    }
+    a.row=m;
+   }
+  }
+  for(const id of this.enemies.keys())if(!seen.has(id))this.enemies.delete(id);
+  const old=this.monsters.value;
+  patchList(this.monsters,enemies,(o,m)=>{
+   put(o,'hp',m.hp);put(o,'state',m.state);
+   set(o,'Lv.'+m.level+' '+m.name+' · '+distance(w.player.cell,m.cell)+' 格 ('+m.cell+')');
+  });
+  if(!seen.has(old)&&enemies.length)this.monsters.value=seen.has(w.game.target)?w.game.target:nearest(w.player,enemies).id;
+  patchList(this.drops,drops,(o,d)=>{
+   put(o,'locked',d.locked);put(o,'qty',d.qty);put(o,'mine',d.mine);put(o,'protected',d.protected);put(o,'expires',d.expires);
+  });
+  this.updateDrops();
+  if(!before||before.game.version!==w.game.version){
+   patchList(el('game-bag'),w.game.bag||[],(item,b)=>{
+    put(item,'qty',b.qty);put(item,'slot',b.slot);
+    set(item,'格 '+(b.slot+1)+'　'+b.name+' ×'+b.qty);
+   });
+  }
+  if(w.game.message&&(w.game.message!==before?.game.message||w.game.version!==before?.game.version)){
+   const log=el('combat-log');
+   log.prepend(make('div','',w.game.message));
+   while(log.childElementCount>16)log.lastChild.remove();
+  }
+  this.paint();
+ }
+ updateDrops(){
+  const now=Date.now()+this.clockOffset;this.nextDropUpdate=Date.now()+1000;
+  for(const o of this.drops.options){
+   const d=this.w.drops.find(d=>d.id===o.value);
+   set(o,dropText(d,now)+' · '+distance(this.w.player.cell,d.cell)+' 格 ('+d.cell+')');
+  }
+ }
+ paint(){
+  if(!this.w)return;
+  const {game:g,player:p,motion}=this.w,op=this.net.gameOp;
+  const m=this.enemy(),target=this.enemies.get(g.target)?.row,c=this.controls,busy=!!op?.id;
+  put(this.panel,'version',g.version);put(this.panel,'target',g.target||'');
+  root.BattleHUD.paintCard(this.card,{name:p.name,level:p.level,hp:p.stats.hp,maxHP:g.max_hp,mp:p.stats.mp,maxMP:g.max_mp,
+   state:g.rest?'休息中':target?'攻击 '+target.name:motion.moving?'移动中':'待命',slot:0,chosen:false});
+  root.BattleHUD.meter(this.card.xp,'累计经验',p.experience,g.next_xp);
+  set(el('actor-health'),p.stats.hp*3<=g.max_hp?'生命偏低，建议脱战后休息。':'');
+  const focus=el('target-health');
+  set(focus,m?m.name+' · '+activity[m.state]+' · HP '+m.hp+' / '+m.max_hp:
+   p.map==='057'?'前往 003，寻找黑球球。':'附近没有可攻击的目标。');
+  const width=(m?100*m.hp/m.max_hp:0)+'%';
+  if(focus.style.getPropertyValue('--target-hp')!==width)focus.style.setProperty('--target-hp',width);
+  set(el('battle-status'),op?.note||'点击怪物或掉落，超出范围时先靠近。');
+  c.check.hidden=!busy||op.waiting;c.retry.hidden=!op?.absent;
+  c.choose.disabled=c.approach.disabled=!m;
+  c.attack.disabled=busy||!m;c.stop.disabled=busy||!g.target;
+  c.rest.disabled=c.auto.disabled=busy;
+  set(c.rest,g.rest?'起身':'休息');set(c.auto,g.auto?'自动拾取 · 开':'自动拾取 · 关');
+  if(c.auto.getAttribute('aria-pressed')!==String(g.auto))c.auto.setAttribute('aria-pressed',String(g.auto));
+  this.drops.hidden=!this.drops.length;c.reach.disabled=!this.drop();c.pick.disabled=busy||!this.drop();
+  c.gold.disabled=busy||!!g.grants?.gold;
+  set(c.gold,g.grants?.gold?'新手金币已领':'领取 1000 GP');
+  set(el('game-gold'),p.gold+' GP');
+  set(el('game-points'),'属性 · 可用 '+g.points+' 点');
+  for(const [key,name] of Object.entries(attributes)){
+   const b=el('stat-'+key);
+   set(b,name+' '+p.stats[key]+' ＋');b.disabled=busy||!g.points;
+  }
+  set(el('game-capacity'),'背包　'+(g.bag?.length||0)+' / 80');
+ }
+ queue(frame,now,label){
+  if(!this.w)return;
+  this.hits=[];
+  if(this.w.drops?.length&&Date.now()>=this.nextDropUpdate)this.updateDrops();
+  const {ctx,camera}=this.world;
+  for(const d of this.w.drops||[]){
+   const pos=project(d.cell),x=pos.x-camera.x,y=pos.y-camera.y;
+   root.WorldScene.diamond(ctx,camera,{x:d.cell[0],y:d.cell[1]},'#efb93d66','#ffe39a');
+   label(ctx,'◆ '+d.name,x,y-5,d.mine?'#ffde7a':'#faf0cb');
+   this.hits.push({action:'pickup',id:d.id,x:x-32,y:y-24,w:64,h:40});
+  }
+  for(const a of this.enemies.values()){
+   const m=a.row,t=Math.min(1,(now-a.at)/170);
+   a.pos={x:a.from.x+(a.to.x-a.from.x)*t,y:a.from.y+(a.to.y-a.from.y)*t};
+   const x=Math.round(a.pos.x-camera.x),y=Math.round(a.pos.y-camera.y);
+   if(x<-100||y<-50||x>ctx.canvas.width+100||y>ctx.canvas.height+120)continue;
+   const selected=this.monsters.value===m.id,active=m.id===this.w.game.target;
+   if(selected||active)root.WorldScene.diamond(ctx,camera,{x:m.cell[0],y:m.cell[1]},active?'#f45e4477':'#ffe07a44','#ffde8e');
+   frame.queue.push({y:a.pos.y,draw:()=>{
+    const pack=root.GAMEPLAY_ASSETS[m.kind],image=this.images.get(m.kind);
+    const action=m.state==='attack'?2:t<1?1:0;
+    let top=y-44;
+    if(image?.naturalWidth){
+     const clip=pack.clips[action+':'+a.direction]||pack.clips['0:0'];
+     let time=now%clip.duration;
+     const step=clip.steps.find(f=>{time-=f.ms;return time<0})||clip.steps.at(-1);
+     const f=pack.textures[step.texture];
+     ctx.drawImage(image,f.sx,f.sy,f.w,f.h,x+f.dx,y+f.dy,f.w,f.h);
+     top=y+Math.min(-32,f.dy);
+    }
+    this.hits.push({action:'attack',id:m.id,x:x-22,y:top,w:44,h:y-top+6});
+    health(ctx,x,top-9,m.hp,m.max_hp,'#fc836c');
+    label(ctx,'Lv.'+m.level+' '+m.name,x,top-16,selected?'#ffe080':'#ffe6df');
+   }});
+  }
+ }
+ drawHero(actor,view){
+  const owner=actor===this.world.self,row=actor.row;
+  const target=this.enemies.get(owner?this.w?.game.target:row.target_id);
+  if(target&&!row.moving)actor.direction=direction(actor.pos,target.pos);
+  actor.avatar.draw(this.world.ctx,actor,view,row.moving?1:target?2:0);
+  if(!owner&&row.max_hp)health(this.world.ctx,actor.pos.x-view.x,actor.pos.y-view.y-88,row.hp,row.max_hp,'#69efbf');
+ }
+}
+if(typeof module==='object'&&module.exports)module.exports={RemakeGame,distance,nearest,dropText,hitAt,live};
+else root.RemakeGame=RemakeGame;
+})(globalThis);

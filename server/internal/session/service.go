@@ -12,12 +12,16 @@ import (
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
+	"lrmm/internal/combat"
 	"lrmm/internal/maps"
 	"lrmm/internal/store"
 	sim "lrmm/internal/world"
 )
 
 type Request struct {
+	AssetVersion *int64 `json:"asset_version,omitempty"`
+	Target       string `json:"target,omitempty"`
+	Amount       int    `json:"amount,omitempty"`
 	// omitempty preserves the canonical digest of S1 receipts.
 	InputSeq        int64  `json:"input_seq,omitempty"`
 	Action          string `json:"action,omitempty"`
@@ -75,6 +79,11 @@ func databaseError(err error) Result {
 var validID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,80}$`)
 
 type Service struct {
+	// Lock order: lease(s), then gameMu. Only step acquires multiple leases.
+	gameMu    sync.Mutex
+	arena     *combat.Arena
+	drops     map[string]store.Drop
+	emergency chan struct{}
 	atlas     *maps.Atlas
 	stop      chan struct{}
 	stopped   chan struct{}
@@ -90,13 +99,18 @@ type Service struct {
 }
 
 type lease struct {
-	mu             sync.Mutex
-	service        *Service
-	account, token string
-	expires        time.Time
-	timer          *time.Timer
-	streams        map[chan Event]struct{}
-	state          Snapshot
+	assets          store.Assets
+	target, message string
+	resting         bool
+	monsters        []combat.Monster
+	ground          []visibleDrop
+	mu              sync.Mutex
+	service         *Service
+	account, token  string
+	expires         time.Time
+	timer           *time.Timer
+	streams         map[chan Event]struct{}
+	state           Snapshot
 	// Resolve uncertain transactions under the same lease before serving reads
 	// or accepting further writes.
 	uncertain     string
@@ -128,7 +142,7 @@ func New(db *store.Store, worldPath string, now func() time.Time, ttl time.Durat
 	if err != nil {
 		panic(err)
 	}
-	return &Service{atlas: atlas, db: db, worldPath: worldPath, now: now, ttl: ttl, dummy: dummy, leases: make(map[string]*lease)}
+	return &Service{arena: combat.New(atlas), drops: map[string]store.Drop{}, emergency: make(chan struct{}), atlas: atlas, db: db, worldPath: worldPath, now: now, ttl: ttl, dummy: dummy, leases: make(map[string]*lease)}
 }
 
 func (s *Service) Login(ctx context.Context, r Request) (string, Result) {

@@ -21,6 +21,8 @@ func response(op store.Operation, replayed bool) Result {
 	var body map[string]any
 	status := 200
 	switch op.Kind {
+	case "game":
+		body = map[string]any{"request_id": op.RequestID, "version": op.Version, "result": op.Result}
 	case "create":
 		status = 201
 		body = map[string]any{"id": op.CharacterID, "slot": op.Slot, "selection_id": op.SelectionID, "version": op.Version}
@@ -52,6 +54,9 @@ func (s *Service) Action(ctx context.Context, token, path string, r Request) Res
 	defer l.mu.Unlock()
 	if r.Account != "" || r.Password != "" {
 		return failure(422, "INVALID_REQUEST")
+	}
+	if path == "/api/game" {
+		return l.game(ctx, r)
 	}
 	var kind string
 	switch path {

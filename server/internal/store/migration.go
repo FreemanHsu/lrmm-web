@@ -16,14 +16,22 @@ var initialSchema string
 //go:embed 002.sql
 var positionsSchema string
 
-const Schema = 2
+//go:embed 003.sql
+var assetsSchema string
+
+const Schema = 3
 
 func Migrate(ctx context.Context, pool *pgxpool.Pool) error {
 	return pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
 		if err := migrate(ctx, tx, initialSchema); err != nil {
 			return err
 		}
-		return upgrade(ctx, tx, []string{positionsSchema})
+		if err := upgrade(ctx, tx, []string{positionsSchema, assetsSchema}); err != nil {
+			return err
+		}
+		_, err := tx.Exec(ctx, `SELECT r.result,a.state,g.reward,l.delta,k.kill_id,d.protected_until,p.picked_by
+ FROM receipts r,character_assets a,reward_grants g,gp_ledger l,kill_rewards k,ground_drops d,pickups p LIMIT 0`)
+		return err
 	})
 }
 

@@ -3,6 +3,9 @@
 'use strict';
 const pendingKey='lrmm.remake.pending.v1';
 const errors={
+ TOO_FAR:'距离太远，请靠近至 5 格内。', DROP_GONE:'物品已被拾取或消失。', PROTECTED:'物品仍在归属保护期。',
+ NO_POINTS:'没有可用属性点。', ALREADY_CLAIMED:'这份奖励已领取。', STALE_ASSETS:'资产已变更，请核对最新数值。',
+ INVALID_ACTION:'无法执行此操作。',
  BLOCKED:'目标格受阻，请重新选点。', NO_ROUTE:'没有可通行的路线。', STALE_ENTRY:'已切换地图，请重新选点。',
  STALE_INPUT:'已被更新的移动指令替代。', INVALID_TARGET:'目标超出地图范围。',
  AUTH_FAILED:'账号或密码错误。', ALREADY_ACTIVE:'该账号已在线，请先退出原会话。',
@@ -30,6 +33,17 @@ function validWorld(w){
   w.entities&&Object.entries(w.entities).every(([id,p])=>id!==w.player.id&&p.id===id&&validMotion(p,p.cell))&&
   (w.exits??[]).every(g=>cell(g.exit)&&w.maps.some(r=>r.map===g.to));
 }
+const natural=n=>Number.isSafeInteger(n)&&n>=0;
+const decimal=n=>typeof n==='string'&&/^(0|[1-9]\d*)$/.test(n);
+function validGame({game:g,player:p,monsters,drops}){
+ const list=(items,valid)=>Array.isArray(items)&&new Set(items.map(i=>i.id)).size===items.length&&
+  items.every(i=>typeof i.id==='string'&&i.id&&natural(i.kind)&&valid(i));
+ return g&&natural(g.version)&&natural(g.points)&&decimal(p.gold)&&decimal(p.experience)&&
+  natural(p.stats?.hp)&&natural(p.stats.mp)&&natural(g.max_hp)&&natural(g.max_mp)&&
+  list(g.bag??[],i=>natural(i.slot)&&natural(i.qty)&&i.qty>0)&&
+  list(monsters??[],i=>cell(i.cell)&&natural(i.hp)&&natural(i.max_hp))&&
+  list(drops??[],i=>cell(i.cell)&&natural(i.qty)&&i.qty>0);
+}
 function checkState(s){
  if(!s||!['selecting','entering','online'].includes(s.phase)||
     ![s.epoch,s.version,s.selection_id,s.last_event_id,s.entry_generation].every(n=>Number.isSafeInteger(n)&&n>=0)||
@@ -37,7 +51,7 @@ function checkState(s){
  if(s.ready){
   const p=s.world?.player;
   const w=s.world;
-  if(!p||w.map!==p.map||!/^\d{3}$/.test(p.map)||!cell(p.cell)||!s.entry_generation||
+  if(!p||w.map!==p.map||!/^\d{3}$/.test(p.map)||!cell(p.cell)||!s.entry_generation||s.features.includes('game')&&!validGame(w)||
      (s.features.includes('move')?
        !validWorld(w):
        p.map!=='057'||p.cell.join(',')!=='91,110')||
@@ -54,6 +68,7 @@ function advance(s,message){
     e.state?.version!==e.version||e.state.epoch!==e.epoch||e.state.last_event_id!==e.id||
     e.entry_generation!==e.state.entry_generation||e.entry_generation<s.entry_generation||e.entry_generation>s.entry_generation+1||
     (e.type!=='snapshot'&&e.entry_generation!==s.entry_generation))throw Error('gap');
+ if(s.ready&&e.state.ready&&s.world.game&&!(e.state.world?.game?.version>=s.world.game.version))throw Error('assets');
  if(s.ready&&e.state.ready&&s.entry_generation===e.entry_generation&&
     (e.state.world?.map!==s.world.map||e.state.world.player?.id!==s.world.player.id||
      e.state.world.motion?.input_seq<s.world.motion?.input_seq))throw Error('entry');
@@ -68,6 +83,7 @@ class RemakeConnection {
   this.connected=false;
   this.pending=null;
   this.inputSeq=0;
+  this.gameOp=null;
   try{this.pending=sessionStorage.getItem(pendingKey)}catch{}
  }
  remember(id){
@@ -84,6 +100,7 @@ class RemakeConnection {
  }
  stop(){
   this.generation++;
+  this.gameOp=null;
   this.stream?.close();
   this.stream=null;
   clearTimeout(this.timer);
@@ -161,10 +178,80 @@ class RemakeConnection {
    note=found?'已核对操作回执。':'未找到操作回执，请先核对当前角色列表。';
    this.remember(null);
   }
+  const entered=next.ready&&next.features.includes('game')&&!this.gameOp;
+  if(entered){
+   const key='lrmm.remake.game.v1.'+next.world.player.id;
+   this.gameOp={key,id:null,waiting:false,note:''};
+   try{
+    const body=JSON.parse(sessionStorage.getItem(key));
+    if(body&&typeof body.request_id==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(body.request_id)){
+     this.gameOp.id=body.request_id;
+     this.gameOp.body=body;
+    }
+   }catch{}
+  }
   this.view.show(next,errors[next.code]||note);
+  if(entered&&this.gameOp.id)this.checkGame();
   this.view.lock(this.busy||next.phase==='entering',next.phase==='entering'?'正在进入地图…':'');
   clearTimeout(this.timer);
   if(next.phase==='entering')this.timer=setTimeout(()=>this.sync(),5000);
+ }
+ // sessionStorage is scoped to this origin and tab. Keep only a credential-free
+ // action for this character. On reload always query before offering a retry.
+ async game(action,fields={}){
+  const op=this.gameOp,s=this.state;
+  if(!op||op.id||this.busy||!this.connected||!s?.ready)return;
+  const {epoch,version,entry_generation}=s,request_id=crypto.randomUUID();
+  const body={...fields,epoch,version,entry_generation,asset_version:s.world.game.version,request_id,action};
+  try{sessionStorage.setItem(op.key,JSON.stringify(body))}
+  catch{this.gameNote('无法保存操作号，请允许本标签页使用会话存储。');return}
+  op.id=request_id;op.body=body;
+  return this.checkGame(true);
+ }
+ retryGame(){
+  const op=this.gameOp;
+  if(op?.absent&&op.body?.epoch===this.state?.epoch)return this.checkGame(true);
+ }
+ gameNote(note){
+  this.gameOp.note=note;
+  this.view.gameChanged?.();
+ }
+ finishGame(note){
+  const op=this.gameOp;
+  try{sessionStorage.removeItem(op.key)}catch{}
+  op.waiting=false;op.id=null;op.absent=false;op.body=null;
+  this.gameNote(note);
+ }
+ async checkGame(submit=false){
+  const op=this.gameOp;
+  if(!op?.id||op.waiting||!this.connected)return;
+  const body=submit?op.body:null;
+  op.waiting=true;op.absent=false;
+  this.gameNote(body?'正在等待确认…':'正在核对操作回执…');
+  try{
+   const r=body?await this.request('game',body):await this.request('operations/'+encodeURIComponent(op.id));
+   if(this.gameOp!==op)return;
+   if(r.request_id!==op.id||!natural(r.version)||typeof r.result!=='string')throw Error('receipt');
+   this.finishGame((body?'':'已核对 · ')+r.result);
+  }catch(error){
+   if(this.gameOp!==op)return;
+   op.waiting=false;
+   if(error.status===401)return this.offline(error.message);
+   if(body){
+    if(error.status>=400&&error.status<500){
+     const message=error.code==='FULL'?'背包已满。':error.code==='INVALID_TARGET'?'目标已失效，请重选。':error.message;
+     this.finishGame(message);
+     return;
+    }
+    return this.checkGame();
+   }
+   op.absent=error.status===404;
+   if(op.absent&&op.body.epoch!==this.state.epoch){
+    this.finishGame('原会话已失效，未找到回执，请核对资产。');
+    return;
+   }
+   this.gameNote(op.absent?'暂无回执，原请求仍可能生效。请核对资产，勿重复操作。':'未能核对回执，请稍后再查。');
+  }
  }
  // Movement is supersedable. Never lock the UI or replay it as a durable operation.
  async move(action,fields={}){

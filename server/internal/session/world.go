@@ -4,10 +4,12 @@ import (
 	"context"
 	"errors"
 	"log"
+	"log/slog"
 	"reflect"
 	"slices"
 	"time"
 
+	"lrmm/internal/combat"
 	"lrmm/internal/maps"
 	"lrmm/internal/store"
 	sim "lrmm/internal/world"
@@ -27,12 +29,15 @@ func position(c store.Character) maps.Position {
 
 // Whitelist projection for a different account. Never embed a Character here.
 type publicActor struct {
-	ID    string    `json:"id"`
-	Name  string    `json:"name"`
-	Type  int       `json:"type"`
-	Head  int       `json:"head"`
-	Level int       `json:"level"`
-	Cell  maps.Cell `json:"cell"`
+	HP       int       `json:"hp"`
+	MaxHP    int       `json:"max_hp"`
+	TargetID string    `json:"target_id"`
+	ID       string    `json:"id"`
+	Name     string    `json:"name"`
+	Type     int       `json:"type"`
+	Head     int       `json:"head"`
+	Level    int       `json:"level"`
+	Cell     maps.Cell `json:"cell"`
 
 	Moving    bool        `json:"moving"`
 	Direction int         `json:"direction"`
@@ -41,7 +46,7 @@ type publicActor struct {
 
 func (l *lease) public() publicActor {
 	c, m := l.actor, l.motion
-	return publicActor{c.ID, c.Name, c.Type, c.Head, c.Level, c.Cell, m.Moving, m.Direction, m.Preview(4)}
+	return publicActor{c.Stats.HP, combat.MaxHP(c), l.target, c.ID, c.Name, c.Type, c.Head, c.Level, c.Cell, m.Moving, m.Direction, m.Preview(4)}
 }
 
 func (l *lease) project(kind, req string) {
@@ -53,6 +58,7 @@ func (l *lease) project(kind, req string) {
 		}
 	}
 	l.state.World = map[string]any{
+		"game": l.gameView(), "monsters": l.monsters, "drops": l.ground,
 		"map": c.Map, "player": c, "clock": map[string]int64{"server_tick": l.service.now().UnixMilli()},
 		"entities": l.peers, "pets": map[string]any{}, "maps": zones, "exits": l.service.atlas.Gates(c.Map),
 		"motion": map[string]any{"input_seq": l.inputSeq, "direction": m.Direction, "moving": m.Moving,
@@ -116,6 +122,10 @@ func (s *Service) move(token string, r Request) Result {
 	if err != nil {
 		return failure(422, "NO_ROUTE")
 	}
+	if l.motion.Moving {
+		l.resting = false
+		l.target = ""
+	}
 	return Result{200, map[string]any{"input_seq": l.inputSeq}}
 }
 
@@ -138,7 +148,11 @@ func (s *Service) StartWorld() {
 			case <-s.stop:
 				return
 			case <-ticker.C:
+				began := time.Now()
 				s.step()
+				if elapsed := time.Since(began); elapsed > time.Second/sim.TickRate {
+					slog.Warn("world step overrun", "ms", elapsed.Milliseconds())
+				}
 			}
 		}
 	}()
@@ -170,6 +184,11 @@ func (s *Service) step() {
 			continue
 		}
 		if l.detached(now) {
+			if l.target != "" || l.resting {
+				l.resting = false
+				l.target = ""
+				l.dirty = true
+			}
 			if l.pending != nil {
 				l.finish(false)
 			}
@@ -187,6 +206,7 @@ func (s *Service) step() {
 		l.advance(now)
 		active = append(active, l)
 	}
+	s.battle(active, now.UnixMilli())
 	for _, l := range active {
 		peers := make(map[string]publicActor)
 		for _, other := range active {
@@ -287,6 +307,10 @@ func (l *lease) finish(wait bool) bool {
 	}
 	if p.motion.Pos.Map != l.actor.Map {
 		l.state.EntryGeneration++
+		l.target = ""
+		l.resting = false
+		l.monsters = nil
+		l.ground = nil
 		l.acceptMotion(p.motion)
 	}
 	l.savedAt = l.service.now()

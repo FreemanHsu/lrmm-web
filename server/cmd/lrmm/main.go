@@ -118,6 +118,9 @@ func serve(ctx context.Context, cfg config.Config, pool *pgxpool.Pool, db *store
 		return err
 	}
 	service := session.New(db, filepath.Join(cfg.Root, "server", "world", "057.json"), time.Now, 2*time.Minute)
+	if err = service.Restore(ctx); err != nil {
+		return err
+	}
 	service.StartWorld()
 	api := httpapi.New(cfg.Addr, service, assets, pool.Ping)
 	server := &http.Server{
@@ -135,6 +138,9 @@ func serve(ctx context.Context, cfg config.Config, pool *pgxpool.Pool, db *store
 loop:
 	for {
 		select {
+		case <-service.Emergency():
+			err = errors.New("uncertain game commit; restart to recover")
+			break loop
 		case <-ctx.Done():
 			break loop
 		case err = <-done:

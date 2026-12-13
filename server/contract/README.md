@@ -46,3 +46,11 @@ S1 的样例固定作为历史兼容输入。现版健康检查和 config 的 sc
 在线 features 包含 move、navigate、logout。POST /api/move 的移动示例为 `{"epoch":1,"version":4,"entry_generation":1,"input_seq":1,"action":"move","x":97,"y":110}`。navigate 将 x、y 换成 destination 三位字符串，stop 不带目标。200 只确认输入序号。相同租约按输入序号严格递增，迟到输入 409 STALE_INPUT，旧图 409 STALE_ENTRY，目的地不可走 422 BLOCKED，无路 422 NO_ROUTE。只接受已见过的正版本号，在线 SSE 推进不会让当前地图的连续点击失效。退出在当前入图代次内允许较早版本，返回实际保存版本。断流后查询快照，无自动重发。
 
 每 50 ms 推进一次，变化时发布 world 事件。保留完整 state 和连续水位，静止无变化不发。world.motion 含 input_seq、target、moving、direction、destination 和 preview，后者最多四个相邻格。world.maps 为目的地列表，exits 为本图已开放出口，浏览器按需获取 /maps/三位图号/movement.bin，65536 字节按 x×256+y 排列，0 可走、7 阻挡。world.entities 仅含同图视野内其他玩家的公开身份、外观、等级、当前位置和短动作预览。离开视野从下一版删除。断流留五秒重订窗口，超时停止并移出视野。两分钟租约规则不变。
+
+## S3 扩展 · Schema 3
+
+地图内容仍为 2，战斗规则 [combat-v1](../internal/combat/README.md)。在线新增 game 能力。POST /api/game 使用 `{"request_id":"claim-1","epoch":1,"version":4,"entry_generation":1,"asset_version":0,"action":"grant","target":"gold"}`。grant 领取金币，attack 选怪物实例，stop 停攻，rest 切换休息，pickup 拾取地面实例，auto 切换自动拾取，stat 用 target 指定 str、dex、aim、luck 之一且 amount 为 1。所有提交都先查同账号回执，核对请求摘要，随后检查租约、来源图及资产版本。移动时钟造成的 SSE 版本推进不阻塞资产请求。拒绝实例失效、保护中、超距及背包不足，对应 INVALID_TARGET、PROTECTED、TOO_FAR、FULL。STALE_ASSETS 时先看最新快照。
+
+成功 200 回应 request_id、version（新资产版本）、result（中文摘要）。GET /api/operations/原号 仅能取回本账号 game 回执，重放有 replayed。传输异常只查原号，404 无法断言未提交。同代次要恢复同一操作只能用原号原体。新 epoch 核实原号无回执后旧租约已失效。提交结果未知时服务器通过锁定租约并查回执判定，存储持续不可用时终止该服务实例，需重启后查原号。变更批次先提交再发布，自动步进也记录独立编号。最近 32 条供快照查看，单号查询不受此限。
+
+world.game 仅发给自己，含 version、points、grants、auto、bag、target、rest、message、max_hp、max_mp、next_xp。公开实体只加 hp、max_hp、target_id。world.monsters 按视野投影怪物实例与动作，world.drops 仅列附近掉落实例、数量、坐标、保护及截止毫秒时间，mine 和 locked 逐收件人计算。保护 15 秒，120 秒过期。手动拾取须 5 步内可达，自动只拾本人。死亡回 057 安全点并更新入图代次。

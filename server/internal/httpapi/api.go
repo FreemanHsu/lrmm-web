@@ -71,6 +71,7 @@ func (a *API) rotateCSRF(w http.ResponseWriter) string {
 }
 
 var fields = map[string][]string{
+	"/api/game":                 {"epoch", "version", "entry_generation", "asset_version", "request_id", "action", "target", "amount"},
 	"/api/move":                 {"epoch", "version", "entry_generation", "input_seq", "action", "x", "y", "destination"},
 	"/api/login":                {"account", "password", "request_id"},
 	"/api/characters/templates": {"epoch", "selection_id"},
@@ -138,6 +139,15 @@ func (a *API) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	token := cookie(r, a.sid)
 	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
 	defer cancel()
+	if id, ok := strings.CutPrefix(path, "/api/operations/"); ok {
+		if r.Method != "GET" {
+			reject(w, 405, "METHOD")
+			return
+		}
+		result := a.service.Operation(ctx, token, id)
+		send(w, result.Status, result.Body)
+		return
+	}
 	switch path {
 	case "/healthz", "/api/config", "/api/state", "/api/events":
 		if r.Method != "GET" {

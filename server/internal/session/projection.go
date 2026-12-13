@@ -132,10 +132,21 @@ func (l *lease) enter(c store.Character, requestID string) {
 		l.publish("phase", requestID)
 		return
 	}
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	assets, err := l.service.db.Assets(ctx, c.ID)
+	if err != nil {
+		l.state.Phase = "selecting"
+		l.state.SelectionID++
+		l.state.Code = "STORAGE_UNAVAILABLE"
+		l.publish("phase", requestID)
+		return
+	}
+	l.assets = assets
 	l.state.Phase = "online"
 	l.state.Ready = true
 	l.state.EntryGeneration++
-	l.state.Features = []string{"logout", "move", "navigate"}
+	l.state.Features = []string{"logout", "move", "navigate", "game"}
 	l.actor = c
 	l.motion = sim.Motion{Pos: position(c)}
 	l.motion.Stop()
@@ -145,5 +156,8 @@ func (l *lease) enter(c store.Character, requestID string) {
 		l.detachedAt = l.savedAt
 	}
 	l.peers = map[string]publicActor{}
+	l.service.gameMu.Lock()
+	l.observe(l.service.now().UnixMilli())
+	l.service.gameMu.Unlock()
 	l.project("snapshot", requestID)
 }

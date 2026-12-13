@@ -102,6 +102,7 @@ root.startRemake=function(){
    progress.textContent=note||'';
    main.dataset.sync=busy?'waiting':'ready';
   },
+  gameChanged(){world.game.paint()},
   movementError(message){world.error(message)},
   show(state,note){
    const selecting=state?.phase==='selecting',online=!!state?.ready;

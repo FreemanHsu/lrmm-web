@@ -1,0 +1,247 @@
+package store
+
+import (
+	"context"
+	"errors"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/jackc/pgx/v5"
+)
+
+func (s *Store) Assets(ctx context.Context, id string) (Assets, error) {
+	var a Assets
+	err := s.pool.QueryRow(ctx, `SELECT state FROM character_assets WHERE character_id=$1::text::bigint`, id).Scan(&a)
+	return a, err
+}
+
+func (s *Store) Drops(ctx context.Context, now int64) ([]Drop, error) {
+	rows, err := s.pool.Query(ctx, `SELECT id,kind,qty,owner_id::text,zone,x,y,protected_until,expires
+ FROM ground_drops WHERE expires>$1 ORDER BY id`, now)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (Drop, error) {
+		var d Drop
+		err := row.Scan(&d.ID, &d.Kind, &d.Qty, &d.Owner, &d.Map, &d.Cell[0], &d.Cell[1], &d.Protected, &d.Expires)
+		return d, err
+	})
+}
+
+// CommitGame atomically applies one world step. Lock every participating
+// lease in the same order, and resolve replays before testing state versions.
+func (s *Store) CommitGame(ctx context.Context, changes []Change) error {
+	if len(changes) == 0 {
+		return nil
+	}
+	batch := slices.Clone(changes)
+	slices.SortFunc(batch, func(a, b Change) int { return strings.Compare(a.Account, b.Account) })
+	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		for i, c := range batch {
+			if i > 0 && c.Account == batch[i-1].Account {
+				return rejection("INVALID_REQUEST")
+			}
+			if err := lockLease(ctx, tx, c.Account, c.Epoch); err != nil {
+				return err
+			}
+		}
+		for _, c := range batch {
+			prior, err := lookup(ctx, tx, c.Account, c.Op.RequestID)
+			if err != nil {
+				return err
+			}
+			if prior != nil {
+				if prior.Kind != "game" || prior.Kind != c.Op.Kind || prior.Digest != c.Op.Digest {
+					return rejection("ID_CONFLICT")
+				}
+				return rejection("REPLAY")
+			}
+		}
+		before := make(map[string][]Item)
+		for _, c := range batch {
+			if err := saveGame(ctx, tx, c, before); err != nil {
+				return err
+			}
+		}
+		// All deaths in this step are registered before any auto-pickup.
+		for _, c := range batch {
+			if c.Pickup != "" {
+				if err := pickup(ctx, tx, c, before[c.Account]); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	})
+}
+
+func validInventory(a Assets) bool {
+	if a.Points < 0 || len(a.Bag) > 80 {
+		return false
+	}
+	var used [80]bool
+	ids := make(map[string]bool, len(a.Bag))
+	for _, item := range a.Bag {
+		if item.Slot < 0 || item.Slot >= len(used) || used[item.Slot] || item.ID == "" || ids[item.ID] || item.Kind <= 0 || item.Qty <= 0 || item.Qty > 2147483647 {
+			return false
+		}
+		ids[item.ID], used[item.Slot] = true, true
+	}
+	for key, claimed := range a.Grants {
+		if key == "" || !claimed {
+			return false
+		}
+	}
+	return true
+}
+
+func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string][]Item) error {
+	h, a, op := c.Hero, c.Assets, c.Op
+	if op.Kind != "game" || op.CharacterID != h.ID || op.Slot != h.Slot || op.Version != a.Version+1 {
+		return rejection("INVALID_REQUEST")
+	}
+	if !validInventory(a) {
+		return rejection("INVALID_ASSETS")
+	}
+	gold, err := strconv.ParseUint(h.Gold, 10, 32)
+	if err != nil {
+		return rejection("INVALID_ASSETS")
+	}
+	if _, err := strconv.ParseUint(h.Experience, 10, 64); err != nil {
+		return rejection("INVALID_ASSETS")
+	}
+
+	var old Assets
+	var id, previous, revision int64
+	var zone string
+	var cell [2]int
+	var layer, content int
+	err = tx.QueryRow(ctx, `SELECT c.id,a.state,g.gold,p.position_revision,p.zone,p.x,p.y,p.entry_layer,p.content_version
+ FROM characters c JOIN character_assets a ON a.character_id=c.id
+ JOIN progress g ON g.character_id=c.id JOIN positions p ON p.character_id=c.id
+ WHERE c.account=$1 AND c.slot=$2 AND c.id::text=$3 FOR UPDATE OF a,g,p`, c.Account, h.Slot, h.ID).
+		Scan(&id, &old, &previous, &revision, &zone, &cell[0], &cell[1], &layer, &content)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return rejection("NOT_OWNED")
+	}
+	if err != nil {
+		return err
+	}
+	if old.Version != a.Version {
+		return rejection("STALE_ASSETS")
+	}
+	if c.Pickup != "" {
+		before[c.Account] = old.Bag
+	}
+	if revision != h.PositionRevision || zone != h.Map || cell != h.Cell || layer != h.EntryLayer || content != h.ContentVersion {
+		if err := savePosition(ctx, tx, c.Account, h); err != nil {
+			return err
+		}
+	}
+	for key := range old.Grants {
+		if !a.Grants[key] {
+			return rejection("ALREADY_GRANTED")
+		}
+	}
+	for key := range a.Grants {
+		if !old.Grants[key] {
+			if _, err := tx.Exec(ctx, `INSERT INTO reward_grants(character_id,reward,version) VALUES ($1,$2,$3)`, id, key, op.Version); err != nil {
+				return err
+			}
+		}
+	}
+	if int64(gold) != previous {
+		if _, err := tx.Exec(ctx, `INSERT INTO gp_ledger(character_id,version,reason,balance_before,balance_after)
+ VALUES ($1,$2,$3,$4,$5)`, id, op.Version, c.Reason, previous, int64(gold)); err != nil {
+			return err
+		}
+	}
+	if _, err := tx.Exec(ctx, `UPDATE progress SET level=$2,experience=$3::text::numeric,gold=$4,
+ str=$5,dex=$6,aim=$7,luck=$8,hp=$9,mp=$10 WHERE character_id=$1`, id, h.Level, h.Experience, int64(gold),
+		h.Stats.Str, h.Stats.Dex, h.Stats.Aim, h.Stats.Luck, h.Stats.HP, h.Stats.MP); err != nil {
+		return err
+	}
+	a.Version = op.Version
+	if a.Bag == nil {
+		a.Bag = []Item{}
+	}
+	if a.Grants == nil {
+		a.Grants = map[string]bool{}
+	}
+	if _, err := tx.Exec(ctx, `UPDATE character_assets SET state=$2 WHERE character_id=$1`, id, a); err != nil {
+		return err
+	}
+	if c.Kill != "" || len(c.Spawn) > 0 {
+		if err := recordKill(ctx, tx, c, id); err != nil {
+			return err
+		}
+	}
+	return insertReceipt(ctx, tx, c.Account, c.Epoch, op)
+}
+
+func recordKill(ctx context.Context, tx pgx.Tx, c Change, id int64) error {
+	if c.Kill == "" {
+		return rejection("INVALID_REQUEST")
+	}
+	tag, err := tx.Exec(ctx, `INSERT INTO kill_rewards(kill_id,character_id,version)
+ VALUES ($1,$2,$3) ON CONFLICT DO NOTHING`, c.Kill, id, c.Op.Version)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() != 1 {
+		return rejection("DUPLICATE_KILL")
+	}
+	for _, d := range c.Spawn {
+		if d.Owner != c.Hero.ID || d.Expires <= c.Now {
+			return rejection("INVALID_REQUEST")
+		}
+		tag, err := tx.Exec(ctx, `INSERT INTO ground_drops(id,kill_id,kind,qty,owner_id,zone,x,y,protected_until,expires)
+ VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+ ON CONFLICT DO NOTHING`, d.ID, c.Kill, d.Kind, d.Qty, id, d.Map, d.Cell[0], d.Cell[1], d.Protected, d.Expires)
+		if err != nil {
+			return err
+		}
+		// Check after acquiring the new row. A concurrent pickup may have
+		// committed while the INSERT was waiting on its unique index.
+		var taken bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM pickups WHERE drop_id=$1)`, d.ID).Scan(&taken); err != nil {
+			return err
+		}
+		if tag.RowsAffected() != 1 || taken {
+			return rejection("DROP_UNAVAILABLE")
+		}
+	}
+	return nil
+}
+
+func pickup(ctx context.Context, tx pgx.Tx, c Change, before []Item) error {
+	var kind, qty int
+	err := tx.QueryRow(ctx, `WITH taken AS (
+ DELETE FROM ground_drops WHERE id=$1 AND expires>$2
+ AND zone=$5 AND (owner_id=$3::text::bigint OR protected_until<=$2) RETURNING id,kill_id,kind,qty)
+ INSERT INTO pickups(drop_id,kill_id,kind,qty,picked_by,version,picked_at)
+ SELECT id,kill_id,kind,qty,$3::text::bigint,$4,$2 FROM taken RETURNING kind,qty`, c.Pickup, c.Now, c.Hero.ID, c.Op.Version, c.Hero.Map).Scan(&kind, &qty)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return rejection("DROP_UNAVAILABLE")
+	}
+	if err != nil {
+		return err
+	}
+	// A stale in-memory drop must never settle with a different item or
+	// quantity. Stacking may legitimately change the number of instances.
+	if quantity(c.Assets.Bag, kind)-quantity(before, kind) != int64(qty) {
+		return rejection("INVALID_ASSETS")
+	}
+	return nil
+}
+
+func quantity(bag []Item, kind int) int64 {
+	var total int64
+	for _, item := range bag {
+		if item.Kind == kind {
+			total += int64(item.Qty)
+		}
+	}
+	return total
+}

@@ -1,12 +1,14 @@
-# 自研游戏服务端 · S2 四图双人世界
+# 自研游戏服务端 · S3 战斗与成长
 
 [验收报告](acceptance/s1/ACCEPTANCE.md) · [S1 开发提示词](prompts/S1.md) · [路线图](ROADMAP.md) · [四个模板](internal/store/README.md) · [Web 契约](contract/README.md) · [057 出生区](world/README.md)
 
-[S2–S6 已确认范围](prompts/S2-S6.md) · [连续验收](acceptance/S2-S6.md) · [S2 实测](acceptance/s2/ACCEPTANCE.md) · [地图发布](world/PUBLISH.md)
+[S2–S6 已确认范围](prompts/S2-S6.md) · [连续验收](acceptance/S2-S6.md) · [S2 实测](acceptance/s2/ACCEPTANCE.md) · [S3 实测](acceptance/s3/ACCEPTANCE.md) · [地图发布](world/PUBLISH.md)
 
 同一套网页有两个入口，新服由 Go 和独立 PostgreSQL 提供服务，旧入口沿用原网关。新服支持每账号三个槽、四模板、同图互见和四图往返。点击地面行走、再点改道，拖动查看远处。选择目的地后点「自动寻路」，按 Esc 或点「停止移动」取消。右键角色查看位置。
 
 本版命令默认使用全新的 v03 目录和 18804。原 S1 的 play 和 18801 独立保留，勿用本版升级用户试玩档。
+
+进入后可领一次 1000 GP。从 057 选择 003，靠近黑球球、蹦蹦兔或三珠怪物，选中后点「普通攻击」。低血量先脱战休息，升级后可分配属性点。地面物品可手动拾取，自动拾取默认关闭。006 的怪物较强，可直接走到 023 挑战大头鹰。死亡在 057 复活，保留已取得的资产。
 
 ## 在已准备好的 MacBook 试玩
 
@@ -68,6 +70,7 @@ server/s1 test
 server/s1 stop test
 node --no-sparkplug --test tests/js/test_remake_connection.js
 server/s1 browser
+server/s1 s3
 server/s1 stop e2e
 ```
 

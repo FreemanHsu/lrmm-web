@@ -1,4 +1,4 @@
-// Package store persists S1 accounts, exclusive leases, characters and receipts.
+// Package store persists accounts, leases, characters, assets and receipts.
 package store
 
 import (
@@ -64,6 +64,7 @@ type Operation struct {
 	SelectionID int64  `json:"selection_id"`
 	CharacterID string `json:"character_id"`
 	Slot        int    `json:"slot"`
+	Result      string `json:"result,omitempty"`
 }
 
 type rejection string
@@ -93,4 +94,43 @@ func normalizeName(input string) (string, string, error) {
 		}
 	}
 	return name, norm.NFC.String(cases.Fold().String(name)), nil
+}
+
+// Assets is the owner's private snapshot. Version fences stale world updates.
+type Assets struct {
+	Version int64           `json:"version"`
+	Points  int             `json:"points"`
+	Auto    bool            `json:"auto"`
+	Bag     []Item          `json:"bag"`
+	Grants  map[string]bool `json:"grants"`
+}
+type Item struct {
+	ID   string `json:"id"`
+	Kind int    `json:"kind"`
+	Qty  int    `json:"qty"`
+	Slot int    `json:"slot"`
+}
+type Drop struct {
+	ID        string `json:"id"`
+	Kind      int    `json:"kind"`
+	Qty       int    `json:"qty"`
+	Owner     string `json:"owner"`
+	Map       string `json:"map"`
+	Cell      [2]int `json:"cell"`
+	Protected int64  `json:"protected"`
+	Expires   int64  `json:"expires"`
+}
+
+// Change describes one character's post-step state with its pre-step asset version.
+type Change struct {
+	Now     int64     `json:"now"`
+	Account string    `json:"account"`
+	Epoch   int64     `json:"epoch"`
+	Hero    Character `json:"hero"`
+	Assets  Assets    `json:"assets"`
+	Op      Operation `json:"op"`
+	Spawn   []Drop    `json:"spawn"`
+	Pickup  string    `json:"pickup"`
+	Kill    string    `json:"kill"`
+	Reason  string    `json:"reason"`
 }
