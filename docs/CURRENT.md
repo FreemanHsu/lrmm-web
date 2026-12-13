@@ -2,10 +2,7 @@
 
 ## 第五阶段开发中 · 2026-12-13
 
-已建联合分支与持续目标。[第五阶段验证记录](evidence/t1801-experience/stage-acceptance.md)含四档离线对照和首次地图服务等待。20167 正常退出后因来宾 EXT3 只读未能拉起，数据库同卷。存储核清前不登录、不建号、不改角色。最后实服下线为 1303，未取得本轮入图资产。
-
-当前可在本机打开 `var/experience/comparison.html` 查看 18 项画面对照。实服活跃时间仍为零。全量离线回归与普通玩家实服验收分开记录。
-
+已按授权恢复测试服。[第五阶段验证记录](evidence/t1801-experience/stage-acceptance.md)含失败、原盘保留、副本修复与隔离验证。12:23 槽 2 在普通网页重新进入 057，七组历史摘要相符，已开始实服路线。连续活跃时长和独立重登尚待验收。本机可查看 `var/experience/comparison.html` 的 18 项离线对照。
 
 **第四阶段限定核心验收通过。** `codex/world-loop` 从包含第三阶段全部成果的 `4de48598` 开始，已快进合入 `main`。[主线交付记录](repository/README.md)列出合入前的代码整理与复验。见[玩家说明](WORLD-LOOP.md)、[验收记录](evidence/t1800-world-loop/stage-acceptance.md)、[任务](tasks/T1800-world-loop.md)及[完整矩阵](FEATURES.md)。
 
