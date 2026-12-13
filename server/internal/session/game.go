@@ -426,6 +426,11 @@ func (s *Service) commit(batch []store.Change) error {
 
 func (l *lease) acceptGame(ch store.Change) {
 	s := l.service
+	for _, r := range ch.Settlements {
+		for _, d := range r.Drops {
+			s.drops[d.ID] = d
+		}
+	}
 	for _, d := range ch.Spawn {
 		s.drops[d.ID] = d
 	}
@@ -465,21 +470,49 @@ func (s *Service) battle(active []*lease, now int64) {
 	}
 	players := make([]combat.Player, 0, len(active))
 	for _, l := range active {
-		players = append(players, l.combatant())
+		p := l.combatant()
+		p.Paused = p.Paused || len(l.streams) == 0
+		players = append(players, p)
 	}
+	s.partyMu.Lock()
+	s.updateParties(s.now())
+	for i, p := range players {
+		if p.Paused {
+			continue
+		}
+		id := p.Hero.ID
+		group, keys := s.parties.Scope(id)
+		if group != "" {
+			view := s.parties.View(id)
+			players[i].Party, players[i].Admission = group, keys[id]
+			players[i].Mode, players[i].PartyVersion = view.Mode, view.Version
+		}
+	}
+	for id := range s.rotations {
+		if !s.parties.Exists(id) {
+			delete(s.rotations, id)
+		}
+	}
+	s.partyMu.Unlock()
 	candidate := s.arena.Clone()
 	hits := map[string]combat.Outcome{}
-	for _, o := range candidate.Step(players) {
+	outcomes := candidate.Step(players)
+	shares, rotations := s.payouts(active, outcomes)
+	for _, o := range outcomes {
 		hits[o.ID] = o
 	}
 	var batch []store.Change
 	var owners []*lease
 	for _, l := range active {
-		if l.pending != nil {
+		if l.pending != nil || len(l.streams) == 0 {
 			continue
 		}
 		c := l.actor
 		o, changed := hits[c.ID]
+		if !changed && len(shares[c.ID]) > 0 {
+			o.HP, o.MP = c.Stats.HP, c.Stats.MP
+			changed = true
+		}
 		if !changed && (!l.assets.Auto || len(s.drops) == 0) {
 			continue
 		}
@@ -492,26 +525,8 @@ func (s *Service) battle(active []*lease, now int64) {
 					ch.Assets.Pets[i].HP = growth.Restore(p.HP, p.MaxHP, pets.Effective(p, c.Level).MaxHP, hp)
 				}
 			}
-			if o.Kill != "" {
-				heroXP := splitKillXP(&ch.Assets, l.solo, o.XP, int(l.assets.Version))
-				if heroXP != o.XP {
-					ch.Op.Result = strings.Replace(ch.Op.Result, fmt.Sprintf("获得 %d 经验", o.XP), fmt.Sprintf("获得 %d 经验，宠物合计 %d", heroXP, o.XP-heroXP), 1)
-				}
-				if pets.Roll(&ch.Assets, o.Kind, s.roll) {
-					o.Items = append(o.Items, coreBase+o.Kind)
-				}
-				ch.Kill = o.Kill
-				ch.Assets.Points += combat.Gain(&ch.Hero, heroXP)
-				if !cash(&ch.Hero, o.Gold) {
-					ch.Op.Result = "金币已达上限，本次仅获经验和掉落"
-				}
-				for _, kind := range o.Items {
-					if !needsMaterial(ch.Assets, kind) {
-						continue
-					}
-					ch.Spawn = append(ch.Spawn, store.Drop{ID: instance(), Kind: kind, Qty: 1, Owner: c.ID,
-						Map: c.Map, Cell: o.Cell, Protected: now + 15000, Expires: now + 120000})
-				}
+			for _, award := range shares[c.ID] {
+				s.applyShare(&ch, l.solo, award)
 			}
 			if o.Dead {
 				ch.Hero = at(ch.Hero, maps.Position{Map: "057", Cell: maps.Cell{91, 110}, Layer: 254})
@@ -525,11 +540,12 @@ func (s *Service) battle(active []*lease, now int64) {
 		}
 		if ch.Assets.Auto && !o.Dead {
 			for _, d := range l.ground {
+				prior := ch.Op.Result
 				if d.Mine && s.pickup(&ch, d.ID, true) == "" {
 					if !changed {
 						ch.Reason = "auto_pickup"
 					} else {
-						ch.Op.Result = o.Message + " " + ch.Op.Result
+						ch.Op.Result = prior + " " + ch.Op.Result
 					}
 					break
 				}
@@ -558,6 +574,9 @@ func (s *Service) battle(active []*lease, now int64) {
 			}
 			l.acceptGame(ch)
 		}
+	}
+	for id, r := range rotations {
+		s.rotations[id] = r
 	}
 	s.arena = candidate
 	for _, l := range active {

@@ -23,15 +23,22 @@ const (
 )
 
 type Player struct {
-	Team   []Companion
-	Solo   string
-	Hero   store.Character
-	Target string
-	Rest   bool
-	Paused bool // transient position checkpoint, still online
+	Party, Admission, Mode string `json:"-"`
+	PartyVersion           int64  `json:"-"`
+	Team                   []Companion
+	Solo                   string
+	Hero                   store.Character
+	Target                 string
+	Rest                   bool
+	Paused                 bool // transient position checkpoint, still online
 }
 
 type Outcome struct {
+	// Server-only settlement fields. XP and Gold below are pre-split totals.
+	Eligible         []string         `json:"-"`
+	Party, Mode      string           `json:"-"`
+	PartyVersion     int64            `json:"-"`
+	Personal         map[string][]int `json:"-"`
 	PetHP            map[string]int
 	ID               string
 	HP, MP, XP, Gold int
@@ -73,6 +80,7 @@ type Monster struct {
 }
 
 type Arena struct {
+	fights    map[string]*encounter
 	atlas     *maps.Atlas
 	rates     Rates
 	tick      int
@@ -97,6 +105,7 @@ func NewWithRates(atlas *maps.Atlas, rates Rates) *Arena {
 
 func newArena(atlas *maps.Atlas, rates Rates, seed [32]byte, prefix string) *Arena {
 	a := &Arena{atlas: atlas, rates: rates, prefix: prefix, stream: *rng.NewChaCha8(seed), ready: make(map[string]int)}
+	a.fights = make(map[string]*encounter)
 	// New patrol routes must not shift combat hit and drop rolls.
 	a.patrol = *rng.NewChaCha8(sha256.Sum256(seed[:]))
 	a.casts = make(map[string]cast)
@@ -122,6 +131,10 @@ func (a *Arena) birth(s *spawn) Monster {
 func (a *Arena) Clone() *Arena {
 	b := *a
 	b.mobs = slices.Clone(a.mobs)
+	b.fights = make(map[string]*encounter, len(a.fights))
+	for id, f := range a.fights {
+		b.fights[id] = &encounter{latest: stdmaps.Clone(f.latest), modes: stdmaps.Clone(f.modes)}
+	}
 	b.ready = stdmaps.Clone(a.ready)
 	b.casts = stdmaps.Clone(a.casts)
 	b.cooldowns = stdmaps.Clone(a.cooldowns)
@@ -225,7 +238,7 @@ func (a *Arena) Step(players []Player) []Outcome {
 				continue
 			}
 			m = a.target(p.origin(), p.Target)
-			if m == nil || p.Rest {
+			if m == nil || !p.present(m) {
 				o.Stop = true
 				o.say("目标无效或超出射程")
 				continue
@@ -238,19 +251,8 @@ func (a *Arena) Step(players []Player) []Outcome {
 			m.Stunned, m.Weakened = false, false
 			m.State, m.victim, m.nextMove = "dead", "", a.tick+5*second
 			o.Kill, o.Kind, o.Cell, o.Stop = m.ID, m.Kind, m.Cell, true
-			o.XP, o.Gold = m.xp*a.rates.Experience, m.gold*a.rates.Gold
-			// The first 003 route otherwise reached level 2 in 47.24 s.
-			switch m.zone {
-			case "017", "014", "002", "025":
-				if c.Level > 0 && c.Level <= 5 {
-					o.XP = min(o.XP, [...]int{0, 2, 12, 26, 55, 110}[c.Level])
-				}
-			}
-			if c.Level == 1 && m.zone == "003" {
-				o.XP = min(o.XP, 2)
-			}
-			o.Items = loot(m.drops, a.rates, random)
-			o.say(fmt.Sprintf("击败%s，获得 %d 经验、%d GP", m.Name, o.XP, o.Gold))
+			a.settle(m, p, players, o, random)
+			o.say("击败" + m.Name)
 		} else {
 			a.alert(m, c.ID, p.Solo, pursuit)
 		}
@@ -310,6 +312,7 @@ func (a *Arena) advance(m *Monster, players []Player, results []Outcome, random 
 		}
 		if m.State == "return" {
 			m.HP = m.MaxHP
+			delete(a.fights, m.ID)
 		}
 		m.State = "patrol"
 		m.nextMove = a.tick + 3*second

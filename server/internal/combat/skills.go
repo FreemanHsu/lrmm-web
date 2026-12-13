@@ -164,8 +164,11 @@ func (a *Arena) Cast(ch *store.Change, p Player, key, target, petID string) stri
 		}
 		mp = &caster.MP
 	}
-	if s.enemy && a.inRange(p.origin(), target, s.reach) == nil {
-		return "INVALID_TARGET"
+	if s.enemy {
+		m := a.inRange(p.origin(), target, s.reach)
+		if m == nil || distance(p.Hero.Cell, m.Cell) > contributionRange {
+			return "INVALID_TARGET"
+		}
 	}
 	if *mp < s.mp {
 		return "INSUFFICIENT_MP"
@@ -245,7 +248,7 @@ func (a *Arena) resolve(p Player, x cast, o *Outcome, roll func(int) int) *Monst
 		return nil
 	}
 	m := a.inRange(p.origin(), x.target, x.reach)
-	if m == nil {
+	if m == nil || !p.present(m) {
 		o.say(x.name + "施法中断，目标失效或超距")
 		return nil
 	}
@@ -259,14 +262,18 @@ func (a *Arena) resolve(p Player, x cast, o *Outcome, roll func(int) int) *Monst
 		}
 	}
 	attr = a.empowered(c.ID, attr)
-	a.impact(x, attr, m, o, roll, false)
+	if a.impact(x, attr, m, o, roll, false) {
+		a.credit(m, p)
+	}
 	if x.key == "nova" {
 		for i := range a.mobs {
 			v := &a.mobs[i]
 			if v == m || v.HP <= 0 || v.zone != m.zone || distance(m.Cell, v.Cell) > 4 || !a.line(m.zone, m.Cell, v.Cell) {
 				continue
 			}
-			a.impact(x, attr, v, o, roll, true)
+			if a.impact(x, attr, v, o, roll, true) {
+				a.credit(v, p)
+			}
 			a.alert(v, c.ID, "", 7)
 		}
 	}
@@ -280,6 +287,9 @@ func (a *Arena) heal(p Player, x cast, o *Outcome) {
 	}
 	before := o.HP
 	o.HP = min(MaxHP(p.Hero), before+n)
+	if o.HP > before {
+		a.creditHeal(p, "")
+	}
 	o.say(fmt.Sprintf("%s · 自身 +%d HP", x.name, o.HP-before))
 	if x.key != "chorus" {
 		return
@@ -291,32 +301,35 @@ func (a *Arena) heal(p Player, x cast, o *Outcome) {
 		}
 		hp := min(v.MaxHP, v.HP+n)
 		o.PetHP[v.ID] = hp
+		if hp > v.HP {
+			a.creditHeal(p, v.ID)
+		}
 		o.say(fmt.Sprintf("宠%d +%d HP", v.Slot+1, hp-v.HP))
 	}
 }
 
-func (a *Arena) impact(x cast, attr attributes, m *Monster, o *Outcome, roll func(int) int, splash bool) {
+func (a *Arena) impact(x cast, attr attributes, m *Monster, o *Outcome, roll func(int) int, splash bool) bool {
 	damage, crit := strike(attr, enemy(m), roll)
 	if damage == 0 {
 		o.say(x.name + "落空，" + m.Name + "闪避")
-		return
+		return false
 	}
 	if roll(100) < 12 {
 		o.say(m.Name + "抵挡了" + x.name)
-		return
+		return false
 	}
 	switch x.key {
 	case "stun":
 		m.Stunned = true
 		m.stunUntil = a.tick + (1+x.rank)*second
 		o.say(fmt.Sprintf("%s被震慑 %d 秒", m.Name, 1+x.rank))
-		return
+		return true
 	case "weaken":
 		m.Weakened = true
 		m.weakUntil = a.tick + 8*second
 		m.penalty = 2 * x.rank
 		o.say(m.Name + "陷入虚弱 8 秒")
-		return
+		return true
 	case "fireball":
 		damage += 10 * x.rank
 	case "nova":
@@ -328,10 +341,11 @@ func (a *Arena) impact(x cast, attr attributes, m *Monster, o *Outcome, roll fun
 		damage = min(m.HP-1, damage/2)
 		if damage == 0 {
 			o.say(m.Name + "溅射保留 1 HP")
-			return
+			return false
 		}
 	}
 	damage = min(damage, m.HP)
 	m.HP -= damage
 	o.say(fmt.Sprintf("%s · %s", x.name, describe(m.Name, damage, crit)))
+	return true
 }

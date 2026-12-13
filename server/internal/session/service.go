@@ -96,9 +96,10 @@ func databaseError(err error) Result {
 var validID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,80}$`)
 
 type Service struct {
-	partyMu sync.Mutex
-	parties *party.Engine
-	roll    func(int) int
+	rotations map[string]rotation // committed per-team cursors, gameMu
+	partyMu   sync.Mutex
+	parties   *party.Engine
+	roll      func(int) int
 	// Lock order: lease(s), then gameMu. Only step acquires multiple leases.
 	gameMu    sync.Mutex
 	arena     *combat.Arena
@@ -169,7 +170,7 @@ func New(db *store.Store, worldPath string, now func() time.Time, ttl time.Durat
 	if err != nil {
 		panic(err)
 	}
-	return &Service{parties: party.New(), roll: rng.IntN, arena: combat.New(atlas), drops: map[string]store.Drop{}, emergency: make(chan struct{}), atlas: atlas, db: db, worldPath: worldPath, now: now, ttl: ttl, dummy: dummy, leases: make(map[string]*lease)}
+	return &Service{rotations: map[string]rotation{}, parties: party.New(), roll: rng.IntN, arena: combat.New(atlas), drops: map[string]store.Drop{}, emergency: make(chan struct{}), atlas: atlas, db: db, worldPath: worldPath, now: now, ttl: ttl, dummy: dummy, leases: make(map[string]*lease)}
 }
 
 func (s *Service) Login(ctx context.Context, r Request) (string, Result) {

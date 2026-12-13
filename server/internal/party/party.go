@@ -224,3 +224,6 @@ func (e *Engine) View(actor string) View {
 	slices.SortFunc(v.Outgoing, order)
 	return v
 }
+
+// Exists includes groups that currently have only reserved seats.
+func (e *Engine) Exists(id string) bool { return e.groups[id] != nil }

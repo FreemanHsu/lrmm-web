@@ -42,7 +42,10 @@ func (a *Arena) swings(p Player, m *Monster, o *Outcome, roll func(int) int) boo
 		}
 		a.ready[id] = a.tick + cooldown(attr.dex)
 		damage, crit := strike(a.empowered(p.Hero.ID, attr), enemy(m), roll)
-		m.HP = max(0, m.HP-damage)
+		if damage > 0 {
+			a.credit(m, p)
+			m.HP = max(0, m.HP-damage)
+		}
 		o.say(label + describe(m.Name, damage, crit))
 		swung = true
 	}

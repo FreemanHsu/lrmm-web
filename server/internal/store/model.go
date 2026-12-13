@@ -112,20 +112,21 @@ type Pet struct {
 }
 
 type Assets struct {
-	Skills   map[string]int  `json:"skills"`
-	Quests   map[int]int     `json:"quests"`
-	Flags    map[int]int     `json:"flags"`
-	Pets     []Pet           `json:"pets"`
-	Pity     map[int]int     `json:"pity"`
-	MixSkill int             `json:"mix_skill"`
-	Version  int64           `json:"version"`
-	Points   int             `json:"points"`
-	Auto     bool            `json:"auto"`
-	Bag      []Item          `json:"bag"`
-	Gear     map[string]Item `json:"gear"`
-	Vault    []Item          `json:"vault"`
-	Bank     string          `json:"bank"`
-	Grants   map[string]bool `json:"grants"`
+	PetCursor int             `json:"pet_cursor,omitempty"`
+	Skills    map[string]int  `json:"skills"`
+	Quests    map[int]int     `json:"quests"`
+	Flags     map[int]int     `json:"flags"`
+	Pets      []Pet           `json:"pets"`
+	Pity      map[int]int     `json:"pity"`
+	MixSkill  int             `json:"mix_skill"`
+	Version   int64           `json:"version"`
+	Points    int             `json:"points"`
+	Auto      bool            `json:"auto"`
+	Bag       []Item          `json:"bag"`
+	Gear      map[string]Item `json:"gear"`
+	Vault     []Item          `json:"vault"`
+	Bank      string          `json:"bank"`
+	Grants    map[string]bool `json:"grants"`
 }
 type Item struct {
 	ID   string `json:"id"`
@@ -146,14 +147,15 @@ type Drop struct {
 
 // Change describes one character's post-step state with its pre-step asset version.
 type Change struct {
-	Now     int64     `json:"now"`
-	Account string    `json:"account"`
-	Epoch   int64     `json:"epoch"`
-	Hero    Character `json:"hero"`
-	Assets  Assets    `json:"assets"`
-	Op      Operation `json:"op"`
-	Spawn   []Drop    `json:"spawn"`
-	Pickup  string    `json:"pickup"`
-	Kill    string    `json:"kill"`
-	Reason  string    `json:"reason"`
+	Settlements []Settlement `json:"settlements,omitempty"`
+	Now         int64        `json:"now"`
+	Account     string       `json:"account"`
+	Epoch       int64        `json:"epoch"`
+	Hero        Character    `json:"hero"`
+	Assets      Assets       `json:"assets"`
+	Op          Operation    `json:"op"`
+	Spawn       []Drop       `json:"spawn"`
+	Pickup      string       `json:"pickup"`
+	Kill        string       `json:"kill"`
+	Reason      string       `json:"reason"`
 }

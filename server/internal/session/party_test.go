@@ -73,10 +73,14 @@ func TestEffectiveCombatProjectionAndPool(t *testing.T) {
 	low := base
 	low.ID, low.Slot = "low", 1
 	l.assets.Pets = append(l.assets.Pets, low)
-	if hero := splitKillXP(&l.assets, "", 100, 1); hero != 75 || l.assets.Pets[0].XP != 1045 || l.assets.Pets[1].XP != 1046 {
+	award := store.Settlement{HeroXP: 100, PetCursor: 1}
+	divideXP(&l.assets, "", &award)
+	if award.HeroXP != 75 || l.assets.Pets[0].XP != 1045 || l.assets.Pets[1].XP != 1046 {
 		t.Fatal("split")
 	}
-	if hero := splitKillXP(&l.assets, "low", 100, 0); hero != 75 || l.assets.Pets[0].XP != 1045 || l.assets.Pets[1].XP != 1071 {
+	award = store.Settlement{HeroXP: 100}
+	divideXP(&l.assets, "low", &award)
+	if award.HeroXP != 75 || l.assets.Pets[0].XP != 1045 || l.assets.Pets[1].XP != 1071 {
 		t.Fatal("solo")
 	}
 	if pets.Effective(l.assets.Pets[0], 1).Level != 3 {

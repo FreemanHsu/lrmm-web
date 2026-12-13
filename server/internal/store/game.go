@@ -58,6 +58,9 @@ func (s *Store) CommitGame(ctx context.Context, changes []Change) error {
 				return rejection("REPLAY")
 			}
 		}
+		if err := persistSettlements(ctx, tx, batch); err != nil {
+			return err
+		}
 		before := make(map[string]Assets)
 		for _, c := range batch {
 			if err := saveGame(ctx, tx, c, before); err != nil {
@@ -213,6 +216,9 @@ func recordKill(ctx context.Context, tx pgx.Tx, c Change, id int64) error {
 	if tag.RowsAffected() != 1 {
 		return rejection("DUPLICATE_KILL")
 	}
+	return recordDrops(ctx, tx, c, id)
+}
+func recordDrops(ctx context.Context, tx pgx.Tx, c Change, id int64) error {
 	for _, d := range c.Spawn {
 		if d.Owner != c.Hero.ID || d.Expires <= c.Now || d.Kind == coreBase || (d.Kind > coreBase && d.Qty != 1) {
 			return rejection("INVALID_REQUEST")

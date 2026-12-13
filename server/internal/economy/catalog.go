@@ -87,3 +87,10 @@ func canWear(c store.Character, kind int) bool {
 	d := items[kind]
 	return d.Part != "" && c.Level >= d.Level && (d.Part != "weapon" || kind == 5911+c.Type)
 }
+
+// DropPolicy returns whether an item is equipment and whether its award
+// must use a public roll instead of the captain's distribution setting.
+func DropPolicy(kind int) (bool, bool) {
+	d := items[kind]
+	return d.Part != "" || kind == 1330, d.Rare
+}

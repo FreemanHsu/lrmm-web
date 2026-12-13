@@ -198,18 +198,3 @@ func (l *lease) castSpell(a *combat.Arena, ch *store.Change, r Request) string {
 	}
 	return "INVALID_PET"
 }
-
-func splitKillXP(a *store.Assets, solo string, xp, cursor int) int {
-	var eligible []*store.Pet
-	for i, p := range a.Pets {
-		if p.Place == "team" && p.HP > 0 && p.Level < growth.MaxLevel && (solo == "" || p.ID == solo) {
-			eligible = append(eligible, &a.Pets[i])
-		}
-	}
-	slices.SortFunc(eligible, func(a, b *store.Pet) int { return a.Slot - b.Slot })
-	hero, shares := growth.SplitXP(xp, len(eligible), cursor)
-	for i, p := range eligible {
-		pets.Gain(p, shares[i])
-	}
-	return hero
-}
