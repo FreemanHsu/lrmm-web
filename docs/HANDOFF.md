@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-13
 
+并行主目录只读核至 bc8e0c9a，6f3ad76c 已交付自研 S6。其 S2–S6 验收采用独立代码、数据库和账号，尚未与本分支联调。整合时优先保留主线场景加载顺序与连接隔离，再追加社交标签、角色穿脱文案和地图加载依赖。README、FEATURES 两处另有并行编辑，逐段对照，不替换整页。原服地图与职业行动见[九](evidence/client-phase-9/stage-acceptance.md)。公会与活动见[十](evidence/client-phase-10/stage-acceptance.md)，缺少名单版本与服务能力时保留只读。
+
 ## 独立客户端分支
 
 八阶段检查点 7775d6c1、2a342820 需同时保留。后者补了历史仓库清单核对工具。合入时先保留自研 S2–6 的场景和连接入口，再对接战斗栏共用的数值、运动与冷却。仅原服接收 9A 和原服的宠物属性投影。更新物品操作能力时兼容旧版，仓库以各管理人的授权清单为准。对照[物品](evidence/client-phase-8/items.md)、[三宠](evidence/client-phase-8/pet-vitals.md)和[技能](evidence/client-phase-8/skills.md)独立重跑。未经联调不得把原服结果当成自研服结论。

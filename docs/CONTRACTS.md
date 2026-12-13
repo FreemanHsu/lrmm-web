@@ -1,5 +1,15 @@
 # 当前有效接口索引 · 2026-12-12 游戏世界与任务
 
+## 九、十 · 旅行、职业与身份
+
+|玩家意图|1707 适配和可见范围|自研接续|
+|---|---|---|
+|确认收费旅行|仅本人，/api/npc/fare 提交 request_id、epoch、expected。fare_state 分开报 landed、charged、ring_unchanged，任一未决不再次提交|S2、S4、S8 按报价和落点核账，避免跨入口复用收据|
+|询问英雄任务|/api/quests/profession-preview 绑定 npc_key、npc_generation。本人确认 /api/quests/profession 携带 request_id、epoch、expected。profession_state 和 quests_state 对照对话、日志及实际资产。换代须重新预览|S6、S8 按角色、任务阶段与前像版本校验，不复用 1707 对话摘要|
+|查看公会身份|仅本人 world.player.guild 的 id、name、rank。示例为 0、空串、0。缺值或矛盾不推定会籍。没有请求或角色管理能力|S7 另发名单版本、权限和可见范围，成员信息不得投递给会外人|
+
+回归用例见[职业](../tests/unit/test_profession_session.py)、[社交](../tests/js/test_social_ui.js)与[多端回放](../tests/js/test_social_crowd.js)。
+
 ## 八 · 成长、物品与技能
 
 |操作意图|输入和原服事件|可见范围与自研适配|
