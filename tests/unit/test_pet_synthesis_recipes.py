@@ -88,6 +88,56 @@ class SynthesisRecipeTests(unittest.TestCase):
                     forged = dict(query, result_resource=29, main_base_level=1, sub_base_level=1)
                     self.assertIsNone(synthesis_profile({'resource': left}, {'resource': right}, forged))
 
+    def test_phase8_directional_recipes_match_deployment_and_static_tables(self):
+        import csv
+        evidence = _paths.ROOT / 'docs/evidence'
+        base = (evidence / 't655-synthesis-partners-01.json').read_bytes()
+        self.assertEqual(hashlib.sha256(base).hexdigest(), CONFIG_REPORT_SHA256)
+        old = json.loads(base)
+        raw = (evidence / 'client-phase-8/recipes.json').read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), recipes.PHASE8_REPORT_SHA256)
+        proof = json.loads(raw)
+        self.assertEqual(proof['reference'], CONFIG_REPORT_SHA256)
+        self.assertIs(proof['read_only'], True)
+        self.assertIs(proof['console_logout'], True)
+        pairs = recipes._PHASE8_PAIRS
+        self.assertEqual(len(pairs), 14)
+        self.assertTrue(set(pairs).isdisjoint(recipes._PAIRS | recipes._ROUTE_PAIRS))
+        ids = sorted({i for pair in pairs for i in pair} | set(pairs.values()))
+        self.assertEqual(len(ids), 20)
+        # Reconstruct hashes only, never open a database or console.
+        tables, columns, modes, mix, monsters, after = old['queries']
+        selection = ','.join(f'({a},{b})' for a, b in pairs)
+        directions = (mix.split(' AS m WHERE ')[0] + ' AS m WHERE (m.`main`,m.`sub`) IN ('
+                      + selection + ') ORDER BY 1,2,3,4,5,6 LIMIT 15;')
+        species = (monsters.split(' AS s WHERE ')[0] + ' AS s WHERE s.`resource` IN ('
+                   + ','.join(map(str, ids)) + ') ORDER BY 1 LIMIT 21;')
+        queries = [s.replace('ELSE NULL END', 'ELSE -1 END')
+                   for s in (tables, columns, modes, directions, species, after)]
+        self.assertEqual([hashlib.sha256(s.encode()).hexdigest() for s in queries], proof['query_sha256'])
+        static = _paths.ROOT / 'research/s0/c'
+        with (static / 'mix.csv').open(encoding='utf8') as f:
+            steps = sorted([int(r[k]) for k in ('mode','mainnum','maingrade','subnum','subgrade','result')]
+                           for r in csv.DictReader(f) if (int(r['mainnum']), int(r['subnum'])) in pairs)
+        with (static / 'monster.csv').open(encoding='utf8') as f:
+            species = sorted([int(r[k]) for k in ('type','race','start_base_level','mix_restrict')]
+                             for r in csv.DictReader(f) if int(r['type']) in ids)
+        self.assertEqual(steps, sorted([2, a, 0, b, 0, r] for (a, b), r in pairs.items()))
+        self.assertEqual([r[0] for r in species], ids)
+        meta = old['step_observations']
+        self.assertEqual(proof['rows'], meta['tables']['rows'] + meta['columns']['rows'] +
+                         [[2, 720]] + steps + species + meta['tables']['rows'])
+        for resource, race, base, forbid in species:
+            self.assertIn(race, range(8))
+            self.assertEqual((recipes._BASE_LEVELS[resource], forbid), (base, 0))
+        for (a, b), result in pairs.items():
+            main, sub = {'resource': a}, {'resource': b}
+            self.assertEqual(synthesis_profile(main, sub, {'result_resource': 999}),
+                             dict(profile_id=f'phase8-type2-{a}-{b}-{result}-v1',
+                                  result_resource=result, main_base_level=recipes._BASE_LEVELS[a],
+                                  sub_base_level=recipes._BASE_LEVELS[b]))
+            self.assertIsNone(synthesis_profile(sub, main, {}))
+
     def test_unknown_and_coerced_values_do_not_enable_a_recipe(self):
         for value in (True, False, '208', 208.0, None, [], -1, 65536):
             self.assertIsNone(synthesis_profile({'resource': value}, {'resource': 21}, {}))

@@ -7,7 +7,7 @@ from client import GameClient,ProtocolError,LoginRejected,AccountRejected
 from entry import map_entry,pet_entry,entity_entry,npc_dialog,entity_motion
 from remote_presence import VISIBLE_SLOTS,capture_allowed,remote_equipment_delta
 from protocol import movement,decode_update
-from gameplay import inventory_entry,inventory_delta,ground_entry,attack_request,attack_event
+from gameplay import remote_skill_observation,inventory_entry,inventory_delta,ground_entry,attack_request,attack_event
 from gameplay import observe_combat_entry,bind_combat_actor,bind_attack_event
 from equipment import equipment_event
 from skills import skill_list,skill_points
@@ -175,12 +175,13 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   # requires the actual current kind5 object and the server's acceptance.
   return type(resource) is int and self._storage_locations.get(resource)==mapid and mapid is not None
  _storage_locations={84:'057',86:'060',88:'067',89:'111'}
+ _storage_items=(5904,5917,8115)
  def storage_capabilities_view(self):
-  return {str(resource):{'map':mapid,'open':True,'gold':True,'max_gold':4200000000,'pet_transfer':True,'pet_ids':[208,278,327,341],'item_ids':[5904,8115],'stack_limits':{'8115':999}}
+  return {str(resource):{'map':mapid,'open':True,'gold':True,'max_gold':4200000000,'pet_transfer':True,'pet_ids':[208,278,327,341],'item_ids':list(self._storage_items),'stack_limits':{'8115':999}}
     for resource,mapid in self._storage_locations.items()}
  def _storage_item_policy(self,item):
-  # T378/T494 actual configuration; original IsStored tests restrict bit0x08.
-  return type(item)is int and item in (5904,8115)
+  # T378/T1797/T494 configuration; original IsStored tests restrict bit0x08.
+  return type(item)is int and item in self._storage_items
  def _storage_stack_limit(self,item):
   # T494 three fixed SELECTs: type4/maxCnt999/duration0/type0/restrict262,
   # synergy0. T490 original insertion rules; server still owns both results.
@@ -440,7 +441,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   if self.world:self.world['consumable_delay_state']=self.stat_item_delay_state()
   return {'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
    'epoch':self.epoch,'entry_generation':self.entry_generation,'retry':self.retry,'chat':self.chat_snapshot(),'party':self.party_snapshot(),'player_trade':self.player_trade_snapshot(),'hero_revival':self.hero_revival_snapshot(),'world':self.world,'characters':self.characters,
-   'inventory_transfer_capability':transfer_capability(),'enchant_capability':enchant_capability(),'enchant_capabilities':enchant_capabilities(),'synergy_upgrade_capability':synergy_capability(),'synergy_upgrade_capabilities':synergy_capabilities(),'dye_item_capabilities':{'profiles':dye_profiles()},'pet_target_capabilities':self.pet_target_capability_view(),'pet_target_operation':self.pet_target_operation_view(),'pet_positive_capabilities':self.pet_positive_capability_view(),'pet_positive_operation':self.pet_positive_operation_view(),'return_scroll_capabilities':self.return_scroll_capability_view(),'return_scroll_operation':self.return_scroll_operation_view(),'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),'self_effect_capabilities':self.self_effect_capability_view(),'pet_heal_capability':self.pet_heal_capability_view(),'owner_pet_positive_capability':self.owner_pet_positive_capability_view(),'owner_pet_positive_capabilities':self.owner_pet_positive_capabilities_view(),'owner_cleanse_capability':self.owner_cleanse_capability_view(),'owner_snatcher_capability':self.owner_snatcher_capability_view(),'fireball_capability':self.fireball_capability_view(),'monster_stun_capability':self.monster_stun_capability_view(),'owner_weaken_capability':self.owner_weaken_capability_view(),'owner_bind_capability':self.owner_bind_capability_view(),'area_stun_capability':self.area_stun_capability_view(),'area_heal_capability':self.area_heal_capability_view(),'area_damage_capability':self.area_damage_capability_view(),
+   'inventory_transfer_capability':transfer_capability(),'inventory_transfer_capability_v2':transfer_capability(version=2),'enchant_capability':enchant_capability(),'enchant_capabilities':enchant_capabilities(),'synergy_upgrade_capability':synergy_capability(),'synergy_upgrade_capabilities':synergy_capabilities(),'dye_item_capabilities':{'profiles':dye_profiles()},'pet_target_capabilities':self.pet_target_capability_view(),'pet_target_operation':self.pet_target_operation_view(),'pet_positive_capabilities':self.pet_positive_capability_view(),'pet_positive_operation':self.pet_positive_operation_view(),'return_scroll_capabilities':self.return_scroll_capability_view(),'return_scroll_operation':self.return_scroll_operation_view(),'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),'self_effect_capabilities':self.self_effect_capability_view(),'pet_heal_capability':self.pet_heal_capability_view(),'owner_pet_positive_capability':self.owner_pet_positive_capability_view(),'owner_pet_positive_capabilities':self.owner_pet_positive_capabilities_view(),'owner_cleanse_capability':self.owner_cleanse_capability_view(),'owner_snatcher_capability':self.owner_snatcher_capability_view(),'fireball_capability':self.fireball_capability_view(),'monster_stun_capability':self.monster_stun_capability_view(),'owner_weaken_capability':self.owner_weaken_capability_view(),'owner_bind_capability':self.owner_bind_capability_view(),'area_stun_capability':self.area_stun_capability_view(),'area_heal_capability':self.area_heal_capability_view(),'area_damage_capability':self.area_damage_capability_view(),
    'storage_session':self.storage_session_view(),'storage_capabilities':self.storage_capabilities_view(),
    'storage_operation':self.storage_operation_view(),'storage_operations':self.storage_operations_view(),
    'storage_purchase_operation':self.storage_purchase_operation_view(),'storage_purchase_operations':self.storage_purchase_operations_view(),
@@ -695,6 +696,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    self.world.update(inventory={'pocket':{},'equipment':{}},drops={},drop_generation=0,combat={'target':None,'events':[]},pickup_pending={},inventory_operation=None,npc_block_centers=[],pets_snapshot_complete=False,skills=[],skill_points=None,skills_snapshot_complete=False)
    self._attack_target_identity=None
    self._combat_entries={}
+   self._skill_first_seen={}
    self.restore_inventory_history();self.init_ordinary_pickup()
    self.reset_skill_entry();self.reset_skill_effect_entry();self.reset_shop_entry();self.reset_shop_purchase_entry();self.reset_storage_entry()
    p=self.world['player'];p.update(hp=p['stats'][10],max_hp=p['stats'][12]);self.latest={0:{'slot':0,'cell':p['cell'],'target':p['cell'],'budget':p['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0,'position_valid':True}}
@@ -753,6 +755,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     e['owner_entry_generation']=owner.get('entry_generation') if owner else None
    if e['kind']==4:e['motion_revision']=0
    self.world['entities'][e['key']]=e
+   if e['kind']<=4:self.__dict__.setdefault('_skill_first_seen',{}).setdefault(e['key'],e['entry_generation'])
    observe_combat_entry(self.__dict__.setdefault('_combat_entries',{}),e)
    if e['kind']==3:
     self.bind_party_entity(b,e);self.remember_trade_peer(e,b);self._publish_chat()
@@ -928,9 +931,10 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    self.observe_pet_positive_alarm(b)
    self.observe_skill_alarm(b)
   elif op==0x9a:
-   # Diagnostic fields only; the uninitialized tail is never read or exposed.
-   # No remote monster effect projection or pending acknowledgement yet.
-   self.emit('skill_broadcast',**skill_broadcast(b))
+   # Observe the broadcast separately. No value, local ACK, HP or cooldown.
+   skill=skill_broadcast(b)
+   observed=remote_skill_observation(self.world,getattr(self,'_skill_first_seen',{}),skill)
+   self.emit('skill_broadcast',entry_generation=self.entry_generation,**skill,**observed)
   elif op==0xbd:
    if len(b)<2:raise ValueError('Truncated stats actor kind')
    if b[1]==3 and (len(b)!=5 or b[2]>=14):raise ValueError('Invalid player stats delta')
@@ -1695,8 +1699,16 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
      if actor==3:
       self.motion_proof=False;self.motion_refresh=None;self.motion_attack_tainted=True
       self.motion_seen_targets.add(tuple(self.latest[0]['target']));self.latest[0].update(position_valid=False,position_requires_resync=True)
-     await self.send_motion_action(attack_request(target_id,actor),actor_current,motion_ticket=ticket,after_guard=actor_after)
-     if actor<3:self.pet_target_attack(actor);self.check_pet_positive_continuity()
+     pet_motion_before=None
+     def attack_write_guard():
+      nonlocal pet_motion_before
+      if not actor_current():return False
+      if actor<3:pet_motion_before=self.latest.get(actor+1)
+      return True
+     await self.send_motion_action(attack_request(target_id,actor),attack_write_guard,motion_ticket=ticket,after_guard=actor_after)
+     if actor<3:
+      self.invalidate_pet_attack_position(actor,pet_generation,pet_motion_before)
+      self.pet_target_attack(actor);self.check_pet_positive_continuity()
      # A normal same-identity death during drain does not undo a written 7A.
      # Never announce a new reservation for a dead target or member.
      if actor_current():

@@ -92,6 +92,24 @@ def verify(page, out, report, recording=False):
     assert page.locator('main').get_attribute('data-game-phase')=='ready'
     assert page.locator('.native-face:enabled').count()==4
     scene('party','.native-portraits')
+    front(page,'command-panel')
+    scene('three-active','#command-panel')
+    for width,height in (*VIEWPORTS,(430,800),(320,640)):
+        page.set_viewport_size(dict(width=width,height=height))
+        page.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))')
+        layout=page.locator('#command-panel').evaluate("""panel=>{
+          const grid=panel.querySelector('#command-body'),battle=panel.querySelector('#battle-panel');
+          return {columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+            width:battle.clientWidth, overflow:panel.scrollWidth-panel.clientWidth,
+            cards:grid.querySelectorAll('.party-card:not([hidden])').length}
+        }""")
+        assert layout['cards']==4 and layout['overflow']<=1,(width,layout)
+        assert layout['columns']==(1 if width<=620 else 2),(width,layout)
+        assert layout['width']>=(220 if width<=620 else 310),(width,layout)
+        for selector in ('#drop-list','#monster-list'):
+            page.locator(selector).hover()
+    page.set_viewport_size(dict(width=1440,height=900))
+    close(page,'command-panel')
     page.locator('#world').focus()
     page.keyboard.press('j')
     page.evaluate("""async()=>{

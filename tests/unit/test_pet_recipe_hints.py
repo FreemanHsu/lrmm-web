@@ -8,7 +8,7 @@ import _paths
 import pet_synthesis_recipes as recipes
 
 
-EXPECTED = [[a, b, result] for table in (recipes._PAIRS, recipes._ROUTE_PAIRS)
+EXPECTED = [[a, b, result] for table in (recipes._PAIRS, recipes._ROUTE_PAIRS, recipes._PHASE8_PAIRS)
             for (a, b), result in table.items()]
 
 

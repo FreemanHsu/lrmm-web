@@ -64,6 +64,7 @@ class AreaStunUI {
   const w=this.world,p=w?.player,m=this.selected();
   if(!this.v.live.ready||!this.bound()||!int(this.v.live.epoch,Number.MAX_SAFE_INTEGER)||typeof w.map!=='string'||!w.map||!int(p?.entity_id,8191))return '等待当前连接同步。';
   if(this.flight)return '请等待此次群体昏迷术结果；结果未明时不会重发。';
+  const cooldown=root.ownerSkillCooldown?.reason(w);if(cooldown)return cooldown;
   if(!capability(this.capability))return '当前群体昏迷术配置能力未确认，暂不能施放。';
   if(!this.learned())return '需完整同步本人已学群体昏迷术等级及对应配置。';
   if(!stats(p))return '等待存活角色的完整 HP、MP 同步。';
@@ -78,9 +79,13 @@ class AreaStunUI {
  }
  select(){
   if(this.gate())return false;const p=this.selected();
-  this.preview={...this.context(),target:identity(p),mp:this.world.player.stats[11],level:this.capability.level,cost:this.capability.mp_cost,name:this.name(p)};this.note='';this.paint();return true;
+  this.preview={...this.context(),position:this.positionStamp(p),target:identity(p),mp:this.world.player.stats[11],level:this.capability.level,cost:this.capability.mp_cost,name:this.name(p)};this.note='';this.paint();return true;
  }
- previewValid(){const s=this.preview,p=this.selected();return !!s&&this.current(s)&&capability(this.capability)&&s.level===this.capability.level&&s.cost===this.capability.mp_cost&&sameTarget(s.target,p)&&s.mp===this.world.player?.stats?.[11]&&this.learned()&&p.hp>0&&p.status!==1}
+ positionStamp(p){
+  const owner=this.v.live.motion?.get(0),center=p;
+  return JSON.stringify([owner,center].map(m=>[m?.cell,m?.target,m?.motion_revision,m?.position_valid,m?.position_requires_resync]));
+ }
+ previewValid(){const s=this.preview,p=this.selected();return !!s&&this.current(s)&&capability(this.capability)&&s.level===this.capability.level&&s.cost===this.capability.mp_cost&&sameTarget(s.target,p)&&s.position===this.positionStamp(p)&&!this.v.live.pending?.size&&!root.ownerSkillCooldown?.reason(this.world)&&s.mp===this.world.player?.stats?.[11]&&this.learned()&&p.hp>0&&p.status!==1}
  cancel(){this.preview=null;this.note=this.flight?'已收起预览；已发送的群体昏迷术不能撤销。':'已取消预览，未发送技能请求。';this.paint()}
  sameIntent(a,b){return a.epoch===b.epoch&&a.request_id===b.request_id&&sameTarget(a.target,b.target)&&a.mp===b.expected.mp&&a.level===b.level&&a.cost===b.expected.cost}
  applyOperation(op){
@@ -164,7 +169,7 @@ class AreaStunUI {
   }).join('\n')+'\n名单以服务器回复为准；未出现的对象不代表被拒绝。';
  }
  paint(){
-  if(this.preview&&!this.previewValid()){this.preview=null;this.note='目标、技能、MP 或连接已变化，请重新选择。'}
+  if(this.preview&&!this.previewValid()){this.preview=null;this.note='目标、位置、技能、MP 或连接已变化，请重新选择。'}
   const gate=this.gate(),p=this.preview,m=this.bound()?this.selected():null,op=this.bound()?this.operation:null;
   this.$('target').textContent=m?`${this.name(m)} · HP ${m.hp}/${m.max_hp}${m.status===1||m.hp===0?' · 已死亡':''}`:'请在地图或怪物列表选择目标。';
   const seen=this.observation(m);

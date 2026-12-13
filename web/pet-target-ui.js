@@ -98,7 +98,7 @@ class PetTargetUI {
   if(!stats(w.player))return '等待存活角色的完整属性同步。';
   if(!row)return '请选择配置已确认、完整同步且存活的出战宠物。';
   const p=w.pets['0:'+row.caster.slot];if(p.stats[11]<row.profile.mp_cost)return `此宠施放需要 ${row.profile.mp_cost} MP，当前 MP 不足。`;
-  const remaining=this.remaining(row);if(remaining===null)return '等待宠技冷却时钟同步。';if(remaining>0)return `此宠本次施放等待剩余 ${(remaining/1000).toFixed(1)} 秒。`;
+  const remaining=this.remaining(row);if(remaining===null)return '等待宠技冷却时钟同步。';if(remaining>0)return `此宠本次施放等待剩余 ${(Math.ceil(remaining/100)/10).toFixed(1)} 秒。`;
   if(!m||!uint(m.hp,65535)||!uint(m.max_hp,65535)||m.hp===0||m.hp>m.max_hp||m.status===1)return '请在地图或怪物列表选择当前存活的怪物。';
   const pos=this.positions(row,m);if(!pos||this.v.live.pending?.size)return '等待主人、施法宠与目标怪物的权威静止位置。';
   if(Math.max(...pos.pet.map((n,i)=>Math.abs(n-pos.target[i])))>8)return '目标距离此宠超过 8 格，请移动后重新选择。';
@@ -200,15 +200,30 @@ class PetTargetUI {
   return valid&&o.active_skills.length?'宠技15：服务器报告昏迷活动，其他状态未知。':valid&&o.ended_skills.length?'宠技15：服务器报告昏迷结束，其他状态未知。':'宠技15：昏迷状态未知。';
  }
  paint(){
+  if(this.cooldownTimer!=null){root.clearTimeout(this.cooldownTimer);this.cooldownTimer=null}
   const rows=this.available(),choice=this.$('caster');
   // Invalidated selection stays invalid; never silently swap the caster.
   if(this.selectedSlot===null&&rows.length&&!this.preview)this.selectedSlot=rows[0].caster.slot;
-  const signature=JSON.stringify(rows.map(row=>{const p=this.world.pets['0:'+row.caster.slot];return [row.caster,p.name,p.stats[11],p.stats[13]]}));
+  const remaining=this.remaining();
+  if(remaining>0&&this.bound()&&root.setTimeout){
+   const context=this.context();
+   this.cooldownTimer=root.setTimeout(()=>{
+    this.cooldownTimer=null;
+    if(this.current(context)&&this.v.live.ready)this.paint();
+   },Math.max(1,Math.ceil(remaining-(Math.ceil(remaining/100)-1)*100)));
+  }
+  const stale=rows.length>0&&!rows.some(row=>row.caster.slot===this.selectedSlot);
+  const signature=String(stale)+JSON.stringify(rows.map(row=>{const p=this.world.pets['0:'+row.caster.slot];return [row.caster,p.name,p.stats[11],p.stats[13]]}));
   if(signature!==this.choiceSignature){
    this.choiceSignature=signature;const options=rows.map(row=>{const p=this.world.pets['0:'+row.caster.slot],o=document.createElement('option');o.value=String(p.slot);o.textContent=`出战槽 ${p.slot+1} · ${typeof p.name==='string'?p.name:'宠物 '+p.resource} · ${p.level} 级 · MP ${p.stats[11]}/${p.stats[13]}`;return o});
-   if(!options.length){const o=document.createElement('option');o.value='';o.textContent='暂无已确认可施放的出战宠物';options.push(o)}choice.replaceChildren(...options);
+   if(!options.length||stale){
+    const o=document.createElement('option');o.value='';o.disabled=true;
+    o.textContent=stale?'出战名单已变，请重新选择施法宠物':'暂无已确认可施放的出战宠物';
+    options.unshift(o);
+   }
+   choice.replaceChildren(...options);
   }
-  choice.value=this.selectedSlot===null?'':String(this.selectedSlot);choice.disabled=!this.bound()||this.v.live.ready!==true||!!this.flight||!rows.length;
+  choice.value=stale||this.selectedSlot===null?'':String(this.selectedSlot);choice.disabled=!this.bound()||this.v.live.ready!==true||!!this.flight||!rows.length;
   if(this.preview&&!this.previewValid()){this.preview=null;this.note='施法宠、目标、位置、MP 或连接已变化，请重新预览。'}
   // Separate drag source remains usable before a monster is selected. The
   // existing preview/confirm buttons keep their casting and keyboard behavior.

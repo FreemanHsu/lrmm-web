@@ -78,6 +78,24 @@ function quantity(f,value){f.ui.quantityInput.value=value;f.ui.quantityInput.oni
   f.ui.event({type:'storage_operation',epoch:4,operation:{kind:'storage_item',epoch:4,request_id:requestId,status:'confirmed'}});
   f.calls[0].reject(Error('late'));await p;assert.equal(f.refreshes,0);assert.equal(f.ui.operation.status,'confirmed');
  }
+ // Only an explicitly offered ordinary glove can use the non-stack path.
+ for(const direction of ['deposit','withdraw']){
+  f=stacked(direction);const glove=item(3,5917,1),cap=f.ui.capabilities[84];
+  if(direction==='deposit')f.world.inventory.pocket={3:glove};else stored(f,{3:glove});
+  assert.equal(f.ui.candidate(direction,3),null);
+  cap.item_ids.push(5917);assert.equal(f.ui.candidate(direction,3).expected_source.item,5917);
+  assert.equal(f.ui.candidate(direction,3,2),null);
+  cap.stack_limits[5917]=999;assert.equal(f.ui.candidate(direction,3),null);delete cap.stack_limits[5917];
+  for(const field of ['option','option_level','duration','synergy','synergy_level']){
+   glove[field]=1;assert.equal(f.ui.candidate(direction,3),null);glove[field]=0;
+  }
+  if(direction==='deposit')stored(f,{0:item(0,5917,1)});else f.world.inventory.pocket={0:item(0,5917,1)};
+  assert.equal(f.ui.candidate(direction,3),null);assert.equal(f.calls.length,0);
+ }
+ f=stacked();f.world.inventory.pocket={3:item(3,357,1)};
+ f.ui.capabilities[84].item_ids.push(357);f.ui.capabilities[84].stack_limits[357]=999;
+ assert.equal(f.ui.candidate('deposit',3),null);assert.equal(f.calls.length,0);
+ f.ui.paint();assert.doesNotMatch(f.nodes.get('storage-deposit').children[0].textContent,/357/);
  // Full storage may merge, but quantity cannot be split across multiple heaps.
  f=stacked();stored(f,{0:item(0,8115,998),1:item(1,8115,994)},2);
  assert.ok(f.ui.candidate('deposit',3,5),'skip insufficient first stack, use later fitting stack');

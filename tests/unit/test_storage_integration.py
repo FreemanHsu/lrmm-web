@@ -93,7 +93,7 @@ class StorageIntegrationTests(unittest.IsolatedAsyncioTestCase):
   obj.update(expected_source=copy.deepcopy(row),quantity=2)
   cap=self.b.storage_capabilities_view()['84']
   self.assertEqual(cap['stack_limits'],{'8115':999})
-  self.assertEqual(cap['item_ids'],[5904,8115])
+  self.assertEqual(cap['item_ids'],[5904,5917,8115])
   for bad in (dict(row,duration=1),dict(row,count=1000),dict(row,item=8116)):
    self.b.world['inventory']['pocket']['3']=bad
    with self.assertRaises(ValueError):await self.b.api_post('/api/storage/item',dict(obj,expected_source=copy.deepcopy(bad)))

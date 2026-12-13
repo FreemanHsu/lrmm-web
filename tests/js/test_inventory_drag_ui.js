@@ -34,7 +34,7 @@ function fixture(pocket={1:item(1),3:item(3,990),4:item(4,1,{item:5904}),5:item(
  // Match the root's sibling paint order, including final drag paint.
  const paints=[gameplay.paint.bind(gameplay),transfer.paint.bind(transfer)];let painting=false;
  for(const ui of [gameplay,transfer])ui.paint=()=>{if(painting)return;painting=true;try{for(const paint of paints)paint();drag.paint()}finally{painting=false}};
- const sync=(world=w,cap=capability)=>{gameplay.sync(world);transfer.sync({epoch:live.epoch,ready:live.ready,world,inventory_transfer_capability:cap});drag.sync({epoch:live.epoch,ready:live.ready,world})};sync();
+ const sync=(world=w,cap=capability,v2)=>{gameplay.sync(world);transfer.sync({epoch:live.epoch,ready:live.ready,world,inventory_transfer_capability:cap,inventory_transfer_capability_v2:v2});drag.sync({epoch:live.epoch,ready:live.ready,world})};sync();
  const event=e=>{const event={epoch:live.epoch,id:++id,...e};gameplay.event(event);transfer.event(event);drag.event(event)};
  const gesture=(slot,dataTransfer=new Transfer(),extra={})=>({target:bag.children[slot],dataTransfer,shiftKey:false,prevented:false,preventDefault(){this.prevented=true},...extra});
  const start=(slot=1)=>{const e=gesture(slot);bag.dispatch('dragstart',e);return e};
@@ -60,6 +60,18 @@ let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS
    assert.deepEqual(f.calls[0].body.expected_source,f.w.inventory.pocket[source]);assert.deepEqual(f.calls[0].body.expected_target,f.w.inventory.pocket[target]||null);
    f.calls[0].resolve({status:'pending'});await sent;
   }
+ });
+ await check('leaf drag only previews under v2 and does not fall back to a full-stack swap',async()=>{
+  const leaf=(slot,count)=>item(slot,count,{item:357}),f=fixture({1:leaf(1,3),3:leaf(3,998),4:leaf(4,999)});
+  const v2={profile_id:'ordinary-stack-transfer-v2',items:[311,319,357,875,3704,3705,8101,8127,8143,8144,8205,8344,8345,9391],max_count:999};
+  assert.equal(f.drop(f.start(),2,{shiftKey:true}).accepted,false);
+  f.sync(f.w,null,v2);
+  assert.equal(f.drop(f.start(),2,{shiftKey:true}).accepted,true);f.transfer.setQuantity('2');assert.equal(f.transfer.choice.mode,'split');
+  f.drag.cancel();assert.equal(f.drop(f.start(),4).accepted,false);
+  assert.equal(f.drop(f.start(),3).accepted,true);f.transfer.setQuantity('2');assert.equal(f.transfer.choice,null);
+  f.transfer.setQuantity('1');assert.equal(f.transfer.choice.mode,'merge');
+  f.sync(f.w,null);await f.transfer.confirm();assert.equal(f.calls.length,0);
+  assert.equal(f.drop(f.start(),2).accepted,true);assert.equal(f.previews.at(-1),'move');assert.equal(f.calls.length,0);
  });
  await check('reviewed stack family drag shares current quantity capability and never posts on drop',async()=>{
   const ids=[311,319,875,3704,3705,8101,8127,8143,8144,8205,8344,8345,9391],cap={profile_id:'ordinary-stack-transfer-v1',items:ids,max_count:999};

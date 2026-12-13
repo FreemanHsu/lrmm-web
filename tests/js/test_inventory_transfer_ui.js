@@ -318,6 +318,43 @@ let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS
   f.ui.sync({epoch:7,ready:true,world:{...f.w,inventory_previous:previous}});assert.match(f.node('status').textContent,/上次记录：交换.*此前操作未完整确认/);
   assert.equal(f.ui.operation,null);assert.equal(f.calls.length,0);assert.equal(f.ui.locked(),false);
  });
+ const cap2=()=>({profile_id:'ordinary-stack-transfer-v2',items:[311,319,357,875,3704,3705,8101,8127,8143,8144,8205,8344,8345,9391],max_count:999});
+ const seed=(f,v2,v1=capability())=>f.ui.sync({epoch:7,ready:true,world:f.w,inventory_transfer_capability:v1,inventory_transfer_capability_v2:v2});
+ await check('357 is gated by the exact v2 field while v1 retains its thirteen IDs',async()=>{
+  const leaf=item(1,9,{item:357}),old=item(3,9,{item:319}),f=fixture({1:leaf,3:old},capability());
+  const bad=[undefined,null,capability(),{...cap2(),extra:1},{...cap2(),profile_id:'ordinary-stack-transfer-v1'},
+   {...cap2(),max_count:1000},{...cap2(),items:cap2().items.reverse()},
+   {...cap2(),items:cap2().items.map(id=>id===357?'357':id)},{...cap2(),items:[...cap2().items,5917]},
+   {...cap2(),items:cap2().items.map(id=>id===357?319:id)},{...cap2(),items:Object.assign(cap2().items,{extra:1})}];
+  for(const value of bad){
+   seed(f,value);assert.equal(f.ui.quantitySource(old,3),true);
+   f.choose();await f.ui.confirm();assert.equal(f.calls.length,0);assert.equal(f.ui.quantitySource(leaf,1),false);
+  }
+  f.w.inventory_transfer_capability_v2=cap2();seed(f,undefined,null);assert.equal(f.ui.quantitySource(leaf,1),false);
+  seed(f,cap2(),null);assert.equal(f.ui.quantitySource(leaf,1),true);assert.equal(f.ui.quantitySource(old,3),true);
+  f.choose(1,2,'8');assert.equal(f.ui.choice.mode,'split');const oldChoice=f.ui.choice;
+  seed(f,null);assert.equal(f.ui.choiceValid(oldChoice),false);await f.ui.confirm();assert.equal(f.calls.length,0);
+ });
+ await check('357 caps, cancel, stale state, two-slot evidence and isolated history',async()=>{
+  const leaf=(slot,count)=>item(slot,count,{item:357});
+  const f=fixture({1:leaf(1,3),3:leaf(3,998),4:leaf(4,999)});
+  seed(f,cap2());f.ui.selectSource(1);assert.match(f.node('preview').textContent,/999/);
+  assert.equal(f.ui.targetAllowed(4),false);assert.equal(f.ui.targetAllowed(3),true);
+  for(const n of ['0','2','3','999','1.0','1e0']){
+   f.choose(1,3,n);assert.equal(f.ui.choice,null);
+   if(n==='2')assert.match(f.node('preview').textContent,/还可合入 1 个/);
+   await f.ui.confirm();assert.equal(f.calls.length,0);
+  }
+  f.choose(1,2,'2');assert.equal(f.ui.choice.mode,'split');f.ui.cancel();await f.ui.confirm();assert.equal(f.calls.length,0);
+  f.choose(1,3,'1');assert.equal(f.ui.choice.mode,'merge');
+  const before=clone(f.w),task=f.ui.confirm();assert.deepEqual(clone(f.w),before);assert.equal(f.calls.length,1);
+  f.event({type:'inventory_delta',slot:1,item:leaf(1,2)});assert.equal(f.ui.operation.status,'pending');
+  seed(f,null);assert.equal(f.ui.locked(),true);f.operation('confirmed');
+  f.calls[0].resolve({status:'pending'});await task;assert.equal(f.ui.operation.status,'confirmed');assert.equal(f.calls.length,1);
+  const g=fixture({1:leaf(1,3)}),previous=history();previous.operation.item=leaf(1,3);
+  g.ui.sync({epoch:7,world:{...g.w,inventory_previous:previous},inventory_transfer_capability:capability()});
+  assert.deepEqual(clone(g.ui.previous),previous);g.choose();await g.ui.confirm();assert.equal(g.calls.length,0);
+ });
  await check('exact top-level capability opens all thirteen ordinary stack IDs with shared split and merge rules',async()=>{
   for(const id of TRANSFER_ITEMS){
    const a=item(1,9,{item:id}),b=item(3,990,{item:id}),f=fixture({1:a,3:b},capability());

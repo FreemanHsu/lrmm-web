@@ -4,6 +4,25 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const html=fs.readFileSync(__dirname+'/../../web/index.html','utf8');
 const source=fs.readFileSync(__dirname+'/../../web/play-shell.js','utf8');
+// experience.js moves the three named shell areas into #command-body.
+// An undeclared area creates an implicit column even with two explicit tracks.
+{
+ const shell=fs.readFileSync(__dirname+'/../../web/play-shell.css','utf8');
+ const css=fs.readFileSync(__dirname+'/../../web/experience.css','utf8');
+ const areas=['battle-hud','member-selection','battle-panel'].map(id=>{
+  const rule=shell.match(new RegExp('#'+id+'\\s*\\{[^}]*?grid-area:\\s*([\\w-]+)'));
+  assert.ok(rule,id+' must have a grid area');return rule[1];
+ });
+ assert.match(css,/#command-body\s*>\s*div\s*\{[^}]*display:\s*contents/,'the squad wrapper must expose both grid items');
+ const widths=new Set();
+ for(const [,template] of css.matchAll(/#command-body\s*\{[^}]*grid-template-areas:\s*([^;}]+)/g)){
+  const rows=[...template.matchAll(/"([^"]+)"/g)].map(m=>m[1].trim().split(/\s+/));
+  assert.deepEqual(new Set(rows.flat()),new Set(areas),'each command layout must place all three areas');
+  assert.ok(rows.every(row=>row.length===rows[0].length));
+  widths.add(rows[0].length);
+ }
+ assert.ok(widths.has(1)&&widths.has(2),'compact and wide command layouts');
+}
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(ids.length,new Set(ids).size,'DOM IDs must stay unique');
 const nodes=new Map(),observers=[];

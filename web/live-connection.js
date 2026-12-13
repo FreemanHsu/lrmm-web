@@ -270,6 +270,10 @@ class LiveConnection {
     cancelled.add(slot);
    }
    ownerRoster(e.pets,motion);
+   for(const [key,row] of Object.entries(e.pets)){
+    const old=this.ownerPets[key];
+    if(row.storage===0&&old?.generation===row.generation&&old.resource!==row.resource)ownerError();
+   }
    const pets=copy(e.pets);
    for(const slot of added)motion.set(slot,copy(motion.get(slot)));
    this.motion=motion;this.targets=new Map([...motion].map(([slot,actor])=>[slot,actor.target]));
@@ -282,8 +286,19 @@ class LiveConnection {
   }
   if(e.id<=this.lastId)return;this.lastId=e.id;
   if(e.epoch!==undefined&&e.epoch<this.epoch)return;
+  if(e.type==='pet_position_uncertain'){
+   const m=this.motion.get(e.slot);
+   if(!this.ready||e.epoch!==this.epoch||!integer(e.entry_generation,1)||e.entry_generation!==this.entryGeneration||
+      !integer(e.slot,1,3)||!integer(e.generation,1)||!m||m.generation!==e.generation||
+      !integer(e.motion_revision,1)||e.motion_revision<=m.motion_revision)return;
+   // No movement, acknowledgement, or pending-slot change. A genuine later
+   // same-generation 76 can establish a new stationary position.
+   this.motion.set(e.slot,{...m,motion_revision:e.motion_revision,
+    position_valid:false,position_requires_resync:true,position_source:'pet_attack'});
+   this.onEvent(e);return;
+  }
   if(['owner_motion_eligibility','consumable_delay_state','character_color','hero_revival','chat_state','party_state','player_trade','equipment_delta','equipment_operation','pet_equipment_operation','growth_operation','skill_allocation_operation','skill_learning','quest_action','quest_handoff','npc300_guidance','player_growth','player_stats','skills_state','skill_effects','skill_operation','gold','quests_state','nickname','storage_session','storage_operation','storage_purchase_operation','storage_gold_operation','storage_pet_operation','shop_session','shop_sale_session','shop_sale_operation','pet_synthesis_service','synthesis_techniques','pet_synthesis_operation','pet_revive_service','pet_revive_operation','pet_revive_all_operation','pet_revive_scroll_operation','shop_operation','pet_operation','pet_notice'].includes(e.type)&&e.epoch!==this.epoch)return;
-  if(e.type==='battle_feedback'){
+  if(e.type==='battle_feedback'||e.type==='skill_broadcast'){
    if(this.ready&&e.epoch===this.epoch&&integer(this.entryGeneration,1)&&e.entry_generation===this.entryGeneration)this.onEvent(e);
    return;
   }
@@ -331,6 +346,11 @@ class LiveConnection {
    if(!current)return;
    if(current.generation!==undefined&&(e.epoch!==this.epoch||e.generation!==current.generation
     ||!integer(e.motion_revision,0)||e.motion_revision<=(current.motion_revision??0)))return;
+   if(current.position_source==='pet_attack'&&e.position_source!=='wire_76')return;
+   if(e.slot>0&&e.position_source==='wire_76'){
+    ownerActor(e);
+    if(e.position_valid===true&&e.cell.some((n,i)=>n!==e.target[i]))return;
+   }
    this.motion.set(e.slot,e);if(e.slot===0)this.motionTargetsSeen?.add(JSON.stringify(e.target));this.targets.set(e.slot,e.target);this.onUpdate(e);
    if(this.pending.memberMove)this.confirmMemberMove(e);else this.pending.delete(e.slot);
    this.received.push({...e,applied_bridge_ms:this.bridgeNow()});this.received=this.received.slice(-200);this.onEvent(e)

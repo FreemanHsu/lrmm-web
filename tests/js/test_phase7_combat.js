@@ -76,3 +76,20 @@ const hit=(source,target,data={})=>event('combat',{source,target,damage:10,...da
  assert.ok(!game.hits.some(h=>h.target==='4:2'));assert.equal(world.combat.target,null);
  console.log('Phase 7 combat replay passed. Stops, switching, death, reused IDs, pet ownership.');
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+// A spectator sees one observation. No damage, implicit attack or replay.
+{
+ const source={key:'3:28',name:'Lake',kind:3,id:28,entry_generation:72};
+ world.entities[source.key]=source;world.entities['4:31']=monster(31,73);
+ game.v.live.entryGeneration=6;
+ context.window.SkillCatalog={entries:{8:{name:'火球术'}}};
+ const cast={type:'skill_broadcast',id:++serial,epoch:9,entry_generation:6,
+   source:'3:28',target:'4:31',source_kind:3,source_id:28,target_kind:4,target_id:31,
+   source_entry_generation:72,target_entry_generation:73,skill:8,level:2,raw_result:1};
+ game.log=[];const before=JSON.stringify(world),attacks=[...game.attacks];
+ game.event(cast);game.event(cast);
+ for(const changes of [{source_entry_generation:71},{target_entry_generation:99},{epoch:8},
+    {entry_generation:7},{source_id:17},{source:undefined}])game.event({...cast,id:++serial,...changes});
+ assert.equal(game.log.length,1);assert.match(game.log[0],/Lake.*火球术（旁观）/);
+ assert.equal(JSON.stringify(world),before);assert.deepEqual([...game.attacks],attacks);
+}

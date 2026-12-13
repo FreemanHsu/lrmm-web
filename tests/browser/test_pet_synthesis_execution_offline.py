@@ -90,8 +90,9 @@ def scenarios(page, out, report):
         page.locator('#pet-synthesis-confirm').click()
         page.wait_for_function('__t661.posts.length==='+str(count))
 
-    page.locator('[data-panel-target="pet-synthesis-panel"]').click()
+    from experience_controls import front
     seed(661)
+    front(page, 'pet-synthesis-panel')
     assert '该阶技巧经验：13' in page.locator('#pet-synthesis-result').inner_text()
     assert '3210 GP' in page.locator('#pet-synthesis-cost').inner_text()
     preview()

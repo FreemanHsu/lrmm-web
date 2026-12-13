@@ -26,6 +26,16 @@ test('module, slots, literal names, preview and cancel make zero writes',async()
  x.ui.select();x.ui.selectCaster('1');assert.equal(x.ui.preview,null);assert.equal(x.calls.length,0);assert.deepEqual(copy(x.ui.world),before);
  for(const bad of [true,false,null,'01',3,-1,1.5])assert.equal(x.ui.selectCaster(bad),false);
 });
+test('after changing roles a retired caster cannot silently become the only visible option',async()=>{
+ const x=setup();x.ui.selectCaster(1);assert.equal(x.ui.select(),true);
+ const next=state();next.epoch=4;next.last_event_id=20;x.live.epoch=4;
+ next.pet_target_capabilities.casters=next.pet_target_capabilities.casters.slice(0,1);
+ delete next.world.pets['0:1'];delete next.world.pets['0:2'];x.ui.sync(next);
+ const node=x.node('caster');assert.equal(node.children.length,2);
+ assert.equal(node.value,'');assert.match(node.children[0].textContent,/重新选择/);
+ assert.equal(x.ui.select(),false);await x.ui.confirm();assert.equal(x.calls.length,0);
+ assert.equal(x.ui.selectCaster(0),true);assert.equal(node.value,'0');assert.equal(node.children.length,1);
+});
 test('confirm posts one exact bounded body; duplicate confirm and cancel never resend',async()=>{
  for(let slot=0;slot<3;slot++){
   const x=setup(),before=copy(x.ui.world);x.ui.selectCaster(slot);x.ui.select();const p=x.ui.confirm(),r=x.calls[0];await x.ui.confirm();x.ui.cancel();assert.equal(x.ui.select(),false);

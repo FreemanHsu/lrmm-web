@@ -85,6 +85,28 @@ class PetDriverTests(unittest.TestCase):
             change(s['storage_capabilities'])
             with self.assertRaises(d.helper.HarnessFailure):d.npc_target(s, True)
 
+    def test_phase8_requires_all_four_keepers_and_exact_item_policy(self):
+        s=online();original=d.npc_target(s,True)
+        current={k:dict(v,item_ids=[5904,5917,8115]) for k,v in d.FRONTIER_CAPABILITIES.items()}
+        s['storage_capabilities']=d.copy(current)
+        self.assertEqual(d.npc_target(s,True),original)
+        self.assertEqual(s['storage_capabilities'],current)
+        for change in (lambda c:c['86'].update(item_ids=[5904,8115]),
+                       lambda c:c['84']['item_ids'].append(357),
+                       lambda c:c['89'].update(item_ids=[5904,8115,5917]),
+                       lambda c:c['88'].update(item_ids=[5904,5917.0,8115]),
+                       lambda c:c['84']['stack_limits'].update({'5917':999}),
+                       lambda c:c['86']['pet_ids'].append(29),
+                       lambda c:c['89'].update(max_gold=4294967295),
+                       lambda c:c['88'].update(map='057'),
+                       lambda c:c.pop('86')):
+            s['storage_capabilities']=d.copy(current)
+            change(s['storage_capabilities'])
+            with self.assertRaises(d.helper.HarnessFailure):d.npc_target(s,True)
+        s['storage_capabilities']=d.copy(current)
+        s['latest'][0]['position_valid']=False
+        with self.assertRaises(d.helper.HarnessFailure):d.npc_target(s,True)
+
     def test_bounded_full_roundtrip_exact_raw_and_all_asset_protection(self):
         s=online();n=d.npc_target(s,True);initial=d.public(s,EP);b=budget()
         for direction in ('deposit','withdraw'):

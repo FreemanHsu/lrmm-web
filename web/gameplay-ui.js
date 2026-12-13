@@ -280,6 +280,21 @@ class GameplayUI {
    return;
   }
   const w=this.world;if(!w)return;
+  if(e.type==='skill_broadcast'){
+   // Observation only. A broadcast is neither a local cast nor a damage receipt.
+   if(!this.v.live.ready||e.epoch!==this.v.live.epoch||!Number.isSafeInteger(e.id)||e.id<=this.lastCombatEvent||
+      !Number.isSafeInteger(e.entry_generation)||e.entry_generation!==this.v.live.entryGeneration||
+      e.source_id===w.player.entity_id||!Number.isInteger(e.skill)||!Number.isInteger(e.level))return;
+   for(const role of ['source','target']){
+    const key=e[role],generation=e[role+'_entry_generation'];
+    if(key!==e[role+'_kind']+':'+e[role+'_id']||!Number.isSafeInteger(generation)||generation<1||
+       w.entities[key]?.entry_generation!==generation)return;
+   }
+   this.lastCombatEvent=e.id;
+   const label=window.SkillCatalog?.entries?.[e.skill]?.name||'技能 #'+e.skill;
+   this.log.push(this.combatLabel(e.source,false)+' → '+this.combatLabel(e.target,false)+' · '+label+'（旁观）');
+   this.log=this.log.slice(-8);this.paint();return;
+  }
   if(['attack_requested','attack_stopped','combat'].includes(e.type)&&Number.isSafeInteger(e.id)){
    if(e.id<=this.lastCombatEvent)return;
    this.lastCombatEvent=e.id;
@@ -307,6 +322,11 @@ class GameplayUI {
    w.player.nickname=e.nickname;
   }
   if(e.type==='skills_state'){w.skills=e.skills.map(row=>({...row}));w.skill_points=e.skill_points;w.skills_snapshot_complete=e.complete===true}
+  // Modern active rows are replaced atomically by owner_pets. Legacy
+  // unversioned packets cannot overwrite a reused slot in that roster.
+  const ownerRoster=Number.isSafeInteger(this.v?.live?.ownerRevision);
+  if(ownerRoster&&(e.type==='pet'||e.type==='vitals'&&e.actor_kind<3||
+     e.type==='entity_state'&&[0,1,2].some(slot=>e.key===slot+':'+w.player.entity_id)))return;
   if(e.type==='pet')w.pets[`${e.pet.storage}:${e.pet.slot}`]=e.pet;
   if(e.type==='owner_pets'){
    if(!this.v.live.ready||e.epoch!==this.v.live.epoch||!Number.isSafeInteger(e.revision)||e.revision<1||e.revision<=(w.pet_roster_revision??0))return;
@@ -507,6 +527,9 @@ class GameplayUI {
   const members=[...(owner?[{actor:3}]:[]),...pets.map(p=>({actor:p.slot,generation:p.generation}))]
    .filter(m=>world.combat?.target!==target||!this.fighting.has(m.actor));
   if(!members.length){this.note('所选成员已收到攻击命令。请等待战果或停止攻击。');return}
+  // Revoking the pre-attack position can supersede a delayed movement
+  // update. Wait for that pet's receipt before sending any of this group.
+  if(members.some(m=>m.actor<3&&this.v.live.pending?.has(m.actor+1)))throw Error('请先等待出战宠物的移动确认，再下达攻击命令。');
   const flight={world,epoch,stream,target,cancelled:false,mayHaveSent:false,settled:false};this.attackFlight=flight;this.paint();
   const current=()=>this.attackFlight===flight&&this.world===world&&this.v.live.epoch===epoch&&this.v.live.generation===stream;
   try{
@@ -824,8 +847,10 @@ class GameplayUI {
   $('battle-stop').textContent=this.attackFlight?.stop?'正在停止…':this.attackFlight?'取消后续攻击':'停止攻击';$('battle-stop').disabled=!ready||!!this.attackUncertain||(actionBusy&&(!this.attackFlight||!!this.attackFlight.stop));$('drop-pickup').disabled=!ready||actionBusy||!drop||!!w?.pickup_pending[this.selectedDrop]||w?.inventory_operation?.status==='pending'||![0,1].includes(drop?.kind)||!!coreReason;
   const capacityNote=$('drop-capacity-note');if(capacityNote)capacityNote.textContent=ready&&Object.keys(w?.inventory?.pocket||{}).length>=80?'背包已满：请先回城出售或整理出空槽。普通拾取暂不尝试满包堆叠。':'';$('drop-pickup').title=coreReason;$('drop-cancel').disabled=!this.selectedDrop;$('drop-list').disabled=!ready||actionBusy;
   $('actor-health').textContent=w?[`角色 ${w.player.hp}/${w.player.max_hp} · ${w.player.hp===0?'死亡':this.fighting.has(3)?'接近／攻击中':'待命'}`,...Object.values(w.pets).filter(p=>p.storage===0).map(p=>{
-   const state=p.status===1||p.variant===1||p.stats_current===true&&p.hp===0?'死亡':this.fighting.has(p.slot)?'接近／攻击中':'跟随';
-   return `宠物${p.slot+1} ${this.name(p.resource)} ${window.PetUI?.vitals?.(p)||'属性待同步'} · ${state}`;
+   const info=window.PetUI?.petStatus?.(p,this);
+   const state=p.status===1||p.variant===1||info?.hp===0?'死亡':this.fighting.has(p.slot)?'接近／攻击中':
+    !info||info.positionPending?'':'跟随';
+   return `宠物${p.slot+1} ${this.name(p.resource)} ${info?.text??'HP / MP 待同步'}`+(state?' · '+state:'');
   })].join('　｜　'):'角色与宠物状态待同步；请查看连接提示。';
   $('combat-log').textContent=this.log.join('\n')||'普通攻击结果将在这里显示';
   const inventoryBusy=actionBusy||this.statItemBusy||(!w?.inventory_operation?.prior_session&&['pending','unknown','conflict','unconfirmed'].includes(w?.inventory_operation?.status));
@@ -914,7 +939,8 @@ class GameplayUI {
  }
  petActor(slot){
   if(!Number.isInteger(slot)||slot<1||slot>3||!this.world?.pets?.[`0:${slot-1}`])return null;
-  const actors=this.v.sim.pets.filter(a=>a?.serverSlot===slot);return actors.length===1?actors[0]:null;
+  const actors=this.v.sim.pets.filter(a=>a?.serverSlot===slot),pet=this.world.pets['0:'+(slot-1)];
+  return actors.length===1&&actors[0].generation===pet.generation?actors[0]:null;
  }
  pos(key){const w=this.world;if(!w)return null;const [kind,id]=key.split(':').map(Number);if(id===w.player.entity_id&&kind<=3)return kind===3?this.v.sim.player?.pos:this.petActor(kind+1)?.pos??null;const e=w.entities[key];return this.v.remoteActors.get(key)?.player.pos||(e&&WorldNavigation.gridToWorld(...e.cell))}
  action(key,fallback=0){return performance.now()-(this.attacks.get(key)||-1e6)<450?2:fallback}

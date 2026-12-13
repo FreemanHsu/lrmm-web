@@ -112,3 +112,34 @@ def bind_attack_event(event, world, entries):
         event['received_after_death'] = True
         return None
     return entities.get(event['target'])
+
+def remote_skill_observation(world, first_seen, skill):
+    """Bind a 9A to first-sighting entities. This is never an asset or hit receipt."""
+    if not world or skill['source_kind'] > 3:
+        return {}
+    me = world.get('player', {}).get('entity_id')
+    source_id = skill['source_id']
+    if me is None or source_id == me:
+        return {}
+    # Only another hero or their pet acting on a monster or their own team.
+    if skill['target_kind'] != 4 and skill['target_id'] != source_id:
+        return {}
+    entities = world.get('entities', {})
+    owner_key = f'3:{source_id}'
+    owner = entities.get(owner_key)
+    if (not owner or owner.get('kind') != 3 or type(first_seen.get(owner_key)) is not int
+            or first_seen[owner_key] <= 0 or first_seen[owner_key] != owner.get('entry_generation')):
+        return {}
+    result = {}
+    for role in ('source', 'target'):
+        kind = skill[role + '_kind']
+        key = f"{kind}:{skill[role + '_id']}"
+        actor = entities.get(key)
+        generation = first_seen.get(key)
+        if (not actor or actor.get('kind') != kind or type(generation) is not int
+                or generation <= 0 or actor.get('entry_generation') != generation
+                or kind < 3 and actor.get('owner_entry_generation') != first_seen[owner_key]):
+            return {}
+        result[role] = key
+        result[role + '_entry_generation'] = generation
+    return result

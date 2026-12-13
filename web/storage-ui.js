@@ -5,6 +5,13 @@ function frozen(value){
  if(value&&typeof value==='object'){Object.values(value).forEach(frozen);Object.freeze(value)}
  return value;
 }
+// A bag split capability does not grant storage rights. 5917 and 5904
+// are single pieces. Never infer a stack limit from the source quantity.
+function supportedItem(cap,id){
+ if(!Array.isArray(cap?.item_ids)||!cap.item_ids.includes(id))return false;
+ const limit=cap.stack_limits?.[id];
+ return id===8115?limit===999:(id===5904||id===5917)&&limit===undefined;
+}
 class StorageUI {
  constructor(view){
   this.v=view;this.$=id=>document.getElementById(id);this.version=0;this.clear();
@@ -237,7 +244,7 @@ class StorageUI {
   if(Object.keys(stored).length!==Object.keys(c.items).length)return null;
   const cap=this.capabilities[n.resource],stackLimit=cap?.stack_limits?.[source?.item];
   const ordinary=r=>Number.isInteger(r.count)&&r.count>=1&&r.count<=65535&&['option','option_level','duration','synergy','synergy_level'].every(k=>r[k]===0);
-  if(!Number.isInteger(slot)||slot<0||slot>=(kind==='deposit'?80:c.item_capacity)||!source||source.slot!==slot||!(cap?.item_ids||[]).includes(source.item)||!ordinary(source)||!Number.isInteger(quantity)||quantity<1||quantity>source.count)return null;
+  if(!Number.isInteger(slot)||slot<0||slot>=(kind==='deposit'?80:c.item_capacity)||!source||source.slot!==slot||!supportedItem(cap,source.item)||!ordinary(source)||!Number.isInteger(quantity)||quantity<1||quantity>source.count)return null;
   const slots=Array.from({length:limit},(_,i)=>i),empty=slots.find(i=>!dest[i]),same=Object.values(dest).filter(r=>r.item===source.item);
   let targetSlot=empty;
   if(stackLimit===undefined){
@@ -350,8 +357,8 @@ class StorageUI {
   if(visible&&s?.complete&&!c.unowned&&!deposit.length&&!blocked){
    const hint=document.createElement('p');
    const unread=rows.some(row=>!s.item_details?.[row.slot]);
-   const ids=this.capabilities[f.resource]?.item_ids;
-   const names=Array.isArray(ids)&&ids.length?ids.map(id=>this.itemName(id)).join('、'):'';
+   const cap=this.capabilities[f.resource],ids=cap?.item_ids;
+   const names=Array.isArray(ids)?ids.filter(id=>supportedItem(cap,id)).map(id=>this.itemName(id)).join('、'):'';
    hint.textContent=unread?'请先查看仓库中每件物品的详情，再选择存取。':
     (rows.length?'':'物品仓库为空。')+'当前没有可存入的物品。'+(names?'可存的普通物品包括'+names+'，还需满足数量与容量条件。':'');
    deposit.push(hint);

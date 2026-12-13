@@ -68,6 +68,7 @@ class FireballUI {
   if(!capability(this.capability))return '当前火球术配置能力未确认，暂不能施放。';
   if(!this.learned())return '需完整同步本人已学火球术等级及对应配置。';
   if(!stats(p))return '等待存活角色的完整 HP、MP 同步。';
+  const cooldown=root.ownerSkillCooldown?.reason(w);if(cooldown)return cooldown;
   if(this.cooldown())return '共享冷却剩余 '+this.cooldown()+' 秒。';
   if(p.stats[11]<this.capability.mp_cost)return `火球术需要主人 ${this.capability.mp_cost} MP，当前 MP 不足。`;
   return '';
@@ -185,7 +186,7 @@ class FireballUI {
  paint(){
   if(this.preview&&!this.previewValid()){this.preview=null;this.note='目标、技能、MP 或连接已变化，请重新选择。'}
   const remaining=this.cooldown();
-  if(remaining&&this.cooldownTimer==null){
+  if(remaining&&root.ownerSkillCooldown?.world!==this.world&&this.cooldownTimer==null){
    this.cooldownTimer=setTimeout(()=>{this.cooldownTimer=null;this.paint()},Math.min(1000,Math.max(16,this.cooldownUntil-this.v.live.bridgeNow()-(remaining-1)*1000)));
   }
   const gate=this.gate(),p=this.preview,m=this.bound()?this.selected():null,op=this.bound()?this.operation:null;

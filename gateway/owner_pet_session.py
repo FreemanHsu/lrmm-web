@@ -88,6 +88,23 @@ class OwnerPetSession:
         """Latch out buffered old packets until the next real entry reset."""
         self.owner_pet_context = None
 
+    def invalidate_pet_attack_position(self, active, generation, before_write):
+        """An attack may move its caster without supplying a new position."""
+        slot = active + 1
+        if (generation is None or not self._owner_pet_current()
+                or before_write is None or self.latest.get(slot) is not before_write
+                or before_write.get('generation') != generation):
+            # A 76 delivered during drain already replaced the old motion.
+            return
+        revision = before_write['motion_revision'] + 1
+        # Replace instead of mutating: a delayed pre-attack 76 still owns its
+        # previous revision and must not be delivered as the new position.
+        self.latest[slot] = dict(before_write, motion_revision=revision,
+                                 position_valid=False, position_requires_resync=True,
+                                 position_source='pet_attack')
+        self.emit('pet_position_uncertain', entry_generation=self.entry_generation,
+                  slot=slot, generation=generation, motion_revision=revision)
+
     def _owner_pet_current(self):
         context = self.owner_pet_context
         return (context is not None and type(self.epoch) is int

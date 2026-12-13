@@ -9,14 +9,43 @@
 main.in-world #field-chat::before{content:"1707 · 测试服";position:absolute;bottom:100%;left:4px;padding:1px 6px;border-radius:4px 4px 0 0;background:#102936da;color:#fae0a8;font:12px/17px system-ui;pointer-events:none}
 .server-name,.native-portraits,#field-feedback,#field-chat{display:none}
 #play-tools :is(.native-menu,#field-tools){display:flex;gap:3px;flex-wrap:wrap}
-#command-body{display:grid;grid-template-columns:minmax(210px,1fr) minmax(255px,1.2fr);gap:8px}
-#command-body :is(#battle-hud,#battle-panel,#member-selection){contain:none;overflow:visible;max-height:none}
-#command-body #member-selection{margin-top:6px}
-#command-body #battle-panel{min-width:0}
-#play-windows #command-panel{width:min(660px,100%)}
+/* experience.js wraps the HUD and member picker together. Keep all three
+   play-shell grid areas explicit so battle never creates an implicit column. */
+#command-body{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);
+ grid-template-areas:"team battle" "members battle";align-items:start;
+ gap:8px;overflow-wrap:anywhere
+}
+#command-body>div{display:contents}
+#command-body :is(#battle-hud,#battle-panel,#member-selection){
+ min-width:0;contain:none;overflow:visible;max-height:none
+}
+#play-windows #command-panel{width:min(660px,100%);scrollbar-gutter:stable}
+#command-body #battle-panel .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+#command-body #battle-panel .controls>label:first-child{
+ display:grid;grid-template-columns:auto minmax(0,1fr);grid-column:1/-1
+}
+#command-body #battle-approach{grid-column:1/-1}
+#command-body #battle-focus{grid-template-columns:minmax(0,1fr);font-size:13px;gap:5px}
+#command-body .party-cast{flex-wrap:wrap}
+#play-windows #command-body :is(button,select){min-height:32px;line-height:1.35;overflow-wrap:anywhere}
 #play-windows #command-body .controls>button{padding:4px;font-size:13px}
 #play-windows #command-body .member-selection-panel button{padding:4px}
 #play-windows #command-body .member-selection-panel p{margin:0}
+/* The shell window scrolls beneath its sticky title. Keep only the combat
+   history separately bounded, so multi-line advice stays fully readable. */
+#command-body .member-selection-panel [role="status"]{position:static}
+#command-body :is(#battle-status,#drop-capacity-note,.party-reason,.party-result,.party-command){
+ max-height:none;overflow:visible
+}
+#command-body #combat-log{flex:none;max-height:10em;overflow:auto}
+@media(max-width:620px){
+ #command-body{grid-template-columns:minmax(0,1fr);grid-template-areas:"team" "battle" "members"}
+ #play-windows #command-body :is(button,select){min-height:36px}
+}
+@media(max-width:400px){
+ #command-body #battle-panel .controls>label:first-child{grid-template-columns:minmax(0,1fr);gap:2px}
+}
 #key-settings select{max-width:100%;font-size:13px}
 #key-settings p{font-size:13px}
 #key-settings #quickbar-source{flex:1 1 200px}
@@ -26,7 +55,6 @@ main.in-world #field-chat::before{content:"1707 · 测试服";position:absolute;
 #system-settings .session-notices{max-height:none;display:block}
 #system-settings .session-notices>*{display:block}
 #system-settings .session-notices :empty{display:none}
-@media(max-width:570px){#command-body{display:block}}
 @media(min-width:981px) and (min-height:620px){
  body{overflow:hidden}
  main{display:block;overflow:clip;max-width:none;width:100vw;padding:0;position:relative}

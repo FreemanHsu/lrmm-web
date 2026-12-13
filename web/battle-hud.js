@@ -6,7 +6,7 @@ const set=(node,text)=>{if(node.textContent!==text)node.textContent=text};
 function project(game,selection){
  const w=game.world,live=game.v.live;
  if(!live.ready||!w)return [];
- const selected=selection?.epoch===live.epoch?selection.actors:[];
+ const selected=selection&&selection.epoch===live.epoch&&selection.entry_generation===live.entryGeneration?selection.actors:[];
  return [w.player,...[0,1,2].map(i=>w.pets['0:'+i])].filter(Boolean).map(a=>{
   const owner=a===w.player,slot=owner?0:a.slot+1,actor=owner?3:a.slot;
   const chosen=selected.some(x=>x.slot===slot&&(owner||a.generation===x.generation));
@@ -16,20 +16,38 @@ function project(game,selection){
   const ordered=game.fighting.has(actor);
   // Conversion and equipment updates can retain a previous set of stats.
   // Only a complete current projection can supply the pet's new bars.
-  const current=owner||a.stats_current===true;
+  const pet=!owner&&root.PetUI?.petStatus?.(a,game);
+  const current=owner||(root.PetUI?.petStatus?Number.isInteger(pet?.hp):a.stats_current===true);
   const state=a.status===1||a.variant===1||current&&a.hp===0?'死亡':
    !current?'属性同步中':
    game.attackFlight?.actor===actor?'发送中':
    ordered?(game.observedActors.has(actor)?'已出手':moving?'接近中':'已下令'):
-   moving?'移动中':w.combat.target&&!game.fighting.size?'参战待核':'待命';
+   moving?'移动中':pet?.positionPending?'位置待确认':w.combat.target&&!game.fighting.size?'参战待核':'待命';
   return {slot,chosen,ordered,state,name:owner?a.name:(a.name||game.name(a.resource)),level:value(a.level),
    hp:value(current&&a.hp),maxHP:value(current&&a.max_hp),
    mp:value(current&&a.stats?.[11]),maxMP:value(current&&a.stats?.[13])};
  });
 }
+function positionIssue(game){
+ const live=game.v.live,w=game.world,owner=live.motion?.get(0);
+ if(!live.ready||!(w?.player?.hp>0)||w.player.status===1||!owner||w.combat?.target)return '';
+ const settled=m=>m?.position_valid===true&&!m.position_requires_resync&&
+  m.cell?.length===2&&m.cell.every((n,i)=>n===m.target?.[i]);
+ const names=settled(owner)?[]:['主人'];
+ // A pet can chase independently while its owner remains stationary.
+ // Use the current active slots regardless of which member is selected.
+ for(let slot=1;slot<=3;slot++){
+  const pet=w.pets['0:'+(slot-1)],m=live.motion.get(slot);
+  if(!pet||!Number.isSafeInteger(pet.generation)||pet.generation<1||m&&m.generation!==pet.generation)continue;
+  if(!settled(m)||m.position_source==='owner_projection'||m.position_source==='pet_attack')names.push('宠'+slot);
+ }
+ return names.join('、');
+}
 function positionGate(game){
  const {live,sim}=game.v,w=game.world,player=sim?.player,m=live.motion?.get(0);
- if(!live.ready||!w||!(w.player.hp>0)||!m||!player)return '等待角色同步';
+ if(!live.ready||!w||!m||!player)return '等待角色同步';
+ if(w.player.hp===0||w.player.status===1)return '角色已死亡，请返回复活点。';
+ if(!(w.player.hp>0))return '等待角色同步';
  if(live.movementUncertain||game.attackUncertain||game.attackFlight||live.movingPost||live.pending.size||
     game.busy||game.statItemBusy||w.combat?.target||game.fighting.size||root.fireballUI?.busy||
     game.v.quickbarConsumableGate?.()!==''||game.v.fireballGate?.()!=='')return '请先停战并等待操作确认';
@@ -59,7 +77,7 @@ function mount(game){
  let requested=null;
  reposition.onclick=()=>{
   const epoch=game.v.live.epoch;
-  if(requested===epoch||reposition.hidden)return;
+  if(requested===epoch||reposition.hidden||!positionIssue(game))return;
   const blocked=positionGate(game);
   if(blocked){game.note(blocked);return}
   requested=epoch;reposition.disabled=true;
@@ -149,10 +167,11 @@ function mount(game){
    !m?(Object.values(w.entities).some(e=>e.kind===4)?'请选择怪物':''):m.hp===0||m.status===1?'目标已死亡，请重选':game.attackFlight?'等待请求确认':
    game.busy?'等待操作完成':rows[0]?.hp===0?'请先复活':'');
   set(command,[active&&!game.targetReplaced?'攻击目标 '+game.name(active.resource)+' #'+active.id:'',message].filter(Boolean).join(' · '));
-  const owner=live.motion?.get(0);
-  reposition.hidden=!rows.length||!owner||!!w.combat?.target||(!owner.position_requires_resync&&owner.position_valid===true&&owner.cell?.every((n,i)=>n===owner.target?.[i]));
+  const issue=positionIssue(game);
+  reposition.hidden=!issue;
   reposition.disabled=requested===live.epoch;
-  reposition.title='走完后重新连接当前角色，刷新静止位置并清除原目标，不会自动施法。';
+  set(reposition,issue&&issue!=='主人'?issue+'位置待确认 · 重新入图':'重新入图核对位置');
+  reposition.title=issue?issue+'位置待确认。走完后重新连接当前角色，刷新队伍位置并清除原目标，不会自动攻击或施法。':'';
   cast.hidden=!!preview;confirm.hidden=!preview;confirm.disabled=!!gate;
   set(confirm,'确认火球术 · '+(profile?.mp_cost??'?')+' MP');
   cast.disabled=!!gate;cancel.hidden=!preview;

@@ -53,6 +53,23 @@ let groups=0;async function check(name,run){await run();groups++;console.log('PA
   f.event({...opened(),revision:2,result:{...result(),request_id:'request-1'}});f.calls[0].reject(Error('late HTTP error'));await p;
   assert.match(f.node('result').textContent,/当前组合无法合成（0%）/);assert.equal(f.refreshes,0);assert.deepEqual(copy(f.ui.world),before);
  });
+ await check('reverse is local, invalidates prior results and binds the new order only on query',async()=>{
+  const f=fixture();f.pair();assert.equal(f.node('reverse').disabled,false);
+  f.event(executable());assert.match(f.node('result').textContent,/50%/);
+  f.node('reverse').onclick();assert.equal(f.calls.length,0);
+  assert.equal(f.node('main').value,'1');assert.equal(f.node('sub').value,'0');
+  assert.equal(f.node('result').textContent,'');assert.equal(f.node('execute').disabled,true);
+  f.event(executable());assert.equal(f.node('result').textContent,'');
+  const p=f.ui.query();assert.equal(f.calls.length,1);
+  assert.deepEqual([f.calls[0].body.main_slot,f.calls[0].body.sub_slot],[1,0]);
+  assert.equal(f.node('reverse').disabled,true);f.ui.reverse();assert.equal(f.node('main').value,'1');
+  f.calls[0].resolve({});await p;
+ });
+ await check('reverse cannot reuse replaced or incomplete sources',async()=>{
+  const f=fixture();f.pair();f.ui.world.pets['1:1'].generation++;f.ui.reverse();
+  assert.equal(f.node('reverse').disabled,true);assert.equal(f.node('main').value,'');
+  await f.ui.query();assert.equal(f.calls.length,0);
+ });
  await check('cancel selection sends no POST and same slot cannot query',async()=>{
   const f=fixture();f.pair();f.ui.cancel();assert.equal(f.calls.length,0);assert.equal(f.node('main').value,'');f.choose('main',0);f.choose('sub',0);await f.ui.query();assert.equal(f.calls.length,0);
  });

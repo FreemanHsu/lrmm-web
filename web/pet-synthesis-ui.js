@@ -28,6 +28,7 @@ class PetSynthesisUI {
   this.$('list').onchange=e=>{const n=this.world?.entities?.[e.target.value];this.selected=this.supported(n)?{key:n.key,resource:n.resource}:null;this.paint()};
   this.$('open').onclick=()=>this.open();this.$('close').onclick=()=>this.close();
   this.$('main').onchange=()=>this.choose('main');this.$('sub').onchange=()=>this.choose('sub');
+  this.$('reverse').onclick=()=>this.reverse();
   this.$('query').onclick=()=>this.query();this.$('cancel').onclick=()=>this.cancel();
   this.$('execute').onclick=()=>this.previewExecution();this.$('confirm').onclick=()=>this.confirm();this.$('cancel-execution').onclick=()=>this.cancelExecution();
  }
@@ -61,6 +62,14 @@ class PetSynthesisUI {
   const other=which==='main'?'sub':'main';
   if(p&&p.slot!==this.choices[other]?.source.slot)this.choices[which]={...this.context(),source:copy(p),service:copy(this.flow.service)};
   this.message='请选择不同的主宠与副宠，再查询服务器结果。';this.paint();
+ }
+ reverse(){
+  if(this.gate())return;
+  const {main,sub}=this.choices;
+  if(!this.selectionValid(main)||!this.selectionValid(sub)||main.source.slot===sub.source.slot){this.paint();return}
+  this.invalidateSelection();this.queryBinding=null;this.executionNote='';
+  this.choices={main:sub,sub:main};
+  this.message='已对调主副宠，旧报价已失效。请重新查询。';this.paint();
  }
  cancel(){if(this.busy)return;this.invalidateSelection();this.message='已取消选择，未发送查询请求。';this.paint()}
  apply(flow){
@@ -242,7 +251,8 @@ class PetSynthesisUI {
    this.$(which).replaceChildren(option('',which==='main'?'请选择主宠…':'请选择副宠…'),...rows);this.$(which).value=this.choices[which]?String(this.choices[which].source.slot):'';this.$(which).disabled=!!gate;
   }
   const a=this.choices.main?.source,b=this.choices.sub?.source;
-  this.$('preview').textContent=a&&b?`主宠槽 ${a.slot} → 副宠槽 ${b.slot}。${uint(a.sex,255)&&a.sex===b.sex?'两宠性别相同；无同性合成效果时不满足普通性别条件，仍可查询服务器。':''}`:'请选择两只不同、存活且无装备的口袋宠物；如未显示，请先同步宠物后重新选择。主副方向会影响查询。';
+  this.$('preview').textContent=a&&b?`主宠槽 ${a.slot}（${a.level??'?'} 级）→ 副宠槽 ${b.slot}（${b.level??'?'} 级）。${uint(a.sex,255)&&a.sex===b.sex?'两宠性别相同；无同性合成效果时不满足普通性别条件，仍可查询服务器。':''}`:'请选择两只不同、存活且无装备的口袋宠物；如未显示，请先同步宠物后重新选择。主副方向会影响查询。';
+  this.$('reverse').disabled=!!gate||!a||!b;
   this.$('query').disabled=!!gate||!a||!b;this.$('cancel').disabled=this.busy||(!a&&!b);
   this.$('result').textContent=this.resultText();this.paintExecution();this.$('status').textContent=[this.message,gate].filter(Boolean).join(' ');
  }
