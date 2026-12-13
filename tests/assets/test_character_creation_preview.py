@@ -47,6 +47,15 @@ class CreationPreviewAssetTests(unittest.TestCase):
         self.assertEqual((report['status'], report['missing'], report['mismatched'], report['skipped']),
                          ('passed', [], [], []))
 
+    def test_cache_import_includes_every_browser_preview(self):
+        files = json.loads((preview.ROOT / 'assets-manifest.json').read_text())['files']
+        names = {candidate['images']['RGB565'] for candidate in self.manifest['candidates']}
+        self.assertEqual(len(names), 12)
+        for name in names:
+            raw = (self.output / name).read_bytes()
+            self.assertEqual(files['character-creation/' + name],
+                             dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest()))
+
     def test_raw_ina_order_timeline_flags_and_an_origins(self):
         for t, ref in enumerate(self.manifest['references']):
             ina = (self.client / ref['ina']).read_bytes()
