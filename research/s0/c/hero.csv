@@ -1,0 +1,5 @@
+id,source,status,type,birth_zone_idx,birth_zone_layernum,make_bonus_item0,make_bonus_item1,make_bonus_item2,issues
+hero:0,s_hero@0,verified,0,130,254,0,0,0,
+hero:96,s_hero@96,verified,1,130,254,0,0,0,
+hero:188,s_hero@188,verified,2,130,254,0,0,0,
+hero:284,s_hero@284,verified,3,130,254,0,0,0,

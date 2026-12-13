@@ -1,0 +1,6 @@
+source	rows	sha256
+REPO:docs/original-client/systems/actors.tsv	116	9123c55a91e4de775bfe5e535eb71f0df15f80d2b3cca1173860f982f80d7ae0
+REPO:docs/original-client/systems/economy.tsv	40	58e6d77f9cf1b8a5bc182011854687d20e85f70355b3fd63d0b03f3bba868c63
+REPO:docs/original-client/systems/interface.tsv	112	e4e782b8b7dbf032911fd8da392fd967836a6c747fe877b61e811eda4728f0d4
+REPO:docs/original-client/systems/session.tsv	26	4b6f85ea93796fca40011a07bafebb55dd5702878ba5dadb526ba4a7d2692d5b
+REPO:docs/original-client/systems/world.tsv	58	cce2e627da831d91a62cda179ab7babf32767263096d0923d73b6c2a695d1ffa

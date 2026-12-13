@@ -1,0 +1,11 @@
+{
+  "REPO": {
+    "web/daily-route.js": "ee300855ef1ffc35bffb82deae4743e62c1f1bf5067b173fddc9981df9b6bc76",
+    "gateway/pet_synthesis_recipes.py": "88048412cee8d6efd5ba0ddbf5e2a233021444dbc2c1e754a0227fe4ca356ca8",
+    "tools/map-registered-regions.json": "4d6caa3277c7d28a2351ddd9f21185701a71dc1b4b77b96e8b1887bf7eda7efe",
+    "tools/map-frontier.json": "7ceb64343acec9e8afaf3aa0e9f233a263c29c3b848841be83cb125112d90138"
+  },
+  "SNAP": {
+    "/root/mm2/server/zs1/myzone.cfg": "62f2926fe8a3a991b434c7173eb03810a876ac35471887e873e4164383107101"
+  }
+}

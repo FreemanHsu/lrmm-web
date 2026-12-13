@@ -1,0 +1,5 @@
+id,source,status,member_count,exp_add_rate,issues
+PartyExpRate:0,s_PartyExpRate@0,verified,1,0,
+PartyExpRate:9,s_PartyExpRate@9,verified,2,30,
+PartyExpRate:18,s_PartyExpRate@18,verified,3,60,
+PartyExpRate:27,s_PartyExpRate@27,verified,4,100,

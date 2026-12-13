@@ -1,0 +1,8 @@
+# F · 网页与网关的实际边界
+
+仓库根运行 `python3 -B research/s0/f/extract.py`，再执行 `shasum -a 256 -c research/s0/f/sources.sha256`。输入为当时 325 份 gateway/*.py、web/*.js、web/*.html 的工作树字节，含并行修改。另查 9 个本机导出的 JS 数据文件，均无 /api/ 路径，剔除其数据词元和随资源重建而变化的摘要。文件名单见 extract.py 的 generated。默认在内存重算并比较，追加 --write 才更新清单。只做静态分析，不实例化 Bridge。设计与输出索引见 [Web 契约](../../../server/contract/README.md)。
+
+- **请求**。从 gateway/bridge.py:125–162 的 http 和两类 api_post 取精确相等或集合分派，Standalone 覆盖父实现，末尾回落到 Bridge（delay）。提取网页完整字面量并逐处核实 5 个拼接点，星号代表展开的值域。equipment-ui.js:394 两种穿脱、monster-stun-ui.js:146 三种控制技、pet-synthesis-ui.js:93 打开/查询、storage-ui.js:277/288 四种写与五种会话动作。排除 startsWith 的路径前缀。90 个路径含 3 GET、86 个有效 POST、1 个只拒绝的 arm。89 个有网页引用，路径命中不保证入口在当前 UI 可点。有效包括实验开关。
+- **事件**。取 gateway 内有固定首参数的 emit，payload 是各调用关键字并集，** 代表动态展开，公共 id/type/bridge_ms 见 bridge.py:26，epoch 见 standalone.py:391。比对 live-connection.js 的 e.type 相等及列表分支。110 种中 75 有独立模式发送与网页分支，32 仅找到发送，3 种旧桥 connection、connection_error、codec_ready 排除。网页另接收 pet、pet_snapshot、pickup_requested，未发现对应固定发送，禁止当作必达收据。ready 是网页回调。没有把广播渲染、错误诊断或字面量匹配当作资产成功。
+- **状态**。standalone.py:422–447 的返回字典及 creation_summary 展开，另取 entry.py:45–59 的 map_entry 和各混入模块 self.world.update / 直接赋值。共 163 个静态路径，152 有网页同名词元，11 个仅找到服务端。web_tokens 仅列最多四处候选，通用词可能撞名，不能推出消费或完整嵌套类型。动态字典、实体实例、别名修改和按条件出现的载荷按容器核对。对未配对项，在对应阶段用合成事件注入页面，断言展示、忽略和状态恢复，未测前不作为必要回执。
+- **历史语义**。live-connection.js:201–242 先订阅后取快照，generation 与 revision 防旧回调，未提供可靠的断线增量重放。bridge.py:127–161 慢队列断流，写请求校验局部令牌、来源和大小，三种大正文特例参见 [现行合同](../../../docs/CONTRACTS.md)。409 通用异常并不能保证没发送，攻击目标变化是显式 sent=false 特例。选角原有 epoch、selection_id、slot、name 联合校验，见 character_selection_session.py:194–219。旧 login 仅 started，成功选角仍可能等不到入图，见 [第五阶段首次失败](../../../docs/evidence/t1801-experience/stage-acceptance.md)。原服页面直接使用时不可将新样例原样投递。

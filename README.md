@@ -58,6 +58,8 @@ flowchart LR
 | --- | --- |
 | `web/` | 页面、渲染、交互与浏览器会话管理；生成缓存也输出到此目录 |
 | `gateway/` | 游戏协议、登录选角、世界状态及 HTTP/SSE 网关 |
+| [`server/`](server/README.md) | 自研游戏服务端，筹备中。当前网页仍通过网关连接 1707 测试服 |
+| [`research/`](research/README.md) | 服务端重构期间的研究笔记、分析脚本和对照实验，重构完成后可独立移除 |
 | `tools/` | 原资源解析、缓存构建与验证工具 |
 | `scripts/` | 环境准备、本地配置、启动和默认测试入口 |
 | `tests/` | Python、JavaScript、资源与浏览器测试 |
