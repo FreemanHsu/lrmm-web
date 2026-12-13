@@ -123,6 +123,35 @@ const load=async image=>{image.onload();await Promise.resolve()};
  assert.equal(scene.casts.size,0);
  globals.performance.now=()=>1000;
  delete window.selfHealPresentation;
+ const monster={kind:4,id:56,key:'4:56',entry_generation:14,status:0,hp:60,resource:99,cell:[4,6],direction:0};
+ enter(monster);
+ const enemy=liveWorld.entities[monster.key],calls=[];
+ const fire={...self,skill:8,level:1,target:enemy.key,target_kind:4,target_id:56,target_entry_generation:14};
+ window.lowFireballPresentation={spectator(level,c,b){
+  assert.equal(c.world,liveWorld);assert.equal(b.actor,remoteActors.get(enemy.key).player);
+  assert.equal(b.caster,actor());calls.push(level);
+  return {current:{},retainActors:()=>true,casterPose:noop,cancelPose:noop,
+   step25ms:()=>calls.push('step'),drawTargetAfterBody:()=>calls.push('target'),
+   drawCasterAfterBody:()=>calls.push('caster')};
+ }};
+ for(const patch of [{skill:9},{level:2},{raw_result:0},{target_entry_generation:12}]){
+  emit('skill_broadcast',{...fire,...patch,id:++next});draw(current());
+ }
+ assert.deepEqual(calls,[]);
+ for(const level of [1,3]){
+  const shot={...fire,level,id:++next};
+  emit('skill_broadcast',shot);emit('skill_broadcast',shot);scene.stepCasts();
+  draw(current());scene.drawTarget(ctx,enemy);
+  assert.deepEqual(calls.splice(0),[level,'step','caster','target']);
+  if(level===1)enemy.entry_generation++;
+  else enemy.hp=0;
+  scene.drawTarget(ctx,enemy);draw(current());scene.stepCasts();
+  assert.equal(scene.casts.size,0);assert.deepEqual(calls,[]);
+  Object.assign(enemy,monster);
+ }
+ assert.equal(JSON.stringify(liveWorld.player),context);
+ delete window.lowFireballPresentation;
+ remoteActors.delete(enemy.key);delete liveWorld.entities[enemy.key];
  draw(liveWorld.entities[pet.key]);assert.equal(draws.at(-1)[0],game.images[99]);
  assert.equal(labels.at(-1)[0],'团团 · Iris');
  // Owner-blocked but pet-walkable cell. The local pet is never used for remote movement.

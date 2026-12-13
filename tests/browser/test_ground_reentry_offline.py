@@ -159,11 +159,28 @@ def verify(page, out, report):
     sync.wait_for(state='visible')
     assert '宠物 3 移动确认' not in page.locator('#field-log').inner_text()
     assert page.evaluate('__localCalls.length===2')
+    # A change of affected party members while pressed invalidates the click.
+    sync.hover()
+    page.mouse.down()
+    page.evaluate("""()=>{
+      const v=worldPreview;
+      for(let slot=1;slot<=3;slot++){
+        const key='0:'+(slot-1);
+        v.liveWorld.pets[key]={...v.liveWorld.pets[key],generation:slot};
+        v.live.motion.set(slot,{...v.live.motion.get(0),slot,generation:slot,position_valid:false});
+      }
+      battleHUD.paint();
+    }""")
+    assert sync.inner_text() == '主人、宠1、宠2、宠3位置待确认 · 重新入图'
+    assert sync.inner_text() == page.locator('#battle-position').text_content()
+    page.mouse.up()
+    assert page.evaluate('__localCalls.length===2')
+    page.screenshot(path=out/'party-position.png')
     sync.click()
     assert page.evaluate('__localCalls.length===3 && __localCalls[2]==="/api/resync"'), (
         page.evaluate('__localCalls'),page.locator('#battle-status').text_content())
     assert sync.is_hidden() and page.locator('#command-panel').is_hidden()
-    report['checks'].append('manual field position refresh uses the existing command exactly once')
+    report['checks'].append('changed party label cancels held press, fresh field click resyncs once')
     report['synthetic']=True
 
 

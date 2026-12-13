@@ -100,9 +100,12 @@ function move(effect,destination,speed){
  }
  effect.residual=0;
 }
+const spectatorMode=Symbol('spectator');
 class LowFireballPresentation {
- constructor(pack,{now=()=>performance.now(),audioFactory=url=>new Audio(url),baseUrl='fireball-low/'}={}){
-  this.pack=validPack(pack)?pack:null;this.now=now;this.audioFactory=audioFactory;this.baseUrl=baseUrl;
+ constructor(pack,{now=()=>performance.now(),audioFactory=url=>new Audio(url),baseUrl='fireball-low/'}={},mode){
+  this.observer=mode===spectatorMode;
+  this.pack=this.observer||validPack(pack)?pack:null;
+  this.now=now;this.audioFactory=audioFactory;this.baseUrl=baseUrl;
   this.context=null;this.contextIdentity=null;this.seenContext=null;this.seen=new Set();this.current=null;
   this.sounds=new Set();this.soundStates=new Map();this.soundEnabled=false;this.volume=1;this.destroyed=false;
   this.limitations=new Set(['target_action4_only_verified_419_idle']);if(!this.pack)this.limitations.add('invalid_asset_pack');
@@ -121,7 +124,7 @@ class LowFireballPresentation {
   this.limitations.add('integer_actor_feet_required');return false;
  }
  observe(operation,context,binding){
-  if(!this._live()||!this.pack||context!==this.context||!operation||operation.kind!=='fireball'||operation.skill!==8||!Number.isInteger(operation.level)||operation.level<1||operation.level>4||
+  if(this.observer||!this._live()||!this.pack||context!==this.context||!operation||operation.kind!=='fireball'||operation.skill!==8||!Number.isInteger(operation.level)||operation.level<1||operation.level>4||
    operation.status!=='confirmed'||operation.prior_session||operation.epoch!==context.epoch||operation.mp_observed!==true||operation.success_observed!==true||
    operation.raw_result!==1||!uint(operation.damage,65535)||!identity(binding)||!operation.target||
    !['key','resource','entry_generation'].every(k=>operation.target[k]===binding[k])||!cell(binding.ownerCell)||!cell(binding.targetCell)||!uint(binding.targetDirection,7)||typeof binding.dead!=='boolean'||!this._feet(binding))return false;
@@ -129,8 +132,22 @@ class LowFireballPresentation {
   if(typeof id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(id)||this.seen.has(id)||this.seen.size>=MAX_REQUESTS)return false;
   const time=this.now();if(!Number.isFinite(time))return false;
   this._expirePendingSounds(time);this.seen.add(id);
+  return this._begin(operation.level,binding,time);
+ }
+ // The observer has no owner operation, MP, damage, audio or target reaction.
+ // Share validated art, keeping each caster's timeline separate.
+ spectator(level,context,binding){
+  if(this.destroyed||!this.pack||![1,3].includes(level)||!validContext(context)||
+     !identity(binding)||!cell(binding.ownerCell)||!cell(binding.targetCell)||
+     !foot(binding.caster.pos)||!foot(binding.actor.pos))return null;
+  const visual=new LowFireballPresentation(this.pack,{now:this.now},spectatorMode);
+  visual.reset(context);
+  visual._begin(level,binding,this.now());
+  return visual;
+ }
+ _begin(level,binding,time){
   const actors=Object.fromEntries(['key','resource','entry_generation','actor','caster','mapWidth','mapHeight'].map(k=>[k,binding[k]]));
-  const instance={actors,family:this.pack.families[operation.level<=2?'1-2':'3-4'],tick:0,lastLogicTick:binding.logicTick,poseCancelled:false,targetPoseCancelled:binding.dead,targetPoseState:null,
+  const instance={actors,family:this.pack.families[level<=2?'1-2':'3-4'],tick:0,lastLogicTick:binding.logicTick,poseCancelled:false,targetPoseCancelled:binding.dead,targetPoseState:null,
    casterDirection:direction(binding.ownerCell,binding.targetCell),effects:[]};
   this.current=instance;this._create(instance,1,binding,time);return true;
  }
@@ -141,7 +158,7 @@ class LowFireballPresentation {
    step:0,timer:0,reverse:false,completed:false,completedTick:null,removed:false,error:0,residual:0,started:time,
    pos:offsetFoot(spec.motion?binding.caster:spec.attach===1?binding.caster:binding.actor,spec.offset)};
   instance.effects.push(effect);
-  if(spec.posture===2&&!binding.dead&&binding.resource===419&&binding.targetAction4Steps===12&&binding.targetAction===0){
+  if(!this.observer&&spec.posture===2&&!binding.dead&&binding.resource===419&&binding.targetAction4Steps===12&&binding.targetAction===0){
    instance.targetPoseCancelled=false;instance.targetPoseState={ticks:0};
   }
   this._playSound(instance,effect);
@@ -242,7 +259,7 @@ class LowFireballPresentation {
   if(state.playing)return;if(this._soundExpired(state,this.now())){this._releaseSound(sound,true);return}state.playing=true;
  }
  _playSound(instance,effect){
-  if(!this.soundEnabled)return;
+  if(this.observer||!this.soundEnabled)return;
   let sound;
   try{
    sound=this.audioFactory(this.baseUrl+this.pack.sounds[String(effect.spec.sound)].file);

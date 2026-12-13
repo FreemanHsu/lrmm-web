@@ -354,14 +354,15 @@
  function recoveryControl(button,id,context){
   let down;
   const reset=()=>{down=null};
-  button.onpointerdown=e=>{down=e.isPrimary&&e.button===0?context():null};
+  button.onpointerdown=e=>{down=e.isPrimary&&e.button===0?{value:context(),label:button.textContent}:null};
   button.onpointercancel=reset;
   window.addEventListener('blur',reset);
   document.addEventListener('visibilitychange',reset);
   button.onclick=e=>{
    const current=context(),source=$(id),pressed=down;reset();
    if(!current||document.hidden||!document.hasFocus()||button.hidden||recovery.hidden||
-      e.detail>1||e.detail===1&&current!==pressed||!source||source.disabled||source.hidden||
+      e.detail>1||e.detail===1&&(current!==pressed?.value||button.textContent!==pressed?.label)||
+      !source||source.disabled||source.hidden||
       button.textContent!==source.textContent)return;
    source.click();
   };
@@ -388,7 +389,10 @@
    const needsStillness=!$('bag-panel').hidden||!$('skills-panel').hidden;
    position.hidden=!!text||!sync||sync.hidden||sync.disabled||!live?.ready||
     (!live.motion.get(0)?.position_requires_resync&&!needsStillness);
-   if(!position.hidden)position.title=sync.title;
+   if(!position.hidden){
+    if(position.textContent!==sync.textContent)position.textContent=sync.textContent;
+    position.title=sync.title;
+   }
    recovery.hidden=!text&&position.hidden;
   }
   $('field-stop').hidden=stop.disabled&&!window.combatApproachUI?.intent;

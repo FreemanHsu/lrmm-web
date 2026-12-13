@@ -96,24 +96,66 @@ class RemotePresence {
   const e=w.entities[event.source],t=w.entities[event.target];
   if(!e||e.id===w.player.entity_id||e.entry_generation!==event.source_entry_generation||
      !t||t.entry_generation!==event.target_entry_generation||e.kind<3&&!ownerOf(w,e))return;
-  // Only the self-target form observed in 8d-01 has an effect timeline.
   // raw_result is a shape guard, not a classification of success or failure.
   const heal=e===t&&e.kind===3&&e.status!==1&&event.skill===6&&event.level===5&&event.raw_result===1;
-  this.casts.set(e.key,{name,start:performance.now(),world:w,generation:e.entry_generation,
+  const cast={name,start:performance.now(),world:w,generation:e.entry_generation,
    stream:live.generation,epoch:live.epoch,heal,poseStopped:false,
-   target:event.target,targetGeneration:t.entry_generation,entry:live.entryGeneration});
+   target:event.target,targetGeneration:t.entry_generation,entry:live.entryGeneration};
+  if(e.kind===3&&t.kind===4&&e.status!==1&&event.skill===8&&event.raw_result===1&&[1,3].includes(event.level)){
+   const binding=this.fireBinding(e,t);
+   if(binding)cast.fire=root.lowFireballPresentation?.spectator?.(event.level,
+    {world:w,epoch:live.epoch,generation:live.generation},binding);
+  }
+  this.casts.set(e.key,cast);
+ }
+ fireBinding(e,t){
+  const {remoteActors,data,sim}=this.view;
+  const caster=remoteActors.get(e.key)?.player,actor=remoteActors.get(t.key)?.player;
+  if(!caster||!actor||!data||!sim||t.status===1||t.hp===0)return null;
+  return {key:t.key,resource:t.resource,entry_generation:t.entry_generation,actor,caster,
+   mapWidth:data.width,mapHeight:data.height,logicTick:Math.floor(sim.time/25),
+   ownerCell:caster.cell,targetCell:actor.cell,dead:false,targetAction4Steps:0};
+ }
+ stepCasts(){
+  if(!this.casts.size)return;
+  for(const [key,cast] of this.casts){
+   if(!cast.fire)continue;
+   const e=this.view.liveWorld?.entities[key];
+   if(!e){this.casts.delete(key);continue}
+   const frame=this.castFrame(e,root.gameplay.action(key,this.view.remoteActors.get(key)?.player.action));
+   if(frame?.binding){
+    cast.fire.step25ms(frame.binding);
+    if(!cast.fire.current)delete cast.fire;
+   }
+  }
+ }
+ drawTarget(ctx,t){
+  if(!this.casts.size)return;
+  for(const [key,cast] of this.casts){
+   if(!cast.fire||cast.target!==t.key)continue;
+   const e=this.view.liveWorld?.entities[key];
+   if(!e||this.view.liveWorld.entities[t.key]!==t)continue;
+   const frame=this.castFrame(e,root.gameplay.action(key,this.view.remoteActors.get(key)?.player.action));
+   if(frame?.binding)cast.fire.drawTargetAfterBody(ctx,frame.binding,this.view.camera);
+  }
  }
  castFrame(e,action){
   const cast=this.casts.get(e.key);if(!cast)return null;
   const age=performance.now()-cast.start,{liveWorld:w,live}=this.view;
-  if(!Number.isFinite(age)||age<0||age>=(cast.heal?2075:1300)||cast.world!==w||
+  if(!live.ready||!w||!Number.isFinite(age)||age<0||age>=(cast.heal?2075:cast.fire?5000:1300)||cast.world!==w||
      cast.entry!==live.entryGeneration||cast.epoch!==live.epoch||cast.stream!==live.generation||
      this.doc.hidden||e.status===1||cast.generation!==e.entry_generation||
      w.entities[cast.target]?.entry_generation!==cast.targetGeneration||e.kind!==3&&!ownerOf(w,e)){
    this.casts.delete(e.key);return null;
   }
   if(action!==0)cast.poseStopped=true;
-  return {cast,age,tick:Math.floor(age/25)};
+  let binding;
+  if(cast.fire){
+   binding=this.fireBinding(e,w.entities[cast.target]);
+   if(!binding||!cast.fire.retainActors(binding)){this.casts.delete(e.key);return null}
+   if(cast.poseStopped)cast.fire.cancelPose();
+  }
+  return {cast,age,tick:Math.floor(age/25),binding};
  }
  // Run before the ordinary reducers, so a stale equipment delta cannot
  // mutate a new player that happens to occupy the same network slot.
@@ -183,13 +225,15 @@ class RemotePresence {
    const {avatar,effects}=this.hero(e);
    if(avatar.current){
     const timeline=frame?.cast.heal?root.selfHealPresentation:null;
-    const pose=e.type===0&&timeline&&!frame.cast.poseStopped?timeline.poseAt?.(frame.tick):null;
+    const pose=e.type===0&&frame&&!frame.cast.poseStopped?
+     timeline?.poseAt?.(frame.tick)??frame.cast.fire?.casterPose():null;
     const shown=pose?.action??action;
     effects.draw(ctx,a.pos,camera,shown);
     avatar.draw(ctx,a,camera,shown,pose);
     drawn=true;
    }
    if(frame?.cast.heal)root.selfHealPresentation?.drawAt?.(frame.tick,ctx,a.pos,camera);
+   if(frame?.binding)frame.cast.fire.drawCasterAfterBody(ctx,frame.binding,camera);
   }else{
    drawn=game.sprite(e.resource,a,e.status,e.key,e.kind);
    const owner=ownerOf(w,e);

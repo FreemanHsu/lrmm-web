@@ -39,6 +39,28 @@ const word=(data,i)=>((data[i]>>3)<<11)|((data[i+1]>>2)<<5)|(data[i+2]>>3);
 let groups=0;
 async function test(name,run){await run();groups++;console.log('PASS '+name)}
 (async()=>{
+ await test('observer levels share art only, with silent independent flight and no inferred reaction',()=>{
+  const {p,b,context,start}=setup();
+  assert(start());const local=p.current;
+  for(const level of [0,2,4,5,'1'])assert.equal(p.spectator(level,context,b),null);
+  assert.equal(p.spectator(1,context,{...b,actor:null}),null);
+  assert.equal(setup({pack:null}).p.spectator(3,context,b),null);
+  for(const level of [1,3]){
+   const copy={...b,targetAction:0,targetAction4Steps:12};
+   const q=p.spectator(level,context,copy),ctx=canvas(),resources=new Set();
+   assert.equal(q.pack,p.pack);assert.equal(q.observe(operation(b),context,b),false);
+   let sound=0;q.audioFactory=()=>{sound++};q.setSoundEnabled(true);
+   for(let i=0;i<100&&q.current;i++){
+    for(const effect of q.current.effects)resources.add(effect.spec.resource+':'+effect.spec.action);
+    assert.equal(q.targetPose(copy),null);
+    q.drawCasterAfterBody(ctx,copy,camera);q.drawTargetAfterBody(ctx,copy,camera);
+    copy.logicTick++;q.step25ms(copy);
+   }
+   assert.deepEqual([...resources],level===1?['ef002:0','ef002:1','ef002:2']:['ef011:0','ef010:0']);
+   assert(ctx.writes.length>0);assert.equal(sound,0);assert.equal(q.current,null);
+   assert.equal(q.seen.size,0);assert.equal(p.current,local);assert.equal(local.tick,0);
+  }
+ });
  await test('strict pack rejects changed sources, family rules, action timing, malformed pixels and WAV86 stereo',()=>{
   assert(new Presentation(syntheticPack()).pack);
   const edits=[p=>p.profile='other',p=>p.tick_ms=50,p=>p.source_sha256['MixMaster.exe']='0'.repeat(64),p=>delete p.source_sha256['data/script/spl170.sct'],
