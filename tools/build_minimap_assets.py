@@ -8,8 +8,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/'tools'), str(ROOT/'gateway')]
 from build_panel_icons import png, require, rgba
-from build_world import MAPS
-from map_registered_regions import FRONTIER_IDS
+from build_world import ALL_MAP_IDS
 from protocol import crypt, TABLE
 from research_core_icons import an_frames
 
@@ -33,7 +32,7 @@ def assets(client):
     from PIL import Image
     source = Path(client)/'data'
     fingerprint, inputs = hashlib.sha256(), {}
-    for key in sorted((*MAPS,*FRONTIER_IDS)):
+    for key in sorted(ALL_MAP_IDS):
         paths = (source/f'map/mm{key}.an', source/f'script/{key}.sct')
         require(all(p.is_file() and not p.is_symlink() for p in paths), 'Missing source for '+key)
         frame, script = inputs[key] = [p.read_bytes() for p in paths]

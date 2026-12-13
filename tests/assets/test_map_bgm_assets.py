@@ -95,8 +95,7 @@ class MapBgmBuildIntegrationTests(unittest.TestCase):
                 m = modules.setdefault(name, types.ModuleType(name))
                 for a in node.names:
                     setattr(m, a.name, lambda *args, _name=name, **kw: calls.append(_name))
-        modules['build_world'].MAPS = ['057']
-        modules['map_registered_regions'].FRONTIER_IDS = ()
+        modules['build_world'].ALL_MAP_IDS = ('057',)
         modules['map_registered_regions'].PROFILE = 'synthetic-isolation'
         modules['decode'].CLIENT = CLIENT
         modules['decode'].OUT = self.project/'web'

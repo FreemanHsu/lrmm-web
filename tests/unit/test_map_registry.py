@@ -7,7 +7,8 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from build_world import MAPS, build, preview_positions
+from build_world import ALL_MAP_IDS, MAPS, build, preview_positions
+from map_registered_regions import FRONTIER_IDS, MAP_IDS
 
 
 def grid(width=6, height=8, flag=0):
@@ -87,7 +88,9 @@ class MapRegistryTests(unittest.TestCase):
 
     def test_full_build_uses_registry_once_without_separate_map_list(self):
         tree = ast.parse((_paths.ROOT / 'tools/build_preview.py').read_text())
-        sources = ast.parse('(*MAPS, *FRONTIER_IDS)', mode='eval').body
+        self.assertCountEqual(MAPS.keys(), MAP_IDS)
+        self.assertEqual(ALL_MAP_IDS, (*MAPS, *FRONTIER_IDS))
+        sources = ast.parse('ALL_MAP_IDS', mode='eval').body
         loops = [node for node in ast.walk(tree) if isinstance(node, ast.For)
                  and ast.dump(node.iter) == ast.dump(sources)]
         self.assertEqual(len(loops), 1)

@@ -98,6 +98,10 @@ MAPS = {'057': {'label':'马吉利塔','spawn':[101,85],'pet_spawn':[99,85]},
             'selection':'nearest-center-clear-3x3', 'blocked_mask':7}}}
 
 
+# Keep the base preview order and append lazy maps without changing MAPS defaults.
+ALL_MAP_IDS = (*MAPS, *registered_regions.FRONTIER_IDS)
+
+
 def preview_positions(m, spec):
     """Choose offline demonstration cells; never infer a server entry position.
 
