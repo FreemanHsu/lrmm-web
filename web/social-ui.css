@@ -2,12 +2,12 @@
 #social-switch { display:flex; gap:4px; margin:6px 0 10px; }
 #social-switch button { flex:1; }
 #social-switch [aria-pressed=true] { color:#fff8da; background:#375f53; border-color:#92b793; }
-#chat-panel :is(#social-chat,#social-party,#social-trade)[hidden], #social-notice[hidden] { display:none; }
+#chat-panel :is(#social-chat,#social-party,#social-trade,#social-guild)[hidden], #social-notice[hidden] { display:none; }
 #social-notice { position:fixed; z-index:1450; top:12%; left:50%; transform:translateX(-50%); color:#fff4c0;
  background:#264b49; border:2px solid #e0ce8e; padding:6px 14px; box-shadow:0 2px 6px #142b29aa; }
 #chat-panel :is(#social-party,#social-trade,#chat-contacts) button { margin:3px; }
-#chat-panel :is(#social-party,#social-trade) :is(h3,p,label) { margin:6px 0; }
-#chat-panel :is(#social-party,#social-trade) small { display:block; line-height:1.5; }
+#chat-panel :is(#social-party,#social-trade,#social-guild) :is(h3,p,label) { margin:6px 0; }
+#chat-panel :is(#social-party,#social-trade,#social-guild) small { display:block; line-height:1.5; }
 #social-trade select { max-width:78%; }
 #social-trade input { width:6em; }
 #chat-panel .social-row,#chat-panel .social-offers>div { padding:6px 9px; margin:4px 0; border:1px solid #7a9b88; border-radius:5px; }

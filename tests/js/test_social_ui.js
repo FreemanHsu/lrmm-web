@@ -44,6 +44,32 @@ function grouped(){
 }
 (async()=>{
  {
+  const {ui,c,el,calls}=fixture(),p=c.world.player;
+  const info=()=>el('social-guild').children.map(n=>n.textContent).join('');
+  ui.show('guild');
+  assert.match(info(),/未能确认/);
+  p.guild={id:0,name:'',rank:0};ui.paint();
+  assert.match(info(),/未加入公会/);
+  assert.equal(ui.allowed('guild','invite'),false);
+  ui.event({type:'gold',epoch:3,gold:500});
+  p.gold=431;
+  await Promise.resolve();
+  assert.match(el('social-guild').children[2].children[2].textContent,/431 GP/);
+  ui.event({type:'player_growth',actor_kind:3,epoch:3,level:88});
+  p.level=30;
+  await Promise.resolve();
+  assert.match(el('social-guild').children[2].children[2].textContent,/30 级/);
+  p.guild={id:0,name:'旧会',rank:12};ui.paint();
+  assert.doesNotMatch(info(),/未加入|旧会/);
+  p.guild={id:38,name:'新会',rank:12};ui.paint();
+  assert.match(info(),/新会/);
+  assert.doesNotMatch(info(),/会长/);
+  c.ready=false;ui.paint();
+  assert.doesNotMatch(info(),/新会/);
+  ui.clear();assert.equal(info(),'');
+  assert.equal(calls.length,0);
+ }
+ {
   const {roster,mine,peer,text,panel,calls}=grouped();
   const revived={...peer,map:'057',hp:0,max_hp:595,hp_pending:true};
   roster(3,[{...mine,hp_pending:true},revived]);

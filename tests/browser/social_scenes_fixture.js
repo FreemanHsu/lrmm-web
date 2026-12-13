@@ -5,6 +5,7 @@ async () => {
  const entry_generation=l.entryGeneration=17;
  if(!Number.isSafeInteger(l.lastId))l.lastId=0;
  w.player.gold=400;
+ w.player.guild={id:0,name:'',rank:0};
  const scope={epoch,entry_generation};
  const {cell}=l.motion.get(0);
  const id=w.player.entity_id===17?18:17;

@@ -34,7 +34,7 @@ def visible(page, target, *, scroll=False):
 def tab(page, name):
     visible(page, f'#social-switch [data-social-tab="{name}"]', scroll=True).click()
     page.locator('#social-'+name).wait_for(state='visible')
-    for other in {'chat','party','trade'}-{name}:
+    for other in {'chat','party','trade','guild'}-{name}:
         assert page.locator('#social-'+other).is_hidden()
 
 
@@ -87,6 +87,13 @@ def exercise(page, out, report, size):
     assert page.evaluate('socialFixture.posts.length') == start
     page.locator('#field-draft').press('Escape')
     front(page, 'chat-panel')
+    tab(page, 'chat')
+    tab(page, 'guild')
+    assert '未加入公会' in visible(page, '#social-guild').inner_text()
+    assert '400 GP' in page.locator('#social-guild').inner_text()
+    assert not page.locator('#social-guild :is(button,input,select,a)').count()
+    shot('guild')
+    assert page.evaluate('socialFixture.posts.length') == start
     tab(page, 'chat')
     visible(page, '#chat-clear', scroll=True).click()
     visible(page, '#chat-channel', scroll=True).select_option('local')

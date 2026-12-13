@@ -32,7 +32,7 @@
     button.setAttribute('aria-pressed',String(selected));
     this.el(button.getAttribute('aria-controls')).hidden=!selected;
    }
-   this.review=null;this.paintTrade();this.alert();
+   this.review=null;this.paintTrade();this.paintGuild();this.alert();
    this.el('chat-panel').scrollTop=0;
   }
   open(tab){
@@ -75,6 +75,13 @@
    if(e.type==='ready'&&this.current()){this.paint();return}
    if(!this.binding||e.epoch!==this.binding.epoch||
       (e.generation!==undefined&&e.generation!==this.binding.generation))return;
+   if(this.tab==='guild'&&(e.type==='gold'||(e.type==='player_growth'&&e.actor_kind===3))){
+    const binding=this.binding;
+    // Read only the world projection after GameplayUI validates the event.
+    Promise.resolve().then(()=>{
+     if(this.binding===binding&&this.tab==='guild')this.paintGuild();
+    });
+   }
    if(e.type==='chat_state'){this.alert();return}
    if(this.ownerRow&&(e.actor_kind===3&&(e.type==='player_growth'||e.type==='player_stats'||
       e.type==='vitals'&&(e.index===10||e.index===12))||
@@ -111,6 +118,7 @@
   }
   allowed(kind,action){
    if(!this.current()||this.flight||this.uncertain)return false;
+   if(kind!=='trade'&&kind!=='party')return false;
    if(kind==='trade')return this.trade?.allowed.includes(action);
    return !this.trade?.locked&&this.party?.capabilities[action]===true;
   }
@@ -161,7 +169,33 @@
     this.trade?.locked&&(this.tab!=='trade'||this.el('chat-panel').hidden)?'查看交易':root.chatUI?.chat?.contacts?.invitations?.length?'收到好友申请':'';
    node.hidden=!label;node.textContent=label;
   }
-  paint(){this.paintParty();this.paintTrade();this.alert()}
+  paint(){this.paintParty();this.paintTrade();this.paintGuild();this.alert()}
+  paintGuild(){
+   const node=this.el('social-guild');
+   if(!node)return;
+   node.replaceChildren();
+   if(this.tab!=='guild')return;
+   const player=this.current()?this.binding.world.player:null,g=player?.guild;
+   const known=integer(g?.id,0,65535)&&integer(g.rank,0,255)&&typeof g.name==='string'&&
+    !/[\x00-\x1f\x7f]/.test(g.name);
+   const available=known&&g.id===0&&g.rank===0&&g.name==='';
+   this.add(node,'h3','我的公会 · 入图记录');
+   if(available){
+    this.add(node,'p','入图时未加入公会。');
+    const row=this.add(node,'div','');row.className='social-row';
+    this.add(row,'strong','建会条件参考');
+    const level=integer(player.level,1,65535)?player.level+' 级':'待同步';
+    const gold=integer(player.gold,0,4294967295)?player.gold+' GP':'待同步';
+    this.add(row,'p','会长至少 30 级，另需三位至少 20 级的发起人。');
+    this.add(row,'small','当前等级  '+level+'　余额  '+gold);
+    this.add(row,'small','参考费用 100 万 GP，实际资格和费用以办理时为准。');
+    this.add(node,'p','公会事务可找马吉利塔或米格瑞塔的兵斌。');
+   }else if(known&&g.id>0&&g.name.trim()){
+    this.add(node,'p','入图时所属公会　'+g.name);
+    this.add(node,'p','职务与权限待公会名单确认。');
+   }else this.add(node,'p','未能确认公会身份，请重新入图核对。');
+   this.add(node,'small','当前仅供查看，尚不能办理入会、管理成员或使用公会仓库。');
+  }
   ownerMatches(m){
    const {world,epoch,entry}=this.binding,p=world.player;
    return this.party.epoch===epoch&&this.party.entry_generation===entry&&integer(entry,1,Number.MAX_SAFE_INTEGER)&&
