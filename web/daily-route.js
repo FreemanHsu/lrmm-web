@@ -430,12 +430,17 @@ function plan(frame,e){
   if(destination(from))return pointEdge(e)?(pointEnvelope(r,e)?
    (e.kind==='practice'?{status:'at-practice',edge:e}:{status:'at-service',edge:e,requiresFreshService:true}):
    {status:'unavailable',reason:e.kind==='practice'?'practice-motion-unconfirmed':'service-motion-unconfirmed',edge:e}):{status:'at-exit',edge:e};
-  const {safe,cost,nearest}=costs(r,e,destination),id=safe.id(from),before=cost[id];
+  // 082→083: the edge cell (194,199) left the player on floor two.
+  // Both verified crossings used the central marker. Keep the full exit
+  // mask for the waiting check above, but never aim at an unverified edge.
+  const marker=e.from==='082'&&e.to==='083'?rows['082:083'][4]:null;
+  const landing=p=>!marker||p.x===marker[0]&&p.y===marker[1];
+  const {safe,cost,nearest}=costs(r,e,p=>destination(p)&&landing(p)),id=safe.id(from),before=cost[id];
   if(!Number.isFinite(before))return {status:'no-route',reason:'no-current-gate-path',edge:e};
   const route=safe.find(from,safe.cell(nearest[id]));
   if(route.status!=='ok')return {status:'no-route',reason:'no-current-gate-path',edge:e};
   const progress=p=>{
-   if(!p)return null;
+   if(!p||marker&&destination(p.goal)&&!landing(p.goal))return null;
    const remaining=cost[safe.id(p.goal)];
    return remaining<before-1e-6?Object.freeze({...p,remaining,previousRemaining:before}):null;
   };

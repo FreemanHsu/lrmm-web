@@ -343,6 +343,25 @@ for(const [name,mutate] of [
  const at=frame('023',{x:22,y:173},{open:true});assert.equal(D.plan(at,e).status,'at-exit');
  const unknown=fresh();unknown.world.map='999';assert.equal(D.plan(unknown,e).status,'unavailable');
 }
+// Floor two: prefer the verified middle cell without turning an observed
+// non-transition at the edge into another movement request.
+{
+ const gate=D.edge('082','ancient-stele');
+ for(const petCount of [0,3])for(const y of [199,200,201]){
+  const f=frame('082',{x:192,y},{petCount}),plan=D.plan(f,gate);
+  assert.equal(plan.status,'ok');
+  assert.deepEqual(plan.goal,{x:194,y:200});
+  const original=actual(f,plan);
+  assert(D.valid(f,plan,original));
+  const at=frame('082',{x:194,y},{petCount});
+  at.live.motion.get(0).position_valid=true;
+  assert.equal(D.plan(at,gate).status,'at-exit');
+  assert.equal(D.atExit(at,gate),true);
+  f.nav.flags[194*256+200]=f.collision.flags[194*256+200]=7;
+  assert(!D.valid(f,plan,original));
+  assert.equal(D.plan(f,gate).status,'no-route');
+ }
+}
 // A native-shortened A* candidate used to send 112,143 -> 114,139 (cost grew
 // 140.355339 -> 142.355339), then cycle 114,139 <-> 114,141. Both directions
 // require the actual target's fresh masked cost, not the requested A* prefix.
