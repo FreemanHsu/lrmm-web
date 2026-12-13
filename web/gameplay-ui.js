@@ -292,6 +292,7 @@ class GameplayUI {
    }
    this.lastCombatEvent=e.id;
    const label=window.SkillCatalog?.entries?.[e.skill]?.name||'技能 #'+e.skill;
+   window.remotePresence?.showSkill?.(e,label);
    this.log.push(this.combatLabel(e.source,false)+' → '+this.combatLabel(e.target,false)+' · '+label+'（旁观）');
    this.log=this.log.slice(-8);this.paint();return;
   }

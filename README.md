@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+[客户端八](docs/evidence/client-phase-8/stage-acceptance.md)已在原 1707 测试服记录四种角色成长、三宠组队作战、仓库寄取和一次自然合成成功。按 T 看宠物，按 J 查技巧。背包可用 Shift 拖放预览拆堆。受限组合、未核实的宠物服务和未知结果见[进阶清单](docs/evidence/client-phase-8/advanced.md)。
+
 客户端独立工作树已用原 1707 验证双人跨图、组队聊天、争拾和小额交易。见[玩家操作](docs/WORLD-LOOP.md)与[阶段记录](docs/evidence/client-phase-7/stage-acceptance.md)。[接续开发](docs/tasks/CLIENT-7-10.md)列出未验项目。下文自研入口对应本工作树基线。
 
 同一套网页支持两个独立入口，分别连接原 1707 测试服和本机重制版。

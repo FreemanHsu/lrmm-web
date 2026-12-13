@@ -67,7 +67,8 @@ function petStatus(p,game=window.gameplay){
  if(p.stats_current!==true||!Array.isArray(s)||s.length!==14||!s.every(u16)||
     s[10]!==p.hp||s[12]!==p.max_hp||p.hp>p.max_hp||s[11]>s[13])return null;
  return {hp:s[10],mp:s[11],maxHP:s[12],maxMP:s[13],positionPending,
-  text:`HP ${s[10]}/${s[12]} · MP ${s[11]}/${s[13]}`+(positionPending?' · 位置待确认':'')};
+  text:`HP ${s[10]}/${s[12]} · MP ${s[11]}/${s[13]}`+(positionPending?' · 位置待确认':'')+
+   (p.storage===1&&p.variant===0&&p.hp===0?' · 无需复活，召唤后请先核对生命':'')};
 }
 function vitals(p){return petStatus(p)?.text??'HP / MP 待同步'}
 // B6 carries cumulative XP. B8 supplies thresholds independently, so a

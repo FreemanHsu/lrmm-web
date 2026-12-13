@@ -106,6 +106,7 @@ node tests/js/test_storage_ui.js
 node tests/js/test_storage_gold_ui.js
 node tests/js/test_storage_pet_ui.js
 node tests/js/test_shop_ui.js
+node tests/js/test_shop_list.js
 node tests/js/test_shop_sale_ui.js
 node tests/js/test_pet_revive_ui.js
 node tests/js/test_pet_revive_payment_ui.js

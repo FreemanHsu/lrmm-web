@@ -60,6 +60,7 @@ class RemotePresence {
   this.view=view;
   this.doc=canvas.ownerDocument;
   this.heroes=new Map();this.highWater=0;
+  this.casts=new Map();
   this.labels=[];
   this.menu=this.doc.createElement('section');
   this.menu.id='scene-menu';this.menu.hidden=true;
@@ -83,7 +84,19 @@ class RemotePresence {
   if(!this.menu.hidden){this.menu.hidden=true;this.menu.replaceChildren()}
  }
  reset(){
-  this.close();this.heroes.clear();this.labels.length=0;this.highWater=0;
+  this.close();this.heroes.clear();this.casts.clear();this.labels.length=0;this.highWater=0;
+ }
+ // Only called for a new identity-bound live observation, never for a snapshot.
+ // The label indicates the cast. 9A does not establish a hit or healing amount.
+ showSkill(event,name){
+  const {live,liveWorld:w}=this.view;
+  if(!live.ready||!w||this.doc.hidden||event.epoch!==live.epoch||
+     event.entry_generation!==live.entryGeneration||!remoteKey(event.source))return;
+  const e=w.entities[event.source],t=w.entities[event.target];
+  if(!e||e.id===w.player.entity_id||e.entry_generation!==event.source_entry_generation||
+     !t||t.entry_generation!==event.target_entry_generation||e.kind<3&&!ownerOf(w,e))return;
+  this.casts.set(e.key,{name,start:performance.now(),world:w,generation:e.entry_generation,
+   target:event.target,targetGeneration:t.entry_generation,entry:live.entryGeneration});
  }
  // Run before the ordinary reducers, so a stale equipment delta cannot
  // mutate a new player that happens to occupy the same network slot.
@@ -114,6 +127,7 @@ class RemotePresence {
    this.highWater=Math.max(this.highWater,prev.entry_generation);
   }else return true;
   this.heroes.delete(key);
+  this.casts.delete(key);
   const game=root.gameplay;
   game.attacks.delete(key);
   game.hits=game.hits.filter(h=>h.target!==key&&h.source!==key);
@@ -169,6 +183,14 @@ class RemotePresence {
   }
   ctx.restore();
   this.labels.push({x,y:y-(hero?77:55),name,color});
+  const cast=this.casts.get(e.key);
+  if(cast){
+   const age=performance.now()-cast.start;
+   if(age<0||age>=1300||cast.world!==w||cast.entry!==live.entryGeneration||
+      cast.generation!==e.entry_generation||w.entities[cast.target]?.entry_generation!==cast.targetGeneration||
+      !hero&&!ownerOf(w,e))this.casts.delete(e.key);
+   else this.labels.push({x,y:y-(hero?94:72)-Math.round(10*age/1300),name:cast.name,color:'#fff1a5'});
+  }
   return true;
  }
  foreground(ctx){

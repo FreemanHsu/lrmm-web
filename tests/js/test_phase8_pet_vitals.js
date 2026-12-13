@@ -41,6 +41,12 @@ const roster=(p,changes={})=>emit('owner_pets',{opcode:0xbc,revision:live.ownerR
  pets:{'0:2':p},actors_added:[],actors_removed:[],pending_cancelled_slots:[],...changes});
 (async()=>{
  await live.sync(snapshot(7,10,pet(90,50,100,70)),live.generation);
+ const result={...pet(0,0,157,31),storage:1,slot:3,resource:263,level:18};
+ game.world.pets['1:3']=result;
+ assert.match(window.PetUI.vitals(result),/HP 0\/157 · MP 0\/31 · 无需复活/);
+ result.variant=1;
+ assert.equal(window.PetUI.vitals(result),'核心待复活');
+ delete game.world.pets['1:3'];
  const old=current();
  check([90,50,100,70],/HP 90\/100 · MP 50\/70/);
  assert.equal(read().chosen,true);assert.equal(read(9).chosen,false);

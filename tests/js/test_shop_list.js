@@ -14,7 +14,7 @@ function fixture(){
   createElement:tag=>new Element(tag),
   getElementById(id){if(!nodes.has(id))nodes.set(id,new Element('div'));return nodes.get(id)}
  };
- const window={GAME_CATALOG:{items:{810:{name:'同名商品'},311:{name:'<img>免费商品'}}}};
+ const window={GAME_CATALOG:{items:{299:{name:'药草'},810:{name:'同名商品'},311:{name:'<img>免费商品'}}}};
  vm.runInNewContext(source,{document,window,crypto:{randomUUID:()=>'synthetic-'+(++serial)}});
  const live={ready:true,epoch:7,entryGeneration:3,generation:8,refresh(){refreshes++},
   post(path,body){return new Promise((resolve,reject)=>calls.push({path,body,resolve,reject}))}};
@@ -38,11 +38,72 @@ function fixture(){
   const {request_id,slot,expected}=calls.filter(c=>c.path==='/api/shop/buy').at(-1).body;
   ui.event({type:'shop_operation',operation:{request_id,status,epoch:7,kind:'shop_purchase',item:expected.resource,
    quantity:expected.quantity,unit_price:expected.base_price,total_price:expected.total,profile_id:expected.profile_id,
-   npc_key:'5:7',npc_resource:99,catalog_revision:23,catalog_slot:slot,slot:79,...patch}});
+   npc_key:'5:7',npc_resource:catalog.resource,catalog_revision:23,catalog_slot:slot,slot:79,...patch}});
  };
  return {ui,live,world,catalog,caps,state,node,select,quantity,save,add,box,line,confirm,calls,operation,get refreshes(){return refreshes}};
 }
+// The two herb rows on 059 are slots 0 and 29. Only their identities
+// are from the static table. Prices and the intervening rows are synthetic.
+function herbQuote(secondPrice){
+ const f=fixture();
+ f.world.map='059';f.world.entities['5:7'].resource=58;
+ f.caps[58]={map:'059',open:true,purchase_profiles:{
+  299:{item:299,profile_id:'ordinary-299-v1',max_count:999,generation:'ordinary-zero-v1'}
+ }};
+ f.catalog.resource=58;
+ f.catalog.items=Array.from({length:30},(_,slot)=>({
+  slot,kind:2,resource:slot===0||slot===29?299:10000+slot,base_price:slot===29?secondPrice:2
+ }));
+ f.ui.sync(f.state);
+ return f;
+}
 (async()=>{
+ for(const secondPrice of [2,7]){
+  const f=herbQuote(secondPrice),initial=JSON.stringify(f.world);
+  const rows=[[0,2,2],[29,3,secondPrice]];
+  for(const [slot,quantity,unit] of rows){
+   const label=f.node('items').children[slot].children[0].textContent;
+   assert.ok(label.includes('药草 · 基础价格：'+unit+' · 货位 '+(slot+1)));
+   f.add(slot,quantity);
+  }
+  assert.ok(f.box().children[0].textContent.includes('2 行 · 合计 '+(4+3*secondPrice)+' GP'));
+  for(const [i,[slot,quantity,unit]] of rows.entries()){
+   f.line(i)[0].onclick();f.quantity(quantity+1);
+   assert.ok(f.node('confirmation-detail').textContent.includes(
+    '货位 '+(slot+1)+' · 药草 · 数量'+(quantity+1)+' · 单价'+unit+' GP · 费用'+(quantity+1)*unit+' GP'));
+   const stale=f.node('buy-confirm').onclick;
+   f.node('buy-cancel').onclick();assert.equal(f.ui.choice,null);
+   f.line(1-i)[0].onclick();const ignored=stale();assert.equal(f.calls.length,0);await ignored;
+   assert.equal(f.ui.choice.slot,rows[1-i][0]);assert.equal(f.ui.cart.get(slot).quantity,quantity);
+  }
+  assert.equal(f.calls.length,0);assert.equal(JSON.stringify(f.world),initial);
+  for(const [slot,quantity,unit] of rows.slice().reverse()){
+   f.select(slot);
+   assert.equal(f.node('buy-quantity').value,String(quantity));
+   const request=f.confirm(),call=f.calls.at(-1);
+   assert.equal(call.path,'/api/shop/buy');assert.equal(call.body.slot,slot);
+   assert.equal(call.body.expected_resource,58);
+   assert.deepEqual(JSON.parse(JSON.stringify(call.body.expected)),{
+    kind:2,resource:299,base_price:unit,tax_ratio:100,quantity,total:quantity*unit,profile_id:'ordinary-299-v1'
+   });
+   f.operation('confirmed',{catalog_slot:29-slot});assert.ok(f.ui.purchaseLocked());
+   assert.ok(f.ui.cart.has(slot));
+   f.operation('confirmed');call.resolve({status:'pending'});await request;
+   assert.equal(f.ui.cart.has(slot),false);
+   assert.ok(f.node('purchase-status').textContent.includes('货位 '+(slot+1)+' · 药草'));
+   if(slot===29)assert.equal(f.ui.cart.get(0).unit,2);
+  }
+  assert.equal(f.calls.length,2);assert.equal(f.ui.cart.size,0);
+  assert.equal(JSON.stringify(f.world),initial,'local intent and receipts never fabricate assets');
+ }
+ {
+  const f=herbQuote(7);f.add(0,2);f.add(29,3);f.line(1)[0].onclick();
+  const stale=f.node('buy-confirm').onclick;
+  f.catalog.items[29].base_price=9;const ignored=stale();
+  assert.equal(f.calls.length,0);await ignored;assert.equal(f.ui.choice,null);
+  assert.equal(f.ui.cart.size,1);assert.equal(f.ui.cart.get(0).unit,2);
+  f.select(29);assert.match(f.node('confirmation-detail').textContent,/货位 30 · 药草 · 数量1 · 单价9 GP/);
+ }
  {
   const f=fixture(),before=JSON.stringify(f.state);
   f.add(0,2);f.add(1,3);f.add(2,1);

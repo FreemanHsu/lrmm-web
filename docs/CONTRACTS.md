@@ -1,5 +1,16 @@
 # 当前有效接口索引 · 2026-12-12 游戏世界与任务
 
+## 八 · 成长、物品与技能
+
+|操作意图|输入和原服事件|可见范围与自研适配|
+|---|---|---|
+|拆分、合并、寄取|背包优先取 inventory_transfer_capability_v2，旧版保留。357 数量 11 → 8、3。仓库手套 5917 单件，需当前管理员 item_ids 放行|源、目的和结果限本人。S4 按物品实例、容量和版本交接|
+|出战、停攻、核位|pet_position_uncertain 带 epoch、entry_generation、slot、generation、motion_revision。出战槽 0 对应运动槽 1。只撤销原静止判断|宠物栏只限主人。S3、S5 使用自身移动结果，不要求断线核位|
+|对调、查询、合成|换序清空旧候选。需本次服务、税率、原宠代次、查询及余额都有效。记录源宠变更、新宠、余额、技巧和结论|限本人。S5 不可从方向或显示成功率推导产物|
+|施法与旁观|主人 skill_cooldown_until，宠物按施法身份单独计时。9A 仅 skill_broadcast，施法者和目标均绑定当前实例才显示|旁观者无本人操作凭据。S6 需可去重的事件标识、范围名单、命中状态与实际属性变化|
+
+复核使用 test_inventory_transfer_phase8、test_phase8_pet_vitals、test_remote_skills、test_phase8_selfheal、test_phase8_skills.js 及[八阶段证据](evidence/client-phase-8/stage-acceptance.md)。
+
 ## 七 · 社交适配
 
 |意图|原服网关请求|快照与事件|允许看到的人|
