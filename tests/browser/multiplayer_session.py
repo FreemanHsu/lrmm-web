@@ -174,12 +174,16 @@ class Seat:
     def social_summary(data):
         party, trade, chat = (data.get(k) or {} for k in ('party','player_trade','chat'))
         contacts = chat.get('contacts') or {}
+        # An early entry snapshot can precede the complete F6 list. Do not
+        # turn a missing list or a party-only event into a loss of friends.
+        known = contacts.get('known') is True and type(contacts.get('friends')) is list
         return dict(epoch=data.get('epoch'),party_size=len(party.get('members',[])),
                     party_invite=bool(party.get('invitation')),party_op=(party.get('operation') or {}).get('status'),
                     trade=trade.get('status'),trade_revision=trade.get('revision'),
                     offers=any(offer and (offer.get('items') or offer.get('gold'))
                                for offer in (trade.get('mine'),trade.get('theirs'))),
-                    friends=len(contacts.get('friends',[])),blocked=len(contacts.get('blocked',[])),
+                    friends_known=known, friends=len(contacts['friends']) if known else None,
+                    blocked=len(contacts.get('blocked',[])),
                     party_messages=sum(m.get('channel')=='party' for m in chat.get('messages',[])))
 
     def record(self,kind,**values):

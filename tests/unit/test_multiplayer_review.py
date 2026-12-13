@@ -14,9 +14,23 @@ import review_multiplayer_session as review
 
 with patch.object(sys, 'path', [str(_paths.ROOT/'tests/browser'), *sys.path]):
     from interrupt_exit import InterruptedExit
+    from multiplayer_session import Seat
 
 
 class Review(unittest.IsolatedAsyncioTestCase):
+    def test_friend_count_waits_for_authoritative_list(self):
+        for contacts in (None, {}, dict(known=True), dict(known=1, friends=[]),
+                         dict(known=False, friends=[{'name':'Private'}])):
+            summary = Seat.social_summary(dict(chat=dict(contacts=contacts)))
+            self.assertIs(summary['friends_known'], False)
+            self.assertIsNone(summary['friends'])
+            self.assertNotIn('Private', str(summary))
+        for rows in ([], [{'name':'Private'}]):
+            summary = Seat.social_summary(dict(chat=dict(contacts=dict(known=True, friends=rows))))
+            self.assertIs(summary['friends_known'], True)
+            self.assertEqual(summary['friends'], len(rows))
+            self.assertNotIn('Private', str(summary))
+
     async def test_only_once_after_real_transition_processing(self):
         # macOS TMPDIR may start at /var, a link. Supply its canonical test root.
         runtime = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
