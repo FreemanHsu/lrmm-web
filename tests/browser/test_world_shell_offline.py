@@ -261,8 +261,22 @@ def check(page, results, baseline):
     assert page.locator('#npc-panel').is_hidden() and page.locator('#quest-panel').is_hidden()
     page.screenshot(path=OUT/'walking.png')
     assert '第 1 段' in page.locator('#walk-details').inner_text()
+    stop_box = page.locator('#walk-stop').bounding_box()
+    page.evaluate("""()=>{
+      const p=gameplay.world.player;
+      window.savedWalkHp=[p.hp,p.max_hp];
+      p.hp=42;p.max_hp=130;battleHUD.paint();
+    }""")
+    assert page.locator('#walk-health.danger').inner_text() == '主人生命 42/130'
+    assert page.locator('#walk-health').is_visible() and page.locator('#walk-stop').bounding_box() == stop_box
+    page.screenshot(path=OUT/'walking-injured.png')
     page.locator('#walk-stop').click()
     assert page.locator('#walk-stop').is_hidden()
+    assert page.locator('#walk-health').is_hidden()
+    page.evaluate("""()=>{
+      const p=gameplay.world.player;
+      [p.hp,p.max_hp]=window.savedWalkHp;battleHUD.paint();
+    }""")
     assert '已停止后续导航' in page.locator('#walk-details').inner_text()
     page.locator('#walk-details').click()
     assert page.locator('#npc-panel[data-front]').count()

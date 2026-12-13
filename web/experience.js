@@ -155,7 +155,19 @@
  fold.className='native-fold';fold.title='收放队伍状态';fold.setAttribute('aria-label',fold.title);
  fold.onclick=()=>{fold.setAttribute('aria-expanded',String(!hud.classList.toggle('folded')))};
  hud.append(fold);
+ const walkHealth=document.createElement('span');
+ walkHealth.id='walk-health';walkHealth.hidden=true;
+ $('walk-hud').append(walkHealth);
  function projectParty(rows,world,cards){
+  // Keep the stop button stationary. A lower reading alone does not prove a hit.
+  const hero=rows.find(r=>r.slot===0);
+  const injured=Number.isInteger(hero?.hp)&&hero.hp>0&&Number.isInteger(hero.maxHP)&&hero.hp<hero.maxHP;
+  const health=injured?'主人生命 '+hero.hp+'/'+hero.maxHP:'';
+  if(walkHealth.textContent!==health){
+   walkHealth.textContent=health;
+   walkHealth.hidden=!injured;
+   walkHealth.classList.toggle('danger',injured&&hero.hp*2<=hero.maxHP);
+  }
   for(const [slot,f] of faces.entries()){
    const i=rows.findIndex(r=>r.slot===slot),row=rows[i],card=cards[i];
    const actor=slot?world?.pets?.['0:'+(slot-1)]:world?.player;

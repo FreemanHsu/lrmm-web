@@ -74,6 +74,9 @@
  #play-tools #field-tools #field-stop{background:#8e291e;color:white}
  #tracked-quest{left:4px;top:152px;bottom:auto;max-width:276px;text-align:left}
  #walk-hud:not([hidden]){left:50%;right:auto;transform:translateX(-50%);top:60px;max-width:45%}
+ #walk-health{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;background:#492e19eb;color:#ffebad;padding:2px 9px;font:bold 14px system-ui;border-radius:4px}
+ #walk-health.danger{background:#8c1321;color:white;outline:1px solid #ffbc87}
+ #walk-hud:has(#walk-stop[hidden]) #walk-health{display:none}
  #play-area .hud,#status,#panel-notice{display:none}
  #hero-revival-panel{bottom:115px}
  main #quickbar{position:absolute;top:115px;right:2px;z-index:4}
