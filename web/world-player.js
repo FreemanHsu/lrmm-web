@@ -724,7 +724,7 @@ function dailyRouteText(edge){
  const next=regionName(edge.to);
  const path=window.DailyRoute.itinerary(edge.from,edge.destination).map(regionName);
  return {
-  button:'步行到本图出口',target:next+'出口',
+  button:'步行到本图出口',target:next.endsWith('入口')?next:next+'出口',
   hint:`${path.join(' → ')}。每次只走到本图出口，切图后请再次选择继续。`,
   arrival:'本次步行结束，请核对当前位置。'
  };

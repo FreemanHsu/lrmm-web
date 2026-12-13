@@ -220,6 +220,8 @@
      // Never cancel a walk, start moving or open a dialogue here.
      if(select.disabled)return;
      select.value=row.destination;select.dispatchEvent(new Event('change'));
+     const preview=$('daily-route-preview');
+     if(select.value===row.destination&&!select.disabled&&!preview.disabled)preview.click();
      select.focus({preventScroll:true});
     };
     line.append(button);routes.append(line);

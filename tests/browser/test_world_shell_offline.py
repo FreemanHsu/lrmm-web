@@ -247,7 +247,10 @@ def check(page, results, baseline):
     assert '消耗 10 张' in journal.locator('figcaption').inner_text()
     assert sheet.evaluate('el=>el.getBoundingClientRect().bottom<=el.closest(".play-panel").getBoundingClientRect().bottom')
     page.screenshot(path=OUT/'objectives.png')
+    preview = page.locator('#daily-route-preview')
+    preview.evaluate("el=>{el.dataset.previews='0';el.addEventListener('click',()=>el.dataset.previews++)}")
     page.locator('#quest-routes button').first.click()
+    assert preview.get_attribute('data-previews') == ('0' if preview.is_disabled() else '1')
     assert page.locator('#daily-destination').input_value() == 'flying-pig'
     assert page.locator('#npc-panel[data-front]').count() == 1
     # Shell projection only. No movement or game request in this fixture.

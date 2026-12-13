@@ -46,7 +46,7 @@
  }
  root.Frontier=Object.freeze({has,load,retain});
  if(typeof module==='object'&&module.exports)module.exports=root.Frontier;
- if(typeof document==='undefined')return;
+ if(typeof document==='undefined'||typeof module==='object'&&module.exports)return;
  const debug=document.getElementById('map'),daily=document.getElementById('daily-destination');
  if(!debug||!daily)return;
  const groups=[

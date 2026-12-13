@@ -86,7 +86,8 @@ ui.sync(state,3);ui.paint(frame);ui.destroy();blank();ui.sync(state,3);ui.paint(
  assert.match(legend.textContent,/往马吉利塔北部（本段目标）/);
  assert.match(legend.textContent,/2 往马吉利塔东部/);
  assert.match(legend.textContent,/5 仓库管理员　6 瞬移能手　7 贝乐/);
- assert.deepEqual(text.map(row=>row[0]),['1','2','3','4','5','6','7']);
+ assert.match(legend.textContent,/8 合成工会罗伊　9 武器装备商人　10 光荣石碑　11 狄默亚/);
+ assert.deepEqual(text.map(row=>row[0]),Array.from({length:11},(_,i)=>String(i+1)));
  assert.deepEqual(text[6].slice(1),[209.71875,176.5703125]);
  const initial=text.splice(0);
  for(const [value,label] of [['warehouse','仓库管理员'],['teleporter','瞬移能手'],['161','往马吉利塔东部']]){
