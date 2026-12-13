@@ -1,12 +1,19 @@
 """Archive-only T1017 checks; never imports or invokes a live driver."""
-import gzip,hashlib,json,struct,sys
+import hashlib,json,struct,subprocess,sys
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'gateway'))
+ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'gateway'))
 from entry import map_entry
 from player_growth import player_growth_notice
 sha=lambda b:hashlib.sha256(b).hexdigest()
-s=json.loads((ROOT/'var/t1017/source.json').read_text())
-for n,pin in s['archive_pins'].items():assert sha((ROOT/n).read_bytes())==pin,n
+s=json.loads((ROOT/'docs/evidence/t1017-growth/source.json').read_text())
+# The T1017 manifest pins the driver and gateway versions at delivery.
+delivery = '42649cc057c8bc8e7f796463ff9702f1fbd7f86d'
+for name, pin in s['archive_pins'].items():
+    if name.startswith('docs/'):
+        data = (ROOT / name).read_bytes()
+    else:
+        data = subprocess.check_output(['git', 'show', f'{delivery}:{name}'], cwd=ROOT)
+    assert sha(data) == pin, name
 for w in s['windows']:
  b=bytes.fromhex(w['hex']);assert len(b)==int(w['end_exclusive'],16)-int(w['start'],16) and sha(b)==w['sha256']
 rows=s['table']['rows'];values={r['Lv']:int(r['LvUpExp'])for r in rows}

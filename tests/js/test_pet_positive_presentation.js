@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs');
 const Presentation=require('../../web/pet-positive-presentation.js');
-const metadata=require('../../var/t1024/pack-metadata.json');
+const metadata=require('../fixtures/t1024-pack-metadata.json');
 const clone=x=>JSON.parse(JSON.stringify(x));
 // Explicit synthetic pixels/receipts only; pins and geometry come from T1023.
 function pack(){const p=clone(metadata);for(const f of p.effects.ef190.frames)f.pixels=[[0,0,0,0x1234]];return p}
