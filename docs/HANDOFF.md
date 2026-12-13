@@ -2,7 +2,7 @@
 
 ## 第五、六阶段联合开发
 
-[第五阶段](tasks/T1801-experience.md)进行中，第四阶段暂停与旧授权仅作历史记录。本次账号约束及待验收条件见任务页。
+[第五阶段](tasks/T1801-experience.md)已独立通过，接续[世界扩展](tasks/T1802-world-expansion.md)。1389 下线，独立重登和最新复验末态见 CURRENT。本任务网关为后续测试保留，复用前重查归属、源码、独占与离线状态。第四阶段暂停与旧授权仅作历史记录。本次账号约束及待验收条件见任务页。
 
 
 先核对[地图服务排障](evidence/t1801-experience/stage-acceptance.md)及 CURRENT。历史离线存档参照 `var/world-loop/preexitverify04.json` 和第四阶段 final-checks 的七项摘要，不能直接作为新操作前像。

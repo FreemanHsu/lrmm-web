@@ -4,7 +4,7 @@
 
 项目以原客户端、配套资源和实际协议为依据，将地图探索、角色战斗、宠物管理与物品操作带到浏览器中。网页通过本地 Python 网关连接游戏服务，使用 Canvas 绘制场景；进入游戏时无需运行原 Windows 客户端。
 
-**本地第五阶段开发中。** [验证进展](docs/evidence/t1801-experience/stage-acceptance.md)区分实服与离线结果。 第四阶段已通过限定核心验收，覆盖两组任务共五个阶段、三张新增可玩地图和一次 96 分 39 秒的连续游玩。[验收记录](docs/evidence/t1800-world-loop/stage-acceptance.md)列出各轮服务器结果和重登核对。完整覆盖范围和已知限制见[功能矩阵](docs/FEATURES.md)与[当前进展](docs/CURRENT.md)。
+**本地第五阶段核心验收通过。** 普通网页完成两轮往返，第二轮连续活跃保守计 120 分 4 秒，退出后另行选角核对。第六阶段按第四阶段基线计增量。 [验证进展](docs/evidence/t1801-experience/stage-acceptance.md)区分实服与离线结果。 第四阶段已通过限定核心验收，覆盖两组任务共五个阶段、三张新增可玩地图和一次 96 分 39 秒的连续游玩。[验收记录](docs/evidence/t1800-world-loop/stage-acceptance.md)列出各轮服务器结果和重登核对。完整覆盖范围和已知限制见[功能矩阵](docs/FEATURES.md)与[当前进展](docs/CURRENT.md)。
 
 玩家可从[日常玩法](docs/DAILY-LOOP.md)开始，按需查阅[主宠战斗与技能](docs/COMBAT-LOOP.md)、[装备与宠物培养](docs/GROWTH-LOOP.md)和[任务、地图与窗口操作](docs/WORLD-LOOP.md)。
 
