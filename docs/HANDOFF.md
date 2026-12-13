@@ -1,8 +1,10 @@
 # 联合开发交接 · 2026-12-13
 
-## 本地联合交付
+## 本地主线交付
 
-[第五阶段](evidence/t1801-experience/stage-acceptance.md)独立验收提交 cf09141f。[第六阶段](evidence/t1802-world/stage-acceptance.md)已通过核心验收。分支 `codex/experience-world`，未合并或推送。实服账号均已下线并释放，浏览器及本地网关已关。实际末态见 [CURRENT](CURRENT.md)。本机可离线打开 var/experience/stage5.html 和 stage6.html，请勿发布。试玩从 [README](../README.md) 和[玩家指南](WORLD-LOOP.md)开始。
+[第五阶段](evidence/t1801-experience/stage-acceptance.md)和[第六阶段](evidence/t1802-world/stage-acceptance.md)已通过核心验收，经 `codex/client-delivery-56` 快进合入本地 `main`。未推送。原开发分支保留并行工作，提交对应关系和合入复验见[主线记录](repository/README.md)。
+
+实服账号均已下线并释放，浏览器及本地网关已关。实际末态见 [CURRENT](CURRENT.md)。原开发目录中的 `var/experience/stage5.html` 和 `var/experience/stage6.html` 仅供本机离线查看。试玩从 [README](../README.md) 和[玩家指南](WORLD-LOOP.md)开始。
 
 主账号已有三名角色，本次仅使用槽 2。第二个自有账号的配置及独立运行记录在本机私有 var/expansion/account 内。只创建了一名波伊。两组运行目录不可混用。以后的操作另核授权、独占、页面版本、角色和未决。不要用历史记录重发。
 

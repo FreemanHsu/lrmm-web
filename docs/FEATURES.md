@@ -11,14 +11,13 @@
 |E、F|换装、购物清单、买卖与跨城仓库，新增任务 132、133、140–145|未取得独立击杀计数|
 |G、H、I|保留社交边界，补任务路线、同名商店货位和受伤提示，断线恢复与存档独立核对|没有双人组队交易实测，追击突发仍需观察|
 
-以下旧矩阵和历史样本原样保留。
-
 ## 第五阶段增量
 
 A 登录与选角、B 视口与地图、C 追击和停攻、D 双击收放、E 掉落、F NPC 交谈、G 私聊草稿、H 窗口键鼠、I 等待与保护已上实服核验。装备附加、宠物升级后属性、指向用药、移动火球和三种仓库往返均有结果。私聊只验草稿，任务未新增。[核验范围](evidence/t1801-experience/stage-acceptance.md)不改变以下历史实服等级。
 
+## 各阶段玩家指南与验收
 
-前四阶段的限定核心流程均已通过验收并合入 `main`。下表列出玩家指南和各阶段验收记录。最新存档观察与已知问题见[当前事实](CURRENT.md)和[交接说明](HANDOFF.md)。
+前六阶段的限定核心流程均已通过验收并合入本地 `main`。最新存档与已知问题见[当前事实](CURRENT.md)和[交接说明](HANDOFF.md)。
 
 |阶段|玩家步骤|验收范围与证据|
 |---|---|---|
@@ -26,6 +25,8 @@ A 登录与选角、B 视口与地图、C 追击和停攻、D 双击收放、E �
 |二|[主宠战斗](COMBAT-LOOP.md)|[主宠协同、技能成长与连续战斗](evidence/t1798-combat-loop/stage-acceptance.md)|
 |三|[成长与装备](GROWTH-LOOP.md)|[角色加点、装备、宠物获取与培养、两轮练级及存档核对](evidence/t1799-growth-loop/stage-acceptance.md)|
 |四|[任务与探索](WORLD-LOOP.md)|[工会、女神任务、地图、快捷键、战斗恢复与存档](evidence/t1800-world-loop/stage-acceptance.md)|
+|五|[桌面操作](WORLD-LOOP.md#在地图上操作)|[四档界面、追击、技能、拾取、跨图与长时恢复](evidence/t1801-experience/stage-acceptance.md)|
+|六|[进阶路线](WORLD-LOOP.md#三条进阶路线)|[新手与原角色、区域探索、八个任务阶段、培养与独立存档](evidence/t1802-world/stage-acceptance.md)|
 
 ## 第四阶段增量
 
