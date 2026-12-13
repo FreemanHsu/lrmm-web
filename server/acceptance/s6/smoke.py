@@ -20,8 +20,12 @@ def run(browser):
     command(a,'quest-submit')
     assert command(a,'quest-submit',409)['code']=='QUEST_MATERIAL'
     a.locator('#skill-list').select_option('fireball')
+    detail=a.locator('#skill-detail')
+    assert '学习需角色 Lv.1' in detail.inner_text()
     command(a,'skill-learn')
+    assert '升级需角色 Lv.2' in detail.inner_text()
     a.locator('#skill-list').select_option('focus')
+    assert '· 自身 ·' in detail.inner_text()
     command(a,'skill-learn')
     command(a,'skill-cast')
     assert command(a,'skill-cast',409)['code'] in ['CAST_BUSY','SKILL_COOLDOWN']

@@ -1,7 +1,7 @@
 """Seven-stage journal, representative casts and ordinary fusion."""
-import time
-from server.acceptance.s6.campaign import (pets,battle,market,world,ui,level,mana,skill,quest,
-    approach,submit,train,buy,use,fight,farm)
+from server.acceptance.s6.campaign import (
+    battle, farm, fight, level, mana, market, pets, quest, submit, train, ui, use, world,
+)
 
 KEYS=('focus','stun','weaken','fireball','bite','nova','chorus','heal')
 SUCCESS={'focus':'战意生效','heal':'治疗术 · 自身 +','chorus':'生命合唱 · 自身 +',
@@ -145,7 +145,11 @@ def synthesis(g):
     pets.pet(a,product['id'],'equip')
     ui.shot(a,'fused')
     g.mark('new team',team=pets.roster(a))
-    for key in KEYS:train(g,key,3)
+    for key in KEYS:
+        train(g,key,3)
+        detail=a.locator('#skill-detail').inner_text()
+        assert '已满级' in detail and 'Lv.0' not in detail
+        assert a.locator('#skill-learn').is_disabled()
     g.mark('fully trained',points=a.locator('#skill-points').inner_text())
 
 def run(g):

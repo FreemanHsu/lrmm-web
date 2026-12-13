@@ -1,6 +1,5 @@
 """Normal play from an empty character. All actionable IDs come from controls."""
 import re
-import time
 from server.acceptance.s5 import browser as pets
 
 market,battle,world,ui=pets.market,pets.battle,pets.world,pets.ui
@@ -102,7 +101,7 @@ def fight(g,kind):
     before=battle.xp(p)
     first={r['id'] for r in pets.roster(p)}
     for _ in range(5):
-        enemy=battle.choose(p,kind)
+        battle.choose(p,kind)
         r=g.cmd('battle-attack',status=None)
         if r.get('code')=='INVALID_TARGET':
             with p.expect_response(ui.BASE+'/api/move'):
@@ -178,7 +177,7 @@ def field(g):
     world.nav(b,'003')
     g.walk('003')
     world.wait(b,map='003',peers=1,**{'peer-pets':1})
-    p=world.check_public(g.snapshot(b),g.ids[0])
+    world.check_public(g.snapshot(b),g.ids[0])
     hp=battle.health(a)
     target=pets.solo(a,g.starter,2)
     battle.victory(a,target)

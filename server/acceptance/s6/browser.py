@@ -4,13 +4,12 @@ import sys
 import time
 from pathlib import Path
 from importlib import import_module, reload
-from playwright.sync_api import TimeoutError as UITimeout
 
 ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT))
 from server.acceptance.s5 import browser as pets
 from server.acceptance.s6.activity import Activity
-from server.acceptance.s6.maps import ROUTES,ZONES
+from server.acceptance.s6.maps import ZONES
 
 world,ui,battle,market=pets.world,pets.ui,pets.battle,pets.market
 ART=ROOT/'var/s6/browser'
@@ -27,7 +26,6 @@ class Play:
         self.ids=[]
         self.visited=set()
         self.counts={}
-        self.legs=set()
         self.failures=[]
         self.epoch=[]
         for i,p in enumerate(self.pages):
@@ -63,11 +61,9 @@ class Play:
 
     def walk(self,zone,p=None):
         p=p or self.a
-        src=world.state(p)['map']
-        if src==zone:return
+        if world.state(p)['map']==zone:return
         world.nav(p,zone)
         self.arrive(p,zone)
-        if p==self.a:self.legs.add((src,zone))
 
     def arrive(self,p,zone,cell=None):
         selector=f'#world[data-map="{zone}"][data-moving="false"]'

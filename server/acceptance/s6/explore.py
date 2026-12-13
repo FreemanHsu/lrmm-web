@@ -1,7 +1,6 @@
 """Follow the published gates on foot. The island station is a paid UI action."""
-from collections import defaultdict
-from server.acceptance.s6.maps import ZONES,ROUTES
-from server.acceptance.s6.campaign import ui,world,market,pets,battle,fight
+from server.acceptance.s6.maps import ROUTES, ZONES
+from server.acceptance.s6.campaign import fight, market, ui, world
 
 def zone(p):
     return world.state(p)['map']

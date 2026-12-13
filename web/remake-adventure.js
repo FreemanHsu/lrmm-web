@@ -21,6 +21,17 @@ function castFields(row,enemy,pet){
  if(row.pet){if(!pet||pet.place!=='team'||!pet.hp)return;f.other=pet.id}
  return f;
 }
+function skillDetails(row){
+ const max=row.level>=row.max_level;
+ const action=row.level?'升级':'学习';
+ const requirement=max?'已满级':action+'需角色 Lv.'+row.required_level;
+ const reach=row.range?row.range+' 格':'自身';
+ return {
+  max,
+  detail:row.description+'\n'+requirement+'\n'+row.mp+' MP · '+reach+' · 冷却 '+row.cooldown+' 秒',
+  button:max?'已满级':action+' · '+row.cost+' GP'
+ };
+}
 class Adventure{
  constructor(game,ui){
   this.game=game;this.ui=ui;
@@ -133,7 +144,14 @@ class Adventure{
  }
  paint(){
   if(!this.data)return;
-  const {el,set,put}=this.ui,{skills:s,quests:q}=this.data,w=this.game.w,op=this.game.net.gameOp,busy=!!op?.id;
+  const op=this.game.net.gameOp,busy=!!op?.id;
+  this.paintSkills(this.data.skills,busy);
+  this.paintQuest(this.data.quests,busy);
+  this.paintTravel(this.game.w.travel,busy);
+  this.ui.set(this.status,op?.note||this.data.message||'');
+ }
+ paintSkills(s,busy){
+  const {el,set,put}=this.ui;
   set(el('skill-points'),'技能 · 可分配 '+s.points+' 点');
   put(el('skill-panel'),'points',s.points);
   for(const [i,r] of s.rows.entries()){
@@ -144,29 +162,33 @@ class Adventure{
    quick.title=r.name+' · '+r.mp+' MP';
    quick.disabled=busy||!r.level||!!s.casting||r.remaining>0;
   }
-  const r=this.row(),max=r.level>=r.max_level;
-  set(el('skill-detail'),r.description+'\nLv.'+r.required_level+' · '+r.mp+' MP · '+r.range+' 格 · 冷却 '+r.cooldown+' 秒');
-  set(el('skill-learn'),max?'已满级':(r.level?'升级':'学习')+' · '+r.cost+' GP');
+  const r=this.row(),{detail,button,max}=skillDetails(r);
+  set(el('skill-detail'),detail);
+  set(el('skill-learn'),button);
   el('skill-learn').disabled=busy||max;
   el('skill-cast').disabled=busy||!r.level;
   set(this.castStatus,[s.casting?'施法中 · '+s.rows.find(i=>i.key===s.casting)?.name:'',s.buff_seconds?'战意 '+s.buff_seconds+' 秒':''].filter(Boolean).join('　'));
   put(this.castStatus,'casting',s.casting||'');
+ }
+ paintQuest(q,busy){
+  const {el,set}=this.ui;
   const t=this.task();
   set(el('quest-title'),'任务簿 · '+q.rows.filter(t=>t.state===2).length+' / '+q.rows.length);
   set(el('quest-npc'),t.npc+' · '+t.map+' ('+t.cell+')');
   set(el('quest-dialog'),t.dialog);set(el('quest-objective'),t.objective);
   set(el('quest-reward'),t.reward);set(el('quest-reason'),t.reason||'');
-  set(el('quest-go'),t.map===w.map?'靠近':'前往 '+t.map);
+  set(el('quest-go'),t.map===this.game.w.map?'靠近':'前往 '+t.map);
   el('quest-go').disabled=t.near;
   set(el('quest-submit'),['接取任务','交付任务','已完成'][t.state]);
   el('quest-submit').disabled=busy||!t.near||t.state===2;
-  const travel=w.travel;
+ }
+ paintTravel(travel,busy){
+  const {el,set}=this.ui;
   set(el('travel-tip'),travel?'站点 ('+travel.cell+') · 由 057 出发收费，返程免费。':'前往 057、111 或 130 的旅行站，跨区往返。');
   el('travel-go').disabled=!travel||travel.near;
   el('travel-submit').disabled=busy||!travel?.near||!this.to.value;
   set(el('travel-submit'),'出发 · '+(travel?.cost||0)+' GP');
   this.to.hidden=!travel;
-  set(this.status,op?.note||this.data.message||'');
  }
  queue(ctx,camera,project,label,hits){
   if(!this.data)return;
@@ -188,6 +210,6 @@ class Adventure{
   ctx.beginPath();ctx.arc(0,0,25+5*Math.sin(performance.now()/95),0,2*Math.PI);ctx.stroke();ctx.restore();
  }
 }
-if(typeof module==='object'&&module.exports)module.exports={castFields,advice,Adventure};
+if(typeof module==='object'&&module.exports)module.exports={castFields,advice,skillDetails,Adventure};
 root.RemakeAdventure=Adventure;
 })(globalThis);

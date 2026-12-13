@@ -1,31 +1,10 @@
 # 自研游戏服务端 · v0.3 本机重制版
 
-[验收报告](acceptance/s1/ACCEPTANCE.md) · [S1 开发提示词](prompts/S1.md) · [路线图](ROADMAP.md) · [四个模板](internal/store/README.md) · [Web 契约](contract/README.md) · [057 出生区](world/README.md)
+[打开本机试玩服](http://[::1]:18804/?mode=remake) · [S2–S6 验收总表](acceptance/S2-S6.md) · [双人长测与对账](acceptance/s6/ACCEPTANCE.md) · [逐图实走记录](acceptance/s6/WALKS.md)
 
-[S2–S6 已确认范围](prompts/S2-S6.md) · [连续验收](acceptance/S2-S6.md) · [S2 实测](acceptance/s2/ACCEPTANCE.md) · [S3 实测](acceptance/s3/ACCEPTANCE.md) · [S4 实测](acceptance/s4/ACCEPTANCE.md) · [S5 实测](acceptance/s5/ACCEPTANCE.md) · [S6 实测](acceptance/s6/ACCEPTANCE.md) · [地图发布](world/PUBLISH.md)
+S2–S6 已完成本机验收。当前开放 37 张地图、三宠协战、两组合成、八种主动技能和七个任务阶段。玩法范围和已知差异见验收总表，后续工作见[开发路线图](ROADMAP.md)。
 
-同一套网页有两个入口，新服由 Go 和独立 PostgreSQL 提供服务，旧入口沿用原网关。新服支持每账号三个槽、四模板、同图互见、37 张地图和跨区旅行。点击地面行走、再点改道，拖动查看远处。选择目的地后点「自动寻路」，按 Esc 或点「停止移动」取消。右键角色查看位置。
-
-本版命令默认使用全新的 v03 目录和 18804。原 S1 的 play 和 18801 独立保留，勿用本版升级用户试玩档。
-
-进入后可领一次 1000 GP。从 057 选择 003，靠近黑球球、蹦蹦兔或三珠怪物，选中后点「普通攻击」。低血量先脱战休息，升级后可分配属性点。地面物品可手动拾取，自动拾取默认关闭。006 的怪物较强，可直接走到 023 挑战大头鹰。死亡在 057 复活，保留已取得的资产。
-
-打开背包与装备面板，分别领装备和药水。点物品后选择穿戴、用药、整理或转移。057 出生格可以直接访问商人和仓库。出城后用 431 回城，商人按货位收款，卖出银铃手套须再次确认。详见[经济规则](internal/economy/README.md)。
-
-点「宠物」选择一只初宠，选中口袋中的它再点出战。普通攻击会带领全队，单宠攻击只让选中的宠物参战。003 可取得黑球球与蹦蹦兔核心，拾取后用复活卷或回 057 花 30 GP 复活。两只都放入口袋且卸下腰带，主选黑球球、副选蹦蹦兔，在出生点核对费用和成功率，再确认合成。详见[宠物规则](internal/pets/README.md)。
-
-## 从新号走完七阶段
-
-|顺序|地点与目标|交付时核对|
-|---|---|---|
-|1|057 德比接取，在 003 打天使蜜蜂、刺球、尖甲虫|354、355、356 各看一颗，三颗保留，0 GP|
-|2|017 神树接取。去 023 找大头鹰，回 017 交付|接取扣三珠各一。交付扣 357 一件，0 GP|
-|138、139|057 贝乐，分别达到 Lv10、Lv15。到 025 (162,222) 找拳击兔|先得 4417 和 600 XP。再交 4418 十张，得 101 核心和 8000 XP，口袋留一格|
-|104、105、106|Lv6 起依次到 017 奶嘴鹰、014 绿蔬、002 红眼蓝鲸附近找 NPC|各自核对 178、179、180，信物保留|
-
-「任务」提供对话、材料进度、奖励以及寻路。先前往 NPC 所在图，到站后再点靠近。背包里才可交付，寄存的信物应先取出。057、059、063 有商人。去 111 或 130 需从 057 出生点到旅行站，出发 40 GP，返回免费。跨图导航只走同一连通区域，输入本图坐标也按正常速度步行。
-
-「技能」每级累计两点，共八种主动技。点学习后可按 1–8 施法，文字输入或下拉框聚焦时先点回场景。宠物猛咬需选择一只出战宠物及怪物。移动、停止可打断施法，消耗和冷却保留。按[技能规则](internal/combat/SKILLS.md)核查施法、落空与抵挡。任务配置与来源见[七阶段任务](internal/quests/README.md)。
+默认使用 `v03` 目录和端口 18804。原 S1 试玩档位于 `var/s1/play`，使用端口 18801，请保持独立。
 
 ## 在已准备好的 MacBook 试玩
 
@@ -47,6 +26,29 @@ server/s1 restart     # 更新代码后重建并重启
 
 账号限 3–32 位 ASCII 字母、数字、下划线或连字符，密码 8–72 字节。账号不可覆盖。仅供本机开发，不要在公网暴露或使用其他服务的密码。不要清理 `var/s1/play/`，其中包含试玩存档。若只想初始化数据库，运行 `server/s1 migrate`。仅构建可用 `server/s1 build`，或在 server 目录执行 `go build ./...`。
 
+## 从出生到首次合成
+
+同一套网页有两个入口，新服由 Go 和独立 PostgreSQL 提供服务，旧入口沿用原网关。新服支持每账号三个槽、四模板、同图互见、37 张地图和跨区旅行。点击地面行走、再点改道，拖动查看远处。选择目的地后点「自动寻路」，按 Esc 或点「停止移动」取消。右键角色查看位置。
+
+进入后可领一次 1000 GP。从 057 选择 003，靠近黑球球、蹦蹦兔或三珠怪物，选中后点「普通攻击」。低血量先脱战休息，升级后可分配属性点。地面物品可手动拾取，自动拾取默认关闭。006 的怪物较强，可直接走到 023 挑战大头鹰。死亡在 057 复活，保留已取得的资产。
+
+打开背包与装备面板，分别领装备和药水。点物品后选择穿戴、用药、整理或转移。057 出生格可以直接访问商人和仓库。出城后用 431 回城，商人按货位收款，卖出银铃手套须再次确认。详见[经济规则](internal/economy/README.md)。
+
+点「宠物」选择一只初宠，选中口袋中的它再点出战。普通攻击会带领全队，单宠攻击只让选中的宠物参战。003 可取得黑球球与蹦蹦兔核心，拾取后用复活卷或回 057 花 30 GP 复活。两只都放入口袋且卸下腰带，主选黑球球、副选蹦蹦兔，在出生点核对费用和成功率，再确认合成。详见[宠物规则](internal/pets/README.md)。
+
+## 从新号走完七阶段
+
+|顺序|地点与目标|交付时核对|
+|---|---|---|
+|1|057 德比接取，在 003 打天使蜜蜂、刺球、尖甲虫|354、355、356 各看一颗，三颗保留，0 GP|
+|2|017 神树接取。去 023 找大头鹰，回 017 交付|接取扣三珠各一。交付扣 357 一件，0 GP|
+|138、139|057 贝乐，分别达到 Lv10、Lv15。到 025 (162,222) 找拳击兔|先得 4417 和 600 XP。再交 4418 十张，得 101 核心和 8000 XP，口袋留一格|
+|104、105、106|Lv6 起依次到 017 奶嘴鹰、014 绿蔬、002 红眼蓝鲸附近找 NPC|各自核对 178、179、180，信物保留|
+
+「任务」提供对话、材料进度、奖励以及寻路。先前往 NPC 所在图，到站后再点靠近。背包里才可交付，寄存的信物应先取出。057、059、063 有商人。去 111 或 130 需从 057 出生点到旅行站，出发 40 GP，返回免费。跨图导航只走同一连通区域，输入本图坐标也按正常速度步行。
+
+「技能」每级累计两点。未满级时，详情列出学习或升级所需的角色等级。满级后仍可施法。点学习后可按 1–8 施法，文字输入或下拉框聚焦时先点回场景。宠物猛咬需选择一只出战宠物及怪物。移动、停止可打断施法，消耗和冷却保留。按[技能规则](internal/combat/SKILLS.md)核查施法、落空与抵挡。任务配置与来源见[七阶段任务](internal/quests/README.md)。
+
 ## 从空环境准备
 
 1. macOS ARM64，Python 3.11+、Go 1.26+、PostgreSQL 17，前端回归另需 Node 与 Chrome。可用 Homebrew 安装 Go 与 PostgreSQL 17。无需启动 brew services。若安装时跳过了 Homebrew 的 post-install，请检查 `pg_config --sharedir` 和 `pg_config --pkglibdir` 是否指向本版本的资源与库目录。首次构建按 [go.mod](go.mod) 与 go.sum 下载模块。
@@ -63,15 +65,21 @@ server/s1 demo
 
 ## 代码导航
 
+[四个模板与存档](internal/store/README.md) · [Web 契约](contract/README.md) · [地图发布](world/PUBLISH.md) · [057 出生区](world/README.md)
+
 |入口|职责|
 |---|---|
 |[server/s1](s1) 与 [cmd/lrmm](cmd/lrmm/main.go)|管理本地实例、初始化账号、独占运行与正常关停|
 |[config](internal/config/config.go) 与 [httpapi](internal/httpapi/api.go)|限定回环地址、套接字与库名，处理同源请求、Cookie、JSON 和 SSE|
 |[session](internal/session/service.go)|管理租约，校验[选角与写入](internal/session/actions.go)，发布[地图快照](internal/session/projection.go)|
 |[store](internal/store/README.md)|执行数据库迁移，原子保存新角色、位置、进度和操作回执|
+|[战斗](internal/combat/README.md)、[经济](internal/economy/README.md)、[宠物](internal/pets/README.md)|管理成长、掉落、物品交易、宠物和合成规则|
+|[技能](internal/combat/SKILLS.md)、[任务](internal/quests/README.md)、[网页面板](../web/remake-adventure.js)|处理学习、施法、任务和旅行，面板读取服务端条件与奖励|
 |[连接层](../web/remake-connection.js) 与 [画面](../web/remake.js)|订阅事件、恢复快照，复用现有建角控件、地图和角色渲染|
 
 ## 隔离与复验
+
+[S1 提示词](prompts/S1.md) · [S1 历史基线](acceptance/s1/ACCEPTANCE.md) · [S2–S6 执行约定](prompts/S2-S6.md) · [各阶段命令与报告](acceptance/S2-S6.md)
 
 |用途|HTTP|本地目录与数据库|
 |---|---|---|
@@ -85,13 +93,13 @@ server/s1 demo
 python3 -B server/check.py
 server/s1 test
 server/s1 stop test
-node --no-sparkplug --test tests/js/test_remake_connection.js
-server/s1 browser
+node --no-sparkplug --test tests/js/test_remake_*.js
+server/s1 s2
 server/s1 s3
 server/s1 s4
 server/s1 s5
 server/s1 s6-smoke
-server/s1 s6    # 独占 e2e，完整长测超过两小时
+server/s1 s6    # 独占 e2e，超过两小时，复跑前先保留 var/s6/browser 中的旧证据
 python3 -B server/acceptance/s6/verify.py
 server/s1 stop e2e
 ```

@@ -1,6 +1,21 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {castFields,advice}=require('../../web/remake-adventure.js');
+const {castFields,advice,skillDetails}=require('../../web/remake-adventure.js');
+test('skill details distinguish hero requirements from the current skill rank',()=>{
+ const row={description:'单体伤害',level:0,max_level:3,required_level:1,cost:10,mp:15,range:8,cooldown:5.5};
+ const initial=skillDetails(row);
+ assert.equal(initial.button,'学习 · 10 GP');
+ assert.match(initial.detail,/学习需角色 Lv\.1/);
+ assert.equal(initial.max,false);
+ const next=skillDetails({...row,level:1,required_level:2,cost:20});
+ assert.equal(next.button,'升级 · 20 GP');
+ assert.match(next.detail,/升级需角色 Lv\.2/);
+ const full=skillDetails({...row,level:3,required_level:0,cost:0});
+ assert.equal(full.max,true);
+ assert.equal(full.button,'已满级');
+ assert.equal(full.detail,'单体伤害\n已满级\n15 MP · 8 格 · 冷却 5.5 秒');
+ assert.match(skillDetails({...row,range:0}).detail,/· 自身 ·/);
+});
 test('cast payload targets only selected live actors',()=>{
  const row={key:'bite',enemy:true,pet:true},m={id:'owl'},p={id:'a',hp:2,place:'team'};
  assert.deepEqual(castFields(row,m,p),{key:'bite',target:'owl',other:'a'});
