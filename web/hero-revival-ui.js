@@ -139,10 +139,12 @@ class HeroRevivalUI {
   // A completed receipt would otherwise cover the next NPC's close button.
   // Fold it once, leaving the record accessible on subsequent paints.
   const panel=this.$('panel'),summary=panel.querySelector?.('summary');
-  const done=this.bound()&&!dead&&uint(p?.hp,65535)&&p.hp>0&&!this.busy&&this.operation?.status==='confirmed'&&this.operation.to.epoch===this.boundEpoch;
-  if(summary)summary.textContent=done?'已确认复活回城 · 查看记录':'角色复活与记录';
-  if(done&&this.foldedRequest!==this.operation.request_id){
-   this.foldedRequest=this.operation.request_id;
+  const record=this.operation||this.previousOperation;
+  const done=this.bound()&&!dead&&uint(p?.hp,65535)&&p.hp>0&&!this.busy&&record?.status==='confirmed'&&
+   (this.operation?record.to.epoch===this.boundEpoch:record.prior_session===true);
+  if(summary)summary.textContent=done?(this.operation?'已确认复活回城 · 查看记录':'上次复活回城 · 查看记录'):'角色复活与记录';
+  if(done&&this.foldedRequest!==record.request_id){
+   this.foldedRequest=record.request_id;
    panel.open=false;
   }
   if(this.foldedRequest&&(dead||this.flight||(this.operation||this.previousOperation)?.status==='unconfirmed')){

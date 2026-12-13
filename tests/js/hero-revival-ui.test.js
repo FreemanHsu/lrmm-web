@@ -83,9 +83,12 @@ test('prior confirmed is historical; unrelated character history never displays'
 test('a new death event retains eligibility beside a prior-session receipt, exactly as sync does',async()=>{
  for(const status of ['confirmed','unconfirmed']){
   const s=state();s.epoch=8;s.world.player.status=0;s.world.player.hp=59;s.hero_revival={eligible:false,death_revision:1,operation:{...receipt({epoch:3,request_id:'history'},status),prior_session:true}};
-  const x=setup(s);x.ui.world.player.status=1;x.ui.world.player.hp=0;
+  const x=setup(s);
+  assert.equal(x.node('panel').open===false,status==='confirmed');
+  x.ui.world.player.status=1;x.ui.world.player.hp=0;
   const death={eligible:true,death_revision:2,operation:copy(s.hero_revival.operation)};
   x.event(death.operation,{state:death});assert.equal(x.ui.state.eligible,true);assert.equal(x.ui.state.death_revision,2);assert.equal(x.node('select').disabled,false);assert.equal(x.ui.operation,null);assert.equal(x.ui.flight,null);assert.equal(x.calls.length,0);assert.match(x.node('status').textContent,/上次回城记录.*历史记录/);
+  if(status==='confirmed')assert.equal(x.node('panel').open,true);
   x.sync({...s,last_event_id:10,hero_revival:death});assert.equal(x.node('select').disabled,false);assert.equal(x.ui.select(),true);
   const p=x.ui.confirm(),r=x.calls[0];assert.deepEqual(r.body,{epoch:8,request_id:'revive-1',death_revision:2});assert.equal(x.ui.operation,null);assert.equal(x.ui.world.player.hp,0);
   r.reject(Error('synthetic unknown'));await p;assert.equal(x.ui.busy,true);assert.equal(x.calls.length,1);
