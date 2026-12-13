@@ -49,6 +49,8 @@ test('normal B0 same-map and cross-map new entry confirms the original epoch ope
   x.live.ready=false;x.ui.event({type:'phase',epoch:3,id:9,phase:'transitioning'});assert.equal(x.ui.busy,true);
   const s=state();s.epoch=4;s.last_event_id=11;s.world.map=destination;s.world.player.cell=[10,20];s.world.player.hp=59;s.world.player.status=0;s.hero_revival={eligible:false,death_revision:2,operation:receipt(r.body,'confirmed',destination)};
   x.live.epoch=4;x.live.generation++;x.live.ready=true;x.sync(s);assert.equal(x.ui.operation.status,'confirmed');assert.equal(x.ui.operation.epoch,3);assert.equal(x.ui.operation.to.epoch,4);assert.equal(x.ui.busy,false);assert.match(x.node('status').textContent,/服务器已确认复活回城/);
+  assert.equal(x.node('panel').open,false);
+  x.node('panel').open=true;x.ui.paint();assert.equal(x.node('panel').open,true);
   r.reject(Error('late old HTTP'));await p;assert.equal(x.refreshes,0);assert.equal(x.ui.operation.status,'confirmed');
  }
 });

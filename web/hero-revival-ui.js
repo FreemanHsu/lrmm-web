@@ -136,6 +136,19 @@ class HeroRevivalUI {
   if(this.preview&&!this.previewValid()){this.preview=null;this.note='死亡状态、位置或连接已变化，请重新预览。'}
   const p=this.world?.player,dead=this.bound()&&p?.status===1;
   this.$('panel').hidden=!(dead||this.flight||this.operation||this.previousOperation);
+  // A completed receipt would otherwise cover the next NPC's close button.
+  // Fold it once, leaving the record accessible on subsequent paints.
+  const panel=this.$('panel'),summary=panel.querySelector?.('summary');
+  const done=this.bound()&&!dead&&uint(p?.hp,65535)&&p.hp>0&&!this.busy&&this.operation?.status==='confirmed'&&this.operation.to.epoch===this.boundEpoch;
+  if(summary)summary.textContent=done?'已确认复活回城 · 查看记录':'角色复活与记录';
+  if(done&&this.foldedRequest!==this.operation.request_id){
+   this.foldedRequest=this.operation.request_id;
+   panel.open=false;
+  }
+  if(this.foldedRequest&&(dead||this.flight||(this.operation||this.previousOperation)?.status==='unconfirmed')){
+   this.foldedRequest=null;
+   panel.open=true;
+  }
   this.$('description').textContent='普通死亡回城由服务器决定地点并恢复生命与魔力。本次回城不扣金币或物品；死亡时可能已经损失经验。';
   this.$('preview').textContent=this.preview?'确认后提交一次回城请求，等待服务器完整入图；此预览不改变生命、魔力或位置。':'';
   const gate=this.gate();this.$('select').disabled=!!gate;this.$('confirm').disabled=!!gate||!this.preview;this.$('cancel').disabled=!this.preview;

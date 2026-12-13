@@ -49,12 +49,14 @@ def verify(page,out,r):
   h.settle(0,__revival);await Promise.resolve();await Promise.resolve();
  }''')
  check('__t435.posts.length===1 && worldPreview.liveWorld.player.hp===20 && document.getElementById("hero-revival-status").textContent.includes("确认")','new authoritative entry confirms while late HTTP cannot restore pending')
+ check('!document.getElementById("hero-revival-panel").open && document.querySelector("#hero-revival-panel summary").textContent.includes("已确认")','confirmed return folds clear of NPC controls')
  page.evaluate('''async()=>{
   const h=__t435,s=h.state(7642);s.hero_revival={eligible:false,death_revision:1,operation:{...__revival,status:'unconfirmed',prior_session:true}};
   await h.live.sync(s,h.live.generation);
   await h.event({type:'hero_revival',epoch:7641,state:{eligible:false,death_revision:1,operation:__revived}});
  }''')
  check('__t435.posts.length===1 && document.getElementById("hero-revival-status").textContent.includes("未确认")','recovery keeps old request unconfirmed and ignores stale success')
+ check('document.getElementById("hero-revival-panel").open','unconfirmed recovery record reopens')
  page.locator('#hero-revival-panel').screenshot(path=str(out/'recovered-unconfirmed-synthetic.png'))
 
 if __name__=='__main__':
