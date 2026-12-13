@@ -61,10 +61,21 @@
   '060':[['beheru-shop','杂货商人'],['beheru-warehouse','仓库管理员']],
   '067':[['rudis-shop','杂货商人'],['rudis-warehouse','仓库管理员']]
  };
- daily.querySelector('option[value="057"]')?.after(new Option('马吉利塔 · 合成工会罗伊','mix-guild'),new Option('马吉利塔 · 狄默亚','demia'));
+ daily.querySelector('option[value="057"]')?.after(
+  new Option('马吉利塔 · 武器装备商人','town-gear'),
+  new Option('马吉利塔 · 光荣石碑','glory'),
+  new Option('马吉利塔 · 合成工会罗伊','mix-guild'),new Option('马吉利塔 · 狄默亚','demia'));
  daily.querySelector('option[value="023"]')?.after(new Option('达Q拉活动区','dracula'));
- daily.querySelector('option[value="059"]')?.after(new Option('米格瑞塔 · 媞特','tite'),new Option('米格瑞塔 · 农场主','fruit-farm'));
- daily.querySelector('option[value="063"]')?.after(new Option('黑尔斯波 · 水果商贩','fruit-vendor'));
+ daily.querySelector('option[value="059"]')?.after(
+  new Option('米格瑞塔 · 武器商人','migrita-arms'),
+  new Option('米格瑞塔 · 防具商人','migrita-armor'),
+  new Option('米格瑞塔 · 饰品商人','migrita-accessory'),
+  new Option('米格瑞塔 · 媞特','tite'),new Option('米格瑞塔 · 农场主','fruit-farm'));
+ daily.querySelector('option[value="063"]')?.after(
+  new Option('黑尔斯波 · 武器商人','hells-arms'),
+  new Option('黑尔斯波 · 防具商人','hells-armor'),
+  new Option('黑尔斯波 · 饰品商人','hells-accessory'),
+  new Option('黑尔斯波 · 水果商贩','fruit-vendor'));
  for(const [title,list] of groups){
   const group=document.createElement('optgroup');group.label=title;
   for(const id of list.split(' ')){
