@@ -372,6 +372,12 @@ class Exchange(unittest.IsolatedAsyncioTestCase):
         await self.a.send('item', slot=7, count=1, expected_item=item())
         self.broadcast(offer(4))
         self.assertEqual(self.b.snapshot['allowed'], ['cancel'])
+        self.assertEqual(self.b.snapshot['reason'], '背包已满，请取消交易后整理')
+        self.assertEqual(self.a.snapshot['reason'], '')
+        self.assertEqual(self.b.snapshot['status'], 'conflict')
+        self.assertFalse(self.b.file.exists())
+        with self.assertRaises(ValueError):
+            await self.b.send('confirm')
         with self.assertRaises(ValueError):
             await self.b.send('ready')
         with self.assertRaises(ValueError):

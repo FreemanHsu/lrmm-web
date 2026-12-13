@@ -24,6 +24,12 @@ STATIC = {'accept': b'\xa9\x01', 'reject': b'\xa9\x00', 'ready': b'\xad',
 TERMINALS = {'idle', 'rejected', 'cancel_sent', 'reject_sent', 'cancelled', 'confirmed'}
 
 
+class FullPocket(ValueError):
+    """The recipient has no free slot. Never expose their inventory to the peer."""
+    def __init__(self):
+        super().__init__('背包已满，请取消交易后整理')
+
+
 def require(condition, message='交易资料已变更，请重新核对'):
     if not condition:
         raise ValueError(message)
@@ -169,7 +175,8 @@ class Trade:
             return
         incoming = self.theirs['items'][0]
         pocket = self.before['inventory']['pocket']
-        require(len(pocket) < 80, '背包已满，请取消交易后整理')
+        if len(pocket) >= 80:
+            raise FullPocket()
         same = [public_item(r) for r in pocket.values() if r['item'] == incoming['item']]
         limit = ITEM_LIMITS[incoming['item']]
         if limit > 1:

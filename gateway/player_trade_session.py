@@ -11,7 +11,7 @@ from client import ProtocolError
 from durable_json_store import AtomicJSONStore
 from ordinary_pickup import strict_equal
 from player_trade import (Trade, ITEM_LIMITS, MAX_OFFER, assets, number, parse_trade,
-                          peer_binding, require, validate_request)
+                          FullPocket, peer_binding, require, validate_request)
 from social_party import owner_identity, private_actor
 from trade_reconciliation import _validate as validate_record, _side as check_record_image
 
@@ -306,7 +306,7 @@ class PlayerTradeSession:
                 return
             else:
                 return
-        except (ValueError, OSError):
+        except (ValueError, OSError) as error:
             if not was_locked:
                 return
             current = self._trade_peers.get(t.peer['key'])
@@ -315,6 +315,8 @@ class PlayerTradeSession:
                 t.status, t.reason = 'unconfirmed', '交易对象或结果未明，请核对双方存档'
             elif t.status == 'conflict':
                 return
+            elif isinstance(error, FullPocket):
+                t.status, t.reason = 'conflict', str(error)
             else:
                 t.status, t.reason = 'conflict', '报价、资产或对象已变化，请取消后重开'
         self._trade_publish()

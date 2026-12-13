@@ -121,6 +121,20 @@ const item={slot:0,item:354,count:1,option:0,option_level:0,duration:0,synergy:0
  }
  // Full bags are a conservative normal-page refusal, not a server stack rule.
  const fillBag=f=>{f.world.inventory.pocket=Object.fromEntries(Array.from({length:80},(_,slot)=>[slot,{...item,slot}]))};
+ // A post-combat position check is not actionable for a blocked item.
+ x=fixture();fillBag(x);x.live.motion.get(0).position_requires_resync=true;x.ui.paint();
+ assert.equal(x.$('drop-pickup').textContent,'背包已满');
+ assert.equal(x.$('drop-pickup').disabled,true);
+ await assert.rejects(x.ui.pickup(),/背包已满/);assert.equal(x.calls.length,0);
+ x.world.pets_snapshot_complete=true;x.world.pets={};
+ x.world.drops[5]={...x.world.drops[4],id:5,kind:1,resource:2,variant:1};
+ x.ui.selectDrop('5');
+ assert.equal(x.$('drop-capacity-note').textContent,'');
+ assert.equal(x.$('drop-pickup').disabled,false);
+ assert.equal(x.$('drop-pickup').textContent,'先核对位置（未拾取）');
+ x.ui.selectDrop('4');delete x.world.inventory.pocket[79];x.ui.paint();
+ assert.equal(x.$('drop-pickup').textContent,'先核对位置（未拾取）');
+ assert.equal(x.calls.length,0);
  for(const phase of ['selection','approach','prewrite']){
   x=fixture(phase==='approach'?[20,10]:[10,10]);let moves=0;x.view.command=()=>{moves++};
   if(phase==='selection'){fillBag(x);x.ui.paint();assert.equal(x.$('drop-pickup').disabled,true);assert.match(x.$('drop-capacity-note').textContent,/背包已满.*整理/)}

@@ -851,10 +851,13 @@ class GameplayUI {
   window.combatApproachUI?.paint();
   const drop=w?.drops[this.selectedDrop],coreReason=drop?.kind===1?this.coreBlocked():drop?.kind===0?this.ordinaryPickupBlocked():'';
   const alignBeforePickup=ready&&drop&&this.v.live.motion?.get(0)?.position_requires_resync;
-  const pickupLabel=alignBeforePickup?'先核对位置（未拾取）':'靠近并拾取';
+  const bagFull=ready&&Object.keys(w?.inventory?.pocket||{}).length>=80;
+  const pickupLabel=bagFull&&drop?.kind===0?'背包已满':alignBeforePickup?'先核对位置（未拾取）':'靠近并拾取';
   if($('drop-pickup').textContent!==pickupLabel)$('drop-pickup').textContent=pickupLabel;
   $('battle-stop').textContent=this.attackFlight?.stop?'正在停止…':this.attackFlight?'取消后续攻击':'停止攻击';$('battle-stop').disabled=!ready||!!this.attackUncertain||(actionBusy&&(!this.attackFlight||!!this.attackFlight.stop));$('drop-pickup').disabled=!ready||actionBusy||!drop||!!w?.pickup_pending[this.selectedDrop]||w?.inventory_operation?.status==='pending'||![0,1].includes(drop?.kind)||!!coreReason;
-  const capacityNote=$('drop-capacity-note');if(capacityNote)capacityNote.textContent=ready&&Object.keys(w?.inventory?.pocket||{}).length>=80?'背包已满：请先回城出售或整理出空槽。普通拾取暂不尝试满包堆叠。':'';$('drop-pickup').title=coreReason;$('drop-cancel').disabled=!this.selectedDrop;$('drop-list').disabled=!ready||actionBusy;
+  const capacityNote=$('drop-capacity-note');
+  if(capacityNote)capacityNote.textContent=bagFull&&drop?.kind!==1?'背包已满，请先整理出空槽再拾取普通物品。核心使用宠物口袋。':'';
+  $('drop-pickup').title=coreReason;$('drop-cancel').disabled=!this.selectedDrop;$('drop-list').disabled=!ready||actionBusy;
   $('actor-health').textContent=w?[`角色 ${w.player.hp}/${w.player.max_hp} · ${w.player.hp===0?'死亡':this.fighting.has(3)?'接近／攻击中':'待命'}`,...Object.values(w.pets).filter(p=>p.storage===0).map(p=>{
    const info=window.PetUI?.petStatus?.(p,this);
    const state=p.status===1||p.variant===1||info?.hp===0?'死亡':this.fighting.has(p.slot)?'接近／攻击中':
