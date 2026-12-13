@@ -1,6 +1,6 @@
 # 当前事实 · 2026-12-14
 
-[九阶段记录](evidence/client-phase-9/stage-acceptance.md)更新至九 J。简 120 和芬莉 126 完成，121 和 127 已接取。芬莉的第一阶段材料来自已记录的有限前置，未确认自然掉落。九 J 复核遗址三组双向门和芬莉换装。[十阶段](evidence/client-phase-10/stage-acceptance.md)有只读公会页，建会缺第四个独立账号。当前连接与资产接续请先查[联合任务](tasks/CLIENT-7-10.md)，下方数字按历史时点保留。
+[九阶段记录](evidence/client-phase-9/stage-acceptance.md)更新至九 M。简 120 完成，121 已接取。芬莉 126 和 127 完成并独立重登，两次材料均为有限离线前置。第二阶段已核第二枚印章、博士鹰王核心和经验。另新增地下四层往返、沙漠岔道和双子峡谷。[十阶段](evidence/client-phase-10/stage-acceptance.md)有只读公会页，建会缺第四个独立账号。当前连接与资产接续请先查[联合任务](tasks/CLIENT-7-10.md)，下方数字按历史时点保留。
 
 ## 客户端七至十工作树
 

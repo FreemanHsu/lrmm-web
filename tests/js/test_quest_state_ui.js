@@ -60,6 +60,9 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
  assert.doesNotMatch(caption('126',2,{...complete,inventory:{pocket:{1:{item:4438,count:1},2:{item:4438,count:1}}}}),/找赫斯接/);
  assert.doesNotMatch(caption('126',2,{...complete,inventory:f.inventory}),/找赫斯接/);
  assert.match(caption('126',2,{...complete,quests:{126:2,127:1}}),/查看第二阶段日志/);
+ assert.match(caption('126',2,{...complete,quests:{126:2,127:2}}),/第二阶段也已完成.*博士鹰王核心/);
+ assert.doesNotMatch(caption('126',2,{...complete,quests:{126:2,127:0}}),/第二阶段也已完成/);
+ assert.match(caption('127',2,f),/标记为待复活.*先复活再召唤/);
  assert.match(caption('127',1,f),/南、东、中、北/);
  assert.match(caption('127',1,f),/变异大眼的皮 0 \/ 5[\s\S]*博士鹰王/);
  assert.match(caption('120',1,w),/网页指引[\s\S]*已接取[\s\S]*当前 9 级，还需升到 10 级/);
