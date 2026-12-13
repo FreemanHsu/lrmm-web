@@ -15,6 +15,7 @@ const itemKeys=['slot','item','count','option','option_level','duration','synerg
 const profileKeys=['item','required_level','allowed_slots','ordinary','can_equip_type'];
 const operationKeys=['kind','request_id','epoch','actor','pocket_slot','equipment_slot','item'];
 const requestId=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(x);
+const positionHint='请停步后选择“重新入图核对位置”。核位不会代为穿脱，同步后请重新选择装备。';
 const labels={pending:'已提交，等待服务器装备资产与角色状态同步；发送后不能撤销。',confirmed:'服务器已确认装备资产与角色状态同步。',unconfirmed:'装备结果未确认，请同步当前连接核对；不会自动重发。',conflict:'装备结果冲突，请同步当前连接核对；不会自动重发。'};
 function validRow(i,max){
  return exact(i,itemKeys)&&integer(i.slot,max)&&integer(i.item,65535)&&integer(i.count,65535)&&integer(i.duration,4294967295)&&['option','option_level','synergy','synergy_level'].every(k=>integer(i[k],255));
@@ -82,12 +83,76 @@ class EquipmentUI {
    this.bagPreview=button('',()=>this.previewSelected());
    links.append(button('角色装备',()=>jump(this.$('panel'))),
     button('宠物穿装',()=>jump(document.getElementById('pet-equipment-panel'))),
-    button('宠物脱下',()=>jump(document.getElementById('pet-unequip-panel'))),this.bagPreview);
+    button('宠物脱下',()=>jump(document.getElementById('pet-unequip-panel'))),
+    this.mountPosition(document.getElementById('bag-panel')),this.bagPreview);
    status.after(links);
   }
   this.slots=element('div','','gear-slots');
   this.$('preview').after?.(this.slots);
   this.mountInspection();
+ }
+ mountPosition(panel){
+  const control=this.positionButton=button('重新入图核对位置',activate);
+  control.id='equipment-position';control.title=positionHint;control.hidden=control.disabled=true;
+  const ui=this,live=this.v.live;
+  let source,pressed;
+  const reset=()=>{pressed=null};
+  const observer=typeof MutationObserver==='function'?new MutationObserver(records=>{
+   if(records.some(r=>r.target===panel))reset();
+   ui.paintPosition();
+  }):null;
+  // The HUD mounts after this panel and repaints after the equipment reducer.
+  // HUD motionChanged also sets the tooltip when a walk starts or ends
+  // without changing either boolean attribute.
+  this.paintPosition=(capture=false)=>{
+   const next=document.getElementById('battle-position');
+   if(source!==next){
+    reset();source=next;observer?.disconnect();
+    if(panel)observer?.observe(panel,{attributes:true,attributeFilter:['hidden']});
+    if(source)observer?.observe(source,{attributes:true,attributeFilter:['hidden','disabled','title']});
+   }
+   const game=root.gameplay,motion=live.motion?.get(0);
+   const needed=live.ready&&ui.world&&game?.world===ui.world&&game.v===ui.v&&motion&&
+    !ui.stationary()&&!EquipmentUI.stationary(motion)&&source&&!source.hidden&&source.isConnected;
+   if(control.hidden!==!needed)control.hidden=!needed;
+   const blocked=!needed||!panel||panel.hidden||source.disabled||!integer(ui.boundEntry)||!ui.boundEntry||ui.boundEntry!==live.entryGeneration||
+    ui.gate()||root.BattleHUD?.positionGate?.(game)!=='';
+   if(control.disabled!==!!blocked)control.disabled=!!blocked;
+   if(blocked){reset();return null}
+   if(capture)return {...ui.context(),source,motion,entry:live.entryGeneration,
+    location:JSON.stringify([motion.cell,motion.target,motion.position_valid,motion.position_requires_resync])};
+  };
+  const plain=e=>!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey;
+  control.onpointerdown=e=>{pressed=e.isPrimary&&e.button===0&&plain(e)?ui.paintPosition(true):null};
+  control.onkeydown=e=>{
+   if(e.key==='Enter'||e.key===' ')pressed=!e.repeat&&plain(e)?ui.paintPosition(true):null;
+   else reset();
+  };
+  control.onpointercancel=control.onblur=reset;
+  root.addEventListener?.('blur',reset);
+  document.addEventListener?.('visibilitychange',reset);
+  function activate(e){
+   const before=pressed;reset();
+   if(!before||!plain(e)||e.detail>1||document.hidden||!document.hasFocus()||control.disabled||control.hidden)return;
+   const now=ui.paintPosition(true);
+   if(!now||!ui.current(before)||now.entry!==before.entry||now.source!==before.source||
+      now.motion!==before.motion||now.location!==before.location)return;
+   // Only the HUD owns the resync request and its per-epoch lock. No gear
+   // intent survives this click, even if the request result is unknown.
+   control.disabled=true;
+   ui.choice=ui.gesture=null;
+   root.gameplay.cancelInventoryPreview();
+   ui.note='重新入图核对位置，不会代为穿脱。同步后请重新选择装备。';
+   source.click();
+   ui.paint();
+  }
+  return control;
+ }
+ showPreview(owner){
+  if(owner===this&&!this.stationary()&&this.positionButton&&!this.positionButton.hidden){
+   this.positionButton.scrollIntoView?.({block:'nearest'});return;
+  }
+  jump(owner.$('panel'));
  }
  mountInspection(){
   const panel=document.getElementById('bag-panel'),detail=document.getElementById('bag-inspect');
@@ -110,7 +175,7 @@ class EquipmentUI {
    }else if(slot>=1&&slot<=10&&this.profile(item)){
     this.$('worn').value=String(slot);
     this.choose('unequip');
-    if(this.choice?.item.slot===slot)jump(this.$('panel'));
+    if(this.choice?.item.slot===slot)this.showPreview(this);
    }
   };
   for(const type of ['mouseover','focusin','contextmenu','dblclick'])panel.addEventListener(type,inspect);
@@ -141,7 +206,7 @@ class EquipmentUI {
    if(!e.target.closest('#equipment-grid [data-item]'))return reset();
    if(!c||c.kind!=='unequip'||c.cell!==e.target||!plain(e)||!e.dataTransfer){
     if(!c&&plain(e)&&this.world&&!this.gate()&&!this.stationary()){
-     this.note='未脱下装备。请先停步，点击“重新入图核对位置”，同步后再拖动。';
+     this.note='未脱下装备。'+positionHint;
      this.paint();
     }
     reset();e.preventDefault();return;
@@ -182,7 +247,7 @@ class EquipmentUI {
   const lines=[`${worn?'装备':'背包'} ${slot} · ${this.name(item.item)} × ${item.count}`];
   if(profile){
    lines.push(`需要 ${profile.required_level} 级 · 角色类型${profile.can_equip_type?'符合':'不符'} · 槽 ${profile.allowed_slots.join('、')}`);
-   lines.push(this.inspect(worn?'unequip':'equip',item).reason||(worn?'拖至背包空格脱下，放入首个空格':'双击穿上'));
+   lines.push(this.inspect(worn?'unequip':'equip',item).reason||(!this.stationary()?positionHint:worn?'拖至背包空格脱下，放入首个空格':'双击穿上'));
   }
   if(item.option||item.option_level)lines.push(`附加 ${item.option} · 等级 ${item.option_level}`);
   if(item.synergy||item.synergy_level)lines.push(`协同 ${item.synergy} · 等级 ${item.synergy_level}`);
@@ -205,7 +270,7 @@ class EquipmentUI {
   const {owner,item}=pick;
   if(owner===this){this.$('source').value=String(item.slot);this.choose('equip')}
   else if(!owner.previewSource(item))return;
-  jump(owner.$('panel'));
+  this.showPreview(owner);
  }
  clear(){this.serial++;this.changes='';this.world=null;this.profiles={};this.choice=null;this.note='等待完整入图同步。';this.paint()}
  context(){return {serial:this.serial,epoch:this.v.live.epoch,stream:this.v.live.generation,world:this.world,map:this.world?.map,actor:this.world?.player?.entity_id}}
@@ -278,6 +343,7 @@ class EquipmentUI {
  sync(state){
   if(state.epoch!==this.v.live.epoch)return;
   const same=this.boundEpoch===state.epoch;
+  this.boundEntry=state.entry_generation;
   this.serial++;this.boundEpoch=state.epoch;this.boundStream=this.v.live.generation;this.world=state.world;this.boundMap=this.world?.map;this.boundActor=this.world?.player?.entity_id;this.choice=null;this.note='';
   const cap=state.equipment_capabilities;
   this.profiles=exact(cap,['items'])&&object(cap.items)&&Object.entries(cap.items).every(([k,p])=>validProfile(p,k))?copy(cap.items):{};
@@ -385,6 +451,7 @@ class EquipmentUI {
   }));
  }
  paint(){
+  this.paintPosition?.();
   this.paintInspection();
   if(this.choice&&!this.choiceValid()){this.choice=null;this.note='装备、背包、角色或能力已变化，请重新选择。'}
   const option=(value,textContent,disabled=false)=>({value,textContent,disabled});
@@ -410,7 +477,7 @@ class EquipmentUI {
   const p=c&&this.profile(c.item),level=this.world?.player?.level;
   const requirements=p?`穿戴条件 · ${p.required_level} 级（当前 ${integer(level,65535)?level+' 级':'待同步'}） · 角色类型${p.can_equip_type?'符合':'不符'} · 装备槽 ${p.allowed_slots.join('、')}`:'';
   const preview=c?`${c.kind==='equip'?'穿上':'脱下'}「${this.name(c.item.item)}」：${check.reason||(c.kind==='equip'?`背包槽 ${c.item.slot} → 装备槽 ${check.equipment_slot}。不会自动交换。`:`装备槽 ${c.item.slot} → 由服务器选择首个空背包格。`)} 附加 ${c.item.option}/${c.item.option_level}，协同 ${c.item.synergy}/${c.item.synergy_level}；属性以服务器同步为准。`:'选择一件背包装备或已穿装备，查看限制并确认单次操作。';
-  const position=c&&!this.stationary()?'当前位置尚未确认。待机后在战斗栏选择“重新入图核对位置”，再重新选择装备。':'';
+  const position=c&&!this.stationary()?'当前位置尚未确认。'+positionHint:'';
   const text=[preview,requirements,position].filter(Boolean).join('\n');
   if(this.$('preview').textContent!==text)this.$('preview').textContent=text;
   this.paintSlots(c,gate);

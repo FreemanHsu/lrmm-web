@@ -55,6 +55,97 @@ function setup(s=state(),siblings=false){
  return {ui,w,live,node,calls,choose,context,event:op=>ui.event({type:'equipment_operation',epoch:live.epoch,operation:op}),get refreshes(){return refreshes}};
 }
 const tests=[];const test=(name,fn)=>tests.push([name,fn]);
+// Real HUD gate, click handler and per-epoch lock. The synthetic game only
+// records the request, without opening a connection.
+function positionSetup(){
+ const x=setup(),{ui,w,live,context}=x,doc=context.document,$=doc.getElementById;
+ const s={...state(),entry_generation:17},panel=$('bag-panel'),requests=[],listeners={};
+ live.entryGeneration=s.entry_generation;live.movementUncertain=false;
+ const motion={cell:[129,98],target:[123,104],position_valid:true};live.motion.set(0,motion);
+ Object.assign(ui.v,{equipmentStationary:()=>w.EquipmentUI.stationary(live.motion.get(0)),
+  sim:{player:{route:[]},pets:[],updates:[]},quickbarConsumableGate:()=>'',fireballGate:()=>''});
+ const game=w.gameplay={v:ui.v,world:s.world,fighting:new Set(),dropHintState:()=>null,attackBlock:()=>'',
+  note(){},run:fn=>fn(),post:async(path,body)=>{requests.push([path,copy(body)]);return {resyncing:true}},
+  inventorySelection:{source_slot:23,expected:item()},cancelInventoryPreview(){this.inventorySelection=null}};
+ doc.hasFocus=()=>true;
+ w.addEventListener=doc.addEventListener=(key,fn)=>{listeners[key]=fn};
+ doc.createElement=()=>Object.assign(new Element,{style:{getPropertyValue(){},setProperty(){}}});
+ let notify,links,source;
+ const observed=new Map();
+ context.MutationObserver=class {
+  constructor(fn){notify=fn}
+  observe(node,options){observed.set(node,options.attributeFilter)}
+  disconnect(){observed.clear()}
+ };
+ doc.getElementById=id=>id==='battle-position'?source:$(id);
+ $('inventory-status').after=node=>{links=node};
+ ui.mount();ui.sync(s);
+ const control=links.children.find(n=>n.id==='equipment-position');
+ assert(control.hidden&&control.disabled,'HUD not mounted');
+ vm.runInContext(fs.readFileSync(__dirname+'/../../web/battle-hud.js','utf8'),context);
+ const hud=w.BattleHUD.mount(game);
+ source=$('battle-focus').children.find(n=>n.id==='battle-position');
+ source.isConnected=true;source.click=()=>{if(!source.disabled)source.onclick()};
+ // When hidden/disabled are both false, only the title assignment produces
+ // a DOM mutation on a HUD motion repaint.
+ Object.defineProperty(source,'title',{set(){if(observed.get(source)?.includes('title'))notify([{target:source}])}});
+ hud.paint();ui.paint();
+ assert(!control.hidden&&!control.disabled);assert.match(control.title,/不会代为穿脱.*重新选择/);
+ const press=()=>control.onpointerdown({isPrimary:true,button:0});
+ const click=(detail=1)=>control.onclick({detail});
+ return {...x,doc,game,panel,motion,control,source,requests,listeners,press,click,s,hud,
+  replace:()=>{source={...source}},notify:(target=source)=>notify([{target}])};
+}
+test('bag position shortcut delegates only to the HUD and discards previous gear selection',async()=>{
+ const x=positionSetup();
+ x.choose();assert(x.ui.choice);assert(x.node('confirm').disabled);
+ x.ui.gesture={second:true};x.press();x.click();x.click();x.press();x.click();
+ assert.deepEqual(x.requests,[['/api/resync',{}]]);
+ assert(x.source.disabled&&x.control.disabled);
+ assert.equal(x.ui.choice,null);assert.equal(x.ui.gesture,null);assert.equal(x.game.inventorySelection,null);
+ assert.match(x.node('status').textContent,/不会代为穿脱/);
+ x.live.epoch++;x.live.generation++;x.live.entryGeneration++;x.motion.cell=[...x.motion.target];
+ x.ui.sync({...x.s,epoch:x.live.epoch,entry_generation:x.live.entryGeneration});
+ assert(x.control.hidden&&x.control.disabled);await x.ui.confirm();
+ assert.equal(x.calls.length,0);assert(x.node('confirm').disabled);
+ x.choose();assert.equal(x.node('confirm').disabled,false);
+});
+test('bag position requires a fresh press in the same panel, stream, actor and movement record',()=>{
+ for(const invalidate of [
+  x=>x.live.epoch++,x=>x.live.generation++,x=>x.live.entryGeneration++,x=>x.ui.world.player.entity_id++,
+  x=>x.ui.world.map='058',x=>x.game.world=state().world,x=>x.ui.sync(x.s),
+  x=>x.live.motion.set(0,copy(x.motion)),x=>x.live.motion.clear(),x=>x.motion.cell=x.motion.target,x=>x.motion.target[0]++,
+  x=>x.source.hidden=true,x=>x.source.disabled=true,x=>x.source.isConnected=false,x=>x.replace(),
+  x=>x.panel.hidden=true,x=>x.notify(x.panel),x=>x.doc.hidden=true,x=>x.doc.hasFocus=()=>false,
+  x=>x.listeners.blur(),x=>x.listeners.visibilitychange(),x=>x.control.onpointercancel(),
+  x=>x.control.onblur(),x=>x.control.onpointerdown({isPrimary:true,button:2}),
+ ]){
+  const x=positionSetup();x.press();invalidate(x);x.click();
+  assert.equal(x.requests.length,0,String(invalidate));assert.equal(x.calls.length,0);
+ }
+ const x=positionSetup();x.click();x.press();x.click(2);x.click();assert.equal(x.requests.length,0);
+ x.control.onkeydown({key:'Enter',repeat:true});x.click(0);assert.equal(x.requests.length,0);
+ x.control.onkeydown({key:' '});x.click(0);assert.equal(x.requests.length,1);
+});
+test('bag position rechecks equipment and HUD locks on click and unlocks on walk completion',()=>{
+ for(const block of [
+  x=>x.live.ready=false,x=>x.live.movementUncertain=true,x=>x.live.pending.add(0),
+  x=>x.live.movingPost={},x=>x.game.v.sim.player.segment={},x=>x.game.v.sim.updates.push({}),
+  x=>x.game.attackFlight={},x=>x.game.attackUncertain=true,x=>x.game.fighting.add(3),
+  x=>x.game.world.combat.target='4:8',x=>x.game.v.fireballGate=()=>'忙',
+  x=>x.ui.request={},x=>x.ui.unknown=true,x=>x.ui.operation={status:'conflict'},
+  x=>x.w.storageUI={busy:true},x=>x.w.npcUI={flow:{uncertain:true}},
+  x=>x.game.world.pet_operation={status:'pending'},x=>x.game.world.inventory_operation={status:'unconfirmed'}
+ ]){
+  const x=positionSetup();x.press();block(x);x.click();
+  assert(x.control.disabled,String(block));assert.equal(x.requests.length,0);assert.equal(x.calls.length,0);
+ }
+ const x=positionSetup(),sim=x.game.v.sim;
+ sim.player.route.push([123,104]);x.hud.motionChanged(sim);assert(x.control.disabled);
+ sim.player.route=[];x.hud.motionChanged(sim);assert(!x.control.disabled);
+ x.motion.cell=x.motion.target;x.notify();assert(x.control.hidden);
+ x.motion.position_requires_resync=true;x.notify();assert(!x.control.hidden&&!x.control.disabled);
+});
 test('idle after walking can preview but not submit an unsettled equipment change',async()=>{
  const x=setup(),m={cell:[129,98],target:[123,104],position_valid:true};
  x.ui.v.equipmentStationary=()=>x.w.EquipmentUI.stationary(m);
