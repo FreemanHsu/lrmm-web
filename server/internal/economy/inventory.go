@@ -302,3 +302,32 @@ func use(a *maps.Atlas, ch *store.Change, id string) string {
 	take(&b.Bag, i, 1)
 	return ""
 }
+
+// TakeOne removes one unit from the lowest matching slot. Only a single
+// non-stackable item retains its instance ID when moved to a pet.
+func TakeOne(b *store.Assets, kind int) (store.Item, bool) {
+	i := -1
+	for j, x := range b.Bag {
+		if x.Kind == kind && (i < 0 || x.Slot < b.Bag[i].Slot) {
+			i = j
+		}
+	}
+	if i < 0 {
+		return store.Item{}, false
+	}
+	item := b.Bag[i]
+	take(&b.Bag, i, 1)
+	if StackLimit(kind) > 1 {
+		item.ID = ""
+	}
+	item.Qty = 1
+	item.Slot = -1
+	return item, true
+}
+
+// ReturnSingle returns unequipped gear with its original identity.
+func ReturnSingle(b *store.Assets, item store.Item) bool {
+	return item.ID != "" && item.Qty == 1 && StackLimit(item.Kind) == 1 && insert(&b.Bag, item.Kind, 1, item.ID)
+}
+
+func RestoreAmount(kind int) int { return items[kind].restore }

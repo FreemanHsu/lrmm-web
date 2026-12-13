@@ -146,8 +146,9 @@ func (l *lease) enter(c store.Character, requestID string) {
 	l.state.Phase = "online"
 	l.state.Ready = true
 	l.state.EntryGeneration++
-	l.state.Features = []string{"logout", "move", "navigate", "game", "economy"}
+	l.state.Features = []string{"logout", "move", "navigate", "game", "economy", "pets"}
 	l.actor = c
+	l.resetTeam()
 	l.motion = sim.Motion{Pos: position(c)}
 	l.motion.Stop()
 	l.savedAt = l.service.now()

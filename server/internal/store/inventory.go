@@ -29,7 +29,7 @@ func validInventory(a Assets) bool {
 	}
 	ids := make(map[string]bool, len(a.Bag)+len(a.Vault)+len(a.Gear))
 	valid := func(item Item) bool {
-		if item.ID == "" || ids[item.ID] || item.Kind <= 0 || item.Kind > 2147483647 || item.Qty <= 0 || item.Qty > 999 || (equipmentSlot(item.Kind) != "" && item.Qty != 1) {
+		if item.ID == "" || ids[item.ID] || item.Kind <= 0 || item.Kind >= coreBase || item.Qty <= 0 || item.Qty > 999 || ((equipmentSlot(item.Kind) != "" || item.Kind == petGear) && item.Qty != 1) {
 			return false
 		}
 		ids[item.ID] = true
@@ -49,7 +49,7 @@ func validInventory(a Assets) bool {
 			return false
 		}
 	}
-	return true
+	return validPets(a, valid)
 }
 
 type locatedItem struct {
@@ -67,6 +67,11 @@ func inventory(a Assets) map[string]locatedItem {
 	}
 	for place, item := range a.Gear {
 		items[item.ID] = locatedItem{item, place}
+	}
+	for _, pet := range a.Pets {
+		if pet.Gear.ID != "" {
+			items[pet.Gear.ID] = locatedItem{pet.Gear, "pet:" + pet.ID}
+		}
 	}
 	return items
 }

@@ -18,6 +18,7 @@ import (
 	"lrmm/internal/combat"
 	"lrmm/internal/economy"
 	"lrmm/internal/maps"
+	"lrmm/internal/pets"
 	"lrmm/internal/store"
 	sim "lrmm/internal/world"
 )
@@ -83,10 +84,11 @@ func (l *lease) gameView() map[string]any {
 		bag = append(bag, item{v, economy.Name(v.Kind)})
 	}
 	return map[string]any{
+		"pets":    pets.View(l.service.atlas, c, a),
 		"economy": economy.View(l.service.atlas, c, a, l.service.now().UnixMilli()),
 		"weapon":  a.Gear["weapon"].Kind, "armor": a.Gear["armor"].Kind,
 		"version": a.Version, "points": a.Points, "auto": a.Auto, "bag": bag, "grants": a.Grants,
-		"target": l.target, "rest": l.resting, "message": l.message, "max_hp": combat.MaxHP(c), "max_mp": combat.MaxMP(c), "next_xp": combat.NextXP(c.Level)}
+		"solo": l.solo, "target": l.target, "rest": l.resting, "message": l.message, "max_hp": combat.MaxHP(c), "max_mp": combat.MaxMP(c), "next_xp": combat.NextXP(c.Level)}
 }
 
 func (l *lease) observe(now int64) {
@@ -104,7 +106,7 @@ func (l *lease) observe(now int64) {
 		if d.Expires <= now || !sim.Visible(position(c), maps.Position{Map: d.Map, Cell: d.Cell}) {
 			continue
 		}
-		ground = append(ground, visibleDrop{d.ID, d.Kind, d.Qty, d.Cell, d.Owner == c.ID, d.Protected, d.Expires, economy.Name(d.Kind), d.Owner != c.ID && d.Protected > now})
+		ground = append(ground, visibleDrop{d.ID, d.Kind, d.Qty, d.Cell, d.Owner == c.ID, d.Protected, d.Expires, dropName(d.Kind), d.Owner != c.ID && d.Protected > now})
 	}
 	slices.SortFunc(ground, func(a, b visibleDrop) int { return strings.Compare(a.ID, b.ID) })
 	if !reflect.DeepEqual(l.monsters, monsters) || !reflect.DeepEqual(l.ground, ground) {
@@ -114,6 +116,8 @@ func (l *lease) observe(now int64) {
 }
 
 func copyAssets(a store.Assets) store.Assets {
+	a.Pets = slices.Clone(a.Pets)
+	a.Pity = stdmaps.Clone(a.Pity)
 	a.Bag = slices.Clone(a.Bag)
 	a.Vault = slices.Clone(a.Vault)
 	a.Gear = stdmaps.Clone(a.Gear)
@@ -175,11 +179,15 @@ func (s *Service) pickup(ch *store.Change, id string, automatic bool) string {
 	if !nearby(s.atlas, ch.Hero, d.Cell, 5) {
 		return "TOO_FAR"
 	}
-	if !economy.Add(&ch.Assets, d.Kind, d.Qty) {
+	if d.Kind > coreBase {
+		if d.Qty != 1 || !pets.Pickup(&ch.Assets, d.Kind-coreBase) {
+			return "POCKET_FULL"
+		}
+	} else if !economy.Add(&ch.Assets, d.Kind, d.Qty) {
 		return "FULL"
 	}
 	ch.Pickup = id
-	ch.Op.Result = fmt.Sprintf("拾取 %s ×%d", economy.Name(d.Kind), d.Qty)
+	ch.Op.Result = fmt.Sprintf("拾取 %s ×%d", dropName(d.Kind), d.Qty)
 	return ""
 }
 
@@ -223,18 +231,41 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 	defer s.gameMu.Unlock()
 	ch := l.change(s.now().UnixMilli(), r.Action)
 	ch.Op.RequestID, ch.Op.Digest = r.RequestID, hash
-	target, rest := l.target, l.resting
+	target, rest, solo := l.target, l.resting, l.solo
 	switch r.Action {
+	case "pet_attack":
+		m := l.pet(r.Target)
+		if m == nil {
+			return failure(409, "INVALID_TARGET")
+		}
+		pet := ch.Hero
+		pet.Cell = m.Pos.Cell
+		if !s.arena.CanAttack(pet, r.Other) {
+			return failure(409, "INVALID_TARGET")
+		}
+		target, solo, rest = r.Other, r.Target, false
+		ch.Op.Result = "宠物独立攻击"
+	case "pet_follow":
+		if l.pet(r.Target) == nil {
+			return failure(409, "INVALID_TARGET")
+		}
+		if solo == r.Target {
+			target, solo = "", ""
+		}
+		ch.Op.Result = "宠物跟随"
 	case "attack":
+		solo = ""
 		if !s.arena.CanAttack(ch.Hero, r.Target) {
 			return failure(409, "INVALID_TARGET")
 		}
 		target, rest = r.Target, false
 		ch.Op.Result = "开始普通攻击"
 	case "stop":
+		solo = ""
 		target, rest = "", false
 		ch.Op.Result = "停止攻击"
 	case "rest":
+		solo = ""
 		target, rest = "", !rest
 		ch.Op.Result = "结束休息"
 		if rest {
@@ -278,14 +309,26 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 		ch.Assets.Points--
 		ch.Op.Result = "属性提升 1 点"
 	default:
-		if code := l.economy(&ch, r); code != "" {
+		if strings.HasPrefix(r.Action, "pet_") {
+			if code := l.petCommand(&ch, r); code != "" {
+				return failure(409, code)
+			}
+		} else if code := l.economy(&ch, r); code != "" {
 			return failure(409, code)
 		}
 	}
 	if err := s.commit([]store.Change{ch}); err != nil {
 		return databaseError(err)
 	}
-	l.target, l.resting = target, rest
+	l.target, l.resting, l.solo = target, rest, solo
+	if r.Action == "pet_follow" || r.Action == "pet_attack" {
+		m := l.trails[r.Target]
+		m.Stop()
+		m.alone = r.Action == "pet_attack"
+	}
+	if r.Action == "attack" || r.Action == "stop" || r.Action == "rest" {
+		l.leash()
+	}
 	if rest || target != "" {
 		l.motion.Stop()
 	}
@@ -338,12 +381,14 @@ func (l *lease) acceptGame(ch store.Change) {
 	if position(l.actor) != position(ch.Hero) {
 		l.motion.Pos = position(ch.Hero)
 		l.motion.Stop()
-		l.target, l.resting = "", false
+		l.target, l.resting, l.solo = "", false, ""
+		l.trails = nil
 		l.state.EntryGeneration++
 		l.peers = map[string]publicActor{}
 	}
 	l.actor, l.assets = ch.Hero, ch.Assets
 	l.assets.Version++
+	l.resetTeam()
 	l.savedRevision = l.actor.PositionRevision
 	l.savedAt = s.now()
 	l.state.Receipts = append([]store.Operation{ch.Op}, l.state.Receipts[:min(31, len(l.state.Receipts))]...)
@@ -368,7 +413,7 @@ func (s *Service) battle(active []*lease, now int64) {
 	}
 	players := make([]combat.Player, 0, len(active))
 	for _, l := range active {
-		players = append(players, combat.Player{Hero: economy.Effective(l.actor, l.assets), Target: l.target, Rest: l.resting, Paused: l.pending != nil})
+		players = append(players, combat.Player{Team: l.crew(), Solo: l.solo, Hero: economy.Effective(l.actor, l.assets), Target: l.target, Rest: l.resting, Paused: l.pending != nil})
 	}
 	candidate := s.arena.Clone()
 	hits := map[string]combat.Outcome{}
@@ -390,7 +435,20 @@ func (s *Service) battle(active []*lease, now int64) {
 		if changed {
 			ch.Op.Result = o.Message
 			ch.Hero.Stats.HP, ch.Hero.Stats.MP = o.HP, o.MP
+			for i, p := range ch.Assets.Pets {
+				if hp, ok := o.PetHP[p.ID]; ok {
+					ch.Assets.Pets[i].HP = hp
+				}
+			}
 			if o.Kill != "" {
+				for i, p := range ch.Assets.Pets {
+					if p.Place == "team" && p.HP > 0 && (l.solo == "" || l.solo == p.ID) {
+						pets.Gain(&ch.Assets.Pets[i], o.XP)
+					}
+				}
+				if pets.Roll(&ch.Assets, o.Kind, s.roll) {
+					o.Items = append(o.Items, coreBase+o.Kind)
+				}
 				ch.Kill = o.Kill
 				ch.Assets.Points += combat.Gain(&ch.Hero, o.XP)
 				if !cash(&ch.Hero, o.Gold) {
@@ -441,6 +499,7 @@ func (s *Service) battle(active []*lease, now int64) {
 		for i, ch := range batch {
 			l := owners[i]
 			if hits[l.actor.ID].Stop {
+				l.solo = ""
 				l.target = ""
 			}
 			l.acceptGame(ch)

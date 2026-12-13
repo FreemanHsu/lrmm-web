@@ -54,7 +54,7 @@ function health(ctx,x,y,hp,max,color){
 class RemakeGame {
  constructor(world){
   this.world=world;this.net=world.transport;
-  this.images=new Map();this.enemies=new Map();this.hits=[];
+  this.images=new Map();this.companions=new Map();this.enemies=new Map();this.hits=[];
   const panel=this.panel=el('battle-panel'),team=el('battle-hud');
   this.card=root.BattleHUD.createCard(team);
   this.card.xp.id='game-xp';
@@ -92,11 +92,12 @@ class RemakeGame {
    line(this.drops),line(reach,pick,auto),line(make('b','game-gold'),gold),
    make('strong','game-points'),stats,make('strong','game-capacity'),bag);
   this.economy=new root.RemakeEconomy(this,{el,make,set,button,line});
+  this.pets=new root.RemakePets(this,{make,el,put,set,button,line});
   this.controls={attack,stop,rest,approach,choose,pick,reach,auto,gold,check,retry};
   panel.hidden=true;world.place.append(panel);
  }
  clear(){
-  this.economy.clear();
+  this.economy.clear();this.pets.clear();this.companions.clear();
   this.w=null;this.panel.hidden=true;this.hits=[];this.enemies.clear();
   this.monsters.replaceChildren();this.drops.replaceChildren();el('game-bag').replaceChildren();
   for(const id of ['battle-status','combat-log','game-gold','game-capacity','game-points','target-health','actor-health'])set(el(id),'');
@@ -133,23 +134,13 @@ class RemakeGame {
   const before=this.w;
   this.w=w;this.panel.hidden=false;this.clockOffset=(w.clock?.server_tick??Date.now())-Date.now();
   const enemies=(w.monsters||[]).filter(live),drops=w.drops||[];
-  const seen=new Set();
-  for(const m of enemies){
-   seen.add(m.id);
-   const pack=root.GAMEPLAY_ASSETS[m.kind];
-   if(pack&&!this.images.has(m.kind)){
-    const image=new Image();image.src=pack.atlas;this.images.set(m.kind,image);
-   }
-   const a=this.enemies.get(m.id),to=project(m.cell);
-   if(!a)this.enemies.set(m.id,{pos:to,to,from:to,at:now-200,direction:0,row:m});
-   else{
-    if(a.to.x!==to.x||a.to.y!==to.y){
-     a.from=a.pos;a.to=to;a.at=now;a.direction=direction(a.from,to);
-    }
-    a.row=m;
-   }
+  this.syncActors(this.enemies,enemies,now);
+  const pets=[...(w.pets||[]).map(m=>({...m,owner:w.player.name,mine:true}))];
+  for(const peer of Object.values(w.entities||{})){
+   for(const m of peer.pets||[])pets.push({...m,owner:peer.name,mine:false});
   }
-  for(const id of this.enemies.keys())if(!seen.has(id))this.enemies.delete(id);
+  this.syncActors(this.companions,pets,now);
+  const seen=this.enemies;
   const old=this.monsters.value;
   patchList(this.monsters,enemies,(o,m)=>{
    put(o,'hp',m.hp);put(o,'state',m.state);
@@ -166,13 +157,32 @@ class RemakeGame {
     set(item,'格 '+(b.slot+1)+'　'+b.name+' ×'+b.qty);
    });
   }
-  this.economy.sync(w);
+  this.economy.sync(w);this.pets.sync(w);
   if(w.game.message&&(w.game.message!==before?.game.message||w.game.version!==before?.game.version)){
    const log=el('combat-log');
    log.prepend(make('div','',w.game.message));
    while(log.childElementCount>16)log.lastChild.remove();
   }
   this.paint();
+ }
+ syncActors(actors,rows,now){
+  const seen=new Set();
+  for(const m of rows){
+   seen.add(m.id);
+   const pack=root.GAMEPLAY_ASSETS[m.kind];
+   if(pack&&!this.images.has(m.kind)){
+    const image=new Image();image.src=pack.atlas;this.images.set(m.kind,image);
+   }
+   const a=actors.get(m.id),to=project(m.cell);
+   if(!a)actors.set(m.id,{pos:to,to,from:to,at:now-200,direction:0,row:m});
+   else{
+    if(a.to.x!==to.x||a.to.y!==to.y){
+     a.from=a.pos;a.to=to;a.at=now;a.direction=direction(a.from,to);
+    }
+    a.row=m;
+   }
+  }
+  for(const id of actors.keys())if(!seen.has(id))actors.delete(id);
  }
  updateDrops(){
   const now=Date.now()+this.clockOffset;this.nextDropUpdate=Date.now()+1000;
@@ -187,7 +197,7 @@ class RemakeGame {
   const m=this.enemy(),target=this.enemies.get(g.target)?.row,c=this.controls,busy=!!op?.id;
   put(this.panel,'version',g.version);put(this.panel,'target',g.target||'');
   root.BattleHUD.paintCard(this.card,{name:p.name,level:p.level,hp:p.stats.hp,maxHP:g.max_hp,mp:p.stats.mp,maxMP:g.max_mp,
-   state:g.rest?'休息中':target?'攻击 '+target.name:motion.moving?'移动中':'待命',slot:0,chosen:false});
+   state:g.rest?'休息中':g.solo?'单宠作战':target?'攻击 '+target.name:motion.moving?'移动中':'待命',slot:0,chosen:false});
   root.BattleHUD.meter(this.card.xp,'累计经验',p.experience,g.next_xp);
   set(el('actor-health'),p.stats.hp*3<=g.max_hp?'生命偏低，建议脱战后休息。':'');
   const focus=el('target-health');
@@ -211,12 +221,12 @@ class RemakeGame {
    const b=el('stat-'+key);
    set(b,name+' '+p.stats[key]+' ＋');b.disabled=busy||!g.points;
   }
-  this.economy.paint();
+  this.economy.paint();this.pets.paint();
   set(el('game-capacity'),'背包　'+(g.bag?.length||0)+' / 80');
  }
  queue(frame,now,label){
   if(!this.w)return;
-  this.hits=[];
+  this.hits=[];this.tags=[];
   if(this.w.drops?.length&&Date.now()>=this.nextDropUpdate)this.updateDrops();
   const {ctx,camera}=this.world;
   this.economy.queue(ctx,camera,project,label,this.hits);
@@ -226,34 +236,69 @@ class RemakeGame {
    label(ctx,'◆ '+d.name,x,y-5,d.mine?'#ffde7a':'#faf0cb');
    this.hits.push({action:'pickup',id:d.id,x:x-32,y:y-24,w:64,h:40});
   }
-  for(const a of this.enemies.values()){
+  this.queueActors(this.companions,frame,now,true);
+  this.queueActors(this.enemies,frame,now,false);
+ }
+ queueActors(actors,frame,now,pet){
+  const {ctx,camera}=this.world;
+  for(const a of actors.values()){
    const m=a.row,t=Math.min(1,(now-a.at)/170);
    a.pos={x:a.from.x+(a.to.x-a.from.x)*t,y:a.from.y+(a.to.y-a.from.y)*t};
    const x=Math.round(a.pos.x-camera.x),y=Math.round(a.pos.y-camera.y);
    if(x<-100||y<-50||x>ctx.canvas.width+100||y>ctx.canvas.height+120)continue;
-   const selected=this.monsters.value===m.id,active=m.id===this.w.game.target;
+   const selected=pet?m.mine&&this.pets.list.value===m.id:this.monsters.value===m.id;
+   const active=!pet&&m.id===this.w.game.target;
+   const enemy=pet&&this.enemies.get(m.target);
+   if(enemy&&t>=1)a.direction=direction(a.pos,enemy.pos);
    if(selected||active)root.WorldScene.diamond(ctx,camera,{x:m.cell[0],y:m.cell[1]},active?'#f45e4477':'#ffe07a44','#ffde8e');
    frame.queue.push({y:a.pos.y,draw:()=>{
     const pack=root.GAMEPLAY_ASSETS[m.kind],image=this.images.get(m.kind);
-    const action=m.state==='attack'?2:t<1?1:0;
+    const action=!m.hp?0:enemy||m.state==='attack'?2:t<1||m.moving?1:0;
     let top=y-44;
     if(image?.naturalWidth){
      const clip=pack.clips[action+':'+a.direction]||pack.clips['0:0'];
      let time=now%clip.duration;
      const step=clip.steps.find(f=>{time-=f.ms;return time<0})||clip.steps.at(-1);
      const f=pack.textures[step.texture];
+     if(!m.hp)ctx.globalAlpha=.45;
      ctx.drawImage(image,f.sx,f.sy,f.w,f.h,x+f.dx,y+f.dy,f.w,f.h);
+     if(!m.hp)ctx.globalAlpha=1;
      top=y+Math.min(-32,f.dy);
     }
+    if(pet){
+     const color=m.mine?'#8ef9b6':'#90dcff';
+     const name=(m.mine?'宠'+(m.slot+1):m.owner+'的宠物')+' · '+(m.hp?this.pets.name(m.kind):'待复活');
+     this.tags.push({m,x,top,name,color,bar:color});
+     return;
+    }
     this.hits.push({action:'attack',id:m.id,x:x-22,y:top,w:44,h:y-top+6});
-    health(ctx,x,top-9,m.hp,m.max_hp,'#fc836c');
-    label(ctx,'Lv.'+m.level+' '+m.name,x,top-16,selected?'#ffe080':'#ffe6df');
+    this.tags.push({m,x,top,name:'Lv.'+m.level+' '+m.name,color:selected?'#ffe080':'#ffe6df',bar:'#fc836c'});
    }});
+  }
+ }
+ drawTags(actors,label){
+  if(!this.w||!this.tags?.length)return;
+  // Names and bars are overlays. Avoid obscuring a nearby hero or another bar
+  // when companions form up at an entrance or cluster around a monster.
+  const {ctx,camera}=this.world;
+  const occupied=actors.map(a=>({x:a.pos.x+a.shift-camera.x,y:a.pos.y-camera.y-95,bottom:a.pos.y-camera.y+45,r:29}));
+  ctx.font='bold 16px system-ui';
+  for(const {x,top,name,color,bar,m} of this.tags){
+   const r=Math.max(30,ctx.measureText(name).width/2+3);
+   let y=top;
+   for(;;){
+    const overlap=occupied.find(b=>Math.abs(b.x-x)<r+b.r&&y>b.y&&y-36<b.bottom);
+    if(!overlap)break;
+    y=overlap.y;
+   }
+   occupied.push({x,y:y-36,bottom:y,r});
+   health(ctx,x,y-9,m.hp,m.max_hp,bar);
+   label(ctx,name,x,y-16,color);
   }
  }
  drawHero(actor,view){
   const owner=actor===this.world.self,row=actor.row;
-  const target=this.enemies.get(owner?this.w?.game.target:row.target_id);
+  const target=this.enemies.get(owner?(this.w?.game.solo?null:this.w?.game.target):row.target_id);
   if(target&&!row.moving)actor.direction=direction(actor.pos,target.pos);
   actor.avatar.draw(this.world.ctx,actor,view,row.moving?1:target?2:0);
   if(!owner&&row.max_hp)health(this.world.ctx,actor.pos.x-view.x,actor.pos.y-view.y-88,row.hp,row.max_hp,'#69efbf');

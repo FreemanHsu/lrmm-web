@@ -9,6 +9,9 @@ const errors={
  VAULT_FULL:'仓库已满。', WRONG_TEMPLATE:'角色无法使用这件装备。', LEVEL_LOW:'等级不足。', ALREADY_FULL:'当前已满，无需补充。',
  ALREADY_HOME:'你已经在城内。', STALE_QUOTE:'报价已过期，请重新查看。', PRICE_CHANGED:'单价或总价已变，请重新核对。',
  CONFIRM_RARE:'出售稀有物品须再次确认。', INSUFFICIENT_GOLD:'金币不足。', GOLD_OVERFLOW:'余额将超出上限。',
+ PET_DEAD:'宠物待复活。', PET_ALIVE:'宠物仍然存活。', PET_EQUIPPED:'请先卸下宠物装备。', PET_STORED:'请先从仓库取出宠物。',
+ NO_ITEM:'背包中缺少所需物品。', NO_RECIPE:'该方向没有开放的配方。', CONFIRM_MIX:'请核对素材与费用后确认。',
+ NOT_IN_POCKET:'请先把宠物收入口袋。', POCKET_FULL:'宠物口袋已满。',
  NOT_FOR_SALE:'该物品无法出售。',
  BLOCKED:'目标格受阻，请重新选点。', NO_ROUTE:'没有可通行的路线。', STALE_ENTRY:'已切换地图，请重新选点。',
  STALE_INPUT:'已被更新的移动指令替代。', INVALID_TARGET:'目标超出地图范围。',
@@ -57,6 +60,29 @@ function validEconomy(g){
   e.shop.lines.every(i=>natural(i.slot)&&e.items[i.kind]&&decimal(i.price))&&
   new Set(e.shop.lines.map(i=>i.slot)).size===e.shop.lines.length;
 }
+function validPets({game:g,pets=[],entities}){
+ const d=g.pets;
+ if(!d)return true;
+ const capacity={team:3,pocket:20,vault:80};
+ const ids=new Set(),slots=new Set();
+ if(!Array.isArray(d.list)||!Array.isArray(d.previews)||!natural(d.mix_skill)||!natural(d.revive_cost))return false;
+ for(const p of d.list){
+  const slot=p.place+'-'+p.slot;
+  if(!p.id||typeof p.id!=='string'||ids.has(p.id)||slots.has(slot)||!natural(p.slot)||!(p.slot<capacity[p.place])||
+     !natural(p.kind)||!natural(p.level)||!natural(p.xp)||!natural(p.bonus)||!natural(p.hp)||!natural(p.mp)||
+     !natural(p.max_hp)||!natural(p.max_mp)||p.hp>p.max_hp||p.mp>p.max_mp||!p.max_hp)return false;
+  ids.add(p.id);slots.add(slot);
+ }
+ const fields=new Set();
+ const visible=rows=>Array.isArray(rows)&&rows.length<=3&&rows.every(p=>{
+  if(!p.id||typeof p.id!=='string'||fields.has(p.id)||!cell(p.cell)||!natural(p.slot)||p.slot>=3||
+     !natural(p.hp)||!natural(p.max_hp)||!p.max_hp||p.hp>p.max_hp)return false;
+  fields.add(p.id);return true;
+ });
+ return visible(pets)&&pets.every(p=>d.list.some(q=>q.id===p.id&&q.place==='team'&&q.slot===p.slot&&q.kind===p.kind))&&
+  Object.values(entities||{}).every(peer=>visible(peer.pets||[]))&&
+  d.previews.every(r=>ids.has(r.main)&&ids.has(r.sub)&&r.main!==r.sub&&natural(r.cost)&&natural(r.chance)&&r.chance<=100&&typeof r.allowed==='boolean');
+}
 function validGame({game:g,player:p,monsters,drops}){
  const list=(items,valid)=>Array.isArray(items)&&new Set(items.map(i=>i.id)).size===items.length&&
   items.every(i=>typeof i.id==='string'&&i.id&&natural(i.kind)&&valid(i));
@@ -73,7 +99,7 @@ function checkState(s){
  if(s.ready){
   const p=s.world?.player;
   const w=s.world;
-  if(!p||w.map!==p.map||!/^\d{3}$/.test(p.map)||!cell(p.cell)||!s.entry_generation||s.features.includes('game')&&!validGame(w)||
+  if(!p||w.map!==p.map||!/^\d{3}$/.test(p.map)||!cell(p.cell)||!s.entry_generation||s.features.includes('game')&&(!validGame(w)||!validPets(w))||
      (s.features.includes('move')?
        !validWorld(w):
        p.map!=='057'||p.cell.join(',')!=='91,110')||
@@ -261,7 +287,7 @@ class RemakeConnection {
    if(error.status===401)return this.offline(error.message);
    if(body){
     if(error.status>=400&&error.status<500){
-     const message=error.code==='TOO_FAR'&&body.npc?'请靠近至 NPC 3 格内。':error.code==='FULL'?'背包已满。':error.code==='INVALID_TARGET'?'目标已失效，请重选。':error.message;
+     const message=error.code==='TOO_FAR'&&(body.npc||body.action.startsWith('pet_'))?'请靠近至 NPC 3 格内。':error.code==='FULL'?'背包已满。':error.code==='INVALID_TARGET'?'目标已失效，请重选。':error.message;
      this.finishGame(message);
      return;
     }
@@ -338,6 +364,6 @@ class RemakeConnection {
   }
  }
 }
-if(typeof module==='object'&&module.exports)module.exports={advance,checkState,RemakeConnection};
+if(typeof module==='object'&&module.exports)module.exports={advance,checkState,RemakeConnection,validPets};
 else root.RemakeConnection=RemakeConnection;
 })(globalThis);

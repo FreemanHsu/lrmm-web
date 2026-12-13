@@ -33,7 +33,7 @@ type offer struct {
 }
 
 // Offers are keyed by shelf, including two prices for the same kind.
-var offers = []offer{{0, 8344, 20}, {1, 8345, 20}, {2, 431, 30}, {3, 8344, 25}}
+var offers = []offer{{0, 8344, 20}, {1, 8345, 20}, {2, 431, 30}, {3, 8344, 25}, {4, 434, 60}, {5, 1330, 100}}
 
 func (n counter) near(a *maps.Atlas, c store.Character) bool {
 	if c.Map != "057" || !a.Valid(maps.Position{Map: c.Map, Cell: c.Cell, Layer: c.EntryLayer}) {
@@ -253,4 +253,9 @@ func bank(ch *store.Change, cmd Command) string {
 	*from, *to = left, right
 	ch.Op.Result = fmt.Sprintf("%s %d GP", label, cmd.Amount)
 	return ""
+}
+
+// NearHome checks the same legal three-step reach as other local NPCs.
+func NearHome(a *maps.Atlas, c store.Character) bool {
+	return (counter{cell: maps.Cell{91, 110}}).near(a, c)
 }

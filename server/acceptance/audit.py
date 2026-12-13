@@ -28,6 +28,10 @@ def accounts(ids):
             FROM gp_ledger l WHERE l.character_id=scope.id),'[]'),
         'items',COALESCE((SELECT json_agg(to_jsonb(e)-'character_id' ORDER BY version,item_id)
             FROM item_ledger e WHERE e.character_id=scope.id),'[]'),
+        'pets',COALESCE((SELECT json_agg(to_jsonb(e)-'character_id' ORDER BY version,pet_id)
+            FROM pet_ledger e WHERE e.character_id=scope.id),'[]'),
+        'pet_progress',COALESCE((SELECT json_agg(to_jsonb(e)-'character_id' ORDER BY version)
+            FROM pet_progress_ledger e WHERE e.character_id=scope.id),'[]'),
         'grants',COALESCE((SELECT json_agg(reward ORDER BY reward) FROM reward_grants r
             WHERE r.character_id=scope.id),'[]'),
         'receipts',(SELECT count(*) FROM receipts r WHERE r.character_id=scope.id AND r.kind='game'),
@@ -70,6 +74,26 @@ def check(rows):
                 inventory[key]=e['current_state']
         current = [dict(v,place=k) for k in ['bag','vault'] for v in state[k]]
         current.extend(dict(v,place=k) for k,v in state['gear'].items())
+        roster = {}
+        for e in r['pets']:
+            key = e['pet_id']
+            assert roster.get(key)==e['prior']
+            if e['prior'] is None:
+                assert key not in seen
+                seen.add(key)
+            if e['current_state'] is None:
+                del roster[key]
+            else:
+                roster[key]=e['current_state']
+        assert len(roster)==len(state['pets']) and roster=={p['id']:p for p in state['pets']}
+        locations={(p['place'],p['slot']) for p in state['pets']}
+        assert len(locations)==len(roster)
+        current.extend(dict(p['gear'],place='pet:'+p['id']) for p in state['pets'] if p['gear']['id'])
+        pity,skill={},0
+        for e in r['pet_progress']:
+            assert (pity,skill)==(e['pity_before'],e['mix_before'])
+            pity,skill=e['pity_after'],e['mix_after']
+        assert (pity,skill)==(state['pity'],state['mix_skill'])
         assert len(inventory)==len(current) and inventory=={v['id']:v for v in current}
 
 
@@ -83,6 +107,9 @@ def reconcile(summaries, path):
             assert r[field]==s['hero'][field],field
         for field in ('version','gear','bank','vault','grants','points','auto'):
             assert r['state'][field]==s[field],field
+        for field in ('pets','pity','mix_skill'):
+            if field in s:
+                assert r['state'][field]==s[field],field
         assert r['state']['bag']==[{k:v for k,v in item.items() if k in ('id','kind','qty','slot')} for item in s['bag']]
     path.write_text(json.dumps(rows,ensure_ascii=False,indent=2)+'\n')
     return rows

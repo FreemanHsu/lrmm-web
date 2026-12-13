@@ -79,7 +79,7 @@ func (s *Site) prepare() error {
 	for _, file := range []string{"world-data.js", "minimap/maps.js", "minimap/atlas.png", "map-bgm/map-bgm-assets.js", "map-bgm/101.mp3", "map-bgm/4.mp3", "map-bgm/2.mp3"} {
 		s.files[file] = true
 	}
-	for _, kind := range []int{2, 85, 149, 201, 252, 216, 195, 197, 193} {
+	for _, kind := range []int{2, 85, 149, 201, 252, 216, 195, 197, 193, 53, 137, 101} {
 		s.files[fmt.Sprintf("gameplay/%d.png", kind)] = true
 	}
 	s.files["gameplay-assets.js"] = true

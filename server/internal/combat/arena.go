@@ -22,6 +22,8 @@ const (
 )
 
 type Player struct {
+	Team   []Companion
+	Solo   string
 	Hero   store.Character
 	Target string
 	Rest   bool
@@ -29,6 +31,7 @@ type Player struct {
 }
 
 type Outcome struct {
+	PetHP            map[string]int
 	ID               string
 	HP, MP, XP, Gold int
 	Items            []int
@@ -60,7 +63,7 @@ type Monster struct {
 	State string    `json:"state"`
 
 	*spawn
-	victim            string
+	victim, victimPet string
 	nextMove, nextHit int
 }
 
@@ -186,19 +189,15 @@ func (a *Arena) Step(players []Player) []Outcome {
 		if p.Paused || p.Target == "" {
 			continue
 		}
-		m := a.target(c, p.Target)
+		m := a.target(p.origin(), p.Target)
 		if m == nil || p.Rest {
 			o.Stop = true
 			o.say("目标无效或超出射程")
 			continue
 		}
-		if a.ready[c.ID] > a.tick {
+		if !a.swings(p, m, o, random.IntN) {
 			continue
 		}
-		a.ready[c.ID] = a.tick + cooldown(c.Stats.Dex)
-		damage, crit := strike(hero(c), enemy(m), random.IntN)
-		m.HP = max(0, m.HP-damage)
-		o.say(describe(m.Name, damage, crit))
 		if m.HP == 0 {
 			m.State, m.victim, m.nextMove = "dead", "", a.tick+5*second
 			o.Kill, o.Kind, o.Cell, o.Stop = m.ID, m.Kind, m.Cell, true
@@ -210,6 +209,7 @@ func (a *Arena) Step(players []Player) []Outcome {
 			o.Items = loot(m.drops, a.rates, random)
 			o.say(fmt.Sprintf("击败%s，获得 %d 经验、%d GP", m.Name, o.XP, o.Gold))
 		} else if m.victim == "" {
+			m.victimPet = p.Solo
 			m.victim, m.State, m.nextMove = c.ID, "alert", a.tick+second/2
 			m.nextHit = max(m.nextHit, a.tick+second)
 		}
@@ -278,14 +278,23 @@ func (a *Arena) advance(m *Monster, players []Player, results []Outcome, random 
 	if ok && players[i].Paused {
 		return
 	}
-	if !ok || results[i].HP == 0 || players[i].Hero.Map != m.zone || distance(players[i].Hero.Cell, m.home) > 9 || distance(players[i].Hero.Cell, m.Cell) > 7 {
+	var c store.Character
+	if ok {
+		victim := players[i]
+		victim.Solo = m.victimPet
+		c = victim.origin()
+		if hp, hit := results[i].PetHP[m.victimPet]; hit {
+			c.Stats.HP = hp
+		}
+	}
+	if !ok || results[i].HP == 0 || c.Stats.HP == 0 || c.Map != m.zone || distance(c.Cell, m.home) > 9 || distance(c.Cell, m.Cell) > 7 {
 		m.victim, m.State, m.nextMove = "", "return", a.tick+second/4
 		return
 	}
 	if a.tick < m.nextMove {
 		return
 	}
-	c, o := players[i].Hero, &results[i]
+	o := &results[i]
 	if distance(c.Cell, m.Cell) > 2 || !a.line(m.zone, m.Cell, c.Cell) {
 		m.State = "chase"
 		a.walk(m, c.Cell)
@@ -296,6 +305,9 @@ func (a *Arena) advance(m *Monster, players []Player, results []Outcome, random 
 		return
 	}
 	m.nextHit = a.tick + 2*second
+	if retaliate(m, players[i], o, random.IntN) {
+		return
+	}
 	damage, crit := strike(enemy(m), hero(c), random.IntN)
 	o.HP = max(0, o.HP-damage)
 	o.say(m.Name + "攻击，" + describe("你", damage, crit))

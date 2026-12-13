@@ -1,0 +1,281 @@
+// Package pets applies the local pets-v1 companion rules to an owner's assets.
+package pets
+
+import (
+	"crypto/rand"
+	"encoding/hex"
+	"fmt"
+	stdmaps "maps"
+	"slices"
+	"strconv"
+
+	"lrmm/internal/economy"
+	"lrmm/internal/maps"
+	"lrmm/internal/store"
+)
+
+//go:generate python3 -B publish.py --write
+
+const (
+	RulesVersion = "pets-v1"
+	reviveCost   = 30
+	pocketSize   = 20
+	levelCap     = 200
+)
+
+type definition struct {
+	name        string
+	race, level int
+	enabled     bool
+}
+
+func Name(kind int) string {
+	if d, ok := species[kind]; ok {
+		return d.name
+	}
+	return "宠物 " + strconv.Itoa(kind)
+}
+func Race(kind int) int { return species[kind].race }
+func GearBonus(p store.Pet) int {
+	if p.Gear.Kind == 1330 {
+		return 3
+	}
+	return 0
+}
+
+// Roll is called once per credited kill, before the ground drop exists.
+// Counters track consecutive misses by owner and species, independent of pickup.
+func Roll(a *store.Assets, kind int, roll func(int) int) bool {
+	var perThousand, guarantee int
+	switch kind {
+	case 2, 85, 149, 201, 252:
+		perThousand, guarantee = 80, 15
+	case 193, 197, 216, 101:
+		perThousand, guarantee = 40, 25
+	case 195:
+		return roll(1000) < 5
+	default:
+		return false
+	}
+	if a.Pity == nil {
+		a.Pity = map[int]int{}
+	}
+	if a.Pity[kind]+1 >= guarantee || roll(1000) < perThousand {
+		delete(a.Pity, kind)
+		return true
+	}
+	a.Pity[kind]++
+	return false
+}
+
+func create(kind, slot, level, bonus int) store.Pet {
+	var id [16]byte
+	rand.Read(id[:])
+	p := store.Pet{ID: hex.EncodeToString(id[:]), Kind: kind, Place: "pocket", Slot: slot, Level: level, Bonus: bonus, MaxHP: 44 + level*6, MaxMP: 18 + level*2}
+	p.HP, p.MP = p.MaxHP, p.MaxMP
+	return p
+}
+
+// Pickup places a dead core into the first empty pocket slot.
+func Pickup(a *store.Assets, kind int) bool {
+	if !species[kind].enabled {
+		return false
+	}
+	var used [pocketSize]bool
+	for _, p := range a.Pets {
+		if p.Place == "pocket" {
+			used[p.Slot] = true
+		}
+	}
+	for slot, taken := range used {
+		if taken {
+			continue
+		}
+		p := create(kind, slot, species[kind].level, 0)
+		p.HP, p.MP = 0, 0
+		a.Pets = append(a.Pets, p)
+		return true
+	}
+	return false
+}
+
+// Gain preserves missing HP and MP, even across multiple level gains.
+func Gain(p *store.Pet, xp int) {
+	if p.Place != "team" || p.HP <= 0 || xp <= 0 || p.Level >= levelCap {
+		return
+	}
+	for p.Level < levelCap {
+		needed := p.Level*10 - p.XP
+		if xp < needed {
+			p.XP += xp
+			return
+		}
+		xp -= needed
+		p.XP = 0
+		p.Level++
+		p.MaxHP += 6
+		p.HP += 6
+		p.MaxMP += 2
+		p.MP += 2
+	}
+}
+
+type Command struct {
+	Action, Target, Other string
+	Slot                  int
+	Confirm               bool
+}
+
+func Apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int) string {
+	next := *ch
+	next.Assets.Pets = slices.Clone(ch.Assets.Pets)
+	next.Assets.Bag = slices.Clone(ch.Assets.Bag)
+	next.Assets.Grants = stdmaps.Clone(ch.Assets.Grants)
+	if code := apply(atlas, &next, cmd, roll); code != "" {
+		return code
+	}
+	*ch = next
+	return ""
+}
+
+func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int) string {
+	a := &ch.Assets
+	if cmd.Action == "pet_grant" {
+		if a.Grants["pet"] {
+			return "ALREADY_CLAIMED"
+		}
+		if cmd.Target != "2" && cmd.Target != "85" {
+			return "INVALID_TARGET"
+		}
+		kind, _ := strconv.Atoi(cmd.Target)
+		if !Pickup(a, kind) {
+			return "POCKET_FULL"
+		}
+		p := &a.Pets[len(a.Pets)-1]
+		p.HP, p.MP = p.MaxHP, p.MaxMP
+		if a.Grants == nil {
+			a.Grants = map[string]bool{}
+		}
+		a.Grants["pet"] = true
+		ch.Op.Result = "已领取" + Name(kind)
+		return ""
+	}
+	i := slices.IndexFunc(a.Pets, func(p store.Pet) bool { return p.ID == cmd.Target })
+	if i < 0 {
+		return "INVALID_TARGET"
+	}
+	p := &a.Pets[i]
+	near := economy.NearHome(atlas, ch.Hero)
+	switch cmd.Action {
+	case "pet_team", "pet_vault", "pet_pocket":
+		return move(ch, p, cmd, near)
+	case "pet_mix":
+		return mix(ch, i, cmd, near, roll)
+	}
+	if p.Place == "vault" {
+		return "PET_STORED"
+	}
+	name := Name(p.Kind)
+	switch cmd.Action {
+	case "pet_revive", "pet_scroll":
+		if p.HP > 0 {
+			return "PET_ALIVE"
+		}
+		if cmd.Action == "pet_revive" {
+			if !near {
+				return "TOO_FAR"
+			}
+			gold, ok := pay(ch.Hero.Gold, reviveCost)
+			if !ok {
+				return "INSUFFICIENT_GOLD"
+			}
+			ch.Hero.Gold = gold
+			ch.Op.Result = fmt.Sprintf("复活%s，-%d GP", name, reviveCost)
+		} else {
+			if _, ok := economy.TakeOne(a, 434); !ok {
+				return "NO_ITEM"
+			}
+			ch.Op.Result = "使用卷轴复活" + name
+		}
+		p.HP, p.MP = p.MaxHP, p.MaxMP
+	case "pet_hp", "pet_mp":
+		if p.HP == 0 {
+			return "PET_DEAD"
+		}
+		kind, value, limit, label := 8344, &p.HP, p.MaxHP, "HP"
+		if cmd.Action == "pet_mp" {
+			kind, value, limit, label = 8345, &p.MP, p.MaxMP, "MP"
+		}
+		if *value >= limit {
+			return "ALREADY_FULL"
+		}
+		if _, ok := economy.TakeOne(a, kind); !ok {
+			return "NO_ITEM"
+		}
+		n := min(economy.RestoreAmount(kind), limit-*value)
+		*value += n
+		ch.Op.Result = fmt.Sprintf("%s恢复 %d %s", name, n, label)
+	case "pet_equip":
+		if p.Gear.ID != "" {
+			return "PET_EQUIPPED"
+		}
+		gear, ok := economy.TakeOne(a, 1330)
+		if !ok {
+			return "NO_ITEM"
+		}
+		p.Gear = gear
+		ch.Op.Result = name + "已穿戴" + economy.Name(gear.Kind)
+	case "pet_unequip":
+		if p.Gear.ID == "" {
+			return "INVALID_TARGET"
+		}
+		if !economy.ReturnSingle(a, p.Gear) {
+			return "FULL"
+		}
+		ch.Op.Result = name + "已卸下" + economy.Name(p.Gear.Kind)
+		p.Gear = store.Item{}
+	default:
+		return "INVALID_ACTION"
+	}
+	return ""
+}
+
+func move(ch *store.Change, p *store.Pet, cmd Command, near bool) string {
+	place, label, capacity := "pocket", "口袋", pocketSize
+	switch cmd.Action {
+	case "pet_team":
+		place, label, capacity = "team", "出战位", 3
+	case "pet_vault":
+		place, label, capacity = "vault", "宠物仓库", 80
+	}
+	if (place == "vault" || p.Place == "vault") && !near {
+		return "TOO_FAR"
+	}
+	if cmd.Slot < 0 || cmd.Slot >= capacity || (place == p.Place && cmd.Slot == p.Slot) {
+		return "INVALID_SLOT"
+	}
+	if place == "team" && p.HP == 0 {
+		return "PET_DEAD"
+	}
+	for i := range ch.Assets.Pets {
+		other := &ch.Assets.Pets[i]
+		if other.Place == place && other.Slot == cmd.Slot {
+			if p.Place == "team" && other.HP == 0 {
+				return "PET_DEAD"
+			}
+			other.Place, other.Slot = p.Place, p.Slot
+			break
+		}
+	}
+	p.Place, p.Slot = place, cmd.Slot
+	ch.Op.Result = fmt.Sprintf("%s已移至%s %d", Name(p.Kind), label, p.Slot+1)
+	return ""
+}
+
+func pay(value string, cost int) (string, bool) {
+	gold, err := strconv.ParseUint(value, 10, 32)
+	if err != nil || gold < uint64(cost) {
+		return "", false
+	}
+	return strconv.FormatUint(gold-uint64(cost), 10), true
+}

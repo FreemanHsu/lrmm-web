@@ -7,6 +7,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	rng "math/rand/v2"
 	"regexp"
 	"sync"
 	"time"
@@ -20,6 +21,7 @@ import (
 )
 
 type Request struct {
+	Other        string         `json:"other,omitempty"`
 	NPC          string         `json:"npc,omitempty"`
 	Quote        string         `json:"quote,omitempty"`
 	Price        string         `json:"price,omitempty"`
@@ -85,6 +87,7 @@ func databaseError(err error) Result {
 var validID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,80}$`)
 
 type Service struct {
+	roll func(int) int
 	// Lock order: lease(s), then gameMu. Only step acquires multiple leases.
 	gameMu    sync.Mutex
 	arena     *combat.Arena
@@ -105,6 +108,8 @@ type Service struct {
 }
 
 type lease struct {
+	solo            string
+	trails          map[string]*petMotion
 	assets          store.Assets
 	target, message string
 	resting         bool
@@ -149,7 +154,7 @@ func New(db *store.Store, worldPath string, now func() time.Time, ttl time.Durat
 	if err != nil {
 		panic(err)
 	}
-	return &Service{arena: combat.New(atlas), drops: map[string]store.Drop{}, emergency: make(chan struct{}), atlas: atlas, db: db, worldPath: worldPath, now: now, ttl: ttl, dummy: dummy, leases: make(map[string]*lease)}
+	return &Service{roll: rng.IntN, arena: combat.New(atlas), drops: map[string]store.Drop{}, emergency: make(chan struct{}), atlas: atlas, db: db, worldPath: worldPath, now: now, ttl: ttl, dummy: dummy, leases: make(map[string]*lease)}
 }
 
 func (s *Service) Login(ctx context.Context, r Request) (string, Result) {

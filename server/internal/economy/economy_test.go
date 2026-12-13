@@ -351,3 +351,17 @@ func TestRejectedOrders(t *testing.T) {
 	cmd.Quote += "a"
 	f.check(cmd, "STALE_QUOTE")
 }
+
+func TestPetOffers(t *testing.T) {
+	f := setup(t)
+	order := f.order("buy")
+	order.Price = "320"
+	order.Lines = []Line{{Slot: 4, Qty: 2, Price: "60"}, {Slot: 5, Qty: 2, Price: "100"}}
+	f.check(order, "")
+	bag := f.Assets.Bag
+	if f.Hero.Gold != "680" || len(bag) != 3 || bag[0].Kind != 434 || bag[0].Qty != 2 || bag[1].Kind != 1330 || bag[2].Kind != 1330 || bag[1].ID == bag[2].ID {
+		t.Fatal(f.Change)
+	}
+	f.check(Command{Action: "equip", Target: bag[1].ID}, "INVALID_TARGET")
+	f.check(Command{Action: "use", Target: bag[0].ID}, "INVALID_TARGET")
+}

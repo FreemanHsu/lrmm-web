@@ -1,0 +1,180 @@
+package session
+
+import (
+	"slices"
+
+	"lrmm/internal/combat"
+	"lrmm/internal/economy"
+	"lrmm/internal/maps"
+	"lrmm/internal/pets"
+	"lrmm/internal/store"
+	sim "lrmm/internal/world"
+)
+
+const coreBase = 100000
+
+type petMotion struct {
+	sim.Motion
+	alone bool
+}
+
+type publicPet struct {
+	ID     string    `json:"id"`
+	Kind   int       `json:"kind"`
+	Slot   int       `json:"slot"`
+	Level  int       `json:"level"`
+	HP     int       `json:"hp"`
+	MaxHP  int       `json:"max_hp"`
+	Cell   maps.Cell `json:"cell"`
+	Target string    `json:"target"`
+	Moving bool      `json:"moving"`
+}
+
+func dropName(kind int) string {
+	if kind > coreBase {
+		return pets.Name(kind-coreBase) + "核心"
+	}
+	return economy.Name(kind)
+}
+
+func (l *lease) crew() []combat.Companion {
+	var team []combat.Companion
+	for _, v := range l.assets.Pets {
+		if v.Place != "team" {
+			continue
+		}
+		m := l.trails[v.ID]
+		cell := l.actor.Cell
+		if m != nil {
+			cell = m.Pos.Cell
+		}
+		team = append(team, combat.Companion{Pet: v, Cell: cell, Race: pets.Race(v.Kind), GearPower: pets.GearBonus(v)})
+	}
+	slices.SortFunc(team, func(a, b combat.Companion) int { return a.Slot - b.Slot })
+	return team
+}
+
+func (l *lease) companions(viewer maps.Position) []publicPet {
+	out := []publicPet{}
+	for _, v := range l.crew() {
+		m := l.trails[v.ID]
+		if m == nil || !sim.Visible(viewer, m.Pos) {
+			continue
+		}
+		target := l.target
+		if v.HP == 0 || (l.solo != "" && l.solo != v.ID) {
+			target = ""
+		}
+		out = append(out, publicPet{v.ID, v.Kind, v.Slot, v.Level, v.HP, v.MaxHP, v.Cell, target, m.Moving})
+	}
+	return out
+}
+
+func (l *lease) resetTeam() {
+	next := map[string]*petMotion{}
+	for _, v := range l.assets.Pets {
+		if v.Place != "team" {
+			continue
+		}
+		m := l.trails[v.ID]
+		if m == nil || m.Pos.Map != l.actor.Map || m.Pos.Layer != l.actor.EntryLayer {
+			m = &petMotion{Motion: sim.Motion{Pos: position(l.actor)}}
+			m.Stop()
+		}
+		if v.HP == 0 {
+			m.Stop()
+			m.alone = false
+			if l.solo == v.ID {
+				l.solo, l.target = "", ""
+			}
+		}
+		next[v.ID] = m
+	}
+	l.trails = next
+	if l.solo != "" && next[l.solo] == nil {
+		l.solo, l.target = "", ""
+	}
+}
+
+func (l *lease) pet(id string) *petMotion {
+	for _, p := range l.assets.Pets {
+		if p.ID == id && p.Place == "team" && p.HP > 0 {
+			return l.trails[id]
+		}
+	}
+	return nil
+}
+
+func (l *lease) directPet(r Request) error {
+	m := l.pet(r.Target)
+	if m == nil {
+		return sim.ErrBlocked
+	}
+	dst := maps.Cell{*r.X, *r.Y}
+	a := l.service.atlas
+	if !a.Valid(maps.Position{Map: l.actor.Map, Cell: dst, Layer: l.actor.EntryLayer}) || !nearby(a, l.actor, dst, 12) {
+		return sim.ErrBlocked
+	}
+	if err := m.Move(a, dst); err != nil {
+		return err
+	}
+	m.alone = true
+	if l.solo == r.Target {
+		l.solo, l.target = "", ""
+	}
+	return nil
+}
+
+func (l *lease) leash() {
+	for _, m := range l.trails {
+		if m.Moving || m.alone {
+			l.dirty = true
+		}
+		m.alone = false
+		m.Stop()
+	}
+	l.solo = ""
+}
+
+// Followers use the same graph, gates, speed and movement credit as the hero.
+// On a committed zone change each starts again at the validated arrival.
+func (l *lease) follow() {
+	a := l.service.atlas
+	for _, v := range l.assets.Pets {
+		if v.Place != "team" || v.HP <= 0 {
+			continue
+		}
+		m := l.trails[v.ID]
+		if m == nil || m.Pos.Map != l.actor.Map {
+			l.resetTeam()
+			m = l.trails[v.ID]
+		}
+		if m.alone && !sim.Visible(position(l.actor), m.Pos) {
+			m.alone = false
+		}
+		if !m.alone {
+			dst := l.actor.Cell
+			options := a.Steps(l.actor.Map, dst)
+			options = slices.DeleteFunc(options, func(c maps.Cell) bool { _, gate := a.GateAt(l.actor.Map, c); return gate })
+			if len(options) > 0 {
+				dst = options[(v.Slot*max(1, len(options)/3))%len(options)]
+			}
+			if m.Target != dst {
+				if m.Move(a, dst) == nil {
+					l.dirty = true
+				}
+			}
+		}
+		if m.Step(a) {
+			l.dirty = true
+		}
+	}
+}
+
+func (l *lease) petCommand(ch *store.Change, r Request) string {
+	slot := -1
+	if r.Slot != nil {
+		slot = *r.Slot
+	}
+	return pets.Apply(l.service.atlas, ch, pets.Command{Action: r.Action, Target: r.Target, Other: r.Other, Slot: slot, Confirm: r.Confirm}, l.service.roll)
+}

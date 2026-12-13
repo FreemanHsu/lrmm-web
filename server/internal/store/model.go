@@ -96,16 +96,33 @@ func normalizeName(input string) (string, string, error) {
 	return name, norm.NFC.String(cases.Fold().String(name)), nil
 }
 
-// Assets is the owner's private snapshot. Version fences stale world updates.
+type Pet struct {
+	ID    string `json:"id"`
+	Kind  int    `json:"kind"`
+	Place string `json:"place"`
+	Slot  int    `json:"slot"`
+	Level int    `json:"level"`
+	XP    int    `json:"xp"`
+	HP    int    `json:"hp"`
+	MP    int    `json:"mp"`
+	MaxHP int    `json:"max_hp"`
+	MaxMP int    `json:"max_mp"`
+	Bonus int    `json:"bonus"`
+	Gear  Item   `json:"gear"`
+}
+
 type Assets struct {
-	Version int64           `json:"version"`
-	Points  int             `json:"points"`
-	Auto    bool            `json:"auto"`
-	Bag     []Item          `json:"bag"`
-	Gear    map[string]Item `json:"gear"`
-	Vault   []Item          `json:"vault"`
-	Bank    string          `json:"bank"`
-	Grants  map[string]bool `json:"grants"`
+	Pets     []Pet           `json:"pets"`
+	Pity     map[int]int     `json:"pity"`
+	MixSkill int             `json:"mix_skill"`
+	Version  int64           `json:"version"`
+	Points   int             `json:"points"`
+	Auto     bool            `json:"auto"`
+	Bag      []Item          `json:"bag"`
+	Gear     map[string]Item `json:"gear"`
+	Vault    []Item          `json:"vault"`
+	Bank     string          `json:"bank"`
+	Grants   map[string]bool `json:"grants"`
 }
 type Item struct {
 	ID   string `json:"id"`

@@ -131,3 +131,19 @@ canvas{display:block;max-width:100%;max-height:calc(100dvh - 130px);object-fit:c
 #rare-sale{padding:8px;border:1px solid #ffb77b;background:#462720;border-radius:6px}
 #rare-sale p{margin:6px 0}
 #sell-confirm,#buy-submit,#grant-supplies:enabled,#grant-equipment:enabled{background:linear-gradient(#bc643b,#893617)}
+
+/* Pet controls stay in the same scrolling column as inventory and combat. */
+#battle-panel .party-card[role=button]{cursor:pointer}
+#battle-panel .party-card[role=button]:focus-visible{outline:2px solid #ffe397}
+#pet-panel{display:grid;gap:7px;grid-template-columns:minmax(0,1fr);padding-top:8px;border-top:1px solid #57718c;font-size:13px}
+#pet-panel .game-line{gap:4px;flex-wrap:wrap}
+#pet-panel small{font-size:12px}
+#pet-panel strong,#pet-panel b{color:#ffe199}
+#pet-panel button{padding:5px 6px;flex:1}
+#pet-panel #pet-approach{flex:none}
+#pet-slot{width:62px;padding:4px}
+#pet-vitals,#pet-preview{white-space:pre-line;padding:6px 8px;border-radius:5px;background:#0d2136}
+#pet-status{position:sticky;bottom:-12px;background:#13283c;color:#ffe099;border-top:1px solid #57718c;padding:5px 0}
+#pet-review{padding:8px;border:1px solid #ffb77b;background:#462720;border-radius:6px}
+#pet-confirm,#pet-grant-2:enabled,#pet-grant-85:enabled,#pet-move[aria-pressed=true]{background:linear-gradient(#bc643b,#893617)}
+#world[data-pet-move]{outline:2px solid #8ef9b6}

@@ -157,8 +157,9 @@ class RemakeWorld {
  }
  move(action,fields){
   if(!this.state||!this.transport.connected||this.transport.busy)return;
+  if(this.game.pets.walk){this.game.pets.cancel();this.game.pets.paint()}
   this.closeMenu();this.follow=true;this.errorUntil=0;
-  this.marker=action==='move'?{...fields,time:performance.now()}:null;
+  this.marker=action==='move'||action==='pet_move'?{...fields,time:performance.now()}:null;
   el('status').textContent=action==='stop'?'正在停止…':action==='navigate'?'正在规划路线…':'目标格 ('+fields.x+', '+fields.y+')';
   this.transport.move(action,fields);
  }
@@ -178,7 +179,7 @@ class RemakeWorld {
    this.closeMenu();
    if(e.button!==0||e.buttons!==1||!this.assets)return;
    this.press={pointerId:e.pointerId,start:scene.pointer(c,e),camera:{...this.camera},time:performance.now()};
-   this.press.hit=this.game.hit(this.press.start);
+   this.press.hit=this.game.hit(this.press.start);this.press.walk=this.game.pets.walk;
    c.setPointerCapture(e.pointerId);
   };
   c.onpointermove=e=>{
@@ -193,6 +194,7 @@ class RemakeWorld {
    const press=this.press;this.press=null;
    if(!press||e.button!==0||press.pointerId!==e.pointerId||press.moved||performance.now()-press.time>650)return;
    const p=scene.pointer(c,e),goal=root.WorldNavigation.worldToGrid(p.x+this.camera.x,p.y+this.camera.y);
+   if(press.walk||this.game.pets.walk)return this.game.pets.point(press.walk,goal);
    if(press.hit){
     const hit=this.game.hit(p);
     if(hit?.id===press.hit.id&&hit.action===press.hit.action)this.game.click(hit,e.shiftKey);
@@ -202,7 +204,8 @@ class RemakeWorld {
   };
   document.addEventListener('keydown',e=>{
    if(!this.state||e.key!=='Escape')return;
-   if(!this.menu.hidden)this.closeMenu();
+   if(this.game.pets.walk||this.game.pets.pending){this.game.pets.cancel();this.game.pets.paint()}
+   else if(!this.menu.hidden)this.closeMenu();
    else if(!el('minimap-panel').hidden)el('minimap-toggle').click();
    else this.move('stop');
   });
@@ -213,7 +216,7 @@ class RemakeWorld {
   this.assets=this.state=this.press=this.marker=this.hover=this.self=this.routes=null;this.follow=true;
   this.game.clear();this.closeMenu();this.actors.clear();this.peers.replaceChildren();this.dest.replaceChildren();
   this.canvas.hidden=true;this.ctx.clearRect(0,0,this.canvas.width,this.canvas.height);
-  for(const name of ['weapon','armor','player','map','entry','cell','layer','moving','destination','peers'])delete this.canvas.dataset[name];
+  for(const name of ['weapon','armor','player','map','entry','cell','layer','moving','destination','peers','pets','peerPets'])delete this.canvas.dataset[name];
   this.canvas.removeAttribute('aria-label');
   el('position').textContent=el('motion').textContent=el('status').textContent='';
  }
@@ -303,7 +306,7 @@ class RemakeWorld {
   root.WorldScene.hudText('position',text);
   root.WorldScene.hudText('motion',m.moving?(m.destination?'前往 '+m.destination+' · ':'')+'目标 ('+m.target.join(', ')+')':'已停下');
   const fields={weapon:w.game?.weapon||0,armor:w.game?.armor||0,player:p.id,map:p.map,entry:entry_generation,cell:p.cell.join(','),layer:p.entry_layer,
-   moving:m.moving,destination:m.destination||'',peers:this.actors.size-1};
+   moving:m.moving,destination:m.destination||'',peers:this.actors.size-1,pets:w.pets?.length||0,peerPets:this.game.companions.size-(w.pets?.length||0)};
   for(const [key,value] of Object.entries(fields))if(this.canvas.dataset[key]!==String(value))this.canvas.dataset[key]=value;
   if(this.canvas.getAttribute('aria-label')!==text)this.canvas.setAttribute('aria-label',text);
  }
@@ -332,6 +335,7 @@ class RemakeWorld {
    }});
   }
   frame.finish();
+  this.game.drawTags(actors,label);
   const labels=[];
   for(const a of this.actors.values()){
    const x=a.pos.x+a.shift-camera.x;let y=a.pos.y-camera.y+27;

@@ -1,0 +1,109 @@
+package store
+
+import (
+	"context"
+	"maps"
+
+	"github.com/jackc/pgx/v5"
+)
+
+const (
+	coreBase = 100000
+	petGear  = 1330
+)
+
+func validPets(a Assets, validItem func(Item) bool) bool {
+	if a.MixSkill < 0 || len(a.Pets) > 103 {
+		return false
+	}
+	for species, misses := range a.Pity {
+		if species <= 0 || misses < 0 {
+			return false
+		}
+	}
+	ids := make(map[string]bool, len(a.Pets))
+	used := map[string][]bool{"pocket": make([]bool, 20), "team": make([]bool, 3), "vault": make([]bool, 80)}
+	for _, p := range a.Pets {
+		slots := used[p.Place]
+		if p.ID == "" || ids[p.ID] || p.Kind <= 0 || p.Slot < 0 || p.Slot >= len(slots) || slots[p.Slot] {
+			return false
+		}
+		if p.Level < 1 || p.XP < 0 || p.Bonus < 0 || p.MaxHP <= 0 || p.HP < 0 || p.HP > p.MaxHP || p.MP < 0 || p.MP > p.MaxMP {
+			return false
+		}
+		if g := p.Gear; g != (Item{}) && (g.Kind != petGear || g.Slot != -1 || !validItem(g)) {
+			return false
+		}
+		ids[p.ID], slots[p.Slot] = true, true
+	}
+	return true
+}
+
+// Existing pets may also gain XP or take damage in the pickup step.
+func pickedCore(before, after []Pet, species int) bool {
+	if len(after) != len(before)+1 {
+		return false
+	}
+	old := make(map[string]bool, len(before))
+	for _, p := range before {
+		old[p.ID] = true
+	}
+	found := false
+	for _, p := range after {
+		if !old[p.ID] {
+			if found || p.Kind != species || p.HP != 0 || p.Place != "pocket" || p.Gear != (Item{}) {
+				return false
+			}
+			found = true
+		}
+	}
+	return found
+}
+
+func recordPets(ctx context.Context, tx pgx.Tx, id, version int64, old, a Assets) error {
+	if old.MixSkill != a.MixSkill || !maps.Equal(old.Pity, a.Pity) {
+		if _, err := tx.Exec(ctx, `INSERT INTO pet_progress_ledger(character_id,version,pity_before,pity_after,mix_before,mix_after)
+ VALUES ($1,$2,$3,$4,$5,$6)`, id, version, old.Pity, a.Pity, old.MixSkill, a.MixSkill); err != nil {
+			return err
+		}
+	}
+	type delta struct {
+		ID      string `json:"id"`
+		Prior   *Pet   `json:"prior"`
+		Current *Pet   `json:"current_state"`
+	}
+	var changes []delta
+	before := make(map[string]Pet, len(old.Pets))
+	for _, pet := range old.Pets {
+		before[pet.ID] = pet
+	}
+	for _, pet := range a.Pets {
+		prior, ok := before[pet.ID]
+		delete(before, pet.ID)
+		switch {
+		case !ok:
+			changes = append(changes, delta{pet.ID, nil, &pet})
+		case prior.Kind != pet.Kind:
+			return rejection("INVALID_ASSETS")
+		case pet != prior:
+			changes = append(changes, delta{pet.ID, &prior, &pet})
+		}
+	}
+	for key, prior := range before {
+		changes = append(changes, delta{key, &prior, nil})
+	}
+	if len(changes) == 0 {
+		return nil
+	}
+	tag, err := tx.Exec(ctx, `INSERT INTO pet_ledger(character_id,version,pet_id,prior,current_state)
+ SELECT $1,$2,id,prior,current_state FROM jsonb_to_recordset($3::jsonb)
+ AS t(id text,prior jsonb,current_state jsonb) ORDER BY id COLLATE "C"
+ ON CONFLICT DO NOTHING`, id, version, changes)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() != int64(len(changes)) {
+		return rejection("INVALID_ASSETS")
+	}
+	return nil
+}

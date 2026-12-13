@@ -41,7 +41,7 @@ def meter(page, selector):
 
 
 def health(page):
-    return meter(page, '#battle-hud .hp')
+    return meter(page, '#battle-hud .party-card:first-child .hp')
 
 
 def xp(page):
@@ -54,7 +54,7 @@ def rest(page):
         return
     if page.locator('#game-rest').inner_text() == '休息':
         command(page, 'game-rest')
-    page.wait_for_function(r"""()=>{const [h,m]=document.querySelector('#battle-hud .hp').textContent.match(/\d+/g);return h===m}""", timeout=30000)
+    page.wait_for_function(r"""()=>{const [h,m]=document.querySelector('#battle-hud .party-card:first-child .hp').textContent.match(/\d+/g);return h===m}""", timeout=30000)
     command(page, 'game-rest')
 
 
@@ -167,7 +167,10 @@ def run(browser):
                 p.locator('#drop-list').select_option(key)
             assert command(b,'drop-pickup',409)['code']=='PROTECTED'
             command(a,'drop-pickup')
-            a.locator(f'#game-bag [data-kind="{kind}"]').wait_for()
+            if int(kind)>100000:
+                a.locator(f'#pet-list option[data-kind="{int(kind)-100000}"]').first.wait_for(state='attached')
+            else:
+                a.locator(f'#game-bag [data-kind="{kind}"]').wait_for()
             assert not b.locator('#game-bag [data-kind]').count()
             picked = True
             record('protected pickup', kind=kind)

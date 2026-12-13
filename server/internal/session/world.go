@@ -29,26 +29,31 @@ func position(c store.Character) maps.Position {
 
 // Whitelist projection for a different account. Never embed a Character here.
 type publicActor struct {
-	Weapon   int       `json:"weapon"`
-	Armor    int       `json:"armor"`
-	HP       int       `json:"hp"`
-	MaxHP    int       `json:"max_hp"`
-	TargetID string    `json:"target_id"`
-	ID       string    `json:"id"`
-	Name     string    `json:"name"`
-	Type     int       `json:"type"`
-	Head     int       `json:"head"`
-	Level    int       `json:"level"`
-	Cell     maps.Cell `json:"cell"`
+	Pets     []publicPet `json:"pets"`
+	Weapon   int         `json:"weapon"`
+	Armor    int         `json:"armor"`
+	HP       int         `json:"hp"`
+	MaxHP    int         `json:"max_hp"`
+	TargetID string      `json:"target_id"`
+	ID       string      `json:"id"`
+	Name     string      `json:"name"`
+	Type     int         `json:"type"`
+	Head     int         `json:"head"`
+	Level    int         `json:"level"`
+	Cell     maps.Cell   `json:"cell"`
 
 	Moving    bool        `json:"moving"`
 	Direction int         `json:"direction"`
 	Preview   []maps.Cell `json:"preview"`
 }
 
-func (l *lease) public() publicActor {
+func (l *lease) public(viewer maps.Position) publicActor {
 	c, m := l.actor, l.motion
-	return publicActor{l.assets.Gear["weapon"].Kind, l.assets.Gear["armor"].Kind, c.Stats.HP, combat.MaxHP(c), l.target, c.ID, c.Name, c.Type, c.Head, c.Level, c.Cell, m.Moving, m.Direction, m.Preview(4)}
+	target := l.target
+	if l.solo != "" {
+		target = ""
+	}
+	return publicActor{l.companions(viewer), l.assets.Gear["weapon"].Kind, l.assets.Gear["armor"].Kind, c.Stats.HP, combat.MaxHP(c), target, c.ID, c.Name, c.Type, c.Head, c.Level, c.Cell, m.Moving, m.Direction, m.Preview(4)}
 }
 
 func (l *lease) project(kind, req string) {
@@ -63,7 +68,7 @@ func (l *lease) project(kind, req string) {
 	l.state.World = map[string]any{
 		"game": l.gameView(), "monsters": l.monsters, "drops": l.ground,
 		"map": c.Map, "player": c, "clock": map[string]int64{"server_tick": l.projectedAt},
-		"entities": l.peers, "pets": map[string]any{}, "maps": zones, "exits": l.service.atlas.Gates(c.Map),
+		"entities": l.peers, "pets": l.companions(position(c)), "maps": zones, "exits": l.service.atlas.Gates(c.Map),
 		"motion": map[string]any{"input_seq": l.inputSeq, "direction": m.Direction, "moving": m.Moving,
 			"target": m.Target, "destination": m.Destination, "preview": m.Preview(4)},
 	}
@@ -106,6 +111,8 @@ func (s *Service) move(token string, r Request) Result {
 	}
 	var err error
 	switch {
+	case r.Action == "pet_move" && r.X != nil && r.Y != nil && r.Destination == "":
+		err = l.directPet(r)
 	case r.Action == "move" && r.X != nil && r.Y != nil && r.Destination == "":
 		err = l.motion.Move(s.atlas, maps.Cell{*r.X, *r.Y})
 	case r.Action == "navigate" && r.X == nil && r.Y == nil && len(r.Destination) == 3:
@@ -125,7 +132,8 @@ func (s *Service) move(token string, r Request) Result {
 	if err != nil {
 		return failure(422, "NO_ROUTE")
 	}
-	if l.motion.Moving {
+	if r.Action != "pet_move" && l.motion.Moving {
+		l.solo = ""
 		l.resting = false
 		l.target = ""
 	}
@@ -187,6 +195,7 @@ func (s *Service) step() {
 			continue
 		}
 		if l.detached(now) {
+			l.leash()
 			if l.target != "" || l.resting {
 				l.resting = false
 				l.target = ""
@@ -207,6 +216,7 @@ func (s *Service) step() {
 			continue
 		}
 		l.advance(now)
+		l.follow()
 		active = append(active, l)
 	}
 	s.battle(active, now.UnixMilli())
@@ -214,7 +224,7 @@ func (s *Service) step() {
 		peers := make(map[string]publicActor)
 		for _, other := range active {
 			if l != other && sim.Visible(l.motion.Pos, other.motion.Pos) {
-				peers[other.actor.ID] = other.public()
+				peers[other.actor.ID] = other.public(l.motion.Pos)
 			}
 		}
 		l.syncPeers(peers)
@@ -310,11 +320,13 @@ func (l *lease) finish(wait bool) bool {
 	}
 	if p.motion.Pos.Map != l.actor.Map {
 		l.state.EntryGeneration++
+		l.solo = ""
 		l.target = ""
 		l.resting = false
 		l.monsters = nil
 		l.ground = nil
 		l.acceptMotion(p.motion)
+		l.resetTeam()
 	}
 	l.savedAt = l.service.now()
 	l.savedRevision = l.actor.PositionRevision

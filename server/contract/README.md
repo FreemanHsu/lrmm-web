@@ -60,3 +60,9 @@ world.game 仅发给自己，含 version、points、grants、auto、bag、target
 继续使用 /api/game 和同一套资产版本、回执。grant 增加 equipment、supplies 两个独立 target。split、merge、move 的 target 是背包实例号，slot 是从 0 开始的目标格，拆合用 amount。sort 整理，equip、use 指向背包实例，unequip 指向装备部位。回城沿用切图代次和原子落点。world.game.economy 含装备、重算属性、仓库、存款、定义及周边 NPC 报价。对方只增加 weapon 和 armor 两个外观编号。
 
 buy、sell 传 npc、quote、十进制字符串总价 price，lines 每行有 slot、qty、单价 price，卖出再带 id，稀有确认 confirm。deposit、withdraw 传仓管 npc、quote、target 和 amount，bank_in、bank_out 传仓管、报价和 amount。到期、离开范围和改价分别返回 STALE_QUOTE、TOO_FAR、PRICE_CHANGED。静止在 057 每分钟更新一次投影，打开的交易单保留原报价至到期，重新打开取新报价。旧回执优先于报价判定。参见[交易规则](../internal/economy/README.md)。
+
+## S5 扩展 · Schema 5
+
+world.game.pets 是本人宠物快照，list 含持久 ID、种类、位置、槽、等级、经验、HP/MP 与上限、继承和腰带。pity 按种类记录未掉次数，mix_skill 记录技巧，previews 仅列口袋内有向组合。world.pets 和 entities 各自的 pets 仅投影视野内的出战实例、类型、位置、阵位、等级、HP 条、动作和目标。独战不播主人攻击动作。商店增加 4、5 号货位。
+
+沿用 /api/game。pet_grant 的 target 为 "2" 或 "85"，其余宠物命令 target 均为持久实例号。pet_team、pet_pocket、pet_vault 用 0 起 slot，已占时双向核验后交换。pet_revive 使用出生点附近服务，pet_scroll 用 434。pet_hp、pet_mp 使用对应药水。pet_equip、pet_unequip 操作 1330。pet_mix 指定主宠和 other 副宠，提交带 confirm，随机结果和扣款同回执。pet_attack 的 other 是怪物实例，pet_follow 回到跟随。/api/move 增加 pet_move，以 target、x、y 指挥一只宠物，沿用入图和输入序号。新图重新跟随，不保存单独行走路径。参见[规则](../internal/pets/README.md)。

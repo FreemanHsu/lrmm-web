@@ -61,6 +61,19 @@ func TestUpgradeWithHero(t *testing.T) {
 	if !intact || !reflect.DeepEqual(restored, Assets{Version: 5, Points: 3, Auto: true, Bag: []Item{{"leaf", 357, 999, 79}}, Gear: map[string]Item{}, Vault: []Item{}, Bank: "0", Grants: map[string]bool{"gold": true}}) {
 		t.Fatal("S3 upgrade mismatch", restored)
 	}
+	scripts = append(scripts, petsSchema)
+	check(t, upgrade(ctx, tx, scripts))
+	check(t, upgrade(ctx, tx, scripts))
+	if upgrade(ctx, tx, []string{positionsSchema, assetsSchema, economySchema, petsSchema + " "}) == nil {
+		t.Fatal("accepted changed pet migration")
+	}
+	var upgraded Assets
+	check(t, tx.QueryRow(ctx, "SELECT state FROM character_assets WHERE character_id=1").Scan(&upgraded))
+	restored.Pets = []Pet{}
+	restored.Pity = map[int]int{}
+	if !reflect.DeepEqual(upgraded, restored) {
+		t.Fatal("S4 upgrade changed existing assets", upgraded)
+	}
 }
 
 func newChange(t *testing.T, s *Store) Change {

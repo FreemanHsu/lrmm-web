@@ -35,6 +35,7 @@ web/*
 !web/remake-world.js
 !web/remake-game.js
 !web/remake-economy.js
+!web/remake-pets.js
 !web/world-scene.js
 !web/remake.css
 !web/navigation.js

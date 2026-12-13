@@ -58,7 +58,7 @@ func (s *Store) CommitGame(ctx context.Context, changes []Change) error {
 				return rejection("REPLAY")
 			}
 		}
-		before := make(map[string][]Item)
+		before := make(map[string]Assets)
 		for _, c := range batch {
 			if err := saveGame(ctx, tx, c, before); err != nil {
 				return err
@@ -76,7 +76,7 @@ func (s *Store) CommitGame(ctx context.Context, changes []Change) error {
 	})
 }
 
-func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string][]Item) error {
+func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string]Assets) error {
 	h, a, op := c.Hero, c.Assets, c.Op
 	if op.Kind != "game" || op.CharacterID != h.ID || op.Slot != h.Slot || op.Version != a.Version+1 {
 		return rejection("INVALID_REQUEST")
@@ -89,6 +89,12 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string][]Item
 	}
 	if a.Vault == nil {
 		a.Vault = []Item{}
+	}
+	if a.Pets == nil {
+		a.Pets = []Pet{}
+	}
+	if a.Pity == nil {
+		a.Pity = map[int]int{}
 	}
 	if !validInventory(a) {
 		return rejection("INVALID_ASSETS")
@@ -121,7 +127,7 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string][]Item
 		return rejection("STALE_ASSETS")
 	}
 	if c.Pickup != "" {
-		before[c.Account] = old.Bag
+		before[c.Account] = old
 	}
 	if revision != h.PositionRevision || zone != h.Map || cell != h.Cell || layer != h.EntryLayer || content != h.ContentVersion {
 		if err := savePosition(ctx, tx, c.Account, h); err != nil {
@@ -141,6 +147,9 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string][]Item
 		}
 	}
 	if err := recordItems(ctx, tx, id, op.Version, old, a); err != nil {
+		return err
+	}
+	if err := recordPets(ctx, tx, id, op.Version, old, a); err != nil {
 		return err
 	}
 	bank, err := strconv.ParseUint(a.Bank, 10, 32)
@@ -193,7 +202,7 @@ func recordKill(ctx context.Context, tx pgx.Tx, c Change, id int64) error {
 		return rejection("DUPLICATE_KILL")
 	}
 	for _, d := range c.Spawn {
-		if d.Owner != c.Hero.ID || d.Expires <= c.Now {
+		if d.Owner != c.Hero.ID || d.Expires <= c.Now || d.Kind == coreBase || (d.Kind > coreBase && d.Qty != 1) {
 			return rejection("INVALID_REQUEST")
 		}
 		tag, err := tx.Exec(ctx, `INSERT INTO ground_drops(id,kill_id,kind,qty,owner_id,zone,x,y,protected_until,expires)
@@ -215,7 +224,7 @@ func recordKill(ctx context.Context, tx pgx.Tx, c Change, id int64) error {
 	return nil
 }
 
-func pickup(ctx context.Context, tx pgx.Tx, c Change, before []Item) error {
+func pickup(ctx context.Context, tx pgx.Tx, c Change, before Assets) error {
 	var kind, qty int
 	err := tx.QueryRow(ctx, `WITH taken AS (
  DELETE FROM ground_drops WHERE id=$1 AND expires>$2
@@ -228,9 +237,15 @@ func pickup(ctx context.Context, tx pgx.Tx, c Change, before []Item) error {
 	if err != nil {
 		return err
 	}
+	if kind >= coreBase {
+		if qty != 1 || !pickedCore(before.Pets, c.Assets.Pets, kind-coreBase) {
+			return rejection("INVALID_ASSETS")
+		}
+		return nil
+	}
 	// A stale in-memory drop must never settle with a different item or
 	// quantity. Stacking may legitimately change the number of instances.
-	if quantity(c.Assets.Bag, kind)-quantity(before, kind) != int64(qty) {
+	if quantity(c.Assets.Bag, kind)-quantity(before.Bag, kind) != int64(qty) {
 		return rejection("INVALID_ASSETS")
 	}
 	return nil

@@ -1,8 +1,8 @@
-# 自研游戏服务端 · S4 装备与经济
+# 自研游戏服务端 · S5 三宠与合成
 
 [验收报告](acceptance/s1/ACCEPTANCE.md) · [S1 开发提示词](prompts/S1.md) · [路线图](ROADMAP.md) · [四个模板](internal/store/README.md) · [Web 契约](contract/README.md) · [057 出生区](world/README.md)
 
-[S2–S6 已确认范围](prompts/S2-S6.md) · [连续验收](acceptance/S2-S6.md) · [S2 实测](acceptance/s2/ACCEPTANCE.md) · [S3 实测](acceptance/s3/ACCEPTANCE.md) · [S4 实测](acceptance/s4/ACCEPTANCE.md) · [地图发布](world/PUBLISH.md)
+[S2–S6 已确认范围](prompts/S2-S6.md) · [连续验收](acceptance/S2-S6.md) · [S2 实测](acceptance/s2/ACCEPTANCE.md) · [S3 实测](acceptance/s3/ACCEPTANCE.md) · [S4 实测](acceptance/s4/ACCEPTANCE.md) · [S5 实测](acceptance/s5/ACCEPTANCE.md) · [地图发布](world/PUBLISH.md)
 
 同一套网页有两个入口，新服由 Go 和独立 PostgreSQL 提供服务，旧入口沿用原网关。新服支持每账号三个槽、四模板、同图互见和四图往返。点击地面行走、再点改道，拖动查看远处。选择目的地后点「自动寻路」，按 Esc 或点「停止移动」取消。右键角色查看位置。
 
@@ -11,6 +11,8 @@
 进入后可领一次 1000 GP。从 057 选择 003，靠近黑球球、蹦蹦兔或三珠怪物，选中后点「普通攻击」。低血量先脱战休息，升级后可分配属性点。地面物品可手动拾取，自动拾取默认关闭。006 的怪物较强，可直接走到 023 挑战大头鹰。死亡在 057 复活，保留已取得的资产。
 
 打开背包与装备面板，分别领装备和药水。点物品后选择穿戴、用药、整理或转移。057 出生格可以直接访问商人和仓库。出城后用 431 回城，商人按货位收款，卖出银铃手套须再次确认。详见[经济规则](internal/economy/README.md)。
+
+点「宠物」选择一只初宠，选中口袋中的它再点出战。普通攻击会带领全队，单宠攻击只让选中的宠物参战。003 可取得黑球球与蹦蹦兔核心，拾取后用复活卷或回 057 花 30 GP 复活。两只都放入口袋且卸下腰带，主选黑球球、副选蹦蹦兔，在出生点核对费用和成功率，再确认合成。详见[宠物规则](internal/pets/README.md)。
 
 ## 在已准备好的 MacBook 试玩
 
@@ -74,6 +76,7 @@ node --no-sparkplug --test tests/js/test_remake_connection.js
 server/s1 browser
 server/s1 s3
 server/s1 s4
+server/s1 s5
 server/s1 stop e2e
 ```
 

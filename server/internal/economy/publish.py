@@ -1,4 +1,4 @@
-"""Validate and publish the S4 subset. Run with --write to regenerate source.go."""
+"""Validate and publish the S4–S5 subset. Run with --write to regenerate source.go."""
 import argparse
 import csv
 import json
@@ -9,7 +9,8 @@ DATA = Path(__file__).resolve().parents[3] / 'research/s0/c'
 # kind -> (type, original level, equip part); weapon order follows web/avatar.js.
 DEFINITIONS = {
     354: (0, 0, 0), 355: (0, 0, 0), 356: (0, 0, 0), 357: (0, 0, 0),
-    431: (2, 0, 0), 5905: (1, 5, 3), 5911: (1, 8, 1), 5912: (1, 8, 1),
+    431: (2, 0, 0), 434: (4, 0, 0), 1330: (4, 0, 0),
+    5905: (1, 5, 3), 5911: (1, 8, 1), 5912: (1, 8, 1),
     5913: (1, 8, 1), 5914: (1, 8, 1), 5917: (1, 10, 5),
     8344: (2, 0, 0), 8345: (2, 0, 0)
 }
@@ -45,7 +46,7 @@ def generate():
     for k, expected in DEFINITIONS.items():
         row = items[k]
         signature = tuple(int(row[key]) for key in ('type', 'require_level', 'equip_part0'))
-        limit = 0 if expected[0] == 1 else 999
+        limit = 0 if expected[0] == 1 or k == 1330 else 999
         if signature != expected or int(row['maxCnt']) != limit or not row['name']:
             raise ValueError(f'review item {k}')
         out.append(f'{k}: {json.dumps(row["name"], ensure_ascii=False)},')
