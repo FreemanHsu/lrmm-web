@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import unittest
 
-from pet_synthesis_recipes import CONFIG_REPORT_SHA256, synthesis_profile
+from pet_synthesis_recipes import CONFIG_REPORT_SHA256, ROUTE_REPORT_SHA256, synthesis_profile
 from protocol import TABLE, crypt
 from research_core_save import Ext3Snapshot, SOURCES
 from research_quest_entry import PINS
@@ -102,10 +102,19 @@ class OriginalRecipes(unittest.TestCase):
         for s in report['related_monsters']:
             self.assertEqual(self.species[s['resource']][:3], (s['race'], s['baselevel'], s['forbid']))
 
-    def test_exact_candidates_no_implicit_reverse_or_permission(self):
+    def test_deployment_proof_and_static_selection_match_including_forbid_and_levels(self):
+        raw = (_paths.ROOT / 'docs/evidence/t1802-world/recipe-proof.json').read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), ROUTE_REPORT_SHA256)
+        rows = json.loads(raw)['rows']
+        species = sorted({i for triple in CANDIDATES for i in triple})
+        self.assertEqual(rows[25:-2], [[i, *self.species[i][:3]] for i in species])
+        self.assertEqual(rows[13:25], sorted([2, m, 0, s, 0, r] for m, s, r in CANDIDATES))
         for main, sub, result in CANDIDATES:
             self.assertEqual([r for r in self.rows if (r[1], r[3]) == (main, sub)], [(2, main, 0, sub, 0, result)])
-            self.assertIsNone(synthesis_profile({'resource': main}, {'resource': sub}, {}))
+            profile = synthesis_profile({'resource': main}, {'resource': sub}, {})
+            self.assertEqual((profile['main_base_level'], profile['sub_base_level'], profile['result_resource']),
+                             (self.species[main][1], self.species[sub][1], result))
+            self.assertIsNone(synthesis_profile({'resource': sub}, {'resource': main}, {}))
         focus = {215, 216, 254}
         self.assertCountEqual([(r[1], r[3], r[5]) for r in self.rows if focus.intersection((r[1], r[3]))],
                               [r for r in CANDIDATES if focus.intersection(r[:2])])

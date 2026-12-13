@@ -29,13 +29,59 @@ class SynthesisRecipeTests(unittest.TestCase):
         self.assertIsNone(synthesis_profile({'resource': 208}, {'resource': 208}, {}))
         self.assertIsNone(synthesis_profile({'resource': 208}, {'resource': 197}, {}))
 
-    def test_static_candidates_and_reverse_order_gain_no_authority_from_c2(self):
+    def test_route_report_replays_the_exact_bounded_selection_and_profiles(self):
+        evidence = _paths.ROOT / 'docs/evidence'
+        prior = (evidence / 't655-synthesis-partners-01.json').read_bytes()
+        self.assertEqual(hashlib.sha256(prior).hexdigest(), CONFIG_REPORT_SHA256)
+        old = json.loads(prior)
+        raw = (evidence / 't1802-world/recipe-proof.json').read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), recipes.ROUTE_REPORT_SHA256)
+        proof = json.loads(raw)
+        self.assertEqual(proof['reference'], CONFIG_REPORT_SHA256)
+        self.assertEqual(proof['source'], 'S_Data.s_mix + S_Data.s_monster')
+        self.assertIs(proof['read_only'], True)
+        self.assertIs(proof['console_logout'], True)
+        self.assertEqual(proof['checks'], ['tables', 'columns', 'mode_counts', 'directional_pairs', 'species', 'tables_after'])
+        pairs = recipes._ROUTE_PAIRS
+        self.assertEqual(len(pairs), 12)
+        self.assertTrue(set(pairs).isdisjoint(recipes._PAIRS))
+        ids = sorted({n for pair in pairs for n in pair} | set(pairs.values()))
+        self.assertEqual(len(ids), 23)
+
+        # Build text for digest comparison only, without a SQL client or execution.
+        tables, columns, modes, mix, monsters, after = old['queries']
+        selection = ','.join(f'({a},{b})' for a, b in pairs)
+        directions = (mix.split(' AS m WHERE ')[0] + ' AS m WHERE (m.`main`,m.`sub`) IN ('
+                      + selection + ') ORDER BY 1,2,3,4,5,6 LIMIT 13;')
+        species = (monsters.split(' AS s WHERE ')[0] + ' AS s WHERE s.`resource` IN ('
+                   + ','.join(map(str, ids)) + ') ORDER BY 1 LIMIT 24;')
+        queries = [s.replace('ELSE NULL END', 'ELSE -1 END')
+                   for s in (tables, columns, modes, directions, species, after)]
+        self.assertEqual([hashlib.sha256(s.encode()).hexdigest() for s in queries], proof['query_sha256'])
+
+        rows, meta = proof['rows'], old['step_observations']
+        self.assertEqual(len(rows), 50)
+        self.assertTrue(all(type(n) is int and 0 <= n <= 0xffffffff for row in rows for n in row))
+        self.assertEqual(rows[:13], meta['tables']['rows'] + meta['columns']['rows'] + [[2, 720]])
+        self.assertEqual(rows[-2:], rows[:2])
+        self.assertEqual(rows[13:25], sorted([2, a, 0, b, 0, r] for (a, b), r in pairs.items()))
+        self.assertEqual([row[0] for row in rows[25:-2]], ids)
+        for resource, race, base, forbid in rows[25:-2]:
+            self.assertIn(race, range(8))
+            self.assertIn(base, range(1, 201))
+            self.assertEqual((recipes._BASE_LEVELS[resource], forbid), (base, 0))
+        for _, main, _, sub, _, result in rows[13:25]:
+            expected = dict(profile_id=f't1802-type2-{main}-{sub}-{result}-v1', result_resource=result,
+                            main_base_level=recipes._BASE_LEVELS[main], sub_base_level=recipes._BASE_LEVELS[sub])
+            for query in ({}, {'result_resource': 999, 'main_base_level': 999}):
+                self.assertEqual(synthesis_profile({'resource': main}, {'resource': sub}, query), expected)
+            self.assertIsNone(synthesis_profile({'resource': sub}, {'resource': main}, {}))
+
+    def test_unverified_and_reverse_directions_gain_no_authority_from_c2(self):
         # A C2 can describe a probability and loss range. It cannot authenticate
         # a result species, forbid bits or levels for an unreviewed recipe.
-        candidates = ((2, 85), (194, 213), (194, 216), (258, 249), (257, 216),
-                      (197, 193), (236, 227), (213, 215), (121, 216), (197, 57), (121, 245), (25, 121))
         query = dict(effective_rate=100, skill_level=1, base_rate=100, min_loss=1, loss_span=1)
-        for main, sub in (*candidates, (254, 215), (208, 254), (215, 216), (287, 299)):
+        for main, sub in ((254, 215), (208, 254), (215, 216), (287, 299), (194, 257)):
             for left, right in ((main, sub), (sub, main)):
                 with self.subTest(main=left, sub=right):
                     self.assertIsNone(synthesis_profile({'resource': left}, {'resource': right}, query))

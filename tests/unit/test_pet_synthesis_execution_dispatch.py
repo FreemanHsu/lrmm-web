@@ -221,4 +221,63 @@ class SynthesisExecutionDispatchTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.sent, before)
 
 
+class ExpansionRecipeDispatchTests(unittest.IsolatedAsyncioTestCase):
+    """Real profile provider, synthetic inventory, transport and results."""
+    asyncTearDown = query_fixture.SynthesisDispatchTests.asyncTearDown
+    open = query_fixture.SynthesisDispatchTests.open
+    query = query_fixture.SynthesisDispatchTests.query
+    execute = SynthesisExecutionDispatchTests.execute
+
+    async def asyncSetUp(self):
+        await query_fixture.SynthesisDispatchTests.asyncSetUp(self)
+        await self.b.on_packet(b'\x43\0\0', 112)
+        await self.b.on_packet(be(10000), 113)
+        await self.b.on_packet(bytes((0x44, 10)) + struct.pack('<10H', 0, 13, *([0] * 8)), 114)
+        await self.open()
+
+    async def select(self, main=121, sub=216, level=7, sex=1, rate=50, request='pair'):
+        await self.b.on_packet(pet(0, resource=main, level=level), 121)
+        await self.b.on_packet(pet(1, resource=sub, level=13, sex=sex), 122)
+        await self.b.api_post('/api/pets/synthesis/query', self.query(request))
+        self.assertIsNone(self.b.pet_synthesis_service_view()['candidate'])
+        await self.b.on_packet(bytes((0xc2, rate, 2, 50, 3, 4)), 123)
+        return self.b.pet_synthesis_service_view()['candidate']
+
+    def execute_intent(self):
+        return dict(SynthesisExecutionDispatchTests.execute_intent(self),
+                    expected_profile='t1802-type2-121-216-227-v1', expected_fee=2000)
+
+    async def test_direction_and_level_sex_and_current_query_still_required(self):
+        for i, change in enumerate((dict(main=216, sub=121, level=13), dict(level=6), dict(sex=0), dict(rate=0))):
+            self.assertIsNone(await self.select(request=f'bad-{i}', **change))
+        self.assertFalse(any(row[0] == 0xa0 for row in self.sent))
+
+    async def test_t1802_success_needs_new_pet_debit_and_a3_and_does_not_resend(self):
+        selected = await self.select()
+        self.assertEqual((selected['profile_id'], selected['fee']), ('t1802-type2-121-216-227-v1', 2000))
+        request = self.execute_intent()
+        for patch in (dict(expected_profile='t655-type2-121-216-227-v1'), dict(expected_fee=1999)):
+            with self.assertRaises(ValueError):
+                await self.execute(dict(request, **patch))
+        self.assertEqual((await self.execute(request))['status'], 'pending')
+        for packet in (b'\x91\0', b'\x91\1', pet(0, resource=227, level=25), be(8000)):
+            await self.b.on_packet(packet, 125)
+            self.assertEqual(self.b.pet_synthesis_operation_view()['status'], 'pending')
+        await self.b.on_packet(a3(227), 126)
+        receipt = await self.execute(request)
+        self.assertEqual((receipt['status'], receipt['outcome']), ('confirmed', 'success'))
+        self.assertEqual(self.b.world['synthesis_techniques'][1], 15)
+        self.assertEqual(sum(p[0] == 0xa0 for p in self.sent), 1)
+
+    async def test_base_level_losses_only_confirm_after_actual_payment_and_failure(self):
+        await self.select()
+        await self.execute()
+        for packet in (b'\x91\0', b'\x91\1', be(8000), a3(0, experience=14)):
+            await self.b.on_packet(packet, 125)
+        receipt = self.b.pet_synthesis_operation_view()
+        self.assertEqual((receipt['status'], receipt['outcome']), ('confirmed', 'failure'))
+        self.assertEqual(self.b.world['synthesis_techniques'][1], 14)
+        self.assertEqual(self.b.world['player']['gold'], 8000)
+
+
 if __name__ == '__main__': unittest.main()
