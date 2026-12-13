@@ -53,6 +53,16 @@ function zeroFixture(){
 const rejected=()=>Object.assign(Error('范围不足'),{serverRejected:true});
 let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS '+name)}
 (async()=>{
+ await check('town gear wear level and merchant switch invalidate purchase choice',async()=>{
+  const f=fixture(),w=world();w.map='060';w.entities['5:7']=npc(30);w.entities['5:8']={...npc(12),id:8,key:'5:8'};
+  const caps={30:{open:true,map:'060',name:'防具商人',purchase_profiles:{6035:{profile_id:'ordinary-6035-v1',item:6035,max_count:1,generation:'ordinary-zero-v1',wear_level:90}}},12:{open:true,map:'060',name:'武器商人'}};
+  const d={...catalog('town',[{slot:0,kind:2,resource:6035,base_price:731}]),resource:30,tax_ratio:100};
+  f.ui.sync({world:w,shop_capabilities:caps,shop_session:{...empty(),catalog:d}});f.select();
+  f.node('items').children[0].children.find(n=>n.tag==='button').onclick();
+  assert.match(f.node('confirmation-detail').textContent,/Lv90/);
+  f.node('list').onchange({target:{value:'5:8'}});assert(f.node('catalog').hidden);
+  await f.ui.confirmBuy();assert.equal(f.calls.length,0);
+ });
  await check('read-only catalog uses literal original fields, kinds, empty rows and u32',async()=>{
   const f=fixture();f.select();assert.equal(f.calls.length,0);assert.equal(f.node('open').disabled,false);
   const opening=f.node('open').onclick(),call=f.calls[0];

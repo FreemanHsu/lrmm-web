@@ -34,6 +34,23 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
  async def asyncTearDown(self):
   for task in self.b.tasks:task.cancel()
   await asyncio.gather(*self.b.tasks,return_exceptions=True);self.web_patch.stop();self.runtime_patch.stop();self.bridge_runtime_patch.stop();self.tmp.cleanup()
+ async def test_declined_account_stops_before_reconnect(self):
+  attempts=[]
+  class Declined:
+   def __init__(self,packet,phase,trace):
+    self.characters=[];self.zone=None
+   async def connect(self):
+    attempts.append('connect')
+    raise standalone.AccountRejected('private failure detail')
+   async def close(self):attempts.append('close')
+  self.b.desired=True
+  with patch.object(standalone,'GameClient',Declined):
+   await asyncio.wait_for(self.b.run_session(),1)
+  self.assertEqual(attempts,['connect','close'])
+  self.assertFalse(self.b.desired)
+  self.assertEqual(self.b.phase,'failed')
+  self.assertIn('account_rejected',self.b.log.read_text())
+  self.assertNotIn('private failure detail',self.b.log.read_text())
  async def test_opt_in_journal_preserves_owner_and_pet_movement_without_auth_packets(self):
   # Synthetic non-auth movement bodies; the actual parser remains unchanged.
   self.b.world=None

@@ -20,6 +20,14 @@ function receipt(body,status='pending'){
 }
 function progress(op,indices,status='pending',debit){op=copy(op);let gold=op.gold_before,seq=10;for(const i of indices){const row=op.targets[i],cost=debit??row.fee;Object.assign(row,{status:cost===row.fee?'confirmed':'conflict',be_sequence:seq++,a4_sequence:seq++,gold_before:gold,gold_after:gold-cost,observed_debit:cost});gold-=cost}op.observed_gold=gold;op.confirmed_total_fee=op.targets.filter(t=>t.status==='confirmed').reduce((n,t)=>n+t.fee,0);op.partial_observed=indices.length>0&&op.targets.some(t=>t.status!=='confirmed');op.status=status;return op}
 const tests=[];const test=(name,fn)=>tests.push([name,fn]);
+test('town assistants require matching revival capability and service',async()=>{
+ for(const [map,resource] of [['060',19],['067',21]]){
+  const s=state();s.world.map=map;s.world.entities['5:3'].resource=resource;
+  s.pet_revive_service.service.resource=resource;s.pet_revive_capabilities[resource]={all_revive:true,open:true,map};
+  const x=setup(s);x.ui.preview();assert(x.ui.choice);x.node('cancel').onclick();assert.equal(x.calls.length,0);
+  s.world.map='057';const y=setup(s);y.ui.preview();assert(!y.ui.choice);
+ }
+});
 test('complete preview names costs max20 array; cancel zero POST and no asset mutation',async()=>{
  const x=setup(),before=copy(x.s);x.node('preview').onclick();assert.equal(x.node('confirm').disabled,false);assert.equal(x.ui.choice.data.pockets.length,20);assert.equal(x.ui.choice.data.pockets[0],null);assert.match(x.node('summary').textContent,/17802.*45396.*100000/);assert.match(x.node('targets').children[0].textContent,/<img onerror=bad>/);x.node('cancel').onclick();await x.ui.confirm();assert.equal(x.calls.length,0);assert.deepEqual(x.s,before);
 });

@@ -13,6 +13,7 @@ from movement_guard import reported_near
 from shop import shop_catalog, shop_catalog_request
 from shop_catalog_session import ShopCatalogSession
 from shop_purchase_profile import ordinary_purchase_profiles
+from shop_towns import TOWNS, SELLERS, town_purchase_profile
 
 
 POLICY = MappingProxyType({90: MappingProxyType({
@@ -36,17 +37,28 @@ POLICY = MappingProxyType({90: MappingProxyType({
 }), 77: MappingProxyType({
     'service': 'ordinary_shop', 'menu_type': 2, 'server_type': 2,
     'map': '057', 'name': '预备商人', 'evidence': 'T804/T806; actual9C required',
-})})
+}), **{resource: MappingProxyType({
+    'service': 'ordinary_shop', 'menu_type': 2, 'server_type': 2,
+    'map': map_id, 'name': name, 'evidence': f'T1802 N{resource:04} and s_npc row {offset}',
+}) for resource, (map_id, name, offset, _) in TOWNS.items()}})
 
 def shop_capabilities():
     # Profiles authorize generation rules, never the existence or current price
     # of a catalog row. New profiles enter only after reviewed configuration.
-    profiles = {item: {key: profile[key] for key in
-                ('profile_id', 'item', 'max_count', 'generation')}
-                for item, profile in ordinary_purchase_profiles().items()}
-    return {str(resource): {'map': row['map'], 'name': row['name'], 'open': True,
-            'purchase_profiles': deepcopy(profiles)}
-            for resource, row in POLICY.items()}
+    def public(profile, *, town=False):
+        fields = {key: profile[key] for key in ('profile_id', 'item', 'max_count', 'generation')}
+        if town and profile['type'] == 1:
+            fields['wear_level'] = profile['configuration']['require_level']
+        return fields
+
+    profiles = {item: public(p) for item, p in ordinary_purchase_profiles().items()}
+    caps = {}
+    for resource, row in POLICY.items():
+        allowed = ({str(item): public(town_purchase_profile(resource, item), town=True)
+                    for item in TOWNS[resource][3]} if resource in TOWNS else deepcopy(profiles))
+        caps[str(resource)] = dict(map=row['map'], name=row['name'], open=True,
+                                   sell=resource in SELLERS, purchase_profiles=allowed)
+    return caps
 
 
 def _request_id(value):
@@ -57,10 +69,12 @@ def _request_id(value):
 class ShopSession:
     def init_shop_session(self):
         self.shop_session = ShopCatalogSession()
+        self._shop_waiting_guard = None
         self._shop_context = None
 
     def reset_shop_entry(self):
         self.shop_session = ShopCatalogSession()
+        self._shop_waiting_guard = None
         self._shop_context = (self.epoch, self.client, self.world,
                               self.shop_session, getattr(self.client, 'zone', None))
         self._publish_shop()
@@ -127,6 +141,10 @@ class ShopSession:
         if not self._shop_is_current(context) or context[3].pending is None:
             self.emit('shop_ignored', opcode=0x9c, bytes=len(body),
                       reason='No current pending catalog', received_ms=t)
+            return
+        if context[3].pending is self._shop_waiting_guard:
+            self.emit('shop_ignored', opcode=0x9c, bytes=len(body),
+                      reason='Catalog arrived before request write', received_ms=t)
             return
         parsed = shop_catalog(body)  # Full validation before any state change.
         entity = self.world['entities'].get(f"5:{parsed['npc']}")
@@ -225,9 +243,29 @@ class ShopSession:
             if close_sale is not None:
                 close_sale()
             result, _ = flow.request(request_id, npc, resource)
+            self._shop_waiting_guard = pending = flow.pending
+            location = tuple(cell)
             self._publish_shop(result)  # Persist and publish before yielding.
+
+            def can_send():
+                if (not self._shop_is_current(context) or not self.ready
+                        or flow.pending is not pending or self._shop_waiting_guard is not pending
+                        or self.world.get('map') != policy['map']
+                        or self.world['entities'].get(key) is not entity
+                        or (entity.get('kind'), entity.get('id'), entity.get('resource')) != (5, npc, resource)
+                        or not isinstance(entity.get('cell'), (list, tuple)) or tuple(entity['cell']) != location
+                        or self.world.get('player') is not player or player.get('status') == 1
+                        or type(player.get('hp')) is not int or not 0 < player['hp'] <= maximum
+                        or self.pending is not None or self.world['combat']['target']
+                        or self.world['pickup_pending'] or not self.motion_proof or self.motion_attack_tainted
+                        or not reported_near(self.latest.get(0), location, 16,
+                                             self.flags, self.width, self.height)):
+                    return False
+                self._shop_waiting_guard = None
+                return True
+
             try:
-                await asyncio.wait_for(context[1].send_guarded(shop_catalog_request(npc), lambda: self._shop_is_current(context) and self.ready and flow.pending is not None and flow.pending['request_id']==request_id), 3)
+                await asyncio.wait_for(context[1].send_guarded(shop_catalog_request(npc), can_send), 3)
             except (OSError, ProtocolError, TimeoutError, asyncio.CancelledError) as error:
                 self._recover_shop(context, request_id)
                 if isinstance(error, asyncio.CancelledError):

@@ -18,10 +18,12 @@ from shop_session import ShopSession
 
 
 POLICY = MappingProxyType({resource: MappingProxyType({
-    'map': '057', 'service': 'pet_revive', 'menu_type': 4,
+    'map': map_id, 'service': 'pet_revive', 'menu_type': 4,
     'server_type': 4, 'mode': 0, 'name': name,
-    'evidence': 'T219/T220-03/T227',
-}) for resource, name in ((16, '合成助手'), (17, '合成助手'), (28, '恢复宠物'))})
+    'evidence': 'T219/T220-03/T227' if map_id == '057' else 'T1802 towns type4',
+}) for resource, map_id, name in (
+    (16, '057', '合成助手'), (17, '057', '合成助手'), (28, '057', '恢复宠物'),
+    (19, '060', '合成助手'), (21, '067', '合成助手'))})
 REQUIRED = frozenset((0x66, 0x68, 0x4a, 0x46, 0x44, 0xce))
 SEND_TIMEOUT = REPLY_TIMEOUT = 3
 

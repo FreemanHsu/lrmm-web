@@ -4,9 +4,11 @@ from copy import deepcopy
 import re
 from client import ProtocolError
 from movement_guard import reported_near
+from pet_summon_session import strict_equal
 from shop import buy_request
 from shop_purchase import OrdinaryPurchase, purchase_quote
 from shop_purchase_profile import ordinary_purchase_profile
+from shop_towns import TOWNS, town_purchase_profile
 from shop_session import POLICY
 
 SEND_TIMEOUT=3
@@ -15,7 +17,7 @@ EXPECTED={'kind':2,'resource':806,'base_price':100,'tax_ratio':100,'quantity':1,
 
 class ShopPurchaseSession:
  def init_shop_purchase(self):
-  self.shop_purchase_intent=None;self.shop_purchase_context=None
+  self.shop_purchase_intent=None;self.shop_purchase_context=None;self.shop_purchase_write_started=False
   self.shop_purchase_requests={};self.last_shop_operation=None
  def shop_purchase_current(self,c):
   return (c is not None and self.epoch==c[0] and self.client is c[1]
@@ -39,7 +41,7 @@ class ShopPurchaseSession:
   self.shop_purchase_requests[op.public()['request_id']]['result']=deepcopy(result)
   self.last_shop_operation=deepcopy(result)
   if self.shop_purchase_current(context):self.world['shop_operation']=deepcopy(result)
-  self.shop_purchase_intent=None;self.shop_purchase_context=None
+  self.shop_purchase_intent=None;self.shop_purchase_context=None;self.shop_purchase_write_started=False
   self.emit('shop_operation',operation=deepcopy(result))
  def invalidate_shop_purchase(self):
   if self.shop_purchase_intent is not None:self.finish_shop_purchase('unconfirmed')
@@ -58,7 +60,7 @@ class ShopPurchaseSession:
   self.finish_shop_purchase('unconfirmed');self.recover_shop_purchase(c)
  def observe_shop_purchase_inventory(self,slot=None,full=False):
   c=self.shop_purchase_context;op=self.shop_purchase_intent
-  if op is None or not self.shop_purchase_current(c):return
+  if op is None or not self.shop_purchase_current(c) or not self.shop_purchase_write_started:return
   if full:
    # A new full pocket response is not an on-wire purchase ACK.
    self.finish_shop_purchase('unconfirmed');self.recover_shop_purchase(c);return
@@ -69,7 +71,7 @@ class ShopPurchaseSession:
   else:self.publish_shop_purchase_progress()
  def observe_shop_purchase_gold(self,value):
   c=self.shop_purchase_context;op=self.shop_purchase_intent
-  if op is None or not self.shop_purchase_current(c):return
+  if op is None or not self.shop_purchase_current(c) or not self.shop_purchase_write_started:return
   outcome=op.observe_gold(value,self.skill_rx_seq)
   if outcome:
    self.finish_shop_purchase(outcome)
@@ -112,7 +114,9 @@ class ShopPurchaseSession:
    if row!={'slot':obj['slot'],'kind':expected['kind'],'resource':expected['resource'],'base_price':expected['base_price']} or catalog['tax_ratio']!=expected['tax_ratio']:
     raise ValueError('商品或价格已经变化，请重新选择')
    if row['kind']!=2:raise ValueError('此类商品的购买规则尚未核验')
-   profile=ordinary_purchase_profile(row['resource'])
+   merchant=obj['expected_resource']
+   profile=(town_purchase_profile(merchant,row['resource']) if merchant in TOWNS
+            else ordinary_purchase_profile(row['resource']))
    if profile is None:raise ValueError('此物品的生成规则尚未核验，暂未开放购买')
    if not legacy and expected['profile_id']!=profile['profile_id']:raise ValueError('物品规则已经变化，请重新选择')
    if catalog['tax_ratio']!=100:raise ValueError('此税率的原版舍入规则尚未核验，暂未开放购买')
@@ -144,7 +148,30 @@ class ShopPurchaseSession:
    receipt={'intent':deepcopy(obj),'result':deepcopy(result)}
    self.shop_purchase_requests[request_id]=receipt;w['shop_operation']=deepcopy(result)
    self.emit('shop_operation',operation=deepcopy(result))
-   try:await asyncio.wait_for(context[1].send_guarded(buy_request(catalog['npc'],catalog['tax_ratio'],obj['slot'],expected['quantity']),lambda:self.shop_purchase_current(context) and self.ready and self.shop_purchase_intent is op),SEND_TIMEOUT)
+   # Waiting on the connection's writer may outlive the chosen merchant or
+   # catalog. A new NPC at the same index must not inherit a paid request.
+   pocket_before,catalog_before=deepcopy((w['inventory']['pocket'],catalog))
+   npc_before={k:npc.get(k) for k in ('kind','id','resource','entry_generation')}
+   location=tuple(cell)
+   owner={k:p.get(k) for k in ('name','type','entity_id','gold','max_hp')}
+   def can_send():
+    valid=(self.shop_purchase_current(context) and self.ready and self.shop_purchase_intent is op
+            and w.get('map')==policy['map'] and w.get('player') is p
+            and strict_equal({k:p.get(k) for k in owner},owner)
+            and type(p.get('hp')) is int and 0<p['hp']<=maximum and p.get('status')!=1
+            and flow.catalog is catalog and strict_equal(catalog,catalog_before)
+            and w['entities'].get(receipt['intent']['npc_key']) is npc
+            and strict_equal({k:npc.get(k) for k in npc_before},npc_before)
+            and isinstance(npc.get('cell'),(list,tuple)) and tuple(npc['cell'])==location
+            and strict_equal(w['inventory']['pocket'],pocket_before)
+            and 0x68 in self.seen and w.get('pets_snapshot_complete') and w.get('skills_snapshot_complete')
+            and self.gold_context is g and self.inventory_intent is None
+            and self.pending is None and not w['combat']['target'] and not w['pickup_pending']
+            and self.motion_proof and not self.motion_attack_tainted
+            and reported_near(self.latest.get(0),location,16,self.flags,self.width,self.height))
+    if valid:self.shop_purchase_write_started=True
+    return valid
+   try:await asyncio.wait_for(context[1].send_guarded(buy_request(catalog['npc'],catalog['tax_ratio'],obj['slot'],expected['quantity']),can_send),SEND_TIMEOUT)
    except (OSError,ProtocolError,TimeoutError,asyncio.CancelledError) as error:
     if self.shop_purchase_current(context) and self.shop_purchase_intent is op:
      self.finish_shop_purchase('unconfirmed');self.recover_shop_purchase(context)

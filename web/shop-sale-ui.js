@@ -18,11 +18,11 @@ const labels={pending:'出售已提交，等待服务器背包与金币完整确
 const emptyFlow=()=>({pending:null,offer:null,uncertain:false});
 const supportedItem=id=>integer(id,5917)&&(id===5917||id>=5904&&id<=5910);
 function validQuote(q){return exact(q,quoteKeys)&&supportedItem(q.item)&&q.quantity===1&&integer(q.base_price,4294967295)&&q.base_price>0&&integer(q.sell_ratio,255)&&integer(q.revenue,4200000000)&&q.revenue>0}
-function validFlow(f){
+function validFlow(f,seller){
  if(!object(f)||typeof f.uncertain!=='boolean'||f.pending&&f.offer)return false;
  for(const [type,r]of [['pending',f.pending],['offer',f.offer]]){
   if(r===null)continue;
-  if(!object(r)||!requestId(r.request_id)||!integer(r.npc,63)||r.resource!==90)return false;
+  if(!object(r)||!requestId(r.request_id)||!integer(r.npc,63)||!seller(r.resource))return false;
   if(type==='pending'){if(r.status!=='pending'||typeof r.closed!=='boolean')return false}
   else if(!integer(r.revision)||r.revision<1||r.mode!==1||!integer(r.sell_type,255)||!integer(r.sell_ratio,255)||!Array.isArray(r.quotes)||r.quotes.length>8||!r.quotes.every(q=>validQuote(q)&&q.sell_ratio===r.sell_ratio)||new Set(r.quotes.map(q=>q.item)).size!==r.quotes.length)return false;
  }
@@ -42,9 +42,15 @@ class ShopSaleUI {
  current(c){return c.serial===this.serial&&c.epoch===this.v.live.epoch&&c.stream===this.v.live.generation&&c.world===this.world&&c.map===this.world?.map&&c.owner===this.world?.player?.entity_id}
  get busy(){return !!(this.openFlight||this.closeFlight||this.intent||this.flow.pending||this.flow.uncertain||this.serviceUnknown||this.flight||this.request||this.unknown||['pending','conflict','unconfirmed'].includes(this.operation?.status))}
  externalBusy(){const w=this.world;return !!((root.growthUI?.busy||root.skillAllocationUI?.busy||(root.selfEvasionUI?.busy||root.petHealUI?.busy||root.fireballUI?.busy||root.monsterStunUI?.busy)||root.skillLearningUI?.busy||root.questActionUI?.busy)||(root.equipmentUI?.busy||root.petEquipmentUI?.busy)||root.petReviveUI?.busy||root.petSynthesisUI?.busy||root.petReviveScrollUI?.busy||root.storageUI?.busy||root.starterRewardUI?.busy||root.petUI?.busy||root.gameplay?.busy||['shop_operation','inventory_operation','pet_operation'].some(k=>['pending','conflict','unconfirmed'].includes(w?.[k]?.status))||w?.skill_operation?.status==='pending'||root.inventoryTransferUI?.locked?.()||root.shopUI?.locked?.()||root.npcUI?.busy||root.npcUI?.flow?.pending||root.npcUI?.flow?.uncertain||this.v.live.pending?.size||w?.combat?.target||Object.keys(w?.pickup_pending||{}).length)}
- supported(n){return this.world?.map==='057'&&n?.kind===5&&n.resource===90&&integer(n.id,63)&&n.key===`5:${n.id}`}
+ seller(resource,prior=false){
+  const cap=this.capabilities?.[resource];
+  // Historical snapshots only named merchant 90 on map 057.
+  if(resource===90&&cap?.sell===undefined)return prior||this.world?.map==='057';
+  return integer(resource,65535)&&cap?.open===true&&cap.sell===true&&(prior||cap.map===this.world?.map);
+ }
+ supported(n){return n?.kind===5&&this.seller(n.resource)&&integer(n.id,63)&&n.key===`5:${n.id}`}
  matches(r){const n=this.world?.entities?.[`5:${r?.npc}`];return !!r&&this.supported(n)&&n.resource===r.resource}
- select(n){this.choice=null;const active=this.active();if(active&&(!n||n.key!==`5:${active.npc}`||n.resource!==active.resource))this.hidden.add(active.request_id);this.selected=this.supported(n)?{key:n.key,resource:n.resource}:null;this.note=this.selected?'已选择普通道具商人，可打开出售服务。':'当前商人暂不支持出售。';this.paint()}
+ select(n){this.choice=null;const active=this.active();if(active&&(!n||n.key!==`5:${active.npc}`||n.resource!==active.resource))this.hidden.add(active.request_id);this.selected=this.supported(n)?{key:n.key,resource:n.resource}:null;this.note=this.selected?'已选择商人，可打开出售服务。':'当前商人暂不支持出售。';this.paint()}
  active(){return this.intent||this.flow.pending||this.flow.offer}
  serviceReady(){const o=this.flow.offer;return !!(o&&o.sell_type===2&&!this.flow.pending&&!this.flow.uncertain&&!this.hidden.has(o.request_id)&&!this.retiredServices.has(o.request_id)&&this.matches(o))}
  gate(){
@@ -68,7 +74,7 @@ class ShopSaleUI {
  }
  cancel(){this.choice=null;this.note=this.request||this.operation?.status==='pending'?'已关闭选择；已发送的出售仍等待服务器结果，不能撤销。':'已取消预览，未发送出售请求。';this.paint()}
  applyFlow(flow,result=null,snapshot=false){
-  if(!validFlow(flow)){this.flow={...emptyFlow(),uncertain:true};this.serviceUnknown=true;this.note='出售服务状态无法确认，请同步当前连接。';return}
+  if(!validFlow(flow,r=>this.seller(r))){this.flow={...emptyFlow(),uncertain:true};this.serviceUnknown=true;this.note='出售服务状态无法确认，请同步当前连接。';return}
   const next=flow.pending||flow.offer,old=this.active();
   if(next&&this.retiredServices.has(next.request_id))return;
   if(this.intent&&next&&next.request_id!==this.intent.request_id)return;
@@ -119,7 +125,7 @@ class ShopSaleUI {
   if(refresh)await this.refreshOnce(token);
  }
  validOperation(op,epoch=this.v.live.epoch){
-  return object(op)&&op.kind==='shop_sell_one'&&requestId(op.request_id)&&integer(op.epoch)&&op.epoch===epoch&&integer(op.item_slot,79)&&supportedItem(op.item)&&op.quantity===1&&op.item_count_before===1&&exact(op.offer,['npc','mode','sell_type','sell_ratio'])&&integer(op.offer.npc,63)&&op.offer.mode===1&&op.offer.sell_type===2&&integer(op.offer.sell_ratio,255)&&op.npc_key===`5:${op.offer.npc}`&&op.npc_resource===90&&requestId(op.service_request_id)&&integer(op.service_revision)&&op.service_revision>0&&integer(op.base_price,4294967295)&&op.base_price>0&&integer(op.revenue,4200000000)&&op.revenue>0&&integer(op.gold_before,4200000000)&&integer(op.expected_gold_after,4200000000)&&op.expected_gold_after>op.gold_before&&typeof op.inventory_observed==='boolean'&&typeof op.gold_received==='boolean'&&typeof op.status==='string'&&Object.hasOwn(labels,op.status)&&(op.status!=='confirmed'||op.inventory_observed&&op.gold_received);
+  return object(op)&&op.kind==='shop_sell_one'&&requestId(op.request_id)&&integer(op.epoch)&&op.epoch===epoch&&integer(op.item_slot,79)&&supportedItem(op.item)&&op.quantity===1&&op.item_count_before===1&&exact(op.offer,['npc','mode','sell_type','sell_ratio'])&&integer(op.offer.npc,63)&&op.offer.mode===1&&op.offer.sell_type===2&&integer(op.offer.sell_ratio,255)&&op.npc_key===`5:${op.offer.npc}`&&this.seller(op.npc_resource,op.prior_session===true)&&requestId(op.service_request_id)&&integer(op.service_revision)&&op.service_revision>0&&integer(op.base_price,4294967295)&&op.base_price>0&&integer(op.revenue,4200000000)&&op.revenue>0&&integer(op.gold_before,4200000000)&&integer(op.expected_gold_after,4200000000)&&op.expected_gold_after>op.gold_before&&typeof op.inventory_observed==='boolean'&&typeof op.gold_received==='boolean'&&typeof op.status==='string'&&Object.hasOwn(labels,op.status)&&(op.status!=='confirmed'||op.inventory_observed&&op.gold_received);
  }
  applyOperation(op){
   if(!this.validOperation(op)||op.prior_session===true||this.superseded.has(op.request_id))return false;
@@ -137,6 +143,7 @@ class ShopSaleUI {
   this.localSaleRequest=null;
   const same=this.boundEpoch===state.epoch;this.serial++;this.boundEpoch=state.epoch;this.boundStream=this.v.live.generation;this.world=state.world;this.boundMap=this.world?.map;this.boundOwner=this.world?.player?.entity_id;this.selected=null;this.choice=null;this.note='';
   if(!same){this.openFlight=null;this.closeFlight=null;this.intent=null;this.serviceUnknown=false;this.hidden.clear();this.retiredServices.clear();this.serviceReceipts.clear();this.flight=null;this.request=null;this.unknown=false;this.operation=null;this.previousOperation=null;this.superseded.clear()}
+  this.capabilities=state.shop_capabilities||{};
   this.applyFlow(state.shop_sale_session||emptyFlow(),null,true);
   const waiting=this.request||(this.operation?.status==='pending'?this.operation:null),history=state.shop_sale_operations;
   if(waiting&&Array.isArray(history)&&history.length<=256&&history.every(r=>this.validOperation(r)&&r.prior_session!==true)&&new Set(history.map(r=>r.request_id)).size===history.length){const match=history.find(r=>r.request_id===waiting.request_id);if(match)this.applyOperation(match)}
@@ -196,7 +203,7 @@ class ShopSaleUI {
   this.$('source').replaceChildren(option('','请选择出售物品…'),...rows);this.$('source').value=c?String(c.item.slot):'';this.$('source').disabled=!!gate||!this.serviceReady()||!rows.some(n=>!n.disabled);
   this.$('preview').textContent=c?`出售物品槽 ${c.item.slot}「${this.name(c.item.item)}」：数量 ${c.quote.quantity}，收入 ${c.quote.revenue} GP。确认后等待服务器结果。`:'选择一件物品后显示服务器提供的收入。';
   this.$('confirm').disabled=!!gate||!c;this.$('cancel').disabled=!c;
-  this.$('status').textContent=[this.operationText(),this.note,gate||(!this.serviceReady()?'请在商店选择当前地图的普通道具商人并打开出售服务。':!rows.some(n=>!n.disabled)?'当前没有可出售的报价物品。':'')].filter(Boolean).join(' ');
+  this.$('status').textContent=[this.operationText(),this.note,gate||(!this.serviceReady()?'请在商店选择支持收购的商人并打开出售服务。':!rows.some(n=>!n.disabled)?'当前没有可出售的报价物品。':'')].filter(Boolean).join(' ');
  }
 }
 root.ShopSaleUI=ShopSaleUI;

@@ -7,6 +7,7 @@ const positive=x=>Number.isSafeInteger(x)&&x>0;
 const id=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(x);
 const keys=(o,ks)=>obj(o)&&Object.keys(o).length===ks.length&&ks.every(k=>Object.hasOwn(o,k));
 const equal=(a,b)=>a===b||(Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>equal(v,b[i])))||(obj(a)&&obj(b)&&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>Object.hasOwn(b,k)&&equal(a[k],b[k])));
+const serviceResources=new Set([16,17,19,21,28]);
 const serviceKeys=['service','npc','mode','tax_ratio_raw','resource','request_id','revision'];
 const quoteKeys=['pocket_slot','source_generation','level','fee','maximum_fee','price_profile'];
 const rowKeys=[...quoteKeys,'status','be_sequence','a4_sequence','gold_before','gold_after','observed_debit'];
@@ -34,7 +35,7 @@ class PetReviveAllUI{
  }
  service(){
   const f=this.flow,s=f?.service,n=this.world?.entities?.[`5:${s?.npc}`],cap=this.capabilities[s?.resource];
-  if(!f||f.pending!==null||f.uncertain!==false||!keys(s,serviceKeys)||s.service!=='pet_revive'||s.mode!==0||!uint(s.npc,63)||![16,17,28].includes(s.resource)||!uint(s.tax_ratio_raw,255)||!id(s.request_id)||!positive(s.revision))return null;
+  if(!f||f.pending!==null||f.uncertain!==false||!keys(s,serviceKeys)||s.service!=='pet_revive'||s.mode!==0||!uint(s.npc,63)||!serviceResources.has(s.resource)||!uint(s.tax_ratio_raw,255)||!id(s.request_id)||!positive(s.revision))return null;
   if(cap?.all_revive!==true||cap.open!==true||cap.map!==this.world.map||n?.kind!==5||n.id!==s.npc||n.key!==`5:${s.npc}`||n.resource!==s.resource||root.petReviveUI?.hidden?.has(s.request_id))return null;
   return s;
  }
@@ -72,7 +73,7 @@ class PetReviveAllUI{
  }
  cancel(){this.choice=null;this.note=this.busy?'已隐藏预览；已发送请求不可取消，仍等待逐只结果。':'已取消预览，未发送请求。';this.paint()}
  validOperation(op,epoch=this.v.live.epoch){
-  if(!obj(op)||!keys(op,Object.hasOwn(op,'prior_session')?[...opKeys,'prior_session']:opKeys)||(Object.hasOwn(op,'prior_session')&&op.prior_session!==true)||op.kind!=='pet_revive_all'||!id(op.request_id)||!uint(op.epoch,Number.MAX_SAFE_INTEGER)||op.epoch!==epoch||!uint(op.npc,63)||![16,17,28].includes(op.resource)||!uint(op.tax_ratio_raw,255)||!id(op.service_request_id)||!positive(op.service_revision)||!Object.hasOwn(labels,op.status)||!uint(op.gold_before)||!uint(op.quoted_total)||!uint(op.maximum_total_fee)||op.maximum_total_fee>op.gold_before||!uint(op.observed_gold)||!uint(op.confirmed_total_fee)||typeof op.partial_observed!=='boolean'||(!Array.isArray(op.targets)||!op.targets.every(obj)))return false;
+  if(!obj(op)||!keys(op,Object.hasOwn(op,'prior_session')?[...opKeys,'prior_session']:opKeys)||(Object.hasOwn(op,'prior_session')&&op.prior_session!==true)||op.kind!=='pet_revive_all'||!id(op.request_id)||!uint(op.epoch,Number.MAX_SAFE_INTEGER)||op.epoch!==epoch||!uint(op.npc,63)||!serviceResources.has(op.resource)||!uint(op.tax_ratio_raw,255)||!id(op.service_request_id)||!positive(op.service_revision)||!Object.hasOwn(labels,op.status)||!uint(op.gold_before)||!uint(op.quoted_total)||!uint(op.maximum_total_fee)||op.maximum_total_fee>op.gold_before||!uint(op.observed_gold)||!uint(op.confirmed_total_fee)||typeof op.partial_observed!=='boolean'||(!Array.isArray(op.targets)||!op.targets.every(obj)))return false;
   const fixed=fixedRows(op.targets);if(!quotes(fixed)||op.quoted_total!==sum(fixed,'fee')||op.maximum_total_fee!==sum(fixed,'maximum_fee'))return false;
   let total=0,seen=0,lastA4=0,lastGold=op.gold_before;
   for(const row of op.targets){

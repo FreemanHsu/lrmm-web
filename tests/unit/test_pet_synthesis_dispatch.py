@@ -41,7 +41,21 @@ class SynthesisDispatchTests(unittest.IsolatedAsyncioTestCase):
         return await self.b.api_post('/api/pets/synthesis/close',
                                     dict(epoch=self.b.epoch, request_id=request_id))
 
+    async def test_060_synthesis_query(self):
+        await self.check_query('060', 19)
+
+    async def test_067_synthesis_query(self):
+        await self.check_query('067', 21)
+
     async def test_actual_open_query_zero_no_assets_and_idempotence(self):
+        await self.check_query('057', 28)
+
+    async def check_query(self, map_id, resource):
+        self.b.world['entities']['5:7']['resource'] = self.intent['expected_resource'] = resource
+        if map_id != '057':
+            with self.assertRaises(ValueError):
+                await self.b.api_post('/api/pets/synthesis/open', self.intent)
+        self.b.world['map'] = map_id
         b = self.b
         before = deepcopy((b.world['player'], b.world['inventory'], b.world['pets']))
         await self.open()
@@ -64,8 +78,8 @@ class SynthesisDispatchTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((b.world['player'], b.world['inventory'], b.world['pets']), before)
         self.assertEqual(sent[-2:], [bytes.fromhex('9b0701'), bytes.fromhex('c10700015050')])
         self.assertFalse(any(p[0] == 0xa0 for p in sent))
-        self.assertFalse(b.state()['pet_synthesis_capabilities']['28']['read_only'])
-        self.assertTrue(b.state()['pet_synthesis_capabilities']['28']['execute'])
+        self.assertFalse(b.state()['pet_synthesis_capabilities'][str(resource)]['read_only'])
+        self.assertTrue(b.state()['pet_synthesis_capabilities'][str(resource)]['execute'])
         self.assertEqual(b.events[-1]['type'], 'pet_synthesis_service')
 
     async def test_close_pending_consumes_late_reply_without_reopening(self):

@@ -3,7 +3,7 @@ import asyncio,copy,base64,contextlib,json,time,struct
 from pathlib import Path
 from bridge import Bridge,HTTP_PORT,ROOT,now
 from settings import WEB,RUNTIME
-from client import GameClient,ProtocolError,LoginRejected
+from client import GameClient,ProtocolError,LoginRejected,AccountRejected
 from entry import map_entry,pet_entry,entity_entry,npc_dialog,entity_motion
 from protocol import movement,decode_update
 from gameplay import inventory_entry,inventory_delta,ground_entry,attack_request,attack_event
@@ -163,10 +163,11 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
  def _storage_policy(self,resource,mapid):
   # T461 observed deployment + T459 original native type3 menu. Runtime still
   # requires the actual current kind5 object and the server's acceptance.
-  return (mapid,resource) in (('057',84),('111',89))
+  return type(resource) is int and self._storage_locations.get(resource)==mapid and mapid is not None
+ _storage_locations={84:'057',86:'060',88:'067',89:'111'}
  def storage_capabilities_view(self):
   return {str(resource):{'map':mapid,'open':True,'gold':True,'max_gold':4200000000,'pet_transfer':True,'pet_ids':[208,278,327,341],'item_ids':[5904,8115],'stack_limits':{'8115':999}}
-    for resource,mapid in ((84,'057'),(89,'111'))}
+    for resource,mapid in self._storage_locations.items()}
  def _storage_item_policy(self,item):
   # T378/T494 actual configuration; original IsStored tests restrict bit0x08.
   return type(item)is int and item in (5904,8115)
@@ -503,6 +504,10 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    client.on_login_status=login_status
    try:
     await client.connect()
+   except AccountRejected:
+    self.desired=False
+    self.set_phase('failed',reason='account_rejected')
+    break
    except asyncio.CancelledError:raise
    except (OSError,EOFError,asyncio.IncompleteReadError,TimeoutError,ValueError,ProtocolError) as error:
     was_online=self.loaded;failures=1 if was_online else failures+1;self.retry+=1
@@ -716,8 +721,8 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     self.finish_inventory('unconfirmed');self.reconcile_inventory()
   elif op in (0x6a,0x6b,0x6c) and self.world:
    e=parsed_entity if op in (0x6a,0x6b) else entity_entry(b);e['received_ms']=t;previous=self.world['entities'].get(e['key'])
-   if e['kind']==5 and previous:self.invalidate_quest_handoff_npc(e['key']);self.invalidate_npc300_guidance_npc(e['key']);self.invalidate_pet_revive_npc(e['key']);self.invalidate_pet_synthesis_npc(e['key']);self.invalidate_storage_npc(e['key'])
-   if e['kind']==5 and previous and previous['resource']!=e['resource']:self.invalidate_npc(e['key']);self.invalidate_shop_npc(e['key'])
+   if e['kind']==5 and previous:self.invalidate_shop_npc(e['key']);self.invalidate_quest_handoff_npc(e['key']);self.invalidate_npc300_guidance_npc(e['key']);self.invalidate_pet_revive_npc(e['key']);self.invalidate_pet_synthesis_npc(e['key']);self.invalidate_storage_npc(e['key'])
+   if e['kind']==5 and previous and previous['resource']!=e['resource']:self.invalidate_npc(e['key'])
    if op==0x6a:self.observe_map_collision(b,e)
    self.world['entity_generation']=self.world.get('entity_generation',0)+1
    e['entry_generation']=self.world['entity_generation']
@@ -728,7 +733,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    self.emit('entity',entity=dict(e))
   elif op==0x78 and self.world:
    motion=entity_motion(b);e=self.world['entities'].get(motion['key'])
-   if e and e['kind']==5:self.invalidate_pet_revive_npc(e['key']);self.invalidate_pet_synthesis_npc(e['key'])
+   if e and e['kind']==5:self.invalidate_shop_npc(e['key']);self.invalidate_pet_revive_npc(e['key']);self.invalidate_pet_synthesis_npc(e['key'])
    if e and e['kind']==4:e['motion_revision']=e['motion_revision']+1 if type(e.get('motion_revision')) is int and 0<=e['motion_revision']<=9007199254740991 else None
    if e:e.update(motion,received_ms=t);self.remember_npc_block(e);self.emit('entity',entity=dict(e))
   elif op==0x6e and self.world:
@@ -741,7 +746,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     if b[3]==1:self.world['player']['hp']=0
     self.observe_hero_death(b)
    if e:
-    if e['kind']==5:self.invalidate_pet_revive_npc(e['key']);self.invalidate_pet_synthesis_npc(e['key'])
+    if e['kind']==5:self.invalidate_shop_npc(e['key']);self.invalidate_pet_revive_npc(e['key']);self.invalidate_pet_synthesis_npc(e['key'])
     if e['kind']==4:e['motion_revision']=e['motion_revision']+1 if type(e.get('motion_revision')) is int and 0<=e['motion_revision']<=9007199254740991 else None
     e.update(status=b[3],cell=list(b[4:6]),target=list(b[4:6]),received_ms=t)
     self.remember_npc_block(e)

@@ -111,7 +111,8 @@ class ShopUI {
   if(service&&Object.hasOwn(service,'purchase_profiles')){
    const profiles=service.purchase_profiles,p=profiles&&Object.hasOwn(profiles,item?.resource)?profiles[item.resource]:null;
    if(!p||p.item!==item?.resource||!this.integer(p.item)||p.item===0||typeof p.profile_id!=='string'||!p.profile_id||p.generation!=='ordinary-zero-v1'||!this.integer(p.max_count,65535)||p.max_count===0)return null;
-   return {profile_id:p.profile_id,item:p.item,max_count:p.max_count,generation:p.generation,legacy:false};
+   if(p.wear_level!==undefined&&!this.integer(p.wear_level,65535))return null;
+   return {profile_id:p.profile_id,item:p.item,max_count:p.max_count,generation:p.generation,wear_level:p.wear_level,legacy:false};
   }
   // Compatibility for old snapshots only; new providers never fall back to this legacy contract.
   const cap=service?.buy_one;
@@ -191,7 +192,8 @@ class ShopUI {
   $('shop-purchase-status').textContent=this.purchaseNote||(op?(own?'':op.prior_session?'上次购买记录：':'恢复的购买记录：')+messages[op.status]+detail+(own?'':'此记录不代表本页新的购买成功；不会自动重发。'):'');
   $('shop-confirmation').hidden=!choice||this.purchaseLocked();
   const reason=choice?this.quantityReason(choice):'',total=choice&&this.integer(choice.quantity,65535)&&choice.quantity>0?choice.quantity*choice.unit:null;
-  $('shop-confirmation-detail').textContent=choice?`${this.itemName(choice.item)} · 数量${Number.isInteger(choice.quantity)?choice.quantity:'待填写'} · 单价${choice.unit} GP · 费用${total===null?'待填写':total} GP · 买入不使用。`:'';
+  const wear=choice?.profile.wear_level?` 穿戴需要 Lv${choice.profile.wear_level}，网页暂不支持穿戴此装备。`:'';
+  $('shop-confirmation-detail').textContent=choice?`${this.itemName(choice.item)} · 数量${Number.isInteger(choice.quantity)?choice.quantity:'待填写'} · 单价${choice.unit} GP · 费用${total===null?'待填写':total} GP · 买入不使用。${wear}`:'';
   const quantity=$('shop-buy-quantity');quantity.value=choice?.quantityText||'';quantity.min='1';quantity.max=String(choice?this.affordableMax(choice):0);quantity.disabled=!choice||this.locked()||choice.profile.max_count===1;
   $('shop-quantity-status').textContent=choice?`按余额与商品上限最多可选${this.affordableMax(choice)}件；商品单次数量上限${choice.profile.max_count}。${reason}`:'';
   $('shop-buy-confirm').disabled=!choice||this.locked()||!!reason;
@@ -199,7 +201,7 @@ class ShopUI {
  }
  paint(){
   const $=this.$,ready=!!this.world&&this.v.live.ready;
-  const npcs=Object.values(this.world?.entities||{}).filter(n=>n.kind===5).sort((a,b)=>a.id-b.id);
+  const npcs=Object.values(this.world?.entities||{}).filter(n=>this.supported(n)).sort((a,b)=>a.id-b.id);
   const signature=JSON.stringify(npcs.map(n=>[n.key,n.resource,n.cell,this.capabilities[n.resource]?.name]));
   if(signature!==this.listSignature){
    this.listSignature=signature;const option=(text,value)=>{const o=document.createElement('option');o.textContent=text;o.value=value;return o};
@@ -208,6 +210,9 @@ class ShopUI {
   const selected=this.world?.entities[this.selected?.key];
   if(this.selected&&(!selected||selected.kind!==5||selected.resource!==this.selected.resource)){this.selected=null;this.status('NPC已离开或身份变化，请重新选择。')}
   const active=this.active();
+  if(active&&this.selected&&(active.npc!==selected?.id||active.resource!==selected?.resource)){
+   this.choice=null;this.hidden.add(active.request_id);
+  }
   if(active&&!this.matches(active)&&!this.invalid.has(active.request_id)){
    this.invalid.add(active.request_id);this.stateVersion++;this.status('NPC已离开或身份变化，目录已失效；等待服务器状态。');
   }
@@ -232,6 +237,7 @@ class ShopUI {
    if(this.buyCapability(d,item)){
     const button=document.createElement('button'),label=document.createElement('span');
     const choice=this.bindChoice(d,item);
+    if(choice.profile.wear_level)row.textContent+=' · 穿戴 Lv'+choice.profile.wear_level;
     label.textContent=row.textContent;button.type='button';button.textContent='选择购买';button.disabled=this.locked()||!!this.quantityReason(choice);
     button.onclick=()=>this.chooseBuy(choice);row.replaceChildren(label,button);
     if(this.quantityReason(choice)){const reason=document.createElement('span');reason.textContent=this.quantityReason(choice);row.replaceChildren(label,button,reason)}

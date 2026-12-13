@@ -65,7 +65,18 @@ class StorageIntegrationTests(unittest.IsolatedAsyncioTestCase):
   await self.open();await self.b.on_packet(LIST,100)
   f=self.b.storage_session_view()
   return dict(epoch=1,request_id='deposit',session_id=f['session_id'],generation=f['generation'],revision=f['state']['revision'],direction='deposit',source_slot=3,quantity=1,expected_source=copy.deepcopy(row))
+ async def test_060_warehouse(self):
+  await self.check_deposit('060',86)
+ async def test_067_warehouse(self):
+  await self.check_deposit('067',88)
  async def test_actual_pocket_and_store_order_confirms_then_cached_id_never_resends(self):
+  await self.check_deposit('057',84)
+ async def check_deposit(self,map_id,resource):
+  self.b.world['entities']['5:7']['resource']=self.obj['expected_resource']=resource
+  if map_id!='057':
+   with self.assertRaises(ValueError):await self.open()
+   self.assertEqual(self.sent,[])
+  self.b.world['map']=map_id
   obj=await self.prepare_transfer();await self.b.api_post('/api/storage/item',obj)
   self.assertEqual(self.sent[-1],bytes.fromhex('f7070401030100'))
   await self.b.on_packet(bytes.fromhex('f8050100')+struct.pack('<HHBBIBB',5904,1,0,0,0,0,0),101)

@@ -32,6 +32,18 @@ function setup(s=state(),siblings=false){
  return {ui,w,live,node,calls,choose,event,session,context,get refreshes(){return refreshes}};
 }
 const tests=[];const test=(name,fn)=>tests.push([name,fn]);
+test('town sale depends on actual merchant offer, current map and explicit seller permission',async()=>{
+ for(const [map,resource] of [['060',59],['067',14]]){
+  const s=state({...offer(),resource});s.world.map=map;s.world.entities['5:3'].resource=resource;
+  s.shop_capabilities={[resource]:{open:true,sell:true,map}};
+  const x=setup(s);x.choose();const p=x.ui.confirm(),r=x.calls[0];assert.equal(r.body.expected_resource,resource);
+  x.event(receipt(r.body,'confirmed'));r.resolve({status:'pending'});await p;assert.equal(x.ui.busy,false);
+  for(const bad of [{sell:false},{map:'057'}]){
+   const stale=copy(s);Object.assign(stale.shop_capabilities[resource],bad);
+   const y=setup(stale);y.choose();await y.ui.confirm();assert.equal(y.calls.length,0);
+  }
+ }
+});
 test('normal source, exact quote preview, cancel zero POST and one confirmed request without local asset writes',async()=>{
  const x=setup();x.choose();assert.equal(x.node('confirm').disabled,false);assert.match(x.node('preview').textContent,/数量 1，收入 275 GP/);assert.match(x.node('preview').textContent,/<img onerror=bad>/);
  x.node('cancel').onclick();assert.equal(x.calls.length,0);assert.equal(x.ui.choice,null);assert.match(x.node('status').textContent,/未发送出售请求/);

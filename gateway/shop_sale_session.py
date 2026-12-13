@@ -15,6 +15,8 @@ from pet_summon_session import SAFE_INTEGER, strict_equal
 from pet_revive_scroll import _inventory
 from shop_purchase_session import ShopPurchaseSession
 from shop_sale import SaleIntent, sale_offer, sale_offer_request
+from shop_session import POLICY
+from shop_towns import SELLERS
 
 SEND_TIMEOUT = REPLY_TIMEOUT = 3
 REQUIRED = frozenset((0x66, 0x68, 0x4a, 0x46, 0x44, 0xce))
@@ -236,10 +238,12 @@ class ShopSaleSession(ShopPurchaseSession):
     def _sale_entity(self, key, captured=None):
         npc = int(key[2:])
         entity = self.world['entities'].get(key)
-        if (self.world['map'] != '057' or not entity
+        if (not entity
                 or type(entity.get('kind')) is not int or entity['kind'] != 5
                 or type(entity.get('id')) is not int or entity['id'] != npc
-                or type(entity.get('resource')) is not int or entity['resource'] != 90
+                or type(entity.get('resource')) is not int or entity['resource'] not in SELLERS
+                or self.world['map'] != POLICY[entity['resource']]['map']
+                or captured is not None and entity['resource'] != captured.get('resource')
                 or captured is not None and entity is not captured['entity']):
             raise ValueError('当前商人已离开或服务身份已变化')
         cell = entity.get('cell')
@@ -269,8 +273,8 @@ class ShopSaleSession(ShopPurchaseSession):
                 type(obj['npc_key']) is not str
                 or re.fullmatch(r'5:(0|[1-9][0-9]?)', obj['npc_key']) is None
                 or int(obj['npc_key'][2:]) > 63
-                or type(obj['expected_resource']) is not int or obj['expected_resource'] != 90):
-            raise ValueError('当前仅支持已核验的普通道具商人')
+                or type(obj['expected_resource']) is not int or obj['expected_resource'] not in SELLERS):
+            raise ValueError('请选择当前城镇已核验的收购商人')
 
     def _sale_cached(self, table, obj):
         cached = table.get(obj['request_id'])
@@ -294,6 +298,8 @@ class ShopSaleSession(ShopPurchaseSession):
             self._sale_ready()
             self._sale_other_idle()
             entity = self._sale_entity(obj['npc_key'])
+            if entity['resource'] != obj['expected_resource']:
+                raise ValueError('当前商人身份已变化')
             npc = int(obj['npc_key'][2:])
             # A finished buy catalog is local UI state, not a pending service.
             if self.shop_session.catalog is not None:
@@ -302,10 +308,10 @@ class ShopSaleSession(ShopPurchaseSession):
             if self.pet_revive_flow.service is not None:
                 self.pet_revive_flow.close()
                 self._publish_pet_revive()
-            result = dict(request_id=obj['request_id'], npc=npc, resource=90, status='pending', closed=False)
+            result = dict(request_id=obj['request_id'], npc=npc, resource=entity['resource'], status='pending', closed=False)
             receipt = dict(intent=deepcopy(obj), result=deepcopy(result))
             opened = dict(receipt=receipt, context=self._sale_context, key=obj['npc_key'],
-                          entity=entity, cell=tuple(entity['cell']), write_started=False,
+                          entity=entity, resource=entity['resource'], cell=tuple(entity['cell']), write_started=False,
                           owner_context=self.owner_pet_context, rx_floor=None)
             self._sale_open_requests[obj['request_id']] = receipt
             self._sale_open = opened
@@ -371,7 +377,7 @@ class ShopSaleSession(ShopPurchaseSession):
         result.update(status='closed' if pending['closed'] else 'received', closed=pending['closed'])
         self.shop_sale_session['pending'] = None
         self.shop_sale_session['offer'] = (None if pending['closed'] else dict(
-            parsed, request_id=result['request_id'], resource=90, revision=self._sale_revision,
+            parsed, request_id=result['request_id'], resource=opened['resource'], revision=self._sale_revision,
             quotes=self._sale_quotes(parsed)))
         self._publish_sale_service(result)
         return deepcopy(result)
@@ -406,6 +412,7 @@ class ShopSaleSession(ShopPurchaseSession):
         self._sale_other_idle()
         opened, offer = self._sale_open, self.shop_sale_session['offer']
         if (opened is None or offer is None or self.shop_sale_session['uncertain']
+                or offer['resource'] != obj['expected_resource'] or opened['resource'] != obj['expected_resource']
                 or offer['sell_type'] != 2 or offer['request_id'] != obj['service_request_id']
                 or offer['revision'] != obj['revision'] or obj['npc_key'] != opened['key']
                 or self.owner_pet_context is not opened['owner_context']):
@@ -457,7 +464,7 @@ class ShopSaleSession(ShopPurchaseSession):
                     base_price=frozen['profile']['base_price'], sequence=self.skill_rx_seq)
 
             pure = prepare()
-            metadata = dict(npc_key=obj['npc_key'], npc_resource=90,
+            metadata = dict(npc_key=obj['npc_key'], npc_resource=obj['expected_resource'],
                             service_request_id=obj['service_request_id'], service_revision=obj['revision'])
             receipt = dict(intent=deepcopy(obj), result={**pure.public(), **metadata})
             operation = dict(frozen, pure=pure, receipt=receipt, metadata=metadata,

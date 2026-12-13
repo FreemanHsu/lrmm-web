@@ -129,12 +129,14 @@ class ReviveTransportTests(unittest.IsolatedAsyncioTestCase):
             await h.timers.pop(0)
 
     async def test_only_verified_resources_and_original_names_readonly(self):
-        self.assertEqual(set(POLICY), {16, 17, 28})
+        self.assertEqual(set(POLICY), {16, 17, 19, 21, 28})
         caps = pet_revive_capabilities()
         self.assertEqual([caps[str(i)]['name'] for i in (16, 17, 28)],
                          ['合成助手', '合成助手', '恢复宠物'])
         for resource in POLICY:
             h = self.make()
+            h.world['map'] = {19: '060', 21: '067'}.get(resource, '057')
+            self.assertEqual(caps[str(resource)]['map'], h.world['map'])
             h.world['entities']['5:7']['resource'] = resource
             before = deepcopy(h.world)
             async def receive():

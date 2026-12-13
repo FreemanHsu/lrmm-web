@@ -50,7 +50,7 @@ class SaleMovementBounds(unittest.TestCase):
         for change in changes:
             b = adapter(); change(b)
             with self.assertRaises(ValueError): ShopSaleSession._sale_entity(b, '5:16')
-        b = adapter(); entity = b.world['entities']['5:16']; captured = dict(entity=entity, cell=tuple(entity['cell']))
+        b = adapter(); entity = b.world['entities']['5:16']; captured = dict(entity=entity, resource=90, cell=tuple(entity['cell']))
         entity['cell'] = [101, 104]
         with self.assertRaises(ValueError): ShopSaleSession._sale_entity(b, '5:16', captured)
         entity['cell'] = [100, 104]; b.world['entities']['5:16'] = deepcopy(entity)

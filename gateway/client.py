@@ -21,6 +21,7 @@ HEARTBEAT_SEND_TIMEOUT_SECONDS=3
 now=lambda:time.monotonic_ns()/1e6
 class ProtocolError(Exception): pass
 class LoginRejected(ProtocolError): pass
+class AccountRejected(LoginRejected): pass
 
 
 class Connection:
@@ -103,6 +104,7 @@ class GameClient:
         if b!=b'\x0b':raise LoginRejected('Version handshake rejected')
         await login.send(b'\x15'+user.ljust(21,b'\0')+password.ljust(33,b'\0'))
         b,_=await login.recv()
+        if b==b'\x18':raise AccountRejected('Account login rejected')
         if not b or b[0]!=0x16:raise LoginRejected('Account login rejected')
         available=[s for s in servers(b)if s['enabled']]
         if not available:raise ProtocolError('No available game server')
