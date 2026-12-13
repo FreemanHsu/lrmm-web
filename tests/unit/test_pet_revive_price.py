@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 from pathlib import Path
 import sys
 import unittest
@@ -8,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'tools'))
 
-from gateway.pet_revive_price import PRICE_PROFILE, quote
+from gateway.pet_revive_price import PRICE_PROFILE, TAX100_PROFILE, quote
 from research_revive_tax_modes import possible_fees
 
 
@@ -41,10 +42,42 @@ class PetRevivePriceTests(unittest.TestCase):
             self.assertEqual(tuple(quote(level, tax)['fee'] for tax in (1, 99, 101, 255)),
                              fees)
 
+    def test_consensus_levels_only_on_identity_tax(self):
+        observed = []
+        for level in range(7, 51):
+            if level in (16, 35, 38, 9, 25, 36, 49):
+                continue
+            answer = quote(level, 100)
+            self.assertEqual(answer['price_profile'], TAX100_PROFILE)
+            self.assertEqual(possible_fees(answer['fee'], 100), (answer['fee'],))
+            observed.append((level, answer['fee']))
+            for tax in range(256):
+                if tax != 100:
+                    self.assertIsNone(quote(level, tax))
+        self.assertEqual(len(observed), 37)
+        # Compact review pin of the verified 37 tax-100 rows, independent of
+        # whether a checkout has an assembler and QEMU for a new offline run.
+        self.assertEqual(hashlib.sha256(json.dumps(observed).encode()).hexdigest(),
+                         '015579bb53c1baa48568899524cc2f9814f4ac50a32c04c3963771ec3201a844')
+
     def test_other_wire_levels_are_unsupported_without_extrapolation(self):
-        for level in (0, 1, 9, 15, 17, 34, 36, 37, 39, 219, 7132, 65535):
-            for tax in (0, 100, 255):
+        for level in (0, 1, 6, 9, 25, 36, 49, 51, 219, 7132, 65535):
+            for tax in range(256):
                 self.assertIsNone(quote(level, tax))
+
+    @unittest.skipUnless(os.environ.get('LRMM_REPLAY_REVIVE_MATH') == '1',
+                         'set LRMM_REPLAY_REVIVE_MATH=1 for isolated i386 replay')
+    def test_t338_exact_full_replay_and_each_control_word(self):
+        import replay_revive_prices as replay
+        report, math = replay.original()
+        result = replay.verify(report, replay.replay(math))
+        self.assertEqual(result['records'], 786432)
+        self.assertEqual(set(result['gaps']), {9, 25, 36, 49})
+        self.assertEqual(result['gaps'][36], [7775, 7775, 7776, 7775, 7776, 7775,
+                                              7776, 7775, 7776, 7775, 7776, 7775])
+        for level in range(7, 51):
+            q = quote(level, 100)
+            self.assertEqual(q and q['fee'], result['bases'].get(level))
 
     def test_invalid_types_and_wire_domains_raise(self):
         class IntSubclass(int):

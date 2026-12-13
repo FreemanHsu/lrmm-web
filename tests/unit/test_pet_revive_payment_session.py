@@ -106,8 +106,45 @@ class PetRevivePaymentTests(unittest.IsolatedAsyncioTestCase):
             await self.revive(obj)
         self.assertEqual(self.sent, [])
         self.assertEqual(self.frames, [])
-        self.assertIsNone(self.b._pet_revive_quote(17, 100))
+        self.assertEqual(self.b._pet_revive_quote(17, 100)['fee'], 1191)
+        self.assertIsNone(self.b._pet_revive_quote(17, 101))
+        self.assertIsNone(self.b._pet_revive_quote(36, 100))
         self.assertEqual(self.b._pet_revive_quote(16, 125)['fee'], 1280)
+
+    async def test_tax100_extension_requires_exact_current_debit_and_pet(self):
+        self.b.__class__ = StandaloneBridge
+        body = bytearray(historical_records()[0])
+        struct.pack_into('<H', body, 36, 17)
+        await self.b.on_packet(bytes(body), 104)
+        state = self.b.state()['pet_revive_service']
+        self.assertEqual(state['quotes'][0]['fee'], 1191)
+        self.assertIsNone(state['bulk_quote'])  # maximum across 256 taxes is not proved
+        self.obj.update(expected_source=copy.deepcopy(self.b.world['pets']['1:0']))
+        with self.assertRaises(ValueError):
+            await self.revive()
+        self.assertEqual(self.sent, [])
+        self.obj.update(expected_fee=1191)
+        self.assertEqual((await self.revive())['status'], 'pending')
+        await self.b.on_packet(be(3809), 105)
+        self.assertEqual(self.status(), 'pending')
+        await self.b.on_packet(b'\xa4\0', 106)
+        self.assertEqual((await self.revive())['status'], 'confirmed')
+        self.assertEqual(self.sent, [b'\x9f\x07\x64\0'])
+
+    async def test_disagreeing_level36_accepts_neither_integer(self):
+        self.b.__class__ = StandaloneBridge
+        body = bytearray(historical_records()[0])
+        struct.pack_into('<H', body, 36, 36)
+        await self.b.on_packet(bytes(body), 104)
+        await self.b.on_packet(be(10000), 105)
+        state = self.b.state()['pet_revive_service']
+        self.assertNotIn(0, [q['pocket_slot'] for q in state['quotes']])
+        self.assertIsNone(state['bulk_quote'])
+        for fee in (7775, 7776):
+            with self.assertRaises(ValueError):
+                await self.revive(dict(self.obj, expected_gold=10000, expected_fee=fee,
+                                       expected_source=copy.deepcopy(self.b.world['pets']['1:0'])))
+        self.assertEqual(self.sent, [])
 
     async def test_quote_recomputes_gold_pets_and_deduplicates_sse(self):
         await self.b.on_packet(be(100), 104)
