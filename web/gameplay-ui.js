@@ -252,6 +252,8 @@ class GameplayUI {
   }
  }
  syncAttack(world){
+  this.combatEntries=new Map(Object.values(world?.entities||{}).filter(m=>m.kind===4).map(m=>[m.key,m.entry_generation]));
+  this.lastCombatEvent=0;
   const flight=this.attackFlight;
   // Even a settled fetch can precede a delayed gateway write. Only a different
   // authoritative epoch retires an unknown request; same-epoch reads cannot.
@@ -278,6 +280,10 @@ class GameplayUI {
    return;
   }
   const w=this.world;if(!w)return;
+  if(['attack_requested','attack_stopped','combat'].includes(e.type)&&Number.isSafeInteger(e.id)){
+   if(e.id<=this.lastCombatEvent)return;
+   this.lastCombatEvent=e.id;
+  }
   if(e.type==='consumable_delay_state'){
    if(e.epoch!==this.v.live.epoch)return;
    if(this.receiveConsumableDelay(e.state))w.consumable_delay_state=structuredClone(this.consumableDelay.state);
@@ -341,17 +347,36 @@ class GameplayUI {
    if(this.dropHint&&!this.dropHint.bound&&this.dropHint.id===d.id)this.dropHint=null;
   }
   if(this.dropHint&&['drop_removed','pickup'].includes(e.type)&&e.drop_id===this.dropHint.id)this.dropHint.expired=true;
-  if(['drop_removed','pickup'].includes(e.type)){const core=w.drops[e.drop_id]?.kind===1||(w.inventory_operation?.kind==='pickup_core'&&w.inventory_operation.drop?.id===e.drop_id);delete w.drops[e.drop_id];delete w.pickup_pending[e.drop_id];if(String(e.drop_id)===this.selectedDrop){this.selectedDrop=null;this.selectedDropSnapshot=null}if(e.type==='pickup'&&!(w.inventory_operation?.drop?.id===e.drop_id&&['pickup_core','pickup_item'].includes(w.inventory_operation?.kind)&&w.inventory_operation.status==='confirmed'))this.note(core?'已收到地面核心拾取广播；是否取得须等待完整的个人确认。':'已收到地面物品拾取广播；是否取得须等待完整的个人确认。')}
+  if(['drop_removed','pickup'].includes(e.type)){
+   const drop=w.drops[e.drop_id],op=w.inventory_operation;
+   const matching=op?.drop?.id===e.drop_id&&['pickup_core','pickup_item'].includes(op.kind)&&
+    (!drop||op.drop.generation===drop.generation);
+   const core=drop?.kind===1||matching&&op.kind==='pickup_core';
+   delete w.drops[e.drop_id];delete w.pickup_pending[e.drop_id];
+   if(String(e.drop_id)===this.selectedDrop){this.selectedDrop=null;this.selectedDropSnapshot=null}
+   if(e.type==='pickup'&&!(matching&&op.status==='confirmed')){
+    const other=/^3:[0-9]+$/.test(e.actor)&&e.actor!=='3:'+w.player.entity_id;
+    if(other&&(!matching||op.status==='rejected')){
+     this.note(`其他玩家拾取了${core?'核心':'物品'}。${matching?'你的拾取已被拒绝。':''}`);
+    }else this.note(core?'已收到地面核心拾取广播；是否取得须等待完整的个人确认。':'已收到地面物品拾取广播；是否取得须等待完整的个人确认。');
+   }
+  }
   if(e.type==='pickup_requested')w.pickup_pending[e.drop_id]=true;
   if(e.type==='pickup_unconfirmed'){delete w.pickup_pending[e.drop_id];this.note(e.message)}
   if(e.type==='attack_requested'){
    const m=w.entities[e.target];
-   this.activeIdentity=m?{key:e.target,resource:m.resource,entry:m.entry_generation}:null;
+   if(!m||m.kind!==4||m.status===1||m.hp===0||
+      e.target_entry_generation!==undefined&&m.entry_generation!==e.target_entry_generation)return;
+   this.activeIdentity={key:e.target,resource:m.resource,entry:m.entry_generation};
    w.combat.target=e.target;this.fighting.add(e.actor);
    if(e.actor===3)this.ownerHitDue=performance.now()+8000;
   }
   if(e.type==='entity'){
    const m=e.entity,replaced=id=>id&&id.key===m.key&&(id.resource!==m.resource||id.entry!==m.entry_generation);
+   if(m.kind===4){
+    if(this.combatEntries?.get(m.key)!==m.entry_generation)this.clearMonsterHits(m.key);
+    this.combatEntries?.set(m.key,m.entry_generation);
+   }
    if(replaced(this.incoming)||m.key===this.incoming?.key&&(m.status===1||m.hp===0))this.incoming=null;
    if(replaced(this.selectedIdentity)){this.generation++;this.chooseMonster(null);this.note('原目标已离开，请重新选择。')}
    if(w.combat.target===m.key&&replaced(this.activeIdentity)){
@@ -361,13 +386,15 @@ class GameplayUI {
    }
   }
   if(e.type==='attack_stopped'){
+   for(const actor of this.fighting)if(e.actor===undefined||e.actor===actor)this.attacks.delete(actor+':'+w.player.entity_id);
    if(Number.isInteger(e.actor)&&e.actor>=0&&e.actor<=3){this.fighting.delete(e.actor);this.observedActors?.delete(e.actor)}
    else if(e.actor===undefined){this.stopSerial++;w.combat.target=null;this.targetReplaced=false;this.activeIdentity=null;this.fighting.clear();this.observedActors?.clear()}
   }
   if(e.type==='entity_removed'&&e.key===this.lastCounterattack||e.type==='entity'&&e.entity.key===this.lastCounterattack&&e.entity.status===1)this.lastCounterattack=null;
   if(e.type==='entity_removed'){
+   if(e.key.startsWith('4:')){this.clearMonsterHits(e.key);this.combatEntries?.delete(e.key)}
    if(e.key===this.incoming?.key)this.incoming=null;
-   if(e.key===this.selected){this.generation++;this.selected=null}
+   if(e.key===this.selected){this.generation++;this.chooseMonster(null)}
    if(e.key===w.combat.target){this.targetReplaced=false;this.activeIdentity=null;w.combat.target=null;this.fighting.clear();this.observedActors?.clear();this.note('目标已离开视野，仍可能收到战斗结果。请核对队伍后重新选择。')}
   }
   if(e.type==='entity'&&e.entity.key===w.combat.target&&e.entity.status===1){this.targetReplaced=false;this.activeIdentity=null;w.combat.target=null;this.fighting.clear();this.observedActors?.clear();this.note(`${this.name(e.entity.resource)}已死亡，攻击结束。`)}
@@ -377,6 +404,18 @@ class GameplayUI {
   if(e.type==='vitals'){const a=e.actor_kind===3?w.player:e.actor_kind<3?w.pets[`0:${e.actor_kind}`]:w.entities[`4:${e.entity_id}`];if(a){if(Array.isArray(a.stats)&&Number.isInteger(e.index)&&e.index>=0&&e.index<14)a.stats[e.index]=e.value;if(e.index===10)a.hp=e.value;if(e.index===12)a.max_hp=e.value}}
   if(e.type==='combat'){
    const [actor,id]=e.source.split(':').map(Number);
+   const unresolved=role=>e[role+'_unresolved']===true||
+    e[role+'_entry_generation']!==undefined&&w.entities[e[role]]?.entry_generation!==e[role+'_entry_generation'];
+   const sourceUnknown=unresolved('source'),targetUnknown=unresolved('target');
+   const line=`${this.combatLabel(e.source,sourceUnknown)} → ${this.combatLabel(e.target,targetUnknown)}：${e.damage?'-'+e.damage:'未造成伤害'}`;
+   const afterDeath=e.received_after_death===true&&!sourceUnknown&&!targetUnknown;
+   this.log.push(afterDeath?line+'（死亡后收到）':line);this.log=this.log.slice(-8);
+   // A result can follow a stop, a switch, or the retirement of an instance.
+   // Keep the receipt visible without animating a fresh command or selection.
+   const mine=id===w.player.entity_id&&actor<=3;
+   if(sourceUnknown||targetUnknown||afterDeath||mine&&(!this.fighting.has(actor)||this.targetReplaced||e.target!==w.combat.target)){
+    this.paint();return;
+   }
    if(e.target==='3:'+w.player.entity_id&&actor===4){
     const m=w.entities[e.source];
     this.incoming=m?{key:e.source,resource:m.resource,entry:m.entry_generation,until:performance.now()+8000}:null;
@@ -385,10 +424,24 @@ class GameplayUI {
    if(id===w.player.entity_id&&this.fighting.has(actor)&&e.target===w.combat.target)this.observedActors?.add(actor);
    if(actor===3&&id===w.player.entity_id&&this.fighting.has(3)&&e.target===w.combat.target&&e.damage>0)this.ownerHitDue=performance.now()+8000;
    const now=performance.now();this.attacks.set(e.source,now);this.hits.push({...e,time:now});this.hits=this.hits.slice(-30);
-   const line=`${this.actorName(e.source)} → ${this.actorName(e.target)}：${e.damage?'-'+e.damage:'未造成伤害'}`;this.log.push(line);this.log=this.log.slice(-8);
   }
   if(!this.fighting?.has(3))this.ownerHitDue=null;
   this.paint();
+ }
+ clearMonsterHits(key){
+  this.attacks?.delete(key);
+  if(!this.hits?.length)return;
+  for(const hit of this.hits)if(hit.target===key&&this.attacks.get(hit.source)===hit.time)this.attacks.delete(hit.source);
+  this.hits=this.hits.filter(h=>h.source!==key&&h.target!==key);
+ }
+ combatLabel(key,unknown){
+  if(unknown)return this.world.entities[key]?'未确认实例的怪物':'视野外的怪物';
+  const [kind,id]=key.split(':').map(Number),name=this.actorName(key);
+  if(kind>2||id===this.world.player.entity_id)return name;
+  const pet=this.world.entities[key],owner=this.world.entities['3:'+id];
+  if(!pet)return name;
+  const bound=owner?.kind===3&&Number.isSafeInteger(owner.entry_generation)&&owner.entry_generation===pet.owner_entry_generation;
+  return `${bound&&owner.name?owner.name:'其他玩家'}的宠物 ${kind+1}（${name}）`;
  }
  actorName(key){
   const [kind,id]=key.split(':').map(Number);
@@ -433,6 +486,8 @@ class GameplayUI {
   if(this.pickupLock())throw Error('请等待当前操作结果，再下达攻击命令。');
   if(this.attackBlock())throw Error(this.attackBlock());
   const world=this.world,target=this.selected,e=world?.entities[target];if(!e||e.kind!==4||e.status===1||e.hp===0)throw Error('请选择存活的怪物');
+  const selected=this.selectedIdentity;
+  if(selected?.key===target&&(selected.entry!==e.entry_generation||selected.resource!==e.resource))throw Error('目标身份已变化，请重新选择');
   const generation=++this.generation,epoch=this.v.live.epoch,stream=this.v.live.generation,resource=e.resource,entry=e.entry_generation,ownerId=world.player.entity_id;
   if(!Number.isSafeInteger(resource)||resource<1||resource>65535||!Number.isSafeInteger(entry)||entry<=0)throw Error('目标身份未完整同步，请重新选择');
   const selection=window.memberSelectionUI?.snapshot();

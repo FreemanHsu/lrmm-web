@@ -212,7 +212,7 @@
  squad.append($('battle-hud'),$('member-selection'));command.append(squad,$('battle-panel'));
  const menu=document.querySelector('.native-menu');
  for(const button of menu.children){
-  button.title=({commu:'社区 · 私聊',store:'城镇商店 · 需与商人交互'})[button.dataset.nativeMenu]||button.textContent;
+  button.title=({commu:'社交 · 聊天、好友、队伍和交易',store:'城镇商店 · 需与商人交互'})[button.dataset.nativeMenu]||button.textContent;
   button.setAttribute('aria-label',button.title);
  }
  new MutationObserver(records=>{
@@ -404,7 +404,7 @@
  new MutationObserver(mirror).observe(text,{attributes:true,attributeFilter:['disabled']});
  text.addEventListener('input',mirror);$('chat-clear').addEventListener('click',mirror);
  draft.addEventListener('input',()=>{text.value=draft.value;text.dispatchEvent(new Event('input'))});
- function chat(){open('chat-panel');$('chat-recipient').focus({preventScroll:true})}
+ function chat(){open('chat-panel');window.socialUI?.show('chat');$(window.chatUI?.channel==='whisper'?'chat-recipient':'chat-text').focus({preventScroll:true})}
  $('field-whisper').onclick=chat;
  document.addEventListener('keydown',e=>{
   if(!game||!desktop.matches||!window.worldPreview?.live.ready||e.defaultPrevented||

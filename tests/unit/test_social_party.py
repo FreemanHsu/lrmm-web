@@ -1,0 +1,415 @@
+"""Synthetic C9 fixtures only, real Connection lock, no network or accounts."""
+import _paths
+import asyncio
+import csv
+import json
+import struct
+import unittest
+from types import SimpleNamespace
+
+from chat_session import ChatSession
+from client import ProtocolError
+from entry import entity_entry
+from social_party import party_event, party_request, private_actor
+from social_party_session import SocialPartySession
+from test_chat_session import Client
+
+ME = 123456789
+PEER = 234567891
+OTHER = 345678912
+
+
+def member(index, uid, name, actor, role, slot=0):
+    row = bytearray([0x99] * 40)
+    struct.pack_into('<BBH2xHIBxHBB', row, 0, index, role, actor, 57, uid, slot, 31, 53, 27)
+    raw = name.encode('gb18030') + b'\0'
+    row[18:18+len(raw)] = raw
+    struct.pack_into('<H2xH', row, 32, 150, 108)
+    return bytes(row)
+
+
+OWNER = member(0, ME, 'Owner', 22, 2, 2)
+FRIEND = member(1, PEER, '同伴', 25, 1)
+THIRD = member(2, OTHER, 'Guest', 26, 1)
+LIST = b'\xc9\x09\x01\x35\x00\x02' + OWNER + FRIEND
+INVITE = struct.pack('<BBHI', 0xc9, 1, 25, PEER) + '同伴'.encode('gb18030') + b'\0'
+ADD = b'\xc9\x04\x35\x00\x03\x02' + THIRD
+REMOVE = struct.pack('<BBBBI', 0xc9, 5, 2, 2, OTHER)
+LEADER = struct.pack('<BBBI', 0xc9, 6, 1, PEER)
+
+
+def visible(generation=1, uid=PEER, actor=25, name='同伴', op=0x6b):
+    packed = (3 << 13) | (actor if op == 0x6c else actor << 3)
+    prefix = struct.pack('<BHHB2B', op, packed, 5, 0, 10, 11)
+    body = (prefix + (bytes(6) if op == 0x6c else b'')
+            + struct.pack('<HIB', 31, uid, 0) + name.encode('gb18030') + b'\0'
+            + bytes(55 if op == 0x6a else 52))
+    entity = dict(entity_entry(body), entry_generation=generation)
+    return body, entity
+
+
+class Codec(unittest.TestCase):
+    def test_private_actor_all_layouts(self):
+        for op in (0x6a, 0x6b, 0x6c):
+            body, entity = visible(op=op)
+            self.assertEqual(private_actor(body, entity), (PEER, 0))
+            for changes in (dict(kind=2), dict(id=26), dict(name='Old'), dict(entry_generation=True)):
+                with self.assertRaises(ValueError):
+                    private_actor(body, entity | changes)
+
+    def test_exact_requests(self):
+        self.assertEqual(party_request('invite', ME, None, 25, PEER),
+                         b'\xc9\x04' + struct.pack('<IHHI', ME, 0, 25, PEER))
+        for action, accepted in [('decline', 0), ('accept', 1)]:
+            self.assertEqual(party_request(action, ME, None, 25, PEER),
+                             b'\xc9\x01' + struct.pack('<IBHI', ME, accepted, 25, PEER))
+        self.assertEqual(party_request('transfer', ME, 53, 25, PEER, 1),
+                         b'\xc9\x06' + struct.pack('<IHHIB', ME, 53, 25, PEER, 1))
+        self.assertEqual(party_request('leave', ME, 53), b'\xc9\x02' + struct.pack('<IH', ME, 53))
+        for args in [('kick', ME, 53, 25, PEER, 1), ('leave', ME, 1500), ('invite', True, 0, 25, ME),
+                     ('transfer', ME, 12, 25, PEER, 4), ('invite', ME, 0, 25, ME)]:
+            with self.assertRaises(ValueError):
+                party_request(*args)
+
+    def test_strict_lengths_and_no_chat(self):
+        for frame in (INVITE, LIST, ADD, REMOVE, LEADER, b'\xc9\x02', b'\xc9\x03', b'\xc9\x0b\x00',
+                      b'\xc9\x07\x01\x90\x00\x70\x00', b'\xc9\x08\x01\x03\x00\x0a\x0b',
+                      b'\xc9\x0e\x01\x03\x00', b'\xc9\x11\x01\x13\x00'):
+            self.assertEqual(party_event(frame)['op'], frame[1])
+            for bad in [frame[:n] for n in range(len(frame))] + [frame + b'\0']:
+                with self.assertRaises(ValueError):
+                    party_event(bad)
+        with self.assertRaises(ValueError):
+            party_event(b'\xc9\x0aA\0text\0')
+
+
+class ExperienceEvidence(unittest.TestCase):
+    """Small integer examples from the static tables, never a client award."""
+
+    @staticmethod
+    def table(name, key, column):
+        path = _paths.ROOT / 'research' / 's0' / 'c' / (name + '.csv')
+        with path.open(encoding='utf-8', newline='') as source:
+            return {int(r[key]): int(r[column]) for r in csv.DictReader(source) if r['status'] == 'verified'}
+
+    @staticmethod
+    def adjust(pool, delta):
+        if delta >= 15:
+            return pool * 2
+        if delta >= 8:
+            return pool + pool // 2
+        if delta < -8:
+            return pool // 4
+        return pool // 2 if delta <= -4 else pool
+
+    def test_monster_level_thresholds(self):
+        # M 8072224 / 807237d and Z 80b4f29 / 80b4fc4.
+        deltas = [-9, -8, -4, -3, 7, 8, 14, 15]
+        self.assertEqual([self.adjust(131, d) for d in deltas], [32, 65, 65, 131, 131, 196, 196, 262])
+
+    def test_two_equal_members_and_solo_example(self):
+        # Synthetic single contributor, level 30, monster multiplier 1,
+        # no spread penalty, post-truncation multiplier 100. See party.md.
+        monsters = self.table('monster', 'type', 'start_base_level')
+        bases = self.table('LvMonInfo', 'Lv', 'GiveExp')
+        rates = self.table('PartyExpRate', 'member_count', 'exp_add_rate')
+        self.assertEqual(rates, {1: 0, 2: 30, 3: 60, 4: 100})
+        for kind, level, base, split, award in [(153, 9, 130, 16, 400),
+                                                (197, 11, 176, 22, 600),
+                                                (247, 11, 176, 22, 600)]:
+            self.assertEqual((monsters[kind], bases[level]), (level, base))
+            # M 80721dd truncates the percentage *before* multiplication.
+            pool = base + max(1, base * (rates[2] // 100))
+            per_member = max(1, self.adjust(pool, level - 30) // 2)
+            self.assertEqual(per_member, split)
+            self.assertEqual((per_member * 30 // 100) * 100, award)
+        solo = self.adjust(bases[monsters[197]], monsters[197] - 30)
+        self.assertEqual((solo * 30 // 100) * 100, 1300)
+
+
+class Host(SocialPartySession, ChatSession):
+    def __init__(self):
+        self.epoch, self.entry_generation = 18, 5
+        self.client = Client()
+        self.client.zone.envelope = struct.pack('<IB', ME, 2)
+        self.request_lock = asyncio.Lock()
+        self.social_allowed_names = frozenset(('Owner', '同伴', 'Guest'))
+        self.events = []
+        self.phase = 'online'
+        self.ready = True
+        self.init_social_party()
+        self.init_chat_session()
+        self.enter()
+
+    def emit(self, kind, **data):
+        self.events.append(dict(type=kind, **data))
+
+    def enter(self):
+        self.world = dict(map='057', player=dict(entity_id=22, name='Owner'), entities={})
+        self.reset_chat_entry()
+        self.reset_party_entry()
+
+    def peer(self, generation=1, **fields):
+        packet, entity = visible(generation, **fields)
+        self.world['entities'][entity['key']] = entity
+        self.bind_party_entity(packet, entity)
+        return {k: entity[k] for k in ('key', 'name', 'entry_generation')}
+
+    def intent(self, action, request_id='first', **fields):
+        return dict(epoch=self.epoch, entry_generation=self.entry_generation,
+                    revision=self.party_snapshot()['revision'], action=action,
+                    request_id=request_id, **fields)
+
+
+class PartySession(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.b = Host()
+        self.peer = self.b.peer()
+
+    async def test_invite_refusal_new_invitation_and_private_projection(self):
+        b = self.b
+        obj = b.intent('invite', target=self.peer)
+        first = await b.party_action(obj)
+        self.assertEqual(first['operation']['status'], 'sent_unconfirmed')
+        self.assertEqual(first['party']['members'], [])
+        await b.party_action(obj)
+        self.assertEqual(len(b.client.writer.frames), 1)
+        self.assertTrue(b.observe_party(b'\xc9\x0b\x00'))
+        self.assertFalse(b.party_snapshot()['members'])
+        await b.party_action(b.intent('invite', 'again', target=self.peer))
+        self.assertTrue(b.observe_party(LIST))
+        snap = b.party_snapshot()
+        self.assertEqual(snap['operation']['status'], 'observed')
+        self.assertEqual(snap['leader'], 'Owner')
+        self.assertEqual([m['name'] for m in snap['members']], ['Owner', '同伴'])
+        self.assertEqual((snap['members'][1]['hp'], snap['members'][1]['max_hp']), (108, 150))
+        self.assertTrue(b.party_chat_member('同伴'))
+        self.assertFalse(b.party_chat_member('Guest'))
+        snap['members'][1]['cell'][0] = 99
+        self.assertEqual(b.party_snapshot()['members'][1]['cell'], [53, 27])
+        for secret in (str(ME), str(PEER), 'identity', 'envelope', 'uid', 'number'):
+            self.assertNotIn(secret, json.dumps(b.events))
+
+    async def test_incoming_decline_and_accept(self):
+        b = self.b
+        self.assertFalse(b.observe_party(INVITE.replace(struct.pack('<I', PEER), struct.pack('<I', OTHER))))
+        self.assertTrue(b.observe_party(INVITE))
+        self.assertFalse(b.observe_party(INVITE))
+        invitation = b.party_snapshot()['invitation']
+        self.assertEqual(invitation['name'], '同伴')
+        decline = b.intent('decline', invitation_id=invitation['id'])
+        reply = await b.party_action(decline)
+        self.assertIsNone(b.party_snapshot()['invitation'])
+        self.assertEqual(reply['operation']['status'], 'sent_unconfirmed')
+        self.assertIn('已提交拒绝组队', reply['party']['notice'])
+        last = [e['party'] for e in b.events if e['type'] == 'party_state'][-1]
+        self.assertEqual(last, reply['party'])
+        self.assertEqual(b.client.attempts[-1], party_request('decline', ME, None, 25, PEER))
+        b.observe_party(INVITE)
+        current = b.party_snapshot()['invitation']['id']
+        self.assertNotEqual(current, invitation['id'])
+        # A retry of the old request must not consume the newer invitation.
+        await b.party_action(decline)
+        self.assertEqual(b.party_snapshot()['invitation']['id'], current)
+        self.assertEqual(len(b.client.writer.frames), 1)
+        with self.assertRaises(ValueError):
+            await b.party_action(b.intent('accept', 'other', invitation_id=invitation['id']))
+        await b.party_action(b.intent('accept', 'ok', invitation_id=current))
+        self.assertFalse(b.party_snapshot()['members'])
+        self.assertIn('等待原服名单', b.party_snapshot()['notice'])
+        self.assertFalse(b.party_chat_guard())
+        b.observe_party(LIST)
+        self.assertTrue(b.party_chat_guard())
+
+    async def test_answer_preserves_newer_notice_or_roster_during_drain(self):
+        for event, status, text in [(LIST, 'observed', '已更新队伍名单'),
+                                    (b'\xc9\x0b\x02', 'invalidated', '人数已满')]:
+            b = Host()
+            b.peer()
+            b.observe_party(INVITE)
+
+            async def early_reply():
+                self.assertTrue(b.observe_party(event))
+
+            b.client.writer.drain_hook = early_reply
+            reply = await b.party_action(b.intent('accept', invitation_id=b.party_snapshot()['invitation']['id']))
+            self.assertIsNone(reply['party']['invitation'])
+            self.assertIn(text, reply['party']['notice'])
+            self.assertEqual(reply['operation']['status'], status)
+
+    async def test_decline_disconnect_no_stale_notice_or_retry(self):
+        b = self.b
+        b.observe_party(INVITE)
+
+        async def fail():
+            raise ProtocolError('synthetic disconnect')
+
+        b.client.writer.drain_hook = fail
+        obj = b.intent('decline', invitation_id=b.party_snapshot()['invitation']['id'])
+        reply = await b.party_action(obj)
+        self.assertIsNone(reply['party']['invitation'])
+        self.assertIn('结果不明', reply['party']['notice'])
+        self.assertEqual(reply['operation']['status'], 'unconfirmed')
+        await b.party_action(obj)
+        self.assertEqual(len(b.client.writer.frames), 1)
+
+    async def test_appearance_replacement_and_old_entry(self):
+        b = self.b
+        b.observe_party(INVITE)
+        obj = b.intent('accept', invitation_id=b.party_snapshot()['invitation']['id'])
+        b.peer(generation=2)
+        self.assertIsNone(b.party_snapshot()['invitation'])
+        with self.assertRaises(ValueError):
+            await b.party_action(obj)
+        with self.assertRaises(ValueError):
+            await b.party_action(b.intent('invite', target=self.peer))
+        self.assertFalse(b.client.attempts)
+
+    async def test_invitation_loss_before_writer_and_unbound_late_notice(self):
+        b = self.b
+        b.observe_party(INVITE)
+        old = b.party_snapshot()['invitation']['id']
+        async with b.client.zone.lock:
+            task = asyncio.create_task(b.party_action(b.intent('accept', invitation_id=old)))
+            await asyncio.wait_for(b.client.entered.wait(), 1)
+            b.remove_party_entity(self.peer['key'])
+        self.assertEqual((await task)['operation']['status'], 'invalidated')
+        self.assertIn('邀请失效', b.party_snapshot()['notice'])
+        self.assertFalse(b.client.writer.frames)
+        b.peer(generation=2)
+        self.assertTrue(b.observe_party(INVITE))
+        fresh = b.party_snapshot()['invitation']
+        self.assertNotEqual(fresh['id'], old)
+        self.assertTrue(b.observe_party(b'\xc9\x0b\x00'))
+        self.assertEqual(b.party_snapshot()['invitation'], fresh)
+        self.assertTrue(b.party_snapshot()['capabilities']['decline'])
+        for action in ('accept', 'decline'):
+            with self.assertRaises(ValueError):
+                await b.party_action(b.intent(action, action, invitation_id=old))
+        self.assertFalse(b.client.writer.frames)
+
+    async def test_roster_changes_position_leadership_and_leave(self):
+        b = self.b
+        b.observe_party(LIST)
+        self.assertTrue(b.observe_party(ADD))
+        self.assertFalse(b.observe_party(ADD))
+        self.assertTrue(b.party_chat_member('Guest'))
+        self.assertTrue(b.observe_party(REMOVE))
+        self.assertFalse(b.observe_party(REMOVE))
+        self.assertFalse(b.party_chat_member('Guest'))
+        b.observe_party(b'\xc9\x0e\x01\x03\x00')
+        self.assertIsNone(b.party_snapshot()['members'][1]['cell'])
+        with self.assertRaises(ValueError):
+            await b.party_action(b.intent('transfer', target=self.peer))
+        b.observe_party(b'\xc9\x08\x01\x39\x00\x07\x06')
+        b.observe_party(b'\xc9\x07\x01\x99\x00\x71\x00')
+        b.observe_party(b'\xc9\x11\x01\x20\x00')
+        row = b.party_snapshot()['members'][1]
+        self.assertEqual((row['cell'], row['level'], row['max_hp'], row['hp']), ([7, 6], 32, 153, 113))
+        await b.party_action(b.intent('transfer', target=self.peer))
+        self.assertFalse(b.party_chat_guard())
+        self.assertFalse(b.observe_party(LEADER[:-4] + struct.pack('<I', OTHER)))
+        self.assertTrue(b.observe_party(LEADER))
+        self.assertEqual(b.party_snapshot()['leader'], '同伴')
+        self.assertFalse(b.party_snapshot()['capabilities']['transfer'])
+        await b.party_action(b.intent('leave', 'leave'))
+        b.observe_party(b'\xc9\x02')
+        self.assertFalse(b.party_chat_guard())
+        self.assertEqual(b.party_snapshot()['operation']['status'], 'observed')
+
+    async def test_cross_map_drops_privileges_and_waits_for_roster(self):
+        b = self.b
+        b.observe_party(LIST)
+        old = b.party_context
+        b.invalidate_party_context()
+        b.epoch += 1
+        b.entry_generation += 1
+        b.enter()
+        self.assertFalse(b.observe_party(LIST, context=old))
+        self.assertFalse(b.party_chat_guard())
+        self.assertFalse(any(b.party_snapshot()['capabilities'].values()))
+        self.assertTrue(b.observe_party(LIST))
+        self.assertTrue(b.party_chat_guard())
+        self.assertTrue(b.observe_party(b'\xc9\x03'))
+        self.assertFalse(b.party_chat_guard())
+
+    async def test_nonmember_and_malformed_roster_close_channel(self):
+        b = self.b
+        b.observe_party(LIST)
+        for bad in (LIST[:-1], LIST[:6] + THIRD + FRIEND, LIST[:6] + OWNER * 2,
+                    LIST[:6] + OWNER + member(1, PEER, 'Visitor', 25, 1)):
+            self.assertFalse(b.observe_party(bad))
+            self.assertFalse(b.party_chat_guard())
+            self.assertFalse(b.party_snapshot()['members'])
+            self.assertTrue(b.observe_party(LIST))
+        del b.social_allowed_names
+        self.assertFalse(b.party_chat_guard())
+        self.assertFalse(b.party_snapshot()['members'])
+        self.assertFalse(b.observe_party(LIST))
+
+    async def test_socket_recheck_and_late_completion(self):
+        for change in ('peer', 'names', 'zone', 'entry'):
+            b = Host()
+            target = b.peer()
+            zone = b.client.zone
+            await zone.lock.acquire()
+            obj = b.intent('invite', target=target)
+            task = asyncio.create_task(b.party_action(obj))
+            await asyncio.wait_for(b.client.entered.wait(), 1)
+            if change == 'peer':
+                b.peer(generation=2)
+            elif change == 'names':
+                b.social_allowed_names = frozenset(('Owner',))
+            elif change == 'zone':
+                b.client.zone = SimpleNamespace(envelope=zone.envelope)
+            else:
+                b.enter()
+            zone.lock.release()
+            await task
+            self.assertFalse(b.client.writer.frames)
+        b = self.b
+        async def observed():
+            b.observe_party(LIST)
+        b.client.writer.drain_hook = observed
+        result = await b.party_action(b.intent('invite', target=self.peer))
+        self.assertEqual(result['operation']['status'], 'observed')
+
+    async def test_unknown_never_replayed_or_upgraded_by_transport(self):
+        b = self.b
+        async def fail():
+            raise ProtocolError('synthetic disconnect')
+        b.client.writer.drain_hook = fail
+        obj = b.intent('invite', target=self.peer)
+        result = await b.party_action(obj)
+        self.assertEqual(result['operation']['status'], 'unconfirmed')
+        await b.party_action(obj)
+        with self.assertRaises(ValueError):
+            await b.party_action(b.intent('invite', 'replacement', target=self.peer))
+        self.assertEqual(len(b.client.writer.frames), 1)
+
+    async def test_roster_before_writer_does_not_prove_intent(self):
+        b = self.b
+        zone = b.client.zone
+        await zone.lock.acquire()
+        try:
+            task = asyncio.create_task(b.party_action(b.intent('invite', target=self.peer)))
+            await asyncio.wait_for(b.client.entered.wait(), 1)
+            b.observe_party(LIST)
+        finally:
+            zone.lock.release()
+        result = await task
+        self.assertFalse(b.client.writer.frames)
+        self.assertEqual(result['operation']['status'], 'invalidated')
+        self.assertTrue(b.party_chat_guard())
+        b.ready = False
+        self.assertFalse(b.party_chat_guard())
+
+    async def test_only_exact_current_intents(self):
+        b = self.b
+        obj = b.intent('invite', target=self.peer)
+        for invalid in [obj | {'uid': PEER}, obj | {'action': 'kick'}, obj | {'epoch': True},
+                        obj | {'revision': 2}, obj | {'request_id': ''},
+                        obj | {'target': self.peer | {'entry_generation': True}}]:
+            with self.assertRaises(ValueError):
+                await b.party_action(invalid)
+        self.assertEqual(b.client.attempts, [])

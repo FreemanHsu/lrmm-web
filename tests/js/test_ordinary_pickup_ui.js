@@ -46,7 +46,27 @@ const item={slot:0,item:354,count:1,option:0,option_level:0,duration:0,synergy:0
   const note=x.$('battle-status').textContent;x.ui.event(broadcast);assert.equal(x.$('battle-status').textContent,note);
  }
  for(const status of ['rejected','conflict','unconfirmed']){x=fixture();await x.ui.pickup();x.event(x.receipt(status));assert.equal(x.world.inventory_operation.status,status);assert.doesNotMatch(x.$('battle-status').textContent,/已确认取得/);assert.deepEqual(copy(x.world.inventory.pocket),{});assert.equal(x.$('drop-pickup').disabled,status!=='rejected')}
- // Selecting a reused slot, including an identical item/count, never retargets intent.
+ // A competitor's pickup cannot become a personal receipt.
+ x=fixture();await x.ui.pickup();x.event(x.receipt('rejected'));
+ x.ui.event({type:'pickup',actor:'3:23',drop_id:4,epoch:7});
+ assert.match(x.$('battle-status').textContent,/其他玩家.*已被拒绝/);
+ assert.equal(x.world.inventory_operation.status,'rejected');
+ assert.deepEqual(copy(x.world.inventory.pocket),{});
+ assert.equal(x.calls.length,1);
+ // Leaving during approach invalidates the pending selection.
+ for(const leave of ['map','entry','owner','offline','drop_removed']){
+  x=fixture([20,10]);
+  x.wait=()=>{
+   if(leave==='map')x.world.map='057';
+   if(leave==='entry')x.live.entryGeneration=2;
+   if(leave==='owner')x.world.player.entity_id=24;
+   if(leave==='offline')x.live.ready=false;
+   if(leave==='drop_removed')x.ui.event({type:'drop_removed',epoch:7,drop_id:4});
+  };
+  await assert.rejects(x.ui.pickup());assert.equal(x.calls.length,0);
+  assert.equal(x.world.inventory_operation,null);assert.deepEqual(copy(x.world.inventory.pocket),{});
+ }
+ // A later generation of the same drop ID requires a new selection.
  for(const when of ['before-click','approach','before-send']){
   x=fixture(when==='approach'?[20,10]:[10,10]);const replace=()=>{x.world.drops[4]={...x.world.drops[4],generation:4}};
   if(when==='before-click')replace();if(when==='approach')x.wait=replace;if(when==='before-send'){const ready=x.ui.corePositionReady.bind(x.ui);let n=0;x.ui.corePositionReady=d=>{if(++n===2)replace();return ready(d)}}
@@ -104,6 +124,8 @@ const item={slot:0,item:354,count:1,option:0,option_level:0,duration:0,synergy:0
   if(phase==='approach')x.wait=()=>fillBag(x);
   if(phase==='prewrite'){const ready=x.ui.corePositionReady.bind(x.ui);let n=0;x.ui.corePositionReady=d=>{if(++n===2)fillBag(x);return ready(d)}}
   await assert.rejects(x.ui.pickup(),/背包已满/);assert.equal(x.calls.length,0);assert.equal(x.world.inventory_operation,null);
+  assert.equal(x.world.drops[4].generation,3);assert.equal(x.world.drops[4].count,1);
+  assert.equal(Object.keys(x.world.inventory.pocket).length,80);assert.deepEqual(x.world.pickup_pending,{});
   if(phase==='selection')assert.equal(moves,0,'do not approach a drop when bag is already full');
  }
  x=fixture();fillBag(x);delete x.world.inventory.pocket[79];x.ui.paint();assert.equal(x.$('drop-pickup').disabled,false);assert.equal(x.$('drop-capacity-note').textContent,'');await x.ui.pickup();assert.equal(x.calls.length,1);

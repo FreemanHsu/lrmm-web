@@ -62,7 +62,8 @@ SOURCE_NAMES = (
     'tools/check_inventory_save.py', 'tools/check_creation_slot.py',
     'tools/starter_reward_save_model.py', 'tools/research_item_duration.py',
     'gateway/starter_reward_snapshot.py', 'gateway/starter_reward_manifest.py',
-    'gateway/pet_view.py', 'gateway/entry.py', 'gateway/skill_effects.py', 'gateway/npc.py',
+    'gateway/pet_view.py', 'gateway/entry.py', 'gateway/remote_presence.py',
+    'gateway/skill_effects.py', 'gateway/npc.py',
 )
 LIMITS = (
     'Only S_Data.s_npc type3 in maps57/111/112/130 and five public numeric columns.',

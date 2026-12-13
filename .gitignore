@@ -80,6 +80,9 @@ web/*
 !web/minimap-ui.css
 
 !web/chat-ui.js
+!web/social-contacts.js
+!web/social-ui.js
+!web/social-ui.css
 !web/chat-ui.css
 
 !web/quickbar-ui.js

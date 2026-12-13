@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="minimap-ui.css">
 <link rel="stylesheet" href="world-map-ui.css">
 <link rel="stylesheet" href="chat-ui.css">
+<link rel="stylesheet" href="social-ui.css">
 <link rel="stylesheet" href="quickbar-ui.css">
 <link rel="stylesheet" href="experience.css">
 <link rel="stylesheet" href="native-skin.css">
@@ -66,7 +67,7 @@
 <button data-native-menu="core" type="button" data-panel-target="pets-panel" aria-controls="pets-panel" aria-expanded="false">宠物（T）</button>
 <button data-native-menu="item" type="button" data-panel-target="bag-panel" aria-controls="bag-panel" aria-expanded="false">背包（U）</button>
 <button data-native-menu="skill" id="skills-toggle" aria-expanded="false" aria-controls="skills-panel">技能（I）</button>
-<button data-native-menu="commu" type="button" data-panel-target="chat-panel" aria-controls="chat-panel" aria-expanded="false">私聊</button>
+<button data-native-menu="commu" type="button" data-panel-target="chat-panel" aria-controls="chat-panel" aria-expanded="false">社交</button>
 <button data-native-menu="quest" type="button" data-panel-target="quest-panel" aria-controls="quest-panel" aria-expanded="false">任务</button>
 <button data-native-menu="map" type="button" id="world-map-toggle" data-panel-target="world-map-panel" aria-controls="world-map-panel" aria-expanded="false">大地图（M）</button>
 <button data-native-menu="system" data-panel-target="system-panel" aria-controls="system-panel" aria-expanded="false">系统</button>
@@ -116,14 +117,26 @@
 <section id="command-panel" class="play-panel" data-shell-panel hidden tabindex="-1" aria-label="战斗与编组">
 <button class="panel-fold" data-panel-close="command-panel" aria-controls="command-panel">关闭战斗与编组</button><h2>战斗与编组</h2>
 <div id="command-body"></div></section>
-<section id="chat-panel" class="play-panel" data-shell-panel hidden tabindex="-1" aria-label="私聊">
-<button type="button" class="panel-fold" data-panel-close="chat-panel" aria-controls="chat-panel">收起私聊面板</button><h2>私聊</h2>
-<p>收起只隐藏面板；未发送的草稿会保留，已发送消息不会撤销。</p><small id="chat-policy"></small>
+<section id="chat-panel" class="play-panel" data-shell-panel hidden tabindex="-1" aria-label="社交">
+<button type="button" class="panel-fold" data-panel-close="chat-panel" aria-controls="chat-panel">收起社交面板</button><h2>社交</h2>
+<nav id="social-switch" aria-label="社交功能">
+<button type="button" data-social-tab="chat" aria-controls="social-chat" aria-pressed="true">聊天与好友</button>
+<button type="button" data-social-tab="party" aria-controls="social-party" aria-pressed="false">队伍</button>
+<button type="button" data-social-tab="trade" aria-controls="social-trade" aria-pressed="false">交易</button>
+</nav>
+<div id="social-chat">
+<small id="chat-policy"></small>
+<label>发送频道 <select id="chat-channel"><option value="whisper">私聊</option><option value="local">普通（附近玩家可见）</option><option value="party">队伍</option></select></label>
+<label id="chat-emote-label" hidden>普通表情 <select id="chat-emote" disabled aria-label="选择普通表情填入草稿"></select></label>
 <label>收件角色 <input id="chat-recipient" type="text" maxlength="12" autocomplete="off" spellcheck="false" aria-describedby="chat-policy" disabled></label>
 <label>正文 <textarea id="chat-text" autocomplete="off" spellcheck="false" aria-describedby="chat-policy chat-length" disabled></textarea></label>
 <small id="chat-length"></small>
 <div class="controls"><button id="chat-send" type="button" disabled>发送私聊</button><button id="chat-clear" type="button" disabled>清空未发送草稿</button></div>
-<p id="chat-status" role="status" aria-live="polite"></p><ol id="chat-messages" aria-label="本会话最近128条私聊消息"></ol></section>
+<p id="chat-status" role="status" aria-live="polite"></p><ol id="chat-messages" aria-label="本会话最近128条消息"></ol>
+<section id="chat-contacts" aria-label="好友与私聊屏蔽"></section></div>
+<section id="social-party" aria-label="队伍" hidden></section>
+<section id="social-trade" aria-label="交易" hidden></section>
+<p id="social-status" role="status"></p></section>
 <dialog data-shell-panel hidden tabindex="-1" aria-labelledby="world-map-title" id="world-map-panel" class="play-panel">
 <div class="world-map-card"><button type="button" class="panel-fold" data-panel-close="world-map-panel" aria-controls="world-map-panel">关闭大地图（M）</button>
 <h2 id="world-map-title">大地图</h2><p id="world-map-map-name">当前地图待同步</p><p id="world-map-status" role="status"></p>
@@ -185,15 +198,17 @@
 </div>
 <section id="field-chat" aria-label="消息与私聊">
 <ol id="field-log" role="log" aria-label="系统与战斗消息"></ol>
-<div><button id="field-whisper" title="打开私聊">私聊</button><input id="field-draft" aria-label="私聊草稿" autocomplete="off" placeholder="输入私聊草稿，回车选择收件人" disabled></div>
+<div><button id="field-whisper" title="打开聊天">聊天</button><input id="field-draft" aria-label="聊天草稿" autocomplete="off" placeholder="聊天草稿，回车打开聊天" disabled></div>
 </section>
 <section id="quickbar" class="native-quickbar" aria-label="快捷栏"></section>
 </main>
+<button id="social-notice" type="button" hidden aria-live="polite"></button>
 <!-- legacy-begin -->
 <script src="frontier-index.js"></script><script src="frontier.js"></script><script src="animations.js"></script><script src="world-data.js"></script><script src="maps/111/world-data.js"></script><script src="maps/112/world-data.js"></script><script src="maps/130/world-data.js"></script><script src="maps/003/world-data.js"></script><script src="maps/006/world-data.js"></script><script src="maps/014/world-data.js"></script><script src="maps/025/world-data.js"></script><script src="maps/063/world-data.js"></script><script src="maps/002/world-data.js"></script><script src="maps/017/world-data.js"></script><script src="maps/059/world-data.js"></script><script src="maps/023/world-data.js"></script><script src="maps/113/world-data.js"></script><script src="maps/114/world-data.js"></script><script src="navigation.js"></script><script src="runtime-calibration.js"></script><script src="map-collision.js"></script><script src="live-connection.js"></script><script src="game-catalog.js"></script><script src="gameplay-assets.js"></script><script src="npc-assets.js"></script><script src="npc-marked-renderer.js"></script><script src="core-icons/core-icons.js"></script><script src="core-icons.js"></script><script src="skill-catalog.js"></script><script src="skill-ui.js"></script><script src="forest-effect/forest-attached-assets.js"></script><script src="forest-attached-effect.js"></script><script src="pet543-renderer.js"></script><script src="battle-hud.js"></script><script src="gameplay-ui.js"></script><script src="combat-approach.js"></script><script src="daily-route.js"></script><script src="pet-ui.js"></script><script src="avatar-assets.js"></script><script src="avatar.js"></script><script src="effect-assets.js"></script><script src="effects.js"></script><script src="selfheal/selfheal-assets.js"></script><script src="selfheal-presentation.js"></script><script src="pet-heal-presentation.js"></script><script src="fireball/fireball-assets.js"></script><script src="fireball-presentation.js"></script><script src="fireball-low/low-fireball-assets.js"></script><script src="low-fireball-presentation.js"></script><script src="pet-target/pet-target-assets.js"></script><script src="pet-target-presentation.js"></script><script src="pet-family-presentation.js"></script><script src="pet-positive/pet-positive-assets.js"></script><script src="pet-positive-presentation.js"></script><script src="stun/stun-assets.js"></script><script src="monster-stun-presentation.js"></script><script src="owner-weaken/owner-weaken-assets.js"></script><script src="owner-weaken-presentation.js"></script><script src="owner-bind/owner-bind-assets.js"></script><script src="owner-bind-presentation.js"></script><script src="owner-snatcher/owner-snatcher-assets.js"></script><script src="owner-snatcher-presentation.js"></script><script src="owner-speed/owner-speed-assets.js"></script><script src="owner-speed-presentation.js"></script><script src="owner-haste/owner-haste-assets.js"></script><script src="owner-haste-presentation.js"></script><script src="drop-notice/drop-notice-assets.js"></script><script src="field-audio/field-audio-assets.js"></script><script src="battle-feedback.js"></script><script src="owner-shield/owner-shield-assets.js"></script><script src="owner-shield-presentation.js"></script><script src="skill-art.js"></script><script src="area-stun-presentation.js"></script><script src="area-heal-presentation.js"></script><script src="area-damage-presentation.js"></script><script src="evasion/evasion-assets.js"></script><script src="counter/counter-assets.js"></script><script src="self-evasion-presentation.js"></script><script src="counter-presentation.js"></script><script src="npc-ui.js"></script><script src="storage-ui.js"></script><script src="shop-ui.js"></script><script src="shop-sale-ui.js"></script><script src="equipment-ui.js"></script><script src="pet-equipment-ui.js"></script><script src="pet-unequip-ui.js"></script><script src="growth-ui.js"></script><script src="skill-allocation-ui.js"></script><script src="skill-learning-ui.js"></script><script src="quest-journal/catalog.js"></script><script src="quest-journal.js"></script><script src="quest-guild-hunt.js"></script><script src="quest-guild-late.js"></script><script src="quest-action-ui.js"></script><script src="quest-handoff-ui.js"></script><script src="npc300-guidance-ui.js"></script><script src="self-evasion-ui.js"></script><script src="pet-heal-ui.js"></script><script src="owner-pet-positive-ui.js"></script><script src="fireball-ui.js"></script><script src="owner-snatcher-ui.js"></script><script src="owner-cleanse-ui.js"></script><script src="owner-motion-envelope.js"></script><script src="monster-stun-ui.js"></script><script src="area-stun-ui.js"></script><script src="area-heal-ui.js"></script><script src="area-damage-ui.js"></script><script src="pet-revive-ui.js"></script><script src="pet-revive-all-ui.js"></script><script src="pet-synthesis-ui.js"></script><script src="pet-revive-scroll-ui.js"></script><script src="starter-reward-ui.js"></script><script src="inventory-transfer-ui.js"></script><script src="inventory-drag-ui.js"></script><script src="pet-stat-item-ui.js"></script><script src="dye-item-ui.js"></script><script src="return-scroll-ui.js"></script><script src="pet-target-ui.js"></script>
 <script src="pet-positive-ui.js"></script><script src="equipment-enchant-ui.js"></script><script src="synergy-upgrade-ui.js"></script><script src="character-selection-ui.js"></script><script src="character-creation-ui.js"></script><script src="map-object-renderer.js"></script><script src="play-shell.js"></script><script src="minimap/maps.js"></script><script src="minimap-ui.js"></script><script src="world-map/world-map-assets.js"></script>
 <script src="map-bgm/map-bgm-assets.js"></script><script src="world-map-ui.js"></script>
-<script src="map-bgm-ui.js"></script><script src="chat-ui.js"></script><script src="quickbar-ui.js"></script><script src="quickbar-integration.js"></script><script src="hero-revival-ui.js"></script><script src="member-marquee.js"></script><script src="member-selection-ui.js"></script><script src="experience.js"></script><script src="remote-presence.js"></script><script src="world-player.js"></script>
+<script src="map-bgm-ui.js"></script>
+<script src="social-contacts.js"></script><script src="chat-ui.js"></script><script src="social-ui.js"></script><script src="quickbar-ui.js"></script><script src="quickbar-integration.js"></script><script src="hero-revival-ui.js"></script><script src="member-marquee.js"></script><script src="member-selection-ui.js"></script><script src="experience.js"></script><script src="remote-presence.js"></script><script src="world-player.js"></script>
 <!-- legacy-end -->
 <!-- remake-assets
 <link rel='stylesheet' href='remake.css'>

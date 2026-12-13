@@ -1,0 +1,99 @@
+/* Synthetic overlays for the existing offline world. All inputs below are
+   public view models. Only two chat intents are accepted by the local mock. */
+async () => {
+ const v=worldPreview,l=v.live,w=v.liveWorld,epoch=l.epoch;
+ const entry_generation=l.entryGeneration=17;
+ if(!Number.isSafeInteger(l.lastId))l.lastId=0;
+ w.player.gold=400;
+ const scope={epoch,entry_generation};
+ const {cell}=l.motion.get(0);
+ const id=w.player.entity_id===17?18:17;
+ const peer={kind:3,key:'3:'+id,id,name:'East',cell:cell.map(n=>n+1),budget:5,status:0,
+  type:0,resource:0,appearance:0,color:0,equipment_observed:{},direction:0,
+  level:31,entry_generation:900020,received_ms:performance.now()};
+ const target={key:peer.key,name:peer.name,entry_generation:peer.entry_generation};
+ const gear={item:5917,count:1,option:0,option_level:0,duration:0,synergy:0,synergy_level:0};
+ const posts=[];
+ const emit=(type,fields)=>l.event({id:l.lastId+1,epoch,type,...structuredClone(fields)});
+ const member=(name,entity_id,leader,point)=>({name,entity_id,leader,map:w.map,
+  level:31,hp:108,max_hp:150,cell:[...point]});
+ let serial=10,chat,party,player_trade;
+ function roster(mode){
+  const invite=mode==='invitation',joined=mode==='joined';
+  return {...scope,revision:++serial,active:true,notice:invite?'收到组队邀请。':null,operation:null,
+   invitation:invite?{id:serial,name:peer.name,entity_id:id}:null,
+   members:joined?[member(w.player.name,w.player.entity_id,true,cell),member(peer.name,id,false,peer.cell)]:[],
+   leader:joined?w.player.name:null,
+   capabilities:{invite:!invite,accept:invite,decline:invite,transfer:joined,leave:joined,kick:false}};
+ }
+ function exchange(status,amount=0){
+  const actions={idle:['invite'],incoming:['accept','reject'],open:['cancel','item','gold','ready'],
+   both_ready:['confirm','cancel'],conflict:['cancel'],cancelled:['invite']};
+  if(!Object.hasOwn(actions,status))throw Error('Missing synthetic trade state');
+  return {...scope,revision:++serial,status,peer:status==='idle'?null:target,
+   locked:!['idle','cancelled'].includes(status),allowed:actions[status],request_id:null,
+   reason:status==='conflict'?'准备后报价改变，请取消并重新交易':'',max_gold:1000,item_limits:{5917:1},
+   mine:{items:[],gold:0},theirs:{items:amount?[gear]:[],gold:amount}};
+ }
+ function emptyChat(){
+  return {...scope,active:true,messages:[],request_count:0,request_limit:256,message_limit:128,
+   channels:{local:true,party_revision:null},contacts:{known:true,revision:++serial,
+    notice:'',pending:[],friends:[],invitations:[],blocked:[],
+    peers:[{name:peer.name,key:peer.key,generation:peer.entry_generation}]}};
+ }
+ const publishChat=()=>emit('chat_state',{chat});
+ l.post=async(path,body)=>{
+  posts.push({path,body:structuredClone(body)});
+  if(body.epoch!==epoch||body.entry_generation!==entry_generation||!body.request_id)
+   throw Error('Missing current entry');
+  if(path==='/api/chat/channel'&&body.channel==='local'){
+   const row={id:1,epoch,text:body.text,request_id:body.request_id,channel:'local',
+    direction:'outgoing',status:'sent_unconfirmed'};
+   chat.messages=[row];chat.request_count=1;
+   await publishChat();
+   return structuredClone({message:row,chat});
+  }
+  if(path==='/api/chat/contact'&&body.action==='invite'&&body.name===peer.name&&body.key===peer.key&&
+     body.generation===peer.entry_generation&&body.revision===chat.contacts.revision){
+   Object.assign(chat.contacts,{pending:[peer.name],revision:++serial,notice:'已提交好友操作，等待原服名单或通知。'});
+   await publishChat();return structuredClone({chat});
+  }
+  __offlineForbidden.push('unexpected social intent');
+  throw Error('Unexpected synthetic social intent');
+ };
+ await emit('entity',{entity:peer});
+ if(!w.entities[peer.key])throw Error('Synthetic hero did not enter the scene');
+ const fixture=window.socialFixture={
+  posts,
+  reset(){
+   chat=emptyChat();party=roster('idle');player_trade=exchange('idle');
+   const state={...scope,phase:'online',ready:true,world:w,...structuredClone({chat,party,player_trade})};
+   chatUI.sync(state,l.generation);socialUI.sync(state,l.generation);v.render();
+  },
+  heroPoint(){
+   v.render();const p=gameplay.pos(peer.key);
+   return {x:p.x-v.camera.x,y:p.y-v.camera.y-28};
+  },
+  async party(mode){
+   party=roster(mode);
+   await emit('party_state',{party});
+   chat.channels.party_revision=mode==='joined'?party.revision:null;
+   await publishChat();
+  },
+  async trade(status,amount){
+   player_trade=exchange(status,amount);
+   await emit('player_trade',{player_trade});
+  },
+  async friend(){
+   Object.assign(chat.contacts,{pending:[],friends:[{name:peer.name,status:1,map:Number(w.map)}],
+     revision:++serial,notice:'East 已加入好友名单。'});
+   await publishChat();
+  },
+  async friendInvitation(active){
+   Object.assign(chat.contacts,{invitations:active?['North']:[],revision:++serial,
+     notice:active?'North 请求添加好友。':''});
+   await publishChat();
+  }
+ };
+ fixture.reset();
+}

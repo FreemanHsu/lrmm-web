@@ -1,5 +1,17 @@
 # 当前有效接口索引 · 2026-12-12 游戏世界与任务
 
+## 七 · 社交适配
+
+|意图|原服网关请求|快照与事件|允许看到的人|
+|---|---|---|---|
+|附近发言、队聊、定向聊天、好友|/api/chat/channel、/api/chat/whisper、/api/chat/contact|chat、chat_state|附近角色、当前队友、私聊或好友双方，按频道分开|
+|邀请、答复、转让、离开|/api/party|party、party_state|被邀请方及原服实际通知的成员|
+|请求、取消、报价、锁定、结算|/api/player-trade|player_trade 同名事件和快照字段|仅交易双方。对方只见公开报价|
+
+共同校验 epoch、entry_generation、request_id，结构变更用 revision，队聊使用 party_revision。示例目标 `{"key":"3:25","name":"East","entry_generation":4}` 仅在当前视野内有效。leader、members 和 capabilities 都来自当前快照。trade 的 ready、confirm 还要逐字段核对 expected.mine 和 expected.theirs，改价后废弃旧确认。HTTP 成功只证明网关处理过请求。原服缺全局交易号和逐条送达确认，自研 S7 需单独约定持久交易号、幂等查询与受众，不照搬原服通知缺口。
+
+原服可写范围由同一批专用网关启动时设置的 LRMM_SOCIAL_NAMES 控制，逗号分隔最多四个已授权角色名，无账号密码。普通广播另需仅自有角色在线并明确设置 LRMM_LOCAL_CHAT=1，默认关闭。私聊用手动收件角色。协议、样例和离线复验见[聊天](evidence/client-phase-7/chat.md)、[队伍](evidence/client-phase-7/party.md)、[交易](evidence/client-phase-7/trade.md)。
+
 ## T1802 · 任务与资产
 
 - [工会及送达](evidence/t1802-world/guild.md)按任务编号、角色、地图、当前对话和背包核对。141 的读碑只能显示阅读请求已发，直到贝乐交付核实。采集一次一份结果，既不自动续采也不把非目标成熟度相加。奖励分别核物品、口袋、经验和日志。

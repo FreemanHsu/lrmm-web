@@ -11,9 +11,25 @@ import unittest
 from unittest.mock import patch
 
 import review_storage_stack_save as r
+import review_storage_gold_save as gold
 
 
 class ReviewTests(unittest.TestCase):
+    def test_archived_inventories_are_independent_of_current_driver_imports(self):
+        for driver, archived in ((r.original, r.T507_SOURCES), (gold.driver, gold.T520_SOURCES)):
+            self.assertIn('gateway/remote_presence.py', driver.SOURCE_NAMES)
+            self.assertNotIn('gateway/remote_presence.py', archived)
+        report = r.read_original()
+        sources = report['source_sha256_start']
+        sources['gateway/remote_presence.py'] = sources.pop('gateway/entry.py')
+        self.assertEqual(len(sources), 35)
+        with self.assertRaisesRegex(ValueError, 'Exact original source35'):
+            r.verify_historical_sources(report)
+        result = gold.review(gold.ROOT / 'docs/evidence/t520-gold-save-01.json')
+        self.assertEqual(result['source_count'], 38)
+        self.assertTrue(result['source_git_verified'])
+        self.assertFalse(result['source_current_verified'])
+
     def test_actual_failed_report_replays_without_changing_original_or_serials(self):
         original=r.read_original();before=copy.deepcopy(original)
         with patch.object(socket,'socket',side_effect=AssertionError('network forbidden')), \

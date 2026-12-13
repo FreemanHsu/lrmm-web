@@ -1,0 +1,240 @@
+"""Phase 7 social windows in real Chrome with injected snapshots and no game I/O."""
+from argparse import ArgumentParser
+
+from experience_controls import SOURCE, close, front
+from offline_page import ROOT, run_page
+from test_world_shell_offline import VIEWPORTS, seed
+
+FIXTURE = 'tests/browser/social_scenes_fixture.js'
+CHAT = '#chat-panel'
+SOURCES = (__file__, SOURCE, FIXTURE, 'tests/browser/test_world_shell_offline.py',
+           'docs/evidence/t716-pet-heal-actual02/report.json')
+
+
+def settle(page):
+    page.evaluate('()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))')
+
+
+def visible(page, target, *, scroll=False):
+    """Check the control itself, including clipping by a scroller or another window."""
+    node = page.locator(target) if isinstance(target, str) else target
+    node.wait_for(state='visible')
+    if scroll:
+        node.scroll_into_view_if_needed()
+    info = node.evaluate("""el=>{
+      const r=el.getBoundingClientRect(),top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+      return {x:r.x,y:r.y,width:r.width,height:r.height,inside:r.x>=-1&&r.y>=-1&&
+       r.right<=innerWidth+1&&r.bottom<=innerHeight+1,reachable:el.contains(top),
+       covering:top?.id||top?.tagName};
+    }""")
+    assert info['inside'] and info['reachable'], (str(target), info)
+    return node
+
+
+def tab(page, name):
+    visible(page, f'#social-switch [data-social-tab="{name}"]', scroll=True).click()
+    page.locator('#social-'+name).wait_for(state='visible')
+    for other in {'chat','party','trade'}-{name}:
+        assert page.locator('#social-'+other).is_hidden()
+
+
+def scene(page, report, out, name, selector=CHAT):
+    settle(page)
+    node = visible(page, selector)
+    info = node.evaluate("""el=>{
+      const r=el.getBoundingClientRect(),root=document.documentElement;
+      return {x:r.x,y:r.y,width:r.width,height:r.height,scrollX,scrollY,
+       fixed:!scrollX&&!scrollY&&root.scrollHeight<=innerHeight&&root.scrollWidth<=innerWidth,
+       horizontalOverflow:el.scrollWidth-el.clientWidth};
+    }""")
+    assert info['fixed'] and info['horizontalOverflow'] <= 1, (name, info)
+    report[name] = info
+    page.screenshot(path=out/(name+'.png'))
+
+
+def compose(page, selector, text):
+    # Exercise the browser's DOM composition sequence. This does not emulate
+    # a system Pinyin candidate window, conversion accuracy, or keyboard layout.
+    field = page.locator(selector)
+    field.focus()
+    field.evaluate("""el=>el.dispatchEvent(new CompositionEvent('compositionstart',
+      {bubbles:true,data:''}))""")
+    page.keyboard.insert_text(text)
+    field.evaluate("""el=>{
+      for(const type of ['keydown','keypress','keyup'])el.dispatchEvent(
+       new KeyboardEvent(type,{key:'Enter',code:'Enter',isComposing:true,bubbles:true,cancelable:true}));
+    }""")
+    assert field.input_value() == text
+    assert field.evaluate('el=>document.activeElement===el')
+    assert page.locator('#chat-send').is_disabled()
+    field.evaluate("""(el,text)=>el.dispatchEvent(new CompositionEvent('compositionend',
+       {bubbles:true,data:text}))""", text)
+
+
+def exercise(page, out, report, size):
+    shots = report['scenes']
+    def shot(label, selector=CHAT):
+        scene(page, shots, out, size+'-'+label, selector)
+
+    close(page, 'chat-panel')
+    page.evaluate('socialFixture.reset()')
+    start = page.evaluate('socialFixture.posts.length')
+    page.locator('#world').focus()
+    page.keyboard.press('Enter')
+    compose(page, '#field-draft', '附近你好')
+    assert page.locator(CHAT).is_hidden()
+    assert page.locator('#chat-text').input_value() == '附近你好'
+    assert page.evaluate('socialFixture.posts.length') == start
+    page.locator('#field-draft').press('Escape')
+    front(page, 'chat-panel')
+    tab(page, 'chat')
+    visible(page, '#chat-clear', scroll=True).click()
+    visible(page, '#chat-channel', scroll=True).select_option('local')
+    assert page.locator('#chat-recipient').is_disabled()
+    text = page.locator('#chat-text')
+    text.fill('中'*64)
+    assert page.locator('#chat-send').is_disabled()
+    assert '128 / 127' in page.locator('#chat-length').text_content()
+    text.fill('')
+    compose(page, '#chat-text', '附近你好')
+    text.press('Enter')
+    text.press_sequentially('iqm')
+    assert text.input_value() == '附近你好iqm'
+    for selector in ('#skills-panel', '#quest-panel', '#world-map-panel'):
+        assert page.locator(selector).is_hidden()
+    assert page.evaluate('socialFixture.posts.length') == start
+    close(page, 'chat-panel')
+    front(page, 'chat-panel')
+    tab(page, 'chat')
+    assert text.input_value() == '附近你好iqm'
+    assert page.locator('#chat-channel').input_value() == 'local'
+    send = visible(page, '#chat-send', scroll=True)
+    assert send.is_enabled()
+    send.click()
+    page.wait_for_function('!chatUI.busy && document.querySelector("#chat-messages").textContent.includes("未确认送达")')
+    assert send.is_disabled() and text.input_value() == ''
+    assert page.locator('#field-draft').input_value() == ''
+    assert page.evaluate('socialFixture.posts.length') == start+1
+    visible(page, '#chat-messages li', scroll=True)
+    shot('local')
+    close(page, 'chat-panel')
+
+    # The actual canvas hit-test and right-click menu must expose this hero.
+    settle(page)
+    point = page.evaluate('socialFixture.heroPoint()')
+    page.locator('#world').click(position=point, button='right')
+    menu = page.locator('#scene-menu')
+    menu.wait_for(state='visible')
+    hero = menu.get_by_role('button', name='其他玩家 · East', exact=True)
+    if hero.count():
+        hero.click()
+    add = visible(page, menu.get_by_role('button', name='添加好友', exact=True))
+    assert add.is_enabled()
+    add.hover()
+    shot('menu', '#scene-menu')
+    add.click()
+    page.wait_for_function('!chatUI.contacts.flight && document.querySelector("#chat-contacts").textContent.includes("East")')
+    assert page.locator('#social-chat').is_visible()
+    assert page.evaluate('socialFixture.posts.length') == start+2
+    page.evaluate('socialFixture.friend()')
+    whisper = visible(page, page.locator('#chat-contacts').get_by_role('button', name='私聊', exact=True), scroll=True)
+    shot('friends')
+    whisper.click()
+    assert page.locator('#chat-channel').input_value() == 'whisper'
+    assert page.locator('#chat-recipient').input_value() == 'East'
+    assert text.evaluate('el=>document.activeElement===el')
+    close(page, 'chat-panel')
+
+    page.evaluate('socialFixture.friendInvitation(true)')
+    shot('friend-notice', '#social-notice')
+    page.locator('#social-notice').click()
+    page.locator('#social-chat').wait_for(state='visible')
+    contacts = page.locator('#chat-contacts')
+    for label in ('同意', '拒绝'):
+        assert visible(page, contacts.get_by_role('button', name=label, exact=True), scroll=True).is_enabled()
+    page.evaluate('socialFixture.friendInvitation(false)')
+    assert contacts.get_by_role('button', name='同意', exact=True).count() == 0
+    close(page, 'chat-panel')
+
+    page.evaluate("socialFixture.party('invitation')")
+    shot('party-notice', '#social-notice')
+    page.locator('#social-notice').click()
+    page.locator('#social-party').wait_for(state='visible')
+    for action in ('accept', 'decline'):
+        assert visible(page, f'[data-party-action="{action}"]', scroll=True).is_enabled()
+    shot('party-request')
+    page.evaluate("socialFixture.party('joined')")
+    assert 'East' in page.locator('#social-party').inner_text()
+    for action in ('transfer','leave'):
+        assert visible(page, f'[data-party-action="{action}"]', scroll=True).is_enabled()
+    shot('party')
+    tab(page, 'chat')
+    page.locator('#chat-channel').select_option('party')
+    text.fill('队伍草稿')
+    assert send.is_enabled()
+    page.evaluate("socialFixture.party('idle')")
+    assert text.input_value() == '' and send.is_disabled()
+    assert page.locator('#chat-channel').input_value() == 'whisper'
+    close(page, 'chat-panel')
+
+    page.evaluate("socialFixture.trade('incoming')")
+    shot('trade-notice', '#social-notice')
+    page.locator('#social-notice').click()
+    page.locator('#social-trade').wait_for(state='visible')
+    for action in ('accept','reject'):
+        assert visible(page, f'[data-trade-action="{action}"]', scroll=True).is_enabled()
+    shot('trade-request')
+    page.evaluate("socialFixture.trade('open',5)")
+    for selector in ('#trade-gold','#trade-item','#trade-count','[data-trade-action="ready"]'):
+        visible(page, selector, scroll=True)
+    shot('trade-offer')
+    page.evaluate("socialFixture.trade('both_ready',5)")
+    visible(page, '[data-trade-action="confirm"]', scroll=True).click()
+    commit = visible(page, '[data-trade-action="commit"]', scroll=True)
+    assert commit.is_enabled()
+    shot('trade-check')
+    # Hold the old keyboard activation across a revised quote. It must not
+    # reach commit or another action when the browser dispatches keyup.
+    commit.focus()
+    page.keyboard.down('Space')
+    try:
+        page.evaluate("socialFixture.trade('conflict',6)")
+    finally:
+        page.keyboard.up('Space')
+    assert commit.is_hidden() or commit.is_disabled()
+    assert visible(page, '[data-trade-action="cancel"]', scroll=True).is_enabled()
+    shot('trade-repriced')
+    close(page, 'chat-panel')
+    front(page, 'chat-panel')
+    tab(page, 'trade')
+    assert commit.is_hidden() or commit.is_disabled()
+    close(page, 'chat-panel')
+    page.evaluate("socialFixture.trade('cancelled')")
+    settle(page)
+    posts = page.evaluate('n=>socialFixture.posts.slice(n)', start)
+    assert len(posts) == 2, posts
+    assert posts[0]['path'] == '/api/chat/channel' and posts[0]['body']['text'] == '附近你好iqm'
+    assert posts[1]['path'] == '/api/chat/contact' and posts[1]['body']['name'] == 'East'
+    assert not page.evaluate('__offlineForbidden')
+    report['checks'].append(dict(viewport=size, synthetic_posts=['local', 'friend_invite'],
+                                 trade_writes=0, party_writes=0, stale_commit=False))
+
+
+def verify(page, out, report):
+    report.update(synthetic=True, player_time_seconds=0, scenes={}, limits=[
+        'DOM composition events only. No system IME candidate interaction.',
+        'All social inputs are synthetic, without accounts, network gameplay or settlement.'])
+    page.set_default_timeout(5000)
+    seed(page)
+    page.evaluate((ROOT/FIXTURE).read_text())
+    for width, height in VIEWPORTS:
+        page.set_viewport_size(dict(width=width, height=height))
+        settle(page)
+        exercise(page, out, report, f'{width}x{height}')
+
+
+if __name__ == '__main__':
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('--output', required=True)
+    args = parser.parse_args()
+    raise SystemExit(run_page(args.output, 'social-scenes-', SOURCES, verify))

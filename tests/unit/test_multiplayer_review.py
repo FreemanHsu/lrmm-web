@@ -1,0 +1,58 @@
+"""Local-only session reducer and single-use departure checks."""
+import _paths
+import json
+from pathlib import Path
+from types import SimpleNamespace
+import struct
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+import bridge
+import standalone
+import review_multiplayer_session as review
+
+with patch.object(sys, 'path', [str(_paths.ROOT/'tests/browser'), *sys.path]):
+    from interrupt_exit import InterruptedExit
+
+
+class Review(unittest.IsolatedAsyncioTestCase):
+    async def test_only_once_after_real_transition_processing(self):
+        runtime = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for module in (bridge, standalone):
+            self.enterContext(patch.object(module, 'RUNTIME', runtime))
+        self.enterContext(patch.object(standalone, 'WEB', runtime))
+        gateway = InterruptedExit()
+        gateway.client = SimpleNamespace(characters=[],zone=object(),character={'pets': []})
+        entry = b'\x66' + struct.pack('<IH',100,2) + bytes(113)
+        for i in range(2):
+            await gateway.on_packet(entry,1)
+            gateway.world['map']='057'
+            gateway.phase='online'
+            gateway.ready=gateway.loaded=True
+            if i==0:
+                with self.assertRaises(ConnectionAbortedError):
+                    await gateway.on_packet(b'\xb0',2)
+            else:
+                await gateway.on_packet(b'\xb0',3)
+            self.assertEqual(gateway.phase,'transitioning')
+            self.assertIsNone(gateway.world)
+        events=[r['type']for r in gateway.events]
+        self.assertEqual(events.count('fault'),1)
+        self.assertLess(events.index('map_leave'),events.index('fault'))
+
+    def test_measured_time_ignores_long_gaps_and_unready_frames(self):
+        rows=[dict(kind='sample',stamp=t*1000,input='pointerdown')for t in (0,15,50,60)]
+        rows.extend(dict(kind='sample',stamp=t*1000,frames=100,ready=t!=50,visible=True,
+                        map='003',epoch=2,entry=3)for t in range(0,61,10))
+        window=review.window(rows)
+        self.assertEqual(window['net_s'],15)
+        self.assertEqual(window['gaps_s'],[35])
+
+    def test_same_generation_updates_not_double_spawns(self):
+        root=Path(self.enterContext(tempfile.TemporaryDirectory()))
+        row=dict(epoch=5,type='entity',entity=dict(key='3:12',entry_generation=4))
+        gone=dict(epoch=5,type='entity_removed',key='3:12',entry_generation=4)
+        log=root/'events'
+        log.write_text(''.join(json.dumps(e)+'\n' for e in (row,row,gone,gone)))
+        self.assertEqual(review.boundaries(log,5,5,2048),dict(hero_enter=1,hero_update=1,hero_exit=2,wrong_exit=1))

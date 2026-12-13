@@ -1,0 +1,228 @@
+/* Common party and exchange views. Only authoritative, entry-bound snapshots
+   grant actions. Closing this window cannot cancel a pending server write. */
+(function(root){
+ 'use strict';
+ const key={party:'party',trade:'player_trade'};
+ const statuses={idle:'右击附近玩家，选择「交换」。请先靠近到一格以内并停步。',
+  incoming:'想和你交易',requesting:'正在请求交易',outgoing:'等待对方接受',accepting:'等待开启交易',
+  open:'核对报价',offering:'等待服务器同步报价',ready:'已准备，等待对方',both_ready:'双方已准备，请再次核对',
+  confirming:'已提交结算，等待双方资产回执',confirmed:'已成交，个人资产核对一致',conflict:'交易状态冲突',
+  unconfirmed:'交易结果未明，禁止补发',rejected:'交易被拒绝',rejecting:'正在拒绝',reject_sent:'拒绝已发出',
+  cancelling:'正在取消',cancel_sent:'取消已发出',cancelled:'交易已取消'};
+ const peer=({key,name,entry_generation})=>({key,name,entry_generation});
+ const integer=(value,min,max)=>Number.isSafeInteger(value)&&value>=min&&value<=max;
+ class SocialUI{
+  constructor({document:doc,getContext,post,itemName}){
+   this.doc=doc;this.getContext=getContext;this.post=post;this.itemName=itemName;
+   this.el=id=>doc.getElementById(id);
+   this.tabs=[...doc.querySelectorAll('[data-social-tab]')];
+   for(const tab of this.tabs)tab.onclick=()=>this.show(tab.dataset.socialTab);
+   this.el('social-notice').onclick=()=>this.open(this.party?.invitation?'party':this.trade?.locked?'trade':'chat');
+   this.clear();
+  }
+  clear(){
+   if(this.binding?.world)delete this.binding.world.party;
+   this.binding=this.party=this.trade=this.flight=this.review=this.uncertain=null;
+   this.show('chat');this.note('');this.paint();
+  }
+  show(tab){
+   this.tab=tab;
+   for(const button of this.tabs){
+    const selected=button.dataset.socialTab===tab;
+    button.setAttribute('aria-pressed',String(selected));
+    this.el(button.getAttribute('aria-controls')).hidden=!selected;
+   }
+   this.review=null;this.paintTrade();this.alert();
+   this.el('chat-panel').scrollTop=0;
+  }
+  open(tab){
+   const panel=this.el('chat-panel');
+   if(!panel.hasAttribute('data-front'))this.doc.querySelector('[data-panel-target="chat-panel"]')?.click();
+   this.show(tab);
+  }
+  note(text){this.el('social-status').textContent=text}
+  current(){
+   const b=this.binding,c=this.getContext();
+   return !!b&&c?.ready===true&&c.phase==='online'&&c.world===b.world&&c.epoch===b.epoch&&c.generation===b.generation;
+  }
+  sync(state,generation){
+   if(!state.world||state.phase!=='online'){this.clear();return}
+   if(this.binding?.world!==state.world||this.binding?.epoch!==state.epoch||
+      this.binding?.entry!==state.entry_generation||this.binding?.generation!==generation){
+    this.clear();
+    this.binding={world:state.world,epoch:state.epoch,entry:state.entry_generation,generation};
+   }
+   for(const kind in key)this.apply(kind,state[key[kind]]);
+   this.paint();
+  }
+  apply(kind,value){
+   const b=this.binding;
+   if(!b||!value||value.epoch!==b.epoch||value.entry_generation!==b.entry||!Number.isSafeInteger(value.revision)||
+      value.revision<(this[kind]?.revision??0))return;
+   if(kind==='party'){
+    if(!Array.isArray(value.members)||!value.capabilities)return;
+    b.world.party=value;
+   }else{
+    if(!Array.isArray(value.allowed)||!value.mine||!value.theirs)return;
+    this.review=null;
+   }
+   this[kind]=value;
+   if(this.uncertain?.kind===kind&&value.revision>this.uncertain.revision){
+    this.uncertain=null;this.note('');
+   }
+  }
+  event(e){
+   if(e.type==='ready'&&this.current()){this.paint();return}
+   if(!this.binding||e.epoch!==this.binding.epoch||
+      (e.generation!==undefined&&e.generation!==this.binding.generation))return;
+   if(e.type==='chat_state'){this.alert();return}
+   if(e.type==='entity'||e.type==='entity_removed'){if(this.party?.members.length)this.paintParty();return}
+   const kind=e.type==='party_state'?'party':e.type==='player_trade'?'trade':null;
+   if(!kind)return;
+   const before=this[kind];
+   this.apply(kind,e[key[kind]]);
+   if(before===this[kind])return;
+   if(kind==='party')this.paintParty();else this.paintTrade();
+   this.alert();
+  }
+  allowed(kind,action){
+   if(!this.current()||this.flight||this.uncertain)return false;
+   if(kind==='trade')return this.trade?.allowed.includes(action);
+   return !this.trade?.locked&&this.party?.capabilities[action]===true;
+  }
+  canInvite(kind,e){
+   return !!(this.allowed(kind,'invite')&&e?.kind===3&&e.name&&this.binding.world.entities[e.key]===e&&
+    root.chatUI?.chat?.contacts?.peers?.some(p=>p.name===e.name&&p.key===e.key&&p.generation===e.entry_generation));
+  }
+  invite(kind,e){
+   if(!this.canInvite(kind,e))return;
+   this.open(kind);
+   return this.send(kind,'invite',this[kind],{[kind==='trade'?'peer':'target']:peer(e)});
+  }
+  async send(kind,action,view,extra={}){
+   if(!view||this[kind]!==view||!this.allowed(kind,action))return;
+   if(typeof root.crypto?.randomUUID!=='function'){this.note('当前环境不能安全生成请求编号。');return}
+   const {epoch,entry_generation,revision}=view;
+   const body={epoch,entry_generation,revision,request_id:root.crypto.randomUUID(),action,...extra};
+   if(kind==='trade'&&action!=='invite')body.peer=view.peer;
+   if(kind==='trade'&&['ready','confirm'].includes(action))body.expected={mine:view.mine,theirs:view.theirs};
+   const ticket=this.flight={kind,revision};
+   this.review=null;this.note('正在提交…');this.paint();
+   try{
+    const result=await this.post(kind==='party'?'/api/party':'/api/player-trade',body);
+    if(this.flight!==ticket||!this.current())return;
+    if(this[kind]===view&&result?.[key[kind]]?.revision>revision)this.apply(kind,result[key[kind]]);
+    if(this[kind]===view)throw Error('没有收到当前操作状态');
+    this.note('');
+   }catch(error){
+    if(this.flight!==ticket)return;
+    if(this[kind].revision>revision)this.note('');
+    else if(error.serverRejected)this.note(error.message);
+    else{this.uncertain=ticket;this.note('未能核实发送结果。暂停操作，请同步核对，不会自动重发。')}
+   }finally{
+    if(this.flight===ticket){this.flight=null;this.paint()}
+   }
+  }
+  add(parent,tag,text){
+   const node=this.doc.createElement(tag);node.textContent=text;parent.append(node);return node;
+  }
+  button(parent,kind,action,label,run){
+   const button=this.add(parent,'button',label);button.type='button';button.dataset[kind+'Action']=action;
+   button.disabled=!this.allowed(kind,action==='commit'?'confirm':action);
+   button.onclick=()=>{if(parent.contains(button)&&!button.disabled)run()};
+  }
+  alert(){
+   const node=this.el('social-notice');
+   const label=this.party?.invitation?'收到组队邀请':this.trade?.status==='incoming'?'收到交易邀请':
+    this.trade?.locked&&(this.tab!=='trade'||this.el('chat-panel').hidden)?'查看交易':root.chatUI?.chat?.contacts?.invitations?.length?'收到好友申请':'';
+   node.hidden=!label;node.textContent=label;
+  }
+  paint(){this.paintParty();this.paintTrade();this.alert()}
+  paintParty(){
+   const node=this.el('social-party'),v=this.party;
+   node.replaceChildren();
+   if(!v?.active){this.add(node,'p','当前没有可用的队伍信息。');return}
+   if(v.notice)this.add(node,'p',v.notice);
+   if(v.invitation){
+    const invitation_id=v.invitation.id;
+    this.add(node,'h3',v.invitation.name+' 邀请你组队');
+    for(const [action,label] of [['accept','接受组队'],['decline','拒绝邀请']])
+     this.button(node,'party',action,label,()=>this.send('party',action,v,{invitation_id}));
+   }
+   if(v.operation&&['sending','sent_unconfirmed','unconfirmed'].includes(v.operation.status)&&
+      !(v.notice&&['accept','decline'].includes(v.operation.action)&&v.operation.status==='sent_unconfirmed'))
+    this.add(node,'p',v.operation.status==='sending'?'正在发送':'已提交，原服未确认结果。');
+   if(!v.members.length&&!v.invitation)this.add(node,'p','尚未组队。右击附近玩家，选择「邀请组队」。');
+   const world=this.binding.world;
+   for(const m of v.members){
+    const row=this.add(node,'div','');row.className='social-row';
+    this.add(row,'strong',(m.leader?'队长 · ':'')+m.name+'  Lv.'+m.level);
+    this.add(row,'small','地图 '+m.map+(m.max_hp?'  生命 '+m.hp+'/'+m.max_hp:''));
+    const target=world.entities['3:'+m.entity_id];
+    if(v.capabilities.transfer&&!m.leader&&target?.name===m.name&&m.map===world.map)
+     this.button(row,'party','transfer','转让队长',()=>{
+      if(world.entities[target.key]===target)this.send('party','transfer',v,{target:peer(target)});
+     });
+   }
+   if(v.members.length)this.button(node,'party','leave','离开队伍',()=>this.send('party','leave',v));
+  }
+  paintTrade(){
+   const node=this.el('social-trade'),v=this.trade;
+   node.replaceChildren();
+   if(!v){this.add(node,'p','进入游戏后可查看交易。');return}
+   this.add(node,'h3',(v.peer?.name?v.peer.name+' · ':'')+(statuses[v.status]||'请同步核对'));
+   if(v.reason)this.add(node,'p',v.reason);
+   if(v.matches_preimage!==undefined)this.add(node,'p',v.matches_preimage?'本端与原前像一致，仍须双方重登核对。':'本端资产已变化，仍须双方重登核对。');
+   if(!v.peer)return;
+   const action=(id,label,fn)=>{if(v.allowed.includes(id))this.button(node,'trade',id,label,fn||(()=>this.send('trade',id,v)))};
+   action('accept','接受交易');action('reject','拒绝交易');
+   if(v.status==='incoming'||!v.locked&&v.status!=='confirmed')return;
+   const offers=this.add(node,'div','');offers.className='social-offers';
+   for(const [title,offer] of [['我付出',v.mine],['我收到',v.theirs]]){
+    const col=this.add(offers,'div','');this.add(col,'strong',title);this.add(col,'p',offer.gold+' 金币');
+    for(const row of offer.items)this.add(col,'p',this.itemName(row)+' × '+row.count);
+   }
+   const world=this.binding.world;
+   const numeric=(parent,label,id,min,max)=>{
+    const field=this.add(this.add(parent,'label',label),'input','');
+    Object.assign(field,{type:'number',min:String(min),max:String(max),value:String(min),id});
+    return field;
+   };
+   if(v.allowed.includes('item')){
+    const pocket=world.inventory.pocket,rows=Object.entries(pocket).filter(([,r])=>v.item_limits[r.item]>=r.count&&
+     ['option','option_level','duration','synergy','synergy_level'].every(k=>r[k]===0));
+    if(rows.length){
+     const select=this.add(this.add(node,'label','普通物品 '),'select','');select.id='trade-item';
+     for(const [slot,r] of rows)this.add(select,'option',this.itemName(r)+' × '+r.count+' · 背包第 '+(+slot+1)+' 格').value=slot;
+     const count=numeric(node,'数量 ','trade-count',1,rows[0][1].count);
+     select.onchange=()=>{count.value='1';count.max=String(rows.find(([s])=>s===select.value)[1].count)};
+     action('item','放入物品',()=>{
+      const expected_item=rows.find(([s])=>s===select.value)?.[1];
+      if(!expected_item||!integer(count.valueAsNumber,1,expected_item.count))return this.note('请核对数量。');
+      this.send('trade','item',v,{slot:+select.value,expected_item,count:count.valueAsNumber});
+     });
+    }else this.add(node,'p','背包中没有可放入的普通物品。');
+   }
+   if(v.allowed.includes('gold')){
+    const expected_gold=world.player.gold,min=v.mine.gold+1,max=Math.min(v.max_gold,expected_gold);
+    if(max>=min){
+     const gold=numeric(node,'金币总报价（最高 '+max+'） ','trade-gold',min,max);
+     action('gold','更新金币',()=>{
+      if(!integer(gold.valueAsNumber,min,max))return this.note('请填写 '+min+' 至 '+max+' 的整数。');
+      this.send('trade','gold',v,{gold:gold.valueAsNumber,expected_gold});
+     });
+    }
+   }
+   if(v.status==='open')this.add(node,'small','每方一格普通物品。金币只能增加，降低报价或替换物品请取消重开。');
+   action('ready','锁定报价');
+   if(this.review===v){
+    this.add(node,'p','确认后将提交以上物品与金币，请核对对方和双方报价。');
+    this.button(node,'trade','commit','确认成交',()=>{
+     if(this.review===v)this.send('trade','confirm',v);
+    });
+   }else action('confirm','核对成交',()=>{if(this.trade===v){this.review=v;this.paintTrade()}});
+   action('cancel','取消交易');
+  }
+ }
+ root.SocialUI=SocialUI;
+})(window);

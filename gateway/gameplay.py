@@ -52,3 +52,63 @@ def attack_event(body,player_id):
         source=f'{a>>13}:{a&8191}';target=f'{b>>13}:{b&8191}'
     else:raise ValueError('Invalid ordinary attack result')
     return {'source':source,'target':target,'flags':flags,'damage':damage,'extra':extra,'opcode':body[0]}
+
+
+def observe_combat_entry(entries, entity):
+    """Remember monster IDs across 6D removals, scoped to one map entry."""
+    if entity['kind'] != 4:
+        return
+    key, generation = entity['key'], entity['entry_generation']
+    previous = entries.get(key)
+    if previous is None or previous[0] != generation:
+        # A first sighting can show spectators' hits. Once reused, only a
+        # fresh command from a specific local actor establishes a new binding.
+        entries[key] = (generation, None if previous is None else set())
+
+
+def bind_combat_actor(entries, key, generation, actor):
+    current = entries.get(key)
+    if current and current[0] == generation and current[1] is not None:
+        current[1].add(actor)
+
+
+def bind_attack_event(event, world, entries):
+    """Return an attributable HP target. Keep uncertain results as logs only.
+
+    Neither 7B nor 7C contains a spawn number. A 78 or 6E may change the
+    current monster without introducing a new generation. Only full entries
+    call observe_combat_entry. These bindings never create attack requests.
+    """
+    entities = world['entities']
+    after_death = False
+    for role in ('source', 'target'):
+        key = event[role]
+        if not key.startswith('4:'):
+            continue
+        monster = entities.get(key)
+        current = entries.get(key)
+        if not monster:
+            event[role + '_unresolved'] = True
+            return None
+        generation = monster.get('entry_generation')
+        if current:
+            observed, actors = current
+            fresh = (role == 'target' and event['opcode'] == 0x7b and
+                     actors is not None and any(event['source'] == f"{actor}:{world['player']['entity_id']}"
+                                                for actor in actors))
+            if observed != generation or (actors is not None and not fresh):
+                event[role + '_unresolved'] = True
+                return None
+        if generation is not None:
+            event[role + '_entry_generation'] = generation
+        if monster.get('status') == 1:
+            # A 6E death can precede the last 7B/7C. Keep the verified
+            # name until 6D, but never emit a second HP update or death.
+            if current is None or generation is None:
+                event[role + '_unresolved'] = True
+                return None
+            after_death = True
+    if after_death:
+        event['received_after_death'] = True
+        return None
+    return entities.get(event['target'])

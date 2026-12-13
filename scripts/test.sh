@@ -87,6 +87,7 @@ node tests/js/test_minimap_ui.js
 node --test tests/js/test_world_map_ui.js
 node --test tests/js/test_map_bgm_ui.js
 node tests/js/test_chat_ui.js
+node tests/js/test_social_ui.js
 node tests/js/test_remote_presence.js
 node tests/js/test_selfheal_ui.js
 node tests/js/test_selfheal_presentation.js
@@ -117,6 +118,7 @@ node tests/js/test_npc_blocks.js
 node tests/js/test_map_collision.js
 node tests/js/test_core_ui.js
 node tests/js/test_ordinary_pickup_ui.js
+node tests/js/test_phase7_combat.js
 node tests/js/test_pet_actor_slots.js
 node tests/js/test_pet_ui.js
 node tests/js/test_pet_care.js

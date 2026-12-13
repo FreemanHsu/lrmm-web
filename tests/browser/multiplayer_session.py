@@ -19,12 +19,19 @@ ROOT = Path(__file__).resolve().parents[2]
 LOCAL = build_opener(ProxyHandler({}))
 
 MEASURE = """(() => {
- let last=performance.now(), start=last, times=[];
+ let last=performance.now(), start=last, times=[],entry=null;
  const stamp=()=>performance.timeOrigin+performance.now();
  const report=data=>window.recordSample({stamp:stamp(),...data});
  function sample(t){
   if(t>last)times.push(t-last);
   last=t;
+  const live=window.worldPreview?.live;
+  const coordinate=live?.ready?[live.epoch,live.entryGeneration].join('-'):null;
+  if(coordinate!==entry){
+   entry=coordinate;
+   report({ready_edge:!!coordinate,map:window.worldPreview?.liveWorld?.map,epoch:live?.epoch,
+    entry:live?.entryGeneration,visible:!document.hidden});
+  }
   if(t-start>=10000){
    times.sort((a,b)=>a-b);
    const v=window.worldPreview, c=v?.live;
@@ -40,7 +47,15 @@ MEASURE = """(() => {
  requestAnimationFrame(sample);
  for(const type of ['pointerdown','keydown','drop','change'])
   document.addEventListener(type,e=>{
-   if(e.isTrusted&&!e.repeat&&!e.isComposing)report({input:type,tag:e.target.tagName});
+   if(!e.isTrusted||e.repeat||e.isComposing)return;
+   const begin=performance.now();
+   report({input:type,tag:e.target.tagName});
+   if(entry&&!document.hidden){
+    const bound=entry;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     if(entry===bound&&!document.hidden)report({input_frame_ms:performance.now()-begin,kind_input:type});
+    }));
+   }
   },true);
 })()"""
 
@@ -71,7 +86,7 @@ class Room:
         self.browser = browser
         self.seats = {}
 
-    def start(self, label, port, config, runtime, *, fresh=False):
+    def start(self, label, port, config, runtime, *, fresh=False, interrupt_exit=False):
         require(label in ('A','B','C') and label not in self.seats, 'Seat occupied')
         require(18803<=port<=18899 and not listener(port), 'Port unavailable')
         config, runtime = Path(config).resolve(strict=True), Path(runtime).resolve(strict=True)
@@ -84,8 +99,9 @@ class Room:
             require(last.get('type')=='phase' and last.get('phase')=='offline', 'Review previous session')
         seat = Seat(self,label,port)
         env = dict(os.environ,LRMM_HTTP_PORT=str(port),LRMM_CONFIG=str(config),LRMM_RUNTIME=str(runtime))
+        script = 'tests/browser/interrupt_exit.py' if interrupt_exit else 'gateway/standalone.py'
         with (self.out/(label+'.log')).open('xb') as output:
-            seat.process = subprocess.Popen([sys.executable,'-B','gateway/standalone.py'],
+            seat.process = subprocess.Popen([sys.executable,'-B',script],
                 cwd=ROOT,env=env,stdout=output,stderr=subprocess.STDOUT,umask=0o077)
         self.seats[label] = seat
         try:
@@ -103,6 +119,7 @@ class Room:
                     require(content==seat.fetch(path.name),'Unexpected web source')
                     hashes[path.name] = sha256(content).hexdigest()
             seat.record('start',epoch=state['epoch'],pid=seat.process.pid,web=hashes,
+                        entry_script=script,entry_sha=sha256((ROOT/script).read_bytes()).hexdigest(),
                         gateway={p.name:sha256(p.read_bytes()).hexdigest() for p in (ROOT/'gateway').glob('*.py')},
                         browser=self.browser.version)
             seat.open()
@@ -144,11 +161,26 @@ class Seat:
         if event['eventName']!='message':
             return
         self.stream_count += 1
+        data = json.loads(event['data'])
+        if data.get('type') in ('party_state','player_trade','chat_state','snapshot'):
+            self.record('social',event=data['type'],**self.social_summary(data.get('state') or data))
         if self.probes:
-            value = json.dumps(json.loads(event['data']),ensure_ascii=False)
+            value = json.dumps(data,ensure_ascii=False)
             for probe in self.probes.values():
                 if probe[0] in value:
                     probe[2] += 1
+
+    @staticmethod
+    def social_summary(data):
+        party, trade, chat = (data.get(k) or {} for k in ('party','player_trade','chat'))
+        contacts = chat.get('contacts') or {}
+        return dict(epoch=data.get('epoch'),party_size=len(party.get('members',[])),
+                    party_invite=bool(party.get('invitation')),party_op=(party.get('operation') or {}).get('status'),
+                    trade=trade.get('status'),trade_revision=trade.get('revision'),
+                    offers=any(offer and (offer.get('items') or offer.get('gold'))
+                               for offer in (trade.get('mine'),trade.get('theirs'))),
+                    friends=len(contacts.get('friends',[])),blocked=len(contacts.get('blocked',[])),
+                    party_messages=sum(m.get('channel')=='party' for m in chat.get('messages',[])))
 
     def record(self,kind,**values):
         with (self.room.out/'timeline.ndjson').open('a') as out:
@@ -195,7 +227,10 @@ class Seat:
             'phase','pending','packet_counts','latest','growth_operation','storage_operation',
             'skill_allocation_operation','equipment_operation','pet_operation','quest_action',
             'creation_operation','inventory_operation','shop_operation')}
-        data['world'] = {k:w.get(k) for k in ('map','player','inventory','pets','skill_points',
+        data['social'] = self.social_summary(s)
+        data['starter'] = [dict(status=r.get('status'),stages=list((r.get('postcondition') or {}).keys()))
+                           for r in (s.get('starter_reward') or {}).get('operations',[])]
+        data['world'] = {k:w.get(k) for k in ('map','player','inventory','pets','pets_snapshot_complete','skill_points',
             'skills','quests','combat','drops','pickup_pending','entities','inventory_operation')}
         data['operations'] = {key:val.get('status') for key,val in s.items()
                               if key.endswith('_operation') and isinstance(val,dict)}

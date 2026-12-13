@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+客户端独立工作树已用原 1707 验证双人跨图、组队聊天、争拾和小额交易。见[玩家操作](docs/WORLD-LOOP.md)与[阶段记录](docs/evidence/client-phase-7/stage-acceptance.md)。[接续开发](docs/tasks/CLIENT-7-10.md)列出未验项目。下文自研入口对应本工作树基线。
+
 同一套网页支持两个独立入口，分别连接原 1707 测试服和本机重制版。
 
 **独立重制版 S1 已可本机试玩。** 在资源已就绪的 MacBook 上运行 `server/s1 demo`，打开[重制版入口](http://[::1]:18801/?mode=remake)。[启动与账号说明](server/README.md) · [S1 验收](server/acceptance/s1/ACCEPTANCE.md)。下方原服玩法和网关说明仅适用于旧入口。

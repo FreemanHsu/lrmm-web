@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const source=fs.readFileSync(__dirname+'/../../web/chat-ui.js','utf8');
+const contactsSource=fs.readFileSync(__dirname+'/../../web/social-contacts.js','utf8');
 const clone=x=>JSON.parse(JSON.stringify(x));
 class Node {
  constructor(tag='DIV'){this.tagName=tag.toUpperCase();this.value='';this.children=[];this.hidden=false;this.listeners={};this.textContent=''}
@@ -17,14 +18,16 @@ const outgoing=(extra={})=>({id:1,epoch:3,channel:'whisper',direction:'outgoing'
 const incoming=(extra={})=>({id:2,epoch:3,channel:'whisper',direction:'incoming',sender:'Player2',text:'reply',status:'received',...extra});
 function fixture(initial=chat()){
  const nodes=Object.fromEntries(['panel','recipient','text','send','clear','messages','status','policy'].map(k=>[k,new Node(k==='recipient'?'input':k==='text'?'textarea':'div')]));
- nodes.draft=new Node('input');nodes.length=new Node('small');
+ nodes.draft=new Node('input');nodes.length=new Node('small');nodes.contacts=new Node('section');
+ nodes.emote=new Node('select');nodes['emote-label']=new Node('label');
+ nodes.channel=new Node('select');nodes.channel.options=['whisper','local','party'].map(value=>({value}));
  nodes.panel.hidden=true;
  const document={getElementById:id=>id==='field-draft'?nodes.draft:nodes[id.slice(5)],createElement:tag=>new Node(tag),
   querySelector:selector=>{assert.equal(selector,'[data-panel-target="chat-panel"]');return {click(){nodes.panel.hidden=!nodes.panel.hidden}}}};
  let sequence=0;const calls=[],context={epoch:3,generation:7,world:{},ready:true,phase:'online'};
  const window={document,crypto:{randomUUID:()=>`request-${++sequence}`}};
  const forbidden=()=>{throw Error('Only the injected transport is allowed')};
- vm.runInNewContext(source,{window,fetch:forbidden,XMLHttpRequest:forbidden,EventSource:forbidden,WebSocket:forbidden});
+ vm.runInNewContext(contactsSource+'\n'+source,{window,fetch:forbidden,XMLHttpRequest:forbidden,EventSource:forbidden,WebSocket:forbidden});
  const ui=new window.ChatUI({document,getContext:()=>context,onSend:body=>new Promise((resolve,reject)=>calls.push({body:clone(body),resolve,reject}))});
  const snapshot=c=>({...context,chat:c});ui.sync(snapshot(initial),context.generation);
  const draft=(recipient='Player2',text='hello')=>{nodes.recipient.value=recipient;nodes.text.value=text;nodes.text.emit('input')};
@@ -119,6 +122,80 @@ async function check(name,fn){await fn();passed++;console.log('ok - '+name)}
   assert.match(f.allText(),/回复内容/);
   assert.equal(posts.length,1);
  });
+ await check('only exact local emotes render as emotes, always as a draft before sending',async()=>{
+  const f=fixture(),posts=[],{emote,text,draft,send}=f.nodes,label=f.nodes['emote-label'];
+  const pick=code=>{emote.value=code;emote.emit('change')};
+  const state=(local,messages=[])=>chat(messages,{entry_generation:8,channels:{local,party_revision:3}});
+  f.ui.onChannel=async body=>{posts.push(clone(body));return {}};
+  f.ui.sync({...f.snapshot(state(false)),entry_generation:8},7);
+  assert.ok(emote.disabled&&label.hidden);pick('@a');assert.equal(text.value,'');
+  f.event(state(true));assert.ok(label.hidden);f.ui.chooseChannel('local');
+  assert.equal(label.hidden,false);assert.equal(emote.disabled,false);
+  assert.deepEqual(emote.children.map(n=>n.value),['',...Array.from('abcdefghijklmno',c=>'@'+c)]);
+  for(const field of [text,draft]){
+   field.emit('compositionstart');assert.ok(emote.disabled);pick('@a');assert.equal(text.value,'');
+   field.emit('compositionend');
+  }
+  f.draft('','现有草稿');pick('@b');assert.equal(text.value,'现有草稿');f.ui.clearDraft();
+  for(const code of ['@p','@go','@stop','@A',' @a','@a ','@a@b']){
+   pick(code);assert.equal(text.value,'');f.draft('',code);assert.ok(send.disabled);f.ui.clearDraft();
+  }
+  pick('@o');assert.equal(text.value,'@o');assert.equal(draft.value,'@o');
+  assert.equal(emote.value,'');assert.match(f.nodes.length.textContent,/表情 15/);
+  assert.equal(send.disabled,false);assert.equal(posts.length,0);
+  await Promise.all([f.ui.send(),f.ui.send()]);
+  assert.deepEqual(posts,[{epoch:3,entry_generation:8,channel:'local',request_id:'request-1',text:'@o'}]);
+  const rows=['@a','@o','@p',' @a','@A','字@a','@a','@a'].map((value,i)=>
+   incoming({id:i+1,channel:i===6?'whisper':i===7?'party':'local',text:value}));
+  f.event(state(true,rows));
+  assert.deepEqual(f.nodes.messages.children.map(n=>n.children[1].textContent),
+   ['表情 1（@a）','表情 15（@o）','@p',' @a','@A','字@a','@a','@a']);
+  pick('@a');f.event(state(false));assert.ok(label.hidden&&emote.disabled);
+  assert.equal(text.value,'');assert.equal(draft.value,'');assert.equal(posts.length,1);
+ });
+ await check('channels require explicit scope, never redirect a draft or expose party secrets',async()=>{
+  const f=fixture(),posts=[],channel=f.nodes.channel;
+  const choose=value=>{channel.value=value;channel.emit('change')};
+  const chatState=revision=>chat([],{entry_generation:8,channels:{local:true,party_revision:revision}});
+  assert.ok(channel.options[1].disabled&&channel.options[2].disabled);
+  f.ui.onChannel=async body=>{posts.push(clone(body));return {}};
+  f.ui.sync({...f.snapshot(chatState(3)),entry_generation:8},7);
+  assert.ok(!channel.options[1].disabled&&!channel.options[2].disabled);
+  f.draft('B','秘密');choose('local');assert.equal(channel.value,'whisper');
+  f.ui.clearDraft();choose('local');assert.equal(f.nodes.recipient.disabled,true);
+  f.draft('','/secret');await f.ui.send();assert.equal(posts.length,0);
+  f.draft('','大家好');assert.equal(f.ui.draftTo('B'),false);
+  await f.ui.send();assert.deepEqual(posts,[{epoch:3,entry_generation:8,channel:'local',request_id:'request-1',text:'大家好'}]);
+  choose('party');f.draft('','出发');f.event(chatState(4));assert.equal(f.nodes.text.value,'');
+  assert.equal(channel.value,'whisper');assert.match(f.nodes.status.textContent,/队伍名单/);
+  choose('party');f.draft('','集合');await f.ui.send();
+  assert.deepEqual(posts[1],{epoch:3,entry_generation:8,channel:'party',party_revision:4,request_id:'request-2',text:'集合'});
+  const data=chatState(null);data.messages=[incoming({channel:'local',id:1}),incoming({channel:'party',id:2})];f.event(data);
+  assert.match(f.allText(),/普通消息/);assert.match(f.allText(),/队伍消息/);
+  assert.equal(channel.options[2].disabled,true);assert.equal(f.calls.length,0);
+ });
+ await check('friend operation pins the visible instance and ignores late HTTP and stale choices',async()=>{
+  const f=fixture(),posts=[],contacts=f.ui.contacts;
+  const peer={key:'3:7',kind:3,name:'Peer',entry_generation:5};
+  f.context.world.entities={'3:7':peer};
+  const state=(revision,extra={})=>chat([],{entry_generation:4,contacts:{known:true,revision,
+    friends:[],peers:[{key:'3:7',generation:5,name:'Peer'}],invitations:[],blocked:[],pending:[],notice:'',...extra}});
+  contacts.onContact=body=>new Promise(resolve=>posts.push({body:clone(body),resolve}));
+  f.ui.sync({...f.snapshot(state(1)),entry_generation:4},7);
+  assert.equal(contacts.canInvite({...peer}),false);assert.ok(contacts.canInvite(peer));
+  const p=contacts.invite(peer);contacts.invite(peer);assert.equal(posts.length,1);
+  assert.deepEqual(posts[0].body,{action:'invite',name:'Peer',epoch:3,entry_generation:4,request_id:'request-1',revision:1,key:'3:7',generation:5});
+  f.event(state(2,{pending:['Peer']}));posts[0].resolve({chat:state(1)});await p;
+  assert.equal(contacts.canInvite(peer),false);
+  const buttons=()=>f.nodes.contacts.children.flatMap(n=>n.children);
+  f.event(state(3,{invitations:['Peer']}));const stale=buttons().find(n=>n.textContent==='同意');
+  f.event(state(4,{friends:[{name:'Peer'}]}));stale.emit('click');assert.equal(posts.length,1);
+  buttons().find(n=>n.textContent==='私聊').emit('click');assert.equal(f.nodes.recipient.value,'Peer');
+  assert.equal(f.calls.length,0);
+  const block=contacts.block(peer);assert.equal(posts[1].body.action,'block');
+  f.ui.clear();posts[1].resolve({chat:state(5,{blocked:['Peer']})});await block;
+  assert.equal(f.nodes.contacts.children.length,0);assert.equal(contacts.canInvite(peer),false);
+ });
  await check('HTTP rejection and transport uncertainty never retry or restore sent draft',async()=>{
   for(const rejected of [true,false]){
    const f=fixture();f.draft();const p=f.ui.send();f.calls[0].reject(Object.assign(Error('private raw error'),{serverRejected:rejected}));await p;
@@ -131,6 +208,7 @@ async function check(name,fn){await fn();passed++;console.log('ok - '+name)}
  });
  await check('target rejection stays independent of multiple messages to the same name',async()=>{
   const f=fixture(chat([outgoing(),outgoing({id:2,request_id:'request-2'}),{id:3,epoch:3,channel:'whisper',direction:'notice',recipient:'Player2',status:'rejected',request_id:null}],{request_count:2}));
+  assert.match(f.nodes.messages.children[2].children[0].textContent,/Player2.*目前不在线/);
   assert.equal(f.nodes.messages.children.length,3);assert.match(f.allText(),/未关联具体消息/);assert.equal(f.ui.chat.messages[0].status,'sent_unconfirmed');assert.equal(f.ui.chat.messages[1].status,'sent_unconfirmed');
  });
  await check('SSE wins over a late HTTP snapshot and a late HTTP error',async()=>{

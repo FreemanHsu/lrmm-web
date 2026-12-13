@@ -76,6 +76,104 @@ class ChatSessionTests(unittest.IsolatedAsyncioTestCase):
     async def submit(self, **changes):
         return await self.b.whisper_chat(self.obj | changes)
 
+    def allow_channels(self):
+        self.b.local_chat_enabled = True
+        self.b.social_allowed_names = frozenset(('Owner', 'Player2'))
+        self.b.party_chat_guard = lambda: (513, 9)
+        self.b.party_chat_member = lambda name: self.b.party_chat_guard() and name == 'Player2'
+        self.b.client.zone.envelope = b'UID!\x00'
+
+    async def channel(self, **changes):
+        return await self.b.channel_chat(dict(epoch=7, entry_generation=3,
+                    request_id='chat-1', channel='local', text='你好') | changes)
+
+    async def test_channels_off_by_default_and_protected_before_and_during_send(self):
+        for args in ({}, {'channel':'party', 'party_revision':9}):
+            with self.assertRaises(ValueError):
+                await self.channel(**args)
+        self.allow_channels()
+        self.assertEqual(self.b.chat_snapshot()['channels'], dict(local=True, party_revision=9))
+        for args in ({'channel':'guild'}, {'channel':'party'}, {'party_revision':9},
+                     {'channel':'party', 'party_revision':8}, {'channel':'party', 'party_revision':True},
+                     {'uid':1}, {'recipient':'B'}, {'entry_generation':2}):
+            with self.assertRaises(ValueError):
+                await self.channel(**args)
+        self.assertEqual(self.b.client.attempts, [])
+        for kind in ('visitor', 'member-left', 'revision', 'identity'):
+            self.b = Owner()
+            self.b.online()
+            self.allow_channels()
+            client = self.b.client
+            await client.zone.lock.acquire()
+            args = {} if kind == 'visitor' else dict(channel='party', party_revision=9)
+            task = asyncio.create_task(self.channel(**args))
+            await client.entered.wait()
+            if kind == 'visitor':
+                self.b.world['entities'] = {'3:3': {'kind':3, 'name':'Visitor'}}
+            elif kind == 'identity':
+                client.zone.envelope = b'NEW!\x00'
+            else:
+                self.b.party_chat_guard = lambda: None if kind == 'member-left' else (513, 10)
+            client.zone.lock.release()
+            self.assertEqual((await task)['message']['status'], 'unconfirmed')
+            self.assertEqual(client.writer.frames, [])
+
+    async def test_local_echo_and_party_are_independent_unconfirmed_messages(self):
+        self.allow_channels()
+        result = await self.channel()
+        self.assertEqual(await self.channel(), result)
+        self.assertEqual(result['message']['status'], 'sent_unconfirmed')
+        self.assertTrue(self.b.observe_chat(b'\x7d\x01\0Owner\0'+ '你好'.encode('gbk')+b'\0'))
+        self.assertFalse(self.b.observe_chat(b'\xc9\x0aOther\0private\0'))
+        self.assertTrue(self.b.observe_chat(b'\xc9\x0aPlayer2\0hello\0'))
+        self.assertFalse(self.b.observe_chat(b'\xc9\x0bPlayer2\0hello\0'))
+        with self.assertRaises(ValueError):
+            await self.submit(text='你好')
+        party = dict(channel='party', party_revision=9, request_id='party')
+        await self.channel(**party)
+        await self.channel(**party)
+        self.assertEqual(self.b.client.attempts, [b'\x7d\xc4\xe3\xba\xc3\0',
+                                     b'\xc9\x0aUID!\x01\x02\xc4\xe3\xba\xc3\0'])
+        self.assertNotIn('UID!', repr(self.b.events))
+        self.assertNotIn('private', repr(self.b.events))
+        rows = self.b.chat_snapshot()['messages']
+        self.assertEqual([r['channel'] for r in rows], ['local','local','party','party'])
+        self.assertEqual([r['status'] for r in rows],
+                         ['sent_unconfirmed','received','received','sent_unconfirmed'])
+
+    async def test_emotes_obey_local_gate_and_single_send(self):
+        with self.assertRaises(ValueError):
+            await self.channel(text='@a')
+        self.allow_channels()
+        self.assertEqual((await self.channel(text='@a'))['message']['status'], 'sent_unconfirmed')
+        await self.channel(text='@a')
+        self.assertEqual(self.b.client.attempts, [b'\x7d@a\0'])
+        self.b.world['entities'] = {'3:3': {'kind': 3, 'name': 'Visitor'}}
+        with self.assertRaises(ValueError):
+            await self.channel(text='@o', request_id='next')
+        self.assertEqual(len(self.b.client.writer.frames), 1)
+
+    async def test_native_party_roster_drives_chat_and_revokes_on_leave(self):
+        from test_social_party import Host, LIST, ME
+        b = Host()
+        self.assertTrue(b.observe_party(LIST))
+        revision = b.chat_snapshot()['channels']['party_revision']
+        self.assertEqual(revision, b.party_snapshot()['revision'])
+        request = dict(epoch=b.epoch, entry_generation=b.entry_generation, party_revision=revision,
+                       request_id='ready', channel='party', text='准备出发')
+        await b.channel_chat(request)
+        self.assertEqual(b.client.attempts, [b'\xc9\x0a'+ME.to_bytes(4,'little')+b'\x35\0'
+                                            +'准备出发'.encode('gbk')+b'\0'])
+        reply = b'\xc9\x0a'+'同伴\0好\0'.encode('gbk')
+        self.assertTrue(b.observe_chat(reply))
+        self.assertFalse(b.observe_chat(b'\xc9\x0aGuest\0test\0'))
+        self.assertTrue(b.observe_party(b'\xc9\x02'))
+        self.assertIsNone(b.chat_snapshot()['channels']['party_revision'])
+        self.assertFalse(b.observe_chat(reply))
+        with self.assertRaises(ValueError):
+            await b.channel_chat(request | {'request_id':'stale'})
+        self.assertEqual(len(b.client.writer.frames), 1)
+
     async def queued(self):
         client = self.b.client
         await client.zone.lock.acquire()

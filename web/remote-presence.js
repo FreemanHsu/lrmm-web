@@ -267,9 +267,11 @@ class RemotePresence {
      const equipment=[1,3,11,12,13,14].map(i=>slots[i]).filter(s=>s?.item>0).map(s=>root.gameplay.itemName(s));
      if(equipment.length)add('small','可见装备 · '+equipment.join('、'));
     }
-    button('交换');button('添加好友');
-    button('私聊',t.name&&root.chatUI?.draftTo&&(()=>root.chatUI.draftTo(t.name)));
-    button(t.role==='队友'?'已组队':'邀请组队');button('邀请加入公会');
+    button('交换',root.socialUI?.canInvite('trade',e)&&(()=>root.socialUI.invite('trade',e)));
+    button('添加好友',root.chatUI?.contacts?.canInvite(e)&&(()=>{root.socialUI?.show('chat');root.chatUI.contacts.invite(e)}));
+    button('屏蔽私聊',root.chatUI?.contacts?.canBlock(e)&&(()=>{root.socialUI?.show('chat');root.chatUI.contacts.block(e)}));
+    button('私聊',t.name&&root.chatUI?.draftTo&&(()=>{root.socialUI?.show('chat');root.chatUI.draftTo(t.name)}));
+    button(t.role==='队友'?'已组队':'邀请组队',t.role!=='队友'&&root.socialUI?.canInvite('party',e)&&(()=>root.socialUI.invite('party',e)));button('邀请加入公会');
     add('small','灰色选项暂不可用');
    }
    if(b.rows.length>1)button('返回目标列表',()=>this.show(b,null),true);

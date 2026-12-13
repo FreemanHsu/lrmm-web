@@ -1,5 +1,9 @@
 # 联合开发交接 · 2026-12-13
 
+## 独立客户端分支
+
+先看[联合任务](tasks/CLIENT-7-10.md)。本工作树自 363221f3 分出，原服端口按账号隔离，运行目录及重登对账凭据留在本机。恢复前查实时租约和未决。自研线只读复核至 714d2b60，S2–S5 有独立验收，S6 在开发，未与此分支联调。整合时保留其 world-scene 提取、remake 入口与共享 HUD，再接入本分支的代次校验、右键菜单及社交面板，按其资源选择逻辑登记脚本。不能直接覆盖 index 或 world-player。
+
 ## 本地主线交付
 
 [第五阶段](evidence/t1801-experience/stage-acceptance.md)和[第六阶段](evidence/t1802-world/stage-acceptance.md)已通过核心验收，经 `codex/client-delivery-56` 快进合入本地 `main`。未推送。原开发分支保留并行工作，提交对应关系和合入复验见[主线记录](repository/README.md)。

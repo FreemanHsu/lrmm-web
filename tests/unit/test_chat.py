@@ -3,6 +3,7 @@ import _paths
 import unittest
 import struct
 from chat import (ChatState, MAX_MESSAGES, MAX_REQUESTS, whisper_request,
+                  channel_request, parse_channel,
                   whisper_request_bytes, parse_whisper, parse_whisper_failure)
 
 
@@ -70,6 +71,55 @@ class WhisperCodecTests(unittest.TestCase):
         for wire in (b'\x7e'+b'a'*13+b'\0x\0', b'\x7eA\0'+b'x'*128+b'\0',
                      b'\x7e\xff\0x\0', b'\x7eA\0\x81\0'):
             with self.assertRaises(ValueError): parse_whisper(wire)
+
+
+class ChannelCodecTests(unittest.TestCase):
+    def test_local_emotes_are_exact_script_rows_one_through_fifteen(self):
+        for suffix in 'abcdefghijklmno':
+            text = '@' + suffix
+            wire = text.encode('ascii') + b'\0'
+            self.assertEqual(channel_request('local', text), b'\x7d' + wire)
+            self.assertEqual(parse_channel(b'\x7d\x34\x12A\0' + wire)['text'], text)
+            self.assertEqual(whisper_request('A', text), b'\x7eA\0' + wire)
+            with self.assertRaises(ValueError):
+                channel_request('party', text, envelope=b'UID!\x02', party_id=513)
+        for text in ('@', '@A', '@p', '@q', '@go', '@stop', '@x', '@o ', ' @a', '@a@b',
+                     '@a\n', '@a\0', '@a你好', '＠ａ'):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                channel_request('local', text)
+
+    def test_different_channel_layouts_and_byte_limits(self):
+        for text in ('附近你好', '中'*63+'x'):
+            wire = text.encode('gbk')+b'\0'
+            self.assertEqual(channel_request('local', text), b'\x7d'+wire)
+            self.assertEqual(channel_request('party', text, envelope=b'UID!\x02', party_id=513),
+                             b'\xc9\x0aUID!\x01\x02'+wire)
+            self.assertEqual(parse_channel(b'\x7d\x01\x02A\0'+wire),
+                             dict(channel='local', sender='A', entity_id=513, text=text))
+            self.assertEqual(parse_channel(b'\xc9\x0aA\0'+wire),
+                             dict(channel='party', sender='A', text=text))
+        for text in ('中'*64, '/command', ' $party', '#guild', '@hello', '你\0x', '🙂'):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                channel_request('local', text)
+        for channel, envelope, party in [('party', None, 3), ('party', b'UID!\x04', 3),
+                                         ('party', b'UID!\x01', True), ('local', b'UID!\0', 1),
+                                         ('guild', None, None)]:
+            with self.assertRaises(ValueError):
+                channel_request(channel, 'hello', envelope=envelope, party_id=party)
+
+    def test_strict_channel_rx_and_party_membership(self):
+        for head in (b'\x7d\x34\x12', b'\xc9\x0a'):
+            data = head+b'A\0hello\0'
+            for cut in range(len(data)):
+                with self.assertRaises(ValueError):
+                    parse_channel(data[:cut])
+            for invalid in (data+b'\0', head+b'A\0\x81\0', head+b'A'*13+b'\0text\0',
+                            head+b'A\0'+b'x'*128+b'\0', b'\xc9\x0bA\0text\0'):
+                with self.assertRaises(ValueError):
+                    parse_channel(invalid)
+        state = ChatState(3)
+        self.assertIsNone(state.receive(3, data))
+        self.assertEqual(state.snapshot()['messages'], [])
 
 
 class WhisperStateTests(unittest.TestCase):

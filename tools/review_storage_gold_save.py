@@ -11,6 +11,12 @@ import storage_gold_save_model as model
 
 ROOT = Path(__file__).resolve().parents[1]
 COMMIT = '6280224f831799fafd558979e7a0e2e225971cb9'
+T520_SOURCES = prior_review.ARCHIVED_STORAGE_SOURCES | {
+    'docs/evidence/t517-gold-recovery-01/report.json', 'docs/evidence/t517-root-verification.json',
+    'docs/tasks/T518-storage-gold-save-model.md', 'docs/tasks/T520-storage-gold-save-driver.md',
+    'tests/unit/test_storage_gold_save_driver.py', 'tests/unit/test_storage_gold_save_model.py',
+    'tools/check_storage_gold_save.py', 'tools/storage_gold_save_model.py',
+}
 REPORT_SHA = '7afd8dd56e0a614facc56f3ee7d340fa1d3e1e316a7e71e74dad95f6963d0888'
 OFFLINE_SHA = '7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495'
 
@@ -31,7 +37,7 @@ def review(path, current=False):
     assert r['source_commit'] == COMMIT
     sources = r['source_sha256_start']
     assert len(sources) == 38 and sources == r['source_sha256_end']
-    assert set(sources) == set(driver.SOURCE_NAMES)
+    assert set(sources) == T520_SOURCES
     assert driver.prior.source_digest(sources) == r['source_digest']
     for name, digest in sources.items():
         assert sha(subprocess.check_output(['git','show',COMMIT+':'+name],cwd=ROOT)) == digest, name
