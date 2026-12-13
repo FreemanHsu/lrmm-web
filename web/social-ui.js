@@ -279,19 +279,23 @@
     return field;
    };
    if(v.allowed.includes('item')){
-    const pocket=world.inventory.pocket,rows=Object.entries(pocket).filter(([,r])=>v.item_limits[r.item]>=r.count&&
+    const pocket=world.inventory.pocket;
+    const plain=Object.entries(pocket).filter(([slot,r])=>integer(r?.slot,0,79)&&String(r.slot)===slot&&
+     integer(r.item,1,65535)&&integer(v.item_limits?.[r.item],1,999)&&integer(r.count,1,v.item_limits[r.item])&&
      ['option','option_level','duration','synergy','synergy_level'].every(k=>r[k]===0));
+    const rows=plain.filter(([,r])=>!v.theirs.items.some(item=>item.item===r.item));
+    if(rows.length<plain.length)this.add(node,'p','对方已放入的同种物品不能互换，已从列表隐藏。');
     if(rows.length){
      const select=this.add(this.add(node,'label','普通物品 '),'select','');select.id='trade-item';
-     for(const [slot,r] of rows)this.add(select,'option',this.itemName(r)+' × '+r.count+' · 背包第 '+(+slot+1)+' 格').value=slot;
+     for(const [slot,r] of rows)this.add(select,'option',this.itemName(r)+' × '+r.count+' · 背包槽 '+slot).value=slot;
      const count=numeric(node,'数量 ','trade-count',1,rows[0][1].count);
-     select.onchange=()=>{count.value='1';count.max=String(rows.find(([s])=>s===select.value)[1].count)};
+     select.onchange=()=>{count.value='1';count.max=String(rows.find(([s])=>s===select.value)?.[1].count??0)};
      action('item','放入物品',()=>{
       const expected_item=rows.find(([s])=>s===select.value)?.[1];
       if(!expected_item||!integer(count.valueAsNumber,1,expected_item.count))return this.note('请核对数量。');
       this.send('trade','item',v,{slot:+select.value,expected_item,count:count.valueAsNumber});
      });
-    }else this.add(node,'p','背包中没有可放入的普通物品。');
+    }else if(!plain.length)this.add(node,'p','背包中没有可放入的普通物品。');
    }
    if(v.allowed.includes('gold')){
     const expected_gold=world.player.gold,min=v.mine.gold+1,max=Math.min(v.max_gold,expected_gold);

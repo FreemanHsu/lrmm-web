@@ -45,6 +45,31 @@ function grouped(){
 }
 (async()=>{
  {
+  const {ui,c,el,calls,event,find}=fixture();
+  ui.itemName=r=>'物品'+r.item;
+  const row=(slot,item,count)=>({slot,item,count,option:0,option_level:0,duration:0,synergy:0,synergy_level:0});
+  const pocket=c.world.inventory.pocket={
+   0:row(0,311,3),6:row(6,4370,14),12:row(12,4375,9),17:row(16,4370,9),
+   20:row(20,4370,0),23:{...row(23,5917,1),duration:1},79:row(79,4370,2)
+  };
+  const open={allowed:['item','gold','cancel'],max_gold:1000,item_limits:{311:999,4370:999,5917:1},status:'open'};
+  const panel=el('social-trade'),field=id=>panel.children.flatMap(n=>n.children).find(n=>n.id===id);
+  event(2,open);
+  const select=field('trade-item'),count=field('trade-count'),old=find('item');
+  assert.deepEqual(select.children.map(n=>[n.value,n.textContent]),[
+   ['0','物品311 × 3 · 背包槽 0'],['6','物品4370 × 14 · 背包槽 6'],['79','物品4370 × 2 · 背包槽 79']]);
+  select.value='6';select.onchange();assert.equal(count.max,'14');
+  event(3,{...open,theirs:{gold:0,items:[{item:4370,count:1}]}});
+  assert.deepEqual(field('trade-item').children.map(n=>n.value),['0']);
+  old.onclick();assert.equal(calls.length,0);
+  event(4,open);
+  const next=field('trade-item');next.value='79';next.onchange();
+  field('trade-count').value='3';find('item').onclick();assert.equal(calls.length,0);
+  field('trade-count').value='1';find('item').onclick();
+  assert.equal(calls.length,1);assert.equal(calls[0].body.slot,79);
+  assert.equal(calls[0].body.expected_item,pocket[79]);assert.equal(calls[0].body.count,1);
+ }
+ {
   const {ui,c,el,calls}=fixture();
   const name=c.world.player.name='Self';
   const scope={epoch:3,entry_generation:9},state={...c,...scope};
