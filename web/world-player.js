@@ -737,10 +737,12 @@ function dailyRouteText(edge){
   arrival:'已到草原练级点附近。请召唤并选择参战宠物，再从当前怪物中选择目标；导航不会自动攻击或拾取。'
  };
  const next=regionName(edge.to);
+ const risk=edge.from==='084'&&edge.to==='085'?
+  '危险：地下5层落点可能立即遭暗恶灵围攻。请先核对生命和补给。':'';
  const path=window.DailyRoute.itinerary(edge.from,edge.destination).map(regionName);
  return {
   button:'步行到本图出口',target:next.endsWith('入口')?next:next+'出口',
-  hint:`${path.join(' → ')}。每次只走到本图出口，切图后请再次选择继续。`,
+  hint:risk+`${path.join(' → ')}。每次只走到本图出口，切图后请再次选择继续。`,
   arrival:'本次步行结束，请核对当前位置。'
  };
 }
@@ -897,7 +899,7 @@ function previewDailyRoute(){
  if(checked.status==='at-service'||checked.status==='at-practice'){el('daily-route-status').textContent=dailyRouteText(edge).arrival;return}
  if(checked.status!=='ok'){el('daily-route-status').textContent='暂无安全下一段；未发送移动，可手动调整位置后重新规划。';return}
  const p=N.gridToWorld(checked.goal.x,checked.goal.y);camera={x:p.x-canvas.width/2,y:p.y-canvas.height/2};followCamera=false;marker={...checked.goal,valid:true};
- el('daily-route-status').textContent='已标出当前安全下一段。查看路线不会移动；点击步行才开始。';
+ el('daily-route-status').textContent='已标出下一段可通行路线。沿途可能遇袭，点击步行才出发。';
 }
 function checkedDailyPath(edge){
  return {

@@ -140,6 +140,16 @@ let schedulingGroups=0;async function scheduling(name,run){await run();schedulin
    assert.equal(x.sends,0);assert.equal(x.talks,0);
   }
  });
+ await scheduling('warn before entering the fifth floor, including a longer trip',async()=>{
+  const x=uiFixture(),route=x.ctx.window.DailyRoute;
+  x.ctx.window.FRONTIER_MAPS=globalThis.FRONTIER_MAPS;
+  route.edge=routes.edge;
+  for(const [from,to,warning] of [['084','085',true],['084','087',true],['084','083',false],['083','084',false]]){
+   x.node('daily-destination').value=to;x.ctx.liveWorld.map=from;x.ctx.paintDailyRoute();
+   assert.equal(x.node('daily-route-next').textContent.includes('暗恶灵'),warning);
+   assert.equal(x.sends,0);
+  }
+ });
  await scheduling('frontier route hints distinguish the current exit from the local service',async()=>{
   const x=uiFixture(),route=x.ctx.window.DailyRoute;
   x.ctx.window.FRONTIER_MAPS=globalThis.FRONTIER_MAPS;

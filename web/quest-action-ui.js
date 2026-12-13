@@ -273,7 +273,12 @@ class QuestActionUI {
    const reply=op.observed?.dialog?.text;
    return [result,partial,typeof reply==='string'&&reply?p.name+'的回复：'+reply:''].filter(Boolean).join(' ');
   };
-  const history=this.previousOperation?'上次任务操作记录：'+describe(this.previousOperation):'';
+  // A previous stone read does not direct the player back to Belle after
+  // she has answered. Keep the receipt, including the lack of a direct reply.
+  const previous=this.previousOperation;
+  const history=previous?'上次任务操作记录：'+(
+   previous.quest===141&&previous.action==='inspect'&&previous.status==='sent'?
+    '石碑阅读已发送，石碑没有直接回复。':describe(previous)):'';
   const current=this.operation?describe(this.operation):this.request?'任务操作已提交，等待服务器结果；收起窗口不会撤销操作。':'';
   return [current,history].filter(Boolean).join(' ');
  }

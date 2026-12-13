@@ -43,5 +43,7 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
  assert.deepEqual(rows.map(r=>r.sheet),[true,false,true,false,false]);
  assert.equal(rows.at(-1).title,'未收录任务');
  assert.match(caption('106'),/1000 GP 在本服未启用/);
+ assert.match(caption('141',1),/回贝乐/);
+ assert.match(caption('141',2),/已完成/);
  assert.match(caption('139'),/消耗 10 张/);
 }

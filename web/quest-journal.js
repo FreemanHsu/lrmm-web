@@ -12,7 +12,8 @@
     title:entry?.name||'未收录任务',sheet:entry?.sheet===true};
   }).sort((a,b)=>priority(a.state)-priority(b.state)||Number(a.id)-Number(b.id));
  }
- function caption(id){
+ function caption(id,state){
+  if(id==='141'&&state===2)return '勇士工会第4阶段已完成，石碑无需再读。';
   if(['104','105','106'].includes(id))return '图示 1000 GP 在本服未启用。请保留取得的圣物。';
   if(id==='139')return '按背包里的莱皮恩的皮计数。交付会消耗 10 张。';
   if(id==='132')return '波伊专属。收集 6 个控制装置固定板，交给马吉利塔的狄默亚。';
@@ -41,7 +42,7 @@
    image.width=305;image.height=252;image.loading='lazy';
    image.onerror=()=>{if(image.parentNode===sheet)image.replaceWith('原版任务页未载入。')};
    image.src='quest-journal/'+row.id+'.png';
-   note.textContent=caption(row.id);
+   note.textContent=caption(row.id,row.state);
    sheet.replaceChildren(image,note);
   }
   return (world,busy,operation)=>{

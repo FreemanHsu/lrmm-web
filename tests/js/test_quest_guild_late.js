@@ -135,6 +135,9 @@ test('box acceptance requires an actual box, no progress inferred from a sent in
  assert.equal(stone.ui.busy,false);
  const rejected=setup(141,'submit');
  rejected.event(rejected.operation(result({dialog:reply('你已经查看过石碑的内容了吗？')}),'rejected'));
+ rejected.ui.previousOperation=stone.ui.operation;
+ assert.match(rejected.ui.operationText(),/石碑没有直接回复/);
+ assert.doesNotMatch(rejected.ui.operationText(),/隐藏进度未确认/);
  assert.equal(rejected.ui.operation.status,'rejected');
  assert.equal(rejected.ui.objectives()[0].destination,'ancient-stele');
  assert.equal(setup(142,'submit',[item(4,4422)]).ui.objectives()[0].destination,'tite');
