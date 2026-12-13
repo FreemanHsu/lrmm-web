@@ -141,6 +141,12 @@ class StorageUI {
   const bytes=hex.match(/../g).map(n=>parseInt(n,16));
   return bytes[0]===storage&&bytes[1]===slot&&bytes[2]+256*bytes[3]===row.resource&&bytes[101]===0&&bytes.slice(102).every(n=>n===0)&&row.equipment_slots===0&&['equipment_items','equipment_durations'].every(k=>Array.isArray(row[k])&&row[k].length===3&&row[k].every(n=>n===0));
  }
+ petVitals(row){
+  const stats=row.stats;
+  if(!Array.isArray(stats)||stats.length<14||!stats.slice(10,14).every(x=>Number.isInteger(x)&&x>=0))return '数值待同步';
+  const state=row.variant===1?'核心 · ':'';
+  return state+'HP '+stats[10]+'/'+stats[12]+' · MP '+stats[11]+'/'+stats[13];
+ }
  petCandidate(direction,slot){
   const f=this.flow,s=f.state,c=s?.catalog,w=this.world,n=w?.entities?.[f.npc_key],cap=this.capabilities[n?.resource];
   if(!['deposit','withdraw'].includes(direction)||!Number.isInteger(slot)||slot<0||slot>=(direction==='deposit'?20:60)||!this.v.live.ready||!w||f.closed||f.pending||f.uncertain||!s?.complete||s.epoch!==this.v.live.epoch||!this.supported(n)||n.resource!==f.resource||cap?.pet_transfer!==true||!Array.isArray(cap.pet_ids)||c?.unowned!==0||!Number.isInteger(c.pet_capacity)||c.pet_capacity<1||c.pet_capacity>60||!c.pets)return null;
@@ -163,7 +169,7 @@ class StorageUI {
   if(this.busy||this.gate())return;
   const body=this.petCandidate(direction,slot);if(!body)return;
   const row=direction==='deposit'?this.world.pets[`1:${slot}`]:this.flow.state.pet_details[slot];
-  this.choice={kind:'pet',slot,body,label:this.petName(row),context:frozen(structuredClone(this.context('pet'))),error:''};this.paint();
+  this.choice={kind:'pet',slot,body,label:this.petName(row)+'（'+(direction==='deposit'?'口袋':'仓库')+'槽 '+slot+' · Lv.'+row.level+' · '+this.petVitals(row)+'）',context:frozen(structuredClone(this.context('pet'))),error:''};this.paint();
  }
  async petDetail(slot){
   const f=this.flow,s=f.state,row=s?.catalog?.pets?.[slot];
@@ -187,7 +193,7 @@ class StorageUI {
    }
    button.type='button';button.textContent=direction==='deposit'?'存入一只':'取回一只';button.disabled=blocked||!body;button.setAttribute('data-slot',String(row.slot));button.setAttribute('data-action',`pet-${direction}`);button.onclick=()=>this.previewPet(direction,row.slot);div.append(button);
    if(!body){const reason=document.createElement('span'),cap=this.capabilities[this.flow.resource];reason.textContent=cap?.pet_transfer!==true?' 宠物存取尚未开放。':!cap.pet_ids?.includes(row.resource)?' 该宠物暂不支持存取。':direction==='withdraw'&&!s?.pet_details?.[row.slot]?' 请先读取详情。':' 当前记录、装备或容量条件不支持存取，请读取当前状态。';div.append(reason)}
-   if(direction==='deposit'||s.pet_details?.[row.slot]){const detail=direction==='deposit'?row:s.pet_details[row.slot],text=document.createElement('span');text.textContent=` 详情已同步 · 装备槽 ${detail.equipment_slots} · 属性 ${(detail.stats||[]).join('/')} · 协同 ${detail.synergy}`;div.append(text)}
+   if(direction==='deposit'||s.pet_details?.[row.slot]){const detail=direction==='deposit'?row:s.pet_details[row.slot],text=document.createElement('span');text.textContent=` 详情已同步 · 装备槽 ${detail.equipment_slots} · ${this.petVitals(detail)} · 协同 ${detail.synergy}`;div.append(text)}
    container.append(div);
   };
   for(const row of pocket)line(row,'deposit');if(!pocket.length)heading('口袋中没有宠物。');

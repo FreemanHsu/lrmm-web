@@ -34,9 +34,14 @@ function fixture(){
 (async()=>{
  let f=fixture();assert.equal(f.ui.petPanel.hidden,true);f.ui.tabs.pets.onclick();assert.equal(f.ui.petPanel.hidden,false);assert.equal(f.nodes.get('storage-items').hidden,true);assert.equal(f.calls.length,0);
  f.click('deposit');assert.equal(f.ui.quantityLabel.hidden,true);assert.equal(f.ui.goldLabel.hidden,true);assert.match(f.nodes.get('storage-confirm-text').textContent,/存入一只 pet/);assert.ok(f.ui.choice,'variant 1 / level 1 does not require revival');f.ui.quantityInput.oninput();assert.equal(f.ui.choice.kind,'pet');
+ assert.match(f.nodes.get('storage-confirm-text').textContent,/口袋槽 5 · Lv.1 · 核心 · HP 0\/0 · MP 0\/0/);
+ assert.equal(f.ui.petVitals({stats:[0]}),'数值待同步');
+ assert.equal(f.ui.petVitals({stats:[...Array(10).fill(0),48,27,69,40],variant:0}),'HP 48/69 · MP 27/40');
  const original=JSON.stringify(f.world);f.nodes.get('storage-cancel').onclick();assert.equal(f.calls.length,0);assert.equal(f.serial,0);assert.equal(JSON.stringify(f.world),original);
  for(const direction of ['deposit','withdraw']){
-  f=fixture();const slot=direction==='deposit'?5:0;if(direction==='withdraw')f.flow.state.pet_details[0]=f.stored();f.ui.tabs.pets.onclick();f.click(direction,slot);let p=f.confirm();await f.confirm();assert.equal(f.calls.length,1);assert.equal(f.calls[0].path,'/api/storage/pet');const b=f.calls[0].body;
+  f=fixture();const slot=direction==='deposit'?5:0;if(direction==='withdraw')f.flow.state.pet_details[0]=f.stored();f.ui.tabs.pets.onclick();f.click(direction,slot);
+  assert.ok(f.nodes.get('storage-confirm-text').textContent.includes(direction==='deposit'?'口袋槽 5':'仓库槽 0'));
+  let p=f.confirm();await f.confirm();assert.equal(f.calls.length,1);assert.equal(f.calls[0].path,'/api/storage/pet');const b=f.calls[0].body;
   assert.deepEqual(Object.keys(b).sort(),['direction','epoch','expected_source','generation','request_id','revision','session_id','source_slot']);assert.equal(b.direction,direction);assert.equal(b.source_slot,slot);
   assert.deepEqual(Object.keys(b.expected_source).sort(),direction==='deposit'?['generation','projection_revision','record_hex']:['raw_hash','record_hex']);assert.equal(b.expected_source.record_hex,(direction==='deposit'?f.world.pets['1:5']:f.flow.state.pet_details[0]).record_hex);assert.equal(b.expected_source.record_hex.slice(184,200),'0d00000011000000','opaque original bytes preserved');
   const before=JSON.stringify(f.world);f.event(f.receipt('confirmed'));f.calls[0].reject(Error('late HTTP'));await p;assert.equal(f.refreshes,0);assert.equal(f.ui.operationFlight,null);assert.equal(JSON.stringify(f.world),before);assert.match(f.nodes.get('storage-operation-status').textContent,/请重新打开仓库/);assert.equal(f.button(direction,slot).disabled,true,'original complete directory cannot immediately reuse transfer');
