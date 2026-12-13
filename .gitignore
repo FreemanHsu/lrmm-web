@@ -43,6 +43,8 @@ web/*
 !web/effects.js
 
 !web/npc-ui.js
+!web/fare-ui.js
+!web/profession-ui.js
 !web/quest-guild-hunt.js
 !web/quest-journal.js
 

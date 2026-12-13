@@ -431,6 +431,47 @@ let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS
  await check('ordinary quantity control exists in actual shop DOM with integer bounds and accessible help',async()=>{
   const html=fs.readFileSync(__dirname+'/../../web/index.html','utf8');assert.match(html,/<input id="shop-buy-quantity" type="number" min="1" max="1" step="1" inputmode="numeric" aria-describedby="shop-quantity-status" disabled>/);assert.match(html,/<p id="shop-quantity-status" role="status"><\/p>/);assert.match(html,/<button id="shop-buy-confirm" disabled>确认购买<\/button>/);
  });
+ function ringFixture(){
+  const f=ordinaryFixture();
+  f.ui.capabilities[90].purchase_profiles={'170':{profile_id:'ordinary-170-v1',item:170,max_count:1,generation:'ordinary-zero-v1'}};
+  f.ui.world.player.gold=0;f.ui.flow.catalog.items=[{slot:0,kind:2,resource:170,base_price:7},{slot:1,kind:2,resource:170,base_price:0}];
+  f.win.GAME_CATALOG.items[170]={name:'猎人-传送戒指'};f.ui.paint();
+  const operation=f.operation;
+  f.receipt=(status,changes={})=>operation(status,undefined,{item:170,quantity:1,unit_price:0,total_price:0,profile_id:'ordinary-170-v1',
+   npc_resource:90,npc_key:'5:7',catalog_slot:1,catalog_revision:1,slot:9,...changes});
+  return f;
+ }
+ await check('057 travel ring has one zero quote at its own slot, one request and a bound receipt',async()=>{
+  const f=ringFixture(),before=JSON.stringify(f.ui.world);
+  assert.equal(f.node('items').children[0].children.length,0);
+  f.choose(1);assert.equal(f.node('buy-quantity').disabled,true);assert.equal(f.node('buy-quantity').max,'1');
+  assert.match(f.node('confirmation-detail').textContent,/货位 2.*传送戒指.*数量1.*单价0 GP.*费用0 GP/);
+  f.ui.cancelBuy();assert.equal(f.calls.length,0);
+  f.choose(1);f.quantity(2);await f.ui.confirmBuy();assert.equal(f.calls.length,0);
+  f.quantity(1);const p=f.ui.confirmBuy();await f.ui.confirmBuy();assert.equal(f.calls.length,1);
+  const {path,body}=f.calls[0];assert.equal(path,'/api/shop/buy');assert.equal(body.slot,1);assert.equal(body.expected_resource,90);
+  assert.deepEqual({...body.expected},{kind:2,resource:170,base_price:0,tax_ratio:100,quantity:1,total:0,profile_id:'ordinary-170-v1'});
+  f.receipt('pending');
+  for(const bad of [{catalog_slot:0},{catalog_slot:undefined},{catalog_revision:2},{npc_resource:57},{npc_key:'5:8'},{quantity:2},{profile_id:'ordinary-311-v1'}]){
+   f.receipt('confirmed',bad);assert.equal(f.ui.purchase.status,'pending');assert.equal(f.ui.purchaseLocked(),true);
+  }
+  f.receipt('confirmed');f.calls[0].resolve({status:'pending'});await p;
+  assert.equal(f.ui.purchaseLocked(),false);assert.match(f.node('purchase-status').textContent,/已确认购买.*传送戒指.*总价0 GP/);
+  assert.equal(JSON.stringify(f.ui.world),before);
+ });
+ await check('ring price, NPC, map or profile change invalidates local preview, unknown stays locked',async()=>{
+  for(const change of [f=>f.ui.flow.catalog.items[1].base_price=1,f=>f.ui.flow.catalog.tax_ratio=99,
+   f=>f.ui.capabilities[90].purchase_profiles[170].max_count=2,f=>f.ui.capabilities[90].purchase_profiles[170].profile_id='ordinary-119-v1',
+   f=>{f.ui.world.map='059';f.ui.capabilities[90].map='059'},
+   f=>{f.ui.capabilities[57]=f.ui.capabilities[90];f.ui.flow.catalog.resource=57;f.ui.world.entities['5:7'].resource=57}]){
+   const f=ringFixture();f.choose(1);change(f);f.ui.paint();assert.equal(f.node('confirmation').hidden,true);
+   assert.equal(f.ui.buyCapability(f.ui.flow.catalog,f.ui.flow.catalog.items[1]),false);
+   await f.ui.confirmBuy();assert.equal(f.calls.length,0);
+  }
+  const f=ringFixture();f.choose(1);const p=f.ui.confirmBuy();f.receipt('unconfirmed');
+  f.calls[0].resolve({status:'pending'});await p;f.receipt('confirmed');await f.ui.confirmBuy();
+  assert.equal(f.ui.purchase.status,'unconfirmed');assert.equal(f.ui.purchaseLocked(),true);assert.equal(f.calls.length,1);
+ });
  await check('approved 311 zero price allows zero balance, finite 999 quantity, cancel and one confirmation',async()=>{
   const f=zeroFixture(),before=JSON.stringify(f.ui.world);f.choose();f.quantity(999);
   assert.equal(f.node('buy-quantity').max,'999');assert.equal(f.node('buy-confirm').disabled,false);

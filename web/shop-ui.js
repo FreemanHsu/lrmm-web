@@ -108,6 +108,10 @@ class ShopUI {
  validOperation(op){
   if(!op||typeof op.request_id!=='string'||!['pending','confirmed','conflict','unconfirmed'].includes(op.status))return false;
   if(op.kind==='shop_buy_one')return op.item===806&&op.quantity===1&&op.total_price===100;
+  if(op.item===170)return op.kind==='shop_purchase'&&op.profile_id==='ordinary-170-v1'&&
+   op.npc_resource===90&&/^5:([0-9]|[1-5][0-9]|6[0-3])$/.test(op.npc_key)&&
+   this.integer(op.catalog_slot,99)&&this.integer(op.catalog_revision)&&op.catalog_revision>0&&
+   op.quantity===1&&op.unit_price===0&&op.total_price===0;
   return op.kind==='shop_purchase'&&this.integer(op.item)&&op.item>0&&this.integer(op.quantity,65535)&&op.quantity>0&&this.integer(op.unit_price)&&(op.unit_price>0||[311,319].includes(op.item))&&this.integer(op.total_price)&&op.total_price===op.quantity*op.unit_price&&typeof op.profile_id==='string'&&!!op.profile_id;
  }
  matchesPurchase(local,op){
@@ -127,6 +131,7 @@ class ShopUI {
   if(service&&Object.hasOwn(service,'purchase_profiles')){
    const profiles=service.purchase_profiles,p=profiles&&Object.hasOwn(profiles,item?.resource)?profiles[item.resource]:null;
    if(!p||p.item!==item?.resource||!this.integer(p.item)||p.item===0||typeof p.profile_id!=='string'||!p.profile_id||p.generation!=='ordinary-zero-v1'||!this.integer(p.max_count,65535)||p.max_count===0)return null;
+   if(p.item===170&&(d.resource!==90||this.world?.map!=='057'||p.profile_id!=='ordinary-170-v1'||p.max_count!==1))return null;
    if(p.wear_level!==undefined&&!this.integer(p.wear_level,65535))return null;
    return {profile_id:p.profile_id,item:p.item,max_count:p.max_count,generation:p.generation,wear_level:p.wear_level,legacy:false};
   }
@@ -140,6 +145,7 @@ class ShopUI {
   if(item.kind!==2)return '此类商品尚未开放购买';
   const profile=this.purchaseProfile(d,item);if(!profile)return '此商品尚未开放购买';
   if(d.tax_ratio!==100)return '此税率尚未开放购买';
+  if(profile.item===170)return item.base_price===0?'':'传送戒指报价与已核验目录不符';
   if(!this.integer(item.base_price)||(item.base_price===0&&![311,319].includes(profile.item)))return '此价格尚未开放购买';
   return '';
  }
@@ -164,7 +170,7 @@ class ShopUI {
    choice.npc===this.world.entities[choice.npcKey]&&choice.row===this.rowKey(item)&&choice.tax===d.tax_ratio&&
    choice.profileKey===JSON.stringify(this.purchaseProfile(d,item))&&this.buyCapability(d,item);
  }
- affordableMax(choice){const gold=this.world?.player?.gold;return choice&&this.integer(gold)?(choice.unit===0?([311,319].includes(choice.profile.item)?choice.profile.max_count:0):Math.min(choice.profile.max_count,Math.floor(gold/choice.unit),Math.floor(4294967295/choice.unit))):0}
+ affordableMax(choice){const gold=this.world?.player?.gold;return choice&&this.integer(gold)?(choice.unit===0?([170,311,319].includes(choice.profile.item)?choice.profile.max_count:0):Math.min(choice.profile.max_count,Math.floor(gold/choice.unit),Math.floor(4294967295/choice.unit))):0}
  pocketReason(){
   const pocket=this.world?.inventory?.pocket;
   if(!pocket||typeof pocket!=='object'||Array.isArray(pocket)||Object.entries(pocket).some(([key,r])=>!r||!this.integer(r.slot,79)||String(r.slot)!==key))return '背包尚未完整同步。';

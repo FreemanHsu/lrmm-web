@@ -142,6 +142,27 @@ _PROFILES[808] = {
 }
 
 
+def travel_ring_profile(merchant):
+    """Only resource 90 on 057, never the shared ordinary purchase family."""
+    if type(merchant) is not int or merchant != 90:
+        return None
+    # research/s0/c/item.csv block 22352, full T1797 payload at 22363.
+    # Sale row 13680 proves only the static offer, not a live slot or price.
+    return dict(profile_id='ordinary-170-v1', item=170, type=0, raw_max_count=0, max_count=1,
+        generation='ordinary-zero-v1', duration=0, duration_type=0, restrict_type=0,
+        make_synergy_type=0, make_synergy_level=0,
+        expected_new_fields=dict(option=0, option_level=0, duration=0, synergy=0, synergy_level=0),
+        configuration=dict(idx=170, type=0, price=0, maxCnt=0, require_level=0,
+            require_type=0, require_value=0, equip_type=25, equip_part0=11, equip_part1=12,
+            equip_part2=0, block_part0=11, block_part1=12, duration=0, duration_type=0,
+            restrict_type=0, make_synergy_type=0, make_synergy_level=0, roll_spell_idx=0,
+            roll_spell_level=0, rarity=0, barter_price=0),
+        source_item_offset=22363, current_server_verified_here=False,
+        source_table_sha256='73b384eb90c1704b747d7a8d2f3e155f5d43a29cf3f274a0121b43930cd9d348',
+        evidence=['docs/evidence/t1797-entry-monster153/audit.json'],
+        evidence_sha='d01caf77dc0a95dcadb07557f36ba9c710e0615b456bdd12aefeccade8c2051b')
+
+
 def ordinary_purchase_profile(item):
     """Return an isolated trusted profile or None; do not coerce item identity."""
     if type(item) is not int:

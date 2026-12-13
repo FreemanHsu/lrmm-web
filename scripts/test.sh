@@ -102,6 +102,8 @@ OWNER_HASTE_ASSETS=web/owner-haste/owner-haste-assets.js node --test tests/js/te
 node --test tests/js/test_owner_shield_presentation.js
 node tests/js/test_pet_heal_sprite.js
 node tests/js/test_npc_ui.js
+node tests/js/test_fare_ui.js
+node tests/js/test_profession_ui.js
 node tests/js/test_storage_ui.js
 node tests/js/test_storage_gold_ui.js
 node tests/js/test_storage_pet_ui.js

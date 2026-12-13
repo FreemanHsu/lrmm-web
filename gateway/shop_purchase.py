@@ -75,7 +75,7 @@ class _PurchaseEvidence:
             return None
         if value != self._gold_before - self._total_price:
             return self.finish('conflict')
-        # Approved zero-price311/319 still needs an actual post-barrier BE. Its
+        # An approved zero-price purchase still needs an actual post-barrier BE. Its
         # unchanged value alone can also mean failure; exact 85 remains required.
         self._gold_observed = True
         return self._result()
@@ -200,9 +200,13 @@ def purchase_quote(profile, quantity, unit_price, gold):
     profile = _profile(profile)
     if not _integer(quantity, 1, profile['max_count']):
         raise ValueError('Invalid purchase quantity')
-    # Only the trusted, approved 311/319 profiles has a reviewed zero-price path.
-    # Keep the current catalog's positive quote too; static price is no override.
-    if not _integer(unit_price, 0 if profile['item'] in (311,319) else 1, 4294967295):
+    # The ring's approval covers only its single-unit zero quote at merchant 90.
+    # 311/319 retain their existing positive and zero quote policies.
+    if profile['item'] == 170:
+        if (profile['profile_id'] != 'ordinary-170-v1' or profile['max_count'] != 1
+                or not _integer(unit_price, 0, 0)):
+            raise ValueError('Invalid travel ring quote')
+    elif not _integer(unit_price, 0 if profile['item'] in (311,319) else 1, 4294967295):
         raise ValueError('Invalid purchase unit price')
     if not _integer(gold, 0, 4294967295):
         raise ValueError('Invalid purchase gold baseline')
