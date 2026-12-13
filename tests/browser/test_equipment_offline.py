@@ -91,6 +91,8 @@ def scenarios(page, out, report):
     def choose(kind='source', slot='3', allowed=True):
         page.locator('#equipment-'+kind).select_option(slot)
         assert page.locator('#equipment-confirm').is_enabled() == allowed
+        label = '确认角色穿上1件' if kind == 'source' else '确认角色脱下1件'
+        assert page.get_by_role('button', name=label, exact=True).count() == 1
 
     def capture(name):
         page.locator('#equipment-panel').scroll_into_view_if_needed()
@@ -259,7 +261,10 @@ def main(argv=None):
         do_HEAD=do_PUT=do_PATCH=do_DELETE=do_OPTIONS=do_CONNECT=do_POST
 
     try:
-        server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)
+        # The map scripts load in a burst. Match the shared offline page harness.
+        class StaticServer(http.server.ThreadingHTTPServer):
+            request_queue_size = 128
+        server=StaticServer(('127.0.0.1',0),Handler)
         assert server.server_port!=18800
         origin=f'http://127.0.0.1:{server.server_port}';report['static_origin']=origin
         thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()

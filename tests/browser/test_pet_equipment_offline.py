@@ -97,8 +97,10 @@ def scenarios(page,out,report):
     def capture(name):
         page.locator('#pet-equipment-panel').scroll_into_view_if_needed()
         page.screenshot(path=str(out/name));report['screenshots'].append(name)
+    seed(1133,'unsupported')
     page.locator('[data-panel-target="bag-panel"]').click()
-    seed(1133,'unsupported');assert page.locator('#pet-equipment-confirm').is_disabled()
+    assert page.get_by_role('button',name='确认宠物穿上1件',exact=True).count()==1
+    assert page.locator('#pet-equipment-confirm').is_disabled()
     check('__t342.posts.length===0');done('unknown capability cannot submit')
     seed(1134);choose();assert page.locator('#pet-equipment-confirm').is_enabled()
     capture('01-preview.png');click('cancel');check('__t342.posts.length===0')

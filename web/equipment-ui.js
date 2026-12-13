@@ -483,7 +483,7 @@ class EquipmentUI {
   const text=[preview,requirements,position].filter(Boolean).join('\n');
   if(this.$('preview').textContent!==text)this.$('preview').textContent=text;
   this.paintSlots(c,gate);
-  const label=c?(c.kind==='equip'?'确认穿上1件':'确认脱下1件'):'确认本次穿脱';
+  const label=c?(c.kind==='equip'?'确认角色穿上1件':'确认角色脱下1件'):'确认角色穿脱';
   if(this.$('confirm').textContent!==label)this.$('confirm').textContent=label;
   this.$('confirm').disabled=!!gate||!c||!!position||!!check?.reason;this.$('cancel').disabled=!c;
   const receipt=this.operationText();

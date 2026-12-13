@@ -168,7 +168,8 @@ test('9004 nonzero option and synergy survive both paths; unequip has no pocket 
  for(const kind of ['equip','unequip']){
   const s=state(),i={...item(kind==='equip'?79:6,9004),option:8,option_level:10,synergy:194,synergy_level:24};s.equipment_capabilities.items={9004:profile(9004,140)};s.world.inventory.pocket={};s.world.inventory[kind==='equip'?'pocket':'equipment'][i.slot]=i;
   if(kind==='unequip'){s.world.player.level=1;s.equipment_capabilities.items[9004].can_equip_type=false}
-  const x=setup(s);x.choose(kind,i.slot);assert.equal(x.node('confirm').disabled,false);assert.match(x.node('preview').textContent,/附加 8\/10，协同 194\/24/);if(kind==='unequip')assert.match(x.node('preview').textContent,/服务器选择首个空背包格/);
+  const x=setup(s);x.choose(kind,i.slot);assert.equal(x.node('confirm').disabled,false);
+  assert.equal(x.node('confirm').textContent,kind==='equip'?'确认角色穿上1件':'确认角色脱下1件');assert.match(x.node('preview').textContent,/附加 8\/10，协同 194\/24/);if(kind==='unequip')assert.match(x.node('preview').textContent,/服务器选择首个空背包格/);
   const p=x.ui.confirm(),r=x.calls[0];assert.equal(r.path,'/api/equipment/'+kind);assert.deepEqual(r.body.expected_item,i);assert.equal(Object.hasOwn(r.body,'pocket_slot'),kind==='equip');x.event(receipt(r.body,'confirmed',kind,7));r.resolve({});await p;assert.equal(x.ui.operation.pocket_slot,kind==='equip'?79:7);
  }
 });
