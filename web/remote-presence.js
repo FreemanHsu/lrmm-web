@@ -69,6 +69,7 @@ class RemotePresence {
   const close=()=>this.close();
   for(const k of ['blur','resize','pagehide'])root.addEventListener(k,close);
   for(const k of ['visibilitychange','world-map-open'])this.doc.addEventListener(k,close);
+  this.doc.addEventListener('visibilitychange',()=>{if(this.doc.hidden)this.casts.clear()});
   this.doc.addEventListener('pointerdown',e=>{if(!this.menu.contains(e.target))close()},true);
   this.doc.addEventListener('focusin',e=>{if(this.opened&&!this.menu.contains(e.target))close()},true);
   this.menu.addEventListener('keydown',e=>{
@@ -95,8 +96,24 @@ class RemotePresence {
   const e=w.entities[event.source],t=w.entities[event.target];
   if(!e||e.id===w.player.entity_id||e.entry_generation!==event.source_entry_generation||
      !t||t.entry_generation!==event.target_entry_generation||e.kind<3&&!ownerOf(w,e))return;
+  // Only the self-target form observed in 8d-01 has an effect timeline.
+  // raw_result is a shape guard, not a classification of success or failure.
+  const heal=e===t&&e.kind===3&&e.status!==1&&event.skill===6&&event.level===5&&event.raw_result===1;
   this.casts.set(e.key,{name,start:performance.now(),world:w,generation:e.entry_generation,
+   stream:live.generation,epoch:live.epoch,heal,poseStopped:false,
    target:event.target,targetGeneration:t.entry_generation,entry:live.entryGeneration});
+ }
+ castFrame(e,action){
+  const cast=this.casts.get(e.key);if(!cast)return null;
+  const age=performance.now()-cast.start,{liveWorld:w,live}=this.view;
+  if(!Number.isFinite(age)||age<0||age>=(cast.heal?2075:1300)||cast.world!==w||
+     cast.entry!==live.entryGeneration||cast.epoch!==live.epoch||cast.stream!==live.generation||
+     this.doc.hidden||e.status===1||cast.generation!==e.entry_generation||
+     w.entities[cast.target]?.entry_generation!==cast.targetGeneration||e.kind!==3&&!ownerOf(w,e)){
+   this.casts.delete(e.key);return null;
+  }
+  if(action!==0)cast.poseStopped=true;
+  return {cast,age,tick:Math.floor(age/25)};
  }
  // Run before the ordinary reducers, so a stale equipment delta cannot
  // mutate a new player that happens to occupy the same network slot.
@@ -157,6 +174,7 @@ class RemotePresence {
   const x=Math.round(a.pos.x-camera.x),y=Math.round(a.pos.y-camera.y);
   if(x< -180||x>ctx.canvas.width+180||y< -180||y>ctx.canvas.height+180)return true;
   const game=root.gameplay,hero=e.kind===3,action=e.status===1?5:game.action(e.key,a.action);
+  const frame=this.castFrame(e,action);
   const color=hero?(teammate(w,e)?'#8affb2':'#8ceaff'):'#ffe3a1';
   let name=e.name||(hero?'其他玩家':game.name(e.resource));
   ctx.save();
@@ -164,10 +182,14 @@ class RemotePresence {
   if(hero){
    const {avatar,effects}=this.hero(e);
    if(avatar.current){
-    effects.draw(ctx,a.pos,camera,action);
-    avatar.draw(ctx,a,camera,action);
+    const timeline=frame?.cast.heal?root.selfHealPresentation:null;
+    const pose=e.type===0&&timeline&&!frame.cast.poseStopped?timeline.poseAt?.(frame.tick):null;
+    const shown=pose?.action??action;
+    effects.draw(ctx,a.pos,camera,shown);
+    avatar.draw(ctx,a,camera,shown,pose);
     drawn=true;
    }
+   if(frame?.cast.heal)root.selfHealPresentation?.drawAt?.(frame.tick,ctx,a.pos,camera);
   }else{
    drawn=game.sprite(e.resource,a,e.status,e.key,e.kind);
    const owner=ownerOf(w,e);
@@ -183,14 +205,8 @@ class RemotePresence {
   }
   ctx.restore();
   this.labels.push({x,y:y-(hero?77:55),name,color});
-  const cast=this.casts.get(e.key);
-  if(cast){
-   const age=performance.now()-cast.start;
-   if(age<0||age>=1300||cast.world!==w||cast.entry!==live.entryGeneration||
-      cast.generation!==e.entry_generation||w.entities[cast.target]?.entry_generation!==cast.targetGeneration||
-      !hero&&!ownerOf(w,e))this.casts.delete(e.key);
-   else this.labels.push({x,y:y-(hero?94:72)-Math.round(10*age/1300),name:cast.name,color:'#fff1a5'});
-  }
+  if(frame&&frame.age<1300)this.labels.push({x,y:y-(hero?94:72)-Math.round(10*frame.age/1300),
+   name:frame.cast.name,color:'#fff1a5'});
   return true;
  }
  foreground(ctx){

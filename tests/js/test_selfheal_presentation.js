@@ -31,6 +31,22 @@ function setup(asset=pack(),options={}){
 let groups=0;
 async function test(name,fn){await fn();groups++;console.log('PASS '+name)}
 (async()=>{
+ await test('spectator frame sampling never grants an owner cast, sound or tick',()=>{
+  const {runtime,start}=setup();
+  const ctx=canvas();
+  for(const invalid of [-1,83,0.2,NaN,null,true]){
+   assert.equal(runtime.poseAt(invalid),null);runtime.drawAt(invalid,ctx,point,point);
+  }
+  assert.equal(ctx.writes.length,0);
+  for(let i=0;i<83;i++){
+   runtime.drawAt(i,ctx,point,point);
+   assert.equal(!!runtime.poseAt(i),i<30);
+  }
+  assert.equal(ctx.writes.length,83);assert.equal(runtime.current,null);
+  assert.equal(runtime.seen.size,0);assert.equal(runtime.sounds.size,0);
+  assert.ok(start());runtime.drawAt(60,ctx,point,point);
+  assert.equal(runtime.pose().step,0);
+ });
  await test('confirmation, exact skill/level, request IDs and strict context gate',()=>{
   const {runtime,context,start}=setup();
   assert.equal(runtime.observe(confirmed(),{...context}),false);

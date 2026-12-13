@@ -96,6 +96,33 @@ const load=async image=>{image.onload();await Promise.resolve()};
  await load(images[0]);draw(current());
  assert.equal(draws.at(-1)[0],images[0]);assert.deepEqual(draws.at(-1).slice(1,3),[120,0]);
  assert.equal(labels.at(-1)[0],'Iris');
+ // The owner animation must not be observed, played or advanced by a 9A.
+ const frames=[],poses=[];
+ window.selfHealPresentation={
+  drawAt:(tick,context,at)=>{assert.equal(context,ctx);assert.equal(at,actor().pos);frames.push(tick)},
+  poseAt:tick=>{poses.push(tick);return {action:3,direction:0,step:0}}
+ };
+ const self={...broadcast,target:hero.key,target_kind:3,target_entry_generation:11,raw_result:1};
+ let next=10;
+ for(const patch of [{skill:7},{level:4},{raw_result:2},broadcast]){
+  emit('skill_broadcast',{...self,...patch,id:++next});draw(current());
+ }
+ assert.deepEqual(frames,[]);
+ const context=JSON.stringify(liveWorld.player),before=game.log.length;
+ const heal={...self,id:++next};
+ emit('skill_broadcast',heal);draw(current());
+ globals.performance.now=()=>1100;emit('skill_broadcast',heal);draw(current());
+ assert.deepEqual(frames,[0,4]);assert.equal(game.log.length,before+1);
+ game.attacks.set(hero.key,1100);draw(current());game.attacks.clear();draw(current());
+ assert.deepEqual(poses,[0,4],'attacking interrupts the observer pose permanently');
+ globals.performance.now=()=>3050;draw(current());assert.equal(frames.at(-1),82);
+ assert.match(labels.at(-1)[0],/^Iris$/);
+ globals.performance.now=()=>3075;draw(current());assert.equal(scene.casts.size,0);
+ assert.equal(JSON.stringify(liveWorld.player),context);
+ emit('skill_broadcast',{...self,id:++next});live.generation++;draw(current());live.generation--;
+ assert.equal(scene.casts.size,0);
+ globals.performance.now=()=>1000;
+ delete window.selfHealPresentation;
  draw(liveWorld.entities[pet.key]);assert.equal(draws.at(-1)[0],game.images[99]);
  assert.equal(labels.at(-1)[0],'团团 · Iris');
  // Owner-blocked but pet-walkable cell. The local pet is never used for remote movement.

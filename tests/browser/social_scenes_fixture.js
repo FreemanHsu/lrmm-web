@@ -1,6 +1,6 @@
 /* Synthetic overlays for the existing offline world. All inputs below are
    public view models. Only two chat intents are accepted by the local mock. */
-async () => {
+async (withAvatar=false) => {
  const v=worldPreview,l=v.live,w=v.liveWorld,epoch=l.epoch;
  const entry_generation=l.entryGeneration=17;
  if(!Number.isSafeInteger(l.lastId))l.lastId=0;
@@ -12,6 +12,7 @@ async () => {
  const peer={kind:3,key:'3:'+id,id,name:'East',cell:cell.map(n=>n+1),budget:5,status:0,
   type:0,resource:0,appearance:0,color:0,equipment_observed:{},direction:0,
   level:31,entry_generation:900020,received_ms:performance.now()};
+ if(withAvatar)Object.assign(peer,{color:8569,cell:[cell[0]+4,cell[1]+1]});
  const target={key:peer.key,name:peer.name,entry_generation:peer.entry_generation};
  const gear={item:5917,count:1,option:0,option_level:0,duration:0,synergy:0,synergy_level:0};
  const posts=[];

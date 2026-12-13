@@ -57,7 +57,12 @@ class SelfHealPresentation {
   return instance.tick;
  }
  pose(){
-  const tick=this._tick();if(tick===null||tick>=30||this.current.poseCancelled)return null;
+  const tick=this._tick();
+  return tick===null||this.current.poseCancelled?null:this.poseAt(tick);
+ }
+ // Pure timeline access for an observed cast. Never create an owner receipt.
+ poseAt(tick){
+  if(!this.pack||!Number.isInteger(tick)||tick<0||tick>=30)return null;
   let elapsed=tick*25;
   for(let step=0;step<this.pack.actor.step_ms.length;step++){
    const duration=this.pack.actor.step_ms[step];
@@ -69,6 +74,10 @@ class SelfHealPresentation {
  cancelPose(){if(this.current)this.current.poseCancelled=true}
  draw(ctx,position,camera){
   const tick=this._tick();if(tick===null)return;
+  this.drawAt(tick,ctx,position,camera);
+ }
+ drawAt(tick,ctx,position,camera){
+  if(!this.pack||!Number.isInteger(tick)||tick<0||tick>=83)return;
   if(!position||!camera||![position.x,position.y,camera.x,camera.y].every(Number.isFinite))return;
   const step=tick>=82?0:Math.floor(tick/2),frame=this.pack.frames[this.pack.steps[step]];
   const x=Math.round(position.x-camera.x+frame.x),y=Math.round(position.y-camera.y+frame.y);
