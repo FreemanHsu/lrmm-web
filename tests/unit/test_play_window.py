@@ -52,8 +52,12 @@ class PlayWindow(unittest.TestCase):
 
     def test_request_allowlist_does_not_claim_receipts(self):
         window, = run(row(1), dict(kind='request', path='attack'),
+                      dict(kind='request', path='skill/self-effect'),
+                      dict(kind='request', path='storage/item'),
+                      dict(kind='request', path='storage/item'),
                       dict(kind='request', path='private-name'), row(2))
-        self.assertEqual(window['page_requests'], {'attack': 1, 'other': 1})
+        self.assertEqual(window['page_requests'], {'attack': 1, 'skill/self-effect': 1,
+                                                    'storage/item': 2, 'other': 1})
         self.assertNotIn('private-name', json.dumps(window))
 
     def test_transition_requires_new_ready_frame(self):

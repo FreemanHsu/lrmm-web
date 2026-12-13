@@ -16,7 +16,10 @@ move move-actor move-members teleporter attack stop pickup core/pickup resync
 pets/summon pets/recall pets/revive/scroll pets/move skill/fireball skill/pet-positive
 inventory/use-stat inventory/use-hp shop/open shop/close shop/buy shop/sell/open
 shop/sell/one shop/sell/close npc/open npc/close npc/select quests/action fault
-storage/open storage/pet storage/close
+storage/open storage/pet storage/item storage/detail storage/close
+inventory/use-pet-stat inventory/use-return-scroll equipment/unequip equipment/equip
+skill/self-effect skills/allocate player/allocate pets/revive/open pets/revive/close
+pets/synthesis/open pets/synthesis/close
 '''.split())
 
 
