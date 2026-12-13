@@ -1,0 +1,47 @@
+{
+  "epochs": [
+    23,
+    26
+  ],
+  "match": {
+    "player": "519fe7e564554fa37e6da2e416d1bfbfe81e3d7167a8114c05549627ee8e085e",
+    "skills": "bb0cb37dd44aef6690376af7df0882051918e20b9f2b8fd253c54bc83109da27",
+    "quests": "4c5bb58718909c58bd2037397356a9619e2cfca454293be1a2dba75017aa0408",
+    "pets": "bb4518b9b5727a06862877cff74d3b9cb16123796725bc272c6ab31bc0ab348a",
+    "pet_vitals": "2b53143c51dfff30990b8c84c2e81ee1dd376befc2f1501e987ccaf9fd453fe5",
+    "pocket": "3ee773f0a3dc6353cc5fb90779c8298b3452098fe0619eb4798c834bb1726465",
+    "equipment": "bd33f5a33b203cd5df9f8e7d957feb52fd825d472e73b89f3eefc968c0d2e507"
+  },
+  "different": {
+    "position": [
+      [
+        "057",
+        [
+          96,
+          115
+        ]
+      ],
+      [
+        "057",
+        [
+          92,
+          117
+        ]
+      ]
+    ],
+    "hp": [
+      [
+        158,
+        158,
+        36,
+        38
+      ],
+      [
+        158,
+        158,
+        37,
+        38
+      ]
+    ]
+  }
+}
