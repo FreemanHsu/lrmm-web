@@ -76,7 +76,31 @@
    if(!this.binding||e.epoch!==this.binding.epoch||
       (e.generation!==undefined&&e.generation!==this.binding.generation))return;
    if(e.type==='chat_state'){this.alert();return}
-   if(e.type==='entity'||e.type==='entity_removed'){if(this.party?.members.length)this.paintParty();return}
+   if(this.ownerRow&&(e.actor_kind===3&&(e.type==='player_growth'||e.type==='player_stats'||
+      e.type==='vitals'&&(e.index===10||e.index===12))||
+      e.type==='entity_state'&&e.key==='3:'+this.ownerRow.member.entity_id)){
+    const b=this.binding;
+    if(b.ownerPending||e.entry_generation!==undefined&&e.entry_generation!==b.entry||
+       e.entity_id!=null&&e.entity_id!==this.ownerRow.member.entity_id)return;
+    // GameplayUI reduces this event after SocialUI. Read its accepted projection
+    // at the end of this turn, never the raw event or a previous map's row.
+    b.ownerPending=true;
+    Promise.resolve().then(()=>{
+     b.ownerPending=false;
+     if(this.binding===b&&this.ownerRow&&this.current())this.paintMember(this.ownerRow);
+    });
+    return;
+   }
+   if(e.type==='entity'||e.type==='entity_removed'){
+    // The world reducer has already replaced or removed the remote entity.
+    // Only a transfer button captures its object identity.
+    const key=e.type==='entity'?e.entity?.key:e.key;
+    if(this.transferPeers.has(key)){
+     const {name,target}=this.transferPeers.get(key),current=this.binding.world.entities[key];
+     if((current?.name===name?current:null)!==target)this.paintParty();
+    }
+    return;
+   }
    const kind=e.type==='party_state'?'party':e.type==='player_trade'?'trade':null;
    if(!kind)return;
    const before=this[kind];
@@ -138,7 +162,24 @@
    node.hidden=!label;node.textContent=label;
   }
   paint(){this.paintParty();this.paintTrade();this.alert()}
+  ownerMatches(m){
+   const {world,epoch,entry}=this.binding,p=world.player;
+   return this.party.epoch===epoch&&this.party.entry_generation===entry&&integer(entry,1,Number.MAX_SAFE_INTEGER)&&
+    integer(p?.entity_id,0,65535)&&p.entity_id===m.entity_id&&typeof p.name==='string'&&p.name.length>0&&
+    p.name===m.name&&typeof world.map==='string'&&world.map===m.map;
+  }
+  paintMember({member:m,title,detail}){
+   const p=this.ownerMatches(m)&&this.current()?this.binding.world.player:null;
+   const level=integer(p?.level,1,65535)?p.level:m.level;
+   const hp=integer(p?.max_hp,1,65535)&&integer(p.hp,0,p.max_hp)?p:m;
+   const name=(m.leader?'队长 · ':'')+m.name+'  Lv.'+level;
+   const health='地图 '+m.map+(hp.max_hp?'  生命 '+hp.hp+'/'+hp.max_hp:'');
+   if(title.textContent!==name)title.textContent=name;
+   if(detail.textContent!==health)detail.textContent=health;
+  }
   paintParty(){
+   this.ownerRow=null;
+   this.transferPeers=new Map();
    const node=this.el('social-party'),v=this.party;
    node.replaceChildren();
    if(!v?.active){this.add(node,'p','当前没有可用的队伍信息。');return}
@@ -156,10 +197,13 @@
    const world=this.binding.world;
    for(const m of v.members){
     const row=this.add(node,'div','');row.className='social-row';
-    this.add(row,'strong',(m.leader?'队长 · ':'')+m.name+'  Lv.'+m.level);
-    this.add(row,'small','地图 '+m.map+(m.max_hp?'  生命 '+m.hp+'/'+m.max_hp:''));
-    const target=world.entities['3:'+m.entity_id];
-    if(v.capabilities.transfer&&!m.leader&&target?.name===m.name&&m.map===world.map)
+    const fields={member:m,title:this.add(row,'strong',''),detail:this.add(row,'small','')};
+    if(this.ownerMatches(m))this.ownerRow=fields;
+    this.paintMember(fields);
+    if(!v.capabilities.transfer||m.leader||m.map!==world.map)continue;
+    const key='3:'+m.entity_id,entity=world.entities[key],target=entity?.name===m.name?entity:null;
+    this.transferPeers.set(key,{name:m.name,target});
+    if(target)
      this.button(row,'party','transfer','转让队长',()=>{
       if(world.entities[target.key]===target)this.send('party','transfer',v,{target:peer(target)});
      });

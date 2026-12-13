@@ -26,7 +26,99 @@ function fixture(){
  const find=action=>el('social-trade').find(action);
  return {ui,c,el,target,calls,event,find,party};
 }
+function grouped(){
+ const f=fixture(),{ui,c,party,el}=f;
+ const player=c.world.player;
+ c.world.map='023';
+ Object.assign(player,{name:'Self',entity_id:2,level:31,hp:280,max_hp:345});
+ const mine=Object.freeze({name:'Self',entity_id:2,map:'023',leader:true,level:30,hp:150,max_hp:300});
+ const peer=Object.freeze({name:'Other',entity_id:9,map:'023',leader:false,level:36,hp:500,max_hp:539});
+ const roster=(revision,members=[mine,peer])=>{
+  const value=Object.freeze({...party,revision,members:Object.freeze(members),capabilities:{transfer:true,leave:true}});
+  ui.event({type:'party_state',epoch:3,party:value});return value;
+ };
+ const initial=roster(2),panel=el('social-party');
+ const text=(index=0)=>panel.children[index].children.slice(0,2).map(n=>n.textContent);
+ const delta=(type,props={})=>ui.event({type,epoch:3,actor_kind:3,...props});
+ return {...f,player,mine,peer,roster,initial,panel,text,delta};
+}
 (async()=>{
+ {
+  const {c,delta,panel,target,calls}=grouped(),first=panel.find('transfer');
+  for(const key of ['3:98','0:9','5:9','3:2','3:9'])delta('entity',{entity:{key}});
+  assert.equal(panel.find('transfer'),first);
+  delete c.world.entities[target.key];
+  delta('entity_removed',{key:target.key});
+  assert.equal(panel.find('transfer'),undefined);
+  first.onclick();assert.equal(calls.length,0);
+  const arrive=entity=>{c.world.entities[entity.key]=entity;delta('entity',{entity})};
+  arrive({...target,name:'Unrelated'});assert.equal(panel.find('transfer'),undefined);
+  arrive({...target,entry_generation:5});const next=panel.find('transfer');
+  assert.ok(next&&next!==first);
+  arrive({...target,entry_generation:6});assert.notEqual(panel.find('transfer'),next);
+  next.onclick();assert.equal(calls.length,0);
+ }
+ {
+  const {ui,c,mine,peer,player,roster,initial,panel,text,delta}=grouped();
+  assert.deepEqual(text(),['队长 · Self  Lv.31','地图 023  生命 280/345']);
+  assert.deepEqual(text(1),['Other  Lv.36','地图 023  生命 500/539']);
+  assert.equal(c.world.party,initial);assert.equal(ui.party.members[0],mine);
+  // SocialUI receives the event first, then GameplayUI validates and updates the world.
+  const transfer=panel.find('transfer'),row=panel.children[0];
+  delta('player_growth',{level:99});Object.assign(player,{level:32,hp:356,max_hp:356});
+  await Promise.resolve();
+  assert.deepEqual(text(),['队长 · Self  Lv.32','地图 023  生命 356/356']);
+  assert.equal(panel.children[0],row);assert.equal(panel.find('transfer'),transfer);
+  assert.equal(mine.hp,150);assert.equal(mine.level,30);
+  // The next roster updates only the remote player and still carries our old values.
+  roster(3,[mine,{...peer,level:37,hp:502}]);
+  assert.deepEqual(text(),['队长 · Self  Lv.32','地图 023  生命 356/356']);
+  assert.deepEqual(text(1),['Other  Lv.37','地图 023  生命 502/539']);
+  const next=panel.find('transfer');
+  delta('player_stats');Object.assign(player,{hp:295,max_hp:365});
+  await Promise.resolve();assert.equal(text()[1],'地图 023  生命 295/365');
+  delta('vitals',{entity_id:null,index:10});player.hp=298;
+  delta('vitals',{index:12});player.max_hp=370;
+  await Promise.resolve();assert.equal(text()[1],'地图 023  生命 298/370');
+  delta('entity_state',{actor_kind:undefined,key:'3:2',status:1});player.hp=0;
+  await Promise.resolve();assert.equal(text()[1],'地图 023  生命 0/370');
+  assert.equal(panel.find('transfer'),next);assert.equal(next.disabled,false);
+ }
+ {
+  const {ui,c,player,mine,roster,text,delta}=grouped();
+  Object.assign(player,{level:0,hp:22,max_hp:50});
+  roster(3);assert.deepEqual(text(),['队长 · Self  Lv.30','地图 023  生命 22/50']);
+  for(const [hp,max_hp] of [[1,undefined],[null,50],[-1,50],[60,50],[0,0],[1,65536]]){
+   Object.assign(player,{level:32,hp,max_hp});delta('player_stats');await Promise.resolve();
+   assert.deepEqual(text(),['队长 · Self  Lv.32','地图 023  生命 150/300']);
+  }
+  player.hp=10;player.max_hp=40;
+  for(const patch of [{entity_id:3},{name:'self'},{map:'006'}]){
+   roster(ui.party.revision+1,[{...mine,...patch}]);
+   assert.equal(text()[0].endsWith(' Lv.30'),true);assert.equal(text()[1].endsWith('150/300'),true);
+  }
+  c.ready=false;roster(7);assert.equal(text()[0],'队长 · Self  Lv.30');
+  c.ready=true;ui.event({type:'ready'});assert.equal(text()[0],'队长 · Self  Lv.32');
+ }
+ {
+  const {ui,c,player,delta,text,panel,roster}=grouped();
+  let renders=0;
+  const paint=ui.paintMember.bind(ui);ui.paintMember=row=>{renders++;paint(row)};
+  player.hp=200;
+  for(let n=0;n<100;n++){delta('update');delta('owner_motion_eligibility')}
+  for(const patch of [{epoch:2},{generation:10},{entry_generation:7},{entity_id:9},{actor_kind:0},{index:11}])
+   delta('vitals',{index:10,...patch});
+  delta('entity_state',{key:'3:9'});
+  await Promise.resolve();assert.equal(renders,0);assert.equal(text()[1],'地图 023  生命 280/345');
+  delta('vitals',{index:10});delta('vitals',{index:12});
+  await Promise.resolve();assert.equal(renders,1);assert.equal(text()[1],'地图 023  生命 200/345');
+  delta('vitals',{index:10});c.generation++;
+  await Promise.resolve();assert.equal(renders,1);
+  c.generation--;delta('player_growth');roster(3,[]);
+  await Promise.resolve();assert.equal(panel.find('leave'),undefined);assert.equal(renders,1);
+  roster(4);delta('player_growth');ui.clear();
+  await Promise.resolve();assert.equal(ui.party,null);assert.equal(panel.find('leave'),undefined);
+ }
  {
   const {ui,c,target,calls}=fixture();
   c.world.entities[target.key]={...target,entry_generation:5};

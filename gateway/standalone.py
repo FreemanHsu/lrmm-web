@@ -1567,7 +1567,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   if path=='/api/quests/profession':return await self.profession.submit(self,obj)
   if path=='/api/quests/profession-preview':return await self.profession.preview(self,obj)
   if path=='/api/npc/fare':return await self.fare.submit(self,obj)
-  if path not in ('/api/login','/api/logout','/api/resync','/api/fault','/api/characters/select','/api/characters/cancel'):
+  if path not in ('/api/login','/api/logout','/api/resync','/api/fault','/api/characters/select','/api/characters/cancel','/api/characters/templates'):
    self.fare.check_idle();self.profession.check_idle()
   if path=='/api/player-trade':return await self.player_trade(obj)
   if path=='/api/chat/channel':return await self.channel_chat(obj)

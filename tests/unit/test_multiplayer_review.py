@@ -18,7 +18,8 @@ with patch.object(sys, 'path', [str(_paths.ROOT/'tests/browser'), *sys.path]):
 
 class Review(unittest.IsolatedAsyncioTestCase):
     async def test_only_once_after_real_transition_processing(self):
-        runtime = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        # macOS TMPDIR may start at /var, a link. Supply its canonical test root.
+        runtime = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         for module in (bridge, standalone):
             self.enterContext(patch.object(module, 'RUNTIME', runtime))
         self.enterContext(patch.object(standalone, 'WEB', runtime))

@@ -80,7 +80,7 @@ class RemoteSessionTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         runtime = self.enterContext(tempfile.TemporaryDirectory())
         for module in (bridge, standalone):
-            self.enterContext(patch.object(module, 'RUNTIME', Path(runtime)))
+            self.enterContext(patch.object(module, 'RUNTIME', Path(runtime).resolve()))
         self.enterContext(patch.object(standalone, 'WEB', Path(runtime)))
         self.b = standalone.StandaloneBridge()
         self.b.client = SimpleNamespace(characters=[], zone=object(), send=AsyncMock(),
