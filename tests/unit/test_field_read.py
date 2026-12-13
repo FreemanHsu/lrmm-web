@@ -1,0 +1,69 @@
+"""Field dialogue at original landmarks, synthetic transport only."""
+import csv
+import unittest
+
+import _paths
+import test_npc_session as fixtures
+from npc_policy import FIELD_READS, capabilities, field_read_current
+
+
+def source(filename):
+    with (_paths.ROOT / 'research/s0/d' / filename).open(encoding='utf8') as f:
+        return list(csv.DictReader(f, delimiter='\t'))
+
+
+class FieldReads(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        await fixtures.NpcSessionTests.asyncSetUp(self)
+        self.b.width = self.b.height = 256
+        self.b.flags = bytes(65536)
+        self.npc = self.b.world['entities']['5:3']
+
+    async def asyncTearDown(self):
+        await fixtures.NpcSessionTests.asyncTearDown(self)
+
+    def place(self, resource):
+        zone, x, y = FIELD_READS[resource]
+        self.b.world['map'] = zone
+        self.npc.update(resource=resource, entry_generation=9, cell=[x, y])
+        self.obj.update(expected_resource=resource, npc_generation=9)
+        self.b.latest[0].update(cell=[x-3, y], target=[x-3, y])
+
+    def test_initial_branches(self):
+        scripts = {339:'D050.0.1', 308:'D009.0.4', 309:'D009.0.3', 310:'D009.0.2'}
+        self.assertEqual(scripts.keys(), FIELD_READS.keys())
+        for rid, script in scripts.items():
+            row, = [r for r in source('npcs.tsv') if int(r['id']) == rid]
+            self.assertEqual((row['functions'], int(row['header']), row['status']), (script, rid, 'verified'))
+            self.assertEqual((row['zone'].zfill(3), int(row['x']), int(row['y'])), FIELD_READS[rid])
+            end = 140 if rid == 339 else 23
+            calls = [r['api'] for r in source('calls.tsv') if r['function'] == script
+                     and min(map(int, r['positions'].split(','))) < end]
+            self.assertEqual(calls, ['GetItemCount']*13 + ['GetSwitchCount']*2 if rid == 339 else ['GetSwitchCount'])
+            self.assertEqual(capabilities()[str(rid)], {'open':True, 'choices':[]})
+
+    async def test_no_stale_or_wrong_location(self):
+        for rid in FIELD_READS:
+            self.place(rid)
+            self.assertTrue(field_read_current(self.b.world, self.npc, 9))
+            for value in (True, 9.0, 8, None):
+                with self.assertRaises(ValueError):
+                    await self.b.api_post('/api/npc/open', dict(self.obj, npc_generation=value))
+            self.b.world['map'] = '057'
+            with self.assertRaises(ValueError):
+                await self.b.api_post('/api/npc/open', self.obj)
+            self.place(rid)
+            self.npc['cell'][0] += 1
+            with self.assertRaises(ValueError):
+                await self.b.api_post('/api/npc/open', self.obj)
+        self.assertFalse(self.sent)
+
+    async def test_first_page_only(self):
+        self.place(339)
+        await self.b.api_post('/api/npc/open', self.obj)
+        await self.b.on_packet(fixtures.NpcSessionTests.packet(self), 1)
+        for choice in (2, 3, 4, 5, 6, 7, 256):
+            with self.assertRaises(ValueError):
+                await self.b.api_post('/api/npc/select', dict(self.obj, choice=choice,
+                    revision=self.b.dialog['revision'], request_id='second-'+str(choice)))
+        self.assertEqual(self.sent, [bytes.fromhex('a603000100')])

@@ -187,6 +187,10 @@ for(const map of ['183','184']){
 // Retain an occupied NPC footprint and the previous segment's reported C.
 // Crossing a gate ends a case: no synthesized cross-map arrival or dispatch.
 const walks=[
+ ['031','rudis-guard',32,93,202,138,'守门者蓝焰恶魔'],
+ ['035','oasis-035',215,123,167,65,'仙人掌'],
+ ['036','oasis-036',119,218,130,69,'仙人掌'],
+ ['038','oasis-038',219,149,148,85,'仙人掌'],
  ...waypoints,
  ['057','warehouse',96,108,72,82],['057','teleporter',88,112,159,101],
  ['057','guild',174,85,70,151],['017','tree',37,136,125,87],

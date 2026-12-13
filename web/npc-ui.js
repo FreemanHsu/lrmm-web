@@ -18,6 +18,12 @@ function paintText(node,text,encodingValid){
 // never a new dialog option or evidence of quest progress.
 function travelHint(map,d){
  if(d?.text_encoding_valid!==true||typeof d.text!=='string')return '';
+ // D050.0.1 PC 110–115 uses Korean bytes in this one reply.
+ if(map==='031'&&d.resource===339&&d.text==='酒流档 笼霸付空苞 弊狼 凉俺甸篮 唱狼 欺榴狼 沥盔俊辑 劝俺甫 摹绊 乐促匙. 弊措 唱甫 档客林摆绰啊?'&&
+    d.options?.length===2&&d.options.every(o=>o.text_encoding_valid===true)&&
+    d.options[0].id===2&&d.options[0].text==='档客霖促.'&&
+    d.options[1].id===4&&d.options[1].text==='包缴绝促.')
+  return '网页释义 · 守门者请你帮忙对付花园里的魔王和手下。此处只能查看对话，未接取任务。';
  const next=map==='017'&&d.resource===263?['014','ling','伊斯拉布湿地']:
   map==='014'&&d.resource===220?['002','lovid','黑尔斯波入口']:null;
  if(!next||!root.DailyRoute)return '';

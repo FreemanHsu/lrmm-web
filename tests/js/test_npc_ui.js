@@ -160,6 +160,20 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
  window.skillLearningUI.busy=true;ui.paint();assert.ok(nodes.get('npc-options').children.every(b=>b.disabled));
  window.DailyRoute=require('../../web/daily-route.js');
  const hint=nodes.get('npc-route-hint');
+ window.skillLearningUI.busy=false;
+ ui.world.map='031';
+ const field={resource:339,text_encoding_valid:true,text:'酒流档 笼霸付空苞 弊狼 凉俺甸篮 唱狼 欺榴狼 沥盔俊辑 劝俺甫 摹绊 乐促匙. 弊措 唱甫 档客林摆绰啊?',
+  options:[{id:2,text:'档客霖促.',text_encoding_valid:true},{id:4,text:'包缴绝促.',text_encoding_valid:true}]};
+ Object.assign(menu,field);ui.paint();
+ assert.match(hint.textContent,/网页释义.*只能查看/);
+ assert.equal(nodes.get('npc-text').textContent,field.text);
+ assert.ok(nodes.get('npc-options').children.every(b=>b.disabled));
+ for(const change of [{text:field.text+' '},{resource:308},{options:field.options.slice().reverse()},
+   {options:[field.options[0],{...field.options[1],text_encoding_valid:false}]},{text_encoding_valid:false}]){
+  Object.assign(menu,field,change);ui.paint();assert.equal(hint.hidden,true);
+ }
+ Object.assign(menu,field);ui.world.map='035';ui.paint();assert.equal(hint.hidden,true);
+ assert.equal(posts.length,2);
  for(const [map,resource,name,coords] of [['017',263,'凌柏林','37，61'],['014',220,'洛维德','134，121']]){
   ui.world.map=map;
   Object.assign(menu,{resource,text:'请找'+name,text_encoding_valid:true,options:[]});

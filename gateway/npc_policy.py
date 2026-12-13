@@ -6,7 +6,25 @@ are enabled until economic postconditions for the remaining branches exist.
 """
 from region_travel import CHOICES, DIRECTIONS
 
+# Only the initial dialogue is read-only. Later menu choices can set
+# switches, remove items or change map even when two labels look identical.
+FIELD_READS = {339: ('031', 202, 138), 308: ('035', 167, 65),
+               309: ('036', 130, 69), 310: ('038', 148, 85)}
+
+
+def field_read_current(world, entity, generation):
+    resource = entity.get('resource')
+    if resource not in FIELD_READS:
+        return True
+    zone, x, y = FIELD_READS[resource]
+    return (world.get('map') == zone and type(generation) is int and generation > 0
+            and type(entity.get('entry_generation')) is int and entity['entry_generation'] == generation
+            and entity.get('cell') == [x, y] and all(type(n) is int for n in entity['cell']))
+
+
 POLICY={
+    **{r: {'open':'read_only','choices':{},
+           'basis':'D050.0.1 and D009.0.2–4, initial dialogue only'} for r in FIELD_READS},
     265:{'open':'restricted','choices':{},'basis':'D009.0.1: only non-Jane refusal. Jane requires a separate preview even for choice 1.'},
     **{r: {'open':'read_only',
            'choices':{i:('transition' if any(d.resource==r and d.candidate==i for d in DIRECTIONS)
