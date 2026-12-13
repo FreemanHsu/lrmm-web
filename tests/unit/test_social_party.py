@@ -317,6 +317,63 @@ class PartySession(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(b.party_chat_guard())
         self.assertEqual(b.party_snapshot()['operation']['status'], 'observed')
 
+    async def test_existing_party_join_is_receive_only_until_fresh_entry(self):
+        b = self.b
+        self.assertTrue(b.observe_party(INVITE))
+        await b.party_action(b.intent('accept', invitation_id=b.party_snapshot()['invitation']['id']))
+        owner = member(2, ME, 'Owner', 22, 1, 2)
+        leader = member(0, PEER, '同伴', 25, 2)
+        guest = member(1, OTHER, 'Guest', 26, 1)
+        roster = b'\xc9\x09\x01\x35\x00\x03' + leader + guest + owner
+        self.assertTrue(b.observe_party(roster))
+        self.assertFalse(b.observe_party(roster))
+        def guarded():
+            snap = b.party_snapshot()
+            self.assertIn('重新登录', snap['notice'])
+            self.assertEqual(snap['operation']['status'], 'observed')
+            self.assertFalse(any(snap['capabilities'].values()))
+            self.assertIsNone(b.chat_snapshot()['channels']['party_revision'])
+        guarded()
+        reply = b'\xc9\x0aGuest\0hello\0'
+        self.assertTrue(b.observe_chat(reply))
+        self.assertFalse(b.observe_chat(b'\xc9\x0aVisitor\0test\0'))
+        self.assertTrue(b.observe_party(struct.pack('<BBBI', 201, 6, 2, ME)))
+        self.assertEqual(b.party_snapshot()['leader'], 'Owner')
+        guarded()
+        with self.assertRaises(ValueError):
+            await b.party_action(b.intent('transfer', 'blocked', target=self.peer))
+        self.assertTrue(b.observe_party(struct.pack('<BBBBI', 201, 5, 2, 1, OTHER)))
+        self.assertFalse(b.observe_chat(reply))
+        guarded()
+        with self.assertRaises(ValueError):
+            await b.party_action(b.intent('leave', 'blocked-leave'))
+        request = dict(epoch=b.epoch, entry_generation=b.entry_generation,
+                       party_revision=b.party_snapshot()['revision'], request_id='msg',
+                       channel='party', text='test')
+        with self.assertRaises(ValueError):
+            await b.channel_chat(request)
+        self.assertEqual(len(b.client.writer.frames), 1)
+        b.entry_generation += 1
+        b.enter()
+        self.assertFalse(b.party_chat_guard())
+        self.assertTrue(b.observe_party(roster))
+        self.assertTrue(b.party_chat_guard())
+        self.assertTrue(b.party_snapshot()['capabilities']['leave'])
+        self.assertEqual(len(b.client.writer.frames), 1)
+
+    async def test_late_join_clears_on_disband_without_revoking_existing_members(self):
+        b = self.b
+        b.observe_party(INVITE)
+        await b.party_action(b.intent('accept', invitation_id=b.party_snapshot()['invitation']['id']))
+        self.assertTrue(b.observe_party(LIST[:5] + b'\x03' + LIST[6:] + THIRD))
+        self.assertFalse(b.party_chat_guard())
+        self.assertTrue(b.observe_party(b'\xc9\x03'))
+        self.assertTrue(b.party_snapshot()['capabilities']['invite'])
+        self.assertTrue(b.observe_party(LIST))
+        self.assertTrue(b.observe_party(ADD))
+        self.assertTrue(b.party_chat_guard())
+        self.assertTrue(b.party_snapshot()['capabilities']['transfer'])
+
     async def test_cross_map_death_does_not_imply_zero_hp_after_revival(self):
         b = self.b
         b.observe_party(LIST)

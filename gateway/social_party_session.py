@@ -31,6 +31,9 @@ class _Entry:
     notice: str | None = None
     revision: int = 1
     uncertain: bool = False
+    # 1707 can deliver the full roster to a late joiner without updating
+    # that player's zone membership. Never infer send permission from it.
+    late_join: bool = False
     write_started: bool = False
 
     def pending(self):
@@ -86,17 +89,22 @@ class SocialPartySession:
         return (self._party_current(p) and isinstance(names, (set, frozenset))
                 and p.name in names and all(row['name'] in names for row in p.members.values()))
 
-    def party_chat_guard(self):
+    def _party_chat_roster(self):
         p = getattr(self, 'party_context', None)
         if (self._party_allowed(p) and self.ready is True and self.phase == 'online'
                 and not p.uncertain and len(p.members) >= 2
                 and sum(row['leader'] for row in p.members.values()) == 1
                 and not p.pending()):
+            return p
+
+    def party_chat_guard(self):
+        p = self._party_chat_roster()
+        if p and not p.late_join:
             return p.number, p.revision
 
     def party_chat_member(self, name):
-        return bool(self.party_chat_guard() and any(
-            row['name'] == name for row in self.party_context.members.values()))
+        p = self._party_chat_roster()
+        return bool(p and any(row['name'] == name for row in p.members.values()))
 
     def _party_publish(self, p, *, structural=True):
         if self._party_current(p):
@@ -141,7 +149,7 @@ class SocialPartySession:
 
     def _party_capabilities(self, p, *, writing=None):
         caps = dict.fromkeys(_ACTIONS, False)
-        if (not self._party_allowed(p) or p.uncertain or (p.pending() and p.operation is not writing)
+        if (not self._party_allowed(p) or p.uncertain or p.late_join or (p.pending() and p.operation is not writing)
                 or not self.ready or self.phase != 'online'):
             return caps
         if p.invitation:
@@ -168,10 +176,13 @@ class SocialPartySession:
                     members[-1]['hp_pending'] = True
             if p.invitation and p.invitation['name'] in self.social_allowed_names:
                 invitation = {k: p.invitation[k] for k in ('id', 'name', 'entity_id')}
+        notice = p.notice if active else None
+        if members and p.late_join:
+            notice = '已加入现有队伍，暂时只能收取队聊和查看名单。请正常退出并重新登录，核对名单后再操作。'
         return dict(epoch=self.epoch, entry_generation=self.entry_generation,
                     revision=p.revision if active else 0, active=active,
                     members=members, leader=next((m['name'] for m in members if m['leader']), None),
-                    invitation=invitation, notice=p.notice if active else None,
+                    invitation=invitation, notice=notice,
                     operation=copy.copy(p.operation) if active else None,
                     capabilities=self._party_capabilities(p))
 
@@ -215,6 +226,12 @@ class SocialPartySession:
             return False
         if event['op'] == 9:
             p.awaiting_hp.clear()
+            # A roster received on re-entry, or an increment for an
+            # established member, is not a local accept. A shorter list
+            # or leader transfer in this same entry is not a repair.
+            if (not p.members and len(members) >= 3 and p.write_started
+                    and p.pending() and p.operation['action'] == 'accept'):
+                p.late_join = True
         p.number, p.members, p.uncertain = event['number'], members, False
         p.invitation = None
         p.notice = '原服已更新队伍名单。'
@@ -243,6 +260,7 @@ class SocialPartySession:
                 if not p.members and not p.uncertain:
                     return False
                 p.members, p.number, p.invitation, p.uncertain = {}, None, None, False
+                p.late_join = False
                 p.awaiting_hp.clear()
                 p.notice = '已离开队伍。' if op == 2 else '队伍已解散。'
                 self._party_observed(p)

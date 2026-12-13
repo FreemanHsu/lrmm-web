@@ -87,6 +87,13 @@ async (withAvatar=false) => {
   },
   async party(mode){
    party=roster(mode);
+   if(mode==='added'){
+    party.members=[member(peer.name,id,true,peer.cell),member('North',35,false,cell),
+      member(w.player.name,w.player.entity_id,false,cell)];
+    party.notice='已加入现有队伍，暂时只能收取队聊和查看名单。请正常退出并重新登录，核对名单后再操作。';
+    party.leader=peer.name;
+    party.capabilities={invite:false,accept:false,decline:false,transfer:false,leave:false,kick:false};
+   }
    await emit('party_state',{party});
    chat.channels.party_revision=mode==='joined'?party.revision:null;
    await publishChat();

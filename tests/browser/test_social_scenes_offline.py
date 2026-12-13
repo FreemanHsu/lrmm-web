@@ -192,6 +192,15 @@ def exercise(page, out, report, size):
     page.evaluate("socialFixture.party('idle')")
     assert text.input_value() == '' and send.is_disabled()
     assert page.locator('#chat-channel').input_value() == 'whisper'
+    page.evaluate("socialFixture.party('added')")
+    assert page.locator('#chat-channel option[value=party]').is_disabled()
+    tab(page, 'party')
+    panel = page.locator('#social-party')
+    assert '重新登录' in panel.inner_text() and 'North' in panel.inner_text()
+    assert panel.locator('.social-row').count() == 3
+    assert not panel.locator('button:enabled').count()
+    shot('party-added')
+    page.evaluate("socialFixture.party('idle')")
     close(page, 'chat-panel')
 
     page.evaluate("socialFixture.trade('incoming')")

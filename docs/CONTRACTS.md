@@ -31,6 +31,8 @@
 
 共同校验 epoch、entry_generation、request_id，结构变更用 revision，队聊使用 party_revision。示例目标 `{"key":"3:25","name":"East","entry_generation":4}` 仅在当前视野内有效。leader、members 和 capabilities 都来自当前快照。trade 的 ready、confirm 还要逐字段核对 expected.mine 和 expected.theirs，改价后废弃旧确认。HTTP 成功只证明网关处理过请求。原服缺全局交易号和逐条送达确认，自研 S7 需单独约定持久交易号、幂等查询与受众，不照搬原服通知缺口。
 
+1707 新加入已有两人或三人队伍时，初次名单可见仍可能无法发言或离队。此时使用原有 notice 提示独立重登，队伍 capabilities 全关、聊天 party_revision 为空，仍按当前名单核收件。新入图前的名单不能授权。见[三人组队实测](evidence/client-phase-7/party.md)。自研 S7 将成员版本和频道权限一起提交。
+
 原服可写范围由同一批专用网关启动时设置的 LRMM_SOCIAL_NAMES 控制，逗号分隔最多四个已授权角色名，无账号密码。普通广播另需仅自有角色在线并明确设置 LRMM_LOCAL_CHAT=1，默认关闭。私聊用手动收件角色。协议、样例和离线复验见[聊天](evidence/client-phase-7/chat.md)、[队伍](evidence/client-phase-7/party.md)、[交易](evidence/client-phase-7/trade.md)。
 
 ## T1802 · 任务与资产
