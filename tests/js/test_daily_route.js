@@ -127,6 +127,11 @@ for(const id of walkMaps){
 
 // Arrival samples near regular gates, independent of layer 254.
 const fieldStops=[
+ ['057','trial-057',91,110,71,90,'体验道具'],
+ ['059','trial-059',74,229,126,123,'体验道具'],
+ ['060','trial-060',36,98,93,145,'体验道具'],
+ ['063','trial-063',44,191,66,147,'体验道具'],
+ ['067','trial-067',31,175,212,142,'体验道具'],
  ['031','eva',32,93,96,191,'艾娃（只询问）'],
  ['002','odin',130,228,153,156,'奥丁（只询问）'],
  ['060','shira',36,98,75,58,'隋拉（只询问）'],
@@ -174,10 +179,11 @@ assert.deepEqual(D.itinerary('059','barret-057'),['059','017','003','057']);
   assert.deepEqual(D.markers(map).filter(m=>m.destination===key),[{destination:key,x:ax,y:ay,label}]);
   assert.equal(e.kind,'supply');assert.equal(e.to,map);assert.equal(e.radius,4);
   const origin={'031':'033','002':'006','060':'066','050':'052','066':'050','015':'063','052':'002','021':'015','035':'033','131':'033','087':'086'}[map];
-  const layer=origin?D.edge(origin,map).arrivalLayer:254;
+  const entryFrom=({'trial-059':'017','trial-063':'002','trial-067':'031'})[key]||origin;
+  const layer=entryFrom?D.edge(entryFrom,map).arrivalLayer:254;
   assert(data.region_metadata.ordered_regions.some(r=>r.label===layer&&x>=r.xmin&&x<=r.xmax&&y>=r.ymin&&y<=r.ymax));
-  if(origin){
-   const [left,right,top,bottom]=D.edge(origin,map).arrival;
+  if(entryFrom){
+   const [left,right,top,bottom]=D.edge(entryFrom,map).arrival;
    assert(x>=left&&x<=right&&y>=top&&y<=bottom);
   }
   if(!travelMaps.includes(map))continue;

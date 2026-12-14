@@ -158,13 +158,29 @@ let schedulingGroups=0;async function scheduling(name,run){await run();schedulin
    ['033','131','围攻'],['033','canyon-guide','围攻'],['131','canyon-guide','围攻','目的地'],
    ['131','033',''],['033','035','遇袭'],['033','trial-guard','遇袭'],
    ['035','trial-guard','遇袭','通行条件'],['035','033',''],['087','cavern-keeper','','通行条件'],
-   ['084','cavern-keeper','暗恶灵'],['033','031','']
+   ['084','cavern-keeper','暗恶灵'],['033','031','围攻'],['057','trial-067','围攻'],
+   ['067','057','围攻'],['057','trial-060','']
   ]){
    x.ctx.liveWorld.map=map;x.node('daily-destination').value=id;x.ctx.paintDailyRoute();
    const hint=x.node('daily-route-next').textContent;
    assert.equal(hint.match(/围攻|遇袭|暗恶灵/)?.[0]||'',warning,hint);
    if(service)assert(hint.includes('仅查看'+service+'，不能在此传送'),hint);
    else assert(hint.includes('切图后'),hint);
+   assert.equal(x.sends,0);assert.equal(x.talks,0);
+  }
+ });
+ await scheduling('warn before walking to Eva and keep trial stops separate from claiming',async()=>{
+  const x=uiFixture(),route=x.ctx.window.DailyRoute;
+  x.ctx.window.FRONTIER_MAPS=globalThis.FRONTIER_MAPS;
+  route.edge=routes.edge;
+  x.ctx.liveWorld.map='031';x.node('daily-destination').value='eva';x.ctx.paintDailyRoute();
+  assert.match(x.node('daily-route-next').textContent,/鲁狄斯南部.*损失经验.*艾娃/);
+  for(const map of ['057','059','060','063','067']){
+   x.ctx.liveWorld.map=map;x.node('daily-destination').value='trial-'+map;x.ctx.paintDailyRoute();
+   const limit=map==='057'?'另行确认':'只可查看分类';
+   assert(x.node('daily-route-next').textContent.includes(limit));
+   route.plan=()=>({status:'at-service'});x.ctx.previewDailyRoute();
+   assert(x.node('daily-route-status').textContent.includes(limit));
    assert.equal(x.sends,0);assert.equal(x.talks,0);
   }
  });

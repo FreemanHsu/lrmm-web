@@ -104,4 +104,10 @@
   }
   daily.append(group);
  }
+ const trial=document.createElement('optgroup');
+ trial.label='体验道具 · 查看分类';
+ for(const [id,name] of [['057','马吉利塔'],['059','米格瑞塔'],['060','贝赫鲁'],['063','黑尔斯波'],['067','鲁狄斯']]){
+  trial.append(new Option(name+' · 体验道具','trial-'+id));
+ }
+ daily.append(trial);
 })(typeof window!=='undefined'?window:globalThis);

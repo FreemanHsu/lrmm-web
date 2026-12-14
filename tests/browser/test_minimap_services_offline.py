@@ -9,9 +9,15 @@ from test_world_shell_offline import VIEWPORTS
 def verify(page, out, report):
     report.update(synthetic=True, player_time_seconds=0)
     check_map(page, out, report, '057', [73, 78], (170, 69, '道具制造者'),
-              [('guild-057', '16 兵斌'), ('kelly-057', '17 凯利克')])
+              [('guild-057', '16 兵斌'), ('kelly-057', '17 凯利克'), ('trial-057', '18 体验道具')])
+    check_map(page, out, report, '059', [74, 229], (213, 65, '道具制造者'),
+              [('trial-059', '10 体验道具')])
+    check_map(page, out, report, '060', [36, 98], (80, 66, '瞬间移动魔法师'),
+              [('trial-060', '11 体验道具')])
+    check_map(page, out, report, '063', [44, 191], (106, 50, '瞬间移动魔法师'),
+              [('trial-063', '10 体验道具')])
     check_map(page, out, report, '067', [127, 127], (143, 87, '瞬间移动魔法师'),
-              [('rudis-armor', '3 鲁狄斯防具商人'), ('rudis-weapon', '4 鲁狄斯武器商人')])
+              [('rudis-armor', '3 鲁狄斯防具商人'), ('rudis-weapon', '4 鲁狄斯武器商人'), ('trial-067', '8 体验道具')])
 
 
 def check_map(page, out, report, town, cell, hint, goals):
@@ -22,8 +28,8 @@ def check_map(page, out, report, town, cell, hint, goals):
     state['world']['player']['cell'] = cell
     state['latest'][0].update(cell=cell, target=cell)
     extra = None
-    if town == '067':
-        data = json.loads((ROOT/'web/maps/067/world.json').read_text())
+    if town in ('060', '067'):
+        data = json.loads((ROOT/'web/maps'/town/'world.json').read_text())
         extra = {k: data[k] for k in ('region_metadata', 'flags_b64', 'metadata_b64')}
     page.evaluate("""async ([s,extra])=>{
       const v=worldPreview;
@@ -70,6 +76,6 @@ if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True)
     raise SystemExit(run_page(parser.parse_args().output, 'minimap-services-',
-        [__file__, 'web/maps/067/world.json', 'tests/browser/test_skills_browser.py', 'tests/browser/test_world_shell_offline.py',
+        [__file__, 'web/maps/067/world.json', 'web/maps/060/world.json', 'tests/browser/test_skills_browser.py', 'tests/browser/test_world_shell_offline.py',
          'tests/fixtures/transition-entry-fixture.json', 'tests/fixtures/gameplay-fixture.json',
          'tests/fixtures/entry-packets.json'], verify))

@@ -192,7 +192,13 @@ const landmarks=new Map([
  ['oasis-036',{map:'036',x:130,y:69,label:'仙人掌'}],
  ['oasis-038',{map:'038',x:148,y:85,label:'仙人掌'}],
  ['barret-183',{map:'183',x:206,y:126,label:'巴勒特',local:true}],
- ['barret-184',{map:'184',x:206,y:126,label:'巴勒特',local:true}]
+ ['barret-184',{map:'184',x:206,y:126,label:'巴勒特',local:true}],
+ // D020.0.1–5. A route confers no menu or item entitlement.
+ ['trial-057',{map:'057',x:71,y:90,label:'体验道具'}],
+ ['trial-059',{map:'059',x:126,y:123,label:'体验道具'}],
+ ['trial-060',{map:'060',x:93,y:145,label:'体验道具'}],
+ ['trial-063',{map:'063',x:66,y:147,label:'体验道具'}],
+ ['trial-067',{map:'067',x:212,y:142,label:'体验道具'}]
 ]);
 // Presentation only. An intermediate map must still describe its own exit.
 function landmarkLabel(map,destination){

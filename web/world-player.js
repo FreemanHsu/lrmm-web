@@ -703,10 +703,18 @@ function dailyEdge(){return window.DailyRoute?.edge(liveWorld?.map,el('daily-des
 // destination but must still guide the player to the current map's exit.
 function dailyRouteText(edge){
  const label=edge.kind&&window.DailyRoute.landmarkLabel(edge.from,edge.destination);
+ const steps=edge.kind?[]:window.DailyRoute.itinerary(edge.from,edge.destination);
  const risk=edge.to==='131'?'危险！峡谷入口附近有高等级怪物，可能遭到围攻。阵亡可能损失经验。':
   edge.to==='035'?'前往哨兵途中可能遇袭，请先检查生命和补给。':
+  edge.from==='031'||steps.includes('031')?'危险！鲁狄斯南部可能遭到围攻，阵亡可能损失经验。请先核对生命、补给和返程。':
   edge.from==='084'&&edge.to==='085'?'危险！地下5层落点可能立即遭暗恶灵围攻。请先核对生命和补给。':'';
  if(edge.kind==='supply'){
+  if(label==='体验道具'&&edge.destination==='trial-'+edge.from){
+   const limit=edge.from==='057'?'领取前需另行确认。':'此处只可查看分类。';
+   return {button:'步行到体验道具',target:'体验道具附近',
+    hint:'到达后从附近人物选择「体验道具」。'+limit,
+    arrival:'已到标记附近。请核对当前可见的「体验道具」并对话。'+limit};
+  }
   if(label&&['trial-guard','canyon-guide','cavern-keeper'].includes(edge.destination)){
    const name=label.split('（')[0];
    const service=edge.destination==='canyon-guide'?'目的地':'通行条件';
@@ -743,7 +751,7 @@ function dailyRouteText(edge){
   };
   if(label&&edge.destination!=='supply')return {
    button:'步行到'+label,target:label+'附近',
-   hint:'步行到'+label+'附近，按当前任务进度查看可用对话。',
+   hint:risk+'步行到'+label+'附近，按当前任务进度查看可用对话。',
    arrival:'已到'+label+'附近。请在下方选择当前可见的 NPC 并对话。'
   };
   return {
@@ -768,7 +776,7 @@ function dailyRouteText(edge){
   arrival:'已到草原练级点附近。请召唤并选择参战宠物，再从当前怪物中选择目标；导航不会自动攻击或拾取。'
  };
  const next=regionName(edge.to);
- const path=window.DailyRoute.itinerary(edge.from,edge.destination).map(regionName);
+ const path=steps.map(regionName);
  return {
   button:'步行到本图出口',target:next.endsWith('入口')?next:next+'出口',
   hint:risk+`${path.join(' → ')}。每次只走到本图出口，切图后请再次选择继续。`,
