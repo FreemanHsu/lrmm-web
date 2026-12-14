@@ -103,7 +103,7 @@ def spell_practice(g):
             if hostile:battle.choose(a,101)
             if key=='bite':a.locator('#pet-list').select_option(g.starter)
             def pool():
-                return int(pets.byid(a,g.starter)['mp']) if key=='bite' else mana(a)[0]
+                return int(pets.byid(a,g.starter)['effectiveMp']) if key=='bite' else mana(a)[0]
             a.locator('#skill-list').select_option(key)
             before=pool()
             cost=int(skill(a,key)['mp'])

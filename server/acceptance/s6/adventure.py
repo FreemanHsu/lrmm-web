@@ -22,7 +22,7 @@ def cast(g,key,kind=53):
     a.locator(f'#skill-list option[value="{key}"][data-remaining="0"]').wait_for(state='attached',timeout=18000)
     if key=='bite':
         a.locator('#pet-list').select_option(g.starter)
-        if int(pets.byid(a,g.starter)['mp'])<4:pets.pet(a,g.starter,'mp')
+        if int(pets.byid(a,g.starter)['effectiveMp'])<4:pets.pet(a,g.starter,'mp')
     else:supply(g)
     if hostile:battle.choose(a,kind)
     a.locator('#skill-list').select_option(key)
@@ -130,8 +130,12 @@ def deeper(g):
 def synthesis(g):
     a=g.a
     g.move(91,110)
-    for uid,slot in [(g.ball,14),(g.rabbit,15)]:
-        if pets.byid(a,uid)['place']!='pocket':pets.pet(a,uid,'pocket',slot)
+    for uid in (g.ball,g.rabbit):
+        if pets.byid(a,uid)['place']=='pocket':
+            continue
+        used={int(r['slot']) for r in pets.roster(a) if r['place']=='pocket'}
+        free=next(i for i in reversed(range(20)) if i not in used)
+        pets.pet(a,uid,'pocket',free)
     for attempt in range(10):
         product=pets.mix(a,g.ball,g.rabbit,attempt==0)
         g.mark('fusion',attempt=attempt+1,product=product,skill=a.locator('#pet-skill').inner_text())

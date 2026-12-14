@@ -17,29 +17,34 @@ ART.mkdir(parents=True, exist_ok=True)
 ui.ART = ART
 
 
-def settlements(ids):
-    """Only the disposable local e2e database, using the same guard as audit.accounts."""
+def settlements_sql(ids, *, recovered=False):
+    """Build the same read-only projection for either isolated test harness."""
     assert len(ids) == 3 and all(type(i) is str and i.isascii() and i.isdecimal() for i in ids)
-    env = {k: v for k, v in os.environ.items() if not k.startswith('PG')}
-    env['PGOPTIONS'] = '-c default_transaction_read_only=on'
-    sql = """
+    database = "lrmm_s1_candidate" if recovered else "lrmm_s1_e2e"
+    return f"""
     SELECT json_build_object('id', k.kill_id, 'killer', k.character_id::text, 'version', k.version,
         'shares', COALESCE((SELECT json_agg(to_jsonb(s) ORDER BY s.character_id)
           FROM kill_settlements s WHERE s.kill_id=k.kill_id), '[]'),
         'drops', COALESCE((SELECT json_agg(json_build_object(
           'id',d.drop_id,'owner',d.owner_id::text,'kind',d.kind,'qty',d.qty,'zone',d.zone,
-          'picked_by',p.picked_by::text,'picked_kind',p.kind,'picked_qty',p.qty,
+          'picked_by',p.picked_by::text,'picked_version',p.version,'picked_kind',p.kind,'picked_qty',p.qty,
           'picked_kill',p.kill_id,'picked_at',p.picked_at,'expires',d.expires,
           'on_ground',g.id IS NOT NULL) ORDER BY d.drop_id)
           FROM settlement_drops d LEFT JOIN pickups p ON p.drop_id=d.drop_id
           LEFT JOIN ground_drops g ON g.id=d.drop_id WHERE d.kill_id=k.kill_id), '[]'),
         'unclaimed', (SELECT count(*) FROM ground_drops g WHERE g.kill_id=k.kill_id),
         'picks', (SELECT count(*) FROM pickups p WHERE p.kill_id=k.kill_id))
-    FROM kill_rewards k WHERE current_database()='lrmm_s1_e2e' AND
+    FROM kill_rewards k WHERE current_database()='{database}' AND
         (k.character_id IN (%s) OR EXISTS
          (SELECT 1 FROM kill_settlements s WHERE s.kill_id=k.kill_id AND s.character_id IN (%s)))
     ORDER BY k.kill_id
     """ % (','.join(ids), ','.join(ids))
+
+
+def settlements(ids):
+    sql = settlements_sql(ids)
+    env = {k: v for k, v in os.environ.items() if not k.startswith('PG')}
+    env['PGOPTIONS'] = '-c default_transaction_read_only=on'
     result = subprocess.run(['psql', '-XAt', '-v', 'ON_ERROR_STOP=1', '-w', '-h', str(audit.SOCKET),
         '-U', 'lrmm_s1', '-p', '55437', '-d', 'lrmm_s1_e2e', '-c', sql],
         env=env, check=True, text=True, capture_output=True, timeout=15)

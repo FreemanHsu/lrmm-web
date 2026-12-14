@@ -160,7 +160,7 @@ class Local:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=['build', 'migrate', 'account', 'demo', 'start', 'stop',
-                                            'restart', 'health', 'test', 'browser', 's2', 's3', 's4', 's5', 's6', 's6-smoke', 's7a', 's7b', 's7c', 's7d', 's7e', 's8a', 's8b'])
+                                            'restart', 'health', 'test', 'browser', 's2', 's3', 's4', 's5', 's6', 's6-smoke', 's7a', 's7b', 's7c', 's7d', 's7e', 's8a', 's8b', 's8e-release'])
     parser.add_argument('profile', choices=list(PORTS), default='v03', nargs='?')
     args = parser.parse_args()
     cmd = args.command
@@ -168,7 +168,7 @@ def main():
     if HOME.is_symlink():
         raise SystemExit('S1 home must be local')
     HOME.chmod(0o700)
-    if cmd in ('browser', 's2', 's3', 's4', 's5', 's6', 's6-smoke', 's7a', 's7b', 's7c', 's7d', 's7e', 's8a', 's8b'):
+    if cmd in ('browser', 's2', 's3', 's4', 's5', 's6', 's6-smoke', 's7a', 's7b', 's7c', 's7d', 's7e', 's8a', 's8b', 's8e-release'):
         suite = 's2' if cmd == 'browser' else cmd
         cmd = 'browser'
     profile = {'test': 'test', 'browser': 'e2e'}.get(cmd, args.profile)
@@ -223,7 +223,7 @@ def main():
         elif cmd == 'browser':
             # No credentials in argv, fixtures, logs, screenshots or saved browser state.
             env = dict(os.environ)
-            if suite == 's8a':
+            if suite in ('s8a','s8e-release'):
                 roles = ['viewer', 'operator', 'maintainer']
                 roster = [dict(name=role, role=role, password=secrets.token_urlsafe(20)) for role in roles]
                 path = local.dir / ('control-' + secrets.token_hex(8) + '.json')
@@ -232,7 +232,7 @@ def main():
                 os.environ['LRMM_OPS_FILE'] = str(path)
                 for entry in roster:
                     env['LRMM_'+entry['role'].upper()] = entry['password']
-            for letter in ('' if suite=='s8a' else 'ABCDEFG' if suite=='s7b' else 'ABCD' if suite == 's4' else 'ABC' if suite in ('s7a','s7c','s7d','s7e') else 'AB'):
+            for letter in ('' if suite in ('s8a','s8e-release') else 'ABCDEFG' if suite=='s7b' else 'ABCD' if suite == 's4' else 'ABC' if suite in ('s7a','s7c','s7d','s7e') else 'AB'):
                 user, password = 'web' + secrets.token_hex(6), secrets.token_urlsafe(20)
                 local.add(user, password)
                 env['S1_USER_' + letter], env['S1_PASS_' + letter] = user, password
@@ -240,7 +240,7 @@ def main():
         else:
             local.start()
     if cmd == 'browser':
-        run('.venv/bin/python', '-B', ('server/acceptance/s6/smoke.py' if suite=='s6-smoke' else f'server/acceptance/{suite}/browser.py'), env=env)
+        run('.venv/bin/python', '-B', ('server/acceptance/s8e/release.py' if suite=='s8e-release' else 'server/acceptance/s6/smoke.py' if suite=='s6-smoke' else f'server/acceptance/{suite}/browser.py'), env=env)
 
 
 if __name__ == '__main__':

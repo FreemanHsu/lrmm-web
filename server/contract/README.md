@@ -37,7 +37,7 @@ S1 在 `http://[::1]:18801` 运行，验收端口 18802。只接同源 JSON 与 
 |NPC、任务、教学|菜单修订、任务实例、开关与物品前像|持有/消耗分开，完成与奖励唯一。对话过期不发奖|
 |私聊及未来交易|收件人权限、双方报价和确认版本|仅当事人收取私有事件，改价清空确认，退出有明确取消或已提交结果|
 
-路由表以阶段为最早可接入时间。当前未有网页路径的好友、组队、交易、公会等纳入 S7 设计，不能按既有接口验收。
+路由表以阶段为最早可接入时间。好友、组队、交易、公会使用下文 S7 新接口，不复用旧网关写操作。
 
 ## S2 扩展 · Schema 2
 
@@ -90,3 +90,16 @@ POST /api/party 使用 epoch、entry_generation、request_id、action。create �
 社交个人页增加 party。最多六席，断开最后一个订阅立即撤销在线资格，保留席位 120 秒。仅队员可见当前成员的地图、坐标和状态，离线时只保留名称、身份和期限。保留期届满或队长退出后按入队顺序优先交给在线成员，最后一人退出时解散。队长、模式、成员与在线变更推进队伍版本。每次加入生成新的内部成员期，队伍消息须带当前 team_scope 摘要，浏览器仅凭摘要不能加入或读取频道。本人离队后立即失去整个旧成员期的查询权限。
 
 宠物私有列表保留原等级、经验和生命法力，另有 effective_level、effective_hp、effective_mp、effective_max_hp、effective_max_mp 和 next_xp。战斗和旁观用有效属性，战斗修改按比例换回存档。合成继承取实际等级，见[校准](../acceptance/s7b/growth.md)。
+
+## S7-C 至 S8-E · schema 008–013
+
+浏览器命令和同源检查以 [HTTP 入口](../internal/httpapi/api.go) 为准。下表补充旧网关对齐表之后独立新增的动作。共同写入字段为 epoch、entry_generation、request_id 和 action。角色授权每次在服务端核对。消息轮询、战斗反馈与管理数据分别返回，前端不能自行合并权限。
+
+|入口|请求及结果|持久性和撤权|
+|---|---|---|
+|战斗与拾取|既有 /api/game 和世界时钟触发 [贡献及收益](../acceptance/s7c/ACCEPTANCE.md)。按同一怪物实例冻结成员、队伍版本、分配模式及主宠份额。当前默认近 10 秒、同图 16 格内有有效贡献|008 保留死亡、成员分账与掉落归属，角色加物种维度记录核心进度。012 用 forfeit_xp 单列经验容量不足部分。个人材料和核心全程保护，自动拾取只处理本人份额|
+|POST /api/trade|invite 用 target 角色 ID。accept、offer、lock、confirm、cancel 使用本单 key 与 trade_version。offer 提交 gp、items 中的 id 和 qty、pets 中的实例号。改价清空双方锁定与确认|009 保留来源不明的旧资产并建立绑定期初。双方受约束的可交易资产和余额同事务交割，只有本人能查最近 50 笔。参见[绑定和撤单](../acceptance/s7d/ACCEPTANCE.md)|
+|POST /api/guild|create 用 title、text。按公会 key 申请、撤回或响应邀请。管理动作校验 guild_version，按 target 或邀请时的 target_name 确认对象|010 保留成员职务和每次入会的独立权限期。成员退出、移除或解散立即撤销频道，重进只看新成员期。详见[权限表](../acceptance/s7e/ACCEPTANCE.md)|
+|本机 /ops/|login、logout、read、preview、confirm 为同源 JSON POST，要求 X-LRMM-Admin 为 1。30 分钟登录期限，确认仅接受同一操作会话的一分钟预览。支持 create、enable、disable、announce、publish、rollback、backup、restore|011 发布与回退均追加版本，预览不写玩家资产。013 先登记归档意图再独立完成审计。快照内本次备份可处于 pending，应回源核对完成记录和文件摘要。恢复仅创建隔离新目录|
+
+首发版采用 [v07 内容清单](../content/v07.json)。大整数余额与经验按协议字符串读取，宠物有效值与真实存档分别核对。游戏只通过 [受控入口](../deploy/README.md) 接入，TLS 签发给指定私网地址，游戏 Cookie 在 HTTPS 上启用 Secure，按端口命名且限 /api/，管理端只允许本机 127.0.0.1 的 /ops/。桌面旧版独立入口不使用上述权限。

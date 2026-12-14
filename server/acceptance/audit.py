@@ -8,18 +8,17 @@ ROOT = Path(__file__).resolve().parents[2]
 SOCKET = ROOT/'var/s1/e2e/socket'
 
 
-def accounts(ids):
+def accounts_sql(ids, *, recovered=False):
+    """Build the same read-only projection for either isolated test harness."""
     assert ids and all(type(i) is str and i.isascii() and i.isdecimal() for i in ids)
-    # Never inherit a connection string or accept database selection from CLI.
-    env = {k: v for k, v in os.environ.items() if not k.startswith('PG')}
-    env['PGOPTIONS'] = '-c default_transaction_read_only=on'
-    sql = """
+    database = "lrmm_s1_candidate" if recovered else "lrmm_s1_e2e"
+    return f"""
     WITH scope AS (
         SELECT c.id,g.gold,g.experience,a.state,g.level,p.zone,p.x,p.y,p.entry_layer,
           json_build_object('hp',g.hp,'mp',g.mp,'str',g.str,'dex',g.dex,'aim',g.aim,'luck',g.luck) AS stats
         FROM characters c JOIN positions p ON p.character_id=c.id
         JOIN progress g ON g.character_id=c.id JOIN character_assets a ON a.character_id=c.id
-        WHERE current_database()='lrmm_s1_e2e' AND c.id IN (%s)
+        WHERE current_database()='{database}' AND c.id IN (%s)
     )
     SELECT json_build_object('id',id::text,'wallet',gold::text,'bank',state->>'bank',
         'experience',experience::text,'state',state,'stats',stats,'level',level,
@@ -52,6 +51,12 @@ def accounts(ids):
         'picks',(SELECT count(*) FROM pickups p WHERE p.picked_by=scope.id))
     FROM scope ORDER BY id
     """ % ','.join(ids)
+
+
+def accounts(ids):
+    sql = accounts_sql(ids)
+    env = {k: v for k, v in os.environ.items() if not k.startswith('PG')}
+    env['PGOPTIONS'] = '-c default_transaction_read_only=on'
     result = subprocess.run(['psql','-XAt','-v','ON_ERROR_STOP=1','-w','-h',str(SOCKET),
         '-U','lrmm_s1','-p','55437','-d','lrmm_s1_e2e','-c',sql],env=env,check=True,text=True,capture_output=True)
     rows = {r['id']:r for r in map(json.loads,result.stdout.splitlines())}
@@ -159,8 +164,8 @@ def check(rows):
         assert len(inventory)==len(current) and inventory=={v['id']:v for v in current}
 
 
-def reconcile(summaries, path):
-    rows=accounts([s['hero']['id'] for s in summaries])
+def reconcile(summaries, path, *, read_accounts=accounts):
+    rows=read_accounts([s['hero']['id'] for s in summaries])
     check(rows)
     for s in summaries:
         r=rows[s['hero']['id']]

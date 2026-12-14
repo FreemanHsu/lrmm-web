@@ -54,7 +54,7 @@ def rest(page):
         return
     if page.locator('#game-rest').inner_text() == '休息':
         command(page, 'game-rest')
-    page.wait_for_function(r"""()=>{const [h,m]=document.querySelector('#battle-hud .party-card:first-child .hp').textContent.match(/\d+/g);return h===m}""", timeout=30000)
+    page.wait_for_function(r"""()=>{const [h,m]=document.querySelector('#battle-hud .party-card:first-child .hp').textContent.match(/\d+/g);return h===m}""", timeout=max(30000, (maximum-hp)*100+6000))
     command(page, 'game-rest')
 
 
