@@ -463,3 +463,11 @@ PYTHONPATH=tests/assets 运行 test_production_review、test_production_sources�
 |[050 三阶昏迷与普攻](skills.md)只读复核。乙发一次扣 16 MP，甲收一次无归属广播。两端各一次结束和死亡通知，经验各到账一次。编号复用，缺双方实服特效证据。|483c678a、976ce2ec 补宠物主人换代保护、三阶四档 Chrome、迟到命中与结算反例。|S3、5、6 需独立核施法归属、双端呈现和奖励，待联调。|
 
 [复核工具](../../../tools/review_pet_cast_pair.py)及[合成反例](../../../tests/unit/test_pet_cast_pair.py)见专项。修正样本后首轮 80 项通过，再加入结算反例，最终 81 项 0.765 秒。模块为 test_pet_cast_pair、test_remote_skills、test_pet_target_integration、test_pet_target_live_driver、test_pet_target_session、test_pet_target_skill、test_pet_family_live_driver。8aa-js-01 执行 scripts/test.sh 第 11 行至末尾的全部 JS，退出 0。T931 整图 3000 和裁剪 8 向通过。默认跳过一个原件测试，首次手填相对路径报 MODULE_NOT_FOUND，T1024_ORIGINAL_ASSETS 改为工作树下 web/pet-positive/pet-positive-assets.js 的绝对路径后 14 项全过。本次 Python 为定向回归。没有新增登录、资产操作或实服时长。
+
+## 八 AB · 12 月 15 日 · 仓库换宠和遮蔽术
+
+|1707 原服|客户端独立|自研服适配|
+|---|---|---|
+|[六次寄取与四次收回、召唤](skills.md)均确认。甲丁在 057 同屏，甲用 35 级 278 向本人发一次遮蔽术，返回失败，未扣 MP。丁未见广播。两端重登确认原资产和新落点。成功同屏仍缺实服证据。|6ea49aba，四档合成 9A 均只触发一次旁观实例。[只读复核](../../../tools/review_pet_shield_pair.py)和[隔离反例](../../../tests/unit/test_pet_shield_pair.py)通过。|S3、S5、S6 待复验出战和库存身份、MP、效果及可见范围。|
+
+8ab-offline-01 在 6ea49aba 跑 `sh scripts/test.sh`，Python 9686 项用时 712.410 秒，默认跳过 8 项。JS 跑到 T931 整图 3000 次、裁切 8 向通过，默认跳过 T1024 的选配原件用例。8ab-assets-01 另跑原件和费用回放 42 项通过，带 T1024 原件的宠技及关联 JS 40 项通过。server/check.py 通过。之后新增核账工具的 5 个脱敏单测单独通过，不计入该次全量。浏览器、错误、恢复、逐笔收据和时间见[八 AB](skills.md)。八 X 的乙丙未上线。
