@@ -19,7 +19,7 @@ def sha(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
-def trial(folder,install,to,prior,rollback=False):
+def trial(folder,install,to,prior,rollback=False,replay=False):
     start=time.monotonic()
     t=Path(tempfile.mkdtemp(prefix='lrmm-v010-up.',dir='/private/tmp'))
     assert t.resolve()==t
@@ -75,6 +75,16 @@ def trial(folder,install,to,prior,rollback=False):
             assert sql('select count(*) from collection_ledger')==sql('select count(*) from revival_ledger')=='0'
             v=run(PG/'psql',*conn,'-d',DB,'-XqAtw','-v','ON_ERROR_STOP=1','-f',folder/'check.sql')
             (folder/'audit.json').write_text(v+'\n')
+            if replay:
+                cluster=sql('select system_identifier from pg_control_system()')
+                assert cluster.isdecimal()
+                response=json.loads(run(folder/'replay',cluster))
+                assert response==dict(lookups=30,replayed=9,conflicts=9)
+                current=capture()
+                assert [k for k in before if current[k]!=before[k]]==['login_leases']
+                assert sql('select count(*) from login_leases where expires_at>now()')=='0'
+                (folder/'replay.json').write_text(json.dumps(response)+'\n')
+                print('store replay',response)
         print(mode,len(before),'tables OK',round(time.monotonic()-start,3),flush=True)
         return before
     finally:
@@ -91,6 +101,7 @@ def main():
     parser.add_argument('package')
     parser.add_argument('catalog',type=Path)
     parser.add_argument('check',type=Path)
+    parser.add_argument('--replay',action='store_true')
     args=parser.parse_args()
     assert sha(DUMP)=='38f972e900f4fa1e46fed304438d19de5acb4e223d3594688e9997af52dcfe95'
     assert args.install==args.install.resolve() and args.install.stat().st_uid==os.getuid()
@@ -100,7 +111,10 @@ def main():
     print(folder,flush=True)
     (folder/'check.sql').write_bytes(args.check.read_bytes())
     to=json.loads(args.catalog.read_text())['id']
-    before=trial(folder,args.install,to,None)
+    if args.replay:
+        subprocess.run(['go','build','-tags','v010receipt','-trimpath','-buildvcs=false','-o',
+                        folder/'replay','./acceptance/v010/recovery'],cwd=ROOT/'server',check=True)
+    before=trial(folder,args.install,to,None,replay=args.replay)
     trial(folder,args.install,to,before,True)
     (folder/'report.json').write_text(json.dumps(dict(tables=len(before),old=FROM,new=to,archive=sha(DUMP),package=args.package,receipts=30,characters=6,gp=2850,rollback=True))+'\n')
 
