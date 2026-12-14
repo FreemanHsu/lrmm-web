@@ -6,6 +6,28 @@
  // 1707 43176f uses fixed scales even on maps with a 277 or 279 px AN.
  const nativePoint=p=>({x:Math.trunc(p.x*278/16384),y:Math.trunc(p.y*139/8192)+68});
  const hintPrompt='悬停查看原版地点提示';
+ // Keep the original anchor for each service. Spread only the numbered
+ // badges, in route order, so changing the selected route never moves them.
+ const offsets=[{x:0,y:0}];
+ for(let r=12;r<=72;r+=6)for(let i=0;i<16;i++){
+  const angle=i*Math.PI/8;
+  offsets.push({x:r*Math.cos(angle),y:r*Math.sin(angle)});
+ }
+ function badgePositions(points,width,height){
+  const placed=[];
+  for(const point of points){
+   let badge=point;
+   for(const d of offsets){
+    const x=point.x+d.x,y=point.y+d.y;
+    if(x<11||y<11||x>width-11||y>height-11)continue;
+    if(points.some(q=>q!==point&&(x-q.x)**2+(y-q.y)**2<12**2))continue;
+    if(placed.some(q=>(x-q.x)**2+(y-q.y)**2<22**2))continue;
+    badge={x,y};break;
+   }
+   placed.push(badge);
+  }
+  return placed;
+ }
  function activePets(world,pets){
   return (pets||[]).filter(a=>{
    const slot=a.serverSlot-1,row=world.pets?.['0:'+slot];
@@ -61,10 +83,25 @@
    const edge=routes.edge(data.map,destination),labels=[this.terrain.native?(hasPets?'■ 自己 ▪ 出战宠物':'■ 自己'):'● 自己'];
    let highlighted=-1;
    ctx.font='bold 16px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-   routes.markers(data.map).forEach((m,i)=>{
+   const markers=routes.markers(data.map);
+   const points=markers.map(m=>this.terrain.project(this.navigation.gridToWorld(m.x,m.y)));
+   const previous=this.terrain.labels;
+   if(!previous||previous.points.length!==points.length||
+      points.some((p,i)=>p.x!==previous.points[i].x||p.y!==previous.points[i].y)){
+    this.terrain.labels={points,badges:badgePositions(points,this.canvas.width,this.canvas.height)};
+   }
+   const {badges}=this.terrain.labels;
+   points.forEach((p,i)=>{
+    const b=badges[i];
+    if(b.x===p.x&&b.y===p.y)return;
+    ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(b.x,b.y);
+    ctx.strokeStyle='#173636';ctx.lineWidth=3;ctx.stroke();
+    ctx.strokeStyle='#d6f5e8';ctx.lineWidth=1.5;ctx.stroke();
+   });
+   markers.forEach((m,i)=>{
     const active=m.to?m.to===edge?.to:m.destination===edge?.destination;
     if(active)highlighted=i+1;
-    const p=this.terrain.project(this.navigation.gridToWorld(m.x,m.y));
+    const p=badges[i];
     const label=m.to?'往'+(root.MAP_WORLDS?.[m.to]?.label||root.FRONTIER_MAPS?.[m.to]?.label||m.to):m.label;
     labels.push(`${i+1} ${label}${active?'（本段目标）':''}`);
     ctx.beginPath();ctx.arc(p.x,p.y,10,0,Math.PI*2);

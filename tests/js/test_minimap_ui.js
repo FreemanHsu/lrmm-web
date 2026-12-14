@@ -4,6 +4,15 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const navigation=require('../../web/navigation.js');
 const contexts=[];
+function checkBadges(text){
+ assert.equal(text.length,17);
+ for(const [i,[number,x,y]] of text.entries()){
+  assert.equal(number,String(i+1));
+  for(const [other,a,b] of text.slice(0,i)){
+   assert.ok(Math.hypot(a-x,b-y)>=22,`overlap between ${other} and ${number}`);
+  }
+ }
+}
 function canvas(){
  const calls=[];
  const ctx=Object.fromEntries(['clearRect','fillRect','drawImage','beginPath','moveTo','lineTo','closePath','stroke','arc','fill'].map(name=>[name,(...args)=>calls.push([name,...args])]));
@@ -87,11 +96,12 @@ ui.sync(state,3);ui.paint(frame);ui.destroy();blank();ui.sync(state,3);ui.paint(
  assert.match(legend.textContent,/2 往马吉利塔东部/);
  assert.match(legend.textContent,/5 仓库管理员　6 瞬移能手　7 贝乐/);
  assert.match(legend.textContent,/8 合成工会罗伊　9 武器装备商人　10 光荣石碑　11 狄默亚　12 巴勒特/);
- assert.match(legend.textContent,/13 阿弗莱德　14 赫斯　15 合成能手　16 兵斌/);
- assert.deepEqual(text.map(row=>row[0]),Array.from({length:16},(_,i)=>String(i+1)));
+ assert.match(legend.textContent,/13 阿弗莱德　14 赫斯　15 合成能手　16 兵斌　17 凯利克/);
+ assert.deepEqual(text.map(row=>row[0]),Array.from({length:17},(_,i)=>String(i+1)));
  assert.deepEqual(text[6].slice(1),[209.71875,176.5703125]);
  const initial=text.splice(0);
- for(const [value,label] of [['warehouse','仓库管理员'],['teleporter','瞬移能手'],['barret-057','巴勒特'],['hess-057','赫斯'],['ditt-057','合成能手'],['guild-057','兵斌'],['161','往马吉利塔东部']]){
+ checkBadges(initial);
+ for(const [value,label] of [['warehouse','仓库管理员'],['teleporter','瞬移能手'],['barret-057','巴勒特'],['hess-057','赫斯'],['ditt-057','合成能手'],['guild-057','兵斌'],['kelly-057','凯利克'],['161','往马吉利塔东部']]){
   selector.value=value;active.paint(current);
   assert.ok(legend.textContent.includes(label+'（本段目标）'));
   assert.deepEqual(text.splice(0),initial);
@@ -127,7 +137,15 @@ console.log('Minimap: native terrain/boundary projection, authoritative motion, 
  ui.paint({...next,data:{...data,map:'111',label:'布迈'}});
  assert.deepEqual(calls.filter(c=>c[0]==='drawImage').at(-1).slice(2),[0,140,280,140,0,0,560,280]);
  hover(181,43);assert.match(tip.textContent,/纯白海岸方向/);
+ const nativeLabels=[];
+ contexts[0].ctx.fillText=(...args)=>nativeLabels.push(args);
  ui.sync(state,3);assert.equal(tip.textContent,'');ui.paint(active);
+ checkBadges(nativeLabels);
+ assert.deepEqual(nativeLabels[6],['7',240,180.5]);
+ for(const [x,y] of [[234,124],[244,118]]){
+  assert.ok(calls.some(c=>c[0]==='moveTo'&&c[1]===x&&c[2]===y));
+  assert.ok(nativeLabels.every(([,a,b])=>Math.hypot(x-a,y+.5-b)>11));
+ }
  // Grid (101,85) => world (5984,-240) => native (101,64), with negative Y truncated toward zero.
  assert.deepEqual(marks().at(-1).slice(1),[196,122,14,14]);
  hover(165,73);assert.match(tip.textContent,/道具制造者/);
