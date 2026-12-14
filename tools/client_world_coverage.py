@@ -182,6 +182,50 @@ def gate_table(gates, original, selected, used):
 
 
 
+def expedition_routes(maps, npcs, calls):
+    """Static script calls only. A MoveZone is not a walk gate or a verified trip."""
+    towns, rabbits, kambu = (57,59,63), (1,4,5,7,8), (9,10,11,12,13)
+    islands = (192,193,194,195)
+    matrix = {}
+    for script, base, places in [('D092',323,rabbits),('D093',331,kambu)]:
+        for index,origin in enumerate(towns+places):
+            function = f'{script}.0.{index+1}'
+            if index>=3:
+                destinations, pcs = towns, (23,32,41)
+            elif script=='D093':
+                destinations, pcs = places, (60,87,114,141,168)
+            elif origin==57:
+                destinations, pcs = islands, (35,63,91,114)
+            else:
+                destinations, pcs = places, (65,112,159,206,253)
+            matrix[function] = base+index,origin,list(zip(pcs,destinations))
+    speakers = unique([r for r in npcs if r['functions'] in matrix],lambda r:r['functions'])
+    transfers = defaultdict(list)
+    for row in calls:
+        fn = row['function']
+        if fn in matrix and row['api']=='MoveZone':
+            match = re.fullmatch(r'%cnum,(\d+),254',row['args'])
+            require(match is not None, f'探险队落点层或参数变化 {fn}')
+            transfers[fn].append((int(row['positions']),int(match[1])))
+    lines = ['来源图\tNPC\t出生格\t函数\t调用位置\t目标图\t目标层\t配置落点范围\t反向函数\t结论']
+    for fn,(rid,origin,expected) in matrix.items():
+        npc = speakers.get(fn)
+        require(npc and npc['id']==npc['header']==str(rid) and int(npc['zone'])==origin
+                and npc['status']=='verified' and transfers[fn]==expected, f'探险队方向变化 {fn}')
+        for pc,dest in expected:
+            zone = zone_id(dest)
+            bounds = json.loads(maps[zone]['layers']).get('254')
+            require(bounds and all(len(b)==4 and 0<=b[0]<=b[1]<256 and 0<=b[2]<=b[3]<256
+                                   for b in bounds), f'探险队未核落点 {zone}')
+            reverse = [key for key,(_,source,targets) in matrix.items()
+                       if source==dest and any(other==origin for _,other in targets)]
+            require(len(reverse)<=1, '探险队反向函数有歧义')
+            fields = [zone_id(origin),str(rid),npc['x']+','+npc['y'],fn,str(pc),zone,'254',
+                      json.dumps(bounds,separators=(',',':')),reverse[0] if reverse else '-', '仅静态']
+            lines.append('\t'.join(fields))
+    return '\n'.join(lines)+'\n', {zone_id(i) for i in (*rabbits,*kambu,*islands)}
+
+
 def generate():
     zones = unique(read_rows(S0 / 'c/zone.csv'), lambda r: zone_id(r['idx']))
     maps = unique(read_rows(S0 / 'c/maps.csv'), lambda r: r['id'])
@@ -224,6 +268,7 @@ def generate():
         for _, z, _, rate, *_ in json.loads(m['spawns']):
             if z and rate > 0:
                 kinds[zone_id(z)].add(m['monster_type'])
+    expeditions,guide_maps = expedition_routes(maps,read_rows(S0/'d/npcs.tsv'),read_rows(S0/'d/calls.tsv'))
     visits, used = additions(read_changes(), zones, registry, gates)
     counted = {z for z, entries in visits.items() if any(e['结论'] == '实玩' for e in entries)}
 
@@ -239,6 +284,7 @@ def generate():
 |步行图|36|057 组 32 图、111 组 4 图。130 无普通门|
 |未登记|164|35 图涉及普通门，129 图无普通门。传送或特殊入口须另核|
 |[有向门](coverage-gates.tsv)|140|步行表 80，登记图另有 8 条备选。未登记图有 26 条静态合格、26 条异常|
+|[两支探险队](coverage-expeditions.tsv)|59|脚本调用单列，29 个去程、30 个回程。只读首轮不计到达，不加入步行表|
 
 ## 逐图
 
@@ -269,7 +315,10 @@ def generate():
         if z in STATIC | PASSAGE and z not in counted:
             issues.append('待实玩')
         if z not in published and z not in counted:
-            issues.append('管理房间' if z == '255' else '待核入口')
+            if z in guide_maps:
+                issues.append('[探险队仅静态](travel.md)')
+            else:
+                issues.append('管理房间' if z == '255' else '待核入口')
         present = '、'.join(sorted({r['结论'] for r in visits.get(z, [])})) or '—'
         if '实玩' in present:
             present = present.replace('实玩', '复验' if z in OLD else '新增')
@@ -295,14 +344,15 @@ def generate():
 
 在 [增量表](coverage-updates.tsv) 每次追加一行，结论为“实玩”“途经”或“受阻”。依据填写本目录独立 Markdown 文件名，正文含三位图号。实玩须写明游戏内进入、离开落点、可核结果、去向、复活点核查与资源缺口。未观察到复活应如实记录。受阻原因写入战果或交互栏。步行门偏移只填实际通过的方向，多项用英文逗号，无则填短横线。多次实玩同一图仅计一次。人工复核原始证据，生成器只检查字段、关联和去重。
 
-新增独立资源清单时，在生成器 ADDITIONAL_REGISTRIES 中追加 tools 下的文件名。保留两份历史清单。仓库根运行 `python3 -B tools/client_world_coverage.py --write` 更新本页和门表，不加参数只比对。""")
+新增独立资源清单时，在生成器 ADDITIONAL_REGISTRIES 中追加 tools 下的文件名。保留两份历史清单。仓库根运行 `python3 -B tools/client_world_coverage.py --write` 更新本页、门表和探险队表，不加参数只比对。""")
     return {'coverage.md': '\n'.join(lines) + '\n',
-            'coverage-gates.tsv': gate_table(gates, original, selected, used)}
+            'coverage-gates.tsv': gate_table(gates, original, selected, used),
+            'coverage-expeditions.tsv': expeditions}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--write', action='store_true', help='refresh the two derived coverage tables')
+    parser.add_argument('--write', action='store_true', help='refresh derived map and route tables')
     args = parser.parse_args()
     for name, content in generate().items():
         path = OUT / name

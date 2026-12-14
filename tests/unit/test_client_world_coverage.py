@@ -57,6 +57,36 @@ class ClientWorldCoverageTests(unittest.TestCase):
         self.assertEqual({g['目标图'] for g in self.gates if '源属性多义' in g['静态异常']},
                          {'181', '182'})
 
+    def test_guides_are_not_walk_gates_or_live_visits(self):
+        rows = list(csv.DictReader(io.StringIO(self.output['coverage-expeditions.tsv']),delimiter='\t'))
+        self.assertEqual(len(rows),59)
+        self.assertEqual({r['结论'] for r in rows},{'仅静态'})
+        self.assertEqual({(r['来源图'],r['目标图']) for r in rows if r['反向函数']=='-'},
+            {('057',str(i)) for i in range(192,196)}|{(z,'057') for z in ['001','004','005','007','008']})
+        self.assertEqual(sum('探险队仅静态' in r[-1] for r in self.rows.values()),14)
+        for r in rows:
+            self.assertEqual(r['目标层'],'254')
+            if r['来源图'] not in ('057','059','063'):
+                self.assertEqual(self.rows[r['来源图']][9],'—')
+        self.assertEqual(len(self.gates),140)
+
+    def test_guide_rejects_foreign_route_missing_speaker_or_wrong_layer(self):
+        read = coverage.read_rows
+        maps = {r['id']:r for r in read(coverage.S0/'c/maps.csv')}
+        speakers = read(coverage.S0/'d/npcs.tsv')
+        calls = read(coverage.S0/'d/calls.tsv')
+        index = next(i for i,r in enumerate(calls) if r['function']=='D093.0.1' and r['api']=='MoveZone')
+        for args in ('%cnum,9,101','%cnum,1,254'):
+            changed = calls.copy()
+            changed[index] = dict(calls[index],args=args)
+            with self.assertRaises(ValueError):
+                coverage.expedition_routes(maps,speakers,changed)
+        with self.assertRaises(ValueError):
+            coverage.expedition_routes(maps,[r for r in speakers if r['id']!='334'],calls)
+        maps['009']['layers']='{}'
+        with self.assertRaises(ValueError):
+            coverage.expedition_routes(maps,speakers,calls)
+
     def test_rejects_wrong_bounds_duplicate_and_invented_reverse(self):
         def parse(body):
             return coverage.read_routes('const rows={\n' + body + '\n};', self.sources)
