@@ -1,0 +1,29 @@
+#!/bin/bash
+# Run from repository root, with a fresh output directory on the same Mac.
+set -euf -o pipefail
+umask 077
+[[ $# == 1 && $1 == /* && ! -e $1 && ! -L $1 && -f server/go.mod && -d web ]] || exit 2
+dest=$1
+mkdir -m 700 "$dest"
+export GOPATH="$PWD/var/s1/go" GOCACHE="$PWD/var/s1/buildcache" GOENV=off GOPROXY=off
+(
+    cd server
+    go build -trimpath -buildvcs=false -o "$dest/lrmm" ./cmd/lrmm
+    go run ./cmd/catalog | cmp - content/v07.json
+    go run ./cmd/sitefiles
+) > "$dest/assets.txt"
+printf '%s\n' server/world/057.json >> "$dest/assets.txt"
+while IFS= read -r file; do
+    [[ $file =~ ^(web|server/world)/[a-zA-Z0-9_./-]+$ && $file != *..* && -f $file && ! -L $file ]]
+    mkdir -p "$dest/${file%/*}"
+    cp "$file" "$dest/$file"
+done < "$dest/assets.txt"
+cp server/deploy/{control,prepare} "$dest/"
+(
+    cd "$dest"
+    chmod 700 lrmm control prepare
+    { shasum -a 256 lrmm control prepare assets.txt; xargs shasum -a 256 < assets.txt; } > SHA256SUMS
+    shasum -a 256 -c SHA256SUMS >/dev/null
+    wc -l SHA256SUMS
+    du -sh .
+)

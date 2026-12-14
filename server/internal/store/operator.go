@@ -68,14 +68,17 @@ type OperatorCharacter struct {
 	Pets    []json.RawMessage `json:"pets"`
 }
 type OperatorAudit struct {
-	Operator  string `json:"operator"`
-	Role      string `json:"role"`
-	Action    string `json:"action"`
-	RequestID string `json:"request_id"`
-	Account   string `json:"account"`
-	Version   int64  `json:"version"`
-	At        int64  `json:"at"`
-	Status    string `json:"status"`
+	Operator    string `json:"operator"`
+	Role        string `json:"role"`
+	Action      string `json:"action"`
+	RequestID   string `json:"request_id"`
+	Account     string `json:"account"`
+	Version     int64  `json:"version"`
+	At          int64  `json:"at"`
+	Status      string `json:"status"`
+	Archive     string `json:"archive,omitempty"`
+	Destination string `json:"destination,omitempty"`
+	FinishedAt  int64  `json:"finished_at,omitempty"`
 }
 
 const ruleQuery = `SELECT version,data,digest,at_ms,author FROM rule_revisions ORDER BY version DESC`
@@ -289,7 +292,7 @@ GROUP BY a.account,l.disabled ORDER BY a.account`, pgx.RowToStructByPos[Operator
 		if err != nil {
 			return err
 		}
-		out.Audit, err = operatorRows(ctx, tx, `SELECT operator_name,role_name,action,request_id,account,version,at_ms,status
+		out.Audit, err = operatorRows(ctx, tx, `SELECT operator_name,role_name,action,request_id,account,version,at_ms,status,archive,destination,finished_at
 FROM operator_audit ORDER BY sequence_no DESC LIMIT 100`, pgx.RowToStructByPos[OperatorAudit])
 		if err != nil {
 			return err
@@ -338,4 +341,69 @@ bound_before,bound_after,bound_bank_before,bound_bank_after FROM gp_ledger WHERE
 		return OperatorSnapshot{}, err
 	}
 	return out, nil
+}
+
+var archiveName = regexp.MustCompile(`^b-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{16}$`)
+var restoreName = regexp.MustCompile(`^r[0-9a-f]{8}$`)
+
+func archiveIntent(op OperatorChange, name string) error {
+	if op.Role != "maintainer" || (op.Action != "backup" && op.Action != "restore") {
+		return rejection("OPERATOR_DENIED")
+	}
+	if !socialText(op.Operator) || !operatorRequest.MatchString(op.RequestID) || op.At <= 0 || op.Version < 0 ||
+		op.Text != "" || op.Account != "" || len(op.PasswordHash) != 0 || len(op.Data) != 0 ||
+		(op.Action == "backup" && name != "") || (op.Action == "restore" && !archiveName.MatchString(name)) {
+		return rejection("INVALID_REQUEST")
+	}
+	return nil
+}
+
+// BeginArchive is an execution claim, not an idempotent command acknowledgement.
+// A repeated request must never authorize another external side effect.
+func (s *Store) BeginArchive(ctx context.Context, op OperatorChange, name string) error {
+	if err := archiveIntent(op, name); err != nil {
+		return err
+	}
+	op.Text = name
+	fp := op.fingerprint()
+	tag, err := s.pool.Exec(ctx, `WITH claimed AS (
+INSERT INTO operator_audit(operator_name,request_id,role_name,action,account,version,at_ms,status,archive)
+VALUES ($1,$2,'maintainer',$3,'',(SELECT coalesce(max(version),0) FROM rule_revisions),$4,'pending',$5)
+ON CONFLICT(operator_name,request_id) DO NOTHING RETURNING operator_name,request_id)
+INSERT INTO operator_requests(operator_name,request_id,fingerprint)
+SELECT operator_name,request_id,$6 FROM claimed`, op.Operator, op.RequestID, op.Action, op.At, name, fp[:])
+	if err == nil && tag.RowsAffected() != 1 {
+		return rejection("ID_CONFLICT")
+	}
+	return err
+}
+
+// FinishArchive cannot change the actor, the original restore source or an
+// already recorded outcome. A retry of the exact same result is harmless.
+func (s *Store) FinishArchive(ctx context.Context, op OperatorChange, archive, destination string, success bool, at int64) error {
+	source := ""
+	if op.Action == "restore" {
+		source = archive
+	}
+	if err := archiveIntent(op, source); err != nil {
+		return err
+	}
+	if at <= 0 || (archive != "" && !archiveName.MatchString(archive)) ||
+		(destination != "" && (op.Action != "restore" || !restoreName.MatchString(destination))) {
+		return rejection("INVALID_REQUEST")
+	}
+	status := "failure"
+	if success {
+		status = "success"
+	}
+	tag, err := s.pool.Exec(ctx, `UPDATE operator_audit SET
+status=$5,archive=$6,destination=$7,finished_at=CASE WHEN status='pending' THEN greatest(at_ms,$8) ELSE finished_at END
+WHERE operator_name=$1 AND request_id=$2 AND action=$3 AND at_ms=$4 AND role_name='maintainer'
+AND (action='backup' OR archive=$6)
+AND (status='pending' OR (finished_at>0 AND status=$5 AND archive=$6 AND destination=$7))`,
+		op.Operator, op.RequestID, op.Action, op.At, status, archive, destination, at)
+	if err == nil && tag.RowsAffected() != 1 {
+		return rejection("ID_CONFLICT")
+	}
+	return err
 }

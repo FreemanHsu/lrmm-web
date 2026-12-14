@@ -11,6 +11,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"time"
@@ -31,14 +32,23 @@ type Identity struct {
 	Hash string `json:"hash"`
 }
 type Backup struct {
-	Name  string `json:"name"`
-	Bytes int64  `json:"bytes"`
-	At    int64  `json:"at"`
+	Invalid bool   `json:"invalid,omitempty"`
+	Name    string `json:"name"`
+	Bytes   int64  `json:"bytes"`
+	At      int64  `json:"at"`
 }
 type Archives interface {
 	List() ([]Backup, error)
 	Run(context.Context, string, string) error
 }
+type operatorStore interface {
+	OperatorRead(context.Context, string) (store.OperatorSnapshot, error)
+	Rules(context.Context) (store.RuleRevision, error)
+	Operate(context.Context, store.OperatorChange) (int64, error)
+	BeginArchive(context.Context, store.OperatorChange, string) error
+	FinishArchive(context.Context, store.OperatorChange, string, string, bool, int64) error
+}
+
 type request struct {
 	Name     string         `json:"name"`
 	Password string         `json:"password"`
@@ -59,16 +69,20 @@ type control struct {
 	backup          string
 }
 type Server struct {
-	host     string
-	db       *store.Store
-	world    *session.Service
-	build    *release.Build
-	files    Archives
-	accounts map[string]Identity
-	dummy    []byte
-	mu       sync.Mutex
-	logins   map[string]*control
-	failed   []time.Time
+	host          string
+	db            operatorStore
+	world         *session.Service
+	build         *release.Build
+	files         Archives
+	accounts      map[string]Identity
+	dummy         []byte
+	mu            sync.Mutex
+	logins        map[string]*control
+	failed        []time.Time
+	archiveMu     sync.Mutex
+	archiveDone   chan struct{}
+	cancelArchive context.CancelFunc
+	closing       bool
 }
 
 func New(host, path string, db *store.Store, world *session.Service, build *release.Build, files Archives) (*Server, error) {
@@ -107,8 +121,9 @@ func reply(w http.ResponseWriter, status int, body any) {
 	json.NewEncoder(w).Encode(body)
 }
 func deny(w http.ResponseWriter, status int, code string) { reply(w, status, object{"code": code}) }
-func issue(w http.ResponseWriter, id string, age int) {
-	http.SetCookie(w, &http.Cookie{Name: "lrmm_ops", Value: id, Path: "/ops/", HttpOnly: true, SameSite: http.SameSiteStrictMode, MaxAge: age})
+func (s *Server) cookieName() string                      { return "lrmm_ops_" + strings.TrimPrefix(s.host, "127.0.0.1:") }
+func (s *Server) issue(w http.ResponseWriter, id string, age int) {
+	http.SetCookie(w, &http.Cookie{Name: s.cookieName(), Value: id, Path: "/ops/", HttpOnly: true, SameSite: http.SameSiteStrictMode, MaxAge: age})
 }
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
@@ -141,6 +156,14 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		deny(w, 422, "INVALID_REQUEST")
 		return
 	}
+	if work := s.dispatch(w, r, input); work != nil {
+		work()
+	}
+}
+
+// Authenticate and consume the one-use token while holding the login lock.
+// Any long-running archive work is returned to ServeHTTP with immutable inputs.
+func (s *Server) dispatch(w http.ResponseWriter, r *http.Request, input request) (work func()) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	now := time.Now()
@@ -149,7 +172,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			delete(s.logins, k)
 		}
 	}
-	cookie, _ := r.Cookie("lrmm_ops")
+	cookie, _ := r.Cookie(s.cookieName())
 	key := ""
 	if cookie != nil {
 		key = cookie.Value
@@ -175,7 +198,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		delete(s.logins, key)
 		id := rand.Text()
 		s.logins[id] = &control{identity: a, deadline: now.Add(30 * time.Minute)}
-		issue(w, id, 1800)
+		s.issue(w, id, 1800)
 		reply(w, 200, object{"name": a.Name, "role": a.Role})
 		return
 	}
@@ -188,7 +211,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch r.URL.Path {
 	case "/ops/logout":
 		delete(s.logins, key)
-		issue(w, "", -1)
+		s.issue(w, "", -1)
 		reply(w, 200, object{"ok": true})
 	case "/ops/read":
 		page, err := s.db.OperatorRead(ctx, input.Query)
@@ -215,14 +238,32 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case "/ops/preview":
 		s.preview(ctx, w, l, input, now)
 	case "/ops/confirm":
-		s.confirm(ctx, w, l, input.Token, now)
+		op, token, backup := l.pending, l.token, l.backup
+		l.pending, l.token, l.backup = store.OperatorChange{}, "", ""
+		if op.RequestID == "" || input.Token == "" || token != input.Token || !now.Before(l.until) {
+			deny(w, 409, "PREVIEW_EXPIRED")
+			return
+		}
+		op.At = now.UnixMilli()
+		if op.Action == "restore" || op.Action == "backup" {
+			return func() {
+				status, code := s.runArchive(op, backup)
+				if code != "" {
+					deny(w, status, code)
+					return
+				}
+				reply(w, 200, object{"ok": true})
+			}
+		}
+		s.confirm(ctx, w, op)
 	default:
 		http.NotFound(w, r)
 	}
+	return
 }
 
 func (s *Server) preview(ctx context.Context, w http.ResponseWriter, l *control, x request, now time.Time) {
-	l.pending = store.OperatorChange{}
+	l.pending, l.token, l.backup = store.OperatorChange{}, "", ""
 	role := l.identity.Role
 	if role == "viewer" || role != "maintainer" && x.Action != "announce" && x.Action != "create" && x.Action != "disable" && x.Action != "enable" {
 		deny(w, 403, "OPERATOR_DENIED")
@@ -303,7 +344,7 @@ func (s *Server) preview(ctx context.Context, w http.ResponseWriter, l *control,
 				return
 			}
 			for _, f := range files {
-				if f.Name == x.Backup {
+				if !f.Invalid && f.Name == x.Backup {
 					l.backup = f.Name
 				}
 			}
@@ -323,21 +364,7 @@ func (s *Server) preview(ctx context.Context, w http.ResponseWriter, l *control,
 	reply(w, 200, result)
 }
 
-func (s *Server) confirm(ctx context.Context, w http.ResponseWriter, l *control, token string, now time.Time) {
-	op := l.pending
-	defer func() { l.token = "" }()
-	l.pending = store.OperatorChange{}
-	if op.RequestID == "" || token == "" || l.token != token || !now.Before(l.until) {
-		deny(w, 409, "PREVIEW_EXPIRED")
-		return
-	}
-	op.At = now.UnixMilli()
-	if op.Action == "restore" || op.Action == "backup" {
-		op.Text = "success"
-		if err := s.files.Run(ctx, op.Action, l.backup); err != nil {
-			op.Text = "failure"
-		}
-	}
+func (s *Server) confirm(ctx context.Context, w http.ResponseWriter, op store.OperatorChange) {
 	var err error
 	if op.Action == "publish" || op.Action == "rollback" {
 		var v tuning.Values
@@ -358,9 +385,93 @@ func (s *Server) confirm(ctx context.Context, w http.ResponseWriter, l *control,
 		}
 		return
 	}
-	if op.Text == "failure" && (op.Action == "restore" || op.Action == "backup") {
-		deny(w, 503, "BACKUP_UNAVAILABLE")
-		return
-	}
 	reply(w, 200, object{"ok": true})
+}
+
+// Close cancels only the server-owned job and waits for subprocess cleanup
+// and durable completion. Call before HTTP shutdown and before closing the DB.
+func (s *Server) Close() {
+	s.archiveMu.Lock()
+	s.closing = true
+	done := s.archiveDone
+	if s.cancelArchive != nil {
+		s.cancelArchive()
+	}
+	s.archiveMu.Unlock()
+	if done != nil {
+		<-done
+	}
+}
+
+// Browser disconnects must not strand a started job or suppress its outcome.
+func (s *Server) runArchive(op store.OperatorChange, source string) (status int, code string) {
+	if op.Role != "maintainer" || s.files == nil {
+		return 403, "OPERATOR_DENIED"
+	}
+	s.archiveMu.Lock()
+	if s.closing || s.archiveDone != nil {
+		s.archiveMu.Unlock()
+		return 409, "ARCHIVE_BUSY"
+	}
+	job, cancel := context.WithTimeout(context.Background(), 20*time.Minute)
+	s.archiveDone = make(chan struct{})
+	s.cancelArchive = cancel
+	s.archiveMu.Unlock()
+	defer func() {
+		cancel()
+		s.archiveMu.Lock()
+		close(s.archiveDone)
+		s.archiveDone, s.cancelArchive = nil, nil
+		s.archiveMu.Unlock()
+	}()
+	begin, stop := context.WithTimeout(job, 10*time.Second)
+	err := s.db.BeginArchive(begin, op, source)
+	stop()
+	if err != nil {
+		if c := store.Code(err); c != "" {
+			return 409, c
+		}
+		return 503, "STORAGE_UNAVAILABLE"
+	}
+
+	name, destination, success := source, "", false
+	defer func() {
+		finish, stop := context.WithTimeout(context.Background(), 10*time.Second)
+		defer stop()
+		at := time.Now().UnixMilli()
+		err := s.db.FinishArchive(finish, op, name, destination, success, at)
+		if err != nil && store.Code(err) == "" && finish.Err() == nil {
+			// A lost commit response is safe to retry. Never repeat the file operation.
+			err = s.db.FinishArchive(finish, op, name, destination, success, at)
+		}
+		if err != nil {
+			status, code = 503, "STORAGE_UNAVAILABLE"
+		}
+	}()
+	if job.Err() != nil {
+		return 503, "BACKUP_UNAVAILABLE"
+	}
+	// The native store returns the exact artifact or isolated restore directory.
+	// Keep the minimal Archives interface for existing implementations.
+	if files, ok := s.files.(interface {
+		Save(context.Context) (string, error)
+		Restore(context.Context, string) (string, error)
+	}); ok {
+		if op.Action == "backup" {
+			name, err = files.Save(job)
+		} else {
+			var folder string
+			folder, err = files.Restore(job, source)
+			if folder != "" {
+				destination = filepath.Base(folder)
+			}
+		}
+	} else {
+		err = s.files.Run(job, op.Action, source)
+	}
+	if err != nil {
+		return 503, "BACKUP_UNAVAILABLE"
+	}
+	success = true
+	return 200, ""
 }

@@ -228,3 +228,64 @@ func TestOperatorSnapshot(t *testing.T) {
 		}
 	}
 }
+
+const operatorArchiveExample = "b-20261214T120000Z-0123456789abcdef"
+
+func TestArchiveValidation(t *testing.T) {
+	op := opsCommand("restore")
+	for _, role := range []string{"viewer", "operator", "unknown"} {
+		op.Role = role
+		wantCode(t, archiveIntent(op, operatorArchiveExample), "OPERATOR_DENIED")
+	}
+	op.Role = "maintainer"
+	for _, name := range []string{"", "../bad", "/private/data", operatorArchiveExample + "\n"} {
+		wantCode(t, archiveIntent(op, name), "INVALID_REQUEST")
+	}
+	check(t, archiveIntent(op, operatorArchiveExample))
+	op.Action = "backup"
+	wantCode(t, archiveIntent(op, operatorArchiveExample), "INVALID_REQUEST")
+	check(t, archiveIntent(op, ""))
+	op.PasswordHash = []byte("forbidden")
+	wantCode(t, archiveIntent(op, ""), "INVALID_REQUEST")
+}
+
+func TestArchiveAudit(t *testing.T) {
+	s := operatorTestStore(t)
+	ctx := t.Context()
+	op := opsCommand("restore")
+	concurrent(t, "ID_CONFLICT", func(int) error { return s.BeginArchive(ctx, op, operatorArchiveExample) })
+	read := func() OperatorAudit {
+		snap, err := s.OperatorRead(ctx, "")
+		check(t, err)
+		if len(snap.Audit) != 1 {
+			t.Fatal("expected one archive operation")
+		}
+		return snap.Audit[0]
+	}
+	r := read()
+	if r.Status != "pending" || r.Archive != operatorArchiveExample || r.Operator != op.Operator || r.FinishedAt != 0 {
+		t.Fatal(r)
+	}
+	forged := op
+	forged.Operator = "other"
+	wantCode(t, s.FinishArchive(ctx, forged, operatorArchiveExample, "r12345678", true, op.At+1), "ID_CONFLICT")
+	wantCode(t, s.FinishArchive(ctx, op, "b-20261214T120000Z-0123456789abcdee", "r12345678", true, op.At+1), "ID_CONFLICT")
+	wantCode(t, s.FinishArchive(ctx, op, operatorArchiveExample, "../wrong", true, op.At+1), "INVALID_REQUEST")
+	for i := int64(1); i <= 2; i++ {
+		check(t, s.FinishArchive(ctx, op, operatorArchiveExample, "r12345678", true, op.At+i))
+	}
+	wantCode(t, s.FinishArchive(ctx, op, operatorArchiveExample, "", false, op.At+3), "ID_CONFLICT")
+	wantCode(t, s.BeginArchive(ctx, op, operatorArchiveExample), "ID_CONFLICT")
+	r = read()
+	if r.Status != "success" || r.FinishedAt != op.At+1 || r.Destination != "r12345678" || r.Archive != operatorArchiveExample {
+		t.Fatal(r)
+	}
+	backup := opsCommand("backup")
+	check(t, s.BeginArchive(ctx, backup, ""))
+	check(t, s.FinishArchive(ctx, backup, operatorArchiveExample, "", true, backup.At+5))
+	snap, err := s.OperatorRead(ctx, "")
+	check(t, err)
+	if len(snap.Audit) != 2 || snap.Audit[0].Archive != operatorArchiveExample || snap.Audit[0].Action != "backup" {
+		t.Fatal("missing backup output")
+	}
+}

@@ -1,0 +1,21 @@
+#!/bin/bash
+# Run once from the new candidate installation root. The account material
+# is local only. Use the independent player panel to create player accounts.
+set -euf -o pipefail
+umask 077
+[[ $# == 1 && $1 == /* && -x $1/postgres && -x ./lrmm && -x ./control && ! -e var && ! -L var ]]
+shasum -a 256 -c SHA256SUMS >/dev/null
+mkdir -p var/s1/candidate
+printf '%s\n' "$1" >var/s1/candidate/pgbin
+set -C
+(
+  printf '['
+  for role in viewer operator maintainer; do
+    if [[ $role != viewer ]]; then printf ','; fi
+    printf '{"name":"%s","role":"%s","password":"%s"}' "$role" "$role" "$(openssl rand -hex 24)"
+  done
+  printf ']\n'
+) >var/s1/candidate/initial-access.json
+./lrmm operators <var/s1/candidate/initial-access.json >var/s1/candidate/operators.json
+echo 'Private operator credentials in var/s1/candidate/initial-access.json'
+

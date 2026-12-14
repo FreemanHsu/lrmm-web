@@ -235,14 +235,14 @@
       }
       return ["v" + r.version, at(r.at), r.author, state];
     })));
-    $("audit").replaceChildren(table(["时间", "操作者", "权限", "动作", "目标账号", "规则版本", "结果", "请求号"], (data.audit || []).map(a =>
-      [at(a.at), a.operator, roles[a.role], actions[a.action], a.account || "—", a.version, a.status === "failure" ? "失败" : "成功", a.request_id])));
+    $("audit").replaceChildren(table(["时间", "操作者", "权限", "动作", "操作目标", "规则版本", "结果", "请求号"], (data.audit || []).map(a =>
+      [at(a.at), a.operator, roles[a.role], actions[a.action], [a.archive || a.account, a.destination].filter(Boolean).join(" → ") || "—", a.version, a.status === "pending" ? "待核对" : a.status === "failure" ? "失败" : "成功", a.request_id])));
     files = [];
     $("backups").replaceChildren();
     if (maintain) {
-      files = (result.backups || []).map(f => f.name);
+      files = (result.backups || []).filter(f => !f.invalid).map(f => f.name);
       $("backups").append(table(["备份文件", "字节", "时间", "操作"], (result.backups || []).map(f =>
-        [f.name, f.bytes, at(f.at), rowButton("restore", { backup: f.name })])));
+        f.invalid ? [f.name, "—", "—", "无法验证，已隔离"] : [f.name, f.bytes, at(f.at), rowButton("restore", { backup: f.name })])));
     }
   }
   async function read(message) {

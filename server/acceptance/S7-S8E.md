@@ -14,8 +14,8 @@
 |S7-F|social 造数、social_web 负载客户端、主会话监控与实测|[分级容量、慢订阅、资源与长尾](s7f/ACCEPTANCE.md)|fe2a3d17 150 人短测通过，200 人触发停止条件|
 |S8-A|growth 负责清单、social 存储、social_web 后台页面及浏览器、主会话发布集成|[清单、管理、版本发布与回退](s8a/ACCEPTANCE.md)|fa6e07fb 三角色两玩家、重启通过|
 |S8-B|growth 成长和战斗、social_web 地图、主会话任务与集成|[五段成长、职业、任务及 18 门](s8b/ACCEPTANCE.md)|846ac3b3 双新号实走和 6 个边界样本通过|
-|S8-C|growth 逐项对账、social_web 首领用例、主会话联测及客户端差异|[地下城、首领、201 图和两线差异](s8c/ACCEPTANCE.md)|两组三人及四首领实战通过|
-|S8-D|主会话|权限、部署、局域网、私网及运维|待验|
-|S8-E|主会话|独立升级与恢复、重启、三身份 120 分钟、回退和建议|待验|
+|S8-C|growth 逐项对账、social_web 首领用例、主会话联测及客户端差异|[地下城、首领、201 图和两线差异](s8c/ACCEPTANCE.md)|db3bd37a 两组三人及四首领实战通过|
+|S8-D|主会话集成，social 归档、social_web 控制脚本|[权限、部署、局域网、私网及运维](s8d/ACCEPTANCE.md)|本机、mini、双通路、自动拉起与独立恢复通过|
+|S8-E|主会话集成与实测，子代理分工见阶段记录|独立升级与恢复、重启、三身份 120 分钟、回退和建议|独立恢复演练中|
 
 每次接续先核对 git status、git log、工作树内 var/s1 的进程归属和最新验收报告。每阶段用 server/s1 test 验证独立 PostgreSQL、Go race、HTTP 与 SSE，再跑 Node、Chrome 及阶段专项。网页验收端口 18872，仅用本树 var/s1/e2e 和 var/s1/test。完整命令及实测结果按阶段记录，未执行项保持待验。跨阶段共用文件由主会话集成。

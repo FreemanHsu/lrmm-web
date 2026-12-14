@@ -101,7 +101,7 @@ class Local:
             connection.request('GET', '/healthz')
             response = connection.getresponse()
             return response.status == 200 and json.loads(response.read(512)) == {
-                'ok': True, 'mode': 'remake', 'schema': 12}
+                'ok': True, 'mode': 'remake', 'schema': 13}
         except (OSError, ValueError, http.client.HTTPException):
             return False
         finally:

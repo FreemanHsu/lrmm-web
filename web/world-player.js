@@ -1,7 +1,11 @@
 'use strict';
 (async function(){
 // Never run the gateway bootstrap or the offline simulator on the remake origin.
-const remakeOrigin=window.location?.hostname==='[::1]'&&['18801','18802','18804','18872'].includes(window.location.port);
+const origin=window.location;
+const localRemake=origin?.hostname==='[::1]'&&['18801','18802','18804','18872','18874'].includes(origin.port);
+const privateRemake=origin?.protocol==='https:'&&origin.port==='18876'&&
+ /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)\d+(?:\.\d+){1,2}$/.test(origin.hostname);
+const remakeOrigin=localRemake||privateRemake;
 if(remakeOrigin||window.location?.search&&new URLSearchParams(window.location.search).get('mode')==='remake'){
  if(remakeOrigin&&window.startRemake)return window.startRemake();
  document.querySelector('main').textContent='重制版请通过独立本机入口打开。';

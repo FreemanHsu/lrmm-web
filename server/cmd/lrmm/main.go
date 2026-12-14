@@ -10,6 +10,8 @@ import (
 	"io"
 	"log"
 	"lrmm/internal/admin"
+	"lrmm/internal/archives"
+	"lrmm/internal/private"
 	"lrmm/internal/release"
 	"net"
 	"net/http"
@@ -20,6 +22,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"golang.org/x/crypto/bcrypt"
 	"lrmm/internal/config"
@@ -38,8 +41,11 @@ func run() error {
 	if len(os.Args) == 2 && os.Args[1] == "operators" {
 		return operatorFile(os.Stdin, os.Stdout)
 	}
+	if len(os.Args) >= 3 && (os.Args[1] == "cert" || os.Args[1] == "backup" || os.Args[1] == "restore") {
+		return candidateTask(os.Args[1:])
+	}
 	if len(os.Args) != 3 || (os.Args[1] != "activate" && os.Args[1] != "migrate" && os.Args[1] != "account" && os.Args[1] != "serve") {
-		return errors.New("usage: lrmm migrate|account|activate|serve play|e2e|test")
+		return errors.New("usage: lrmm migrate|account|activate|serve play|e2e|test|v03|candidate")
 	}
 	root, err := os.Getwd()
 	if err != nil {
@@ -58,6 +64,12 @@ func run() error {
 	// The application accepts no connection overrides from shell profiles.
 	if pc.ConnConfig.Host != cfg.Socket || len(pc.ConnConfig.Fallbacks) != 0 || pc.ConnConfig.Database != cfg.Database {
 		return errors.New("unexpected database configuration")
+	}
+	if cfg.Profile == "candidate" {
+		if pc.ConnConfig.Port != 55437 || pc.ConnConfig.User != "lrmm_s1" || pc.ConnConfig.TLSConfig != nil {
+			return errors.New("unexpected candidate database")
+		}
+		pc.AfterConnect = func(ctx context.Context, c *pgx.Conn) error { return archives.CheckIdentity(ctx, c, root) }
 	}
 	pc.MaxConns = 12
 	pool, err := pgxpool.NewWithConfig(ctx, pc)
@@ -137,13 +149,23 @@ func serve(ctx context.Context, cfg config.Config, pool *pgxpool.Pool, db *store
 		return err
 	}
 	service.Configure()
-	adminExit := make(chan error, 1)
+	var stopAdmin, stopPrivate func()
+	adminExit := make(chan error, 3)
 	if path := os.Getenv("LRMM_OPS_FILE"); path != "" {
-		if cfg.Profile != "e2e" {
+		if cfg.Profile != "e2e" && cfg.Profile != "candidate" {
 			return errors.New("operator interface is unavailable for this profile")
 		}
 		host := "127.0.0.1:18873"
-		control, e := admin.New(host, path, db, service, fingerprint, nil)
+		var archive admin.Archives
+		if cfg.Profile == "candidate" {
+			host = "127.0.0.1:18875"
+			files, e := archives.New(cfg.Root, os.Getenv("LRMM_PGBIN"), cfg.Database)
+			if e != nil {
+				return e
+			}
+			archive = files
+		}
+		control, e := admin.New(host, path, db, service, fingerprint, archive)
 		if e != nil {
 			return e
 		}
@@ -153,7 +175,27 @@ func serve(ctx context.Context, cfg config.Config, pool *pgxpool.Pool, db *store
 		}
 		manager := &http.Server{Handler: control, ReadHeaderTimeout: 4 * time.Second, ReadTimeout: 10 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 8192}
 		defer manager.Close()
+		defer control.Close()
+		stopAdmin = func() {
+			control.Close()
+			drain, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+			defer cancel()
+			if err := manager.Shutdown(drain); err != nil {
+				manager.Close()
+			}
+		}
 		go func() { adminExit <- manager.Serve(socket) }()
+	}
+	if cfg.Profile == "candidate" {
+		if os.Getenv("LRMM_OPS_FILE") == "" {
+			return errors.New("candidate requires local operator credentials")
+		}
+		shutdown, e := private.Serve(filepath.Join(cfg.Root, "var", "s1", "candidate"), func(host string) http.Handler { return httpapi.New(host, service, assets, pool.Ping) }, adminExit)
+		if e != nil {
+			return e
+		}
+		stopPrivate = shutdown
+		defer shutdown()
 	}
 	service.StartWorld()
 	api := httpapi.New(cfg.Addr, service, assets, pool.Ping)
@@ -194,6 +236,12 @@ loop:
 				break loop
 			}
 		}
+	}
+	if stopAdmin != nil {
+		stopAdmin()
+	}
+	if stopPrivate != nil {
+		stopPrivate()
 	}
 	server.SetKeepAlivesEnabled(false)
 	service.Close()

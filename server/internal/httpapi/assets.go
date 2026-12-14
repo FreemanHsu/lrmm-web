@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -103,6 +104,16 @@ func (s *Site) prepare() error {
 		}
 	}
 	return nil
+}
+
+// Files is the deployment allowlist. The game root still strips legacy blocks from index.html.
+func (s *Site) Files() []string {
+	list := []string{"index.html"}
+	for file := range s.files {
+		list = append(list, file)
+	}
+	slices.Sort(list)
+	return list
 }
 
 func (s *Site) verifyMaps() error {

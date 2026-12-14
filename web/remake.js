@@ -81,7 +81,7 @@ root.startRemake=function(){
  const create=make('button','创建新角色');
  const place=make('div'),community=make('div');
  document.title='猎人 MM · 本机重制版';
- brand.querySelector('span').textContent=location.port==='18872'?'重制版 · 本机验收服':'重制版 · 本机试玩服';
+ brand.querySelector('span').textContent=['18874','18876'].includes(location.port)?'重制版 · v0.9 候选服':location.port==='18872'?'重制版 · 本机验收服':'重制版 · 本机试玩服';
  account.placeholder='账号';
  account.autocomplete='username';
  password.placeholder='密码';

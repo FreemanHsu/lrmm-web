@@ -54,19 +54,19 @@ func cookie(r *http.Request, key string) string {
 	return c.Value
 }
 
-func set(w http.ResponseWriter, key, value string) {
-	c := &http.Cookie{Name: key, Value: value, Path: "/api/", HttpOnly: true, SameSite: http.SameSiteStrictMode}
+func set(w http.ResponseWriter, r *http.Request, key, value string) {
+	c := &http.Cookie{Name: key, Value: value, Path: "/api/", HttpOnly: true, Secure: r.TLS != nil, SameSite: http.SameSiteStrictMode}
 	if value == "" {
 		c.MaxAge = -1
 	}
 	http.SetCookie(w, c)
 }
 
-func (a *API) rotateCSRF(w http.ResponseWriter) string {
+func (a *API) rotateCSRF(w http.ResponseWriter, r *http.Request) string {
 	var nonce [32]byte
 	rand.Read(nonce[:])
 	csrf := hex.EncodeToString(nonce[:])
-	set(w, a.csrf, csrf)
+	set(w, r, a.csrf, csrf)
 	return csrf
 }
 
@@ -197,6 +197,9 @@ func (a *API) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	h.Set("Cross-Origin-Resource-Policy", "same-origin")
 	h.Set("Referrer-Policy", "no-referrer")
 	origin := "http://" + a.addr
+	if r.TLS != nil {
+		origin = "https://" + a.addr
+	}
 	if r.Host != a.addr || (r.Header.Get("Origin") != "" && r.Header.Get("Origin") != origin) {
 		reject(w, 403, "BAD_ORIGIN")
 		return
@@ -278,15 +281,15 @@ func (a *API) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		sid, result := a.service.Login(ctx, req)
 		if result.Status == 200 {
-			set(w, a.sid, sid)
-			a.rotateCSRF(w)
+			set(w, r, a.sid, sid)
+			a.rotateCSRF(w, r)
 		}
 		send(w, result.Status, result.Body)
 		return
 	}
 	result := a.service.Action(ctx, token, path, req)
 	if (path == "/api/logout" || path == "/api/characters/cancel") && result.Status == 200 && !result.Replayed() {
-		set(w, a.sid, "")
+		set(w, r, a.sid, "")
 	}
 	send(w, result.Status, result.Body)
 }
@@ -302,7 +305,7 @@ func (a *API) read(ctx context.Context, w http.ResponseWriter, r *http.Request, 
 	case "/api/config":
 		csrf := cookie(r, a.csrf)
 		if _, err := hex.DecodeString(csrf); len(csrf) != 64 || err != nil {
-			csrf = a.rotateCSRF(w)
+			csrf = a.rotateCSRF(w, r)
 		}
 		send(w, 200, map[string]any{
 			"csrf": csrf, "schema": store.Schema, "mode": "remake", "phase": "offline",

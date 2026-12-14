@@ -46,14 +46,17 @@ var operatorSchema string
 //go:embed 012.sql
 var overflowSchema string
 
-const Schema = 12
+//go:embed 013.sql
+var archiveSchema string
+
+const Schema = 13
 
 func Migrate(ctx context.Context, pool *pgxpool.Pool) error {
 	return pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
 		if err := migrate(ctx, tx, initialSchema); err != nil {
 			return err
 		}
-		if err := upgrade(ctx, tx, []string{positionsSchema, assetsSchema, economySchema, petsSchema, adventureSchema, socialSchema, settlementSchema, tradeSchema, guildSchema, operatorSchema, overflowSchema}); err != nil {
+		if err := upgrade(ctx, tx, []string{positionsSchema, assetsSchema, economySchema, petsSchema, adventureSchema, socialSchema, settlementSchema, tradeSchema, guildSchema, operatorSchema, overflowSchema, archiveSchema}); err != nil {
 			return err
 		}
 		_, err := tx.Exec(ctx, `SELECT r.result,a.state,g.reward,l.delta,l.bank_delta,i.current_state,k.kill_id,d.protected_until,p.picked_by,t.current_state,m.pity_after, q.current_state,sl.requester,sb.owner,ss.cleared,sr.digest,sm.expires_at,sa.membership,ks.hero_xp,sd.owner_id,ord.record,ts.character_id,tm.source_id,bo.wallet,l.bound_after,gu.leader_id,gm.membership,pend.invited,gr.digest,ll.disabled,rr.digest,oa.version,orr.fingerprint
@@ -102,7 +105,7 @@ func migrate(ctx context.Context, tx pgx.Tx, sql string) error {
 }
 
 func allowedDB(database, encoding string) bool {
-	return encoding == "UTF8" && (database == "lrmm_s1_play" || database == "lrmm_s1_e2e" || database == "lrmm_s1_test" || database == "lrmm_s1_v03")
+	return encoding == "UTF8" && (database == "lrmm_s1_play" || database == "lrmm_s1_e2e" || database == "lrmm_s1_test" || database == "lrmm_s1_v03" || database == "lrmm_s1_candidate")
 }
 
 // Keep the bootstrap checksum immutable. Later migrations are append-only,
