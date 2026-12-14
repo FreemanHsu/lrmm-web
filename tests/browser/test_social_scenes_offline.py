@@ -145,6 +145,8 @@ def exercise(page, out, report, size):
     for status in ('busy','unknown'):
         page.evaluate('socialFixture.store',status)
         assert '占用 0 格' not in guild.inner_text() and not guild.locator('[data-vault]').count()
+        assert ('未取得使用权' if status=='busy' else '勿重复查看') in guild.inner_text()
+        shot('guild-vault-'+status)
     page.evaluate("socialFixture.invitation('invite')")
     close(page,'chat-panel')
     settle(page)

@@ -14,10 +14,30 @@ import review_multiplayer_session as review
 
 with patch.object(sys, 'path', [str(_paths.ROOT/'tests/browser'), *sys.path]):
     from interrupt_exit import InterruptedExit
+    from delay_store_listing import DelayedStoreListing
     from multiplayer_session import Seat
 
 
 class Review(unittest.IsolatedAsyncioTestCase):
+    async def test_only_first_expected_empty_listing_delayed_and_never_replayed(self):
+        from unittest.mock import AsyncMock, Mock, call
+        host = object.__new__(DelayedStoreListing)
+        host.ready, host.phase, host.world = True, 'online', {'map': '057'}
+        vault = SimpleNamespace(waiter=None)
+        host.guild_members = SimpleNamespace(vault=vault)
+        host.emit = Mock()
+        empty = b'\xc8\x16\0\0\0'
+        packets = [empty, b'\xc8\x16\6\2West\0', empty, empty]
+        with patch('delay_store_listing.asyncio.sleep', new_callable=AsyncMock) as sleep, \
+                patch.object(standalone.StandaloneBridge, 'on_packet', new_callable=AsyncMock) as forward:
+            for i, body in enumerate(packets):
+                await host.on_packet(body, i)
+                self.assertEqual(sleep.await_count, int(i >= 2))
+                vault.waiter = object()
+            sleep.assert_awaited_once_with(1.5)
+            self.assertEqual(forward.await_args_list, [call(body, i) for i, body in enumerate(packets)])
+            host.emit.assert_called_once_with('fault', action='test_delay_empty_store_listing', delay_ms=1500)
+
     def test_founders_and_observer_still_require_explicit_names(self):
         for raw in ('', 'A,,B', 'A,B,', 'A,B,b', 'A,B, C', 'A,*', 'A,B,C,D,E,F',
                     'A,'+'B'*13, 'A,B\n', 'A,Ａ'):

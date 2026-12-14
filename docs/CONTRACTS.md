@@ -48,7 +48,7 @@
 
 /api/guild/members 取 epoch、entry_generation、revision，另回 guild_members 与 guild_view。完整名单与当前获准的成员集合严格相等且 LRMM_GUILD_CHANNEL=1 才启用 /api/guild/chat，另传 request_id、text。LRMM_GUILD_DUTY=1 才能由会长两步调用 /api/guild/duty，另传 target、grade 和 token。示例为 East、10、null，返回一次性确认凭据，30 秒内核对同一对象。网关从完整名单取原职级、成员号。只允许 10 与 11 互换。职务账本 guild-duty-journal.json 保存全员前像，收到变更通知时撤销旧菜单，独立登录后再查全员。复验 test_guild_members、test_guild_duty 和 test_social_ui.js。S7 应提供持久请求号、授权范围与可查询结果。
 
-公会仓库 /api/guild/store 只收 epoch、entry_generation、revision。LRMM_GUILD_STORE=1 且三人名单完整、兵斌在场时，网关请求清单并在有效响应后请求归还。guild_members.vault.counts 按宠物、物品返回占用格数，不包含其他角色身份。closed 表示已提交关闭请求，未收到独立结果。busy 不操作他人的占用。unknown 禁止补发。S7 需要可核对的释放结果与独立库存版本。
+公会仓库 /api/guild/store 只收 epoch、entry_generation、revision。LRMM_GUILD_STORE=1 且三人名单完整、兵斌在场时，网关请求清单并在有效响应后请求归还。guild_members.vault.counts 按宠物、物品返回占用格数，不包含其他角色身份。closed 表示已提交关闭请求，未收到独立结果。busy 为本次读取结果，不推断当前持有者，不操作他人的占用。unknown 禁止补发。S7 需要可核对的释放结果与独立库存版本。
 
 即时邀请 /api/guild/invite 使用本人 guild_invite 视图和一次性 token，LRMM_GUILD_INVITE 限定一位已离会的同图角色，依赖已核实的移除和剩余名单。接收端只能拒绝。本地 30 秒后失效，不替原服答复，不推算原服计时。拒绝通知没有邀请编号。新服应独立提供可查询的邀请状态。
 

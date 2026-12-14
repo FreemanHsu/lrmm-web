@@ -461,7 +461,7 @@
     return;
    }
    if(vault.status!=='available'){
-    this.add(node,'p',({busy:'仓库正在使用中。',reading:'正在读取仓库…',prior:'本次登录已查看仓库。'})[vault.status]||
+    this.add(node,'p',({busy:'本次查看时仓库正由其他会员使用。未取得使用权。下次登录后可重新核对名单。',reading:'正在读取仓库…',prior:'本次登录已查看仓库。'})[vault.status]||
      '仓库使用状态未核实，勿重复查看。');
     return;
    }
