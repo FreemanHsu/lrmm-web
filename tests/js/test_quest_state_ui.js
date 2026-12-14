@@ -191,6 +191,11 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
  add(11,4423,1);add(12,4422,2);
  assert.match(text(142),/被封印的箱子 2 \/ 1/);
  assert.match(text(145),/水果箱子 1 \/ 1/);
+ assert.doesNotMatch(text(145),/交给/);
+ Object.assign(bag[11],{option:0,option_level:0,duration:0,synergy:0,synergy_level:0});
+ assert.match(text(145),/交给/);
+ bag[11].duration=3;assert.doesNotMatch(text(145),/交给/);bag[11].duration=0;
+ bag[11].count=2;assert.match(text(145),/只能交付一个普通水果箱子.*\n.*2 \/ 1/);bag[11].count=1;
  for(const state of [1,2,0]){
   w.quests[146]=state;
   assert.match(text(145,2),/记录冲突/);assert.match(text(146,state),/请求结束任务 145/);

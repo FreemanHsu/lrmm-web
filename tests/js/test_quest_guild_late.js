@@ -143,6 +143,36 @@ test('box acceptance requires an actual box, no progress inferred from a sent in
  assert.equal(setup(142,'submit',[item(4,4422)]).ui.objectives()[0].destination,'tite');
 });
 
+test('fruit tracker and stale preview stop on any 146 entry, even before or after 145',async()=>{
+ for(const state of [0,1,2,255]){
+  const y=setup(145,'submit',[item(0,4423)]);
+  assert.ok(y.ui.preview(y.d));
+  y.world.quests={145:1,146:state};
+  await y.ui.confirm();
+  assert.equal(y.requests.length,0);assert(!y.ui.draft);
+  const track=y.ui.objectives()[0];
+  assert.equal(track.destination,null);
+  assert.match(track.progress,/记录冲突/);
+  for(const log of [{146:state},{145:1,146:state},{145:2,146:state}]){
+   y.world.quests=log;y.world.map='059';
+   const text=late.fruitText(y.world);
+   assert.match(text,/记录冲突.*暂停交付/);
+   assert.doesNotMatch(text,/农场主|送至|已完成|升级/);
+  }
+ }
+});
+test('a unique ordinary fruit box is required before directing a handoff',()=>{
+ const y=setup(145,'submit',[item(0,4423)]);
+ const box=y.world.inventory.pocket[0];
+ for(const field of ['option','option_level','duration','synergy','synergy_level','count']){
+  box[field]++;
+  assert.equal(y.ui.objectives()[0].destination,null);
+  assert.doesNotMatch(late.fruitText(y.world),/送至|预计交付后升级/);
+  box[field]--;
+ }
+ assert.equal(y.ui.objectives()[0].destination,'fruit-vendor');
+});
+
 test('fruit delivery uses its own locations, one box and an exact 8000 XP delta',()=>{
  const x=setup(145,'accept');
  assert.match(x.nodes['quest-action-status'].textContent,/农场主/);

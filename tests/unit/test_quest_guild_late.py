@@ -304,10 +304,12 @@ class GuildLateDispatch(unittest.IsolatedAsyncioTestCase):
         for item in (4422, 4423):
             with self.assertRaises(ValueError):
                 model(205, 'submit', baseline(145, True, stack(0, item, 2)))
-        blocked = baseline(145, True, stack(0, 4423))
-        blocked['quests']['146'] = 1
-        with self.assertRaises(ValueError):
-            model(205, 'submit', blocked)
+        for state in (0, 1, 2, 255):
+            for resource, action, active in [(205, 'submit', True), (206, 'accept', False)]:
+                before = baseline(145, True, stack(0, 4423)) if active else baseline(145, False)
+                before['quests']['146'] = state
+                with self.subTest(state=state, action=action), self.assertRaises(ValueError):
+                    model(resource, action, before)
 
     async def test_fruit_delivery_crosses_three_levels_before_absolute_xp(self):
         await self.place(145, True, 205)

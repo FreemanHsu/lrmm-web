@@ -305,18 +305,22 @@ function trackText(w){
 }
 function fruitObjective(w){
  if(w.quests[145]!==1)return null;
- const n=count(w.inventory.pocket,4423);
- return {title:title(145),progress:'水果箱子 '+n+'/1',goal:n===1?'水果商贩':'核对背包',destination:n===1?'fruit-vendor':null};
+ if(!stageValid(145,w))return {title:title(145),progress:'任务记录冲突',goal:'暂停交付',destination:null};
+ const pocket=w.inventory.pocket,n=count(pocket,4423);
+ const ready=n===1&&Object.values(pocket).some(r=>r.item===4423&&plain(r));
+ return {title:title(145),progress:'水果箱子 '+n+'/1',goal:ready?'水果商贩':'核对背包',destination:ready?'fruit-vendor':null};
 }
 function fruitText(w){
+ if(!stageValid(145,w))return '任务记录冲突。任务 146 可能写入任务 145 的完成记录。请保留水果箱子和克拉卡斯果实，暂停交付。';
  if(w.quests[145]===1){
   const goal=fruitObjective(w);
+  if(!goal.destination)return '水果外卖进行中。'+goal.progress+'。请核对背包，只能交付一个普通水果箱子。';
   const levelUp=crosses(w.player,145);
-  return '水果外卖进行中。'+goal.progress+'。'+(goal.destination?'送至黑尔斯波（063）水果商贩（189，80）。':'请核对水果箱子。')+
+  return '水果外卖进行中。'+goal.progress+'。送至黑尔斯波（063）水果商贩（189，80）。'+
    (levelUp?'预计交付后升级。':'');
  }
  if(w.quests[145]===2)return '水果外卖日志已完成。';
- return w.map==='059'&&!Object.hasOwn(w.quests,146)?'水果外卖可向米格瑞塔（059）农场主（91，112）询问。':'';
+ return w.map==='059'?'水果外卖可向米格瑞塔（059）农场主（91，112）询问。':'';
 }
 function objective(w,uncertain,op){
  const q=stage(w.quests);

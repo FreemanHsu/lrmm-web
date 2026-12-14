@@ -346,6 +346,11 @@
    const totals=pocketTotals(w,id==='1');
    lines.push(inventoryLine(w,items,totals,id==='1'?'背包普通物品':'背包持有'),...dropHints(w,items,totals));
   }
+  if(id==='145'){
+   const held=pocketTotals(w),ordinary=pocketTotals(w,true);
+   if(held?.get(4423)!==1||ordinary?.get(4423)!==1)
+    return '请核对背包，只能交付一个普通水果箱子。\n'+inventoryLine(w,items,held);
+  }
   if(id==='143'){
    const pets=petRoster(w)?.filter(p=>p.resource===61);
    lines.push(!pets?'宠物名单待同步。':'达Q拉 · 口袋 '+pets.filter(p=>p.storage===1).length+' 只，出战 '+pets.filter(p=>p.storage===0).length+' 只。');

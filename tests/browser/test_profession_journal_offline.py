@@ -88,6 +88,38 @@ def verify(page, out, report):
                     page.evaluate("journalEdit('closed')")
                     assert '日志已完成' in note.inner_text() and '背包持有' not in note.inner_text()
                 seen.append(q)
+        page.evaluate("journalSeed(3,{145:1})")
+        route = page.locator('#quest-routes button')
+        status = page.locator('#quest-action-status')
+        assert route.is_enabled() and '水果商贩' in route.inner_text(), route.all_inner_texts()
+        old = route.element_handle()
+        previous = page.locator('#daily-destination').input_value()
+        route.focus()
+        page.keyboard.down('Space')
+        try:
+            page.evaluate("journalSeed(3,{145:1,146:1})")
+        finally:
+            page.keyboard.up('Space')
+        assert route.is_disabled() and '暂停交付' in route.inner_text()
+        assert '任务记录冲突' in note.inner_text() and '暂停交付' in status.inner_text()
+        assert '送至黑尔斯波' not in status.inner_text()
+        old.evaluate('el=>el.click()')
+        assert page.locator('#daily-destination').input_value()==previous
+        assert not page.locator('#npc-panel').is_visible()
+        route.scroll_into_view_if_needed()
+        page.screenshot(path=out/f'{width}x{height}-fruit-conflict.png')
+        page.evaluate("journalSeed(3,{145:1})")
+        page.evaluate("""()=>{
+          worldPreview.liveWorld.inventory.pocket[8].duration=1;
+          questActionUI.paint();
+        }""")
+        assert route.is_disabled() and '核对背包' in route.inner_text()
+        assert '普通水果箱子' in note.inner_text() and '送至黑尔斯波' not in status.inner_text()
+        page.evaluate("""()=>{
+          worldPreview.liveWorld.inventory.pocket[8].duration=0;
+          questActionUI.paint();
+        }""")
+        assert route.is_enabled() and '交给' in note.inner_text()
         page.evaluate("journalEdit('partial')")
         assert book.is_hidden()
         page.evaluate("journalEdit('full')")
