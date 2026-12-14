@@ -63,7 +63,8 @@ def verify_session(rows, epochs, moves, extra):
               and r['phase']==('online' if online else 'offline'),'pending or connection')
 
 
-def verify_transfers(events, vault, states):
+def verify_transfers(events, vault, states, *, epochs=(1863,1868)):
+    first, second = epochs
     original = states['01','A','initial']['world']
     sources = iter((
         ('01','take','0:1'), ('01','recall','1:2'),
@@ -107,10 +108,10 @@ def verify_transfers(events, vault, states):
                   'active pet generation')
             moves.append((event['epoch'],op['kind'],op['active_slot'],op['pocket_slot']))
     check(active is None,'unfinished transfer')
-    check(moves==[(1863,'deposit',2,3),(1863,'deposit',6,4),(1863,'withdraw',2,2),
-                  (1863,'pet_recall',1,6),(1863,'pet_summon',1,2),(1868,'pet_recall',1,2),
-                  (1868,'pet_summon',1,6),(1868,'deposit',2,2),(1868,'withdraw',3,2),
-                  (1868,'withdraw',4,6)],'transfer order')
+    check(moves==[(first,'deposit',2,3),(first,'deposit',6,4),(first,'withdraw',2,2),
+                  (first,'pet_recall',1,6),(first,'pet_summon',1,2),(second,'pet_recall',1,2),
+                  (second,'pet_summon',1,6),(second,'deposit',2,2),(second,'withdraw',3,2),
+                  (second,'withdraw',4,6)],'transfer order')
     saved = vault['before']
     check(set(saved['catalog']['pets'])=={'0','1','2'} and
           set(vault['interim']['catalog']['pets'])=={'0','1','3','4'},'storage catalog')
@@ -176,26 +177,7 @@ def verify_cast(rows, states, events):
           remote['resource']==278 and remote['level']==35 and remote['cell']==owner['cell']==hero['cell'],
           'observer identity')
     check(persistent(a)==persistent(b) and persistent(c)==persistent(d),'no effect or debit')
-    timeline = [e for e in events if e['type']=='pet_positive_operation']
-    check([(e['epoch'],e['id']) for e in timeline]==[(1868,111),(1868,113),(1868,115)],
-          'cast order')
-    cast = [e['operation'] for e in timeline]
-    check([o['status'] for o in cast]==['pending','pending','failed']
-          and len({o['request_id'] for o in cast})==1,'single operation')
-    op = cast[-1]
-    check(all(o[key]==op[key] for o in cast[:-1] for key in
-              ('epoch','skill','level','caster','target','expected')), 'cast identity changed')
-    check(op['skill']==18 and op['level']==3 and op['epoch']==1868 and
-          op['caster']==dict(slot=1,resource=278,level=35,generation=pet['generation']) and
-          op['target']==dict(kind=3,id=hero['entity_id'],entry_generation=a['entry_generation']) and
-          op['expected']==dict(mp=66,cost=16,effect=5) and op['raw_result']==0 and op['result_observed']
-          and not op['mp_observed'] and not op['effect_observed'],'failed result')
-    results = [e for e in events if e['type']=='skill_result']
-    check(len(results)==1,'result count')
-    result = results[0]
-    check((result['epoch'],result['skill'],result['caster_kind'],result['target_kind'],
-           result['target_id'],result['raw_result'])==(1868,18,1,3,hero['entity_id'],0)
-          and a['last_event_id']<result['id']<=b['last_event_id'],'owner reply')
+    verify_failure(events,a,b,dict(kind=3,id=hero['entity_id'],entry_generation=a['entry_generation']))
     intent = one(rows,'intent',operation='cast')
     for seat,pre,post in [('A',a,b),('D',c,d)]:
         observations = [r for r in rows if r['seat']==seat]
@@ -204,10 +186,39 @@ def verify_cast(rows, states, events):
               and one(observations,'audit',tag='before' if seat=='A' else 'bound')['mono']
               < intent['mono'] < samples[0]['mono'] < samples[1]['mono']
               < one(observations,'audit',tag='end')['mono'],'observation')
-        for code in ('send:152','receive:153','receive:154','receive:69','receive:189'):
-            key = 'zone:'+code
-            expected = int(seat=='A' and code in ('send:152','receive:153'))
-            check(post['packet_counts'].get(key,0)-pre['packet_counts'].get(key,0)==expected,'packet count')
+        verify_counts(pre,post,cast=seat=='A')
+
+
+def verify_failure(events, a, b, target):
+    epoch = a['epoch']
+    pet = a['world']['pets']['0:1']
+    timeline = [e for e in events if e['type']=='pet_positive_operation']
+    check([(e['epoch'],e['id']) for e in timeline]==[(epoch,a['last_event_id']+i) for i in (1,3,5)],
+          'cast order')
+    cast = [e['operation'] for e in timeline]
+    check([o['status'] for o in cast]==['pending','pending','failed']
+          and len({o['request_id'] for o in cast})==1,'single operation')
+    op = cast[-1]
+    check(all(o[key]==op[key] for o in cast[:-1] for key in
+              ('epoch','skill','level','caster','target','expected')), 'cast identity changed')
+    check(op['skill']==18 and op['level']==3 and op['epoch']==epoch and
+          op['caster']==dict(slot=1,resource=278,level=35,generation=pet['generation']) and
+          op['target']==target and
+          op['expected']==dict(mp=66,cost=16,effect=5) and op['raw_result']==0 and op['result_observed']
+          and not op['mp_observed'] and not op['effect_observed'],'failed result')
+    results = [e for e in events if e['type']=='skill_result']
+    check(len(results)==1,'result count')
+    result = results[0]
+    check((result['epoch'],result['skill'],result['caster_kind'],result['target_kind'],
+           result['target_id'],result['raw_result'])==(epoch,18,1,target['kind'],target['id'],0)
+          and a['last_event_id']<result['id']<=b['last_event_id'],'owner reply')
+
+
+def verify_counts(pre, post, *, cast):
+    for code in ('send:152','receive:153','receive:154','receive:69','receive:189'):
+        key = 'zone:'+code
+        expected = int(cast and code in ('send:152','receive:153'))
+        check(post['packet_counts'].get(key,0)-pre['packet_counts'].get(key,0)==expected,'packet count')
 
 
 def verify(runs,states,vault,events):
