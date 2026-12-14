@@ -455,3 +455,11 @@ remote-heal-7l-01 为合成自疗事件，重复送同一事件。1280×720、13
 |[K20](advanced.md)对照静态原件。没有开启制作窗口、购买模板、提交材料或制造成功样本。|167 项核对，41 项资料不全。126 行数值逐行复验，另标 20 行名称争议。测试单项不足、重复材料、重复模板和取消。|[H30](../../../server/design/rules.tsv)按 S8 暂缓。等待条件、有效期、结果与损耗规则确认。|
 
 PYTHONPATH=tests/assets 运行 test_production_review、test_production_sources，显式指定 LRMM_QUEST_IMAGE 为既有静态参考盘。5 项离线模型、2 项原件检查通过。与九阶段凯利的 3 项独立原件检查合计 10 项、0.158 秒。没有新增实玩时长。乙和丙的 006 未决实测仍按八 X 处理。
+
+## 八 AA · 12 月 15 日复核 8a-03
+
+|1707 原服|客户端独立|自研服|
+|---|---|---|
+|[050 三阶昏迷与普攻](skills.md)只读复核。乙发一次扣 16 MP，甲收一次无归属广播。两端各一次结束和死亡通知，经验各到账一次。编号复用，缺双方实服特效证据。|483c678a、976ce2ec 补宠物主人换代保护、三阶四档 Chrome、迟到命中与结算反例。|S3、5、6 需独立核施法归属、双端呈现和奖励，待联调。|
+
+[复核工具](../../../tools/review_pet_cast_pair.py)及[合成反例](../../../tests/unit/test_pet_cast_pair.py)见专项。修正样本后首轮 80 项通过，再加入结算反例，最终 81 项 0.765 秒。模块为 test_pet_cast_pair、test_remote_skills、test_pet_target_integration、test_pet_target_live_driver、test_pet_target_session、test_pet_target_skill、test_pet_family_live_driver。8aa-js-01 执行 scripts/test.sh 第 11 行至末尾的全部 JS，退出 0。T931 整图 3000 和裁剪 8 向通过。默认跳过一个原件测试，首次手填相对路径报 MODULE_NOT_FOUND，T1024_ORIGINAL_ASSETS 改为工作树下 web/pet-positive/pet-positive-assets.js 的绝对路径后 14 项全过。本次 Python 为定向回归。没有新增登录、资产操作或实服时长。
