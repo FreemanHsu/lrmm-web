@@ -286,9 +286,10 @@ class GameplayUI {
       !Number.isSafeInteger(e.entry_generation)||e.entry_generation!==this.v.live.entryGeneration||
       e.source_id===w.player.entity_id||!Number.isInteger(e.skill)||!Number.isInteger(e.level))return;
    for(const role of ['source','target']){
-    const key=e[role],generation=e[role+'_entry_generation'];
+    const key=e[role],generation=e[role+'_entry_generation'],actor=w.entities[key];
     if(key!==e[role+'_kind']+':'+e[role+'_id']||!Number.isSafeInteger(generation)||generation<1||
-       w.entities[key]?.entry_generation!==generation)return;
+       actor?.entry_generation!==generation||actor.kind!==e[role+'_kind']||actor.id!==e[role+'_id']||
+       actor.kind<3&&!this.remotePetOwner(actor))return;
    }
    this.lastCombatEvent=e.id;
    const label=window.SkillCatalog?.entries?.[e.skill]?.name||'技能 #'+e.skill;
@@ -455,14 +456,19 @@ class GameplayUI {
   for(const hit of this.hits)if(hit.target===key&&this.attacks.get(hit.source)===hit.time)this.attacks.delete(hit.source);
   this.hits=this.hits.filter(h=>h.source!==key&&h.target!==key);
  }
+ remotePetOwner(pet){
+  const owner=this.world.entities['3:'+pet.id];
+  return owner?.kind===3&&owner.id===pet.id&&Number.isSafeInteger(owner.entry_generation)&&
+   owner.entry_generation>0&&owner.entry_generation===pet.owner_entry_generation?owner:null;
+ }
  combatLabel(key,unknown){
   if(unknown)return this.world.entities[key]?'未确认实例的怪物':'视野外的怪物';
   const [kind,id]=key.split(':').map(Number),name=this.actorName(key);
   if(kind>2||id===this.world.player.entity_id)return name;
-  const pet=this.world.entities[key],owner=this.world.entities['3:'+id];
+  const pet=this.world.entities[key];
   if(!pet)return name;
-  const bound=owner?.kind===3&&Number.isSafeInteger(owner.entry_generation)&&owner.entry_generation===pet.owner_entry_generation;
-  return `${bound&&owner.name?owner.name:'其他玩家'}的宠物 ${kind+1}（${name}）`;
+  const owner=this.remotePetOwner(pet);
+  return `${owner?.name||'其他玩家'}的宠物 ${kind+1}（${name}）`;
  }
  actorName(key){
   const [kind,id]=key.split(':').map(Number);

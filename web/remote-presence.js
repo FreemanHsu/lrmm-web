@@ -8,7 +8,8 @@ const teammate=(world,e)=>Array.isArray(world.party?.members)&&!!e.name&&
  world.party.members.some(m=>m?.entity_id===e.id&&m.name===e.name);
 function ownerOf(world,e){
  const owner=world.entities['3:'+e.id];
- return positive(e.owner_entry_generation)&&owner?.entry_generation===e.owner_entry_generation?owner:null;
+ return owner?.kind===3&&owner.id===e.id&&positive(e.owner_entry_generation)&&
+  owner.entry_generation===e.owner_entry_generation?owner:null;
 }
 function target(view,key){
  const world=view.liveWorld,me=world.player;
@@ -95,7 +96,8 @@ class RemotePresence {
      event.entry_generation!==live.entryGeneration||!remoteKey(event.source))return;
   const e=w.entities[event.source],t=w.entities[event.target];
   if(!e||e.id===w.player.entity_id||e.entry_generation!==event.source_entry_generation||
-     !t||t.entry_generation!==event.target_entry_generation||e.kind<3&&!ownerOf(w,e))return;
+     !t||t.entry_generation!==event.target_entry_generation||e.kind<3&&!ownerOf(w,e)||
+     t.kind<3&&!ownerOf(w,t))return;
   // raw_result is a shape guard, not a classification of success or failure.
   const heal=e===t&&e.kind===3&&e.status!==1&&event.skill===6&&event.level===5&&event.raw_result===1;
   const cast={name,start:performance.now(),world:w,generation:e.entry_generation,
@@ -166,7 +168,8 @@ class RemotePresence {
   if(!live.ready||!w||!Number.isFinite(age)||age<0||age>=(cast.heal?2075:(cast.fire||cast.pet)?5000:1300)||cast.world!==w||
      cast.entry!==live.entryGeneration||cast.epoch!==live.epoch||cast.stream!==live.generation||
      this.doc.hidden||e.status===1||cast.generation!==e.entry_generation||
-     w.entities[cast.target]?.entry_generation!==cast.targetGeneration||e.kind!==3&&!ownerOf(w,e)){
+     w.entities[cast.target]?.entry_generation!==cast.targetGeneration||e.kind!==3&&!ownerOf(w,e)||
+     w.entities[cast.target].kind<3&&!ownerOf(w,w.entities[cast.target])){
    this.casts.delete(e.key);return null;
   }
   if(action!==0)cast.poseStopped=true;

@@ -32,19 +32,35 @@ SETUP = """async()=>{
   if(this.observer&&ok)writes.push(this.instances[0].tick);
   return ok;
  };
- window.replayPet=async ({slot,mode})=>{
+ let shows=0;
+ const show=remotePresence.showSkill;
+ remotePresence.showSkill=function(...args){shows++;return show.apply(this,args)};
+ window.replayPet=async ({slot,mode,level=47})=>{
   writes.length=poses.length=petSamples.length=0;
   const pet=pets[slot];
+  pet.level=w.entities[pet.key].level=level;
+  const before=shows,log=JSON.stringify(gameplay.log);
   const event={type:'skill_broadcast',id:l.lastId+1,epoch:l.epoch,entry_generation:l.entryGeneration,
-     skill:slot?15:21,level:4,raw_result:1};
+     skill:slot?15:21,level:level===42?3:4,raw_result:1};
   for(const [key,row] of Object.entries({source:pet,target:mob})){
     event[key]=row.key;event[key+'_id']=row.id;event[key+'_kind']=row.kind;
     event[key+'_entry_generation']=row.entry_generation;
   }
+  if(mode==='unbound'){
+   // Gateway omits bindings on reappearance, even when all public IDs match.
+   for(const role of ['source','target']){
+    delete event[role];delete event[role+'_entry_generation'];
+   }
+  }
+  if(mode==='lostOwner')w.entities[owner.key].entry_generation++;
   if(mode==='old')event.source_entry_generation--;
   if(mode==='mismatch')event.level=3;
   if(mode==='unverified')event.raw_result=14;
   await l.event(event);await l.event({...event});v.render();
+  if(['unbound','lostOwner','old'].includes(mode)){
+   if(shows!==before||JSON.stringify(gameplay.log)!==log||remotePresence.casts.size||
+      poses.length||writes.length)throw Error('Unbound observation escaped');
+  }else if(shows!==before+1)throw Error('Expected one observation after duplicate');
   if(mode==='replace')w.entities[mob.key].entry_generation++;
   if(mode==='orphan')w.entities[owner.key].entry_generation++;
   if(mode){
@@ -72,14 +88,19 @@ def verify(page, out, report):
     for width,height in VIEWPORTS:
         page.set_viewport_size(dict(width=width,height=height))
         settle(page)
-        for slot,resource in enumerate((341,327)):
-            page.evaluate('replayPet',dict(slot=slot))
+        for mode in ('unbound','lostOwner'):
+            page.evaluate('replayPet',dict(slot=1,level=42,mode=mode))
+        for slot,resource,level in ((0,341,47),(1,327,47),(1,327,42)):
+            page.evaluate('replayPet',dict(slot=slot,level=level))
             page.wait_for_function('petWrites.length>0',timeout=3500)
-            page.screenshot(path=out/f'{width}-{resource}.png')
+            page.screenshot(path=out/f'{width}-{resource}-{level}.png')
             page.wait_for_function('!remotePresence.casts.size',timeout=6500)
             samples,writes,poses,*state=page.evaluate('checkPets()')
             assert state==[0,False,0,0,600],state
             assert len(samples)==1 and samples[0]['observer'] and samples[0]['resource']==resource,samples
+            assert samples[0]['level']==level
+            if resource==327:
+                assert [e['resource'] for e in samples[0]['effects']]==['ef160','ef161']
             assert len(samples[0]['effects'])==2 and all(e['steps'] for e in samples[0]['effects']),samples
             assert len(set(writes))>10 and writes==sorted(writes),writes
             assert {r for r,_ in poses}=={resource} and len({p for _,p in poses})>=5,poses
@@ -110,6 +131,7 @@ def verify(page, out, report):
     }""")
     page.wait_for_function('!remotePresence.casts.size',timeout=6500)
     report['shared_pack_without_reload']=True
+    report['rejected_before_display']=['unbound','lostOwner','old']
 
 
 if __name__=='__main__':

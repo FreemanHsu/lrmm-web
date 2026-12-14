@@ -87,6 +87,21 @@ const load=async image=>{image.onload();await Promise.resolve()};
  liveWorld.entities[pet.key].entry_generation++;
  draw(current());assert.equal(scene.casts.size,0);
  liveWorld.entities[pet.key].entry_generation--;
+ // A pet can outlast the owner row. Neither side of a 9A can use that pet.
+ const oldLog=game.log.length;
+ const fromPet={...broadcast,source:pet.key,source_kind:1,source_entry_generation:12,
+  target:hero.key,target_kind:3,target_entry_generation:11};
+ liveWorld.entities[pet.key].owner_entry_generation=10;
+ emit('skill_broadcast',{...broadcast,id:3});
+ emit('skill_broadcast',{...fromPet,id:4});
+ assert.equal(game.log.length,oldLog,'unbound pet was named in spectator log');
+ assert.equal(scene.casts.size,0);
+ liveWorld.entities[pet.key].owner_entry_generation=11;
+ emit('skill_broadcast',{...broadcast,id:5});
+ assert.equal(scene.casts.size,1);
+ liveWorld.entities[pet.key].owner_entry_generation=10;
+ draw(current());assert.equal(scene.casts.size,0,'stale pet target label');
+ liveWorld.entities[pet.key].owner_entry_generation=11;
  game.log=[];game.lastCombatEvent=0;
  assert.equal(game.actorName('3:999'),'其他玩家');
  assert.equal(game.actorName('0:999'),'其他玩家的宠物');
