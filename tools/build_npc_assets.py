@@ -40,13 +40,14 @@ VERIFIED = {
         'data/sprite/np068.ina': '838c19b168668fa446060405dfc37811cad9ea93b5e3ade85b3880a1a8b25047',
         'data/sprite/np068.an': '6a71b2b7757858e81a84daf6946f161e3d339a40f0c8c035eed771745d706427',
     }},
-    270: {'sprite': 24, 'menu_type': 51, 'files': {
-        'data/script/N0270.sct': '35ed3f409645282ef524389a6cc50495ca336079886cd08751bf96dfeeb30eee',
+    250: {'sprite': 24, 'menu_type': 51, 'files': {
+        'data/script/N0250.sct': '2efd738dbd45dd75da1883a95fd51f98d00097a8588ed3bd06bec50b9aac071b',
         'data/sprite/np024.ina': '9524aaddfd4f934e122af641e56c015c531a2458bdc8b7552e9bcde90c6df9eb',
         'data/sprite/np024.an': 'b71e7c5ac13c6afbba24f6ffaecf653e064b0d836ea43cbdfe8e0d26c4dd7d07',
     }},
-    250: {'sprite': 24, 'menu_type': 51, 'files': {
-        'data/script/N0250.sct': '2efd738dbd45dd75da1883a95fd51f98d00097a8588ed3bd06bec50b9aac071b',
+    # Keep 250 as the np024 atlas owner for existing shared actors.
+    270: {'sprite': 24, 'menu_type': 51, 'files': {
+        'data/script/N0270.sct': '35ed3f409645282ef524389a6cc50495ca336079886cd08751bf96dfeeb30eee',
         'data/sprite/np024.ina': '9524aaddfd4f934e122af641e56c015c531a2458bdc8b7552e9bcde90c6df9eb',
         'data/sprite/np024.an': 'b71e7c5ac13c6afbba24f6ffaecf653e064b0d836ea43cbdfe8e0d26c4dd7d07',
     }},

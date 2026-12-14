@@ -78,13 +78,17 @@ class QuestHandoffUI {
   if(this.flight||this.state.blocks_actions)return '请等待当前操作结果；已发送的询问不能撤销。';
   if(this.state.storage_fault)return '询问记录无法可靠保存，当前不能提交。';
   if(this.repeated())return '此角色已有询问发送记录，本次不开放重复询问；保存结果尚未核验。';
+  if(this.laterStage())return '日志已有神树后续任务，初次询问已关闭。';
   if(!this.state.available)return '当前没有可询问后续的神树。';
   if(typeof this.v.gate!=='function')return '等待其他操作状态同步。';
   const shared=this.v.gate();return shared===''?'':typeof shared==='string'?shared:'请等待其他操作完成。';
  }
+ laterStage(){
+  return Object.keys(this.bound?.world?.quests||{}).some(id=>Number(id)>=3&&Number(id)<=12);
+ }
  source(c){
   const w=this.bound?.world,n=w?.entities?.[c?.npc_key];
-  return candidate(c)&&this.current(this.bound)&&w.map==='017'&&w.quests_snapshot_complete===true&&w.quests?.['2']===2&&n?.key===c.npc_key&&n.kind===5&&n.id===Number(c.npc_key.slice(2))&&n.resource===251&&Array.isArray(n.cell)&&n.cell.length===2&&n.cell.every(v=>uint(v,255))?n:null;
+  return candidate(c)&&this.current(this.bound)&&w.map==='017'&&w.quests_snapshot_complete===true&&w.quests?.['2']===2&&!this.laterStage()&&n?.key===c.npc_key&&n.kind===5&&n.id===Number(c.npc_key.slice(2))&&n.resource===251&&Array.isArray(n.cell)&&n.cell.length===2&&n.cell.every(v=>uint(v,255))?n:null;
  }
  draftValid(){
   const d=this.draft,c=this.state.candidates.find(c=>c.npc_key===d?.candidate.npc_key),n=this.source(c);
@@ -181,7 +185,8 @@ class QuestHandoffUI {
  }
  describe(op){
   const label=op.status==='reply_observed'?'已收到神树的后续指引；保存结果尚未核验。':op.status==='unexpected_reply'?'神树返回了其他内容，仅展示回复；不提供后续选项，保存结果尚未核验。':op.delivery==='not_sent'?'本次询问未发送。':op.may_have_sent?UNKNOWN:'询问已准备，等待发送结果；当前不能撤销或重复提交。';
-  return [op.prior_session?'此前询问记录：':'',label,...(op.observed?.texts||[])].filter(Boolean).join('\n');
+  return [op.prior_session?'此前询问记录：':'',label,...(op.observed?.texts||[]),
+   op.status==='reply_observed'?'本服尚未核实占卜师的位置，暂不提供前往路线。':''].filter(Boolean).join('\n');
  }
  paint(){
   if(this.draft&&!this.draftValid()){this.draft=null;this.note='角色、神树或连接状态已变化，预览已取消；未提交询问。'}

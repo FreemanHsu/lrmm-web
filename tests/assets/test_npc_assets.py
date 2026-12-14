@@ -101,10 +101,14 @@ class NpcAssetTests(unittest.TestCase):
     def test_catalog_namespace_and_manifest_hashes(self):
         payload = json.loads((self.out/'npc-assets.json').read_text())
         self.assertEqual(set(payload), ORDINARY_KEYS)
-        for resource in (58, 60, 66, 217, 220, 250, 263):
+        for resource in (58, 60, 66, 217, 220, 250, 263, 270):
             entry = payload[f'npc:{resource}']
             self.assertEqual((entry['resource'], entry['atlas']), (resource, f'npc/{resource}.png'))
             self.assertEqual(entry['source_sha256'], VERIFIED[resource]['files'])
+        files = json.loads((ROOT/'assets-manifest.json').read_text())['files']
+        for name in ('npc/270.png', 'npc-assets.js', 'npc-assets.json', 'npc-assets-validation.json'):
+            raw = (self.out/name).read_bytes()
+            self.assertEqual(files[name], dict(bytes=len(raw), sha256=digest(raw)))
         self.assertTrue((self.out/'npc-assets.js').read_text().startswith('window.NPC_ASSETS='))
         for name, expected in VERIFIED[383]['files'].items():
             self.assertEqual(digest((CLIENT/name).read_bytes()), expected)

@@ -510,16 +510,16 @@
       "sha256": "37daa840e789191371ce0467b82d34ef4766a6ba03c80789c6b224ffd391d5cf"
     },
     "npc-assets-validation.json": {
-      "bytes": 38727,
-      "sha256": "0aa2df16edbb783c6ed286a888f084a14b2b7f76e68f77320492cbb45d9c4532"
+      "bytes": 38833,
+      "sha256": "7c32ae8429bbc6f95cb73c8bd89e9809c6e22a51002b908cc8397a8706979bfa"
     },
     "npc-assets.js": {
-      "bytes": 1241523,
-      "sha256": "672623c5ec87bc75e6c8286c9d692efe57a9bf61ffc0a3b5e9dd86d578ca1e25"
+      "bytes": 1246113,
+      "sha256": "08aff7013001069a85c7a99f945da3f2146664b73219d38c42ea722d00649c38"
     },
     "npc-assets.json": {
-      "bytes": 1241504,
-      "sha256": "0ca24197f171b12d08a938436aa7aae7450e55b874440629b9929815fe6b4a6e"
+      "bytes": 1246094,
+      "sha256": "74cf121d9b6ed18c728ddbef4e306c49391b8fd8293cffde80164440108b0e17"
     },
     "npc-marked-assets.js": {
       "bytes": 18037576,
@@ -1418,8 +1418,8 @@
       "sha256": "7ac9e4d3dd04f2b9373cc7514272e46631d391969ccdb4cacb610c6d52627718"
     },
     "quest-journal/catalog.js": {
-      "bytes": 15495,
-      "sha256": "7d54348490e1f4ce970c8694a13bcaed1096667ad6425955b3dde973e2050d20"
+      "bytes": 15729,
+      "sha256": "b9dfb79b7b355b6384fa967414e0b2a35c59cf32febf2fea6c8848513b3a7e10"
     },
     "native-hud/chatoutline.png": {
       "bytes": 3488,
@@ -3184,6 +3184,82 @@
     "gameplay/1029.png": {
       "bytes": 3230916,
       "sha256": "cb11ce7e5e52dcf42b9e16b31189c696a075552d3781fc08edb195af8327c9b0"
+    },
+    "npc/270.png": {
+      "bytes": 27601,
+      "sha256": "a267ac1bd2be85cab68a66339bf719d10b1df0f6c44e87b5b84af69f81a297c1"
+    },
+    "quest-journal/3.png": {
+      "bytes": 37004,
+      "sha256": "47bb64db5ab091ac79deb522b480baa70632567cccf448cb2860801b3da6930a"
+    },
+    "quest-journal/4.png": {
+      "bytes": 34892,
+      "sha256": "06a51cef3cb6e33053dddf24451bc71be8287678db750dff5fe0b1460a2726fe"
+    },
+    "quest-journal/5.png": {
+      "bytes": 35873,
+      "sha256": "802a1b8b1e9accd9dfb9903200f63a21f504e6901ca9f6ae5884e8490cf29bf2"
+    },
+    "quest-journal/6.png": {
+      "bytes": 36150,
+      "sha256": "f3e7a647cfb1e3ac8e405a1aa8c663f43f60c046f0e8e589cf7447e5fa1e54be"
+    },
+    "quest-journal/7.png": {
+      "bytes": 30624,
+      "sha256": "6efbbf7eafa4188b169090691c67007998382d65df08aff5f319b6698db2f596"
+    },
+    "quest-journal/8.png": {
+      "bytes": 29882,
+      "sha256": "87e94678cbdf14690b6d7dcad123b99f6510b08c0abef62a34a9b25956a96ddb"
+    },
+    "quest-journal/9.png": {
+      "bytes": 30392,
+      "sha256": "cad430339423c7ccd2078ae230c97bb99f1bbbc71c7282e594c7daa1320f7455"
+    },
+    "quest-journal/10.png": {
+      "bytes": 35240,
+      "sha256": "dffe7eb934cfc6860921856fd3a7874673609199ea42daa903cc3f3ea73d1984"
+    },
+    "quest-journal/11.png": {
+      "bytes": 40330,
+      "sha256": "d849e69e5d98bba94f49550584a7c600bda24ae3364d8ad44d5741a0bca24b18"
+    },
+    "quest-journal/12.png": {
+      "bytes": 31391,
+      "sha256": "9b7c8b5aed1799c9746b1ab6e1e48420b945d5010c5a170931de66b909ea94c1"
+    },
+    "quest-journal/115.png": {
+      "bytes": 31031,
+      "sha256": "0da74321c0a5a19fdb2d152ff58f03d71d688a9eb6c80376e6f86587d6b8900d"
+    },
+    "quest-journal/116.png": {
+      "bytes": 31043,
+      "sha256": "71d9fc60c2f62ee7be61a60081e14592aee775bc48ee99339113c21be34b9a85"
+    },
+    "quest-journal/120.png": {
+      "bytes": 30566,
+      "sha256": "c29444a3c66a8f295c222f2512216ccbea88dba4f656af6c69a89205e551da0c"
+    },
+    "quest-journal/121.png": {
+      "bytes": 36596,
+      "sha256": "e315408d3fd4c1d09349b56543380cc8cb10a2a59d97ac2cfcaf84e8f11bc11c"
+    },
+    "quest-journal/126.png": {
+      "bytes": 37237,
+      "sha256": "d57e914dfc2e73d43b970e1bacd1cb9fa8032ae221dc612a86e9599c366c3081"
+    },
+    "quest-journal/127.png": {
+      "bytes": 40744,
+      "sha256": "24fccd01c8a08a9a13f0e9ae110f45a2f741d59f6adb7dd8df6b9ff176e4bd97"
+    },
+    "quest-journal/169.png": {
+      "bytes": 37674,
+      "sha256": "369b53f2be54d7e2e4afbb51da28b5653f373dbd4583af3c3ec4153adbc1b7c2"
+    },
+    "quest-journal/170.png": {
+      "bytes": 40362,
+      "sha256": "290a80370da1fe63f92129d922ed0b2ad87512a879d4544170589a8b397ebfc3"
     }
   },
   "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate. T956 adds fixed owner9lv1 dual ef090/091, type0 action3 and WAV97; target action2/species audio and Windows parity remain partial. T958 adds owner10lv1 ef060 plus local cosmetic CRT-mod3 ef061/062/063 and two WAV98 creation requests; original RNG seed sequence and Windows mixer remain unverified."

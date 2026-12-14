@@ -105,7 +105,39 @@
   }
   return lines.join('\n');
  }
+ // D116/118/119/115/125/108/113/120/123. Possession never proves a quest transition.
+ const tree=new Map([
+  ['3',[[358,359,360],'交付会各扣 1 份水果。本服尚未核实占卜师的位置。']],
+  ['4',[[362],'交付会扣 1 把口琴，换取金梳子。']],
+  ['5',[[363],'奥丁会查验雕像。请保留它，后续任务还会用到。']],
+  ['6',[[361,363,365],'交付可能扣除背包里全部三种材料。请先核对数量。']],
+  ['7',[[367],'交付可能扣除全部精灵的手套。请保留换得的卡奥斯宝盒。']],
+  ['8',[[368],'结算时会查验风之靴。另选进入地牢可能扣除全部风之靴。']],
+  ['9',[[369,366,338],'图中只列雨之戒指。交付还可能扣除全部卡奥斯宝盒和绞纱（338），以及全部雨之戒指。']],
+  ['10',[[372],'每次交付扣 1 个翅膀。奖励随机，只有获得希望的权杖才会完成任务。']],
+  ['11',[[376,377],'交付可能扣除全部碎玻璃片和棱镜。']],
+  ['12',[[378],'结算时会查验瓶子。原服脚本未启用图示的点数奖励。']]
+ ]);
+ const materials=new Map([[338,'绞纱'],[358,'苹果'],[359,'梨'],[360,'葡萄'],[361,'金梳子'],
+  [362,'口琴'],[363,'黄金鸟雕像'],[365,'席拉的戒指'],[366,'卡奥斯宝盒'],[367,'精灵的手套'],
+  [368,'风之靴'],[369,'雨之戒指'],[372,'精灵的翅膀'],[376,'碎玻璃片'],[377,'棱镜'],[378,'黄金玻璃瓶子']]);
+ function treeText(id,state,world){
+  if(state===2)return '日志已完成。物品消耗与奖励请核对实际记录。';
+  if(state!==1)return '任务状态待核对。';
+  const [ids,risk]=tree.get(id),pocket=world?.inventory?.pocket;
+  const unknown=risk+'\n背包数量待同步。';
+  if(!pocket||typeof pocket!=='object'||Array.isArray(pocket))return unknown;
+  const totals=new Map();
+  for(const [key,row] of Object.entries(pocket)){
+   if(!Number.isInteger(row?.slot)||row.slot<0||row.slot>=80||String(row.slot)!==key||
+      !Number.isInteger(row.item)||row.item<1||row.item>65535||
+      !Number.isInteger(row.count)||row.count<1||row.count>65535)return unknown;
+   totals.set(row.item,(totals.get(row.item)||0)+row.count);
+  }
+  return risk+'\n背包持有 · '+ids.map(i=>materials.get(i)+' ×'+(totals.get(i)||0)).join('、');
+ }
  function caption(id,state,world){
+  if(tree.has(id))return treeText(id,state,world);
   if(id==='169'){
    if(state===2)return world?.quests?.[170]===1?'已完成。第二阶段已接取。':'已出示药水。交药须继续与凯利克的原对话并另行确认。';
    if(state!==1)return '任务状态待核实。';
@@ -141,10 +173,11 @@
    for(const node of list.children)node.setAttribute('aria-pressed',String(node.dataset.quest===selected));
    const note=document.createElement('figcaption');
    guide=null;
+   if(tree.has(row.id)||profession(row.id)||['169','170'].includes(row.id)){
+    guide=note;note.style.whiteSpace='pre-line';refreshGuide();
+   }
    if(!row.sheet){
-    if(profession(row.id)||['169','170'].includes(row.id)){
-     guide=note;note.style.whiteSpace='pre-line';refreshGuide();
-    }else note.textContent=row.title+' · 暂无对应的原版任务页。';
+    if(!guide)note.textContent=row.title+' · 暂无对应的原版任务页。';
     sheet.replaceChildren(note);return;
    }
    const image=document.createElement('img');
@@ -152,8 +185,7 @@
    image.width=305;image.height=252;image.loading='lazy';
    image.onerror=()=>{if(image.parentNode===sheet)image.replaceWith('原版任务页未载入。')};
    image.src='quest-journal/'+row.id+'.png';
-   note.textContent=caption(row.id,row.state,session);
-   if(row.id==='169')guide=note;
+   if(!guide)note.textContent=caption(row.id,row.state,session);
    sheet.replaceChildren(image,note);
   }
   return (world,busy,operation)=>{

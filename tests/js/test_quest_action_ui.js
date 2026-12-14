@@ -169,6 +169,9 @@ test('task2 wrong stage, map, missing beads and completed menu are unavailable w
   const s=treeState();edit(s);const x=setup(s);assert.equal(x.preview(),false);await x.ui.confirm();assert.equal(x.calls.length,0);
  }
  const s=treeState();s.world.quests['2']=2;s.quest_action={candidate:null,operation:null};s.npc_session={dialog:null};const x=setup(s);assert.match(x.node('status').textContent,/任务2「繁殖之树」已完成.*后续.*写入/);assert.equal(x.calls.length,0);
+ delete s.world.quests['1'];s.world.quests['3']=1;x.ui.paint();
+ assert.match(x.node('status').textContent,/已有神树后续任务/);
+ assert.doesNotMatch(x.node('status').textContent,/任务1「传说的序章」已完成|请使用下方独立预览/);
 });
 function guildState(action='accept'){
  const s=state(action),c=s.quest_action.candidate;

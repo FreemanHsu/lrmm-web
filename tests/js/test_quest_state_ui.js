@@ -50,6 +50,28 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
 
 {
  const {caption}=require('../../web/quest-journal.js');
+ const pocket={0:{slot:0,item:338,count:2},7:{slot:7,item:338,count:3},
+  8:{slot:8,item:369,count:1},9:{slot:9,item:368,count:1}};
+ const w={inventory:{pocket,equipment:{0:{slot:0,item:366,count:2}}}};
+ for(const [offset,text] of ['各扣 1 份水果','扣 1 把口琴','保留它','全部三种材料','全部精灵的手套',
+  '另选进入地牢','绞纱（338）','奖励随机','全部碎玻璃片和棱镜','未启用'].entries()){
+  const id=String(offset+3);
+  assert.ok(caption(id,1,w).includes(text));
+  assert.doesNotMatch(caption(id,2,w),/背包持有|交付/);
+  assert.match(caption(id,0,w),/待核对/);
+  assert.match(caption(id,1,{}),/待同步/);
+ }
+ assert.match(caption('9',1,w),/雨之戒指 ×1、卡奥斯宝盒 ×0、绞纱 ×5/);
+ assert.doesNotMatch(caption('9',1,w),/风之靴/);
+ for(const bad of [null,{slot:1,item:338,count:1},{slot:2,item:338,count:0},
+  {slot:2,item:338,count:'3'},{slot:2,item:338,count:65536},{slot:2,item:false,count:2}]){
+  pocket[2]=bad;
+  assert.match(caption('9',1,w),/绞纱（338）.*\n背包数量待同步/);
+ }
+}
+
+{
+ const {caption}=require('../../web/quest-journal.js');
  const w={player:{type:1,level:9},quests:{120:1},inventory:{pocket:{},equipment:{}}};
  const f={player:{type:2,level:30},quests:{126:1},inventory:{pocket:{0:{item:4437,count:3}}}};
  assert.match(caption('126',1,f),/赫斯[\s\S]*泡泡龙的角 3 \/ 10.*来源待核/);

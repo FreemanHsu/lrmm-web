@@ -40,7 +40,7 @@ def verify(page,out,r):
     check('__treeCalls.length===1 && __treeCalls[0].path==="/api/quests/tree-handoff" && Object.keys(__treeCalls[0].body).length===6 && questActionUI.busy','normal confirm makes one frozen handoff intention')
     page.evaluate("async()=>{const state={...__treeState.quest_handoff,available:false,candidates:[],operations:[__treeReply()],prevents_repeat:true,revision:9};await __t568.event({type:'quest_handoff',state})}")
     check('questHandoffUI.state.operations[0]?.status==="reply_observed" && !questActionUI.busy && !questHandoffUI.invalid','production event transport delivers terminal reply and releases unrelated actions')
-    check('document.querySelector("[data-role=quest-handoff-status]").textContent.includes("保存结果尚未核验") && questHandoffUI.state.operations[0].hidden_count===null','reply cannot claim hidden progress or saved outcome')
+    check('document.querySelector("[data-role=quest-handoff-status]").textContent.includes("保存结果尚未核验") && document.querySelector("[data-role=quest-handoff-status]").textContent.includes("尚未核实占卜师的位置") && questHandoffUI.state.operations[0].hidden_count===null','reply cannot claim hidden progress or saved outcome')
     page.evaluate("async()=>{__treeCalls[0].resolve({...__treeReply(),status:'pending',observed:null,operation_revision:2,journal_revision:2});await Promise.resolve();await Promise.resolve()}")
     check('questHandoffUI.state.operations[0].status==="reply_observed" && __treeCalls.length===1','late HTTP pending does not downgrade or resend')
     panel.screenshot(path=str(out/'reply.png'))

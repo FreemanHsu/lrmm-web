@@ -124,6 +124,9 @@ class HandoffSessionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_strict_stage_alive_stationary_and_complete_barriers(self):
         for edit in (
+            lambda b: b.world['quests'].update({'3': 1}),
+            lambda b: b.world['quests'].update({'9': 2}),
+            lambda b: b.world['quests'].update({'12': 0}),
             lambda b: b.world['quests'].update({'2': True}),
             lambda b: b.world['quests'].update({'2': 2.0}),
             lambda b: b.world.update(map='003'),

@@ -39,6 +39,15 @@ test('UMD constructor is scoped; preview/cancel never POST or generate IDs and n
  assert.match(x.n('details').textContent,/可能更新任务进度.*提交一次.*不能撤销/);assert.doesNotMatch(x.n('details').textContent,/switch|digest|journal|251|choice/);
  x.ui.cancel();await x.ui.confirm();assert.equal(x.calls.length,0);assert.equal(x.ids,0);assert.equal(x.ui.busy,false);assert.equal(x.n('details').hidden,true);assert.deepEqual(x.state,before);
 });
+test('a later tree row invalidates a stale first handoff preview even before candidate refresh',async()=>{
+ for(const id of [3,9,12]){
+  const x=setup();assert.equal(x.ui.preview(),true);
+  x.state.world.quests[id]=1;x.ui.paint();
+  assert.equal(x.ui.draft,null);assert.equal(x.ui.preview(),false);
+  await x.ui.confirm();assert.equal(x.calls.length,0);
+  assert.match(x.n('status').textContent,/已有神树后续任务/);
+ }
+});
 test('confirm posts exactly six frozen fields once; double click/cancel cannot retract flight',async()=>{
  const x=setup();x.ui.preview();const pending=x.ui.confirm();assert.equal(x.calls.length,1);assert.equal(x.ids,1);await x.ui.confirm();x.ui.cancel();assert.equal(x.ui.preview(),false);
  assert.deepEqual(x.calls[0].body,{...candidate(),request_id:ID});assert.equal(x.calls[0].path,'/api/quests/tree-handoff');assert.match(x.n('status').textContent,/不能撤销/);assert.equal(x.ui.busy,true);
@@ -48,6 +57,7 @@ test('SSE exact reply wins over late HTTP pending, failure and conflicting termi
  for(const late of ['pending','error','unexpected_reply']){
   const x=setup();x.ui.preview();const pending=x.ui.confirm();x.result(op(undefined,'reply_observed'));
   assert.equal(x.ui.busy,false);assert.match(x.n('status').textContent,/已收到神树的后续指引；保存结果尚未核验/);assert.ok(x.n('status').textContent.includes(REPLY));
+  assert.match(x.n('status').textContent,/尚未核实占卜师的位置/);
   const text=x.n('status').textContent;
   if(late==='error')x.calls[0].reject(Error('lost'));else x.calls[0].resolve(op(undefined,late));await pending;
   assert.equal(x.n('status').textContent,text);assert.equal(x.ui.preview(),false);assert.equal(x.calls.length,1);
@@ -114,12 +124,14 @@ test('different character has no leaked history and late old promise cannot alte
 test('hard reload shows history without POST, repeat prevention never becomes permanent global busy',()=>{
  for(const status of ['reply_observed','unexpected_reply','unconfirmed']){
   const s=state();s.quest_handoff=summary({available:false,candidates:[],operations:[op(undefined,status,{prior_session:true})],prevents_repeat:true});const x=setup(s);
+  assert.equal(x.n('status').textContent.includes('尚未核实占卜师的位置'),status==='reply_observed');
   assert.equal(x.calls.length,0);assert.equal(x.ui.preview(),false);assert.equal(x.ui.busy,false);assert.equal(x.ids,0);
  }
 });
 test('terminal receipts and may_have_sent never regress on newer SSE',async()=>{
  for(const change of [r=>{r.status='pending';r.observed=null},r=>{r.delivery='not_sent';r.may_have_sent=false;r.write_sequence=null;r.observed=null;r.status='unconfirmed'},r=>{r.observed.texts=['fake']},r=>{r.baseline_digest='b'.repeat(64)}]){
-  const x=setup();x.ui.preview();const p=x.ui.confirm(),r=op(undefined,'reply_observed');x.result(r);const changed=copy(r);changed.operation_revision=4;changed.journal_revision=4;change(changed);x.result(changed,{revision:10});assert.equal(x.ui.invalid,true);assert.equal(x.ui.state.operations[0].status,'reply_observed');assert.ok(x.n('status').textContent.includes(REPLY));x.calls[0].resolve(op());await p;
+  const x=setup();x.ui.preview();const p=x.ui.confirm(),r=op(undefined,'reply_observed');x.result(r);const changed=copy(r);changed.operation_revision=4;changed.journal_revision=4;change(changed);x.result(changed,{revision:10});assert.equal(x.ui.invalid,true);assert.equal(x.ui.state.operations[0].status,'reply_observed');assert.ok(x.n('status').textContent.includes(REPLY));
+  assert.match(x.n('status').textContent,/尚未核实占卜师的位置/);x.calls[0].resolve(op());await p;
  }
 });
 test('malformed receipt/state boundaries fail closed and do not adopt success or hidden claims',()=>{

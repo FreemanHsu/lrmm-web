@@ -322,9 +322,12 @@ class QuestActionUI {
   const w=this.world;
   if(!this.bound()||w.quests_snapshot_complete!==true||!quests(w.quests))return '任务等待完整任务列表同步。';
   const q=Object.hasOwn(w.quests,'2')||w.quests['1']===2?2:1,p=questProfile(q),title=`任务${q}「${p.title}」`,state=w.quests[String(q)];
-  const first=q===2?'任务1「传说的序章」已完成（以当前任务日志为准）。 ':'';
+  const first=q===2&&w.quests['1']===2?'任务1「传说的序章」已完成（以当前任务日志为准）。 ':'';
   if(state===undefined)return first+title+'未领取（以当前任务日志为准）。'+(q===2?'带三颗珠子前往米格瑞塔东海岸，与神树对话。':'');
   if(state===1)return first+title+'进行中。'+(q===1?this.beadText():this.leafText()+' 前往米格瑞塔南部草原，从大头鹰处寻找恢复之叶，再返回神树。');
+  if(state===2&&q===2&&Object.keys(w.quests).some(id=>Number(id)>=3&&Number(id)<=12))
+   return first+title+'已完成。日志已有神树后续任务，请在上方选择对应任务核对。';
+  if(state===2&&q===2&&this.handoff?.repeated?.())return first+title+'已完成。已有后续询问记录，请查看下方记录，勿重复提交。';
   if(state===2)return first+title+'已完成（以当前任务日志为准）。'+(q===2?'后续神树询问可能写入任务进度，请使用下方独立预览并确认；隐藏进度与保存结果仍须核验。':'');
   return first+title+'状态尚无法识别，请与任务NPC对话核对。';
  }

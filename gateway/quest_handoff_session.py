@@ -174,6 +174,10 @@ class QuestHandoffSession(QuestActionSession):
         finally:
             self._handoff_idle_owner = prior_owner
         w = self.world
+        # D114 request 1 may increment switch 10. Never offer the initial
+        # handoff again if the server log already lists a later tree stage.
+        if any(str(i) in w['quests'] for i in range(3, 13)):
+            raise ValueError('日志已有神树后续任务，请核对任务页')
         quest = w['quests'].get('2')
         owner = w['player']
         motion = self.latest.get(0)
