@@ -24,6 +24,50 @@ test('fixed schema/source pins and complete geometry; unknown assets fail closed
  const f=fixture();f.p=new Presentation(null);f.p.reset(f.c);assert(!f.p.observe(f.op,f.c,f.b));assert(f.p.limitations.includes('invalid_asset_pack'));
 });
 
+function selfPet(){
+ const f=fixture(),{b,op}=f;
+ const target={kind:b.caster.slot,id:12,entry_generation:9,generation:b.caster.generation};
+ Object.assign(b,{target:clone(target),targetActor:b.casterActor});
+ Object.assign(op,{kind:'pet_positive_self',target,status:'result_observed',effect_observed:false});
+ return f;
+}
+test('self pet plays once on its own body with the current facing and no hero pose',()=>{
+ for(let direction=0;direction<8;direction++){
+  const {p,b,c,op,tick,sounds}=selfPet();
+  b.targetDirection=direction;
+  assert(p.observe(op,c,b));
+  assert(!p.observe(clone(op),c,b));
+  assert.equal(p.casterPose(b).direction,direction);
+  assert.equal(p.targetPose(b),null);
+  assert(p.drawTargetAfterBody(canvas(),b,{x:0,y:0}));
+  tick(14);assert.equal(sounds.length,2);
+  assert.deepEqual(c.world.skill_effects.effects,[]);
+  assert(!p.retainActors([{...b,targetActor:clone(b.casterActor)}]));
+  assert(!p.instances.length);
+ }
+ for(const mutate of [f=>f.op.kind='pet_positive_other',f=>f.op.kind='pet_positive',
+   f=>f.op.status='confirmed',f=>f.op.effect_observed=true,f=>f.op.raw_result=0,
+   f=>f.op.result_observed=false,f=>f.op.mp_observed=false,f=>f.op.prior_session=true,
+   f=>f.op.target.kind=f.b.target.kind=1,f=>f.op.target.generation=f.b.target.generation=2,
+   f=>f.b.targetActor=clone(f.b.casterActor),f=>f.b.casterDead=true,f=>f.b.targetDead=true,
+   f=>f.op.target.entry_generation--,f=>f.op.target.id++,f=>f.op.target.resource=278]){
+  const f=selfPet();mutate(f);assert(!f.p.observe(f.op,f.c,f.b));assert(!f.sounds.length);
+ }
+ const f=selfPet();f.p.reset(f.c,f.op);assert(!f.p.observe(f.op,f.c,f.b));
+});
+test('self pet observation requires both ends of the same appearance and is silent',()=>{
+ const {p,b,c,sounds}=selfPet(),ctx=clone(c);
+ ctx.world.player.entity_id=30;
+ const ev={skill:18,level:3,raw_result:1,epoch:7,entry_generation:9,source_kind:0,target_kind:0,
+  source_id:12,target_id:12,source_entry_generation:1,target_entry_generation:1};
+ for(const [k,v] of Object.entries(ev))assert.equal(p.spectator({...ev,[k]:v+1},ctx,b),null,k);
+ const visual=p.spectator(ev,ctx,b);
+ assert(visual?.observer&&visual.casterPose(b));assert(!visual.targetPose(b));
+ assert(visual.drawTargetAfterBody(canvas(),b,{x:0,y:0}));
+ b.target.generation++;b.caster.generation++;
+ assert(!visual.retainActors([b]));
+ assert(!p.seen.size&&!p.instances.length&&!sounds.length);
+});
 function otherPet(){
  const f=fixture();
  const target={kind:1,id:12,entry_generation:9,generation:31,resource:269,level:30};

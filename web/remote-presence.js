@@ -138,10 +138,12 @@ class RemotePresence {
      t.hp===0||e.kind>2)return null;
   const hero=ownerOf(w,e),shield=e.resource===278&&e.level===35&&hero.type===0&&hero.status!==1;
   const owner=shield&&t===hero;
+  const self=shield&&t===e;
   const other=shield&&t.kind<3&&t.kind!==e.kind&&ownerOf(w,t)===hero;
-  if(!owner&&!other&&(t.kind!==4||![327,341].includes(e.resource)))return null;
+  if(!owner&&!other&&!self&&(t.kind!==4||![327,341].includes(e.resource)))return null;
   return {caster:{slot:e.kind,generation:e.entry_generation,resource:e.resource,level:e.level},
-   target:other?{kind:t.kind,id:t.id,entry_generation:hero.entry_generation,generation:t.entry_generation,
+   target:self?{kind:t.kind,id:t.id,entry_generation:hero.entry_generation,generation:t.entry_generation}:
+    other?{kind:t.kind,id:t.id,entry_generation:hero.entry_generation,generation:t.entry_generation,
      resource:t.resource,level:t.level}:owner?{kind:3,id:t.id,type:t.type,entry_generation:t.entry_generation}:
     {key:t.key,resource:t.resource,entry_generation:t.entry_generation},casterActor,targetActor,
    targetDirection:targetActor.direction,

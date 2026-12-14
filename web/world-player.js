@@ -213,8 +213,9 @@ function petPositiveBinding(identities){
  if(!p||p.resource!==278||p.level!==35||!['slot','generation','resource','level'].every(k=>p[k]===c[k])||p.storage!==0||p.stats_current!==true)return null;
  if(!t||t.id!==owner.entity_id||t.entry_generation!==healContext.entry_generation||owner.type!==0)return null;
  const hero=t.kind===3,target=hero?owner:liveWorld.pets?.['0:'+t.kind];
- if(hero?t.type!==0:(!target||t.kind===c.slot||target.slot!==t.kind||target.storage!==0||target.stats_current!==true||
-    target.variant!==0||!['generation','resource','level'].every(k=>t[k]===target[k])))return null;
+ if(hero?t.type!==0:(!target||target.slot!==t.kind||target.storage!==0||target.stats_current!==true||
+    target.variant!==0||target.generation!==t.generation||
+    (t.kind===c.slot?target!==p:target.resource!==t.resource||target.level!==t.level)))return null;
  const casterActor=sim.pets.find(a=>a.serverSlot===c.slot+1&&a.generation===c.generation);
  const targetActor=hero?sim.player:sim.pets.find(a=>a.serverSlot===t.kind+1&&a.generation===t.generation);
  if(!casterActor||!targetActor)return null;
@@ -454,7 +455,7 @@ function liveEvent(e){
    healContext.petTargetBindings=[...active.map(({caster,target})=>({caster:{...caster},target:{...target}})),identities];
   }
  }
- if(e.type==='pet_positive_operation'&&['pet_positive','pet_positive_other'].includes(e.operation?.kind)&&live.ready&&healContext?.world===liveWorld&&healContext.epoch===e.epoch&&healContext.generation===live.generation&&window.petPositiveUI?.operation!==oldPetPositive&&window.petPositiveUI?.operation?.request_id===e.operation?.request_id){
+ if(e.type==='pet_positive_operation'&&['pet_positive','pet_positive_self','pet_positive_other'].includes(e.operation?.kind)&&live.ready&&healContext?.world===liveWorld&&healContext.epoch===e.epoch&&healContext.generation===live.generation&&window.petPositiveUI?.operation!==oldPetPositive&&window.petPositiveUI?.operation?.request_id===e.operation?.request_id){
   const op=window.petPositiveUI.operation,identities={caster:{...op.caster},target:op.target.kind===3?{...op.target,type:0}:{...op.target}},binding=petPositiveBinding(identities);
   if(window.petPositivePresentation?.observe(op,healContext,binding)&&binding){
    const active=(healContext.petPositiveBindings||[]).map(petPositiveBinding).filter(b=>b&&b.caster.slot!==binding.caster.slot);

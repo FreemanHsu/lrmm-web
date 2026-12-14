@@ -21,21 +21,21 @@ SETUP = """async()=>{
  const writes=window.petWrites=[],poses=window.poses=[];
  gameplay.sprite=function(resource,a,status,key,kind,pose){
   const ok=sprite.apply(this,arguments);
-  afterBody=ok&&key===ally.key;
+  afterBody=ok&&key===expected;
   if(ok&&kind===0&&pose?.pet_skill18)poses.push(pose.step);
   return ok;
  };
  proto.drawTargetAfterBody=function(ctx,b){
   const ok=draw.apply(this,arguments);
   if(this.observer&&ok){
-   if(b.targetActor!==v.remoteActors.get(expected).player||expected===ally.key&&!afterBody)throw Error('Wrong recipient');
+   if(b.targetActor!==v.remoteActors.get(expected).player||expected!==hero.key&&!afterBody)throw Error('Wrong recipient');
    afterBody=false;
    writes.push(this.instances[0].tick);
   }
   return ok;
  };
  window.replayShield=async ([mode,other])=>{
-  expected=other?ally.key:hero.key;
+  expected=other==='self'?pet.key:other?ally.key:hero.key;
   writes.length=poses.length=petSamples.length=0;
   const target=w.entities[expected],caster=w.entities[pet.key],generation=target.entry_generation;
   const owner=w.entities[hero.key],ownerGeneration=owner.entry_generation;
@@ -80,7 +80,7 @@ def verify(page,out,report):
     page.wait_for_function('()=>petPositivePresentation?.pack&&gameplay.images[278]?.naturalWidth',timeout=4000)
     report.update(synthetic=True, player_time_seconds=0)
     for width,height in VIEWPORTS:
-      for other in (False,True):
+      for other in (False,True,'self'):
         page.set_viewport_size(dict(width=width,height=height))
         settle(page)
         modes=['old','unbound','different','level','unknown','orphan','movement']
@@ -90,7 +90,7 @@ def verify(page,out,report):
             page.evaluate('replayShield',[mode,other])
         page.evaluate('replayShield',[None,other])
         page.wait_for_function('petWrites.length>0',timeout=3500)
-        suffix='ally' if other else 'shield'
+        suffix='self' if other=='self' else 'ally' if other else 'shield'
         page.screenshot(path=out/f'{width}-{suffix}.png')
         page.wait_for_function('!remotePresence.casts.size',timeout=6500)
         samples, draws, poses = page.evaluate('[petSamples,petWrites,poses]')

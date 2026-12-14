@@ -44,14 +44,41 @@ def verify(page, out, report):
       window.__selfOp={kind:'pet_positive_self',request_id:b.request_id,epoch:b.epoch,skill:18,level:3,caster:b.caster,target:b.target,expected:{mp:60,cost:16,effect:5},status:'pending',mp_observed:false,result_observed:true,effect_observed:false,raw_result:1,started_ms:t,write_started_ms:t,cooldown_until:t+5000};
       __positiveEvent({type:'pet_positive_operation',operation:structuredClone(__selfOp)});
     }""")
-    check("petPositiveUI.operation.status==='pending' && petPositiveUI.busy", 'success response alone remains pending')
+    check("petPositiveUI.operation.status==='pending' && petPositiveUI.busy && !petPositivePresentation.instances.length", 'success response alone remains pending without playback')
     page.evaluate("""()=>{
       __selfOp.mp_observed=true;__selfOp.status='result_observed';
       __positiveEvent({type:'pet_positive_operation',operation:structuredClone(__selfOp)});
     }""")
     check("petPositiveUI.operation.status==='result_observed' && !petPositiveUI.busy && petPositiveUI.operation.effect_observed===false", 'MP plus result completes only result_observed')
     check("worldPreview.liveWorld.pets['0:0'].stats[11]===60 && !worldPreview.liveWorld.skill_effects.effects.length", 'receipt does not mutate world MP or owner effects')
-    check("petPositivePresentation.instances.length===0 && /效果状态未知/.test(document.getElementById('pet-positive-status').textContent)", 'self result leaves owner presentation empty and effect unknown')
+    check("petPositivePresentation.instances.length===1 && /效果状态未知/.test(document.getElementById('pet-positive-status').textContent)", 'self result plays a single cast and leaves effect unknown')
+    page.wait_for_function('()=>gameplay.images[278]?.naturalWidth')
+    page.evaluate("""async()=>{
+      const v=worldPreview,p=petPositivePresentation,caster=v.sim.pets.find(a=>a.serverSlot===1);
+      const [i]=p.instances;
+      await __positiveEvent({type:'pet_positive_operation',operation:structuredClone(__selfOp)});
+      if(!caster||i.actors.casterActor!==caster||i.actors.targetActor!==caster||
+         i.direction!==caster.direction||p.instances.length!==1||i!==p.instances[0])
+        throw Error('Self cast changed actor or replayed');
+      const pet=gameplay.pet,draw=p.drawTargetAfterBody;
+      window.__selfDraws=[];
+      gameplay.pet=function(a,index,pose){
+        const ok=pet.apply(this,arguments);
+        if(ok&&pose?.pet_skill18)__selfDraws.push(a===caster?'self':'wrong');
+        return ok;
+      };
+      p.drawTargetAfterBody=function(ctx,b){
+        const ok=draw.apply(this,arguments);
+        if(ok)__selfDraws.push(b.targetActor===caster&&!p.targetPose(b)?'effect':'wrong');
+        return ok;
+      };
+    }""")
+    for width,height in VIEWPORTS:
+        page.set_viewport_size(dict(width=width,height=height))
+        check("""()=>{__selfDraws.length=0;worldPreview.render();
+          return __selfDraws.join(',')==='self,effect'&&__calls.length===1&&!scrollY}""",
+              f'{width} one caster and attached effect, no hero pose or repeat')
+        page.screenshot(path=out/f'{width}-self.png')
     page.evaluate("async()=>{__calls[0].resolve({status:'pending'});await Promise.resolve();await Promise.resolve()}")
     check("petPositiveUI.operation.status==='result_observed' && __calls.length===1", 'late HTTP cannot undo result or resend')
     page.locator('#pet-positive-panel').screenshot(path=str(out / 'self-result-desktop.png'))
