@@ -278,6 +278,10 @@ async (withAvatar=false) => {
    chat.channels.party_revision=party.capabilities.leave?party.revision:null;
    await publishChat();
   },
+  tradeAppearance(changed){
+   // Replace only the synthetic world projection before the next trade event.
+   w.entities[peer.key]={...w.entities[peer.key],entry_generation:target.entry_generation+Number(changed)};
+  },
   async trade(status,amount){
    player_trade=exchange(status,amount);
    await emit('player_trade',{player_trade});

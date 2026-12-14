@@ -226,8 +226,11 @@
    }
    if(e.type==='entity'||e.type==='entity_removed'){
     // The world reducer has already replaced or removed the remote entity.
-    // Only a transfer button captures its object identity.
+    // Leadership binds the visible object. Trade binds name, key and appearance.
     const key=e.type==='entity'?e.entity?.key:e.key;
+    if(this.trade?.locked&&this.trade.peer?.key===key&&!this.tradePeerCurrent()){
+     this.paintTrade();this.alert();
+    }
     if(this.transferPeers.has(key)){
      const {name,target}=this.transferPeers.get(key),current=this.binding.world.entities[key];
      if((current?.name===name?current:null)!==target)this.paintParty();
@@ -242,10 +245,15 @@
    if(kind==='party')this.paintParty();else this.paintTrade();
    this.alert();
   }
+  tradePeerCurrent(){
+   const p=this.trade?.peer,e=this.binding?.world.entities?.[p?.key];
+   return !!(p&&e?.kind===3&&e.key===p.key&&e.name===p.name&&
+    integer(p.entry_generation,1,Number.MAX_SAFE_INTEGER)&&e.entry_generation===p.entry_generation);
+  }
   allowed(kind,action){
    if(!this.current()||this.flight||this.uncertain)return false;
    if(kind!=='trade'&&kind!=='party')return false;
-   if(kind==='trade')return this.trade?.allowed.includes(action);
+   if(kind==='trade')return this.trade?.allowed.includes(action)&&(action==='invite'||this.tradePeerCurrent());
    if(pendingParty(this.party?.operation)||action==='invite'&&this.partyFull())return false;
    if((action==='accept'||action==='decline')&&this.partyClock.remaining()===0)return false;
    return !this.trade?.locked&&this.party?.capabilities[action]===true;
@@ -310,13 +318,19 @@
   button(parent,kind,action,label,run){
    const button=this.add(parent,'button',label);button.type='button';button.dataset[kind+'Action']=action;
    button.disabled=!this.allowed(kind,action==='commit'?'confirm':action);
-   button.onclick=()=>{if(parent.contains(button)&&!button.disabled)run()};
+   button.onclick=()=>{
+    if(!parent.contains(button)||button.disabled)return;
+    if(kind==='trade'&&!this.tradePeerCurrent()){
+     this.paintTrade();this.alert();return;
+    }
+    run();
+   };
   }
   alertTarget(){
    if(this.admission?.status==='decline'&&this.canDeclineGuild(this.admission)&&this.guildClock.remaining()!==0)return ['guild','收到入会邀请'];
    if(this.charter?.status==='invited')return ['guild','收到建会邀请'];
    if(this.party?.invitation&&this.partyClock.remaining()!==0)return ['party','收到组队邀请'];
-   if(this.trade?.status==='incoming')return ['trade','收到交易邀请'];
+   if(this.trade?.status==='incoming'&&this.tradePeerCurrent())return ['trade','收到交易邀请'];
    if(this.trade?.locked&&(this.tab!=='trade'||this.el('chat-panel').hidden))return ['trade','查看交易'];
    if(root.chatUI?.contacts?.hasInvitation())return ['chat','收到好友申请'];
    return [null,''];
@@ -998,7 +1012,14 @@
    if(v.reason)this.add(node,'p',v.reason);
    if(v.matches_preimage!==undefined)this.add(node,'p',v.matches_preimage?'本端与原前像一致，仍须双方重登核对。':'本端资产已变化，仍须双方重登核对。');
    if(!v.peer)return;
-   const action=(id,label,fn)=>{if(v.allowed.includes(id))this.button(node,'trade',id,label,fn||(()=>this.send('trade',id,v)))};
+   // Keep the last offers for reconciliation. Losing sight of a peer
+   // does not cancel a request or release an asset lock.
+   const changed=v.locked&&!this.tradePeerCurrent();
+   if(changed){
+    this.review=null;
+    this.add(node,'p','交易对象已变化或离场。请核对交易状态和双方存档，勿重发。');
+   }
+   const action=(id,label,fn)=>{if(!changed&&v.allowed.includes(id))this.button(node,'trade',id,label,fn||(()=>this.send('trade',id,v)))};
    action('accept','接受交易');action('reject','拒绝交易');
    if(v.status==='incoming'||!v.locked&&v.status!=='confirmed')return;
    const offers=this.add(node,'div','');offers.className='social-offers';
@@ -1007,6 +1028,7 @@
     for(const row of offer.items)this.add(col,'p',this.itemName(row)+' × '+row.count);
    }
    const world=this.binding.world;
+   if(changed)return;
    const numeric=(parent,label,id,min,max)=>{
     const field=this.add(this.add(parent,'label',label),'input','');
     Object.assign(field,{type:'number',min:String(min),max:String(max),value:String(min),id});

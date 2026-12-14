@@ -686,6 +686,48 @@ function grouped(){
   ui.clear();calls[0].resolve({party:{revision:4}});await sent;
   assert.equal(ui.party,null);assert.equal(c.world.party,undefined);
  }
+ for(const lost of ['gone','same-name','name','kind','key']){
+  for(const action of ['accept','reject','cancel','ready','confirm','commit']){
+   const {ui,event,c,target,find,calls,el}=fixture();
+   const settings=['accept','reject'].includes(action)?{status:'incoming',allowed:['accept','reject']}:
+    action==='ready'?{status:'open',allowed:['ready'],mine:{gold:1,items:[]}}:{};
+   event(2,settings);
+   if(action==='commit')find('confirm').onclick();
+   const old=find(action);
+   assert.ok(old&&!old.disabled,action);
+   const replacement={...target};
+   if(lost==='same-name')replacement.entry_generation++;
+   if(lost==='name')replacement.name='New';
+   if(lost==='kind')replacement.kind=1;
+   if(lost==='key')replacement.key='3:10';
+   if(lost==='gone')delete c.world.entities[target.key];
+   else c.world.entities[target.key]=replacement;
+   old.onclick();
+   assert.equal(calls.length,0,action+' on '+lost);
+   assert(!ui.review);assert(!find(action));
+   assert.equal(ui.trade.locked,true);
+   assert.match(el('social-trade').children.map(n=>n.textContent).join(''),/交易对象已变化/);
+   assert.notEqual(ui.alertTarget()[1],'收到交易邀请');
+  }
+ }
+ {
+  const {ui,c,event,target,find,calls}=fixture();
+  event(2);find('confirm').onclick();
+  const old=find('commit');
+  ui.event({type:'entity_removed',epoch:3,key:'3:10'});
+  assert.equal(find('commit'),old);
+  c.world.entities[target.key]={...target,entry_generation:5};
+  ui.event({type:'entity',epoch:3,entity:c.world.entities[target.key]});
+  assert(!find('commit'));assert(!ui.review);
+  old.onclick();assert.equal(calls.length,0);
+  event(3,{peer:c.world.entities[target.key]});
+  assert(find('confirm'));assert(!find('commit'));
+  delete c.world.entities[target.key];
+  ui.event({type:'entity_removed',epoch:3,key:target.key});
+  assert(!find('confirm'));assert(!find('cancel'));
+  event(4,{status:'confirmed',allowed:['invite'],locked:false});
+  assert.equal(ui.trade.status,'confirmed');
+ }
  {
   const {ui,event,find,calls}=fixture();
   event(3);find('confirm').onclick();const commit=find('commit');
