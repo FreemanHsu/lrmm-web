@@ -3,6 +3,8 @@
 (function(root){
  'use strict';
  const key={party:'party',trade:'player_trade'};
+ const inviteStep={invite:0,decline:0,invite_sending:1,invite_uncertain:2,sent:3,declined:3,
+  refused:4,unavailable:4,expired:4};
  const statuses={idle:'右击附近玩家，选择「交换」。请先靠近到一格以内并停步。',
   incoming:'想和你交易',requesting:'正在请求交易',outgoing:'等待对方接受',accepting:'等待开启交易',
   open:'核对报价',offering:'等待服务器同步报价',ready:'已准备，等待对方',both_ready:'双方已准备，请再次核对',
@@ -295,7 +297,12 @@
    if(a&&b&&a.epoch===b.epoch&&a.entry_generation===b.entry&&a.owner===b.world.player?.name&&
       integer(a.revision,1,Number.MAX_SAFE_INTEGER)){
     if(a.revision<(this.admission?.revision??0))return;
-    if(JSON.stringify(a)!==JSON.stringify(this.admission))this.admission=a;
+    // The roster revision need not change during one immediate invitation.
+    // A late query must not restore a button or overwrite a refusal notice.
+    const prior=this.admission;
+    const same=state.guild_invite===a&&prior&&['epoch','entry_generation','revision','owner','leader','target','name']
+     .every(k=>a[k]===prior[k]);
+    if((!same||inviteStep[a.status]>=inviteStep[prior.status])&&JSON.stringify(a)!==JSON.stringify(prior))this.admission=a;
    }else this.admission=null;
    if(b&&m.epoch===b.epoch&&m.entry_generation===b.entry&&
       m.owner===b.world.player?.name&&m.name===b.world.player?.guild?.name&&
@@ -548,20 +555,21 @@
    if(!this.current()||view!==this.admission||this.tab!=='guild'||this.admissionFlight||
       this.guildSend||this.dutyFlight||this.memberFlight)return;
    const ticket=this.admissionFlight={};
+   const invite=['invite','decline'].includes(view.status);
+   const pending=invite?'invite_uncertain':view.target?'checking':'unconfirmed';
    this.admissionDraft=null;this.note('');this.paintGuild();
    try{
     const departure=['leave','remove'].includes(view.status);
-    const invite=['invite','decline'].includes(view.status);
     const url=invite?'/api/guild/invite':departure?'/api/guild/departure':'/api/guild/admission';
     const reply=await this.post(url,{view,token});
     if(this.admissionFlight!==ticket||!this.current()||this.admission!==view)return;
-    if(token!==null)this.admission={...view,status:view.target?'checking':'unconfirmed'};
+    if(token!==null)this.admission={...view,status:pending};
     else if(view.status!=='list'&&this.tab==='guild'&&/^[0-9a-f]{32}$/.test(reply?.token)){
      this.admissionDraft={view,token:reply.token};
     }
    }catch(e){
     if(this.admissionFlight!==ticket||this.admission!==view)return;
-    if(token!==null)this.admission={...view,status:view.target?'checking':'unconfirmed'};
+    if(token!==null)this.admission={...view,status:pending};
     this.note('请在马吉利塔会合并核对会籍。已确认的操作请勿重发。');
    }finally{
     if(this.admissionFlight===ticket){this.admissionFlight=null;this.paintGuild()}
@@ -576,6 +584,7 @@
     n.onclick=()=>{if(node.contains(n)&&a===this.admission)run()};
    };
    const status={sent:'已提交邀请，尚未确认对方收到。',refused:'收到拒绝通知，未授予会员权限。',
+    invite_sending:'正在发送，请等待结果。',invite_uncertain:'入会邀请或答复的发送结果不明，请双方核对，勿重发。',
     declined:'已提交拒绝答复，请核对会籍。',expired:'本地邀请已失效，未发送答复。',
     unavailable:'本次邀请未获确认，请核对双方状态。',checking:'会籍变更待核，请重新登录核对本人会籍和剩余名单，勿重发。',loading:'正在查申请名单…',empty:'本页暂无申请。如有新申请，请刷新会员名单再查看。',unknown:'名单未核实，请重新登录。',
     submitted:'申请已提交。入会须经会长审批，请在审批后重新登录核对会籍。',

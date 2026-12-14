@@ -47,6 +47,27 @@ function grouped(){
 }
 (async()=>{
  {
+  const {ui,c,el,calls}=fixture();
+  Object.assign(c.world.player,{name:'West',guild:{id:1,name:'Pines',rank:4}});
+  c.world.map='057';
+  ui.clear();ui.sync({...c,entry_generation:8},c.generation);ui.show('guild');
+  const scope={epoch:3,entry_generation:8,owner:'West',name:'Pines',leader:'Other',target:'West',
+   key:'3:9',generation:4,map:'057',revision:2};
+  const emit=status=>ui.event({type:'guild_state',epoch:3,entry_generation:8,guild_invite:{...scope,status}});
+  const panel=el('social-guild'),info=()=>panel.children.map(n=>n.textContent).join('|');
+  emit('decline');
+  const preview=panel.find('核对拒绝入会邀请');
+  assert(preview);
+  emit('invite_sending');
+  assert.match(info(),/正在发送/);
+  emit('invite_uncertain');emit('invite_sending');emit('decline');
+  assert.match(info(),/发送结果不明/);assert.doesNotMatch(info(),/已提交/);
+  assert(!panel.find('核对拒绝入会邀请'));preview.onclick();
+  assert.equal(calls.length,0);
+  emit('declined');emit('invite_uncertain');
+  assert.match(info(),/已提交拒绝答复/);
+ }
+ {
   const {ui,el,target,calls,party}=fixture();
   const publish=(revision,capacity,members,invite)=>ui.event({type:'party_state',epoch:3,
    party:{...party,revision,capacity,members,capabilities:{invite,leave:true}}});

@@ -178,6 +178,11 @@ def exercise(page, out, report, size):
     shot('guild-decline')
     page.evaluate("socialFixture.invitation('expired')")
     assert '邀请已失效' in guild.inner_text() and not guild.locator('input,button').count(), guild.inner_text()
+    for state, label in [('invite_sending', '正在发送'), ('invite_uncertain', '发送结果不明')]:
+        page.evaluate('socialFixture.invitation', state)
+        assert label in guild.inner_text() and '已提交' not in guild.inner_text()
+        assert not guild.locator('input,button').count()
+    shot('guild-invite-uncertain')
     page.evaluate("socialFixture.departed()")
     assert '已离会' in guild.inner_text() and not guild.locator('input,button').count(), guild.inner_text()
     shot('guild-departed')

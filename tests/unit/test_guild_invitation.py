@@ -95,3 +95,82 @@ class Invite(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.h.sent)
         self.g.observe(self.h,b'\xc8\x1b')
         self.assertIsNone(self.view())
+
+    async def test_guard_does_not_prove_delivery_or_allow_retry_after_disconnect(self):
+        await self.setup(True)
+        preview = await self.act()
+        obj = dict(view=self.view(),**preview)
+        states = []
+        self.h.emit = lambda _,**kw:states.append(kw['guild_invite']['status'])
+
+        async def broken(body,guard):
+            self.assertTrue(guard())
+            self.assertEqual(self.view()['status'],'invite_sending')
+            self.h.sent.append(body)
+            raise OSError()
+
+        self.h.client.send_guarded = broken
+        with self.assertRaises(ValueError):
+            await self.act(**preview)
+        self.assertEqual(states,['invite_sending','invite_uncertain'])
+        self.assertEqual(self.view()['status'],'invite_uncertain')
+        with self.assertRaises(ValueError):
+            await self.inv.action(self.h,self.g,obj)
+        self.assertEqual(self.h.sent,[INVITE])
+        self.g.observe(self.h,b'\xc8\x15\0')
+        self.assertEqual(self.view()['status'],'refused')
+        self.assertNotIn('token',self.view())
+
+    async def test_decline_during_drain_cancelled_and_restored(self):
+        await self.setup(False)
+        self.g.observe(self.h,INCOMING)
+        preview = await self.act()
+
+        async def cancelled(body,guard):
+            self.assertTrue(guard())
+            self.assertEqual(self.view()['status'],'invite_sending')
+            raise asyncio.CancelledError()
+
+        self.h.client.send_guarded = cancelled
+        with self.assertRaises(asyncio.CancelledError):
+            await self.act(**preview)
+        self.assertEqual(self.view()['status'],'invite_uncertain')
+        fresh = GuildMembers(self.b.base.path.with_name('outside')/'duty.json').invitation
+        fresh.configure(self.g,'North')
+        self.assertEqual(fresh.view(self.h,self.g)['status'],'invite_uncertain')
+        with self.assertRaises(ValueError):
+            await fresh.action(self.h,self.g,dict(view=fresh.view(self.h,self.g),token=None))
+        self.assertFalse(self.h.sent)
+        self.h.entry_generation += 1
+        self.assertIsNone(fresh.view(self.h,self.g))
+
+    async def test_reply_observed_during_drain_wins_over_transport_error(self):
+        await self.setup(True)
+        async def replied(body,guard):
+            self.assertTrue(guard())
+            self.g.observe(self.h,b'\xc8\x15\0')
+            self.assertEqual(self.view()['status'],'refused')
+            raise TimeoutError()
+        self.h.client.send_guarded = replied
+        with self.assertRaises(ValueError):
+            await self.act(**await self.act())
+        self.assertEqual(self.view()['status'],'refused')
+
+    async def test_early_wakeup_cannot_extend_or_cancel_local_lease(self):
+        await self.setup(False)
+        tasks = []
+        self.h.task = tasks.append
+        with patch('guild_invitation.monotonic',return_value=10) as clock:
+            self.g.observe(self.h,INCOMING)
+            await self.act()
+            delays = []
+            async def wake(delay):
+                delays.append(delay)
+                self.assertLessEqual(len(delays),2)
+                clock.return_value = 39.75 if len(delays)==1 else 40
+            with patch('guild_invitation.asyncio.sleep',side_effect=wake):
+                await tasks.pop()
+            self.assertEqual(delays,[30,0.25])
+            self.assertEqual(self.view()['status'],'expired')
+            self.assertIsNone(self.inv.offer)
+            self.assertFalse(self.h.sent)

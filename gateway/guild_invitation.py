@@ -44,6 +44,9 @@ class Invitation:
 
     def clear(self):
         self.incoming = self.offer = None
+        # A durable preimage blocks replay even if this process never got
+        # past the writer guard. It cannot certify a completed drain.
+        self.sending = self.drained = None
 
     def configure(self,group,target):
         plan = group.departure.plan
@@ -80,8 +83,13 @@ class Invitation:
                     name=name,leader=leader,target=target,owner=p.name,map=host.world['map'])
         prior = next((r for r in self.records if r['target']==target),None)
         if prior:
+            owner = prior['leader'] if prior['action']=='invite' else prior['target']
+            if (prior['guild'],prior['name'],prior['leader'],owner)!=(guild,name,leader,p.name):
+                return None
             if (prior['epoch'],prior['entry'],prior['slot'])!=(host.epoch,host.entry_generation,p.owner[1]):
                 return None
+            if prior['reply'] is None and self.drained!=prior['token']:
+                return dict(base,status='invite_sending' if self.sending==prior['token'] else 'invite_uncertain')
             if prior['action']=='decline':
                 return dict(base,status='declined')
             return dict(base,status='sent' if prior['reply'] is None else
@@ -113,10 +121,13 @@ class Invitation:
                 return
             ticket = self.incoming = (binding,monotonic()+30)
             async def expire():
-                await asyncio.sleep(30)
-                if self.incoming is ticket:
-                    self.offer = None
-                    group.publish(host)
+                while self.incoming is ticket:
+                    remaining = ticket[1]-monotonic()
+                    if remaining<=0:
+                        self.offer = None
+                        group.publish(host)
+                        return
+                    await asyncio.sleep(remaining)
             host.task(expire())
             group.publish(host)
         elif p.name==leader and len(body)==3 and body[:2]==b'\xc8\x15' and self.records:
@@ -157,6 +168,7 @@ class Invitation:
                         slot=host.party_context.owner[1],guild=self.config[0],name=v['name'],
                         leader=v['leader'],target=v['target'],action=v['status'],token=token,reply=None)])
                     self.clear()
+                    self.sending = token
                     group.publish(host)
                     return True
                 except (OSError,ValueError,TypeError,KeyError,AttributeError):
@@ -165,4 +177,11 @@ class Invitation:
                 await asyncio.wait_for(host.client.send_guarded(request,guard),3)
             except (OSError,ProtocolError,TimeoutError) as exc:
                 raise ValueError('邀请结果未核实，勿重复发送。') from exc
+            else:
+                if self.sending==token:
+                    self.drained = token
+            finally:
+                if self.sending==token:
+                    self.sending = None
+                    group.publish(host)
             return dict(status='sent_unconfirmed')
