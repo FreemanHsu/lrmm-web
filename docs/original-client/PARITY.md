@@ -4,6 +4,8 @@
 
 ## 第九、十阶段增量
 
+[九 Q](../evidence/client-phase-9/stage-acceptance.md) F07、F09 验证 D009 的 150 仅转页，151 交材料并发新戒指、30 级五尾狐和经验。保留 NPC 原文，Q 另给出网页提示。网页实玩与重登已验，未新增原版窗口录像。
+
 [九 P 对照](../evidence/client-phase-9/profession.md)补 F07、09、14。网页实玩在 26 级时收到的原服文字仍为 1 级，原文与只读警示分开。交宠、再次询问与领取的关系只核脚本，没有新增原版实机录像。
 
 沿用 352 条目录与 [A–I 矩阵](../FEATURES.md)，以新增证据说明边界。F01–05、F09、F12–13 分别查[地图与逐向门](../evidence/client-phase-9/coverage.md)、[目标去重](../evidence/client-phase-9/targets.md)、[职业链](../evidence/client-phase-9/profession.md)和[旧任务核对](../evidence/client-phase-9/quest-review.md)。F06–08、F10–11 沿用八，追加拾取换装、宠物升级与复活。F14–16 查[公会入口及条件](../evidence/client-phase-10/guild-research.md)和[离线多人回放](../evidence/client-phase-10/crowd.md)。I68–89 实服仅接入本人公会概要。离线另验完整名单、频道、撤权和重新入图。F09 迪特首个实际接取日志为 115，送红蝙蝠龙。回访时保留原文「1级」，网页另注口袋等级下限 26，交宠仍关闭。143 多只达Q拉时禁用交付导航。芬莉 126、127 已通过普通页面交付并重登，材料均为有限前置。I89–112 与 K31–37 的[十一类边界](../evidence/client-phase-10/events.md)未证明活动开放。目录对应数不表示复现率。

@@ -1,6 +1,6 @@
 # 第九阶段 · 简的英雄任务 120 → 121
 
-[只读模型](../../../gateway/profession_chain.py)按已有日志给出四个候选动作，并可比较调用方提供的前后快照。实服第一阶段已完成，见[九 C](stage-acceptance.md)。 模型不发送请求，不改变角色、任务或背包，不登记 NPC 权限。即使本地条件齐备，`write_enabled` 也始终为假。下表列的是已经核对的脚本分支。单独的[网关适配](../../../gateway/profession_live.py)负责写入授权。
+[只读模型](../../../gateway/profession_chain.py)按已有日志给出四个候选动作，并可比较调用方提供的前后快照。实服两阶段均已完成，见[九 C、九 Q](stage-acceptance.md)。 模型不发送请求，不改变角色、任务或背包，不登记 NPC 权限。即使本地条件齐备，`write_enabled` 也始终为假。下表列的是已经核对的脚本分支。单独的[网关适配](../../../gateway/profession_live.py)负责写入授权。
 
 ## 脚本位置与角色对照
 

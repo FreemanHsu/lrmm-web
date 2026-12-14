@@ -82,12 +82,13 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
  assert.match(second,/4427）1 \/ 1.*人龙的角（4432）7 \/ 10/);
  assert.match(second,/罗林克斯平原（050）.*整理成一堆.*宠物口袋/);
  assert.match(second,/阿弗莱德（88，131）.*交出戒指和 10 个角.*4428.*五尾狐.*20000 经验/);
+ assert.match(second,/30 级五尾狐[\s\S]*「我不想要这个宠物蛋」只继续对话。下一页选择「谢谢。」并确认提交/);
  assert.match(caption('121',1,{...w,inventory:null}),/待同步/);
  assert.doesNotMatch(caption('121',1,{...w,player:{type:3}}),/交出|预计获得/);
  assert.doesNotMatch(caption('121',255,w),/已接取|已完成|交出/);
  w.quests[121]=2;
  assert.match(caption('121',2,w),/已完成[\s\S]*核对新戒指.*后续任务以服务器日志为准/);
- assert.doesNotMatch(caption('121',2,w),/交出|已获得|已到账/);
+ assert.doesNotMatch(caption('121',2,w),/交出|已获得|已到账|谢谢|宠物蛋/);
 }
 
 {

@@ -239,6 +239,29 @@ class LiveTests(unittest.IsolatedAsyncioTestCase):
         ProfessionLive(self.path).check_idle()
         self.assertEqual(len(self.sent),1)
 
+    async def test_jane_second_read_then_ring_reuses_debited_slot(self):
+        c = await self.make(3)
+        before = deepcopy(self.host.world['inventory'])
+        for target in (150, 151):
+            self.assertEqual(c['action'], 'read')
+            await self.submit(c)
+            self.feed(reply(target))
+            self.assertFalse(self.path.exists())
+            self.assertEqual(self.host.world['inventory'], before)
+            c = self.session.view(self.host)['profession_candidate']
+            self.assertEqual(c['choice'], target)
+        self.assertEqual(c['action'], 'submit')
+        await self.submit(c)
+        for packet in (b'\x85\x01\x00', b'\x85\x07\x00', stack(1,4428),
+                       xp(NEXT[29]+20000), fox(slot=6), log(121,2)):
+            self.feed(packet)
+            with self.assertRaises(ValueError):
+                ProfessionLive(self.path).check_idle()
+        self.feed(reply('end121'))
+        self.assertEqual(self.session.receipt['status'], 'effects_observed')
+        ProfessionLive(self.path).check_idle()
+        self.assertEqual(len(self.sent), 3)
+
     async def test_disconnect_no_replay(self):
         await self.submit(await self.make(1))
         self.session.phase(self.host,'offline')
