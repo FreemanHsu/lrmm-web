@@ -1,5 +1,6 @@
 """S8-E cross-checks against the published atlas, spawns and visible quest controls."""
 import csv
+import json
 import re
 from pathlib import Path
 
@@ -14,6 +15,10 @@ QUESTS = {
     209:'245 116,112', 301:'085 147,29', 302:'087 104,83', 303:'035 218,127',
     304:'075 27,116', 305:'114 31,200', 306:'094 59,53', 307:'245 116,112',
 }
+PACK = json.loads((Path(__file__).resolve().parents[2]/'content/v010.json').read_bytes())
+for q in PACK['catalog']['quests']:
+    if q['id']>=400:
+        QUESTS[q['id']]=q['map']+' '+','.join(map(str,q['cell']))
 GROUP = ('023', 35, 171, 197)
 HUNTS = [('025',162,222,101), ('014',154,219,203), ('002',133,226,214),
          ('002',220,84,29), ('025',152,215,129)]
@@ -53,7 +58,9 @@ def check():
             walk(zone, *map(int,row['anchor'].split(',')))
             if row['boss'] == 'true':
                 bosses.add(zone+' '+row['anchor'])
-    assert bosses == {v for k,v in QUESTS.items() if k>300}
+    assert bosses == {v for k,v in QUESTS.items() if 300<k<400}
+    for r in PACK["catalog"]["encounters"][102:]:
+        register(r["Zone"],r["Layer"],*r["Cell"],r["Kind"])
     for point in QUESTS.values():
         zone, cell = point.split()
         walk(zone, *map(int,cell.split(',')))
@@ -61,7 +68,7 @@ def check():
         walk(zone,x,y)
         assert any(k == zone and max(abs(i-x),abs(j-y)) <= 2 and species == kind
                    for (k,i,j),species in sites.items()), (zone,x,y,kind)
-    assert (len(ZONES),exits,len(sites),len(QUESTS)) == (47,106,102,23)
+    assert (len(ZONES),exits,len(sites),len(QUESTS)) == tuple(PACK["counts"][k] for k in ("maps","gates","encounters","quests"))
     return dict(maps=len(ZONES), exits=exits, sites=len(sites), quests=len(QUESTS))
 
 

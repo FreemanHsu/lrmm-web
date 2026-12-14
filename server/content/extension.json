@@ -1,0 +1,19 @@
+{
+  "format": 2,
+  "base": "770a06df8fd284bd01bdccc5e8040a3abaed96f65c06ce9890305230aafb8011",
+  "items": [
+    {"id":376,"name":"碎玻璃片","limit":99,"sell":1,"description":"琥珀球囊中的碎片，交给修灯人打磨。"}
+  ],
+  "pets": [
+    {"id":5,"name":"琥珀球","level":1,"race":4,"core":true}
+  ],
+  "spawns": [
+    {"map":"003","layer":103,"cell":[40,187],"kind":5,"drops":[[376,100]]}
+  ],
+  "recipes": [],
+  "quests": [
+    {"id":401,"title":"被风吹灭的灯","npc":"修灯人阿澜","map":"057","cell":[91,110],"level":1,
+     "dialog":"昨夜北门的路灯碎了。琥珀球会把亮晶晶的东西含在嘴里。帮我取一片，磨成新的灯罩吧。",
+     "route":"走到 003 北郊 (40,187)，从琥珀球取得一片碎玻璃，带回 057。","needs":[[376,1]],"xp":12}
+  ]
+}

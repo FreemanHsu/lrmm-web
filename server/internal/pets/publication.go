@@ -2,10 +2,14 @@ package pets
 
 import (
 	"fmt"
+	"lrmm/content"
 	"slices"
 )
 
 func Publication() (map[string]any, error) {
+	if extensionErr != nil {
+		return nil, extensionErr
+	}
 	entries := map[int]any{}
 	cores := map[int][2]int{}
 	for k, d := range species {
@@ -42,4 +46,27 @@ func Publication() (map[string]any, error) {
 		return nil, fmt.Errorf("unobtainable species")
 	}
 	return map[string]any{"pets": entries, "cores": cores, "grade_levels": 2, "recipes": directions}, nil
+}
+
+var extensionErr error
+
+func init() {
+	for _, x := range content.Current.Pets {
+		if species[x.ID].enabled {
+			extensionErr = fmt.Errorf("duplicate pet %d", x.ID)
+			return
+		}
+		species[x.ID] = definition{x.Name, x.Race, x.Level, true}
+		newCores[x.ID] = x.Core
+	}
+	for _, x := range content.Current.Recipes {
+		k := [2]int{x[0], x[1]}
+		r := recipe{x[2], x[3], x[4]}
+		if old, ok := recipes[k]; costs[k] != 0 || ok && old != r {
+			extensionErr = fmt.Errorf("conflicting direction %v", k)
+			return
+		}
+		recipes[k] = r
+		costs[k] = x[5]
+	}
 }

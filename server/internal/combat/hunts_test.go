@@ -39,7 +39,7 @@ func TestHuntDropBoundaries(t *testing.T) {
 func TestHuntAtlas(t *testing.T) {
 	a, _ := fixture(t)
 	rows, skills, err := Publication(a.atlas)
-	if err != nil || len(rows) != 102 || len(skills) != 12 || len(a.mobs) != len(rows) {
+	if err != nil || len(rows) != 103 || len(skills) != 12 || len(a.mobs) != len(rows) {
 		t.Fatal(err, len(rows), len(skills))
 	}
 	if !reflect.DeepEqual(allSpawns()[:len(spawns)], spawns[:]) {
@@ -50,7 +50,7 @@ func TestHuntAtlas(t *testing.T) {
 	for _, r := range rows {
 		wild[r.Kind] = true
 	}
-	if len(wild) != 81 {
+	if len(wild) != 82 {
 		t.Fatal(len(wild))
 	}
 	for _, h := range huntSites {

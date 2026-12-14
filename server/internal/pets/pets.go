@@ -80,6 +80,7 @@ func Roll(a *store.Assets, kind int, roll func(int) int) bool {
 	if perThousand == 0 {
 		return false
 	}
+	perThousand = min(1000, tuning.Scale(perThousand, tuning.Current().CorePercent))
 	if guarantee == 0 {
 		return roll(1000) < perThousand
 	}

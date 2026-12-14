@@ -44,8 +44,8 @@ func run() error {
 	if len(os.Args) >= 3 && (os.Args[1] == "cert" || os.Args[1] == "backup" || os.Args[1] == "restore") {
 		return candidateTask(os.Args[1:])
 	}
-	if len(os.Args) != 3 || (os.Args[1] != "activate" && os.Args[1] != "migrate" && os.Args[1] != "account" && os.Args[1] != "serve") {
-		return errors.New("usage: lrmm migrate|account|activate|serve play|e2e|test|v03|candidate")
+	if len(os.Args) != 3 || (os.Args[1] != "rollback" && os.Args[1] != "inspect" && os.Args[1] != "activate" && os.Args[1] != "migrate" && os.Args[1] != "account" && os.Args[1] != "serve") {
+		return errors.New("usage: lrmm migrate|account|inspect|activate|rollback|serve play|e2e|test|v03|candidate")
 	}
 	root, err := os.Getwd()
 	if err != nil {
@@ -77,13 +77,14 @@ func run() error {
 		return err
 	}
 	defer pool.Close()
+	if mode := os.Args[1]; mode == "inspect" || mode == "activate" || mode == "rollback" {
+		return activate(ctx, pool, store.New(pool), cfg, mode)
+	}
 	if err = store.Migrate(ctx, pool); err != nil {
 		return fmt.Errorf("S1 migration: %w", err)
 	}
 	db := store.New(pool)
 	switch os.Args[1] {
-	case "activate":
-		return activate(ctx, pool, db)
 	case "account":
 		return addAccount(ctx, db, os.Stdin)
 	case "serve":
@@ -145,6 +146,7 @@ func serve(ctx context.Context, cfg config.Config, pool *pgxpool.Pool, db *store
 	if err != nil {
 		return err
 	}
+	fingerprint.TestWorld = cfg.Profile == "e2e"
 	if _, err = fingerprint.Start(ctx, db); err != nil {
 		return err
 	}

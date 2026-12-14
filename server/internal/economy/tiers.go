@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strconv"
 
+	"lrmm/content"
 	"lrmm/internal/store"
 )
 
@@ -35,6 +36,22 @@ func init() {
 		for typ, id := range t.weapons {
 			appendOffer(id, price, definition{Name: names[id], Level: t.weaponLevel, Part: "weapon", Limit: 1, Sell: price / 5, Rare: true,
 				Template: strconv.Itoa(typ), Description: fmt.Sprintf("%s专属 · 力量 +%d", store.Templates()[typ].Name, power), bonus: store.Stats{Str: power}})
+		}
+	}
+}
+
+var itemCollision int
+
+func init() {
+	for _, x := range content.Current.Items {
+		if _, ok := items[x.ID]; ok {
+			itemCollision = x.ID
+			continue
+		}
+		names[x.ID] = x.Name
+		items[x.ID] = definition{Name: x.Name, Description: x.Description, Limit: x.Limit, Sell: x.Sell}
+		if x.Price > 0 {
+			offers = append(offers, offer{len(offers), x.ID, x.Price})
 		}
 	}
 }

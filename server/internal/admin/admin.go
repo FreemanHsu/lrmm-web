@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
+	"lrmm/content"
 	"lrmm/internal/release"
 	"lrmm/internal/session"
 	"lrmm/internal/store"
@@ -233,7 +234,7 @@ func (s *Server) dispatch(w http.ResponseWriter, r *http.Request, input request)
 			deny(w, 503, "STORAGE_UNAVAILABLE")
 			return
 		}
-		reply(w, 200, object{"name": l.identity.Name, "role": l.identity.Role, "build": object{"id": s.build.ID, "counts": s.build.Counts},
+		reply(w, 200, object{"name": l.identity.Name, "role": l.identity.Role, "presets": tuning.Presets(s.build.TestWorld), "test_world": s.build.TestWorld, "build": object{"id": s.build.ID, "counts": s.build.Counts, "format": 2, "base": content.Base, "changes": s.build.Changes()},
 			"data": page, "online": metrics.Online, "metrics": metrics, "backups": backups, "current": object{"version": current.Version, "values": tuning.Current()}})
 	case "/ops/preview":
 		s.preview(ctx, w, l, input, now)
@@ -327,6 +328,7 @@ func (s *Server) preview(ctx context.Context, w http.ResponseWriter, l *control,
 			deny(w, 422, "INVALID_RULES")
 			return
 		}
+		result["version"], result["before_values"], result["after_values"] = r.Version, tuning.Current(), values
 		result["before"], result["after"] = release.Preview(tuning.Current()), release.Preview(values)
 		a, _ := json.Marshal(tuning.Current())
 		b, _ := json.Marshal(values)

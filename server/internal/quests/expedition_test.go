@@ -9,10 +9,10 @@ import (
 func TestFullExpedition(t *testing.T) {
 	f := setup(t)
 	f.ch.Assets.Quests = map[int]int{2: 2}
-	if len(catalog) != 23 {
+	if len(catalog) != 24 {
 		t.Fatal(len(catalog))
 	}
-	for _, q := range catalog[7:] {
+	for _, q := range catalog[7:23] {
 		h := &f.ch.Hero
 		h.Map, h.Cell, h.Level = q.zone, q.cell, q.level-1
 		h.EntryLayer = map[string]int{"052": 102, "033": 103, "031": 102, "035": 101, "072": 254, "075": 103, "091": 254, "094": 102, "245": 102, "085": 101, "087": 101, "114": 101}[h.Map]

@@ -16,7 +16,13 @@ func shelf() []offer {
 	}
 	return lines
 }
+func SoldHere(kind int) bool {
+	return slices.ContainsFunc(offers, func(x offer) bool { return x.Kind == kind })
+}
 func Publication(a *maps.Atlas) (map[string]any, error) {
+	if itemCollision != 0 {
+		return nil, fmt.Errorf("duplicate item %d", itemCollision)
+	}
 	counters := map[string]any{}
 	for _, z := range a.Zones() {
 		c := shopAt(z["map"])

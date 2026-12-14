@@ -28,7 +28,7 @@ func TestProgressionGear(t *testing.T) {
 	if _, err := Publication(f.Atlas); err != nil {
 		t.Fatal(err)
 	}
-	if len(offers) != 62 || len(items) != 80 {
+	if len(offers) != 62 || len(items) != 81 {
 		t.Fatal("catalog sizes")
 	}
 	for typ := range 4 {

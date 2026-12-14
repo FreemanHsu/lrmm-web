@@ -96,13 +96,13 @@ func TestStaticScope(t *testing.T) {
 	if site, err := Assets(root); err == nil {
 		site.Close()
 		t.Fatal("accepted substituted Web maps")
-	} else if !strings.Contains(err.Error(), "stale map asset") {
+	} else if !strings.Contains(err.Error(), "stale asset") {
 		t.Fatal(err)
 	}
 	if err := s.prepare(); err != nil {
 		t.Fatal(err)
 	}
-	if len(s.grids) != 47 || len(s.digests) != 143 {
+	if len(s.grids) != 47 || len(s.digests) != 143+83+1 || len(s.digests["gameplay/5.png"]) != 64 || len(s.digests["gameplay-assets.js"]) != 64 {
 		t.Fatal("incomplete movement or asset manifest")
 	}
 	site := s

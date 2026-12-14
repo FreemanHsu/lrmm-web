@@ -37,12 +37,30 @@ func TestPatrolArrivalAndPrivacy(t *testing.T) {
 				t.Fatal("passerby attacked")
 			}
 			visible := a.Visible(p.Hero)
-			if len(visible) != v.count {
+			// The new amber sphere patrol crosses the 16-cell visibility boundary.
+			legacy := len(visible)
+			for _, m := range visible {
+				if m.Kind == 5 && v.zone == "003" {
+					if distance(m.Cell, p.Hero.Cell) > 16 {
+						t.Fatal("out-of-range actor")
+					}
+					legacy--
+				}
+			}
+			if legacy != v.count {
 				t.Fatal("wrong visible count", v.zone, len(visible))
 			}
 			for _, m := range visible {
 				if m.Cell != m.home {
 					moved = true
+				}
+				if m.Kind == 5 && v.zone == "003" {
+					near := p.Hero
+					near.Cell = m.Cell
+					if m.State != "patrol" || a.CanAttack(p.Hero, m.ID) || !a.CanAttack(near, m.ID) {
+						t.Fatal("amber reach", m)
+					}
+					continue
 				}
 				if m.State != "patrol" || !a.CanAttack(p.Hero, m.ID) {
 					t.Fatal("unreachable spawn", m)

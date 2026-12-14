@@ -63,7 +63,7 @@ func inspect(main, sub store.Pet, near bool, skill int, gold string, boundGold i
 		v.code, v.Reason = "NO_RECIPE", "本版尚未开放此配方"
 		return v
 	}
-	v.Chance = 80 + min(skill, 10)
+	v.Chance = min(100, tuning.Scale(80+min(skill, 10), tuning.Current().FusionPercent))
 	// Price the exact same wallet copy for the preview, a failed roll,
 	// and the eventual successful mix. Failure consumes only the fee.
 	quote := store.Change{Hero: store.Character{Gold: gold}, Assets: store.Assets{BoundGold: boundGold}}

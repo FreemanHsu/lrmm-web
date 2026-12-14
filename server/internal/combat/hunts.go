@@ -1,6 +1,9 @@
 package combat
 
-import "lrmm/internal/maps"
+import (
+	"lrmm/content"
+	"lrmm/internal/maps"
+)
 
 //go:generate python3 -B hunts.py --write
 
@@ -41,6 +44,29 @@ func compileHunts() ([]spawn, map[huntKey]bool) {
 			gp *= 4
 		}
 		all = append(all, spawn{h.zone, h.layer, h.home, h.kind, h.name, h.race, l, hp, xp, gp, huntDrops(h)})
+	}
+	for _, site := range content.Current.Spawns {
+		for _, p := range content.Current.Pets {
+			if site.Kind != p.ID {
+				continue
+			}
+			h := huntSite{zone: site.Map, layer: site.Layer, home: site.Cell, kind: p.ID, name: p.Name, level: p.Level, race: p.Race, boss: site.Boss}
+			hp, xp, gp := 100+24*p.Level, PlannedXP(p.Level), 15+p.Level/5
+			if p.Level <= 20 {
+				hp, xp, gp = 48+8*p.Level, max(1, p.Level*p.Level/2), 5+p.Level
+			}
+			if site.Boss {
+				hp *= 8
+				xp *= 4
+				gp *= 4
+			}
+			loot := huntDrops(h)
+			for _, d := range site.Drops {
+				loot = append(loot, drop{d[0], d[1]})
+			}
+			all = append(all, spawn{site.Map, site.Layer, site.Cell, p.ID, p.Name, p.Race, p.Level, hp, xp, gp, loot})
+			sites[huntKey{site.Map, p.ID}] = site.Boss
+		}
 	}
 	return all, sites
 }
