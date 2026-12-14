@@ -1,5 +1,5 @@
-// Synthetic adaptation of the layout observed in 7h. No network or player commands.
-async state=>{
+// Synthetic 7h layout, with optional 7j appearances and positions. No game transport.
+async ({state,equipped,stacked})=>{
  const v=worldPreview,l=v.live,w=state.world;
  l.post=l.get=()=>{__offlineForbidden.push('API');throw Error('No game transport')};
  w.clock.received_ms=state.latest[0].received_ms=performance.now();
@@ -17,13 +17,19 @@ async state=>{
   [32,103,104],[57,97,104],[90,100,104],[9,106,104],[28,119,108],[377,127,111],
   [267,89,118],[742,108,119],[91,114,114],[1577,127,116],[1153,105,123]];
  for(const [id,[resource,x,y]] of npcs.entries())await add(5,100+id,resource,x,y);
- const members=[];
- for(const [index,[name,x,y,pets]] of [['East',104,106,[]],['North',109,106,[269,208,29]],
-     ['South',109,105,[341,327,254]],['Azure',94,105,[]]].entries()){
-  const id=30+index,hero=await add(3,id,0,x,y,{type:0,color:8569,appearance:0,equipment_observed:{},name});
+ const members=[],peers=[
+  ['East',104,106,[],1,10719],
+  ['North',stacked?104:109,106,[269,208,29],0,23017,192,5905],
+  ['South',stacked?108:109,stacked?106:105,[341,327,254],3,605,6111,6102],
+  ['Azure',stacked?100:94,stacked?106:105,[],1,10719]
+ ];
+ for(const [index,[name,x,y,pets,template,tint,weapon,armor]] of peers.entries()){
+  const type=equipped?template:0,color=equipped?tint:8569;
+  const slots=equipped&&weapon?{1:{slot:1,item:weapon},3:{slot:3,item:armor}}:{};
+  const id=30+index,hero=await add(3,id,type,x,y,{type,color,appearance:0,equipment_observed:slots,name});
   if(index<3)members.push({name,entity_id:id,map:'057',leader:false,level:31,hp:80,max_hp:90,cell:[x,y]});
   for(const [slot,resource] of pets.entries())
-   await add(slot,id,resource,x+slot+1,y,{name:'',owner_entry_generation:hero.entry_generation});
+   await add(slot,id,resource,stacked?x:x+slot+1,y,{name:'',owner_entry_generation:hero.entry_generation});
  }
  const party={epoch:l.epoch,entry_generation:l.entryGeneration,revision:5,active:true,capacity:4,
   leader:'West',members:[{name:'West',entity_id:w.player.entity_id,map:'057',leader:true,
@@ -37,6 +43,14 @@ async state=>{
  }
  window.partyBench={
   ready:()=>remotePresence.heroes.size===4&&[...remotePresence.heroes.values()].every(h=>h.avatar.current),
+  scene(){
+   const all=Object.values(v.liveWorld.entities);
+   const avatars=[liveAvatar,...[...remotePresence.heroes.values()].map(h=>h.avatar)];
+   const overlap=all.filter(p=>p.kind<3&&all.some(h=>h.kind===3&&h.id===p.id&&
+    h.entry_generation===p.owner_entry_generation&&h.cell[0]===p.cell[0]&&h.cell[1]===p.cell[1]));
+   return {appearances:avatars.map(a=>a.image?.naturalWidth&&a.current===LRMM_AVATARS[a.selectionKey]?
+    a.selectionKey:null),overlap:overlap.length};
+  },
   instrument(){
    const totals={},restore=[];
    function wrap(host,key){
@@ -86,7 +100,7 @@ async state=>{
     }
     if(t-start<6000)return requestAnimationFrame(tick);
     const entities=Object.values(v.liveWorld.entities);
-    this.result={visible,frames:times.length,frame:stats(times),elapsed:t-start,heap,dom,queue,
+    this.result={...this.scene(),visible,frames:times.length,frame:stats(times),elapsed:t-start,heap,dom,queue,
      startMs:performance.timeOrigin+start,endMs:performance.timeOrigin+t,feedbackCount:feedback.length,tabsOK,
      syntheticTabToSecondFrame:stats(feedback),map:v.data.map,size:[ctx.canvas.width,ctx.canvas.height],
      forbidden:__offlineForbidden.length,roles:[e=>e.kind===3,e=>e.kind<3,e=>e.kind===5].map(f=>entities.filter(f).length)};

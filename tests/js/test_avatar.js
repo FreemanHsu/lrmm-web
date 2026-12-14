@@ -212,5 +212,39 @@ async function test(name,run){await run();passed++;console.log('Avatar: '+name)}
   }
   assert.deepEqual(actor,before);assert.equal(draws[0][0],load.image);
  });
+ await test('remote clip reuses exact frames and falls back on loss, allocation failure or excess extent',async()=>{
+  const entity={kind:3,resource:0,type:0,color:8569,
+   equipment_observed:{1:{slot:1,item:9315},3:{slot:3,item:9001}}};
+  const actor={pos:{x:100,y:200},direction:0,elapsed:0};
+  const frames=(tiles,action=0)=>({action,direction:0,duration_ms:tiles.length*50,
+   steps:tiles.map(tile=>({tile,ms:50}))});
+  const clips=[frames([11,11,22]),frames([0,1,2,3,4,5,6,7,8],1),frames([90],2)];
+  const avatar=new window.AvatarRenderer({[key]:{...pack,clips}});
+  const pending=avatar.selectVisible(entity),image=images.at(-1);
+  Object.assign(image,{naturalWidth:1640,naturalHeight:640});
+  await complete({image,pending});
+  const copies=[],draws=[],ctx={drawImage:(...args)=>draws.push(args)};
+  const render=action=>avatar.draw(ctx,actor,{x:10,y:20},action);
+  let lost,allocations=0;
+  const surface={addEventListener:(name,fn)=>{lost=fn},getContext:()=>({drawImage:(...a)=>copies.push(a)})};
+  window.document={createElement:()=>{allocations++;return surface}};
+  try{
+   render(0);actor.elapsed=101;render(0);
+   assert.equal(allocations,1);assert.equal(copies.length,2);
+   assert.deepEqual(copies[0],[image,164,160,164,160,0,0,164,160]);
+   assert.deepEqual(copies[1],[image,328,320,164,160,164,0,164,160]);
+   assert.deepEqual(draws.at(-1),[surface,164,0,164,160,8,60,164,160]);
+   lost();render(0);
+   assert.deepEqual(draws.at(-1),[image,328,320,164,160,8,60,164,160]);
+   for(const action of [1,2]){render(action);assert.equal(draws.at(-1)[0],image)}
+   assert.equal(allocations,1);
+   window.document.createElement=()=>{allocations++;throw Error('allocation')};
+   render(0);render(0);assert.equal(allocations,2);assert.equal(draws.at(-1)[0],image);
+   await avatar.select(world);render(0);
+   assert.equal(avatar.clipCache,null);assert.equal(allocations,2);assert.equal(draws.at(-1)[0],image);
+   await avatar.selectVisible({...entity,type:1});
+   assert.equal(avatar.current,null);assert.equal(avatar.clipCache,null);
+  }finally{delete window.document}
+ });
  console.log(`Avatar: ${passed} cases passed`);
 })().catch(e=>{console.error(e);process.exitCode=1});

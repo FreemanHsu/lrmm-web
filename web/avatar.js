@@ -40,9 +40,36 @@ function shareBanks(catalog){
  return {...catalog,...aliases};
 }
 if(root.LRMM_AVATARS)root.LRMM_AVATARS=shareBanks(root.LRMM_AVATARS);
+// Several full-size atlases in one view can make even idle frames expensive.
+// Keep only the current remote clip in a small, unscaled transparent strip.
+function compactClip(image,pack,clip){
+ const w=pack.tile_width,h=pack.tile_height,n=pack.atlas_columns;
+ if(!root.document?.createElement||w*h>32768||w>256||h>256)return null;
+ const slots=new Map();
+ for(const {tile} of clip.steps){
+  if(!Number.isInteger(tile)||tile<0||(tile%n+1)*w>image.naturalWidth||
+     (Math.floor(tile/n)+1)*h>image.naturalHeight)return null;
+  if(!slots.has(tile))slots.set(tile,slots.size);
+  if(slots.size>8)return null;
+ }
+ try{
+  const canvas=root.document.createElement('canvas');
+  canvas.width=w*slots.size;canvas.height=h;
+  // Prefer a software source so drawing it won't promote a CPU destination
+  // to a different compositing path midway through a translucent animation.
+  const paint=canvas.getContext('2d',{willReadFrequently:true});
+  if(!paint||paint.isContextLost?.())return null;
+  const strip={canvas,slots,paint,lost:false};
+  canvas.addEventListener('contextlost',()=>{strip.lost=true});
+  paint.imageSmoothingEnabled=false;
+  for(const [tile,index] of slots)
+   paint.drawImage(image,tile%n*w,Math.floor(tile/n)*h,w,h,index*w,0,w,h);
+  return strip;
+ }catch{return null}
+}
 class AvatarRenderer {
  constructor(catalog){this.catalog=catalog||{};this.current=null;this.image=null;this.reason='外观尚未同步';this.cache=new Map();this.selectionRevision=0;this.selectionKey=null}
- clear(){this.selectionRevision++;this.selectionKey=null;this.current=null;this.image=null;this.reason='外观尚未同步'}
+ clear(){this.selectionRevision++;this.selectionKey=null;this.current=null;this.image=null;this.reason='外观尚未同步';this.remote=false;this.clipCache=null}
  async select(world,valid=()=>true){
   this.clear();if(!world)return;
   const plain=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
@@ -64,6 +91,7 @@ class AvatarRenderer {
  // or pet barrier and must never be treated as the local player's snapshot.
  async selectVisible(entity,valid=()=>true){
   this.clear();
+  this.remote=true;
   const {type,color,equipment_observed:slots}=entity;
   if(entity.kind!==3||type!==entity.resource||!Number.isInteger(type)||type<0||type>3||
      !Number.isInteger(color)||color<0||color>65535||!slots||typeof slots!=='object'||Array.isArray(slots))return;
@@ -100,7 +128,17 @@ class AvatarRenderer {
   if(pose&&clip.action===pose.action&&Number.isInteger(pose.step)&&pose.step>=0&&pose.step<clip.steps.length)frame=clip.steps[pose.step];
   else for(const step of clip.steps){if(time<step.ms){frame=step;break}time-=step.ms}
   const w=pack.tile_width,h=pack.tile_height,columns=pack.atlas_columns;
-  ctx.drawImage(this.image,frame.tile%columns*w,Math.floor(frame.tile/columns)*h,w,h,Math.round(x-pack.anchor[0]),Math.round(y-pack.anchor[1]),w,h);
+  const dx=Math.round(x-pack.anchor[0]),dy=Math.round(y-pack.anchor[1]);
+  if(this.remote){
+   if(this.clipCache?.clip!==clip||this.clipCache.image!==this.image)
+    this.clipCache={clip,image:this.image,strip:compactClip(this.image,pack,clip)};
+   const strip=this.clipCache.strip;
+   if(strip&&!strip.lost&&!strip.paint.isContextLost?.()&&strip.slots.has(frame.tile)){
+    ctx.drawImage(strip.canvas,strip.slots.get(frame.tile)*w,0,w,h,dx,dy,w,h);
+    return;
+   }
+  }
+  ctx.drawImage(this.image,frame.tile%columns*w,Math.floor(frame.tile/columns)*h,w,h,dx,dy,w,h);
  }
 }
 root.AvatarRenderer=AvatarRenderer;
