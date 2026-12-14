@@ -1,6 +1,6 @@
 # 当前事实 · 2026-12-14
 
-[十 U](evidence/client-phase-10/stage-acceptance.md)新增三城实服分类，合计四城。鲁狄斯仅离线验证分类。乙已重登 057（175，84）后下线。新增五城路标，前往鲁狄斯南部会提前提示阵亡风险。[九 W](evidence/client-phase-9/travel.md)另核双向收费脚本，未执行。
+[九 X](evidence/client-phase-9/travel.md)甲经莫纳斯从马吉利塔往返鲁狄斯，共付 1000 GP，戒指未消耗。重登 057（155，103），余额 107905178 GP。[十 V](evidence/client-phase-10/events.md)完成第五城三类清单复验。步行经鲁狄斯南部仍有阵亡风险。甲至戊均已下线。
 
 [八 W](evidence/client-phase-8/stage-acceptance.md)实测一次合成后断开本机浏览器回复。原服随机失败，复活与合成共扣 6962 GP，双宠消失。独立重登确认 18 宠和原装备。[十 T](evidence/client-phase-10/events.md)支持五城体验道具分类，只在原来验证过的入口保留限定领取。
 

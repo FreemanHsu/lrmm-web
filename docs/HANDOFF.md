@@ -1,6 +1,6 @@
 # 联合开发交接 · 2026-12-14
 
-[十 U](evidence/client-phase-10/stage-acceptance.md)乙已于 743 重登 057（175，84），与下文 720 相比只变位置。五端离线末行 1783、745、314、82、89。米格瑞塔、黑尔斯波、贝赫鲁三处分类已实测。共享场景合入时保留 dailyRouteText 的风险提示和五处路标，不覆盖并行线的 HUD 和相机。先核实际占用和未决。[九 W](evidence/client-phase-9/travel.md)仍未开放双向收费。
+[九 X](evidence/client-phase-9/travel.md)与[十 V](evidence/client-phase-10/events.md)见 `python3 -B tools/review_town_fares.py`。甲 1788 重登 057（155，103），两程均已确认，勿重发。乙 743 重登 057（175，84）。五端离线末行 1790、745、314、82、89。下次先核实际占用和未决。共享场景合入时保留 dailyRouteText 的风险提示、五处体验路标及两处仅本城的莫纳斯路标，沿用并行线 HUD 和相机。旧 111 收据兼容，城际报价另绑定原始对话和人物代次。
 
 [九 V](evidence/client-phase-9/tree-inquiry.md)回迁后，[八 W](evidence/client-phase-8/stage-acceptance.md)乙已重登至 720。057（115，112），43 级、3285641 XP、281464760 GP、18 宠，10 件装备原位。五端末行 1783、722、314、82、89 均离线。启动前先看[联合任务](tasks/CLIENT-7-10.md)，复核实际占用和未决。两次具体授权均已用完，禁止重放或补偿。重建缓存时用本分支的 build_quest_journal.py、build_npc_assets.py 和 815 项清单。
 
