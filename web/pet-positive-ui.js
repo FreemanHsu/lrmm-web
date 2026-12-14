@@ -176,14 +176,14 @@ class PetPositiveUI {
  matches(a,b){return a.kind===b.kind&&a.epoch===b.epoch&&a.request_id===b.request_id&&sameCaster(a.caster,b.caster)&&sameTarget(a.target,b.target)}
  applyOperation(op){
   if(!receipt(op)||op.epoch!==this.epoch||op.prior_session===true||this.retired.has(op.epoch+':'+op.request_id)||this.flight&&!this.matches(this.flight,op))return false;
+  // Only an unresolved final notice may survive withdrawal during a flight.
+  // A late success must still identify the active caster for every target.
+  const withdrawnUnknown=this.flight&&op.status==='unconfirmed';
+  if(!withdrawnUnknown&&!sameCaster(op.caster,this.world?.pets?.['0:'+op.caster.slot]))return false;
   if(op.kind==='pet_positive_other'){
    if(op.target.id!==this.world?.player?.entity_id||op.target.entry_generation!==this.entry)return false;
-   // A withdrawn target may still receive its final unconfirmed receipt. Never
-   // attach a late success to a replacement pet in the same active slot.
-   if(!(this.flight&&op.status==='unconfirmed')&&(!this.currentOtherTarget(op.target)||!sameCaster(op.caster,this.world?.pets?.['0:'+op.caster.slot])))return false;
+   if(!withdrawnUnknown&&!this.currentOtherTarget(op.target))return false;
   }else if(!sameTarget(op.target,this.castTarget(op.caster,op.kind==='pet_positive_self',false)))return false;
-  if((!this.flight||op.kind==='pet_positive_self'&&op.status!=='unconfirmed')&&
-     !sameCaster(op.caster,this.world?.pets?.['0:'+op.caster.slot]))return false;
   const old=this.operation;
   if(old){
    if(old.request_id===op.request_id){if(!this.matches(old,op)||!progresses(old,op))return false}

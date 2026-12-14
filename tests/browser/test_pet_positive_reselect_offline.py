@@ -8,13 +8,18 @@ from test_pet_positive_offline import HISTORY, SETUP
 from test_world_shell_offline import VIEWPORTS
 
 
-FAIL = """async()=>{
+PENDING = """async()=>{
  const request=__calls.at(-1),b=request.body,t=worldPreview.live.bridgeNow();
  const op={kind:'pet_positive',request_id:b.request_id,epoch:b.epoch,skill:18,level:3,
   caster:b.caster,target:b.target,expected:{mp:60,cost:16,effect:5},status:'pending',
   mp_observed:false,result_observed:false,effect_observed:false,raw_result:null,
   started_ms:t,write_started_ms:t,cooldown_until:t+5000};
  await __positiveEvent({type:'pet_positive_operation',operation:structuredClone(op)});
+ window.__sentOwnerOp=op;
+}"""
+
+FAIL = """async()=>{
+ const request=__calls.at(-1),op=__sentOwnerOp;
  Object.assign(op,{status:'failed',result_observed:true,raw_result:0});
  await __positiveEvent({type:'pet_positive_operation',operation:structuredClone(op)});
  request.resolve({status:'pending'});
@@ -44,6 +49,7 @@ def verify(page, out, report):
         page.set_viewport_size(dict(width=width,height=height))
         preview.click()
         confirm.click()
+        page.evaluate(PENDING)
         page.evaluate(FAIL)
         assert '未观察到扣除 MP' in status.inner_text()
         page.evaluate(REPLACE)
@@ -63,6 +69,27 @@ def verify(page, out, report):
         page.locator('#pet-positive-cancel').click()
         assert page.evaluate('__calls.length')==count and not page.evaluate('__reads')
         report['checks'].append(dict(width=width,manual_reselection=True,extra_submissions=0))
+
+    preview.click()
+    confirm.click()
+    page.evaluate(PENDING)
+    page.evaluate(REPLACE)
+    page.evaluate("""async()=>{
+      const success={...__sentOwnerOp,status:'confirmed',result_observed:true,raw_result:1,
+        mp_observed:true,effect_observed:true};
+      await __positiveEvent({type:'pet_positive_operation',operation:success});
+      if(!petPositiveUI.busy||petPositiveUI.operation?.status!=='pending')throw Error('Rebound receipt');
+      await __positiveEvent({type:'pet_positive_operation',operation:{...__sentOwnerOp,status:'unconfirmed'}});
+      __calls.at(-1).resolve(success);
+    }""")
+    for width,height in VIEWPORTS:
+        page.set_viewport_size(dict(width=width,height=height))
+        assert '原出战槽 1 → 本人' in status.inner_text() and '未完整确认' in status.inner_text()
+        assert caster.is_disabled() and preview.is_disabled() and confirm.is_disabled()
+        assert page.evaluate('petPositiveUI.busy && __reads===1 && document.documentElement.scrollWidth<=innerWidth')
+        assert page.evaluate('__calls.length')==len(VIEWPORTS)+1
+        page.screenshot(path=out/f'{width}-late-owner.png')
+        report['checks'].append(dict(width=width,late_success_ignored=True,extra_submissions=0))
 
 
 if __name__=='__main__':

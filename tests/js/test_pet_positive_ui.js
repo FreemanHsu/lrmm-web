@@ -126,6 +126,25 @@ test('effect presence is never expired locally and unknown is never called absen
  const x=setup();x.ui.world.skill_effects.effects=[{skill:18,effect:5}];x.ui.paint();x.now=99999999999;x.ui.paint();assert.match(x.node('status').textContent,/当前记录本人带有遮蔽术/);assert.equal(x.ui.world.skill_effects.effects.length,1);
  x.ui.world.skill_effects={epoch:3,kind:3,entity:22,complete:false,effects:[],known_absent:[]};x.ui.paint();assert.match(x.node('status').textContent,/效果状态未知/);assert.doesNotMatch(x.node('status').textContent,/当前未记录/);
 });
+test('owner cast cannot bind a late receipt to a replaced or absent caster',async()=>{
+ for(const remove of [false,true])for(const pending of [false,true]){
+  const x=setup();assert.equal(x.ui.select(),true);
+  const post=x.ui.confirm(),req=x.calls[0];
+  if(pending)x.event(receipt(req.body));
+  if(remove)delete x.ui.world.pets['0:0'];
+  else x.ui.world.pets['0:0'].generation++;
+  const success=receipt(req.body,'confirmed');
+  x.event(success);
+  assert.equal(x.ui.busy,true);
+  assert.equal(x.ui.operation?.status,pending?'pending':undefined);
+  const snap=state();snap.world=x.ui.world;snap.last_event_id=8;snap.pet_positive_operation=success;
+  x.ui.sync(snap);assert.equal(x.ui.busy,true);
+  x.event(receipt(req.body,'unconfirmed'),{id:9});
+  req.resolve(success);await post;
+  assert.equal(x.ui.operation.status,'unconfirmed');assert.equal(x.ui.busy,true);
+  assert.equal(x.refreshes,1);assert.equal(x.calls.length,1);
+ }
+});
 test('all terminal states freeze against pending, late success, old HTTP and old snapshot',async()=>{
  for(const status of ['confirmed','failed','resisted','rejected','unconfirmed'])for(const outcome of ['ok','error','rejected']){
   const x=setup();x.ui.select();const p=x.ui.confirm(),r=x.calls[0];x.event(receipt(r.body,status));x.event(receipt(r.body));x.event(receipt(r.body,'confirmed'));
