@@ -24,8 +24,19 @@ def review():
                   for r in rows),'HTTP')
     maps={r['epoch']:r['map'] for r in rows if r['kind']=='audit' and r['phase']=='online'}
     check(maps==dict(zip(range(695,705),ROUTE))|{706:'057'},'route')
+    arrivals = [('north',22,185),('coast3',53,219),('entry',124,228),('hells',45,194),
+                ('m15',44,176),('gude',89,219),('balkan',165,222),('afterdose',32,95)]
+    for epoch,(tag,x,y) in enumerate(arrivals,696):
+        state=snapshot('9v-01/B-'+tag)
+        owner,=[m for m in state['latest'] if m.get('slot')==0]
+        check(state['epoch']==epoch and state['world']['map']==maps[epoch] and
+              state['world']['player']['cell']==owner['cell']==owner['target']==[x,y],'arrival')
     sessions={tag:snapshot('9v-01/B-'+tag) for tag in
               ('start','manpis','preda','evahealth','revived','relog')}
+    for tag,cell,target in [('manpis',[156,129],[164,127]),('preda',[197,196],[195,196]),
+                            ('evahealth',[88,183],[92,187])]:
+        owner,=[m for m in sessions[tag]['latest'] if m.get('slot')==0]
+        check((owner['cell'],owner['target'])==(cell,target),'last reported move')
     for tag,epoch,rid,cell in [('manpis',700,224,[168,123]),('preda',701,314,[191,194]),
                               ('evahealth',703,266,[96,191])]:
         st=sessions[tag]
