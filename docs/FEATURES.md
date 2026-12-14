@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+[九 AG](evidence/client-phase-9/coverage-delivery.tsv)按 F01–05 分开核资源、到达和实玩。201 个配置中 40 图有本地资源，百轮原服见 30 图，九阶段实玩新增 7 图、复验 17 图。[十 AA](evidence/client-phase-10/events.md)按 F09、F16 核三城查票，原服仅马吉利塔无票提示已验。[十 Z](evidence/client-phase-10/stage-acceptance.md)补 F14 公会仓库只读和频道同时更新。
+
 [九 AD](evidence/client-phase-9/quest-review.md) F06、F07、F09 的背包计数、任务日志与制作风险说明已接入。未新增可交付任务或可制作配方。
 
 [十 X](evidence/client-phase-10/events.md)补 F09、F16、I106–107。分清同城两队，057 实收四项，059、063 同名不同条件。没有进场或领取权限。[七 M](evidence/client-phase-7/trade.md)补 F15、K30，缺任一确认仍保留未知。

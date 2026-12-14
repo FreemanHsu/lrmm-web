@@ -4,6 +4,8 @@
 
 ## 普通玩家复验入口
 
+[九 AF、AG](client-phase-9/stage-acceptance.md)补录布迈。马吉利塔找瞬移能手到布迈，持普通传送戒指找莫纳斯预览回城费用。已验取消、确认一次、500 GP 和重登。见[逐图表](client-phase-9/coverage-delivery.tsv)，资源已核 40 图、百轮到达 30 图、九阶段新增 7 图和复验 17 图。
+
 [十 AA](client-phase-10/stage-acceptance.md)甲在 057 问坎布探险队，仅实测无票提示。三城有票与无票分支另作浏览器合成，未进入特殊地图。
 
 [十 Z](client-phase-10/stage-acceptance.md)复核公会仓库六次查看、五次归还请求和一次占用。没有把关闭请求当作归还确认。

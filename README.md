@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+在「NPC 与旅行」选择[坎布探险队](docs/WORLD-LOOP.md)可以查票，当前只开放首轮对话。查看[逐图交付表](docs/evidence/client-phase-9/coverage-delivery.tsv)可分别查本地图集、原服到达和九阶段实际玩法。
+
 [凯利的测试第二阶段](docs/evidence/client-phase-9/quest-review.md)可按 Q 查看八系背包材料。神秘系和机械系有四个名称冲突，暂不开放制作。
 
 在「NPC 与旅行」选择带有「流氓兔 探险队」全名的路标。马吉利塔可以看四个目的地，米格瑞塔和黑尔斯波可查看入场条件。只开放询问。详见[问路指南](docs/WORLD-LOOP.md)。

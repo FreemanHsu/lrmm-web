@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[公会仓库](evidence/client-phase-10/events.md)由 guild_store 在读取和归还前分别核当前连接、入图及会员名单。social-ui 只把同一次查询的仓库状态合入现有名单，保留期间收到的频道消息。撤权会使旧结果失效。[逐图核对](evidence/client-phase-9/coverage-delivery.tsv)只在离线工具中运行，网页不读取审计留档。
+
 [凯利材料](evidence/client-phase-9/quest-review.md)只由当前完整任务列表和背包投影生成。选择保存在当前任务面板内，不改角色记录、不持久化、不调 NPC 接口。
 
 [探险队](evidence/client-phase-10/events.md)按城镇标识、资源、出生格和代次分开。地图菜单只负责引路，npc_policy 只允许打开，npc-ui 复核说话人和禁用所有选择。共用同一图集不会扩大准入范围。

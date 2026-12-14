@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-15
 
+[九 AG](evidence/client-phase-9/coverage-delivery.tsv)复核 201 个配置图。网页缓存已核 40 图，七至十阶段固定百轮中见 30 图，九阶段实玩新增 7 图、复验 17 图。补列 111 付费回城，没有新增实服操作。
+
 [十 AA](evidence/client-phase-10/stage-acceptance.md)实服核过马吉利塔坎布探险队无票提示。甲独立重登后角色和资产未变。三城首轮均可查看，没有购买或传送入口。
 
 [九 AD](evidence/client-phase-9/stage-acceptance.md) b0ef0c6b 已用原件、离线网关和四档浏览器验证材料核对。没有新实服操作。另见[八 Y](evidence/client-phase-8/advanced.md)生成之书的独立制作表。

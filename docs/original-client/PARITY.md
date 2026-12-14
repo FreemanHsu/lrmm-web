@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[九 AF、AG](../evidence/client-phase-9/stage-acceptance.md)核 F01–05 的 40 组本地资源和 59 条脚本方向。后者无新增实走。按 [I89、I106–107](systems/interface.tsv) 和 F09、F14、F16 分别记录[会员仓库、频道撤权与两支探险队](../evidence/client-phase-10/events.md)。坎布只实测无票，未证入场或奖励。沿用 352 项原目录。
+
 [九 AE](../evidence/client-phase-9/terrain.md)按 F01–03 核对劳吉塔七层通行。阻挡提示和物种基础等级为网页辅助，不代表原版出现同样文字或原服刷新。
 
 [十 Y](../evidence/client-phase-10/events.md)补 K31 摆摊道具的商店报价。未验 K37 逛摊。摆摊状态与持续时间、交易、宠物摆摊和拍卖均未据此判定。
