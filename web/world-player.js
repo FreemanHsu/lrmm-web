@@ -703,7 +703,19 @@ function dailyEdge(){return window.DailyRoute?.edge(liveWorld?.map,el('daily-des
 // destination but must still guide the player to the current map's exit.
 function dailyRouteText(edge){
  const label=edge.kind&&window.DailyRoute.landmarkLabel(edge.from,edge.destination);
+ const risk=edge.to==='131'?'危险！峡谷入口附近有高等级怪物，可能遭到围攻。阵亡可能损失经验。':
+  edge.to==='035'?'前往哨兵途中可能遇袭，请先检查生命和补给。':
+  edge.from==='084'&&edge.to==='085'?'危险！地下5层落点可能立即遭暗恶灵围攻。请先核对生命和补给。':'';
  if(edge.kind==='supply'){
+  if(label&&['trial-guard','canyon-guide','cavern-keeper'].includes(edge.destination)){
+   const name=label.split('（')[0];
+   const service=edge.destination==='canyon-guide'?'目的地':'通行条件';
+   return {
+    button:'步行到'+name,target:name+'附近',
+    hint:risk+'到达后可与'+name+'对话，仅查看'+service+'，不能在此传送。',
+    arrival:'已到'+name+'附近。选择当前可见的'+name+'对话，仅查看'+service+'。'
+   };
+  }
   if(['beheru-helper','rudis-helper'].includes(edge.destination))return {
    button:'步行到合成助手',target:label+'附近',
    hint:'到达后可在系统菜单选择宠物复活服务或宠物合成，查看条件和费用。',
@@ -756,8 +768,6 @@ function dailyRouteText(edge){
   arrival:'已到草原练级点附近。请召唤并选择参战宠物，再从当前怪物中选择目标；导航不会自动攻击或拾取。'
  };
  const next=regionName(edge.to);
- const risk=edge.from==='084'&&edge.to==='085'?
-  '危险：地下5层落点可能立即遭暗恶灵围攻。请先核对生命和补给。':'';
  const path=window.DailyRoute.itinerary(edge.from,edge.destination).map(regionName);
  return {
   button:'步行到本图出口',target:next.endsWith('入口')?next:next+'出口',

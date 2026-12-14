@@ -150,6 +150,24 @@ let schedulingGroups=0;async function scheduling(name,run){await run();schedulin
    assert.equal(x.sends,0);
   }
  });
+ await scheduling('warn at dangerous exits and local read-only stops without enabling transfer',async()=>{
+  const x=uiFixture();
+  x.ctx.window.FRONTIER_MAPS=globalThis.FRONTIER_MAPS;
+  x.ctx.window.DailyRoute.edge=routes.edge;
+  for(const [map,id,warning,service] of [
+   ['033','131','围攻'],['033','canyon-guide','围攻'],['131','canyon-guide','围攻','目的地'],
+   ['131','033',''],['033','035','遇袭'],['033','trial-guard','遇袭'],
+   ['035','trial-guard','遇袭','通行条件'],['035','033',''],['087','cavern-keeper','','通行条件'],
+   ['084','cavern-keeper','暗恶灵'],['033','031','']
+  ]){
+   x.ctx.liveWorld.map=map;x.node('daily-destination').value=id;x.ctx.paintDailyRoute();
+   const hint=x.node('daily-route-next').textContent;
+   assert.equal(hint.match(/围攻|遇袭|暗恶灵/)?.[0]||'',warning,hint);
+   if(service)assert(hint.includes('仅查看'+service+'，不能在此传送'),hint);
+   else assert(hint.includes('切图后'),hint);
+   assert.equal(x.sends,0);assert.equal(x.talks,0);
+  }
+ });
  await scheduling('frontier route hints distinguish the current exit from the local service',async()=>{
   const x=uiFixture(),route=x.ctx.window.DailyRoute;
   x.ctx.window.FRONTIER_MAPS=globalThis.FRONTIER_MAPS;

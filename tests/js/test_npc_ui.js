@@ -67,6 +67,25 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
   const buttons=()=>nodes.get('npc-options').children;
   assert.equal(buttons()[0].disabled,true);
   assert.match(nodes.get('npc-route-hint').textContent,/未开放传送/);
+  for(const [resource,map,x,y,hint] of [[1149,'035',203,98,/通行证/],[235,'131',99,152,/目的地/],[298,'087',120,160,/下一层/]]){
+   ui.capabilities[resource]={open:true,choices:[2]};
+   const option={id:2,text:'继续'};
+   ui.flow={dialog:{npc:32,resource,text:'Menu',options:[option]}};
+   Object.assign(npc,{resource,cell:[x,y]});
+   ui.world.map=map;ui.paint();
+   assert.equal(nodes.get('npc-open').disabled,false);
+   assert.match(nodes.get('npc-route-hint').textContent,hint);
+   assert.equal(buttons()[0].disabled,true);
+   await assert.rejects(ui.select(option),/只能查看/);
+   for(const [zone,cell,gen] of [['057',[x,y],9],[map,[x+1,y],9],[map,[x,y],0]]){
+    ui.world.map=zone;Object.assign(npc,{cell,entry_generation:gen});ui.paint();
+    assert.equal(nodes.get('npc-open').disabled,true);
+    await assert.rejects(ui.open(),/当前无法查看/);
+   }
+   npc.entry_generation=9;
+   assert.deepEqual(posts,[]);
+  }
+  ui.world.map='057';
   Object.assign(npc,{resource:290,cell:[71,90]});
   const menu={npc:32,resource:290,text:'我带来了好消息。我给你们带来了免费的装备',text_encoding_valid:true,
    options:[...'一二三'].map((t,i)=>({id:i+2,text:'体验道具'+t,text_encoding_valid:true}))};

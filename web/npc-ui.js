@@ -9,15 +9,21 @@ const questChoice=(d,o)=>(d.resource===210&&[6,12].includes(o.id))||
 const guidanceChoice=(d,o)=>d.resource===300&&[2,32].includes(o.id);
 const learningChoice=(d,o)=>(d.resource===267&&o.id===201)||(d.resource===256&&o.id===202);
 // Service hints only. A missing capability says nothing about the server calendar.
+const fieldReaders=new Map([
+ [1149,['035',203,98,'只读 · 可查看试炼场通行条件。不会检查通行证或进入试炼场。']],
+ [235,['131',99,152,'只读 · 可查看目的地。此处未开放传送。']],
+ [298,['087',120,160,'只读 · 可查看下一层的通行条件。不会消耗物品或进入下一层。']]
+]);
 function specialHint(resource){
+ if(fieldReaders.has(resource))return fieldReaders.get(resource)[3];
  if(resource===229)return '只读 · 可查看目的地，未开放传送或进入对战区域。';
  if(resource===290)return '分类列表只读。仅出现单独预览时可确认领取，领取会改变背包和领取记录。';
  return '';
 }
 function specialSpeaker(world,n){
  if(!specialHint(n?.resource))return true;
- const [x,y]=n.resource===229?[162,96]:[71,90];
- return world?.map==='057'&&Number.isSafeInteger(n.entry_generation)&&n.entry_generation>0&&
+ const [map,x,y]=fieldReaders.get(n.resource)??(n.resource===229?['057',162,96]:['057',71,90]);
+ return world?.map===map&&Number.isSafeInteger(n.entry_generation)&&n.entry_generation>0&&
   n.cell?.[0]===x&&n.cell?.[1]===y;
 }
 function specialChoice(world,d,o){
@@ -42,6 +48,7 @@ function dittHint(dialog){
  return '只读提示 · 红蝙蝠龙须在口袋内达到 26 级。按 Q 核对，不会交宠。';
 }
 function unavailable(resource){
+ if(fieldReaders.has(resource))return '当前无法查看，请确认地图和人物位置后重新选择。';
  if(resource>=70&&resource<=74||[93,128].includes(resource))
   return '公会事务暂不可办。可在「社交 → 公会」查看自己的公会记录。';
  if(resource>=36&&resource<=41||resource===64||resource===65)
