@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const sandbox={window:{},performance:{now:()=>0}};
+const sandbox={window:{LowFireballPresentation:require('../../web/low-fireball-presentation.js')},performance:{now:()=>0}};
 vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/selfheal-presentation.js','utf8'),sandbox);
 const Presentation=sandbox.window.SelfHealPresentation;
 const json=value=>JSON.parse(JSON.stringify(value));
@@ -31,6 +31,29 @@ function setup(asset=pack(),options={}){
 let groups=0;
 async function test(name,fn){await fn();groups++;console.log('PASS '+name)}
 (async()=>{
+ await test('healing uses only the frozen caster type and the matching verified clip',()=>{
+  for(const type of [0,1,2,3]){
+   const {runtime,start,context,setTime}=setup();
+   context.world={player:{type}};assert(start());
+   const ticks=type<2?30:32;
+   const steps=Array.from({length:type<2?20:21},(_,i)=>({tile:i,ms:i%2?25:50}));
+   const clip={action:3,direction:0,duration_ms:ticks*25,steps};
+   const atlas={character_type:type,clips:[clip]};
+   const changed=(type+1)%4;
+   context.world.player.type=changed;
+   assert.equal(runtime.pose(changed,{...atlas,character_type:changed}),null);
+   assert.equal(runtime.pose(type,null),null);
+   assert.equal(runtime.poseAt(1,type,{...atlas,clips:[{...clip,direction:1}]}),null);
+   context.world.player.type=type;
+   for(let t=0;t<=ticks;t++){
+    setTime(1000+t*25);
+    assert.deepEqual(runtime.pose(type,atlas),runtime.poseAt(t,type,atlas));
+    assert.equal(runtime.pose(type,atlas)?.step,t===ticks?undefined:2*Math.floor(t/3)+Number(t%3===2));
+   }
+   assert(runtime.current);runtime.destroy();
+   assert.equal(runtime.poseAt(0,type,atlas),null);
+  }
+ });
  await test('spectator frame sampling never grants an owner cast, sound or tick',()=>{
   const {runtime,start}=setup();
   const ctx=canvas();

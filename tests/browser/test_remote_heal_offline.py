@@ -6,9 +6,9 @@ from test_social_scenes_offline import FIXTURE, SOURCES, settle
 from test_world_shell_offline import VIEWPORTS, seed
 
 
-def verify(page, out, report, *, shield=False):
+def verify(page, out, report, *, shield=False, role=0):
     seed(page)
-    page.evaluate((ROOT/FIXTURE).read_text(), True)
+    page.evaluate((ROOT/FIXTURE).read_text(), dict(type=role))
     page.wait_for_function("""()=>[...remotePresence.heroes.values()].some(h=>h.avatar.current)""")
     page.evaluate("""shield=>{
       const timeline=shield?ownerShieldPresentation:selfHealPresentation, original=timeline.drawAt;
@@ -45,7 +45,7 @@ def verify(page, out, report, *, shield=False):
       };
     }""", shield)
     skill = 'shield' if shield else 'selfheal'
-    report.update(synthetic=True, player_time_seconds=0, skill=skill)
+    report.update(synthetic=True, player_time_seconds=0, skill=skill, role=role)
     for width, height in VIEWPORTS:
         page.set_viewport_size(dict(width=width, height=height))
         settle(page)
@@ -61,7 +61,7 @@ def verify(page, out, report, *, shield=False):
         })""")
         samples = data.pop('samples')
         steps = data.pop('steps')
-        assert len(set(steps)) >= 6 and steps == sorted(steps) and max(steps)<20, steps
+        assert len(set(steps)) >= 6 and steps == sorted(steps) and max(steps)<(20 if role<2 else 21), steps
         assert not any(data.values()), data
         ticks = [s['tick'] for s in samples]
         assert len(set(ticks)) >= 10 and ticks == sorted(ticks), ticks
@@ -75,7 +75,10 @@ if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True)
     parser.add_argument('--shield', action='store_true')
+    parser.add_argument('--role',type=int,choices=range(4),default=0)
     args = parser.parse_args()
+    if args.shield and args.role:
+        parser.error('The shield observation is limited to role 0')
     prefix = 'remote-shield-' if args.shield else 'remote-heal-'
     raise SystemExit(run_page(args.output, prefix, (*SOURCES, __file__),
-                              lambda *a: verify(*a, shield=args.shield)))
+                              lambda *a: verify(*a, shield=args.shield, role=args.role)))

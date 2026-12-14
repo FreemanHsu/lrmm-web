@@ -12,7 +12,10 @@ async (withAvatar=false) => {
  const peer={kind:3,key:'3:'+id,id,name:'East',cell:cell.map(n=>n+1),budget:5,status:0,
   type:0,resource:0,appearance:0,color:0,equipment_observed:{},direction:0,
   level:31,entry_generation:900020,received_ms:performance.now()};
- if(withAvatar)Object.assign(peer,{color:8569,cell:[cell[0]+4,cell[1]+1]});
+ if(withAvatar){
+  const type=withAvatar.type??0;
+  Object.assign(peer,{type,resource:type,color:[8569,10719,5624,605][type],cell:[cell[0]+4,cell[1]+1]});
+ }
  const target={key:peer.key,name:peer.name,entry_generation:peer.entry_generation};
  const gear={item:5917,count:1,option:0,option_level:0,duration:0,synergy:0,synergy_level:0};
  const posts=[],original=w.player.name,originalMap=w.map;

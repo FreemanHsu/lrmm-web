@@ -102,6 +102,23 @@ function move(effect,destination,speed){
  effect.residual=0;
 }
 const spectatorMode=Symbol('spectator');
+const casterTicks=type=>uint(type,3)?(type<2?30:32):0;
+// Action 3 shares the same 40 Hz timing across spells. Logic can sample
+// without an atlas. Renderers must supply the currently selected atlas.
+function castPose(type,direction,tick,pack){
+ const duration=casterTicks(type);
+ if(!uint(direction,7)||!uint(tick)||tick>=duration)return null;
+ if(arguments.length>3){
+  if(pack?.character_type!==type||!Array.isArray(pack.clips))return null;
+  const clip=pack.clips.find(c=>c?.action===3&&c.direction===direction);
+  if(clip?.duration_ms!==duration*25||!Array.isArray(clip.steps)||clip.steps.length!==(duration===32?21:20))return null;
+  for(let i=0;i<clip.steps.length;i++){
+   const frame=clip.steps[i];
+   if(frame?.ms!==(i%2?25:50)||!uint(frame.tile))return null;
+  }
+ }
+ return {action:3,direction,step:2*Math.floor(tick/3)+(tick%3===2?1:0)};
+}
 class LowFireballPresentation {
  constructor(pack,{now=()=>performance.now(),audioFactory=url=>new Audio(url),baseUrl='fireball-low/'}={},mode){
   this.observer=mode===spectatorMode;
@@ -150,7 +167,7 @@ class LowFireballPresentation {
   const actors=Object.fromEntries(actorFields.map(k=>[k,binding[k]]));
   // hg000/100 action 3 has 20 steps. hg200/300 retain one last 50 ms step.
   // Only the actor timeline depends on type. The projectile may finish first.
-  const poseTicks=uint(actors.casterType,3)?(actors.casterType<2?30:32):0;
+  const poseTicks=casterTicks(actors.casterType);
   const instance={actors,poseTicks,family:this.pack.families[level<=2?'1-2':'3-4'],tick:0,lastLogicTick:binding.logicTick,poseCancelled:false,targetPoseCancelled:binding.dead,targetPoseState:null,
    casterDirection:direction(binding.ownerCell,binding.targetCell),effects:[]};
   this.current=instance;this._create(instance,1,binding,time);return true;
@@ -213,22 +230,10 @@ class LowFireballPresentation {
   if(!instance.targetPoseState&&instance.effects.every(e=>e.removed)&&(instance.poseCancelled||instance.tick>=instance.poseTicks))this.current=null;
   return true;
  }
- casterPose(pack){
+ casterPose(...atlas){
   if(!this._live()||!this.current||this.current.poseCancelled)return null;
-  const {tick,poseTicks,casterDirection:direction,actors}=this.current;
-  if(tick>=poseTicks)return null;
-  // Callers sampling the logical step need no art. Drawing requires the
-  // currently selected, matching atlas, including its full directional clip.
-  if(arguments.length){
-   if(pack?.character_type!==actors.casterType||!Array.isArray(pack.clips))return null;
-   const clip=pack.clips.find(c=>c?.action===3&&c.direction===direction);
-   if(clip?.duration_ms!==poseTicks*25||!Array.isArray(clip.steps)||clip.steps.length!==(poseTicks===32?21:20))return null;
-   for(let i=0;i<clip.steps.length;i++){
-    const frame=clip.steps[i];
-    if(frame?.ms!==(i%2?25:50)||!uint(frame.tile))return null;
-   }
-  }
-  return {action:3,direction,step:2*Math.floor(tick/3)+(tick%3===2?1:0)};
+  const {tick,casterDirection,actors}=this.current;
+  return castPose(actors.casterType,casterDirection,tick,...atlas);
  }
  targetPose(binding){
   if(!this.retainActors(binding)||!this.current.targetPoseState||!uint(binding.targetDirection,7))return null;
@@ -289,7 +294,7 @@ class LowFireballPresentation {
  destroy(){this.destroyed=true;this.reset(null);this.seen.clear();this.seenContext=null}
 }
 // Pure presentation primitives shared by skill13; the skill8 entry gate is unchanged.
-LowFireballPresentation.helpers=Object.freeze({validPack,blend,drawFrame,uint,sameArray,exactKeys,cell,foot,direction,projected,offsetFoot,move});
+LowFireballPresentation.helpers=Object.freeze({castPose,validPack,blend,drawFrame,uint,sameArray,exactKeys,cell,foot,direction,projected,offsetFoot,move});
 root.LowFireballPresentation=LowFireballPresentation;
 if(typeof module==='object'&&module.exports)module.exports=LowFireballPresentation;
 })(typeof window==='object'?window:globalThis);
