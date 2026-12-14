@@ -5,7 +5,6 @@ from urllib.parse import urlsplit
 from offline_page import GUARD,ROOT
 from test_hair_avatar_offline import CHROME,request_kind
 from test_fireball_offline import HISTORY,SETUP as FIRE
-CACHE=Path('/Users/jun/Repos/lrmm-web/web')
 SETUP=FIRE.replace('1725','1973').replace('OFFLINE FIREBALL','T973 OFFLINE MOTION').replace('await __seedFire();window.__calls=[];',"""
  s.epoch+=window.__fixtureEpoch=(window.__fixtureEpoch||0)+1;
  w.map_collision.epoch=s.epoch;w.skill_effects.epoch=s.epoch;
@@ -117,15 +116,15 @@ def run(output):
  out.mkdir(parents=True)
  r=dict(status='running',actual_browser=False,actual_game_server=False,synthetic_authority=True,checks=[],blocked=[],errors=[],cleanup={},limits=['No real move, cast, MP debit, acceptance or persistence proof.','Only post transport and authority inputs simulated; normal command, simulation, private envelope, select/confirm and refresh remain intact.'])
  server=thread=pw=browser=page=None;start=time.monotonic()
- sources=[Path(__file__),ROOT/'web/world-player.js',ROOT/'web/monster-stun-ui.js',ROOT/'web/live-connection.js',ROOT/'web/owner-motion-envelope.js']
+ sources=[Path(__file__),ROOT/HISTORY,ROOT/'tests/browser/test_fireball_offline.py',ROOT/'web/world-player.js',ROOT/'web/monster-stun-ui.js',ROOT/'web/live-connection.js',ROOT/'web/owner-motion-envelope.js']
  def hashes():return {str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}
  try:
   paths={}
-  # Fixed web-only fallback, no configs or credentials. Worktree always wins.
-  for base in (CACHE,ROOT/'web'):
-   for p in base.rglob('*'):
-    if p.is_file() and p.resolve().is_relative_to(base.resolve()) and p.suffix.lower() in {'.js','.json','.html','.css','.png','.webp','.gif','.wav','.ico'}:
-     paths['/'+str(p.relative_to(base))]=p
+  # A missing local asset must fail this run, even if another checkout has it.
+  base=(ROOT/'web').resolve()
+  for p in base.rglob('*'):
+   if p.is_file() and p.resolve().is_relative_to(base) and p.suffix.lower() in {'.js','.json','.html','.css','.png','.webp','.gif','.wav','.ico'}:
+    paths['/'+str(p.relative_to(base))]=p
   if len(paths)>2048 or sum(p.stat().st_size for p in paths.values())>768*1024*1024:raise ValueError('Static budget exceeded')
   r['source_commit']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip();r['source_sha256']=hashes();r['static_requests']=[]
   class Handler(http.server.SimpleHTTPRequestHandler):
@@ -136,7 +135,9 @@ def run(output):
     super().do_GET()
    def do_POST(self):self.send_error(403)
    do_PUT=do_DELETE=do_PATCH=do_HEAD=do_OPTIONS=do_POST
-  server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)
+  class Server(http.server.ThreadingHTTPServer):
+   request_queue_size=128
+  server=Server(('127.0.0.1',0),Handler)
   if server.server_port==18800:raise RuntimeError('Forbidden port')
   thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start();origin=f'http://127.0.0.1:{server.server_port}';r['origin']=origin
   from playwright.sync_api import sync_playwright
