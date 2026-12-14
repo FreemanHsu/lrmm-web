@@ -245,6 +245,7 @@ class NpcUI {
  async select(option){
   const d=this.flow.dialog;if(!d)throw Error('对话已失效');
   if(otherClass(this.world,d.resource))throw Error('职业不符，只能查看问候。');
+  if(d.resource===201&&option.id>=92)throw Error('强化制作暂未开放，请按 Q 核对材料。');
   if(d.resource===201&&[52,62,82].includes(option.id))throw Error('请使用单独的任务预览。');
   if(!specialChoice(this.world,d,option))throw Error('此处只能查看已核对的菜单。');
   if(fareChoice(d,option))return window.fareUI?.preview(d);
@@ -282,7 +283,7 @@ class NpcUI {
   const ready=valid(),preview=this.kellyReview,sent=c&&this.kellySent===c;
   if(!ready)this.kellyReview=null;
   const review=ready&&!sent&&preview?.candidate===c;
-  const confirmed={52:'已接取。可在特殊道具商人处购买一瓶解除诅咒药水。',62:'已出示药水。请继续当前对话，交药须另行确认。',82:'交药及接取第二阶段已核实，制作暂未开放。'};
+  const confirmed={52:'已接取。可在特殊道具商人处购买一瓶解除诅咒药水。',62:'已出示药水。请继续当前对话，交药须另行确认。',82:'交药及接取第二阶段已核实，制作暂未开放。按 Q 核对材料。'};
   const note=v?.status==='unknown'?'任务结果待核，请保留记录，勿重复提交。':v?.status==='pending'?'正在核对任务与背包。':
    ready?sent?'已提交，请等待核对，不要重复操作。':review?detail[1]:'请选择下方的任务预览。':
    v?.status==='interrupted'?'出示后原对话已中断，请保留药水和任务记录，勿重复出示。':
@@ -488,12 +489,14 @@ class NpcUI {
     };
    }
    const level=this.world?.player?.level;
-   const wrongLevel=d.resource===201&&([52,62,82].includes(option.id)||option.id===72&&
-     !(this.flow.kelly?.status==='confirmed'&&this.flow.kelly.choice===62))||d.resource===355&&[2,3].includes(option.id)&&
+   const kellyLocked=d.resource===201&&(option.id>=92||[52,62,82].includes(option.id)||option.id===72&&
+     !(this.flow.kelly?.status==='confirmed'&&this.flow.kelly.choice===62));
+   const wrongLevel=d.resource===355&&[2,3].includes(option.id)&&
      !(Number.isInteger(level)&&level>=1+50*(option.id-2)&&level<=50*(option.id-1));
-   const allowed=otherClass(this.world,d.resource)?false:dittReview(this.world,d.resource)?[12,22].includes(option.id)&&window.professionUI?.canPreview(d):!wrongLevel&&specialChoice(this.world,d,option)&&(fareChoice(d,option)&&window.fareUI?.canPreview(d)||[265,269,322].includes(d.resource)&&window.professionUI?.canPreview(d)||(this.capabilities[d.resource]?.choices||[]).includes(option.id)||guidanceChoice(d,option)&&window.npc300GuidanceUI?.canPreview(d)||d.resource===383&&option.id===2&&window.starterRewardUI?.canPreview(d)||learningChoice(d,option)&&window.skillLearningUI?.canPreview(d)||questChoice(d,option)&&window.questActionUI?.canPreview(d))&&option.id>0&&d.options.filter(o=>o.id===option.id).length===1;
+   const allowed=otherClass(this.world,d.resource)?false:dittReview(this.world,d.resource)?[12,22].includes(option.id)&&window.professionUI?.canPreview(d):!kellyLocked&&!wrongLevel&&specialChoice(this.world,d,option)&&(fareChoice(d,option)&&window.fareUI?.canPreview(d)||[265,269,322].includes(d.resource)&&window.professionUI?.canPreview(d)||(this.capabilities[d.resource]?.choices||[]).includes(option.id)||guidanceChoice(d,option)&&window.npc300GuidanceUI?.canPreview(d)||d.resource===383&&option.id===2&&window.starterRewardUI?.canPreview(d)||learningChoice(d,option)&&window.skillLearningUI?.canPreview(d)||questChoice(d,option)&&window.questActionUI?.canPreview(d))&&option.id>0&&d.options.filter(o=>o.id===option.id).length===1;
    b.disabled=!ready||this.busy||!!pending||!!this.flow.uncertain||((window.petUI?.busy||(window.petReviveUI?.busy||window.petSynthesisUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||(window.equipmentUI?.busy||window.petEquipmentUI?.busy||window.petUnequipUI?.busy)||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||window.petHealUI?.busy||window.fireballUI?.busy||(window.monsterStunUI?.busy||window.petStatItemUI?.busy))||window.skillLearningUI?.busy||window.questActionUI?.busy))))||this.world?.skill_operation?.status==='pending')||!allowed;
-   b.title=wrongLevel?'请选择当前等级对应的牧场':allowed?'':'此选项的结果尚未完成核验';
+   b.title=kellyLocked?(option.id>=92?'制作暂未开放，请按 Q 核对材料':option.id===72?'请先核对出示药水的结果':'请使用单独的任务预览'):
+    wrongLevel?'请选择当前等级对应的牧场':allowed?'':'此选项的结果尚未完成核验';
    return b;
   });
   if(changed){

@@ -114,6 +114,23 @@ class Kelly(unittest.IsolatedAsyncioTestCase):
             await self.send(obj)
         self.assertEqual(len(self.sent),6)
 
+    async def test_stage_two_does_not_dispatch_or_open_cart(self):
+        await self.send(await self.present())
+        for packet in (b'\x85\5\0',dialogue(*REPLIES[82]),b'\x42\xaa\0\1'):
+            await self.b.on_packet(packet,18)
+        self.assertEqual(self.b.world['quests'],{'169':2,'170':1})
+        self.assertEqual(self.b.kelly.rows[-1]['status'],'confirmed')
+        before=self.path.read_bytes()
+        await self.read(1,('你还想了解更多？',[(92,'是的，先生'),(93,'合成说明')]))
+        sent=list(self.sent)
+        rev=self.b.dialog_session.revision
+        for n in (92,93,102,112,113,122,123,124,125,132,133,134,135,*range(142,158),*range(250,266)):
+            with self.subTest(choice=n), self.assertRaises(ValueError):
+                await self.b.api_post('/api/npc/select',dict(self.obj,choice=n,revision=rev,request_id='cart'+str(n)))
+        self.assertEqual(self.sent,sent)
+        self.assertEqual(self.path.read_bytes(),before)
+        self.assertEqual(self.b.world['inventory']['pocket'],{})
+
     async def test_preimage_must_persist(self):
         obj=await self.draft()
         with patch.object(self.b.kelly.store,'write',side_effect=OSError()):

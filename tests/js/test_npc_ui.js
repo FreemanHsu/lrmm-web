@@ -220,6 +220,18 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
   step('confirm').onclick();step('confirm').onclick();await new Promise(setImmediate);
   assert.equal(attempts.length,2);
   assert.deepEqual(attempts[1],['/api/quests/kelly',next]);
+  assert.match(buttons()[0].title,/单独的任务预览/);
+  for(const id of [92,93,102,112,113,122,135,142,157,250,265]){
+   ui.capabilities[201].choices=[id];
+   const option={id,text:'合成'};
+   ui.flow={dialog:{npc:32,resource:201,revision:id,text:'menu',options:[option]},kelly:{status:'confirmed',choice:82}};
+   ui.paint();
+   assert.equal(buttons()[0].disabled,true);
+   assert.match(buttons()[0].title,/按 Q 核对材料/);
+   assert.match(step('note').textContent,/按 Q 核对材料/);
+   await assert.rejects(ui.select(option),/制作暂未开放/);
+  }
+  assert.equal(attempts.length,2);
   ui.post=dispatch;live.entryGeneration=before;delete ui.world.inventory;
   assert.deepEqual(posts,[]);
   Object.assign(npc,original);delete npc.entry_generation;delete ui.world.map;

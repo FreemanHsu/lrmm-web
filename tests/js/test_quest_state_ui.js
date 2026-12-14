@@ -1,5 +1,28 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+{
+ const {caption}=require('../../web/quest-journal.js');
+ const w={quests_snapshot_complete:true,quests:{169:2,170:1},inventory:{pocket:{}}};
+ const describe=i=>caption('170',1,w,i);
+ [4286,4286,8017,8018,8019,4293].forEach((item,slot)=>w.inventory.pocket[slot]={slot,item,count:slot+1});
+ assert.match(describe(0),/龙之炎 ×3.*\n.*\n小玻璃瓶 ×3 · 龙鳞\n大玻璃瓶 ×4 · 龙的宝玉/);
+ assert.doesNotMatch(describe(0),/解除诅咒|冲突/);
+ for(const [index,expected] of ['龙之炎','暗之魔法书','独角兽之角','天使之翼','昆虫化石','生命之花','鬼魂的宝藏','钢铁之心'].entries()){
+  assert.ok(describe(index).includes(expected));
+  assert.equal(describe(index).includes('冲突'),index>=6);
+ }
+ assert.match(describe(6),/魔法棒[\s\S]*混沌的结晶[\s\S]*红金属、机械生命的钥匙/);
+ assert.match(describe(7),/钢铁之心 ×6[\s\S]*红金属[\s\S]*机械生命的钥匙[\s\S]*魔法棒、混沌的结晶/);
+ w.inventory.pocket[5].slot=7;
+ assert.match(describe(7),/钢铁之心 待同步/);
+ w.quests_snapshot_complete=false;
+ assert.doesNotMatch(describe(0),/玻璃瓶/);
+ w.quests_snapshot_complete=true;delete w.quests[169];
+ assert.doesNotMatch(describe(0),/玻璃瓶/);
+ w.quests={169:2,170:2};
+ for(const id of ['169','170'])assert.match(caption(id,2,w),/无需再次交药/);
+ console.log('Kelly: eight family menus, disputed results, counts and closed quests passed');
+}
 global.window={};
 vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/gameplay-ui.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','utf8'));

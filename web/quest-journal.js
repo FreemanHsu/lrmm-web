@@ -270,33 +270,59 @@
   return warning+'该分支尝试扣除背包中的全部三类圣物，包括重复件。未开放交付。\n'+
    relics(w,'背包持有');
  }
- function caption(id,state,world){
+ // D003 menu order. The last two families disagree with the item table.
+ const kellyFamilies=[
+  ['龙','龙之炎','龙鳞','龙的宝玉'],
+  ['恶魔','暗之魔法书','蝙蝠翅膀','恶魔的契约书'],
+  ['兽','独角兽之角','尖利的牙齿','猛兽的雕像'],
+  ['鸟','天使之翼','风之羽','风的结晶'],
+  ['昆虫','昆虫化石','甘露','彩虹虫壳子'],
+  ['植物','生命之花','生命的树枝','生命的树叶'],
+  ['神秘','鬼魂的宝藏','魔法棒','混沌的结晶'],
+  ['机械','钢铁之心','红金属','机械生命的钥匙']
+ ];
+ const kellyActive=w=>w?.quests_snapshot_complete===true&&w.quests?.[169]===2&&w.quests[170]===1;
+ function kellyText(state,w,index){
+  if(state===2)return '第二阶段已完成。请保留材料，无需再次交药。';
+  if(state!==1||!kellyActive(w))return '请核对两阶段任务记录。强化制作暂未开放。';
+  const totals=pocketTotals(w),[family,item,small,large]=kellyFamilies[index];
+  const count=id=>totals?' ×'+(totals.get(id)||0):' 待同步';
+  const conflict=index>=6?kellyFamilies[index===6?7:6]:null;
+  return family+'系 · 仅核对背包，强化制作暂未开放。\n'+
+   '第一格候选 '+item+count(4286+index)+'，第二格待核实。\n'+
+   '第三格候选 · 持有量与菜单名称\n'+
+   '小玻璃瓶'+count(8017)+' · '+small+'\n大玻璃瓶'+count(8018)+' · '+large+
+   (conflict?'\n名称冲突！按编号分别为'+conflict[2]+'、'+conflict[3]+'。请保留材料。':'');
+ }
+ function caption(id,state,world,family=0){
   if(advanced.has(id))return advancedText(id,state,world);
   if(id==='107')return goddessFinal(state,world);
   if(legacy.has(id)||id==='146')return legacyText(id,state,world);
   if(stones.has(id))return stoneText(id,state,world);
   if(tree.has(id))return treeText(id,state,world);
   if(id==='169'){
+   if(state===2&&world?.quests?.[170]===2)return '两个阶段均已完成，无需再次交药。';
    if(state===2)return world?.quests?.[170]===1?'已完成。第二阶段已接取。':'已出示药水。交药须继续与凯利克的原对话并另行确认。';
    if(state!==1)return '任务状态待核实。';
    const totals=pocketTotals(world);
    const n=totals?(totals.get(8019)||0):'待同步';
    return '马吉利塔 · 凯利克（130，95）。解除诅咒药水 '+n+' / 1。特殊道具商人（97，104）有售。出示与交药分开确认。';
   }
-  if(id==='170')return '凯利的测试第二阶段。强化制作暂未开放。';
+  if(id==='170')return kellyText(state,world,family);
   if(profession(id))return professionText(id,state,world);
   return '原版任务说明 · 奖励以服务器实际发放为准';
  }
  function mount(panel){
   const list=panel.querySelector('.journal-list'),sheet=panel.querySelector('figure');
-  let selected=null,session=null,signature=null,shownReceipt=null,guide=null;
+  let selected=null,session=null,signature=null,shownReceipt=null,guide=null,picker=null,family=0;
   function refreshGuide(){
    if(!guide)return;
-   const text=caption(selected,session.quests[selected],session);
+   const text=caption(selected,session.quests[selected],session,family);
    if(guide.textContent!==text)guide.textContent=text;
   }
   function choose(row){
-   selected=row.id;
+   if(row.id!=='170'||!kellyActive(session))family=0;
+   selected=row.id;picker=null;
    for(const node of list.children)node.setAttribute('aria-pressed',String(node.dataset.quest===selected));
    const note=document.createElement('figcaption');
    guide=null;
@@ -314,13 +340,28 @@
    image.onerror=()=>{if(image.parentNode===sheet)image.replaceWith('原版任务页未载入。')};
    image.src='quest-journal/'+row.id+'.png';
 
-   sheet.replaceChildren(image,note);
+   if(row.id==='170'&&kellyActive(session)){
+    const select=document.createElement('select');
+    select.setAttribute('aria-label','核对凯利合成材料');
+    for(const [name] of kellyFamilies){
+     const option=document.createElement('option');
+     option.textContent=name+'系 · 核对材料';select.append(option);
+    }
+    select.selectedIndex=family;
+    select.onchange=()=>{
+     if(select!==picker||select.parentNode!==sheet||panel.hidden||!kellyActive(session))return;
+     if(!kellyFamilies[select.selectedIndex])return;
+     family=select.selectedIndex;refreshGuide();
+    };
+    picker=select;sheet.replaceChildren(image,select,note);
+   }else sheet.replaceChildren(image,note);
   }
   return (world,busy,operation)=>{
    const log=world?.quests;
-   const next=log?JSON.stringify(log):null;
+   const next=log?JSON.stringify([log,kellyActive(world)]):null;
    const hidden=!!busy||!log||next==='{}';
    if(panel.hidden!==hidden)panel.hidden=hidden;
+   if(session!==world||!kellyActive(world))family=0;
    if(session!==world){selected=null;shownReceipt=null}
    // The log can arrive before the complete receipt, or vice versa.
    // Follow a new acceptance once, then respect manual browsing.
@@ -332,7 +373,7 @@
     if(!hidden)refreshGuide();
     return;
    }
-   session=world;signature=next;guide=null;
+   session=world;signature=next;guide=null;picker=null;
    list.replaceChildren();sheet.replaceChildren();
    const rows=log?entries(log,root.QUEST_CATALOG):[];
    if(!rows.length){selected=null;return}
