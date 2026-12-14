@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[九 AD](../evidence/client-phase-9/quest-review.md)对照 F06、F07、F09 的原任务图、16 个选项和物品表。选择系别核对持有量是网页辅助功能。未追加原版窗口实操或发奖证据。
+
 [十 X](../evidence/client-phase-10/events.md)补 [F09、F16](PLAYER-FLOWS.md) 与 [I106–107](systems/interface.tsv)。活动签到员的实服实体、资源文件头、地牢脚本分别记录。马吉利塔确认流氓兔探险队菜单，未确认节日活动及传送资格。[七 M](../evidence/client-phase-7/trade.md)复核 F15、K30，缺任一原服终态只做内存回放。
 
 [九 AB、AC](../evidence/client-phase-9/stage-acceptance.md)补 [F09](PLAYER-FLOWS.md)、[W32–36、W40–44、W56](systems/world.tsv)。原版提供任务标题和图，数量提示与风险说明由网页按本服资料生成。实服 Q 只复看四个已有任务。四位导师对非对应职业均有普通页面样本，余下组合仅为离线测试。原版同期录像和高阶交付未补。

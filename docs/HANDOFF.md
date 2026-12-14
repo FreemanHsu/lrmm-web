@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-15
 
+[凯利](evidence/client-phase-9/quest-review.md)需先确认第二阶段选项实际回传、第二格语义及两系错名，保留材料，不向原服试投。八 Y 的制作表和这条任务使用不同依据。
+
 [十 X](evidence/client-phase-10/stage-acceptance.md)最新甲 10x-02 saved，1806 独立重登，1808 离线。五端无新增未决。原来 7e-01 的交易凭据目前可由 python3 -B tools/review_trade_interruption.py 复核，换成新交易后不能沿用该凭据。乙、丙仍在 006，未进行其他登录。
 
 12 月 15 日接续先看[本轮任务](tasks/CLIENT-7-10.md)和[九 AB、AC](evidence/client-phase-9/stage-acceptance.md)。独立重登基线为 9ab-01 甲 saved、9ac-02 丁 saved。乙和丙简仍以 8x-01 最后在线检查点为准，切勿当作已重登。五端离线。不要重做九 V、八 W 的一次性操作。主线先保留原有场景、连接、地图等提取，再合入本线导航状态通知。

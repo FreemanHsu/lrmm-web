@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[凯利材料](evidence/client-phase-9/quest-review.md)只由当前完整任务列表和背包投影生成。选择保存在当前任务面板内，不改角色记录、不持久化、不调 NPC 接口。
+
 [探险队](evidence/client-phase-10/events.md)按城镇标识、资源、出生格和代次分开。地图菜单只负责引路，npc_policy 只允许打开，npc-ui 复核说话人和禁用所有选择。共用同一图集不会扩大准入范围。
 
 [职业任务](evidence/client-phase-9/profession.md)在现有任务窗口按角色、任务状态和快照生成说明。world-player 在导航状态改变时通知 npc-ui，不触发打开或代选。原服网关在申请和实际发送前分别核对导师与角色归属。页面只按能力和可观察状态提供选项。

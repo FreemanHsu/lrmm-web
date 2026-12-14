@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 [九 AD](../evidence/client-phase-9/stage-acceptance.md) b0ef0c6b 核对凯利第二阶段八系持有量与错名，制作仍关闭。[八 Y](../evidence/client-phase-8/advanced.md) 65d88dd4 制作表共 167 行，126 行数值完整，其中 20 行名称有争议。两项均未登录，沿用十 X 末态。乙丙在 006 的继续测试待另行明确授权。
+
 12 月 15 日 [十 X](../evidence/client-phase-10/stage-acceptance.md) b1ff81ab、0af3dbee。首次部分名称匹配到两支队，零询问，后按完整名称实看 057 一次。甲 1806 重登入图 057（155，103）。五端末行 1808、772、332、97、95，均离线，无新增未决，已释放。未赴 059、063。乙、丙 006 范围仍待答复。[七 M](../evidence/client-phase-7/trade.md) e28d2eae 只读复核 7e-01 原始成交和 15 个反例。
 
 12 月 15 日 [九 AB、AC](../evidence/client-phase-9/stage-acceptance.md) ab7b3df2、4d90ef56、4468ab3f、a7dd2f5f、7b1da543。甲两轮 Q，丁导航中断言、三次问候与两轮独立重登。末行甲至戊 1800、772、332、97、95，全离线，锁释放，无新增未决。丁 057（132，82），甲 057（155，103）。可离线执行 python3 -B tools/review_profession_visits.py 复核 9ab-01、9ac-01、9ac-02。乙、丙 006 的单独答复仍待，勿沿用已执行的一次性路线或合成授权。

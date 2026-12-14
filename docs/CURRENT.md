@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-15
 
+[九 AD](evidence/client-phase-9/stage-acceptance.md) b0ef0c6b 已用原件、离线网关和四档浏览器验证材料核对。没有新实服操作。另见[八 Y](evidence/client-phase-8/advanced.md)生成之书的独立制作表。
+
 [十 X](evidence/client-phase-10/stage-acceptance.md)甲在 057 分清两支探险队，核对四个不可选的目的地。没传送，独立重登无资产变化。059、063 两处首轮菜单已做离线回归，待实测。全员离线，八 X 的乙和丙简仍在 006 待核。
 
 [九 AB、AC](evidence/client-phase-9/stage-acceptance.md)甲看四页任务，丁看三位其他职业导师。独立重登后在 057（155，103）和（132，82）。保留首次导航途中被拒绝的记录。没有交宠、扣物或新增任务阶段。乙和丙简仍在 006，返城与宠技未验。
