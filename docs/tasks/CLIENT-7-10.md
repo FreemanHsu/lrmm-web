@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 [十 X](../evidence/client-phase-10/stage-acceptance.md) b1ff81ab、0af3dbee。首次部分名称匹配到两支队，零询问，后按完整名称实看 057 一次。甲 1806 重登入图 057（155，103）。五端末行 1808、772、332、97、95，均离线，无新增未决，已释放。未赴 059、063。乙、丙 006 范围仍待答复。[七 M](../evidence/client-phase-7/trade.md) e28d2eae 只读复核 7e-01 原始成交和 15 个反例。
+
 12 月 15 日 [九 AB、AC](../evidence/client-phase-9/stage-acceptance.md) ab7b3df2、4d90ef56、4468ab3f、a7dd2f5f、7b1da543。甲两轮 Q，丁导航中断言、三次问候与两轮独立重登。末行甲至戊 1800、772、332、97、95，全离线，锁释放，无新增未决。丁 057（132，82），甲 057（155，103）。可离线执行 python3 -B tools/review_profession_visits.py 复核 9ab-01、9ac-01、9ac-02。乙、丙 006 的单独答复仍待，勿沿用已执行的一次性路线或合成授权。
 
 12 月 14 日 [八 X](../evidence/client-phase-8/stage-acceptance.md) e8fb971a、70e48106、1ffe595a、051b38be。双端实走到 006，因遇袭和掉经验风险自动审批拒绝继续步行。乙、丙简分别在（62，215）、（58，217）满血退出。末行依次 1795、772、332、87、95，五端离线，无新增未决，租约已释放。未施法。`python3 -B tools/review_pet_observers.py` 仅核本机 14 个在线检查点。重登核账、返城、实服选怪和同场双端施法特效仍缺，等待新范围答复，不能沿用八 W 或九 V。其余三阶段缺口继续保留。

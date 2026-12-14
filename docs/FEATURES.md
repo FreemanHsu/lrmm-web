@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+[十 X](evidence/client-phase-10/events.md)补 F09、F16、I106–107。分清同城两队，057 实收四项，059、063 同名不同条件。没有进场或领取权限。[七 M](evidence/client-phase-7/trade.md)补 F15、K30，缺任一确认仍保留未知。
+
 [九 AB、AC](evidence/client-phase-9/stage-acceptance.md)补 F09、W32–36、W40–44、W56。Q 保留原图，另列四职业日志与背包、口袋核对。非本职业首轮问候四处有实服样本。没有增加职业交付授权。
 
 [八 X](evidence/client-phase-8/skills.md)补 F04、B41、B43、B60、B66。玩家可按出战宠位置选择八格内的静止怪物，预览时复核名字、距离和 MP。旁观宠物动作和目标特效已通过合成回放，实服仅测到移动和超距保护。

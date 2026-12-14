@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[十 X](../evidence/client-phase-10/events.md)补 [F09、F16](PLAYER-FLOWS.md) 与 [I106–107](systems/interface.tsv)。活动签到员的实服实体、资源文件头、地牢脚本分别记录。马吉利塔确认流氓兔探险队菜单，未确认节日活动及传送资格。[七 M](../evidence/client-phase-7/trade.md)复核 F15、K30，缺任一原服终态只做内存回放。
+
 [九 AB、AC](../evidence/client-phase-9/stage-acceptance.md)补 [F09](PLAYER-FLOWS.md)、[W32–36、W40–44、W56](systems/world.tsv)。原版提供任务标题和图，数量提示与风险说明由网页按本服资料生成。实服 Q 只复看四个已有任务。四位导师对非对应职业均有普通页面样本，余下组合仅为离线测试。原版同期录像和高阶交付未补。
 
 [八 X](../evidence/client-phase-8/skills.md)补 [F04](PLAYER-FLOWS.md) 与 [B41、B43、B60、B66](systems/actors.tsv)。按施法宠选静止怪物为网页辅助操作。原件可验证图层、动作与步长，合成广播可验证旁观绘制。尚缺同场原服两端施法与原版同期画面对照。

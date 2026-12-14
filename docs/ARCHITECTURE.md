@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[探险队](evidence/client-phase-10/events.md)按城镇标识、资源、出生格和代次分开。地图菜单只负责引路，npc_policy 只允许打开，npc-ui 复核说话人和禁用所有选择。共用同一图集不会扩大准入范围。
+
 [职业任务](evidence/client-phase-9/profession.md)在现有任务窗口按角色、任务状态和快照生成说明。world-player 在导航状态改变时通知 npc-ui，不触发打开或代选。原服网关在申请和实际发送前分别核对导师与角色归属。页面只按能力和可观察状态提供选项。
 
 [旁观宠技](evidence/client-phase-8/skills.md)在同一场景绘制。SkillArt 按可见宠物或本人能力加载固定资源，RemotePresence 按连接和入图代次维护旁观实例，PetFamilyPresentation 复用已校验的帧表。本人回执、声音和去重记录与旁观实例隔离。PetTargetUI 通过 world-player 的回调更新既有目标，未新增网关接口。
