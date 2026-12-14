@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-15
 
+最新甲为 [10aa-01](evidence/client-phase-10/stage-acceptance.md) saved，重登 1811 未持票，1813 离线。乙丙仍待 006 核账。七 N、八 AA、十 Z 的未决、归属与仓库撤权反例已补，不能把本机复核当成新的原服操作。
+
 [凯利](evidence/client-phase-9/quest-review.md)需先确认第二阶段选项实际回传、第二格语义及两系错名，保留材料，不向原服试投。八 Y 的制作表和这条任务使用不同依据。
 
 [十 X](evidence/client-phase-10/stage-acceptance.md)最新甲 10x-02 saved，1806 独立重登，1808 离线。五端无新增未决。原来 7e-01 的交易凭据目前可由 python3 -B tools/review_trade_interruption.py 复核，换成新交易后不能沿用该凭据。乙、丙仍在 006，未进行其他登录。

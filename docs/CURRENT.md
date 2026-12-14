@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-15
 
+[十 AA](evidence/client-phase-10/stage-acceptance.md)实服核过马吉利塔坎布探险队无票提示。甲独立重登后角色和资产未变。三城首轮均可查看，没有购买或传送入口。
+
 [九 AD](evidence/client-phase-9/stage-acceptance.md) b0ef0c6b 已用原件、离线网关和四档浏览器验证材料核对。没有新实服操作。另见[八 Y](evidence/client-phase-8/advanced.md)生成之书的独立制作表。
 
 [十 X](evidence/client-phase-10/stage-acceptance.md)甲在 057 分清两支探险队，核对四个不可选的目的地。没传送，独立重登无资产变化。059、063 两处首轮菜单已做离线回归，待实测。全员离线，八 X 的乙和丙简仍在 006 待核。
