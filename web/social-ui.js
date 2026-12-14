@@ -509,6 +509,7 @@
    const hint=this.add(node,'small','');
    hint.id='guild-refresh-hint';hint.setAttribute('role','status');
    this.paintRosterHint();
+   const press=root.ChatUI.draftPress(send);
    let composing=false;
    const valid=()=>this.current()&&node.contains(field)&&this.guild?.view?.channel&&
     this.matchesRoster(this.guild.view)&&
@@ -520,11 +521,15 @@
      !/^[\x20-\x7e\u4e00-\u9fa5\uff01-\uff5e\u3000〇、。…—·“”‘’《》〈〉「」『』【】￥]+$/.test(text)||
      text.replace(/[^\x20-\x7e]/g,'xx').length>127;
    };
-   field.oninput=update;
-   field.addEventListener('compositionstart',()=>{composing=true;update()});
+   field.oninput=()=>{press.edit();update()};
+   field.addEventListener('compositionstart',()=>{press.edit();composing=true;update()});
    field.addEventListener('compositionend',()=>{composing=false;update()});
-   field.onkeydown=e=>{if(e.key==='Enter'){e.stopPropagation();if(!composing&&!e.isComposing)e.preventDefault()}};
+   field.onkeydown=e=>{if(e.key==='Enter'){e.stopPropagation();if(!composing&&!e.isComposing&&e.keyCode!==229)e.preventDefault()}};
    send.onclick=async()=>{
+    if(!press.take()){
+     if(valid())this.note('公会草稿已变化，未发送。请重新核对。');
+     return;
+    }
     update();if(send.disabled||!root.crypto?.randomUUID)return;
     const ticket=this.guildSend={},text=field.value;
     field.disabled=true;update();

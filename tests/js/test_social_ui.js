@@ -17,6 +17,7 @@ function fixture(){
  const target={key:'3:9',name:'Other',entry_generation:4,kind:3};
  const window={crypto:require('node:crypto').webcrypto,chatUI:{chat:{contacts:{peers:[{...target,generation:4}]}}}};
  vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/guild-view.js','utf8'),{window});
+ vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/chat-ui.js','utf8'),{window});
  vm.runInNewContext(fs.readFileSync(__dirname+'/../../web/social-ui.js','utf8'),{window});
  const c={epoch:3,phase:'online',generation:11,world:{entities:{'3:9':target},player:{gold:20},inventory:{pocket:{}}},ready:true};
  const base={epoch:3,entry_generation:8,revision:1};
@@ -396,6 +397,17 @@ function grouped(){
   field.value='会内集合';field.oncompositionstart();field.oninput();
   await send.onclick();assert.equal(calls.length,1);
   field.oncompositionend();
+  for(const input of ['pointer','key']){
+   if(input==='pointer')send.onpointerdown();else send.onkeydown({key:' '});
+   field.value='另一条草稿';field.oninput();
+   field.value='会内集合';field.oninput();
+   await send.onclick();assert.equal(calls.length,1);
+   assert.equal(field.value,'会内集合');
+  }
+  let prevented=0;
+  field.onkeydown({key:'Enter',keyCode:229,stopPropagation(){},preventDefault(){prevented++}});
+  assert.equal(prevented,0);
+  send.onpointerdown();
   const attempt=send.onclick();await send.onclick();await panel.find('read').onclick();
   assert.equal(calls.length,2);assert.equal(calls[1].path,'/api/guild/chat');
   assert.equal(calls[1].body.text,field.value);assert.equal(calls[1].body.revision,5);

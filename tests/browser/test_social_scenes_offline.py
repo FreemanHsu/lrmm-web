@@ -138,6 +138,26 @@ def exercise(page, out, report, size):
     assert '会内消息2' in guild.inner_text(), guild.inner_text()
     field.evaluate("n=>n.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true}))")
     assert visible(page, '#guild-send', scroll=True).is_enabled(), ('commit',field.input_value())
+    guild_send = page.locator('#guild-send')
+    guild_send.focus()
+    page.keyboard.down('Space')
+    field.evaluate("""el=>{
+      for(const value of ['另一条草稿','组队集合']){
+        el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+    }""")
+    page.keyboard.up('Space')
+    assert page.evaluate('socialFixture.posts.length') == start
+    assert field.input_value()=='组队集合' and guild_send.is_enabled()
+    guild_send.hover()
+    page.mouse.down()
+    field.evaluate("""el=>{
+      for(const edge of ['compositionstart','compositionend'])
+        el.dispatchEvent(new CompositionEvent(edge,{bubbles:true}));
+    }""")
+    page.mouse.up()
+    assert field.input_value()=='组队集合' and guild_send.is_enabled()
+    assert page.evaluate('socialFixture.posts.length') == start
     shot('guild-channel')
     old = field.element_handle()
     page.evaluate("socialFixture.channelMismatch()")
