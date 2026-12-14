@@ -75,6 +75,30 @@ test('the selected city alone can release a pending charge, even on the same men
   x.receive(old);assert(x.status.includes('确认抵达'+name));
  }
 });
+test('show current travel constraints separately from an old receipt, never infer a new quote',()=>{
+ for(const reason of ['funds','ring','extra','expired','unknown']){
+  const s=cityOffers();delete s.fare_alternatives;s.fare_candidate=null;
+  s.fare_operation=op('confirmed',{epoch:2,resource:233});
+  const pocket=s.world.inventory.pocket;
+  if(reason==='funds')s.world.player.gold=499;
+  if(reason==='ring')delete pocket[7];
+  if(reason==='extra')pocket[8]={...ring(),slot:8};
+  if(reason==='expired')pocket[7].duration=1;
+  const x=setup(s);
+  assert(!x.preview());assert.match(x.status,/当时余额 238 GP/);
+  assert.match(x.status,reason==='funds'?/当前余额 499 GP.*不足/:reason==='unknown'?/未取得本次报价/:/普通传送戒指/);
+  assert.equal(x.calls.length,0);
+ }
+});
+test('city fare warns when the selected trip leaves less than a return fare',()=>{
+ for(const gold of [500,999,1000]){
+  const s=cityOffers();s.world.player.gold=gold;
+  for(const q of [...s.fare_alternatives,s.fare_candidate])q.gold=gold;
+  const x=setup(s);assert(x.ui.preview(s.npc_session.dialog,3));
+  assert.equal(x.node('details').textContent.includes('余款不足'),gold<1000);
+  assert(!x.node('confirm').disabled);assert(x.ui.cancel());assert.equal(x.calls.length,0);
+ }
+});
 test('foreign, malformed or withdrawn alternative quotes revoke the draft',async()=>{
  for(const change of [a=>a.pop(),a=>a.reverse(),a=>a[0].choice=6,a=>a[1].destination='070',
    a=>a[1].menu_id='old',a=>a[2].gold--,a=>a[2].ring.count++,a=>a[1].speaker_generation++,

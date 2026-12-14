@@ -145,6 +145,10 @@ function walkingClue(world,d,select){
  return {key,text:place+'（'+point.x+'，'+point.y+'）'};
 }
 function travelHint(map,d){
+ if(d?.resource===281||cityFares.has(d?.resource)){
+  const pricing=window.fareUI?.hint?.(d);
+  if(pricing)return pricing;
+ }
  if(d?.resource===259&&map==='060'&&d.text_encoding_valid===true&&d.text==='*** 继续任务之前, 你需要到黑尔斯波入口去找奥丁(X：195，Y：76)')
   return '奥丁在黑尔斯波入口（153，156）。关闭对话后可在日常路线中选择奥丁。';
  if(specialHint(d?.resource))return specialHint(d.resource);

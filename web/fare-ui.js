@@ -62,6 +62,15 @@ function receipt(o){
  return ['pending','transitioning','unconfirmed','conflict'].includes(o.status);
 }
 const FROZEN='收费旅行已冻结。请核对落地、金币和传送戒指，结果未确认时不会自动重试。';
+function unavailable(world){
+ const gold=world?.player?.gold,pocket=world?.inventory?.pocket;
+ if(gp(gold)&&gold<500)return '当前余额 '+gold+' GP，不足 500 GP。';
+ if(object(pocket)){
+  const slots=Object.entries(pocket).filter(([,v])=>v?.item===170);
+  if(slots.length!==1||!ring(slots[0][1],Number(slots[0][0])))return '请核对背包，需要一件普通传送戒指。';
+ }
+ return '未取得本次报价，请核对当前位置和对话。';
+}
 class FareUI {
  constructor(view){
   this.v=view;this.live=view.live;
@@ -103,6 +112,17 @@ class FareUI {
   const m=l.motion?.get(0);
   if(m?.position_requires_resync||m?.position_valid!==true)return null;
   return JSON.stringify([p.name,p.type,p.entity_id,n.entry_generation,m?.cell,m?.target,m?.motion_revision]);
+ }
+ hint(d){
+  if(!routes.has(d?.resource)||routes.get(d.resource).from!==this.world?.map||
+     !menu(d)||menu(d)!==menu(this.flow?.dialog))return '';
+  if(this.lock||this.invalid)return FROZEN;
+  if(this.offer||this.draft)return '';
+  const old=this.operation;
+  if(refused(old?.status))return '本次旅行已被拒绝或取消。不会自动重试。';
+  const history=old?.status==='confirmed'?' 上次抵达'+towns[destination(old.resource??281,old.choice??5)]+
+   '，当时余额 '+old.after_gold+' GP。':'';
+  return unavailable(this.world)+history;
  }
  matches(d){
   const t=this.offer,c=t?.candidate,f=this.flow;
@@ -220,11 +240,13 @@ class FareUI {
    else if(offer&&this.offer)status='前往'+towns[route.to]+'需要 500 GP，背包内须有普通传送戒指一件。请选择目的地查看费用。';
    else if(o?.status==='confirmed')status='收费旅行记录 · 已确认抵达'+towns[destination(o.resource??281,o.choice??5)]+'，支付 500 GP，当时余额 '+o.after_gold+' GP，传送戒指未消耗。';
    else if(refused(o?.status))status='本次旅行已被拒绝或取消。不会自动重试。';
-   else if(offer)status=(route.options?'城际旅行':'前往'+towns[route.to])+'需要 500 GP 和普通传送戒指一件。请检查背包和当前对话。';
+   if(offer&&!this.offer&&!refused(o?.status)){
+    status=unavailable(this.world)+(status?' '+status:'');
+   }
   }
   const details=c?'莫纳斯 · '+towns[route.from]+' → '+towns[c.destination]+'（'+c.destination+'）。费用 500 GP，预计余额 '+c.gold+' → '+(c.gold-500)+
     ' GP。背包槽 '+c.ring_slot+' 的普通传送戒指（170）× 1 不消耗。'+
-    (route.options?'返程需另付 500 GP。':'')+'落地未核实前将冻结旅行。':'';
+    (route.options?(c.gold<1000?'余款不足返程所需的 500 GP。':'返程需另付 500 GP。'):'')+'落地未核实前将冻结旅行。':'';
   if(c){
    const label='支付 500 GP 并前往'+towns[c.destination];
    if(n.confirm.textContent!==label)n.confirm.textContent=label;

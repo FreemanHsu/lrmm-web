@@ -45,6 +45,25 @@ def offer(s):
                             for i,t in enumerate(targets[:3],2)]
 
 
+def prior(s):
+    # Revisit after 067 with a fresh session, never a stale 057 snapshot.
+    s['epoch']+=100
+    offer(s)
+    s['world']['player']['gold']=499
+    s['fare_candidate']=None
+    del s['fare_alternatives']
+    s['fare_operation']=dict(request_id='earlier',epoch=2,resource=233,status='confirmed',
+        before_gold=1500,after_gold=1000,landed=True,charged=True,ring_unchanged=True)
+
+
+def low_balance(s):
+    s['epoch']+=100
+    offer(s)
+    s['world']['player']['gold']=999
+    for quote in [s['fare_candidate'],*s['fare_alternatives']]:
+        quote['gold']=999
+
+
 def verify(page, out, report):
     report.update(synthetic=True,player_time_seconds=0)
     page.set_default_timeout(6000)
@@ -77,6 +96,36 @@ def verify(page, out, report):
                 cancel.click()
                 assert confirm.is_hidden() and button.is_enabled() and not page.evaluate('__offlineForbidden')
                 report['checks'].append(dict(town=town,destination=target,width=width,height=height,action='preview-cancel'))
+    for town,configure in [('057',prior),('059',low_balance)]:
+        load_town(page,town,CITIES[town][2],configure)
+        front(page,'npc-panel')
+        for width,height in VIEWPORTS:
+            page.set_viewport_size(dict(width=width,height=height))
+            buttons=page.locator('#npc-options button')
+            if configure==prior:
+                assert buttons.count()==6 and not page.locator('#npc-options button:enabled').count()
+                status=page.locator('#fare-status').inner_text()
+                assert '当前余额 499 GP，不足 500 GP' in status and '当时余额 1000 GP' in status,status
+                assert page.locator('#fare-confirm').is_hidden()
+                hint=page.locator('#npc-route-hint')
+                assert hint.is_visible() and '当前余额 499 GP' in hint.inner_text()
+                assert '当时余额 1000 GP' in hint.inner_text()
+                assert hint.evaluate("""el=>{
+                    const r=el.getBoundingClientRect();
+                    return r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight &&
+                      el.scrollWidth<=el.clientWidth && el.scrollHeight<=el.clientHeight &&
+                      [r.top+3,r.bottom-3].every(y=>el.contains(document.elementFromPoint(r.left+30,y)));
+                }""")
+            else:
+                buttons.nth(0).click()
+                assert '余款不足返程' in page.locator('#fare-details').inner_text()
+                page.locator('#fare-confirm').click(trial=True)
+                page.locator('#fare-cancel').click(trial=True)
+            assert page.evaluate('!scrollY && document.documentElement.scrollHeight<=innerHeight')
+            page.screenshot(path=out/f'{configure.__name__}-{width}.png')
+            if configure==low_balance:
+                page.locator('#fare-cancel').click()
+            report['checks'].append(dict(town=town,width=width,height=height,action=configure.__name__))
 
 
 if __name__=='__main__':
