@@ -127,6 +127,14 @@ for(const id of walkMaps){
 
 // Arrival samples near regular gates, independent of layer 254.
 const fieldStops=[
+ ['031','eva',32,93,96,191,'艾娃（只询问）'],
+ ['002','odin',130,228,153,156,'奥丁（只询问）'],
+ ['060','shira',36,98,75,58,'隋拉（只询问）'],
+ ['050','heri',81,231,138,98,'赫理（只询问）'],
+ ['066','gordon',41,212,170,171,'高登（只询问）'],
+ ['015','manpis',45,180,168,123,'曼皮斯（只询问）'],
+ ['052','elder',151,230,45,39,'村长老奶奶（只询问）'],
+ ['021','preda',84,219,191,194,'普莱达（只询问）'],
  ['035','trial-guard',215,123,203,98,'哨兵（仅查看条件）'],
  ['131','canyon-guide',221,231,99,152,'莫纳斯（仅查看目的地）'],
  ['087','cavern-keeper',104,83,120,160,'卡兰斯（仅查看条件）']
@@ -149,7 +157,7 @@ assert.deepEqual(D.itinerary('059','barret-057'),['059','017','003','057']);
 {
  // Exercise the actual destination-menu projection without loading any map asynchronously.
  const options=[],debug=[],daily={
-  querySelector(selector){return ['057','059'].some(m=>selector==='option[value="'+m+'"]')?
+  querySelector(selector){return ['002','057','059'].some(m=>selector==='option[value="'+m+'"]')?
     {after:(...nodes)=>options.push(...nodes)}:null},
   append(group){options.push(...group.rows)}
  };
@@ -165,7 +173,7 @@ assert.deepEqual(D.itinerary('059','barret-057'),['059','017','003','057']);
   assert.deepEqual(D.itinerary(map,key),[map]);assert.equal(D.landmarkLabel(map,key),label);
   assert.deepEqual(D.markers(map).filter(m=>m.destination===key),[{destination:key,x:ax,y:ay,label}]);
   assert.equal(e.kind,'supply');assert.equal(e.to,map);assert.equal(e.radius,4);
-  const origin={'035':'033','131':'033','087':'086'}[map];
+  const origin={'031':'033','002':'006','060':'066','050':'052','066':'050','015':'063','052':'002','021':'015','035':'033','131':'033','087':'086'}[map];
   const layer=origin?D.edge(origin,map).arrivalLayer:254;
   assert(data.region_metadata.ordered_regions.some(r=>r.label===layer&&x>=r.xmin&&x<=r.xmax&&y>=r.ymin&&y<=r.ymax));
   if(origin){

@@ -12,7 +12,15 @@ def verify(page,out,report):
     page.set_viewport_size(dict(width=1366,height=768))
     assert page.evaluate('Object.keys(MAP_WORLDS).length===15 && mapBGMUI.packValid')
     assert page.locator('#daily-destination option').evaluate_all('a=>a.map(n=>n.value)').count('015')==1
-    stops = {'035':('trial-guard',1149,203,98,'哨兵（仅查看条件）'),
+    stops = {
+             '031':('eva',266,96,191,'艾娃（只询问）'),
+             '060':('shira',259,75,58,'隋拉（只询问）'),
+             '050':('heri',319,138,98,'赫理（只询问）'),
+             '066':('gordon',202,170,171,'高登（只询问）'),
+             '015':('manpis',224,168,123,'曼皮斯（只询问）'),
+             '052':('elder',286,45,39,'村长老奶奶（只询问）'),
+             '021':('preda',314,191,194,'普莱达（只询问）'),
+             '035':('trial-guard',1149,203,98,'哨兵（仅查看条件）'),
              '131':('canyon-guide',235,99,152,'莫纳斯（仅查看目的地）'),
              '087':('cavern-keeper',298,120,160,'卡兰斯（仅查看条件）')}
     seed=snapshot()

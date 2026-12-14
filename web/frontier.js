@@ -57,15 +57,17 @@
   ['需先到达当地 · 仅本图步行','115 183 184',true]
  ];
  const landmarks={
-  '031':[['rudis-guard','守门者蓝焰恶魔']],
-  '052':[['eye-south','变异大眼活动区（南）'],['eye-east','变异大眼活动区（东）'],['eye-center','变异大眼活动区（中）'],['eye-north','变异大眼活动区（北）']],
+  '066':[['gordon','高登（只询问）']],
+  '021':[['preda','普莱达（只询问）']],
+  '031':[['eva','艾娃（只询问）'],['rudis-guard','守门者蓝焰恶魔']],
+  '052':[['elder','村长老奶奶（只询问）'],['eye-south','变异大眼活动区（南）'],['eye-east','变异大眼活动区（东）'],['eye-center','变异大眼活动区（中）'],['eye-north','变异大眼活动区（北）']],
   '087':[['cavern-keeper','卡兰斯（仅查看条件）']],
   '131':[['canyon-guide','莫纳斯（仅查看目的地）']],
   '035':[['oasis-035','仙人掌'],['trial-guard','哨兵（仅查看条件）']], '036':[['oasis-036','仙人掌']], '038':[['oasis-038','仙人掌']],
   '115':[['saruni','萨鲁你']], '183':[['barret-183','巴勒特']], '184':[['barret-184','巴勒特']],
-  '015':[['fragrant-tree','香气之树'],['mutant-mouth','变种大嘴怪活动区']],
-  '161':[['pincer','钳子怪活动区']], '050':[['sphinx','斯芬克思活动区']], '084':[['ancient-stele','久远的石碑']],
-  '060':[['beheru-shop','杂货商人'],['beheru-warehouse','仓库管理员'],['beheru-helper','合成助手'],['beheru-weapon','武器商人'],['beheru-armor','防具商人'],['beheru-jewel','饰品商人']],
+  '015':[['manpis','曼皮斯（只询问）'],['fragrant-tree','香气之树'],['mutant-mouth','变种大嘴怪活动区']],
+  '161':[['pincer','钳子怪活动区']], '050':[['heri','赫理（只询问）'],['sphinx','斯芬克思活动区']], '084':[['ancient-stele','久远的石碑']],
+  '060':[['shira','隋拉（只询问）'],['beheru-shop','杂货商人'],['beheru-warehouse','仓库管理员'],['beheru-helper','合成助手'],['beheru-weapon','武器商人'],['beheru-armor','防具商人'],['beheru-jewel','饰品商人']],
   '067':[['rudis-shop','杂货商人'],['rudis-warehouse','仓库管理员'],['rudis-helper','合成助手'],['rudis-weapon','武器商人'],['rudis-armor','防具商人'],['rudis-jewel','饰品商人']]
  };
  daily.querySelector('option[value="057"]')?.after(
@@ -78,6 +80,7 @@
   new Option('马吉利塔 · 合成能手','ditt-057'),
   new Option('马吉利塔 · 兵斌','guild-057'),
   new Option('马吉利塔 · 凯利克','kelly-057'));
+ daily.querySelector('option[value="002"]')?.after(new Option('黑尔斯波入口 · 奥丁（只询问）','odin'));
  daily.querySelector('option[value="023"]')?.after(new Option('达Q拉活动区','dracula'));
  daily.querySelector('option[value="059"]')?.after(
   new Option('米格瑞塔 · 武器商人','migrita-arms'),

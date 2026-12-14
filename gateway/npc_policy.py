@@ -12,6 +12,20 @@ FIELD_READS = {339: ('031', 202, 138), 308: ('035', 167, 65),
                1149: ('035', 203, 98), 235: ('131', 99, 152), 298: ('087', 120, 160),
                309: ('036', 130, 69), 310: ('038', 148, 85)}
 FIELD_BASIS = {1149:'D006.1 lines 1–12',235:'D025.0.11 PC 1–36',298:'D028.0.1 PC 1–30'}
+# Tree quest chain. A safe question can lead to a menu containing a write.
+# Keep exact first-page option lists separate from the permitted replies.
+INQUIRIES = {
+    266: (('031',96,191), 'D118.1', (2,), (((2,'金梳子？'),),)),
+    270: (('002',153,156), 'D119.1', (2,), (((2,'好吧，请继续'),),)),
+    259: (('060',75,58), 'D115.1', (3,), (((3,'是的'),),)),
+    319: (('050',138,98), 'D125.1', (2,), (((2,'全家福的信息'),),)),
+    202: (('066',170,171), 'D108.1', (3,), (((3,'我要去狂风地牢'),),)),
+    224: (('015',168,123), 'D113.1', (2,), (((2,'关于权杖'),),)),
+    286: (('052',45,39), 'D120.1', (2,3,12),
+          (((12,'我怎样才能找到它呢？'),),
+           ((2,'更多关于黄金玻璃瓶'),(3,'魔法的镜子'),(4,'如何得到魔法的镜子')))),
+    314: (('021',191,194), 'D123.1', (), ()),
+}
 SPECIAL_READS = {229: ('057', 162, 96), 290: ('057', 71, 90)}
 TRIAL_MENU = ('我带来了好消息。我给你们带来了免费的装备', '体验道具一', '体验道具二', '体验道具三')
 
@@ -30,6 +44,8 @@ def trial_page_current(flow, entity):
 def field_read_current(world, entity, generation):
     resource = entity.get('resource')
     location = ('057',130,95) if resource==201 else FIELD_READS.get(resource) or SPECIAL_READS.get(resource)
+    if resource in INQUIRIES:
+        location = INQUIRIES[resource][0]
     if location is None:
         return True
     zone, x, y = location
@@ -38,7 +54,25 @@ def field_read_current(world, entity, generation):
             and entity.get('cell') == [x, y] and all(type(n) is int for n in entity['cell']))
 
 
+def inquiry_choices(flow, entity):
+    """Bind a single read-only follow-up to this speaker's original first reply."""
+    d = flow.dialog
+    if (not d or d['resource'] not in INQUIRIES or d['resource'] != entity.get('resource')
+            or entity.get('id') != d['npc']
+            or getattr(flow, 'inquiry_speaker', None) != (d['request_id'], entity.get('entry_generation'))
+            or flow.requests.get(d['request_id'], {}).get('choice') != 1
+            or not d['items'] or d['items'][0]['id'] != 0 or not d['text']
+            or any(not item['text_encoding_valid'] for item in d['items'])):
+        return []
+    _, _, safe, menus = INQUIRIES[d['resource']]
+    options = tuple((o['id'], o['text']) for o in d['options'])
+    return [i for i, _ in options if i in safe] if options in menus else []
+
+
 POLICY={
+    **{r: {'open':'read_only','choices':dict.fromkeys(choices, 'read_only'),
+           'basis':script+' first page and reviewed questions only'}
+       for r, (_,script,choices,_) in INQUIRIES.items()},
     201:{'open':'read_only','choices':{i:'read_only' for i in (2,12,22,32,42,63,64,72)},
          'basis':'D003.0.2. No generic 52, 62, 82, or enchantment.'},
     229:{'open':'read_only','choices':{},'basis':'D025.0.2 PC 1–36. No city or PK transfer.'},

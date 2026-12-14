@@ -74,6 +74,7 @@ from pet_positive_skill import profile as pet_positive_profile
 from npc import npc_request,system_message
 from dialogs import DialogSession
 from npc_policy import POLICY,capabilities,field_read_current,trial_page_current
+from npc_policy import INQUIRIES, inquiry_choices
 from region_travel import prepare_travel,arrival_matches
 from fare_session import FareSession
 from trial_gift import TrialGift
@@ -1001,6 +1002,10 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     parsed=npc_dialog(b);entity=self.world['entities'].get(f"5:{parsed['npc']}")
     result=self.dialog_session.receive(parsed,entity['resource'] if entity else None)
     if result is not None:
+     if result['resource'] in INQUIRIES and self.dialog_session.dialog:
+      choices=inquiry_choices(self.dialog_session,entity)
+      if choices:
+       self.dialog_session.dialog.update(inquiry_choices=choices,speaker_generation=entity['entry_generation'])
      self.publish_dialog(result)
      if result['resource']==269:self.profession.review_ditt(self,b)
     else:self.emit('npc_ignored',npc=parsed['npc'],reason='No matching visible pending dialog')
@@ -1569,6 +1574,8 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    revision=None if path=='/api/npc/open' else obj.get('revision')
    npc_request(entity['id'],choice)
    if path=='/api/npc/select' and (revision is None or choice not in policy['choices']):raise ValueError('此选项的结果尚未完成核验')
+   if entity['resource'] in INQUIRIES and choice!=1 and choice not in inquiry_choices(flow,entity):
+    raise ValueError('此处只可询问当前人物的首轮选项，请关闭后重新核对。')
    if entity['resource']==201 and not self.kelly.allow_read(self,entity,choice):
     raise ValueError('请先核实本次任务完成记录。')
    if entity['resource']==290 and path=='/api/npc/select' and not trial_page_current(flow,entity):
@@ -1584,6 +1591,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     flow.travel_binding=(result['request_id'],travel.contact)
     flow.travel_observation=travel.observation
    if entity['resource']==281:flow.fare_speaker=(result['request_id'],entity.get('entry_generation'))
+   if entity['resource'] in INQUIRIES and choice==1:flow.inquiry_speaker=(result['request_id'],entity['entry_generation'])
    if entity['resource']==201:flow.kelly_page=(result['request_id'],entity['entry_generation'])
    if entity['resource']==290 and choice==1:flow.trial_speaker=(result['request_id'],entity['entry_generation'])
    if entity['resource']==290 and choice==2:flow.trial_page=(result['request_id'],entity['entry_generation'])

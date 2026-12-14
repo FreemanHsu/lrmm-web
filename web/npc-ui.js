@@ -10,6 +10,14 @@ const guidanceChoice=(d,o)=>d.resource===300&&[2,32].includes(o.id);
 const learningChoice=(d,o)=>(d.resource===267&&o.id===201)||(d.resource===256&&o.id===202);
 // Service hints only. A missing capability says nothing about the server calendar.
 const fieldReaders=new Map([
+ [266,['031',96,191,'只询问金梳子的来历，不会接取或交付任务。',[2]]],
+ [270,['002',153,156,'只询问黄金鸟的故事，不会接取或交付任务。',[2]]],
+ [259,['060',75,58,'只询问眼泪结晶的条件，不会交出任务物品。',[3]]],
+ [319,['050',138,98,'只询问全家福的线索，不会交出手套。',[2]]],
+ [202,['066',170,171,'只询问狂风地牢的条件。实际入场会收走全部风之靴，传送未开放。',[3]]],
+ [224,['015',168,123,'只询问希望的权杖，不会交出精灵的翅膀。',[2]]],
+ [286,['052',45,39,'只询问黄金玻璃瓶和魔法的镜子，不会交出材料。',[2,3,12]]],
+ [314,['021',191,194,'只查看远古森林的条件。返程尚未核实，传送未开放。',[]]],
  [1149,['035',203,98,'只读 · 可查看试炼场通行条件。不会检查通行证或进入试炼场。']],
  [235,['131',99,152,'只读 · 可查看目的地。此处未开放传送。']],
  [298,['087',120,160,'只读 · 可查看下一层的通行条件。不会消耗物品或进入下一层。']]
@@ -29,6 +37,11 @@ function specialSpeaker(world,n){
 function specialChoice(world,d,o){
  if(!specialHint(d.resource))return true;
  const speaker=world?.entities['5:'+d.npc];
+ const inquiry=fieldReaders.get(d.resource)?.[4];
+ if(inquiry)return speaker?.resource===d.resource&&specialSpeaker(world,speaker)&&
+  d.speaker_generation===speaker.entry_generation&&d.text_encoding_valid===true&&
+  Array.isArray(d.inquiry_choices)&&d.inquiry_choices.includes(o.id)&&inquiry.includes(o.id)&&
+  d.options.includes(o)&&o.text_encoding_valid===true&&d.options.filter(r=>r.id===o.id).length===1;
  return d.resource===290&&speaker?.resource===290&&specialSpeaker(world,speaker)&&
   d.text_encoding_valid===true&&d.text==='我带来了好消息。我给你们带来了免费的装备'&&
   d.options.length===3&&d.options.includes(o)&&d.options.every((r,i)=>
