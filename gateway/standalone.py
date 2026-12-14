@@ -79,7 +79,7 @@ from region_travel import prepare_travel,arrival_matches
 from fare_session import FARES, FareSession
 from trial_gift import TrialGift
 from kelly_quest import KellyQuest
-from profession_live import ProfessionLive, mentor_read
+from profession_live import ProfessionLive, mentor_read, mentor_error
 from navigation_blocks import apply_npc_block
 from pet_snapshot import PetSnapshot
 from owner_pet_session import OwnerPetSession
@@ -1571,7 +1571,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     raise ValueError('请结束当前对话，重新核对职业导师')
    proof=mentor_read(self,obj['npc_key'],obj.get('npc_generation'),obj['expected_resource']) if restricted else None
    if restricted and (not proof or path!='/api/npc/open'):
-    raise ValueError('请核对赫斯身份，芬莉请使用职业任务预览' if entity['resource']==322 else '请使用职业任务专用预览')
+    raise ValueError(mentor_error(entity['resource'],self.world['player'].get('type')))
    policy=POLICY.get(entity['resource'])
    if not policy:raise ValueError('此NPC服务尚未完成行为核验')
    def current_speaker():

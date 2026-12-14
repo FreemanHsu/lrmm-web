@@ -94,6 +94,14 @@ class DittReview(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(self.b.world['quests'],{})
                     self.assertFalse(self.b.profession.rows)
 
+    async def test_distant_greeting_never_requests_profession_preview(self):
+        body = self.contact(207,1,128,86)
+        self.b.latest[0].update(cell=[103,94], target=[111,93])
+        with self.assertRaisesRegex(ValueError,'停稳.*问候'):
+            await self.open(body)
+        self.assertFalse(self.sent)
+        self.assertFalse(self.b.dialog_session.pending)
+
     async def test_role_changed_before_hess_write(self):
         body = self.contact(322,1,70,126)
         send = self.b.client.send_guarded

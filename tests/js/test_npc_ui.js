@@ -387,6 +387,14 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
   const entity={...alfred,resource};
   ui.sync({world:{map:'057',player:{type:role},entities:{'5:3':entity}},npc_capabilities:{[resource]:{open:true,choices:[2]}}});
   ui.selected=entity.key;ui.paint();
+  const prior=posts.length;
+  ui.setWalking(true);
+  assert.equal(nodes.get('npc-open').disabled,true);
+  assert.match(nodes.get('npc-coverage').textContent,/导航结束/);
+  await assert.rejects(ui.open(),/停稳/);
+  ui.setWalking(false);
+  assert.equal(posts.length,prior);
+  assert.equal(nodes.get('npc-open').disabled,false);
   assert.ok(nodes.get('npc-coverage').textContent.includes('仅限'+expected));
   const count=posts.length;
   await ui.run(()=>ui.open());

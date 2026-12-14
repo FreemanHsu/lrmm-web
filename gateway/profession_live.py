@@ -17,6 +17,13 @@ _REFUSAL = {resource: (kind, cell) for kind,(resource,cell) in MENTORS.items()}
 _REFUSAL[207] = (3, (128, 86))
 
 
+def mentor_error(resource, role):
+    name = {269:'合成能手', 265:'阿弗莱德', 322:'赫斯', 207:'狄默亚'}[resource]
+    if type(role) is not int or role != _REFUSAL[resource][0]:
+        return f'请停稳并靠近{name}，核对角色和导师身份后再查看问候。'
+    return f'请核对{name}身份和当前任务进度，使用职业任务专用预览。'
+
+
 def refusal(host, key, generation, resource=265):
     """An ordinary open is allowed only on the early return for other classes."""
     try:

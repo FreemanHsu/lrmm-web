@@ -808,6 +808,7 @@ function paintDailyRoute(){
   dailyMap=liveWorld.map;
  }
  el('daily-route-start').disabled=!ready||dailyWalking;el('daily-route-preview').disabled=!ready||dailyWalking;el('daily-route-stop').disabled=!dailyWalking;el('daily-destination').disabled=dailyWalking;
+ window.npcUI?.setWalking?.(dailyWalking);
  const route=edge&&dailyRouteText(edge);
  el('daily-route-start').textContent=route?.button||'步行到本图出口';
  el('daily-route-next').textContent=!live.ready?'进入游戏后显示日常路线。':route?.hint||dailyRouteUnavailable(el('daily-destination').value);
