@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[F15 并发占用](evidence/client-phase-7/trade.md)沿用 player_trade 的 peer、revision、allowed 与两份报价。空报价不开放 ready。甲丁 open 时戊邀甲，戊只收到本人 rejected，原配对版本不变。AA 05 不能区分忙碌和主动拒绝。S7 独立验证单会话排他与可见范围。
+
 [十 AB](evidence/client-phase-10/guild-research.md) 未新增 HTTP 接口。原服独立网关可以用 LRMM_GUILD_AUDIENCE 和 LRMM_GUILD_CHANNEL 限定移除后的三人频道。前者只存本机，不进网页。名单刷新后再次核对会员编号、职级和角色名。guild_members 与 guild_view 必须对应同一入图、角色、会名、版本及当前职级。来源不同、名单未确认、同版本撤权后迟到的可用状态均不得恢复频道。S7 交接的是会员范围、权限与名单版本，三人限制仅用于本次原服隔离。
 
 [七 Q](evidence/client-phase-7/chat.md)中联系人名单版本增加不能单独确认操作。同一人的邀请或答复进入 pending 后，禁止继续申请或答复。拒绝写完仅解除本次写入占用，写入中断仍待核。其他人的上线、下线和邀请与本次结果独立。

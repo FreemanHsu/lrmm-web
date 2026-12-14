@@ -1,6 +1,8 @@
 # 联合开发交接 · 2026-12-15
 
-先核对 [十 AB](evidence/client-phase-10/stage-acceptance.md) 的 10ab-02/A-final、D-final、E-final，执行 `python3 -B tools/review_guild_audience.py` 检查两轮原服观察。甲、丁、戊保存后关停代次 1833、107、105。乙、丙简未重新登录，仍沿用 8x-01 和离线末行 772、332。只检查本任务锁，勿重用旧脚本中的登录代次。频道授权独立于会务，勿重新启用已执行的移除或申请计划。
+优先核对[七 R](evidence/client-phase-7/trade.md) 的 7r-04/A-final、D-final 和 7r-03/E-final，再读五端实时租约与未决。执行 `python3 -B tools/review_trade_busy.py`。甲丁戊已在 057 会合点正常退出。乙丙仍以八 X 为准。旧四城脚本的甲位置与代次已失效。
+
+此前公会样本核对 [十 AB](evidence/client-phase-10/stage-acceptance.md) 的 10ab-02/A-final、D-final、E-final，执行 `python3 -B tools/review_guild_audience.py` 检查两轮原服观察。甲、丁、戊保存后关停代次 1833、107、105。乙、丙简未重新登录，仍沿用 8x-01 和离线末行 772、332。只检查本任务锁，勿重用旧脚本中的登录代次。频道授权独立于会务，勿重新启用已执行的移除或申请计划。
 
 九 AJ 历史基线为 9aj-01/A-saved，运行 `python3 -B tools/review_city_previews.py` 对照七 P 和旧返程。付费四城操作被自动审批拒绝，尚未启动。若后续获准，重新核原锁、关停代次、操作范围与可见报价，勿套用旧代次或重发历史操作。[五城方向表](evidence/client-phase-9/travel.md)和[联合复核](evidence/client-7-10-review.md)列有实证范围。
 

@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+在马吉利塔打开「NPC 与旅行」，选择「交易会合点」预览并步行。双方停稳后，右键选中对方姓名再点「交换」。这是网页端约定的地标，不会自动交易。见[三人实测](docs/evidence/client-phase-7/trade.md)。
+
 在「社交 → 公会」查看会员名单。隔离公会的频道权限按当前名单核对，离会后不显示频道。刷新名单或重载页面会清空未发送的草稿。见[三端复验](docs/evidence/client-phase-10/stage-acceptance.md)。
 
 从「NPC 与旅行」选择本城莫纳斯，可预览[五城收费旅行](docs/WORLD-LOOP.md)。每程 500 GP，确认前可取消。原服已验马吉利塔与鲁狄斯往返，其他方向见[预览和落点记录](docs/evidence/client-phase-9/travel.md)。

@@ -88,22 +88,25 @@ def verify_packets(seat, initial, cancelled):
 
 def verify():
     last = {s: snapshot(f'10ab-02/{s}-final')['epoch'] + 2 for s in SEATS}
-    for n in (1, 2, 3):
+    for n in (1, 2, 3, 4):
+        seats = 'AD' if n == 4 else SEATS
+        build = '51602659' if n == 4 else '0da076a6'
         run = f'7r-0{n}'
         rows = [json.loads(line) for line in (ROOT/f'multi-{run}/timeline.ndjson').read_text().splitlines()]
-        check({r['seat'] for r in rows} == set(SEATS), 'unexpected seat')
+        check({r['seat'] for r in rows} == set(seats), 'unexpected seat')
         check(not any(r['kind'] in ('pageerror', 'denied') for r in rows), 'page failure')
         if n == 3:
             verify_flow(rows)
-        for seat in SEATS:
+        for seat in seats:
             events = [r for r in rows if r['seat'] == seat]
             start = one(events, 'start')
             check(start['epoch'] == last[seat], 'continuity')
             for path in SOURCES:
                 folder, file = path.split('/')
-                check(start[folder][file] == digest('0da076a6', path), 'source version')
-            steps = [] if n == 1 else (['api/move']*MOVES[seat] if n == 2 else
-                                       ['api/player-trade']*sum(k == seat for k, _, _ in INTENTS))
+                check(start[folder][file] == digest(build, path), 'source version')
+            steps = {1: [], 2: ['api/move'] * MOVES[seat],
+                     4: ['api/move'] * (4 if seat == 'A' else 0),
+                     3: ['api/player-trade'] * sum(k == seat for k, _, _ in INTENTS)}[n]
             login = ['api/login', 'api/characters/select']
             paths = login + steps + ['api/logout']
             if n > 1:
@@ -118,7 +121,7 @@ def verify():
             check([a['tag'] for a in audits if a['phase'] == 'online'] ==
                   [v['tag'] for v in matching(events, 'exchange')], 'audit coverage')
             check([a['tag'] for a in audits if a['phase'] == 'offline'] ==
-                  ([] if n == 1 else ['firstoff']) + ['off' if n == 3 else 'closed'], 'logout')
+                  ([] if n == 1 else ['firstoff']) + ['off' if n >= 3 else 'closed'], 'logout')
             for a in audits:
                 tag = a['tag']
                 state = snapshot(f'{run}/{seat}-{tag}')
@@ -135,12 +138,15 @@ def verify():
                       not state['social']['offers'], 'snapshot')
                 ref = deepcopy(baseline)
                 player = ref['world']['player']
-                if n == 3 or tag == 'meeting':
+                if n >= 3 or tag == 'meeting':
                     player['cell'] = MEET
                 motion = [
                     m for m in state['latest'] if m['slot'] == 0]
                 check(len(motion) == 1, 'owner motion')
-                if tag == 'walked':
+                if n == 4 and seat == 'A' and tag in ('kelly', 'meeting'):
+                    src, dst = ([125, 99], [126, 99]) if tag == 'kelly' else ([118, 99], MEET)
+                    check(motion[0]['cell'] == src and motion[0]['target'] == dst, 'last step')
+                elif tag == 'walked':
                     check(n == 2 and motion[0]['target'] == MEET and
                           one(events, 'arrival')['segments'] == MOVES[seat], 'walk')
                     player['cell'] = state['world']['player']['cell']
@@ -154,6 +160,19 @@ def verify():
             if n == 3:
                 verify_packets(seat, snapshot(f'{run}/{seat}-initial')['packet_counts'],
                                snapshot(f'{run}/{seat}-cancelled')['packet_counts'])
+            if n == 4:
+                check([a['tag'] for a in audits] ==
+                      ['initial', 'kelly', 'meeting', 'firstoff', 'final', 'off'], 'return route')
+                check([e['valid'] for e in matching(events, 'distance')] == [True, True], 'distance')
+                other = 'A' if seat == 'D' else 'D'
+                for tag in ('meeting', 'final'):
+                    state = snapshot(f'{run}/{seat}-{tag}')
+                    partner = snapshot(f'{run}/{other}-{tag}')['world']['player']
+                    seen = [r for r in state['world']['entities'].values() if r['kind'] == 3
+                            and r['name'] == partner['name'] and r['id'] == partner['entity_id']]
+                    expected = [118, 99] if tag == 'meeting' and other == 'A' else MEET
+                    check(len(seen) == 1 and seen[0]['cell'] == expected and
+                          seen[0].get('target', seen[0]['cell']) == MEET, 'remote last step')
             release = one(events, 'released')
             check(release['epoch'] == audits[-1]['epoch'] and
                   release['mono'] > replies[-1]['mono'] and

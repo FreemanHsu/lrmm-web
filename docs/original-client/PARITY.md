@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[K30 / F15](../evidence/client-phase-7/trade.md) 在 1707 实测并发邀请与原配对撤单。原服 AA 05 同时可能对应忙碌或拒绝。第 22 项会合标记为网页便利功能，未据此增列原版 NPC、服务或交易权限。
+
 [I41、I78、I83](systems/interface.tsv) 增补[十 AB](../evidence/client-phase-10/stage-acceptance.md)。原服会长核过移除后一名会长、两名会员的名单和频道入口。退会与移除两端均无正文或输入框。实测草稿清除和独立重登。未新增送达样本，也未核实原版井号快捷输入或个人记录编辑。
 
 [W27](systems/world.tsv) 与 F12、F16 补[九 AI、AJ](../evidence/client-phase-9/travel.md)。五城费用帮助函数与菜单顺序取自 D025，四个方向实测原服首页和网页取消。马吉利塔与鲁狄斯有旧往返实证，其他城际方向尚无支付落地记录。没有扩大 352 项目录。
