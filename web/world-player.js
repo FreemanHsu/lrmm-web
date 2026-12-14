@@ -1552,7 +1552,15 @@ window.dyeItemUI=window.DyeItemUI?new window.DyeItemUI({live,dyeItemGate:()=>win
 window.worldPreview.returnScrollGate=()=>[window.ownerCleanseUI,window.ownerSnatcherUI,window.fireballUI,window.monsterStunUI,window.ownerWeakenUI,window.ownerBindUI,window.areaStunUI,window.areaHealUI,window.areaDamageUI,window.petHealUI,window.ownerPetPositiveUI,window.selfEvasionUI,window.growthUI,window.skillAllocationUI,window.skillLearningUI,window.questActionUI].some(ui=>ui?.busy)||window.gameplay?.skillPanel?.selected?'请先结束其它角色或技能选择':allocationSharedGate(false,false,false,false,false,true);
 window.returnScrollUI=window.ReturnScrollUI?new window.ReturnScrollUI({live,returnScrollGate:()=>window.worldPreview.returnScrollGate()}):null;
 window.worldPreview.petTargetGate=()=>[window.ownerCleanseUI,window.ownerSnatcherUI,window.fireballUI,window.monsterStunUI,window.ownerWeakenUI,window.ownerBindUI,window.areaStunUI,window.areaHealUI,window.areaDamageUI,window.petHealUI,window.ownerPetPositiveUI,window.selfEvasionUI,window.growthUI,window.skillAllocationUI,window.skillLearningUI,window.questActionUI].some(ui=>ui?.busy)||window.gameplay?.skillPanel?.selected?'请先结束其它角色或技能选择':allocationSharedGate(false,false,false,false,false,false,true);
-window.petTargetUI=window.PetTargetUI?new window.PetTargetUI({live,petTargetGate:()=>window.worldPreview.petTargetGate(),getTarget:()=>{const e=window.gameplay?.world?.entities?.[window.gameplay.selected];return e?.kind===4?{kind:4,id:e.id,generation:e.entry_generation,resource:e.resource}:null}}):null;
+window.petTargetUI=window.PetTargetUI?new window.PetTargetUI({live,
+ monsterName:resource=>window.gameplay?.name(resource),
+ pickMonster:(world,m)=>{
+  const game=window.gameplay;
+  if(!live.ready||liveWorld!==world||game?.world!==world||world.entities[m.key]!==m||
+     game.busy||game.attackFlight||game.attackUncertain||game.fighting.size)return false;
+  game.generation++;game.chooseMonster(m.key);game.paint();return true;
+ },
+ petTargetGate:()=>window.worldPreview.petTargetGate(),getTarget:()=>{const e=window.gameplay?.world?.entities?.[window.gameplay.selected];return e?.kind===4?{kind:4,id:e.id,generation:e.entry_generation,resource:e.resource}:null}}):null;
 window.worldPreview.petPositiveGate=()=>[window.petTargetUI,window.ownerCleanseUI,window.ownerSnatcherUI,window.fireballUI,window.monsterStunUI,window.ownerWeakenUI,window.ownerBindUI,window.areaStunUI,window.areaHealUI,window.areaDamageUI,window.petHealUI,window.ownerPetPositiveUI,window.selfEvasionUI,window.growthUI,window.skillAllocationUI,window.skillLearningUI,window.questActionUI].some(ui=>ui?.busy)||window.gameplay?.skillPanel?.selected?'请先结束其它角色或技能选择':allocationSharedGate(false,false,false,false,false,false,false,true);
 window.petPositiveUI=window.PetPositiveUI?new window.PetPositiveUI({live,petPositiveGate:()=>window.worldPreview.petPositiveGate()},document):null;
 function paintReturnScrollSource(){

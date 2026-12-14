@@ -60,6 +60,33 @@ test('complete/ready, current epoch and shared gate are required, owner CD/MP ar
  for(const value of [null,false,undefined,'其它操作未决']){x.view.petTargetGate=()=>value;assert.equal(x.ui.select(),false)}
  x.view.petTargetGate=()=>'';x.live.ready=false;assert.equal(x.ui.select(),false);x.live.ready=true;x.live.epoch++;assert.equal(x.ui.select(),false);
 });
+test('explicit pet selection uses stationary, in-range targets only, with a stable pointer identity',async()=>{
+ const x=setup(),w=x.ui.world,m=w.entities['4:9'];
+ const picked=[];
+ x.view.pickMonster=(world,target)=>{assert.equal(world,w);picked.push(target.key);return true};
+ const add=(id,fields)=>w.entities['4:'+id]={...m,id,key:'4:'+id,cell:[101,100],...fields};
+ add(10,{target:[102,100]});add(11,{hp:0});add(12,{status:1});add(13,{entry_generation:0});
+ add(14,{kind:3});add(15,{deadline:5});add(16,{cell:[110,100]});
+ const first=x.ui.candidate();assert.equal(first.monster,m);
+ assert.equal(first.distance,7);
+ assert.ok(x.ui.pick(first));assert.equal(x.ui.preview,null);
+ m.entry_generation++;assert.equal(x.ui.pick(first),false);
+ const next=x.ui.candidate();m.cell=[109,100];assert.equal(x.ui.pick(next),false);
+ assert.equal(x.ui.candidate().distance,8);
+ const down=x.ui.candidate();add(17,{});assert.equal(x.ui.pick(down),false);
+ assert.equal(x.ui.pick(null),false);
+ x.live.motion.get(1).position_requires_resync=true;
+ assert.equal(x.ui.pick(),false);assert.match(x.ui.note,/施法宠位置/);
+ x.live.motion.delete(0);assert.equal(x.ui.pick(),false);assert.match(x.ui.note,/主人位置/);
+ assert.deepEqual(picked,['4:9']);assert.equal(x.calls.length,0);
+});
+test('pet movement and target movement report separate reasons, never pick while previewing',()=>{
+ const x=setup();x.view.pickMonster=()=>assert.fail('selection changed');
+ assert.ok(x.ui.select());assert.equal(x.ui.pick(),false);assert.ok(x.ui.preview);
+ x.ui.world.entities['4:9'].target=[108,101];x.ui.paint();
+ assert.equal(x.ui.preview,null);assert.match(x.ui.gate(),/目标尚无静止位置/);
+ assert.equal(x.ui.candidate(),null);assert.equal(x.calls.length,0);
+});
 test('range is measured from the caster; full static owner/pet/monster positions required',()=>{
  const x=setup();Object.assign(x.live.motion.get(0),{cell:[1,1],target:[1,1]});assert.equal(x.ui.select(),true);
  Object.assign(x.live.motion.get(1),{cell:[100,100],target:[100,100]});assert.equal(x.ui.select(),true);x.ui.world.entities['4:9'].cell=[109,100];assert.equal(x.ui.select(),false);

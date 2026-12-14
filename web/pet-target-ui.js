@@ -55,6 +55,21 @@ class PetTargetUI {
  constructor(view){
   this.v=view;this.$=id=>(view.$||(key=>document.getElementById(key)))('pet-target-'+id);
   this.serial=0;this.eventId=0;this.flight=null;this.operation=null;this.previous=null;this.retired=new Set();this.refreshed=new Set();this.selectedSlot=null;this.clear();
+  if(typeof view.pickMonster==='function'){
+   const button=this.pickButton=document.createElement('button');
+   button.type='button';button.id='pet-target-nearest';button.textContent='选八格内静止怪物';
+   button.title='从施法宠位置找最近的静止目标。只选中，不移动或施法。';
+   let pressed;
+   button.onpointerdown=()=>{pressed=this.candidate()};
+   button.onpointercancel=()=>{pressed=null};
+   button.onclick=e=>{
+    const down=pressed;pressed=null;
+    if(e.detail>1||button.disabled)return;
+    this.pick(e.detail===1?(down||null):undefined);
+   };
+   this.$('select').before(button);
+   this.paint();
+  }
   this.$('caster').onchange=()=>this.selectCaster(this.$('caster').value);
   this.$('select').onclick=()=>this.select();this.$('confirm').onclick=()=>this.confirm();this.$('cancel').onclick=()=>this.cancel();
  }
@@ -79,10 +94,55 @@ class PetTargetUI {
   const m=this.v.live.motion?.get(slot);
   return m?.slot===slot&&m.generation===generation&&m.position_valid===true&&m.position_requires_resync!==true&&cell(m.cell)&&cell(m.target)&&equal(m.cell,m.target)&&m.opcode!==0x7b&&m.opcode!==0x7c?m.cell:null;
  }
+ stationary(m){
+  return cell(m.cell)&&(Object.hasOwn(m,'target')?cell(m.target)&&equal(m.cell,m.target):!Object.hasOwn(m,'deadline'));
+ }
+ positionMessage(row,m){
+  if(this.v.live.pending?.size)return '移动尚未确认，请等本段走完。';
+  if(!this.position(0,0))return '主人位置未确认，请停稳后核对位置。';
+  if(!this.position(row.caster.slot+1,row.caster.generation))return '施法宠位置未确认，请在战斗与编组中核对位置。';
+  if(m&&!this.stationary(m))return '目标尚无静止位置，请等待或另选静止怪物。';
+  return '';
+ }
+ candidate(){
+  if(this.busy||!this.bound()||!this.snapshotReady||this.v.live.ready!==true||
+     !stats(this.world.player)||this.world.combat?.target||this.v.live.pending?.size||
+     this.v.petTargetGate?.()!=='')return null;
+  const row=this.selected();
+  if(!row||!this.position(0,0))return null;
+  const from=this.position(row.caster.slot+1,row.caster.generation);
+  if(!from)return null;
+  let best=null;
+  for(const [key,m] of Object.entries(this.world.entities||{})){
+   if(!m||m.key!==key||key!=='4:'+m.id||!target(identity(m))||!this.stationary(m)||
+      m.status===1||!uint(m.hp,65535)||!m.hp||!uint(m.max_hp,65535)||m.hp>m.max_hp)continue;
+   const distance=Math.max(Math.abs(from[0]-m.cell[0]),Math.abs(from[1]-m.cell[1]));
+   if(distance<=8&&(!best||distance<best.distance||distance===best.distance&&m.id<best.monster.id))
+    best={monster:m,distance};
+  }
+  return best&&{...best,caster:copy(row.caster),context:this.context(),target:identity(best.monster),
+   positions:copy(this.positions(row,best.monster))};
+ }
+ pick(down){
+  const next=this.candidate();
+  if(this.busy)return false;
+  if(!next||down!==undefined&&(!down||!this.current(down.context)||!sameCaster(down.caster,next.caster)||
+     !sameTarget(down.target,next.target)||!equal(down.positions,next.positions))){
+   const row=this.selected();
+   this.note=next?'目标或位置已变化，请重新选择。':
+    row&&this.bound()&&(this.positionMessage(row,null)||this.v.petTargetGate?.())||
+    '未改选。请等施法宠八格内有静止怪物后再选。';
+   this.paint();return false;
+  }
+  if(!this.v.pickMonster(this.world,next.monster))return false;
+  this.note='';
+  this.paint();return true;
+ }
+ monsterName(m){return this.v.monsterName?.(m.resource)||m.name||'怪物 '+m.resource}
  positions(row=this.selected(),m=this.monster()){
   if(!row||!m)return null;
   const owner=this.position(0,0),pet=this.position(row.caster.slot+1,row.caster.generation);
-  const stationary=cell(m.cell)&&(Object.hasOwn(m,'target')?cell(m.target)&&equal(m.cell,m.target):!Object.hasOwn(m,'deadline'));
+  const stationary=this.stationary(m);
   return owner&&pet&&stationary?{owner:copy(owner),pet:copy(pet),target:copy(m.cell)}:null;
  }
  remaining(row=this.selected()){
@@ -100,7 +160,8 @@ class PetTargetUI {
   const p=w.pets['0:'+row.caster.slot];if(p.stats[11]<row.profile.mp_cost)return `此宠施放需要 ${row.profile.mp_cost} MP，当前 MP 不足。`;
   const remaining=this.remaining(row);if(remaining===null)return '等待宠技冷却时钟同步。';if(remaining>0)return `此宠本次施放等待剩余 ${(Math.ceil(remaining/100)/10).toFixed(1)} 秒。`;
   if(!m||!uint(m.hp,65535)||!uint(m.max_hp,65535)||m.hp===0||m.hp>m.max_hp||m.status===1)return '请在地图或怪物列表选择当前存活的怪物。';
-  const pos=this.positions(row,m);if(!pos||this.v.live.pending?.size)return '等待主人、施法宠与目标怪物的权威静止位置。';
+  const wait=this.positionMessage(row,m);if(wait)return wait;
+  const pos=this.positions(row,m);
   if(Math.max(...pos.pet.map((n,i)=>Math.abs(n-pos.target[i])))>8)return '目标距离此宠超过 8 格，请移动后重新选择。';
   if(w.combat?.target)return '请先停止普通攻击，再选择宠技。';
   if(typeof this.v.petTargetGate!=='function')return '等待共享操作状态同步。';
@@ -114,7 +175,7 @@ class PetTargetUI {
  select(){
   this.paint();if(this.gate())return false;
   const row=this.selected(),m=this.monster(),p=this.world.pets['0:'+row.caster.slot];
-  this.preview={...this.context(),caster:copy(row.caster),target:identity(m),profile:copy(row.profile),positions:this.positions(row,m),mp:p.stats[11],name:typeof p.name==='string'?p.name:'宠物 '+p.resource,targetName:typeof m.name==='string'?m.name:'怪物 '+m.resource};
+  this.preview={...this.context(),caster:copy(row.caster),target:identity(m),profile:copy(row.profile),positions:this.positions(row,m),mp:p.stats[11],name:typeof p.name==='string'?p.name:'宠物 '+p.resource,targetName:this.monsterName(m)};
   this.note='';this.paint();return true;
  }
  previewValid(){
@@ -238,12 +299,15 @@ class PetTargetUI {
    this.dragSource.draggable=ready;this.dragSource.disabled=!ready;
    this.dragSource.title='拖入快捷栏任意页；也可使用快捷栏来源下拉绑定。';
   }
+  if(this.pickButton)this.pickButton.disabled=this.busy||!this.selected()||!this.bound()||this.v.live.ready!==true;
   const p=this.preview,gate=this.gate(),op=this.bound()?this.operation:null;
   this.$('select').textContent=`预览${this.skillLabel()}`;this.$('confirm').textContent=`确认施放${this.skillLabel()}`;
   this.$('select').disabled=!!gate;this.$('confirm').disabled=!!gate||!p;this.$('cancel').disabled=!p;
   this.$('preview').textContent=p?`出战槽 ${p.caster.slot+1}：${p.name} → ${p.targetName}（4:${p.target.id}）。${family(p.caster).name}（宠技 ${p.profile.skill} · ${p.profile.level} 级），消耗此宠 ${p.profile.mp_cost} MP（当前 ${p.mp}），此宠施放等待 ${p.profile.cooldown_ms/1000} 秒；实际效果以服务器结果为准。`:'选择施法宠和地图上的怪物，预览后确认；取消不发送请求。';
   const history=this.bound()&&this.previous?'此前宠技历史：'+this.describe(this.previous)+' 新登录不会补记旧请求成功。':'';
-  this.$('status').textContent=[op?this.describe(op):history,this.note,gate,this.observation(),this.selected()?`此宠施放等待 ${this.selected().profile.cooldown_ms/1000} 秒；距离、射线与施放结果由服务器最终判定。`:'距离、射线与施放结果由服务器最终判定。'].filter(Boolean).join(' ');
+  const selected=this.monster();
+  const targetText=selected&&this.pickButton?'当前目标 '+this.monsterName(selected)+'。':'';
+  this.$('status').textContent=[op?this.describe(op):history,this.note,targetText,gate,this.observation(),this.selected()?`此宠施放等待 ${this.selected().profile.cooldown_ms/1000} 秒；距离、射线与施放结果由服务器最终判定。`:'距离、射线与施放结果由服务器最终判定。'].filter(Boolean).join(' ');
  }
 }
 root.PetTargetUI=PetTargetUI;
