@@ -103,7 +103,8 @@ class Invitation:
         if p.name==target and self.incoming:
             if binding!=self.incoming[0] or monotonic()>=self.incoming[1]:
                 return dict(base,status='expired')
-            return dict(base,status='decline',key='3:'+str(binding[4]),generation=binding[5])
+            return dict(base,status='decline',key='3:'+str(binding[4]),generation=binding[5],
+                        local_answer_until_ms=int(self.incoming[1]*1000))
         return None
 
     def _write(self,records):
@@ -150,7 +151,8 @@ class Invitation:
             require(type(obj) is dict and set(obj)=={'view','token'} and type(obj['view']) is dict)
             v,token = obj['view'],obj['token']
             require(v.get('status') in ('invite','decline') and v==self.view(host,group)
-                    and all(_integer(v.get(k)) for k in ('epoch','entry_generation','revision','generation')))
+                    and all(_integer(v.get(k)) for k in ('epoch','entry_generation','revision','generation'))
+                    and (v['status']!='decline' or _integer(v.get('local_answer_until_ms'))))
             binding = self._binding(host,group)
             if token is None:
                 token = secrets.token_hex(16)

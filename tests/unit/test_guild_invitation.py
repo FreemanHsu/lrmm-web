@@ -74,6 +74,28 @@ class Invite(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.view()['status'],'declined')
         self.assertIsNone(self.g.view(self.h)['guild_view'])
 
+    async def test_decline_clock_is_anchored_to_receipt_not_preview(self):
+        await self.setup(False)
+        with patch('guild_invitation.monotonic', return_value=10) as now:
+            self.g.observe(self.h, INCOMING)
+            original = self.view()
+            self.assertEqual(original['local_answer_until_ms'], 40000)
+            now.return_value = 35
+            self.g.observe(self.h, INCOMING)
+            self.assertEqual(self.view(), original)
+            for value in [40000.0, 40001, None, True]:
+                with self.assertRaises(ValueError):
+                    await self.inv.action(self.h, self.g, dict(
+                        view=dict(original, local_answer_until_ms=value), token=None))
+            token = await self.act()
+            now.return_value = 40
+            self.assertNotIn('local_answer_until_ms', self.view())
+            self.assertEqual(self.view()['status'], 'expired')
+            with self.assertRaises(ValueError):
+                await self.inv.action(self.h, self.g, dict(view=original, **token))
+            self.assertFalse(self.h.sent)
+            self.assertFalse(self.inv.records)
+
     async def test_expired_and_replaced_invites_never_send(self):
         await self.setup(False)
         with patch('guild_invitation.monotonic',return_value=10):

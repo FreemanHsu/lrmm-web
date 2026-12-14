@@ -59,6 +59,7 @@ function grouped(){
   const tick=()=>{const cb=timers.get(next);timers.delete(next);cb()};
   publish(2,31500);assert.match(text(),/本地答复还剩 30 秒/);
   const original=panel.find('accept');
+  ui.event({type:'party_state',epoch:3,party:ui.party}); // same projection delivered twice
   now+=12340;tick();assert.match(text(),/还剩 18 秒/);
   assert.equal(panel.find('accept'),original);
   const old=timers.get(next);
@@ -613,6 +614,46 @@ function grouped(){
   ui.event({type:'party_state',epoch:3,party:{...party,revision:4,notice:'本地组队邀请已过期'}});
   assert.match(text(),/本地组队邀请已过期/);assert.equal(el('social-notice').hidden,true);
   accept.onclick();assert.equal(calls.length,0);
+ }
+ for(const mode of ['preview','draft','cleared','both']){
+  const {ui,c,el,window,calls,party}=fixture(),timers=new Map();
+  let now=1000,serial=0;
+  window.performance={now:()=>now};ui.bridgeNow=()=>now;
+  window.setTimeout=cb=>{timers.set(++serial,cb);return serial};
+  window.clearTimeout=id=>timers.delete(id);
+  c.world.map='057';Object.assign(c.world.player,{name:'West',guild:{id:1,name:'Pines',rank:4}});
+  ui.clear();ui.sync({...c,entry_generation:8},c.generation);ui.show('guild');
+  const view={epoch:3,entry_generation:8,owner:'West',name:'Pines',leader:'Other',target:'West',
+   key:'3:9',generation:4,map:'057',revision:2,status:'decline',local_answer_until_ms:4000};
+  const send=inv=>ui.event({type:'guild_state',epoch:3,entry_generation:8,guild_invite:inv});
+  if(mode==='both')ui.event({type:'party_state',epoch:3,party:{...party,revision:2,
+   invitation:{id:2,name:'Other',local_answer_until_ms:6100},capabilities:{accept:true,decline:true}}});
+  send(view);
+  const panel=el('social-guild'),text=()=>panel.children.map(n=>n.textContent).join('');
+  assert.match(text(),/本地答复还剩 3 秒/);
+  const old=panel.find('核对拒绝入会邀请'),tick=timers.get(serial);
+  old.onclick();assert.equal(calls.length,1);
+  const complete=async()=>{calls[0].resolve({token:'d'.repeat(32)});await Promise.resolve();await Promise.resolve()};
+  if(mode!=='preview')await complete();
+  const submit=panel.find('确认拒绝入会邀请');
+  if(mode!=='preview')assert(submit);
+  if(mode==='cleared'){
+   ui.clear();tick();assert.equal(timers.size,0);
+   assert(!ui.admissionDraft);assert(!el('social-notice').textContent);
+  }else{
+   now=4000;
+   if(mode==='draft')submit.onclick(); // expiry before the timer callback
+   tick();
+   if(mode==='preview')await complete();
+   assert.match(text(),/本地答复窗口已关闭/);
+   assert(!ui.admissionDraft);assert(!panel.find('核对拒绝入会邀请'));
+   assert.equal(el('social-notice').textContent,mode==='both'?'收到组队邀请':'');
+   if(mode==='both')assert(!el('social-party').find('accept').disabled);
+   send({...view,local_answer_until_ms:9000});assert(!panel.find('核对拒绝入会邀请'));
+   send({...view,status:'expired'});send(view);
+   assert.match(text(),/邀请已失效/);
+  }
+  old.onclick();submit?.onclick();assert.equal(calls.length,1);
  }
  console.log('Party and exchange views passed: fresh appearances, revisions, confirmation, unknown, privacy and stale actions');
 })().catch(e=>{console.error(e);process.exitCode=1});

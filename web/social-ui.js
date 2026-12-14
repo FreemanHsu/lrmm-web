@@ -21,10 +21,55 @@
   cancelling:'正在取消',cancel_sent:'取消已发出',cancelled:'交易已取消'};
  const peer=({key,name,entry_generation})=>({key,name,entry_generation});
  const integer=(value,min,max)=>Number.isSafeInteger(value)&&value>=min&&value<=max;
+ // A local reply clock only removes actions. The gateway is authoritative.
+ class AnswerClock{
+  constructor(now,onEnd){
+   this.now=now;this.onEnd=onEnd;
+  }
+  clear(){
+   if(this.timer!=null)root.clearTimeout(this.timer);
+   this.timer=this.window=this.label=null;
+  }
+  bind(id,until){
+   const prior=this.window?.id===id?this.window:null;
+   this.clear();
+   if(id==null||until===undefined&&!prior)return;
+   const end=until===undefined?prior.until:integer(until,1,Number.MAX_SAFE_INTEGER)?until:0;
+   // Same ticket: neither a repeated projection nor a backwards correction
+   // to the bridge offset can extend the original local window.
+   const w=this.window={id,until:Math.min(end,prior?.until??end),stop:prior?.stop??Infinity};
+   const tick=()=>{
+    if(this.window!==w)return;
+    const ms=this.remaining();
+    if(!ms){this.timer=null;this.label=null;this.onEnd();return}
+    this.draw(ms);
+    this.timer=root.setTimeout(tick,Math.ceil(ms-(Math.ceil(ms/1000)-1)*1000));
+   };
+   // Initial rendering belongs to the projection that called bind().
+   if(this.remaining()>0)tick();
+  }
+  remaining(){
+   const w=this.window;
+   if(!w)return null;
+   const now=this.now(),local=root.performance.now();
+   w.stop=Number.isFinite(now)?Math.min(w.stop,local+(w.until-now)):0;
+   return Math.max(0,w.stop-local);
+  }
+  draw(ms,label=this.label){
+   if(!label)return;
+   this.label=label;
+   label.textContent='本地答复还剩 '+Math.ceil(ms/1000)+' 秒';
+  }
+ }
  class SocialUI{
   constructor({document:doc,getContext,post,itemName,bridgeNow}){
    this.doc=doc;this.getContext=getContext;this.bridgeNow=bridgeNow;this.post=post;this.itemName=itemName;
    this.el=id=>doc.getElementById(id);
+   this.partyClock=new AnswerClock(()=>this.bridgeNow?.(),()=>{this.paintParty();this.alert()});
+   this.guildClock=new AnswerClock(()=>this.bridgeNow?.(),()=>{
+    if(this.admission?.status!=='decline')return;
+    this.admissionDraft=null;this.paintGuild();this.alert();
+   });
    this.tabs=[...doc.querySelectorAll('[data-social-tab]')];
    for(const tab of this.tabs)tab.onclick=()=>this.show(tab.dataset.socialTab);
    this.el('social-notice').onclick=()=>{
@@ -34,7 +79,7 @@
    this.clear();
   }
   clear(){
-   this.stopAnswerClock();this.answerWindow=null;
+   this.partyClock.clear();this.guildClock.clear();
    this.charter=this.charterDraft=this.charterFlight=null;
    this.admission=this.admissionDraft=this.admissionFlight=null;
    this.memberQuery=this.memberFlight=this.dutyFlight=this.vaultFlight=null;
@@ -86,7 +131,7 @@
       value.revision<(this[kind]?.revision??0))return;
    if(kind==='party'){
     if(!Array.isArray(value.members)||!value.capabilities)return;
-    this.bindAnswerWindow(value.invitation);
+    if(this.party!==value)this.partyClock.bind(value.invitation?.id,value.invitation?.local_answer_until_ms);
     b.world.party=value;
    }else{
     if(!Array.isArray(value.allowed)||!value.mine||!value.theirs)return;
@@ -167,7 +212,7 @@
    if(kind!=='trade'&&kind!=='party')return false;
    if(kind==='trade')return this.trade?.allowed.includes(action);
    if(action==='invite'&&this.partyFull())return false;
-   if((action==='accept'||action==='decline')&&this.answerRemaining()===0)return false;
+   if((action==='accept'||action==='decline')&&this.partyClock.remaining()===0)return false;
    return !this.trade?.locked&&this.party?.capabilities[action]===true;
   }
   partyFull(){
@@ -233,9 +278,9 @@
    button.onclick=()=>{if(parent.contains(button)&&!button.disabled)run()};
   }
   alertTarget(){
-   if(this.admission?.status==='decline')return ['guild','收到入会邀请'];
+   if(this.admission?.status==='decline'&&this.guildClock.remaining()!==0)return ['guild','收到入会邀请'];
    if(this.charter?.status==='invited')return ['guild','收到建会邀请'];
-   if(this.party?.invitation&&this.answerRemaining()!==0)return ['party','收到组队邀请'];
+   if(this.party?.invitation&&this.partyClock.remaining()!==0)return ['party','收到组队邀请'];
    if(this.trade?.status==='incoming')return ['trade','收到交易邀请'];
    if(this.trade?.locked&&(this.tab!=='trade'||this.el('chat-panel').hidden))return ['trade','查看交易'];
    if(root.chatUI?.contacts?.hasInvitation())return ['chat','收到好友申请'];
@@ -337,6 +382,12 @@
      .every(k=>a[k]===prior[k]);
     if((!same||inviteStep[a.status]>=inviteStep[prior.status])&&JSON.stringify(a)!==JSON.stringify(prior))this.admission=a;
    }else this.admission=null;
+   const ticket=this.admission;
+   if(ticket?.status==='decline'){
+    this.guildClock.bind(JSON.stringify([ticket.leader,ticket.target,ticket.name,ticket.key,ticket.generation]),
+     ticket.local_answer_until_ms);
+   }else this.guildClock.clear();
+   if(this.admissionDraft?.view!==ticket)this.admissionDraft=null;
    if(Object.hasOwn(state,'guild_members'))this.requiresRoster=true;
    const badge=b?.world.player?.guild;
    if(b&&m.epoch===b.epoch&&m.entry_generation===b.entry&&integer(badge?.id,1,65535)&&
@@ -616,6 +667,9 @@
   async admissionAction(view,token){
    if(!this.current()||view!==this.admission||this.tab!=='guild'||this.admissionFlight||
       this.guildSend||this.dutyFlight||this.memberFlight)return;
+   if(view.status==='decline'&&this.guildClock.remaining()===0){
+    this.admissionDraft=null;this.paintGuild();this.alert();return;
+   }
    const ticket=this.admissionFlight={};
    const invite=['invite','decline'].includes(view.status);
    const pending=invite?'invite_uncertain':view.target?'checking':'unconfirmed';
@@ -626,7 +680,8 @@
     const reply=await this.post(url,{view,token});
     if(this.admissionFlight!==ticket||!this.current()||this.admission!==view)return;
     if(token!==null)this.admission={...view,status:pending};
-    else if(view.status!=='list'&&this.tab==='guild'&&/^[0-9a-f]{32}$/.test(reply?.token)){
+    else if(view.status!=='list'&&this.tab==='guild'&&/^[0-9a-f]{32}$/.test(reply?.token)&&
+            (view.status!=='decline'||this.guildClock.remaining()!==0)){
      this.admissionDraft={view,token:reply.token};
     }
    }catch(e){
@@ -659,6 +714,11 @@
     const e=this.binding.world.entities[a.key],leader=a.status==='invite';
     if(leader?!this.canGuildInvite(e):a.target!==p.name||p.guild?.rank!==4||p.guild.name!==a.name||
        e?.kind!==3||e.name!==a.leader||e.entry_generation!==a.generation)return false;
+    if(!leader){
+     const ms=this.guildClock.remaining();
+     if(ms===0){this.admissionDraft=null;line('本地答复窗口已关闭，等待同步。');return true}
+     if(ms!==null)this.guildClock.draw(ms,this.add(node,'small',''));
+    }
     const action=leader?'发出入会邀请':'拒绝入会邀请';
     if(this.admissionDraft?.view!==a){
      if(leader)line('右击附近的 '+a.target+' 可邀请加入公会。');
@@ -714,6 +774,7 @@
    return true;
   }
   paintGuild(){
+   this.guildClock.label=null;
    const node=this.el('social-guild');
    if(!node)return;
    node.replaceChildren();
@@ -774,42 +835,9 @@
    if(title.textContent!==name)title.textContent=name;
    if(detail.textContent!==health)detail.textContent=health;
   }
-  bindAnswerWindow(invitation){
-   if(!invitation){this.answerWindow=null;return}
-   const previous=this.answerWindow?.id===invitation.id?this.answerWindow:null;
-   const until=invitation.local_answer_until_ms;
-   if(until===undefined){this.answerWindow=previous;return}
-   // A duplicate projection of the same invitation can shorten but never
-   // restart its window, even if the estimate of bridge time moves back.
-   const end=integer(until,1,Number.MAX_SAFE_INTEGER)?until:0;
-   this.answerWindow={id:invitation.id,until:Math.min(end,previous?.until??end),
-    stop:previous?.stop??Infinity};
-  }
-  answerRemaining(){
-   const w=this.answerWindow;
-   if(!w)return null; // Older adapters rely on explicit expiry events.
-   const now=this.bridgeNow?.(),local=root.performance.now();
-   w.stop=Number.isFinite(now)?Math.min(w.stop,local+(w.until-now)):0;
-   return Math.max(0,w.stop-local);
-  }
-  stopAnswerClock(){
-   if(this.answerTimer!=null)root.clearTimeout(this.answerTimer);
-   this.answerTimer=null;
-  }
-  showAnswerClock(node,v,initial){
-   const label=this.add(node,'small','');
-   const tick=(ms=this.answerRemaining())=>{
-    if(this.party!==v||!node.contains(label))return;
-    // Expiry is local. Only a fresh projection can settle an answer.
-    if(!ms){this.paintParty();this.alert();return}
-    const seconds=Math.ceil(ms/1000);
-    label.textContent='本地答复还剩 '+seconds+' 秒';
-    this.answerTimer=root.setTimeout(tick,Math.ceil(ms-(seconds-1)*1000));
-   };
-   tick(initial);
-  }
+
   paintParty(){
-   this.stopAnswerClock();
+   this.partyClock.label=null;
    this.ownerRow=null;
    this.transferPeers=new Map();
    const node=this.el('social-party'),v=this.party;
@@ -819,7 +847,7 @@
     const title='队伍 '+v.members.length+' / '+v.capacity;
     this.add(node,'h3',title+(this.partyFull()?' · 已满员':''));
    }
-   const timeLeft=this.answerRemaining(),ended=v.invitation&&timeLeft===0;
+   const timeLeft=this.partyClock.remaining(),ended=v.invitation&&timeLeft===0;
    if(v.notice&&!ended)this.add(node,'p',v.notice);
    if(v.invitation){
     if(ended){
@@ -828,7 +856,7 @@
     }
     const invitation_id=v.invitation.id;
     this.add(node,'h3',v.invitation.name+' 邀请你组队');
-    if(this.answerWindow)this.showAnswerClock(node,v,timeLeft);
+    if(timeLeft!==null)this.partyClock.draw(timeLeft,this.add(node,'small',''));
     for(const [action,label] of [['accept','接受组队'],['decline','拒绝邀请']])
      this.button(node,'party',action,label,()=>this.send('party',action,v,{invitation_id}));
    }
