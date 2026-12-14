@@ -12,6 +12,7 @@ _PUBLIC = ('name', 'entity_id', 'level', 'map', 'leader', 'hp', 'max_hp', 'cell'
 _WAITING = ('sending', 'sent_unconfirmed', 'unconfirmed')
 # Local answer window only. C9 carries neither a deadline nor a cancel receipt.
 _ANSWER_SECONDS = 30
+_UNBOUND_NOTICE = '组队结果待核，原服提示无法对应本次操作。请勿重发。'
 
 
 @dataclass(eq=False, repr=False)
@@ -38,6 +39,10 @@ class _Entry:
     # 1707 can deliver the full roster to a late joiner without updating
     # that player's zone membership. Never infer send permission from it.
     late_join: bool = False
+    # A targetless notice can invalidate the visible operation before its
+    # roster arrives. Only the first verified roster consumes this guard.
+    awaiting_join_roster: bool = False
+    notice_during_send: bool = False
     write_started: bool = False
 
     def clear_invitation(self):
@@ -255,9 +260,9 @@ class SocialPartySession:
             # A roster received on re-entry, or an increment for an
             # established member, is not a local accept. A shorter list
             # or leader transfer in this same entry is not a repair.
-            if (not p.members and len(members) >= 3 and p.write_started
-                    and p.pending() and p.operation['action'] == 'accept'):
+            if not p.members and len(members) >= 3 and p.awaiting_join_roster:
                 p.late_join = True
+            p.awaiting_join_roster = False
         p.number, p.members, p.uncertain = event['number'], members, False
         p.clear_invitation()
         p.notice = '原服已更新队伍名单。'
@@ -290,6 +295,7 @@ class SocialPartySession:
                 p.clear_invitation()
                 p.members, p.number, p.uncertain = {}, None, False
                 p.late_join = False
+                p.awaiting_join_roster = False
                 p.awaiting_hp.clear()
                 p.notice = '已离开队伍。' if op == 2 else '队伍已解散。'
                 self._party_observed(p)
@@ -299,11 +305,25 @@ class SocialPartySession:
                 if not self._party_roster(p, event):
                     return False
             elif op == 11:
-                p.notice = {0: '组队邀请被拒绝。', 1: '对方已在队伍中。', 2: '队伍人数已满。'}.get(
-                    event['code'], '原服返回组队提示，结果待核。')
-                # The notice has no target or request id. Never claim an exact ACK.
-                if event['code'] in (0, 1, 2) and p.pending() and p.operation['action'] in ('invite', 'accept'):
-                    p.operation['status'] = 'invalidated'
+                pending = p.operation if p.pending() else None
+                # An unrelated notice must not overwrite an incoming answer
+                # window or the outcome of a decline currently in drain().
+                if pending and pending['status'] == 'unconfirmed':
+                    p.notice = _UNBOUND_NOTICE
+                elif p.invitation and not (p.write_started and pending and pending['action'] == 'accept'):
+                    if p.write_started and pending and pending['action'] == 'decline':
+                        return True
+                else:
+                    p.notice = {0: '组队邀请被拒绝。', 1: '对方已在队伍中。', 2: '队伍人数已满。'}.get(
+                        event['code'], '原服返回组队提示，结果待核。')
+                # This notice has no target or request id. Keep the lock
+                # through drain in case a roster or transport error follows.
+                if (event['code'] in (0, 1, 2) and pending and pending['action'] in ('invite', 'accept')
+                        and pending['status'] != 'unconfirmed'):
+                    if pending['status'] == 'sending' and p.write_started:
+                        p.notice_during_send = True
+                    else:
+                        pending['status'] = 'invalidated'
             else:
                 index = event['index']
                 row = p.members.get(index)
@@ -420,6 +440,7 @@ class SocialPartySession:
             p.requests[request_id] = obj, op, identity
             p.operation = op
             p.write_started = False
+            p.notice_during_send = False
             self._party_publish(p)
             revision = p.revision
             checked = False
@@ -436,6 +457,8 @@ class SocialPartySession:
                 except ValueError:
                     checked = False
                 p.write_started = checked
+                if checked and op['action'] == 'accept':
+                    p.awaiting_join_roster = True
                 return checked
 
             try:
@@ -443,11 +466,13 @@ class SocialPartySession:
             except (Exception, asyncio.CancelledError) as error:
                 if op['status'] == 'sending':
                     op['status'] = 'unconfirmed' if checked else 'invalidated'
+                    if checked and p.notice_during_send:
+                        p.notice = _UNBOUND_NOTICE
                 if not isinstance(error, (OSError, ProtocolError, TimeoutError)):
                     raise
             else:
                 if op['status'] == 'sending':
-                    op['status'] = 'sent_unconfirmed' if checked else 'invalidated'
+                    op['status'] = 'sent_unconfirmed' if checked and not p.notice_during_send else 'invalidated'
             finally:
                 if checked and op['action'] in ('accept', 'decline') and p.invitation and (
                         p.invitation['id'] == obj['invitation_id']):

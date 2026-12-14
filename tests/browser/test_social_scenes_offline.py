@@ -303,6 +303,13 @@ def exercise(page, out, report, size):
     assert not page.locator('#social-party button').count()
     assert not page.locator('#social-notice').is_visible()
     shot('party-expired')
+    page.evaluate("socialFixture.party('unknownInvite')")
+    panel = page.locator('#social-party')
+    assert '组队结果待核' in panel.inner_text() and '请勿重发' in panel.inner_text()
+    assert '右击附近玩家' not in panel.inner_text()
+    assert not panel.locator('button:enabled').count()
+    assert page.locator('#chat-channel option[value=party]').is_disabled()
+    shot('party-unknown-invite')
     page.evaluate("socialFixture.party('joined')")
     assert 'East' in page.locator('#social-party').inner_text()
     for action in ('transfer','leave'):
@@ -331,6 +338,11 @@ def exercise(page, out, report, size):
     assert panel.locator('.social-row').count() == 3
     assert not panel.locator('button:enabled').count()
     shot('party-added')
+    page.evaluate("socialFixture.party('addedAfterNotice')")
+    assert '重新登录' in panel.inner_text() and panel.locator('.social-row').count()==3
+    assert not panel.locator('button:enabled').count()
+    assert page.locator('#chat-channel option[value=party]').is_disabled()
+    shot('party-added-after-notice')
     page.evaluate("socialFixture.party('idle')")
     close(page, 'chat-panel')
 

@@ -250,6 +250,9 @@ class PartySession(unittest.IsolatedAsyncioTestCase):
         reply = await b.party_action(obj)
         self.assertIsNone(reply['party']['invitation'])
         self.assertIn('结果不明', reply['party']['notice'])
+        self.assertTrue(b.observe_party(b'\xc9\x0b\x00'))
+        self.assertIn('待核', b.party_snapshot()['notice'])
+        self.assertFalse(any(b.party_snapshot()['capabilities'].values()))
         self.assertEqual(reply['operation']['status'], 'unconfirmed')
         await b.party_action(obj)
         self.assertEqual(len(b.client.writer.frames), 1)
@@ -283,6 +286,7 @@ class PartySession(unittest.IsolatedAsyncioTestCase):
         self.assertNotEqual(fresh['id'], old)
         self.assertTrue(b.observe_party(b'\xc9\x0b\x00'))
         self.assertEqual(b.party_snapshot()['invitation'], fresh)
+        self.assertIn('本地答复时限', b.party_snapshot()['notice'])
         self.assertTrue(b.party_snapshot()['capabilities']['decline'])
         for action in ('accept', 'decline'):
             with self.assertRaises(ValueError):
@@ -346,6 +350,68 @@ class PartySession(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(b.client.writer.frames), 1)
         self.assertIsNone(p.answer_timer)
 
+    async def test_reject_notice_does_not_expire_written_answer_or_hide_decline(self):
+        for action, text in [('accept','人数已满'),('decline','已提交拒绝')]:
+            b = Host()
+            b.peer()
+            b.observe_party(INVITE)
+            p = b.party_context
+            ticket = p.invitation
+
+            async def during_drain():
+                self.assertTrue(b.observe_party(b'\xc9\x0b\x02'))
+                ticket['deadline'] = 0
+                b._check_answer_window(p, ticket)
+                self.assertIs(p.invitation, ticket)
+
+            b.client.writer.drain_hook = during_drain
+            obj = b.intent(action, invitation_id=ticket['id'])
+            result = await b.party_action(obj)
+            self.assertIsNone(p.answer_timer)
+            self.assertIsNone(p.invitation)
+            self.assertIn(text, result['party']['notice'])
+            self.assertEqual(len(b.client.writer.frames), 1)
+
+    async def test_unknown_invite_keeps_lock_after_unbound_notice(self):
+        b = self.b
+
+        async def fail():
+            raise ProtocolError('synthetic disconnect')
+
+        b.client.writer.drain_hook = fail
+        obj = b.intent('invite', target=self.peer)
+        await b.party_action(obj)
+        for code in (0, 1, 2):
+            self.assertTrue(b.observe_party(bytes([201, 11, code])))
+            snap = b.party_snapshot()
+            self.assertEqual(snap['operation']['status'], 'unconfirmed')
+            self.assertFalse(any(snap['capabilities'].values()))
+            self.assertIn('待核', snap['notice'])
+        await b.party_action(obj)
+        with self.assertRaises(ValueError):
+            await b.party_action(b.intent('invite','again',target=self.peer))
+        self.assertEqual(len(b.client.writer.frames), 1)
+        self.assertTrue(b.observe_party(LIST))
+        self.assertEqual(b.party_snapshot()['operation']['status'], 'observed')
+
+    async def test_unbound_notice_during_failing_accept_does_not_allow_retry(self):
+        b = self.b
+        b.observe_party(INVITE)
+        ticket = b.party_context.invitation
+        async def fail():
+            b.observe_party(b'\xc9\x0b\x02')
+            raise ProtocolError('synthetic disconnect')
+
+        b.client.writer.drain_hook = fail
+        result = await b.party_action(b.intent('accept', invitation_id=ticket['id']))
+        self.assertEqual(result['operation']['status'], 'unconfirmed')
+        self.assertFalse(any(result['party']['capabilities'].values()))
+        self.assertIn('待核', result['party']['notice'])
+        self.assertTrue(b.observe_party(LIST[:5] + b'\x03' + LIST[6:] + THIRD))
+        self.assertFalse(b.party_chat_guard())
+        self.assertTrue(b.party_chat_member('Guest'))
+        self.assertEqual(len(b.client.writer.frames), 1)
+
     async def test_roster_changes_position_leadership_and_leave(self):
         b = self.b
         b.observe_party(LIST)
@@ -402,6 +468,68 @@ class PartySession(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(b.party_chat_member('Fourth'))
         await b.party_action(invite)
         self.assertFalse(b.client.writer.frames)
+
+    async def test_unbound_notice_cannot_release_late_join_during_or_after_accept(self):
+        roster = LIST[:5] + b'\x03' + LIST[6:] + THIRD
+        for code in (0, 1, 2):
+            for in_drain in (False, True):
+                with self.subTest(code=code, in_drain=in_drain):
+                    b = Host()
+                    b.peer()
+                    self.assertTrue(b.observe_party(INVITE))
+                    answer = b.intent('accept', invitation_id=b.party_snapshot()['invitation']['id'])
+
+                    async def receive():
+                        self.assertTrue(b.observe_party(bytes([201, 11, code])))
+                        self.assertTrue(b.observe_party(roster))
+
+                    if in_drain:
+                        b.client.writer.drain_hook = receive
+                    await b.party_action(answer)
+                    if not in_drain:
+                        await receive()
+                    snap = b.party_snapshot()
+                    self.assertEqual(snap['operation']['status'], 'observed' if in_drain else 'invalidated')
+                    self.assertIsNone(snap['invitation'])
+                    self.assertIn('重新登录', snap['notice'])
+                    self.assertFalse(any(snap['capabilities'].values()))
+                    self.assertIsNone(b.chat_snapshot()['channels']['party_revision'])
+                    self.assertTrue(b.party_chat_member('Guest'))
+                    self.assertFalse(b.party_chat_member('Visitor'))
+                    self.assertTrue(b.observe_party(REMOVE))
+                    self.assertFalse(b.party_chat_guard())
+                    self.assertFalse(b.party_chat_member('Guest'))
+                    with self.assertRaises(ValueError):
+                        await b.party_action(b.intent('leave', 'blocked'))
+                    await b.party_action(answer)
+                    self.assertEqual(len(b.client.writer.frames), 1)
+                    self.assertTrue(b.observe_party(b'\xc9\x03'))
+                    self.assertTrue(b.party_snapshot()['capabilities']['invite'])
+
+    async def test_two_person_roster_consumes_accept_before_later_growth(self):
+        b = self.b
+        self.assertTrue(b.observe_party(INVITE))
+        await b.party_action(b.intent('accept', invitation_id=b.party_snapshot()['invitation']['id']))
+        self.assertTrue(b.observe_party(b'\xc9\x0b\x02'))
+        self.assertTrue(b.observe_party(LIST))
+        self.assertTrue(b.party_chat_guard())
+        self.assertTrue(b.observe_party(LIST[:5] + b'\x03' + LIST[6:] + THIRD))
+        self.assertTrue(b.party_chat_guard())
+        self.assertTrue(b.party_snapshot()['capabilities']['leave'])
+
+    async def test_unwritten_accept_does_not_restrict_a_separate_roster(self):
+        b = self.b
+        self.assertTrue(b.observe_party(INVITE))
+        async with b.client.zone.lock:
+            obj = b.intent('accept', invitation_id=b.party_snapshot()['invitation']['id'])
+            task = asyncio.create_task(b.party_action(obj))
+            await asyncio.wait_for(b.client.entered.wait(), 1)
+            self.assertTrue(b.observe_party(b'\xc9\x0b\x02'))
+        self.assertEqual((await task)['operation']['status'], 'invalidated')
+        self.assertFalse(b.client.writer.frames)
+        self.assertTrue(b.observe_party(LIST[:5] + b'\x03' + LIST[6:] + THIRD))
+        self.assertTrue(b.party_chat_guard())
+        self.assertTrue(b.party_snapshot()['capabilities']['leave'])
 
     async def test_existing_party_join_is_receive_only_until_fresh_entry(self):
         b = self.b
