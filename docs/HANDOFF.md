@@ -1,6 +1,8 @@
 # 联合开发交接 · 2026-12-15
 
-先核对[九 AM](evidence/client-phase-9/travel.md) 9am-01/A-saved 1860 与[七 S](evidence/client-phase-7/party.md) 7s-01/D-final 128、E-final 122。甲已走至（155，100），用独立重登入图核位。乙丙仍用 8x-01，登录前重查实际占用、权限与未决。五端已退出，勿重发。运行 python3 -B tools/review_region_menus.py 和 python3 -B tools/review_party_window.py。
+先核对[八 AB](evidence/client-phase-8/skills.md) 8ab-02/A-verified 1870 与 D-saved 133，均为 057（73，78）。乙丙简仍用 8x-01 的 hold，戊沿用 7s-01/E-final 122。五端末行 1872、772、332、135、124，均离线。复核运行 `python3 -B tools/review_pet_shield_pair.py`。甲已恢复阵容，勿重发。实测前重新核对租约、存档、未决与权限。集成时保留主线场景与入口隔离，再接远端技能旁观。
+
+此前[九 AM](evidence/client-phase-9/travel.md) 9am-01/A-saved 1860 与[七 S](evidence/client-phase-7/party.md) 7s-01/D-final 128、E-final 122。甲已走至（155，100），用独立重登入图核位。乙丙仍用 8x-01，登录前重查实际占用、权限与未决。五端已退出，勿重发。运行 python3 -B tools/review_region_menus.py 和 python3 -B tools/review_party_window.py。
 
 主线已提交 889a1420 扩展了入口隔离、地图、音乐和自研玩法。后续集成先保留该入口检查与 WorldScene 提取，再接原服 SocialUI 的 bridgeNow 与 NPC 菜单。独立重跑主线 11 份 JS 兼容测试通过。未吸收并行工作树，未启动自研服。
 

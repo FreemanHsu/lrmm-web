@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[同屏角色](../web/remote-presence.js)检查主人、出战宠、目标和出现代次后，调用[宠技绘制](../web/pet-positive-presentation.js)创建静音的旁观实例。通过场景的 25 ms 步进播放宠物动作，主人绘制后叠加效果。宠物移动停止姿态，身份失效清理实例。本人操作确认、声音和效果状态保持独立。见[八 AB](evidence/client-phase-8/skills.md)。
+
 [社交页面](../web/social-ui.js)中的 AnswerClock 每个邀请来源单独计时，按网关时钟和浏览器单调时间取较早的截止。到期只移除操作。网关写锁内另核。区域传送由[连接适配层](../gateway/region_travel.py)复用选择前检查生成菜单，普通 NPC 窗口只显示当前人物和等级允许的选项。页面没有原始包、连接标识或角色凭据。
 
 [七 R](evidence/client-phase-7/trade.md) 的会合点由 daily-route 管理，沿用地图碰撞和编队步行，末段限一格。原服适配层对本人及对方当前段的四个端点独立核距。到达事件不能直接发出交换请求。

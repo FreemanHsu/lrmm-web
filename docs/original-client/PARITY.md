@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[八 AB](../evidence/client-phase-8/skills.md) 核 F04、F10、F13 与 E10。两只同种同等级宠物分别按记录、位置和血蓝核对寄取。遮蔽术首次双端样本为失败，未见效果广播。浏览器按合成成功广播显示出战宠动作与主人 EF190，尚缺原服成功和原版同步对照。
+
 [七 S](../evidence/client-phase-7/party.md)和[十 AC](../evidence/client-phase-10/guild-research.md)补 F14、F16、I59–60、I73。倒计时为网页保护。原服只证实该次拒绝反馈，未查到独立撤回或服务器截止。[九 AM](../evidence/client-phase-9/travel.md)补 F01、F09 保留六条原始选项，33 级网页只允许首项。未把 184 算作已到达。
 
 [九 AL · F09](../evidence/client-phase-9/quest-review.md) 神树原文和本地地形提示分开。已检查 108 轮中的人物资料，仍未证实旧任务 3 入口。

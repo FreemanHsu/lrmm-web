@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[八 AB](evidence/client-phase-8/skills.md) 沿用 skill_broadcast，不新增请求。当前同图、来源为 35 级 278、目标为同一迪特主人、双方出现代次匹配且技能 18 三级、raw_result 为 1 才进入旁观特效。公开事件只用于呈现。本人仍需独立的结果、耗魔及效果证据。S3、S5、S6 需分别提供绑定和回执，不能向旁观者分发本人操作内容。
+
 [七 S](evidence/client-phase-7/party.md)与[十 AC](evidence/client-phase-10/guild-research.md)新增收件端可选整数 `party.invitation.local_answer_until_ms`、`guild_invite.local_answer_until_ms`，后者只在 decline。与 bridge_ms 同一单调时基，不是原服有效期。无字段的旧适配器按显式事件处理。提交仍校验原邀请与代次。自研服保留自己的票据及时间源。
 
 [九 AM](evidence/client-phase-9/travel.md)中五位传送人的 npc_session.dialog 可有 `region_menu`，如 `{"map":"057","level":33,"generation":21,"choices":[2]}`。generation 指对话人物出现代次。无此字段时这五位的传送相关选择禁用，关闭仍可用。选项请求、回执和落点对账格式不变。
