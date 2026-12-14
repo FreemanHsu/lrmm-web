@@ -1,9 +1,11 @@
 """Replay only 9a/9b menu contents into a synthetic session. No network or identity export."""
+from copy import deepcopy
 import json
 from pathlib import Path
 import sys
 
-from review_client_saves import check
+from review_client_saves import ROOT, check, compare, snapshot
+from review_remote_appearances import digest
 from review_trial_menus import RUNTIME
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tests/unit'))
@@ -74,5 +76,69 @@ def review():
     print('12 original replies, 8 additional synthetic levels, 20 speaker changes OK')
 
 
+def review_ranch(rows, states, replies):
+    check({e['seat'] for e in rows} == {'A'} and not any(e['kind'] in
+          ('denied','requestfailed','pageerror') for e in rows), 'browser')
+    start = rows[0]
+    for path in ('gateway/standalone.py', 'gateway/region_travel.py', 'web/npc-ui.js'):
+        folder, name = path.split('/')
+        check(start[folder][name] == digest('d4120bf7', path), 'source')
+    check(start['epoch'] == 1857 and rows[-1]['kind'] == 'released' and rows[-1]['epoch'] == 1861, 'lease')
+    login = ['api/login','api/characters/select']
+    paths = login + ['api/move']*5 + ['api/npc/open','api/npc/close','api/logout'] + login + ['api/logout']
+    check([e['path'] for e in rows if e['kind']=='request'] == paths, 'requests')
+    check([(e['path'],e['status']) for e in rows if e['kind']=='response'] ==
+          [(p,200) for p in paths], 'responses')
+    menus = [e for e in rows if e['kind']=='menu']
+    edges = [e for e in rows if e.get('ready_edge')]
+    check([(e['epoch'],e['entry']) for e in edges] == [(1858,4),(1858,4),(1860,9)]
+          and len(menus)==2 and edges[0]['mono'] < menus[0]['mono'] < edges[1]['mono']
+          < menus[1]['mono'] < edges[2]['mono'], 'refresh')
+    for event in menus:
+        check(event['epoch']==1858 and event['enabled']==[True]+[False]*5
+              and event['focus'] and event['hint'], 'visible options')
+    check(len(replies)==1, 'single received menu')
+    epoch, choice, d = replies[0]
+    check((epoch,choice,d['resource'])==(1858,1,355) and replay(d,1,33)==[2]
+          and [o['id'] for o in d['options']]==list(range(2,8)), 'original page')
+    audits = [e for e in rows if e['kind']=='audit']
+    check([e['tag'] for e in audits]==['first','view','refresh','canceled','off','saved','done'], 'audit order')
+    baseline = states['base']
+    destination = [155,100]
+    for event in audits:
+        tag = event['tag']
+        check(not event['pending'], 'pending')
+        if tag in ('off','done'):
+            check(event['phase']=='offline' and event['connections']==0, 'logout')
+            continue
+        st = states[tag]
+        scope = (1860,9) if tag=='saved' else (1858,4)
+        check((event['epoch'],event['entry'])==(st['epoch'],st['entry_generation'])==scope
+              and event['connections']==1 and event['phase']=='online', 'online')
+        m, = [x for x in st['latest'] if x['slot']==0]
+        ref = deepcopy(baseline)
+        if tag=='saved':
+            # A movement report's cell can still be the start of the last segment.
+            # Only the independent fresh entry establishes the persisted cell.
+            ref['world']['player']['cell'] = destination
+        compare('A', ref, st)
+        if tag in ('first','saved'):
+            check(m['cell']==m['target']==st['world']['player']['cell'], 'independent position')
+        else:
+            check(m['position_valid'] and m['cell']==[149,100] and m['target']==destination, 'final segment')
+            npc = st['world']['entities']['5:'+str(d['npc'])]
+            check((npc['kind'],npc['resource'],npc['cell'])==(5,355,[159,104]) and
+                  d['region_menu']==dict(map='057',level=33,generation=npc['entry_generation'],choices=[2]), 'speaker')
+    for key, count in [('send:114',5),('send:166',1),('receive:167',1)]:
+        check(states['canceled']['packet_counts'].get('zone:'+key,0) -
+              states['first']['packet_counts'].get('zone:'+key,0)==count, 'zone counts')
+
+
 if __name__ == '__main__':
     review()
+    with (ROOT/'multi-9am-01/timeline.ndjson').open() as stream:
+        rows = [json.loads(line) for line in stream]
+    states = {tag:snapshot('9am-01/A-'+tag) for tag in ('first','view','refresh','canceled','saved')}
+    states['base'] = snapshot('7s-01/A-final')
+    review_ranch(rows, states, list(records(RUNTIME, {1858})))
+    print('9am-01: one inquiry, same-session refresh and independent save OK')
