@@ -120,10 +120,16 @@ class GuildStore:
     def observe(self,host,group,body):
         if not self.waiter:
             return
-        scope,event = self.waiter
-        if event.is_set() or group._scope(host)!=scope or self.record['status']!='requested':
+        current,event = self.waiter
+        if event.is_set() or self.record['status']!='requested':
             return
-        if body.startswith(b'\xc8\x16\x06\x02') and body[-1:]==b'\0' and 6<=len(body)<=17:
+        # A surviving player identity is insufficient after a zone replacement
+        # or a revoked roster. Keep the durable preimage unresolved.
+        if not current(host,group):
+            event.set()
+            return
+        if (body.startswith(b'\xc8\x16\x06\x02') and 6<=len(body)<=17
+                and body.find(b'\0',4)==len(body)-1):
             self._write(dict(self.record,status='busy'))
         elif body.startswith(b'\xc8\x16\0'):
             try:
@@ -144,7 +150,12 @@ class GuildStore:
             context = self._capture(host,group)
             s,_,rows,_ = context
             event = asyncio.Event()
-            ticket = (s,event)
+            def current(source,roster):
+                return (source is host and roster is group and self.waiter is ticket
+                        and host.client is client and client.zone is zone
+                        and group._scope(host)==s and group.rows==rows and group.context==s
+                        and group.revision==context[1])
+            ticket = (current,event)
             client,zone = host.client,host.client.zone
             suffix = struct.pack('<I',s[2].owner[0])
             def open_once():
@@ -154,12 +165,11 @@ class GuildStore:
                 self.waiter = ticket
                 return True
             def same_session():
-                return (self.waiter is ticket and host.client is client and client.zone is zone
-                        and group._scope(host)==s and group.rows==rows and group.context==s
-                        and group.revision==context[1] and self.record['status']=='received')
+                return current(host,group) and self.record['status']=='received'
             try:
                 await asyncio.wait_for(client.send_guarded(b'\xc8\x16\0'+suffix,open_once),3)
                 await asyncio.wait_for(event.wait(),8)
+                require(self.record['status'] in ('received','busy'))
                 if self.record['status']=='received':
                     # Closing uses the same authenticated actor, never a slot from the page.
                     await asyncio.wait_for(client.send_guarded(b'\xc8\x16\1'+suffix,same_session),3)

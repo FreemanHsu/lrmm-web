@@ -56,6 +56,52 @@ class Store(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result['guild_members']['vault'],dict(status='busy'))
         self.assertNotIn('North',str(result))
 
+    async def check_stale_reply(self,change,reply):
+        async def stale(data,guard):
+            self.assertTrue(guard())
+            self.h.sent.append(data)
+            change()
+            self.g.observe(self.h,reply)
+            raise OSError('connection lost')
+        self.h.client.send_guarded = stale
+        with self.assertRaises(ValueError):
+            await self.read()
+        self.assertEqual(self.h.sent,[OPEN])
+        self.assertIsNone(self.g.vault.waiter)
+        self.g.observe(self.h,EMPTY)
+        restored = GuildStore(self.path)
+        self.assertEqual(restored.record['status'],'requested')
+        self.assertIsNone(restored.record['counts'])
+
+    async def test_busy_on_replacement_connection_cannot_finish_an_old_request(self):
+        await self.check_stale_reply(lambda:setattr(self.h.client,'zone',object()),b'\xc8\x16\6\2West\0')
+        self.assertEqual(self.g.view(self.h)['guild_members']['vault'],dict(status='unknown'))
+
+    async def test_invalidated_roster_cannot_accept_an_old_listing(self):
+        await self.check_stale_reply(lambda:self.g.invalidate(self.h),EMPTY)
+        self.assertEqual(self.g.view(self.h)['guild_members']['status'],'changed')
+
+    async def test_two_strings_are_not_one_busy_notice(self):
+        await self.check_stale_reply(lambda:None,b'\xc8\x16\6\2A\0B\0')
+
+    async def test_revoked_after_response_never_closes_or_reopens(self):
+        async def revoked(data,guard):
+            if not guard():
+                raise ProtocolError('changed')
+            self.h.sent.append(data)
+            self.g.observe(self.h,EMPTY)
+            self.g.invalidate(self.h)
+        self.h.client.send_guarded = revoked
+        with self.assertRaises(ValueError):
+            await self.read()
+        self.assertEqual(self.h.sent,[OPEN])
+        self.assertEqual(GuildStore(self.path).record['status'],'received')
+        self.assertIsNone(self.g.view(self.h)['guild_members']['vault'])
+        self.assertFalse(self.g.view(self.h)['guild_view'])
+        with self.assertRaises(ValueError):
+            await self.read()
+        self.assertEqual(self.h.sent,[OPEN])
+
     async def test_invalid_list_not_empty_and_no_duplicate_close(self):
         self.reply = EMPTY+b'\0'
         result = await self.read()

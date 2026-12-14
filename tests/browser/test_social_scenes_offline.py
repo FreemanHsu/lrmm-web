@@ -150,10 +150,18 @@ def exercise(page, out, report, size):
     page.evaluate("socialFixture.store('available')")
     visible(page,'[data-vault="read"]',scroll=True).click()
     assert '物品占用 0 格' in guild.inner_text(),guild.inner_text()
+    assert '我在兵斌附近' in guild.inner_text()
+    for old in ('available','reading'):
+        page.evaluate("status=>socialFixture.store(status,'late')",old)
+        assert not guild.locator('[data-vault]').count()
+        assert '物品占用 0 格' in guild.inner_text() and '我在兵斌附近' in guild.inner_text()
     shot('guild-vault')
     for status in ('busy','unknown'):
         page.evaluate('socialFixture.store',status)
         assert '占用 0 格' not in guild.inner_text() and not guild.locator('[data-vault]').count()
+        assert ('未取得使用权' if status=='busy' else '勿重复查看') in guild.inner_text()
+        page.evaluate("socialFixture.store('available','late')")
+        assert not guild.locator('[data-vault]').count()
         assert ('未取得使用权' if status=='busy' else '勿重复查看') in guild.inner_text()
         shot('guild-vault-'+status)
     page.evaluate("socialFixture.invitation('invite')")

@@ -5,6 +5,14 @@
  const key={party:'party',trade:'player_trade'};
  const inviteStep={invite:0,decline:0,invite_sending:1,invite_uncertain:2,sent:3,declined:3,
   refused:4,unavailable:4,expired:4};
+ // Opening a vault does not advance the roster revision. Channel snapshots
+ // and the HTTP result can arrive in either order for the same read.
+ const vaultStep={available:0,reading:1,unknown:2,busy:3,closed:3,prior:3};
+ function mergeVault(previous,next){
+  if(!previous||!next)return next;
+  const step=vaultStep[previous.status];
+  return step===3||step>vaultStep[next.status]?previous:next;
+ }
  const statuses={idle:'右击附近玩家，选择「交换」。请先靠近到一格以内并停步。',
   incoming:'想和你交易',requesting:'正在请求交易',outgoing:'等待对方接受',accepting:'等待开启交易',
   open:'核对报价',offering:'等待服务器同步报价',ready:'已准备，等待对方',both_ready:'双方已准备，请再次核对',
@@ -309,6 +317,9 @@
       integer(m.revision,1,Number.MAX_SAFE_INTEGER)&&['unknown','available','pending','changed'].includes(m.status)){
     if(m.revision<(this.memberQuery?.revision??0))return;
     if(this.memberQuery?.revision!==m.revision)this.dutyDraft=null;
+    else if(m.status==='available'&&m.vault&&this.memberQuery.status==='available'){
+     m.vault=mergeVault(this.memberQuery.vault,m.vault);
+    }
     if(JSON.stringify(m)!==JSON.stringify(this.memberQuery)){
      this.transferDraft=null;
      this.memberQuery=m;
@@ -502,14 +513,28 @@
    n.onclick=async()=>{
     if(!node.contains(n)||this.memberQuery!==q||!this.current()||this.memberFlight||this.guildSend||this.vaultFlight)return;
     const ticket=this.vaultFlight={};
+    // A read response cannot restore an earlier roster, composer or permission.
+    const pending=()=>this.vaultFlight===ticket&&this.current()&&this.memberQuery?.revision===q.revision&&
+     this.memberQuery.status==='available'&&this.guild?.view?.revision===q.revision&&
+     ['available','reading'].includes(this.memberQuery.vault?.status);
     this.note('');this.paintGuild();
     try{
      const {epoch,entry_generation,revision}=q;
      const result=await this.post('/api/guild/store',{epoch,entry_generation,revision});
-     if(this.vaultFlight===ticket&&this.current()&&this.memberQuery===q)this.applyMembers(result);
+     if(!pending())return;
+     const m=result?.guild_members;
+     if(!m||!['epoch','entry_generation','owner','name'].every(k=>m[k]===q[k]))throw Error('仓库身份待核');
+     if(m.revision>q.revision&&integer(m.revision,1,Number.MAX_SAFE_INTEGER)&&
+        ['changed','unknown','pending'].includes(m.status)){
+      this.applyMembers({guild_members:m,guild_view:null});
+      return;
+     }
+     if(m.revision!==q.revision||m.status!==q.status||
+        !['closed','busy','unknown'].includes(m.vault?.status))throw Error('仓库结果待核');
+     this.memberQuery={...this.memberQuery,vault:m.vault};
     }catch(e){
-     if(this.vaultFlight===ticket&&this.memberQuery===q){
-      this.memberQuery={...q,vault:{status:'unknown'}};
+     if(pending()){
+      this.memberQuery={...this.memberQuery,vault:{status:'unknown'}};
       this.note('请先停在兵斌附近，刷新名单核对仓库状态。');
      }
     }finally{

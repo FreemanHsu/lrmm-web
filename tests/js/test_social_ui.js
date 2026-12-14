@@ -46,6 +46,63 @@ function grouped(){
  return {...f,player,mine,peer,roster,initial,panel,text,delta};
 }
 (async()=>{
+ for(const result of ['closed','busy','unknown','revoked','during','late','other','missing']){
+  const {ui,c,el,calls}=fixture(),panel=el('social-guild');
+  c.world.map='057';
+  Object.assign(c.world.player,{name:'West',guild:{id:1,name:'Pines',rank:10}});
+  ui.clear();ui.sync({...c,entry_generation:8},c.generation);ui.show('guild');
+  const scope={epoch:3,entry_generation:8,owner:'West',name:'Pines',revision:7};
+  const roster={...scope,mode:'member',sequence:0,channel:true,messages:[],
+   members:[{name:'West',leader:false,online:true},{name:'East',leader:true,online:true}]};
+  const snapshot=(status,view=roster)=>({guild_view:view,guild_members:{...scope,status:'available',
+   vault:status==='closed'?{status,counts:[0,1]}:{status}}});
+  const send=data=>ui.event({type:'guild_state',...scope,...data});
+  const button=()=>panel.children.find(n=>n.dataset.vault==='read');
+  const info=()=>panel.children.map(n=>n.textContent).join('|');
+  send(snapshot('available'));
+  const first=button(),done=first.onclick();
+  first.onclick();assert.equal(calls.length,1);
+  assert.equal(calls[0].path,'/api/guild/store');
+  // A chat event can carry an intermediate read on the same roster.
+  const message={...roster,sequence:1,messages:[{sender:'East',text:'在城里'}]};
+  send(snapshot('reading',message));
+  if(['revoked','during'].includes(result)){
+   const revoked={guild_members:{...scope,revision:8,status:'changed'},guild_view:null};
+   if(result==='during')send(revoked);
+   calls[0].resolve(result==='during'?snapshot('closed'):revoked);
+   await done;send(snapshot('available',message));
+   assert(!ui.guild.view);assert(!button());assert.equal(ui.memberQuery.status,'changed');
+   assert(!panel.children.some(n=>n.id==='guild-text'));continue;
+  }
+  if(result==='late'){
+   send(snapshot('busy',message));
+   calls[0].reject(Error('transport'));await done;
+   assert.equal(ui.memberQuery.vault.status,'busy');assert(!button());continue;
+  }
+  if(['other','missing'].includes(result)){
+   const response=snapshot('closed');
+   if(result==='other')response.guild_members.owner='Other';
+   else delete response.guild_members.vault;
+   calls[0].resolve(response);await done;
+   assert.equal(ui.memberQuery.vault.status,'unknown');assert(!button());continue;
+  }
+  if(result==='unknown')calls[0].reject(Error('transport'));
+  else calls[0].resolve(snapshot(result));
+  await done;
+  assert.equal(ui.memberQuery.vault.status,result,'lost response while reading');
+  for(const old of ['available','reading']){
+   send(snapshot(old,message));
+   assert.equal(ui.memberQuery.vault.status,result,'stale roster restored store action');
+   assert(!button());
+  }
+  assert.equal(ui.guild.view.sequence,1);
+  if(result==='unknown')send(snapshot('closed',message));
+  assert.match(info(),result==='busy'?/未取得使用权/:/物品占用 1 格/);
+  ui.show('chat');ui.show('guild');first.onclick();assert(!button());assert.equal(calls.length,1);
+  send({guild_members:{...scope,revision:8,status:'changed'},guild_view:null});
+  send(snapshot('available',message));send(snapshot('closed',message));
+  assert(!button());assert(!ui.guild.view);assert.doesNotMatch(info(),/物品占用|未取得使用权/);
+ }
  {
   const {ui,c,el,calls}=fixture();
   Object.assign(c.world.player,{name:'West',guild:{id:1,name:'Pines',rank:4}});
