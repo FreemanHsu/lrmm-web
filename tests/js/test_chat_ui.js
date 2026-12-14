@@ -76,6 +76,29 @@ async function check(name,fn){await fn();passed++;console.log('ok - '+name)}
    f.calls[0].resolve({});await p;
   }
  });
+ await check('holding Send never transfers consent to a different draft, recipient or entry',async()=>{
+  for(const press of ['pointerdown','keydown'])for(const change of ['recipient','text','compose','entry','clear']){
+   const f=fixture(),{send,text,recipient,channel}=f.nodes;
+   f.draft('East','集合');
+   send.emit(press,{key:' '});
+   if(change==='recipient'){recipient.value='West';recipient.emit('input')}
+   if(change==='text')f.draft('East','回城');
+   if(change==='compose'){
+    text.emit('compositionstart');assert.equal(channel.disabled,true);
+    f.event(chat([incoming()]));text.emit('compositionend');assert.equal(channel.disabled,false);
+   }
+   if(change==='entry'){
+    f.ui.sync({...f.snapshot(chat([],{entry_generation:8})),entry_generation:8},7);
+    f.draft('East','集合');
+   }
+   if(change==='clear'){f.ui.clearDraft();f.draft('East','集合')}
+   const before=text.value;
+   send.emit('click');assert.equal(f.calls.length,0,press+change);assert.equal(text.value,before);
+   send.emit(press,{key:' '});f.event(chat([incoming()],change==='entry'?{entry_generation:8}:{}));
+   send.emit('click');assert.equal(f.calls.length,1);assert.equal(f.calls[0].body.text,before);
+   f.calls[0].resolve({});
+  }
+ });
  await check('player menu pre-fills a draft only and never retargets private text',async()=>{
   const f=fixture();f.draft('','邀请你同行');
   assert.equal(f.ui.draftTo('Player2'),true);assert.equal(f.nodes.panel.hidden,false);

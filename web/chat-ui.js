@@ -21,12 +21,32 @@
  }
  const labels={sending:'正在发送',sent_unconfirmed:'已提交发送，未确认送达',unconfirmed:'发送结果不明，不会自动重发',received:'收到私聊',rejected:'私聊失败，原版提示“目前不在线”（未关联具体消息）'};
  class ChatUI {
+  // Native buttons click on release. Keep only the edit state, never a copy
+  // of private text. Unrelated incoming messages need not break a press.
+  static draftPress(button){
+   let held=false,changed=false;
+   const begin=()=>{held=true;changed=false};
+   const edit=()=>{if(held)changed=true};
+   button.addEventListener('pointerdown',begin);
+   button.addEventListener('pointercancel',edit);
+   button.addEventListener('keydown',e=>{
+    if(e.key!==' '&&e.key!=='Enter')return;
+    if(e.repeat||e.isComposing||e.keyCode===229){e.preventDefault();return}
+    begin();
+   });
+   return {edit,take(){
+    const valid=!changed;
+    held=changed=false;
+    return valid;
+   }};
+  }
   constructor({document:doc=root.document,getContext,onSend,onChannel,onContact}={}){
    this.doc=doc;this.getContext=getContext;this.onSend=onSend;this.onChannel=onChannel;this.version=0;
    this.nodes=Object.fromEntries(['panel','recipient','text','send','clear','messages','status','policy'].map(k=>[k,doc.getElementById('chat-'+k)]));
    this.nodes.draft=doc.getElementById('field-draft');
    this.nodes.length=doc.getElementById('chat-length');
    this.nodes.channel=doc.getElementById('chat-channel');
+   this.press=ChatUI.draftPress(this.nodes.send);
    this.nodes.emoteLabel=doc.getElementById('chat-emote-label');
    const emote=this.nodes.emote=doc.getElementById('chat-emote');
    if(emote){
@@ -36,7 +56,7 @@
     emote.addEventListener('change',()=>{
      const code=emote.value;emote.value='';
      if(!emotes.has(code)||!this.canDraftEmote()||this.nodes.draft?.value)return;
-     this.nodes.text.value=code;
+     this.press.edit();this.nodes.text.value=code;
      if(this.nodes.draft)this.nodes.draft.value=code;
      this.notice='';
      this.paint();this.nodes.text.focus({preventScroll:true});
@@ -45,14 +65,17 @@
    if(root.SocialContacts)this.contacts=new root.SocialContacts(this,onContact);
    this.nodes.channel?.addEventListener('change',()=>this.chooseChannel(this.nodes.channel.value));
    this.nodes.policy.textContent='私聊收件人限 1–12 个无空格可打印 ASCII 字符。正文限 127 字节，支持常用汉字、中文标点和可打印 ASCII。发送无送达回执，不会自动重发。';
-   this.nodes.send.addEventListener('click',()=>{void this.send()});
+   this.nodes.send.addEventListener('click',()=>{
+    if(this.press.take()){void this.send();return}
+    if(this.online()){this.notice='草稿或收件人已变化，未发送。请重新核对。';this.paint()}
+   });
    this.nodes.clear.addEventListener('click',()=>this.clearDraft());
    for(const node of [this.nodes.recipient,this.nodes.text,this.nodes.draft].filter(Boolean)){
-    node.addEventListener('compositionstart',()=>{this.composing=node;this.paintDraft()});
+    node.addEventListener('compositionstart',()=>{this.press.edit();this.composing=node;this.paintDraft()});
     node.addEventListener('compositionend',()=>{
      if(this.composing===node){this.composing=null;this.paintDraft()}
     });
-    if(node!==this.nodes.draft)node.addEventListener('input',()=>this.paintDraft());
+    if(node!==this.nodes.draft)node.addEventListener('input',()=>{this.press.edit();this.paintDraft()});
     // Enter selects an IME candidate. Only an explicit button sends a whisper.
     for(const type of ['keydown','keyup','keypress'])node.addEventListener(type,e=>{
      e.stopPropagation();
@@ -70,6 +93,7 @@
    this.nodes.recipient.value='';this.clearText();this.paint();
   }
   clearText(){
+   this.press.edit();
    this.nodes.text.value='';
    if(this.nodes.draft)this.nodes.draft.value='';
   }
@@ -87,7 +111,7 @@
    if(channel!==this.channel){
     if(!this.online()||!this.available(channel))this.notice='该频道当前不可发送。';
     else if(this.composing||this.nodes.text.value)this.notice='切换频道前请先处理或清空当前草稿。';
-    else{this.channel=channel;this.nodes.recipient.value='';this.notice=''}
+    else{this.press.edit();this.channel=channel;this.nodes.recipient.value='';this.notice=''}
    }
    this.paint();
   }
@@ -104,7 +128,7 @@
    if(text.value&&(this.channel!=='whisper'||recipient.value&&recipient.value!==name)){
     this.notice='已有发给其他角色的草稿，请先处理或清空。';this.paint();return false;
    }
-   this.channel='whisper';recipient.value=name;this.notice='';this.paint();text.focus({preventScroll:true});return true;
+   this.press.edit();this.channel='whisper';recipient.value=name;this.notice='';this.paint();text.focus({preventScroll:true});return true;
   }
   current(){
    const c=this.getContext?.(),b=this.binding;
@@ -206,6 +230,7 @@
   }
   paintDraft(){
    const {text,recipient,send,clear,length}=this.nodes,size=textBytes(text.value);
+   if(this.nodes.channel)this.nodes.channel.disabled=!this.online()||!!this.composing;
    if(this.nodes.emoteLabel)this.nodes.emoteLabel.hidden=this.channel!=='local'||!this.online()||!this.available('local');
    if(this.nodes.emote)this.nodes.emote.disabled=!this.canDraftEmote();
    send.disabled=!this.online()||this.busy||this.chat.request_count>=256||!this.validDraft(size);
@@ -221,7 +246,7 @@
    const online=this.online(),rows=online?(this.chat?.messages||[]):[];
    const {channel,recipient}=this.nodes;
    if(channel){
-    channel.value=this.channel;channel.disabled=!online||!!this.composing;
+    channel.value=this.channel;
     for(const option of channel.options)option.disabled=!this.available(option.value);
    }
    this.nodes.send.textContent='发送'+channels[this.channel];

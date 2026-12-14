@@ -331,6 +331,28 @@ def exercise(page, out, report, size):
     assert page.locator('#chat-channel').input_value() == 'local'
     send = visible(page, '#chat-send', scroll=True)
     assert send.is_enabled()
+    # Leave focus on the button, as with a late commit from a mirrored input.
+    send.focus()
+    page.keyboard.down('Space')
+    text.evaluate("""n=>{n.value='新的草稿';n.dispatchEvent(new Event('input',{bubbles:true}))}""")
+    page.keyboard.up('Space')
+    assert page.evaluate('socialFixture.posts.length') == start
+    assert text.input_value()=='新的草稿'
+    visible(page, '#chat-clear', scroll=True).click()
+    visible(page, '#chat-channel', scroll=True).select_option('whisper')
+    recipient = visible(page, '#chat-recipient', scroll=True)
+    recipient.fill('East')
+    text.fill('草稿')
+    send.hover()
+    page.mouse.down()
+    recipient.evaluate("""n=>{n.value='West';n.dispatchEvent(new Event('input',{bubbles:true}))}""")
+    page.mouse.up()
+    assert page.evaluate('socialFixture.posts.length') == start
+    assert text.input_value()=='草稿' and recipient.input_value()=='West'
+    shot('changed-recipient')
+    visible(page, '#chat-clear', scroll=True).click()
+    visible(page, '#chat-channel', scroll=True).select_option('local')
+    text.fill('附近你好iqm')
     send.click()
     page.wait_for_function('!chatUI.busy && document.querySelector("#chat-messages").textContent.includes("未确认送达")')
     assert send.is_disabled() and text.input_value() == ''
