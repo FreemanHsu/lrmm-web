@@ -1,6 +1,10 @@
 # 联合开发交接 · 2026-12-15
 
-优先核对[七 R](evidence/client-phase-7/trade.md) 的 7r-04/A-final、D-final 和 7r-03/E-final，再读五端实时租约与未决。执行 `python3 -B tools/review_trade_busy.py`。甲丁戊已在 057 会合点正常退出。乙丙仍以八 X 为准。旧四城脚本的甲位置与代次已失效。
+先核对[九 AM](evidence/client-phase-9/travel.md) 9am-01/A-saved 1860 与[七 S](evidence/client-phase-7/party.md) 7s-01/D-final 128、E-final 122。甲已走至（155，100），用独立重登入图核位。乙丙仍用 8x-01，登录前重查实际占用、权限与未决。五端已退出，勿重发。运行 python3 -B tools/review_region_menus.py 和 python3 -B tools/review_party_window.py。
+
+主线已提交 889a1420 扩展了入口隔离、地图、音乐和自研玩法。后续集成先保留该入口检查与 WorldScene 提取，再接原服 SocialUI 的 bridgeNow 与 NPC 菜单。独立重跑主线 11 份 JS 兼容测试通过。未吸收并行工作树，未启动自研服。
+
+此前交易样本核对[七 R](evidence/client-phase-7/trade.md) 的 7r-04/A-final、D-final 和 7r-03/E-final，再读五端实时租约与未决。执行 `python3 -B tools/review_trade_busy.py`。甲丁戊已在 057 会合点正常退出。乙丙仍以八 X 为准。旧四城脚本的甲位置与代次已失效。
 
 此前公会样本核对 [十 AB](evidence/client-phase-10/stage-acceptance.md) 的 10ab-02/A-final、D-final、E-final，执行 `python3 -B tools/review_guild_audience.py` 检查两轮原服观察。甲、丁、戊保存后关停代次 1833、107、105。乙、丙简未重新登录，仍沿用 8x-01 和离线末行 772、332。只检查本任务锁，勿重用旧脚本中的登录代次。频道授权独立于会务，勿重新启用已执行的移除或申请计划。
 

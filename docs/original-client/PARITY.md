@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[七 S](../evidence/client-phase-7/party.md)和[十 AC](../evidence/client-phase-10/guild-research.md)补 F14、F16、I59–60、I73。倒计时为网页保护。原服只证实该次拒绝反馈，未查到独立撤回或服务器截止。[九 AM](../evidence/client-phase-9/travel.md)补 F01、F09 保留六条原始选项，33 级网页只允许首项。未把 184 算作已到达。
+
 [九 AL · F09](../evidence/client-phase-9/quest-review.md) 神树原文和本地地形提示分开。已检查 108 轮中的人物资料，仍未证实旧任务 3 入口。
 
 [K30 / F15](../evidence/client-phase-7/trade.md) 在 1707 实测并发邀请与原配对撤单。原服 AA 05 同时可能对应忙碌或拒绝。第 22 项会合标记为网页便利功能，未据此增列原版 NPC、服务或交易权限。

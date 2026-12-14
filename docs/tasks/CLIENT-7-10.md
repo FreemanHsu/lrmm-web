@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 04:02 [七 S](../evidence/client-phase-7/party.md) e1ed6f46、b64eb1c6、1f6b6c09，[十 AC](../evidence/client-phase-10/guild-research.md) 5a5fd297、ac3e46aa，[九 AM](../evidence/client-phase-9/travel.md) d4120bf7、7384f5c1。甲 9am-01/A-saved 1860，057（155，100）。丁戊 7s-01/D-final 128、E-final 122，057（117，99）。乙与丙简用 8x-01 的 hold，006。五端关停末行 1862、772、332、130、124，均离线，端口及锁已释，未新增未决。七 S 拒绝后未成队，九 AM 一次询问，无传送。先查[联合复核](../evidence/client-7-10-review.md)再核当前占用、前像和独立存档。八 X 野外和九 AI 四城收费仍各待新授权。禁止重用九 V 问路和八 W 合成次数。
+
 12 月 15 日 [九 AL](../evidence/client-phase-9/quest-review.md) e690f999，静态坐标与人物对照。复跑 `python3 -B tools/review_tree_hints.py`。保留 262 待证，不重发神树交接。未登录，继续使用下方七 R 末态。
 
 12 月 15 日 [七 R](../evidence/client-phase-7/trade.md) 0da076a6、51602659。三人并发邀请与空撤、末段核位及独立重登。最新 7r-04/A-final 1850、D-final 123 和 7r-03/E-final 117，均在 057（117，99）。五端日志末行 1852、772、332、125、119，均已离线，锁和本任务端口释放。无新未决。乙丙沿用八 X。九 AI 四城付费与八 X 野外施法仍待分别授权，不重复已执行的九 V 问路和八 W 合成。

@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+增量复核沿用 352 项编号。F14、F16 与 I59–60、I73 见[组队末段拒绝](evidence/client-phase-7/party.md)及[入会答复时限](evidence/client-phase-10/guild-research.md)。F01、F09 见[巴勒特菜单](evidence/client-phase-9/travel.md)。旧邀请失效和等级变化的保护不增加实服玩法或到达地图数。
+
 F15、K30 [三人并发交易](evidence/client-phase-7/trade.md)已实测。原配对保持，外部请求只见本人答复。会合标记复用 F03 城内步行，未改 352 项目录口径。
 
 [十 AB · F14、F16](evidence/client-phase-10/stage-acceptance.md) 三人现役名单可单独核准公会频道。甲原服核输入与刷新清空，丁、戊无会员权限。未点击发送。成员号冲突、同名换号、错版正文、撤权及旧按钮另经离线反例验证。
