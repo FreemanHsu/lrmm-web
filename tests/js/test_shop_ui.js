@@ -53,6 +53,23 @@ function zeroFixture(){
 const rejected=()=>Object.assign(Error('范围不足'),{serverRejected:true});
 let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS '+name)}
 (async()=>{
+ await check('Kelly potion depends on a live quest, one merchant and an empty potion count',async()=>{
+  const f=fixture(),w=world(),item={slot:21,kind:2,resource:8019,base_price:500000};
+  w.entities['5:7']=npc(57);
+  const profile={item:8019,profile_id:'ordinary-8019-v1',max_count:1,generation:'ordinary-zero-v1'};
+  const caps={57:{open:true,map:'057',name:'特殊道具商人',purchase_profiles:{8019:profile}}};
+  const d={...catalog('potion',[item]),resource:57,tax_ratio:100};
+  f.ui.sync({world:w,shop_capabilities:caps,shop_session:{...empty(),catalog:d}});
+  assert.match(f.ui.buyReason(d,item),/第一阶段/);
+  w.quests_snapshot_complete=true;w.quests={169:1};
+  assert.equal(f.ui.buyReason(d,item),'');
+  assert.match(f.ui.buyReason(d,{...item,base_price:1}),/报价/);
+  w.inventory.pocket[42]={item:8019,count:1};
+  assert.match(f.ui.buyReason(d,item),/已有药水/);
+  delete w.inventory.pocket[42];w.quests[169]=2;
+  assert.match(f.ui.buyReason(d,item),/第一阶段/);
+  assert.equal(f.calls.length,0);
+ });
  await check('potion hints require unique live capability, count actual stacks and never consume',async()=>{
   const f=ordinaryFixture(),p={item:3704,target:3,quantity:1,stat:'hp',stat_index:10,amount:65535};
   const label=()=>f.node('items').children[0].children[0].textContent;

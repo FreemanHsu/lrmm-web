@@ -163,6 +163,24 @@ def travel_ring_profile(merchant):
         evidence_sha='d01caf77dc0a95dcadb07557f36ba9c710e0615b456bdd12aefeccade8c2051b')
 
 
+def potion_profile(merchant):
+    """Kelly's quest only. Static S_Data s_item@408568 and s_npc_sale@7800."""
+    if type(merchant) is not int or merchant != 57:
+        return None
+    return dict(profile_id='ordinary-8019-v1', item=8019, type=0, raw_max_count=0, max_count=1,
+        generation='ordinary-zero-v1', duration=0, duration_type=0, restrict_type=14,
+        make_synergy_type=0, make_synergy_level=0,
+        expected_new_fields=dict(option=0, option_level=0, duration=0, synergy=0, synergy_level=0),
+        source_table_sha256='73b384eb90c1704b747d7a8d2f3e155f5d43a29cf3f274a0121b43930cd9d348')
+
+
+def potion_needed(w):
+    q = w.get('quests')
+    return (w.get('map')=='057' and w.get('quests_snapshot_complete') is True
+            and type(q) is dict and type(q.get('169')) is int and q['169']==1 and '170' not in q
+            and all(row['item']!=8019 for row in w['inventory']['pocket'].values()))
+
+
 def ordinary_purchase_profile(item):
     """Return an isolated trusted profile or None; do not coerce item identity."""
     if type(item) is not int:

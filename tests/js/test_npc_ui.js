@@ -109,6 +109,26 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
   ui.flow={dialog:{resource:229,npc:32,options:[]},trial:{status:'delivered'}};ui.paint();
   assert.equal(nodes.get('npc-trial').hidden,true);
   ui.world.map='059';ui.paint();assert.equal(nodes.get('npc-open').disabled,true);
+  ui.world.map='057';ui.world.inventory={pocket:{3:{item:8019}}};
+  Object.assign(npc,{resource:201,cell:[130,95]});
+  live.entryGeneration=22;
+  ui.capabilities[201]={open:true,choices:[82]};
+  const next={...candidate,slot:3,choice:82};
+  ui.flow={dialog:{npc:32,resource:201,text:'menu',revision:4,request_id:next.menu,
+   options:[{id:82,text:'好的，谢谢'}]},kelly:{status:'available',candidate:next}};
+  ui.paint();assert.equal(buttons()[0].disabled,true);
+  const step=id=>nodes.get('npc-kelly-'+id);
+  step('preview').onclick();assert.match(step('note').textContent,/永久交出/);
+  const expired=step('confirm').onclick;
+  step('cancel').onclick();step('preview').onclick();expired();
+  delete ui.world.inventory.pocket[3];step('confirm').onclick();
+  assert.deepEqual(posts,[]);
+  ui.world.inventory.pocket[3]={item:8019};ui.paint();
+  ui.post=async(path,body)=>{attempts.push([path,body.expected])};
+  step('confirm').onclick();step('confirm').onclick();await new Promise(setImmediate);
+  assert.equal(attempts.length,2);
+  assert.deepEqual(attempts[1],['/api/quests/kelly',next]);
+  ui.post=dispatch;live.entryGeneration=before;delete ui.world.inventory;
   assert.deepEqual(posts,[]);
   Object.assign(npc,original);delete npc.entry_generation;delete ui.world.map;
   ui.flow={};ui.capabilities=caps;

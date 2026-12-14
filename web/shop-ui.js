@@ -132,6 +132,7 @@ class ShopUI {
    const profiles=service.purchase_profiles,p=profiles&&Object.hasOwn(profiles,item?.resource)?profiles[item.resource]:null;
    if(!p||p.item!==item?.resource||!this.integer(p.item)||p.item===0||typeof p.profile_id!=='string'||!p.profile_id||p.generation!=='ordinary-zero-v1'||!this.integer(p.max_count,65535)||p.max_count===0)return null;
    if(p.item===170&&(d.resource!==90||this.world?.map!=='057'||p.profile_id!=='ordinary-170-v1'||p.max_count!==1))return null;
+   if(p.item===8019&&(d.resource!==57||this.world?.map!=='057'||p.profile_id!=='ordinary-8019-v1'||p.max_count!==1))return null;
    if(p.wear_level!==undefined&&!this.integer(p.wear_level,65535))return null;
    return {profile_id:p.profile_id,item:p.item,max_count:p.max_count,generation:p.generation,wear_level:p.wear_level,legacy:false};
   }
@@ -146,6 +147,12 @@ class ShopUI {
   const profile=this.purchaseProfile(d,item);if(!profile)return '此商品尚未开放购买';
   if(d.tax_ratio!==100)return '此税率尚未开放购买';
   if(profile.item===170)return item.base_price===0?'':'传送戒指报价与已核验目录不符';
+  if(profile.item===8019){
+   const w=this.world;
+   if(item.base_price!==500000)return '解除诅咒药水报价不符';
+   if(!w.quests_snapshot_complete||w.quests?.[169]!==1||Object.hasOwn(w.quests,170))return '仅限凯利的测试第一阶段';
+   if(!w.inventory?.pocket||Object.values(w.inventory.pocket).some(r=>r.item===8019))return '先核对背包，已有药水无需再买';
+  }
   if(!this.integer(item.base_price)||(item.base_price===0&&![311,319].includes(profile.item)))return '此价格尚未开放购买';
   return '';
  }

@@ -106,6 +106,14 @@
   return lines.join('\n');
  }
  function caption(id,state,world){
+  if(id==='169'){
+   if(state===2)return world?.quests?.[170]===1?'已完成。第二阶段已接取。':'已出示药水。交药须继续与凯利克的原对话并另行确认。';
+   if(state!==1)return '任务状态待核实。';
+   const p=world?.inventory?.pocket;
+   const n=p?Object.values(p).filter(v=>v.item===8019).reduce((a,v)=>a+v.count,0):'待同步';
+   return '马吉利塔 · 凯利克（130，95）。解除诅咒药水 '+n+' / 1。特殊道具商人（97，104）有售。出示与交药分开确认。';
+  }
+  if(id==='170')return '凯利的测试第二阶段。强化制作暂未开放。';
   if(profession(id))return professionText(id,state,world);
   if(id==='141'&&state===2)return '勇士工会第4阶段已完成，石碑无需再读。';
   if(['104','105','106'].includes(id))return '图示 1000 GP 在本服未启用。请保留取得的圣物。';
@@ -134,7 +142,7 @@
    const note=document.createElement('figcaption');
    guide=null;
    if(!row.sheet){
-    if(profession(row.id)){
+    if(profession(row.id)||['169','170'].includes(row.id)){
      guide=note;note.style.whiteSpace='pre-line';refreshGuide();
     }else note.textContent=row.title+' · 暂无对应的原版任务页。';
     sheet.replaceChildren(note);return;
@@ -145,6 +153,7 @@
    image.onerror=()=>{if(image.parentNode===sheet)image.replaceWith('原版任务页未载入。')};
    image.src='quest-journal/'+row.id+'.png';
    note.textContent=caption(row.id,row.state,session);
+   if(row.id==='169')guide=note;
    sheet.replaceChildren(image,note);
   }
   return (world,busy,operation)=>{

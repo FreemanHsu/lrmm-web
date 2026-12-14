@@ -77,6 +77,7 @@ from npc_policy import POLICY,capabilities,field_read_current,trial_page_current
 from region_travel import prepare_travel,arrival_matches
 from fare_session import FareSession
 from trial_gift import TrialGift
+from kelly_quest import KellyQuest
 from profession_live import ProfessionLive, mentor_read
 from navigation_blocks import apply_npc_block
 from pet_snapshot import PetSnapshot
@@ -144,6 +145,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   self.profession=ProfessionLive(RUNTIME/'profession-journal.json')
   self.fare=FareSession(RUNTIME/'fare-journal.json')
   self.trial=TrialGift(RUNTIME/'trial-gift-journal.json')
+  self.kelly=KellyQuest(RUNTIME/'kelly-quest-journal.json')
   self.init_hero_revival()
   self.init_return_scroll()
   self.init_pet_target();self.init_pet_positive()
@@ -175,12 +177,12 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    self.invalidate_starter_snapshot_context();self.starter_snapshot_error='entry_evidence_unavailable'
    self.emit('starter_snapshot_unavailable',reason=self.starter_snapshot_error,opcode=body[0])
  def check_skill_idle(self,*,trade_owner=None):
-  self.fare.check_idle();self.profession.check_idle();self.trial.check_idle()
+  self.fare.check_idle();self.profession.check_idle();self.trial.check_idle();self.kelly.check_idle()
   if trade_owner is None or trade_owner is not getattr(self,'_trade',None):self.check_player_trade_idle()
   self.check_pet_target_idle();self.check_pet_positive_idle()
   super().check_skill_idle()
  def check_shop_idle(self):
-  self.fare.check_idle();self.profession.check_idle();self.trial.check_idle()
+  self.fare.check_idle();self.profession.check_idle();self.trial.check_idle();self.kelly.check_idle()
   self.check_player_trade_idle()
   # Historical shop gate is shared by all mutually exclusive asset/actions.
   super().check_shop_idle();self.check_pet_summon_idle();self.check_pet_revive_idle();self.check_pet_synthesis_idle();self.check_starter_reward_idle();self.check_storage_idle();self.check_hero_revival_idle();self.check_return_scroll_idle();self.check_pet_target_idle();self.check_pet_positive_idle()
@@ -428,6 +430,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   self.pet_target_phase(phase);self.pet_positive_phase(phase)
   self.fare.phase(self,phase);self.profession.phase(self,phase)
   if phase!='online':self.trial.finish(self,'unknown');self.trial.offer=None
+  if phase!='online':self.kelly.finish(self,'unknown');self.kelly.offer=None
   self.return_scroll_phase(phase)
   self.hero_revival_phase(phase)
   if phase!='online':self.invalidate_map_collision();self.invalidate_starter_reward('disconnected')
@@ -477,7 +480,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    'latest':list(self.latest.values()),'bridge_ms':now(),'skill_cooldown_until':self.skill_cooldown_until,'map':self.world['map']if self.world else None,
    'delay_ms':self.delay_ms,'pending':self.pending,'metrics':self.metrics[-40:],
    'last_event_id':self.serial,'dropped_old_updates':self.dropped_old_updates,
-   'transition':self.transition,'transitions':self.transitions,'dialog':self.dialog,'npc_session':self.trial.snapshot(self),'npc_capabilities':capabilities(),'shop_session':self.shop_session.view(),'shop_capabilities':shop_capabilities(),'pet_synthesis_service':self.pet_synthesis_service_view(),'pet_synthesis_operation':self.pet_synthesis_operation_view(),'pet_synthesis_operations':self.pet_synthesis_operations_view(),'pet_synthesis_capabilities':pet_synthesis_capabilities(execution=True),'pet_revive_service':self.pet_revive_service_view(),'pet_revive_operation':self.pet_revive_operation_view(),'pet_revive_operations':self.pet_revive_operations_view(),'pet_revive_all_operation':self.pet_revive_all_operation_view(),'pet_revive_all_operations':self.pet_revive_all_operations_view(),'pet_revive_scroll_operation':self.pet_revive_scroll_operation_view(),'pet_revive_scroll_operations':self.pet_revive_scroll_operations_view(),'pet_revive_capabilities':pet_revive_capabilities(single_revive=True,all_revive=True),'packet_counts':self.packet_counts,
+   'transition':self.transition,'transitions':self.transitions,'dialog':self.dialog,'npc_session':self.kelly.snapshot(self,self.trial.snapshot(self)),'npc_capabilities':capabilities(),'shop_session':self.shop_session.view(),'shop_capabilities':shop_capabilities(),'pet_synthesis_service':self.pet_synthesis_service_view(),'pet_synthesis_operation':self.pet_synthesis_operation_view(),'pet_synthesis_operations':self.pet_synthesis_operations_view(),'pet_synthesis_capabilities':pet_synthesis_capabilities(execution=True),'pet_revive_service':self.pet_revive_service_view(),'pet_revive_operation':self.pet_revive_operation_view(),'pet_revive_operations':self.pet_revive_operations_view(),'pet_revive_all_operation':self.pet_revive_all_operation_view(),'pet_revive_all_operations':self.pet_revive_all_operations_view(),'pet_revive_scroll_operation':self.pet_revive_scroll_operation_view(),'pet_revive_scroll_operations':self.pet_revive_scroll_operations_view(),'pet_revive_capabilities':pet_revive_capabilities(single_revive=True,all_revive=True),'packet_counts':self.packet_counts,
    'transport':{'last_close':copy.deepcopy(self.last_connection_close),'manager_login_result':getattr(self.client,'manager_login_result',None),'zone_port':getattr(self.client,'zone_port',None),'zone_connections':getattr(self.client,'zone_connections',0),'handoffs':getattr(self.client,'handoffs',[])}}
  def trace(self,direction,role,opcode,size):
   # No packet contents, session IDs, passwords, or tickets in logs/API.
@@ -1058,7 +1061,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    if self.starter_snapshot_error is None:self.compare_starter_reward_entry()
    self._starter_reward_publish()
    self.publish_hero_revival()
-  if self.world:self.profession.observe(self,b);self.trial.observe(self,b)
+  if self.world:self.profession.observe(self,b);self.trial.observe(self,b);self.kelly.observe(self,b)
   if self.world and not self.loaded and self.pet_snapshot.complete and self.world['skills_snapshot_complete'] and REQUIRED.issubset(self.seen):
    if not self._entry_pet_motion_ready():return
    map_file=WEB/('world.json'if self.world['map']=='057'else f'maps/{self.world["map"]}/world.json')
@@ -1518,7 +1521,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   self.observe_skill_learning_dialog(result)
   self.dialog=copy.deepcopy(self.dialog_session.dialog)
   self._starter_reward_publish()
-  self.emit('npc_session',state=self.trial.snapshot(self),result=result)
+  self.emit('npc_session',state=self.kelly.snapshot(self,self.trial.snapshot(self)),result=result)
   if (self.dialog or {}).get('resource')==281:self.fare.publish(self)
   self.emit('dialog',dialog=copy.deepcopy(self.dialog))
  def invalidate_npc(self,key):
@@ -1562,6 +1565,8 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    revision=None if path=='/api/npc/open' else obj.get('revision')
    npc_request(entity['id'],choice)
    if path=='/api/npc/select' and (revision is None or choice not in policy['choices']):raise ValueError('此选项的结果尚未完成核验')
+   if entity['resource']==201 and not self.kelly.allow_read(self,entity,choice):
+    raise ValueError('请先核实本次任务完成记录。')
    if entity['resource']==290 and path=='/api/npc/select' and not trial_page_current(flow,entity):
     raise ValueError('体验道具分类已变化，请关闭后重新核对。')
    if self.inventory_intent or self.world['pickup_pending']:raise ValueError('请等待物品操作结果')
@@ -1575,6 +1580,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     flow.travel_binding=(result['request_id'],travel.contact)
     flow.travel_observation=travel.observation
    if entity['resource']==281:flow.fare_speaker=(result['request_id'],entity.get('entry_generation'))
+   if entity['resource']==201:flow.kelly_page=(result['request_id'],entity['entry_generation'])
    if entity['resource']==290 and choice==1:flow.trial_speaker=(result['request_id'],entity['entry_generation'])
    if entity['resource']==290 and choice==2:flow.trial_page=(result['request_id'],entity['entry_generation'])
    self.publish_dialog(result);epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone;request_id=result['request_id']
@@ -1597,7 +1603,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    self.task(expire());return copy.deepcopy(flow.requests[request_id])
  async def api_post(self,path,obj):
   if path not in ('/api/login','/api/logout','/api/characters/select','/api/characters/cancel','/api/characters/templates'):
-   self.trial.check_idle()
+   self.trial.check_idle();self.kelly.check_idle()
   if path=='/api/guild/charter':return await self.charter.action(self,obj)
   if path=='/api/guild/store':return await self.guild_members.vault.inspect(self,self.guild_members,obj)
   if path=='/api/guild/invite':return await self.guild_members.invitation.action(self,self.guild_members,obj)
@@ -1612,6 +1618,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   if path=='/api/quests/profession':return await self.profession.submit(self,obj)
   if path=='/api/quests/profession-preview':return await self.profession.preview(self,obj)
   if path=='/api/npc/fare':return await self.fare.submit(self,obj)
+  if path=='/api/quests/kelly':return await self.kelly.submit(self,obj)
   if path=='/api/npc/trial-gift':return await self.trial.submit(self,obj)
   if path not in ('/api/login','/api/logout','/api/resync','/api/fault','/api/characters/select','/api/characters/cancel','/api/characters/templates'):
    self.fare.check_idle();self.profession.check_idle()

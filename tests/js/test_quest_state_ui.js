@@ -165,6 +165,12 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
  delete w.quests[116];w.quests[115]=1;
  w.player.type=3;paint(w,false);
  assert.doesNotMatch(sheet.children[0].textContent,/600 经验/);
+ w.quests={169:1};w.inventory={pocket:{}};paint(w,false);
+ assert.match(sheet.children[0].textContent,/解除诅咒药水 0 \/ 1/);
+ w.inventory.pocket[4]={item:8019,count:1};paint(w,false);
+ assert.match(sheet.children[0].textContent,/药水 1 \/ 1/);
+ w.quests={169:2,170:1};paint(w,false);list.children[0].onclick();
+ assert.match(sheet.children[0].textContent,/制作暂未开放/);
  paint(null,false);assert.equal(panel.hidden,true);assert.equal(list.children.length,0);
  console.log('Profession journal: 120/121 level, live bag counts, old sheet and selection isolation passed');
 }

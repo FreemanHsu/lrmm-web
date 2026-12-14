@@ -27,7 +27,7 @@ def trial_page_current(flow, entity):
 
 def field_read_current(world, entity, generation):
     resource = entity.get('resource')
-    location = FIELD_READS.get(resource) or SPECIAL_READS.get(resource)
+    location = ('057',130,95) if resource==201 else FIELD_READS.get(resource) or SPECIAL_READS.get(resource)
     if location is None:
         return True
     zone, x, y = location
@@ -37,6 +37,8 @@ def field_read_current(world, entity, generation):
 
 
 POLICY={
+    201:{'open':'read_only','choices':{i:'read_only' for i in (2,12,22,32,42,63,64,72)},
+         'basis':'D003.0.2. No generic 52, 62, 82, or enchantment.'},
     229:{'open':'read_only','choices':{},'basis':'D025.0.2 PC 1–36. No city or PK transfer.'},
     290:{'open':'read_only','choices':{i:'read_only' for i in (2,3,4)},
          'basis':'D020.0.1 PC 1–74. Categories only. Choices 12–31 can award an item and write a switch.'},

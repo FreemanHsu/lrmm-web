@@ -7,6 +7,8 @@
 
 ## 九、十 · 旅行、职业与身份
 
+凯利的测试在 npc_session.kelly 提供本人状态，available 的 candidate 包含 epoch、entry、npc、menu、revision、choice、slot。/api/quests/kelly 仅收 epoch、request_id 和原样 expected。通用对话禁选 52、62、82，72 仅续接本次已核实的 62 回执。pending、unknown、confirmed 分别表示已保留请求、待核、该步效果确认。interrupted 提醒出示后的对话失效。无服务端查询或原对话时不能补发。商人 57 单独提供 ordinary-8019-v1，价格、税率、任务和背包均须与本次目录相符。S6 待联调，须区分持有与消耗。
+
 [并行接口核对](evidence/client-7-10-review.md)截至 7b444a17。新服个人页、party_version、trade_version、guild_version、team_scope 与 guild_scope 是独立契约。每次按当前连接、epoch 和 entry_generation 验证，禁止借一边的请求号或同名路径重放到另一边。下表的待联调均指本客户端分支。
 
 |玩家意图|1707 适配和可见范围|自研接续|

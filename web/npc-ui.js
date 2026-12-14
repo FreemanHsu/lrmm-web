@@ -159,6 +159,7 @@ class NpcUI {
  }
  async select(option){
   const d=this.flow.dialog;if(!d)throw Error('对话已失效');
+  if(d.resource===201&&[52,62,82].includes(option.id))throw Error('请使用单独的任务预览。');
   if(!specialChoice(this.world,d,option))throw Error('此处只能查看已核对的菜单。');
   if(d.resource===281&&option.id===5)return window.fareUI?.preview(d);
   if([265,269,322].includes(d.resource))return window.professionUI?.preview(d);
@@ -178,6 +179,43 @@ class NpcUI {
    if(!current||current.request_id!==active.request_id||this.flow.pending?.closed)return;
    throw error;
   }
+ }
+ paintKelly(){
+  const $=this.$,box=$('npc-kelly');
+  if(!box)return;
+  const v=this.flow.kelly,d=this.flow.dialog,c=v?.candidate,live=this.v.live,npc=this.world?.entities?.['5:'+d?.npc];
+  const detail={
+   52:['接取第一阶段','将接取凯利的测试第一阶段，不扣药水。'],
+   62:['出示药水','只出示解除诅咒药水，完成第一阶段，不扣药。确认后请保持对话，继续查看下一步。'],
+   82:['交药并接取第二阶段','将永久交出一瓶解除诅咒药水并接取第二阶段。暂不开放强化制作。']
+  }[c?.choice];
+  const valid=()=>c&&detail&&v.status==='available'&&live.epoch===c.epoch&&live.entryGeneration===c.entry&&
+   this.world?.map==='057'&&d?.resource===201&&d.npc===c.npc&&d.request_id===c.menu&&d.revision===c.revision&&
+   npc?.resource===201&&npc.cell?.[0]===130&&npc.cell[1]===95&&d.options.some(o=>o.id===c.choice)&&
+   (c.choice===52||Number.isInteger(c.slot)&&this.world.inventory?.pocket?.[c.slot]?.item===8019);
+  const ready=valid(),preview=this.kellyReview,sent=c&&this.kellySent===c;
+  if(!ready)this.kellyReview=null;
+  const review=ready&&!sent&&preview?.candidate===c;
+  const confirmed={52:'已接取。可在特殊道具商人处购买一瓶解除诅咒药水。',62:'已出示药水。请继续当前对话，交药须另行确认。',82:'交药及接取第二阶段已核实，制作暂未开放。'};
+  const note=v?.status==='unknown'?'任务结果待核，请保留记录，勿重复提交。':v?.status==='pending'?'正在核对任务与背包。':
+   ready?sent?'已提交，请等待核对，不要重复操作。':review?detail[1]:'请选择下方的任务预览。':
+   v?.status==='interrupted'?'出示后原对话已中断，请保留药水和任务记录，勿重复出示。':
+   d?.resource===201&&v?.status==='confirmed'?confirmed[v.choice]:'';
+  box.hidden=!note;
+  $('npc-kelly-note').textContent=note;
+  const button=(id,show,label,fn)=>{
+   const b=$('npc-kelly-'+id);
+   b.hidden=!show;b.disabled=!show||!live.ready||this.busy;
+   if(label)b.textContent=label;
+   b.onclick=()=>{if(!b.disabled&&live.ready&&!this.busy&&d===this.flow.dialog&&v===this.flow.kelly&&valid())return fn()};
+  };
+  button('preview',ready&&!sent&&!review,detail&&'预览'+detail[0],()=>{this.kellyReview={candidate:c};this.paint()});
+  button('cancel',review,null,()=>{this.kellyReview=null;this.paint()});
+  button('confirm',review,detail&&'确认'+detail[0],()=>{
+   if(this.kellyReview!==preview||this.kellySent===c)return;
+   this.kellySent=c;this.kellyReview=null;
+   return this.run(()=>this.post('/api/quests/kelly',{request_id:crypto.randomUUID(),expected:c}));
+  });
  }
  paintTrial(){
   const $=this.$,box=$('npc-trial');
@@ -276,7 +314,7 @@ class NpcUI {
  }
  paint(){
   const $=this.$,ready=!!this.world&&this.v.live.ready,d=this.flow.dialog,pending=this.flow.pending;
-  this.paintTrial();
+  this.paintTrial();this.paintKelly();
   const npcs=Object.values(this.world?.entities||{}).filter(e=>e.kind===5).sort((a,b)=>a.id-b.id);
   const labels=npcs.map(n=>{
    const name=window.NPC_ASSETS?.[`npc:${n.resource}`]?.name||({281:'莫纳斯',265:'阿弗莱德',269:'合成能手',322:'赫斯'})[n.resource];
@@ -329,7 +367,8 @@ class NpcUI {
     };
    }
    const level=this.world?.player?.level;
-   const wrongLevel=d.resource===355&&[2,3].includes(option.id)&&
+   const wrongLevel=d.resource===201&&([52,62,82].includes(option.id)||option.id===72&&
+     !(this.flow.kelly?.status==='confirmed'&&this.flow.kelly.choice===62))||d.resource===355&&[2,3].includes(option.id)&&
      !(Number.isInteger(level)&&level>=1+50*(option.id-2)&&level<=50*(option.id-1));
    const allowed=dittReview(this.world,d.resource)?[12,22].includes(option.id)&&window.professionUI?.canPreview(d):!wrongLevel&&specialChoice(this.world,d,option)&&(d.resource===281&&option.id===5&&window.fareUI?.canPreview(d)||[265,269,322].includes(d.resource)&&window.professionUI?.canPreview(d)||(this.capabilities[d.resource]?.choices||[]).includes(option.id)||guidanceChoice(d,option)&&window.npc300GuidanceUI?.canPreview(d)||d.resource===383&&option.id===2&&window.starterRewardUI?.canPreview(d)||learningChoice(d,option)&&window.skillLearningUI?.canPreview(d)||questChoice(d,option)&&window.questActionUI?.canPreview(d))&&option.id>0&&d.options.filter(o=>o.id===option.id).length===1;
    b.disabled=!ready||this.busy||!!pending||!!this.flow.uncertain||((window.petUI?.busy||(window.petReviveUI?.busy||window.petSynthesisUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||(window.equipmentUI?.busy||window.petEquipmentUI?.busy||window.petUnequipUI?.busy)||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||window.petHealUI?.busy||window.fireballUI?.busy||(window.monsterStunUI?.busy||window.petStatItemUI?.busy))||window.skillLearningUI?.busy||window.questActionUI?.busy))))||this.world?.skill_operation?.status==='pending')||!allowed;

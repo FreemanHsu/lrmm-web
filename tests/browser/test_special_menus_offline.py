@@ -8,7 +8,7 @@ from test_world_shell_offline import VIEWPORTS, seed
 
 
 FIXTURE = """({resource, title, labels, first})=>{
- const cell=resource===229?[162,96]:[71,90],speaker={kind:5,key:'5:3',id:3,resource,cell,entry_generation:7};
+ const cell=resource===201?[130,95]:resource===229?[162,96]:[71,90],speaker={kind:5,key:'5:3',id:3,resource,cell,entry_generation:7};
  const world={...worldPreview.liveWorld,map:'057',entities:{'5:3':speaker}};
  const options=labels.map((text,i)=>({id:first+i,text,text_encoding_valid:true}));
  const dialog={npc:3,resource,options,text:title,text_encoding_valid:true,revision:1,request_id:'local'};
@@ -55,6 +55,25 @@ def verify(page,out,report):
                 visible(page,'#npc-trial-cancel',scroll=True).click()
                 assert page.locator('#npc-trial-confirm').is_hidden()
                 assert not page.evaluate('__offlineForbidden')
+            close(page,'npc-panel')
+        for choice,label in [(52,'我会找到它的'),(62,'是的，先生'),(82,'好的，谢谢')]:
+            page.evaluate(FIXTURE,dict(resource=201,title='凯利的测试',labels=[label],first=choice))
+            front(page,'npc-panel')
+            page.evaluate("""choice=>{
+             const live=worldPreview.live;
+             npcUI.world.inventory={pocket:{5:{item:8019,count:1}}};
+             npcUI.flow.kelly={status:'available',candidate:{epoch:live.epoch,
+              entry:live.entryGeneration,menu:'local',revision:1,npc:3,choice,slot:choice===52?null:5}};
+             npcUI.paint();
+            }""",choice)
+            assert page.locator('#npc-options button').is_disabled()
+            visible(page,'#npc-kelly-preview',scroll=True).click()
+            visible(page,'#npc-kelly-confirm',scroll=True).hover()
+            assert {52:'不扣药水',62:'只出示',82:'永久交出'}[choice] in page.locator('#npc-kelly-note').inner_text()
+            scene(page,report['scenes'],out,f'{width}x{height}-kelly-{choice}','#npc-panel')
+            visible(page,'#npc-kelly-cancel',scroll=True).click()
+            assert page.locator('#npc-kelly-confirm').is_hidden()
+            assert not page.evaluate('__offlineForbidden')
             close(page,'npc-panel')
         report['checks'].append(dict(width=width,height=height,enabled_categories=3,award_or_transfer=0))
 

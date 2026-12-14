@@ -12,7 +12,7 @@ from client import ProtocolError
 from movement_guard import reported_near
 from shop import shop_catalog, shop_catalog_request
 from shop_catalog_session import ShopCatalogSession
-from shop_purchase_profile import ordinary_purchase_profiles, travel_ring_profile
+from shop_purchase_profile import ordinary_purchase_profiles, travel_ring_profile, potion_profile
 from shop_towns import TOWNS, SELLERS, town_purchase_profile
 
 
@@ -55,6 +55,9 @@ def shop_capabilities():
         ring = travel_ring_profile(resource)
         if ring:
             allowed[str(ring['item'])] = public(ring)
+        potion = potion_profile(resource)
+        if potion:
+            allowed[str(potion['item'])] = public(potion)
         if resource in TOWNS:
             allowed.update({str(item): public(town_purchase_profile(resource, item), town=True)
                             for item in TOWNS[resource][3]})
