@@ -269,7 +269,7 @@
   border-radius:0;outline:0;background:url(native-hud/npcwin.png) top left / 380px 395px no-repeat;
   color:#251c13;filter:drop-shadow(1px 3px 3px #26160155);
   &>.window-title{position:absolute;inset:0 0 auto;height:62px;background:none;border:0;margin:0;padding:0}
-  &>.window-title::before,&>.window-title h2,&>.controls,#npc-figure{display:none}
+  &>.window-title::before,&>.window-title h2,&>.window-title select,&>.controls,#npc-figure{display:none}
   &>.window-title .panel-fold{
    position:absolute;top:27px;left:311px;width:49px;height:34px;padding:0;
    border:0;background:none;color:transparent;text-shadow:none;

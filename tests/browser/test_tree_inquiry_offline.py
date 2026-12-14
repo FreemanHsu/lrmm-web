@@ -23,7 +23,7 @@ def verify(page, out, report):
         npcUI.world={...npcUI.world,map:elder?'052':'002',entities:{[key]:npc}};
         npcUI.capabilities={[resource]:{open:true,choices:[2,3,4,12]}};
         npcUI.selected=key;
-        npcUI.flow={dialog};
+        npcUI.event({type:'npc_session',state:{dialog},result:{status:'received',request_id:'question'}});
         npcUI.paint();
       };
     }""")
@@ -34,6 +34,9 @@ def verify(page, out, report):
             name = '村长老奶奶' if elder else '奥丁'
             assert page.locator('#npc-name').inner_text() == name
             assert page.locator('#npc-speaker').is_visible()
+            assert page.locator('#npc-panel .window-title select').is_hidden()
+            assert '可继续询问' in page.locator('#npc-status').inner_text()
+            assert page.locator('#npc-status').evaluate('(n)=>n.scrollHeight<=n.clientHeight')
             assert '只询问' in page.locator('#npc-route-hint').inner_text()
             options = page.locator('#npc-options button')
             assert options.evaluate_all('bs=>bs.map(b=>b.disabled)') == ([False,False,True] if elder else [False])
@@ -47,7 +50,22 @@ def verify(page, out, report):
             }""")
             assert page.locator('#npc-options button:enabled').count() == 0
             assert page.evaluate('sentQuestions.length') == 1
-            report['checks'].append(f'{width}×{height} {name} portrait, question, stale reply blocked')
+            report['checks'].append(f'{width}×{height} {name} nameplate, question, stale reply blocked')
+        page.evaluate("""()=>{
+          const dialog={resource:259,npc:6,request_id:'reply',revision:4,text_encoding_valid:true,options:[],
+            text:'*** 继续任务之前, 你需要到黑尔斯波入口去找奥丁(X：195，Y：76)'};
+          npcUI.world.map='060';
+          Object.assign(npcUI.world.entities['5:6'],{resource:259,cell:[75,58]});
+          npcUI.event({type:'npc_session',state:{dialog},result:{status:'received',request_id:'reply'}});
+        }""")
+        assert '195，Y：76' in page.locator('#npc-text').inner_text()
+        assert '153，156' in page.locator('#npc-route-hint').inner_text()
+        assert '没有提供选项' in page.locator('#npc-status').inner_text()
+        assert page.locator('#npc-options button').count() == 0
+        assert page.locator('#npc-route-hint').evaluate('(n)=>n.scrollHeight<=n.clientHeight')
+        page.locator('#npc-close').click(trial=True)
+        page.screenshot(path=out/f'{width}-隋拉.png')
+        report['checks'].append(f'{width}×{height} original clue, route coordinates and close')
     report.update(synthetic=True, live=False)
 
 

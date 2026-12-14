@@ -12,9 +12,9 @@ const learningChoice=(d,o)=>(d.resource===267&&o.id===201)||(d.resource===256&&o
 const fieldReaders=new Map([
  [266,['031',96,191,'只询问金梳子的来历，不会接取或交付任务。',[2]]],
  [270,['002',153,156,'只询问黄金鸟的故事，不会接取或交付任务。',[2]]],
- [259,['060',75,58,'只询问眼泪结晶的条件，不会交出任务物品。',[3]]],
- [319,['050',138,98,'只询问全家福的线索，不会交出手套。',[2]]],
- [202,['066',170,171,'只询问狂风地牢的条件。实际入场会收走全部风之靴，传送未开放。',[3]]],
+ [259,['060',75,58,'台词中的席拉在这里叫隋拉。只询问眼泪结晶的条件，不会交出任务物品。',[3]]],
+ [319,['050',138,98,'只询问全家福的线索，不会交出手套。台词中的席拉请在贝赫鲁找隋拉。',[2]]],
+ [202,['066',170,171,'只询问入场条件，资格以追问结果为准。入场会收走全部风之靴，传送未开放。',[3]]],
  [224,['015',168,123,'只询问希望的权杖，不会交出精灵的翅膀。',[2]]],
  [286,['052',45,39,'只询问黄金玻璃瓶和魔法的镜子，不会交出材料。',[2,3,12]]],
  [314,['021',191,194,'只查看远古森林的条件。返程尚未核实，传送未开放。',[]]],
@@ -33,6 +33,12 @@ function specialSpeaker(world,n){
  const [map,x,y]=fieldReaders.get(n.resource)??(n.resource===229?['057',162,96]:['057',71,90]);
  return world?.map===map&&Number.isSafeInteger(n.entry_generation)&&n.entry_generation>0&&
   n.cell?.[0]===x&&n.cell?.[1]===y;
+}
+function receivedHint(world,d,capabilities){
+ if(!fieldReaders.get(d?.resource)?.[4])return '已收到对话，请查看当前内容。';
+ if(!d.options?.length)return '对方没有提供选项，读完可关闭。';
+ const available=d.options.some(o=>capabilities?.[d.resource]?.choices?.includes(o.id)&&specialChoice(world,d,o));
+ return available?'可继续询问，不会接取或交付任务。':'后续操作未开放，读完可关闭。';
 }
 function specialChoice(world,d,o){
  if(!specialHint(d.resource))return true;
@@ -85,6 +91,8 @@ function paintText(node,text,encodingValid){
 // Keep the received text intact. A named landmark is an optional direction,
 // never a new dialog option or evidence of quest progress.
 function travelHint(map,d){
+ if(d?.resource===259&&map==='060'&&d.text_encoding_valid===true&&d.text==='*** 继续任务之前, 你需要到黑尔斯波入口去找奥丁(X：195，Y：76)')
+  return '奥丁在黑尔斯波入口（153，156）。关闭对话后可在日常路线中选择奥丁。';
  if(specialHint(d?.resource))return specialHint(d.resource);
  if(d?.text_encoding_valid!==true||typeof d.text!=='string')return '';
  // D050.0.1 PC 110–115 uses Korean bytes in this one reply.
@@ -274,7 +282,7 @@ class NpcUI {
    this.stateVersion++;this.flow=e.state;
    const status=e.result?.status;
    if(['received','closed'].includes(status)){if(this.receipts.size>=256)this.receipts.delete(this.receipts.keys().next().value);this.receipts.set(e.result.request_id,status)}
-   this.status(status==='effects_observed'?'任务日志已更新，请核对进度。':status==='pending'?'正在等待NPC对话。':status==='received'?'已收到NPC对话；请选择可用选项或关闭。':status==='unconfirmed'?'未收到完整对话，正在重新同步；不会自动重发。':e.state.pending?.closed?'已关闭窗口，等待旧回复结束。':!e.state.dialog?'对话已关闭；未发送游戏取消包。':'');
+   this.status(status==='effects_observed'?'任务日志已更新，请核对进度。':status==='pending'?'正在等待NPC对话。':status==='received'?receivedHint(this.world,e.state.dialog,this.capabilities):status==='unconfirmed'?'未收到完整对话，正在重新同步；不会自动重发。':e.state.pending?.closed?'已关闭窗口，等待旧回复结束。':!e.state.dialog?'对话已关闭；未发送游戏取消包。':'');
   }
   this.paint();
  }
