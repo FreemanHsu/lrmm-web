@@ -255,6 +255,19 @@ function describe(op,label){
  if(o?.quest&&op.status!=='confirmed')parts.push('日志已更新，奖励仍待核对。');
  return parts.join('');
 }
+// D013.0.1 uses the same species-wide removal loop as D008.0.1.
+// A count is not an instruction to walk to the hand-in with several pets.
+function draculaCheck(w){
+ if(w.pets_snapshot_complete!==true||!w.pets||typeof w.pets!=='object'||Array.isArray(w.pets))return '等待宠物名单同步';
+ const pets=Object.values(w.pets),matches=pets.filter(p=>p?.resource===61);
+ if(pets.some(p=>!Number.isInteger(p?.resource)||p.resource<1))return '等待宠物名单同步';
+ if(matches.length>1)return '口袋中的达Q拉可能全部被移除，请先寄存多余的达Q拉';
+ if(!matches.length)return '';
+ if(pets.some(p=>p.storage!==1))return '请先收回出战宠物';
+ if(!source(w))return '请先核对达Q拉并卸下装备';
+ if(!root.QuestGuildHunt?.validRoster(root.QuestGuildHunt.roster(w),true))return '等待宠物名单同步';
+ return '';
+}
 function trackObjectives(w){
  const rows=[];
  for(const key of Object.keys(tracks)){
@@ -263,6 +276,11 @@ function trackObjectives(w){
   if(q===143&&w.pets_snapshot_complete!==true)continue;
   const [item,needed]=costs[q]||[null,1];
   const n=q===143?Object.values(w.pets||{}).filter(p=>p?.resource===61).length:count(w.inventory.pocket,item);
+  const caution=q===143&&draculaCheck(w);
+  if(caution){
+   rows.push({title:t.title,progress:'达Q拉 · 待核对',goal:'核对宠物口袋',destination:null});
+   continue;
+  }
   const ready=n>=needed;
   rows.push({title:t.title,progress:(q===143?'达Q拉':names[item])+' '+n+'/'+needed,
    goal:ready?t.npc:t.target,destination:ready?t.home:t.route});
@@ -277,6 +295,8 @@ function trackText(w){
   if(!Object.hasOwn(w.quests,q)&&w.map==='057')lines.push(t.title+'需 '+levels[q]+' 级，向'+site+'询问。');
   if(w.quests[q]!==1)continue;
   const levelUp=crosses(w.player,q);
+  const caution=q===143&&draculaCheck(w);
+  if(caution){lines.push(t.title+'进行中。'+caution+'。');continue}
   const extra=q===143?'请只保留一只无装备的达Q拉，收回所有出战宠物后交付。':
    q===144?'请收回所有出战宠物，并保留一个口袋空位。':'';
   lines.push(t.title+'进行中。前往'+t.map+'寻找'+t.target+'，返回马吉利塔的'+site+'交付。'+extra+(levelUp?'预计交付后升级。':''));

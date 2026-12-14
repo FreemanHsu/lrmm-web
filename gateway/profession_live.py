@@ -23,6 +23,26 @@ def refusal(host, key, generation):
         return None
 
 
+def mentor_read(host, key, generation, resource):
+    if resource == 265:
+        return refusal(host, key, generation)
+    # D008.0.1 PCs 2–252 only read on choice 1. This is deliberately a
+    # narrower route than the script. Initial visits still need a preview.
+    try:
+        role = _character(host)
+        w = host.world
+        q = w['quests']
+        _require(resource == 269 and role[2] == 0 and w['map'] == '057'
+                 and w['quests_snapshot_complete'] is True and type(q) is dict
+                 and type(q.get('115')) is int and q['115'] == 1
+                 and all(type(k) is str for k in q)
+                 and not any(str(k) in q for k in (114, 116, 117, 118, 119)))
+        npc = SimpleNamespace(resource=resource, npc_cell=MENTORS[0][1])
+        return _contact(host, npc, key, generation)
+    except _INVALID:
+        return None
+
+
 def ledger(rows):
     _require(type(rows) is list and 1 <= len(rows) <= 12)
     seen, requests = set(), set()

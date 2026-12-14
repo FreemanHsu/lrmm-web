@@ -200,6 +200,23 @@ test('Boy quests are type-limited, silent acceptance never synthesizes a reply',
   assert.equal(z.ui.operation.status,'confirmed');
  }
 });
+test('143 does not route duplicates, worn gear or deployed pets to a permanent hand-in',()=>{
+ const x=setup(143,'submit'),w=x.world,p=w.pets['1:5'];
+ const route=()=>x.ui.objectives()[0].destination;
+ assert.equal(route(),'mix-guild');
+ w.pets['1:6']={...p,slot:6,generation:2,level:1};
+ assert.equal(route(),null);assert.match(late.trackText(w),/全部被移除/);
+ assert.equal(x.ui.preview(x.d),false);
+ delete w.pets['1:6'];p.equipment_durations[0]=10;
+ assert.equal(route(),null);assert.match(late.trackText(w),/卸下装备/);
+ p.equipment_durations[0]=0;
+ w.pets['0:0']={...p,slot:0,storage:0,resource:7,generation:3};
+ assert.equal(route(),null);assert.match(late.trackText(w),/收回出战/);
+ delete w.pets['0:0'];assert.equal(route(),'mix-guild');
+ delete w.pets['1:5'];assert.equal(route(),'dracula');
+ w.pets_snapshot_complete=false;assert.equal(x.ui.objectives().length,0);
+ assert.equal(x.requests.length,0);
+});
 test('synthesis guild only previews the single original pet and matches its exact removal',()=>{
  for(const edit of [w=>w.pets['1:5'].equipment_items[0]=4,w=>w.pets['1:5'].generation++,
                     w=>w.pets['1:5'].origin.raw_hash='e'.repeat(64),w=>w.pet_roster_revision++,

@@ -2,7 +2,7 @@
 
 [客户端七至十联合复核](docs/evidence/client-7-10-review.md)列出实服步骤、离线验证、当前存档和待验项。公会创建与职务变更尚未通过。
 
-从「NPC 与旅行」选择目的地。想去夏日雪原，可先找米格瑞塔的鲁尼。在马吉利塔做职业任务，迪特找合成能手，简找阿弗莱德，芬莉找赫斯。按 Q 查看进度。[地图实走表](docs/evidence/client-phase-9/coverage.md)区分实玩、途经与尚未验证的地点。「社交 → 公会」可查本次入图的所属公会，暂不提供建会和职务操作。[多人和活动限制](docs/evidence/client-phase-10/stage-acceptance.md)
+从「NPC 与旅行」选择目的地。想去夏日雪原，可先找米格瑞塔的鲁尼。在马吉利塔做职业任务，迪特找合成能手，简找阿弗莱德，芬莉找赫斯。按 Q 查看进度。迪特接取后可回访合成能手，核对红蝙蝠龙的口袋等级，不能在这里交宠。[地图实走表](docs/evidence/client-phase-9/coverage.md)区分实玩、途经与尚未验证的地点。「社交 → 公会」可查本次入图的所属公会，暂不提供建会和职务操作。[多人和活动限制](docs/evidence/client-phase-10/stage-acceptance.md)
 
 [客户端八](docs/evidence/client-phase-8/stage-acceptance.md)已在原 1707 测试服记录四种角色成长、三宠组队作战、仓库寄取和一次自然合成成功。按 T 看宠物，按 J 查技巧。带宠行走后按 I 打开技能，若画面下方列出位置待确认的成员，可点提示重新入图核位。背包可用 Shift 拖放预览拆堆。受限组合、未核实的宠物服务和未知结果见[进阶清单](docs/evidence/client-phase-8/advanced.md)。
 

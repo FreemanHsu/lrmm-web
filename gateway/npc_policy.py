@@ -23,7 +23,7 @@ def field_read_current(world, entity, generation):
 
 
 POLICY={
-    269:{'open':'restricted','choices':{},'basis':'D008.0.1: preview only, no generic pet hand-in.'},
+    269:{'open':'restricted','choices':{},'basis':'D008.0.1: active 115 may read choice 1 only. No generic pet hand-in.'},
     322:{'open':'restricted','choices':{},'basis':'D010.0.1: even choice 1 requires the profession preview.'},
     **{r: {'open':'read_only','choices':{},
            'basis':'D050.0.1 and D009.0.2–4, initial dialogue only'} for r in FIELD_READS},

@@ -128,6 +128,25 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
  assert.match(sheet.children[0].textContent,/暂无对应的原版任务页/);
  w.quests={115:1};w.player.type=0;paint(w,false);
  assert.match(sheet.children[0].textContent,/迪特[\s\S]*合成能手.*600 经验.*红蝙蝠龙[\s\S]*未开放交付/);
+ const current=sheet.children[0],progress=()=>{paint(w,false);assert.equal(sheet.children[0],current);return current.textContent};
+ assert.match(progress(),/宠物名单待同步/);
+ w.pets_snapshot_complete=true;
+ const dragon={storage:1,slot:19,resource:488,variant:1,level:1,generation:23};
+ w.pets={'1:19':dragon,'0:0':{...dragon,storage:0,slot:0,generation:1,level:31,variant:0}};
+ assert.match(progress(),/26 级及以上[\s\S]*口袋达标 0 只。当前 1 级，待复活。出战 1 只不计入/);
+ dragon.level=25;assert.match(progress(),/达标 0 只/);
+ dragon.level=26;assert.match(progress(),/达标 1 只/);
+ dragon.level=27;assert.match(progress(),/达标 1 只/);
+ w.pets['1:1']={...dragon,slot:1,generation:5,level:1};
+ assert.match(progress(),/达标 1 只。交付可能移除口袋里全部同种宠物，包括低等级的/);
+ w.pets['1:1'].resource=489;assert.doesNotMatch(progress(),/全部同种宠物/);
+ for(const change of [{generation:1},{storage:0},{slot:18},{level:'27'},{level:0},{resource:null}]){
+  w.pets['1:19']={...dragon,...change};
+  assert.match(progress(),/名单待同步/);assert.doesNotMatch(progress(),/口袋达标/);
+ }
+ w.pets={};assert.match(progress(),/达标 0 只/);
+ w.quests[115]=2;paint(w,false);assert.doesNotMatch(sheet.children[0].textContent,/口袋达标|未开放交付/);
+ w.quests[115]=1;
  w.player.type=3;paint(w,false);
  assert.doesNotMatch(sheet.children[0].textContent,/600 经验/);
  paint(null,false);assert.equal(panel.hidden,true);assert.equal(list.children.length,0);

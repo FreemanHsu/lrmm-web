@@ -2,7 +2,7 @@
 
 [联合复核](evidence/client-7-10-review.md)是本工作树的最新实服检查点。保留三套独立运行记录和自有原服转发。恢复前核实名单、未决、账号租约、端口和原服状态。公会提案对账只用于隔离验证。
 
-另已只读核到自研独立分支 d89ca188。其 S7-A 至 E 有独立验收，本线只复跑该提交的 61 项离线网页用例。入口差异和版本字段见[联合复核](evidence/client-7-10-review.md)。另核到 fa6e07fb 的 S7-F 和 S8-A 记录。保留其入口隔离。本线八 G 在远端模拟和目标绘制各有一处接线。未接管自研服。
+另已只读核到自研独立分支 d89ca188。其 S7-A 至 E 有独立验收，本线只复跑该提交的 61 项离线网页用例。入口差异和版本字段见[联合复核](evidence/client-7-10-review.md)。另核到 fa6e07fb 的 S7-F 和 S8-A 记录。保留其入口隔离。本线八 G 在远端模拟和目标绘制各有一处接线。九 O 补核 S8-B 846ac3b3。独立网页 62 项和地图音乐混合回归 16 项通过，仍须保留本线职业路线与提醒。未接管自研服。
 
 并行主目录只读核至 40c5cf93，另有面板拆分，保留其加载次序和技能提示。本分支与主目录同改 .gitignore、web/index.html、web/world-player.js 和 web/battle-hud.js。HUD 合并时保留主目录 createCard、paintCard、meter 共享渲染及本分支 project 的代次检查、宠物实时数值与 positionIssue。6f3ad76c 已交付自研 S6。其 S2–S6 验收采用独立代码、数据库和账号，尚未与本分支联调。整合时优先保留主线场景加载顺序与连接隔离，再追加社交标签、角色穿脱文案和地图加载依赖。README、FEATURES 两处另有并行编辑，逐段对照，不替换整页。原服地图与职业行动见[九](evidence/client-phase-9/stage-acceptance.md)。公会与活动见[十](evidence/client-phase-10/stage-acceptance.md)，缺少名单版本与服务能力时保留只读。
 

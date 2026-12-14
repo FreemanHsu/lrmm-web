@@ -14,6 +14,30 @@
  }
  const profession=id=>['115','120','121','126','127'].includes(id);
  const mentor='马吉利塔（057）阿弗莱德（88，131）';
+ // D008.0.1 counts occupied pocket slots, not deployed pets or the species' base level.
+ function dittProgress(w){
+  const unknown='宠物名单待同步。';
+  if(w.pets_snapshot_complete!==true||!w.pets||typeof w.pets!=='object'||Array.isArray(w.pets))return unknown;
+  const pocket=[],seen=new Set();
+  let deployed=0;
+  for(const [key,p] of Object.entries(w.pets)){
+   if(!p||!Number.isInteger(p.slot)||p.slot<0||key!==p.storage+':'+p.slot||
+      !(p.storage===0&&p.slot<3||p.storage===1&&p.slot<20)||
+      !Number.isSafeInteger(p.generation)||p.generation<1||seen.has(p.generation)||
+      !Number.isInteger(p.resource)||p.resource<1||p.resource>65535||
+      !Number.isInteger(p.level)||p.level<1||p.level>65535)return unknown;
+   seen.add(p.generation);
+   if(p.resource!==488)continue;
+   if(p.storage===1)pocket.push(p);
+   else deployed++;
+  }
+  const count=pocket.filter(p=>p.level>=26).length;
+  let line='口袋达标 '+count+' 只。';
+  if(pocket.length===1)line+='当前 '+pocket[0].level+' 级'+(pocket[0].variant===1?'，待复活':'')+'。';
+  if(pocket.length>1)line+='交付可能移除口袋里全部同种宠物，包括低等级的。';
+  if(deployed)line+='出战 '+deployed+' 只不计入。';
+  return line;
+ }
  function professionText(id,state,world){
   const finn=id==='126'||id==='127',ditt=id==='115',role=ditt?'迪特':finn?'芬莉':'简';
   const lines=[role+'专属 · 网页指引'];
@@ -32,7 +56,8 @@
   };
   if(ditt){
    lines.push('马吉利塔（057）合成能手（152，47）。请核对接取时的 600 经验和红蝙蝠龙。若口袋显示待复活，请先复活再召唤。');
-   if(state===1)lines.push(at(30),'后续交付会移除口袋中的红蝙蝠龙。请保留这只宠物，当前未开放交付。');
+   if(state===1)lines.push(at(30),'原对白写「1级」，实际要求口袋里有 26 级及以上的红蝙蝠龙。',
+    dittProgress(world),'交付会移除宠物，请保留。当前未开放交付。');
   }else if(finn){
    lines.push('马吉利塔的赫斯（70，126）');
    if(id==='126'&&state===1)lines.push('背包中泡泡龙的角 '+count(4437)+' / 10。本服掉落来源待核。',
@@ -74,7 +99,7 @@
   if(id==='139')return '按背包里的莱皮恩的皮计数。交付会消耗 10 张。';
   if(id==='132')return '波伊专属。收集 6 个控制装置固定板，交给马吉利塔的狄默亚。';
   if(id==='133')return '波伊专属。达到 30 级后收集两个输入装置。';
-  if(id==='143')return '入会将永久移除一只口袋中的达Q拉。请先卸下宠物装备。';
+  if(id==='143')return '原服可能移除口袋中全部达Q拉。请先收回出战宠物，只留一只无装备的达Q拉，确认愿意永久交出。';
   if(id==='144')return '交付一份样品，先给奖励飞天龙留出一个宠物口袋空位。';
   if(id==='140')return '仅熟的香柚可以交付。熟透的香柚不能入药。';
   if(id==='141')return '读完石碑后回贝乐处核对，石碑不直接确认进度。';

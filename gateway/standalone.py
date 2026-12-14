@@ -73,7 +73,7 @@ from dialogs import DialogSession
 from npc_policy import POLICY,capabilities,field_read_current
 from region_travel import prepare_travel,arrival_matches
 from fare_session import FareSession
-from profession_live import ProfessionLive, refusal
+from profession_live import ProfessionLive, mentor_read
 from navigation_blocks import apply_npc_block
 from pet_snapshot import PetSnapshot
 from owner_pet_session import OwnerPetSession
@@ -1524,10 +1524,12 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    if not isinstance(obj.get('npc_key'),str) or type(obj.get('expected_resource'))is not int:raise ValueError('无效NPC身份')
    entity=self.world['entities'].get(obj.get('npc_key'))
    if not entity or entity['kind']!=5 or entity['resource']!=obj.get('expected_resource'):raise ValueError('NPC已离开或身份已变化')
-   if entity['resource']==269:raise ValueError('请使用迪特职业任务预览')
+   if entity['resource']==269 and (flow.dialog or flow.pending or flow.uncertain or
+       type(obj.get('epoch')) is not int or set(obj)!={'epoch','request_id','npc_key','npc_generation','expected_resource'}):
+    raise ValueError('请结束当前对话，重新核对迪特职业任务')
    if entity['resource']==322:raise ValueError('请使用赫斯职业任务预览')
-   restricted=entity['resource']==265
-   proof=refusal(self,obj['npc_key'],obj.get('npc_generation')) if restricted else None
+   restricted=entity['resource'] in (265,269)
+   proof=mentor_read(self,obj['npc_key'],obj.get('npc_generation'),obj['expected_resource']) if restricted else None
    if restricted and (not proof or path!='/api/npc/open'):raise ValueError('请使用职业任务专用预览')
    policy=POLICY.get(entity['resource'])
    if not policy:raise ValueError('此NPC服务尚未完成行为核验')
@@ -1552,7 +1554,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    if entity['resource']==281:flow.fare_speaker=(result['request_id'],entity.get('entry_generation'))
    self.publish_dialog(result);epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone;request_id=result['request_id']
    owned=lambda:self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone and self.dialog_session is flow
-   allowed=lambda:owned() and self.ready and current_speaker() and (not restricted or proof==refusal(self,obj['npc_key'],obj.get('npc_generation'))) and menu_allowed(entity['resource'],world) and world['entities'].get(obj['npc_key']) is entity and flow.pending is not None and flow.pending['request_id']==request_id and (not travel or travel.current(self,request_id))
+   allowed=lambda:owned() and self.ready and current_speaker() and (not restricted or proof==mentor_read(self,obj['npc_key'],obj.get('npc_generation'),obj['expected_resource'])) and menu_allowed(entity['resource'],world) and world['entities'].get(obj['npc_key']) is entity and flow.pending is not None and flow.pending['request_id']==request_id and (not travel or travel.current(self,request_id))
    try:await asyncio.wait_for(client.send_guarded(npc_request(entity['id'],choice),allowed),3)
    except (OSError,ProtocolError,TimeoutError,asyncio.CancelledError) as error:
     if owned():
