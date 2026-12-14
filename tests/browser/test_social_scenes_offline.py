@@ -281,6 +281,12 @@ def exercise(page, out, report, size):
     for action in ('accept', 'decline'):
         assert visible(page, f'[data-party-action="{action}"]', scroll=True).is_enabled()
     shot('party-request')
+    assert '本地答复时限 30 秒' in page.locator('#social-party').inner_text()
+    page.evaluate("socialFixture.party('expired')")
+    assert '本地组队邀请已过期' in page.locator('#social-party').inner_text()
+    assert not page.locator('#social-party button').count()
+    assert not page.locator('#social-notice').is_visible()
+    shot('party-expired')
     page.evaluate("socialFixture.party('joined')")
     assert 'East' in page.locator('#social-party').inner_text()
     for action in ('transfer','leave'):

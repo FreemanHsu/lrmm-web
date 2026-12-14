@@ -357,11 +357,18 @@ function grouped(){
  }
  {
   const {ui,el,calls,party}=fixture();
-  const incoming={...party,revision:2,invitation:{name:'Other',id:9},capabilities:{accept:true,decline:true}};
+  const panel=el('social-party'),text=()=>panel.children.map(n=>n.textContent).join('');
+  for(const status of ['sending','sent_unconfirmed','unconfirmed']){
+   ui.event({type:'party_state',epoch:3,party:{...party,revision:2,capabilities:{invite:false},operation:{action:'invite',status}}});
+   assert.doesNotMatch(text(),/右击附近玩家/);
+   if(status!=='sending')assert.match(text(),/请勿重发/);
+  }
+  const incoming={...party,revision:3,invitation:{name:'Other',id:9},capabilities:{accept:true,decline:true}};
   ui.event({type:'party_state',epoch:3,party:incoming});
   assert.equal(el('social-notice').hidden,false);
   const accept=el('social-party').find('accept');
-  ui.event({type:'party_state',epoch:3,party:{...party,revision:3}});
+  ui.event({type:'party_state',epoch:3,party:{...party,revision:4,notice:'本地组队邀请已过期'}});
+  assert.match(text(),/本地组队邀请已过期/);assert.equal(el('social-notice').hidden,true);
   accept.onclick();assert.equal(calls.length,0);
  }
  console.log('Party and exchange views passed: fresh appearances, revisions, confirmation, unknown, privacy and stale actions');

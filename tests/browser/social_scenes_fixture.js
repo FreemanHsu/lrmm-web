@@ -23,7 +23,9 @@ async (withAvatar=false) => {
  let serial=10,chat,party,player_trade;
  function roster(mode){
   const invite=mode==='invitation',joined=mode==='joined';
-  return {...scope,revision:++serial,active:true,notice:invite?'收到组队邀请。':null,operation:null,
+  const notice=invite?'收到组队邀请。本地答复时限 30 秒，到期不会自动答复。':
+   mode==='expired'?'本地组队邀请已过期，未自动答复。原服截止时间未知。':null;
+  return {...scope,revision:++serial,active:true,notice,operation:null,
    invitation:invite?{id:serial,name:peer.name,entity_id:id}:null,
    members:joined?[member(w.player.name,w.player.entity_id,true,cell),member(peer.name,id,false,peer.cell)]:[],
    leader:joined?w.player.name:null,

@@ -2,6 +2,7 @@
 import asyncio
 import copy
 from dataclasses import dataclass, field
+from time import monotonic
 
 from client import ProtocolError
 from social_party import owner_identity, party_event, party_request, private_actor
@@ -9,6 +10,8 @@ from social_party import owner_identity, party_event, party_request, private_act
 _ACTIONS = ('invite', 'accept', 'decline', 'transfer', 'leave', 'kick')
 _PUBLIC = ('name', 'entity_id', 'level', 'map', 'leader', 'hp', 'max_hp', 'cell')
 _WAITING = ('sending', 'sent_unconfirmed', 'unconfirmed')
+# Local answer window only. C9 carries neither a deadline nor a cancel receipt.
+_ANSWER_SECONDS = 30
 
 
 @dataclass(eq=False, repr=False)
@@ -27,6 +30,7 @@ class _Entry:
     requests: dict = field(default_factory=dict)
     number: int | None = None
     invitation: dict | None = None
+    answer_timer: asyncio.TimerHandle | None = None
     operation: dict | None = None
     notice: str | None = None
     revision: int = 1
@@ -35,6 +39,12 @@ class _Entry:
     # that player's zone membership. Never infer send permission from it.
     late_join: bool = False
     write_started: bool = False
+
+    def clear_invitation(self):
+        if self.answer_timer is not None:
+            self.answer_timer.cancel()
+            self.answer_timer = None
+        self.invitation = None
 
     def pending(self):
         op = self.operation
@@ -51,6 +61,7 @@ class SocialPartySession:
         p = self.party_context
         self.party_context = None
         if p is not None:
+            p.clear_invitation()
             # No prior roster grants permission in a new map. Only a fresh
             # list or native departure clears the need to recheck this client.
             self._party_recheck = ((p.client, p.owner) if p.members or p.pending()
@@ -114,13 +125,28 @@ class SocialPartySession:
             if structural and hasattr(self, '_publish_chat'):
                 self._publish_chat()
 
+    def _check_answer_window(self, p, ticket):
+        if not self._party_current(p) or p.invitation is not ticket:
+            return
+        remaining = ticket['deadline'] - monotonic()
+        if remaining > 0:
+            p.answer_timer = asyncio.get_running_loop().call_later(
+                remaining, self._check_answer_window, p, ticket)
+            return
+        # An answer already in drain must keep its own outcome.
+        if (p.write_started and p.pending() and p.operation['action'] in ('accept', 'decline')):
+            return
+        p.clear_invitation()
+        p.notice = '本地组队邀请已过期，未自动答复。原服截止时间未知。'
+        self._party_publish(p)
+
     def remove_party_entity(self, key):
         p = self.party_context
         if not self._party_current(p):
             return
         p.peers.pop(key, None)
         if p.invitation and p.invitation['key'] == key:
-            p.invitation = None
+            p.clear_invitation()
             p.notice = '邀请人已离开视野，原邀请失效。'
             self._party_publish(p)
 
@@ -154,7 +180,7 @@ class SocialPartySession:
             return caps
         if p.invitation:
             peer = self._party_peer(p, p.invitation['key'])
-            if peer and peer[1] == p.invitation['identity']:
+            if peer and peer[1] == p.invitation['identity'] and monotonic() < p.invitation['deadline']:
                 caps.update(accept=True, decline=True)
         elif not p.members:
             caps['invite'] = True
@@ -233,7 +259,7 @@ class SocialPartySession:
                     and p.pending() and p.operation['action'] == 'accept'):
                 p.late_join = True
         p.number, p.members, p.uncertain = event['number'], members, False
-        p.invitation = None
+        p.clear_invitation()
         p.notice = '原服已更新队伍名单。'
         self._party_observed(p)
         return True
@@ -254,12 +280,15 @@ class SocialPartySession:
                         or p.members or p.invitation or p.pending() or p.uncertain):
                     return False
                 p.invitation = dict(id=p.revision+1, key=key, identity=peer[1],
+                                    deadline=monotonic()+_ANSWER_SECONDS,
                                     name=event['name'], entity_id=event['entity_id'])
-                p.notice = '收到组队邀请。'
+                p.notice = f'收到组队邀请。本地答复时限 {_ANSWER_SECONDS} 秒，到期不会自动答复。'
+                self._check_answer_window(p, p.invitation)
             elif op in (2, 3):
                 if not p.members and not p.uncertain:
                     return False
-                p.members, p.number, p.invitation, p.uncertain = {}, None, None, False
+                p.clear_invitation()
+                p.members, p.number, p.uncertain = {}, None, False
                 p.late_join = False
                 p.awaiting_hp.clear()
                 p.notice = '已离开队伍。' if op == 2 else '队伍已解散。'
@@ -310,7 +339,8 @@ class SocialPartySession:
                       subcommand=body[1] if len(body) > 1 else None)
             if len(body) > 1 and body[1] in (2, 3, 4, 5, 6, 9):
                 p.uncertain = True
-                p.members, p.number, p.invitation = {}, None, None
+                p.clear_invitation()
+                p.members, p.number = {}, None
                 p.awaiting_hp.clear()
                 p.notice = '队伍信息不完整，等待原服名单。'
                 self._party_publish(p)
@@ -421,7 +451,7 @@ class SocialPartySession:
             finally:
                 if checked and op['action'] in ('accept', 'decline') and p.invitation and (
                         p.invitation['id'] == obj['invitation_id']):
-                    p.invitation = None
+                    p.clear_invitation()
                     # A newer server notice can arrive while drain() is pending.
                     if p.revision == revision:
                         if op['status'] == 'unconfirmed':

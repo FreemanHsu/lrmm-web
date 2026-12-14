@@ -6,6 +6,7 @@ import json
 import struct
 import unittest
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from chat_session import ChatSession
 from client import ProtocolError
@@ -287,6 +288,63 @@ class PartySession(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ValueError):
                 await b.party_action(b.intent(action, action, invitation_id=old))
         self.assertFalse(b.client.writer.frames)
+
+    async def test_local_expiry_no_answer_no_extension_or_stale_callback(self):
+        b = self.b
+        b.observe_party(INVITE)
+        p = b.party_context
+        old, timer = p.invitation, p.answer_timer
+        self.assertNotIn('deadline', b.party_snapshot()['invitation'])
+        self.assertIn('本地答复时限', b.party_snapshot()['notice'])
+        self.assertFalse(b.observe_party(INVITE))
+        self.assertIs(timer, p.answer_timer)
+        with patch('social_party_session.monotonic', return_value=old['deadline']):
+            for action in ('accept', 'decline'):
+                with self.assertRaises(ValueError):
+                    await b.party_action(b.intent(action, invitation_id=old['id']))
+            b._check_answer_window(p, old)
+        self.assertTrue(timer.cancelled())
+        self.assertIsNone(b.party_snapshot()['invitation'])
+        self.assertIn('本地组队邀请已过期', b.party_snapshot()['notice'])
+        self.assertTrue(b.observe_party(INVITE))
+        current = b.party_snapshot()
+        b._check_answer_window(p, old)
+        self.assertEqual(b.party_snapshot(), current)
+        new_timer, ticket = p.answer_timer, p.invitation
+        b.enter()
+        b._check_answer_window(p, ticket)
+        self.assertTrue(new_timer.cancelled())
+        self.assertIsNone(b.party_snapshot()['notice'])
+        self.assertFalse(b.client.writer.frames)
+
+    async def test_answer_deadline_while_waiting_on_socket_lock(self):
+        b = self.b
+        b.observe_party(INVITE)
+        ticket = b.party_context.invitation
+        async with b.client.zone.lock:
+            task = asyncio.create_task(b.party_action(b.intent('accept', invitation_id=ticket['id'])))
+            await asyncio.wait_for(b.client.entered.wait(), 1)
+            ticket['deadline'] = 0  # timer callback has not run yet
+        self.assertEqual((await task)['operation']['status'], 'invalidated')
+        self.assertFalse(b.client.writer.frames)
+        b._check_answer_window(b.party_context, ticket)
+        self.assertIsNone(b.party_snapshot()['invitation'])
+
+    async def test_written_answer_cannot_expire_during_drain(self):
+        b = self.b
+        b.observe_party(INVITE)
+        p = b.party_context
+        ticket = p.invitation
+
+        async def during_drain():
+            ticket['deadline'] = 0
+            b._check_answer_window(p, ticket)
+
+        b.client.writer.drain_hook = during_drain
+        result = await b.party_action(b.intent('decline', invitation_id=ticket['id']))
+        self.assertIn('已提交拒绝', result['party']['notice'])
+        self.assertEqual(len(b.client.writer.frames), 1)
+        self.assertIsNone(p.answer_timer)
 
     async def test_roster_changes_position_leadership_and_leave(self):
         b = self.b

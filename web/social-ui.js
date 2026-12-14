@@ -691,7 +691,11 @@
    if(v.operation&&['sending','sent_unconfirmed','unconfirmed'].includes(v.operation.status)&&
       !(v.notice&&['accept','decline'].includes(v.operation.action)&&v.operation.status==='sent_unconfirmed'))
     this.add(node,'p',v.operation.status==='sending'?'正在发送':'已提交，原服未确认结果。');
-   if(!v.members.length&&!v.invitation)this.add(node,'p','尚未组队。右击附近玩家，选择「邀请组队」。');
+   if(!v.members.length&&!v.invitation){
+    if(this.allowed('party','invite'))this.add(node,'p','尚未组队。右击附近玩家，选择「邀请组队」。');
+    else if(v.operation?.action==='invite'&&['sent_unconfirmed','unconfirmed'].includes(v.operation.status))
+     this.add(node,'p','请与对方核对邀请结果。对方的本地时限不会撤销已发出的邀请，请勿重发。');
+   }
    const world=this.binding.world;
    for(const m of v.members){
     const row=this.add(node,'div','');row.className='social-row';
