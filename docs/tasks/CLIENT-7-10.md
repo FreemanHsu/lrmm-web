@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 [七 P](../evidence/client-phase-7/stage-acceptance.md) f1d1640f、6c521d57。甲用 7p-01/A-saved 1816 为基线，关停后末行 1818、772、332、97、95 均离线。乙丙简 006 待八 X 授权。九 V 和八 W 单次授权已使用，禁止再做。[九 AH](../evidence/client-phase-9/art.md) be748f60、89122ff5 补 184 五种特效，缓存全表 852 项。未新到达。[联合复核](../evidence/client-7-10-review.md)记录 7p-offline-01 和独立专项。
+
 12 月 15 日 [七 O](../evidence/client-phase-7/stage-acceptance.md) d27c94c5。生命更新不再误作离队或交易结果。四档社交回归、9af-offline-01、独立原件和 7o-js-01 均通过，版本边界与跳过项见[联合复核](../evidence/client-7-10-review.md)。未新增登录。乙丙的八 X 仍待独立授权，未重发、未动资产。
 
 12 月 15 日 [九 AF、AG](../evidence/client-phase-9/stage-acceptance.md) 2747ae1e、f52545b5。201 图逐行分开本地资源、在线到达和网页实玩，补记 111 后复验 17 图，新增仍为 7 图。59 条脚本方向未实走。无新登录，甲基线仍为 10aa-01，乙丙在 006 的后续实测未执行。

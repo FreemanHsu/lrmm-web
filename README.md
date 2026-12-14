@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+进入游戏后，从「社交」打开「聊天与好友」。首次进入时先等[好友名单](docs/evidence/client-phase-7/chat.md)同步。构建本地缓存时请一并生成[牧场五种攻击特效](docs/evidence/client-phase-9/art.md)，完整清单现有 852 项。
+
 在「NPC 与旅行」选择[坎布探险队](docs/WORLD-LOOP.md)可以查票，当前只开放首轮对话。查看[逐图交付表](docs/evidence/client-phase-9/coverage-delivery.tsv)可分别查本地图集、原服到达和九阶段实际玩法。
 
 [凯利的测试第二阶段](docs/evidence/client-phase-9/quest-review.md)可按 Q 查看八系背包材料。神秘系和机械系有四个名称冲突，暂不开放制作。

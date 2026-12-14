@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-15
 
+[七 P](evidence/client-phase-7/stage-acceptance.md)甲登录两次并刷新一次，三次均看到乙。存档与十 AA 一致。甲最新存档代次 1816，关停后五端末行 1818、772、332、97、95 均离线。[九 AH](evidence/client-phase-9/art.md)仅给 184 五种怪物补齐攻击画面，尚未到达该图。
+
 [九 AG](evidence/client-phase-9/coverage-delivery.tsv)复核 201 个配置图。网页缓存已核 40 图，七至十阶段固定百轮中见 30 图，九阶段实玩新增 7 图、复验 17 图。补列 111 付费回城，没有新增实服操作。
 
 [十 AA](evidence/client-phase-10/stage-acceptance.md)实服核过马吉利塔坎布探险队无票提示。甲独立重登后角色和资产未变。三城首轮均可查看，没有购买或传送入口。

@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[七 P](evidence/client-phase-7/chat.md)的 contacts.known 表示已收到完整名单。无权限、等待和已知为空分开。仅在当前连接与入图内比较 contacts.revision，送出请求不证明加入好友。friends_view 是脱敏测试留档字段。S7 另核名单更新、拒绝通知和可见范围。[九 AH](evidence/client-phase-9/art.md)只读主体动作、方向和帧序，未增战斗事件。
+
 [七 O](evidence/client-phase-7/party.md)在当前入图内按 revision 比较队伍和交易状态。队友生命、位置和等级更新可沿用名单版本。它们不确认本次操作，不能解除未知结果的限制。HTTP 只合入更高版本，已有同版事件优先。成交仍需原服终态和双方对账。
 
 [十 Z](evidence/client-phase-10/events.md)中 `/api/guild/store` 的结果只对发起会员有效。例如同版 `{"status":"closed","counts":[0,0]}` 表示收到空清单并请求归还。频道更新不能覆盖仓库状态，仓库响应也不能回滚频道。新版名单撤权、原连接失效或结果未核实时，禁止用旧响应恢复查看权限。S7 待提供独立释放确认。

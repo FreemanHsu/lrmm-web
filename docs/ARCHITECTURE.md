@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[好友](evidence/client-phase-7/chat.md)请求排队时只占用请求号，取得写锁再检查邀请和实例。联系人答复只更新名单，保留同期的频道、消息和可见对象。[牧场](evidence/client-phase-9/art.md)用 GameplayUI 已选好的攻击步，主体绘制后由 RanchEffects 合成标记像素。首次绘制对应角色才加载带完整性校验的脚本，失败时仍画主体。
+
 [公会仓库](evidence/client-phase-10/events.md)由 guild_store 在读取和归还前分别核当前连接、入图及会员名单。social-ui 只把同一次查询的仓库状态合入现有名单，保留期间收到的频道消息。撤权会使旧结果失效。[逐图核对](evidence/client-phase-9/coverage-delivery.tsv)只在离线工具中运行，网页不读取审计留档。
 
 [凯利材料](evidence/client-phase-9/quest-review.md)只由当前完整任务列表和背包投影生成。选择保存在当前任务面板内，不改角色记录、不持久化、不调 NPC 接口。

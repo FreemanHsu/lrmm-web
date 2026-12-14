@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[七 P](../evidence/client-phase-7/chat.md)补 F14 与 [I51、I54、I55、I57](systems/interface.tsv)。原服名单晚于入图，网页实测三次可见，答复和私聊并发为离线样例。[九 AH](../evidence/client-phase-9/art.md)补 F03、F04、F12，五套原件的攻击第二层已逐帧对照网页，仍缺原版窗口与现场动画对照。352 项目录不变。
+
 [九 AF、AG](../evidence/client-phase-9/stage-acceptance.md)核 F01–05 的 40 组本地资源和 59 条脚本方向。后者无新增实走。按 [I89、I106–107](systems/interface.tsv) 和 F09、F14、F16 分别记录[会员仓库、频道撤权与两支探险队](../evidence/client-phase-10/events.md)。坎布只实测无票，未证入场或奖励。沿用 352 项原目录。
 
 [九 AE](../evidence/client-phase-9/terrain.md)按 F01–03 核对劳吉塔七层通行。阻挡提示和物种基础等级为网页辅助，不代表原版出现同样文字或原服刷新。
