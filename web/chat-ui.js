@@ -139,6 +139,8 @@
    if(chat?.active===false){this.clear();return}
    const previous=this.chat?.channels,oldContacts=this.chat?.contacts;
    this.version++;this.chat=this.readChat(chat);this.notice=this.chat?'':'聊天状态尚未完整同步。';
+   if(this.contacts?.valid(oldContacts)&&this.contacts.valid(this.chat?.contacts)&&
+      this.chat.contacts.revision<oldContacts.revision)this.chat.contacts=oldContacts;
    if(!this.available(this.channel)||this.channel==='party'&&previous?.party_revision!==this.chat.channels.party_revision){
     this.composing?.blur?.();this.composing=null;this.channel='whisper';this.clearText();this.nodes.recipient.value='';
     this.notice='频道权限或队伍名单已变化，已清空原草稿。';

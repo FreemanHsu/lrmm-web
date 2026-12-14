@@ -196,6 +196,64 @@ async function check(name,fn){await fn();passed++;console.log('ok - '+name)}
   f.ui.clear();posts[1].resolve({chat:state(5,{blocked:['Peer']})});await block;
   assert.equal(f.nodes.contacts.children.length,0);assert.equal(contacts.canInvite(peer),false);
  });
+ await check('an unrelated incoming whisper cannot hide a newer friend receipt or reopen the old prompt',async()=>{
+  const f=fixture(),posts=[],contacts=f.ui.contacts;
+  const state=(revision,extra={},messages=[])=>chat(messages,{entry_generation:4,contacts:{known:true,revision,
+    friends:[],peers:[],invitations:['Peer'],blocked:[],pending:[],notice:'',...extra}});
+  contacts.onContact=body=>new Promise(resolve=>posts.push({body:clone(body),resolve}));
+  f.ui.sync({...f.snapshot(state(1)),entry_generation:4},7);
+  const p=contacts.act('accept','Peer',contacts.current());
+  f.event(state(1,{},[incoming()]));
+  posts[0].resolve({chat:state(3,{invitations:[],pending:['Peer']})});await p;
+  assert.equal(contacts.current().revision,3);
+  assert.equal(contacts.current().invitations.length,0);
+  assert.match(f.allText(),/reply/);
+  f.event(state(2,{},[incoming({text:'newer message'})]));
+  assert.match(f.allText(),/newer message/);
+  assert.deepEqual(clone(contacts.current().pending),['Peer']);
+  f.event(chat([],{entry_generation:4,contacts:null}));
+  assert.equal(contacts.current(),null);
+  assert.equal(f.nodes.contacts.children.length,0);
+ });
+ await check('missing, stale or wrong-entry contact responses cannot repeat an invitation after a chat event',async()=>{
+  for(const mode of ['missing','stale','wrong','revoked']){
+   const f=fixture(),posts=[],contacts=f.ui.contacts;
+   const peer={key:'3:7',kind:3,name:'Peer',entry_generation:5};
+   f.context.world.entities={'3:7':peer};
+   const state=revision=>chat([],{entry_generation:4,contacts:{known:true,revision,
+     friends:[],peers:[{key:'3:7',generation:5,name:'Peer'}],invitations:[],blocked:[],pending:[],notice:''}});
+   contacts.onContact=body=>new Promise(resolve=>posts.push({body:clone(body),resolve}));
+   f.ui.sync({...f.snapshot(state(1)),entry_generation:4},7);
+   const p=contacts.invite(peer);
+   f.event({...state(1),messages:[incoming()],...(mode==='revoked'?{contacts:null}:{})});
+   const result=mode==='missing'?{}:{chat:{...state(mode==='stale'?1:3),entry_generation:mode==='wrong'?5:4}};
+   posts[0].resolve(result);await p;
+   assert.equal(contacts.canInvite(peer),false,mode);
+   if(mode==='revoked')assert.equal(contacts.current(),null);
+   else{
+    assert.match(contacts.note,/未确认/);
+    f.event(state(1));assert.equal(contacts.canInvite(peer),false);
+    f.event(state(4));assert.equal(contacts.canInvite(peer),true);
+   }
+   assert.equal(posts.length,1);
+  }
+ });
+ await check('lost friend answer locks both choices until a fresh roster, even after a whisper',async()=>{
+  const f=fixture(),contacts=f.ui.contacts,posts=[];
+  const state=revision=>chat([],{entry_generation:4,contacts:{known:true,revision,
+   friends:[],peers:[],invitations:['Peer'],blocked:[],pending:[],notice:''}});
+  contacts.onContact=async body=>{posts.push(clone(body));throw Error('lost')};
+  f.ui.sync({...f.snapshot(state(1)),entry_generation:4},7);
+  await contacts.act('accept','Peer',contacts.current());
+  f.event({...state(1),messages:[incoming()]});
+  const buttons=()=>f.nodes.contacts.children.flatMap(n=>n.children);
+  assert.equal(buttons().length,2);
+  for(const b of buttons()){assert.equal(b.disabled,true);b.emit('click')}
+  assert.equal(posts.length,1);
+  f.event(state(2));
+  assert.ok(buttons().every(b=>!b.disabled));
+  assert.equal(posts.length,1);
+ });
  await check('HTTP rejection and transport uncertainty never retry or restore sent draft',async()=>{
   for(const rejected of [true,false]){
    const f=fixture();f.draft();const p=f.ui.send();f.calls[0].reject(Object.assign(Error('private raw error'),{serverRejected:rejected}));await p;

@@ -180,17 +180,26 @@ class Seat:
     @staticmethod
     def social_summary(data):
         party, trade, chat = (data.get(k) or {} for k in ('party','player_trade','chat'))
-        contacts = chat.get('contacts') or {}
+        raw = chat.get('contacts')
+        contacts = raw if isinstance(raw, dict) else {}
         # An early entry snapshot can precede the complete F6 list. Do not
         # turn a missing list or a party-only event into a loss of friends.
-        known = contacts.get('known') is True and type(contacts.get('friends')) is list
+        if 'contacts' not in chat:
+            view = 'absent'
+        elif raw is None:
+            view = 'unavailable'
+        elif type(contacts.get('known')) is bool and type(contacts.get('friends')) is list:
+            view = 'complete' if contacts['known'] else 'waiting'
+        else:
+            view = 'invalid'
+        known = view == 'complete'
         return dict(epoch=data.get('epoch'),party_size=len(party.get('members',[])),
                     charter=(data.get('charter') or {}).get('status'),
                     party_invite=bool(party.get('invitation')),party_op=(party.get('operation') or {}).get('status'),
                     trade=trade.get('status'),trade_revision=trade.get('revision'),
                     offers=any(offer and (offer.get('items') or offer.get('gold'))
                                for offer in (trade.get('mine'),trade.get('theirs'))),
-                    friends_known=known, friends=len(contacts['friends']) if known else None,
+                    friends_view=view, friends_known=known, friends=len(contacts['friends']) if known else None,
                     blocked=len(contacts.get('blocked',[])),
                     party_messages=sum(m.get('channel')=='party' for m in chat.get('messages',[])))
 

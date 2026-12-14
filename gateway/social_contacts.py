@@ -151,10 +151,14 @@ class Contacts:
         raise ValueError('Friend operation unavailable')
 
     def reserve(self, obj):
-        action, name = obj['action'], obj['name']
         if len(self.requests) >= 256:
             raise ValueError('Friend request limit reached')
-        self.requests[obj['request_id']] = deepcopy(obj)
+        saved = deepcopy(obj)
+        self.requests[obj['request_id']] = saved
+        return saved
+
+    def begin(self, obj):
+        action, name = obj['action'], obj['name']
         if action == 'block':
             self.blocked.add(name)
             self.notice = '本次入图期间不再显示来自 '+name+' 的新私聊。'
@@ -198,18 +202,33 @@ class ContactSession:
             if packet and (type(envelope) is not bytes or len(envelope) != 5
                            or not any(envelope[:4]) or envelope[4] >= 3):
                 raise ValueError('Friend connection unavailable')
-            contacts.reserve(obj)
-            revision = contacts.revision
-            self._publish_chat()
+            # Reserve the request ID immediately. Only consume a prompt or mark a
+            # peer pending once the same intent passes the connection write lock.
+            obj = contacts.reserve(obj)
             if not packet:
+                contacts.begin(obj)
+                self._publish_chat()
                 return {'chat': self.chat_snapshot()}
 
+            revision = contacts.revision
+            started = False
+
             def guard():
-                return (self._chat_current(ctx) and self.ready is True and self.phase == 'online'
-                        and contacts is self.chat_contacts and contacts.revision == revision
-                        and ctx[3].envelope is envelope and name in contacts.allowed(self)
-                        and (target is None or (contacts.peers(self).get(obj['key']) is target
-                             and target['entry_generation'] == obj['generation'] and target['name'] == name)))
+                nonlocal started, revision
+                if (started or not self._chat_current(ctx) or self.ready is not True
+                        or self.phase != 'online' or contacts is not self.chat_contacts
+                        or contacts.revision != revision or ctx[3].envelope is not envelope):
+                    return False
+                try:
+                    if contacts.target(self, obj) is not target:
+                        return False
+                except ValueError:
+                    return False
+                started = True
+                contacts.begin(obj)
+                revision = contacts.revision
+                self._publish_chat()
+                return True
 
             notice = '好友操作结果不明，不会自动重发。'
             try:
@@ -220,7 +239,8 @@ class ContactSession:
                 pass
             finally:
                 if self._chat_current(ctx) and contacts.revision == revision:
-                    contacts.notice = notice
+                    contacts.notice = notice if started else '好友操作未发送，请重新核对名单和对象。'
+                    contacts.revision += 1
                     self._publish_chat()
             if not self._chat_current(ctx):
                 return {'chat': self._inactive_chat(ctx[0], ctx[4])}

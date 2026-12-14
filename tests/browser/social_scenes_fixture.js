@@ -87,8 +87,17 @@ async (withAvatar=false) => {
   }
   if(path==='/api/chat/contact'&&body.action==='invite'&&body.name===peer.name&&body.key===peer.key&&
      body.generation===peer.entry_generation&&body.revision===chat.contacts.revision){
+   const prior=structuredClone(chat);
+   chat.messages.push({id:2,epoch,channel:'whisper',direction:'incoming',sender:peer.name,
+    text:'刚到桥口',status:'received'});
+   await publishChat();
    Object.assign(chat.contacts,{pending:[peer.name],revision:++serial,notice:'已提交好友操作，等待原服名单或通知。'});
-   await publishChat();return structuredClone({chat});
+   return {chat:{...prior,contacts:structuredClone(chat.contacts)}};
+  }
+  if(path==='/api/chat/contact'&&body.action==='decline'&&body.name==='North'&&
+     body.revision===chat.contacts.revision&&chat.contacts.invitations.includes('North')){
+   await publishChat();
+   return {};
   }
   __offlineForbidden.push('unexpected social intent');
   throw Error('Unexpected synthetic social intent');

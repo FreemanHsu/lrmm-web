@@ -278,6 +278,9 @@ def exercise(page, out, report, size):
     page.wait_for_function('!chatUI.contacts.flight && document.querySelector("#chat-contacts").textContent.includes("East")')
     assert page.locator('#social-chat').is_visible()
     assert page.evaluate('socialFixture.posts.length') == start+2
+    assert '刚到桥口' in page.locator('#chat-messages').inner_text()
+    assert '等待好友名单或通知' in page.locator('#chat-contacts').inner_text()
+    shot('friend-pending')
     page.evaluate('socialFixture.friend()')
     whisper = visible(page, page.locator('#chat-contacts').get_by_role('button', name='私聊', exact=True), scroll=True)
     shot('friends')
@@ -294,6 +297,11 @@ def exercise(page, out, report, size):
     contacts = page.locator('#chat-contacts')
     for label in ('同意', '拒绝'):
         assert visible(page, contacts.get_by_role('button', name=label, exact=True), scroll=True).is_enabled()
+    contacts.get_by_role('button', name='拒绝', exact=True).click()
+    contacts.get_by_text('好友操作结果尚未确认', exact=False).wait_for()
+    for label in ('同意', '拒绝'):
+        assert contacts.get_by_role('button', name=label, exact=True).is_disabled()
+    shot('friend-uncertain')
     page.evaluate('socialFixture.friendInvitation(false)')
     assert contacts.get_by_role('button', name='同意', exact=True).count() == 0
     close(page, 'chat-panel')
@@ -410,13 +418,14 @@ def exercise(page, out, report, size):
     page.evaluate("socialFixture.trade('cancelled')")
     settle(page)
     posts = page.evaluate('n=>socialFixture.posts.slice(n)', start)
-    assert len(posts) == 4, posts
-    assert all(p['path'] == '/api/party' and p['body']['action'] == 'leave' for p in posts[2:])
-    assert posts[2]['body']['revision'] < posts[3]['body']['revision']
+    assert len(posts) == 5, posts
+    assert posts[2]['path'] == '/api/chat/contact' and posts[2]['body']['action'] == 'decline'
+    assert all(p['path'] == '/api/party' and p['body']['action'] == 'leave' for p in posts[3:])
+    assert posts[3]['body']['revision'] < posts[4]['body']['revision']
     assert posts[0]['path'] == '/api/chat/channel' and posts[0]['body']['text'] == '附近你好iqm'
     assert posts[1]['path'] == '/api/chat/contact' and posts[1]['body']['name'] == 'East'
     assert not page.evaluate('__offlineForbidden')
-    report['checks'].append(dict(viewport=size, synthetic_posts=['local', 'friend_invite', 'leave_missing', 'leave_observed'],
+    report['checks'].append(dict(viewport=size, synthetic_posts=['local', 'friend_invite', 'friend_decline', 'leave_missing', 'leave_observed'],
                                  trade_writes=0, party_writes=2, guild_writes=0,
                                  guild_revoked=True, stale_commit=False))
 

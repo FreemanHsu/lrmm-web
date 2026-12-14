@@ -11,16 +11,22 @@
    this.clear();
   }
   clear(){
-   this.flight=null;this.note='';this.node?.replaceChildren();
+   this.flight=null;this.uncertain=new Map();this.note='';this.node?.replaceChildren();
   }
   current(){
-   const ui=this.ui,v=ui.chat?.contacts;
+   return this.valid(this.ui.chat?.contacts);
+  }
+  valid(v){
+   const ui=this.ui;
    if(!this.node||!ui.online()||!ui.binding.tagged||!id(v?.revision)||
       typeof this.onContact!=='function'||typeof v.notice!=='string'||typeof v.known!=='boolean'||
       !Array.isArray(v.friends)||v.friends.length>50||!v.friends.every(r=>nameOK(r?.name))||
       !Array.isArray(v.peers)||!v.peers.every(e=>nameOK(e?.name)&&typeof e.key==='string'&&id(e.generation))||
       !['invitations','pending','blocked'].every(k=>Array.isArray(v[k])&&v[k].every(nameOK)))return null;
    return v;
+  }
+  waiting(name,v){
+   return this.uncertain.has(name)&&this.uncertain.get(name)===v?.revision;
   }
   peer(e){
    const v=this.current();
@@ -29,7 +35,7 @@
   }
   canInvite(e){
    const v=this.peer(e);
-   return !!v&&!v.friends.some(r=>r.name===e.name)&&!v.invitations.includes(e.name)&&!v.pending.includes(e.name);
+   return !!v&&!this.waiting(e.name,v)&&!v.friends.some(r=>r.name===e.name)&&!v.invitations.includes(e.name)&&!v.pending.includes(e.name);
   }
   canBlock(e){
    const v=this.peer(e);
@@ -44,7 +50,7 @@
   async act(action,name,view,entity){
    const ui=this.ui,binding=ui.binding;
    if(!view||this.current()!==view||this.flight||!nameOK(name)||typeof root.crypto?.randomUUID!=='function')return;
-   if(entity&&!this.peer(entity))return;
+   if((entity&&!this.peer(entity))||(this.waiting(name,view)&&['invite','accept','decline'].includes(action)))return;
    if(!ui.nodes.panel.hasAttribute('data-front'))ui.doc.querySelector('[data-panel-target="chat-panel"]')?.click();
    if(ui.nodes.panel.hidden||binding!==ui.binding||this.current()!==view)return;
    const body={action,name,epoch:binding.epoch,entry_generation:binding.entry,
@@ -53,18 +59,29 @@
     if(!this.canInvite(entity))return;
     body.key=entity.key;body.generation=entity.entry_generation;
    }
-   const flight={version:ui.version};this.flight=flight;this.note='正在提交…';this.paint();
+   const flight={};this.flight=flight;this.note='正在提交…';this.paint();
    try{
     const result=await this.onContact(body);
     if(!ui.current()||binding!==ui.binding||this.flight!==flight)return;
     this.note='';
-    if(ui.version===flight.version){
+    const current=this.current();
+    if(current){
      const chat=ui.readChat(result?.chat);
-     if(chat?.active&&chat.contacts?.revision>view.revision)ui.apply(chat);
-     else this.note='好友操作结果尚未确认，不会自动重发。';
+     // A message can change chat without advancing the private roster.
+     // Keep current channel permissions, drafts, peers and messages.
+     const next=chat?.active&&this.valid(chat.contacts);
+     if(next&&next.revision>current.revision){
+      ui.apply({...ui.chat,contacts:{...next,peers:current.peers}});
+     }
+     else if(current.revision<=view.revision){
+      this.uncertain.set(name,view.revision);this.note='好友操作结果尚未确认，请核对名单，勿重复提交。';
+     }
     }
-   }catch{
-    if(binding===ui.binding&&this.flight===flight)this.note='未确认好友操作，请核对当前名单。不会自动重发。';
+   }catch(error){
+    if(binding===ui.binding&&this.flight===flight&&this.current()?.revision===view.revision){
+     if(error?.serverRejected)this.note='网关未接受好友操作，请核对名单。';
+     else{this.uncertain.set(name,view.revision);this.note='未确认好友操作，请核对当前名单。不会自动重发。'}
+    }
    }finally{
     if(this.flight===flight){this.flight=null;this.paint()}
    }
@@ -75,13 +92,15 @@
    const make=(tag,text)=>{const el=this.ui.doc.createElement(tag);el.textContent=text;return el};
    const rows=[make('h3','好友与私聊屏蔽'),make('p',this.note||v.notice)];
    const row=text=>{const el=make('p',text+' ');rows.push(el);return el};
-   const add=(el,label,click)=>{
-    const button=make('button',label);button.type='button';button.disabled=!!this.flight;
+   const add=(el,label,click,waiting=false)=>{
+    const button=make('button',label);button.type='button';button.disabled=!!this.flight||waiting;
     button.addEventListener('click',()=>{if(v===this.current())click()});el.append(button);
    };
    for(const name of v.invitations){
     const el=row(name+' 请求添加好友');
-    add(el,'同意',()=>this.act('accept',name,v));add(el,'拒绝',()=>this.act('decline',name,v));
+    const waiting=this.waiting(name,v);
+    add(el,'同意',()=>this.act('accept',name,v),waiting);
+    add(el,'拒绝',()=>this.act('decline',name,v),waiting);
    }
    for(const name of v.pending)row(name+' · 等待好友名单或通知');
    if(!v.friends.length)row(v.known?'当前没有已授权的好友。':'尚未收到好友名单。');

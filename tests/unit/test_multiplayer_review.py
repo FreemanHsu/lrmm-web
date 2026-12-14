@@ -99,6 +99,19 @@ class Review(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(summary['friends'], len(rows))
             self.assertNotIn('Private', str(summary))
 
+    def test_friend_projection_distinguishes_no_view_waiting_and_empty(self):
+        for source, chat in (
+            ('absent', None), ('unavailable', dict(active=True, contacts=None)),
+            ('invalid', dict(contacts=dict(known=1, friends=[]))),
+            ('waiting', dict(contacts=dict(known=False, friends=[{'name':'Private'}]))),
+            ('complete', dict(contacts=dict(known=True, friends=[]))),
+        ):
+            with self.subTest(source=source):
+                result = Seat.social_summary(dict(chat=chat))
+                self.assertEqual(result['friends_view'], source)
+                self.assertNotIn('Private', repr(result))
+                self.assertEqual(result['friends'], 0 if source=='complete' else None)
+
     async def test_only_once_after_real_transition_processing(self):
         # macOS TMPDIR may start at /var, a link. Supply its canonical test root.
         runtime = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()

@@ -128,6 +128,70 @@ class FriendSession(unittest.IsolatedAsyncioTestCase):
             await owner.contact_chat(self.request)
         self.assertEqual(owner.client.attempts, [])
 
+    async def test_queued_answer_uses_only_reserved_fields(self):
+        owner = self.owner
+        self.assertTrue(owner.observe_chat(b'\xf6\2Peer\0'))
+        obj = self.action('accept')
+        async with owner.client.zone.lock:
+            task = asyncio.create_task(owner.contact_chat(obj))
+            await asyncio.wait_for(owner.client.entered.wait(), 1)
+            obj['action'] = 'decline'
+        await task
+        self.assertEqual(owner.client.attempts, [b'\xf5\2\1Peer\0'])
+        self.assertEqual(self.state()['pending'], ['Peer'])
+        with self.assertRaises(ValueError):
+            await owner.contact_chat(obj)
+
+    async def test_unwritten_invitation_is_not_a_pending_membership(self):
+        owner = self.owner
+        async with owner.client.zone.lock:
+            task = asyncio.create_task(owner.contact_chat(self.request))
+            await asyncio.wait_for(owner.client.entered.wait(), 1)
+            queued = self.state()
+            self.assertTrue(owner.observe_chat(b'\xf6\7\1'+record('Spare')))
+        await task
+        self.assertEqual(queued['pending'], [])
+        self.assertEqual(self.state()['pending'], [])
+        self.assertTrue(self.state()['known'])
+        self.assertEqual([r['name'] for r in self.state()['friends']], ['Spare'])
+        await owner.contact_chat(self.request)
+        self.assertEqual(owner.client.writer.frames, [])
+        await owner.contact_chat(self.request | dict(request_id='new', revision=self.state()['revision']))
+        self.assertEqual(len(owner.client.writer.frames), 1)
+
+    async def test_cancel_before_write_keeps_incoming_prompt_and_request_dedup(self):
+        owner = self.owner
+        self.assertTrue(owner.observe_chat(b'\xf6\2Peer\0'))
+        answer = self.action('accept')
+        async with owner.client.zone.lock:
+            task = asyncio.create_task(owner.contact_chat(answer))
+            await asyncio.wait_for(owner.client.entered.wait(), 1)
+            task.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await task
+        self.assertEqual(self.state()['invitations'], ['Peer'])
+        self.assertEqual(self.state()['pending'], [])
+        self.assertIn('未发送', self.state()['notice'])
+        await owner.contact_chat(answer)
+        self.assertFalse(owner.client.writer.frames)
+
+    async def test_failed_drain_keeps_target_frozen_and_revisions_distinct(self):
+        owner = self.owner
+        async def fail():
+            self.assertEqual(self.state()['pending'], ['Peer'])
+            raise OSError()
+        owner.client.writer.drain_hook = fail
+        result = await owner.contact_chat(self.request)
+        self.assertIn('结果不明', self.state()['notice'])
+        self.assertEqual(result['chat']['contacts']['revision'], 3)
+        self.assertEqual(self.state()['pending'], ['Peer'])
+        await owner.contact_chat(self.request)
+        with self.assertRaises(ValueError):
+            await owner.contact_chat(self.request | dict(request_id='two', revision=3))
+        self.assertEqual(len(owner.client.writer.frames), 1)
+        self.assertTrue(owner.observe_chat(b'\xf6\5'+record()))
+        self.assertEqual(self.state()['pending'], [])
+
     async def test_reused_player_and_late_previous_entry_cannot_send_or_retry(self):
         owner = self.owner
         old = owner.client
@@ -138,7 +202,8 @@ class FriendSession(unittest.IsolatedAsyncioTestCase):
         old.zone.lock.release()
         await task
         await owner.contact_chat(self.request)
-        self.assertIn('不明', self.state()['notice'])
+        self.assertIn('未发送', self.state()['notice'])
+        self.assertEqual(self.state()['pending'], [])
         self.assertEqual(old.writer.frames, [])
         owner.replace()
         with self.assertRaises(ValueError):
