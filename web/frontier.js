@@ -110,4 +110,9 @@
   trial.append(new Option(name+' · 体验道具','trial-'+id));
  }
  daily.append(trial);
+ const fares=document.createElement('optgroup');
+ fares.label='收费旅行 · 仅本城步行';
+ fares.append(new Option('马吉利塔 · 莫纳斯','monas-057'));
+ fares.append(new Option('鲁狄斯 · 莫纳斯','monas-067'));
+ daily.append(fares);
 })(typeof window!=='undefined'?window:globalThis);

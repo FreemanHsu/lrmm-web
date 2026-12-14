@@ -35,7 +35,8 @@ def verify(page,out,report):
             front(page,'npc-panel')
             buttons=page.locator('#npc-options button')
             assert buttons.all_inner_texts()==labels
-            assert '只读' in visible(page,'#npc-route-hint',scroll=True).inner_text()
+            hint=visible(page,'#npc-route-hint',scroll=True).inner_text()
+            assert ('对战区域未开放' if tag=='travel' else '只读') in hint
             for button in buttons.all():
                 assert visible(page,button,scroll=True).is_enabled()==(tag=='categories')
                 assert button.evaluate('n=>n.scrollWidth<=n.clientWidth+1')

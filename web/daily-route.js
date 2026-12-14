@@ -198,7 +198,9 @@ const landmarks=new Map([
  ['trial-059',{map:'059',x:126,y:123,label:'体验道具'}],
  ['trial-060',{map:'060',x:93,y:145,label:'体验道具'}],
  ['trial-063',{map:'063',x:66,y:147,label:'体验道具'}],
- ['trial-067',{map:'067',x:212,y:142,label:'体验道具'}]
+ ['trial-067',{map:'067',x:212,y:142,label:'体验道具'}],
+ ['monas-057',{map:'057',x:162,y:96,label:'莫纳斯',local:true}],
+ ['monas-067',{map:'067',x:93,y:169,label:'莫纳斯',local:true}]
 ]);
 // Presentation only. An intermediate map must still describe its own exit.
 function landmarkLabel(map,destination){

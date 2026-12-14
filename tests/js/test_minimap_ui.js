@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const navigation=require('../../web/navigation.js');
 const contexts=[];
-function checkBadges(text,count=18){
+function checkBadges(text,count=19){
  assert.equal(text.length,count);
  for(const [i,[number,x,y]] of text.entries()){
   assert.equal(number,String(i+1));
@@ -97,7 +97,8 @@ ui.sync(state,3);ui.paint(frame);ui.destroy();blank();ui.sync(state,3);ui.paint(
  assert.match(legend.textContent,/5 仓库管理员　6 瞬移能手　7 贝乐/);
  assert.match(legend.textContent,/8 合成工会罗伊　9 武器装备商人　10 光荣石碑　11 狄默亚　12 巴勒特/);
  assert.match(legend.textContent,/13 阿弗莱德　14 赫斯　15 合成能手　16 兵斌　17 凯利克　18 体验道具/);
- assert.deepEqual(text.map(row=>row[0]),Array.from({length:18},(_,i)=>String(i+1)));
+ assert.match(legend.textContent,/18 体验道具　19 莫纳斯/);
+ assert.deepEqual(text.map(row=>row[0]),Array.from({length:19},(_,i)=>String(i+1)));
  assert.deepEqual(text[6].slice(1),[209.71875,176.5703125]);
  const initial=text.splice(0);
  checkBadges(initial);

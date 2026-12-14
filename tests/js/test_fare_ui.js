@@ -42,6 +42,45 @@ function landed(x,operation){
 }
 const tests=[];
 const test=(name,run)=>tests.push([name,run]);
+function city(resource){
+ const s=state(1250),d=s.npc_session.dialog,forward=resource===229;
+ const names=['贝赫鲁','黑尔斯波','米格瑞塔',forward?'鲁狄斯':'马吉利塔','PK场',forward?'伊斯拉布湿地':'罗林克斯平原'];
+ s.world.map=forward?'057':'067';
+ Object.assign(s.world.entities['5:32'],{resource,cell:forward?[162,96]:[93,169]});
+ Object.assign(s.fare_candidate,{resource,destination:forward?'067':'057',speaker_generation:51,menu_id:d.request_id});
+ d.resource=resource;
+ names.forEach((name,i)=>d.options[i].text=d.items[i+1].text='传送至 '+name);
+ return s;
+}
+test('town fares bind one direction to the visible speaker, page and receipt',async()=>{
+ for(const resource of [229,233]){
+  const s=city(resource),x=setup(s),name=resource===229?'鲁狄斯':'马吉利塔';
+  assert(x.preview());assert.equal(x.node('confirm').textContent,'支付 500 GP 并前往'+name);
+  assert(x.node('details').textContent.includes('→ '+name));
+  x.ui.cancel();assert.equal(x.calls.length,0);assert(x.preview());
+  const promise=x.confirm();await x.confirm();assert.equal(x.calls.length,1);
+  assert.deepEqual(x.calls[0].body.expected,s.fare_candidate);
+  const result=op('confirmed',{resource,before_gold:1250,after_gold:750});
+  x.receive({...result,resource:resource===229?233:229});assert(x.ui.busy);
+  x.calls[0].resolve({...result,resource:undefined});await promise;assert(x.ui.busy);
+  const landing=state(750);landing.world.map=s.fare_candidate.destination;landing.world.entities={};
+  Object.assign(landing,{epoch:5,entry_generation:3,npc_session:{dialog:null},fare_candidate:null,fare_operation:result});
+  Object.assign(x.live,{epoch:5,entryGeneration:3});x.view.liveWorld=landing.world;x.ui.sync(landing);
+  assert(!x.ui.busy);assert(x.status.includes('确认抵达'+name));assert.equal(x.calls.length,1);
+ }
+});
+test('same menu number does not authorize PK, a different town, a stale page or a new generation',()=>{
+ for(const resource of [229,233])for(const mutate of [
+  s=>s.fare_candidate.speaker_generation++,s=>delete s.fare_candidate.menu_id,s=>s.fare_candidate.menu_id='old',
+  s=>s.fare_candidate.choice=6,s=>s.world.player.name='next',s=>s.world.map='111',
+  s=>s.world.entities['5:32'].cell.reverse(),s=>s.fare_candidate.destination='070',
+  s=>s.npc_session.dialog.options[4].text=s.npc_session.dialog.items[5].text='传送至 马吉利塔',
+  s=>s.npc_session.dialog.resource=281,s=>s.fare_candidate=city(resource===229?233:229).fare_candidate
+ ]){
+  const s=city(resource);mutate(s);const x=setup(s);
+  assert(!x.preview(),String(mutate));assert.equal(x.calls.length,0);
+ }
+});
 test('the active player page loads the fee controls before world-player, not just in a commented template',()=>{
  const html=fs.readFileSync(__dirname+'/../../web/index.html','utf8').replace(/<!--[\s\S]*?-->/g,'');
  const scripts=Array.from(html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/g),m=>m[1]);

@@ -709,6 +709,12 @@ function dailyRouteText(edge){
   edge.from==='031'||steps.includes('031')?'危险！鲁狄斯南部可能遭到围攻，阵亡可能损失经验。请先核对生命、补给和返程。':
   edge.from==='084'&&edge.to==='085'?'危险！地下5层落点可能立即遭暗恶灵围攻。请先核对生命和补给。':'';
  if(edge.kind==='supply'){
+  if(label==='莫纳斯'&&edge.destination==='monas-'+edge.from){
+   const town=edge.from==='057'?'鲁狄斯':'马吉利塔';
+   return {button:'步行到莫纳斯',target:'莫纳斯附近',
+    hint:'在本城步行到莫纳斯附近。传送至'+town+'需传送戒指及 500 GP，另行确认。',
+    arrival:'已到标记附近。请与莫纳斯对话，选择「传送至 '+town+'」查看费用。'};
+  }
   if(label==='体验道具'&&edge.destination==='trial-'+edge.from){
    const limit=edge.from==='057'?'领取前需另行确认。':'此处只可查看分类。';
    return {button:'步行到体验道具',target:'体验道具附近',
@@ -784,6 +790,7 @@ function dailyRouteText(edge){
  };
 }
 function dailyRouteUnavailable(destination){
+ if(['monas-057','monas-067'].includes(destination))return '只能在指定城市内步行到这位莫纳斯。请先核对当前城市。';
  if(destination==='synthesis')return '合成师在马吉利塔，请先选择返回城镇。';
  if(destination==='supply')return '补给点在马吉利塔，请先选择返回城镇。';
  if(liveWorld?.map===destination)return '已到达所选地图。';

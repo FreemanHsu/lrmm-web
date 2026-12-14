@@ -86,7 +86,7 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
   ui.paint();assert.equal(nodes.get('npc-open').disabled,false);
   const buttons=()=>nodes.get('npc-options').children;
   assert.equal(buttons()[0].disabled,true);
-  assert.match(nodes.get('npc-route-hint').textContent,/未开放传送/);
+  assert.match(nodes.get('npc-route-hint').textContent,/预览.*确认后才扣费.*对战区域未开放/);
   for(const [resource,map,x,y,hint] of [[1149,'035',203,98,/通行证/],[235,'131',99,152,/目的地/],[298,'087',120,160,/下一层/]]){
    ui.capabilities[resource]={open:true,choices:[2]};
    const option={id:2,text:'继续'};

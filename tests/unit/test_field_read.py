@@ -98,7 +98,9 @@ class FieldReads(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.sent)
 
     def test_special_locations_and_first_effects(self):
-        for rid, script, boundary, calls in [(229,'D025.0.2',36,['GetHeroName']), *((r,f'D020.0.{r-289}',74,[]) for r in range(290,295))]:
+        for rid, script, boundary, calls in [(229,'D025.0.2',36,['GetHeroName']),
+                                            (233,'D025.0.6',36,['GetHeroName']),
+                                            *((r,f'D020.0.{r-289}',74,[]) for r in range(290,295))]:
             row, = [r for r in source('npcs.tsv') if int(r['id']) == rid]
             self.assertEqual((row['functions'], int(row['header']), row['status']), (script, rid, 'verified'))
             self.assertEqual((row['zone'].zfill(3), int(row['x']), int(row['y'])), SPECIAL_READS[rid])
@@ -106,7 +108,13 @@ class FieldReads(unittest.IsolatedAsyncioTestCase):
                               and min(map(int, r['positions'].split(','))) <= boundary], calls)
 
     async def test_no_pk_or_city_choice_even_with_menu(self):
-        self.place(229)
+        await self.check_blocked_menu(229)
+
+    async def test_rudis_blocks_generic_city_and_pk_choice(self):
+        await self.check_blocked_menu(233)
+
+    async def check_blocked_menu(self, rid):
+        self.place(rid)
         await self.b.api_post('/api/npc/open', self.obj)
         await self.b.on_packet(b'\xa7\3\0\7\0\0Menu\0'+b''.join(bytes([i,0])+b'Go\0' for i in range(2,8)),1)
         for i in range(2,8):

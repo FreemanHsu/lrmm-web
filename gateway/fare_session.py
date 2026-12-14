@@ -1,7 +1,7 @@
-"""111/281 -> 057/253. A6 is not a receipt. One durable reservation per payment."""
+"""Monas travel. A6 is not a receipt. One durable reservation per payment."""
 import asyncio
 from copy import deepcopy
-from types import SimpleNamespace
+from dataclasses import dataclass
 import hashlib
 import re
 
@@ -11,8 +11,26 @@ from npc import npc_request
 from ordinary_pickup import strict_equal
 from region_travel import _cell, _character, _contact, _integer
 
-TRIP = SimpleNamespace(source='111',resource=281,npc_cell=(133,89),destination='057',layer=253)
-MENU = '1c24764a9c4e3a6e621a93e515c62aa4b63868f12eb391f926cdff2f6b49ef73'
+
+@dataclass(frozen=True)
+class FareRoute:
+    source: str
+    resource: int
+    npc_cell: tuple
+    destination: str
+    bounds: tuple
+    menu: str
+    layer: int = 253
+
+
+# D025.0.12, .2 and .6. Only choice 5 is priced here. Never infer a reverse.
+TRIP = FareRoute('111',281,(133,89),'057',(155,158,99,104),
+                 '1c24764a9c4e3a6e621a93e515c62aa4b63868f12eb391f926cdff2f6b49ef73')
+FARES = {281:TRIP,
+         229:FareRoute('057',229,(162,96),'067',(88,95,178,185),
+                       '4fbf50b2246f77c5f869fd37d60a40f136077b581b87beb73a1644ccab0e6b0e'),
+         233:FareRoute('067',233,(93,169),'057',(155,158,99,104),
+                       'ef003c5fdb3bd6dad2252329f911aeeaf5f99e76ae709327f64c264046a3c7a6')}
 ACTIVE = ('pending', 'transitioning')
 FROZEN = ('unconfirmed', 'conflict')
 INVALID = (ValueError, KeyError, TypeError, AttributeError, IndexError)
@@ -34,20 +52,30 @@ def _record(r):
             and _integer(r['owner'][0], 0, 2) and type(r['owner'][1]) is str
             and r['owner'][1] and _integer(r['owner'][2], 0, 255))
     before, op = r['before'], r['operation']
+    require(type(before) is dict and type(op) is dict and type(before.get('resource')) is int
+            and before['resource'] in FARES)
+    route = FARES[before['resource']]
+    # Preserve the existing 111 journal on disk. Town records also pin the
+    # exact open request and the incarnation of the speaker within that entry.
+    town = route is not TRIP
+    if town:
+        require(_integer(before.get('speaker_generation')) and type(before.get('menu_id')) is str
+                and re.fullmatch(r'[a-zA-Z0-9_-]{1,80}',before['menu_id'])
+                and strict_equal(op.get('resource'),route.resource))
     require(type(before) is dict and set(before) == {
         'epoch','entry_generation','npc_key','resource','revision','choice',
-        'gold','ring_slot','ring','price','destination','layer'}
+        'gold','ring_slot','ring','price','destination','layer'} | ({'speaker_generation','menu_id'} if town else set())
         and type(op) is dict and set(op) == {
-        'request_id','epoch','status','before_gold','after_gold','charged','landed','ring_unchanged'}
+        'request_id','epoch','status','before_gold','after_gold','charged','landed','ring_unchanged'} | ({'resource'} if town else set())
         and type(op['request_id']) is str and re.fullmatch(r'[a-zA-Z0-9_-]{1,80}', op['request_id'])
         and type(before['npc_key']) is str and re.fullmatch(r'5:(?:[0-9]|[1-5][0-9]|6[0-3])', before['npc_key'])
         and all(_integer(before[k]) for k in ('epoch','entry_generation','revision'))
-        and strict_equal([before[k] for k in ('resource','choice','price','layer')], [281,5,500,253])
+        and strict_equal([before[k] for k in ('resource','choice','price','layer')], [route.resource,5,500,route.layer])
         and _integer(op['epoch']) and _integer(op['before_gold'],500,0xffffffff)
         and (op['after_gold'] is None or _integer(op['after_gold'],0,0xffffffff)))
     require(_integer(before['ring_slot'], 0, 79) and strict_equal(before['ring'], ring(before['ring_slot']))
             and _integer(before['gold'], 500, 0xffffffff) and before['price'] == 500
-            and before['destination'] == '057' and before['layer'] == 253
+            and before['destination'] == route.destination
             and before['epoch'] == op['epoch'] and op['before_gold'] == before['gold']
             and op['status'] in ACTIVE + FROZEN + ('confirmed',)
             and all(type(op[k]) is bool for k in ('landed', 'charged', 'ring_unchanged')))
@@ -57,19 +85,19 @@ def _record(r):
     return r
 
 
-def check_page(flow, name, key):
+def check_page(flow, name, key, route):
     d = flow.dialog
-    require(d and not flow.uncertain and flow.pending is None and d['resource'] == 281
+    require(d and not flow.uncertain and flow.pending is None and d['resource'] == route.resource
             and d['revision'] == flow.revision and key == f"5:{d['npc']}"
             and d['items'][1:] == d['options'] and d['text_encoding_valid'] is True
             and d['text'] == d['items'][0]['text'] and d['text'].startswith(name+'：')
             and all(i['text_encoding_valid'] is True for i in d['items']))
     original = tuple((i['id'], i['text'][len(name)+1:] if n == 0 else i['text'])
                      for n, i in enumerate(d['items']))
-    require(hashlib.sha256(repr(original).encode()).hexdigest() == MENU)
+    require(hashlib.sha256(repr(original).encode()).hexdigest() == route.menu)
     prior = flow.requests[d['request_id']]
     require(prior['choice'] == 1 and prior['status'] == 'received'
-            and prior['resource'] == 281 and prior['npc'] == d['npc'])
+            and prior['resource'] == route.resource and prior['npc'] == d['npc'])
 
 
 class FareSession:
@@ -89,14 +117,16 @@ class FareSession:
         self.check_idle()
         identity = _character(host)
         w, flow = host.world, host.dialog_session
-        require(w['map'] == '111' and host._owner_pet_current() and 0x68 in host.seen
+        require(type(flow.dialog) is dict and type(flow.dialog.get('resource')) is int
+                and flow.dialog['resource'] in FARES and getattr(flow, 'fare_speaker', None) is not None)
+        route = FARES[flow.dialog['resource']]
+        require(w['map'] == route.source and host._owner_pet_current() and 0x68 in host.seen
                 and w['pets_snapshot_complete'] and w['skills_snapshot_complete'])
-        require(type(flow.dialog) is dict and getattr(flow, 'fare_speaker', None) is not None)
         key = f"5:{flow.dialog['npc']}"
-        check_page(flow, identity[1], key)
+        check_page(flow, identity[1], key, route)
         request, generation = flow.fare_speaker
         require(request == flow.dialog['request_id'])
-        contact = _contact(host, TRIP, key, generation)
+        contact = _contact(host, route, key, generation)
         pocket = w['inventory']['pocket']
         slots = [s for s, v in pocket.items() if v['item'] == 170]
         require(len(slots) == 1)
@@ -104,14 +134,17 @@ class FareSession:
         require(0 <= slot < 80 and strict_equal(pocket[str(slot)], ring(slot)))
         gold = w['player']['gold']
         require(_integer(gold, 500, 0xffffffff))
-        return dict(epoch=host.epoch, entry_generation=host.entry_generation, npc_key=key,
-                    resource=281, revision=flow.revision, choice=5, gold=gold, price=500,
-                    ring_slot=slot, ring=ring(slot), destination='057', layer=253), contact
+        offer = dict(epoch=host.epoch, entry_generation=host.entry_generation, npc_key=key,
+                     resource=route.resource, revision=flow.revision, choice=5, gold=gold, price=500,
+                     ring_slot=slot, ring=ring(slot), destination=route.destination, layer=route.layer)
+        if route is not TRIP:
+            offer.update(speaker_generation=generation,menu_id=request)
+        return offer, contact
 
     def view(self, host):
         candidate = operation = None
         if host.ready and host.world:
-            if (host.dialog_session.dialog or {}).get('resource') == 281:
+            if (host.dialog_session.dialog or {}).get('resource') in FARES:
                 try:
                     candidate = self.prepare(host)[0]
                 except INVALID:
@@ -159,7 +192,7 @@ class FareSession:
                     and host.world is None and host.phase == 'transitioning'
                     and host.epoch == self.record['before']['epoch'] + 1
                     and (host.transition or {}).get('previous_epoch') == host.epoch - 1
-                    and host.transition.get('from_map') == '111'):
+                    and host.transition.get('from_map') == FARES[self.record['before']['resource']].source):
                 # Crossing server boundaries adds one B1 after B0 on the old socket.
                 self.await_handoff = False
             else:
@@ -176,6 +209,7 @@ class FareSession:
         if not self.active:
             return
         b = self.record['before']
+        route = FARES[b['resource']]
         try:
             t = host.transition
             require(self.record['operation']['status'] == 'transitioning'
@@ -183,12 +217,13 @@ class FareSession:
                     and list(_character(host)) == self.record['owner']
                     and host.epoch == b['epoch'] + 1 and host.entry_generation == b['entry_generation'] + 1
                     and strict_equal(t['previous_epoch'], b['epoch']) and strict_equal(t['epoch'], host.epoch)
-                    and t['from_map'] == '111' and t['to_map'] == host.world['map'] == '057'
+                    and t['from_map'] == route.source and t['to_map'] == host.world['map'] == route.destination
                     and _cell(t['cell']) and strict_equal(t['cell'], host.world['player']['cell']))
             x, y = t['cell']
             gold = host.world['player']['gold']
             require(_integer(gold,0,0xffffffff))
-            landed = 155 <= x <= 158 and 99 <= y <= 104
+            xmin,xmax,ymin,ymax = route.bounds
+            landed = xmin <= x <= xmax and ymin <= y <= ymax
             charged = gold == b['gold'] - 500
             unchanged = strict_equal(host.world['inventory'], self.active[3])
             self.update(host, 'confirmed' if landed and charged and unchanged else 'conflict',
@@ -221,6 +256,8 @@ class FareSession:
             menu = deepcopy(flow.dialog)
             op = dict(request_id=rid, epoch=host.epoch, status='pending', before_gold=offer['gold'],
                       after_gold=None, landed=False, charged=False, ring_unchanged=False)
+            if offer['resource'] != TRIP.resource:
+                op['resource'] = offer['resource']
             record = dict(owner=owner, before=offer, operation=op)
 
             def guard():

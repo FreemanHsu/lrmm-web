@@ -22,18 +22,20 @@ const fieldReaders=new Map([
  [235,['131',99,152,'只读 · 可查看目的地。此处未开放传送。']],
  [298,['087',120,160,'只读 · 可查看下一层的通行条件。不会消耗物品或进入下一层。']]
 ]);
+const cityFares=new Map([[229,['057',162,96]],[233,['067',93,169]]]);
+const fareChoice=(d,o)=>(d.resource===281||cityFares.has(d.resource))&&o.id===5;
 const trialLocations=new Map([[290,['057',71,90]],[291,['059',126,123]],
  [292,['060',93,145]],[293,['063',66,147]],[294,['067',212,142]]]);
 function specialHint(resource){
  if(fieldReaders.has(resource))return fieldReaders.get(resource)[3];
  if(trialLocations.has(resource)&&resource!==290)return '只读 · 可查看三类体验道具。此处不提供领取，不会扣除领取次数。';
- if(resource===229)return '只读 · 可查看目的地，未开放传送或进入对战区域。';
+ if(cityFares.has(resource))return '仅可预览两城间的收费旅行，确认后才扣费。对战区域未开放。';
  if(resource===290)return '分类列表只读。仅出现单独预览时可确认领取，领取会改变背包和领取记录。';
  return '';
 }
 function specialSpeaker(world,n){
  if(!specialHint(n?.resource))return true;
- const [map,x,y]=fieldReaders.get(n.resource)??trialLocations.get(n.resource)??['057',162,96];
+ const [map,x,y]=fieldReaders.get(n.resource)??trialLocations.get(n.resource)??cityFares.get(n.resource);
  return world?.map===map&&Number.isSafeInteger(n.entry_generation)&&n.entry_generation>0&&
   n.cell?.[0]===x&&n.cell?.[1]===y;
 }
@@ -46,6 +48,8 @@ function receivedHint(world,d,capabilities){
 function specialChoice(world,d,o){
  if(!specialHint(d.resource))return true;
  const speaker=world?.entities['5:'+d.npc];
+ if(cityFares.has(d.resource))return fareChoice(d,o)&&speaker?.resource===d.resource&&
+  specialSpeaker(world,speaker)&&d.options.includes(o)&&window.fareUI?.canPreview(d);
  const inquiry=fieldReaders.get(d.resource)?.[4];
  if(inquiry)return speaker?.resource===d.resource&&specialSpeaker(world,speaker)&&
   d.speaker_generation===speaker.entry_generation&&d.text_encoding_valid===true&&
@@ -224,7 +228,7 @@ class NpcUI {
   const d=this.flow.dialog;if(!d)throw Error('对话已失效');
   if(d.resource===201&&[52,62,82].includes(option.id))throw Error('请使用单独的任务预览。');
   if(!specialChoice(this.world,d,option))throw Error('此处只能查看已核对的菜单。');
-  if(d.resource===281&&option.id===5)return window.fareUI?.preview(d);
+  if(fareChoice(d,option))return window.fareUI?.preview(d);
   if([265,269,322].includes(d.resource))return window.professionUI?.preview(d);
   if(questChoice(d,option)){this.previewQuest(d);return}
   if(guidanceChoice(d,option)){this.previewGuidance(d);return}
@@ -454,7 +458,7 @@ class NpcUI {
         this.flow.pending||this.flow.uncertain)return;
      this.paint();
      if(b.disabled||list.children[index]!==b)return;
-     if(d.resource===281&&option.id===5)return window.fareUI?.preview(d);
+     if(fareChoice(d,option))return window.fareUI?.preview(d);
      if([265,269,322].includes(d.resource))return window.professionUI?.preview(d);
      if(guidanceChoice(d,option))return this.previewGuidance(d);
      if(questChoice(d,option))return this.previewQuest(d);
@@ -466,7 +470,7 @@ class NpcUI {
    const wrongLevel=d.resource===201&&([52,62,82].includes(option.id)||option.id===72&&
      !(this.flow.kelly?.status==='confirmed'&&this.flow.kelly.choice===62))||d.resource===355&&[2,3].includes(option.id)&&
      !(Number.isInteger(level)&&level>=1+50*(option.id-2)&&level<=50*(option.id-1));
-   const allowed=dittReview(this.world,d.resource)?[12,22].includes(option.id)&&window.professionUI?.canPreview(d):!wrongLevel&&specialChoice(this.world,d,option)&&(d.resource===281&&option.id===5&&window.fareUI?.canPreview(d)||[265,269,322].includes(d.resource)&&window.professionUI?.canPreview(d)||(this.capabilities[d.resource]?.choices||[]).includes(option.id)||guidanceChoice(d,option)&&window.npc300GuidanceUI?.canPreview(d)||d.resource===383&&option.id===2&&window.starterRewardUI?.canPreview(d)||learningChoice(d,option)&&window.skillLearningUI?.canPreview(d)||questChoice(d,option)&&window.questActionUI?.canPreview(d))&&option.id>0&&d.options.filter(o=>o.id===option.id).length===1;
+   const allowed=dittReview(this.world,d.resource)?[12,22].includes(option.id)&&window.professionUI?.canPreview(d):!wrongLevel&&specialChoice(this.world,d,option)&&(fareChoice(d,option)&&window.fareUI?.canPreview(d)||[265,269,322].includes(d.resource)&&window.professionUI?.canPreview(d)||(this.capabilities[d.resource]?.choices||[]).includes(option.id)||guidanceChoice(d,option)&&window.npc300GuidanceUI?.canPreview(d)||d.resource===383&&option.id===2&&window.starterRewardUI?.canPreview(d)||learningChoice(d,option)&&window.skillLearningUI?.canPreview(d)||questChoice(d,option)&&window.questActionUI?.canPreview(d))&&option.id>0&&d.options.filter(o=>o.id===option.id).length===1;
    b.disabled=!ready||this.busy||!!pending||!!this.flow.uncertain||((window.petUI?.busy||(window.petReviveUI?.busy||window.petSynthesisUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||(window.equipmentUI?.busy||window.petEquipmentUI?.busy||window.petUnequipUI?.busy)||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||window.petHealUI?.busy||window.fireballUI?.busy||(window.monsterStunUI?.busy||window.petStatItemUI?.busy))||window.skillLearningUI?.busy||window.questActionUI?.busy))))||this.world?.skill_operation?.status==='pending')||!allowed;
    b.title=wrongLevel?'请选择当前等级对应的牧场':allowed?'':'此选项的结果尚未完成核验';
    return b;

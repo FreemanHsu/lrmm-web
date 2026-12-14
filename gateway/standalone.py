@@ -76,7 +76,7 @@ from dialogs import DialogSession
 from npc_policy import POLICY,capabilities,field_read_current,trial_page_current,TRIAL_READS
 from npc_policy import INQUIRIES, inquiry_choices, inquiry_route
 from region_travel import prepare_travel,arrival_matches
-from fare_session import FareSession
+from fare_session import FARES, FareSession
 from trial_gift import TrialGift
 from kelly_quest import KellyQuest
 from profession_live import ProfessionLive, mentor_read
@@ -1538,7 +1538,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   self.dialog=copy.deepcopy(self.dialog_session.dialog)
   self._starter_reward_publish()
   self.emit('npc_session',state=self.kelly.snapshot(self,self.trial.snapshot(self)),result=result)
-  if (self.dialog or {}).get('resource')==281:self.fare.publish(self)
+  if (self.dialog or {}).get('resource') in FARES:self.fare.publish(self)
   self.emit('dialog',dialog=copy.deepcopy(self.dialog))
  def invalidate_npc(self,key):
   self.invalidate_quest_handoff_npc(key)
@@ -1597,7 +1597,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    if travel:
     flow.travel_binding=(result['request_id'],travel.contact)
     flow.travel_observation=travel.observation
-   if entity['resource']==281:flow.fare_speaker=(result['request_id'],entity.get('entry_generation'))
+   if entity['resource'] in FARES:flow.fare_speaker=(result['request_id'],entity.get('entry_generation'))
    if entity['resource'] in INQUIRIES:flow.inquiry_speaker=(result['request_id'],entity['entry_generation'])
    if entity['resource']==201:flow.kelly_page=(result['request_id'],entity['entry_generation'])
    if entity['resource'] in TRIAL_READS and choice==1:flow.trial_speaker=(result['request_id'],entity['entry_generation'])
