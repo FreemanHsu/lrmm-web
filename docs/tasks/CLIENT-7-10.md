@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 14 日 [九 AA](../evidence/client-phase-9/stage-acceptance.md) 5e83e4a6、348b05d2。乙 050 一场追击，757 核位，764 独立重登 057（176，89），18 宠，经验 3354741，286955031 GP。复查用 `python3 -B tools/review_field_session.py`。甲至戊离线末行 1795、766、326、87、95，无新增未决，专用端口和锁均已释放。以下均为历史记录。
+
 12 月 14 日 [十 W](../evidence/client-phase-10/stage-acceptance.md) 529f07ce。五端分散重登、三次只读名单、丙两角色隔离与六角前像已核。甲至戊离线末行 1795、750、326、87、95，网关关闭、租约释放，无新增未决。复核用 `python3 -B tools/review_dispersed_sessions.py`。八 W 合成、九 V 探路均已执行，不重放。恢复按[联合复核](../evidence/client-7-10-review.md)逐项查证。以下数字为历史值。
 
 12 月 14 日 [九 Y、九 Z](../evidence/client-phase-9/sky.md) cae634b6、1ad9db81。任务页新增 14 张，缓存共 829 项。`python3 -B tools/review_sky_routes.py --check` 复核 64 对石像。两套脚本回程有差异，尚无安全实服回城证据。189–198 为材料核对，212–215 待核，均不计击杀。未新登录，未改变下方终态。
