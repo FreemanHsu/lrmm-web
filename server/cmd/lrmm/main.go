@@ -155,10 +155,10 @@ func serve(ctx context.Context, cfg config.Config, pool *pgxpool.Pool, db *store
 		if cfg.Profile != "e2e" && cfg.Profile != "candidate" {
 			return errors.New("operator interface is unavailable for this profile")
 		}
-		host := "127.0.0.1:18873"
+		host := "127.0.0.1:18973"
 		var archive admin.Archives
 		if cfg.Profile == "candidate" {
-			host = "127.0.0.1:18875"
+			host = "127.0.0.1:18975"
 			files, e := archives.New(cfg.Root, os.Getenv("LRMM_PGBIN"), cfg.Database)
 			if e != nil {
 				return e
@@ -225,7 +225,7 @@ loop:
 			break loop
 		case <-tick.C:
 			window := service.Measurements()
-			if cfg.Profile == "e2e" && (window.Online > 0 || len(window.Commits) > 0 || len(window.Checkpoints) > 0 || window.Overflow > 0) {
+			if (cfg.Profile == "e2e" || cfg.Profile == "candidate") && (window.Online > 0 || len(window.Commits) > 0 || len(window.Checkpoints) > 0 || window.Overflow > 0) {
 				payload, _ := json.Marshal(window)
 				log.Printf("lrmm_sample %s", payload)
 			}

@@ -181,9 +181,9 @@ app_running() {
     return 0
 }
 healthy() {
-    curl -q -gfsS --noproxy '*' --max-time 3 'http://[::1]:18874/healthz' |
+    curl -q -gfsS --noproxy '*' --max-time 3 'http://[::1]:18974/healthz' |
         grep -Eq '"ok":[[:space:]]*true' &&
-        curl -q -fsS --noproxy '*' --max-time 3 'http://127.0.0.1:18875/ops/' -o /dev/null
+        curl -q -fsS --noproxy '*' --max-time 3 'http://127.0.0.1:18975/ops/' -o /dev/null
 }
 rotate_file() {
     local file=$1 target
@@ -235,7 +235,7 @@ status() {
     live_database "$db" || die 'candidate database offline or unverified'
     app_running || die 'candidate application offline'
     healthy || die 'candidate health check failed'
-    echo "healthy pid=$pid game=[::1]:18874 admin=127.0.0.1:18875"
+    echo "healthy pid=$pid game=[::1]:18974 admin=127.0.0.1:18975"
     if [[ $1 == monitor ]]; then
         ps -p "$pid" -o pid,etime,%cpu,rss
         df -k "$profile"

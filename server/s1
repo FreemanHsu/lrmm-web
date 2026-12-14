@@ -15,7 +15,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 HOME = ROOT / 'var' / 's1'
 BINARY = HOME / 'lrmm'
-PORTS = {'play': 18801, 'e2e': 18872, 'test': 18803, 'v03': 18804}
+PORTS = {'play': 18901, 'e2e': 18972, 'test': 18903, 'v03': 18904}
 os.chdir(ROOT)
 os.umask(0o077)
 # Do not inherit a remote database, a service definition or proxy for localhost.

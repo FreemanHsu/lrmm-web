@@ -2,8 +2,8 @@
 (async function(){
 // Never run the gateway bootstrap or the offline simulator on the remake origin.
 const origin=window.location;
-const localRemake=origin?.hostname==='[::1]'&&['18801','18802','18804','18872','18874'].includes(origin.port);
-const privateRemake=origin?.protocol==='https:'&&origin.port==='18876'&&
+const localRemake=origin?.hostname==='[::1]'&&['18901','18902','18904','18972','18974'].includes(origin.port);
+const privateRemake=origin?.protocol==='https:'&&origin.port==='18976'&&
  /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)\d+(?:\.\d+){1,2}$/.test(origin.hostname);
 const remakeOrigin=localRemake||privateRemake;
 if(remakeOrigin||window.location?.search&&new URLSearchParams(window.location.search).get('mode')==='remake'){

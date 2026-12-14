@@ -1,4 +1,4 @@
-"""Read-only accounting for the isolated 18872 acceptance characters."""
+"""Read-only accounting for the isolated 18972 acceptance characters."""
 import json
 import os
 from pathlib import Path

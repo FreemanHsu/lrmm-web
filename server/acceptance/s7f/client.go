@@ -30,7 +30,6 @@ import (
 	"time"
 )
 
-const origin = "http://[::1]:18872"
 const spacing = 250 * time.Millisecond
 
 type credentials struct {
@@ -43,11 +42,15 @@ type options struct {
 	n, pets              int
 	duration, p95, lag   time.Duration
 	fraction             float64
+	repeat               int
 }
 
 func (o options) valid() bool {
 	if !slices.Contains([]int{10, 25, 50, 100, 150, 200, 300}, o.n) || o.file == "" || o.layout != "same" && o.layout != "spread" || o.pets != 0 && o.pets != 3 ||
 		o.duration < 5*time.Second || o.duration > 5*time.Minute || o.p95 <= 0 || o.lag <= 0 || o.fraction < 0 || o.fraction > 1 || math.IsNaN(o.fraction) {
+		return false
+	}
+	if o.repeat < 1 || o.repeat > 900 || (o.repeat > 1 && (o.n != 50 || o.pets != 3 || o.phases != "baseline,move" || o.duration != 5*time.Minute)) {
 		return false
 	}
 	seen := map[string]bool{}
@@ -807,37 +810,51 @@ func run(ctx context.Context, o options, list []credentials, rt http.RoundTrippe
 		results["stop"] = "fixture_or_login"
 		code = 2
 	} else {
-		for _, name := range strings.Split(o.phases, ",") {
-			if ctx.Err() != nil {
-				break
-			}
-			phase(ctx, name, users, o.duration)
-			s := m.rotate()
-			phases = append(phases, s.result(name, time.Now()))
-			reason := s.stop(o)
-			if reason == "" && s.counts["lost_at_probe"]+s.counts["probe_failed"] > 0 {
-				reason = "stream_or_probe"
-			}
-			if reason == "" && name == "trade" && s.counts["trades_verified"] != o.n/2 {
-				reason = "trade"
-			}
-			if reason == "" {
-				switch {
-				case name == "combat" && s.counts["attack_started"] == 0:
-					reason = "no_combat"
-				case name == "chat" && s.counts["chat_sent"] == 0:
-					reason = "no_chat"
-				case (name == "move" || name == "reconnect" || name == "slow") && (s.counts["move_accepted"] == 0 || s.normal.count == 0):
-					reason = "no_movement_stream"
-				case name == "slow" && s.slow.count == 0:
-					reason = "no_slow_frames"
-				case name == "reconnect" && s.counts["resynced"] != o.n:
-					reason = "reconnect"
+	cycles:
+		for cycle := 0; cycle < o.repeat; cycle++ {
+			for _, name := range strings.Split(o.phases, ",") {
+				if ctx.Err() != nil {
+					break
+				}
+				phase(ctx, name, users, o.duration)
+				s := m.rotate()
+				result := s.result(name, time.Now())
+				phases = append(phases, result)
+				if o.repeat > 1 {
+					if err := json.NewEncoder(os.Stderr).Encode(result); err != nil {
+						results["stop"] = "telemetry"
+						code = 3
+						break cycles
+					}
+				}
+				reason := s.stop(o)
+				if reason == "" && s.counts["lost_at_probe"]+s.counts["probe_failed"] > 0 {
+					reason = "stream_or_probe"
+				}
+				if reason == "" && name == "trade" && s.counts["trades_verified"] != o.n/2 {
+					reason = "trade"
+				}
+				if reason == "" {
+					switch {
+					case name == "combat" && s.counts["attack_started"] == 0:
+						reason = "no_combat"
+					case name == "chat" && s.counts["chat_sent"] == 0:
+						reason = "no_chat"
+					case (name == "move" || name == "reconnect" || name == "slow") && (s.counts["move_accepted"] == 0 || s.normal.count == 0):
+						reason = "no_movement_stream"
+					case name == "slow" && s.slow.count == 0:
+						reason = "no_slow_frames"
+					case name == "reconnect" && s.counts["resynced"] != o.n:
+						reason = "reconnect"
+					}
+				}
+				if reason != "" {
+					results["stop"] = reason
+					code = 3
+					break cycles
 				}
 			}
-			if reason != "" {
-				results["stop"] = reason
-				code = 3
+			if ctx.Err() != nil {
 				break
 			}
 		}
@@ -870,6 +887,7 @@ func main() {
 	flag.DurationVar(&o.p95, "max-p95", 2*time.Second, "stop after phase exceeding HTTP p95")
 	flag.DurationVar(&o.lag, "max-lag", 3*time.Second, "stop after phase exceeding normal SSE age p95")
 	flag.Float64Var(&o.fraction, "max-errors", .05, "maximum failed HTTP fraction")
+	flag.IntVar(&o.repeat, "cycles", 1, "repeat a 50-player 5m baseline and 5m movement pair without logging out")
 	flag.Parse()
 	if !o.valid() || flag.NArg() != 0 {
 		os.Stdout.WriteString("{\"exit\":2,\"stop\":\"invalid_options\"}\n")

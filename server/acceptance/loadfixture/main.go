@@ -28,14 +28,6 @@ import (
 	"lrmm/internal/store"
 )
 
-const (
-	root       = "/Users/jun/.codex/worktrees/server-s7-s8e/lrmm-web"
-	outputRoot = root + "/var/s7"
-	profile    = root + "/var/s1/e2e"
-	socket     = profile + "/socket"
-	database   = "lrmm_s1_e2e"
-)
-
 type options struct {
 	n, pets     int
 	layout, out string
@@ -89,9 +81,9 @@ func connection() (*pgxpool.Config, error) {
 	}
 	st, err := os.Lstat(socket + "/.s.PGSQL.55437")
 	if err != nil || st.Mode()&os.ModeSocket == 0 {
-		return nil, errors.New("dedicated e2e socket required")
+		return nil, errors.New("dedicated test socket required")
 	}
-	local, err := config.Local(root, "e2e")
+	local, err := config.Local(root, name)
 	if err != nil {
 		return nil, err
 	}
@@ -103,6 +95,13 @@ func connection() (*pgxpool.Config, error) {
 	if c.Host != socket || c.Database != database || c.Port != 55437 || c.User != "lrmm_s1" || len(c.Fallbacks) > 0 || c.TLSConfig != nil {
 		return nil, errors.New("unexpected database configuration")
 	}
+	if name == "candidate" {
+		for _, path := range []string{profile + "/cluster.id", root + "/var/s7/fixture.id"} {
+			if err := localPath(path); err != nil {
+				return nil, err
+			}
+		}
+	}
 	pc.MaxConns = 1
 	pc.AfterConnect = func(ctx context.Context, conn *pgx.Conn) error {
 		var ok bool
@@ -111,7 +110,19 @@ func connection() (*pgxpool.Config, error) {
             AND current_setting('unix_socket_directories')=$3 AND current_setting('listen_addresses')=''
             AND current_schema()='public'`, database, profile+"/data", socket).Scan(&ok)
 		if err != nil || !ok {
-			return errors.New("server does not own the isolated e2e profile")
+			return errors.New("server does not own the isolated test profile")
+		}
+		if name == "candidate" {
+			var system string
+			if err := conn.QueryRow(ctx, "SELECT system_identifier::text FROM pg_control_system()").Scan(&system); err != nil {
+				return err
+			}
+			for _, path := range []string{profile + "/cluster.id", root + "/var/s7/fixture.id"} {
+				content, e := os.ReadFile(path)
+				if e != nil || strings.TrimSpace(string(content)) != root+" "+system {
+					return errors.New("unclaimed test cluster")
+				}
+			}
 		}
 		err = conn.QueryRow(ctx, `SELECT EXISTS(SELECT FROM public.s1_schema WHERE environment=current_database() AND version=1)
             AND count(*)=$1::bigint-1 AND max(version)=$1::bigint FROM public.migrations`, store.Schema).Scan(&ok)
@@ -301,5 +312,5 @@ func main() {
 	if err := run(ctx, opts); err != nil {
 		log.Fatal(err)
 	}
-	fmt.Printf("created %d isolated e2e accounts (%s, %d companions)\n", opts.n, opts.layout, opts.pets)
+	fmt.Printf("created %d isolated test accounts (%s, %d companions)\n", opts.n, opts.layout, opts.pets)
 }

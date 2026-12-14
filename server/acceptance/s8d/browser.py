@@ -25,9 +25,9 @@ def checked(root):
 def main():
     root=Path(sys.argv[1])
     profile,keys=checked(root)
-    ops.ORIGIN='http://127.0.0.1:18875'
+    ops.ORIGIN='http://127.0.0.1:18975'
     ops.OPS=ops.ORIGIN+'/ops/'
-    ops.ui.BASE='http://[::1]:18874'
+    ops.ui.BASE='http://[::1]:18974'
     ops.ui.URL=ops.ui.BASE+'/?mode=remake'
     ops.ART=ops.ui.ART=root/'verification'
     ops.ART.mkdir(mode=0o700,exist_ok=False)

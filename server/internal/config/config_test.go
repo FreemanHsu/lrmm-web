@@ -8,7 +8,7 @@ import (
 
 func TestLocalProfiles(t *testing.T) {
 	root := filepath.Join(t.TempDir(), "S1 test")
-	for p, addr := range map[string]string{"play": "[::1]:18801", "e2e": "[::1]:18872", "test": "[::1]:18803", "v03": "[::1]:18804", "candidate": "[::1]:18874"} {
+	for p, addr := range map[string]string{"play": "[::1]:18901", "e2e": "[::1]:18972", "test": "[::1]:18903", "v03": "[::1]:18904", "candidate": "[::1]:18974"} {
 		c, err := Local(root, p)
 		if err != nil || c.Addr != addr {
 			t.Fatal("wrong origin", p)

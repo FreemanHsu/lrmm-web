@@ -439,7 +439,7 @@ def main(*, folder, audit, restart, extra=None, diagnose=None):
     assert socket.is_dir() and not socket.is_relative_to(root/'var/s1')
     assert not folder.is_relative_to(root/'var/s1') and not folder.is_relative_to(socket)
     assert all(callable(getattr(audit, k)) for k in ('accounts','reconcile','settlements','check'))
-    assert callable(restart) and ui.BASE == 'http://[::1]:18874'
+    assert callable(restart) and ui.BASE == 'http://[::1]:18974'
     assert ui.URL == ui.BASE+'/?mode=remake'
     routes.check()
     assert all(os.environ.get('S1_'+part+'_'+i) for part in ('USER','PASS') for i in 'ABC')
