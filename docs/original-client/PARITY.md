@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[十 A、B · 7j、7k](../evidence/client-phase-10/stage-acceptance.md) 补 F16、G02、G05、I41、I75、I78。原版帮助将公会消息限定在所属公会。1707 普通网页实测同账号会员与会外角色换角、退会后隔离、查询时状态和手动刷新后的收件。旧名单提醒为网页保护，未新增原版录像或证明原版也丢弃该条消息。
+
 [七 C · 7h](../evidence/client-phase-7/stage-acceptance.md) 补 F14、I59–67、G01–04、G06。组队四槽有[原件依据](../evidence/client-phase-7/party.md)。普通网页五端已验满队、第五人观察、退队者隔离及自动继任。人数提示和后加入重登保护是网页行为，未增加原版窗口实机录像。
 
 [八 H](../evidence/client-phase-8/stage-acceptance.md) 补充 F04、F07、F11、F13、F16。定价及寄存限制来自原件计算和原表。1 级复活扣 1 GP、出战升级及大头鹰取回有网页连接 1707 的存档对照。未增加原版窗口实机样本。

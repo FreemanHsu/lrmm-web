@@ -56,6 +56,8 @@
 
 1707 新加入已有两人或三人队伍时，初次名单可见仍可能无法发言或离队。此时使用原有 notice 提示独立重登，队伍 capabilities 全关、聊天 party_revision 为空，仍按当前名单核收件。新入图前的名单不能授权。见[三人及四人组队实测](evidence/client-phase-7/party.md)。自研 S7 将成员版本和频道权限一起提交。
 
+[7k](evidence/client-phase-10/guild-research.md) 的 guild_state 可在 guild_members 携带 refresh_needed 布尔值。仅 true 且同代、同名单、当前频道有效时提示手动刷新。没有可重放内容、身份、授权或自动查询。刷新后重新按完整名单判断。
+
 /api/guild/members 取 epoch、entry_generation、revision，另回 guild_members 与 guild_view。完整名单与当前获准的成员集合严格相等且 LRMM_GUILD_CHANNEL=1 才启用 /api/guild/chat，另传 request_id、text。LRMM_GUILD_DUTY=1 才能由会长两步调用 /api/guild/duty，另传 target、grade 和 token。示例为 East、10、null，返回一次性确认凭据，30 秒内核对同一对象。网关从完整名单取原职级、成员号。只允许 10 与 11 互换。职务账本 guild-duty-journal.json 保存全员前像，收到变更通知时撤销旧菜单，独立登录后再查全员。复验 test_guild_members、test_guild_duty 和 test_social_ui.js。S7 应提供持久请求号、授权范围与可查询结果。
 
 057 的 229 与 290 共用 NPC 打开、选页与关闭。229 不授权任何选项，290 仅在同一实例原始首页开放 2–4。12–31 会写资产和次数，不通过通用选择。关闭只影响本地显示。

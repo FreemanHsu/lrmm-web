@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 14 日 [十 A、B · 7j、7k](../evidence/client-phase-10/stage-acceptance.md) 修复 775c5be5。已实测同账号换角、旧名单提醒、中文草稿、独立刷新收新消息与三端重登。五席在 057，甲唯一会长，乙和简为会员，芬莉无会籍，丁戊已离会。最新离线末行 1773、634、286、70、77。无新增未决，未动合成资产。只读核账用 `python3 -B tools/review_guild_sessions.py`。五页同屏长帧仍在，见[实服样本](../evidence/client-phase-7/stage-acceptance.md)。原服邀请计时、独立撤回、合成实服中断和其他待验仍按[联合复核](../evidence/client-7-10-review.md)保留。
+
 12 月 14 日 [七与十 · 7i](../evidence/client-phase-10/crowd.md) 代码 31766ff6、8f61e74a、709277d5。单人 050 保持直绘，三宠切图生命和魔力已离线核对。完成地面缓存及五页同屏离线对照，保留 7h 账号末态。共享场景先保留 WorldScene.begin 再接 drawBase，在隔离副本验证了 9fdc818e 的旧接口和新接线。仍需在独占环境复测实服帧耗时。
 
 12 月 14 日 [七 C · 7h](../evidence/client-phase-7/stage-acceptance.md) 代码 b46401c5。满队和第五端隔离实测通过。队伍已解散，未变更会籍、金币和宠物。五端最新离线末行 1763、624、271、65、72。只复核留存证据用 `python3 -B tools/review_full_party.py`。五端并行时长帧明显。原服邀请时限、独立撤回和八 U 实服合成中断仍未证实。未动乙的两只核心。
