@@ -444,6 +444,15 @@
       m.owner===b.world.player?.name&&m.name===b.world.player?.guild?.name&&
       integer(m.revision,1,Number.MAX_SAFE_INTEGER)&&['unknown','available','pending','changed'].includes(m.status)){
     const previous=this.rosterScope;
+    // Grades 10 and 11 have the same leader flag. A channel update at the
+    // old revision cannot authenticate a changed grade or restore a listing.
+    if(previous&&m.revision===previous.revision&&previous.rank!==badge.rank){
+     previous.status='changed';
+     this.memberQuery=this.vaultRead=this.refreshRevision=null;
+     this.dutyDraft=this.transferDraft=this.admissionDraft=null;
+     this.guild?.apply(null);
+     return;
+    }
     if(previous&&(m.revision<previous.revision||m.revision===previous.revision&&
        previous.status!=='available'&&m.status==='available'))return;
     this.rosterScope={id:badge.id,rank:badge.rank,status:m.status,revision:m.revision};

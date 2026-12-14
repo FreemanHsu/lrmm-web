@@ -140,7 +140,7 @@ async (withAvatar=false) => {
   changeBadge(rank){w.player.guild={...w.player.guild,rank}},
   async store(status,delivery,full=false){
    if(!delivery)stock=full;
-   w.map='057';w.player.guild={id:7,name:'北风',rank:10};
+   w.map='057';if(!delivery)w.player.guild={id:7,name:'北风',rank:10};
    const base={...scope,revision:delivery?serial:++serial,name:'北风',owner:w.player.name};
    const messages=delivery==='channel'?[{sender:'East',text:'我在兵斌附近'}]:[];
    const guild_view={...base,mode:'member',channel:true,sequence:messages.length,messages,

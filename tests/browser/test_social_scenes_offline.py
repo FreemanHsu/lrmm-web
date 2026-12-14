@@ -183,6 +183,22 @@ def exercise(page, out, report, size):
     assert not guild.locator('.guild-stock :is(button,input,select,a)').count()
     visible(page,more,scroll=True)
     shot('guild-vault-full')
+    # A channel message at the previous revision arrives between a badge
+    # change and the next roster. The new grade is also a non-leader.
+    reads = page.evaluate('socialFixture.storeChecks()')
+    page.evaluate("""async()=>{
+      socialFixture.changeBadge(11);
+      await socialFixture.store('closed','channel');
+    }""")
+    assert not guild.locator('[data-vault],.guild-stock,#guild-text,[data-members]').count()
+    assert 'East' not in guild.text_content() and '占用' not in guild.text_content()
+    page.evaluate("""async()=>{
+      socialFixture.changeBadge(10);
+      await socialFixture.store('available','late');
+    }""")
+    assert not guild.locator('[data-vault],.guild-stock,#guild-text,[data-members]').count()
+    assert page.evaluate('socialFixture.storeChecks()') == reads
+    shot('guild-vault-stale-grade')
     # The badge changes before the next roster repaint, with Space still down.
     page.evaluate("socialFixture.store('available')")
     reads = page.evaluate('socialFixture.storeChecks()')

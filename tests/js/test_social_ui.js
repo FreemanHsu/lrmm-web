@@ -186,6 +186,48 @@ function grouped(){
    assert.ok(!panel.contains(control));
   }
  }
+ for(const [before,after] of [[11,10],[10,11]]){
+  for(const stage of ['available','reading','closed']){
+   const {ui,c,el,calls}=fixture(),panel=el('social-guild');
+   c.world.map='057';
+   const p=c.world.player;
+   Object.assign(p,{name:'West',guild:{id:1,name:'Pines',rank:before}});
+   ui.clear();ui.sync({...c,entry_generation:8},c.generation);ui.show('guild');
+   const image=(revision,status,sequence=0)=>{
+    const scope={epoch:3,entry_generation:8,owner:'West',name:'Pines',revision};
+    return {type:'guild_state',...scope,guild_members:{...scope,status:'available',
+     vault:status==='closed'?{status,counts:[0,1]}:{status}},
+     guild_view:{...scope,mode:'member',sequence,channel:true,
+      messages:sequence?[{sender:'East',text:'仅会员'}]:[],
+      members:[{name:'West',leader:false,online:true},{name:'East',leader:true,online:true}]}};
+   };
+   const button=()=>panel.children.find(n=>n.dataset.vault==='read');
+   const text=n=>[n.textContent,...n.children.map(text)].join('|');
+   ui.event(image(7,'available'));
+   const old=button();
+   assert(old);
+   let done;
+   const reply={...image(7,'closed'),guild_store_contents:{pets:[],items:[{slot:1,item:357,count:4}]}};
+   if(stage!=='available'){
+    done=old.onclick();
+    if(stage==='closed'){
+     calls[0].resolve(reply);await done;
+     assert.match(text(panel),/物品 357/);
+    }
+   }
+   // Both grades are non-leaders. A late same-version message cannot authenticate a new grade.
+   p.guild.rank=after;
+   ui.event(image(7,stage,1));
+   if(stage==='reading'){calls[0].resolve(reply);await done}
+   assert.doesNotMatch(text(panel),/仅会员|East|占用|物品 357|查看公会仓库/);
+   assert(!ui.vaultRead);assert(!ui.guild.view);assert(!button());
+   p.guild.rank=before;
+   ui.event(image(7,'available',1));old.onclick();
+   assert(!button());assert.equal(calls.length,stage==='available'?0:1);
+   ui.event(image(8,'available'));
+   assert(button());assert(!ui.vaultRead);
+  }
+ }
  for(const result of ['closed','busy','unknown','revoked','during','late','other','missing',
    'stock','early','drift','double','extra','malformed','revoke-stock']){
   const {ui,c,el,calls}=fixture(),panel=el('social-guild');
