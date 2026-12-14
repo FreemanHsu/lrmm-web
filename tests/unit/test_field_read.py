@@ -31,7 +31,7 @@ class FieldReads(unittest.IsolatedAsyncioTestCase):
 
     def test_initial_branches(self):
         scripts = {339:'D050.0.1', 308:'D009.0.4', 309:'D009.0.3', 310:'D009.0.2'}
-        self.assertEqual(scripts.keys(), FIELD_READS.keys())
+        self.assertEqual(set(scripts) | {1149,235,298}, set(FIELD_READS))
         for rid, script in scripts.items():
             row, = [r for r in source('npcs.tsv') if int(r['id']) == rid]
             self.assertEqual((row['functions'], int(row['header']), row['status']), (script, rid, 'verified'))
@@ -41,6 +41,45 @@ class FieldReads(unittest.IsolatedAsyncioTestCase):
                      and min(map(int, r['positions'].split(','))) < end]
             self.assertEqual(calls, ['GetItemCount']*13 + ['GetSwitchCount']*2 if rid == 339 else ['GetSwitchCount'])
             self.assertEqual(capabilities()[str(rid)], {'open':True, 'choices':[]})
+
+    async def test_trial_canyon_and_cavern_first_page_only(self):
+        # The pass helper in D006 is defined before the first menu, but only
+        # called on choices 2 and 12. The other two entries are Lua 5.1 PCs.
+        cases = {1149:('D006.1',12,['GetItemCount']),
+                 235:('D025.0.11',36,['GetHeroName']),
+                 298:('D028.0.1',30,['GetHeroLv','GetItemCount'])}
+        pins = {'D006':'666941c00336ed79be89911e73f52cc321b13a23d3f187a6fcb4a8d86a672dce',
+                'D025':'4dabc8e6db928c6918d1f1676d9fd3faeb16ef5e21f2f7d5a0d7c857e02b81ae',
+                'D028':'096fc71e2df3ff0ea9de3751f83b3a201556a8c85aba5b876ccef3a95f76cdac',
+                'D051':'3f10405fad8d8114af440e5c6447bc146e09366316980762508feefed9f9f0b3'}
+        self.assertEqual({r['id']:r['sha256'] for r in source('scripts.tsv') if r['id'] in pins},pins)
+        for sequence,(rid,(script,end,first)) in enumerate(cases.items(),1):
+            row, = [r for r in source('npcs.tsv') if int(r['id'])==rid]
+            self.assertEqual((row['functions'],int(row['header']),row['status']),(script,rid,'verified'))
+            self.assertEqual((row['zone'].zfill(3),int(row['x']),int(row['y'])),FIELD_READS[rid])
+            calls = [r for r in source('calls.tsv') if r['function']==script]
+            self.assertEqual([r['api'] for r in calls if min(map(int,r['positions'].split(',')))<=end], first)
+            self.assertEqual(capabilities()[str(rid)],dict(open=True,choices=[]))
+            self.place(rid)
+            obj = dict(self.obj,request_id='first-'+str(rid))
+            await self.b.api_post('/api/npc/open',obj)
+            menu = b'\xa7\3\0\5\0\0Menu\0'+b''.join(bytes([i,0])+b'Go\0' for i in (2,3,7,12))
+            await self.b.on_packet(menu,sequence)
+            for choice in (2,3,7,12):
+                with self.assertRaisesRegex(ValueError,'选项'):
+                    await self.b.api_post('/api/npc/select',dict(obj,choice=choice,revision=self.b.dialog['revision'],
+                                          request_id=f'blocked-{rid}-{choice}'))
+            await self.b.api_post('/api/npc/close',dict(epoch=1,request_id=obj['request_id']))
+        # The canyon's other speaker may take quest materials on first contact.
+        rows = [(r['api'],r['positions']) for r in source('calls.tsv')
+                if r['function']=='D051.0.1' and r['api'] in ('AddItemCount','EndQuest')]
+        self.assertEqual(rows,[('AddItemCount','47'),('AddItemCount','52'),('EndQuest','61')])
+        self.b.world['map']='131'
+        self.npc.update(resource=313,cell=[141,83])
+        self.b.latest[0].update(cell=[138,83],target=[138,83])
+        with self.assertRaisesRegex(ValueError,'NPC服务'):
+            await self.b.api_post('/api/npc/open',dict(self.obj,expected_resource=313))
+        self.assertEqual(self.sent,[b'\xa6\3\0\1\0']*3)
 
     async def test_no_stale_or_wrong_location(self):
         for rid in FIELD_READS | SPECIAL_READS:

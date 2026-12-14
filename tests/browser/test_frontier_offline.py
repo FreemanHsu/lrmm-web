@@ -12,6 +12,9 @@ def verify(page,out,report):
     page.set_viewport_size(dict(width=1366,height=768))
     assert page.evaluate('Object.keys(MAP_WORLDS).length===15 && mapBGMUI.packValid')
     assert page.locator('#daily-destination option').evaluate_all('a=>a.map(n=>n.value)').count('015')==1
+    stops = {'035':('trial-guard',1149,203,98,'哨兵（仅查看条件）'),
+             '131':('canyon-guide',235,99,152,'莫纳斯（仅查看目的地）'),
+             '087':('cavern-keeper',298,120,160,'卡兰斯（仅查看条件）')}
     seed=snapshot()
     seed['world']['player']['name']='静态地图核验'
     seed['world']['entities']={}
@@ -43,7 +46,18 @@ def verify(page,out,report):
         assert info['map']==key and info['ready'] and info['collision']=='active' and 1<=info['resident']<=3,info
         assert info['label']==world['label'] and info['objects']==len(world['objects'])
         page.wait_for_function("id=>document.getElementById('minimap-map-name').innerText.includes(id)",arg=key)
-        if key in ('015','060','084','161','115','183','184'):
+        if key in stops:
+            route,resource,x,y,label=stops[key]
+            options=page.locator(f'#daily-destination option[value="{route}"]')
+            assert options.count()==1 and options.text_content()==world['label']+' · '+label
+            check=page.evaluate("""([map,key,id])=>{
+              const marks=DailyRoute.markers(map).filter(m=>m.destination===key);
+              return {marks,name:NPC_ASSETS['npc:'+id]?.name,walk:DailyRoute.itinerary('057',key)};
+            }""",[key,route,resource])
+            assert check['marks']==[dict(destination=route,x=x,y=y,label=label)],check
+            assert check['name']==label.split('（')[0] and check['walk'][-1]==key,check
+            report['checks'].append(check)
+        if key in ('015','060','084','161','115','183','184',*stops):
             page.screenshot(path=out/(key+'.png'))
     report['checks'].append('25 synthetic entries with collision, map textures, minimap and music bindings')
     assert page.evaluate("""async()=>{

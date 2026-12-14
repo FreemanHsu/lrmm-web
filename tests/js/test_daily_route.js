@@ -125,6 +125,12 @@ for(const id of walkMaps){
  assert.equal(D.plan(f,other).status,'unavailable');
 }
 
+// Arrival samples near regular gates, independent of layer 254.
+const fieldStops=[
+ ['035','trial-guard',215,123,203,98,'哨兵（仅查看条件）'],
+ ['131','canyon-guide',221,231,99,152,'莫纳斯（仅查看目的地）'],
+ ['087','cavern-keeper',104,83,120,160,'卡兰斯（仅查看条件）']
+];
 // Each start is a synthetic free cell in layer 254, never a prediction of a live arrival.
 // NPC coordinates come from research/s0/d/npcs.tsv. The two ranch IDs share geometry.
 const waypoints=[
@@ -152,14 +158,20 @@ assert.deepEqual(D.itinerary('059','barret-057'),['059','017','003','057']);
  const window={FRONTIER_MAPS:globalThis.FRONTIER_MAPS};
  require('node:vm').runInNewContext(fs.readFileSync(path.join(__dirname,'../../web/frontier.js'),'utf8'),
    {document,window,Option:class{constructor(text,value){this.text=text;this.value=value}}});
- for(const [map,key,x,y,ax,ay,label] of waypoints){
+ for(const [map,key,x,y,ax,ay,label] of [...waypoints,...fieldStops]){
   const data=dataFor(map),e=D.edge(map,key),match=options.filter(o=>o.value===key);
   assert.equal(match.length,1);
   assert.equal(match[0].text,(travelMaps.includes(map)?data.label+'（'+map+'）':data.label)+' · '+label);
   assert.deepEqual(D.itinerary(map,key),[map]);assert.equal(D.landmarkLabel(map,key),label);
   assert.deepEqual(D.markers(map).filter(m=>m.destination===key),[{destination:key,x:ax,y:ay,label}]);
   assert.equal(e.kind,'supply');assert.equal(e.to,map);assert.equal(e.radius,4);
-  assert(data.region_metadata.ordered_regions.some(r=>r.label===254&&x>=r.xmin&&x<=r.xmax&&y>=r.ymin&&y<=r.ymax));
+  const origin={'035':'033','131':'033','087':'086'}[map];
+  const layer=origin?D.edge(origin,map).arrivalLayer:254;
+  assert(data.region_metadata.ordered_regions.some(r=>r.label===layer&&x>=r.xmin&&x<=r.xmax&&y>=r.ymin&&y<=r.ymax));
+  if(origin){
+   const [left,right,top,bottom]=D.edge(origin,map).arrival;
+   assert(x>=left&&x<=right&&y>=top&&y<=bottom);
+  }
   if(!travelMaps.includes(map))continue;
   assert.equal(debug.filter(o=>o.value===map).length,1);
   assert(!options.some(o=>o.value===map),'no walking menu for an NPC-only crossing');
@@ -191,6 +203,7 @@ for(const map of ['183','184']){
 // Retain an occupied NPC footprint and the previous segment's reported C.
 // Crossing a gate ends a case: no synthesized cross-map arrival or dispatch.
 const walks=[
+ ...fieldStops,
  ['031','rudis-guard',32,93,202,138,'守门者蓝焰恶魔'],
  ['035','oasis-035',215,123,167,65,'仙人掌'],
  ['036','oasis-036',119,218,130,69,'仙人掌'],
