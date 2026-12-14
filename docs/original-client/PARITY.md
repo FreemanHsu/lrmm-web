@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[九 AE](../evidence/client-phase-9/terrain.md)按 F01–03 核对劳吉塔七层通行。阻挡提示和物种基础等级为网页辅助，不代表原版出现同样文字或原服刷新。
+
 [十 Y](../evidence/client-phase-10/events.md)补 K31 摆摊道具的商店报价。未验 K37 逛摊。摆摊状态与持续时间、交易、宠物摆摊和拍卖均未据此判定。
 
 [九 AD](../evidence/client-phase-9/quest-review.md)对照 F06、F07、F09 的原任务图、16 个选项和物品表。选择系别核对持有量是网页辅助功能。未追加原版窗口实操或发奖证据。
