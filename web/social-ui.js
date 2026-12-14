@@ -17,7 +17,7 @@
   incoming:'想和你交易',requesting:'正在请求交易',outgoing:'等待对方接受',accepting:'等待开启交易',
   open:'核对报价',offering:'等待服务器同步报价',ready:'已准备，等待对方',both_ready:'双方已准备，请再次核对',
   confirming:'已提交结算，等待双方资产回执',confirmed:'已成交，个人资产核对一致',conflict:'交易状态冲突',
-  unconfirmed:'交易结果未明，禁止补发',rejected:'交易被拒绝',rejecting:'正在拒绝',reject_sent:'拒绝已发出',
+  unconfirmed:'交易结果未明，禁止补发',rejected:'交易未达成',rejecting:'正在拒绝',reject_sent:'拒绝已发出',
   cancelling:'正在取消',cancel_sent:'取消已发出',cancelled:'交易已取消'};
  const peer=({key,name,entry_generation})=>({key,name,entry_generation});
  const integer=(value,min,max)=>Number.isSafeInteger(value)&&value>=min&&value<=max;
@@ -864,7 +864,9 @@
     }
    }
    if(v.status==='open')this.add(node,'small','每方一格普通物品。金币只能增加，降低报价或替换物品请取消重开。');
-   action('ready','锁定报价');
+   const quoted=[v.mine,v.theirs].some(o=>o.gold>0||o.items.length>0);
+   if(v.status==='open'&&!quoted)this.add(node,'p','双方尚未报价，暂不能锁定。');
+   else action('ready','锁定报价');
    if(this.review===v){
     this.add(node,'p','确认后将提交以上物品与金币，请核对对方和双方报价。');
     this.button(node,'trade','commit','确认成交',()=>{

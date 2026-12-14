@@ -81,6 +81,7 @@
   new Option('马吉利塔 · 赫斯','hess-057'),
   new Option('马吉利塔 · 合成能手','ditt-057'),
   new Option('马吉利塔 · 兵斌','guild-057'),
+  new Option('马吉利塔 · 交易会合点','meet-057'),
   new Option('马吉利塔 · 凯利克','kelly-057'));
  daily.querySelector('option[value="002"]')?.after(new Option('黑尔斯波入口 · 奥丁（只询问）','odin'));
  daily.querySelector('option[value="023"]')?.after(new Option('达Q拉活动区','dracula'));

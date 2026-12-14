@@ -33,6 +33,39 @@ const actual=(f,p)=>{
   assert(m,'unrecognized NPC coordinates');
   return [m[1].padStart(3,'0'),+m[2],+m[3]];
  });
+ // Meet on one exact tile. Neither the NPC radius nor just the visible
+ // sprite reaching the marker is sufficient to report arrival.
+ const meeting=D.edge('057','meet-057');
+ assert.equal(meeting.kind,'meeting');
+ assert(!D.edge('059','meet-057'));
+ for(const [x,y] of [[155,103],[132,82],[100,106],[117,98]]){
+  const f=frame('057',{x,y}),owner=f.sim.player,m=f.live.motion.get(0);
+  m.position_valid=true;
+  for(const [z,u,v] of npcs)if(z==='057')
+   for(let i=u-1;i<=u+1;i++)for(let j=v-1;j<=v+1;j++)f.nav.flags[i*256+j]=f.collision.flags[i*256+j]=7;
+  assert(!D.arrived(f,meeting));
+  for(let n=0;;n++){
+   const p=D.plan(f,meeting);
+   if(p.status==='at-meeting'){
+    assert.deepEqual(owner.cell,{x:117,y:99});
+    assert(D.arrived(f,meeting));
+    m.target=[117,98];assert(!D.arrived(f,meeting));
+    m.target=[117,99];m.position_requires_resync=true;assert(!D.arrived(f,meeting));
+    break;
+   }
+   assert.equal(p.status,'ok',x+','+y+' '+p.reason);
+   const from={...owner.cell},a=actual(f,p);
+   assert(n<12&&D.valid(f,p,a)&&p.remaining<p.previousRemaining);
+   f.sim.plan(owner,p.goal);
+   for(let tick=0;tick<1000&&N.partyMoveProgress(a,[owner])==='moving';tick++)f.sim.move(owner);
+   assert.equal(N.partyMoveProgress(a,[owner]),'reached');
+   m.cell=[from.x,from.y];m.target=[p.goal.x,p.goal.y];owner.motionRevision=++m.motion_revision;
+  }
+ }
+ const closed=frame('057',{x:117,y:98});
+ closed.live.motion.get(0).position_valid=true;
+ closed.nav.flags[117*256+99]=closed.collision.flags[117*256+99]=7;
+ assert.equal(D.plan(closed,meeting).status,'no-route');
  let arrived=0,blocked=0,longest=0;
  for(const [town,total,overlap] of [['057',24,6],['059',36,0],['060',24,0],['063',32,1],['067',64,0]]){
   const limits=dataFor(town).region_metadata.ordered_regions.filter(r=>r.label===253);

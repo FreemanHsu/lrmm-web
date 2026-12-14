@@ -625,6 +625,40 @@ class StandalonePair(unittest.IsolatedAsyncioTestCase):
         await self.a.on_packet(notice(1, 7), 104)
         await self.b.on_packet(notice(1, 4), 104)
 
+    async def test_third_inviter_busy_without_displacing_empty_pair(self):
+        await self.open()
+        pair = (self.a, self.b)
+        before = [h.state()['player_trade'] for h in pair]
+        for h in pair:
+            self.assertNotIn('ready', h.state()['player_trade']['allowed'])
+            cmd = self.command(h, 'invite')
+            cmd['peer'] = peer_binding(h.world['entities']['3:8'])
+            with self.assertRaises(ValueError):
+                await h.api_post('/api/player-trade', cmd)
+            with self.assertRaises(ValueError):
+                await self.send(h, 'ready')
+            self.assertEqual(len(h.client.sent), 1)
+        await self.send(self.c, 'invite')
+        await self.c.on_packet(notice(5, 4), 105)
+        refused = self.c.state()['player_trade']
+        self.assertEqual(refused['status'], 'rejected')
+        self.assertEqual(refused['reason'], '对方忙或拒绝交易')
+        self.assertFalse(refused['locked'])
+        self.assertEqual(refused['allowed'], ['invite'])
+        for key in ('mine', 'theirs'):
+            self.assertEqual(refused[key], dict(gold=0, items=[]))
+        for packet in (offer(4, 4370, 1), gold(7, 9), notice(4, 7)):
+            await self.c.on_packet(packet, 106)
+        self.assertEqual(self.c.state()['player_trade'], refused)
+        self.assertEqual(len(self.c.client.sent), 1)
+        self.assertEqual([h.state()['player_trade'] for h in pair], before)
+        await self.send(self.a, 'cancel')
+        await self.b.on_packet(notice(7, 4), 107)
+        self.assertEqual([h.state()['player_trade']['status'] for h in pair],
+                         ['cancel_sent', 'cancelled'])
+        for h in (*pair, self.c):
+            self.assertIsNone(h._trade_store.value)
+
     async def quote(self, price, *, reverse=False):
         await self.open(reverse=reverse)
         await self.send(self.a, 'item', slot=21, count=1, expected_item=item(21, 4370, 11))

@@ -210,7 +210,8 @@ const landmarks=new Map([
  ['kambu-063',{map:'063',x:134,y:106,label:'坎布 探险队（只查入场券）'}],
  ['monas-059',{map:'059',x:91,y:153,label:'莫纳斯',local:true}],
  ['monas-060',{map:'060',x:75,y:74,label:'莫纳斯',local:true}],
- ['monas-063',{map:'063',x:130,y:64,label:'莫纳斯',local:true}]
+ ['monas-063',{map:'063',x:130,y:64,label:'莫纳斯',local:true}],
+ ['meet-057',{map:'057',x:117,y:99,label:'交易会合点',local:true,meeting:true}]
 ]);
 // Presentation only. An intermediate map must still describe its own exit.
 function landmarkLabel(map,destination){
@@ -236,8 +237,8 @@ function itinerary(map,destination){
 function edge(map,destination){
  const site=landmarks.get(destination);
  if(site&&site.map===map){
-  const {x,y}=site,radius=site.practice?2:4;
-  return Object.freeze({from:map,to:map,destination,kind:site.practice?'practice':'supply',
+  const {x,y}=site,radius=site.meeting?0:site.practice?2:4;
+  return Object.freeze({from:map,to:map,destination,kind:site.meeting?'meeting':site.practice?'practice':'supply',
    anchor:Object.freeze({x,y}),radius,bounds:Object.freeze([x-radius,x+radius,y-radius,y+radius])});
  }
  const to=itinerary(map,destination)[1];
@@ -257,7 +258,7 @@ function markers(map){
  return result;
 }
 const canonical=e=>e&&equal(e,edge(e.from,e.destination));
-const pointEdge=e=>e.kind==='supply'||e.kind==='practice';
+const pointEdge=e=>e.kind==='supply'||e.kind==='practice'||e.kind==='meeting';
 function read(frame,e){
  if(!canonical(e)||!frame||!N||!C)return null;
  const {live,world,data,nav,sim,collision}=frame,p=collision?.projection;
@@ -323,15 +324,15 @@ function withinNpcRange(m,a,nav,destination){
  const dx=Math.abs(c[0]-t[0]),dy=Math.abs(c[1]-t[1]);
  return Math.max(dx,dy)<=1||near(t)+Math.floor((Math.max(dx,dy)+dx+dy)/2)<=16;
 }
-function practiceEnvelope(r){
+function walkEnvelope(r){
  const m=r.members[0].motion,a=r.frame.sim.player.cell,c={x:m.cell[0],y:m.cell[1]};
  if(m.target[0]!==a.x||m.target[1]!==a.y||!r.allowed(c)||!r.frame.nav.walkable(c))return false;
- // A practice landmark has no NPC service radius. Preserve the reported
+ // A walking destination without a service has no NPC service radius. Preserve the reported
  // segment and the same native/mask budget used before dispatch instead.
  const reported=r.frame.nav.findNative(c,a,0);
  return reported.status==='ok'&&reported.path.length<=49&&reported.path.every(r.allowed);
 }
-const pointEnvelope=(r,e)=>e.kind==='practice'?practiceEnvelope(r):supplyEnvelope(r,e);
+const pointEnvelope=(r,e)=>e.kind!=='supply'?walkEnvelope(r):supplyEnvelope(r,e);
 function exitCell(r,e,p){
  return inBox(p,e.bounds)&&r.metadata.getUint16(2*(p.x*256+p.y),true)===e.attr;
 }
@@ -461,8 +462,8 @@ function plan(frame,e){
   if(!nav.walkable(from))return {status:'no-route',reason:'blocked-origin',edge:e};
   const destination=p=>pointEdge(e)?inBox(p,e.bounds)&&r.allowed(p)&&nav.walkable(p):exitCell(r,e,p);
   if(destination(from))return pointEdge(e)?(pointEnvelope(r,e)?
-   (e.kind==='practice'?{status:'at-practice',edge:e}:{status:'at-service',edge:e,requiresFreshService:true}):
-   {status:'unavailable',reason:e.kind==='practice'?'practice-motion-unconfirmed':'service-motion-unconfirmed',edge:e}):{status:'at-exit',edge:e};
+   (e.kind!=='supply'?{status:'at-'+e.kind,edge:e}:{status:'at-service',edge:e,requiresFreshService:true}):
+   {status:'unavailable',reason:e.kind!=='supply'?e.kind+'-motion-unconfirmed':'service-motion-unconfirmed',edge:e}):{status:'at-exit',edge:e};
   // 082→083: the edge cell (194,199) left the player on floor two.
   // Both verified crossings used the central marker. Keep the full exit
   // mask for the waiting check above, but never aim at an unverified edge.

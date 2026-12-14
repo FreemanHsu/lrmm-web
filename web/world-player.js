@@ -714,6 +714,11 @@ function dailyRouteText(edge){
   edge.to==='086'?'地下6层有变异肥肥，基础等级 58。请检查生命与返程补给。':
   edge.to==='087'||edge.from==='087'?'地下7层有巨灵恶魔，基础等级 65。请检查生命与返程补给。':
   edge.from==='085'||steps.includes('085')?'地下5层可能遭暗恶灵围攻。请先核对生命和补给。':'';
+ if(edge.kind==='meeting')return {
+  button:'步行到会合点',target:'交易会合点',
+  hint:'网页端约定的城内地标。双方可分别步行到此，不会自动发起交易。',
+  arrival:'已到交易会合点。双方停稳后，右键核对玩家姓名，再选择交换。'
+ };
  if(edge.kind==='supply'){
   if(label==='莫纳斯'&&edge.destination==='monas-'+edge.from){
    const target=edge.from==='111'?'马吉利塔':'其他城镇';
@@ -796,6 +801,7 @@ function dailyRouteText(edge){
  };
 }
 function dailyRouteUnavailable(destination){
+ if(destination==='meet-057')return '交易会合点在马吉利塔，请先回城。';
  if(['monas-057','monas-059','monas-060','monas-063','monas-067'].includes(destination))return '只能在指定城市内步行到这位莫纳斯。请先核对当前城市。';
  if(destination==='synthesis')return '合成师在马吉利塔，请先选择返回城镇。';
  if(destination==='supply')return '补给点在马吉利塔，请先选择返回城镇。';
@@ -947,7 +953,7 @@ function previewDailyRoute(){
  if(checked.status==='at-exit'){
   el('daily-route-status').textContent=window.DailyRoute.atExit(dailyFrame(),edge)?dailyExitPending:'出口位置尚未确认，请核对当前状态。';return
  }
- if(checked.status==='at-service'||checked.status==='at-practice'){el('daily-route-status').textContent=dailyRouteText(edge).arrival;return}
+ if(['at-service','at-practice','at-meeting'].includes(checked.status)){el('daily-route-status').textContent=dailyRouteText(edge).arrival;return}
  if(checked.status==='no-route'&&checked.reason==='blocked-origin'){el('daily-route-status').textContent=blockedWalkMessage;return}
  if(checked.status!=='ok'){el('daily-route-status').textContent='暂无安全下一段；未发送移动，可手动调整位置后重新规划。';return}
  const p=N.gridToWorld(checked.goal.x,checked.goal.y);camera={x:p.x-canvas.width/2,y:p.y-canvas.height/2};followCamera=false;marker={...checked.goal,valid:true};

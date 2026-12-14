@@ -32,12 +32,13 @@ async (withAvatar=false) => {
    capabilities:{invite:!invite,accept:invite,decline:invite,transfer:joined,leave:joined,kick:false}};
  }
  function exchange(status,amount=0){
-  const actions={idle:['invite'],incoming:['accept','reject'],open:['cancel','item','gold','ready'],
+  const actions={idle:['invite'],incoming:['accept','reject'],rejected:['invite'],
+   open:amount?['cancel','item','gold','ready']:['cancel','item','gold'],
    both_ready:['confirm','cancel'],conflict:['cancel'],cancelled:['invite']};
   if(!Object.hasOwn(actions,status))throw Error('Missing synthetic trade state');
   return {...scope,revision:++serial,status,peer:status==='idle'?null:target,
-   locked:!['idle','cancelled'].includes(status),allowed:actions[status],request_id:null,
-   reason:status==='conflict'?'准备后报价改变，请取消并重新交易':'',max_gold:1000,item_limits:{5917:1},
+   locked:!['idle','cancelled','rejected'].includes(status),allowed:actions[status],request_id:null,
+   reason:status==='rejected'?'对方忙或拒绝交易':status==='conflict'?'准备后报价改变，请取消并重新交易':'',max_gold:1000,item_limits:{5917:1},
    mine:{items:[],gold:0},theirs:{items:amount?[gear]:[],gold:amount}};
  }
  function emptyChat(){
