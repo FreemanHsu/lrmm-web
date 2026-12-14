@@ -24,6 +24,58 @@ const actual=(f,p)=>{
  a.targets=f.live.slots.map(slot=>a.actors.find(a=>a.slot===slot)?.target||[f.sim.pets.find(a=>a.serverSlot===slot).cell.x,f.sim.pets.find(a=>a.serverSlot===slot).cell.y]);
  return a;
 };
+// Simulate every 253 arrival with local NPC footprints. These masks test
+// route refusal and do not determine actual entry permissions or landings.
+{
+ const raw=fs.readFileSync(path.join(__dirname,'../../research/s0/c/npc.csv'),'utf8');
+ const npcs=raw.trim().split(/\r?\n/).slice(1).map(row=>{
+  const m=/^npc:\d+,s_npc@\d+,[^,]+,\d+,\d+,(\d+),(\d+),(\d+),/.exec(row);
+  assert(m,'unrecognized NPC coordinates');
+  return [m[1].padStart(3,'0'),+m[2],+m[3]];
+ });
+ let arrived=0,blocked=0,longest=0;
+ for(const [town,total,overlap] of [['057',24,6],['059',36,0],['060',24,0],['063',32,1],['067',64,0]]){
+  const limits=dataFor(town).region_metadata.ordered_regions.filter(r=>r.label===253);
+  assert.equal(limits.length,1);
+  const [{xmin,xmax,ymin,ymax}]=limits,e=D.edge(town,'monas-'+town);
+  assert.equal((xmax-xmin+1)*(ymax-ymin+1),total);
+  const occupied=new Set();
+  for(const [z,u,v] of npcs)if(z===town)
+   for(let x=u-1;x<=u+1;x++)for(let y=v-1;y<=v+1;y++)
+    if(x>=0&&x<256&&y>=0&&y<256)occupied.add(x*256+y);
+  const before=blocked;
+  for(let x=xmin;x<=xmax;x++)for(let y=ymin;y<=ymax;y++){
+   const f=frame(town,{x,y}),owner=f.sim.player,m=f.live.motion.get(0);
+   assert(f.nav.walkable(owner.cell));
+   m.position_valid=true;
+   for(const id of occupied)f.nav.flags[id]=f.collision.flags[id]=7;
+   if(occupied.has(x*256+y)){
+    const p=D.plan(f,e);
+    assert.equal(p.status,'no-route');assert.equal(p.reason,'blocked-origin');
+    assert(!D.arrived(f,e));blocked++;continue;
+   }
+   const metadata=new DataView(f.collision.metadata.buffer);
+   for(let n=0;;n++){
+    const p=D.plan(f,e);
+    if(p.status==='at-service'){
+     assert(D.arrived(f,e)&&p.requiresFreshService);
+     longest=Math.max(longest,n);arrived++;break;
+    }
+    assert.equal(p.status,'ok',town+' '+x+','+y+' '+p.reason);
+    const from={...owner.cell},a=actual(f,p);
+    assert(n<8&&D.valid(f,p,a)&&p.remaining<p.previousRemaining);
+    assert(a.path.every(q=>f.nav.walkable(q)&&metadata.getUint16(2*f.nav.id(q),true)<100));
+    f.sim.plan(owner,p.goal);
+    for(let tick=0;tick<1000&&N.partyMoveProgress(a,[owner])==='moving';tick++)f.sim.move(owner);
+    assert.equal(N.partyMoveProgress(a,[owner]),'reached');
+    m.cell=[from.x,from.y];m.target=[p.goal.x,p.goal.y];owner.motionRevision=++m.motion_revision;
+   }
+  }
+  assert.equal(blocked-before,overlap);
+ }
+ assert.equal(arrived,173);assert.equal(blocked,7);
+ console.log('Town layer 253', {arrived,blocked,longest});
+}
 const measured=[];
 for(const [map,destination,start,to] of [
  ['023','057',{x:214,y:120},'006'],['006','057',{x:226,y:186},'003'],
