@@ -1,6 +1,6 @@
 # 联合开发交接 · 2026-12-15
 
-先核对[八 AB](evidence/client-phase-8/skills.md) 8ab-02/A-verified 1870 与 D-saved 133，均为 057（73，78）。乙丙简仍用 8x-01 的 hold，戊沿用 7s-01/E-final 122。五端末行 1872、772、332、135、124，均离线。复核运行 `python3 -B tools/review_pet_shield_pair.py`。甲已恢复阵容，勿重发。实测前重新核对租约、存档、未决与权限。集成时保留主线场景与入口隔离，再接远端技能旁观。
+[八 AC](evidence/client-phase-8/stage-acceptance.md) 5daf43a7 只改宠技选择与快捷栏核对，不改变网关。先核对[八 AB](evidence/client-phase-8/skills.md) 8ab-02/A-verified 1870 与 D-saved 133，均为 057（73，78）。乙丙简仍用 8x-01 的 hold，戊沿用 7s-01/E-final 122。五端末行 1872、772、332、135、124，均离线。复核运行 `python3 -B tools/review_pet_shield_pair.py`。甲已恢复阵容，勿重发。实测前重新核对租约、存档、未决与权限。集成时保留主线场景与入口隔离，再接远端技能旁观。
 
 此前[九 AM](evidence/client-phase-9/travel.md) 9am-01/A-saved 1860 与[七 S](evidence/client-phase-7/party.md) 7s-01/D-final 128、E-final 122。甲已走至（155，100），用独立重登入图核位。乙丙仍用 8x-01，登录前重查实际占用、权限与未决。五端已退出，勿重发。运行 python3 -B tools/review_region_menus.py 和 python3 -B tools/review_party_window.py。
 

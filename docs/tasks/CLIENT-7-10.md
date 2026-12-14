@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 04:34 [八 AC](../evidence/client-phase-8/stage-acceptance.md) 5daf43a7，遮蔽术换宠选择与回执归属。隔离四档和全部 JS 通过，未登录。五端基线和权限沿用八 AB。
+
 12 月 15 日 04:28 [八 AB](../evidence/client-phase-8/skills.md) 6ea49aba、81bd7cb2。甲 8ab-02/A-verified 1870、丁 D-saved 133，057（73，78），仓库和阵容恢复。遮蔽术失败，未扣 MP 或观察到旁观广播，禁止重发。乙丙简仍取 8x-01 的 hold，戊取 7s-01/E-final 122。五端末行 1872、772、332、135、124，均离线，无新增未决。先查[联合复核](../evidence/client-7-10-review.md)、五端租约和实时未决。八 X、九 AI 仍待另行授权，九 V 与八 W 已使用。
 
 12 月 15 日 04:02 [七 S](../evidence/client-phase-7/party.md) e1ed6f46、b64eb1c6、1f6b6c09，[十 AC](../evidence/client-phase-10/guild-research.md) 5a5fd297、ac3e46aa，[九 AM](../evidence/client-phase-9/travel.md) d4120bf7、7384f5c1。甲 9am-01/A-saved 1860，057（155，100）。丁戊 7s-01/D-final 128、E-final 122，057（117，99）。乙与丙简用 8x-01 的 hold，006。五端关停末行 1862、772、332、130、124，均离线，端口及锁已释，未新增未决。七 S 拒绝后未成队，九 AM 一次询问，无传送。先查[联合复核](../evidence/client-7-10-review.md)再核当前占用、前像和独立存档。八 X 野外和九 AI 四城收费仍各待新授权。禁止重用九 V 问路和八 W 合成次数。
