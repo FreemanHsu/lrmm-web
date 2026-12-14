@@ -57,3 +57,32 @@ func TestBoundSubsidyPickup(t *testing.T) {
 	check(t, s.CommitGame(ctx, []Change{c}))
 	wantCode(t, s.CommitGame(ctx, []Change{c}), "REPLAY")
 }
+
+func TestConcurrentIncomeRecovery(t *testing.T) {
+	ctx := t.Context()
+	s := New(testPool(t))
+	check(t, Migrate(ctx, s.pool))
+	for _, pair := range [][2]int{{100, 70}, {81, 51}, {80, 80}, {0, 0}} {
+		c := newChange(t, s)
+		c.Hero.Gold = "100"
+		c.Assets.BoundGold = pair[0]
+		c.Reason = "combat"
+		check(t, s.CommitGame(ctx, []Change{c}))
+		c = nextChange(c)
+		c.Reason = "revival"
+		c.Hero.Gold = "80"
+		c.Hero.Experience = "2"
+		c.ReviveFee = 30
+		c.Settlements = []Settlement{{Kill: unique(), Killer: c.Hero.ID, Kind: 2, Mode: "round", Members: []string{c.Hero.ID}, BaseXP: 2, HeroXP: 2, BaseGP: 10, GP: 10}}
+		c.Assets.BoundGold = pair[1] ^ 1
+		wantCode(t, s.CommitGame(ctx, []Change{c}), "INVALID_ASSETS")
+		c.Assets.BoundGold = pair[1]
+		check(t, s.CommitGame(ctx, []Change{c}))
+		wantCode(t, s.CommitGame(ctx, []Change{c}), "REPLAY")
+		var ok bool
+		check(t, s.pool.QueryRow(ctx, `SELECT count(*)=1 AND bool_and(fee=30 AND wallet_before=110 AND wallet_after=80 AND delta=-20 AND bound_before=$2 AND bound_after=$3) FROM revival_ledger JOIN gp_ledger USING(character_id,version) WHERE character_id::text=$1`, c.Hero.ID, pair[0], pair[1]).Scan(&ok))
+		if !ok {
+			t.Fatal(pair)
+		}
+	}
+}

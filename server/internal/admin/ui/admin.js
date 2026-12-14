@@ -142,7 +142,7 @@
     places[v.place] || v.place].filter(Boolean).join(" · ") : "—";
   const balance = (a, b) => (a ?? "—") + " → " + (b ?? "—");
 
-  function character({ account, hero: h, assets: a, gp, items, pets }) {
+  function character({ account, hero: h, assets: a, gp, items, pets, revivals }) {
     const box = element("article"), info = element("dl");
     info.className = "tiles";
     tiles(info, { account, id: h.id, slot: h.slot + 1, position: h.map + " · " + h.cell.join(", "),
@@ -159,10 +159,12 @@
       details("宠物与宠装", table(["宠物", "经验", "生命", "魔法", "装备"], (a.pets || []).map(v =>
         [pet(v), v.xp, v.hp + "/" + v.max_hp, v.mp + "/" + v.max_mp, item(v.gear)]))));
     const progress = [];
-    for (const [key, title] of Object.entries({ quests: "任务", flags: "标记", skills: "技能", pity: "保底", grants: "已领取" })) {
+    for (const [key, title] of Object.entries({ quests: "任务", flags: "标记", skills: "技能", pity: "核心保底", material_miss: "材料未中", grants: "已领取" })) {
       for (const [id, value] of Object.entries(a[key] || {})) progress.push([title, id, value === true ? "是" : value]);
     }
     box.append(details("任务、技能与保底", table(["类别", "编号", "状态"], progress)),
+      details("复活费 · 最近 50 条", table(["版本", "费用", "扣费前（含击杀收入）", "扣费后"], (revivals || []).map(r =>
+        [r.version, r.fee, r.wallet_before, r.wallet_after]))),
       details("GP 流水 · 最近 50 条", table(["版本", "原因", "变化", "随身", "银行", "绑定随身", "绑定银行"], (gp || []).map(g =>
         [g.version, g.reason, g.delta, balance(g.balance_before, g.balance_after), balance(g.bank_before, g.bank_after),
           balance(g.bound_before, g.bound_after), balance(g.bound_bank_before, g.bound_bank_after)]))));

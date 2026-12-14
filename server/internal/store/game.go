@@ -178,7 +178,20 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string]Assets
 	if err != nil || (bank != priorBank && int64(bank)-int64(priorBank) != previous-int64(gold)) {
 		return rejection("INVALID_ASSETS")
 	}
-	if !validBoundChange(old, a, previous, int64(gold), int64(priorBank), int64(bank)) {
+	// Combat credits are free GP. A simultaneous revival spends against
+	// the post-award wallet, even when the net debit is smaller than the fee.
+	beforeDebit := previous
+	if c.Reason == "revival" {
+		beforeDebit = int64(gold) + int64(c.ReviveFee)
+		want := old.BoundGold
+		if want > int(gold) {
+			want -= min(want, c.ReviveFee)
+		}
+		if a.BoundGold != want || bank != priorBank || int64(old.BoundGold) > previous {
+			return rejection("INVALID_ASSETS")
+		}
+	}
+	if !validBoundChange(old, a, beforeDebit, int64(gold), int64(priorBank), int64(bank)) {
 		return rejection("INVALID_ASSETS")
 	}
 	if c.Reason == "revival" {
