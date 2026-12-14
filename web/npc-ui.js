@@ -11,7 +11,7 @@ const learningChoice=(d,o)=>(d.resource===267&&o.id===201)||(d.resource===256&&o
 // Service hints only. A missing capability says nothing about the server calendar.
 function specialHint(resource){
  if(resource===229)return '只读 · 可查看目的地，未开放传送或进入对战区域。';
- if(resource===290)return '只读 · 可查看三类体验道具。领取会改变背包和领取记录，暂不开放。';
+ if(resource===290)return '分类列表只读。仅出现单独预览时可确认领取，领取会改变背包和领取记录。';
  return '';
 }
 function specialSpeaker(world,n){
@@ -179,6 +179,37 @@ class NpcUI {
    throw error;
   }
  }
+ paintTrial(){
+  const $=this.$,box=$('npc-trial');
+  if(!box)return;
+  const v=this.flow.trial,c=v?.candidate,d=this.flow.dialog;
+  const ready=v?.status==='available'&&c?.epoch===this.v.live.epoch&&c.entry===this.v.live.entryGeneration&&
+   c.menu===d?.request_id&&c.revision===d?.revision&&d?.resource===290&&c.npc===d.npc&&
+   c.item===897&&c.count===1&&Number.isInteger(c.free)&&c.free>=1&&c.free<=80&&
+   this.world?.entities['5:'+d.npc]?.resource===290&&specialSpeaker(this.world,this.world.entities['5:'+d.npc]);
+  const preview=this.trialReview;
+  const submitted=c&&this.trialSent===c,review=ready&&!submitted&&preview?.candidate===c;
+  if(!ready)this.trialReview=null;
+  const result=(d?.resource===290||['pending','unknown'].includes(v?.status))&&({pending:'已提交，正在核对原服回复和背包。',unknown:'领取结果未核实，请保留记录，勿重发。',
+   delivered:'领取记录已确认，Q版技能术 × 1。可在背包核对。',refused:'原服未发放道具，请核对回复。'})[v?.status];
+  const message=result||(!ready?'':submitted?'已提交或结果未明，请核对，不能重发。':review?
+   '免费领取限时道具 Q版技能术 × 1，背包剩余 '+c.free+' 格。领取会消耗本角色的一次机会，无法撤销。':
+   '仅可预览 Q版技能术，其他物品暂不开放。');
+  box.hidden=!message;
+  $('npc-trial-note').textContent=message;
+  const buttons=(id,show,fn)=>{
+   const n=$('npc-trial-'+id);
+   n.hidden=!show;n.disabled=!show||this.busy||!this.v.live.ready;
+   n.onclick=()=>{if(!n.disabled&&this.flow.trial===v&&this.flow.dialog===d&&this.v.live.ready&&!this.busy)fn()};
+  };
+  buttons('preview',ready&&!submitted&&!review,()=>{this.trialReview={candidate:c};this.paint()});
+  buttons('cancel',review,()=>{this.trialReview=null;this.paint()});
+  buttons('confirm',review,()=>{
+   if(this.trialReview!==preview||this.trialSent===c||this.v.live.epoch!==c.epoch||this.v.live.entryGeneration!==c.entry)return;
+   this.trialSent=c;this.trialReview=null;
+   return this.run(()=>this.post('/api/npc/trial-gift',{request_id:crypto.randomUUID(),expected:c}));
+  });
+ }
  event(e){
   if(e.type==='phase'&&e.phase!=='online'){this.clear();return}
   if(e.type==='npc_session'){
@@ -245,6 +276,7 @@ class NpcUI {
  }
  paint(){
   const $=this.$,ready=!!this.world&&this.v.live.ready,d=this.flow.dialog,pending=this.flow.pending;
+  this.paintTrial();
   const npcs=Object.values(this.world?.entities||{}).filter(e=>e.kind===5).sort((a,b)=>a.id-b.id);
   const labels=npcs.map(n=>{
    const name=window.NPC_ASSETS?.[`npc:${n.resource}`]?.name||({281:'莫纳斯',265:'阿弗莱德',269:'合成能手',322:'赫斯'})[n.resource];
@@ -261,7 +293,8 @@ class NpcUI {
   this.paintSpeaker(d);
   const hint=$('npc-route-hint');
   if(hint){
-   const text=!ready?'':dittReview(this.world,d?.resource)?
+   const text=!ready?'':d?.resource===290&&this.flow.trial?.status==='available'?
+    '列表仅供查看。下方可单独预览领取 Q版技能术。':dittReview(this.world,d?.resource)?
     dittHint(d):[265,269,322].includes(d?.resource)?window.professionUI?.hint?.(d)||'':travelHint(this.world.map,d);
    if(hint.textContent!==text)hint.textContent=text;
    hint.hidden=!text;

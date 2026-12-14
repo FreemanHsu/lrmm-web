@@ -41,6 +41,20 @@ def verify(page,out,report):
                 assert button.evaluate('n=>n.scrollWidth<=n.clientWidth+1')
             visible(page,'#npc-close',scroll=True).hover()
             scene(page,report['scenes'],out,f'{width}x{height}-{tag}','#npc-panel')
+            if tag=='skills':
+                page.evaluate("""()=>{
+                 const live=worldPreview.live;
+                 npcUI.flow.trial={status:'available',candidate:{epoch:live.epoch,
+                  entry:live.entryGeneration,menu:'local',revision:1,npc:3,item:897,count:1,free:68}};
+                 npcUI.paint();
+                }""")
+                visible(page,'#npc-trial-preview',scroll=True).click()
+                visible(page,'#npc-trial-confirm',scroll=True).hover()
+                assert '无法撤销' in page.locator('#npc-trial-note').inner_text()
+                scene(page,report['scenes'],out,f'{width}x{height}-confirm','#npc-panel')
+                visible(page,'#npc-trial-cancel',scroll=True).click()
+                assert page.locator('#npc-trial-confirm').is_hidden()
+                assert not page.evaluate('__offlineForbidden')
             close(page,'npc-panel')
         report['checks'].append(dict(width=width,height=height,enabled_categories=3,award_or_transfer=0))
 
