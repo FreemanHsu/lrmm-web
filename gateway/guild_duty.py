@@ -37,6 +37,24 @@ def ledger(records):
     return records
 
 
+def contact(host,group,scope,target,minimum=1):
+    require(_character(host)[1]==scope[3] and host.world['map']=='057')
+    require(host.client.character['slot']==scope[2].owner[1])
+    host.check_shop_idle()
+    host.charter.check_idle()
+    require(not host.charter.store.faulted)
+    p = scope[2]
+    require(host._party_allowed(p) and not p.pending() and not p.uncertain and not p.invitation
+            and not p.members and not host.dialog_session.pending and not host.dialog_session.dialog
+            and not host.dialog_session.uncertain)
+    peers = [peer for key in p.peers if (peer:=host._party_peer(p,key)) and peer[0]['name']==target]
+    require(len(peers)==1 and peers[0][1][0]!=p.owner[0])
+    entity,identity = peers[0]
+    if minimum>1:
+        require(_integer(entity['level'],minimum,1000))
+    return scope,group.revision,group.rows,identity,entity['id'],entity['entry_generation']
+
+
 class GuildDuty:
     def __init__(self,path):
         self.store = AtomicJSONStore(path,ledger)
@@ -77,6 +95,7 @@ class GuildDuty:
 
     def options(self,group,scope):
         if (not self.enabled or self.store.faulted or self.pending or len(self.records)>=32
+                or group.transfer and (group.transfer.unresolved or group.transfer.pair and not group.transfer.record)
                 or not scope or scope[6]!=12 or not group.rows or len(group.rows)!=4
                 or {n for _,_,n,_ in group.rows}!=set(group.founders)):
             return []
@@ -86,18 +105,8 @@ class GuildDuty:
         scope = group._scope(host)
         require(group.model and scope and scope==group.context and _character(host)[1]==scope[3]
                 and host.world['map']=='057' and dict(target=target,grade=grade) in self.options(group,scope))
-        require(host.client.character['slot']==scope[2].owner[1])
-        host.check_shop_idle()
-        host.charter.check_idle()
-        require(not host.charter.store.faulted)
-        p = scope[2]
-        require(host._party_allowed(p) and not p.pending() and not p.uncertain and not p.invitation
-                and not p.members and not host.dialog_session.pending and not host.dialog_session.dialog
-                and not host.dialog_session.uncertain)
-        peers = [peer for key in p.peers if (peer:=host._party_peer(p,key)) and peer[0]['name']==target]
-        require(len(peers)==1 and peers[0][1][0]!=p.owner[0])
-        entity,identity = peers[0]
-        return scope,group.revision,group.rows,identity,entity['id'],entity['entry_generation']
+
+        return contact(host,group,scope,target)
 
     async def action(self,host,group,obj):
         async with host.request_lock:

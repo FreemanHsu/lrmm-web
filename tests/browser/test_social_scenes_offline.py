@@ -131,6 +131,16 @@ def exercise(page, out, report, size):
     assert visible(page, '#guild-send', scroll=True).is_enabled(), ('commit',field.input_value())
     shot('guild-channel')
     assert not page.locator('[data-duty]').count()
+    for action, label in [('propose','转让'),('accept','接任')]:
+        page.evaluate('socialFixture.transfer',action)
+        visible(page, '[data-transfer="核对'+label+'会长"]', scroll=True).click()
+        assert '失去管理权限' in guild.inner_text()
+        visible(page,'[data-transfer^="确认"]',scroll=True).hover()
+        shot('guild-transfer-'+action)
+        visible(page,'[data-transfer="取消"]',scroll=True).click()
+        assert not page.locator('[data-transfer^="确认"]').count()
+    page.evaluate('socialFixture.transfer','expired')
+    assert '邀请已失效' in guild.inner_text() and not page.locator('[data-transfer]').count()
     page.evaluate('socialFixture.duty(false)')
     preview = '[data-duty="核对晋升 · East"]'
     visible(page, preview, scroll=True).click()

@@ -5,6 +5,7 @@ import struct
 from chat import _outgoing_text, _parse
 from client import ProtocolError
 from guild_duty import GuildDuty
+from guild_transfer import GuildTransfer
 from guild_view import GuildView, Member, Roster, serial
 from region_travel import _character, _integer
 
@@ -63,6 +64,7 @@ def members(body, allowed, owner, current_rank):
 class GuildMembers:
     def __init__(self,path=None):
         self.duty = GuildDuty(path) if path else None
+        self.transfer = GuildTransfer(path.with_name('guild-transfer-journal.json')) if path else None
         self.changed = None
         self.revision = 0
         self.channel = False
@@ -71,6 +73,7 @@ class GuildMembers:
     def clear(self):
         if self.duty:
             self.duty.offer = None
+            self.transfer.clear()
         self.founders = ()
         self.used = set()
         self.pending = self.context = self.model = self.rows = None
@@ -114,7 +117,8 @@ class GuildMembers:
         if self.duty:
             pending = self.duty.pending
             meta['duty_pending'] = bool(pending or self.duty.store.faulted)
-            meta['duties'] = self.duty.options(self,scope)
+            meta['transfer'] = self.transfer.view(host,self,scope)
+            meta['duties'] = [] if meta['transfer'] else self.duty.options(self,scope)
         if self.rows:
             meta['officers'] = [n for _,g,n,_ in self.rows if g==11]
         return dict(guild_members=meta,guild_view=self.model.public() if self.model else None)
@@ -124,6 +128,12 @@ class GuildMembers:
             host.emit('guild_state',entry_generation=host.entry_generation,**self.view(host))
 
     def observe(self,host,body):
+        if self.transfer and body[:2] in (b'\xc8\x0f',b'\xc8\x10'):
+            try:
+                self.transfer.observe(host,self,bytes(body))
+            except (OSError,ValueError):
+                self.invalidate(host)
+            return
         if body[:2]==b'\xc8\x1b':
             try:
                 if self.duty:
@@ -153,6 +163,7 @@ class GuildMembers:
             self.founders = tuple(founders)
             if self.duty:
                 self.duty.recheck(scope,rows,self.login_epoch(host))
+                self.transfer.recheck(scope,rows,self.login_epoch(host))
             self.rows,self.model = rows,model
         except (ValueError,TypeError,KeyError,OSError):
             self.failed = True
@@ -214,6 +225,8 @@ class GuildMembers:
                 if (self._scope(host)!=scope or self.revision!=revision or self.pending
                         or self.failed or _character(host)[1]!=scope[3]):
                     return False
+                if self.transfer:
+                    self.transfer.clear()
                 self.context,self.pending = scope,ticket
                 self.rows = self.model = None
                 self.revision += 1

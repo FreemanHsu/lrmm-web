@@ -29,7 +29,7 @@
    this.show('chat');this.note('');this.paint();
   }
   show(tab){
-   this.charterDraft=this.dutyDraft=null;
+   this.charterDraft=this.dutyDraft=this.transferDraft=null;
    this.tab=tab;
    for(const button of this.tabs){
     const selected=button.dataset.socialTab===tab;
@@ -90,11 +90,11 @@
    }
    if(e.type==='guild_state'){
     if(this.current()&&this.guild&&e.entry_generation===this.binding.entry){
-     const previous=this.guild.view;
+     const previous=this.guild.view,prior=this.memberQuery;
      this.applyMembers(e);
      const next=this.guild.view,log=this.el('guild-messages');
      if(this.tab==='guild'&&previous?.channel&&next?.channel&&previous.revision===next.revision&&
-        log&&this.el('social-guild').contains(log)){
+        prior===this.memberQuery&&log&&this.el('social-guild').contains(log)){
       this.guild.paintMessages(log,this.add.bind(this));
      }else this.paintGuild();
     }
@@ -212,7 +212,7 @@
    if(this.charter!==v||this.charterFlight||!this.current()||this.tab!=='guild'||
       this.binding.world.player.gold!==v.gold)return;
    const ticket=this.charterFlight={};
-   this.charterDraft=this.dutyDraft=null;this.note('');this.paintGuild();
+   this.charterDraft=this.dutyDraft=this.transferDraft=null;this.note('');this.paintGuild();
    try{
     const result=await this.post('/api/guild/charter',{view:v,action,token});
     if(!this.current()||this.charterFlight!==ticket||this.charter!==v)return;
@@ -271,7 +271,10 @@
       integer(m.revision,1,Number.MAX_SAFE_INTEGER)&&['unknown','available','pending','changed'].includes(m.status)){
     if(m.revision<(this.memberQuery?.revision??0))return;
     if(this.memberQuery?.revision!==m.revision)this.dutyDraft=null;
-    this.memberQuery=m;
+    if(JSON.stringify(m)!==JSON.stringify(this.memberQuery)){
+     this.transferDraft=null;
+     this.memberQuery=m;
+    }
    }else this.memberQuery=null;
    this.guild?.apply(state.guild_view);
   }
@@ -340,6 +343,62 @@
     if(this.dutyFlight===ticket){this.dutyFlight=null;this.paintGuild()}
    }
   }
+  transferControls(node,q,p){
+   const t=q.transfer,v=this.guild?.view;
+   if(!t)return false;
+   if(t.status==='pending'){
+    this.add(node,'p','转让待核对，请双方退出重登并查名单，勿重发。');return false;
+   }
+   if(!v||v.mode!=='member'||v.revision!==q.revision||q.status!=='available'||
+      !v.members.some(m=>m.online&&m.leader&&m.name===t.leader)||
+      !v.members.some(m=>m.online&&!m.leader&&m.name===t.successor)||
+      t.leader===t.successor||this.binding.world.map!=='057')return false;
+   const leader=t.leader===q.owner&&p.guild.rank===12;
+   if(!leader&&(t.successor!==q.owner||p.guild.rank===12))return false;
+   if(!leader&&t.status==='waiting'){
+    this.add(node,'small','未收到本次会长转让邀请。收到后请先核对双方姓名。');return false;
+   }
+   if(!leader&&t.status==='expired'){
+    this.add(node,'p','本次邀请已失效，请双方重新登录核对。');return false;
+   }
+   if(t.status!==(leader?'propose':'accept'))return false;
+   const draft=this.transferDraft?.q===q?this.transferDraft:null;
+   const button=(text,act)=>{
+    const b=this.add(node,'button',text);b.type='button';b.dataset.transfer=text;
+    b.onclick=()=>{if(node.contains(b))return act()};
+   };
+   this.add(node,'h3',leader?'转让会长':'收到会长转让邀请');
+   this.add(node,'p',t.leader+' → '+t.successor);
+   if(!draft){
+    button(leader?'核对转让会长':'核对接任会长',()=>this.transferAction(q,null));
+    return false;
+   }
+   this.add(node,'p','「'+q.name+'」接任后原会长将成为普通会员，失去管理权限。双方需重新登录核对。');
+   button(leader?'确认发出转让邀请':'确认接任会长',()=>this.transferAction(q,draft.token));
+   button('取消',()=>{this.transferDraft=null;this.paintGuild()});
+   return true;
+  }
+  async transferAction(q,token){
+   if(!this.current()||this.tab!=='guild'||this.memberQuery!==q||this.guild?.view?.revision!==q.revision||
+      this.dutyFlight||this.guildSend||this.memberFlight)return;
+   const {epoch,entry_generation,revision,transfer}=q,ticket=this.dutyFlight={};
+   this.transferDraft=null;this.note('');this.paintGuild();
+   try{
+    const reply=await this.post('/api/guild/transfer',{epoch,entry_generation,revision,transfer,token});
+    if(this.dutyFlight!==ticket||!this.current()||this.memberQuery!==q)return;
+    if(token===null&&this.tab==='guild'&&typeof reply?.token==='string'&&/^[a-f0-9]{32}$/.test(reply.token)){
+     this.transferDraft={q,token:reply.token};
+    }else if(token!==null){
+     this.memberQuery={...q,status:'changed'};this.guild.apply(null);
+    }
+   }catch(e){
+    if(this.dutyFlight!==ticket||this.memberQuery!==q)return;
+    if(token!==null){this.memberQuery={...q,status:'changed'};this.guild.apply(null)}
+    this.note('转让未确认，请核对双方会籍与邀请状态，勿重发。');
+   }finally{
+    if(this.dutyFlight===ticket){this.dutyFlight=null;this.paintGuild()}
+   }
+  }
   dutyControls(node,q,p){
    const v=this.guild?.view;
    if(q.duty_pending)this.add(node,'p','职务变更待核，请重登再查看会员名单，勿重发。');
@@ -372,10 +431,13 @@
    const q=this.memberQuery,p=this.binding?.world.player;
    if(!q||!this.current()||q.owner!==p?.name||q.name!==p.guild?.name||
       !integer(p.guild.id,1,65535)||!integer(p.guild.rank,10,12))return;
-   if(q.status==='changed'){this.add(node,'p','会籍或职务已进入核对，请重新登录后查看会员名单，勿重发。');return}
+   if(q.status==='changed'){
+    this.add(node,'p',q.transfer?.status==='pending'?'转让待核。请等双方完成答复，再分别重新登录查看名单，勿重发。':
+     '会籍或职务已进入核对，请重新登录后查看会员名单，勿重发。');return;
+   }
    if(this.dutyFlight){this.add(node,'p','正在核对职务…');return}
    if(q.status==='unknown'){this.add(node,'p','名单未能核实，请重新登录核对。');return}
-   if(this.dutyControls(node,q,p))return;
+   if(this.transferControls(node,q,p)||this.dutyControls(node,q,p))return;
    this.guildComposer(node,q);
    const waiting=this.memberFlight||q.status==='pending';
    const n=this.add(node,'button',waiting?'正在核对名单…':this.guild?.view?'刷新会员名单':'查看会员名单');
@@ -430,7 +492,7 @@
     this.add(node,'p','职务与权限待公会名单确认。');
     this.memberButton(node);
    }else this.add(node,'p','未能确认公会身份，请重新入图核对。');
-   this.add(node,'small','当前仅供查看，尚不能办理入会、管理成员或使用公会仓库。');
+   this.add(node,'small','入会和公会仓库暂未开放。');
   }
   ownerMatches(m){
    const {world,epoch,entry}=this.binding,p=world.player;

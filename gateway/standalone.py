@@ -1586,6 +1586,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
  async def api_post(self,path,obj):
   if path=='/api/guild/charter':return await self.charter.action(self,obj)
   if path=='/api/guild/members':return await self.guild_members.query(self,obj)
+  if path=='/api/guild/transfer':return await self.guild_members.transfer.action(self,self.guild_members,obj)
   if path=='/api/guild/duty':return await self.guild_members.duty.action(self,self.guild_members,obj)
   if path=='/api/guild/chat':return await self.guild_members.send(self,obj)
   if path not in ('/api/login','/api/logout','/api/characters/select','/api/characters/cancel','/api/characters/templates'):
@@ -1819,6 +1820,11 @@ async def main(bridge_class=StandaloneBridge):
  bridge.social_allowed_names=allowed_social_names(os.environ.get('LRMM_SOCIAL_NAMES',''))
  if bridge.social_allowed_names:
   bridge.local_chat_enabled=os.environ.get('LRMM_LOCAL_CHAT')=='1'
+  if os.environ.get('LRMM_GUILD_TRANSFER'):
+   pair=tuple(os.environ['LRMM_GUILD_TRANSFER'].split(','))
+   if len(pair)!=2 or len(set(pair))!=2 or not set(pair)<=bridge.social_allowed_names:
+    raise ValueError('请核对本次授权转让双方。')
+   bridge.guild_members.transfer.pair=pair
   bridge.guild_members.duty.enabled=os.environ.get('LRMM_GUILD_DUTY')=='1'
   bridge.guild_members.channel=os.environ.get('LRMM_GUILD_CHANNEL')=='1'
   if os.environ.get('LRMM_GUILD_NAME'):
