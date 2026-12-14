@@ -126,7 +126,20 @@ class PetPositiveUI {
    const e=this.ownerEffects();if(e?.complete!==true)return '本人效果状态未知，等待完整同步。';
    if(e.effects.some(r=>r.effect===5))return '本人已有同类效果，当前暂不能施放遮蔽术。';
   }
-  const pos=this.positions(row);if(!pos||this.v.live.pending?.size)return this.targetMode==='other_pet'?'等待本人、施法宠与目标宠的权威静止位置。':'等待本人及施法宠的权威静止位置。';
+  const pos=this.positions(row);
+  if(this.v.live.pending?.size)return '请先等移动结束，再预览遮蔽术。';
+  if(!pos){
+   const actors=[[0,0,'本人'],[row.caster.slot+1,row.caster.generation,'施法宠']];
+   if(this.targetMode==='other_pet'){
+    const target=this.selectedOther();
+    actors.push([target.kind+1,target.generation,'目标宠']);
+   }
+   const missing=actors.filter(([slot,generation])=>{
+    const m=this.v.live.motion?.get(slot);
+    return m?.slot!==slot||m.generation!==generation||m.position_valid!==true||m.position_requires_resync===true;
+   }).map(([, ,label])=>label);
+   return missing.length?missing.join('、')+'的位置尚未同步。若停稳后仍无变化，请先核对未决操作，确认安全后重新登录。':'请等本人和宠物停稳后再预览遮蔽术。';
+  }
   if(this.targetMode==='owner'&&Math.max(...pos.pet.map((n,i)=>Math.abs(n-pos.owner[i])))>8)return '本人距离此宠超过 8 格，请移动后重新选择。';
   if(this.targetMode==='other_pet'&&Math.max(...pos.pet.map((n,i)=>Math.abs(n-pos.target[i])))>8)return '目标宠距离施法宠超过 8 格，请移动后重新选择。';
   if(w.combat?.target)return '请先停止普通攻击，再选择宠技。';

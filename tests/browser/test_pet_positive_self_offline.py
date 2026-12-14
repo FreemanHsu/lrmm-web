@@ -6,6 +6,7 @@ import argparse
 import gzip
 import json
 from offline_page import ROOT, run_page
+from experience_controls import SOURCE, close, front
 from test_pet_positive_offline import HISTORY, SETUP
 from test_world_shell_offline import VIEWPORTS
 
@@ -114,6 +115,28 @@ def verify_other(page, out, report):
     page.locator('#pet-positive-cancel').click()
     check('!petPositiveUI.busy && __calls.length===0', 'other target explicit cancel sends nothing')
 
+    for width,height in VIEWPORTS:
+        page.set_viewport_size(dict(width=width,height=height))
+        page.locator('#pet-positive-select').click()
+        close(page,'skills-panel')
+        check("!petPositiveUI.busy && __calls.length===0", f'{width} fold cancels preview')
+        front(page,'skills-panel')
+        for actor,label in ((1,'施法宠'),(2,'目标宠')):
+            page.evaluate("""slot=>{
+                worldPreview.live.motion.get(slot).position_valid=false;
+                petPositiveUI.paint();
+            }""",actor)
+            reason = page.locator('#pet-positive-status').inner_text()
+            assert label+'的位置尚未同步' in reason and '重新登录' in reason
+            check("document.getElementById('pet-positive-select').disabled && !petPositiveUI.busy && __calls.length===0",
+                  f'{width} unresolved position of actor {actor} blocks preview without submission')
+            page.evaluate("""slot=>{
+                worldPreview.live.motion.get(slot).position_valid=true;
+                petPositiveUI.paint();
+            }""",actor)
+        check("!document.getElementById('pet-positive-select').disabled && !petPositiveUI.hasPreview() && __calls.length===0",
+              f'{width} position recovery requires explicit new preview')
+    page.set_viewport_size(dict(width=1440,height=1100))
     for slot in (0, 1):
         page.locator('#pet-positive-select').click()
         page.evaluate("""slot=>{
@@ -229,4 +252,4 @@ if __name__ == '__main__':
     parser.add_argument('--other-pet', action='store_true', help='Run the explicit synthetic other-owned-pet UI checks')
     args = parser.parse_args()
     raise SystemExit(run_page(args.output, 't1089-other-browser-' if args.other_pet else 't1078-self-browser-',
-                             (__file__, 'tests/browser/test_pet_positive_offline.py', HISTORY), verify_other if args.other_pet else verify))
+                             (__file__, SOURCE, 'tests/browser/test_pet_positive_offline.py', HISTORY), verify_other if args.other_pet else verify))
