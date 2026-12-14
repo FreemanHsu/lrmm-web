@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[七 Q](evidence/client-phase-7/chat.md)中联系人名单版本增加不能单独确认操作。同一人的邀请或答复进入 pending 后，禁止继续申请或答复。拒绝写完仅解除本次写入占用，写入中断仍待核。其他人的上线、下线和邀请与本次结果独立。
+
 [七 P](evidence/client-phase-7/chat.md)的 contacts.known 表示已收到完整名单。无权限、等待和已知为空分开。仅在当前连接与入图内比较 contacts.revision，送出请求不证明加入好友。friends_view 是脱敏测试留档字段。S7 另核名单更新、拒绝通知和可见范围。[九 AH](evidence/client-phase-9/art.md)只读主体动作、方向和帧序，未增战斗事件。
 
 [七 O](evidence/client-phase-7/party.md)在当前入图内按 revision 比较队伍和交易状态。队友生命、位置和等级更新可沿用名单版本。它们不确认本次操作，不能解除未知结果的限制。HTTP 只合入更高版本，已有同版事件优先。成交仍需原服终态和双方对账。
