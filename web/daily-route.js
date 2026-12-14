@@ -452,6 +452,7 @@ function plan(frame,e){
  try{
   const r=read(frame,e);if(!r)return {status:'unavailable',reason:'current-frame'};
   const {nav,sim}=frame,from=sim.player.cell;
+  if(!nav.walkable(from))return {status:'no-route',reason:'blocked-origin',edge:e};
   const destination=p=>pointEdge(e)?inBox(p,e.bounds)&&r.allowed(p)&&nav.walkable(p):exitCell(r,e,p);
   if(destination(from))return pointEdge(e)?(pointEnvelope(r,e)?
    (e.kind==='practice'?{status:'at-practice',edge:e}:{status:'at-service',edge:e,requiresFreshService:true}):

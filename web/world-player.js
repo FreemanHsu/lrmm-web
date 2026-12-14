@@ -606,6 +606,7 @@ el('live-talk').onclick=()=>talkToTeleporter().catch(e=>networkStatus(e.message)
 // One bounded walker shared by the original travel buttons and daily exits.
 // This is a local observation limit, independent of HTTP/ACK and animation time.
 const WALK_FRAME_LIMIT_MS=5000;
+const blockedWalkMessage='当前格暂不可通行，本段未发送移动。请核对位置，等地图状态同步后再规划。';
 let walkFrameAt=null,walkViewRevision=0,activeWalk=null,legacyTravelId=0;
 const walkHiddenMessage='页面已隐藏，后续移动计划已取消；已发送的移动段仍由服务器完成。返回页面后请核对位置并重新规划。';
 const walkFrameMessage=gap=>`画面更新中断${Number.isFinite(gap)?`（距上次画面更新 ${Math.ceil(gap)} ms）`:''}，后续移动计划已取消；已发送的移动段仍由服务器完成。画面恢复后请核对位置并重新规划。`;
@@ -642,6 +643,7 @@ async function walkBoundedDestination({chooseNext,arrived,onStep,onCancel,maxSeg
   if(seen>=3)throw Error('路线重复经过同一位置，自动步行已停止；请重新规划或手动调整位置。');
   const next=chooseNext();
   if(next?.status==='at-exit'&&waitForExit)return await waitForExit(walk);
+  if(next?.status==='no-route'&&next.reason==='blocked-origin')throw Error(blockedWalkMessage);
   if(!next||next.status!=='ok')throw Error('暂无安全下一段；未发送移动，可重新规划或手动调整位置。');
   check();const plan=command(next.goal,next.options||{route:'native',maxSteps:8,maxNativeSteps:9},null,r=>{check();return !validatePlan||validatePlan(next,r)}),movement=activePartyMove;
   if(plan.status!=='ok')throw Error('本段路径或操作条件已变化，自动步行已停止。');
@@ -707,7 +709,11 @@ function dailyRouteText(edge){
  const risk=edge.to==='131'?'危险！峡谷入口附近有高等级怪物，可能遭到围攻。阵亡可能损失经验。':
   edge.to==='035'?'前往哨兵途中可能遇袭，请先检查生命和补给。':
   edge.from==='031'||steps.includes('031')?'危险！鲁狄斯南部可能遭到围攻，阵亡可能损失经验。请先核对生命、补给和返程。':
-  edge.from==='084'&&edge.to==='085'?'危险！地下5层落点可能立即遭暗恶灵围攻。请先核对生命和补给。':'';
+  edge.from==='086'&&edge.to==='085'?'留意地下6层的变异肥肥，返回5层还可能遇到暗恶灵。请先核对生命和补给。':
+  edge.to==='085'?'危险！地下5层落点可能立即遭暗恶灵围攻。请先核对生命和补给。':
+  edge.to==='086'?'地下6层有变异肥肥，基础等级 58。请检查生命与返程补给。':
+  edge.to==='087'||edge.from==='087'?'地下7层有巨灵恶魔，基础等级 65。请检查生命与返程补给。':
+  edge.from==='085'||steps.includes('085')?'地下5层可能遭暗恶灵围攻。请先核对生命和补给。':'';
  if(edge.kind==='supply'){
   if(label==='莫纳斯'&&edge.destination==='monas-'+edge.from){
    const town=edge.from==='057'?'鲁狄斯':'马吉利塔';
@@ -942,6 +948,7 @@ function previewDailyRoute(){
   el('daily-route-status').textContent=window.DailyRoute.atExit(dailyFrame(),edge)?dailyExitPending:'出口位置尚未确认，请核对当前状态。';return
  }
  if(checked.status==='at-service'||checked.status==='at-practice'){el('daily-route-status').textContent=dailyRouteText(edge).arrival;return}
+ if(checked.status==='no-route'&&checked.reason==='blocked-origin'){el('daily-route-status').textContent=blockedWalkMessage;return}
  if(checked.status!=='ok'){el('daily-route-status').textContent='暂无安全下一段；未发送移动，可手动调整位置后重新规划。';return}
  const p=N.gridToWorld(checked.goal.x,checked.goal.y);camera={x:p.x-canvas.width/2,y:p.y-canvas.height/2};followCamera=false;marker={...checked.goal,valid:true};
  el('daily-route-status').textContent='已标出下一段可通行路线。沿途可能遇袭，点击步行才出发。';

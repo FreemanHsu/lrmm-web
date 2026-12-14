@@ -402,6 +402,18 @@ for(const [name,mutate] of [
   assert.equal(D.plan(f,gate).status,'no-route');
  }
 }
+for(const [zone,x,y,to] of [['085',148,234,'084'],['086',205,174,'085']]){
+ const f=frame(zone,{x,y}),edge=D.edge(zone,to),idx=x*256+y;
+ const original=D.plan(f,edge),flags=f.nav.flags[idx];
+ assert.equal(original.status,'ok');
+ const move=actual(f,original);
+ f.nav.flags[idx]=f.collision.flags[idx]=flags|1;
+ const blocked=D.plan(f,edge);
+ assert.equal(blocked.status,'no-route');assert.equal(blocked.reason,'blocked-origin');
+ assert(!blocked.goal&&!D.valid(f,original,move));
+ f.nav.flags[idx]=f.collision.flags[idx]=flags;
+ assert.equal(D.plan(f,edge).status,'ok');
+}
 // A native-shortened A* candidate used to send 112,143 -> 114,139 (cost grew
 // 140.355339 -> 142.355339), then cycle 114,139 <-> 114,141. Both directions
 // require the actual target's fresh masked cost, not the requested A* prefix.
