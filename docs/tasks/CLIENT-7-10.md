@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 14 日 [八 X](../evidence/client-phase-8/stage-acceptance.md) e8fb971a、70e48106、1ffe595a、051b38be。双端实走到 006，因遇袭和掉经验风险自动审批拒绝继续步行。乙、丙简分别在（62，215）、（58，217）满血退出。末行依次 1795、772、332、87、95，五端离线，无新增未决，租约已释放。未施法。`python3 -B tools/review_pet_observers.py` 仅核本机 14 个在线检查点。重登核账、返城、实服选怪和同场双端施法特效仍缺，等待新范围答复，不能沿用八 W 或九 V。其余三阶段缺口继续保留。
+
 12 月 14 日 [九 AA](../evidence/client-phase-9/stage-acceptance.md) 5e83e4a6、348b05d2。乙 050 一场追击，757 核位，764 独立重登 057（176，89），18 宠，经验 3354741，286955031 GP。复查用 `python3 -B tools/review_field_session.py`。甲至戊离线末行 1795、766、326、87、95，无新增未决，专用端口和锁均已释放。以下均为历史记录。
 
 12 月 14 日 [十 W](../evidence/client-phase-10/stage-acceptance.md) 529f07ce。五端分散重登、三次只读名单、丙两角色隔离与六角前像已核。甲至戊离线末行 1795、750、326、87、95，网关关闭、租约释放，无新增未决。复核用 `python3 -B tools/review_dispersed_sessions.py`。八 W 合成、九 V 探路均已执行，不重放。恢复按[联合复核](../evidence/client-7-10-review.md)逐项查证。以下数字为历史值。

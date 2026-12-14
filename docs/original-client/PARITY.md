@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[八 X](../evidence/client-phase-8/skills.md)补 [F04](PLAYER-FLOWS.md) 与 [B41、B43、B60、B66](systems/actors.tsv)。按施法宠选静止怪物为网页辅助操作。原件可验证图层、动作与步长，合成广播可验证旁观绘制。尚缺同场原服两端施法与原版同期画面对照。
+
 [九 AA](../evidence/client-phase-9/stage-acceptance.md)补 050 追击与三宠跨图。逐帧对照对象是网页栏位和网页收到的快照。真实结算由独立重登验证。原版客户端同期画面仍待比对。
 
 [十 W](../evidence/client-phase-10/stage-acceptance.md)补 F03、F14、F16。原服分散站位可见人物与会籍独立核对。只读名单、换角清理及发送保护为网页实测，未据此推断原版程序的半径或控件。

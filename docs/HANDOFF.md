@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-14
 
+[八 X](evidence/client-phase-8/stage-acceptance.md)末行 1795、772、332、87、95，全部离线，未新增未决，网关和租约已释放。乙 006（62，215），丙简 006（58，217），待独立重登核对 hold。先运行 `python3 -B tools/review_pet_observers.py`，复核当前授权、租约、端口与历史记录。自动审批拒绝后续野外移动，未提交宠技。八 W、九 V 均已执行，不能重复。主目录另有 README、FEATURES 和服务端工作，后续保留主目录的相机与 HUD 改动，只接入本线的选怪回调。
+
 [九 AA](evidence/client-phase-9/stage-acceptance.md)更新乙存档和五端离线末行 1795、766、326、87、95。乙 764 已核，无新增未决，专用端口、浏览器、锁已释放。只读复核 `python3 -B tools/review_field_session.py`。帧探针只用于测试，不接玩家代码。导航窗口起步后会折叠，可用地图上的停止按钮，或展开后停。
 
 [十 W](evidence/client-phase-10/stage-acceptance.md)当时离线末行 1795、750、326、87、95。无新增未决。五端网关与租约均已释放。只读核对用 `python3 -B tools/review_dispersed_sessions.py`。名单可查不代表频道可发，后续脚本须按当前权限判断，勿以等待输入框为查询成功条件。八 W、九 V 两次限定授权均已用。以下场次记录按各自时点保留。
