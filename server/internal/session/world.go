@@ -263,8 +263,12 @@ func (s *Service) step() {
 		zones[l.actor.Map] = append(zones[l.actor.Map], i)
 	}
 	for _, l := range active {
+		group := zones[l.actor.Map]
+		if !l.dirty && l.samePeers(group, active, views) {
+			continue
+		}
 		peers := make(map[string]publicActor, len(l.peers))
-		for _, i := range zones[l.actor.Map] {
+		for _, i := range group {
 			other := active[i]
 			if l != other && sim.Visible(l.motion.Pos, other.motion.Pos) {
 				peers[other.actor.ID] = views[i].forViewer(l.motion.Pos, other)
@@ -278,15 +282,45 @@ func (s *Service) step() {
 	}
 }
 
-func (l *lease) syncPeers(peers map[string]publicActor) {
-	if l.dirty || !stdmaps.EqualFunc(l.peers, peers, sameActor) {
-		l.peers = peers
-		kind := "world"
-		if l.state.World["map"] != l.actor.Map {
-			kind = "snapshot"
+// Most idle ticks need no new peer map. Compare the observer-specific
+// roster, including pet visibility, before allocating a replacement.
+func (l *lease) samePeers(group []int, active []*lease, views []publicActor) bool {
+	count := 0
+	for _, i := range group {
+		other := active[i]
+		if l == other || !sim.Visible(l.motion.Pos, other.motion.Pos) {
+			continue
 		}
-		l.project(kind, "")
+		prior, ok := l.peers[other.actor.ID]
+		if !ok || !sameActor(prior, views[i].forViewer(l.motion.Pos, other)) {
+			return false
+		}
+		count++
 	}
+	return count == len(l.peers)
+}
+
+func (l *lease) syncPeers(peers map[string]publicActor) {
+	if !l.dirty && stdmaps.EqualFunc(l.peers, peers, sameActor) {
+		return
+	}
+	l.peers = peers
+	if l.state.World["map"] != l.actor.Map {
+		l.project("snapshot", "")
+		return
+	}
+	if l.dirty {
+		l.project("world", "")
+		return
+	}
+	// All local changes mark the lease dirty. For a peer-only event reuse
+	// this owner's immutable private snapshot. Do not renew projectedAt:
+	// observe uses that timestamp to refresh expiring shop quotes.
+	next := stdmaps.Clone(l.state.World)
+	next["entities"] = peers
+	next["clock"] = map[string]int64{"server_tick": l.service.now().UnixMilli()}
+	l.state.World = next
+	l.publish("world", "")
 }
 
 func (l *lease) advance(now time.Time) {

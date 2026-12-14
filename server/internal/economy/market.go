@@ -75,21 +75,34 @@ func Near(a *maps.Atlas, c store.Character, zone string, target maps.Cell) bool 
 		}
 	}
 	// Follow legal steps, not straight-line distance through walls.
-	queue := []maps.Cell{c.Cell}
-	seen := map[maps.Cell]bool{c.Cell: true}
-	for depth := 0; depth < 3 && !seen[target]; depth++ {
-		var next []maps.Cell
-		for _, cell := range queue {
-			for _, to := range a.Steps(c.Map, cell) {
-				if !seen[to] {
-					seen[to] = true
-					next = append(next, to)
+	// At most 49 cells are reachable in three king steps. Keep the
+	// original legal-step graph including gate and corner checks.
+	var seen [7][7]bool
+	var queue [49]maps.Cell
+	var neighbors [8]maps.Cell
+	seen[3][3] = true
+	queue[0] = c.Cell
+	start, end := 0, 1
+	if c.Cell == target {
+		return true
+	}
+	for range 3 {
+		limit := end
+		for ; start < limit; start++ {
+			for _, to := range a.AppendSteps(neighbors[:0], c.Map, queue[start]) {
+				if to == target {
+					return true
+				}
+				x, y := to[0]-c.Cell[0]+3, to[1]-c.Cell[1]+3
+				if !seen[x][y] {
+					seen[x][y] = true
+					queue[end] = to
+					end++
 				}
 			}
 		}
-		queue = next
 	}
-	return seen[target]
+	return false
 }
 
 func (n counter) quote(c store.Character, version, expires int64) string {

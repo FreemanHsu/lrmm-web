@@ -106,7 +106,7 @@ func (l *lease) observe(now int64) {
 	}
 	if l.dirty || l.skills == nil || now-l.skillTime >= 500 {
 		skills := s.arena.Skills(c, l.assets)
-		if !reflect.DeepEqual(l.skills, skills) {
+		if !l.dirty && !reflect.DeepEqual(l.skills, skills) {
 			l.dirty = true
 		}
 		l.skills = skills
@@ -124,7 +124,7 @@ func (l *lease) observe(now int64) {
 		ground = append(ground, visibleDrop{d.ID, d.Kind, d.Qty, d.Cell, d.Owner == c.ID, d.Protected, d.Expires, dropName(d.Kind), d.Owner != c.ID && d.Protected > now})
 	}
 	slices.SortFunc(ground, func(a, b visibleDrop) int { return strings.Compare(a.ID, b.ID) })
-	if !reflect.DeepEqual(l.monsters, monsters) || !reflect.DeepEqual(l.ground, ground) {
+	if l.dirty || !reflect.DeepEqual(l.monsters, monsters) || !reflect.DeepEqual(l.ground, ground) {
 		l.monsters, l.ground = monsters, ground
 		l.dirty = true
 	}

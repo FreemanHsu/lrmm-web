@@ -175,6 +175,10 @@ func TestIsolatedLoginReconnectAndLogout(t *testing.T) {
 			return reply(fields{"input_seq": b["input_seq"]})
 		case "/api/social":
 			return reply(fields{"request_id": b["request_id"]})
+		case "/api/social/view":
+			out := reply(fields{"code": "INVALID_PHASE"})
+			out.StatusCode = 409
+			return out
 		case "/api/logout":
 			return reply(fields{"revoked": true})
 		default:
@@ -190,9 +194,16 @@ func TestIsolatedLoginReconnectAndLogout(t *testing.T) {
 	if !u.reconnect(ctx) || streamCount != 2 || u.current.Load().Event != 5 {
 		t.Fatal("resubscription")
 	}
+	if !u.pollSocial(ctx, false) || streamCount != 2 {
+		t.Fatal("ordinary subscriber changed")
+	}
+	u.slow.Store(true)
+	if !u.pollSocial(ctx, true) || streamCount != 3 || !u.slow.Load() || u.current.Load().Event != 6 {
+		t.Fatal("slow resubscription")
+	}
 	u.logout(ctx)
 	s := m.rotate()
-	if s.fail != 0 || s.counts["resynced"] != 1 || s.actions["logout"] != 1 {
+	if s.fail != 2 || s.errors["social/view/INVALID_PHASE"] != 2 || s.counts["slow_detached"] != 1 || s.counts["resynced"] != 2 || s.actions["logout"] != 1 {
 		t.Fatal("unexpected failures")
 	}
 	raw, _ := json.Marshal(s.result("test", time.Now()))
@@ -235,10 +246,11 @@ func TestTradePairAndTerms(t *testing.T) {
 				phase = "open"
 				revision++
 			case "offer":
-				if b["offer"].(map[string]any)["gp"] != float64(1) {
+				amount := []int64{3, 1}[index]
+				if b["offer"].(map[string]any)["gp"] != float64(amount) {
 					t.Fatal("unexpected amount")
 				}
-				sides[index].GP = 1
+				sides[index].GP = amount
 				revision++
 			case "lock":
 				sides[index].Locked = true
@@ -259,11 +271,11 @@ func TestTradePairAndTerms(t *testing.T) {
 	if !transact(context.Background(), a, b) || commands != 8 || revision != 4 {
 		t.Fatal("failed normal trade")
 	}
-	if pair(sides, "a", "outsider", 1, 1) || pair(sides, "a", "b", 2, 1) {
+	if pair(sides, "a", "outsider", 3, 1) || pair(sides, "a", "b", 2, 1) {
 		t.Fatal("unexpected terms accepted")
 	}
 	sides[0].Items = []json.RawMessage{json.RawMessage("{}")}
-	if pair(sides, "a", "b", 1, 1) {
+	if pair(sides, "a", "b", 3, 1) {
 		t.Fatal("unexpected asset")
 	}
 }

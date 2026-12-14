@@ -105,6 +105,16 @@ def journey(browser, args, out, prior):
     assert after['role_sha256']==before['role_sha256']
     assert (after['xp'], after['gp'], after['level']) == (battle.xp(p), market.gold(p), campaign.level(p))
     ui.shot(p, 'finish')
+    if done:
+        # Force a real transport loss outside the measured interval. Recovery
+        # must use the same session and must not award any idle progress.
+        before_streams=ui.paths['/api/events']
+        before_loss=time.time()
+        recovered=world.offline(p,1800)
+        restored=read(p)
+        assert recovered['epoch']==before['epoch'] and restored==after
+        save(out/'reconnect.json',dict(start=before_loss,end=time.time(),epoch=after['epoch'],
+             version=after['version'],streams=ui.paths['/api/events']-before_streams,logins=ui.paths['/api/login']))
     ui.logout(p)
     p.context.close()
     log.close()
@@ -142,6 +152,12 @@ def main():
     base.mkdir(parents=True, exist_ok=True)
     prior = None
     meta = dict(installation=str(args.installation), origin=ui.BASE)
+    if not args.e2e:
+        from server.acceptance.v010.recovery.observe import Guard
+        catalog=json.loads((ROOT/'server/content/v010.json').read_bytes())
+        package=hashlib.sha256((args.installation/'SHA256SUMS').read_bytes()).hexdigest()
+        guard=Guard(args.installation,package,catalog)
+        meta.update(package=package,catalog=catalog['id'],binary=guard.sig['lrmm'])
     if args.resume:
         src = args.resume
         assert src.resolve() == src and src.parent == base and src.name.startswith('play-')
@@ -158,6 +174,9 @@ def main():
                                   chrome=browser.version, pid=os.getpid(), seconds=args.seconds))
         try:
             journey(browser, args, out, prior)
+            if not args.e2e:
+                guard.check()
+                save(out/'confirmed.json',meta)
         finally:
             browser.close()
 

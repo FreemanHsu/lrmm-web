@@ -14,11 +14,23 @@ SAMPLE = OBSERVER.replace('window.observeActivity', """
     sample.push(target?Number(target.dataset.hp):null);
   }
   window.observeActivity""")
-assert SAMPLE != OBSERVER
+# An offline/reconnect cycle can be shorter than the sampling period.
+# Invalidate the entire interval if the page briefly left online-ready.
+SAMPLE = SAMPLE.replace('let actions=0;', """
+ let actions=0,loss=0;
+ const main=document.querySelector('main');
+ new MutationObserver(changes=>{
+   if(main.dataset.sync!=='ready'||main.dataset.phase!=='online'||changes.some(c=>
+     c.oldValue!==(c.attributeName==='data-sync'?'ready':'online')))loss++;
+ }).observe(main,{attributeFilter:['data-phase','data-sync'],attributeOldValue:true});
+""").replace('at:performance.now(),sample','at:performance.now(),loss,sample')
+assert 'loss,sample' in SAMPLE and 'loss++' in SAMPLE and 'sample.push' in SAMPLE
 
 
 def credit(old, row):
     if not old or old['doc'] != row['doc'] or old['phase'] is None or row['phase'] is None:
+        return 0
+    if old.get('loss') != row.get('loss'):
         return 0
     a, b = old['sample'], row['sample']
     if not a or not b or a[0] != b[0]:
@@ -72,6 +84,8 @@ class Clock:
     def receive(self, data):
         if self.start is None or self.file.closed:
             return
+        if type(data.get('loss')) is not int:
+            self.bad = True
         self.phase = self.phase  # finish the partial window at the host sample boundary
         row = dict(t=self.split-self.start, wall=time.time(), phase=self.phase,
                    windows=dict(self.windows), **data)
@@ -116,6 +130,7 @@ def replay(folder):
     for row in rows(folder/'activity.jsonl'):
         assert not row['sample'] or row['sample'][0] == duration['cid']
         if prev:
+            assert row.get('loss',0) >= prev.get('loss',0)
             assert row['doc'] == prev['doc'] and row['t'] > prev['t'] and row['at'] > prev['at']
         assert 0 <= row['t'] <= duration['wall']
         assert all(v>=0 for v in row['windows'].values())

@@ -12,6 +12,10 @@ def row(t=1, *, cid='1', doc=42, phase='combat', at=None, ready=True, cell='1,1'
 
 
 class TimingTests(unittest.TestCase):
+    def test_subsecond_disconnect(self):
+        a,b=row(),row(t=2,hp=30)
+        self.assertEqual(credit(dict(a,loss=2),dict(b,loss=3)),0)
+        self.assertEqual(credit(dict(a,loss=2),dict(b,loss=2)),1)
     def test_activity(self):
         for delta in (dict(cell='2,1'),dict(click=1),dict(hp=49),dict(version=2)):
             self.assertAlmostEqual(credit(row(),row(1.9,**delta)),.9)
