@@ -112,9 +112,9 @@
 
 /api/guild/members 取 epoch、entry_generation、revision，另回 guild_members 与 guild_view。完整名单与当前获准的成员集合严格相等且 LRMM_GUILD_CHANNEL=1 才启用 /api/guild/chat，另传 request_id、text。LRMM_GUILD_DUTY=1 才能由会长两步调用 /api/guild/duty，另传 target、grade 和 token。示例为 East、10、null，返回一次性确认凭据，30 秒内核对同一对象。网关从完整名单取原职级、成员号。只允许 10 与 11 互换。职务账本 guild-duty-journal.json 保存全员前像，收到变更通知时撤销旧菜单，独立登录后再查全员。复验 test_guild_members、test_guild_duty 和 test_social_ui.js。S7 应提供持久请求号、授权范围与可查询结果。
 
-[城际旅行](evidence/client-phase-9/travel.md)沿用 `/api/npc/fare`。229 从 057 到 067，233 从 067 到 057，均为 253 层的原件分支。expected 在旧字段之外须含 speaker_generation 和 menu_id，分别对应当前实体代次与未关闭的对话请求。回执增加出发人物 resource。旧 281 报价与回执不变。示例为余额 1500 → 1000 GP、槽 8 戒指原样保留。未确认落地前关闭窗口不解除冻结。
+[城际旅行](evidence/client-phase-9/travel.md)沿用 `/api/npc/fare`。229–233 对应五城，原件目的层为 253。expected 在旧字段之外须含 speaker_generation 和 menu_id，分别对应当前实体代次与未关闭的对话请求。fare_candidate 保留选项 5，fare_alternatives 逐个提供选项 2–4。城际回执含出发人物 resource，选项 2–4 的回执同时带 choice，缺省沿用选项 5。不能用同一人物的另一方向回执解除待核。旧 281 报价与回执不变。示例为余额 1500 → 1000 GP、槽 8 戒指原样保留。未确认落地前关闭窗口不解除冻结。
 
-057 的 229 和 067 的 233 禁用通用选择，仅专用收费预览可用选项 5。体验道具 290–294 仅在同一实例原始首页开放 2–4。12–31 会写资产和次数，不通过通用选择。关闭只影响本地显示。
+五城 229–233 禁用通用选择。专用收费预览只接受本次完整报价中的城镇选项 2–5。6 和 7 分别为对战和野外，均不开放。体验道具 290–294 仅在同一实例原始首页开放 2–4。12–31 会写资产和次数，不通过通用选择。关闭只影响本地显示。
 
 原服专用 /api/npc/trial-gift 只接受 epoch、request_id、expected。后者必须原样匹配 npc_session.trial.candidate 的 epoch、entry、revision、menu、npc、item、count、free。仅当 LRMM_TRIAL_GIFT 指定当前角色且该角色已在 LRMM_SOCIAL_NAMES 范围内才可能提供预览。角色以服务端选角核对，浏览器不能指定受领人。仅当未有保留记录、背包有空位且没有 897，才在第一分类开放单独确认。状态 available、pending、delivered、refused、unknown。每份运行记录最多一次，未知时仅保留登录、选角和退出等恢复入口，不重发。S8 应由服务端给出资格、截止、唯一领取号和结算状态，待联调。
 
