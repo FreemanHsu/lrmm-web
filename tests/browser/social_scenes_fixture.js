@@ -26,7 +26,7 @@ async (withAvatar=false) => {
   const notice=invite?'收到组队邀请。本地答复时限 30 秒，到期不会自动答复。':
    mode==='expired'?'本地组队邀请已过期，未自动答复。原服截止时间未知。':null;
   return {...scope,revision:++serial,active:true,notice,operation:null,capacity:4,
-   invitation:invite?{id:serial,name:peer.name,entity_id:id}:null,
+   invitation:invite?{id:serial,name:peer.name,entity_id:id,local_answer_until_ms:Math.floor(l.bridgeNow()+30000)}:null,
    members:joined?[member(w.player.name,w.player.entity_id,true,cell),member(peer.name,id,false,peer.cell)]:[],
    leader:joined?w.player.name:null,
    capabilities:{invite:!invite,accept:invite,decline:invite,transfer:joined,leave:joined,kick:false}};
@@ -230,6 +230,10 @@ async (withAvatar=false) => {
   },
   nextLeave(mode){leaveReply=mode},
   async party(mode){
+   if(mode==='nearExpiry'){
+    party.invitation.local_answer_until_ms=Math.floor(l.bridgeNow()+1200);
+    await emit('party_state',{party:structuredClone(party)});return;
+   }
    party=roster(mode);
    if(mode==='full'){
     party.members.push(member('North',35,false,cell),member('South',36,false,cell));

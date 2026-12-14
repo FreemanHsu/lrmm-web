@@ -298,11 +298,18 @@ class PartySession(unittest.IsolatedAsyncioTestCase):
         b.observe_party(INVITE)
         p = b.party_context
         old, timer = p.invitation, p.answer_timer
+        answer_until = int(old['deadline'] * 1000)
         self.assertNotIn('deadline', b.party_snapshot()['invitation'])
+        self.assertEqual(b.party_snapshot()['invitation']['local_answer_until_ms'], answer_until)
+        with patch('social_party_session.monotonic', return_value=old['deadline'] - 1):
+            self.assertEqual(b.party_snapshot()['invitation']['local_answer_until_ms'], answer_until)
+            self.assertTrue(b.party_snapshot()['capabilities']['decline'])
         self.assertIn('本地答复时限', b.party_snapshot()['notice'])
         self.assertFalse(b.observe_party(INVITE))
         self.assertIs(timer, p.answer_timer)
         with patch('social_party_session.monotonic', return_value=old['deadline']):
+            self.assertFalse(b.party_snapshot()['capabilities']['accept'])
+            self.assertFalse(b.party_snapshot()['capabilities']['decline'])
             for action in ('accept', 'decline'):
                 with self.assertRaises(ValueError):
                     await b.party_action(b.intent(action, invitation_id=old['id']))

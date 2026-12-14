@@ -27,7 +27,7 @@ function fixture(){
  ui.sync({...c,...base,party,player_trade:trade},c.generation);
  const event=(revision,patch={})=>ui.event({type:'player_trade',epoch:3,player_trade:{...trade,peer:target,locked:true,status:'both_ready',allowed:['confirm','cancel'],revision,...patch}});
  const find=action=>el('social-trade').find(action);
- return {ui,c,el,target,calls,event,find,party,chatUI:window.chatUI};
+ return {ui,c,el,target,calls,event,find,party,chatUI:window.chatUI,window};
 }
 function grouped(){
  const f=fixture(),{ui,c,party,el}=f;
@@ -46,6 +46,37 @@ function grouped(){
  return {...f,player,mine,peer,roster,initial,panel,text,delta};
 }
 (async()=>{
+ {
+  const {ui,el,party,calls,window}=fixture(),panel=el('social-party');
+  const text=()=>panel.children.map(n=>n.textContent).join('');
+  const timers=new Map();
+  let next=0,now=1000,offset=500;
+  window.setTimeout=(cb,ms)=>{assert(ms>=1&&ms<=1000);timers.set(++next,cb);return next};
+  window.clearTimeout=id=>timers.delete(id);
+  window.performance={now:()=>now};ui.bridgeNow=()=>now+offset;
+  const publish=(id,until,revision=id)=>ui.event({type:'party_state',epoch:3,party:{...party,revision,
+   invitation:{id,name:'Other',local_answer_until_ms:until},capabilities:{accept:true,decline:true}}});
+  const tick=()=>{const cb=timers.get(next);timers.delete(next);cb()};
+  publish(2,31500);assert.match(text(),/本地答复还剩 30 秒/);
+  const original=panel.find('accept');
+  now+=12340;tick();assert.match(text(),/还剩 18 秒/);
+  assert.equal(panel.find('accept'),original);
+  const old=timers.get(next);
+  offset-=1000;publish(2,65500);assert.match(text(),/还剩 18 秒/);
+  old();assert.equal(timers.size,1);
+  const decline=panel.find('decline');
+  now=31000;decline.onclick();assert.equal(calls.length,0);
+  tick();assert.match(text(),/答复窗口已关闭/);assert(!panel.find('decline'));
+  assert(el('social-notice').hidden);assert.equal(timers.size,0);
+  publish(2,90000);assert(!panel.find('accept'));
+  publish(3,32000);assert.match(text(),/还剩 2 秒/);
+  const other=timers.get(next);
+  publish(4,null);assert(!panel.find('accept'));assert.equal(timers.size,0);
+  publish(5,34000);assert.equal(timers.size,1);
+  other();assert.equal(timers.size,1);
+  ui.clear();assert.equal(timers.size,0);
+  original.onclick();assert.equal(calls.length,0);
+ }
  {
   const {ui,el,event,chatUI,calls}=fixture();
   const node=el('social-notice');

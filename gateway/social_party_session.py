@@ -207,6 +207,9 @@ class SocialPartySession:
                     members[-1]['hp_pending'] = True
             if p.invitation and p.invitation['name'] in self.social_allowed_names:
                 invitation = {k: p.invitation[k] for k in ('id', 'name', 'entity_id')}
+                # Same monotonic domain as bridge_ms. Repeated snapshots never
+                # grant a new window. The actual deadline stays in the writer.
+                invitation['local_answer_until_ms'] = int(p.invitation['deadline'] * 1000)
         notice = p.notice if active else None
         if members and p.late_join:
             notice = '已加入现有队伍，暂时只能收取队聊和查看名单。请正常退出并重新登录，核对名单后再操作。'
