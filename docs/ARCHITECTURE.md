@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[七 C](evidence/client-phase-7/party.md) 的原服组队上限在 gateway/social_party.py，与解析、转让目标下标和邀请权限共用。web/social-ui.js 按当前连接的 capacity 显示人数。web/remote-presence.js 将名单版本绑定到远端角色右键目标，成员变化后按下时的选择不能沿用。队聊成员判断由网关执行。
+
 [八 H](evidence/client-phase-8/stage-acceptance.md) 由网关的 pet_revive_price 约束等级和税率，standalone 提供仓库存取名单并在写入前再核。页面只读本次能力和报价，原服与自研服继续共用宠物栏。离线浏览器样本与实服观察工具分别保留。
 
 ## 普通合成的中断恢复

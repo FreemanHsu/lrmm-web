@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[七 C · 7h](../evidence/client-phase-7/stage-acceptance.md) 补 F14、I59–67、G01–04、G06。组队四槽有[原件依据](../evidence/client-phase-7/party.md)。普通网页五端已验满队、第五人观察、退队者隔离及自动继任。人数提示和后加入重登保护是网页行为，未增加原版窗口实机录像。
+
 [八 H](../evidence/client-phase-8/stage-acceptance.md) 补充 F04、F07、F11、F13、F16。定价及寄存限制来自原件计算和原表。1 级复活扣 1 GP、出战升级及大头鹰取回有网页连接 1707 的存档对照。未增加原版窗口实机样本。
 
 [八 U](../evidence/client-phase-8/stage-acceptance.md) F10–11 补普通合成中断恢复。原服来源仍是 44、A3、余额和逐只宠物更新。网页另有进程重启后的暂停提示。独立回放不算新增原版实机或实服随机结果。

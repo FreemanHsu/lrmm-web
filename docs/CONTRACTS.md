@@ -50,9 +50,11 @@
 
 共同校验 epoch、entry_generation、request_id，结构变更用 revision，队聊使用 party_revision。示例目标 `{"key":"3:25","name":"East","entry_generation":4}` 仅在当前视野内有效。leader、members 和 capabilities 都来自当前快照。trade 的 ready、confirm 还要逐字段核对 expected.mine 和 expected.theirs，改价后废弃旧确认。HTTP 成功只证明网关处理过请求。原服缺全局交易号和逐条送达确认，自研 S7 需单独约定持久交易号、幂等查询与受众，不照搬原服通知缺口。
 
+`party.capacity` 是可选人数上限。1707 由四个有效位置确定为 4，快照和 `party_state` 一致。例如 `{"capacity":4,"capabilities":{"invite":false,"leave":true}}` 为满队时的字段节选。个人权限取决于本次名单和 `capabilities`，余位本身不能授予邀请权。缺省时页面不猜上限。名单结构版本变化使右键角色菜单失效，普通生命值更新不改变该版本。S7 可以提供自己的上限。
+
 1707 组队邀请没有可核实的截止字段或独立撤回指令。本地 30 秒仅约束收件端，按当前邀请、入场、写入前单调时间复核。已发送的答复等待原服结果。过期不写网络、不推断对方收到撤回、不开放发起端重试。
 
-1707 新加入已有两人或三人队伍时，初次名单可见仍可能无法发言或离队。此时使用原有 notice 提示独立重登，队伍 capabilities 全关、聊天 party_revision 为空，仍按当前名单核收件。新入图前的名单不能授权。见[三人组队实测](evidence/client-phase-7/party.md)。自研 S7 将成员版本和频道权限一起提交。
+1707 新加入已有两人或三人队伍时，初次名单可见仍可能无法发言或离队。此时使用原有 notice 提示独立重登，队伍 capabilities 全关、聊天 party_revision 为空，仍按当前名单核收件。新入图前的名单不能授权。见[三人及四人组队实测](evidence/client-phase-7/party.md)。自研 S7 将成员版本和频道权限一起提交。
 
 /api/guild/members 取 epoch、entry_generation、revision，另回 guild_members 与 guild_view。完整名单与当前获准的成员集合严格相等且 LRMM_GUILD_CHANNEL=1 才启用 /api/guild/chat，另传 request_id、text。LRMM_GUILD_DUTY=1 才能由会长两步调用 /api/guild/duty，另传 target、grade 和 token。示例为 East、10、null，返回一次性确认凭据，30 秒内核对同一对象。网关从完整名单取原职级、成员号。只允许 10 与 11 互换。职务账本 guild-duty-journal.json 保存全员前像，收到变更通知时撤销旧菜单，独立登录后再查全员。复验 test_guild_members、test_guild_duty 和 test_social_ui.js。S7 应提供持久请求号、授权范围与可查询结果。
 
