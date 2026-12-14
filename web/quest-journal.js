@@ -240,7 +240,7 @@
   const goddess=['104','105','106'].includes(id);
   const boi=id==='132'||id==='133';
   if(boi&&w?.player?.type!==3)return '波伊专属。请核对角色类型。';
-  const warning=goddess?'图示 1000 GP 在本服未启用。请保留三件圣物。':'';
+  const warning=goddess?'图示 1000 GP 在本服未启用。请保留三类圣物的全部物品。':'';
   if(state===2){
    if(id==='106')return '日志已完成。'+warning+'后续分支可能扣除全部三类圣物，包括重复件，未开放交付。\n'+relics(w,'背包保留');
    if(boi&&id==='132'&&!Object.hasOwn(w.quests||{},133))
@@ -266,7 +266,7 @@
  }
  function goddessFinal(state,w){
   const warning='本服未核实任务 107 的起止记录。原图的 15 点奖励未启用。';
-  if(state!==1)return warning+'请保留三件圣物。';
+  if(state!==1)return warning+'请保留三类圣物的全部物品。';
   return warning+'该分支尝试扣除背包中的全部三类圣物，包括重复件。未开放交付。\n'+
    relics(w,'背包持有');
  }

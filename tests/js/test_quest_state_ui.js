@@ -104,6 +104,8 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
  assert.match(text(107),/15 点奖励未启用.*全部[\s\S]*项链 ×4、女神的腰带 ×2、精灵的戒指 ×0/);
  assert.match(text(104),/只查验.*项链[\s\S]*4 \/ 1/);
  assert.match(text(106,2),/全部三类圣物，包括重复件，未开放交付/);
+ assert.match(text(106,2),/请保留三类圣物的全部物品/);
+ assert.match(text(107,2),/请保留三类圣物的全部物品/);
  assert.match(text(106,2),/背包保留 · 祝福项链 ×4、女神的腰带 ×2、精灵的戒指 ×0/);
  assert.doesNotMatch(text(106,1),/背包保留/);
  for(const id of [1,2,104,105,106,132,133,138,139,140,141,142,143,144]){

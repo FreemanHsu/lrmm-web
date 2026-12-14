@@ -12,7 +12,7 @@ def verify(page, out, report):
     image, note = book.locator('img'), book.locator('figcaption')
     page.evaluate("""()=>{
       const w=worldPreview.liveWorld;
-      w.inventory.pocket=Object.fromEntries([178,178,4428,4411,106,4442,4420,4421,4423,4422].map(
+      w.inventory.pocket=Object.fromEntries([178,178,4428,4411,106,4442,4420,4421,4423,4422,179,180,180].map(
         (item,slot)=>[slot,{...w.inventory.pocket[0],slot,item,count:slot===4?5:1}]));
       w.pets={'1:1':{storage:1,slot:1,resource:490,level:65,generation:9201}};
       w.pets_snapshot_complete=true;
@@ -53,7 +53,7 @@ def verify(page, out, report):
                 if q in (114,117,118,119,122,123,124,125,128,129,130,131,134,135,136,137):
                     assert '只读' in text and '未开放交付' in text
                 for token in {
-                    106:['日志已完成','背包保留 · 祝福项链 ×2'],107:['15 点奖励未启用','项链 ×2'],114:['115 开始'],117:['红蝙蝠龙 ×0'],
+                    106:['日志已完成','请保留三类圣物的全部物品','背包保留 · 祝福项链 ×2、女神的腰带 ×1、精灵的戒指 ×2'],107:['15 点奖励未启用','项链 ×2'],114:['115 开始'],117:['红蝙蝠龙 ×0'],
                     122:['白色荒野（167，65）','4428） 1 / 1'],124:['三种宠物'],131:['印章(5) 1 / 5'],
                     132:['已完成'],133:['输入装置 1 / 2'],135:['呀呀鸟之翼 0 / 1'],
                     136:['钢铁 5 / 10'],140:['熟的香柚 1 / 10'],142:['被封印的箱子 1 / 1'],
