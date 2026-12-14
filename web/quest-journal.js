@@ -123,24 +123,56 @@
   [368,'风之靴'],[369,'雨之戒指'],[372,'精灵的翅膀'],[376,'碎玻璃片'],[377,'棱镜'],[378,'黄金玻璃瓶子']]);
  const inactiveRewards=new Map([['3','5 个自由点'],['4','3000 GP'],['5','5 个自由点'],
   ['6','5000 GP'],['11','10000 GP'],['12','5 个自由点']]);
+ // D088.0.1 uses a dynamic quest lookup. The four later titles 212–215
+ // have sheets, but no verified mapping to these materials.
+ const stones=new Map([
+  ['189',[8622,10]],['190',[8625,10]],['191',[8628,10]],['192',[8631,10]],
+  ['193',[8623,1,95]],['194',[8623,10,105]],['195',[8624,1,115]],
+  ['196',[8624,10,125]],['197',[8624,20,135]],['198',[8624,40,145]],
+  ['212',null],['213',null],['214',null],['215',null]
+ ]);
+ const colors=['红','灰','蓝','土黄'];
+ function stoneText(id,state,world){
+  if(state===2)return '日志已完成。奖励和楼层通行资格请分别核对。';
+  if(state!==1)return '任务状态待核对。';
+  const rule=stones.get(id);
+  if(!rule)return '本服交付条件待核对。图中数量仅供参考，尚无独立击杀计数。';
+  const [first,n,level]=rule,totals=pocketTotals(world);
+  const held=item=>totals.get(item)||0;
+  const unknown='背包数量待同步。';
+  if(!level){
+   const material=colors[(first-8622)/3]+'色光悬浮石碎片';
+   return '本服脚本按'+material+'核对，交付扣 '+n+' 个。原图写 5 个。\n'+
+    (totals?'背包持有 '+held(first)+' / '+n+'。':unknown)+'未核实独立击杀计数。';
+  }
+  const type=first===8623?'原矿':'结晶体',lv=world?.player?.level;
+  const current=Number.isInteger(lv)&&lv>=1&&lv<=255?'当前 '+lv+' 级':'等级待同步';
+  const detail=totals?'背包持有 · '+colors.map((color,i)=>color+' '+held(first+i*3)).join('、')+'。':unknown;
+  return '本服 '+level+' 级（'+current+'）。脚本尝试扣除四色悬浮石'+type+'各 '+n+' 个。请留一格。\n'+detail+'结算待核。';
+ }
+ function pocketTotals(world){
+  const pocket=world?.inventory?.pocket;
+  if(!pocket||typeof pocket!=='object'||Array.isArray(pocket))return null;
+  const totals=new Map();
+  for(const [key,row] of Object.entries(pocket)){
+   if(!Number.isInteger(row?.slot)||row.slot<0||row.slot>=80||String(row.slot)!==key||
+      !Number.isInteger(row.item)||row.item<1||row.item>65535||
+      !Number.isInteger(row.count)||row.count<1||row.count>65535)return null;
+   totals.set(row.item,(totals.get(row.item)||0)+row.count);
+  }
+  return totals;
+ }
  function treeText(id,state,world){
   const reward=inactiveRewards.get(id);
   const notice=reward?'原服脚本未启用图示的 '+reward+' 奖励。':'';
   if(state===2)return '日志已完成。'+(notice||'物品消耗与奖励请核对实际记录。');
   if(state!==1)return '任务状态待核对。';
-  const [ids,details]=tree.get(id),risk=details+notice,pocket=world?.inventory?.pocket;
-  const unknown=risk+'\n背包数量待同步。';
-  if(!pocket||typeof pocket!=='object'||Array.isArray(pocket))return unknown;
-  const totals=new Map();
-  for(const [key,row] of Object.entries(pocket)){
-   if(!Number.isInteger(row?.slot)||row.slot<0||row.slot>=80||String(row.slot)!==key||
-      !Number.isInteger(row.item)||row.item<1||row.item>65535||
-      !Number.isInteger(row.count)||row.count<1||row.count>65535)return unknown;
-   totals.set(row.item,(totals.get(row.item)||0)+row.count);
-  }
+  const [ids,details]=tree.get(id),risk=details+notice,totals=pocketTotals(world);
+  if(!totals)return risk+'\n背包数量待同步。';
   return risk+'\n背包持有 · '+ids.map(i=>materials.get(i)+' ×'+(totals.get(i)||0)).join('、');
  }
  function caption(id,state,world){
+  if(stones.has(id))return stoneText(id,state,world);
   if(tree.has(id))return treeText(id,state,world);
   if(id==='169'){
    if(state===2)return world?.quests?.[170]===1?'已完成。第二阶段已接取。':'已出示药水。交药须继续与凯利克的原对话并另行确认。';
@@ -177,7 +209,7 @@
    for(const node of list.children)node.setAttribute('aria-pressed',String(node.dataset.quest===selected));
    const note=document.createElement('figcaption');
    guide=null;
-   if(tree.has(row.id)||profession(row.id)||['169','170'].includes(row.id)){
+   if(tree.has(row.id)||stones.has(row.id)||profession(row.id)||['169','170'].includes(row.id)){
     guide=note;note.style.whiteSpace='pre-line';refreshGuide();
    }
    if(!row.sheet){

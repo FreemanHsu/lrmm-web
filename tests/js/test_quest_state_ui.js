@@ -50,6 +50,43 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
 
 {
  const {caption}=require('../../web/quest-journal.js');
+ const w={inventory:{pocket:{}},player:{level:96}};
+ const bag=w.inventory.pocket;
+ for(const [i,color] of ['红','灰','蓝','土黄'].entries()){
+  for(const grade of [0,1,2]){
+   const slot=i*3+grade;
+   bag[slot]={slot,item:8622+slot,count:slot+1};
+  }
+  const note=caption(String(189+i),1,w);
+  assert.ok(note.includes(color+'色光悬浮石碎片')&&note.includes('背包持有 '+(1+i*3)+' / 10'));
+  assert.match(note,/原图写 5 个.*\n.*未核实独立击杀计数/);
+  const unknown=caption(String(212+i),1,w);
+  assert.match(unknown,/交付条件待核对/);
+  assert.doesNotMatch(unknown,/持有|各扣|已击杀/);
+ }
+ bag[79]={slot:79,item:8622,count:2};
+ assert.ok(caption('189',1,w).includes('背包持有 3 / 10'));
+ for(const [i,each] of [1,10,1,10,20,40].entries()){
+  const note=caption(String(193+i),1,w);
+  assert.ok(note.includes('本服 '+(95+10*i)+' 级（当前 96 级）'));
+  assert.ok(note.includes((i<2?'原矿':'结晶体')+'各 '+each+' 个'));
+  assert.match(note,/脚本尝试扣除.*\n.*结算待核/);
+  assert.ok(note.includes(i<2?'红 2、灰 5、蓝 8、土黄 11':'红 3、灰 6、蓝 9、土黄 12'));
+ }
+ for(const id of ['189','193','198','215']){
+  assert.match(caption(id,2,w),/日志已完成/);
+  assert.doesNotMatch(caption(id,2,w),/持有|已发放|各扣/);
+  assert.match(caption(id,0,w),/状态待核对/);
+ }
+ w.inventory.pocket={};assert.ok(caption('189',1,w).includes('持有 0 / 10'));
+ for(const bad of [null,[],{0:{slot:1,item:8622,count:10}},{1:{slot:1,item:8623,count:true}}]){
+  w.inventory.pocket=bad;
+  for(const id of ['189','193'])assert.match(caption(id,1,w),/背包数量待同步/);
+ }
+}
+
+{
+ const {caption}=require('../../web/quest-journal.js');
  const pocket={0:{slot:0,item:338,count:2},7:{slot:7,item:338,count:3},
   8:{slot:8,item:369,count:1},9:{slot:9,item:368,count:1}};
  const w={inventory:{pocket,equipment:{0:{slot:0,item:366,count:2}}}};

@@ -14,9 +14,10 @@ from research_core_icons import an_frames
 
 SHEETS = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 104, 105, 106,
           115, 116, 120, 121, 126, 127, 132, 133, 138, 139, 140, 141, 142, 143,
-          144, 145, 169, 170)
+          144, 145, 169, 170,
+          189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 212, 213, 214, 215)
 # QuestLog.sct followed by the selected quNNNN.an files in SHEETS order.
-SOURCE = 'c8381861028c5f019a923f96bd5d380c4a1eb24dcc0bd01af55e01c10a3480a9'
+SOURCE = '923bd211937af849f4aa6528132e6c762cf8795707a807438fa956395c8e65ca'
 
 
 def assets(client):

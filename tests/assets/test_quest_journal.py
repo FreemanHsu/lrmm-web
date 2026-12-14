@@ -28,7 +28,7 @@ class JournalTest(unittest.TestCase):
         self.assertEqual(len(set(r['name'] for r in catalog.values())), 170)
         self.assertEqual(catalog['139']['name'], '勇士工会任务第2阶段')
         ids = {key for key,row in catalog.items() if row.get('sheet')}
-        self.assertEqual(ids, set('1 2 3 4 5 6 7 8 9 10 11 12 104 105 106 115 116 120 121 126 127 132 133 138 139 140 141 142 143 144 145 169 170'.split()))
+        self.assertEqual(ids, set('1 2 3 4 5 6 7 8 9 10 11 12 104 105 106 115 116 120 121 126 127 132 133 138 139 140 141 142 143 144 145 169 170 189 190 191 192 193 194 195 196 197 198 212 213 214 215'.split()))
         self.assertEqual(set(files), {key+'.png' for key in ids})
         for raw in files.values():
             with Image.open(io.BytesIO(raw)) as im:

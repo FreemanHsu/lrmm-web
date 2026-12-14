@@ -34,6 +34,22 @@ class SpecialEntry(unittest.IsolatedAsyncioTestCase):
     async def asyncTearDown(self):
         await test_gameplay.GameplaySession.asyncTearDown(self)
 
+    async def test_stone_journal_never_enables_an_npc_or_shop(self):
+        # Read-only task sheets grant no permissions, even at the recorded site.
+        for rid in range(1129,1137):
+            self.assertNotIn(str(rid),capabilities())
+            self.assertNotIn(str(rid),shop_capabilities())
+            self.b.world['map']=str(103+rid-1129)
+            self.b.world['entities']['5:3']=dict(kind=5,id=3,key='5:3',cell=[124,123],
+                                                resource=rid,entry_generation=9)
+            obj=dict(epoch=1,request_id='stone-'+str(rid),npc_key='5:3',expected_resource=rid)
+            with self.assertRaisesRegex(ValueError,'NPC服务'):
+                await self.b.api_post('/api/npc/open',obj)
+            with self.assertRaisesRegex(ValueError,'商店尚未'):
+                await self.b.api_post('/api/shop/open',obj)
+        self.assertEqual(self.sent,[])
+        self.assertIsNone(self.b.dialog_session.pending)
+
     async def test_special_services_cannot_inherit_ordinary_permissions(self):
         inventory = deepcopy(self.b.world['inventory'])
         restricted = special_resources()
