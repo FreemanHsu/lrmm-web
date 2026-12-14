@@ -1,4 +1,4 @@
-"""Offline only. Check the candidate 1707 formation result against four private views.
+"""Parse a bound formation response. Full four-way review remains separate.
 
 The body has no proposal ID. The caller must have independently associated
 each receipt with the sole outstanding attempt on that actor's connection.

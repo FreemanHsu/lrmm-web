@@ -46,7 +46,7 @@ async (withAvatar=false) => {
  }
  const publishChat=()=>emit('chat_state',{chat});
  l.post=async(path,body)=>{
-  if(path==='/api/guild/charter'&&body.token===null&&body.action==='decline'&&
+  if(path==='/api/guild/charter'&&body.token===null&&['agree','decline'].includes(body.action)&&
      body.view.owner==='West'&&body.view.epoch===epoch&&body.view.entry_generation===entry_generation){
    charterChecks++;return {token:'a'.repeat(32)};
   }
@@ -87,7 +87,7 @@ async (withAvatar=false) => {
    w.player.name=status?'West':original;
    w.map=status?'057':originalMap;
    const charter=status?{...scope,owner:'West',revision:++serial,status,fee:1000000,gold:400,
-    founders:['East','West','North','South'],name:'Pines'}:null;
+    founders:['East','West','North','South'],name:'Pines',consent:true}:null;
    await emit('guild_charter',{entry_generation,charter});
   },
   checks:()=>charterChecks,

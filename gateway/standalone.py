@@ -730,6 +730,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    gold_before=self.world['player'].get('gold')
    self.world['player']['gold']=parsed_gold
    self.emit('gold',gold=parsed_gold,received_ms=t)
+   self.charter.balance(self,parsed_gold)
    self.fare.balance(self,parsed_gold)
    self.observe_shop_purchase_gold(parsed_gold);self.observe_storage_purchase_gold(parsed_gold);self.observe_storage_gold(parsed_gold)
    self.observe_pet_revive_payment(b,self.owner_pets,self.owner_pets,gold_before,parsed_gold)
@@ -1811,7 +1812,7 @@ async def main(bridge_class=StandaloneBridge):
   if os.environ.get('LRMM_GUILD_NAME'):
    founders=tuple(os.environ.get('LRMM_GUILD_FOUNDERS','').split(','))
    if not set(founders)<=bridge.social_allowed_names:raise ValueError('发起人不在授权名单内')
-   bridge.charter.config=Charter(os.environ['LRMM_GUILD_NAME'],founders)
+   bridge.charter.config=Charter(os.environ['LRMM_GUILD_NAME'],founders,os.environ.get('LRMM_GUILD_CONSENT')=='1')
  server=await asyncio.start_server(bridge.http,'127.0.0.1',HTTP_PORT,limit=8192)
  print(f'Independent gateway http://127.0.0.1:{HTTP_PORT}; native client not required',flush=True)
  try:

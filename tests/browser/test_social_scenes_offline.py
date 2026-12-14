@@ -102,7 +102,10 @@ def exercise(page, out, report, size):
     shot('guild-decline-preview')
     visible(page, '[data-charter="取消"]', scroll=True).click()
     assert not page.locator('[data-charter="确认拒绝"]').count()
-    assert page.evaluate('socialFixture.checks()') == count+1
+    visible(page, '[data-charter="核对同意建会"]', scroll=True).click()
+    visible(page, '[data-charter="确认同意建会"]', scroll=True).hover()
+    shot('guild-agree-preview')
+    assert page.evaluate('socialFixture.checks()') == count+2
     page.evaluate("socialFixture.charter('declined')")
     assert not page.locator('[data-charter]').count()
     page.evaluate('socialFixture.charter(null)')

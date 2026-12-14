@@ -11,7 +11,7 @@
 |A、B · 选角与场景|四模板、[201 图覆盖索引](evidence/client-phase-9/coverage.md)、雪原和牧场往返、031 入场|逐向门和仅静态图分开计|
 |C–E · 战斗、随行与拾取|[去重表](evidence/client-phase-9/targets.md)、升级后停战核位、遗址拾弓换装|未遇到的敌人和掉落不计入|
 |F、H、I · 服务、操作与保护|[收费旅行](evidence/client-phase-9/stage-acceptance.md)、迪特、简和芬莉职业任务预览及日志|迪特 115 接取和回访已验，交宠关闭。143 拦截多只达Q拉的交付路线。芬莉两次交付已验，材料准备单列，简第二阶段已核旧戒指、十个角、新戒指、五尾狐和经验|
-|G、H、I · 多人|[公会身份查看和密集回放](evidence/client-phase-10/stage-acceptance.md)|建会和职务、跨玩法联动、活动实服结算未验|
+|G、H、I · 多人|[公会身份、拒绝、成立扣费、四端重登和密集回放](evidence/client-phase-10/stage-acceptance.md)|职务、跨玩法联动和活动实服结算未验|
 
 ## 第八阶段增量
 

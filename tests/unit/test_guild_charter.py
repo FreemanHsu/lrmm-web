@@ -170,3 +170,75 @@ class Tests(unittest.IsolatedAsyncioTestCase):
                 Charter(name,founders)
         with self.assertRaises(ValueError):
             ledger([])
+
+    async def consent(self,index):
+        g,h,path = self.make(index)
+        g.config = Charter('Pines',NAMES,True)
+        if index:
+            g.observe(h,PLAN.invitation())
+        obj = await self.preview(g,h,'agree' if index else 'propose')
+        await g.action(h,obj)
+        if index:
+            self.assertEqual(h.sent,[b'\xc8\x01\x01'])
+        with self.assertRaises(ValueError):
+            await g.action(h,obj)
+        self.assertEqual(len(h.sent),1)
+        result = b'\xc8\0\0\x75\0'+bytes([10 if index else 12])+b'Pines\0'+bytes(8)
+        return g,h,path,result
+
+    async def test_each_founder_must_reenter_and_leader_must_pay_exactly_once(self):
+        for index in (0,1,2,3):
+            g,h,path,result = await self.consent(index)
+            if not index:
+                h.world['player']['gold'] = 0
+                g.balance(h,0)
+                self.assertEqual(g.view(h)['status'],'pending')
+            g.observe(h,result)
+            g.observe(h,result)
+            self.assertEqual(g.view(h)['status'],'result')
+            g = GuildCharter(path)
+            h.epoch += 1
+            p = h.world['player']
+            p['guild'].update(id=117,name='Pines',rank=12 if index else 10)
+            g.recheck(h)
+            with self.assertRaises(ValueError):
+                g.check_idle()
+            p['guild']['rank'] = 10 if index else 12
+            g.recheck(h)
+            self.assertEqual(g.last['status'],'verified')
+            g.check_idle()
+
+    async def test_missing_or_conflicting_fee_and_late_change(self):
+        for amount in (0,1,1000000):
+            g,h,path,result = await self.consent(0)
+            g.observe(h,result)
+            self.assertEqual(g.view(h)['status'],'pending')
+            with self.assertRaises(ValueError):
+                GuildCharter(path).check_idle()
+            h.world['player']['gold'] = amount
+            g.balance(h,amount)
+            self.assertEqual(g.view(h)['status'],'unconfirmed' if amount else 'result')
+            g.observe(h,REJECTED)
+            self.assertEqual(g.view(h)['status'],'unconfirmed')
+            with self.assertRaises(ValueError):
+                GuildCharter(path).check_idle()
+
+    async def test_other_name_rank_entry_or_account_cannot_confirm_membership(self):
+        for change in ('name','rank','entry','client','extra','gold'):
+            g,h,path,result = await self.consent(2)
+            if change=='name':
+                result=result.replace(b'Pines',b'Ocean')
+            if change=='rank':
+                result=result[:5]+b'\x0c'+result[6:]
+            if change=='entry':
+                h.entry_generation+=1
+            if change=='client':
+                h.client.zone=object()
+            if change=='extra':
+                result+=b'\0'
+            if change=='gold':
+                h.world['player']['gold']-=1
+            g.observe(h,result)
+            self.assertEqual(g.view(h)['status'],'unconfirmed')
+            with self.assertRaises(ValueError):
+                GuildCharter(path).check_idle()

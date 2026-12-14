@@ -197,7 +197,7 @@
       new Set(v.founders.map(x=>x.toLowerCase())).size!==4||
       typeof v.name!=='string'||!/^[A-Za-z][A-Za-z0-9]{3,9}$/.test(v.name)||
       !integer(v.gold,0,4294967295)||v.fee!==1000000||
-      !['available','waiting','invited','pending','unconfirmed','declined','rechecked'].includes(v.status))return;
+      !['available','waiting','invited','pending','unconfirmed','declined','rechecked','result','verified'].includes(v.status))return;
    this.charter=v;
   }
   async charterAction(v,action,token){
@@ -210,7 +210,7 @@
     if(!this.current()||this.charterFlight!==ticket||this.charter!==v)return;
     if(token===null){
      if(this.tab==='guild'&&typeof result?.token==='string'&&/^[a-f0-9]{32}$/.test(result.token))
-      this.charterDraft={v,token:result.token};
+      this.charterDraft={v,action,token:result.token};
     }else if(result?.charter?.revision>v.revision)this.applyCharter(result.charter);
     else throw Error('未确认');
    }catch(error){
@@ -229,7 +229,9 @@
    this.add(node,'small','三人同意后预计从会长扣除 100 万 GP。你的余额 '+v.gold+' GP。');
    const notes={waiting:'等待会长发起提案。',pending:'已提交，等待四方结果。请勿重发。',
     unconfirmed:'结果待核，请保留记录，勿重发。',declined:'收到拒绝结果。请退出并重新登录核对。',
-    rechecked:'本次提案已结束。重新入图时未入会，余额未变。'};
+    rechecked:'本次提案已结束。重新入图时未入会，余额未变。',
+    result:'已收到本人的成立结果，余额与预期一致。请退出并重新登录核对会籍。',
+    verified:'已核对本人会籍和余额。成员名单和权限需另行确认。'};
    if(notes[v.status]){this.add(node,'p',notes[v.status]);return}
    const action=leader?'propose':'decline';
    if(v.status!==(leader?'available':'invited')||this.binding.world.map!=='057'||
@@ -242,11 +244,14 @@
     n.onclick=()=>{if(node.contains(n)&&!n.disabled&&this.charter===v)return run()};
    };
    if(draft?.v===v){
-    this.add(node,'p',leader?'将向以上三人发送建会邀请。发出后无法自行撤回。':'拒绝将结束本次建会提案。');
-    button(leader?'确认发起':'确认拒绝',()=>this.charterAction(v,action,draft.token));
+    const agree=draft.action==='agree';
+    this.add(node,'p',leader?'将向以上三人发送建会邀请。若成立，预计余额 '+(v.gold-v.fee)+' GP，发出后无法自行撤回。':
+     agree?'同意后可能立即入会，退出或换会可能受限。确认后无法自行撤回。':'拒绝将结束本次建会提案。');
+    button(leader?'确认发起':agree?'确认同意建会':'确认拒绝',()=>this.charterAction(v,draft.action,draft.token));
     button('取消',()=>{this.charterDraft=null;this.paintGuild()});
    }else{
-    this.add(node,'small','四人请在马吉利塔兵斌附近停稳。当前仅支持发起与拒绝。');
+    this.add(node,'small','四人请在马吉利塔兵斌附近停稳。'+(v.consent===true?'预览有效 30 秒。':'当前仅支持发起与拒绝。'));
+    if(!leader&&v.consent===true)button('核对同意建会',()=>this.charterAction(v,'agree',null));
     button(leader?'核对建会提案':'核对拒绝邀请',()=>this.charterAction(v,action,null));
    }
   }
@@ -277,6 +282,9 @@
     this.add(node,'p','公会事务可找马吉利塔或米格瑞塔的兵斌。');
    }else if(known&&g.id>0&&g.name.trim()){
     this.add(node,'p','入图时所属公会　'+g.name);
+    if(this.charter&&this.charter.owner===player.name&&this.charter.name===g.name){
+     this.add(node,'small',this.charter.status==='verified'?'已核对本人建会结果和余额。':'请核对建会记录及余额，勿重复办理。');
+    }
     this.add(node,'p','职务与权限待公会名单确认。');
    }else this.add(node,'p','未能确认公会身份，请重新入图核对。');
    this.add(node,'small','当前仅供查看，尚不能办理入会、管理成员或使用公会仓库。');
