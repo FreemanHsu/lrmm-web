@@ -30,17 +30,18 @@ def evidence():
     return rows, states, vault, events
 
 
-def verify_session(rows, states, seat, epochs, moves):
+def verify_session(rows, states, seat, epochs, moves, *, version='8fb800bc', previous='7t-01',
+                   location=(73,78), reads=(9,11), result='failed'):
     rr = [r for r in rows if r['seat']==seat]
     start = one(rr,'start')
     for file in ('remote-presence','pet-positive-presentation','gameplay-ui','pet-positive-ui','world-player'):
-        check(start['web'][file+'.js']==digest('8fb800bc','web/'+file+'.js'),'source version')
+        check(start['web'][file+'.js']==digest(version,'web/'+file+'.js'),'source version')
     check(start['epoch']==epochs[0]-1 and one(rr,'released')['epoch']==epochs[-1]+1,'gateway')
     check([(r['epoch'],r['ready_edge']) for r in rr if 'ready_edge' in r]==
           [(n,b) for n in epochs for b in (True,False)],'login boundaries')
     expected = Counter({'api/login':3,'api/characters/select':3,'api/logout':3,'api/move':moves})
     if seat=='A':
-        expected.update({'api/storage/open':9,'api/storage/close':9,'api/storage/pet_detail':11,
+        expected.update({'api/storage/open':reads[0],'api/storage/close':reads[0],'api/storage/pet_detail':reads[1],
                          'api/storage/pet':6,'api/pets/summon':2,'api/pets/recall':2,
                          'api/skill/pet-positive':1})
     check(Counter(r['path'] for r in matching(rr,'request'))==expected,'requests')
@@ -53,31 +54,31 @@ def verify_session(rows, states, seat, epochs, moves):
         check(not r['pending'] and r['connections']==int(online) and r['epoch']==st['epoch']
               and r['phase']==st['phase']==('online' if online else 'offline'),'audit')
     before = deepcopy(states[seat,'initial'])
-    compare(seat,snapshot(f'7t-01/{seat}-final'),before)
-    before['world']['player']['cell'] = [73,78]
+    compare(seat,snapshot(f'{previous}/{seat}-final'),before)
+    before['world']['player']['cell'] = list(location)
     for tag in (('final','saved') if seat=='A' else ('final',)):
         current = states[seat,tag]
         compare(seat,before,current)
         check(current['epoch']==epochs[-1],'independent relog')
         if seat=='A':
-            check(current['operations']['pet_positive_operation']=='failed','retained result')
+            check(current['operations']['pet_positive_operation']==result,'retained result')
 
 
-def verify_swap(states, vault, events):
+def verify_swap(states, vault, events, *, epochs=(1890,1892), location=(73,78), reentry='reentered'):
     # Same six warehouse transfers and four deployment moves as 8AB, in one run.
     checkpoints = {('01','A',tag):states['A',tag] for tag in ('initial','take','recall')}
     checkpoints['02','A','end'] = states['A','recovered']
     checkpoints['02','A','remove'] = states['A','remove']
-    verify_transfers(events,vault,checkpoints,epochs=(1890,1892))
+    verify_transfers(events,vault,checkpoints,epochs=epochs)
     for slot,stored in (('1:2','3'),('1:6','4')):
         record = states['A','initial']['world']['pets'][slot]
         detail = vault['interim']['pet_details'][stored]
         check(matches_transfer_record(record['record_hex'],detail['record_hex'],readdress=True)
               and detail['stats']==record['stats'],'interim spare')
-    ready,loaded = [states['A',t] for t in ('ready','reentered')]
+    ready,loaded = [states['A',t] for t in ('ready',reentry)]
     check(sorted(m['slot'] for m in ready['latest'] if not m['position_valid'])==[1,2,3],
           'before static sync')
-    check(len(loaded['latest'])==4 and all(m['position_valid'] and m['target']==m['cell']==[73,78]
+    check(len(loaded['latest'])==4 and all(m['position_valid'] and m['target']==m['cell']==list(location)
           for m in loaded['latest']),'after static sync')
     old,new = [s['world']['pets'] for s in (ready,loaded)]
     check(set(old)==set(new)==set(states['A','initial']['world']['pets'])-{'1:2'},'deployment')
@@ -93,18 +94,19 @@ def verify_swap(states, vault, events):
             check(pet['record_hex']==other['record_hex'],'untouched record')
 
 
-def verify_view(a, d, pair):
+def verify_view(a, d, pair, *, location=(73,78), self_cast=False):
     hero,watcher = [s['world']['player'] for s in (a,d)]
     check(a['world']['map']==d['world']['map']=='057' and
-          hero['cell']==watcher['cell']==[73,78],'scene')
+          hero['cell']==watcher['cell']==list(location),'scene')
     for state,peer in ((a,watcher),(d,hero)):
         remote = state['world']['entities']['3:'+str(peer['entity_id'])]
         check(remote['name']==peer['name'] and remote['type']==peer['type'] and
               remote['cell']==peer['cell'] and not remote.get('target'),'mutual visibility')
     owner = d['world']['entities']['3:'+str(hero['entity_id'])]
     check(hero['type']==0 and pair['hero']==owner['entry_generation'],'owner generation')
+    recipient = (1,278,35) if self_cast else (0,269,30)
     for slot,resource,level,key,observer in (
-            (1,278,35,'caster','remote_source'), (0,269,30,'target','remote_target')):
+            (1,278,35,'caster','remote_source'), (*recipient,'target','remote_target')):
         local = a['world']['pets']['0:'+str(slot)]
         pet = d['world']['entities'][f"{slot}:{hero['entity_id']}"]
         check(local['resource']==pet['resource']==resource and local['level']==pet['level']==level
