@@ -89,6 +89,8 @@ def submit(g,n,lose=False):
         expected[8]-=10
         fresh=[v for v in pets.roster(p) if v['id'] not in roster]
         assert len(fresh)==1 and fresh[0]['kind']=='101' and fresh[0]['hp']=='0'
+        g.reward_bird=fresh[0]['id']
+        assert '绑定' in p.locator(f'#pet-list option[value="{g.reward_bird}"]').text_content()
     assert expected==items() and market.gold(p)==gp
     assert battle.xp(p)-xp==({138:600,139:8000}.get(n,0) if step else 0)
     g.mark('quest',quest=n,state=step+1,before=old,after=expected,recovered=lose,

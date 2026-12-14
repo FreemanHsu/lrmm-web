@@ -43,14 +43,17 @@ var guildSchema string
 //go:embed 011.sql
 var operatorSchema string
 
-const Schema = 11
+//go:embed 012.sql
+var overflowSchema string
+
+const Schema = 12
 
 func Migrate(ctx context.Context, pool *pgxpool.Pool) error {
 	return pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
 		if err := migrate(ctx, tx, initialSchema); err != nil {
 			return err
 		}
-		if err := upgrade(ctx, tx, []string{positionsSchema, assetsSchema, economySchema, petsSchema, adventureSchema, socialSchema, settlementSchema, tradeSchema, guildSchema, operatorSchema}); err != nil {
+		if err := upgrade(ctx, tx, []string{positionsSchema, assetsSchema, economySchema, petsSchema, adventureSchema, socialSchema, settlementSchema, tradeSchema, guildSchema, operatorSchema, overflowSchema}); err != nil {
 			return err
 		}
 		_, err := tx.Exec(ctx, `SELECT r.result,a.state,g.reward,l.delta,l.bank_delta,i.current_state,k.kill_id,d.protected_until,p.picked_by,t.current_state,m.pity_after, q.current_state,sl.requester,sb.owner,ss.cleared,sr.digest,sm.expires_at,sa.membership,ks.hero_xp,sd.owner_id,ord.record,ts.character_id,tm.source_id,bo.wallet,l.bound_after,gu.leader_id,gm.membership,pend.invited,gr.digest,ll.disabled,rr.digest,oa.version,orr.fingerprint

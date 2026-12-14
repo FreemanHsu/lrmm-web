@@ -119,3 +119,13 @@ func TestSettlementPostgres(t *testing.T) {
 		}
 	}
 }
+
+func TestSettlementCapacity(t *testing.T) {
+	c := Change{Hero: Character{Level: 200, Experience: "18446744073709551615", Gold: "10"}}
+	rows := []Settlement{{HeroXP: 10, ForfeitXP: 8, GP: 5}, {HeroXP: 10, ForfeitXP: 10, GP: 5}}
+	check(t, validateSettlementBalance(c, rows, math.MaxUint64-2, 0, nil))
+	for _, n := range []int{-1, 0, 7, 9, 11} {
+		rows[0].ForfeitXP = n
+		wantCode(t, validateSettlementBalance(c, rows, math.MaxUint64-2, 0, nil), "INVALID_SETTLEMENT")
+	}
+}

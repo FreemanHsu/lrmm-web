@@ -3,7 +3,9 @@ package session
 import (
 	"cmp"
 	"fmt"
+	"math"
 	"slices"
+	"strconv"
 	"strings"
 
 	"lrmm/internal/combat"
@@ -102,7 +104,10 @@ func (s *Service) applyShare(ch *store.Change, solo string, award payout) {
 	if pool > r.HeroXP {
 		ch.Assets.PetCursor = (r.PetCursor + 1) % 6
 	}
-	ch.Assets.Points += combat.Gain(&ch.Hero, r.HeroXP)
+	prior, _ := strconv.ParseUint(ch.Hero.Experience, 10, 64)
+	earned := int(min(uint64(r.HeroXP), math.MaxUint64-prior))
+	r.ForfeitXP = r.HeroXP - earned
+	ch.Assets.Points += combat.Gain(&ch.Hero, earned)
 	if !cash(&ch.Hero, r.GP) {
 		r.ForfeitGP = r.GP
 	}
@@ -123,7 +128,10 @@ func (s *Service) applyShare(ch *store.Change, solo string, award payout) {
 			Cell: d.Cell, Protected: protected, Expires: ch.Now + 120000})
 	}
 	ch.Settlements = append(ch.Settlements, r)
-	ch.Op.Result += fmt.Sprintf(" · 获得 %d 经验，宠物合计 %d，%d GP", r.HeroXP, pool-r.HeroXP, r.GP-r.ForfeitGP)
+	ch.Op.Result += fmt.Sprintf(" · 获得 %d 经验，宠物合计 %d，%d GP", earned, pool-r.HeroXP, r.GP-r.ForfeitGP)
+	if r.ForfeitXP > 0 {
+		ch.Op.Result += fmt.Sprintf("（经验已达上限，%d 未计入）", r.ForfeitXP)
+	}
 	if r.ForfeitGP > 0 {
 		ch.Op.Result += "（余额已达上限）"
 	}

@@ -45,3 +45,18 @@ func TestAwardRotationAndPersonalProtection(t *testing.T) {
 		t.Fatal(ch)
 	}
 }
+
+func TestCappedHeroStillReceivesLootAndPartyRewards(t *testing.T) {
+	s := Service{roll: func(n int) int { return n - 1 }}
+	ch := store.Change{Hero: store.Character{ID: "1", Level: 200, Experience: "18446744073709551613", Gold: "0", Map: "245"}, Assets: store.Assets{Pity: map[int]int{}}}
+	for i, want := range []int{8, 10} {
+		s.applyShare(&ch, "", payout{row: store.Settlement{HeroXP: 10, GP: 5, Kind: 2035, Drops: []store.Drop{{Kind: 6301}}}})
+		row := ch.Settlements[i]
+		if row.ForfeitXP != want || row.HeroXP != 10 || ch.Hero.Experience != "18446744073709551615" || len(row.Drops) != 1 || !strings.Contains(ch.Op.Result, "经验已达上限") {
+			t.Fatal(row, ch.Hero)
+		}
+	}
+	if ch.Hero.Gold != "10" {
+		t.Fatal(ch.Hero)
+	}
+}

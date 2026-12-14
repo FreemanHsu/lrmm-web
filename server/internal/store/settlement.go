@@ -30,6 +30,7 @@ type Settlement struct {
 	PetCursor int            `json:"pet_cursor"`
 	HeroXP    int            `json:"hero_xp"`
 	GP        int            `json:"gp"`
+	ForfeitXP int            `json:"forfeit_xp"`
 	ForfeitGP int            `json:"forfeit_gp"`
 	PetXP     map[string]int `json:"pet_xp"`
 	Drops     []Drop         `json:"drops"`
@@ -117,10 +118,10 @@ func validateSettlementBalance(c Change, rows []Settlement, xp uint64, gold int,
 		owned[p.ID] = p
 	}
 	for _, r := range rows {
-		if r.HeroXP < 0 || uint64(r.HeroXP) > math.MaxUint64-xp {
+		if r.HeroXP < 0 || r.ForfeitXP != r.HeroXP-int(min(uint64(r.HeroXP), math.MaxUint64-xp)) {
 			return rejection("INVALID_SETTLEMENT")
 		}
-		xp += uint64(r.HeroXP)
+		xp += uint64(r.HeroXP - r.ForfeitXP)
 		if r.GP > math.MaxUint32-gold {
 			if r.ForfeitGP != r.GP {
 				return rejection("INVALID_SETTLEMENT")
@@ -246,10 +247,10 @@ func recordSettlement(ctx context.Context, tx pgx.Tx, id int64, c Change, r Sett
 		r.PetXP = map[string]int{}
 	}
 	_, err := tx.Exec(ctx, `INSERT INTO kill_settlements(kill_id,character_id,version,settled_at,species,team_id,
-	    team_version,mode,members,share_cursor,pet_cursor,base_xp,base_gp,hero_xp,pet_xp,gp,forfeit_gp,ordinal)
-	    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)`,
+	    team_version,mode,members,share_cursor,pet_cursor,base_xp,base_gp,hero_xp,pet_xp,gp,forfeit_gp,ordinal,forfeit_xp)
+	    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)`,
 		r.Kill, id, c.Op.Version, c.Now, r.Kind, r.Team, r.Version, r.Mode, r.Members, r.Cursor, r.PetCursor,
-		r.BaseXP, r.BaseGP, r.HeroXP, r.PetXP, r.GP, r.ForfeitGP, n)
+		r.BaseXP, r.BaseGP, r.HeroXP, r.PetXP, r.GP, r.ForfeitGP, n, r.ForfeitXP)
 	if err != nil || len(r.Drops) == 0 {
 		return err
 	}

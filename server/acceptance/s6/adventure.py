@@ -138,7 +138,8 @@ def synthesis(g):
         if product:break
     assert product
     pets.pet(a,product['id'],'team',0)
-    bird=next(r for r in pets.roster(a) if r['kind']=='101' and r['place']=='pocket')
+    bird=next(r for r in pets.roster(a) if r['id']==g.reward_bird)
+    assert bird['kind']=='101' and bird['place']=='pocket'
     pets.pet(a,bird['id'],'revive')
     pets.pet(a,bird['id'],'team',1)
     pets.pet(a,g.starter,'unequip')
