@@ -86,7 +86,7 @@ class Room:
         self.browser = browser
         self.seats = {}
 
-    def start(self, label, port, config, runtime, *, fresh=False, interrupt_exit=False):
+    def start(self, label, port, config, runtime, *, fresh=False, interrupt_exit=False, interrupt_roster=False):
         require(label in ('A','B','C','D','E') and label not in self.seats, 'Seat occupied')
         require(18803<=port<=18899 and not listener(port), 'Port unavailable')
         config, runtime = Path(config).resolve(strict=True), Path(runtime).resolve(strict=True)
@@ -99,7 +99,9 @@ class Room:
             require(last.get('type')=='phase' and last.get('phase')=='offline', 'Review previous session')
         seat = Seat(self,label,port)
         env = dict(os.environ,LRMM_HTTP_PORT=str(port),LRMM_CONFIG=str(config),LRMM_RUNTIME=str(runtime))
-        script = 'tests/browser/interrupt_exit.py' if interrupt_exit else 'gateway/standalone.py'
+        require(not (interrupt_exit and interrupt_roster),'Select one interruption only')
+        script = ('tests/browser/interrupt_exit.py' if interrupt_exit else
+                  'tests/browser/interrupt_roster.py' if interrupt_roster else 'gateway/standalone.py')
         with (self.out/(label+'.log')).open('xb') as output:
             seat.process = subprocess.Popen([sys.executable,'-B',script],
                 cwd=ROOT,env=env,stdout=output,stderr=subprocess.STDOUT,umask=0o077)

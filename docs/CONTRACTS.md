@@ -15,7 +15,7 @@
 |询问英雄任务|/api/quests/profession-preview 绑定 npc_key、npc_generation。本人确认 /api/quests/profession 携带 request_id、epoch、expected。profession_state 和 quests_state 对照对话、日志及实际资产。换代须重新预览|S6、S8 按角色、任务阶段与前像版本校验，不复用 1707 对话摘要|
 |迪特接取毕业礼物|本人 expected_resource 269、quest 115、action accept、choice 3。只读对话两步不落接取账。单次接取需收到日志、宠物、经验与对应终页，账本隔离同账号不同角色。示例见[九 N](evidence/client-phase-9/stage-acceptance.md)|S6 用操作标识和角色版本核对奖励。出战三槽与口袋二十槽分开计算，不从任务名推定扣宠|
 |回访合成能手|仅限 057 的迪特，完整日志 115 进行中。/api/npc/open 只接收 epoch、request_id、npc_key、npc_generation、expected_resource 269。仅本人看到首屏，通用选择始终禁用。独立的 profession_candidate 要求已核接取记录和对应首屏。deliver 12 只核单只移除，claim 22 需重登后再读，核 115 结束与 116 开启、20000 经验及 489 的完整记录。确认均走 /api/quests/profession。见[九 R](evidence/client-phase-9/profession.md)|按本入口任务行提供目标和进度。消耗核唯一实例与数量，不能按同种全删|
-|查看公会身份|仅本人 world.player.guild 的 id、name、rank。示例为 0、空串、0。缺值或矛盾不推定会籍。单独查询需有本人已核的建会账本。可选 guild_view 与 guild_state 的[完整版本示例](evidence/client-phase-10/guild-research.md)已另验四人名单，不从入图职级派生权限|S7 另发名单版本、权限和可见范围，成员信息不得投递给会外人|
+|查看公会身份|仅本人 world.player.guild 的 id、name、rank。示例为 0、空串、0。缺值或矛盾不推定会籍。单独查询需有本人建会或申请记录及本次有效会籍。可选 guild_view 与 guild_state 的[完整版本示例](evidence/client-phase-10/guild-research.md)已另验四人名单，不从入图职级派生权限|S7 另发名单版本、权限和可见范围，成员信息不得投递给会外人|
 
 建会核对 [guild_formation](../gateway/guild_formation.py) 仅接受已归属同一次提案的隔离输入。对照四端在本次与重登后各自的会籍、会长和 GP。creation_observed、decline_observed、unconfirmed 仅表示观测组合，不能作为写入或重发许可。未接入原服。自研 S7 待另核报价、关联标识与独立授权。回归见 [test_guild_formation](../tests/unit/test_guild_formation.py)。
 
@@ -44,7 +44,9 @@
 
 1707 新加入已有两人或三人队伍时，初次名单可见仍可能无法发言或离队。此时使用原有 notice 提示独立重登，队伍 capabilities 全关、聊天 party_revision 为空，仍按当前名单核收件。新入图前的名单不能授权。见[三人组队实测](evidence/client-phase-7/party.md)。自研 S7 将成员版本和频道权限一起提交。
 
-/api/guild/members 取 epoch、entry_generation、revision，另回 guild_members 与 guild_view。完整名单匹配授权四人且 LRMM_GUILD_CHANNEL=1 才启用 /api/guild/chat，另传 request_id、text。LRMM_GUILD_DUTY=1 才能由会长两步调用 /api/guild/duty，另传 target、grade 和 token。示例为 East、10、null，返回一次性确认凭据，30 秒内核对同一对象。网关从完整名单取原职级、成员号。只允许 10 与 11 互换。职务账本 guild-duty-journal.json 保存全员前像，收到变更通知时撤销旧菜单，独立登录后再查全员。复验 test_guild_members、test_guild_duty 和 test_social_ui.js。S7 应提供持久请求号、授权范围与可查询结果。
+/api/guild/members 取 epoch、entry_generation、revision，另回 guild_members 与 guild_view。完整名单与当前获准的成员集合严格相等且 LRMM_GUILD_CHANNEL=1 才启用 /api/guild/chat，另传 request_id、text。LRMM_GUILD_DUTY=1 才能由会长两步调用 /api/guild/duty，另传 target、grade 和 token。示例为 East、10、null，返回一次性确认凭据，30 秒内核对同一对象。网关从完整名单取原职级、成员号。只允许 10 与 11 互换。职务账本 guild-duty-journal.json 保存全员前像，收到变更通知时撤销旧菜单，独立登录后再查全员。复验 test_guild_members、test_guild_duty 和 test_social_ui.js。S7 应提供持久请求号、授权范围与可查询结果。
+
+转让 /api/guild/transfer 由会长和接任者分别提交 epoch、entry_generation、revision、transfer、token。LRMM_GUILD_TRANSFER 指定原会长和接任者。申请 /api/guild/admission 和离会 /api/guild/departure 传当前服务端签发的 view 及 token，预览传 null，只读申请名单仅允许会长。LRMM_GUILD_ADMISSION 限定已核会号、会名、会长和唯一申请人。配合 LRMM_GUILD_DEPARTURE 时只允许指定会员自退或指定会长移除普通会员，关闭申请。不可与提案、晋升、转让同时启用。入图职级 4 保留原会名，无名单与频道权限。按 test_guild_transfer、test_guild_admission、test_guild_departure 回放。S7 的授权以其服务端版本为准，不沿用原服职级码、人数和冷却天数。
 
 公会建会采用本人 charter 及 guild_charter 事件。仅独立原服适配器使用 LRMM_GUILD_NAME 与 LRMM_GUILD_FOUNDERS 限定一份提案和四位自有角色，首位为会长。未配置不显示。LRMM_GUILD_CONSENT=1 才允许会员确认同意，否则只提供拒绝。每次重登分别核入图会号、会名、职级及余额，不从临时回执授予权限。/api/guild/charter 的预览不发游戏请求，确认需整份本人视图和预览凭据。网关复核当前角色、服务点、另外三人和费用，再写独立持久记录。S7 可用独立提案编号和回执，不能将收到邀请视为入会。见[原服证据](evidence/client-phase-10/guild-research.md)。
 

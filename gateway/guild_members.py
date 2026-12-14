@@ -6,6 +6,7 @@ from chat import _outgoing_text, _parse
 from client import ProtocolError
 from guild_duty import GuildDuty
 from guild_admission import Admission
+from guild_departure import Departure
 from guild_transfer import GuildTransfer
 from guild_view import GuildView, Member, Roster, serial
 from region_travel import _character, _integer
@@ -67,6 +68,7 @@ class GuildMembers:
         self.duty = GuildDuty(path) if path else None
         self.transfer = GuildTransfer(path.with_name('guild-transfer-journal.json')) if path else None
         self.admission = Admission(path.with_name('guild-admission-journal.json')) if path else None
+        self.departure = Departure(path.with_name('guild-departure-journal.json')) if path else None
         self.changed = None
         self.revision = 0
         self.channel = False
@@ -75,6 +77,7 @@ class GuildMembers:
     def clear(self):
         if self.duty:
             self.admission.clear()
+            self.departure.offer = None
             self.duty.offer = None
             self.transfer.clear()
         self.founders = ()
@@ -118,6 +121,8 @@ class GuildMembers:
     def view(self,host):
         scope = self._scope(host)
         extra = {'guild_admission':self.admission.view(host,self)} if self.admission and self.admission.config else {}
+        if self.departure and self.departure.plan:
+            extra['guild_departure'] = self.departure.view(host,self)
         if not scope or self.context and self.context!=scope:
             return dict(guild_members=None,guild_view=None,**extra)
         status = 'pending' if self.pending else 'unknown' if self.failed else 'available'
@@ -139,6 +144,12 @@ class GuildMembers:
             host.emit('guild_state',entry_generation=host.entry_generation,**self.view(host))
 
     def observe(self,host,body):
+        if self.departure and body[:2] in (b'\xc8\x08',b'\xc8\x0a'):
+            try:
+                self.departure.observe(host,self,bytes(body))
+            except (OSError,ValueError):
+                pass
+            return
         if self.admission and body[:2] in (b'\xc8\x03',b'\xc8\x06',b'\xc8\x07'):
             try:
                 self.admission.observe(host,self,bytes(body))
@@ -183,6 +194,10 @@ class GuildMembers:
                     founders = tuple(sorted(host.social_allowed_names))
                 elif not founders:
                     raise ValueError('尚未核对入会结果。')
+            if self.departure:
+                self.departure.recheck_remove(scope,rows,self.login_epoch(host))
+                if self.departure.surviving(self,scope,rows,host.social_allowed_names):
+                    founders = tuple(n for i,g,n,on in rows)
             grants = frozenset({'channel'}) if self.channel and {m.name for m in people}==set(founders) else frozenset()
             require(model.replace((epoch,entry,key),self.revision,roster=Roster(guild,name,people,grants)))
             self.founders = tuple(founders)
@@ -253,6 +268,7 @@ class GuildMembers:
                     return False
                 if self.admission:
                     self.admission.clear()
+                    self.departure.offer = None
                 if self.transfer:
                     self.transfer.clear()
                 self.context,self.pending = scope,ticket

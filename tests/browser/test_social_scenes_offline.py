@@ -131,6 +131,16 @@ def exercise(page, out, report, size):
     assert visible(page, '#guild-send', scroll=True).is_enabled(), ('commit',field.input_value())
     shot('guild-channel')
     assert not page.locator('[data-duty]').count()
+    for action, label in [('leave','退出公会'),('remove','移除会员')]:
+        page.evaluate('socialFixture.departure',action)
+        visible(page,'[data-admission="核对'+label+'"]',scroll=True).click()
+        visible(page,'[data-admission="确认'+label+'"]',scroll=True).hover()
+        assert '重新入会' in guild.inner_text()
+        shot('guild-departure-'+action)
+        visible(page,'[data-admission="取消"]',scroll=True).click()
+    page.evaluate("socialFixture.departed()")
+    assert '已离会' in guild.inner_text() and not guild.locator('input,button').count(), guild.inner_text()
+    shot('guild-departed')
     for action, label in [('apply','申请'),('approve','批准')]:
         page.evaluate('socialFixture.admission',action)
         visible(page,'[data-admission="核对'+label+'入会"]',scroll=True).click()

@@ -102,6 +102,8 @@ class Admission:
             self._write(dict(r,verified=True))
 
     def view(self,host,group):
+        if group.departure.plan or group.departure.unresolved:
+            return None
         if not self.config or not host.ready or host.phase!='online' or not host.world:
             return None
         guild,name,leader,candidate = self.config

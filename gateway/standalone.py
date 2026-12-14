@@ -1080,6 +1080,8 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
      self._travel_arrival=None
     self.transitions.append(dict(self.transition));self.transitions=self.transitions[-20:]
    self.fare.arrived(self)
+   try:self.guild_members.departure.recheck_leave(self,self.guild_members.login_epoch(self))
+   except (ValueError,OSError):pass
    self.emit('snapshot',state=self.state());self.emit('phase',phase='online',retry=self.retry)
  def _entry_pet_motion_ready(self):
   # The manager's selected-character roster is historical. Recall/summon can
@@ -1586,6 +1588,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    self.task(expire());return copy.deepcopy(flow.requests[request_id])
  async def api_post(self,path,obj):
   if path=='/api/guild/charter':return await self.charter.action(self,obj)
+  if path=='/api/guild/departure':return await self.guild_members.departure.action(self,self.guild_members,obj)
   if path=='/api/guild/admission':return await self.guild_members.admission.action(self,self.guild_members,obj)
   if path=='/api/guild/members':return await self.guild_members.query(self,obj)
   if path=='/api/guild/transfer':return await self.guild_members.transfer.action(self,self.guild_members,obj)
@@ -1826,6 +1829,8 @@ async def main(bridge_class=StandaloneBridge):
    if any(os.environ.get(k) for k in ('LRMM_GUILD_NAME','LRMM_GUILD_DUTY','LRMM_GUILD_TRANSFER')):
     raise ValueError('请分开办理入会和其他会务。')
    bridge.guild_members.admission.config=admission_pin(os.environ['LRMM_GUILD_ADMISSION'],bridge.social_allowed_names)
+  if os.environ.get('LRMM_GUILD_DEPARTURE'):
+   bridge.guild_members.departure.configure(os.environ['LRMM_GUILD_DEPARTURE'],bridge.guild_members.admission.config,bridge.social_allowed_names)
   if os.environ.get('LRMM_GUILD_TRANSFER'):
    pair=tuple(os.environ['LRMM_GUILD_TRANSFER'].split(','))
    if len(pair)!=2 or len(set(pair))!=2 or not set(pair)<=bridge.social_allowed_names:

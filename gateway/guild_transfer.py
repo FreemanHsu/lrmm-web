@@ -64,7 +64,7 @@ class GuildTransfer:
     def _capture(self,host,group):
         scope = group._scope(host)
         require(scope and scope==group.context and group.rows and group.model and not self.record
-                and not group.admission.unresolved
+                and not group.admission.unresolved and not group.departure.unresolved
                 and not self.store.faulted and not group.duty.pending and not group.duty.store.faulted
                 and len(self.pair)==2 and len(set(self.pair))==2 and scope[3] in self.pair
                 and len(group.rows)==4 and set(group.founders)=={n for _,_,n,_ in group.rows}
