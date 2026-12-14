@@ -22,15 +22,18 @@ const fieldReaders=new Map([
  [235,['131',99,152,'只读 · 可查看目的地。此处未开放传送。']],
  [298,['087',120,160,'只读 · 可查看下一层的通行条件。不会消耗物品或进入下一层。']]
 ]);
+const trialLocations=new Map([[290,['057',71,90]],[291,['059',126,123]],
+ [292,['060',93,145]],[293,['063',66,147]],[294,['067',212,142]]]);
 function specialHint(resource){
  if(fieldReaders.has(resource))return fieldReaders.get(resource)[3];
+ if(trialLocations.has(resource)&&resource!==290)return '只读 · 可查看三类体验道具。此处不提供领取，不会扣除领取次数。';
  if(resource===229)return '只读 · 可查看目的地，未开放传送或进入对战区域。';
  if(resource===290)return '分类列表只读。仅出现单独预览时可确认领取，领取会改变背包和领取记录。';
  return '';
 }
 function specialSpeaker(world,n){
  if(!specialHint(n?.resource))return true;
- const [map,x,y]=fieldReaders.get(n.resource)??(n.resource===229?['057',162,96]:['057',71,90]);
+ const [map,x,y]=fieldReaders.get(n.resource)??trialLocations.get(n.resource)??['057',162,96];
  return world?.map===map&&Number.isSafeInteger(n.entry_generation)&&n.entry_generation>0&&
   n.cell?.[0]===x&&n.cell?.[1]===y;
 }
@@ -48,7 +51,8 @@ function specialChoice(world,d,o){
   d.speaker_generation===speaker.entry_generation&&d.text_encoding_valid===true&&
   Array.isArray(d.inquiry_choices)&&d.inquiry_choices.includes(o.id)&&inquiry.includes(o.id)&&
   d.options.includes(o)&&o.text_encoding_valid===true&&d.options.filter(r=>r.id===o.id).length===1;
- return d.resource===290&&speaker?.resource===290&&specialSpeaker(world,speaker)&&
+ return trialLocations.has(d.resource)&&speaker?.resource===d.resource&&specialSpeaker(world,speaker)&&
+  d.speaker_generation===speaker.entry_generation&&
   d.text_encoding_valid===true&&d.text==='我带来了好消息。我给你们带来了免费的装备'&&
   d.options.length===3&&d.options.includes(o)&&d.options.every((r,i)=>
    r.id===2+i&&r.text_encoding_valid===true&&r.text==='体验道具'+'一二三'[i]);
@@ -66,6 +70,16 @@ function dittHint(dialog){
   return '只读 · 实需 26 级。交付可能移除全部同种口袋宠，领奖需另行对话。';
  return '只读提示 · 红蝙蝠龙须在口袋内达到 26 级。按 Q 核对，不会交宠。';
 }
+function treeRestriction(world,resource){
+ if(resource!==251)return '';
+ const q=world?.quests;
+ if(world?.map!=='017'||!q||world.quests_snapshot_complete!==true)return '请等待当前地图和任务日志同步。';
+ if(Object.keys(q).some(id=>Number(id)>=3&&Number(id)<=12))return '已有后续任务。按 Q 查看任务页，勿重复询问。';
+ if(q[2]===2)return root.questHandoffUI?.repeated?.()?
+  '已有后续询问记录。按 Q 查看原回复，勿重复提交。':'按 Q 核对后续询问。确认询问可能写入任务进度。';
+ if(q[1]!==2)return '请先核对任务「传说的序章」的完成记录。';
+ return Object.hasOwn(q,'2')&&q[2]!==1?'神树任务状态待核对。请按 Q 查看日志。':'';
+}
 function unavailable(resource){
  if(fieldReaders.has(resource))return '当前无法查看，请确认地图和人物位置后重新选择。';
  if(resource>=70&&resource<=74||[93,128].includes(resource))
@@ -77,7 +91,7 @@ function unavailable(resource){
  if(resource===1582)return '暂不能在这里更改复活点。';
  if(resource>=229&&resource<=233||resource===1128)
   return '对战区域的入场条件与返程尚未确认，暂不可前往。';
- if(resource>=290&&resource<=292||resource>=351&&resource<=354||resource>=543&&resource<=556||
+ if(trialLocations.has(resource)||resource>=351&&resource<=354||resource>=543&&resource<=556||
     resource>=1621&&resource<=1623||[531,1147,1197,1583,1800].includes(resource))
   return '活动时间和资格尚未确认，暂不能参加或领取奖励。';
  return '此NPC服务尚未接入。';
@@ -161,6 +175,8 @@ class NpcUI {
  }
  async open(){
   const npc=this.world?.entities[this.selected];if(!npc||npc.kind!==5)throw Error('请选择当前可见NPC');
+  const reason=treeRestriction(this.world,npc.resource);
+  if(reason)throw Error(reason);
   if(this.capabilities[npc.resource]?.open!==true||!specialSpeaker(this.world,npc))throw Error(unavailable(npc.resource));
   if(this.v.live.motion?.get(0)?.position_requires_resync){await this.post('/api/resync',{});this.status('正在同步战斗后的位置；恢复后请重新选择NPC。');return}
   if(dittReview(this.world,npc.resource)){
@@ -404,10 +420,10 @@ class NpcUI {
   const signature=JSON.stringify(npcs.map((n,i)=>[n.key,n.resource,n.cell,labels[i]]));
   if(this.listSignature!==signature){this.listSignature=signature;$('npc-list').replaceChildren(new Option('请选择…',''),...npcs.map((n,i)=>new Option(labels[i],n.key)))}
   if(!npcs.some(n=>n.key===this.selected))this.selected=null;$('npc-list').value=this.selected||'';
-  const npc=this.world?.entities[this.selected],treeStage=npc?.resource===251&&(this.world?.quests_snapshot_complete!==true||this.world?.map!=='017'||this.world?.quests?.['1']!==2||Object.hasOwn(this.world?.quests||{},'2')&&this.world.quests['2']!==1),canOpen=this.capabilities[npc?.resource]?.open===true&&specialSpeaker(this.world,npc)&&!treeStage&&(npc?.resource!==300||this.world?.map==='113');
+  const npc=this.world?.entities[this.selected],treeStage=treeRestriction(this.world,npc?.resource),canOpen=this.capabilities[npc?.resource]?.open===true&&specialSpeaker(this.world,npc)&&!treeStage&&(npc?.resource!==300||this.world?.map==='113');
   $('npc-open').disabled=!ready||this.busy||!!pending||!!this.flow.uncertain||((window.petUI?.busy||(window.petReviveUI?.busy||window.petSynthesisUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||(window.equipmentUI?.busy||window.petEquipmentUI?.busy||window.petUnequipUI?.busy)||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||window.petHealUI?.busy||window.fireballUI?.busy||(window.monsterStunUI?.busy||window.petStatItemUI?.busy))||window.skillLearningUI?.busy||window.questActionUI?.busy))))||this.world?.skill_operation?.status==='pending')||!canOpen;
   $('npc-list').disabled=!ready||this.busy||!!pending;
-  $('npc-coverage').textContent=treeStage?'当前阶段请在任务面板预览“向神树询问后续”，确认前不会提交。':npc&&!canOpen?unavailable(npc.resource):specialHint(npc?.resource)?specialHint(npc.resource):dittReview(this.world,npc?.resource)?'只查看合成能手的提示，不会交宠或再次接取。':'当前开放已确认的对话；未完成核验的选项暂不可选。';
+  $('npc-coverage').textContent=treeStage?treeStage:npc&&!canOpen?unavailable(npc.resource):specialHint(npc?.resource)?specialHint(npc.resource):dittReview(this.world,npc?.resource)?'只查看合成能手的提示，不会交宠或再次接取。':'当前开放已确认的对话；未完成核验的选项暂不可选。';
   $('npc-dialog').hidden=!d&&!pending;
   this.paintSpeaker(d);
   const hint=$('npc-route-hint');
@@ -423,7 +439,7 @@ class NpcUI {
   // A new reply replaces the controls. Unrelated world events keep the
   // existing nodes so keyboard focus and both scroll positions survive.
   const menuKey=()=>JSON.stringify([this.generation,live.epoch,live.generation,live.entryGeneration,
-    d?.request_id,d?.revision,d?.npc,d?.resource,d?.text,d?.text_encoding_valid,
+    d?.request_id,d?.revision,d?.npc,d?.resource,d?.speaker_generation,d?.text,d?.text_encoding_valid,
     d?.options?.map(o=>[o.id,o.text,o.text_encoding_valid])]);
   const key=menuKey(),changed=this.menuKey!==key||this.menuDialog!==d||
    d?.options?.some((option,i)=>this.menuOptions?.[i]!==option);

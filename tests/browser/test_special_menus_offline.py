@@ -1,4 +1,4 @@
-"""Synthetic 057 dialogs in Chrome. No game connection, login or action."""
+"""Synthetic town dialogs in Chrome. No game connection, login or action."""
 from argparse import ArgumentParser
 
 from experience_controls import front, close
@@ -7,12 +7,12 @@ from test_social_scenes_offline import SOURCES, scene, visible, settle
 from test_world_shell_offline import VIEWPORTS, seed
 
 
-FIXTURE = """({resource, title, labels, first})=>{
- const cell=resource===201?[130,95]:resource===229?[162,96]:[71,90],speaker={kind:5,key:'5:3',id:3,resource,cell,entry_generation:7};
- const world={...worldPreview.liveWorld,map:'057',entities:{'5:3':speaker}};
+FIXTURE = """({resource, title, labels, first, zone='057', location})=>{
+ const cell=location??(resource===201?[130,95]:resource===229?[162,96]:[71,90]),speaker={kind:5,key:'5:3',id:3,resource,cell,entry_generation:7};
+ const world={...worldPreview.liveWorld,map:zone,entities:{'5:3':speaker}};
  const options=labels.map((text,i)=>({id:first+i,text,text_encoding_valid:true}));
- const dialog={npc:3,resource,options,text:title,text_encoding_valid:true,revision:1,request_id:'local'};
- npcUI.sync({world,npc_session:{dialog},npc_capabilities:{229:{open:true,choices:[]},290:{open:true,choices:[2,3,4]}}});
+ const dialog={npc:3,resource,speaker_generation:7,options,text:title,text_encoding_valid:true,revision:1,request_id:'local'};
+ npcUI.sync({world,npc_session:{dialog},npc_capabilities:{229:{open:true,choices:[]},[resource]:{open:true,choices:resource===229?[]:[2,3,4]}}});
  npcUI.selected='5:3';npcUI.paint();
 }"""
 
@@ -55,6 +55,23 @@ def verify(page,out,report):
                 visible(page,'#npc-trial-cancel',scroll=True).click()
                 assert page.locator('#npc-trial-confirm').is_hidden()
                 assert not page.evaluate('__offlineForbidden')
+            close(page,'npc-panel')
+        for rid,zone,x,y in ((291,'059',126,123),(292,'060',93,145),(293,'063',66,147),(294,'067',212,142)):
+            args=dict(resource=rid,zone=zone,location=[x,y])
+            page.evaluate(FIXTURE,dict(args,title='我带来了好消息。我给你们带来了免费的装备',
+                                       labels=['体验道具'+n for n in '一二三'],first=2))
+            front(page,'npc-panel')
+            buttons=page.locator('#npc-options button')
+            assert buttons.count()==3 and all(b.is_enabled() for b in buttons.all())
+            assert '不提供领取' in visible(page,'#npc-route-hint',scroll=True).inner_text()
+            page.evaluate("()=>{npcUI.world.entities['5:3'].entry_generation++;npcUI.paint()}")
+            assert all(b.is_disabled() for b in buttons.all())
+            page.evaluate(FIXTURE,dict(args,title='请记住。每样物品，你只能领取一次！',
+                                       labels=['Q版技能术','Q版智高无上'],first=12))
+            assert buttons.count()==2 and all(b.is_disabled() for b in buttons.all())
+            assert page.locator('#npc-trial').is_hidden()
+            visible(page,'#npc-close',scroll=True).hover()
+            assert not page.evaluate('__offlineForbidden')
             close(page,'npc-panel')
         for choice,label in [(52,'我会找到它的'),(62,'是的，先生'),(82,'好的，谢谢')]:
             page.evaluate(FIXTURE,dict(resource=201,title='凯利的测试',labels=[label],first=choice))

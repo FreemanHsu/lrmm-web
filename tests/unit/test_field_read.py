@@ -98,7 +98,7 @@ class FieldReads(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.sent)
 
     def test_special_locations_and_first_effects(self):
-        for rid, script, boundary, calls in [(229,'D025.0.2',36,['GetHeroName']), (290,'D020.0.1',74,[])]:
+        for rid, script, boundary, calls in [(229,'D025.0.2',36,['GetHeroName']), *((r,f'D020.0.{r-289}',74,[]) for r in range(290,295))]:
             row, = [r for r in source('npcs.tsv') if int(r['id']) == rid]
             self.assertEqual((row['functions'], int(row['header']), row['status']), (script, rid, 'verified'))
             self.assertEqual((row['zone'].zfill(3), int(row['x']), int(row['y'])), SPECIAL_READS[rid])
@@ -137,6 +137,38 @@ class FieldReads(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ValueError):
                 await self.b.api_post('/api/npc/select',dict(obj,revision=flow.revision,choice=i,request_id='award'))
         self.assertEqual(self.sent,[b'\xa6\3\0\1\0', b'\xa6\3\0\2\0'])
+
+    async def test_other_towns_are_read_only_for_every_category_and_award_id(self):
+        entries=[(0,'我带来了好消息。我给你们带来了免费的装备'),(2,'体验道具一'),(3,'体验道具二'),(4,'体验道具三')]
+        def packet(rows):
+            return bytes([0xa7,3,0,len(rows)])+b''.join(
+                bytes([i,0])+text.encode('gb18030')+b'\0' for i,text in rows)
+        for rid in range(291,295):
+            for category,items in ((2,range(12,20)),(3,range(20,26)),(4,range(26,32))):
+                with self.subTest(resource=rid,category=category):
+                    self.place(rid)
+                    flow=self.b.dialog_session
+                    tag=f'{rid}-{category}'
+                    start=len(self.sent)
+                    await self.b.api_post('/api/npc/open',dict(self.obj,request_id='open-'+tag))
+                    await self.b.on_packet(packet(entries),1)
+                    self.assertEqual(flow.dialog['speaker_generation'],9)
+                    request=dict(self.obj,revision=flow.revision,choice=category,request_id='menu-'+tag)
+                    self.npc['entry_generation']=10
+                    with self.assertRaises(ValueError):
+                        await self.b.api_post('/api/npc/select',dict(request,npc_generation=10))
+                    self.npc['entry_generation']=9
+                    await self.b.api_post('/api/npc/select',request)
+                    await self.b.on_packet(packet([(0,'请记住。每样物品，你只能领取一次！')]+
+                        [(i,'Q版技能术' if i==12 else '样本') for i in items]),2)
+                    self.assertNotIn('speaker_generation',flow.dialog)
+                    self.assertIsNone(self.b.trial.view(self.b))
+                    for i in (2,3,4,*items):
+                        with self.assertRaises(ValueError):
+                            await self.b.api_post('/api/npc/select',dict(request,revision=flow.revision,
+                                choice=i,request_id=f'award-{tag}-{i}'))
+                    self.assertEqual(self.sent[start:],[bytes([0xa6,3,0,1,0]),bytes([0xa6,3,0,category,0])])
+                    await self.b.api_post('/api/npc/close',dict(epoch=1,request_id='menu-'+tag))
 
     async def test_first_page_only(self):
         # Hess can consume materials on the first contact. No generic open.

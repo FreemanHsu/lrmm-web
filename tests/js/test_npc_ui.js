@@ -45,6 +45,26 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
  }
  ui.flow={};live.pending.add(1);assert.equal(ui.directTalk(npc),false);live.pending.clear();
  assert.equal(opens,1);assert.deepEqual(posts,[]);
+ {
+  const old={...ui.world},resource=npc.resource,caps=ui.capabilities;
+  ui.capabilities={251:{open:true,choices:[2,33]}};npc.resource=251;
+  Object.assign(ui.world,{map:'017',quests_snapshot_complete:true});
+  for(const [quests,hint] of [[{},/序章/],[{1:2,2:2},/可能写入/],[{1:2,2:1,3:1},/已有后续任务/],[{1:2,9:2},/已有后续任务/]]){
+   ui.world.quests=quests;ui.paint();
+   assert.match(nodes.get('npc-coverage').textContent,hint);
+   assert.ok(nodes.get('npc-open').disabled);
+   live.motion.set(0,{...motion,position_requires_resync:true});
+   await ui.run(()=>ui.open());assert.deepEqual(posts,[]);
+  }
+  window.questHandoffUI={repeated:()=>true};
+  ui.world.quests={1:2,2:2};ui.paint();
+  assert.match(nodes.get('npc-coverage').textContent,/已有后续询问记录/);
+  delete window.questHandoffUI;
+  ui.world.quests={1:2,2:1};ui.paint();assert.equal(nodes.get('npc-open').disabled,false);
+  live.motion.set(0,motion);npc.resource=resource;ui.capabilities=caps;
+  for(const key of ['map','quests','quests_snapshot_complete'])delete ui.world[key];
+  Object.assign(ui.world,old);
+ }
  // Neither a stale click nor a post-combat resync may open an unreviewed service.
  for(const [resource,hint] of [[70,/公会事务/],[38,/城战/],[43,/包裹/],[229,/对战区域/],
     [290,/活动/],[1147,/活动/],[555,/活动/],[9000,/尚未接入/]]){
@@ -119,10 +139,31 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
   showReply(clue);
   assert.doesNotMatch(nodes.get('npc-route-hint').textContent,/153，156/);
   Object.assign(npc,{resource:290,cell:[71,90]});
-  const menu={npc:32,resource:290,text:'我带来了好消息。我给你们带来了免费的装备',text_encoding_valid:true,
+  const menu={npc:32,resource:290,speaker_generation:npc.entry_generation,text:'我带来了好消息。我给你们带来了免费的装备',text_encoding_valid:true,
    options:[...'一二三'].map((t,i)=>({id:i+2,text:'体验道具'+t,text_encoding_valid:true}))};
   ui.flow={dialog:menu};ui.paint();
   assert.deepEqual(buttons().map(b=>b.disabled),[false,false,false]);
+  for(const [rid,map,cell] of [[291,'059',[126,123]],[292,'060',[93,145]],[293,'063',[66,147]],[294,'067',[212,142]]]){
+   ui.world.map=map;
+   Object.assign(npc,{resource:rid,cell});
+   ui.capabilities[rid]={open:true,choices:[2,3,4,...Array.from({length:20},(_,i)=>12+i)]};
+   ui.flow={dialog:{...menu,resource:rid}};ui.paint();
+   assert.ok(buttons().every(b=>!b.disabled));
+   assert.match(nodes.get('npc-route-hint').textContent,/不提供领取/);
+   const saved=buttons()[0];
+   npc.entry_generation++;
+   saved.onclick();ui.paint();
+   assert.ok(buttons().every(b=>b.disabled));
+   npc.entry_generation--;ui.world.map='057';ui.paint();
+   assert.ok(buttons().every(b=>b.disabled));
+   ui.world.map=map;
+   ui.flow={dialog:{...menu,resource:rid,options:Array.from({length:20},(_,i)=>({id:i+12,text:'道具',text_encoding_valid:true}))}};
+   ui.paint();
+   for(const b of buttons()){assert.ok(b.disabled);b.onclick()}
+   assert.equal(posts.length,0);
+  }
+  ui.world.map='057';Object.assign(npc,{resource:290,cell:[71,90]});
+  ui.flow={dialog:menu};ui.paint();
   const old=buttons()[0];menu.options[0].text_encoding_valid=false;ui.paint();
   assert.ok(buttons().every(b=>b.disabled));
   ui.flow={dialog:{npc:32,resource:290,text:'Menu',options:[{id:12,text:'Item'}]}};

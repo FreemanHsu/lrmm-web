@@ -73,7 +73,7 @@ from pet_positive_session import PetPositiveSession
 from pet_positive_skill import profile as pet_positive_profile
 from npc import npc_request,system_message
 from dialogs import DialogSession
-from npc_policy import POLICY,capabilities,field_read_current,trial_page_current
+from npc_policy import POLICY,capabilities,field_read_current,trial_page_current,TRIAL_READS
 from npc_policy import INQUIRIES, inquiry_choices, inquiry_route
 from region_travel import prepare_travel,arrival_matches
 from fare_session import FareSession
@@ -1002,6 +1002,9 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     parsed=npc_dialog(b);entity=self.world['entities'].get(f"5:{parsed['npc']}")
     result=self.dialog_session.receive(parsed,entity['resource'] if entity else None)
     if result is not None:
+     if (entity and result['resource'] in TRIAL_READS and trial_page_current(self.dialog_session,entity)
+         and field_read_current(self.world,entity,entity.get('entry_generation'))):
+      self.dialog_session.dialog['speaker_generation']=entity['entry_generation']
      if result['resource'] in INQUIRIES and self.dialog_session.dialog:
       choices=inquiry_choices(self.dialog_session,entity)
       if choices:
@@ -1582,7 +1585,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     raise ValueError('此处只可询问当前人物的首轮选项，请关闭后重新核对。')
    if entity['resource']==201 and not self.kelly.allow_read(self,entity,choice):
     raise ValueError('请先核实本次任务完成记录。')
-   if entity['resource']==290 and path=='/api/npc/select' and not trial_page_current(flow,entity):
+   if entity['resource'] in TRIAL_READS and path=='/api/npc/select' and not trial_page_current(flow,entity):
     raise ValueError('体验道具分类已变化，请关闭后重新核对。')
    if self.inventory_intent or self.world['pickup_pending']:raise ValueError('请等待物品操作结果')
    if self.pending or self.world['combat']['target']:raise ValueError('请先停止移动和战斗')
@@ -1597,7 +1600,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    if entity['resource']==281:flow.fare_speaker=(result['request_id'],entity.get('entry_generation'))
    if entity['resource'] in INQUIRIES:flow.inquiry_speaker=(result['request_id'],entity['entry_generation'])
    if entity['resource']==201:flow.kelly_page=(result['request_id'],entity['entry_generation'])
-   if entity['resource']==290 and choice==1:flow.trial_speaker=(result['request_id'],entity['entry_generation'])
+   if entity['resource'] in TRIAL_READS and choice==1:flow.trial_speaker=(result['request_id'],entity['entry_generation'])
    if entity['resource']==290 and choice==2:flow.trial_page=(result['request_id'],entity['entry_generation'])
    self.publish_dialog(result);epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone;request_id=result['request_id']
    owned=lambda:self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone and self.dialog_session is flow

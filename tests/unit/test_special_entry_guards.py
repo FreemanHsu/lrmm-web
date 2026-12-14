@@ -19,7 +19,7 @@ def rows(table):
 def special_resources():
     values = {int(r['idx']) for r in rows('npc') if r['type'] in {'5','7','8','9','10','11'}}
     values.update({64,65,128,1697,1147,1197,1582,1583,1800,1128,742,981,531})
-    for first, last in ((229,233),(290,292),(351,354),(543,556),(726,730),
+    for first, last in ((229,233),(290,294),(351,354),(543,556),(726,730),
                         (849,852),(858,861),(1621,1623)):
         values.update(range(first, last+1))
     return values
@@ -37,12 +37,13 @@ class SpecialEntry(unittest.IsolatedAsyncioTestCase):
     async def test_special_services_cannot_inherit_ordinary_permissions(self):
         inventory = deepcopy(self.b.world['inventory'])
         restricted = special_resources()
-        self.assertEqual(len(restricted), 78)
+        self.assertEqual(len(restricted), 80)
         shops = shop_capabilities()
-        self.assertEqual(restricted.intersection(map(int, capabilities())), {229,290})
-        self.assertEqual(set(SPECIAL_READS), {229,290})
+        self.assertEqual(restricted.intersection(map(int, capabilities())), {229,290,291,292,293,294})
+        self.assertEqual(set(SPECIAL_READS), {229,290,291,292,293,294})
         self.assertEqual(capabilities()['229'], dict(open=True,choices=[]))
-        self.assertEqual(capabilities()['290'], dict(open=True,choices=[2,3,4]))
+        for rid in range(290,295):
+            self.assertEqual(capabilities()[str(rid)], dict(open=True,choices=[2,3,4]))
         self.assertFalse(restricted.intersection(map(int, shops)))
         for shop in shops.values():
             self.assertFalse({80, 386}.intersection(map(int, shop['purchase_profiles'])))

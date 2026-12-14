@@ -51,6 +51,22 @@ class Trial(unittest.IsolatedAsyncioTestCase):
             self.h.dialog_session.receive(npc_dialog(b),290)
         self.t.observe(self.h,b)
 
+    async def test_verified_offer_does_not_move_to_another_town_or_a_matching_category(self):
+        from npc_policy import TRIAL_READS
+        h,t=self.h,self.t
+        for rid in range(291,295):
+            zone,x,y=TRIAL_READS[rid]
+            for current_map,resource in ((zone,290),('057',rid),(zone,rid)):
+                with self.subTest(zone=current_map,resource=resource):
+                    h.world['map']=current_map
+                    h.world['entities']['5:7'].update(resource=resource,cell=[x,y])
+                    h.dialog_session.dialog['resource']=resource
+                    self.assertIsNone(t.view(h))
+                    with self.assertRaises(ValueError):
+                        await t.submit(h,self.obj)
+                    self.assertEqual(h.sent,[])
+                    self.assertFalse(self.path.exists())
+
     async def test_confirmation_once_and_reopen_after_restart(self):
         h,t = self.h,self.t
         result=await asyncio.gather(t.submit(h,self.obj),t.submit(h,self.obj),return_exceptions=True)

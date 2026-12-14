@@ -28,14 +28,17 @@ INQUIRIES = {
            ((2,'更多关于黄金玻璃瓶'),(3,'魔法的镜子'),(4,'如何得到魔法的镜子')))),
     314: (('021',191,194), 'D123.1', (), ()),
 }
-SPECIAL_READS = {229: ('057', 162, 96), 290: ('057', 71, 90)}
+# D020.0.1–5 share the first three categories. This grants no delivery.
+TRIAL_READS = {290: ('057',71,90), 291: ('059',126,123), 292: ('060',93,145),
+               293: ('063',66,147), 294: ('067',212,142)}
+SPECIAL_READS = {229: ('057',162,96), **TRIAL_READS}
 TRIAL_MENU = ('我带来了好消息。我给你们带来了免费的装备', '体验道具一', '体验道具二', '体验道具三')
 
 
 def trial_page_current(flow, entity):
     """Only the original first menu can lead to one category, never an award."""
     d = flow.dialog
-    if (not d or d['resource'] != 290 or entity['resource'] != 290 or d['npc'] != entity['id']
+    if (not d or entity['resource'] not in TRIAL_READS or d['resource'] != entity['resource'] or d['npc'] != entity['id']
             or getattr(flow, 'trial_speaker', None) != (d['request_id'], entity.get('entry_generation'))
             or flow.requests.get(d['request_id'], {}).get('choice') != 1):
         return False
@@ -114,8 +117,8 @@ POLICY={
     201:{'open':'read_only','choices':{i:'read_only' for i in (2,12,22,32,42,63,64,72)},
          'basis':'D003.0.2. No generic 52, 62, 82, or enchantment.'},
     229:{'open':'read_only','choices':{},'basis':'D025.0.2 PC 1–36. No city or PK transfer.'},
-    290:{'open':'read_only','choices':{i:'read_only' for i in (2,3,4)},
-         'basis':'D020.0.1 PC 1–74. Categories only. Choices 12–31 can award an item and write a switch.'},
+    **{r:{'open':'read_only','choices':{i:'read_only' for i in (2,3,4)},
+         'basis':f'D020.0.{r-289} PC 1–74. Categories only. Choices 12–31 can award an item and write a switch.'} for r in TRIAL_READS},
     269:{'open':'restricted','choices':{},'basis':'D008.0.1: active 115 may read choice 1 only. No generic pet hand-in.'},
     322:{'open':'restricted','choices':{},'basis':'D010.0.1: even choice 1 requires the profession preview.'},
     **{r: {'open':'read_only','choices':{},

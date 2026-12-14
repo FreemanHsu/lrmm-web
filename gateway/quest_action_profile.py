@@ -67,4 +67,5 @@ def menu_allowed(resource, world):
     quests=world.get('quests')
     return (world.get('map')=='017' and world.get('quests_snapshot_complete') is True
         and type(quests) is dict and quests.get('1')==2
+        and not any(str(i) in quests for i in range(3,13))
         and ('2' not in quests or type(quests['2']) is int and quests['2']==1))
