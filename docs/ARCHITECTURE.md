@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[神树问路](evidence/client-phase-9/tree-inquiry.md)由 npc_policy 校验脚本回复、请求和说话人，npc-ui 用当前地图与已登记路标生成预览。quest-journal 只消费已同步的任务行与背包投影。原版图按任务号加载，正文随背包和等级刷新。网关和网页均在已出现后续任务时拦截初次询问。
+
 组队 HUD 共用 BattleHUD.createCard、paintCard 和 meter。卡片只处理文本与进度条，原服的选中代次、位置可信度、死亡状态、经验和手动核位仍由本线处理。自研服按自己的成员期和可见范围生成行。两条线沿用各自的连接和授权。
 
 [野外对话](evidence/client-phase-9/waypoints.md)延用同一套日常路线与 NPC 面板。dailyRouteText 按本段进入的地图提示危险。npc-ui 核对地点及当前实体，网关 npc_policy 在发送前独立校验。日常路线不发送对话或选项。
