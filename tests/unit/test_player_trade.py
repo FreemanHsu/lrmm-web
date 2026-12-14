@@ -563,7 +563,7 @@ class StandalonePair(unittest.IsolatedAsyncioTestCase):
         self.counter = 0
         self.a, self.b, self.c = [await self.enter(i) for i in range(3)]
 
-    async def enter(self, i, *, restart=False, settled=False):
+    async def enter(self, i, *, restart=False, settled=False, gateway=None):
         import bridge
         import standalone
         from unittest.mock import patch
@@ -571,7 +571,7 @@ class StandalonePair(unittest.IsolatedAsyncioTestCase):
 
         runtime = self.root / self.names[i]
         with patch.object(bridge, 'RUNTIME', runtime), patch.object(standalone, 'RUNTIME', runtime):
-            host = standalone.StandaloneBridge()
+            host = (gateway or standalone.StandaloneBridge)()
         host.social_allowed_names = frozenset(self.names)
         host.client = Client()
         host.client.zone.envelope = struct.pack('<IB', self.uid[i], 0)
@@ -708,6 +708,30 @@ class StandalonePair(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(report['status'], 'confirmed')
         self.assertEqual([x['gold_delta'] for x in report['sides']], [9, -9])
         self.assertEqual(report['net_gold_loss'], 0)
+        await self.check_third_party()
+
+    async def test_last_confirmation_loses_http_response_but_not_zone_receipt(self):
+        import sys
+        from unittest.mock import patch
+        with patch.object(sys, 'path', [str(_paths.ROOT/'tests/browser'), *sys.path]):
+            from interrupt_trade_reply import InterruptedTradeReply
+        self.a = await self.enter(0, gateway=InterruptedTradeReply)
+        await self.ready()
+        await self.send(self.b, 'confirm')
+        stale = self.command(self.a, 'confirm')
+        with self.assertRaises(ConnectionAbortedError):
+            await self.a.api_post('/api/player-trade', stale)
+        self.assertTrue(self.a.fired)
+        self.assertEqual(self.a._trade_store.value['status'], 'unconfirmed')
+        with self.assertRaises(ValueError):
+            await self.a.api_post('/api/player-trade', stale)
+        for host, peer, slot, count, funds in ((self.a, 7, 21, 10, 409), (self.b, 4, 6, 14, 391)):
+            await host.on_packet(bytes([0x85, slot, 1]) + wire_item(4370, count), 112)
+            await host.on_packet(balance(funds), 113)
+            await host.on_packet(notice(9, peer), 114)
+            self.assertEqual(host._trade_store.value['status'], 'confirmed')
+            self.assertEqual(host.client.sent.count(b'\xae'), 1)
+            self.assertIsNone(host._trade_timer)
         await self.check_third_party()
 
     async def test_peer_offline_before_second_ae_preserves_first_preimage(self):

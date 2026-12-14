@@ -338,6 +338,17 @@ function grouped(){
  }
  {
   const {ui,event,find,calls}=fixture();
+  event(2);find('confirm').onclick();const submit=find('commit');submit.onclick();
+  calls[0].reject(Error('confirmation reply lost'));await new Promise(setImmediate);
+  assert.equal(ui.uncertain.kind,'trade');submit.onclick();assert.equal(calls.length,1);
+  event(2);assert.ok(ui.uncertain);
+  event(3,{status:'confirming',allowed:[]});
+  assert.equal(ui.uncertain,null);assert.equal(find('commit'),undefined);
+  event(4,{status:'confirmed',allowed:['invite'],locked:false});
+  event(3);submit.onclick();assert.equal(calls.length,1);assert.equal(ui.trade.status,'confirmed');
+ }
+ {
+  const {ui,event,find,calls}=fixture();
   event(2,{status:'open',allowed:['gold','cancel'],max_gold:10});
   find('gold').onclick();assert.equal(calls[0].body.expected_gold,20);
   calls[0].reject(Error('lost'));await new Promise(setImmediate);
