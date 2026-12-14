@@ -73,7 +73,7 @@ from pet_positive_session import PetPositiveSession
 from pet_positive_skill import profile as pet_positive_profile
 from npc import npc_request,system_message
 from dialogs import DialogSession
-from npc_policy import POLICY,capabilities,field_read_current
+from npc_policy import POLICY,capabilities,field_read_current,trial_page_current
 from region_travel import prepare_travel,arrival_matches
 from fare_session import FareSession
 from profession_live import ProfessionLive, mentor_read
@@ -1559,6 +1559,8 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    revision=None if path=='/api/npc/open' else obj.get('revision')
    npc_request(entity['id'],choice)
    if path=='/api/npc/select' and (revision is None or choice not in policy['choices']):raise ValueError('此选项的结果尚未完成核验')
+   if entity['resource']==290 and path=='/api/npc/select' and not trial_page_current(flow,entity):
+    raise ValueError('体验道具分类已变化，请关闭后重新核对。')
    if self.inventory_intent or self.world['pickup_pending']:raise ValueError('请等待物品操作结果')
    if self.pending or self.world['combat']['target']:raise ValueError('请先停止移动和战斗')
    if not self.motion_proof or not reported_near(self.latest[0],entity['cell'],16,self.flags,self.width,self.height):raise ValueError('请靠近NPC并等待服务器位置确认')
@@ -1570,6 +1572,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     flow.travel_binding=(result['request_id'],travel.contact)
     flow.travel_observation=travel.observation
    if entity['resource']==281:flow.fare_speaker=(result['request_id'],entity.get('entry_generation'))
+   if entity['resource']==290 and choice==1:flow.trial_speaker=(result['request_id'],entity['entry_generation'])
    self.publish_dialog(result);epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone;request_id=result['request_id']
    owned=lambda:self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone and self.dialog_session is flow
    allowed=lambda:owned() and self.ready and current_speaker() and (not restricted or proof==mentor_read(self,obj['npc_key'],obj.get('npc_generation'),obj['expected_resource'])) and menu_allowed(entity['resource'],world) and world['entities'].get(obj['npc_key']) is entity and flow.pending is not None and flow.pending['request_id']==request_id and (not travel or travel.current(self,request_id))

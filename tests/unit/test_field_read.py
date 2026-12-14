@@ -4,7 +4,7 @@ import unittest
 
 import _paths
 import test_npc_session as fixtures
-from npc_policy import FIELD_READS, capabilities, field_read_current
+from npc_policy import FIELD_READS, SPECIAL_READS, capabilities, field_read_current
 
 
 def source(filename):
@@ -23,7 +23,7 @@ class FieldReads(unittest.IsolatedAsyncioTestCase):
         await fixtures.NpcSessionTests.asyncTearDown(self)
 
     def place(self, resource):
-        zone, x, y = FIELD_READS[resource]
+        zone, x, y = (FIELD_READS | SPECIAL_READS)[resource]
         self.b.world['map'] = zone
         self.npc.update(resource=resource, entry_generation=9, cell=[x, y])
         self.obj.update(expected_resource=resource, npc_generation=9)
@@ -43,13 +43,13 @@ class FieldReads(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(capabilities()[str(rid)], {'open':True, 'choices':[]})
 
     async def test_no_stale_or_wrong_location(self):
-        for rid in FIELD_READS:
+        for rid in FIELD_READS | SPECIAL_READS:
             self.place(rid)
             self.assertTrue(field_read_current(self.b.world, self.npc, 9))
             for value in (True, 9.0, 8, None):
                 with self.assertRaises(ValueError):
                     await self.b.api_post('/api/npc/open', dict(self.obj, npc_generation=value))
-            self.b.world['map'] = '057'
+            self.b.world['map'] = '111'
             with self.assertRaises(ValueError):
                 await self.b.api_post('/api/npc/open', self.obj)
             self.place(rid)
@@ -57,6 +57,47 @@ class FieldReads(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ValueError):
                 await self.b.api_post('/api/npc/open', self.obj)
         self.assertFalse(self.sent)
+
+    def test_special_locations_and_first_effects(self):
+        for rid, script, boundary, calls in [(229,'D025.0.2',36,['GetHeroName']), (290,'D020.0.1',74,[])]:
+            row, = [r for r in source('npcs.tsv') if int(r['id']) == rid]
+            self.assertEqual((row['functions'], int(row['header']), row['status']), (script, rid, 'verified'))
+            self.assertEqual((row['zone'].zfill(3), int(row['x']), int(row['y'])), SPECIAL_READS[rid])
+            self.assertEqual([r['api'] for r in source('calls.tsv') if r['function'] == script
+                              and min(map(int, r['positions'].split(','))) <= boundary], calls)
+
+    async def test_no_pk_or_city_choice_even_with_menu(self):
+        self.place(229)
+        await self.b.api_post('/api/npc/open', self.obj)
+        await self.b.on_packet(b'\xa7\3\0\7\0\0Menu\0'+b''.join(bytes([i,0])+b'Go\0' for i in range(2,8)),1)
+        for i in range(2,8):
+            with self.assertRaises(ValueError):
+                await self.b.api_post('/api/npc/select',dict(self.obj,choice=i,revision=1,request_id='move'))
+        self.assertEqual(self.sent,[b'\xa6\3\0\1\0'])
+
+    async def test_only_category_no_award_wrong_title_or_new_speaker(self):
+        self.place(290)
+        entries = [(0,'我带来了好消息。我给你们带来了免费的装备'),(2,'体验道具一'),(3,'体验道具二'),(4,'体验道具三')]
+        menu = b'\xa7\3\0\4'+b''.join(bytes([i,0])+t.encode('gb18030')+b'\0' for i,t in entries)
+        await self.b.api_post('/api/npc/open',self.obj)
+        await self.b.on_packet(menu,1)
+        flow = self.b.dialog_session
+        obj = dict(self.obj,request_id='page',choice=2,revision=flow.revision)
+        self.npc['entry_generation'] = 10
+        with self.assertRaises(ValueError):
+            await self.b.api_post('/api/npc/select',dict(obj,npc_generation=10))
+        self.npc['entry_generation'] = 9
+        label = flow.dialog['options'][0]
+        label['text'] = 'changed'
+        with self.assertRaises(ValueError):
+            await self.b.api_post('/api/npc/select',obj)
+        label['text'] = '体验道具一'
+        await self.b.api_post('/api/npc/select',obj)
+        await self.b.on_packet(b'\xa7\3\0\2\0\0Title\0\x0c\0Item\0',2)
+        for i in (2,3,4,*range(12,32)):
+            with self.assertRaises(ValueError):
+                await self.b.api_post('/api/npc/select',dict(obj,revision=flow.revision,choice=i,request_id='award'))
+        self.assertEqual(self.sent,[b'\xa6\3\0\1\0', b'\xa6\3\0\2\0'])
 
     async def test_first_page_only(self):
         # Hess can consume materials on the first contact. No generic open.

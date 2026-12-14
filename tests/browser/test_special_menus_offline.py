@@ -1,0 +1,52 @@
+"""Synthetic 057 dialogs in Chrome. No game connection, login or action."""
+from argparse import ArgumentParser
+
+from experience_controls import front, close
+from offline_page import run_page
+from test_social_scenes_offline import SOURCES, scene, visible, settle
+from test_world_shell_offline import VIEWPORTS, seed
+
+
+FIXTURE = """({resource, title, labels, first})=>{
+ const cell=resource===229?[162,96]:[71,90],speaker={kind:5,key:'5:3',id:3,resource,cell,entry_generation:7};
+ const world={...worldPreview.liveWorld,map:'057',entities:{'5:3':speaker}};
+ const options=labels.map((text,i)=>({id:first+i,text,text_encoding_valid:true}));
+ const dialog={npc:3,resource,options,text:title,text_encoding_valid:true,revision:1,request_id:'local'};
+ npcUI.sync({world,npc_session:{dialog},npc_capabilities:{229:{open:true,choices:[]},290:{open:true,choices:[2,3,4]}}});
+ npcUI.selected='5:3';npcUI.paint();
+}"""
+
+
+def verify(page,out,report):
+    report.update(synthetic=True,player_time_seconds=0,scenes={})
+    page.set_default_timeout(5000)
+    seed(page)
+    for width,height in VIEWPORTS:
+        page.set_viewport_size(dict(width=width,height=height))
+        settle(page)
+        for tag,resource,title,labels,first in [
+            ('travel',229,'目的地', ['传送至 '+n for n in ('贝赫鲁','黑尔斯波','米格瑞塔','鲁狄斯','PK场','伊斯拉布湿地')],2),
+            ('categories',290,'我带来了好消息。我给你们带来了免费的装备',['体验道具'+n for n in '一二三'],2),
+            ('skills',290,'请记住。每样物品，你只能领取一次！',['Q版'+n for n in
+                ('技能术','智高无上','狂击','爆走','无敌','速攻','急攻','圣光')],12),
+            ('armor',290,'请记住。每样物品，你只能领取一次！',['Q版['+n+']变身铠甲' for n in
+                ('变异拳击兔','变异邦迪','变异博士鹰','绿苞子','泡泡龙','黑球球')],20)]:
+            page.evaluate(FIXTURE,dict(resource=resource,title=title,labels=labels,first=first))
+            front(page,'npc-panel')
+            buttons=page.locator('#npc-options button')
+            assert buttons.all_inner_texts()==labels
+            assert '只读' in visible(page,'#npc-route-hint',scroll=True).inner_text()
+            for button in buttons.all():
+                assert visible(page,button,scroll=True).is_enabled()==(tag=='categories')
+                assert button.evaluate('n=>n.scrollWidth<=n.clientWidth+1')
+            visible(page,'#npc-close',scroll=True).hover()
+            scene(page,report['scenes'],out,f'{width}x{height}-{tag}','#npc-panel')
+            close(page,'npc-panel')
+        report['checks'].append(dict(width=width,height=height,enabled_categories=3,award_or_transfer=0))
+
+
+if __name__=='__main__':
+    parser=ArgumentParser(description=__doc__)
+    parser.add_argument('--output',required=True)
+    raise SystemExit(run_page(parser.parse_args().output,'special-menus-',
+        (*SOURCES,__file__,'tests/browser/test_social_scenes_offline.py'),verify))

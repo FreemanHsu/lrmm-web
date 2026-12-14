@@ -10,19 +10,36 @@ from region_travel import CHOICES, DIRECTIONS
 # switches, remove items or change map even when two labels look identical.
 FIELD_READS = {339: ('031', 202, 138), 308: ('035', 167, 65),
                309: ('036', 130, 69), 310: ('038', 148, 85)}
+SPECIAL_READS = {229: ('057', 162, 96), 290: ('057', 71, 90)}
+TRIAL_MENU = ('我带来了好消息。我给你们带来了免费的装备', '体验道具一', '体验道具二', '体验道具三')
+
+
+def trial_page_current(flow, entity):
+    """Only the original first menu can lead to one category, never an award."""
+    d = flow.dialog
+    if (not d or d['resource'] != 290 or entity['resource'] != 290 or d['npc'] != entity['id']
+            or getattr(flow, 'trial_speaker', None) != (d['request_id'], entity.get('entry_generation'))
+            or flow.requests.get(d['request_id'], {}).get('choice') != 1):
+        return False
+    expected = [dict(id=i, text=t, text_encoding_valid=True) for i, t in zip((0,2,3,4), TRIAL_MENU)]
+    return d.get('items') == expected and d['options'] == expected[1:]
 
 
 def field_read_current(world, entity, generation):
     resource = entity.get('resource')
-    if resource not in FIELD_READS:
+    location = FIELD_READS.get(resource) or SPECIAL_READS.get(resource)
+    if location is None:
         return True
-    zone, x, y = FIELD_READS[resource]
+    zone, x, y = location
     return (world.get('map') == zone and type(generation) is int and generation > 0
             and type(entity.get('entry_generation')) is int and entity['entry_generation'] == generation
             and entity.get('cell') == [x, y] and all(type(n) is int for n in entity['cell']))
 
 
 POLICY={
+    229:{'open':'read_only','choices':{},'basis':'D025.0.2 PC 1–36. No city or PK transfer.'},
+    290:{'open':'read_only','choices':{i:'read_only' for i in (2,3,4)},
+         'basis':'D020.0.1 PC 1–74. Categories only. Choices 12–31 can award an item and write a switch.'},
     269:{'open':'restricted','choices':{},'basis':'D008.0.1: active 115 may read choice 1 only. No generic pet hand-in.'},
     322:{'open':'restricted','choices':{},'basis':'D010.0.1: even choice 1 requires the profession preview.'},
     **{r: {'open':'read_only','choices':{},

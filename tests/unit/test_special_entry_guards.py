@@ -6,7 +6,7 @@ from copy import deepcopy
 import _paths
 import test_gameplay
 from gameplay import attack_request
-from npc_policy import capabilities
+from npc_policy import capabilities, SPECIAL_READS
 from region_travel import DIRECTIONS
 from shop_session import shop_capabilities
 
@@ -39,7 +39,10 @@ class SpecialEntry(unittest.IsolatedAsyncioTestCase):
         restricted = special_resources()
         self.assertEqual(len(restricted), 78)
         shops = shop_capabilities()
-        self.assertFalse(restricted.intersection(map(int, capabilities())))
+        self.assertEqual(restricted.intersection(map(int, capabilities())), {229,290})
+        self.assertEqual(set(SPECIAL_READS), {229,290})
+        self.assertEqual(capabilities()['229'], dict(open=True,choices=[]))
+        self.assertEqual(capabilities()['290'], dict(open=True,choices=[2,3,4]))
         self.assertFalse(restricted.intersection(map(int, shops)))
         for shop in shops.values():
             self.assertFalse({80, 386}.intersection(map(int, shop['purchase_profiles'])))
@@ -48,7 +51,7 @@ class SpecialEntry(unittest.IsolatedAsyncioTestCase):
                 self.b.world['entities']['5:3'] = dict(kind=5, id=3, key='5:3', cell=[11,11], resource=resource)
                 obj = dict(epoch=1, request_id='service-'+str(resource),
                            npc_key='5:3', expected_resource=resource)
-                with self.assertRaisesRegex(ValueError, 'NPC服务'):
+                with self.assertRaisesRegex(ValueError, '重新选择' if resource in SPECIAL_READS else 'NPC服务'):
                     await self.b.api_post('/api/npc/open', obj)
                 with self.assertRaisesRegex(ValueError, '商店尚未'):
                     await self.b.api_post('/api/shop/open', obj)
