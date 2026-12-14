@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[八 AE](evidence/client-phase-8/skills.md#L174) 复用 pet_positive_other。目标取 kind、id、entry_generation、generation、resource、level，施法宠另核槽位与代次。本人用 result_observed 与施法宠 16 MP 消耗，目标效果仍未知。附近 9A 不充当本人结果，历史 prior_session 不触发动画。S5、S6 待联调。
+
 [九 AN](evidence/client-phase-9/quest-review.md#L136) 复用 quests_state、inventory_delta、entity、drop 及移除事件。例为任务 121 状态 1，背包 9，地面 1 堆，日志进度仍 9/10。私有包更新到 10 后移除来源提示，仍待完成更新。S6 独立击杀进度需另有权威字段。[七 T](evidence/client-phase-7/party.md#L120) 复用 party_state 和答复时的 invitation_id。后到邀请不延长本地期限。S7 须为不同邀请提供各自的编号和结果。均无新增请求。
 
 [十 AD](evidence/client-phase-10/events.md#L265) 沿用 `POST /api/guild/store`，入参 epoch、entry_generation、revision。仅对当前查询者的有效非空同步回复增加可选顶层 `guild_store_contents`。合成示例为 `{"pets":[{"slot":0,"resource":278,"level":35}],"items":[{"slot":3,"item":5917,"count":1}]}`。两组槽号分别在 0–19 内唯一，level 为基础等级。明细不进状态、事件或持久记录。只在两组长度与 `guild_members.vault.counts` 相符时展示。未知计数不能按零格处理。closed 表示请求归还已发出。S7、S8 需核对会籍变动、名单版本、租用期限及独立归还确认。

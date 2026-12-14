@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[八 AE](evidence/client-phase-8/skills.md#L174) 由 [PetPositivePresentation](../web/pet-positive-presentation.js)复核技能、主人、两只出战宠的代次和槽位，再由世界绘制队列将特效排在目标宠之后。[远端展示](../web/remote-presence.js)靠可见实体绑定，不共享本人的回执或 MP。
+
 [任务簿](../web/quest-journal.js)按完整任务日志取行，按背包取持有量，视野只影响同图怪物和地面物提示。[路线选择](../web/quest-action-ui.js)读取同一会话，复用旅行面板预览。查看任务、接取确认和移动分属不同操作。[队伍网关](../gateway/social_party_session.py)保留首份有效邀请，将答复绑定本次入图、邀请和当前同屏对象。收到第二份不替换、不排队，原版弹窗和网页行为见[七 T](evidence/client-phase-7/party.md#L120)。
 
 [公会仓库](../gateway/guild_store.py)以当前连接、入图、名单版本及会员身份绑定单次等待。打开前落盘，收到清单后在原连接请求归还，遇占用不代为归还。持久记录只含作用域、进度和占用格数。[社交面板](../web/social-ui.js)复核成员、名单和占用数后接收本次明细。频道更新不能凭空恢复明细，权限失效时清除。详见[十 AD](evidence/client-phase-10/events.md#L265)。
