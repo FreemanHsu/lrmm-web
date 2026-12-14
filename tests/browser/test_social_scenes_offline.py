@@ -323,6 +323,18 @@ def exercise(page, out, report, size):
     for action in ('transfer','leave'):
         assert visible(page, f'[data-party-action="{action}"]', scroll=True).is_enabled()
     shot('party')
+    # Same-revision HP event before the synthetic HTTP response.
+    page.evaluate("socialFixture.nextLeave('missing')")
+    visible(page, '[data-party-action="leave"]', scroll=True).click()
+    page.locator('#social-status').get_by_text('未能核实发送结果', exact=False).wait_for()
+    assert '42/150' in panel.inner_text() and not panel.locator('button:enabled').count()
+    shot('party-leave-unknown')
+    page.evaluate("socialFixture.party('joined')")
+    page.evaluate("socialFixture.nextLeave('completed')")
+    visible(page, '[data-party-action="leave"]', scroll=True).click()
+    panel.get_by_text('已离开队伍。', exact=True).wait_for()
+    assert not panel.locator('.social-row').count()
+    shot('party-leave-observed')
     panel = page.locator('#social-party')
     page.evaluate("socialFixture.party('full')")
     assert panel.locator('.social-row').count() == 4
@@ -398,12 +410,14 @@ def exercise(page, out, report, size):
     page.evaluate("socialFixture.trade('cancelled')")
     settle(page)
     posts = page.evaluate('n=>socialFixture.posts.slice(n)', start)
-    assert len(posts) == 2, posts
+    assert len(posts) == 4, posts
+    assert all(p['path'] == '/api/party' and p['body']['action'] == 'leave' for p in posts[2:])
+    assert posts[2]['body']['revision'] < posts[3]['body']['revision']
     assert posts[0]['path'] == '/api/chat/channel' and posts[0]['body']['text'] == '附近你好iqm'
     assert posts[1]['path'] == '/api/chat/contact' and posts[1]['body']['name'] == 'East'
     assert not page.evaluate('__offlineForbidden')
-    report['checks'].append(dict(viewport=size, synthetic_posts=['local', 'friend_invite'],
-                                 trade_writes=0, party_writes=0, guild_writes=0,
+    report['checks'].append(dict(viewport=size, synthetic_posts=['local', 'friend_invite', 'leave_missing', 'leave_observed'],
+                                 trade_writes=0, party_writes=2, guild_writes=0,
                                  guild_revoked=True, stale_commit=False))
 
 

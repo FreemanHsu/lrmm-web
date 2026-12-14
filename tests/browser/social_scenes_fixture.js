@@ -20,7 +20,7 @@ async (withAvatar=false) => {
  const emit=(type,fields)=>l.event({id:l.lastId+1,epoch,type,...structuredClone(fields)});
  const member=(name,entity_id,leader,point)=>({name,entity_id,leader,map:w.map,
   level:31,hp:108,max_hp:150,cell:[...point]});
- let serial=10,chat,party,player_trade;
+ let serial=10,chat,party,player_trade,leaveReply;
  function roster(mode){
   const invite=mode==='invitation',joined=mode==='joined'||mode==='full';
   const notice=invite?'收到组队邀请。本地答复时限 30 秒，到期不会自动答复。':
@@ -68,6 +68,16 @@ async (withAvatar=false) => {
   posts.push({path,body:structuredClone(body)});
   if(body.epoch!==epoch||body.entry_generation!==entry_generation||!body.request_id)
    throw Error('Missing current entry');
+  if(path==='/api/party'&&body.action==='leave'&&body.revision===party.revision&&leaveReply){
+   const mode=leaveReply;leaveReply=null;
+   party.members[1].hp=42;
+   await emit('party_state',{party});
+   if(mode==='missing')return {};
+   party=roster('idle');
+   party.notice='已离开队伍。';
+   party.operation={action:'leave',status:'observed',request_id:body.request_id};
+   return structuredClone({party});
+  }
   if(path==='/api/chat/channel'&&body.channel==='local'){
    const row={id:1,epoch,text:body.text,request_id:body.request_id,channel:'local',
     direction:'outgoing',status:'sent_unconfirmed'};
@@ -200,6 +210,7 @@ async (withAvatar=false) => {
     messages:[{sender:peer.name,text:'只给会员'}]});
    await emit('guild_state',{entry_generation,guild_view});
   },
+  nextLeave(mode){leaveReply=mode},
   async party(mode){
    party=roster(mode);
    if(mode==='full'){

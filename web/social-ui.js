@@ -202,8 +202,11 @@
    try{
     const result=await this.post(kind==='party'?'/api/party':'/api/player-trade',body);
     if(this.flight!==ticket||!this.current())return;
-    if(this[kind]===view&&result?.[key[kind]]?.revision>revision)this.apply(kind,result[key[kind]]);
-    if(this[kind]===view)throw Error('没有收到当前操作状态');
+    // HP and position updates replace the party object without changing
+    // its revision. They cannot acknowledge a request or supersede a newer reply.
+    const reply=result?.[key[kind]];
+    if(reply?.revision>this[kind].revision)this.apply(kind,reply);
+    if(this[kind].revision<=revision)throw Error('没有收到当前操作状态');
     this.note('');
    }catch(error){
     if(this.flight!==ticket)return;

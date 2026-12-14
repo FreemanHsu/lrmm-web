@@ -345,6 +345,38 @@ function grouped(){
   assert.equal(calls.length,0);
  }
  {
+  const results=[];
+  for(const mode of ['completed','missing','wrongEntry','streamFirst','intermediate','sameVersion']){
+   const {ui,calls,roster,initial,mine,peer}=grouped();
+   const task=ui.send('party','leave',initial);
+   assert.equal(calls.length,1);
+   const stream=roster(mode==='streamFirst'?5:mode==='intermediate'?3:mode==='sameVersion'?4:2,
+    [mine,{...peer,hp:42}]);
+   const left={...initial,revision:4,members:[],capabilities:{invite:true}};
+   if(mode==='wrongEntry')left.entry_generation++;
+   calls[0].resolve(mode==='missing'?{}:{party:left});
+   await task;
+   const pending=['missing','wrongEntry'].includes(mode);
+   if(pending){
+    const retry=ui.send('party','leave',ui.party);
+    calls[1]?.resolve({});
+    await retry;
+   }
+   results.push([mode,ui.party.revision,ui.party.members[1]?.hp,!!ui.uncertain,calls.length]);
+   if(pending){
+    roster(2);
+    assert.equal(ui.allowed('party','leave'),false);
+    roster(3);
+    assert.equal(ui.uncertain,null);
+   }
+   if(['sameVersion','streamFirst'].includes(mode))assert.equal(ui.party,stream);
+  }
+  assert.deepEqual(results,[
+   ['completed',4,undefined,false,1],['missing',2,42,true,1],['wrongEntry',2,42,true,1],
+   ['streamFirst',5,42,false,1],['intermediate',4,undefined,false,1],['sameVersion',4,42,false,1]
+  ]);
+ }
+ {
   const {roster,mine,peer,text,panel,calls}=grouped();
   const revived={...peer,map:'057',hp:0,max_hp:595,hp_pending:true};
   roster(3,[{...mine,hp_pending:true},revived]);
@@ -456,6 +488,18 @@ function grouped(){
  }
  {
   const {ui,event,find,calls}=fixture();
+  // The trade response can also follow a repeated snapshot or the intermediate confirming state.
+  for(const revision of [2,3]){
+   const f=fixture();
+   f.event(2);
+   f.find('confirm').onclick();f.find('commit').onclick();
+   f.event(revision,revision===2?{}:{status:'confirming',allowed:[]});
+   f.calls[0].resolve({player_trade:{...f.ui.trade,revision:4,status:'confirmed',allowed:[],locked:false}});
+   await new Promise(setImmediate);
+   assert.equal(f.ui.trade.status,'confirmed');
+   assert.equal(f.find('commit'),undefined);
+   assert.equal(f.calls.length,1);
+  }
   event(2);find('confirm').onclick();const submit=find('commit');submit.onclick();
   calls[0].reject(Error('confirmation reply lost'));await new Promise(setImmediate);
   assert.equal(ui.uncertain.kind,'trade');submit.onclick();assert.equal(calls.length,1);
