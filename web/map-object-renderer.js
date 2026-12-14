@@ -119,5 +119,48 @@ function drawGround(ctx,atlas,world,camera){
   }
  }
 }
-root.MapObjectRenderer={validateWorld,draw,drawGround};
+// A single, opaque viewport per destination. Ground atlas and tile arrays
+// are immutable for a selected map. Keep all depth-sorted objects live.
+const backgrounds=new WeakMap();
+const padX=128,padY=64,maxPixels=3*1024*1024;
+function base(ctx,atlas,world,camera){
+ ctx.fillStyle='#263331';
+ ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);
+ drawGround(ctx,atlas,world,camera);
+}
+function drawBase(ctx,atlas,world,camera){
+ const dest=ctx.canvas,{width,height}=dest;
+ const w=width+2*padX,h=height+2*padY;
+ if(!dest.ownerDocument||!width||!height||w*h>maxPixels||w>8192||h>8192){
+  backgrounds.delete(dest);
+  return base(ctx,atlas,world,camera);
+ }
+ let cache=backgrounds.get(dest);
+ if(!cache||cache.canvas.width!==w||cache.canvas.height!==h){
+  backgrounds.delete(dest);
+  const canvas=dest.ownerDocument.createElement('canvas');
+  canvas.width=w;canvas.height=h;
+  const paint=canvas.getContext('2d',{alpha:false});
+  if(!paint)return base(ctx,atlas,world,camera);
+  cache={canvas,paint};
+  backgrounds.set(dest,cache);
+  canvas.addEventListener('contextlost',()=>{cache.atlas=cache.world=cache.tiles=null});
+ }
+ if(cache.paint.isContextLost?.()){
+  cache.atlas=null;
+  return base(ctx,atlas,world,camera);
+ }
+ // Match Math.round(tile - camera), including exact negative half-pixels.
+ const x=-Math.round(-camera.x),y=-Math.round(-camera.y);
+ if(cache.atlas!==atlas||cache.tiles!==world.ground||cache.world!==world||
+    x<cache.x||x>cache.x+w-width||y<cache.y||y>cache.y+h-height){
+  const origin={x:x-padX,y:y-padY};
+  cache.atlas=null;
+  cache.paint.imageSmoothingEnabled=false;
+  base(cache.paint,atlas,world,origin);
+  Object.assign(cache,{...origin,atlas,tiles:world.ground,world});
+ }
+ ctx.drawImage(cache.canvas,x-cache.x,y-cache.y,width,height,0,0,width,height);
+}
+root.MapObjectRenderer={validateWorld,draw,drawGround,drawBase};
 })(window);

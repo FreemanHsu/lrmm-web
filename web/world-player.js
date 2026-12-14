@@ -985,8 +985,8 @@ function render(){
  window.minimapUI?.paint({data,ground,liveMode,ready:live?.ready,epoch:live?.epoch,generation:live?.generation,world:liveWorld,player:sim?.player,pets:sim?.pets});
  if(followCamera){camera.x=sim.player.pos.x-canvas.width/2;camera.y=sim.player.pos.y-canvas.height/2}
  window.Experience?.refreshHover?.(camera);
- ctx.imageSmoothingEnabled=false;ctx.fillStyle='#263331';ctx.fillRect(0,0,canvas.width,canvas.height);
- window.MapObjectRenderer.drawGround(ctx,ground,data,camera);
+ ctx.imageSmoothingEnabled=false;
+ window.MapObjectRenderer.drawBase(ctx,ground,data,camera);
  const layers=[[],[],[]];
  for(const o of data.objects){if(!o.visible)continue;const t=data.textures[o.texture];if(!visible(o.x+t.dx,o.y+t.dy,t.w,t.h))continue;layers[o.category].push(o)}
  layers[2].sort((a,b)=>a.y-b.y||a.id-b.id);
