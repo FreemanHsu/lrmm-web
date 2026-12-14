@@ -93,9 +93,11 @@ function receipt(op,context){
   exactKeys(op.expected,['mp','cost'])&&uint(op.expected.mp,65535)&&op.expected.mp>=profile.cost&&op.expected.cost===profile.cost&&
   typeof op.request_id==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(op.request_id);
 }
+const spectatorMode=Symbol('spectator');
 class PetFamilyPresentation {
- constructor(pack,{now=()=>performance.now(),audioFactory=url=>new Audio(url),baseUrl='pet-family/',soundEnabled=false,volume=1,pickVariant=()=>Math.floor(Math.random()*3)}={}){
-  this.pack=validPack(pack)?pack:null;this.now=now;this.audioFactory=audioFactory;this.baseUrl=baseUrl;this.pickVariant=pickVariant;
+ constructor(pack,{now=()=>performance.now(),audioFactory=url=>new Audio(url),baseUrl='pet-family/',soundEnabled=false,volume=1,pickVariant=()=>Math.floor(Math.random()*3)}={},mode){
+  this.observer=mode===spectatorMode;
+  this.pack=this.observer||validPack(pack)?pack:null;this.now=now;this.audioFactory=audioFactory;this.baseUrl=baseUrl;this.pickVariant=pickVariant;
   this.context=null;this.contextIdentity=null;this.seenContext=null;this.seen=new Set();this.instances=[];this.soundStates=new Map();
   this.soundEnabled=soundEnabled===true;this.volume=1;this.setVolume(volume);this.destroyed=false;
   Object.defineProperty(this,'limitations',{value:Object.freeze(['target_action2_and_species_audio_unimplemented','windows_audio_and_same_tick_phase_unverified','windows_crt_random_state_not_reproduced','request_limit_256_per_context',...(!this.pack?['invalid_asset_pack']:[])]),enumerable:true});
@@ -112,13 +114,26 @@ class PetFamilyPresentation {
   if(!sameContext(this.context,this.contextIdentity)||this.context.world.map!==this.contextIdentity.map){this.reset(null);return false}return true;
  }
  observe(operation,context,binding){
-  if(!this._live()||!this.pack||context!==this.context||!receipt(operation,context))return false;
+  if(this.observer||!this._live()||!this.pack||context!==this.context||!receipt(operation,context))return false;
   const id=operation.request_id;
   if(this.seen.has(id)||this.seen.size>=MAX_REQUESTS)return false;
   // Consume missing/currently incompatible bindings too: never backfill visuals.
   this.seen.add(id);
   const target={key:'4:'+operation.target.id,resource:operation.target.resource,entry_generation:operation.target.generation};
   if(!identity(binding)||!sameCaster(operation.caster,binding.caster)||!sameTarget(target,binding.target))return false;
+  return this._begin(id,operation,binding);
+ }
+ // 9A identifies a visible cast only. No owner receipt, audio, MP or control state.
+ spectator(event,context,binding){
+  if(this.observer||this.destroyed||!this.pack||!validContext(context)||!identity(binding)||
+     binding.casterDead||binding.targetDead||event?.raw_result!==1)return null;
+  const profile=casterProfile(binding.caster);
+  if(![327,341].includes(binding.caster.resource)||event.skill!==profile.skill||event.level!==profile.level)return null;
+  const visual=new PetFamilyPresentation(this.pack,{now:this.now},spectatorMode);
+  visual.reset(context);
+  return visual._begin(null,event,binding)?visual:null;
+ }
+ _begin(id,operation,binding){
   // spl013/073 have identical slots to spl012/072, including the same rank
   // 3/4 random branch for skill 21. Only the visual resources are shared.
   const artLevel=operation.level===4?3:operation.level;
@@ -231,7 +246,7 @@ class PetFamilyPresentation {
   if(state.playing)return;if(this._soundExpired(state,this.now())){this._releaseSound(sound,true);return}state.playing=true;
  }
  _playSound(instance,id,kind,time,effect=null){
-  if(!this.soundEnabled||!Number.isFinite(time)||this.soundStates.size>=MAX_SOUNDS)return;let sound;
+  if(this.observer||!this.soundEnabled||!Number.isFinite(time)||this.soundStates.size>=MAX_SOUNDS)return;let sound;
   try{
    const spec=this.pack.sounds[id];sound=this.audioFactory(this.baseUrl+spec.file);
    if(!sound||typeof sound.play!=='function'||typeof sound.pause!=='function')return;

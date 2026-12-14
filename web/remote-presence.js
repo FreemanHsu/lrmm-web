@@ -106,6 +106,11 @@ class RemotePresence {
    if(binding)cast.fire=root.lowFireballPresentation?.spectator?.(event.level,
     {world:w,epoch:live.epoch,generation:live.generation},binding);
   }
+  if(e.kind<3&&t.kind===4&&[15,21].includes(event.skill)&&event.raw_result===1){
+   const binding=this.petBinding(e,t);
+   if(binding)cast.pet=root.SkillArt?.remotePet?.()?.spectator?.(event,
+    {world:w,epoch:live.epoch,generation:live.generation},binding);
+  }
   this.casts.set(e.key,cast);
  }
  fireBinding(e,t){
@@ -116,13 +121,28 @@ class RemotePresence {
    mapWidth:data.width,mapHeight:data.height,logicTick:Math.floor(sim.time/25),
    ownerCell:caster.cell,targetCell:actor.cell,dead:false,targetAction4Steps:0};
  }
+ petBinding(e,t){
+  const {remoteActors,data,sim,liveWorld:w}=this.view;
+  const casterActor=remoteActors.get(e.key)?.player,targetActor=remoteActors.get(t.key)?.player;
+  if(!casterActor||!targetActor||!data||!sim||!ownerOf(w,e)||e.status===1||t.status===1||
+     t.kind!==4||t.hp===0||e.kind>2||![327,341].includes(e.resource))return null;
+  return {caster:{slot:e.kind,generation:e.entry_generation,resource:e.resource,level:e.level},
+   target:{key:t.key,resource:t.resource,entry_generation:t.entry_generation},casterActor,targetActor,
+   mapWidth:data.width,mapHeight:data.height,logicTick:Math.floor(sim.time/25),
+   casterAction:root.gameplay.action(e.key,casterActor.action),
+   targetAction:root.gameplay.action(t.key,targetActor.action),casterDead:false,targetDead:false};
+ }
  stepCasts(){
   if(!this.casts.size)return;
   for(const [key,cast] of this.casts){
-   if(!cast.fire)continue;
+   if(!cast.fire&&!cast.pet)continue;
    const e=this.view.liveWorld?.entities[key];
    if(!e){this.casts.delete(key);continue}
    const frame=this.castFrame(e,root.gameplay.action(key,this.view.remoteActors.get(key)?.player.action));
+   if(frame?.petBinding){
+    cast.pet.step25ms([frame.petBinding]);
+    if(!cast.pet.instances.length)delete cast.pet;
+   }
    if(frame?.binding){
     cast.fire.step25ms(frame.binding);
     if(!cast.fire.current)delete cast.fire;
@@ -132,17 +152,18 @@ class RemotePresence {
  drawTarget(ctx,t){
   if(!this.casts.size)return;
   for(const [key,cast] of this.casts){
-   if(!cast.fire||cast.target!==t.key)continue;
+   if((!cast.fire&&!cast.pet)||cast.target!==t.key)continue;
    const e=this.view.liveWorld?.entities[key];
    if(!e||this.view.liveWorld.entities[t.key]!==t)continue;
    const frame=this.castFrame(e,root.gameplay.action(key,this.view.remoteActors.get(key)?.player.action));
+   if(frame?.petBinding)cast.pet.drawTargetAfterBody(ctx,frame.petBinding,this.view.camera);
    if(frame?.binding)cast.fire.drawTargetAfterBody(ctx,frame.binding,this.view.camera);
   }
  }
  castFrame(e,action){
   const cast=this.casts.get(e.key);if(!cast)return null;
   const age=performance.now()-cast.start,{liveWorld:w,live}=this.view;
-  if(!live.ready||!w||!Number.isFinite(age)||age<0||age>=(cast.heal?2075:cast.fire?5000:1300)||cast.world!==w||
+  if(!live.ready||!w||!Number.isFinite(age)||age<0||age>=(cast.heal?2075:(cast.fire||cast.pet)?5000:1300)||cast.world!==w||
      cast.entry!==live.entryGeneration||cast.epoch!==live.epoch||cast.stream!==live.generation||
      this.doc.hidden||e.status===1||cast.generation!==e.entry_generation||
      w.entities[cast.target]?.entry_generation!==cast.targetGeneration||e.kind!==3&&!ownerOf(w,e)){
@@ -155,7 +176,12 @@ class RemotePresence {
    if(!binding||!cast.fire.retainActors(binding)){this.casts.delete(e.key);return null}
    if(cast.poseStopped)cast.fire.cancelPose();
   }
-  return {cast,age,tick:Math.floor(age/25),binding};
+  let petBinding;
+  if(cast.pet){
+   petBinding=this.petBinding(e,w.entities[cast.target]);
+   if(!petBinding||!cast.pet.retainActors([petBinding])){this.casts.delete(e.key);return null}
+  }
+  return {cast,age,tick:Math.floor(age/25),binding,petBinding};
  }
  // Run before the ordinary reducers, so a stale equipment delta cannot
  // mutate a new player that happens to occupy the same network slot.
@@ -235,7 +261,9 @@ class RemotePresence {
    if(frame?.cast.heal)root.selfHealPresentation?.drawAt?.(frame.tick,ctx,a.pos,camera);
    if(frame?.binding)frame.cast.fire.drawCasterAfterBody(ctx,frame.binding,camera);
   }else{
-   drawn=game.sprite(e.resource,a,e.status,e.key,e.kind);
+   if([327,341].includes(e.resource)&&ownerOf(w,e))root.SkillArt?.remotePet?.();
+   const pose=frame?.petBinding?frame.cast.pet.casterPose(frame.petBinding):null;
+   drawn=game.sprite(e.resource,a,e.status,e.key,e.kind,pose);
    const owner=ownerOf(w,e);
    if(owner?.name)name+=' · '+owner.name;
   }

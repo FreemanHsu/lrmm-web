@@ -992,8 +992,11 @@ class GameplayUI {
   }
   const resourceKey=this.actorResourceKey(resource,kind),marked=this.markedNpc(resource,kind),pack=marked||(resourceKey&&(this.actorAssets||GAMEPLAY_ASSETS)[resourceKey]),im=resourceKey&&this.images[resourceKey];if(!pack||(!marked&&(!im?.complete||!im.naturalWidth)))return false;
   const hit=kind===4&&resource===419&&pose?.action===4&&a?.action===0&&this.action(key,a.action)===0;
+  const remoteCast=kind<3&&[327,341].includes(resource)&&pose?.pet_family_skill===true&&pose.action===3&&
+   a?.action===0&&this.action(key,a.action)===0&&this.v.remoteActors?.get(key)?.player===a&&
+   this.world?.entities[key]?.kind===kind&&this.world.entities[key].resource===resource;
   const petCast=kind===4&&(([269,208].includes(resource)&&pose?.pet_skill20===true)||([327,341,2034,2035].includes(resource)&&pose?.pet_family_skill===true)||(resource===278&&pose?.pet_skill18===true))&&pose?.action===3&&a?.action===0&&this.action(key,a.action)===0&&this.petActor(a.serverSlot)===a&&this.world?.pets?.['0:'+(a.serverSlot-1)]?.generation===a.generation;
-  const override=status!==1&&(pose?.action===2||hit||petCast)&&Number.isInteger(pose.direction)&&pose.direction>=0&&pose.direction<8&&Number.isInteger(pose.step)&&pose.step>=0&&pack.clips[`${pose.action}:${pose.direction}`]?.steps[pose.step]?pose:null;
+  const override=status!==1&&(pose?.action===2||hit||petCast||remoteCast)&&Number.isInteger(pose.direction)&&pose.direction>=0&&pose.direction<8&&Number.isInteger(pose.step)&&pose.step>=0&&pack.clips[`${pose.action}:${pose.direction}`]?.steps[pose.step]?pose:null;
   let action=status===1?5:override?override.action:performance.now()-(this.attacks.get(key)||-1e6)<450?2:a?.action||0;
   const clip=pack.clips[`${action}:${override?.direction??a?.direction??0}`]||pack.clips['0:0'];if(!clip?.steps.length)return false;
   let t=(Number.isFinite(a?.elapsed)?a.elapsed:performance.now())%clip.duration,frame=clip.steps.at(-1);for(const f of clip.steps){if(t<f.ms){frame=f;break}t-=f.ms}if(override)frame=clip.steps[override.step];

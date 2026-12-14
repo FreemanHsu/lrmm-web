@@ -67,6 +67,23 @@ async function run(){
  art.clear();
  w.PET_FAMILY_ASSETS={valid:true};pending.shift().onload();await late;
  assert.equal(w.petFamilyPresentation,null);
+ assert.equal(art.remotePet(),null);
+ assert.equal(art.remotePet(),null);
+ assert.equal(pending.length,1);
+ const remoteTask=pending.shift();
+ art.clear();
+ w.PET_FAMILY_ASSETS={valid:true};remoteTask.onload();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(art.remotePet(),null);
+ assert.equal(pending.length,1);
+ w.PET_FAMILY_ASSETS={valid:true};pending.shift().onload();
+ await new Promise(resolve=>setImmediate(resolve));
+ const observer=art.remotePet();
+ assert.ok(observer?.pack);assert.equal(w.petFamilyPresentation,null);
+ assert.equal(art.remotePet(),observer);
+ await art.syncPet(null,valid);
+ assert.equal(art.remotePet(),observer);
+ art.clear();assert.ok(observer.destroyed);
  console.log('Area art demand, deduplication, stale events, errors, active skill deltas and teardown verified');
 }
 run().catch(e=>{console.error(e);process.exitCode=1});
