@@ -90,6 +90,25 @@ function paintText(node,text,encodingValid){
 }
 // Keep the received text intact. A named landmark is an optional direction,
 // never a new dialog option or evidence of quest progress.
+const clueDestinations=new Map([
+ [266,['odin']],[270,['shira']],[259,['heri','manpis','elder','odin']],
+ [319,['gordon','shira']],[224,['shira']],[286,['preda']],[314,['elder']]
+]);
+function walkingClue(world,d,select){
+ const key=d?.inquiry_route,route=root.DailyRoute;
+ if(!key||!route||!clueDestinations.get(d.resource)?.includes(key)||
+    d.text_encoding_valid!==true||!d.text||d.options?.length!==0)return null;
+ const speaker=world?.entities?.['5:'+d.npc];
+ if(speaker?.resource!==d.resource||!specialSpeaker(world,speaker)||
+    d.speaker_generation!==speaker.entry_generation)return null;
+ const options=Array.from(select.options).filter(o=>o.value===key&&!o.disabled);
+ if(options.length!==1)return null;
+ const target=route.itinerary(world.map,key).at(-1);
+ const label=route.landmarkLabel(target,key),point=route.edge(target,key)?.anchor;
+ if(!label||!point||!options[0].text.endsWith(label))return null;
+ const place=options[0].text.replace('（只询问）','');
+ return {key,text:place+'（'+point.x+'，'+point.y+'）'};
+}
 function travelHint(map,d){
  if(d?.resource===259&&map==='060'&&d.text_encoding_valid===true&&d.text==='*** 继续任务之前, 你需要到黑尔斯波入口去找奥丁(X：195，Y：76)')
   return '奥丁在黑尔斯波入口（153，156）。关闭对话后可在日常路线中选择奥丁。';
@@ -340,6 +359,40 @@ class NpcUI {
   portrait.style.backgroundPosition=(-f.sx)+'px '+(-f.sy)+'px';
   portrait.style.zoom=String(Math.min(1,98/f.w,112/f.h));
  }
+ paintClue(hint,d,fallback){
+  const select=this.$('daily-destination'),live=this.v.live;
+  const clue=live.ready&&walkingClue(this.world,d,select);
+  if(!clue){
+   this.clue=null;
+   if(hint.textContent!==fallback)hint.textContent=fallback;
+   hint.hidden=!fallback;
+   return;
+  }
+  const stamp=()=>JSON.stringify([this.generation,live.epoch,live.entryGeneration,live.generation,
+   d.request_id,d.revision,d.npc,d.resource,d.speaker_generation,d.text,d.inquiry_route]);
+  const key=stamp();
+  const busy=()=>this.busy||this.flow.pending||this.flow.uncertain||select.disabled;
+  if(this.clue?.dialog!==d||this.clue.stamp!==key){
+   const button=document.createElement('button');
+   button.type='button';button.textContent='查看路线';
+   button.title='在日常路线中预览，不会自动步行';
+   button.onclick=event=>{
+    if(event.detail>1||this.clue?.button!==button||this.flow.dialog!==d||!live.ready||
+       this.v.live!==live||stamp()!==key||busy()||button.disabled||
+       walkingClue(this.world,d,select)?.text!==clue.text)return;
+    this.$('npc-routes').open=true;
+    this.$('npc-panel').scrollTop=0;
+    select.value=clue.key;select.dispatchEvent(new Event('change'));
+    const preview=this.$('daily-route-preview');
+    if(select.value===clue.key&&!select.disabled&&!preview.disabled)preview.click();
+    select.focus({preventScroll:true});
+   };
+   hint.replaceChildren('本服位置 · '+clue.text,button);
+   hint.hidden=false;
+   this.clue={dialog:d,stamp:key,button};
+  }
+  this.clue.button.disabled=!!busy();
+ }
  paint(){
   const $=this.$,ready=!!this.world&&this.v.live.ready,d=this.flow.dialog,pending=this.flow.pending;
   this.paintTrial();this.paintKelly();
@@ -362,8 +415,7 @@ class NpcUI {
    const text=!ready?'':d?.resource===290&&this.flow.trial?.status==='available'?
     '列表仅供查看。下方可单独预览领取 Q版技能术。':dittReview(this.world,d?.resource)?
     dittHint(d):[265,269,322].includes(d?.resource)?window.professionUI?.hint?.(d)||'':travelHint(this.world.map,d);
-   if(hint.textContent!==text)hint.textContent=text;
-   hint.hidden=!text;
+   this.paintClue(hint,d,text);
   }
   paintText($('npc-text'),d?d.text:(pending?.closed?'对话窗口已关闭，等待旧回复结束。':pending?'正在等待服务器…':''),d?.text_encoding_valid);
   $('npc-close').disabled=!ready||this.busy||!(d||pending)||!!pending?.closed;

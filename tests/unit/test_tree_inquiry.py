@@ -95,3 +95,46 @@ class TreeInquiry(unittest.IsolatedAsyncioTestCase):
                     revision=self.b.dialog['revision']))
             await self.b.api_post('/api/npc/close', dict(epoch=1, request_id=f'ask-{i}'))
         self.assertEqual(self.sent, [bytes.fromhex('a603000100')]*6)
+
+    async def test_clue_is_terminal_and_matches_original_step(self):
+        self.place(259)
+        reply = menu([], '*** 继续任务之前, 你需要到黑尔斯波入口去找奥丁(X：195，Y：76)'.encode('gb18030'))
+        await self.b.api_post('/api/npc/open', self.obj)
+        await self.b.on_packet(reply, 1)
+        self.assertNotIn('inquiry_route', self.b.dialog)
+        await self.b.api_post('/api/npc/close', dict(epoch=1, request_id=self.obj['request_id']))
+        await self.b.api_post('/api/npc/open', dict(self.obj, request_id='again'))
+        await self.b.on_packet(menu([(3, '是的')]), 2)
+        self.assertNotIn('inquiry_route', self.b.dialog)
+        await self.b.api_post('/api/npc/select', dict(self.obj, choice=3, request_id='ask',
+                                                      revision=self.b.dialog['revision']))
+        await self.b.on_packet(reply, 3)
+        self.assertEqual(self.b.dialog['inquiry_route'], 'odin')
+        self.assertEqual(self.b.dialog['speaker_generation'], 9)
+        self.assertNotIn('inquiry_choices', self.b.dialog)
+        self.assertEqual(len(self.sent), 3)
+        with self.assertRaises(ValueError):
+            await self.b.api_post('/api/npc/select', dict(self.obj, choice=3, request_id='again2',
+                                                          revision=self.b.dialog['revision']))
+        self.assertEqual(len(self.sent), 3)
+
+    async def test_clue_rejects_non_exact_terminal_reply_and_replaced_contact(self):
+        self.place(314)
+        original = '芝士堡遗址去找村长老奶奶(X：150 Y：95)吧'.encode('gb18030')
+        packets = [menu([], original+b' '), menu([], original+b'\x81'), menu([(2,'带我去找')], original),
+                   menu([], original), menu([], original), menu([], original), menu([], original)]
+        for i, packet in enumerate(packets):
+            self.place(314)
+            request = f'clue-{i}'
+            await self.b.api_post('/api/npc/open', dict(self.obj, request_id=request))
+            if i == 3:
+                self.npc['entry_generation'] += 1
+            if i == 4:
+                self.b.world['map'] = '052'
+            if i == 5:
+                self.npc['cell'][0] += 1
+            await self.b.on_packet(packet, i+1)
+            self.assertEqual(self.b.dialog.get('inquiry_route'), 'elder' if i == 6 else None)
+            self.assertNotIn('inquiry_choices', self.b.dialog)
+            await self.b.api_post('/api/npc/close', dict(epoch=1, request_id=request))
+        self.assertEqual(self.sent, [bytes.fromhex('a603000100')]*len(packets))

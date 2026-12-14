@@ -260,10 +260,15 @@
 }
 
 #npc-route-hint{margin:4px 0;color:#ffd891;font:14px/19px system-ui;overflow-wrap:anywhere}
+#play-windows #npc-route-hint button{display:block;margin:3px 0 0;padding:2px 12px;
+ background:#214d44;color:#ffedbc;border:1px solid #a98854;border-radius:4px;font:14px/20px system-ui}
+#play-windows #npc-route-hint button:enabled:is(:hover,:focus-visible){background:#34655a;outline:2px solid #eeae47}
 .npc-speech:has(#npc-route-hint:not([hidden])){flex-wrap:wrap}
 /* P17. Keep the ACE body and choice rectangles at 125%, with room below
    for a distinct close-dialogue action and the current server status. */
 @media (min-width:981px) and (min-height:620px) {
+ #play-windows #npc-panel #npc-routes[open]~#npc-dialog #npc-route-hint{color:#234f37}
+ #play-windows #npc-panel #npc-routes[open]~#npc-dialog #npc-route-hint button{display:none}
  #play-windows #npc-panel:has(#npc-dialog:not([hidden])):has(#npc-routes:not([open])){
   width:380px;height:438px;overflow:hidden;padding:0;margin:0;border:0;box-shadow:none;
   border-radius:0;outline:0;background:url(native-hud/npcwin.png) top left / 380px 395px no-repeat;

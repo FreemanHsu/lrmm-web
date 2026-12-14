@@ -74,7 +74,7 @@ from pet_positive_skill import profile as pet_positive_profile
 from npc import npc_request,system_message
 from dialogs import DialogSession
 from npc_policy import POLICY,capabilities,field_read_current,trial_page_current
-from npc_policy import INQUIRIES, inquiry_choices
+from npc_policy import INQUIRIES, inquiry_choices, inquiry_route
 from region_travel import prepare_travel,arrival_matches
 from fare_session import FareSession
 from trial_gift import TrialGift
@@ -1006,6 +1006,10 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
       choices=inquiry_choices(self.dialog_session,entity)
       if choices:
        self.dialog_session.dialog.update(inquiry_choices=choices,speaker_generation=entity['entry_generation'])
+      else:
+       route=inquiry_route(self.dialog_session,entity,self.world)
+       if route:
+        self.dialog_session.dialog.update(inquiry_route=route,speaker_generation=entity['entry_generation'])
      self.publish_dialog(result)
      if result['resource']==269:self.profession.review_ditt(self,b)
     else:self.emit('npc_ignored',npc=parsed['npc'],reason='No matching visible pending dialog')
@@ -1591,7 +1595,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     flow.travel_binding=(result['request_id'],travel.contact)
     flow.travel_observation=travel.observation
    if entity['resource']==281:flow.fare_speaker=(result['request_id'],entity.get('entry_generation'))
-   if entity['resource'] in INQUIRIES and choice==1:flow.inquiry_speaker=(result['request_id'],entity['entry_generation'])
+   if entity['resource'] in INQUIRIES:flow.inquiry_speaker=(result['request_id'],entity['entry_generation'])
    if entity['resource']==201:flow.kelly_page=(result['request_id'],entity['entry_generation'])
    if entity['resource']==290 and choice==1:flow.trial_speaker=(result['request_id'],entity['entry_generation'])
    if entity['resource']==290 and choice==2:flow.trial_page=(result['request_id'],entity['entry_generation'])

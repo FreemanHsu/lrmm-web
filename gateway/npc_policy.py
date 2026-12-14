@@ -4,6 +4,8 @@ Source: docs/research/npc-dialog.md and t014-npc-deployment/configuration eviden
 The transport/state machinery is generic; only individually evidenced actions
 are enabled until economic postconditions for the remaining branches exist.
 """
+from hashlib import sha256
+
 from region_travel import CHOICES, DIRECTIONS
 
 # Only the initial dialogue is read-only. Later menu choices can set
@@ -54,16 +56,52 @@ def field_read_current(world, entity, generation):
             and entity.get('cell') == [x, y] and all(type(n) is int for n in entity['cell']))
 
 
-def inquiry_choices(flow, entity):
-    """Bind a single read-only follow-up to this speaker's original first reply."""
+# Source, request choice and exact decoded reply (SHA-256, UTF-8).
+# The value identifies an existing walking landmark, never an NPC action.
+INQUIRY_ROUTES = {
+    (266, 1, 'c207effd8ac76e7d3761e0b47e9c49cb668b4dfb40ca1b079f346992e59ab556'): 'odin',  # D118:12
+    (270, 1, '7f1e82f880c0ad3497f77e627a66499499730da768052c0d59f62bc8d2b9e1e5'): 'shira',  # D119:11
+    (259, 1, '536620704689d7ddd1462a5d45cc9be65aaba7d25496807707b6883fe4ef9ee8'): 'heri',  # D115:28
+    (259, 1, 'a3c3be073d9e4060a1d901e1f5b7e19744f2cbf08f61de6503b8558d5c276fb5'): 'manpis',  # D115:35
+    (259, 1, 'fb21ec8ef22e4d78836aa74b2d85490d82ddf3f4525dca8e478337ff94c28b5b'): 'elder',  # D115:53
+    (259, 3, 'e47daf4179f6f38fa761cf666919ace4322463f9a978d0407ebef4deaa9019cd'): 'odin',  # D115:58
+    (319, 1, 'c860aa8d44e494796632171cc940992a3bcc1b8d7b12c04c25139e921fea1448'): 'gordon',  # D125:15
+    (319, 2, '57dfcbe97077eac1d14cda442ec2bd77a0ba6e7412de09a9acc4af37cffa81c9'): 'shira',  # D125:20
+    (224, 1, '717a3b235b74dc97644ab6b12f5d612ad476cb43cc758737c8cba17a3c2d044c'): 'shira',  # D113:12
+    (286, 1, 'bf38aa4e6f0c9fd0cbf774dc7c96747dee56891afa321a7bfbc16bd3f07f4e43'): 'preda',  # D120:20
+    (314, 1, 'bba48d6ffebaf8b5d167c76e17d2cf7921612d667cfd3751ae331cf7eba1f901'): 'elder',  # D123:7
+}
+
+
+def _inquiry_step(flow, entity):
+    """Identify the exact request and speaker for one matched reply."""
     d = flow.dialog
     if (not d or d['resource'] not in INQUIRIES or d['resource'] != entity.get('resource')
             or entity.get('id') != d['npc']
             or getattr(flow, 'inquiry_speaker', None) != (d['request_id'], entity.get('entry_generation'))
-            or flow.requests.get(d['request_id'], {}).get('choice') != 1
             or not d['items'] or d['items'][0]['id'] != 0 or not d['text']
             or any(not item['text_encoding_valid'] for item in d['items'])):
+        return None
+    return flow.requests.get(d['request_id'], {}).get('choice')
+
+
+def inquiry_route(flow, entity, world):
+    """Only a terminal reply at the current source can offer a walking preview."""
+    step = _inquiry_step(flow, entity)
+    d = flow.dialog
+    if (step is None or d['options'] or len(d['items']) != 1
+            or not d['text_encoding_valid'] or d['items'][0]['text'] != d['text']
+            or not field_read_current(world, entity, entity.get('entry_generation'))):
+        return None
+    digest = sha256(d['text'].encode('utf8')).hexdigest()
+    return INQUIRY_ROUTES.get((d['resource'], step, digest))
+
+
+def inquiry_choices(flow, entity):
+    """Bind a single read-only follow-up to this speaker's original first reply."""
+    if _inquiry_step(flow, entity) != 1:
         return []
+    d = flow.dialog
     _, _, safe, menus = INQUIRIES[d['resource']]
     options = tuple((o['id'], o['text']) for o in d['options'])
     return [i for i, _ in options if i in safe] if options in menus else []
