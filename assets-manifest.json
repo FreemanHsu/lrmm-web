@@ -3385,6 +3385,26 @@
       "bytes": 35435,
       "sha256": "ee322e5d0ca9ca799e530c26fc1e8fdf11accb05cf7c94b9a9ecc96e49d73b32"
     },
+    "ranch-effects/1005.js": {
+      "bytes": 663901,
+      "sha256": "14b13e5e4ea1a0f905d02530e0169b20f535f69cb3caf4da2ecb313ff6b20abe"
+    },
+    "ranch-effects/1016.js": {
+      "bytes": 338285,
+      "sha256": "14e64a9dad7f67d0af59e767a9e673bfc99b70e215efa7ab7580fab06dce372a"
+    },
+    "ranch-effects/1026.js": {
+      "bytes": 3360397,
+      "sha256": "1d602c708403d1be9663db26f90fd2bbb40b6b65c0dbfe3291a61055aca76a8f"
+    },
+    "ranch-effects/1029.js": {
+      "bytes": 1195617,
+      "sha256": "8f845aa05d5530d17186fc5fc5f0583a48dbb10fb4d0beddabe5f0b1c8de8f62"
+    },
+    "ranch-effects/1054.js": {
+      "bytes": 536233,
+      "sha256": "8d93f05cbe3b0618529c4004bf2be579ca2810b11e3e83dcba3140c56a5b69d3"
+    },
     "quest-journal/146.png": {
       "bytes": 35340,
       "sha256": "f01775150d2cc626c4264b0a4db132e6ebeb3545190778079f1810d6a6d0f8c3"

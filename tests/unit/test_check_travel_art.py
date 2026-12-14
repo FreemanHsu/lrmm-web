@@ -11,14 +11,14 @@ class TravelArtTests(unittest.TestCase):
     def setUpClass(cls):
         cls.reports = art.audit()
 
-    def test_assets_by_namespace_and_effect_exclusions(self):
+    def test_assets_by_namespace_and_separate_effects(self):
         for z, counts in {'057': (1, 0), '059': (1, 0), '115': (1, 5), '183': (5, 19),
                           '184': (5, 23), '031': (4, 4), '038': (3, 4)}.items():
             row = self.reports[z]
             self.assertEqual((row['npcs'], row['monsters']), counts)
             self.assertEqual(row['missing'], [])
             self.assertEqual(row['rejected'], ['npc:1147'] if z == '038' else [])
-            self.assertEqual(row['omitted_effects'], [1005, 1016, 1026, 1029, 1054] if z == '184' else [])
+            self.assertEqual(row['separate_effects'], [1005, 1016, 1026, 1029, 1054] if z == '184' else [])
 
     def test_all_arrival_samples_have_a_route_off_npc_cells(self):
         for z in ('183', '184'):

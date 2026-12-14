@@ -67,6 +67,8 @@ if __name__ == '__main__':
     build_pet_family_cache(CLIENT)
     from build_pet543_assets import build_pet543_cache
     build_pet543_cache(CLIENT)
+    from build_ranch_effects import build as build_ranch_effects
+    build_ranch_effects(CLIENT, OUT/'ranch-effects')
     from build_character_creation_preview import build_character_creation_preview
     from build_character_name_policy import build_policy
     build_character_creation_preview(CLIENT, OUT/'character-creation')

@@ -996,6 +996,8 @@ class GameplayUI {
    const action=status===1?5:this.action(key,a?.action||0),elapsed=Number.isFinite(a?.elapsed)?Math.max(0,a.elapsed):performance.now();
    return window.Pet543Renderer.draw(this.ctx,window.PET543_ASSETS,action,a?.direction??0,elapsed,a.pos,this.v.camera);
   }
+  const ranch=kind!==5&&window.RanchEffects?.supports(resource)?window.RanchEffects:null;
+  if(ranch)ranch.load(resource);
   const resourceKey=this.actorResourceKey(resource,kind),marked=this.markedNpc(resource,kind),pack=marked||(resourceKey&&(this.actorAssets||GAMEPLAY_ASSETS)[resourceKey]),im=resourceKey&&this.images[resourceKey];if(!pack||(!marked&&(!im?.complete||!im.naturalWidth)))return false;
   const hit=kind===4&&resource===419&&pose?.action===4&&a?.action===0&&this.action(key,a.action)===0;
   const remoteCast=kind<3&&[327,341].includes(resource)&&pose?.pet_family_skill===true&&pose.action===3&&
@@ -1009,7 +1011,9 @@ class GameplayUI {
   if(marked)return window.NpcMarkedRenderer?.draw(this.ctx,pack,frame.texture,a.pos,this.v.camera)===true;
   const f=pack.textures[frame.texture],p=a.pos,c=this.v.camera;
   if(kind!==5&&this.forestLayer?.supportsResource(resource)){const binding=this.forestBindings().find(b=>b.key===key);if(binding)this.forestLayer?.draw(this.ctx,binding,p,c)}
-  this.ctx.drawImage(im,f.sx,f.sy,f.w,f.h,Math.round(p.x+f.dx-c.x),Math.round(p.y+f.dy-c.y),f.w,f.h);return true;
+  this.ctx.drawImage(im,f.sx,f.sy,f.w,f.h,Math.round(p.x+f.dx-c.x),Math.round(p.y+f.dy-c.y),f.w,f.h);
+  if(ranch&&action===2)ranch.draw(this.ctx,resource,pack,clip,override?.direction??a?.direction??0,frame,p,c);
+  return true;
  }
  pet(a,index,pose=null){
   if(!this.world)return null;

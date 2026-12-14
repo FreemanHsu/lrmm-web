@@ -121,6 +121,7 @@ web/*
 !web/area-damage-presentation.js
 
 !web/pet543-renderer.js
+!web/ranch-effects.js
 !web/owner-weaken-presentation.js
 !web/owner-bind-presentation.js
 

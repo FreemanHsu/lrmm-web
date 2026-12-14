@@ -1,6 +1,7 @@
 """Read-only checks on published web map, actor and atlas files. No original files."""
 import argparse
 import base64
+import hashlib
 from collections import defaultdict
 import csv
 import json
@@ -126,6 +127,14 @@ def actor_art(zone, places, species, registry, index, sizes):
                     effect = EFFECTS[resource]
                     check(hashes[base + effect + '.an'] == registry['an'][effect]
                           and pins['actor_coverage'][rid]['layer'] == 0, f'{key} effect layer')
+                    path = f'ranch-effects/{rid}.js'
+                    raw = (WEB / path).read_bytes()
+                    digest = hashlib.sha256(raw)
+                    integrity = 'sha256-' + base64.b64encode(digest.digest()).decode()
+                    check(read(ROOT / 'assets-manifest.json')['files'][path] ==
+                          dict(bytes=len(raw), sha256=digest.hexdigest()) and
+                          f"[{rid},['{source}','{integrity}']]" in (WEB / 'ranch-effects.js').read_text(),
+                          f'{key} separate effect script')
                     effects.append(resource)
             else:
                 check(pack['key'] == key and pack['resource'] == resource and
@@ -146,7 +155,7 @@ def actor_art(zone, places, species, registry, index, sizes):
                 sizes[path] = png_size((WEB / path).read_bytes())
             atlas(pack, sizes[path], monster)
     return dict(npcs=len(places), monsters=len(species), missing=missing, rejected=rejected,
-                omitted_effects=effects)
+                separate_effects=effects)
 
 
 def walkable(flags, attributes, places, excluded=()):
