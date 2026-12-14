@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 14 日 [十 W](../evidence/client-phase-10/stage-acceptance.md) 529f07ce。五端分散重登、三次只读名单、丙两角色隔离与六角前像已核。甲至戊离线末行 1795、750、326、87、95，网关关闭、租约释放，无新增未决。复核用 `python3 -B tools/review_dispersed_sessions.py`。八 W 合成、九 V 探路均已执行，不重放。恢复按[联合复核](../evidence/client-7-10-review.md)逐项查证。以下数字为历史值。
+
 12 月 14 日 [九 Y、九 Z](../evidence/client-phase-9/sky.md) cae634b6、1ad9db81。任务页新增 14 张，缓存共 829 项。`python3 -B tools/review_sky_routes.py --check` 复核 64 对石像。两套脚本回程有差异，尚无安全实服回城证据。189–198 为材料核对，212–215 待核，均不计击杀。未新登录，未改变下方终态。
 
 12 月 14 日 [九 X](../evidence/client-phase-9/travel.md)与[十 V](../evidence/client-phase-10/events.md)，实现 e8dd572a，核账 2f8c58c2，完整场景 d4970a5f。甲 9x-01 两城实付 500 GP 各一次，鲁狄斯三页只读。甲 1788 重登 057（155，103），余额 107905178 GP，背包槽 8 的普通传送戒指保留。五端离线末行 1790、745、314、82、89，专用浏览器、网关与锁释放。先读 `python3 -B tools/review_town_fares.py` 及各端最新凭据，两笔均已确认，不重复付款。不重走 031 或复用九 V、八 W 的一次许可。独立击杀信号、262、艾娃、邀请撤回和原服时限等缺口保持，按各阶段表继续。

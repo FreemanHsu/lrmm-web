@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+[十 W](evidence/client-phase-10/stage-acceptance.md)补 F03、F14、F16。五端同图分为两组可见人物。三名会员分别读到完整名单。换角、重登后均不沿用旧名单。
+
 [九 Y、九 Z](evidence/client-phase-9/sky.md)补 F01–05，14 张任务图、四色分堆和六层材料提示。八层与 64 张分区图仅核静态来源，不计实玩。
 
 [八 W](evidence/client-phase-8/stage-acceptance.md)补 F10–11。两宠移除、扣款、失败结果、技巧增长、浏览器断流与独立重登已核。[十 T](evidence/client-phase-10/events.md)补 I112。五城体验道具有步行路标。[十 V](evidence/client-phase-10/events.md)后五城已实测分类。四处新增入口未开放领取。[九 X](evidence/client-phase-9/travel.md)补 F03–05，马吉利塔、鲁狄斯双向传送已验预览、取消、扣费、落地和重登。

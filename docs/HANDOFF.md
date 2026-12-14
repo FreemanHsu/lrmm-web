@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-14
 
+[十 W](evidence/client-phase-10/stage-acceptance.md)最新离线末行 1795、750、326、87、95。无新增未决。五端网关与租约均已释放。只读核对用 `python3 -B tools/review_dispersed_sessions.py`。名单可查不代表频道可发，后续脚本须按当前权限判断，勿以等待输入框为查询成功条件。八 W、九 V 两次限定授权均已用。以下场次记录按各自时点保留。
+
 [九 Y、九 Z](evidence/client-phase-9/sky.md)缓存清单现为 829 项。保留并行线清单增量，仅更新 quest-journal 目录的 14 张图片及目录摘要，按本机原件重建。未确认 D085 与 D105 的加载顺序，禁止用回到一层替代回城或用碎片推算个人击杀。
 
 [九 X](evidence/client-phase-9/travel.md)与[十 V](evidence/client-phase-10/events.md)见 `python3 -B tools/review_town_fares.py`。甲 1788 重登 057（155，103），两程均已确认，勿重发。乙 743 重登 057（175，84）。五端离线末行 1790、745、314、82、89。下次先核实际占用和未决。共享场景合入时保留 dailyRouteText 的风险提示、五处体验路标及两处仅本城的莫纳斯路标，沿用并行线 HUD 和相机。旧 111 收据兼容，城际报价另绑定原始对话和人物代次。
