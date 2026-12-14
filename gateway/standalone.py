@@ -1786,12 +1786,20 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    return {'dropped':True}
   if path=='/api/arm':raise ValueError('独立模式不需要原客户端校准')
   return await super().api_post(path,obj)
+def allowed_social_names(value):
+ """Allow up to four founders and one independent observer. Reject the whole list on error."""
+ import re
+ names=value.split(',')
+ if (len(names)>5 or len(set(n.casefold() for n in names))!=len(names)
+     or not all(re.fullmatch('[A-Za-z0-9]{1,12}',n) for n in names)):
+  return frozenset()
+ return frozenset(names)
+
 async def main(bridge_class=StandaloneBridge):
- import os,re
+ import os
  bridge=bridge_class(capture_packets=True)
- names=os.environ.get('LRMM_SOCIAL_NAMES','').split(',')
- if len(names)<=4 and all(re.fullmatch('[A-Za-z0-9]{1,12}',n) for n in names):
-  bridge.social_allowed_names=frozenset(names)
+ bridge.social_allowed_names=allowed_social_names(os.environ.get('LRMM_SOCIAL_NAMES',''))
+ if bridge.social_allowed_names:
   bridge.local_chat_enabled=os.environ.get('LRMM_LOCAL_CHAT')=='1'
  server=await asyncio.start_server(bridge.http,'127.0.0.1',HTTP_PORT,limit=8192)
  print(f'Independent gateway http://127.0.0.1:{HTTP_PORT}; native client not required',flush=True)

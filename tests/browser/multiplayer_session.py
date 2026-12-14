@@ -87,7 +87,7 @@ class Room:
         self.seats = {}
 
     def start(self, label, port, config, runtime, *, fresh=False, interrupt_exit=False):
-        require(label in ('A','B','C') and label not in self.seats, 'Seat occupied')
+        require(label in ('A','B','C','D','E') and label not in self.seats, 'Seat occupied')
         require(18803<=port<=18899 and not listener(port), 'Port unavailable')
         config, runtime = Path(config).resolve(strict=True), Path(runtime).resolve(strict=True)
         require(config.is_file() and not config.stat().st_mode & 0o077, 'Private config required')

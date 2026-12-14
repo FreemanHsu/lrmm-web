@@ -114,4 +114,4 @@ if __name__=='__main__':
     path = Path(__file__).resolve().parents[1]/'var'/('multi-'+args.run)/'timeline.ndjson'
     with path.open() as stream:
         rows = list(map(json.loads,stream))
-    print(json.dumps({s:review(rows,s) for s in 'ABC'},ensure_ascii=False))
+    print(json.dumps({s:review(rows,s) for s in 'ABCDE' if any(r['seat']==s for r in rows)},ensure_ascii=False))

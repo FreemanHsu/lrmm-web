@@ -18,6 +18,13 @@ with patch.object(sys, 'path', [str(_paths.ROOT/'tests/browser'), *sys.path]):
 
 
 class Review(unittest.IsolatedAsyncioTestCase):
+    def test_founders_and_observer_still_require_explicit_names(self):
+        for raw in ('', 'A,,B', 'A,B,', 'A,B,b', 'A,B, C', 'A,*', 'A,B,C,D,E,F',
+                    'A,'+'B'*13, 'A,B\n', 'A,Ａ'):
+            self.assertEqual(standalone.allowed_social_names(raw), frozenset())
+        for raw in ('A1,B2', 'A,B,C,D', 'A,B,C,D,E'):
+            self.assertEqual(standalone.allowed_social_names(raw), frozenset(raw.split(',')))
+
     def test_warehouse_detail_timing_does_not_capture_query_or_unrelated_urls(self):
         origin = 'http://127.0.0.1:5555/'
         for path in ('api/storage/pet_detail', 'api/storage/pet', 'api/storage/detail',
