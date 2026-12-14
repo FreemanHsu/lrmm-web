@@ -87,6 +87,29 @@ def verify(page, out, report):
                 draws=len(writes),pose_steps=len({p for _,p in poses})))
     for mode in ('old','mismatch','unverified','replace','orphan'):
         page.evaluate('replayPet',dict(slot=1,mode=mode))
+    # Grant the local renderer a synthetic capability during a remote effect.
+    # The imported pack is large. Count insertions, including browser cache hits.
+    assert page.evaluate("""async()=>{
+      await replayPet({slot:1});
+      const v=worldPreview,l=v.live,art=SkillArt.remotePet();
+      const remote=[...remotePresence.casts.values()].find(c=>c.pet)?.pet;
+      if(!remote?.instances.length||window.petFamilyPresentation)return false;
+      const append=document.head.append;
+      let added=0;
+      document.head.append=function(node){
+        if(node.src?.endsWith('/pet-family-assets.js'))added++;
+        return append.apply(this,arguments);
+      };
+      try{
+        await SkillArt.syncPet({casters:[{profile:{skill:15}}]},()=>true,
+          {world:v.liveWorld,epoch:l.epoch,generation:l.generation});
+        return !added&&petFamilyPresentation===art&&art!==remote&&remote.pack===art.pack&&
+          remote.instances.length===1&&!art.instances.length&&!art.soundStates.size&&
+          !art.seen.size&&!socialFixture.posts.length;
+      }finally{document.head.append=append}
+    }""")
+    page.wait_for_function('!remotePresence.casts.size',timeout=6500)
+    report['shared_pack_without_reload']=True
 
 
 if __name__=='__main__':

@@ -83,7 +83,32 @@ async function run(){
  assert.equal(art.remotePet(),observer);
  await art.syncPet(null,valid);
  assert.equal(art.remotePet(),observer);
+ const warmed=created.length;
+ await art.syncPet(demand,valid,ctx);
+ assert.equal(w.petFamilyPresentation,observer);assert.equal(observer.context,ctx);
+ assert.equal(pending.length,0);assert.equal(created.length,warmed);
  art.clear();assert.ok(observer.destroyed);
+ for(const ownerFirst of [true,false]){
+  const before=created.length;
+  if(!ownerFirst)assert.equal(art.remotePet(),null);
+  const own=art.syncPet(demand,valid,ctx);
+  if(ownerFirst)assert.equal(art.remotePet(),null);
+  assert.equal(pending.length,1);
+  w.PET_FAMILY_ASSETS={valid:true};pending.shift().onload();
+  await own;await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(created.length,before+1);
+  assert.equal(w.petFamilyPresentation,art.remotePet());
+  assert.equal(w.petFamilyPresentation.context,ctx);
+  art.clear();assert.ok(created.at(-1).destroyed);
+ }
+ // An obsolete owner request cannot claim a newly validated observer renderer.
+ const oldOwner=art.syncPet(demand,valid,ctx);
+ assert.equal(art.remotePet(),null);
+ await art.syncPet(null,valid);
+ w.PET_FAMILY_ASSETS={valid:true};pending.shift().onload();
+ await oldOwner;await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(w.petFamilyPresentation,null);assert.ok(art.remotePet()?.pack);
+ art.clear();
  console.log('Area art demand, deduplication, stale events, errors, active skill deltas and teardown verified');
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

@@ -66,15 +66,19 @@
   }
   if(root[pet.property])return [];
   try{
-   const pack=await request(pet.kind);
+   // Spectators create detached timelines. The idle loader has no receipts
+   // and can become the owner renderer without re-parsing the same pack.
+   const pack=remote?.pack||await request(pet.kind);
    if(!valid())return [];
-   const presentation=pack&&new root.PetFamilyPresentation(pack);
+   const presentation=remote||(pack&&new root.PetFamilyPresentation(pack));
    if(!presentation?.pack){
     presentation?.destroy();
     return ['pet'];
    }
    presentation.reset(context);
    root[pet.property]=presentation;
+   // If the owner won a shared request, invalidate its later observer callback.
+   loading=null;remote=null;
    return [];
   }catch(_){return valid()?['pet']:[]}
  }
