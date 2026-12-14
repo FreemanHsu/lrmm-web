@@ -261,6 +261,39 @@ test('old HTTP alone cannot release a new stream, and a completed receipt is rem
  x.calls[0].resolve(op('confirmed'));await done;assert(x.ui.busy);
  landed(x,op('confirmed'));assert(!x.ui.busy);x.ui.clear();assert(x.node('panel').hidden);assert.equal(x.status,'');
 });
+test('only the current ready snapshot restores confirmed history after a disconnect',async()=>{
+ const s=cityOffers(),x=setup(s);
+ s.fare_operation=op('confirmed',{request_id:'earlier',resource:229,choice:3,epoch:2});
+ s.fare_candidate=null;delete s.fare_alternatives;s.world.player.gold=499;
+ x.ui.sync(s);
+ assert.match(x.status,/当前余额 499 GP.*黑尔斯波.*当时余额 238 GP/);
+ x.emit('phase',{phase:'reconnecting'});
+ assert.equal(x.status,'');
+ x.receive(s.fare_operation);
+ assert.equal(x.status,'','late event cannot restore a previous balance');
+ x.ui.sync({...s,ready:false});assert(!x.status.includes('当时余额'));
+ x.ui.sync({...s,last_event_id:84,stream:7});assert(!x.status.includes('当时余额'));
+ x.ui.sync({...s,last_event_id:85,stream:8});
+ assert.match(x.status,/当前余额 499 GP.*黑尔斯波.*当时余额 238 GP/);
+ x.ui.clear();x.live.generation++;
+ x.ui.sync({...s,fare_operation:null});assert(!x.status.includes('当时余额'));
+ x.ui.sync(s);assert.match(x.status,/黑尔斯波.*当时余额 238 GP/);
+ assert(!x.preview());assert(!await x.confirm());assert.equal(x.calls.length,0);
+});
+test('recovered history cannot release a newer charge or roll a terminal receipt backwards',async()=>{
+ const s=cityOffers(),old=op('confirmed',{request_id:'earlier',epoch:2,resource:233});
+ s.fare_operation=old;
+ const x=setup(s);x.ui.clear();x.ui.sync(s);
+ assert(x.ui.preview(s.npc_session.dialog,2));const p=x.confirm();
+ x.ui.clear();x.ui.sync(s);
+ x.calls[0].reject(Error('disconnected'));await p;
+ assert(x.ui.busy);assert.match(x.status,/冻结/);
+ const current=op('confirmed',{resource:229,choice:2,before_gold:1250,after_gold:750});
+ x.ui.sync({...s,fare_candidate:null,fare_operation:current});
+ assert(!x.ui.busy);assert.match(x.status,/贝赫鲁.*750 GP/);
+ x.ui.sync(s);assert.equal(x.ui.operation.request_id,current.request_id);
+ assert.equal(x.calls.length,1);
+});
 test('historical confirmed payment from an earlier gateway instance grants no new action on its own',()=>{
  const s=state();s.fare_operation=op('confirmed',{epoch:21});s.fare_candidate=null;const x=setup(s);
  assert(!x.ui.busy);assert(!x.preview());assert.match(x.status,/记录.*当时余额/);

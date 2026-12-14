@@ -147,21 +147,25 @@ class FareUI {
  validate(){
   if(this.offer&&(!this.matches(this.flow?.dialog)||this.draft&&(!this.live.ready||!same(this.draft,this.offer.quotes.get(this.draft.choice)))))this.invalidate();
  }
- applyReceipt(o){
+ applyReceipt(o,restore=false){
   if(!receipt(o)){this.invalid=true;this.invalidate();return}
   const old=this.operation,t=this.lock;
   if(t&&(t.id!==o.request_id||t.epoch!==o.epoch||t.gold!==o.before_gold||t.resource!==o.resource||t.choice!==o.choice))return;
   if(old?.request_id===o.request_id){
    if(old.resource!==o.resource||old.choice!==o.choice||old.charged&&!o.charged||old.landed&&!o.landed||old.epoch!==o.epoch||old.before_gold!==o.before_gold||done(old.status)||old.status==='conflict'||
       old.status!=='pending'&&o.status==='pending'||old.status==='unconfirmed'&&o.status==='transitioning')return;
-  }else if(this.sent.has(o.request_id)&&!t)return;
+  }else if(this.sent.has(o.request_id)&&!t){
+   // A disconnect clears the display, but the gateway still owns the last
+   // receipt. Only a fresh owner snapshot can restore it into an empty view.
+   if(!restore||old||this.invalid||o.status!=='confirmed')return;
+  }
   if(!done(o.status)&&!t)this.lock={id:o.request_id,epoch:o.epoch,gold:o.before_gold,resource:o.resource,choice:o.choice};
   if(done(o.status)){this.lock=null;this.sent.add(o.request_id)}
   this.invalidate();this.operation=copy(o);this.invalid=false;this.note='';
  }
- apply(s){
+ apply(s,restore=false){
   this.validate();
-  if(s.fare_operation!=null)this.applyReceipt(s.fare_operation);
+  if(s.fare_operation!=null)this.applyReceipt(s.fare_operation,restore);
   const c=s.fare_candidate,binding=this.bind(c),key=menu(this.flow?.dialog);
   if(!binding||c.choice!==5||!key||this.lock||this.invalid||this.usedMenu===key){this.invalidate();return}
   const quotes=new Map([[5,copy(c)]]);
@@ -188,7 +192,7 @@ class FareUI {
   this.reset();this.epoch=s.epoch;this.stream=l.generation;this.entry=s.entry_generation;
   this.eventId=number(s.last_event_id)?s.last_event_id:0;
   this.snapshotReady=s.ready===true;this.world=s.world;this.flow=s.npc_session;
-  this.apply(s);this.changed();
+  this.apply(s,this.snapshotReady&&!!this.world?.player&&number(s.last_event_id));this.changed();
  }
  event(e){
   const l=this.live;

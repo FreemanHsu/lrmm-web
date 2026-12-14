@@ -56,6 +56,11 @@ def prior(s):
         before_gold=1500,after_gold=1000,landed=True,charged=True,ring_unchanged=True)
 
 
+def restored(s):
+    prior(s)
+    s['epoch']+=1
+
+
 def low_balance(s):
     s['epoch']+=100
     offer(s)
@@ -96,13 +101,16 @@ def verify(page, out, report):
                 cancel.click()
                 assert confirm.is_hidden() and button.is_enabled() and not page.evaluate('__offlineForbidden')
                 report['checks'].append(dict(town=town,destination=target,width=width,height=height,action='preview-cancel'))
-    for town,configure in [('057',prior),('059',low_balance)]:
+    for town,configure in [('057',prior),('057',restored),('059',low_balance)]:
+        if configure==restored:
+            page.evaluate("""()=>worldPreview.live.onEvent({type:'phase',phase:'reconnecting'})""")
+            assert '当时余额' not in page.locator('#fare-status').text_content()
         load_town(page,town,CITIES[town][2],configure)
         front(page,'npc-panel')
         for width,height in VIEWPORTS:
             page.set_viewport_size(dict(width=width,height=height))
             buttons=page.locator('#npc-options button')
-            if configure==prior:
+            if configure in (prior,restored):
                 assert buttons.count()==6 and not page.locator('#npc-options button:enabled').count()
                 status=page.locator('#fare-status').inner_text()
                 assert '当前余额 499 GP，不足 500 GP' in status and '当时余额 1000 GP' in status,status
