@@ -15,7 +15,7 @@ def verify(page,out,report):
     button=page.locator('#daily-route-start')
     for width,height in VIEWPORTS:
         page.set_viewport_size(dict(width=width,height=height))
-        for value in ('trial-067','trial-060'):
+        for value in ('trial-067','trial-060','monas-060'):
             select.select_option(value)
             page.locator('#daily-route-preview').click()
             button.hover()
@@ -23,6 +23,9 @@ def verify(page,out,report):
             text=hint.inner_text()
             if value=='trial-067':
                 assert '阵亡可能损失经验' in text and '鲁狄斯南部 → 鲁狄斯' in text,text
+                assert '已标出下一段' in page.locator('#daily-route-status').inner_text()
+            elif value=='monas-060':
+                assert '在本城步行' in text and '其他城镇' in text and '500 GP' in text,text
                 assert '已标出下一段' in page.locator('#daily-route-status').inner_text()
             else:
                 assert '只可查看分类' in text and '危险' not in text,text
