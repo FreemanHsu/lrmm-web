@@ -64,6 +64,7 @@ from chat_session import ChatSession
 from social_party_session import SocialPartySession
 from guild_charter import Charter, GuildCharter
 from guild_members import GuildMembers
+from guild_admission import pin as admission_pin
 from player_trade_session import PlayerTradeSession
 from hero_revival_session import HeroRevivalSession
 from return_scroll_session import ReturnScrollSession
@@ -1585,6 +1586,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    self.task(expire());return copy.deepcopy(flow.requests[request_id])
  async def api_post(self,path,obj):
   if path=='/api/guild/charter':return await self.charter.action(self,obj)
+  if path=='/api/guild/admission':return await self.guild_members.admission.action(self,self.guild_members,obj)
   if path=='/api/guild/members':return await self.guild_members.query(self,obj)
   if path=='/api/guild/transfer':return await self.guild_members.transfer.action(self,self.guild_members,obj)
   if path=='/api/guild/duty':return await self.guild_members.duty.action(self,self.guild_members,obj)
@@ -1820,6 +1822,10 @@ async def main(bridge_class=StandaloneBridge):
  bridge.social_allowed_names=allowed_social_names(os.environ.get('LRMM_SOCIAL_NAMES',''))
  if bridge.social_allowed_names:
   bridge.local_chat_enabled=os.environ.get('LRMM_LOCAL_CHAT')=='1'
+  if os.environ.get('LRMM_GUILD_ADMISSION'):
+   if any(os.environ.get(k) for k in ('LRMM_GUILD_NAME','LRMM_GUILD_DUTY','LRMM_GUILD_TRANSFER')):
+    raise ValueError('请分开办理入会和其他会务。')
+   bridge.guild_members.admission.config=admission_pin(os.environ['LRMM_GUILD_ADMISSION'],bridge.social_allowed_names)
   if os.environ.get('LRMM_GUILD_TRANSFER'):
    pair=tuple(os.environ['LRMM_GUILD_TRANSFER'].split(','))
    if len(pair)!=2 or len(set(pair))!=2 or not set(pair)<=bridge.social_allowed_names:

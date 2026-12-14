@@ -22,6 +22,7 @@
   }
   clear(){
    this.charter=this.charterDraft=this.charterFlight=null;
+   this.admission=this.admissionDraft=this.admissionFlight=null;
    this.memberQuery=this.memberFlight=this.dutyFlight=null;
    this.guildSend=null;
    if(this.binding?.world)delete this.binding.world.party;
@@ -30,6 +31,7 @@
   }
   show(tab){
    this.charterDraft=this.dutyDraft=this.transferDraft=null;
+   this.admissionDraft=null;
    this.tab=tab;
    for(const button of this.tabs){
     const selected=button.dataset.socialTab===tab;
@@ -94,7 +96,7 @@
      this.applyMembers(e);
      const next=this.guild.view,log=this.el('guild-messages');
      if(this.tab==='guild'&&previous?.channel&&next?.channel&&previous.revision===next.revision&&
-        prior===this.memberQuery&&log&&this.el('social-guild').contains(log)){
+        prior===this.memberQuery&&!e.guild_admission&&log&&this.el('social-guild').contains(log)){
       this.guild.paintMessages(log,this.add.bind(this));
      }else this.paintGuild();
     }
@@ -265,7 +267,12 @@
   }
   paint(){this.paintParty();this.paintTrade();this.paintGuild();this.alert()}
   applyMembers(state){
-   const b=this.binding,m=state.guild_members;
+   const b=this.binding,m=state.guild_members,a=state.guild_admission;
+   if(a&&b&&a.epoch===b.epoch&&a.entry_generation===b.entry&&a.owner===b.world.player?.name&&
+      integer(a.revision,1,Number.MAX_SAFE_INTEGER)){
+    if(a.revision<(this.admission?.revision??0))return;
+    if(JSON.stringify(a)!==JSON.stringify(this.admission))this.admission=a;
+   }else this.admission=null;
    if(m&&b&&m.epoch===b.epoch&&m.entry_generation===b.entry&&
       m.owner===b.world.player?.name&&m.name===b.world.player?.guild?.name&&
       integer(m.revision,1,Number.MAX_SAFE_INTEGER)&&['unknown','available','pending','changed'].includes(m.status)){
@@ -459,12 +466,69 @@
     }
    };
   }
+  async admissionAction(view,token){
+   if(!this.current()||view!==this.admission||this.tab!=='guild'||this.admissionFlight||
+      this.guildSend||this.dutyFlight||this.memberFlight)return;
+   const ticket=this.admissionFlight={};
+   this.admissionDraft=null;this.note('');this.paintGuild();
+   try{
+    const reply=await this.post('/api/guild/admission',{view,token});
+    if(this.admissionFlight!==ticket||!this.current()||this.admission!==view)return;
+    if(token!==null)this.admission={...view,status:'unconfirmed'};
+    else if(view.status!=='list'&&this.tab==='guild'&&/^[0-9a-f]{32}$/.test(reply?.token)){
+     this.admissionDraft={view,token:reply.token};
+    }
+   }catch(e){
+    if(this.admissionFlight!==ticket||this.admission!==view)return;
+    if(token!==null)this.admission={...view,status:'unconfirmed'};
+    this.note('请在马吉利塔会合并核对会籍。已确认的操作请勿重发。');
+   }finally{
+    if(this.admissionFlight===ticket){this.admissionFlight=null;this.paintGuild()}
+   }
+  }
+  admissionControls(node,p){
+   const a=this.admission;
+   if(!a||p?.name!==a.owner)return false;
+   const line=text=>this.add(node,'p',text);
+   const button=(text,run)=>{
+    const n=this.add(node,'button',text);n.type='button';n.dataset.admission=text;
+    n.onclick=()=>{if(node.contains(n)&&a===this.admission)run()};
+   };
+   const status={loading:'正在查申请名单…',empty:'本页暂无申请。如有新申请，请刷新会员名单再查看。',unknown:'名单未核实，请重新登录。',
+    submitted:'申请已提交。入会须经会长审批，请在审批后重新登录核对会籍。',
+    recheck:'已重新登录，请查看会员名单核对入会结果。',
+    unconfirmed:'入会结果待核，请双方重新登录核对会籍和名单，勿重发。'}[a.status];
+   if(status){line(status);return a.status==='loading'||a.status==='unknown'}
+   if(this.admissionFlight){line('正在核对申请…');return true}
+   if(this.binding.world.map!=='057')return false;
+   const apply=a.status==='apply';
+   if(apply){
+    if(a.candidate!==p.name||p.guild?.id!==0||p.guild.rank!==0)return false;
+   }else if(!['list','approve'].includes(a.status)||a.leader!==p.name||p.guild?.rank!==12||
+      this.guild?.view?.revision!==a.revision||this.memberQuery?.status!=='available'||
+      this.guild.view.name!==a.name||!this.guild.view.members.some(m=>m.leader&&m.name===p.name))return false;
+   if(a.status==='list'){
+    button('查看入会申请',()=>this.admissionAction(a,null));return false;
+   }
+   const action=apply?'申请入会':'批准入会';
+   line(a.name+' · 会长 '+a.leader+' · 申请人 '+a.candidate);
+   if(apply)line('申请留言　Hello');
+   if(this.admissionDraft?.view!==a){
+    button('核对'+action,()=>this.admissionAction(a,null));return apply;
+   }
+   const token=this.admissionDraft.token;
+   line(apply?'确认后将提交给会长审批，暂不获得会员权限。':'确认后申请人将成为普通会员。请双方重登核对。');
+   button('确认'+action,()=>this.admissionAction(a,token));
+   button('取消',()=>{this.admissionDraft=null;this.paintGuild()});
+   return true;
+  }
   paintGuild(){
    const node=this.el('social-guild');
    if(!node)return;
    node.replaceChildren();
    if(this.tab!=='guild')return;
    const player=this.current()?this.binding.world.player:null,g=player?.guild;
+   if(this.admissionControls(node,player))return;
    if(player&&this.guild?.revision){
     if(this.memberQuery?.status!=='changed')this.guild.paint(node,this.add.bind(this));
     this.memberButton(node);return;
@@ -492,7 +556,7 @@
     this.add(node,'p','职务与权限待公会名单确认。');
     this.memberButton(node);
    }else this.add(node,'p','未能确认公会身份，请重新入图核对。');
-   this.add(node,'small','入会和公会仓库暂未开放。');
+   this.add(node,'small','公会仓库暂未开放。');
   }
   ownerMatches(m){
    const {world,epoch,entry}=this.binding,p=world.player;

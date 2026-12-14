@@ -5,6 +5,7 @@ import struct
 from chat import _outgoing_text, _parse
 from client import ProtocolError
 from guild_duty import GuildDuty
+from guild_admission import Admission
 from guild_transfer import GuildTransfer
 from guild_view import GuildView, Member, Roster, serial
 from region_travel import _character, _integer
@@ -65,6 +66,7 @@ class GuildMembers:
     def __init__(self,path=None):
         self.duty = GuildDuty(path) if path else None
         self.transfer = GuildTransfer(path.with_name('guild-transfer-journal.json')) if path else None
+        self.admission = Admission(path.with_name('guild-admission-journal.json')) if path else None
         self.changed = None
         self.revision = 0
         self.channel = False
@@ -72,6 +74,7 @@ class GuildMembers:
 
     def clear(self):
         if self.duty:
+            self.admission.clear()
             self.duty.offer = None
             self.transfer.clear()
         self.founders = ()
@@ -82,6 +85,13 @@ class GuildMembers:
 
     def _scope(self, host):
         if not host.ready or not host.world or host.phase!='online':
+            return None
+        if self.admission and self.admission.config and not host.charter.last:
+            p = host.party_context
+            player = host.world['player']
+            g = player.get('guild')
+            if host._party_current(p) and self.admission.joined(host,player,g):
+                return host.epoch,host.entry_generation,p,p.name,g['id'],g['name'],10
             return None
         r = host.charter.last
         if not r or r['status']!='verified' or host.charter.store.faulted:
@@ -107,8 +117,9 @@ class GuildMembers:
 
     def view(self,host):
         scope = self._scope(host)
+        extra = {'guild_admission':self.admission.view(host,self)} if self.admission and self.admission.config else {}
         if not scope or self.context and self.context!=scope:
-            return dict(guild_members=None,guild_view=None)
+            return dict(guild_members=None,guild_view=None,**extra)
         status = 'pending' if self.pending else 'unknown' if self.failed else 'available'
         meta = dict(epoch=scope[0],entry_generation=scope[1],owner=scope[3],
                     name=scope[5],revision=self.revision,status=status)
@@ -121,13 +132,19 @@ class GuildMembers:
             meta['duties'] = [] if meta['transfer'] else self.duty.options(self,scope)
         if self.rows:
             meta['officers'] = [n for _,g,n,_ in self.rows if g==11]
-        return dict(guild_members=meta,guild_view=self.model.public() if self.model else None)
+        return dict(guild_members=meta,guild_view=self.model.public() if self.model else None,**extra)
 
     def publish(self,host):
         if host.ready:
             host.emit('guild_state',entry_generation=host.entry_generation,**self.view(host))
 
     def observe(self,host,body):
+        if self.admission and body[:2] in (b'\xc8\x03',b'\xc8\x06',b'\xc8\x07'):
+            try:
+                self.admission.observe(host,self,bytes(body))
+            except (OSError,ValueError):
+                self.invalidate(host)
+            return
         if self.transfer and body[:2] in (b'\xc8\x0f',b'\xc8\x10'):
             try:
                 self.transfer.observe(host,self,bytes(body))
@@ -157,7 +174,15 @@ class GuildMembers:
             people = tuple(Member(i+1,n,r==12,online) for i,r,n,online in rows)
             key = next(m.key for m in people if m.name==owner)
             model = GuildView(epoch,entry,key,owner)
-            founders = host.charter.last['founders']
+            founders = host.charter.last['founders'] if host.charter.last else ()
+            if self.admission and self.admission.config:
+                self.admission.recheck(scope,rows,self.login_epoch(host))
+                cfg = self.admission.config
+                if len(rows)==5 and cfg[:2]==(guild,name) and any(n==cfg[2] and g==12 for i,g,n,on in rows):
+                    require(not self.admission.store.faulted and (not self.admission.record or self.admission.record['verified']))
+                    founders = tuple(sorted(host.social_allowed_names))
+                elif not founders:
+                    raise ValueError('尚未核对入会结果。')
             grants = frozenset({'channel'}) if self.channel and {m.name for m in people}==set(founders) else frozenset()
             require(model.replace((epoch,entry,key),self.revision,roster=Roster(guild,name,people,grants)))
             self.founders = tuple(founders)
@@ -173,7 +198,7 @@ class GuildMembers:
     def _eligible(self,host,model):
         return (self.channel and model and model is self.model and self._scope(host)==self.context
                 and model.permits(model.binding(),'channel')
-                and {m.name for m in model.roster.members}==set(host.charter.last['founders']))
+                and {m.name for m in model.roster.members}==set(self.founders))
 
     def _message(self,host,body):
         model = self.model
@@ -216,6 +241,7 @@ class GuildMembers:
         async with host.request_lock:
             scope = self._scope(host)
             require(scope and self.changed!=self.login_epoch(host) and not self.pending and not self.failed
+                    and not (self.admission and (self.admission.pending or self.admission.failed))
                     and type(obj) is dict and set(obj)=={'epoch','entry_generation','revision'}
                     and all(serial(v) for v in obj.values())
                     and (obj['epoch'],obj['entry_generation'],obj['revision'])==(*scope[:2],self.revision))
@@ -225,6 +251,8 @@ class GuildMembers:
                 if (self._scope(host)!=scope or self.revision!=revision or self.pending
                         or self.failed or _character(host)[1]!=scope[3]):
                     return False
+                if self.admission:
+                    self.admission.clear()
                 if self.transfer:
                     self.transfer.clear()
                 self.context,self.pending = scope,ticket

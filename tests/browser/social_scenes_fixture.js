@@ -50,6 +50,7 @@ async (withAvatar=false) => {
      body.view.owner==='West'&&body.view.epoch===epoch&&body.view.entry_generation===entry_generation){
    charterChecks++;return {token:'a'.repeat(32)};
   }
+  if(path==='/api/guild/admission'&&body.token===null&&body.view.revision===serial)return {token:'a'.repeat(32)};
   if(path==='/api/guild/transfer'&&body.token===null&&body.epoch===epoch&&
      body.entry_generation===entry_generation&&body.revision===serial&&['propose','accept'].includes(body.transfer.status))
    return {token:'c'.repeat(32)};
@@ -97,6 +98,18 @@ async (withAvatar=false) => {
    await emit('guild_charter',{entry_generation,charter});
   },
   checks:()=>charterChecks,
+  async admission(status){
+   w.map='057';
+   const leader=status==='approve';
+   w.player.guild=leader?{id:7,name:'北风',rank:12}:{id:0,name:'',rank:0};
+   const base={...scope,revision:++serial,name:'北风',owner:w.player.name};
+   const guild_admission={...base,status,leader:leader?w.player.name:'East',candidate:leader?'Lake':w.player.name};
+   const guild_view=leader?{...base,mode:'member',channel:true,sequence:0,messages:[],
+    members:[{name:w.player.name,leader:true,online:true},{name:'East',leader:false,online:true},
+     {name:'North',leader:false,online:false},{name:'South',leader:false,online:false}]}:null;
+   await emit('guild_state',{entry_generation,guild_admission,guild_view,
+    guild_members:leader?{...base,status:'available',duties:[]}:null});
+  },
   async transfer(status){
    w.map='057';
    const leader=status==='propose';

@@ -131,6 +131,14 @@ def exercise(page, out, report, size):
     assert visible(page, '#guild-send', scroll=True).is_enabled(), ('commit',field.input_value())
     shot('guild-channel')
     assert not page.locator('[data-duty]').count()
+    for action, label in [('apply','申请'),('approve','批准')]:
+        page.evaluate('socialFixture.admission',action)
+        visible(page,'[data-admission="核对'+label+'入会"]',scroll=True).click()
+        visible(page,'[data-admission^="确认"]',scroll=True).hover()
+        shot('guild-admission-'+action)
+        visible(page,'[data-admission="取消"]',scroll=True).click()
+    page.evaluate('socialFixture.admission','submitted')
+    assert '须经会长审批' in guild.inner_text() and not page.locator('[data-admission],#guild-text').count()
     for action, label in [('propose','转让'),('accept','接任')]:
         page.evaluate('socialFixture.transfer',action)
         visible(page, '[data-transfer="核对'+label+'会长"]', scroll=True).click()

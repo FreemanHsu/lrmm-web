@@ -95,6 +95,7 @@ class GuildDuty:
 
     def options(self,group,scope):
         if (not self.enabled or self.store.faulted or self.pending or len(self.records)>=32
+                or group.admission and group.admission.unresolved
                 or group.transfer and (group.transfer.unresolved or group.transfer.pair and not group.transfer.record)
                 or not scope or scope[6]!=12 or not group.rows or len(group.rows)!=4
                 or {n for _,_,n,_ in group.rows}!=set(group.founders)):
