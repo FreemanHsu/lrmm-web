@@ -177,14 +177,16 @@ async (withAvatar=false) => {
    const guild_members={...base,status:changed?'changed':'available',duties:[{target:'East',grade:10}]};
    await emit('guild_state',{entry_generation,guild_view,guild_members});
   },
-  async channel(sequence){
+  async channel(sequence,refresh=false){
    w.player.guild={id:7,name:'北风',rank:10};
-   if(sequence===1)serial++;
+   if(sequence===1&&!refresh)serial++;
    const base={...scope,revision:serial,name:'北风',owner:w.player.name};
    const guild_view={...base,mode:'member',channel:true,sequence,
-    members:[{name:peer.name,leader:true,online:true},{name:w.player.name,leader:false,online:true}],
+    members:[{name:peer.name,leader:true,online:true},{name:w.player.name,leader:false,online:true},
+     {name:'South',leader:false,online:false}],
     messages:[{sender:peer.name,text:'会内消息'+sequence}]};
-   await emit('guild_state',{entry_generation,guild_view,guild_members:{...base,status:'available'}});
+   await emit('guild_state',{entry_generation,guild_view,guild_members:{...base,status:'available',
+    ...(refresh?{refresh_needed:true}:{})}});
   },
   async guild(mode){
    w.player.guild={id:0,name:'',rank:0};

@@ -24,6 +24,7 @@
    this.charter=this.charterDraft=this.charterFlight=null;
    this.admission=this.admissionDraft=this.admissionFlight=null;
    this.memberQuery=this.memberFlight=this.dutyFlight=this.vaultFlight=null;
+   this.refreshRevision=null;
    this.guildSend=null;
    if(this.binding?.world)delete this.binding.world.party;
    this.guild=this.binding=this.party=this.trade=this.flight=this.review=this.uncertain=null;
@@ -92,12 +93,13 @@
    }
    if(e.type==='guild_state'){
     if(this.current()&&this.guild&&e.entry_generation===this.binding.entry){
-     const previous=this.guild.view,prior=this.memberQuery;
+     const previous=this.guild.view,prior=this.memberQuery,admission=this.admission;
      this.applyMembers(e);
      const next=this.guild.view,log=this.el('guild-messages');
      if(this.tab==='guild'&&previous?.channel&&next?.channel&&previous.revision===next.revision&&
-        prior===this.memberQuery&&!e.guild_admission&&!e.guild_departure&&!e.guild_invite&&log&&this.el('social-guild').contains(log)){
+        prior===this.memberQuery&&admission===this.admission&&log&&this.el('social-guild').contains(log)){
       this.guild.paintMessages(log,this.add.bind(this));
+      this.paintRosterHint();
      }else this.paintGuild();
      this.alert();
     }
@@ -287,13 +289,15 @@
   }
   paint(){this.paintParty();this.paintTrade();this.paintGuild();this.alert()}
   applyMembers(state){
-   const b=this.binding,m=state.guild_members,a=state.guild_invite??state.guild_departure??state.guild_admission;
+   const b=this.binding,a=state.guild_invite??state.guild_departure??state.guild_admission;
+   // A delivery warning must not replace the active composer or grant any action.
+   const {refresh_needed,...m}=state.guild_members??{};
    if(a&&b&&a.epoch===b.epoch&&a.entry_generation===b.entry&&a.owner===b.world.player?.name&&
       integer(a.revision,1,Number.MAX_SAFE_INTEGER)){
     if(a.revision<(this.admission?.revision??0))return;
     if(JSON.stringify(a)!==JSON.stringify(this.admission))this.admission=a;
    }else this.admission=null;
-   if(m&&b&&m.epoch===b.epoch&&m.entry_generation===b.entry&&
+   if(b&&m.epoch===b.epoch&&m.entry_generation===b.entry&&
       m.owner===b.world.player?.name&&m.name===b.world.player?.guild?.name&&
       integer(m.revision,1,Number.MAX_SAFE_INTEGER)&&['unknown','available','pending','changed'].includes(m.status)){
     if(m.revision<(this.memberQuery?.revision??0))return;
@@ -304,6 +308,18 @@
     }
    }else this.memberQuery=null;
    this.guild?.apply(state.guild_view);
+   const v=this.guild?.view;
+   if(!v?.channel||this.memberQuery?.status!=='available'||v.revision!==m.revision){
+    this.refreshRevision=null;
+   }else if(refresh_needed===true&&v.members.some(row=>!row.online)){
+    this.refreshRevision=v.revision;
+   }else if(this.refreshRevision!==v.revision)this.refreshRevision=null;
+  }
+  paintRosterHint(){
+   const hint=this.el('guild-refresh-hint');
+   if(hint)hint.textContent=this.refreshRevision&&this.refreshRevision===this.memberQuery?.revision?
+    '有公会消息未能显示，请刷新会员名单再接收新消息。刷新会清空消息和草稿。':
+    '刷新会员名单会清空消息和草稿。';
   }
   guildComposer(node,q){
    const v=this.guild?.view;
@@ -313,6 +329,9 @@
    field.id='guild-text';field.maxLength=127;field.placeholder='输入公会消息';
    field.setAttribute('aria-label','公会消息');field.autocomplete='off';
    send.id='guild-send';send.type='button';
+   const hint=this.add(node,'small','');
+   hint.id='guild-refresh-hint';hint.setAttribute('role','status');
+   this.paintRosterHint();
    let composing=false;
    const valid=()=>this.current()&&node.contains(field)&&this.guild?.view?.channel&&
     this.guild.view.revision===v.revision&&this.memberQuery?.revision===q.revision;

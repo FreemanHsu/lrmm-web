@@ -74,8 +74,8 @@ function grouped(){
   Object.assign(c.world.player,{name:'West',guild:{id:1,name:'Pines',rank:10}});
   ui.clear();ui.sync({...c,entry_generation:8},c.generation);
   const scope={epoch:3,entry_generation:8,owner:'West',name:'Pines'};
-  const publish=(revision,status,view)=>ui.event({type:'guild_state',epoch:3,entry_generation:8,
-   guild_members:{...scope,revision,status},guild_view:view});
+  const publish=(revision,status,view,hint)=>ui.event({type:'guild_state',epoch:3,entry_generation:8,
+   guild_members:{...scope,revision,status,refresh_needed:hint},guild_view:view});
   const panel=el('social-guild');
   ui.show('guild');assert(!panel.find('read'));
   publish(1,'available',null);
@@ -86,14 +86,21 @@ function grouped(){
   publish(2,'pending',null);
   const roster={...scope,revision:3,mode:'member',sequence:0,channel:false,messages:[],
    members:[{name:'West',leader:false,online:true},{name:'East',leader:true,online:false}]};
-  publish(3,'available',roster);
+  publish(3,'available',roster,true);
+  assert.equal(ui.refreshRevision,null);
   calls[0].resolve({guild_members:{...scope,revision:2,status:'pending'}});await done;
   assert.equal(panel.find('read').textContent,'刷新会员名单');
   assert.equal(ui.guild.view.members.length,2);
   publish(4,'unknown',null);
   assert(!panel.find('read'));assert.equal(ui.guild.view,null);
   publish(3,'available',roster);assert(!ui.guild.view);
-  publish(5,'available',{...roster,revision:5,channel:true});
+  const snapshot={...roster,revision:5,channel:true};
+  publish(5,'available',snapshot,'true');
+  assert.equal(ui.refreshRevision,null);
+  publish(5,'available',snapshot,true);
+  assert.equal(ui.refreshRevision,5);
+  publish(5,'available',snapshot);
+  assert.equal(ui.refreshRevision,5);
   const field=panel.children.find(n=>n.id==='guild-text'),send=panel.children.find(n=>n.id==='guild-send');
   field.value='会内集合';field.oncompositionstart();field.oninput();
   await send.onclick();assert.equal(calls.length,1);
@@ -102,8 +109,18 @@ function grouped(){
   assert.equal(calls.length,2);assert.equal(calls[1].path,'/api/guild/chat');
   assert.equal(calls[1].body.text,field.value);assert.equal(calls[1].body.revision,5);
   publish(6,'unknown',null);
+  assert.equal(ui.refreshRevision,null);
+  publish(5,'available',snapshot,true);
+  assert.equal(ui.refreshRevision,null);
   calls[1].resolve({status:'sent_unconfirmed'});await attempt;
   await send.onclick();assert.equal(calls.length,2);assert(!panel.contains(send));
+  publish(7,'available',{...snapshot,revision:7},true);
+  assert.equal(ui.refreshRevision,7);
+  c.world={player:{name:'Other',guild:{id:0,name:'',rank:0}}};
+  ui.sync({...c,entry_generation:9},c.generation);ui.show('guild');
+  publish(7,'available',{...snapshot,revision:7},true);
+  assert.equal(ui.refreshRevision,null);assert(!ui.guild.view);assert(!panel.find('read'));
+  assert(!panel.children.some(n=>n.id==='guild-refresh-hint'));assert.equal(calls.length,2);
  }
  {
   const {ui,c,el,calls}=fixture(),panel=el('social-guild');

@@ -10,7 +10,7 @@ from guild_departure import Departure
 from guild_invitation import Invitation
 from guild_store import GuildStore
 from guild_transfer import GuildTransfer
-from guild_view import GuildView, Member, Roster, serial
+from guild_view import GuildView, Member, Roster, serial, label
 from region_travel import _character, _integer
 
 
@@ -86,6 +86,7 @@ class GuildMembers:
             self.duty.offer = None
             self.transfer.clear()
         self.founders = ()
+        self.refresh_needed = False
         self.used = set()
         self.pending = self.context = self.model = self.rows = None
         self.failed = False
@@ -137,6 +138,8 @@ class GuildMembers:
                     name=scope[5],revision=self.revision,status=status)
         if self.changed==self.login_epoch(host):
             meta.update(status='changed')
+        elif self.refresh_needed and status=='available' and self._eligible(host,self.model):
+            meta['refresh_needed'] = True
         if self.duty:
             if self.vault.enabled:
                 meta['vault'] = self.vault.view(host,self,scope)
@@ -242,8 +245,16 @@ class GuildMembers:
             return
         try:
             sender,text = _parse(bytes(body),0xc8,(12,127),2)
-            match = next((m for m in model.roster.members if m.name==sender and m.online),None)
-            if match and model.receive(model.binding(),model.roster.guild,match.key,model.sequence+1,text):
+            match = next((m for m in model.roster.members if m.name==sender),None)
+            if not match:
+                return
+            if not match.online:
+                # Never replay or publish the unverified line. Only signal once per list.
+                if not self.refresh_needed and label(text):
+                    self.refresh_needed = True
+                    self.publish(host)
+                return
+            if model.receive(model.binding(),model.roster.guild,match.key,model.sequence+1,text):
                 self.publish(host)
         except ValueError:
             return
@@ -294,6 +305,7 @@ class GuildMembers:
                     self.transfer.clear()
                 self.context,self.pending = scope,ticket
                 self.rows = self.model = None
+                self.refresh_needed = False
                 self.revision += 1
                 return True
             def fail():

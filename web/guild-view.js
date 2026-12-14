@@ -79,7 +79,7 @@
    for(const m of v.members){
     const row=add(node,'div','');row.className='social-row';
     add(row,'strong',(m.leader?'会长':'成员')+' · '+m.name+(m.name===v.owner?'（我）':''));
-    add(row,'small',m.online?'在线':'离线');
+    add(row,'small',m.online?'查询时在线':'查询时离线');
    }
    if(v.channel){
     add(node,'h3','公会频道');

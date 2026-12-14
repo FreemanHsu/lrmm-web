@@ -122,6 +122,43 @@ class Members(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):
             await g.send(h,dict(body,request_id='2'*36))
 
+    async def test_offline_sender_suggests_one_manual_refresh_without_replay(self):
+        h,g = self.h,self.g
+        g.channel = True
+        published = []
+        h.emit = lambda kind,**kw:published.append((kind,kw))
+        await g.query(h,self.query)
+        g.observe(h,PAGE.replace(A+DETAIL,A+DETAIL[:-1]+b'\0'))
+        self.assertFalse(g.view(h)['guild_view']['members'][0]['online'])
+        before = g.view(h)
+        published.clear()
+        for body in (b'Other\0unknown\0',b'East\0bad',b'East\0\0',b'East\0bad\0tail'):
+            g.observe(h,b'\xc8\x0c'+body)
+        self.assertEqual(published,[])
+        for _ in range(2):
+            g.observe(h,b'\xc8\x0cEast\0private\0')
+        self.assertEqual(len(published),1)
+        kind,event = published[0]
+        self.assertEqual(kind,'guild_state')
+        self.assertEqual(event['guild_view'],before['guild_view'])
+        self.assertEqual(event['guild_members'],dict(before['guild_members'],refresh_needed=True))
+        self.assertNotIn('private',str(event))
+        self.assertEqual(len(h.sent),1)
+        g.observe(h,b'\xc8\x0cWest\0self\0')
+        self.assertEqual(list(g.model.messages),[('West','self')])
+        self.assertTrue(g.view(h)['guild_members']['refresh_needed'])
+        old = g.revision
+        await g.query(h,dict(self.query,revision=old))
+        self.assertNotIn('refresh_needed',g.view(h)['guild_members'])
+        g.observe(h,PAGE)
+        self.assertNotIn('refresh_needed',g.view(h)['guild_members'])
+        self.assertFalse(g.model.messages)
+        g.observe(h,b'\xc8\x0cEast\0new\0')
+        self.assertEqual(list(g.model.messages),[('East','new')])
+        self.assertEqual(len(h.sent),2)
+        with self.assertRaises(ValueError):
+            await g.send(h,dict(self.query,revision=old,text='stale',request_id='a'*36))
+
     async def test_channel_stays_closed_on_different_roster(self):
         h,g = self.h,self.g
         g.channel = True
