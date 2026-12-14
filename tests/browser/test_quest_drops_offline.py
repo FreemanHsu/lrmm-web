@@ -11,7 +11,7 @@ def enter(page, seq, zone):
     state = entry(seq,zone,[83,229] if plain else [158,23])
     w = state['world']
     w.update(quests={'120':2,'121':1,'1':1},quests_snapshot_complete=True)
-    w['player'].update(type=1,level=31)
+    w['player'].update(type=1,level=31,experience='165614',next_experience='193506')
     w['inventory']['pocket']={'7':dict(slot=7,item=4427,count=1,option=0,option_level=0,
                                         duration=0,synergy=0,synergy_level=0)}
     if plain:
@@ -56,6 +56,14 @@ def verify(page, out, report):
         }
         if(step==='tree')await event('quests_state',{quests:{1:2,2:1},complete:true});
         if(step==='leaf')await bag(6,1,357);
+        if(step==='first')await event('quests_state',{quests:{138:1},complete:true});
+        if(step==='certificate')await bag(8,1,4417);
+        if(step==='hunt'){
+          await event('quests_state',{quests:{138:2,139:1},complete:true});
+          await bag(9,4,4418);await bag(10,5,4418);
+        }
+        if(step==='pet')await bag(10,6,4418);
+        if(step==='extra')await bag(10,7,4418);
         if(step==='empty')await event('quests_state',{quests:{},complete:true});
         worldPreview.render();
       };
@@ -113,6 +121,25 @@ def verify(page, out, report):
             assert page.locator('#daily-destination').input_value()==destination
             close(page,'npc-panel')
             front(page,'quest-panel')
+        for step,label,enabled in [('first','贝乐',True),('certificate','核对交付条件',False),
+                                   ('hunt','拳击兔',True),('pet','核对交付条件',False),
+                                   ('extra','核对交付条件',False)]:
+            page.evaluate('dropScene',step)
+            assert route.count()==1 and label in route.inner_text() and route.is_enabled()==enabled,(step,route.all_inner_texts())
+            if enabled:
+                route.evaluate('el=>window.earlierRoute=el')
+            else:
+                page.evaluate('earlierRoute.click()')
+                assert page.locator('#quest-panel[data-front]').count()==1
+            if step=='hunt':
+                book.locator('[data-quest="139"]').click()
+                assert '9 / 10' in note.inner_text()
+            if step=='pet':
+                assert '收回出战宠物' in page.locator('#quest-action-status').inner_text()
+            if step=='extra':
+                assert '恰好' in note.inner_text() and '11 / 10' in note.inner_text()
+                route.scroll_into_view_if_needed()
+                page.screenshot(path=out/f'{width}-belle.png')
         page.evaluate("dropScene('empty')")
         assert book.is_hidden() and not book.locator('button,figcaption,img').count(),('empty',width)
         close(page,'quest-panel')

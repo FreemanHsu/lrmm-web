@@ -9,6 +9,7 @@ const positive=x=>int(x,Number.MAX_SAFE_INTEGER)&&x>0;
 const npcKey=x=>typeof x==='string'&&/^5:(?:[0-9]|[1-5][0-9]|6[0-3])$/.test(x);
 const itemBounds={slot:79,item:65535,count:65535,option:255,option_level:255,duration:4294967295,synergy:255,synergy_level:255};
 const inventory=x=>exact(x,['pocket','equipment'])&&['pocket','equipment'].every(name=>object(x[name])&&Object.entries(x[name]).every(([key,row])=>exact(row,Object.keys(itemBounds))&&Object.entries(itemBounds).every(([field,max])=>int(row[field],field==='slot'&&name==='equipment'?14:max))&&key===String(row.slot)));
+const occupied=x=>inventory(x)&&[x.pocket,x.equipment].every(rows=>Object.values(rows).every(r=>r.item&&r.count));
 const quests=x=>object(x)&&Object.keys(x).length<=1865&&Object.entries(x).every(([key,state])=>/^(0|[1-9][0-9]{0,4})$/.test(key)&&Number(key)<=65535&&int(state,255));
 const before=x=>exact(x,['quests','gold','inventory'])&&quests(x.quests)&&int(x.gold,4294967295)&&inventory(x.inventory);
 const profiles={
@@ -39,10 +40,10 @@ function heroBefore(x){
   counter(h.experience)&&counter(h.next_experience)&&BigInt(h.experience)<BigInt(h.next_experience);
 }
 function guildBefore(action,x){
- if(!heroBefore(x)||[139,140,141,142].some(q=>Object.hasOwn(x.quests,q)))return false;
+ if(!heroBefore(x)||!occupied(x.inventory)||[139,140,141,142].some(q=>Object.hasOwn(x.quests,q)))return false;
  const h=x.hero;
  const items=Object.values(x.inventory.pocket);
- if(items.some(r=>!r.item||!r.count||r.item===4417))return false;
+ if(items.some(r=>r.item===4417))return false;
  return action==='accept'?!Object.hasOwn(x.quests,'138'):action==='submit'&&x.quests['138']===1&&
   h.level>=10&&items.length<80&&BigInt(h.experience)+600n<BigInt(h.next_experience);
 }
@@ -52,6 +53,7 @@ function actionBefore(action,x,q=1){
  if(late?.profile(q))return late.eligible(q,action,x,heroBefore);
  if(q===138)return guildBefore(action,x);
  if(q===139){
+  if(!occupied(x?.inventory))return false;
   if(action!=='submit')return heroBefore(x)&&hunt?.eligible(action,x)===true;
   if(!object(x))return false;
   const {roster,...assets}=x;
@@ -158,10 +160,8 @@ class QuestActionUI {
   const assets={quests:w?.quests,gold:w?.player?.gold,inventory:w?.inventory};
   if(p?.quest===138||p?.quest===139||late?.profile(p?.quest)||goddess(p?.quest))assets.hero=Object.fromEntries(heroFields.map(k=>[k,w?.player?.[k]]));
   if(late?.profile(p?.quest))Object.assign(assets,late.extras(w,p.quest,c.action));
-  if(p?.quest===139&&c.action==='submit'){
-   if(this.guildUnsettled())return false;
-   assets.roster=hunt.roster(w);
-  }
+  if((p?.quest===138||p?.quest===139)&&this.guildUnsettled())return false;
+  if(p?.quest===139&&c.action==='submit')assets.roster=hunt.roster(w);
   return !!(candidate(c)&&c.epoch===this.v.live.epoch&&this.bound()&&w.map===p.map&&choice(d)&&int(d.npc,63)&&d.resource===c.expected_resource&&d.revision===c.revision&&c.npc_key===`5:${d.npc}`&&
    (late?.profile(p.quest)?late.menu(d,p):p.quest===139?hunt.menu(d,c.action):d.options.some(o=>o.id===p[c.action]))&&n?.key===c.npc_key&&n.kind===5&&n.id===d.npc&&n.resource===c.expected_resource&&w.quests_snapshot_complete===true&&
    equal(c.expected,assets));
@@ -297,7 +297,7 @@ class QuestActionUI {
  objectives(){
   const w=this.world;
   if(!this.v.live.ready||!this.bound()||this.invalid||w.quests_snapshot_complete!==true||
-     !quests(w.quests)||!inventory(w.inventory))return [];
+     !quests(w.quests)||!occupied(w.inventory))return [];
   const q=w.quests,rows=[];
   const first=q[1]===1&&!Object.hasOwn(q,2);
   if(first||q[1]===2&&q[2]===1){
@@ -316,13 +316,14 @@ class QuestActionUI {
    const n=materialCount(w.inventory,p);
    rows.push({title:p.title,progress:p.material+' '+n+'/1',goal:n?p.name:p.target,destination:n?npc:area});
   }
-  if(q[138]===1&&int(w.player.level))
-   rows.push({title:profiles[250].title,progress:'等级 '+w.player.level+'/10',goal:'贝乐',destination:'guild'});
+  if(q[138]===1&&int(w.player.level)){
+   const reason=this.firstStageBlock();
+   rows.push({title:profiles[250].title,progress:'等级 '+w.player.level+'/10',
+    goal:reason?'核对交付条件':'贝乐',destination:reason?null:'guild'});
+  }
   if(q[138]===2&&q[139]===1&&hunt){
-   const n=materialCount(w.inventory,{item:4418});
-   const uncertain=this.guildUnsettled();
-   rows.push({title:hunt.profile.title,progress:'莱皮恩的皮 '+n+'/10',goal:uncertain?'核对任务结果':n>=10?'贝乐':'拳击兔',
-    destination:uncertain?null:n>=10?'guild':'boxing-rabbit'});
+   const {count,goal,destination}=hunt.tracking(w,this.guildUnsettled());
+   rows.push({title:hunt.profile.title,progress:'莱皮恩的皮 '+count+'/10',goal,destination});
   }
   const current=late?.objective(w,this.guildUnsettled(),this.operation||this.previousOperation);
   if(current)rows.push(current);
@@ -373,7 +374,18 @@ class QuestActionUI {
 
  guildUnsettled(){
   return [this.operation,this.previousOperation].some(o=>[138,139,140,141,142].includes(o?.quest)&&
-   (unsettled(o)||o.quest>=139&&o.action==='submit'&&o.status==='confirmed'&&this.world?.quests?.[o.quest]!==2));
+   (unsettled(o)||o.action==='submit'&&o.status==='confirmed'&&this.world?.quests?.[o.quest]!==2));
+ }
+ firstStageBlock(){
+  const w=this.world,h=w.player;
+  if(this.guildUnsettled())return '请先核对工会任务结果。';
+  if([139,140,141,142].some(id=>Object.hasOwn(w.quests,id)))return '请核对勇士工会前后阶段记录。';
+  if(!this.v.live.ready||!int(h.level)||!counter(h.experience)||!counter(h.next_experience)||!occupied(w.inventory))return '等待角色与背包同步。';
+  if(h.level<10)return '达到 10 级后返回。';
+  if(Object.values(w.inventory.pocket).some(r=>r.item===4417))return '背包已有认证书，请先核对任务与奖励。';
+  if(Object.keys(w.inventory.pocket).length>=80)return '请先留出一格背包空间。';
+  if(BigInt(h.experience)+600n>=BigInt(h.next_experience))return '本次奖励可能触发升级，请先练级后再提交。';
+  return '';
  }
  guildText(){
   const w=this.world;
@@ -385,18 +397,13 @@ class QuestActionUI {
    const uncertain=this.guildUnsettled();
    if(w.quests[139]===2&&late)return late.progress(w,this.v.live.ready===true&&inventory(w.inventory),uncertain,this.operation||this.previousOperation);
    const next=uncertain&&w.quests['139']===undefined?'请先核对工会任务结果。':
-    hunt?.progress(w,this.v.live.ready===true&&inventory(w.inventory),uncertain)||'';
+    hunt?.progress(w,this.v.live.ready===true&&occupied(w.inventory),uncertain)||'';
    return `${title}已完成。当前背包认证书 ${count===null?'待同步':'× '+count}。${next}`;
   }
   if(stage!==1)return '勇士工会任务状态待核对。';
   const h=w.player;
-  let advice='重新对话，选择「是的」预览交付。';
-  if(!int(h.level)||!counter(h.experience)||!counter(h.next_experience)||!inventory(w.inventory))advice='等待角色与背包同步。';
-  else if(h.level<10)advice='达到 10 级后返回。';
-  else if(Object.values(w.inventory.pocket).some(r=>r.item===4417))advice='背包已有认证书，请先核对任务与奖励。';
-  else if(Object.keys(w.inventory.pocket).length>=80)advice='请先留出一格背包空间。';
-  else if(BigInt(h.experience)+600n>=BigInt(h.next_experience))advice='本次奖励可能触发升级，请先练级后再提交。';
-  return `${title}进行中，当前 ${int(h.level)?h.level:'?'} 级，目标 10 级。返回${where}。${advice}`;
+  const advice=this.firstStageBlock()||`返回${where}。重新对话，选择「是的」预览交付。`;
+  return `${title}进行中，当前 ${int(h.level)?h.level:'?'} 级，目标 10 级。${advice}`;
  }
 
  paint(){

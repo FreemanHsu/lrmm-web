@@ -26,8 +26,9 @@ test('acceptance requires actual A7 and matching applied 139 log',()=>{
  assert.ok(!hunt.receipt({...op,action:'submit'}));
 });
 test('progress counts only actual pocket 4418 and never infers completion',()=>{
- const w={quests_snapshot_complete:true,quests:{138:2,139:1},
-  drops:{1:{item:4418,count:8}},inventory:{pocket:{0:{item:4417,count:1},1:{item:4418,count:4}}}};
+ const w={quests_snapshot_complete:true,quests:{138:2,139:1},player:{level:15},
+  drops:{1:{item:4418,count:8}},inventory:{pocket:{0:{item:4417,count:1},1:{item:4418,count:4,
+   option:0,option_level:0,duration:0,synergy:0,synergy_level:0}}}};
  assert.match(hunt.progress(w,true),/4 \/ 10.*彼斯克罗.*18 级拳击兔/);
  assert.match(hunt.progress(w,false),/等待背包/);
  w.inventory.pocket[2]={item:4418,count:6};

@@ -330,6 +330,42 @@ function deliveryState(){
   items:[{id:0,text,text_encoding_valid:true},choice],options:[choice]});
  return s;
 }
+test('Belle routes stop when stage, exact costs or reward space diverge',()=>{
+ for(const [build,scenarios] of [
+  [()=>guildState('submit'),[
+   w=>w.player.level=9,w=>w.player.next_experience='166214',w=>w.quests[139]=1,
+   w=>w.inventory.pocket[2]=item(2,4417),
+   w=>{for(let k=0;k<80;k++)w.inventory.pocket[k]=item(k,354)}]],
+  [deliveryState,[
+   w=>w.player.level=14,w=>w.player.next_experience='173614',w=>w.quests[140]=1,
+   w=>w.inventory.pocket[5].count=5,w=>w.inventory.pocket[12].option=1,
+   w=>w.inventory.pocket[5].duration=8,w=>w.pets_snapshot_complete=false,
+   w=>w.pets['0:0']={storage:0,slot:0},w=>w.pets['1:0'].generation=2,
+   w=>{for(let slot=1;slot<20;slot++)w.pets['1:'+slot]={...w.pets['1:0'],slot}}]]]){
+  for(const change of scenarios){
+   const x=setup(build());
+   assert.equal(x.ui.objectives()[0].destination,'guild');
+   change(x.ui.world);
+   assert.equal(x.ui.objectives()[0].destination,null,String(change));
+   assert.doesNotMatch(x.ui.guildText(),/预览交付/);
+   assert.equal(x.preview(),false);
+   assert.equal(x.calls.length,0);
+  }
+ }
+ for(const build of [deliveryState,()=>guildState('submit')]){
+  const s=build();
+  for(const inv of [s.world.inventory,s.quest_action.candidate.expected.inventory])inv.equipment[6]=item(6,5917,0);
+  const broken=setup(s);
+  assert.equal(broken.ui.objectives().length,0);
+  assert.equal(broken.preview(),false);
+ }
+ const x=setup(deliveryState()),w=x.ui.world;
+ w.inventory.pocket[12].count=5;
+ assert.equal(x.ui.objectives()[0].destination,'boxing-rabbit');
+ w.inventory.pocket[12].synergy=1;
+ assert.equal(x.ui.objectives()[0].destination,null);
+ assert.match(x.ui.guildText(),/恰好/);
+});
 function deliveryOp(body){
  const op=receipt(body,'confirmed');op.quest=op.observed.quest.quest=139;
  Object.assign(op.observed,{
