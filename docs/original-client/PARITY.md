@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[九 AL · F09](../evidence/client-phase-9/quest-review.md) 神树原文和本地地形提示分开。已检查 108 轮中的人物资料，仍未证实旧任务 3 入口。
+
 [K30 / F15](../evidence/client-phase-7/trade.md) 在 1707 实测并发邀请与原配对撤单。原服 AA 05 同时可能对应忙碌或拒绝。第 22 项会合标记为网页便利功能，未据此增列原版 NPC、服务或交易权限。
 
 [I41、I78、I83](systems/interface.tsv) 增补[十 AB](../evidence/client-phase-10/stage-acceptance.md)。原服会长核过移除后一名会长、两名会员的名单和频道入口。退会与移除两端均无正文或输入框。实测草稿清除和独立重登。未新增送达样本，也未核实原版井号快捷输入或个人记录编辑。
