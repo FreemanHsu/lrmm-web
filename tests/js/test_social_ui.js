@@ -1,7 +1,9 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 class Node{
- constructor(){this.children=[];this.dataset={}}
+ constructor(){this.children=[];this.dataset={};this.value=''}
+ setAttribute(k,v){this[k]=v}
+ addEventListener(k,fn){this['on'+k]=fn}
  append(node){this.children.push(node)}
  replaceChildren(){this.children=[]}
  contains(node){return node===this||this.children.some(n=>n.contains(node))}
@@ -44,6 +46,42 @@ function grouped(){
  return {...f,player,mine,peer,roster,initial,panel,text,delta};
 }
 (async()=>{
+ {
+  const {ui,c,el,calls}=fixture();
+  Object.assign(c.world.player,{name:'West',guild:{id:1,name:'Pines',rank:10}});
+  ui.clear();ui.sync({...c,entry_generation:8},c.generation);
+  const scope={epoch:3,entry_generation:8,owner:'West',name:'Pines'};
+  const publish=(revision,status,view)=>ui.event({type:'guild_state',epoch:3,entry_generation:8,
+   guild_members:{...scope,revision,status},guild_view:view});
+  const panel=el('social-guild');
+  ui.show('guild');assert(!panel.find('read'));
+  publish(1,'available',null);
+  const n=panel.find('read'),done=n.onclick();n.onclick();
+  assert.equal(calls.length,1);
+  assert.equal(calls[0].path,'/api/guild/members');
+  assert.deepEqual(Object.keys(calls[0].body).sort(),['entry_generation','epoch','revision']);
+  publish(2,'pending',null);
+  const roster={...scope,revision:3,mode:'member',sequence:0,channel:false,messages:[],
+   members:[{name:'West',leader:false,online:true},{name:'East',leader:true,online:false}]};
+  publish(3,'available',roster);
+  calls[0].resolve({guild_members:{...scope,revision:2,status:'pending'}});await done;
+  assert.equal(panel.find('read').textContent,'刷新会员名单');
+  assert.equal(ui.guild.view.members.length,2);
+  publish(4,'unknown',null);
+  assert(!panel.find('read'));assert.equal(ui.guild.view,null);
+  publish(3,'available',roster);assert(!ui.guild.view);
+  publish(5,'available',{...roster,revision:5,channel:true});
+  const field=panel.children.find(n=>n.id==='guild-text'),send=panel.children.find(n=>n.id==='guild-send');
+  field.value='会内集合';field.oncompositionstart();field.oninput();
+  await send.onclick();assert.equal(calls.length,1);
+  field.oncompositionend();
+  const attempt=send.onclick();await send.onclick();await panel.find('read').onclick();
+  assert.equal(calls.length,2);assert.equal(calls[1].path,'/api/guild/chat');
+  assert.equal(calls[1].body.text,field.value);assert.equal(calls[1].body.revision,5);
+  publish(6,'unknown',null);
+  calls[1].resolve({status:'sent_unconfirmed'});await attempt;
+  await send.onclick();assert.equal(calls.length,2);assert(!panel.contains(send));
+ }
  for(const leader of [true,false]){
   const {ui,c,el,calls}=fixture(),owner=leader?'Self':'Other';
   c.world.map='057';

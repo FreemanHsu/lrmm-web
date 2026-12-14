@@ -9,6 +9,9 @@
 #chat-panel :is(#social-party,#social-trade,#social-guild) :is(h3,p,label) { margin:6px 0; }
 #chat-panel :is(#social-party,#social-trade,#social-guild) small { display:block; line-height:1.5; }
 #social-trade select { max-width:78%; }
+#guild-messages { max-height:7em; overflow:auto; overflow-wrap:anywhere; }
+#guild-text { width:60%; margin-right:4px; }
+#social-guild button { margin:3px 3px 3px 0; }
 #social-trade input { width:6em; }
 #chat-panel .social-row,#chat-panel .social-offers>div { padding:6px 9px; margin:4px 0; border:1px solid #7a9b88; border-radius:5px; }
 #chat-panel .social-offers { display:grid; grid-template-columns:1fr 1fr; gap:6px; }

@@ -63,6 +63,7 @@ from pet_stat_consumables import PetStatItemUse
 from chat_session import ChatSession
 from social_party_session import SocialPartySession
 from guild_charter import Charter, GuildCharter
+from guild_members import GuildMembers
 from player_trade_session import PlayerTradeSession
 from hero_revival_session import HeroRevivalSession
 from return_scroll_session import ReturnScrollSession
@@ -136,6 +137,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   self.init_chat_session()
   self.init_social_party()
   self.charter=GuildCharter(RUNTIME/'guild-charter-journal.json')
+  self.guild_members=GuildMembers()
   self.init_player_trade(RUNTIME/'player-trade-journal.json')
   self.profession=ProfessionLive(RUNTIME/'profession-journal.json')
   self.fare=FareSession(RUNTIME/'fare-journal.json')
@@ -429,6 +431,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   if phase!='online':self.invalidate_pet_summon();self.invalidate_pet_revive_payment();self.invalidate_pet_synthesis_execution();self.invalidate_quest_context();self.invalidate_storage_phase()
   if phase!='selecting':self.invalidate_character_selection()
   if phase!='online':self.invalidate_chat_context();self.invalidate_party_context();self.invalidate_player_trade();self.charter.clear()
+  if phase!='online':self.guild_members.clear()
   self.phase=phase
   if phase!='online':
    self.entry_generation+=1
@@ -450,7 +453,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
  def state(self):
   if self.world:self.world['owner_motion_eligibility']=self.owner_motion_state()
   if self.world:self.world['consumable_delay_state']=self.stat_item_delay_state()
-  return {**self.fare.view(self),**self.profession.view(self),'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
+  return {**self.fare.view(self),**self.profession.view(self),**self.guild_members.view(self),'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
    'epoch':self.epoch,'entry_generation':self.entry_generation,'retry':self.retry,'chat':self.chat_snapshot(),'party':self.party_snapshot(),'charter':self.charter.view(self),'player_trade':self.player_trade_snapshot(),'hero_revival':self.hero_revival_snapshot(),'world':self.world,'characters':self.characters,
    'inventory_transfer_capability':transfer_capability(),'inventory_transfer_capability_v2':transfer_capability(version=2),'enchant_capability':enchant_capability(),'enchant_capabilities':enchant_capabilities(),'synergy_upgrade_capability':synergy_capability(),'synergy_upgrade_capabilities':synergy_capabilities(),'dye_item_capabilities':{'profiles':dye_profiles()},'pet_target_capabilities':self.pet_target_capability_view(),'pet_target_operation':self.pet_target_operation_view(),'pet_positive_capabilities':self.pet_positive_capability_view(),'pet_positive_operation':self.pet_positive_operation_view(),'return_scroll_capabilities':self.return_scroll_capability_view(),'return_scroll_operation':self.return_scroll_operation_view(),'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),'self_effect_capabilities':self.self_effect_capability_view(),'pet_heal_capability':self.pet_heal_capability_view(),'owner_pet_positive_capability':self.owner_pet_positive_capability_view(),'owner_pet_positive_capabilities':self.owner_pet_positive_capabilities_view(),'owner_cleanse_capability':self.owner_cleanse_capability_view(),'owner_snatcher_capability':self.owner_snatcher_capability_view(),'fireball_capability':self.fireball_capability_view(),'monster_stun_capability':self.monster_stun_capability_view(),'owner_weaken_capability':self.owner_weaken_capability_view(),'owner_bind_capability':self.owner_bind_capability_view(),'area_stun_capability':self.area_stun_capability_view(),'area_heal_capability':self.area_heal_capability_view(),'area_damage_capability':self.area_damage_capability_view(),
    'storage_session':self.storage_session_view(),'storage_capabilities':self.storage_capabilities_view(),
@@ -570,7 +573,8 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   if b and (b[0] in (0x7d,0x7e,0x7f,0xf6) or b[:2]==b'\xc9\x0a'):
    self.observe_chat(b);return
   if b and b[0]==0xc9:self.observe_party(b);return
-  if b and b[0]==0xc8:self.charter.observe(self,b);return
+  if b and b[0]==0xc8:
+   self.charter.observe(self,b);self.guild_members.observe(self,b);return
   if b and b[0] in (0xaa,0xac):self.observe_player_trade(b);return
   # BE is an absolute balance. Validate before changing any session state.
   parsed_gold=gold_update(b) if b[0]==0xbe else None
@@ -705,7 +709,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    self.world['consumable_capabilities']=consumable_capabilities()
    self.world['pet_consumable_capabilities']=pet_consumable_capabilities()
    self.reset_chat_entry();self.reset_party_entry();self.reset_player_trade_entry()
-   self.charter.clear();self.charter.recheck(self)
+   self.charter.clear();self.charter.recheck(self);self.guild_members.clear()
    self.reset_map_collision(data)
    self.gold_context=(self.epoch,self.client,self.world)
    self.world.update(inventory={'pocket':{},'equipment':{}},drops={},drop_generation=0,combat={'target':None,'events':[]},pickup_pending={},inventory_operation=None,npc_block_centers=[],pets_snapshot_complete=False,skills=[],skill_points=None,skills_snapshot_complete=False)
@@ -1578,6 +1582,8 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    self.task(expire());return copy.deepcopy(flow.requests[request_id])
  async def api_post(self,path,obj):
   if path=='/api/guild/charter':return await self.charter.action(self,obj)
+  if path=='/api/guild/members':return await self.guild_members.query(self,obj)
+  if path=='/api/guild/chat':return await self.guild_members.send(self,obj)
   if path not in ('/api/login','/api/logout','/api/characters/select','/api/characters/cancel','/api/characters/templates'):
    self.charter.check_idle()
   if path=='/api/quests/profession':return await self.profession.submit(self,obj)
@@ -1809,6 +1815,7 @@ async def main(bridge_class=StandaloneBridge):
  bridge.social_allowed_names=allowed_social_names(os.environ.get('LRMM_SOCIAL_NAMES',''))
  if bridge.social_allowed_names:
   bridge.local_chat_enabled=os.environ.get('LRMM_LOCAL_CHAT')=='1'
+  bridge.guild_members.channel=os.environ.get('LRMM_GUILD_CHANNEL')=='1'
   if os.environ.get('LRMM_GUILD_NAME'):
    founders=tuple(os.environ.get('LRMM_GUILD_FOUNDERS','').split(','))
    if not set(founders)<=bridge.social_allowed_names:raise ValueError('发起人不在授权名单内')

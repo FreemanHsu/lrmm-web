@@ -83,9 +83,15 @@
    }
    if(v.channel){
     add(node,'h3','公会频道');
-    for(const msg of v.messages)add(node,'p',msg.sender+'　'+msg.text);
+    const log=add(node,'div','');log.id='guild-messages';
+    this.paintMessages(log,add);
    }
-   add(node,'small','当前仅供查看，不能办理公会事务或发送频道消息。');
+   if(!v.channel)add(node,'small','当前仅供查看，不能办理公会事务或发送频道消息。');
+  }
+  paintMessages(log,add){
+   log.replaceChildren();
+   for(const msg of this.view.messages)add(log,'p',msg.sender+'　'+msg.text);
+   log.scrollTop=log.scrollHeight;
   }
  }
  root.GuildView=GuildView;

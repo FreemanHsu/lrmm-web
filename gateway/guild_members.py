@@ -1,0 +1,207 @@
+"""Entry-scoped member page for a verified, isolated 1707 guild."""
+import asyncio
+import re
+import struct
+from chat import _outgoing_text, _parse
+from client import ProtocolError
+from guild_view import GuildView, Member, Roster, serial
+from region_travel import _character, _integer
+
+
+def require(ok):
+    if not ok:
+        raise ValueError('公会名单未核实，请核对当前角色、入图记录和成员范围。')
+
+
+def members(body, allowed, owner, current_rank):
+    """Read only mode 1, one complete page. Memo and private fields stay private."""
+    require(type(body) is bytes and body[:4]==b'\xc8\x05\0\1' and 20<=len(body)<=512)
+    pos = 4
+
+    def take(fmt):
+        nonlocal pos
+        size = struct.calcsize('<'+fmt)
+        require(pos+size<=len(body))
+        values = struct.unpack_from('<'+fmt,body,pos)
+        pos += size
+        return values
+
+    def text(limit):
+        nonlocal pos
+        end = body.find(b'\0',pos)
+        require(pos<=end<=pos+limit)
+        raw = body[pos:end]
+        pos = end+1
+        return raw
+
+    def row():
+        number,rank = take('HB')
+        name = text(12).decode('ascii')
+        take('HB')
+        require(name in allowed and rank in (10,11,12))
+        return number,rank,name
+
+    leader = row()
+    count, = take('B')
+    require(leader[1]==12 and 1<=count<=6)
+    result = []
+    for _ in range(count):
+        number,rank,name = row()
+        text(32)
+        _,online = take('HB')
+        require(online in (0,1) and (rank!=12 or leader==(number,rank,name)))
+        require(name!=owner or online==1 and rank==current_rank)
+        result.append((number,rank,name,bool(online)))
+    total, = take('H')
+    require(total==count and pos==len(body) and sum(r==12 for _,r,_,_ in result)==1
+            and len({n for n,_,_,_ in result})==len({n for _,_,n,_ in result})==count
+            and any(n==owner for _,_,n,_ in result))
+    return tuple(result)
+
+
+class GuildMembers:
+    def __init__(self):
+        self.revision = 0
+        self.channel = False
+        self.clear()
+
+    def clear(self):
+        self.used = set()
+        self.pending = self.context = self.model = self.rows = None
+        self.failed = False
+        self.revision += 1
+
+    def _scope(self, host):
+        if not host.ready or not host.world or host.phase!='online':
+            return None
+        r = host.charter.last
+        if not r or r['status']!='verified' or host.charter.store.faulted:
+            return None
+        p = host.party_context
+        g = host.world['player'].get('guild')
+        if (not host._party_current(p) or p.name!=r['owner'] or p.owner[1]!=r['slot']
+                or not g or not serial(g.get('id')) or g['id']!=r['evidence']['guild']
+                or g.get('name')!=r['name'] or not _integer(g.get('rank'),10,12)
+                or not set(r['founders'])<=host.social_allowed_names):
+            return None
+        return (host.epoch,host.entry_generation,p,p.name,g['id'],g['name'],g['rank'])
+
+    def view(self,host):
+        scope = self._scope(host)
+        if not scope or self.context and self.context!=scope:
+            return dict(guild_members=None,guild_view=None)
+        status = 'pending' if self.pending else 'unknown' if self.failed else 'available'
+        meta = dict(epoch=scope[0],entry_generation=scope[1],owner=scope[3],
+                    name=scope[5],revision=self.revision,status=status)
+        return dict(guild_members=meta,guild_view=self.model.public() if self.model else None)
+
+    def publish(self,host):
+        if host.ready:
+            host.emit('guild_state',entry_generation=host.entry_generation,**self.view(host))
+
+    def observe(self,host,body):
+        if body[:2]==b'\xc8\x0c':
+            self._message(host,body)
+            return
+        if not self.pending or body[:2]!=b'\xc8\x05':
+            return
+        self.pending = None
+        self.revision += 1
+        try:
+            scope = self._scope(host)
+            require(scope and scope==self.context)
+            epoch,entry,_,owner,guild,name,rank = scope
+            rows = members(bytes(body),host.social_allowed_names,owner,rank)
+            people = tuple(Member(i+1,n,r==12,online) for i,r,n,online in rows)
+            key = next(m.key for m in people if m.name==owner)
+            model = GuildView(epoch,entry,key,owner)
+            founders = host.charter.last['founders']
+            grants = frozenset({'channel'}) if self.channel and {m.name for m in people}==set(founders) else frozenset()
+            require(model.replace((epoch,entry,key),self.revision,roster=Roster(guild,name,people,grants)))
+            self.rows,self.model = rows,model
+        except (ValueError,TypeError,KeyError):
+            self.failed = True
+            self.rows = self.model = None
+        self.publish(host)
+
+    def _eligible(self,host,model):
+        return (self.channel and model and model is self.model and self._scope(host)==self.context
+                and model.permits(model.binding(),'channel')
+                and {m.name for m in model.roster.members}==set(host.charter.last['founders']))
+
+    def _message(self,host,body):
+        model = self.model
+        if not self._eligible(host,model):
+            return
+        try:
+            sender,text = _parse(bytes(body),0xc8,(12,127),2)
+            match = next((m for m in model.roster.members if m.name==sender and m.online),None)
+            if match and model.receive(model.binding(),model.roster.guild,match.key,model.sequence+1,text):
+                self.publish(host)
+        except ValueError:
+            return
+
+    async def send(self,host,obj):
+        async with host.request_lock:
+            model = self.model
+            require(self._eligible(host,model) and type(obj) is dict
+                    and set(obj)=={'epoch','entry_generation','revision','request_id','text'}
+                    and all(serial(obj[k]) for k in ('epoch','entry_generation','revision'))
+                    and (obj['epoch'],obj['entry_generation'],obj['revision'])==
+                        (model.epoch,model.entry,model.revision))
+            rid = obj['request_id']
+            require(type(rid) is str and re.fullmatch('[a-f0-9-]{36}',rid)
+                    and rid not in self.used and len(self.used)<128)
+            wire = _outgoing_text(obj['text'])
+            require(obj['text'].lstrip()[0].isalnum())
+            body = b'\xc8\x0c'+model.name.encode('ascii')+b'\0'+wire+b'\0'
+            def guard():
+                if not self._eligible(host,model) or rid in self.used:
+                    return False
+                self.used.add(rid)
+                return True
+            try:
+                await asyncio.wait_for(host.client.send_guarded(body,guard),3)
+            except (ProtocolError,OSError,TimeoutError) as exc:
+                raise ValueError('公会消息发送状态未确认。') from exc
+            return dict(status='sent_unconfirmed')
+
+    async def query(self,host,obj):
+        async with host.request_lock:
+            scope = self._scope(host)
+            require(scope and not self.pending and not self.failed
+                    and type(obj) is dict and set(obj)=={'epoch','entry_generation','revision'}
+                    and all(serial(v) for v in obj.values())
+                    and (obj['epoch'],obj['entry_generation'],obj['revision'])==(*scope[:2],self.revision))
+            revision = self.revision
+            ticket = object()
+            def guard():
+                if (self._scope(host)!=scope or self.revision!=revision or self.pending
+                        or self.failed or _character(host)[1]!=scope[3]):
+                    return False
+                self.context,self.pending = scope,ticket
+                self.rows = self.model = None
+                self.revision += 1
+                return True
+            def fail():
+                if self.pending is ticket:
+                    self.pending = None
+                    self.failed = True
+                    self.revision += 1
+                    self.publish(host)
+            try:
+                # Page one, authenticated member view. No guild or character
+                # identifier comes from the request or the UI.
+                await asyncio.wait_for(host.client.send_guarded(b'\xc8\x05\x01\0\x01',guard),3)
+            except (TimeoutError,OSError,ProtocolError,asyncio.CancelledError) as exc:
+                fail()
+                if isinstance(exc,asyncio.CancelledError):
+                    raise
+                raise ValueError('未能核实本次查询，请重新登录核对。') from exc
+            if self.pending is ticket:
+                async def expire():
+                    await asyncio.sleep(8)
+                    fail()
+                host.task(expire())
+                self.publish(host)
+            return self.view(host)

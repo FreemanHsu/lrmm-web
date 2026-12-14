@@ -91,7 +91,17 @@ async (withAvatar=false) => {
    await emit('guild_charter',{entry_generation,charter});
   },
   checks:()=>charterChecks,
+  async channel(sequence){
+   w.player.guild={id:7,name:'北风',rank:10};
+   if(sequence===1)serial++;
+   const base={...scope,revision:serial,name:'北风',owner:w.player.name};
+   const guild_view={...base,mode:'member',channel:true,sequence,
+    members:[{name:peer.name,leader:true,online:true},{name:w.player.name,leader:false,online:true}],
+    messages:[{sender:peer.name,text:'会内消息'+sequence}]};
+   await emit('guild_state',{entry_generation,guild_view,guild_members:{...base,status:'available'}});
+  },
   async guild(mode){
+   w.player.guild={id:0,name:'',rank:0};
    const guild_view={...scope,owner:w.player.name,revision:++serial,mode};
    if(mode==='member')Object.assign(guild_view,{name:'北风',channel:true,sequence:1,
     members:[{name:peer.name,leader:true,online:true},{name:w.player.name,leader:false,online:true}],

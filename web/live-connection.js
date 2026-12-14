@@ -5,7 +5,7 @@ const phaseNames={offline:'已下线',login:'独立登录中',characters:'读取
 const resumeKey='lrmm.resume.1707.v1';
 const movementKey='lrmm.movement-pending.1707.v1';
 const movementPaths=new Set(['/api/move','/api/move-actor','/api/move-members']);
-const writeMayHaveStarted=new Set([...movementPaths,'/api/attack','/api/stop']);
+const writeMayHaveStarted=new Set([...movementPaths,'/api/attack','/api/stop','/api/guild/chat']);
 const movementRecoveryPaths=new Set(['/api/logout','/api/characters/cancel','/api/resync','/api/login','/api/characters/select','/api/characters/templates']);
 const ownerError=()=>{throw Error('Invalid owner pet state')};
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);

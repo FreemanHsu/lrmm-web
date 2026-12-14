@@ -22,6 +22,8 @@
   }
   clear(){
    this.charter=this.charterDraft=this.charterFlight=null;
+   this.memberQuery=this.memberFlight=null;
+   this.guildSend=null;
    if(this.binding?.world)delete this.binding.world.party;
    this.guild=this.binding=this.party=this.trade=this.flight=this.review=this.uncertain=null;
    this.show('chat');this.note('');this.paint();
@@ -56,7 +58,7 @@
     if(root.GuildView)this.guild=new root.GuildView(this.binding);
    }
    for(const kind in key)this.apply(kind,state[key[kind]]);
-   this.guild?.apply(state.guild_view);
+   this.applyMembers(state);
    this.applyCharter(state.charter);
    this.paint();
   }
@@ -88,7 +90,13 @@
    }
    if(e.type==='guild_state'){
     if(this.current()&&this.guild&&e.entry_generation===this.binding.entry){
-     this.guild.apply(e.guild_view);this.paintGuild();
+     const previous=this.guild.view;
+     this.applyMembers(e);
+     const next=this.guild.view,log=this.el('guild-messages');
+     if(this.tab==='guild'&&previous?.channel&&next?.channel&&previous.revision===next.revision&&
+        log&&this.el('social-guild').contains(log)){
+      this.guild.paintMessages(log,this.add.bind(this));
+     }else this.paintGuild();
     }
     return;
    }
@@ -256,6 +264,85 @@
    }
   }
   paint(){this.paintParty();this.paintTrade();this.paintGuild();this.alert()}
+  applyMembers(state){
+   const b=this.binding,m=state.guild_members;
+   if(m&&b&&m.epoch===b.epoch&&m.entry_generation===b.entry&&
+      m.owner===b.world.player?.name&&m.name===b.world.player?.guild?.name&&
+      integer(m.revision,1,Number.MAX_SAFE_INTEGER)&&['unknown','available','pending'].includes(m.status)){
+    if(m.revision<(this.memberQuery?.revision??0))return;
+    this.memberQuery=m;
+   }else this.memberQuery=null;
+   this.guild?.apply(state.guild_view);
+  }
+  guildComposer(node,q){
+   const v=this.guild?.view;
+   if(!v?.channel||v.revision!==q.revision||v.owner!==q.owner||v.name!==q.name||
+      q.status!=='available'||this.memberFlight)return;
+   const field=this.add(node,'input',''),send=this.add(node,'button','发送到公会');
+   field.id='guild-text';field.maxLength=127;field.placeholder='输入公会消息';
+   field.setAttribute('aria-label','公会消息');field.autocomplete='off';
+   send.id='guild-send';send.type='button';
+   let composing=false;
+   const valid=()=>this.current()&&node.contains(field)&&this.guild?.view?.channel&&
+    this.guild.view.revision===v.revision&&this.memberQuery?.revision===q.revision;
+   const update=()=>{
+    const text=field.value;
+    send.disabled=!!this.guildSend||composing||!valid()||!text.trim()||
+     !/^[a-zA-Z0-9\u4e00-\u9fa5]/.test(text.trimStart())||
+     !/^[\x20-\x7e\u4e00-\u9fa5\uff01-\uff5e\u3000〇、。…—·“”‘’《》〈〉「」『』【】￥]+$/.test(text)||
+     text.replace(/[^\x20-\x7e]/g,'xx').length>127;
+   };
+   field.oninput=update;
+   field.addEventListener('compositionstart',()=>{composing=true;update()});
+   field.addEventListener('compositionend',()=>{composing=false;update()});
+   field.onkeydown=e=>{if(e.key==='Enter'){e.stopPropagation();if(!composing&&!e.isComposing)e.preventDefault()}};
+   send.onclick=async()=>{
+    update();if(send.disabled||!root.crypto?.randomUUID)return;
+    const ticket=this.guildSend={},text=field.value;
+    field.disabled=true;update();
+    const {epoch,entry_generation,revision}=q;
+    this.note('正在发送公会消息…');
+    try{
+     const reply=await this.post('/api/guild/chat',{epoch,entry_generation,revision,request_id:root.crypto.randomUUID(),text});
+     if(reply?.status!=='sent_unconfirmed')throw Error('unknown');
+     if(this.guildSend===ticket&&valid())this.note('公会消息已发出，送达情况以收件方为准。');
+    }catch(e){
+     if(this.guildSend===ticket&&valid())this.note('消息结果未确认，不会重发。');
+    }finally{
+     if(this.guildSend===ticket){
+      this.guildSend=null;
+      if(valid()){field.value='';field.disabled=false;update()}else this.paintGuild();
+     }
+    }
+   };
+   update();
+  }
+  memberButton(node){
+   const q=this.memberQuery,p=this.binding?.world.player;
+   if(!q||!this.current()||q.owner!==p?.name||q.name!==p.guild?.name||
+      !integer(p.guild.id,1,65535)||!integer(p.guild.rank,10,12))return;
+   if(q.status==='unknown'){this.add(node,'p','名单未能核实，请重新登录核对。');return}
+   this.guildComposer(node,q);
+   const waiting=this.memberFlight||q.status==='pending';
+   const n=this.add(node,'button',waiting?'正在核对名单…':this.guild?.view?'刷新会员名单':'查看会员名单');
+   n.type='button';n.disabled=!!waiting;n.dataset.members='read';
+   n.onclick=async()=>{
+    if(!node.contains(n)||this.memberQuery?.revision!==q.revision||!this.current()||n.disabled||this.memberFlight||this.guildSend)return;
+    const current=this.memberQuery;
+    this.memberFlight=q;this.note('');this.paintGuild();
+    try{
+     const {epoch,entry_generation,revision}=q;
+     const result=await this.post('/api/guild/members',{epoch,entry_generation,revision});
+     if(this.memberFlight===q&&this.current()&&this.memberQuery===current)this.applyMembers(result);
+    }catch(e){
+     if(this.memberFlight===q&&this.memberQuery===current){
+      this.guild?.apply(null);this.memberQuery=null;this.note('查询未能确认，请重新登录核对。');
+     }
+    }finally{
+     if(this.memberFlight===q){this.memberFlight=null;this.paintGuild()}
+    }
+   };
+  }
   paintGuild(){
    const node=this.el('social-guild');
    if(!node)return;
@@ -263,7 +350,7 @@
    if(this.tab!=='guild')return;
    const player=this.current()?this.binding.world.player:null,g=player?.guild;
    if(player&&this.guild?.revision){
-    this.guild.paint(node,this.add.bind(this));return;
+    this.guild.paint(node,this.add.bind(this));this.memberButton(node);return;
    }
    const known=integer(g?.id,0,65535)&&integer(g.rank,0,255)&&typeof g.name==='string'&&
     !/[\x00-\x1f\x7f]/.test(g.name);
@@ -286,6 +373,7 @@
      this.add(node,'small',this.charter.status==='verified'?'已核对本人建会结果和余额。':'请核对建会记录及余额，勿重复办理。');
     }
     this.add(node,'p','职务与权限待公会名单确认。');
+    this.memberButton(node);
    }else this.add(node,'p','未能确认公会身份，请重新入图核对。');
    this.add(node,'small','当前仅供查看，尚不能办理入会、管理成员或使用公会仓库。');
   }
