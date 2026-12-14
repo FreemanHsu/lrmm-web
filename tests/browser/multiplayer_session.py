@@ -87,7 +87,7 @@ class Room:
         self.seats = {}
 
     def start(self, label, port, config, runtime, *, fresh=False, interrupt_exit=False, interrupt_roster=False,
-              interrupt_trade_reply=False, delay_store_listing=False):
+              interrupt_trade_reply=False, delay_store_listing=False, interrupt_synthesis_reply=False):
         require(label in ('A','B','C','D','E') and label not in self.seats, 'Seat occupied')
         require(18803<=port<=18899 and not listener(port), 'Port unavailable')
         config, runtime = Path(config).resolve(strict=True), Path(runtime).resolve(strict=True)
@@ -100,11 +100,12 @@ class Room:
             require(last.get('type')=='phase' and last.get('phase')=='offline', 'Review previous session')
         seat = Seat(self,label,port)
         env = dict(os.environ,LRMM_HTTP_PORT=str(port),LRMM_CONFIG=str(config),LRMM_RUNTIME=str(runtime))
-        require(sum((interrupt_exit, interrupt_roster, interrupt_trade_reply, delay_store_listing)) <= 1,
+        require(sum((interrupt_exit, interrupt_roster, interrupt_trade_reply, delay_store_listing, interrupt_synthesis_reply)) <= 1,
                 'Select one interruption only')
         script = ('tests/browser/interrupt_exit.py' if interrupt_exit else
                   'tests/browser/interrupt_roster.py' if interrupt_roster else
                   'tests/browser/interrupt_trade_reply.py' if interrupt_trade_reply else
+                  'tests/browser/interrupt_synthesis_reply.py' if interrupt_synthesis_reply else
                   'tests/browser/delay_store_listing.py' if delay_store_listing else 'gateway/standalone.py')
         with (self.out/(label+'.log')).open('xb') as output:
             seat.process = subprocess.Popen([sys.executable,'-B',script],
@@ -253,7 +254,8 @@ class Seat:
         data['starter'] = [dict(status=r.get('status'),stages=list((r.get('postcondition') or {}).keys()))
                            for r in (s.get('starter_reward') or {}).get('operations',[])]
         data['world'] = {k:w.get(k) for k in ('map','player','inventory','pets','pets_snapshot_complete','skill_points',
-            'skills','quests','combat','drops','pickup_pending','entities','inventory_operation')}
+            'skills','quests','combat','drops','pickup_pending','entities','inventory_operation',
+            'synthesis_techniques','synthesis_techniques_complete')}
         data['operations'] = {key:val.get('status') for key,val in s.items()
                               if key.endswith('_operation') and isinstance(val,dict)}
         with (self.room.out/(self.label+'-'+tag+'.json')).open('x') as out:

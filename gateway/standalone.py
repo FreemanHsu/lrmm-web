@@ -86,6 +86,7 @@ from pet_pocket_move_session import PetPocketMoveSession
 from pet_revive_session import pet_revive_capabilities
 from pet_synthesis_session import pet_synthesis_capabilities
 from pet_synthesis_execution_session import PetSynthesisExecutionSession
+from pet_synthesis_journal import SynthesisJournal
 from pet_revive_scroll_session import PetReviveScrollSession
 from pet_revive_price import quote as pet_revive_price
 from pet_synthesis_recipes import synthesis_profile
@@ -126,13 +127,15 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   self.pet_snapshot=PetSnapshot();self.skill_change_resync=False;self.init_skill_session();self.init_skill_effects();self.init_owner_pet_session()
   self.init_quest_session();self.init_map_collision();self.init_storage_session()
   self.init_starter_snapshot_adapter();self.starter_snapshot_error=None
+  self.synthesis_journal=SynthesisJournal(RUNTIME/'pet-synthesis-journal.json')
   self.gold_context=None;self.init_shop_session();self.init_shop_purchase();self.init_pet_summon_session();self.init_pet_revive_session();self.init_pet_synthesis_session()
   self.motion_proof=True;self.motion_seen_targets=set();self.motion_refresh=None;self.motion_attack_tainted=False
   self._attack_target_identity=None
   self.owner_motion_commands=OwnerMotionCommands();self.owner_motion_context=None
   self.init_starter_reward_session(RUNTIME/'starter-reward-journal.json',directory=RUNTIME/'starter-reward-characters')
   self.init_quest_handoff(RUNTIME/'tree-handoff-journal')
-  self.epoch=max(self.epoch,self.starter_reward_epoch_high_water,self.quest_handoff_epoch_high_water)
+  synthesis_epoch=max((row['receipt']['epoch'] for row in self.synthesis_journal.slots.values()),default=0)
+  self.epoch=max(self.epoch,self.starter_reward_epoch_high_water,self.quest_handoff_epoch_high_water,synthesis_epoch)
   if self.epoch>0:self.advance_owned_epoch()
   self._starter_reward_last_summary=copy.deepcopy(self.starter_reward_summary())
   self.social_allowed_names=frozenset()
@@ -177,6 +180,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    self.invalidate_starter_snapshot_context();self.starter_snapshot_error='entry_evidence_unavailable'
    self.emit('starter_snapshot_unavailable',reason=self.starter_snapshot_error,opcode=body[0])
  def check_skill_idle(self,*,trade_owner=None):
+  self.synthesis_journal.check_idle(self)
   self.fare.check_idle();self.profession.check_idle();self.trial.check_idle();self.kelly.check_idle()
   if trade_owner is None or trade_owner is not getattr(self,'_trade',None):self.check_player_trade_idle()
   self.check_pet_target_idle();self.check_pet_positive_idle()
@@ -1602,6 +1606,9 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
      if uncertain:self.publish_dialog(uncertain);self.reconcile_inventory()
    self.task(expire());return copy.deepcopy(flow.requests[request_id])
  async def api_post(self,path,obj):
+  if path not in ('/api/login','/api/logout','/api/characters/select','/api/characters/cancel',
+                  '/api/characters/templates','/api/resync','/api/fault','/api/pets/synthesis/close'):
+   self.synthesis_journal.check_idle(self)
   if path not in ('/api/login','/api/logout','/api/characters/select','/api/characters/cancel','/api/characters/templates'):
    self.trial.check_idle();self.kelly.check_idle()
   if path=='/api/guild/charter':return await self.charter.action(self,obj)

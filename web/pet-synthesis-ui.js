@@ -73,8 +73,15 @@ class PetSynthesisUI {
  }
  cancel(){if(this.busy)return;this.invalidateSelection();this.message='已取消选择，未发送查询请求。';this.paint()}
  apply(flow){
+  if(this.flow.recovery)return; // Only an authoritative snapshot may replace a recovery lock.
   if(!validFlow(flow)){this.flow={...empty(),uncertain:true};this.localUnknown=true;this.invalidateSelection();this.message='服务状态无法确认，请同步当前连接。';return}
   if(flow.revision<this.flow.revision)return;
+  if(Object.hasOwn(flow,'recovery')){
+   this.invalidateSelection();
+   this.flow={...empty(),revision:flow.revision,recovery:copy(flow.recovery||{status:'unavailable'})};
+   this.message='上次合成结果待核，已暂停资产操作。请查看宠物、金币和技巧，不要重复提交。';
+   return;
+  }
   const old=this.flow.service;
   if(!equal(old,flow.service))this.invalidateSelection();
   this.flow=copy(flow);
@@ -137,7 +144,7 @@ class PetSynthesisUI {
   }
   this.paint();
  }
- executionBusy(){return !!this.world&&!!(this.executionFlight||this.executionRequest||lockedStatus(this.operation?.status))}
+ executionBusy(){return !!this.world&&!!(this.flow.recovery||this.executionFlight||this.executionRequest||lockedStatus(this.operation?.status))}
  candidate(){
   const c=this.flow.candidate,r=this.flow.result,cap=this.capabilities[this.flow.service?.resource];
   if(cap?.execute!==true||cap.read_only!==false||!this.resultText()||!object(c)||!r||r.effective_rate<1||r.effective_rate>100)return null;
@@ -217,6 +224,14 @@ class PetSynthesisUI {
   }
  }
  operationText(){
+  if(!this.world)return '';
+  const saved=this.flow.recovery;
+  if(saved){
+   if(saved.status!=='unknown'||!uint(saved.main_slot,19)||!uint(saved.sub_slot,19)||saved.main_slot===saved.sub_slot||
+      !uint(saved.gold_before,4294967295)||!uint(saved.fee,saved.gold_before))return '合成记录暂时无法核对，请保留记录。';
+   const now=this.world.player?.gold;
+   return `主宠槽 ${saved.main_slot}，副宠槽 ${saved.sub_slot}。提交前 ${saved.gold_before} GP，报价 ${saved.fee} GP，当前 ${uint(now,4294967295)?now+' GP':'未同步'}。余额变化不能单独确认结果。`;
+  }
   const op=this.operation||(!this.executionRequest?this.previousOperation:null);if(!op)return this.executionRequest?'合成已提交，等待服务器完整确认；发送后不能撤销。':'';
   let text=op.status==='pending'?'合成已提交，等待服务器完整确认；发送后不能撤销。':op.status==='confirmed'?(op.outcome==='success'?`服务器已完整确认合成成功，扣除 ${op.fee} GP；请查看当前宠物。`:`服务器已完整确认本次随机合成失败，仍扣除 ${op.fee} GP；${failureDetail(op)}`):op.status==='rejected'?'服务器拒绝本次合成；这不是随机合成失败。':op.status==='conflict'?'合成证据存在冲突，请同步并核对当前金币与宠物；不会自动重发。':'合成结果未确认，请同步并核对当前金币与宠物；不会自动重发。';
   return op.prior_session===true?`上次操作记录（主宠槽 ${op.main_slot} / 副宠槽 ${op.sub_slot}）：${text} 此记录不确认当前资产，不会补发。`:text;
@@ -244,7 +259,7 @@ class PetSynthesisUI {
   if(this.queryBinding&&(!equal(this.queryBinding.expected_main,this.source(this.queryBinding.main_slot))||!equal(this.queryBinding.expected_sub,this.source(this.queryBinding.sub_slot)))){this.invalidResults.add(this.queryBinding.request_id);this.queryBinding=null}
   if(Object.values(this.choices).some(c=>!this.selectionValid(c))){this.invalidateSelection();this.message='宠物或服务已变化，请重新选择。'}
   if(this.resultBinding&&!this.resultText()){this.invalidResults.add(this.resultBinding.request_id);this.resultBinding=null;this.message='宠物或服务已变化，旧查询结果已失效。'}
-  const gate=this.gate();
+  const gate=this.flow.recovery?this.message:this.gate();
   for(const which of ['main','sub']){
    const other=which==='main'?'sub':'main',rows=[];
    for(let slot=0;slot<20;slot++){const p=this.source(slot);if(p)rows.push(option(String(slot),`槽 ${slot} · ${p.name||'宠物 #'+p.resource} · 等级 ${p.level??'?'}`,slot===this.choices[other]?.source.slot))}
@@ -254,7 +269,7 @@ class PetSynthesisUI {
   this.$('preview').textContent=a&&b?`主宠槽 ${a.slot}（${a.level??'?'} 级）→ 副宠槽 ${b.slot}（${b.level??'?'} 级）。${uint(a.sex,255)&&a.sex===b.sex?'两宠性别相同；无同性合成效果时不满足普通性别条件，仍可查询服务器。':''}`:'请选择两只不同、存活且无装备的口袋宠物；如未显示，请先同步宠物后重新选择。主副方向会影响查询。';
   this.$('reverse').disabled=!!gate||!a||!b;
   this.$('query').disabled=!!gate||!a||!b;this.$('cancel').disabled=this.busy||(!a&&!b);
-  this.$('result').textContent=this.resultText();this.paintExecution();this.$('status').textContent=[this.message,gate].filter(Boolean).join(' ');
+  this.$('result').textContent=this.resultText();this.paintExecution();this.$('status').textContent=this.flow.recovery?this.message:[this.message,gate].filter(Boolean).join(' ');
  }
 }
 root.PetSynthesisUI=PetSynthesisUI;

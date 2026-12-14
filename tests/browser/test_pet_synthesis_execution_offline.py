@@ -177,8 +177,26 @@ def scenarios(page, out, report):
     page.wait_for_function('!petSynthesisUI.busy')
     capture('07-narrow-synthetic-success.png')
     done('390px preview/cancel/confirm are visible, in bounds and actually clickable')
+    for width, height in ((1280,720), (1366,768), (1440,900), (1920,1080)):
+        page.set_viewport_size(dict(width=width, height=height))
+        seed(666)
+        ev("""()=>{
+          const h=__t661,s=h.state(666);
+          s.pet_synthesis_service.recovery={status:'unknown',main_slot:0,sub_slot:1,fee:3210,gold_before:8210};
+          h.ui.sync(s);
+        }""")
+        check('__t661.ui.busy && __t661.posts.length===6 && inventoryTransferUI.locked()')
+        assert page.locator('#pet-synthesis-open').is_disabled()
+        assert page.locator('#pet-synthesis-window').is_hidden()
+        note=page.locator('#pet-synthesis-execution-status')
+        assert '暂停资产操作' in page.locator('#pet-synthesis-status').inner_text()
+        assert '提交前 8210 GP，报价 3210 GP，当前 5000 GP' in note.inner_text()
+        note.hover()
+        assert note.evaluate('n=>n.scrollWidth<=n.clientWidth+1 && n.getBoundingClientRect().right<=innerWidth')
+        capture(f'08-{width}-restart.png')
+    done('Recovery checkpoint locks the panel and other inventory writes at four desktop sizes')
     report['synthetic_results']=ev('()=>({checks:__t661.checks,posts:__t661.posts,events:__t661.events,reads:__t661.reads,refreshes:__t661.refreshes,all_http_settled:__t661.settlers.every(s=>s.done),forbidden:__t342Forbidden})')
-    assert len(report['synthetic_results']['checks'])==5
+    assert len(report['synthetic_results']['checks'])==6
     assert report['synthetic_results']['all_http_settled']
     assert not report['synthetic_results']['forbidden']
 

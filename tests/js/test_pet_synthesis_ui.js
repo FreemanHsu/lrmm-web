@@ -31,6 +31,29 @@ function executionFixture(){
 }
 let groups=0;async function check(name,run){await run();groups++;console.log('PASS '+name)}
 (async()=>{
+ await check('restart recovery blocks quotes and late receipts until a fresh snapshot, including a lost A3',async()=>{
+  const f=executionFixture(),s=f.executionSnapshot();
+  s.pet_synthesis_service.recovery={status:'unknown',main_slot:0,sub_slot:1,gold_before:8210,fee:3210};
+  f.ui.sync(s);
+  assert.equal(f.ui.busy,true);
+  assert.match(f.node('status').textContent,/已暂停资产操作/);
+  assert.match(f.node('execution-status').textContent,/主宠槽 0，副宠槽 1.*8210 GP.*3210 GP.*5000 GP.*不能单独确认/);
+  f.event({...executable(),revision:9});f.receipt(f.op('confirmed'));
+  f.selectNPC();await f.ui.open();f.pair();await f.ui.query();f.ui.previewExecution();await f.ui.confirm();
+  assert.equal(f.calls.length,0);assert.equal(f.node('open').disabled,true);
+  assert.equal(f.node('confirm').disabled,true);assert.equal(f.ui.busy,true);
+  f.ui.event({type:'phase',epoch:3,phase:'offline'});
+  assert.equal(f.node('execution-status').textContent,'');assert.equal(f.ui.busy,false);
+  f.live.epoch++;f.ui.sync(f.snapshot());assert.equal(f.ui.busy,false);
+ });
+ await check('partial journal and write errors reveal no history or arbitrary field values',async()=>{
+  for(const recovery of [{status:'storage_error'},{status:'unavailable'},null,{status:'unknown',main_slot:'private'}]){
+   const f=executionFixture(),s=f.executionSnapshot();s.pet_synthesis_service.recovery=recovery;
+   f.ui.sync(s);assert.equal(f.ui.busy,true);
+   assert.equal(f.node('execution-status').textContent,'合成记录暂时无法核对，请保留记录。');
+   assert.equal(f.calls.length,0);
+  }
+ });
  await check('technique experience uses only current complete 44 state and one-based index',async()=>{
   const f=fixture({...opened(),result:result(50)});
   assert.doesNotMatch(f.node('result').textContent,/该阶技巧经验/);

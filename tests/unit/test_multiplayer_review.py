@@ -14,11 +14,42 @@ import review_multiplayer_session as review
 
 with patch.object(sys, 'path', [str(_paths.ROOT/'tests/browser'), *sys.path]):
     from interrupt_exit import InterruptedExit
+    from interrupt_synthesis_reply import InterruptedSynthesisReply
     from delay_store_listing import DelayedStoreListing
     from multiplayer_session import Seat
 
 
 class Review(unittest.IsolatedAsyncioTestCase):
+    async def test_synthesis_interruption_only_ends_local_stream_after_durable_dispatch(self):
+        import asyncio
+        from unittest.mock import AsyncMock, Mock
+        host = object.__new__(InterruptedSynthesisReply)
+        host.emit = Mock()
+        queue = asyncio.Queue(maxsize=1)
+        queue.put_nowait('event')
+        host.listeners = {queue}
+        pending = dict(status='pending', request_id='fixture')
+        operation = dict(write_started=False, receipt=dict(result=pending))
+        host.pet_synthesis_execution_pending = operation
+        host.synthesis_journal = SimpleNamespace(active=operation)
+        path = '/api/pets/synthesis/execute'
+        with patch.object(standalone.StandaloneBridge, 'api_post', new_callable=AsyncMock,
+                          return_value=pending) as submit:
+            self.assertEqual(await host.api_post(path, {}), pending)
+            operation['write_started'] = True
+            self.assertEqual(await host.api_post('/api/pets/synthesis/query', {}), pending)
+            host.synthesis_journal.active = None
+            self.assertEqual(await host.api_post(path, {}), pending)
+            self.assertTrue(queue.full())
+            host.synthesis_journal.active = operation
+            with self.assertRaises(ConnectionAbortedError):
+                await host.api_post(path, {})
+            self.assertIsNone(queue.get_nowait())
+            self.assertEqual(host.listeners, set())
+            self.assertEqual(await host.api_post(path, {}), pending)
+            self.assertEqual(submit.await_count, 5)
+            host.emit.assert_called_once_with('fault', action='test_drop_synthesis_browser', streams=1)
+
     async def test_only_first_expected_empty_listing_delayed_and_never_replayed(self):
         from unittest.mock import AsyncMock, Mock, call
         host = object.__new__(DelayedStoreListing)
