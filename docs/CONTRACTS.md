@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[普通任务重启](evidence/client-phase-9/quest-review.md#L235)沿用 quest_action。prior_session 为真表示历史记录。write_started 为真时可能已经发送，不能推导已送达。跨进程 pending 转为 unconfirmed，observed 只保留原操作的观察。新快照不补写旧结果。S6 需独立确认请求归属和状态。回避术的旁观广播缺少可信代次时不播放，不影响本人判定。
+
 [七 V 至十 AF](evidence/client-7-10-review.md)没有新增接口。交易操作重核 peer 的 key、name 和 entry_generation。公会频道同一 revision 不能改变当前角色的职级。群疗按 kind、id、generation、resource 逐行核对，value 不能当作实际 HP 增量。旁观 skill_broadcast 不替代本人 skill_operation。任务记录 146 与 145 的冲突仅属 1707，S6 需按实际交付对象关联结算。
 
 [七 U、九 AO、十 AE](evidence/client-7-10-review.md) 未增加接口。sent_unconfirmed 表示已提交但尚未确认，unconfirmed 表示发送结果未明。公会旧控件须重核 owner、会号、rank、名单 revision 与入图代次。配置掉落与当前背包、地面分开。

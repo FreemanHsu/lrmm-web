@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-15
 
+12 月 15 日 07:33。8ah-02 甲 A-final 1911、丁 D-final 190 同在 057（67，147）。乙与丙简沿用 8x-01 的 B-hold、C-hold，在 006。戊沿用 7t-01 的 E-final 138，在 057（117，99）。甲至戊末行依次为 1913、772、332、192、140，均离线。先查[联合复核](evidence/client-7-10-review.md)和实时租约。用 `python3 -B tools/review_belle_journal.py` 与 `python3 -B tools/review_evasion_pair.py` 核本机证据。普通任务保留独占运行目录，不移动、补写或清除历史。八 X 乙丙野外行动和九 AI 甲四次收费旅行此前被自动审批拒绝，分别涉及死亡掉经验及总计 2000 GP。未执行。九 V 问路和八 W 合成各一次已执行，不得重放。
+
 12 月 15 日 06:51。8af-01 的甲 A-final 1899、丁 D-final 170 在 057（73，78）。戊沿用 7t-01 的 E-final 138，057（117，99）。乙和丙简沿用 8x-01 的 hold，均在 006。五端末行依次为 1901、772、332、172、140，均离线。接续先查[联合复核](evidence/client-7-10-review.md)、账号锁和最新网关日志。运行 `python3 -B tools/review_owner_shield_pair.py` 和 `python3 -B tools/review_healing_targets.py` 复核实服主人遮蔽术与历史治疗。按 61aa1525 保留动作校验与场景接线。新服的公共组件修改另核，不合并。
 
 此前 12 月 15 日 06:15，接续[联合复核](evidence/client-7-10-review.md)。七 U 网关和网页须配套保留新请求的旧提示清理，十 AE 在同一社交面板复核会籍与旧按钮，九 AO 仅扩展任务指引。当时实服点如下。
