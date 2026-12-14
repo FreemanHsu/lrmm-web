@@ -1,6 +1,8 @@
 # 联合开发交接 · 2026-12-15
 
-先核[十 AD](evidence/client-phase-10/events.md#L265) 10ad-02/A-final 1880、D-final 143，均在 057（117，91）。E-final 132 在 057（117，99）。乙、丙简仍取 8x-01 的 hold。运行 `python3 -B tools/review_guild_store_access.py` 核对两轮三端资料。五端关停末行 1882、772、332、145、134。再次操作前重查租约和未决。甲查过空仓，已请求归还，禁止重发。集成时保留主线单入口与连接隔离，逐格内容只交给发起查询的当前会员。
+先核[联合复核](evidence/client-7-10-review.md)和[七 T](evidence/client-phase-7/party.md#L120)。当前依据 7t-01 的 A-final 1887、D-final 158、E-final 138，均 057（117，99）。乙丙简取 8x-01 的 hold。五端末行 1889、772、332、160、140。丁的德比任务 1 已接取，进度 0/3 种，保留[九 AN](evidence/client-phase-9/quest-review.md#L136)前像，禁止重新接取。戊邀请退出前结果未确认，不重发。先查租约、日志、未决。可离线运行 `python3 -B tools/review_party_overlap.py`、`python3 -B tools/review_debi_journal.py` 和 `python3 -B tools/review_quest_horns.py`。主线整合时复用现有地图、面板、连接层和各自入口，不整体替换公共文件。
+
+此前[十 AD](evidence/client-phase-10/events.md#L265) 10ad-02/A-final 1880、D-final 143，均在 057（117，91）。E-final 132 在 057（117，99）。乙、丙简仍取 8x-01 的 hold。运行 `python3 -B tools/review_guild_store_access.py` 核对两轮三端资料。五端关停末行 1882、772、332、145、134。再次操作前重查租约和未决。甲查过空仓，已请求归还，禁止重发。集成时保留主线单入口与连接隔离，逐格内容只交给发起查询的当前会员。
 
 此前[八 AC](evidence/client-phase-8/stage-acceptance.md) 5daf43a7 只改宠技选择与快捷栏核对，不改变网关。当时核对[八 AB](evidence/client-phase-8/skills.md) 8ab-02/A-verified 1870 与 D-saved 133，均为 057（73，78）。乙丙简仍用 8x-01 的 hold，戊沿用 7s-01/E-final 122。五端末行 1872、772、332、135、124，均离线。复核运行 `python3 -B tools/review_pet_shield_pair.py`。甲已恢复阵容，勿重发。实测前重新核对租约、存档、未决与权限。集成时保留主线场景与入口隔离，再接远端技能旁观。
 

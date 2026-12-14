@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+按 Q 查看[任务簿与路线](docs/WORLD-LOOP.md)。缺少三珠时可预览马吉利塔北部，集齐后可预览返回德比。地面物与背包分别显示。另见[三端邀请实测](docs/evidence/client-phase-7/party.md#L120)和[德比独立存档](docs/evidence/client-phase-9/quest-review.md#L136)。
+
 在马吉利塔的兵斌附近，符合条件的测试公会会员可以先查名单，再查看公会仓库。查询只读，刷新不会再次打开仓库。实服核到空仓，逐格明细已用合成样本验证。见[玩家指南](docs/WORLD-LOOP.md)和[三端记录](docs/evidence/client-phase-10/events.md#L265)。
 
 现在能在同屏看到符合条件的出战宠对主人施放遮蔽术的动作。旁观效果已用浏览器回放验证。实服这一次施放失败，未扣 MP。见[操作指南](docs/WORLD-LOOP.md)和[双端记录](docs/evidence/client-phase-8/skills.md)。
