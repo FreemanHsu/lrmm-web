@@ -54,16 +54,29 @@ function positionGate(game){
  if(player.route?.length||player.segment||sim.updates?.length)return '请等待走完当前移动';
  return '';
 }
+function make(parent,tag,cls){
+ const n=document.createElement(tag);n.className=cls;parent.append(n);return n;
+}
+function createCard(team){
+ const card=make(team,'div','party-card'),line=make(card,'div','party-line');
+ return {card,name:make(line,'strong',''),state:make(line,'span',''),hp:make(card,'div','party-bar hp'),mp:make(card,'div','party-bar mp'),xp:make(card,'div','party-bar xp')};
+}
+function meter(node,label,n,max){
+ set(node,label+(n==='?'||max==='?'?' 待同步':' '+n+' / '+max));
+ const width=n!=='?'&&max>0?Math.min(100,100*n/max)+'%':'0%';
+ if(node.style.getPropertyValue('--fill')!==width)node.style.setProperty('--fill',width);
+}
+function paintCard(c,r){
+ c.card.classList.toggle('selected',r.chosen);
+ c.card.classList.toggle('danger',r.hp!=='?'&&r.hp*3<=r.maxHP);
+ set(c.name,(r.slot?'宠'+r.slot+' ':'')+(r.name||'待同步')+' Lv.'+r.level);
+ set(c.state,(r.chosen?'选中 · ':'')+r.state);
+ meter(c.hp,'HP',r.hp,r.maxHP);meter(c.mp,'MP',r.mp,r.maxMP);
+}
 function mount(game){
  const team=document.getElementById('battle-hud'),focus=document.getElementById('battle-focus');
  if(!team||!focus)return;
- function make(parent,tag,cls){
-  const n=document.createElement(tag);n.className=cls;parent.append(n);return n;
- }
- const cards=Array.from({length:4},()=>{
-  const card=make(team,'div','party-card'),line=make(card,'div','party-line');
-  return {card,name:make(line,'strong',''),state:make(line,'span',''),hp:make(card,'div','party-bar hp'),mp:make(card,'div','party-bar mp'),xp:make(card,'div','party-bar xp')};
- });
+ const cards=Array.from({length:4},()=>createCard(team));
  const selection=make(team,'div','party-hint'),alert=make(team,'div','party-warning'),command=make(focus,'div','party-command');
  const controls=make(focus,'div','party-cast'),cast=make(controls,'button',''),confirm=make(controls,'button',''),cancel=make(controls,'button','');
  cast.type=confirm.type=cancel.type='button';confirm.id='battle-fireball-confirm';cast.id='battle-fireball';cancel.id='battle-fireball-cancel';
@@ -122,20 +135,11 @@ function mount(game){
   set(idle,elapsed&&owner&&!owner.route?.length&&!owner.segment&&!live.pending?.size?
    '主人已超过 8 秒未见命中。可先停攻，核对目标后手动靠近。':'');
  }
- function meter(node,label,n,max){
-  set(node,label+(n==='?'||max==='?'?' 待同步':' '+n+' / '+max));
-  const width=n!=='?'&&max>0?Math.min(100,100*n/max)+'%':'0%';
-  if(node.style.getPropertyValue('--fill')!==width)node.style.setProperty('--fill',width);
- }
  function paint(){
   const live=game.v.live,w=game.world,rows=project(game,root.memberSelectionUI?.snapshot());
   for(const [i,c] of cards.entries()){
    const r=rows[i];c.card.hidden=!r;if(!r)continue;
-   c.card.classList.toggle('selected',r.chosen);
-   c.card.classList.toggle('danger',r.hp!=='?'&&r.hp*3<=r.maxHP);
-   set(c.name,(r.slot?'宠'+r.slot+' ':'')+(r.name||'待同步')+' Lv.'+r.level);
-   set(c.state,(r.chosen?'选中 · ':'')+r.state);
-   meter(c.hp,'HP',r.hp,r.maxHP);meter(c.mp,'MP',r.mp,r.maxMP);
+   paintCard(c,r);
    const actor=r.slot?w.pets['0:'+(r.slot-1)]:w.player;
    const progress=root.PetUI?.levelProgress?.(actor);
    c.xp.hidden=!progress;
@@ -197,5 +201,5 @@ function mount(game){
  }
  return {paint,motionChanged};
 }
-root.BattleHUD={mount,project,positionGate};
+root.BattleHUD={mount,project,positionGate,createCard,paintCard,meter};
 })(typeof window==='object'?window:globalThis);

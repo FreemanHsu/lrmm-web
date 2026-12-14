@@ -114,9 +114,28 @@ const roster=(p,changes={})=>emit('owner_pets',{opcode:0xbc,revision:live.ownerR
  // The owner is stationary. Only the pet attacked. Mount the real HUD
  // against minimal DOM nodes and trace the manual recovery operation.
  const element=()=>({children:[],append(n){this.children.push(n)},setAttribute(){},
-  classList:{toggle(){}},style:{getPropertyValue(){},setProperty(){}}});
+  classList:{toggle(k,v){this[k]=v}},style:{getPropertyValue(k){return this[k]},setProperty(k,v){this[k]=v}}});
  const focus=element(),dom={'battle-focus':focus,'battle-hud':element(),'battle-stop':element()};
  context.document={createElement:element,getElementById:id=>dom[id]};
+ // The shared party panel paints its own rows without mounting the local HUD.
+ const team=element(),{createCard,paintCard,meter}=window.BattleHUD;
+ const card=createCard(team);
+ assert.equal(team.children[0],card.card);
+ paintCard(card,read());
+ assert.match(card.name.textContent,/^宠3 /);
+ assert.equal(card.hp.textContent,'HP 27 / 60');
+ assert.equal(card.mp.style['--fill'],'31.25%');
+ assert.equal(card.card.classList.selected,false);
+ paintCard(card,{slot:0,name:'队友',level:8,state:'在线',hp:3,maxHP:9,mp:'?',maxMP:'?',chosen:true});
+ assert.equal(card.name.textContent,'队友 Lv.8');
+ assert.equal(card.state.textContent,'选中 · 在线');
+ assert.equal(card.card.classList.danger,true);
+ assert.equal(card.mp.textContent,'MP 待同步');
+ assert.equal(card.mp.style['--fill'],'0%');
+ meter(card.hp,'HP',12,10);assert.equal(card.hp.style['--fill'],'100%');
+ paintCard(card,{...read(),hp:'?',maxHP:'?'});
+ assert.equal(card.card.classList.danger,false);
+ assert.equal(card.hp.style['--fill'],'0%');
  Object.assign(game.v,{sim:{player:{route:[]},pets:[]},quickbarConsumableGate:()=>'',fireballGate:()=>''});
  ui.growthRows=[];
  const calls=[],notes=[];
