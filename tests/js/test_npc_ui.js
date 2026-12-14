@@ -271,6 +271,33 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
  assert.deepEqual(posts,[],'goddess preview must not select an option or write a quest');
  delete window.questActionUI;
  delete ui.previewQuest;
+ {
+  const previous=ui.world,entity={key:'5:6',id:6,kind:5,resource:355,entry_generation:7,cell:[159,104]};
+  ui.world={entities:{'5:6':entity},map:'057',player:{level:50}};
+  ui.capabilities[355]={open:true,choices:[2,3]};
+  const dialog={resource:355,npc:6,request_id:'ranch',revision:1,text:'牧场',text_encoding_valid:true,
+   options:[2,3,4].map(id=>({id,text:String(id),text_encoding_valid:true})),
+   region_menu:{map:'057',level:50,generation:7,choices:[2]}};
+  ui.flow={dialog};ui.paint();
+  const buttons=()=>nodes.get('npc-options').children,states=()=>buttons().map(b=>b.disabled);
+  const first=buttons()[0];assert.equal(first.disabled,false);
+  ui.world.player.level=51;ui.paint();
+  assert.deepEqual(states(),[true,true,true],'a level change cannot activate another region on the old menu');
+  assert.match(nodes.get('npc-route-hint').textContent,/重新对话/);
+  first.onclick();assert.deepEqual(posts,[]);
+  ui.flow={dialog:{...dialog,request_id:'next',revision:2,region_menu:{...dialog.region_menu,level:51,choices:[3]}}};
+  ui.paint();assert.deepEqual(states(),[true,false,true]);
+  assert.match(nodes.get('npc-route-hint').textContent,/51.*100/);
+  first.onclick();assert.deepEqual(posts,[]);
+  entity.entry_generation++;ui.paint();assert(states().every(Boolean));
+  entity.entry_generation--;ui.world.map='183';ui.paint();assert(states().every(Boolean));
+  ui.world.map='057';delete ui.flow.dialog.region_menu;ui.paint();assert(states().every(Boolean));
+  ui.world.player.level=101;ui.paint();assert(states().every(Boolean));
+  assert.match(nodes.get('npc-route-hint').textContent,/101 级/);
+  ui.flow={dialog:{...dialog,resource:218,options:[]}};ui.paint();
+  assert(nodes.get('npc-route-hint').hidden,'a terminal refusal has no stale menu to reopen');
+  ui.world=previous;delete ui.capabilities[355];
+ }
  const body='arlen1707：@    您好,欢迎您来到<<猎人mm单机版>>@@    我是传送师，可以让您传送到想去的地方，但您必须携带传送戒指，而且每次传送需要收取500GP的费用。';
  const labels=['传送至 贝赫鲁','传送至 黑尔斯波','传送至 米格瑞塔','传送至 马吉利塔','传送至 罗林克斯平原','传送至 鲁狄斯'];
  const menu={npc:32,resource:281,request_id:'text-menu',revision:12,text:body,text_encoding_valid:true,options:labels.map((text,i)=>({id:i+2,text,text_encoding_valid:true}))};

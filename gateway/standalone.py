@@ -75,7 +75,7 @@ from npc import npc_request,system_message
 from dialogs import DialogSession
 from npc_policy import POLICY,capabilities,field_read_current,trial_page_current,TRIAL_READS
 from npc_policy import INQUIRIES, inquiry_choices, inquiry_route
-from region_travel import prepare_travel,arrival_matches
+from region_travel import prepare_travel,arrival_matches,project_region_menu
 from fare_session import FARES, FareSession
 from trial_gift import TrialGift
 from kelly_quest import KellyQuest
@@ -1002,6 +1002,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     parsed=npc_dialog(b);entity=self.world['entities'].get(f"5:{parsed['npc']}")
     result=self.dialog_session.receive(parsed,entity['resource'] if entity else None)
     if result is not None:
+     project_region_menu(self,entity)
      if (entity and result['resource'] in TRIAL_READS and trial_page_current(self.dialog_session,entity)
          and field_read_current(self.world,entity,entity.get('entry_generation'))):
       self.dialog_session.dialog['speaker_generation']=entity['entry_generation']

@@ -187,6 +187,42 @@ class ObservationTests(unittest.TestCase):
             self.assertFalse(arrival_matches(b, obs))
 
 class TravelGateTests(unittest.TestCase):
+    def test_display_only_receipt_keeps_private_contact_out_of_six_routes(self):
+        import hashlib
+        from region_travel import PAGES, project_region_menu
+        from unittest.mock import patch
+        for route in DIRECTIONS:
+            ranch = route.resource == 355
+            levels = (1, 50, 51, 100, 101) if ranch else (31,)
+            for level in levels:
+                with self.subTest(route=route, level=level):
+                    b, _ = fixture(route, [2, 3, 4] if ranch else [route.candidate])
+                    flow = b.dialog_session
+                    b.world['player']['level'] = level
+                    speaker = b.world['entities']['5:7']
+                    flow.travel_binding = ('synthetic', self.guarded(b, 1).contact)
+                    before = flow.view()
+                    project_region_menu(b, speaker)
+                    self.assertEqual(before, flow.view())  # synthetic, unpinned text
+                    items = tuple((i['id'], i['text']) for i in flow.dialog['items'])
+                    with patch.dict(PAGES[route.resource], {1: hashlib.sha256(repr(items).encode()).hexdigest()}):
+                        project_region_menu(b, speaker)
+                        expected = None if ranch and level > 100 else dict(
+                            level=level, map=route.source, generation=26,
+                            choices=[(2 if level <= 50 else 3) if ranch else route.candidate])
+                        view = flow.view()
+                        self.assertEqual(view['dialog'].pop('region_menu', None), expected)
+                        self.assertEqual(view, before)
+                        if expected:
+                            self.guarded(b, expected['choices'][0], 1)
+                        b.world['player']['level'] += 1
+                        project_region_menu(b, speaker)
+                        self.assertEqual(before, flow.view())
+                        b.world['player']['level'] = level
+                        speaker['entry_generation'] += 1
+                        project_region_menu(b, speaker)
+                        self.assertEqual(before, flow.view())
+
     def guarded(self, b, choice, revision=None):
         from region_travel import prepare_travel
         entity = b.world['entities']['5:7']

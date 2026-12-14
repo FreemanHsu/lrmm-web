@@ -264,3 +264,30 @@ def prepare_travel(bridge, entity, generation, choice, revision):
             observation = menu_plan(bridge, npc_key=key, expected_resource=resource,
                                     npc_generation=generation, destination=route.destination, revision=revision)
     return TravelGuard(route, key, generation, choice, flow.revision, contact, observation)
+
+
+def project_region_menu(bridge, entity):
+    """Expose only choices that pass the same checks as selection at receipt."""
+    flow = bridge.dialog_session
+    dialog = flow.dialog
+    if not dialog or dialog.get('resource') not in CHOICES:
+        return
+    dialog.pop('region_menu', None)
+    if not entity or flow.pending or flow.uncertain:
+        return
+    resource = dialog['resource']
+    generation = entity.get('entry_generation')
+    if entity.get('resource') != resource or not _integer(generation):
+        return
+    choices = []
+    for choice in CHOICES[resource]:
+        if not any(o.get('id') == choice for o in dialog['options']):
+            continue
+        try:
+            prepare_travel(bridge, entity, generation, choice, dialog['revision'])
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue
+        choices.append(choice)
+    if choices:
+        dialog['region_menu'] = dict(map=bridge.world['map'], level=bridge.world['player']['level'],
+                                     generation=generation, choices=choices)

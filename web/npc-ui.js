@@ -54,7 +54,29 @@ function receivedHint(world,d,capabilities){
  const available=d.options.some(o=>capabilities?.[d.resource]?.choices?.includes(o.id)&&specialChoice(world,d,o));
  return available?'可继续询问，不会接取或交付任务。':'后续操作未开放，读完可关闭。';
 }
+const regionMaps=new Map([[355,'057'],[356,'183'],[357,'184'],[218,'059'],[254,'115']]);
+function regionCurrent(world,d){
+ const menu=d.region_menu,speaker=world?.entities?.['5:'+d.npc];
+ return menu?.map===regionMaps.get(d.resource)&&world?.map===menu.map&&
+  Number.isSafeInteger(menu.level)&&menu.level>0&&world.player?.level===menu.level&&
+  Number.isSafeInteger(menu.generation)&&menu.generation>0&&speaker?.kind===5&&
+  speaker.resource===d.resource&&speaker.entry_generation===menu.generation&&
+  Array.isArray(menu.choices)&&menu.choices.length>0;
+}
+function regionHint(world,d){
+ if(!d.options?.length)return '';
+ if(d.resource===355&&Number.isSafeInteger(world.player?.level)&&world.player.level>100)
+  return '当前 '+world.player.level+' 级。网页只核对了 1–50 和 51–100 级牧场的传送菜单。';
+ if(!regionCurrent(world,d))return '传送条件未核实或已变化，请关闭后重新对话。';
+ if(d.resource===355){
+  const level=d.region_menu.level;
+  return '当前 '+level+' 级，适用 '+(level<=50?'1–50':'51–100')+' 级牧场。选择后直接请求传送。';
+ }
+ return '';
+}
 function specialChoice(world,d,o){
+ if(regionMaps.has(d.resource))return regionCurrent(world,d)&&d.region_menu.choices.includes(o.id)&&
+   d.text_encoding_valid===true&&o.text_encoding_valid===true&&d.options.includes(o);
  if(!specialHint(d.resource))return true;
  const speaker=world?.entities['5:'+d.npc];
  if(cityFares.has(d.resource))return fareChoice(d,o)&&speaker?.resource===d.resource&&
@@ -465,7 +487,8 @@ class NpcUI {
   if(hint){
    const text=!ready?'':otherClass(this.world,d?.resource)?'当前角色只能查看问候，未接取任务。':d?.resource===290&&this.flow.trial?.status==='available'?
     '列表仅供查看。下方可单独预览领取 Q版技能术。':dittReview(this.world,d?.resource)?
-    dittHint(d):[265,269,322].includes(d?.resource)?window.professionUI?.hint?.(d)||'':travelHint(this.world.map,d);
+    dittHint(d):regionMaps.has(d?.resource)?regionHint(this.world,d):
+    [265,269,322].includes(d?.resource)?window.professionUI?.hint?.(d)||'':travelHint(this.world.map,d);
    this.paintClue(hint,d,text);
   }
   paintText($('npc-text'),d?d.text:(pending?.closed?'对话窗口已关闭，等待旧回复结束。':pending?'正在等待服务器…':''),d?.text_encoding_valid);
