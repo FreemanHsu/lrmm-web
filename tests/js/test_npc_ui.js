@@ -419,7 +419,8 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
   assert.equal(posts.length,count+1);assert.equal(checked,1);
  }
  // Guides share one sprite, but cannot borrow a town's service or offer an actual move.
- for(const [resource,map,cell,size] of [[323,'057',[162,105],4],[324,'059',[91,162],5],[325,'063',[129,73],5]]){
+ for(const [resource,map,cell,size] of [[323,'057',[162,105],4],[324,'059',[91,162],5],[325,'063',[129,73],5],
+     [331,'057',[154,93],1],[332,'059',[99,166],1],[333,'063',[134,106],1]]){
   const entity={resource,cell,kind:5,key:'5:3',id:3,entry_generation:17};
   const state={world:{map,player:{type:0},entities:{'5:3':entity}},npc_capabilities:{[resource]:{open:true,choices:[2,3,4,5,6]}}};
   ui.sync({...state,world:{...state.world,map:'038'}});

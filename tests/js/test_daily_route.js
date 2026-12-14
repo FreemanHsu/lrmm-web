@@ -127,6 +127,9 @@ for(const id of walkMaps){
 
 // Arrival samples near regular gates, independent of layer 254.
 const fieldStops=[
+ ['057','kambu-057',91,110,154,93,'坎布 探险队（只查入场券）'],
+ ['059','kambu-059',74,229,99,166,'坎布 探险队（只查入场券）'],
+ ['063','kambu-063',44,191,134,106,'坎布 探险队（只查入场券）'],
  ['057','expedition-057',91,110,162,105,'流氓兔 探险队（只看目的地）'],
  ['059','expedition-059',74,229,91,162,'流氓兔 探险队（只看入场条件）'],
  ['063','expedition-063',44,191,129,73,'流氓兔 探险队（只看入场条件）'],
@@ -189,7 +192,7 @@ assert.deepEqual(D.itinerary('059','barret-057'),['059','017','003','057']);
     assert.deepEqual(D.itinerary(from,key),[]);assert.equal(D.edge(from,key),null);
    }
   }
-  const entryFrom=({'expedition-059':'017','expedition-063':'002','trial-059':'017','trial-063':'002','trial-067':'031','monas-067':'031'})[key]||origin;
+  const entryFrom=({'kambu-059':'017','kambu-063':'002','expedition-059':'017','expedition-063':'002','trial-059':'017','trial-063':'002','trial-067':'031','monas-067':'031'})[key]||origin;
   const layer=entryFrom?D.edge(entryFrom,map).arrivalLayer:254;
   assert(data.region_metadata.ordered_regions.some(r=>r.label===layer&&x>=r.xmin&&x<=r.xmax&&y>=r.ymin&&y<=r.ymax));
   if(entryFrom){

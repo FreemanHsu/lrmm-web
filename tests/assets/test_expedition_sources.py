@@ -110,3 +110,55 @@ class Expeditions(unittest.TestCase):
         self.call(exit_,19,'MoveZone',60,254)
         for f,pc in ((entry,33),(exit_,19)):
             self.assertEqual([i+1 for i,v in enumerate(f['code']) if v&63==28],[pc])
+
+@unittest.skipUnless(os.getenv('LRMM_QUEST_IMAGE') == IMG, 'Set LRMM_QUEST_IMAGE to the S0-D reference')
+class Kambu(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.functions = read_script('quest57_坎布探险队',
+            '6d49168468d2ebb725417c2cc334843a216b183a39119d4e54a18d0585645269')
+
+    def test_first_question_checks_inventory_without_consumption_or_travel(self):
+        self.assertEqual(len(self.functions),8)
+        for f in self.functions[:3]:
+            self.assertEqual([literal(f,i) for i in (2,3,6)],[(1,3,1412),(1,4,8584),(5,4,'GetHeroLv')])
+            self.assertEqual([i for i in range(1,31) if word(f,i)[0]==28],[8,16])
+            self.assertEqual(word(f,10),(36,4,0,0))
+            self.assertEqual(word(f,11),(0,0,2,0))
+            self.assertEqual(word(f,12),(23,0,3,260))
+            self.assertEqual(f['constants'][4],1)
+            self.assertEqual(word(f,14),(0,5,4,0))
+            self.assertEqual(word(f,17),(26,5,0,0))
+            self.assertEqual(word(f,18),(22,0,256,6))  # missing ticket -> PC 26
+            self.assertIn('你携带了[坎布地盘入场卷]',literal(f,21)[2])
+            self.assertEqual(literal(f,22),(1,8,2))
+            self.assertEqual(word(f,24),(30,5,6,0))
+            self.assertIn('你没有携带[坎布地盘入场卷]',literal(f,28)[2])
+            self.assertEqual(word(f,29),(30,5,4,0))
+            child, = f['children']
+            self.assertEqual(child['constants'],[1,0,'GetItemCount'])
+            self.assertEqual([i+1 for i,w in enumerate(child['code']) if w&63==28],[14])
+            self.assertEqual(literal(child,9),(5,6,'GetItemCount'))
+            self.assertEqual(literal(child,13),(1,9,0))
+            self.assertEqual(word(child,14),(28,6,4,2))
+
+    def test_later_level_checks_and_return_maps_are_static_only(self):
+        for f in self.functions[:3]:
+            self.assertEqual([i+1 for i,w in enumerate(f['code']) if w&63==28],
+                             [8,16,60,87,114,141,168])
+            for i,(low,high) in enumerate([(51,100),(101,140)]+[(141,200)]*3):
+                pc = 48+i*27
+                self.assertEqual(literal(f,36+2*i),(1,8+2*i,i+3))
+                self.assertEqual(word(f,pc)[:3],(23,0,3))
+                self.assertEqual(f['constants'][word(f,pc)[3]-256],i+3)
+                self.assertEqual(word(f,pc+3),(24,0,f['constants'].index(low-1)+256,5))
+                self.assertEqual(word(f,pc+6),(24,0,5,f['constants'].index(high+1)+256))
+                self.assertEqual(literal(f,pc+8),(5,5,'MoveZone'))
+                self.assertEqual(literal(f,pc+10),(1,7,9+i))
+                self.assertEqual(literal(f,pc+11),(1,8,254))
+        for f in self.functions[3:]:
+            self.assertEqual([i+1 for i,w in enumerate(f['code']) if w&63==28],[23,32,41])
+            for pc,zone in zip((23,32,41),(57,59,63)):
+                self.assertEqual(literal(f,pc-4),(5,2,'MoveZone'))
+                self.assertEqual(literal(f,pc-2),(1,4,zone))
+                self.assertEqual(literal(f,pc-1),(1,5,254))

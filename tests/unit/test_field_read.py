@@ -31,7 +31,7 @@ class FieldReads(unittest.IsolatedAsyncioTestCase):
 
     def test_initial_branches(self):
         scripts = {339:'D050.0.1', 308:'D009.0.4', 309:'D009.0.3', 310:'D009.0.2'}
-        self.assertEqual(set(scripts) | {1149,235,298,323,324,325}, set(FIELD_READS))
+        self.assertEqual(set(scripts) | {1149,235,298,323,324,325,331,332,333}, set(FIELD_READS))
         for rid, script in scripts.items():
             row, = [r for r in source('npcs.tsv') if int(r['id']) == rid]
             self.assertEqual((row['functions'], int(row['header']), row['status']), (script, rid, 'verified'))
@@ -124,6 +124,29 @@ class FieldReads(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.sent,[bytes.fromhex('a603000100')]*3)
         for rid in (326,327,328,329,330,1147,1800):
             self.assertNotIn(str(rid),capabilities())
+
+    async def test_kambu_ticket_check_does_not_authorize_entry(self):
+        rows = {int(r['id']):r for r in source('npcs.tsv')}
+        for rid in range(331,339):
+            row = rows[rid]
+            self.assertEqual((row['functions'],row['status'],int(row['header'])),
+                             (f'D093.0.{rid-330}','verified',rid))
+            if rid>333:
+                self.assertNotIn(str(rid),capabilities())
+                self.assertEqual(int(row['zone']),rid-325)
+                continue
+            self.assertEqual((row['zone'].zfill(3),int(row['x']),int(row['y'])),FIELD_READS[rid])
+            self.assertEqual(capabilities()[str(rid)],dict(open=True,choices=[]))
+            self.place(rid)
+            obj = dict(self.obj,request_id=f'kambu-{rid}')
+            await self.b.api_post('/api/npc/open',obj)
+            await self.b.on_packet(b'\xa7\3\0\2\0\0Ticket\0\2\0Next\0',rid)
+            for choice in range(2,8):
+                with self.assertRaisesRegex(ValueError,'选项'):
+                    await self.b.api_post('/api/npc/select',dict(obj,choice=choice,
+                        revision=self.b.dialog['revision'],request_id=f'no-kambu-{rid}-{choice}'))
+            await self.b.api_post('/api/npc/close',dict(epoch=1,request_id=obj['request_id']))
+        self.assertEqual(self.sent,[bytes.fromhex('a603000100')]*3)
 
     async def test_same_sprite_changed_before_open_is_not_sent(self):
         self.place(323)

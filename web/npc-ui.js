@@ -10,10 +10,14 @@ const guidanceChoice=(d,o)=>d.resource===300&&[2,32].includes(o.id);
 const learningChoice=(d,o)=>(d.resource===267&&o.id===201)||(d.resource===256&&o.id===202);
 // Service hints only. A missing capability says nothing about the server calendar.
 const expeditionTickets='仅看等级和入场券说明。不会查票或传送。';
+const kambuTickets='仅核对入场券。最低 51 级，暂不开放入场或传送。';
 const fieldReaders=new Map([
  [323,['057',162,105,'仅看四个目的地。返程尚未核实，不能传送。']],
  [324,['059',91,162,expeditionTickets]],
  [325,['063',129,73,expeditionTickets]],
+ [331,['057',154,93,kambuTickets]],
+ [332,['059',99,166,kambuTickets]],
+ [333,['063',134,106,kambuTickets]],
  [266,['031',96,191,'只询问金梳子的来历，不会接取或交付任务。',[2]]],
  [270,['002',153,156,'只询问黄金鸟的故事，不会接取或交付任务。',[2]]],
  [259,['060',75,58,'台词中的席拉在这里叫隋拉。只询问眼泪结晶的条件，不会交出任务物品。',[3]]],
@@ -67,7 +71,7 @@ function specialChoice(world,d,o){
 }
 const mentors=new Map([[269,[0,'迪特']],[265,[1,'简']],[322,[2,'芬莉']],[207,[3,'波伊']]]);
 function waitForArrival(resource){
- return mentors.has(resource)||[323,324,325].includes(resource);
+ return mentors.has(resource)||[323,324,325,331,332,333].includes(resource);
 }
 function otherClass(w,resource){
  const role=mentors.get(resource);

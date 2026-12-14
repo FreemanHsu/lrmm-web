@@ -10,13 +10,16 @@ def verify(page, out, report):
     report.update(synthetic=True, player_time_seconds=0)
     check_map(page, out, report, '057', [73, 78], (170, 69, '道具制造者'),
               [('guild-057', '16 兵斌'), ('kelly-057', '17 凯利克'), ('trial-057', '18 体验道具'),
-               ('monas-057', '19 莫纳斯'), ('expedition-057','20 流氓兔 探险队（只看目的地）')])
+               ('monas-057', '19 莫纳斯'), ('expedition-057','20 流氓兔 探险队（只看目的地）'),
+               ('kambu-057','21 坎布 探险队（只查入场券）')])
     check_map(page, out, report, '059', [74, 229], (213, 65, '道具制造者'),
-              [('trial-059', '10 体验道具'), ('expedition-059','11 流氓兔 探险队（只看入场条件）')])
+              [('trial-059', '10 体验道具'), ('expedition-059','11 流氓兔 探险队（只看入场条件）'),
+               ('kambu-059','12 坎布 探险队（只查入场券）')])
     check_map(page, out, report, '060', [36, 98], (80, 66, '瞬间移动魔法师'),
               [('trial-060', '11 体验道具')])
     check_map(page, out, report, '063', [44, 191], (106, 50, '瞬间移动魔法师'),
-              [('trial-063', '10 体验道具'), ('expedition-063','11 流氓兔 探险队（只看入场条件）')])
+              [('trial-063', '10 体验道具'), ('expedition-063','11 流氓兔 探险队（只看入场条件）'),
+               ('kambu-063','12 坎布 探险队（只查入场券）')])
     check_map(page, out, report, '067', [127, 127], (143, 87, '瞬间移动魔法师'),
               [('rudis-armor', '3 鲁狄斯防具商人'), ('rudis-weapon', '4 鲁狄斯武器商人'), ('trial-067', '8 体验道具'),
                ('monas-067', '9 莫纳斯')])

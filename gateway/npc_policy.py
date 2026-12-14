@@ -11,10 +11,12 @@ from region_travel import CHOICES, DIRECTIONS
 # Only the initial dialogue is read-only. Later menu choices can set
 # switches, remove items or change map even when two labels look identical.
 FIELD_READS = {323: ('057', 162, 105), 324: ('059', 91, 162), 325: ('063', 129, 73),
+               331: ('057', 154, 93), 332: ('059', 99, 166), 333: ('063', 134, 106),
                339: ('031', 202, 138), 308: ('035', 167, 65),
                1149: ('035', 203, 98), 235: ('131', 99, 152), 298: ('087', 120, 160),
                309: ('036', 130, 69), 310: ('038', 148, 85)}
 FIELD_BASIS = {323:'D092.0.1 PC 1–20',324:'D092.0.2 PC 1–18',325:'D092.0.3 PC 1–18',
+               331:'D093.0.1 PC 1–29',332:'D093.0.2 PC 1–29',333:'D093.0.3 PC 1–29',
                1149:'D006.1 lines 1–12',235:'D025.0.11 PC 1–36',298:'D028.0.1 PC 1–30'}
 # Tree quest chain. A safe question can lead to a menu containing a write.
 # Keep exact first-page option lists separate from the permitted replies.
