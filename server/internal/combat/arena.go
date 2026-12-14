@@ -72,11 +72,12 @@ type Monster struct {
 	Level int       `json:"level"`
 	State string    `json:"state"`
 
-	Boss                          bool `json:"boss,omitempty"`
-	Stunned                       bool `json:"stunned,omitempty"`
-	Weakened                      bool `json:"weakened,omitempty"`
-	stunUntil, weakUntil, penalty int
+	Boss                                     bool `json:"boss,omitempty"`
+	Stunned                                  bool `json:"stunned,omitempty"`
+	Weakened                                 bool `json:"weakened,omitempty"`
+	stunUntil, weakUntil, penalty, rootUntil int
 	*spawn
+	initiative        int
 	victim, victimPet string
 	nextMove, nextHit int
 	pursuit           int
@@ -93,6 +94,7 @@ type Arena struct {
 	ready     map[string]int
 	casts     map[string]cast
 	cooldowns map[cooldownKey]int
+	wards     map[wardKey]ward
 	boosts    map[string]boost
 	stream    rng.ChaCha8
 	patrol    rng.ChaCha8
@@ -113,6 +115,7 @@ func newArena(atlas *maps.Atlas, rates Rates, seed [32]byte, prefix string) *Are
 	a.patrol = *rng.NewChaCha8(sha256.Sum256(seed[:]))
 	a.casts = make(map[string]cast)
 	a.cooldowns = make(map[cooldownKey]int)
+	a.wards = make(map[wardKey]ward)
 	a.boosts = make(map[string]boost)
 	all := allSpawns()
 	for i := range all {
@@ -142,6 +145,7 @@ func (a *Arena) Clone() *Arena {
 	b.ready = stdmaps.Clone(a.ready)
 	b.casts = stdmaps.Clone(a.casts)
 	b.cooldowns = stdmaps.Clone(a.cooldowns)
+	b.wards = stdmaps.Clone(a.wards)
 	b.boosts = stdmaps.Clone(a.boosts)
 	return &b
 }
@@ -221,7 +225,13 @@ func (a *Arena) Step(players []Player) []Outcome {
 	slices.SortFunc(players, func(x, y Player) int { return cmp.Compare(x.Hero.ID, y.Hero.ID) })
 	random := rng.New(&a.stream)
 	results := make([]Outcome, len(players))
-	for i, p := range players {
+	order := a.swingOrder(players)
+	for seat := range players {
+		i := seat
+		if order != nil {
+			i = order[seat]
+		}
+		p := players[i]
 		c := p.Hero
 		o := &results[i]
 		*o = Outcome{ID: c.ID, HP: c.Stats.HP, MP: c.Stats.MP}
@@ -302,12 +312,12 @@ func (a *Arena) engaged(id string) bool {
 func (a *Arena) advance(m *Monster, players []Player, results []Outcome, random *rng.Rand) {
 	if m.State == "dead" {
 		if a.tick >= m.nextMove {
-			*m = a.birth(m.spawn)
+			*m = a.rebirth(*m)
 		}
 		return
 	}
 	if m.victim == "" {
-		if m.Stunned || a.tick < m.nextMove {
+		if m.Stunned || a.tick < m.rootUntil || a.tick < m.nextMove {
 			return
 		}
 		if m.State == "return" && m.Cell != m.home {
@@ -353,6 +363,9 @@ func (a *Arena) advance(m *Monster, players []Player, results []Outcome, random 
 	}
 	o := &results[i]
 	if distance(c.Cell, m.Cell) > 2 || !a.line(m.zone, m.Cell, c.Cell) {
+		if a.tick < m.rootUntil {
+			return
+		}
 		m.State = "chase"
 		a.walk(m, c.Cell)
 		return
@@ -362,15 +375,21 @@ func (a *Arena) advance(m *Monster, players []Player, results []Outcome, random 
 		return
 	}
 	m.nextHit = a.tick + 2*second
-	if retaliate(m, players[i], o, random.IntN) {
+	if a.retaliate(m, players[i], o, random.IntN) {
 		return
 	}
 	damage, crit := strike(enemy(m), hero(c), random.IntN)
+	damage = a.reduce(c.ID, "", damage)
 	o.HP = max(0, o.HP-damage)
 	o.say(m.Name + "攻击，" + describe("你", damage, crit))
 	if o.HP == 0 {
 		a.Interrupt(c.ID)
 		delete(a.boosts, c.ID)
+		for k := range a.wards {
+			if k.owner == c.ID {
+				delete(a.wards, k)
+			}
+		}
 		o.Dead, o.Stop = true, true
 		m.victim, m.State, m.nextMove = "", "return", a.tick+second/4
 	}
@@ -385,4 +404,56 @@ func (a *Arena) walk(m *Monster, to maps.Cell) {
 	} else {
 		m.victim, m.State = "", "return"
 	}
+}
+
+// Each respawn rotates the first strike on that spawn. Keep the canonical
+// roster sorted for eligibility, retaliation and deterministic receipt order.
+// No rotation grants credit: only effective actions still earn a share.
+func (a *Arena) rebirth(m Monster) Monster {
+	n := a.birth(m.spawn)
+	n.initiative = m.initiative + 1
+	return n
+}
+func (a *Arena) swingOrder(players []Player) []int {
+	if len(players) < 2 {
+		return nil
+	}
+	var groups map[string][]int
+	for i, p := range players {
+		if p.Paused || p.Hero.Stats.HP <= 0 {
+			continue
+		}
+		target := p.Target
+		if x, ok := a.casts[p.Hero.ID]; ok {
+			target = x.target
+		}
+		if target == "" {
+			continue
+		}
+		if groups == nil {
+			groups = make(map[string][]int)
+		}
+		groups[target] = append(groups[target], i)
+	}
+	if groups == nil {
+		return nil
+	}
+	var order []int
+	for i := range a.mobs {
+		m := &a.mobs[i]
+		seats := groups[m.ID]
+		if len(seats) < 2 || m.initiative%len(seats) == 0 {
+			continue
+		}
+		if order == nil {
+			order = make([]int, len(players))
+			for j := range order {
+				order[j] = j
+			}
+		}
+		for j, idx := range seats {
+			order[idx] = seats[(j+m.initiative)%len(seats)]
+		}
+	}
+	return order
 }

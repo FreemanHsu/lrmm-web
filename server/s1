@@ -35,7 +35,7 @@ def run(*args, **kwargs):
 
 
 def build():
-    run('go', 'build', '-trimpath', '-o', BINARY, './cmd/lrmm', cwd='server')
+    run('go', 'build', '-trimpath', '-buildvcs=false', '-o', BINARY, './cmd/lrmm', cwd='server')
 
 
 class Local:

@@ -1,6 +1,6 @@
 # Web v1 · 登录到退出
 
-[路由](routes.tsv)　[快照字段](state.tsv)　[SSE 事件](events.tsv)　[18 个合成样例](examples.json)
+[v0.10 联调](V0.10.md)　[路由](routes.tsv)　[快照字段](state.tsv)　[SSE 事件](events.tsv)　[18 个合成样例](examples.json)
 
 索引给出旧侧位置和新侧取舍。保留沿用动作与路径，统一套用新会话规则。调整需要客户端与服务端同步改造。淘汰只适用于新入口。S1 只开放 9 条列为 S1 的路径。根目录运行 `python3 -B server/contract/check.py` 校验样例与事件反例。该命令只做静态检查。真实接口由 `server/s1 test` 与 `server/s1 browser` 验证。样例中的失败、创建、取消是从同一个前态分出的独立用例。
 

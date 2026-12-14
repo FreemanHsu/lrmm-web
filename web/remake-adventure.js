@@ -45,6 +45,31 @@ function markers(rows,zone){
   return {q,offset:72+30*slot};
  });
 }
+// Index once on entry. The server owns station connectivity and prices.
+// A guide click can request one walk or select one ride. Only the separate
+// travel button can spend GP, and even a free ride needs that click.
+function routeIndex(w){
+ const groups=new Map((w.maps||[]).map(z=>[z.map,z.walk])),rides=new Map();
+ const direct=new Set((w.travel?.destinations||[]).map(z=>z.map));
+ for(const [hop,stations] of Object.entries(w.transfers||{})){
+  if(direct.has(hop)&&Array.isArray(stations))for(const station of stations)rides.set(station,hop);
+ }
+ return {groups,rides};
+}
+function routeStep(w,index,dest){
+ const src=index.groups.get(w.map),end=index.groups.get(dest);
+ const blocked={type:'blocked',label:'暂不可达',note:'没有可用路线，请检查当前地图和旅行站。'};
+ if(!src||!end)return blocked;
+ if(w.map===dest)return {type:'here',label:'已抵达',note:'已在 '+dest+'，可步行靠近任务人物。'};
+ if(src===end)return {type:'walk',to:dest,label:'步行至 '+dest,note:'同一区域，可直接步行。'};
+ if(w.map!==src)return {type:'walk',to:src,label:'步行至 '+src,note:'先步行至 '+src+' 旅行站所在地图，再选择换乘。'};
+ const hop=index.rides.get(end),station=w.travel;
+ if(!hop||!station)return blocked;
+ const ride=hop===end?'直达 '+end:'经 '+hop+' 转往 '+end;
+ const onward=dest===end?'':'，再步行至 '+dest;
+ return {type:'ride',to:hop,label:station.near?'选择 '+hop:'靠近站点',
+  note:ride+onward+'。本程 '+station.cost+' GP，靠近后核对目的地并点击出发。'};
+}
 class Adventure{
  constructor(game,ui){
   this.game=game;this.ui=ui;
@@ -63,8 +88,9 @@ class Adventure{
    const n=make('select',id);n.setAttribute('aria-label',name);
    n.onchange=()=>this.paint();return n;
   };
-  this.quest=select('quest-list','七阶段任务');
+  this.quest=select('quest-list','任务簿');
   this.skill=select('skill-list','选择技能');
+  this.destination=select('guide-map','全图路线目的地');
   this.to=select('travel-list','选择旅行目的地');
   this.quick=make('div','skill-quick');
   this.castStatus=make('small','skill-status');
@@ -76,14 +102,18 @@ class Adventure{
     line(button('skill-learn','',()=>game.net.game('learn',{key:this.skill.value})),
      button('skill-cast','施法',()=>this.cast(this.row()))),
     make('small','','选择上方的怪物或出战宠物。数字键 1–9 使用对应快捷技能，移动可中断读条。'));
+  this.assist=new root.RemakeAssist(game,ui,skills);
   const journal=make('section','quest-panel');
   journal.append(make('strong','quest-title'),line(this.quest),make('b','quest-npc'),
    make('div','quest-dialog'),make('div','quest-objective'),make('div','quest-reward'),make('small','quest-reason'),
-   line(button('quest-go','前往',()=>this.approach(this.task())),
+   make('small','quest-route'),
+   line(button('quest-go','前往',()=>this.guideTo(this.task()?.map,this.task())),
     button('quest-submit','',()=>this.submit())),
+   make('strong','','全图路线'),line(this.destination,button('guide-go','',()=>this.guideTo(this.destination.value))),
+   make('small','guide-route'),
    make('strong','','旅行站'),make('small','travel-tip'),line(this.to),
    line(button('travel-go','靠近站点',()=>this.approach({...game.w.travel,map:game.w.map})),
-    button('travel-submit','',()=>game.net.game('travel',{target:this.to.value,price:String(game.w.travel.cost)}))));
+    button('travel-submit','',()=>this.depart())));
   const axis=key=>{
    const input=make('input','path-'+key);
    Object.assign(input,{type:'number',min:0,max:255,placeholder:key.toUpperCase()});
@@ -104,25 +134,43 @@ class Adventure{
    this.cast(this.data.skills.rows[Number(e.key)-1]);
   });
  }
- remember(){this.saved={quest:this.quest.value,skill:this.skill.value}}
+ remember(){this.saved={quest:this.quest.value,skill:this.skill.value,destination:this.destination.value}}
  clear(retain){
+  this.assist.clear();
   if(!retain)this.saved=null;
   this.data=null;this.zone=null;
-  for(const n of [this.skill,this.quest,this.quick,this.to])n.replaceChildren();
-  for(const id of ['quest-title','quest-npc','quest-dialog','quest-objective','quest-reward','quest-reason','skill-status','skill-detail','skill-points','guide-tip','journey-status','travel-tip'])this.ui.el(id).textContent='';
+  for(const n of [this.skill,this.quest,this.quick,this.to,this.destination])n.replaceChildren();
+  for(const id of ['quest-route','guide-route','quest-title','quest-npc','quest-dialog','quest-objective','quest-reward','quest-reason','skill-status','skill-detail','skill-points','guide-tip','journey-status','travel-tip'])this.ui.el(id).textContent='';
  }
  task(){return this.data.quests.rows.find(q=>String(q.id)===this.quest.value)}
  row(){return this.data.skills.rows.find(r=>r.key===this.skill.value)}
  approach(q){
-  if(!q)return;
-  if(q.map!==this.game.w.map)this.game.world.move('navigate',{destination:q.map});
-  else this.game.approach(q);
+  if(q?.map===this.game.w.map)this.game.approach(q);
+ }
+ guideTo(dest,task){
+  if(!dest||!this.index)return;
+  const w=this.game.w,step=routeStep(w,this.index,dest);
+  this.destination.value=dest;
+  if(step.type==='here'&&task&&!task.near)this.game.approach(task);
+  if(step.type==='walk')this.game.world.move('navigate',{destination:step.to});
+  if(step.type==='ride'){
+   this.to.value=step.to;
+   if(!w.travel.near)this.game.approach(w.travel);
+   else this.ui.el('travel-submit').scrollIntoView({block:'nearest'});
+  }
+  this.paint();
+ }
+ depart(){
+  const station=this.game.w.travel,target=this.to.value;
+  if(!station?.near||!station.destinations?.some(d=>d.map===target))return;
+  this.game.net.game('travel',{target,price:String(station.cost)});
  }
  submit(){
   const q=this.task();
-  if(q&&q.near&&q.state!==2)this.game.net.game(q.state?'quest_finish':'quest_start',{target:String(q.id)});
+  if(q&&q.near&&(q.state!==2||q.repeat))this.game.net.game(q.state===1?'quest_finish':'quest_start',{target:String(q.id)});
  }
  cast(row){
+  this.assist.manual();
   if(!row||!row.level||this.game.net.gameOp?.id)return;
   const fields=castFields(row,this.game.enemy(),this.game.pets.selected());
   if(fields)this.game.net.game('cast',fields);
@@ -139,19 +187,24 @@ class Adventure{
     this.quick.append(button('quick-'+s.key,'',()=>this.cast(this.data.skills.rows[i])));
    }
   }
-  if(this.saved){
-   this.quest.value=this.saved.quest;this.skill.value=this.saved.skill;
-   this.saved=null;
-  }
-  this.data=g;
   if(this.zone!==w.map){
    this.zone=w.map;
    this.to.replaceChildren(...(w.travel?.destinations||[]).map(r=>new Option(r.map+' '+r.label,r.map)));
+   this.index=routeIndex(w);
+   this.destination.replaceChildren(...w.maps.map(z=>new Option(z.map+' '+z.label,z.map)));
+   this.destination.value=w.map;
   }
+  if(this.saved){
+   this.quest.value=this.saved.quest;this.skill.value=this.saved.skill;
+   if(this.index.groups.has(this.saved.destination))this.destination.value=this.saved.destination;
+   this.saved=null;
+  }
+  this.data=g;
+  this.assist.sync();
   for(const [i,q] of g.quests.rows.entries()){
    const option=this.quest.options[i];
    Object.assign(option.dataset,{map:q.map,state:q.state,near:q.near,cell:q.cell,allowed:q.allowed});
-   set(option,(q.state===0&&!q.allowed?'未接取':phase[q.state])+' · '+q.id+' '+q.title);
+   set(option,(q.state===0&&!q.allowed?'未接取':phase[q.state])+' · '+({main:'主线',side:'支线',bounty:'悬赏',challenge:'挑战'}[q.category]||'任务')+' '+q.id+' '+q.title);
   }
   set(this.guide,advice(w));
  }
@@ -171,7 +224,7 @@ class Adventure{
    const option=this.skill.options[i],quick=this.quick.children[i];
    Object.assign(option.dataset,{level:r.level,mp:r.mp,remaining:r.remaining,cost:r.cost});
    set(option,r.name+' · '+(r.level?'Lv.'+r.level:'未学习'));
-   set(quick,(i+1)+' '+(r.remaining?r.remaining+'s':r.name));
+   set(quick,(i<9?(i+1)+' ':'')+(r.remaining?r.remaining+'s':r.name));
    quick.title=r.name+' · '+r.mp+' MP';
    quick.disabled=busy||!r.level||!!s.casting||r.remaining>0;
   }
@@ -186,21 +239,27 @@ class Adventure{
  paintQuest(q,busy){
   const {el,set}=this.ui;
   const t=this.task();
-  set(el('quest-title'),'任务簿 · '+q.rows.filter(t=>t.state===2).length+' / '+q.rows.length);
+  set(el('quest-title'),'任务簿 · '+q.rows.filter(t=>t.state===2).length+' / '+q.rows.length+(q.titles?.length?' · 称号 '+q.titles.join('、'):''));
   set(el('quest-npc'),t.npc+' · '+t.map+' ('+t.cell+')');
   set(el('quest-dialog'),t.dialog);set(el('quest-objective'),t.objective);
   set(el('quest-reward'),t.reward);set(el('quest-reason'),t.reason||'');
-  set(el('quest-go'),t.map===this.game.w.map?'靠近':'前往 '+t.map);
-  el('quest-go').disabled=t.near;
-  set(el('quest-submit'),['接取任务','交付任务','已完成'][t.state]);
-  el('quest-submit').disabled=busy||!t.near||t.state===2;
+  const step=routeStep(this.game.w,this.index,t.map);
+  set(el('quest-route'),step.type==='here'?'':step.note);
+  set(el('quest-go'),step.type==='here'?'靠近':step.label);
+  el('quest-go').disabled=t.near||step.type==='blocked';
+  set(el('quest-submit'),['接取任务','交付任务',t.repeat?'再次接取':'已完成'][t.state]);
+  el('quest-submit').disabled=busy||!t.near||t.state===2&&!t.repeat;
  }
  paintTravel(travel,busy){
   const {el,set}=this.ui;
-  set(el('travel-tip'),travel?'站点 ('+travel.cell+') · 由 057 出发收费，返程免费。':'返回本区旅行站，再从 057 转乘 072、091、111、130 或 244。');
+  const step=routeStep(this.game.w,this.index,this.destination.value);
+  set(el('guide-route'),step.note);
+  set(el('guide-go'),step.label);
+  el('guide-go').disabled=step.type==='blocked'||step.type==='here';
+  set(el('travel-tip'),travel?'站点 ('+travel.cell+') · 由 057 出发收费，返程免费。':'本区旅行站位于 '+this.index.groups.get(this.game.w.map)+'。');
   el('travel-go').disabled=!travel||travel.near;
   el('travel-submit').disabled=busy||!travel?.near||!this.to.value;
-  set(el('travel-submit'),'出发 · '+(travel?.cost||0)+' GP');
+  set(el('travel-submit'),'出发 '+this.to.value+' · '+(travel?.cost||0)+' GP');
   this.to.hidden=!travel;
  }
  queue(ctx,camera,project,label,hits){
@@ -219,6 +278,6 @@ class Adventure{
   ctx.beginPath();ctx.arc(0,0,25+5*Math.sin(performance.now()/95),0,2*Math.PI);ctx.stroke();ctx.restore();
  }
 }
-if(typeof module==='object'&&module.exports)module.exports={castFields,advice,skillDetails,Adventure,markers};
+if(typeof module==='object'&&module.exports)module.exports={castFields,advice,skillDetails,Adventure,markers,routeIndex,routeStep};
 root.RemakeAdventure=Adventure;
 })(globalThis);

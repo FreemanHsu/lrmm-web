@@ -9,7 +9,7 @@ import (
 func TestFullExpedition(t *testing.T) {
 	f := setup(t)
 	f.ch.Assets.Quests = map[int]int{2: 2}
-	if len(catalog) != 24 {
+	if len(catalog) != 80 {
 		t.Fatal(len(catalog))
 	}
 	for _, q := range catalog[7:23] {

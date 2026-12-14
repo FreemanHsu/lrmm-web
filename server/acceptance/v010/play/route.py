@@ -1,6 +1,7 @@
 """Repeat one state-based decision at a time. Read visible controls afresh after each kill."""
 from collections import Counter
 import json
+import re
 import time
 
 from server.acceptance.s6 import campaign
@@ -9,6 +10,22 @@ from server.acceptance.s8b.levels import arrive, go, move
 ui, world, battle, market, pets = campaign.ui, campaign.world, campaign.battle, campaign.market, campaign.pets
 EQUIPMENT = {20: (8368, 262, 242), 40: (8390, 264, 244), 60: (8412, 266, 246)}
 QUESTS = (1, 2, 401, 138, 139, 201, 202)
+
+
+def settlement(lines, xp, net, balance):
+    """A revival and a payout can be in the same confirmed game message."""
+    for text in lines:
+        hits = re.findall(r'获得 (\d+) 经验，宠物合计 (\d+)，(\d+) GP',text)
+        if not hits:
+            continue
+        fee = re.search(r'已在马吉利塔复活，支付 (\d+) GP',text)
+        paid = int(fee[1]) if fee else 0
+        if sum(int(h[0]) for h in hits)!=xp or sum(int(h[2]) for h in hits)-paid!=net:
+            return {}
+        if fee and paid!=min(30,(balance+paid)//2):
+            return {}
+        return dict(gross_gp=net+paid,revive_fee=paid,pet_xp=sum(int(h[1]) for h in hits))
+    return {}
 
 
 class Game:
@@ -124,14 +141,15 @@ class Game:
             if r['place']=='vault' or pocket and len(crew)>=3:
                 continue
             if not int(r['hp']):
-                if self.zone()=='057' and world.state(p)['cell']=='91,110':
-                    action = 'pet-revive'
-                elif market.count(p,434):
-                    action = 'pet-scroll'
-                else:
-                    continue
                 p.locator('#pet-list').select_option(r['id'])
-                self.cmd(action)
+                if p.locator('#pet-revive').is_enabled():
+                    self.cmd('pet-revive')
+                elif p.locator('#pet-scroll').is_enabled():
+                    self.cmd('pet-scroll')
+                else:
+                    # No funds or scroll. Never click a disabled control.
+                    self.mark('revive_deferred', species=int(r['kind']), zone=self.zone())
+                    continue
             if pocket:
                 p.locator('#pet-list').select_option(r['id'])
                 p.locator('#pet-slot').fill('')
@@ -159,6 +177,18 @@ class Game:
     def submit(self, n):
         p = self.a
         self.clock.phase = 'walk'
+        if n==139 and self.state(n)==1:
+            # The quest grants a pet, so reserve an empty pocket slot.
+            self.go('057',91,110)
+            pocket = [r for r in pets.roster(p) if r['place']=='pocket']
+            if len(pocket)>=20:
+                self.clock.phase = 'pets'
+                p.locator('#pet-list').select_option(pocket[-1]['id'])
+                p.locator('#pet-slot').fill('')
+                self.cmd('pet-vault')
+                assert sum(r['place']=='pocket' for r in pets.roster(p))<20
+                self.mark('pocket_reserved', quest=n)
+                self.clock.phase = 'walk'
         campaign.approach(self,n)
         self.clock.phase = 'quest'
         before, xp = self.state(n), battle.xp(p)
@@ -205,7 +235,14 @@ class Game:
         self.heal()
         self.clock.phase = None
         selector = ','.join(f'#monster-list option[data-kind="{k}"]' for k in kinds)
-        p.locator(selector).first.wait_for(state='attached', timeout=18000)
+        from playwright.sync_api import TimeoutError as PageTimeout
+        try:
+            p.locator(selector).first.wait_for(state='attached', timeout=18000)
+        except PageTimeout:
+            # A resync or interrupted walk can put the hero outside ViewRange.
+            self.mark('anchor_retry', expected=zone, zone=self.zone(), cell=world.state(p)['cell'])
+            self.field=None
+            return
         self.clock.phase = 'select'
         here = list(map(int,world.state(p)['cell'].split(',')))
         rows = p.locator(selector).evaluate_all('opts=>opts.map(o=>({...o.dataset}))')
@@ -249,9 +286,11 @@ class Game:
             self.last_progress = time.monotonic()
             self.kills += 1
             self.counts[kind] += 1
+            xp, wallet = battle.xp(p), market.gold(p)
+            payout = settlement(p.locator('#combat-log > div').all_text_contents(),xp-before,wallet-gp,wallet)
             self.mark('kill', zone=zone, kind=kind, count=self.counts[kind], level=campaign.level(p),
-                      xp=battle.xp(p), reward=battle.xp(p)-before, gp=market.gold(p),
-                      coins=market.gold(p)-gp, crystals=market.count(p,8624),
+                      xp=xp, reward=xp-before, gp=wallet, prior_gp=gp, settled_zone=self.zone(), **payout,
+                      coins=wallet-gp, crystals=market.count(p,8624),
                       received=dict(self.bag()-bag), new_cores=len(pets.roster(p))-cores,
                       hp=battle.health(p), team=[int(r['kind']) for r in self.team()])
         else:
@@ -283,7 +322,8 @@ class Game:
         p.locator('#shop-open').click()
         sell = p.locator('#shop-sell input').evaluate_all(
             'opts=>opts.map(o=>({...o.dataset,qty:+o.max,rare:o.ariaLabel.includes("★")}))')
-        lines = [r for r in sell if int(r['kind']) in (5917,5905,5911,262,242,264,244,8368,8390,266,246)]
+        lines = [r for r in sell if int(r['kind']) in (5917,5905,5911,262,242,264,244,8368,8390,266,246,268,248)
+                 and not int(r.get('upgrade',0)) and not int(r.get('misses',0))]
         if lines:
             for r in lines:
                 market.fill(p,'shop-sell input[data-slot="'+r['slot']+'"]',r['qty'])
@@ -326,7 +366,8 @@ class Game:
                 self.equip(kind)
 
     def complete(self):
-        return (self.level>=50 and len(self.team())==3 and
+        team=self.team()
+        return (self.level>=50 and len(team)==3 and all(int(r['hp'])>0 for r in team) and
                 all(self.state(n)==2 for n in QUESTS))
 
     def step(self):

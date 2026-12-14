@@ -76,7 +76,7 @@ var fields = map[string][]string{
 	"/api/party":                {"epoch", "entry_generation", "request_id", "action", "key", "target", "target_name", "mode", "party_version"},
 	"/api/social/view":          {"epoch", "entry_generation", "before"},
 	"/api/social":               {"epoch", "entry_generation", "request_id", "action", "target", "channel", "text", "scope"},
-	"/api/game":                 {"epoch", "version", "entry_generation", "asset_version", "request_id", "action", "target", "amount", "npc", "quote", "price", "confirm", "slot", "lines", "other", "key"},
+	"/api/game":                 {"epoch", "version", "entry_generation", "asset_version", "request_id", "action", "target", "amount", "npc", "quote", "price", "confirm", "slot", "lines", "other", "key", "mode"},
 	"/api/move":                 {"epoch", "version", "entry_generation", "input_seq", "action", "x", "y", "destination", "target"},
 	"/api/login":                {"account", "password", "request_id"},
 	"/api/characters/templates": {"epoch", "selection_id"},

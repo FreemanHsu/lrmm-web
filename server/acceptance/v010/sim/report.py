@@ -52,6 +52,14 @@ def read(path):
         check(all(crystals[k] == v for k, v in zip(('8624', '8627', '8630', '8633'), (8, 8, 8, 15))),
               'crystals', key, crystals)
         check(sum(r['Completed'] for r in solo) >= 11, 'quest count', key)
+        if meta.get('expanded'):
+            ids = {1, 2, *range(201, 210), *range(301, 308), *range(401, 408),
+                   *range(501, 511), *range(601, 613), *range(701, 714), *range(801, 816)}
+            chapters = [q for r in solo for q in r.get('Chapters', [])]
+            check(len(chapters) == len(ids) and set(chapters) == ids, 'chapters', key)
+            check(all(len(r.get('Chapters', [])) == r['Completed'] for r in solo),
+                  'chapter accounting', key)
+            check(sum(r['Bosses'] for r in solo) >= 16, 'boss count', key)
         bonus = meta['params']['party_kills']
         wanted = {('solo', stage, 1, 0, 0) for stage in STAGES}
         if bonus:
@@ -132,6 +140,17 @@ def render(meta, rows, digest):
                      if r['Class'] == c and str(l) in r['Reached']]
             line.append(' / '.join(f'{percentile(times,p):.2f}' for p in (50, 95)))
         print(f'|{c}|' + '|'.join(line) + '|')
+    if meta.get('expanded'):
+        print('\n## 章节与首领\n')
+        print('逐角色核对任务号集合、交付数和结晶。可重复悬赏各做一次。以下各列为所有完整路线的最小至最大值。\n')
+        print('|段上限|交付任务|首领击杀|角色死亡|')
+        print('|---:|---:|---:|---:|')
+        for stage in STAGES:
+            rs = [r for r in rows if r['Mode'] == 'solo' and r['Stage'] == stage]
+            def span(k):
+                values = [r.get(k, 0) for r in rs]
+                return f'{min(values)}–{max(values)}'
+            print(f"|{stage}|{span('Completed')}|{span('Bosses')}|{span('Deaths')}|")
     print('\n## 单人分段现金流\n')
     print('每列独立取分位数，小时收入、支出和净流入均按有效时长计算。\n')
     print('|模板|段上限|有效小时 p50 / p95|含等候小时 p50|收入/h p50|支出/h p50|净额/h p50 / p95|段末余额 p05 / p50 / p95|')

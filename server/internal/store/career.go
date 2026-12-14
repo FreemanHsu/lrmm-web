@@ -28,7 +28,8 @@ func SkillRequirement(key string, template, rank int) int {
 	case CareerKey(template):
 		return [...]int{0, 21, 60, 120}[rank]
 	}
-	return 0
+	level, _ := AdvancedSkill(key, template, rank)
+	return level
 }
 
 func validProgress(h Character) bool {

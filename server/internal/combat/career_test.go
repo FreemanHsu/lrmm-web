@@ -14,7 +14,7 @@ func TestSpecializations(t *testing.T) {
 		p.Hero.Gold = "2000"
 		ch := store.Change{Hero: p.Hero}
 		rows := a.Skills(ch.Hero, ch.Assets)["rows"].([]map[string]any)
-		if len(rows) != 9 || rows[8]["key"] != s.key || rows[8]["required_level"] != 21 {
+		if len(rows) != 21 || rows[8]["key"] != s.key || rows[8]["required_level"] != 21 {
 			t.Fatal(rows)
 		}
 		foreign := specializations[(typ+1)%4].key

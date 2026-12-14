@@ -43,7 +43,8 @@ func (c simCash) net() int {
 }
 
 type simRow struct {
-	Deaths                             int `json:",omitempty"`
+	Deaths                             int   `json:",omitempty"`
+	Chapters                           []int `json:",omitempty"`
 	StartLevel                         int
 	Target                             int
 	Zone                               string
@@ -80,11 +81,12 @@ type simWorld struct {
 	*testing.T
 	*maps.Atlas
 	simParams
-	market simMarket
-	mobs   []combat.Encounter
-	walk   map[string]string
-	legs   map[[2]maps.Position]simLeg
-	goals  map[int]map[string]any
+	market   simMarket
+	mobs     []combat.Encounter
+	walk     map[string]string
+	legs     map[[2]maps.Position]simLeg
+	goals    map[int]map[string]any
+	chapters []int
 }
 
 func newSimWorld(t *testing.T, p simParams) *simWorld {
@@ -113,6 +115,9 @@ func newSimWorld(t *testing.T, p simParams) *simWorld {
 	}
 	for _, q := range rows {
 		w.goals[q["id"].(int)] = q
+		if id := q["id"].(int); id >= 301 {
+			w.chapters = append(w.chapters, id)
+		}
 	}
 	return w
 }
@@ -234,10 +239,7 @@ func (s *simRun) goTo(p *simActor, zone string, cell maps.Cell) {
 			s.Fatal("missing stop", src)
 		}
 		s.walkTo(p, src, stop.Cell)
-		to := dest
-		if src != "057" {
-			to = "057"
-		}
+		to := s.stopToward(src, dest)
 		before := p.coins()
 		s.check(travel(s.Atlas, &p.Change, Request{Target: to, Price: strconv.Itoa(fare(src))}))
 		p.r.GP.Travel += before - p.coins()
@@ -394,6 +396,7 @@ func (s *simRun) quest(p *simActor, id int, action string) {
 	p.r.Time.Quest += s.Quest
 	if action == "finish" {
 		p.r.Completed++
+		p.r.Chapters = append(p.r.Chapters, id)
 	}
 }
 func (s *simRun) mob(zone string, kind int) combat.Encounter {

@@ -21,6 +21,9 @@ var source []byte
 //go:embed inventory/assets.json
 var assets []byte
 
+//go:embed sprites.json
+var extraSprites []byte
+
 func Sprites() (map[string]string, error) {
 	var raw struct {
 		Atlases map[int]string
@@ -32,6 +35,9 @@ func Sprites() (map[string]string, error) {
 	out := map[string]string{"gameplay-assets.js": raw.JS}
 	for k, v := range raw.Atlases {
 		out[fmt.Sprintf("gameplay/%d.png", k)] = v
+	}
+	if err := json.Unmarshal(extraSprites, &out); err != nil {
+		return nil, err
 	}
 	return out, nil
 }
@@ -63,6 +69,10 @@ type Spawn struct {
 	Drops [][2]int
 }
 type Quest struct {
+	Category                                  string
+	Repeat                                    bool
+	Kill, Kills                               int
+	TitleReward                               string `json:"title_reward"`
 	ID, Level, Previous, Item, Core, XP, Boss int
 	Title, NPC, Map, Dialog, Route            string
 	Cell                                      [2]int
@@ -172,8 +182,11 @@ func Parse(raw []byte) (Pack, error) {
 		directions[key] = true
 	}
 	for _, x := range p.Quests {
-		if quests[x.ID] || x.ID < 400 || x.ID >= 1000 || x.Level < 1 || x.Level > 200 || x.Title == "" || x.NPC == "" || x.Dialog == "" || x.Route == "" || len(x.Map) != 3 || x.XP < 0 || x.XP > 1000000000000000 || x.Previous >= 400 && !quests[x.Previous] || x.Previous < 0 || x.Boss == 0 && len(x.Needs) == 0 {
+		if quests[x.ID] || x.ID < 400 || x.ID >= 1000 || x.Level < 1 || x.Level > 200 || x.Title == "" || x.NPC == "" || x.Dialog == "" || x.Route == "" || len(x.Map) != 3 || x.XP < 0 || x.XP > 1000000000000000 || x.Previous >= 400 && !quests[x.Previous] || x.Previous < 0 || x.Boss == 0 && x.Kill == 0 && len(x.Needs) == 0 {
 			return Pack{}, fmt.Errorf("unreachable or invalid quest %d", x.ID)
+		}
+		if (x.Category != "main" && x.Category != "side" && x.Category != "challenge" && x.Category != "bounty" && !(x.ID == 401 && x.Category == "")) || x.Repeat != (x.Category == "bounty") || x.Repeat && (x.Kill == 0 || len(x.Needs) > 0 || x.Core != 0 || x.Item != 0 || x.TitleReward != "") || x.Kill < 0 || x.Boss < 0 || x.Boss != 0 && x.Kill != 0 || x.Kills < 0 || x.Kills > 100 || (x.Kill > 0) != (x.Kills > 0) {
+			return Pack{}, fmt.Errorf("invalid objective %d", x.ID)
 		}
 		quests[x.ID] = true
 		used := map[int]bool{}

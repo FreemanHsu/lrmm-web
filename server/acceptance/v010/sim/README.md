@@ -4,22 +4,34 @@
 
 每个版本以同一动作参数、20 个种子和 4 个职业复算 80 条从 Lv1 到 Lv200 的路线。每条路线另派生 60 条队伍席位记录和 4 个满级定点回收场景。队伍收益以自然成长角色的短场复制样本估计，不能据此推算多名真人长期配合的收益。S8.3 和 S8.4 变更内容、技能、宠物、装备后，还需按最终候选重新运行。
 
-## 复跑
+## S8.3 章节复核
 
-仓库根执行，需本树 var/s1/go 已缓存 Go 依赖。只读输入，在 var/v010 创建临时副本，使用本树 balance-buildcache 独立编译，无服务及数据库连接。输出采用独占新建，请给每次运行不同文件名。移除 --v09 即使用当前工作树的 internal 与 content。默认 3 种子，--classes 和 --seeds 可指定逗号分隔的唯一整数。--params 另传动作参数 JSON，party_kills 为零时跳过队伍和压力场景。
+[三种子报告](S83.md)使用 41、81、121 三个种子。共 12 条从头开始的单人路线和派生样本，原始 828 行在 var/v010/sim-s83-web3.jsonl。每条路线交付 75 个任务，含 301–307 与 57 个扩展任务。16 次首领击杀均走实际贡献资格。可重复任务各完成一次。单人死亡数均为零。预约悬赏可早于单人挑战，按门槛接取后等人物达到目标首领等级再战。提前在 Lv40 单挑 085 的 Lv49 暗恶灵曾连续失败。普通任务按发布顺序检查前置，优先在任务地图找材料，不足时沿站点线路换乘。各次乘车独立按当前站点报价付费。
+
+四职业到 Lv100、150 的有效时间中位数分别为 24.47–24.91 小时和 48.97–49.61 小时，均略短于目标下限。Lv200 为 85.79–87.21 小时。增加地图与任务后，升级路线和跨图步行发生变化。此结果作为 S8.4 校准输入，未通过最终曲线验收。暂不引入后续装备和合成开销。
+
+```sh
+sim=server/acceptance/v010/sim
+python3 -B "$sim/run.py" --expanded --params "$sim/web.json" --out var/v010/chapters-repeat.jsonl
+python3 -B "$sim/report.py" var/v010/chapters-repeat.jsonl --detail --csv var/v010/chapters-repeat.csv
+```
+
+## S8.2 复跑
+
+仓库根执行，需本树 var/s1/go 已缓存 Go 依赖。只读输入，在 var/v010 创建临时副本，使用本树 balance-buildcache 独立编译，无服务及数据库连接。输出采用独占新建，请给每次运行不同文件名。--v09 与 --s82 分别归档旧版和 S8.2，两个版本均固定到 cd534447 的测试驱动。省略两者时使用当前工作树的 internal 与 content。默认 3 种子，--classes 和 --seeds 可指定逗号分隔的唯一整数。--params 另传动作参数 JSON，party_kills 为零时跳过队伍和压力场景。
 
 ```sh
 sim=server/acceptance/v010/sim
 seeds=41,81,121,161,201,241,281,321,361,401,441,481,521,561,601,641,681,721,761,801
 python3 -B "$sim/run.py" --v09 --params "$sim/web.json" --seeds "$seeds" --out var/v010/before-repeat.jsonl
-python3 -B "$sim/run.py" --params "$sim/web.json" --seeds "$seeds" --out var/v010/after-repeat.jsonl
+python3 -B "$sim/run.py" --s82 --params "$sim/web.json" --seeds "$seeds" --out var/v010/after-repeat.jsonl
 for stage in before after; do
   python3 -B "$sim/report.py" "var/v010/$stage-repeat.jsonl" --detail --csv "var/v010/$stage-repeat.csv"
 done
 python3 -B "$sim/compare.py" var/v010/before-repeat.jsonl var/v010/after-repeat.jsonl
 ```
 
-TestV010SimSettlement 是不依赖 PG 的普通短回归。长测代码仅在 v010sim 构建标签下启用。[战斗入口](arena.go.txt)只复制到隔离构建副本，测试驱动见 [路线](../../../internal/session/v010sim_route_test.go)、[战斗](../../../internal/session/v010sim_fight_test.go)、[导航与经济](../../../internal/session/v010sim_world_test.go)。原始文件在本树 var/v010/sim-pre-web20.jsonl 和 var/v010/sim-after-web20.jsonl，各 5,520 行加一行元数据。临时副本 SHA-256 包含驱动和编译输入，commit 指向基准版本，当前树可能还有未提交内容。
+TestV010SimSettlement 是不依赖 PG 的普通短回归。长测代码仅在 v010sim 构建标签下启用。[战斗入口](arena.go.txt)只复制到隔离构建副本，测试驱动见 [路线](../../../internal/session/v010sim_route_test.go)、[战斗](../../../internal/session/v010sim_fight_test.go)、[导航与经济](../../../internal/session/v010sim_world_test.go)。原始文件在本树 var/v010/sim-pre-web20.jsonl 和 var/v010/sim-after-web20.jsonl，各 5,520 行加一行元数据。临时副本 SHA-256 包含驱动和编译输入，commit 指向基准版本，当前树可能还有未提交内容。用 seed 41 和模板 0 验证两个归档的 69 行记录，均与当时数据逐行一致。v0.9 的模拟输入树指纹也一致。S8.2 当时从提交前的工作树冻结输入，最终提交 cd534447 的输入树指纹有差异，因此仅确认该样本的结果重现。
 
 ## 口径
 

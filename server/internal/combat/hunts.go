@@ -167,3 +167,27 @@ func huntDrops(h huntSite) []drop {
 	}
 	return out
 }
+
+func MobName(zone string, kind int) string {
+	for _, r := range allSpawns() {
+		if r.zone == zone && r.kind == kind {
+			return r.name
+		}
+	}
+	return ""
+}
+
+type CreatureProfile struct {
+	Name        string
+	Level, Race int
+	Boss        bool
+}
+
+// The same kind always supplies a single profile for its companion.
+func CreatureProfiles() map[int]CreatureProfile {
+	out := map[int]CreatureProfile{}
+	for _, s := range allSpawns() {
+		out[s.kind] = CreatureProfile{s.name, s.level, s.race, IsBoss(s.zone, s.kind)}
+	}
+	return out
+}

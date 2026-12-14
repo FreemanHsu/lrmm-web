@@ -24,6 +24,11 @@ class Decisions(unittest.TestCase):
              patch.object(route.battle,'meter', return_value=[6,80]):
             return route.Game.step(self.g)
 
+    def test_account_for_revival(self):
+        lines=['获得 15 经验，宠物合计 6，10 GP · 已在马吉利塔复活，支付 30 GP']
+        self.assertEqual(route.settlement(lines,15,-20,50),dict(gross_gp=10,pet_xp=6,revive_fee=30))
+        self.assertFalse(route.settlement(lines,15,-20,10))
+
     def test_new_material_and_pearls(self):
         self.g.level = 1
         self.q[401] = self.q[1] = 1

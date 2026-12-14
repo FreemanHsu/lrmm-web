@@ -44,7 +44,10 @@ func knownSpell(key string, template int) (spell, bool) {
 	if key != "" && key == store.CareerKey(template) {
 		return specializations[template], true
 	}
-	return lookupSpell(key)
+	if s, ok := lookupSpell(key); ok {
+		return s, true
+	}
+	return advancedSpell(key, template)
 }
 
 func lookupSpell(key string) (spell, bool) {
@@ -61,6 +64,8 @@ type cast struct {
 	rank, due           int
 	target, petID, zone string
 	origin              maps.Cell
+	owner               string
+	maxMP, casterLevel  int
 }
 
 type cooldownKey struct{ owner, key string }
@@ -77,6 +82,9 @@ func points(c store.Character, assets store.Assets) int {
 func training(key string, template, rank int) (level, cost int) {
 	if rank >= maxRank {
 		return 0, 0
+	}
+	if lv, fee := store.AdvancedSkill(key, template, rank+1); lv > 0 {
+		return lv, tuning.Scale(fee, tuning.Current().SkillPercent)
 	}
 	level = store.SkillRequirement(key, template, rank+1)
 	if key == store.CareerKey(template) {
@@ -128,6 +136,11 @@ func (a *Arena) Skills(c store.Character, assets store.Assets) map[string]any {
 	visible := spells[:]
 	if store.CareerKey(c.Type) != "" {
 		visible = append(visible, specializations[c.Type])
+		for _, s := range advancedSpells {
+			if store.SkillRequirement(s.key, c.Type, 1) > 0 {
+				visible = append(visible, s)
+			}
+		}
 	}
 	for _, s := range visible {
 		rank := levels[s.key]
@@ -186,6 +199,9 @@ func (a *Arena) Cast(ch *store.Change, p Player, key, target, petID string) stri
 		if caster == nil || p.origin().Stats.HP <= 0 {
 			return "INVALID_PET"
 		}
+		if key != "bite" && !PetSkillEnabled(key, caster.Kind) {
+			return "INVALID_PET"
+		}
 		mp = &caster.MP
 	}
 	if s.enemy {
@@ -199,7 +215,7 @@ func (a *Arena) Cast(ch *store.Change, p Player, key, target, petID string) stri
 	}
 	*mp -= s.mp
 	a.cooldowns[cd] = a.tick + s.cooldownMS*second/1000
-	a.casts[id] = cast{s, rank, a.tick + castTicks, target, petID, ch.Hero.Map, ch.Hero.Cell}
+	a.casts[id] = cast{spell: s, rank: rank, due: a.tick + castTicks, target: target, petID: petID, zone: ch.Hero.Map, origin: ch.Hero.Cell, owner: id, maxMP: MaxMP(ch.Hero)}
 	ch.Op.Result = fmt.Sprintf("正在施放%s，消耗 %d MP", s.name, s.mp)
 	return ""
 }
@@ -212,6 +228,11 @@ func (a *Arena) Interrupt(id string) bool {
 }
 
 func (a *Arena) expire(players []Player) {
+	for k, w := range a.wards {
+		if w.until <= a.tick {
+			delete(a.wards, k)
+		}
+	}
 	for k, until := range a.cooldowns {
 		if until <= a.tick {
 			delete(a.cooldowns, k)
@@ -262,6 +283,9 @@ func (a *Arena) resolve(p Player, x cast, o *Outcome, roll func(int) int) *Monst
 		return nil
 	}
 	a.Interrupt(c.ID)
+	if a.support(p, x, o) {
+		return nil
+	}
 	switch x.key {
 	case "focus":
 		a.boosts[c.ID] = boost{x.rank, a.tick + 10*second}
@@ -281,6 +305,7 @@ func (a *Arena) resolve(p Player, x cast, o *Outcome, roll func(int) int) *Monst
 		for _, v := range p.Team {
 			if v.ID == x.petID {
 				attr = ally(v)
+				x.casterLevel = v.Level
 				break
 			}
 		}
@@ -288,15 +313,21 @@ func (a *Arena) resolve(p Player, x cast, o *Outcome, roll func(int) int) *Monst
 	attr = a.empowered(c.ID, attr)
 	before := m.HP
 	if a.impact(x, attr, m, o, roll, false) {
+		if x.key == "tide" {
+			n := (before - m.HP) * (1 + x.rank) / 10
+			a.healOwner(p, x, o, n)
+			a.eachPet(p, 5, func(v Companion) { a.mend(p, v, n, o) })
+		}
 		if x.key == "siphon" {
 			a.healOwner(p, x, o, (before-m.HP)*(1+x.rank)/5)
 		}
 		a.credit(m, p)
 	}
-	if x.key == "nova" {
+	if x.key == "nova" || x.key == "whirlwind" || x.key == "snare" {
+		center := splashCenter(x, m)
 		for i := range a.mobs {
 			v := &a.mobs[i]
-			if v == m || v.HP <= 0 || v.zone != m.zone || distance(m.Cell, v.Cell) > 4 || !a.line(m.zone, m.Cell, v.Cell) {
+			if v == m || v.HP <= 0 || v.zone != m.zone || distance(center, v.Cell) > 4 || !a.line(m.zone, center, v.Cell) {
 				continue
 			}
 			if a.impact(x, attr, v, o, roll, true) {
@@ -378,6 +409,10 @@ func (a *Arena) impact(x cast, attr attributes, m *Monster, o *Outcome, roll fun
 		damage += 5 * x.rank
 	case "bite":
 		damage += 7 * x.rank
+	}
+	damage, control := a.advancedImpact(x, attr, m, damage, o)
+	if control {
+		return true
 	}
 	if splash {
 		damage = min(m.HP-1, damage/2)

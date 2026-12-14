@@ -108,6 +108,11 @@ func (s *simRun) choose(p *simActor, end int, done map[string]bool) (combat.Enco
 		s.quest(p, id, "finish")
 		return combat.Encounter{}, false
 	}
+	if expanded() {
+		if m, ok := s.chapter(p, done); ok {
+			return m, m.Kind != 0
+		}
+	}
 	for _, m := range s.mobs {
 		if m.Boss && m.Level <= p.Hero.Level && m.Level <= end && !done[m.Zone] {
 			done[m.Zone] = true
@@ -164,6 +169,25 @@ func (s *simRun) campaign(enc *json.Encoder, bench bool) {
 			}
 		}
 		if end == 200 {
+			if expanded() {
+				for i := 0; ; i++ {
+					if i > 500 {
+						s.Fatal("incomplete chapters")
+					}
+					m, ok := s.chapter(p, done)
+					if !ok {
+						break
+					}
+					if m.Kind != 0 {
+						s.fight(m)
+					}
+				}
+				for _, id := range s.chapters {
+					if p.Assets.Quests[id] != 2 {
+						s.Fatal("chapter progress", id)
+					}
+				}
+			}
 			for _, m := range s.mobs {
 				if m.Boss && !done[m.Zone] {
 					s.fight(m)

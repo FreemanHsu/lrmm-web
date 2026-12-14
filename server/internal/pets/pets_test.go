@@ -96,7 +96,7 @@ func TestPickupAndGrant(t *testing.T) {
 	f := setup(t)
 	a := &f.Assets
 	f.check(Command{Action: "pet_grant", Target: "101"}, "INVALID_TARGET")
-	if Pickup(a, 235) || Pickup(a, 999) {
+	if Pickup(a, 99999) || Pickup(a, 999) {
 		t.Fatal("unpublished")
 	}
 	seen := map[string]bool{}

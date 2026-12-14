@@ -287,3 +287,38 @@ func TestOrdinaryPaceAfterCaps(t *testing.T) {
 		}
 	}
 }
+
+func TestFirstStrikeRotation(t *testing.T) {
+	a, p, _ := partyFixture(t)
+	m := &a.mobs[0]
+	players := make([]Player, 7)
+	for i := range players {
+		players[i] = p
+		players[i].Hero.ID = string(rune('a' + i))
+		players[i].Admission = players[i].Hero.ID
+	}
+	for n := range 18 {
+		if n > 0 {
+			*m = a.rebirth(*m)
+		}
+		for i := 1; i <= 6; i++ {
+			players[i].Target = m.ID
+		}
+		players[0].Target = ""
+		order := a.swingOrder(players)
+		if n%6 == 0 && order == nil {
+			continue
+		}
+		if order[0] != 0 {
+			t.Fatal(order)
+		}
+		for i := 1; i <= 6; i++ {
+			if order[i] != 1+(i-1+n)%6 {
+				t.Fatal(n, order)
+			}
+		}
+		if !slices.Equal(a.Clone().swingOrder(players), order) {
+			t.Fatal("retry changed rotation")
+		}
+	}
+}

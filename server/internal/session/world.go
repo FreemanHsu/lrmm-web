@@ -94,7 +94,7 @@ func (l *lease) project(kind, req string) {
 	l.state.World = map[string]any{
 		"game": l.gameView(), "monsters": l.monsters, "drops": l.ground,
 		"map": c.Map, "player": c, "clock": map[string]int64{"server_tick": l.projectedAt},
-		"entities": l.peers, "pets": l.companions(position(c)), "maps": l.service.atlas.Zones(), "travel": l.travelView(), "exits": l.service.atlas.Gates(c.Map),
+		"entities": l.peers, "pets": l.companions(position(c)), "maps": l.service.atlas.Zones(), "travel": l.travelView(), "transfers": l.service.transfers[c.Map], "exits": l.service.atlas.Gates(c.Map),
 		"motion": map[string]any{"input_seq": l.inputSeq, "direction": m.Direction, "moving": m.Moving,
 			"target": m.Target, "destination": m.Destination, "preview": m.Preview(4)},
 	}

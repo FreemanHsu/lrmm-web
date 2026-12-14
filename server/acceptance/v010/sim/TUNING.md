@@ -49,7 +49,7 @@ python3 -B server/acceptance/v010/sim/calibrate.py var/v010/play-g4upy1xb
 
 ```sh
 for p in nearest early farm53 farm101; do
-  python3 -B server/acceptance/v010/sim/run.py --seeds 41 --intro "$p" \
+  python3 -B server/acceptance/v010/sim/run.py --s82 --seeds 41 --intro "$p" \
     --params server/acceptance/v010/sim/web.json --out "var/v010/intro-repeat-$p.jsonl"
 done
 ```

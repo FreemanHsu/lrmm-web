@@ -22,7 +22,11 @@ func (a *Arena) V010Target(e Encounter, elapsedTicks int) string {
 	clear(a.fights) // includes a previous abandoned encounter
 	for i, s := range allSpawns() {
 		if s.zone == e.Zone && s.home == e.Cell && s.kind == e.Kind {
-			a.mobs = []Monster{a.birth(&allSpawns()[i])}
+			if len(a.mobs) == 1 && a.mobs[0].zone == s.zone && a.mobs[0].home == s.home && a.mobs[0].kind == s.kind {
+				a.mobs[0] = a.rebirth(a.mobs[0])
+			} else {
+				a.mobs = []Monster{a.birth(&allSpawns()[i])}
+			}
 			return a.mobs[0].ID
 		}
 	}

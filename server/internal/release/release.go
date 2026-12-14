@@ -102,6 +102,9 @@ func Compile() (*Build, error) {
 		}
 	}
 	for _, q := range missions {
+		if kind := q["kill"].(int); kind != 0 && (combat.MobName(q["map"].(string), kind) == "" || combat.IsBoss(q["map"].(string), kind)) {
+			return nil, fmt.Errorf("unknown hunt %d", kind)
+		}
 		if kind := q["boss"].(int); kind != 0 && !combat.IsBoss(q["map"].(string), kind) {
 			return nil, fmt.Errorf("unknown bounty %d", kind)
 		}

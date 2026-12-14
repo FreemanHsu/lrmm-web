@@ -48,6 +48,9 @@ func GearBonus(p store.Pet) int {
 // CoreOdds reports per-thousand odds and a personal hard pity count.
 // A zero guarantee on the legacy rare species means no forced award.
 func CoreOdds(kind int) (int, int) {
+	if bossCores[kind] {
+		return 15, 45
+	}
 	switch kind {
 	case 2, 85, 149, 201, 252:
 		return 80, 15

@@ -185,6 +185,22 @@ func (l *lease) petCommand(ch *store.Change, r Request) string {
 
 // Cast against effective mana without ever replacing the persistent pet.
 func (l *lease) castSpell(a *combat.Arena, ch *store.Change, r Request) string {
+	if code := l.checkPetAuto(r); code != "" {
+		return code
+	}
+	if r.Mode == "auto" {
+		origin := l.actor
+		if l.solo != "" {
+			m := l.pet(l.solo)
+			if m == nil {
+				return "INVALID_PET"
+			}
+			origin.Cell = m.Pos.Cell
+		}
+		if !a.CanAttack(origin, l.target) {
+			return "INVALID_TARGET"
+		}
+	}
 	if r.Other == "" {
 		return a.Cast(ch, l.combatant(), r.Key, r.Target, r.Other)
 	}

@@ -18,7 +18,7 @@ func TestSaveCompatibility(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	good := store.Assets{Bag: []store.Item{{Kind: 376, Qty: 1}}, Pets: []store.Pet{{Kind: 5}}, Quests: map[int]int{401: 1}, Skills: map[string]int{"heal": 1}}
+	good := store.Assets{Bag: []store.Item{{Kind: 376, Qty: 1}}, Pets: []store.Pet{{Kind: 5}}, Quests: map[int]int{401: 1}, Flags: map[int]int{2401: 1}, Skills: map[string]int{"heal": 1}}
 	if err = ix.canRead(good); err != nil {
 		t.Fatal(err)
 	}
@@ -84,5 +84,26 @@ func TestUpgradeFromV07(t *testing.T) {
 	r.TestWorld = true
 	if _, err = r.Encode(v); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestBountyUpgrade(t *testing.T) {
+	b, err := Compile()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ix, err := b.index()
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := store.Assets{Quests: map[int]int{405: 2}, Flags: map[int]int{2405: 1, 3405: 1, 4405: 4}, Grants: map[string]bool{"quest:405": true}}
+	if err := ix.canRead(a); err != nil {
+		t.Fatal(err)
+	}
+	q := ix.quests[405]
+	q.Kills++
+	ix.quests[405] = q
+	if ix.canRead(a) == nil {
+		t.Fatal("changed quota would block the next transaction")
 	}
 }

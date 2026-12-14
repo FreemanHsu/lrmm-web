@@ -9,20 +9,28 @@ import (
 	"fmt"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"lrmm/internal/growth"
 	"lrmm/internal/maps"
 	"lrmm/internal/store"
+	"strconv"
 )
 
 // Index the target build, not the source. A rollback may remove unreferenced
 // content, but never strand a position, paid skill, object or journal entry.
+type savedObjective struct {
+	ID, Kill, Kills, Boss, Previous int
+	TitleReward                     string `json:"title_reward"`
+	Repeat                          bool
+}
 type saveIndex struct {
 	atlas *maps.Atlas
 	items map[int]struct {
-		Limit int
-		Part  string
+		Limit          int
+		Part, Template string
+		Level          int
 	}
 	pets   map[int]json.RawMessage
-	quests map[int]bool
+	quests map[int]savedObjective
 	skills map[string]bool
 }
 
@@ -44,12 +52,13 @@ func (b *Build) index() (*saveIndex, error) {
 	var c struct {
 		Market struct {
 			Items map[int]struct {
-				Limit int
-				Part  string
+				Limit          int
+				Part, Template string
+				Level          int
 			}
 		}
 		Companions struct{ Pets map[int]json.RawMessage }
-		Quests     []struct{ ID int }
+		Quests     []savedObjective
 		Skills     []struct{ Key string }
 		Atlas      string
 	}
@@ -63,9 +72,9 @@ func (b *Build) index() (*saveIndex, error) {
 	if err != nil {
 		return nil, err
 	}
-	ix := &saveIndex{a, c.Market.Items, c.Companions.Pets, map[int]bool{}, map[string]bool{}}
+	ix := &saveIndex{a, c.Market.Items, c.Companions.Pets, map[int]savedObjective{}, map[string]bool{}}
 	for _, q := range c.Quests {
-		ix.quests[q.ID] = true
+		ix.quests[q.ID] = q
 	}
 	for _, s := range c.Skills {
 		ix.skills[s.Key] = true
@@ -104,14 +113,78 @@ func (ix *saveIndex) canRead(a store.Assets) error {
 			return fmt.Errorf("incompatible core counter %d", k)
 		}
 	}
-	for k := range a.Quests {
-		if !ix.quests[k] {
+	for k, state := range a.Quests {
+		_, ok := ix.quests[k]
+		if !ok || state < 1 || state > 2 {
 			return fmt.Errorf("incompatible quest %d", k)
 		}
 	}
-	for k := range a.Skills {
-		if !ix.skills[k] {
+	for k, state := range a.Quests {
+		q := ix.quests[k]
+		if k >= 400 {
+			if q.Previous != 0 && a.Quests[q.Previous] != 2 && !a.Grants["quest:"+strconv.Itoa(q.Previous)] {
+				return fmt.Errorf("missing prerequisite for quest %d", k)
+			}
+			if title := earnedTitles[k]; state == 2 && title != "" && q.TitleReward != title {
+				return fmt.Errorf("incompatible earned title %d", k)
+			}
+		}
+		if q.Repeat {
+			if !store.CompatibleBounty(a, k, q.Kills) {
+				return fmt.Errorf("incompatible bounty %d", k)
+			}
+		} else if k >= 400 {
+			count := q.Kills
+			if q.Boss > 0 {
+				count = 1
+			}
+			if a.Grants["quest:"+strconv.Itoa(k)] != (state == 2) || a.Flags[k+2000] != 1 || a.Flags[k+3000] != state-1 || a.Flags[k+4000] < 0 || a.Flags[k+4000] > count || state == 2 && a.Flags[k+4000] != count {
+				return fmt.Errorf("incompatible chapter progress %d", k)
+			}
+		}
+	}
+	for k, rank := range a.Skills {
+		if !ix.skills[k] || rank < 1 || rank > 3 {
 			return fmt.Errorf("incompatible skill %s", k)
+		}
+	}
+	return nil
+}
+
+// Titles are reconstructed from completed quests. Preserve the titles
+// granted in v0.10 when validating a new catalog against an existing save.
+var earnedTitles = map[int]string{
+	407: "牧场守灯人",
+	510: "破夜鸣钟者",
+	606: "遗址解读者",
+	612: "四屋巡礼者",
+	711: "渡潮者",
+	713: "云路邮差",
+	806: "驭风工匠",
+	810: "双斧调律师",
+	814: "天城报时人",
+	815: "万家守灯人",
+}
+
+func (ix *saveIndex) checkHero(a store.Assets, class, level int) error {
+	if store.CareerKey(class) == "" || level < 1 || level > growth.MaxLevel {
+		return errors.New("invalid class or level")
+	}
+	points := 2 * level
+	for key, rank := range a.Skills {
+		required := store.SkillRequirement(key, class, rank)
+		if required == 0 || required > level {
+			return fmt.Errorf("incompatible learned skill %s", key)
+		}
+		points -= rank
+	}
+	if points < 0 {
+		return errors.New("invalid skill budget")
+	}
+	for part, item := range a.Gear {
+		d := ix.items[item.Kind]
+		if d.Level > level || part == "weapon" && d.Template != strconv.Itoa(class) {
+			return fmt.Errorf("incompatible worn item %d", item.Kind)
 		}
 	}
 	return nil
@@ -124,7 +197,7 @@ func (b *Build) CheckSave(ctx context.Context, conn *pgxpool.Conn) error {
 		return err
 	}
 	return pgx.BeginTxFunc(ctx, conn, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly}, func(tx pgx.Tx) error {
-		rows, err := tx.Query(ctx, `SELECT p.zone,p.x,p.y,p.entry_layer,a.state FROM characters c LEFT JOIN positions p ON p.character_id=c.id LEFT JOIN character_assets a ON a.character_id=c.id`)
+		rows, err := tx.Query(ctx, `SELECT p.zone,p.x,p.y,p.entry_layer,a.state,c.hero_type,g.level FROM characters c LEFT JOIN progress g ON g.character_id=c.id LEFT JOIN positions p ON p.character_id=c.id LEFT JOIN character_assets a ON a.character_id=c.id`)
 		if err != nil {
 			return err
 		}
@@ -132,11 +205,15 @@ func (b *Build) CheckSave(ctx context.Context, conn *pgxpool.Conn) error {
 		for rows.Next() {
 			var p maps.Position
 			var a *store.Assets
-			if err = rows.Scan(&p.Map, &p.Cell[0], &p.Cell[1], &p.Layer, &a); err != nil {
+			var class, level int
+			if err = rows.Scan(&p.Map, &p.Cell[0], &p.Cell[1], &p.Layer, &a, &class, &level); err != nil {
 				return err
 			}
 			if a == nil || !ix.atlas.Valid(p) {
 				return errors.New("missing assets or incompatible saved position")
+			}
+			if err = ix.checkHero(*a, class, level); err != nil {
+				return err
 			}
 			if err = ix.canRead(*a); err != nil {
 				return err

@@ -267,6 +267,19 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 	ch.Op.RequestID, ch.Op.Digest = r.RequestID, hash
 	target, rest, solo := l.target, l.resting, l.solo
 	var cast *combat.Arena
+	if r.Mode != "" {
+		if r.Mode != "auto" || (r.Action != "cast" && r.Action != "use") {
+			return failure(422, "INVALID_REQUEST")
+		}
+		if r.Action == "use" {
+			if len(l.streams) == 0 || l.resting || l.pending != nil || l.solo != "" || l.target == "" || !s.arena.CanAttack(ch.Hero, l.target) {
+				return failure(409, "INVALID_STATE")
+			}
+			if code := autoPotion(ch, r.Target, l.autoPotionAt); code != "" {
+				return failure(409, code)
+			}
+		}
+	}
 	switch r.Action {
 	case "travel":
 		if code := travel(s.atlas, &ch, r); code != "" {
@@ -281,10 +294,12 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 		if code := l.castSpell(cast, &ch, r); code != "" {
 			return failure(409, code)
 		}
-		if solo != "" {
-			target = ""
+		if r.Mode != "auto" {
+			if solo != "" {
+				target = ""
+			}
+			rest, solo = false, ""
 		}
-		rest, solo = false, ""
 	case "quest_start", "quest_finish":
 		if code := quests.Apply(s.atlas, &ch, r.Action, r.Target); code != "" {
 			return failure(409, code)
@@ -389,6 +404,9 @@ func (l *lease) game(ctx context.Context, r Request) Result {
 		if !interrupt {
 			l.motion.Stop()
 		}
+	}
+	if r.Action == "use" && r.Mode == "auto" {
+		l.autoPotionAt = ch.Now + 1200
 	}
 	l.target, l.resting, l.solo = target, rest, solo
 	if r.Action == "pet_follow" || r.Action == "pet_attack" {
@@ -621,4 +639,30 @@ func recoverHero(ch *store.Change) {
 	ch.Hero.Stats.HP = combat.MaxHP(ch.Hero)
 	ch.Hero.Stats.MP = combat.MaxMP(ch.Hero)
 	ch.Op.Result += fmt.Sprintf(" · 已在马吉利塔复活，支付 %d GP，经验、物品与宠物保留", ch.ReviveFee)
+}
+
+func autoPotion(ch store.Change, target string, ready int64) string {
+	if ch.Now < ready {
+		return "ITEM_COOLDOWN"
+	}
+	hp := ch.Hero.Stats.HP
+	if hp <= 0 || hp*5 >= combat.MaxHP(ch.Hero)*2 {
+		return "INVALID_STATE"
+	}
+	kind, best := 0, 8344
+	for _, x := range ch.Assets.Bag {
+		if x.Qty < 1 {
+			continue
+		}
+		if x.Kind == 4338 {
+			best = 4338
+		}
+		if x.ID == target {
+			kind = x.Kind
+		}
+	}
+	if kind != best {
+		return "INVALID_TARGET"
+	}
+	return ""
 }

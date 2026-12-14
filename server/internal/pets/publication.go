@@ -3,6 +3,7 @@ package pets
 import (
 	"fmt"
 	"lrmm/content"
+	"lrmm/internal/combat"
 	"slices"
 )
 
@@ -49,6 +50,7 @@ func Publication() (map[string]any, error) {
 }
 
 var extensionErr error
+var bossCores = map[int]bool{}
 
 func init() {
 	for _, x := range content.Current.Pets {
@@ -58,6 +60,17 @@ func init() {
 		}
 		species[x.ID] = definition{x.Name, x.Race, x.Level, true}
 		newCores[x.ID] = x.Core
+	}
+	for k, v := range combat.CreatureProfiles() {
+		if v.Boss || k == 203 || k == 214 {
+			if !species[k].enabled {
+				species[k] = definition{v.Name, v.Race, v.Level, true}
+			}
+			newCores[k] = true
+			if v.Boss {
+				bossCores[k] = true
+			}
+		}
 	}
 	for _, x := range content.Current.Recipes {
 		k := [2]int{x[0], x[1]}
