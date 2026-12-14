@@ -1,6 +1,7 @@
 """Synthetic listing, contention, interrupted ownership and recovery."""
 import _paths
 import asyncio
+import struct
 import unittest
 
 from client import ProtocolError
@@ -11,6 +12,13 @@ import test_guild_departure as departure
 EMPTY = b'\xc8\x16\0\0\0'
 OPEN = b'\xc8\x16\0\1\0\0\0'
 CLOSE = b'\xc8\x16\1\1\0\0\0'
+
+
+def full(n=20):
+    pet = lambda i: struct.pack('<BH13sHBBB',i,278,b'PrivateAlias',35+i,1,2,3)
+    item = lambda i: struct.pack('<BHH',i,5917,300+i)
+    return (EMPTY[:3]+bytes([n])+b''.join(pet(i) for i in range(n))+
+            bytes([n])+b''.join(item(i) for i in range(n)))
 
 
 class Store(unittest.IsolatedAsyncioTestCase):
@@ -55,6 +63,55 @@ class Store(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.h.sent,[OPEN])
         self.assertEqual(result['guild_members']['vault'],dict(status='busy'))
         self.assertNotIn('North',str(result))
+
+    async def test_listing_only_in_original_response_and_never_in_replay(self):
+        self.reply = full()
+        result = await self.read()
+        self.assertEqual(result.pop('guild_store_contents'),dict(
+            pets=[dict(slot=i,resource=278,level=35+i) for i in range(20)],
+            items=[dict(slot=i,item=5917,count=300+i) for i in range(20)]))
+        self.assertEqual(self.h.sent,[OPEN,CLOSE])
+        self.assertEqual(result,self.g.view(self.h))
+        self.assertEqual(result['guild_members']['vault'],dict(status='closed',counts=[20,20]))
+        self.assertNotIn('5917',str(result))
+        self.assertNotIn('PrivateAlias',str(result))
+        self.assertNotIn('5917',self.path.read_text())
+        self.assertNotIn('PrivateAlias',self.path.read_text())
+        self.g.vault = GuildStore(self.path)
+        self.g.vault.enabled = True
+        self.assertEqual(self.g.view(self.h),result)
+        with self.assertRaises(ValueError):
+            await self.read()
+
+    async def test_roster_invalidated_during_close_cannot_receive_contents(self):
+        async def stale(data,guard):
+            self.assertTrue(guard())
+            self.h.sent.append(data)
+            if data==OPEN:
+                self.g.observe(self.h,full())
+            else:
+                self.g.invalidate(self.h)
+        self.h.client.send_guarded = stale
+        result = await self.read()
+        self.assertNotIn('guild_store_contents',result)
+        self.assertIsNone(result['guild_members']['vault'])
+        self.assertEqual(self.h.sent,[OPEN,CLOSE])
+
+    async def test_nonempty_malformed_never_yields_a_partial_catalog(self):
+        self.reply = full()[:-1]
+        result = await self.read()
+        self.assertNotIn('guild_store_contents',result)
+        self.assertIsNone(result['guild_members']['vault']['counts'])
+        self.assertEqual(self.h.sent,[OPEN,CLOSE])
+
+    def test_zero_id_oversized_alias_repeated_and_truncated_rows(self):
+        body = full()
+        self.assertEqual(listing(body),(20,20))
+        for bad in [body[:i] for i in range(len(body))]+[
+                body[:5]+b'\0\0'+body[7:],body[:19]+b'Z'+body[19:],
+                body[:25]+b'\0'+body[26:],body[:-5]+body[-10:-5],full(21)]:
+            with self.assertRaises(ValueError):
+                listing(bad)
 
     async def check_stale_reply(self,change,reply):
         async def stale(data,guard):

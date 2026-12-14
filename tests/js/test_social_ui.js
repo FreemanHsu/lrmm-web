@@ -128,7 +128,8 @@ function grouped(){
   assert(!panel.contains(field)&&!panel.children.some(n=>n.id==='guild-text'||n.id==='guild-messages'),problem);
   await send.onclick();assert.equal(calls.length,0);
  }
- for(const result of ['closed','busy','unknown','revoked','during','late','other','missing']){
+ for(const result of ['closed','busy','unknown','revoked','during','late','other','missing',
+   'stock','early','drift','double','extra','malformed','revoke-stock']){
   const {ui,c,el,calls}=fixture(),panel=el('social-guild');
   c.world.map='057';
   Object.assign(c.world.player,{name:'West',guild:{id:1,name:'Pines',rank:10}});
@@ -148,6 +149,36 @@ function grouped(){
   // A chat event can carry an intermediate read on the same roster.
   const message={...roster,sequence:1,messages:[{sender:'East',text:'在城里'}]};
   send(snapshot('reading',message));
+  if(['stock','early','drift','double','extra','malformed','revoke-stock'].includes(result)){
+   const stock={pets:[{slot:12,resource:278,level:35}],items:[{slot:0,item:5917,count:350}]};
+   const response=snapshot('closed');
+   response.guild_store_contents=stock;
+   response.guild_members.vault.counts=[1,1];
+   if(result==='double'){
+    stock.items.push({...stock.items[0]});response.guild_members.vault.counts[1]++;
+   }
+   if(result==='malformed')stock.items[0].count=false;
+   if(result==='extra')stock.pets[0].nickname='private';
+   if(result==='early'||result==='drift'){
+    const image=snapshot('closed',message);
+    image.guild_members.vault.counts=result==='early'?[1,1]:[0,1];
+    send({...image,guild_store_contents:stock});assert(!ui.vaultRead);
+   }
+   if(result==='revoke-stock')send({guild_members:{...scope,revision:8,status:'changed'},guild_view:null});
+   calls[0].resolve(response);await done;
+   const all=n=>[n.textContent,...n.children.map(all)].join('|');
+   if(result==='early'||result==='stock'){
+    assert.match(all(panel),/宠物 278\|35/);assert.match(all(panel),/物品 5917\|350/);
+    stock.items[0].count=1;send(snapshot('reading',message));
+    assert.match(all(panel),/物品 5917\|350/);
+    ui.show('party');assert.doesNotMatch(all(panel),/5917/);
+    ui.show('guild');assert.match(all(panel),/5917/);
+    send({guild_members:{...scope,revision:8,status:'changed'},guild_view:null});
+    assert(!ui.vaultRead);
+   }
+   assert.doesNotMatch(all(panel),/5917|278|private/);assert.equal(calls.length,1);
+   continue;
+  }
   if(['revoked','during'].includes(result)){
    const revoked={guild_members:{...scope,revision:8,status:'changed'},guild_view:null};
    if(result==='during')send(revoked);

@@ -12,6 +12,13 @@
 #guild-messages { max-height:7em; overflow:auto; overflow-wrap:anywhere; }
 #guild-text { width:60%; margin-right:4px; }
 #social-guild button { margin:3px 3px 3px 0; }
+#social-guild .guild-stock { margin:6px 0; }
+#social-guild .guild-stock summary { cursor:pointer; font-weight:bold; padding:4px 0; }
+#social-guild .guild-stock table { width:100%; border-collapse:collapse; margin:4px 0 8px; font-variant-numeric:tabular-nums; }
+#social-guild .guild-stock :is(th,td) { padding:4px 6px; text-align:left; border-bottom:1px solid #78644355; }
+#social-guild .guild-stock :is(th,td):last-child { text-align:right; white-space:nowrap; }
+#social-guild .guild-stock td:nth-child(2) { overflow-wrap:anywhere; }
+#social-guild .guild-stock thead { background:#375f53; color:#fff8da; }
 #social-trade input { width:6em; }
 #chat-panel .social-row,#chat-panel .social-offers>div { padding:6px 9px; margin:4px 0; border:1px solid #7a9b88; border-radius:5px; }
 #chat-panel .social-offers { display:grid; grid-template-columns:1fr 1fr; gap:6px; }

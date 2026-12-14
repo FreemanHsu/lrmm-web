@@ -169,8 +169,23 @@ def exercise(page, out, report, size):
         assert not guild.locator('[data-vault]').count()
         assert '物品占用 0 格' in guild.inner_text() and '我在兵斌附近' in guild.inner_text()
     shot('guild-vault')
+    page.evaluate("socialFixture.store('available',null,true)")
+    visible(page,'[data-vault="read"]',scroll=True).click()
+    more = visible(page,'.guild-stock summary',scroll=True)
+    more.focus()
+    page.keyboard.press('Enter')
+    rows = guild.locator('.guild-stock tbody tr')
+    assert rows.count()==40
+    for index,number in ((0,'35'),(19,'54'),(20,'300'),(39,'319')):
+        row = visible(page,rows.nth(index),scroll=True)
+        cells = row.locator('td').all_inner_texts()
+        assert cells[0]==str(index%20) and cells[1] and cells[2]==number, cells
+    assert not guild.locator('.guild-stock :is(button,input,select,a)').count()
+    visible(page,more,scroll=True)
+    shot('guild-vault-full')
     for status in ('busy','unknown'):
         page.evaluate('socialFixture.store',status)
+        assert not rows.count()
         assert '占用 0 格' not in guild.inner_text() and not guild.locator('[data-vault]').count()
         assert ('未取得使用权' if status=='busy' else '勿重复查看') in guild.inner_text()
         page.evaluate("socialFixture.store('available','late')")

@@ -16,7 +16,7 @@ async (withAvatar=false) => {
  const target={key:peer.key,name:peer.name,entry_generation:peer.entry_generation};
  const gear={item:5917,count:1,option:0,option_level:0,duration:0,synergy:0,synergy_level:0};
  const posts=[],original=w.player.name,originalMap=w.map;
- let charterChecks=0;
+ let charterChecks=0,stock=false;
  const emit=(type,fields)=>l.event({id:l.lastId+1,epoch,type,...structuredClone(fields)});
  const member=(name,entity_id,leader,point)=>({name,entity_id,leader,map:w.map,
   level:31,hp:108,max_hp:150,cell:[...point]});
@@ -55,6 +55,14 @@ async (withAvatar=false) => {
   }
   if(path==='/api/guild/store'&&body.epoch===epoch&&body.entry_generation===entry_generation&&body.revision===serial){
    await window.socialFixture.store('reading','channel');
+   if(stock){
+    await window.socialFixture.store('closed','channel');
+    const result=await window.socialFixture.store('closed','response');
+    const rows=Array.from({length:20},(_,i)=>19-i);
+    result.guild_store_contents={pets:rows.map(slot=>({slot,resource:278,level:slot+35})),
+     items:rows.map(slot=>({slot,item:5917,count:slot+300}))};
+    stock=false;return result;
+   }
    return window.socialFixture.store('closed','response');
   }
   if(path==='/api/guild/invite'&&body.token===null&&body.view.revision===serial)return {token:'e'.repeat(32)};
@@ -127,14 +135,15 @@ async (withAvatar=false) => {
    await emit('guild_charter',{entry_generation,charter});
   },
   checks:()=>charterChecks,
-  async store(status,delivery){
+  async store(status,delivery,full=false){
+   if(!delivery)stock=full;
    w.map='057';w.player.guild={id:7,name:'北风',rank:10};
    const base={...scope,revision:delivery?serial:++serial,name:'北风',owner:w.player.name};
    const messages=delivery==='channel'?[{sender:'East',text:'我在兵斌附近'}]:[];
    const guild_view={...base,mode:'member',channel:true,sequence:messages.length,messages,
     members:[{name:w.player.name,leader:false,online:true},
      {name:'East',leader:true,online:true},{name:'South',leader:false,online:false}]};
-   const vault=status==='closed'?{status,counts:[0,0]}:{status};
+   const vault=status==='closed'?{status,counts:stock?[20,20]:[0,0]}:{status};
    const state={entry_generation,guild_view,guild_members:{...base,status:'available',duties:[],vault}};
    if(delivery==='response')return state;
    await emit('guild_state',state);

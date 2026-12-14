@@ -21,6 +21,24 @@
   cancelling:'正在取消',cancel_sent:'取消已发出',cancelled:'交易已取消'};
  const peer=({key,name,entry_generation})=>({key,name,entry_generation});
  const integer=(value,min,max)=>Number.isSafeInteger(value)&&value>=min&&value<=max;
+ const vaultCounts=values=>Array.isArray(values)&&values.length===2&&
+  integer(values[0],0,20)&&integer(values[1],0,20);
+ function vaultRows(contents,counts){
+  if(!contents||!vaultCounts(counts)||Object.keys(contents).length!==2)return null;
+  const output=[];
+  for(const [i,group,id,value] of [[0,'pets','resource','level'],[1,'items','item','count']]){
+   const list=contents[group],slots=new Set();
+   if(!Array.isArray(list)||list.length!==counts[i])return null;
+   for(const row of list){
+    if(!row||Object.keys(row).length!==3||!['slot',id,value].every(k=>Object.hasOwn(row,k))||
+       !integer(row.slot,0,19)||slots.has(row.slot)||!integer(row[id],1,65535)||
+       !integer(row[value],1,65535))return null;
+    slots.add(row.slot);
+    output.push({pet:i===0,slot:row.slot,id:row[id],value:row[value]});
+   }
+  }
+  return output.sort((a,b)=>Number(b.pet)-Number(a.pet)||a.slot-b.slot);
+ }
  // A local reply clock only removes actions. The gateway is authoritative.
  class AnswerClock{
   constructor(now,onEnd){
@@ -83,6 +101,7 @@
    this.charter=this.charterDraft=this.charterFlight=null;
    this.admission=this.admissionDraft=this.admissionFlight=null;
    this.memberQuery=this.memberFlight=this.dutyFlight=this.vaultFlight=null;
+   this.vaultRead=null;
    this.rosterScope=null;this.requiresRoster=false;
    this.refreshRevision=null;
    this.guildSend=null;
@@ -413,6 +432,7 @@
    const bound=this.requiresRoster;
    this.guild?.apply(bound&&image?.mode==='member'&&!this.matchesRoster(image)?null:image);
    const v=this.guild?.view;
+   if(!this.matchesRoster(v)||this.memberQuery?.vault!==this.vaultRead?.vault)this.vaultRead=null;
    if(!v?.channel||this.memberQuery?.status!=='available'||v.revision!==m.revision){
     this.refreshRevision=null;
    }else if(refresh_needed===true&&v.members.some(row=>!row.online)){
@@ -578,14 +598,43 @@
    for(const o of options)button((o.grade===10?'核对晋升 · ':'核对降职 · ')+o.target,()=>this.changeDuty(q,o,null));
    return false;
   }
+  vaultDetails(node,vault){
+   if(!vault.counts.some(n=>n>0))return;
+   const read=this.vaultRead;
+   if(!read||read.vault!==vault||!read.rows){
+    this.add(node,'small','未取得完整明细，仅显示占用格数。');return;
+   }
+   const details=this.add(node,'details','');
+   details.className='guild-stock';
+   this.add(details,'summary','查看本次清单明细');
+   const catalog=root.GAME_CATALOG;
+   for(const pet of [true,false]){
+    const rows=read.rows.filter(r=>r.pet===pet);
+    if(!rows.length)continue;
+    const table=this.add(details,'table','');
+    const header=this.add(this.add(table,'thead',''),'tr','');
+    for(const label of ['槽位',pet?'宠物种类':'物品',pet?'基础等级':'数量']){
+     this.add(header,'th',label).scope='col';
+    }
+    const body=this.add(table,'tbody','');
+    for(const r of rows){
+     const tr=this.add(body,'tr','');
+     const name=(pet?catalog?.monsters:catalog?.items)?.[r.id]?.name;
+     this.add(tr,'td',String(r.slot));
+     this.add(tr,'td',name||((pet?'宠物 ':'物品 ')+r.id));
+     this.add(tr,'td',String(r.value));
+    }
+   }
+  }
   vaultControls(node,q){
    const vault=q.vault,v=this.guild?.view;
    if(!vault||v?.mode!=='member'||v.revision!==q.revision||v.name!==q.name||q.status!=='available')return;
    this.add(node,'h3','公会仓库 · 只读');
    if(vault.status==='closed'){
     const counts=vault.counts;
-    if(Array.isArray(counts)&&counts.length===2&&counts.every(n=>integer(n,0,20))){
+    if(vaultCounts(counts)){
      this.add(node,'p','宠物占用 '+counts[0]+' 格　物品占用 '+counts[1]+' 格');
+     this.vaultDetails(node,vault);
     }else this.add(node,'p','清单未核实，不能认定仓库为空。');
     this.add(node,'small','已请求归还仓库使用权。此处保留本次查询记录。');
     return;
@@ -601,14 +650,14 @@
     if(!node.contains(n)||this.memberQuery!==q||!this.current()||this.memberFlight||this.guildSend||this.vaultFlight)return;
     const ticket=this.vaultFlight={};
     // A read response cannot restore an earlier roster, composer or permission.
-    const pending=()=>this.vaultFlight===ticket&&this.current()&&this.memberQuery?.revision===q.revision&&
-     this.memberQuery.status==='available'&&this.guild?.view?.revision===q.revision&&
-     ['available','reading'].includes(this.memberQuery.vault?.status);
+    const current=()=>this.vaultFlight===ticket&&this.current()&&this.memberQuery?.revision===q.revision&&
+     this.matchesRoster(this.guild?.view);
+    const pending=()=>current()&&['available','reading'].includes(this.memberQuery.vault?.status);
     this.note('');this.paintGuild();
     try{
      const {epoch,entry_generation,revision}=q;
      const result=await this.post('/api/guild/store',{epoch,entry_generation,revision});
-     if(!pending())return;
+     if(!current())return;
      const m=result?.guild_members;
      if(!m||!['epoch','entry_generation','owner','name'].every(k=>m[k]===q[k]))throw Error('仓库身份待核');
      if(m.revision>q.revision&&integer(m.revision,1,Number.MAX_SAFE_INTEGER)&&
@@ -618,7 +667,14 @@
      }
      if(m.revision!==q.revision||m.status!==q.status||
         !['closed','busy','unknown'].includes(m.vault?.status))throw Error('仓库结果待核');
-     this.memberQuery={...this.memberQuery,vault:m.vault};
+     // A closed event can precede HTTP. Only the original caller gets
+     // contents, and only when the existing counts agree with its reply.
+     if(pending())this.memberQuery={...this.memberQuery,vault:m.vault};
+     const final=this.memberQuery.vault;
+     if(this.matchesRoster(result.guild_view)&&final?.status==='closed'&&m.vault.status==='closed'&&vaultCounts(final.counts)&&
+        vaultCounts(m.vault.counts)&&final.counts.every((n,i)=>n===m.vault.counts[i])){
+      this.vaultRead={vault:final,rows:vaultRows(result.guild_store_contents,final.counts)};
+     }
     }catch(e){
      if(pending()){
       this.memberQuery={...this.memberQuery,vault:{status:'unknown'}};
@@ -781,7 +837,7 @@
    if(this.tab!=='guild')return;
    const player=this.current()?this.binding.world.player:null,g=player?.guild;
    if(this.rosterScope&&this.guild?.view?.mode==='member'&&!this.matchesRoster(this.guild.view)){
-    this.guild.apply(null);this.refreshRevision=null;
+    this.guild.apply(null);this.refreshRevision=null;this.vaultRead=null;
    }
    if(this.admissionControls(node,player))return;
    if(player&&this.guild?.revision&&g?.rank!==4&&g?.rank!==1){

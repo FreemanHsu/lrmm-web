@@ -14,20 +14,25 @@ def require(ok):
         raise ValueError('请结束其他事务，在马吉利塔的兵斌附近停稳并核对会员名单。')
 
 
-def listing(body):
-    """Only counts leave this adapter. Reject partial lists and duplicate slots."""
+def contents(body):
+    """Project only guild-visible slots, catalog IDs, base levels and counts."""
     require(type(body) is bytes and body[:3]==b'\xc8\x16\0' and 5<=len(body)<=1024)
+    result = dict(pets=[], items=[])
     pets = body[3]
     require(pets<=20)
     cursor = 4
     slots = set()
     for _ in range(pets):
         require(cursor+3<len(body))
-        slot = body[cursor]
-        require(slot<20 and slot not in slots)
+        slot, resource = struct.unpack_from('<BH',body,cursor)
+        require(slot<20 and slot not in slots and resource)
         slots.add(slot)
         end = body.find(b'\0',cursor+3,cursor+3+13)
-        require(end>=0)
+        require(end>=0 and end+6<len(body))
+        # The manager's fixed name buffer is 13 bytes. Do not export aliases
+        # or the three flag bytes following baselevel.
+        level, = struct.unpack_from('<H',body,end+1)
+        result['pets'].append(dict(slot=slot,resource=resource,level=level))
         cursor = end+6
     require(cursor<len(body))
     items = body[cursor]
@@ -37,7 +42,13 @@ def listing(body):
     for slot,item,count in struct.iter_unpack('<BHH',body[cursor:]):
         require(slot<20 and slot not in slots and item and count)
         slots.add(slot)
-    return pets,items
+        result['items'].append(dict(slot=slot,item=item,count=count))
+    return result
+
+
+def listing(body):
+    rows = contents(body)
+    return len(rows['pets']),len(rows['items'])
 
 
 def validate(r):
@@ -120,26 +131,28 @@ class GuildStore:
     def observe(self,host,group,body):
         if not self.waiter:
             return
-        current,event = self.waiter
-        if event.is_set() or self.record['status']!='requested':
+        current,reply = self.waiter
+        if reply.done() or self.record['status']!='requested':
             return
         # A surviving player identity is insufficient after a zone replacement
         # or a revoked roster. Keep the durable preimage unresolved.
         if not current(host,group):
-            event.set()
+            reply.set_result(None)
             return
+        details = None
         if (body.startswith(b'\xc8\x16\x06\x02') and 6<=len(body)<=17
                 and body.find(b'\0',4)==len(body)-1):
             self._write(dict(self.record,status='busy'))
         elif body.startswith(b'\xc8\x16\0'):
             try:
-                counts = list(listing(body))
+                details = contents(body)
+                counts = [len(details['pets']),len(details['items'])]
             except ValueError:
                 counts = None
             self._write(dict(self.record,status='received',counts=counts))
         else:
             return
-        event.set()
+        reply.set_result(details)
 
     async def inspect(self,host,group,obj):
         async with host.request_lock:
@@ -149,13 +162,13 @@ class GuildStore:
                         (host.epoch,host.entry_generation,group.revision))
             context = self._capture(host,group)
             s,_,rows,_ = context
-            event = asyncio.Event()
+            reply = asyncio.get_running_loop().create_future()
             def current(source,roster):
                 return (source is host and roster is group and self.waiter is ticket
                         and host.client is client and client.zone is zone
                         and group._scope(host)==s and group.rows==rows and group.context==s
                         and group.revision==context[1])
-            ticket = (current,event)
+            ticket = (current,reply)
             client,zone = host.client,host.client.zone
             suffix = struct.pack('<I',s[2].owner[0])
             def open_once():
@@ -168,16 +181,24 @@ class GuildStore:
                 return current(host,group) and self.record['status']=='received'
             try:
                 await asyncio.wait_for(client.send_guarded(b'\xc8\x16\0'+suffix,open_once),3)
-                await asyncio.wait_for(event.wait(),8)
+                details = await asyncio.wait_for(reply,8)
                 require(self.record['status'] in ('received','busy'))
                 if self.record['status']=='received':
                     # Closing uses the same authenticated actor, never a slot from the page.
                     await asyncio.wait_for(client.send_guarded(b'\xc8\x16\1'+suffix,same_session),3)
                     self._write(dict(self.record,status='released_request'))
+                # The listing belongs only to this caller. Never put it in
+                # the replayable event stream, state snapshots or journal.
+                result = group.view(host)
+                members = result.get('guild_members')
+                if (details and any(details.values()) and current(host,group)
+                        and members and members['status']=='available' and result.get('guild_view')
+                        and members.get('vault')==dict(status='closed',counts=self.record['counts'])):
+                    result['guild_store_contents'] = details
+                return result
             except (ProtocolError,TimeoutError,OSError) as exc:
                 raise ValueError('未能核对公会仓库，请保留记录，勿重复操作。') from exc
             finally:
                 if self.waiter is ticket:
                     self.waiter = None
                     group.publish(host)
-            return group.view(host)
