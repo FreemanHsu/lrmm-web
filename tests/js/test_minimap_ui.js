@@ -4,8 +4,8 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const navigation=require('../../web/navigation.js');
 const contexts=[];
-function checkBadges(text){
- assert.equal(text.length,17);
+function checkBadges(text,count=17){
+ assert.equal(text.length,count);
  for(const [i,[number,x,y]] of text.entries()){
   assert.equal(number,String(i+1));
   for(const [other,a,b] of text.slice(0,i)){
@@ -173,3 +173,24 @@ console.log('Minimap: native terrain/boundary projection, authoritative motion, 
  ui.destroy();assert.deepEqual(listeners,{});
 }
 console.log('Minimap: original atlas, scaled strict ordered hints, authoritative pet generations and session cleanup passed.');
+
+// Exercise every registered route without requiring the optional image pack.
+// On 067 a displaced service previously lost its upper rim to the HUD clip.
+{
+ const ui=new window.MinimapUI(),labels=[];
+ ui.ctx.fillText=(...args)=>labels.push(args);
+ for(let id=0;id<256;id++){
+  const map=String(id).padStart(3,'0'),count=window.DailyRoute.markers(map).length;
+  if(!count)continue;
+  const data={map,width:256,height:256};
+  ui.terrain=ui.nativeTerrain(data,ground,{});
+  ui.paintMarkers(data,'',false);
+  checkBadges(labels,count);
+  for(const [number,x,y] of labels){
+   const distance=(280-Math.abs(x-280)-2*Math.abs(y-.5-140))/Math.sqrt(5);
+   assert.ok(distance>=11,`map ${map} marker ${number} crosses the diamond clip`);
+  }
+  labels.length=0;
+ }
+ ui.destroy();
+}

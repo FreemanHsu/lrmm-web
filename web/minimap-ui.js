@@ -15,11 +15,14 @@
  }
  function badgePositions(points,width,height){
   const placed=[];
+  // The HUD clips to a diamond. In normalized coordinates this is the
+  // distance to its nearest edge, allowing for the full radius and stroke.
+  const limit=1-11*Math.hypot(2/width,2/height);
   for(const point of points){
    let badge=point;
    for(const d of offsets){
     const x=point.x+d.x,y=point.y+d.y;
-    if(x<11||y<11||x>width-11||y>height-11)continue;
+    if(Math.abs(2*x/width-1)+Math.abs(2*y/height-1)>limit)continue;
     if(points.some(q=>q!==point&&(x-q.x)**2+(y-q.y)**2<12**2))continue;
     if(placed.some(q=>(x-q.x)**2+(y-q.y)**2<22**2))continue;
     badge={x,y};break;

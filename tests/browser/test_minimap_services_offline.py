@@ -1,40 +1,57 @@
-"""Dense 057 town markers on the normal page. Synthetic snapshot, static files only."""
+"""Dense town markers on the normal page. Synthetic snapshots, static files only."""
 from argparse import ArgumentParser
-from offline_page import run_page
+import json
+from offline_page import ROOT, run_page
 from test_skills_browser import snapshot
 from test_world_shell_offline import VIEWPORTS
 
 
 def verify(page, out, report):
     report.update(synthetic=True, player_time_seconds=0)
+    check_map(page, out, report, '057', [73, 78], (170, 69, '道具制造者'),
+              [('guild-057', '16 兵斌'), ('kelly-057', '17 凯利克')])
+    check_map(page, out, report, '067', [127, 127], (143, 87, '瞬间移动魔法师'),
+              [('rudis-armor', '3 鲁狄斯防具商人'), ('rudis-weapon', '4 鲁狄斯武器商人')])
+
+
+def check_map(page, out, report, town, cell, hint, goals):
     state = snapshot()
-    state['map'] = state['world']['map'] = '057'
+    state['epoch'] += int(town)
+    state['map'] = state['world']['map'] = town
     state['world']['entities'] = {}
-    state['world']['player']['cell'] = [73, 78]
-    state['latest'][0].update(cell=[73, 78], target=[73, 78])
-    page.evaluate("""async s=>{
+    state['world']['player']['cell'] = cell
+    state['latest'][0].update(cell=cell, target=cell)
+    extra = None
+    if town == '067':
+        data = json.loads((ROOT/'web/maps/067/world.json').read_text())
+        extra = {k: data[k] for k in ('region_metadata', 'flags_b64', 'metadata_b64')}
+    page.evaluate("""async ([s,extra])=>{
       const v=worldPreview;
-      const map=MAP_WORLDS[s.map];
+      const map=extra||MAP_WORLDS[s.map];
       s.entry_generation=1;
       s.world.map_collision={schema:1,status:'active',map:s.map,epoch:s.epoch,
         entry_generation:1,revision:0,profile:MapCollision.PROFILE,scope:MapCollision.SCOPE,
-        width:256,height:256,map_sha256:map.region_metadata.source_sha256['map/057.xmp'],
+        width:256,height:256,map_sha256:map.region_metadata.source_sha256['map/'+s.map+'.xmp'],
         flags_b64:map.flags_b64,metadata_b64:map.metadata_b64,
         initial_list_observed:false,complete:false};
       await v.live.sync(s,v.live.generation);
       v.setPaused(true);
       v.render();
-    }""", state)
-    page.wait_for_function("()=>{worldPreview.render();return !!minimapUI.terrain?.native}")
+    }""", [state, extra])
+    page.wait_for_function("""town=>{
+      worldPreview.render();
+      return !!minimapUI.terrain?.native && minimapUI.terrain.data.map===town;
+    }""", arg=town)
     canvas = page.locator('#minimap-canvas')
     legend = page.locator('#minimap-legend')
     tip = page.locator('#minimap-tip')
     for width, height in VIEWPORTS:
         page.set_viewport_size(dict(width=width, height=height))
         box = canvas.bounding_box()
-        canvas.hover(position=dict(x=170*box['width']/280, y=69*box['height']/140))
-        assert tip.inner_text() == '原版提示 · 道具制造者', tip.inner_text()
-        for value, label in [('guild-057', '16 兵斌'), ('kelly-057', '17 凯利克')]:
+        x, y, text = hint
+        canvas.hover(position=dict(x=x*box['width']/280, y=y*box['height']/140))
+        assert tip.inner_text() == '原版提示 · '+text, tip.inner_text()
+        for value, label in goals:
             page.locator('#daily-destination').select_option(value, force=True)
             page.evaluate('worldPreview.render()')
             assert legend.is_visible() and label+'（本段目标）' in legend.inner_text(), legend.inner_text()
@@ -46,13 +63,13 @@ def verify(page, out, report):
             page.screenshot(path=out/f'{width}-{value}.png', clip=dict(x=0,y=0,width=320,height=500))
         page.mouse.move(width//2, height//2)
         assert legend.is_hidden() and tip.text_content() == '悬停查看原版地点提示'
-        report['checks'].append(dict(width=width, height=height, highlights=2))
+        report['checks'].append(dict(town=town, width=width, height=height, highlights=len(goals)))
 
 
 if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True)
     raise SystemExit(run_page(parser.parse_args().output, 'minimap-services-',
-        [__file__, 'tests/browser/test_skills_browser.py', 'tests/browser/test_world_shell_offline.py',
+        [__file__, 'web/maps/067/world.json', 'tests/browser/test_skills_browser.py', 'tests/browser/test_world_shell_offline.py',
          'tests/fixtures/transition-entry-fixture.json', 'tests/fixtures/gameplay-fixture.json',
          'tests/fixtures/entry-packets.json'], verify))

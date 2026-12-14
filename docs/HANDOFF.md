@@ -4,6 +4,8 @@
 
 [八 H](evidence/client-phase-8/stage-acceptance.md) 后，[九 P](evidence/client-phase-9/stage-acceptance.md) 已将迪特口袋 19 的红蝙蝠龙升至 26 级。[九 R](evidence/client-phase-9/stage-acceptance.md) 已完成交付和领奖。115 已结束，原宠已移除，槽 19 为 30 级进阶核心 489。116 只读。不要再付费复活或用此前的格位重发仓库操作。原服低级报价和可寄存名单不移植至新服。并行 S8-D 核至 7b444a17，只作离线兼容检查。
 
+客户端 1c6c8c63 将马吉利塔的小地图编号错开。与自研线 9fdc818e 的 minimap-ui.js 三方比较仅编号和名称两行冲突。保留客户端的 `const p=badges[i]` 和自研线的 `m.label` 优先级、路线来源、图集与目的地覆盖。见[隔离复验](evidence/client-7-10-review.md)。
+
 最新只读核至主线 889a1420。相较 7b444a17，web 与 tests/js 无新差异，未接管该线进程、数据库或部署。下列各版本作历史对照。
 
 另已只读核到自研独立分支 d89ca188。其 S7-A 至 E 有独立验收，本线只复跑该提交的 61 项离线网页用例。入口差异和版本字段见[联合复核](evidence/client-7-10-review.md)。另核到 fa6e07fb 的 S7-F 和 S8-A 记录。保留其入口隔离。本线八 G 在远端模拟和目标绘制各有一处接线。九 O 补核 S8-B 846ac3b3。独立网页 62 项和地图音乐混合回归 16 项通过，仍须保留本线职业路线与提醒。未接管自研服。
