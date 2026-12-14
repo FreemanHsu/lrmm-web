@@ -3,7 +3,7 @@ import _paths
 from copy import deepcopy
 import unittest
 
-from review_pet_cast_pair import Mismatch, counts, finish, local, observer, single
+from review_pet_cast_pair import Mismatch, counts, finish, local, observer, outcome, single
 
 
 def entity(number, key, generation, **fields):
@@ -101,6 +101,34 @@ class CastPair(unittest.TestCase):
         states[-1]['packet_counts']['zone:receive:154'] += 1
         with self.assertRaises(Mismatch):
             counts(states,(0,0,1,1))
+
+    def test_late_hit_is_not_a_second_death_or_payment(self):
+        states = [dict(world=dict(player=dict(experience=xp,level=31,gold=42))) for xp in ('1000','3000')]
+        rows = [self.seen[4],self.seen[-1]]
+        for i,(slot,damage,hp) in enumerate([(3,56,333),(0,90,243),(1,46,197),(2,18,179),(0,92,87),(1,52,0)]):
+            mob = monster(7817+i*2,8)
+            mob['entity'].update(hp=hp,status=int(hp==0))
+            rows.append(mob)
+            if hp==0:
+                rows.extend([dict(id=7832,type='entity_state',key='4:56',status=1),
+                             dict(id=7835,type='player_growth',actor_kind=3,experience=3000)])
+            rows.append(dict(id=7818+i*2 if hp else 7839,type='combat',source=f'{slot}:12',target='4:56',
+                             damage=damage,opcode=124,target_entry_generation=8,received_after_death=not hp))
+
+        def check_observer(events):
+            outcome(states,events,self.cast,caster=False)
+
+        check_observer(rows)
+        for index in (-1,-2,-3):
+            with self.assertRaises(Mismatch):
+                check_observer(rows+[rows[index]])
+        for patch in (dict(received_after_death=False),dict(target_entry_generation=9),
+                      dict(id=7833),dict(source='1:13')):
+            with self.assertRaises(Mismatch):
+                check_observer(rows[:-1]+[{**rows[-1],**patch}])
+        states[-1]['world']['player']['gold'] += 1
+        with self.assertRaises(Mismatch):
+            check_observer(rows)
 
     def test_effect_and_later_attack_must_use_original_target(self):
         for attack in (dict(bridge_ms=4040),dict(target_entry_generation=4),dict(target='4:57')):

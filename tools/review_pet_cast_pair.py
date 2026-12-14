@@ -12,7 +12,7 @@ from gameplay import remote_skill_observation
 
 # Each side has its own event sequence and entity generations.
 WINDOWS = {'A':('sphinx',1495,48,7585,7895), 'B':('align2',295,33,7015,7351)}
-KINDS = rb'entity|entity_removed|owner_pets|pet_target_operation|skill_broadcast|skill_result|skill_effects_other|attack_requested'
+KINDS = rb'entity|entity_removed|owner_pets|pet_target_operation|skill_broadcast|skill_result|skill_effects_other|attack_requested|combat|entity_state|player_growth|gold'
 HEADER = re.compile(rb'^\{"id":([0-9]+),"type":"(' + KINDS + rb')",')
 
 
@@ -145,6 +145,57 @@ def finish(seen, sent, cast, start, alarm):
     return [round(ms,2) for ms in offsets+[attacks[0]['bridge_ms']-start]]
 
 
+def outcome(states, events, cast, *, caster):
+    """Compare the same target through the late hit, never derive HP from damage."""
+    key = '4:'+str(cast['target_id'])
+    generation, opcode, xp, gold = (3,123,40500,2659202) if caster else (8,124,2000,0)
+    updates = [r for r in records(events,'entity') if r['entity']['key']==key]
+    check(not any(e['key']==key for e in records(events,'entity_removed')), 'removed target')
+    health, effects = [], []
+    for row in updates:
+        mob = row['entity']
+        check((mob['kind'],mob['resource'],mob['id'],mob['entry_generation'])==
+              (4,73,cast['target_id'],generation), 'reused target')
+        state = (mob['hp'],mob['status'])
+        if not health or state!=health[-1]:
+            health.append(state)
+        status = mob.get('pet_skill_observations')
+        if status is not None:
+            check(caster and status['complete'] is False and status['epoch']==295 and
+                  status['target']==dict(key=key,resource=73,entry_generation=generation),
+                  'partial observation')
+            current = (status['active_skills'],status['ended_skills'])
+            if not effects or effects[-1][1]!=current:
+                effects.append((row['id'],current))
+    check(health==[(hp,0) for hp in (389,333,243,197,179,87)]+[(0,1)], 'target HP sequence')
+    check(effects==([(7084,([15],[])),(7223,([],[15])),(7283,([],[]))] if caster else []),
+          'stun sequence')
+    attacks = records(events,'attack_requested')
+    check([r['actor'] for r in attacks]==([3,0,1,2] if caster else []) and all(
+        r['target']==key and r['target_entry_generation']==generation for r in attacks), 'actor group')
+    hits = [r for r in records(events,'combat') if r['target']==key]
+    check([(r['source'],r['damage']) for r in hits]==[
+        (f"{slot}:{cast['source_id']}",amount) for slot,amount in
+        [(3,56),(0,90),(1,46),(2,18),(0,92),(1,52)]], 'combat records')
+    check(all(r['opcode']==opcode and r['target_entry_generation']==generation and
+              r.get('received_after_death',False) is (i==5) for i,r in enumerate(hits)), 'late hit')
+    death = single(events,'entity_state')
+    check(death['key']==key and death['status']==1 and
+          single(events,'skill_effects_other')['id']<hits[0]['id']<hits[-2]['id']<death['id']<hits[-1]['id'],
+          'death order')
+    first,last = [s['world']['player'] for s in states]
+    growth = records(events,'player_growth')
+    credit = [r for r in growth if 'experience' in r]
+    check(len(credit)==1 and all(r['actor_kind']==3 and death['id']<r['id']<hits[-1]['id'] for r in growth)
+          and int(credit[0]['experience'])==int(last['experience'])
+          and int(last['experience'])-int(first['experience'])==xp, 'experience receipt')
+    check([r['level'] for r in growth if 'level' in r]==([36] if caster else [])
+          and (first['level'],last['level'])==((35,36) if caster else (31,31)), 'level')
+    payments = records(events,'gold')
+    check(len(payments)==int(caster) and int(last['gold'])-int(first['gold'])==gold and all(
+        death['id']<r['id']<hits[-1]['id'] and r['gold']==int(last['gold']) for r in payments), 'gold receipt')
+
+
 def review():
     with (ROOT/'multi-8a-03/timeline.ndjson').open() as stream:
         timeline = [json.loads(line) for line in stream]
@@ -163,7 +214,10 @@ def review():
     cast = single(seen,'skill_broadcast')
     observer(a[0]['world'],seen,cast,b[0]['world']['player']['entity_id'])
     start, alarm = local(sent,cast)
-    return finish(seen,sent,cast,start,alarm)
+    offsets = finish(seen,sent,cast,start,alarm)
+    outcome(a,seen,cast,caster=False)
+    outcome(b,sent,cast,caster=True)
+    return offsets
 
 
 if __name__=='__main__':
