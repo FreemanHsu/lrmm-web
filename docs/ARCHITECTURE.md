@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[野外对话](evidence/client-phase-9/waypoints.md)延用同一套日常路线与 NPC 面板。dailyRouteText 按本段进入的地图提示危险。npc-ui 核对地点及当前实体，网关 npc_policy 在发送前独立校验。日常路线不发送对话或选项。
+
 [远端图块](evidence/client-phase-10/crowd.md)仅用于 AvatarRenderer.selectVisible。每名远端角色缓存当前图集和动作方向的一条透明图带，至多八种图块，共 262144 像素以内。切换选择时清空，失效或超限回退原图。使用软件画布提示保持半透明合成一致。本人 select、动作时间步、锚点和效果顺序不变。
 
 [公会收件](evidence/client-phase-10/guild-research.md)由 gateway/guild_members.py 核会籍、完整名单和频道范围，guild_view.py 保持原收件资格检查。web/guild-view.js 显示查询时状态，social-ui.js 在同名单且入会操作状态一致时只更新消息和提示，保留中文输入法与草稿。手动刷新或换角时清空旧记录。

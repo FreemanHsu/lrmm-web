@@ -1,6 +1,8 @@
 # 联合开发交接 · 2026-12-14
 
-[7l](evidence/client-phase-7/stage-acceptance.md) 为最新实服核账，甲乙丙丁戊离线末行 1778、639、292、75、82。原服缓存仅由 selectVisible 启用。9fdc818e 的角色通过 select 选择外观，仍用直绘。若复测进图长帧，请保留逐帧时间与就绪边界，10 秒窗口不足以定位单次卡顿。
+[九 T](evidence/client-phase-9/stage-acceptance.md) 乙已回 057（88，112）。甲乙丙丁戊离线末行 1778、655、292、75、82。未决未新增。不要照原配置重走峡谷。合入时保留 5b5631f2 的场景与相机改动，本次 world-player.js 只调整 dailyRouteText。先重新核对在线、租约和未决。
+
+[7l](evidence/client-phase-7/stage-acceptance.md) 为前次五端实服核账，甲乙丙丁戊离线末行 1778、639、292、75、82。原服缓存仅由 selectVisible 启用。9fdc818e 的角色通过 select 选择外观，仍用直绘。若复测进图长帧，请保留逐帧时间与就绪边界，10 秒窗口不足以定位单次卡顿。
 
 [7j、7k](evidence/client-phase-10/stage-acceptance.md) 为上轮公会实测。离线末行甲乙丙丁戊 1773、634、286、70、77。离开前核了三会员和其余三角色。续测先核实时连接、租约、代次和未决。原服名单只表示查询时状态，刷新清历史与草稿。S7 的频道按其自身版本与范围核对，勿从旧名单推断现时权限。
 
