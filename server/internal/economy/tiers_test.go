@@ -118,7 +118,7 @@ func TestTierSuppliesAndCrystals(t *testing.T) {
 		buyUnits(t, f, k, 1)
 		f.check(Command{Action: "use", Target: f.Assets.Bag[0].ID}, "")
 	}
-	if f.Hero.Stats.HP != 301 || f.Hero.Stats.MP != 151 || f.Hero.Gold != "800" {
+	if f.Hero.Stats.HP != 301 || f.Hero.Stats.MP != 151 || f.Hero.Gold != "910" {
 		t.Fatal(f.Hero)
 	}
 	for _, k := range []int{8624, 8627, 8630, 8633} {

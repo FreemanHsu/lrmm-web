@@ -136,6 +136,7 @@ func copyAssets(a store.Assets) store.Assets {
 	a.Flags = stdmaps.Clone(a.Flags)
 	a.Pets = slices.Clone(a.Pets)
 	a.Pity = stdmaps.Clone(a.Pity)
+	a.MaterialMiss = stdmaps.Clone(a.MaterialMiss)
 	a.Bag = slices.Clone(a.Bag)
 	a.Vault = slices.Clone(a.Vault)
 	a.Gear = stdmaps.Clone(a.Gear)
@@ -204,8 +205,20 @@ func (s *Service) pickup(ch *store.Change, id string, automatic bool) string {
 		if d.Qty != 1 || !pets.Pickup(&ch.Assets, d.Kind-coreBase) {
 			return "POCKET_FULL"
 		}
+	} else if store.SharedMaterial(d.Kind) && d.Protected == d.Expires {
+		// Full-lifetime protection is durable in both ground and settlement
+		// tables. Only these fallback units are bound, never ordinary rolls.
+		if !materialOutstanding(ch.Assets, d.Kind) {
+			return "MATERIAL_LIMIT"
+		}
+		if !economy.AddBound(&ch.Assets, d.Kind, d.Qty) {
+			return "FULL"
+		}
 	} else if !economy.Add(&ch.Assets, d.Kind, d.Qty) {
 		return "FULL"
+	}
+	if ch.Assets.MaterialMiss[d.Kind] != 0 && !materialOutstanding(ch.Assets, d.Kind) {
+		clearMaterialMiss(&ch.Assets, d.Kind)
 	}
 	ch.Pickup = id
 	ch.Op.Result = fmt.Sprintf("拾取 %s ×%d", dropName(d.Kind), d.Qty)
@@ -536,10 +549,7 @@ func (s *Service) battle(active []*lease, now int64) {
 				s.applyShare(&ch, l.solo, award)
 			}
 			if o.Dead {
-				ch.Hero = at(ch.Hero, maps.Position{Map: "057", Cell: maps.Cell{91, 110}, Layer: 254})
-				ch.Hero.Stats.HP = combat.MaxHP(ch.Hero)
-				ch.Hero.Stats.MP = combat.MaxMP(ch.Hero)
-				ch.Op.Result += " · 已在马吉利塔复活，保留全部资产"
+				recoverHero(&ch)
 			}
 			if ch.Op.Result == "" {
 				ch.Op.Result = "休息恢复"
@@ -599,4 +609,16 @@ func (l *lease) economy(ch *store.Change, r Request) string {
 	cmd := economy.Command{Action: r.Action, Target: r.Target, NPC: r.NPC, Quote: r.Quote, Price: r.Price,
 		Amount: r.Amount, Slot: slot, Confirm: r.Confirm, Lines: r.Lines}
 	return economy.Apply(l.service.atlas, ch, cmd)
+}
+
+func recoverHero(ch *store.Change) {
+	gold, _ := strconv.Atoi(ch.Hero.Gold)
+	ch.Reason = "revival"
+	ch.ReviveFee = store.RecoveryCost(gold)
+	// An invalid wallet also fails the durable fee and balance checks.
+	economy.Spend(ch, ch.ReviveFee)
+	ch.Hero = at(ch.Hero, maps.Position{Map: "057", Cell: maps.Cell{91, 110}, Layer: 254})
+	ch.Hero.Stats.HP = combat.MaxHP(ch.Hero)
+	ch.Hero.Stats.MP = combat.MaxMP(ch.Hero)
+	ch.Op.Result += fmt.Sprintf(" · 已在马吉利塔复活，支付 %d GP，经验、物品与宠物保留", ch.ReviveFee)
 }

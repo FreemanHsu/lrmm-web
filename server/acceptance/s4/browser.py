@@ -111,7 +111,7 @@ def shop(p):
     p.locator('#shop-sell input[data-kind="5917"]').first.fill('1')
     p.locator('#sell-submit').click()
     command(p,'sell-confirm')
-    assert gold(p)==balance+1375 and count(p,5917)==n-1
+    assert gold(p)==balance+55 and count(p,5917)==n-1
     record('rare sale', before=balance,after=gold(p))
     hp,mp=count(p,8344),count(p,8345)
     for slot,qty in [(0,2),(1,3),(3,1)]:
@@ -128,7 +128,7 @@ def shop(p):
     p.wait_for_function("v=>Number(document.querySelector('#battle-panel').dataset.version)>=v",arg=replay['version'])
     record('lost purchase receipt recovered')
     assert count(p,8344)==hp+3 and count(p,8345)==mp+3
-    assert gold(p)==balance+1375-125
+    assert gold(p)==balance+55-125
     record('batch purchase',after=gold(p))
     ui.shot(p,'shop')
 

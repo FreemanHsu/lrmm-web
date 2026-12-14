@@ -3,6 +3,7 @@ package combat
 import (
 	"lrmm/content"
 	"lrmm/internal/maps"
+	"lrmm/internal/tuning"
 )
 
 //go:generate python3 -B hunts.py --write
@@ -24,6 +25,78 @@ type huntKey struct {
 // Build once: sessions and Arena clones share the same immutable spawn data.
 var hunting, encounterIndex = compileHunts()
 
+// The ordinary encounter budget uses the monster's level for health and
+// the lowest eligible hero level for XP. Bosses retain their authored premium.
+var ordinaryPace = [...]struct {
+	Through, HPPercent, XPPercent int
+}{
+	{3, 100, 100}, {9, 200, 32}, {20, 185, 50}, {50, 205, 65},
+	{100, 300, 55}, {150, 440, 50}, {200, 480, 50},
+}
+
+func ordinaryBudget(level int) (hpPercent, xpPercent int) {
+	for _, band := range ordinaryPace {
+		if level <= band.Through {
+			return band.HPPercent, band.XPPercent
+		}
+	}
+	panic("invalid encounter level")
+}
+
+// Original tutorial encounters have much lower health than generated hunts.
+// Cap them separately at the same server rate, then discourage camping.
+var starterPace = struct {
+	From, Through, FirstBandEnd, TutorialCap, HuntCap, TutorialDivisor int
+	FreeGap, LossPerLevel, FloorPercent                                int
+}{4, 20, 9, 4, 6, 8, 4, 15, 10}
+
+func ordinaryXP(xp, lowest, rate int, m *Monster) int {
+	_, percent := ordinaryBudget(lowest)
+	xp = tuning.Scale(xp, percent)
+	b := starterPace
+	if lowest < b.From || m.Level > b.Through {
+		return xp
+	}
+	hunt := isHunt(m.zone, m.Kind)
+	if lowest <= b.FirstBandEnd {
+		cap := b.TutorialCap
+		if hunt {
+			cap = b.HuntCap
+		}
+		xp = min(xp, cap*rate)
+	} else if !hunt {
+		xp = min(xp, max(1, m.Level*m.Level/b.TutorialDivisor)*rate)
+	}
+	if excess := lowest - m.Level - b.FreeGap; excess > 0 {
+		xp = tuning.Scale(xp, max(b.FloorPercent, 100-b.LossPerLevel*excess))
+	}
+	return xp
+}
+
+// PacePublication returns a copy of the active numerical rules for release review.
+func PacePublication() map[string]any {
+	return map[string]any{"ordinary": ordinaryPace, "starter": starterPace}
+}
+
+// Apply the same rules to reviewed and data-defined expansion sites. Keep
+// the first 21 tutorial spawns intact for new characters without companions.
+func huntSpawn(h huntSite) spawn {
+	l := h.level
+	hp, xp, gp := 100+24*l, PlannedXP(l), 15+l/5
+	if l <= 20 {
+		hp, xp, gp = 48+8*l, max(1, l*l/2), 5+l
+	}
+	if h.boss {
+		hp *= 8
+		xp *= 4
+		gp *= 4
+	} else {
+		percent, _ := ordinaryBudget(l)
+		hp = tuning.Scale(hp, percent)
+	}
+	return spawn{h.zone, h.layer, h.home, h.kind, h.name, h.race, l, hp, xp, gp, huntDrops(h)}
+}
+
 func compileHunts() ([]spawn, map[huntKey]bool) {
 	all := append([]spawn(nil), spawns[:]...)
 	sites := make(map[huntKey]bool, len(huntSites))
@@ -33,17 +106,7 @@ func compileHunts() ([]spawn, map[huntKey]bool) {
 			panic("duplicate hunt " + h.zone)
 		}
 		sites[key] = h.boss
-		l := h.level
-		hp, xp, gp := 100+24*l, PlannedXP(l), 15+l/5
-		if l <= 20 {
-			hp, xp, gp = 48+8*l, max(1, l*l/2), 5+l
-		}
-		if h.boss {
-			hp *= 8
-			xp *= 4
-			gp *= 4
-		}
-		all = append(all, spawn{h.zone, h.layer, h.home, h.kind, h.name, h.race, l, hp, xp, gp, huntDrops(h)})
+		all = append(all, huntSpawn(h))
 	}
 	for _, site := range content.Current.Spawns {
 		for _, p := range content.Current.Pets {
@@ -51,20 +114,11 @@ func compileHunts() ([]spawn, map[huntKey]bool) {
 				continue
 			}
 			h := huntSite{zone: site.Map, layer: site.Layer, home: site.Cell, kind: p.ID, name: p.Name, level: p.Level, race: p.Race, boss: site.Boss}
-			hp, xp, gp := 100+24*p.Level, PlannedXP(p.Level), 15+p.Level/5
-			if p.Level <= 20 {
-				hp, xp, gp = 48+8*p.Level, max(1, p.Level*p.Level/2), 5+p.Level
-			}
-			if site.Boss {
-				hp *= 8
-				xp *= 4
-				gp *= 4
-			}
-			loot := huntDrops(h)
+			v := huntSpawn(h)
 			for _, d := range site.Drops {
-				loot = append(loot, drop{d[0], d[1]})
+				v.drops = append(v.drops, drop{d[0], d[1]})
 			}
-			all = append(all, spawn{site.Map, site.Layer, site.Cell, p.ID, p.Name, p.Race, p.Level, hp, xp, gp, loot})
+			all = append(all, v)
 			sites[huntKey{site.Map, p.ID}] = site.Boss
 		}
 	}

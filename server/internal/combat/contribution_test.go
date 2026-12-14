@@ -92,7 +92,7 @@ func TestContributionEligibilityAndLowestLevel(t *testing.T) {
 			b.credit(m, q)
 			var o Outcome
 			b.settle(m, q, []Player{v, q}, &o, rand.New(&b.stream))
-			if slices.Contains(o.Eligible, p.Hero.ID) != tc.ok || !slices.Contains(o.Eligible, q.Hero.ID) || o.Gold != 36 || tc.ok && o.XP != 2 || !tc.ok && o.XP != 200 {
+			if slices.Contains(o.Eligible, p.Hero.ID) != tc.ok || !slices.Contains(o.Eligible, q.Hero.ID) || o.Gold != 36 || tc.ok && o.XP != 2 || !tc.ok && o.XP != 6 {
 				t.Fatal(o)
 			}
 		})
@@ -269,5 +269,21 @@ func TestContributionIndependentQuestRolls(t *testing.T) {
 	}
 	if different < 50 || different > 150 {
 		t.Fatal("coupled quest rolls", different)
+	}
+}
+
+func TestOrdinaryPaceAfterCaps(t *testing.T) {
+	a, p, q := partyFixture(t)
+	m := &a.mobs[9] // 017: authored 100, default rate 2
+	for _, tc := range []struct{ lowest, want int }{{1, 2}, {2, 12}, {3, 26}, {4, 8}, {5, 8}, {6, 8}, {9, 8}, {10, 6}, {11, 5}, {14, 2}, {15, 1}, {20, 1}, {21, 1}, {50, 1}, {51, 1}, {100, 1}, {101, 1}, {200, 1}} {
+		p.Hero.Map, p.Hero.Cell, p.Hero.Level = m.zone, m.home, tc.lowest
+		q.Hero.Map, q.Hero.Cell, q.Hero.Level = m.zone, m.home, 200
+		a.credit(m, p)
+		a.credit(m, q)
+		var o Outcome
+		a.settle(m, q, []Player{p, q}, &o, rand.New(&a.stream))
+		if len(o.Eligible) != 2 || o.XP != tc.want || o.Gold != 36 || !slices.Equal(o.MaterialRolls, []int{178}) {
+			t.Fatal(tc, o)
+		}
 	}
 }

@@ -257,11 +257,11 @@ def chapter(g):
     g.walk('057')
     g.move(91,110)
     stock = market.count(p,4338)
-    qty = min(20,max(0,(market.gold(p)-500)//100))
+    qty = min(20,max(0,(market.gold(p)-500)//45))
     assert qty >= 4
     campaign.buy(g,{6:qty})
     assert market.count(p,4338)==stock+qty
-    g.mark('chapter supplies', count=qty, cost=100*qty)
+    g.mark('chapter supplies', count=qty, cost=45*qty)
     campaign.approach(g, 201)
     if campaign.quest(p,201)['state'] == '0':
         g.cmd('quest-submit')

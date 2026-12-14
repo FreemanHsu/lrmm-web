@@ -1,0 +1,30 @@
+// Copied only into the offline simulation build.
+package combat
+
+import (
+	"encoding/binary"
+	"lrmm/internal/maps"
+	"lrmm/internal/tuning"
+)
+
+func V010Arena(a *maps.Atlas, seed uint64) *Arena {
+	var key [32]byte
+	binary.LittleEndian.PutUint64(key[:], seed)
+	ar := newArena(a, Standard, key, "offline")
+	ar.Configure(tuning.Current())
+	return ar
+}
+
+// Omit unrelated patrols while retaining real attack/cast cooldowns and RNG.
+// The caller enforces the actual spawn's respawn deadline.
+func (a *Arena) V010Target(e Encounter, elapsedTicks int) string {
+	a.tick += elapsedTicks
+	clear(a.fights) // includes a previous abandoned encounter
+	for i, s := range allSpawns() {
+		if s.zone == e.Zone && s.home == e.Cell && s.kind == e.Kind {
+			a.mobs = []Monster{a.birth(&allSpawns()[i])}
+			return a.mobs[0].ID
+		}
+	}
+	panic("unknown encounter")
+}

@@ -62,7 +62,7 @@ def run(browser):
         n=market.count(a,4338)
         market.fill(a,'shop-buy input[data-slot="6"]',1)
         command(a,'buy-submit')
-        assert market.count(a,4338)==n+1 and market.gold(a)==before-100
+        assert market.count(a,4338)==n+1 and market.gold(a)==before-45
         market.panel(a,False)
         for src,idx,gate in circuit(station):
             assert world.state(a)['map']==src

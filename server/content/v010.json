@@ -1,5 +1,5 @@
 {
-  "id": "d9fe9cc0c85a7aa263112b4b4ec2b5641e3fdad906611c5c7b0ea330933fa5a9",
+  "id": "29680c37fc381ccb02fc6d79dbfa37d7add219708728d109663e5dbbaa6c9a53",
   "catalog": {
     "atlas": "b0aee3b1871efb9efb64ad81c63eaabc8f54dbff50b650341ce32bc9a1a308b4",
     "companions": {
@@ -1264,7 +1264,7 @@
         ],
         "Kind": 29,
         "Level": 20,
-        "HP": 208,
+        "HP": 385,
         "XP": 200,
         "GP": 25,
         "Drops": [
@@ -1288,7 +1288,7 @@
         ],
         "Kind": 220,
         "Level": 15,
-        "HP": 168,
+        "HP": 311,
         "XP": 112,
         "GP": 20,
         "Drops": [
@@ -1312,7 +1312,7 @@
         ],
         "Kind": 141,
         "Level": 30,
-        "HP": 820,
+        "HP": 1681,
         "XP": 2129,
         "GP": 21,
         "Drops": [
@@ -1340,7 +1340,7 @@
         ],
         "Kind": 185,
         "Level": 27,
-        "HP": 748,
+        "HP": 1534,
         "XP": 1380,
         "GP": 20,
         "Drops": [
@@ -1368,7 +1368,7 @@
         ],
         "Kind": 200,
         "Level": 27,
-        "HP": 748,
+        "HP": 1534,
         "XP": 1380,
         "GP": 20,
         "Drops": [
@@ -1396,7 +1396,7 @@
         ],
         "Kind": 93,
         "Level": 7,
-        "HP": 104,
+        "HP": 208,
         "XP": 24,
         "GP": 12,
         "Drops": [
@@ -1416,7 +1416,7 @@
         ],
         "Kind": 105,
         "Level": 34,
-        "HP": 916,
+        "HP": 1878,
         "XP": 3388,
         "GP": 21,
         "Drops": [
@@ -1444,7 +1444,7 @@
         ],
         "Kind": 169,
         "Level": 37,
-        "HP": 988,
+        "HP": 2026,
         "XP": 4279,
         "GP": 22,
         "Drops": [
@@ -1472,7 +1472,7 @@
         ],
         "Kind": 240,
         "Level": 33,
-        "HP": 892,
+        "HP": 1829,
         "XP": 3073,
         "GP": 21,
         "Drops": [
@@ -1500,7 +1500,7 @@
         ],
         "Kind": 129,
         "Level": 17,
-        "HP": 184,
+        "HP": 341,
         "XP": 144,
         "GP": 22,
         "Drops": [
@@ -1524,7 +1524,7 @@
         ],
         "Kind": 165,
         "Level": 18,
-        "HP": 192,
+        "HP": 356,
         "XP": 162,
         "GP": 23,
         "Drops": [
@@ -1548,7 +1548,7 @@
         ],
         "Kind": 229,
         "Level": 21,
-        "HP": 604,
+        "HP": 1239,
         "XP": 468,
         "GP": 19,
         "Drops": [
@@ -1576,7 +1576,7 @@
         ],
         "Kind": 222,
         "Level": 22,
-        "HP": 628,
+        "HP": 1288,
         "XP": 563,
         "GP": 19,
         "Drops": [
@@ -1604,7 +1604,7 @@
         ],
         "Kind": 264,
         "Level": 69,
-        "HP": 1756,
+        "HP": 5268,
         "XP": 20793,
         "GP": 28,
         "Drops": [
@@ -1640,7 +1640,7 @@
         ],
         "Kind": 267,
         "Level": 69,
-        "HP": 1756,
+        "HP": 5268,
         "XP": 20793,
         "GP": 28,
         "Drops": [
@@ -1676,7 +1676,7 @@
         ],
         "Kind": 270,
         "Level": 60,
-        "HP": 1540,
+        "HP": 4620,
         "XP": 15618,
         "GP": 27,
         "Drops": [
@@ -1712,7 +1712,7 @@
         ],
         "Kind": 333,
         "Level": 65,
-        "HP": 1660,
+        "HP": 4980,
         "XP": 18139,
         "GP": 28,
         "Drops": [
@@ -1748,7 +1748,7 @@
         ],
         "Kind": 109,
         "Level": 47,
-        "HP": 1228,
+        "HP": 2518,
         "XP": 8990,
         "GP": 24,
         "Drops": [
@@ -1776,7 +1776,7 @@
         ],
         "Kind": 145,
         "Level": 48,
-        "HP": 1252,
+        "HP": 2567,
         "XP": 9673,
         "GP": 24,
         "Drops": [
@@ -1804,7 +1804,7 @@
         ],
         "Kind": 173,
         "Level": 53,
-        "HP": 1372,
+        "HP": 4116,
         "XP": 12160,
         "GP": 25,
         "Drops": [
@@ -1832,7 +1832,7 @@
         ],
         "Kind": 211,
         "Level": 58,
-        "HP": 1492,
+        "HP": 4476,
         "XP": 14785,
         "GP": 26,
         "Drops": [
@@ -1860,7 +1860,7 @@
         ],
         "Kind": 281,
         "Level": 80,
-        "HP": 2020,
+        "HP": 6060,
         "XP": 33073,
         "GP": 31,
         "Drops": [
@@ -1924,7 +1924,7 @@
         ],
         "Kind": 268,
         "Level": 68,
-        "HP": 1732,
+        "HP": 5196,
         "XP": 20118,
         "GP": 28,
         "Drops": [
@@ -1960,7 +1960,7 @@
         ],
         "Kind": 328,
         "Level": 69,
-        "HP": 1756,
+        "HP": 5268,
         "XP": 20793,
         "GP": 28,
         "Drops": [
@@ -1996,7 +1996,7 @@
         ],
         "Kind": 260,
         "Level": 50,
-        "HP": 1300,
+        "HP": 2665,
         "XP": 10511,
         "GP": 25,
         "Drops": [
@@ -2024,7 +2024,7 @@
         ],
         "Kind": 45,
         "Level": 52,
-        "HP": 1348,
+        "HP": 4044,
         "XP": 11601,
         "GP": 25,
         "Drops": [
@@ -2052,7 +2052,7 @@
         ],
         "Kind": 81,
         "Level": 52,
-        "HP": 1348,
+        "HP": 4044,
         "XP": 11601,
         "GP": 25,
         "Drops": [
@@ -2080,7 +2080,7 @@
         ],
         "Kind": 41,
         "Level": 36,
-        "HP": 964,
+        "HP": 1977,
         "XP": 3916,
         "GP": 22,
         "Drops": [
@@ -2108,7 +2108,7 @@
         ],
         "Kind": 77,
         "Level": 38,
-        "HP": 1012,
+        "HP": 2075,
         "XP": 4690,
         "GP": 22,
         "Drops": [
@@ -2136,7 +2136,7 @@
         ],
         "Kind": 33,
         "Level": 29,
-        "HP": 796,
+        "HP": 1632,
         "XP": 1900,
         "GP": 20,
         "Drops": [
@@ -2164,7 +2164,7 @@
         ],
         "Kind": 259,
         "Level": 25,
-        "HP": 700,
+        "HP": 1435,
         "XP": 990,
         "GP": 20,
         "Drops": [
@@ -2192,7 +2192,7 @@
         ],
         "Kind": 196,
         "Level": 48,
-        "HP": 1252,
+        "HP": 2567,
         "XP": 9673,
         "GP": 24,
         "Drops": [
@@ -2220,7 +2220,7 @@
         ],
         "Kind": 37,
         "Level": 48,
-        "HP": 1252,
+        "HP": 2567,
         "XP": 9673,
         "GP": 24,
         "Drops": [
@@ -2248,7 +2248,7 @@
         ],
         "Kind": 374,
         "Level": 101,
-        "HP": 2524,
+        "HP": 11106,
         "XP": 299594,
         "GP": 35,
         "Drops": [
@@ -2284,7 +2284,7 @@
         ],
         "Kind": 419,
         "Level": 106,
-        "HP": 2644,
+        "HP": 11634,
         "XP": 367045,
         "GP": 36,
         "Drops": [
@@ -2320,7 +2320,7 @@
         ],
         "Kind": 373,
         "Level": 107,
-        "HP": 2668,
+        "HP": 11740,
         "XP": 395681,
         "GP": 36,
         "Drops": [
@@ -2356,7 +2356,7 @@
         ],
         "Kind": 372,
         "Level": 120,
-        "HP": 2980,
+        "HP": 13112,
         "XP": 974830,
         "GP": 39,
         "Drops": [
@@ -2392,7 +2392,7 @@
         ],
         "Kind": 421,
         "Level": 125,
-        "HP": 3100,
+        "HP": 13640,
         "XP": 1520197,
         "GP": 40,
         "Drops": [
@@ -2428,7 +2428,7 @@
         ],
         "Kind": 381,
         "Level": 126,
-        "HP": 3124,
+        "HP": 13746,
         "XP": 1669110,
         "GP": 40,
         "Drops": [
@@ -2464,7 +2464,7 @@
         ],
         "Kind": 385,
         "Level": 135,
-        "HP": 3340,
+        "HP": 14696,
         "XP": 4240962,
         "GP": 42,
         "Drops": [
@@ -2528,7 +2528,7 @@
         ],
         "Kind": 208,
         "Level": 16,
-        "HP": 176,
+        "HP": 326,
         "XP": 128,
         "GP": 21,
         "Drops": [
@@ -2552,7 +2552,7 @@
         ],
         "Kind": 212,
         "Level": 28,
-        "HP": 772,
+        "HP": 1583,
         "XP": 1622,
         "GP": 20,
         "Drops": [
@@ -2580,7 +2580,7 @@
         ],
         "Kind": 210,
         "Level": 31,
-        "HP": 844,
+        "HP": 1731,
         "XP": 2503,
         "GP": 21,
         "Drops": [
@@ -2608,7 +2608,7 @@
         ],
         "Kind": 327,
         "Level": 38,
-        "HP": 1012,
+        "HP": 2075,
         "XP": 4690,
         "GP": 22,
         "Drops": [
@@ -2664,7 +2664,7 @@
         ],
         "Kind": 207,
         "Level": 58,
-        "HP": 1492,
+        "HP": 4476,
         "XP": 14785,
         "GP": 26,
         "Drops": [
@@ -2720,7 +2720,7 @@
         ],
         "Kind": 863,
         "Level": 165,
-        "HP": 4060,
+        "HP": 19488,
         "XP": 780568627,
         "GP": 48,
         "Drops": [
@@ -2756,7 +2756,7 @@
         ],
         "Kind": 1301,
         "Level": 165,
-        "HP": 4060,
+        "HP": 19488,
         "XP": 780568627,
         "GP": 48,
         "Drops": [
@@ -2792,7 +2792,7 @@
         ],
         "Kind": 1301,
         "Level": 165,
-        "HP": 4060,
+        "HP": 19488,
         "XP": 780568627,
         "GP": 48,
         "Drops": [
@@ -2828,7 +2828,7 @@
         ],
         "Kind": 1909,
         "Level": 180,
-        "HP": 4420,
+        "HP": 21216,
         "XP": 45179629629,
         "GP": 51,
         "Drops": [
@@ -2864,7 +2864,7 @@
         ],
         "Kind": 863,
         "Level": 165,
-        "HP": 4060,
+        "HP": 19488,
         "XP": 780568627,
         "GP": 48,
         "Drops": [
@@ -2900,7 +2900,7 @@
         ],
         "Kind": 1909,
         "Level": 180,
-        "HP": 4420,
+        "HP": 21216,
         "XP": 45179629629,
         "GP": 51,
         "Drops": [
@@ -2936,7 +2936,7 @@
         ],
         "Kind": 1909,
         "Level": 180,
-        "HP": 4420,
+        "HP": 21216,
         "XP": 45179629629,
         "GP": 51,
         "Drops": [
@@ -3000,7 +3000,7 @@
         ],
         "Kind": 374,
         "Level": 101,
-        "HP": 2524,
+        "HP": 11106,
         "XP": 299594,
         "GP": 35,
         "Drops": [
@@ -3036,7 +3036,7 @@
         ],
         "Kind": 419,
         "Level": 106,
-        "HP": 2644,
+        "HP": 11634,
         "XP": 367045,
         "GP": 36,
         "Drops": [
@@ -3072,7 +3072,7 @@
         ],
         "Kind": 373,
         "Level": 107,
-        "HP": 2668,
+        "HP": 11740,
         "XP": 395681,
         "GP": 36,
         "Drops": [
@@ -3108,7 +3108,7 @@
         ],
         "Kind": 372,
         "Level": 120,
-        "HP": 2980,
+        "HP": 13112,
         "XP": 974830,
         "GP": 39,
         "Drops": [
@@ -3144,7 +3144,7 @@
         ],
         "Kind": 422,
         "Level": 120,
-        "HP": 2980,
+        "HP": 13112,
         "XP": 974830,
         "GP": 39,
         "Drops": [
@@ -3180,7 +3180,7 @@
         ],
         "Kind": 421,
         "Level": 125,
-        "HP": 3100,
+        "HP": 13640,
         "XP": 1520197,
         "GP": 40,
         "Drops": [
@@ -3216,7 +3216,7 @@
         ],
         "Kind": 381,
         "Level": 126,
-        "HP": 3124,
+        "HP": 13746,
         "XP": 1669110,
         "GP": 40,
         "Drops": [
@@ -3252,7 +3252,7 @@
         ],
         "Kind": 385,
         "Level": 135,
-        "HP": 3340,
+        "HP": 14696,
         "XP": 4240962,
         "GP": 42,
         "Drops": [
@@ -3288,7 +3288,7 @@
         ],
         "Kind": 386,
         "Level": 137,
-        "HP": 3388,
+        "HP": 14908,
         "XP": 5398507,
         "GP": 42,
         "Drops": [
@@ -3392,7 +3392,7 @@
         ],
         "Kind": 277,
         "Level": 73,
-        "HP": 1852,
+        "HP": 5556,
         "XP": 24340,
         "GP": 29,
         "Drops": [
@@ -3428,7 +3428,7 @@
         ],
         "Kind": 322,
         "Level": 74,
-        "HP": 1876,
+        "HP": 5628,
         "XP": 25734,
         "GP": 29,
         "Drops": [
@@ -3464,7 +3464,7 @@
         ],
         "Kind": 326,
         "Level": 76,
-        "HP": 1924,
+        "HP": 5772,
         "XP": 27799,
         "GP": 30,
         "Drops": [
@@ -3540,7 +3540,7 @@
         ],
         "Kind": 57,
         "Level": 7,
-        "HP": 104,
+        "HP": 208,
         "XP": 24,
         "GP": 12,
         "Drops": [
@@ -3560,7 +3560,7 @@
         ],
         "Kind": 121,
         "Level": 7,
-        "HP": 104,
+        "HP": 208,
         "XP": 24,
         "GP": 12,
         "Drops": [
@@ -3580,7 +3580,7 @@
         ],
         "Kind": 25,
         "Level": 11,
-        "HP": 136,
+        "HP": 252,
         "XP": 60,
         "GP": 16,
         "Drops": [
@@ -3600,7 +3600,7 @@
         ],
         "Kind": 1301,
         "Level": 165,
-        "HP": 4060,
+        "HP": 19488,
         "XP": 780568627,
         "GP": 48,
         "Drops": [
@@ -3636,7 +3636,7 @@
         ],
         "Kind": 1909,
         "Level": 180,
-        "HP": 4420,
+        "HP": 21216,
         "XP": 45179629629,
         "GP": 51,
         "Drops": [
@@ -3672,7 +3672,7 @@
         ],
         "Kind": 2034,
         "Level": 200,
-        "HP": 4900,
+        "HP": 23520,
         "XP": 5191052631578,
         "GP": 55,
         "Drops": [
@@ -6683,7 +6683,7 @@
           "part": "weapon",
           "level": 82,
           "description": "迪特专属 · 力量 +20",
-          "sell": "1000",
+          "sell": "125",
           "rare": true,
           "usable": false,
           "template": "0"
@@ -6694,7 +6694,7 @@
           "part": "weapon",
           "level": 82,
           "description": "简专属 · 力量 +20",
-          "sell": "1000",
+          "sell": "125",
           "rare": true,
           "usable": false,
           "template": "1"
@@ -6705,7 +6705,7 @@
           "part": "weapon",
           "level": 82,
           "description": "波伊专属 · 力量 +20",
-          "sell": "1000",
+          "sell": "125",
           "rare": true,
           "usable": false,
           "template": "3"
@@ -6716,7 +6716,7 @@
           "part": "weapon",
           "level": 82,
           "description": "芬莉专属 · 力量 +20",
-          "sell": "1000",
+          "sell": "125",
           "rare": true,
           "usable": false,
           "template": "2"
@@ -6727,7 +6727,7 @@
           "part": "gloves",
           "level": 20,
           "description": "全职业 · 准确 +5，幸运 +3",
-          "sell": "250",
+          "sell": "31",
           "rare": true,
           "usable": false
         },
@@ -6737,7 +6737,7 @@
           "part": "gloves",
           "level": 40,
           "description": "全职业 · 准确 +7，幸运 +4",
-          "sell": "400",
+          "sell": "50",
           "rare": true,
           "usable": false
         },
@@ -6747,7 +6747,7 @@
           "part": "gloves",
           "level": 60,
           "description": "全职业 · 准确 +9，幸运 +5",
-          "sell": "650",
+          "sell": "81",
           "rare": true,
           "usable": false
         },
@@ -6757,7 +6757,7 @@
           "part": "gloves",
           "level": 80,
           "description": "全职业 · 准确 +11，幸运 +6",
-          "sell": "1000",
+          "sell": "125",
           "rare": true,
           "usable": false
         },
@@ -6767,7 +6767,7 @@
           "part": "armor",
           "level": 20,
           "description": "全职业 · 敏捷 +8",
-          "sell": "250",
+          "sell": "31",
           "rare": false,
           "usable": false
         },
@@ -6777,7 +6777,7 @@
           "part": "armor",
           "level": 40,
           "description": "全职业 · 敏捷 +11",
-          "sell": "400",
+          "sell": "50",
           "rare": false,
           "usable": false
         },
@@ -6787,7 +6787,7 @@
           "part": "armor",
           "level": 60,
           "description": "全职业 · 敏捷 +14",
-          "sell": "650",
+          "sell": "81",
           "rare": false,
           "usable": false
         },
@@ -6797,7 +6797,7 @@
           "part": "armor",
           "level": 80,
           "description": "全职业 · 敏捷 +17",
-          "sell": "1000",
+          "sell": "125",
           "rare": false,
           "usable": false
         },
@@ -6971,7 +6971,7 @@
           "part": "gloves",
           "level": 10,
           "description": "准确 +3，幸运 +2",
-          "sell": "1375",
+          "sell": "55",
           "rare": true,
           "usable": false
         },
@@ -6981,7 +6981,7 @@
           "part": "armor",
           "level": 100,
           "description": "全职业 · 敏捷 +20",
-          "sell": "1450",
+          "sell": "181",
           "rare": false,
           "usable": false
         },
@@ -6991,7 +6991,7 @@
           "part": "gloves",
           "level": 100,
           "description": "全职业 · 准确 +13，幸运 +7",
-          "sell": "1450",
+          "sell": "181",
           "rare": true,
           "usable": false
         },
@@ -7001,7 +7001,7 @@
           "part": "weapon",
           "level": 102,
           "description": "迪特专属 · 力量 +24",
-          "sell": "1450",
+          "sell": "181",
           "rare": true,
           "usable": false,
           "template": "0"
@@ -7012,7 +7012,7 @@
           "part": "weapon",
           "level": 102,
           "description": "简专属 · 力量 +24",
-          "sell": "1450",
+          "sell": "181",
           "rare": true,
           "usable": false,
           "template": "1"
@@ -7023,7 +7023,7 @@
           "part": "weapon",
           "level": 102,
           "description": "芬莉专属 · 力量 +24",
-          "sell": "1450",
+          "sell": "181",
           "rare": true,
           "usable": false,
           "template": "2"
@@ -7034,7 +7034,7 @@
           "part": "weapon",
           "level": 102,
           "description": "波伊专属 · 力量 +24",
-          "sell": "1450",
+          "sell": "181",
           "rare": true,
           "usable": false,
           "template": "3"
@@ -7045,7 +7045,7 @@
           "part": "armor",
           "level": 120,
           "description": "全职业 · 敏捷 +23",
-          "sell": "2000",
+          "sell": "250",
           "rare": false,
           "usable": false
         },
@@ -7055,7 +7055,7 @@
           "part": "gloves",
           "level": 120,
           "description": "全职业 · 准确 +15，幸运 +8",
-          "sell": "2000",
+          "sell": "250",
           "rare": true,
           "usable": false
         },
@@ -7065,7 +7065,7 @@
           "part": "weapon",
           "level": 122,
           "description": "迪特专属 · 力量 +28",
-          "sell": "2000",
+          "sell": "250",
           "rare": true,
           "usable": false,
           "template": "0"
@@ -7076,7 +7076,7 @@
           "part": "weapon",
           "level": 122,
           "description": "简专属 · 力量 +28",
-          "sell": "2000",
+          "sell": "250",
           "rare": true,
           "usable": false,
           "template": "1"
@@ -7087,7 +7087,7 @@
           "part": "weapon",
           "level": 122,
           "description": "芬莉专属 · 力量 +28",
-          "sell": "2000",
+          "sell": "250",
           "rare": true,
           "usable": false,
           "template": "2"
@@ -7098,7 +7098,7 @@
           "part": "weapon",
           "level": 122,
           "description": "波伊专属 · 力量 +28",
-          "sell": "2000",
+          "sell": "250",
           "rare": true,
           "usable": false,
           "template": "3"
@@ -7109,7 +7109,7 @@
           "part": "armor",
           "level": 140,
           "description": "全职业 · 敏捷 +26",
-          "sell": "2650",
+          "sell": "331",
           "rare": false,
           "usable": false
         },
@@ -7119,7 +7119,7 @@
           "part": "gloves",
           "level": 140,
           "description": "全职业 · 准确 +17，幸运 +9",
-          "sell": "2650",
+          "sell": "331",
           "rare": true,
           "usable": false
         },
@@ -7129,7 +7129,7 @@
           "part": "weapon",
           "level": 142,
           "description": "迪特专属 · 力量 +32",
-          "sell": "2650",
+          "sell": "331",
           "rare": true,
           "usable": false,
           "template": "0"
@@ -7140,7 +7140,7 @@
           "part": "weapon",
           "level": 142,
           "description": "简专属 · 力量 +32",
-          "sell": "2650",
+          "sell": "331",
           "rare": true,
           "usable": false,
           "template": "1"
@@ -7151,7 +7151,7 @@
           "part": "weapon",
           "level": 142,
           "description": "芬莉专属 · 力量 +32",
-          "sell": "2650",
+          "sell": "331",
           "rare": true,
           "usable": false,
           "template": "2"
@@ -7162,7 +7162,7 @@
           "part": "weapon",
           "level": 142,
           "description": "波伊专属 · 力量 +32",
-          "sell": "2650",
+          "sell": "331",
           "rare": true,
           "usable": false,
           "template": "3"
@@ -7173,7 +7173,7 @@
           "part": "armor",
           "level": 160,
           "description": "全职业 · 敏捷 +29",
-          "sell": "3400",
+          "sell": "425",
           "rare": false,
           "usable": false
         },
@@ -7183,7 +7183,7 @@
           "part": "gloves",
           "level": 160,
           "description": "全职业 · 准确 +19，幸运 +10",
-          "sell": "3400",
+          "sell": "425",
           "rare": true,
           "usable": false
         },
@@ -7193,7 +7193,7 @@
           "part": "weapon",
           "level": 162,
           "description": "迪特专属 · 力量 +36",
-          "sell": "3400",
+          "sell": "425",
           "rare": true,
           "usable": false,
           "template": "0"
@@ -7204,7 +7204,7 @@
           "part": "weapon",
           "level": 162,
           "description": "简专属 · 力量 +36",
-          "sell": "3400",
+          "sell": "425",
           "rare": true,
           "usable": false,
           "template": "1"
@@ -7215,7 +7215,7 @@
           "part": "weapon",
           "level": 162,
           "description": "芬莉专属 · 力量 +36",
-          "sell": "3400",
+          "sell": "425",
           "rare": true,
           "usable": false,
           "template": "2"
@@ -7226,7 +7226,7 @@
           "part": "weapon",
           "level": 162,
           "description": "波伊专属 · 力量 +36",
-          "sell": "3400",
+          "sell": "425",
           "rare": true,
           "usable": false,
           "template": "3"
@@ -7237,7 +7237,7 @@
           "part": "armor",
           "level": 180,
           "description": "全职业 · 敏捷 +32",
-          "sell": "4250",
+          "sell": "531",
           "rare": false,
           "usable": false
         },
@@ -7247,7 +7247,7 @@
           "part": "gloves",
           "level": 180,
           "description": "全职业 · 准确 +21，幸运 +11",
-          "sell": "4250",
+          "sell": "531",
           "rare": true,
           "usable": false
         },
@@ -7257,7 +7257,7 @@
           "part": "weapon",
           "level": 182,
           "description": "迪特专属 · 力量 +40",
-          "sell": "4250",
+          "sell": "531",
           "rare": true,
           "usable": false,
           "template": "0"
@@ -7268,7 +7268,7 @@
           "part": "weapon",
           "level": 182,
           "description": "简专属 · 力量 +40",
-          "sell": "4250",
+          "sell": "531",
           "rare": true,
           "usable": false,
           "template": "1"
@@ -7279,7 +7279,7 @@
           "part": "weapon",
           "level": 182,
           "description": "芬莉专属 · 力量 +40",
-          "sell": "4250",
+          "sell": "531",
           "rare": true,
           "usable": false,
           "template": "2"
@@ -7290,7 +7290,7 @@
           "part": "weapon",
           "level": 182,
           "description": "波伊专属 · 力量 +40",
-          "sell": "4250",
+          "sell": "531",
           "rare": true,
           "usable": false,
           "template": "3"
@@ -7321,7 +7321,7 @@
           "part": "weapon",
           "level": 20,
           "description": "迪特专属 · 力量 +8",
-          "sell": "250",
+          "sell": "31",
           "rare": true,
           "usable": false,
           "template": "0"
@@ -7332,7 +7332,7 @@
           "part": "weapon",
           "level": 20,
           "description": "简专属 · 力量 +8",
-          "sell": "250",
+          "sell": "31",
           "rare": true,
           "usable": false,
           "template": "1"
@@ -7343,7 +7343,7 @@
           "part": "weapon",
           "level": 20,
           "description": "波伊专属 · 力量 +8",
-          "sell": "250",
+          "sell": "31",
           "rare": true,
           "usable": false,
           "template": "3"
@@ -7354,7 +7354,7 @@
           "part": "weapon",
           "level": 20,
           "description": "芬莉专属 · 力量 +8",
-          "sell": "250",
+          "sell": "31",
           "rare": true,
           "usable": false,
           "template": "2"
@@ -7365,7 +7365,7 @@
           "part": "weapon",
           "level": 40,
           "description": "迪特专属 · 力量 +12",
-          "sell": "400",
+          "sell": "50",
           "rare": true,
           "usable": false,
           "template": "0"
@@ -7376,7 +7376,7 @@
           "part": "weapon",
           "level": 40,
           "description": "简专属 · 力量 +12",
-          "sell": "400",
+          "sell": "50",
           "rare": true,
           "usable": false,
           "template": "1"
@@ -7387,7 +7387,7 @@
           "part": "weapon",
           "level": 40,
           "description": "波伊专属 · 力量 +12",
-          "sell": "400",
+          "sell": "50",
           "rare": true,
           "usable": false,
           "template": "3"
@@ -7398,7 +7398,7 @@
           "part": "weapon",
           "level": 40,
           "description": "芬莉专属 · 力量 +12",
-          "sell": "400",
+          "sell": "50",
           "rare": true,
           "usable": false,
           "template": "2"
@@ -7409,7 +7409,7 @@
           "part": "weapon",
           "level": 60,
           "description": "迪特专属 · 力量 +16",
-          "sell": "650",
+          "sell": "81",
           "rare": true,
           "usable": false,
           "template": "0"
@@ -7420,7 +7420,7 @@
           "part": "weapon",
           "level": 60,
           "description": "简专属 · 力量 +16",
-          "sell": "650",
+          "sell": "81",
           "rare": true,
           "usable": false,
           "template": "1"
@@ -7431,7 +7431,7 @@
           "part": "weapon",
           "level": 60,
           "description": "波伊专属 · 力量 +16",
-          "sell": "650",
+          "sell": "81",
           "rare": true,
           "usable": false,
           "template": "3"
@@ -7442,7 +7442,7 @@
           "part": "weapon",
           "level": 60,
           "description": "芬莉专属 · 力量 +16",
-          "sell": "650",
+          "sell": "81",
           "rare": true,
           "usable": false,
           "template": "2"
@@ -7604,12 +7604,12 @@
         {
           "slot": 6,
           "kind": 4338,
-          "price": "100"
+          "price": "45"
         },
         {
           "slot": 7,
           "kind": 4339,
-          "price": "100"
+          "price": "45"
         },
         {
           "slot": 8,
@@ -7882,6 +7882,56 @@
           "price": "21250"
         }
       ]
+    },
+    "pace": {
+      "ordinary": [
+        {
+          "Through": 3,
+          "HPPercent": 100,
+          "XPPercent": 100
+        },
+        {
+          "Through": 9,
+          "HPPercent": 200,
+          "XPPercent": 32
+        },
+        {
+          "Through": 20,
+          "HPPercent": 185,
+          "XPPercent": 50
+        },
+        {
+          "Through": 50,
+          "HPPercent": 205,
+          "XPPercent": 65
+        },
+        {
+          "Through": 100,
+          "HPPercent": 300,
+          "XPPercent": 55
+        },
+        {
+          "Through": 150,
+          "HPPercent": 440,
+          "XPPercent": 50
+        },
+        {
+          "Through": 200,
+          "HPPercent": 480,
+          "XPPercent": 50
+        }
+      ],
+      "starter": {
+        "From": 4,
+        "Through": 20,
+        "FirstBandEnd": 9,
+        "TutorialCap": 4,
+        "HuntCap": 6,
+        "TutorialDivisor": 8,
+        "FreeGap": 4,
+        "LossPerLevel": 15,
+        "FloorPercent": 10
+      }
     },
     "quests": [
       {

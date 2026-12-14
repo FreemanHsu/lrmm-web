@@ -336,23 +336,26 @@ func TestCampaignEconomy(t *testing.T) {
 	}
 	for _, tc := range [][2]int{{0, 3}, {1, 3}, {2, 3}, {3, 3}, {0, 0}, {0, 1}} {
 		typ, team := tc[0], tc[1]
-		s := &campaign{T: t, Change: &store.Change{Hero: store.Character{ID: "1", Type: typ, Level: 1, Stats: store.Templates()[typ].Stats, Gold: "1000", Experience: "0"}, Now: 1}, atlas: atlas, arena: combat.CampaignArena(atlas, 41), rng: rand.New(rand.NewPCG(81, 28)), team: team, monsters: monsters}
-		s.home()
-		s.Assets.BoundGold = 1000
-		shop, _ := json.Marshal(economy.View(atlas, s.Hero, s.Assets, 1))
-		if err := json.Unmarshal(shop, &s.shop); err != nil {
-			t.Fatal(err)
-		}
-		s.act(economy.Command{Action: "grant", Target: "equipment"})
-		for _, i := range slices.Clone(s.Assets.Bag) {
-			s.act(economy.Command{Action: "equip", Target: i.ID})
-		}
-		s.act(economy.Command{Action: "grant", Target: "supplies"})
-		if team > 0 {
-			s.pet(pets.Command{Action: "pet_grant", Target: "2"})
-			s.pet(pets.Command{Action: "pet_team", Target: s.Assets.Pets[0].ID})
-		}
-		s.route()
+		t.Run("class"+strconv.Itoa(typ)+"-pets"+strconv.Itoa(team), func(t *testing.T) {
+			t.Parallel()
+			s := &campaign{T: t, Change: &store.Change{Hero: store.Character{ID: "1", Type: typ, Level: 1, Stats: store.Templates()[typ].Stats, Gold: "1000", Experience: "0"}, Now: 1}, atlas: atlas, arena: combat.CampaignArena(atlas, 41), rng: rand.New(rand.NewPCG(81, 28)), team: team, monsters: monsters}
+			s.home()
+			s.Assets.BoundGold = 1000
+			shop, _ := json.Marshal(economy.View(atlas, s.Hero, s.Assets, 1))
+			if err := json.Unmarshal(shop, &s.shop); err != nil {
+				t.Fatal(err)
+			}
+			s.act(economy.Command{Action: "grant", Target: "equipment"})
+			for _, i := range slices.Clone(s.Assets.Bag) {
+				s.act(economy.Command{Action: "equip", Target: i.ID})
+			}
+			s.act(economy.Command{Action: "grant", Target: "supplies"})
+			if team > 0 {
+				s.pet(pets.Command{Action: "pet_grant", Target: "2"})
+				s.pet(pets.Command{Action: "pet_team", Target: s.Assets.Pets[0].ID})
+			}
+			s.route()
+		})
 	}
 }
 

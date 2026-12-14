@@ -124,9 +124,9 @@ def shop(p, cell):
         market.fill(p,f'shop-buy input[data-slot="{slot}"]',2)
     cmd(p, 'buy-submit')
     assert [market.count(p,k) for k in (4338,4339)] == [n+2 for n in counts]
-    assert market.gold(p) == before-400
+    assert market.gold(p) == before-180
     market.panel(p,False)
-    world.record('field supplies', zone=world.state(p)['map'], cost=400)
+    world.record('field supplies', zone=world.state(p)['map'], cost=180)
 
 
 def use(p, kind):

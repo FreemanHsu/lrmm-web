@@ -224,7 +224,7 @@ func exchange(ch *store.Change, cmd Command) string {
 				return "INVALID_AMOUNT"
 			}
 			d := items[b.Bag[i].Kind]
-			if d.Sell <= 0 {
+			if d.Sell <= 0 || b.Bag[i].Bound && store.SharedMaterial(b.Bag[i].Kind) {
 				return "NOT_FOR_SALE"
 			}
 			if l.Price != strconv.Itoa(d.Sell) {

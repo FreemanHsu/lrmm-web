@@ -101,7 +101,7 @@ class Local:
             connection.request('GET', '/healthz')
             response = connection.getresponse()
             return response.status == 200 and json.loads(response.read(512)) == {
-                'ok': True, 'mode': 'remake', 'schema': 13}
+                'ok': True, 'mode': 'remake', 'schema': 14}
         except (OSError, ValueError, http.client.HTTPException):
             return False
         finally:
@@ -238,7 +238,7 @@ def main():
         if cmd == 'test':
             os.environ['S1_TEST_DSN'] = (f"host='{local.socket}' port=55437 user=lrmm_s1 "
                                          'dbname=lrmm_s1_test sslmode=disable')
-            run('go', 'test', '-count=1', '-race', '-v', './...', cwd='server')
+            run('go', 'test', '-count=1', '-race', '-timeout=30m', '-parallel=4', '-v', './...', cwd='server')
             return
         if cmd in ('migrate','inspect','activate','rollback'):
             run(BINARY, cmd, profile)

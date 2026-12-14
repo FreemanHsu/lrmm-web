@@ -157,3 +157,29 @@ func TestHuntBossDeathAndReentry(t *testing.T) {
 	}
 	t.Fatal("245 boss missing")
 }
+
+func TestOrdinaryBudget(t *testing.T) {
+	for _, b := range []struct{ from, to, hp, xp int }{{1, 3, 100, 100}, {4, 9, 200, 32}, {10, 20, 185, 50}, {21, 50, 205, 65}, {51, 100, 300, 55}, {101, 150, 440, 50}, {151, 200, 480, 50}} {
+		for l := b.from; l <= b.to; l++ {
+			hp, xp := ordinaryBudget(l)
+			if hp != b.hp || xp != b.xp {
+				t.Fatal(l, hp, xp)
+			}
+			base := 100 + 24*l
+			if l <= 20 {
+				base = 48 + 8*l
+			}
+			site := huntSite{level: l}
+			if got := huntSpawn(site).hp; got != (base*b.hp+99)/100 {
+				t.Fatal("ordinary health", l, got)
+			}
+			if l > 20 {
+				site.boss = true
+				v := huntSpawn(site)
+				if v.hp != base*8 || v.xp != 4*PlannedXP(l) || v.gold != 4*(15+l/5) {
+					t.Fatal("boss budget", l, v)
+				}
+			}
+		}
+	}
+}

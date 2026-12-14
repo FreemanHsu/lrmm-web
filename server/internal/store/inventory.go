@@ -25,7 +25,7 @@ func equipmentSlot(kind int) string {
 func EquipmentSlot(kind int) string { return equipmentSlot(kind) }
 
 func validInventory(a Assets) bool {
-	if a.Points < 0 || len(a.Bag) > 80 || len(a.Vault) > 80 || len(a.Gear) > 3 {
+	if !validMaterialMiss(a.MaterialMiss) || a.Points < 0 || len(a.Bag) > 80 || len(a.Vault) > 80 || len(a.Gear) > 3 {
 		return false
 	}
 	for key, claimed := range a.Grants {

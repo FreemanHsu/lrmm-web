@@ -109,7 +109,7 @@ func Compile() (*Build, error) {
 	if err := validateGraph(a, encounters, companions, missions); err != nil {
 		return nil, err
 	}
-	cat := map[string]any{"extension": content.Current, "maps": zones, "atlas": maps.Digest(), "travel": travel, "gates": gates, "resources": a.MapAssets(),
+	cat := map[string]any{"pace": combat.PacePublication(), "extension": content.Current, "maps": zones, "atlas": maps.Digest(), "travel": travel, "gates": gates, "resources": a.MapAssets(),
 		"encounters": encounters, "market": market, "companions": companions, "skills": abilities, "quests": missions}
 	raw, err := json.Marshal(cat)
 	if err != nil {

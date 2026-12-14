@@ -113,23 +113,24 @@ type Pet struct {
 }
 
 type Assets struct {
-	BoundGold int             `json:"bound_gold,omitempty"`
-	BoundBank int             `json:"bound_bank,omitempty"`
-	PetCursor int             `json:"pet_cursor,omitempty"`
-	Skills    map[string]int  `json:"skills"`
-	Quests    map[int]int     `json:"quests"`
-	Flags     map[int]int     `json:"flags"`
-	Pets      []Pet           `json:"pets"`
-	Pity      map[int]int     `json:"pity"`
-	MixSkill  int             `json:"mix_skill"`
-	Version   int64           `json:"version"`
-	Points    int             `json:"points"`
-	Auto      bool            `json:"auto"`
-	Bag       []Item          `json:"bag"`
-	Gear      map[string]Item `json:"gear"`
-	Vault     []Item          `json:"vault"`
-	Bank      string          `json:"bank"`
-	Grants    map[string]bool `json:"grants"`
+	MaterialMiss map[int]int     `json:"material_miss,omitempty"`
+	BoundGold    int             `json:"bound_gold,omitempty"`
+	BoundBank    int             `json:"bound_bank,omitempty"`
+	PetCursor    int             `json:"pet_cursor,omitempty"`
+	Skills       map[string]int  `json:"skills"`
+	Quests       map[int]int     `json:"quests"`
+	Flags        map[int]int     `json:"flags"`
+	Pets         []Pet           `json:"pets"`
+	Pity         map[int]int     `json:"pity"`
+	MixSkill     int             `json:"mix_skill"`
+	Version      int64           `json:"version"`
+	Points       int             `json:"points"`
+	Auto         bool            `json:"auto"`
+	Bag          []Item          `json:"bag"`
+	Gear         map[string]Item `json:"gear"`
+	Vault        []Item          `json:"vault"`
+	Bank         string          `json:"bank"`
+	Grants       map[string]bool `json:"grants"`
 }
 type Item struct {
 	Bound bool   `json:"bound,omitempty"`
@@ -151,6 +152,7 @@ type Drop struct {
 
 // Change describes one character's post-step state with its pre-step asset version.
 type Change struct {
+	ReviveFee   int          `json:"revive_fee,omitempty"`
 	Settlements []Settlement `json:"settlements,omitempty"`
 	Now         int64        `json:"now"`
 	Account     string       `json:"account"`

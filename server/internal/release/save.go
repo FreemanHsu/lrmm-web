@@ -94,6 +94,11 @@ func (ix *saveIndex) canRead(a store.Assets) error {
 			return fmt.Errorf("incompatible companion %d", p.Kind)
 		}
 	}
+	for k, n := range a.MaterialMiss {
+		if ix.items[k].Limit < 1 || n < 1 || n > 4 {
+			return fmt.Errorf("incompatible counter %d", k)
+		}
+	}
 	for k := range a.Pity {
 		if ix.pets[k] == nil {
 			return fmt.Errorf("incompatible core counter %d", k)

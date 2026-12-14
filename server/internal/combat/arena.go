@@ -35,6 +35,7 @@ type Player struct {
 }
 
 type Outcome struct {
+	MaterialRolls []int `json:"-"` // personal candidates, including misses
 	// Server-only settlement fields. XP and Gold below are pre-split totals.
 	Eligible         []string         `json:"-"`
 	Party, Mode      string           `json:"-"`
