@@ -25,6 +25,7 @@
  }
  function poll(){
   collect(window.petFamilyPresentation);
+  collect(window.petPositivePresentation);
   for(const cast of remotePresence.casts.values())collect(cast.pet);
   requestAnimationFrame(poll);
  }

@@ -44,7 +44,7 @@ function bindingMap(bindings){
   map.set(key,map.has(key)?null:identity(b)?b:null);
  }return map;
 }
-const validContext=c=>!!c&&!!c.world&&typeof c.world==='object'&&uint(c.epoch)&&uint(c.generation)&&uint(c.entry_generation)&&c.entry_generation>0&&uint(c.world.player?.entity_id,1023)&&c.world.player.type===0;
+const validContext=(c,observer=false)=>!!c&&!!c.world&&typeof c.world==='object'&&uint(c.epoch)&&uint(c.generation)&&uint(c.entry_generation)&&c.entry_generation>0&&uint(c.world.player?.entity_id,1023)&&(observer?uint(c.world.player.type,3):c.world.player.type===0);
 const sameContext=(a,b)=>!!a&&!!b&&['world','epoch','generation','entry_generation'].every(k=>a[k]===b[k]);
 const timestamp=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=Number.MAX_SAFE_INTEGER;
 const requestId=op=>typeof op?.request_id==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(op.request_id);
@@ -56,15 +56,17 @@ function receipt(op,context){
   exactKeys(op.expected,['mp','cost','effect'])&&uint(op.expected.mp,65535)&&op.expected.mp>=16&&op.expected.cost===16&&op.expected.effect===5&&
   timestamp(op.started_ms)&&timestamp(op.write_started_ms)&&op.write_started_ms>=op.started_ms&&timestamp(op.cooldown_until)&&op.cooldown_until===op.write_started_ms+5000&&requestId(op);
 }
+const spectatorMode=Symbol('spectator');
 class PetPositivePresentation {
- constructor(pack,{now=()=>performance.now(),audioFactory=url=>new Audio(url),baseUrl='pet-positive/',soundEnabled=false,volume=1}={}){
-  this.pack=validPack(pack)?pack:null;this.now=now;this.audioFactory=audioFactory;this.baseUrl=baseUrl;
+ constructor(pack,{now=()=>performance.now(),audioFactory=url=>new Audio(url),baseUrl='pet-positive/',soundEnabled=false,volume=1}={},mode){
+  this.observer=mode===spectatorMode;
+  this.pack=this.observer||validPack(pack)?pack:null;this.now=now;this.audioFactory=audioFactory;this.baseUrl=baseUrl;
   this.context=null;this.contextIdentity=null;this.seenContext=null;this.seen=new Set();this.instances=[];this.soundStates=new Map();
   this.soundEnabled=soundEnabled===true;this.volume=1;this.setVolume(volume);this.destroyed=false;
   Object.defineProperty(this,'limitations',{value:Object.freeze(['windows_audio_and_same_tick_phase_unverified','request_limit_256_per_entry',...(!this.pack?['invalid_asset_pack']:[])]),enumerable:true});
  }
  reset(context,hydratedOperation){
-  this.instances=[];this._stopSounds();this.context=!this.destroyed&&validContext(context)?context:null;
+  this.instances=[];this._stopSounds();this.context=!this.destroyed&&validContext(context,this.observer)?context:null;
   this.contextIdentity=this.context?{world:context.world,epoch:context.epoch,generation:context.generation,entry_generation:context.entry_generation,map:context.world.map,ownerId:context.world.player.entity_id,ownerType:context.world.player.type}:null;
   if(this.contextIdentity&&(!this.seenContext||this.seenContext.epoch!==this.contextIdentity.epoch||this.seenContext.entry_generation!==this.contextIdentity.entry_generation||this.seenContext.ownerId!==this.contextIdentity.ownerId)){
    this.seen.clear();this.seenContext={...this.contextIdentity};
@@ -77,13 +79,29 @@ class PetPositivePresentation {
   if(!sameContext(this.context,this.contextIdentity)||this.context.world.map!==this.contextIdentity.map||this.context.world.player?.entity_id!==this.contextIdentity.ownerId||this.context.world.player?.type!==this.contextIdentity.ownerType){this.reset(null);return false}return true;
  }
  observe(operation,context,binding){
-  if(!this._live()||!this.pack||context!==this.context||!receipt(operation,context))return false;
+  if(this.observer||!this._live()||!this.pack||context!==this.context||!receipt(operation,context))return false;
   const id=operation.request_id;
   if(this.seen.has(id)||this.seen.size>=MAX_REQUESTS)return false;
   // Consume missing/currently incompatible bindings too: never backfill visuals.
   this.seen.add(id);
   const target={...operation.target,type:0};
   if(!identity(binding)||!sameCaster(operation.caster,binding.caster)||!sameTarget(target,binding.target))return false;
+  return this._begin(id,binding);
+ }
+ // A public cast can start one silent visual. It cannot satisfy a local receipt.
+ spectator(event,context,binding){
+  if(this.observer||this.destroyed||!this.pack||!validContext(context,true)||!identity(binding)||
+     binding.casterDead||binding.targetDead||event?.skill!==18||event.level!==3||event.raw_result!==1||
+     event.epoch!==context.epoch||event.entry_generation!==context.entry_generation)return null;
+  const {caster,target}=binding;
+  if(target.id===context.world.player.entity_id||event.source_kind!==caster.slot||event.target_kind!==3||
+     event.source_id!==target.id||event.target_id!==target.id||
+     event.source_entry_generation!==caster.generation||event.target_entry_generation!==target.entry_generation)return null;
+  const visual=new PetPositivePresentation(this.pack,{now:this.now},spectatorMode);
+  visual.reset(context);
+  return visual._begin(null,binding)?visual:null;
+ }
+ _begin(id,binding){
   const time=this.now();if(!Number.isFinite(time))return false;
   this._expirePendingSounds(time);
   for(const old of this.instances)if(old.actors.casterActor===binding.casterActor)this._cancelPose(old);
@@ -156,7 +174,7 @@ class PetPositivePresentation {
   }
   return drawn;
  }
- setSoundEnabled(enabled){this.soundEnabled=enabled===true;if(!this.soundEnabled)this._stopSounds()}
+ setSoundEnabled(enabled){this.soundEnabled=!this.observer&&enabled===true;if(!this.soundEnabled)this._stopSounds()}
  setVolume(volume){
   if(typeof volume!=='number'||!Number.isFinite(volume))return false;
   this.volume=Math.max(0,Math.min(1,volume));for(const sound of this.soundStates.keys()){try{sound.volume=this.volume}catch(_){}}return true;

@@ -23,6 +23,29 @@ test('fixed schema/source pins and complete geometry; unknown assets fail closed
  for(const change of [p=>p.profile='other',p=>p.source_sha256.extra='x',p=>p.target.type=1,p=>p.effects.ef190.completion_step=30,p=>p.effects.ef190.steps[0].frame=1,p=>p.effects.ef190.frames[0].width++,p=>p.effects.ef190.frames[0].pixels=[[0,0,31,0]],p=>p.effects.ef190.frames[0].pixels=[[0,0,0,0x8000]],p=>p.effects.ef190.frames[0].pixels=[[1,0,0,0],[0,0,0,0]],p=>delete p.effects.ef190.steps[1],p=>delete p.effects.ef190.frames[0].pixels[0],p=>p.actors[278].direction_frames[5][0][1]=false,p=>p.sounds[96].sample_frames++]){const p=pack();change(p);assert.equal(Presentation.validPack(p),false)}
  const f=fixture();f.p=new Presentation(null);f.p.reset(f.c);assert(!f.p.observe(f.op,f.c,f.b));assert(f.p.limitations.includes('invalid_asset_pack'));
 });
+test('silent pet18 observation is independent of owner receipts, permissions and local type',()=>{
+ const {p,c,b,op,sounds}=fixture(),ctx=clone(c);
+ ctx.world.player={entity_id:20,type:2};
+ const ev={skill:18,level:3,raw_result:1,epoch:7,entry_generation:9,source_kind:0,target_kind:3,
+  source_id:12,target_id:12,source_entry_generation:1,target_entry_generation:9};
+ for(const [k,v] of Object.entries(ev))assert.equal(p.spectator({...ev,[k]:v+1},ctx,b),null,k);
+ for(const change of [v=>v.casterDead=true,v=>v.targetDead=true,v=>v.target.type=1,v=>v.caster.resource++,
+  v=>v.caster.level--,v=>v.caster.generation++,v=>v.target.entry_generation++])
+  {const v=clone(b);change(v);assert.equal(p.spectator(ev,ctx,v),null)}
+ assert.equal(p.spectator(ev,c,b),null);
+ const visual=p.spectator(ev,ctx,b);
+ assert(visual?.observer);assert.equal(visual.pack,p.pack);visual.setSoundEnabled(true);
+ assert(!visual.soundEnabled);assert(!visual.observe(op,ctx,b));assert.equal(visual.spectator(ev,ctx,b),null);
+ assert.equal(visual.instances.length,1);assert.equal(visual.instances[0].requestId,null);
+ assert.equal(p.instances.length,0);assert.equal(p.seen.size,0);
+ assert(visual.casterPose(b).pet_skill18);
+ for(let i=0;i<16;i++){b.logicTick++;visual.step25ms([b])}
+ assert.equal(sounds.length,0);assert.equal(visual.soundStates.size,0);
+ assert(p.observe(op,c,b));assert.equal(p.instances.length,1);
+ b.casterAction=1;assert(!visual.casterPose(b));b.casterAction=0;assert(!visual.casterPose(b));
+ assert(!visual.retainActors([{...b,targetActor:clone(b.targetActor)}]));
+ assert.equal(visual.instances.length,0);assert.equal(p.instances.length,1);
+});
 test('only confirmed current written MP+99+45 evidence can start',()=>{
  for(const change of [o=>o.kind='pet_target',o=>o.skill=19,o=>o.level=7,o=>o.epoch--,o=>o.caster.level--,o=>o.target.id++,o=>o.target.entry_generation++,o=>o.target.kind=0,o=>o.expected.effect=10,o=>o.expected.cost=15,o=>o.expected.mp=15,o=>o.mp_observed=false,o=>o.result_observed=false,o=>o.effect_observed=false,o=>o.status='pending',o=>o.status='unconfirmed',o=>o.status='rejected',o=>{o.status='resisted';o.raw_result=14},o=>o.raw_result=0,o=>o.write_started_ms=null,o=>o.write_started_ms=899,o=>o.cooldown_until++,o=>o.prior_session=true,o=>o.snapshot=true,o=>o.history=true,...['hydrate','http','snapshot','history','prior_session'].map(v=>o=>o.source=v)]){
   const f=fixture();change(f.op);assert.equal(f.p.observe(f.op,f.c,f.b),false);assert.equal(f.sounds.length,0);assert.equal(f.p.instances.length,0);

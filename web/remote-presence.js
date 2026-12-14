@@ -113,6 +113,11 @@ class RemotePresence {
    if(binding)cast.pet=root.SkillArt?.remotePet?.()?.spectator?.(event,
     {world:w,epoch:live.epoch,generation:live.generation},binding);
   }
+  if(e.kind<3&&t.kind===3&&event.skill===18){
+   const binding=this.petBinding(e,t);
+   if(binding)cast.pet=root.petPositivePresentation?.spectator?.(event,
+    {world:w,epoch:live.epoch,generation:live.generation,entry_generation:live.entryGeneration},binding);
+  }
   this.casts.set(e.key,cast);
  }
  fireBinding(e,t){
@@ -127,9 +132,13 @@ class RemotePresence {
   const {remoteActors,data,sim,liveWorld:w}=this.view;
   const casterActor=remoteActors.get(e.key)?.player,targetActor=remoteActors.get(t.key)?.player;
   if(!casterActor||!targetActor||!data||!sim||!ownerOf(w,e)||e.status===1||t.status===1||
-     t.kind!==4||t.hp===0||e.kind>2||![327,341].includes(e.resource))return null;
+     t.hp===0||e.kind>2)return null;
+  const owner=t.kind===3&&t.type===0&&ownerOf(w,e)===t&&e.resource===278&&e.level===35;
+  if(!owner&&(t.kind!==4||![327,341].includes(e.resource)))return null;
   return {caster:{slot:e.kind,generation:e.entry_generation,resource:e.resource,level:e.level},
-   target:{key:t.key,resource:t.resource,entry_generation:t.entry_generation},casterActor,targetActor,
+   target:owner?{kind:3,id:t.id,type:t.type,entry_generation:t.entry_generation}:
+    {key:t.key,resource:t.resource,entry_generation:t.entry_generation},casterActor,targetActor,
+   targetDirection:targetActor.direction,
    mapWidth:data.width,mapHeight:data.height,logicTick:Math.floor(sim.time/25),
    casterAction:root.gameplay.action(e.key,casterActor.action),
    targetAction:root.gameplay.action(t.key,targetActor.action),casterDead:false,targetDead:false};
@@ -263,6 +272,7 @@ class RemotePresence {
    }
    if(frame?.cast.heal)root.selfHealPresentation?.drawAt?.(frame.tick,ctx,a.pos,camera);
    if(frame?.binding)frame.cast.fire.drawCasterAfterBody(ctx,frame.binding,camera);
+   this.drawTarget(ctx,e);
   }else{
    if([327,341].includes(e.resource)&&ownerOf(w,e))root.SkillArt?.remotePet?.();
    const pose=frame?.petBinding?frame.cast.pet.casterPose(frame.petBinding):null;
