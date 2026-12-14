@@ -99,6 +99,21 @@ class Review(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(summary['friends'], len(rows))
             self.assertNotIn('Private', str(summary))
 
+    def test_friend_view_binding_excludes_partial_empty_and_other_entry(self):
+        from review_friend_reads import Mismatch, views
+        waiting = dict(event='chat_state', epoch=99, mono=1.0, friends_view='waiting',
+                       friends_known=False, friends=None)
+        rows = [waiting, dict(waiting, event='snapshot', mono=1.05),
+                dict(waiting, mono=1.35, friends_view='complete', friends_known=True, friends=1)]
+        self.assertEqual(views(rows), 350)
+        for index, delta in [(0,dict(friends=0)), (1,dict(friends_view='unavailable')),
+                             (2,dict(friends_known=False)), (2,dict(epoch=100)), (2,dict(friends=True)),
+                             (2,dict(friends=0)), (2,dict(mono=1.04))]:
+            changed = rows.copy()
+            changed[index] = dict(rows[index], **delta)
+            with self.assertRaises(Mismatch):
+                views(changed)
+
     def test_friend_projection_distinguishes_no_view_waiting_and_empty(self):
         for source, chat in (
             ('absent', None), ('unavailable', dict(active=True, contacts=None)),
