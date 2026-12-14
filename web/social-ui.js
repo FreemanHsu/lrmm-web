@@ -259,7 +259,7 @@
    return !!(a?.status==='invite'&&this.current()&&a.owner===a.leader&&
     this.binding.world.player?.guild?.rank===12&&this.binding.world.map===a.map&&v?.revision===a.revision&&
     v.name===a.name&&v.members.some(m=>m.leader&&m.online&&m.name===a.owner)&&
-    this.memberQuery?.status==='available'&&!this.admissionFlight&&e?.kind===3&&
+    this.matchesRoster(v)&&!this.admissionFlight&&e?.kind===3&&
     e.name===a.target&&e.key===a.key&&e.entry_generation===a.generation&&this.binding.world.entities[a.key]===e);
   }
   guildInvite(e){
@@ -313,7 +313,7 @@
    button.onclick=()=>{if(parent.contains(button)&&!button.disabled)run()};
   }
   alertTarget(){
-   if(this.admission?.status==='decline'&&this.guildClock.remaining()!==0)return ['guild','收到入会邀请'];
+   if(this.admission?.status==='decline'&&this.canDeclineGuild(this.admission)&&this.guildClock.remaining()!==0)return ['guild','收到入会邀请'];
    if(this.charter?.status==='invited')return ['guild','收到建会邀请'];
    if(this.party?.invitation&&this.partyClock.remaining()!==0)return ['party','收到组队邀请'];
    if(this.trade?.status==='incoming')return ['trade','收到交易邀请'];
@@ -395,6 +395,20 @@
    }
   }
   paint(){this.paintParty();this.paintTrade();this.paintGuild();this.alert()}
+  memberBound(q){
+   const p=this.binding?.world.player,g=p?.guild,s=this.rosterScope;
+   return !!q&&this.current()&&this.memberQuery===q&&q.owner===p?.name&&q.name===g?.name&&
+    integer(g?.id,1,65535)&&integer(g.rank,10,12)&&s?.id===g.id&&s.rank===g.rank&&
+    s.revision===q.revision&&q.epoch===this.binding.epoch&&q.entry_generation===this.binding.entry;
+  }
+  checkMemberAction(q,query=false){
+   // Recheck at activation. A key or pointer can be held across a badge
+   // update before the next panel repaint.
+   if(this.memberBound(q)&&(query||this.binding.world.map==='057'&&this.matchesRoster(this.guild?.view)))return true;
+   this.dutyDraft=this.transferDraft=this.admissionDraft=null;
+   this.paintGuild();
+   return false;
+  }
   matchesRoster(v){
    const s=this.rosterScope,q=this.memberQuery,p=this.binding?.world.player;
    return !!s&&q?.status==='available'&&s.status==='available'&&s.revision===q.revision&&
@@ -511,6 +525,7 @@
   async changeDuty(q,option,token){
    if(this.dutyFlight||this.memberFlight||this.guildSend||!this.current()||this.tab!=='guild'||
       this.memberQuery?.revision!==q.revision||this.guild.view?.revision!==q.revision)return;
+   if(!this.checkMemberAction(q))return;
    const ticket=this.dutyFlight={}, {target,grade}=option;
    this.dutyDraft=null;this.note('');this.paintGuild();
    try{
@@ -568,6 +583,7 @@
   async transferAction(q,token){
    if(!this.current()||this.tab!=='guild'||this.memberQuery!==q||this.guild?.view?.revision!==q.revision||
       this.dutyFlight||this.guildSend||this.memberFlight)return;
+   if(!this.checkMemberAction(q))return;
    const {epoch,entry_generation,revision,transfer}=q,ticket=this.dutyFlight={};
    this.transferDraft=null;this.note('');this.paintGuild();
    try{
@@ -644,7 +660,7 @@
   }
   vaultControls(node,q){
    const vault=q.vault,v=this.guild?.view;
-   if(!vault||v?.mode!=='member'||v.revision!==q.revision||v.name!==q.name||q.status!=='available')return;
+   if(!vault||this.binding.world.map!=='057'||v?.mode!=='member'||v.revision!==q.revision||v.name!==q.name||q.status!=='available')return;
    this.add(node,'h3','公会仓库 · 只读');
    if(vault.status==='closed'){
     const counts=vault.counts;
@@ -664,6 +680,7 @@
    const n=this.add(node,'button','查看公会仓库');n.type='button';n.dataset.vault='read';
    n.onclick=async()=>{
     if(!node.contains(n)||this.memberQuery!==q||!this.current()||this.memberFlight||this.guildSend||this.vaultFlight)return;
+    if(!this.checkMemberAction(q))return;
     const ticket=this.vaultFlight={};
     // A read response cannot restore an earlier roster, composer or permission.
     const current=()=>this.vaultFlight===ticket&&this.current()&&this.memberQuery?.revision===q.revision&&
@@ -703,9 +720,7 @@
   }
   memberButton(node){
    const q=this.memberQuery,p=this.binding?.world.player;
-   if(!q||!this.current()||q.owner!==p?.name||q.name!==p.guild?.name||
-      this.rosterScope?.id!==p.guild?.id||this.rosterScope?.rank!==p.guild?.rank||
-      !integer(p.guild.id,1,65535)||!integer(p.guild.rank,10,12))return;
+   if(!this.memberBound(q))return;
    if(q.status==='changed'){
     this.add(node,'p',q.transfer?.status==='pending'?'转让待核。请等双方完成答复，再分别重新登录查看名单，勿重发。':
      '会籍或职务已进入核对，请重新登录后查看会员名单，勿重发。');return;
@@ -721,6 +736,7 @@
    n.type='button';n.disabled=!!waiting;n.dataset.members='read';
    n.onclick=async()=>{
     if(!node.contains(n)||this.memberQuery?.revision!==q.revision||!this.current()||n.disabled||this.memberFlight||this.guildSend)return;
+    if(!this.checkMemberAction(q,true))return;
     const current=this.memberQuery;
     this.memberFlight=q;this.note('');this.paintGuild();
     try{
@@ -736,9 +752,22 @@
     }
    };
   }
+  canDeclineGuild(a){
+   const w=this.binding?.world,p=w?.player,e=w?.entities?.[a.key];
+   return this.current()&&!!p&&p.name===a.owner&&p.name===a.target&&p.guild?.rank===4&&p.guild.name===a.name&&
+    w.map===(a.map??'057')&&e?.kind===3&&e.name===a.leader&&e.entry_generation===a.generation;
+  }
   async admissionAction(view,token){
    if(!this.current()||view!==this.admission||this.tab!=='guild'||this.admissionFlight||
       this.guildSend||this.dutyFlight||this.memberFlight)return;
+   const world=this.binding.world,p=world.player;
+   if(['list','approve','leave','remove'].includes(view.status)&&!this.checkMemberAction(this.memberQuery))return;
+   if(view.owner!==p.name||world.map!==(view.map??'057')||
+      view.status==='invite'&&!this.canGuildInvite(world.entities[view.key])||
+      view.status==='decline'&&!this.canDeclineGuild(view)||
+      view.status==='apply'&&(view.candidate!==p.name||p.guild?.id!==0||p.guild.rank!==0)){
+    this.admissionDraft=null;this.paintGuild();this.alert();return;
+   }
    if(view.status==='decline'&&this.guildClock.remaining()===0){
     this.admissionDraft=null;this.paintGuild();this.alert();return;
    }
@@ -784,8 +813,8 @@
    if(this.binding.world.map!==(a.map??'057'))return false;
    if(a.status==='invite'||a.status==='decline'){
     const e=this.binding.world.entities[a.key],leader=a.status==='invite';
-    if(leader?!this.canGuildInvite(e):a.target!==p.name||p.guild?.rank!==4||p.guild.name!==a.name||
-       e?.kind!==3||e.name!==a.leader||e.entry_generation!==a.generation)return false;
+    if(leader?!this.canGuildInvite(e):!this.canDeclineGuild(a))return false;
+
     if(!leader){
      const ms=this.guildClock.remaining();
      if(ms===0){this.admissionDraft=null;line('本地答复窗口已关闭，等待同步。');return true}

@@ -16,7 +16,7 @@ async (withAvatar=false) => {
  const target={key:peer.key,name:peer.name,entry_generation:peer.entry_generation};
  const gear={item:5917,count:1,option:0,option_level:0,duration:0,synergy:0,synergy_level:0};
  const posts=[],original=w.player.name,originalMap=w.map;
- let charterChecks=0,stock=false;
+ let charterChecks=0,stock=false,storeChecks=0;
  const emit=(type,fields)=>l.event({id:l.lastId+1,epoch,type,...structuredClone(fields)});
  const member=(name,entity_id,leader,point)=>({name,entity_id,leader,map:w.map,
   level:31,hp:108,max_hp:150,cell:[...point]});
@@ -54,6 +54,7 @@ async (withAvatar=false) => {
    charterChecks++;return {token:'a'.repeat(32)};
   }
   if(path==='/api/guild/store'&&body.epoch===epoch&&body.entry_generation===entry_generation&&body.revision===serial){
+   storeChecks++;
    await window.socialFixture.store('reading','channel');
    if(stock){
     await window.socialFixture.store('closed','channel');
@@ -135,6 +136,8 @@ async (withAvatar=false) => {
    await emit('guild_charter',{entry_generation,charter});
   },
   checks:()=>charterChecks,
+  storeChecks:()=>storeChecks,
+  changeBadge(rank){w.player.guild={...w.player.guild,rank}},
   async store(status,delivery,full=false){
    if(!delivery)stock=full;
    w.map='057';w.player.guild={id:7,name:'北风',rank:10};

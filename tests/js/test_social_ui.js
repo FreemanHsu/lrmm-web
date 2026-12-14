@@ -128,6 +128,64 @@ function grouped(){
   assert(!panel.contains(field)&&!panel.children.some(n=>n.id==='guild-text'||n.id==='guild-messages'),problem);
   await send.onclick();assert.equal(calls.length,0);
  }
+ for(const loss of ['generation','owner','guild','map','rank','missing']){
+  const {ui,c,el,calls}=fixture();
+  const p=c.world.player;
+  Object.assign(p,{name:'West',guild:{id:1,name:'Pines',rank:4}});
+  c.world.map='057';ui.clear();ui.sync({...c,entry_generation:8},c.generation);ui.show('guild');
+  const scope={epoch:3,entry_generation:8,owner:'West',name:'Pines',leader:'Other',target:'West',
+   key:'3:9',generation:4,map:'057',revision:2,status:'decline'};
+  ui.event({type:'guild_state',epoch:3,entry_generation:8,guild_invite:scope});
+  const panel=el('social-guild');
+  panel.find('核对拒绝入会邀请').onclick();
+  calls[0].resolve({token:'e'.repeat(32)});await new Promise(setImmediate);
+  const confirm=panel.find('确认拒绝入会邀请');
+  assert.ok(confirm);
+  if(loss==='generation')c.world.entities['3:9'].entry_generation++;
+  if(loss==='owner')p.name='Other';
+  if(loss==='guild')p.guild.name='Other';
+  if(loss==='map')c.world.map='003';
+  if(loss==='rank')p.guild.rank=10;
+  if(loss==='missing')delete c.world.entities['3:9'];
+  confirm.onclick();assert.equal(calls.length,1,loss);
+  assert.equal(el('social-notice').hidden,true);assert(!panel.contains(confirm));assert(!ui.admissionDraft);
+ }
+ for(const action of ['vault','members','duty','transfer','remove','approve']){
+  for(const loss of ['rank','guild','owner','map']){
+   if(action==='members'&&loss==='map')continue;
+   const {ui,c,el,calls}=fixture(),panel=el('social-guild');
+   c.world.map='057';
+   const p=c.world.player;
+   Object.assign(p,{name:'East',guild:{id:1,name:'Pines',rank:12}});
+   ui.clear();ui.sync({...c,entry_generation:8},c.generation);ui.show('guild');
+   const scope={epoch:3,entry_generation:8,owner:'East',name:'Pines',revision:1};
+   const view={...scope,mode:'member',sequence:0,channel:true,messages:[],
+    members:[{name:'West',leader:false,online:true},{name:'East',leader:true,online:true}]};
+   const query={...scope,status:'available',duties:[],vault:{status:'available'}};
+   const state={type:'guild_state',epoch:3,entry_generation:8,guild_view:view,guild_members:query};
+   if(action==='duty')query.duties=[{target:'West',grade:10}];
+   if(action==='transfer')query.transfer={status:'propose',leader:'East',successor:'West'};
+   if(action==='remove')state.guild_departure={...scope,status:'remove',leader:'East',target:'West'};
+   if(action==='approve')state.guild_admission={...scope,status:'approve',leader:'East',candidate:'Lake'};
+   ui.event(state);
+   const button=(type,value)=>panel.children.find(n=>n.dataset[type]===value);
+   const preview={duty:'核对晋升 · West',transfer:'核对转让会长',remove:'核对移除会员',approve:'核对批准入会'}[action];
+   const confirm={duty:'确认变更职务',transfer:'确认发出转让邀请',remove:'确认移除会员',approve:'确认批准入会'}[action];
+   if(preview){
+    panel.find(preview).onclick();assert.equal(calls.length,1);
+    calls[0].resolve({token:'a'.repeat(32)});await new Promise(setImmediate);
+   }
+   const control=confirm?panel.find(confirm):button(action,'read');
+   assert.ok(control,action);
+   if(loss==='rank')p.guild.rank=10;
+   if(loss==='guild')p.guild.id=2;
+   if(loss==='owner')p.name='West';
+   if(loss==='map')c.world.map='003';
+   control.onclick();control.onclick();
+   assert.equal(calls.length,preview?1:0,action+' after '+loss+' change');
+   assert.ok(!panel.contains(control));
+  }
+ }
  for(const result of ['closed','busy','unknown','revoked','during','late','other','missing',
    'stock','early','drift','double','extra','malformed','revoke-stock']){
   const {ui,c,el,calls}=fixture(),panel=el('social-guild');

@@ -183,6 +183,19 @@ def exercise(page, out, report, size):
     assert not guild.locator('.guild-stock :is(button,input,select,a)').count()
     visible(page,more,scroll=True)
     shot('guild-vault-full')
+    # The badge changes before the next roster repaint, with Space still down.
+    page.evaluate("socialFixture.store('available')")
+    reads = page.evaluate('socialFixture.storeChecks()')
+    pending = visible(page,'[data-vault="read"]',scroll=True)
+    pending.focus()
+    page.keyboard.down('Space')
+    page.evaluate('socialFixture.changeBadge(4)')
+    page.keyboard.up('Space')
+    assert not guild.locator('[data-vault],.guild-stock,#guild-text').count()
+    assert 'East' not in guild.text_content()
+    assert page.evaluate('socialFixture.posts.length') == start
+    assert page.evaluate('socialFixture.storeChecks()') == reads
+    shot('guild-vault-revoked')
     for status in ('busy','unknown'):
         page.evaluate('socialFixture.store',status)
         assert not rows.count()
@@ -258,6 +271,16 @@ def exercise(page, out, report, size):
     visible(page, '[data-duty="确认变更职务"]', scroll=True).hover()
     shot('guild-duty')
     visible(page, '[data-duty="取消"]', scroll=True).click()
+    visible(page, preview, scroll=True).click()
+    confirm = visible(page, '[data-duty="确认变更职务"]', scroll=True)
+    confirm.focus()
+    page.keyboard.down('Space')
+    page.evaluate('socialFixture.changeBadge(10)')
+    page.keyboard.up('Space')
+    assert not guild.locator('[data-duty],#guild-text').count()
+    assert page.evaluate('socialFixture.posts.length') == start
+    shot('guild-duty-revoked')
+    page.evaluate('socialFixture.duty(false)')
     visible(page, preview, scroll=True).click()
     page.evaluate('socialFixture.duty(true)')
     assert not page.locator('[data-duty],#guild-text').count()
