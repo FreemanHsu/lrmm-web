@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-15
 
+先用 9aj-01/A-saved 核甲，运行 `python3 -B tools/review_city_previews.py` 对照七 P 和旧返程。付费四城操作被自动审批拒绝，尚未启动。若后续获准，重新核原锁、关停代次、操作范围与可见报价，勿套用旧代次或重发历史操作。[五城方向表](evidence/client-phase-9/travel.md)和[联合复核](evidence/client-7-10-review.md)列有实证范围。
+
 甲用 7p-01/A-saved 核对，最后一次正常退出至 1817，网关停止后日志末行为 1818 离线。乙、丙简仍在 006 下线。跨机重建请用 tools/build_preview.py，若仅缺新增 5 项，按[牧场构建步骤](evidence/client-phase-9/art.md)补齐。原 847 项缓存不能通过新清单的完整检查。[联合复核](evidence/client-7-10-review.md)列有实服和回归范围。
 
 [七 O](evidence/client-phase-7/stage-acceptance.md)已处理名单数值更新和离队答复的先后顺序。接续看[联合复核](evidence/client-7-10-review.md)和[任务记录](tasks/CLIENT-7-10.md)。五端无新登录，仍保留八 X 的两份下线现场。

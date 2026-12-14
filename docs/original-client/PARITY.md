@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[W27](systems/world.tsv) 与 F12、F16 补[九 AI、AJ](../evidence/client-phase-9/travel.md)。五城费用帮助函数与菜单顺序取自 D025，四个方向实测原服首页和网页取消。马吉利塔与鲁狄斯有旧往返实证，其他城际方向尚无支付落地记录。没有扩大 352 项目录。
+
 [七 P](../evidence/client-phase-7/chat.md)补 F14 与 [I51、I54、I55、I57](systems/interface.tsv)。原服名单晚于入图，网页实测三次可见，答复和私聊并发为离线样例。[九 AH](../evidence/client-phase-9/art.md)补 F03、F04、F12，五套原件的攻击第二层已逐帧对照网页，仍缺原版窗口与现场动画对照。352 项目录不变。
 
 [九 AF、AG](../evidence/client-phase-9/stage-acceptance.md)核 F01–05 的 40 组本地资源和 59 条脚本方向。后者无新增实走。按 [I89、I106–107](systems/interface.tsv) 和 F09、F14、F16 分别记录[会员仓库、频道撤权与两支探险队](../evidence/client-phase-10/events.md)。坎布只实测无票，未证入场或奖励。沿用 352 项原目录。

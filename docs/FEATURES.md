@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+[W27、F12、F16](evidence/client-phase-9/stage-acceptance.md) 增加五城收费方向、取消、返程余额提示和独立核账。057 的四份本地预览由原服同一对话生成，未提交。离线核 20 个方向与 180 个候选落点，不增加实玩图计数。
+
 [七 P](evidence/client-phase-7/chat.md)核 F14 的好友邀请、答复及私聊并发，甲网页实测名单与刷新，未新增好友写入。[九 AH](evidence/client-phase-9/art.md)核 F03、F04、F12 的 184 攻击画面。离线四档逐帧通过，实服进入和战斗待验。
 
 [九 AG](evidence/client-phase-9/coverage-delivery.tsv)按 F01–05 分开核资源、到达和实玩。201 个配置中 40 图有本地资源，百轮原服见 30 图，九阶段实玩新增 7 图、复验 17 图。[十 AA](evidence/client-phase-10/events.md)按 F09、F16 核三城查票，原服仅马吉利塔无票提示已验。[十 Z](evidence/client-phase-10/stage-acceptance.md)补 F14 公会仓库只读和频道同时更新。
