@@ -269,6 +269,37 @@ class PartySession(unittest.IsolatedAsyncioTestCase):
             await b.party_action(b.intent('invite', target=self.peer))
         self.assertFalse(b.client.attempts)
 
+    async def test_two_inviters_keep_first_target_and_deadline_until_answer(self):
+        b = self.b
+        b.peer(uid=OTHER, actor=26, name='Guest')
+        other = struct.pack('<BBHI', 0xc9, 1, 26, OTHER) + b'Guest\0'
+        self.assertTrue(b.observe_party(INVITE))
+        first = b.party_snapshot()
+        timer = b.party_context.answer_timer
+        self.assertFalse(b.observe_party(other))
+        self.assertEqual(b.party_snapshot(), first)
+        self.assertIs(b.party_context.answer_timer, timer)
+        self.assertFalse(b.client.attempts)
+        old = first['invitation']['id']
+        async with b.client.zone.lock:
+            task = asyncio.create_task(b.party_action(b.intent('decline', invitation_id=old)))
+            await asyncio.wait_for(b.client.entered.wait(), 1)
+            self.assertFalse(b.observe_party(other))
+            self.assertEqual(b.party_snapshot()['invitation'], first['invitation'])
+        self.assertEqual((await task)['operation']['status'], 'sent_unconfirmed')
+        self.assertEqual(b.client.attempts, [party_request('decline', ME, None, 25, PEER)])
+        self.assertIsNone(b.party_snapshot()['invitation'])
+        self.assertTrue(timer.cancelled())
+        # A new event may create a new ticket. It must never inherit the old answer.
+        self.assertTrue(b.observe_party(other))
+        second = b.party_snapshot()['invitation']
+        self.assertEqual(second['name'], 'Guest')
+        self.assertNotEqual(second['id'], old)
+        with self.assertRaises(ValueError):
+            await b.party_action(b.intent('accept', 'stale', invitation_id=old))
+        self.assertEqual(b.party_snapshot()['invitation'], second)
+        self.assertEqual(len(b.client.writer.frames), 1)
+
     async def test_invitation_loss_before_writer_and_unbound_late_notice(self):
         b = self.b
         b.observe_party(INVITE)

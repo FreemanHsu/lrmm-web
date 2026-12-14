@@ -244,7 +244,11 @@ async (withAvatar=false) => {
     party.invitation.local_answer_until_ms=Math.floor(l.bridgeNow()+1200);
     await emit('party_state',{party:structuredClone(party)});return;
    }
-   party=roster(mode);
+   party=roster(mode==='nextInvitation'?'invitation':mode);
+   if(mode==='nextInvitation'){
+    party.invitation.name='North';
+    party.invitation.entity_id=35;
+   }
    if(mode==='full'){
     party.members.push(member('North',35,false,cell),member('South',36,false,cell));
     party.capabilities.invite=false;

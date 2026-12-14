@@ -366,6 +366,25 @@ def exercise(page, out, report, size):
     assert '本地答复时限 30 秒' in page.locator('#social-party').inner_text()
     assert '本地答复还剩' in page.locator('#social-party').inner_text()
     before = page.evaluate('socialFixture.posts.length')
+    # The gateway can retire an invitation when a player leaves view.
+    # Releasing an old click or Space must never answer a later invitation.
+    old = visible(page, '[data-party-action="accept"]', scroll=True)
+    old.hover()
+    page.mouse.down()
+    page.evaluate("socialFixture.party('idle')")
+    page.evaluate("socialFixture.party('nextInvitation')")
+    page.mouse.up()
+    panel = page.locator('#social-party')
+    assert 'North 邀请你组队' in panel.inner_text()
+    assert page.evaluate('socialFixture.posts.length') == before
+    shot('party-new-inviter')
+    visible(page, '[data-party-action="decline"]', scroll=True).focus()
+    page.keyboard.down('Space')
+    page.evaluate("socialFixture.party('idle')")
+    page.evaluate("socialFixture.party('invitation')")
+    page.keyboard.up('Space')
+    assert '邀请你组队' in panel.inner_text() and 'North' not in panel.inner_text()
+    assert page.evaluate('socialFixture.posts.length') == before
     page.evaluate("socialFixture.party('nearExpiry')")
     decline = visible(page, '[data-party-action="decline"]', scroll=True)
     decline.focus()
