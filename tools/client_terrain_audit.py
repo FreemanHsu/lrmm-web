@@ -1,4 +1,4 @@
-"""Read-only replay of the selected 031/038 gate plans on local web caches."""
+"""Read-only replay of gate plans on local web caches. Defaults to 031/038."""
 import base64
 import hashlib
 import json
@@ -15,6 +15,20 @@ from map_regions import NativeCounterOperation
 # secondary arrival in 038 as a stress case, never as a selectable exit.
 CASES = {'031': ({101: '067', 102: '033'}, {'067': 101, '033': 102}),
          '038': ({101: '036', 102: '036', 103: '060'}, {'036': 101, '060': 103})}
+
+
+# Both selectable directions plus the unselected arrival layer 103 on floors 2 and 3.
+CAVERN = {
+    '081': ({101: '082', 102: '060'}, {'082': 101, '060': 102}),
+    '082': ({101: '083', 102: '081', 103: '083'}, {'083': 101, '081': 102}),
+    '083': ({101: '082', 102: '084', 103: '082'}, {'082': 101, '084': 102}),
+    '084': ({101: '085', 102: '083'}, {'085': 101, '083': 102}),
+    '085': ({101: '084', 102: '086'}, {'084': 101, '086': 102}),
+    '086': ({101: '085', 102: '087'}, {'085': 101, '087': 102}),
+    '087': ({101: '086'}, {'086': 101}),
+}
+NPC_COUNTS = {'031': 4, '038': 3, '081': 0, '082': 0, '083': 0, '084': 4,
+              '085': 1, '086': 1, '087': 1}
 
 
 def cache(zone):
@@ -48,10 +62,14 @@ def fixture(zone):
     version = next(r for r in table('research/s0/h/client-maps.tsv') if r['id'] == zone)
     server = next(r for r in table('research/s0/c/maps.csv') if r['id'] == zone)
     grid, flags, sha = load_collision(data, zone)
-    check(sha == version['client_sha256'] != server['sha256'] and version['web_pin'] == 'match',
+    if zone in CAVERN:
+        check(sha == server['sha256'] and version['changed_segments'] == '', f'{zone} map difference')
+    else:
+        check(sha != server['sha256'], f'{zone} expected map difference')
+    check(sha == version['client_sha256'] and version['web_pin'] == 'match',
           f'{zone} version')
     gates = [r for r in table('research/s0/c/gates.csv') if r['status'] == 'verified']
-    incoming, outgoing = CASES[zone]
+    incoming, outgoing = CAVERN[zone] if zone in CAVERN else CASES[zone]
     arrivals, exits = [], []
     for layer, source in incoming.items():
         row, = [r for r in gates if r['origin'].zfill(3) == source and
@@ -61,7 +79,7 @@ def fixture(zone):
                  for r in data['region_metadata']['ordered_regions'] if r['label'] == layer]
         check(boxes == [bounds] == json.loads(server['layers'])[str(layer)], f'{zone} layer {layer}')
         arrivals.append(dict(layer=layer, source=source, attr=int(row['attr']), bounds=bounds,
-                             cells=int(row['arrival_cells']), alternate=zone == '038' and layer == 102))
+                             cells=int(row['arrival_cells']), alternate=(zone, layer) in {('038', 102), ('082', 103), ('083', 103)}))
     for to, attr in outgoing.items():
         row, = [r for r in gates if r['origin'].zfill(3) == zone and
                 r['destination'].zfill(3) == to and int(r['attr']) == attr]
@@ -75,15 +93,16 @@ def fixture(zone):
     projections = {}
     places = [(int(r['birth_zone_x']), int(r['birth_zone_y'])) for r in table('research/s0/c/npc.csv')
               if r['birth_zone_idx'].zfill(3) == zone]
-    check(len(places) == (4 if zone == '031' else 3), f'{zone} NPC count')
+    check(len(places) == NPC_COUNTS[zone], f'{zone} NPC count')
     for mode, centers in [('base', []), ('npc', places)]:
         for x, y in centers:
             grid.apply_native(NativeCounterOperation('npc_place', x, y))
         projection, current, attrs = local._collision_projection(grid, len(centers), False)
-        delta = verify(zone, version, current, attrs, data['region_metadata']['ordered_regions'])
+        delta = () if zone in CAVERN else verify(zone, version, current, attrs, data['region_metadata']['ordered_regions'])
         projections[mode] = projection
     return dict(data={k: data[k] for k in ('map', 'width', 'height', 'region_metadata')},
-                integrity=integrity, delta=delta, arrivals=arrivals, exits=exits, projections=projections)
+                allowObstructedArrival=zone in CAVERN, places=places, integrity=integrity,
+                delta=delta, arrivals=arrivals, exits=exits, projections=projections)
 
 
 NODE = r"""
@@ -120,6 +139,11 @@ for (const [mode, projection] of Object.entries(input.projections)) {
       const frame = {data, world, nav, sim, live, collision};
       if (D.atExit(frame,edge)) return null;
       const plan = D.plan(frame,edge);
+      if (!nav.walkable(start)) {
+        assert.equal(plan.status,'no-route');
+        assert(!plan.goal);
+        return false;
+      }
       assert.equal(plan.status, 'ok', JSON.stringify([map,mode,start,exit.to,plan.reason]));
       const move = N.planPartyMove(nav,sim.player,[],plan.goal,{route:'native',maxSteps:8,maxNativeSteps:9});
       assert(D.valid(frame,plan,move) && plan.remaining < plan.previousRemaining);
@@ -137,12 +161,19 @@ for (const [mode, projection] of Object.entries(input.projections)) {
         assert.equal(from.arrivalLayer,entry.layer);
         assert.deepEqual(from.arrival,entry.bounds);
       }
-      const lengths = [], counts = [], ends = new Set();
+      const lengths = [], counts = [], ends = new Set(), blocked = [];
       let clearance = Infinity;
       const [left,right,top,bottom] = entry.bounds;
       for (let x=left; x<=right; x++) for (let y=top; y<=bottom; y++) {
         const cells = [{x,y}];
-        assert(nav.walkable(cells[0]) && attr(cells[0]) < 100);
+        assert(attr(cells[0]) < 100);
+        if (!nav.walkable(cells[0])) {
+          assert(input.allowObstructedArrival);
+          assert(mode==='npc' && input.places.some(([a,b])=>Math.max(Math.abs(x-a),Math.abs(y-b))<=1));
+          assert.equal(step(cells[0]),false);
+          blocked.push([x,y]);
+          continue;
+        }
         let count = 0, next;
         while ((next = step(cells.at(-1)))) {
           assert(++count < 64, 'daily segment budget');
@@ -156,10 +187,11 @@ for (const [mode, projection] of Object.entries(input.projections)) {
         lengths.push(cells.length-1);
         counts.push(count);
       }
-      assert.equal(lengths.length,entry.cells);
+      assert(lengths.length>0);
+      assert.equal(lengths.length+blocked.length,entry.cells);
       assert(clearance > 0, 'difference cell reached');
       const span = values => [Math.min(...values), Math.max(...values)];
-      results.push({map,mode,layer:entry.layer,to:exit.to,attr:exit.attr,starts:lengths.length,
+      results.push({map,mode,blocked,layer:entry.layer,to:exit.to,attr:exit.attr,starts:lengths.length,
         steps:span(lengths),segments:span(counts),ends:[...ends].map(n=>[n>>8,n%256]),clearance});
     }
   }
@@ -168,9 +200,9 @@ console.log(JSON.stringify(results));
 """
 
 
-def audit():
+def audit(cases=CASES):
     rows = []
-    for zone in CASES:
+    for zone in cases:
         run = subprocess.run(['node', '-e', NODE], cwd=ROOT, input=json.dumps(fixture(zone)),
                              text=True, stdout=subprocess.PIPE, check=True, timeout=120)
         rows.extend(json.loads(run.stdout))
@@ -178,5 +210,7 @@ def audit():
 
 
 if __name__ == '__main__':
-    for row in audit():
+    if sys.argv[1:] not in ([], ['--cavern']):
+        raise SystemExit('usage: client_terrain_audit.py [--cavern]')
+    for row in audit(CAVERN if sys.argv[1:] else CASES):
         print(json.dumps(row))
