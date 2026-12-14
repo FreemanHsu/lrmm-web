@@ -2,6 +2,7 @@
 from argparse import ArgumentParser
 import json
 from offline_page import ROOT, run_page
+from experience_controls import close, front
 from test_skills_browser import snapshot
 from test_world_shell_offline import VIEWPORTS
 
@@ -23,6 +24,42 @@ def verify(page, out, report):
     check_map(page, out, report, '067', [127, 127], (143, 87, '瞬间移动魔法师'),
               [('rudis-armor', '3 鲁狄斯防具商人'), ('rudis-weapon', '4 鲁狄斯武器商人'), ('trial-067', '8 体验道具'),
                ('monas-067', '9 莫纳斯')])
+
+
+    check_meeting(page, out, report)
+
+
+def check_meeting(page, out, report):
+    def seed(state):
+        # Return from 067 in a new session. A lower epoch would be stale.
+        state['epoch'] += 100
+        state['world'].update(pets={}, pet_roster_revision=0, owner_motion_eligibility=dict(
+            epoch=state['epoch'], entry_generation=1, kind='entry', generation=1,
+            confirmed=False, target=None, motion_revision=None))
+        state['latest'] = [state['latest'][0]]
+        state['latest'][0].update(generation=0, position_valid=True)
+
+    load_town(page, '057', [117, 99], seed)
+    front(page, 'npc-panel')
+    for width, height in VIEWPORTS:
+        page.set_viewport_size(dict(width=width, height=height))
+        page.locator('#daily-destination').select_option(label='马吉利塔 · 交易会合点')
+        assert '不会自动发起交易' in page.locator('#daily-route-next').inner_text()
+        walk = page.locator('#daily-route-start')
+        assert walk.inner_text() == '步行到会合点'
+        walk.click(trial=True)
+        page.locator('#daily-route-preview').click()
+        status = page.locator('#daily-route-status')
+        assert '重登核位' in status.inner_text(), status.inner_text()
+        status.scroll_into_view_if_needed()
+        assert status.evaluate("""node=>{
+          const r=node.getBoundingClientRect(),p=node.closest('.play-panel').getBoundingClientRect();
+          return !scrollY && r.top>=p.top && r.bottom<=Math.min(p.bottom+1,innerHeight) &&
+            node.scrollWidth<=node.clientWidth+1 && document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===node;
+        }"""), width
+        page.screenshot(path=out/f'{width}-meeting-arrival.png')
+        report['checks'].append(dict(town='057', width=width, height=height, arrival=True))
+    close(page, 'npc-panel')
 
 
 def load_town(page, town, cell, configure=None):
@@ -87,6 +124,6 @@ if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True)
     raise SystemExit(run_page(parser.parse_args().output, 'minimap-services-',
-        [__file__, 'web/maps/067/world.json', 'web/maps/060/world.json', 'tests/browser/test_skills_browser.py', 'tests/browser/test_world_shell_offline.py',
+        [__file__, 'tests/browser/experience_controls.py', 'web/maps/067/world.json', 'web/maps/060/world.json', 'tests/browser/test_skills_browser.py', 'tests/browser/test_world_shell_offline.py',
          'tests/fixtures/transition-entry-fixture.json', 'tests/fixtures/gameplay-fixture.json',
          'tests/fixtures/entry-packets.json'], verify))

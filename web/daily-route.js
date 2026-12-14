@@ -475,6 +475,11 @@ function plan(frame,e){
   if(route.status!=='ok')return {status:'no-route',reason:'no-current-gate-path',edge:e};
   const progress=p=>{
    if(!p||marker&&destination(p.goal)&&!landing(p.goal))return null;
+   // 1707 may keep both the start and the target of the last move.
+   // Finish on an adjacent step so our own endpoints fit the trade gate.
+   // The peer's endpoints still need an independent check at invitation.
+   if(e.kind==='meeting'&&destination(p.goal)&&
+      Math.max(Math.abs(from.x-p.goal.x),Math.abs(from.y-p.goal.y))>1)return null;
    const remaining=cost[safe.id(p.goal)];
    return remaining<before-1e-6?Object.freeze({...p,remaining,previousRemaining:before}):null;
   };

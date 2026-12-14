@@ -717,7 +717,7 @@ function dailyRouteText(edge){
  if(edge.kind==='meeting')return {
   button:'步行到会合点',target:'交易会合点',
   hint:'网页端约定的城内地标。双方可分别步行到此，不会自动发起交易。',
-  arrival:'已到交易会合点。双方停稳后，右键核对玩家姓名，再选择交换。'
+  arrival:'已到交易会合点。双方停稳后，右键核对姓名再选择交换。若仍提示距离过远，双方可退出重登核位。'
  };
  if(edge.kind==='supply'){
   if(label==='莫纳斯'&&edge.destination==='monas-'+edge.from){

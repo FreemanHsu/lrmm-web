@@ -38,7 +38,7 @@ const actual=(f,p)=>{
  const meeting=D.edge('057','meet-057');
  assert.equal(meeting.kind,'meeting');
  assert(!D.edge('059','meet-057'));
- for(const [x,y] of [[155,103],[132,82],[100,106],[117,98]]){
+ for(const [x,y] of [[155,103],[132,82],[100,106],[117,98],[111,99],[121,103],[116,108]]){
   const f=frame('057',{x,y}),owner=f.sim.player,m=f.live.motion.get(0);
   m.position_valid=true;
   for(const [z,u,v] of npcs)if(z==='057')
@@ -48,6 +48,7 @@ const actual=(f,p)=>{
    const p=D.plan(f,meeting);
    if(p.status==='at-meeting'){
     assert.deepEqual(owner.cell,{x:117,y:99});
+    assert.equal(Math.max(Math.abs(m.cell[0]-117),Math.abs(m.cell[1]-99)),1);
     assert(D.arrived(f,meeting));
     m.target=[117,98];assert(!D.arrived(f,meeting));
     m.target=[117,99];m.position_requires_resync=true;assert(!D.arrived(f,meeting));
