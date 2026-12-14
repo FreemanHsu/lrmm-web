@@ -22,13 +22,15 @@ def verify(page, out, report):
                ('monas-067', '9 莫纳斯')])
 
 
-def check_map(page, out, report, town, cell, hint, goals):
+def load_town(page, town, cell, configure=None):
     state = snapshot()
     state['epoch'] += int(town)
     state['map'] = state['world']['map'] = town
     state['world']['entities'] = {}
     state['world']['player']['cell'] = cell
     state['latest'][0].update(cell=cell, target=cell)
+    if configure:
+        configure(state)
     extra = None
     if town in ('060', '067'):
         data = json.loads((ROOT/'web/maps'/town/'world.json').read_text())
@@ -50,6 +52,10 @@ def check_map(page, out, report, town, cell, hint, goals):
       worldPreview.render();
       return !!minimapUI.terrain?.native && minimapUI.terrain.data.map===town;
     }""", arg=town)
+
+
+def check_map(page, out, report, town, cell, hint, goals):
+    load_town(page, town, cell)
     canvas = page.locator('#minimap-canvas')
     legend = page.locator('#minimap-legend')
     tip = page.locator('#minimap-tip')
