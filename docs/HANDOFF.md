@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-14
 
+[7i 同屏绘制](evidence/client-phase-10/crowd.md) 代码 31766ff6，709277d5 限定远端角色表非空才缓存。整合时先保留 9fdc818e 的 WorldScene.begin、对象队列和相机，再把本线 world-player.js 的 drawBase 调用移入 begin，替代原填色和 drawGround 两行。第五参数传当前场景是否有远端玩家。兼容旧接口的判断见[联合复核](evidence/client-7-10-review.md)。不要在两个入口重复铺地。未改另一工作树，五端沿用 7h 记录。
+
 [7h 五端实测](evidence/client-phase-7/stage-acceptance.md) 是最新组队和位置核对记录。普通网页实测后已解散队伍。运行 `python3 -B tools/review_full_party.py` 核对本机留存文件，不用于判断当前在线状态。五端日志最后离线代次为 1763、624、271、65、72。原有公会及资产保持，未登录芬莉。涉及共享菜单时保留上限可选、名单变更撤销旧入口以及服务端写前复核。
 
 [八 U 合成记录](CONTRACTS.md) 从 605970fa 起使用各端原运行目录的 pet-synthesis-journal.json。若有 pending、unconfirmed、conflict 或文件故障，核对原请求、完整回执、原槽、当前资产、技巧和独立存档。不得通过清文件、换目录、重复提交或猜测结果来解除保护。

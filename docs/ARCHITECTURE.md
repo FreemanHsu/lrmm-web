@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+当远端角色表非空时，地面由 [MapObjectRenderer.drawBase](../web/map-object-renderer.js) 按目标画布保留一张不透明底图，左右各多 128 像素，上下各多 64 像素。相机按原贴图方式舍入。越界、地图、地砖数组、图集或尺寸更换后重铺。使用中的地砖和图集保持只读。失去上下文即失效。独行场景传 buffered=false，清除缓存并直接绘制，避免三宠切图首帧开销。没有文档、无法建立画布、单边超过 8192 或总计超过 3145728 像素时直接铺图。每张缓冲按四字节计至多 12 MiB，不含浏览器额外分配。保留 drawGround 供直绘和对照。遮挡物、玩家、宠物、特效与输入仍每帧处理，见[五页回放](evidence/client-phase-10/crowd.md)。
+
 [七 C](evidence/client-phase-7/party.md) 的原服组队上限在 gateway/social_party.py，与解析、转让目标下标和邀请权限共用。web/social-ui.js 按当前连接的 capacity 显示人数。web/remote-presence.js 将名单版本绑定到远端角色右键目标，成员变化后按下时的选择不能沿用。队聊成员判断由网关执行。
 
 [八 H](evidence/client-phase-8/stage-acceptance.md) 由网关的 pet_revive_price 约束等级和税率，standalone 提供仓库存取名单并在写入前再核。页面只读本次能力和报价，原服与自研服继续共用宠物栏。离线浏览器样本与实服观察工具分别保留。
