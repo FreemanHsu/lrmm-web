@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const navigation=require('../../web/navigation.js');
 const contexts=[];
-function checkBadges(text,count=22){
+function checkBadges(text,count=23){
  assert.equal(text.length,count);
  for(const [i,[number,x,y]] of text.entries()){
   assert.equal(number,String(i+1));
@@ -97,12 +97,12 @@ ui.sync(state,3);ui.paint(frame);ui.destroy();blank();ui.sync(state,3);ui.paint(
  assert.match(legend.textContent,/5 仓库管理员　6 瞬移能手　7 贝乐/);
  assert.match(legend.textContent,/8 合成工会罗伊　9 武器装备商人　10 光荣石碑　11 狄默亚　12 巴勒特/);
  assert.match(legend.textContent,/13 阿弗莱德　14 赫斯　15 合成能手　16 兵斌　17 凯利克　18 体验道具/);
- assert.match(legend.textContent,/18 体验道具　19 莫纳斯　20 流氓兔 探险队（只看目的地）　21 坎布 探险队（只查入场券）　22 交易会合点/);
- assert.deepEqual(text.map(row=>row[0]),Array.from({length:22},(_,i)=>String(i+1)));
+ assert.match(legend.textContent,/18 体验道具　19 莫纳斯　20 流氓兔 探险队（只看目的地）　21 坎布 探险队（只查入场券）　22 交易会合点　23 德比/);
+ assert.deepEqual(text.map(row=>row[0]),Array.from({length:23},(_,i)=>String(i+1)));
  assert.deepEqual(text[6].slice(1),[209.71875,176.5703125]);
  const initial=text.splice(0);
  checkBadges(initial);
- for(const [value,label] of [['warehouse','仓库管理员'],['teleporter','瞬移能手'],['barret-057','巴勒特'],['hess-057','赫斯'],['ditt-057','合成能手'],['guild-057','兵斌'],['meet-057','交易会合点'],['kelly-057','凯利克'],['trial-057','体验道具'],['kambu-057','坎布 探险队（只查入场券）'],['expedition-057','流氓兔 探险队（只看目的地）'],['161','往马吉利塔东部']]){
+ for(const [value,label] of [['warehouse','仓库管理员'],['teleporter','瞬移能手'],['barret-057','巴勒特'],['hess-057','赫斯'],['ditt-057','合成能手'],['guild-057','兵斌'],['meet-057','交易会合点'],['debi-057','德比'],['kelly-057','凯利克'],['trial-057','体验道具'],['kambu-057','坎布 探险队（只查入场券）'],['expedition-057','流氓兔 探险队（只看目的地）'],['161','往马吉利塔东部']]){
   selector.value=value;active.paint(current);
   assert.ok(legend.textContent.includes(label+'（本段目标）'));
   assert.deepEqual(text.splice(0),initial);

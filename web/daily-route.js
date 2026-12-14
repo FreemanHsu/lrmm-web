@@ -211,7 +211,8 @@ const landmarks=new Map([
  ['monas-059',{map:'059',x:91,y:153,label:'莫纳斯',local:true}],
  ['monas-060',{map:'060',x:75,y:74,label:'莫纳斯',local:true}],
  ['monas-063',{map:'063',x:130,y:64,label:'莫纳斯',local:true}],
- ['meet-057',{map:'057',x:117,y:99,label:'交易会合点',local:true,meeting:true}]
+ ['meet-057',{map:'057',x:117,y:99,label:'交易会合点',local:true,meeting:true}],
+ ['debi-057',{map:'057',x:163,y:89,label:'德比'}]
 ]);
 // Presentation only. An intermediate map must still describe its own exit.
 function landmarkLabel(map,destination){
