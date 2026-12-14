@@ -42,10 +42,79 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
  assert.deepEqual(rows.map(r=>r.category),['一般','一般','世界','其他','其他']);
  assert.deepEqual(rows.map(r=>r.sheet),[true,false,true,false,false]);
  assert.equal(rows.at(-1).title,'未收录任务');
- assert.match(caption('106'),/1000 GP 在本服未启用/);
+ assert.match(caption('106',1),/1000 GP 在本服未启用/);
  assert.match(caption('141',1),/回贝乐/);
  assert.match(caption('141',2),/已完成/);
- assert.match(caption('139'),/消耗 10 张/);
+ assert.match(caption('139',1),/消耗 10 张/);
+}
+
+{
+ const {caption}=require('../../web/quest-journal.js');
+ const bag={};
+ const w={player:{type:3,level:29},inventory:{pocket:bag,equipment:{1:{slot:1,item:4411,count:1}}},quests:{132:2,133:1}};
+ const add=(slot,item,count)=>bag[slot]={slot,item,count};
+ const text=(id,state=1)=>caption(String(id),state,w);
+ add(0,4410,4);add(79,4410,2);add(1,4411,1);
+ assert.match(text(132),/控制装置固定板 6 \/ 6/);
+ assert.match(text(133),/还需升到 30 级[\s\S]*输入装置 1 \/ 2/);
+ w.player.level=30;add(2,4411,1);
+ assert.match(text(133),/已满足 30 级[\s\S]*输入装置 2 \/ 2/);
+ delete w.quests[132];assert.doesNotMatch(text(133),/背包|收取/);
+ w.player.type=2;assert.doesNotMatch(text(132),/收取/);
+ for(const [type,ids] of [[0,[114,117,118,119]],[1,[122,123,124,125]],[2,[128,129,130,131]],[3,[134,135,136,137]]]){
+  for(const id of ids){
+   w.player.type=(type+1)%4;
+   assert.match(text(id),/核对角色/);
+   assert.doesNotMatch(text(id),/背包持有|移除|口袋符合/);
+   w.player.type=type;
+   assert.match(text(id),/只读，未开放交付/);
+   assert.doesNotMatch(text(id,2),/口袋符合|背包持有|移除|尝试扣/);
+   assert.match(text(id,0),/待核对/);
+  }
+ }
+ w.player.type=0;assert.match(text(114),/从任务 115 开始/);
+ w.pets_snapshot_complete=true;
+ const pet=(slot,resource,level,storage=1)=>({storage,slot,resource,level,generation:100*resource+slot+storage*20});
+ w.pets={'1:0':pet(0,489,90),'1:1':pet(1,490,65),'0:2':pet(2,490,70,0)};
+ assert.match(text(117),/红蝙蝠龙 ×0/);
+ w.pets['1:1'].level=66;assert.match(text(117),/红蝙蝠龙 ×1/);
+ w.player.type=1;
+ add(4,4428,1);add(5,4427,4);
+ assert.match(text(122),/白色荒野（167，65）[\s\S]*4428） 1 \/ 1/);
+ assert.match(text(123),/4429） 0 \/ 1/);
+ w.pets={'1:0':pet(0,281,80),'1:1':pet(1,282,79),'1:2':pet(2,538,1)};
+ assert.match(text(124),/尝试移除[\s\S]*五尾狐 ×1、伊夫来克 ×1、风特思 ×0/);
+ w.pets['1:1'].generation=w.pets['1:2'].generation;
+ assert.match(text(124),/名单待同步/);
+ assert.match(text(125),/查验令牌，尝试扣除戒指/);
+ w.player.type=2;add(6,4442,1);assert.match(text(131),/尝试扣 5 枚[\s\S]*印章\(5\) 1 \/ 5/);
+ w.player.type=3;add(7,106,5);assert.match(text(136),/只检查 5 份[\s\S]*钢铁 5 \/ 10/);
+ assert.match(text(135),/呀呀鸟之翼 0 \/ 1/);
+ add(8,4419,10);add(9,4420,10);add(10,4421,3);
+ assert.match(text(140),/熟的香柚 3 \/ 10/);
+ add(11,4423,1);add(12,4422,2);
+ assert.match(text(142),/被封印的箱子 2 \/ 1/);
+ assert.match(text(145),/水果箱子 1 \/ 1/);
+ for(const state of [1,2,0]){
+  w.quests[146]=state;
+  assert.match(text(145,2),/记录冲突/);assert.match(text(146,state),/请求结束任务 145/);
+  assert.doesNotMatch(text(145),/背包持有|交给/);
+ }
+ add(13,178,1);add(14,178,3);add(15,179,2);
+ assert.match(text(107),/15 点奖励未启用.*全部[\s\S]*项链 ×4、女神的腰带 ×2、精灵的戒指 ×0/);
+ assert.match(text(104),/只查验.*项链[\s\S]*4 \/ 1/);
+ assert.match(text(106,2),/全部三类圣物，包括重复件，未开放交付/);
+ for(const id of [1,2,104,105,106,132,133,138,139,140,141,142,143,144]){
+  assert.doesNotMatch(text(id,2),/背包持有|永久移除|交付一份|收取|采摘|交出/);
+  assert.match(text(id,255),/待核对/);
+ }
+ w.pets={'1:0':pet(0,61,2),'0:1':pet(1,61,8,0)};
+ assert.match(text(143),/永久移除[\s\S]*口袋 1 只，出战 1 只/);
+ bag[79].slot=3;
+ for(const id of [1,2,107,136,140,169])assert.match(text(id),/待同步/);
+ w.player.type=1;assert.match(text(121),/4427）待同步/);
+ w.player.type=2;assert.match(text(127),/印章\(1\) 待同步/);
+ console.log('Quest sheets: four classes, ambiguous costs, legacy log conflicts, separated items and pets passed');
 }
 
 {
@@ -113,13 +182,13 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
 {
  const {caption}=require('../../web/quest-journal.js');
  const w={player:{type:1,level:9},quests:{120:1},inventory:{pocket:{},equipment:{}}};
- const f={player:{type:2,level:30},quests:{126:1},inventory:{pocket:{0:{item:4437,count:3}}}};
+ const f={player:{type:2,level:30},quests:{126:1},inventory:{pocket:{0:{slot:0,item:4437,count:3}}}};
  assert.match(caption('126',1,f),/赫斯[\s\S]*泡泡龙的角 3 \/ 10.*来源待核/);
  assert.doesNotMatch(caption('126',1,w),/交出/);
- const complete={...f,quests:{126:2},inventory:{pocket:{12:{item:4438,count:1}}}};
+ const complete={...f,quests:{126:2},inventory:{pocket:{12:{slot:12,item:4438,count:1}}}};
  assert.match(caption('126',2,complete),/已满足 30 级要求[\s\S]*找赫斯接第二阶段/);
  assert.doesNotMatch(caption('126',2,{...complete,player:{type:2,level:29}}),/找赫斯接/);
- assert.doesNotMatch(caption('126',2,{...complete,inventory:{pocket:{1:{item:4438,count:1},2:{item:4438,count:1}}}}),/找赫斯接/);
+ assert.doesNotMatch(caption('126',2,{...complete,inventory:{pocket:{1:{slot:1,item:4438,count:1},2:{slot:2,item:4438,count:1}}}}),/找赫斯接/);
  assert.doesNotMatch(caption('126',2,{...complete,inventory:f.inventory}),/找赫斯接/);
  assert.match(caption('126',2,{...complete,quests:{126:2,127:1}}),/查看第二阶段日志/);
  assert.match(caption('126',2,{...complete,quests:{126:2,127:2}}),/第二阶段也已完成.*博士鹰王核心/);
@@ -134,7 +203,7 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
  assert.match(text,/预计获得.*4427.*600 经验.*30 级/);
  w.quests[120]=2;
  assert.match(caption('120',2,w),/已完成[\s\S]*4427）0 \/ 1[\s\S]*接第二阶段/);
- w.inventory.pocket={1:{item:4427,count:1},2:{item:4432,count:3},4:{item:4432,count:4}};
+ w.inventory.pocket={1:{slot:1,item:4427,count:1},2:{slot:2,item:4432,count:3},4:{slot:4,item:4432,count:4}};
  w.inventory.equipment[1]={item:4432,count:3};
  assert.match(caption('120',2,w),/4427）1 \/ 1/);
  w.quests[121]=1;w.player.level=30;
@@ -184,7 +253,7 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
  paint(w,false);assert.equal(list.children[0].dataset.quest,'121');
  const selected=list.children[0],second=sheet.children[0];
  assert.match(second.textContent,/4432）0 \/ 10/);
- w.inventory.pocket[3]={item:4432,count:10};paint(w,false);
+ w.inventory.pocket[3]={slot:3,item:4432,count:10};paint(w,false);
  assert.equal(list.children[0],selected);assert.equal(sheet.children[0],second);
  assert.match(second.textContent,/4432）10 \/ 10/);
  list.children.at(-1).onclick();
@@ -229,7 +298,7 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
  assert.doesNotMatch(sheet.children[0].textContent,/600 经验/);
  w.quests={169:1};w.inventory={pocket:{}};paint(w,false);
  assert.match(sheet.children[0].textContent,/解除诅咒药水 0 \/ 1/);
- w.inventory.pocket[4]={item:8019,count:1};paint(w,false);
+ w.inventory.pocket[4]={slot:4,item:8019,count:1};paint(w,false);
  assert.match(sheet.children[0].textContent,/药水 1 \/ 1/);
  w.quests={169:2,170:1};paint(w,false);list.children[0].onclick();
  assert.match(sheet.children[0].textContent,/制作暂未开放/);

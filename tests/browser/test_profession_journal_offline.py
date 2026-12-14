@@ -1,0 +1,97 @@
+"""Quest captions, server-only rows and item updates. Synthetic state, no services."""
+from argparse import ArgumentParser
+from offline_page import run_page
+from test_world_shell_offline import VIEWPORTS, seed
+from experience_controls import front, close, SOURCE
+
+
+def verify(page, out, report):
+    seed(page)
+    page.set_default_timeout(3500)
+    book = page.locator('#quest-journal')
+    image, note = book.locator('img'), book.locator('figcaption')
+    page.evaluate("""()=>{
+      const w=worldPreview.liveWorld;
+      w.inventory.pocket=Object.fromEntries([178,178,4428,4411,106,4442,4420,4421,4423,4422].map(
+        (item,slot)=>[slot,{...w.inventory.pocket[0],slot,item,count:slot===4?5:1}]));
+      w.pets={'1:1':{storage:1,slot:1,resource:490,level:65,generation:9201}};
+      w.pets_snapshot_complete=true;
+      window.journalSeed=(type,quests)=>{
+        Object.assign(w.player,{type,level:50});w.quests=quests;
+        w.pets['1:1'].level=65;w.inventory.pocket[4].count=5;questActionUI.paint();
+      };
+      window.journalEdit=key=>{
+        if(key==='pet')w.pets['1:1'].level=66;
+        if(key==='stale')w.pets_snapshot_complete=false;
+        if(key==='fresh')w.pets_snapshot_complete=true;
+        if(key==='bag')w.inventory.pocket[4].count=10;
+        if(key==='role')w.player.type=1;
+        if(key==='closed')w.quests[136]=2;
+        if(key==='partial')w.quests_snapshot_complete=false;
+        if(key==='full')w.quests_snapshot_complete=true;
+        questActionUI.paint();
+      };
+    }""")
+    for width,height in VIEWPORTS:
+        page.set_viewport_size(dict(width=width,height=height))
+        page.evaluate("journalSeed(0,{114:1,117:1,118:1,119:1})")
+        front(page,'quest-panel')
+        seen=[]
+        for role,ids in ((0,[114,117,118,119]),(1,[122,123,124,125]),(2,[128,129,130,131]),
+                         (3,[132,133,134,135,136,137]),(3,[107,139,140,142,143,145,146])):
+            quests={str(i):2 if i==132 else 1 for i in ids}
+            page.evaluate('([type,log])=>journalSeed(type,log)',[role,quests])
+            assert book.locator('button').count()==len(ids)
+            for q in ids:
+                button=book.locator(f'[data-quest="{q}"]')
+                button.click()
+                assert button.get_attribute('aria-pressed')=='true'
+                assert image.get_attribute('src')==f'quest-journal/{q}.png'
+                assert image.evaluate("""async el=>{await el.decode();window.sheetBefore=el;
+                    return el.naturalWidth===305&&el.naturalHeight===252}""")
+                text=note.inner_text()
+                if q in (114,117,118,119,122,123,124,125,128,129,130,131,134,135,136,137):
+                    assert '只读' in text and '未开放交付' in text
+                for token in {
+                    107:['15 点奖励未启用','项链 ×2'],114:['115 开始'],117:['红蝙蝠龙 ×0'],
+                    122:['白色荒野（167，65）','4428） 1 / 1'],124:['三种宠物'],131:['印章(5) 1 / 5'],
+                    132:['已完成'],133:['输入装置 1 / 2'],135:['呀呀鸟之翼 0 / 1'],
+                    136:['钢铁 5 / 10'],140:['熟的香柚 1 / 10'],142:['被封印的箱子 1 / 1'],
+                    143:['永久移除'],145:['记录冲突'],146:['记录冲突']}.get(q,[]):
+                    assert token in text,(q,text)
+                note.scroll_into_view_if_needed()
+                assert note.evaluate("""el=>{
+                  const r=el.getBoundingClientRect(),p=el.closest('.play-panel').getBoundingClientRect();
+                  return r.left>=p.left&&r.right<=p.right+1&&r.bottom<=p.bottom+1&&r.top>=p.top&&
+                    r.bottom<=innerHeight&&!scrollY&&el.scrollWidth<=el.clientWidth+1&&
+                    document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el;
+                }"""),(width,q)
+                if q in (107,124,131,136,146):
+                    page.screenshot(path=out/f'{width}-{q}.png')
+                if q==117:
+                    for key,token in [('pet','红蝙蝠龙 ×1'),('stale','名单待同步'),('fresh','红蝙蝠龙 ×1')]:
+                        page.evaluate('key=>journalEdit(key)',key)
+                        assert token in note.inner_text() and image.evaluate('el=>el===sheetBefore')
+                if q==136:
+                    for key,token in [('bag','钢铁 10 / 10'),('role','核对角色类型')]:
+                        page.evaluate('key=>journalEdit(key)',key)
+                        assert token in note.inner_text() and image.evaluate('el=>el===sheetBefore')
+                    page.evaluate('([type,log])=>journalSeed(type,log)',[role,quests])
+                    page.evaluate("journalEdit('closed')")
+                    assert '日志已完成' in note.inner_text() and '背包持有' not in note.inner_text()
+                seen.append(q)
+        page.evaluate("journalEdit('partial')")
+        assert book.is_hidden()
+        page.evaluate("journalEdit('full')")
+        assert book.is_visible() and not page.evaluate('__offlineForbidden')
+        close(page,'quest-panel')
+        report['checks'].append(dict(width=width,height=height,quests=seen))
+    report.update(synthetic=True,live=False)
+
+
+if __name__=='__main__':
+    parser=ArgumentParser()
+    parser.add_argument('--output',required=True)
+    args=parser.parse_args()
+    raise SystemExit(run_page(args.output,'profession-journal-',(__file__,SOURCE,
+        'tests/browser/test_world_shell_offline.py','docs/evidence/t716-pet-heal-actual02/report.json'),verify))

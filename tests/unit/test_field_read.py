@@ -42,6 +42,26 @@ class FieldReads(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(calls, ['GetItemCount']*13 + ['GetSwitchCount']*2 if rid == 339 else ['GetSwitchCount'])
             self.assertEqual(capabilities()[str(rid)], {'open':True, 'choices':[]})
 
+    async def test_cactus_choice_is_not_a_read_even_with_jane_quest(self):
+        self.b.world['player'].update(type=1,level=50)
+        self.b.world['quests']={'120':2,'121':2,'122':1}
+        self.b.world['quests_snapshot_complete']=True
+        prompt='你可以在附近的绿洲看到一些植物，你会做些什么呢？'
+        packet=bytes([0xa7,3,0,2,0,0])+prompt.encode('gb18030')+bytes([0,2,0])+(
+            '我要收集点东西'.encode('gb18030'))+bytes([0])
+        for seq,rid in enumerate((310,309,308),1):
+            self.place(rid)
+            request=dict(self.obj,request_id=f'cactus-{rid}')
+            await self.b.api_post('/api/npc/open',request)
+            await self.b.on_packet(packet,seq)
+            self.assertEqual(self.b.dialog['options'][0]['text'],'我要收集点东西')
+            with self.assertRaisesRegex(ValueError,'选项'):
+                await self.b.api_post('/api/npc/select',dict(request,choice=2,
+                    revision=self.b.dialog['revision'],request_id=f'gather-{rid}'))
+            await self.b.api_post('/api/npc/close',dict(epoch=1,request_id=request['request_id']))
+        self.assertEqual(self.sent,[bytes.fromhex('a603000100')]*3)
+        self.assertEqual(self.b.world['quests'],{'120':2,'121':2,'122':1})
+
     async def test_trial_canyon_and_cavern_first_page_only(self):
         # The pass helper in D006 is defined before the first menu, but only
         # called on choices 2 and 12. The other two entries are Lua 5.1 PCs.

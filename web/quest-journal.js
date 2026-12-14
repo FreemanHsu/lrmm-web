@@ -15,22 +15,24 @@
  const profession=id=>['115','116','120','121','126','127'].includes(id);
  const mentor='马吉利塔（057）阿弗莱德（88，131）';
  // D008.0.1 counts occupied pocket slots, not deployed pets or the species' base level.
- function dittProgress(w,resource=488,level=26){
-  const unknown='宠物名单待同步。';
-  if(w.pets_snapshot_complete!==true||!w.pets||typeof w.pets!=='object'||Array.isArray(w.pets))return unknown;
-  const pocket=[],seen=new Set();
-  const deployed=[];
+ function petRoster(w){
+  if(w?.pets_snapshot_complete!==true||!w.pets||typeof w.pets!=='object'||Array.isArray(w.pets))return null;
+  const seen=new Set();
   for(const [key,p] of Object.entries(w.pets)){
    if(!p||!Number.isInteger(p.slot)||p.slot<0||key!==p.storage+':'+p.slot||
       !(p.storage===0&&p.slot<3||p.storage===1&&p.slot<20)||
       !Number.isSafeInteger(p.generation)||p.generation<1||seen.has(p.generation)||
       !Number.isInteger(p.resource)||p.resource<1||p.resource>65535||
-      !Number.isInteger(p.level)||p.level<1||p.level>65535)return unknown;
+      !Number.isInteger(p.level)||p.level<1||p.level>65535)return null;
    seen.add(p.generation);
-   if(p.resource!==resource)continue;
-   if(p.storage===1)pocket.push(p);
-   else deployed.push(p);
   }
+  return Object.values(w.pets);
+ }
+ function dittProgress(w,resource=488,level=26){
+  const rows=petRoster(w);
+  if(!rows)return '宠物名单待同步。';
+  const pocket=rows.filter(p=>p.resource===resource&&p.storage===1);
+  const deployed=rows.filter(p=>p.resource===resource&&p.storage===0);
   const count=pocket.filter(p=>p.level>=level).length;
   let line='口袋达标 '+count+' 只。';
   if(pocket.length===1)line+='当前 '+pocket[0].level+' 级'+(pocket[0].variant===1?'，待复活':'')+'。';
@@ -51,15 +53,9 @@
   lines.push(state===1?'已接取':'已完成');
   if(!Number.isInteger(world?.player?.type))return lines.concat('角色类型待同步。').join('\n');
   if(world.player.type!==(ditt?0:finn?2:1))return lines.concat('请切换到接取任务的'+role+'，再核对进度。').join('\n');
-  const level=world.player.level,log=world.quests;
-  const at=needed=>Number.isInteger(level)&&level>0?'当前 '+level+' 级，'+(level>=needed?'已满足 '+needed+' 级要求。':'还需升到 '+needed+' 级。'):'需要 '+needed+' 级，当前等级待同步。';
-  const bag=world.inventory?.pocket;
-  const rows=bag&&typeof bag==='object'&&!Array.isArray(bag)?Object.values(bag):null;
-  const count=item=>{
-   if(!rows)return '待同步';
-   const stacks=rows.filter(r=>r?.item===item);
-   return stacks.every(r=>Number.isSafeInteger(r.count)&&r.count>0)?stacks.reduce((n,r)=>n+r.count,0):'待同步';
-  };
+  const level=world.player.level,log=world.quests,totals=pocketTotals(world);
+  const at=needed=>levelText(world,needed);
+  const count=item=>totals?(totals.get(item)||0):'待同步';
   if(id==='116'){
    if(log?.[115]!==2)return lines.concat('请先核对任务 115 的完成记录。').join('\n');
    lines.push('合成能手（152，47）。115 领奖时请核对 20000 经验及进阶红蝙蝠龙，两种宠物同名。');
@@ -171,29 +167,121 @@
   if(!totals)return risk+'\n背包数量待同步。';
   return risk+'\n背包持有 · '+ids.map(i=>materials.get(i)+' ×'+(totals.get(i)||0)).join('、');
  }
+ // Later profession stages are read-only. Counts are possession, never proof of
+ // hidden script switches, application of a cost, or an award.
+ const roles=['迪特','简','芬莉','波伊'];
+ const advanced=new Map([
+  ['114',[0,0,[],'原图有第一阶段。本服从任务 115 开始，未核实本页的接取和发奖。']],
+  ['117',[0,70,[],'需口袋中对应阶段的红蝙蝠龙达到 66 级。',[[490,'红蝙蝠龙',66]]]],
+  ['118',[0,90,[],'需口袋中对应阶段的红蝙蝠龙达到 86 级。',[[491,'红蝙蝠龙',86]]]],
+  ['119',[0,110,[],'需口袋中对应阶段的红蝙蝠龙达到 106 级。',[[492,'红蝙蝠龙',106]]]],
+  ['122',[1,50,[[4428,'继承者的戒指（4428）',1]],'三处仙人掌中，仅白色荒野（167，65）的后续选项会写入调查记录。当前只能查看首轮对话。']],
+  ['123',[1,70,[[4429,'继承者的戒指（4429）',1],[4433,'双斧铠魔的手臂部件',1]],'脚本还会移除这一阶段的五尾狐。',[[537,'五尾狐',1]]]],
+  ['124',[1,90,[[4430,'继承者的戒指（4430）',1]],'原图写二选一。伊夫来克或风特思须达 80 级，脚本却尝试移除这两种宠物和五尾狐共三种宠物。',[[538,'五尾狐',1],[281,'伊夫来克',80],[282,'风特思',80]]]],
+  ['125',[1,110,[[4431,'继承者的戒指（4431）',1],[4434,'贝赫鲁家族令牌',1]],'脚本查验令牌，尝试扣除戒指。图示宠物奖励待核。']],
+  ['128',[2,50,[[4439,'做的好印章(2)',1],[4445,'变异大红鹰的羽毛',20]],'还会扣除上阶段的印章。']],
+  ['129',[2,70,[[4440,'做的好印章(3)',1],[4446,'毒针王蜂的针',10]],'还会扣除印章并移除博士鹰王。',[[539,'博士鹰王',1]]]],
+  ['130',[2,90,[[4441,'做的好印章(4)',1],[4447,'毒骨龙的燃烧的碟子',1]],'脚本仅请求发放一枚做的好印章(5)，请保留。']],
+  ['131',[2,110,[[4448,'蓝龙的王冠',1],[4442,'做的好印章(5)',5]],'脚本尝试扣 5 枚印章并移除博士鹰王。上阶段只发 1 枚，实际结算待核。',[[540,'博士鹰王',1]]]],
+  ['134',[3,50,[[4412,'控制杠杆',1]],'脚本先尝试发放机械鸵鸟，再扣杠杆。']],
+  ['135',[3,70,[[4414,'苏夫来克的部品',1],[4415,'苏夫来克之手',2],[4416,'呀呀鸟之翼',1]],'原图写翅膀 2 个，本服脚本只扣 1 个，还会移除机械鸵鸟。',[[541,'机械鸵鸟',1]]]],
+  ['136',[3,90,[[105,'铁',10],[106,'钢铁',10]],'钢铁只检查 5 份，脚本却尝试扣 10 份。下方按请求扣除量显示。']],
+  ['137',[3,110,[[107,'西斯塔娜之魂',1]],'还会移除上阶段的机械鸵鸟。',[[542,'机械鸵鸟',1]]]]
+ ]);
+ function inventoryLine(w,materials){
+  const totals=pocketTotals(w);
+  return totals?'背包持有 · '+materials.map(([id,name,need])=>name+' '+(totals.get(id)||0)+' / '+need).join('、'):'背包数量待同步。';
+ }
+ function levelText(w,needed){
+  const n=w?.player?.level;
+  return Number.isInteger(n)&&n>0&&n<=255?'当前 '+n+' 级，'+(n>=needed?'已满足 '+needed+' 级要求。':'还需升到 '+needed+' 级。'):'需要 '+needed+' 级，当前等级待同步。';
+ }
+ function advancedText(id,state,w){
+  const [type,level,items,note,pets]=advanced.get(id);
+  const title=roles[type]+'专属';
+  if(w?.player?.type!==type)return title+'。请核对角色类型。';
+  if(state===2)return title+' · 日志已完成。消耗、奖励以实际记录为准。';
+  if(state!==1)return title+' · 状态待核对。';
+  const lines=[title+' · 本页只读，未开放交付。'];
+  if(level)lines.push(levelText(w,level));
+  lines.push(note);
+  if(items.length)lines.push(inventoryLine(w,items));
+  if(pets){
+   const rows=petRoster(w);
+   if(!rows)lines.push('宠物名单待同步。');
+   else lines.push('口袋符合等级 · '+pets.map(([species,name,min])=>name+' ×'+
+    rows.filter(p=>p.storage===1&&p.resource===species&&p.level>=min).length).join('、')+'。');
+   lines.push('同名宠物分阶段统计。请保留口袋中的同种宠物。');
+  }
+  return lines.join('\n');
+ }
+ // These captions describe the current row only. Finished tasks must not
+ // prompt another delivery, even if the same items are still in the bag.
+ const legacy=new Map([
+  ['1',[[[354,'声音的起源',1],[355,'声音的传播',1],[356,'声音的消失',1]],'马吉利塔的德比仅查验三珠。接取繁殖之树时才各扣一颗。']],
+  ['2',[[[357,'恢复之叶',1]],'接取时消耗三珠。提交时神树还会扣一枚恢复之叶。']],
+  ['104',[[[178,'祝福项链',1]],'埃克特只查验项链。']],
+  ['105',[[[179,'女神的腰带',1]],'凌柏林只查验腰带。']],
+  ['106',[[[180,'精灵的戒指',1]],'洛维德只查验戒指。']],
+  ['132',[[[4410,'控制装置固定板',6]],'马吉利塔的狄默亚（128，86）收取六块固定板。请核对 600 经验。']],
+  ['133',[[[4411,'输入装置',2]],'马吉利塔的狄默亚（128，86）收取两个输入装置。请核对 20000 经验。',30]],
+  ['138',[[],'马吉利塔的贝乐检查等级，提交时不用交材料。',10]],
+  ['139',[[[4418,'莱皮恩的皮',10]],'对白提到拳击兔的皮。实际消耗 10 张莱皮恩的皮。',15]],
+  ['140',[[[4421,'熟的香柚',10]],'在欧文草原的香气之树采摘。未熟和熟透的香柚都不计入。',20]],
+  ['141',[[],'在劳吉塔地下 4 层读完石碑后回贝乐处核对。看到石碑不能证明已完成。',25]],
+  ['142',[[[4422,'被封印的箱子',1]],'接取时领取箱子，送到米格瑞塔的媞特处。无需再回贝乐。',25]],
+  ['143',[[],'原服可能永久移除口袋中全部达Q拉。请先核对唯一一只、未出战且没有装备的达Q拉。']],
+  ['144',[[[4436,'变种大嘴怪的样品',1]],'交付一份样品。请为飞天龙留出一个宠物口袋空位。',20]],
+  ['145',[[[4423,'水果箱子',1]],'从米格瑞塔农场主处领箱，交给黑尔斯波的水果商贩。']]
+ ]);
+ function legacyText(id,state,w){
+  if(id==='146'||id==='145'&&Object.hasOwn(w?.quests||{},146))
+   return '任务记录冲突。鲁啵的任务 146 会请求结束任务 145。请保留水果箱子和克拉卡斯果实，暂停交付。不能仅凭经验或完成标记判断送达。';
+  const goddess=['104','105','106'].includes(id);
+  const boi=id==='132'||id==='133';
+  if(boi&&w?.player?.type!==3)return '波伊专属。请核对角色类型。';
+  const warning=goddess?'图示 1000 GP 在本服未启用。请保留三件圣物。':'';
+  if(state===2){
+   if(id==='106')return '日志已完成。'+warning+'后续分支可能扣除全部三类圣物，包括重复件，未开放交付。';
+   if(boi&&id==='132'&&!Object.hasOwn(w.quests||{},133))
+    return '波伊专属 · 日志已完成。'+levelText(w,30)+'达到 30 级可再找狄默亚。';
+   return '日志已完成。'+(warning||'物品变化和奖励请核对实际记录。');
+  }
+  if(state!==1)return '任务状态待核对。';
+  if(id==='133'&&w?.quests?.[132]!==2)return '波伊专属。请先核对第一阶段完成记录。';
+  const [items,info,lv]=legacy.get(id),lines=[];
+  if(boi)lines.push('波伊专属 · 按背包统计，不计击杀次数。');
+  if(lv)lines.push(levelText(w,lv));
+  lines.push(info+warning);
+  if(items.length)lines.push(inventoryLine(w,items));
+  if(id==='143'){
+   const pets=petRoster(w)?.filter(p=>p.resource===61);
+   lines.push(!pets?'宠物名单待同步。':'达Q拉 · 口袋 '+pets.filter(p=>p.storage===1).length+' 只，出战 '+pets.filter(p=>p.storage===0).length+' 只。');
+  }
+  return lines.join('\n');
+ }
+ function goddessFinal(state,w){
+  const warning='本服未核实任务 107 的起止记录。原图的 15 点奖励未启用。';
+  if(state!==1)return warning+'请保留三件圣物。';
+  const totals=pocketTotals(w);
+  return warning+'该分支尝试扣除背包中的全部三类圣物，包括重复件。未开放交付。\n'+
+   (totals?'背包持有 · 祝福项链 ×'+(totals.get(178)||0)+'、女神的腰带 ×'+(totals.get(179)||0)+'、精灵的戒指 ×'+(totals.get(180)||0):'背包数量待同步。');
+ }
  function caption(id,state,world){
+  if(advanced.has(id))return advancedText(id,state,world);
+  if(id==='107')return goddessFinal(state,world);
+  if(legacy.has(id)||id==='146')return legacyText(id,state,world);
   if(stones.has(id))return stoneText(id,state,world);
   if(tree.has(id))return treeText(id,state,world);
   if(id==='169'){
    if(state===2)return world?.quests?.[170]===1?'已完成。第二阶段已接取。':'已出示药水。交药须继续与凯利克的原对话并另行确认。';
    if(state!==1)return '任务状态待核实。';
-   const p=world?.inventory?.pocket;
-   const n=p?Object.values(p).filter(v=>v.item===8019).reduce((a,v)=>a+v.count,0):'待同步';
+   const totals=pocketTotals(world);
+   const n=totals?(totals.get(8019)||0):'待同步';
    return '马吉利塔 · 凯利克（130，95）。解除诅咒药水 '+n+' / 1。特殊道具商人（97，104）有售。出示与交药分开确认。';
   }
   if(id==='170')return '凯利的测试第二阶段。强化制作暂未开放。';
   if(profession(id))return professionText(id,state,world);
-  if(id==='141'&&state===2)return '勇士工会第4阶段已完成，石碑无需再读。';
-  if(['104','105','106'].includes(id))return '图示 1000 GP 在本服未启用。请保留取得的圣物。';
-  if(id==='139')return '按背包里的莱皮恩的皮计数。交付会消耗 10 张。';
-  if(id==='132')return '波伊专属。收集 6 个控制装置固定板，交给马吉利塔的狄默亚。';
-  if(id==='133')return '波伊专属。达到 30 级后收集两个输入装置。';
-  if(id==='143')return '原服可能移除口袋中全部达Q拉。请先收回出战宠物，只留一只无装备的达Q拉，确认愿意永久交出。';
-  if(id==='144')return '交付一份样品，先给奖励飞天龙留出一个宠物口袋空位。';
-  if(id==='140')return '仅熟的香柚可以交付。熟透的香柚不能入药。';
-  if(id==='141')return '读完石碑后回贝乐处核对，石碑不直接确认进度。';
-  if(id==='142')return '将被封印的箱子交给米格瑞塔的媞特，无需再回贝乐处。';
-  if(id==='145')return '从米格瑞塔的农场主领取水果箱子，交给黑尔斯波的水果商贩。';
   return '原版任务说明 · 奖励以服务器实际发放为准';
  }
  function mount(panel){
@@ -209,7 +297,8 @@
    for(const node of list.children)node.setAttribute('aria-pressed',String(node.dataset.quest===selected));
    const note=document.createElement('figcaption');
    guide=null;
-   if(tree.has(row.id)||stones.has(row.id)||profession(row.id)||['169','170'].includes(row.id)){
+   if(row.sheet||tree.has(row.id)||stones.has(row.id)||profession(row.id)||advanced.has(row.id)||
+      legacy.has(row.id)||['107','146','169','170'].includes(row.id)){
     guide=note;note.style.whiteSpace='pre-line';refreshGuide();
    }
    if(!row.sheet){
@@ -221,7 +310,7 @@
    image.width=305;image.height=252;image.loading='lazy';
    image.onerror=()=>{if(image.parentNode===sheet)image.replaceWith('原版任务页未载入。')};
    image.src='quest-journal/'+row.id+'.png';
-   if(!guide)note.textContent=caption(row.id,row.state,session);
+
    sheet.replaceChildren(image,note);
   }
   return (world,busy,operation)=>{
