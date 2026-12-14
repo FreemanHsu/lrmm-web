@@ -70,7 +70,12 @@ class SelfEvasionPresentation {
   return instance.tick;
  }
  pose(){
-  const tick=this._tick();if(tick===null||tick>=30||this.current.poseCancelled)return null;
+  const tick=this._tick();if(tick===null||this.current.poseCancelled)return null;
+  return this.poseAt(tick);
+ }
+ // Remote casters have their own clock. Never advance the local sound or pose.
+ poseAt(tick){
+  if(this.destroyed||!this.pack||!Number.isInteger(tick)||tick<0||tick>=30)return null;
   let elapsed=tick*25;
   for(let step=0;step<this.pack.actor.step_ms.length;step++){
    const duration=this.pack.actor.step_ms[step];
@@ -82,6 +87,10 @@ class SelfEvasionPresentation {
  cancelPose(){if(this.current)this.current.poseCancelled=true}
  draw(ctx,position,camera){
   const tick=this._tick();if(tick===null)return;
+  this.drawAt(tick,ctx,position,camera);
+ }
+ drawAt(tick,ctx,position,camera){
+  if(this.destroyed||!this.pack||!Number.isInteger(tick)||tick<0||tick>=41)return;
   if(!position||!camera||![position.x,position.y,camera.x,camera.y].every(Number.isFinite))return;
   const step=tick>=40?0:Math.floor(tick/2),frame=this.pack.frames[this.pack.steps[step]];
   if(frame.width===0||frame.height===0)return;

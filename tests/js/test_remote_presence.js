@@ -164,6 +164,26 @@ const load=async image=>{image.onload();await Promise.resolve()};
  sendShield({});assert.equal(scene.castFrame({...current(),entry_generation:12},0),null);
  assert.equal(scene.casts.size,0);assert.equal(JSON.stringify(liveWorld.player),context);
  delete window.ownerShieldPresentation;delete globals.currentShieldBinding;
+ const evasion={...self,skill:1,level:2},ticks=[],dodgePoses=[];
+ window.selfEvasionPresentation={drawAt:tick=>ticks.push(tick),poseAt:tick=>{dodgePoses.push(tick);return null}};
+ const dodge=patch=>{emit('skill_broadcast',{...evasion,...patch,id:++next});draw(current())};
+ for(const patch of [{level:0},{level:4},{raw_result:0},{target_entry_generation:8},
+  {target:pet.key,target_kind:1,target_entry_generation:12}])dodge(patch);
+ current().type=1;dodge({});current().type=0;
+ assert.deepEqual(ticks,[]);
+ for(const level of [1,2,3]){
+  globals.performance.now=()=>2500;dodge({level});
+  globals.performance.now=()=>2550;emit('skill_broadcast',{...evasion,level,id:next});draw(current());
+  assert.deepEqual(ticks,[0,2]);assert.deepEqual(dodgePoses,[0,2]);
+  game.attacks.set(hero.key,2550);draw(current());game.attacks.clear();
+  globals.performance.now=()=>3500;draw(current());assert.equal(ticks.at(-1),40);
+  assert.deepEqual(dodgePoses,[0,2]);
+  globals.performance.now=()=>3525;draw(current());assert.equal(scene.casts.size,0);
+  ticks.length=dodgePoses.length=0;
+ }
+ dodge({});assert.equal(scene.castFrame({...current(),type:3},0),null);
+ assert.equal(scene.casts.size,0);assert.equal(JSON.stringify(liveWorld.player),context);
+ delete window.selfEvasionPresentation;
  globals.performance.now=()=>1000;
  const monster={kind:4,id:56,key:'4:56',entry_generation:14,status:0,hp:60,resource:99,cell:[4,6],direction:0};
  enter(monster);
