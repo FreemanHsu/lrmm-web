@@ -1,6 +1,8 @@
 # 当前事实 · 2026-12-15
 
-12 月 15 日 [八 AC](evidence/client-phase-8/stage-acceptance.md) 补遮蔽术的同槽换宠提示与重新选择，仅隔离回归。存档沿用[八 AB](evidence/client-phase-8/skills.md) 甲丁已在 057（73，78）重登。甲恢复原三宠与仓库，遮蔽术失败且未扣 MP，丁没有收到广播。五端均离线，无新增未决。乙、丙简和戊的存档位置未变。双端成功效果仅通过隔离回放，联合验收仍未通过。
+12 月 15 日 [十 AD](evidence/client-phase-10/events.md#L265) 三端同屏。甲查到空仓，丁戊均无仓库权限。甲丁在 057（117，91）独立重登，戊在 057（117，99）。乙、丙简仍在 006。五端离线，无新增未决。实服未验证非空清单和存取。
+
+此前 12 月 15 日 [八 AC](evidence/client-phase-8/stage-acceptance.md) 补遮蔽术的同槽换宠提示与重新选择，仅隔离回归。存档沿用[八 AB](evidence/client-phase-8/skills.md) 甲丁已在 057（73，78）重登。甲恢复原三宠与仓库，遮蔽术失败且未扣 MP，丁没有收到广播。五端均离线，无新增未决。乙、丙简和戊的存档位置未变。双端成功效果仅通过隔离回放，联合验收仍未通过。
 
 此前 12 月 15 日 [九 AM](evidence/client-phase-9/travel.md) 甲在 057（155，100）独立重登，未传送。丁戊沿用[七 S](evidence/client-phase-7/party.md) 057（117，99）。乙和丙简沿用八 X，仍在 006。五端关停末行 1862、772、332、130、124，均离线，未新增未决。[十 AC](evidence/client-phase-10/guild-research.md)共用本地答复倒计时，入会部分只做隔离回归。联合验收仍未通过。
 

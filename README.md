@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+在马吉利塔的兵斌附近，符合条件的测试公会会员可以先查名单，再查看公会仓库。查询只读，刷新不会再次打开仓库。实服核到空仓，逐格明细已用合成样本验证。见[玩家指南](docs/WORLD-LOOP.md)和[三端记录](docs/evidence/client-phase-10/events.md#L265)。
+
 现在能在同屏看到符合条件的出战宠对主人施放遮蔽术的动作。旁观效果已用浏览器回放验证。实服这一次施放失败，未扣 MP。见[操作指南](docs/WORLD-LOOP.md)和[双端记录](docs/evidence/client-phase-8/skills.md)。
 
 组队和入会邀请现在显示各自的本地答复时间。刷新不会延长时间，到期不自动回复。与巴勒特交谈时，若等级或传送人变化，请关闭旧对话后重新询问。见[玩家操作](docs/WORLD-LOOP.md)和[实测边界](docs/evidence/client-7-10-review.md)。

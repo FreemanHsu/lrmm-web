@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+[十 AD](evidence/client-phase-10/stage-acceptance.md) 补 I89、F16。公会仓库只读，支持两类各 20 格。实服验证空仓、刷新和离会后不可见。合成样本验证逐格内容、同款分行和旧权限失效。未开放存取。S7、S8 待联调。
+
 [八 AB](evidence/client-phase-8/skills.md) 补 F04、F10、F13 及 E10。[八 AC](evidence/client-phase-8/stage-acceptance.md) 补同槽换宠重新选择与原槽回执。仓库换宠、召唤、收回和还原均有原服存档。遮蔽术原服失败，旁观成功特效只通过四档合成回放。S3、S5、S6 待联调。
 
 增量复核沿用 352 项编号。F14、F16 与 I59–60、I73 见[组队末段拒绝](evidence/client-phase-7/party.md)及[入会答复时限](evidence/client-phase-10/guild-research.md)。F01、F09 见[巴勒特菜单](evidence/client-phase-9/travel.md)。旧邀请失效和等级变化的保护不增加实服玩法或到达地图数。
