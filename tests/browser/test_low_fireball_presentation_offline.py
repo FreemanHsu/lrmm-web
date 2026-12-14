@@ -3,6 +3,7 @@ import argparse
 import json
 from offline_page import ROOT,run_page
 from test_fireball_offline import SETUP,HISTORY
+from experience_controls import front, close, SOURCE
 
 
 def verify(page,out,r):
@@ -11,6 +12,11 @@ def verify(page,out,r):
  page.evaluate(SETUP,state)
  page.evaluate('''()=>{
   window.__sounds=[];window.__draws=[];window.__hitDraws=[];
+  const draw=liveAvatar.draw;
+  liveAvatar.draw=function(ctx,actor,camera,action,pose){
+   if(action===3&&pose)window.__ownerCast={type:this.current.character_type,...pose};
+   return draw.apply(this,arguments);
+  };
   const p=lowFireballPresentation;p.audioFactory=url=>{const a={url,play(){this.plays=(this.plays||0)+1;return Promise.resolve()},pause(){this.stopped=true},currentTime:0};__sounds.push(a);return a};
   const caster=p.drawCasterAfterBody.bind(p),target=p.drawTargetAfterBody.bind(p);
   p.drawCasterAfterBody=(...a)=>{__draws.push('caster-effect');return caster(...a)};
@@ -24,10 +30,18 @@ def verify(page,out,r):
   const body=gameplay.drawEntity.bind(gameplay);gameplay.drawEntity=(e,pose)=>{__draws.push('body:'+e.key);return body(e,pose)};
  }''')
  def check(js,label):assert page.evaluate(js),label;r['checks'].append(label)
+ front(page,'system-panel')
  page.locator('#sound-enabled').check()
+ close(page,'system-panel')
  for level,cost,cooldown in ((1,15,5500),(2,25,5000),(3,35,4500),(4,50,4000)):
   page.evaluate('''async p=>{
    const s=__fireState,w=s.world;s.epoch++;w.map_collision.epoch=s.epoch;w.skill_effects.epoch=s.epoch;
+   const type=[0,1,3,2][p.level-1];
+   window.__ownerCast=null;
+   if(type){
+    Object.assign(w.player,{type,color:[8569,10719,5624,605][type]});
+    w.inventory.equipment={};
+   }
    s.fireball_capability={skill:8,level:p.level,target:'monster',mp_cost:p.cost,max_distance:8,cooldown_ms:p.cooldown};
    const row=w.skills.find(x=>x.skill===8);if(row)row.level=p.level;else w.skills.push({skill:8,level:p.level,allocated_sp:0});
    w.skill_operation=null;w.player.stats[11]=130;
@@ -43,6 +57,8 @@ def verify(page,out,r):
   page.locator('#skills-toggle').click()
   check('__sounds.length===__soundStart+1 && __sounds.at(-1).url.endsWith(__level.level<=2?"0085.wav":"0086.wav")',f'level{level} starts only first slot sound')
   page.wait_for_timeout(90)
+  check('__ownerCast?.type===[0,1,3,2][__level.level-1] && __ownerCast.step===0 && __ownerCast.direction===3',
+        f'level{level} paused owner draws the verified template and faces the monster')
   check('__sounds.length===__soundStart+1',f'level{level} paused render never creates successor')
   if level<=2:page.locator('#world').screenshot(path=str(out/f'level{level}-charge.png'))
   page.evaluate('worldPreview.setPaused(false)')
@@ -68,4 +84,4 @@ def verify(page,out,r):
 
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True);a=p.parse_args()
- raise SystemExit(run_page(a.output,'t769-low-fireball-browser-',(__file__,HISTORY,'tests/browser/test_fireball_offline.py','docs/evidence/t766-fireball-level-source.json'),verify))
+ raise SystemExit(run_page(a.output,'t769-low-fireball-browser-',(__file__,SOURCE,HISTORY,'tests/browser/test_fireball_offline.py','docs/evidence/t766-fireball-level-source.json'),verify))

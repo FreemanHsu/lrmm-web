@@ -76,7 +76,8 @@ function identity(b){
   uint(b.resource,65535)&&b.resource>0&&uint(b.entry_generation)&&b.entry_generation>0&&!!b.actor&&typeof b.actor==='object'&&
   !!b.caster&&typeof b.caster==='object'&&b.caster!==b.actor&&uint(b.mapWidth,256)&&b.mapWidth>0&&uint(b.mapHeight,256)&&b.mapHeight>0&&uint(b.logicTick);
 }
-function sameActors(a,b){return !!a&&identity(b)&&['key','resource','entry_generation','actor','caster','mapWidth','mapHeight'].every(k=>a[k]===b[k])}
+const actorFields=['key','resource','entry_generation','actor','caster','casterType','mapWidth','mapHeight'];
+function sameActors(a,b){return !!a&&identity(b)&&actorFields.every(k=>a[k]===b[k])}
 const validContext=c=>!!c&&!!c.world&&typeof c.world==='object'&&uint(c.epoch)&&uint(c.generation);
 const sameContext=(a,b)=>!!a&&!!b&&['world','epoch','generation'].every(k=>a[k]===b[k]);
 function direction(owner,target){return [[6,5,4],[7,0,3],[0,1,2]][Math.sign(target.y-owner.y)+1][Math.sign(target.x-owner.x)+1]}
@@ -146,8 +147,11 @@ class LowFireballPresentation {
   return visual;
  }
  _begin(level,binding,time){
-  const actors=Object.fromEntries(['key','resource','entry_generation','actor','caster','mapWidth','mapHeight'].map(k=>[k,binding[k]]));
-  const instance={actors,family:this.pack.families[level<=2?'1-2':'3-4'],tick:0,lastLogicTick:binding.logicTick,poseCancelled:false,targetPoseCancelled:binding.dead,targetPoseState:null,
+  const actors=Object.fromEntries(actorFields.map(k=>[k,binding[k]]));
+  // hg000/100 action 3 has 20 steps. hg200/300 retain one last 50 ms step.
+  // Only the actor timeline depends on type. The projectile may finish first.
+  const poseTicks=uint(actors.casterType,3)?(actors.casterType<2?30:32):0;
+  const instance={actors,poseTicks,family:this.pack.families[level<=2?'1-2':'3-4'],tick:0,lastLogicTick:binding.logicTick,poseCancelled:false,targetPoseCancelled:binding.dead,targetPoseState:null,
    casterDirection:direction(binding.ownerCell,binding.targetCell),effects:[]};
   this.current=instance;this._create(instance,1,binding,time);return true;
  }
@@ -206,13 +210,25 @@ class LowFireballPresentation {
    }
   }
   this._expirePendingSounds(time);
-  if(!instance.targetPoseState&&instance.effects.every(e=>e.removed)&&(instance.poseCancelled||instance.tick>=30))this.current=null;
+  if(!instance.targetPoseState&&instance.effects.every(e=>e.removed)&&(instance.poseCancelled||instance.tick>=instance.poseTicks))this.current=null;
   return true;
  }
- casterPose(){
+ casterPose(pack){
   if(!this._live()||!this.current||this.current.poseCancelled)return null;
-  let elapsed=this.current.tick*25;
-  for(let step=0;step<20;step++){const duration=step%2?25:50;if(elapsed<duration)return {action:3,direction:this.current.casterDirection,step};elapsed-=duration}return null;
+  const {tick,poseTicks,casterDirection:direction,actors}=this.current;
+  if(tick>=poseTicks)return null;
+  // Callers sampling the logical step need no art. Drawing requires the
+  // currently selected, matching atlas, including its full directional clip.
+  if(arguments.length){
+   if(pack?.character_type!==actors.casterType||!Array.isArray(pack.clips))return null;
+   const clip=pack.clips.find(c=>c?.action===3&&c.direction===direction);
+   if(clip?.duration_ms!==poseTicks*25||!Array.isArray(clip.steps)||clip.steps.length!==(poseTicks===32?21:20))return null;
+   for(let i=0;i<clip.steps.length;i++){
+    const frame=clip.steps[i];
+    if(frame?.ms!==(i%2?25:50)||!uint(frame.tile))return null;
+   }
+  }
+  return {action:3,direction,step:2*Math.floor(tick/3)+(tick%3===2?1:0)};
  }
  targetPose(binding){
   if(!this.retainActors(binding)||!this.current.targetPoseState||!uint(binding.targetDirection,7))return null;

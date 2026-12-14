@@ -6,6 +6,7 @@ from test_social_scenes_offline import FIXTURE, SOURCES, settle
 from test_world_shell_offline import VIEWPORTS, seed
 
 SAMPLER = 'tests/browser/fireball_observation.js'
+PIXELS = 'tests/browser/cast_pose_fixture.js'
 
 
 def verify(page, out, report):
@@ -49,27 +50,38 @@ def verify(page, out, report):
     report.update(synthetic=True, player_time_seconds=0)
     for width, height in VIEWPORTS:
         page.set_viewport_size(dict(width=width, height=height))
-        settle(page)
-        for level in (1, 3):
-            page.evaluate('replayFire', level)
-            page.wait_for_function('fireWrites.includes(2)', timeout=3500)
-            page.screenshot(path=out/f'{width}x{height}-level-{level}.png')
-            page.wait_for_function('!remotePresence.casts.size', timeout=6000)
-            rows, writes, steps, owner = page.evaluate("""()=>[fireballSamples,fireWrites,fireSteps,
-                !!lowFireballPresentation.current||lowFireballPresentation.sounds.size||
-                lowFireballPresentation.seen.size||socialFixture.posts.length]""")
-            assert not owner and len(rows) == 1 and rows[0]['observer'], rows
-            expected = ['ef002']*3 if level == 1 else ['ef011', 'ef010']
-            assert [e['resource'] for e in rows[0]['effects']] == expected, rows
-            assert all(e['frames'] and e['end'] is not None for e in rows[0]['effects']), rows
-            assert set(writes) == ({1, 2} if level == 1 else {2}), writes
-            assert steps == sorted(steps) and len(set(steps)) >= 6 and max(steps) < 20, steps
-            report['checks'].append(dict(viewport=[width,height], level=level, samples=rows,
-                                         caster=writes.count(1), target=writes.count(2), pose_steps=len(set(steps))))
+        for kind in range(4):
+            page.evaluate("""kind=>{
+              const e=Object.values(worldPreview.liveWorld.entities).find(e=>e.name==='East');
+              Object.assign(e,{type:kind,resource:kind,color:[8569,10719,5624,605][kind]});
+              worldPreview.render();
+            }""", kind)
+            page.wait_for_function("""kind=>[...remotePresence.heroes.values()].some(
+                h=>h.avatar.current?.character_type===kind)""", arg=kind)
+            settle(page)
+            comparison = page.evaluate((ROOT/PIXELS).read_text(), kind)
+            assert comparison['ticks'] == 16 * (30 if kind < 2 else 32), comparison
+            report.setdefault('pixel_checks', []).append(dict(viewport=[width, height], **comparison))
+            for level in (1, 3):
+                page.evaluate('replayFire', level)
+                page.wait_for_function('fireWrites.includes(2)', timeout=3500)
+                page.screenshot(path=out/f'{width}x{height}-type-{kind}-level-{level}.png')
+                page.wait_for_function('!remotePresence.casts.size', timeout=6000)
+                rows, writes, steps, owner = page.evaluate("""()=>[fireballSamples,fireWrites,fireSteps,
+                    !!lowFireballPresentation.current||lowFireballPresentation.sounds.size||
+                    lowFireballPresentation.seen.size||socialFixture.posts.length]""")
+                assert not owner and len(rows) == 1 and rows[0]['observer'], rows
+                expected = ['ef002']*3 if level == 1 else ['ef011', 'ef010']
+                assert [e['resource'] for e in rows[0]['effects']] == expected, rows
+                assert all(e['frames'] and e['end'] is not None for e in rows[0]['effects']), rows
+                assert set(writes) == ({1, 2} if level == 1 else {2}), writes
+                assert steps == sorted(steps) and len(set(steps)) >= 6 and max(steps) < (20 if kind < 2 else 21), steps
+                report['checks'].append(dict(viewport=[width,height], type=kind, level=level, samples=rows,
+                                             caster=writes.count(1), target=writes.count(2), pose_steps=len(set(steps))))
 
 
 if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True)
     args = parser.parse_args()
-    raise SystemExit(run_page(args.output, 'remote-fireball-', (*SOURCES, SAMPLER, __file__), verify))
+    raise SystemExit(run_page(args.output, 'remote-fireball-', (*SOURCES, SAMPLER, PIXELS, __file__), verify))

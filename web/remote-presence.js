@@ -112,7 +112,7 @@ class RemotePresence {
   const {remoteActors,data,sim}=this.view;
   const caster=remoteActors.get(e.key)?.player,actor=remoteActors.get(t.key)?.player;
   if(!caster||!actor||!data||!sim||t.status===1||t.hp===0)return null;
-  return {key:t.key,resource:t.resource,entry_generation:t.entry_generation,actor,caster,
+  return {key:t.key,resource:t.resource,entry_generation:t.entry_generation,actor,caster,casterType:e.type,
    mapWidth:data.width,mapHeight:data.height,logicTick:Math.floor(sim.time/25),
    ownerCell:caster.cell,targetCell:actor.cell,dead:false,targetAction4Steps:0};
  }
@@ -224,9 +224,9 @@ class RemotePresence {
   if(hero){
    const {avatar,effects}=this.hero(e);
    if(avatar.current){
-    const timeline=frame?.cast.heal?root.selfHealPresentation:null;
-    const pose=e.type===0&&frame&&!frame.cast.poseStopped?
-     timeline?.poseAt?.(frame.tick)??frame.cast.fire?.casterPose():null;
+    const timeline=e.type===0&&frame?.cast.heal?root.selfHealPresentation:null;
+    const pose=frame&&!frame.cast.poseStopped?
+     timeline?.poseAt?.(frame.tick)??frame.cast.fire?.casterPose(avatar.current):null;
     const shown=pose?.action??action;
     effects.draw(ctx,a.pos,camera,shown);
     avatar.draw(ctx,a,camera,shown,pose);
