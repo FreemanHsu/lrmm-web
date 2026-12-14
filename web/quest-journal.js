@@ -242,7 +242,7 @@
   if(boi&&w?.player?.type!==3)return '波伊专属。请核对角色类型。';
   const warning=goddess?'图示 1000 GP 在本服未启用。请保留三件圣物。':'';
   if(state===2){
-   if(id==='106')return '日志已完成。'+warning+'后续分支可能扣除全部三类圣物，包括重复件，未开放交付。';
+   if(id==='106')return '日志已完成。'+warning+'后续分支可能扣除全部三类圣物，包括重复件，未开放交付。\n'+relics(w,'背包保留');
    if(boi&&id==='132'&&!Object.hasOwn(w.quests||{},133))
     return '波伊专属 · 日志已完成。'+levelText(w,30)+'达到 30 级可再找狄默亚。';
    return '日志已完成。'+(warning||'物品变化和奖励请核对实际记录。');
@@ -260,12 +260,15 @@
   }
   return lines.join('\n');
  }
+ function relics(w,label){
+  const totals=pocketTotals(w);
+  return totals?label+' · 祝福项链 ×'+(totals.get(178)||0)+'、女神的腰带 ×'+(totals.get(179)||0)+'、精灵的戒指 ×'+(totals.get(180)||0):'背包数量待同步。';
+ }
  function goddessFinal(state,w){
   const warning='本服未核实任务 107 的起止记录。原图的 15 点奖励未启用。';
   if(state!==1)return warning+'请保留三件圣物。';
-  const totals=pocketTotals(w);
   return warning+'该分支尝试扣除背包中的全部三类圣物，包括重复件。未开放交付。\n'+
-   (totals?'背包持有 · 祝福项链 ×'+(totals.get(178)||0)+'、女神的腰带 ×'+(totals.get(179)||0)+'、精灵的戒指 ×'+(totals.get(180)||0):'背包数量待同步。');
+   relics(w,'背包持有');
  }
  function caption(id,state,world){
   if(advanced.has(id))return advancedText(id,state,world);

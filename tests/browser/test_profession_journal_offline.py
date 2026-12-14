@@ -38,8 +38,8 @@ def verify(page, out, report):
         front(page,'quest-panel')
         seen=[]
         for role,ids in ((0,[114,117,118,119]),(1,[122,123,124,125]),(2,[128,129,130,131]),
-                         (3,[132,133,134,135,136,137]),(3,[107,139,140,142,143,145,146])):
-            quests={str(i):2 if i==132 else 1 for i in ids}
+                         (3,[132,133,134,135,136,137]),(3,[106,107,139,140,142,143,145,146])):
+            quests={str(i):2 if i in (106,132) else 1 for i in ids}
             page.evaluate('([type,log])=>journalSeed(type,log)',[role,quests])
             assert book.locator('button').count()==len(ids)
             for q in ids:
@@ -53,7 +53,7 @@ def verify(page, out, report):
                 if q in (114,117,118,119,122,123,124,125,128,129,130,131,134,135,136,137):
                     assert '只读' in text and '未开放交付' in text
                 for token in {
-                    107:['15 点奖励未启用','项链 ×2'],114:['115 开始'],117:['红蝙蝠龙 ×0'],
+                    106:['日志已完成','背包保留 · 祝福项链 ×2'],107:['15 点奖励未启用','项链 ×2'],114:['115 开始'],117:['红蝙蝠龙 ×0'],
                     122:['白色荒野（167，65）','4428） 1 / 1'],124:['三种宠物'],131:['印章(5) 1 / 5'],
                     132:['已完成'],133:['输入装置 1 / 2'],135:['呀呀鸟之翼 0 / 1'],
                     136:['钢铁 5 / 10'],140:['熟的香柚 1 / 10'],142:['被封印的箱子 1 / 1'],
@@ -66,7 +66,7 @@ def verify(page, out, report):
                     r.bottom<=innerHeight&&!scrollY&&el.scrollWidth<=el.clientWidth+1&&
                     document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el;
                 }"""),(width,q)
-                if q in (107,124,131,136,146):
+                if q in (106,107,124,131,136,146):
                     page.screenshot(path=out/f'{width}-{q}.png')
                 if q==117:
                     for key,token in [('pet','红蝙蝠龙 ×1'),('stale','名单待同步'),('fresh','红蝙蝠龙 ×1')]:
