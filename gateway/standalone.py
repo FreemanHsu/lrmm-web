@@ -782,6 +782,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    observe_combat_entry(self.__dict__.setdefault('_combat_entries',{}),e)
    if e['kind']==3:
     self.bind_party_entity(b,e);self.remember_trade_peer(e,b);self._publish_chat()
+    if self.guild_members.invitation.config:self.guild_members.invitation.peer_changed(self,self.guild_members,previous or e)
    self.reset_monster_observation(e)
    if op==0x6a:self.remember_npc_block(e)
    self.emit('entity',entity=dict(e))
@@ -819,6 +820,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    key=f'{identity>>13}:{(identity>>3)&1023}';removed=self.world['entities'].pop(key,None)
    if (identity>>13)==3 and removed is not None:
     self.remove_party_entity(key);self._publish_chat()
+    if self.guild_members.invitation.config:self.guild_members.invitation.peer_changed(self,self.guild_members,removed)
    if (identity>>13)<=3:
     if removed is not None:self.emit('entity_removed',key=key,entry_generation=removed.get('entry_generation'))
    else:
@@ -1588,6 +1590,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    self.task(expire());return copy.deepcopy(flow.requests[request_id])
  async def api_post(self,path,obj):
   if path=='/api/guild/charter':return await self.charter.action(self,obj)
+  if path=='/api/guild/invite':return await self.guild_members.invitation.action(self,self.guild_members,obj)
   if path=='/api/guild/departure':return await self.guild_members.departure.action(self,self.guild_members,obj)
   if path=='/api/guild/admission':return await self.guild_members.admission.action(self,self.guild_members,obj)
   if path=='/api/guild/members':return await self.guild_members.query(self,obj)
@@ -1831,6 +1834,8 @@ async def main(bridge_class=StandaloneBridge):
    bridge.guild_members.admission.config=admission_pin(os.environ['LRMM_GUILD_ADMISSION'],bridge.social_allowed_names)
   if os.environ.get('LRMM_GUILD_DEPARTURE'):
    bridge.guild_members.departure.configure(os.environ['LRMM_GUILD_DEPARTURE'],bridge.guild_members.admission.config,bridge.social_allowed_names)
+  if os.environ.get('LRMM_GUILD_INVITE'):
+   bridge.guild_members.invitation.configure(bridge.guild_members,os.environ['LRMM_GUILD_INVITE'])
   if os.environ.get('LRMM_GUILD_TRANSFER'):
    pair=tuple(os.environ['LRMM_GUILD_TRANSFER'].split(','))
    if len(pair)!=2 or len(set(pair))!=2 or not set(pair)<=bridge.social_allowed_names:

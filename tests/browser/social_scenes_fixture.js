@@ -50,6 +50,7 @@ async (withAvatar=false) => {
      body.view.owner==='West'&&body.view.epoch===epoch&&body.view.entry_generation===entry_generation){
    charterChecks++;return {token:'a'.repeat(32)};
   }
+  if(path==='/api/guild/invite'&&body.token===null&&body.view.revision===serial)return {token:'e'.repeat(32)};
   if(path==='/api/guild/departure'&&body.token===null&&body.view.revision===serial)return {token:'d'.repeat(32)};
   if(path==='/api/guild/admission'&&body.token===null&&body.view.revision===serial)return {token:'a'.repeat(32)};
   if(path==='/api/guild/transfer'&&body.token===null&&body.epoch===epoch&&
@@ -99,6 +100,19 @@ async (withAvatar=false) => {
    await emit('guild_charter',{entry_generation,charter});
   },
   checks:()=>charterChecks,
+  async invitation(status){
+   const leader=status==='invite';
+   w.map=originalMap;
+   w.player.guild={id:7,name:'北风',rank:leader?12:4};
+   const base={...scope,revision:++serial,name:'北风',owner:w.player.name};
+   const guild_invite={...base,map:w.map,status,leader:leader?w.player.name:'East',target:leader?'East':w.player.name,
+    key:peer.key,generation:peer.entry_generation};
+   const guild_view=leader?{...base,mode:'member',channel:true,sequence:0,messages:[],
+    members:[{name:w.player.name,leader:true,online:true},
+     {name:'North',leader:false,online:false},{name:'South',leader:false,online:false}]}:null;
+   await emit('guild_state',{entry_generation,guild_invite,guild_view,
+    guild_members:leader?{...base,status:'available',duties:[]}:null});
+  },
   async departed(){
    w.player.guild={id:7,name:'北风',rank:4};
    await emit('guild_state',{entry_generation,guild_view:null,guild_members:null});

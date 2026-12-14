@@ -17,7 +17,7 @@
    this.el=id=>doc.getElementById(id);
    this.tabs=[...doc.querySelectorAll('[data-social-tab]')];
    for(const tab of this.tabs)tab.onclick=()=>this.show(tab.dataset.socialTab);
-   this.el('social-notice').onclick=()=>this.open(this.charter?.status==='invited'?'guild':this.party?.invitation?'party':this.trade?.locked?'trade':'chat');
+   this.el('social-notice').onclick=()=>this.open(this.admission?.status==='decline'||this.charter?.status==='invited'?'guild':this.party?.invitation?'party':this.trade?.locked?'trade':'chat');
    this.clear();
   }
   clear(){
@@ -96,9 +96,10 @@
      this.applyMembers(e);
      const next=this.guild.view,log=this.el('guild-messages');
      if(this.tab==='guild'&&previous?.channel&&next?.channel&&previous.revision===next.revision&&
-        prior===this.memberQuery&&!e.guild_admission&&!e.guild_departure&&log&&this.el('social-guild').contains(log)){
+        prior===this.memberQuery&&!e.guild_admission&&!e.guild_departure&&!e.guild_invite&&log&&this.el('social-guild').contains(log)){
       this.guild.paintMessages(log,this.add.bind(this));
      }else this.paintGuild();
+     this.alert();
     }
     return;
    }
@@ -149,6 +150,19 @@
    if(kind==='trade')return this.trade?.allowed.includes(action);
    return !this.trade?.locked&&this.party?.capabilities[action]===true;
   }
+  canGuildInvite(e){
+   const a=this.admission,v=this.guild?.view;
+   return !!(a?.status==='invite'&&this.current()&&a.owner===a.leader&&
+    this.binding.world.player?.guild?.rank===12&&this.binding.world.map===a.map&&v?.revision===a.revision&&
+    v.name===a.name&&v.members.some(m=>m.leader&&m.online&&m.name===a.owner)&&
+    this.memberQuery?.status==='available'&&!this.admissionFlight&&e?.kind===3&&
+    e.name===a.target&&e.key===a.key&&e.entry_generation===a.generation&&this.binding.world.entities[a.key]===e);
+  }
+  guildInvite(e){
+   if(!this.canGuildInvite(e))return;
+   this.open('guild');
+   return this.admissionAction(this.admission,null);
+  }
   canInvite(kind,e){
    return !!(this.allowed(kind,'invite')&&e?.kind===3&&e.name&&this.binding.world.entities[e.key]===e&&
     root.chatUI?.chat?.contacts?.peers?.some(p=>p.name===e.name&&p.key===e.key&&p.generation===e.entry_generation));
@@ -192,7 +206,7 @@
   }
   alert(){
    const node=this.el('social-notice');
-   const label=this.charter?.status==='invited'?'收到建会邀请':this.party?.invitation?'收到组队邀请':this.trade?.status==='incoming'?'收到交易邀请':
+   const label=this.admission?.status==='decline'?'收到入会邀请':this.charter?.status==='invited'?'收到建会邀请':this.party?.invitation?'收到组队邀请':this.trade?.status==='incoming'?'收到交易邀请':
     this.trade?.locked&&(this.tab!=='trade'||this.el('chat-panel').hidden)?'查看交易':root.chatUI?.chat?.contacts?.invitations?.length?'收到好友申请':'';
    node.hidden=!label;node.textContent=label;
   }
@@ -267,7 +281,7 @@
   }
   paint(){this.paintParty();this.paintTrade();this.paintGuild();this.alert()}
   applyMembers(state){
-   const b=this.binding,m=state.guild_members,a=state.guild_departure??state.guild_admission;
+   const b=this.binding,m=state.guild_members,a=state.guild_invite??state.guild_departure??state.guild_admission;
    if(a&&b&&a.epoch===b.epoch&&a.entry_generation===b.entry&&a.owner===b.world.player?.name&&
       integer(a.revision,1,Number.MAX_SAFE_INTEGER)){
     if(a.revision<(this.admission?.revision??0))return;
@@ -473,7 +487,9 @@
    this.admissionDraft=null;this.note('');this.paintGuild();
    try{
     const departure=['leave','remove'].includes(view.status);
-    const reply=await this.post(departure?'/api/guild/departure':'/api/guild/admission',{view,token});
+    const invite=['invite','decline'].includes(view.status);
+    const url=invite?'/api/guild/invite':departure?'/api/guild/departure':'/api/guild/admission';
+    const reply=await this.post(url,{view,token});
     if(this.admissionFlight!==ticket||!this.current()||this.admission!==view)return;
     if(token!==null)this.admission={...view,status:view.target?'checking':'unconfirmed'};
     else if(view.status!=='list'&&this.tab==='guild'&&/^[0-9a-f]{32}$/.test(reply?.token)){
@@ -495,13 +511,35 @@
     const n=this.add(node,'button',text);n.type='button';n.dataset.admission=text;
     n.onclick=()=>{if(node.contains(n)&&a===this.admission)run()};
    };
-   const status={checking:'会籍变更待核，请重新登录核对本人会籍和剩余名单，勿重发。',loading:'正在查申请名单…',empty:'本页暂无申请。如有新申请，请刷新会员名单再查看。',unknown:'名单未核实，请重新登录。',
+   const status={sent:'已提交邀请，尚未确认对方收到。',refused:'收到拒绝通知，未授予会员权限。',
+    declined:'已提交拒绝答复，请核对会籍。',expired:'本地邀请已失效，未发送答复。',
+    unavailable:'本次邀请未获确认，请核对双方状态。',checking:'会籍变更待核，请重新登录核对本人会籍和剩余名单，勿重发。',loading:'正在查申请名单…',empty:'本页暂无申请。如有新申请，请刷新会员名单再查看。',unknown:'名单未核实，请重新登录。',
     submitted:'申请已提交。入会须经会长审批，请在审批后重新登录核对会籍。',
     recheck:'已重新登录，请查看会员名单核对入会结果。',
     unconfirmed:'入会结果待核，请双方重新登录核对会籍和名单，勿重发。'}[a.status];
    if(status){line(status);return a.status==='loading'||a.status==='unknown'}
    if(this.admissionFlight){line('正在核对会籍…');return true}
-   if(this.binding.world.map!=='057')return false;
+   if(this.binding.world.map!==(a.map??'057'))return false;
+   if(a.status==='invite'||a.status==='decline'){
+    const e=this.binding.world.entities[a.key],leader=a.status==='invite';
+    if(leader?!this.canGuildInvite(e):a.target!==p.name||p.guild?.rank!==4||p.guild.name!==a.name||
+       e?.kind!==3||e.name!==a.leader||e.entry_generation!==a.generation)return false;
+    const action=leader?'发出入会邀请':'拒绝入会邀请';
+    if(this.admissionDraft?.view!==a){
+     if(leader)line('右击附近的 '+a.target+' 可邀请加入公会。');
+     else{
+      line(a.leader+' 邀请你加入「'+a.name+'」。你有离会记录，本次仅可拒绝。');
+      button('核对拒绝入会邀请',()=>this.admissionAction(a,null));
+     }
+     return false;
+    }
+    const token=this.admissionDraft.token;
+    line('「'+a.name+'」'+a.leader+' → '+a.target);
+    line(leader?'将向该角色发送入会邀请，尚未授予会籍。':'将拒绝本次邀请，保留离会记录。');
+    button('确认'+action,()=>this.admissionAction(a,token));
+    button('取消',()=>{this.admissionDraft=null;this.paintGuild()});
+    return true;
+   }
    if(a.status==='leave'||a.status==='remove'){
     const v=this.guild?.view,leave=a.status==='leave';
     if(!v||v.revision!==a.revision||this.memberQuery?.status!=='available'||v.name!==a.name||

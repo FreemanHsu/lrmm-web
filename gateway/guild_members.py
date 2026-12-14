@@ -7,6 +7,7 @@ from client import ProtocolError
 from guild_duty import GuildDuty
 from guild_admission import Admission
 from guild_departure import Departure
+from guild_invitation import Invitation
 from guild_transfer import GuildTransfer
 from guild_view import GuildView, Member, Roster, serial
 from region_travel import _character, _integer
@@ -69,6 +70,7 @@ class GuildMembers:
         self.transfer = GuildTransfer(path.with_name('guild-transfer-journal.json')) if path else None
         self.admission = Admission(path.with_name('guild-admission-journal.json')) if path else None
         self.departure = Departure(path.with_name('guild-departure-journal.json')) if path else None
+        self.invitation = Invitation(path.with_name('guild-invite-journal.json')) if path else None
         self.changed = None
         self.revision = 0
         self.channel = False
@@ -78,6 +80,7 @@ class GuildMembers:
         if self.duty:
             self.admission.clear()
             self.departure.offer = None
+            self.invitation.clear()
             self.duty.offer = None
             self.transfer.clear()
         self.founders = ()
@@ -121,6 +124,8 @@ class GuildMembers:
     def view(self,host):
         scope = self._scope(host)
         extra = {'guild_admission':self.admission.view(host,self)} if self.admission and self.admission.config else {}
+        if self.invitation and self.invitation.config:
+            extra['guild_invite'] = self.invitation.view(host,self)
         if self.departure and self.departure.plan:
             extra['guild_departure'] = self.departure.view(host,self)
         if not scope or self.context and self.context!=scope:
@@ -144,6 +149,12 @@ class GuildMembers:
             host.emit('guild_state',entry_generation=host.entry_generation,**self.view(host))
 
     def observe(self,host,body):
+        if self.invitation and body[:2] in (b'\xc8\x19',b'\xc8\x15'):
+            try:
+                self.invitation.observe(host,self,bytes(body))
+            except (ValueError,OSError,TypeError,KeyError,AttributeError):
+                return
+            return
         if self.departure and body[:2] in (b'\xc8\x08',b'\xc8\x0a'):
             try:
                 self.departure.observe(host,self,bytes(body))

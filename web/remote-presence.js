@@ -353,7 +353,8 @@ class RemotePresence {
     button('添加好友',root.chatUI?.contacts?.canInvite(e)&&(()=>{root.socialUI?.show('chat');root.chatUI.contacts.invite(e)}));
     button('屏蔽私聊',root.chatUI?.contacts?.canBlock(e)&&(()=>{root.socialUI?.show('chat');root.chatUI.contacts.block(e)}));
     button('私聊',t.name&&root.chatUI?.draftTo&&(()=>{root.socialUI?.show('chat');root.chatUI.draftTo(t.name)}));
-    button(t.role==='队友'?'已组队':'邀请组队',t.role!=='队友'&&root.socialUI?.canInvite('party',e)&&(()=>root.socialUI.invite('party',e)));button('邀请加入公会');
+    button(t.role==='队友'?'已组队':'邀请组队',t.role!=='队友'&&root.socialUI?.canInvite('party',e)&&(()=>root.socialUI.invite('party',e)));
+    button('邀请加入公会',root.socialUI?.canGuildInvite?.(e)&&(()=>root.socialUI.guildInvite(e)));
     add('small','灰色选项暂不可用');
    }
    if(b.rows.length>1)button('返回目标列表',()=>this.show(b,null),true);

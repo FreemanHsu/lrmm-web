@@ -1,0 +1,97 @@
+"""One invitation to a former member. No live connection."""
+import _paths
+import asyncio
+from unittest.mock import patch
+import unittest
+from guild_members import GuildMembers
+import test_guild_departure as departure
+
+
+INVITE = b'\xc8\x19N\0\2\0\0\0'
+INCOMING = INVITE+b'Pines\0'
+
+
+class Invite(unittest.IsolatedAsyncioTestCase):
+    async def setup(self,leader):
+        d = departure.Departure('test_only_one_removal_and_survivors_unchanged')
+        d.addCleanup = self.addCleanup
+        await d.prepare(False)
+        b = self.b = d.b
+        h = b.h
+        if leader:
+            await d.act(**await d.act())
+            await b.login(12)
+            b.g.departure.configure(d.plan,b.config,h.social_allowed_names)
+            await b.base.fetch(b.g,departure.three())
+        else:
+            b.base.path.with_name('outside').mkdir(mode=0o700)
+            b.g = GuildMembers(b.base.path.with_name('outside')/'duty.json')
+            b.g.admission.config = b.config
+            b.g.departure.configure(d.plan,b.config,h.social_allowed_names)
+            h.world['player'].update(name='North',guild=dict(id=8,name='Pines',rank=4))
+            h.charter.last.update(owner='North')
+            h.client.character.update(name='North')
+            h.party_context.name = 'North'
+            b.base.peer.update(name='East',level=35)
+        h.sent.clear()
+        self.g,self.h = b.g,h
+        self.inv = self.g.invitation
+        self.inv.configure(self.g,'North')
+
+    def view(self):
+        return self.g.view(self.h)['guild_invite']
+
+    async def act(self,token=None):
+        return await self.inv.action(self.h,self.g,dict(view=self.view(),token=token))
+
+    async def test_confirmed_once_and_refusal_is_only_a_notice(self):
+        await self.setup(True)
+        self.assertEqual(self.view()['status'],'invite')
+        token = await self.act()
+        results = await asyncio.gather(self.act(**token),self.act(**token),return_exceptions=True)
+        self.assertEqual(sum(isinstance(r,ValueError) for r in results),1)
+        self.assertEqual(self.h.sent,[INVITE])
+        self.assertEqual(self.view()['status'],'sent')
+        self.g.observe(self.h,b'\xc8\x15\0')
+        self.assertEqual(self.view()['status'],'refused')
+        self.g.observe(self.h,b'\xc8\x15\5')
+        self.assertEqual(self.view()['status'],'refused')
+        with self.assertRaises(ValueError):
+            await self.act()
+
+    async def test_decline_only_authenticated_incoming(self):
+        await self.setup(False)
+        for fake in [INCOMING[:-1],INCOMING+b'\0',INCOMING.replace(b'Pines',b'Other'),
+                     INCOMING.replace(b'N',b'O'),INCOMING.replace(b'\2',b'\3')]:
+            self.g.observe(self.h,fake)
+            self.assertIsNone(self.view())
+        self.g.observe(self.h,INCOMING)
+        self.assertEqual(self.view()['status'],'decline')
+        self.assertNotIn('identity',self.view())
+        await self.act(**await self.act())
+        self.assertEqual(self.h.sent,[b'\xc8\x1a\0'+INVITE[2:]])
+        self.g.observe(self.h,INCOMING)
+        self.assertEqual(self.view()['status'],'declined')
+        self.assertIsNone(self.g.view(self.h)['guild_view'])
+
+    async def test_expired_and_replaced_invites_never_send(self):
+        await self.setup(False)
+        with patch('guild_invitation.monotonic',return_value=10):
+            self.g.observe(self.h,INCOMING)
+            token = await self.act()
+        with patch('guild_invitation.monotonic',return_value=42):
+            self.g.observe(self.h,INCOMING)
+            self.assertEqual(self.view()['status'],'expired')
+            with self.assertRaises(ValueError):
+                await self.act(**token)
+        self.assertFalse(self.h.sent)
+
+    async def test_disappearing_target_and_membership_change(self):
+        await self.setup(True)
+        token = await self.act()
+        self.h.modify = lambda:self.b.base.peer.update(entry_generation=200)
+        with self.assertRaises(ValueError):
+            await self.act(**token)
+        self.assertFalse(self.h.sent)
+        self.g.observe(self.h,b'\xc8\x1b')
+        self.assertIsNone(self.view())
