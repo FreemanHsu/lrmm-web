@@ -137,7 +137,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   self.init_chat_session()
   self.init_social_party()
   self.charter=GuildCharter(RUNTIME/'guild-charter-journal.json')
-  self.guild_members=GuildMembers()
+  self.guild_members=GuildMembers(RUNTIME/'guild-duty-journal.json')
   self.init_player_trade(RUNTIME/'player-trade-journal.json')
   self.profession=ProfessionLive(RUNTIME/'profession-journal.json')
   self.fare=FareSession(RUNTIME/'fare-journal.json')
@@ -524,6 +524,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     if owner and self.client is owner[0]:await self.on_packet(b,t)
    attempt_epoch=self.epoch
    client=GameClient(packet,self.set_phase,self.trace);self.client=client
+   client.guild_login_epoch=attempt_epoch
    packet_owner.append(client)
    if self._manual_character_selection:
     async def selector(rows,owner=client,epoch=self.epoch):
@@ -1583,6 +1584,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
  async def api_post(self,path,obj):
   if path=='/api/guild/charter':return await self.charter.action(self,obj)
   if path=='/api/guild/members':return await self.guild_members.query(self,obj)
+  if path=='/api/guild/duty':return await self.guild_members.duty.action(self,self.guild_members,obj)
   if path=='/api/guild/chat':return await self.guild_members.send(self,obj)
   if path not in ('/api/login','/api/logout','/api/characters/select','/api/characters/cancel','/api/characters/templates'):
    self.charter.check_idle()
@@ -1815,6 +1817,7 @@ async def main(bridge_class=StandaloneBridge):
  bridge.social_allowed_names=allowed_social_names(os.environ.get('LRMM_SOCIAL_NAMES',''))
  if bridge.social_allowed_names:
   bridge.local_chat_enabled=os.environ.get('LRMM_LOCAL_CHAT')=='1'
+  bridge.guild_members.duty.enabled=os.environ.get('LRMM_GUILD_DUTY')=='1'
   bridge.guild_members.channel=os.environ.get('LRMM_GUILD_CHANNEL')=='1'
   if os.environ.get('LRMM_GUILD_NAME'):
    founders=tuple(os.environ.get('LRMM_GUILD_FOUNDERS','').split(','))

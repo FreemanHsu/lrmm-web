@@ -129,7 +129,7 @@ class LiveConnection {
    const r=await fetch(path,options),value=await r.json();
    if(!r.ok){
     const error=Error(value.error||'协议网关拒绝请求');
-    if(!writeMayHaveStarted.has(path)&&!(path==='/api/guild/charter'&&data.token!=null))error.serverRejected=true;
+    if(!writeMayHaveStarted.has(path)&&!(['/api/guild/charter','/api/guild/duty'].includes(path)&&data.token!=null))error.serverRejected=true;
     if(standalone&&path==='/api/attack'&&r.status===409&&attackNotSent(data,value)){
      error.serverRejected=true;error.attackTargetChanged=true;
     }

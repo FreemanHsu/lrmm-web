@@ -50,6 +50,9 @@ async (withAvatar=false) => {
      body.view.owner==='West'&&body.view.epoch===epoch&&body.view.entry_generation===entry_generation){
    charterChecks++;return {token:'a'.repeat(32)};
   }
+  if(path==='/api/guild/duty'&&body.token===null&&body.target==='East'&&body.grade===10&&
+     body.epoch===epoch&&body.entry_generation===entry_generation&&body.revision===serial)
+   return {token:'b'.repeat(32)};
   posts.push({path,body:structuredClone(body)});
   if(body.epoch!==epoch||body.entry_generation!==entry_generation||!body.request_id)
    throw Error('Missing current entry');
@@ -91,6 +94,16 @@ async (withAvatar=false) => {
    await emit('guild_charter',{entry_generation,charter});
   },
   checks:()=>charterChecks,
+  async duty(changed){
+   w.map=changed?originalMap:'057';
+   w.player.guild={id:7,name:'北风',rank:12};
+   const base={...scope,revision:++serial,name:'北风',owner:w.player.name};
+   const guild_view=changed?null:{...base,mode:'member',channel:true,sequence:0,messages:[],
+    members:[{name:w.player.name,leader:true,online:true},{name:'East',leader:false,online:true},
+     {name:'North',leader:false,online:false},{name:'South',leader:false,online:false}]};
+   const guild_members={...base,status:changed?'changed':'available',duties:[{target:'East',grade:10}]};
+   await emit('guild_state',{entry_generation,guild_view,guild_members});
+  },
   async channel(sequence){
    w.player.guild={id:7,name:'北风',rank:10};
    if(sequence===1)serial++;

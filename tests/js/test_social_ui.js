@@ -82,6 +82,27 @@ function grouped(){
   calls[1].resolve({status:'sent_unconfirmed'});await attempt;
   await send.onclick();assert.equal(calls.length,2);assert(!panel.contains(send));
  }
+ {
+  const {ui,c,el,calls}=fixture(),panel=el('social-guild');
+  c.world.map='057';
+  Object.assign(c.world.player,{name:'East',guild:{id:1,name:'Pines',rank:12}});
+  ui.clear();ui.sync({...c,entry_generation:8},c.generation);ui.show('guild');
+  const scope={epoch:3,entry_generation:8,owner:'East',name:'Pines',revision:1};
+  const roster={...scope,mode:'member',sequence:0,channel:false,messages:[],
+   members:[{name:'West',leader:false,online:true},{name:'East',leader:true,online:true}]};
+  const publish=()=>ui.event({type:'guild_state',...scope,guild_view:roster,
+   guild_members:{...scope,status:'available',duties:[{target:'West',grade:10}]}});
+  publish();
+  const first=panel.find('核对晋升 · West'),preview=first.onclick();
+  first.onclick();assert.equal(calls.length,1);assert.equal(calls[0].body.token,null);
+  calls[0].resolve({token:'a'.repeat(32)});await preview;
+  const confirm=panel.find('确认变更职务'),done=confirm.onclick();confirm.onclick();
+  assert.equal(calls.length,2);assert.equal(calls[1].path,'/api/guild/duty');
+  assert.equal(calls[1].body.token,'a'.repeat(32));
+  ui.event({type:'guild_state',...scope,guild_members:{...scope,revision:2,status:'changed'}});
+  calls[1].resolve({status:'pending'});await done;publish();
+  assert(!panel.find('核对晋升 · West'));assert(!panel.find('read'));
+ }
  for(const leader of [true,false]){
   const {ui,c,el,calls}=fixture(),owner=leader?'Self':'Other';
   c.world.map='057';

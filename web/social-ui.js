@@ -22,14 +22,14 @@
   }
   clear(){
    this.charter=this.charterDraft=this.charterFlight=null;
-   this.memberQuery=this.memberFlight=null;
+   this.memberQuery=this.memberFlight=this.dutyFlight=null;
    this.guildSend=null;
    if(this.binding?.world)delete this.binding.world.party;
    this.guild=this.binding=this.party=this.trade=this.flight=this.review=this.uncertain=null;
    this.show('chat');this.note('');this.paint();
   }
   show(tab){
-   this.charterDraft=null;
+   this.charterDraft=this.dutyDraft=null;
    this.tab=tab;
    for(const button of this.tabs){
     const selected=button.dataset.socialTab===tab;
@@ -212,7 +212,7 @@
    if(this.charter!==v||this.charterFlight||!this.current()||this.tab!=='guild'||
       this.binding.world.player.gold!==v.gold)return;
    const ticket=this.charterFlight={};
-   this.charterDraft=null;this.note('');this.paintGuild();
+   this.charterDraft=this.dutyDraft=null;this.note('');this.paintGuild();
    try{
     const result=await this.post('/api/guild/charter',{view:v,action,token});
     if(!this.current()||this.charterFlight!==ticket||this.charter!==v)return;
@@ -268,8 +268,9 @@
    const b=this.binding,m=state.guild_members;
    if(m&&b&&m.epoch===b.epoch&&m.entry_generation===b.entry&&
       m.owner===b.world.player?.name&&m.name===b.world.player?.guild?.name&&
-      integer(m.revision,1,Number.MAX_SAFE_INTEGER)&&['unknown','available','pending'].includes(m.status)){
+      integer(m.revision,1,Number.MAX_SAFE_INTEGER)&&['unknown','available','pending','changed'].includes(m.status)){
     if(m.revision<(this.memberQuery?.revision??0))return;
+    if(this.memberQuery?.revision!==m.revision)this.dutyDraft=null;
     this.memberQuery=m;
    }else this.memberQuery=null;
    this.guild?.apply(state.guild_view);
@@ -317,11 +318,64 @@
    };
    update();
   }
+  async changeDuty(q,option,token){
+   if(this.dutyFlight||this.memberFlight||this.guildSend||!this.current()||this.tab!=='guild'||
+      this.memberQuery?.revision!==q.revision||this.guild.view?.revision!==q.revision)return;
+   const ticket=this.dutyFlight={}, {target,grade}=option;
+   this.dutyDraft=null;this.note('');this.paintGuild();
+   try{
+    const {epoch,entry_generation,revision}=q;
+    const reply=await this.post('/api/guild/duty',{epoch,entry_generation,revision,target,grade,token});
+    if(this.dutyFlight!==ticket||!this.current()||this.memberQuery?.revision!==revision)return;
+    if(token===null&&this.tab==='guild'&&typeof reply?.token==='string'&&/^[a-f0-9]{32}$/.test(reply.token)){
+     this.dutyDraft={revision,target,grade,token:reply.token};
+    }else if(token!==null){
+     this.memberQuery={...q,status:'changed'};this.guild.apply(null);
+    }
+   }catch(e){
+    if(this.dutyFlight!==ticket||this.memberQuery?.revision!==q.revision)return;
+    if(token!==null){this.memberQuery={...q,status:'changed'};this.guild.apply(null)}
+    this.note(token===null?'请在马吉利塔结束组队和交易，靠近该成员并刷新名单。':'请重登核对职务，勿重发。');
+   }finally{
+    if(this.dutyFlight===ticket){this.dutyFlight=null;this.paintGuild()}
+   }
+  }
+  dutyControls(node,q,p){
+   const v=this.guild?.view;
+   if(q.duty_pending)this.add(node,'p','职务变更待核，请重登再查看会员名单，勿重发。');
+   if(!v||v.mode!=='member'||q.revision!==v.revision||q.status!=='available'||this.memberFlight)return false;
+   const officers=Array.isArray(q.officers)?q.officers.filter(n=>v.members.some(m=>!m.leader&&m.name===n)):[];
+   if(officers.length)this.add(node,'p','高级会员　'+officers.join('、'));
+   if(p.guild.rank!==12||q.duty_pending||!Array.isArray(q.duties)||
+      !v.members.some(m=>m.leader&&m.name===q.owner)||this.binding.world.map!=='057')return false;
+   const options=q.duties.filter(o=>o&&o.grade===(officers.includes(o.target)?11:10)&&
+    v.members.some(m=>m.name===o.target&&m.online&&!m.leader));
+   if(!options.length)return false;
+   const draft=this.dutyDraft,selected=options.find(o=>draft?.revision===q.revision&&
+    draft.target===o.target&&draft.grade===o.grade);
+   const button=(text,act)=>{
+    const b=this.add(node,'button',text);b.type='button';b.dataset.duty=text;
+    b.onclick=()=>{if(node.contains(b))return act()};
+   };
+   if(selected){
+    this.add(node,'p','「'+q.name+'」 '+selected.target+'　'+(selected.grade===10?
+     '普通会员 → 高级会员':'高级会员 → 普通会员')+'。职务与权限会改变，双方需重新登录核对。');
+    button('确认变更职务',()=>this.changeDuty(q,selected,draft.token));
+    button('取消',()=>{this.dutyDraft=null;this.paintGuild()});
+    return true;
+   }
+   this.add(node,'small','会长办理 · 请先结束交易和组队，与目标在本城会合。');
+   for(const o of options)button((o.grade===10?'核对晋升 · ':'核对降职 · ')+o.target,()=>this.changeDuty(q,o,null));
+   return false;
+  }
   memberButton(node){
    const q=this.memberQuery,p=this.binding?.world.player;
    if(!q||!this.current()||q.owner!==p?.name||q.name!==p.guild?.name||
       !integer(p.guild.id,1,65535)||!integer(p.guild.rank,10,12))return;
+   if(q.status==='changed'){this.add(node,'p','会籍或职务已进入核对，请重新登录后查看会员名单，勿重发。');return}
+   if(this.dutyFlight){this.add(node,'p','正在核对职务…');return}
    if(q.status==='unknown'){this.add(node,'p','名单未能核实，请重新登录核对。');return}
+   if(this.dutyControls(node,q,p))return;
    this.guildComposer(node,q);
    const waiting=this.memberFlight||q.status==='pending';
    const n=this.add(node,'button',waiting?'正在核对名单…':this.guild?.view?'刷新会员名单':'查看会员名单');
@@ -350,7 +404,8 @@
    if(this.tab!=='guild')return;
    const player=this.current()?this.binding.world.player:null,g=player?.guild;
    if(player&&this.guild?.revision){
-    this.guild.paint(node,this.add.bind(this));this.memberButton(node);return;
+    if(this.memberQuery?.status!=='changed')this.guild.paint(node,this.add.bind(this));
+    this.memberButton(node);return;
    }
    const known=integer(g?.id,0,65535)&&integer(g.rank,0,255)&&typeof g.name==='string'&&
     !/[\x00-\x1f\x7f]/.test(g.name);

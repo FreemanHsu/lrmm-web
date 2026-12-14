@@ -4,6 +4,7 @@ import re
 import struct
 from chat import _outgoing_text, _parse
 from client import ProtocolError
+from guild_duty import GuildDuty
 from guild_view import GuildView, Member, Roster, serial
 from region_travel import _character, _integer
 
@@ -60,12 +61,17 @@ def members(body, allowed, owner, current_rank):
 
 
 class GuildMembers:
-    def __init__(self):
+    def __init__(self,path=None):
+        self.duty = GuildDuty(path) if path else None
+        self.changed = None
         self.revision = 0
         self.channel = False
         self.clear()
 
     def clear(self):
+        if self.duty:
+            self.duty.offer = None
+        self.founders = ()
         self.used = set()
         self.pending = self.context = self.model = self.rows = None
         self.failed = False
@@ -86,6 +92,16 @@ class GuildMembers:
             return None
         return (host.epoch,host.entry_generation,p,p.name,g['id'],g['name'],g['rank'])
 
+    @staticmethod
+    def login_epoch(host):
+        # Map handoffs also increment host.epoch, without a new login.
+        return getattr(host.client,'guild_login_epoch',host.epoch)
+
+    def invalidate(self,host):
+        self.changed = self.login_epoch(host)
+        self.clear()
+        self.publish(host)
+
     def view(self,host):
         scope = self._scope(host)
         if not scope or self.context and self.context!=scope:
@@ -93,6 +109,14 @@ class GuildMembers:
         status = 'pending' if self.pending else 'unknown' if self.failed else 'available'
         meta = dict(epoch=scope[0],entry_generation=scope[1],owner=scope[3],
                     name=scope[5],revision=self.revision,status=status)
+        if self.changed==self.login_epoch(host):
+            meta.update(status='changed')
+        if self.duty:
+            pending = self.duty.pending
+            meta['duty_pending'] = bool(pending or self.duty.store.faulted)
+            meta['duties'] = self.duty.options(self,scope)
+        if self.rows:
+            meta['officers'] = [n for _,g,n,_ in self.rows if g==11]
         return dict(guild_members=meta,guild_view=self.model.public() if self.model else None)
 
     def publish(self,host):
@@ -100,6 +124,14 @@ class GuildMembers:
             host.emit('guild_state',entry_generation=host.entry_generation,**self.view(host))
 
     def observe(self,host,body):
+        if body[:2]==b'\xc8\x1b':
+            try:
+                if self.duty:
+                    self.duty.notice(self._scope(host),bytes(body))
+            except (ValueError, OSError):
+                pass
+            self.invalidate(host)
+            return
         if body[:2]==b'\xc8\x0c':
             self._message(host,body)
             return
@@ -118,8 +150,11 @@ class GuildMembers:
             founders = host.charter.last['founders']
             grants = frozenset({'channel'}) if self.channel and {m.name for m in people}==set(founders) else frozenset()
             require(model.replace((epoch,entry,key),self.revision,roster=Roster(guild,name,people,grants)))
+            self.founders = tuple(founders)
+            if self.duty:
+                self.duty.recheck(scope,rows,self.login_epoch(host))
             self.rows,self.model = rows,model
-        except (ValueError,TypeError,KeyError):
+        except (ValueError,TypeError,KeyError,OSError):
             self.failed = True
             self.rows = self.model = None
         self.publish(host)
@@ -169,7 +204,7 @@ class GuildMembers:
     async def query(self,host,obj):
         async with host.request_lock:
             scope = self._scope(host)
-            require(scope and not self.pending and not self.failed
+            require(scope and self.changed!=self.login_epoch(host) and not self.pending and not self.failed
                     and type(obj) is dict and set(obj)=={'epoch','entry_generation','revision'}
                     and all(serial(v) for v in obj.values())
                     and (obj['epoch'],obj['entry_generation'],obj['revision'])==(*scope[:2],self.revision))
