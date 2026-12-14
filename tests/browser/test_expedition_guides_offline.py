@@ -12,7 +12,9 @@ def verify(page, out, report):
       window.calls=[];
       window.guide=([resource,map,x,y])=>{
         const npc={id:6,key:'5:6',kind:5,cell:[x,y],resource,entry_generation:31};
-        const state={world:{...worldPreview.liveWorld,map,entities:{'5:6':npc}},
+        const other={id:7,key:'5:7',kind:5,cell:({323:[154,93],324:[99,166],325:[134,106]})[resource],
+          resource:resource+8,entry_generation:32};
+        const state={world:{...worldPreview.liveWorld,map,entities:{'5:6':npc,'5:7':other}},
           npc_capabilities:{[resource]:{open:true,choices:[]}}};
         npcUI.sync(state);
         npcUI.setWalking(true);
@@ -36,9 +38,14 @@ def verify(page, out, report):
         front(page, 'npc-panel')
         for rid,zone,x,y in ((323,'057',162,105),(324,'059',91,162),(325,'063',129,73)):
             route = page.locator('#daily-destination option[value="expedition-'+zone+'"]')
-            assert route.count()==1 and '探险队' in route.text_content()
+            assert route.count()==1 and '流氓兔 探险队' in route.text_content()
             page.evaluate('guide', [rid,zone,x,y])
-            page.locator('#npc-list').select_option('5:6')
+            names = page.locator('#npc-list option').all_text_contents()
+            correct, = [n for n in names if n.startswith('流氓兔 探险队 · ')]
+            other, = [n for n in names if n.startswith('坎布 探险队 · ')]
+            page.locator('#npc-list').select_option(label=other)
+            assert page.locator('#npc-open').is_disabled()
+            page.locator('#npc-list').select_option(label=correct)
             button = page.locator('#npc-open')
             assert button.is_disabled() and '导航结束' in page.locator('#npc-coverage').inner_text()
             page.evaluate('arrive()')

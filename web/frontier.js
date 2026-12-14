@@ -74,7 +74,7 @@
   new Option('马吉利塔 · 武器装备商人','town-gear'),
   new Option('马吉利塔 · 光荣石碑','glory'),
   new Option('马吉利塔 · 合成工会罗伊','mix-guild'),new Option('马吉利塔 · 狄默亚','demia'),
-  new Option('马吉利塔 · 探险队（只看目的地）','expedition-057'),
+  new Option('马吉利塔 · 流氓兔 探险队（只看目的地）','expedition-057'),
   new Option('马吉利塔 · 巴勒特','barret-057'),
   new Option('马吉利塔 · 阿弗莱德','alfred-057'),
   new Option('马吉利塔 · 赫斯','hess-057'),
@@ -84,14 +84,14 @@
  daily.querySelector('option[value="002"]')?.after(new Option('黑尔斯波入口 · 奥丁（只询问）','odin'));
  daily.querySelector('option[value="023"]')?.after(new Option('达Q拉活动区','dracula'));
  daily.querySelector('option[value="059"]')?.after(
-  new Option('米格瑞塔 · 探险队（只看入场条件）','expedition-059'),
+  new Option('米格瑞塔 · 流氓兔 探险队（只看入场条件）','expedition-059'),
   new Option('米格瑞塔 · 武器商人','migrita-arms'),
   new Option('米格瑞塔 · 防具商人','migrita-armor'),
   new Option('米格瑞塔 · 饰品商人','migrita-accessory'),
   new Option('米格瑞塔 · 媞特','tite'),new Option('米格瑞塔 · 农场主','fruit-farm'),
   new Option('米格瑞塔 · 鲁尼','rooney'));
  daily.querySelector('option[value="063"]')?.after(
-  new Option('黑尔斯波 · 探险队（只看入场条件）','expedition-063'),
+  new Option('黑尔斯波 · 流氓兔 探险队（只看入场条件）','expedition-063'),
   new Option('黑尔斯波 · 武器商人','hells-arms'),
   new Option('黑尔斯波 · 防具商人','hells-armor'),
   new Option('黑尔斯波 · 饰品商人','hells-accessory'),
