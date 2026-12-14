@@ -18,6 +18,11 @@ REQUIRED = {
     178:(104,0,1), 179:(105,0,1), 180:(106,0,1),
     4410:(132,3,6), 4411:(133,3,2), 4418:(139,0,10), 4436:(144,0,1),
     4432:(121,1,10), 4444:(127,2,5),
+    358:(3,0,1), 359:(3,0,1), 360:(3,0,1), 362:(4,0,1), 363:(5,0,1),
+    365:(6,0,1), 367:(7,0,1), 368:(8,0,1), 369:(9,0,1), 372:(10,0,1),
+    376:(11,0,1), 377:(11,0,1), 378:(12,0,1),
+    4433:(123,1,1), 4434:(125,1,1), 4445:(128,2,20), 4447:(130,2,1), 4448:(131,2,1),
+    4412:(134,3,1), 4414:(135,3,1), 4415:(135,3,2), 105:(136,3,10), 106:(136,3,10), 107:(137,3,1),
 }
 
 
@@ -46,7 +51,10 @@ class JournalSources(unittest.TestCase):
                         cases.append([str(quest),role,need,item,items[item],f'{zone:03}',zones[zone],
                                       resource,monsters[resource]])
         self.assertEqual({r[3] for r in cases}, set(REQUIRED))
-        self.assertEqual(len(cases),15)
+        # 112 has two spawn entries for the same blue dragon. Show one clue per source.
+        self.assertEqual(len(cases),45)
+        cases = sorted(set(map(tuple,cases)))
+        self.assertEqual(len(cases),44)
         # Execute the real caption function with synthetic state. The expected
         # names, area and resource above come entirely from the source tables.
         script = """
@@ -55,15 +63,21 @@ for(const [q,type,n,item,label,map,place,resource,name] of JSON.parse(require('f
  const w={map,quests_snapshot_complete:true,quests:{120:2,126:2,132:2,[q]:1},player:{type,level:32},
   inventory:{pocket:{}},entities:{'4:1':{id:1,kind:4,key:'4:1',resource,hp:1,status:0,entry_generation:8}},
   drops:{5:{kind:0,item,id:5,count:n,generation:4}}};
- const show=()=>caption(q,1,w).split('\\n').filter(line=>line.startsWith(label+(q==='1'?' · ':'掉落线索')));
+ const itemName=label.replace('(水果)','');
+ const show=()=>caption(q,1,w).split('\\n').filter(line=>line.startsWith(itemName+' · ')||line.startsWith(itemName+'掉落线索'));
  if(n>1)w.inventory.pocket[0]={slot:0,item,count:n-1};
  const lines=show();
  assert.equal(lines.length,1,label);
  const area='掉落线索 · '+place+'（'+map+'）';
- assert.ok(q==='1'?caption(q,1,w).includes(area+'\\n'):lines[0].includes(area),area);
+ assert.ok(caption(q,1,w).includes(area),area);
  for(const token of [name+'可见 1 只','地面可见 1 堆'])assert.ok(lines[0].includes(token),token);
  w.inventory.pocket[79]={slot:79,item,count:1,option:0,option_level:0,duration:0,synergy:0,synergy_level:0};
  assert.deepEqual(show(),[]);
+ delete w.inventory.pocket[79];w.quests_snapshot_complete=false;
+ assert.deepEqual(show(),[]);
+ w.quests_snapshot_complete=true;
+ assert.ok(!caption(q,2,w).includes('掉落线索'));
+ if(Number(q)>=123&&Number(q)<=137){w.player.type=(type+1)%4;assert.deepEqual(show(),[])}
 }
 """
         subprocess.run(['node','--no-sparkplug','-e',script],cwd=_paths.ROOT,check=True,

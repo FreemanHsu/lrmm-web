@@ -43,6 +43,11 @@ def verify(page, out, report):
             }""")
             if q==9:
                 assert '卡奥斯宝盒 ×0' in note.inner_text() and '绞纱（338）' in note.inner_text()
+                assert '木牌怪' not in note.inner_text()
+                page.evaluate("()=>{worldPreview.liveWorld.inventory.pocket[1].item=178;questActionUI.paint()}")
+                assert '古德草原（021），另见狂风地牢（247）' in note.inner_text()
+                assert '木牌怪' in note.inner_text() and '可见' not in note.inner_text()
+                assert image.evaluate('el=>el===oldSheet')
                 page.screenshot(path=out/f'tree-{width}.png')
         page.evaluate("""()=>{
           const w=worldPreview.liveWorld;
@@ -56,6 +61,11 @@ def verify(page, out, report):
             assert image.evaluate('async el=>{await el.decode();return el.naturalWidth===305}')
             assert '未启用图示的 '+award in note.inner_text()
             assert ('背包持有' in note.inner_text())==(q in (3,5,11))
+            assert ('掉落线索' in note.inner_text())==(q in (3,5,11))
+            if q==3:
+                assert note.inner_text().count('马吉利塔西海岸（006）')==1
+                assert note.inner_text().count('小丑怪、望远镜晃晃')==3
+                page.screenshot(path=out/f'fruit-{width}.png')
         ids=[*range(189,199),*range(212,216)]
         page.evaluate("""ids=>{
           const w=worldPreview.liveWorld;

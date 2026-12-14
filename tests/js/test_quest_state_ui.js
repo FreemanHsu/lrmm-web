@@ -74,6 +74,27 @@ global.window={};
  w.quests={1:1};w.inventory.pocket[0]={slot:0,item:355,count:1,option:0,option_level:0,duration:0,synergy:0,synergy_level:0};
  const missing=caption('1',1,w);
  assert.match(missing,/天使蜜蜂[\s\S]*尖甲虫/);assert.doesNotMatch(missing,/刺球/);
+ w.quests={131:1};w.inventory.pocket={};w.player.type=2;
+ w.entities['4:2']={...pig,resource:372};w.drops[5]={...necklace,item:4448};
+ const crown=()=>caption('131',1,w);
+ assert.match(crown(),/象牙海岸（112），另见希南的秘密通道（181）/);
+ assert.doesNotMatch(crown(),/可见/);
+ for(const zone of ['112','181']){
+  w.map=zone;assert.ok(crown().includes('（'+zone+'），另见'));
+  assert.match(crown(),/蓝龙可见 1 只。地面可见 1 堆/);
+  assert.equal(crown().split('蓝龙可见').length,2);
+ }
+ w.inventory.pocket[0]={slot:0,item:4448,count:1};
+ assert.doesNotMatch(crown(),/掉落线索|可见/);
+ w.player.type=3;w.quests={135:1};w.map='036';
+ w.entities['4:2']={...pig,resource:268};w.drops[5]={...necklace,item:4416};
+ const parts=()=>caption('135',1,w);
+ assert.equal(parts().split('双子峡谷（036）').length,2);
+ assert.doesNotMatch(parts(),/地面可见/);
+ w.inventory.pocket[0]={slot:0,item:4415,count:1};
+ assert.match(parts(),/苏夫来克之手 · 苏夫来克可见 1 只/);
+ w.inventory.pocket[0].count=2;
+ assert.doesNotMatch(parts(),/苏夫来克之手 ·/);assert.match(parts(),/苏夫来克的部品 ·/);
  console.log('Quest drops: matched map, living identity, stack changes and inventory-only totals passed');
 }
 vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/gameplay-ui.js','utf8'));

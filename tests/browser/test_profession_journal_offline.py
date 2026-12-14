@@ -68,6 +68,12 @@ def verify(page, out, report):
                 }"""),(width,q)
                 if q in (106,107,124,131,136,146):
                     page.screenshot(path=out/f'{width}-{q}.png')
+                if q==131:
+                    assert text.count('蓝龙的王冠 · 蓝龙')==1 and '象牙海岸（112），另见希南的秘密通道（181）' in text
+                if q==135:
+                    assert text.count('掉落线索 · 双子峡谷（036）')==1 and '苏夫来克的部品 · 苏夫来克' in text and '苏夫来克之手 · 苏夫来克' in text
+                if q==136:
+                    assert '白色荒野（035）' in text and '钢铁 · 伊夫来克' in text
                 if q==117:
                     for key,token in [('pet','红蝙蝠龙 ×1'),('stale','名单待同步'),('fresh','红蝙蝠龙 ×1')]:
                         page.evaluate('key=>journalEdit(key)',key)
@@ -75,6 +81,8 @@ def verify(page, out, report):
                 if q==136:
                     for key,token in [('bag','钢铁 10 / 10'),('role','核对角色类型')]:
                         page.evaluate('key=>journalEdit(key)',key)
+                        if key=='bag':
+                            assert '钢铁 · 伊夫来克' not in note.inner_text() and '铁 · 伊夫来克' in note.inner_text()
                         assert token in note.inner_text() and image.evaluate('el=>el===sheetBefore')
                     page.evaluate('([type,log])=>journalSeed(type,log)',[role,quests])
                     page.evaluate("journalEdit('closed')")

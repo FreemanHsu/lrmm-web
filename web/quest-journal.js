@@ -61,7 +61,31 @@
   [4418,['025','彼斯克罗',[[101,'拳击兔']]]],
   [4436,['015','欧文草原',[[497,'变种大嘴怪']]]],
   [4432,['050','罗林克斯平原',[[41,'人龙']]]],
-  [4444,['052','芝士堡遗址',[[341,'变异大眼']]]]
+  [4444,['052','芝士堡遗址',[[341,'变异大眼']]]],
+  [358,['006','马吉利塔西海岸',[[249,'小丑怪'],[258,'望远镜晃晃']]]],
+  [359,['006','马吉利塔西海岸',[[249,'小丑怪'],[258,'望远镜晃晃']]]],
+  [360,['006','马吉利塔西海岸',[[249,'小丑怪'],[258,'望远镜晃晃']]]],
+  [362,['006','马吉利塔西海岸',[[194,'憨豆龙']]]],
+  [363,['002','黑尔斯波入口',[[272,'莫诺阿伊']]]],
+  [365,['052','芝士堡遗址',[[259,'牛牛龟']]]],
+  [367,['050','罗林克斯平原',[[77,'恶灵']]]],
+  [368,['066','贝赫鲁南部',[[37,'肥肥']]]],
+  [369,['021','古德草原',[[242,'木牌怪']],['247','狂风地牢']]],
+  [372,['015','欧文草原',[[239,'椰蛋树']]]],
+  [376,['052','芝士堡遗址',[[273,'达特凯彬']]]],
+  [377,['052','芝士堡遗址',[[273,'达特凯彬']]]],
+  [378,['246','远古森林',[[105,'白虎']]]],
+  [4433,['245','劳吉塔地下9层',[[298,'双斧铠魔']]]],
+  [4434,['003','马吉利塔北部',[[494,'五尾狐']]]],
+  [4445,['033','巴尔干入口',[[211,'变异大红鹰']]]],
+  [4447,['035','白色荒野',[[287,'毒骨龙']]]],
+  [4448,['112','象牙海岸',[[372,'蓝龙']],['181','希南的秘密通道']]],
+  [4412,['038','命运的沙漠岔道',[[260,'卡梅拉克']]]],
+  [4414,['036','双子峡谷',[[268,'苏夫来克']]]],
+  [4415,['036','双子峡谷',[[268,'苏夫来克']]]],
+  [105,['035','白色荒野',[[281,'伊夫来克']]]],
+  [106,['035','白色荒野',[[281,'伊夫来克']]]],
+  [107,['112','象牙海岸',[[374,'超级呀呀鸟']]]]
  ]);
  function dropHints(w,items,totals){
   if(!totals||w?.quests_snapshot_complete!==true)return [];
@@ -70,7 +94,12 @@
   for(const [item,label,need] of items){
    const source=sources.get(item);
    if(!source||(totals.get(item)||0)>=need)continue;
-   const [zone,place,species]=source,here=w.map===zone;
+   const [primary,place,species,alternate]=source;
+   // For the ring and crown, both areas have the same species. Only count
+   // the current area, even when it is the second one in the source table.
+   const swap=alternate&&w.map===alternate[0];
+   const zone=swap?alternate[0]:primary,here=w.map===zone;
+   const other=swap?[primary,place]:alternate;
    const monsters=species.map(([resource,name])=>{
     if(!here||!w.entities||Array.isArray(w.entities)||typeof w.entities!=='object')return name;
     let count=0;
@@ -90,7 +119,8 @@
         Number.isSafeInteger(d.generation)&&d.generation>0&&Number.isInteger(d.count)&&d.count>0&&d.count<=65535)stacks++;
     }
    }
-   const area='掉落线索 · '+place+'（'+zone+'）';
+   const area='掉落线索 · '+(swap?alternate[1]:place)+'（'+zone+'）'+
+    (other?'，另见'+other[1]+'（'+other[0]+'）':'');
    if(items.length>1&&previousArea!==area)lines.push(area);
    previousArea=area;
    lines.push(label+(items.length>1?' · ':area+'· ')+monsters.join('、')+'。'+
@@ -220,7 +250,8 @@
   if(state!==1)return '任务状态待核对。';
   const [ids,details]=tree.get(id),risk=details+notice,totals=pocketTotals(world);
   if(!totals)return risk+'\n背包数量待同步。';
-  return risk+'\n背包持有 · '+ids.map(i=>materials.get(i)+' ×'+(totals.get(i)||0)).join('、');
+  const held='背包持有 · '+ids.map(i=>materials.get(i)+' ×'+(totals.get(i)||0)).join('、');
+  return [risk,held,...dropHints(world,ids.map(i=>[i,materials.get(i),1]),totals)].join('\n');
  }
  // Later profession stages are read-only. Counts are possession, never proof of
  // hidden script switches, application of a cost, or an award.
@@ -259,7 +290,10 @@
   const lines=[title+' · 本页只读，未开放交付。'];
   if(level)lines.push(levelText(w,level));
   lines.push(note);
-  if(items.length)lines.push(inventoryLine(w,items));
+  if(items.length){
+   const totals=pocketTotals(w);
+   lines.push(inventoryLine(w,items,totals),...dropHints(w,items,totals));
+  }
   if(pets){
    const rows=petRoster(w);
    if(!rows)lines.push('宠物名单待同步。');
