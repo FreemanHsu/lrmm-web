@@ -73,11 +73,30 @@ def verify(page, out, report):
         return ok;
       };
     }""")
+    page.evaluate("""async()=>{
+      window.__end={type:'pet_effect_end',entry_generation:900,owner_id:worldPreview.liveWorld.player.entity_id,
+        slot:0,pet_generation:__selfOp.caster.generation,skill:18,effect:5};
+      await __positiveEvent({...__end,entry_generation:899});
+      await __positiveEvent({...__end,pet_generation:__end.pet_generation+1});
+      await __positiveEvent({...__end,owner_id:__end.owner_id+1});
+    }""")
+    check("!document.getElementById('pet-positive-status').textContent.includes('结束通知')",
+          'no end notice from a different entry, owner or occupant')
+    page.evaluate("""async()=>{await __positiveEvent(__end);await __positiveEvent(__end)}""")
+    check("""()=>{
+      const label=document.getElementById('pet-positive-status').textContent;
+      return label.split('收到出战槽 1 的遮蔽术结束通知').length===2&&label.includes('效果状态未知')&&
+        petPositiveUI.operation.effect_observed===false&&petPositiveUI.operation.cooldown_until===__selfOp.cooldown_until&&
+        !worldPreview.liveWorld.skill_effects.effects.length&&petPositivePresentation.instances.length===1;
+    }""",'one notice with no additional playback, current effect, receipt change or cooldown reset')
     for width,height in VIEWPORTS:
         page.set_viewport_size(dict(width=width,height=height))
         check("""()=>{__selfDraws.length=0;worldPreview.render();
           return __selfDraws.join(',')==='self,effect'&&__calls.length===1&&!scrollY}""",
               f'{width} one caster and attached effect, no hero pose or repeat')
+        notice = page.locator('#pet-positive-status')
+        notice.scroll_into_view_if_needed()
+        assert notice.evaluate('n=>n.scrollWidth<=n.clientWidth+1&&!scrollY')
         page.screenshot(path=out/f'{width}-self.png')
     page.evaluate("async()=>{__calls[0].resolve({status:'pending'});await Promise.resolve();await Promise.resolve()}")
     check("petPositiveUI.operation.status==='result_observed' && __calls.length===1", 'late HTTP cannot undo result or resend')

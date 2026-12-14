@@ -71,6 +71,36 @@ test('both evidence orders need matching success and MP; owner45/world state nev
   x.ui.world.skill_effects.effects=[];assert.deepEqual(copy(x.ui.world),before);x.now=99999999;x.ui.paint();assert.match(x.node('status').textContent,/效果状态未知/);
  }
 });
+test('replacing a pet during a self cast cannot transfer a late success to that slot',async()=>{
+ const x=choose(setup());x.ui.select();const p=x.ui.confirm(),r=x.calls[0];
+ x.event(selfReceipt(r.body));x.ui.world.pets['0:0'].generation++;
+ x.event(selfReceipt(r.body,'result_observed'));
+ assert.equal(x.ui.operation.status,'pending');assert(x.ui.busy);
+ x.event(selfReceipt(r.body,'unconfirmed'));r.resolve({});await p;
+ assert.equal(x.ui.operation.status,'unconfirmed');assert.equal(x.calls.length,1);
+ assert.equal(x.refreshes,1);assert.match(x.node('status').textContent,/原出战槽/);
+});
+test('an end notice describes a slot only, never changes receipt or cooldown',async()=>{
+ const x=choose(setup());x.ui.select();const p=x.ui.confirm(),r=x.calls[0];
+ const end={type:'pet_effect_end',entry_generation:7,owner_id:22,slot:0,pet_generation:7,skill:18,effect:5};
+ const label=/收到出战槽 1 的遮蔽术结束通知/;
+ x.event(selfReceipt(r.body));x.event(null,end);
+ assert.doesNotMatch(x.node('status').textContent,label);assert(x.ui.busy);
+ const op=selfReceipt(r.body,'result_observed');x.event(op);r.resolve({});await p;
+ const before=copy(x.ui.world);
+ for(const field of Object.keys(end).slice(1)){
+  x.event(null,{...end,[field]:end[field]+1});
+  assert.doesNotMatch(x.node('status').textContent,label);
+ }
+ x.event(null,end,0);assert.doesNotMatch(x.node('status').textContent,label);
+ x.event(null,end);x.event(null,end);
+ assert.match(x.node('status').textContent,label);
+ assert.match(x.node('status').textContent,/效果状态未知/);
+ assert.deepEqual(copy(x.ui.world),before);assert.deepEqual(copy(x.ui.operation),op);
+ assert.equal(x.calls.length,1);assert.equal(x.refreshes,0);
+ x.ui.world.pets['0:0'].generation++;x.ui.paint();
+ assert.doesNotMatch(x.node('status').textContent,label);
+});
 test('strict self receipt rejects other pet, stale generation, owner kind and malformed success',async()=>{
  const edits=[o=>o.kind='pet_positive',o=>o.status='confirmed',o=>o.effect_observed=true,o=>o.mp_observed=false,o=>o.result_observed=false,o=>o.raw_result=0,o=>o.raw_result=14,o=>o.target.kind=1,o=>o.target.kind=true,o=>o.target.id=0,o=>o.target.generation++,o=>o.target.generation=true,o=>delete o.target.generation,o=>o.target.entry_generation++,o=>o.target.extra=1,o=>o.caster.slot=1,o=>o.caster.generation++,o=>o.caster.resource++,o=>o.expected.cost=15,o=>o.write_started_ms=null,o=>o.cooldown_until++,o=>o.epoch++,o=>o.request_id='foreign'];
  const x=choose(setup());x.ui.select();const p=x.ui.confirm(),r=x.calls[0];for(const edit of edits){const op=selfReceipt(r.body,'result_observed');edit(op);x.event(op);assert.equal(x.ui.operation,null);assert.equal(x.ui.busy,true)}

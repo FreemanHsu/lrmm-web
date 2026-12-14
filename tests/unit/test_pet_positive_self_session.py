@@ -57,6 +57,46 @@ class SelfSessionTests(unittest.IsolatedAsyncioTestCase):
                 old=deepcopy(result);self.b.pet_positive_combat();self.b.effect()
                 self.assertEqual(self.b.result(),old)
 
+    async def test_single_slot_end_notice_only_after_success_in_current_entry(self):
+        self.fresh()
+        await self.submit()
+        notice = lambda:[e for e in self.b.events if e['type']=='pet_effect_end']
+        end = h.effect(kind=0,action=1)
+        self.b.effect(end)
+        self.assertEqual(notice(),[])
+        self.b.result(h.alarm(kind=0))
+        self.b.pet(h.delta(value=24))
+        op = self.b.result()
+        self.assertEqual(op['status'],'result_observed')
+        for edit in (dict(kind=1),dict(action=0),dict(skill=7),dict(slot=4),dict(owner=11)):
+            self.b.effect(h.effect(**dict({'kind':0,'action':1},**edit)))
+        self.assertEqual(notice(),[])
+        self.b.effect(end)
+        self.b.effect(end)
+        self.assertEqual(notice(),[dict(type='pet_effect_end',epoch=self.b.epoch,
+            owner_id=12,slot=0,pet_generation=op['caster']['generation'],
+            entry_generation=self.b.entry_generation,skill=18,effect=5)])
+        self.assertEqual(op,self.b.result())
+        self.b.relogin()
+        self.b.effect(end)
+        self.assertEqual(len(notice()),1)
+
+    async def test_end_after_replacement_or_reentry_is_not_a_new_notice(self):
+        for action in ('replace','relogin','unavailable'):
+            self.fresh()
+            await self.submit()
+            self.b.pet(h.delta(value=24))
+            self.b.result(h.alarm(kind=0))
+            self.assertEqual(self.b.result()['status'],'result_observed')
+            if action=='replace':
+                self.b.world['pets']['0:0']['generation'] += 1
+            elif action=='relogin':
+                self.b.relogin()
+            else:
+                self.b.ready=False
+            self.b.effect(h.effect(kind=0,action=1))
+            self.assertFalse(any(e['type']=='pet_effect_end' for e in self.b.events))
+
     async def test_owner45_cannot_supply_self_evidence_or_change_outcome(self):
         await self.submit();self.b.effect();self.b.effect(h.effect(skill=7))
         self.b.result(h.alarm()) # owner kind3 cannot confirm self kind0

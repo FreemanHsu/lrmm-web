@@ -298,7 +298,7 @@ class LiveConnection {
    this.onEvent(e);return;
   }
   if(['owner_motion_eligibility','consumable_delay_state','character_color','hero_revival','chat_state','party_state','player_trade','equipment_delta','equipment_operation','pet_equipment_operation','growth_operation','skill_allocation_operation','skill_learning','quest_action','quest_handoff','npc300_guidance','player_growth','player_stats','skills_state','skill_effects','skill_operation','gold','quests_state','nickname','storage_session','storage_operation','storage_purchase_operation','storage_gold_operation','storage_pet_operation','shop_session','shop_sale_session','shop_sale_operation','pet_synthesis_service','synthesis_techniques','pet_synthesis_operation','pet_revive_service','pet_revive_operation','pet_revive_all_operation','pet_revive_scroll_operation','shop_operation','pet_operation','pet_notice'].includes(e.type)&&e.epoch!==this.epoch)return;
-  if(e.type==='guild_charter'||e.type==='guild_state'||e.type==='battle_feedback'||e.type==='skill_broadcast'){
+  if(e.type==='guild_charter'||e.type==='guild_state'||e.type==='battle_feedback'||e.type==='skill_broadcast'||e.type==='pet_effect_end'){
    if(this.ready&&e.epoch===this.epoch&&integer(this.entryGeneration,1)&&e.entry_generation===this.entryGeneration)this.onEvent(e);
    return;
   }

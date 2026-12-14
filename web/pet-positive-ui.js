@@ -76,7 +76,7 @@ class PetPositiveUI {
  hasPreview(){return !!this.preview}
  hydrate(state,stream=this.v.live.generation){return this.sync(state,stream)}
  onEvent(event,stream=this.v.live.generation){return this.event(event,stream)}
- clear(){this.serial++;this.world=null;this.capabilities=null;this.snapshotReady=false;this.preview=null;this.note='等待当前连接及宠技状态同步。';this.paint()}
+ clear(){this.serial++;this.world=null;this.capabilities=null;this.snapshotReady=false;this.endNotice=null;this.preview=null;this.note='等待当前连接及宠技状态同步。';this.paint()}
  context(){return {serial:this.serial,epoch:this.v.live.epoch,stream:this.v.live.generation,world:this.world,map:this.world?.map,actor:this.world?.player?.entity_id,entry:this.entry}}
  bound(){return !!this.world&&this.epoch===this.v.live.epoch&&this.stream===this.v.live.generation&&this.map===this.world.map&&this.actor===this.world.player?.entity_id&&uint(this.entry)&&this.entry>0}
  current(t){const c=this.context();return this.bound()&&['serial','epoch','stream','world','map','actor','entry'].every(k=>t[k]===c[k])}
@@ -182,7 +182,8 @@ class PetPositiveUI {
    // attach a late success to a replacement pet in the same active slot.
    if(!(this.flight&&op.status==='unconfirmed')&&(!this.currentOtherTarget(op.target)||!sameCaster(op.caster,this.world?.pets?.['0:'+op.caster.slot])))return false;
   }else if(!sameTarget(op.target,this.castTarget(op.caster,op.kind==='pet_positive_self',false)))return false;
-  if(!this.flight&&!sameCaster(op.caster,this.world?.pets?.['0:'+op.caster.slot]))return false;
+  if((!this.flight||op.kind==='pet_positive_self'&&op.status!=='unconfirmed')&&
+     !sameCaster(op.caster,this.world?.pets?.['0:'+op.caster.slot]))return false;
   const old=this.operation;
   if(old){
    if(old.request_id===op.request_id){if(!this.matches(old,op)||!progresses(old,op))return false}
@@ -199,6 +200,7 @@ class PetPositiveUI {
   if(this.epoch===state.epoch&&this.stream===stream&&uint(state.last_event_id)&&state.last_event_id<this.eventId)return;
   const w=state.world,hasWorld=typeof w?.map==='string'&&!!w.map&&uint(w.player?.entity_id,1023)&&uint(state.entry_generation)&&state.entry_generation>0;
   const changed=this.epoch!==state.epoch||hasWorld&&(this.map!==w.map||this.actor!==w.player.entity_id||this.entry!==state.entry_generation);
+  this.endNotice=null;
   if(changed){
    for(const op of [this.flight,this.operation])if(op)this.retired.add(op.epoch+':'+op.request_id);
    this.operation=null;this.previous=null;this.refreshed.clear();this.resetChoices();
@@ -225,6 +227,10 @@ class PetPositiveUI {
   this.eventId=e.id;
   if(e.type==='pet_positive_state'){this.capabilities=capabilities(e.capabilities);this.applyOperation(e.operation)}
   if(e.type==='pet_positive_operation')this.applyOperation(e.operation);
+  if(e.type==='pet_effect_end'&&e.skill===18&&e.effect===5&&e.entry_generation===this.entry&&
+     e.owner_id===this.actor&&e.slot===this.operation?.caster.slot&&e.pet_generation===this.operation?.caster.generation&&
+     this.operation?.kind==='pet_positive_self'&&this.operation.status==='result_observed')
+   this.endNotice=this.operation.request_id;
   this.paint();if(this.operation?.status==='unconfirmed')void this.refreshOnce(this.operation);
  }
  async refreshOnce(token){
@@ -312,11 +318,13 @@ class PetPositiveUI {
   choice.value=this.selectedSlot==null||this.selectedSlot<0?'':String(this.selectedSlot);choice.disabled=!this.bound()||this.v.live.ready!==true||!!this.flight||!rows.length;
   if(this.preview&&!this.previewValid()){this.preview=null;this.note='施法宠、目标、位置、MP 或连接已变化，请重新预览。'}
   const p=this.preview,gate=this.gate(),op=this.bound()?this.operation:null;
+  if(!op||op.request_id!==this.endNotice||!sameCaster(op.caster,this.world?.pets?.['0:'+op.caster.slot]))this.endNotice=null;
+  const ended=this.endNotice?`收到出战槽 ${op.caster.slot+1} 的遮蔽术结束通知。通知未标明开始时间。`:'';
   this.$('select').textContent=`预览${this.skillLabel()}`;this.$('confirm').textContent=`确认施放${this.skillLabel()}`;
   this.$('select').disabled=!!gate;this.$('confirm').disabled=!!gate||!p;this.$('cancel').disabled=!p;
   this.$('preview').textContent=p?`出战槽 ${p.caster.slot+1}：${p.name} → ${p.kind==='pet_positive_other'?`出战槽 ${p.target.kind+1} · ${typeof this.world.pets['0:'+p.target.kind]?.name==='string'?this.world.pets['0:'+p.target.kind].name:'宠物 '+p.target.resource} · ${p.target.level} 级`:p.target.kind===3?'本人':'施法宠自己'}。遮蔽术 3 级，消耗此宠 16 MP（当前 ${p.mp}），${p.kind==='pet_positive_other'?'两宠距离不超过 8 格':p.target.kind===3?'距离不超过 8 格':'目标为施法宠自身'}，此宠技能共享冷却 5 秒；实际效果以服务器结果为准。`:`选择施法宠，对${this.targetMode==='other_pet'?'另一只自己的出战宠':this.targetMode==='self_pet'?'施法宠自己':'本人'}预览遮蔽术后确认；取消不发送请求。`;
   const history=this.bound()&&this.previous?'此前遮蔽术记录：'+this.describe(this.previous)+' 新登录不会补记旧请求成功。':'';
-  this.$('status').textContent=[op?this.describe(op):history,this.note,gate,this.observation(),this.selected()?`此宠施放等待 ${this.selected().profile.cooldown_ms/1000} 秒；距离、射线与施放结果由服务器最终判定。`:'距离、射线与施放结果由服务器最终判定。'].filter(Boolean).join(' ');
+  this.$('status').textContent=[op?this.describe(op):history,ended,this.note,gate,this.observation(),this.selected()?`此宠施放等待 ${this.selected().profile.cooldown_ms/1000} 秒；距离、射线与施放结果由服务器最终判定。`:'距离、射线与施放结果由服务器最终判定。'].filter(Boolean).join(' ');
  }
 }
 root.PetPositiveUI=PetPositiveUI;
