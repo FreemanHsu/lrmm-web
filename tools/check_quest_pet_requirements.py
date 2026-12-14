@@ -30,6 +30,10 @@ def script(name, digest):
             value = program['constants'][bx]
         elif op in ('EQ', 'LT') and c >= 256:
             value = program['constants'][c - 256]
+        elif op == 'LT' and word >> 23 >= 256:
+            value = (word >> 6 & 255, program['constants'][(word >> 23) - 256], c)
+        elif op == 'RETURN':
+            value = (word >> 6 & 255, word >> 23)
         elif op == 'JMP':
             value = pc + bx - 131070
         elif op == 'CALL':
@@ -52,8 +56,32 @@ def check_scripts():
     assert d[67] == ('LT', 30) and d[75] == ('LT', 1) and d[76] == ('JMP', 82)
     assert '1级红蝙蝠龙' in d[79][1] and d[85] == ('LOADK', 12)
     assert d[303] == ('GETGLOBAL', 'AddSwitchCount') and d[305] == ('LOADK', 281)
-    assert d[314][0] == 'RETURN' and d[317] == ('EQ', 22)
+    # The two read-only menus depend on switch 281. A missing pet alone
+    # does not identify the second menu or prove that a reward was granted.
+    assert d[58] == ('GETGLOBAL', 'GetSwitchCount') and d[60] == ('LOADK', 281)
+    assert d[62] == ('LT', 1) and d[63] == ('JMP', 89)
+    assert d[86] == ('LOADK', '给你1级红蝙蝠龙') and d[92] == ('LOADK', 22)
+    assert d[93] == ('LOADK', '好的')
+    for pc, digest in ((84, 'df997ccee75efff1'), (91, '293670a05a26b68b')):
+        assert d[pc][0] == 'LOADK' and sha256(d[pc][1].encode()).hexdigest()[:16] == digest
+    assert d[301] == ('EQ', 12) and d[302] == ('JMP', 316)
+    assert d[306] == ('LOADK', 1) and d[307] == ('CALL', (4, 1))
+    assert d[313] == ('LOADK', 0) and d[314] == ('RETURN', (2, 2))
+    assert d[317] == ('EQ', 22) and d[318] == ('JMP', 355)
+    # Lua 5.1 LT A=0, B=K(19), C=R2. Only <=19 occupied enters the grant.
+    assert d[319] == ('GETGLOBAL', 'GetOccupiedHenchPocket') and d[321] == ('LOADK', 1)
+    assert d[322] == ('CALL', (3, 2)) and d[323] == ('LT', (0, 19, 2))
+    assert d[324] == ('JMP', 330) and d[327] == ('LOADK', '宠物背包空间不够')
+    assert d[328] == ('RETURN', (2, 4))
     assert d[330] == ('GETGLOBAL', 'EndQuest') and d[332] == ('LOADK', 115)
+    assert d[334] == ('GETGLOBAL', 'StartQuest') and d[336] == ('LOADK', 116)
+    assert d[338] == ('GETGLOBAL', 'AddSwitchCount') and d[340] == ('LOADK', 282)
+    assert d[341] == ('LOADK', 1) and d[343] == ('GETGLOBAL', 'AddHeroExp')
+    assert d[345] == ('LOADK', 20000) and d[347] == ('GETGLOBAL', 'AddHench')
+    assert d[349] == ('LOADK', 489) and d[350] == ('LOADK', 1)
+    assert [d[i] for i in (333,337,342,346,351)] == [
+        ('CALL', (n, 1)) for n in (3,3,4,3,4)]
+    assert d[352] == ('LOADK', 0) and d[353] == ('RETURN', (2, 2))
     for code, get, remove, species, level in ((d, 69, 308, 488, 26), (g, 122, 135, 61, 1)):
         assert code[get] == ('GETGLOBAL', 'GetHench')
         assert [code[get+i] for i in (2, 3, 4)] == [('LOADK', v) for v in (1, species, level)]

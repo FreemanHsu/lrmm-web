@@ -14,6 +14,12 @@ function dittReview(w,resource){
  return resource===269&&w?.map==='057'&&w.player?.type===0&&w.quests_snapshot_complete===true&&
   q?.[115]===1&&![114,116,117,118,119].some(k=>Object.hasOwn(q,k));
 }
+function dittHint(dialog){
+ const option=dialog.options?.length===1&&dialog.options[0];
+ if(option?.id===12&&option.text_encoding_valid===true&&option.text==='给你1级红蝙蝠龙')
+  return '只读 · 实需 26 级。交付可能移除全部同种口袋宠，领奖需另行对话。';
+ return '只读提示 · 红蝙蝠龙须在口袋内达到 26 级。按 Q 核对，不会交宠。';
+}
 function unavailable(resource){
  if(resource>=70&&resource<=74||[93,128].includes(resource))
   return '公会事务暂不可办。可在「社交 → 公会」查看自己的公会记录。';
@@ -233,7 +239,7 @@ class NpcUI {
   const hint=$('npc-route-hint');
   if(hint){
    const text=!ready?'':dittReview(this.world,d?.resource)?
-    '只读提示 · 红蝙蝠龙须在口袋内达到 26 级。按 Q 核对，不会交宠。':[265,269,322].includes(d?.resource)?window.professionUI?.hint?.(d)||'':travelHint(this.world.map,d);
+    dittHint(d):[265,269,322].includes(d?.resource)?window.professionUI?.hint?.(d)||'':travelHint(this.world.map,d);
    if(hint.textContent!==text)hint.textContent=text;
    hint.hidden=!text;
   }

@@ -19,7 +19,7 @@
   const unknown='宠物名单待同步。';
   if(w.pets_snapshot_complete!==true||!w.pets||typeof w.pets!=='object'||Array.isArray(w.pets))return unknown;
   const pocket=[],seen=new Set();
-  let deployed=0;
+  const deployed=[];
   for(const [key,p] of Object.entries(w.pets)){
    if(!p||!Number.isInteger(p.slot)||p.slot<0||key!==p.storage+':'+p.slot||
       !(p.storage===0&&p.slot<3||p.storage===1&&p.slot<20)||
@@ -29,13 +29,19 @@
    seen.add(p.generation);
    if(p.resource!==488)continue;
    if(p.storage===1)pocket.push(p);
-   else deployed++;
+   else deployed.push(p);
   }
   const count=pocket.filter(p=>p.level>=26).length;
   let line='口袋达标 '+count+' 只。';
   if(pocket.length===1)line+='当前 '+pocket[0].level+' 级'+(pocket[0].variant===1?'，待复活':'')+'。';
   if(pocket.length>1)line+='交付可能移除口袋里全部同种宠物，包括低等级的。';
-  if(deployed)line+='出战 '+deployed+' 只不计入。';
+  if(deployed.length)line+='出战 '+deployed.length+' 只不计入。';
+  if(deployed.length===1&&pocket.length===0){
+   const pet=deployed[0];
+   line+='出战槽 '+(pet.slot+1)+'，当前 '+pet.level+' 级。';
+   if(pet.level>=26)line+=Object.keys(w.pets).filter(k=>k.startsWith('1:')).length===20?
+    '口袋已满，请先留出一个空位。':'请先收回，再核对口袋。';
+  }
   return line;
  }
  function professionText(id,state,world){

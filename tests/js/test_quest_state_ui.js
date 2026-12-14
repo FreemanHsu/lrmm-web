@@ -144,6 +144,17 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
   w.pets['1:19']={...dragon,...change};
   assert.match(progress(),/名单待同步/);assert.doesNotMatch(progress(),/口袋达标/);
  }
+ const active={...dragon,storage:0,slot:2,generation:24,variant:0,level:25};
+ w.pets={'0:2':active};
+ assert.match(progress(),/出战槽 3，当前 25 级/);
+ assert.doesNotMatch(progress(),/请先收回/);
+ active.level=26;
+ assert.match(progress(),/口袋达标 0 只。出战 1 只不计入。出战槽 3，当前 26 级。请先收回/);
+ for(let i=0;i<20;i++)w.pets['1:'+i]={...dragon,resource:489,slot:i,generation:i+100};
+ assert.match(progress(),/口袋已满，请先留出一个空位/);
+ w.pets={'1:19':{...active,storage:1,slot:19,generation:25}};
+ assert.match(progress(),/达标 1 只。当前 26 级/);
+ assert.doesNotMatch(progress(),/出战槽|级，待复活/);
  w.pets={};assert.match(progress(),/达标 0 只/);
  w.quests[115]=2;paint(w,false);assert.doesNotMatch(sheet.children[0].textContent,/口袋达标|未开放交付/);
  w.quests[115]=1;

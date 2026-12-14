@@ -23,7 +23,7 @@ def verify(page, out, report):
       };
       window.reviewReply=id=>{
         const dialog={resource:269,npc:6,request_id:'fixture',revision:id,text:'带着你的1级红蝙蝠龙再来找我吧',
-         text_encoding_valid:true,options:[{id,text:'合成测试选项',text_encoding_valid:true}]};
+         text_encoding_valid:true,options:[{id,text:id===12?'给你1级红蝙蝠龙':'合成测试选项',text_encoding_valid:true}]};
         npcUI.sync({...state,npc_session:{dialog}});
       };
     }""")
@@ -35,6 +35,21 @@ def verify(page, out, report):
         assert note.is_visible() and '26 级及以上' in note.inner_text(), note.inner_text()
         assert '当前 1 级，待复活' in note.inner_text(), note.inner_text()
         page.screenshot(path=out/f'log-{width}.png')
+        page.evaluate("""()=>{
+          const w=worldPreview.liveWorld;
+          window.savedDittPets=w.pets;
+          w.pets={'0:2':{...w.pets['1:19'],storage:0,slot:2,variant:0,level:26}};
+          questActionUI.paint();
+        }""")
+        assert '口袋达标 0 只' in note.inner_text() and '出战槽 3，当前 26 级。请先收回' in note.inner_text()
+        page.screenshot(path=out/f'active-{width}.png')
+        page.evaluate("""()=>{
+          const w=worldPreview.liveWorld;
+          w.pets={'1:19':{...w.pets['0:2'],storage:1,slot:19,generation:113}};
+          questActionUI.paint();
+        }""")
+        assert '达标 1 只。当前 26 级' in note.inner_text() and '出战槽' not in note.inner_text()
+        page.evaluate('worldPreview.liveWorld.pets=savedDittPets;questActionUI.paint()')
         page.evaluate("""()=>{
           const w=worldPreview.liveWorld;
           w.pets['1:18']={...w.pets['1:19'],slot:18,generation:112,level:26};
@@ -76,6 +91,7 @@ def verify(page, out, report):
             assert option.is_disabled()
             hint = page.locator('#npc-route-hint')
             assert '26 级' in hint.inner_text() and hint.evaluate('h=>h.scrollHeight<=h.clientHeight')
+            assert ('移除全部同种口袋宠' in hint.inner_text()) == (choice == 12)
             page.locator('#npc-close').click(trial=True)
             assert page.evaluate('()=>!scrollY&&document.documentElement.scrollHeight<=innerHeight')
             if choice == 12:
@@ -83,7 +99,7 @@ def verify(page, out, report):
         assert page.evaluate('reviewPosts.length') == i+1
         page.evaluate('mentorTest()')
         close(page, 'npc-panel')
-        report['checks'].append(f'{width}x{height} journal, duplicate pet warnings for 115/143, read, disabled options and close hit-test')
+        report['checks'].append(f'{width}x{height} journal, deployed and recalled dragon, duplicate pet warnings for 115/143, read, disabled options and close hit-test')
     report.update(synthetic=True, live=False)
 
 
