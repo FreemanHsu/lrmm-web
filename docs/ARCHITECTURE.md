@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[动作 3](../web/low-fireball-presentation.js)由火球、自疗和群疗共用角色类型与当前图集的时序检查。特效、声音、回执和目标寿命仍各自处理。[远端场景](../web/remote-presence.js)只读自疗与遮蔽术的时间点。入图与出现代次失效时收回实例。[社交面板](../web/social-ui.js)独立校验交易对方和公会职级，不解除网关锁定。
+
 [社交面板](../web/social-ui.js)在组队、会籍和仓库控件激活时分别核对发送状态、成员身份与名单。旧按钮失效不清网关未决。[任务簿](../web/quest-journal.js)按物品关联一到两个来源地区，同图可见数只读当前实体和地面实例。
 
 [八 AE](evidence/client-phase-8/skills.md#L174) 由 [PetPositivePresentation](../web/pet-positive-presentation.js)复核技能、主人、两只出战宠的代次和槽位，再由世界绘制队列将特效排在目标宠之后。[远端展示](../web/remote-presence.js)靠可见实体绑定，不共享本人的回执或 MP。

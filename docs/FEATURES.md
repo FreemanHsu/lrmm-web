@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+[七 V](evidence/client-phase-7/trade.md#L159) 交易重核对方代次。[八 AF、AG](evidence/client-phase-8/skills.md#L208) 增加本人遮蔽术的旁观画面和四模板治疗动作。[九 AP](evidence/client-phase-9/quest-review.md#L205) 停止冲突任务的交付路线。[十 AF](evidence/client-phase-10/events.md#L310) 处理普通会员和高级会员变更时的迟到名单。
+
 [七 U](evidence/client-phase-7/party.md#L162) 区分组队发送与答复。[九 AO](evidence/client-phase-9/quest-review.md#L184) 任务提示覆盖 37 种材料。[十 AE](evidence/client-phase-10/events.md#L300) 职级改变后旧仓库查询和确认失效。均有离线回归。
 
 [八 AE](evidence/client-phase-8/skills.md#L174) 扩展宠物技能目标表现。本人能看到换宠后具体缺哪一方的位置，收到失败时不播放成功动作。旁观端只有同主两宠均可见且绑定有效才播放。实服一次失败，成功动画仅回放。

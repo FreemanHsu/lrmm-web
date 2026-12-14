@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+[本轮验证](docs/evidence/client-7-10-review.md)覆盖主人遮蔽术的双端实服表现、四模板治疗动作、交易对象换代、公会职务变化与水果外卖日志冲突。治疗逐帧检查使用本机隔离回放。
+
 [七至十阶段联合复核](docs/evidence/client-7-10-review.md)记录当前实服进度。组队窗口区分已提交与发送不明，任务簿补充神树及职业材料线索，公会操作会在确认前复核身份。
 
 [宠物遮蔽术](docs/evidence/client-phase-8/skills.md#L174)可预览另一只出战宠。若换宠后暂时不能预览，技能窗会指出尚未同步的位置。详见[玩家指南](docs/WORLD-LOOP.md)。

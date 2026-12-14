@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[七 V 至十 AF](evidence/client-7-10-review.md)没有新增接口。交易操作重核 peer 的 key、name 和 entry_generation。公会频道同一 revision 不能改变当前角色的职级。群疗按 kind、id、generation、resource 逐行核对，value 不能当作实际 HP 增量。旁观 skill_broadcast 不替代本人 skill_operation。任务记录 146 与 145 的冲突仅属 1707，S6 需按实际交付对象关联结算。
+
 [七 U、九 AO、十 AE](evidence/client-7-10-review.md) 未增加接口。sent_unconfirmed 表示已提交但尚未确认，unconfirmed 表示发送结果未明。公会旧控件须重核 owner、会号、rank、名单 revision 与入图代次。配置掉落与当前背包、地面分开。
 
 [八 AE](evidence/client-phase-8/skills.md#L174) 复用 pet_positive_other。目标取 kind、id、entry_generation、generation、resource、level，施法宠另核槽位与代次。本人用 result_observed 与施法宠 16 MP 消耗，目标效果仍未知。附近 9A 不充当本人结果，历史 prior_session 不触发动画。S5、S6 待联调。
