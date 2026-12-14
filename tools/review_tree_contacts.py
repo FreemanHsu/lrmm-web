@@ -80,7 +80,7 @@ def sample(state, seat):
     return complete, motion['target']==motion['cell'], max(abs(i-100) for i in motion['cell'])
 
 
-def collect(run, rows, regions, summary, observed, load=snapshot):
+def collect(run, rows, regions, summary, observed, load=snapshot, *, contacts=CONTACTS, sightings=None):
     active, tags = set(), set()
     for row in rows:
         seat, kind = row['seat'], row['kind']
@@ -118,8 +118,10 @@ def collect(run, rows, regions, summary, observed, load=snapshot):
             if npc:
                 rid,cell = npc
                 summary['npc_rows'] += 1
-                if rid in CONTACTS:
+                if rid in contacts:
                     observed[zone,rid,cell] += 1
+                    if sightings is not None:
+                        sightings.add((key,zone,rid,cell))
         local = sample(state,seat)
         if local:
             complete, stationary, distance = local
@@ -132,7 +134,7 @@ def collect(run, rows, regions, summary, observed, load=snapshot):
     check(not active, 'unfinished run')
 
 
-def events(regions):
+def events(regions, *, contacts=CONTACTS, sightings=None):
     # Filter entity records before decoding. Do not load packet bodies, contacts or chat.
     dirs = [LOG_ROOT,LOG_ROOT/'expansion/account/runtime',
             *(LOG_ROOT/'client-7-10'/name/'runtime' for name in ('observer','founder','outside'))]
@@ -152,8 +154,10 @@ def events(regions):
                     entries.add(key)
                     counts[zone] += 1
                     rid,cell = npc
-                    if rid in CONTACTS:
+                    if rid in contacts:
                         observed[zone,rid,cell] += 1
+                        if sightings is not None:
+                            sightings.add((key,zone,rid,cell))
     return counts, observed, entries
 
 

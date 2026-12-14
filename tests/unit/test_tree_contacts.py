@@ -4,6 +4,8 @@ import unittest
 
 import _paths
 import review_tree_contacts as review
+import review_trial_contacts as trials
+from npc_policy import TRIAL_READS
 
 
 class TreeContacts(unittest.TestCase):
@@ -61,3 +63,33 @@ class TreeContacts(unittest.TestCase):
         self.state['world']['quests']={'2':2}
         with self.assertRaises(review.Mismatch):
             self.audit()
+
+    def test_trial_placement_matches_reviewed_script_and_gateway(self):
+        self.assertEqual(trials.placements(),TRIAL_READS)
+
+    def test_visit_is_per_seat_and_epoch_not_snapshot_or_packet(self):
+        self.entities['5:1']=dict(kind=5,id=1,key='5:1',entry_generation=2,resource=290,cell=[71,90])
+        self.entities['4:1']['resource']=290
+        self.rows.insert(2,dict(self.rows[1],tag='again'))
+        regions,observed,sightings={},Counter(),set()
+        for seat in ('A','B'):
+            review.collect('mock',[dict(r,seat=seat) for r in self.rows],regions,Counter(),observed,
+                           load=lambda _:self.state,contacts=TRIAL_READS,sightings=sightings)
+        self.assertEqual(observed,{('057',290,(71,90)):4})
+        updates=Counter({('057',290,(71,90)):5})
+        sightings.add((('A',12),'057',290,(71,90)))
+        regions['B',13]='060'
+        rows=trials.report(TRIAL_READS,regions,observed,updates,sightings)
+        self.assertEqual(rows[0],dict(map='057',resource=290,cell=(71,90),visits=2,
+                                     visible_visits=2,snapshot_rows=4,entity_rows=5))
+        self.assertEqual((rows[2]['visits'],rows[2]['visible_visits']),(1,0))
+
+    def test_reject_wrong_map_cell_and_unbound_observation(self):
+        key=('A',4)
+        good=('057',290,(71,90))
+        for bad in [('059',290,(71,90)),('057',290,(71,91)),('057',291,(71,90))]:
+            with self.subTest(bad=bad),self.assertRaises(review.Mismatch):
+                trials.report(TRIAL_READS,{key:bad[0]},Counter(),Counter({bad:1}),{(key,*bad)})
+        for regions,sightings in [({}, {(key,*good)}),({key:'059'}, {(key,*good)}),({key:'057'},set())]:
+            with self.assertRaises(review.Mismatch):
+                trials.report(TRIAL_READS,regions,Counter({good:1}),Counter(),sightings)
