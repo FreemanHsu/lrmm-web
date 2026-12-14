@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[九 AB、AC](../evidence/client-phase-9/stage-acceptance.md)补 [F09](PLAYER-FLOWS.md)、[W32–36、W40–44、W56](systems/world.tsv)。原版提供任务标题和图，数量提示与风险说明由网页按本服资料生成。实服 Q 只复看四个已有任务。四位导师对非对应职业均有普通页面样本，余下组合仅为离线测试。原版同期录像和高阶交付未补。
+
 [八 X](../evidence/client-phase-8/skills.md)补 [F04](PLAYER-FLOWS.md) 与 [B41、B43、B60、B66](systems/actors.tsv)。按施法宠选静止怪物为网页辅助操作。原件可验证图层、动作与步长，合成广播可验证旁观绘制。尚缺同场原服两端施法与原版同期画面对照。
 
 [九 AA](../evidence/client-phase-9/stage-acceptance.md)补 050 追击与三宠跨图。逐帧对照对象是网页栏位和网页收到的快照。真实结算由独立重登验证。原版客户端同期画面仍待比对。

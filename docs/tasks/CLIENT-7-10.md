@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 [九 AB、AC](../evidence/client-phase-9/stage-acceptance.md) ab7b3df2、4d90ef56、4468ab3f、a7dd2f5f、7b1da543。甲两轮 Q，丁导航中断言、三次问候与两轮独立重登。末行甲至戊 1800、772、332、97、95，全离线，锁释放，无新增未决。丁 057（132，82），甲 057（155，103）。可离线执行 python3 -B tools/review_profession_visits.py 复核 9ab-01、9ac-01、9ac-02。乙、丙 006 的单独答复仍待，勿沿用已执行的一次性路线或合成授权。
+
 12 月 14 日 [八 X](../evidence/client-phase-8/stage-acceptance.md) e8fb971a、70e48106、1ffe595a、051b38be。双端实走到 006，因遇袭和掉经验风险自动审批拒绝继续步行。乙、丙简分别在（62，215）、（58，217）满血退出。末行依次 1795、772、332、87、95，五端离线，无新增未决，租约已释放。未施法。`python3 -B tools/review_pet_observers.py` 仅核本机 14 个在线检查点。重登核账、返城、实服选怪和同场双端施法特效仍缺，等待新范围答复，不能沿用八 W 或九 V。其余三阶段缺口继续保留。
 
 12 月 14 日 [九 AA](../evidence/client-phase-9/stage-acceptance.md) 5e83e4a6、348b05d2。乙 050 一场追击，757 核位，764 独立重登 057（176，89），18 宠，经验 3354741，286955031 GP。复查用 `python3 -B tools/review_field_session.py`。甲至戊离线末行 1795、766、326、87、95，无新增未决，专用端口和锁均已释放。以下均为历史记录。
