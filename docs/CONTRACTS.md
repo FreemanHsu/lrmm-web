@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[七 U、九 AO、十 AE](evidence/client-7-10-review.md) 未增加接口。sent_unconfirmed 表示已提交但尚未确认，unconfirmed 表示发送结果未明。公会旧控件须重核 owner、会号、rank、名单 revision 与入图代次。配置掉落与当前背包、地面分开。
+
 [八 AE](evidence/client-phase-8/skills.md#L174) 复用 pet_positive_other。目标取 kind、id、entry_generation、generation、resource、level，施法宠另核槽位与代次。本人用 result_observed 与施法宠 16 MP 消耗，目标效果仍未知。附近 9A 不充当本人结果，历史 prior_session 不触发动画。S5、S6 待联调。
 
 [九 AN](evidence/client-phase-9/quest-review.md#L136) 复用 quests_state、inventory_delta、entity、drop 及移除事件。例为任务 121 状态 1，背包 9，地面 1 堆，日志进度仍 9/10。私有包更新到 10 后移除来源提示，仍待完成更新。S6 独立击杀进度需另有权威字段。[七 T](evidence/client-phase-7/party.md#L120) 复用 party_state 和答复时的 invitation_id。后到邀请不延长本地期限。S7 须为不同邀请提供各自的编号和结果。均无新增请求。

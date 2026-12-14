@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+[七至十阶段联合复核](docs/evidence/client-7-10-review.md)记录当前实服进度。组队窗口区分已提交与发送不明，任务簿补充神树及职业材料线索，公会操作会在确认前复核身份。
+
 [宠物遮蔽术](docs/evidence/client-phase-8/skills.md#L174)可预览另一只出战宠。若换宠后暂时不能预览，技能窗会指出尚未同步的位置。详见[玩家指南](docs/WORLD-LOOP.md)。
 
 按 Q 查看[任务簿与路线](docs/WORLD-LOOP.md)。缺少三珠时可预览马吉利塔北部，集齐后可预览返回德比。地面物与背包分别显示。另见[三端邀请实测](docs/evidence/client-phase-7/party.md#L120)和[德比独立存档](docs/evidence/client-phase-9/quest-review.md#L136)。

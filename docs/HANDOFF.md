@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-15
 
+12 月 15 日 06:15，接续[联合复核](evidence/client-7-10-review.md)。七 U 网关和网页须配套保留新请求的旧提示清理，十 AE 在同一社交面板复核会籍与旧按钮，九 AO 仅扩展任务指引。最新实服点仍如下。
+
 先查[联合复核](evidence/client-7-10-review.md)、租约、最近日志和未决。8ae-01 的甲 A-saved 1894、丁 D-final 165 在 057（73，78），戊仍取 7t-01 的 E-final 138 在 057（117，99）。乙丙简仍取 8x-01 的 hold，均在 006。五端末行 1896、772、332、167、140 均离线。[八 AE](evidence/client-phase-8/skills.md#L174) 核验命令为 `python3 -B tools/review_pet_ally_pair.py`。甲一次遮蔽术失败，未扣蓝，不再施放。六次寄取及四次换宠已还原，不重新操作。整合时保留自研线场景入口和身份隔离，仅在当前出战宠与远端实体绘制处接线。
 
 此前[七 T](evidence/client-phase-7/party.md#L120)依据 7t-01 的 A-final 1887、D-final 158、E-final 138，均 057（117，99）。乙丙简取 8x-01 的 hold。五端末行 1889、772、332、160、140。丁的德比任务 1 已接取，进度 0/3 种，保留[九 AN](evidence/client-phase-9/quest-review.md#L136)前像，禁止重新接取。戊邀请退出前结果未确认，不重发。先查租约、日志、未决。可离线运行 `python3 -B tools/review_party_overlap.py`、`python3 -B tools/review_debi_journal.py` 和 `python3 -B tools/review_quest_horns.py`。主线整合时复用现有地图、面板、连接层和各自入口，不整体替换公共文件。
