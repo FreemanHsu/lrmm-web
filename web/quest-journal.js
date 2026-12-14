@@ -66,6 +66,7 @@
  function dropHints(w,items,totals){
   if(!totals||w?.quests_snapshot_complete!==true)return [];
   const lines=[];
+  let previousArea;
   for(const [item,label,need] of items){
    const source=sources.get(item);
    if(!source||(totals.get(item)||0)>=need)continue;
@@ -89,7 +90,10 @@
         Number.isSafeInteger(d.generation)&&d.generation>0&&Number.isInteger(d.count)&&d.count>0&&d.count<=65535)stacks++;
     }
    }
-   lines.push(label+'掉落线索 · '+place+'（'+zone+'）· '+monsters.join('、')+'。'+
+   const area='掉落线索 · '+place+'（'+zone+'）';
+   if(items.length>1&&previousArea!==area)lines.push(area);
+   previousArea=area;
+   lines.push(label+(items.length>1?' · ':area+'· ')+monsters.join('、')+'。'+
     (stacks?'地面可见 '+stacks+' 堆，归属未定，未计入背包。':''));
   }
   return lines;
@@ -196,7 +200,7 @@
   const detail=totals?'背包持有 · '+colors.map((color,i)=>color+' '+held(first+i*3)).join('、')+'。':unknown;
   return '本服 '+level+' 级（'+current+'）。脚本尝试扣除四色悬浮石'+type+'各 '+n+' 个。请留一格。\n'+detail+'结算待核。';
  }
- function pocketTotals(world){
+ function pocketTotals(world,ordinaryOnly=false){
   const pocket=world?.inventory?.pocket;
   if(!pocket||typeof pocket!=='object'||Array.isArray(pocket))return null;
   const totals=new Map();
@@ -204,6 +208,7 @@
    if(!Number.isInteger(row?.slot)||row.slot<0||row.slot>=80||String(row.slot)!==key||
       !Number.isInteger(row.item)||row.item<1||row.item>65535||
       !Number.isInteger(row.count)||row.count<1||row.count>65535)return null;
+   if(ordinaryOnly&&['option','option_level','duration','synergy','synergy_level'].some(k=>row[k]!==0))continue;
    totals.set(row.item,(totals.get(row.item)||0)+row.count);
   }
   return totals;
@@ -238,8 +243,8 @@
   ['136',[3,90,[[105,'铁',10],[106,'钢铁',10]],'钢铁只检查 5 份，脚本却尝试扣 10 份。下方按请求扣除量显示。']],
   ['137',[3,110,[[107,'西斯塔娜之魂',1]],'还会移除上阶段的机械鸵鸟。',[[542,'机械鸵鸟',1]]]]
  ]);
- function inventoryLine(w,materials,totals=pocketTotals(w)){
-  return totals?'背包持有 · '+materials.map(([id,name,need])=>name+' '+(totals.get(id)||0)+' / '+need).join('、'):'背包数量待同步。';
+ function inventoryLine(w,materials,totals=pocketTotals(w),label='背包持有'){
+  return totals?label+' · '+materials.map(([id,name,need])=>name+' '+(totals.get(id)||0)+' / '+need).join('、'):'背包数量待同步。';
  }
  function levelText(w,needed){
   const n=w?.player?.level;
@@ -289,7 +294,7 @@
   const goddess=['104','105','106'].includes(id);
   const boi=id==='132'||id==='133';
   if(boi&&w?.player?.type!==3)return '波伊专属。请核对角色类型。';
-  const warning=goddess?'图示 1000 GP 在本服未启用。请保留三类圣物的全部物品。':'';
+  const warning=id==='1'||id==='2'?'图示 3000 GP 在本服未启用。':goddess?'图示 1000 GP 在本服未启用。请保留三类圣物的全部物品。':'';
   if(state===2){
    if(id==='106')return '日志已完成。'+warning+'后续分支可能扣除全部三类圣物，包括重复件，未开放交付。\n'+relics(w,'背包保留');
    if(boi&&id==='132'&&!Object.hasOwn(w.quests||{},133))
@@ -302,9 +307,10 @@
   if(boi)lines.push('波伊专属 · 按背包统计，不计击杀次数。');
   if(lv)lines.push(levelText(w,lv));
   lines.push(info+warning);
+  if(id==='1')lines.push('图中「静默无语」对应背包里的「声音的消失」。');
   if(items.length){
-   const totals=pocketTotals(w);
-   lines.push(inventoryLine(w,items,totals),...dropHints(w,items,totals));
+   const totals=pocketTotals(w,id==='1');
+   lines.push(inventoryLine(w,items,totals,id==='1'?'背包普通物品':'背包持有'),...dropHints(w,items,totals));
   }
   if(id==='143'){
    const pets=petRoster(w)?.filter(p=>p.resource===61);

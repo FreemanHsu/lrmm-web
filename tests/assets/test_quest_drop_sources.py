@@ -55,12 +55,14 @@ for(const [q,type,n,item,label,map,place,resource,name] of JSON.parse(require('f
  const w={map,quests_snapshot_complete:true,quests:{120:2,126:2,132:2,[q]:1},player:{type,level:32},
   inventory:{pocket:{}},entities:{'4:1':{id:1,kind:4,key:'4:1',resource,hp:1,status:0,entry_generation:8}},
   drops:{5:{kind:0,item,id:5,count:n,generation:4}}};
- const show=()=>caption(q,1,w).split('\\n').filter(line=>line.startsWith(label+'掉落线索'));
+ const show=()=>caption(q,1,w).split('\\n').filter(line=>line.startsWith(label+(q==='1'?' · ':'掉落线索')));
  if(n>1)w.inventory.pocket[0]={slot:0,item,count:n-1};
  const lines=show();
  assert.equal(lines.length,1,label);
- for(const token of [place+'（'+map+'）',name+'可见 1 只','地面可见 1 堆'])assert.ok(lines[0].includes(token),token);
- w.inventory.pocket[79]={slot:79,item,count:1};
+ const area='掉落线索 · '+place+'（'+map+'）';
+ assert.ok(q==='1'?caption(q,1,w).includes(area+'\\n'):lines[0].includes(area),area);
+ for(const token of [name+'可见 1 只','地面可见 1 堆'])assert.ok(lines[0].includes(token),token);
+ w.inventory.pocket[79]={slot:79,item,count:1,option:0,option_level:0,duration:0,synergy:0,synergy_level:0};
  assert.deepEqual(show(),[]);
 }
 """

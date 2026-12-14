@@ -64,6 +64,8 @@ function actionBefore(action,x,q=1){
  }
  return before(x)&&!!questProfile(q)&&(q!==2||x.quests['1']===2)&&(action==='accept'?!Object.hasOwn(x.quests,String(q))&&(q!==2||[354,355,356].every(id=>Object.values(x.inventory.pocket).some(r=>r.item===id&&r.count>0))):action==='submit'&&x.quests[String(q)]===1);
 }
+const beadCount=(bag,id,all=false)=>Object.values(bag.pocket).filter(r=>r.item===id&&
+ (all||['option','option_level','duration','synergy','synergy_level'].every(k=>r[k]===0))).reduce((n,r)=>n+r.count,0);
 const materialCount=(bag,p)=>Object.values(bag.pocket).filter(r=>r.item===p.item).reduce((n,r)=>n+r.count,0);
 const candidate=x=>exact(x,['epoch','npc_key','expected_resource','revision','action','expected'])&&positive(x.epoch)&&npcKey(x.npc_key)&&int(x.expected_resource)&&positive(x.revision)&&!!candidateProfile(x)&&actionBefore(x.action,x.expected,candidateProfile(x).quest);
 const choice=d=>object(d)&&Array.isArray(d.options)&&d.options.every(o=>object(o)&&int(o.id))&&int(d.resource)&&
@@ -286,7 +288,7 @@ class QuestActionUI {
   const w=this.world;
   if(!this.bound()||!inventory(w?.inventory))return '背包物品数量等待同步。';
   return [[354,'声音的起源'],[355,'声音的传播'],[356,'声音的消失']].map(([id,name])=>{
-   const count=Object.values(w.inventory.pocket).filter(r=>r.item===id&&(all||['option','option_level','duration','synergy','synergy_level'].every(k=>r[k]===0))).reduce((n,r)=>n+r.count,0);
+   const count=beadCount(w.inventory,id,all);
    return `${name} × ${count}`;
   }).join('；')+(all?'。以上为当前背包匹配物品数量，按首个物品槽消耗，待服务器核验。':'。以上为当前背包普通物品数量，待服务器核验。');
  }
@@ -297,6 +299,17 @@ class QuestActionUI {
   if(!this.v.live.ready||!this.bound()||this.invalid||w.quests_snapshot_complete!==true||
      !quests(w.quests)||!inventory(w.inventory))return [];
   const q=w.quests,rows=[];
+  const first=q[1]===1&&!Object.hasOwn(q,2);
+  if(first||q[1]===2&&q[2]===1){
+   const id=first?1:2,n=first?[354,355,356].filter(item=>beadCount(w.inventory,item)>0).length:
+    materialCount(w.inventory,{item:357});
+   const ready=n>=(first?3:1),p=questProfile(id);
+   const uncertain=[this.operation,this.previousOperation].some(o=>o?.quest===id&&
+    (unsettled(o)||o.status==='confirmed'&&o.action==='submit'));
+   rows.push({title:p.title,progress:first?'普通珠子 '+n+'/3 种':'恢复之叶 '+n+'/1',
+    goal:uncertain?'核对任务结果':ready?p.name:first?'马吉利塔北部':'米格瑞塔南部草原',
+    destination:uncertain?null:ready?(first?'debi-057':'tree'):(first?'003':'023')});
+  }
   for(const [id,area,npc] of [[104,'flying-pig','eckert'],[105,'green-veg','ling'],[106,'flying-dragon','lovid']]){
    const p=questProfile(id);
    if(!p||q[id]!==1||id>104&&q[id-1]!==2)continue;

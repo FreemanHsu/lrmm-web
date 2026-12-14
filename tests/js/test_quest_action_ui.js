@@ -122,6 +122,26 @@ test('real LiveConnection recovery changes stream once; stale refresh failure ca
  const y=setup();let rejectRead;y.live.refresh=()=>new Promise((_,reject)=>rejectRead=reject);y.preview();const q=y.ui.confirm(),a=y.calls[0];a.reject(Error('lost'));await new Promise(resolve=>setImmediate(resolve));const next=state();next.last_event_id=20;next.quest_action.operation=receipt(a.body,'confirmed');y.ui.sync(next);rejectRead(Error('stale read'));await q;assert.equal(y.ui.busy,false);assert.doesNotMatch(y.node('status').textContent,/同步未完成/);
  const z=setup();z.live.refresh=()=>Promise.reject(Error('read failed'));z.preview();const pending=z.ui.confirm();z.calls[0].reject(Error('lost'));await pending;assert.equal(z.ui.busy,true);assert.match(z.node('status').textContent,/同步未完成/);await z.ui.confirm();assert.equal(z.calls.length,1);
 });
+test('active bead and tree routes follow distinct ordinary beads, leaf, and confirmed log only',()=>{
+ const x=setup(state('submit')),w=x.ui.world;
+ const route=()=>x.ui.objectives()[0];
+ assert.equal(route().destination,'003');
+ assert.equal(route().progress,'普通珠子 2/3 种');
+ w.drops={7:{item:355,count:1}};
+ w.inventory.pocket[2]={...item(2,355),option:1};
+ assert.equal(route().destination,'003');
+ w.inventory.pocket[2].option=0;
+ assert.equal(route().destination,'debi-057');
+ for(const status of ['pending','unconfirmed','conflict','confirmed']){
+  x.ui.operation={quest:1,status,action:'submit'};
+  assert.equal(route().destination,null);
+ }
+ x.ui.operation=null;w.quests[2]=1;assert.equal(route(),undefined);
+ w.quests[1]=2;assert.equal(route().destination,'023');
+ w.inventory.pocket[4]=item(4,357);assert.equal(route().destination,'tree');
+ w.quests[2]=2;assert.equal(route(),undefined);
+ assert.equal(x.calls.length,0);
+});
 function treeState(action='accept'){
  const s=state(action),c=s.quest_action.candidate;
  Object.assign(c,{expected_resource:251,action});c.expected.quests=action==='accept'?{'1':2}:{'1':2,'2':1};

@@ -31,7 +31,7 @@ def verify(page, out, report):
       const live=worldPreview.live;
       const event=(type,data)=>live.event({type,...data,epoch:live.epoch,id:live.lastId+1});
       const stack={id:44,item:4432,count:1,kind:0,generation:2,cell:[86,220]};
-      const bag=(slot,count)=>event('inventory_delta',{slot,item:{slot,item:4432,count,
+      const bag=(slot,count,item=4432)=>event('inventory_delta',{slot,item:{slot,item,count,
         option:0,option_level:0,duration:0,synergy:0,synergy_level:0}});
       window.dropScene=async step=>{
         if(step==='death'){
@@ -50,6 +50,12 @@ def verify(page, out, report):
         if(step==='nine'){await bag(0,8);await bag(79,1)}
         if(step==='ten')await bag(79,2);
         if(step==='complete')await event('quests_state',{quests:{120:2,121:2},complete:true});
+        if(step==='beads'){
+          await event('quests_state',{quests:{1:1},complete:true});
+          for(let n=0;n<3;n++)await bag(n+2,1,354+n);
+        }
+        if(step==='tree')await event('quests_state',{quests:{1:2,2:1},complete:true});
+        if(step==='leaf')await bag(6,1,357);
         if(step==='empty')await event('quests_state',{quests:{},complete:true});
         worldPreview.render();
       };
@@ -61,6 +67,14 @@ def verify(page, out, report):
         book.locator('[data-quest="1"]').click()
         assert all(name in note.inner_text() for name in ('天使蜜蜂','刺球','尖甲虫'))
         assert '可见' not in note.inner_text()
+        assert note.inner_text().count('马吉利塔北部（003）')==1
+        assert '图示 3000 GP 在本服未启用' in note.inner_text()
+        assert image.evaluate('async el=>{await el.decode();return el.naturalWidth===305}')
+        note.scroll_into_view_if_needed()
+        assert note.evaluate('el=>el.scrollWidth<=el.clientWidth+1&&!scrollY')
+        book.screenshot(path=out/f'{width}-beads.png')
+        route=page.locator('#quest-routes button')
+        assert '马吉利塔北部' in route.first.inner_text()
         book.locator('[data-quest="121"]').press('Enter')
         assert image.evaluate('async el=>{await el.decode();window.initialSheet=el;return el.naturalWidth===305}')
         for step,have,targets,stacks in [('start',0,1,False),('death',0,0,True),
@@ -91,6 +105,14 @@ def verify(page, out, report):
                 page.screenshot(path=out/f'{width}-{step}.png')
         page.evaluate("dropScene('complete')")
         assert '已完成' in note.inner_text() and '掉落线索' not in note.inner_text(),('completion',note.inner_text())
+        for step,goal,destination in [('beads','德比','debi-057'),('tree','米格瑞塔南部草原','023'),
+                                      ('leaf','神树','tree')]:
+            page.evaluate('dropScene',step)
+            assert route.count()==1 and goal in route.inner_text(),(step,route.all_inner_texts())
+            route.click()
+            assert page.locator('#daily-destination').input_value()==destination
+            close(page,'npc-panel')
+            front(page,'quest-panel')
         page.evaluate("dropScene('empty')")
         assert book.is_hidden() and not book.locator('button,figcaption,img').count(),('empty',width)
         close(page,'quest-panel')

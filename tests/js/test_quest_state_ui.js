@@ -26,6 +26,24 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 global.window={};
 {
  const {caption}=require('../../web/quest-journal.js');
+ const w={map:'057',quests_snapshot_complete:true,quests:{1:1},inventory:{pocket:{}}};
+ const view=()=>caption('1',1,w);
+ for(const id of ['1','2'])for(const status of [1,2])
+  assert.match(caption(id,status,w),/图示 3000 GP 在本服未启用/);
+ assert.doesNotMatch(caption('104',1,w),/3000 GP/);
+ assert.match(view(),/静默无语.*声音的消失/);
+ assert.equal(view().split('马吉利塔北部（003）').length,2);
+ assert.match(view(),/声音的起源 · 天使蜜蜂。\n声音的传播 · 刺球。\n声音的消失 · 尖甲虫。/);
+ const plain={option:0,option_level:0,duration:0,synergy:0,synergy_level:0};
+ for(const item of [354,356])w.inventory.pocket[item-354]={...plain,item,count:1,slot:item-354};
+ assert.match(view(),/掉落线索 · 马吉利塔北部（003）\n声音的传播 · 刺球。$/);
+ w.inventory.pocket[1]={...plain,item:355,count:1,slot:1,duration:88};
+ assert.match(view(),/声音的传播 0 \/ 1[\s\S]*刺球/);
+ w.inventory.pocket[1].duration=0;
+ assert.doesNotMatch(view(),/掉落线索|刺球|尖甲虫|天使蜜蜂/);
+}
+{
+ const {caption}=require('../../web/quest-journal.js');
  const w={map:'017',quests_snapshot_complete:true,quests:{104:1},player:{type:3},
   entities:{},drops:{},inventory:{pocket:{},equipment:{1:{slot:1,item:178,count:1}}}};
  const view=()=>caption('104',w.quests[104],w);
@@ -53,7 +71,7 @@ global.window={};
  w.quests={133:1};assert.doesNotMatch(caption('133',1,w),/掉落线索/);
  w.quests[132]=2;assert.match(caption('133',1,w),/斯芬克思/);
  w.player.type=0;assert.doesNotMatch(caption('133',1,w),/掉落线索/);
- w.quests={1:1};w.inventory.pocket[0]={slot:0,item:355,count:1};
+ w.quests={1:1};w.inventory.pocket[0]={slot:0,item:355,count:1,option:0,option_level:0,duration:0,synergy:0,synergy_level:0};
  const missing=caption('1',1,w);
  assert.match(missing,/天使蜜蜂[\s\S]*尖甲虫/);assert.doesNotMatch(missing,/刺球/);
  console.log('Quest drops: matched map, living identity, stack changes and inventory-only totals passed');
