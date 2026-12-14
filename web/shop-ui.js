@@ -126,6 +126,8 @@ class ShopUI {
  }
  purchaseLocked(){return !!(this.buyFlight||this.buyUncertain||(this.purchase&&!this.purchase.prior_session&&['pending','conflict','unconfirmed'].includes(this.purchase.status)))}
  purchaseProfile(d,item){
+  // Public listing permits are catalog-only, even beside a purchasable quest item.
+  if(item?.kind===2&&[80,386].includes(item.resource))return null;
   const service=this.capabilities[d?.resource];
   // Presence of the generic provider is authoritative, including an empty/invalid provider.
   if(service&&Object.hasOwn(service,'purchase_profiles')){
@@ -144,6 +146,7 @@ class ShopUI {
  buyReason(d,item){
   if(!this.matches(d)||d.mode!==0||!this.integer(item?.slot,99)||!this.integer(d.revision)||typeof d.request_id!=='string')return '目录尚未就绪';
   if(item.kind!==2)return '此类商品尚未开放购买';
+  if([80,386].includes(item.resource))return '仅可查看报价，购买和摆摊未开放';
   const profile=this.purchaseProfile(d,item);if(!profile)return '此商品尚未开放购买';
   if(d.tax_ratio!==100)return '此税率尚未开放购买';
   if(profile.item===170)return item.base_price===0?'':'传送戒指报价与已核验目录不符';

@@ -53,6 +53,25 @@ function zeroFixture(){
 const rejected=()=>Object.assign(Error('范围不足'),{serverRejected:true});
 let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS '+name)}
 (async()=>{
+ await check('market rows stay read-only beside the Kelly potion, even with stale capabilities',async()=>{
+  const f=fixture(),w=world();w.entities['5:7']=npc(57);
+  w.quests_snapshot_complete=true;w.quests={169:1};
+  const items=[80,386,8019].map((resource,i)=>({slot:19+i,kind:2,resource,base_price:[100,250,500000][i]}));
+  const profiles={};
+  for(const {resource:item} of items)profiles[item]={item,profile_id:'ordinary-'+item+'-v1',max_count:1,generation:'ordinary-zero-v1'};
+  const d={...catalog('market',items),resource:57,tax_ratio:100};
+  const caps={57:{open:true,map:'057',name:'特殊道具商人',purchase_profiles:profiles}};
+  f.ui.sync({world:w,shop_capabilities:caps,shop_session:{...empty(),catalog:d}});
+  for(const item of items.slice(0,2)){
+   const row=f.node('items').children[item.slot-19];
+   assert.match(row.textContent,/仅可查看报价/);
+   assert.equal(row.children.length,0);
+   assert.equal(f.ui.purchaseProfile(d,item),null);
+   assert.equal(f.ui.buyCapability(d,item),false);
+  }
+  assert.equal(f.ui.buyReason(d,items[2]),'');
+  assert.equal(f.calls.length,0);
+ });
  await check('Kelly potion depends on a live quest, one merchant and an empty potion count',async()=>{
   const f=fixture(),w=world(),item={slot:21,kind:2,resource:8019,base_price:500000};
   w.entities['5:7']=npc(57);

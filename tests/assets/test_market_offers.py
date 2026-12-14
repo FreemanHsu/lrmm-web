@@ -48,7 +48,8 @@ class MarketCatalog(unittest.IsolatedAsyncioTestCase):
                 req=h.request('market'+str(count),expected_resource=57,slot=slot,revision=1,
                               expected=dict(kind=2,resource=item,quantity=1,tax_ratio=100,total=price,
                                             base_price=price,profile_id=f'ordinary-{profile}-v1'))
-                with self.subTest(item=item,slot=slot,profile=profile), self.assertRaises(ValueError):
+                reason='商品或价格已经变化' if slot==21 else '生成规则尚未核验'
+                with self.subTest(item=item,slot=slot,profile=profile), self.assertRaisesRegex(ValueError,reason):
                     await h.buy_ordinary_shop_item(req)
                 self.assertEqual(len(h.client.sent),1)
         self.assertEqual(h.world['player']['gold'],800000)
