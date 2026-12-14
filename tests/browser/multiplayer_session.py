@@ -162,7 +162,7 @@ class Seat:
             return
         self.stream_count += 1
         data = json.loads(event['data'])
-        if data.get('type') in ('party_state','player_trade','chat_state','snapshot'):
+        if data.get('type') in ('party_state','player_trade','chat_state','guild_charter','snapshot'):
             self.record('social',event=data['type'],**self.social_summary(data.get('state') or data))
         if self.probes:
             value = json.dumps(data,ensure_ascii=False)
@@ -178,6 +178,7 @@ class Seat:
         # turn a missing list or a party-only event into a loss of friends.
         known = contacts.get('known') is True and type(contacts.get('friends')) is list
         return dict(epoch=data.get('epoch'),party_size=len(party.get('members',[])),
+                    charter=(data.get('charter') or {}).get('status'),
                     party_invite=bool(party.get('invitation')),party_op=(party.get('operation') or {}).get('status'),
                     trade=trade.get('status'),trade_revision=trade.get('revision'),
                     offers=any(offer and (offer.get('items') or offer.get('gold'))

@@ -44,6 +44,8 @@
 
 1707 新加入已有两人或三人队伍时，初次名单可见仍可能无法发言或离队。此时使用原有 notice 提示独立重登，队伍 capabilities 全关、聊天 party_revision 为空，仍按当前名单核收件。新入图前的名单不能授权。见[三人组队实测](evidence/client-phase-7/party.md)。自研 S7 将成员版本和频道权限一起提交。
 
+公会建会采用本人 charter 及 guild_charter 事件。仅独立原服适配器使用 LRMM_GUILD_NAME 与 LRMM_GUILD_FOUNDERS 限定一份提案和四位自有角色，首位为会长。未配置不显示。/api/guild/charter 的预览不发游戏请求，确认需整份本人视图和预览凭据。网关复核当前角色、服务点、另外三人和费用，再写独立持久记录。S7 可用独立提案编号和回执，不能将收到邀请视为入会。见[原服证据](evidence/client-phase-10/guild-research.md)。
+
 原服可写范围由同一批专用网关启动时设置的 LRMM_SOCIAL_NAMES 控制，逗号分隔最多五个已授权角色名，每名 1–12 位 ASCII 字母数字。空项、非法字符、忽略大小写重名或超限时整份关闭。按精确原名匹配，不含账号密码。观察席位本身不授予公会权限。普通广播另需仅自有角色在线并明确设置 LRMM_LOCAL_CHAT=1，默认关闭。私聊用手动收件角色。协议、样例和离线复验见[聊天](evidence/client-phase-7/chat.md)、[队伍](evidence/client-phase-7/party.md)、[交易](evidence/client-phase-7/trade.md)。
 
 ## T1802 · 任务与资产

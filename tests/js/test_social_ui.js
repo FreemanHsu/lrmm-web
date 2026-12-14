@@ -44,6 +44,37 @@ function grouped(){
  return {...f,player,mine,peer,roster,initial,panel,text,delta};
 }
 (async()=>{
+ for(const leader of [true,false]){
+  const {ui,c,el,calls}=fixture(),owner=leader?'Self':'Other';
+  c.world.map='057';
+  Object.assign(c.world.player,{name:owner,level:33,gold:1000000,guild:{id:0,rank:0,name:''}});
+  const charter={epoch:3,entry_generation:8,revision:1,owner,name:'Pines',founders:['Self','Other','East','West'],
+   status:leader?'available':'invited',gold:1000000,fee:1000000};
+  const event=patch=>ui.event({epoch:3,entry_generation:8,type:'guild_charter',charter:{...charter,...patch}});
+  ui.show('guild');
+  const panel=el('social-guild'),preview=leader?'核对建会提案':'核对拒绝邀请',commit=leader?'确认发起':'确认拒绝';
+  event({founders:['Self','Other','East','east']});assert(!panel.find(preview));
+  event({fee:1});assert(!panel.find(preview));
+  event({owner:'Stranger'});assert(!panel.find(preview));
+  event({});assert(!panel.find(commit));
+  const check=async()=>{
+   const ready=panel.find(preview).onclick();assert.equal(calls.length,1);
+   const f=calls.shift();assert.equal(f.body.token,null);
+   f.resolve({token:'a'.repeat(32)});await ready;
+  };
+  await check();
+  const old=panel.find(commit);panel.find('取消').onclick();old.onclick();assert.equal(calls.length,0);
+  await check();ui.show('chat');ui.show('guild');assert(!panel.find(commit));
+  await check();
+  const submit=panel.find(commit);submit.onclick();submit.onclick();
+  assert.equal(calls.length,1);
+  const f=calls.shift();assert.equal(f.body.action,leader?'propose':'decline');
+  assert.equal(f.body.token,'a'.repeat(32));
+  event({revision:2,status:'declined'});f.reject(Error('late'));await Promise.resolve();
+  event({revision:1});assert(!panel.find(preview));
+  assert.match(panel.children.at(-1).textContent,/收到拒绝/);
+  ui.clear();assert(!ui.charter);
+ }
  {
   const {ui,c,el,calls,event,find}=fixture();
   ui.itemName=r=>'物品'+r.item;

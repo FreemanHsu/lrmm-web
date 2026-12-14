@@ -174,6 +174,7 @@ const landmarks=new Map([
  ['alfred-057',{map:'057',x:88,y:131,label:'阿弗莱德'}],
  ['hess-057',{map:'057',x:70,y:126,label:'赫斯'}],
  ['ditt-057',{map:'057',x:152,y:47,label:'合成能手'}],
+ ['guild-057',{map:'057',x:121,y:95,label:'兵斌'}],
  ['rudis-guard',{map:'031',x:202,y:138,label:'守门者蓝焰恶魔'}],
  ['oasis-035',{map:'035',x:167,y:65,label:'仙人掌'}],
  ['oasis-036',{map:'036',x:130,y:69,label:'仙人掌'}],

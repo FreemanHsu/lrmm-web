@@ -17,15 +17,17 @@
    this.el=id=>doc.getElementById(id);
    this.tabs=[...doc.querySelectorAll('[data-social-tab]')];
    for(const tab of this.tabs)tab.onclick=()=>this.show(tab.dataset.socialTab);
-   this.el('social-notice').onclick=()=>this.open(this.party?.invitation?'party':this.trade?.locked?'trade':'chat');
+   this.el('social-notice').onclick=()=>this.open(this.charter?.status==='invited'?'guild':this.party?.invitation?'party':this.trade?.locked?'trade':'chat');
    this.clear();
   }
   clear(){
+   this.charter=this.charterDraft=this.charterFlight=null;
    if(this.binding?.world)delete this.binding.world.party;
    this.guild=this.binding=this.party=this.trade=this.flight=this.review=this.uncertain=null;
    this.show('chat');this.note('');this.paint();
   }
   show(tab){
+   this.charterDraft=null;
    this.tab=tab;
    for(const button of this.tabs){
     const selected=button.dataset.socialTab===tab;
@@ -55,6 +57,7 @@
    }
    for(const kind in key)this.apply(kind,state[key[kind]]);
    this.guild?.apply(state.guild_view);
+   this.applyCharter(state.charter);
    this.paint();
   }
   apply(kind,value){
@@ -77,6 +80,12 @@
    if(e.type==='ready'&&this.current()){this.paint();return}
    if(!this.binding||e.epoch!==this.binding.epoch||
       (e.generation!==undefined&&e.generation!==this.binding.generation))return;
+   if(e.type==='guild_charter'){
+    if(this.current()&&e.entry_generation===this.binding.entry){
+     this.applyCharter(e.charter);this.paintGuild();this.alert();
+    }
+    return;
+   }
    if(e.type==='guild_state'){
     if(this.current()&&this.guild&&e.entry_generation===this.binding.entry){
      this.guild.apply(e.guild_view);this.paintGuild();
@@ -173,9 +182,73 @@
   }
   alert(){
    const node=this.el('social-notice');
-   const label=this.party?.invitation?'收到组队邀请':this.trade?.status==='incoming'?'收到交易邀请':
+   const label=this.charter?.status==='invited'?'收到建会邀请':this.party?.invitation?'收到组队邀请':this.trade?.status==='incoming'?'收到交易邀请':
     this.trade?.locked&&(this.tab!=='trade'||this.el('chat-panel').hidden)?'查看交易':root.chatUI?.chat?.contacts?.invitations?.length?'收到好友申请':'';
    node.hidden=!label;node.textContent=label;
+  }
+  applyCharter(v){
+   const b=this.binding;
+   if(v&&b&&(v.epoch!==b.epoch||v.entry_generation!==b.entry||
+       v.revision<(this.charter?.revision??0)))return;
+   this.charterDraft=this.charter=null;
+   if(!v||!b||v.owner!==b.world.player?.name||!integer(v.revision,1,Number.MAX_SAFE_INTEGER)||
+      !Array.isArray(v.founders)||v.founders.length!==4||!v.founders.includes(v.owner)||
+      !v.founders.every(x=>typeof x==='string'&&/^[A-Za-z0-9]{1,12}$/.test(x))||
+      new Set(v.founders.map(x=>x.toLowerCase())).size!==4||
+      typeof v.name!=='string'||!/^[A-Za-z][A-Za-z0-9]{3,9}$/.test(v.name)||
+      !integer(v.gold,0,4294967295)||v.fee!==1000000||
+      !['available','waiting','invited','pending','unconfirmed','declined','rechecked'].includes(v.status))return;
+   this.charter=v;
+  }
+  async charterAction(v,action,token){
+   if(this.charter!==v||this.charterFlight||!this.current()||this.tab!=='guild'||
+      this.binding.world.player.gold!==v.gold)return;
+   const ticket=this.charterFlight={};
+   this.charterDraft=null;this.note('');this.paintGuild();
+   try{
+    const result=await this.post('/api/guild/charter',{view:v,action,token});
+    if(!this.current()||this.charterFlight!==ticket||this.charter!==v)return;
+    if(token===null){
+     if(this.tab==='guild'&&typeof result?.token==='string'&&/^[a-f0-9]{32}$/.test(result.token))
+      this.charterDraft={v,token:result.token};
+    }else if(result?.charter?.revision>v.revision)this.applyCharter(result.charter);
+    else throw Error('未确认');
+   }catch(error){
+    if(this.charterFlight!==ticket||this.charter!==v)return;
+    if(token!==null)this.charter={...v,status:'unconfirmed'};
+    this.note(error.serverRejected?error.message:'未能核实本次提案，请核对会籍与余额。');
+   }finally{
+    if(this.charterFlight===ticket){this.charterFlight=null;this.paintGuild();this.alert()}
+   }
+  }
+  paintCharter(node,v){
+   const leader=v.owner===v.founders[0],draft=this.charterDraft;
+   this.add(node,'h3','开设公会 · '+v.name);
+   this.add(node,'p','会长 · '+v.founders[0]);
+   this.add(node,'p','发起人 · '+v.founders.slice(1).join('、'));
+   this.add(node,'small','三人同意后预计从会长扣除 100 万 GP。你的余额 '+v.gold+' GP。');
+   const notes={waiting:'等待会长发起提案。',pending:'已提交，等待四方结果。请勿重发。',
+    unconfirmed:'结果待核，请保留记录，勿重发。',declined:'收到拒绝结果。请退出并重新登录核对。',
+    rechecked:'本次提案已结束。重新入图时未入会，余额未变。'};
+   if(notes[v.status]){this.add(node,'p',notes[v.status]);return}
+   const action=leader?'propose':'decline';
+   if(v.status!==(leader?'available':'invited')||this.binding.world.map!=='057'||
+      this.binding.world.player.gold!==v.gold||leader&&v.gold<v.fee){
+    this.add(node,'p','请在马吉利塔核对身份、等级和余额。');return;
+   }
+   const button=(text,run)=>{
+    const n=this.add(node,'button',text);n.type='button';n.dataset.charter=text;
+    n.disabled=!!this.charterFlight;
+    n.onclick=()=>{if(node.contains(n)&&!n.disabled&&this.charter===v)return run()};
+   };
+   if(draft?.v===v){
+    this.add(node,'p',leader?'将向以上三人发送建会邀请。发出后无法自行撤回。':'拒绝将结束本次建会提案。');
+    button(leader?'确认发起':'确认拒绝',()=>this.charterAction(v,action,draft.token));
+    button('取消',()=>{this.charterDraft=null;this.paintGuild()});
+   }else{
+    this.add(node,'small','四人请在马吉利塔兵斌附近停稳。当前仅支持发起与拒绝。');
+    button(leader?'核对建会提案':'核对拒绝邀请',()=>this.charterAction(v,action,null));
+   }
   }
   paint(){this.paintParty();this.paintTrade();this.paintGuild();this.alert()}
   paintGuild(){
@@ -192,6 +265,7 @@
    const available=known&&g.id===0&&g.rank===0&&g.name==='';
    this.add(node,'h3','我的公会 · 入图记录');
    if(available){
+    if(this.charter&&this.charter.owner===player.name){this.paintCharter(node,this.charter);return}
     this.add(node,'p','入图时未加入公会。');
     const row=this.add(node,'div','');row.className='social-row';
     this.add(row,'strong','建会条件参考');

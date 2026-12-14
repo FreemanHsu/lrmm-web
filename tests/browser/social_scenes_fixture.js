@@ -15,7 +15,8 @@ async (withAvatar=false) => {
  if(withAvatar)Object.assign(peer,{color:8569,cell:[cell[0]+4,cell[1]+1]});
  const target={key:peer.key,name:peer.name,entry_generation:peer.entry_generation};
  const gear={item:5917,count:1,option:0,option_level:0,duration:0,synergy:0,synergy_level:0};
- const posts=[];
+ const posts=[],original=w.player.name,originalMap=w.map;
+ let charterChecks=0;
  const emit=(type,fields)=>l.event({id:l.lastId+1,epoch,type,...structuredClone(fields)});
  const member=(name,entity_id,leader,point)=>({name,entity_id,leader,map:w.map,
   level:31,hp:108,max_hp:150,cell:[...point]});
@@ -45,6 +46,10 @@ async (withAvatar=false) => {
  }
  const publishChat=()=>emit('chat_state',{chat});
  l.post=async(path,body)=>{
+  if(path==='/api/guild/charter'&&body.token===null&&body.action==='decline'&&
+     body.view.owner==='West'&&body.view.epoch===epoch&&body.view.entry_generation===entry_generation){
+   charterChecks++;return {token:'a'.repeat(32)};
+  }
   posts.push({path,body:structuredClone(body)});
   if(body.epoch!==epoch||body.entry_generation!==entry_generation||!body.request_id)
    throw Error('Missing current entry');
@@ -78,6 +83,14 @@ async (withAvatar=false) => {
    v.render();const p=gameplay.pos(peer.key);
    return {x:p.x-v.camera.x,y:p.y-v.camera.y-28};
   },
+  async charter(status){
+   w.player.name=status?'West':original;
+   w.map=status?'057':originalMap;
+   const charter=status?{...scope,owner:'West',revision:++serial,status,fee:1000000,gold:400,
+    founders:['East','West','North','South'],name:'Pines'}:null;
+   await emit('guild_charter',{entry_generation,charter});
+  },
+  checks:()=>charterChecks,
   async guild(mode){
    const guild_view={...scope,owner:w.player.name,revision:++serial,mode};
    if(mode==='member')Object.assign(guild_view,{name:'北风',channel:true,sequence:1,
