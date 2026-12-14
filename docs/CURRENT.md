@@ -1,6 +1,8 @@
 # 当前事实 · 2026-12-14
 
-[九 U 与九 V](evidence/client-phase-9/tree-inquiry.md)已实走五处问路点，另三处只核原件与离线路线。任务目录 228 行，原图 33 张。十段神树说明按脚本列出材料，六处停发奖励另标。占卜师仍无已核入口。
+[八 W](evidence/client-phase-8/stage-acceptance.md)实测一次合成后断开本机浏览器回复。原服随机失败，复活与合成共扣 6962 GP，双宠消失。独立重登确认 18 宠和原装备。[十 T](evidence/client-phase-10/events.md)支持五城体验道具分类，只在原来验证过的入口保留限定领取。
+
+[九 U 与九 V](evidence/client-phase-9/tree-inquiry.md)已实走七处问路点。031 见艾娃后阵亡，普通复活回 057，未与她对话。任务目录 228 行，原图 33 张。十段神树说明按脚本列出材料，六处停发奖励另标。占卜师仍无已核入口。
 
 [八 V](evidence/client-phase-8/stage-acceptance.md) 71385aca 增加四模板低阶火球施法动作。乙本人、简旁观已核 21 步，移动目标坐标仍有少量差异。两端回城后独立重登、下线，无新增未决。
 
@@ -16,7 +18,7 @@
 
 [七 C · 7h](evidence/client-phase-7/stage-acceptance.md) 五人同图，四人满队、第五人观察、转让、退队、解散和独立重登已验。五端下线，甲丙丁在 057（104，106），乙（108，106），戊（100，106）。无队伍和新未决。下方各项旧坐标只属于当时的流程。
 
-[八 U](evidence/client-phase-8/stage-acceptance.md) 普通合成已加写前记录和恢复提示。若结果待核，保留原运行目录并核对回执、原槽、余额与技巧。提交后断流通过离线测试，本次未新增实服尝试。
+[八 U](evidence/client-phase-8/stage-acceptance.md) 普通合成已加写前记录和恢复提示。若结果待核，保留原运行目录并核对回执、原槽、余额与技巧。后续见八 W 的实服断流、随机失败与完整核账。
 
 [九 S](evidence/client-phase-9/stage-acceptance.md) 波伊完成凯利的测试第一阶段，出示不扣药，交药后第二阶段进行中。已核 281471722 GP，背包已无该瓶解除诅咒药水。
 
