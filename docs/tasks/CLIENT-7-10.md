@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 [十 Y](../evidence/client-phase-10/events.md)复核九 S 的 66 行目录、购买及交药重登，摆摊证和地毯只核报价。网页保留只读，两件物品没有购买、上架或交易。沿用十 X 末态，未操作乙丙。
+
 12 月 15 日 [九 AD](../evidence/client-phase-9/stage-acceptance.md) b0ef0c6b 核对凯利第二阶段八系持有量与错名，制作仍关闭。[八 Y](../evidence/client-phase-8/advanced.md) 65d88dd4 制作表共 167 行，126 行数值完整，其中 20 行名称有争议。两项均未登录，沿用十 X 末态。乙丙在 006 的继续测试待另行明确授权。
 
 12 月 15 日 [十 X](../evidence/client-phase-10/stage-acceptance.md) b1ff81ab、0af3dbee。首次部分名称匹配到两支队，零询问，后按完整名称实看 057 一次。甲 1806 重登入图 057（155，103）。五端末行 1808、772、332、97、95，均离线，无新增未决，已释放。未赴 059、063。乙、丙 006 范围仍待答复。[七 M](../evidence/client-phase-7/trade.md) e28d2eae 只读复核 7e-01 原始成交和 15 个反例。
