@@ -2,6 +2,22 @@
 (function(root){
 'use strict';
 const PROFILE='npc251-tree-handoff-v1';
+// The dialogue is historical. Read only the installed town terrain, never
+// the current scene's transient NPC mask. This cannot establish a spawn.
+let townFlags,blocked;
+function handoffHint(){
+ const unknown='本服尚未核实占卜师的位置，暂不提供前往路线。';
+ try{
+  const town=root.MAP_WORLDS?.['057'],collision=root.MapCollision;
+  if(town?.map!=='057'||!collision?.resource(town))return unknown;
+  if(townFlags!==town.flags_b64||blocked===undefined){
+   const flags=collision.bytes(town.flags_b64,town.width*town.height);
+   blocked=!!(flags[100*town.height+100]&1);
+   townFlags=town.flags_b64;
+  }
+  return (blocked?'当前马吉利塔地图中，神树提到的格子无法步行到达。':'')+unknown;
+ }catch(_){return unknown}
+}
 const REPLY='很遗憾，我没有能够完全恢复，到马吉利塔 (X:100,Y:100)找占卜师阿娜斯吧，她可以帮助我';
 const DETAILS='将向神树询问后续，可能更新任务进度。确认后提交一次，发送后不能撤销。公开任务列表不能核验隐藏进度或保存结果；本次询问可能已发送后，不再开放重复询问。';
 const UNKNOWN='本次询问可能已发送，结果未确认；不会自动重发。';
@@ -186,7 +202,7 @@ class QuestHandoffUI {
  describe(op){
   const label=op.status==='reply_observed'?'已收到神树的后续指引；保存结果尚未核验。':op.status==='unexpected_reply'?'神树返回了其他内容，仅展示回复；不提供后续选项，保存结果尚未核验。':op.delivery==='not_sent'?'本次询问未发送。':op.may_have_sent?UNKNOWN:'询问已准备，等待发送结果；当前不能撤销或重复提交。';
   return [op.prior_session?'此前询问记录：':'',label,...(op.observed?.texts||[]),
-   op.status==='reply_observed'?'本服尚未核实占卜师的位置，暂不提供前往路线。':''].filter(Boolean).join('\n');
+   op.status==='reply_observed'?handoffHint():''].filter(Boolean).join('\n');
  }
  paint(){
   if(this.draft&&!this.draftValid()){this.draft=null;this.note='角色、神树或连接状态已变化，预览已取消；未提交询问。'}

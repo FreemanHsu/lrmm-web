@@ -26,7 +26,7 @@ function setup(s=state()){
  const live={epoch:9,generation:2,ready:true,post:(path,body)=>new Promise((resolve,reject)=>calls.push({path,body:copy(body),resolve,reject}))};
  const options={root:container,live,getState:()=>current,gate:()=>shared,render:()=>{renders++}};
  ui=new window.QuestHandoffUI(options);ui.sync(s);
- const api={ui,live,options,calls,n:key=>nodes.get(key),get state(){return current},set state(x){current=x},get renders(){return renders},get ids(){return ids},set shared(x){shared=x},
+ const api={window,ui,live,options,calls,n:key=>nodes.get(key),get state(){return current},set state(x){current=x},get renders(){return renders},get ids(){return ids},set shared(x){shared=x},
   sync(next=current,generation=live.generation){current=next;ui.sync(next,generation)},
   event(value,patch={}){ui.event({type:'quest_handoff',epoch:live.epoch,id:++eventId,state:value,...patch})},
   result(result,patch={}){api.event(summary({available:false,candidates:[],operations:[result],blocks_actions:result.status==='pending'||result.status==='unconfirmed'&&!result.prior_session&&result.may_have_sent,prevents_repeat:result.may_have_sent,revision:9,...patch}))}};
@@ -52,6 +52,24 @@ test('confirm posts exactly six frozen fields once; double click/cancel cannot r
  const x=setup();x.ui.preview();const pending=x.ui.confirm();assert.equal(x.calls.length,1);assert.equal(x.ids,1);await x.ui.confirm();x.ui.cancel();assert.equal(x.ui.preview(),false);
  assert.deepEqual(x.calls[0].body,{...candidate(),request_id:ID});assert.equal(x.calls[0].path,'/api/quests/tree-handoff');assert.match(x.n('status').textContent,/不能撤销/);assert.equal(x.ui.busy,true);
  x.calls[0].resolve(op());await pending;assert.equal(x.ui.busy,true);assert.equal(x.calls.length,1);assert.doesNotMatch(x.n('status').textContent,/已收到/);
+});
+test('only the exact tree reply may explain a blocked town hint, without granting a route',async()=>{
+ const x=setup(),town=JSON.parse(fs.readFileSync(__dirname+'/../../web/world.json','utf8'));
+ const collision=x.window.MapCollision=require('../../web/map-collision.js');
+ assert.equal(collision.bytes(town.flags_b64,65536)[25700]&1,1);
+ x.window.MAP_WORLDS={'057':town};
+ x.ui.preview();const pending=x.ui.confirm();x.result(op(undefined,'reply_observed'));
+ const status=()=>x.n('status').textContent;
+ assert(status().includes(REPLY));assert.match(status(),/无法步行到达/);
+ const original=town.flags_b64;
+ for(const flags of [Buffer.alloc(65536,6).toString('base64'),'invalid',undefined,original]){
+  town.flags_b64=flags;x.ui.paint();
+  assert.equal(status().includes('无法步行到达'),flags===original);
+  assert.match(status(),/暂不提供前往路线/);
+ }
+ town.map='017';x.ui.paint();assert.doesNotMatch(status(),/无法步行到达/);
+ x.calls[0].resolve(op());await pending;
+ assert.equal(x.ui.preview(),false);assert.equal(x.calls.length,1);
 });
 test('SSE exact reply wins over late HTTP pending, failure and conflicting terminal reply',async()=>{
  for(const late of ['pending','error','unexpected_reply']){

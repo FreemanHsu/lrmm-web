@@ -4,6 +4,7 @@ import unittest
 
 import _paths
 import review_tree_contacts as review
+import review_tree_hints as hints
 import review_trial_contacts as trials
 from npc_policy import TRIAL_READS
 
@@ -26,6 +27,24 @@ class TreeContacts(unittest.TestCase):
         review.collect('mock',self.rows,regions if regions is not None else {},stats,observed,
                        load=lambda path:self.state)
         return stats,observed
+
+    def test_new_guides_need_same_visit_and_both_sources(self):
+        guides = set(hints.GUIDES)
+        visits = {key: zone for key, zone, _, _ in guides}
+        self.assertEqual(hints.verify_matches({}, visits, guides, guides), 3)
+        for missing in guides:
+            partial = guides - {missing}
+            for a, b in [(partial, guides), (guides, partial)]:
+                with self.assertRaises(review.Mismatch):
+                    hints.verify_matches({}, visits, a, b)
+        with self.assertRaises(review.Mismatch):
+            hints.verify_matches(visits, visits, guides, guides)
+        for rid in (262, 146):
+            extra = (('A', 9), '057', rid, (100, 100))
+            known = {**visits, extra[0]: '057'}
+            for a, b in [(guides | {extra}, guides), (guides, guides | {extra})]:
+                with self.assertRaises(review.Mismatch):
+                    hints.verify_matches({}, known, a, b)
 
     def test_resource_kind_and_instance_are_independent(self):
         stats,observed=self.audit()
