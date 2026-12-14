@@ -52,6 +52,42 @@ function city(resource){
  names.forEach((name,i)=>d.options[i].text=d.items[i+1].text='传送至 '+name);
  return s;
 }
+function cityOffers(){
+ const s=city(229);
+ s.fare_alternatives=['060','063','059'].map((destination,i)=>({...copy(s.fare_candidate),destination,choice:i+2}));
+ return s;
+}
+test('the selected city alone can release a pending charge, even on the same menu',async()=>{
+ for(const [i,name] of ['贝赫鲁','黑尔斯波','米格瑞塔'].entries()){
+  const s=cityOffers(),x=setup(s),d=s.npc_session.dialog;
+  assert(!x.ui.preview(d,6));assert(!x.ui.preview(d,7));
+  assert(x.ui.preview(d,5));assert(x.ui.cancel());
+  assert(x.ui.preview(d,i+2));assert(!x.ui.preview(d,5));
+  assert.equal(x.node('confirm').textContent,'支付 500 GP 并前往'+name);
+  const p=x.confirm();await x.confirm();
+  assert.equal(x.calls.length,1);
+  assert.deepEqual(x.calls[0].body.expected,s.fare_alternatives[i]);
+  const old=op('confirmed',{resource:229,before_gold:1250,after_gold:750});
+  x.receive(old);assert(x.ui.busy);
+  x.calls[0].resolve({...old,choice:(i+1)%3+2});await p;assert(x.ui.busy);
+  x.receive({...old,choice:i+2});assert(!x.ui.busy);
+  assert(x.status.includes('确认抵达'+name));
+  x.receive(old);assert(x.status.includes('确认抵达'+name));
+ }
+});
+test('foreign, malformed or withdrawn alternative quotes revoke the draft',async()=>{
+ for(const change of [a=>a.pop(),a=>a.reverse(),a=>a[0].choice=6,a=>a[1].destination='070',
+   a=>a[1].menu_id='old',a=>a[2].gold--,a=>a[2].ring.count++,a=>a[1].speaker_generation++,
+   a=>a[0]=copy(a[1]),a=>a[1].resource=233,a=>delete a[1]]){
+  const s=cityOffers(),x=setup(s),d=s.npc_session.dialog;
+  assert(x.ui.preview(d,2));change(s.fare_alternatives);
+  x.receive(null,s);assert(!x.ui.canPreview(d,2));assert(!x.ui.draft);
+  assert(!await x.confirm());assert.equal(x.calls.length,0);
+ }
+ const s=cityOffers(),x=setup(s),d=s.npc_session.dialog;
+ assert(x.ui.preview(d,4));x.receive(null,{fare_candidate:s.fare_candidate});
+ assert(!x.ui.draft);assert(x.ui.canPreview(d,5));assert(!x.ui.canPreview(d,4));
+});
 test('town fares bind one direction to the visible speaker, page and receipt',async()=>{
  for(const resource of [229,233]){
   const s=city(resource),x=setup(s),name=resource===229?'鲁狄斯':'马吉利塔';

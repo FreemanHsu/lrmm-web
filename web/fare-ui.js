@@ -1,4 +1,4 @@
-/* Monas, menu 5. Only the gateway may charge, move or attest arrival. */
+/* Monas, city travel only. Only the gateway may charge, move or attest arrival. */
 (function(root){
 'use strict';
 const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
@@ -13,15 +13,24 @@ const fields=['epoch','entry_generation','npc_key','resource','revision','choice
 const routes=new Map([
  [281,{from:'111',to:'057',x:133,y:89}],
  [229,{from:'057',to:'067',x:162,y:96,options:['贝赫鲁','黑尔斯波','米格瑞塔','鲁狄斯','PK场','伊斯拉布湿地']}],
+ [230,{from:'059',to:'067',x:91,y:153,options:['贝赫鲁','黑尔斯波','马吉利塔','鲁狄斯','PK场','罗林克斯平原']}],
+ [231,{from:'060',to:'067',x:75,y:74,options:['马吉利塔','黑尔斯波','米格瑞塔','鲁狄斯','PK场','马吉利塔西海岸']}],
+ [232,{from:'063',to:'067',x:130,y:64,options:['贝赫鲁','马吉利塔','米格瑞塔','鲁狄斯','PK场','巴尔干入口']}],
  [233,{from:'067',to:'057',x:93,y:169,options:['贝赫鲁','黑尔斯波','米格瑞塔','马吉利塔','PK场','罗林克斯平原']}]
 ]);
-const towns={'111':'布迈','057':'马吉利塔','067':'鲁狄斯'};
+const towns={'111':'布迈','057':'马吉利塔','059':'米格瑞塔','060':'贝赫鲁','063':'黑尔斯波','067':'鲁狄斯'};
+function destination(resource,choice){
+ const r=routes.get(resource);
+ if(choice===5)return r?.to;
+ if(!r?.options||!number(choice,2,4))return;
+ return Object.keys(towns).find(z=>towns[z]===r.options[choice-2]);
+}
 const townFields=[...fields,'speaker_generation','menu_id'];
 const candidate=c=>routes.has(c?.resource)&&(c.resource===281?exact(c,fields):
  exact(c,townFields)&&number(c.speaker_generation,1)&&id(c.menu_id))&&number(c.epoch,1)&&number(c.entry_generation,1)&&
  typeof c.npc_key==='string'&&/^5:(?:[0-9]|[1-5][0-9]|6[0-3])$/.test(c.npc_key)&&
- number(c.revision,1)&&c.choice===5&&c.price===500&&gp(c.gold)&&c.gold>=500&&
- number(c.ring_slot,0,79)&&ring(c.ring,c.ring_slot)&&c.destination===routes.get(c.resource).to&&c.layer===253;
+ number(c.revision,1)&&number(c.choice,2,5)&&c.price===500&&gp(c.gold)&&c.gold>=500&&
+ number(c.ring_slot,0,79)&&ring(c.ring,c.ring_slot)&&typeof c.destination==='string'&&c.destination===destination(c.resource,c.choice)&&c.layer===253;
 const same=(a,b)=>candidate(a)&&candidate(b)&&townFields.every(k=>k==='ring'||a[k]===b[k]);
 function menu(d){
  const route=routes.get(d?.resource);
@@ -40,7 +49,12 @@ const receipts=['request_id','epoch','status','before_gold','after_gold','landed
 const refused=s=>s==='rejected'||s==='cancelled';
 const done=s=>s==='confirmed'||refused(s);
 function receipt(o){
- const schema=[229,233].includes(o?.resource)?[...receipts,'resource']:receipts;
+ const city=routes.get(o?.resource)?.options;
+ const schema=city?[...receipts,'resource']:receipts;
+ if(city&&Object.hasOwn(o,'choice')){
+  if(!number(o.choice,2,4))return false;
+  schema.push('choice');
+ }
  if(!exact(o,schema)||!id(o.request_id)||!number(o.epoch,1)||!gp(o.before_gold)||o.before_gold<500||
     !(o.after_gold===null||gp(o.after_gold))||!['landed','charged','ring_unchanged'].every(k=>typeof o[k]==='boolean'))return false;
  if(o.status==='confirmed')return o.landed&&o.charged&&o.ring_unchanged&&o.after_gold!==null&&o.before_gold-o.after_gold===500;
@@ -96,10 +110,10 @@ class FareUI {
     menu(d)===t.menu&&c.resource===d.resource&&c.revision===d.revision&&c.npc_key==='5:'+d.npc&&
     this.world?.entities?.[c.npc_key]===t.npc&&this.bind(c)===t.binding);
  }
- canPreview(d){return !this.busy&&this.matches(d)&&this.gate()}
- preview(d){
-  if(!this.canPreview(d))return false;
-  this.draft=copy(this.offer.candidate);this.note='';this.changed();
+ canPreview(d,choice=5){return !this.busy&&this.matches(d)&&this.offer.quotes.has(choice)&&this.gate()}
+ preview(d,choice=5){
+  if(!this.canPreview(d,choice))return false;
+  this.draft=copy(this.offer.quotes.get(choice));this.note='';this.changed();
   this.nodes.cancel.focus?.();return true;
  }
  cancel(){
@@ -111,17 +125,17 @@ class FareUI {
   if(this.draft){this.draft=null;this.note='对话、位置或背包已变化，请重新与莫纳斯对话。未提交旅行请求。'}
  }
  validate(){
-  if(this.offer&&(!this.matches(this.flow?.dialog)||this.draft&&(!this.live.ready||!same(this.draft,this.offer.candidate))))this.invalidate();
+  if(this.offer&&(!this.matches(this.flow?.dialog)||this.draft&&(!this.live.ready||!same(this.draft,this.offer.quotes.get(this.draft.choice)))))this.invalidate();
  }
  applyReceipt(o){
   if(!receipt(o)){this.invalid=true;this.invalidate();return}
   const old=this.operation,t=this.lock;
-  if(t&&(t.id!==o.request_id||t.epoch!==o.epoch||t.gold!==o.before_gold||t.resource!==o.resource))return;
+  if(t&&(t.id!==o.request_id||t.epoch!==o.epoch||t.gold!==o.before_gold||t.resource!==o.resource||t.choice!==o.choice))return;
   if(old?.request_id===o.request_id){
-   if(old.resource!==o.resource||old.charged&&!o.charged||old.landed&&!o.landed||old.epoch!==o.epoch||old.before_gold!==o.before_gold||done(old.status)||old.status==='conflict'||
+   if(old.resource!==o.resource||old.choice!==o.choice||old.charged&&!o.charged||old.landed&&!o.landed||old.epoch!==o.epoch||old.before_gold!==o.before_gold||done(old.status)||old.status==='conflict'||
       old.status!=='pending'&&o.status==='pending'||old.status==='unconfirmed'&&o.status==='transitioning')return;
   }else if(this.sent.has(o.request_id)&&!t)return;
-  if(!done(o.status)&&!t)this.lock={id:o.request_id,epoch:o.epoch,gold:o.before_gold,resource:o.resource};
+  if(!done(o.status)&&!t)this.lock={id:o.request_id,epoch:o.epoch,gold:o.before_gold,resource:o.resource,choice:o.choice};
   if(done(o.status)){this.lock=null;this.sent.add(o.request_id)}
   this.invalidate();this.operation=copy(o);this.invalid=false;this.note='';
  }
@@ -129,9 +143,21 @@ class FareUI {
   this.validate();
   if(s.fare_operation!=null)this.applyReceipt(s.fare_operation);
   const c=s.fare_candidate,binding=this.bind(c),key=menu(this.flow?.dialog);
-  if(!binding||!key||this.lock||this.invalid||this.usedMenu===key){this.invalidate();return}
-  if(this.draft&&!same(this.draft,c))this.invalidate();
-  this.offer={candidate:copy(c),npc:this.world.entities[c.npc_key],binding,menu:key};
+  if(!binding||c.choice!==5||!key||this.lock||this.invalid||this.usedMenu===key){this.invalidate();return}
+  const quotes=new Map([[5,copy(c)]]);
+  if(s.fare_alternatives!==undefined){
+   const extra=s.fare_alternatives;
+   if(!Array.isArray(extra)||extra.length!==3){this.invalidate();return}
+   for(let i=0;i<3;i++){
+    const q=extra[i];
+    if(!candidate(q)||q.choice!==i+2||!same(c,{...q,choice:5,destination:c.destination})){
+     this.invalidate();return;
+    }
+    quotes.set(q.choice,copy(q));
+   }
+  }
+  if(this.draft&&!same(this.draft,quotes.get(this.draft.choice)))this.invalidate();
+  this.offer={candidate:quotes.get(5),quotes,npc:this.world.entities[c.npc_key],binding,menu:key};
   this.validate();
  }
  sync(s){
@@ -168,7 +194,7 @@ class FareUI {
   if(!id(request_id)||this.sent.has(request_id)){this.note='无法创建新的请求编号，请取消预览。';this.changed();return false}
   const expected=copy(this.draft),epoch=expected.epoch;
   const token=this.lock={id:request_id,epoch,gold:expected.gold,stream:this.live.generation,
-   resource:expected.resource===281?undefined:expected.resource};
+   resource:expected.resource===281?undefined:expected.resource,choice:expected.choice===5?undefined:expected.choice};
   this.sent.add(request_id);this.usedMenu=this.offer.menu;this.operation=null;
   this.offer=null;this.draft=null;this.note='';
   try{
@@ -190,14 +216,15 @@ class FareUI {
    const reason=o?.status==='conflict'?'旅行结果不一致。':o?.status==='transitioning'?'正在切换地图。':'';
    status=reason+FROZEN;
   }else if(!c&&!status){
-   if(offer&&this.offer)status='前往'+towns[route.to]+'需要 500 GP，背包内须有普通传送戒指一件。请选择目的地查看费用。';
-   else if(o?.status==='confirmed')status='收费旅行记录 · 已确认抵达'+towns[routes.get(o.resource??281).to]+'，支付 500 GP，当时余额 '+o.after_gold+' GP，传送戒指未消耗。';
+   if(offer&&this.offer?.quotes.size>1)status='城际旅行每程 500 GP。选择城镇查看费用，传送戒指不消耗。';
+   else if(offer&&this.offer)status='前往'+towns[route.to]+'需要 500 GP，背包内须有普通传送戒指一件。请选择目的地查看费用。';
+   else if(o?.status==='confirmed')status='收费旅行记录 · 已确认抵达'+towns[destination(o.resource??281,o.choice??5)]+'，支付 500 GP，当时余额 '+o.after_gold+' GP，传送戒指未消耗。';
    else if(refused(o?.status))status='本次旅行已被拒绝或取消。不会自动重试。';
-   else if(offer)status='前往'+towns[route.to]+'需要 500 GP 和普通传送戒指一件。请检查背包和当前对话。';
+   else if(offer)status=(route.options?'城际旅行':'前往'+towns[route.to])+'需要 500 GP 和普通传送戒指一件。请检查背包和当前对话。';
   }
   const details=c?'莫纳斯 · '+towns[route.from]+' → '+towns[c.destination]+'（'+c.destination+'）。费用 500 GP，预计余额 '+c.gold+' → '+(c.gold-500)+
     ' GP。背包槽 '+c.ring_slot+' 的普通传送戒指（170）× 1 不消耗。'+
-    (c.destination==='067'?'返程需另付 500 GP。':'')+'落地未核实前将冻结旅行。':'';
+    (route.options?'返程需另付 500 GP。':'')+'落地未核实前将冻结旅行。':'';
   if(c){
    const label='支付 500 GP 并前往'+towns[c.destination];
    if(n.confirm.textContent!==label)n.confirm.textContent=label;

@@ -135,6 +135,9 @@ const fieldStops=[
  ['063','expedition-063',44,191,129,73,'流氓兔 探险队（只看入场条件）'],
  ['057','trial-057',91,110,71,90,'体验道具'],
  ['057','monas-057',91,110,162,96,'莫纳斯'],
+ ['059','monas-059',74,229,91,153,'莫纳斯'],
+ ['060','monas-060',36,98,75,74,'莫纳斯'],
+ ['063','monas-063',44,191,130,64,'莫纳斯'],
  ['067','monas-067',31,175,93,169,'莫纳斯'],
  ['059','trial-059',74,229,126,123,'体验道具'],
  ['060','trial-060',36,98,93,145,'体验道具'],
@@ -192,7 +195,7 @@ assert.deepEqual(D.itinerary('059','barret-057'),['059','017','003','057']);
     assert.deepEqual(D.itinerary(from,key),[]);assert.equal(D.edge(from,key),null);
    }
   }
-  const entryFrom=({'kambu-059':'017','kambu-063':'002','expedition-059':'017','expedition-063':'002','trial-059':'017','trial-063':'002','trial-067':'031','monas-067':'031'})[key]||origin;
+  const entryFrom=({'kambu-059':'017','kambu-063':'002','expedition-059':'017','expedition-063':'002','trial-059':'017','trial-063':'002','trial-067':'031','monas-067':'031','monas-059':'017','monas-063':'002'})[key]||origin;
   const layer=entryFrom?D.edge(entryFrom,map).arrivalLayer:254;
   assert(data.region_metadata.ordered_regions.some(r=>r.label===layer&&x>=r.xmin&&x<=r.xmax&&y>=r.ymin&&y<=r.ymax));
   if(entryFrom){

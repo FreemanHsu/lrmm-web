@@ -119,6 +119,9 @@
  const fares=document.createElement('optgroup');
  fares.label='收费旅行 · 仅本城步行';
  fares.append(new Option('马吉利塔 · 莫纳斯','monas-057'));
+ fares.append(new Option('米格瑞塔 · 莫纳斯','monas-059'));
+ fares.append(new Option('贝赫鲁 · 莫纳斯','monas-060'));
+ fares.append(new Option('黑尔斯波 · 莫纳斯','monas-063'));
  fares.append(new Option('鲁狄斯 · 莫纳斯','monas-067'));
  daily.append(fares);
 })(typeof window!=='undefined'?window:globalThis);

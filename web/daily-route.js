@@ -207,7 +207,10 @@ const landmarks=new Map([
  ['expedition-063',{map:'063',x:129,y:73,label:'流氓兔 探险队（只看入场条件）'}],
  ['kambu-057',{map:'057',x:154,y:93,label:'坎布 探险队（只查入场券）'}],
  ['kambu-059',{map:'059',x:99,y:166,label:'坎布 探险队（只查入场券）'}],
- ['kambu-063',{map:'063',x:134,y:106,label:'坎布 探险队（只查入场券）'}]
+ ['kambu-063',{map:'063',x:134,y:106,label:'坎布 探险队（只查入场券）'}],
+ ['monas-059',{map:'059',x:91,y:153,label:'莫纳斯',local:true}],
+ ['monas-060',{map:'060',x:75,y:74,label:'莫纳斯',local:true}],
+ ['monas-063',{map:'063',x:130,y:64,label:'莫纳斯',local:true}]
 ]);
 // Presentation only. An intermediate map must still describe its own exit.
 function landmarkLabel(map,destination){

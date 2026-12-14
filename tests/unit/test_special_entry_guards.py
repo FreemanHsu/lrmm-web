@@ -55,9 +55,10 @@ class SpecialEntry(unittest.IsolatedAsyncioTestCase):
         restricted = special_resources()
         self.assertEqual(len(restricted), 80)
         shops = shop_capabilities()
-        self.assertEqual(restricted.intersection(map(int, capabilities())), {229,233,290,291,292,293,294})
-        self.assertEqual(set(SPECIAL_READS), {229,233,290,291,292,293,294})
-        self.assertEqual(capabilities()['233'], dict(open=True,choices=[]))
+        self.assertEqual(restricted.intersection(map(int, capabilities())), {229,230,231,232,233,290,291,292,293,294})
+        self.assertEqual(set(SPECIAL_READS), {229,230,231,232,233,290,291,292,293,294})
+        for rid in range(230,234):
+            self.assertEqual(capabilities()[str(rid)], dict(open=True,choices=[]))
         self.assertEqual(capabilities()['229'], dict(open=True,choices=[]))
         for rid in range(290,295):
             self.assertEqual(capabilities()[str(rid)], dict(open=True,choices=[2,3,4]))
