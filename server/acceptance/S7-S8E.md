@@ -16,7 +16,7 @@
 |S8-B|growth 成长和战斗、social_web 地图、主会话任务与集成|[五段成长、职业、任务及 18 门](s8b/ACCEPTANCE.md)|846ac3b3 双新号实走和 6 个边界样本通过|
 |S8-C|growth 逐项对账、social_web 首领用例、主会话联测及客户端差异|[地下城、首领、201 图和两线差异](s8c/ACCEPTANCE.md)|db3bd37a 两组三人及四首领实战通过|
 |S8-D|主会话集成，social 归档、social_web 控制脚本|[权限、部署、局域网、私网及运维](s8d/ACCEPTANCE.md)|7b444a17 本机、mini、双通路、自动拉起与独立恢复通过|
-|S8-E|主会话负责升级、浏览器、恢复和核算，growth 与 social_web 交叉复核|[三端长测、升级、两次恢复、回退和建议](s8e/ACCEPTANCE.md) · [覆盖](s8e/COVERAGE.md)|本报告所在提交，净活跃 121 分 17.495 秒，重启、三人重登及全库比对通过|
+|S8-E|主会话负责升级、浏览器、恢复和核算，growth 与 social_web 交叉复核|[三端长测、升级、两次恢复、回退和建议](s8e/ACCEPTANCE.md) · [覆盖](s8e/COVERAGE.md)|a8522573 净活跃 121 分 17.495 秒，重启、三人重登及全库比对通过|
 
 **v0.9 验收通过，建议保留候选，暂不切换正式写入。** [试玩及建号](../README.md) · [候选部署与运维](../deploy/README.md) · [首发路线](s8b/ACCEPTANCE.md) · [S8-E 复测命令](s8e/README.md)。执行 `git log -1 --format=%H -- server/acceptance/s8e/ACCEPTANCE.md` 定位最后一阶段。mini 保持候选运行，本树临时测试服务已停。正式空库、旧服最终一致快照、异机备份恢复和实际主机容量待 S8-F 决策。未切换、未退役旧服、未推送。
 

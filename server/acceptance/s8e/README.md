@@ -14,7 +14,7 @@ REC=$(.venv/bin/python -B server/acceptance/s8e/recover.py "${PACKAGE:?}" "${RES
 printf '%s\n' "$REC"
 ```
 
-recover.py 固定本轮清单 SHA-256，验证原包、本机归档和停机标记。依次克隆干净包，执行 prepare 和 control adopt-restored，独占复制权限 0600 的 restored.json。手工重做时须执行相同检查并复制该文件，adopt-restored 本身只复制数据库目录。保留旧部署及归档。停止本次本机 SOURCE 候选实例，必要时手动 rotate。独立终端进入 REC 运行 `./control foreground`，直到测试程序完成重启。端口冲突时先核实归属，不改变其他服务。
+recover.py 只接受两份已核对的清单。实测及 mini 部署包的 SHA-256 见[验收记录](ACCEPTANCE.md)。主线整理后的清单 SHA-256 为 `0d660c71c83a6adab8a0b68903b3f52be68ad9a00878dfbb7f1bccf05f204fd9`，290 项中仅 prepare 少一个末尾空行。程序、内容及网页逐项一致。脚本验证原包、本机归档和停机标记，复制后再次核对同一清单。依次克隆干净包，执行 prepare 和 control adopt-restored，独占复制权限 0600 的 restored.json。手工重做时须执行相同检查并复制该文件，adopt-restored 本身只复制数据库目录。保留旧部署及归档。停止本次本机 SOURCE 候选实例，必要时手动 rotate。独立终端进入 REC 运行 `./control foreground`，直到测试程序完成重启。端口冲突时先核实归属，不改变其他服务。
 
 ## 单次登录
 

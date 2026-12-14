@@ -668,7 +668,9 @@ func transact(ctx context.Context, a, b *user) bool {
 		if !ok || v.Self != u.id || !slices.ContainsFunc(v.History, func(h struct {
 			ID    string
 			Sides []side
-		}) bool { return h.ID == key && pair(h.Sides, a.id, b.id, 1, 1) }) {
+		}) bool {
+			return h.ID == key && pair(h.Sides, a.id, b.id, 1, 1)
+		}) {
 			return false
 		}
 	}

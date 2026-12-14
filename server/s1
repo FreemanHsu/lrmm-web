@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local S1 process manager. Run from any directory. Never manages a system cluster."""
+"""Local development and acceptance process manager. Run from any directory. Never manages a system cluster."""
 import argparse
 import fcntl
 import getpass
@@ -157,10 +157,49 @@ class Local:
         run(BINARY, 'account', self.name, input=f'{name}\n{password}\n', text=True)
 
 
+# A blank roster means the suite creates its players via the admin UI.
+# Keep command names, scripts and account counts together.
+BROWSER_SUITES = {
+    's2': ('s2/browser.py', 'AB'),
+    's3': ('s3/browser.py', 'AB'),
+    's4': ('s4/browser.py', 'ABCD'),
+    's5': ('s5/browser.py', 'AB'),
+    's6': ('s6/browser.py', 'AB'),
+    's6-smoke': ('s6/smoke.py', 'AB'),
+    's7a': ('s7a/browser.py', 'ABC'),
+    's7b': ('s7b/browser.py', 'ABCDEFG'),
+    's7c': ('s7c/browser.py', 'ABC'),
+    's7d': ('s7d/browser.py', 'ABC'),
+    's7e': ('s7e/browser.py', 'ABC'),
+    's8a': ('s8a/browser.py', ''),
+    's8b': ('s8b/browser.py', 'AB'),
+    's8e-release': ('s8e/release.py', ''),
+}
+
+
+def browser_environment(local, players):
+    # Never put credentials in argv, fixtures, logs or saved browser state.
+    env = dict(os.environ)
+    if not players:
+        roster = [dict(name=role, role=role, password=secrets.token_urlsafe(20))
+                  for role in ('viewer', 'operator', 'maintainer')]
+        path = local.dir / ('control-' + secrets.token_hex(8) + '.json')
+        with path.open('xb') as output:
+            run(BINARY, 'operators', input=json.dumps(roster).encode(), stdout=output)
+        os.environ['LRMM_OPS_FILE'] = str(path)
+        for entry in roster:
+            env['LRMM_' + entry['role'].upper()] = entry['password']
+    for letter in players:
+        user, password = 'web' + secrets.token_hex(6), secrets.token_urlsafe(20)
+        local.add(user, password)
+        env['S1_USER_' + letter], env['S1_PASS_' + letter] = user, password
+    return env
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=['build', 'migrate', 'account', 'demo', 'start', 'stop',
-                                            'restart', 'health', 'test', 'browser', 's2', 's3', 's4', 's5', 's6', 's6-smoke', 's7a', 's7b', 's7c', 's7d', 's7e', 's8a', 's8b', 's8e-release'])
+                                            'restart', 'health', 'test', 'browser', *BROWSER_SUITES])
     parser.add_argument('profile', choices=list(PORTS), default='v03', nargs='?')
     args = parser.parse_args()
     cmd = args.command
@@ -168,8 +207,8 @@ def main():
     if HOME.is_symlink():
         raise SystemExit('S1 home must be local')
     HOME.chmod(0o700)
-    if cmd in ('browser', 's2', 's3', 's4', 's5', 's6', 's6-smoke', 's7a', 's7b', 's7c', 's7d', 's7e', 's8a', 's8b', 's8e-release'):
-        suite = 's2' if cmd == 'browser' else cmd
+    if cmd == 'browser' or cmd in BROWSER_SUITES:
+        script, players = BROWSER_SUITES['s2' if cmd == 'browser' else cmd]
         cmd = 'browser'
     profile = {'test': 'test', 'browser': 'e2e'}.get(cmd, args.profile)
     if cmd == 'build':
@@ -220,27 +259,13 @@ def main():
                         output.write(f'{user}  {password}\n')
             print(f'本地试玩账号与密码仅保存在 {path}')
             local.start()
-        elif cmd == 'browser':
-            # No credentials in argv, fixtures, logs, screenshots or saved browser state.
-            env = dict(os.environ)
-            if suite in ('s8a','s8e-release'):
-                roles = ['viewer', 'operator', 'maintainer']
-                roster = [dict(name=role, role=role, password=secrets.token_urlsafe(20)) for role in roles]
-                path = local.dir / ('control-' + secrets.token_hex(8) + '.json')
-                with path.open('xb') as output:
-                    run(BINARY,'operators',input=json.dumps(roster).encode(),stdout=output)
-                os.environ['LRMM_OPS_FILE'] = str(path)
-                for entry in roster:
-                    env['LRMM_'+entry['role'].upper()] = entry['password']
-            for letter in ('' if suite in ('s8a','s8e-release') else 'ABCDEFG' if suite=='s7b' else 'ABCD' if suite == 's4' else 'ABC' if suite in ('s7a','s7c','s7d','s7e') else 'AB'):
-                user, password = 'web' + secrets.token_hex(6), secrets.token_urlsafe(20)
-                local.add(user, password)
-                env['S1_USER_' + letter], env['S1_PASS_' + letter] = user, password
-            local.start()
         else:
+            if cmd == 'browser':
+                env = browser_environment(local, players)
             local.start()
     if cmd == 'browser':
-        run('.venv/bin/python', '-B', ('server/acceptance/s8e/release.py' if suite=='s8e-release' else 'server/acceptance/s6/smoke.py' if suite=='s6-smoke' else f'server/acceptance/{suite}/browser.py'), env=env)
+        # Release the lock first. Some browser suites exercise a real restart.
+        run('.venv/bin/python', '-B', ROOT / 'server/acceptance' / script, env=env)
 
 
 if __name__ == '__main__':

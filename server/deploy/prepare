@@ -18,4 +18,3 @@ set -C
 ) >var/s1/candidate/initial-access.json
 ./lrmm operators <var/s1/candidate/initial-access.json >var/s1/candidate/operators.json
 echo 'Private operator credentials in var/s1/candidate/initial-access.json'
-

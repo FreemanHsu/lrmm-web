@@ -10,16 +10,21 @@ import tempfile
 from run import ROOT, PROFILE, Recovery, digest, owned, restricted_env
 from review import standard
 
-PACKAGE = '76edcd3b18177c342c5b61f2a8093b1ac517d1a5b155fd00f3af94363824d627'
+# The mainline installer differs from the rehearsed one by one trailing LF.
+PACKAGES = {
+    '76edcd3b18177c342c5b61f2a8093b1ac517d1a5b155fd00f3af94363824d627',
+    '0d660c71c83a6adab8a0b68903b3f52be68ad9a00878dfbb7f1bccf05f204fd9',
+}
 SOURCE = re.compile(r'/private/tmp/lrmm-(?:recovery|candidate)-[a-zA-Z0-9_-]{6,24}/var/s1/restores/r[a-f0-9]{8}')
 
 
-def materialize(package, source):
+def verify_package(package):
     if not __debug__:
         raise SystemExit('Python assertions required')
     owned(package, directory=True, private=True)
     assert package.parent == ROOT/'var/s8' and not (package/'var').exists()
-    assert digest(owned(package/'SHA256SUMS')) == PACKAGE
+    checksum = digest(owned(package/'SHA256SUMS'))
+    assert checksum in PACKAGES
     files = {'SHA256SUMS'}
     for line in (package/'SHA256SUMS').read_text().splitlines():
         sha, path = line.split('  ',1)
@@ -27,6 +32,11 @@ def materialize(package, source):
         files.add(path)
     assert len(files)==291
     assert {str(p.relative_to(package)) for p in package.rglob('*') if p.is_symlink() or not p.is_dir()}==files
+    return checksum
+
+
+def materialize(package, source):
+    checksum = verify_package(package)
     assert SOURCE.fullmatch(str(source))
     owned(source, directory=True, private=True)
     saved = owned(source/'restored.json', private=True).read_bytes()
@@ -43,7 +53,7 @@ def materialize(package, source):
         subprocess.run(args,cwd=dest,env=restricted_env(),check=True,timeout=180,
                        stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL)
     call('/bin/cp','-cR',str(package)+'/.',str(dest))
-    assert digest(dest/'SHA256SUMS')==PACKAGE
+    assert digest(dest/'SHA256SUMS') == checksum
     call('./prepare','/opt/homebrew/opt/postgresql@17/bin')
     call('./control','adopt-restored',str(source))
     with (dest/PROFILE/'restored.json').open('xb') as f:

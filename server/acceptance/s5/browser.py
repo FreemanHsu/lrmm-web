@@ -1,4 +1,4 @@
-"""S5. Visible actions only, defaults and natural rolls on 18802."""
+"""S5. Visible actions only, defaults and natural rolls on 18872."""
 import json
 from pathlib import Path
 import subprocess
