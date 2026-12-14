@@ -7,6 +7,7 @@ import gzip
 import json
 from offline_page import ROOT, run_page
 from test_pet_positive_offline import HISTORY, SETUP
+from test_world_shell_offline import VIEWPORTS
 
 
 def verify(page, out, report):
@@ -81,6 +82,11 @@ def verify_other(page, out, report):
       s.pet_positive_capabilities.self_casters=[{...structuredClone(row),profile:{...row.profile,profile_id:'own-pet18-level3-self-pet-v1',target:'self_pet'}}];
       s.pet_positive_capabilities.other_pet_casters=[{...structuredClone(row),profile:{...row.profile,profile_id:'own-pet18-level3-other-pet-v1',target:'other_pet'},targets:[target]}];
       window.__otherExpectedTarget=structuredClone(target);
+      const [x,y]=s.latest.find(m=>m.slot===0).cell;
+      for(const [slot,cell] of [[1,[x-3,y]],[2,[x+3,y]],[3,[x,y-4]]]){
+        const actor=s.latest.find(m=>m.slot===slot);
+        if(actor)Object.assign(actor,{cell,target:[...cell],position_valid:true,position_requires_resync:false});
+      }
       await __seedPositive();
       const marker=document.createElement('p');marker.id='other-pet-synthetic-marker';
       marker.textContent='OFFLINE / SYNTHETIC · 另一自宠目标 · 合成宠物、位置和回复 · 无实服请求';
@@ -161,14 +167,56 @@ def verify_other(page, out, report):
       return __positiveEvent({type:'pet_positive_operation',operation:structuredClone(__otherOp)});
     }""")
     check("petPositiveUI.operation.status==='result_observed' && petPositiveUI.operation.effect_observed===false && !petPositiveUI.busy", 'two explicit receipt proofs complete result_observed without effect claim')
-    check("petPositivePresentation.instances.length===0 && !worldPreview.liveWorld.skill_effects.effects.length && /目标宠当前效果状态未知/.test(document.getElementById('pet-positive-status').textContent)", 'other result has no owner animation or invented current effect')
+    check("petPositivePresentation.instances.length===1 && !worldPreview.liveWorld.skill_effects.effects.length && /目标宠当前效果状态未知/.test(document.getElementById('pet-positive-status').textContent)", 'other result has no owner animation or invented current effect')
     page.evaluate("""async()=>{
       await __positiveEvent({type:'pet_positive_operation',operation:{...__otherOp,status:'pending',mp_observed:false}});
       __calls[0].resolve({status:'pending'});await Promise.resolve();await Promise.resolve();
       document.getElementById('pet-positive-confirm').click();
     }""")
     check("petPositiveUI.operation.status==='result_observed' && __calls.length===1 && __reads===0", 'late pending event and HTTP cannot regress result or resend')
+    page.wait_for_function('()=>[208,278].every(r=>gameplay.images[r]?.naturalWidth)')
+    page.evaluate("""()=>{
+      const v=worldPreview,p=petPositivePresentation,instance=p.instances[0],sim=v.sim;
+      const caster=sim.pets.find(a=>a.serverSlot===1),target=sim.pets.find(a=>a.serverSlot===2);
+      if(!caster||!target||instance.actors.casterActor!==caster||instance.actors.targetActor!==target)
+        throw Error('Wrong pair');
+      const log=[],pet=gameplay.pet,draw=p.drawTargetAfterBody,avatar=liveAvatar.draw;
+      gameplay.pet=function(a,index,pose){
+        const ok=pet.apply(this,arguments);
+        if(ok)log.push(a===target?'recipient':a===caster&&pose?.pet_skill18?'caster':'other');
+        return ok;
+      };
+      liveAvatar.draw=function(){log.push('avatar');return avatar.apply(this,arguments)};
+      p.drawTargetAfterBody=function(ctx,b){
+        const ok=draw.apply(this,arguments);
+        if(b.targetActor!==target||this.targetPose(b))throw Error('Wrong target posture');
+        if(ok)log.push('effect');
+        return ok;
+      };
+      window.checkPair=()=>{
+        log.length=0;v.render();
+        return log.includes('caster')&&log.filter(x=>x==='effect').length===1&&
+          log[log.indexOf('effect')-1]==='recipient'&&p.instances.length===1&&p.instances[0]===instance;
+      };
+    }""")
     page.locator('#pet-positive-panel').screenshot(path=str(out / 'other-result-desktop-synthetic.png'))
+    page.locator('#skills-toggle').click()
+    for width,height in VIEWPORTS:
+        page.set_viewport_size(dict(width=width,height=height))
+        page.evaluate('worldPreview.advance(100)')
+        check('checkPair()', f'{width} one cast and one effect after the recipient')
+        page.screenshot(path=out/f'{width}-pair.png')
+    page.evaluate("""async()=>{
+      await __positiveEvent({type:'pet_positive_operation',operation:structuredClone(__otherOp)});
+      worldPreview.render();
+    }""")
+    check('checkPair() && __calls.length===1', 'duplicate terminal preserves original instance')
+    page.evaluate("""()=>{
+      worldPreview.liveWorld.pets['0:1'].generation++;
+      worldPreview.render();
+    }""")
+    check('!petPositivePresentation.instances.length', 'recipient replaced without transferring effect')
+    page.locator('#skills-toggle').click()
     page.set_viewport_size({'width': 430, 'height': 932})
     page.locator('#pet-positive-panel').screenshot(path=str(out / 'other-result-mobile-synthetic.png'))
     check("document.documentElement.scrollWidth<=430 && !!document.getElementById('other-pet-synthetic-marker')", '430px page fits and screenshots contain synthetic marker')

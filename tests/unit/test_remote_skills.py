@@ -40,3 +40,21 @@ class ObservedSkills(unittest.TestCase):
         self.world['entities']['4:56']['entry_generation'] += 1
         for world in (None, {}, self.world):
             self.assertFalse(remote_skill_observation(world, self.first, self.skill))
+
+    def test_two_visible_pets_must_share_the_original_owner(self):
+        self.first['0:12'] = 11
+        self.world['entities']['0:12'] = dict(kind=0, entry_generation=11, owner_entry_generation=7)
+        skill = dict(self.skill, source_kind=1, target_kind=0, target_id=12, skill=18, level=3)
+        observe = remote_skill_observation
+        self.assertEqual(observe(self.world, self.first, skill),
+                         dict(source='1:12', target='0:12',
+                              source_entry_generation=8, target_entry_generation=11))
+        for key in ('0:12', '1:12', '3:12'):
+            world = copy.deepcopy(self.world)
+            world['entities'][key]['entry_generation'] += 1
+            self.assertFalse(observe(world, self.first, skill))
+        for key in ('0:12', '1:12'):
+            world = copy.deepcopy(self.world)
+            world['entities'][key]['owner_entry_generation'] += 1
+            self.assertFalse(observe(world, self.first, skill))
+        self.assertFalse(observe(self.world, self.first, dict(skill, target_id=17)))

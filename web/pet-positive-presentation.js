@@ -1,4 +1,4 @@
-/* Fixed pet18/lv3 -> current owner type0. T1024.
+/* Fixed pet18/lv3 -> owner type0 or another active pet of the same owner.
  * Read-only presentation; no authority, requests, HP/MP or effect-state writes. */
 (function(root){
 'use strict';
@@ -29,10 +29,15 @@ function validPack(pack){
 }
 const validCaster=c=>exactKeys(c,['slot','generation','resource','level'])&&uint(c.slot,2)&&uint(c.generation)&&c.generation>0&&c.resource===278&&c.level===35;
 const validTarget=t=>exactKeys(t,['kind','id','entry_generation','type'])&&t.kind===3&&uint(t.id,1023)&&uint(t.entry_generation)&&t.entry_generation>0&&t.type===0;
+// For a pet, entry_generation identifies the owner and generation the pet.
+const otherTarget=t=>exactKeys(t,['kind','id','entry_generation','generation','resource','level'])&&
+ uint(t.kind,2)&&uint(t.id,1023)&&uint(t.entry_generation)&&t.entry_generation>0&&
+ uint(t.generation)&&t.generation>0&&uint(t.resource,65535)&&t.resource>0&&uint(t.level,65535)&&t.level>0;
 const sameCaster=(a,b)=>!!a&&!!b&&['slot','generation','resource','level'].every(k=>a[k]===b[k]);
-const sameTarget=(a,b)=>!!a&&!!b&&['kind','id','entry_generation','type'].every(k=>a[k]===b[k]);
+const sameTarget=(a,b)=>!!a&&!!b&&['kind','id','entry_generation','type','generation','resource','level'].every(k=>a[k]===b[k]);
 function identity(b){
- return !!b&&validCaster(b.caster)&&validTarget(b.target)&&!!b.casterActor&&!!b.targetActor&&b.casterActor!==b.targetActor&&
+ return !!b&&validCaster(b.caster)&&(validTarget(b.target)||
+  otherTarget(b.target)&&b.target.kind!==b.caster.slot&&!b.casterDead&&!b.targetDead)&&!!b.casterActor&&!!b.targetActor&&b.casterActor!==b.targetActor&&
   foot(b.casterActor.pos)&&foot(b.targetActor.pos)&&uint(b.mapWidth,256)&&b.mapWidth>0&&uint(b.mapHeight,256)&&b.mapHeight>0&&uint(b.logicTick)&&
   uint(b.casterAction,5)&&uint(b.targetAction,5)&&typeof b.casterDead==='boolean'&&typeof b.targetDead==='boolean'&&uint(b.targetDirection,7);
 }
@@ -49,10 +54,16 @@ const sameContext=(a,b)=>!!a&&!!b&&['world','epoch','generation','entry_generati
 const timestamp=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=Number.MAX_SAFE_INTEGER;
 const requestId=op=>typeof op?.request_id==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(op.request_id);
 function receipt(op,context){
- return !!op&&op.kind==='pet_positive'&&op.skill===18&&op.level===3&&op.epoch===context.epoch&&
-  op.status==='confirmed'&&op.raw_result===1&&op.mp_observed===true&&op.result_observed===true&&op.effect_observed===true&&
+ const pet=op?.kind==='pet_positive_other';
+ if(!op||!validCaster(op.caster))return false;
+ if(pet){
+  if(op.status!=='result_observed'||op.effect_observed!==false||!otherTarget(op.target)||op.target.kind===op.caster.slot)return false;
+ }else if(op.kind!=='pet_positive'||op.status!=='confirmed'||op.effect_observed!==true||
+    !exactKeys(op.target,['kind','id','entry_generation'])||op.target.kind!==3)return false;
+ return op.skill===18&&op.level===3&&op.epoch===context.epoch&&
+  op.raw_result===1&&op.mp_observed===true&&op.result_observed===true&&
   !op.prior_session&&!op.snapshot&&!op.history&&!['http','hydrate','snapshot','history','prior_session'].includes(op.source)&&
-  validCaster(op.caster)&&exactKeys(op.target,['kind','id','entry_generation'])&&op.target.kind===3&&op.target.id===context.world.player.entity_id&&op.target.entry_generation===context.entry_generation&&
+  op.target.id===context.world.player.entity_id&&op.target.entry_generation===context.entry_generation&&
   exactKeys(op.expected,['mp','cost','effect'])&&uint(op.expected.mp,65535)&&op.expected.mp>=16&&op.expected.cost===16&&op.expected.effect===5&&
   timestamp(op.started_ms)&&timestamp(op.write_started_ms)&&op.write_started_ms>=op.started_ms&&timestamp(op.cooldown_until)&&op.cooldown_until===op.write_started_ms+5000&&requestId(op);
 }
@@ -84,7 +95,7 @@ class PetPositivePresentation {
   if(this.seen.has(id)||this.seen.size>=MAX_REQUESTS)return false;
   // Consume missing/currently incompatible bindings too: never backfill visuals.
   this.seen.add(id);
-  const target={...operation.target,type:0};
+  const target=operation.target.kind===3?{...operation.target,type:0}:operation.target;
   if(!identity(binding)||!sameCaster(operation.caster,binding.caster)||!sameTarget(target,binding.target))return false;
   return this._begin(id,binding);
  }
@@ -94,9 +105,9 @@ class PetPositivePresentation {
      binding.casterDead||binding.targetDead||event?.skill!==18||event.level!==3||event.raw_result!==1||
      event.epoch!==context.epoch||event.entry_generation!==context.entry_generation)return null;
   const {caster,target}=binding;
-  if(target.id===context.world.player.entity_id||event.source_kind!==caster.slot||event.target_kind!==3||
+  if(target.id===context.world.player.entity_id||event.source_kind!==caster.slot||event.target_kind!==target.kind||
      event.source_id!==target.id||event.target_id!==target.id||
-     event.source_entry_generation!==caster.generation||event.target_entry_generation!==target.entry_generation)return null;
+     event.source_entry_generation!==caster.generation||event.target_entry_generation!==(target.generation??target.entry_generation))return null;
   const visual=new PetPositivePresentation(this.pack,{now:this.now},spectatorMode);
   visual.reset(context);
   return visual._begin(null,binding)?visual:null;
@@ -107,7 +118,7 @@ class PetPositivePresentation {
   for(const old of this.instances)if(old.actors.casterActor===binding.casterActor)this._cancelPose(old);
   const actors={caster:{...binding.caster},target:{...binding.target},casterActor:binding.casterActor,targetActor:binding.targetActor,mapWidth:binding.mapWidth,mapHeight:binding.mapHeight};
   const instance={requestId:id,actors,tick:0,lastLogicTick:binding.logicTick,direction:direction(projected(binding.casterActor.pos,binding),projected(binding.targetActor.pos,binding)),
-   targetDirection:binding.targetDirection,targetPoseCancelled:binding.targetDead||binding.targetAction!==0,
+   targetDirection:binding.targetDirection,targetPoseCancelled:binding.target.kind!==3||binding.targetDead||binding.targetAction!==0,
    poseCancelled:binding.casterDead||binding.casterAction!==0,effects:['ef190'].map(key=>({spec:this.pack.effects[key],step:0,timer:0,completed:false,removed:false}))};
   this.instances.push(instance);this._playSound(instance,96,'creation',time);return true;
  }

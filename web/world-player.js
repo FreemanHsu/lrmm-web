@@ -211,13 +211,17 @@ function petPositiveBinding(identities){
  if(!live?.ready||!liveWorld||!healContext||healContext.world!==liveWorld||!identities)return null;
  const c=identities.caster,t=identities.target,p=c&&liveWorld.pets?.['0:'+c.slot],owner=liveWorld.player;
  if(!p||p.resource!==278||p.level!==35||!['slot','generation','resource','level'].every(k=>p[k]===c[k])||p.storage!==0||p.stats_current!==true)return null;
- if(!t||t.kind!==3||t.id!==owner.entity_id||t.entry_generation!==healContext.entry_generation||t.type!==0||owner.type!==0)return null;
- const casterActor=sim.pets.find(a=>a.serverSlot===c.slot+1&&a.generation===c.generation),targetActor=sim.player;
+ if(!t||t.id!==owner.entity_id||t.entry_generation!==healContext.entry_generation||owner.type!==0)return null;
+ const hero=t.kind===3,target=hero?owner:liveWorld.pets?.['0:'+t.kind];
+ if(hero?t.type!==0:(!target||t.kind===c.slot||target.slot!==t.kind||target.storage!==0||target.stats_current!==true||
+    target.variant!==0||!['generation','resource','level'].every(k=>t[k]===target[k])))return null;
+ const casterActor=sim.pets.find(a=>a.serverSlot===c.slot+1&&a.generation===c.generation);
+ const targetActor=hero?sim.player:sim.pets.find(a=>a.serverSlot===t.kind+1&&a.generation===t.generation);
  if(!casterActor||!targetActor)return null;
  return {caster:{...c},target:{...t},casterActor,targetActor,logicTick:Math.floor(sim.time/25),mapWidth:data.width,mapHeight:data.height,
   casterAction:window.gameplay?.action(c.slot+':'+owner.entity_id,casterActor.action)??casterActor.action,
-  targetAction:window.gameplay?.action('3:'+owner.entity_id,targetActor.action)??targetActor.action,targetDirection:targetActor.direction,
-  casterDead:p.hp===0||p.status===1,targetDead:owner.hp===0||owner.status===1};
+  targetAction:window.gameplay?.action(t.kind+':'+owner.entity_id,targetActor.action)??targetActor.action,targetDirection:targetActor.direction,
+  casterDead:p.hp===0||p.status===1||p.variant===1,targetDead:target.hp===0||target.status===1||owner.hp===0||owner.status===1};
 }
 function currentPetPositiveBindings(){
  const bindings=(healContext?.petPositiveBindings||[]).map(petPositiveBinding).filter(Boolean);
@@ -450,8 +454,8 @@ function liveEvent(e){
    healContext.petTargetBindings=[...active.map(({caster,target})=>({caster:{...caster},target:{...target}})),identities];
   }
  }
- if(e.type==='pet_positive_operation'&&e.operation?.kind==='pet_positive'&&e.operation?.target?.kind===3&&live.ready&&healContext?.world===liveWorld&&healContext.epoch===e.epoch&&healContext.generation===live.generation&&window.petPositiveUI?.operation!==oldPetPositive&&window.petPositiveUI?.operation?.request_id===e.operation?.request_id){
-  const op=window.petPositiveUI.operation,identities={caster:{...op.caster},target:{...op.target,type:0}},binding=petPositiveBinding(identities);
+ if(e.type==='pet_positive_operation'&&['pet_positive','pet_positive_other'].includes(e.operation?.kind)&&live.ready&&healContext?.world===liveWorld&&healContext.epoch===e.epoch&&healContext.generation===live.generation&&window.petPositiveUI?.operation!==oldPetPositive&&window.petPositiveUI?.operation?.request_id===e.operation?.request_id){
+  const op=window.petPositiveUI.operation,identities={caster:{...op.caster},target:op.target.kind===3?{...op.target,type:0}:{...op.target}},binding=petPositiveBinding(identities);
   if(window.petPositivePresentation?.observe(op,healContext,binding)&&binding){
    const active=(healContext.petPositiveBindings||[]).map(petPositiveBinding).filter(b=>b&&b.caster.slot!==binding.caster.slot);
    healContext.petPositiveBindings=[...active.map(({caster,target})=>({caster:{...caster},target:{...target}})),identities];
@@ -1007,9 +1011,11 @@ function actorDraw(a,name,image){if(name==='character'&&liveWorld){const baseAct
  const lowPose=lowBinding?lowFireball?.casterPose(avatar.current):null;
  const pose=liveWorld.player.type===0?(window.areaDamagePresentation?.casterPose()||window.areaHealPresentation?.casterPose()||window.areaStunPresentation?.casterPose()||window.ownerShieldPresentation?.casterPose(currentShieldBinding())||window.ownerHastePresentation?.casterPose(currentHasteBinding())||window.ownerSpeedPresentation?.casterPose(currentSpeedBinding())||window.ownerSnatcherPresentation?.casterPose()||window.ownerBindPresentation?.casterPose()||window.ownerWeakenPresentation?.casterPose()||window.monsterStunPresentation?.casterPose()||lowPose||fireball?.casterPose()||petHeal?.casterPose()||counter?.pose()||selfEvasion.pose()||selfHeal.pose()||currentPetPositiveBindings().map(b=>window.petPositivePresentation?.targetPose(b)).find(Boolean)):lowPose;
  const action=pose?.action??baseAction;
- effects.draw(ctx,a.pos,camera,action);avatar.draw(ctx,a,camera,action,pose);for(const binding of currentPetPositiveBindings())window.petPositivePresentation?.drawTargetAfterBody(ctx,binding,camera);if(lowBinding)lowFireball?.drawCasterAfterBody(ctx,lowBinding,camera);selfHeal.draw(ctx,a.pos,camera);selfEvasion.draw(ctx,a.pos,camera);window.ownerSpeedPresentation?.drawAfterBody(ctx,currentSpeedBinding(),camera);window.ownerHastePresentation?.drawAfterBody(ctx,currentHasteBinding(),camera);window.ownerShieldPresentation?.drawAfterBody(ctx,currentShieldBinding(),camera);counter?.draw(ctx,a.pos,camera);if(el('anchors').checked)anchor(a.pos,'角色','#e7d6a0');return;}if(name==='pet'){
- const row=liveWorld?.pets?.['0:'+(a.serverSlot-1)],petBinding=currentPetTargetBindings().find(b=>b.casterActor===a),positiveBinding=currentPetPositiveBindings().find(b=>b.casterActor===a),pose=(positiveBinding?window.petPositivePresentation?.casterPose(positiveBinding):null)||(petBinding?(window.petFamilyPresentation?.casterPose(petBinding)||window.petTargetPresentation?.casterPose(petBinding)):null)||(row?petHeal?.targetPose(a,row.generation,row.resource):null);
- if(window.gameplay?.pet(a,sim.pets.indexOf(a),pose)){if(row)petHeal?.drawTarget(ctx,a,camera,row.generation,row.resource);return}
+ effects.draw(ctx,a.pos,camera,action);avatar.draw(ctx,a,camera,action,pose);for(const binding of currentPetPositiveBindings())if(binding.targetActor===a)window.petPositivePresentation?.drawTargetAfterBody(ctx,binding,camera);if(lowBinding)lowFireball?.drawCasterAfterBody(ctx,lowBinding,camera);selfHeal.draw(ctx,a.pos,camera);selfEvasion.draw(ctx,a.pos,camera);window.ownerSpeedPresentation?.drawAfterBody(ctx,currentSpeedBinding(),camera);window.ownerHastePresentation?.drawAfterBody(ctx,currentHasteBinding(),camera);window.ownerShieldPresentation?.drawAfterBody(ctx,currentShieldBinding(),camera);counter?.draw(ctx,a.pos,camera);if(el('anchors').checked)anchor(a.pos,'角色','#e7d6a0');return;}if(name==='pet'){
+ const row=liveWorld?.pets?.['0:'+(a.serverSlot-1)],petBinding=currentPetTargetBindings().find(b=>b.casterActor===a),positiveBindings=currentPetPositiveBindings(),positiveBinding=positiveBindings.find(b=>b.casterActor===a),pose=(positiveBinding?window.petPositivePresentation?.casterPose(positiveBinding):null)||(petBinding?(window.petFamilyPresentation?.casterPose(petBinding)||window.petTargetPresentation?.casterPose(petBinding)):null)||(row?petHeal?.targetPose(a,row.generation,row.resource):null);
+ if(window.gameplay?.pet(a,sim.pets.indexOf(a),pose)){if(row)petHeal?.drawTarget(ctx,a,camera,row.generation,row.resource);
+  for(const binding of positiveBindings)if(binding.targetActor===a)window.petPositivePresentation?.drawTargetAfterBody(ctx,binding,camera);
+  return}
  }const action=name==='character'&&liveWorld?window.gameplay?.action(`3:${liveWorld.player.entity_id}`,a.action):a.action;const clip=clips[name].clips.find(c=>c.action===action&&c.direction===a.direction);let t=a.elapsed%clip.duration_ms,frame=clip.steps.at(-1);for(const s of clip.steps){if(t<s.ms){frame=s;break}t-=s.ms}const x=a.pos.x-camera.x,y=a.pos.y-camera.y;ctx.drawImage(image,frame.tile%10*160,Math.floor(frame.tile/10)*160,160,160,Math.round(x-80),Math.round(y-120),160,160);if(el('anchors').checked)anchor(a.pos,name==='character'?'角色':'宠物','#e7d6a0');}
 function anchor(o,label,color){const x=o.x-camera.x,y=o.y-camera.y;ctx.strokeStyle=color;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-10,y);ctx.lineTo(x+10,y);ctx.moveTo(x,y-5);ctx.lineTo(x,y+5);ctx.stroke();ctx.fillStyle=color;ctx.font='11px system-ui';ctx.fillText(label,x+7,y+12)}
 // The ground, sprite extents and pointer coordinates use the same logical pixels.
