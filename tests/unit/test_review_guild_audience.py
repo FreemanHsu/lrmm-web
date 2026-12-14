@@ -1,7 +1,7 @@
 """Test the evidence checks without requiring a live session or account material."""
 import unittest
 import _paths
-from review_guild_audience import Mismatch, permissions, traffic
+from review_guild_audience import Mismatch, SIZES, permissions, screen_checks, traffic
 
 
 class ReviewAudience(unittest.TestCase):
@@ -27,6 +27,15 @@ class ReviewAudience(unittest.TestCase):
             with self.assertRaises(Mismatch):
                 permissions(dict(row,**change),'A',2)
         permissions(dict(row,tag='refresh',enabled=False,draft=False,typed=False),'A',2)
+
+    def test_hit_checks_must_be_inside_the_original_draft_window(self):
+        checks=[dict(seat='A',epoch=9,width=w,height=h,mono=t,draft=True,hit=True)
+                for t,(w,h) in enumerate(SIZES,1)]
+        screen_checks(checks,9,0,5)
+        for bad in (dict(seat='D'),dict(hit=False),dict(draft=False),dict(mono=6),
+                    dict(width=1024),dict(epoch=10)):
+            with self.assertRaises(Mismatch):
+                screen_checks([dict(checks[0],**bad),*checks[1:]],9,0,5)
 
     def test_channel_send_cannot_be_counted_as_only_a_list_refresh(self):
         traffic(dict(packet_counts={}),0)

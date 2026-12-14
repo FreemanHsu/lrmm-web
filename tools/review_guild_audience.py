@@ -7,9 +7,9 @@ from review_client_saves import ROOT, Mismatch, check, compare, snapshot
 from review_guild_sessions import matching, one
 from review_remote_appearances import digest
 
-RUN = '10ab-01'
+BUILDS = {'10ab-01':'f62468bf','10ab-02':'3e72571a'}
 BASE = {'A':'9aj-01/A-saved','D':'9ac-02/D-saved','E':'10w-01/E-final'}
-BUILD = 'f62468bf'
+SIZES = [(1280,720),(1366,768),(1440,900),(1920,1080)]
 
 
 def permissions(row, seat, count):
@@ -33,20 +33,27 @@ def traffic(state,count):
         check(state['packet_counts'].get('zone:'+direction+':200',0)==count, 'C8 totals')
 
 
-def verify(rows):
+def screen_checks(rows,epoch,left,right):
+    check([(r['width'],r['height']) for r in rows]==SIZES,'screen sizes')
+    for r in rows:
+        check(r['seat']=='A' and r['epoch']==epoch and r['draft'] is True and r['hit'] is True and
+              left<r['mono']<right,'draft not visible in the right session')
+
+
+def verify(run,rows):
     check(set(r['seat'] for r in rows)==set(BASE),'seats')
     check(not any(r['kind'] in ('pageerror','requestfailed','denied') for r in rows),'page or network')
     check(all(a['mono']<=b['mono'] for a,b in zip(rows,rows[1:])), 'clock')
     scopes=set()
     for seat,origin in BASE.items():
-        baseline=snapshot(origin)
+        baseline=snapshot(origin if run=='10ab-01' else '10ab-01/'+seat+'-final')
         events=[r for r in rows if r['seat']==seat]
         start=one(events,'start')
         check(start['epoch']==baseline['epoch']+2,'baseline epoch')
         for path in ('web/social-ui.js','web/guild-view.js','gateway/standalone.py',
                      'gateway/guild_members.py','gateway/guild_departure.py'):
             folder,key=path.split('/')
-            check(start[folder][key]==digest(BUILD,path),'source')
+            check(start[folder][key]==digest(BUILDS[run],path),'source')
         stages=[['initial','members','local','cleared','redraft','refresh'] if seat=='A'
                 else ['initial','local','refresh'], ['saved','final']]
         requests=matching(events,'request')
@@ -60,6 +67,10 @@ def verify(rows):
         selected=matching(events,'response',path='api/characters/select')
         exits=matching(events,'request',path='api/logout')
         queries=matching(events,'response',path='api/guild/members')
+        if seat=='A' and run=='10ab-02':
+            screen_checks(matching(rows,'fit'),start['epoch']+1,
+                          one(events,'permission',tag='local')['mono'],
+                          matching(events,'request',path='api/guild/members')[1]['mono'])
         expected_views=[]
         expected_audits=[]
         revisions=[]
@@ -72,7 +83,7 @@ def verify(rows):
             for tag in tags:
                 view=one(events,'permission',tag=tag)
                 audit=one(events,'audit',tag=tag)
-                state=snapshot(RUN+'/'+seat+'-'+tag)
+                state=snapshot(run+'/'+seat+'-'+tag)
                 expected_views.append(view)
                 expected_audits.append(audit)
                 check(left<view['mono']<audit['mono']<right,'active window')
@@ -95,7 +106,7 @@ def verify(rows):
             tag=('firstoff','off')[n]
             audit=one(events,'audit',tag=tag)
             expected_audits.append(audit)
-            state=snapshot(RUN+'/'+seat+'-'+tag)
+            state=snapshot(run+'/'+seat+'-'+tag)
             check(state['epoch']==audit['epoch']==epoch+1 and state['phase']==audit['phase']=='offline'
                   and state['pending'] is None and not audit['connections'] and not audit['pending']
                   and right<audit['mono']<(login[1] if not n else one(events,'released'))['mono'],'logout')
@@ -117,9 +128,10 @@ def verify(rows):
 
 if __name__=='__main__':
     try:
-        verify(list(map(json.loads,(ROOT/('multi-'+RUN)/'timeline.ndjson').read_text().splitlines())))
+        for run in BUILDS:
+            verify(run,list(map(json.loads,(ROOT/('multi-'+run)/'timeline.ndjson').read_text().splitlines())))
     except Mismatch as err:
         sys.exit('10ab mismatch: '+str(err))
     except (OSError,ValueError,TypeError,KeyError,IndexError,subprocess.CalledProcessError):
         sys.exit('Missing or invalid local evidence')
-    print('10ab-01 OK: 3 roster reads, 2 cleared drafts, 2 former members, no chat, 6 clean logouts')
+    print('10ab-01/02 OK: 6 roster reads, 4 cleared drafts, 4 viewport checks, 2 former members, no chat, 12 clean logouts')
