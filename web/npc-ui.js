@@ -9,7 +9,11 @@ const questChoice=(d,o)=>(d.resource===210&&[6,12].includes(o.id))||
 const guidanceChoice=(d,o)=>d.resource===300&&[2,32].includes(o.id);
 const learningChoice=(d,o)=>(d.resource===267&&o.id===201)||(d.resource===256&&o.id===202);
 // Service hints only. A missing capability says nothing about the server calendar.
+const expeditionTickets='仅看等级和入场券说明。不会查票或传送。';
 const fieldReaders=new Map([
+ [323,['057',162,105,'仅看四个目的地。返程尚未核实，不能传送。']],
+ [324,['059',91,162,expeditionTickets]],
+ [325,['063',129,73,expeditionTickets]],
  [266,['031',96,191,'只询问金梳子的来历，不会接取或交付任务。',[2]]],
  [270,['002',153,156,'只询问黄金鸟的故事，不会接取或交付任务。',[2]]],
  [259,['060',75,58,'台词中的席拉在这里叫隋拉。只询问眼泪结晶的条件，不会交出任务物品。',[3]]],
@@ -62,6 +66,9 @@ function specialChoice(world,d,o){
    r.id===2+i&&r.text_encoding_valid===true&&r.text==='体验道具'+'一二三'[i]);
 }
 const mentors=new Map([[269,[0,'迪特']],[265,[1,'简']],[322,[2,'芬莉']],[207,[3,'波伊']]]);
+function waitForArrival(resource){
+ return mentors.has(resource)||[323,324,325].includes(resource);
+}
 function otherClass(w,resource){
  const role=mentors.get(resource);
  return role&&w?.player?.type!==role[0]?role[1]:null;
@@ -185,11 +192,11 @@ class NpcUI {
  setWalking(active){
   if(this.walking===active)return;
   this.walking=active;
-  if(mentors.has(this.world?.entities[this.selected]?.resource))this.paint();
+  if(waitForArrival(this.world?.entities[this.selected]?.resource))this.paint();
  }
  async open(){
   const npc=this.world?.entities[this.selected];if(!npc||npc.kind!==5)throw Error('请选择当前可见NPC');
-  if(this.walking&&mentors.has(npc.resource))throw Error('请等导航结束并停稳后再与导师对话。');
+  if(this.walking&&waitForArrival(npc.resource))throw Error('请等导航结束并停稳后再对话。');
   const reason=treeRestriction(this.world,npc.resource);
   if(reason)throw Error(reason);
   if(this.capabilities[npc.resource]?.open!==true||!specialSpeaker(this.world,npc))throw Error(unavailable(npc.resource));
@@ -437,11 +444,11 @@ class NpcUI {
   if(this.listSignature!==signature){this.listSignature=signature;$('npc-list').replaceChildren(new Option('请选择…',''),...npcs.map((n,i)=>new Option(labels[i],n.key)))}
   if(!npcs.some(n=>n.key===this.selected))this.selected=null;$('npc-list').value=this.selected||'';
   const npc=this.world?.entities[this.selected],treeStage=treeRestriction(this.world,npc?.resource),canOpen=this.capabilities[npc?.resource]?.open===true&&specialSpeaker(this.world,npc)&&!treeStage&&(npc?.resource!==300||this.world?.map==='113');
-  const approaching=this.walking&&mentors.has(npc?.resource);
+  const approaching=this.walking&&waitForArrival(npc?.resource);
   $('npc-open').disabled=!!approaching||!ready||this.busy||!!pending||!!this.flow.uncertain||((window.petUI?.busy||(window.petReviveUI?.busy||window.petSynthesisUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||(window.equipmentUI?.busy||window.petEquipmentUI?.busy||window.petUnequipUI?.busy)||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||window.petHealUI?.busy||window.fireballUI?.busy||(window.monsterStunUI?.busy||window.petStatItemUI?.busy))||window.skillLearningUI?.busy||window.questActionUI?.busy))))||this.world?.skill_operation?.status==='pending')||!canOpen;
   $('npc-list').disabled=!ready||this.busy||!!pending;
   const other=otherClass(this.world,npc?.resource);
-  $('npc-coverage').textContent=approaching?'正在导航。请等导航结束并停稳后再与导师对话。':treeStage?treeStage:npc&&!canOpen?unavailable(npc.resource):other?'该英雄任务仅限'+other+'。当前角色只能查看问候。':specialHint(npc?.resource)?specialHint(npc.resource):dittReview(this.world,npc?.resource)?'只查看合成能手的提示，不会交宠或再次接取。':'当前开放已确认的对话；未完成核验的选项暂不可选。';
+  $('npc-coverage').textContent=approaching?'正在导航。请等导航结束并停稳后再对话。':treeStage?treeStage:npc&&!canOpen?unavailable(npc.resource):other?'该英雄任务仅限'+other+'。当前角色只能查看问候。':specialHint(npc?.resource)?specialHint(npc.resource):dittReview(this.world,npc?.resource)?'只查看合成能手的提示，不会交宠或再次接取。':'当前开放已确认的对话；未完成核验的选项暂不可选。';
   $('npc-dialog').hidden=!d&&!pending;
   this.paintSpeaker(d);
   const hint=$('npc-route-hint');

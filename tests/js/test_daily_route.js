@@ -127,6 +127,9 @@ for(const id of walkMaps){
 
 // Arrival samples near regular gates, independent of layer 254.
 const fieldStops=[
+ ['057','expedition-057',91,110,162,105,'探险队（只看目的地）'],
+ ['059','expedition-059',74,229,91,162,'探险队（只看入场条件）'],
+ ['063','expedition-063',44,191,129,73,'探险队（只看入场条件）'],
  ['057','trial-057',91,110,71,90,'体验道具'],
  ['057','monas-057',91,110,162,96,'莫纳斯'],
  ['067','monas-067',31,175,93,169,'莫纳斯'],
@@ -164,7 +167,7 @@ assert.deepEqual(D.itinerary('059','barret-057'),['059','017','003','057']);
 {
  // Exercise the actual destination-menu projection without loading any map asynchronously.
  const options=[],debug=[],daily={
-  querySelector(selector){return ['002','057','059'].some(m=>selector==='option[value="'+m+'"]')?
+  querySelector(selector){return ['002','057','059','063'].some(m=>selector==='option[value="'+m+'"]')?
     {after:(...nodes)=>options.push(...nodes)}:null},
   append(group){options.push(...group.rows)}
  };
@@ -186,7 +189,7 @@ assert.deepEqual(D.itinerary('059','barret-057'),['059','017','003','057']);
     assert.deepEqual(D.itinerary(from,key),[]);assert.equal(D.edge(from,key),null);
    }
   }
-  const entryFrom=({'trial-059':'017','trial-063':'002','trial-067':'031','monas-067':'031'})[key]||origin;
+  const entryFrom=({'expedition-059':'017','expedition-063':'002','trial-059':'017','trial-063':'002','trial-067':'031','monas-067':'031'})[key]||origin;
   const layer=entryFrom?D.edge(entryFrom,map).arrivalLayer:254;
   assert(data.region_metadata.ordered_regions.some(r=>r.label===layer&&x>=r.xmin&&x<=r.xmax&&y>=r.ymin&&y<=r.ymax));
   if(entryFrom){

@@ -406,5 +406,27 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
   await assert.rejects(ui.select(option),/职业不符/);
   assert.equal(posts.length,count+1);assert.equal(checked,1);
  }
+ // Guides share one sprite, but cannot borrow a town's service or offer an actual move.
+ for(const [resource,map,cell,size] of [[323,'057',[162,105],4],[324,'059',[91,162],5],[325,'063',[129,73],5]]){
+  const entity={resource,cell,kind:5,key:'5:3',id:3,entry_generation:17};
+  const state={world:{map,player:{type:0},entities:{'5:3':entity}},npc_capabilities:{[resource]:{open:true,choices:[2,3,4,5,6]}}};
+  ui.sync({...state,world:{...state.world,map:'038'}});
+  ui.selected=entity.key;ui.paint();
+  assert.equal(nodes.get('npc-open').disabled,true);
+  await assert.rejects(ui.open());
+  ui.sync(state);ui.selected=entity.key;
+  const before=posts.length;
+  ui.setWalking(true);await assert.rejects(ui.open(),/导航/);ui.setWalking(false);
+  await ui.run(()=>ui.open());
+  assert.equal(posts.length,before+1);
+  assert.equal(posts.at(-1).body.expected_resource,resource);
+  const options=Array.from({length:size},(_,i)=>({id:i+2,text:'离开',text_encoding_valid:true}));
+  ui.flow.dialog={resource,npc:3,revision:3,text:'远行',text_encoding_valid:true,options};
+  ui.paint();
+  assert.equal(nodes.get('npc-options').children.length,size);
+  assert.ok(nodes.get('npc-options').children.every(b=>b.disabled));
+  for(const option of options)await assert.rejects(ui.select(option),/只能查看/);
+  assert.equal(posts.length,before+1);
+ }
  console.log('NPC UI: safe A7 projection, encoding fallback, original IDs, capability checks, receipt precedence and epoch isolation passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

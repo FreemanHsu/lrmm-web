@@ -31,7 +31,7 @@ class FieldReads(unittest.IsolatedAsyncioTestCase):
 
     def test_initial_branches(self):
         scripts = {339:'D050.0.1', 308:'D009.0.4', 309:'D009.0.3', 310:'D009.0.2'}
-        self.assertEqual(set(scripts) | {1149,235,298}, set(FIELD_READS))
+        self.assertEqual(set(scripts) | {1149,235,298,323,324,325}, set(FIELD_READS))
         for rid, script in scripts.items():
             row, = [r for r in source('npcs.tsv') if int(r['id']) == rid]
             self.assertEqual((row['functions'], int(row['header']), row['status']), (script, rid, 'verified'))
@@ -100,6 +100,42 @@ class FieldReads(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ValueError,'NPC服务'):
             await self.b.api_post('/api/npc/open',dict(self.obj,expected_resource=313))
         self.assertEqual(self.sent,[b'\xa6\3\0\1\0']*3)
+
+    async def test_expedition_first_menu_only(self):
+        rows = {int(row['id']):row for row in source('npcs.tsv')}
+        for i,rid in enumerate((323,324,325),1):
+            row = rows[rid]
+            self.assertEqual((row['functions'],row['status'],int(row['header'])),
+                             (f'D092.0.{i}','verified',rid))
+            self.assertEqual((row['zone'].zfill(3),int(row['x']),int(row['y'])),FIELD_READS[rid])
+            self.assertEqual(capabilities()[str(rid)],dict(open=True,choices=[]))
+            self.place(rid)
+            obj = dict(self.obj,request_id=f'expedition-{rid}')
+            await self.b.api_post('/api/npc/open',obj)
+            ids = range(2,6 if rid==323 else 7)
+            packet = bytes([0xa7,3,0,1+len(ids),0,0])+b'Menu\0'
+            await self.b.on_packet(packet+b''.join(bytes([j,0])+b'Go\0' for j in ids),i)
+            self.assertEqual([option['id'] for option in self.b.dialog['options']],list(ids))
+            for choice in (*ids,12):
+                with self.assertRaisesRegex(ValueError,'选项'):
+                    await self.b.api_post('/api/npc/select',dict(obj,choice=choice,
+                        revision=self.b.dialog['revision'],request_id=f'no-travel-{rid}-{choice}'))
+            await self.b.api_post('/api/npc/close',dict(epoch=1,request_id=obj['request_id']))
+        self.assertEqual(self.sent,[bytes.fromhex('a603000100')]*3)
+        for rid in (326,327,328,329,330,1147,1800):
+            self.assertNotIn(str(rid),capabilities())
+
+    async def test_same_sprite_changed_before_open_is_not_sent(self):
+        self.place(323)
+        send = self.b.client.send_guarded
+        async def replace_guide(data, guard):
+            self.npc.update(resource=324, entry_generation=10, cell=[91,162])
+            await send(data, guard)
+        self.b.client.send_guarded = replace_guide
+        reply = await self.b.api_post('/api/npc/open',self.obj)
+        self.assertEqual(reply['status'],'unconfirmed')
+        self.assertTrue(self.b.dialog_session.uncertain)
+        self.assertFalse(self.sent)
 
     async def test_no_stale_or_wrong_location(self):
         for rid in FIELD_READS | SPECIAL_READS:
