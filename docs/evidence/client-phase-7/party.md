@@ -72,3 +72,7 @@ PYTHONPATH=tests/unit python3 -B -m unittest test_social_party
 ## 满队和同图第五人
 
 [7h-01](stage-acceptance.md) 保留四人名单、五端收发观察、第五人和退队者的隐私核对及复登结果。人数来自当前成员列表，上限仅由对应连接提供。队长、队员和仅收件的新加入者权限独立计算，不能凭空位开放邀请。多人变动时，名单版本变化会撤销远端角色的旧右键目标。生命和移动更新不改变这个版本。满队时没有发出第五人邀请。
+
+## 七 C · 10s 回读
+
+`python3 -B tools/review_invitation_sessions.py` 以留存快照和浏览器时间线复核 7f-01。丙仅发一份 C9，丁收到一份、未回送。丁在同代刷新后仍有原邀请，按浏览器单调时钟两次可见状态相差 30.002 秒，丙的操作仍为 sent_unconfirmed。双方独立重登后无队伍、邀请和新资产差异。没有额外的原服计时或撤回依据。入会请求的对照见[十 S](../client-phase-10/guild-research.md)。

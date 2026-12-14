@@ -1,4 +1,4 @@
-"""Offline audit of 7j/7k. Never print private snapshots, names or chat bodies."""
+"""Offline audit of 7j/7k and 10s. Never print private snapshots, names or chat bodies."""
 from collections import Counter
 from functools import lru_cache
 from hashlib import sha256
@@ -12,6 +12,10 @@ from review_client_saves import ROOT, ROLES, Mismatch, check, compare, snapshot
 # Each tuple describes a login, the visible member checks in it and the logout.
 # The number following a view is the number of messages in the current list.
 VIEWS = {
+    '10s-01': {
+        **{s: ['roster:0', 'recheck:0'] for s in 'ABDE'},
+        'C': ['roster:0', 'finn:0 finnreload:0', 'finnagain:0', 'recheck:0'],
+    },
     '7j-01': {
         'A': ['roster:0 second:1 m2:1 beforelogout:2', 'fresh:0 stale:0 received:1'],
         'B': ['roster:0 second:1 still:2 m3:2', 'relog:0'],
@@ -27,14 +31,16 @@ VIEWS = {
 }
 # L = read list, M = send once, no other game requests permitted.
 ACTIONS = {
+    '10s-01': dict(A=['L','L'], B=['L','L'], C=['L','','','L'], D=['',''], E=['','']),
     '7j-01': dict(A=['LM','L'], B=['LM','L'], C=['LM','','L',''], D=['',''], E=['','']),
     '7k-01': dict(A=['LL','L'], B=['LL','L'], C=['LMM','L']),
 }
 MESSAGES = {
+    '10s-01': [],
     '7j-01': [('first','m1','C','ABC'), ('second','m2','A','AB'), ('restored','m3','B','ABC')],
     '7k-01': [('first','stale','C','C'), ('new','fresh','C','AC')],
 }
-VERSIONS = {'7j-01':'010edd7e', '7k-01':'775c5be5'}
+VERSIONS = {'7j-01':'010edd7e', '7k-01':'775c5be5', '10s-01':'8a69b955'}
 
 
 @lru_cache(maxsize=None)
@@ -58,7 +64,7 @@ def check_messages(run, rows):
     plan = MESSAGES[run]
     check([r['seat'] for r in sends]==[x[2] for x in plan], 'send order')
     compositions = matching(rows,'composition')
-    order = 'CAB' if run=='7j-01' else 'ACC'
+    order = {'7j-01':'CAB','7k-01':'ACC','10s-01':''}[run]
     check([r['seat'] for r in compositions]==list(order) and
           all(r['commit'] is True for r in compositions),'IME commits')
     if run=='7k-01':
@@ -137,6 +143,9 @@ def check_seat(run, seat, events):
         check(start[area][name]==source_hash(run,path),'source version')
     check(start['entry_script']=='gateway/standalone.py' and not matching(events,'pageerror')
           and not matching(events,'requestfailed'),'browser or gateway')
+    if run=='10s-01':
+        check(start['gateway']['guild_invitation.py']==source_hash(run,'gateway/guild_invitation.py'),
+              'invitation source')
     paths = []
     for actions in ACTIONS[run][seat]:
         paths += ['login','characters/select'] + ['guild/members' if a=='L' else 'guild/chat' for a in actions] + ['logout']
@@ -148,15 +157,31 @@ def check_seat(run, seat, events):
     logouts = matching(events,'request',path='api/logout')
     epochs = []
     for i, spec in enumerate(VIEWS[run][seat]):
-        role = 'Cf' if run=='7j-01' and seat=='C' and i in (1,3) else seat
+        other_slot = {'7j-01':(1,3), '7k-01':(), '10s-01':(1,2)}
+        role = 'Cf' if seat=='C' and i in other_slot[run] else seat
         base = ('joint-audit-03/C-finnagain' if role=='Cf' else
                 ('7h-01' if run=='7j-01' else '7j-01')+f'/{seat}-relog')
+        if run=='10s-01':
+            base = '7j-01/C-finn' if role=='Cf' else ('9t-01' if seat=='B' else '7l-01')+f'/{seat}-final'
         previous = snapshot(base)
         # The historical Finn export predates the ten technique columns.
         technique_base = snapshot('7j-01/C-finn') if role=='Cf' else previous
         check(technique_base['world']['synthesis_techniques_complete'] is True,'technique baseline')
         inside = [r for r in events if logins[i]['mono']<r['mono']<logouts[i]['mono']]
         audits = matching(inside,'audit')
+        if run=='10s-01':
+            tags = ['start ready roster', 'relog final']
+            if seat=='C':
+                tags[1:1] = ['finn finnreload', 'finnagain']
+            check([a['tag'] for a in audits]==tags[i].split(),'missing checkpoint')
+            # The first pass caught two clients before recovery. Never count them as ready.
+            if not i and seat in 'DE':
+                pre = audits.pop(0)
+                early = snapshot(f'{run}/{seat}-start')
+                expected = ('characters',78,10) if seat=='D' else ('reconnecting',84,8)
+                for view, key in ((pre,'entry'),(early,'entry_generation')):
+                    check((view['phase'],view['epoch'],view[key])==expected and not view['pending'],'pre-entry state')
+                check(not pre['connections'] and early['world']['player'] is None,'premature player')
         active = matching(inside,'audit',phase='online')
         check(active and (len(audits)==len(active) or run=='7k-01' and seat=='C' and i==1 and
               [r['phase'] for r in audits]==['entering','online','online']),'online audits')
@@ -171,6 +196,10 @@ def check_seat(run, seat, events):
                 check(saved['world']['player'] is None,'premature world')
                 continue
             compare(role,previous,saved)
+            if run=='10s-01' and a['tag'] in ('ready','roster','relog','final'):
+                peers = [e['name'] for e in saved['world']['entities'].values() if e['kind']==3]
+                names = [snapshot(f"{run}/{s}-{a['tag']}")['world']['player']['name'] for s in 'ABCDE' if s!=seat]
+                check(len(set(names))==4 and sorted(peers)==sorted(names),'visible peers')
             w = saved['world']
             check(not w['pickup_pending'] and w['synthesis_techniques_complete'] is True and
                   w['synthesis_techniques']==technique_base['world']['synthesis_techniques']
@@ -223,7 +252,7 @@ if __name__=='__main__':
         for key in VIEWS:
             with (ROOT/f'multi-{key}'/'timeline.ndjson').open(encoding='utf8') as stream:
                 verify(key,list(map(json.loads,stream)))
-            print(key, 'guild views, delivery windows, private histories, relogins and releases OK')
+            print(key, 'guild views, request history, relogins and releases OK')
     except Mismatch as e:
         sys.exit('Guild audit mismatch: '+str(e))
     except (KeyError,IndexError,TypeError,ValueError,OSError,subprocess.CalledProcessError):

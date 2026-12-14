@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+组队 HUD 共用 BattleHUD.createCard、paintCard 和 meter。卡片只处理文本与进度条，原服的选中代次、位置可信度、死亡状态、经验和手动核位仍由本线处理。自研服按自己的成员期和可见范围生成行。两条线沿用各自的连接和授权。
+
 [野外对话](evidence/client-phase-9/waypoints.md)延用同一套日常路线与 NPC 面板。dailyRouteText 按本段进入的地图提示危险。npc-ui 核对地点及当前实体，网关 npc_policy 在发送前独立校验。日常路线不发送对话或选项。
 
 [远端图块](evidence/client-phase-10/crowd.md)仅用于 AvatarRenderer.selectVisible。每名远端角色缓存当前图集和动作方向的一条透明图带，至多八种图块，共 262144 像素以内。切换选择时清空，失效或超限回退原图。使用软件画布提示保持半透明合成一致。本人 select、动作时间步、锚点和效果顺序不变。

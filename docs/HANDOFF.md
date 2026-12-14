@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-14
 
+[十 S](evidence/client-phase-10/stage-acceptance.md) 五端六角色已重登，甲乙丙丁戊离线末行 1783、660、302、82、89。普通网关及租约均释放。原服时限和组队撤回未证。未补发邀请。接续先核实时占用和未决。整合战斗 HUD 时同时保留共享角色卡函数与本线代次、宠物位置和血蓝判断。
+
 [九 T](evidence/client-phase-9/stage-acceptance.md) 乙已回 057（88，112）。甲乙丙丁戊离线末行 1778、655、292、75、82。未决未新增。不要照原配置重走峡谷。合入时保留 5b5631f2 的场景与相机改动，本次 world-player.js 只调整 dailyRouteText。先重新核对在线、租约和未决。
 
 [7l](evidence/client-phase-7/stage-acceptance.md) 为前次五端实服核账，甲乙丙丁戊离线末行 1778、639、292、75、82。原服缓存仅由 selectVisible 启用。9fdc818e 的角色通过 select 选择外观，仍用直绘。若复测进图长帧，请保留逐帧时间与就绪边界，10 秒窗口不足以定位单次卡顿。
