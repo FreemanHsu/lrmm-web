@@ -212,6 +212,13 @@ async (withAvatar=false) => {
    await emit('guild_state',{entry_generation,guild_view,guild_members:{...base,status:'available',
     ...(refresh?{refresh_needed:true}:{})}});
   },
+  async channelMismatch(){
+   const base={...scope,revision:++serial,name:'北风',owner:w.player.name};
+   await emit('guild_state',{entry_generation,guild_members:{...base,status:'available'},
+    guild_view:{...base,name:'异会',mode:'member',channel:true,sequence:1,
+     members:[{name:peer.name,leader:true,online:true},{name:w.player.name,leader:false,online:true}],
+     messages:[{sender:peer.name,text:'不应显示'}]}});
+  },
   async guild(mode){
    w.player.guild={id:0,name:'',rank:0};
    const guild_view={...scope,owner:w.player.name,revision:++serial,mode};

@@ -37,6 +37,7 @@
    this.charter=this.charterDraft=this.charterFlight=null;
    this.admission=this.admissionDraft=this.admissionFlight=null;
    this.memberQuery=this.memberFlight=this.dutyFlight=this.vaultFlight=null;
+   this.rosterScope=null;this.requiresRoster=false;
    this.refreshRevision=null;
    this.guildSend=null;
    if(this.binding?.world)delete this.binding.world.party;
@@ -311,6 +312,14 @@
    }
   }
   paint(){this.paintParty();this.paintTrade();this.paintGuild();this.alert()}
+  matchesRoster(v){
+   const s=this.rosterScope,q=this.memberQuery,p=this.binding?.world.player;
+   return !!s&&q?.status==='available'&&s.status==='available'&&s.revision===q.revision&&
+    p?.name===q.owner&&p.guild?.name===q.name&&p.guild.id===s.id&&p.guild.rank===s.rank&&
+    v?.mode==='member'&&v.owner===q.owner&&v.name===q.name&&v.revision===q.revision&&
+    v.epoch===q.epoch&&v.entry_generation===q.entry_generation&&Array.isArray(v.members)&&
+    v.members.find(row=>row?.name===q.owner)?.leader===(s.rank===12);
+  }
   applyMembers(state){
    const b=this.binding,a=state.guild_invite??state.guild_departure??state.guild_admission;
    // A delivery warning must not replace the active composer or grant any action.
@@ -325,10 +334,16 @@
      .every(k=>a[k]===prior[k]);
     if((!same||inviteStep[a.status]>=inviteStep[prior.status])&&JSON.stringify(a)!==JSON.stringify(prior))this.admission=a;
    }else this.admission=null;
-   if(b&&m.epoch===b.epoch&&m.entry_generation===b.entry&&
+   if(Object.hasOwn(state,'guild_members'))this.requiresRoster=true;
+   const badge=b?.world.player?.guild;
+   if(b&&m.epoch===b.epoch&&m.entry_generation===b.entry&&integer(badge?.id,1,65535)&&
+      integer(badge.rank,10,12)&&(!this.rosterScope||badge.id===this.rosterScope.id)&&
       m.owner===b.world.player?.name&&m.name===b.world.player?.guild?.name&&
       integer(m.revision,1,Number.MAX_SAFE_INTEGER)&&['unknown','available','pending','changed'].includes(m.status)){
-    if(m.revision<(this.memberQuery?.revision??0))return;
+    const previous=this.rosterScope;
+    if(previous&&(m.revision<previous.revision||m.revision===previous.revision&&
+       previous.status!=='available'&&m.status==='available'))return;
+    this.rosterScope={id:badge.id,rank:badge.rank,status:m.status,revision:m.revision};
     if(this.memberQuery?.revision!==m.revision)this.dutyDraft=null;
     else if(m.status==='available'&&m.vault&&this.memberQuery.status==='available'){
      m.vault=mergeVault(this.memberQuery.vault,m.vault);
@@ -338,7 +353,11 @@
      this.memberQuery=m;
     }
    }else this.memberQuery=null;
-   this.guild?.apply(state.guild_view);
+   // A view-only adapter can supply a read model without action metadata.
+   // Once this entry binds both, consume the membership and roster together.
+   const image=state.guild_view;
+   const bound=this.requiresRoster;
+   this.guild?.apply(bound&&image?.mode==='member'&&!this.matchesRoster(image)?null:image);
    const v=this.guild?.view;
    if(!v?.channel||this.memberQuery?.status!=='available'||v.revision!==m.revision){
     this.refreshRevision=null;
@@ -365,6 +384,7 @@
    this.paintRosterHint();
    let composing=false;
    const valid=()=>this.current()&&node.contains(field)&&this.guild?.view?.channel&&
+    this.matchesRoster(this.guild.view)&&
     this.guild.view.revision===v.revision&&this.memberQuery?.revision===q.revision;
    const update=()=>{
     const text=field.value;
@@ -558,6 +578,7 @@
   memberButton(node){
    const q=this.memberQuery,p=this.binding?.world.player;
    if(!q||!this.current()||q.owner!==p?.name||q.name!==p.guild?.name||
+      this.rosterScope?.id!==p.guild?.id||this.rosterScope?.rank!==p.guild?.rank||
       !integer(p.guild.id,1,65535)||!integer(p.guild.rank,10,12))return;
    if(q.status==='changed'){
     this.add(node,'p',q.transfer?.status==='pending'?'转让待核。请等双方完成答复，再分别重新登录查看名单，勿重发。':
@@ -695,6 +716,9 @@
    node.replaceChildren();
    if(this.tab!=='guild')return;
    const player=this.current()?this.binding.world.player:null,g=player?.guild;
+   if(this.rosterScope&&this.guild?.view?.mode==='member'&&!this.matchesRoster(this.guild.view)){
+    this.guild.apply(null);this.refreshRevision=null;
+   }
    if(this.admissionControls(node,player))return;
    if(player&&this.guild?.revision&&g?.rank!==4&&g?.rank!==1){
     if(this.memberQuery?.status!=='changed')this.guild.paint(node,this.add.bind(this));

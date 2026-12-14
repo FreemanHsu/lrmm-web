@@ -60,6 +60,42 @@ function grouped(){
   pending=true;ui.alert();assert.equal(node.hidden,true);
   assert.equal(calls.length,0);
  }
+ for(const problem of ['otherGuild','withoutScope','viewAhead','olderView','revoked','promoted','unknown','role','owner','moved','changedId','metadataLost']){
+  const {ui,c,el,calls}=fixture(),panel=el('social-guild');
+  const player=c.world.player;
+  Object.assign(player,{name:'West',guild:{id:1,name:'Pines',rank:10}});
+  ui.clear();ui.sync({...c,entry_generation:8},c.generation);ui.show('guild');
+  const scope={epoch:3,entry_generation:8,owner:'West',name:'Pines'};
+  const event=(r,meta={},patch={})=>ui.event({type:'guild_state',...scope,
+   ...(meta===null?{}:{guild_members:{...scope,revision:r,status:'available',...meta}}),
+   guild_view:patch===null?null:{...scope,revision:r,mode:'member',sequence:1,channel:true,
+    members:[{name:'East',leader:true,online:true},{name:'West',leader:false,online:true}],
+    messages:[{sender:'East',text:'频道内容'}],...patch}});
+  event(1);
+  const field=panel.children.find(n=>n.id==='guild-text'),send=panel.children.find(n=>n.id==='guild-send');
+  field.value='未发草稿';field.oninput();assert(!send.disabled);
+  if(problem==='otherGuild')event(2,{},{name:'Other'});
+  if(problem==='withoutScope')event(2,null);
+  if(problem==='viewAhead')event(2,{},{revision:3});
+  if(problem==='olderView')event(2,{},{revision:1});
+  if(problem==='revoked'){event(2,{status:'changed'},null);event(2)}
+  if(problem==='promoted')event(2,{},{members:[{name:'East',leader:false,online:true},{name:'West',leader:true,online:true}]});
+  if(problem==='unknown')event(2,{status:'unknown'});
+  if(problem==='role'){player.guild.rank=4;event(2)}
+  if(problem==='owner')event(2,{owner:'Other'});
+  if(problem==='changedId'){player.guild.id=2;event(2)}
+  if(problem==='metadataLost'){
+   ui.clear();ui.sync({...c,entry_generation:8,guild_members:null,guild_view:null},c.generation);
+   ui.show('guild');event(2,null);
+  }
+  if(problem==='moved'){
+   player.guild.id=2;field.oninput();assert(send.disabled);ui.paintGuild();
+  }
+  assert.equal(ui.guild.view,null,problem);
+  if(problem==='moved'||problem==='changedId')assert(!panel.find('read'),problem);
+  assert(!panel.contains(field)&&!panel.children.some(n=>n.id==='guild-text'||n.id==='guild-messages'),problem);
+  await send.onclick();assert.equal(calls.length,0);
+ }
  for(const result of ['closed','busy','unknown','revoked','during','late','other','missing']){
   const {ui,c,el,calls}=fixture(),panel=el('social-guild');
   c.world.map='057';

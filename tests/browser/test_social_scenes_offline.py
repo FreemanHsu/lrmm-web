@@ -139,6 +139,18 @@ def exercise(page, out, report, size):
     field.evaluate("n=>n.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true}))")
     assert visible(page, '#guild-send', scroll=True).is_enabled(), ('commit',field.input_value())
     shot('guild-channel')
+    old = field.element_handle()
+    page.evaluate("socialFixture.channelMismatch()")
+    assert not old.evaluate("n=>n.isConnected")
+    assert not guild.locator('#guild-text,#guild-send,#guild-messages').count()
+    assert all(word not in guild.text_content() for word in ('East','会内消息','不应显示','异会','组队集合'))
+    assert '待核对' in guild.inner_text()
+    assert page.evaluate('socialFixture.posts.length') == start
+    shot('guild-mismatch')
+    page.evaluate("socialFixture.channel(1)")
+    assert visible(page, '#guild-text', scroll=True).input_value() == ''
+    assert page.locator('#guild-send').is_disabled()
+    assert '会内消息1' in guild.inner_text() and '不应显示' not in guild.text_content()
     assert not page.locator('[data-duty]').count()
     for action, label in [('leave','退出公会'),('remove','移除会员')]:
         page.evaluate('socialFixture.departure',action)
