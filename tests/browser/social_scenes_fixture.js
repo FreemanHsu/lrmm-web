@@ -244,7 +244,12 @@ async (withAvatar=false) => {
     party.invitation.local_answer_until_ms=Math.floor(l.bridgeNow()+1200);
     await emit('party_state',{party:structuredClone(party)});return;
    }
-   party=roster(mode==='nextInvitation'?'invitation':mode);
+   const leaderInvite=mode==='leaderSent'||mode==='leaderUnknown';
+   party=roster(leaderInvite?'joined':mode==='nextInvitation'?'invitation':mode);
+   if(leaderInvite){
+    party.operation={action:'invite',request_id:'leader-invite',status:mode==='leaderSent'?'sent_unconfirmed':'unconfirmed'};
+    party.capabilities={invite:false,accept:false,decline:false,transfer:false,leave:false,kick:false};
+   }
    if(mode==='nextInvitation'){
     party.invitation.name='North';
     party.invitation.entity_id=35;

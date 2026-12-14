@@ -637,6 +637,10 @@ function grouped(){
    ui.event({type:'party_state',epoch:3,party:{...party,revision:2,capabilities:{invite:false},operation:{action:'invite',status}}});
    assert.doesNotMatch(text(),/右击附近玩家/);
    if(status!=='sending')assert.match(text(),/请勿重发/);
+   if(status==='unconfirmed'){
+    assert.match(text(),/邀请.*发送结果不明/);assert.doesNotMatch(text(),/已提交/);
+   }
+   if(status==='sent_unconfirmed')assert.match(text(),/已提交组队邀请.*未确认对方收到/);
   }
   const incoming={...party,revision:3,invitation:{name:'Other',id:9},capabilities:{accept:true,decline:true}};
   ui.event({type:'party_state',epoch:3,party:incoming});
@@ -645,6 +649,26 @@ function grouped(){
   ui.event({type:'party_state',epoch:3,party:{...party,revision:4,notice:'本地组队邀请已过期'}});
   assert.match(text(),/本地组队邀请已过期/);assert.equal(el('social-notice').hidden,true);
   accept.onclick();assert.equal(calls.length,0);
+ }
+ for(const action of ['invite','transfer','leave','accept','decline']){
+  const {ui,calls,initial,panel,roster}=grouped();
+  const leave=panel.find('leave'),transfer=panel.find('transfer');
+  const info=()=>panel.children.map(n=>n.textContent).join('');
+  for(const [revision,status] of [[3,'sending'],[4,'sent_unconfirmed'],[5,'unconfirmed']]){
+   const operation={action,status,request_id:'sample'};
+   // A stale roster capability must never unlock a pending operation.
+   ui.event({type:'party_state',epoch:3,party:{...initial,revision,operation}});
+   if(!(action==='decline'&&status==='sent_unconfirmed')){
+    assert.ok(!ui.allowed('party','leave'));assert.ok(!ui.allowed('party','transfer'));
+    assert.ok(panel.find('leave').disabled);
+   }
+   if(status==='unconfirmed'){
+    assert.match(info(),/发送结果不明/);assert.match(info(),/请勿重发/);assert.doesNotMatch(info(),/已提交/);
+   }
+   if(action==='invite'&&status==='sent_unconfirmed')assert.match(info(),/请勿重发/);
+   transfer.onclick();leave.onclick();assert.equal(calls.length,0);
+  }
+  roster(6);assert.ok(ui.allowed('party','leave'));assert.doesNotMatch(info(),/请勿重发/);
  }
  for(const mode of ['preview','draft','cleared','both']){
   const {ui,c,el,window,calls,party}=fixture(),timers=new Map();

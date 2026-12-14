@@ -3,6 +3,22 @@
 (function(root){
  'use strict';
  const key={party:'party',trade:'player_trade'};
+ const partyActions={invite:'组队邀请',accept:'接受组队',decline:'拒绝组队',transfer:'转让队长',leave:'离开队伍'};
+ function pendingParty(op){
+  return op?.status==='sending'||op?.status==='unconfirmed'||
+   (op?.status==='sent_unconfirmed'&&op.action!=='decline');
+ }
+ function partyProgress(op,notice){
+  if(!op)return '';
+  const action=Object.hasOwn(partyActions,op.action)?partyActions[op.action]:'组队操作';
+  if(op.status==='sending')return '正在发送'+action+'。';
+  if(op.status==='unconfirmed')return action+'的发送结果不明。请核对队伍状态，请勿重发。';
+  if(op.status!=='sent_unconfirmed')return '';
+  if(op.action==='invite')return '已提交组队邀请，尚未确认对方收到。对方的本地答复时限不会撤销邀请，请勿重发。';
+  if(notice&&['accept','decline'].includes(op.action))return '';
+  if(op.action==='decline')return '已提交拒绝组队，尚未确认对方收到。';
+  return '已提交'+action+'，请等待队伍状态更新。';
+ }
  const inviteStep={invite:0,decline:0,invite_sending:1,invite_uncertain:2,sent:3,declined:3,
   refused:4,unavailable:4,expired:4};
  // Opening a vault does not advance the roster revision. Channel snapshots
@@ -230,7 +246,7 @@
    if(!this.current()||this.flight||this.uncertain)return false;
    if(kind!=='trade'&&kind!=='party')return false;
    if(kind==='trade')return this.trade?.allowed.includes(action);
-   if(action==='invite'&&this.partyFull())return false;
+   if(pendingParty(this.party?.operation)||action==='invite'&&this.partyFull())return false;
    if((action==='accept'||action==='decline')&&this.partyClock.remaining()===0)return false;
    return !this.trade?.locked&&this.party?.capabilities[action]===true;
   }
@@ -916,14 +932,10 @@
     for(const [action,label] of [['accept','接受组队'],['decline','拒绝邀请']])
      this.button(node,'party',action,label,()=>this.send('party',action,v,{invitation_id}));
    }
-   if(v.operation&&['sending','sent_unconfirmed','unconfirmed'].includes(v.operation.status)&&
-      !(v.notice&&['accept','decline'].includes(v.operation.action)&&v.operation.status==='sent_unconfirmed'))
-    this.add(node,'p',v.operation.status==='sending'?'正在发送':'已提交，原服未确认结果。');
-   if(!v.members.length&&!v.invitation){
-    if(this.allowed('party','invite'))this.add(node,'p','尚未组队。右击附近玩家，选择「邀请组队」。');
-    else if(v.operation?.action==='invite'&&['sent_unconfirmed','unconfirmed'].includes(v.operation.status))
-     this.add(node,'p','请与对方核对邀请结果。对方的本地时限不会撤销已发出的邀请，请勿重发。');
-   }
+   const progress=partyProgress(v.operation,v.notice);
+   if(progress)this.add(node,'p',progress);
+   if(!v.members.length&&!v.invitation&&this.allowed('party','invite'))
+    this.add(node,'p','尚未组队。右击附近玩家，选择「邀请组队」。');
    const world=this.binding.world;
    for(const m of v.members){
     const row=this.add(node,'div','');row.className='social-row';

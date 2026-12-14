@@ -406,7 +406,18 @@ def exercise(page, out, report, size):
     assert '右击附近玩家' not in panel.inner_text()
     assert not panel.locator('button:enabled').count()
     assert page.locator('#chat-channel option[value=party]').is_disabled()
+    assert '发送结果不明' in panel.inner_text() and '已提交' not in panel.inner_text()
     shot('party-unknown-invite')
+    for mode,label in [('leaderSent','已提交组队邀请'),('leaderUnknown','发送结果不明')]:
+        page.evaluate('mode=>socialFixture.party(mode)',mode)
+        info = panel.inner_text()
+        assert 'East' in info and label in info and '请勿重发' in info
+        assert ('已提交' in info) == (mode=='leaderSent')
+        assert not panel.locator('button:enabled').count()
+        assert visible(page,'[data-party-action="leave"]',scroll=True).is_disabled()
+        assert page.locator('#chat-channel option[value=party]').is_disabled()
+        assert page.evaluate('socialFixture.posts.length') == before
+        shot('party-'+mode)
     page.evaluate("socialFixture.party('joined')")
     assert 'East' in page.locator('#social-party').inner_text()
     for action in ('transfer','leave'):

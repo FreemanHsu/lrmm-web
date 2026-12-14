@@ -441,6 +441,10 @@ class SocialPartySession:
             payload, identity = self._party_prepare(p, obj)
             op = dict(request_id=request_id, action=obj['action'], status='sending')
             p.requests[request_id] = obj, op, identity
+            # A previous rejection or roster notice must not describe a new
+            # outbound action. Keep an incoming invitation's answer window.
+            if not p.invitation:
+                p.notice = None
             p.operation = op
             p.write_started = False
             p.notice_during_send = False
