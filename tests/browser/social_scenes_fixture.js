@@ -50,6 +50,9 @@ async (withAvatar=false) => {
      body.view.owner==='West'&&body.view.epoch===epoch&&body.view.entry_generation===entry_generation){
    charterChecks++;return {token:'a'.repeat(32)};
   }
+  if(path==='/api/guild/store'&&body.epoch===epoch&&body.entry_generation===entry_generation&&body.revision===serial){
+   await window.socialFixture.store('closed');return {};
+  }
   if(path==='/api/guild/invite'&&body.token===null&&body.view.revision===serial)return {token:'e'.repeat(32)};
   if(path==='/api/guild/departure'&&body.token===null&&body.view.revision===serial)return {token:'d'.repeat(32)};
   if(path==='/api/guild/admission'&&body.token===null&&body.view.revision===serial)return {token:'a'.repeat(32)};
@@ -100,6 +103,15 @@ async (withAvatar=false) => {
    await emit('guild_charter',{entry_generation,charter});
   },
   checks:()=>charterChecks,
+  async store(status){
+   w.map='057';w.player.guild={id:7,name:'北风',rank:10};
+   const base={...scope,revision:++serial,name:'北风',owner:w.player.name};
+   const guild_view={...base,mode:'member',channel:true,sequence:0,messages:[],
+    members:[{name:w.player.name,leader:false,online:true},
+     {name:'East',leader:true,online:true},{name:'South',leader:false,online:false}]};
+   const vault=status==='closed'?{status,counts:[0,0]}:{status};
+   await emit('guild_state',{entry_generation,guild_view,guild_members:{...base,status:'available',duties:[],vault}});
+  },
   async invitation(status){
    const leader=status==='invite';
    w.map=originalMap;

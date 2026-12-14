@@ -138,6 +138,13 @@ def exercise(page, out, report, size):
         assert '重新入会' in guild.inner_text()
         shot('guild-departure-'+action)
         visible(page,'[data-admission="取消"]',scroll=True).click()
+    page.evaluate("socialFixture.store('available')")
+    visible(page,'[data-vault="read"]',scroll=True).click()
+    assert '物品占用 0 格' in guild.inner_text(),guild.inner_text()
+    shot('guild-vault')
+    for status in ('busy','unknown'):
+        page.evaluate('socialFixture.store',status)
+        assert '占用 0 格' not in guild.inner_text() and not guild.locator('[data-vault]').count()
     page.evaluate("socialFixture.invitation('invite')")
     close(page,'chat-panel')
     settle(page)

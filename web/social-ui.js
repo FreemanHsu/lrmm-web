@@ -23,7 +23,7 @@
   clear(){
    this.charter=this.charterDraft=this.charterFlight=null;
    this.admission=this.admissionDraft=this.admissionFlight=null;
-   this.memberQuery=this.memberFlight=this.dutyFlight=null;
+   this.memberQuery=this.memberFlight=this.dutyFlight=this.vaultFlight=null;
    this.guildSend=null;
    if(this.binding?.world)delete this.binding.world.party;
    this.guild=this.binding=this.party=this.trade=this.flight=this.review=this.uncertain=null;
@@ -448,6 +448,43 @@
    for(const o of options)button((o.grade===10?'核对晋升 · ':'核对降职 · ')+o.target,()=>this.changeDuty(q,o,null));
    return false;
   }
+  vaultControls(node,q){
+   const vault=q.vault,v=this.guild?.view;
+   if(!vault||v?.mode!=='member'||v.revision!==q.revision||v.name!==q.name||q.status!=='available')return;
+   this.add(node,'h3','公会仓库 · 只读');
+   if(vault.status==='closed'){
+    const counts=vault.counts;
+    if(Array.isArray(counts)&&counts.length===2&&counts.every(n=>integer(n,0,20))){
+     this.add(node,'p','宠物占用 '+counts[0]+' 格　物品占用 '+counts[1]+' 格');
+    }else this.add(node,'p','清单未核实，不能认定仓库为空。');
+    this.add(node,'small','已请求归还仓库使用权。此处保留本次查询记录。');
+    return;
+   }
+   if(vault.status!=='available'){
+    this.add(node,'p',({busy:'仓库正在使用中。',reading:'正在读取仓库…',prior:'本次登录已查看仓库。'})[vault.status]||
+     '仓库使用状态未核实，勿重复查看。');
+    return;
+   }
+   this.add(node,'small','请在马吉利塔的兵斌附近停稳。读取后立即请求归还，不存取资产。');
+   const n=this.add(node,'button','查看公会仓库');n.type='button';n.dataset.vault='read';
+   n.onclick=async()=>{
+    if(!node.contains(n)||this.memberQuery!==q||!this.current()||this.memberFlight||this.guildSend||this.vaultFlight)return;
+    const ticket=this.vaultFlight={};
+    this.note('');this.paintGuild();
+    try{
+     const {epoch,entry_generation,revision}=q;
+     const result=await this.post('/api/guild/store',{epoch,entry_generation,revision});
+     if(this.vaultFlight===ticket&&this.current()&&this.memberQuery===q)this.applyMembers(result);
+    }catch(e){
+     if(this.vaultFlight===ticket&&this.memberQuery===q){
+      this.memberQuery={...q,vault:{status:'unknown'}};
+      this.note('请先停在兵斌附近，刷新名单核对仓库状态。');
+     }
+    }finally{
+     if(this.vaultFlight===ticket){this.vaultFlight=null;this.paintGuild()}
+    }
+   };
+  }
   memberButton(node){
    const q=this.memberQuery,p=this.binding?.world.player;
    if(!q||!this.current()||q.owner!==p?.name||q.name!==p.guild?.name||
@@ -459,6 +496,8 @@
    if(this.dutyFlight){this.add(node,'p','正在核对职务…');return}
    if(q.status==='unknown'){this.add(node,'p','名单未能核实，请重新登录核对。');return}
    if(this.transferControls(node,q,p)||this.dutyControls(node,q,p))return;
+   if(this.vaultFlight){this.add(node,'p','正在核对公会仓库…');return}
+   this.vaultControls(node,q);
    this.guildComposer(node,q);
    const waiting=this.memberFlight||q.status==='pending';
    const n=this.add(node,'button',waiting?'正在核对名单…':this.guild?.view?'刷新会员名单':'查看会员名单');
@@ -618,7 +657,7 @@
     this.add(node,'p','职务与权限待公会名单确认。');
     this.memberButton(node);
    }else this.add(node,'p','未能确认公会身份，请重新入图核对。');
-   this.add(node,'small','公会仓库暂未开放。');
+   if(!this.memberQuery)this.add(node,'small','当前没有公会仓库权限。');
   }
   ownerMatches(m){
    const {world,epoch,entry}=this.binding,p=world.player;

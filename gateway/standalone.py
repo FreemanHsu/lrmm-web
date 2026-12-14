@@ -1590,6 +1590,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    self.task(expire());return copy.deepcopy(flow.requests[request_id])
  async def api_post(self,path,obj):
   if path=='/api/guild/charter':return await self.charter.action(self,obj)
+  if path=='/api/guild/store':return await self.guild_members.vault.inspect(self,self.guild_members,obj)
   if path=='/api/guild/invite':return await self.guild_members.invitation.action(self,self.guild_members,obj)
   if path=='/api/guild/departure':return await self.guild_members.departure.action(self,self.guild_members,obj)
   if path=='/api/guild/admission':return await self.guild_members.admission.action(self,self.guild_members,obj)
@@ -1834,6 +1835,10 @@ async def main(bridge_class=StandaloneBridge):
    bridge.guild_members.admission.config=admission_pin(os.environ['LRMM_GUILD_ADMISSION'],bridge.social_allowed_names)
   if os.environ.get('LRMM_GUILD_DEPARTURE'):
    bridge.guild_members.departure.configure(os.environ['LRMM_GUILD_DEPARTURE'],bridge.guild_members.admission.config,bridge.social_allowed_names)
+  if os.environ.get('LRMM_GUILD_STORE')=='1':
+   if not bridge.guild_members.departure.plan or os.environ.get('LRMM_GUILD_INVITE'):
+    raise ValueError('请核实仓库所属公会和独立授权。')
+   bridge.guild_members.vault.enabled=True
   if os.environ.get('LRMM_GUILD_INVITE'):
    bridge.guild_members.invitation.configure(bridge.guild_members,os.environ['LRMM_GUILD_INVITE'])
   if os.environ.get('LRMM_GUILD_TRANSFER'):

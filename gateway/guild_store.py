@@ -1,0 +1,173 @@
+"""Read one private guild store listing at the clerk and release its lock."""
+import asyncio
+import re
+import struct
+
+from client import ProtocolError
+from durable_json_store import AtomicJSONStore
+from guild_charter import CLERK
+from region_travel import _integer, _contact
+
+
+def require(ok):
+    if not ok:
+        raise ValueError('请结束其他事务，在马吉利塔的兵斌附近停稳并核对会员名单。')
+
+
+def listing(body):
+    """Only counts leave this adapter. Reject partial lists and duplicate slots."""
+    require(type(body) is bytes and body[:3]==b'\xc8\x16\0' and 5<=len(body)<=1024)
+    pets = body[3]
+    require(pets<=20)
+    cursor = 4
+    slots = set()
+    for _ in range(pets):
+        require(cursor+3<len(body))
+        slot = body[cursor]
+        require(slot<20 and slot not in slots)
+        slots.add(slot)
+        end = body.find(b'\0',cursor+3,cursor+3+13)
+        require(end>=0)
+        cursor = end+6
+    require(cursor<len(body))
+    items = body[cursor]
+    cursor+=1
+    require(items<=20 and cursor+5*items==len(body))
+    slots.clear()
+    for slot,item,count in struct.iter_unpack('<BHH',body[cursor:]):
+        require(slot<20 and slot not in slots and item and count)
+        slots.add(slot)
+    return pets,items
+
+
+def validate(r):
+    require(type(r) is dict and set(r)=={'epoch','entry','slot','owner','guild','name','status','counts'}
+            and _integer(r['epoch']) and _integer(r['entry']) and _integer(r['slot'],0,2)
+            and _integer(r['guild'],1,65535) and type(r['name']) is str
+            and re.fullmatch('[A-Za-z][A-Za-z0-9]{3,9}',r['name'])
+            and type(r['owner']) is str and re.fullmatch('[A-Za-z0-9]{1,12}',r['owner'])
+            and r['status'] in ('requested','received','released_request','busy')
+            and (r['counts'] is None or (r['status'] in ('received','released_request')
+                 and type(r['counts']) is list and len(r['counts'])==2
+                 and all(_integer(n,0,20) for n in r['counts']))))
+    return r
+
+
+def ledger(rows):
+    require(type(rows) is list and 1<=len(rows)<=128)
+    for i,row in enumerate(rows):
+        validate(row)
+        if i:
+            previous = rows[i-1]
+            require(previous['status'] in ('released_request','busy') and previous['epoch']<row['epoch'])
+    return rows
+
+
+class GuildStore:
+    """Open and close only. No inventory commands, auto-reopen or retry."""
+    def __init__(self,path):
+        self.store = AtomicJSONStore(path,ledger)
+        self.rows = self.store.value or []
+        self.record = self.rows[-1] if self.rows else None
+        self.enabled = False
+        self.waiter = None
+
+    def _write(self,r):
+        rows = self.rows+[r] if r['status']=='requested' else self.rows[:-1]+[r]
+        self.store.write(rows)
+        self.rows = rows
+        self.record = r
+
+    def view(self,host,group,scope):
+        if (not self.enabled or not scope or scope!=group.context or not group.model or not group.rows
+                or host.world['map']!='057' or group.admission.unresolved or group.transfer.unresolved
+                or group.duty.pending or group.duty.store.faulted or group.invitation.config
+                or not group.departure.surviving(group,scope,group.rows,host.social_allowed_names)):
+            return None
+        r = self.record
+        if self.store.faulted:
+            return dict(status='unknown')
+        if not r:
+            return dict(status='available')
+        if scope[3:6]!=(r['owner'],r['guild'],r['name']) or scope[2].owner[1]!=r['slot']:
+            return None
+        if (r['epoch'],r['entry'])!=scope[:2]:
+            if r['status'] not in ('released_request','busy'):
+                return dict(status='unknown')
+            return dict(status='available' if group.login_epoch(host)>r['epoch'] and len(self.rows)<128 else 'prior')
+        if r['status']=='busy':
+            return dict(status='busy')
+        if r['status']=='released_request':
+            return dict(status='closed',counts=r['counts'])
+        return dict(status='reading' if self.waiter else 'unknown')
+
+    def _capture(self,host,group):
+        s = group._scope(host)
+        require(self.view(host,group,s)==dict(status='available') and not self.waiter)
+        p = s[2]
+        require(host._party_allowed(p) and not p.members and not p.pending() and not p.invitation
+                and not p.uncertain and p.owner[1]==host.client.character['slot']
+                and not host.dialog_session.dialog and not host.dialog_session.pending
+                and not host.dialog_session.uncertain)
+        host.check_shop_idle()
+        host.charter.check_idle()
+        clerks = [v for v in host.world['entities'].values() if v['kind']==5 and v.get('resource')==70]
+        require(len(clerks)==1)
+        npc = clerks[0]
+        near = _contact(host,CLERK,npc['key'],npc['entry_generation'])
+        return s,group.revision,group.rows,near
+
+    def observe(self,host,group,body):
+        if not self.waiter:
+            return
+        scope,event = self.waiter
+        if event.is_set() or group._scope(host)!=scope or self.record['status']!='requested':
+            return
+        if body.startswith(b'\xc8\x16\x06\x02') and body[-1:]==b'\0' and 6<=len(body)<=17:
+            self._write(dict(self.record,status='busy'))
+        elif body.startswith(b'\xc8\x16\0'):
+            try:
+                counts = list(listing(body))
+            except ValueError:
+                counts = None
+            self._write(dict(self.record,status='received',counts=counts))
+        else:
+            return
+        event.set()
+
+    async def inspect(self,host,group,obj):
+        async with host.request_lock:
+            require(type(obj) is dict and set(obj)=={'epoch','entry_generation','revision'}
+                    and all(_integer(i) for i in obj.values())
+                    and (obj['epoch'],obj['entry_generation'],obj['revision'])==
+                        (host.epoch,host.entry_generation,group.revision))
+            context = self._capture(host,group)
+            s,_,rows,_ = context
+            event = asyncio.Event()
+            ticket = (s,event)
+            client,zone = host.client,host.client.zone
+            suffix = struct.pack('<I',s[2].owner[0])
+            def open_once():
+                require(context==self._capture(host,group))
+                self._write(dict(epoch=s[0],entry=s[1],slot=s[2].owner[1],owner=s[3],
+                    guild=s[4],name=s[5],status='requested',counts=None))
+                self.waiter = ticket
+                return True
+            def same_session():
+                return (self.waiter is ticket and host.client is client and client.zone is zone
+                        and group._scope(host)==s and group.rows==rows and group.context==s
+                        and group.revision==context[1] and self.record['status']=='received')
+            try:
+                await asyncio.wait_for(client.send_guarded(b'\xc8\x16\0'+suffix,open_once),3)
+                await asyncio.wait_for(event.wait(),8)
+                if self.record['status']=='received':
+                    # Closing uses the same authenticated actor, never a slot from the page.
+                    await asyncio.wait_for(client.send_guarded(b'\xc8\x16\1'+suffix,same_session),3)
+                    self._write(dict(self.record,status='released_request'))
+            except (ProtocolError,TimeoutError,OSError) as exc:
+                raise ValueError('未能核对公会仓库，请保留记录，勿重复操作。') from exc
+            finally:
+                if self.waiter is ticket:
+                    self.waiter = None
+                    group.publish(host)
+            return group.view(host)

@@ -8,6 +8,7 @@ from guild_duty import GuildDuty
 from guild_admission import Admission
 from guild_departure import Departure
 from guild_invitation import Invitation
+from guild_store import GuildStore
 from guild_transfer import GuildTransfer
 from guild_view import GuildView, Member, Roster, serial
 from region_travel import _character, _integer
@@ -71,6 +72,7 @@ class GuildMembers:
         self.admission = Admission(path.with_name('guild-admission-journal.json')) if path else None
         self.departure = Departure(path.with_name('guild-departure-journal.json')) if path else None
         self.invitation = Invitation(path.with_name('guild-invite-journal.json')) if path else None
+        self.vault = GuildStore(path.with_name('guild-store-journal.json')) if path else None
         self.changed = None
         self.revision = 0
         self.channel = False
@@ -136,6 +138,8 @@ class GuildMembers:
         if self.changed==self.login_epoch(host):
             meta.update(status='changed')
         if self.duty:
+            if self.vault.enabled:
+                meta['vault'] = self.vault.view(host,self,scope)
             pending = self.duty.pending
             meta['duty_pending'] = bool(pending or self.duty.store.faulted)
             meta['transfer'] = self.transfer.view(host,self,scope)
@@ -149,6 +153,12 @@ class GuildMembers:
             host.emit('guild_state',entry_generation=host.entry_generation,**self.view(host))
 
     def observe(self,host,body):
+        if self.vault and body[:2]==b'\xc8\x16':
+            try:
+                self.vault.observe(host,self,bytes(body))
+            except (ValueError,OSError):
+                self.invalidate(host)
+            return
         if self.invitation and body[:2] in (b'\xc8\x19',b'\xc8\x15'):
             try:
                 self.invitation.observe(host,self,bytes(body))
