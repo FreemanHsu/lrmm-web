@@ -109,10 +109,13 @@ test('unresolved same-epoch clear remains locked; incomplete or unrelated snapsh
  assert.equal(x.ui.busy,true);const s=state();s.last_event_id=11;s.quest_action.operation=receipt({...r.body,request_id:'other'},'confirmed');x.ui.sync(s);assert.equal(x.ui.busy,true);assert.equal(x.ui.operation,null);
  r.reject(Error('old stream'));await p;assert.equal(x.refreshes,0);s.last_event_id=20;s.quest_action.operation=receipt(r.body,'unconfirmed');x.ui.sync(s);assert.equal(x.ui.operation.status,'unconfirmed');assert.equal(x.ui.busy,true);
 });
-test('sealed prior-session history survives re-entry without confirming again or blocking fresh menu',async()=>{
+test('a prior possible write blocks stale menus without treating a snapshot as confirmation',async()=>{
  const x=setup();x.preview();const p=x.ui.confirm(),r=x.calls[0];const sealed={...receipt(r.body,'unconfirmed'),prior_session:true};
  x.live.generation++;x.ui.clear();const s=state();s.last_event_id=20;s.quest_action.operation=sealed;x.ui.sync(s);assert.equal(x.ui.operation,null);assert.equal(x.ui.busy,false);assert.match(x.node('status').textContent,/上次任务操作记录.*未确认/);
- assert.equal(x.preview(),true);x.ui.cancel();r.reject(Error('old'));await p;assert.equal(x.calls.length,1);assert.equal(x.refreshes,0);assert.equal(x.ui.previousOperation.status,'unconfirmed');
+ assert.equal(x.preview(),false);assert.match(x.node('status').textContent,/不要再次提交/);
+ await x.ui.confirm();r.reject(Error('old'));await p;assert.equal(x.calls.length,1);assert.equal(x.refreshes,0);assert.equal(x.ui.previousOperation.status,'unconfirmed');
+ const unsent=state();unsent.quest_action.operation={...sealed,write_started:false};
+ const fresh=setup(unsent);assert.equal(fresh.preview(),true);fresh.ui.cancel();assert.equal(fresh.calls.length,0);
  const history={...receipt({...candidate(),epoch:2,request_id:'history'},'conflict'),prior_session:true};const y=state();y.quest_action.operation=history;const z=setup(y);history.observed.dialog.text='mutated';assert.equal(z.ui.previousOperation.observed.dialog.text,'服务器原回复');assert.equal(z.ui.busy,false);assert.equal(z.calls.length,0);
 });
 test('real LiveConnection recovery changes stream once; stale refresh failure cannot overwrite terminal snapshot',async()=>{

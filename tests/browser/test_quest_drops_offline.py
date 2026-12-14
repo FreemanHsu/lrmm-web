@@ -65,6 +65,20 @@ def verify(page, out, report):
         if(step==='pet')await bag(10,6,4418);
         if(step==='extra')await bag(10,7,4418);
         if(step==='empty')await event('quests_state',{quests:{},complete:true});
+        if(step==='restart'){
+          await bag(8,1,4418);
+          await event('quests_state',{quests:{138:1},complete:true});
+          window.preRestartRoute=document.querySelector('#quest-routes button');
+          if(!preRestartRoute||preRestartRoute.disabled)throw Error('Expected usable route');
+          const operation={kind:'quest_action',epoch:live.epoch-1,request_id:'prior-138',
+            prior_session:true,write_started:true,revision:7,npc:3,npc_key:'5:3',
+            expected:{gold:0,quests:{138:1},inventory:{pocket:{},equipment:{}},
+              hero:{name:'Plain',level:21,experience:'84800',next_experience:'102368'}},
+            status:'unconfirmed',action:'submit',quest:138,observed:{quest:null,dialog:null,
+              item:{slot:0,item:4417,count:1,option:0,option_level:0,duration:0,synergy:0,synergy_level:0},
+              experience:null}};
+          await event('quest_action',{state:{candidate:null,operation}});
+        }
         worldPreview.render();
       };
     }""")
@@ -142,9 +156,20 @@ def verify(page, out, report):
                 page.screenshot(path=out/f'{width}-belle.png')
         page.evaluate("dropScene('empty')")
         assert book.is_hidden() and not book.locator('button,figcaption,img').count(),('empty',width)
+        page.evaluate("dropScene('restart')")
+        status=page.locator('#quest-action-status')
+        text=status.inner_text()
+        assert all(s in text for s in ('上次任务操作记录','未确认','不要再次提交')),text
+        assert '交付已确认' not in text and page.locator('#quest-action-confirm').is_disabled()
+        assert route.count()==1 and route.is_disabled() and '核对交付条件' in route.inner_text()
+        page.evaluate("preRestartRoute.click()")
+        assert page.locator('#quest-panel[data-front]').count()==1
+        status.scroll_into_view_if_needed()
+        assert status.evaluate('el=>el.scrollWidth<=el.clientWidth+1&&!scrollY')
+        page.screenshot(path=out/f'{width}-restart.png')
         close(page,'quest-panel')
         assert not page.evaluate('__offlineForbidden')
-        report['checks'].append(f'{width}x{height} split stacks, death, ID reuse, map, completed and empty logs')
+        report['checks'].append(f'{width}x{height} split stacks, death, ID reuse, map, completed and empty logs, unresolved restart')
     report.update(synthetic=True,live=False)
 
 

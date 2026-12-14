@@ -148,6 +148,8 @@ class QuestActionUI {
  current(c){return c.serial===this.serial&&c.epoch===this.v.live.epoch&&c.stream===this.v.live.generation&&c.world===this.world&&c.map===this.world?.map&&c.actor===this.world?.player?.entity_id}
  bound(){return !!this.world&&typeof this.world.map==='string'&&!!this.world.map&&this.boundEpoch===this.v.live.epoch&&this.boundStream===this.v.live.generation&&this.boundMap===this.world.map&&this.boundActor===this.world.player?.entity_id}
  gate(){
+  if(this.previousOperation?.write_started&&unsettled(this.previousOperation))
+   return '上次任务可能已经提交。请先核对任务、背包和奖励，不要再次提交。';
   if(this.guidance?.busy)return '请先结束卡勒尼询问预览或等待结果同步。';
   if(this.handoff?.busy)return '请先结束神树询问预览或等待结果同步。';
   if(!this.v.live.ready||!this.bound()||!int(this.world.player?.entity_id)||this.invalid)return '等待当前连接与任务同步。';

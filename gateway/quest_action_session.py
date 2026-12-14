@@ -33,6 +33,14 @@ DELIVERY_NPCS = {250, *OBJECTS, *TRACKS}
 
 
 class QuestActionSession(SkillLearningSession):
+    quest_action_journal = None  # Pure hosts have no persistent runtime.
+
+    def check_quest_recovery(self):
+        journal = self.quest_action_journal
+        if journal is None or not journal.slots and not journal.failed:
+            return []
+        return journal.check(self._bound_quest_identity())
+
     def init_shop_purchase(self):
         self.quest_action_pending = None
         self.quest_action_requests = {}
@@ -66,6 +74,17 @@ class QuestActionSession(SkillLearningSession):
         self._quest_action_uncertain = False
         self._quest_action_context = (self.epoch, self.client, self.world,
             getattr(self.client, 'zone', None), self.entry_generation, self.dialog_session)
+        if self.quest_action_journal is not None and self.quest_action_journal.slots:
+            # Never expose another character's receipt, even at the same slot.
+            try:
+                character = self._bound_quest_identity()
+                previous = self.quest_action_journal.previous(character)
+            except (KeyError, TypeError, ValueError):
+                self._quest_action_history = self._quest_action_character = None
+            else:
+                if previous is not None:
+                    self._quest_action_history = previous
+                    self._quest_action_character = character
         self.quest_action_operation = (
             dict(deepcopy(self._quest_action_history), prior_session=True)
             if self._quest_action_history is not None
@@ -150,6 +169,7 @@ class QuestActionSession(SkillLearningSession):
     def _quest_action_candidate(self):
         if self.quest_action_pending is not None or self._quest_action_uncertain:
             raise ValueError('任务仍未确认')
+        history = self.check_quest_recovery()
         frozen = self._quest_action_snapshot()
         flow = self.dialog_session
         menu = flow.dialog
@@ -173,16 +193,19 @@ class QuestActionSession(SkillLearningSession):
         entity = self._quest_action_entity(key, binding)
         action = next(action for action, choice in spec['choices'].items() if choice == choices[0])
         expected = dict(quests=frozen['quests'], gold=frozen['role']['gold'], inventory=frozen['inventory'])
+        if spec['quest'] in (1,2) and any(h['quest']==spec['quest'] and h['status']=='confirmed'
+                and (h['action']==action or h['action']=='submit') for h in history):
+            raise ValueError('已有任务确认记录，请核对任务与背包')
         if menu['resource'] in BOUND_MENUS:
             self._check_quest_menu(menu, binding['request']['choice'], frozen['quests'])
             character = self._bound_quest_identity()
             # Keep a may-have-written latch even if a new entry shows a stale
             # preimage. A new request ID or a replaced menu cannot retry it.
             stone_sent = False
-            for previous in self.quest_action_requests.values():
-                old = previous['result']
-                if previous['character'] != character or not old['write_started']:
-                    continue
+            records = history if self.quest_action_journal is not None else (
+                previous['result'] for previous in self.quest_action_requests.values()
+                if previous['character']==character and previous['result']['write_started'])
+            for old in records:
                 # The stone has no wire reply. Only Belle's explicit negative
                 # check can permit another reading after a possible write.
                 if old['action'] == 'inspect':
@@ -232,13 +255,21 @@ class QuestActionSession(SkillLearningSession):
         return dict(epoch=self.epoch, npc_key=key, expected_resource=menu['resource'],
                     revision=menu['revision'], action=action, expected=expected), frozen, entity
 
+    def _quest_receipt_owner(self, character):
+        if self.quest_action_journal is None or not self.quest_action_journal.slots:
+            return self._learning_character() == character
+        try:
+            return self._bound_quest_identity() == character
+        except (TypeError, KeyError, ValueError):
+            return False
+
     def quest_action_view(self):
         try:
             candidate = self._quest_action_candidate()[0]
         except (ValueError, KeyError, TypeError):
             candidate = None
         result = self.quest_action_operation
-        if result is not None and (self._learning_character() != self._quest_action_character
+        if result is not None and (not self._quest_receipt_owner(self._quest_action_character)
                 or result['epoch'] != self.epoch and result.get('prior_session') is not True):
             result = None
         return deepcopy(dict(candidate=candidate, operation=result))
@@ -255,7 +286,17 @@ class QuestActionSession(SkillLearningSession):
                     write_started=operation['write_started'])
 
     def _update_quest_action(self, operation):
-        operation['receipt']['result'] = self._quest_action_public(operation)
+        result = self._quest_action_public(operation)
+        if operation['write_started'] and self.quest_action_journal is not None:
+            try:
+                self.quest_action_journal.record(operation,result)
+            except ValueError:
+                # An older on-disk reservation still bars another attempt.
+                # Do not turn a persistence fault into a success notification.
+                self.quest_action_journal.failed = True
+                if result['status']!='pending':
+                    result['status'] = 'unconfirmed'
+        operation['receipt']['result'] = result
         if self._quest_action_operation_current(operation):
             self.quest_action_operation = deepcopy(operation['receipt']['result'])
             self._quest_action_character = operation['character']
@@ -267,6 +308,7 @@ class QuestActionSession(SkillLearningSession):
         if status in ('conflict', 'unconfirmed'):
             operation['pure'].finish(status)
         self._update_quest_action(operation)
+        status = operation['receipt']['result']['status']
         if self.quest_action_pending is operation and self._quest_action_owned(operation['context']):
             self._quest_action_history = deepcopy(operation['receipt']['result'])
             self._quest_action_character = operation['character']
@@ -299,7 +341,7 @@ class QuestActionSession(SkillLearningSession):
             cached = self.quest_action_requests.get(obj['request_id'])
             if cached is not None:
                 if (not strict_equal(cached['intent'], obj)
-                        or cached['character'] != self._learning_character()):
+                        or not self._quest_receipt_owner(cached['character'])):
                     raise ValueError('任务编号已用于不同确认')
                 return deepcopy(cached['result'])
             if not self._quest_action_current(self._quest_action_context):
@@ -309,6 +351,8 @@ class QuestActionSession(SkillLearningSession):
                 raise ValueError('历史任务编号不能重新发送')
             if len(self.quest_action_requests) >= 256:
                 raise ValueError('本会话任务请求已达上限')
+            if self.quest_action_journal is not None:
+                self.quest_action_journal.check_request(obj['request_id'])
             self.check_shop_idle()
             candidate, frozen, entity = self._quest_action_candidate()
             if not strict_equal(candidate, {k: v for k, v in obj.items() if k != 'request_id'}):
@@ -357,6 +401,10 @@ class QuestActionSession(SkillLearningSession):
                         raise ValueError('Quest menu changed before write')
                     operation['pure'] = intent(obj['expected_resource'], obj['request_id'], obj['action'],
                         obj['expected'], npc=entity['id'], sequence=self.skill_rx_seq)
+                    if self.quest_action_journal is not None:
+                        if self._bound_quest_identity()!=operation['character']:
+                            raise ValueError('Quest character changed')
+                        self.quest_action_journal.reserve(operation)
                 except (ValueError, KeyError, TypeError):
                     return False
                 operation['sequence'] = self.skill_rx_seq

@@ -88,6 +88,7 @@ from pet_revive_session import pet_revive_capabilities
 from pet_synthesis_session import pet_synthesis_capabilities
 from pet_synthesis_execution_session import PetSynthesisExecutionSession
 from pet_synthesis_journal import SynthesisJournal
+from quest_action_journal import QuestActionJournal
 from pet_revive_scroll_session import PetReviveScrollSession
 from pet_revive_price import quote as pet_revive_price
 from pet_synthesis_recipes import synthesis_profile
@@ -129,6 +130,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   self.init_quest_session();self.init_map_collision();self.init_storage_session()
   self.init_starter_snapshot_adapter();self.starter_snapshot_error=None
   self.synthesis_journal=SynthesisJournal(RUNTIME/'pet-synthesis-journal.json')
+  self.quest_action_journal=QuestActionJournal(RUNTIME/'quest-action-journal.json')
   self.gold_context=None;self.init_shop_session();self.init_shop_purchase();self.init_pet_summon_session();self.init_pet_revive_session();self.init_pet_synthesis_session()
   self.motion_proof=True;self.motion_seen_targets=set();self.motion_refresh=None;self.motion_attack_tainted=False
   self._attack_target_identity=None
@@ -136,7 +138,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   self.init_starter_reward_session(RUNTIME/'starter-reward-journal.json',directory=RUNTIME/'starter-reward-characters')
   self.init_quest_handoff(RUNTIME/'tree-handoff-journal')
   synthesis_epoch=max((row['receipt']['epoch'] for row in self.synthesis_journal.slots.values()),default=0)
-  self.epoch=max(self.epoch,self.starter_reward_epoch_high_water,self.quest_handoff_epoch_high_water,synthesis_epoch)
+  self.epoch=max(self.epoch,self.starter_reward_epoch_high_water,self.quest_handoff_epoch_high_water,synthesis_epoch,self.quest_action_journal.epoch)
   if self.epoch>0:self.advance_owned_epoch()
   self._starter_reward_last_summary=copy.deepcopy(self.starter_reward_summary())
   self.social_allowed_names=frozenset()
@@ -1626,6 +1628,9 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   if path not in ('/api/login','/api/logout','/api/characters/select','/api/characters/cancel',
                   '/api/characters/templates','/api/resync','/api/fault','/api/pets/synthesis/close'):
    self.synthesis_journal.check_idle(self)
+   if path not in ('/api/npc/open','/api/npc/select','/api/npc/close','/api/quests/action',
+                   '/api/chat/whisper','/api/chat/contact','/api/chat/channel','/api/guild/chat','/api/guild/members'):
+    self.check_quest_recovery()
   if path not in ('/api/login','/api/logout','/api/characters/select','/api/characters/cancel','/api/characters/templates'):
    self.trial.check_idle();self.kelly.check_idle()
   if path=='/api/guild/charter':return await self.charter.action(self,obj)
