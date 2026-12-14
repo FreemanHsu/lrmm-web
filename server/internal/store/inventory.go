@@ -3,6 +3,8 @@ package store
 import (
 	"context"
 
+	"lrmm/content"
+
 	"github.com/jackc/pgx/v5"
 )
 
@@ -18,14 +20,43 @@ func equipmentSlot(kind int) string {
 	case 5917, 242, 244, 246, 248, 6180, 6246, 6268, 6279, 6301:
 		return "gloves"
 	}
-	return ""
+	return content.Gear[kind].Part
+}
+
+// StarterGear identifies equipment supplied only by the new character grant.
+// Historical snapshots can lack the explicit bound flag.
+func StarterGear(kind int) bool {
+	return kind == 5905 || kind >= 5911 && kind <= 5914
+}
+
+func validUpgradeTransition(a, b Item) bool {
+	if a.Upgrade == b.Upgrade {
+		return b.Misses == a.Misses || (a.Upgrade >= 7 && a.Upgrade < UpgradeCap && b.Misses == a.Misses+1 && b.Misses < EnhancementPity)
+	}
+	return a.Upgrade < UpgradeCap && b.Upgrade == a.Upgrade+1 && b.Misses == 0
+}
+
+const UpgradeCap = 10
+const EnhancementPity = 5
+
+func ValidEnhancement(item Item) bool {
+	if item.Upgrade == 0 && item.Misses == 0 {
+		return true
+	}
+	return equipmentSlot(item.Kind) != "" && item.Qty == 1 &&
+		item.Upgrade >= 1 && item.Upgrade <= UpgradeCap &&
+		(item.Misses == 0 || item.Upgrade >= 7 && item.Upgrade < UpgradeCap && item.Misses > 0 && item.Misses < EnhancementPity)
 }
 
 // EquipmentSlot lets publication verify the same slots used by durable writes.
 func EquipmentSlot(kind int) string { return equipmentSlot(kind) }
 
+// CompatibleInventory applies the same identity and slot rules before publishing
+// over a save as before committing a change.
+func CompatibleInventory(a Assets) bool { return validInventory(a) }
+
 func validInventory(a Assets) bool {
-	if !validMaterialMiss(a.MaterialMiss) || a.Points < 0 || len(a.Bag) > 80 || len(a.Vault) > 80 || len(a.Gear) > 3 {
+	if !validMaterialMiss(a.MaterialMiss) || a.Points < 0 || len(a.Bag) > 80 || len(a.Vault) > 80 || len(a.Gear) > 8 {
 		return false
 	}
 	for key, claimed := range a.Grants {
@@ -35,7 +66,7 @@ func validInventory(a Assets) bool {
 	}
 	ids := make(map[string]bool, len(a.Bag)+len(a.Vault)+len(a.Gear))
 	valid := func(item Item) bool {
-		if item.ID == "" || ids[item.ID] || item.Kind <= 0 || item.Kind >= coreBase || item.Qty <= 0 || item.Qty > 999 || ((equipmentSlot(item.Kind) != "" || item.Kind == petGear) && item.Qty != 1) {
+		if !ValidEnhancement(item) || item.ID == "" || ids[item.ID] || item.Kind <= 0 || item.Kind >= coreBase || item.Qty <= 0 || item.Qty > 999 || ((equipmentSlot(item.Kind) != "" || item.Kind == petGear) && item.Qty != 1) {
 			return false
 		}
 		ids[item.ID] = true
@@ -98,7 +129,7 @@ func recordItems(ctx context.Context, tx pgx.Tx, id, version int64, old, a Asset
 		switch {
 		case !ok:
 			changes = append(changes, delta{key, incoming[key], &item})
-		case prior.Kind != item.Kind || prior.Bound && !item.Bound:
+		case prior.Kind != item.Kind || prior.Bound && !item.Bound || !validUpgradeTransition(prior.Item, item.Item):
 			return rejection("INVALID_ASSETS")
 		case prior != item:
 			changes = append(changes, delta{key, &prior, &item})

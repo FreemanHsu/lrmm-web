@@ -42,7 +42,7 @@ def run(folder):
             assert r.status == status
             body = r.read()
             if path == '/healthz':
-                assert json.loads(body) == dict(mode='remake',ok=True,schema=14)
+                assert json.loads(body) == dict(mode='remake',ok=True,schema=15)
         c.close()
     ui.credentials = setup['accounts']
     ui.ART = folder

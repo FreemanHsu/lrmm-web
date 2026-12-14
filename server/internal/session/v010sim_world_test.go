@@ -43,24 +43,33 @@ func (c simCash) net() int {
 }
 
 type simRow struct {
-	Deaths                             int   `json:",omitempty"`
-	Chapters                           []int `json:",omitempty"`
-	StartLevel                         int
-	Target                             int
-	Zone                               string
-	StartStock                         [4]int
-	EndStock                           [4]int
-	Mode                               string
-	Seed                               uint64
-	Class, Size, Seat, Stage, Level    int
-	Kills, Eligible, Bosses, XP        int
-	CoreDrops, Cores, Crystals, Picked int
-	Completed, Casts                   int
-	Time                               simTime
-	GP                                 simCash
-	Reached                            map[int]int
-	Materials                          map[int]int
-	GearLevel                          [3]int
+	ParentKills, ParentLevels                        [2]int
+	MixProduct, TrainKills, ObserverKills, ActiveRed int
+	RedSpent                                         map[int][2]int `json:",omitempty"`
+
+	Used, Unit, Purchased [4]int
+	Profile               []int `json:",omitempty"`
+	Restock, CostUsed     int
+
+	MixAttempts, EnhanceAttempts, Upgrade int
+	Deaths                                int   `json:",omitempty"`
+	Chapters                              []int `json:",omitempty"`
+	StartLevel                            int
+	Target                                int
+	Zone                                  string
+	StartStock                            [4]int
+	EndStock                              [4]int
+	Mode                                  string
+	Seed                                  uint64
+	Class, Size, Seat, Stage, Level       int
+	Kills, Eligible, Bosses, XP           int
+	CoreDrops, Cores, Crystals, Picked    int
+	Completed, Casts                      int
+	Time                                  simTime
+	GP                                    simCash
+	Reached                               map[int]int
+	Materials                             map[int]int
+	GearLevel                             [3]int
 }
 type simOffer struct {
 	Slot, Kind int
@@ -123,6 +132,8 @@ func newSimWorld(t *testing.T, p simParams) *simWorld {
 }
 
 type simActor struct {
+	keep      string
+	catchKind int
 	store.Change
 	r simRow
 }
@@ -184,6 +195,10 @@ func (s *simRun) close(enc *json.Encoder) {
 		r.GP.Close, r.GP.Bound = p.coins(), p.Assets.BoundGold
 		r.Level = p.Hero.Level
 		r.EndStock = p.stock()
+		for j, kind := range simPotionKinds {
+			r.Unit[j] = s.unit(kind)
+			r.CostUsed += r.Unit[j] * r.Used[j]
+		}
 		for j, part := range []string{"weapon", "armor", "gloves"} {
 			r.GearLevel[j] = s.market.Items[p.Assets.Gear[part].Kind].Level
 		}
@@ -263,15 +278,36 @@ func (s *simRun) buy(p *simActor, k, n int) {
 		if err != nil {
 			s.Fatal(err)
 		}
+		for j, kind := range simPotionKinds {
+			if kind == k {
+				p.r.Purchased[j] += n
+			}
+		}
 		s.order(p, "buy", economy.Line{Slot: v.Slot, Qty: n, Price: v.Price}, n*price)
 		return
 	}
 	s.Fatal("unknown shelf", k)
 }
 func (s *simRun) sell(p *simActor) {
+	// Keep one full free stack for future quests and production. Without
+	// selling surplus components a full bag can force a trip every kill.
+	reserve := map[int]int{}
+	for _, x := range p.Assets.Bag {
+		if store.SharedMaterial(x.Kind) && !x.Bound {
+			reserve[x.Kind] += x.Qty
+		}
+	}
 	for _, x := range slices.Clone(p.Assets.Bag) {
 		d := s.market.Items[x.Kind]
-		if d.Part == "" || d.Sell == "0" {
+		component := store.SharedMaterial(x.Kind) && !x.Bound
+		if component {
+			x.Qty = min(x.Qty, reserve[x.Kind]-99)
+			if x.Qty <= 0 {
+				continue
+			}
+			reserve[x.Kind] -= x.Qty
+		}
+		if x.ID == p.keep || (!component && d.Part == "") || d.Sell == "0" {
 			continue
 		}
 		price, err := strconv.Atoi(d.Sell)
@@ -280,7 +316,11 @@ func (s *simRun) sell(p *simActor) {
 		}
 		before := p.coins()
 		s.order(p, "sell", economy.Line{ID: x.ID, Slot: x.Slot, Qty: x.Qty, Price: d.Sell}, price*x.Qty)
-		p.r.GP.Sale += p.coins() - before
+		if component {
+			p.r.GP.OtherSale += p.coins() - before
+		} else {
+			p.r.GP.Sale += p.coins() - before
+		}
 	}
 }
 func (s *simRun) gear(p *simActor) {
@@ -365,6 +405,7 @@ func (s *simRun) heal(p *simActor, full bool) {
 				p.r.GP.Potions += before - p.coins()
 			}
 			s.act(p, economy.Command{Action: "use", Target: p.item(kind).ID})
+			s.consume(p, kind)
 			p.r.Time.Supply += s.Use
 		}
 	}
@@ -391,10 +432,21 @@ func (s *simRun) quest(p *simActor, id int, action string) {
 	q := s.goals[id]
 	s.goTo(p, q["map"].(string), q["cell"].(maps.Cell))
 	before := p.coins()
+	red := p.item(8624).Qty
 	s.check(quests.Apply(s.Atlas, &p.Change, "quest_"+action, strconv.Itoa(id)))
 	p.r.GP.Quest += p.coins() - before
 	p.r.Time.Quest += s.Quest
 	if action == "finish" {
+		if id == 201 || id == 202 {
+			after := p.item(8624).Qty
+			if red-after != map[int]int{201: 3, 202: 5}[id] {
+				s.Fatal("red inventory", id, red, after)
+			}
+			if p.r.RedSpent == nil {
+				p.r.RedSpent = map[int][2]int{}
+			}
+			p.r.RedSpent[id] = [2]int{red, after}
+		}
 		p.r.Completed++
 		p.r.Chapters = append(p.r.Chapters, id)
 	}

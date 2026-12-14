@@ -18,7 +18,7 @@ func TestSaveCompatibility(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	good := store.Assets{Bag: []store.Item{{Kind: 376, Qty: 1}}, Pets: []store.Pet{{Kind: 5}}, Quests: map[int]int{401: 1}, Flags: map[int]int{2401: 1}, Skills: map[string]int{"heal": 1}}
+	good := store.Assets{Bag: []store.Item{{ID: "kept", Kind: 376, Qty: 1}}, Pets: []store.Pet{{ID: "pet", Place: "pocket", Level: 1, MaxHP: 50, MaxMP: 20, Kind: 5}}, Quests: map[int]int{401: 1}, Flags: map[int]int{2401: 1}, Skills: map[string]int{"heal": 1}}
 	if err = ix.canRead(good); err != nil {
 		t.Fatal(err)
 	}
@@ -26,6 +26,9 @@ func TestSaveCompatibility(t *testing.T) {
 		t.Fatal("invalid drop limits")
 	}
 	for _, bad := range []store.Assets{
+		{Pets: []store.Pet{{ID: "p", Place: "pocket", Slot: 20, Kind: 5, Level: 1, MaxHP: 50, MaxMP: 20}}},
+		{Bag: []store.Item{{ID: "gear", Kind: 230, Qty: 1, Upgrade: 9}}, Vault: []store.Item{{ID: "gear", Kind: 230, Qty: 1, Upgrade: 9}}},
+		{Pity: map[int]int{2: 15}}, {Pity: map[int]int{195: 123}}, {MixSkill: 11},
 		{Pets: []store.Pet{{Kind: 5, Gear: store.Item{ID: "wrong", Kind: 376, Qty: 1, Slot: -1}}}},
 		{Pets: []store.Pet{{Kind: 5, Gear: store.Item{Kind: 1330, Qty: 1, Slot: -1}}}},
 		{Bag: []store.Item{{Kind: 376, Qty: 100}}}, {Vault: []store.Item{{Kind: 99999, Qty: 1}}}, {Gear: map[string]store.Item{"armor": {Kind: 376, Qty: 1}}},

@@ -13,6 +13,9 @@ import (
 func (s *Store) Assets(ctx context.Context, id string) (Assets, error) {
 	var a Assets
 	err := s.pool.QueryRow(ctx, `SELECT state FROM character_assets WHERE character_id=$1::text::bigint`, id).Scan(&a)
+	if err == nil && !validInventory(a) {
+		return Assets{}, errors.New("invalid stored inventory")
+	}
 	return a, err
 }
 
@@ -163,6 +166,9 @@ func saveGame(ctx context.Context, tx pgx.Tx, c Change, before map[string]Assets
 	}
 	if err := recordItems(ctx, tx, id, op.Version, old, a, nil); err != nil {
 		return err
+	}
+	if (c.Reason == "pet_mix") != (c.MixParents != [2]string{}) || !persistentMix(old, a, c.MixParents) {
+		return rejection("INVALID_ASSETS")
 	}
 	if err := recordPets(ctx, tx, id, op.Version, old, a, nil); err != nil {
 		return err

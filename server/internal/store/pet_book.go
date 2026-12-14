@@ -1,0 +1,157 @@
+package store
+
+import (
+	"lrmm/content"
+	"maps"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+// Copy before modifying a candidate. A rejected operation cannot award discovery.
+func (a *Assets) ClonePetBook() {
+	a.PetDex = maps.Clone(a.PetDex)
+	a.RecipeDex = maps.Clone(a.RecipeDex)
+	a.MixMiss = maps.Clone(a.MixMiss)
+	a.MixBound = maps.Clone(a.MixBound)
+	a.RememberRoster()
+}
+
+// Old saves can discover existing pets even before their first post-upgrade kill.
+// Remember them before a trade or a successful mix removes the last instance.
+func (a *Assets) RememberRoster() {
+	for _, p := range a.Pets {
+		if a.PetDex == nil {
+			a.PetDex = map[int]bool{}
+		}
+		a.PetDex[p.Kind] = true
+	}
+	if len(a.PetDex) == 0 {
+		return
+	}
+	for pair, key := range content.RecipeDirections {
+		if a.PetDex[pair[0]] && a.PetDex[pair[1]] {
+			if a.RecipeDex == nil {
+				a.RecipeDex = map[string]bool{}
+			}
+			a.RecipeDex[key] = true
+		}
+	}
+}
+
+func direction(key string) bool {
+	left, right, ok := strings.Cut(key, "+")
+	if !ok {
+		return false
+	}
+	for _, v := range []string{left, right} {
+		n, err := strconv.Atoi(v)
+		if err != nil || n <= 0 || n >= coreBase || strconv.Itoa(n) != v {
+			return false
+		}
+	}
+	return true
+}
+
+func CompatibleCollection(a Assets) bool { return validPetBook(a) }
+
+func validPetBook(a Assets) bool {
+	if len(a.PetDex) > 350 || len(a.RecipeDex) > 180 || len(a.MixMiss) > 180 {
+		return false
+	}
+	for k, v := range a.PetDex {
+		if !v || k <= 0 || k >= coreBase {
+			return false
+		}
+	}
+	for k, v := range a.RecipeDex {
+		if !v || !direction(k) {
+			return false
+		}
+	}
+	for k, v := range a.MixMiss {
+		if v < 1 || v > 2 || !a.RecipeDex[k] {
+			return false
+		}
+	}
+	for k, v := range a.MixBound {
+		if !v || a.MixMiss[k] == 0 {
+			return false
+		}
+	}
+	return true
+}
+
+func persistentPetBook(old, next Assets) bool { return persistentMix(old, next, [2]string{}) }
+
+func persistentMix(old, next Assets, parents [2]string) bool {
+	for k := range old.PetDex {
+		if !next.PetDex[k] {
+			return false
+		}
+	}
+	for k := range old.RecipeDex {
+		if !next.RecipeDex[k] {
+			return false
+		}
+	}
+	if parents == ([2]string{}) {
+		return maps.Equal(old.MixMiss, next.MixMiss) && maps.Equal(old.MixBound, next.MixBound)
+	}
+	if parents[0] == "" || parents[1] == "" || parents[0] == parents[1] {
+		return false
+	}
+	var main, sub Pet
+	kept := map[string]Pet{}
+	for _, p := range old.Pets {
+		switch p.ID {
+		case parents[0]:
+			main = p
+		case parents[1]:
+			sub = p
+		default:
+			kept[p.ID] = p
+		}
+	}
+	if main.Place != "pocket" || sub.Place != "pocket" || main.HP <= 0 || sub.HP <= 0 || main.Gear.ID != "" || sub.Gear.ID != "" {
+		return false
+	}
+	kinds := [2]int{main.Kind, sub.Kind}
+	key := content.RecipeDirections[kinds]
+	if key == "" || !next.RecipeDex[key] {
+		return false
+	}
+	for _, m := range []map[string]int{old.MixMiss, next.MixMiss} {
+		for k := range m {
+			if k != key && (old.MixMiss[k] != next.MixMiss[k] || old.MixBound[k] != next.MixBound[k]) {
+				return false
+			}
+		}
+	}
+	bound := main.Bound || sub.Bound || old.MixBound[key] || next.BoundGold < old.BoundGold
+	if n := next.MixMiss[key]; n > 0 {
+		return n <= 2 && n == old.MixMiss[key]+1 && next.MixBound[key] == bound && slices.Equal(old.Pets, next.Pets) && old.MixSkill == next.MixSkill
+	}
+	// Reset only on the directed success that consumed these exact two parents.
+	if len(next.Pets) != len(old.Pets)-1 || next.MixSkill != min(old.MixSkill+1, 10) {
+		return false
+	}
+	for _, p := range next.Pets {
+		if p.ID == parents[0] || p.ID == parents[1] {
+			return false
+		}
+		if prior, exists := kept[p.ID]; exists {
+			if p != prior {
+				return false
+			}
+			delete(kept, p.ID)
+		} else if p.Kind != content.RecipeProduct(kinds) || p.Bound != bound || p.Place != "pocket" || p.Slot != main.Slot || !next.PetDex[p.Kind] {
+			return false
+		}
+	}
+	return len(kept) == 0
+}
+
+func immutablePet(prior, pet Pet) bool {
+	return prior.Kind == pet.Kind && prior.IV == pet.IV && prior.Bonus == pet.Bonus && (!prior.Bound || pet.Bound)
+}

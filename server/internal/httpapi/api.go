@@ -231,7 +231,7 @@ func (a *API) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch path {
-	case "/healthz", "/api/config", "/api/state", "/api/events":
+	case "/healthz", "/api/config", "/api/state", "/api/workshop", "/api/events":
 		if r.Method != "GET" {
 			reject(w, 405, "METHOD")
 			return
@@ -311,6 +311,9 @@ func (a *API) read(ctx context.Context, w http.ResponseWriter, r *http.Request, 
 			"csrf": csrf, "schema": store.Schema, "mode": "remake", "phase": "offline",
 			"environment": "local-test", "features": []string{"characters", "enter057"},
 		})
+	case "/api/workshop":
+		result := a.service.Workshop(ctx, token)
+		send(w, result.Status, result.Body)
 	case "/api/state":
 		result := a.service.State(ctx, token)
 		send(w, result.Status, result.Body)

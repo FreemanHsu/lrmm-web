@@ -11,18 +11,23 @@ import (
 
 //go:generate python3 -B publish.py --write
 
-const RulesVersion = "economy-v4"
+const RulesVersion = "economy-v5"
 
 type definition struct {
-	Name        string `json:"name"`
-	Limit       int    `json:"limit"`
-	Part        string `json:"part"`
-	Level       int    `json:"level"`
-	Description string `json:"description"`
-	Sell        int    `json:"sell,string"`
-	Rare        bool   `json:"rare"`
-	Usable      bool   `json:"usable"`
-	Template    string `json:"template,omitempty"`
+	BoundNoSale bool    `json:"bound_no_sale,omitempty"`
+	Quality     int     `json:"quality,omitempty"`
+	Set         string  `json:"set,omitempty"`
+	Appearance  int     `json:"appearance,omitempty"`
+	Stats       *[6]int `json:"stats,omitempty"`
+	Name        string  `json:"name"`
+	Limit       int     `json:"limit"`
+	Part        string  `json:"part"`
+	Level       int     `json:"level"`
+	Description string  `json:"description"`
+	Sell        int     `json:"sell,string"`
+	Rare        bool    `json:"rare"`
+	Usable      bool    `json:"usable"`
+	Template    string  `json:"template,omitempty"`
 	bonus       store.Stats
 	restore     int
 }
@@ -71,17 +76,8 @@ func StackLimit(kind int) int {
 
 // Effective never writes derived values into the persistent base attributes.
 func Effective(c store.Character, b store.Assets) store.Character {
-	for part, item := range b.Gear {
-		d := items[item.Kind]
-		if part != d.Part || !canWear(c, item.Kind) {
-			continue
-		}
-		c.Stats.Str += d.bonus.Str
-		c.Stats.Dex += d.bonus.Dex
-		c.Stats.Aim += d.bonus.Aim
-		c.Stats.Luck += d.bonus.Luck
-	}
-	return c
+	result, _ := outfit(c, b)
+	return result
 }
 
 func canWear(c store.Character, kind int) bool {

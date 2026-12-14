@@ -72,6 +72,7 @@ class RemakePets {
    make('small','pet-stock'),make('strong','pet-skill'),make('small','pet-route'),
    line('主',this.main),line('副',this.sub),make('div','pet-preview'),
    button('pet-mix','核对合成',()=>this.mix(false)),dialog,status);
+  this.dex=new root.RemakeCollection.Collection(game,ui,this.panel);
   game.panel.append(this.panel);
   this.cards=Array.from({length:3},()=>{
    const card=root.BattleHUD.createCard(el('battle-hud'));
@@ -88,7 +89,7 @@ class RemakePets {
  }
  clear(){
   const {el}=this.ui;
-  this.data=this.version=null;this.cancel();
+  this.data=this.version=null;this.cancel();this.dex.clear();
   this.open.hidden=this.panel.hidden=true;
   for(const select of [this.list,this.main,this.sub])select.replaceChildren();
   this.slot.value='';
@@ -110,9 +111,10 @@ class RemakePets {
   const data=w.game.pets;
   if(!data){if(this.data)this.clear();return}
   const {put,make,set,el}=this.ui;
-  this.data=data;this.open.hidden=this.panel.hidden=false;
+  this.data=data;this.dex.data=data;this.dex.allow();this.open.hidden=this.panel.hidden=false;
   if(this.version!==w.game.version){
    this.version=w.game.version;
+   this.dex.update(data);
    const rows=[...(data.list||[])].sort(compare);
    for(const select of [this.list,this.main,this.sub]){
     const old=select.value;
@@ -121,7 +123,7 @@ class RemakePets {
      const o=make('option','',this.label(p));o.value=p.id;
      Object.assign(o.dataset,{id:p.id,kind:p.kind,place:p.place,slot:p.slot,hp:p.hp,mp:p.mp,
       maxHp:p.max_hp,maxMp:p.max_mp,level:p.level,xp:p.xp,nextXp:p.next_xp??'',
-      effectiveLevel:p.effective_level??p.level,effectiveHp:p.effective_hp??p.hp,effectiveMp:p.effective_mp??p.mp,bonus:p.bonus,gear:p.gear?.kind||0,gearId:p.gear?.id||''});
+      effectiveLevel:p.effective_level??p.level,effectiveHp:p.effective_hp??p.hp,effectiveMp:p.effective_mp??p.mp,bonus:p.bonus,iv:p.iv||0,gear:p.gear?.kind||0,gearId:p.gear?.id||''});
      return o;
     });
     select.replaceChildren(new Option(select===this.list?'请选择宠物':'选择素材',''),...options);
@@ -129,7 +131,7 @@ class RemakePets {
    }
    set(el('pet-count'),Object.keys(places).map(k=>places[k]+' '+rows.filter(p=>p.place===k).length+'/'+capacity[k]).join('　'));
    const streak=Object.entries(data.pity||{}).filter(([,n])=>n>0).map(([k,n])=>this.name(k)+' '+n);
-   set(el('pet-pity'),'核心连续未掉次数 · '+(streak.join('、')||'暂无')+'。003 第 15 次保底，常规第 25 次，稀有无保底。');
+   set(el('pet-pity'),'核心连续未掉次数 · '+(streak.join('、')||'暂无')+'。初宠第 15 次、一般物种第 25–50 次、首领第 45 次、稀有 195 第 100 次保底。');
   }
   for(const o of this.list.options){
    if(!o.value)continue;
@@ -178,7 +180,7 @@ class RemakePets {
   if(confirmed){
    const current=token===this.pending;
    this.cancel();
-   if(current)this.game.net.game('pet_mix',{target:recipe.main,other:recipe.sub,confirm:true});
+   if(current)this.game.net.game('pet_mix',{target:recipe.main,other:recipe.sub,price:String(recipe.cost),amount:recipe.chance,confirm:true});
    return;
   }
   this.cancel();this.pending=token;this.paint();
@@ -213,7 +215,8 @@ class RemakePets {
   set(el('pet-vitals'),p?'实际 Lv.'+p.level+' · 经验 '+(p.level>=200?'满级':p.xp+'/'+(p.next_xp??'待同步'))+
    '\n有效 Lv.'+e.level+' · HP '+e.hp+'/'+e.maxHP+'　MP '+e.mp+'/'+e.maxMP+
    (p.level!==e.level?'\n受主人等级限制 · 实际 HP '+p.hp+'/'+p.max_hp+'　MP '+p.mp+'/'+p.max_mp:'')+
-   '\n额外力量 +'+p.bonus+' · '+(p.gear?.kind?'宠物腰带 +3 力量':'未穿腰带')+(active?'':' · 请先取出'):'请选择要操作的宠物。');
+   '\n'+p.role+' · '+p.affinity+' · 成长 '+(p.iv>0?'+':'')+(p.iv||0)+'% · 有效力量修正 '+(p.power_bonus||0)+
+   (p.core_pity?'\n核心 '+p.core_rate+'‰ · 第 '+p.core_pity+' 次必出':'\n合成取得')+'\n额外力量 +'+p.bonus+' · '+(p.gear?.kind?'宠物腰带 +3 力量':'未穿腰带')+(active?'':' · 请先取出'):'请选择要操作的宠物。');
   allow('attack',onField&&game.enemy());allow('follow',onField);allow('move',onField);
   set(el('pet-move'),this.walk?'取消移动':'单宠移动');
   el('pet-move').setAttribute('aria-pressed',String(!!this.walk));
@@ -238,8 +241,8 @@ class RemakePets {
   const token=signature(data,r,this.version);
   if(this.pending&&(this.pending!==token||op?.id))this.cancel();
   set(el('pet-preview'),r?'→ '+this.name(r.kind)+' '+levels(r)+' · 额外力量 +'+r.bonus+
-   '\n成功率 '+r.chance+'% · '+r.cost+' GP · '+(r.bound?'产物绑定 · ':'')+(r.reason||'符合条件')+
-   '\n继承双亲实际等级的平均值（不低于物种初始等级），额外力量取双亲平均再加 1，均向下取整。'+
+   '\n连续失败 '+(r.misses||0)+' 次 · '+(r.guaranteed?'本次必成': '第三次保底')+(r.prior_bound?' · 继承此前绑定':'')+'\n成功率 '+r.chance+'% · '+r.cost+' GP · '+(r.bound?'产物绑定 · ':'')+(r.reason||'符合条件')+
+   '\n继承双亲实际等级的平均值（不低于物种初始等级），额外力量取双亲平均再加 1（最高 12），均向下取整。个体成长在诞生时确定。'+
    '\n成功消耗双宠，产物满血进入主格，技巧 +1（上限 10）。随机失败仅扣费用，双宠保留。拒绝不扣费。':
    !this.main.value||!this.sub.value?'先选主宠，再选副宠。':this.main.value===this.sub.value?'请选择两只不同的宠物。':'此方向暂无可用配方。');
   allow('mix',token&&!this.pending);

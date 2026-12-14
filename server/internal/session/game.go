@@ -136,6 +136,8 @@ func copyAssets(a store.Assets) store.Assets {
 	a.Flags = stdmaps.Clone(a.Flags)
 	a.Pets = slices.Clone(a.Pets)
 	a.Pity = stdmaps.Clone(a.Pity)
+	a.ClonePetBook()
+	pets.Discover(&a)
 	a.MaterialMiss = stdmaps.Clone(a.MaterialMiss)
 	a.Bag = slices.Clone(a.Bag)
 	a.Vault = slices.Clone(a.Vault)
@@ -626,7 +628,7 @@ func (l *lease) economy(ch *store.Change, r Request) string {
 	}
 	cmd := economy.Command{Action: r.Action, Target: r.Target, NPC: r.NPC, Quote: r.Quote, Price: r.Price,
 		Amount: r.Amount, Slot: slot, Confirm: r.Confirm, Lines: r.Lines}
-	return economy.Apply(l.service.atlas, ch, cmd)
+	return economy.ApplyWithRoll(l.service.atlas, ch, cmd, l.service.roll)
 }
 
 func recoverHero(ch *store.Change) {
@@ -665,4 +667,18 @@ func autoPotion(ch store.Change, target string, ready int64) string {
 		return "INVALID_TARGET"
 	}
 	return ""
+}
+
+// An optional request keeps all 310 recipes out of the 20 Hz event stream.
+// Nothing in a returned projection grants authority to change the inventory.
+func (s *Service) Workshop(ctx context.Context, token string) Result {
+	l, err := s.lock(ctx, token)
+	if l == nil {
+		return err
+	}
+	defer l.mu.Unlock()
+	if !l.state.Ready || l.timer == nil || l.pending != nil || l.uncertain != "" || l.actor.Stats.HP <= 0 {
+		return failure(409, "INVALID_STATE")
+	}
+	return Result{200, economy.Workshop(s.atlas, l.actor, l.assets, s.now().UnixMilli())}
 }

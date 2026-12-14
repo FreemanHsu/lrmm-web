@@ -45,7 +45,7 @@ func (f *fixture) check(cmd Command, want string, dice ...int) {
 }
 
 func TestCoreRoll(t *testing.T) {
-	for _, tc := range []struct{ kind, rate, guarantee int }{{2, 80, 15}, {85, 80, 15}, {149, 80, 15}, {201, 80, 15}, {252, 80, 15}, {193, 40, 25}, {197, 40, 25}, {216, 40, 25}, {101, 40, 25}, {195, 5, 0}} {
+	for _, tc := range []struct{ kind, rate, guarantee int }{{2, 80, 15}, {85, 80, 15}, {149, 80, 15}, {201, 80, 15}, {252, 80, 15}, {193, 40, 25}, {197, 40, 25}, {216, 40, 25}, {101, 40, 25}, {195, 5, 100}} {
 		hits := 0
 		for n := range 1000 {
 			if Roll(&store.Assets{}, tc.kind, func(bound int) int {
@@ -87,7 +87,7 @@ func TestCoreRoll(t *testing.T) {
 			t.Fatal(restored)
 		}
 	}
-	if Roll(&store.Assets{}, 999, nil) {
+	if Roll(&store.Assets{}, 99998, nil) {
 		t.Fatal("unsupported species")
 	}
 }
@@ -96,7 +96,7 @@ func TestPickupAndGrant(t *testing.T) {
 	f := setup(t)
 	a := &f.Assets
 	f.check(Command{Action: "pet_grant", Target: "101"}, "INVALID_TARGET")
-	if Pickup(a, 99999) || Pickup(a, 999) {
+	if Pickup(a, 99999) || Pickup(a, 99998) {
 		t.Fatal("unpublished")
 	}
 	seen := map[string]bool{}
@@ -268,7 +268,7 @@ func TestSecondRoute(t *testing.T) {
 	main, sub := create(197, 0, 11, 0), create(193, 1, 11, 0)
 	f.Assets.Pets = []store.Pet{main, sub}
 	v := View(f.Atlas, f.Hero, f.Assets)["previews"].([]preview)
-	if len(v) != 2 || !v[0].Allowed || v[0].Kind != 137 || v[0].Level != 21 || v[0].Cost != 200 || v[1].Kind != 235 || v[1].Allowed || v[1].Reason == "" {
+	if len(v) != 1 || !v[0].Allowed || v[0].Kind != 137 || v[0].Level != 21 || v[0].Cost != 200 {
 		t.Fatal(v)
 	}
 	f.check(Command{Action: "pet_mix", Target: sub.ID, Other: main.ID, Confirm: true}, "NO_RECIPE")

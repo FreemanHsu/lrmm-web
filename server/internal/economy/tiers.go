@@ -54,4 +54,5 @@ func init() {
 			offers = append(offers, offer{len(offers), x.ID, x.Price})
 		}
 	}
+	registerGear()
 }

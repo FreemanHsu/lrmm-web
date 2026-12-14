@@ -49,13 +49,13 @@ global.RemakeTrade=function(node,send){
   toggle.textContent='交易';toggle.dataset.active='false';status.textContent='';
  }
  function itemText(i){
-  const d=game.economy?.items?.[i.kind];
-  return (d?.rare?'★ ':'')+(d?.name||i.name||'物品 #'+i.kind)+' ×'+i.qty+(d?.description?' · '+d.description:'');
+  const d=game.economy?.items?.[i.kind]||trade?.catalog?.[i.kind];
+  return (d?.rare?'★ ':'')+(d?.name||i.name||'物品 #'+i.kind)+(i.upgrade?' +'+i.upgrade:'')+(i.misses?' · 连败 '+i.misses:'')+' ×'+i.qty+(d?.description?' · '+d.description:'');
  }
  function petText(p){
-  const name=game.pets?.names?.[p.kind]||'宠物 #'+p.kind;
+  const name=game.pets?.names?.[p.kind]||trade?.pet_names?.[p.kind]||'宠物 #'+p.kind;
   return (p.hp===0?'核心 · ':'')+name+' Lv.'+p.level+' · HP '+p.hp+'/'+p.max_hp+
-   ' · MP '+p.mp+'/'+p.max_mp+' · 经验 '+p.xp+' · 加成 '+p.bonus;
+   ' · MP '+p.mp+'/'+p.max_mp+' · 经验 '+p.xp+' · 加成 '+p.bonus+' · 成长 '+(p.iv||0)+'%';
  }
  function quote(sides,receipt=false){
   const pair=make('div');pair.className='trade-sides';

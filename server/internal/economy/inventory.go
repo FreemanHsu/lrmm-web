@@ -79,6 +79,28 @@ func insert(bag *[]store.Item, kind, qty int, id string, bound bool) bool {
 	return qty == 0
 }
 
+// Gear transfers retain the entire instance; only stackable items can split.
+func insertItem(to *[]store.Item, x store.Item, qty int) bool {
+	if StackLimit(x.Kind) == 1 {
+		if x.ID == "" || x.Qty != 1 || qty != 1 || !store.ValidEnhancement(x) {
+			return false
+		}
+		for slot := range capacity {
+			if bySlot(*to, slot) < 0 {
+				x.Slot = slot
+				*to = append(*to, x)
+				return true
+			}
+		}
+		return false
+	}
+	id := ""
+	if qty == x.Qty {
+		id = x.ID
+	}
+	return insert(to, x.Kind, qty, id, x.Bound)
+}
+
 func Add(b *store.Assets, kind, qty int) bool {
 	switch kind {
 	case 178, 179, 180, 354, 355, 356, 357, 4417, 4418, 8624, 8627, 8630, 8633:
@@ -111,13 +133,23 @@ func take(bag *[]store.Item, i, qty int) {
 // Apply publishes no mutation at all on rejection, even for a late failure
 // in a batch or for a caller sharing the original slices with a live lease.
 func Apply(a *maps.Atlas, ch *store.Change, cmd Command) string {
+	return ApplyWithRoll(a, ch, cmd, nil)
+}
+
+func ApplyWithRoll(a *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int) string {
 	next := *ch
 	b := &next.Assets
 	b.Bag = slices.Clone(b.Bag)
 	b.Vault = slices.Clone(b.Vault)
 	b.Gear = stdmaps.Clone(b.Gear)
 	b.Grants = stdmaps.Clone(b.Grants)
-	if code := apply(a, &next, cmd); code != "" {
+	var code string
+	if cmd.Action == "craft" || cmd.Action == "enhance" {
+		code = work(a, &next, cmd, roll)
+	} else {
+		code = apply(a, &next, cmd)
+	}
+	if code != "" {
 		return code
 	}
 	*ch = next
@@ -161,7 +193,7 @@ func apply(a *maps.Atlas, ch *store.Change, cmd Command) string {
 		})
 		var sorted []store.Item
 		for _, v := range b.Bag {
-			if !insert(&sorted, v.Kind, v.Qty, v.ID, v.Bound) {
+			if !insertItem(&sorted, v, v.Qty) {
 				return "FULL"
 			}
 		}
@@ -243,7 +275,7 @@ func equip(ch *store.Change, cmd Command) string {
 			if x.ID != cmd.Target {
 				continue
 			}
-			if !insert(&b.Bag, x.Kind, 1, x.ID, x.Bound) {
+			if !insertItem(&b.Bag, x, 1) {
 				return "FULL"
 			}
 			delete(b.Gear, part)
@@ -343,7 +375,7 @@ func TakeOne(b *store.Assets, kind int) (store.Item, bool) {
 
 // ReturnSingle returns unequipped gear with its original identity.
 func ReturnSingle(b *store.Assets, item store.Item) bool {
-	return item.ID != "" && item.Qty == 1 && StackLimit(item.Kind) == 1 && insert(&b.Bag, item.Kind, 1, item.ID, item.Bound)
+	return item.ID != "" && item.Qty == 1 && StackLimit(item.Kind) == 1 && insertItem(&b.Bag, item, 1)
 }
 
 func RestoreAmount(kind int) int { return items[kind].restore }

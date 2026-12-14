@@ -66,6 +66,9 @@ def read(path):
             wanted |= {('party', stage, n, i, 0) for stage in STAGES
                        for n in (1, 2, 3, 6) for i in range(n)}
             wanted |= {('pressure', 200, 1, 0, mob) for mob in (197, 1911, 2034, 2035)}
+        if meta.get('audit'):
+            from audit import extra_rows
+            wanted |= extra_rows(STAGES)
         for r in items:
             mode = r['Mode']
             identity = (mode, r['Stage'], r['Size'], r['Seat'], r['Target'] if mode == 'pressure' else 0)
@@ -77,9 +80,13 @@ def read(path):
             check(all(type(v) is int and v >= 0 for v in g.values()), 'negative amount', key)
             check(g['Open'] + income - cost + g['TransferIn'] - g['TransferOut'] == g['Close']
                   and g['Bound'] <= g['Close'], 'ledger', key)
-            check(0 <= r['Eligible'] <= r['Kills'] and (mode == 'solo' or r['Kills'] == bonus),
+            if meta.get('audit'):
+                from audit import verify
+                verify(r)
+            wanted_kills = bonus * (8 if mode == 'restock' else 1)
+            check(0 <= r['Eligible'] <= r['Kills'] and (mode in ('solo','workshop') or r['Kills'] == wanted_kills),
                   'eligibility or kills', key)
-            check(mode == 'party' or r['Eligible'] == r['Kills'], 'uncredited solo kill', key)
+            check(r['Size'] > 1 or r['Eligible'] == r['Kills'], 'uncredited solo kill', key)
             check(set(r['Time']) == set(CLOCK) and all(x >= 0 for x in r['Time'].values()),
                   'invalid clock', key)
         check(not wanted, 'missing scenario', key, wanted)
@@ -97,7 +104,7 @@ def metrics(r):
                income_elapsed_h=income / elapsed, spend_elapsed_h=cost / elapsed,
                net_elapsed_h=(income-cost) / elapsed, close=g['Close'],
                free=g['Close']-g['Bound'], xp_h=r['XP'] / active,
-               xp_elapsed_h=r['XP'] / elapsed, eligible=r['Eligible'] / r['Kills'],
+               xp_elapsed_h=r['XP'] / elapsed, eligible=r['Eligible'] / max(1, r['Kills']),
                kills=r['Kills'], deaths=r.get('Deaths', 0), sale=g['Sale'], core_rolls=r['CoreDrops'])
     out.update({f'time_{k}_h': r['Time'][k] / 3600000 for k in CLOCK})
     out.update({f'gp_{k}_h': g[k] / active for k in INCOME + COST + TRANSFER})
@@ -201,6 +208,9 @@ def main():
             writer.writeheader()
             writer.writerows(data)
     render(meta, rows, sha256(args.rows.read_bytes()).hexdigest())
+    if meta.get('audit'):
+        from audit import audit
+        audit(rows, meta)
     if args.detail:
         from detail import detail
         detail(rows)

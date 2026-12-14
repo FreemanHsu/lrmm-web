@@ -23,12 +23,16 @@ type savedObjective struct {
 	Repeat                          bool
 }
 type saveIndex struct {
-	atlas *maps.Atlas
-	items map[int]struct {
+	atlas       *maps.Atlas
+	directions  map[string]bool
+	iv          int
+	enhancement bool
+	items       map[int]struct {
 		Limit          int
 		Part, Template string
 		Level          int
 	}
+	cores  map[int][2]int
 	pets   map[int]json.RawMessage
 	quests map[int]savedObjective
 	skills map[string]bool
@@ -51,16 +55,22 @@ func (b *Build) index() (*saveIndex, error) {
 	}
 	var c struct {
 		Market struct {
-			Items map[int]struct {
+			Enhancement json.RawMessage
+			Items       map[int]struct {
 				Limit          int
 				Part, Template string
 				Level          int
 			}
 		}
-		Companions struct{ Pets map[int]json.RawMessage }
-		Quests     []savedObjective
-		Skills     []struct{ Key string }
-		Atlas      string
+		Companions struct {
+			Cores   map[int][2]int
+			Pets    map[int]json.RawMessage
+			Recipes [][6]int
+			IV      int `json:"iv_bound"`
+		}
+		Quests []savedObjective
+		Skills []struct{ Key string }
+		Atlas  string
 	}
 	if err := json.Unmarshal(b.Catalog, &c); err != nil {
 		return nil, err
@@ -72,7 +82,10 @@ func (b *Build) index() (*saveIndex, error) {
 	if err != nil {
 		return nil, err
 	}
-	ix := &saveIndex{a, c.Market.Items, c.Companions.Pets, map[int]savedObjective{}, map[string]bool{}}
+	ix := &saveIndex{atlas: a, items: c.Market.Items, pets: c.Companions.Pets, cores: c.Companions.Cores, quests: map[int]savedObjective{}, skills: map[string]bool{}, directions: map[string]bool{}, iv: c.Companions.IV, enhancement: len(c.Market.Enhancement) > 0}
+	for _, r := range c.Companions.Recipes {
+		ix.directions[fmt.Sprintf("%d+%d", r[0], r[1])] = true
+	}
 	for _, q := range c.Quests {
 		ix.quests[q.ID] = q
 	}
@@ -82,9 +95,12 @@ func (b *Build) index() (*saveIndex, error) {
 	return ix, nil
 }
 func (ix *saveIndex) canRead(a store.Assets) error {
+	if !store.CompatibleInventory(a) || a.MixSkill > 10 {
+		return errors.New("incompatible inventory or roster")
+	}
 	valid := func(item store.Item, part string) bool {
 		d, ok := ix.items[item.Kind]
-		return ok && item.Qty > 0 && item.Qty <= d.Limit && (part == "" || d.Part == part)
+		return ok && store.ValidEnhancement(item) && (item.Upgrade == 0 || ix.enhancement && d.Part != "") && item.Qty > 0 && item.Qty <= d.Limit && (part == "" || d.Part == part)
 	}
 	for _, bag := range [][]store.Item{a.Bag, a.Vault} {
 		for _, item := range bag {
@@ -99,8 +115,21 @@ func (ix *saveIndex) canRead(a store.Assets) error {
 		}
 	}
 	for _, p := range a.Pets {
-		if ix.pets[p.Kind] == nil || p.Gear != (store.Item{}) && (p.Gear.Kind != 1330 || p.Gear.ID == "" || p.Gear.Slot != -1 || !valid(p.Gear, "")) {
+		if p.IV < -ix.iv || p.IV > ix.iv || ix.pets[p.Kind] == nil || p.Gear != (store.Item{}) && (p.Gear.Kind != 1330 || p.Gear.ID == "" || p.Gear.Slot != -1 || !valid(p.Gear, "")) {
 			return fmt.Errorf("incompatible companion %d", p.Kind)
+		}
+	}
+	if !store.CompatibleCollection(a) || ix.iv == 0 && (len(a.PetDex) > 0 || len(a.RecipeDex) > 0) {
+		return errors.New("incompatible collection")
+	}
+	for k := range a.PetDex {
+		if ix.pets[k] == nil {
+			return fmt.Errorf("incompatible discovery %d", k)
+		}
+	}
+	for k := range a.RecipeDex {
+		if !ix.directions[k] {
+			return fmt.Errorf("incompatible recipe %s", k)
 		}
 	}
 	for k, n := range a.MaterialMiss {
@@ -108,8 +137,8 @@ func (ix *saveIndex) canRead(a store.Assets) error {
 			return fmt.Errorf("incompatible counter %d", k)
 		}
 	}
-	for k := range a.Pity {
-		if ix.pets[k] == nil {
+	for k, n := range a.Pity {
+		if ix.pets[k] == nil || n >= ix.cores[k][1] {
 			return fmt.Errorf("incompatible core counter %d", k)
 		}
 	}

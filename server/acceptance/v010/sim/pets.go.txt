@@ -1,0 +1,20 @@
+//go:build v010sim
+
+package pets
+
+import (
+	"lrmm/internal/growth"
+	"lrmm/internal/store"
+)
+
+// Copies only. Translate HP and MP at the same percent of native maximum.
+func V010Variant(p store.Pet, iv int) store.Pet {
+	if iv < -8 || iv > 8 {
+		panic("simulated individual out of range")
+	}
+	h, m := limits(p.Kind, p.Level, iv)
+	p.IV = iv
+	p.HP, p.MP = growth.Project(p.HP, p.MaxHP, h), growth.Project(p.MP, p.MaxMP, m)
+	p.MaxHP, p.MaxMP = h, m
+	return p
+}

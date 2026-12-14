@@ -76,3 +76,9 @@ test('shared avatar only sees the two public equipment slots for all four templa
   assert.deepEqual(appearance({...player,weapon:0,armor:0}).inventory.equipment,{});
  }
 });
+
+test('ordinary upgraded gear requires a second click and identifies pity',()=>{
+ const row=order([{...glove,rare:false,upgrade:9,misses:3}]);
+ assert.equal(row.rare,true);
+ assert.match(row.summary,/银铃手套 \+9 · 连败 3/);
+});

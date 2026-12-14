@@ -272,6 +272,7 @@ func Apply(atlas *maps.Atlas, ch *store.Change, action, target string) string {
 	}
 	a.Bag = slices.Clone(a.Bag)
 	a.Pets = slices.Clone(a.Pets)
+	a.ClonePetBook()
 	a.Quests = stdmaps.Clone(a.Quests)
 	a.Flags = stdmaps.Clone(a.Flags)
 	if a.Quests == nil {
@@ -320,6 +321,7 @@ func Apply(atlas *maps.Atlas, ch *store.Change, action, target string) string {
 			a.Grants = map[string]bool{}
 		}
 		a.Grants["quest:"+target] = true
+		pets.Discover(a)
 		next.Op.Result = "已完成「" + q.title + "」 · " + q.reward()
 	}
 	*ch = next

@@ -46,7 +46,7 @@ func GearBonus(p store.Pet) int {
 }
 
 // CoreOdds reports per-thousand odds and a personal hard pity count.
-// A zero guarantee on the legacy rare species means no forced award.
+// The legacy rare species now has a finite personal guarantee.
 func CoreOdds(kind int) (int, int) {
 	if bossCores[kind] {
 		return 15, 45
@@ -57,7 +57,7 @@ func CoreOdds(kind int) (int, int) {
 	case 193, 197, 216, 101:
 		return 40, 25
 	case 195:
-		return 5, 0
+		return 5, 100
 	}
 	if !newCores[kind] {
 		return 0, 0
@@ -104,7 +104,8 @@ func maxMP(level int) int { return 18 + 2*level }
 // Effective projects a copy. Never save this copy as the owner's durable pet.
 func Effective(p store.Pet, owner int) store.Pet {
 	p.Level = growth.EffectiveLevel(owner, p.Level)
-	hp, mp := min(p.MaxHP, maxHP(p.Level)), min(p.MaxMP, maxMP(p.Level))
+	hp, mp := limits(p.Kind, p.Level, p.IV)
+	hp, mp = min(p.MaxHP, hp), min(p.MaxMP, mp)
 	p.HP = growth.Project(p.HP, p.MaxHP, hp)
 	p.MP = growth.Project(p.MP, p.MaxMP, mp)
 	p.MaxHP, p.MaxMP = hp, mp
@@ -127,6 +128,9 @@ func Pickup(a *store.Assets, kind int) bool {
 	var used [pocketSize]bool
 	for _, p := range a.Pets {
 		if p.Place == "pocket" {
+			if p.Slot < 0 || p.Slot >= len(used) || used[p.Slot] {
+				return false
+			}
 			used[p.Slot] = true
 		}
 	}
@@ -134,9 +138,10 @@ func Pickup(a *store.Assets, kind int) bool {
 		if taken {
 			continue
 		}
-		p := create(kind, slot, species[kind].level, 0)
+		p := newborn(kind, slot, species[kind].level, 0)
 		p.HP, p.MP = 0, 0
 		a.Pets = append(a.Pets, p)
+		Discover(a)
 		return true
 	}
 	return false
@@ -150,7 +155,9 @@ func Gain(p *store.Pet, xp int) {
 	old := p.Level
 	p.Level, p.XP = growth.Advance(old, p.XP, xp, combat.NextXP)
 	if p.Level != old {
-		hp, mp := maxHP(p.Level)-maxHP(old), maxMP(p.Level)-maxMP(old)
+		hp, mp := limits(p.Kind, p.Level, p.IV)
+		prevHP, prevMP := limits(p.Kind, old, p.IV)
+		hp, mp = hp-prevHP, mp-prevMP
 		p.MaxHP += hp
 		p.HP += hp
 		p.MaxMP += mp
@@ -158,7 +165,15 @@ func Gain(p *store.Pet, xp int) {
 	}
 }
 
+// MixTerms carries the price and probability the web player confirmed.
+// Only the internal simulation and domain tests call Apply without a quote.
+type MixTerms struct {
+	Price  string
+	Chance int
+}
+
 type Command struct {
+	Terms                 *MixTerms
 	Action, Target, Other string
 	Slot                  int
 	Confirm               bool
@@ -166,6 +181,8 @@ type Command struct {
 
 func Apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int) string {
 	next := *ch
+	next.Assets.ClonePetBook()
+	Discover(&next.Assets)
 	next.Assets.Pets = slices.Clone(ch.Assets.Pets)
 	next.Assets.Bag = slices.Clone(ch.Assets.Bag)
 	next.Assets.Grants = stdmaps.Clone(ch.Assets.Grants)
@@ -178,6 +195,9 @@ func Apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int)
 
 func apply(atlas *maps.Atlas, ch *store.Change, cmd Command, roll func(int) int) string {
 	a := &ch.Assets
+	if cmd.Action == "pet_read" {
+		return readPage(atlas, ch, cmd)
+	}
 	if cmd.Action == "pet_grant" {
 		if a.Grants["pet"] {
 			return "ALREADY_CLAIMED"

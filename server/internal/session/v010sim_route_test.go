@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"lrmm/internal/combat"
+	"lrmm/internal/pets"
 	"lrmm/internal/store"
 	"lrmm/internal/tuning"
 )
@@ -139,9 +140,13 @@ func (s *simRun) campaign(enc *json.Encoder, bench bool) {
 	done := map[string]bool{}
 	prev := 0
 	var sampled bool
+	var branches []*simRun
 	for i, end := range []int{20, 50, 100, 150, 200} {
 		if i > 0 {
 			s.open("solo", end)
+			if bench && expanded() && end == 50 {
+				s.verifyObserver(p)
+			}
 		}
 		sampled = false
 		for p.Hero.Level <= end && p.Hero.Level < 200 {
@@ -156,6 +161,12 @@ func (s *simRun) campaign(enc *json.Encoder, bench bool) {
 			if bench && !sampled && p.Hero.Level >= []int{10, 40, 80, 130, 190}[i] {
 				s.sample(enc, p, end, s.nearest(p.Hero.Level, end))
 				sampled = true
+				if expanded() {
+					s.audit(enc, p, end, s.nearest(p.Hero.Level, end))
+					branch := s.fork(p, 1)
+					branch.open("workshop", end)
+					branches = append(branches, branch)
+				}
 			}
 			old := p.Hero.Level
 			m, ok := s.choose(p, end, done)
@@ -207,6 +218,11 @@ func (s *simRun) campaign(enc *json.Encoder, bench bool) {
 	}
 	if bench {
 		s.pressure(enc, p)
+		for i, b := range branches {
+			pets.SeedSimulationIV(s.T, s.seed+uint64(i)+1)
+			b.workshop(i)
+			b.close(enc)
+		}
 	}
 	if p.Hero.Level != 200 || p.Assets.Quests[209] != 2 || len(p.Assets.Pets) < 3 {
 		s.Fatal("incomplete route", p.Hero.Level, p.Assets.Quests)
@@ -227,7 +243,21 @@ func TestV010SimCampaign(t *testing.T) {
 	if err = json.Unmarshal([]byte(os.Getenv("LRMM_SIM_PARAMS")), &params); err != nil {
 		t.Fatal(err)
 	}
-	if err = enc.Encode(map[string]any{"params": params, "rates": tuning.Current()}); err != nil {
+	preset := os.Getenv("LRMM_SIM_PRESET")
+	if preset == "" {
+		preset = "standard"
+	}
+	settings, ok := tuning.Presets(true)[preset]
+	prior := tuning.Current()
+	if !ok || settings.CheckWorld(true) != nil || tuning.Apply(settings) != nil {
+		t.Fatal("invalid offline preset", preset)
+	}
+	t.Cleanup(func() {
+		if err := tuning.Apply(prior); err != nil {
+			t.Error(err)
+		}
+	})
+	if err = enc.Encode(map[string]any{"params": params, "rates": tuning.Current(), "preset": preset}); err != nil {
 		t.Fatal(err)
 	}
 	w := newSimWorld(t, params)
@@ -242,6 +272,7 @@ func TestV010SimCampaign(t *testing.T) {
 				t.Fatal(c)
 			}
 			p := &simActor{Change: store.Change{Hero: store.Character{Type: typ}}}
+			pets.SeedSimulationIV(t, seed)
 			w.run(seed, p).campaign(enc, params.PartyKills > 0)
 			t.Logf("seed=%d class=%d L%d GP=%s", seed, typ, p.Hero.Level, p.Hero.Gold)
 		}

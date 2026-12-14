@@ -26,12 +26,12 @@ type huntKey struct {
 var hunting, encounterIndex = compileHunts()
 
 // The ordinary encounter budget uses the monster's level for health and
-// the lowest eligible hero level for XP. Bosses retain their authored premium.
+// the lowest eligible hero level for XP. Bosses have a separate reward table.
 var ordinaryPace = [...]struct {
 	Through, HPPercent, XPPercent int
 }{
 	{3, 100, 100}, {9, 200, 32}, {20, 185, 50}, {50, 205, 65},
-	{100, 300, 55}, {150, 440, 50}, {200, 480, 50},
+	{100, 390, 55}, {150, 530, 50}, {200, 550, 50},
 }
 
 func ordinaryBudget(level int) (hpPercent, xpPercent int) {
@@ -73,9 +73,33 @@ func ordinaryXP(xp, lowest, rate int, m *Monster) int {
 	return xp
 }
 
+// Boss rewards are based on the spawn level, before global rates. Keep
+// the guaranteed glove and personal crystal at standard rates. No ownership
+// history or persistent per-character cooldown participates in this budget.
+type bossBand struct {
+	Through, XPPercent, GoldPercent, ArmorChance int
+}
+
+var bossPace = [...]bossBand{
+	{50, 400, 400, 25},
+	{100, 300, 300, 15},
+	{150, 220, 175, 10},
+	{180, 200, 150, 5},
+	{200, 150, 125, 5},
+}
+
+func bossBudget(level int) bossBand {
+	for _, b := range bossPace {
+		if level <= b.Through {
+			return b
+		}
+	}
+	panic("invalid encounter level")
+}
+
 // PacePublication returns a copy of the active numerical rules for release review.
 func PacePublication() map[string]any {
-	return map[string]any{"ordinary": ordinaryPace, "starter": starterPace}
+	return map[string]any{"ordinary": ordinaryPace, "starter": starterPace, "boss": bossPace}
 }
 
 // Apply the same rules to reviewed and data-defined expansion sites. Keep
@@ -88,8 +112,9 @@ func huntSpawn(h huntSite) spawn {
 	}
 	if h.boss {
 		hp *= 8
-		xp *= 4
-		gp *= 4
+		b := bossBudget(l)
+		xp = tuning.Scale(xp, b.XPPercent)
+		gp = tuning.Scale(gp, b.GoldPercent)
 	} else {
 		percent, _ := ordinaryBudget(l)
 		hp = tuning.Scale(hp, percent)
@@ -156,7 +181,7 @@ func huntDrops(h huntSite) []drop {
 		crystal = 8624
 	}
 	if h.boss {
-		return []drop{{crystal, 100}, {gloves[tier], 100}, {armor[tier], 25}}
+		return []drop{{crystal, 100}, {gloves[tier], 100}, {armor[tier], bossBudget(l).ArmorChance}}
 	}
 	out := []drop{{armor[tier], 2}, {gloves[tier], 1}}
 	if crystal != 0 {

@@ -121,13 +121,32 @@ func View(a *maps.Atlas, c store.Character, b store.Assets, now int64) map[strin
 	}
 	s := shopAt(c.Map).view(a, c, b.Version, now)
 	s["lines"] = shelf()
-	return map[string]any{"version": RulesVersion, "shop": s, "storage": storage.view(a, c, b.Version, now),
-		"bound_gold": b.BoundGold, "bound_bank": b.BoundBank, "items": items, "gear": b.Gear, "vault": b.Vault, "bank": b.Bank, "effective": Effective(c, b).Stats}
+	current, active := outfit(c, b)
+	out := map[string]any{"version": RulesVersion, "shop": s, "storage": storage.view(a, c, b.Version, now),
+		"bound_gold": b.BoundGold, "bound_bank": b.BoundBank, "items": visibleItems(b), "gear": b.Gear, "vault": b.Vault, "bank": b.Bank, "effective": current.Stats, "sets": active}
+	if s["near"] == true {
+		out["workshop"] = map[string]any{"version": b.Version, "expires": s["expires"], "npc": s["npc"], "quote": s["quote"]}
+	}
+	return out
 }
 
 func trade(a *maps.Atlas, ch *store.Change, cmd Command) string {
+	if code := checkQuote(a, ch, cmd); code != "" {
+		return code
+	}
+	switch cmd.Action {
+	case "buy", "sell":
+		return exchange(ch, cmd)
+	case "deposit", "withdraw":
+		return transfer(ch, cmd)
+	default:
+		return bank(ch, cmd)
+	}
+}
+
+func checkQuote(a *maps.Atlas, ch *store.Change, cmd Command) string {
 	n := storage
-	if cmd.Action == "buy" || cmd.Action == "sell" {
+	if cmd.Action == "buy" || cmd.Action == "sell" || cmd.Action == "craft" || cmd.Action == "enhance" {
 		n = shopAt(ch.Hero.Map)
 	}
 	if n.id != cmd.NPC {
@@ -141,14 +160,7 @@ func trade(a *maps.Atlas, ch *store.Change, cmd Command) string {
 	if err != nil || ch.Now >= expires || !hmac.Equal([]byte(cmd.Quote), []byte(n.quote(ch.Hero, ch.Assets.Version, expires))) {
 		return "STALE_QUOTE"
 	}
-	switch cmd.Action {
-	case "buy", "sell":
-		return exchange(ch, cmd)
-	case "deposit", "withdraw":
-		return transfer(ch, cmd)
-	default:
-		return bank(ch, cmd)
-	}
+	return ""
 }
 
 // Both wallet balances are unsigned 32-bit GP represented as decimal strings.
@@ -230,7 +242,7 @@ func exchange(ch *store.Change, cmd Command) string {
 			if l.Price != strconv.Itoa(d.Sell) {
 				return "PRICE_CHANGED"
 			}
-			if d.Rare && !cmd.Confirm {
+			if (d.Rare || b.Bag[i].Upgrade > 0 || b.Bag[i].Misses > 0) && !cmd.Confirm {
 				return "CONFIRM_RARE"
 			}
 			if b.Bag[i].Bound {
@@ -284,11 +296,7 @@ func transfer(ch *store.Change, cmd Command) string {
 	if cmd.Amount <= 0 || cmd.Amount > x.Qty {
 		return "INVALID_AMOUNT"
 	}
-	id := ""
-	if cmd.Amount == x.Qty {
-		id = x.ID
-	}
-	if !insert(to, x.Kind, cmd.Amount, id, x.Bound) {
+	if !insertItem(to, x, cmd.Amount) {
 		return full
 	}
 	take(from, i, cmd.Amount)

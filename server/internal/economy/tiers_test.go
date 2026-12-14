@@ -4,6 +4,7 @@ import (
 	"strconv"
 	"testing"
 
+	"lrmm/content"
 	"lrmm/internal/maps"
 	"lrmm/internal/store"
 )
@@ -28,7 +29,7 @@ func TestProgressionGear(t *testing.T) {
 	if _, err := Publication(f.Atlas); err != nil {
 		t.Fatal(err)
 	}
-	if len(offers) != 62 || len(items) != 91 {
+	if len(offers) != 62 || len(items) != 80+len(content.Current.Items)+len(content.Gear) {
 		t.Fatal("catalog sizes")
 	}
 	for typ := range 4 {

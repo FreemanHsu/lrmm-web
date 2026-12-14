@@ -52,7 +52,7 @@ test('mix requires a directed preview, fresh review, exact instances and unlocke
  ui.mix(false);ui.game.net.gameOp={id:'pending'};ui.mix(true);ui.game.net.gameOp=null;
  assert.deepEqual(calls,[]);
  ui.mix(false);ui.mix(true);ui.mix(true);
- assert.deepEqual(calls,[['pet_mix',{target:'a',other:'c',confirm:true}]]);
+ assert.deepEqual(calls,[['pet_mix',{target:'a',other:'c',price:'200',amount:79,confirm:true}]]);
 });
 
 test('a stale pointer cannot move a replacement pet or fall through to owner movement',()=>{

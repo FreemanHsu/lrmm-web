@@ -33,6 +33,11 @@ func TestTradePlan(t *testing.T) {
 	raw, _ := json.Marshal(states)
 	out, err := PlanTrade(order, states)
 	check(t, err)
+	for _, state := range out {
+		if !state.Assets.RecipeDex["2+85"] || state.Assets.RecipeDex["85+2"] {
+			t.Fatal("missing or reversed trade discovery")
+		}
+	}
 	checkOriginal, _ := json.Marshal(states)
 	if string(checkOriginal) != string(raw) {
 		t.Fatal("mutated input")

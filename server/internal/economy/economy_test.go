@@ -404,3 +404,20 @@ func TestRoadsideShopsAndQuestStacks(t *testing.T) {
 		t.Fatal(f.Hero.Gold)
 	}
 }
+
+func TestUpgradedOrdinarySale(t *testing.T) {
+	f := setup(t)
+	f.Assets.Bag = []store.Item{{ID: "hat", Kind: 201, Upgrade: 10, Qty: 1}}
+	cmd := f.order("sell")
+	cmd.Lines = []Line{{ID: "hat", Qty: 1, Price: "10"}}
+	cmd.Price = "10"
+	if items[201].Rare || !visibleItems(f.Assets)[5407].BoundNoSale {
+		t.Fatal("sale fixture")
+	}
+	f.check(cmd, "CONFIRM_RARE")
+	cmd.Confirm = true
+	f.check(cmd, "")
+	if f.Hero.Gold != "1010" || len(f.Assets.Bag) > 0 {
+		t.Fatal("sale receipt")
+	}
+}

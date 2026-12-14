@@ -55,6 +55,7 @@ func recoverHero(ch *store.Change) {
             ['git', 'show', f'{S82}:server/acceptance/v010/sim/arena.go.txt'], cwd=ROOT))
     else:
         shutil.copyfile(HERE / 'arena.go.txt', overlay)
+        shutil.copyfile(HERE / 'pets.go.txt', target / 'internal/pets/v010sim_profile.go')
     digest = hashlib.sha256()
     for path in sorted(target.rglob('*')):
         if path.is_file():
@@ -69,6 +70,7 @@ def run():
     mode.add_argument('--v09', action='store_true', help='archived v0.9 with S8.2 driver')
     mode.add_argument('--s82', action='store_true', help='archived S8.2 with original driver')
     mode.add_argument('--expanded', action='store_true', help='play all published chapter quests')
+    parser.add_argument('--preset',choices=('standard','casual','test'),default='standard')
     parser.add_argument('--seeds', default='41,81,121')
     parser.add_argument('--classes', default='0,1,2,3')
     parser.add_argument('--params', type=Path, default=HERE / 'params.json')
@@ -79,6 +81,8 @@ def run():
     if args.expanded and args.intro:
         parser.error('chapter campaigns require the complete route')
     archive = BASE if args.v09 else S82 if args.s82 else None
+    if archive and args.preset != 'standard':
+        parser.error('archived drivers use their standard preset')
     if args.out.exists():
         parser.error('choose a new output path')
     for raw, limit in ((args.seeds, 2**64), (args.classes, 4)):
@@ -102,6 +106,7 @@ def run():
         out = Path(temp) / 'rows.jsonl'
         env = dict(os.environ, GOENV='off', GOWORK='off', GOPROXY='off',
                    GOPATH=str(ROOT / 'var/s1/go'), GOCACHE=str(VAR / 'balance-buildcache'),
+                   LRMM_SIM_PRESET=args.preset,
                    LRMM_SIM_EXPANDED='yes' if args.expanded else '',
                    LRMM_SIM_INTRO=args.intro or '', LRMM_SIM_OUT=str(out), LRMM_SIM_SEEDS=args.seeds,
                    LRMM_SIM_CLASSES=args.classes, LRMM_SIM_PARAMS=json.dumps(params))
@@ -116,6 +121,7 @@ def run():
                         seeds=list(map(int, args.seeds.split(','))))
             if args.expanded:
                 meta['expanded'] = True
+                meta['audit'] = params['party_kills'] > 0
             if args.s82:
                 meta['snapshot'] = 'S8.2'
             if args.intro:

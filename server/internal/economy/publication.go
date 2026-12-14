@@ -2,6 +2,7 @@ package economy
 
 import (
 	"fmt"
+	"lrmm/content"
 	"lrmm/internal/maps"
 	"lrmm/internal/store"
 	"lrmm/internal/tuning"
@@ -20,6 +21,9 @@ func SoldHere(kind int) bool {
 	return slices.ContainsFunc(offers, func(x offer) bool { return x.Kind == kind })
 }
 func Publication(a *maps.Atlas) (map[string]any, error) {
+	if err := validateGear(); err != nil {
+		return nil, err
+	}
 	if itemCollision != 0 {
 		return nil, fmt.Errorf("duplicate item %d", itemCollision)
 	}
@@ -46,5 +50,6 @@ func Publication(a *maps.Atlas) (map[string]any, error) {
 		}
 		bonuses[id] = []any{d.bonus, d.restore}
 	}
-	return map[string]any{"items": items, "effects": bonuses, "shelves": offers, "npcs": counters}, nil
+	return map[string]any{"items": items, "effects": bonuses, "shelves": offers, "npcs": counters,
+		"gear": content.Gear, "sets": content.Sets, "enhancement": enhancementRules()}, nil
 }

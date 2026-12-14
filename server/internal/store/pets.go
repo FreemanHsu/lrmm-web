@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"lrmm/internal/growth"
 	"maps"
 
 	"github.com/jackc/pgx/v5"
@@ -13,7 +14,7 @@ const (
 )
 
 func validPets(a Assets, validItem func(Item) bool) bool {
-	if a.MixSkill < 0 || len(a.Pets) > 103 {
+	if !validPetBook(a) || a.MixSkill < 0 || len(a.Pets) > 103 {
 		return false
 	}
 	for species, misses := range a.Pity {
@@ -28,7 +29,7 @@ func validPets(a Assets, validItem func(Item) bool) bool {
 		if p.ID == "" || ids[p.ID] || p.Kind <= 0 || p.Slot < 0 || p.Slot >= len(slots) || slots[p.Slot] {
 			return false
 		}
-		if p.Level < 1 || p.XP < 0 || p.Bonus < 0 || p.MaxHP <= 0 || p.HP < 0 || p.HP > p.MaxHP || p.MP < 0 || p.MP > p.MaxMP {
+		if p.IV < -8 || p.IV > 8 || p.Level < 1 || p.Level > growth.MaxLevel || p.XP < 0 || p.Bonus < 0 || p.MaxHP <= 0 || p.HP < 0 || p.HP > p.MaxHP || p.MP < 0 || p.MP > p.MaxMP {
 			return false
 		}
 		if g := p.Gear; g != (Item{}) && (g.Kind != petGear || g.Slot != -1 || !validItem(g)) {
@@ -61,6 +62,17 @@ func pickedCore(before, after []Pet, species int) bool {
 }
 
 func recordPets(ctx context.Context, tx pgx.Tx, id, version int64, old, a Assets, incoming map[string]any) error {
+	if incoming != nil && !persistentPetBook(old, a) {
+		return rejection("INVALID_ASSETS")
+	}
+	if !maps.Equal(old.PetDex, a.PetDex) || !maps.Equal(old.RecipeDex, a.RecipeDex) || !maps.Equal(old.MixMiss, a.MixMiss) || !maps.Equal(old.MixBound, a.MixBound) {
+		snapshot := func(v Assets) map[string]any {
+			return map[string]any{"pet_dex": v.PetDex, "recipe_dex": v.RecipeDex, "mix_miss": v.MixMiss, "mix_bound": v.MixBound}
+		}
+		if _, err := tx.Exec(ctx, `INSERT INTO collection_ledger(character_id,version,prior,current_state) VALUES ($1,$2,$3,$4)`, id, version, snapshot(old), snapshot(a)); err != nil {
+			return err
+		}
+	}
 	if old.MixSkill != a.MixSkill || !maps.Equal(old.Pity, a.Pity) {
 		if _, err := tx.Exec(ctx, `INSERT INTO pet_progress_ledger(character_id,version,pity_before,pity_after,mix_before,mix_after)
  VALUES ($1,$2,$3,$4,$5,$6)`, id, version, old.Pity, a.Pity, old.MixSkill, a.MixSkill); err != nil {
@@ -83,7 +95,7 @@ func recordPets(ctx context.Context, tx pgx.Tx, id, version int64, old, a Assets
 		switch {
 		case !ok:
 			changes = append(changes, delta{pet.ID, incoming[pet.ID], &pet})
-		case prior.Kind != pet.Kind || prior.Bound && !pet.Bound:
+		case !immutablePet(prior, pet):
 			return rejection("INVALID_ASSETS")
 		case pet != prior:
 			changes = append(changes, delta{pet.ID, &prior, &pet})

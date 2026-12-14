@@ -64,9 +64,14 @@ func (s *simRun) attempt(m combat.Encounter) bool {
 			c.Admission = c.Hero.ID
 			c.Mode = "round"
 		}
+		if p.r.Mode == "observer" && i == 2 {
+			c.Target = ""
+			crew[i] = c
+			continue
+		}
 		for _, pet := range p.Assets.Pets {
 			if pet.Place == "team" {
-				c.Team = append(c.Team, combat.Companion{Pet: pets.Effective(pet, p.Hero.Level), Race: pets.Race(pet.Kind), GearPower: pets.GearBonus(pet), Cell: m.Cell})
+				c.Team = append(c.Team, combat.Companion{Pet: pets.Effective(pet, p.Hero.Level), Race: pets.Race(pet.Kind), GearPower: pets.PowerBonus(pets.Effective(pet, p.Hero.Level)) + pets.GearBonus(pet), Cell: m.Cell})
 			}
 		}
 		key := store.CareerKey(p.Hero.Type)
@@ -179,7 +184,7 @@ func (s *simRun) accept(p *simActor, award payout) {
 	for _, d := range r.Drops {
 		if d.Kind > coreBase {
 			p.r.CoreDrops++
-			if len(p.Assets.Pets) >= 3 || p.r.Mode != "solo" {
+			if !(p.r.Mode == "workshop" && p.catchKind > 0 && d.Kind == coreBase+p.catchKind) && (len(p.Assets.Pets) >= 3 || p.r.Mode != "solo") {
 				continue
 			}
 		}

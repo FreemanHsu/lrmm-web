@@ -159,7 +159,7 @@
       details("宠物与宠装", table(["宠物", "经验", "生命", "魔法", "装备"], (a.pets || []).map(v =>
         [pet(v), v.xp, v.hp + "/" + v.max_hp, v.mp + "/" + v.max_mp, item(v.gear)]))));
     const progress = [];
-    for (const [key, title] of Object.entries({ quests: "任务", flags: "标记", skills: "技能", pity: "核心保底", material_miss: "材料未中", grants: "已领取" })) {
+    for (const [key, title] of Object.entries({ quests: "任务", flags: "标记", skills: "技能", pity: "核心保底", material_miss: "材料未中", pet_dex: "宠物图鉴", recipe_dex: "合成图鉴", mix_miss: "合成未中", mix_bound: "合成绑定", grants: "已领取" })) {
       for (const [id, value] of Object.entries(a[key] || {})) progress.push([title, id, value === true ? "是" : value]);
     }
     box.append(details("任务、技能与保底", table(["类别", "编号", "状态"], progress)),

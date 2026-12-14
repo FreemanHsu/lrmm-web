@@ -97,6 +97,16 @@ def ownership(events, identity, opening, seen, r):
     return current if cut<0 else {k:opening_bound(v) for k,v in current.items()}
 
 
+def adventure_record(value):
+    # Before 014 this field was absent. A nil Go map in the journal is
+    # JSON null, while an empty map in the asset snapshot is omitted.
+    record = dict(value)
+    if record.get('material_miss') is None:
+        record['material_miss'] = {}
+    assert type(record['material_miss']) is dict
+    return record
+
+
 def check(rows):
     seen = set()
     zones = json.loads((ROOT/'server/internal/maps/atlas.json').read_bytes())['zones']
@@ -104,10 +114,10 @@ def check(rows):
         state = r['state']
         assert r['receipts']==state['version']
         assert [row[0] for row in r['operations']]==list(range(1,state['version']+1))
-        journal={'skills':{},'quests':{},'flags':{}}
+        journal=adventure_record({'skills':{},'quests':{},'flags':{}})
         for e in r['adventure']:
-            assert journal==e['prior']
-            journal=e['current_state']
+            assert journal==adventure_record(e['prior'])
+            journal=adventure_record(e['current_state'])
             if e['reason']=='travel':
                 assert e['destination'] in zones[e['origin']]['travel']
                 assert e['origin'] in zones[e['destination']]['travel']
@@ -117,7 +127,8 @@ def check(rows):
                 rewards=[k for ver,k in r['rewards'] if ver==e['version']]
                 assert len(rewards)==1 and rewards[0].startswith('quest:')
                 assert journal['quests'][rewards[0].split(':')[1]]==2
-        assert all(journal[key]==state[key] for key in journal)
+        terminal=adventure_record(state)
+        assert all(journal[key]==terminal[key] for key in journal)
         assert all(1<=v['version']<=r['receipts'] for table in ('gp','items','pets','pet_progress','adventure') for v in r[table])
         assert sorted(r['grants'])==sorted(k for k,v in state['grants'].items() if v)
         wallet = bank = 0

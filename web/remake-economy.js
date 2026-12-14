@@ -3,9 +3,13 @@
 (function(root){
 'use strict';
 const services={shop:'商店',storage:'仓库'};
-const parts={weapon:'武器',armor:'防具',gloves:'手套'};
+const collection=typeof module==='object'&&module.exports?require('./remake-collection.js'):root.RemakeCollection;
+const {parts,detail}=collection;
 const bySlot=(a,b)=>a.slot-b.slot;
 const valid=n=>Number.isSafeInteger(n)&&n>0;
+function refinement(i){
+ return (Number(i.upgrade)>0?' +'+i.upgrade:'')+(Number(i.misses)>0?' · 连败 '+i.misses:'');
+}
 function order(rows){
  const lines=[],summary=[];
  let total=0n,rare=false;
@@ -15,8 +19,8 @@ function order(rows){
   const {id,slot,qty,price}=r;
   lines.push(id?{id,slot,qty,price}:{slot,qty,price});
   total+=BigInt(qty)*BigInt(price);
-  summary.push((r.rare?'★':'')+r.name+' ×'+qty+'（格 '+(slot+1)+'）');
-  rare||=!!r.rare;
+  summary.push((r.rare?'★':'')+r.name+refinement(r)+' ×'+qty+'（格 '+(slot+1)+'）');
+  rare||=!!r.rare||Number(r.upgrade)>0||Number(r.misses)>0;
  }
  return {lines,price:String(total),rare,summary:summary.join('、')};
 }
@@ -67,7 +71,7 @@ class RemakeEconomy {
   bag.before(header);
   const shop=section('shop'),storage=section('storage');
   const confirm=make('div','rare-sale');
-  confirm.append(make('strong','','确认出售稀有物品？'),make('p','sale-details'),
+  confirm.append(make('strong','','确认出售稀有或强化物品？'),make('p','sale-details'),
    line(button('sell-cancel','取消',()=>this.cancel()),button('sell-confirm','确认出售',()=>this.submit('sell',true))));
   this.shelf=make('select','shop-tier');
   this.shelf.setAttribute('aria-label','商店等级与补给');
@@ -75,6 +79,7 @@ class RemakeEconomy {
    this.shelf.add(new Option(label,String(i)));
   }
   this.shelf.onchange=()=>this.filterShop();
+  this.workshop=new collection.Workshop(game,ui,shop);
   shop.append(make('b','','购买 · 货位 / 单价 / 数量'),this.shelf,make('div','shop-buy'),trade('buy'),
    make('b','','出售 · 背包格 / 单价 / 数量'),make('div','shop-sell'),trade('sell'),confirm);
   storage.append(line(make('strong','vault-capacity'),action('deposit','存入选中物品')),
@@ -89,6 +94,7 @@ class RemakeEconomy {
  }
  clear(){
   const {el}=this.ui;
+  this.workshop.clear();
   this.data=this.selection=this.stored=this.service=this.version=null;
   this.open(false);
   for(const id of ['gear-list','gear-effective','vault-list','shop-buy','shop-sell','item-name','item-description',
@@ -104,7 +110,7 @@ class RemakeEconomy {
   this.toggle.setAttribute('aria-expanded',String(show));
   this.toggle.textContent=show?'收起物品':'物品与商店';
   if(!show){
-   this.service=null;this.cancel();
+   this.service=null;this.cancel();this.workshop.panel.open=false;
    for(const input of this.panel.querySelectorAll('#shop-buy input,#shop-sell input'))input.value='';
   }
   else{
@@ -151,12 +157,13 @@ class RemakeEconomy {
   if(!e)return;
   this.toggle.hidden=false;
   this.data={...e};
+  this.workshop.show();
   if(old&&this.version===w.game.version&&old.version===e.version){
    for(const key in services)this.data[key]=displayedOffer(old[key],e[key],this.service===key);
    if(old.shop?.quote!==this.data.shop?.quote){
     this.cancel();
     this.catalog('buy',this.data.shop?.lines||[]);
-    this.catalog('sell',(w.game.bag||[]).filter(i=>e.items[i.kind].sell!=='0'));
+    this.catalog('sell',(w.game.bag||[]).filter(i=>e.items[i.kind].sell!=='0'&&!(i.bound&&e.items[i.kind].bound_no_sale)));
    }
    return;
   }
@@ -169,8 +176,8 @@ class RemakeEconomy {
   const list=(id,items,selection)=>{
    const rows=[...items].sort(bySlot).map(i=>{
     const li=make('li'),name=e.items[i.kind].name;
-    Object.assign(li.dataset,{id:i.id,kind:i.kind,slot:i.slot,qty:i.qty});
-    const b=make('button','','格 '+(i.slot+1)+'　'+name+' ×'+i.qty+(i.bound?' · 绑定':''));
+    Object.assign(li.dataset,{id:i.id,kind:i.kind,slot:i.slot,qty:i.qty,upgrade:i.upgrade||0,misses:i.misses||0});
+    const b=make('button','','格 '+(i.slot+1)+'　'+name+detail(i)+' ×'+i.qty+(i.bound?' · 绑定':''));
     b.onclick=()=>{
      this[selection]=i.id;
      el(selection==='stored'?'vault-amount':'item-amount').value=1;
@@ -187,7 +194,7 @@ class RemakeEconomy {
   gear.replaceChildren();
   for(const [key,title] of Object.entries(parts)){
    const i=e.gear?.[key];
-   const row=line(make('span','',title+' · '+(i?e.items[i.kind].name+(i.bound?' · 绑定':''):'未装备')));
+   const row=line(make('span','',title+' · '+(i?e.items[i.kind].name+detail(i)+(i.bound?' · 绑定':''):'未装备')));
    if(i){
     row.dataset.kind=i.kind;row.dataset.id=i.id;
     row.append(button('unequip-'+key,'卸下',()=>this.game.net.game('unequip',{target:i.id})));
@@ -195,11 +202,11 @@ class RemakeEconomy {
    gear.append(row);
   }
   const s=e.effective;
-  el('gear-effective').textContent='含装备　力 '+s.str+'　敏 '+s.dex+'　准 '+s.aim+'　幸 '+s.luck;
+  el('gear-effective').textContent='含装备　力 '+s.str+'　敏 '+s.dex+'　准 '+s.aim+'　幸 '+s.luck+(e.sets||[]).map(x=>' · '+x.name+'套装').join('');
   el('bank-balance').textContent='存款 '+e.bank+' GP · 其中绑定 '+(e.bound_bank||0)+' GP，存取优先转移绑定金币';
   el('vault-capacity').textContent='仓库 '+vault.length+' / 80';
   this.catalog('buy',this.data.shop?.lines||[]);
-  this.catalog('sell',bag.filter(i=>e.items[i.kind].sell!=='0'));
+  this.catalog('sell',bag.filter(i=>e.items[i.kind].sell!=='0'&&!(i.bound&&e.items[i.kind].bound_no_sale)));
  }
  catalog(key,items){
   const {el,make,line}=this.ui;
@@ -209,9 +216,9 @@ class RemakeEconomy {
    input.type='number';input.min=0;input.placeholder='0';
    input.max=key==='sell'?i.qty:999;
    Object.assign(input.dataset,{kind:i.kind,slot:i.slot,price});
-   if(i.id)input.dataset.id=i.id;
+   if(i.id)Object.assign(input.dataset,{id:i.id,upgrade:i.upgrade||0,misses:i.misses||0});
    const wear=def.part?' Lv.'+def.level+(def.template!=null?' · '+['迪特','简','芬莉','波伊'][Number(def.template)]:''):'';
-   const text=(i.slot+1)+' · '+(def.rare?'★':'')+def.name+wear+(i.id?' ×'+i.qty:'')+' · '+price+' GP'+(i.bound?' · 售得绑定金币':'');
+   const text=(i.slot+1)+' · '+(def.rare?'★':'')+def.name+refinement(i)+wear+(i.id?' ×'+i.qty:'')+' · '+price+' GP'+(i.bound?' · 售得绑定金币':'');
    input.setAttribute('aria-label',text);
    input.oninput=()=>{this.cancel();this.paint()};
    const row=line(make('span','',text),input);
@@ -232,10 +239,10 @@ class RemakeEconomy {
  }
  draft(key){
   return order([...this.ui.el('shop-'+key).querySelectorAll('input')].map(input=>{
-   const {kind,id,slot,price}=input.dataset;
+   const {kind,id,slot,price,upgrade,misses}=input.dataset;
    const {rare,name}=this.data.items[kind];
    const qty=input.validity.badInput?NaN:Number(input.value);
-   return {id,slot:Number(slot),price,qty,max:Number(input.max||Number.MAX_SAFE_INTEGER),rare,name};
+   return {id,upgrade,misses,slot:Number(slot),price,qty,max:Number(input.max||Number.MAX_SAFE_INTEGER),rare,name};
   }));
  }
  resetDraft(key){
@@ -290,6 +297,7 @@ class RemakeEconomy {
   if(!this.data||this.panel.hidden)return;
   const {el,set}=this.ui,{game:g,player}=this.game.w,e=this.data;
   const op=this.game.net.gameOp,busy=!!op?.id;
+  this.workshop.show();
   const disable=(id,blocked=false)=>{el(id).disabled=busy||blocked};
   for(const [key,name] of [['equipment','装备'],['supplies','药水和回城卷']]){
    const taken=!!g.grants?.[key];
@@ -302,7 +310,7 @@ class RemakeEconomy {
   }
   const selected=g.bag?.find(i=>i.id===this.selection);
   const def=selected&&e.items[selected.kind];
-  set(el('item-name'),selected?'格 '+(selected.slot+1)+' · '+def.name:'先选择背包物品');
+  set(el('item-name'),selected?'格 '+(selected.slot+1)+' · '+def.name+detail(selected):'先选择背包物品');
   set(el('item-description'),def?[def.description,def.level>=20&&['armor','weapon'].includes(def.part)?'沿用职业基础造型':'',def.level?'Lv.'+def.level:'',def.limit>1?'堆叠上限 '+def.limit:''].filter(Boolean).join(' · '):'移动整格物品，拆分或合堆时填写数量。');
   const amount=el('item-amount').valueAsNumber,slot=el('item-slot').valueAsNumber;
   const destination=!selected||!valid(slot)||slot>80||slot===selected.slot+1;

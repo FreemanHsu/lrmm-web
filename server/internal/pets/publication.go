@@ -21,10 +21,16 @@ func Publication() (map[string]any, error) {
 			}
 		}
 	}
+	if len(entries) > 350 || len(costs) > 180 {
+		return nil, fmt.Errorf("discovery capacity exceeded")
+	}
+	if len(content.RecipeDirections) != len(costs) {
+		return nil, fmt.Errorf("published recipe count mismatch")
+	}
 	directions := [][6]int{}
 	for k, cost := range costs {
 		r, ok := recipes[k]
-		if !ok || r.mainGrade < 0 || r.subGrade < 0 || species[k[0]].level+2*r.mainGrade > 200 || species[k[1]].level+2*r.subGrade > 200 || cost <= 0 || !species[r.result].enabled || !species[k[0]].enabled || !species[k[1]].enabled {
+		if !ok || content.RecipeDirections[k] == "" || r.mainGrade < 0 || r.subGrade < 0 || species[k[0]].level+2*r.mainGrade > 200 || species[k[1]].level+2*r.subGrade > 200 || cost <= 0 || !species[r.result].enabled || !species[k[0]].enabled || !species[k[1]].enabled {
 			return nil, fmt.Errorf("invalid recipe %v", k)
 		}
 		directions = append(directions, [6]int{k[0], k[1], r.result, r.mainGrade, r.subGrade, cost})
@@ -46,7 +52,20 @@ func Publication() (map[string]any, error) {
 	if len(entries) != len(available) {
 		return nil, fmt.Errorf("unobtainable species")
 	}
-	return map[string]any{"pets": entries, "cores": cores, "grade_levels": 2, "recipes": directions}, nil
+	for _, v := range volumes {
+		if costs[[2]int{v.Main, v.Sub}] <= 0 {
+			return nil, fmt.Errorf("missing chapter direction %s", v.Title)
+		}
+		if v.Quest != 0 && !slices.ContainsFunc(content.Current.Quests, func(q content.Quest) bool { return q.ID == v.Quest }) {
+			return nil, fmt.Errorf("missing chapter quest %d", v.Quest)
+		}
+	}
+	profiles := map[int]any{}
+	for k := range entries {
+		a := role(k)
+		profiles[k] = []any{a.role, a.affinity, a.hp, a.mp, a.power}
+	}
+	return map[string]any{"books": volumes, "growth": profiles, "iv_bound": 8, "mix_pity": 3, "pets": entries, "cores": cores, "grade_levels": 2, "recipes": directions}, nil
 }
 
 var extensionErr error

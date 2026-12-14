@@ -71,6 +71,19 @@ func validateGraph(a *maps.Atlas, encounters []combat.Encounter, companions map[
 			items[d[0]] = true
 		}
 	}
+	ordinary := map[int]bool{}
+	for _, e := range encounters {
+		if !e.Boss {
+			for _, d := range e.Drops {
+				if d[1] > 0 {
+					ordinary[d[0]] = true
+				}
+			}
+		}
+	}
+	if err := economy.ValidateWorkshopSources(ordinary); err != nil {
+		return err
+	}
 	for _, r := range content.Current.Spawns {
 		if err := verify(r.Map, r.Cell); err != nil {
 			return err
