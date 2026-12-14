@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[I41、I78、I83](systems/interface.tsv) 增补[十 AB](../evidence/client-phase-10/stage-acceptance.md)。原服会长核过移除后一名会长、两名会员的名单和频道入口。退会与移除两端均无正文或输入框。实测草稿清除和独立重登。未新增送达样本，也未核实原版井号快捷输入或个人记录编辑。
+
 [W27](systems/world.tsv) 与 F12、F16 补[九 AI、AJ](../evidence/client-phase-9/travel.md)。五城费用帮助函数与菜单顺序取自 D025，四个方向实测原服首页和网页取消。马吉利塔与鲁狄斯有旧往返实证，其他城际方向尚无支付落地记录。没有扩大 352 项目录。
 
 [七 P](../evidence/client-phase-7/chat.md)补 F14 与 [I51、I54、I55、I57](systems/interface.tsv)。原服名单晚于入图，网页实测三次可见，答复和私聊并发为离线样例。[九 AH](../evidence/client-phase-9/art.md)补 F03、F04、F12，五套原件的攻击第二层已逐帧对照网页，仍缺原版窗口与现场动画对照。352 项目录不变。

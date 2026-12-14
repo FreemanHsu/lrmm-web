@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+在「社交 → 公会」查看会员名单。隔离公会的频道权限按当前名单核对，离会后不显示频道。刷新名单或重载页面会清空未发送的草稿。见[三端复验](docs/evidence/client-phase-10/stage-acceptance.md)。
+
 从「NPC 与旅行」选择本城莫纳斯，可预览[五城收费旅行](docs/WORLD-LOOP.md)。每程 500 GP，确认前可取消。原服已验马吉利塔与鲁狄斯往返，其他方向见[预览和落点记录](docs/evidence/client-phase-9/travel.md)。
 
 进入游戏后，从「社交」打开「聊天与好友」。首次进入时先等[好友名单](docs/evidence/client-phase-7/chat.md)同步。构建本地缓存时请一并生成[牧场五种攻击特效](docs/evidence/client-phase-9/art.md)，完整清单现有 852 项。

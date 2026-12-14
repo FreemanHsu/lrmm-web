@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[十 AB](evidence/client-phase-10/guild-research.md) 将隔离公会的当前频道名单与建会发起人、管理行为分开。原服网关用完整名单、已核会号和本机授权范围决定频道权限，会员编号不传入网页。社交面板按同一角色、会名及名单版本更新。会籍失效时清空正文和草稿，保留无操作权限的只读视图适配。
+
 [好友](evidence/client-phase-7/chat.md)请求排队时只占用请求号，取得写锁再检查邀请和实例。联系人答复只更新名单，保留同期的频道、消息和可见对象。[牧场](evidence/client-phase-9/art.md)用 GameplayUI 已选好的攻击步，主体绘制后由 RanchEffects 合成标记像素。首次绘制对应角色才加载带完整性校验的脚本，失败时仍画主体。
 
 [公会仓库](evidence/client-phase-10/events.md)由 guild_store 在读取和归还前分别核当前连接、入图及会员名单。social-ui 只把同一次查询的仓库状态合入现有名单，保留期间收到的频道消息。撤权会使旧结果失效。[逐图核对](evidence/client-phase-9/coverage-delivery.tsv)只在离线工具中运行，网页不读取审计留档。
