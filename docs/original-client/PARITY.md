@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[悬浮石](../evidence/client-phase-9/sky.md)补 F01–05。189–198、212–215 原任务图已核，按服务器已下发的日志显示。原图文字保留，追加的本服材料说明属于网页功能。尚无原版程序现场比对、通行或交付实证。
+
 [十 T](../evidence/client-phase-10/events.md)补 I112。同名体验人物的五处出生点和首页分类脚本一致。[十 U](../evidence/client-phase-10/stage-acceptance.md)补米格瑞塔、黑尔斯波和贝赫鲁实服三类清单。[九 X](../evidence/client-phase-9/travel.md)与[十 V](../evidence/client-phase-10/events.md)补鲁狄斯三类清单、莫纳斯两城各一次 500 GP 扣款及抵达。已证实物品发放仍只覆盖马吉利塔。原版程序的确认窗和异常处理另验。[八 W](../evidence/client-phase-8/stage-acceptance.md)另核网页版浏览器中断后重登对账，未据此推断原版程序的断线处理。
 
 [九 V](../evidence/client-phase-9/tree-inquiry.md)补任务日志与人物对话。33 张任务图来自自有原件，六处停发奖励及背包数量为网页说明。「查看路线」为网页预览。没有新增原版 Windows 程序操作、实服交付或占卜师入场证据。

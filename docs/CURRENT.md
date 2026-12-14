@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-14
 
+[九 Y、九 Z](evidence/client-phase-9/sky.md)核对悬浮石原图和天空之城石像。任务窗已接入只读材料提示，未开放传送或兑换。没有新实玩和额外资产变化。
+
 [九 X](evidence/client-phase-9/travel.md)甲经莫纳斯从马吉利塔往返鲁狄斯，共付 1000 GP，戒指未消耗。重登 057（155，103），余额 107905178 GP。[十 V](evidence/client-phase-10/events.md)完成第五城三类清单复验。步行经鲁狄斯南部仍有阵亡风险。甲至戊均已下线。
 
 [八 W](evidence/client-phase-8/stage-acceptance.md)实测一次合成后断开本机浏览器回复。原服随机失败，复活与合成共扣 6962 GP，双宠消失。独立重登确认 18 宠和原装备。[十 T](evidence/client-phase-10/events.md)支持五城体验道具分类，只在原来验证过的入口保留限定领取。
