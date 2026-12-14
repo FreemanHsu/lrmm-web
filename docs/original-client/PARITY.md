@@ -1,6 +1,6 @@
 # R6　原版和网页逐项对照
 
-[十 T](../evidence/client-phase-10/events.md)补 I112。同名体验人物的五处出生点和首页分类脚本一致。新增四处已做网页合成状态复验，实际发放证据仍只覆盖马吉利塔。[八 W](../evidence/client-phase-8/stage-acceptance.md)另核网页版浏览器中断后重登对账，未据此推断原版程序的断线处理。
+[十 T](../evidence/client-phase-10/events.md)补 I112。同名体验人物的五处出生点和首页分类脚本一致。[十 U](../evidence/client-phase-10/stage-acceptance.md)补米格瑞塔、黑尔斯波和贝赫鲁实服三类清单。鲁狄斯仅核原件和网页合成状态，实际发放证据仍只覆盖马吉利塔。[八 W](../evidence/client-phase-8/stage-acceptance.md)另核网页版浏览器中断后重登对账，未据此推断原版程序的断线处理。
 
 [九 V](../evidence/client-phase-9/tree-inquiry.md)补任务日志与人物对话。33 张任务图来自自有原件，六处停发奖励及背包数量为网页说明。「查看路线」为网页预览。没有新增原版 Windows 程序操作、实服交付或占卜师入场证据。
 

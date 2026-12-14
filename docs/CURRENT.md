@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-14
 
+[十 U](evidence/client-phase-10/stage-acceptance.md)新增三城实服分类，合计四城。鲁狄斯仅离线验证分类。乙已重登 057（175，84）后下线。新增五城路标，前往鲁狄斯南部会提前提示阵亡风险。[九 W](evidence/client-phase-9/travel.md)另核双向收费脚本，未执行。
+
 [八 W](evidence/client-phase-8/stage-acceptance.md)实测一次合成后断开本机浏览器回复。原服随机失败，复活与合成共扣 6962 GP，双宠消失。独立重登确认 18 宠和原装备。[十 T](evidence/client-phase-10/events.md)支持五城体验道具分类，只在原来验证过的入口保留限定领取。
 
 [九 U 与九 V](evidence/client-phase-9/tree-inquiry.md)已实走七处问路点。031 见艾娃后阵亡，普通复活回 057，未与她对话。任务目录 228 行，原图 33 张。十段神树说明按脚本列出材料，六处停发奖励另标。占卜师仍无已核入口。

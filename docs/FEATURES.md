@@ -1,6 +1,6 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
-[八 W](evidence/client-phase-8/stage-acceptance.md)补 F10–11。两宠移除、扣款、失败结果、技巧增长、浏览器断流与独立重登已核。[十 T](evidence/client-phase-10/events.md)补 I112。五城体验道具可浏览分类，四处新增入口未开放领取。
+[八 W](evidence/client-phase-8/stage-acceptance.md)补 F10–11。两宠移除、扣款、失败结果、技巧增长、浏览器断流与独立重登已核。[十 T](evidence/client-phase-10/events.md)补 I112。五城体验道具有步行路标。[十 U](evidence/client-phase-10/stage-acceptance.md)后四城已实测分类，鲁狄斯仅离线。四处新增入口未开放领取。
 
 [九 V](evidence/client-phase-9/tree-inquiry.md)补 F03、F04、F04-2。原版任务图新增 18 页。神树后续只展示当前任务与背包数，查询、消耗、随机奖励和未启用奖励分别标注。十一句终句可预览路线。问路与任务页均不解锁任务交付。
 

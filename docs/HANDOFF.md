@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-14
 
+[十 U](evidence/client-phase-10/stage-acceptance.md)乙已于 743 重登 057（175，84），与下文 720 相比只变位置。五端离线末行 1783、745、314、82、89。米格瑞塔、黑尔斯波、贝赫鲁三处分类已实测。共享场景合入时保留 dailyRouteText 的风险提示和五处路标，不覆盖并行线的 HUD 和相机。先核实际占用和未决。[九 W](evidence/client-phase-9/travel.md)仍未开放双向收费。
+
 [九 V](evidence/client-phase-9/tree-inquiry.md)回迁后，[八 W](evidence/client-phase-8/stage-acceptance.md)乙已重登至 720。057（115，112），43 级、3285641 XP、281464760 GP、18 宠，10 件装备原位。五端末行 1783、722、314、82、89 均离线。启动前先看[联合任务](tasks/CLIENT-7-10.md)，复核实际占用和未决。两次具体授权均已用完，禁止重放或补偿。重建缓存时用本分支的 build_quest_journal.py、build_npc_assets.py 和 815 项清单。
 
 [八 V](evidence/client-phase-8/skills.md) 更新乙和简的存档锚点。乙 057（176，81），简 057（173，81）。甲乙丙丁戊末行 1783、672、314、82、89，均离线。复核先查实际占用和未决，不重发。合入时保留共享场景改动，并接回 lowFireballBinding 的角色类型与绘制前绑定检查。
