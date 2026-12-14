@@ -1,6 +1,7 @@
 """Normal page pet18 quickbar preferences/preview; synthetic state, zero live API."""
 import argparse,gzip,json
 from offline_page import ROOT,run_page
+from experience_controls import SOURCE,front,close
 from test_pet_positive_offline import SETUP,HISTORY
 
 def verify(page,out,r):
@@ -11,9 +12,10 @@ def verify(page,out,r):
   r['checks'].append(label)
  page.evaluate(SETUP,s)
  check('quickbarIntegration.sources().some(s=>s.kind==="pet-skill"&&s.id===18&&s.caster===0)','normal page exposes only current supported caster18 source')
+ front(page,'system-panel')
  page.locator('#quickbar-source').select_option('pet-skill:18:0');page.locator('#quickbar-target').select_option('0');page.locator('#quickbar-bind').click()
  check('JSON.stringify(quickbarIntegration.ui.bindings[0])===JSON.stringify({kind:"pet-skill",id:18,caster:0})&&__calls.length===0','normal source dropdown binds exact three fields without POST')
- page.evaluate('document.activeElement.blur()');page.keyboard.press('F1')
+ close(page,'system-panel');page.keyboard.press('F1')
  check('petPositiveUI.preview?.caster.slot===0&&petPositiveUI.preview?.target.kind===3&&petPositiveUI.preview?.target.entry_generation===900&&__calls.length===0','normal F1 opens current caster owner preview without POST')
  check('!!quickbarIntegration.gate()&&!!worldPreview.petTargetGate()','preview retains shared skill lock')
  page.locator('#pet-positive-cancel').click();check('!petPositiveUI.busy&&__calls.length===0','normal cancel releases preview with zero POST')
@@ -32,4 +34,4 @@ def verify(page,out,r):
 
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--output',required=True);a=p.parse_args()
- raise SystemExit(run_page(a.output,'t1026-positive-quickbar-',(__file__,'tests/browser/test_pet_positive_offline.py',HISTORY),verify))
+ raise SystemExit(run_page(a.output,'t1026-positive-quickbar-',(__file__,SOURCE,'tests/browser/test_pet_positive_offline.py',HISTORY),verify))

@@ -305,7 +305,7 @@ class QuickbarIntegration {
    const blocked=ui.gate();if(blocked)return {ok:false,message:blocked};
    if(!current()||ui.selectedSlot!==binding.caster)return {ok:false,message:'当前出战宠或连接已变化，请重新选择。'};
    const selected=ui.select()===true;
-   if(selected&&(!current()||ui.selectedSlot!==binding.caster)){ui.cancel();return {ok:false,message:'当前出战宠或连接已变化，请重新选择。'}}
+   if(!current()||ui.selectedSlot!==binding.caster){if(selected)ui.cancel();return {ok:false,message:'当前出战宠或连接已变化，请重新选择。'}}
    return {ok:selected,message:selected?`已选择此出战宠施放${ui.skillLabel()}；请在技能面板确认或取消。`:'未能预览此宠技能，请核对当前宠物和目标。'};
   }
   if(binding.kind==='skill'){

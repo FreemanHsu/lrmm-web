@@ -20,6 +20,20 @@ function setup(s=state()){
  return {ui,live,view,calls,node:key=>nodes.get('pet-positive-'+key),event:(op,extra={},stream=live.generation)=>ui.onEvent({type:'pet_positive_operation',epoch:live.epoch,id:++id,operation:op,...extra},stream),stateEvent:(cap,op=null)=>ui.onEvent({type:'pet_positive_state',epoch:live.epoch,id:++id,capabilities:cap,operation:op}),get refreshes(){return refreshes},set shared(x){shared=x},set now(x){now=x},set uuid(x){context.crypto.randomUUID=()=>x}};
 }
 const tests=[],test=(name,fn)=>tests.push([name,fn]);
+test('same species returning to a slot needs a fresh selection and cannot inherit a failed cast',async()=>{
+ const x=setup();x.ui.selectCaster(1);x.ui.select();
+ const sent=x.ui.confirm(),r=x.calls[0];
+ x.event(receipt(r.body,'failed'));r.resolve({});await sent;
+ const c=caps(),row=c.casters[1],pet=x.ui.world.pets['0:1'];
+ pet.generation++;row.caster.generation=pet.generation;row.profile=profile(row.caster);
+ x.live.motion.get(2).generation=pet.generation;
+ x.stateEvent({casters:[]});x.stateEvent(c);x.ui.paint();
+ assert.equal(x.ui.select(),false);assert.equal(x.node('caster').value,'');
+ assert.match(x.node('status').textContent,/原出战槽 2 → 本人.*失败.*未观察到扣除 MP/);
+ assert.match(x.node('caster').children[0].textContent,/重新选择/);
+ x.ui.selectCaster('1');assert.equal(x.ui.select(),true);
+ assert.equal(x.ui.preview.caster.generation,pet.generation);assert.equal(x.calls.length,1);
+});
 test('module and injected document; literal names; three slots preview/cancel issue zero POST',async()=>{
  assert.equal(typeof require('../../web/pet-positive-ui.js'),'function');const x=setup(),before=copy(x.ui.world);
  assert.equal(x.node('caster').children.length,3);

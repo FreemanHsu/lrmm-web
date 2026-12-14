@@ -59,7 +59,7 @@ function stats(p){const s=p?.stats;return Array.isArray(s)&&s.length===14&&s.eve
 class PetPositiveUI {
  constructor(view,doc=globalThis.document){
   this.v=view;this.doc=doc;this.$=id=>(view.$||(key=>this.doc.getElementById(key)))('pet-positive-'+id);
-  this.serial=0;this.eventId=0;this.flight=null;this.operation=null;this.previous=null;this.retired=new Set();this.refreshed=new Set();this.selectedSlot=null;this.targetMode='owner';this.otherSlot=null;
+  this.serial=0;this.eventId=0;this.flight=null;this.operation=null;this.previous=null;this.retired=new Set();this.refreshed=new Set();this.resetChoices();
   // Older embedded fixtures/pages have no target selector. They stay owner-only.
   try{this.targetChoice=this.$('target')}catch{this.targetChoice=null}
   try{this.otherChoice=this.$('other-target');this.otherLabel=this.$('other-target-label')}catch{this.otherChoice=null;this.otherLabel=null}
@@ -68,6 +68,9 @@ class PetPositiveUI {
   if(this.targetChoice)this.targetChoice.onchange=()=>this.selectTarget(this.targetChoice.value);
   this.$('caster').onchange=()=>this.selectCaster(this.$('caster').value);
   this.$('select').onclick=()=>this.select();this.$('confirm').onclick=()=>this.confirm();this.$('cancel').onclick=()=>this.cancel();
+ }
+ resetChoices(){
+  this.selectedSlot=null;this.chosenCaster=null;this.targetMode='owner';this.otherSlot=null;this.chosenOther=null;
  }
  get busy(){return !!(this.preview||this.flight)}
  hasPreview(){return !!this.preview}
@@ -82,14 +85,14 @@ class PetPositiveUI {
   return (this.capabilities?.[this.targetMode==='other_pet'?'other_pet_casters':this.targetMode==='self_pet'?'self_casters':'casters']||[]).filter(row=>{const p=this.world.pets['0:'+row.caster.slot];return profile(row.profile,row.caster,this.targetMode==='self_pet',this.targetMode==='other_pet')&&p?.storage===0&&sameCaster(row.caster,p)&&p.variant===0&&p.stats_current===true&&stats(p)});
  }
  skillLabel(){return '遮蔽术3级'}
- selected(){return this.available().find(row=>row.caster.slot===this.selectedSlot)||null}
+ selected(){return this.available().find(row=>row.caster.slot===this.selectedSlot&&sameCaster(row.caster,this.chosenCaster))||null}
  owner(){const t={kind:3,id:this.world?.player?.entity_id,entry_generation:this.entry};return target(t)?t:null}
  currentOtherTarget(t){
   const p=this.world?.pets?.['0:'+t?.kind];
   return !!p&&p.storage===0&&p.slot===t.kind&&p.generation===t.generation&&p.resource===t.resource&&p.level===t.level&&t.id===this.world?.player?.entity_id&&t.entry_generation===this.entry;
  }
  otherTargets(row=this.selected()){return (row?.targets||[]).filter(t=>{const p=this.world?.pets?.['0:'+t.kind];return target(t,row.caster,false,true)&&this.currentOtherTarget(t)&&p.variant===0&&p.stats_current===true&&stats(p)})}
- selectedOther(){return this.otherTargets().find(t=>t.kind===this.otherSlot)||null}
+ selectedOther(){return this.otherTargets().find(t=>t.kind===this.otherSlot&&sameTarget(t,this.chosenOther))||null}
  castTarget(c=this.selected()?.caster,self=this.targetMode==='self_pet',other=this.targetMode==='other_pet'){if(other)return this.selectedOther();const t=this.owner();if(!t)return null;if(self){if(!caster(c))return null;t.kind=c.slot;t.generation=c.generation}return t}
  ownerEffects(){const x=this.world?.skill_effects;return effects(x,this.epoch,this.world?.player?.entity_id)?x:null}
  position(slot,generation){
@@ -136,12 +139,15 @@ class PetPositiveUI {
  }
  selectOtherTarget(value){
   if(this.flight||this.targetMode!=='other_pet'||!this.otherChoice){this.paint();return false}
-  this.preview=null;this.otherSlot=uint(value,2)?value:typeof value==='string'&&/^[0-2]$/.test(value)?Number(value):-1;this.note='';this.paint();return !!this.selectedOther();
+  const slot=uint(value,2)?value:typeof value==='string'&&/^[0-2]$/.test(value)?Number(value):-1;
+  this.chosenOther=copy(this.otherTargets().find(t=>t.kind===slot));
+  this.preview=null;this.otherSlot=this.chosenOther?.kind??-1;this.note='';this.paint();return !!this.selectedOther();
  }
  selectCaster(value){
   if(this.flight)return false;
   const slot=uint(value,2)?value:typeof value==='string'&&/^[0-2]$/.test(value)?Number(value):-1;
-  this.preview=null;this.selectedSlot=slot;this.note='';this.paint();return !!this.selected();
+  this.chosenCaster=copy(this.available().find(row=>row.caster.slot===slot)?.caster);
+  this.preview=null;this.selectedSlot=this.chosenCaster?.slot??-1;this.note='';this.paint();return !!this.selected();
  }
  select(){
   this.paint();if(this.gate())return false;
@@ -182,7 +188,7 @@ class PetPositiveUI {
   const changed=this.epoch!==state.epoch||hasWorld&&(this.map!==w.map||this.actor!==w.player.entity_id||this.entry!==state.entry_generation);
   if(changed){
    for(const op of [this.flight,this.operation])if(op)this.retired.add(op.epoch+':'+op.request_id);
-   this.operation=null;this.previous=null;this.refreshed.clear();
+   this.operation=null;this.previous=null;this.refreshed.clear();this.resetChoices();
    if(state.ready===true&&hasWorld&&w.pets_snapshot_complete===true&&w.skills_snapshot_complete===true)this.flight=null;
   }
   this.serial++;this.epoch=state.epoch;this.stream=stream;this.world=w||null;this.snapshotReady=state.ready===true&&hasWorld;this.capabilities=capabilities(state.pet_positive_capabilities);this.preview=null;this.note='';this.eventId=uint(state.last_event_id)?state.last_event_id:0;
@@ -231,7 +237,19 @@ class PetPositiveUI {
   }
   if(this.current(token))this.paint();if(refresh)await this.refreshOnce(token);return true;
  }
- describe(op){const text=(op.kind==='pet_positive'?labels:selfLabels)[op.status];return op.kind==='pet_positive_other'?`对出战槽 ${op.target.kind+1} 目标宠：${text}`:text}
+ describe(op){
+  const text=(op.kind==='pet_positive'?labels:selfLabels)[op.status];
+  const other=op.kind==='pet_positive_other';
+  const old=op.prior_session||!sameCaster(op.caster,this.world?.pets?.['0:'+op.caster.slot])||
+   other&&!this.currentOtherTarget(op.target);
+  const target=other?'出战槽 '+(op.target.kind+1):op.kind==='pet_positive_self'?'施法宠自己':'本人';
+  return (old?'原出战槽 ':'出战槽 ')+(op.caster.slot+1)+' → '+target+'。'+text+
+   (op.status==='failed'?'此次未观察到扣除 MP。':'');
+ }
+ prompt(options,subject){
+  const o=this.doc.createElement('option');o.value='';o.disabled=true;o.textContent='请重新选择'+subject;
+  options.unshift(o);
+ }
  observation(){
   if(this.targetMode==='other_pet')return '目标宠当前效果状态未知。';
   if(this.targetMode==='self_pet')return '施法宠当前效果状态未知。';
@@ -243,11 +261,19 @@ class PetPositiveUI {
  paint(){
   const rows=this.available(),choice=this.$('caster');
   // Invalidated selection stays invalid; never silently swap the caster.
-  if(this.selectedSlot===null&&rows.length&&!this.preview)this.selectedSlot=rows[0].caster.slot;
-  const signature=JSON.stringify(rows.map(row=>{const p=this.world.pets['0:'+row.caster.slot];return [row.caster,p.name,p.stats[11],p.stats[13]]}));
+  if(this.selectedSlot===null&&rows.length&&!this.preview){
+   this.chosenCaster=copy(rows[0].caster);this.selectedSlot=this.chosenCaster.slot;
+  }
+  const replacement=rows.find(row=>row.caster.slot===this.selectedSlot);
+  if(replacement&&!sameCaster(this.chosenCaster,replacement.caster)){
+   this.selectedSlot=-1;this.chosenCaster=null;
+  }
+  const signature=JSON.stringify([this.selectedSlot===-1,rows.map(row=>{const p=this.world.pets['0:'+row.caster.slot];return [row.caster,p.name,p.stats[11],p.stats[13]]})]);
   if(signature!==this.choiceSignature){
    this.choiceSignature=signature;const options=rows.map(row=>{const p=this.world.pets['0:'+row.caster.slot],o=this.doc.createElement('option');o.value=String(p.slot);o.textContent=`出战槽 ${p.slot+1} · ${typeof p.name==='string'?p.name:'宠物 '+p.resource} · ${p.level} 级 · MP ${p.stats[11]}/${p.stats[13]}`;return o});
-   if(!options.length){const o=this.doc.createElement('option');o.value='';o.textContent='暂无已确认可施放的出战宠物';options.push(o)}choice.replaceChildren(...options);
+   if(!options.length){const o=this.doc.createElement('option');o.value='';o.textContent='暂无已确认可施放的出战宠物';options.push(o)}
+   else if(this.selectedSlot===-1)this.prompt(options,'施法宠');
+   choice.replaceChildren(...options);
   }
   if(this.targetChoice){
    this.targetChoice.value=this.targetMode;this.targetChoice.disabled=!this.bound()||this.v.live.ready!==true||!!this.flight;
@@ -255,16 +281,22 @@ class PetPositiveUI {
   }
   if(this.otherChoice){
    const targets=this.targetMode==='other_pet'?this.otherTargets():[];
-   if(this.otherSlot===null&&targets.length&&!this.preview)this.otherSlot=targets[0].kind;
-   const signature=JSON.stringify(targets.map(t=>[t,this.world.pets['0:'+t.kind].name]));
+   if(this.otherSlot===null&&targets.length&&!this.preview){
+    this.chosenOther=copy(targets[0]);this.otherSlot=this.chosenOther.kind;
+   }
+   const next=targets.find(t=>t.kind===this.otherSlot);
+   if(next&&!sameTarget(next,this.chosenOther)){this.otherSlot=-1;this.chosenOther=null}
+   const signature=JSON.stringify([this.otherSlot===-1,targets.map(t=>[t,this.world.pets['0:'+t.kind].name])]);
    if(signature!==this.otherSignature){
     this.otherSignature=signature;const options=targets.map(t=>{const p=this.world.pets['0:'+t.kind],o=this.doc.createElement('option');o.value=String(t.kind);o.textContent=`出战槽 ${t.kind+1} · ${typeof p.name==='string'?p.name:'宠物 '+t.resource} · ${t.level} 级`;return o});
-    if(!options.length){const o=this.doc.createElement('option');o.value='';o.textContent='暂无可选择的另一只出战宠物';options.push(o)}this.otherChoice.replaceChildren(...options);
+    if(!options.length){const o=this.doc.createElement('option');o.value='';o.textContent='暂无可选择的另一只出战宠物';options.push(o)}
+    else if(this.otherSlot===-1)this.prompt(options,'目标宠');
+    this.otherChoice.replaceChildren(...options);
    }
    if(this.otherLabel)this.otherLabel.hidden=this.targetMode!=='other_pet';
-   this.otherChoice.hidden=this.targetMode!=='other_pet';this.otherChoice.value=this.otherSlot===null?'':String(this.otherSlot);this.otherChoice.disabled=this.targetMode!=='other_pet'||!this.bound()||this.v.live.ready!==true||!!this.flight||!targets.length;
+   this.otherChoice.hidden=this.targetMode!=='other_pet';this.otherChoice.value=this.otherSlot==null||this.otherSlot<0?'':String(this.otherSlot);this.otherChoice.disabled=this.targetMode!=='other_pet'||!this.bound()||this.v.live.ready!==true||!!this.flight||!targets.length;
   }
-  choice.value=this.selectedSlot===null?'':String(this.selectedSlot);choice.disabled=!this.bound()||this.v.live.ready!==true||!!this.flight||!rows.length;
+  choice.value=this.selectedSlot==null||this.selectedSlot<0?'':String(this.selectedSlot);choice.disabled=!this.bound()||this.v.live.ready!==true||!!this.flight||!rows.length;
   if(this.preview&&!this.previewValid()){this.preview=null;this.note='施法宠、目标、位置、MP 或连接已变化，请重新预览。'}
   const p=this.preview,gate=this.gate(),op=this.bound()?this.operation:null;
   this.$('select').textContent=`预览${this.skillLabel()}`;this.$('confirm').textContent=`确认施放${this.skillLabel()}`;

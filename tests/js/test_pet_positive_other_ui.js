@@ -29,6 +29,17 @@ const op=(body,status='pending',patch={})=>receipt(body,status,{kind:'pet_positi
 const choose=x=>{x.node('target').value='other_pet';x.node('target').onchange();return x};
 const choosePet=(x,slot)=>{x.node('other-target').value=String(slot);x.node('other-target').onchange()};
 const tests=[],test=(name,fn)=>tests.push([name,fn]);
+test('a different target in the old slot stays unselected even after switching modes',async()=>{
+ const x=choose(setup());choosePet(x,1);x.ui.select();x.ui.selectTarget('owner');
+ const next=state(),pet=next.world.pets['0:1'];pet.generation++;
+ next.pet_positive_capabilities.other_pet_casters[0].targets[0].generation=pet.generation;
+ x.live.motion.get(2).generation=pet.generation;
+ x.ui.sync(next);choose(x);x.ui.paint();
+ assert.equal(x.ui.select(),false);assert.equal(x.node('other-target').value,'');
+ assert.match(x.node('other-target').children[0].textContent,/重新选择/);
+ await x.ui.confirm();assert.equal(x.calls.length,0);
+ choosePet(x,1);assert.equal(x.ui.select(),true);assert.equal(x.ui.preview.target.generation,pet.generation);
+});
 test('normal controls offer two explicit targets with safe names; switching or cancelling posts nothing',async()=>{
  const x=setup(),before=copy(x.ui.world);assert.equal(x.node('other-target').hidden,true);assert.equal(x.node('other-target-label').hidden,true);
  x.node('select').onclick();choose(x);assert.equal(x.ui.preview,null);assert.equal(x.node('other-target-label').hidden,false);assert.equal(x.node('other-target').children.length,2);assert.match(x.node('other-target').children[0].textContent,/出战槽 2.*目标 <img>.*20 级/);
