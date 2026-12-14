@@ -148,7 +148,12 @@
    if(!this.current()||this.flight||this.uncertain)return false;
    if(kind!=='trade'&&kind!=='party')return false;
    if(kind==='trade')return this.trade?.allowed.includes(action);
+   if(action==='invite'&&this.partyFull())return false;
    return !this.trade?.locked&&this.party?.capabilities[action]===true;
+  }
+  partyFull(){
+   const p=this.party;
+   return !!(p?.active&&integer(p.capacity,2,Number.MAX_SAFE_INTEGER)&&p.members.length>=p.capacity);
   }
   canGuildInvite(e){
    const a=this.admission,v=this.guild?.view;
@@ -165,6 +170,7 @@
   }
   canInvite(kind,e){
    return !!(this.allowed(kind,'invite')&&e?.kind===3&&e.name&&this.binding.world.entities[e.key]===e&&
+    (kind!=='party'||!this.party.members.some(m=>m.name===e.name))&&
     root.chatUI?.chat?.contacts?.peers?.some(p=>p.name===e.name&&p.key===e.key&&p.generation===e.entry_generation));
   }
   invite(kind,e){
@@ -681,6 +687,10 @@
    const node=this.el('social-party'),v=this.party;
    node.replaceChildren();
    if(!v?.active){this.add(node,'p','当前没有可用的队伍信息。');return}
+   if(v.members.length&&integer(v.capacity,2,Number.MAX_SAFE_INTEGER)){
+    const title='队伍 '+v.members.length+' / '+v.capacity;
+    this.add(node,'h3',title+(this.partyFull()?' · 已满员':''));
+   }
    if(v.notice)this.add(node,'p',v.notice);
    if(v.invitation){
     const invitation_id=v.invitation.id;

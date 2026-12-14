@@ -2,6 +2,9 @@
 import struct
 
 
+PARTY_CAPACITY = 4
+
+
 def _identity(data):
     if type(data) is not bytes or len(data) != 5:
         raise ValueError('Missing actor identity')
@@ -44,7 +47,7 @@ def _name(raw):
 def _member(row):
     # ZoneServer 80de4ca and 80de6be. Never decode padding or forward row bytes.
     index, role, entity, zone, uid, slot, level, x, y = struct.unpack_from('<BBH2xHIBxHBB', row)
-    if index >= 4 or role not in (1, 2) or not uid or slot > 2:
+    if index >= PARTY_CAPACITY or role not in (1, 2) or not uid or slot > 2:
         raise ValueError('Invalid party member')
     maximum, hp = struct.unpack_from('<H2xH', row, 32)
     return dict(index=index, leader=role == 2, entity_id=entity, map=f'{zone:03d}',
@@ -64,7 +67,7 @@ def party_event(body):
         return dict(op=op)
     if op == 9 and len(data) >= 4:
         _, number, count = struct.unpack_from('<BHB', data)
-        if 2 <= count <= 4 and len(data) == 4 + count * 40:
+        if 2 <= count <= PARTY_CAPACITY and len(data) == 4 + count * 40:
             rows = [_member(data[i:i+40]) for i in range(4, len(data), 40)]
             return dict(op=op, number=number, count=count, rows=rows)
     if op == 4 and len(data) == 44:
@@ -116,6 +119,6 @@ def party_request(action, uid, number=None, entity=None, other=None, index=None)
     if action == 'leave':
         return struct.pack('<BBIH', 0xc9, 2, uid, number)
     if action == 'transfer':
-        check(index, 0, 3)
+        check(index, 0, PARTY_CAPACITY - 1)
         return struct.pack('<BBIHHIB', 0xc9, 6, uid, number, entity, other, index)
     raise ValueError('Unsupported party action')

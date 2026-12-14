@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from time import monotonic
 
 from client import ProtocolError
-from social_party import owner_identity, party_event, party_request, private_actor
+from social_party import PARTY_CAPACITY, owner_identity, party_event, party_request, private_actor
 
 _ACTIONS = ('invite', 'accept', 'decline', 'transfer', 'leave', 'kick')
 _PUBLIC = ('name', 'entity_id', 'level', 'map', 'leader', 'hp', 'max_hp', 'cell')
@@ -186,7 +186,7 @@ class SocialPartySession:
             caps['invite'] = True
         elif len(p.members) >= 2 and sum(m['leader'] for m in p.members.values()) == 1:
             leader = any(m['leader'] and m['identity'] == p.owner for m in p.members.values())
-            caps.update(invite=leader and len(p.members) < 4, transfer=leader, leave=True)
+            caps.update(invite=leader and len(p.members) < PARTY_CAPACITY, transfer=leader, leave=True)
         return caps
 
     def party_snapshot(self):
@@ -206,7 +206,7 @@ class SocialPartySession:
         if members and p.late_join:
             notice = '已加入现有队伍，暂时只能收取队聊和查看名单。请正常退出并重新登录，核对名单后再操作。'
         return dict(epoch=self.epoch, entry_generation=self.entry_generation,
-                    revision=p.revision if active else 0, active=active,
+                    revision=p.revision if active else 0, active=active, capacity=PARTY_CAPACITY,
                     members=members, leader=next((m['name'] for m in members if m['leader']), None),
                     invitation=invitation, notice=notice,
                     operation=copy.copy(p.operation) if active else None,
@@ -227,7 +227,7 @@ class SocialPartySession:
             op['status'] = 'observed'
 
     def _party_roster(self, p, event):
-        if event['number'] >= 1500 or not 2 <= event['count'] <= 4:
+        if event['number'] >= 1500 or not 2 <= event['count'] <= PARTY_CAPACITY:
             raise ValueError('Invalid party roster')
         if event['op'] == 9:
             rows = event['rows']

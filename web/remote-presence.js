@@ -23,7 +23,7 @@ function target(view,key){
  const e=world.entities[key];
  if(!positive(e?.entry_generation)||e.kind!==kind||e.id!==id)return null;
  const base={key,generation:e.entry_generation,resource:e.resource};
- if(kind===3)return {...base,role:teammate(world,e)?'队友':'其他玩家',name:e.name};
+ if(kind===3)return {...base,role:teammate(world,e)?'队友':'其他玩家',name:e.name,partyRevision:world.party?.revision};
  if(kind===5)return {...base,role:'NPC',name:root.NPC_ASSETS?.['npc:'+e.resource]?.name||'未命名'};
  if(playerKind(kind)){
   const owner=ownerOf(world,e);
@@ -353,7 +353,9 @@ class RemotePresence {
     button('添加好友',root.chatUI?.contacts?.canInvite(e)&&(()=>{root.socialUI?.show('chat');root.chatUI.contacts.invite(e)}));
     button('屏蔽私聊',root.chatUI?.contacts?.canBlock(e)&&(()=>{root.socialUI?.show('chat');root.chatUI.contacts.block(e)}));
     button('私聊',t.name&&root.chatUI?.draftTo&&(()=>{root.socialUI?.show('chat');root.chatUI.draftTo(t.name)}));
-    button(t.role==='队友'?'已组队':'邀请组队',t.role!=='队友'&&root.socialUI?.canInvite('party',e)&&(()=>root.socialUI.invite('party',e)));
+    const full=root.socialUI?.partyFull?.();
+    button(t.role==='队友'?'已组队':full?'队伍已满':'邀请组队',
+     t.role!=='队友'&&!full&&root.socialUI?.canInvite('party',e)&&(()=>root.socialUI.invite('party',e)));
     button('邀请加入公会',root.socialUI?.canGuildInvite?.(e)&&(()=>root.socialUI.guildInvite(e)));
     add('small','灰色选项暂不可用');
    }

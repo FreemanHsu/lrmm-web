@@ -47,6 +47,29 @@ function grouped(){
 }
 (async()=>{
  {
+  const {ui,el,target,calls,party}=fixture();
+  const publish=(revision,capacity,members,invite)=>ui.event({type:'party_state',epoch:3,
+   party:{...party,revision,capacity,members,capabilities:{invite,leave:true}}});
+  const title=()=>el('social-party').children[0].textContent;
+  const team=['Self','East','West','North'].map(name=>({name,level:31,map:'057',hp:90,max_hp:150}));
+  publish(2,4,team,true);
+  assert.equal(title(),'队伍 4 / 4 · 已满员');
+  assert.equal(ui.canInvite('party',target),false);
+  await ui.invite('party',target);assert.equal(calls.length,0);
+  assert.equal(ui.allowed('party','leave'),true);
+  publish(3,5,team,false);
+  assert.equal(title(),'队伍 4 / 5');
+  assert.equal(ui.canInvite('party',target),false);
+  publish(4,5,team,true);
+  assert.ok(ui.canInvite('party',target));
+  publish(5,5,[...team.slice(0,3),{...team[3],name:target.name}],true);
+  assert.equal(ui.canInvite('party',target),false);
+  assert.ok(ui.canInvite('trade',target));
+  publish(6,undefined,team,true);
+  assert.equal(ui.partyFull(),false);
+  assert.ok(ui.canInvite('party',target));
+ }
+ {
   const {ui,c,el,calls}=fixture();
   Object.assign(c.world.player,{name:'West',guild:{id:1,name:'Pines',rank:10}});
   ui.clear();ui.sync({...c,entry_generation:8},c.generation);

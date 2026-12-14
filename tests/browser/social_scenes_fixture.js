@@ -22,10 +22,10 @@ async (withAvatar=false) => {
   level:31,hp:108,max_hp:150,cell:[...point]});
  let serial=10,chat,party,player_trade;
  function roster(mode){
-  const invite=mode==='invitation',joined=mode==='joined';
+  const invite=mode==='invitation',joined=mode==='joined'||mode==='full';
   const notice=invite?'收到组队邀请。本地答复时限 30 秒，到期不会自动答复。':
    mode==='expired'?'本地组队邀请已过期，未自动答复。原服截止时间未知。':null;
-  return {...scope,revision:++serial,active:true,notice,operation:null,
+  return {...scope,revision:++serial,active:true,notice,operation:null,capacity:4,
    invitation:invite?{id:serial,name:peer.name,entity_id:id}:null,
    members:joined?[member(w.player.name,w.player.entity_id,true,cell),member(peer.name,id,false,peer.cell)]:[],
    leader:joined?w.player.name:null,
@@ -196,6 +196,10 @@ async (withAvatar=false) => {
   },
   async party(mode){
    party=roster(mode);
+   if(mode==='full'){
+    party.members.push(member('North',35,false,cell),member('South',36,false,cell));
+    party.capabilities.invite=false;
+   }
    if(mode==='added'){
     party.members=[member(peer.name,id,true,peer.cell),member('North',35,false,cell),
       member(w.player.name,w.player.entity_id,false,cell)];
@@ -204,7 +208,7 @@ async (withAvatar=false) => {
     party.capabilities={invite:false,accept:false,decline:false,transfer:false,leave:false,kick:false};
    }
    await emit('party_state',{party});
-   chat.channels.party_revision=mode==='joined'?party.revision:null;
+   chat.channels.party_revision=party.capabilities.leave?party.revision:null;
    await publishChat();
   },
   async trade(status,amount){

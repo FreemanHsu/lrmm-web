@@ -375,6 +375,34 @@ class PartySession(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(b.party_chat_guard())
         self.assertEqual(b.party_snapshot()['operation']['status'], 'observed')
 
+    async def test_last_place_taken_while_inviting_no_fifth_write_or_stale_replay(self):
+        b = self.b
+        b.social_allowed_names |= {'Fourth', 'Visitor'}
+        target = b.peer(uid=55555, actor=28, name='Visitor')
+        b.observe_party(LIST)
+        b.observe_party(ADD)
+        invite = b.intent('invite', target=target)
+        zone = b.client.zone
+        async with zone.lock:
+            queued = asyncio.create_task(b.party_action(invite))
+            await asyncio.wait_for(b.client.entered.wait(), 1)
+            fourth = member(3, 44444, 'Fourth', 27, 1)
+            self.assertTrue(b.observe_party(b'\xc9\x04\x35\x00\x04\x03' + fourth))
+        self.assertEqual((await queued)['operation']['status'], 'invalidated')
+        full = b.party_snapshot()
+        self.assertEqual((len(full['members']), full['capacity']), (4, 4))
+        self.assertFalse(full['capabilities']['invite'])
+        self.assertTrue(full['capabilities']['transfer'] and full['capabilities']['leave'])
+        self.assertTrue(b.party_chat_member('Fourth'))
+        self.assertFalse(b.party_chat_member('Visitor'))
+        with self.assertRaises(ValueError):
+            await b.party_action(b.intent('invite', 'full', target=target))
+        self.assertTrue(b.observe_party(struct.pack('<BBBBI', 0xc9, 5, 3, 3, 44444)))
+        self.assertTrue(b.party_snapshot()['capabilities']['invite'])
+        self.assertFalse(b.party_chat_member('Fourth'))
+        await b.party_action(invite)
+        self.assertFalse(b.client.writer.frames)
+
     async def test_existing_party_join_is_receive_only_until_fresh_entry(self):
         b = self.b
         self.assertTrue(b.observe_party(INVITE))

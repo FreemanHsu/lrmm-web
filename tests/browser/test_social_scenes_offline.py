@@ -294,6 +294,14 @@ def exercise(page, out, report, size):
     for action in ('transfer','leave'):
         assert visible(page, f'[data-party-action="{action}"]', scroll=True).is_enabled()
     shot('party')
+    panel = page.locator('#social-party')
+    page.evaluate("socialFixture.party('full')")
+    assert panel.locator('.social-row').count() == 4
+    assert visible(page, panel.locator('h3'), scroll=True).inner_text() == '队伍 4 / 4 · 已满员'
+    shot('party-full')
+    assert visible(page, '[data-party-action="leave"]', scroll=True).is_enabled()
+    page.evaluate("socialFixture.party('joined')")
+    assert panel.locator('h3').inner_text() == '队伍 2 / 4'
     tab(page, 'chat')
     page.locator('#chat-channel').select_option('party')
     text.fill('队伍草稿')
