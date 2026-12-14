@@ -116,15 +116,19 @@
   ['9',[[369,366,338],'图中只列雨之戒指。交付还可能扣除全部卡奥斯宝盒和绞纱（338），以及全部雨之戒指。']],
   ['10',[[372],'每次交付扣 1 个翅膀。奖励随机，只有获得希望的权杖才会完成任务。']],
   ['11',[[376,377],'交付可能扣除全部碎玻璃片和棱镜。']],
-  ['12',[[378],'结算时会查验瓶子。原服脚本未启用图示的点数奖励。']]
+  ['12',[[378],'结算时会查验黄金玻璃瓶子。']]
  ]);
  const materials=new Map([[338,'绞纱'],[358,'苹果'],[359,'梨'],[360,'葡萄'],[361,'金梳子'],
   [362,'口琴'],[363,'黄金鸟雕像'],[365,'席拉的戒指'],[366,'卡奥斯宝盒'],[367,'精灵的手套'],
   [368,'风之靴'],[369,'雨之戒指'],[372,'精灵的翅膀'],[376,'碎玻璃片'],[377,'棱镜'],[378,'黄金玻璃瓶子']]);
+ const inactiveRewards=new Map([['3','5 个自由点'],['4','3000 GP'],['5','5 个自由点'],
+  ['6','5000 GP'],['11','10000 GP'],['12','5 个自由点']]);
  function treeText(id,state,world){
-  if(state===2)return '日志已完成。物品消耗与奖励请核对实际记录。';
+  const reward=inactiveRewards.get(id);
+  const notice=reward?'原服脚本未启用图示的 '+reward+' 奖励。':'';
+  if(state===2)return '日志已完成。'+(notice||'物品消耗与奖励请核对实际记录。');
   if(state!==1)return '任务状态待核对。';
-  const [ids,risk]=tree.get(id),pocket=world?.inventory?.pocket;
+  const [ids,details]=tree.get(id),risk=details+notice,pocket=world?.inventory?.pocket;
   const unknown=risk+'\n背包数量待同步。';
   if(!pocket||typeof pocket!=='object'||Array.isArray(pocket))return unknown;
   const totals=new Map();

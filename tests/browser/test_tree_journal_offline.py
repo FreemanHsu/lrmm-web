@@ -44,13 +44,25 @@ def verify(page, out, report):
             if q==9:
                 assert '卡奥斯宝盒 ×0' in note.inner_text() and '绞纱（338）' in note.inner_text()
                 page.screenshot(path=out/f'tree-{width}.png')
+        page.evaluate("""()=>{
+          const w=worldPreview.liveWorld;
+          w.quests={2:2,3:1,4:2,5:1,6:2,11:1,12:2};
+          questActionUI.paint();
+        }""")
+        assert book.locator('button').count()==7
+        for q,award in ((3,'5 个自由点'),(4,'3000 GP'),(5,'5 个自由点'),
+                        (6,'5000 GP'),(11,'10000 GP'),(12,'5 个自由点')):
+            book.locator(f'[data-quest="{q}"]').click()
+            assert image.evaluate('async el=>{await el.decode();return el.naturalWidth===305}')
+            assert '未启用图示的 '+award in note.inner_text()
+            assert ('背包持有' in note.inner_text())==(q in (3,5,11))
         page.evaluate('()=>{worldPreview.liveWorld.quests_snapshot_complete=false;questActionUI.paint()}')
         assert book.is_hidden()
         page.evaluate('()=>{worldPreview.liveWorld.quests_snapshot_complete=true;questActionUI.paint()}')
         assert book.is_visible()
         close(page,'quest-panel')
         assert not page.evaluate('__offlineForbidden')
-        report['checks'].append(f'{width}x{height} original sheets, inventory, level, hidden incomplete log, no API')
+        report['checks'].append(f'{width}x{height} original sheets, inventory, level, six inactive awards, hidden incomplete log, no API')
     report.update(synthetic=True,live=False)
 
 

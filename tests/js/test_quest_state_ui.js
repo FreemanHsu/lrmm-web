@@ -61,6 +61,9 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
   assert.match(caption(id,0,w),/待核对/);
   assert.match(caption(id,1,{}),/待同步/);
  }
+ for(const [id,reward] of Object.entries({3:'5 个自由点',4:'3000 GP',5:'5 个自由点',6:'5000 GP',11:'10000 GP',12:'5 个自由点'})){
+  for(const state of [1,2])assert.ok(caption(id,state,w).includes('未启用图示的 '+reward));
+ }
  assert.match(caption('9',1,w),/雨之戒指 ×1、卡奥斯宝盒 ×0、绞纱 ×5/);
  assert.doesNotMatch(caption('9',1,w),/风之靴/);
  for(const bad of [null,{slot:1,item:338,count:1},{slot:2,item:338,count:0},
