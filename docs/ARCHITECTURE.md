@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[八 H](evidence/client-phase-8/stage-acceptance.md) 由网关的 pet_revive_price 约束等级和税率，standalone 提供仓库存取名单并在写入前再核。页面只读本次能力和报价，原服与自研服继续共用宠物栏。离线浏览器样本与实服观察工具分别保留。
+
 ## 地图、职业任务与公会
 
 - [覆盖生成器](../tools/client_world_coverage.py)从配置、门、网页登记和实走补记生成表。扩区需分别核碰撞、方向和到达。frontier 提供地点，daily-route 只规划当前图内的一次步行。过图后选择是否继续。

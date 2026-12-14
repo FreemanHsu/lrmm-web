@@ -199,6 +199,17 @@ class Seat:
         require(self.process.poll() is None and listener(self.port)=={self.process.pid},'Gateway changed')
         return json.loads(self.fetch('api/state'))
 
+    @staticmethod
+    def measured_path(origin, method, url):
+        if method != 'POST' or not url.startswith(origin + 'api/'):
+            return None
+        path = url[len(origin):].split('?', 1)[0]
+        # This one fixed read route has an underscore. Keep arbitrary
+        # identifiers, query values and request bodies out of the timeline.
+        if path == 'api/storage/pet_detail' or re.fullmatch(r'api/[a-z0-9/-]+', path):
+            return path
+        return None
+
     def open(self):
         self.context = self.room.browser.new_context(viewport={'width':1440,'height':900},service_workers='block')
         self.context.route('**/*',lambda r:r.continue_() if r.request.url.startswith(self.origin) else r.abort())
@@ -212,10 +223,9 @@ class Seat:
         page.expose_function('recordSample',lambda data:self.record('sample',**data))
         page.add_init_script(MEASURE)
         def track(req,kind,**fields):
-            if req.method=='POST' and req.url.startswith(self.origin+'api/'):
-                path = req.url[len(self.origin):].split('?')[0]
-                if re.fullmatch(r'api/[a-z0-9/-]+',path):
-                    self.record(kind,path=path,**fields)
+            path = self.measured_path(self.origin, req.method, req.url)
+            if path:
+                self.record(kind,path=path,**fields)
         page.on('request',lambda r:track(r,'request'))
         page.on('response',lambda r:track(r.request,'response',status=r.status))
         page.on('requestfinished',lambda r:track(r,'timing',stamp=r.timing['startTime'],ms=r.timing['responseEnd']))

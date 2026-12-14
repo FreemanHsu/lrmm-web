@@ -116,7 +116,7 @@ def verify(report, data):
     check(summary['output_sha256'] == OUTPUT_SHA == report['output_sha256'], 'T338 full output mismatch')
     check(summary['records_validated'] == report['records_checked'] == 786432, 'Incomplete domain')
     bases, gaps = {}, {}
-    for level in range(7, 51):
+    for level in range(1, 51):
         fees = [struct.unpack_from('<Q', data, 64+16*(mode*65536+level)+8)[0] for mode in range(12)]
         if len(set(fees)) != 1:
             gaps[level] = fees

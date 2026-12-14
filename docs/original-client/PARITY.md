@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[八 H](../evidence/client-phase-8/stage-acceptance.md) 补充 F04、F07、F11、F13、F16。定价及寄存限制来自原件计算和原表。1 级复活扣 1 GP、出战升级及大头鹰取回有网页连接 1707 的存档对照。未增加原版窗口实机样本。
+
 ## 第九、十阶段增量
 
 沿用 352 条目录与 [A–I 矩阵](../FEATURES.md)，以新增证据说明边界。F01–05、F09、F12–13 分别查[地图与逐向门](../evidence/client-phase-9/coverage.md)、[目标去重](../evidence/client-phase-9/targets.md)、[职业链](../evidence/client-phase-9/profession.md)和[旧任务核对](../evidence/client-phase-9/quest-review.md)。F06–08、F10–11 沿用八，追加拾取换装、宠物升级与复活。F14–16 查[公会入口及条件](../evidence/client-phase-10/guild-research.md)和[离线多人回放](../evidence/client-phase-10/crowd.md)。I68–89 实服仅接入本人公会概要。离线另验完整名单、频道、撤权和重新入图。F09 迪特首个实际接取日志为 115，送红蝙蝠龙。回访时保留原文「1级」，网页另注口袋等级下限 26，交宠仍关闭。143 多只达Q拉时禁用交付导航。芬莉 126、127 已通过普通页面交付并重登，材料均为有限前置。I89–112 与 K31–37 的[十一类边界](../evidence/client-phase-10/events.md)未证明活动开放。目录对应数不表示复现率。

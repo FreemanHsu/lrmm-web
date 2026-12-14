@@ -85,6 +85,21 @@ class PetDriverTests(unittest.TestCase):
             change(s['storage_capabilities'])
             with self.assertRaises(d.helper.HarnessFailure):d.npc_target(s, True)
 
+    def test_8h_owl_capability_must_be_uniform_and_exact(self):
+        from standalone import StandaloneBridge
+        s=online()
+        original=d.npc_target(s, True)
+        b=object.__new__(StandaloneBridge)
+        s['storage_capabilities']=b.storage_capabilities_view()
+        self.assertEqual(d.npc_target(s, True),original)
+        for resource in (197,208,278,327,341):
+            self.assertEqual(b._storage_pet_policy(resource),dict(duration_type=0,duration=0,restrict_type=2))
+        for value in (True,197.0,'197',488,489,196):
+            self.assertIsNone(b._storage_pet_policy(value))
+        for bad in ([],[197.0,208,278,327,341],[208,278,327,341],[197,208,278,327,341,488]):
+            s['storage_capabilities']['84']['pet_ids']=bad
+            with self.assertRaises(d.helper.HarnessFailure):d.npc_target(s,True)
+
     def test_phase8_requires_all_four_keepers_and_exact_item_policy(self):
         s=online();original=d.npc_target(s,True)
         current={k:dict(v,item_ids=[5904,5917,8115]) for k,v in d.FRONTIER_CAPABILITIES.items()}

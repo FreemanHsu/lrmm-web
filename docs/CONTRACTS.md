@@ -1,8 +1,13 @@
 # 当前有效接口索引 · 2026-12-12 游戏世界与任务
 
+## 八 H · 单只复活及普通仓库
+
+- 本人单只复活 /api/pets/revive/one。1–6 级只在税率字节 100 提供报价。原有报价标识、口袋格、来源、预期费用和余额约束不变。须同时确认宠物形态与金币。没有批量扩展。
+- 四位仓库管理员的 pet_ids 新增 197。/api/storage/pet_detail 只读详情，/api/storage/pet 存取仍绑定窗口、版本、源格与来源记录。确认须有双向观察。再开目录核结果。未取得详情不能取回，488 不可寄存。[实测](evidence/client-phase-8/stage-acceptance.md)
+
 ## 九、十 · 旅行、职业与身份
 
-[并行接口核对](evidence/client-7-10-review.md)截至 846ac3b3。新服个人页、party_version、trade_version、guild_version、team_scope 与 guild_scope 是独立契约。每次按当前连接、epoch 和 entry_generation 验证，禁止借一边的请求号或同名路径重放到另一边。下表的待联调均指本客户端分支。
+[并行接口核对](evidence/client-7-10-review.md)截至 7b444a17。新服个人页、party_version、trade_version、guild_version、team_scope 与 guild_scope 是独立契约。每次按当前连接、epoch 和 entry_generation 验证，禁止借一边的请求号或同名路径重放到另一边。下表的待联调均指本客户端分支。
 
 |玩家意图|1707 适配和可见范围|自研接续|
 |---|---|---|

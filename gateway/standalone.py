@@ -183,8 +183,9 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   return type(resource) is int and self._storage_locations.get(resource)==mapid and mapid is not None
  _storage_locations={84:'057',86:'060',88:'067',89:'111'}
  _storage_items=(5904,5917,8115)
+ _storage_pets=(197,208,278,327,341)
  def storage_capabilities_view(self):
-  return {str(resource):{'map':mapid,'open':True,'gold':True,'max_gold':4200000000,'pet_transfer':True,'pet_ids':[208,278,327,341],'item_ids':list(self._storage_items),'stack_limits':{'8115':999}}
+  return {str(resource):{'map':mapid,'open':True,'gold':True,'max_gold':4200000000,'pet_transfer':True,'pet_ids':list(self._storage_pets),'item_ids':list(self._storage_items),'stack_limits':{'8115':999}}
     for resource,mapid in self._storage_locations.items()}
  def _storage_item_policy(self,item):
   # T378/T1797/T494 configuration; original IsStored tests restrict bit0x08.
@@ -194,9 +195,9 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   # synergy0. T490 original insertion rules; server still owns both results.
   return 999 if type(item)is int and item==8115 else None
  def _storage_pet_policy(self,resource):
-  # T228 actual monster configuration + T519 original Store_Hench conditions.
+  # T228 + 8H s_monster row 10740 and T519 Store_Hench conditions.
   # Internal bounded support; never take eligibility from the HTTP caller.
-  if type(resource)is int and resource in (208,278,327,341):
+  if type(resource)is int and resource in self._storage_pets:
    return dict(duration_type=0,duration=0,restrict_type=2)
   return None
  def _storage_item_before(self,obj):

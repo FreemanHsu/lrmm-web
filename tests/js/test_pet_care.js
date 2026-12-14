@@ -51,6 +51,18 @@ function select(){grid.children[0].onclick();grid.handlers.click()}
 sync();
 assert.match(active.textContent,/Lv\.18[\s\S]*HP 0\/100 · MP 22\/60[\s\S]*25% · 升级还需 3 经验/);
 assert.equal(active.style['--pet-xp'],'25%');
+// Full party plus full pocket cannot be solved by recalling first.
+const savedPets=world.pets;
+world.pets={...savedPets};
+for(let i=1;i<3;i++)world.pets['0:'+i]={...row,storage:0,slot:i};
+for(let i=1;i<20;i++)world.pets['1:'+i]={...row,slot:i};
+sync();select();
+assert.match(care.children[1].textContent,/口袋和出战槽都已满.*仓库寄存/);
+assert.equal($('pet-recall-source').disabled,true);
+delete world.pets['1:6'];pet.paint();
+assert.match(care.children[1].textContent,/出战槽已满，请先收回/);
+assert.equal(sent.length,0);
+world.pets=savedPets;sync();
 // The roster survives a transport transition in memory. Never use it as
 // current HP/MP, including if the same slot and generation reappear.
 select();

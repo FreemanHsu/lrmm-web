@@ -18,6 +18,16 @@ with patch.object(sys, 'path', [str(_paths.ROOT/'tests/browser'), *sys.path]):
 
 
 class Review(unittest.IsolatedAsyncioTestCase):
+    def test_warehouse_detail_timing_does_not_capture_query_or_unrelated_urls(self):
+        origin = 'http://127.0.0.1:5555/'
+        for path in ('api/storage/pet_detail', 'api/storage/pet', 'api/storage/detail',
+                     'api/pets/revive/one', 'api/characters/select', 'api/login'):
+            self.assertEqual(Seat.measured_path(origin, 'POST', origin+path+'?name=Private'), path)
+            self.assertIsNone(Seat.measured_path(origin, 'GET', origin+path))
+        for url in ('https://example.invalid/api/storage/pet_detail', origin+'api/storage/pet_detail_more',
+                    origin+'api/other_private', origin+'api/storage/../pet', origin+'api/storage/pet#secret'):
+            self.assertIsNone(Seat.measured_path(origin, 'POST', url))
+
     def test_friend_count_waits_for_authoritative_list(self):
         for contacts in (None, {}, dict(known=True), dict(known=1, friends=[]),
                          dict(known=False, friends=[{'name':'Private'}])):

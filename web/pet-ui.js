@@ -401,7 +401,9 @@ class PetUI {
   if(!p||p.storage!==1||key!==`1:${p.slot}`){this.care.hidden=true;this.careContext=null;return}
   const targets=[0,1,2].filter(slot=>!w.pets?.[`0:${slot}`]);
   const reason=inactive(p)?'需先复活，可在下方查看复活卷轴。':
-   !this.sourceSupported(p)?'当前宠物暂不能召唤。':!targets.length?'出战槽已满，请先收回一只宠物。':
+   !this.sourceSupported(p)?'当前宠物暂不能召唤。':
+   !targets.length&&full?'口袋和出战槽都已满。可先在仓库寄存一只允许存放的口袋宠物。':
+   !targets.length?'出战槽已满，请先收回一只宠物。':
    !ready?this.gate()||'请先结束当前操作。':this.selection?'请先确认或取消当前选择。':'';
   const signature=JSON.stringify([p,targets,reason]);
   if(this.careContext&&this.pocketContextCurrent(this.careContext)&&signature===this.careContext.signature)return;
