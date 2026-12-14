@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[远端图块](evidence/client-phase-10/crowd.md)仅用于 AvatarRenderer.selectVisible。每名远端角色缓存当前图集和动作方向的一条透明图带，至多八种图块，共 262144 像素以内。切换选择时清空，失效或超限回退原图。使用软件画布提示保持半透明合成一致。本人 select、动作时间步、锚点和效果顺序不变。
+
 [公会收件](evidence/client-phase-10/guild-research.md)由 gateway/guild_members.py 核会籍、完整名单和频道范围，guild_view.py 保持原收件资格检查。web/guild-view.js 显示查询时状态，social-ui.js 在同名单且入会操作状态一致时只更新消息和提示，保留中文输入法与草稿。手动刷新或换角时清空旧记录。
 
 当远端角色表非空时，地面由 [MapObjectRenderer.drawBase](../web/map-object-renderer.js) 按目标画布保留一张不透明底图，左右各多 128 像素，上下各多 64 像素。相机按原贴图方式舍入。越界、地图、地砖数组、图集或尺寸更换后重铺。使用中的地砖和图集保持只读。失去上下文即失效。独行场景传 buffered=false，清除缓存并直接绘制，避免三宠切图首帧开销。没有文档、无法建立画布、单边超过 8192 或总计超过 3145728 像素时直接铺图。每张缓冲按四字节计至多 12 MiB，不含浏览器额外分配。保留 drawGround 供直绘和对照。遮挡物、玩家、宠物、特效与输入仍每帧处理，见[五页回放](evidence/client-phase-10/crowd.md)。

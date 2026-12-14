@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 14 日 [七 A · 7l](../evidence/client-phase-7/stage-acceptance.md) d79d3e03 远端动作图块缓存。五端核对外观、进入及离场、会员权限与独立存档。本轮末行 1778、639、292、75、82，全部离线。无新增未决。甲乙简和丁戊仍在 057，芬莉沿用 7j 存档。五端同时就绪后的完整窗口明显改善，跨入图仍有长帧。只读复核 `python3 -B tools/review_remote_appearances.py`。
+
 12 月 14 日 [十 A、B · 7j、7k](../evidence/client-phase-10/stage-acceptance.md) 修复 775c5be5。已实测同账号换角、旧名单提醒、中文草稿、独立刷新收新消息与三端重登。五席在 057，甲唯一会长，乙和简为会员，芬莉无会籍，丁戊已离会。最新离线末行 1773、634、286、70、77。无新增未决，未动合成资产。只读核账用 `python3 -B tools/review_guild_sessions.py`。五页同屏长帧仍在，见[实服样本](../evidence/client-phase-7/stage-acceptance.md)。原服邀请计时、独立撤回、合成实服中断和其他待验仍按[联合复核](../evidence/client-7-10-review.md)保留。
 
 12 月 14 日 [七与十 · 7i](../evidence/client-phase-10/crowd.md) 代码 31766ff6、8f61e74a、709277d5。单人 050 保持直绘，三宠切图生命和魔力已离线核对。完成地面缓存及五页同屏离线对照，保留 7h 账号末态。共享场景先保留 WorldScene.begin 再接 drawBase，在隔离副本验证了 9fdc818e 的旧接口和新接线。仍需在独占环境复测实服帧耗时。
