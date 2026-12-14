@@ -1,5 +1,6 @@
 """Entry-scoped member page for a verified, isolated 1707 guild."""
 import asyncio
+import json
 import re
 import struct
 from chat import _outgoing_text, _parse
@@ -76,7 +77,50 @@ class GuildMembers:
         self.changed = None
         self.revision = 0
         self.channel = False
+        self.audience = None
         self.clear()
+
+    def configure_audience(self,env,allowed):
+        """Explicit channel-only pin for the three remaining founders after removal."""
+        if 'LRMM_GUILD_AUDIENCE' not in env:
+            return
+        require(self.channel and self.duty and not any(env.get('LRMM_GUILD_'+key)
+                for key in ('NAME','DUTY','ADMISSION','DEPARTURE','TRANSFER','INVITE','STORE')))
+        raw = env['LRMM_GUILD_AUDIENCE']
+        require(type(raw) is str and len(raw)<=512)
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            raise ValueError('公会频道名单格式无效。') from None
+        require(type(data) is list and len(data)==3)
+        guild,name,rows = data
+        require(_integer(guild,1,65535) and type(name) is str
+                and re.fullmatch('[A-Za-z][A-Za-z0-9]{3,9}',name)
+                and type(rows) is list and len(rows)==3)
+        for row in rows:
+            require(type(row) is list and len(row)==3 and _integer(row[0],1,65535)
+                    and _integer(row[1],10,12) and type(row[2]) is str and row[2] in allowed)
+        require(len({i for i,g,n in rows})==len({n.lower() for i,g,n in rows})==3
+                and sum(g==12 for i,g,n in rows)==1)
+        self.audience = guild,name,frozenset(map(tuple,rows))
+
+    def _channel_allowed(self,scope,rows,founders):
+        if not self.channel:
+            return False
+        if not self.audience:
+            return {n for i,g,n,on in rows}==set(founders)
+        # Never substitute this list for the charter or administrative targets.
+        current = frozenset((i,g,n) for i,g,n,on in rows)
+        if (self.audience!=(*scope[4:6],current) or not {n for i,g,n in current}<set(founders)
+                or self.duty.pending or self.duty.store.faulted or self.admission.unresolved
+                or self.departure.unresolved or self.transfer.unresolved):
+            return False
+        prior = self.departure.record
+        if prior:
+            return (prior['action']=='remove' and prior['owner']==scope[3]==prior['leader']
+                    and prior['slot']==scope[2].owner[1] and (prior['guild'],prior['name'])==scope[4:6]
+                    and current=={tuple(row) for row in prior['before'] if row[2]!=prior['target']})
+        return True
 
     def clear(self):
         if self.duty:
@@ -149,7 +193,10 @@ class GuildMembers:
             meta['duties'] = [] if meta['transfer'] else self.duty.options(self,scope)
         if self.rows:
             meta['officers'] = [n for _,g,n,_ in self.rows if g==11]
-        return dict(guild_members=meta,guild_view=self.model.public() if self.model else None,**extra)
+        visible = self.model
+        if visible and visible.permits(visible.binding(),'channel') and not self._eligible(host,visible):
+            visible = None
+        return dict(guild_members=meta,guild_view=visible.public() if visible else None,**extra)
 
     def publish(self,host):
         if host.ready:
@@ -173,6 +220,11 @@ class GuildMembers:
                 self.departure.observe(host,self,bytes(body))
             except (OSError,ValueError):
                 pass
+            return
+        # With a channel-only pin, any approval or succession result is
+        # unexpected. Drop the roster without inferring a successful change.
+        if self.audience and self.context and body[:2] in (b'\xc8\x07',b'\xc8\x0f'):
+            self.invalidate(host)
             return
         if self.admission and body[:2] in (b'\xc8\x03',b'\xc8\x06',b'\xc8\x07'):
             try:
@@ -222,7 +274,7 @@ class GuildMembers:
                 self.departure.recheck_remove(scope,rows,self.login_epoch(host))
                 if self.departure.surviving(self,scope,rows,host.social_allowed_names):
                     founders = tuple(n for i,g,n,on in rows)
-            grants = frozenset({'channel'}) if self.channel and {m.name for m in people}==set(founders) else frozenset()
+            grants = frozenset({'channel'}) if self._channel_allowed(scope,rows,founders) else frozenset()
             require(model.replace((epoch,entry,key),self.revision,roster=Roster(guild,name,people,grants)))
             self.founders = tuple(founders)
             if self.duty:
@@ -235,9 +287,12 @@ class GuildMembers:
         self.publish(host)
 
     def _eligible(self,host,model):
-        return (self.channel and model and model is self.model and self._scope(host)==self.context
+        return (self.channel and model and model is self.model and self.context and self.rows
+                and self._scope(host)==self.context
                 and model.permits(model.binding(),'channel')
-                and {m.name for m in model.roster.members}==set(self.founders))
+                and self._channel_allowed(self.context,self.rows,self.founders)
+                and tuple((m.key,m.name,m.leader,m.online) for m in model.roster.members)==
+                    tuple((i+1,n,g==12,on) for i,g,n,on in self.rows))
 
     def _message(self,host,body):
         model = self.model

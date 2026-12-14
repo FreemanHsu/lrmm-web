@@ -1890,6 +1890,7 @@ async def main(bridge_class=StandaloneBridge):
    bridge.guild_members.transfer.pair=pair
   bridge.guild_members.duty.enabled=os.environ.get('LRMM_GUILD_DUTY')=='1'
   bridge.guild_members.channel=os.environ.get('LRMM_GUILD_CHANNEL')=='1'
+  bridge.guild_members.configure_audience(os.environ,bridge.social_allowed_names)
   if os.environ.get('LRMM_GUILD_NAME'):
    founders=tuple(os.environ.get('LRMM_GUILD_FOUNDERS','').split(','))
    if not set(founders)<=bridge.social_allowed_names:raise ValueError('发起人不在授权名单内')
