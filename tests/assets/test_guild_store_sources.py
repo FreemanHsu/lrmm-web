@@ -1,32 +1,8 @@
 """Static listing and persistence cross-check. No program execution or login."""
-import _paths
-import csv
-import hashlib
 import os
-import re
-import subprocess
-import sys
 import unittest
 
-BASE = _paths.ROOT/'research/s0/b'
-sys.path.insert(0,str(BASE))
-from schema import IMAGE, read
-
-
-def table(name):
-    with (BASE/name).open(encoding='utf8') as stream:
-        return list(csv.DictReader(stream,delimiter='\t'))
-
-
-def code(name):
-    program, = [r for r in table('programs.tsv') if r['id']==name and r['status']=='verified']
-    raw = read('cat '+program['source'].split(':',1)[1])
-    if hashlib.sha256(raw).hexdigest()!=program['sha256']:
-        raise ValueError('Unrecognized snapshot')
-    asm = subprocess.check_output(['/usr/bin/objdump','-d','-C','--no-show-raw-insn','-'],
-                                  input=raw).decode('ascii','replace')
-    return {int(m[1],16):' '.join(m[2].split()) for m in
-            re.finditer(r'^ +([a-f0-9]+):[ \t]+([^\n]+)',asm,re.M)}
+from original_program import IMAGE, code, table
 
 
 @unittest.skipUnless(os.getenv('LRMM_QUEST_IMAGE')==str(IMAGE),'Requires pinned S0-B image')

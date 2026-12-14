@@ -46,6 +46,54 @@
   }
   return line;
  }
+ // S0-C: mobitem -> mob -> monster and zone. A visible stack has no
+ // guaranteed owner. Never add its quantity (or a kill) to the bag.
+ const sources=new Map([
+  [354,['003','马吉利塔北部',[[149,'天使蜜蜂']]]],
+  [355,['003','马吉利塔北部',[[201,'刺球']]]],
+  [356,['003','马吉利塔北部',[[252,'尖甲虫']]]],
+  [357,['023','米格瑞塔南部草原',[[197,'大头鹰']]]],
+  [178,['017','米格瑞塔东海岸',[[53,'奶嘴鹰'],[93,'飞天猪']]]],
+  [179,['014','伊斯拉布湿地',[[203,'绿蔬']]]],
+  [180,['002','黑尔斯波入口',[[214,'红眼蓝鲸'],[29,'飞天龙']]]],
+  [4410,['161','米格瑞塔中部草原',[[254,'钳子怪']]]],
+  [4411,['050','罗林克斯平原',[[327,'斯芬克思']]]],
+  [4418,['025','彼斯克罗',[[101,'拳击兔']]]],
+  [4436,['015','欧文草原',[[497,'变种大嘴怪']]]],
+  [4432,['050','罗林克斯平原',[[41,'人龙']]]],
+  [4444,['052','芝士堡遗址',[[341,'变异大眼']]]]
+ ]);
+ function dropHints(w,items,totals){
+  if(!totals||w?.quests_snapshot_complete!==true)return [];
+  const lines=[];
+  for(const [item,label,need] of items){
+   const source=sources.get(item);
+   if(!source||(totals.get(item)||0)>=need)continue;
+   const [zone,place,species]=source,here=w.map===zone;
+   const monsters=species.map(([resource,name])=>{
+    if(!here||!w.entities||Array.isArray(w.entities)||typeof w.entities!=='object')return name;
+    let count=0;
+    for(const key of Object.keys(w.entities)){
+     const m=w.entities[key];
+     if(m?.resource===resource&&m.kind===4&&m.key===key&&key==='4:'+m.id&&
+        Number.isInteger(m.id)&&m.id>=0&&m.id<=65535&&Number.isSafeInteger(m.entry_generation)&&
+        m.entry_generation>0&&Number.isInteger(m.hp)&&m.hp>0&&m.status===0)count++;
+    }
+    return name+'可见 '+count+' 只';
+   });
+   let stacks=0;
+   if(here&&w.drops&&!Array.isArray(w.drops)&&typeof w.drops==='object'){
+    for(const key of Object.keys(w.drops)){
+     const d=w.drops[key];
+     if(d?.kind===0&&d.item===item&&String(d.id)===key&&Number.isInteger(d.id)&&d.id>=0&&d.id<=65535&&
+        Number.isSafeInteger(d.generation)&&d.generation>0&&Number.isInteger(d.count)&&d.count>0&&d.count<=65535)stacks++;
+    }
+   }
+   lines.push(label+'掉落线索 · '+place+'（'+zone+'）· '+monsters.join('、')+'。'+
+    (stacks?'地面可见 '+stacks+' 堆，归属未定，未计入背包。':''));
+  }
+  return lines;
+ }
  function professionText(id,state,world){
   const finn=id==='126'||id==='127',ditt=id==='115'||id==='116',role=ditt?'迪特':finn?'芬莉':'简';
   const lines=[role+'专属 · 网页指引'];
@@ -81,6 +129,7 @@
     }
    }
    else if(state===1)lines.push('做的好印章(1) '+count(4438)+' / 1，变异大眼的皮 '+count(4444)+' / 5。',
+    ...dropHints(world,[[4444,'变异大眼的皮',5]],totals),
     '日常路线可到芝士堡遗址的变异大眼活动区（南、东、中、北），实际位置以现场为准。集齐后整理为一堆，收回宠物，背包和口袋各留一格。交出第一枚印章和五张皮，预计获得第二枚印章、博士鹰王和 20000 经验。');
    else lines.push('请核对做的好印章(2)、博士鹰王核心和经验变动。若口袋标记为待复活，请先复活再召唤。');
   }else if(id==='120'&&state===1){
@@ -93,7 +142,8 @@
    else lines.push(at(30),'背包中继承者的戒指（4427）'+count(4427)+' / 1。','达到 30 级后带上戒指，找'+mentor+'接第二阶段。');
   }else if(state===1){
    lines.push(at(30),'背包中继承者的戒指（4427）'+count(4427)+' / 1，人龙的角（4432）'+count(4432)+' / 10。',
-    '罗林克斯平原（050）的人龙会掉落角。将 10 个普通角整理成一堆，收回出战宠物，背包和宠物口袋各留一格。',
+    ...dropHints(world,[[4432,'人龙的角',10]],totals),
+    '请将 10 个普通角整理成一堆，收回出战宠物，背包和宠物口袋各留一格。',
     '回到'+mentor+'交出戒指和 10 个角。预计获得新戒指（4428）、30 级五尾狐和 20000 经验。',
     '「我不想要这个宠物蛋」只继续对话。下一页选择「谢谢。」并确认提交才会交出材料。');
   }else{
@@ -188,8 +238,7 @@
   ['136',[3,90,[[105,'铁',10],[106,'钢铁',10]],'钢铁只检查 5 份，脚本却尝试扣 10 份。下方按请求扣除量显示。']],
   ['137',[3,110,[[107,'西斯塔娜之魂',1]],'还会移除上阶段的机械鸵鸟。',[[542,'机械鸵鸟',1]]]]
  ]);
- function inventoryLine(w,materials){
-  const totals=pocketTotals(w);
+ function inventoryLine(w,materials,totals=pocketTotals(w)){
   return totals?'背包持有 · '+materials.map(([id,name,need])=>name+' '+(totals.get(id)||0)+' / '+need).join('、'):'背包数量待同步。';
  }
  function levelText(w,needed){
@@ -253,7 +302,10 @@
   if(boi)lines.push('波伊专属 · 按背包统计，不计击杀次数。');
   if(lv)lines.push(levelText(w,lv));
   lines.push(info+warning);
-  if(items.length)lines.push(inventoryLine(w,items));
+  if(items.length){
+   const totals=pocketTotals(w);
+   lines.push(inventoryLine(w,items,totals),...dropHints(w,items,totals));
+  }
   if(id==='143'){
    const pets=petRoster(w)?.filter(p=>p.resource===61);
    lines.push(!pets?'宠物名单待同步。':'达Q拉 · 口袋 '+pets.filter(p=>p.storage===1).length+' 只，出战 '+pets.filter(p=>p.storage===0).length+' 只。');
@@ -359,7 +411,7 @@
   return (world,busy,operation)=>{
    const log=world?.quests;
    const next=log?JSON.stringify([log,kellyActive(world)]):null;
-   const hidden=!!busy||!log||next==='{}';
+   const hidden=!!busy||!log||!Object.keys(log).length;
    if(panel.hidden!==hidden)panel.hidden=hidden;
    if(session!==world||!kellyActive(world))family=0;
    if(session!==world){selected=null;shownReceipt=null}

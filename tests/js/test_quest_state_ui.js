@@ -24,6 +24,40 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
  console.log('Kelly: eight family menus, disputed results, counts and closed quests passed');
 }
 global.window={};
+{
+ const {caption}=require('../../web/quest-journal.js');
+ const w={map:'017',quests_snapshot_complete:true,quests:{104:1},player:{type:3},
+  entities:{},drops:{},inventory:{pocket:{},equipment:{1:{slot:1,item:178,count:1}}}};
+ const view=()=>caption('104',w.quests[104],w);
+ const pig={key:'4:2',kind:4,id:2,resource:93,hp:120,status:0,entry_generation:17};
+ const necklace={id:5,item:178,count:1,kind:0,generation:2};
+ w.entities['4:2']=pig;w.drops[5]=necklace;
+ assert.match(view(),/祝福项链 0 \/ 1[\s\S]*奶嘴鹰可见 0 只、飞天猪可见 1 只。地面可见 1 堆/);
+ for(const edit of [{key:'4:3'},{id:1},{kind:5},{entry_generation:0},{resource:53},{hp:0},{status:1},{status:null}]){
+  w.entities['4:2']={...pig,...edit};assert.match(view(),/飞天猪可见 0 只/);
+ }
+ assert.match(view(),/奶嘴鹰可见 0 只/);
+ w.entities['4:2']={...pig,resource:53,entry_generation:18};
+ assert.match(view(),/奶嘴鹰可见 1 只、飞天猪可见 0 只/);
+ for(const edit of [{id:1},{kind:1},{generation:0},{item:179},{count:0},{count:65536}]){
+  w.drops[5]={...necklace,...edit};assert.doesNotMatch(view(),/地面可见/);
+ }
+ w.drops[5]=necklace;w.map='014';
+ assert.match(view(),/东海岸（017）· 奶嘴鹰、飞天猪/);
+ assert.doesNotMatch(view(),/可见/);
+ w.map='017';w.quests_snapshot_complete=false;assert.doesNotMatch(view(),/掉落线索/);
+ w.quests_snapshot_complete=true;w.inventory.pocket[0]={slot:1,item:178,count:1};
+ assert.doesNotMatch(view(),/掉落线索/);
+ w.inventory.pocket[0].slot=0;assert.doesNotMatch(view(),/掉落线索/);
+ w.inventory.pocket={};w.quests[104]=2;assert.doesNotMatch(view(),/掉落线索/);
+ w.quests={133:1};assert.doesNotMatch(caption('133',1,w),/掉落线索/);
+ w.quests[132]=2;assert.match(caption('133',1,w),/斯芬克思/);
+ w.player.type=0;assert.doesNotMatch(caption('133',1,w),/掉落线索/);
+ w.quests={1:1};w.inventory.pocket[0]={slot:0,item:355,count:1};
+ const missing=caption('1',1,w);
+ assert.match(missing,/天使蜜蜂[\s\S]*尖甲虫/);assert.doesNotMatch(missing,/刺球/);
+ console.log('Quest drops: matched map, living identity, stack changes and inventory-only totals passed');
+}
 vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/gameplay-ui.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','utf8'));
 (async()=>{
@@ -208,7 +242,7 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
 
 {
  const {caption}=require('../../web/quest-journal.js');
- const w={player:{type:1,level:9},quests:{120:1},inventory:{pocket:{},equipment:{}}};
+ const w={player:{type:1,level:9},quests_snapshot_complete:true,quests:{120:1},inventory:{pocket:{},equipment:{}}};
  const f={player:{type:2,level:30},quests:{126:1},inventory:{pocket:{0:{slot:0,item:4437,count:3}}}};
  assert.match(caption('126',1,f),/赫斯[\s\S]*泡泡龙的角 3 \/ 10.*来源待核/);
  assert.doesNotMatch(caption('126',1,w),/交出/);
@@ -238,7 +272,7 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
  const second=caption('121',1,w);
  assert.match(second,/已满足 30 级要求/);
  assert.match(second,/4427）1 \/ 1.*人龙的角（4432）7 \/ 10/);
- assert.match(second,/罗林克斯平原（050）.*整理成一堆.*宠物口袋/);
+ assert.match(second,/罗林克斯平原（050）.*人龙[\s\S]*整理成一堆.*宠物口袋/);
  assert.match(second,/阿弗莱德（88，131）.*交出戒指和 10 个角.*4428.*五尾狐.*20000 经验/);
  assert.match(second,/30 级五尾狐[\s\S]*「我不想要这个宠物蛋」只继续对话。下一页选择「谢谢。」并确认提交/);
  assert.match(caption('121',1,{...w,inventory:null}),/待同步/);
@@ -266,6 +300,8 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
   132:{group:1,name:'英雄任务第1阶段',sheet:true}}}});
  vm.runInContext(fs.readFileSync(__dirname+'/../../web/quest-journal.js','utf8'),context);
  const paint=context.window.paintQuestJournal;
+ paint({quests:{}},false);
+ assert.equal(panel.hidden,true,'an empty quest log must not leave a blank journal');
  const w={player:{type:1,level:8},quests:{120:1,132:2},inventory:{pocket:{}}};
  paint(w,false);
  const note=sheet.children[0],button=list.children[0];
@@ -280,9 +316,22 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
  paint(w,false);assert.equal(list.children[0].dataset.quest,'121');
  const selected=list.children[0],second=sheet.children[0];
  assert.match(second.textContent,/4432）0 \/ 10/);
+ Object.assign(w,{map:'050',quests_snapshot_complete:true,entities:{},drops:{}});
+ w.entities['4:0']={kind:4,key:'4:0',id:0,entry_generation:5,resource:41,status:0,hp:431};
+ paint(w,false);
+ assert.match(second.textContent,/人龙可见 1 只/);
+ w.entities['4:0'].status=1;
+ w.drops[0]={id:0,kind:0,item:4432,count:1,generation:7};
+ paint(w,false);
+ assert.match(second.textContent,/4432）0 \/ 10[\s\S]*人龙可见 0 只[\s\S]*地面可见 1 堆/);
+ delete w.drops[0];paint(w,false);
+ assert.match(second.textContent,/4432）0 \/ 10/);
+ assert.doesNotMatch(second.textContent,/地面可见/);
  w.inventory.pocket[3]={slot:3,item:4432,count:10};paint(w,false);
  assert.equal(list.children[0],selected);assert.equal(sheet.children[0],second);
  assert.match(second.textContent,/4432）10 \/ 10/);
+ assert.doesNotMatch(second.textContent,/人龙可见/);
+ delete w.quests_snapshot_complete;
  list.children.at(-1).onclick();
  assert.match(sheet.children[0].textContent,/暂无对应的原版任务页/);
  w.quests={115:1};w.player.type=0;paint(w,false);

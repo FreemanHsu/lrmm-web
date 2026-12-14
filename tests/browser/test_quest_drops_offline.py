@@ -1,0 +1,107 @@
+"""Synthetic field observations in the ordinary journal. No game/API access."""
+from argparse import ArgumentParser
+from offline_page import run_page
+from test_world_shell_offline import VIEWPORTS
+from test_chase_frames_offline import SAMPLE, entry, ENTER
+from experience_controls import front, close, SOURCE
+
+
+def enter(page, seq, zone):
+    plain = zone=='050'
+    state = entry(seq,zone,[83,229] if plain else [158,23])
+    w = state['world']
+    w.update(quests={'120':2,'121':1,'1':1},quests_snapshot_complete=True)
+    w['player'].update(type=1,level=31)
+    w['inventory']['pocket']={'7':dict(slot=7,item=4427,count=1,option=0,option_level=0,
+                                        duration=0,synergy=0,synergy_level=0)}
+    if plain:
+        w['entities']['4:3'].update(resource=41,level=36,cell=[86,220],hp=431,max_hp=431)
+    # The stream stays open. Snapshot IDs must include all previous field events.
+    state['last_event_id'] = page.evaluate('worldPreview.live.lastId')
+    scene = page.evaluate(ENTER,state)
+    assert scene['ready'] and scene['map']==zone,(seq,zone,scene['map'])
+    assert page.evaluate('()=>questActionUI.world===worldPreview.liveWorld&&questActionUI.bound()'),(seq,'binding')
+
+
+def verify(page, out, report):
+    page.set_default_timeout(3500)
+    book = page.locator('#quest-journal')
+    image, note = book.locator('img'), book.locator('figcaption')
+    page.evaluate("""()=>{
+      const live=worldPreview.live;
+      const event=(type,data)=>live.event({type,...data,epoch:live.epoch,id:live.lastId+1});
+      const stack={id:44,item:4432,count:1,kind:0,generation:2,cell:[86,220]};
+      const bag=(slot,count)=>event('inventory_delta',{slot,item:{slot,item:4432,count,
+        option:0,option_level:0,duration:0,synergy:0,synergy_level:0}});
+      window.dropScene=async step=>{
+        if(step==='death'){
+          const old=worldPreview.liveWorld.entities['4:3'];
+          await event('entity',{entity:{...old,status:1,hp:0}});
+          await event('drop',{drop:{...stack,received_ms:performance.now()}});
+        }
+        if(step==='swap'){
+          const old=worldPreview.liveWorld.entities['4:3'];
+          await event('entity_removed',{key:old.key});
+          await event('entity',{entity:{...old,entry_generation:old.entry_generation+1,
+            status:0,resource:327,level:38,hp:635,max_hp:635}});
+          await event('drop_removed',{drop_id:44});
+          await event('drop',{drop:{...stack,generation:3,item:4411,received_ms:performance.now()}});
+        }
+        if(step==='nine'){await bag(0,8);await bag(79,1)}
+        if(step==='ten')await bag(79,2);
+        if(step==='complete')await event('quests_state',{quests:{120:2,121:2},complete:true});
+        if(step==='empty')await event('quests_state',{quests:{},complete:true});
+        worldPreview.render();
+      };
+    }""")
+    for i,(width,height) in enumerate(VIEWPORTS):
+        page.set_viewport_size(dict(width=width,height=height))
+        enter(page,2*i+1,'050')
+        front(page,'quest-panel')
+        book.locator('[data-quest="1"]').click()
+        assert all(name in note.inner_text() for name in ('天使蜜蜂','刺球','尖甲虫'))
+        assert '可见' not in note.inner_text()
+        book.locator('[data-quest="121"]').press('Enter')
+        assert image.evaluate('async el=>{await el.decode();window.initialSheet=el;return el.naturalWidth===305}')
+        for step,have,targets,stacks in [('start',0,1,False),('death',0,0,True),
+                ('swap',0,0,False),('nine',9,0,False),('ten',10,None,False),('away',0,None,False)]:
+            if step=='away':
+                enter(page,2*i+2,'052')
+                front(page,'quest-panel')
+                book.locator('[data-quest="121"]').click()
+            elif step!='start':
+                page.evaluate('dropScene',step)
+            text=note.inner_text()
+            assert f'人龙的角（4432）{have} / 10' in text,(step,text)
+            assert ('地面可见 1 堆，归属未定，未计入背包' in text)==stacks,(step,text)
+            assert ('掉落线索' in text)==(have<10)
+            assert ('人龙可见' in text)==(targets is not None)
+            if targets is not None:
+                assert f'人龙可见 {targets} 只' in text
+            if step!='away':
+                assert image.evaluate('el=>el===initialSheet')
+            note.scroll_into_view_if_needed()
+            assert note.evaluate("""el=>{
+              const r=el.getBoundingClientRect(),p=el.closest('.play-panel').getBoundingClientRect();
+              return r.left>=p.left&&r.right<=p.right+1&&r.bottom<=p.bottom+1&&r.top>=p.top&&
+                r.bottom<=innerHeight&&!scrollY&&el.scrollWidth<=el.clientWidth+1&&
+                document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el;
+            }"""),(width,step)
+            if step in ('death','ten'):
+                page.screenshot(path=out/f'{width}-{step}.png')
+        page.evaluate("dropScene('complete')")
+        assert '已完成' in note.inner_text() and '掉落线索' not in note.inner_text(),('completion',note.inner_text())
+        page.evaluate("dropScene('empty')")
+        assert book.is_hidden() and not book.locator('button,figcaption,img').count(),('empty',width)
+        close(page,'quest-panel')
+        assert not page.evaluate('__offlineForbidden')
+        report['checks'].append(f'{width}x{height} split stacks, death, ID reuse, map, completed and empty logs')
+    report.update(synthetic=True,live=False)
+
+
+if __name__=='__main__':
+    parser=ArgumentParser()
+    parser.add_argument('--output',required=True)
+    raise SystemExit(run_page(parser.parse_args().output,'quest-drops-',(__file__,SOURCE,
+        'tests/browser/test_world_shell_offline.py','tests/browser/test_chase_frames_offline.py',
+        'web/maps/050/world.json','web/maps/052/world.json',SAMPLE),verify))
