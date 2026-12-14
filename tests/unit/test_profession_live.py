@@ -107,6 +107,79 @@ class LiveTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):
             self.session.offer(self.host,'5:3')
 
+    async def ditt_reentry(self, epoch, option, extra=(), login=None, label=None):
+        if epoch==6:
+            await self.ditt_path()
+            for packet in (log(115,1),fox(488,19),xp(NEXT[30]+600),reply('accept115')):
+                self.feed(packet)
+        previous = self.host
+        h = self.host = Host(0,epoch)
+        for k in ('ready','request_lock','latest','publish_dialog','emit','task'):
+            setattr(h,k,getattr(previous,k))
+        h.client.character = previous.client.character
+        h.client.login_epoch = login or epoch
+        h.client.send_guarded = previous.client.send_guarded
+        for k in ('player','entities','quests'):
+            h.world[k] = deepcopy(previous.world[k])
+        for r in previous.pets.snapshot()['records'].values():
+            h.apply(b'\x67'+bytes.fromhex(r['projection']['origin']['record_hex']))
+        for b in extra:
+            h.apply(b)
+        self.session = ProfessionLive(self.path)
+        h.dialog_session.request('review',3,269)
+        packet = reply(option,label=label or _DITT_LABELS[option])
+        h.apply(packet)
+        self.session.review_ditt(h,packet)
+        return self.session.view(h)['profession_candidate']
+
+    async def advance(self,c):
+        obj = dict(epoch=self.host.epoch,request_id='part'+str(c['choice']),expected=c)
+        return await self.session.submit(self.host,obj)
+
+    async def test_ditt_separate_delivery_and_claim(self):
+        c = await self.ditt_reentry(6,12)
+        self.assertEqual(c['action'],'deliver')
+        await self.advance(c)
+        self.feed(b'\x91\x13')
+        self.assertEqual((await self.advance(c))['status'],'effects_observed')
+        self.assertFalse(self.host.dialog_session.pending)
+        self.assertIsNone(await self.ditt_reentry(7,22,login=6))
+        self.assertIsNone(await self.ditt_reentry(8,12))
+        c = await self.ditt_reentry(9,22)
+        self.assertEqual(c['action'],'claim')
+        await self.advance(c)
+        for b in (log(115,2),log(116,1),xp(NEXT[30]+20600)):
+            self.feed(b)
+            self.assertIsNotNone(self.session.active)
+        self.feed(fox(489,19))
+        self.assertEqual((await self.advance(c))['status'],'effects_observed')
+        self.assertEqual(len(self.sent),5)
+        self.assertFalse(self.host.dialog_session.pending)
+        ProfessionLive(self.path).check_idle()
+
+    async def test_ditt_wrong_removal_latches(self):
+        c = await self.ditt_reentry(6,12)
+        await self.advance(c)
+        self.feed(b'\x91\x12')
+        self.feed(b'\x91\x13')
+        self.assertEqual(self.session.receipt['status'],'unconfirmed')
+        with self.assertRaises(ValueError):
+            ProfessionLive(self.path).check_idle()
+
+    async def test_ditt_duplicate_and_changed_pets(self):
+        c = await self.ditt_reentry(6,12)
+        self.host.apply(fox(488,18))
+        self.assertEqual((await self.advance(c))['status'],'rejected')
+        self.assertIsNone(await self.ditt_reentry(7,12))
+        self.assertEqual(len(self.sent),3)
+
+    async def test_ditt_premature_claim_wrong_menu_or_low_level(self):
+        self.assertIsNone(await self.ditt_reentry(6,22))
+        self.assertIsNone(await self.ditt_reentry(7,12,label='继续'))
+        low = bytearray(fox(488,19))
+        low[36:38] = bytes((25,0))
+        self.assertIsNone(await self.ditt_reentry(8,12,extra=[bytes(low)]))
+
     async def test_ditt_wrong_reward_quarantined(self):
         await self.ditt_path()
         self.feed(fox(489,19))

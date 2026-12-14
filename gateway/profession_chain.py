@@ -35,8 +35,11 @@ _ATTRS = ('option', 'option_level', 'duration', 'synergy', 'synergy_level')
 def _snapshot(value):
     required = {'role_type', 'quests', 'hero', 'inventory', 'gold'}
     if (type(value) is not dict or not required <= value.keys()
-            or value.keys() - required - {'roster', 'growth', 'deployed'}):
+            or value.keys() - required - {'roster', 'growth', 'deployed', 'ditt_source'}):
         raise ValueError('请核对职业任务前像')
+    if 'ditt_source' in value and (value['role_type']!=0 or 'deployed' not in value
+                                   or value['quests'].get('115')!=1):
+        raise ValueError('请核对迪特的交付记录')
     if 'roster' in value:
         _first_free(value['roster'], removing=True)
     if 'deployed' in value:
@@ -78,6 +81,33 @@ def _plain(row):
     return not any(row[field] for field in _ATTRS)
 
 
+def _ditt_step(expected):
+    hero,slots = expected['hero'],expected['roster']['slots']
+    raw = expected['ditt_source']
+    if (hero['level']<30 or any(str(q) in expected['quests'] for q in (114,116,117,118,119))
+            or _counter(hero['experience'])+20000>=_counter(hero['next_experience'])):
+        raise ValueError('请先核对任务阶段和经验上限')
+    if raw is not None:
+        if type(raw) is not str or len(raw)!=240:
+            raise ValueError('缺少交付前的原始记录')
+        projection = PetView.from_packet(b'\x67'+bytes.fromhex(raw)).public()
+        v = projection['view']
+        key = f"1:{v['slot']}"
+        if (v['resource']!=488 or v['storage']!=1 or v['level']<26 or v['variant'] or v['synergy']
+                or any(v['equipment_items']) or any(v['equipment_durations']) or key not in slots
+                or slots[key][1:]!=[0,projection['origin']['raw_hash']]):
+            raise ValueError('请核对唯一、已复活、未装备的口袋红蝙蝠龙')
+        action,choice,pet,xp = 'deliver',12,None,0
+    else:
+        if len(slots)>=20:
+            raise ValueError('领奖需要一个宠物口袋空位')
+        key = None
+        action,choice,pet,xp = 'claim',22,489,20000
+    return dict(resource=269,map='057',quest=115,action=action,choice_candidate=choice,
+                min_level=30,consumes={},remove=key,reward_item=None,reward_pet=pet,
+                experience=xp,target_level=hero['level'],blockers=[],ready=True,write_enabled=False)
+
+
 def plan(expected, resource=RESOURCE):
     """Return the next local candidate, conditional on complete host snapshots.
 
@@ -89,8 +119,10 @@ def plan(expected, resource=RESOURCE):
     if type(resource) is not int or resource not in (265, 322, 269):
         raise ValueError('职业任务对象未知')
     if resource == 269:
-        # D008 PCs 266–298 start 115, not 114. Never follow the hand-in
-        # branch (12), which consumes a pet without completing this log.
+        if 'ditt_source' in expected:
+            return _ditt_step(expected)
+        # The initial contact alone cannot authorize either later branch.
+        # Only a separately bound mentor response can supply ditt_source.
         if any(str(q) in log for q in range(114, 120)):
             raise ValueError('请核对迪特的英雄任务日志，不可重复接取或交出红蝙蝠龙')
         blockers = []
@@ -173,6 +205,10 @@ def _inventory_matches(before, after, step):
 
 
 def _pet_matches(before, after, step, packet):
+    if step['action']=='deliver':
+        slots = dict(before['slots'])
+        del slots[step['remove']]
+        return packet is None and after==dict(revision=before['revision']+1,slots=slots)
     if step['reward_pet'] is None:
         return packet is None and before == after
     if packet is None or after is None or after['revision'] != before['revision'] + 1:
@@ -216,7 +252,10 @@ def compare_action(before, after, *, resource, choice, reward_packet=None):
     if not step['ready']:
         raise ValueError('职业任务候选前像未满足')
     log = dict(before['quests'])
-    log[str(step['quest'])] = 1 if step['action'] == 'accept' else 2
+    if step['action']!='deliver':
+        log[str(step['quest'])] = 1 if step['action'] == 'accept' else 2
+    if step['action']=='claim':
+        log['116'] = 1
     checks = dict(
         action=(type(resource) is int and resource == step['resource']
                 and type(choice) is int and choice == step['choice_candidate']),

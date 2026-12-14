@@ -12,10 +12,10 @@
     title:entry?.name||'未收录任务',sheet:entry?.sheet===true};
   }).sort((a,b)=>priority(a.state)-priority(b.state)||Number(a.id)-Number(b.id));
  }
- const profession=id=>['115','120','121','126','127'].includes(id);
+ const profession=id=>['115','116','120','121','126','127'].includes(id);
  const mentor='马吉利塔（057）阿弗莱德（88，131）';
  // D008.0.1 counts occupied pocket slots, not deployed pets or the species' base level.
- function dittProgress(w){
+ function dittProgress(w,resource=488,level=26){
   const unknown='宠物名单待同步。';
   if(w.pets_snapshot_complete!==true||!w.pets||typeof w.pets!=='object'||Array.isArray(w.pets))return unknown;
   const pocket=[],seen=new Set();
@@ -27,11 +27,11 @@
       !Number.isInteger(p.resource)||p.resource<1||p.resource>65535||
       !Number.isInteger(p.level)||p.level<1||p.level>65535)return unknown;
    seen.add(p.generation);
-   if(p.resource!==488)continue;
+   if(p.resource!==resource)continue;
    if(p.storage===1)pocket.push(p);
    else deployed.push(p);
   }
-  const count=pocket.filter(p=>p.level>=26).length;
+  const count=pocket.filter(p=>p.level>=level).length;
   let line='口袋达标 '+count+' 只。';
   if(pocket.length===1)line+='当前 '+pocket[0].level+' 级'+(pocket[0].variant===1?'，待复活':'')+'。';
   if(pocket.length>1)line+='交付可能移除口袋里全部同种宠物，包括低等级的。';
@@ -39,13 +39,13 @@
   if(deployed.length===1&&pocket.length===0){
    const pet=deployed[0];
    line+='出战槽 '+(pet.slot+1)+'，当前 '+pet.level+' 级。';
-   if(pet.level>=26)line+=Object.keys(w.pets).filter(k=>k.startsWith('1:')).length===20?
+   if(pet.level>=level)line+=Object.keys(w.pets).filter(k=>k.startsWith('1:')).length===20?
     '口袋已满，请先留出一个空位。':'请先收回，再核对口袋。';
   }
   return line;
  }
  function professionText(id,state,world){
-  const finn=id==='126'||id==='127',ditt=id==='115',role=ditt?'迪特':finn?'芬莉':'简';
+  const finn=id==='126'||id==='127',ditt=id==='115'||id==='116',role=ditt?'迪特':finn?'芬莉':'简';
   const lines=[role+'专属 · 网页指引'];
   if(state!==1&&state!==2)return lines.concat('任务状态待核对，请先同步任务日志。').join('\n');
   lines.push(state===1?'已接取':'已完成');
@@ -60,10 +60,16 @@
    const stacks=rows.filter(r=>r?.item===item);
    return stacks.every(r=>Number.isSafeInteger(r.count)&&r.count>0)?stacks.reduce((n,r)=>n+r.count,0):'待同步';
   };
-  if(ditt){
+  if(id==='116'){
+   if(log?.[115]!==2)return lines.concat('请先核对任务 115 的完成记录。').join('\n');
+   lines.push('合成能手（152，47）。115 领奖时请核对 20000 经验及进阶红蝙蝠龙，两种宠物同名。');
+   if(state===1)lines.push(at(50),'脚本要求进阶红蝙蝠龙在口袋中达到 46 级，原文写「30级」。',
+    dittProgress(world,489,46),'本阶段交付尚未开放。请保留进阶宠物。');
+  }else if(ditt){
+   if(state===2)return lines.concat('请核对进阶红蝙蝠龙和 20000 经验。后续进度见任务 116。').join('\n');
    lines.push('马吉利塔（057）合成能手（152，47）。请核对接取时的 600 经验和红蝙蝠龙。若口袋显示待复活，请先复活再召唤。');
    if(state===1)lines.push(at(30),'原对白写「1级」，实际要求口袋里有 26 级及以上的红蝙蝠龙。',
-    dittProgress(world),'交付会移除宠物，请保留。当前未开放交付。');
+    dittProgress(world),'交付会永久移除口袋中的红蝙蝠龙。先核对唯一一只，确认交付后重新登录找合成能手领奖。');
   }else if(finn){
    lines.push('马吉利塔的赫斯（70，126）');
    if(id==='126'&&state===1)lines.push('背包中泡泡龙的角 '+count(4437)+' / 10。本服掉落来源待核。',

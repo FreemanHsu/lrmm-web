@@ -95,7 +95,7 @@ class GuildMembers:
     @staticmethod
     def login_epoch(host):
         # Map handoffs also increment host.epoch, without a new login.
-        return getattr(host.client,'guild_login_epoch',host.epoch)
+        return getattr(host.client,'login_epoch',host.epoch)
 
     def invalidate(self,host):
         self.changed = self.login_epoch(host)

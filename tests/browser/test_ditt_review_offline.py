@@ -21,6 +21,21 @@ def verify(page, out, report):
         npcUI.sync(state);
         worldPreview.live.post=async(path,body)=>{reviewPosts.push({path,body})};
       };
+      window.reviewWrite=id=>{
+        const option={id,text:id===12?'给你1级红蝙蝠龙':'好的',text_encoding_valid:true};
+        const dialog={resource:269,npc:6,request_id:'fixture',revision:id,text:'复核宠物',
+         text_encoding_valid:true,items:[{id:0,text:'复核宠物',text_encoding_valid:true},option],options:[option]};
+        const old={map:w.map,entities:w.entities,pets:w.pets};
+        const pet={slot:19,storage:1,resource:488,level:26,generation:112,synergy:0,variant:0,
+         projection_revision:0,provenance:'packet',equipment_items:[0,0,0],equipment_durations:[0,0,0]};
+        Object.assign(w,{map:'057',entities:{'5:6':npc},pets:id===12?{'1:19':pet}:{}});
+        const epoch=worldPreview.live.epoch;
+        const current={...state,epoch,world:w,npc_session:{dialog},profession_candidate:{epoch,revision:id,
+         npc_key:'5:6',expected_resource:269,quest:115,action:id===12?'deliver':'claim',choice:id,
+         menu_revision:id,write_enabled:true}};
+        professionUI.sync(current);npcUI.sync(current);
+        window.endWrite=()=>{professionUI.clear();Object.assign(w,old);mentorTest()};
+      };
       window.reviewReply=id=>{
         const dialog={resource:269,npc:6,request_id:'fixture',revision:id,text:'带着你的1级红蝙蝠龙再来找我吧',
          text_encoding_valid:true,options:[{id,text:id===12?'给你1级红蝙蝠龙':'合成测试选项',text_encoding_valid:true}]};
@@ -74,6 +89,21 @@ def verify(page, out, report):
           delete w.pets['1:18'];
           questActionUI.paint();
         }""")
+        page.evaluate("""()=>{
+          const w=worldPreview.liveWorld;
+          w.quests={115:2,116:1};
+          Object.assign(w.pets['1:19'],{resource:489,level:30});
+          questActionUI.paint();
+        }""")
+        page.locator('#quest-journal [data-quest="116"]').click()
+        assert '46 级' in note.inner_text() and '当前 30 级，待复活' in note.inner_text()
+        page.screenshot(path=out/f'next-{width}.png')
+        page.evaluate("""()=>{
+          const w=worldPreview.liveWorld;
+          w.quests={115:1};
+          Object.assign(w.pets['1:19'],{resource:488,level:1});
+          questActionUI.paint();
+        }""")
         page.keyboard.press('Escape')
         front(page, 'npc-panel')
         page.evaluate('mentorTest()')
@@ -96,6 +126,18 @@ def verify(page, out, report):
             assert page.evaluate('()=>!scrollY&&document.documentElement.scrollHeight<=innerHeight')
             if choice == 12:
                 page.screenshot(path=out/f'dialog-{width}.png')
+        for choice in (12,22):
+            page.evaluate('reviewWrite',choice)
+            option = page.locator('#npc-options button')
+            assert option.is_enabled(), (choice, page.locator('#npc-route-hint').inner_text())
+            option.click()
+            details = page.locator('#profession-details')
+            assert ('永久移除' if choice==12 else '20000') in details.inner_text()
+            page.locator('#profession-confirm').hover()
+            page.screenshot(path=out/f'preview-{choice}-{width}.png')
+            page.locator('#profession-cancel').click()
+            assert details.is_hidden()
+            page.evaluate('endWrite()')
         assert page.evaluate('reviewPosts.length') == i+1
         page.evaluate('mentorTest()')
         close(page, 'npc-panel')

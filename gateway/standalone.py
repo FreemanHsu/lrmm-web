@@ -524,7 +524,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     if owner and self.client is owner[0]:await self.on_packet(b,t)
    attempt_epoch=self.epoch
    client=GameClient(packet,self.set_phase,self.trace);self.client=client
-   client.guild_login_epoch=attempt_epoch
+   client.login_epoch=attempt_epoch
    packet_owner.append(client)
    if self._manual_character_selection:
     async def selector(rows,owner=client,epoch=self.epoch):
@@ -987,7 +987,9 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    if not self.route_quest_handoff_dialog(b,self.skill_rx_seq):
     parsed=npc_dialog(b);entity=self.world['entities'].get(f"5:{parsed['npc']}")
     result=self.dialog_session.receive(parsed,entity['resource'] if entity else None)
-    if result is not None:self.publish_dialog(result)
+    if result is not None:
+     self.publish_dialog(result)
+     if result['resource']==269:self.profession.review_ditt(self,b)
     else:self.emit('npc_ignored',npc=parsed['npc'],reason='No matching visible pending dialog')
   elif op==0xbc:
    if len(b)<2:raise ValueError('Truncated stats actor kind')

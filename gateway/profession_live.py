@@ -45,7 +45,7 @@ def mentor_read(host, key, generation, resource):
 
 def ledger(rows):
     _require(type(rows) is list and 1 <= len(rows) <= 12)
-    seen, requests = set(), set()
+    seen, requests, completed = set(), set(), {}
     for index, row in enumerate(rows):
         _require(type(row) is dict and set(row) == {'owner', 'before', 'receipt'})
         owner, before, op = row['owner'], row['before'], row['receipt']
@@ -69,6 +69,12 @@ def ledger(rows):
                      choice=step['choice_candidate'], menu_revision=c['menu_revision'], write_enabled=True)))
         stage = (*owner, c['quest'], c['action'])
         _require(stage not in seen)
+        if kind==0 and c['action'] in ('deliver','claim'):
+            previous = 'accept' if c['action']=='deliver' else 'deliver'
+            prior = completed.get((*owner,115,previous))
+            _require(prior is not None and prior<op['epoch'])
+        if op['status']=='effects_observed':
+            completed[stage] = op['epoch']
         seen.add(stage)
         requests.add(op['request_id'])
     return rows
@@ -104,6 +110,7 @@ class ProfessionLive:
             return result
         if self.owner == owner and self.receipt and self.receipt['epoch'] == host.epoch:
             result['profession_operation'] = deepcopy(self.receipt)
+        if self.owner == owner and self.candidate and self.candidate['epoch']==host.epoch:
             result['profession_candidate'] = deepcopy(self.candidate)
         return result
 
@@ -156,8 +163,8 @@ class ProfessionLive:
                 op['status'] = 'unconfirmed'
         flow = host.dialog_session
         if flow.pending and flow.pending['request_id'] == rid:
-            if status == 'effects_observed' and c['action'] == 'accept':
-                # D009 silent accept. No manufactured dialog or synthetic A7.
+            if status == 'effects_observed' and c['action'] in ('accept','deliver','claim'):
+                # Silent steps settle from exact observed deltas, without a synthetic A7.
                 flow.requests[rid]['status'] = 'effects_observed'
                 flow.pending = None
                 flow.revision += 1
@@ -172,6 +179,28 @@ class ProfessionLive:
                 self.candidate = None
         if publish and host.ready:
             host.emit('profession_state', **self.view(host))
+
+    def review_ditt(self,host,body):
+        flow = host.dialog_session
+        if not flow.dialog or flow.dialog['resource']!=269 or self.active:
+            return
+        self.candidate = None
+        try:
+            self.check_idle()
+            owner = list(host._bound_quest_identity())
+            completed = {r['receipt']['expected']['action']:r['receipt']['epoch']
+                         for r in self.rows if strict_equal(r['owner'],owner)
+                         and r['receipt']['status']=='effects_observed'
+                         and r['receipt']['expected']['quest']==115}
+            _require('accept' in completed and 'claim' not in completed
+                     and host.client.login_epoch>max(completed.values()))
+            action = 'claim' if 'deliver' in completed else 'deliver'
+            candidate = self.core.review(host,body,action)
+            self.candidate = dict(candidate,write_enabled=True)
+            self.owner,self.receipt = owner,None
+        except _INVALID:
+            return
+        host.emit('profession_state', **self.view(host))
 
     def observe(self, host, body):
         if not self.active or body[0] not in (0xa7,0x42,0x43,0x67,0x68,0x85,0x91,0xb6,0xb8,0x46,0xbc,0xbd,0xbe):

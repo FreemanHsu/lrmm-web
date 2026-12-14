@@ -34,7 +34,30 @@ function setup(s=state()){
 const op=(call,status,patch={})=>({...call.body,status,...patch});
 const tests=[];
 const test=(name,fn)=>tests.push([name,fn]);
-test('Ditt uses the last pocket slot and never offers a pet hand-in',()=>{
+test('Ditt separates irrevocable hand-in from a new reward conversation',async()=>{
+ for(const [action,choice,label] of [['deliver',12,'给你1级红蝙蝠龙'],['claim',22,'好的']]){
+  const s=state(115,action,choice),w=s.world,d=s.npc_session.dialog;
+  w.player.type=0;w.quests={115:1};
+  d.resource=s.profession_candidate.expected_resource=269;
+  d.options[0].text=label;
+  Object.assign(w.entities['5:3'],{resource:269,cell:[152,47]});
+  const dragon={storage:1,slot:19,resource:488,level:26,variant:0,synergy:0,projection_revision:0,
+   provenance:'packet',equipment_items:[0,0,0],equipment_durations:[0,0,0]};
+  if(choice===12)w.pets['1:19']=dragon;
+  const x=setup(s);
+  assert.ok(x.preview());x.ui.cancel();assert(!x.calls.length);assert.ok(x.preview());
+  assert.match(x.node('-details').textContent,choice===12?/永久移除.*19.*26.*不发奖/:/进阶红蝙蝠龙.*20000.*116/);
+  const done=x.ui.confirm();await x.ui.confirm();assert.equal(x.calls.length,1);
+  x.calls[0].resolve(op(x.calls[0],'effects_observed'));await done;
+  assert.match(x.node('-status').textContent,choice===12?/尚未完成/:/任务 115 完成/);
+  for(const change of [v=>v.world.quests[116]=1,v=>v.world.player.level=29,
+   v=>v.world.pets['1:5']={...dragon,slot:5},v=>v.world.pets['1:9']={...dragon,slot:9,resource:489},
+   v=>v.npc_session.dialog.options[0].text='继续']){
+   const altered=copy(s);change(altered);assert(!setup(altered).preview());
+  }
+ }
+});
+test('Ditt uses the last pocket slot only for a fresh acceptance',()=>{
  const s=state(115,'accept',3),w=s.world,d=s.npc_session.dialog;
  w.player.type=0;
  d.resource=s.profession_candidate.expected_resource=269;

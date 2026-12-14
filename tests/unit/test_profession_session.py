@@ -46,9 +46,9 @@ class Host:
     _quest_action_snapshot = QuestActionSession._quest_action_snapshot
     _bound_quest_identity = QuestActionSession._bound_quest_identity
 
-    def __init__(self, phase):
+    def __init__(self, phase, epoch=5):
         value = sample(phase)
-        self.epoch, self.entry_generation, self.skill_rx_seq = 5, 1, 10
+        self.epoch, self.entry_generation, self.skill_rx_seq = epoch, 1, 10
         self.dialog_session = DialogSession()
         self.client = SimpleNamespace(zone=object(), character=dict(name='简', type=1))
         self.owner_pet_context = object()
@@ -108,7 +108,7 @@ class Host:
             world['player'].update(player_growth_notice(body))
         if body[0] == 0x46:
             world['skill_points'] = skill_points(body)
-        if body[0] == 0x67:
+        if body[0] in (0x67,0x91):
             self.pets.apply(body, self.epoch, self.skill_rx_seq)
             world['pet_roster_revision'] = self.pets.snapshot()['revision']
 

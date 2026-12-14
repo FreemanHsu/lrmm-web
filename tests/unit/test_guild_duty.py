@@ -72,7 +72,7 @@ class Duty(unittest.IsolatedAsyncioTestCase):
         fresh.duty.enabled = True
         await self.fetch(fresh,page(11))
         self.assertTrue(fresh.duty.pending)
-        h.client.guild_login_epoch = h.epoch
+        h.client.login_epoch = h.epoch
         h.epoch += 1
         h.world['map_collision']=collision(h)
         g.clear()
@@ -81,7 +81,7 @@ class Duty(unittest.IsolatedAsyncioTestCase):
         fresh.clear()
         await self.fetch(fresh,page(11))
         self.assertTrue(fresh.duty.pending)
-        h.client.guild_login_epoch = h.epoch
+        h.client.login_epoch = h.epoch
         fresh.clear()
         await self.fetch(fresh,page())
         self.assertTrue(fresh.duty.pending)

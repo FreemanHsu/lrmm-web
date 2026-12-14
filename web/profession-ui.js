@@ -7,9 +7,9 @@ const uint=x=>Number.isSafeInteger(x)&&x>=0;
 const copy=x=>JSON.parse(JSON.stringify(x));
 const equal=(a,b)=>a===b||Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>equal(v,b[i]))||
  object(a)&&object(b)&&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>Object.hasOwn(b,k)&&equal(a[k],b[k]));
-const dittLabels={2:'你的大馋嘴？',3:'怎么才能使它足够强大？'};
+const dittLabels={2:'你的大馋嘴？',3:'怎么才能使它足够强大？',12:'给你1级红蝙蝠龙',22:'好的'};
 const paths={
- 115:{read:[1,2],accept:[3],submit:[]},
+ 115:{read:[1,2],accept:[3],submit:[],deliver:[12],claim:[22]},
  120:{read:[1,2,12,22,32,42],accept:[52],submit:[1]},
  121:{read:[1,62,150],accept:[72],submit:[151]},
  126:{read:[1,2,12,22,32],accept:[42],submit:[1]},
@@ -23,7 +23,7 @@ function valid(c){
  return object(c)&&Object.keys(c).length===fields.length&&fields.every(k=>Object.hasOwn(c,k))&&
   uint(c.epoch)&&uint(c.revision)&&c.revision>0&&typeof c.npc_key==='string'&&/^5:(?:[0-9]|[1-5][0-9]|6[0-3])$/.test(c.npc_key)&&
   (c.expected_resource===269&&c.quest===115||c.expected_resource===265&&[120,121].includes(c.quest)||c.expected_resource===322&&[126,127].includes(c.quest))&&
-  ['read','accept','submit'].includes(c.action)&&
+  typeof c.action==='string'&&Object.hasOwn(paths[c.quest],c.action)&&
   paths[c.quest][c.action].includes(c.choice)&&c.write_enabled===true&&
   (c.choice===1?c.menu_revision===null:uint(c.menu_revision)&&c.menu_revision>0);
 }
@@ -43,11 +43,20 @@ function ready(c,w){
  if(w?.map!=='057'||p?.type!==(ditt?0:finn?2:1)||!uint(p.entity_id)||!uint(p.hp)||!p.hp||!uint(p.level)||!p.level||
     n?.key!==c.npc_key||n.kind!==5||n.resource!==c.expected_resource||!uint(n.id)||'5:'+n.id!==n.key||
     w.quests_snapshot_complete!==true||!object(q)||!object(bag)||
-    (ditt?[114,115,116,117,118,119]:finn?[128,129,130,131]:[122,123,124,125]).some(k=>Object.hasOwn(q,k)))return false;
+    (ditt?[114,116,117,118,119]:finn?[128,129,130,131]:[122,123,124,125]).some(k=>Object.hasOwn(q,k)))return false;
  if(ditt){
   if(!equal(n.cell,[152,47])||w.pets_snapshot_complete!==true||!object(w.pets))return false;
   const pets=Object.entries(w.pets);
-  return pets.every(([key,v])=>uint(v?.resource)&&v.resource>0&&v.resource!==488&&
+  if(c.action==='deliver'||c.action==='claim'){
+   if(q[115]!==1||p.level<30||!pets.every(([k,v])=>uint(v?.resource)&&v.resource>0&&v.resource!==489&&
+    uint(v.slot)&&k===v.storage+':'+v.slot&&(v.storage===0&&v.slot<3||v.storage===1&&v.slot<20)))return false;
+   const targets=pets.map(([,v])=>v).filter(v=>v.resource===488),pet=targets[0];
+   if(c.action==='claim')return !targets.length&&pets.filter(([,v])=>v.storage===1).length<20;
+   return targets.length===1&&pet.storage===1&&uint(pet.level)&&pet.level>=26&&pet.variant===0&&pet.synergy===0&&
+    pet.projection_revision===0&&pet.provenance==='packet'&&equal(pet.equipment_items,[0,0,0])&&
+    equal(pet.equipment_durations,[0,0,0]);
+  }
+  return !Object.hasOwn(q,115)&&pets.every(([key,v])=>uint(v?.resource)&&v.resource>0&&v.resource!==488&&
    uint(v.slot)&&key===v.storage+':'+v.slot&&(v.storage===0&&v.slot<3||v.storage===1&&v.slot<20))&&
    pets.filter(([,v])=>v.storage===1).length<20;
  }
@@ -79,6 +88,8 @@ function ready(c,w){
 function details(c){
  if(c.quest===115){
   const title='合成能手 · 迪特的英雄任务。';
+  if(c.action==='deliver')return title+'将永久移除口袋槽 '+c.pet.slot+' 的 '+c.pet.level+' 级红蝙蝠龙。原文写「1级」，实际要求至少 26 级。服务器可能移除全部同种口袋宠，已核对仅一只。本次不发奖，交付后请退出再登录找合成能手。';
+  if(c.action==='claim')return title+'领取进阶红蝙蝠龙，预计获得 20000 经验，结束任务 115 并开启 116。需要一个宠物口袋空位，确认后不能撤销。';
   if(c.action==='read')return title+(c.choice===1?'向合成能手询问任务。':'选择「'+c.label+'」，继续对话。')+'接取前会再次确认。';
   return title+'接取后预计记录任务 115，获得红蝙蝠龙和 600 经验。需占用一个宠物口袋空位，不交出宠物。接取后不能撤销。';
  }
@@ -102,7 +113,7 @@ function details(c){
 const waiting='正在等待服务器返回职业任务结果。';
 const unknown='结果未确认，请同步当前连接并核对任务和奖励。不会自动重发。';
 const stale='当前任务或对话已变化，请重新核对。';
-const titles={read:'确认对话',accept:'确认接取',submit:'确认提交'};
+const titles={read:'确认对话',accept:'确认接取',submit:'确认提交',deliver:'确认永久交宠',claim:'确认领奖'};
 const results={pending:waiting,menu_observed:'已收到职业导师的对话，请查看选项。',rejected:'此次操作未获接受，请核对任务条件。',
  unconfirmed:unknown,conflict:'任务和资产记录不一致。请同步后核对，勿重复提交。'};
 
@@ -169,7 +180,8 @@ class ProfessionUI{
   const c=this.draft?.candidate;
   this.$('').hidden=!c&&!this.note;
   this.$('preview').hidden=!c;
-  this.$('details').textContent=c?details({...c,label:d.dialog?.options?.[0]?.text}):'';
+  this.$('details').textContent=c?details({...c,label:d.dialog?.options?.[0]?.text,
+   pet:c.action==='deliver'?Object.values(d.snapshot.pets).find(p=>p.resource===488):null}):'';
   this.$('confirm').disabled=this.$('cancel').disabled=!c;
   this.$('confirm').textContent=c?titles[c.action]:'确认';
   this.$('status').textContent=this.note;
@@ -214,7 +226,8 @@ class ProfessionUI{
   if(!Object.hasOwn(results,status)&&status!=='effects_observed'||status==='menu_observed'&&c.action!=='read'||
      status==='effects_observed'&&c.action==='read')return false;
   this.cancelledDialog=null;this.operation=copy(op);this.used.add(c.revision);this.draft=null;
-  this.note=status==='effects_observed'?(c.quest===115?'已核对接取日志、红蝙蝠龙和 600 经验。':c.action==='accept'?'任务日志已更新，已接取本阶段。':'已核对任务日志和本次奖励。'):results[status];
+  this.note=status==='effects_observed'?(c.action==='deliver'?'已核对口袋移除记录，任务尚未完成。请退出并重新登录，找合成能手核对领奖。':
+   c.action==='claim'?'任务 115 完成，已核对新任务、进阶红蝙蝠龙及 20000 经验。':c.quest===115?'已核对接取日志、红蝙蝠龙和 600 经验。':c.action==='accept'?'任务日志已更新，已接取本阶段。':'已核对任务日志和本次奖励。'):results[status];
   this.blocked=status==='conflict'||status==='unconfirmed';
   if(status==='pending'||this.blocked)this.request={request_id:op.request_id,epoch:this.epoch,expected:copy(c)};
   else{this.request=null;this.retired.add(op.request_id)}

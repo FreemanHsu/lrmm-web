@@ -25,6 +25,8 @@ from quest_state import parse_quest_update
 # D009.0.1, verified static paths. A fresh choice 1 may grant 120 directly.
 _PATHS = {
     (115, 'accept'): (1, 2, 3),
+    (115, 'deliver'): (1, 12),
+    (115, 'claim'): (1, 22),
     (120, 'accept'): (1, 2, 12, 22, 32, 42, 52),
     (120, 'submit'): (1,),
     (121, 'accept'): (1, 62, 72),
@@ -34,8 +36,10 @@ _PATHS = {
     (127, 'accept'): (1, 52, 62, 72, 82),
     (127, 'submit'): (1, 92),
 }
-_DITT_TEXT = {2: '65120a2d0ae63794', 3: '79fc05e0b1f449cf', 'accept115': '7759acd8d56d9085'}
-_DITT_LABELS = {2: '你的大馋嘴？', 3: '怎么才能使它足够强大？'}
+_DITT_TEXT = {2: '65120a2d0ae63794', 3: '79fc05e0b1f449cf', 'accept115': '7759acd8d56d9085',
+              12:'df997ccee75efff1',22:'293670a05a26b68b'}
+_DITT_LABELS = {2: '你的大馋嘴？', 3: '怎么才能使它足够强大？',
+                12:'给你1级红蝙蝠龙',22:'好的'}
 _FINN_TEXT = {
     2:'b5cd31c5711e8063', 12:'2a82c97e2fc3e57a', 22:'b748f2ee45ae2f37',
     32:'a38c31e00cad3c9c', 42:'bf8a9e3af6378535', 'accept126':'6065ddd993f3f4bf',
@@ -189,11 +193,42 @@ class ProfessionSession:
         self._uncertain = set()
         self._attempted = set()
 
-    def preview(self, host, npc_key):
+    def review(self, host, body, action):
+        """Only the current applied reply to the read-only D008 opening."""
+        flow = host.dialog_session
+        menu = flow.dialog
+        received = flow.requests[menu['request_id']]
+        _require(received['status']=='received' and received['choice']==1
+                 and received['requested_revision'] is None and menu['resource']==269
+                 and action in ('deliver','claim'))
+        path = _PATHS[115,action]
+        _dialog(flow,dict(request=dict(received,status='pending'),view=dict(action='read'),
+                          path=path,index=0,dialog_revision=flow.revision-1),body)
+        key = f"5:{menu['npc']}"
+        current = _capture(host,key)
+        self._menu = dict(current,path=path,index=0,menu=menu,reply=deepcopy(menu),received=deepcopy(received))
+        return self.preview(host,key,review=action)
+
+    def preview(self, host, npc_key, *, review=None):
         self._preview = None
         _require(self._pending is None and host.dialog_session.pending is None)
         current = _capture(host, npc_key)
         expected = _expected(current['frozen'])
+        if review is not None:
+            _require(host.dialog_session.dialog and self._menu and expected['role_type']==0
+                     and expected['quests'].get('115')==1)
+            records = current['frozen']['snapshot']['records']
+            targets = [r['projection'] for r in records.values()
+                       if r['projection']['view']['resource'] in (488,489)]
+            expected['ditt_source'] = None
+            if review=='deliver':
+                _require(len(targets)==1)
+                p = targets[0]
+                raw = p['origin']['record_hex']
+                _require(strict_equal(p,PetView.from_packet(b'\x67'+bytes.fromhex(raw)).public()))
+                expected['ditt_source'] = raw
+            else:
+                _require(review=='claim' and not targets)
         step = plan(expected, current['stamp']['entity']['resource'])
         character = tuple(current['stamp']['identity'])
         stage = (step['quest'], step['action'])
@@ -305,7 +340,7 @@ class ProfessionSession:
             _require(type(body) in (bytes, bytearray) and body)
             flow = host.dialog_session
             if body[0] == 0xa7:
-                _require('dialog' not in op['evidence'])
+                _require('dialog' not in op['evidence'] and op['view']['action'] not in ('deliver','claim'))
                 _dialog(flow, op, body)
                 op['evidence'].add('dialog')
                 op.update(menu=flow.dialog, reply=deepcopy(flow.dialog),
@@ -342,6 +377,12 @@ def _apply(op, body):
     marks, state, step = op['evidence'], op['progress'], op['step']
     code = body[0]
     if code == 0x42:
+        if step['action']=='claim' and parse_quest_update(body)==dict(quest=116,state=1):
+            _require('next' not in marks)
+            state['quests']['116'] = 1
+            marks.add('next')
+            return
+        _require(step['action']!='deliver')
         value = 1 if step['action'] == 'accept' else 2
         _require('log' not in marks and parse_quest_update(body) == dict(quest=step['quest'], state=value))
         state['quests'][str(step['quest'])] = value
@@ -386,11 +427,23 @@ def _apply(op, body):
         snapshot['last_sequence'] = op['sequence']
         op['pet'] = bytes(body)
         marks.add('pet')
+    elif code==0x91 and step['action']=='deliver':
+        key = step['remove']
+        _require('removed' not in marks and body==bytes((0x91,int(key[2:]))))
+        snapshot = state['snapshot']
+        del snapshot['records'][key]
+        snapshot['revision'] += 1
+        snapshot['last_sequence'] = op['sequence']
+        marks.add('removed')
     elif code in (0x43, 0x68, 0x91):
         raise ValueError('任务期间出现完整重入或移除宠物')
 
 
 def _complete(op):
+    if op['step']['action']=='deliver':
+        return op['evidence']=={'removed'}
+    if op['step']['action']=='claim':
+        return op['evidence']=={'log','next','pet','xp'}
     required = {'log'}
     if op['step']['resource'] == 269:
         required.update(('dialog', 'pet', 'xp'))

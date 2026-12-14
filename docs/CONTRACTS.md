@@ -14,7 +14,7 @@
 |确认收费旅行|仅本人，/api/npc/fare 提交 request_id、epoch、expected。fare_state 分开报 landed、charged、ring_unchanged，任一未决不再次提交|S2、S4、S8 按报价和落点核账，避免跨入口复用收据|
 |询问英雄任务|/api/quests/profession-preview 绑定 npc_key、npc_generation。本人确认 /api/quests/profession 携带 request_id、epoch、expected。profession_state 和 quests_state 对照对话、日志及实际资产。换代须重新预览|S6、S8 按角色、任务阶段与前像版本校验，不复用 1707 对话摘要|
 |迪特接取毕业礼物|本人 expected_resource 269、quest 115、action accept、choice 3。只读对话两步不落接取账。单次接取需收到日志、宠物、经验与对应终页，账本隔离同账号不同角色。示例见[九 N](evidence/client-phase-9/stage-acceptance.md)|S6 用操作标识和角色版本核对奖励。出战三槽与口袋二十槽分开计算，不从任务名推定扣宠|
-|回访合成能手|仅限 057 的迪特，完整日志 115 进行中。/api/npc/open 只接收 epoch、request_id、npc_key、npc_generation、expected_resource 269。仅本人看到首屏，不能跟进选择。宠物计数来自本人口袋，出战等级仅作收回提示。原服已见选项 12，确认交付及领奖均未接入|按本入口任务行提供目标和进度。消耗核唯一实例与数量，不能按同种全删|
+|回访合成能手|仅限 057 的迪特，完整日志 115 进行中。/api/npc/open 只接收 epoch、request_id、npc_key、npc_generation、expected_resource 269。仅本人看到首屏，通用选择始终禁用。独立的 profession_candidate 要求已核接取记录和对应首屏。deliver 12 只核单只移除，claim 22 需重登后再读，核 115 结束与 116 开启、20000 经验及 489 的完整记录。确认均走 /api/quests/profession。见[九 R](evidence/client-phase-9/profession.md)|按本入口任务行提供目标和进度。消耗核唯一实例与数量，不能按同种全删|
 |查看公会身份|仅本人 world.player.guild 的 id、name、rank。示例为 0、空串、0。缺值或矛盾不推定会籍。单独查询需有本人已核的建会账本。可选 guild_view 与 guild_state 的[完整版本示例](evidence/client-phase-10/guild-research.md)已另验四人名单，不从入图职级派生权限|S7 另发名单版本、权限和可见范围，成员信息不得投递给会外人|
 
 建会核对 [guild_formation](../gateway/guild_formation.py) 仅接受已归属同一次提案的隔离输入。对照四端在本次与重登后各自的会籍、会长和 GP。creation_observed、decline_observed、unconfirmed 仅表示观测组合，不能作为写入或重发许可。未接入原服。自研 S7 待另核报价、关联标识与独立授权。回归见 [test_guild_formation](../tests/unit/test_guild_formation.py)。

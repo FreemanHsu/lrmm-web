@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-14
 
+[九 R](evidence/client-phase-9/stage-acceptance.md) 迪特已交宠并领取进阶宠和 20000 经验。两次重登均为 115 完成、116 开启。后续不再使用 488 的旧记录。
+
 [十 B](evidence/client-phase-10/stage-acceptance.md) 10h 同轮实测组队、战斗分配、回城交易、职务变更和独立重登。隔离公会乙会长、甲高级会员、丙丁普通会员，戊会外。五端均已离线，详见[当前账目](evidence/client-7-10-review.md)。
 
 [九 Q](evidence/client-phase-9/stage-acceptance.md) 简交付 121，重登确认新戒指、30 级五尾狐和 20000 经验。不要重复提交。

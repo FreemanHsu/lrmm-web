@@ -319,6 +319,7 @@
    }
    & :is(#fare-panel,#profession) p{color:inherit;margin:4px 0 12px}
    & :is(#fare-panel,#profession) button{margin:3px 0}
+   & #profession-cancel{margin-left:10px}
   }
  }
 }
