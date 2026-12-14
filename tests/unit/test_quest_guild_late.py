@@ -355,7 +355,13 @@ class GuildLateDispatch(unittest.IsolatedAsyncioTestCase):
 
     async def test_boy_only_two_silent_acceptances_and_precise_material_costs(self):
         await self.place(132, False, 207)
-        self.assertIsNone(await self.read(132, False, 207))
+        # A different class cannot advance the introduction. The old fixture
+        # lacks a speaker generation and must now fail before its first send.
+        before = list(self.frames)
+        with self.assertRaises(ValueError):
+            await self.read(132, False, 207)
+        self.assertEqual(self.frames, before)
+        self.assertIsNone(self.b.quest_action_view()['candidate'])
         # Rebind through a complete synthetic 66 entry; never mutate the selected
         # role in a loaded world or bypass character-scoped operation guards.
         data = json.loads((_paths.ROOT / 'tests/fixtures/transition-entry-fixture.json').read_text())

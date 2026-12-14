@@ -12,20 +12,27 @@ from region_travel import _character, _contact, _integer
 from types import SimpleNamespace
 
 
-def refusal(host, key, generation):
+# D008–011, req 1, PCs 5–14. The wrong class returns before any quest calls.
+_REFUSAL = {resource: (kind, cell) for kind,(resource,cell) in MENTORS.items()}
+_REFUSAL[207] = (3, (128, 86))
+
+
+def refusal(host, key, generation, resource=265):
     """An ordinary open is allowed only on the early return for other classes."""
     try:
         role = _character(host)
-        _require(host.world['map'] == '057' and role[2] in (0, 2, 3))
-        npc = SimpleNamespace(resource=265, npc_cell=(88, 131))
+        expected, cell = _REFUSAL[resource]
+        _require(host.world['map'] == '057' and role[2] in (0, 1, 2, 3) and role[2] != expected)
+        npc = SimpleNamespace(resource=resource, npc_cell=cell)
         return _contact(host, npc, key, generation)
     except _INVALID:
         return None
 
 
 def mentor_read(host, key, generation, resource):
-    if resource == 265:
-        return refusal(host, key, generation)
+    other = refusal(host, key, generation, resource)
+    if other or resource != 269:
+        return other
     # D008.0.1 PCs 2–252 only read on choice 1. This is deliberately a
     # narrower route than the script. Initial visits still need a preview.
     try:

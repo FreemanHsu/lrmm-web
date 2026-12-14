@@ -50,6 +50,27 @@ class ProfessionSources(unittest.TestCase):
         jump = f['code'][pc]
         self.assertEqual((jump & 63, pc+2+(jump >> 14)-131071), (22, target))
 
+    def test_initial_mentor_replies_return_before_quest_calls(self):
+        greetings = ('他似乎是未来的。嗯？我能做些什么呢？',
+                     '你有没有看到我们的少爷？我听说他是在这个城市，但我不能找到他。',
+                     '她为什么不来呢？我担心她会遇到危险。',
+                     '我真的很想念他。他为什么不来呢？')
+        for role, (family, text) in enumerate(zip(self.scripts, greetings)):
+            f = family[0]
+            self.assertEqual(literal(f, 2), (5, 2, 'req'))
+            self.assertEqual(word(f, 3), (23, 0, 2, 257))
+            self.assertEqual(f['constants'][1], 1)
+            self.call(f, 7, 'GetHeroType')
+            op, a, b, c = word(f, 8)
+            if role == 0:
+                self.assertEqual((op, a, c, f['constants'][b-256]), (24, 0, 2, 0))
+            else:
+                self.assertEqual((op, a, b, f['constants'][c-256]), (23, 1, 2, role))
+            j = f['code'][8]
+            self.assertEqual((j & 63, 10+(j >> 14)-131071), (22, 15))
+            self.assertEqual([literal(f, pc) for pc in (10,11,12)], [(1,2,1),(1,3,0),(1,4,text)])
+            self.assertEqual(word(f, 13), (30,2,4,0))
+
     def test_log_and_pet_steps_are_distinct(self):
         f = self.scripts[0][0]
         for i in range(5):

@@ -58,6 +58,53 @@ class DittReview(unittest.IsolatedAsyncioTestCase):
             target[key] = before
         self.assertFalse(self.sent)
 
+    def contact(self, resource, role, x, y):
+        b = self.b
+        b.world['player']['type'] = b.client.character['type'] = role
+        # This synthetic entry needs the same owner binding as SessionTests.
+        b.reset_starter_reward_entry()
+        b.world['quests'] = {}
+        b.world['entities']['5:3'].update(resource=resource, cell=[x,y])
+        b.latest[0].update(cell=[x-1,y], target=[x-1,y])
+        return dict(self.obj,expected_resource=resource,request_id=f'visit-{resource}-{role}')
+
+    async def test_other_classes_only_read_the_first_reply(self):
+        for intended,(npc,x,y) in enumerate(((269,152,47),(265,88,131),(322,70,126),(207,128,86))):
+            for role in range(4):
+                body = self.contact(npc,role,x,y)
+                if role==intended:
+                    if npc!=207:  # Boy's introduction is already an ordinary read.
+                        with self.assertRaises(ValueError):
+                            await self.open(body)
+                    continue
+                with self.subTest(npc=npc,role=role):
+                    count = len(self.sent)
+                    for patch in (dict(npc_generation=8),dict(choice=1),dict(revision=0)):
+                        with self.assertRaises(ValueError):
+                            await self.open(dict(body,**patch))
+                    await self.open(body)
+                    await self.b.on_packet(bytes.fromhex('a70300020000')+b'read\0\x02\0next\0',count+1)
+                    self.assertIsNone(self.b.quest_action_view()['candidate'])
+                    self.assertIsNone(self.b.profession.candidate)
+                    with self.assertRaises(ValueError):
+                        await self.b.api_post('/api/npc/select',dict(body,choice=2,revision=self.b.dialog['revision'],
+                                                                    request_id='next-'+body['request_id']))
+                    await self.b.api_post('/api/npc/close', dict(epoch=1,request_id=body['request_id']))
+                    self.assertEqual(self.sent[count:],[bytes.fromhex('a603000100')])
+                    self.assertEqual(self.b.world['quests'],{})
+                    self.assertFalse(self.b.profession.rows)
+
+    async def test_role_changed_before_hess_write(self):
+        body = self.contact(322,1,70,126)
+        send = self.b.client.send_guarded
+        async def changed(payload, guard):
+            self.b.world['player']['type'] = self.b.client.character['type'] = 2
+            await send(payload,guard)
+        self.b.client.send_guarded = changed
+        self.assertEqual((await self.open(body))['status'],'unconfirmed')
+        self.assertFalse(self.sent)
+        self.assertTrue(self.b.dialog_session.uncertain)
+
     async def test_progress_changed_while_waiting_for_write_lock(self):
         send = self.b.client.send_guarded
 

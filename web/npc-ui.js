@@ -61,6 +61,11 @@ function specialChoice(world,d,o){
   d.options.length===3&&d.options.includes(o)&&d.options.every((r,i)=>
    r.id===2+i&&r.text_encoding_valid===true&&r.text==='体验道具'+'一二三'[i]);
 }
+const mentors=new Map([[269,[0,'迪特']],[265,[1,'简']],[322,[2,'芬莉']],[207,[3,'波伊']]]);
+function otherClass(w,resource){
+ const role=mentors.get(resource);
+ return role&&w?.player?.type!==role[0]?role[1]:null;
+}
 function dittReview(w,resource){
  const q=w?.quests;
  return resource===269&&w?.map==='057'&&w.player?.type===0&&w.quests_snapshot_complete===true&&
@@ -183,13 +188,13 @@ class NpcUI {
   if(reason)throw Error(reason);
   if(this.capabilities[npc.resource]?.open!==true||!specialSpeaker(this.world,npc))throw Error(unavailable(npc.resource));
   if(this.v.live.motion?.get(0)?.position_requires_resync){await this.post('/api/resync',{});this.status('正在同步战斗后的位置；恢复后请重新选择NPC。');return}
-  if(dittReview(this.world,npc.resource)){
+  const other=otherClass(this.world,npc.resource);
+  if(other&&![0,1,2,3].includes(this.world.player.type))throw Error('请先核对角色类型。');
+  if(other||dittReview(this.world,npc.resource)){
    if(this.flow.dialog||this.flow.pending||this.flow.uncertain||window.professionUI?.busy||
       !Number.isSafeInteger(npc.entry_generation)||npc.entry_generation<1)
     throw Error('请先结束当前对话并重新选择导师。');
-  }else if(npc.resource===265&&this.world.player.type===1||npc.resource===322||npc.resource===269){
-   if(npc.resource===269&&this.world.player.type!==0)throw Error('合成能手的英雄任务仅限迪特。');
-   if(npc.resource===322&&this.world.player.type!==2)throw Error('赫斯的英雄任务仅限芬莉。');
+  }else if([265,322,269].includes(npc.resource)){
    const service=window.professionUI,world=this.world,epoch=this.v.live.epoch,generation=this.generation;
    if(!service||service.busy||this.flow.dialog)throw Error('请先结束当前对话或确认。');
    const motion=this.v.live.motion?.get(0);
@@ -226,6 +231,7 @@ class NpcUI {
  }
  async select(option){
   const d=this.flow.dialog;if(!d)throw Error('对话已失效');
+  if(otherClass(this.world,d.resource))throw Error('职业不符，只能查看问候。');
   if(d.resource===201&&[52,62,82].includes(option.id))throw Error('请使用单独的任务预览。');
   if(!specialChoice(this.world,d,option))throw Error('此处只能查看已核对的菜单。');
   if(fareChoice(d,option))return window.fareUI?.preview(d);
@@ -427,12 +433,13 @@ class NpcUI {
   const npc=this.world?.entities[this.selected],treeStage=treeRestriction(this.world,npc?.resource),canOpen=this.capabilities[npc?.resource]?.open===true&&specialSpeaker(this.world,npc)&&!treeStage&&(npc?.resource!==300||this.world?.map==='113');
   $('npc-open').disabled=!ready||this.busy||!!pending||!!this.flow.uncertain||((window.petUI?.busy||(window.petReviveUI?.busy||window.petSynthesisUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||(window.equipmentUI?.busy||window.petEquipmentUI?.busy||window.petUnequipUI?.busy)||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||window.petHealUI?.busy||window.fireballUI?.busy||(window.monsterStunUI?.busy||window.petStatItemUI?.busy))||window.skillLearningUI?.busy||window.questActionUI?.busy))))||this.world?.skill_operation?.status==='pending')||!canOpen;
   $('npc-list').disabled=!ready||this.busy||!!pending;
-  $('npc-coverage').textContent=treeStage?treeStage:npc&&!canOpen?unavailable(npc.resource):specialHint(npc?.resource)?specialHint(npc.resource):dittReview(this.world,npc?.resource)?'只查看合成能手的提示，不会交宠或再次接取。':'当前开放已确认的对话；未完成核验的选项暂不可选。';
+  const other=otherClass(this.world,npc?.resource);
+  $('npc-coverage').textContent=treeStage?treeStage:npc&&!canOpen?unavailable(npc.resource):other?'该英雄任务仅限'+other+'。当前角色只能查看问候。':specialHint(npc?.resource)?specialHint(npc.resource):dittReview(this.world,npc?.resource)?'只查看合成能手的提示，不会交宠或再次接取。':'当前开放已确认的对话；未完成核验的选项暂不可选。';
   $('npc-dialog').hidden=!d&&!pending;
   this.paintSpeaker(d);
   const hint=$('npc-route-hint');
   if(hint){
-   const text=!ready?'':d?.resource===290&&this.flow.trial?.status==='available'?
+   const text=!ready?'':otherClass(this.world,d?.resource)?'当前角色只能查看问候，未接取任务。':d?.resource===290&&this.flow.trial?.status==='available'?
     '列表仅供查看。下方可单独预览领取 Q版技能术。':dittReview(this.world,d?.resource)?
     dittHint(d):[265,269,322].includes(d?.resource)?window.professionUI?.hint?.(d)||'':travelHint(this.world.map,d);
    this.paintClue(hint,d,text);
@@ -470,7 +477,7 @@ class NpcUI {
    const wrongLevel=d.resource===201&&([52,62,82].includes(option.id)||option.id===72&&
      !(this.flow.kelly?.status==='confirmed'&&this.flow.kelly.choice===62))||d.resource===355&&[2,3].includes(option.id)&&
      !(Number.isInteger(level)&&level>=1+50*(option.id-2)&&level<=50*(option.id-1));
-   const allowed=dittReview(this.world,d.resource)?[12,22].includes(option.id)&&window.professionUI?.canPreview(d):!wrongLevel&&specialChoice(this.world,d,option)&&(fareChoice(d,option)&&window.fareUI?.canPreview(d)||[265,269,322].includes(d.resource)&&window.professionUI?.canPreview(d)||(this.capabilities[d.resource]?.choices||[]).includes(option.id)||guidanceChoice(d,option)&&window.npc300GuidanceUI?.canPreview(d)||d.resource===383&&option.id===2&&window.starterRewardUI?.canPreview(d)||learningChoice(d,option)&&window.skillLearningUI?.canPreview(d)||questChoice(d,option)&&window.questActionUI?.canPreview(d))&&option.id>0&&d.options.filter(o=>o.id===option.id).length===1;
+   const allowed=otherClass(this.world,d.resource)?false:dittReview(this.world,d.resource)?[12,22].includes(option.id)&&window.professionUI?.canPreview(d):!wrongLevel&&specialChoice(this.world,d,option)&&(fareChoice(d,option)&&window.fareUI?.canPreview(d)||[265,269,322].includes(d.resource)&&window.professionUI?.canPreview(d)||(this.capabilities[d.resource]?.choices||[]).includes(option.id)||guidanceChoice(d,option)&&window.npc300GuidanceUI?.canPreview(d)||d.resource===383&&option.id===2&&window.starterRewardUI?.canPreview(d)||learningChoice(d,option)&&window.skillLearningUI?.canPreview(d)||questChoice(d,option)&&window.questActionUI?.canPreview(d))&&option.id>0&&d.options.filter(o=>o.id===option.id).length===1;
    b.disabled=!ready||this.busy||!!pending||!!this.flow.uncertain||((window.petUI?.busy||(window.petReviveUI?.busy||window.petSynthesisUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||(window.equipmentUI?.busy||window.petEquipmentUI?.busy||window.petUnequipUI?.busy)||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||window.petHealUI?.busy||window.fireballUI?.busy||(window.monsterStunUI?.busy||window.petStatItemUI?.busy))||window.skillLearningUI?.busy||window.questActionUI?.busy))))||this.world?.skill_operation?.status==='pending')||!allowed;
    b.title=wrongLevel?'请选择当前等级对应的牧场':allowed?'':'此选项的结果尚未完成核验';
    return b;

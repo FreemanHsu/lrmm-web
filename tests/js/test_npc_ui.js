@@ -382,5 +382,21 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
  live.motion.set(0,{...motion,target:[88,129]});
  await ui.run(()=>ui.open());
  assert.equal(checked,1);assert.equal(posts.length,total);
+ live.motion.set(0,motion);
+ for(const [resource,role,expected] of [[269,1,'迪特'],[322,1,'芬莉'],[207,1,'波伊'],[265,2,'简']]){
+  const entity={...alfred,resource};
+  ui.sync({world:{map:'057',player:{type:role},entities:{'5:3':entity}},npc_capabilities:{[resource]:{open:true,choices:[2]}}});
+  ui.selected=entity.key;ui.paint();
+  assert.ok(nodes.get('npc-coverage').textContent.includes('仅限'+expected));
+  const count=posts.length;
+  await ui.run(()=>ui.open());
+  assert.equal(posts.length,count+1);assert.equal(posts.at(-1).path,'/api/npc/open');
+  assert.equal(posts.at(-1).body.npc_generation,11);assert.equal(posts.at(-1).body.expected_resource,resource);
+  const option={id:2,text:'后续',text_encoding_valid:true};
+  ui.flow.dialog={resource,npc:3,revision:2,text:'问候',text_encoding_valid:true,options:[option]};
+  ui.paint();assert.equal(nodes.get('npc-options').children[0].disabled,true);
+  await assert.rejects(ui.select(option),/职业不符/);
+  assert.equal(posts.length,count+1);assert.equal(checked,1);
+ }
  console.log('NPC UI: safe A7 projection, encoding fallback, original IDs, capability checks, receipt precedence and epoch isolation passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

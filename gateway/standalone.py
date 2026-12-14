@@ -1564,13 +1564,14 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    if not isinstance(obj.get('npc_key'),str) or type(obj.get('expected_resource'))is not int:raise ValueError('无效NPC身份')
    entity=self.world['entities'].get(obj.get('npc_key'))
    if not entity or entity['kind']!=5 or entity['resource']!=obj.get('expected_resource'):raise ValueError('NPC已离开或身份已变化')
-   if entity['resource']==269 and (flow.dialog or flow.pending or flow.uncertain or
+   restricted=entity['resource'] in (265,269,322) or (
+       entity['resource']==207 and (type(self.world['player'].get('type')) is not int or self.world['player']['type']!=3))
+   if restricted and (flow.dialog or flow.pending or flow.uncertain or
        type(obj.get('epoch')) is not int or set(obj)!={'epoch','request_id','npc_key','npc_generation','expected_resource'}):
-    raise ValueError('请结束当前对话，重新核对迪特职业任务')
-   if entity['resource']==322:raise ValueError('请使用赫斯职业任务预览')
-   restricted=entity['resource'] in (265,269)
+    raise ValueError('请结束当前对话，重新核对职业导师')
    proof=mentor_read(self,obj['npc_key'],obj.get('npc_generation'),obj['expected_resource']) if restricted else None
-   if restricted and (not proof or path!='/api/npc/open'):raise ValueError('请使用职业任务专用预览')
+   if restricted and (not proof or path!='/api/npc/open'):
+    raise ValueError('请核对赫斯身份，芬莉请使用职业任务预览' if entity['resource']==322 else '请使用职业任务专用预览')
    policy=POLICY.get(entity['resource'])
    if not policy:raise ValueError('此NPC服务尚未完成行为核验')
    def current_speaker():
