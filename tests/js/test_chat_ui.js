@@ -233,24 +233,32 @@ async function check(name,fn){await fn();passed++;console.log('ok - '+name)}
    else{
     assert.match(contacts.note,/未确认/);
     f.event(state(1));assert.equal(contacts.canInvite(peer),false);
-    f.event(state(4));assert.equal(contacts.canInvite(peer),true);
+    f.event(state(4));assert.equal(contacts.canInvite(peer),false);
+    const pending=state(5);pending.contacts.pending=['Peer'];f.event(pending);
+    assert.equal(contacts.canInvite(peer),false);
+    f.event(state(6));assert.equal(contacts.canInvite(peer),true);
    }
    assert.equal(posts.length,1);
   }
  });
- await check('lost friend answer locks both choices until a fresh roster, even after a whisper',async()=>{
+ await check('lost friend answer survives unrelated revisions before and after the missing receipt',async()=>{
   const f=fixture(),contacts=f.ui.contacts,posts=[];
   const state=revision=>chat([],{entry_generation:4,contacts:{known:true,revision,
    friends:[],peers:[],invitations:['Peer'],blocked:[],pending:[],notice:''}});
-  contacts.onContact=async body=>{posts.push(clone(body));throw Error('lost')};
+  const other=revision=>{
+   const next=state(revision);next.contacts.friends=[{name:'Spare',status:revision}];return next;
+  };
+  contacts.onContact=async body=>{posts.push(clone(body));f.event(other(2));throw Error('lost')};
   f.ui.sync({...f.snapshot(state(1)),entry_generation:4},7);
   await contacts.act('accept','Peer',contacts.current());
   f.event({...state(1),messages:[incoming()]});
   const buttons=()=>f.nodes.contacts.children.flatMap(n=>n.children);
-  assert.equal(buttons().length,2);
-  for(const b of buttons()){assert.equal(b.disabled,true);b.emit('click')}
+  assert.equal(buttons().length,4);
+  for(const b of buttons().slice(0,2)){assert.equal(b.disabled,true);b.emit('click')}
   assert.equal(posts.length,1);
-  f.event(state(2));
+  f.event(other(3));
+  for(const b of buttons().slice(0,2)){assert.equal(b.disabled,true);b.emit('click')}
+  const next=other(4);next.contacts.invitations=['Spare2'];f.event(next);
   assert.ok(buttons().every(b=>!b.disabled));
   assert.equal(posts.length,1);
  });

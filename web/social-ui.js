@@ -27,7 +27,10 @@
    this.el=id=>doc.getElementById(id);
    this.tabs=[...doc.querySelectorAll('[data-social-tab]')];
    for(const tab of this.tabs)tab.onclick=()=>this.show(tab.dataset.socialTab);
-   this.el('social-notice').onclick=()=>this.open(this.admission?.status==='decline'||this.charter?.status==='invited'?'guild':this.party?.invitation?'party':this.trade?.locked?'trade':'chat');
+   this.el('social-notice').onclick=()=>{
+    const [tab,label]=this.alertTarget();
+    if(tab&&label===this.el('social-notice').textContent)this.open(tab);
+   };
    this.clear();
   }
   clear(){
@@ -225,10 +228,17 @@
    button.disabled=!this.allowed(kind,action==='commit'?'confirm':action);
    button.onclick=()=>{if(parent.contains(button)&&!button.disabled)run()};
   }
+  alertTarget(){
+   if(this.admission?.status==='decline')return ['guild','收到入会邀请'];
+   if(this.charter?.status==='invited')return ['guild','收到建会邀请'];
+   if(this.party?.invitation)return ['party','收到组队邀请'];
+   if(this.trade?.status==='incoming')return ['trade','收到交易邀请'];
+   if(this.trade?.locked&&(this.tab!=='trade'||this.el('chat-panel').hidden))return ['trade','查看交易'];
+   if(root.chatUI?.contacts?.hasInvitation())return ['chat','收到好友申请'];
+   return [null,''];
+  }
   alert(){
-   const node=this.el('social-notice');
-   const label=this.admission?.status==='decline'?'收到入会邀请':this.charter?.status==='invited'?'收到建会邀请':this.party?.invitation?'收到组队邀请':this.trade?.status==='incoming'?'收到交易邀请':
-    this.trade?.locked&&(this.tab!=='trade'||this.el('chat-panel').hidden)?'查看交易':root.chatUI?.chat?.contacts?.invitations?.length?'收到好友申请':'';
+   const node=this.el('social-notice'),[,label]=this.alertTarget();
    node.hidden=!label;node.textContent=label;
   }
   applyCharter(v){

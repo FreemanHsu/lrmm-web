@@ -109,7 +109,8 @@ def exercise(page, out, report, size):
     page.evaluate("socialFixture.charter('declined')")
     assert not page.locator('[data-charter]').count()
     page.evaluate('socialFixture.charter(null)')
-    page.evaluate('socialFixture.reset()')
+    # End only the guild scenario. This session's unsent chat draft survives.
+    page.evaluate('socialFixture.reset(false)')
     tab(page, 'guild')
     page.evaluate("socialFixture.guild('member')")
     guild = page.locator('#social-guild')
@@ -230,6 +231,7 @@ def exercise(page, out, report, size):
     shot('guild-outside')
     assert page.evaluate('socialFixture.posts.length') == start
     tab(page, 'chat')
+    assert page.locator('#chat-text').input_value()=='附近你好'
     visible(page, '#chat-clear', scroll=True).click()
     visible(page, '#chat-channel', scroll=True).select_option('local')
     assert page.locator('#chat-recipient').is_disabled()
@@ -301,7 +303,17 @@ def exercise(page, out, report, size):
     contacts.get_by_text('好友操作结果尚未确认', exact=False).wait_for()
     for label in ('同意', '拒绝'):
         assert contacts.get_by_role('button', name=label, exact=True).is_disabled()
+    page.evaluate('socialFixture.friendStatus()')
+    contacts.get_by_text('North · 结果未确认', exact=False).wait_for()
+    for label in ('同意', '拒绝'):
+        assert visible(page, contacts.get_by_role('button', name=label, exact=True), scroll=True).is_disabled()
+    assert page.locator('#social-notice').is_hidden()
+    assert '请在聊天面板处理' not in page.locator('#chat-status').inner_text()
     shot('friend-uncertain')
+    page.evaluate('socialFixture.friendInvitation(false)')
+    page.evaluate('socialFixture.friendInvitation(true)')
+    assert contacts.get_by_role('button', name='同意', exact=True).is_disabled()
+    assert page.evaluate('socialFixture.posts.length') == start+3
     page.evaluate('socialFixture.friendInvitation(false)')
     assert contacts.get_by_role('button', name='同意', exact=True).count() == 0
     close(page, 'chat-panel')

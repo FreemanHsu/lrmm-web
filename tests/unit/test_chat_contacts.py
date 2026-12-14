@@ -94,6 +94,7 @@ class FriendSession(unittest.IsolatedAsyncioTestCase):
         owner.client.writer.drain_hook = None
         owner.observe_chat(b'\xf6\2Spare\0')
         await owner.contact_chat(self.action('decline','Spare'))
+        self.assertEqual(self.state()['pending'], [])
         self.assertEqual(owner.client.attempts, [b'\xf5\2\1Peer\0', b'\xf5\2\2Spare\0'])
         self.assertEqual(self.state()['invitations'], [])
 
@@ -191,6 +192,35 @@ class FriendSession(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(owner.client.writer.frames), 1)
         self.assertTrue(owner.observe_chat(b'\xf6\5'+record()))
         self.assertEqual(self.state()['pending'], [])
+
+    async def test_pending_peer_cannot_replace_another_invitation_or_be_answered_twice(self):
+        owner = self.owner
+        owner.observe_chat(b'\xf6\2Peer\0')
+        await owner.contact_chat(self.action('accept'))
+        owner.observe_chat(b'\xf6\2Spare\0')
+        before = self.state()
+        self.assertFalse(owner.observe_chat(b'\xf6\2Peer\0'))
+        self.assertEqual(self.state(), before)
+        for action in ('accept', 'decline'):
+            with self.assertRaises(ValueError):
+                await owner.contact_chat(self.action(action))
+        self.assertEqual(owner.client.attempts, [b'\xf5\2\1Peer\0'])
+        self.assertTrue(owner.observe_chat(b'\xf6\3\2Peer\0'))
+        self.assertTrue(owner.observe_chat(b'\xf6\2Peer\0'))
+
+    async def test_decline_write_failure_stays_pending_across_unrelated_member_status(self):
+        owner = self.owner
+        owner.observe_chat(b'\xf6\5'+record('Spare'))
+        owner.observe_chat(b'\xf6\2Peer\0')
+        async def fail():
+            owner.observe_chat(b'\xf6\6Spare\0\3')
+            raise OSError()
+        owner.client.writer.drain_hook = fail
+        await owner.contact_chat(self.action('decline'))
+        self.assertEqual(self.state()['pending'], ['Peer'])
+        self.assertIn('结果不明', self.state()['notice'])
+        self.assertFalse(owner.observe_chat(b'\xf6\2Peer\0'))
+        self.assertEqual(owner.client.attempts, [b'\xf5\2\2Peer\0'])
 
     async def test_reused_player_and_late_previous_entry_cannot_send_or_retry(self):
         owner = self.owner

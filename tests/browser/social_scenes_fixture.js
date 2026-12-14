@@ -106,8 +106,9 @@ async (withAvatar=false) => {
  if(!w.entities[peer.key])throw Error('Synthetic hero did not enter the scene');
  const fixture=window.socialFixture={
   posts,
-  reset(){
+  reset(newSession=true){
    // An independent session for each viewport, including the guild revision.
+   if(newSession)chatUI.clear();
    socialUI.clear();
    chat=emptyChat();party=roster('idle');player_trade=exchange('idle');
    const state={...scope,phase:'online',ready:true,world:w,...structuredClone({chat,party,player_trade})};
@@ -250,6 +251,11 @@ async (withAvatar=false) => {
   async friend(){
    Object.assign(chat.contacts,{pending:[],friends:[{name:peer.name,status:1,map:Number(w.map)}],
      revision:++serial,notice:'East 已加入好友名单。'});
+   await publishChat();
+  },
+  async friendStatus(){
+   chat.contacts.friends[0].status++;
+   chat.contacts.revision=++serial;
    await publishChat();
   },
   async friendInvitation(active){

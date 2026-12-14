@@ -147,7 +147,7 @@
    }
    if(this.contacts&&this.chat?.contacts?.revision!==oldContacts?.revision){
     this.contacts.note='';
-    if(this.chat?.contacts?.invitations?.length)this.notice='收到好友请求，请在聊天面板处理。';
+    if(this.contacts.hasInvitation())this.notice='收到好友请求，请在聊天面板处理。';
    }
    // An authoritative result may arrive before the HTTP request resolves.
    if(this.flight&&this.chat?.messages.some(r=>r.request_id===this.flight.id&&r.direction==='outgoing'&&r.status!=='sending'))this.flight=null;

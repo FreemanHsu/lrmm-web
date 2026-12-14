@@ -9,6 +9,9 @@ from copy import deepcopy
 from client import ProtocolError
 
 
+SUBMITTING = '正在提交好友操作。'
+
+
 def _name(raw):
     if not 1 <= len(raw) <= 12 or any(b < 0x21 or b == 0x7f for b in raw):
         raise ValueError('Invalid friend name')
@@ -112,7 +115,8 @@ class Contacts:
             self.invitations.discard(name)
             self.pending.discard(name)
             self.notice = name+' 已加入好友名单。'
-        elif kind == 'invitation' and data in allowed and data not in self.members:
+        elif (kind == 'invitation' and data in allowed and data not in self.members
+              and data not in self.pending):
             # The native prompt holds just one name. Retire its predecessor
             # without synthesizing or automatically sending a rejection.
             self.invitations = {data}
@@ -141,7 +145,7 @@ class Contacts:
                     or entity['name'] != name):
                 raise ValueError('Friend target moved')
             return entity
-        if action in ('accept', 'decline') and name in self.invitations:
+        if action in ('accept', 'decline') and name in self.invitations and name not in self.pending:
             return None
         if action == 'block' and name not in self.blocked and (
                 name in self.members or any(e['name'] == name for e in self.peers(host).values())):
@@ -167,9 +171,10 @@ class Contacts:
             self.notice = '已恢复显示来自 '+name+' 的新私聊。'
         else:
             self.invitations.discard(name)
-            if action != 'decline':
-                self.pending.add(name)
-            self.notice = '正在提交好友操作。'
+            # Even a decline must stay pinned until its write drains. A repeated
+            # F6 invitation has no token distinguishing it from the old prompt.
+            self.pending.add(name)
+            self.notice = SUBMITTING
         self.revision += 1
 
 
@@ -230,16 +235,22 @@ class ContactSession:
                 self._publish_chat()
                 return True
 
+            drained = False
             notice = '好友操作结果不明，不会自动重发。'
             try:
                 await asyncio.wait_for(ctx[1].send_guarded(packet, guard), 3)
+                drained = True
                 notice = ('已提交拒绝，未确认对方是否收到。' if action == 'decline'
                           else '已提交好友操作，等待原服名单或通知。')
             except (OSError, ProtocolError, TimeoutError):
                 pass
             finally:
-                if self._chat_current(ctx) and contacts.revision == revision:
-                    contacts.notice = notice if started else '好友操作未发送，请重新核对名单和对象。'
+                if (self._chat_current(ctx) and contacts is self.chat_contacts
+                        and (contacts.revision == revision or (started and name in contacts.pending))):
+                    if started and drained and action == 'decline':
+                        contacts.pending.discard(name)
+                    if contacts.revision == revision or contacts.notice == SUBMITTING:
+                        contacts.notice = notice if started else '好友操作未发送，请重新核对名单和对象。'
                     contacts.revision += 1
                     self._publish_chat()
             if not self._chat_current(ctx):

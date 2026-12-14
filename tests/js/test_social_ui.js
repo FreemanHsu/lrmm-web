@@ -27,7 +27,7 @@ function fixture(){
  ui.sync({...c,...base,party,player_trade:trade},c.generation);
  const event=(revision,patch={})=>ui.event({type:'player_trade',epoch:3,player_trade:{...trade,peer:target,locked:true,status:'both_ready',allowed:['confirm','cancel'],revision,...patch}});
  const find=action=>el('social-trade').find(action);
- return {ui,c,el,target,calls,event,find,party};
+ return {ui,c,el,target,calls,event,find,party,chatUI:window.chatUI};
 }
 function grouped(){
  const f=fixture(),{ui,c,party,el}=f;
@@ -46,6 +46,20 @@ function grouped(){
  return {...f,player,mine,peer,roster,initial,panel,text,delta};
 }
 (async()=>{
+ {
+  const {ui,el,event,chatUI,calls}=fixture();
+  const node=el('social-notice');
+  let pending=false;
+  chatUI.contacts={hasInvitation:()=>!pending};
+  event(2);ui.show('trade');
+  assert.equal(node.textContent,'收到好友申请');
+  pending=true;node.onclick();assert.equal(ui.tab,'trade');
+  pending=false;node.onclick();assert.equal(ui.tab,'chat');
+  assert.equal(node.textContent,'查看交易');
+  node.onclick();assert.equal(ui.tab,'trade');
+  pending=true;ui.alert();assert.equal(node.hidden,true);
+  assert.equal(calls.length,0);
+ }
  for(const result of ['closed','busy','unknown','revoked','during','late','other','missing']){
   const {ui,c,el,calls}=fixture(),panel=el('social-guild');
   c.world.map='057';
