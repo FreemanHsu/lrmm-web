@@ -138,6 +138,30 @@ const load=async image=>{image.onload();await Promise.resolve()};
  assert.equal(scene.casts.size,0);
  globals.performance.now=()=>1000;
  delete window.selfHealPresentation;
+ const shield={...self,skill:7,level:1},shieldFrames=[],shieldPoses=[];
+ globals.currentShieldBinding=()=>null;
+ window.ownerShieldPresentation={
+  drawAt:(tick,context,at)=>{assert.equal(context,ctx);assert.equal(at,actor().pos);shieldFrames.push(tick)},
+  poseAt:tick=>{shieldPoses.push(tick);return {action:3,direction:0,step:0}}
+ };
+ const sendShield=patch=>{emit('skill_broadcast',{...shield,...patch,id:++next});draw(current())};
+ for(const patch of [{level:2},{raw_result:0},{raw_result:14},{source_entry_generation:8},
+  {target:pet.key,target_kind:1,target_entry_generation:12}])sendShield(patch);
+ current().type=1;sendShield({});current().type=0;
+ assert.deepEqual(shieldFrames,[]);
+ sendShield({});globals.performance.now=()=>1050;
+ emit('skill_broadcast',{...shield,id:next});draw(current());
+ assert.deepEqual(shieldFrames,[0,2]);assert.deepEqual(shieldPoses,[0,2]);
+ game.attacks.set(hero.key,1050);draw(current());game.attacks.clear();draw(current());
+ assert.deepEqual(shieldPoses,[0,2]);
+ globals.performance.now=()=>2450;draw(current());assert.equal(shieldFrames.at(-1),58);
+ globals.performance.now=()=>2475;draw(current());assert.equal(scene.casts.size,0);
+ sendShield({});current().status=1;draw(current());current().status=0;
+ assert.equal(scene.casts.size,0);
+ sendShield({});assert.equal(scene.castFrame({...current(),entry_generation:12},0),null);
+ assert.equal(scene.casts.size,0);assert.equal(JSON.stringify(liveWorld.player),context);
+ delete window.ownerShieldPresentation;delete globals.currentShieldBinding;
+ globals.performance.now=()=>1000;
  const monster={kind:4,id:56,key:'4:56',entry_generation:14,status:0,hp:60,resource:99,cell:[4,6],direction:0};
  enter(monster);
  const enemy=liveWorld.entities[monster.key],calls=[];

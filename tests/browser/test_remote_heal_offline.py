@@ -1,4 +1,4 @@
-"""Real Chrome, synthetic observer event, original local self-heal timeline, no socket."""
+"""Real Chrome, synthetic observer event, original local self-heal or shield timeline, no socket."""
 from argparse import ArgumentParser
 
 from offline_page import ROOT, run_page
@@ -6,13 +6,13 @@ from test_social_scenes_offline import FIXTURE, SOURCES, settle
 from test_world_shell_offline import VIEWPORTS, seed
 
 
-def verify(page, out, report):
+def verify(page, out, report, *, shield=False):
     seed(page)
     page.evaluate((ROOT/FIXTURE).read_text(), True)
     page.wait_for_function("""()=>[...remotePresence.heroes.values()].some(h=>h.avatar.current)""")
-    page.evaluate("""()=>{
-      const timeline=selfHealPresentation, original=timeline.drawAt;
-      if(!timeline.pack)throw Error('Missing approved self-heal assets');
+    page.evaluate("""shield=>{
+      const timeline=shield?ownerShieldPresentation:selfHealPresentation, original=timeline.drawAt;
+      if(!timeline.pack)throw Error('Missing approved skill assets');
       const v=worldPreview,l=v.live,w=v.liveWorld;
       const source=Object.values(w.entities).find(e=>e.kind===3&&e.name==='East');
       const samples=window.healSamples=[];
@@ -35,7 +35,7 @@ def verify(page, out, report):
       window.replayHeal=async()=>{
         samples.length=steps.length=0;
         const e={type:'skill_broadcast',id:l.lastId+1,epoch:l.epoch,entry_generation:l.entryGeneration,
-          skill:6,level:5,raw_result:1};
+          skill:shield?7:6,level:shield?1:5,raw_result:1};
         for(const key of ['source','target']){
           e[key]=source.key;e[key+'_id']=source.id;e[key+'_kind']=3;
           e[key+'_entry_generation']=source.entry_generation;
@@ -43,18 +43,20 @@ def verify(page, out, report):
         await l.event(e);await l.event({...e});
         v.render();
       };
-    }""")
-    report.update(synthetic=True, player_time_seconds=0)
+    }""", shield)
+    skill = 'shield' if shield else 'selfheal'
+    report.update(synthetic=True, player_time_seconds=0, skill=skill)
     for width, height in VIEWPORTS:
         page.set_viewport_size(dict(width=width, height=height))
         settle(page)
         page.evaluate('replayHeal()')
         page.wait_for_function('healSamples.some(s=>s.tick>=18)', timeout=3500)
-        page.screenshot(path=out/f'{width}x{height}-selfheal.png')
+        page.screenshot(path=out/f'{width}x{height}-{skill}.png')
         page.wait_for_function('!remotePresence.casts.size', timeout=3500)
         data = page.evaluate("""()=>({
-          samples:healSamples.slice(),steps:healSteps.slice(),ownerCast:!!selfHealPresentation.current,
-          sounds:selfHealPresentation.sounds.size,seen:selfHealPresentation.seen.size,
+          samples:healSamples.slice(),steps:healSteps.slice(),ownerCast:!!(selfHealPresentation.current||ownerShieldPresentation.current),
+          sounds:selfHealPresentation.sounds.size+ownerShieldPresentation.soundStates.size,
+          seen:selfHealPresentation.seen.size+ownerShieldPresentation.seen.size,
           posts:socialFixture.posts.length
         })""")
         samples = data.pop('samples')
@@ -63,7 +65,7 @@ def verify(page, out, report):
         assert not any(data.values()), data
         ticks = [s['tick'] for s in samples]
         assert len(set(ticks)) >= 10 and ticks == sorted(ticks), ticks
-        assert 0 <= min(ticks) < 18 and 70 <= max(ticks) < 83, ticks
+        assert 0 <= min(ticks) < 18 and (50 <= max(ticks) < 59 if shield else 70 <= max(ticks) < 83), ticks
         assert all(s['count']==1 for s in samples), samples[:6]
         report['checks'].append(dict(viewport=[width,height], frames=len(ticks), ticks=len(set(ticks)),
                                      first=ticks[0], last=ticks[-1], pose_steps=len(set(steps)), **data))
@@ -72,5 +74,8 @@ def verify(page, out, report):
 if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True)
+    parser.add_argument('--shield', action='store_true')
     args = parser.parse_args()
-    raise SystemExit(run_page(args.output, 'remote-heal-', (*SOURCES, __file__), verify))
+    prefix = 'remote-shield-' if args.shield else 'remote-heal-'
+    raise SystemExit(run_page(args.output, prefix, (*SOURCES, __file__),
+                              lambda *a: verify(*a, shield=args.shield)))
