@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-15
 
+[七 O](evidence/client-phase-7/stage-acceptance.md)已处理名单数值更新和离队答复的先后顺序。接续看[联合复核](evidence/client-7-10-review.md)和[任务记录](tasks/CLIENT-7-10.md)。五端无新登录，仍保留八 X 的两份下线现场。
+
 [九阶段逐图表](evidence/client-phase-9/coverage-delivery.tsv)由 `python3 -B tools/review_world_delivery.py` 对照当前缓存核验。固定百轮在线到达可另加 `--private` 在原工作树只读重算。更新地图记录时先复核增量表，再生成覆盖表，保留既有受阻记录。
 
 最新甲为 [10aa-01](evidence/client-phase-10/stage-acceptance.md) saved，重登 1811 未持票，1813 离线。乙丙仍待 006 核账。七 N、八 AA、十 Z 的未决、归属与仓库撤权反例已补，不能把本机复核当成新的原服操作。
