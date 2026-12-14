@@ -94,6 +94,10 @@ def verify(page, out, report):
     report.update(synthetic=True, player_time_seconds=0, real_accounts=0)
     report['drawing'] = page.evaluate('partyBench.instrument()')
     print('draw', report['drawing'], flush=True)
+    drawing = report['drawing']
+    assert drawing['drawEntity']['calls'] == 12*10 and drawing['draw']['calls'] > 0
+    assert drawing['getImageData']['calls'] == drawing['putImageData']['calls'] == 0
+    assert (drawing['drawImage']['calls'] > 12*300) == report['reference']
     measure([page], report)
     if report['single']:
         return

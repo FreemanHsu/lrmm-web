@@ -80,7 +80,11 @@ console.log({cases,scanned,drawn});
  canvas.height=720;unavailable=true;draw();
  unavailable=false;draw();
  assert.equal(builds,before+7);
- canvas.ownerDocument=null;draw();
+ drawBase(target,atlas,world,{x:0,y:0},false);
  assert.equal(fallbacks,4);
+ draw();
+ assert.equal(builds,before+8);
+ canvas.ownerDocument=null;draw();
+ assert.equal(fallbacks,5);
  console.log('Ground viewport reuse, invalidation and direct fallback passed');
 }

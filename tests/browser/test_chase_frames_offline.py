@@ -53,12 +53,16 @@ ENTER = """async s=>{
  await l.sync(s,l.generation);
  const syncMs=performance.now()-now;
  v.setPaused(true);
- await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ const elapsed=[];
+ for(let i=0;i<15;i++){
+  await new Promise(resolve=>requestAnimationFrame(resolve));
+  elapsed.push(performance.now()-now);
+ }
  const bars=()=>[...document.querySelectorAll('.party-card')].slice(1).map(c=>
   ['.hp','.mp'].map(selector=>c.querySelector(selector).textContent));
  return {map:v.data.map,ready:l.ready,collision:l.collision.status,pets:v.sim.pets.length,
   bars:bars(),revision:l.ownerRevision,
-  mobs:Object.keys(v.liveWorld.entities).length,syncMs,secondFrameMs:performance.now()-now};
+  mobs:Object.keys(v.liveWorld.entities).length,syncMs,secondFrameMs:elapsed[1],elapsed};
 }"""
 
 PAN = """async ()=>{
@@ -105,6 +109,14 @@ PAN = """async ()=>{
 def verify(page, out, report):
     page.set_viewport_size(dict(width=1440,height=900))
     report.update(synthetic=True, real_accounts=0, player_time_seconds=0)
+    page.evaluate("""()=>{
+        const draw=MapObjectRenderer.drawBase;
+        window.plainPaths=[];
+        MapObjectRenderer.drawBase=(ctx,atlas,world,camera,buffered)=>{
+            if(worldPreview.live.ready&&['050','052'].includes(world.map))plainPaths.push([world.map,buffered]);
+            return draw(ctx,atlas,world,camera,buffered);
+        };
+    }""")
     if report['reference']:
         page.evaluate("""()=>{
           MapObjectRenderer.drawBase=(ctx,atlas,world,camera)=>{
@@ -117,6 +129,7 @@ def verify(page, out, report):
         state = entry(seq,key,cell)
         result = page.evaluate(ENTER, state)
         report['checks'].append(result)
+        assert len(result['elapsed'])==15 and result['elapsed']==sorted(result['elapsed'])
         assert result['ready'] and result['map']==key and result['collision']=='active', result
         assert result['pets']==3 and result['mobs']==(7 if key=='050' else 0), result
         assert result['revision']==state['world']['pet_roster_revision']
@@ -129,6 +142,10 @@ def verify(page, out, report):
             assert row['size']==[1440,900] and row['frames']==240 and row['span']==[-224,-16], row
             assert not row['errors'] and not row['forbidden'] and not row['queue'], row
             print(row, flush=True)
+    if not report['reference']:
+        paths = page.evaluate('plainPaths')
+        assert {key for key, _ in paths} == {'050','052'} and all(flag is False for _,flag in paths)
+        report['unbufferedFrames'] = len(paths)
 
 
 if __name__ == '__main__':

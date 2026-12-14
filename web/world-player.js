@@ -986,7 +986,8 @@ function render(){
  if(followCamera){camera.x=sim.player.pos.x-canvas.width/2;camera.y=sim.player.pos.y-canvas.height/2}
  window.Experience?.refreshHover?.(camera);
  ctx.imageSmoothingEnabled=false;
- window.MapObjectRenderer.drawBase(ctx,ground,data,camera);
+ // Keep the direct solo path. Building a second surface delays map entry.
+ window.MapObjectRenderer.drawBase(ctx,ground,data,camera,window.remotePresence?.heroes?.size>0);
  const layers=[[],[],[]];
  for(const o of data.objects){if(!o.visible)continue;const t=data.textures[o.texture];if(!visible(o.x+t.dx,o.y+t.dy,t.w,t.h))continue;layers[o.category].push(o)}
  layers[2].sort((a,b)=>a.y-b.y||a.id-b.id);

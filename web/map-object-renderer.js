@@ -128,10 +128,10 @@ function base(ctx,atlas,world,camera){
  ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);
  drawGround(ctx,atlas,world,camera);
 }
-function drawBase(ctx,atlas,world,camera){
+function drawBase(ctx,atlas,world,camera,buffered=true){
  const dest=ctx.canvas,{width,height}=dest;
  const w=width+2*padX,h=height+2*padY;
- if(!dest.ownerDocument||!width||!height||w*h>maxPixels||w>8192||h>8192){
+ if(!buffered||!dest.ownerDocument||!width||!height||w*h>maxPixels||w>8192||h>8192){
   backgrounds.delete(dest);
   return base(ctx,atlas,world,camera);
  }
