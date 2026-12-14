@@ -2,6 +2,12 @@
 
 [八 H](evidence/client-phase-8/stage-acceptance.md) 由网关的 pet_revive_price 约束等级和税率，standalone 提供仓库存取名单并在写入前再核。页面只读本次能力和报价，原服与自研服继续共用宠物栏。离线浏览器样本与实服观察工具分别保留。
 
+## 普通合成的中断恢复
+
+[合成执行](../gateway/pet_synthesis_execution_session.py)在发送锁内重核本次选择后，用 [SynthesisJournal](../gateway/pet_synthesis_journal.py) 持久化 pending。写前记录按独占账号运行目录和角色槽分开，保存角色身份、代次、查询、费用、完整受保护字段与宠物快照。每槽保留最近一笔，另存已用请求编号的摘要。文件采用 AtomicJSONStore 的原子替换、目录同步与旧内容比较，不能用空目录重启来绕过未决。
+
+完整 A3、资产序列和技巧核验由原执行模型负责。断流、冲突、存储故障时禁止替玩家再次发送。重启只恢复历史和保护状态，旧记录不会补成新连接的成功回执。测试专用 HTTP 与事件流中断只存在于 tests/browser，普通网关没有对应开关。
+
 ## 地图、职业任务与公会
 
 凯利克复用 DialogSession。KellyQuest 按角色保存接取、出示、交药三步前像，在发送锁中重验后写入，独立核对 42、A7 及交药时的 85。购买复用单行目录和余额同步。日志只依赖原服快照。新服接入须明确中断后的继续点。

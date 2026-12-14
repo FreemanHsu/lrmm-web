@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-14
 
+[八 U 合成记录](CONTRACTS.md) 从 605970fa 起使用各端原运行目录的 pet-synthesis-journal.json。若有 pending、unconfirmed、conflict 或文件故障，核对原请求、完整回执、原槽、当前资产、技巧和独立存档。不得通过清文件、换目录、重复提交或猜测结果来解除保护。
+
 [联合复核](evidence/client-7-10-review.md)是本工作树的最新实服检查点。保留五套独立运行记录和自有原服转发。恢复前核实名单、未决、账号租约、端口和原服状态。隔离公会甲为唯一会长，乙丙普通会员，丁戊为离会记录。已完成 10h 晋升和交易、10i 转让、10j 申请与批准、10k 退会、10l 移除。上述会籍变更均已核销。10p 只读占用已验，最后一次归还无独立回执。10r 戊在 057（73，78），槽 12 的 897 一件、时效值 300 已重登核实。保留 trial-gift-journal.json，勿重复领取。离会者职级 4 仍带原会名，切勿当作现会员。不要再建会、解散或清空资产。乙 9s-01 已交药。保留 kelly-quest-journal.json，三笔 confirmed。不要重购或重复出示。
 
 [八 H](evidence/client-phase-8/stage-acceptance.md) 后，[九 P](evidence/client-phase-9/stage-acceptance.md) 已将迪特口袋 19 的红蝙蝠龙升至 26 级。[九 R](evidence/client-phase-9/stage-acceptance.md) 已完成交付和领奖。115 已结束，原宠已移除，槽 19 为 30 级进阶核心 489。116 只读。不要再付费复活或用此前的格位重发仓库操作。原服低级报价和可寄存名单不移植至新服。并行 S8-D 核至 7b444a17，只作离线兼容检查。

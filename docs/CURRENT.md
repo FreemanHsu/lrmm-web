@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-14
 
+[八 U](evidence/client-phase-8/stage-acceptance.md) 普通合成已加写前记录和恢复提示。若结果待核，保留原运行目录并核对回执、原槽、余额与技巧。提交后断流通过离线测试，本次未新增实服尝试。
+
 [九 S](evidence/client-phase-9/stage-acceptance.md) 波伊完成凯利的测试第一阶段，出示不扣药，交药后第二阶段进行中。已核 281471722 GP，背包已无该瓶解除诅咒药水。
 
 [九 R](evidence/client-phase-9/stage-acceptance.md) 迪特已交宠并领取进阶宠和 20000 经验。两次重登均为 115 完成、116 开启。后续不再使用 488 的旧记录。

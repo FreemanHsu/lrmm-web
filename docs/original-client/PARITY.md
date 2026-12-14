@@ -2,6 +2,8 @@
 
 [八 H](../evidence/client-phase-8/stage-acceptance.md) 补充 F04、F07、F11、F13、F16。定价及寄存限制来自原件计算和原表。1 级复活扣 1 GP、出战升级及大头鹰取回有网页连接 1707 的存档对照。未增加原版窗口实机样本。
 
+[八 U](../evidence/client-phase-8/stage-acceptance.md) F10–11 补普通合成中断恢复。原服来源仍是 44、A3、余额和逐只宠物更新。网页另有进程重启后的暂停提示。独立回放不算新增原版实机或实服随机结果。
+
 ## 第九、十阶段增量
 
 [九 S](../evidence/client-phase-9/stage-acceptance.md) 补 F06、F07、F09。凯利克的出示、扣物和后续日志在实服分开核验。未计强化制作或新增原版窗口样本。
