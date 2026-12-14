@@ -189,12 +189,18 @@ def check(page, results, baseline):
     assert first_pet.locator('.hp').inner_text() == before_hp
     assert page.evaluate("""()=>{
       const p=gameplay.world.pets['0:0'], hp=p.hp, badge=document.querySelectorAll('.native-state')[1];
+      const owner=worldPreview.live.ownerPets?.['0:0'];
+      const project=value=>{
+        for(const row of [p,owner])if(row)row.hp=row.stats[10]=value;
+        battleHUD.paint();
+      };
       const test=(value,label,urgent)=>{
-        p.hp=value;battleHUD.paint();
+        project(value);
         return badge.textContent===label && badge.parentElement.classList.contains('urgent')===urgent;
       };
-      const ok=test(1,'低血量',true)&&test(0,'死亡',true);
-      p.hp=hp;battleHUD.paint();
+      p.hp=hp===1?2:1;battleHUD.paint();
+      const ok=badge.textContent==='同步中'&&test(1,'低血量',true)&&test(0,'死亡',true);
+      project(hp);
       return ok;
     }""")
     page.locator('[data-panel-close="command-panel"]').click()
