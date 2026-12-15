@@ -288,6 +288,19 @@ def exercise(page, out, report, size):
         assert label in guild.inner_text() and '已提交' not in guild.inner_text()
         assert not guild.locator('input,button').count()
     shot('guild-invite-uncertain')
+    # Reordered snapshots from the same roster revision cannot retract write evidence.
+    for state, label in [('invite_uncertain', '发送结果不明'), ('declined', '已提交拒绝答复')]:
+        page.evaluate('s=>socialFixture.invitation(s,30000,true)', state)
+        page.evaluate("socialFixture.invitation('expired',30000,true)")
+        assert label in guild.inner_text() and '未发送答复' not in guild.inner_text()
+        assert not guild.locator('input,button').count()
+        shot('guild-reordered-'+state)
+    page.evaluate('socialFixture.departed()')
+    page.evaluate("socialFixture.invitation('decline',30000,true)")
+    assert not guild.locator('[data-admission]').count()
+    assert not page.locator('#social-notice').is_visible()
+    assert page.evaluate('socialFixture.posts.length') == before
+    shot('guild-reordered-cleared')
     # An old confirmation must disappear as soon as its counterpart is replaced.
     for status,label in [('invite','确认发出入会邀请'),('decline','确认拒绝入会邀请')]:
         page.evaluate('socialFixture.invitation',status)

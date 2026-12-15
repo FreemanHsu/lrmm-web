@@ -216,7 +216,7 @@ function grouped(){
   if(leader)assert(ui.guild.view);
   button?.onclick();assert.equal(calls.length,1);
  }
- for(const outcome of ['response','missing']){
+ for(const outcome of ['response','missing','interleaved']){
   const {ui,c,el,calls}=fixture();
   Object.assign(c.world.player,{name:'West',guild:{id:1,name:'Pines',rank:4}});
   c.world.map='057';ui.clear();ui.sync({...c,entry_generation:8},c.generation);ui.show('guild');
@@ -229,6 +229,15 @@ function grouped(){
   calls[0].resolve({token:'e'.repeat(32)});await new Promise(setImmediate);
   const confirm=panel.find('确认拒绝入会邀请');
   confirm.onclick();assert.equal(calls.length,2);
+  if(outcome==='interleaved'){
+   send(null);send({...view});
+   calls[1].reject(Error('lost'));await new Promise(setImmediate);
+   send({...view});
+   assert(!panel.find('核对拒绝入会邀请'));assert(!el('social-notice').textContent);
+   confirm.onclick();assert.equal(calls.length,2);
+   send({...view,status:'declined'});assert.equal(ui.admission.status,'declined');
+   continue;
+  }
   delete c.world.entities[view.key];
   ui.event({type:'entity_removed',epoch:3,key:view.key});
   assert(ui.admissionFlight);assert(!panel.contains(confirm));
@@ -236,6 +245,7 @@ function grouped(){
   await new Promise(setImmediate);
   assert.equal(ui.admission.status,'invite_uncertain');
   send(view);assert.equal(ui.admission.status,'invite_uncertain');
+  send(null);send(view);assert(!panel.find('核对拒绝入会邀请'));
   confirm.onclick();assert.equal(calls.length,2);
   send({...view,status:'declined'});assert.equal(ui.admission.status,'declined');
  }
@@ -1053,6 +1063,34 @@ function grouped(){
    transfer.onclick();leave.onclick();assert.equal(calls.length,0);
   }
   roster(6);assert.ok(ui.allowed('party','leave'));assert.doesNotMatch(info(),/请勿重发/);
+ }
+ for(const cleared of [false,true])for(const status of ['expired','invite_sending','invite_uncertain','declined','sent','refused','unavailable']){
+  const {ui,c,el,calls}=fixture(),leader=['sent','refused','unavailable'].includes(status);
+  Object.assign(c.world.player,{name:'West',guild:{id:1,name:'Pines',rank:leader?12:4}});
+  c.world.map='057';ui.clear();ui.sync({...c,entry_generation:8},c.generation);ui.show('guild');
+  const scope={epoch:3,entry_generation:8,owner:'West',name:'Pines',leader:leader?'West':'Other',
+   target:leader?'Other':'West',key:'3:9',generation:4,map:'057',revision:2};
+  const emit=(value,patch={})=>ui.event({type:'guild_state',epoch:3,entry_generation:8,
+   guild_invite:value?{...scope,status:value,...patch}:null});
+  const panel=el('social-guild'),info=()=>panel.children.map(n=>n.textContent).join('|');
+  emit(status);
+  const before=info();
+  if(cleared)emit(null);
+  emit(leader?'invite':'decline');
+  assert(!panel.find('核对拒绝入会邀请'),status+' stale action after clear='+cleared);
+  assert(!el('social-notice').textContent);
+  assert(!ui.admission||ui.admission.status===status,status+' stale preview');
+  if(!cleared){
+   if(!leader)emit('expired');
+   if(status==='refused')emit('unavailable');
+   if(status==='unavailable')emit('refused');
+   assert.equal(info(),before,status+' lost evidence');
+  }
+  assert.equal(calls.length,0);
+  ui.clear();ui.sync({...c,entry_generation:9},c.generation);ui.show('guild');
+  ui.event({type:'guild_state',epoch:3,entry_generation:9,
+   guild_invite:{...scope,entry_generation:9,status:leader?'invite':'decline'}});
+  assert.equal(ui.admission.status,leader?'invite':'decline');
  }
  for(const mode of ['preview','draft','cleared','both']){
   const {ui,c,el,window,calls,party}=fixture(),timers=new Map();

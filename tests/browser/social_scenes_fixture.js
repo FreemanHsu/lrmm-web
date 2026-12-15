@@ -180,11 +180,11 @@ async (withAvatar=false) => {
    if(delivery==='response')return state;
    await emit('guild_state',state);
   },
-  async invitation(status,remaining=30000){
+  async invitation(status,remaining=30000,replay=false){
    const leader=status==='invite';
    w.map=originalMap;
    w.player.guild={id:7,name:'北风',rank:leader?12:4};
-   const base={...scope,revision:++serial,name:'北风',owner:w.player.name};
+   const base={...scope,revision:replay?serial:++serial,name:'北风',owner:w.player.name};
    const guild_invite={...base,map:w.map,status,leader:leader?w.player.name:'East',target:leader?'East':w.player.name,
     key:peer.key,generation:peer.entry_generation};
    if(status==='decline')guild_invite.local_answer_until_ms=Math.floor(l.bridgeNow()+remaining);

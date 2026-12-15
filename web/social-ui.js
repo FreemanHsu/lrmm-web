@@ -19,8 +19,9 @@
   if(op.action==='decline')return '已提交拒绝组队，尚未确认对方收到。';
   return '已提交'+action+'，请等待队伍状态更新。';
  }
- const inviteStep={invite:0,decline:0,invite_sending:1,invite_uncertain:2,sent:3,declined:3,
-  refused:4,unavailable:4,expired:4};
+ // Local expiry retires a preview. It says nothing about a write already observed.
+ const inviteStep={invite:0,decline:0,expired:1,invite_sending:2,invite_uncertain:3,sent:4,declined:4,
+  refused:5,unavailable:5};
  // Opening a vault does not advance the roster revision. Channel snapshots
  // and the HTTP result can arrive in either order for the same read.
  const vaultStep={available:0,reading:1,unknown:2,busy:3,closed:3,prior:3};
@@ -123,7 +124,7 @@
   clear(){
    this.partyClock.clear();this.guildClock.clear();
    this.charter=this.charterDraft=this.charterFlight=null;
-   this.admission=this.admissionDraft=this.admissionFlight=null;
+   this.admission=this.admissionDraft=this.admissionFlight=this.inviteProgress=null;
    this.memberQuery=this.memberFlight=this.dutyFlight=this.vaultFlight=null;
    this.vaultRead=this.vaultReceipt=null;
    this.rosterScope=null;this.requiresRoster=false;
@@ -463,10 +464,17 @@
     if(a.revision<(this.admission?.revision??0))return;
     // The roster revision need not change during one immediate invitation.
     // A late query must not restore a button or overwrite a refusal notice.
-    const prior=this.admission;
-    const same=state.guild_invite===a&&prior&&['epoch','entry_generation','revision','owner','leader','target','name']
+    const invite=state.guild_invite===a,prior=this.inviteProgress;
+    // A projection without the invitation hides the panel. It cannot undo a
+    // local deadline or a recorded write, even if the next query is older.
+    const same=invite&&prior&&['epoch','entry_generation','owner','leader','target','name']
      .every(k=>a[k]===prior[k]);
-    if((!same||inviteStep[a.status]>=inviteStep[prior.status])&&JSON.stringify(a)!==JSON.stringify(prior))this.admission=a;
+    const advances=!same||a.revision>prior.revision||a.revision===prior.revision&&
+     (inviteStep[a.status]>inviteStep[prior.status]||a.status===prior.status);
+    if(advances){
+     if(invite&&inviteStep[a.status]>0)this.inviteProgress=a;
+     if(JSON.stringify(a)!==JSON.stringify(this.admission))this.admission=a;
+    }
    }else this.admission=null;
    const ticket=this.admission;
    if(ticket?.status==='decline'){
@@ -898,14 +906,21 @@
    }
    const ticket=this.admissionFlight={};
    const invite=['invite','decline'].includes(view.status);
+   // A roster refresh may clear the visible projection before either the
+   // HTTP response or the guild event arrives. Never reopen that preview.
+   if(invite&&token!==null)this.inviteProgress={...view,status:'invite_sending'};
    const pending=invite?'invite_uncertain':view.target?'checking':'unconfirmed';
+   const awaiting=()=>{
+    this.admission={...view,status:pending};
+    if(invite)this.inviteProgress=this.admission;
+   };
    this.admissionDraft=null;this.note('');this.paintGuild();
    try{
     const departure=['leave','remove'].includes(view.status);
     const url=invite?'/api/guild/invite':departure?'/api/guild/departure':'/api/guild/admission';
     const reply=await this.post(url,{view,token});
     if(this.admissionFlight!==ticket||!this.current()||this.admission!==view)return;
-    if(token!==null)this.admission={...view,status:pending};
+    if(token!==null)awaiting();
     else if(view.status!=='list'&&this.tab==='guild'&&/^[0-9a-f]{32}$/.test(reply?.token)&&
             (!invite||!ticket.lostPeer&&this.guildPeerCurrent(view))&&
             (view.status!=='decline'||this.guildClock.remaining()!==0)){
@@ -913,7 +928,7 @@
     }
    }catch(e){
     if(this.admissionFlight!==ticket||this.admission!==view)return;
-    if(token!==null)this.admission={...view,status:pending};
+    if(token!==null)awaiting();
     this.note('请在马吉利塔会合并核对会籍。已确认的操作请勿重发。');
    }finally{
     if(this.admissionFlight===ticket){this.admissionFlight=null;this.paintGuild()}
