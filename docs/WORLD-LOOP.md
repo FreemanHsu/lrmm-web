@@ -1,5 +1,7 @@
 # 任务与世界探索
 
+按住[确认成交](evidence/client-phase-7/trade.md#L274)时，若对方离场或出现身份冲突，松键后页面仍保留报价供核账。等待明确结果再操作。
+
 [群体治疗](evidence/client-phase-8/skills.md#L516)先选中心，核对 MP，再确认一次。等待技能面板列出结果。目标满血时，显示的治疗数值可能高于实际增加的 HP。
 
 按 Q 查看[新手任务页](evidence/client-phase-9/quest-review.md#L399)。目录和原图说法有出入。请勿照图合成宠物。新手村首次奖励传送可能扣除多枚獠牙，先核对背包。

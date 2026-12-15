@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[社交目标](evidence/client-phase-7/trade.md#L274)在 SocialUI 内按具体操作校验。保持远端场景的完整编号。交易页面只对照公开绑定，授权身份继续由网关核实。
+
 [群技等待](evidence/client-phase-8/skills.md#L516)由 LiveConnection 管理一个兜底计时器。三种面板共用同一在途施法约束。连接关闭清表，触发时还须匹配请求和当前地图实例。
 
 [区域技能](evidence/client-phase-8/skills.md#L496) 95 先判来源，再进本人技能确认或可见战报。旁观姿势复用动作 3 图集，生命周期由当前远端实例持有，换代即丢弃。

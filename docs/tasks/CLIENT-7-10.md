@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 18:01。[七 AL](../evidence/client-phase-7/trade.md#L274) 0f8ee2d1。离线核交易和组队的编号范围，无新登录。按下段八 BD 核末代与未决。另用 `python3 -B tools/review_tree_return.py` 和 `python3 -B tools/review_synthesis_interruption.py` 复核乙的两项一次授权，九 V 与八 W 均已执行。
+
 12 月 15 日 17:51。[八 BB 至 BD](../evidence/client-phase-8/skills.md#L516) 6c12bfd6，先运行 `python3 -B tools/review_area_pair.py --runtime`，旧检查点不带 --runtime。甲戊最新 8bd-02/A-final 2048、E-final 164，在 057（117，99），戊临时前置已逐项恢复。乙丙仍为 8x-01/B-hold、C-hold 在 006，丁 8az-02/D-final。五端运行末代 2050、772、332、259、166 均离线。无新增未决，历史邀请与已释放凭据保留，网关、租约和操作窗口已退出，保留共享转发。乙单次问路和合成已执行，不重放。八 X 返城、九 AI 四城尚未获对应风险确认。
 
 12 月 15 日 17:24。[九 BI](../evidence/client-phase-9/quest-review.md#L399) 71e2a841 补 161–163 只读任务页。本机已核 862 项缓存。本节没有登录或资产变化。五端末态、未决与接续核对命令沿用八 AZ。

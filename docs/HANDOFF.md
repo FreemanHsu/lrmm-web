@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-15
 
+[七 AL](evidence/client-phase-7/trade.md#L274) 0f8ee2d1 仅改社交页和相应用例，未改网关。五端末态沿用八 BD。并行 e58e7533 未改这批文件。
+
 [八 BD](evidence/client-phase-8/skills.md#L516) 五端末态用 `python3 -B tools/review_area_pair.py --runtime` 核对。仅扩充原连接和三个群体技能面板。并行分支 e58e7533 未改这四个文件。不要重放已撤销的临时准备。
 
 [九 BI](evidence/client-phase-9/quest-review.md#L399) 任务簿本地缓存再增三张，清单共 862 项。新服须单独核对任务计数和消耗。
