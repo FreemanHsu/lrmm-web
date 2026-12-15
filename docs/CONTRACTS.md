@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[5F 的收件端](evidence/client-phase-7/combat.md#L44) 按原件战斗记录的更新时间选择。drop_sound 只带物品和核心两项结果，不能驱动分配、拾取或任务进度。
+
 [会长转让](evidence/client-phase-10/guild-research.md#L196) 仅 transfer.status 为 accept 时返回 local_answer_until_ms 正整数，单位为网关单调时钟毫秒。核对和确认须原样带回，等于截止即过期。原服协议不变。S7 另需明确邀请编号与查询。
 
 [角色编号](evidence/client-phase-7/trade.md#L274) 原服交易 peer 为 key、name、entry_generation。角色 9 的 key 为 `3:9`，其编号必须与世界对象一致。交易按 0–1023 校验，组队移动角色可达 8191。没有增加请求字段。

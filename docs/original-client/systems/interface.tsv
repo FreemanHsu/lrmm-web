@@ -61,7 +61,7 @@ I59	组队邀请	右键队伍邀请	显示邀请对象和接受提示	已在队�
 I60	处理组队申请	收到组队邀请	确认、取消及成员参加提示	取消方与超时U	E3 G328,330,353	E5 七AK刷新后最后一秒拒绝	原服截止待核	P1	接受、拒绝、撤回后分别看双方
 I61	队伍名单	社区队伍标签	首领、等级、姓名、位置	非队员有提示，人数上限U	E3 P50.10,15–18 G329,362	main member-selection-ui.js 只管自己和宠物	缺失	P1	核跨图成员、首领标志与离线
 I62	队友生命显示	队伍观察候选	存在血槽及队伍查看素材	挂接和刷新U	E4 party_gauge_hp.an party_view.an	main battle-hud.js 战况栏	待证	P2	区分自己的宠物与其他玩家
-I63	组队经验	队员同屏狩猎	帮助称同一界面才获派对经验	判距、等级和算法U	E3 h021	main member-selection-ui.js 只管自己和宠物	缺失	P1	对比同屏、同图外及分图的经验变化
+I63	组队经验	队员同屏狩猎	帮助称同一界面才获派对经验	判距、等级和算法U	E3 h021	E5 七AM 同图互不可见仍分经验，六宠独立重登	部分支持	P1	对比同屏、同图外及分图的经验变化
 I64	队员发消息	队员管理弹窗	发消息选项	是否走密语U	E3 P51.1 party_manager_popup.an	main chat-ui.js 定向私聊	缺少队员入口	P2	核单人和全队区别
 I65	移交队长	队伍选中成员后首领转让	有新队长提示	按钮有禁用态，条件U	E3 P50.11 G352 party_button_paleader_notact.an	main member-selection-ui.js 只管自己和宠物	缺失	P1	普通成员、队长和目标离线
 I66	移出队员	队员管理强制退出	有踢出选项	权限与二次确认U	E3 P51.2 party_manager_popup.an	main member-selection-ui.js 只管自己和宠物	缺失	P1	非队长拒绝，目标离场后重试

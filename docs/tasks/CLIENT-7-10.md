@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 18:25。[七 AM](../evidence/client-phase-7/combat.md#L44) 以 `python3 -B tools/review_party_rewards.py` 只读重核 7c-03。未新增登录或操作权。先核八 BD 的最新离线状态、历史邀请和仓库归还记录，乙丙仍保留 006 同次入图记录，不把历史重登当成当前存档。问路与合成一次性预算已执行，不重复。
+
 12 月 15 日 18:22。[十 AW](../evidence/client-phase-10/guild-research.md#L196) 5cb3a643，本地转让核对和接任答复分别到期。只读复查 10i-01，执行 `python3 -B tools/review_guild_transfer.py`。会长已由乙变更为甲，不重复交接。五端沿用八 BD 离线及未决记录。
 
 12 月 15 日 18:01。[七 AL](../evidence/client-phase-7/trade.md#L274) 0f8ee2d1。离线核交易和组队的编号范围，无新登录。按下段八 BD 核末代与未决。另用 `python3 -B tools/review_tree_return.py` 和 `python3 -B tools/review_synthesis_interruption.py` 复核乙的两项一次授权，九 V 与八 W 均已执行。
