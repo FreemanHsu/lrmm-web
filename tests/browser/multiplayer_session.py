@@ -71,6 +71,49 @@ def offline(state):
             and state['transport']['zone_connections']==0)
 
 
+def offline_tail(log):
+    """Require the last offline phase. Only an unused gateway's empty revival view may follow."""
+    lines = subprocess.check_output(['tail','-n','7',str(log)]).splitlines()
+    require(bool(lines),'Review empty log')
+    last = json.loads(lines[-1])
+    if last.get('type')=='phase' and last.get('phase')=='offline' and not last.get('pending'):
+        return last
+    # Standalone.set_phase publishes hero_revival after phase on first shutdown.
+    # Require the complete initial service reset, not an arbitrary earlier logout.
+    require(len(lines)==7,'Review previous session')
+    prior,*reset,end,view = map(json.loads,lines)
+    require(prior.get('type')=='phase' and prior.get('phase')=='offline' and not prior.get('pending')
+            and type(prior.get('epoch')) is int and prior['epoch']>=0,'Review earlier exit')
+    epoch = prior['epoch']+1
+    kinds = ['storage_session','shop_session','pet_revive_service','pet_synthesis_service','phase','hero_revival']
+    seq = [*reset,end,view]
+    for i,(event,kind) in enumerate(zip(seq,kinds,strict=True),1):
+        require(event.get('type')==kind and type(event.get('id')) is int and event['id']==i
+                and type(event.get('epoch')) is int and event['epoch']==epoch
+                and type(event.get('bridge_ms')) in (float,int) and event['bridge_ms']>=0
+                and (i==1 or seq[i-2]['bridge_ms']<=event['bridge_ms']),'Review shutdown sequence')
+    fields = {'id','epoch','type','bridge_ms'}
+    initial = (
+        dict(session_id=None,generation=0,npc_key=None,resource=None,state=None,
+             pending=None,quote=None,uncertain=True,closed=True),
+        dict(catalog=None,pending=None,uncertain=True),
+        dict(service=None,pending=None,uncertain=True,quotes=[],bulk_quote=None),
+        dict(service=None,pending=None,result=None,uncertain=True,revision=1,candidate=None),
+    )
+    for event,expected in zip(reset,initial,strict=True):
+        require(set(event)==fields|{'state','result'} and event['result'] is None and
+                json.dumps(event['state'],sort_keys=True)==json.dumps(expected,sort_keys=True),
+                'Review service reset')
+    require(set(end)==fields|{'phase','retry'} and end['phase']=='offline'
+            and type(end['retry']) is int and end['retry']==0,'Review offline transition')
+    state = view.get('state')
+    require(set(view)==fields|{'state'} and isinstance(state,dict) and
+            set(state)=={'eligible','death_revision','operation'} and state['eligible'] is False
+            and type(state['death_revision']) is int and state['death_revision']==0
+            and state['operation'] is None,'Review revival state')
+    return end
+
+
 def listener(port):
     result = subprocess.run(['lsof','-nP','-t',f'-iTCP:{port}','-sTCP:LISTEN'],
                             capture_output=True, text=True, check=False)
@@ -97,8 +140,7 @@ class Room:
         if fresh:
             require(all(p.name=='.gateway.lock' for p in runtime.iterdir()), 'Existing runtime')
         else:
-            last = json.loads(subprocess.check_output(['tail','-n','1',str(log)]))
-            require(last.get('type')=='phase' and last.get('phase')=='offline', 'Review previous session')
+            offline_tail(log)
         seat = Seat(self,label,port)
         env = dict(os.environ,LRMM_HTTP_PORT=str(port),LRMM_CONFIG=str(config),LRMM_RUNTIME=str(runtime))
         require(sum((interrupt_exit, interrupt_roster, interrupt_trade_reply, delay_store_listing,
