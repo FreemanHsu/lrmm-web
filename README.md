@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+[会长交接](docs/evidence/client-phase-10/guild-research.md#L196) 在公会名单分别核对发起和接任。确认后双方各自重登查名单。
+
 右键玩家时，[交换和组队](docs/evidence/client-phase-7/trade.md#L274)会分别检查双方资格。交换对象发生变化后请先查看交易状态，不要重复提交。
 
 [群体技能](docs/evidence/client-phase-8/skills.md#L516)扣除 MP 后还可能在等待目标名单。请等技能面板显示结果，避免重复确认。

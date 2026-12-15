@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[I80 会长转让](../evidence/client-phase-10/guild-research.md#L196) 部分支持。原服交接和撤权有双端独立重登证据。两处 30 秒为本地保护，原服过期时间未知。
+
 I28、I59–60、K30 [七 AL](../evidence/client-phase-7/trade.md#L274) 交易和组队的网关编号约束已在网页分别核对。保留原版菜单和原服分配上限的不确定性。
 
 B45、F03、F13 [八 BD](../evidence/client-phase-8/skills.md#L516) 已见同场施法与本人名单。第一轮网页漏演已修复。无原版同帧像素或音响对照，未验多目标实际增血。

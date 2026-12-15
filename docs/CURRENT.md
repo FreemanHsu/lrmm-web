@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-15
 
+[十 AW](evidence/client-phase-10/guild-research.md#L196) 已核对四端历史交接。甲为唯一会长。新版两处本地倒计时通过隔离验证，原服的截止仍待证。
+
 [七 AL](evidence/client-phase-7/trade.md#L274) 右键交换和组队按各自范围核实双方编号。实服终态缺失仍仅有模拟回放。
 
 [八 BD](evidence/client-phase-8/skills.md#L516) 已在 1707 核对群疗本人和旁观实例。两轮临时条件均恢复，双方独立登录核对一致。实服群攻与实际多人增血待验。

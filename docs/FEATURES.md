@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+[I80 会长转让](evidence/client-phase-10/guild-research.md#L196) 仅限有授权配置的四人公会和原创会会长。旧名单无法重新提供已提交的确认。
+
 E11、G04、F14、F15 [右键邀请](evidence/client-phase-7/trade.md#L274) 区分交换和组队的角色编号范围。成交前再次检查同一可见对象。
 
 F03、F13、B45 [双端群疗](evidence/client-phase-8/skills.md#L516) 已核一行结果和可见施法。群体昏迷及爆裂火焰的事件等待经离线验证。

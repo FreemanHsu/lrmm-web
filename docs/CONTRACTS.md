@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[会长转让](evidence/client-phase-10/guild-research.md#L196) 仅 transfer.status 为 accept 时返回 local_answer_until_ms 正整数，单位为网关单调时钟毫秒。核对和确认须原样带回，等于截止即过期。原服协议不变。S7 另需明确邀请编号与查询。
+
 [角色编号](evidence/client-phase-7/trade.md#L274) 原服交易 peer 为 key、name、entry_generation。角色 9 的 key 为 `3:9`，其编号必须与世界对象一致。交易按 0–1023 校验，组队移动角色可达 8191。没有增加请求字段。
 
 [群疗样本](evidence/client-phase-8/skills.md#L516) 本人 skill_operation 收到 mp_observed=true、area_observed=false 时仍是 pending。后续 confirmed 只有一行，名义 81，净增零。HTTP 成功不结束等待，3500 ms 为本地只读兜底，无新协议或重试。

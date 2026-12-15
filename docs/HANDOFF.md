@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-15
 
+[会长转让](evidence/client-phase-10/guild-research.md#L196) 历史凭据均已核实。保留双方账本。旧公会不再符合创会会长发起的条件，勿重发。
+
 [七 AL](evidence/client-phase-7/trade.md#L274) 0f8ee2d1 仅改社交页和相应用例，未改网关。五端末态沿用八 BD。并行 e58e7533 未改这批文件。
 
 [八 BD](evidence/client-phase-8/skills.md#L516) 五端末态用 `python3 -B tools/review_area_pair.py --runtime` 核对。仅扩充原连接和三个群体技能面板。并行分支 e58e7533 未改这四个文件。不要重放已撤销的临时准备。
