@@ -267,6 +267,43 @@ test('synthesis guild only previews the single original pet and matches its exac
  assert.equal(x.ui.operation.status,'confirmed');
  assert.match(x.ui.operationText(),/移除.*达Q拉.*合成助手工会认证书/);
 });
+test('Roy objectives use the current delivery conditions and stop on unresolved results',()=>{
+ for(const q of [143,144]){
+  const x=setup(q,'submit',q===143?[]:[item(4,4436)]),w=x.world;
+  const route=()=>x.ui.objectives()[0].destination;
+  const guidance=()=>{x.ui.paint();return x.nodes['quest-action-status'].textContent};
+  assert.equal(route(),'mix-guild');
+  assert.doesNotMatch(x.nodes['quest-action-status'].textContent,/进行中。前往/);
+  for(const status of ['unconfirmed','conflict','confirmed']){
+   x.ui.previousOperation=x.operation(null,status);
+   assert.equal(route(),null);
+   x.ui.previousOperation=null;
+  }
+  if(q===143){
+   w.inventory.pocket[0]=item(0,4435);
+   assert.equal(route(),null);assert.match(guidance(),/认证书/);
+   delete w.inventory.pocket[0];
+   for(let i=0;i<80;i++)w.inventory.pocket[i]=item(i,1);
+   assert.equal(route(),null);assert.match(guidance(),/背包/);
+  }else{
+   for(const patch of [{count:2},{duration:1},{option:1}]){
+    w.inventory.pocket[4]={...item(4,4436),...patch};
+    assert.equal(route(),null);assert.match(guidance(),/恰好/);
+   }
+   w.inventory.pocket[4]=item(4,4436);
+   w.player.level=19;assert.equal(route(),null);w.player.level=20;
+   w.pets_snapshot_complete=false;assert.equal(route(),null);w.pets_snapshot_complete=true;
+   w.pets['0:0']={storage:0,slot:0,resource:208};assert.equal(route(),null);
+   w.pets={};w.pet_roster_revision=21;
+   for(let slot=0;slot<20;slot++)w.pets['1:'+slot]={storage:1,slot,generation:slot+1,resource:208,
+    projection_revision:1,origin:{raw_hash:'0'.repeat(64)}};
+   assert.equal(route(),null);
+   delete w.pets['1:5'];assert.equal(route(),'mix-guild');
+   delete w.inventory.pocket[4];assert.equal(route(),'mutant-mouth');
+  }
+  assert.equal(x.requests.length,0);
+ }
+});
 test('synthesis second stage requires sample, first free pocket, matching pet and XP',()=>{
  const x=setup(144,'submit',[item(4,4436)]);
  assert.ok(x.ui.preview(x.d));

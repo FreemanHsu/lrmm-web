@@ -253,7 +253,7 @@ function describe(op,label){
  if(o?.growth)parts.push('等级 '+op.expected.hero.level+' → '+o.growth.level+'，自由点 '+o.growth.free_points+
   '，技能点 '+(o.growth.skill_points??'待核对')+'。');
  if(o?.quest&&op.status!=='confirmed')parts.push('日志已更新，奖励仍待核对。');
- return parts.join('');
+ return (tracks[op.quest]?title(op.quest)+' · ':'')+parts.join('');
 }
 // D013.0.1 uses the same species-wide removal loop as D008.0.1.
 // A count is not an instruction to walk to the hand-in with several pets.
@@ -268,7 +268,28 @@ function draculaCheck(w){
  if(!root.QuestGuildHunt?.validRoster(root.QuestGuildHunt.roster(w),true))return '等待宠物名单同步';
  return '';
 }
-function trackObjectives(w){
+function royProgress(w,q,waiting){
+ const bag=w.inventory.pocket;
+ const blocked=reason=>({reason});
+ if(waiting?.(q))return blocked('请先核对任务结果，勿重复提交');
+ if(q===143){
+  const reason=draculaCheck(w);
+  if(reason)return blocked(reason);
+  if(!source(w))return {ready:false};
+  if(count(bag,4435))return blocked('背包已有认证书，请核对任务记录');
+  if(!addition(bag,4435))return blocked('请留一格背包空间领取认证书');
+ }else{
+  if(!Number.isInteger(w.player?.level)||w.player.level<levels[q])return blocked('达到 20 级后再核对交付');
+  const samples=Object.values(bag).filter(r=>r.item===4436);
+  if(!samples.length)return {ready:false};
+  if(samples.length!==1||samples[0].count!==1||!plain(samples[0]))
+   return blocked('背包需要恰好一份普通变种大嘴怪的样品');
+  if(!root.QuestGuildHunt?.validRoster(root.QuestGuildHunt.roster(w)))
+   return blocked('请先收回出战宠物，留一个宠物口袋空位并等待同步');
+ }
+ return {ready:true};
+}
+function trackObjectives(w,waiting){
  const rows=[];
  for(const key of Object.keys(tracks)){
   const q=Number(key),t=tracks[q];
@@ -276,18 +297,18 @@ function trackObjectives(w){
   if(q===143&&w.pets_snapshot_complete!==true)continue;
   const [item,needed]=costs[q]||[null,1];
   const n=q===143?Object.values(w.pets||{}).filter(p=>p?.resource===61).length:count(w.inventory.pocket,item);
-  const caution=q===143&&draculaCheck(w);
-  if(caution){
-   rows.push({title:t.title,progress:'达Q拉 · 待核对',goal:'核对宠物口袋',destination:null});
+  const roy=boy(q)?null:royProgress(w,q,waiting);
+  if(roy?.reason){
+   rows.push({title:t.title,progress:'待核对',goal:'核对交付条件',destination:null});
    continue;
   }
-  const ready=n>=needed;
+  const ready=roy?roy.ready:n>=needed;
   rows.push({title:t.title,progress:(q===143?'达Q拉':names[item])+' '+n+'/'+needed,
    goal:ready?t.npc:t.target,destination:ready?t.home:t.route});
  }
  return rows;
 }
-function trackText(w){
+function trackText(w,waiting){
  const lines=[];
  for(const q of [132,133,143,144]){
   if(!stageValid(q,{quests:w.quests,role_type:w.player?.type}))continue;
@@ -295,8 +316,13 @@ function trackText(w){
   if(!Object.hasOwn(w.quests,q)&&w.map==='057')lines.push(t.title+'需 '+levels[q]+' 级，向'+site+'询问。');
   if(w.quests[q]!==1)continue;
   const levelUp=crosses(w.player,q);
-  const caution=q===143&&draculaCheck(w);
-  if(caution){lines.push(t.title+'进行中。'+caution+'。');continue}
+  const roy=boy(q)?null:royProgress(w,q,waiting);
+  if(roy?.reason){lines.push(t.title+'进行中。'+roy.reason+'。');continue}
+  if(roy?.ready){
+   const change=q===143?'将永久交出唯一的达Q拉，领取认证书':'将扣除一份样品，领取飞天龙核心';
+   lines.push(t.title+'进行中。返回马吉利塔的'+site+'核对。确认交付后'+change+'。');
+   continue;
+  }
   const extra=q===143?'请只保留一只无装备的达Q拉，收回所有出战宠物后交付。':
    q===144?'请收回所有出战宠物，并保留一个口袋空位。':'';
   lines.push(t.title+'进行中。前往'+t.map+'寻找'+t.target+'，返回马吉利塔的'+site+'交付。'+extra+(levelUp?'预计交付后升级。':''));

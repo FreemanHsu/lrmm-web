@@ -329,7 +329,7 @@ class QuestActionUI {
   }
   const current=late?.objective(w,this.guildUnsettled(),this.operation||this.previousOperation);
   if(current)rows.push(current);
-  if(late)rows.push(...late.trackObjectives(w));
+  if(late)rows.push(...late.trackObjectives(w,q=>this.trackWaiting(q)));
   const fruit=late?.fruitObjective(w);
   if(fruit)rows.push(fruit);
   return rows;
@@ -374,6 +374,10 @@ class QuestActionUI {
     (active===106?'可在东南侧（179，203）附近寻找 20 级飞天龙。':''));
  }
 
+ trackWaiting(quest){
+  return [this.operation,this.previousOperation].some(o=>o?.quest===quest&&
+   (unsettled(o)||o.action==='submit'&&o.status==='confirmed'&&this.world?.quests?.[quest]!==2));
+ }
  guildUnsettled(){
   return [this.operation,this.previousOperation].some(o=>[138,139,140,141,142].includes(o?.quest)&&
    (unsettled(o)||o.action==='submit'&&o.status==='confirmed'&&this.world?.quests?.[o.quest]!==2));
@@ -429,7 +433,7 @@ class QuestActionUI {
   }else
   this.$('details').textContent=c?`${c.action==='accept'?'领取':'提交'}任务${p.quest}「${p.title}」。${p.quest===1||c.action==='accept'?this.beadText(p.quest===2):this.leafText()} ${p.quest===2?(c.action==='accept'?'领取会消耗三颗珠子各一颗。寻找恢复之叶后返回神树。':'提交成功会消耗一片恢复之叶；缺少时由服务器决定拒绝。'):(c.action==='accept'?'前往马吉利塔北部，从天使蜜蜂、刺球和尖甲虫处寻找三颗珠子，再返回德比处提交。':'提交后由服务器检查任务条件；缺少物品时仍可提交查看德比的回复。')} 确认后提交一次，实际任务状态与资产以服务器为准。`:'';
   this.$('confirm').disabled=!c||!!gate;this.$('cancel').disabled=!c;
-  const fruit=this.bound()&&this.world.quests_snapshot_complete===true&&quests(this.world.quests)&&inventory(this.world.inventory)?[late?.fruitText(this.world),late?.trackText(this.world)].filter(Boolean).join(' '):'';
+  const fruit=this.bound()&&this.world.quests_snapshot_complete===true&&quests(this.world.quests)&&inventory(this.world.inventory)?[late?.fruitText(this.world),late?.trackText(this.world,q=>this.trackWaiting(q))].filter(Boolean).join(' '):'';
   const status=[this.operationText(),fruit,this.goddessText(),this.guildText(),this.questText(),this.note,gate].filter(Boolean).join(' ');
   if(this.$('status').textContent!==status)this.$('status').textContent=status;
   root.paintQuestRoutes?.(this.objectives(),this.busy);

@@ -64,6 +64,18 @@ def verify(page, out, report):
         }
         if(step==='pet')await bag(10,6,4418);
         if(step==='extra')await bag(10,7,4418);
+        if(step.startsWith('roy-')){
+          const w=worldPreview.liveWorld;
+          const pet=slot=>({resource:61,storage:1,slot,level:9,variant:1,sex:0,name:'达Q拉',
+            generation:slot+1,projection_revision:1,origin:{raw_hash:'a'.repeat(64)},
+            equipment_items:[0,0,0],equipment_durations:[0,0,0]});
+          w.pet_roster_revision=30;w.pets_snapshot_complete=true;w.pets={};
+          const second=step==='roy-sample'||step==='roy-more';
+          if(second)await bag(15,step==='roy-more'?2:1,4436);
+          else if(step!=='roy-missing')w.pets['1:0']=pet(0);
+          if(step==='roy-duplicate')w.pets['1:1']=pet(1);
+          await event('quests_state',{quests:second?{143:2,144:1}:{143:1},complete:true});
+        }
         if(step==='empty')await event('quests_state',{quests:{},complete:true});
         if(step==='restart'){
           await bag(8,1,4418);
@@ -154,6 +166,24 @@ def verify(page, out, report):
                 assert '恰好' in note.inner_text() and '11 / 10' in note.inner_text()
                 route.scroll_into_view_if_needed()
                 page.screenshot(path=out/f'{width}-belle.png')
+        for step,goal,advice,enabled in [
+                ('roy-missing','达Q拉','米格瑞塔南部草原',True),
+                ('roy-ready','罗伊','永久交出唯一',True),
+                ('roy-duplicate','核对交付条件','全部被移除',False),
+                ('roy-sample','罗伊','领取飞天龙核心',True),
+                ('roy-more','核对交付条件','恰好一份',False)]:
+            page.evaluate('dropScene',step)
+            status=page.locator('#quest-action-status')
+            assert advice in status.inner_text(),(step,status.inner_text())
+            assert route.count()==1 and goal in route.inner_text() and route.is_enabled()==enabled,(step,route.all_inner_texts())
+            if enabled:
+                route.evaluate('el=>window.royRoute=el')
+            else:
+                page.evaluate('royRoute.click()')
+                assert page.locator('#quest-panel[data-front]').count()==1
+            status.scroll_into_view_if_needed()
+            assert status.evaluate('el=>el.scrollWidth<=el.clientWidth+1&&!scrollY')
+            page.screenshot(path=out/f'{width}-{step}.png')
         page.evaluate("dropScene('empty')")
         assert book.is_hidden() and not book.locator('button,figcaption,img').count(),('empty',width)
         page.evaluate("dropScene('restart')")
