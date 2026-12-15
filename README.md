@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+[任务簿](docs/evidence/client-phase-9/quest-review.md#L471) 遇到水果外卖与鲁啵的记录冲突时，按 Q 核对箱子和果实的数量。请保留物品，暂停交付。
+
 [宠技预览](docs/evidence/client-phase-8/skills.md#L635) 会在主人、施法宠或目标的位置更新时撤销。根据窗口提示等三方停稳后再选。
 
 [宠技选怪](docs/evidence/client-phase-8/skills.md#L597) 超出八格时可看最近静止怪物的名称、坐标和距离。若战斗窗挡住小地图，可拖开标题栏或按 N。

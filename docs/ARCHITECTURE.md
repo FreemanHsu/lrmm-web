@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[任务簿](evidence/client-phase-9/quest-review.md#L471) 145 与 146 的冲突提示从原始日志派生。保留各自行与状态值，按当前背包更新注释。任务路线只跟踪进行中的记录，无可用交付目的地。
+
 [技能选择](evidence/client-phase-8/skills.md#L646) `pet-target-ui.js` 在指针按下时记录三方位置版本，放开时复查。预览后再核对到确认时刻。其他宠物的独立移动不撤销本宠选择。
 
 [靠近目标](evidence/client-phase-7/stage-acceptance.md#L707) 单段移动复用连续追击的出口检查。选中的编组和原生路线经 command 的提交前回调再核。地图导航、自由点击和攻击各走原入口。
