@@ -211,9 +211,9 @@ function petPositiveBinding(identities){
  if(!live?.ready||!liveWorld||!healContext||healContext.world!==liveWorld||!identities)return null;
  const c=identities.caster,t=identities.target,p=c&&liveWorld.pets?.['0:'+c.slot],owner=liveWorld.player;
  if(!p||p.resource!==278||p.level!==35||!['slot','generation','resource','level'].every(k=>p[k]===c[k])||p.storage!==0||p.stats_current!==true)return null;
- if(!t||t.id!==owner.entity_id||t.entry_generation!==healContext.entry_generation||owner.type!==0)return null;
+ if(!t||t.id!==owner.entity_id||t.entry_generation!==healContext.entry_generation||![0,1,2,3].includes(owner.type))return null;
  const hero=t.kind===3,target=hero?owner:liveWorld.pets?.['0:'+t.kind];
- if(hero?t.type!==0:(!target||target.slot!==t.kind||target.storage!==0||target.stats_current!==true||
+ if(hero?(owner.type!==0||t.type!==0):(!target||target.slot!==t.kind||target.storage!==0||target.stats_current!==true||
     target.variant!==0||target.generation!==t.generation||
     (t.kind===c.slot?target!==p:target.resource!==t.resource||target.level!==t.level)))return null;
  const casterActor=sim.pets.find(a=>a.serverSlot===c.slot+1&&a.generation===c.generation);

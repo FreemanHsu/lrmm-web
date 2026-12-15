@@ -11,7 +11,7 @@ from test_pet_positive_offline import HISTORY, SETUP
 from test_world_shell_offline import VIEWPORTS
 
 
-def verify(page, out, report):
+def verify(page, out, report, template=0):
     report.update(historical_state_replay=True, synthetic_caster_and_receipts=True,
                   limits=['No live self cast, effect, save, audio or Windows acceptance.'])
     raw = json.loads(gzip.decompress((ROOT / HISTORY).read_bytes()))
@@ -21,6 +21,8 @@ def verify(page, out, report):
         assert page.evaluate(expression), label
         report['checks'].append(label)
 
+    report['synthetic_owner_type'] = template
+    state['world']['player']['type'] = template
     page.evaluate(SETUP, state)
     page.evaluate("""async()=>{
       const s=__positiveState,row=s.pet_positive_capabilities.casters[0];
@@ -107,7 +109,7 @@ def verify(page, out, report):
     report['submissions'] = page.evaluate('__calls.map(x=>({path:x.path,body:x.body}))')
 
 
-def verify_other(page, out, report):
+def verify_other(page, out, report, template=0):
     report.update(historical_state_replay=True, synthetic_caster_and_receipts=True,
                   mode='other-pet', limits=[
                       'Synthetic second pet, positions, capabilities, roster deltas and receipts.',
@@ -119,6 +121,8 @@ def verify_other(page, out, report):
         assert page.evaluate(expression), label
         report['checks'].append(label)
 
+    report['synthetic_owner_type'] = template
+    state['world']['player']['type'] = template
     page.evaluate(SETUP, state)
     page.evaluate("""async()=>{
       const s=__positiveState,w=s.world,row=s.pet_positive_capabilities.casters[0];
@@ -296,6 +300,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', required=True)
     parser.add_argument('--other-pet', action='store_true', help='Run the explicit synthetic other-owned-pet UI checks')
+    parser.add_argument('--template', type=int, choices=range(4), default=0)
     args = parser.parse_args()
+    check = verify_other if args.other_pet else verify
     raise SystemExit(run_page(args.output, 't1089-other-browser-' if args.other_pet else 't1078-self-browser-',
-                             (__file__, SOURCE, 'tests/browser/test_pet_positive_offline.py', HISTORY), verify_other if args.other_pet else verify))
+                             (__file__, SOURCE, 'tests/browser/test_pet_positive_offline.py', HISTORY), lambda page, out, report: check(page, out, report, args.template)))

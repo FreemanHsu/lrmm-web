@@ -117,6 +117,7 @@ class RemotePresence {
     {world:w,epoch:live.epoch,generation:live.generation},binding);
   }
   if(e.kind<3&&t.kind<=3&&event.skill===18){
+   cast.petOwnerType=ownerOf(w,e).type;
    const binding=this.petBinding(e,t);
    if(binding)cast.pet=root.petPositivePresentation?.spectator?.(event,
     {world:w,epoch:live.epoch,generation:live.generation,entry_generation:live.entryGeneration},binding);
@@ -136,8 +137,8 @@ class RemotePresence {
   const casterActor=remoteActors.get(e.key)?.player,targetActor=remoteActors.get(t.key)?.player;
   if(!casterActor||!targetActor||!data||!sim||!ownerOf(w,e)||e.status===1||t.status===1||
      t.hp===0||e.kind>2)return null;
-  const hero=ownerOf(w,e),shield=e.resource===278&&e.level===35&&hero.type===0&&hero.status!==1;
-  const owner=shield&&t===hero;
+  const hero=ownerOf(w,e),shield=e.resource===278&&e.level===35&&playerKind(hero.type)&&hero.status!==1;
+  const owner=shield&&t===hero&&hero.type===0;
   const self=shield&&t===e;
   const other=shield&&t.kind<3&&t.kind!==e.kind&&ownerOf(w,t)===hero;
   if(!owner&&!other&&!self&&(t.kind!==4||![327,341].includes(e.resource)))return null;
@@ -199,6 +200,7 @@ class RemotePresence {
   }
   let petBinding;
   if(cast.pet){
+   if('petOwnerType' in cast&&ownerOf(w,e)?.type!==cast.petOwnerType){this.casts.delete(e.key);return null}
    petBinding=this.petBinding(e,w.entities[cast.target]);
    if(!petBinding||!cast.pet.retainActors([petBinding])){this.casts.delete(e.key);return null}
   }

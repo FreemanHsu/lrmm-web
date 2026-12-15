@@ -75,6 +75,23 @@ function otherPet(){
  Object.assign(f.op,{kind:'pet_positive_other',target,status:'result_observed',effect_observed:false});
  return f;
 }
+test('pet-only recipients do not use the owner pose pack on any of the four templates',()=>{
+ for(const make of [selfPet,otherPet])for(const type of [0,1,2,3,4,-1,true,'0',undefined]){
+  const {p,c,op,b}=make();
+  c.world.player.type=type;p.reset(c);
+  const supported=[0,1,2,3].includes(type);
+  assert.equal(p.observe(op,c,b),supported);
+  if(!supported)continue;
+  assert(p.casterPose(b));assert.equal(p.targetPose(b),null);
+  assert(p.drawTargetAfterBody(canvas(),b,{x:0,y:0}));
+  c.world.player.type=(type+1)%4;
+  assert(!p.casterPose(b));assert(!p.instances.length);
+ }
+ for(const type of [1,2,3]){
+  const {p,c,op,b}=fixture();c.world.player.type=type;p.reset(c);
+  assert(!p.observe(op,c,b));
+ }
+});
 test('another owned pet needs its own generation, result and MP, never supplies hero status',()=>{
  const f=otherPet(),{p,op,b,c}=f;
  assert(p.observe(op,c,b));assert.equal(p.instances.length,1);
