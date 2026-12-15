@@ -1179,7 +1179,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    if slot==0:self.metrics.append({'request_id':p['id'],'rtt_ms':u['rtt_ms'],'received_ms':received,'server_tick':u['deadline'],'source':'standalone'})
    p['received'].append(slot)
    if set(p['received'])==set(p['slots']) and not p.get('sending'):self.pending=None
-  self.latest[slot]=u;self.emit('wire_update',**u)
+  self.latest[slot]=u;self.emit('wire_update',**u,entry_generation=entry_generation)
   if slot==0 and self.owner_motion_current():
    self.owner_motion_commands.observe(u['target'],u.get('motion_revision'));self.publish_owner_motion()
   async def deliver():
@@ -1190,7 +1190,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
        or not self.ready or current is None
        or generation is not None and (current.get('generation')!=generation or current.get('motion_revision')!=u['motion_revision'])):
     self.dropped_old_updates+=1;return
-   self.emit('update',**u,delivered_ms=now())
+   self.emit('update',**u,entry_generation=entry_generation,delivered_ms=now())
   self.task(deliver())
  async def send_motion_action(self,payload,guard=lambda:True,motion_ticket=None,*,after_guard=None):
   after_guard=guard if after_guard is None else after_guard

@@ -160,6 +160,13 @@ class LiveConnection {
   // A snapshot is the baseline for owner deltas. Validate before changing even
   // readiness or pending state, and detach it from onState's input object.
   let ownerRevision=null,ownerPets={},latest=state.latest;
+  // A transitioning snapshot may retain the retiring world. Only ready
+  // snapshots can establish the entry binding for roster and motion events.
+  const ownerBound=!!(state.ready&&state.world&&Object.hasOwn(state.world,'pet_roster_entry_generation'));
+  if(ownerBound&&(!integer(state.entry_generation,1)||state.world.pet_roster_entry_generation!==state.entry_generation||
+     !Object.hasOwn(state.world,'pet_roster_revision')||
+     state.world.map_collision!==undefined&&state.world.map_collision?.entry_generation!==state.entry_generation||
+     state.map!==undefined&&state.map!==state.world.map))ownerError();
   if(state.world&&Object.hasOwn(state.world,'pet_roster_revision')){
    ownerRevision=state.world.pet_roster_revision;
    if(!integer(ownerRevision,0)||!Array.isArray(latest)||latest.some(u=>!object(u)||!integer(u.slot,0,3))
@@ -177,7 +184,7 @@ class LiveConnection {
   }
   if(this.collisionCheck(()=>this.collision?.snapshot(state))===false)return;
   this.entryGeneration=state.entry_generation;this.mode=state.mode||'legacy';this.epoch=state.epoch||0;this.ready=false;this.pending.clear();this.metrics=state.metrics;this.received=[];
-  this.ownerRevision=ownerRevision;this.ownerPets=ownerPets;this.recoverySince=ownerRevision;
+  this.ownerBound=ownerBound;this.ownerRevision=ownerRevision;this.ownerPets=ownerPets;this.recoverySince=ownerRevision;
   this.slots=latest.map(u=>u.slot).sort((a,b)=>a-b);
   this.targets=new Map(latest.map(u=>[u.slot,u.target]));
   this.motion=new Map(latest.map(u=>[u.slot,u]));
@@ -243,6 +250,11 @@ class LiveConnection {
  }
  async event(e,generation=this.generation,valid=()=>true){
   if(generation!==this.generation||!valid())return;
+  // Slot and generation can repeat after loading a map. Reject a stale
+  // envelope before advancing the cursor or clearing an outstanding move.
+  if((e.type==='owner_pets'||e.type==='wire_update'||e.type==='update')&&
+     (this.ownerBound||Object.hasOwn(e,'entry_generation'))&&
+     (!this.ready||e.epoch!==this.epoch||!integer(e.entry_generation,1)||e.entry_generation!==this.entryGeneration))return;
   if(e.type==='map_collision'){
    if(e.id<=this.lastId||e.epoch!==this.epoch)return;
    if(this.collisionCheck(()=>this.collision?.event(e.collision,e.epoch))){this.lastId=e.id;if(this.ready)this.onEvent(e)}

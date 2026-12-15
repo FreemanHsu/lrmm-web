@@ -82,6 +82,7 @@ class OwnerPetSession:
         self.owner_pet_context = context
         self.world['pets'] = {}
         self.world['pet_roster_revision'] = 0
+        self.world['pet_roster_entry_generation'] = self.entry_generation
         self.latest[0] = player_motion
 
     def invalidate_owner_pet_context(self):
@@ -191,7 +192,8 @@ class OwnerPetSession:
         pending, cancelled = _cancel_members(self.pending,
                                              {actor['slot'] for actor in removed})
         pets = _rows(after['records'])
-        event = {'revision': after['revision'], 'pets': copy.deepcopy(pets),
+        event = {'entry_generation': self.entry_generation,
+                 'revision': after['revision'], 'pets': copy.deepcopy(pets),
                  'opcode': body[0], 'sequence': self.skill_rx_seq, 'received_ms': t,
                  'actors_added': added, 'actors_removed': removed,
                  'pending_cancelled_slots': cancelled}

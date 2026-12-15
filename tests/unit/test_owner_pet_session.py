@@ -105,6 +105,7 @@ class OwnerPetSessionTests(unittest.TestCase):
         b = self.bridge
         self.assertEqual(b.latest[0]['generation'], 0)
         self.assertEqual(b.world['pet_roster_revision'], 0)
+        self.assertEqual(b.world['pet_roster_entry_generation'], 11)
         self.assertEqual(b.owner_pets.snapshot()['epoch'], b.epoch)
         self.assertIs(b.owner_pet_context[1], b.client)
         self.assertIs(b.owner_pet_context[2], b.world)
@@ -117,6 +118,9 @@ class OwnerPetSessionTests(unittest.TestCase):
         b.reset_owner_pet_entry()
         self.assertEqual(b.world['pets'], {})
         self.assertEqual(b.owner_pets.snapshot()['revision'], 0)
+        b.receive(packet())
+        self.assertEqual(b.world['pet_roster_entry_generation'], 12)
+        self.assertEqual([e['entry_generation'] for e in b.events], [11, 12])
 
     def test_each_old_context_and_strict_integer_alias_ignores_even_malformed_body(self):
         mutations = (
