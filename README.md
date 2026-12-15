@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+[普通表情](docs/evidence/client-phase-7/chat.md#L76)　在已开放普通频道的隔离环境，打开「社交 → 聊天与好友 → 看图选表情」。15 种图案可以先预览再发送。本地资源清单现为 854 项，旧缓存需补建聊天图集和样式。
+
 [九阶段双出口](docs/evidence/client-phase-9/stage-acceptance.md#L998)　在「NPC 与旅行」里选目的地。如果有两个出口，可以先对照小图编号和预计落点，再决定从哪一处走。八个备选方向已做离线检查，尚未实走。
 
 **公会仓库**　[会长本人存取](docs/evidence/client-phase-10/events.md#L352)已有原服独立重登证据。[指定会员接收一瓶药水](docs/evidence/client-phase-10/events.md#L423)只完成离线验收，默认关闭。公会面板显示接收对象、数量变化及确认剩余时间。

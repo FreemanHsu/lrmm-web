@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-15
 
+[聊天表情缓存](evidence/client-phase-7/chat.md#L76) 已接入 build_preview 和 854 项清单。服务端并行分支的 index 新脚本保留，本次只增加图册与样式。最新甲丁退出记录见[联合复核](evidence/client-7-10-review.md)。
+
 **双出口**　[九 BA、BB](evidence/client-phase-9/stage-acceptance.md#L998) f44ac18f。合入时保留共享场景、当前网关和已有选图入口，日常路线和小图同步取本段选择。不要把八个方向记作已过图。账号和权限沿用[联合记录](evidence/client-7-10-review.md)。
 
 **接续入口**　先核[当前开发](tasks/CLIENT-7-10.md#L21)。[公会交接](evidence/client-phase-10/events.md#L423)尚未开始实服操作。不要为查看柜台提前做接收准备，准备确认后该端暂停移动和其他业务。仅双方均已到达柜台且具备完整复核条件时才开始。七步各用独立网关，原账号目录和同一交接目录必须保留。
