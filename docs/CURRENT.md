@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-15
 
+[九 BL](evidence/client-phase-9/stage-acceptance.md#L1104) 40 张图的通行与属性逐字节核过，切图不再接受截短数据。20 次合成入图的同步中位耗时从 68.2 降至 50.7 ms。实服复测待办。
+
 [九 BJ、BK](evidence/client-phase-9/quest-review.md#L423) 甲已从布迈返回马吉利塔。六次登录核过问路、停在交付前、取消预览和单次收费。沃普第三页和原图数量有分歧。莫纳斯现按 281 显示姓名，历史余额另列。
 
 [八 BE](evidence/client-phase-8/advanced.md#L92) 合成助手选择随出现代次失效，原有查询与确认不变。改名按税计算，网页不提供未核报价。

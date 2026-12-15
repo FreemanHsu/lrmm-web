@@ -1,5 +1,7 @@
 # 架构与代码归属
 
+[通行数据](evidence/client-phase-9/stage-acceptance.md#L1104) 静态地图与网关投影使用 MapCollision.bytes 校验长度和编码。两张纹理、寻路对象和属性视图均就绪后才更换当前地图。完整动态快照的代次优先级不变。
+
 [九 BJ、BK](evidence/client-phase-9/quest-review.md#L423) 沃普只读对话走现有 NPC 会话。任务簿只按本人完整日志和背包投影。281 的 N0281 单独锁定来源，按 np028 与非零停顿标志复用 383 图集，不继承其服务。只有收费旅行状态机确认扣款、落地与戒指后才能结束本次核账。
 
 [合成助手](evidence/client-phase-8/advanced.md#L92) 的本地选择由 PetSynthesisUI 校验。实体重现只清除失效选择，已发送的合成由原服务与持久记录继续管理。

@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[W11](../evidence/client-phase-9/stage-acceptance.md#L1104) 40 张地图原通行与属性字节一致。新切图校验和禁行提示已验证，未据合成帧时推断 Windows 或原服时延。
+
 [W24、W27、W53–55](../evidence/client-phase-9/quest-review.md#L423) 网页实服重走 057 与 111，核对沃普三页和返程余额。原版 166 图写两种各十，原服对白要求十与二十。网页保留原图与差异说明。未证 Windows 计时、接交和遗迹往返。
 
 [B98、B99](../evidence/client-phase-8/advanced.md#L92) 五处合成助手原件均列出改名与卖宠。改名限制部分已核。网页只给出服务指引，两项写入均关闭。

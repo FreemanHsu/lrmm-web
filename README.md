@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+[地图与通行](docs/evidence/client-phase-9/stage-acceptance.md#L1104) 切图前校验两份地形数据。点到禁止通行的格子时可在消息栏查看原因，目标格受阻时不发移动。
+
 [布迈问路](docs/evidence/client-phase-9/quest-review.md#L423) 在「NPC 与旅行」里找沃普，可问清两类碎片的数量。按 Q 查看已有任务，暂不开放交付。返程找莫纳斯，确认前可查看费用和取消。
 
 [城镇的宠物服务](docs/evidence/client-phase-8/advanced.md#L92) 选择附近助手后可查看合成、复活与技巧入口。网页暂未开放改名和卖宠。

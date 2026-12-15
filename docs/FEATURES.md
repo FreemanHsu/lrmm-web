@@ -1,5 +1,7 @@
 # 完整功能矩阵与双队列 · 游戏世界、任务与操作
 
+[W11、F01](evidence/client-phase-9/stage-acceptance.md#L1104) 静态通行与属性校验、替换失败保留原场景、全选禁行反馈和三宠血蓝快照回归通过。
+
 [F01、F09](evidence/client-phase-9/quest-review.md#L423) 实服布迈沃普两次追问和莫纳斯收费返程通过。任务簿 165–167 显示原页、背包数量、条件差异和时限未知。接取、扣除、发奖、遗迹通行待证。
 
 [八 BE](evidence/client-phase-8/advanced.md#L92) 三城五处合成助手原版菜单已核。补充复活、合成技能的入口提示及助手更换保护。未开放改名和卖宠。

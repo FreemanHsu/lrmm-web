@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-15
 
+[九 BL](evidence/client-phase-9/stage-acceptance.md#L1104) 新的地图载入回归为 tests/browser/test_map_loading_offline.py，另以 test_map_collision_offline.py 复验全选、实点禁行格和旧图回执。实服 050 和收费返程尚无优化后样本，别重复上一笔支付。
+
 [九 BK](evidence/client-phase-9/quest-review.md#L423) 后先看 [联合接续](tasks/CLIENT-7-10.md) 最新项。本轮复核用 `python3 -B tools/review_friendship.py --runtime`。甲 2067 已下线，返程费用已结清，原请求不重放。乙、丙保持同次入图封存。
 
 [合成助手](evidence/client-phase-8/advanced.md#L92) 不要按改名基础价放开提交。复验仍需合法资格、实际税额、姓名过滤、同一只宠物和独立存档。
