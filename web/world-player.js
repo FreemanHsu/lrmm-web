@@ -46,9 +46,14 @@ window.addEventListener('pageshow',event=>{
 });
 window.addEventListener('pagehide',()=>{window.SkillArt?.clear();window.battleFeedback?.destroy();window.ownerPetPositiveUI?.clear();window.petEquipmentUI?.clear();window.petUnequipUI?.clear();window.quickbarIntegration?.clear();window.petUI?.closePocketDrag();window.heroRevivalUI?.clear();window.petStatItemUI?.clear();window.dyeItemUI?.clear();window.returnScrollUI?.clear();window.petTargetUI?.clear();window.petPositiveUI?.clear();window.equipmentEnchantUI?.clear();window.synergyUpgradeUI?.clear();window.inventoryDragUI?.clear();window.ownerCleanseUI?.clear();window.ownerSnatcherUI?.clear();window.fireballUI?.clear();window.monsterStunUI?.clear();window.ownerWeakenUI?.clear();window.ownerBindUI?.clear();window.areaStunUI?.clear();window.areaHealUI?.clear();window.areaDamageUI?.clear();window.gameplay?.suspendForest();window.chatUI?.clear();window.socialUI?.clear();window.minimapUI?.clear();window.worldMapUI?.clear();window.mapBGMUI?.destroy();window.battleFeedback?.reset(null);selfHeal.reset(null);selfEvasion.reset(null);counter?.reset(null);petHeal?.reset(null);petHealTarget=null;fireball?.reset(null);lowFireball?.reset(null);fireballTarget=null;window.monsterStunPresentation?.reset(null);window.ownerWeakenPresentation?.reset(null);window.ownerBindPresentation?.reset(null);window.ownerSnatcherPresentation?.reset(null);window.ownerSpeedPresentation?.reset(null);window.ownerHastePresentation?.reset(null);window.ownerShieldPresentation?.reset(null);window.areaStunPresentation?.reset(null);window.areaHealPresentation?.reset(null);window.areaDamagePresentation?.reset(null);window.petTargetPresentation?.reset(null);window.petFamilyPresentation?.reset(null);window.petPositivePresentation?.reset(null);healContext=null;healSnapshotTerminal=null});
 let data=worlds[new URLSearchParams(location.search).get('map')] || worlds['057'];
-const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-let nav=new N.Navigation(data.width,data.height,decode(data.flags_b64));
-let meta=new DataView(decode(data.metadata_b64).buffer);
+function mapNavigation(d){
+ return new N.Navigation(d.width,d.height,window.MapCollision.bytes(d.flags_b64,d.width*d.height));
+}
+function mapMetadata(d){
+ return new DataView(window.MapCollision.bytes(d.metadata_b64,2*d.width*d.height).buffer);
+}
+let nav=mapNavigation(data);
+let meta=mapMetadata(data);
 const load=src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error(src));im.src=src});
 try {
 window.MapObjectRenderer.validateWorld(data);
@@ -81,7 +86,8 @@ async function switchMap(id,valid=()=>true,musicState=null){
   window.MapObjectRenderer.validateWorld(candidate);const images=await Promise.all([candidate.ground_atlas,candidate.objects_atlas].map(load));
   if(token!==loadGeneration||!valid())return;
   // Commit only after both textures load; one renderer/timer serves all maps.
-  data=candidate;[ground,objects]=images;nav=new N.Navigation(data.width,data.height,decode(data.flags_b64));meta=new DataView(decode(data.metadata_b64).buffer);
+  const nextNav=mapNavigation(candidate),nextMeta=mapMetadata(candidate);
+  data=candidate;[ground,objects]=images;nav=nextNav;meta=nextMeta;
   hover=null;dragging=null;reset(musicState?.map===id);window.Frontier?.retain(id);return data.map;
  }catch(error){if(token===loadGeneration){el('map').value=data.map;el('status').textContent='地图加载失败，保留当前地图：'+error.message}throw error}
 }
@@ -145,7 +151,7 @@ function applyMapCollision(replan=false){
   nav.replaceCollision(current.flags);meta=new DataView(current.metadata.slice().buffer);
   if(liveWorld)liveWorld.map_collision={...current.projection};
   if(replan){sim.collisionChanged();for(const remote of remoteActors.values())remote.collisionChanged();el('status').textContent='地图通行情况已更新'}
- }else{nav.clearCollision();nav.setNpcBlocks(liveWorld?.npc_block_centers||[]);meta=new DataView(decode(data.metadata_b64).buffer)}
+ }else{nav.clearCollision();nav.setNpcBlocks(liveWorld?.npc_block_centers||[]);meta=mapMetadata(data)}
 }
 function petHealBinding(target){
  if(!target||!live?.ready||!liveWorld)return null;
@@ -588,7 +594,7 @@ live.beforePost=(path)=>{
 // A BFCache return restores JavaScript objects, but must re-read server state.
 window.addEventListener('pageshow',e=>{if(e.persisted&&liveMode)live.refresh()});
 el('live-connect').onclick=async()=>{try{if(location.protocol!=='http:')throw Error('请通过本机协议网关的 HTTP 地址打开后连接');el('planner').value='native';await live.connect()}catch(e){networkStatus(e.message)}};
-async function disconnectOnline(selection=null){if(await live.disconnect(selection)===false)return;window.quickbarIntegration?.clear();el('login-notice').textContent='';healContext=null;healSnapshotTerminal=null;window.battleFeedback?.reset(null);selfHeal.reset(null);selfEvasion.reset(null);counter?.reset(null);petHeal?.reset(null);petHealTarget=null;fireball?.reset(null);lowFireball?.reset(null);fireballTarget=null;window.monsterStunPresentation?.reset(null);window.ownerWeakenPresentation?.reset(null);window.ownerBindPresentation?.reset(null);window.ownerSnatcherPresentation?.reset(null);window.ownerSpeedPresentation?.reset(null);window.ownerHastePresentation?.reset(null);window.ownerShieldPresentation?.reset(null);window.areaStunPresentation?.reset(null);window.areaHealPresentation?.reset(null);window.areaDamagePresentation?.reset(null);window.petTargetPresentation?.reset(null);window.petFamilyPresentation?.reset(null);window.petPositivePresentation?.reset(null);liveUI(false);window.Experience?.phase('offline');liveWorld=null;nav.clearCollision();nav.setNpcBlocks([]);meta=new DataView(decode(data.metadata_b64).buffer);window.gameplay?.clear();window.heroRevivalUI?.clear();window.npcUI?.clear();window.fareUI?.clear();window.professionUI?.clear();window.shopUI?.clear();window.storageUI?.clear();window.shopSaleUI?.clear();window.equipmentUI?.clear();window.petEquipmentUI?.clear();window.petUnequipUI?.clear();window.growthUI?.clear();window.skillAllocationUI?.clear();window.skillLearningUI?.clear();window.questActionUI?.clear();window.selfEvasionUI?.clear();window.petHealUI?.clear();window.ownerPetPositiveUI?.clear();window.ownerCleanseUI?.clear();window.ownerSnatcherUI?.clear();window.fireballUI?.clear();window.monsterStunUI?.clear();window.ownerWeakenUI?.clear();window.ownerBindUI?.clear();window.areaStunUI?.clear();window.areaHealUI?.clear();window.areaDamageUI?.clear();window.gameplay?.suspendForest();window.petReviveAllUI?.clear();window.petReviveUI?.clear();window.petSynthesisUI?.clear();window.petReviveScrollUI?.clear();window.inventoryTransferUI?.clear();window.inventoryDragUI?.clear();window.petStatItemUI?.clear();window.dyeItemUI?.clear();window.returnScrollUI?.clear();window.petTargetUI?.clear();window.petPositiveUI?.clear();window.equipmentEnchantUI?.clear();window.synergyUpgradeUI?.clear();window.petUI?.clear();window.starterRewardUI?.clear();window.minimapUI?.clear();window.worldMapUI?.clear();window.mapBGMUI?.clear();window.chatUI?.clear();window.socialUI?.clear();paused=false;reset();el('session-status').textContent='';el('live-fault').disabled=true;networkStatus('已退出在线预览并释放独立游戏会话')}
+async function disconnectOnline(selection=null){if(await live.disconnect(selection)===false)return;window.quickbarIntegration?.clear();el('login-notice').textContent='';healContext=null;healSnapshotTerminal=null;window.battleFeedback?.reset(null);selfHeal.reset(null);selfEvasion.reset(null);counter?.reset(null);petHeal?.reset(null);petHealTarget=null;fireball?.reset(null);lowFireball?.reset(null);fireballTarget=null;window.monsterStunPresentation?.reset(null);window.ownerWeakenPresentation?.reset(null);window.ownerBindPresentation?.reset(null);window.ownerSnatcherPresentation?.reset(null);window.ownerSpeedPresentation?.reset(null);window.ownerHastePresentation?.reset(null);window.ownerShieldPresentation?.reset(null);window.areaStunPresentation?.reset(null);window.areaHealPresentation?.reset(null);window.areaDamagePresentation?.reset(null);window.petTargetPresentation?.reset(null);window.petFamilyPresentation?.reset(null);window.petPositivePresentation?.reset(null);liveUI(false);window.Experience?.phase('offline');liveWorld=null;nav.clearCollision();nav.setNpcBlocks([]);meta=mapMetadata(data);window.gameplay?.clear();window.heroRevivalUI?.clear();window.npcUI?.clear();window.fareUI?.clear();window.professionUI?.clear();window.shopUI?.clear();window.storageUI?.clear();window.shopSaleUI?.clear();window.equipmentUI?.clear();window.petEquipmentUI?.clear();window.petUnequipUI?.clear();window.growthUI?.clear();window.skillAllocationUI?.clear();window.skillLearningUI?.clear();window.questActionUI?.clear();window.selfEvasionUI?.clear();window.petHealUI?.clear();window.ownerPetPositiveUI?.clear();window.ownerCleanseUI?.clear();window.ownerSnatcherUI?.clear();window.fireballUI?.clear();window.monsterStunUI?.clear();window.ownerWeakenUI?.clear();window.ownerBindUI?.clear();window.areaStunUI?.clear();window.areaHealUI?.clear();window.areaDamageUI?.clear();window.gameplay?.suspendForest();window.petReviveAllUI?.clear();window.petReviveUI?.clear();window.petSynthesisUI?.clear();window.petReviveScrollUI?.clear();window.inventoryTransferUI?.clear();window.inventoryDragUI?.clear();window.petStatItemUI?.clear();window.dyeItemUI?.clear();window.returnScrollUI?.clear();window.petTargetUI?.clear();window.petPositiveUI?.clear();window.equipmentEnchantUI?.clear();window.synergyUpgradeUI?.clear();window.petUI?.clear();window.starterRewardUI?.clear();window.minimapUI?.clear();window.worldMapUI?.clear();window.mapBGMUI?.clear();window.chatUI?.clear();window.socialUI?.clear();paused=false;reset();el('session-status').textContent='';el('live-fault').disabled=true;networkStatus('已退出在线预览并释放独立游戏会话')}
 el('live-disconnect').onclick=()=>disconnectOnline().catch(e=>networkStatus('下线尚未确认：'+e.message));
 window.characterSelectionUI=new window.CharacterSelectionUI({container:el('character-selection'),
  onSelect:body=>{if(body.epoch!==live.epoch||live.ready)throw Error('角色列表已变化，请刷新状态');return live.post('/api/characters/select',body)},
@@ -1334,7 +1340,12 @@ function command(cell,options={},selected=null,validatePlan=null){
   if(!live.ready){el('status').textContent='连接未就绪，等待重新入图';return {status:'offline',path:[]}}
   if(live.collision?.status!=='active'&&data.region_metadata!==undefined){el('status').textContent='地图通行状态尚未同步，请同步当前连接';return {status:'unsynced',path:[]}}
   const r=selected?planSelectedMove(cell,selected,options):planMove(cell,options);
-  if(r.status!=='ok'){el('status').textContent='该目标暂无所选成员可达的安全下一段，请重新选择路线。';return r}
+  if(r.status!=='ok'){
+   // A formation or a blocked origin can fail even on a walkable goal.
+   const blocked=r.status==='blocked'&&(!selected||selected.mode==='all')&&cell&&!nav.walkable(cell);
+   el('status').textContent=blocked?'该目标不可通行':'该目标暂无所选成员可达的安全下一段，请重新选择路线。';
+   return r;
+  }
   if(validatePlan&&!validatePlan(r)){el('status').textContent='路线条件已变化，未发送本段移动。';return {status:'invalidated',path:[]}}
   marker={...r.target,valid:true};
   const movement=trackPartyMove(r);activePartyMove=movement;

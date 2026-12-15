@@ -30,7 +30,8 @@ def entry(seq, key, cell):
             pet.update(hp=pet['stats'][10], max_hp=pet['stats'][12])
     for motion in s['latest']:
         motion.update(cell=cell, target=cell)
-    meta = json.loads((ROOT / 'web/maps' / key / 'world.json').read_text())
+    directory = ROOT/'web' if key=='057' else ROOT/'web/maps'/key
+    meta = json.loads((directory/'world.json').read_text())
     w['map_collision'].update(map=key, epoch=s['epoch'], entry_generation=seq, revision=0,
         map_sha256=meta['region_metadata']['source_sha256'][f'map/{key}.xmp'],
         flags_b64=meta['flags_b64'], metadata_b64=meta['metadata_b64'],
