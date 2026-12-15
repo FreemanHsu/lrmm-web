@@ -17,7 +17,59 @@ with patch.object(sys, 'path', [str(_paths.ROOT/'tests/browser'), *sys.path]):
     from interrupt_walk import InterruptedWalk
     from interrupt_synthesis_reply import InterruptedSynthesisReply
     from delay_store_listing import DelayedStoreListing
-    from multiplayer_session import Seat
+    from multiplayer_session import Room, Seat
+
+
+class PairedAudit(unittest.TestCase):
+    def setUp(self):
+        self.room = room = object.__new__(Room)
+        room.out = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        room.seats = {s: Seat(room,s,18804+i) for i,s in enumerate('BC')}
+        self.states = {s: dict(epoch=i+1,entry_generation=5,phase='online',ready=True,
+            pending=None,world={'map':'160'},bridge_ms=300+i*10,last_event_id=i+8,
+            transport={'zone_connections':1},chat={'messages':[{'text':'private-text'}]},
+            characters=['private-name']) for i,s in enumerate('BC')}
+        for label, seat in room.seats.items():
+            seat.state = lambda s=label: self.states[s]
+
+    def test_simultaneous_reads_preserve_exact_snapshots_and_privacy(self):
+        from threading import Barrier
+        barrier = Barrier(2,timeout=3)
+        def sample(label):
+            barrier.wait()
+            return self.states[label]
+        with patch.object(self.room.seats['B'],'state',side_effect=lambda:sample('B')) as b, \
+             patch.object(self.room.seats['C'],'state',side_effect=lambda:sample('C')) as c:
+            pair = self.room.paired_audit('before','B','C',max_skew_ms=10)
+            b.assert_called_once_with()
+            c.assert_called_once_with()
+        for s in 'BC':
+            self.assertIs(pair[s],self.states[s])
+            saved=json.loads((self.room.out/(s+'-before.json')).read_text())
+            for key in ('epoch','last_event_id','bridge_ms'):
+                self.assertEqual(saved[key],pair[s][key])
+        self.assertFalse(any('private-' in f.read_text() for f in self.room.out.iterdir()))
+
+    def test_stale_clock_duplicate_or_missing_seat_cannot_supply_pair(self):
+        for first,second in [('B','B'),('B','D'),('B','C')]:
+            with self.assertRaises(RuntimeError):
+                self.room.paired_audit('before',first,second,max_skew_ms=9)
+        for stamp in (None,True,-1,float('nan'),float('inf')):
+            self.states['B']['bridge_ms']=stamp
+            with self.assertRaises(RuntimeError):
+                self.room.paired_audit('before','B','C',max_skew_ms=500)
+        self.assertEqual(list(self.room.out.iterdir()),[])
+
+    def test_failed_read_or_existing_file_does_not_publish_half_pair(self):
+        with patch.object(self.room.seats['C'],'state',side_effect=RuntimeError):
+            with self.assertRaises(RuntimeError):
+                self.room.paired_audit('before','B','C',max_skew_ms=10)
+        original=self.room.out/'C-before.json'
+        original.write_text('prior')
+        with self.assertRaises(RuntimeError):
+            self.room.paired_audit('before','B','C',max_skew_ms=10)
+        self.assertEqual(list(self.room.out.iterdir()),[original])
+        self.assertEqual(original.read_text(),'prior')
 
 
 class Review(unittest.IsolatedAsyncioTestCase):

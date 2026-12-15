@@ -4,8 +4,10 @@ Use one Room per run and one seat per authorized account. A seat starts its
 own local gateway on existing forwards. Only the player can initiate login,
 select a character or issue a command. Evidence stays under ignored var/.
 """
+from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -128,6 +130,29 @@ class Room:
         self.out.mkdir(mode=0o700,exist_ok=False)
         self.browser = browser
         self.seats = {}
+
+    def paired_audit(self, tag, first, second, *, max_skew_ms):
+        """Read both local gateways once. The caller must still check identity,
+        visibility, generations and readiness before any player action.
+        """
+        require(re.fullmatch('[a-z0-9-]+',tag), 'Invalid audit tag')
+        require(first!=second and first in self.seats and second in self.seats,
+                'Two active seats required')
+        require(type(max_skew_ms) is int and max_skew_ms>=0, 'Invalid time window')
+        seats = [self.seats[first],self.seats[second]]
+        require(all(not (self.out/(s.label+'-'+tag+'.json')).exists() for s in seats),
+                'Existing audit')
+        # No browser objects are accessed by these threads. Both gateways use
+        # the host monotonic clock. Parallel reads alone do not imply simultaneity.
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            reads = {s.label:pool.submit(s.state) for s in seats}
+            states = {k:f.result() for k,f in reads.items()}
+        times = [s.get('bridge_ms') for s in states.values()]
+        require(all(type(t) in (int,float) and math.isfinite(t) and t>=0 for t in times)
+                and abs(times[0]-times[1])<=max_skew_ms, 'Unpaired gateway times')
+        for seat in seats:
+            seat._save_audit(tag,states[seat.label])
+        return states
 
     def start(self, label, port, config, runtime, *, fresh=False, interrupt_exit=False, interrupt_roster=False,
               interrupt_trade_reply=False, delay_store_listing=False, interrupt_synthesis_reply=False,
@@ -297,7 +322,9 @@ class Seat:
 
     def audit(self,tag):
         require(re.fullmatch('[a-z0-9-]+',tag),'Invalid audit tag')
-        s = self.state()
+        self._save_audit(tag,self.state())
+
+    def _save_audit(self,tag,s):
         w = s.get('world') or {}
         # Never persist config, chat, raw packets or the account roster.
         data = {k:s.get(k) for k in ('epoch','entry_generation','last_event_id','bridge_ms',
