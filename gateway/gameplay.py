@@ -113,6 +113,31 @@ def bind_attack_event(event, world, entries):
         return None
     return entities.get(event['target'])
 
+def incoming_miss(event, world, epoch, entry, effects):
+    """7C ordinary monster attack against the owner. Never infer the cause of a miss."""
+    actor = world['player'].get('entity_id')
+    generation = event.get('source_entry_generation')
+    if (type(actor) is not int or not 0 <= actor < 8192 or event['target'] != f'3:{actor}'
+            or type(entry) is not int or entry < 1 or type(epoch) is not int or epoch < 0
+            or type(generation) is not int or generation < 1
+            or any(event.get(k) for k in ('source_unresolved', 'target_unresolved', 'received_after_death'))
+            or any(type(event.get(k)) is not int or event[k] != value
+                   for k, value in (('opcode', 0x7c), ('flags', 0), ('damage', 0), ('extra', 0)))):
+        return None
+    monster = world['entities'].get(event['source'])
+    if (not monster or monster.get('kind') != 4 or monster.get('status') != 0
+            or type(monster.get('id')) is not int or not 0 <= monster['id'] < 8192
+            or monster.get('key') != event['source'] or event['source'] != f"4:{monster.get('id')}"
+            or monster.get('entry_generation') != generation):
+        return None
+    # Same result with or without effect slot 1. Preserve only the state seen
+    # at receipt. The packet has no indication of a prevented hit.
+    active = (world['player'].get('status') == 0 and world['player'].get('hp', 0) > 0
+              and effects is not None and effects.epoch == epoch and effects.complete
+              and effects.entity == actor and (1, 1) in effects.active)
+    return {'entry_generation': entry, 'evasion_observed': active}
+
+
 def remote_skill_observation(world, first_seen, skill):
     """Bind a 9A to first-sighting entities. This is never an asset or hit receipt."""
     if not world or skill['source_kind'] > 3:

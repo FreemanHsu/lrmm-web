@@ -74,6 +74,25 @@ const hit=(source,target,data={})=>event('combat',{source,target,damage:10,...da
  hit('3:22','4:2',{target_unresolved:true});
  assert.match(game.log.at(-1),/未确认实例/);assert.doesNotMatch(game.log.at(-1),/死亡后收到/);
  assert.ok(!game.hits.some(h=>h.target==='4:2'));assert.equal(world.combat.target,null);
+ // Only a bound, current incoming miss can carry the simultaneous effect observation.
+ {
+  const monsterKey='4:85',live=game.v.live;
+  enter(monster(85,86));
+  live.entryGeneration=22;
+  const flags={entry_generation:22,evasion_observed:true};
+  const render=(fields={})=>{
+   hit(monsterKey,'3:17',{damage:0,source_entry_generation:86,incoming_miss:flags,...fields});
+   return game.log.at(-1);
+  };
+  assert.match(render(),/普攻未命中（当时有回避术状态）/);
+  assert.match(render({incoming_miss:{...flags,evasion_observed:false}}),/普攻未命中$/);
+  for(const fields of [{damage:3},{source_entry_generation:88},{source_unresolved:true},{received_after_death:true},
+    {source_entry_generation:undefined},{target:'3:22'},{epoch:8},{incoming_miss:null},
+    {incoming_miss:{...flags,evasion_observed:1}},{incoming_miss:{...flags,entry_generation:21}}]){
+   assert.doesNotMatch(render(fields),/未命中|回避术/);
+  }
+  assert.equal(world.player.hp,80);
+ }
  console.log('Phase 7 combat replay passed. Stops, switching, death, reused IDs, pet ownership.');
 })().catch(e=>{console.error(e);process.exitCode=1});
 

@@ -429,7 +429,15 @@ class GameplayUI {
    const unresolved=role=>e[role+'_unresolved']===true||
     e[role+'_entry_generation']!==undefined&&w.entities[e[role]]?.entry_generation!==e[role+'_entry_generation'];
    const sourceUnknown=unresolved('source'),targetUnknown=unresolved('target');
-   const line=`${this.combatLabel(e.source,sourceUnknown)} → ${this.combatLabel(e.target,targetUnknown)}：${e.damage?'-'+e.damage:'未造成伤害'}`;
+   const miss=e.incoming_miss,live=this.v?.live,attacker=w.entities?.[e.source];
+   const knownMiss=miss&&live?.ready===true&&e.epoch===live.epoch&&Number.isSafeInteger(miss.entry_generation)&&
+    miss.entry_generation>0&&miss.entry_generation===live.entryGeneration&&e.target==='3:'+w.player.entity_id&&
+    !sourceUnknown&&!targetUnknown&&!e.received_after_death&&actor===4&&attacker?.kind===4&&
+    attacker.key===e.source&&attacker.id===id&&attacker.status===0&&Number.isSafeInteger(e.source_entry_generation)&&
+    e.source_entry_generation>0&&e.damage===0&&typeof miss.evasion_observed==='boolean';
+   const outcome=knownMiss?(miss.evasion_observed?'普攻未命中（当时有回避术状态）':'普攻未命中'):
+    e.damage?'-'+e.damage:'未造成伤害';
+   const line=`${this.combatLabel(e.source,sourceUnknown)} → ${this.combatLabel(e.target,targetUnknown)}：${outcome}`;
    const afterDeath=e.received_after_death===true&&!sourceUnknown&&!targetUnknown;
    this.log.push(afterDeath?line+'（死亡后收到）':line);this.log=this.log.slice(-8);
    // A result can follow a stop, a switch, or the retirement of an instance.

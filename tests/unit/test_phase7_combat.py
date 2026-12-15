@@ -41,6 +41,64 @@ class CombatTests(unittest.IsolatedAsyncioTestCase):
     async def remove(self):
         await self.b.on_packet(struct.pack('<BH', 0x6d, (4 << 13) | (27 << 3)), 40)
 
+    async def test_owner_miss_before_during_after_evasion(self):
+        b = self.b
+        b.entry_generation = 9
+        player = self.world['player']
+        player['effects'] = []
+        b.reset_skill_effect_entry()
+        actor = player['entity_id']
+        packet = struct.pack('<BHHBHH', 0x7c, 4 << 13 | 27, 3 << 13 | actor, 0, 0, 0)
+        effect = lambda action: struct.pack('<BBHBBBB', 0x45, 3, actor, action, 1, 1, 1)
+        hp = player['hp']
+        events = self.world['combat']
+        for at, active in enumerate((False, True, False)):
+            if at:
+                await b.on_packet(effect(at-1), 30 + 2*at)
+            await b.on_packet(packet, 31 + 2*at)
+            self.assertEqual(events['events'][-1].get('incoming_miss'),
+                             dict(entry_generation=9, evasion_observed=active))
+        self.assertTrue(events['events'][1]['incoming_miss']['evasion_observed'])
+        self.assertEqual(player['hp'], hp)
+        self.assertIsNone(events['target'])
+        self.assertFalse(self.frames)
+
+    async def test_zero_damage_is_not_sufficient_and_reappearance_is_ambiguous(self):
+        self.b.entry_generation = 11
+        actor = self.world['player']['entity_id']
+        def packet(target=actor, flags=0, damage=0, extra=0):
+            return struct.pack('<BHHBHH', 0x7c, 4 << 13 | 27, 3 << 13 | target, flags, damage, extra)
+        async def omitted(body):
+            await self.b.on_packet(body, 32)
+            self.assertNotIn('incoming_miss', self.world['combat']['events'][-1])
+        for p in (packet(target=actor+1), packet(flags=1), packet(damage=1), packet(extra=1), strike(3, damage=0)):
+            await omitted(p)
+        await self.remove()
+        await omitted(packet())
+        await self.spawn(27)
+        await omitted(packet())
+        self.assertFalse(self.frames)
+
+    async def test_miss_requires_current_complete_owner_context_to_mention_evasion(self):
+        from gameplay import incoming_miss
+        from skill_effects import SelfSkillEffects
+
+        epoch, entry = self.b.epoch, 10
+        actor = self.world['player']['entity_id']
+        event = dict(opcode=124, source='4:27', source_entry_generation=self.monster['entry_generation'],
+                     target=f'3:{actor}', flags=0, damage=0, extra=0)
+        current = dict(epoch=epoch, entity=actor, active=((1, 1),), complete=True)
+        for changed in [dict(epoch=epoch+1), dict(entity=actor+1), dict(complete=False),
+                        dict(active=((1, 6),)), dict(active=((6, 1),))]:
+            state = SelfSkillEffects(**{**current, **changed})
+            self.assertFalse(incoming_miss(event, self.world, epoch, entry, state)['evasion_observed'])
+        state = SelfSkillEffects(**current)
+        for changed in [dict(flags=False), dict(extra=None), dict(received_after_death=True),
+                        dict(source_entry_generation=True), dict(source_entry_generation=99)]:
+            self.assertIsNone(incoming_miss(dict(event, **changed), self.world, epoch, entry, state))
+        self.world['player']['hp'] = 0
+        self.assertFalse(incoming_miss(event, self.world, epoch, entry, state)['evasion_observed'])
+
     async def test_stop_switch_and_late_hit_do_not_rearm_or_retarget(self):
         other = await self.spawn(28)
         await self.request(self.monster)
