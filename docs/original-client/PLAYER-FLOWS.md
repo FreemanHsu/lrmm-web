@@ -29,7 +29,7 @@
 
 ## F03 日常出城练级
 
-前提为可行动角色、健康口袋宠、补给和空格。[第一阶段](../evidence/t1794-daily-loop/stage-acceptance.md)是网页限定路线，原版 h035–h037 的新手指引只指向马吉利塔北部。
+前提为可行动角色、健康口袋宠、补给和空格。[第一阶段](../evidence/t1794-daily-loop/stage-acceptance.md)是网页限定路线，原版 h035–h037 的新手指引只指向马吉利塔北部。 **网页补充**　[三宠步行](../evidence/client-phase-8/gate-ready.md)切图后核四个头像和血蓝，重新选择目的地。若两扇门通向同一张图，检查[选定出口的落点](../evidence/client-phase-9/stage-acceptance.md#L1131)。看到「落点待核」时先查看当前位置。普通步行有原服记录，备选门到达仅有合成回放。
 
 |步骤和证据|可见结果|异常与恢复|
 |---|---|---|

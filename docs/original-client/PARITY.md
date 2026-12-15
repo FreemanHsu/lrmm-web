@@ -1,5 +1,7 @@
 # R6　原版和网页逐项对照
 
+[W23、F03 双门](../evidence/client-phase-9/stage-acceptance.md#L1131) 八向、16 个出口的全格落点比对和四档回放已核，备选门实走待证。
+
 [F03、W23、B09](../evidence/client-phase-8/gate-ready.md) 甲两轮 057 ↔ 003 共 31 段、124 条移动回执，另有 W26 离图断流恢复与手动回城两段、6 条移动回执，三宠首帧与重登核对。原版窗口的同帧对照待补。
 
 [B86 非满值重入](../evidence/client-phase-8/pet-vitals.md#L90) 九 K 可复核升级整组变化、核位更新上限和过图后逐次恢复。595 HP、46 MP 的原因仍待查。

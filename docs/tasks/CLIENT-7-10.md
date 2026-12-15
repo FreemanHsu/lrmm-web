@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 [九 BM](../evidence/client-phase-9/stage-acceptance.md#L1131) 完成双门落点全格核对与四档 128 个到达场景。未新增实玩。接续按下段八 BK 核实时末行和未决，早期命令带 `--runtime` 的均指当时现场。
+
 12 月 15 日 [八 BI、BJ、BK](../evidence/client-phase-8/gate-ready.md)。回归版本 f13cef1c。接续先查 `python3 -B tools/review_gate_disconnect.py --runtime`。两轮正常折返用 `python3 -B tools/review_gate_ready.py` 查历史。甲 8bk-01/A-final，2093/18，057（177，84）。五端离线末行 2095、772、332、259、166，旧仓库释放请求、回程费凭据和未答邀请保留。乙和丙简仍按 8x-01/B-hold、C-hold 在 006，同次入图封存。丁 8az-02/D-final、戊 8bd-02/E-final。未重复乙问路和合成。八 X、九 AI 的限制不变。
 
 12 月 15 日 [八 BH](../evidence/client-phase-8/pet-vitals.md#L90) 只读九 K 历史非满血出入图与重登，四档回放通过。当前末行、核验命令、限制仍按下段八 BF。不得用 9k-01 替换乙 006 封存现场。
