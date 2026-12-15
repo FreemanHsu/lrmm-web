@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+[场景普通表情](docs/evidence/client-phase-7/chat.md#L103) 随当前可见的说话人显示约 5 秒。靠近画面边缘时移至身侧，刷新可查记录。
+
 [普通表情](docs/evidence/client-phase-7/chat.md#L76)　在已开放普通频道的隔离环境，打开「社交 → 聊天与好友 → 看图选表情」。15 种图案可以先预览再发送。本地资源清单现为 854 项，旧缓存需补建聊天图集和样式。
 
 [九阶段双出口](docs/evidence/client-phase-9/stage-acceptance.md#L998)　在「NPC 与旅行」里选目的地。如果有两个出口，可以先对照小图编号和预计落点，再决定从哪一处走。八个备选方向已做离线检查，尚未实走。

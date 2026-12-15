@@ -91,7 +91,7 @@ def check_seat(case, read=snapshot):
     return player
 
 
-def check_runtime(root):
+def check_runtime(root, tails=TAILS):
     dirs = dict(A=root, B=root/'expansion/account/runtime',
                 **{k: root/'client-7-10'/folder/'runtime'
                    for k, folder in [('C', 'observer'), ('D', 'founder'), ('E', 'outside')]})
@@ -100,7 +100,7 @@ def check_runtime(root):
                                       stderr=subprocess.DEVNULL)
         row = json.loads(raw)
         check(row['type'] == 'phase' and row['phase'] == 'offline' and
-              row['epoch'] == TAILS[seat] and not row.get('pending'), 'runtime changed')
+              row['epoch'] == tails[seat] and not row.get('pending'), 'runtime changed')
 
     def journal(seat, key):
         return json.loads((dirs[seat]/f'{key}-journal.json').read_bytes())

@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[七 AG](evidence/client-phase-7/chat.md#L103) 新普通收件的 chat_state 可带 speaker.message 对应末条序号，speaker.generation 为本人 0 或远端当前正代次。缺标记、缺单调毫秒 bridge_ms、重复或满 5 秒不新建气泡。标记不进入快照。
+
 [普通表情](evidence/client-phase-7/chat.md#L76) 复用普通频道。只有 @a 至 @o 的完整小写短码带图案。收到自己的区域回显也不能确认其他人收到。
 
 **双出口**　`DailyRoute.edge(map,destination,alternate=false)` 只选择本段，缺对应门返回空。`landingMatches(edge,map,cell)` 比较新图和入图格，调用方还须核身份、碰撞和代次。未知停止，不改发送格式，不重试。见[九 BA、BB](evidence/client-phase-9/stage-acceptance.md#L998)。

@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-15
 
+12 月 15 日 13:29　[七 AG](evidence/client-phase-7/chat.md#L103) 甲丁原地核对场景表情，四次均完整显示。重登和五端下线复核通过。
+
 12 月 15 日 13:13　[七 AF](evidence/client-phase-7/chat.md#L76) 甲丁各发送一种普通表情，双方刷新、退出、重登对账通过。五端均离线。
 
 12 月 15 日。[九 BA、BB](evidence/client-phase-9/stage-acceptance.md#L998) 四组双门已接入。当前登记 40 图，36 张步行图的有向出口从 80 增至 88。未增加实服计数或消耗。
