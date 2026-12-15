@@ -1,8 +1,11 @@
 """Static listing and persistence cross-check. No program execution or login."""
+import csv
 import os
+import struct
 import unittest
 
-from original_program import IMAGE, code, table
+from _paths import ROOT
+from original_program import IMAGE, code, table, verified_bytes
 
 
 @unittest.skipUnless(os.getenv('LRMM_QUEST_IMAGE')==str(IMAGE),'Requires pinned S0-B image')
@@ -10,6 +13,7 @@ class StoreSources(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.manager = code('gms')
+        cls.zone = code('zs1')
 
     def test_private_listing(self):
         m = self.manager
@@ -48,7 +52,51 @@ class StoreSources(unittest.TestCase):
             self.assertIn(f'%eax, {arg:#x}(%esp)',m[store])
 
     def test_zone_relay(self):
-        zone = code('zs1')
+        zone = self.zone
         for pos,token in [(0x808ad40,'$0xc8'),(0x808ad56,'subl $0x8'),(0x808ad61,'addl $0x8'),
                           (0x808ad6f,'XPACKET::AddStruct'),(0x808ad82,'AddTo_ZC_SendQ')]:
             self.assertIn(token,zone[pos])
+
+    def test_item_modes_and_catalog(self):
+        # The two verified S0-B i386 images map the first segment at 08048000.
+        for name,program,jump,base,targets in [
+                ('zs1',self.zone,0x80deef9,0x812eb40,(0x80def3e,0x80defbc)),
+                ('gms',self.manager,0x8061ae8,0x80bf338,(0x8061b7d,0x8061c14))]:
+            self.assertIn(f'jmpl *{base:#x}',program[jump])
+            self.assertEqual(struct.unpack_from('<II',verified_bytes(name),base-0x8048000+8),targets)
+        z = self.zone
+        for pos,token in [(0x80dee2a,'ExtractByte'),(0x80dee38,'ExtractDWord'),
+                          (0x80def41,'ExtractByte'),(0x80def4f,'ExtractWord'),
+                          (0x80def54,'cmpb $0x4f'),(0x80def96,'cmpw'),(0x80df1f1,'IsStored'),
+                          (0x8064377,'0x86('),(0x806437e,'shrl $0x3'),(0x8064381,'notl'),
+                          (0x8064383,'andl $0x1'),(0x80df2bb,'AddByte'),(0x80df2d4,'AddWord'),
+                          (0x80df2df,'$0x28'),(0x80df2ee,'AddStruct'),(0x80defbf,'ExtractByte'),
+                          (0x80defcd,'ExtractWord'),(0x80defd9,'cmpb $0x4f'),
+                          (0x80df011,'AddByte'),(0x80df026,'AddWord')]:
+            self.assertIn(token,z[pos])
+        with (ROOT/'research/s0/c/item.csv').open(encoding='utf8') as f:
+            row, = [r for r in csv.DictReader(f) if r['idx']=='4370']
+        self.assertEqual([row[k] for k in ('status','name','maxCnt','duration','restrict_type')],
+                         ['verified','超级药水','999','0','0'])
+
+    def test_two_independent_receipts(self):
+        for pos,token in [(0x8061b8e,'ExtractByte'),(0x8061b9f,'ExtractWord'),
+                          (0x8061bbd,'ExtractStruct'),(0x8061bf4,'AddGuildStoreItem'),
+                          (0x8061c0a,'SendStoreList'),(0x8061c1a,'ExtractByte'),
+                          (0x8061c2a,'ExtractWord'),(0x8061c51,'RemoveGuildStoreItem'),
+                          (0x8061c58,'je '),(0x805eb66,'SaveDBGuildItem'),(0x8061d7c,'AddStruct'),
+                          (0x8061d95,'AddTo_ZS_SendQ'),(0x8061dab,'SendStoreList')]:
+            self.assertIn(token,self.manager[pos])
+        for notify,save in [(0x805e25c,0x805e281),(0x805e3c4,0x805e3ed),(0x805e862,0x805e887)]:
+            self.assertIn('AddTo_ZS_SendQ',self.manager[notify])
+            self.assertIn('SaveDBGuildItem',self.manager[save])
+            self.assertLess(notify,save)
+        for pos,token in [(0x808ad18,'cmpb $0x3'),(0x808ad1a,'0x808ae81'),
+                          (0x808aea3,'ExtractStruct'),(0x808aec5,'AddMyPocketItem'),
+                          (0x808ad22,'cmpb $0x2'),(0x808ad24,'0x808af02'),
+                          (0x808af05,'ExtractByte'),(0x808af0f,'ExtractWord'),
+                          (0x808af43,'RemoveMyPocketItem'),(0x80a414b,'SendRefreshPocketItem'),
+                          (0x80a7316,'SendRefreshPocketItem'),(0x809f981,'$0x85'),
+                          (0x809f9dd,'MakeItemPacketData'),(0x809f9f5,'AddStruct'),
+                          (0x809fa12,'AddTo_ZC_SendQ')]:
+            self.assertIn(token,self.zone[pos])

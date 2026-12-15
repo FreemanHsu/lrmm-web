@@ -16,11 +16,16 @@ def table(name):
         return list(csv.DictReader(stream,delimiter='\t'))
 
 
-def code(name):
+def verified_bytes(name):
     program, = [r for r in table('programs.tsv') if r['id']==name and r['status']=='verified']
     raw = read('cat '+program['source'].split(':',1)[1])
     if hashlib.sha256(raw).hexdigest()!=program['sha256']:
         raise ValueError('Unrecognized snapshot')
+    return raw
+
+
+def code(name):
+    raw = verified_bytes(name)
     asm = subprocess.check_output(['/usr/bin/objdump','-d','-C','--no-show-raw-insn','-'],
                                   input=raw).decode('ascii','replace')
     return {int(m[1],16):' '.join(m[2].split()) for m in
