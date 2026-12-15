@@ -20,6 +20,8 @@
 
 ## 当前开发
 
+12 月 15 日 19:06。[九 BJ、BK](../evidence/client-phase-9/quest-review.md#L423) 4ba51b60、cd74da13。先跑 `python3 -B tools/review_friendship.py --runtime`。甲 9bk-01/A-final 2065 处于 057（155，99），余额 107904677，返程已付，旧报价勿重发。五端离线末行 2067、772、332、259、166。乙、丙简 006 同次入图封存，历史未答邀请、双方仓库归还与交易凭据保留。甲的网关、浏览器与租约已释放。九 V、八 W 的单次授权已使用，不再合成或走同次风险路线。四城收费、006 风险路线均未执行。
+
 12 月 15 日 18:35。[八 BE](../evidence/client-phase-8/advanced.md#L92) f1bf6e97。合成助手入口重核，未开启改名或卖宠。接续先核 `python3 -B tools/review_area_pair.py --runtime`。五端 2050、772、332、259、166 离线，八 BD 后无新登录。乙、丙在 006 的同次入图记录、先前邀请、仓库交接记录都保留。八 X 与九 AI 的另行审批仍待回复。十 AW 的默认全量在本改动前，八 BE 已跑全部前端和合成专项。
 
 12 月 15 日 18:25。[七 AM](../evidence/client-phase-7/combat.md#L44) 以 `python3 -B tools/review_party_rewards.py` 只读重核 7c-03。未新增登录或操作权。先核八 BD 的最新离线状态、历史邀请和仓库归还记录，乙丙仍保留 006 同次入图记录，不把历史重登当成当前存档。问路与合成一次性预算已执行，不重复。

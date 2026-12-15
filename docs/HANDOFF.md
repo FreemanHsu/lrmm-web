@@ -1,5 +1,7 @@
 # 联合开发交接 · 2026-12-15
 
+[九 BK](evidence/client-phase-9/quest-review.md#L423) 后先看 [联合接续](tasks/CLIENT-7-10.md) 最新项。本轮复核用 `python3 -B tools/review_friendship.py --runtime`。甲 2067 已下线，返程费用已结清，原请求不重放。乙、丙保持同次入图封存。
+
 [合成助手](evidence/client-phase-8/advanced.md#L92) 不要按改名基础价放开提交。复验仍需合法资格、实际税额、姓名过滤、同一只宠物和独立存档。
 
 [会长转让](evidence/client-phase-10/guild-research.md#L196) 历史凭据均已核实。保留双方账本。旧公会不再符合创会会长发起的条件，勿重发。

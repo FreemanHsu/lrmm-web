@@ -1,5 +1,7 @@
 # 猎人 MM Web Client
 
+[布迈问路](docs/evidence/client-phase-9/quest-review.md#L423) 在「NPC 与旅行」里找沃普，可问清两类碎片的数量。按 Q 查看已有任务，暂不开放交付。返程找莫纳斯，确认前可查看费用和取消。
+
 [城镇的宠物服务](docs/evidence/client-phase-8/advanced.md#L92) 选择附近助手后可查看合成、复活与技巧入口。网页暂未开放改名和卖宠。
 
 [会长交接](docs/evidence/client-phase-10/guild-research.md#L196) 在公会名单分别核对发起和接任。确认后双方各自重登查名单。

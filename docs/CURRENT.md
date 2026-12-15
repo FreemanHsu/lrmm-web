@@ -1,5 +1,7 @@
 # 当前事实 · 2026-12-15
 
+[九 BJ、BK](evidence/client-phase-9/quest-review.md#L423) 甲已从布迈返回马吉利塔。六次登录核过问路、停在交付前、取消预览和单次收费。沃普第三页和原图数量有分歧。莫纳斯现按 281 显示姓名，历史余额另列。
+
 [八 BE](evidence/client-phase-8/advanced.md#L92) 合成助手选择随出现代次失效，原有查询与确认不变。改名按税计算，网页不提供未核报价。
 
 [十 AW](evidence/client-phase-10/guild-research.md#L196) 已核对四端历史交接。甲为唯一会长。新版两处本地倒计时通过隔离验证，原服的截止仍待证。

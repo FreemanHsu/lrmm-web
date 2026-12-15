@@ -1,5 +1,7 @@
 # 当前有效接口索引 · 2026-12-15 游戏世界与任务
 
+[九 BJ、BK](evidence/client-phase-9/quest-review.md#L423) 271 的 `inquiry_choices` 仅适用于本次 `request_id`、`revision`、`speaker_generation` 和完整有序菜单。样例为 111 的 271 首页允许 [2]，下一页 [12]，第三页无可提交项。S6 与 S8 需独立提供任务版本、材料差额和计时依据。281 沿用单程 `fare_candidate` 结构，角色、联系人与菜单绑定在网关复验，确认前再核余额、戒指、地点。本人看到 `charged`、`landed`、`ring_unchanged` 对应的结果。历史 `confirmed` 不授权新行程。
+
 [合成助手](evidence/client-phase-8/advanced.md#L92) open 和 query 严格为 true。网页保存本次助手选择的地图、连接和实体代次，缺代次的旧版本只认同一对象。打开请求字段不变，未增加改名和卖宠动作。
 
 [5F 的收件端](evidence/client-phase-7/combat.md#L44) 按原件战斗记录的更新时间选择。drop_sound 只带物品和核心两项结果，不能驱动分配、拾取或任务进度。
